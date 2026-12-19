@@ -14686,3 +14686,136 @@ func FuzzBinaryObjectNodeMultipleSharedEmptyNodesNestedCycle(f *testing.F) {
 		assertPath(path, "after independent scalar")
 	})
 }
+
+
+// FuzzBinaryObjectNodeSharedCycleDifferentEntryDepths verifies that separate
+// roots can enter one cyclic subgraph at different recursion depths.
+func FuzzBinaryObjectNodeSharedCycleDifferentEntryDepths(f *testing.F) {
+	for _, seed := range [][]byte{
+		{0, 0, 0},
+		{1, 1, 17},
+		{2, 2, 255},
+		{3, 5, 71},
+		{4, 6, 128},
+		{5, 3, 42},
+		{6, 4, 99},
+	} {
+		f.Add(seed)
+	}
+
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 3 {
+			input = input[:3]
+		}
+		var selectors [3]byte
+		copy(selectors[:], input)
+		emptyOffset := int(selectors[0]) % 8
+		scalarValue := int64(selectors[1])*257 + int64(selectors[2])
+		start := lexer.Position{
+			Offset: int(selectors[2]) + 2000,
+			Line:   int(selectors[1]) + 1,
+			Column: int(selectors[0]) + 1,
+		}
+		end := lexer.Position{Offset: start.Offset + 30, Line: start.Line, Column: start.Column + 30}
+		seq := &lexer.BinaryObjectSequence{
+			Objects: []lexer.BinaryObject{
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}}, // shallow root -> A
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}}, // deep root -> bridge
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}}, // bridge -> A
+				{Type: 9, Length: 0, Value: lexer.BinaryArrayReference{Offset: emptyOffset, Length: 0}},
+				{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 3, Length: 2}}, // A -> empty, B
+				{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 4, Length: 2}}, // B -> A, empty
+				{Type: 1, Value: scalarValue},
+				{Type: 1, Value: scalarValue + 1},
+			},
+		}
+		newPath := func() map[int]bool {
+			return map[int]bool{77: true, 88: false}
+		}
+		assertPath := func(path map[int]bool, label string) {
+			t.Helper()
+			if len(path) != 2 || !path[77] || path[88] {
+				t.Fatalf("%s path = %#v, want caller marks {77:true, 88:false}", label, path)
+			}
+		}
+		assertCycle := func(a Node, label string) {
+			t.Helper()
+			if a.Kind != ArrayNode || len(a.Children) != 2 {
+				t.Fatalf("%s cycle node A = %#v, want empty and B children", label, a)
+			}
+			empty, b := a.Children[0], a.Children[1]
+			if empty.Kind != ArrayNode || len(empty.Children) != 0 ||
+				empty.Token.Value != (lexer.BinaryArrayReference{Offset: emptyOffset, Length: 0}) {
+				t.Fatalf("%s first empty child = %#v, want offset %d", label, empty, emptyOffset)
+			}
+			if b.Kind != ArrayNode || len(b.Children) != 2 {
+				t.Fatalf("%s cycle node B = %#v, want A closure and empty sibling", label, b)
+			}
+			closure, repeatedEmpty := b.Children[0], b.Children[1]
+			if closure.Kind != ArrayNode || len(closure.Children) != 0 {
+				t.Fatalf("%s cycle closure = %#v, want finite empty array", label, closure)
+			}
+			if repeatedEmpty.Kind != ArrayNode || len(repeatedEmpty.Children) != 0 ||
+				repeatedEmpty.Token.Value != (lexer.BinaryArrayReference{Offset: emptyOffset, Length: 0}) {
+				t.Fatalf("%s repeated empty child = %#v, want offset %d", label, repeatedEmpty, emptyOffset)
+			}
+		}
+		assertShallow := func(root Node, label string) {
+			t.Helper()
+			if root.Kind != ArrayNode || len(root.Children) != 1 {
+				t.Fatalf("%s = %#v, want one A child", label, root)
+			}
+			assertCycle(root.Children[0], label)
+		}
+		assertDeep := func(root Node, label string) {
+			t.Helper()
+			if root.Kind != ArrayNode || len(root.Children) != 1 {
+				t.Fatalf("%s = %#v, want one bridge child", label, root)
+			}
+			bridge := root.Children[0]
+			if bridge.Kind != ArrayNode || len(bridge.Children) != 1 {
+				t.Fatalf("%s bridge = %#v, want one A child", label, bridge)
+			}
+			assertCycle(bridge.Children[0], label+" through bridge")
+		}
+
+		path := newPath()
+		shallow, err := binaryObjectNode(seq, 0, path, 1, start, end, 10)
+		if err != nil {
+			t.Fatalf("shallow root: %v", err)
+		}
+		assertShallow(shallow, "shallow root")
+		assertPath(path, "after shallow root")
+
+		deep, err := binaryObjectNode(seq, 1, path, 1, start, end, 10)
+		if err != nil {
+			t.Fatalf("deep root: %v", err)
+		}
+		assertDeep(deep, "deep root")
+		assertPath(path, "after deep root")
+
+		reversePath := newPath()
+		deepFirst, err := binaryObjectNode(seq, 1, reversePath, 1, start, end, 10)
+		if err != nil {
+			t.Fatalf("deep root in reverse order: %v", err)
+		}
+		assertDeep(deepFirst, "deep root first")
+		assertPath(reversePath, "after deep root first")
+		shallowSecond, err := binaryObjectNode(seq, 0, reversePath, 1, start, end, 10)
+		if err != nil {
+			t.Fatalf("shallow root after deep root: %v", err)
+		}
+		assertShallow(shallowSecond, "shallow root second")
+		assertPath(reversePath, "after shallow root second")
+
+		scalar, err := binaryObjectNode(seq, 6, path, 1, start, end, 10)
+		if err != nil {
+			t.Fatalf("independent scalar: %v", err)
+		}
+		if scalar.Kind != AtomNode || scalar.Token.Kind != lexer.Integer ||
+			scalar.Token.Value != scalarValue || scalar.Token.Start != start || scalar.Token.End != end {
+			t.Fatalf("independent scalar = %#v, want integer %d with supplied positions", scalar, scalarValue)
+		}
+		assertPath(path, "after independent scalar")
+	})
+}
