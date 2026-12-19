@@ -39870,13 +39870,16 @@ func TestNewPreservesTransitiveOverlappingByteViewsAcrossTokenAndBOSRoots(t *tes
 			t.Errorf("%s snapshot len/cap = %d/%d, want 1/4", name, len(view), cap(view))
 		}
 	}
-	if &firstSnapshot[2] != &middleSnapshot[0] {
+	firstFull := firstSnapshot[:cap(firstSnapshot)]
+	middleFull := middleSnapshot[:cap(middleSnapshot)]
+	lastFull := lastSnapshot[:cap(lastSnapshot)]
+	if &firstFull[2] != &middleFull[0] {
 		t.Fatal("first and middle snapshots lost their overlap")
 	}
-	if &middleSnapshot[2] != &lastSnapshot[0] {
+	if &middleFull[2] != &lastFull[0] {
 		t.Fatal("middle and last snapshots lost their overlap")
 	}
-	if &firstSnapshot[0] == &lastSnapshot[0] {
+	if &firstFull[0] == &lastFull[0] {
 		t.Fatal("first and last views unexpectedly share a directly overlapping start")
 	}
 	if &firstSnapshot[0] == &backing[0] ||
