@@ -20,7 +20,7 @@ The lexer emits EOF and all structural delimiters (array, procedure, dictionary 
 - [x] Added a positive parse regression for nil-payload array, procedure, and dictionary delimiters.
 - [x] Asserted cursor/depth rollback and cached error identity for all seven malformed structural token kinds.
 - [ ] gofmt, focused/full Go tests and race tests run when Go runtime is available.
-- [ ] CI result recorded separately; runner failures do not block development.
+- [x] CI result recorded: Go CI run `50479631763` and Runner Diagnostic run `50479631777` failed with `steps=null`; no test output was exposed. This does not block development.
 
 ## Completion
 - Production implementation: **completed**.
