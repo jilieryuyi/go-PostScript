@@ -5189,3 +5189,9 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Added a nil-receiver test to the existing `parser/parser_test.go`; no additional test file created.
 - [ ] Confirm current-main test suite and Parser coverage in a completed Actions run.
 
+## Increment 1169 — Hosted-runner backlog reassessment
+- [x] Confirmed the sole current-main Go CI run remains pending with zero jobs.
+- [x] Confirmed the 131 queued runs are legacy Runner Diagnostic jobs from before the manual-only trigger change; no workflow is currently in progress.
+- [x] Kept canonical Go CI automatic and avoided no-op pushes to create more queue load.
+- [ ] Await current-main execution before further coverage edits; verify tests and coverage from real artifacts.
+
