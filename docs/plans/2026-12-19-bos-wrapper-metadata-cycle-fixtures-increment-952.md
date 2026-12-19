@@ -20,9 +20,9 @@ CI #2508 (commit `d1701e2`) confirms earlier BOS source-order and late-reference
 
 - [x] Inspect CI #2508 diagnostics and identify common BOS wrapper/metadata fixture causes.
 - [x] Archive plan before implementation.
-- [ ] Correct wrapper expectations and payload-copy assertion.
-- [ ] Correct nested reference Length metadata and cycle EOF position.
-- [ ] Update plan/status/log and inspect next CI.
+- [x] Updated scalar matrix, top-level-count, and executable-flag tests to assert one BOS wrapper and inspect its Children; payload envelope now compares deep content instead of pointer identity.
+- [x] Added Length metadata to nested array references and moved cycle EOF after all closing-token spans.
+- [x] Updated development plan/status/log; new CI is triggered by the code commit.
 
 ## Acceptance
 
