@@ -19333,8 +19333,8 @@ func TestExecuteRestoresOriginalDictionaryStackAfterCompoundPanicMutation(t *tes
 	executeErr := interpreter.Execute(&object.Program{Objects: []object.Object{
 		{Kind: object.OperatorKind, Value: "increment-607-compound-dictionary-panic"},
 	}})
-	if executeErr == nil || !strings.Contains(executeErr.Error(), "increment-607-compound-mutation-panic") {
-		t.Fatalf("Execute error = %v, want callback panic error", executeErr)
+	if executeErr == nil || executeErr.Error() != "vm: operator modified interpreter configuration" {
+		t.Fatalf("Execute error = %v, want interpreter-configuration integrity error", executeErr)
 	}
 	if context.DictionaryStack != originalStack {
 		t.Fatal("original dictionary stack pointer was not restored")
