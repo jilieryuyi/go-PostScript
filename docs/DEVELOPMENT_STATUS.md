@@ -7933,3 +7933,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Code commit: `f21ce23`.
 - [ ] Fresh CI for `f21ce23` not yet observed.
 - No production code changed; all changes remain in `parser/parser_test.go`.
+
+
+## 2026-12-19 — Increment 959
+
+- [x] Corrected BOS nested composite close-token order and ordinary-token interleaving source coordinates.
+- [x] Corrected deep BOS nested offsets and close-token order; cursor assertion preserves the successfully consumed root BOS prefix.
+- [x] Aligned negative-offset diagnostics for direct resolver vs sequence preflight paths.
+- [ ] CI pending for `9591c4d`.
