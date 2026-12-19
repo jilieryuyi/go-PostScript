@@ -7167,3 +7167,11 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] VM tests remain consolidated in `vm/vm_test.go`; no test files added.
 - [ ] Inspect formatting/tests/coverage/race/fuzz/vet when CI completes.
 - Status: static audit complete; CI validation pending.
+
+
+### 2026-12-20 — Increment 1211: CI #3301 compile and formatting remediation
+- [x] Archive plan `docs/plans/2026-12-20-ci-compile-format-remediation-increment-1211.md`.
+- [x] Fix five illegal slice comparisons in consolidated Parser tests with `reflect.DeepEqual`.
+- [x] Normalize gofmt in consolidated Lexer/Parser/VM test files.
+- [x] Record CI #3301: Lexer coverage 100.0%; Parser coverage blocked by compile failure; Lexer fuzz passed; Parser fuzz/vet blocked; race found Lexer/VM failures.
+- [ ] Verify CI #3304 after test files changed.
