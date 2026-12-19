@@ -2680,3 +2680,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Runtime formatting, focused/full tests, race, vet, and coverage remain unexecuted/unverified; no pass claimed.
 - CI status pending; CI failure does not block independent development.
 - Status: implementation complete; runtime validation pending.
+
+
+## 2026-12-19 — Increment 855: multi-root deep nested BOS failure and cached error
+- [x] Plan archived before implementation: `docs/plans/2026-12-19-parser-multiroot-deep-nested-bos-cache-increment-855.md`.
+- [x] Added deterministic regression to the existing Parser test file.
+- [x] Combined valid preceding roots with a malformed BOS three ASCII-composite levels deep; checked failure atomicity, rollback cursor/depth, innermost source span, and cached-error identity on retry.
+- [ ] Runtime formatting, focused/full tests, race, vet, and coverage remain unexecuted/unverified; no pass claimed.
+- CI status pending; CI failure does not block independent development.
+- Status: implementation complete; runtime validation pending.
