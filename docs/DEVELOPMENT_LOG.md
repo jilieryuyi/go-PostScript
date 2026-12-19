@@ -6075,3 +6075,13 @@
 - Test commit: `e9fc0da2d95548a45df41434c9bff46afc708e44`.
 
 - Increment 670 CI for test commit `e9fc0da2d95548a45df41434c9bff46afc708e44`: Go CI run 50444952975 and Runner Diagnostic run 50444953018 failed with empty job step lists; cause unconfirmed. Local formatting/tests/fuzz/race/coverage remain unexecuted.
+
+
+## 2026-12-19 — Composite delimiter boundary matrix fuzz increment 671
+- [x] Added bounded `FuzzParserCompositeDelimiterBoundaryMatrix` in `parser/parser_test.go`.
+- [x] Exercises all nine opener/closer pairs, EOF encountered inside open composites, and token-stream truncation.
+- [x] Checks matching delimiter success, exact mismatch/unterminated errors and positions, top-level rollback, depth restoration, and cached Parse identity.
+- [x] No production changes and no additional test files.
+- [ ] Local gofmt, `go test ./parser`, `go test ./...`, active fuzzing, race testing, and coverage have not been executed; no pass or coverage result is claimed.
+- Plan: `docs/plans/2026-12-19-composite-delimiter-boundary-matrix-increment-671.md`.
+- Test commit: `8c1d8e61b68338b4dbe8fc406aa68b44d58bd2da`.
