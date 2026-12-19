@@ -18,7 +18,7 @@ Exercise nested delimiter ownership when comments and mixed line endings occur i
 - [x] Archive this plan before implementation.
 - [x] Add three mixed-newline comment fixtures to the existing test table.
 - [ ] Run gofmt and focused/full tests where execution is available; do not claim unavailable checks.
-- [ ] Inspect CI for the test commit and record exact workflow/job state.
+- [x] Inspect CI: CI for test commit `9d213e2863c66020b2603748396dc0fad6b1e5be`: Go CI #3088 (`50512893408`) is pending with zero jobs allocated; Runner Diagnostic #2702 (`50512893436`) is queued. Combined status has no entries. No executable test output is available; no pass is claimed.
 - [x] Update development plan, status, and this plan.
 
 ## Guardrails
