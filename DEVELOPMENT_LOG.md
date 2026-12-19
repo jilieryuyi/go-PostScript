@@ -470,3 +470,12 @@
 - Go CI run `50531673312` (#3216) is pending with no jobs.
 - Runner Diagnostic run `50531673326` (#2830) is queued; validation job `155919352227` exposes no steps or log URL.
 - Fetching the queued job log returned `BlobNotFound`. No test output is available, so no source-code failure can be inferred and no pass is claimed.
+
+## 2026-12-20 — Increment 1110: Shared cyclic BOS payload miss-hit-panic rollback
+- Reviewed Increment 1108's shared cyclic payload miss-hit-miss test and Increment 1109's independent-payload miss-hit-panic rollback test.
+- Identified the uncovered combination: three token roots reuse the exact same cyclic BOS payload pointer and the third Resolver call panics after a miss and a hit.
+- Archived the plan before implementation: `docs/plans/2026-12-20-parser-shared-cyclic-bos-miss-hit-panic-increment-1110.md`.
+- Added `TestParserSharedCyclicBOSTokensResolverMissHitPanicRollsBackProgram` to existing `parser/parser_test.go`; verifies same-index callback order, original panic payload, nil partial Program, cursor/depth boundary, cached error identity and no repeated callbacks.
+- Test commit: `eacc66f95f44665cabcc333c9436d6493f40e8f1`. No production changes and no new test file.
+- Corrected Increment 1109 plan-index checklist drift: implementation and assertions are checked; CI execution remains pending.
+- [ ] CI execution, focused/full tests, race, fuzz, coverage and vet remain unverified until actual logs are available.
