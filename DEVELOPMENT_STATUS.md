@@ -3462,3 +3462,11 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Go CI #2879 queued.
 - [ ] BOS metadata/fixture, EOF cursor, delimiter diagnostic, race/fuzz, and coverage failures remain.
 - Plan: `docs/plans/2026-12-19-ci-vet-and-parser-boundary-panic-increment-940.md`.
+
+
+## 2026-12-19 — Increments 941–942
+
+- [x] Fixed BOS TotalSize source-span off-by-one and added regression assertions.
+- [x] Fixed VM test single-value slice assignment compile error.
+- [ ] CI #2881 running; #2882 queued.
+- Remaining work: BOS synthetic object metadata fixtures, EOF/cursor semantics, malformed structural token diagnostic precedence, mismatched delimiter message expectations, lexer/parser statement coverage, race and fuzz findings.
