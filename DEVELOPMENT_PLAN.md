@@ -2552,3 +2552,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 ### Increment 813 — CI diagnostics
 - Go CI #2656 and Runner Diagnostic #2270 failed; both job step lists were empty and log downloads returned `BlobNotFound`. Root cause unavailable; continue development.
+
+### Increment 814 — decimal real signed-zero and underflow semantics
+- [x] Archived plan before implementation: `docs/plans/2026-12-19-parser-decimal-signed-zero-underflow-increment-814.md`.
+- [x] Added `TestParseDecimalRealSignedZeroAndUnderflow` to existing `parser/parser_test.go`; no new test file.
+- [x] Verifies exact IEEE-754 bits for positive/negative decimal zero, signed zero after underflow, signed minimum subnormals, and ordinary positive/negative decimal reals across Lexer and Parser.
+- [ ] Run gofmt, focused parser tests, `go test ./...`, race, vet, and coverage; not executed in this GitHub-only session.
+- [ ] Check and record CI diagnostics; CI failures do not block development.
+- Implementation complete; runtime validation pending.
