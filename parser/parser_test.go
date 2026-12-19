@@ -13744,7 +13744,9 @@ func FuzzParserSharedCyclicBOSRootsAcrossTokens(f *testing.F) {
 		leafValue := int64(selectors[0])*257 + int64(selectors[1])
 		firstTag, secondTag := selectors[2], selectors[3]
 		firstStart := lexer.Position{Offset: int(selectors[0]) + 10, Line: 3, Column: 2}
+		firstEnd := lexer.Position{Offset: firstStart.Offset + 8, Line: firstStart.Line, Column: firstStart.Column + 8}
 		secondStart := lexer.Position{Offset: int(selectors[1]) + 30, Line: 7, Column: 4}
+		secondEnd := lexer.Position{Offset: secondStart.Offset + 8, Line: secondStart.Line, Column: secondStart.Column + 8}
 
 		sequence := &lexer.BinaryObjectSequence{
 			TopLevelCount: 2,
@@ -13760,8 +13762,8 @@ func FuzzParserSharedCyclicBOSRootsAcrossTokens(f *testing.F) {
 		mixedBytes := []byte{selectors[0], selectors[1], selectors[2], selectors[3]}
 		mixedPayload := []any{sequence, mixedBytes}
 		tokens := []lexer.Token{
-			{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: firstStart},
-			{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: secondStart},
+			{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: firstStart, End: firstEnd},
+			{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: secondStart, End: secondEnd},
 			{Kind: lexer.String, Value: mixedPayload},
 			{Kind: lexer.EOF},
 		}
@@ -13769,6 +13771,7 @@ func FuzzParserSharedCyclicBOSRootsAcrossTokens(f *testing.F) {
 			tokens[0], tokens[1] = tokens[1], tokens[0]
 		}
 		wantStarts := []lexer.Position{tokens[0].Start, tokens[1].Start}
+		wantEnds := []lexer.Position{tokens[0].End, tokens[1].End}
 
 		p := NewWithMaxDepth(tokens, 5)
 		clonedFirst := p.tokens[0].Value.(*lexer.BinaryObjectSequence)
@@ -13824,8 +13827,24 @@ func FuzzParserSharedCyclicBOSRootsAcrossTokens(f *testing.F) {
 			if leaf.Kind != AtomNode || leaf.Token.Kind != lexer.Integer || leaf.Token.Value != leafValue {
 				t.Fatalf("BOS root %d leaf = %#v, want integer %d", i, leaf, leafValue)
 			}
-			if wrapper.Token.Start != wantStarts[i] {
-				t.Fatalf("BOS root %d start = %+v, want %+v", i, wrapper.Token.Start, wantStarts[i])
+			if wrapper.Token.Start != wantStarts[i] || wrapper.Token.End != wantEnds[i] {
+				t.Fatalf("BOS root %d span = %+v..%+v, want %+v..%+v", i, wrapper.Token.Start, wrapper.Token.End, wantStarts[i], wantEnds[i])
+			}
+			var checkMetadata func(Node)
+			checkMetadata = func(node Node) {
+				t.Helper()
+				if node.Token.Start != wantStarts[i] || node.Token.End != wantEnds[i] {
+					t.Fatalf("BOS root %d descendant span = %+v..%+v, want root span %+v..%+v", i, node.Token.Start, node.Token.End, wantStarts[i], wantEnds[i])
+				}
+				if node.Token.Text != fmt.Sprint(node.Token.Value) {
+					t.Fatalf("BOS root %d descendant Token.Text = %q, want formatted Value %q", i, node.Token.Text, fmt.Sprint(node.Token.Value))
+				}
+				for _, child := range node.Children {
+					checkMetadata(child)
+				}
+			}
+			for _, child := range wrapper.Children {
+				checkMetadata(child)
 			}
 		}
 		if program.Nodes[2].Token.Kind != lexer.String {
@@ -13840,9 +13859,19 @@ func FuzzParserSharedCyclicBOSRootsAcrossTokens(f *testing.F) {
 			t.Fatalf("ordinary token nested bytes = %#v, want detached original bytes", parsedMixed[1])
 		}
 
-		program.Nodes[0].Children[0].Children[0].Children[1].Token.Value = int64(-2)
-		if got := program.Nodes[1].Children[0].Children[0].Children[1].Token.Value; got != leafValue {
-			t.Fatalf("ASTs for shared BOS roots alias: second leaf = %#v, want %d", got, leafValue)
+		firstLeaf := &program.Nodes[0].Children[0].Children[0].Children[1]
+		secondLeaf := &program.Nodes[1].Children[0].Children[0].Children[1]
+		firstLeaf.Token.Value = int64(-2)
+		firstLeaf.Token.Text = "mutated-first-root"
+		firstLeaf.Token.Start.Offset--
+		if got := secondLeaf.Token.Value; got != leafValue {
+			t.Fatalf("ASTs for shared BOS roots alias values: second leaf = %#v, want %d", got, leafValue)
+		}
+		if secondLeaf.Token.Text != fmt.Sprint(leafValue) || secondLeaf.Token.Start != wantStarts[1] || secondLeaf.Token.End != wantEnds[1] {
+			t.Fatalf("mutating first root metadata changed second leaf: %#v", secondLeaf.Token)
+		}
+		if clonedFirst.Objects[3].Value != leafValue {
+			t.Fatalf("mutating AST metadata changed parser's BOS snapshot value to %#v", clonedFirst.Objects[3].Value)
 		}
 		cachedProgram, cachedErr := p.Parse()
 		if cachedProgram != program || cachedErr != nil {
