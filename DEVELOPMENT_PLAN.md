@@ -1945,3 +1945,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Review CI independently; CI failures do not block subsequent development.
 - Commit: 7a02ab2.
 - Increment 740 CI follow-up: Go CI #2562 and Runner Diagnostic #2176 failed on test commit 7a02ab2. Both jobs exposed null step lists/log URLs; fetching both job logs returned BlobNotFound (404). Root cause remains unavailable; this does not block the next increment.
+
+### 2026-12-19 — Increment 741: transitive overlapping BOS region coverage
+- [x] Audit multi-region BOS coverage and identify missing three-view transitive-overlap regression.
+- [x] Add TestNewMergesTransitiveOverlappingBOSObjectRegions to parser/parser_test.go.
+- [x] Exercise left-middle and middle-right overlaps where left and right do not directly overlap.
+- [x] Assert merged clone identity through both overlap edges, non-aliasing of disjoint endpoints, and caller-storage isolation.
+- [x] Keep tests grouped in parser/parser_test.go; no new test file and no production change.
+- [ ] Run gofmt, focused test, go test ./parser, full tests, race, vet, and coverage; runtime validation pending.
+- [ ] Review CI independently; CI failures do not block subsequent development.
+- Commit: af2306a.
