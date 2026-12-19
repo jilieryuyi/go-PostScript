@@ -5914,3 +5914,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] All tests remain grouped in existing module test files; no new test files.
 - [ ] CI #3319 validation pending; remaining BOS boundary and runtime failures open.
 - Status: changes committed; no test-pass claim.
+
+
+## Increment 1214 — BOS fixture and recovery audit
+- [x] Extended BOS count offsets corrected in test builders and fuzz generator.
+- [x] BOS truncation/recovery and string-data reference fixtures corrected.
+- [x] Homogeneous-array and LiteralName expectations corrected.
+- [x] No new test files.
+- [ ] CI #3322 pending; validation not yet confirmed.
