@@ -2,19 +2,19 @@
 
 Date: 2026-12-19  
 Branch: `main`  
-Status: **In progress**
+Status: **Implementation complete; runtime validation pending**
 
 ## Goal
 Add a deterministic source-level regression test for multiple independent BOS envelopes interleaved with ordinary ASCII roots. Confirm each envelope expands in place, later roots retain order, and source positions advance across opaque binary payload bytes.
 
 ## Plan
 - [x] Archive this plan before implementation.
-- [ ] Add one test to existing `parser/parser_test.go`; no new test file.
-- [ ] Construct two valid one-record BOS envelopes with distinct integer values.
-- [ ] Interleave the envelopes with ASCII integer and literal-name roots.
-- [ ] Assert all five AST roots and both BOS envelope source anchors.
-- [ ] Assert the final ASCII token's byte offset and line/column after binary payloads.
-- [ ] Incrementally update `DEVELOPMENT_PLAN.md` and `DEVELOPMENT_STATUS.md`.
+- [x] Add one test to existing `parser/parser_test.go`; no new test file.
+- [x] Construct two valid one-record BOS envelopes with distinct integer values.
+- [x] Interleave the envelopes with ASCII integer and literal-name roots.
+- [x] Assert all five AST roots and both BOS envelope source anchors.
+- [x] Assert the final ASCII token's byte offset and line/column after binary payloads.
+- [x] Incrementally updated `DEVELOPMENT_PLAN.md` and `DEVELOPMENT_STATUS.md`.
 - [ ] Report runtime/CI validation only when observed.
 
 ## Acceptance
