@@ -533,3 +533,5 @@
 - Added `TestParseMultipleSharedCyclicBOSPayloadsWithinDictionaryDepths` to existing `parser/parser_test.go`; verifies exact payload sharing, one Resolver callback at the direct occurrence, later depth preflight failure, error position, nil Program, rollback, and cached error identity.
 - Test commit: `48c34fc39c2b18e9437244595037a29557b29392`. No production changes and no new test file.
 - CI inspection pending.
+
+- CI follow-up: Go CI run `50532914207` (#3222) pending with no jobs. Runner Diagnostic `50532914219` (#2836) queued; job `155923279633` has no steps/log URL. No executable test output is available; focused/full tests, race, fuzz, coverage, and vet remain unverified.
