@@ -1663,3 +1663,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - CI review pending for final test commit `08d90dcffc6cea49c92e9ff61ef4a3b99582ac25`.
 - Test commit: `08d90dcffc6cea49c92e9ff61ef4a3b99582ac25`.
 - Plan: `docs/plans/2026-12-19-bos-multi-root-late-failure-fuzz-increment-704.md`.
+
+
+### 2026-12-19 — Increment 705: homogeneous numeric array late-element failure fuzz
+- [x] Archived the incremental plan before implementation.
+- [x] Added bounded `FuzzParserHomogeneousArrayLateElementFailureAtomicity` to existing `parser/parser_test.go`.
+- [x] Exercises variable-length valid integer/real prefixes and invalid nil/string/bool/byte-slice elements.
+- [x] Checks exact positioned SyntaxError, zero Node, unchanged cursor/depth, stable repeated parseObject error, and unchanged parser snapshot.
+- [x] Includes valid numeric-only cases and checks every child, source spans, and one-token cursor advancement.
+- [x] No production changes and no new test file.
+- [ ] gofmt, `go test ./parser`, `go test ./...`, active fuzzing, race, vet, and coverage remain unexecuted; no pass is claimed.
+- Test commit: `43038daaf82489b726e9c13d2204f7775dcf803a`.
+- Plan: `docs/plans/2026-12-19-homogeneous-array-late-element-failure-increment-705.md`.
