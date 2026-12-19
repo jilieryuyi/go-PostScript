@@ -948,3 +948,9 @@ undefinedundefinedundefined
 - Older diagnostic runs are also queued across the `ubuntu-24.04` and `ubuntu-slim` paths; this is not evidence of a runner-label-specific failure.
 - No coverage artifacts are available. Local clone fallback failed because `github.com` DNS resolution is unavailable in this execution environment.
 - Keep the 100.0% statement coverage gate. No test/coverage result is claimed; resume coverage-driven development once a runner produces profiles.
+
+
+## Increment 1160 — stalled CI follow-up
+- Rechecked current Actions state: Go CI `50542294870` is pending with zero jobs; Runner Diagnostic `50542294853` is queued with no started steps.
+- No newer run for the latest documentation HEAD, no runner logs, and no coverage artifacts are available.
+- The next Lexer/Parser test changes remain gated on actual `go tool cover -func` output or a concrete failing test. No coverage percentage or passing result is claimed.
