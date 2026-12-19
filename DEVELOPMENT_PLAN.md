@@ -1675,3 +1675,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] gofmt, `go test ./parser`, `go test ./...`, active fuzzing, race, vet, and coverage remain unexecuted; no pass is claimed.
 - Test commit: `43038daaf82489b726e9c13d2204f7775dcf803a`.
 - Plan: `docs/plans/2026-12-19-homogeneous-array-late-element-failure-increment-705.md`.
+
+
+### 2026-12-19 — Increment 706: atomic token payload late-failure fuzz
+- [x] Archived the incremental plan before implementation.
+- [x] Added bounded `FuzzParserAtomicPayloadLateFailure` to existing `parser/parser_test.go`.
+- [x] Covers invalid payload contracts for all ten atomic token kinds: Integer, Real, Name, LiteralName, ImmediatelyEvaluatedName, String, Boolean, EncodedName, Null, and Mark.
+- [x] Varies valid-prefix length and source positions; checks exact positioned SyntaxError, nil Program, cursor/depth state, and cached Parse error identity.
+- [x] Includes valid payload controls for every kind and verifies Executable attributes.
+- [x] No production changes and no new test file; does not duplicate the illegal/unknown-token fuzz target.
+- [ ] gofmt, `go test ./parser`, `go test ./...`, active fuzzing, race, vet, and coverage remain unexecuted; no pass is claimed.
+- Test commit: `3b4e900303e914346724229d1177a92650562529`.
+- Plan: `docs/plans/2026-12-19-atomic-token-payload-late-failure-increment-706.md`.
