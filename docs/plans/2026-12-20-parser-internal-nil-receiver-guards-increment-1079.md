@@ -1,0 +1,25 @@
+# Increment 1079 — Internal Parser nil-receiver guard coverage
+
+Date: 2026-12-20
+Branch: `main`
+
+## Goal
+Cover defensive nil-receiver branches on internal Parser entry points without duplicating the existing public `Parse` and `parse` nil-receiver tests.
+
+## Findings
+- Existing tests `TestParseNilReceiverReturnsSyntaxError` and `TestParseInternalNilParserReturnsSyntaxError` cover `Parse` and `parse`.
+- Source review confirms separate nil guards in `parseObject`, `parseComposite`, and `parseDictionary`.
+- Search of the existing parser test file found no direct nil-receiver tests for those three entry points.
+- These guards are defensive internal contracts; no production behavior change is currently indicated.
+
+## Tasks
+- [x] Verify existing nil-receiver test coverage and inspect the three internal guards.
+- [x] Archive this plan before editing tests.
+- [ ] Add one focused test covering all three internal methods with a nil `*Parser`.
+- [ ] Assert nil node, `*SyntaxError`, message `nil parser`, and zero source position.
+- [ ] Keep the test in existing `parser/parser_test.go`; do not add a new test file.
+- [ ] Update project plan/status/log and this increment.
+- [ ] Inspect Actions and report only actual execution results.
+
+## Acceptance criteria
+Each internal method safely returns a `*SyntaxError` for a nil receiver without panic. Existing public/internal nil parser tests remain unchanged.
