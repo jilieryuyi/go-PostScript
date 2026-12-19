@@ -9,4 +9,4 @@
 - [x] Add grouped tests for shallow copies sharing only the operand stack or only the dictionary stack.
 - [x] Keep tests in existing `vm/vm_test.go`; no new test file.
 - [ ] Run `gofmt`, `go test ./vm`, and `go test ./...`; not executed through the current GitHub connection.
-- [ ] Record CI outcome.
+- [x] Record CI outcome: Go CI `50426888120` and Runner Diagnostic `50426888117` failed; job records expose no steps or log URLs and log retrieval returned BlobNotFound. Root cause and test outcome remain unknown.

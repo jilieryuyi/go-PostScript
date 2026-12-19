@@ -350,5 +350,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Execute rejects reentry if either shared mutable runtime stack is active.
 - [x] Added grouped regression coverage for shallow copies sharing operand or dictionary stack resources.
 - [ ] Local gofmt and Go tests not executed; no pass claimed.
-- [ ] CI outcome pending.
+- [x] CI failure recorded: Go CI `50426888120` and Runner Diagnostic `50426888117` failed without steps/log URLs; log retrieval returned BlobNotFound, so no test result or root cause is available.
 - Plan: `docs/plans/2026-12-19-vm-shallow-copy-safe-execution-guard-increment-559.md`.

@@ -172,7 +172,7 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Add grouped tests for empty, full, and invalid String interval boundaries in vm/vm_test.go.
 - [x] Assert failure atomicity for stack operands and source data.
 - [ ] Run gofmt, go test ./vm, and go test ./...; not executed yet.
-- [ ] Record CI outcome.
+- [x] Record CI outcome: Go CI `50426888120` and Runner Diagnostic `50426888117` failed; job records expose no steps or log URLs, and log retrieval returned BlobNotFound. No test output or root cause is available, so the failure cannot be attributed to this code change.
 - Plan archive: docs/plans/2026-12-19-vm-string-getinterval-boundaries-increment-488.md.
 
 - Batch 14 CI follow-up: Go CI #2222 and Runner Diagnostic #1836 failed without exposed steps/logs; cause unknown. Local tests not executed.
