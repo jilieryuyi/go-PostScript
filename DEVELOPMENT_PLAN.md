@@ -1518,12 +1518,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 ### 2026-12-19 — Increment 695: Three-node cross-cycle depth and retry isolation
 - [x] Archived the incremental plan before implementation.
-- [ ] Add bounded `FuzzBinaryObjectNodeThreeNodeCrossCycleRetryIsolation` to `parser/parser_test.go`.
-- [ ] Cover root→A/B/C, A→X, B→P→Y, C→Q→Z, and X→Y→Z→X.
-- [ ] Verify exact maxDepth boundaries from root, wrappers, and all cycle nodes.
-- [ ] Alternate failures and successes with one caller-owned path map and assert cleanup.
-- [ ] Verify finite cycle closures and scalar/source-position parity.
-- [ ] Keep tests consolidated; no extra test file or production change unless a defect is demonstrated.
-- [ ] Run gofmt, `go test ./parser`, `go test ./...`, and focused fuzzing when execution is available.
-- [ ] Record CI independently; CI failure/unavailability does not block development.
+- [x] Added bounded `FuzzBinaryObjectNodeThreeNodeCrossCycleRetryIsolation` to `parser/parser_test.go`.
+- [x] Covered root→A/B/C, A→X, B→P→Y, C→Q→Z, and X→Y→Z→X with scalar sibling under X.
+- [x] Verified failure/success depth boundaries: root 5/6, A 4/5, B 5/6, C 5/6, X/Y/Z each 3/4.
+- [x] Alternated failures and successful retries using one caller-owned path map; checked all caller flags and sentinels.
+- [x] Asserted finite entry-specific cycle closures, wrapper AST shapes, scalar payload/source positions, and alternate traversal order.
+- [x] Kept tests consolidated; no production changes or extra test file.
+- [ ] Run gofmt, `go test ./parser`, `go test ./...`, and focused fuzzing; unavailable through the current GitHub connection.
+- [x] Push-workflow lookup for test commit `61ff15833717bcab03f61fc39805eddae215a2d6` returned no workflow runs; no CI pass is claimed.
 - Plan: `docs/plans/2026-12-19-three-node-cross-cycle-increment-695.md`.
