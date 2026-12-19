@@ -6067,3 +6067,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] CI #3332–#3334 cancelled before executing steps; CI #3335 targets latest source commit `11af5b7a5d0b8ff0b1a932bcac2fed524672a7ec` and remains queued.
 - [ ] Verify gofmt, full tests, exact Lexer/Parser 100.0% coverage, race, three fuzz targets, and vet.
 - Status: implementation committed; hosted runner validation pending.
+
+
+## Increment 1231 — atan zero/zero domain
+- [x] Archived plan: `docs/plans/2026-12-20-vm-atan-zero-zero-domain-increment-1231.md`.
+- [x] Confirmed Adobe PLRM specifies either operand may be zero but not both; `0 0 atan` is undefined.
+- [ ] Implement domain validation and consolidated regression tests.
+- [ ] Verify CI and all quality gates.
+- Status: planned; implementation pending.
