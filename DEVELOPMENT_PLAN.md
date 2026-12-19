@@ -4388,3 +4388,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Plan: docs/plans/2026-12-20-parser-bos-deep-ast-isolation-increment-1097.md.
 - Test commit: 06aef645f9c6adc23244b9e64b92be3ccc16bc16.
 - [ ] Run tests when CI runner becomes available; no pass claim without logs.
+### 2026-12-20 — Increment 1098: Independent AST ownership for shared cycle closures
+- [x] Inspect existing cyclic sibling tests; identify missing mutation check on the actual empty cycle-closure Node.
+- [x] Archive incremental plan before test edits.
+- [x] Extend TestParseBOSRepeatedCyclicSiblingReferencesExpandIndependently in parser/parser_test.go.
+- [x] Assert corresponding cycle-closure Nodes are distinct; mutate one closure's Kind/Token and append to its Children; verify the other remains an empty ArrayNode.
+- [x] Keep related cycle behavior grouped in the existing parser test; no production code changes or new test files.
+- Plan: docs/plans/2026-12-20-parser-bos-cycle-closure-ast-ownership-increment-1098.md.
+- Test commits: 77862a4f (initial), fa781ace (assertion compatibility adjustment).
+- [ ] Await CI logs; do not mark tests passed without execution evidence.
