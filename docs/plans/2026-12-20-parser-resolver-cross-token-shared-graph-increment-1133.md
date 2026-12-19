@@ -16,3 +16,5 @@
 
 - **Test commit:** `d4b527b4f6891420c520b9f416ecbe816e6331e2`.
 - No production change was required; the existing snapshot clone preserved cross-token graph identity in the regression design.
+
+- Follow-up correction commit: `3fe5bed83f7e097f0d758b0c2aaa9ef900af0c93` scopes the peer BOS fixture to the intended Resolver regression; the test file was re-fetched and checked after correction.
