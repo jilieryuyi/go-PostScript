@@ -5925,3 +5925,16 @@
 - [x] GitHub Actions ran for test commit `f81aa815dad8f66556f29835676f576764d81bdb`: Go CI (run 2460) and Runner Diagnostic (run 2074) both concluded failure. Job-log retrieval returned 404, so the failure cause could not be confirmed; no CI pass is claimed.
 - Plan: `docs/plans/2026-12-19-bos-reference-field-fuzz-increment-659.md`.
 - Test commit: `f81aa815dad8f66556f29835676f576764d81bdb`.
+
+
+## 2026-12-19 — BOS public API fuzz parity increment 660
+- [x] Added `FuzzBOSPublicAPIsHaveConsistentResults` in `lexer/lexer_test.go`.
+- [x] Bounded arbitrary fuzz inputs to 512 bytes per iteration.
+- [x] Seeded empty input, truncated headers, malformed records, valid BOS sequences, and ordinary tokens following BOS.
+- [x] Seeded all four BOS token variants (128–131) in normal and extended header forms.
+- [x] Compared successful `All()` output with repeated `Next()`, including EOF; on errors compared `LexError` position and message.
+- [x] No production changes and no additional test files.
+- [ ] Local gofmt, focused `go test ./lexer`, full `go test ./...`, active fuzzing, and coverage have not been executed; no pass or coverage result is claimed.
+- CI lookup for test commit `a52d58da48add926bd99051a325d4811ee1bc80d` currently returns no push workflow runs.
+- Plan: `docs/plans/2026-12-19-bos-public-api-fuzz-parity-increment-660.md`.
+- Test commit: `a52d58da48add926bd99051a325d4811ee1bc80d`.
