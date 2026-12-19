@@ -1233,7 +1233,9 @@
 
 ## Increment 1191 — Execution marker validation and atomic rejection
 - Archived the incremental plan before implementation: `docs/plans/2026-12-20-execution-marker-validation-increment-1191.md`.
-- Review confirmed marker validation precedes execution-stack reservation and mutation; this increment adds regression coverage for that contract.
-- Planned invalid inputs: nil marker, unknown kind, repeat count zero/negative, and non-procedure payload. Each case must preserve sentinel execution work.
-- Tests will remain in `vm/vm_test.go`; no new test file.
-- Runtime and CI results pending; no pass is claimed.
+- Review confirmed marker validation precedes execution-stack reservation and mutation.
+- Added invalid-marker cases for nil marker, unknown kind, zero/negative repeat count, and non-procedure payload. Each case seeds a sentinel and verifies the pending stack is unchanged after rejection.
+- All coverage remains in `vm/vm_test.go`; no new test file.
+- Code commit: `05d02998c3a5a581dc90198ae7344bd972ccaa6c`.
+- Local formatting and Go tests remain unexecuted; no pass is claimed.
+- CI lookup returned no push workflow run or status for the code commit; CI unconfirmed.
