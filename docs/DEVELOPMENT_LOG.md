@@ -7236,3 +7236,10 @@ Archived the Increment 928 plan before implementation. Added `TestParseMixedComp
 Local Go formatting and tests were not executed because this connection does not expose a local Go runtime; no passing-test or coverage claim is made. CI status remains to be checked; failures do not block continued development.
 
 Go CI run #2821 and Runner Diagnostic #2435 for test commit `a2c2fe1afec90f5aae4470cea3663b7543e91631` completed with failure. Both job records contained `steps=null` and `logs_url=null`, so the failure cause is unknown from available metadata. As required, this did not block progress. Local Go execution remains unavailable; no test-pass or coverage claim is made.
+
+
+## 2026-12-19 — Increment 929: mixed composite EOF diagnostic matrix
+
+Archived the Increment 929 plan before implementation. Extended the existing `TestParseNestedCompositeEOFDiagnostics` table in `parser/parser_test.go` with six mixed Array/Procedure/Dictionary nesting fixtures, including LF and CRLF boundaries. The cases exercise each composite kind as the innermost unclosed structure. The existing assertions verify the expected missing closer and exact EOF byte offset, line, and column. Expected line/column values were independently checked against decoded source bytes. No production code or additional test file was added.
+
+Local Go formatting and tests were not executed because a local Go runtime is unavailable through this connection; no test-pass or coverage claim is made. CI status remains to be checked.
