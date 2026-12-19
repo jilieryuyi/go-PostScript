@@ -3470,3 +3470,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Fixed VM test single-value slice assignment compile error.
 - [ ] CI #2881 running; #2882 queued.
 - Remaining work: BOS synthetic object metadata fixtures, EOF/cursor semantics, malformed structural token diagnostic precedence, mismatched delimiter message expectations, lexer/parser statement coverage, race and fuzz findings.
+
+
+## 2026-12-19 — Increments 943–945
+
+- [x] Parser EOF/source-span fixtures corrected.
+- [x] All 13 VM caller-stack single-slice-element assignment errors corrected.
+- [x] Four Dictionary.Delete backing-slot test assertions corrected.
+- [ ] CI #2884 running; #2886 queued.
+- Remaining: BOS reference validation/fixture contracts, EOF diagnostic precedence, parser source-span and depth fuzz cases, Lexer coverage, and any remaining race/vet failures.
