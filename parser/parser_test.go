@@ -36686,3 +36686,88 @@ func TestParseEOFFramingPrecedesTrailingTokenValidation(t *testing.T) {
 		})
 	}
 }
+
+
+// TestParseSourceMetadataErrorsPrecedeAtomPayloadErrors verifies that source
+// metadata is validated before an atom token's payload is inspected.
+func TestParseSourceMetadataErrorsPrecedeAtomPayloadErrors(t *testing.T) {
+	encodedStart := lexer.Position{Offset: 0, Line: 1, Column: 1}
+	encodedEnd := lexer.Position{Offset: 1, Line: 1, Column: 2}
+	tests := []struct {
+		name         string
+		start        lexer.Position
+		end          lexer.Position
+		wantMessage  string
+		wantPosition lexer.Position
+	}{
+		{
+			name:         "negative source span precedes malformed integer payload",
+			start:        lexer.Position{Offset: -1},
+			end:          lexer.Position{Offset: 0},
+			wantMessage:  "invalid token source span",
+			wantPosition: lexer.Position{Offset: -1},
+		},
+		{
+			name:         "partial start coordinates precede malformed integer payload",
+			start:        lexer.Position{Offset: 1, Line: 1},
+			end:          lexer.Position{Offset: 2, Line: 1, Column: 2},
+			wantMessage:  "invalid token source coordinates: line 1, column 0",
+			wantPosition: lexer.Position{Offset: 1, Line: 1},
+		},
+		{
+			name:         "partial end coordinates precede malformed integer payload",
+			start:        lexer.Position{Offset: 1, Line: 1, Column: 2},
+			end:          lexer.Position{Offset: 2, Column: 2},
+			wantMessage:  "invalid token source coordinates: line 0, column 2",
+			wantPosition: lexer.Position{Offset: 2, Column: 2},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			resolverCalls := 0
+			resolver := lexer.SystemNameResolverFunc(func(uint32) (string, bool) {
+				resolverCalls++
+				return "must-not-resolve", true
+			})
+			p := NewWithSystemNameResolver([]lexer.Token{
+				{
+					Kind:  lexer.EncodedName,
+					Value: lexer.EncodedSystemName{Index: 1082},
+					Start: encodedStart,
+					End:   encodedEnd,
+				},
+				{Kind: lexer.Integer, Value: "not-an-integer", Start: tt.start, End: tt.end},
+				{Kind: lexer.EOF, Start: tt.end, End: tt.end},
+			}, resolver)
+
+			program, firstErr := p.Parse()
+			if program != nil {
+				t.Fatalf("Parse() program = %#v, want nil", program)
+			}
+			syntaxErr, ok := firstErr.(*SyntaxError)
+			if !ok {
+				t.Fatalf("Parse() error = %T (%v), want *SyntaxError", firstErr, firstErr)
+			}
+			if syntaxErr.Message != tt.wantMessage {
+				t.Errorf("SyntaxError message = %q, want %q", syntaxErr.Message, tt.wantMessage)
+			}
+			if syntaxErr.Position != tt.wantPosition {
+				t.Errorf("SyntaxError position = %+v, want %+v", syntaxErr.Position, tt.wantPosition)
+			}
+			if resolverCalls != 0 {
+				t.Errorf("resolver calls = %d, want 0 before metadata preflight completes", resolverCalls)
+			}
+			if p.pos != 0 || p.depth != 0 {
+				t.Errorf("parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
+			}
+
+			cachedProgram, cachedErr := p.Parse()
+			if cachedProgram != nil || cachedErr != firstErr {
+				t.Errorf("cached Parse() = (%#v, %v), want nil and original error %p", cachedProgram, cachedErr, firstErr)
+			}
+			if resolverCalls != 0 || p.pos != 0 || p.depth != 0 {
+				t.Errorf("cached failure changed state: resolver calls=%d pos=%d depth=%d, want 0/0/0", resolverCalls, p.pos, p.depth)
+			}
+		})
+	}
+}
