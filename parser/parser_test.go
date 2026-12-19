@@ -22332,3 +22332,116 @@ func FuzzParserBOSOrdinaryTokenInterleaving(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserCompositeDepthBoundaries checks exact and over-limit nesting for
+// heterogeneous composites and binary object sequences.
+func FuzzParserCompositeDepthBoundaries(f *testing.F) {
+	for _, seed := range [][]byte{
+		{},
+		{1, 0, 0, 0},
+		{8, 0, 1, 2},
+		{4, 1, 0, 2},
+		{7, 1, 1, 1},
+		{255, 255, 255, 255},
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 32 {
+			input = input[:32]
+		}
+		byteAt := func(index int) byte {
+			if len(input) == 0 {
+				return 0
+			}
+			return input[index%len(input)]
+		}
+
+		maxDepth := int(byteAt(0)%8) + 1
+		bosMode := byteAt(1)&1 != 0
+		overLimit := byteAt(2)&1 != 0
+		rotation := int(byteAt(3) % 3)
+		depth := maxDepth
+		if bosMode {
+			if !overLimit {
+				depth = maxDepth - 1
+			}
+		} else if !overLimit {
+			depth = maxDepth
+		} else {
+			depth = maxDepth + 1
+		}
+
+		openKinds := []lexer.Kind{lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart}
+		closeKinds := []lexer.Kind{lexer.ArrayEnd, lexer.ProcedureEnd, lexer.DictionaryEnd}
+		openTexts := []string{"[", "{", "<<"}
+		closeTexts := []string{"]", "}", ">>"}
+		tokens := make([]lexer.Token, 0, depth*2+3)
+		positions := make([]lexer.Position, depth)
+		for i := 0; i < depth; i++ {
+			kind := (rotation + i) % len(openKinds)
+			position := lexer.Position{Offset: 100 + i*10, Line: 3 + i, Column: 1 + i}
+			positions[i] = position
+			tokens = append(tokens, lexer.Token{Kind: openKinds[kind], Text: openTexts[kind], Start: position, End: position})
+		}
+
+		var bosPosition lexer.Position
+		if bosMode {
+			bosPosition = lexer.Position{Offset: 500, Line: 30, Column: 7}
+			tokens = append(tokens, lexer.Token{
+				Kind: lexer.BinaryObjectSequence, Text: "BOS",
+				Value: &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: []lexer.BinaryObject{{Type: 0}}},
+				Start: bosPosition, End: lexer.Position{Offset: 510, Line: 30, Column: 17},
+			})
+		}
+		for i := depth - 1; i >= 0; i-- {
+			kind := (rotation + i) % len(closeKinds)
+			position := lexer.Position{Offset: 600 + i*10, Line: 40 + i, Column: 2 + i}
+			tokens = append(tokens, lexer.Token{Kind: closeKinds[kind], Text: closeTexts[kind], Start: position, End: position})
+		}
+		eof := lexer.Position{Offset: 900, Line: 60, Column: 1}
+		tokens = append(tokens, lexer.Token{Kind: lexer.EOF, Start: eof, End: eof})
+
+		p := NewWithMaxDepth(tokens, maxDepth)
+		program, err := p.Parse()
+		wantFailure := overLimit
+		if !bosMode && !overLimit {
+			wantFailure = false
+		}
+		if !wantFailure {
+			if err != nil || program == nil {
+				t.Fatalf("Parse() = (%#v, %v), want successful parse at depth %d with maxDepth %d", program, err, depth, maxDepth)
+			}
+			if p.pos != len(tokens) || p.depth != 0 {
+				t.Fatalf("parser state after boundary success = pos %d depth %d, want %d/0", p.pos, p.depth, len(tokens))
+			}
+			return
+		}
+
+		if program != nil {
+			t.Fatalf("Parse() returned partial Program %#v after depth overflow", program)
+		}
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok {
+			t.Fatalf("Parse() error = %#v, want *SyntaxError", err)
+		}
+		wantPosition := positions[maxDepth]
+		if bosMode {
+			wantPosition = bosPosition
+		}
+		if syntaxErr.Message != "maximum composite nesting depth exceeded" || syntaxErr.Position != wantPosition {
+			t.Fatalf("Parse() error = %#v, want depth error at %+v", syntaxErr, wantPosition)
+		}
+		if p.pos != 0 || p.depth != 0 {
+			t.Fatalf("parser state after depth overflow = pos %d depth %d, want 0/0", p.pos, p.depth)
+		}
+		again, repeatedErr := p.Parse()
+		if again != nil || repeatedErr != err {
+			t.Fatalf("repeated Parse() = (%#v, %v), want (nil, cached %v)", again, repeatedErr, err)
+		}
+		if p.pos != 0 || p.depth != 0 {
+			t.Fatalf("parser state after cached depth overflow = pos %d depth %d, want 0/0", p.pos, p.depth)
+		}
+	})
+}
