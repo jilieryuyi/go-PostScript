@@ -7548,3 +7548,7 @@ Archived the Parser coverage plan and added focused tests to the existing Parser
 ### Increment 970 — Parser EOF stream contracts
 
 Added table-driven cases to the existing `parser/parser_test.go` for missing EOF, non-zero-width EOF, malformed EOF payload, and tokens after EOF. Each case checks the exact syntax diagnostic, parser cursor/depth stability, and cached error identity on repeated Parse calls. No production code or new test file was added. CI and coverage validation are pending; local Go tests were not run. Plan: `docs/plans/2026-12-19-parser-eof-stream-contracts-increment-970.md`.
+
+### Increment 971 — Parser BOS envelope boundaries
+
+Added a table-driven boundary matrix for `validateBinarySequenceMetadata` to the existing `parser/parser_test.go`. It covers the normal 4-byte header at TopLevelCount 255, the extended 8-byte header at 256, undersized envelopes, header-only exact boundaries, and exact/overflow object-record capacity. Production behavior is unchanged and no new test file was created. Go test/coverage evidence is pending; CI #2948 is queued and Runner Diagnostic #2562 is queued. No test-pass claim.
