@@ -703,5 +703,13 @@ undefinedundefinedundefined
 - [x] Added one-level-over-limit test asserting the rejected composite opener position.
 - [x] Added deeply nested mismatched delimiter test asserting the offending closer position.
 - [ ] Runtime tests and coverage measurement remain unverified; no coverage percentage or passing result is claimed.
-- [x] No push workflow run was returned for test commit `73f8115`.
+- [x] Push workflows for test commit `73f8115` failed with empty job steps and unavailable logs (Go CI #2666; Runner Diagnostic #2280); this does not establish a test-code failure.
+
+
+## Increment 823 — default composite nesting limit boundary
+- [x] Added public-API coverage for the default 256-level nesting limit.
+- [x] Verifies exact-limit nested arrays parse with full AST depth.
+- [x] Verifies depth 257 is rejected at the 257th opener with exact byte/line/column position.
+- [ ] Runtime tests and coverage measurement remain unverified; no coverage percentage or passing result is claimed.
+- [x] No push workflow run was returned for test commit `d00c9cf`.
 
