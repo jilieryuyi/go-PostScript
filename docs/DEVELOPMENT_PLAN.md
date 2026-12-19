@@ -6536,3 +6536,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Correct the VM Vet format argument order in `vm/vm_test.go`.
 - [ ] Inspect Runner Diagnostic #2513 after the existing Increment 955 Parser fixture corrections.
 - Plan: `docs/plans/2026-12-19-parser-arbitrary-token-fuzz-and-vet-increment-956.md`.
+
+
+### Increment 956 — Parser arbitrary-token fuzz invariant and VM Vet repair
+
+- [x] Archived the plan before implementation.
+- [x] Corrected `FuzzParserArbitraryTokenStreams` for the `tokens found after EOF` prevalidation cursor case. Commit: `be0b305`.
+- [x] Corrected the VM Vet format argument order in `vm/vm_test.go`. Commit: `6354732`.
+- [ ] Fresh CI for these fixes pending; Runner Diagnostic #2513 tested earlier commit `87b7acd`.
+- [ ] Continue Parser fixture cleanup and then return to Lexer coverage gaps; prior measured coverage remains Lexer 99.4%, Parser 97.2%.
+- Plan: `docs/plans/2026-12-19-parser-arbitrary-token-fuzz-and-vet-increment-956.md`.
