@@ -4988,3 +4988,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Local formatting and Go tests unavailable through this GitHub connection; no pass claimed.
 - [x] Go validation check `155615231125` and test check `155615230916` both completed with failure. The check summaries contain no diagnostic text; annotation retrieval was unavailable, so the cause is unconfirmed. CI failure does not block subsequent development.
 - Plan archive: `docs/plans/2026-12-19-vm-execution-marker-metadata-snapshot-increment-605.md`.
+
+
+### 2026-12-19 — Increment 606: recover interpreter after panicking operator callback
+- [ ] Add panic-path recovery coverage alongside existing recoverable operator tests in `vm/vm_test.go`.
+- [ ] Trigger a registered callback panic while later work is still pending on the execution stack.
+- [ ] Verify contextual error conversion, pending-work/backing-slot cleanup, operand preservation, and caller stack restoration.
+- [ ] Verify the same interpreter can execute a subsequent valid program.
+- [ ] Run formatting and Go tests where possible; do not claim unexecuted tests passed.
+- [ ] Record CI outcome independently; CI failure does not block development.
+- Plan archive: `docs/plans/2026-12-19-vm-panic-callback-recovery-increment-606.md`.
