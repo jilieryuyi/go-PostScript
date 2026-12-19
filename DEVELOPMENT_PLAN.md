@@ -424,3 +424,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt and Go tests; not executed through the current GitHub connection.
 - [ ] Record CI outcome.
 - Plan archive: `docs/plans/2026-12-19-vm-execution-budget-state-integrity-increment-555.md`.
+
+### 2026-12-19 — Increment 556: interpreter configuration integrity
+- [x] Capture stable references to the interpreter context, operator registry, and execution stack for each Execute call.
+- [x] Detect and restore callback-time replacement of any interpreter dependency.
+- [x] Add grouped regression coverage for configuration restoration, execution cleanup, and interpreter reuse.
+- [ ] Run gofmt and Go tests; not executed through the current GitHub connection.
+- [ ] Record CI outcome.
+- Plan archive: `docs/plans/2026-12-19-vm-interpreter-configuration-integrity-increment-556.md`.
