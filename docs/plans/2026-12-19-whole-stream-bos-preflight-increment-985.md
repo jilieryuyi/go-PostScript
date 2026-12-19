@@ -13,9 +13,9 @@
 
 - Branch: main; starting HEAD: e06632527a45c0a6f1d58b2171fb012f2185bc2b.
 - parse() validates token kinds, spans, coordinates, and primitive payloads for the full stream before parsing.
-- BOS graph preflight currently happens inside parseObject() for each BOS token, immediately before materializing that BOS with the Resolver. This protects records within one BOS token, but a preceding ordinary EncodedName token can already have invoked the Resolver before a later BOS token's malformed reachable record is discovered.
+- Before this increment, BOS graph preflight happened inside parseObject() for each BOS token, immediately before materializing that BOS with the Resolver. This protected records within one BOS token, but a preceding ordinary EncodedName token could already invoke the Resolver before a later malformed BOS was discovered.
 - Existing binaryObjectNodeWithResolverBudget(..., resolver=nil, ...) already performs graph shape, reference-range, depth, cycle, and expansion-budget checks without Resolver side effects.
-- Existing Parser depth semantics use p.depth + 2 for BOS roots; the whole-stream pass must reproduce enclosing ASCII composite depth.
+- The increment avoids reimplementing Parser depth tracking: a temporary Parser executes the exact parseTokens() traversal with Resolver disabled.
 - Local Go execution is unavailable in this workflow; no test/format pass will be claimed without CI evidence.
 
 ## Implementation and test evidence
