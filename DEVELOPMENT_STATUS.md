@@ -3488,3 +3488,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - 100% Lexer/Parser coverage gate failed.
 - Race detector running; fuzz and Vet pending.
 - This is not a green CI run.
+
+
+## 2026-12-19 — Increments 946–947
+
+- [x] VM Vet uint64/int test mismatch fixed.
+- [x] Parser composite-depth fuzz test out-of-range panic fixed.
+- [x] EOF span metadata normalized in four Parser fuzz helpers.
+- [ ] CI #2888 in progress; #2889 queued.
+- Remaining: BOS reference validation/fixture contracts, source-span ordering, graph/cycle expected structure, arbitrary token stream EOF placement, and 100% Lexer/Parser coverage.
