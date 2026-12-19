@@ -13,9 +13,15 @@ Exercise three separate BOS token roots that reuse one shared cyclic sequence an
 - [x] Inspect repeated-token cycle-reset and shared cyclic root Resolver tests.
 - [x] Confirm no direct three-token miss-hit-miss test over one reused cyclic sequence.
 - [x] Archive plan before implementation.
-- [ ] Add regression to existing `parser/parser_test.go`.
-- [ ] Assert callback order, per-token finite cycle closure, miss/hit/miss AST semantics, token spans, Parser state, and cached Parse behavior.
+- [x] Add regression to existing `parser/parser_test.go`.
+- [x] Assert callback order, per-token finite cycle closure, miss/hit/miss AST semantics, token spans, Parser state, and cached Parse behavior.
 - [ ] Recheck CI and inspect runner logs; do not claim tests passed without execution evidence.
+
+## Implementation
+- Added `TestParseRepeatedCyclicBOSTokensResolverMissHitMiss` to existing `parser/parser_test.go`.
+- Three token roots reuse the same cyclic BOS sequence and encoded-name index. Resolver outcomes are miss, hit, miss. Assertions cover independent cycle closure/materialization, per-token spans, preserved unresolved names before and after the hit, middle resolved LiteralName, callback order, Parser state, and cached Parse identity.
+- Test commit: `68451fc7a83a56b95b470c028ea63250906e4a7d`.
+- No production code change and no new test file.
 
 ## Validation baseline
 - Branch: `main`.
