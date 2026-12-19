@@ -651,3 +651,5 @@ undefinedundefinedundefined
 - [x] Added maximum finite, minimum subnormal, and negative underflow bit-pattern checks.
 - [x] Added numeric overflow diagnostic and token-start position assertions; malformed exponent spellings remain names.
 - [ ] Runtime tests and coverage not executed; no coverage percentage claimed.
+
+- [ ] CI execution not successful: Go CI #2660 and Runner Diagnostic #2274 failed with empty step lists; logs unavailable (`BlobNotFound`). Runtime validation remains pending.
