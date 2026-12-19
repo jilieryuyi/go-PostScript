@@ -735,12 +735,6 @@ func binaryObjectNodeWithResolver(seq *lexer.BinaryObjectSequence, index int, pa
 		return Node{}, syntaxError("binary object reference is outside sequence")
 	}
 	obj := seq.Objects[index]
-	if encoded, ok := obj.Value.(lexer.EncodedSystemName); ok && resolver != nil && (obj.Type == 3 || obj.Type == 6) {
-		name, found := resolver.ResolveSystemName(encoded.Index)
-		if found {
-			obj.Value = name
-		}
-	}
 	kind := lexer.Null
 	var arrayReference lexer.BinaryArrayReference
 	switch obj.Type {
@@ -809,6 +803,13 @@ func binaryObjectNodeWithResolver(seq *lexer.BinaryObjectSequence, index int, pa
 			return Node{}, syntaxError("binary array reference length metadata does not match payload")
 		}
 		arrayReference = ref
+	}
+	if encoded, ok := obj.Value.(lexer.EncodedSystemName); ok && resolver != nil && (obj.Type == 3 || obj.Type == 6) {
+		// Do not expose malformed BOS records to caller-controlled resolver
+		// callbacks: the metadata/payload validation above must succeed first.
+		if name, found := resolver.ResolveSystemName(encoded.Index); found {
+			obj.Value = name
+		}
 	}
 	switch obj.Type {
 	case 0:
