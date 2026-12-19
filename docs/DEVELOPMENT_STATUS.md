@@ -8685,3 +8685,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Existing tests cover UTF-8 byte columns, mixed CR/LF/CRLF, opaque binary payload CRLF boundaries, synthetic tokens, EOF framing, and nested diagnostics.
 - No concrete integration defect was established; no speculative code change or extra test file was added.
 - Go CI `50546517568` remains Queued with job `155965810905` unstarted; `50545815023` remains Pending; Runner Diagnostic `50544561171` remains Queued. No logs/artifacts; runtime validation and 100.0% coverage remain unverified.
+
+
+## Increment 1209 — Parser recovery audit and queued-runner follow-up
+- [x] Main HEAD refreshed: `1ae9942549f8af5a5453fc5a63e0a5c8482450f7`.
+- [x] Go CI #3301 (`50551556109`) now has one job (`155983250807`) in Queued state; no step has started and no logs/artifacts are available.
+- [x] Static audit covered Parser full-token preflight, resolver side-effect barrier, BOS declared-root traversal, and Parse result/error memoization.
+- [x] No concrete defect established; no speculative source/test patch was introduced.
+- [x] Lexer, Parser, and VM tests remain consolidated in `lexer/lexer_test.go`, `parser/parser_test.go`, and `vm/vm_test.go`.
+- [ ] Actual test, race, fuzz, vet, and Lexer/Parser 100.0% coverage results remain outstanding.
+- Status: static audit only; queued CI is not a pass.
