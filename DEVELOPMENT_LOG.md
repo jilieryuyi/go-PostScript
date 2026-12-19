@@ -985,3 +985,11 @@
 - Audited Parser depth-overflow, binary array range, nil-budget and Lexer radix-prefix tests. Nearby edge cases are already covered, so no duplicate test was added.
 - Reconciled the historical 1155 ledger: its temporary test was removed because existing helper-contract tests cover the same behavior. No new Parser coverage is claimed for 1155.
 - No Go tests, race detector, vet, gofmt, or coverage profile could be run from this session; all remain unverified pending hosted-runner allocation.
+
+
+## 2026-12-20 — Increment 1158: Lexer and Parser pre-coverage audit
+- Archived the plan before reviewing current code/test state.
+- Rechecked Lexer numeric grammar helpers, name escapes, hexadecimal strings, ASCII85, comments/whitespace, CRLF and binary token boundaries. Existing tests already cover the reviewed contracts in lexer/lexer_test.go.
+- Rechecked Parser token traversal and binary materialization call paths against existing parser/parser_test.go integration/helper tests.
+- Did not add speculative tests or production changes: the actual coverage profile is unavailable, so static name-reference checks cannot identify reliable uncovered statements.
+- Go CI run 50542294870 remains pending without jobs; Runner Diagnostic 50542294853 remains queued without steps/logs. gofmt, full tests, race, vet and coverage remain unverified.
