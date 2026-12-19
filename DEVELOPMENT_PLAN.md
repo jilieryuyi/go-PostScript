@@ -2020,3 +2020,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, focused overlap tests, go test ./parser, full tests, race, vet, and suffix-view benchmarks; runtime validation pending.
 - [ ] Inspect CI independently; CI failures do not block further development.
 - Increment 747 CI follow-up: Go CI #2569 and Runner Diagnostic #2183 failed on production commit 56d25dd. Both jobs returned null step lists/log URLs; log downloads returned BlobNotFound (404). Root cause unknown; this does not block continued development.
+
+
+### Increment 748 — nested payloads in newly merged snapshot tails
+- [x] Inspect Increment 747's tail-only copy optimization for the three mutable slice families.
+- [x] Identify and target the regression gap where nested mutable payloads are reachable only from the newly uncovered suffix of an overlapping view.
+- [x] Add grouped `[]any` overlap coverage with a tail-only shared mutable byte payload.
+- [x] Add grouped `[]lexer.BinaryObject` overlap coverage with a tail-only shared mutable byte payload.
+- [x] Assert view alias topology, nested payload identity, and isolation from caller-owned storage in both token-root orders.
+- [x] Reuse `parser/parser_test.go`; no new test file and no production change.
+- [ ] Run gofmt, focused tests, `go test ./parser`, `go test ./...`, race, vet, and snapshot benchmarks; runtime validation pending.
+- [ ] Review CI independently; CI failures do not block subsequent development.
+- Test commit: `b3d4fae3de912ca2059bd4e831501b87d5d0e8f9`.
