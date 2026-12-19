@@ -33328,3 +33328,79 @@ func TestParseFirstOfConsecutiveExtraClosersWinsAfterValidRoots(t *testing.T) {
 		})
 	}
 }
+
+
+func TestParseNestedFirstMismatchedCloserWinsAndRollsBack(t *testing.T) {
+	tests := []struct {
+		name      string
+		source    string
+		closer    lexer.Kind
+		wantError string
+	}{
+		{
+			name:      "array closer while dictionary is innermost",
+			source:    "[{<< /k 1 ] >> }]",
+			closer:    lexer.ArrayEnd,
+			wantError: "mismatched closing delimiter ArrayEnd",
+		},
+		{
+			name:      "procedure closer while dictionary is innermost",
+			source:    "{[<< /k 1 } ] >>",
+			closer:    lexer.ProcedureEnd,
+			wantError: "mismatched closing delimiter ProcedureEnd",
+		},
+		{
+			name:      "dictionary closer while procedure is innermost",
+			source:    "<< /k [{1 >> ] } >>",
+			closer:    lexer.DictionaryEnd,
+			wantError: "mismatched closing delimiter DictionaryEnd",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens, err := lexer.New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatalf("lexer.All() error = %v", err)
+			}
+			offendingIndex := -1
+			for i, tok := range tokens {
+				if tok.Kind == tt.closer {
+					offendingIndex = i
+					break
+				}
+			}
+			if offendingIndex < 0 {
+				t.Fatalf("fixture has no %s token", tt.closer)
+			}
+			offending := tokens[offendingIndex]
+
+			p := New(tokens)
+			program, firstErr := p.Parse()
+			if program != nil {
+				t.Fatalf("Parse() program = %#v, want nil on nested mismatch", program)
+			}
+			syntaxErr, ok := firstErr.(*SyntaxError)
+			if !ok {
+				t.Fatalf("Parse() error = %T (%v), want *SyntaxError", firstErr, firstErr)
+			}
+			if syntaxErr.Message != tt.wantError {
+				t.Errorf("error message = %q, want %q", syntaxErr.Message, tt.wantError)
+			}
+			if syntaxErr.Position != offending.Start {
+				t.Errorf("error position = %+v, want first mismatched closer %+v", syntaxErr.Position, offending.Start)
+			}
+			if p.pos != 0 || p.depth != 0 {
+				t.Errorf("parser state after nested mismatch = cursor %d depth %d, want full rollback 0/0", p.pos, p.depth)
+			}
+
+			repeatedProgram, repeatedErr := p.Parse()
+			if repeatedProgram != nil || repeatedErr != firstErr {
+				t.Errorf("repeated Parse() = (%#v, %v), want nil and cached error %p", repeatedProgram, repeatedErr, firstErr)
+			}
+			if p.pos != 0 || p.depth != 0 {
+				t.Errorf("cached nested mismatch changed parser state to cursor %d depth %d", p.pos, p.depth)
+			}
+		})
+	}
+}
