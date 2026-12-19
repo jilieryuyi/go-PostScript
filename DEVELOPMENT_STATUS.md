@@ -2840,3 +2840,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Runtime gofmt/tests remain unverified; no pass or coverage claim.
 - CI failures do not block the next increment.
 - Status: implementation complete; runtime validation pending.
+
+## 2026-12-19 — Increment 872: stable shared malformed-root errors before Resolver side effects
+- [x] Plan archived and marked complete: `docs/plans/2026-12-19-parser-bos-shared-malformed-root-error-preflight-increment-872.md`.
+- [x] Distinct roots reaching one malformed Type 1 record now assert identical SyntaxError type, message, and source position.
+- [x] Parser integration verifies an earlier valid encoded name does not invoke Resolver before a later shared malformed leaf is found.
+- [x] Failure returns no Program, preserves cursor/depth `0/0`, and repeated Parse returns the same cached error.
+- [x] Tests remain grouped in `parser/parser_test.go`; no new test file.
+- [ ] Runtime gofmt/tests remain unverified; no pass or coverage claim.
+- Status: implementation complete; runtime validation pending.
