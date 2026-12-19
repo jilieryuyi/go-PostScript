@@ -6634,3 +6634,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] CI pending for code commit `9591c4d`.
 - Commit: `9591c4d`.
 - Plan: `docs/plans/2026-12-19-bos-nested-source-order-increment-959.md`.
+
+
+### Increment 961 — Parser EOF preflight fuzz contracts
+
+- [x] Corrected delimiter matrix, sequential failure, mixed nesting, and top-level invalid-token EOF spans.
+- [x] Aligned missing/invalid EOF positions and cursor expectations with prevalidation.
+- [x] Code commit: `1c099cd`.
+- [ ] CI #2910 / Runner Diagnostic #2524 pending.
+- Plan: `docs/plans/2026-12-19-parser-eof-preflight-fuzz-contracts-increment-961.md`.
