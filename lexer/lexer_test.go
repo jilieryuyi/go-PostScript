@@ -2338,7 +2338,12 @@ func TestLexBinaryObjectSequenceRejectsNonzeroSubsidiaryTagByte(t *testing.T) {
 
 func TestLexHomogeneousNativeRealIgnoresIntegerByteOrder(t *testing.T) {
 	for _, representation := range []byte{49, 177} {
-		source := []byte{149, representation, 1, 0, 0, 0, 0, 0}
+		// Representation 49 stores the count big-endian; 177 stores it
+		// little-endian. The float payload itself is native-endian in both.
+		source := []byte{149, representation, 0, 1, 0, 0, 0, 0}
+		if representation == 177 {
+			source[2], source[3] = 1, 0
+		}
 		binary.NativeEndian.PutUint32(source[4:], math.Float32bits(-2.25))
 		tokens, err := New(source).All()
 		if err != nil {
