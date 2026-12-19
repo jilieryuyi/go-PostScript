@@ -6446,3 +6446,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] CI #2891 pending for latest code commit.
 - Commit: `29a4e5d`.
 - Plan: `docs/plans/2026-12-19-bos-metadata-ast-fixtures-increment-949.md`.
+
+
+### Increment 950 — Parser formatting/source spans and VM Vet
+
+- [x] Fixed gofmt indentation in four Parser fuzz token factories.
+- [x] Added valid source spans to the two synthetic atoms in `TestParseRejectsMalformedAtomPayloads`, so payload validation is reached.
+- [x] Fixed the remaining VM recovery-step uint64/int Vet mismatch.
+- [ ] CI #2892 is running; #2893 queued for the final combined code commit.
+- Commits: `3b5243f`, `21d9f1f`.
+- Plan: `docs/plans/2026-12-19-parser-vm-fixture-cleanup-increment-950.md`.
