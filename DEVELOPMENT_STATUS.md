@@ -721,3 +721,15 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] CI checked for test commit `5a0a4d8a7ed080e4e757b29a2e1599c270b4a88b`: Go CI run `50432943583` failed and Runner Diagnostic run `50432943682` failed. Both jobs report `steps=null` and `logs_url=null`; no combined status checks were returned. Root cause is not observable from the available GitHub API. CI failure is recorded and does not block the next independent increment.
 - Plan archive: `docs/plans/2026-12-19-vm-loop-marker-budget-exhaustion-increment-596.md`.
 - Test commit: `5a0a4d8a7ed080e4e757b29a2e1599c270b4a88b`.
+
+
+## Increment 597 — nested Repeat and Loop budget exhaustion
+- [x] Added `TestNestedRepeatLoopBudgetExhaustionAbortsBothContinuations` to existing `vm/vm_test.go`; no extra test file.
+- [x] An outer Repeat containing an inner infinite Loop exhausts an eight-step budget at the inner Loop continuation marker after one complete body iteration.
+- [x] Verified only accumulator value 1 remains; neither the next inner iteration nor the outer Repeat continuation executes.
+- [x] Verified exact steps and remaining budget, full private execution-stack/backing-slot cleanup, and caller execution-stack identity/sentinel restoration.
+- [x] Verified exhausted-context reuse is rejected without additional side effects.
+- [ ] Local `gofmt`, `go test ./vm`, and `go test ./...` have not been executed through this GitHub connection; no test pass is claimed.
+- [ ] CI status pending verification.
+- Plan archive: `docs/plans/2026-12-19-vm-nested-repeat-loop-budget-exhaustion-increment-597.md`.
+- Test commit: `ebf6da9f17ebb38694c526b6cc0605a2a8b91649`.
