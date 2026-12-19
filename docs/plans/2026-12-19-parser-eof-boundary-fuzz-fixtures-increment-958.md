@@ -22,8 +22,8 @@ Concrete failures:
 ## Checklist
 
 - [x] Archive this plan before code changes.
-- [ ] Correct delimiter-matrix EOF spans and missing-EOF expectations.
-- [ ] Correct nested-failure EOF construction and missing-EOF expectations.
+- [x] Corrected delimiter-matrix EOF tokens to use zero-width spans and changed the deliberately truncated mode to expect prevalidation's missing-EOF error.
+- [x] Added terminal EOF to nested illegal-token and mismatched-closer streams; changed the deliberately missing-EOF mode to expect prevalidation failure with cursor zero.
 - [ ] Update plan/status/log with the code commit.
 - [ ] Inspect fresh CI and record actual results.
 
