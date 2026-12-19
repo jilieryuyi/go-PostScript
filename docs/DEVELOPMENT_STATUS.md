@@ -7882,3 +7882,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] CI validation for commit `6d75b08` pending/not yet returned.
 - No production code changed and no new test file was added.
 - Plan: `docs/plans/2026-12-19-parser-prevalidation-fixtures-increment-957.md`.
+
+
+## 2026-12-19 — Increment 957
+
+- [x] Corrected sequential-depth and nested-EOF source ordering.
+- [x] Corrected atom payload diagnostic expectations and unknown-token preflight cursor.
+- [ ] CI pending for `64cbc22`.
