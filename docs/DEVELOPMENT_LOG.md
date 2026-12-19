@@ -6243,3 +6243,15 @@
 - Plan: `docs/plans/2026-12-19-multiple-shared-empty-nodes-nested-cycle-fuzz-increment-684.md`.
 - Test commit: `9bbd83c3d1b3fa2215b6211e98aebbd00c127df0`.
 - CI workflow lookup pending; CI does not block development.
+
+
+## 2026-12-19 — Shared cycle entered from roots at different depths increment 685
+- [x] Added `FuzzBinaryObjectNodeSharedCycleDifferentEntryDepths` to existing `parser/parser_test.go`.
+- [x] A shallow root enters cycle node A directly; a second root enters A through a bridge array.
+- [x] The shared cycle includes a fuzzed zero-length array sibling and scalar; verifies finite closure and forward/reverse traversal.
+- [x] Verifies caller path restoration and independent scalar source positions.
+- [x] No production changes and no new test file.
+- [ ] Local gofmt, `go test ./parser`, `go test ./...`, active fuzzing, race, vet, and coverage have not been executed; no pass or coverage result is claimed.
+- Plan: `docs/plans/2026-12-19-shared-cycle-different-entry-depths-fuzz-increment-685.md`.
+- Test commits: `0a69e339bbdc92fbc376db8c08499e31a67b42fb`, `5a68b2fb0352ff4ab38f8c9279fa910b3230662e`, `5e972a9b80756f487d14d2bf596254c653981def`.
+- CI workflow lookup pending; CI does not block development.
