@@ -151,3 +151,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt and Go tests have not been executed through this connection; no passing result is claimed.
 - CI outcome: Go CI Run `50420232699` and Runner Diagnostic Run `50420232658` failed before exposing any job steps (`steps=[]`, runner ID 0); cause unknown, and no Go test result can be inferred. Failures do not block independent development.
 - Plan: `docs/plans/2026-12-19-vm-bitshift-missing-stack-safety-increment-535.md`.
+
+
+## Increment 536 — VM trigonometric large-angle reduction
+- [x] `sin` and `cos` reduce finite degree inputs modulo 360 before converting to radians, preventing intermediate multiplication overflow for extreme finite values.
+- [x] Added colocated regression tests for positive and negative `math.MaxFloat64` and `1e300` inputs for both operators.
+- [x] Tests assert finite results and normal operand-stack consumption.
+- [ ] Local gofmt and Go tests have not been executed through this connection; no passing result is claimed.
+- CI outcome: pending inspection.
+- Plan: `docs/plans/2026-12-19-vm-trigonometric-large-angle-increment-536.md`.
