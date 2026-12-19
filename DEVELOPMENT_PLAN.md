@@ -5401,5 +5401,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Verify discovery does not mutate the complete backing array and malformed-only values do not report supported scopes.
 - [x] Keep all tests in `vm/vm_test.go`; no new test file.
 - [ ] Run formatting, focused VM tests, and full suite; no local Go checkout/runtime is available through this connection.
-- [x] Inspect CI for code commit `4a93eed24906d1c3ffda014d4d3c8548088745f2`: no push workflow run/status was returned; no pass is claimed.
+- [x] Inspect CI for code commit `4a93eed24906d1c3ffda014d4d3c8548088745f2`: Go CI Run `50549503993` (#3297) is Pending with zero jobs and no logs; no pass is claimed.
 - Status: test implementation complete; runtime validation pending; CI unconfirmed.
