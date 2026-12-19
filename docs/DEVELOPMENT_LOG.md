@@ -7486,3 +7486,8 @@ Corrected `FuzzParserManyRootFailureAtomicity`: dictionary root construction pre
 ## 2026-12-19 — Increment 962 validation follow-up
 
 Go CI #2912 / Runner Diagnostic #2526 exposed a compile error in the initial Increment 962 patch: `wantCursor` was declared but both rollback assertions still used `failureStart`. Updated the immediate and cached state assertions to use `wantCursor` in commit `3997c7c`. The initial run does not validate the many-root behavior; fresh CI is pending. The same run reports unrelated `object`, Parser BOS graph/resolver, and VM failures. Plan: `docs/plans/2026-12-19-parser-many-root-failure-atomicity-increment-962.md`.
+
+
+## 2026-12-19 — Increment 963 implementation
+
+The declared-root referenced-tail fuzz fixture placed an unreachable reserved Type 7 atomic record after the root's referenced range, but Parser's existing all-record preflight intentionally validates unreachable atomic records too. Replaced that fixture record with a valid integer while retaining the referenced-range isolation assertion; updated the comment to distinguish structural validation from AST materialization. Test-only change in the existing `parser/parser_test.go`; no production change or new test file. Commit: `ed27044`. Fresh CI pending. Plan: `docs/plans/2026-12-19-parser-declared-root-referenced-tail-increment-963.md`.
