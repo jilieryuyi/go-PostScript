@@ -481,3 +481,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt and Go tests; not executed through the current GitHub connection.
 - [x] Record CI outcome: Go CI `50427569793` and Runner Diagnostic `50427569779` failed with no exposed steps/logs; root cause and Go test result remain unknown.
 - Plan archive: `docs/plans/2026-12-19-vm-execution-guard-identity-integrity-increment-562.md`.
+
+### 2026-12-19 — Increment 563: interpreter-pinned execution guard
+- [x] Repair Increment 562's undeclared `guardChanged` compile defect.
+- [x] Pin the shared execution guard on each Interpreter and use that stable identity for Execute admission.
+- [x] Detect and restore callback-time changes to both the context guard and interpreter guard identity.
+- [x] Add grouped regression coverage proving a second Interpreter cannot bypass admission after a callback replaces the context guard.
+- [ ] Run gofmt and Go tests; not executed through the current GitHub connection.
+- [ ] Record CI outcome.
+- Plan archive: `docs/plans/2026-12-19-vm-interpreter-pinned-execution-guard-increment-563.md`.
