@@ -3762,3 +3762,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - CI: no workflow run or combined-status entry returned for test commit `76b8aa8a02a4dfd49ecaa78c60b0d46a87abbcae`.
 - Plan: `docs/plans/2026-12-20-parser-mixed-newlines-increment-1016.md`.
 - Test commit: `76b8aa8a02a4dfd49ecaa78c60b0d46a87abbcae`.
+
+
+## Increment 1017 — Parser comments across mixed newlines
+- [x] Added a grouped Parser integration regression for CR-, LF-, and CRLF-terminated PostScript comments.
+- [x] Verified trailing-comment EOF coordinates, Lexer token spans, Parser acceptance, and AST span preservation.
+- [x] No production code change and no new test file.
+- [ ] gofmt, focused/full tests, race, fuzz, Vet, and coverage remain unexecuted; no pass is claimed.
+- [ ] Current-HEAD CI evidence pending; inspect the test commit and update this entry with exact results.
+- Plan: `docs/plans/2026-12-20-parser-comments-mixed-newlines-increment-1017.md`.
+- Test commit: `8c7fff437d4ab986f666aa6dcf5752f2fda7cda8`.
