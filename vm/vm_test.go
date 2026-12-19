@@ -19005,3 +19005,63 @@ func TestStoppedExactBudgetCompletionRejectsSubsequentWork(t *testing.T) {
 		t.Fatalf("execution state after rejected Execute: private depth %d, caller stack restored %t", got, context.ExecutionStack == callerStack)
 	}
 }
+
+
+func TestStoppedCompletionStackOverflowPreservesOperandsAndCleansExecutionState(t *testing.T) {
+	const budget = uint64(4)
+	context, err := NewExecutionContext(1, 4, budget)
+	if err != nil {
+		t.Fatal(err)
+	}
+	callerStack, err := NewExecutionStack(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sentinel := object.Object{Kind: object.IntegerKind, Value: int64(6031)}
+	if err := callerStack.Push(sentinel); err != nil {
+		t.Fatal(err)
+	}
+	context.ExecutionStack = callerStack
+
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(6030)},
+		{Kind: object.ProcedureKind},
+		{Kind: object.NameKind, Value: "stopped", Executable: true},
+	}}
+	if err := interpreter.Execute(program); !errors.Is(err, ErrStackOverflow) {
+		t.Fatalf("Stopped completion with full operand stack = %v, want ErrStackOverflow", err)
+	}
+	if got := context.Steps(); got != budget {
+		t.Fatalf("steps after failed Stopped completion = %d, want exact budget %d", got, budget)
+	}
+	if got := context.RemainingBudget(); got != 0 {
+		t.Fatalf("remaining budget after failed completion = %d, want 0", got)
+	}
+	if got := context.OperandStack.Len(); got != 1 {
+		t.Fatalf("operand depth after failed completion = %d, want preserved original operand only", got)
+	}
+	if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got.Kind != object.IntegerKind || got.Value != int64(6030) {
+		t.Fatalf("operand after failed Stopped completion = %#v, %v; want integer 6030", got, peekErr)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("private execution stack after failed completion = %d, want 0", got)
+	}
+	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Fatalf("execution backing slot %d retained failed Stopped marker/body: %#v", index, value)
+		}
+	}
+	if context.ExecutionStack != callerStack {
+		t.Fatal("caller execution stack identity was not restored after failed completion")
+	}
+	if got := callerStack.Len(); got != 1 {
+		t.Fatalf("caller execution stack depth = %d, want 1", got)
+	}
+	if got, peekErr := callerStack.Peek(0); peekErr != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+		t.Fatalf("caller execution stack sentinel = %#v, %v; want %#v", got, peekErr, sentinel)
+	}
+}
