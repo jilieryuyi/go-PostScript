@@ -2139,3 +2139,7 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Keep tests in `parser/parser_test.go`; no new test file.
 - [ ] Execute gofmt, focused fuzz/tests, parser/full tests, race, and vet; runtime verification pending.
 - Plan: `docs/plans/2026-12-19-parser-dictionary-structural-fidelity-increment-756.md`.
+
+
+- Increment 755 CI: Go CI #2581 and Runner Diagnostic #2195 failed without job steps/logs (`steps=null`, `logs_url=null`).
+- Increment 756 CI: Go CI #2582 and Runner Diagnostic #2196 failed without job steps/logs (`steps=null`, `logs_url=null`). CI failures do not block development.
