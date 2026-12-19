@@ -14,9 +14,9 @@ Verify that repeated/shared BOS array expansions consume one aggregate node budg
 - [x] Inspect shared/cyclic reference coverage and budget transaction implementation.
 - [x] Identify inconsistent cycle-closure rollback expectation.
 - [x] Archive this plan before test changes.
-- [ ] Correct the cycle-closure failure assertion to expect the exact entry budget (max-1).
-- [ ] Add a grouped regression in `parser/parser_test.go` proving repeated shared-root expansion uses cumulative budget and later-root failure restores only that root's partial consumption.
-- [ ] Assert path marks are clean and the successful first root's budget consumption remains accounted for.
+- [x] Correct the cycle-closure failure assertion to expect the exact entry budget (max-1).
+- [x] Add a grouped regression in `parser/parser_test.go` proving repeated shared-root expansion uses cumulative budget and later-root failure restores only that root's partial consumption.
+- [x] Assert path marks are clean and the successful first root's budget consumption remains accounted for.
 - [ ] Keep the increment test-only; no new test file or production changes unless evidence requires them.
 - [ ] Inspect current Go CI and Runner Diagnostic runs for the new test commit.
 - [ ] Run focused Parser tests and `go test ./...` only when a runner actually executes; do not claim unobserved passes.
@@ -24,4 +24,7 @@ Verify that repeated/shared BOS array expansions consume one aggregate node budg
 ## Validation state
 - Previous Go CI #3196 (run `50527946674`) had no jobs at the last query.
 - Runner Diagnostic #2810 (run `50527946625`) had validation job `155907734569` queued without logs.
-- No local test execution evidence is available.
+- Test commit: `e6aa7f88cf45bb3699175dcb542ebb09c3b97e8b`.
+- The test diff confirms both the new shared-root transaction case and the corrected cycle-closure expectation.
+- Workflow lookup immediately after the test commit returned no run records; check again after documentation commits.
+- No local test execution evidence is available; no passing test result is claimed.
