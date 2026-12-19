@@ -1901,3 +1901,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, compilation, Parser/full tests, race, vet, and -benchmem; not executed in this environment.
 - [ ] Collect before/after benchmark metrics before claiming a measured speedup.
 - [ ] Review CI independently; runner failures do not block subsequent work.
+
+
+### Increment 737 — snapshot region ordering invariants
+
+- [x] Audited preparation sorting, overlap merging, and binary-search preconditions.
+- [x] Added TestPrepareTokenSliceClonesProducesSortedDisjointRegions in parser/parser_test.go.
+- [x] Covers []any, []byte, and []lexer.BinaryObject regions with overlapping, disjoint, and zero-length/nonzero-capacity views.
+- [x] Asserts positive capacity, strict start ordering, and non-overlapping intervals.
+- [x] No production change and no new test file.
+- [ ] gofmt, focused test, go test ./parser, full tests, race, vet, and benchmarks not executed in this environment.
+- [ ] Review CI independently; runner failures do not block subsequent work.
