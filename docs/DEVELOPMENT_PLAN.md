@@ -5656,3 +5656,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] No production code changes.
 - [ ] gofmt, focused fuzz, package/full tests, race, and vet remain unexecuted; no pass is claimed.
 - [ ] CI outcome pending; failures do not block the next increment.
+
+
+### Increment 781 — Unknown token kind and EOF boundary fuzzing
+
+- [x] Archived the plan before implementation.
+- [x] Added `FuzzParserNestedUnknownTokenKindRollback` and `FuzzParserEOFBoundaryRollback` to the existing `parser/parser_test.go`; no new test file.
+- [x] Generated unknown token kinds at variable nesting levels in mixed Array/Procedure/Dictionary structures after a valid top-level prefix.
+- [x] Asserted exact unknown-kind diagnostic and position, nil partial Program, rollback to failing top-level opener, zero depth, and cached error identity.
+- [x] Covered missing EOF and tokens after EOF, including parser cursor and error-position assertions.
+- [x] No production code changes.
+- [ ] gofmt, focused fuzz, package/full tests, race, and vet remain unexecuted; no pass is claimed.
+- [ ] CI outcome pending; failures do not block the next increment.
