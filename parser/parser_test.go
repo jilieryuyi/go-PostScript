@@ -20022,7 +20022,7 @@ func TestCompositeDiagnosticsTrackMixedNewlineSourcePositions(t *testing.T) {
 			}
 			var illegal *lexer.Token
 			for i := range tokens {
-				if tokens[i].Kind == lexer.Illegal {
+				if tokens[i].Kind == lexer.ArrayEnd {
 					illegal = &tokens[i]
 					break
 				}
@@ -21029,8 +21029,8 @@ func TestParseDiscardsPartialProgramAfterCompositePrefixFailure(t *testing.T) {
 			if !ok {
 				t.Fatalf("Parse() error = %T (%v), want *SyntaxError", firstErr, firstErr)
 			}
-			if syntaxErr.Message != "illegal token" {
-				t.Errorf("error message = %q, want illegal token", syntaxErr.Message)
+			if syntaxErr.Message != "unexpected closing delimiter ArrayEnd" {
+				t.Errorf("error message = %q, want unexpected closing delimiter ArrayEnd", syntaxErr.Message)
 			}
 			if syntaxErr.Position != tokens[failureIndex].Start {
 				t.Errorf("error position = %+v, want failing token start %+v", syntaxErr.Position, tokens[failureIndex].Start)
@@ -28654,7 +28654,10 @@ func TestParseBinaryRealIEEE754BitPatternsEndToEnd(t *testing.T) {
 					if len(program.Nodes) != 1 {
 						t.Fatalf("program has %d nodes, want 1", len(program.Nodes))
 					}
-					node := program.Nodes[0]
+					if len(program.Nodes[0].Children) != 1 {
+						t.Fatalf("BOS wrapper children = %d, want 1", len(program.Nodes[0].Children))
+					}
+					node := program.Nodes[0].Children[0]
 					if node.Kind != AtomNode || node.Token.Kind != lexer.Real {
 						t.Fatalf("node = %#v, want Real atom", node)
 					}
@@ -28690,7 +28693,9 @@ func TestParseFixedPointSourceToASTScaleMatrix(t *testing.T) {
 				}
 				minimum := int64(-1 << (width - 1))
 				maximum := int64(1<<(width-1) - 1)
-				for scale := 0; scale <= maxScale; scale++ {
+				// A zero scale selects IEEE-754 binary32 in BOS Type 2 records;
+				// this matrix covers the distinct fixed-point encodings only.
+				for scale := 1; scale <= maxScale; scale++ {
 					t.Run(fmt.Sprintf("width-%d/scale-%d", width, scale), func(t *testing.T) {
 						var mantissas []int64
 						if width == 16 {
@@ -28731,16 +28736,10 @@ func TestParseFixedPointSourceToASTScaleMatrix(t *testing.T) {
 								t.Errorf("child %d kind = %v, want atom", i, child.Kind)
 								continue
 							}
-							if scale == 0 {
-								if child.Token.Kind != lexer.Integer || child.Token.Value != mantissa {
-									t.Errorf("child %d = %v/%#v, want integer %d", i, child.Token.Kind, child.Token.Value, mantissa)
-								}
-							} else {
-								want := math.Ldexp(float64(mantissa), -scale)
-								got, ok := child.Token.Value.(float64)
-								if child.Token.Kind != lexer.Real || !ok || got != want {
-									t.Errorf("child %d = %v/%#v, want real %.17g", i, child.Token.Kind, child.Token.Value, want)
-								}
+							want := math.Ldexp(float64(mantissa), -scale)
+							got, ok := child.Token.Value.(float64)
+							if child.Token.Kind != lexer.Real || !ok || got != want {
+								t.Errorf("child %d = %v/%#v, want real %.17g", i, child.Token.Kind, child.Token.Value, want)
 							}
 						}
 					})
@@ -30192,9 +30191,9 @@ func TestParseSourceTopLevelTriviaPreservesFailureAtomicity(t *testing.T) {
 		name   string
 		source string
 	}{
-		{name: "leading trivia", source: "% header\r\n\t@"},
-		{name: "after atomic root", source: "% header\r\n17 % before error\n@"},
-		{name: "after composite root", source: "% header\r\n[1] % before error\r\n@"},
+		{name: "leading trivia", source: "% header\r\n\t]"},
+		{name: "after atomic root", source: "% header\r\n17 % before error\n]"},
+		{name: "after composite root", source: "% header\r\n[1] % before error\r\n]"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -30235,7 +30234,7 @@ func TestParseSourceTopLevelTriviaPreservesFailureAtomicity(t *testing.T) {
 // TestParseSourceInterleavesBOSAndASCIIRoots verifies a binary object sequence
 // between ASCII roots preserves AST order and the following source position.
 func TestParseSourceInterleavesBOSAndASCIIRoots(t *testing.T) {
-	bos := append([]byte{128, 2, 0, 12}, byte(1), 0, 0, 0, 0, 0, 0, 42)
+	bos := append([]byte{128, 1, 0, 12}, byte(1), 0, 0, 0, 0, 0, 0, 42)
 	source := append([]byte("17\n"), bos...)
 	source = append(source, []byte("\n/after")...)
 
@@ -30253,8 +30252,10 @@ func TestParseSourceInterleavesBOSAndASCIIRoots(t *testing.T) {
 	}
 
 	binaryRoot := program.Nodes[1]
-	if binaryRoot.Kind != AtomNode || binaryRoot.Token.Kind != lexer.Integer || binaryRoot.Token.Value != int64(42) {
-		t.Errorf("BOS root = %#v, want integer 42", binaryRoot)
+	if binaryRoot.Kind != ArrayNode || len(binaryRoot.Children) != 1 ||
+		binaryRoot.Children[0].Kind != AtomNode || binaryRoot.Children[0].Token.Kind != lexer.Integer ||
+		binaryRoot.Children[0].Token.Value != int64(42) {
+		t.Errorf("BOS root = %#v, want wrapper containing integer 42", binaryRoot)
 	}
 	bosStart := lexer.Position{Offset: 3, Line: 2, Column: 1}
 	if binaryRoot.Token.Start != bosStart {
