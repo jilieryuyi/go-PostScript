@@ -13086,6 +13086,97 @@ func TestProcedureDictionaryArrayNestedBOSFailureRollsBackWithoutResolverCalls(t
 	}
 }
 
+
+// TestMixedCompositeBOSDepthBoundary checks BOS array depth against the
+// configured limit when materialized beneath Procedure/Dictionary/Array.
+func TestMixedCompositeBOSDepthBoundary(t *testing.T) {
+	pos := lexer.Position{Offset: 91, Line: 8, Column: 6}
+	const nameIndex uint32 = 885
+	sequence := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+			{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: nameIndex}, Executable: true},
+		},
+	}
+	tokens := []lexer.Token{
+		{Kind: lexer.ProcedureStart, Start: pos, End: pos},
+		{Kind: lexer.DictionaryStart, Start: pos, End: pos},
+		{Kind: lexer.LiteralName, Text: "/data", Value: "data", Start: pos, End: pos},
+		{Kind: lexer.ArrayStart, Start: pos, End: pos},
+		{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: pos, End: pos},
+		{Kind: lexer.ArrayEnd, Start: pos, End: pos},
+		{Kind: lexer.DictionaryEnd, Start: pos, End: pos},
+		{Kind: lexer.ProcedureEnd, Start: pos, End: pos},
+		{Kind: lexer.EOF, Start: pos, End: pos},
+	}
+	for _, tc := range []struct {
+		name string
+		maxDepth int
+		wantErr bool
+	}{
+		{name: "exact-boundary", maxDepth: 6},
+		{name: "one-level-over", maxDepth: 5, wantErr: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var calls []uint32
+			resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+				calls = append(calls, index)
+				return "depth-name", true
+			})
+			p := NewWithMaxDepthAndSystemNameResolver(tokens, tc.maxDepth, resolver)
+			program, err := p.Parse()
+			if tc.wantErr {
+				if program != nil {
+					t.Fatalf("Parse() returned %#v beyond depth limit", program)
+				}
+				syntaxErr, ok := err.(*SyntaxError)
+				if !ok || syntaxErr.Message != "binary object nesting depth exceeded" || syntaxErr.Position != pos {
+					t.Fatalf("Parse() error = %#v, want BOS nesting-depth error at %+v", err, pos)
+				}
+				if len(calls) != 0 {
+					t.Fatalf("Resolver calls = %v, want none when preflight rejects depth", calls)
+				}
+				if p.pos != 0 || p.depth != 0 {
+					t.Fatalf("parser state = pos %d depth %d, want rollback to 0/0", p.pos, p.depth)
+				}
+				return
+			}
+			if err != nil || program == nil || len(program.Nodes) != 1 {
+				t.Fatalf("Parse() = (%#v, %v), want successful Procedure", program, err)
+			}
+			procedure := program.Nodes[0]
+			if procedure.Kind != ProcedureNode || len(procedure.Children) != 1 {
+				t.Fatalf("Procedure = %#v, want one Dictionary", procedure)
+			}
+			dictionary := procedure.Children[0]
+			if dictionary.Kind != DictionaryNode || len(dictionary.Children) != 2 {
+				t.Fatalf("Dictionary = %#v, want key and Array", dictionary)
+			}
+			array := dictionary.Children[1]
+			if array.Kind != ArrayNode || len(array.Children) != 1 {
+				t.Fatalf("Array = %#v, want one BOS root", array)
+			}
+			root := array.Children[0]
+			if root.Kind != ArrayNode || len(root.Children) != 1 ||
+				root.Children[0].Kind != ArrayNode || len(root.Children[0].Children) != 1 {
+				t.Fatalf("nested BOS tree = %#v, want two nested arrays and one name", root)
+			}
+			leaf := root.Children[0].Children[0]
+			if leaf.Token.Kind != lexer.Name || leaf.Token.Value != "depth-name" || !leaf.Executable {
+				t.Errorf("deepest BOS leaf = %#v, want executable resolved name", leaf)
+			}
+			if !reflect.DeepEqual(calls, []uint32{nameIndex}) {
+				t.Errorf("Resolver calls = %v, want [%d]", calls, nameIndex)
+			}
+			if p.pos != 8 || p.depth != 0 {
+				t.Errorf("successful parser state = pos %d depth %d, want 8/0", p.pos, p.depth)
+			}
+		})
+	}
+}
+
 // TestParseRepeatedBOSTokensResetCycleExpansionState verifies separate BOS
 // tokens that share one cyclic object sequence expand independently and keep
 // the source span belonging to each token occurrence.
