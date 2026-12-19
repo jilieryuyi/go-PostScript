@@ -473,3 +473,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt and Go tests; not executed through the current GitHub connection.
 - [ ] Record CI outcome.
 - Plan archive: `docs/plans/2026-12-19-vm-concurrent-execution-admission-increment-561.md`.
+
+### 2026-12-19 — Increment 562: execution guard identity integrity
+- [x] Capture the shared execution guard admitted at Execute entry.
+- [x] Detect and restore callback-time replacement of the execution guard; return a dedicated integrity error.
+- [x] Add grouped regression coverage in the existing `vm/vm_test.go` for restoration, release, cleanup, and interpreter reuse.
+- [ ] Run gofmt and Go tests; not executed through the current GitHub connection.
+- [ ] Record CI outcome.
+- Plan archive: `docs/plans/2026-12-19-vm-execution-guard-identity-integrity-increment-562.md`.
