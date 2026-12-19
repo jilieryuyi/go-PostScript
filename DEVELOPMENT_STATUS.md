@@ -2213,3 +2213,10 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Added `FuzzParserInstancesIsolateSharedBOSGraphs` to existing `parser/parser_test.go`; no new test file.
 - [ ] Runtime validation pending; no tests claimed as run.
 - [x] CI checked: no push workflow runs were returned for the implementation commit; outcome unavailable.
+
+
+## 2026-12-19 — Increment 795: BOS mixed-cycle clone invariance under token-root permutations
+- [x] Plan archived at `docs/plans/2026-12-19-parser-bos-graph-root-permutation-increment-795.md`.
+- [ ] Implementation pending in existing `parser/parser_test.go`.
+- [ ] Runtime validation pending; no tests claimed as run.
+- [ ] CI outcome pending.
