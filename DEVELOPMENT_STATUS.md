@@ -1730,3 +1730,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] No production changes and no additional test file.
 - [ ] gofmt, focused tests, go test ./parser, go test ./..., race, fuzz, vet, and coverage not executed; no pass or coverage claim is made.
 - [ ] CI result for the resulting commit remains to be reviewed independently.
+
+
+## 2026-12-19 — Increment 733: many-root Parser fuzz failure atomicity
+- [x] Plan archived in docs/plans/2026-12-19-many-root-parser-fuzz-failure-atomicity-increment-733.md.
+- [x] Inventoried existing Parser and Lexer fuzz targets and selected a non-duplicative multi-root failure dimension.
+- [x] Added FuzzParserManyRootFailureAtomicity to parser/parser_test.go.
+- [x] Covered multiple completed composite roots, all three composite kinds for the failing root, and four failure boundary modes.
+- [x] Asserted no partial Program, exact error location, root-local cursor rollback, zero depth, and cached error stability.
+- [x] No production changes and no additional test file.
+- [ ] Fuzz seed execution, gofmt, focused fuzzing, go test ./parser, go test ./..., race, vet, and coverage not executed; no pass is claimed.
+- [ ] CI result for the resulting commit remains to be reviewed independently.
