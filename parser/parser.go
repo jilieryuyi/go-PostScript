@@ -501,6 +501,9 @@ func (p *Parser) parse() (*Program, error) {
 			return nil, &SyntaxError{Position: position, Message: "token stream is missing EOF"}
 		}
 		if tok.Kind == lexer.EOF {
+			if tok.Start != tok.End {
+				return nil, &SyntaxError{Position: tok.Start, Message: "EOF token must have zero-width span"}
+			}
 			if err := validateStructuralTokenPayload(tok); err != nil {
 				return nil, &SyntaxError{Position: tok.Start, Message: err.Error()}
 			}
