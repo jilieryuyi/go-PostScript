@@ -2,14 +2,14 @@
 
 - [x] Inspect current `main` and existing dictionary/BOS source regressions.
 - [x] Archive this increment plan before implementation.
-- [ ] Add a `ParseSource` regression with separate BOS envelopes occupying dictionary key and value operand positions.
-- [ ] Verify dictionary operand order and retain both BOS wrappers as independent array nodes.
-- [ ] Verify each BOS envelope's source span and distinct decoded primitive values.
-- [ ] Verify the closing dictionary delimiter and following ASCII sibling parse correctly.
-- [ ] Keep the test in `parser/parser_test.go`; do not add a test file.
+- [x] Added `TestParseSourceBOSInDictionaryKeyAndValuePositions` with separate BOS envelopes in dictionary key and value operand positions.
+- [x] Asserted dictionary operand order and retained both BOS wrappers as independent array nodes.
+- [x] Asserted both envelope start offsets and distinct decoded integer values (17 and 29).
+- [x] Successful parse plus trailing `/after` assertions verify dictionary closure and following ASCII sibling.
+- [x] Kept the regression in `parser/parser_test.go`; no new test file.
 - [ ] Update this plan, `DEVELOPMENT_STATUS.md`, `docs/DEVELOPMENT_PLAN.md`, and `docs/DEVELOPMENT_LOG.md`.
-- [ ] Inspect CI; missing or failing infrastructure must not block development.
+- [x] Inspected push workflow lookup for the test commit; no workflow runs were returned.
 - [ ] Do not claim gofmt or Go tests ran unless an execution environment is available.
 
 ## Completion
-Implementation/source assertions: pending. Runtime validation: pending. CI: pending.
+Implementation/source assertions: complete. Runtime validation: pending. CI: no runs returned.
