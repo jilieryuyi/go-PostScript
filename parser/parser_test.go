@@ -28059,3 +28059,51 @@ func TestParseSourceTopLevelTriviaPreservesRootSpans(t *testing.T) {
 		}
 	}
 }
+
+
+// TestParseSourceTopLevelTriviaPreservesFailureAtomicity verifies that source
+// trivia cannot shift diagnostics or expose completed roots after a later error.
+func TestParseSourceTopLevelTriviaPreservesFailureAtomicity(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+	}{
+		{name: "leading trivia", source: "% header\\r\\n\\t@"},
+		{name: "after atomic root", source: "% header\\r\\n17 % before error\\n@"},
+		{name: "after composite root", source: "% header\\r\\n[1] % before error\\r\\n@"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens, err := lexer.New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatalf("lex source: %v", err)
+			}
+			var illegal *lexer.Token
+			for i := range tokens {
+				if tokens[i].Kind == lexer.Illegal {
+					illegal = &tokens[i]
+					break
+				}
+			}
+			if illegal == nil {
+				t.Fatalf("fixture has no Illegal token: %#v", tokens)
+			}
+
+			program, parseErr := ParseSource([]byte(tt.source))
+			if program != nil {
+				t.Fatalf("ParseSource returned partial Program %#v", program)
+			}
+			syntaxErr, ok := parseErr.(*SyntaxError)
+			if !ok {
+				t.Fatalf("ParseSource error = %T (%v), want *SyntaxError", parseErr, parseErr)
+			}
+			if syntaxErr.Message != "illegal token" {
+				t.Errorf("error message = %q, want illegal token", syntaxErr.Message)
+			}
+			if syntaxErr.Position != illegal.Start {
+				t.Errorf("error position = %+v, want offending token position %+v",
+					syntaxErr.Position, illegal.Start)
+			}
+		})
+	}
+}
