@@ -839,3 +839,12 @@
 - gofmt and Go test execution remain unverified; CI result pending.
 
 - CI snapshot for test commit `90be26423cdcfe4b444b70c502c8ba081adc9f09`: Go CI run `50539241841` is pending with no jobs allocated; Runner Diagnostic run `50539241784` is queued with job `155943054908` not started. Combined status has no checks. Previous increment 1143 Go CI run `50539034351` is now `cancelled`; its Runner Diagnostic run `50539034314` remains queued. No gofmt/test execution evidence is available; both increments remain unverified.
+
+
+## 2026-12-20 — Increment 1145: Adjacent but non-overlapping []any capacity views
+- Archived the incremental plan before implementation at `docs/plans/2026-12-20-parser-adjacent-any-capacity-views-increment-1145.md`.
+- Added `TestNewKeepsAdjacentZeroLengthAnyCapacityViewsSeparateAcrossRootOrders` to the existing Parser test file; no new test file and no production code changes.
+- The regression creates two len-zero/capacity-four views whose backing intervals meet exactly at the boundary. Both Token discovery orders are exercised.
+- Assertions verify independent cloned storage, preserved capacity-tail values, caller-storage detachment, and no cross-boundary mutation. A separate overlapping control case confirms true overlaps still share cloned backing.
+- Test commit: `635776241bd72980f326e24ffdc80c510480d7c3`.
+- gofmt and Go test execution remain unverified pending runner availability.
