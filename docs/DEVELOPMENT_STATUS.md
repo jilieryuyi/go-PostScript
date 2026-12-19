@@ -8081,3 +8081,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Added valid/odd-length/invalid-digit hex scanner cases and EOF advancement coverage.
 - [x] Corrected extra blank line in `lexer/lexer_test.go` reported by gofmt.
 - [ ] Full tests and 100% Lexer/Parser coverage gate pending.
+
+
+## 2026-12-19 — Increment 969: Parser coverage closure started
+
+- [x] Archived `docs/plans/2026-12-19-parser-coverage-closure-increment-969.md`.
+- [x] Added edge-path tests in existing `parser/parser_test.go`; no new test file.
+- [x] Test cases cover malformed array/procedure/dictionary boundaries, unterminated composites, binary metadata, nil materialization budget, resolver-time depth change, and adjacent source-coordinate deltas.
+- [ ] Fresh formatting, tests, and Parser coverage validation pending.
