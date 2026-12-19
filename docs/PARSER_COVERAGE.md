@@ -644,3 +644,10 @@ undefinedundefinedundefined
 - [ ] Runtime tests and coverage not executed; no coverage percentage claimed.
 
 - [ ] CI execution not successful: Go CI #2659 and Runner Diagnostic #2273 failed with empty step lists; logs unavailable (`BlobNotFound`). Runtime validation remains pending.
+
+
+## Increment 816 — decimal exponent boundaries
+- [x] Added Lexer coverage for long zero-padded exponent fields and signed/case variants.
+- [x] Added maximum finite, minimum subnormal, and negative underflow bit-pattern checks.
+- [x] Added numeric overflow diagnostic and token-start position assertions; malformed exponent spellings remain names.
+- [ ] Runtime tests and coverage not executed; no coverage percentage claimed.
