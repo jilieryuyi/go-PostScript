@@ -7396,3 +7396,8 @@ Fixed remaining BOS graph fixtures by supplying matching Type 9 Length metadata,
 ## 2026-12-19 — Increment 954
 
 Fixed Parser source-coordinate validation for a CRLF pair split across an opaque BOS payload boundary: the byte offset can advance by one while line/column remain unchanged because CR already advanced the line and the following LF is consumed as its continuation. The exception is limited to the one-byte offset-vs-column delta; other inconsistencies remain rejected. Added a focused regression in the existing Parser test group. Commits: `5bad7d9`, `43bd6fb`; CI pending.
+
+
+## 2026-12-19 — Increment 955
+
+Archived a focused CI-triage plan before changing code. Go CI #2898 (#50491810081) reported a formatting-step failure and skipped the ordinary test step; its coverage-gate failure is therefore not treated as a valid source coverage result. Runner Diagnostic #2512 (#50491810101) successfully initialized Go and was still running the full suite when checked. The Go CI job log endpoint returned BlobNotFound, so no formatting cause was inferred and no speculative edits were made. Continue on `main`; test organization remains consolidated by module. Plan: `docs/plans/2026-12-19-ci-formatting-and-validation-triage-increment-955.md`.
