@@ -24474,3 +24474,147 @@ func FuzzParserLateMalformedBOSRollsBackProgramAndIsolatesState(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserMixedASCIIBOSDepthAccounting verifies that ASCII composite frames
+// and nested BOS array references share one consistent maximum-depth budget.
+func FuzzParserMixedASCIIBOSDepthAccounting(f *testing.F) {
+	for _, seed := range [][]byte{
+		{},
+		{1, 1, 0},
+		{2, 3, 1},
+		{3, 4, 2},
+		{4, 2, 0},
+		{255, 255, 255},
+	} {
+		f.Add(seed)
+	}
+
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 16 {
+			input = input[:16]
+		}
+		byteAt := func(i int) byte {
+			if len(input) == 0 {
+				return 0
+			}
+			return input[i%len(input)]
+		}
+
+		asciiDepth := 1 + int(byteAt(0)%4)
+		binaryArrayCount := 1 + int(byteAt(1)%4)
+		rotation := int(byteAt(2) % 3)
+		openKinds := []lexer.Kind{lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart}
+		closeKinds := []lexer.Kind{lexer.ArrayEnd, lexer.ProcedureEnd, lexer.DictionaryEnd}
+		openTexts := []string{"[", "{", "<<"}
+		closeTexts := []string{"]", "}", ">>"}
+		nodeKinds := []NodeKind{ArrayNode, ProcedureNode, DictionaryNode}
+
+		objects := make([]lexer.BinaryObject, binaryArrayCount+1)
+		for i := 0; i < binaryArrayCount; i++ {
+			objects[i] = lexer.BinaryObject{
+				Type: 9, Length: 1,
+				Value: lexer.BinaryArrayReference{Offset: i + 1, Length: 1},
+			}
+		}
+		integerValue := int64(byteAt(3))
+		objects[binaryArrayCount] = lexer.BinaryObject{Type: 1, Value: integerValue}
+		sequence := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: objects}
+
+		tokens := make([]lexer.Token, 0, asciiDepth*2+2)
+		positions := make([]lexer.Position, asciiDepth)
+		for level := 0; level < asciiDepth; level++ {
+			kind := (rotation + level) % len(openKinds)
+			position := lexer.Position{Offset: 100 + level*20, Line: 2 + level, Column: 1 + level}
+			positions[level] = position
+			tokens = append(tokens, lexer.Token{
+				Kind: openKinds[kind], Text: openTexts[kind], Start: position, End: position,
+			})
+		}
+		bosPosition := lexer.Position{Offset: 500, Line: 20, Column: 7}
+		bosEnd := lexer.Position{Offset: 520, Line: 20, Column: 27}
+		tokens = append(tokens, lexer.Token{
+			Kind: lexer.BinaryObjectSequence, Text: "BOS",
+			Value: sequence, Start: bosPosition, End: bosEnd,
+		})
+		for level := asciiDepth - 1; level >= 0; level-- {
+			kind := (rotation + level) % len(closeKinds)
+			position := lexer.Position{Offset: 700 + level*20, Line: 30 + level, Column: 2 + level}
+			tokens = append(tokens, lexer.Token{
+				Kind: closeKinds[kind], Text: closeTexts[kind], Start: position, End: position,
+			})
+		}
+		eofPosition := lexer.Position{Offset: 900, Line: 50, Column: 1}
+		tokens = append(tokens, lexer.Token{Kind: lexer.EOF, Start: eofPosition, End: eofPosition})
+
+		// A BOS top-level array begins at ASCII depth + 2 in the parser's
+		// materialized tree; each nested binary array adds one more level.
+		exactMaxDepth := asciiDepth + 2 + binaryArrayCount - 1
+		exactParser := NewWithMaxDepth(tokens, exactMaxDepth)
+		program, err := exactParser.Parse()
+		if err != nil || program == nil || len(program.Nodes) != 1 {
+			t.Fatalf("exact mixed depth %d Parse() = (%#v, %v), want success",
+				exactMaxDepth, program, err)
+		}
+		if exactParser.pos != len(tokens) || exactParser.depth != 0 {
+			t.Fatalf("exact-depth state = pos %d depth %d, want %d/0",
+				exactParser.pos, exactParser.depth, len(tokens))
+		}
+
+		current := program.Nodes[0]
+		for level := 0; level < asciiDepth; level++ {
+			wantKind := nodeKinds[(rotation+level)%len(nodeKinds)]
+			if current.Kind != wantKind || len(current.Children) != 1 {
+				t.Fatalf("ASCII level %d = %#v, want kind %v with one child", level, current, wantKind)
+			}
+			current = current.Children[0]
+		}
+		if current.Token.Kind != lexer.BinaryObjectSequence || len(current.Children) != 1 {
+			t.Fatalf("BOS node = %#v, want one binary root array", current)
+		}
+		current = current.Children[0]
+		for level := 0; level < binaryArrayCount; level++ {
+			if current.Kind != ArrayNode {
+				t.Fatalf("binary array level %d kind = %v, want ArrayNode", level, current.Kind)
+			}
+			if level == binaryArrayCount-1 {
+				if len(current.Children) != 1 || current.Children[0].Token.Value != integerValue {
+					t.Fatalf("deepest binary array = %#v, want integer %d", current, integerValue)
+				}
+				current = current.Children[0]
+			} else {
+				if len(current.Children) != 1 {
+					t.Fatalf("binary array level %d has %d children, want one", level, len(current.Children))
+				}
+				current = current.Children[0]
+			}
+		}
+		if current.Token.Kind != lexer.Integer || current.Token.Value != integerValue {
+			t.Fatalf("terminal binary node = %#v, want integer %d", current, integerValue)
+		}
+
+		overDepth := exactMaxDepth - 1
+		failingParser := NewWithMaxDepth(tokens, overDepth)
+		failedProgram, failedErr := failingParser.Parse()
+		if failedProgram != nil {
+			t.Fatalf("over-depth mixed parse returned partial Program %#v", failedProgram)
+		}
+		syntaxErr, ok := failedErr.(*SyntaxError)
+		if !ok || syntaxErr.Message != "binary object nesting depth exceeded" || syntaxErr.Position != bosPosition {
+			t.Fatalf("over-depth error = %#v, want binary depth error at %+v", failedErr, bosPosition)
+		}
+		if failingParser.pos != 0 || failingParser.depth != 0 {
+			t.Fatalf("over-depth rollback = pos %d depth %d, want 0/0",
+				failingParser.pos, failingParser.depth)
+		}
+		again, repeatedErr := failingParser.Parse()
+		if again != nil || repeatedErr != failedErr {
+			t.Fatalf("repeated over-depth Parse() = (%#v, %v), want cached error %v",
+				again, repeatedErr, failedErr)
+		}
+		if failingParser.pos != 0 || failingParser.depth != 0 {
+			t.Fatalf("cached failure state = pos %d depth %d, want 0/0",
+				failingParser.pos, failingParser.depth)
+		}
+	})
+}
