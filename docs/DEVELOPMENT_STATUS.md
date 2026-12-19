@@ -6860,3 +6860,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Formatting, focused test, package/full tests, race, and vet remain unexecuted; no pass claimed.
 - CI pending; failures do not block independent development.
 - Plan: `docs/plans/2026-12-19-explicit-caller-skip-composite-recovery-increment-720.md`.
+
+
+## Increment 721 — repeated composite failure isolation
+- [x] Added repeated direct composite failure isolation coverage interleaved with successful parses on one Parser.
+- [x] Covered successful Array/Procedure/Dictionary nodes and malformed Dictionary/Array nodes.
+- [x] Verified rollback to each failed opener, depth restoration, no partial nodes, caller-directed skips, and final EOF.
+- [x] No production changes or new test files.
+- [ ] Formatting, focused test, package/full tests, race, and vet remain unexecuted; no pass claimed.
+- CI pending; failures do not block independent development.
+- Plan: `docs/plans/2026-12-19-repeated-composite-failure-isolation-increment-721.md`.

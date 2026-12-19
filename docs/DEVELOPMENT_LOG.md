@@ -6563,3 +6563,14 @@
 - 测试集中在 `parser/parser_test.go`，无生产代码修改、无新增测试文件。
 - 计划：`docs/plans/2026-12-19-explicit-caller-skip-composite-recovery-increment-720.md`。
 - gofmt、focused test、Go tests、race、vet 尚未执行，不声明通过。
+
+
+## 2026-12-19 — Increment 721: Repeated composite failure isolation
+
+- 审计现有 sequential failure fuzz：覆盖一次成功复合结构后的一次失败及 Parse 错误缓存；Increment 720 覆盖一次调用方跳过并恢复。
+- 本轮补齐同一 Parser 上多次直接 parseObject 失败、且成功复合结构穿插其间的确定性覆盖。
+- 测试序列：成功 Array → 失败 Dictionary → 成功 Procedure → 失败 Array → 成功 Dictionary。
+- 每次失败检查无部分 Node、Cursor 回到对应 opener、depth 恢复为 0；调用方显式跳过损坏区间后继续解析，并最终到达 EOF。
+- 测试仍集中于 `parser/parser_test.go`，无生产代码修改、无新增测试文件。
+- 计划：`docs/plans/2026-12-19-repeated-composite-failure-isolation-increment-721.md`。
+- gofmt、focused test、Go tests、race、vet 尚未执行，不声明通过。

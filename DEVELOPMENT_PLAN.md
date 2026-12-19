@@ -1731,3 +1731,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Reused `parser/parser_test.go`; no production changes or new test file.
 - [x] Plan archived at `docs/plans/2026-12-19-explicit-caller-skip-composite-recovery-increment-720.md`.
 - [ ] gofmt, focused test, `go test ./parser`, `go test ./...`, race, and vet have not been executed; no pass is claimed.
+
+
+### Increment 721 — repeated composite failure isolation
+
+- [x] Audited existing sequential failure fuzz and Increment 720 recovery coverage; identified repeated direct failures interleaved with successes as the remaining gap.
+- [x] Added one deterministic same-Parser sequence: successful Array, failed Dictionary, successful Procedure, failed Array, successful Dictionary.
+- [x] Asserted zero partial nodes, opener cursor rollback, depth unwind, explicit caller skips, and final EOF position.
+- [x] Reused `parser/parser_test.go`; no production changes or new test file.
+- [x] Plan archived at `docs/plans/2026-12-19-repeated-composite-failure-isolation-increment-721.md`.
+- [ ] gofmt, focused test, `go test ./parser`, `go test ./...`, race, and vet have not been executed; no pass is claimed.
