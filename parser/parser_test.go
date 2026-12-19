@@ -18557,19 +18557,19 @@ func TestParseUnexpectedTopLevelClosingDelimiters(t *testing.T) {
 	}{
 		{
 			name:      "array closer",
-			source:    "17\\r\\n]",
+			source:    "17\r\n]",
 			kind:      lexer.ArrayEnd,
 			wantError: "unexpected closing delimiter ArrayEnd",
 		},
 		{
 			name:      "procedure closer",
-			source:    "17\\n}",
+			source:    "17\n}",
 			kind:      lexer.ProcedureEnd,
 			wantError: "unexpected closing delimiter ProcedureEnd",
 		},
 		{
 			name:      "dictionary closer",
-			source:    "17\\r\\n>>",
+			source:    "17\r\n>>",
 			kind:      lexer.DictionaryEnd,
 			wantError: "unexpected closing delimiter DictionaryEnd",
 		},
