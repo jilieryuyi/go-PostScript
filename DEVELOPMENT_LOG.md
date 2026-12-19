@@ -483,3 +483,11 @@
 - Go CI run `50531857206` (#3217) is pending with no jobs.
 - Runner Diagnostic run `50531857185` (#2831) is queued; validation job `155919938979` exposes no steps or log URL.
 - Fetching the queued job log returned `BlobNotFound`. No test execution output is available; no source failure or test pass is inferred.
+
+## 2026-12-20 — Increment 1111: Reused cyclic BOS payload across enclosing depths
+- Reviewed existing nested ASCII/BOS depth-boundary, cyclic closure, repeated cyclic token, and shared-graph tests.
+- Identified missing combination: same cyclic BOS payload pointer reused at two enclosing ASCII depths, shallow exact-boundary success followed by deeper preflight failure, and Resolver side-effect suppression for the failing occurrence.
+- Archived plan before implementation: `docs/plans/2026-12-20-parser-reused-cyclic-bos-different-enclosing-depth-increment-1111.md`.
+- Added `TestParseReusedCyclicBOSPayloadAcrossEnclosingDepths` to existing `parser/parser_test.go`. It asserts exact pointer reuse, first-occurrence Resolver callback only, second BOS position for depth error, nil Program, top-level cursor/depth rollback, and cached error identity.
+- Test commit: `34e25a219c9747291ddd2f069c26c6d237f69786`. No production changes and no new test file.
+- Go CI run `50532096962` (#3218) is pending with no jobs; no executable output is available. No test pass is claimed.
