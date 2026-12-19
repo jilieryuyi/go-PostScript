@@ -6818,3 +6818,7 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 
 - [x] Increment 974: correct ParseSource BOS wrapper, malformed lexical envelope, Type 2 numeric representation, and parser-vs-lexer failure tests.
 - [ ] Obtain Runner Diagnostic #2600/current Go CI logs and resolve remaining test failures without treating coverage as a pass.
+
+- [x] Increment 974 follow-up: correct nested/shared BOS resolver AST traversal assertions.
+- [x] Increment 978 follow-up: cover invalid composite kind and closing-token defensive guards in the existing Parser test file.
+- [ ] Await current-HEAD CI to confirm Parser statement coverage and full-suite behavior.
