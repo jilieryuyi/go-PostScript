@@ -4961,3 +4961,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Local gofmt and Go tests were not executed; no test pass is claimed.
 - Plan: `docs/plans/2026-12-19-vm-nested-stopped-error-propagation-and-reuse-increment-592.md`.
 - Test commit: `78e5841617b3bfbeda8ca9c6a10b370cda124413`.
+
+
+### 2026-12-19 — Increment 603: Stopped completion operand-capacity failure
+- [ ] Add a focused regression test to existing `vm/vm_test.go` for a Stopped marker whose completion result cannot be pushed because the operand stack is full.
+- [ ] Verify the marker consumes its final budget tick, returns `ErrStackOverflow`, does not fabricate a Boolean result, and preserves the pre-existing operand.
+- [ ] Verify private execution storage/backing slots are cleared and caller execution-stack identity/sentinel are restored after the failed completion.
+- [ ] Keep the increment in the existing VM test module; do not add a new test file or production code unless the regression exposes a real defect.
+- [ ] Run gofmt and focused/full Go tests when an execution environment is available; do not claim tests passed without execution.
+- [ ] Record CI outcome independently; CI failure does not block the next increment.
+- Plan archive: `docs/plans/2026-12-19-vm-stopped-completion-stack-overflow-increment-603.md`.
