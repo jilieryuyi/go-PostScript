@@ -2597,3 +2597,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Checked push workflow runs for test commit `31f5645`; no runs were returned. No CI failure is inferred; runtime validation remains pending.
 - Implementation complete; runtime validation pending.
 
+
+
+### Increment 818 — decimal exponent source-to-AST integration
+- [x] Archived the plan before implementation: `docs/plans/2026-12-19-parser-decimal-exponent-source-ast-increment-818.md`.
+- [x] Added `TestParseDecimalExponentSourceToAST` to existing `parser/parser_test.go`; no new test file.
+- [x] Uses public `ParseSource` and checks positive/negative exponents, leading-dot mantissa, minimum positive subnormal, negative underflow signed zero, and maximum finite float64.
+- [x] Verifies AtomNode / Real kinds, original spellings, exact IEEE-754 bits, and byte-accurate start/end positions across CRLF and LF trivia.
+- [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage not executed; no passing result or coverage percentage claimed.
+- [x] Checked push workflow runs for test commit `d6c1cba`; no runs were returned. No CI failure is inferred.
+- Implementation complete; runtime validation pending.
+
