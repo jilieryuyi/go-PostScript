@@ -7047,3 +7047,9 @@ Archived the plan before implementation. Added `TestNestedDictionaryBOSResolverP
 Runtime gofmt and Go tests were not executed because the GitHub editing connection does not expose a local checkout. No test pass or coverage percentage is claimed.
 
 CI follow-up: Go CI `50477178075` and Runner Diagnostic `50477178097` failed on implementation commit `7f41961072a2b4e8e31a3edfc90feefdbce893ce`. Both jobs reported `runner_id=0` and zero steps; no test process ran. Recorded as runner infrastructure failure, not as a code-level test result.
+
+## 2026-12-19 — Increment 884: mixed Procedure/Dictionary/Array BOS nesting
+
+Archived the plan before implementation. Added `TestProcedureDictionaryArrayNestedBOSResolverOrder`, covering Procedure → Dictionary → Array → BOS → nested BOS arrays and asserting exact AST nesting, source-ordered Resolver callbacks, Type 3 executable-name behavior, and Type 6 immediately-evaluated behavior. Added `TestProcedureDictionaryArrayNestedBOSFailureRollsBackWithoutResolverCalls`, which places a malformed reference after a valid encoded name and verifies preflight prevents Resolver side effects and unwinds the complete enclosing Procedure/Dictionary/Array state. Both tests remain in `parser/parser_test.go`; no new test file was added.
+
+Runtime gofmt and Go tests were not executed because the GitHub editing connection does not expose a local checkout. No test pass or coverage percentage is claimed.
