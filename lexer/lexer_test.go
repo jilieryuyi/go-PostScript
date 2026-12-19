@@ -5206,6 +5206,32 @@ func TestLexErrorsLeaveDeterministicNextState(t *testing.T) {
 	}
 }
 
+func TestLexBooleanLiterals(t *testing.T) {
+	tokens, err := New([]byte("true false truex falsehood /true")).All()
+	if err != nil {
+		t.Fatalf("Lex boolean literals: %v", err)
+	}
+	want := []struct {
+		kind  Kind
+		value any
+	}{
+		{Boolean, true},
+		{Boolean, false},
+		{Name, "truex"},
+		{Name, "falsehood"},
+		{LiteralName, "true"},
+		{EOF, nil},
+	}
+	if len(tokens) != len(want) {
+		t.Fatalf("token count = %d, want %d: %#v", len(tokens), len(want), tokens)
+	}
+	for i, expected := range want {
+		if tokens[i].Kind != expected.kind || tokens[i].Value != expected.value {
+			t.Errorf("token %d = (%s, %#v), want (%s, %#v)", i, tokens[i].Kind, tokens[i].Value, expected.kind, expected.value)
+		}
+	}
+}
+
 func TestLexUnterminatedErrorsReachStableEOF(t *testing.T) {
 	for _, source := range []string{"<~unterminated", "(unterminated", "(trailing escape\\"} {
 		t.Run(source, func(t *testing.T) {
