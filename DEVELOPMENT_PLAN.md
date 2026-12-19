@@ -4130,3 +4130,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Inspect fresh CI job logs and fix actual failures in consolidated module test files.
 - [ ] Re-check Parser coverage, especially the previously uncovered ResolverPanicError nil-receiver branch.
 - [ ] Record focused/full tests, race, vet, fuzz smoke tests, coverage, and CI results only when observed.
+
+
+### 2026-12-20 — Increment 1074: Parser error nil-receiver coverage
+- [x] Inspect current main head, Actions backlog, and `ResolverPanicError.Error` nil-receiver branch.
+- [x] Archive `docs/plans/2026-12-20-parser-error-nil-receiver-coverage-increment-1074.md`.
+- [x] Add `TestResolverPanicErrorNilReceiver` to existing `parser/parser_test.go`.
+- [ ] Execute focused Parser tests and coverage; pending runner availability.
+- [ ] Inspect fresh CI results and fix actual failures.
+- [ ] Continue to the next uncovered Parser statement.
