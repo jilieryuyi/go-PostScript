@@ -1,0 +1,21 @@
+# Increment 535 — bitshift missing-stack safety
+
+## Goal
+Bring the `bitshift` VM operator's defensive entry contract in line with the other numeric operators. A missing execution context or operand stack must return an error rather than panic; insufficient operands must preserve the available operand.
+
+## Inspection findings
+- `OperatorRegistry.Execute` rejects a nil context, but a non-nil `ExecutionContext` may still have a nil `OperandStack`.
+- `operatorBitshift` dereferences `c.OperandStack` without checking either receiver or stack.
+- Existing tests cover normal shifts, extreme shift counts, wrong operand types, and malformed integer payloads, but not a missing stack.
+- Tests belong beside the existing bitshift tests in `vm/vm_test.go`; no new test file is needed.
+
+## Checklist
+- [ ] Add a defensive nil-context / nil-operand-stack guard to `operatorBitshift`.
+- [ ] Add colocated regression cases for nil context, nil operand stack, and insufficient operands.
+- [ ] Assert insufficient-operand failure leaves the available operand unchanged.
+- [ ] Run gofmt, `go test ./vm`, and `go test ./...` if an execution environment is available; never claim unrun tests passed.
+- [ ] Record CI run IDs and actual outcomes; CI failures do not block the next independent increment.
+- [ ] Update `DEVELOPMENT_PLAN.md` and `DEVELOPMENT_STATUS.md`.
+
+## Validation policy
+Only commands actually executed may be marked passed. Distinguish source/test additions from executed validation and report CI runner failures without attributing an unverified root cause.
