@@ -2292,5 +2292,8 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 
 ## 2026-12-19 — Increment 804: cross-overlapping BOS tables and any-slice views
 - [x] Plan archived before implementation.
-- [ ] Add and validate the six-order cross-overlap regression in `parser/parser_test.go`.
-- [ ] Runtime validation and CI outcome pending.
+- [x] Added `TestNewPreservesCrossOverlappingBOSTablesAndAnyViews` to existing `parser/parser_test.go`; no new test file.
+- [x] Exercises six root permutations, three overlapping BOS table windows, overlapping nested `[]any` windows, BOS cycles/back-references, and caller-storage isolation.
+- [ ] gofmt, focused/full Go tests, race, and vet not executed locally because repository source is not checked out. No test pass claimed.
+- [x] CI checked for final test commit `994cc8e`; no push workflow runs were returned.
+- Implementation complete; runtime validation pending.
