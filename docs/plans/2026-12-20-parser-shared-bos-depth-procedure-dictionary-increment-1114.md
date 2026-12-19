@@ -12,9 +12,9 @@ Extend the shared cyclic BOS payload depth-boundary regression beyond array-only
 - [x] Refresh main, development records, parser implementation, and shared-BOS depth tests.
 - [x] Identify missing context combination: shared cyclic BOS payload under procedure then dictionary/procedure nesting; existing cross-depth test uses array-only enclosing composites.
 - [x] Archive plan before implementation.
-- [ ] Add regression in `parser/parser_test.go`.
-- [ ] Verify only the shallow occurrence invokes Resolver and the deeper occurrence fails at its BOS token.
-- [ ] Update plan index, status, and log with commit and CI observations.
+- [x] Add regression in `parser/parser_test.go`.
+- [x] Verify only the shallow occurrence invokes Resolver and the deeper occurrence fails at its BOS token.
+- [x] Update plan index, status, and log with commit and CI observations.
 - [ ] Inspect CI jobs/logs; do not claim tests passed without execution evidence.
 
 ## Validation baseline
@@ -25,4 +25,9 @@ Extend the shared cyclic BOS payload depth-boundary regression beyond array-only
 - Latest Increment 1113 CI: Go CI `50532530664` pending with no jobs; Runner Diagnostic `50532530695` queued with no steps/log URL. No executable test output.
 
 ## Implementation
-Pending.
+- Added `TestParseSharedCyclicBOSPayloadAcrossProcedureDictionaryDepths` to existing `parser/parser_test.go`.
+- The exact same cyclic `BinaryObjectSequenceData` pointer is used first inside a procedure and then inside a dictionary containing a procedure.
+- With maxDepth=5, the first occurrence reaches the valid boundary and resolves once; the deeper occurrence fails preflight at its BOS token without a second Resolver call.
+- Asserts nil Program, error position/message, cursor/depth rollback, and cached error identity.
+- Test commit: `36e9d43189cd06551e29f56e0bde32838a8cf0e7`.
+- No production changes and no new test file.
