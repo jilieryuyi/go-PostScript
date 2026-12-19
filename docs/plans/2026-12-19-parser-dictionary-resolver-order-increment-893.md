@@ -2,14 +2,14 @@
 
 - [x] Re-read current `main`, Parser implementation, and adjacent dictionary/BOS regressions.
 - [x] Archive this plan before implementation.
-- [ ] Add a focused regression with separate Type 3 and Type 6 BOS operands in dictionary key/value positions.
-- [ ] Assert Resolver call order follows dictionary source order across the two envelopes.
-- [ ] Assert Type 3 resolves to executable Name and Type 6 to non-executable ImmediatelyEvaluatedName.
-- [ ] Assert dictionary structure and following ASCII sibling remain intact.
-- [ ] Keep the test in `parser/parser_test.go`.
+- [x] Added a focused regression with separate Type 3 and Type 6 BOS operands in dictionary key/value positions.
+- [x] Asserted Resolver call order follows dictionary source order across the two envelopes.
+- [x] Asserted Type 3 resolves to executable Name and Type 6 to non-executable ImmediatelyEvaluatedName.
+- [x] Asserted dictionary operand structure and following ASCII literal-name sibling remain intact.
+- [x] Kept the regression in `parser/parser_test.go`.
 - [ ] Update this plan, status, total plan, and development log.
-- [ ] Inspect CI without allowing missing/failing CI infrastructure to block progress.
+- [x] Inspected push workflow lookup; no workflow runs were returned.
 - [ ] Do not claim runtime validation unless actually run.
 
 ## Completion
-Implementation: pending. Runtime validation: pending. CI: pending.
+Implementation: source regression committed. Runtime validation: pending. CI: no workflow runs returned.
