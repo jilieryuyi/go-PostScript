@@ -11065,10 +11065,14 @@ func TestParseBOSRepeatedCyclicSiblingReferencesExpandIndependently(t *testing.T
 	}
 
 	for i, sibling := range root.Children {
-		if sibling.Kind != ArrayNode || len(sibling.Children) != 2 {
-			t.Fatalf("sibling %d = %#v, want two children", i, sibling)
+		if sibling.Kind != ArrayNode || len(sibling.Children) != 1 {
+			t.Fatalf("sibling %d = %#v, want one nested cyclic array", i, sibling)
 		}
-		cycle, leaf := sibling.Children[0], sibling.Children[1]
+		cyclicArray := sibling.Children[0]
+		if cyclicArray.Kind != ArrayNode || len(cyclicArray.Children) != 2 {
+			t.Fatalf("sibling %d nested array = %#v, want cycle closure and integer leaf", i, cyclicArray)
+		}
+		cycle, leaf := cyclicArray.Children[0], cyclicArray.Children[1]
 		if cycle.Kind != ArrayNode || len(cycle.Children) != 0 {
 			t.Fatalf("sibling %d cycle closure = %#v, want empty cycle leaf", i, cycle)
 		}
@@ -11077,12 +11081,13 @@ func TestParseBOSRepeatedCyclicSiblingReferencesExpandIndependently(t *testing.T
 		}
 	}
 	first, second := root.Children[0], root.Children[1]
-	if &first.Children[0] == &second.Children[0] || &first.Children[1] == &second.Children[1] {
+	if &first.Children[0].Children[0] == &second.Children[0].Children[0] ||
+		&first.Children[0].Children[1] == &second.Children[0].Children[1] {
 		t.Fatal("repeated cyclic siblings unexpectedly share AST child storage")
 	}
 
-	first.Children[1].Token.Value = int64(88)
-	if got := second.Children[1].Token.Value; got != int64(53) {
+	first.Children[0].Children[1].Token.Value = int64(88)
+	if got := second.Children[0].Children[1].Token.Value; got != int64(53) {
 		t.Fatalf("mutating first cyclic sibling changed second sibling leaf to %#v, want 53", got)
 	}
 }
@@ -11134,11 +11139,12 @@ func TestParseBOSRepeatedCyclicSiblingsShareDepthBoundary(t *testing.T) {
 		}
 		for i, sibling := range root.Children {
 			if sibling.Kind != ArrayNode || len(sibling.Children) != 1 {
-				t.Fatalf("sibling %d = %#v, want one cycle child", i, sibling)
+				t.Fatalf("sibling %d = %#v, want one nested cyclic array", i, sibling)
 			}
 			cycle := sibling.Children[0]
-			if cycle.Kind != ArrayNode || len(cycle.Children) != 0 {
-				t.Fatalf("sibling %d cycle closure = %#v, want empty array", i, cycle)
+			if cycle.Kind != ArrayNode || len(cycle.Children) != 1 ||
+				cycle.Children[0].Kind != ArrayNode || len(cycle.Children[0].Children) != 0 {
+				t.Fatalf("sibling %d cycle expansion = %#v, want finite cycle-closing leaf", i, cycle)
 			}
 		}
 		if p.pos != 1 || p.depth != 0 {
@@ -13415,16 +13421,21 @@ func TestBOSSharedBranchesCloseCyclesWithoutLeakingTraversalState(t *testing.T) 
 	if err != nil {
 		t.Fatalf("Parse() error = %v", err)
 	}
-	if program == nil || len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 2 {
-		t.Fatalf("Program = %#v, want root with two branches", program)
+	if program == nil || len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 1 {
+		t.Fatalf("Program = %#v, want one top-level BOS object", program)
 	}
-	for i, branch := range program.Nodes[0].Children {
+	root := program.Nodes[0].Children[0]
+	if root.Kind != ArrayNode || len(root.Children) != 2 {
+		t.Fatalf("BOS object = %#v, want two shared cyclic branches", root)
+	}
+	for i, branch := range root.Children {
 		if branch.Kind != ArrayNode || len(branch.Children) != 1 {
-			t.Fatalf("branch %d = %#v, want one cycle-closing child", i, branch)
+			t.Fatalf("branch %d = %#v, want one nested cyclic array", i, branch)
 		}
-		closing := branch.Children[0]
-		if closing.Kind != ArrayNode || len(closing.Children) != 0 {
-			t.Errorf("branch %d cycle closure = %#v, want finite empty array node", i, closing)
+		cycle := branch.Children[0]
+		if cycle.Kind != ArrayNode || len(cycle.Children) != 1 ||
+			cycle.Children[0].Kind != ArrayNode || len(cycle.Children[0].Children) != 0 {
+			t.Errorf("branch %d cycle expansion = %#v, want finite cycle-closing leaf", i, cycle)
 		}
 	}
 }
