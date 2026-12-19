@@ -5753,3 +5753,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Check push workflow availability: no workflow runs were returned for implementation commit `0ff53d48ee898e9980e152e729fa9684fb84620c`.
 - [ ] Continue coverage-gap audit after executable runtime validation becomes available.
 
+
+ 
+### Increment 834 — Opaque binary payload CRLF boundary fuzzing
+
+- [x] Archive the increment plan before implementation in `docs/plans/2026-12-19-lexer-opaque-crlf-boundaries-increment-834.md`.
+- [x] Add `FuzzLexerAdvanceOpaqueCRLFBoundarySplits` to the existing `lexer/lexer_test.go`; no new test file.
+- [x] Generate arbitrary byte streams and test every possible split position, including CR/LF boundaries.
+- [x] Compare the result against an independent byte-oriented CRLF position model.
+- [x] Assert exact intermediate/final offsets, line/column values, and pendingCR state.
+- [ ] Run gofmt, focused fuzz, `go test ./...`, race, vet, and Lexer/Parser coverage; no runtime result is claimed.
+- [x] Push workflow lookup for implementation commit `3c979284b7d5191c3bed0a07d188976dd6e690b5` returned no runs.
