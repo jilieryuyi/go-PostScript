@@ -7382,3 +7382,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Local runtime validation and Lexer/Parser coverage measurements remain pending; no pass or percentage is claimed.
 - [x] Push workflow lookup returned Runner Diagnostic run #2306; no Go CI run was returned at inspection.
 - Plan: `docs/plans/2026-12-19-bos-opaque-line-endings-increment-845.md`.
+
+
+## 2026-12-19 — Increment 916: BOS cycle-closure budget accounting across roots
+
+- [x] Added `TestBinaryObjectMaterializationBudgetCountsCycleClosuresAcrossRoots` to the existing `parser/parser_test.go`.
+- [x] Two independent self-referential BOS roots are materialized with one shared path map and node counter.
+- [x] Each root and its cycle-closing array node is counted; the expected aggregate is four.
+- [x] The test verifies finite cycle closure and path cleanup before the next root.
+- [x] No production code changes and no new test file.
+- [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage have not been executed; no passing result or coverage percentage is claimed.
+- [x] Go CI run #2806 and Runner Diagnostic run #2420 failed; both jobs exposed `steps=null` and no logs URL. Root cause is unknown. CI failure does not block the next increment.
+- Plan: `docs/plans/2026-12-19-parser-bos-cycle-closure-budget-roots-increment-916.md`.
+- Test commit: `6efa5037a9b340dbf3a1a30dcdeb5667d17d8eb0`.
