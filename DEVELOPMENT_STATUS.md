@@ -374,5 +374,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Detects callback-time replacement, restores the original guard pointer, and returns a dedicated integrity error.
 - [x] Added grouped regression coverage in the existing vm/vm_test.go for restoration, guard release, execution-stack cleanup, and interpreter reuse.
 - [ ] Local gofmt, go test ./vm, and go test ./... not executed through this GitHub connection; no pass claimed.
-- [ ] CI outcome pending lookup.
+- [x] CI recorded: Go CI run `50427569793` and Runner Diagnostic run `50427569779` failed for test commit `ed50f479`; job records expose `steps=null` and `logs_url=null`. No Go test output or actionable root cause is available; no code-test conclusion is inferred.
 - Plan: docs/plans/2026-12-19-vm-execution-guard-identity-integrity-increment-562.md.
