@@ -1318,3 +1318,13 @@
 - Available GitHub integration does not expose workflow dispatch/cancellation or arbitrary Actions API POST. Failed-job rerun cannot help because no job was allocated.
 - No source/test changes were made; tests remain grouped by module. Strict 100.0% Parser/Lexer coverage gates remain unchanged.
 - No passing test or coverage percentage is claimed. Next step requires authorized workflow dispatch or local Go execution.
+
+
+## 2026-12-20 — Increment 1201: Lexer edge-contract audit and execution-environment retry
+
+- Archived plan: `docs/plans/2026-12-20-lexer-contract-audit-execution-retry-increment-1201.md`.
+- Rechecked Go CI #3299 (`50550066755`): still Pending with zero jobs and zero artifacts. The latest eight Actions runs show no newer executed Go CI run.
+- Reconfirmed canonical gates: gofmt, full tests, exact 100.0% Lexer and Parser statement coverage, race, three fuzz targets, and vet.
+- Reviewed latest Parser test diff and current Lexer ASCII85/numeric grammar/CRLF opaque-byte logic against existing consolidated regression and fuzz coverage. No new concrete defect was established.
+- Retried shallow clone; it failed before transfer because github.com could not be resolved from this environment.
+- No source/test edits were made; test grouping remains intact. No tests were run and no coverage percentage is claimed.
