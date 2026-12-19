@@ -1050,3 +1050,5 @@
 - Re-read the committed workflow and confirmed all four log paths are present and the fuzz command wrappers retain their original targets and durations.
 - No runtime success is claimed; the workflow must obtain a runner before tests and artifacts can be verified.
 
+- The workflow-file push created Go CI run `50544361661` (pending, zero jobs) and Runner Diagnostic run `50544361663` (queued job `155959082463`, no steps/logs). The new diagnostics are therefore not yet exercised; await runner allocation before assessing artifacts.
+
