@@ -4625,3 +4625,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Record CI outcome after the source commit.
 - Plan: `docs/plans/2026-12-19-interpreter-deferred-execution-stack-integrity-rollback-increment-515.md`.
 - Source commit: `b52f0638e8ee10dfa53ade26c48f9e77a31f3cea`.
+
+### Increment 516 — Explicit operator error with dictionary rollback
+- [x] Inspect operator error propagation and deferred dictionary rollback.
+- [x] Add a regression in existing `vm/vm_test.go`: operator pops userdict, then returns a sentinel error.
+- [x] Assert wrapped error identity via `errors.Is`, operator context, original stack identities, dictionary snapshot restoration, permanent dictionary metadata, execution-stack cleanup, and interpreter reuse.
+- [x] No production code change; no new test file.
+- [ ] Run gofmt, `go test ./vm`, and `go test ./...`; not executed through the current GitHub connection.
+- [ ] Record CI outcome after the source commit.
+- Plan: `docs/plans/2026-12-19-interpreter-explicit-operator-error-dictionary-rollback-increment-516.md`.
+- Source commit: `3444dfae80cbc3f7e796de77d24710854b34a058`.
