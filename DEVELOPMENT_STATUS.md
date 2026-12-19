@@ -1803,3 +1803,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] CI result remains to be reviewed independently.
 
 - Increment 739 CI: Go CI #2561 and Runner Diagnostic #2175 failed for benchmark commit b0e9403. Fetching both job logs returned BlobNotFound (404); root cause remains unknown. No local formatting, tests, or benchmark execution is claimed.
+
+## 2026-12-19 — Increment 740: reverse-order overlapping BOS token-view coverage
+- [x] Added grouped cross-token regression test for overlapping BinaryObjectSequence.Objects views encountered in reverse backing-address order.
+- [x] Verified overlapping views point to the same cloned object records at the expected offsets.
+- [x] Verified nested []byte payloads are detached from source and shared through the cloned overlapping records.
+- [x] Verified mutation of the cloned object table does not mutate caller-owned backing storage.
+- [x] Reused parser/parser_test.go; no additional test file or production code change.
+- [ ] gofmt, focused test, go test ./parser, full tests, race, vet, and coverage not executed; no pass is claimed.
+- [ ] CI result remains to be reviewed independently.
