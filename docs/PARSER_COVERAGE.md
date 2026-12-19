@@ -841,3 +841,11 @@ undefinedundefinedundefined
 - [x] Verifies successful string/name values against exact source slices.
 - [ ] Runtime tests and independent Lexer/Parser coverage measurement remain unexecuted; no passing result or percentage is claimed.
 - [x] No push workflow run was returned for implementation commit `9bba12b5283dc9ad5cf70e770ce17c400370d59a`.
+
+ 
+## Increment 839 — BOS array graph boundary fuzzing
+- [x] Added `FuzzBOSArrayReferenceGraphBoundaries` to the existing `lexer/lexer_test.go`.
+- [x] Covers cyclic, nested, shared, empty, aligned, unaligned, and out-of-range array references.
+- [x] Verifies flat reference representation and bounded object-table ranges for successful decodes.
+- [ ] Runtime tests and independent Lexer/Parser coverage measurement remain unexecuted; no passing result or percentage is claimed.
+- [x] No push workflow run was returned for implementation commit `1ebdea893ca385d5d6a4a7645f48c0d0b7142e83`.
