@@ -20410,3 +20410,154 @@ func TestParserAtomicPayloadTypeMatrix(t *testing.T) {
 		})
 	}
 }
+
+
+// TestParserDictionaryPreservesStructuralOperands verifies that dictionary
+// parsing preserves operand order and defers key/value policy to execution.
+func TestParserDictionaryPreservesStructuralOperands(t *testing.T) {
+	tests := []struct {
+		name     string
+		children []lexer.Token
+	}{
+		{name: "empty"},
+		{name: "odd operand count", children: []lexer.Token{
+			{Kind: lexer.Integer, Value: int64(17)},
+		}},
+		{name: "non-name key", children: []lexer.Token{
+			{Kind: lexer.Boolean, Value: true},
+			{Kind: lexer.String, Value: "value"},
+		}},
+		{name: "mixed key types", children: []lexer.Token{
+			{Kind: lexer.Integer, Value: int64(1)},
+			{Kind: lexer.Name, Value: "one"},
+			{Kind: lexer.Boolean, Value: false},
+			{Kind: lexer.Real, Value: 2.5},
+			{Kind: lexer.LiteralName, Value: "literal"},
+		}},
+		{name: "nested composite value", children: []lexer.Token{
+			{Kind: lexer.Name, Value: "items"},
+			{Kind: lexer.ArrayStart},
+			{Kind: lexer.Integer, Value: int64(1)},
+			{Kind: lexer.ProcedureStart},
+			{Kind: lexer.Name, Value: "add"},
+			{Kind: lexer.ProcedureEnd},
+			{Kind: lexer.ArrayEnd},
+		}},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			tokens := make([]lexer.Token, 0, len(tc.children)+2)
+			tokens = append(tokens, lexer.Token{Kind: lexer.DictionaryStart})
+			tokens = append(tokens, tc.children...)
+			tokens = append(tokens, lexer.Token{Kind: lexer.DictionaryEnd})
+			p := New(tokens)
+			node, err := p.parseObject()
+			if err != nil {
+				t.Fatalf("parseObject() rejected structurally valid dictionary: %v", err)
+			}
+			if node.Kind != DictionaryNode || len(node.Children) != len(tc.children) {
+				t.Fatalf("dictionary node = kind %v with %d children, want %d", node.Kind, len(node.Children), len(tc.children))
+			}
+			if p.pos != len(tokens) || p.depth != 0 {
+				t.Fatalf("state after dictionary = pos %d depth %d, want %d/0", p.pos, p.depth, len(tokens))
+			}
+			for i, want := range tc.children {
+				got := node.Children[i]
+				if got.Token.Kind != want.Kind || !reflect.DeepEqual(got.Token.Value, want.Value) {
+					t.Fatalf("child %d = %s/%#v, want %s/%#v", i, got.Token.Kind, got.Token.Value, want.Kind, want.Value)
+				}
+			}
+		})
+	}
+
+	for _, closing := range []lexer.Kind{lexer.ArrayEnd, lexer.ProcedureEnd} {
+		t.Run("mismatched-"+closing.String(), func(t *testing.T) {
+			p := New([]lexer.Token{
+				{Kind: lexer.DictionaryStart},
+				{Kind: lexer.Integer, Value: int64(9)},
+				{Kind: closing},
+				{Kind: lexer.DictionaryEnd},
+			})
+			node, err := p.parseObject()
+			if err == nil || !reflect.DeepEqual(node, Node{}) {
+				t.Fatalf("mismatched dictionary result = (%#v, %v), want zero node and error", node, err)
+			}
+			if p.pos != 0 || p.depth != 0 {
+				t.Fatalf("state after mismatched dictionary = pos %d depth %d, want 0/0", p.pos, p.depth)
+			}
+		})
+	}
+	t.Run("unterminated", func(t *testing.T) {
+		p := New([]lexer.Token{
+			{Kind: lexer.DictionaryStart},
+			{Kind: lexer.Integer, Value: int64(9)},
+			{Kind: lexer.EOF},
+		})
+		node, err := p.parseObject()
+		if err == nil || !reflect.DeepEqual(node, Node{}) {
+			t.Fatalf("unterminated dictionary result = (%#v, %v), want zero node and error", node, err)
+		}
+		if p.pos != 0 || p.depth != 0 {
+			t.Fatalf("state after unterminated dictionary = pos %d depth %d, want 0/0", p.pos, p.depth)
+		}
+	})
+}
+
+// FuzzParserDictionaryOperandStreamsPreserveOrder verifies arbitrary bounded
+// dictionary operands remain ordered structural children without key pairing.
+func FuzzParserDictionaryOperandStreamsPreserveOrder(f *testing.F) {
+	for _, seed := range [][]byte{
+		{},
+		{1},
+		{0, 1},
+		{2, 3, 0},
+		{3, 2, 1, 0, 3},
+		{255, 254, 253, 252, 251},
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 64 {
+			input = input[:64]
+		}
+		tokens := make([]lexer.Token, 0, len(input)+2)
+		tokens = append(tokens, lexer.Token{Kind: lexer.DictionaryStart})
+		want := make([]lexer.Token, 0, len(input))
+		for i, value := range input {
+			var token lexer.Token
+			switch value % 4 {
+			case 0:
+				token = lexer.Token{Kind: lexer.Integer, Value: int64(value)}
+			case 1:
+				token = lexer.Token{Kind: lexer.Name, Value: fmt.Sprintf("name-%d", value)}
+			case 2:
+				token = lexer.Token{Kind: lexer.Boolean, Value: value%2 == 0}
+			default:
+				token = lexer.Token{Kind: lexer.String, Value: fmt.Sprintf("string-%d", value)}
+			}
+			token.Start = lexer.Position{Offset: i, Line: 1, Column: i + 1}
+			token.End = lexer.Position{Offset: i + 1, Line: 1, Column: i + 2}
+			want = append(want, token)
+			tokens = append(tokens, token)
+		}
+		tokens = append(tokens, lexer.Token{Kind: lexer.DictionaryEnd})
+		p := New(tokens)
+		node, err := p.parseObject()
+		if err != nil {
+			t.Fatalf("dictionary with %d operands failed: %v", len(input), err)
+		}
+		if node.Kind != DictionaryNode || len(node.Children) != len(want) {
+			t.Fatalf("dictionary = kind %v with %d children, want %d", node.Kind, len(node.Children), len(want))
+		}
+		if p.pos != len(tokens) || p.depth != 0 {
+			t.Fatalf("parser state = pos %d depth %d, want %d/0", p.pos, p.depth, len(tokens))
+		}
+		for i, expected := range want {
+			got := node.Children[i].Token
+			if got.Kind != expected.Kind || !reflect.DeepEqual(got.Value, expected.Value) ||
+				got.Start != expected.Start || got.End != expected.End {
+				t.Fatalf("child %d = %#v, want %#v", i, got, expected)
+			}
+		}
+	})
+}
