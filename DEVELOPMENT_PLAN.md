@@ -4010,3 +4010,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Verify the final permitted literal executes; the next Execute returns ErrExecutionLimit without counter wrap or operand mutation.
 - [ ] Run gofmt, focused/full tests, race, vet, and coverage when a Go runner is available.
 - [ ] Inspect CI jobs and logs for the resulting test commit.
+
+
+### 2026-12-20 — Increment 1060: ResolverPanicError nil-receiver coverage
+- [x] Inspect CI coverage artifact from Go CI #3155: Lexer 716/716 (100%); Parser 673/674 (99.8516%).
+- [x] Identify the sole uncovered statement as the nil-receiver branch in `(*ResolverPanicError).Error()` at `parser/parser.go`.
+- [x] Archive `docs/plans/2026-12-20-parser-resolver-panic-nil-receiver-coverage-increment-1060.md`.
+- [ ] Add an exact-message nil-receiver regression to existing `parser/parser_test.go`.
+- [ ] Recheck formatting and coverage in CI; investigate prior format/race failures from run #3155.
