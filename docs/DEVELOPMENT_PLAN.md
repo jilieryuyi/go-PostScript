@@ -6263,3 +6263,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Local gofmt, `go test ./...`, race, vet, fuzz, and coverage have not been executed locally; no pass/coverage claim is made.
 - [ ] CI result for the fixes has not yet been checked.
 - Relevant commits: `bc2276dee9aab37d9da252089bb06b4f7c5518c6`, `751c0d34e38ac98a940ae3ed5e2e9306d3872881`, `8a787291ba67ffcdd66cc979a9c834b83b1c5cd6`, `584d46ab22a5e842c4773c8f46a8b1c41a7d817e`, `34c49942e0697c2cdeaf071ce506368176ba0610`, `52e781d9ca741afe09d44e6de4a26c06198cbe04`.
+
+
+### Increment 934 — lexer binary-sequence naming and escape fixes
+
+- [x] Renamed decoded binary sequence payload type to `BinaryObjectSequenceData`; retained `BinaryObjectSequence` as the token kind and updated lexer/parser code and tests.
+- [x] Corrected malformed whitespace rune escapes and expected hex-string byte escape.
+- [x] CI log review identified additional compile blockers: missing commas in `parser/parser.go` and `parser/parser_test.go`; invalid negative-to-unsigned constant conversions; `Token.Type` instead of `Token.Kind`; and duplicate lexer test function name. These were fixed in follow-up commits.
+- [x] Tests remain grouped in existing module test files; no new test files.
+- [ ] Local gofmt/test/race/vet/fuzz/coverage were not run because repository checkout is unavailable from this environment; do not claim passes.
+- [x] Go CI #2835 and Runner Diagnostic #2453 ran against the initial rename/escape patch and reported the above blockers; coverage was 0.0% because packages failed to build.
+- [ ] Newer Go CI #2840 still reports formatting failure and skips `go test`; Runner Diagnostic #2454 was still in progress at the last poll. Detailed formatting output remains to be retrieved.
+- Key repair commits: `0f37754286468aa4223abd56731cd90602ac5758`, `6ece3b3e41bd318c9aec157adf0af2e872092629`, `beac74be97a5b7e8eba5bb9e23ebfd3035047bb8`, `f7948349715995d09980d553acdcdbaf809afcda`, `412a5843e2df7e395fed42c17f290d4b02d0afcd`.
