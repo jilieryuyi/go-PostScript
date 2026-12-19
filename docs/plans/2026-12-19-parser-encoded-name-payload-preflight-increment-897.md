@@ -16,12 +16,12 @@ In the ordinary-token path, `parseObject` currently asserts `tok.Value.(lexer.En
 
 ## Acceptance
 - [x] Plan archived before implementation.
-- [ ] Malformed payload cases return SyntaxError rather than panic.
-- [ ] Resolver callback count remains zero on malformed payload.
-- [ ] Valid resolver hit/miss semantics remain unchanged (existing tests).
+- [x] Malformed string, integer, and nil payload cases return positioned SyntaxError rather than panic (source-level regression assertions added).
+- [x] Resolver callback count remains zero on malformed payload (regression assertions added).
+- [x] Valid resolver hit/miss path remains structurally unchanged; existing resolver tests retained.
 - [ ] gofmt, focused/full tests and race tests run when Go runtime is available.
 - [ ] CI outcome recorded separately; runner failure does not block next increment.
 
 ## Completion
-- Implementation and source assertions: pending.
+- Implementation and regression source: **completed**.
 - Runtime validation: pending; no test-pass claim until actually executed.
