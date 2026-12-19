@@ -1082,3 +1082,9 @@
 - Go CI `50544920179` still has no jobs and no artifacts. This is not a test pass; current-main coverage remains unverified.
 - Kept implementation unchanged pending runner evidence rather than make speculative parser changes without executable validation.
 
+
+## Increment 1171 — Current-main runner evidence checkpoint
+- Archived the plan at `docs/plans/2026-12-20-current-main-runner-evidence-increment-1171.md`.
+- Rechecked current main workflow/status and Go CI `50544920179`: no workflow result, zero jobs, no logs or artifacts.
+- Confirmed the Parser nil-receiver regression and consolidated Parser/Lexer test files remain present.
+- No speculative source edit was made without an executable failure or coverage profile. Full validation and both 100.0% coverage gates remain outstanding.
