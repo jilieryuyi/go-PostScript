@@ -5,13 +5,13 @@
 - Goal: verify the intermediate execution-stack state immediately after an inner `stop` is caught by its nearest `stopped` scope, while an outer `stopped` scope is still active.
 - [x] Inspect existing nested Repeat/Loop/Stopped integration coverage and identify the missing intermediate-state assertion.
 - [x] Archive this incremental plan before editing tests.
-- [ ] Add one consolidated VM integration test with nested Stopped scopes and an observer operator in the outer body.
-- [ ] At the observer, assert exactly the outer Stopped marker remains; verify the inner marker and discarded inner pending work are absent.
-- [ ] Verify the inner true result and outer normal-completion false result are both preserved in order.
-- [ ] Keep the test in `vm/vm_test.go`; do not add a new test file.
-- [ ] Review the diff and test fixture for identity-based assertions and stack-order correctness.
-- [ ] Run gofmt, focused VM tests, and `go test ./...` if a runnable checkout is available; otherwise report runtime validation as unexecuted.
-- [ ] Inspect CI run/jobs/logs for the code commit and update all development records.
+- [x] Add one consolidated VM integration test with nested Stopped scopes and an observer operator in the outer body.
+- [x] At the observer, assert exactly the outer Stopped marker remains; verify the inner marker and discarded inner pending work are absent.
+- [x] Verify the inner true result and outer normal-completion false result are both preserved in order.
+- [x] Keep the test in `vm/vm_test.go`; no new test file.
+- [x] Review the diff: identity-based outer marker assertion, discarded inner work check, and pending outer continuation check.
+- [ ] Run gofmt, focused VM tests, and `go test ./...`; local clone attempt failed because the environment cannot resolve github.com, so runtime validation remains unexecuted.
+- [x] Inspect CI for code commit `847dfe68933994a3e5cff9975bd1aea7ef6b0461`: Go CI Run `50549783697` (#3298) is Pending with zero jobs and no logs/test output.
 
 ## Scope
 
@@ -23,6 +23,6 @@ The observer runs after the inner Stopped scope catches stop but before the oute
 
 ## Delivery status
 
-- [ ] Test coverage pending.
+- [x] Test coverage committed in the existing `vm/vm_test.go`.
 - [ ] Local formatting and Go tests pending; no pass is claimed.
-- [ ] CI validation pending.
+- [x] CI inspected: Go CI Run `50549783697` (#3298) is Pending with zero jobs and no logs; runtime validation remains pending.
