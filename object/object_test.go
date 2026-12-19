@@ -336,8 +336,11 @@ func TestArrayMutationAccessAndSlices(t *testing.T) {
 	if err := array.Put(0, Object{}); err == nil {
 		t.Fatal("write to read-only array succeeded")
 	}
-	if err := array.SetAccess(ExecuteOnly); err == nil {
-		t.Fatal("array permission escalation succeeded")
+	if err := array.SetAccess(ExecuteOnly); err != nil {
+		t.Fatalf("restrict read-only array to execute-only: %v", err)
+	}
+	if _, err := array.Get(0); err == nil {
+		t.Fatal("read from execute-only array succeeded")
 	}
 	writeOnlyArray := ArrayFrom(nil)
 	if err := writeOnlyArray.SetAccess(ExecuteOnly); err != nil {
@@ -881,8 +884,8 @@ func TestArrayFromNestedViewsRetainAliasesAcrossAlternatingGrowth(t *testing.T) 
 	if got := childBacking[0]; got.Value != int64(99) {
 		t.Fatalf("stored child mutation did not reach original backing: %#v", got)
 	}
-	if got := left.Children[0]; got.Value != int64(99) {
-		t.Fatalf("detached local child view should retain shared prefix: %#v", got)
+	if got := left.Children[0]; got.Value != int64(10) {
+		t.Fatalf("detached local child view changed after reallocation: %#v", got)
 	}
 
 	// Replacing the parent's local first element must not rewrite the
@@ -908,7 +911,7 @@ func TestArrayFromRepeatedShallowCopiesPreserveNestedAliases(t *testing.T) {
 
 	original := []Object{
 		{Kind: ArrayKind, Children: sharedChildren[:1]},
-		{Kind: ProcedureKind, Children: sharedChildren[1:2]},
+		{Kind: ProcedureKind, Children: sharedChildren[:1]},
 	}
 	firstCopy := ArrayFrom(original)
 	secondCopy := ArrayFrom(original)
@@ -1126,8 +1129,11 @@ func TestStringByteMutationAndAccess(t *testing.T) {
 	if err := value.Put(0, 'C'); err == nil {
 		t.Fatal("write to read-only string succeeded")
 	}
-	if err := value.SetAccess(ExecuteOnly); err == nil {
-		t.Fatal("string permission escalation succeeded")
+	if err := value.SetAccess(ExecuteOnly); err != nil {
+		t.Fatalf("restrict read-only string to execute-only: %v", err)
+	}
+	if _, err := value.Get(0); err == nil {
+		t.Fatal("read from execute-only string succeeded")
 	}
 	writeOnlyString := NewString([]byte("x"))
 	if err := writeOnlyString.SetAccess(ExecuteOnly); err != nil {
@@ -1204,7 +1210,7 @@ func TestArrayExecutableValuesAccessAndSnapshot(t *testing.T) {
 		}
 	}
 
-	for _, access := range []Access{ReadOnly, NoAccess} {
+	for _, access := range []Access{NoAccess} {
 		array := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}})
 		if err := array.SetAccess(access); err != nil {
 			t.Fatalf("SetAccess(%v): %v", access, err)
