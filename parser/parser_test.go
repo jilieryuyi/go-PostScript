@@ -19761,8 +19761,27 @@ func TestNestedDelimiterOwnershipAcrossCompositeLevels(t *testing.T) {
 			want:      "mismatched closing delimiter }",
 		},
 		{
+			name:      "innermost dictionary receives array closer after CRLF comment",
+			source:    "<< /a [\r\n { << /x 1 % inner comment\r\n ] >> } ] >>",
+			badCloser: ']',
+			want:      "mismatched closing delimiter ]",
+		},
+		{
+			name:      "middle procedure receives array closer after CR comment",
+			source:    "<< /a [\r\n { << /x 1 >> % procedure comment\r ] } ] >>",
+			badCloser: ']',
+			want:      "mismatched closing delimiter ]",
+		},
+		{
 			name:      "outer dictionary receives array closer after array closes",
 			source:    "<< /a [\r\n { << /x 1 >> } ] ] >>",
+			badCloser: ']',
+			last:      true,
+			want:      "mismatched closing delimiter ]",
+		},
+		{
+			name:      "outer dictionary receives array closer after LF comment",
+			source:    "<< /a [\r\n { << /x 1 >> } ] % outer comment\n ] >>",
 			badCloser: ']',
 			last:      true,
 			want:      "mismatched closing delimiter ]",
