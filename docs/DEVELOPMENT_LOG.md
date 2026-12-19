@@ -7623,3 +7623,10 @@ Commit: `384b8ccfc591f745a2dd9406b7444903704c7985`. Prior Go CI #2986 had format
 Corrected several Parser fuzz fixtures exposed by Go CI #2986. Fixed the shallow-root and shared-subtree reference offsets so the generated graphs match their comments, simplified cycle closure expectations to match path-local active-node detection, aligned negative-reference diagnostics with the implementation's explicit negative offset/length error, corrected overlapping nested-composite token spans, and fixed the cached Parse failure cursor expectation. All changes remain in the existing `parser/parser_test.go`; no new test file was added.
 
 Commit: `85c340b1a9cdb766b68157add7c1418c13b9aa86`. Go CI #2990 and Runner Diagnostic #2604 are queued. Validation remains pending.
+
+
+## Increment 978 — Parser internal source-span coverage
+
+Added `TestParserInternalEntryPointsRejectInvalidSourceSpans` to the existing `parser/parser_test.go`. The consolidated table-driven test calls the internal `parseObject`, `parseComposite`, and `parseDictionary` entry points with reversed source spans and asserts a positioned `SyntaxError` with unchanged parser cursor/depth. This directly covers the three zero-count blocks reported by the previous Parser coverage artifact without weakening public preflight validation.
+
+Commit: `79ce9263831ee7c8003140b77083b1c6f735e627`. Fresh CI is pending; no coverage-pass claim yet.
