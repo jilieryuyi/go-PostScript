@@ -97,3 +97,9 @@ If a run remains queued without job allocation, treat it as an Actions schedulin
 - The workflow-file push created Go CI run `50546517568` for commit `40e489e8bf5492648f78b8ed7a5dfb1199709846`. It has one `test` job (`155965810905`), unlike old run `50545815023`, which remains Pending with zero jobs.
 - The new run and job are still Queued; there are no started steps, logs, or artifacts. The group isolation generated a fresh job record but has not yet demonstrated runner allocation or validation.
 - Do not continue renaming groups without new evidence. Preserve all validation commands and the 100.0% Lexer/Parser coverage gates; inspect runner logs and coverage artifacts only after the job starts.
+
+## Increment 1177 — runner status and validation fallback
+- Rechecked Go CI run `50546517568`: still Queued; job `155965810905` has no started steps, logs, or artifacts. Runner Diagnostic `50544561171` remains Queued as well.
+- Concurrency-group isolation created a real queued job but has not produced runner allocation. Do not keep changing group identifiers without new evidence.
+- While waiting, increment 1177 completed a static PLRM audit of numeric and ASCII85 lexical rules; no concrete mismatch justified source changes.
+- Full tests, race, fuzz, vet, and both 100.0% coverage gates remain unverified until a runner starts.
