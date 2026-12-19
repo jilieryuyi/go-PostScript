@@ -21,7 +21,7 @@ Verify that maxDepth is enforced before cycle termination, including a cycle-clo
 - [ ] `go test ./parser` — not executed.
 - [ ] `go test ./...` — not executed.
 - [ ] Focused fuzzing — not executed.
-- [x] Workflow lookup for test correction commit `5f9028590d1a49267c2f0579e16fbd0fb569935c` recorded separately; no CI pass is claimed.
+- [x] Go CI run `50447709188` and Runner Diagnostic run `50447709198` both failed for test correction commit `5f9028590d1a49267c2f0579e16fbd0fb569935c`. Job records expose no step details/logs, so the failure cause is unconfirmed; no CI pass is claimed.
 - CI failure/unavailability does not block independent development.
 
 ## Commits
