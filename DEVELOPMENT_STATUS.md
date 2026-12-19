@@ -5516,3 +5516,8 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Existing queued diagnostic runs are not cancelled by this configuration change; observe backlog and await runner capacity.
 - [ ] Runtime validation and 100.0% Lexer/Parser coverage remain unverified.
 
+## Increment 1168 — Parser nil receiver test
+- [x] Added `TestSyntaxErrorNilReceiverError` to the aggregated Parser test file, covering the `parser: <nil>` branch.
+- [x] Historical coverage report (commit `b59662d`) showed Lexer 100.0%, Parser 99.9%; the historical job is not current-main validation.
+- [ ] Current-main coverage remains pending; do not mark Parser 100% until the current workflow completes.
+
