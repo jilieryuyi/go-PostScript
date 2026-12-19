@@ -5459,3 +5459,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Local clone fallback failed due to github.com DNS resolution.
 - [x] No runner-label or coverage-gate changes made because evidence does not isolate a runner-image problem.
 - [ ] Runtime tests, race, fuzz, vet, gofmt and actual coverage profiles remain unverified.
+
+
+## Increment 1160 — Stalled CI run aging and recovery readiness
+- [x] Follow-up Actions queue and artifact check completed.
+- [x] Go CI 50542294870 remains pending with zero jobs; Runner Diagnostic 50542294853 remains queued without started steps.
+- [x] No newer run for current documentation HEAD; no coverage artifacts or actionable logs.
+- [x] Reconfirmed test organization; no speculative or duplicate tests added.
+- [ ] Runtime validation and actual Lexer/Parser coverage remain blocked and unverified.
