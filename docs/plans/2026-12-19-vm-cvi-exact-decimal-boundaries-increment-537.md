@@ -9,12 +9,20 @@ Prevent float64 rounding from rejecting valid decimal strings near the signed in
 - Parse decimal strings as exact rationals, truncate toward zero, then validate the truncated integer against int64 bounds.
 
 ## Checklist
-- [ ] Add exact decimal-string-to-int64 truncation helper using math/big.
-- [ ] Preserve existing integer-string fast path and real-object conversion behavior.
-- [ ] Add boundary tests for fractional strings near MaxInt64 and MinInt64, plus out-of-range values.
-- [ ] Assert rejected conversions preserve the original operand.
+- [x] Add exact decimal-string-to-int64 truncation helper using math/big.
+- [x] Preserve existing integer-string fast path and real-object conversion behavior.
+- [x] Add boundary tests for fractional strings near MaxInt64 and MinInt64, plus out-of-range values.
+- [x] Assert rejected conversions preserve the original operand.
 - [ ] Run gofmt, `go test ./vm`, and `go test ./...` when an execution environment is available; never claim unrun tests passed.
 - [ ] Record CI run IDs and actual outcomes. CI failures do not block independent work.
+
+## Implementation record
+- Added `parseDecimalInteger`, which validates decimal syntax and uses `big.Rat` / `big.Int` to truncate toward zero without float64 rounding.
+- Kept the exact integer-string fast path and existing real-object conversion path.
+- Added successful MaxInt64/MinInt64 fractional-boundary cases and rejected out-of-range decimal cases to the existing conversion test group.
+- Added rejected-conversion stack-preservation coverage through the existing shared failure table.
+- Local gofmt and Go tests have not been executed through this GitHub connection; no pass is claimed.
+- CI result pending.
 
 ## Validation policy
 Only commands actually executed may be marked passed. Keep tests grouped in `vm/vm_test.go`; do not create a separate test file for this operator.
