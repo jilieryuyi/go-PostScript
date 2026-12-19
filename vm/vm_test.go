@@ -7956,6 +7956,28 @@ func TestExecutionStackHasMarkerMatchesExactKindWithoutMutation(t *testing.T) {
 	if !reflect.DeepEqual(stack.values[:cap(stack.values)], before) {
 		t.Fatalf("marker discovery mutated execution backing storage: got %#v, want %#v", stack.values[:cap(stack.values)], before)
 	}
+
+	// Malformed marker-like values alone must not make any supported scope
+	// appear active.
+	malformedOnly, err := NewExecutionStack(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, value := range []object.Object{
+		markerObject(nil),
+		markerObject(unknown),
+		{Kind: object.IntegerKind, Value: misTagged},
+		{Kind: object.InvalidKind, Value: "not an execution marker"},
+	} {
+		if err := malformedOnly.Push(value); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, kind := range []executionMarkerKind{markerRepeat, markerLoop, markerStopped} {
+		if malformedOnly.hasMarker(kind) {
+			t.Errorf("malformed-only stack reported active marker kind %d", kind)
+		}
+	}
 }
 
 func TestExecutionStackNilMarkerPayloadIsIgnoredSafely(t *testing.T) {
