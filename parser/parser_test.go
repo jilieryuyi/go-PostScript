@@ -11243,6 +11243,64 @@ func TestNewBOSInputSnapshotIsolatedFromCallerMutation(t *testing.T) {
 	}
 }
 
+// TestParserResolverMutationOfCallerBOSDoesNotChangeActiveSnapshot verifies
+// Resolver callbacks cannot mutate later BOS records through caller-owned
+// storage after preflight but before the Parser materializes those records.
+func TestParserResolverMutationOfCallerBOSDoesNotChangeActiveSnapshot(t *testing.T) {
+	sequence := &lexer.BinaryObjectSequenceData{
+		TopLevelCount: 2,
+		Objects: []lexer.BinaryObject{
+			{Type: 3, Length: ^uint16(0), Executable: true, Value: lexer.EncodedSystemName{Index: 301}},
+			{Type: 1, Value: int64(41)},
+		},
+	}
+	resolverCalls := 0
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		resolverCalls++
+		if index != 301 {
+			t.Errorf("Resolver index = %d, want 301", index)
+		}
+		// This mutates the caller-owned sequence after Parser construction and
+		// during materialization, after the side-effect-free preflight pass.
+		sequence.Objects[1].Type = 99
+		sequence.Objects[1].Value = "caller mutation during Resolver"
+		return "resolved-before-mutation", true
+	})
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: sequence},
+		{Kind: lexer.EOF},
+	}, resolver)
+
+	program, err := p.Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v, want detached snapshot to remain valid", err)
+	}
+	if sequence.Objects[1].Type != 99 || sequence.Objects[1].Value != "caller mutation during Resolver" {
+		t.Fatalf("Resolver callback did not mutate caller-owned record as intended: %#v", sequence.Objects[1])
+	}
+	if program == nil || len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 2 {
+		t.Fatalf("Program = %#v, want one BOS wrapper with two original records", program)
+	}
+	first, second := program.Nodes[0].Children[0], program.Nodes[0].Children[1]
+	if first.Token.Kind != lexer.Name || first.Token.Value != "resolved-before-mutation" || !first.Executable {
+		t.Errorf("first BOS child = %#v, want resolved executable name", first)
+	}
+	if second.Kind != AtomNode || second.Token.Kind != lexer.Integer || second.Token.Value != int64(41) {
+		t.Errorf("second BOS child = %#v, want snapshotted integer 41 despite caller mutation", second)
+	}
+	if resolverCalls != 1 {
+		t.Errorf("Resolver calls = %d, want exactly one", resolverCalls)
+	}
+
+	cachedProgram, cachedErr := p.Parse()
+	if cachedErr != nil || cachedProgram != program {
+		t.Fatalf("repeated Parse() = (%p, %v), want cached Program %p", cachedProgram, cachedErr, program)
+	}
+	if resolverCalls != 1 {
+		t.Errorf("Resolver calls after cached Parse = %d, want unchanged 1", resolverCalls)
+	}
+}
+
 // TestParseBOSRepeatedCyclicSiblingReferencesExpandIndependently verifies
 // cycle detection is path-local: the same cyclic object referenced twice by
 // one parent must be expanded and closed independently for each sibling.
