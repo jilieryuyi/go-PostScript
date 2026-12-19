@@ -22426,6 +22426,42 @@ func TestParserConcurrentParseSuppressesResolverOnPreflightFailure(t *testing.T)
 	}
 }
 
+type parserPanicStringer struct{}
+
+func (parserPanicStringer) String() string {
+	panic("String method must not be called while formatting ResolverPanicError")
+}
+
+// TestResolverPanicErrorFormattingDoesNotInvokePayloadMethods verifies error
+// reporting does not call arbitrary Stringer methods on recovered panic values.
+func TestResolverPanicErrorFormattingDoesNotInvokePayloadMethods(t *testing.T) {
+	panicValue := parserPanicStringer{}
+	resolver := lexer.SystemNameResolverFunc(func(uint32) (string, bool) {
+		panic(panicValue)
+	})
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.EncodedName, Value: lexer.EncodedSystemName{Index: 41}},
+		{Kind: lexer.EOF},
+	}, resolver)
+
+	program, err := p.Parse()
+	panicErr, ok := err.(*ResolverPanicError)
+	if program != nil || !ok {
+		t.Fatalf("Parse() = (%#v, %T), want nil Program and *ResolverPanicError", program, err)
+	}
+	if _, ok := panicErr.Value.(parserPanicStringer); !ok {
+		t.Fatalf("panic value type = %T, want parserPanicStringer", panicErr.Value)
+	}
+	first := panicErr.Error()
+	second := panicErr.Error()
+	if first == "" || first != second {
+		t.Fatalf("ResolverPanicError.Error() values = %q and %q, want stable non-empty output", first, second)
+	}
+	if !strings.Contains(first, "parserPanicStringer") {
+		t.Fatalf("ResolverPanicError.Error() = %q, want payload type name", first)
+	}
+}
+
 // TestParserResolverPanicIsCached verifies a panic from caller-provided
 // resolver code becomes one stable parse error for sequential and concurrent
 // Parse callers, rather than sync.Once exposing an empty success afterward.
