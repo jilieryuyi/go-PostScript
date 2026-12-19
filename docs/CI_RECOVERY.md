@@ -114,3 +114,12 @@ If a run remains queued without job allocation, treat it as an Actions schedulin
 - Increment 1179 continued source work through a static audit of Lexer/Parser source-position integration, including UTF-8 byte columns, mixed newline handling, opaque binary payload CRLF boundaries, synthetic positions, EOF spans, and diagnostics.
 - Existing consolidated tests cover these paths. No confirmed bug justified a source patch.
 - Preserve all CI gates and 100.0% coverage requirements; do not claim runtime validation until runner output exists.
+
+
+## Increment 1195 — current coverage evidence check (2026-12-20)
+- Rechecked Go CI run `50550066755` (#3299), triggered by code commit `94c3ac935d65a85be86b5f66ad2229230d21f9f6`: status Pending, zero allocated jobs, and zero workflow artifacts.
+- The same code commit has no started job or test output. A documentation-only HEAD does not trigger the push workflow because its path filters exclude Markdown.
+- The available GitHub integration can inspect runs/jobs/artifacts and rerun existing failed jobs, but cannot dispatch `workflow_dispatch`. Since this run has no jobs, there is no failed job to rerun.
+- An authorized repository operator must manually dispatch **Go CI** on `main`; dispatch **Parser and Lexer Coverage** if the canonical run does not produce both profiles.
+- No Lexer/Parser coverage percentage is available. Preserve the 100.0% gates and choose follow-up changes only from real `go tool cover -func` output or a concrete failing test.
+- Plan: `docs/plans/2026-12-20-coverage-evidence-recovery-increment-1195.md`.
