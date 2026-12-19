@@ -14,3 +14,5 @@
 - Branch: `main`.
 
 - Test commit: `1c0829a13e2cdd142aa37c71e294bca063715c11`.
+
+- CI result: Go CI #2584 and Runner Diagnostic #2198 failed; both jobs returned `steps=null` and `logs_url=null`, leaving no actionable diagnostics. CI failure does not block development.
