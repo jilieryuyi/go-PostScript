@@ -12,8 +12,8 @@ Expand source-level EOF diagnostics for mixed Array, Procedure, and Dictionary n
 
 ## Checklist
 - [x] Inspect existing nested EOF diagnostics and CRLF token-span tests.
-- [ ] Add mixed nesting and newline fixtures to the existing table-driven test.
-- [ ] Independently calculate expected EOF positions from source bytes.
+- [x] Added six mixed nesting and newline fixtures to the existing table-driven test.
+- [x] Independently calculated expected EOF line/column values from the decoded source bytes; existing harness checks byte offset using `len(source)`.
 - [ ] Update `docs/DEVELOPMENT_PLAN.md`, this plan, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
 - [ ] Check CI metadata and record results without blocking development.
 - [ ] Run gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage when a Go runtime is available.
