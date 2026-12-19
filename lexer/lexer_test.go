@@ -11110,7 +11110,9 @@ func TestLexBOSEmptyArrayObjectSequenceHeaderBoundaries(t *testing.T) {
 				} else {
 					source = bosNormal(encoding.tokenType, 1, bosObject(9, 0, 0xffffffff, encoding.little), encoding.little)
 				}
-				source = append(source, bosObject(9, 0, 0xffffffff, encoding.little)...)
+				if extended {
+					source = append(source, bosObject(9, 0, 0xffffffff, encoding.little)...)
+				}
 				source = append(source, 132, 0, 0, 0, 42)
 
 				t.Run(headerName, func(t *testing.T) {
