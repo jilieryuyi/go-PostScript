@@ -450,7 +450,7 @@ func TestCompositeDepthRestoredAfterDirectParse(t *testing.T) {
 }
 
 func TestParseSiblingCompositesReuseDepthBudget(t *testing.T) {
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{
 			{Type: 1, Value: int64(9)},
@@ -1230,7 +1230,7 @@ func TestParseBinaryObjectSequenceNullMarkAndEncodedName(t *testing.T) {
 	if len(children) != 2 || children[0].Token.Kind != lexer.Null || children[1].Token.Kind != lexer.Mark {
 		t.Fatalf("null/mark nodes = %#v", children)
 	}
-	if !tokens[0].Value.(*lexer.BinaryObjectSequence).Executable {
+	if !tokens[0].Value.(*lexer.BinaryObjectSequenceData).Executable {
 		t.Fatal("binary object sequence top-level array must be executable")
 	}
 }
@@ -1259,7 +1259,7 @@ func TestParseBinaryObjectSequenceDepthAcrossNestedASCIIComposites(t *testing.T)
 		return lexer.Token{
 			Kind:  lexer.BinaryObjectSequence,
 			Start: bosPosition,
-			Value: &lexer.BinaryObjectSequence{
+			Value: &lexer.BinaryObjectSequenceData{
 				TopLevelCount: 1,
 				Objects: []lexer.BinaryObject{
 					{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
@@ -1522,7 +1522,7 @@ func TestParseBinaryObjectSequencePreservesTagMetadata(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	program, err := New(tokens).Parse()
 	if err != nil { t.Fatal(err) }
-	seq, ok := program.Nodes[0].Token.Value.(*lexer.BinaryObjectSequence)
+	seq, ok := program.Nodes[0].Token.Value.(*lexer.BinaryObjectSequenceData)
 	if !ok || seq.Tag != 250 {
 		t.Fatalf("Parser lost BOS tag metadata: %#v", program.Nodes[0].Token.Value)
 	}
@@ -1606,9 +1606,9 @@ func TestParseBinaryObjectSequenceRejectsMalformedMetadata(t *testing.T) {
 	}{
 		{name: "nil payload"},
 		{name: "wrong payload type", value: "not a sequence"},
-		{name: "negative top-level count", value: &lexer.BinaryObjectSequence{TopLevelCount: -1}},
-		{name: "zero top-level count", value: &lexer.BinaryObjectSequence{TopLevelCount: 0}},
-		{name: "top-level count exceeds records", value: &lexer.BinaryObjectSequence{TopLevelCount: 2, Objects: []lexer.BinaryObject{{Type: 1}}}},
+		{name: "negative top-level count", value: &lexer.BinaryObjectSequenceData{TopLevelCount: -1}},
+		{name: "zero top-level count", value: &lexer.BinaryObjectSequenceData{TopLevelCount: 0}},
+		{name: "top-level count exceeds records", value: &lexer.BinaryObjectSequenceData{TopLevelCount: 2, Objects: []lexer.BinaryObject{{Type: 1}}}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -1632,7 +1632,7 @@ func TestParseBinaryObjectSequenceRejectsInvalidObjectRecords(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			seq := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: []lexer.BinaryObject{tt.obj}}
+			seq := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: []lexer.BinaryObject{tt.obj}}
 			tokens := []lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: seq}, {Kind: lexer.EOF}}
 			if _, err := New(tokens).Parse(); err == nil {
 				t.Fatal("expected invalid binary object record error")
@@ -1642,7 +1642,7 @@ func TestParseBinaryObjectSequenceRejectsInvalidObjectRecords(t *testing.T) {
 }
 
 func TestParseBinaryObjectSequenceRejectsExcessiveReferencedArrayDepth(t *testing.T) {
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
@@ -1658,7 +1658,7 @@ func TestParseBinaryObjectSequenceRejectsExcessiveReferencedArrayDepth(t *testin
 
 func TestParseObjectRejectsBinarySequenceAtCompositeDepthLimit(t *testing.T) {
 	tokens := []lexer.Token{
-		{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequence{}},
+		{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequenceData{}},
 		{Kind: lexer.EOF},
 	}
 	p := NewWithMaxDepth(tokens, 1)
@@ -1671,7 +1671,7 @@ func TestParseObjectRejectsBinarySequenceAtCompositeDepthLimit(t *testing.T) {
 // TestParseBinaryObjectSequenceMaterializesEverySupportedObjectKind keeps
 // the parser's BOS object-type dispatch covered in one focused module test.
 func TestParseBinaryObjectSequenceMaterializesEverySupportedObjectKind(t *testing.T) {
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 9,
 		Objects: []lexer.BinaryObject{
 			{Type: 0, Value: nil},
@@ -1740,7 +1740,7 @@ func TestBinaryObjectNodeRejectsInvalidPayloadShapes(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{tt.object}}
+			seq := &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{tt.object}}
 			_, err := binaryObjectNode(seq, 0, nil, 1, position, lexer.Position{}, 8)
 			syntaxErr, ok := err.(*SyntaxError)
 			if !ok {
@@ -1767,7 +1767,7 @@ func TestParseBinaryObjectSequenceRejectsNegativeArrayReferenceComponents(t *tes
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			seq := &lexer.BinaryObjectSequence{
+			seq := &lexer.BinaryObjectSequenceData{
 				TopLevelCount: 1,
 				Objects: []lexer.BinaryObject{{Type: 9, Value: tt.ref}},
 			}
@@ -1783,7 +1783,7 @@ func TestParseBinaryObjectSequenceRejectsNegativeArrayReferenceComponents(t *tes
 }
 
 func TestParseBinaryObjectSequenceAcceptsBoundaryEmptyAndRecursiveReferences(t *testing.T) {
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 2,
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 0, Length: 1}},
@@ -1813,7 +1813,7 @@ func TestParseBinaryObjectSequenceAcceptsBoundaryEmptyAndRecursiveReferences(t *
 }
 
 func TestParseBinaryObjectSequenceHandlesMutualAndSharedArrayReferences(t *testing.T) {
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 4,
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
@@ -1847,7 +1847,7 @@ func TestParseBinaryObjectSequenceHandlesMutualAndSharedArrayReferences(t *testi
 
 	// A completed top-level self-cycle must not leave its index in the
 	// shared recursion path and truncate a later top-level reference.
-	topLevelCycle := &lexer.BinaryObjectSequence{
+	topLevelCycle := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 2,
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 0, Length: 1}},
@@ -1879,7 +1879,7 @@ func TestParseBinaryObjectSequenceHandlesMutualAndSharedArrayReferences(t *testi
 }
 
 func TestBinaryObjectNodeRejectsOutOfRangeIndex(t *testing.T) {
-	seq := &lexer.BinaryObjectSequence{}
+	seq := &lexer.BinaryObjectSequenceData{}
 	_, err := binaryObjectNode(seq, -1, make(map[int]bool), 1, lexer.Position{}, lexer.Position{}, 8)
 	if err == nil {
 		t.Fatal("expected out-of-range binary object index error")
@@ -1931,7 +1931,7 @@ func TestParseHomogeneousArrayHonorsEnclosingCompositeDepth(t *testing.T) {
 func TestBinaryObjectNodeSharedAndCyclicReferences(t *testing.T) {
 	position := lexer.Position{Offset: 4, Line: 1, Column: 5}
 	end := lexer.Position{Offset: 12, Line: 1, Column: 13}
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
@@ -1974,7 +1974,7 @@ func TestBinaryObjectNodeSharedAndCyclicReferences(t *testing.T) {
 	// The same self-cyclic array is referenced by two sibling positions.
 	// The first branch must not leave its path marker behind and cause the
 	// second branch to be mistaken for a cycle at its root.
-	siblingCycleSequence := &lexer.BinaryObjectSequence{
+	siblingCycleSequence := &lexer.BinaryObjectSequenceData{
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
@@ -1996,7 +1996,7 @@ func TestBinaryObjectNodeSharedAndCyclicReferences(t *testing.T) {
 }
 
 func TestBinaryObjectNodeCleansReferencePathAfterFailure(t *testing.T) {
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
 			{Type: 7},
@@ -2013,7 +2013,7 @@ func TestBinaryObjectNodeCleansReferencePathAfterFailure(t *testing.T) {
 
 	// Successful expansion must also remove only entries introduced by the
 	// current call, leaving caller-owned path state untouched.
-	successSequence := &lexer.BinaryObjectSequence{
+	successSequence := &lexer.BinaryObjectSequenceData{
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
 			{Type: 1, Value: int64(42)},
@@ -2034,7 +2034,7 @@ func TestBinaryObjectNodeCleansReferencePathAfterFailure(t *testing.T) {
 
 	// The same cleanup contract applies when recursion terminates normally
 	// by recognizing a back-edge rather than by reaching a scalar leaf.
-	cycleSequence := &lexer.BinaryObjectSequence{
+	cycleSequence := &lexer.BinaryObjectSequenceData{
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 0, Length: 1}},
@@ -2058,7 +2058,7 @@ func TestBinaryObjectNodeCleansReferencePathAfterFailure(t *testing.T) {
 
 func TestBinaryObjectNodeDepthBoundary(t *testing.T) {
 	position := lexer.Position{Offset: 11, Line: 2, Column: 4}
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
@@ -2093,18 +2093,18 @@ func TestBinaryObjectNodeErrorsPreserveSourcePosition(t *testing.T) {
 	position := lexer.Position{Offset: 17, Line: 3, Column: 5}
 	tests := []struct {
 		name  string
-		seq   *lexer.BinaryObjectSequence
+		seq   *lexer.BinaryObjectSequenceData
 		index int
 		depth int
 		limit int
 	}{
 		{name: "nil-sequence", seq: nil, index: 0, depth: 1, limit: 8},
-		{name: "index-out-of-range", seq: &lexer.BinaryObjectSequence{}, index: 0, depth: 1, limit: 8},
-		{name: "unsupported-type", seq: &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{{Type: 7}}}, index: 0, depth: 1, limit: 8},
-		{name: "invalid-array-reference", seq: &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{{Type: 9, Value: "invalid"}}}, index: 0, depth: 1, limit: 8},
-		{name: "negative-array-reference", seq: &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{{Type: 9, Value: lexer.BinaryArrayReference{Offset: -1, Length: 1}}}}, index: 0, depth: 1, limit: 8},
-		{name: "array-reference-out-of-range", seq: &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}}}}, index: 0, depth: 1, limit: 8},
-		{name: "array-depth-exceeded", seq: &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{{Type: 9, Value: lexer.BinaryArrayReference{Offset: 0, Length: 0}}}}, index: 0, depth: 2, limit: 1},
+		{name: "index-out-of-range", seq: &lexer.BinaryObjectSequenceData{}, index: 0, depth: 1, limit: 8},
+		{name: "unsupported-type", seq: &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{{Type: 7}}}, index: 0, depth: 1, limit: 8},
+		{name: "invalid-array-reference", seq: &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{{Type: 9, Value: "invalid"}}}, index: 0, depth: 1, limit: 8},
+		{name: "negative-array-reference", seq: &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{{Type: 9, Value: lexer.BinaryArrayReference{Offset: -1, Length: 1}}}}, index: 0, depth: 1, limit: 8},
+		{name: "array-reference-out-of-range", seq: &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}}}}, index: 0, depth: 1, limit: 8},
+		{name: "array-depth-exceeded", seq: &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{{Type: 9, Value: lexer.BinaryArrayReference{Offset: 0, Length: 0}}}}, index: 0, depth: 2, limit: 1},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -2268,7 +2268,7 @@ func TestParseBinaryObjectSequenceRejectsMismatchedObjectPayloadTypes(t *testing
 	position := lexer.Position{Offset: 19, Line: 3, Column: 7}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			seq := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: []lexer.BinaryObject{tt.obj}}
+			seq := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: []lexer.BinaryObject{tt.obj}}
 			tokens := []lexer.Token{
 				{Kind: lexer.BinaryObjectSequence, Value: seq, Start: position},
 				{Kind: lexer.EOF},
@@ -2300,7 +2300,7 @@ func TestParseBinaryArrayReferenceBounds(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			seq := &lexer.BinaryObjectSequence{
+			seq := &lexer.BinaryObjectSequenceData{
 				TopLevelCount: 1,
 				Objects: []lexer.BinaryObject{
 					{Type: 9, Value: tt.ref},
@@ -2326,7 +2326,7 @@ func TestParseBinaryArrayReferenceAtEndWithZeroLength(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			seq := &lexer.BinaryObjectSequence{
+			seq := &lexer.BinaryObjectSequenceData{
 				TopLevelCount: 1,
 				Objects: []lexer.BinaryObject{
 					{Type: 9, Value: lexer.BinaryArrayReference{Offset: tt.offset, Length: 0}},
@@ -2353,7 +2353,7 @@ func TestParseBinaryArrayReferenceAtEndWithZeroLength(t *testing.T) {
 
 func TestParseBinaryArraySharedReferenceExpandsIndependently(t *testing.T) {
 	shared := lexer.BinaryArrayReference{Offset: 2, Length: 1}
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 2,
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Value: shared},
@@ -2379,7 +2379,7 @@ func TestParseBinaryArraySharedReferenceExpandsIndependently(t *testing.T) {
 }
 
 func TestParseBinaryObjectSequencePreservesNameExecutionAttributes(t *testing.T) {
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 6,
 		Objects: []lexer.BinaryObject{
 			{Type: 3, Executable: false, Length: 0xffff, Value: lexer.EncodedSystemName{Index: 1, Literal: true}},
@@ -2433,7 +2433,7 @@ func TestBinaryObjectNodeRejectsUnsupportedObjectTypes(t *testing.T) {
 		}
 		objectType := byte(code)
 		t.Run(fmt.Sprintf("type-%d", code), func(t *testing.T) {
-			seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{{Type: objectType}}}
+			seq := &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{{Type: objectType}}}
 			_, err := binaryObjectNode(seq, 0, map[int]bool{}, 0, lexer.Position{Line: 3, Column: 5}, lexer.Position{Line: 3, Column: 6}, 16)
 			syntaxErr, ok := err.(*SyntaxError)
 			if !ok || syntaxErr.Message != fmt.Sprintf("unsupported binary object type %d", code) {
@@ -2444,7 +2444,7 @@ func TestBinaryObjectNodeRejectsUnsupportedObjectTypes(t *testing.T) {
 }
 
 func TestBinaryObjectNodeRejectsNegativeAndPastEndIndices(t *testing.T) {
-	seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{{Type: 1, Value: int64(1)}}}
+	seq := &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{{Type: 1, Value: int64(1)}}}
 	for _, index := range []int{-1, len(seq.Objects)} {
 		if _, err := binaryObjectNode(seq, index, map[int]bool{}, 0, lexer.Position{}, lexer.Position{}, 16); err == nil {
 			t.Errorf("index %d should be rejected", index)
@@ -2461,7 +2461,7 @@ func TestBinaryObjectNodeRejectsNilSequence(t *testing.T) {
 }
 
 func TestBinaryObjectNodeAcceptsNilReferencePath(t *testing.T) {
-	seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{
+	seq := &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{
 		{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
 		{Type: 1, Value: int64(42)},
 	}}
@@ -2591,7 +2591,7 @@ func TestParseConcurrentCallsShareCachedResult(t *testing.T) {
 }
 
 func TestParseBinaryObjectSequenceRejectsMalformedPayloads(t *testing.T) {
-	var typedNil *lexer.BinaryObjectSequence
+	var typedNil *lexer.BinaryObjectSequenceData
 	tests := []struct {
 		name string
 		value any
@@ -2599,8 +2599,8 @@ func TestParseBinaryObjectSequenceRejectsMalformedPayloads(t *testing.T) {
 		{name: "nil-interface", value: nil},
 		{name: "typed-nil", value: typedNil},
 		{name: "wrong-payload-type", value: "not a binary object sequence"},
-		{name: "negative-top-level-count", value: &lexer.BinaryObjectSequence{TopLevelCount: -1}},
-		{name: "top-level-count-exceeds-records", value: &lexer.BinaryObjectSequence{TopLevelCount: 1}},
+		{name: "negative-top-level-count", value: &lexer.BinaryObjectSequenceData{TopLevelCount: -1}},
+		{name: "top-level-count-exceeds-records", value: &lexer.BinaryObjectSequenceData{TopLevelCount: 1}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -2703,7 +2703,7 @@ func TestParsePreservesHighByteNameSource(t *testing.T) {
 // maximum depth is inclusive for a referenced array and that scalar leaves
 // do not consume additional composite nesting depth.
 func TestParseBinaryObjectSequenceAcceptsArrayAtExactDepthLimit(t *testing.T) {
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
@@ -2733,7 +2733,7 @@ func TestParseBinaryObjectSequenceAcceptsArrayAtExactDepthLimit(t *testing.T) {
 // TestParseEmptyHomogeneousArrayAtDepthLimit covers the empty representation
 // and confirms a top-level homogeneous array is accepted at depth one.
 func TestParseEmptyBOSArrayReferenceDepthBoundary(t *testing.T) {
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 0}},
@@ -2764,7 +2764,7 @@ func TestParseEmptyBOSArrayReferenceDepthBoundary(t *testing.T) {
 }
 
 func TestParseRejectsEmptyBinaryObjectSequence(t *testing.T) {
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 0,
 		Objects:       []lexer.BinaryObject{},
 	}
@@ -2915,7 +2915,7 @@ func FuzzParserArbitraryTokenStreams(f *testing.F) {
 					object.Value = int64(value)
 				}
 				topLevelCounts := []int{-1, 0, 1, 2, 3}
-				token.Value = &lexer.BinaryObjectSequence{
+				token.Value = &lexer.BinaryObjectSequenceData{
 					TopLevelCount: topLevelCounts[int(selector)%len(topLevelCounts)],
 					Objects: []lexer.BinaryObject{
 						object,
@@ -3053,9 +3053,9 @@ func FuzzParserArbitraryTokenStreams(f *testing.F) {
 					}
 				case lexer.BinaryObjectSequence:
 					wantExecutable = true
-					sequence, ok := node.Token.Value.(*lexer.BinaryObjectSequence)
+					sequence, ok := node.Token.Value.(*lexer.BinaryObjectSequenceData)
 					if !ok || sequence == nil {
-						t.Fatalf("BOS root array payload = %T, want non-nil *lexer.BinaryObjectSequence", node.Token.Value)
+						t.Fatalf("BOS root array payload = %T, want non-nil *lexer.BinaryObjectSequenceData", node.Token.Value)
 					}
 					if len(node.Children) != sequence.TopLevelCount {
 						t.Fatalf("BOS root array child count = %d, want declared top-level count %d", len(node.Children), sequence.TopLevelCount)
@@ -3112,7 +3112,7 @@ func FuzzParserArbitraryTokenStreams(f *testing.F) {
 			previousTopLevelOffset = node.Token.Start.Offset
 			validate(node, 0)
 			if node.Token.Kind == lexer.BinaryObjectSequence {
-				sequence := node.Token.Value.(*lexer.BinaryObjectSequence)
+				sequence := node.Token.Value.(*lexer.BinaryObjectSequenceData)
 				var validateBOSObject func(Node, int, map[int]bool)
 				validateBOSObject = func(materialized Node, objectIndex int, path map[int]bool) {
 					t.Helper()
@@ -3214,7 +3214,7 @@ func FuzzParserArbitraryTokenStreams(f *testing.F) {
 // boundary and AST atom/composite classification.
 
 func TestParseBinaryObjectSequencePreservesExecutableAttributes(t *testing.T) {
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 6,
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Executable: true, Value: lexer.BinaryArrayReference{Offset: 6, Length: 1}},
@@ -3513,7 +3513,7 @@ func TestParseIntegratedPostScriptLexicalForms(t *testing.T) {
 }
 
 func TestParseBinaryEncodedSystemNameUsesLiteralAttribute(t *testing.T) {
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 4,
 		Objects: []lexer.BinaryObject{
 			{Type: 3, Executable: false, Value: lexer.EncodedSystemName{Index: 17, Literal: false}},
@@ -3810,7 +3810,7 @@ func TestParseAcceptsZeroWidthPositionedTokensAndBOSAdjacency(t *testing.T) {
 		}
 	})
 	t.Run("BOS envelope followed immediately by text token", func(t *testing.T) {
-		sequence := &lexer.BinaryObjectSequence{
+		sequence := &lexer.BinaryObjectSequenceData{
 			TopLevelCount: 1,
 			Objects: []lexer.BinaryObject{{Type: 1, Value: int64(42)}},
 		}
@@ -3841,7 +3841,7 @@ func TestParseTokenOrderPreflightPreventsResolverSideEffects(t *testing.T) {
 		return lexer.Position{Offset: offset, Line: 1, Column: offset + 1}
 	}
 	const index uint32 = 9021
-	sequence := &lexer.BinaryObjectSequence{
+	sequence := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{{
 			Type: 3, Length: ^uint16(0), Executable: true,
@@ -4242,7 +4242,7 @@ func TestParseCompositeMismatchedClosersReportExactPosition(t *testing.T) {
 // TestParseBinaryArrayReferenceAtExactObjectTableEnd distinguishes an empty
 // range at the one-past-the-end offset from a non-empty out-of-bounds range.
 func TestParseBinaryArrayReferenceAtExactObjectTableEnd(t *testing.T) {
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 0}},
@@ -4277,7 +4277,7 @@ func TestParseBinaryArrayReferenceAtExactObjectTableEnd(t *testing.T) {
 // recursive-path bookkeeping is scoped to one expansion, including failures.
 func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 	position := lexer.Position{Offset: 2, Line: 1, Column: 3}
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
@@ -4319,7 +4319,7 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 	// A completed two-node cycle in the first sibling must also be cleaned
 	// when a later sibling fails. Retrying with the same path map must expand
 	// both branches afresh rather than mistaking the cycle root for a back-edge.
-	cyclicSequence := &lexer.BinaryObjectSequence{
+	cyclicSequence := &lexer.BinaryObjectSequenceData{
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
@@ -4363,7 +4363,7 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 
 	// Preserve path marks owned by an enclosing traversal. The child closes
 	// against caller-owned index 0, then a later malformed sibling unwinds.
-	callerPathSequence := &lexer.BinaryObjectSequence{
+	callerPathSequence := &lexer.BinaryObjectSequenceData{
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 0, Length: 1}},
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 2}},
@@ -4404,7 +4404,7 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 
 	// A caller may own an explicit false entry. Temporarily marking the
 	// current index must restore that entry rather than deleting its key.
-	falseMarkSequence := &lexer.BinaryObjectSequence{
+	falseMarkSequence := &lexer.BinaryObjectSequenceData{
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 0, Length: 1}},
@@ -4443,7 +4443,7 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 	// Multiple nested arrays may each temporarily overwrite a caller-owned
 	// false mark. A failure several levels down must restore every frame's
 	// original entry and leave unrelated caller-owned entries untouched.
-	nestedFalseSequence := &lexer.BinaryObjectSequence{
+	nestedFalseSequence := &lexer.BinaryObjectSequenceData{
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 2}},
@@ -4489,7 +4489,7 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 
 	// A depth error at the cycle-closing edge occurs before the cycle check.
 	// Both active frames must still restore caller-owned false entries.
-	depthCycleSequence := &lexer.BinaryObjectSequence{
+	depthCycleSequence := &lexer.BinaryObjectSequenceData{
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 0, Length: 1}},
@@ -4536,7 +4536,7 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 	// expansion must not leave a stale path mark that changes the second
 	// sibling; a later malformed sibling then forces both completed branches
 	// to unwind before the caller retries with the same path map.
-	sharedCycleSequence := &lexer.BinaryObjectSequence{
+	sharedCycleSequence := &lexer.BinaryObjectSequenceData{
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 3}},
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
@@ -4582,7 +4582,7 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 	// must coexist without leaking path state. A shallow limit rejects the
 	// cycle-closing node reached through a wrapper; retrying with a larger
 	// limit must rebuild every sibling using the same caller-owned map.
-	mixedSharedSequence := &lexer.BinaryObjectSequence{
+	mixedSharedSequence := &lexer.BinaryObjectSequenceData{
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 4}},
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 5, Length: 0}},
@@ -4652,7 +4652,7 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 	// limit at the cycle-closing node. Retrying with a larger limit reaches
 	// a malformed final reference; repairing that reference then permits a
 	// final retry with the same caller-owned path map.
-	multiWrapperSequence := &lexer.BinaryObjectSequence{
+	multiWrapperSequence := &lexer.BinaryObjectSequenceData{
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 3}},
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 5, Length: 1}},
@@ -4724,7 +4724,7 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 	// A -> B -> C -> {A, B}. Each root sibling enters the same component at
 	// a different node. A malformed sibling after all three expansions
 	// exercises deferred path cleanup across nested and cross-linked cycles.
-	crossLinkedSequence := &lexer.BinaryObjectSequence{
+	crossLinkedSequence := &lexer.BinaryObjectSequenceData{
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 4}},
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
@@ -4782,7 +4782,7 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 	// pointing back to E); the root also enters the second component directly.
 	// A depth failure in the nested component is followed by a range failure
 	// on a retry, then a successful retry with the same caller-owned path map.
-	multiComponentSequence := &lexer.BinaryObjectSequence{
+	multiComponentSequence := &lexer.BinaryObjectSequenceData{
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 7}},
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 2}},
@@ -4855,7 +4855,7 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 	// followed by one invalid reference. Exercise two distinct validation
 	// failures (negative offset, then out-of-range offset) before repairing
 	// the same object to an atom and retrying with the same path map.
-	mixedEmptyCycleSequence := &lexer.BinaryObjectSequence{
+	mixedEmptyCycleSequence := &lexer.BinaryObjectSequenceData{
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 4}},
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 6, Length: 0}},
@@ -4971,7 +4971,7 @@ func TestParsePreservesNameExecutionAndDecodedBytes(t *testing.T) {
 }
 
 func TestParseBinaryObjectSequenceCycleHonorsMaxDepth(t *testing.T) {
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 0, Length: 1}},
@@ -4995,7 +4995,7 @@ func TestParseBinaryObjectSequenceCycleHonorsMaxDepth(t *testing.T) {
 
 func TestParseBinaryObjectSequenceReferenceGraphTraversal(t *testing.T) {
 	t.Run("multi-node cycle is bounded by depth", func(t *testing.T) {
-		seq := &lexer.BinaryObjectSequence{
+		seq := &lexer.BinaryObjectSequenceData{
 			TopLevelCount: 1,
 			Objects: []lexer.BinaryObject{
 				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
@@ -5019,7 +5019,7 @@ func TestParseBinaryObjectSequenceReferenceGraphTraversal(t *testing.T) {
 	})
 
 	t.Run("shared array is expanded independently for siblings", func(t *testing.T) {
-		seq := &lexer.BinaryObjectSequence{
+		seq := &lexer.BinaryObjectSequenceData{
 			TopLevelCount: 2,
 			Objects: []lexer.BinaryObject{
 				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
@@ -5045,7 +5045,7 @@ func TestParseBinaryObjectSequenceReferenceGraphTraversal(t *testing.T) {
 	})
 
 	t.Run("diamond branches independently expand a nested cyclic subgraph", func(t *testing.T) {
-		seq := &lexer.BinaryObjectSequence{
+		seq := &lexer.BinaryObjectSequenceData{
 			TopLevelCount: 1,
 			Objects: []lexer.BinaryObject{
 				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
@@ -5087,7 +5087,7 @@ func TestParseBinaryObjectSequenceReferenceGraphTraversal(t *testing.T) {
 	})
 
 	t.Run("nested empty reference at object-table end preserves following sibling", func(t *testing.T) {
-		seq := &lexer.BinaryObjectSequence{
+		seq := &lexer.BinaryObjectSequenceData{
 			TopLevelCount: 1,
 			Objects: []lexer.BinaryObject{
 				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
@@ -5115,7 +5115,7 @@ func TestParseBinaryObjectSequenceReferenceGraphTraversal(t *testing.T) {
 	})
 
 	t.Run("repeated references to the same empty end boundary are independent", func(t *testing.T) {
-		seq := &lexer.BinaryObjectSequence{
+		seq := &lexer.BinaryObjectSequenceData{
 			TopLevelCount: 1,
 			Objects: []lexer.BinaryObject{
 				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 3}},
@@ -5151,7 +5151,7 @@ func TestParseBinaryObjectSequenceReferenceGraphTraversal(t *testing.T) {
 	})
 
 	t.Run("empty end-boundary sibling does not bypass self-cycle depth accounting", func(t *testing.T) {
-		seq := &lexer.BinaryObjectSequence{
+		seq := &lexer.BinaryObjectSequenceData{
 			TopLevelCount: 1,
 			Objects: []lexer.BinaryObject{
 				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
@@ -5181,7 +5181,7 @@ func TestParseBinaryObjectSequenceReferenceGraphTraversal(t *testing.T) {
 	})
 
 	t.Run("empty end-boundary sibling preserves mutual-cycle path and depth", func(t *testing.T) {
-		seq := &lexer.BinaryObjectSequence{
+		seq := &lexer.BinaryObjectSequenceData{
 			TopLevelCount: 1,
 			Objects: []lexer.BinaryObject{
 				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 3}},
@@ -5223,7 +5223,7 @@ func TestParseBinaryObjectSequenceReferenceGraphTraversal(t *testing.T) {
 }
 
 func TestNewDetachesMutableTokenPayloads(t *testing.T) {
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
@@ -5304,8 +5304,8 @@ func TestCloneTokenValueByteSlicesDetachesBytesAndPreservesNilness(t *testing.T)
 		t.Fatalf("cloned empty values = %#v, want non-nil empty slice", clonedEmptyValues)
 	}
 
-	var nilSequence *lexer.BinaryObjectSequence
-	if got := cloneTokenValue(nilSequence); got != (*lexer.BinaryObjectSequence)(nil) {
+	var nilSequence *lexer.BinaryObjectSequenceData
+	if got := cloneTokenValue(nilSequence); got != (*lexer.BinaryObjectSequenceData)(nil) {
 		t.Fatalf("cloned nil binary sequence = %#v, want typed nil", got)
 	}
 }
@@ -5324,15 +5324,15 @@ func TestCloneTokenValuePreservesCyclicPayloadGraphs(t *testing.T) {
 		t.Fatal("cloned []any self-reference does not point to the cloned slice")
 	}
 
-	sequence := &lexer.BinaryObjectSequence{TokenType: 129, Tag: 7, TopLevelCount: 1, Executable: true, TotalSize: 88, Objects: make([]lexer.BinaryObject, 1)}
+	sequence := &lexer.BinaryObjectSequenceData{TokenType: 129, Tag: 7, TopLevelCount: 1, Executable: true, TotalSize: 88, Objects: make([]lexer.BinaryObject, 1)}
 	sequence.Objects[0].Value = sequence
-	clonedSequence := cloneTokenValue(sequence).(*lexer.BinaryObjectSequence)
+	clonedSequence := cloneTokenValue(sequence).(*lexer.BinaryObjectSequenceData)
 	if clonedSequence.TokenType != sequence.TokenType || clonedSequence.Tag != sequence.Tag || clonedSequence.TopLevelCount != sequence.TopLevelCount || clonedSequence.Executable != sequence.Executable || clonedSequence.TotalSize != sequence.TotalSize {
 		t.Fatalf("cloned sequence metadata = %+v, want %+v", clonedSequence, sequence)
 	}
-	backReference, ok := clonedSequence.Objects[0].Value.(*lexer.BinaryObjectSequence)
+	backReference, ok := clonedSequence.Objects[0].Value.(*lexer.BinaryObjectSequenceData)
 	if !ok {
-		t.Fatalf("cloned sequence back-reference type = %T, want *lexer.BinaryObjectSequence", clonedSequence.Objects[0].Value)
+		t.Fatalf("cloned sequence back-reference type = %T, want *lexer.BinaryObjectSequenceData", clonedSequence.Objects[0].Value)
 	}
 	if backReference != clonedSequence {
 		t.Fatal("cloned binary sequence back-reference does not point to the cloned sequence")
@@ -5406,8 +5406,8 @@ func TestCloneTokenValuePreservesByteAndBinaryObjectCapacity(t *testing.T) {
 		{Type: 1, Value: int64(11)},
 		{Type: 1, Value: int64(22)},
 	}
-	sequence := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: objectBacking[:1]}
-	clonedSequence := cloneTokenValue(sequence).(*lexer.BinaryObjectSequence)
+	sequence := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: objectBacking[:1]}
+	clonedSequence := cloneTokenValue(sequence).(*lexer.BinaryObjectSequenceData)
 	if len(clonedSequence.Objects) != 1 || cap(clonedSequence.Objects) != 2 {
 		t.Fatalf("cloned object len/cap = %d/%d, want 1/2", len(clonedSequence.Objects), cap(clonedSequence.Objects))
 	}
@@ -5416,8 +5416,8 @@ func TestCloneTokenValuePreservesByteAndBinaryObjectCapacity(t *testing.T) {
 		t.Fatalf("resliced binary object clone value = %#v, want 22", got)
 	}
 
-	nilSequence := &lexer.BinaryObjectSequence{}
-	clonedNilSequence := cloneTokenValue(nilSequence).(*lexer.BinaryObjectSequence)
+	nilSequence := &lexer.BinaryObjectSequenceData{}
+	clonedNilSequence := cloneTokenValue(nilSequence).(*lexer.BinaryObjectSequenceData)
 	if clonedNilSequence.Objects != nil {
 		t.Fatalf("cloned nil Objects = %#v, want nil", clonedNilSequence.Objects)
 	}
@@ -5442,7 +5442,7 @@ func TestParseBinaryObjectSequenceRejectsInvalidObjectPayloads(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			seq := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: []lexer.BinaryObject{tt.object}}
+			seq := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: []lexer.BinaryObject{tt.object}}
 			tokens := []lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: seq}, {Kind: lexer.EOF}}
 			if _, err := New(tokens).Parse(); err == nil {
 				t.Fatal("expected invalid binary object payload error")
@@ -5463,7 +5463,7 @@ func TestParseBinaryObjectSequenceRejectsInvalidArrayReferenceRanges(t *testing.
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			seq := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: []lexer.BinaryObject{{Type: 9, Value: tt.ref}}}
+			seq := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: []lexer.BinaryObject{{Type: 9, Value: tt.ref}}}
 			tokens := []lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: seq}, {Kind: lexer.EOF}}
 			if _, err := New(tokens).Parse(); err == nil {
 				t.Fatal("expected invalid binary array reference error")
@@ -5840,7 +5840,7 @@ func TestCloneTokenValuePreservesContainedOverlappingSliceViews(t *testing.T) {
 func TestCloneTokenValuePreservesByteSliceIdentityAcrossBinarySequence(t *testing.T) {
 	backing := []byte{17, 19, 23, 29}
 	shared := backing[:2]
-	sequence := &lexer.BinaryObjectSequence{
+	sequence := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{{Type: 1, Value: shared}},
 	}
@@ -5850,9 +5850,9 @@ func TestCloneTokenValuePreservesByteSliceIdentityAcrossBinarySequence(t *testin
 	if !ok {
 		t.Fatalf("top-level cloned value type = %T, want []byte", cloned[0])
 	}
-	clonedSequence, ok := cloned[1].(*lexer.BinaryObjectSequence)
+	clonedSequence, ok := cloned[1].(*lexer.BinaryObjectSequenceData)
 	if !ok {
-		t.Fatalf("cloned sequence type = %T, want *lexer.BinaryObjectSequence", cloned[1])
+		t.Fatalf("cloned sequence type = %T, want *lexer.BinaryObjectSequenceData", cloned[1])
 	}
 	clonedNested, ok := clonedSequence.Objects[0].Value.([]byte)
 	if !ok {
@@ -5989,10 +5989,10 @@ func TestCloneTokenValuePreservesSelfReferentialPayloadGraphs(t *testing.T) {
 	})
 
 	t.Run("self-referential binary sequence", func(t *testing.T) {
-		sequence := &lexer.BinaryObjectSequence{TopLevelCount: 1}
+		sequence := &lexer.BinaryObjectSequenceData{TopLevelCount: 1}
 		sequence.Objects = []lexer.BinaryObject{{Type: 1, Value: sequence}}
-		cloned := cloneTokenValue(sequence).(*lexer.BinaryObjectSequence)
-		recursive, ok := cloned.Objects[0].Value.(*lexer.BinaryObjectSequence)
+		cloned := cloneTokenValue(sequence).(*lexer.BinaryObjectSequenceData)
+		recursive, ok := cloned.Objects[0].Value.(*lexer.BinaryObjectSequenceData)
 		if !ok || recursive != cloned {
 			t.Fatalf("recursive sequence clone = %#v, want cloned sequence identity %p", cloned.Objects[0].Value, cloned)
 		}
@@ -6039,8 +6039,8 @@ func TestNewPreservesOverlappingBinaryObjectTableBackingAcrossSequences(t *testi
 	backing := make([]lexer.BinaryObject, 3)
 	firstView := backing[:2]
 	secondView := backing[1:3]
-	first := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: firstView}
-	second := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: secondView}
+	first := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: firstView}
+	second := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: secondView}
 	backing[0] = lexer.BinaryObject{Type: 1, Value: int64(10)}
 	backing[1] = lexer.BinaryObject{Type: 1, Value: int64(20)}
 	backing[2] = lexer.BinaryObject{Type: 1, Value: int64(30)}
@@ -6049,8 +6049,8 @@ func TestNewPreservesOverlappingBinaryObjectTableBackingAcrossSequences(t *testi
 		{Kind: lexer.BinaryObjectSequence, Value: first},
 		{Kind: lexer.BinaryObjectSequence, Value: second},
 	})
-	clonedFirst := parser.tokens[0].Value.(*lexer.BinaryObjectSequence)
-	clonedSecond := parser.tokens[1].Value.(*lexer.BinaryObjectSequence)
+	clonedFirst := parser.tokens[0].Value.(*lexer.BinaryObjectSequenceData)
+	clonedSecond := parser.tokens[1].Value.(*lexer.BinaryObjectSequenceData)
 	if clonedFirst == first || clonedSecond == second {
 		t.Fatal("New retained caller-owned sequence pointers")
 	}
@@ -6082,11 +6082,11 @@ func TestNewPreservesOverlappingBinaryObjectTableBackingAcrossSequences(t *testi
 // resolve to the same cloned sequence pointers.
 func TestNewPreservesCrossTokenOverlappingBOSCycle(t *testing.T) {
 	backing := make([]lexer.BinaryObject, 3)
-	first := &lexer.BinaryObjectSequence{
+	first := &lexer.BinaryObjectSequenceData{
 		TokenType: 128, Tag: 11, TopLevelCount: 2,
 		Objects: backing[:2],
 	}
-	second := &lexer.BinaryObjectSequence{
+	second := &lexer.BinaryObjectSequenceData{
 		TokenType: 129, Tag: 22, TopLevelCount: 2,
 		Objects: backing[1:],
 	}
@@ -6098,11 +6098,11 @@ func TestNewPreservesCrossTokenOverlappingBOSCycle(t *testing.T) {
 		{Value: first},
 		{Value: second},
 	})
-	clonedFirst, ok := parser.tokens[0].Value.(*lexer.BinaryObjectSequence)
+	clonedFirst, ok := parser.tokens[0].Value.(*lexer.BinaryObjectSequenceData)
 	if !ok || clonedFirst == nil {
 		t.Fatalf("first token value = %#v, want cloned BOS sequence", parser.tokens[0].Value)
 	}
-	clonedSecond, ok := parser.tokens[1].Value.(*lexer.BinaryObjectSequence)
+	clonedSecond, ok := parser.tokens[1].Value.(*lexer.BinaryObjectSequenceData)
 	if !ok || clonedSecond == nil {
 		t.Fatalf("second token value = %#v, want cloned BOS sequence", parser.tokens[1].Value)
 	}
@@ -6112,15 +6112,15 @@ func TestNewPreservesCrossTokenOverlappingBOSCycle(t *testing.T) {
 	if &clonedFirst.Objects[1] != &clonedSecond.Objects[0] {
 		t.Fatal("cross-token overlapping object-table views lost shared backing identity")
 	}
-	firstEdge, ok := clonedFirst.Objects[0].Value.(*lexer.BinaryObjectSequence)
+	firstEdge, ok := clonedFirst.Objects[0].Value.(*lexer.BinaryObjectSequenceData)
 	if !ok || firstEdge != clonedSecond {
 		t.Fatalf("first sequence edge = %#v, want second token's clone", clonedFirst.Objects[0].Value)
 	}
-	secondEdge, ok := clonedSecond.Objects[0].Value.(*lexer.BinaryObjectSequence)
+	secondEdge, ok := clonedSecond.Objects[0].Value.(*lexer.BinaryObjectSequenceData)
 	if !ok || secondEdge != clonedFirst {
 		t.Fatalf("second sequence edge = %#v, want first token's clone", clonedSecond.Objects[0].Value)
 	}
-	repeatedEdge, ok := clonedSecond.Objects[1].Value.(*lexer.BinaryObjectSequence)
+	repeatedEdge, ok := clonedSecond.Objects[1].Value.(*lexer.BinaryObjectSequenceData)
 	if !ok || repeatedEdge != clonedSecond {
 		t.Fatalf("repeated sequence edge = %#v, want the existing second clone", clonedSecond.Objects[1].Value)
 	}
@@ -6145,15 +6145,15 @@ func TestNewPreservesCrossTokenOverlappingBOSCycle(t *testing.T) {
 // windows, including a cycle reachable only through one view's capacity tail.
 func TestNewPreservesCrossTokenBOSCapacityTailIdentity(t *testing.T) {
 	backing := make([]lexer.BinaryObject, 5)
-	first := &lexer.BinaryObjectSequence{
+	first := &lexer.BinaryObjectSequenceData{
 		TokenType: 128, Tag: 31, TopLevelCount: 1,
 		Objects: backing[0:1:4],
 	}
-	second := &lexer.BinaryObjectSequence{
+	second := &lexer.BinaryObjectSequenceData{
 		TokenType: 129, Tag: 32, TopLevelCount: 2,
 		Objects: backing[2:4:5],
 	}
-	target := &lexer.BinaryObjectSequence{
+	target := &lexer.BinaryObjectSequenceData{
 		TokenType: 130, Tag: 33, TopLevelCount: 1,
 		Objects: make([]lexer.BinaryObject, 1),
 	}
@@ -6171,19 +6171,19 @@ func TestNewPreservesCrossTokenBOSCapacityTailIdentity(t *testing.T) {
 		{Value: second},
 		{Value: deepNested},
 	})
-	firstClone := parser.tokens[0].Value.(*lexer.BinaryObjectSequence)
-	secondClone := parser.tokens[1].Value.(*lexer.BinaryObjectSequence)
+	firstClone := parser.tokens[0].Value.(*lexer.BinaryObjectSequenceData)
+	secondClone := parser.tokens[1].Value.(*lexer.BinaryObjectSequenceData)
 	clonedNested := parser.tokens[2].Value.([]any)
 	clonedInner := clonedNested[0].([]any)
-	targetFromTail, ok := firstClone.Objects[:cap(firstClone.Objects)][3].Value.(*lexer.BinaryObjectSequence)
+	targetFromTail, ok := firstClone.Objects[:cap(firstClone.Objects)][3].Value.(*lexer.BinaryObjectSequenceData)
 	if !ok || targetFromTail == target {
 		t.Fatalf("capacity-tail target = %#v, want detached sequence clone", firstClone.Objects[:cap(firstClone.Objects)][3].Value)
 	}
-	targetFromNested, ok := clonedInner[0].(*lexer.BinaryObjectSequence)
+	targetFromNested, ok := clonedInner[0].(*lexer.BinaryObjectSequenceData)
 	if !ok || targetFromNested != targetFromTail {
 		t.Fatalf("nested target = %#v, want capacity-tail sequence clone %#v", clonedInner[0], targetFromTail)
 	}
-	targetFromSecondNested, ok := clonedNested[1].(*lexer.BinaryObjectSequence)
+	targetFromSecondNested, ok := clonedNested[1].(*lexer.BinaryObjectSequenceData)
 	if !ok || targetFromSecondNested != targetFromTail {
 		t.Fatalf("second nested target = %#v, want same sequence clone %#v", clonedNested[1], targetFromTail)
 	}
@@ -6200,7 +6200,7 @@ func TestNewPreservesCrossTokenBOSCapacityTailIdentity(t *testing.T) {
 	if &firstFull[2] != &secondFull[0] {
 		t.Fatal("overlapping object-table views with different capacities lost shared storage")
 	}
-	targetBackEdge, ok := targetFromTail.Objects[0].Value.(*lexer.BinaryObjectSequence)
+	targetBackEdge, ok := targetFromTail.Objects[0].Value.(*lexer.BinaryObjectSequenceData)
 	if !ok || targetBackEdge != firstClone {
 		t.Fatalf("target back edge = %#v, want first sequence clone", targetFromTail.Objects[0].Value)
 	}
@@ -6223,18 +6223,18 @@ func TestNewPreservesTransitiveOverlappingBinaryObjectTables(t *testing.T) {
 	for i := range backing {
 		backing[i] = lexer.BinaryObject{Type: 1, Value: int64(i)}
 	}
-	first := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[:2:4]}
-	second := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[2:4:6]}
-	third := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[5:6:8]}
+	first := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[:2:4]}
+	second := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[2:4:6]}
+	third := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[5:6:8]}
 
 	parser := New([]lexer.Token{
 		{Kind: lexer.BinaryObjectSequence, Value: first},
 		{Kind: lexer.BinaryObjectSequence, Value: second},
 		{Kind: lexer.BinaryObjectSequence, Value: third},
 	})
-	firstClone := parser.tokens[0].Value.(*lexer.BinaryObjectSequence)
-	secondClone := parser.tokens[1].Value.(*lexer.BinaryObjectSequence)
-	thirdClone := parser.tokens[2].Value.(*lexer.BinaryObjectSequence)
+	firstClone := parser.tokens[0].Value.(*lexer.BinaryObjectSequenceData)
+	secondClone := parser.tokens[1].Value.(*lexer.BinaryObjectSequenceData)
+	thirdClone := parser.tokens[2].Value.(*lexer.BinaryObjectSequenceData)
 	if cap(firstClone.Objects) != 4 || cap(secondClone.Objects) != 4 || cap(thirdClone.Objects) != 3 {
 		t.Fatalf("cloned capacities = %d/%d/%d, want 4/4/3",
 			cap(firstClone.Objects), cap(secondClone.Objects), cap(thirdClone.Objects))
@@ -6271,14 +6271,14 @@ func TestNewKeepsAdjacentAndDisjointBinaryObjectTablesSeparate(t *testing.T) {
 			for i := range backing {
 				backing[i] = lexer.BinaryObject{Type: 1, Value: int64(i + 1)}
 			}
-			first := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[tt.firstStart:tt.firstEnd:tt.firstEnd]}
-			second := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[tt.secondStart:tt.secondEnd:tt.secondEnd]}
+			first := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[tt.firstStart:tt.firstEnd:tt.firstEnd]}
+			second := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[tt.secondStart:tt.secondEnd:tt.secondEnd]}
 			parser := New([]lexer.Token{
 				{Kind: lexer.BinaryObjectSequence, Value: first},
 				{Kind: lexer.BinaryObjectSequence, Value: second},
 			})
-			firstClone := parser.tokens[0].Value.(*lexer.BinaryObjectSequence)
-			secondClone := parser.tokens[1].Value.(*lexer.BinaryObjectSequence)
+			firstClone := parser.tokens[0].Value.(*lexer.BinaryObjectSequenceData)
+			secondClone := parser.tokens[1].Value.(*lexer.BinaryObjectSequenceData)
 			if &firstClone.Objects[:cap(firstClone.Objects)][0] == &secondClone.Objects[:cap(secondClone.Objects)][0] {
 				t.Fatal("non-overlapping BOS object-table regions unexpectedly share cloned storage")
 			}
@@ -6298,7 +6298,7 @@ func TestNewKeepsAdjacentAndDisjointBinaryObjectTablesSeparate(t *testing.T) {
 // repeated references to a mutable nested payload remain shared in the clone.
 func TestNewPreservesNestedPayloadIdentityAcrossBinaryObjects(t *testing.T) {
 	payload := []any{[]byte("shared")}
-	sequence := &lexer.BinaryObjectSequence{
+	sequence := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 2,
 		Objects: []lexer.BinaryObject{
 			{Type: 4, Value: payload},
@@ -6306,7 +6306,7 @@ func TestNewPreservesNestedPayloadIdentityAcrossBinaryObjects(t *testing.T) {
 		},
 	}
 	parser := New([]lexer.Token{{Value: sequence}})
-	clone := parser.tokens[0].Value.(*lexer.BinaryObjectSequence)
+	clone := parser.tokens[0].Value.(*lexer.BinaryObjectSequenceData)
 	first, ok := clone.Objects[0].Value.([]any)
 	if !ok {
 		t.Fatalf("first object payload type = %T, want []any", clone.Objects[0].Value)
@@ -6367,9 +6367,9 @@ func TestNewPreservesSharedPayloadIdentityAcrossTokens(t *testing.T) {
 // cyclic payload graph has identical alias topology when Token roots are
 // supplied in forward or reverse order.
 func TestNewTokenRootOrderDoesNotChangeCloneGraph(t *testing.T) {
-	first := &lexer.BinaryObjectSequence{TokenType: 128, Tag: 51, Objects: make([]lexer.BinaryObject, 1)}
-	second := &lexer.BinaryObjectSequence{TokenType: 129, Tag: 52, Objects: make([]lexer.BinaryObject, 1)}
-	third := &lexer.BinaryObjectSequence{TokenType: 130, Tag: 53, Objects: make([]lexer.BinaryObject, 1)}
+	first := &lexer.BinaryObjectSequenceData{TokenType: 128, Tag: 51, Objects: make([]lexer.BinaryObject, 1)}
+	second := &lexer.BinaryObjectSequenceData{TokenType: 129, Tag: 52, Objects: make([]lexer.BinaryObject, 1)}
+	third := &lexer.BinaryObjectSequenceData{TokenType: 130, Tag: 53, Objects: make([]lexer.BinaryObject, 1)}
 	shared := []any{first, second}
 	nested := []any{shared, third}
 	thirdPayload := []any{first, nested}
@@ -6385,9 +6385,9 @@ func TestNewTokenRootOrderDoesNotChangeCloneGraph(t *testing.T) {
 	assertGraph := func(t *testing.T, tokens []lexer.Token, sharedIndex, firstIndex, secondIndex, thirdIndex, nestedIndex int) {
 		t.Helper()
 		clonedShared := tokens[sharedIndex].Value.([]any)
-		cloneFirst := tokens[firstIndex].Value.(*lexer.BinaryObjectSequence)
-		cloneSecond := tokens[secondIndex].Value.(*lexer.BinaryObjectSequence)
-		cloneThird := tokens[thirdIndex].Value.(*lexer.BinaryObjectSequence)
+		cloneFirst := tokens[firstIndex].Value.(*lexer.BinaryObjectSequenceData)
+		cloneSecond := tokens[secondIndex].Value.(*lexer.BinaryObjectSequenceData)
+		cloneThird := tokens[thirdIndex].Value.(*lexer.BinaryObjectSequenceData)
 		clonedNested := tokens[nestedIndex].Value.([]any)
 		if clonedShared[0] != cloneFirst || clonedShared[1] != cloneSecond {
 			t.Fatal("shared payload does not point to the token-root sequence clones")
@@ -6425,8 +6425,8 @@ func TestNewTokenRootOrderDoesNotChangeCloneGraph(t *testing.T) {
 
 	forwardParser.tokens[0].Value.([]any)[0] = nil
 	reverseParser.tokens[4].Value.([]any)[0] = nil
-	if forwardParser.tokens[1].Value.(*lexer.BinaryObjectSequence).Tag != 51 ||
-		reverseParser.tokens[3].Value.(*lexer.BinaryObjectSequence).Tag != 51 {
+	if forwardParser.tokens[1].Value.(*lexer.BinaryObjectSequenceData).Tag != 51 ||
+		reverseParser.tokens[3].Value.(*lexer.BinaryObjectSequenceData).Tag != 51 {
 		t.Fatal("mutating one snapshot's shared payload affected its sequence clone")
 	}
 	if shared[0] != first || shared[1] != second {
@@ -6438,15 +6438,15 @@ func TestNewTokenRootOrderDoesNotChangeCloneGraph(t *testing.T) {
 // BOS object-table regions connected through shared nested payloads form one
 // coherent detached clone graph across multiple token roots.
 func TestNewPreservesMultiRegionBOSCrossGraphIdentity(t *testing.T) {
-	first := &lexer.BinaryObjectSequence{
+	first := &lexer.BinaryObjectSequenceData{
 		TokenType: 128, Tag: 41, TopLevelCount: 1,
 		Objects: make([]lexer.BinaryObject, 1),
 	}
-	second := &lexer.BinaryObjectSequence{
+	second := &lexer.BinaryObjectSequenceData{
 		TokenType: 129, Tag: 42, TopLevelCount: 1,
 		Objects: make([]lexer.BinaryObject, 1),
 	}
-	third := &lexer.BinaryObjectSequence{
+	third := &lexer.BinaryObjectSequenceData{
 		TokenType: 130, Tag: 43, TopLevelCount: 1,
 		Objects: make([]lexer.BinaryObject, 1),
 	}
@@ -6468,9 +6468,9 @@ func TestNewPreservesMultiRegionBOSCrossGraphIdentity(t *testing.T) {
 	clonedShared := parser.tokens[0].Value.([]any)
 	clonedNested := parser.tokens[1].Value.([]any)
 	clonedInner := clonedNested[1].([]any)
-	cloneFirst := parser.tokens[2].Value.(*lexer.BinaryObjectSequence)
-	cloneSecond := parser.tokens[3].Value.(*lexer.BinaryObjectSequence)
-	cloneThird := parser.tokens[4].Value.(*lexer.BinaryObjectSequence)
+	cloneFirst := parser.tokens[2].Value.(*lexer.BinaryObjectSequenceData)
+	cloneSecond := parser.tokens[3].Value.(*lexer.BinaryObjectSequenceData)
+	cloneThird := parser.tokens[4].Value.(*lexer.BinaryObjectSequenceData)
 
 	if cloneFirst == first || cloneSecond == second || cloneThird == third {
 		t.Fatal("Parser retained a caller-owned sequence pointer")
@@ -6517,7 +6517,7 @@ func TestNewPreservesMultiRegionBOSCrossGraphIdentity(t *testing.T) {
 		t.Fatal("source payload mutation leaked into cloned graph")
 	}
 	cloneThird.Tag = 999
-	if clonedInner[0].(*lexer.BinaryObjectSequence).Tag != 42 {
+	if clonedInner[0].(*lexer.BinaryObjectSequenceData).Tag != 42 {
 		t.Fatal("cross-region sequence identity changed after source mutation")
 	}
 }
@@ -6526,7 +6526,7 @@ func TestNewPreservesMultiRegionBOSCrossGraphIdentity(t *testing.T) {
 // token payload and a BOS object table closes on the cloned graph.
 func TestNewPreservesCrossTypePayloadCycle(t *testing.T) {
 	payload := make([]any, 1)
-	sequence := &lexer.BinaryObjectSequence{
+	sequence := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects:       make([]lexer.BinaryObject, 1),
 	}
@@ -6541,14 +6541,14 @@ func TestNewPreservesCrossTypePayloadCycle(t *testing.T) {
 	if !ok {
 		t.Fatalf("array token payload type = %T, want []any", parser.tokens[0].Value)
 	}
-	clonedSequence, ok := parser.tokens[1].Value.(*lexer.BinaryObjectSequence)
+	clonedSequence, ok := parser.tokens[1].Value.(*lexer.BinaryObjectSequenceData)
 	if !ok {
-		t.Fatalf("BOS token payload type = %T, want *lexer.BinaryObjectSequence", parser.tokens[1].Value)
+		t.Fatalf("BOS token payload type = %T, want *lexer.BinaryObjectSequenceData", parser.tokens[1].Value)
 	}
 	if clonedSequence == sequence || reflect.ValueOf(clonedPayload).Pointer() == reflect.ValueOf(payload).Pointer() {
 		t.Fatal("cross-type cyclic graph retained caller-owned nodes")
 	}
-	payloadEdge, ok := clonedPayload[0].(*lexer.BinaryObjectSequence)
+	payloadEdge, ok := clonedPayload[0].(*lexer.BinaryObjectSequenceData)
 	if !ok || payloadEdge != clonedSequence {
 		t.Fatalf("cloned []any edge = %#v, want cloned BOS sequence", clonedPayload[0])
 	}
@@ -6572,12 +6572,12 @@ func TestNewPreservesCrossTypePayloadCycle(t *testing.T) {
 // TestNewPreservesMutualBinarySequenceGraphIdentityAcrossTokens verifies
 // that one snapshot context clones a mutually recursive pair exactly once.
 func TestNewPreservesMutualBinarySequenceGraphIdentityAcrossTokens(t *testing.T) {
-	first := &lexer.BinaryObjectSequence{
+	first := &lexer.BinaryObjectSequenceData{
 		TokenType: 128,
 		Tag:       11,
 		Objects:   make([]lexer.BinaryObject, 1),
 	}
-	second := &lexer.BinaryObjectSequence{
+	second := &lexer.BinaryObjectSequenceData{
 		TokenType: 129,
 		Tag:       22,
 		Objects:   make([]lexer.BinaryObject, 1),
@@ -6590,22 +6590,22 @@ func TestNewPreservesMutualBinarySequenceGraphIdentityAcrossTokens(t *testing.T)
 		{Kind: lexer.BinaryObjectSequence, Value: second},
 	})
 
-	clonedFirst, ok := parser.tokens[0].Value.(*lexer.BinaryObjectSequence)
+	clonedFirst, ok := parser.tokens[0].Value.(*lexer.BinaryObjectSequenceData)
 	if !ok || clonedFirst == nil {
 		t.Fatalf("first token payload = %#v, want cloned sequence", parser.tokens[0].Value)
 	}
-	clonedSecond, ok := parser.tokens[1].Value.(*lexer.BinaryObjectSequence)
+	clonedSecond, ok := parser.tokens[1].Value.(*lexer.BinaryObjectSequenceData)
 	if !ok || clonedSecond == nil {
 		t.Fatalf("second token payload = %#v, want cloned sequence", parser.tokens[1].Value)
 	}
 	if clonedFirst == first || clonedSecond == second {
 		t.Fatal("New retained a caller-owned BinaryObjectSequence pointer")
 	}
-	firstEdge, ok := clonedFirst.Objects[0].Value.(*lexer.BinaryObjectSequence)
+	firstEdge, ok := clonedFirst.Objects[0].Value.(*lexer.BinaryObjectSequenceData)
 	if !ok || firstEdge != clonedSecond {
 		t.Fatalf("first cloned edge = %#v, want second token's cloned sequence", clonedFirst.Objects[0].Value)
 	}
-	secondEdge, ok := clonedSecond.Objects[0].Value.(*lexer.BinaryObjectSequence)
+	secondEdge, ok := clonedSecond.Objects[0].Value.(*lexer.BinaryObjectSequenceData)
 	if !ok || secondEdge != clonedFirst {
 		t.Fatalf("second cloned edge = %#v, want first token's cloned sequence", clonedSecond.Objects[0].Value)
 	}
@@ -6631,7 +6631,7 @@ func TestNewPreservesMutualBinarySequenceGraphIdentityAcrossTokens(t *testing.T)
 }
 
 func TestNewPreservesSharedBinarySequenceIdentityAcrossTokens(t *testing.T) {
-	sequence := &lexer.BinaryObjectSequence{
+	sequence := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects:       []lexer.BinaryObject{{Type: 1, Value: int64(7)}},
 	}
@@ -6640,13 +6640,13 @@ func TestNewPreservesSharedBinarySequenceIdentityAcrossTokens(t *testing.T) {
 		{Kind: lexer.BinaryObjectSequence, Value: sequence},
 	}
 	p := New(tokens)
-	first, ok := p.tokens[0].Value.(*lexer.BinaryObjectSequence)
+	first, ok := p.tokens[0].Value.(*lexer.BinaryObjectSequenceData)
 	if !ok {
-		t.Fatalf("first token value = %T, want *BinaryObjectSequence", p.tokens[0].Value)
+		t.Fatalf("first token value = %T, want *BinaryObjectSequenceData", p.tokens[0].Value)
 	}
-	second, ok := p.tokens[1].Value.(*lexer.BinaryObjectSequence)
+	second, ok := p.tokens[1].Value.(*lexer.BinaryObjectSequenceData)
 	if !ok {
-		t.Fatalf("second token value = %T, want *BinaryObjectSequence", p.tokens[1].Value)
+		t.Fatalf("second token value = %T, want *BinaryObjectSequenceData", p.tokens[1].Value)
 	}
 	if first != second {
 		t.Fatal("New cloned one shared BinaryObjectSequence pointer into distinct objects")
@@ -6820,7 +6820,7 @@ func TestBinaryObjectNodeAcceptsResolvedSystemNames(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{tt.obj}}
+			seq := &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{tt.obj}}
 			node, err := binaryObjectNode(seq, 0, nil, 0, lexer.Position{}, lexer.Position{}, 8)
 			if err != nil {
 				t.Fatalf("binaryObjectNode() error = %v", err)
@@ -6849,7 +6849,7 @@ func TestBinaryObjectNodeUsesByteLengthForUTF8PayloadMetadata(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{{
+			seq := &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{{
 				Type: tt.kind, Length: tt.length, Value: tt.value,
 			}}}
 			node, err := binaryObjectNode(seq, 0, nil, 0, lexer.Position{}, lexer.Position{}, 8)
@@ -6911,7 +6911,7 @@ func TestBinaryObjectNodeAcceptsEmptyNamePayloadBoundaries(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{tt.object}}
+			seq := &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{tt.object}}
 			node, err := binaryObjectNode(seq, 0, nil, 0, lexer.Position{}, lexer.Position{}, 8)
 			if err != nil {
 				t.Fatalf("binaryObjectNode() rejected empty name payload: %v", err)
@@ -6939,7 +6939,7 @@ func TestBinaryObjectNodeAcceptsEmptyNamePayloadBoundaries(t *testing.T) {
 }
 
 func TestBinaryObjectNodeAcceptsMaximumRealScale(t *testing.T) {
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		Objects: []lexer.BinaryObject{
 			{Type: 2, Length: 31, Value: float64(1.25)},
 		},
@@ -6973,7 +6973,7 @@ func TestBinaryObjectNodeRejectsInvalidLengthMetadata(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{tt.object}}
+			seq := &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{tt.object}}
 			_, err := binaryObjectNode(seq, 0, nil, 0, lexer.Position{}, lexer.Position{}, 8)
 			syntaxErr, ok := err.(*SyntaxError)
 			if !ok {
@@ -6988,7 +6988,7 @@ func TestBinaryObjectNodeRejectsInvalidLengthMetadata(t *testing.T) {
 
 func TestBinaryObjectNodeAcceptsEmptyArrayReferenceAtSequenceEnd(t *testing.T) {
 	position := lexer.Position{Offset: 23, Line: 4, Column: 6}
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		Objects: []lexer.BinaryObject{
 			{Type: 1, Value: int64(9)},
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 0}},
@@ -7021,7 +7021,7 @@ func TestBinaryObjectNodeRejectsInvalidArrayReferenceRanges(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{
+			seq := &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{
 				{Type: 9, Value: tt.ref},
 				{Type: 1, Value: int64(7)},
 			}}
@@ -7062,7 +7062,7 @@ func TestBinaryObjectNodeExecutableAttributeMatrix(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{tt.object}}
+			seq := &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{tt.object}}
 			node, err := binaryObjectNode(seq, 0, nil, 0, position, lexer.Position{}, 8)
 			if err != nil {
 				t.Fatalf("binaryObjectNode() error = %v", err)
@@ -7267,7 +7267,7 @@ func TestParseObjectPreservesCursorOnInvalidArrayPayloads(t *testing.T) {
 		{
 			name: "binary sequence invalid child object",
 			kind: lexer.BinaryObjectSequence,
-			value: &lexer.BinaryObjectSequence{
+			value: &lexer.BinaryObjectSequenceData{
 				TopLevelCount: 1,
 				Objects:       []lexer.BinaryObject{{Type: 1, Value: "not an integer"}},
 			},
@@ -7275,7 +7275,7 @@ func TestParseObjectPreservesCursorOnInvalidArrayPayloads(t *testing.T) {
 		{
 			name:  "binary sequence at depth limit",
 			kind:  lexer.BinaryObjectSequence,
-			value: &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: []lexer.BinaryObject{{Type: 1, Value: int64(1)}}},
+			value: &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: []lexer.BinaryObject{{Type: 1, Value: int64(1)}}},
 			depth: 1, maxDepth: 1,
 		},
 		{
@@ -7325,7 +7325,7 @@ func TestParseObjectAdvancesCursorAfterValidArrayPayloads(t *testing.T) {
 		{
 			name: "valid binary sequence",
 			kind: lexer.BinaryObjectSequence,
-			value: &lexer.BinaryObjectSequence{
+			value: &lexer.BinaryObjectSequenceData{
 				TopLevelCount: 1,
 				Objects:       []lexer.BinaryObject{{Type: 1, Value: int64(42)}},
 			},
@@ -7477,7 +7477,7 @@ func TestCompositeParsersCommitCursorAfterNestedBOS(t *testing.T) {
 	bos := func() lexer.Token {
 		return lexer.Token{
 			Kind: lexer.BinaryObjectSequence,
-			Value: &lexer.BinaryObjectSequence{
+			Value: &lexer.BinaryObjectSequenceData{
 				TopLevelCount: 1,
 				Objects:       []lexer.BinaryObject{{Type: 1, Value: int64(7)}},
 			},
@@ -7628,7 +7628,7 @@ func TestNestedCompositeFailureRollsBackEveryEnclosingCursor(t *testing.T) {
 			name: "malformed BOS in nested array",
 			tokens: []lexer.Token{
 				{Kind: lexer.ArrayStart},
-				{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequence{
+				{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequenceData{
 					TopLevelCount: 1,
 					Objects:       []lexer.BinaryObject{{Type: 1, Value: "malformed"}},
 				}},
@@ -7642,7 +7642,7 @@ func TestNestedCompositeFailureRollsBackEveryEnclosingCursor(t *testing.T) {
 			name: "malformed BOS in nested dictionary",
 			tokens: []lexer.Token{
 				{Kind: lexer.DictionaryStart},
-				{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequence{
+				{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequenceData{
 					TopLevelCount: 1,
 					Objects:       []lexer.BinaryObject{{Type: 1, Value: "malformed"}},
 				}},
@@ -7865,16 +7865,16 @@ func TestCloneTokenValueNilAndZeroCapacityPayloads(t *testing.T) {
 	})
 
 	t.Run("nil binary sequence", func(t *testing.T) {
-		var source *lexer.BinaryObjectSequence
-		clone, ok := cloneTokenValue(source).(*lexer.BinaryObjectSequence)
+		var source *lexer.BinaryObjectSequenceData
+		clone, ok := cloneTokenValue(source).(*lexer.BinaryObjectSequenceData)
 		if !ok || clone != nil {
 			t.Fatalf("clone = %#v (%T), want nil binary sequence", clone, clone)
 		}
 	})
 
 	t.Run("binary sequence with nil object table", func(t *testing.T) {
-		source := &lexer.BinaryObjectSequence{TopLevelCount: 0}
-		clone, ok := cloneTokenValue(source).(*lexer.BinaryObjectSequence)
+		source := &lexer.BinaryObjectSequenceData{TopLevelCount: 0}
+		clone, ok := cloneTokenValue(source).(*lexer.BinaryObjectSequenceData)
 		if !ok || clone == nil {
 			t.Fatalf("clone = %#v (%T), want non-nil binary sequence", clone, clone)
 		}
@@ -8016,15 +8016,15 @@ func TestCloneTokenValueDiscoversPayloadsInBinaryObjectCapacityTail(t *testing.T
 	shared := backing[1:3]
 	objects := make([]lexer.BinaryObject, 1, 2)
 	objects[:cap(objects)][1] = lexer.BinaryObject{Type: 5, Value: shared}
-	sequence := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: objects}
+	sequence := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: objects}
 	cloned := cloneTokenValue([]any{shared, sequence}).([]any)
 	clonedTop, ok := cloned[0].([]byte)
 	if !ok {
 		t.Fatalf("top-level clone type = %T, want []byte", cloned[0])
 	}
-	clonedSequence, ok := cloned[1].(*lexer.BinaryObjectSequence)
+	clonedSequence, ok := cloned[1].(*lexer.BinaryObjectSequenceData)
 	if !ok {
-		t.Fatalf("sequence clone type = %T, want *BinaryObjectSequence", cloned[1])
+		t.Fatalf("sequence clone type = %T, want *BinaryObjectSequenceData", cloned[1])
 	}
 	if len(clonedSequence.Objects) != 1 || cap(clonedSequence.Objects) != 2 {
 		t.Fatalf("cloned object table len/cap = %d/%d, want 1/2", len(clonedSequence.Objects), cap(clonedSequence.Objects))
@@ -8052,15 +8052,15 @@ func TestCloneTokenValueDiscoversAnyPayloadsInBinaryObjectCapacityTail(t *testin
 	shared := backing[1:3]
 	objects := make([]lexer.BinaryObject, 1, 2)
 	objects[:cap(objects)][1] = lexer.BinaryObject{Type: 3, Value: shared}
-	sequence := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: objects}
+	sequence := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: objects}
 	cloned := cloneTokenValue([]any{shared, sequence}).([]any)
 	clonedTop, ok := cloned[0].([]any)
 	if !ok {
 		t.Fatalf("top-level clone type = %T, want []any", cloned[0])
 	}
-	clonedSequence, ok := cloned[1].(*lexer.BinaryObjectSequence)
+	clonedSequence, ok := cloned[1].(*lexer.BinaryObjectSequenceData)
 	if !ok {
-		t.Fatalf("sequence clone type = %T, want *BinaryObjectSequence", cloned[1])
+		t.Fatalf("sequence clone type = %T, want *BinaryObjectSequenceData", cloned[1])
 	}
 	if len(clonedSequence.Objects) != 1 || cap(clonedSequence.Objects) != 2 {
 		t.Fatalf("cloned object table len/cap = %d/%d, want 1/2", len(clonedSequence.Objects), cap(clonedSequence.Objects))
@@ -8084,7 +8084,7 @@ func TestCloneTokenValueDiscoversAnyPayloadsInBinaryObjectCapacityTail(t *testin
 }
 
 func TestParseBinaryObjectSequenceUsesDeclaredTopLevelCount(t *testing.T) {
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{
 			{Type: 1, Value: int64(17)},
@@ -8139,7 +8139,7 @@ func TestParseBinaryObjectSequenceValidatesOnlyMaterializedRecords(t *testing.T)
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			seq := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: tt.objects}
+			seq := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: tt.objects}
 			program, err := New([]lexer.Token{
 				{Kind: lexer.BinaryObjectSequence, Value: seq},
 				{Kind: lexer.EOF},
@@ -8167,7 +8167,7 @@ func TestParseBinaryObjectSequenceValidatesOnlyMaterializedRecords(t *testing.T)
 }
 
 func TestParseBinaryObjectSequenceTopLevelArrayCanReferenceTailRecords(t *testing.T) {
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
@@ -8273,7 +8273,7 @@ func TestNewWithMaxDepthNonPositiveUsesDefaultLimit(t *testing.T) {
 // paths used when slice-region registries are not supplied by an internal
 // caller. The cloned slices must still detach from caller-owned storage.
 func TestCloneTokenValueWithoutSliceRegionRegistry(t *testing.T) {
-	sequences := make(map[*lexer.BinaryObjectSequence]*lexer.BinaryObjectSequence)
+	sequences := make(map[*lexer.BinaryObjectSequenceData]*lexer.BinaryObjectSequenceData)
 
 	t.Run("interface slice", func(t *testing.T) {
 		sourceBytes := []byte{1, 2, 3}
@@ -8333,13 +8333,13 @@ func TestCloneTokenValueWithoutSliceRegionRegistry(t *testing.T) {
 
 	t.Run("binary sequence identity and capacity tail", func(t *testing.T) {
 		backing := make([]lexer.BinaryObject, 1, 2)
-		sequence := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing}
+		sequence := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing}
 		tailBytes := []byte{21, 22}
 		backing[0] = lexer.BinaryObject{Type: 5, Value: tailBytes, Length: 2}
 		fullBacking := backing[:cap(backing)]
 		fullBacking[1] = lexer.BinaryObject{Type: 3, Value: []any{sequence}}
 
-		cloned, ok := cloneTokenValueWithSeen(sequence, sequences, nil, nil, nil).(*lexer.BinaryObjectSequence)
+		cloned, ok := cloneTokenValueWithSeen(sequence, sequences, nil, nil, nil).(*lexer.BinaryObjectSequenceData)
 		if !ok || cloned == nil || cloned == sequence {
 			t.Fatalf("sequence clone = %#v, want a distinct non-nil sequence", cloned)
 		}
@@ -8365,8 +8365,8 @@ func TestCloneTokenValueWithoutSliceRegionRegistry(t *testing.T) {
 	})
 
 	t.Run("nil and zero-capacity payloads", func(t *testing.T) {
-		var nilSequence *lexer.BinaryObjectSequence
-		clonedSequence, ok := cloneTokenValueWithSeen(nilSequence, sequences, nil, nil, nil).(*lexer.BinaryObjectSequence)
+		var nilSequence *lexer.BinaryObjectSequenceData
+		clonedSequence, ok := cloneTokenValueWithSeen(nilSequence, sequences, nil, nil, nil).(*lexer.BinaryObjectSequenceData)
 		if !ok || clonedSequence != nil {
 			t.Fatalf("nil sequence clone = %#v (%T), want typed nil sequence", clonedSequence, clonedSequence)
 		}
@@ -8412,7 +8412,7 @@ func TestCloneTokenValueWithoutSliceRegionRegistry(t *testing.T) {
 func TestParseBinaryObjectSequencePreservesSourceSpanAcrossMaterializedGraph(t *testing.T) {
 	start := lexer.Position{Offset: 17, Line: 3, Column: 5}
 	end := lexer.Position{Offset: 29, Line: 3, Column: 17}
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Executable: true, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
@@ -8502,7 +8502,7 @@ func TestParseBinaryObjectSequencePreservesCursorOnMaterializationFailure(t *tes
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			seq := &lexer.BinaryObjectSequence{TopLevelCount: tt.count, Objects: tt.objects}
+			seq := &lexer.BinaryObjectSequenceData{TopLevelCount: tt.count, Objects: tt.objects}
 			p := New([]lexer.Token{
 				{Kind: lexer.BinaryObjectSequence, Value: seq, Start: position},
 				{Kind: lexer.EOF},
@@ -8723,9 +8723,9 @@ func TestPrepareTokenSliceClonesSkipsEmptyPayloadsAndTerminatesSequenceCycles(t 
 	emptyAny := make([]any, 0)
 	var nilBytes []byte
 	emptyBytes := make([]byte, 0)
-	var nilSequence *lexer.BinaryObjectSequence
-	sequenceWithoutObjects := &lexer.BinaryObjectSequence{}
-	cyclicSequence := &lexer.BinaryObjectSequence{}
+	var nilSequence *lexer.BinaryObjectSequenceData
+	sequenceWithoutObjects := &lexer.BinaryObjectSequenceData{}
+	cyclicSequence := &lexer.BinaryObjectSequenceData{}
 	cyclicSequence.Objects = []lexer.BinaryObject{{Value: cyclicSequence}}
 
 	tests := []struct {
@@ -8770,13 +8770,13 @@ func TestPrepareTokenSliceClonesSkipsEmptyPayloadsAndTerminatesSequenceCycles(t 
 // TestCloneTokenValuePreservesNonNilEmptyBinaryObjectTable verifies that an
 // allocated but empty BOS object table remains distinct from a nil table.
 func TestCloneTokenValuePreservesNonNilEmptyBinaryObjectTable(t *testing.T) {
-	original := &lexer.BinaryObjectSequence{
+	original := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 0,
 		Objects:       make([]lexer.BinaryObject, 0),
 	}
 
 	clonedValue := cloneTokenValue(original)
-	cloned, ok := clonedValue.(*lexer.BinaryObjectSequence)
+	cloned, ok := clonedValue.(*lexer.BinaryObjectSequenceData)
 	if !ok || cloned == nil {
 		t.Fatalf("cloneTokenValue() = %#v, want non-nil BinaryObjectSequence", clonedValue)
 	}
@@ -8799,10 +8799,10 @@ func TestCloneTokenValueDetachesZeroLengthBinaryObjectCapacityTail(t *testing.T)
 	payload := []byte("capacity-tail")
 	objects := make([]lexer.BinaryObject, 0, 1)
 	objects[:cap(objects)][0] = lexer.BinaryObject{Type: 5, Length: uint16(len(payload)), Value: payload}
-	original := &lexer.BinaryObjectSequence{Objects: objects}
+	original := &lexer.BinaryObjectSequenceData{Objects: objects}
 
 	clonedValue := cloneTokenValue(original)
-	cloned, ok := clonedValue.(*lexer.BinaryObjectSequence)
+	cloned, ok := clonedValue.(*lexer.BinaryObjectSequenceData)
 	if !ok || cloned == nil {
 		t.Fatalf("cloneTokenValue() = %#v, want non-nil BinaryObjectSequence", clonedValue)
 	}
@@ -8842,9 +8842,9 @@ func TestCloneTokenValueDetachesEmptyBytePayloadInZeroLengthObjectTail(t *testin
 	payload := backing[:0]
 	objects := make([]lexer.BinaryObject, 0, 1)
 	objects[:cap(objects)][0] = lexer.BinaryObject{Type: 5, Value: payload}
-	original := &lexer.BinaryObjectSequence{Objects: objects}
+	original := &lexer.BinaryObjectSequenceData{Objects: objects}
 
-	cloned := cloneTokenValue(original).(*lexer.BinaryObjectSequence)
+	cloned := cloneTokenValue(original).(*lexer.BinaryObjectSequenceData)
 	if cloned.Objects == nil || len(cloned.Objects) != 0 || cap(cloned.Objects) != 1 {
 		t.Fatalf("cloned Objects nil/len/cap = %t/%d/%d, want false/0/1",
 			cloned.Objects == nil, len(cloned.Objects), cap(cloned.Objects))
@@ -8937,7 +8937,7 @@ func TestCloneTokenValuePreservesInteriorEmptyViews(t *testing.T) {
 func TestCloneTokenValuePreservesAnySliceIdentityAcrossBinarySequence(t *testing.T) {
 	backing := []any{int64(17), int64(29), int64(31)}
 	shared := backing[:2]
-	sequence := &lexer.BinaryObjectSequence{
+	sequence := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects:       []lexer.BinaryObject{{Type: 1, Value: shared}},
 	}
@@ -8948,9 +8948,9 @@ func TestCloneTokenValuePreservesAnySliceIdentityAcrossBinarySequence(t *testing
 	if !ok {
 		t.Fatalf("top-level cloned value type = %T, want []any", cloned[0])
 	}
-	clonedSequence, ok := cloned[1].(*lexer.BinaryObjectSequence)
+	clonedSequence, ok := cloned[1].(*lexer.BinaryObjectSequenceData)
 	if !ok {
-		t.Fatalf("cloned sequence type = %T, want *BinaryObjectSequence", cloned[1])
+		t.Fatalf("cloned sequence type = %T, want *BinaryObjectSequenceData", cloned[1])
 	}
 	clonedNested, ok := clonedSequence.Objects[0].Value.([]any)
 	if !ok {
@@ -8984,7 +8984,7 @@ func TestCloneTokenValuePreservesAnySliceIdentityAcrossBinarySequence(t *testing
 func TestNewPreservesSharedAnySliceIdentityAcrossBinarySequenceTokens(t *testing.T) {
 	backing := []any{int64(13), int64(17), int64(19)}
 	shared := backing[:2]
-	sequence := &lexer.BinaryObjectSequence{
+	sequence := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects:       []lexer.BinaryObject{{Type: 1, Value: shared}},
 	}
@@ -8998,9 +8998,9 @@ func TestNewPreservesSharedAnySliceIdentityAcrossBinarySequenceTokens(t *testing
 	if !ok {
 		t.Fatalf("first token payload type = %T, want []any", parser.tokens[0].Value)
 	}
-	clonedSequence, ok := parser.tokens[1].Value.(*lexer.BinaryObjectSequence)
+	clonedSequence, ok := parser.tokens[1].Value.(*lexer.BinaryObjectSequenceData)
 	if !ok {
-		t.Fatalf("second token payload type = %T, want *BinaryObjectSequence", parser.tokens[1].Value)
+		t.Fatalf("second token payload type = %T, want *BinaryObjectSequenceData", parser.tokens[1].Value)
 	}
 	clonedNested, ok := clonedSequence.Objects[0].Value.([]any)
 	if !ok {
@@ -9281,7 +9281,7 @@ func TestParseDictionaryFailuresRestoreCursorAndDepth(t *testing.T) {
 			name: "invalid binary object nested in dictionary",
 			tokens: []lexer.Token{
 				{Kind: lexer.DictionaryStart, Start: lexer.Position{Offset: 0, Line: 1, Column: 1}},
-				{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequence{
+				{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequenceData{
 					TopLevelCount: 1,
 					Objects:       []lexer.BinaryObject{{Type: 1, Value: "invalid integer"}},
 				}, Start: lexer.Position{Offset: 2, Line: 1, Column: 3}},
@@ -9379,7 +9379,7 @@ func TestParseSourceWithSystemNameResolverPreservesUnresolvedBOSNames(t *testing
 func TestBinaryObjectNodeValidatesType6BeforeType3ResolverPreflight(t *testing.T) {
 	position := lexer.Position{Offset: 461, Line: 35, Column: 6}
 	newParser := func(type3Length uint16, calls *[]uint32) *Parser {
-		seq := &lexer.BinaryObjectSequence{
+		seq := &lexer.BinaryObjectSequenceData{
 			TopLevelCount: 2,
 			Objects: []lexer.BinaryObject{
 				{Type: 6, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: 31}},
@@ -9483,7 +9483,7 @@ func TestBinaryObjectNodeValidatesSystemNameMetadataBeforeResolver(t *testing.T)
 				})
 				object := tt.object
 				object.Type = objectType
-				seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{object}}
+				seq := &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{object}}
 				_, err := binaryObjectNodeWithResolver(seq, 0, nil, 1, lexer.Position{Line: 3, Column: 5}, lexer.Position{Line: 3, Column: 9}, 8, resolver)
 				if err == nil || !strings.Contains(err.Error(), tt.want) {
 					t.Fatalf("binaryObjectNodeWithResolver() error = %v, want %q", err, tt.want)
@@ -9502,7 +9502,7 @@ func TestBinaryObjectNodeValidatesSystemNameMetadataBeforeResolver(t *testing.T)
 		return "resolved", true
 	})
 	position := lexer.Position{Offset: 4, Line: 1, Column: 5}
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
@@ -9541,7 +9541,7 @@ func TestBinaryObjectNodeValidatesSystemNameMetadataBeforeResolver(t *testing.T)
 	{
 		makeTokens := func() []lexer.Token {
 			position := lexer.Position{Offset: 8, Line: 1, Column: 9}
-			seq := &lexer.BinaryObjectSequence{
+			seq := &lexer.BinaryObjectSequenceData{
 				TopLevelCount: 2,
 				Objects: []lexer.BinaryObject{
 					{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: 7}},
@@ -9603,7 +9603,7 @@ func TestBinaryObjectNodeValidatesSystemNameMetadataBeforeResolver(t *testing.T)
 	// root. Resolver callbacks must follow depth-first AST order per expansion,
 	// not run during the callback-free preflight pass.
 	t.Run("shared reference resolver order follows expanded AST", func(t *testing.T) {
-		seq := &lexer.BinaryObjectSequence{
+		seq := &lexer.BinaryObjectSequenceData{
 			TopLevelCount: 2,
 			Objects: []lexer.BinaryObject{
 				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
@@ -9655,7 +9655,7 @@ func TestBinaryObjectNodeValidatesSystemNameMetadataBeforeResolver(t *testing.T)
 	t.Run("later cycle closure depth failure suppresses resolver", func(t *testing.T) {
 		position := lexer.Position{Offset: 33, Line: 4, Column: 2}
 		makeParser := func(maxDepth int, calls *[]uint32) *Parser {
-			seq := &lexer.BinaryObjectSequence{
+			seq := &lexer.BinaryObjectSequenceData{
 				TopLevelCount: 2,
 				Objects: []lexer.BinaryObject{
 					{Type: 3, Length: ^uint16(0), Executable: true, Value: lexer.EncodedSystemName{Index: 7}},
@@ -9747,7 +9747,7 @@ func TestBinaryObjectNodeRejectsInvalidMetadata(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			seq := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: []lexer.BinaryObject{tt.object}}
+			seq := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: []lexer.BinaryObject{tt.object}}
 			_, err := binaryObjectNode(seq, 0, nil, 1, position, position, 8)
 			syntaxErr, ok := err.(*SyntaxError)
 			if !ok {
@@ -9769,7 +9769,7 @@ func TestBinaryObjectNodeRejectsInvalidMetadata(t *testing.T) {
 // system-name sentinel on both name object encodings.
 func TestBinaryObjectNodeAcceptsBoundaryMetadata(t *testing.T) {
 	position := lexer.Position{Offset: 23, Line: 4, Column: 6}
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		Objects: []lexer.BinaryObject{
 			{Type: 2, Length: 31, Value: float64(1.5)},
 			{Type: 3, Length: ^uint16(0), Executable: true, Value: "resolvedName"},
@@ -9964,7 +9964,7 @@ func TestParseHomogeneousNumberArrayDepthAcrossNestedASCIIComposites(t *testing.
 // arrays and BOS sequences can be interleaved as siblings in one ASCII array.
 func TestParseMixedBinaryArraySiblingsCommitCursor(t *testing.T) {
 	position := lexer.Position{Offset: 19, Line: 3, Column: 2}
-	bos := &lexer.BinaryObjectSequence{
+	bos := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects:       []lexer.BinaryObject{{Type: 1, Value: int64(31)}},
 	}
@@ -10015,13 +10015,13 @@ func TestParseObjectBinaryPayloadFailuresPreserveCursor(t *testing.T) {
 	}{
 		{
 			name:  "nil binary sequence",
-			token: lexer.Token{Kind: lexer.BinaryObjectSequence, Value: (*lexer.BinaryObjectSequence)(nil), Start: position},
+			token: lexer.Token{Kind: lexer.BinaryObjectSequence, Value: (*lexer.BinaryObjectSequenceData)(nil), Start: position},
 		},
 		{
 			name: "invalid referenced BOS object",
 			token: lexer.Token{
 				Kind: lexer.BinaryObjectSequence,
-				Value: &lexer.BinaryObjectSequence{
+				Value: &lexer.BinaryObjectSequenceData{
 					TopLevelCount: 1,
 					Objects:       []lexer.BinaryObject{{Type: 7}},
 				},
@@ -10069,7 +10069,7 @@ func TestParseObjectBinaryPayloadSuccessConsumesExactlyOneToken(t *testing.T) {
 			name: "binary object sequence",
 			token: lexer.Token{
 				Kind: lexer.BinaryObjectSequence,
-				Value: &lexer.BinaryObjectSequence{
+				Value: &lexer.BinaryObjectSequenceData{
 					TopLevelCount: 1,
 					Objects:       []lexer.BinaryObject{{Type: 1, Value: int64(7)}},
 				},
@@ -10108,7 +10108,7 @@ func TestNewDetachesBinarySequenceObjectGraphBeforeParse(t *testing.T) {
 		{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
 		{Type: 1, Value: int64(17)},
 	}
-	sequence := &lexer.BinaryObjectSequence{
+	sequence := &lexer.BinaryObjectSequenceData{
 		TokenType:     129,
 		Tag:           7,
 		TopLevelCount: 1,
@@ -10151,7 +10151,7 @@ func TestNewDetachesBinarySequenceObjectGraphBeforeParse(t *testing.T) {
 		t.Fatalf("nested referenced leaf = %#v, want integer 17 from construction-time snapshot", leaf)
 	}
 
-	clonedSequence, ok := root.Token.Value.(*lexer.BinaryObjectSequence)
+	clonedSequence, ok := root.Token.Value.(*lexer.BinaryObjectSequenceData)
 	if !ok || clonedSequence == nil {
 		t.Fatalf("root token payload = %#v, want cloned BOS pointer", root.Token.Value)
 	}
@@ -10337,7 +10337,7 @@ func TestParseCompositeExecutableAttributesAreLocal(t *testing.T) {
 // independent, including when an executable name is nested below a literal
 // subsidiary array.
 func TestParseBOSArrayExecutableAttributesRemainLocal(t *testing.T) {
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Executable:    true,
 		Objects: []lexer.BinaryObject{
@@ -10400,7 +10400,7 @@ func TestParseBOSArrayExecutableAttributesRemainLocal(t *testing.T) {
 // cycle detection truncates expansion without replacing the closing record's
 // own array kind or executable attribute.
 func TestBinaryObjectNodeCycleClosurePreservesArrayExecutableAttribute(t *testing.T) {
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Executable: false, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
 			{Type: 9, Executable: true, Value: lexer.BinaryArrayReference{Offset: 0, Length: 1}},
@@ -10433,7 +10433,7 @@ func TestParseBOSDepthBudgetAcrossAllASCIICompositeKinds(t *testing.T) {
 		return lexer.Token{
 			Kind:  lexer.BinaryObjectSequence,
 			Start: position,
-			Value: &lexer.BinaryObjectSequence{
+			Value: &lexer.BinaryObjectSequenceData{
 				TopLevelCount: 1,
 				Objects: []lexer.BinaryObject{
 					{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
@@ -10515,7 +10515,7 @@ func TestParseBOSDefaultDepthLimitCoversReferencedArrayChains(t *testing.T) {
 		return []lexer.Token{
 			{
 				Kind: lexer.BinaryObjectSequence,
-				Value: &lexer.BinaryObjectSequence{
+				Value: &lexer.BinaryObjectSequenceData{
 					TopLevelCount: 1,
 					Objects:       objects,
 				},
@@ -10571,7 +10571,7 @@ func TestParseBOSDefaultDepthLimitCoversReferencedArrayChains(t *testing.T) {
 // leaks an earlier partial Program through Parse.
 func TestParseBOSIsolatesTopLevelExpansionAndFailure(t *testing.T) {
 	t.Run("cycle in earlier root does not contaminate later root", func(t *testing.T) {
-		seq := &lexer.BinaryObjectSequence{
+		seq := &lexer.BinaryObjectSequenceData{
 			TopLevelCount: 2,
 			Objects: []lexer.BinaryObject{
 				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
@@ -10606,7 +10606,7 @@ func TestParseBOSIsolatesTopLevelExpansionAndFailure(t *testing.T) {
 
 	t.Run("later invalid root returns no partial program and caches failure", func(t *testing.T) {
 		position := lexer.Position{Offset: 31, Line: 3, Column: 9}
-		seq := &lexer.BinaryObjectSequence{
+		seq := &lexer.BinaryObjectSequenceData{
 			TopLevelCount: 2,
 			Objects: []lexer.BinaryObject{
 				{Type: 1, Value: int64(17)},
@@ -10650,7 +10650,7 @@ func TestParseBOSIsolatesTopLevelExpansionAndFailure(t *testing.T) {
 func TestBinaryObjectNodeValidatesEndBoundaryBeforeCycleAndDepthShortcuts(t *testing.T) {
 	position := lexer.Position{Offset: 41, Line: 5, Column: 2}
 	t.Run("empty range at exact end is valid", func(t *testing.T) {
-		seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{
+		seq := &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{
 			{Type: 1, Value: int64(8)},
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 0}},
 		}}
@@ -10663,7 +10663,7 @@ func TestBinaryObjectNodeValidatesEndBoundaryBeforeCycleAndDepthShortcuts(t *tes
 		}
 	})
 	t.Run("non-empty range at exact end is invalid", func(t *testing.T) {
-		seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{
+		seq := &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
 		}}
 		path := map[int]bool{0: true}
@@ -10680,7 +10680,7 @@ func TestBinaryObjectNodeValidatesEndBoundaryBeforeCycleAndDepthShortcuts(t *tes
 		}
 	})
 	t.Run("offset beyond end remains invalid for empty range", func(t *testing.T) {
-		seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{
+		seq := &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 0}},
 		}}
 		_, err := binaryObjectNode(seq, 0, nil, 0, position, position, 4)
@@ -10707,7 +10707,7 @@ func TestBinaryObjectNodeRejectsExtremeArrayReferenceRangesWithoutOverflow(t *te
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{
+			seq := &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{
 				{Type: 9, Length: tt.length, Value: tt.ref},
 			}}
 			path := map[int]bool{77: true}
@@ -10742,7 +10742,7 @@ func TestParseBinaryObjectSequenceRejectsExtremeTopLevelCounts(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			tokens := []lexer.Token{
-				{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequence{TopLevelCount: tt.count, Objects: tt.objects}, Start: position, End: position},
+				{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequenceData{TopLevelCount: tt.count, Objects: tt.objects}, Start: position, End: position},
 				{Kind: lexer.EOF},
 			}
 			_, err := New(tokens).Parse()
@@ -10765,7 +10765,7 @@ func TestParseBOSUsesOnlyDeclaredTopLevelRoots(t *testing.T) {
 	position := lexer.Position{Offset: 104, Line: 9, Column: 6}
 
 	t.Run("ignores malformed records beyond declared root count", func(t *testing.T) {
-		seq := &lexer.BinaryObjectSequence{
+		seq := &lexer.BinaryObjectSequenceData{
 			TopLevelCount: 1,
 			Objects: []lexer.BinaryObject{
 				{Type: 1, Value: int64(23)},
@@ -10793,7 +10793,7 @@ func TestParseBOSUsesOnlyDeclaredTopLevelRoots(t *testing.T) {
 	})
 
 	t.Run("accepts every record when count equals object table length", func(t *testing.T) {
-		seq := &lexer.BinaryObjectSequence{
+		seq := &lexer.BinaryObjectSequenceData{
 			TopLevelCount: 2,
 			Objects: []lexer.BinaryObject{
 				{Type: 1, Value: int64(29)},
@@ -10829,7 +10829,7 @@ func TestParseBOSUsesOnlyDeclaredTopLevelRoots(t *testing.T) {
 // nodes rather than sharing mutable child slices or token values.
 func TestParseBOSRepeatedRootReferencesMaterializeIndependentTrees(t *testing.T) {
 	position := lexer.Position{Offset: 117, Line: 10, Column: 4}
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 2,
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
@@ -10880,7 +10880,7 @@ func TestParseBOSRepeatedRootReferencesMaterializeIndependentTrees(t *testing.T)
 // change the parser's eventual AST.
 func TestNewBOSInputSnapshotIsolatedFromCallerMutation(t *testing.T) {
 	position := lexer.Position{Offset: 128, Line: 11, Column: 7}
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
@@ -10931,7 +10931,7 @@ func TestNewBOSInputSnapshotIsolatedFromCallerMutation(t *testing.T) {
 // cycle detection is path-local: the same cyclic object referenced twice by
 // one parent must be expanded and closed independently for each sibling.
 func TestParseBOSRepeatedCyclicSiblingReferencesExpandIndependently(t *testing.T) {
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
@@ -10985,7 +10985,7 @@ func TestParseBOSRepeatedCyclicSiblingReferencesExpandIndependently(t *testing.T
 // previously completed sibling cannot make a later sibling bypass maxDepth.
 func TestParseBOSRepeatedCyclicSiblingsShareDepthBoundary(t *testing.T) {
 	makeTokens := func() []lexer.Token {
-		seq := &lexer.BinaryObjectSequence{
+		seq := &lexer.BinaryObjectSequenceData{
 			TopLevelCount: 1,
 			Objects: []lexer.BinaryObject{
 				{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
@@ -11047,7 +11047,7 @@ func TestParseBOSRepeatedCyclicSiblingsShareDepthBoundary(t *testing.T) {
 func TestBinaryObjectNodeMultiNodeCyclePreservesPerNodeMetadata(t *testing.T) {
 	start := lexer.Position{Offset: 211, Line: 17, Column: 9}
 	end := lexer.Position{Offset: 229, Line: 17, Column: 27}
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Executable: false, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
 			{Type: 9, Executable: true, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
@@ -11102,7 +11102,7 @@ func TestBinaryObjectNodeMultiNodeCyclePreservesPerNodeMetadata(t *testing.T) {
 // TestBinaryObjectNodeFailureRestoresPreexistingReferencePathMarks verifies
 // recursive failure unwinds only marks introduced by this traversal.
 func TestBinaryObjectNodeFailureRestoresPreexistingReferencePathMarks(t *testing.T) {
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
@@ -11142,7 +11142,7 @@ func TestBinaryObjectNodeFailureRestoresPreexistingReferencePathMarks(t *testing
 // distinct parent paths reaching one malformed shared record report the same
 // error and independently unwind their recursion marks.
 func TestBinaryObjectNodeSharedMalformedLeafProducesStableErrors(t *testing.T) {
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
@@ -11181,7 +11181,7 @@ func TestBinaryObjectNodeSharedMalformedLeafProducesStableErrors(t *testing.T) {
 
 	t.Run("Parser preflight rejects shared malformed leaf before Resolver", func(t *testing.T) {
 		position := lexer.Position{Offset: 433, Line: 33, Column: 4}
-		seq := &lexer.BinaryObjectSequence{
+		seq := &lexer.BinaryObjectSequenceData{
 			TopLevelCount: 3,
 			Objects: []lexer.BinaryObject{
 				{Type: 3, Length: ^uint16(0), Executable: true, Value: lexer.EncodedSystemName{Index: 11}},
@@ -11241,7 +11241,7 @@ func TestBinaryObjectNodeRejectsNegativeRangesBeforeCycleAndDepthShortcuts(t *te
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{
+			seq := &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{
 				{Type: 9, Length: tt.length, Value: tt.ref},
 			}}
 			path := map[int]bool{0: true, 91: true}
@@ -11273,7 +11273,7 @@ func TestBinaryObjectNodeRejectsReservedObjectTypes(t *testing.T) {
 	}
 	for _, objectType := range unsupportedTypes {
 		t.Run(fmt.Sprintf("type-%d", objectType), func(t *testing.T) {
-			seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{{
+			seq := &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{{
 				Type: objectType, Length: ^uint16(0), Value: struct{ Marker string }{Marker: "opaque"},
 			}}}
 			path := map[int]bool{0: true, 77: false}
@@ -11316,7 +11316,7 @@ func TestParseBOSDecodedPrimitiveObjectsEndToEnd(t *testing.T) {
 	if len(tokens) != 2 || tokens[0].Kind != lexer.BinaryObjectSequence {
 		t.Fatalf("lexer tokens = %#v, want one BOS token and EOF", tokens)
 	}
-	seq, ok := tokens[0].Value.(*lexer.BinaryObjectSequence)
+	seq, ok := tokens[0].Value.(*lexer.BinaryObjectSequenceData)
 	if !ok || len(seq.Objects) != 5 {
 		t.Fatalf("decoded BOS sequence = %#v, want five objects", tokens[0].Value)
 	}
@@ -11665,9 +11665,9 @@ func TestParseBOSCrossTypeSharedPayloadEndToEnd(t *testing.T) {
 				}
 			}
 
-			seq, ok := program.Nodes[0].Token.Value.(*lexer.BinaryObjectSequence)
+			seq, ok := program.Nodes[0].Token.Value.(*lexer.BinaryObjectSequenceData)
 			if !ok {
-				t.Fatalf("BOS root token payload = %T, want *BinaryObjectSequence", program.Nodes[0].Token.Value)
+				t.Fatalf("BOS root token payload = %T, want *BinaryObjectSequenceData", program.Nodes[0].Token.Value)
 			}
 			if seq.TokenType != encoding.tokenType || seq.TopLevelCount != 2 ||
 				seq.TotalSize != len(source) || len(seq.Objects) != 2 {
@@ -11906,11 +11906,11 @@ func TestNewKeepsAdjacentBOSObjectSliceRegionsIndependent(t *testing.T) {
 		{Type: 1, Value: int64(40)},
 		{Type: 1, Value: int64(50)},
 	}
-	left := &lexer.BinaryObjectSequence{
+	left := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects:       backing[0:1:3],
 	}
-	right := &lexer.BinaryObjectSequence{
+	right := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects:       backing[3:4:5],
 	}
@@ -11924,11 +11924,11 @@ func TestNewKeepsAdjacentBOSObjectSliceRegionsIndependent(t *testing.T) {
 	if !ok || len(snapshot) != 2 {
 		t.Fatalf("snapshot root = %#v, want two-element []any", parser.tokens[0].Value)
 	}
-	snapshotLeft, ok := snapshot[0].(*lexer.BinaryObjectSequence)
+	snapshotLeft, ok := snapshot[0].(*lexer.BinaryObjectSequenceData)
 	if !ok || snapshotLeft == nil {
 		t.Fatalf("left snapshot sequence = %#v, want non-nil sequence", snapshot[0])
 	}
-	snapshotRight, ok := snapshot[1].(*lexer.BinaryObjectSequence)
+	snapshotRight, ok := snapshot[1].(*lexer.BinaryObjectSequenceData)
 	if !ok || snapshotRight == nil {
 		t.Fatalf("right snapshot sequence = %#v, want non-nil sequence", snapshot[1])
 	}
@@ -11959,9 +11959,9 @@ func TestNewKeepsAdjacentBOSObjectSliceRegionsIndependent(t *testing.T) {
 // TestNewPreservesCyclicBOSSequenceIdentity verifies that cyclic BOS sequence
 // pointers are cloned as one detached graph with their reference identity intact.
 func TestNewPreservesCyclicBOSSequenceIdentity(t *testing.T) {
-	a := &lexer.BinaryObjectSequence{TopLevelCount: 1}
-	b := &lexer.BinaryObjectSequence{TopLevelCount: 1}
-	c := &lexer.BinaryObjectSequence{TopLevelCount: 1}
+	a := &lexer.BinaryObjectSequenceData{TopLevelCount: 1}
+	b := &lexer.BinaryObjectSequenceData{TopLevelCount: 1}
+	c := &lexer.BinaryObjectSequenceData{TopLevelCount: 1}
 	a.Objects = []lexer.BinaryObject{{Type: 1, Value: b}}
 	b.Objects = []lexer.BinaryObject{{Type: 1, Value: c}}
 	c.Objects = []lexer.BinaryObject{{Type: 1, Value: a}}
@@ -11976,19 +11976,19 @@ func TestNewPreservesCyclicBOSSequenceIdentity(t *testing.T) {
 		t.Fatalf("snapshot root = %#v, want four-element []any", parser.tokens[0].Value)
 	}
 
-	cloneA, ok := snapshot[0].(*lexer.BinaryObjectSequence)
+	cloneA, ok := snapshot[0].(*lexer.BinaryObjectSequenceData)
 	if !ok || cloneA == nil {
 		t.Fatalf("snapshot A = %#v, want non-nil BOS sequence", snapshot[0])
 	}
-	cloneB, ok := snapshot[1].(*lexer.BinaryObjectSequence)
+	cloneB, ok := snapshot[1].(*lexer.BinaryObjectSequenceData)
 	if !ok || cloneB == nil {
 		t.Fatalf("snapshot B = %#v, want non-nil BOS sequence", snapshot[1])
 	}
-	cloneC, ok := snapshot[2].(*lexer.BinaryObjectSequence)
+	cloneC, ok := snapshot[2].(*lexer.BinaryObjectSequenceData)
 	if !ok || cloneC == nil {
 		t.Fatalf("snapshot C = %#v, want non-nil BOS sequence", snapshot[2])
 	}
-	cloneAAgain, ok := snapshot[3].(*lexer.BinaryObjectSequence)
+	cloneAAgain, ok := snapshot[3].(*lexer.BinaryObjectSequenceData)
 	if !ok || cloneAAgain != cloneA {
 		t.Fatalf("repeated snapshot A = %#v, want same pointer %p", snapshot[3], cloneA)
 	}
@@ -12000,24 +12000,24 @@ func TestNewPreservesCyclicBOSSequenceIdentity(t *testing.T) {
 			len(cloneA.Objects), len(cloneB.Objects), len(cloneC.Objects))
 	}
 
-	if got, ok := cloneA.Objects[0].Value.(*lexer.BinaryObjectSequence); !ok || got != cloneB {
+	if got, ok := cloneA.Objects[0].Value.(*lexer.BinaryObjectSequenceData); !ok || got != cloneB {
 		t.Fatalf("A -> B edge = %#v, want cloned B %p", cloneA.Objects[0].Value, cloneB)
 	}
-	if got, ok := cloneB.Objects[0].Value.(*lexer.BinaryObjectSequence); !ok || got != cloneC {
+	if got, ok := cloneB.Objects[0].Value.(*lexer.BinaryObjectSequenceData); !ok || got != cloneC {
 		t.Fatalf("B -> C edge = %#v, want cloned C %p", cloneB.Objects[0].Value, cloneC)
 	}
-	if got, ok := cloneC.Objects[0].Value.(*lexer.BinaryObjectSequence); !ok || got != cloneA {
+	if got, ok := cloneC.Objects[0].Value.(*lexer.BinaryObjectSequenceData); !ok || got != cloneA {
 		t.Fatalf("C -> A cycle edge = %#v, want cloned A %p", cloneC.Objects[0].Value, cloneA)
 	}
 
 	cloneB.Objects[0].Value = int64(99)
-	if got, ok := b.Objects[0].Value.(*lexer.BinaryObjectSequence); !ok || got != c {
+	if got, ok := b.Objects[0].Value.(*lexer.BinaryObjectSequenceData); !ok || got != c {
 		t.Errorf("mutating cloned B changed source B -> C edge: %#v", b.Objects[0].Value)
 	}
-	if got, ok := a.Objects[0].Value.(*lexer.BinaryObjectSequence); !ok || got != b {
+	if got, ok := a.Objects[0].Value.(*lexer.BinaryObjectSequenceData); !ok || got != b {
 		t.Errorf("source A -> B edge changed: %#v", a.Objects[0].Value)
 	}
-	if got, ok := c.Objects[0].Value.(*lexer.BinaryObjectSequence); !ok || got != a {
+	if got, ok := c.Objects[0].Value.(*lexer.BinaryObjectSequenceData); !ok || got != a {
 		t.Errorf("source C -> A cycle edge changed: %#v", c.Objects[0].Value)
 	}
 }
@@ -12037,11 +12037,11 @@ func TestNewPreservesOverlappingBOSObjectSliceRegions(t *testing.T) {
 		{Type: 1, Value: int64(60)},
 		{Type: 1, Value: int64(70)},
 	}
-	left := &lexer.BinaryObjectSequence{
+	left := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects:       backing[0:1:4],
 	}
-	right := &lexer.BinaryObjectSequence{
+	right := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects:       backing[2:3:7],
 	}
@@ -12054,11 +12054,11 @@ func TestNewPreservesOverlappingBOSObjectSliceRegions(t *testing.T) {
 	if !ok || len(root) != 2 {
 		t.Fatalf("snapshot root = %#v, want two sequence references", parser.tokens[0].Value)
 	}
-	cloneLeft, ok := root[0].(*lexer.BinaryObjectSequence)
+	cloneLeft, ok := root[0].(*lexer.BinaryObjectSequenceData)
 	if !ok || cloneLeft == nil {
 		t.Fatalf("left sequence = %#v, want non-nil snapshot", root[0])
 	}
-	cloneRight, ok := root[1].(*lexer.BinaryObjectSequence)
+	cloneRight, ok := root[1].(*lexer.BinaryObjectSequenceData)
 	if !ok || cloneRight == nil {
 		t.Fatalf("right sequence = %#v, want non-nil snapshot", root[1])
 	}
@@ -12123,8 +12123,8 @@ func TestNewPreservesCombinedCyclicOverlappingBOSGraph(t *testing.T) {
 		{Type: 1, Value: int64(55)},
 		{Type: 1, Value: int64(66)},
 	}
-	a := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[0:1:4]}
-	b := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[2:3:7]}
+	a := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[0:1:4]}
+	b := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[2:3:7]}
 	backing[0].Value = b
 	backing[2].Value = a
 	nested[2] = a
@@ -12137,18 +12137,18 @@ func TestNewPreservesCombinedCyclicOverlappingBOSGraph(t *testing.T) {
 	if !ok || len(root) != 3 {
 		t.Fatalf("snapshot root = %#v, want three references", parser.tokens[0].Value)
 	}
-	cloneA, ok := root[0].(*lexer.BinaryObjectSequence)
+	cloneA, ok := root[0].(*lexer.BinaryObjectSequenceData)
 	if !ok || cloneA == nil {
 		t.Fatalf("snapshot A = %#v, want non-nil sequence", root[0])
 	}
-	cloneB, ok := root[1].(*lexer.BinaryObjectSequence)
+	cloneB, ok := root[1].(*lexer.BinaryObjectSequenceData)
 	if !ok || cloneB == nil {
 		t.Fatalf("snapshot B = %#v, want non-nil sequence", root[1])
 	}
 	if cloneA == a || cloneB == b {
 		t.Fatal("snapshot sequence pointers alias caller-owned sequences")
 	}
-	if again, ok := root[2].(*lexer.BinaryObjectSequence); !ok || again != cloneA {
+	if again, ok := root[2].(*lexer.BinaryObjectSequenceData); !ok || again != cloneA {
 		t.Fatalf("repeated A reference = %#v, want snapshot A %p", root[2], cloneA)
 	}
 
@@ -12166,10 +12166,10 @@ func TestNewPreservesCombinedCyclicOverlappingBOSGraph(t *testing.T) {
 		t.Fatal("snapshot object records still alias caller-owned backing storage")
 	}
 
-	if edge, ok := aFull[0].Value.(*lexer.BinaryObjectSequence); !ok || edge != cloneB {
+	if edge, ok := aFull[0].Value.(*lexer.BinaryObjectSequenceData); !ok || edge != cloneB {
 		t.Fatalf("A -> B edge = %#v, want snapshot B %p", aFull[0].Value, cloneB)
 	}
-	if edge, ok := bFull[0].Value.(*lexer.BinaryObjectSequence); !ok || edge != cloneA {
+	if edge, ok := bFull[0].Value.(*lexer.BinaryObjectSequenceData); !ok || edge != cloneA {
 		t.Fatalf("B -> A cycle edge = %#v, want snapshot A %p", bFull[0].Value, cloneA)
 	}
 
@@ -12180,7 +12180,7 @@ func TestNewPreservesCombinedCyclicOverlappingBOSGraph(t *testing.T) {
 	if self, ok := cloneNested[0].([]any); !ok || reflect.ValueOf(self).Pointer() != reflect.ValueOf(cloneNested).Pointer() {
 		t.Fatal("nested []any self-reference does not close onto its snapshot")
 	}
-	if edge, ok := cloneNested[2].(*lexer.BinaryObjectSequence); !ok || edge != cloneA {
+	if edge, ok := cloneNested[2].(*lexer.BinaryObjectSequenceData); !ok || edge != cloneA {
 		t.Fatalf("nested payload -> A edge = %#v, want snapshot A %p", cloneNested[2], cloneA)
 	}
 	cloneNestedBytes, ok := cloneNested[1].([]byte)
@@ -13025,7 +13025,7 @@ func TestParseSourceBOSAcrossNestedPathsPreservesDepthFirstResolverOrder(t *test
 func TestBOSPreflightRejectsMalformedLaterObjectsBeforeResolverSideEffects(t *testing.T) {
 	start := lexer.Position{Offset: 17, Line: 2, Column: 6}
 	end := lexer.Position{Offset: 39, Line: 2, Column: 28}
-	sequence := &lexer.BinaryObjectSequence{
+	sequence := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 2,
 		Objects: []lexer.BinaryObject{
 			{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: 701}, Executable: true},
@@ -13079,7 +13079,7 @@ func TestBOSPreflightRejectsMalformedLaterObjectsBeforeResolverSideEffects(t *te
 func TestBOSNestedArrayDepthBoundaryEnforcesConfiguredLimit(t *testing.T) {
 	start := lexer.Position{Offset: 51, Line: 4, Column: 2}
 	end := lexer.Position{Offset: 67, Line: 4, Column: 18}
-	sequence := &lexer.BinaryObjectSequence{
+	sequence := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
@@ -13137,7 +13137,7 @@ func TestBOSNestedArrayDepthBoundaryEnforcesConfiguredLimit(t *testing.T) {
 func TestNestedBOSReferenceOverflowPreflightPreventsResolverSideEffects(t *testing.T) {
 	start := lexer.Position{Offset: 93, Line: 6, Column: 4}
 	end := lexer.Position{Offset: 117, Line: 6, Column: 28}
-	sequence := &lexer.BinaryObjectSequence{
+	sequence := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
@@ -13192,7 +13192,7 @@ func TestBOSZeroLengthArrayReferenceBoundary(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			sequence := &lexer.BinaryObjectSequence{
+			sequence := &lexer.BinaryObjectSequenceData{
 				TopLevelCount: 1,
 				Objects: []lexer.BinaryObject{{
 					Type: 9, Length: 0,
@@ -13242,7 +13242,7 @@ func TestBOSSharedBranchesPreserveResolverDepthFirstOrder(t *testing.T) {
 	end := lexer.Position{Offset: 169, Line: 9, Column: 31}
 	const executableIndex uint32 = 821
 	const immediateIndex uint32 = 822
-	sequence := &lexer.BinaryObjectSequence{
+	sequence := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
@@ -13308,7 +13308,7 @@ func TestBOSSharedBranchesPreserveResolverDepthFirstOrder(t *testing.T) {
 // each cycle locally and does not suppress materialization of the next branch.
 func TestBOSSharedBranchesCloseCyclesWithoutLeakingTraversalState(t *testing.T) {
 	pos := lexer.Position{Offset: 181, Line: 11, Column: 5}
-	sequence := &lexer.BinaryObjectSequence{
+	sequence := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
@@ -13343,7 +13343,7 @@ func TestBOSSharedBranchesCloseCyclesWithoutLeakingTraversalState(t *testing.T) 
 // when another path reaches that same object at a greater depth.
 func TestBOSSharedTargetDepthIsCheckedPerTraversalPath(t *testing.T) {
 	pos := lexer.Position{Offset: 193, Line: 12, Column: 1}
-	sequence := &lexer.BinaryObjectSequence{
+	sequence := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 2,
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
@@ -13376,7 +13376,7 @@ func TestBOSSharedBranchResolverMissesRetainEncodedNames(t *testing.T) {
 	pos := lexer.Position{Offset: 207, Line: 13, Column: 2}
 	const type3Index uint32 = 831
 	const type6Index uint32 = 832
-	sequence := &lexer.BinaryObjectSequence{
+	sequence := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
@@ -13434,7 +13434,7 @@ func TestNestedDictionaryArrayBOSFailureRestoresNonZeroEntryState(t *testing.T) 
 		{Kind: lexer.ArrayStart, Start: lexer.Position{Offset: 1, Line: 1, Column: 2}},
 			{Kind: lexer.DictionaryStart, Start: lexer.Position{Offset: 3, Line: 1, Column: 4}},
 		{Kind: lexer.LiteralName, Text: "/before", Value: "before", Start: lexer.Position{Offset: 4, Line: 1, Column: 5}},
-		{Kind: lexer.BinaryObjectSequence, Start: bosPosition, Value: &lexer.BinaryObjectSequence{
+		{Kind: lexer.BinaryObjectSequence, Start: bosPosition, Value: &lexer.BinaryObjectSequenceData{
 			TopLevelCount: 1,
 			Objects:       []lexer.BinaryObject{{Type: 1, Value: "malformed integer payload"}},
 		}},
@@ -13482,7 +13482,7 @@ func TestNestedDictionaryBOSResolverPreservesNameKinds(t *testing.T) {
 	pos := lexer.Position{Offset: 31, Line: 3, Column: 7}
 	const type3Index uint32 = 841
 	const type6Index uint32 = 842
-	sequence := &lexer.BinaryObjectSequence{
+	sequence := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
@@ -13532,7 +13532,7 @@ func TestNestedDictionaryBOSResolverPreservesNameKinds(t *testing.T) {
 func TestNestedDictionaryBOSPreflightFailureHasNoResolverSideEffects(t *testing.T) {
 	pos := lexer.Position{Offset: 47, Line: 4, Column: 9}
 	const encodedIndex uint32 = 851
-	sequence := &lexer.BinaryObjectSequence{
+	sequence := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
@@ -13577,7 +13577,7 @@ func TestProcedureDictionaryArrayNestedBOSResolverOrder(t *testing.T) {
 	pos := lexer.Position{Offset: 61, Line: 5, Column: 4}
 	const type3Index uint32 = 861
 	const type6Index uint32 = 862
-	sequence := &lexer.BinaryObjectSequence{
+	sequence := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
@@ -13658,7 +13658,7 @@ func TestProcedureDictionaryArrayNestedBOSResolverOrder(t *testing.T) {
 func TestProcedureDictionaryArrayNestedBOSFailureRollsBackWithoutResolverCalls(t *testing.T) {
 	pos := lexer.Position{Offset: 73, Line: 6, Column: 8}
 	const encodedIndex uint32 = 871
-	sequence := &lexer.BinaryObjectSequence{
+	sequence := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
@@ -13704,7 +13704,7 @@ func TestProcedureDictionaryArrayNestedBOSFailureRollsBackWithoutResolverCalls(t
 func TestMixedCompositeBOSDepthBoundary(t *testing.T) {
 	pos := lexer.Position{Offset: 91, Line: 8, Column: 6}
 	const nameIndex uint32 = 885
-	sequence := &lexer.BinaryObjectSequence{
+	sequence := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
@@ -13794,7 +13794,7 @@ func TestMixedCompositeBOSDepthBoundary(t *testing.T) {
 // tokens that share one cyclic object sequence expand independently and keep
 // the source span belonging to each token occurrence.
 func TestParseRepeatedBOSTokensResetCycleExpansionState(t *testing.T) {
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 0, Length: 1}},
@@ -13863,11 +13863,11 @@ func TestParseOverlappingBOSTokensIsolatesSuccessFromLaterFailure(t *testing.T) 
 		{Type: 1, Value: int64(73)},
 		{Type: 1, Value: "malformed second-token integer"},
 	}
-	firstSequence := &lexer.BinaryObjectSequence{
+	firstSequence := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects:       backing[0:1:2],
 	}
-	secondSequence := &lexer.BinaryObjectSequence{
+	secondSequence := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects:       backing[1:2:2],
 	}
@@ -13881,8 +13881,8 @@ func TestParseOverlappingBOSTokensIsolatesSuccessFromLaterFailure(t *testing.T) 
 		{Kind: lexer.EOF},
 	})
 
-	firstSnapshot := p.tokens[0].Value.(*lexer.BinaryObjectSequence)
-	secondSnapshot := p.tokens[1].Value.(*lexer.BinaryObjectSequence)
+	firstSnapshot := p.tokens[0].Value.(*lexer.BinaryObjectSequenceData)
+	secondSnapshot := p.tokens[1].Value.(*lexer.BinaryObjectSequenceData)
 	firstFull := firstSnapshot.Objects[:cap(firstSnapshot.Objects)]
 	secondFull := secondSnapshot.Objects[:cap(secondSnapshot.Objects)]
 	if &firstFull[1] != &secondFull[0] {
@@ -13944,8 +13944,8 @@ func TestParseSharedNestedBOSRecordsFromDistinctTokenRoots(t *testing.T) {
 		{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
 		{Type: 1, Value: int64(99)},
 	}
-	outerRoot := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[0:3:3]}
-	sharedRoot := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[1:3:3]}
+	outerRoot := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[0:3:3]}
+	sharedRoot := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[1:3:3]}
 	firstStart := lexer.Position{Offset: 8, Line: 1, Column: 9}
 	firstEnd := lexer.Position{Offset: 16, Line: 1, Column: 17}
 	secondStart := lexer.Position{Offset: 29, Line: 3, Column: 4}
@@ -13956,8 +13956,8 @@ func TestParseSharedNestedBOSRecordsFromDistinctTokenRoots(t *testing.T) {
 		{Kind: lexer.EOF},
 	})
 
-	firstSnapshot := p.tokens[0].Value.(*lexer.BinaryObjectSequence)
-	secondSnapshot := p.tokens[1].Value.(*lexer.BinaryObjectSequence)
+	firstSnapshot := p.tokens[0].Value.(*lexer.BinaryObjectSequenceData)
+	secondSnapshot := p.tokens[1].Value.(*lexer.BinaryObjectSequenceData)
 	if &firstSnapshot.Objects[1] != &secondSnapshot.Objects[0] ||
 		&firstSnapshot.Objects[2] != &secondSnapshot.Objects[1] {
 		t.Fatal("overlapping BOS views did not preserve shared nested records")
@@ -14011,7 +14011,7 @@ func TestParseSharedNestedBOSRecordsFromDistinctTokenRoots(t *testing.T) {
 // tokens expand different declared roots into the same cyclic object graph
 // without sharing cycle state or materialized AST nodes.
 func TestParseSharedCyclicBOSRootsAcrossTokens(t *testing.T) {
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 2,
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
@@ -14121,7 +14121,7 @@ func TestParseSharedCyclicBOSRootsAcrossTokens(t *testing.T) {
 // verifies different-depth roots converging on one cycle remain isolated when
 // the deeper traversal fails and the shallower traversal is retried.
 func TestBinaryObjectNodeSharedCycleDepthFailureDoesNotContaminateOtherRoot(t *testing.T) {
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}},
@@ -14216,7 +14216,7 @@ func TestBinaryObjectNodeSharedCycleDepthFailureDoesNotContaminateOtherRoot(t *t
 // end-exclusive ranges and adjacent object slices do not disturb expansion
 // or cycle tracking when multiple roots enter a shared cyclic component.
 func TestBinaryObjectNodeEmptyAdjacentRangesAroundSharedCycle(t *testing.T) {
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 3, Value: lexer.BinaryArrayReference{Offset: 1, Length: 3}},
 			{Type: 9, Length: 0, Value: lexer.BinaryArrayReference{Offset: 4, Length: 0}},
@@ -14303,7 +14303,7 @@ func TestBinaryObjectNodeEmptyAdjacentRangesAroundSharedCycle(t *testing.T) {
 // BOS array references are accepted at the start, inside, and end of the object
 // table, while invalid offsets fail without disturbing caller traversal state.
 func TestBinaryObjectNodeEmptyArrayReferenceOffsetBoundaries(t *testing.T) {
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 0, Value: lexer.BinaryArrayReference{Offset: 0, Length: 0}},
 			{Type: 9, Length: 0, Value: lexer.BinaryArrayReference{Offset: 1, Length: 0}},
@@ -14337,7 +14337,7 @@ func TestBinaryObjectNodeEmptyArrayReferenceOffsetBoundaries(t *testing.T) {
 				Type: 9, Length: 0,
 				Value: lexer.BinaryArrayReference{Offset: offset, Length: 0},
 			}
-			invalid := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{obj}}
+			invalid := &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{obj}}
 			path := map[int]bool{91: true}
 			_, err := binaryObjectNode(invalid, 0, path, 1, start, end, 4)
 			syntaxErr, ok := err.(*SyntaxError)
@@ -15810,7 +15810,7 @@ func FuzzParserSharedCyclicBOSRootsAcrossTokens(f *testing.F) {
 		secondStart := lexer.Position{Offset: int(selectors[1]) + 30, Line: 7, Column: 4}
 		secondEnd := lexer.Position{Offset: secondStart.Offset + 8, Line: secondStart.Line, Column: secondStart.Column + 8}
 
-		sequence := &lexer.BinaryObjectSequence{
+		sequence := &lexer.BinaryObjectSequenceData{
 			TopLevelCount: 2,
 			Tag:           firstTag,
 			Objects: []lexer.BinaryObject{
@@ -15836,8 +15836,8 @@ func FuzzParserSharedCyclicBOSRootsAcrossTokens(f *testing.F) {
 		wantEnds := []lexer.Position{tokens[0].End, tokens[1].End}
 
 		p := NewWithMaxDepth(tokens, 5)
-		clonedFirst := p.tokens[0].Value.(*lexer.BinaryObjectSequence)
-		clonedSecond := p.tokens[1].Value.(*lexer.BinaryObjectSequence)
+		clonedFirst := p.tokens[0].Value.(*lexer.BinaryObjectSequenceData)
+		clonedSecond := p.tokens[1].Value.(*lexer.BinaryObjectSequenceData)
 		if clonedFirst != clonedSecond {
 			t.Fatal("shared BOS token roots were cloned into distinct graph nodes")
 		}
@@ -15968,7 +15968,7 @@ func FuzzBinaryObjectNodeSharedCycleDepthIsolation(f *testing.F) {
 			Column: int(selectors[1]%17) + 1,
 		}
 		end := lexer.Position{Offset: start.Offset + 18, Line: start.Line, Column: start.Column + 18}
-		seq := &lexer.BinaryObjectSequence{
+		seq := &lexer.BinaryObjectSequenceData{
 			Objects: []lexer.BinaryObject{
 				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
 				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}},
@@ -16116,7 +16116,7 @@ func FuzzBinaryObjectNodeSharedMalformedLeafIsolation(f *testing.F) {
 			Line:   start.Line,
 			Column: start.Column + len(malformedPayload) + 3,
 		}
-		seq := &lexer.BinaryObjectSequence{
+		seq := &lexer.BinaryObjectSequenceData{
 			Objects: []lexer.BinaryObject{
 				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
 				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
@@ -16224,7 +16224,7 @@ func FuzzBinaryObjectNodeSharedMalformedPayloadKinds(f *testing.F) {
 			wantMessage = "binary array reference has negative offset or length"
 		}
 
-		seq := &lexer.BinaryObjectSequence{
+		seq := &lexer.BinaryObjectSequenceData{
 			Objects: []lexer.BinaryObject{
 				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
 				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
@@ -16337,7 +16337,7 @@ func FuzzBinaryObjectNodeSharedSentinelBooleanAndUnsupportedIsolation(f *testing
 			wantMessage = "unsupported binary object type 7"
 		}
 
-		seq := &lexer.BinaryObjectSequence{
+		seq := &lexer.BinaryObjectSequenceData{
 			Objects: []lexer.BinaryObject{
 				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
 				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
@@ -16438,7 +16438,7 @@ func FuzzBinaryObjectNodeSharedArrayRangeErrorIsolation(f *testing.F) {
 			wantMessage = "binary array reference is outside sequence"
 		}
 
-		seq := &lexer.BinaryObjectSequence{
+		seq := &lexer.BinaryObjectSequenceData{
 			Objects: []lexer.BinaryObject{
 				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
 				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
@@ -16530,7 +16530,7 @@ func FuzzBinaryObjectNodeSharedCycleDepthBoundary(f *testing.F) {
 		}
 		end := lexer.Position{Offset: start.Offset + 30, Line: start.Line, Column: start.Column + 30}
 		validValue := int64(selectors[1])*256 + int64(selectors[2])
-		seq := &lexer.BinaryObjectSequence{
+		seq := &lexer.BinaryObjectSequenceData{
 			Objects: []lexer.BinaryObject{
 				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
 				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
@@ -16651,7 +16651,7 @@ func FuzzBinaryObjectNodeEmptyRangeSharedCycleComposition(f *testing.F) {
 			Column: int(selectors[0]) + 1,
 		}
 		end := lexer.Position{Offset: start.Offset + 24, Line: start.Line, Column: start.Column + 24}
-		seq := &lexer.BinaryObjectSequence{
+		seq := &lexer.BinaryObjectSequenceData{
 			Objects: []lexer.BinaryObject{
 				{Type: 9, Length: 0, Value: lexer.BinaryArrayReference{Offset: emptyOffset, Length: 0}},
 				{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 2, Length: 2}},
@@ -16767,7 +16767,7 @@ func FuzzBinaryObjectNodeSharedEmptyChildWithCyclicSibling(f *testing.F) {
 			Column: int(selectors[0]) + 1,
 		}
 		end := lexer.Position{Offset: start.Offset + 26, Line: start.Line, Column: start.Column + 26}
-		seq := &lexer.BinaryObjectSequence{
+		seq := &lexer.BinaryObjectSequenceData{
 			Objects: []lexer.BinaryObject{
 				{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 2, Length: 2}},
 				{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 2, Length: 2}},
@@ -16864,7 +16864,7 @@ func FuzzBinaryObjectNodeMultipleSharedEmptyNodesNestedCycle(f *testing.F) {
 			Column: int(selectors[0]) + 1,
 		}
 		end := lexer.Position{Offset: start.Offset + 28, Line: start.Line, Column: start.Column + 28}
-		seq := &lexer.BinaryObjectSequence{
+		seq := &lexer.BinaryObjectSequenceData{
 			Objects: []lexer.BinaryObject{
 				{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 2, Length: 2}},
 				{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 2, Length: 2}},
@@ -16986,7 +16986,7 @@ func FuzzBinaryObjectNodeSharedCycleDifferentEntryDepths(f *testing.F) {
 			Column: int(selectors[0]) + 1,
 		}
 		end := lexer.Position{Offset: start.Offset + 30, Line: start.Line, Column: start.Column + 30}
-		seq := &lexer.BinaryObjectSequence{
+		seq := &lexer.BinaryObjectSequenceData{
 			Objects: []lexer.BinaryObject{
 				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}}, // shallow root -> A
 				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}}, // deep root -> bridge
@@ -17121,7 +17121,7 @@ func FuzzBinaryObjectNodeThreeDepthSharedCycleMaxDepthBoundary(f *testing.F) {
 			Column: int(selectors[0]) + 1,
 		}
 		end := lexer.Position{Offset: start.Offset + 32, Line: start.Line, Column: start.Column + 32}
-		seq := &lexer.BinaryObjectSequence{
+		seq := &lexer.BinaryObjectSequenceData{
 			Objects: []lexer.BinaryObject{
 				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 6, Length: 1}}, // root 0 -> A
 				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 5, Length: 1}}, // root 1 -> bridge 1
@@ -17249,7 +17249,7 @@ func FuzzBinaryObjectNodeSharedCycleBranchFailureSiblingIsolation(f *testing.F) 
 		value := int64(data[1])*1009 + int64(data[0])
 		start := lexer.Position{Offset: 3200 + int(data[1]), Line: 2 + int(data[0]), Column: 3 + int(data[1])}
 		end := lexer.Position{Offset: start.Offset + 19, Line: start.Line, Column: start.Column + 19}
-		seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{
+		seq := &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}}, // deep root -> bridge
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}}, // shallow root -> A
 			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 5, Length: 2}}, // A -> cycle branch, sibling
@@ -17365,7 +17365,7 @@ func FuzzBinaryObjectNodeCallerPathMarkRestoration(f *testing.F) {
 		value := int64(data[0])*257 + int64(data[1])
 		start := lexer.Position{Offset: 4100 + int(data[0]), Line: 1 + int(data[1]), Column: 2 + int(data[0])}
 		end := lexer.Position{Offset: start.Offset + 23, Line: start.Line, Column: start.Column + 23}
-		seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{
+		seq := &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}}, // root -> child, scalar
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}}, // child -> scalar
 			{Type: 1, Value: value},
@@ -17437,7 +17437,7 @@ func FuzzBinaryObjectNodeMixedSharedDAGCycleParity(f *testing.F) {
 		}
 		start := lexer.Position{Offset: 5200 + int(data[0]), Line: 1 + int(data[1]), Column: 1 + int(data[2])}
 		end := lexer.Position{Offset: start.Offset + 31, Line: start.Line, Column: start.Column + 31}
-		seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{
+		seq := &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 3, Value: lexer.BinaryArrayReference{Offset: 1, Length: 3}}, // root -> left, right, scalar
 			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 4, Length: 2}}, // left -> shared, left scalar
 			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 4, Length: 2}}, // right -> shared, right scalar
@@ -17530,7 +17530,7 @@ func FuzzBinaryObjectNodeMultiNodeCycleEntryParity(f *testing.F) {
 		}
 		start := lexer.Position{Offset: 6300 + int(data[0]), Line: 1 + int(data[1]), Column: 1 + int(data[2])}
 		end := lexer.Position{Offset: start.Offset + 37, Line: start.Line, Column: start.Column + 37}
-		seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{
+		seq := &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}}, // root -> A, B
 			{Type: 9, Length: 3, Value: lexer.BinaryArrayReference{Offset: 3, Length: 3}}, // A -> X, Y, scalar A
 			{Type: 9, Length: 3, Value: lexer.BinaryArrayReference{Offset: 4, Length: 3}}, // B -> Y, X, scalar B
@@ -17666,7 +17666,7 @@ func FuzzBinaryObjectNodeCycleDepthBoundaryRetryParity(f *testing.F) {
 		value := int64(data[0])*257 + int64(data[1])*263 + int64(data[2])
 		start := lexer.Position{Offset: 7400 + int(data[0]), Line: 1 + int(data[1]), Column: 1 + int(data[2])}
 		end := lexer.Position{Offset: start.Offset + 41, Line: start.Line, Column: start.Column + 41}
-		seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{
+		seq := &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}}, // root -> A
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}}, // A -> B
 			{Type: 1, Value: value}, // scalar adjacent to A for B's contiguous span
@@ -17778,7 +17778,7 @@ func FuzzBinaryObjectNodeSharedDeepBranchFailureIsolation(f *testing.F) {
 		deepValue := int64(data[0])*257 + int64(data[1])
 		start := lexer.Position{Offset: 8500 + int(data[0]), Line: 1 + int(data[1]), Column: 1 + int(data[2])}
 		end := lexer.Position{Offset: start.Offset + 43, Line: start.Line, Column: start.Column + 43}
-		seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{
+		seq := &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}}, // root -> A, B
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}}, // A -> P
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}}, // B -> X
@@ -17889,7 +17889,7 @@ func FuzzBinaryObjectNodeSharedSubtreeDepthOrderParity(f *testing.F) {
 		value := int64(data[0])*257 + int64(data[1])*263 + int64(data[2])
 		start := lexer.Position{Offset: 9300 + int(data[0]), Line: 1 + int(data[1]), Column: 1 + int(data[2])}
 		end := lexer.Position{Offset: start.Offset + 47, Line: start.Line, Column: start.Column + 47}
-		seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{
+		seq := &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}}, // root -> shallow A, deep B
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}}, // A -> shared X
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}}, // B -> P
@@ -18004,7 +18004,7 @@ func FuzzBinaryObjectNodeThreeWayCrossLinkedCycleRetryParity(f *testing.F) {
 		value := int64(data[0])*257 + int64(data[1])*263 + int64(data[2])
 		start := lexer.Position{Offset: 10100 + int(data[0]), Line: 1 + int(data[1]), Column: 1 + int(data[2])}
 		end := lexer.Position{Offset: start.Offset + 53, Line: start.Line, Column: start.Column + 53}
-		seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{
+		seq := &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 3, Value: lexer.BinaryArrayReference{Offset: 1, Length: 3}}, // root -> A, B, C
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}}, // A -> X
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 5, Length: 1}}, // B -> P
@@ -18147,7 +18147,7 @@ func FuzzBinaryObjectNodeThreeNodeCrossCycleRetryIsolation(f *testing.F) {
 		value := int64(data[0])*257 + int64(data[1])*263 + int64(data[2])
 		start := lexer.Position{Offset: 11200 + int(data[0]), Line: 1 + int(data[1]), Column: 1 + int(data[2])}
 		end := lexer.Position{Offset: start.Offset + 59, Line: start.Line, Column: start.Column + 59}
-		seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{
+		seq := &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 3, Value: lexer.BinaryArrayReference{Offset: 1, Length: 3}}, // root -> A, B, C
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}}, // A -> X
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 5, Length: 1}}, // B -> P
@@ -18345,7 +18345,7 @@ func FuzzBinaryObjectNodeFourNodeCycleEntryOrderParity(f *testing.F) {
 		value := int64(data[0])*269 + int64(data[1])*271 + int64(data[2])
 		start := lexer.Position{Offset: 11800 + int(data[0]), Line: 1 + int(data[1]), Column: 1 + int(data[2])}
 		end := lexer.Position{Offset: start.Offset + 61, Line: start.Line, Column: start.Column + 61}
-		seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{
+		seq := &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 4, Value: lexer.BinaryArrayReference{Offset: 1, Length: 4}},  // root -> A/B/C/D
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 5, Length: 1}},  // A -> X
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 6, Length: 1}},  // B -> P
@@ -18532,7 +18532,7 @@ func FuzzBinaryObjectNodeSharedNodeDualCycleRetryParity(f *testing.F) {
 		value := int64(data[0])*277 + int64(data[1])*281 + int64(data[2])
 		start := lexer.Position{Offset: 12400 + int(data[0]), Line: 1 + int(data[1]), Column: 1 + int(data[2])}
 		end := lexer.Position{Offset: start.Offset + 67, Line: start.Line, Column: start.Column + 67}
-		seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{
+		seq := &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 3, Value: lexer.BinaryArrayReference{Offset: 1, Length: 3}}, // root -> A/B/C
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}}, // A -> X
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 5, Length: 1}}, // B -> Y
@@ -18884,7 +18884,7 @@ func FuzzParseBOSDeclaredRootReferencedTailIsolation(f *testing.F) {
 		}
 		root := lexer.BinaryObject{Type: 9, Length: uint16(ref.Length), Value: ref}
 		sequenceObjects := append([]lexer.BinaryObject{root}, objects...)
-		sequence := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: sequenceObjects}
+		sequence := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: sequenceObjects}
 		p := New([]lexer.Token{
 			{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: position, End: position},
 			{Kind: lexer.EOF, Start: position, End: position},
@@ -18972,7 +18972,7 @@ func FuzzParserBOSExpansionInsideASCIIComposite(f *testing.F) {
 		}
 
 		bosStart, bosEnd := position(1), lexer.Position{Offset: 6, Line: 3, Column: 7}
-		sequence := &lexer.BinaryObjectSequence{
+		sequence := &lexer.BinaryObjectSequenceData{
 			TopLevelCount: 1,
 			Objects: []lexer.BinaryObject{
 				{Type: 9, Length: 1, Executable: bosArrayExecutable, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
@@ -19075,7 +19075,7 @@ func FuzzParserBOSFailureRollbackAcrossASCIIComposites(f *testing.F) {
 		}
 		bosStart := position(bosIndex)
 		bosEnd := lexer.Position{Offset: bosIndex*3 + 2, Line: 4, Column: bosIndex*3 + 3}
-		sequence := &lexer.BinaryObjectSequence{
+		sequence := &lexer.BinaryObjectSequenceData{
 			TopLevelCount: 1,
 			Objects: []lexer.BinaryObject{
 				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
@@ -19172,8 +19172,8 @@ func FuzzParserSequentialBOSFailureRecovery(f *testing.F) {
 		lastStart := position(int(selectors[3])+70, 6, int(selectors[4])+3)
 		lastEnd := position(lastStart.Offset+10, 6, lastStart.Column+10)
 
-		makeSequence := func(value any, objectType byte) *lexer.BinaryObjectSequence {
-			return &lexer.BinaryObjectSequence{
+		makeSequence := func(value any, objectType byte) *lexer.BinaryObjectSequenceData {
+			return &lexer.BinaryObjectSequenceData{
 				TopLevelCount: 1,
 				Objects: []lexer.BinaryObject{{Type: objectType, Value: value}},
 			}
@@ -19291,7 +19291,7 @@ func FuzzParserBOSMultiRootLateFailureAtomicity(f *testing.F) {
 			wantMessage = "unsupported binary object type 7"
 		}
 		objects = append(objects, bad)
-		sequence := &lexer.BinaryObjectSequence{
+		sequence := &lexer.BinaryObjectSequenceData{
 			TopLevelCount: uint16(prefixCount + 1),
 			Objects:       objects,
 		}
@@ -20765,7 +20765,7 @@ func BenchmarkNewTokenSnapshot(b *testing.B) {
 	})
 
 	b.Run("shared-binary-object-sequence", func(b *testing.B) {
-		sequence := &lexer.BinaryObjectSequence{
+		sequence := &lexer.BinaryObjectSequenceData{
 			TokenType: 128, TopLevelCount: 128, TotalSize: 128,
 			Objects: make([]lexer.BinaryObject, 128),
 		}
@@ -21068,7 +21068,7 @@ func TestPrepareTokenSliceClonesProducesSortedDisjointRegions(t *testing.T) {
 	}
 
 	objectBacking := make([]lexer.BinaryObject, 16)
-	objectViews := []*lexer.BinaryObjectSequence{
+	objectViews := []*lexer.BinaryObjectSequenceData{
 		{Objects: objectBacking[0:4:12]},
 		{Objects: objectBacking[3:5:8]},
 		{Objects: objectBacking[12:12:16]},
@@ -21169,7 +21169,7 @@ func FuzzPrepareTokenSliceCloneRegionsMatchIntervalUnion(f *testing.F) {
 
 			values = append(values, anyBacking[start:start+length:start+capacity])
 			values = append(values, byteBacking[start:start+length:start+capacity])
-			values = append(values, &lexer.BinaryObjectSequence{
+			values = append(values, &lexer.BinaryObjectSequenceData{
 				Objects: objectBacking[start : start+length : start+capacity],
 			})
 		}
@@ -21303,7 +21303,7 @@ func FuzzNewPreservesSnapshotAliasTopologyAcrossSliceViews(f *testing.F) {
 			tokens = append(tokens,
 				lexer.Token{Kind: lexer.HomogeneousNumberArray, Value: anyBacking[v.start : v.start+v.length : v.start+v.capacity]},
 				lexer.Token{Kind: lexer.String, Value: byteBacking[v.start : v.start+v.length : v.start+v.capacity]},
-				lexer.Token{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequence{
+				lexer.Token{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequenceData{
 					TopLevelCount: 1,
 					Objects:       objectBacking[v.start : v.start+v.length : v.start+v.capacity],
 				}},
@@ -21325,7 +21325,7 @@ func FuzzNewPreservesSnapshotAliasTopologyAcrossSliceViews(f *testing.F) {
 			if !ok || len(clonedBytes) != v.length || cap(clonedBytes) != v.capacity {
 				t.Fatalf("byte view %d len/cap = %d/%d, want %d/%d", i, len(clonedBytes), cap(clonedBytes), v.length, v.capacity)
 			}
-			clonedSequence, ok := snapshot.tokens[i*3+2].Value.(*lexer.BinaryObjectSequence)
+			clonedSequence, ok := snapshot.tokens[i*3+2].Value.(*lexer.BinaryObjectSequenceData)
 			if !ok || clonedSequence == nil || len(clonedSequence.Objects) != v.length || cap(clonedSequence.Objects) != v.capacity {
 				if ok && clonedSequence != nil {
 					t.Fatalf("object view %d len/cap = %d/%d, want %d/%d", i, len(clonedSequence.Objects), cap(clonedSequence.Objects), v.length, v.capacity)
@@ -21405,8 +21405,8 @@ func FuzzNewPreservesSnapshotAliasTopologyAcrossSliceViews(f *testing.F) {
 				anyB := snapshot.tokens[j*3].Value.([]any)[:b.capacity]
 				byteA := snapshot.tokens[i*3+1].Value.([]byte)[:a.capacity]
 				byteB := snapshot.tokens[j*3+1].Value.([]byte)[:b.capacity]
-				objectA := snapshot.tokens[i*3+2].Value.(*lexer.BinaryObjectSequence).Objects[:a.capacity]
-				objectB := snapshot.tokens[j*3+2].Value.(*lexer.BinaryObjectSequence).Objects[:b.capacity]
+				objectA := snapshot.tokens[i*3+2].Value.(*lexer.BinaryObjectSequenceData).Objects[:a.capacity]
+				objectB := snapshot.tokens[j*3+2].Value.(*lexer.BinaryObjectSequenceData).Objects[:b.capacity]
 				ai, bi := cell-a.start, cell-b.start
 				anyA[ai] = int64(999)
 				byteA[ai] = 250
@@ -21435,17 +21435,17 @@ func TestNewPreservesReverseOrderOverlappingBOSObjectSlicesAcrossTokens(t *testi
 		{Type: 1, Value: int64(30)},
 		{Type: 1, Value: int64(40)},
 	}
-	interior := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[1:2:4]}
-	wider := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[0:1:3]}
+	interior := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[1:2:4]}
+	wider := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[0:1:3]}
 	p := New([]lexer.Token{
 		{Kind: lexer.ArrayStart, Value: interior},
 		{Kind: lexer.ArrayStart, Value: wider},
 	})
-	interiorClone, ok := p.tokens[0].Value.(*lexer.BinaryObjectSequence)
+	interiorClone, ok := p.tokens[0].Value.(*lexer.BinaryObjectSequenceData)
 	if !ok || interiorClone == nil {
 		t.Fatalf("interior snapshot = %#v, want sequence", p.tokens[0].Value)
 	}
-	widerClone, ok := p.tokens[1].Value.(*lexer.BinaryObjectSequence)
+	widerClone, ok := p.tokens[1].Value.(*lexer.BinaryObjectSequenceData)
 	if !ok || widerClone == nil {
 		t.Fatalf("wider snapshot = %#v, want sequence", p.tokens[1].Value)
 	}
@@ -21491,13 +21491,13 @@ func TestNewMergesTransitiveOverlappingBOSObjectRegions(t *testing.T) {
 		{Type: 1, Value: int64(50)},
 		{Type: 1, Value: int64(60)},
 	}
-	left := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[0:1:3]}
-	middle := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[2:3:5]}
-	right := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[4:5:6]}
+	left := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[0:1:3]}
+	middle := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[2:3:5]}
+	right := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[4:5:6]}
 	p := New([]lexer.Token{{Value: right}, {Value: middle}, {Value: left}})
-	clonedRight := p.tokens[0].Value.(*lexer.BinaryObjectSequence)
-	clonedMiddle := p.tokens[1].Value.(*lexer.BinaryObjectSequence)
-	clonedLeft := p.tokens[2].Value.(*lexer.BinaryObjectSequence)
+	clonedRight := p.tokens[0].Value.(*lexer.BinaryObjectSequenceData)
+	clonedMiddle := p.tokens[1].Value.(*lexer.BinaryObjectSequenceData)
+	clonedLeft := p.tokens[2].Value.(*lexer.BinaryObjectSequenceData)
 	rightFull := clonedRight.Objects[:cap(clonedRight.Objects)]
 	middleFull := clonedMiddle.Objects[:cap(clonedMiddle.Objects)]
 	leftFull := clonedLeft.Objects[:cap(clonedLeft.Objects)]
@@ -21536,9 +21536,9 @@ func TestParseTransitiveOverlappingBOSRootsMaterializeIndependently(t *testing.T
 		{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
 		{Type: 1, Value: int64(123)},
 	}
-	first := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[0:1:3]}
-	second := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[2:3:5]}
-	third := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[4:5:6]}
+	first := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[0:1:3]}
+	second := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[2:3:5]}
+	third := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[4:5:6]}
 	spans := [][2]lexer.Position{
 		{{Offset: 10, Line: 1, Column: 11}, {Offset: 18, Line: 1, Column: 19}},
 		{{Offset: 30, Line: 2, Column: 11}, {Offset: 38, Line: 2, Column: 19}},
@@ -21550,9 +21550,9 @@ func TestParseTransitiveOverlappingBOSRootsMaterializeIndependently(t *testing.T
 		{Kind: lexer.BinaryObjectSequence, Value: third, Start: spans[2][0], End: spans[2][1]},
 		{Kind: lexer.EOF},
 	})
-	firstClone := p.tokens[0].Value.(*lexer.BinaryObjectSequence)
-	secondClone := p.tokens[1].Value.(*lexer.BinaryObjectSequence)
-	thirdClone := p.tokens[2].Value.(*lexer.BinaryObjectSequence)
+	firstClone := p.tokens[0].Value.(*lexer.BinaryObjectSequenceData)
+	secondClone := p.tokens[1].Value.(*lexer.BinaryObjectSequenceData)
+	thirdClone := p.tokens[2].Value.(*lexer.BinaryObjectSequenceData)
 	if &firstClone.Objects[:cap(firstClone.Objects)][2] != &secondClone.Objects[:cap(secondClone.Objects)][0] ||
 		&secondClone.Objects[:cap(secondClone.Objects)][2] != &thirdClone.Objects[:cap(thirdClone.Objects)][0] {
 		t.Fatal("transitive object-table overlap was not preserved in parser snapshot")
@@ -21595,7 +21595,7 @@ func TestParseTransitiveOverlappingBOSRootsMaterializeIndependently(t *testing.T
 // discovered and cloned once.
 func TestNewPreservesBOSIdentityAcrossNestedAndDirectTokenRoots(t *testing.T) {
 	payload := []byte("shared nested bytes")
-	sequence := &lexer.BinaryObjectSequence{
+	sequence := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{{Type: 5, Value: payload}},
 	}
@@ -21609,11 +21609,11 @@ func TestNewPreservesBOSIdentityAcrossNestedAndDirectTokenRoots(t *testing.T) {
 	if !ok || len(nestedCloneRoot) != 1 {
 		t.Fatalf("nested token snapshot = %#v, want one sequence", p.tokens[0].Value)
 	}
-	nestedClone, ok := nestedCloneRoot[0].(*lexer.BinaryObjectSequence)
+	nestedClone, ok := nestedCloneRoot[0].(*lexer.BinaryObjectSequenceData)
 	if !ok || nestedClone == nil {
 		t.Fatalf("nested sequence clone = %#v, want non-nil sequence", nestedCloneRoot[0])
 	}
-	directClone, ok := p.tokens[1].Value.(*lexer.BinaryObjectSequence)
+	directClone, ok := p.tokens[1].Value.(*lexer.BinaryObjectSequenceData)
 	if !ok || directClone == nil {
 		t.Fatalf("direct sequence clone = %#v, want non-nil sequence", p.tokens[1].Value)
 	}
@@ -21646,7 +21646,7 @@ func TestNewPreservesBOSIdentityAcrossNestedAndDirectTokenRoots(t *testing.T) {
 func TestNewPreservesMixedAnyBOSCycleAndSharedBytePayload(t *testing.T) {
 	sharedBytes := []byte("cross-type payload")
 	container := make([]any, 2)
-	sequence := &lexer.BinaryObjectSequence{
+	sequence := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Value: container},
@@ -21664,11 +21664,11 @@ func TestNewPreservesMixedAnyBOSCycleAndSharedBytePayload(t *testing.T) {
 	if !ok || len(clonedContainer) != 2 {
 		t.Fatalf("container snapshot = %#v, want two entries", p.tokens[0].Value)
 	}
-	clonedSequence, ok := p.tokens[1].Value.(*lexer.BinaryObjectSequence)
+	clonedSequence, ok := p.tokens[1].Value.(*lexer.BinaryObjectSequenceData)
 	if !ok || clonedSequence == nil {
 		t.Fatalf("sequence snapshot = %#v, want non-nil BOS", p.tokens[1].Value)
 	}
-	if got, ok := clonedContainer[0].(*lexer.BinaryObjectSequence); !ok || got != clonedSequence {
+	if got, ok := clonedContainer[0].(*lexer.BinaryObjectSequenceData); !ok || got != clonedSequence {
 		t.Fatalf("container-to-BOS edge = %#v, want shared cloned sequence %p", clonedContainer[0], clonedSequence)
 	}
 	backEdge, ok := clonedSequence.Objects[0].Value.([]any)
@@ -21701,7 +21701,7 @@ func TestNewPreservesMixedAnyBOSCycleAndSharedBytePayload(t *testing.T) {
 func TestNewMixedAnyBOSCycleIsIndependentOfTokenRootOrder(t *testing.T) {
 	sharedBytes := []byte("ordered cross-type bytes")
 	container := make([]any, 2)
-	sequence := &lexer.BinaryObjectSequence{
+	sequence := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Value: container},
@@ -21726,7 +21726,7 @@ func TestNewMixedAnyBOSCycleIsIndependentOfTokenRootOrder(t *testing.T) {
 		if !ok || len(clonedContainer) != 2 {
 			t.Fatalf("container root = %#v, want two-element []any", tokens[containerIndex].Value)
 		}
-		clonedSequence, ok := tokens[sequenceIndex].Value.(*lexer.BinaryObjectSequence)
+		clonedSequence, ok := tokens[sequenceIndex].Value.(*lexer.BinaryObjectSequenceData)
 		if !ok || clonedSequence == nil {
 			t.Fatalf("sequence root = %#v, want BOS", tokens[sequenceIndex].Value)
 		}
@@ -21855,8 +21855,8 @@ func TestNewClonesNestedPayloadsInNewlyMergedObjectSliceTail(t *testing.T) {
 				{Type: 1, Value: int64(30)},
 				{Type: 1, Value: int64(40)},
 			}
-			prefix := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[:2:2]}
-			overlap := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[1:4:3]}
+			prefix := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[:2:2]}
+			overlap := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[1:4:3]}
 			input := []lexer.Token{
 				{Kind: lexer.BinaryObjectSequence, Value: prefix},
 				{Kind: lexer.BinaryObjectSequence, Value: overlap},
@@ -21867,8 +21867,8 @@ func TestNewClonesNestedPayloadsInNewlyMergedObjectSliceTail(t *testing.T) {
 			}
 			snapshot := New(input)
 
-			clonedPrefix := snapshot.tokens[0].Value.(*lexer.BinaryObjectSequence)
-			clonedOverlap := snapshot.tokens[1].Value.(*lexer.BinaryObjectSequence)
+			clonedPrefix := snapshot.tokens[0].Value.(*lexer.BinaryObjectSequenceData)
+			clonedOverlap := snapshot.tokens[1].Value.(*lexer.BinaryObjectSequenceData)
 			clonedBytes := snapshot.tokens[2].Value.([]byte)
 			if reverse {
 				clonedPrefix, clonedOverlap = clonedOverlap, clonedPrefix
@@ -21923,9 +21923,9 @@ func TestNewPreservesNilEmptyAndZeroLengthPayloadSemantics(t *testing.T) {
 		{Kind: lexer.String, Value: []byte(nil)},
 		{Kind: lexer.String, Value: []byte{}},
 		{Kind: lexer.String, Value: byteBacking[:0:3]},
-		{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequence{}},
-		{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{}}},
-		{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequence{Objects: objectBacking[:0:3]}},
+		{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequenceData{}},
+		{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{}}},
+		{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequenceData{Objects: objectBacking[:0:3]}},
 	}
 	snapshot := New(tokens)
 
@@ -21960,9 +21960,9 @@ func TestNewPreservesNilEmptyAndZeroLengthPayloadSemantics(t *testing.T) {
 	checkBytes(4, 0, false)
 	emptyBytes := checkBytes(5, 3, false)
 
-	nilSequence := snapshot.tokens[6].Value.(*lexer.BinaryObjectSequence)
-	emptySequence := snapshot.tokens[7].Value.(*lexer.BinaryObjectSequence)
-	spareSequence := snapshot.tokens[8].Value.(*lexer.BinaryObjectSequence)
+	nilSequence := snapshot.tokens[6].Value.(*lexer.BinaryObjectSequenceData)
+	emptySequence := snapshot.tokens[7].Value.(*lexer.BinaryObjectSequenceData)
+	spareSequence := snapshot.tokens[8].Value.(*lexer.BinaryObjectSequenceData)
 	if nilSequence.Objects != nil || len(nilSequence.Objects) != 0 || cap(nilSequence.Objects) != 0 {
 		t.Fatalf("nil BOS Objects = %#v, want nil slice", nilSequence.Objects)
 	}
@@ -22013,8 +22013,8 @@ func TestNewPreservesSameStartCapacityViewsAcrossTokenRootOrders(t *testing.T) {
 			}
 			shortAny, wideAny := anyBacking[:1:2], anyBacking[:2:4]
 			shortBytes, wideBytes := byteBacking[:1:2], byteBacking[:2:4]
-			shortObjects := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: objectBacking[:1:2]}
-			wideObjects := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: objectBacking[:2:4]}
+			shortObjects := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: objectBacking[:1:2]}
+			wideObjects := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: objectBacking[:2:4]}
 
 			roots := []lexer.Token{
 				{Kind: lexer.HomogeneousNumberArray, Value: shortAny},
@@ -22054,7 +22054,7 @@ func TestNewPreservesSameStartCapacityViewsAcrossTokenRootOrders(t *testing.T) {
 			findObjects := func(wantLen, wantCap int) []lexer.BinaryObject {
 				t.Helper()
 				for _, token := range snapshot.tokens {
-					if sequence, ok := token.Value.(*lexer.BinaryObjectSequence); ok &&
+					if sequence, ok := token.Value.(*lexer.BinaryObjectSequenceData); ok &&
 						sequence != nil && len(sequence.Objects) == wantLen && cap(sequence.Objects) == wantCap {
 						return sequence.Objects
 					}
@@ -23027,7 +23027,7 @@ func TestParserDispatchesEveryLexerKind(t *testing.T) {
 		lexer.EncodedName: {tokens: []lexer.Token{{Kind: lexer.EncodedName, Value: lexer.EncodedSystemName{Index: 9}}}, accepted: true, nodeKind: AtomNode, executable: true},
 		lexer.BinaryObjectSequence: {tokens: []lexer.Token{{
 			Kind: lexer.BinaryObjectSequence,
-			Value: &lexer.BinaryObjectSequence{
+			Value: &lexer.BinaryObjectSequenceData{
 				TopLevelCount: 1,
 				Objects: []lexer.BinaryObject{{Type: 1, Value: int64(11)}},
 			},
@@ -23097,7 +23097,7 @@ func TestParserDispatchesEveryLexerKind(t *testing.T) {
 // BOS values at different dictionary/array depths do not consume following
 // operands or leak expansion state between token roots.
 func TestParseNestedDictionariesPreserveMultipleBOSOperands(t *testing.T) {
-	firstBOS := &lexer.BinaryObjectSequence{
+	firstBOS := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 2,
 		Objects: []lexer.BinaryObject{
 			{Type: 1, Value: int64(7)},
@@ -23106,7 +23106,7 @@ func TestParseNestedDictionariesPreserveMultipleBOSOperands(t *testing.T) {
 			{Type: 4, Value: true},
 		},
 	}
-	secondBOS := &lexer.BinaryObjectSequence{
+	secondBOS := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{
 			{Type: 3, Length: 8, Executable: true, Value: "execName"},
@@ -23237,7 +23237,7 @@ func FuzzParserDictionaryBOSOperandsPreserveOrder(f *testing.F) {
 		for i, selector := range input {
 			key := fmt.Sprintf("key_%d", i)
 			appendToken(lexer.LiteralName, "/"+key, key)
-			bos := &lexer.BinaryObjectSequence{
+			bos := &lexer.BinaryObjectSequenceData{
 				TopLevelCount: 1,
 				Objects: []lexer.BinaryObject{{Type: 1, Value: int64(selector)}},
 			}
@@ -23426,7 +23426,7 @@ func FuzzParserMixedBOSPrimitiveAndCharacterRecordsPreserveOrder(f *testing.F) {
 				executable bool
 			}{kind: lexer.Null})
 		}
-		sequence := &lexer.BinaryObjectSequence{TopLevelCount: len(objects), Objects: objects}
+		sequence := &lexer.BinaryObjectSequenceData{TopLevelCount: len(objects), Objects: objects}
 		start := lexer.Position{Offset: 3, Line: 1, Column: 4}
 		end := lexer.Position{Offset: 9, Line: 1, Column: 10}
 		bosToken := lexer.Token{Kind: lexer.BinaryObjectSequence, Text: "BOS", Value: sequence, Start: start, End: end}
@@ -23530,7 +23530,7 @@ func FuzzParserOverlappingBOSArrayGraphsExpandRootsIndependently(f *testing.F) {
 			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 3, Length: 2}, Executable: nestedExec},
 			last,
 		}
-		sequence := &lexer.BinaryObjectSequence{TopLevelCount: 2, Objects: objects}
+		sequence := &lexer.BinaryObjectSequenceData{TopLevelCount: 2, Objects: objects}
 		start := lexer.Position{Offset: 11, Line: 2, Column: 3}
 		end := lexer.Position{Offset: 51, Line: 2, Column: 43}
 		eof := lexer.Position{Offset: 52, Line: 2, Column: 44}
@@ -23648,7 +23648,7 @@ func FuzzParserBOSEmptyArrayReferenceBoundariesPreserveMetadata(f *testing.F) {
 				Executable: executable,
 			}
 		}
-		sequence := &lexer.BinaryObjectSequence{TopLevelCount: count, Objects: objects}
+		sequence := &lexer.BinaryObjectSequenceData{TopLevelCount: count, Objects: objects}
 		start := lexer.Position{Offset: 211, Line: 21, Column: 2}
 		end := lexer.Position{Offset: 239, Line: 21, Column: 30}
 		eof := lexer.Position{Offset: 240, Line: 21, Column: 31}
@@ -23692,7 +23692,7 @@ func FuzzParserBOSEmptyArrayReferenceBoundariesPreserveMetadata(f *testing.F) {
 		// offsets or the first position beyond that boundary.
 		position := lexer.Position{Offset: 247, Line: 22, Column: 8}
 		for _, invalidOffset := range []int{-1, count + 1} {
-			invalidSequence := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{
+			invalidSequence := &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{
 				{Type: 9, Length: 0, Value: lexer.BinaryArrayReference{Offset: invalidOffset, Length: 0}},
 			}}
 			path := map[int]bool{91: true}
@@ -23769,7 +23769,7 @@ func FuzzParserBOSEmptyReferenceFailureAtomicity(f *testing.F) {
 		}
 		tokens = append(tokens, lexer.Token{
 			Kind: lexer.BinaryObjectSequence, Text: "BOS",
-			Value: &lexer.BinaryObjectSequence{TopLevelCount: count, Objects: objects},
+			Value: &lexer.BinaryObjectSequenceData{TopLevelCount: count, Objects: objects},
 			Start: start, End: end,
 		})
 		eof := lexer.Position{Offset: 350, Line: 31, Column: 51}
@@ -23870,7 +23870,7 @@ func FuzzParserNestedArrayBOSErrorRollback(f *testing.F) {
 		bosEnd := lexer.Position{Offset: 240, Line: 12, Column: 44}
 		tokens = append(tokens, lexer.Token{
 			Kind: lexer.BinaryObjectSequence, Text: "BOS",
-			Value: &lexer.BinaryObjectSequence{TopLevelCount: objectCount, Objects: objects},
+			Value: &lexer.BinaryObjectSequenceData{TopLevelCount: objectCount, Objects: objects},
 			Start: bosStart, End: bosEnd,
 		})
 		for i := nestedDepth - 1; i >= 0; i-- {
@@ -23975,7 +23975,7 @@ func FuzzParserNestedProcedureBOSErrorRollback(f *testing.F) {
 		bosEnd := lexer.Position{Offset: 640, Line: 22, Column: 46}
 		tokens = append(tokens, lexer.Token{
 			Kind: lexer.BinaryObjectSequence, Text: "BOS",
-			Value: &lexer.BinaryObjectSequence{TopLevelCount: objectCount, Objects: objects},
+			Value: &lexer.BinaryObjectSequenceData{TopLevelCount: objectCount, Objects: objects},
 			Start: bosStart, End: bosEnd,
 		})
 		for i := nestedDepth - 1; i >= 0; i-- {
@@ -24080,7 +24080,7 @@ func FuzzParserNestedDictionaryBOSErrorRollback(f *testing.F) {
 		bosEnd := lexer.Position{Offset: 1040, Line: 32, Column: 47}
 		tokens = append(tokens, lexer.Token{
 			Kind: lexer.BinaryObjectSequence, Text: "BOS",
-			Value: &lexer.BinaryObjectSequence{TopLevelCount: objectCount, Objects: objects},
+			Value: &lexer.BinaryObjectSequenceData{TopLevelCount: objectCount, Objects: objects},
 			Start: bosStart, End: bosEnd,
 		})
 		for i := nestedDepth - 1; i >= 0; i-- {
@@ -24195,7 +24195,7 @@ func FuzzParserMixedCompositeBOSErrorRollback(f *testing.F) {
 		bosEnd := lexer.Position{Offset: 1540, Line: 42, Column: 49}
 		tokens = append(tokens, lexer.Token{
 			Kind: lexer.BinaryObjectSequence, Text: "BOS",
-			Value: &lexer.BinaryObjectSequence{TopLevelCount: objectCount, Objects: objects},
+			Value: &lexer.BinaryObjectSequenceData{TopLevelCount: objectCount, Objects: objects},
 			Start: bosStart, End: bosEnd,
 		})
 		for i := len(wrappers) - 1; i >= 0; i-- {
@@ -24279,7 +24279,7 @@ func FuzzParserBOSOrdinaryTokenInterleaving(f *testing.F) {
 			end := lexer.Position{Offset: 110 + i*20, Line: 5 + i, Column: 13}
 			tokens = append(tokens, lexer.Token{
 				Kind: lexer.BinaryObjectSequence, Text: "BOS-valid",
-				Value: &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: []lexer.BinaryObject{{Type: 0}}},
+				Value: &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: []lexer.BinaryObject{{Type: 0}}},
 				Start: start, End: end,
 			})
 			ordinaryPosition := lexer.Position{Offset: 120 + i*20, Line: 5 + i, Column: 23}
@@ -24306,7 +24306,7 @@ func FuzzParserBOSOrdinaryTokenInterleaving(f *testing.F) {
 		failingBOSIndex := len(tokens)
 		tokens = append(tokens, lexer.Token{
 			Kind: lexer.BinaryObjectSequence, Text: "BOS-invalid",
-			Value: &lexer.BinaryObjectSequence{TopLevelCount: objectCount, Objects: objects},
+			Value: &lexer.BinaryObjectSequenceData{TopLevelCount: objectCount, Objects: objects},
 			Start: bosStart, End: bosEnd,
 		})
 		trailingPosition := lexer.Position{Offset: 600, Line: 21, Column: 1}
@@ -24405,7 +24405,7 @@ func FuzzParserCompositeDepthBoundaries(f *testing.F) {
 			bosPosition = lexer.Position{Offset: 500, Line: 30, Column: 7}
 			tokens = append(tokens, lexer.Token{
 				Kind: lexer.BinaryObjectSequence, Text: "BOS",
-				Value: &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: []lexer.BinaryObject{{Type: 0}}},
+				Value: &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: []lexer.BinaryObject{{Type: 0}}},
 				Start: bosPosition, End: lexer.Position{Offset: 510, Line: 30, Column: 17},
 			})
 		}
@@ -24504,7 +24504,7 @@ func FuzzParserDeepCompositeBOSLevels(f *testing.F) {
 			position := bosPosition(i)
 			tokens = append(tokens, lexer.Token{
 				Kind: lexer.BinaryObjectSequence, Text: fmt.Sprintf("BOS-level-%d", i),
-				Value: &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: []lexer.BinaryObject{{Type: 0}}},
+				Value: &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: []lexer.BinaryObject{{Type: 0}}},
 				Start: position, End: lexer.Position{Offset: position.Offset + 5, Line: position.Line, Column: position.Column + 5},
 			})
 		}
@@ -24524,7 +24524,7 @@ func FuzzParserDeepCompositeBOSLevels(f *testing.F) {
 			failingPosition = lexer.Position{Offset: 800, Line: 40, Column: 9}
 			tokens = append(tokens, lexer.Token{
 				Kind: lexer.BinaryObjectSequence, Text: "BOS-over-limit",
-				Value: &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: []lexer.BinaryObject{{Type: 0}}},
+				Value: &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: []lexer.BinaryObject{{Type: 0}}},
 				Start: failingPosition, End: lexer.Position{Offset: 810, Line: 40, Column: 19},
 			})
 		}
@@ -25602,7 +25602,7 @@ func FuzzParserBinarySequenceMixedTopLevel(f *testing.F) {
 			return input[i%len(input)]
 		}
 		pos := lexer.Position{Offset: 10, Line: 1, Column: 1}
-		binary := &lexer.BinaryObjectSequence{
+		binary := &lexer.BinaryObjectSequenceData{
 			TopLevelCount: 1,
 			Objects: []lexer.BinaryObject{
 				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
@@ -25676,7 +25676,7 @@ func FuzzParserBinarySequenceMalformedGraph(f *testing.F) {
 			want = "binary integer object has invalid payload"
 		}
 		pos := lexer.Position{Offset: 70, Line: 7, Column: 3}
-		seq := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: objects}
+		seq := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: objects}
 		p := New([]lexer.Token{
 			{Kind: lexer.Integer, Text: "8", Value: int64(8), Start: pos, End: pos},
 			{Kind: lexer.BinaryObjectSequence, Value: seq, Start: pos, End: pos},
@@ -25713,7 +25713,7 @@ func FuzzParserBinarySequenceSharedAndCyclicReferences(f *testing.F) {
 			return input[i%len(input)]
 		}
 		pos := lexer.Position{Offset: 80, Line: 8, Column: 1}
-		shared := &lexer.BinaryObjectSequence{
+		shared := &lexer.BinaryObjectSequenceData{
 			TopLevelCount: 2,
 			Objects: []lexer.BinaryObject{
 				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
@@ -25730,7 +25730,7 @@ func FuzzParserBinarySequenceSharedAndCyclicReferences(f *testing.F) {
 				t.Fatalf("shared node %d = %#v, want one referenced integer", i, program.Nodes[i])
 			}
 		}
-		cycle := &lexer.BinaryObjectSequence{
+		cycle := &lexer.BinaryObjectSequenceData{
 			TopLevelCount: 1,
 			Objects: []lexer.BinaryObject{{Type: 9, Value: lexer.BinaryArrayReference{Offset: 0, Length: 1}}},
 		}
@@ -25779,7 +25779,7 @@ func FuzzParserBinaryObjectPayloadMatrix(f *testing.F) {
 			{Type: 6, Length: 4, Value: "eval"},
 			{Type: 10},
 		}
-		seq := &lexer.BinaryObjectSequence{TopLevelCount: count, Objects: objects}
+		seq := &lexer.BinaryObjectSequenceData{TopLevelCount: count, Objects: objects}
 		pos := lexer.Position{Offset: 90, Line: 9, Column: 1}
 		program, err := New([]lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: seq, Start: pos, End: pos}, {Kind: lexer.EOF, Start: pos, End: pos}}).Parse()
 		if err != nil {
@@ -25839,7 +25839,7 @@ func FuzzParserBinaryTopLevelCountBoundaries(f *testing.F) {
 		for i := range objects {
 			objects[i] = lexer.BinaryObject{Type: 1, Value: int64(i)}
 		}
-		seq := &lexer.BinaryObjectSequence{TopLevelCount: topCount, Objects: objects}
+		seq := &lexer.BinaryObjectSequenceData{TopLevelCount: topCount, Objects: objects}
 		pos := lexer.Position{Offset: 100, Line: 10, Column: 1}
 		p := New([]lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: seq, Start: pos, End: pos}, {Kind: lexer.EOF, Start: pos, End: pos}})
 		program, err := p.Parse()
@@ -25890,7 +25890,7 @@ func FuzzParserBinaryNestedArrayDepthBoundary(f *testing.F) {
 			objects[i] = lexer.BinaryObject{Type: 9, Value: lexer.BinaryArrayReference{Offset: i + 1, Length: 1}}
 		}
 		objects[arrayCount] = lexer.BinaryObject{Type: 1, Value: int64(byteAt(2))}
-		seq := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: objects}
+		seq := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: objects}
 		pos := lexer.Position{Offset: 120, Line: 12, Column: 1}
 		p := NewWithMaxDepth([]lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: seq, Start: pos, End: pos}, {Kind: lexer.EOF, Start: pos, End: pos}}, maxDepth)
 		program, err := p.Parse()
@@ -25945,7 +25945,7 @@ func FuzzParserBinaryExecutableFlagMatrix(f *testing.F) {
 			{Type: 9, Executable: arrayExec, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}},
 			{Type: 1, Value: int64(byteAt(4))},
 		}
-		seq := &lexer.BinaryObjectSequence{TopLevelCount: 4, Objects: objects}
+		seq := &lexer.BinaryObjectSequenceData{TopLevelCount: 4, Objects: objects}
 		pos := lexer.Position{Offset: 140, Line: 14, Column: 1}
 		program, err := New([]lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: seq, Start: pos, End: pos}, {Kind: lexer.EOF, Start: pos, End: pos}}).Parse()
 		if err != nil || program == nil || len(program.Nodes) != 4 {
@@ -25970,7 +25970,7 @@ func FuzzParserBinaryExecutableFlagMatrix(f *testing.F) {
 			{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: uint32(byteAt(5)), Literal: byteAt(6)&1 != 0}},
 			{Type: 6, Executable: true, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: uint32(byteAt(7)), Literal: true}},
 		}
-		encodedSeq := &lexer.BinaryObjectSequence{TopLevelCount: 2, Objects: encodedObjects}
+		encodedSeq := &lexer.BinaryObjectSequenceData{TopLevelCount: 2, Objects: encodedObjects}
 		encodedProgram, encodedErr := New([]lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: encodedSeq, Start: pos, End: pos}, {Kind: lexer.EOF, Start: pos, End: pos}}).Parse()
 		if encodedErr != nil || encodedProgram == nil {
 			t.Fatalf("encoded-name Parse() = (%#v, %v)", encodedProgram, encodedErr)
@@ -26005,7 +26005,7 @@ func FuzzParserBinaryOverlappingArrayReferences(f *testing.F) {
 			{Type: 1, Value: b},
 			{Type: 1, Value: c},
 		}
-		seq := &lexer.BinaryObjectSequence{TopLevelCount: 2, Objects: objects}
+		seq := &lexer.BinaryObjectSequenceData{TopLevelCount: 2, Objects: objects}
 		pos := lexer.Position{Offset: 150, Line: 15, Column: 1}
 		program, err := New([]lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: seq, Start: pos, End: pos}, {Kind: lexer.EOF, Start: pos, End: pos}}).Parse()
 		if err != nil || program == nil || len(program.Nodes) != 2 {
@@ -26045,7 +26045,7 @@ func FuzzParserBinarySequenceEnvelopeMetadata(f *testing.F) {
 		tag := byteAt(1)
 		executable := byteAt(2)&1 != 0
 		totalSize := int(byteAt(3)) + 8
-		seq := &lexer.BinaryObjectSequence{
+		seq := &lexer.BinaryObjectSequenceData{
 			TokenType: tokenType, Tag: tag, TopLevelCount: 1,
 			Executable: executable, TotalSize: totalSize,
 			Objects: []lexer.BinaryObject{{Type: 9, Executable: executable, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}}, {Type: 1, Value: int64(byteAt(4))}},
@@ -26055,7 +26055,7 @@ func FuzzParserBinarySequenceEnvelopeMetadata(f *testing.F) {
 		if err != nil || program == nil || len(program.Nodes) != 1 {
 			t.Fatalf("metadata sequence Parse() = (%#v, %v)", program, err)
 		}
-		got, ok := program.Nodes[0].Token.Value.(*lexer.BinaryObjectSequence)
+		got, ok := program.Nodes[0].Token.Value.(*lexer.BinaryObjectSequenceData)
 		if !ok || got != seq {
 			t.Fatalf("binary token payload = %#v, want original sequence pointer", program.Nodes[0].Token.Value)
 		}
@@ -26399,7 +26399,7 @@ func FuzzParserLateMalformedBOSRollsBackProgramAndIsolatesState(f *testing.F) {
 			return input[i%len(input)]
 		}
 
-		validSequence := &lexer.BinaryObjectSequence{
+		validSequence := &lexer.BinaryObjectSequenceData{
 			TopLevelCount: 1,
 			Objects:       []lexer.BinaryObject{{Type: 1, Value: int64(byteAt(1))}},
 		}
@@ -26410,7 +26410,7 @@ func FuzzParserLateMalformedBOSRollsBackProgramAndIsolatesState(f *testing.F) {
 		malformedPos := lexer.Position{Offset: 30, Line: 4, Column: 1}
 		eofPos := lexer.Position{Offset: 31, Line: 4, Column: 2}
 
-		malformed := &lexer.BinaryObjectSequence{
+		malformed := &lexer.BinaryObjectSequenceData{
 			TopLevelCount: 1,
 			Objects:       []lexer.BinaryObject{{Type: 1, Value: int64(1)}},
 		}
@@ -26533,7 +26533,7 @@ func FuzzParserMixedASCIIBOSDepthAccounting(f *testing.F) {
 		}
 		integerValue := int64(byteAt(3))
 		objects[binaryArrayCount] = lexer.BinaryObject{Type: 1, Value: integerValue}
-		sequence := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: objects}
+		sequence := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: objects}
 
 		tokens := make([]lexer.Token, 0, asciiDepth*2+2)
 		positions := make([]lexer.Position, asciiDepth)
@@ -26667,7 +26667,7 @@ func FuzzParserBOSSharedReferencesInsideASCIIComposites(f *testing.F) {
 		closeTexts := []string{"]", "}", ">>"}
 		nodeKinds := []NodeKind{ArrayNode, ProcedureNode, DictionaryNode}
 
-		sharedSequence := &lexer.BinaryObjectSequence{
+		sharedSequence := &lexer.BinaryObjectSequenceData{
 			TopLevelCount: 2,
 			Objects: []lexer.BinaryObject{
 				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
@@ -26753,7 +26753,7 @@ func FuzzParserBOSSharedReferencesInsideASCIIComposites(f *testing.F) {
 				again, repeatedErr, depthErr)
 		}
 
-		cycle := &lexer.BinaryObjectSequence{
+		cycle := &lexer.BinaryObjectSequenceData{
 			TopLevelCount: 1,
 			Objects: []lexer.BinaryObject{{
 				Type: 9, Length: 1,
@@ -26806,7 +26806,7 @@ func FuzzParserInstancesIsolateSharedBOSGraphs(f *testing.F) {
 		}
 		value := int64(byteAt(0))
 		position := lexer.Position{Offset: 240, Line: 24, Column: 3}
-		sequence := &lexer.BinaryObjectSequence{
+		sequence := &lexer.BinaryObjectSequenceData{
 			TokenType: 128, Tag: uint32(byteAt(1)), TopLevelCount: 1,
 			Objects: []lexer.BinaryObject{
 				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
@@ -26821,10 +26821,10 @@ func FuzzParserInstancesIsolateSharedBOSGraphs(f *testing.F) {
 
 		first := New(tokens)
 		second := New(tokens)
-		firstGraph := first.tokens[0].Value.(*lexer.BinaryObjectSequence)
-		firstRepeatedGraph := first.tokens[1].Value.(*lexer.BinaryObjectSequence)
-		secondGraph := second.tokens[0].Value.(*lexer.BinaryObjectSequence)
-		secondRepeatedGraph := second.tokens[1].Value.(*lexer.BinaryObjectSequence)
+		firstGraph := first.tokens[0].Value.(*lexer.BinaryObjectSequenceData)
+		firstRepeatedGraph := first.tokens[1].Value.(*lexer.BinaryObjectSequenceData)
+		secondGraph := second.tokens[0].Value.(*lexer.BinaryObjectSequenceData)
+		secondRepeatedGraph := second.tokens[1].Value.(*lexer.BinaryObjectSequenceData)
 		if firstGraph != firstRepeatedGraph || secondGraph != secondRepeatedGraph {
 			t.Fatal("repeated roots lost shared sequence identity within a Parser snapshot")
 		}
@@ -26837,7 +26837,7 @@ func FuzzParserInstancesIsolateSharedBOSGraphs(f *testing.F) {
 			t.Fatalf("first Parse() = (%#v, %v), want two BOS roots", firstProgram, firstErr)
 		}
 		for i, root := range firstProgram.Nodes {
-			if root.Token.Value.(*lexer.BinaryObjectSequence) != firstGraph ||
+			if root.Token.Value.(*lexer.BinaryObjectSequenceData) != firstGraph ||
 				len(root.Children) != 1 || len(root.Children[0].Children) != 1 ||
 				root.Children[0].Children[0].Token.Value != value {
 				t.Fatalf("first root %d = %#v, want original shared graph value %d", i, root, value)
@@ -26853,14 +26853,14 @@ func FuzzParserInstancesIsolateSharedBOSGraphs(f *testing.F) {
 			t.Fatalf("second Parse() = (%#v, %v), want two isolated BOS roots", secondProgram, secondErr)
 		}
 		for i, root := range secondProgram.Nodes {
-			if root.Token.Value.(*lexer.BinaryObjectSequence) != secondGraph ||
+			if root.Token.Value.(*lexer.BinaryObjectSequenceData) != secondGraph ||
 				len(root.Children) != 1 || len(root.Children[0].Children) != 1 ||
 				root.Children[0].Children[0].Token.Value != value {
 				t.Fatalf("second root %d = %#v, want unmodified value %d", i, root, value)
 			}
 		}
 		fresh := New(tokens)
-		freshGraph := fresh.tokens[0].Value.(*lexer.BinaryObjectSequence)
+		freshGraph := fresh.tokens[0].Value.(*lexer.BinaryObjectSequenceData)
 		if freshGraph == firstGraph || freshGraph == secondGraph {
 			t.Fatal("fresh Parser reused another Parser's snapshot")
 		}
@@ -26869,7 +26869,7 @@ func FuzzParserInstancesIsolateSharedBOSGraphs(f *testing.F) {
 			t.Fatalf("fresh Parse() = (%#v, %v), want two roots", freshProgram, freshErr)
 		}
 		for i, root := range freshProgram.Nodes {
-			if root.Token.Value.(*lexer.BinaryObjectSequence) != freshGraph ||
+			if root.Token.Value.(*lexer.BinaryObjectSequenceData) != freshGraph ||
 				len(root.Children) != 1 || len(root.Children[0].Children) != 1 ||
 				root.Children[0].Children[0].Token.Value != value {
 				t.Fatalf("fresh root %d = %#v, want source value %d", i, root, value)
@@ -26881,7 +26881,7 @@ func FuzzParserInstancesIsolateSharedBOSGraphs(f *testing.F) {
 
 		// A malformed source graph must fail atomically in each independent
 		// Parser; one cached failure must not poison a newly constructed Parser.
-		malformed := &lexer.BinaryObjectSequence{
+		malformed := &lexer.BinaryObjectSequenceData{
 			TopLevelCount: 2,
 			Objects: []lexer.BinaryObject{
 				{Type: 1, Value: value},
@@ -26929,9 +26929,9 @@ func FuzzParserBOSGraphCloneRootPermutationInvariance(f *testing.F) {
 		if len(input) > 32 {
 			input = input[:32]
 		}
-		first := &lexer.BinaryObjectSequence{TokenType: 128, Tag: 51, Objects: make([]lexer.BinaryObject, 1)}
-		second := &lexer.BinaryObjectSequence{TokenType: 129, Tag: 52, Objects: make([]lexer.BinaryObject, 1)}
-		third := &lexer.BinaryObjectSequence{TokenType: 130, Tag: 53, Objects: make([]lexer.BinaryObject, 1)}
+		first := &lexer.BinaryObjectSequenceData{TokenType: 128, Tag: 51, Objects: make([]lexer.BinaryObject, 1)}
+		second := &lexer.BinaryObjectSequenceData{TokenType: 129, Tag: 52, Objects: make([]lexer.BinaryObject, 1)}
+		third := &lexer.BinaryObjectSequenceData{TokenType: 130, Tag: 53, Objects: make([]lexer.BinaryObject, 1)}
 		shared := []any{first, second}
 		nested := []any{shared, third}
 		thirdPayload := []any{first, nested}
@@ -26966,15 +26966,15 @@ func FuzzParserBOSGraphCloneRootPermutationInvariance(f *testing.F) {
 		if !ok || len(clonedShared) != 2 {
 			t.Fatalf("shared clone = %#v, want two-element []any", byKind[lexer.Null])
 		}
-		cloneFirst, ok := byKind[lexer.Boolean].(*lexer.BinaryObjectSequence)
+		cloneFirst, ok := byKind[lexer.Boolean].(*lexer.BinaryObjectSequenceData)
 		if !ok || cloneFirst == nil {
 			t.Fatalf("first clone = %#v, want BOS", byKind[lexer.Boolean])
 		}
-		cloneSecond, ok := byKind[lexer.Integer].(*lexer.BinaryObjectSequence)
+		cloneSecond, ok := byKind[lexer.Integer].(*lexer.BinaryObjectSequenceData)
 		if !ok || cloneSecond == nil {
 			t.Fatalf("second clone = %#v, want BOS", byKind[lexer.Integer])
 		}
-		cloneThird, ok := byKind[lexer.Real].(*lexer.BinaryObjectSequence)
+		cloneThird, ok := byKind[lexer.Real].(*lexer.BinaryObjectSequenceData)
 		if !ok || cloneThird == nil {
 			t.Fatalf("third clone = %#v, want BOS", byKind[lexer.Real])
 		}
@@ -27016,7 +27016,7 @@ func FuzzParserBOSGraphCloneRootPermutationInvariance(f *testing.F) {
 			otherByKind[token.Kind] = token.Value
 		}
 		otherShared := otherByKind[lexer.Null].([]any)
-		otherFirst := otherByKind[lexer.Boolean].(*lexer.BinaryObjectSequence)
+		otherFirst := otherByKind[lexer.Boolean].(*lexer.BinaryObjectSequenceData)
 		if otherShared[0] != otherFirst || otherFirst == cloneFirst {
 			t.Fatal("independent Parser did not preserve its own detached graph topology")
 		}
@@ -27061,8 +27061,8 @@ func FuzzParserOverlappingBOSObjectViewsPreserveCrossCycles(f *testing.F) {
 		// Both views overlap at backing indexes 2 and 3. Their capacities
 		// extend through the same backing array, exposing its capacity tail.
 		backing := make([]lexer.BinaryObject, 6)
-		first := &lexer.BinaryObjectSequence{TokenType: 128, Tag: uint32(byteAt(0)), Objects: backing[0:4:6]}
-		second := &lexer.BinaryObjectSequence{TokenType: 129, Tag: uint32(byteAt(1)), Objects: backing[2:5:6]}
+		first := &lexer.BinaryObjectSequenceData{TokenType: 128, Tag: uint32(byteAt(0)), Objects: backing[0:4:6]}
+		second := &lexer.BinaryObjectSequenceData{TokenType: 129, Tag: uint32(byteAt(1)), Objects: backing[2:5:6]}
 		payload := []byte{byteAt(2), byteAt(3), byteAt(4), byteAt(5), byteAt(6), byteAt(7), byteAt(8), byteAt(9)}
 		byteViewA := payload[0:5:8]
 		byteViewB := payload[2:7:8]
@@ -27085,15 +27085,15 @@ func FuzzParserOverlappingBOSObjectViewsPreserveCrossCycles(f *testing.F) {
 			tokens[0], tokens[1] = roots[1], roots[0]
 		}
 
-		verify := func(label string, parser *Parser) (*lexer.BinaryObjectSequence, *lexer.BinaryObjectSequence, []any, []byte, []byte) {
+		verify := func(label string, parser *Parser) (*lexer.BinaryObjectSequenceData, *lexer.BinaryObjectSequenceData, []any, []byte, []byte) {
 			t.Helper()
-			var cloneFirst, cloneSecond *lexer.BinaryObjectSequence
+			var cloneFirst, cloneSecond *lexer.BinaryObjectSequenceData
 			for _, token := range parser.tokens {
 				switch token.Kind {
 				case lexer.Null:
-					cloneFirst, _ = token.Value.(*lexer.BinaryObjectSequence)
+					cloneFirst, _ = token.Value.(*lexer.BinaryObjectSequenceData)
 				case lexer.Boolean:
-					cloneSecond, _ = token.Value.(*lexer.BinaryObjectSequence)
+					cloneSecond, _ = token.Value.(*lexer.BinaryObjectSequenceData)
 				}
 			}
 			if cloneFirst == nil || cloneSecond == nil {
@@ -27191,9 +27191,9 @@ func FuzzParserZeroLengthBOSViewBridgesTransitiveCycle(f *testing.F) {
 		}
 
 		backing := make([]lexer.BinaryObject, 6)
-		a := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[0:1:3]}
-		bridge := &lexer.BinaryObjectSequence{TopLevelCount: 0, Objects: backing[2:2:5]}
-		c := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[4:5:6]}
+		a := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[0:1:3]}
+		bridge := &lexer.BinaryObjectSequenceData{TopLevelCount: 0, Objects: backing[2:2:5]}
+		c := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[4:5:6]}
 		payload := []byte{byteAt(0), byteAt(1), byteAt(2), byteAt(3), byteAt(4), byteAt(5)}
 		byteA := payload[0:3:6]
 		byteB := payload[2:5:6]
@@ -27221,7 +27221,7 @@ func FuzzParserZeroLengthBOSViewBridgesTransitiveCycle(f *testing.F) {
 		tokens := []lexer.Token{roots[order[0]], roots[order[1]], roots[order[2]]}
 
 		type snapshot struct {
-			a, bridge, c *lexer.BinaryObjectSequence
+			a, bridge, c *lexer.BinaryObjectSequenceData
 			shared       []any
 			byteA, byteB []byte
 		}
@@ -27231,11 +27231,11 @@ func FuzzParserZeroLengthBOSViewBridgesTransitiveCycle(f *testing.F) {
 			for _, token := range p.tokens {
 				switch token.Kind {
 				case lexer.Null:
-					got.a, _ = token.Value.(*lexer.BinaryObjectSequence)
+					got.a, _ = token.Value.(*lexer.BinaryObjectSequenceData)
 				case lexer.Boolean:
-					got.bridge, _ = token.Value.(*lexer.BinaryObjectSequence)
+					got.bridge, _ = token.Value.(*lexer.BinaryObjectSequenceData)
 				case lexer.Integer:
-					got.c, _ = token.Value.(*lexer.BinaryObjectSequence)
+					got.c, _ = token.Value.(*lexer.BinaryObjectSequenceData)
 				}
 			}
 			if got.a == nil || got.bridge == nil || got.c == nil {
@@ -27344,10 +27344,10 @@ func FuzzParserMultipleZeroLengthBOSViewsBridgeTransitiveChain(f *testing.F) {
 		}
 
 		backing := make([]lexer.BinaryObject, 5)
-		a := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[0:1:3]}
-		bridge1 := &lexer.BinaryObjectSequence{TopLevelCount: 0, Objects: backing[2:2:4]}
-		bridge2 := &lexer.BinaryObjectSequence{TopLevelCount: 0, Objects: backing[3:3:5]}
-		c := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[4:5:5]}
+		a := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[0:1:3]}
+		bridge1 := &lexer.BinaryObjectSequenceData{TopLevelCount: 0, Objects: backing[2:2:4]}
+		bridge2 := &lexer.BinaryObjectSequenceData{TopLevelCount: 0, Objects: backing[3:3:5]}
+		c := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[4:5:5]}
 		backing[0] = lexer.BinaryObject{Type: 1, Value: bridge1}
 		backing[1] = lexer.BinaryObject{Type: 1, Value: int64(byteAt(1))}
 		backing[2] = lexer.BinaryObject{Type: 1, Value: bridge2}
@@ -27375,7 +27375,7 @@ func FuzzParserMultipleZeroLengthBOSViewsBridgeTransitiveChain(f *testing.F) {
 		}
 
 		type snapshot struct {
-			a, bridge1, bridge2, c *lexer.BinaryObjectSequence
+			a, bridge1, bridge2, c *lexer.BinaryObjectSequenceData
 		}
 		verify := func(label string, p *Parser) snapshot {
 			t.Helper()
@@ -27383,13 +27383,13 @@ func FuzzParserMultipleZeroLengthBOSViewsBridgeTransitiveChain(f *testing.F) {
 			for _, token := range p.tokens {
 				switch token.Kind {
 				case lexer.Null:
-					got.a, _ = token.Value.(*lexer.BinaryObjectSequence)
+					got.a, _ = token.Value.(*lexer.BinaryObjectSequenceData)
 				case lexer.Boolean:
-					got.bridge1, _ = token.Value.(*lexer.BinaryObjectSequence)
+					got.bridge1, _ = token.Value.(*lexer.BinaryObjectSequenceData)
 				case lexer.Integer:
-					got.bridge2, _ = token.Value.(*lexer.BinaryObjectSequence)
+					got.bridge2, _ = token.Value.(*lexer.BinaryObjectSequenceData)
 				case lexer.Real:
-					got.c, _ = token.Value.(*lexer.BinaryObjectSequence)
+					got.c, _ = token.Value.(*lexer.BinaryObjectSequenceData)
 				}
 			}
 			if got.a == nil || got.bridge1 == nil || got.bridge2 == nil || got.c == nil {
@@ -27473,10 +27473,10 @@ func FuzzParserSameStartBOSViewsPreserveEmptyHeadersAndAliases(f *testing.F) {
 		}
 
 		backing := make([]lexer.BinaryObject, 4)
-		root := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[0:1:4]}
-		wideEmpty := &lexer.BinaryObjectSequence{TopLevelCount: 0, Objects: backing[1:1:4]}
-		narrowEmpty := &lexer.BinaryObjectSequence{TopLevelCount: 0, Objects: backing[1:1:3]}
-		populated := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[1:2:4]}
+		root := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[0:1:4]}
+		wideEmpty := &lexer.BinaryObjectSequenceData{TopLevelCount: 0, Objects: backing[1:1:4]}
+		narrowEmpty := &lexer.BinaryObjectSequenceData{TopLevelCount: 0, Objects: backing[1:1:3]}
+		populated := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[1:2:4]}
 		backing[0] = lexer.BinaryObject{Type: 1, Value: wideEmpty}
 		backing[1] = lexer.BinaryObject{Type: 1, Value: narrowEmpty}
 		backing[2] = lexer.BinaryObject{Type: 1, Value: populated}
@@ -27503,7 +27503,7 @@ func FuzzParserSameStartBOSViewsPreserveEmptyHeadersAndAliases(f *testing.F) {
 		}
 
 		type snapshot struct {
-			root, wideEmpty, narrowEmpty, populated *lexer.BinaryObjectSequence
+			root, wideEmpty, narrowEmpty, populated *lexer.BinaryObjectSequenceData
 		}
 		verify := func(label string, p *Parser) snapshot {
 			t.Helper()
@@ -27511,13 +27511,13 @@ func FuzzParserSameStartBOSViewsPreserveEmptyHeadersAndAliases(f *testing.F) {
 			for _, token := range p.tokens {
 				switch token.Kind {
 				case lexer.Null:
-					got.root, _ = token.Value.(*lexer.BinaryObjectSequence)
+					got.root, _ = token.Value.(*lexer.BinaryObjectSequenceData)
 				case lexer.Boolean:
-					got.wideEmpty, _ = token.Value.(*lexer.BinaryObjectSequence)
+					got.wideEmpty, _ = token.Value.(*lexer.BinaryObjectSequenceData)
 				case lexer.Integer:
-					got.narrowEmpty, _ = token.Value.(*lexer.BinaryObjectSequence)
+					got.narrowEmpty, _ = token.Value.(*lexer.BinaryObjectSequenceData)
 				case lexer.Real:
-					got.populated, _ = token.Value.(*lexer.BinaryObjectSequence)
+					got.populated, _ = token.Value.(*lexer.BinaryObjectSequenceData)
 				}
 			}
 			if got.root == nil || got.wideEmpty == nil || got.narrowEmpty == nil || got.populated == nil {
@@ -27588,7 +27588,7 @@ func FuzzParserSameStartBOSViewsPreserveEmptyHeadersAndAliases(f *testing.F) {
 func TestCloneTokenValuePreservesCrossTypeAnyBOSCycles(t *testing.T) {
 	rootBacking := make([]any, 4)
 	root := rootBacking[:2:4]
-	sequence := &lexer.BinaryObjectSequence{
+	sequence := &lexer.BinaryObjectSequenceData{
 		TokenType:      129,
 		TopLevelCount:  1,
 		Objects:        make([]lexer.BinaryObject, 1, 2),
@@ -27600,11 +27600,11 @@ func TestCloneTokenValuePreservesCrossTypeAnyBOSCycles(t *testing.T) {
 
 	first := cloneTokenValue(root).([]any)
 	second := cloneTokenValue(root).([]any)
-	firstSequence, ok := first[0].(*lexer.BinaryObjectSequence)
+	firstSequence, ok := first[0].(*lexer.BinaryObjectSequenceData)
 	if !ok || firstSequence == sequence {
 		t.Fatalf("first cloned sequence = %#v; want detached BOS sequence", first[0])
 	}
-	secondSequence, ok := second[0].(*lexer.BinaryObjectSequence)
+	secondSequence, ok := second[0].(*lexer.BinaryObjectSequenceData)
 	if !ok || secondSequence == sequence {
 		t.Fatalf("second cloned sequence = %#v; want detached BOS sequence", second[0])
 	}
@@ -27666,11 +27666,11 @@ func TestCloneTokenValuePreservesCrossTypeAnyBOSCycles(t *testing.T) {
 // cloned child identity, including child self-cycles and BOS back-references.
 func TestCloneTokenValueReusesSharedAnySubgraphAcrossBOSSequences(t *testing.T) {
 	shared := make([]any, 3)
-	firstSequence := &lexer.BinaryObjectSequence{
+	firstSequence := &lexer.BinaryObjectSequenceData{
 		TokenType: 129, TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{{Type: 1, Value: shared}},
 	}
-	secondSequence := &lexer.BinaryObjectSequence{
+	secondSequence := &lexer.BinaryObjectSequenceData{
 		TokenType: 129, TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{{Type: 1, Value: shared}},
 	}
@@ -27679,16 +27679,16 @@ func TestCloneTokenValueReusesSharedAnySubgraphAcrossBOSSequences(t *testing.T) 
 	shared[2] = shared
 	root := []any{firstSequence, secondSequence}
 
-	cloneGraph := func() ([]any, *lexer.BinaryObjectSequence, *lexer.BinaryObjectSequence, []any) {
+	cloneGraph := func() ([]any, *lexer.BinaryObjectSequenceData, *lexer.BinaryObjectSequenceData, []any) {
 		clonedRoot, ok := cloneTokenValue(root).([]any)
 		if !ok || len(clonedRoot) != 2 {
 			t.Fatalf("cloned root = %#v, want two-element []any", clonedRoot)
 		}
-		clonedFirst, ok := clonedRoot[0].(*lexer.BinaryObjectSequence)
+		clonedFirst, ok := clonedRoot[0].(*lexer.BinaryObjectSequenceData)
 		if !ok || clonedFirst == firstSequence {
 			t.Fatalf("first BOS clone = %#v, want detached sequence", clonedRoot[0])
 		}
-		clonedSecond, ok := clonedRoot[1].(*lexer.BinaryObjectSequence)
+		clonedSecond, ok := clonedRoot[1].(*lexer.BinaryObjectSequenceData)
 		if !ok || clonedSecond == secondSequence {
 			t.Fatalf("second BOS clone = %#v, want detached sequence", clonedRoot[1])
 		}
@@ -27747,7 +27747,7 @@ func TestCloneTokenValuePreservesNestedBOSAnyGraphWithOverlappingByteViews(t *te
 	left := backing[1:3:5]
 	right := backing[2:4:4]
 	child := make([]any, 3)
-	sequence := &lexer.BinaryObjectSequence{
+	sequence := &lexer.BinaryObjectSequenceData{
 		TokenType: 129, TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{{Type: 1, Value: child}},
 	}
@@ -27756,9 +27756,9 @@ func TestCloneTokenValuePreservesNestedBOSAnyGraphWithOverlappingByteViews(t *te
 	child[2] = sequence
 	root := []any{sequence, child}
 
-	cloneGraph := func() ([]any, *lexer.BinaryObjectSequence, []any, []byte, []byte) {
+	cloneGraph := func() ([]any, *lexer.BinaryObjectSequenceData, []any, []byte, []byte) {
 		clonedRoot := cloneTokenValue(root).([]any)
-		clonedSequence, ok := clonedRoot[0].(*lexer.BinaryObjectSequence)
+		clonedSequence, ok := clonedRoot[0].(*lexer.BinaryObjectSequenceData)
 		if !ok || clonedSequence == sequence {
 			t.Fatalf("cloned BOS = %#v, want detached sequence", clonedRoot[0])
 		}
@@ -27830,13 +27830,13 @@ func TestNewPreservesMultiRootBOSOverlapAcrossTraversalOrders(t *testing.T) {
 	leftBytes := byteBacking[0:3:5]
 	rightBytes := byteBacking[2:4:4]
 
-	first := &lexer.BinaryObjectSequence{
+	first := &lexer.BinaryObjectSequenceData{
 		TokenType: 129, TopLevelCount: 1, Objects: objectBacking[0:2:4],
 	}
-	middle := &lexer.BinaryObjectSequence{
+	middle := &lexer.BinaryObjectSequenceData{
 		TokenType: 129, TopLevelCount: 1, Objects: objectBacking[1:3:3],
 	}
-	last := &lexer.BinaryObjectSequence{
+	last := &lexer.BinaryObjectSequenceData{
 		TokenType: 129, TopLevelCount: 1, Objects: objectBacking[2:4:4],
 	}
 	shared := []any{first, middle, last, leftBytes, rightBytes}
@@ -27849,7 +27849,7 @@ func TestNewPreservesMultiRootBOSOverlapAcrossTraversalOrders(t *testing.T) {
 		{0, 1, 2}, {0, 2, 1}, {1, 0, 2},
 		{1, 2, 0}, {2, 0, 1}, {2, 1, 0},
 	}
-	sources := [3]*lexer.BinaryObjectSequence{first, middle, last}
+	sources := [3]*lexer.BinaryObjectSequenceData{first, middle, last}
 
 	for _, order := range permutations {
 		tokens := make([]lexer.Token, len(order))
@@ -27858,9 +27858,9 @@ func TestNewPreservesMultiRootBOSOverlapAcrossTraversalOrders(t *testing.T) {
 		}
 		p := New(tokens)
 
-		var clones [3]*lexer.BinaryObjectSequence
+		var clones [3]*lexer.BinaryObjectSequenceData
 		for i, token := range p.tokens {
-			sequence, ok := token.Value.(*lexer.BinaryObjectSequence)
+			sequence, ok := token.Value.(*lexer.BinaryObjectSequenceData)
 			if !ok || sequence == sources[order[i]] {
 				t.Fatalf("order %v token %d clone = %#v, want detached BOS", order, i, token.Value)
 			}
@@ -27938,9 +27938,9 @@ func TestNewPreservesCrossOverlappingBOSTablesAndAnyViews(t *testing.T) {
 	leftAny := anyBacking[0:3:4]
 	rightAny := anyBacking[1:4:4]
 
-	first := &lexer.BinaryObjectSequence{TokenType: 129, TopLevelCount: 1, Objects: objectBacking[0:2:4]}
-	middle := &lexer.BinaryObjectSequence{TokenType: 129, TopLevelCount: 1, Objects: objectBacking[1:3:3]}
-	last := &lexer.BinaryObjectSequence{TokenType: 129, TopLevelCount: 1, Objects: objectBacking[2:4:4]}
+	first := &lexer.BinaryObjectSequenceData{TokenType: 129, TopLevelCount: 1, Objects: objectBacking[0:2:4]}
+	middle := &lexer.BinaryObjectSequenceData{TokenType: 129, TopLevelCount: 1, Objects: objectBacking[1:3:3]}
+	last := &lexer.BinaryObjectSequenceData{TokenType: 129, TopLevelCount: 1, Objects: objectBacking[2:4:4]}
 
 	leftAny[0] = first
 	leftAny[1] = "shared-slot"
@@ -27955,7 +27955,7 @@ func TestNewPreservesCrossOverlappingBOSTablesAndAnyViews(t *testing.T) {
 		{0, 1, 2}, {0, 2, 1}, {1, 0, 2},
 		{1, 2, 0}, {2, 0, 1}, {2, 1, 0},
 	}
-	sources := [3]*lexer.BinaryObjectSequence{first, middle, last}
+	sources := [3]*lexer.BinaryObjectSequenceData{first, middle, last}
 
 	for _, order := range permutations {
 		tokens := make([]lexer.Token, len(order))
@@ -27963,9 +27963,9 @@ func TestNewPreservesCrossOverlappingBOSTablesAndAnyViews(t *testing.T) {
 			tokens[i] = lexer.Token{Kind: lexer.BinaryObjectSequence, Value: sources[index]}
 		}
 		p := New(tokens)
-		var clones [3]*lexer.BinaryObjectSequence
+		var clones [3]*lexer.BinaryObjectSequenceData
 		for i, token := range p.tokens {
-			clones[order[i]], _ = token.Value.(*lexer.BinaryObjectSequence)
+			clones[order[i]], _ = token.Value.(*lexer.BinaryObjectSequenceData)
 			if clones[order[i]] == nil || clones[order[i]] == sources[order[i]] {
 				t.Fatalf("order %v root %d was not detached", order, order[i])
 			}
@@ -28032,14 +28032,14 @@ func TestNewPreservesZeroLengthAnyViewsInsideCyclicBOSGraphs(t *testing.T) {
 	populatedAtMiddle := backing[1:3:3]
 	fullView := backing[0:4:4]
 
-	first := &lexer.BinaryObjectSequence{
+	first := &lexer.BinaryObjectSequenceData{
 		TokenType: 129, TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{
 			{Type: 1, Value: emptyAtStart},
 			{Type: 1, Value: emptyAtMiddle},
 		},
 	}
-	second := &lexer.BinaryObjectSequence{
+	second := &lexer.BinaryObjectSequenceData{
 		TokenType: 129, TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{
 			{Type: 1, Value: populatedAtMiddle},
@@ -28054,9 +28054,9 @@ func TestNewPreservesZeroLengthAnyViewsInsideCyclicBOSGraphs(t *testing.T) {
 	}
 	for _, order := range [][2]int{{0, 1}, {1, 0}} {
 		p := New([]lexer.Token{sourceTokens[order[0]], sourceTokens[order[1]]})
-		var clones [2]*lexer.BinaryObjectSequence
+		var clones [2]*lexer.BinaryObjectSequenceData
 		for i, token := range p.tokens {
-			clones[order[i]], _ = token.Value.(*lexer.BinaryObjectSequence)
+			clones[order[i]], _ = token.Value.(*lexer.BinaryObjectSequenceData)
 		}
 		a, b := clones[0], clones[1]
 		if a == nil || b == nil || a == first || b == second {
@@ -28104,7 +28104,7 @@ func TestNewPreservesZeroLengthAnyViewsInsideCyclicBOSGraphs(t *testing.T) {
 
 		// A second Parser must receive a separate detached backing region.
 		other := New(sourceTokens)
-		otherSecond := other.tokens[1].Value.(*lexer.BinaryObjectSequence)
+		otherSecond := other.tokens[1].Value.(*lexer.BinaryObjectSequenceData)
 		otherFull := otherSecond.Objects[1].Value.([]any)
 		if &otherFull[0] == &fullClone[0] || otherFull[0] != other.tokens[0].Value {
 			t.Fatalf("order %v independent Parser snapshot shares or misresolves graph storage", order)
@@ -28123,10 +28123,10 @@ func TestNewPreservesZeroLengthAnyViewsInsideCyclicBOSGraphs(t *testing.T) {
 func TestNewPreservesNilnessOfZeroCapacityPayloads(t *testing.T) {
 	emptyAny := make([]any, 0)
 	emptyBytes := make([]byte, 0)
-	root := &lexer.BinaryObjectSequence{TokenType: 129, TopLevelCount: 1}
-	cycle := &lexer.BinaryObjectSequence{TokenType: 129, TopLevelCount: 1}
-	nilTable := &lexer.BinaryObjectSequence{TokenType: 129, TopLevelCount: 1, Objects: nil}
-	emptyTable := &lexer.BinaryObjectSequence{
+	root := &lexer.BinaryObjectSequenceData{TokenType: 129, TopLevelCount: 1}
+	cycle := &lexer.BinaryObjectSequenceData{TokenType: 129, TopLevelCount: 1}
+	nilTable := &lexer.BinaryObjectSequenceData{TokenType: 129, TopLevelCount: 1, Objects: nil}
+	emptyTable := &lexer.BinaryObjectSequenceData{
 		TokenType: 129, TopLevelCount: 1, Objects: make([]lexer.BinaryObject, 0),
 	}
 	root.Objects = []lexer.BinaryObject{{
@@ -28139,7 +28139,7 @@ func TestNewPreservesNilnessOfZeroCapacityPayloads(t *testing.T) {
 	}}
 	cycle.Objects = []lexer.BinaryObject{{Type: 1, Value: root}}
 
-	roots := []*lexer.BinaryObjectSequence{root, cycle, nilTable, emptyTable}
+	roots := []*lexer.BinaryObjectSequenceData{root, cycle, nilTable, emptyTable}
 	permutations := [][4]int{
 		{0, 1, 2, 3}, {0, 1, 3, 2},
 		{1, 0, 2, 3}, {1, 0, 3, 2},
@@ -28151,9 +28151,9 @@ func TestNewPreservesNilnessOfZeroCapacityPayloads(t *testing.T) {
 			tokens[i] = lexer.Token{Kind: lexer.BinaryObjectSequence, Value: roots[index]}
 		}
 		p := New(tokens)
-		var clones [4]*lexer.BinaryObjectSequence
+		var clones [4]*lexer.BinaryObjectSequenceData
 		for i, token := range p.tokens {
-			clones[order[i]], _ = token.Value.(*lexer.BinaryObjectSequence)
+			clones[order[i]], _ = token.Value.(*lexer.BinaryObjectSequenceData)
 		}
 		clonedRoot, clonedCycle := clones[0], clones[1]
 		clonedNilTable, clonedEmptyTable := clones[2], clones[3]
@@ -28196,7 +28196,7 @@ func TestNewPreservesNilnessOfZeroCapacityPayloads(t *testing.T) {
 		}
 
 		other := New(tokens)
-		otherRoot := other.tokens[indexOfRoot(order)].Value.(*lexer.BinaryObjectSequence)
+		otherRoot := other.tokens[indexOfRoot(order)].Value.(*lexer.BinaryObjectSequenceData)
 		otherValues := otherRoot.Objects[0].Value.([]any)
 		if otherRoot == clonedRoot || otherValues[6] == clonedCycle {
 			t.Fatalf("order %v independent Parser shares cloned graph", order)
@@ -28218,9 +28218,9 @@ func indexOfRoot(order [4]int) int {
 // appending to cloned empty payloads is isolated and repeated roots share one
 // cloned BinaryObjectSequence identity within a Parser snapshot.
 func TestNewAppendIsolationForEmptyPayloadsAndRepeatedBOSRoots(t *testing.T) {
-	root := &lexer.BinaryObjectSequence{TokenType: 129, TopLevelCount: 1}
-	cycle := &lexer.BinaryObjectSequence{TokenType: 129, TopLevelCount: 1}
-	emptyTable := &lexer.BinaryObjectSequence{
+	root := &lexer.BinaryObjectSequenceData{TokenType: 129, TopLevelCount: 1}
+	cycle := &lexer.BinaryObjectSequenceData{TokenType: 129, TopLevelCount: 1}
+	emptyTable := &lexer.BinaryObjectSequenceData{
 		TokenType: 129, TopLevelCount: 1, Objects: make([]lexer.BinaryObject, 0),
 	}
 	emptyAny := make([]any, 0)
@@ -28231,7 +28231,7 @@ func TestNewAppendIsolationForEmptyPayloadsAndRepeatedBOSRoots(t *testing.T) {
 	}}
 	cycle.Objects = []lexer.BinaryObject{{Type: 1, Value: root}}
 
-	tokenOrders := [][]*lexer.BinaryObjectSequence{
+	tokenOrders := [][]*lexer.BinaryObjectSequenceData{
 		{root, cycle, root, emptyTable},
 		{emptyTable, root, cycle, root},
 	}
@@ -28243,16 +28243,16 @@ func TestNewAppendIsolationForEmptyPayloadsAndRepeatedBOSRoots(t *testing.T) {
 		p := New(tokens)
 		other := New(tokens)
 
-		clonedRoots := make([]*lexer.BinaryObjectSequence, len(sources))
-		otherRoots := make([]*lexer.BinaryObjectSequence, len(sources))
+		clonedRoots := make([]*lexer.BinaryObjectSequenceData, len(sources))
+		otherRoots := make([]*lexer.BinaryObjectSequenceData, len(sources))
 		for i := range sources {
-			clonedRoots[i], _ = p.tokens[i].Value.(*lexer.BinaryObjectSequence)
-			otherRoots[i], _ = other.tokens[i].Value.(*lexer.BinaryObjectSequence)
+			clonedRoots[i], _ = p.tokens[i].Value.(*lexer.BinaryObjectSequenceData)
+			otherRoots[i], _ = other.tokens[i].Value.(*lexer.BinaryObjectSequenceData)
 			if clonedRoots[i] == nil || clonedRoots[i] == sources[i] {
 				t.Fatalf("source order %p: token %d was not detached", sources[0], i)
 			}
 		}
-		var clonedRoot, clonedCycle, clonedEmptyTable *lexer.BinaryObjectSequence
+		var clonedRoot, clonedCycle, clonedEmptyTable *lexer.BinaryObjectSequenceData
 		for i, source := range sources {
 			switch source {
 			case root:
@@ -28414,7 +28414,7 @@ func TestParserRejectsNonFiniteRealPayloads(t *testing.T) {
 		})
 		t.Run("BOS real/"+tt.name, func(t *testing.T) {
 			position := lexer.Position{Offset: 11, Line: 3, Column: 2}
-			sequence := &lexer.BinaryObjectSequence{
+			sequence := &lexer.BinaryObjectSequenceData{
 				TopLevelCount: 1,
 				Objects:       []lexer.BinaryObject{{Type: 2, Value: tt.value}},
 			}
@@ -28461,7 +28461,7 @@ func TestParserRejectsNonFiniteRealPayloads(t *testing.T) {
 				token lexer.Token
 			}{
 				{name: "ASCII", token: lexer.Token{Kind: lexer.Real, Value: value}},
-				{name: "BOS", token: lexer.Token{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: []lexer.BinaryObject{{Type: 2, Value: value}}}}},
+				{name: "BOS", token: lexer.Token{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: []lexer.BinaryObject{{Type: 2, Value: value}}}}},
 				{name: "homogeneous", token: lexer.Token{Kind: lexer.HomogeneousNumberArray, Value: []any{value}}},
 			}
 			for _, test := range cases {
@@ -30452,7 +30452,7 @@ func TestParseCachesTopLevelBOSFailureAfterMultipleRoots(t *testing.T) {
 func TestParseCachesMissingEOFAfterValidBOS(t *testing.T) {
 	start := lexer.Position{Offset: 12, Line: 2, Column: 1}
 	end := lexer.Position{Offset: 24, Line: 2, Column: 13}
-	sequence := &lexer.BinaryObjectSequence{
+	sequence := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{{Type: 1, Value: int64(42)}},
 	}
@@ -30577,8 +30577,8 @@ func TestParseSourceWithSystemNameResolverHandlesBOSHitAndMiss(t *testing.T) {
 func TestTopLevelBOSRootsPreserveResolverSourceOrder(t *testing.T) {
 	pos1 := lexer.Position{Offset: 10, Line: 2, Column: 1}
 	pos2 := lexer.Position{Offset: 30, Line: 4, Column: 1}
-	sequence := func(index uint32, literal bool) *lexer.BinaryObjectSequence {
-		return &lexer.BinaryObjectSequence{
+	sequence := func(index uint32, literal bool) *lexer.BinaryObjectSequenceData {
+		return &lexer.BinaryObjectSequenceData{
 			TopLevelCount: 1,
 			Objects: []lexer.BinaryObject{{
 				Type: 3, Length: ^uint16(0), Executable: !literal,
@@ -30642,14 +30642,14 @@ func TestTopLevelBOSRootsPreserveResolverSourceOrder(t *testing.T) {
 func TestTopLevelBOSFailureCachesErrorAfterEarlierRoot(t *testing.T) {
 	firstPos := lexer.Position{Offset: 12, Line: 2, Column: 3}
 	secondPos := lexer.Position{Offset: 36, Line: 4, Column: 7}
-	first := &lexer.BinaryObjectSequence{
+	first := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{{
 			Type: 3, Length: ^uint16(0), Executable: true,
 			Value: lexer.EncodedSystemName{Index: 901},
 		}},
 	}
-	second := &lexer.BinaryObjectSequence{
+	second := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
@@ -30703,7 +30703,7 @@ func TestTopLevelBOSFailureCachesErrorAfterEarlierRoot(t *testing.T) {
 // top-level tokens sharing one BOS sequence materialize separate AST roots
 // and resolve the same encoded system-name reference independently.
 func TestParseSharedBOSSequenceRootsResolveIndependently(t *testing.T) {
-	sequence := &lexer.BinaryObjectSequence{
+	sequence := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{{
 			Type: 3, Length: ^uint16(0), Executable: true,
@@ -30765,7 +30765,7 @@ func TestParseSharedBOSSequenceRootsResolveIndependently(t *testing.T) {
 func TestParseSharedCyclicBOSRootsPreserveResolverTraversalOrder(t *testing.T) {
 	const firstName uint32 = 931
 	const secondName uint32 = 932
-	sequence := &lexer.BinaryObjectSequence{
+	sequence := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 2,
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 2, Length: 2}},
@@ -31029,13 +31029,13 @@ func TestDictionaryBOSOperandsResolveInSourceOrder(t *testing.T) {
 	keyPos := lexer.Position{Offset: 2, Line: 1, Column: 3}
 	valuePos := lexer.Position{Offset: 14, Line: 1, Column: 15}
 	endPos := lexer.Position{Offset: 26, Line: 1, Column: 27}
-	keySequence := &lexer.BinaryObjectSequence{
+	keySequence := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{
 			{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: keyIndex}, Executable: true},
 		},
 	}
-	valueSequence := &lexer.BinaryObjectSequence{
+	valueSequence := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{
 			{Type: 6, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: valueIndex}},
@@ -31105,14 +31105,14 @@ func TestDictionaryLateMalformedBOSRollsBackAndCachesResolverSideEffects(t *test
 	failingBOSPos := lexer.Position{Offset: 15, Line: 2, Column: 1}
 	endPos := lexer.Position{Offset: 27, Line: 3, Column: 1}
 	const systemNameIndex uint32 = 8941
-	firstSequence := &lexer.BinaryObjectSequence{
+	firstSequence := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{{
 			Type: 3, Length: ^uint16(0), Executable: true,
 			Value: lexer.EncodedSystemName{Index: systemNameIndex},
 		}},
 	}
-	malformedSequence := &lexer.BinaryObjectSequence{
+	malformedSequence := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{{Type: 99}},
 	}
@@ -31173,7 +31173,7 @@ func TestDictionaryEOFAfterNestedBOSResolutionRollsBackAndCachesError(t *testing
 	arrayEndPos := lexer.Position{Offset: 17, Line: 2, Column: 1}
 	eofPos := lexer.Position{Offset: 18, Line: 2, Column: 2}
 	const systemNameIndex uint32 = 8951
-	sequence := &lexer.BinaryObjectSequence{
+	sequence := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{{
 			Type: 3, Length: ^uint16(0), Executable: true,
@@ -31540,12 +31540,12 @@ func TestParseBinaryObjectSequenceValidatesOptionalEnvelopeMetadata(t *testing.T
 	position := lexer.Position{Offset: 3, Line: 1, Column: 4}
 	tests := []struct {
 		name string
-		seq  *lexer.BinaryObjectSequence
+		seq  *lexer.BinaryObjectSequenceData
 		want string
 	}{
 		{
 			name: "unsupported token type",
-			seq: &lexer.BinaryObjectSequence{
+			seq: &lexer.BinaryObjectSequenceData{
 				TokenType: 127, TopLevelCount: 1,
 				Objects: []lexer.BinaryObject{{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: 1}}},
 			},
@@ -31553,7 +31553,7 @@ func TestParseBinaryObjectSequenceValidatesOptionalEnvelopeMetadata(t *testing.T
 		},
 		{
 			name: "total size cannot contain records",
-			seq: &lexer.BinaryObjectSequence{
+			seq: &lexer.BinaryObjectSequenceData{
 				TokenType: 128, TotalSize: 11, TopLevelCount: 1,
 				Objects: []lexer.BinaryObject{{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: 1}}},
 			},
@@ -31595,18 +31595,18 @@ func TestParseBinaryObjectSequenceValidatesOptionalEnvelopeMetadata(t *testing.T
 func TestParseBinaryObjectSequenceAcceptsUnspecifiedAndValidEnvelopeMetadata(t *testing.T) {
 	tests := []struct {
 		name string
-		seq  *lexer.BinaryObjectSequence
+		seq  *lexer.BinaryObjectSequenceData
 	}{
 		{
 			name: "legacy unspecified metadata",
-			seq: &lexer.BinaryObjectSequence{
+			seq: &lexer.BinaryObjectSequenceData{
 				TopLevelCount: 1,
 				Objects: []lexer.BinaryObject{{Type: 1, Value: int64(7)}},
 			},
 		},
 		{
 			name: "minimum normal envelope",
-			seq: &lexer.BinaryObjectSequence{
+			seq: &lexer.BinaryObjectSequenceData{
 				TokenType: 128, TotalSize: 12, TopLevelCount: 1,
 				Objects: []lexer.BinaryObject{{Type: 1, Value: int64(7)}},
 			},
@@ -31642,7 +31642,7 @@ func TestParseBinaryObjectSequenceChecksDeclaredSizeAgainstSourceSpan(t *testing
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			end := lexer.Position{Offset: tt.endOffset, Line: 1, Column: tt.endOffset + 1}
-			seq := &lexer.BinaryObjectSequence{
+			seq := &lexer.BinaryObjectSequenceData{
 				TokenType: 128, TotalSize: 12, TopLevelCount: 1,
 				Objects: []lexer.BinaryObject{{Type: 1, Value: int64(7)}},
 			}
@@ -31676,12 +31676,12 @@ func TestParseBinaryObjectSequenceChecksDeclaredSizeAgainstSourceSpan(t *testing
 func TestParseBinaryObjectSequencePreflightsUnreachableRecords(t *testing.T) {
 	tests := []struct {
 		name string
-		seq  *lexer.BinaryObjectSequence
+		seq  *lexer.BinaryObjectSequenceData
 		want string
 	}{
 		{
 			name: "unreachable malformed integer",
-			seq: &lexer.BinaryObjectSequence{
+			seq: &lexer.BinaryObjectSequenceData{
 				TopLevelCount: 1,
 				Objects: []lexer.BinaryObject{
 					{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: 9}},
@@ -31692,7 +31692,7 @@ func TestParseBinaryObjectSequencePreflightsUnreachableRecords(t *testing.T) {
 		},
 		{
 			name: "unreachable out-of-range array",
-			seq: &lexer.BinaryObjectSequence{
+			seq: &lexer.BinaryObjectSequenceData{
 				TopLevelCount: 1,
 				Objects: []lexer.BinaryObject{
 					{Type: 1, Value: int64(7)},
@@ -31703,7 +31703,7 @@ func TestParseBinaryObjectSequencePreflightsUnreachableRecords(t *testing.T) {
 		},
 		{
 			name: "unreachable array has wrong payload type",
-			seq: &lexer.BinaryObjectSequence{
+			seq: &lexer.BinaryObjectSequenceData{
 				TopLevelCount: 1,
 				Objects: []lexer.BinaryObject{
 					{Type: 1, Value: int64(7)},
@@ -31714,7 +31714,7 @@ func TestParseBinaryObjectSequencePreflightsUnreachableRecords(t *testing.T) {
 		},
 		{
 			name: "unreachable array length metadata mismatch",
-			seq: &lexer.BinaryObjectSequence{
+			seq: &lexer.BinaryObjectSequenceData{
 				TopLevelCount: 1,
 				Objects: []lexer.BinaryObject{
 					{Type: 1, Value: int64(7)},
@@ -31725,7 +31725,7 @@ func TestParseBinaryObjectSequencePreflightsUnreachableRecords(t *testing.T) {
 		},
 		{
 			name: "unreachable array has negative offset",
-			seq: &lexer.BinaryObjectSequence{
+			seq: &lexer.BinaryObjectSequenceData{
 				TopLevelCount: 1,
 				Objects: []lexer.BinaryObject{
 					{Type: 1, Value: int64(7)},
@@ -31776,7 +31776,7 @@ func TestParseBinaryObjectSequenceEmptyArrayReferenceBoundaries(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			seq := &lexer.BinaryObjectSequence{
+			seq := &lexer.BinaryObjectSequenceData{
 				TopLevelCount: 1,
 				Objects: []lexer.BinaryObject{
 					{Type: 1, Value: int64(7)},
@@ -31823,8 +31823,8 @@ func TestParseBinaryObjectSequenceEmptyArrayReferenceBoundaries(t *testing.T) {
 
 func TestParseBinaryObjectSequenceSharedSubgraphDepthUsesEveryPath(t *testing.T) {
 	position := lexer.Position{Offset: 40, Line: 4, Column: 1}
-	newSequence := func() *lexer.BinaryObjectSequence {
-		return &lexer.BinaryObjectSequence{
+	newSequence := func() *lexer.BinaryObjectSequenceData {
+		return &lexer.BinaryObjectSequenceData{
 			TopLevelCount: 2,
 			Objects: []lexer.BinaryObject{
 				// The first top-level root reaches the shared node directly.
@@ -31914,7 +31914,7 @@ func TestParseBinaryObjectSequenceExpansionBudgetStopsSharedDAG(t *testing.T) {
 		Type: 3, Length: ^uint16(0),
 		Value: lexer.EncodedSystemName{Index: 72},
 	}
-	seq := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: objects}
+	seq := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: objects}
 	position := lexer.Position{Offset: 70, Line: 7, Column: 1}
 	resolverCalls := 0
 	p := NewWithSystemNameResolver([]lexer.Token{
@@ -31942,7 +31942,7 @@ func TestParseBinaryObjectSequenceExpansionBudgetStopsSharedDAG(t *testing.T) {
 
 func TestBinaryObjectMaterializationBudgetExactBoundary(t *testing.T) {
 	position := lexer.Position{Offset: 90, Line: 9, Column: 1}
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		Objects: []lexer.BinaryObject{{Type: 1, Value: int64(23)}},
 	}
 	nodes := maxBinaryMaterializedNodes - 1
@@ -31997,7 +31997,7 @@ func TestParseBinaryObjectSequenceSharesExpansionBudgetAcrossRoots(t *testing.T)
 		Type: 3, Length: ^uint16(0),
 		Value: lexer.EncodedSystemName{Index: 82},
 	}
-	seq := &lexer.BinaryObjectSequence{TopLevelCount: 2, Objects: objects}
+	seq := &lexer.BinaryObjectSequenceData{TopLevelCount: 2, Objects: objects}
 	position := lexer.Position{Offset: 91, Line: 9, Column: 2}
 	resolverCalls := 0
 	p := NewWithSystemNameResolver([]lexer.Token{
@@ -32025,7 +32025,7 @@ func TestParseBinaryObjectSequenceSharesExpansionBudgetAcrossRoots(t *testing.T)
 
 func TestBinaryObjectMaterializationBudgetCountsCycleClosuresAcrossRoots(t *testing.T) {
 	position := lexer.Position{Offset: 92, Line: 9, Column: 3}
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 2,
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 0, Length: 1}},
@@ -32062,7 +32062,7 @@ func TestBinaryObjectMaterializationBudgetCountsCycleClosuresAcrossRoots(t *test
 
 func TestBinaryObjectCycleClosureDepthBoundaryAndRollback(t *testing.T) {
 	position := lexer.Position{Offset: 93, Line: 9, Column: 4}
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 0, Length: 1}},
@@ -32114,7 +32114,7 @@ func TestBinaryObjectCycleClosureDepthBoundaryAndRollback(t *testing.T) {
 
 func TestParseBinaryObjectSequenceSharedCyclicSubgraphAcrossRoots(t *testing.T) {
 	position := lexer.Position{Offset: 94, Line: 9, Column: 5}
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 2,
 		Objects: []lexer.BinaryObject{
 			// Both top-level roots point at the same shared array object.
@@ -32176,7 +32176,7 @@ func TestParseBinaryObjectSequenceSharedCyclicSubgraphAcrossRoots(t *testing.T) 
 
 func TestParseBinaryObjectSequenceSharedMultipleCyclesPreservesResolverMisses(t *testing.T) {
 	position := lexer.Position{Offset: 95, Line: 9, Column: 6}
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 2,
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
@@ -32252,7 +32252,7 @@ func TestParseBinaryObjectSequenceSharedMultipleCyclesPreservesResolverMisses(t 
 func TestParseBinaryObjectSequenceNestedSharedCycleMixedResolverDepthPaths(t *testing.T) {
 	position := lexer.Position{Offset: 920, Line: 92, Column: 1}
 	newTokens := func() []lexer.Token {
-		seq := &lexer.BinaryObjectSequence{
+		seq := &lexer.BinaryObjectSequenceData{
 			TopLevelCount: 2,
 			Objects: []lexer.BinaryObject{
 				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
@@ -32409,7 +32409,7 @@ func TestParseBinaryObjectSequenceCycleClosuresConsumeSharedPreflightBudget(t *t
 		Type: 3, Length: ^uint16(0), Executable: true,
 		Value: lexer.EncodedSystemName{Index: 921},
 	}
-	seq := &lexer.BinaryObjectSequence{TopLevelCount: 2, Objects: objects}
+	seq := &lexer.BinaryObjectSequenceData{TopLevelCount: 2, Objects: objects}
 	position := lexer.Position{Offset: 921, Line: 92, Column: 2}
 	resolverCalls := 0
 	p := NewWithSystemNameResolver([]lexer.Token{
@@ -32448,7 +32448,7 @@ func TestParseBinaryObjectSequenceCycleClosuresConsumeSharedPreflightBudget(t *t
 
 func TestBinaryObjectCycleClosureConsumesExactMaterializationBudgetBoundary(t *testing.T) {
 	position := lexer.Position{Offset: 922, Line: 92, Column: 3}
-	seq := &lexer.BinaryObjectSequence{
+	seq := &lexer.BinaryObjectSequenceData{
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 0, Length: 1}},
 		},
