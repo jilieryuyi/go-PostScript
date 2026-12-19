@@ -4811,3 +4811,16 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - 测试提交：`bf17b3f5e298a4e7e56bb3aa1dd0e4fa59d99f99`；断言修订：`46b8cc90993fa02ac02cd54f11c86600a4228a98`。
 
 - CI snapshot for regression commit `46b8cc90993fa02ac02cd54f11c86600a4228a98`: Go CI run `50536608140` is pending and reports no jobs yet; Runner Diagnostic run `50536608102` is queued, with job `155934821105` queued and not started. Previous Go CI run `50536578067` for initial test commit `bf17b3f5e298a4e7e56bb3aa1dd0e4fa59d99f99` was cancelled. No successful or failing test result is available yet.
+
+
+## Increment 1136 — Resolver mutation across transitive BOS object-table views
+- **状态：回归测试已提交；执行验证与 CI 待完成**
+- [x] 先归档增量计划：`docs/plans/2026-12-20-parser-resolver-transitive-bos-table-views-increment-1136.md`。
+- [x] 在既有 `parser/parser_test.go` 增加 `TestParserResolverMutationOfCallerTransitiveBOSTablesDoesNotChangeLaterSnapshots`，未新增测试文件。
+- [x] 构造 A-B、B-C 重叠而 A-C 不直接重叠的三个 BOS 对象表视图。
+- [x] Resolver 回调修改只通过后续 BOS 根可见的调用方记录，覆盖前序视图容量尾部及传递合并区域。
+- [x] 验证快照重叠偏移、容量、调用方隔离、三个 BOS 根的 AST 值及 Parse 缓存行为。
+- [x] 未发现需要生产代码变更的证据；本增量只增加回归测试。
+- [ ] gofmt、定向 Parser 测试和 `go test ./...` 尚未取得执行结果，不标记通过。
+- [ ] 检查本提交 Go CI / Runner Diagnostic。
+- 测试提交：`f31a5eaee382a17438b8a4c2171c5c302f0a111e`。
