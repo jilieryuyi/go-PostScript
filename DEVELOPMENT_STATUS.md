@@ -410,3 +410,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt, go test ./vm, and go test ./... not executed; no pass claimed.
 - [ ] CI outcome pending.
 - Plan: docs/plans/2026-12-19-vm-budget-admission-and-panic-test-correction-increment-566.md.
+
+## Increment 567 — execution budget and stack identity boundaries
+- [x] Added regression coverage proving execution steps and budget accumulate across separate Execute calls.
+- [x] Added regression coverage proving final-operator OperandStack replacement is detected during deferred integrity validation, the original stack pointer is restored, and Execute does not report success.
+- [x] Confirmed existing numeric operator tests cover operand preservation on invalid input and division by zero; no unsupported global rollback behavior was introduced.
+- [x] Tests remain grouped in vm/vm_test.go.
+- [ ] Local gofmt, go test ./vm, and go test ./... not executed; no pass claimed.
+- [ ] CI outcome pending.
+- Plan: docs/plans/2026-12-19-vm-execution-budget-and-stack-identity-increment-567.md.
