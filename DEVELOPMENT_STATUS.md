@@ -5169,3 +5169,15 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 
 - Follow-up correction: commit `bd83c77d0853c18a7e3d9f796a56b57587e5e149` uses reflected slice data pointers for recursive `[]any` identity assertions, avoiding interface comparison of non-comparable slice values.
 - CI snapshot for the corrected test commit: Go CI run `50536419423` is pending with zero jobs reported; Runner Diagnostic run `50536419464` is queued with its single job not yet started. No test result or pass is available.
+
+
+## Increment 1135 — Parser 快照字节切片传递重叠
+- **状态：回归测试已提交；运行验证与 CI 待完成**
+- [x] 计划先行归档，增量计划编号 1135。
+- [x] 在既有 `parser/parser_test.go` 添加三视图传递重叠测试，未新增测试文件。
+- [x] 覆盖 A-B、B-C 重叠而 A-C 不直接重叠的情形，B 视图通过 BOS payload 暴露。
+- [x] 验证快照 backing 合并、容量尾部内容、len/cap、调用方数据隔离和跨视图写入传播。
+- [x] 生产代码未修改。
+- [ ] gofmt、定向测试和全量测试未执行/未取得结果，不标记通过。
+- [ ] 新提交 CI / Runner Diagnostic 待检查。
+- 测试提交：`bf17b3f5e298a4e7e56bb3aa1dd0e4fa59d99f99`；断言修订：`46b8cc90993fa02ac02cd54f11c86600a4228a98`。

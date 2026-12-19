@@ -726,3 +726,12 @@
 
 - Follow-up correction: commit `bd83c77d0853c18a7e3d9f796a56b57587e5e149` uses reflected slice data pointers for recursive `[]any` identity assertions, avoiding interface comparison of non-comparable slice values.
 - CI snapshot for the corrected test commit: Go CI run `50536419423` is pending with zero jobs reported; Runner Diagnostic run `50536419464` is queued with its single job not yet started. No test result or pass is available.
+
+
+## 2026-12-20 — Increment 1135: Transitive overlapping byte-slice snapshot views
+- Archived the incremental plan before implementation at `docs/plans/2026-12-20-parser-byte-slice-transitive-overlap-increment-1135.md`.
+- Added `TestNewPreservesTransitiveOverlappingByteViewsAcrossTokenAndBOSRoots` to existing `parser/parser_test.go`; no new test file.
+- The fixture creates three byte-slice views where A overlaps B, B overlaps C, and A does not directly overlap C. The middle view is reachable through a BOS object while the outer views are token roots.
+- Assertions cover len/cap, full-capacity bytes, shared detached backing across both overlap edges, caller mutation isolation, and snapshot write visibility only through overlapping views.
+- No production code change. Test commit: `bf17b3f5e298a4e7e56bb3aa1dd0e4fa59d99f99`; assertion correction: `46b8cc90993fa02ac02cd54f11c86600a4228a98`.
+- gofmt, focused tests, and full-suite execution are not verified; CI status is tracked separately.
