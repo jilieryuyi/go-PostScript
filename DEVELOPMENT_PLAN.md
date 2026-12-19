@@ -4682,3 +4682,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, focused parser tests, and full Go tests; execution evidence is not available, so no pass is claimed.
 - [ ] Recheck Go CI / Runner Diagnostic jobs and logs.
 - Test commit: `9ce533f78c00892c949827762eafa9be2295d1d5`.
+
+
+### 2026-12-20 — Increment 1126: negative BOS array-reference validation precedence
+- [x] Archive the incremental plan before test changes: `docs/plans/2026-12-20-parser-negative-bos-range-precedence-increment-1126.md`.
+- [x] Extend the existing `TestBinaryObjectNodeRejectsNegativeRangesBeforeCycleAndDepthShortcuts` table with negative offset and negative length cases whose non-zero BOS length metadata disagrees.
+- [x] Reuse the test's exact diagnostic, source-position, and traversal-path preservation assertions to prove negative range validation wins before metadata mismatch.
+- [x] Keep the regression in `parser/parser_test.go`; no new test file and no production changes.
+- [ ] Run gofmt, focused parser tests, and full Go tests; no executable result is available, so no pass is claimed.
+- [ ] Recheck Increment 1125 Go CI / Runner Diagnostic jobs and logs.
+- Test commit: `b6cfa762662f1de9ee6b06f6d9c00c1daadaaed9`.
