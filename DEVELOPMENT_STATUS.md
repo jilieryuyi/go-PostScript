@@ -3014,3 +3014,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] CI Go CI #2754 and Runner Diagnostic #2368 failed with `steps=null`; no test output was available.
 - Status: implementation/source assertions complete; runtime validation pending. CI failure does not block the next increment.
 
+## 2026-12-19 — Increment 888: shared BOS sequence roots and Resolver isolation
+- [x] Archived the plan before implementation.
+- [x] Added `TestParseSharedBOSSequenceRootsResolveIndependently` to `parser/parser_test.go`.
+- [x] Used two top-level BOS tokens sharing the same sequence and encoded Type 3 name reference.
+- [x] Asserted Resolver is invoked twice in source order for index `911`; each AST root captures its own distinct callback result.
+- [x] Asserted each root retains its own source span and parser finishes at `pos=3, depth=0`.
+- [x] Kept tests grouped in the existing Parser test file.
+- [ ] Runtime gofmt and Go tests not executed; no local Go checkout/runtime is exposed through the GitHub editing connection.
+- [x] Push workflow lookup for implementation commit `2d134d7ce98920ed2afd2fd380c2b0189742467d` returned no workflow runs.
+- Status: implementation/source assertions complete; runtime validation pending. No CI pass claim.
+
