@@ -7889,3 +7889,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Corrected sequential-depth and nested-EOF source ordering.
 - [x] Corrected atom payload diagnostic expectations and unknown-token preflight cursor.
 - [ ] CI pending for `64cbc22`.
+
+
+## 2026-12-19 — Increment 958 implementation
+
+- [x] `FuzzParserCompositeDelimiterBoundaryMatrix`: EOF now has a zero-width span; deliberately truncated streams expect `token stream is missing EOF` from prevalidation.
+- [x] `FuzzParserNestedFailureStateConsistency`: illegal-token and mismatched-closer streams now include terminal EOF; deliberate missing-EOF case expects prevalidation error with cursor zero.
+- [x] Code commit: `2c19cd6`.
+- [ ] Fresh CI for `2c19cd6` pending; earlier Runner Diagnostic #2519 tests commit `64cbc22` and does not include this last patch.
+- No production code changed; no test files added.
+- Plan: `docs/plans/2026-12-19-parser-eof-boundary-fuzz-fixtures-increment-958.md`.
