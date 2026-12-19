@@ -662,3 +662,11 @@
 - Verified the active Parser uses the original snapshotted integer token and source span, while the caller's slice reflects the mutation; repeated Parse remains cached.
 - No production change or new test file. Test commit: `efc6a90cac7fbf93defb2213401eaa23c61dd43b`.
 - gofmt and Go test execution remain unverified pending executable test access and CI.
+
+
+## 2026-12-20 — Increment 1128: Resolver-time shared byte payload snapshot isolation
+- Archived the plan before implementation at `docs/plans/2026-12-20-parser-resolver-shared-byte-payload-snapshot-increment-1128.md`.
+- Added an integration regression in `parser/parser_test.go` using partially overlapping byte views held by later String tokens.
+- The ASCII Resolver callback mutates the caller's shared backing byte during Parse; assertions check original AST bytes, len/cap, preserved overlap identity, detached storage, resolver call count, and cached result.
+- No production change or new test file. Test commit: `1a522d4a6debcc530ee6dfec53a328bd779c0079`.
+- gofmt and Go test execution remain unverified; CI status follow-up pending.
