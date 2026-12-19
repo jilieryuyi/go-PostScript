@@ -7832,3 +7832,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Inspect completed test and coverage results, repair only verified issues, then proceed with the next parser/lexer coverage item.
 - [ ] No local gofmt/test execution is claimed.
 - Plan: `docs/plans/2026-12-19-ci-formatting-and-validation-triage-increment-955.md`.
+
+
+## 2026-12-19 — Increment 955
+
+- [x] Corrected missing End spans, monotonic adjacent-composite coordinates, reverse closing-token positions, and EOF position/cursor fixtures.
+- [x] Corrected malformed-graph negative-offset expected diagnostic.
+- [ ] CI pending for `87b7acd`.
+- CI #2512 logs show CRLF split-boundary failures and earlier BOS wrapper/reference metadata failures no longer appear; remaining Parser fuzz source/cursor issues were addressed in this increment.
