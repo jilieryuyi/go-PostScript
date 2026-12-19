@@ -970,3 +970,11 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local formatting and Go tests not executed; no pass is claimed.
 - [x] CI lookup for test commit `500fcb9063d93cc2b27a7d6878933501bf74c5e9` returned no workflow runs; no pass is claimed.
 - Plan: `docs/plans/2026-12-19-bos-array-reference-graph-increment-630.md`.
+
+## Increment 631 — BOS character-data interval boundaries
+- [x] Shared Name/String, adjacent, overlapping, and contained character-data interval cases added.
+- [x] Unaligned data boundary and record/data overlap rejection cases added.
+- [x] Empty String offset disregard covered; zero-length Name remains reserved.
+- [ ] Local formatting and Go tests not executed; no pass is claimed.
+- [x] CI lookup for test commit `ed2cc3d9754c0eb4a0121d4c45ea4b16f2525215` returned no workflow runs; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-bos-character-data-intervals-increment-631.md`.
