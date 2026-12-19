@@ -5344,3 +5344,12 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - Test commit: `ed63837e3fc8b971c993e0b82125572776e69b81`.
 
 - CI snapshot for Increment 1148 test commit `ed63837e3fc8b971c993e0b82125572776e69b81`: Go CI run `50539957577` is pending with no jobs allocated; Runner Diagnostic run `50539957498` is queued with job `155945318898` not started. Combined commit status reports no checks. Increment 1147 Go CI run `50539734636` remains pending with no jobs; its Runner Diagnostic run `50539734728` remains queued (job `155944611309` not started). No gofmt or Go test execution evidence is available; validation remains pending.
+
+
+## Increment 1149 — Parser same-start non-empty BOS table views
+- [x] Regression committed to existing `parser/parser_test.go`; no new test file or production changes.
+- [x] Verifies same-start BOS table views with different lengths/capacities (1/2 and 3/5), common backing identity, cyclic references, and capacity-tail isolation in both root orders.
+- [ ] gofmt, focused tests, and full Go suite not yet executed/verified.
+- [ ] Current-head Go CI and Runner Diagnostic pending.
+- Plan: `docs/plans/2026-12-20-parser-same-start-bos-length-capacity-views-increment-1149.md`.
+- Test commit: `4d023e4c02f0663c756440716febf0b499c8585e`.
