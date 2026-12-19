@@ -13883,18 +13883,18 @@ func TestReadOnlyCompositesRemainExecutable(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	tests := []struct {
 		name string
-		makeObject func(object.Access) object.Object
+		makeObject func(*testing.T, object.Access) object.Object
 		want int64
 	}{
 		{
 			name: "array",
-			makeObject: func(access object.Access) object.Object {
+			makeObject: func(t *testing.T, access object.Access) object.Object {
 				array := object.ArrayFrom([]object.Object{
 					{Kind: object.IntegerKind, Value: int64(2)},
 					{Kind: object.IntegerKind, Value: int64(3)},
 					{Kind: object.NameKind, Value: "add", Executable: true},
 				})
-				if err := array.SetAccess(access); err != nil { panic(err) }
+				if err := array.SetAccess(access); err != nil { t.Fatal(err) }
 				return object.Object{Kind: object.ArrayKind, Value: array, Executable: true}
 			},
 			want: 5,
@@ -13903,7 +13903,7 @@ func TestReadOnlyCompositesRemainExecutable(t *testing.T) {
 			name: "string",
 			makeObject: func(access object.Access) object.Object {
 				str := object.StringFromText("2 3 add")
-				if err := str.SetAccess(access); err != nil { panic(err) }
+				if err := str.SetAccess(access); err != nil { t.Fatal(err) }
 				return object.Object{Kind: object.StringKind, Value: str}
 			},
 			want: 5,
@@ -13915,7 +13915,7 @@ func TestReadOnlyCompositesRemainExecutable(t *testing.T) {
 			if err != nil { t.Fatal(err) }
 			interpreter, err := NewInterpreter(context, registry, 32)
 			if err != nil { t.Fatal(err) }
-			source := tc.makeObject(object.ReadOnly)
+			source := tc.makeObject(t, object.ReadOnly)
 			program := &object.Program{Objects: []object.Object{
 				source,
 				{Kind: object.NameKind, Value: "exec", Executable: true},
@@ -13931,7 +13931,7 @@ func TestReadOnlyCompositesRemainExecutable(t *testing.T) {
 			if err != nil { t.Fatal(err) }
 			interpreter, err := NewInterpreter(context, registry, 32)
 			if err != nil { t.Fatal(err) }
-			source := tc.makeObject(object.NoAccess)
+			source := tc.makeObject(t, object.NoAccess)
 			program := &object.Program{Objects: []object.Object{
 				source,
 				{Kind: object.NameKind, Value: "exec", Executable: true},
