@@ -1052,3 +1052,9 @@
 
 - The workflow-file push created Go CI run `50544361661` (pending, zero jobs) and Runner Diagnostic run `50544361663` (queued job `155959082463`, no steps/logs). The new diagnostics are therefore not yet exercised; await runner allocation before assessing artifacts.
 
+## Increment 1166 — Vet artifact ordering correction
+- Found a workflow-order defect during review: the diagnostics artifact was uploaded before `go vet`, making the newly configured `vet.log` unavailable at upload time.
+- Moved the upload step to immediately after `go vet`. Preserved `if: always()`, the complete artifact path list, and each command's exit-code handling.
+- Re-read `.github/workflows/ci.yml`; verified the Vet step appears before the artifact upload and `vet.log` remains included.
+- Runtime validation remains pending because the hosted runner queue has not started the jobs.
+
