@@ -3678,3 +3678,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - CI: no workflow run associated with test commit `4ee00c4ac09011fd5842ff35b8e04640859a851b` at inspection. Previous Go CI #3066 (`50510100765`) has zero jobs; Runner Diagnostic #2680 (`50510100865`) remains queued without logs/steps.
 - Plan: `docs/plans/2026-12-20-parser-byte-position-integration-increment-1009.md`.
 - Test-only commit: `4ee00c4ac09011fd5842ff35b8e04640859a851b`.
+
+- Increment 1009 CI refresh: Go CI #3067 (`50510336125`) is pending and Runner Diagnostic #2681 (`50510336133`) is queued; no jobs/logs or test output are available yet.
