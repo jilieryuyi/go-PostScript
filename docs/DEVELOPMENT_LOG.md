@@ -7381,3 +7381,8 @@ Removed the now-unused `asciiEnd` local from the consecutive BOS/ASCII mixed-roo
 ### CI refresh — run #2508 / #2894
 
 Latest code commit `d1701e2` is under CI verification (both runs are in progress). No green result is claimed yet.
+
+
+## 2026-12-19 — Increment 952
+
+Aligned three BOS fuzz matrices with the parser's wrapper AST (one BOS ArrayNode containing top-level Children), changed sequence payload identity assertion to deep equality to reflect Parser input detachment, supplied missing array-reference Length metadata, and moved EOF after all cycle closing spans. No production code changed. New test commit: `df6fad2`; CI pending.
