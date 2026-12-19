@@ -28,3 +28,12 @@
 - Added `<~uu~>` to the existing ASCII85 overflow test table in `lexer/lexer_test.go`. Its two digits are padded to a five-digit tuple and exceed the 32-bit maximum.
 - Test commit: `dbd1a4e66b7bcc6145ca49ab612db328ad3df508`.
 - Focused test and coverage results are pending CI; no result is claimed.
+
+
+## 2026-12-20 — Increment 1050: ASCII85 decoder error-path isolation
+
+- Archived plan: docs/plans/2026-12-20-lexer-ascii85-decoder-error-path-increment-1050.md.
+- Extracted standard-library decoding into decodeASCII85; scanner prevalidation remains mandatory and decoder errors still become the same positioned LexError. Commit: c68d4d353d4e333244f2c18f960a18d7e2e96a31.
+- Added tests for empty input, valid payload decoding, and malformed alphabet error propagation in the existing Lexer test file. Commit: 5e0fc81bee5391ae308a74e2faa7d42fd2d6466f.
+- Historical CI coverage identified scanASCII85 at 94.7% and validateASCII85 at 95.7%; the scanner's defensive decode-error branch is not reachable through valid prevalidated PostScript input, so the helper's independent error contract is tested directly.
+- The latest observed Go CI #3138 remained queued; subsequent commits had no workflow association at the time of this update. No fresh test or coverage result is claimed.
