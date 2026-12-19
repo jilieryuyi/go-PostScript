@@ -7491,3 +7491,8 @@ Go CI #2912 / Runner Diagnostic #2526 exposed a compile error in the initial Inc
 ## 2026-12-19 — Increment 963 implementation
 
 The declared-root referenced-tail fuzz fixture placed an unreachable reserved Type 7 atomic record after the root's referenced range, but Parser's existing all-record preflight intentionally validates unreachable atomic records too. Replaced that fixture record with a valid integer while retaining the referenced-range isolation assertion; updated the comment to distinguish structural validation from AST materialization. Test-only change in the existing `parser/parser_test.go`; no production change or new test file. Commit: `ed27044`. Fresh CI pending. Plan: `docs/plans/2026-12-19-parser-declared-root-referenced-tail-increment-963.md`.
+
+
+## 2026-12-19 — Increment 963 validation
+
+Runner Diagnostic #2529 confirms the mixed-composite depth-boundary closer-order fix (`4038db4`) and the many-root failure-atomicity fixture fixes (`3f3cd53`, `3997c7c`) no longer appear in the Parser failure list. The declared-root referenced-tail fixture adjustment (`ed27044`) also removes the unsupported reserved-Type-7 failures; one direct parseObject negative-offset expectation still differs from the current combined range diagnostic. Full suite remains failing on shared/cyclic BOS graph parity, deep BOS source-span/cursor cases, object package tests, and VM tests. Latest measured coverage remains Lexer 99.4%, Parser 97.5%. Plans: Increment 962 and Increment 963 plan files.
