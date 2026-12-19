@@ -4600,3 +4600,14 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - 测试提交：8c83f99d509627245195b86c9d1b3dbd11f00e2a。
 - CI 尚未返回该提交的 workflow runs；Runner Diagnostic #2813（run 50528308133）仍 queued，暂无日志。
 - [ ] 尚无实际测试执行日志，不标记通过。
+
+## Increment 1095 — Resolver panic on a later BOS token
+- **状态：回归测试已提交；等待 CI Runner**
+- [x] 新增 TestParserBOSResolverPanicOnLaterTokenPreservesFailureBoundary，覆盖第一个 BOS token Resolver 成功、第二个 BOS token Resolver panic。
+- [x] 验证 Parse 返回 nil Program，不泄漏部分 AST；Resolver 顺序为 [201, 202]；游标停留在失败的第二个 BOS token；depth 恢复为 0。
+- [x] 验证 panic 原值保留，重复 Parse 返回相同缓存错误且不重复调用 Resolver。
+- [x] 明确第一轮 Resolver 外部副作用不可回滚；无生产代码改动、无新增测试文件。
+- [x] 增量计划：docs/plans/2026-12-20-parser-bos-sequential-resolver-panic-increment-1095.md。
+- 测试提交：38e0c5bcfa2b7e23e724d0866a2b5b9c6a578c8e。
+- CI 查询暂未返回新 workflow runs；Go CI #3200 无 jobs，Runner Diagnostic #2814 仍 queued 且暂无日志。
+- [ ] 尚未取得实际测试执行日志，不标记通过。
