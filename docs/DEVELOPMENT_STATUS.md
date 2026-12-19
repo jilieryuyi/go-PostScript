@@ -7986,3 +7986,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Kept the test in the existing `parser/parser_test.go`; no new test file and no production change.
 - [ ] Fresh CI, full tests, Race, fuzz, and 100% Lexer/Parser coverage pending for `ed27044`.
 - Plan: `docs/plans/2026-12-19-parser-declared-root-referenced-tail-increment-963.md`.
+
+
+## 2026-12-19 — Increment 963 validation
+
+- [x] Runner Diagnostic #2529 confirms `FuzzParserMixedCompositeDepthBoundaries` no longer appears in the Parser failure list after commit `4038db4`.
+- [x] Runner Diagnostic #2529 confirms `FuzzParserManyRootFailureAtomicity` no longer appears in the Parser failure list after commits `3f3cd53` / `3997c7c`.
+- [x] The declared-root referenced-tail fixture change in `ed27044` removed its prior unsupported-Type-7 failures; one direct `parseObject()` negative-offset expectation remains mismatched with the current combined range diagnostic.
+- [ ] Full suite and 100% coverage remain incomplete. Latest measured Lexer 99.4%, Parser 97.5%.
+- Remaining Parser failures cluster around shared/cyclic BOS graph parity and deep BOS source-span/cursor expectations. Object and VM package tests also fail.
