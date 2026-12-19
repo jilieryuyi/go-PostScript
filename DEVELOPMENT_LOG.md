@@ -436,3 +436,7 @@
 - Inspected existing shared multiple-cycle misses, shared cyclic roots, and same-index miss/hit coverage.
 - Confirmed the combined case—same shared cyclic component reached by multiple roots, with first same-index Resolver miss and second hit—was not directly asserted.
 - Archived the plan before implementation: `docs/plans/2026-12-20-parser-shared-cyclic-roots-miss-hit-increment-1107.md`.
+
+
+- Implemented Increment 1107: added `TestParseSharedCyclicBOSRootsRepeatedIndexMissThenHit` to the existing `parser/parser_test.go`. Two top-level roots expand the same cyclic array; the first same-index Resolver call misses and the second hits. The test checks finite cycle closures, unresolved literal preservation, resolved literal conversion, AST storage independence, call order, Parser state, and cached Parse identity.
+- Test commit: `d2500490196e83f1dca24d7a20fe3a1f286d58d5`. No production change and no new test file.
