@@ -3423,3 +3423,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt/tests/race/vet/coverage not executed; no pass claim.
 - [ ] CI pending for `a721445ea3c7044315b2f86460cd2ca711b89ce4`.
 - Plan: `docs/plans/2026-12-19-vm-execution-budget-uint64-boundary-increment-936.md`.
+
+
+## 2026-12-19 — Increment 937: Parser test compilation repair
+
+- [x] Fixed Parser test slice and channel iteration forms.
+- [x] Existing VM/Object diagnostics were already repaired in later main commits.
+- [ ] CI #2864 formatting check failed and skipped tests; exact affected files not yet known.
+- [ ] Full test/race/vet/fuzz and coverage gates remain unverified/failing; no pass claim.
+- [ ] Local gofmt/tests not executed.
+- Parser fix: `a2046dcb6eef2c41e2d4170d3943c730b775cf95`.
+- Plan: `docs/plans/2026-12-19-parser-test-compilation-and-format-repair-increment-937.md`.
