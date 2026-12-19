@@ -3210,3 +3210,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Kept all Parser tests in `parser/parser_test.go`; no new test file and no production code change.
 - [ ] Runtime gofmt, focused/full Go tests, and race tests not executed; no local Go runtime is exposed through the GitHub editing connection.
 - Status: regression source complete; runtime validation pending.
+
+
+## 2026-12-19 — Increment 899: structural token payload validation
+- [x] Plan archived before implementation: `docs/plans/2026-12-19-parser-structural-token-payload-validation-increment-899.md`.
+- [x] Added structural-token validator requiring nil Value for EOF and all array/procedure/dictionary delimiters.
+- [x] Applied validation before EOF acceptance, on composite/dictionary openers, and while processing nested structural tokens.
+- [x] Added grouped malformed-token table covering all seven structural kinds; asserts SyntaxError message/position, rollback to cursor/depth 0/0, and cached error identity.
+- [x] Added positive parsing regression for valid nil-payload array, procedure, and dictionary delimiters.
+- [x] Tests remain in `parser/parser_test.go`; no new test file.
+- [ ] gofmt, focused/full Go tests, and race tests remain unexecuted; GitHub editing connection has no local Go runtime.
+- [ ] CI result pending; infrastructure/runner failures do not block the next increment.
+- Status: production validation and regression source committed; runtime validation pending.
