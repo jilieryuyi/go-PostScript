@@ -7175,3 +7175,11 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Normalize gofmt in consolidated Lexer/Parser/VM test files.
 - [x] Record CI #3301: Lexer coverage 100.0%; Parser coverage blocked by compile failure; Lexer fuzz passed; Parser fuzz/vet blocked; race found Lexer/VM failures.
 - [ ] Verify CI #3304 after test files changed.
+
+
+### 2026-12-20 — Increment 1212: concrete CI test defects
+- [x] Archive incremental plan.
+- [x] Fix Parser overlap test by comparing resliced full-capacity views.
+- [x] Correct VM `At` test to use bottom index 0 for first pushed item.
+- [x] Keep changes in existing module test files.
+- [ ] Latest CI validation pending.
