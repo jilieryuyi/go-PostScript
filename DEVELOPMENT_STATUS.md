@@ -598,3 +598,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] CI checked after test commit: commit status `pending`, `total_count=0`; no workflow runs/status checks visible yet.
 - Plan: `docs/plans/2026-12-19-vm-repeat-procedure-resnapshot-per-iteration-increment-585.md`.
 - Test commit: `a113cc55eb7d8a57bf95d4e2dd6c41715d72c9d1`.
+
+## Increment 586 — repeat error cleanup and interpreter reuse
+- [x] Added `TestRepeatExecutionErrorClearsControlScopeAndAllowsInterpreterReuse` to existing `vm/vm_test.go`.
+- [x] The first repeat iteration leaves operand side effect `5861`, then raises `ErrUndefinedName`; pending iterations/control markers are discarded by execution cleanup.
+- [x] Verified execution stack is empty and the pre-existing context execution-stack pointer is restored.
+- [x] Reused the same interpreter after failure and verified the subsequent `5862` value is evaluated normally while the earlier side effect remains.
+- [x] No production changes and no additional test file.
+- [ ] Local gofmt and Go tests were not executed in this environment; no test pass is claimed.
+- [x] CI checked after test commit: commit status `pending`, `total_count=0`; no workflow runs/status checks visible yet.
+- Plan: `docs/plans/2026-12-19-vm-repeat-error-cleanup-and-reuse-increment-586.md`.
+- Test commit: `b966e1214ea2ab2c9bd83f2b8c1f6aafa2acf314`.
