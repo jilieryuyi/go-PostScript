@@ -6564,3 +6564,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] CI pending for code commit `8cabe72`.
 - Commit: `8cabe72`.
 - Plan: `docs/plans/2026-12-19-nested-composite-fuzz-spans-increment-956.md`.
+
+
+### Increment 957 — Parser prevalidation fixture normalization
+
+- [x] Normalized malformed structural-token payload fixtures with valid zero-width spans.
+- [x] Aligned missing-EOF/token-after-EOF cursor and diagnostics with prevalidation behavior.
+- [x] Normalized the top-level illegal-token fixture's source spans.
+- [ ] CI validation for commit `6d75b08` pending/not yet returned.
+- Commit: `6d75b08`.
+- Plan: `docs/plans/2026-12-19-parser-prevalidation-fixtures-increment-957.md`.
