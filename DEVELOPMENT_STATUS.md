@@ -2247,7 +2247,8 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 
 ## 2026-12-19 — Increment 799: same-start BOS views with mixed zero lengths and capacities
 - [x] Plan archived before implementation at `docs/plans/2026-12-19-parser-same-start-bos-zero-length-views-increment-799.md`.
-- [ ] Add bounded fuzz regression to existing `parser/parser_test.go`; no new test file.
-- [ ] Verify same-start views, root permutations, shared storage, source detachment, and cross-Parser isolation.
-- [ ] Runtime validation pending; no tests claimed as run.
-- [ ] CI outcome pending.
+- [x] Added `FuzzParserSameStartBOSViewsPreserveEmptyHeadersAndAliases` to existing `parser/parser_test.go`; no new test file.
+- [x] Covers same-start views (two zero-length views with capacities 3 and 2, plus a populated view), all 24 root permutations, shared backing identity, BOS cycle topology, source detachment, and cross-Parser isolation.
+- [ ] gofmt, fuzz execution, `go test ./parser`, `go test ./...`, race, and vet not executed; no pass claimed.
+- [x] CI checked for implementation commit `ba16993`; no push workflow runs were returned.
+- Implementation complete; runtime validation pending.
