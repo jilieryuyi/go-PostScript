@@ -4451,7 +4451,8 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Inspect shared-branch depth-first and all-miss Resolver tests.
 - [x] Confirm same-index miss-then-hit is not directly covered across shared sibling expansions.
 - [x] Archive plan before implementation: `docs/plans/2026-12-20-parser-shared-nested-branch-miss-hit-increment-1104.md`.
-- [ ] Add focused regression to existing `parser/parser_test.go` using two sibling references to one nested branch.
-- [ ] Assert per-occurrence same-index callbacks, first miss preservation, second hit, AST independence, Parser state/cache.
+- [x] Add focused regression to existing `parser/parser_test.go` using two sibling references to one nested branch.
+- [x] Assert per-occurrence same-index callbacks, first miss preservation, second hit, AST independence, Parser state/cache.
+- [x] Keep the test in existing `parser/parser_test.go`; no production changes or new test file.
 - [ ] Recheck CI; no pass claims without execution logs.
-- CI baseline: Go CI #3210 pending without jobs; Runner Diagnostic #2824 queued without steps/logs.
+- Test commit: `0e1faa3f208e61886a21e3e73f612f63000f9c39`. CI baseline: Go CI #3210 pending without jobs; Runner Diagnostic #2824 queued without steps/logs. Execution remains unverified.
