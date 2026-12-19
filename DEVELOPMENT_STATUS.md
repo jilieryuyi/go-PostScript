@@ -385,3 +385,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt, go test ./vm, and go test ./... not executed; no pass claimed.
 - [x] CI state: Go CI `50427749320` remained queued at the latest check; Runner Diagnostic `50427749356` failed without exposed steps/logs. No Go test result is available.
 - Plan: docs/plans/2026-12-19-vm-interpreter-pinned-execution-guard-increment-563.md.
+
+## Increment 564 — whole-context replacement integrity
+- [x] ExecutionContext now has a shared logical identity token; shallow copies retain it while new contexts get a distinct token.
+- [x] Interpreter pins that identity and rejects callback-time whole-context replacement.
+- [x] Original identity is restored after callback mutation; deferred cleanup also restores it during panic unwinding.
+- [x] Added grouped regression coverage in vm/vm_test.go for replacement, nested execution rejection, runtime-state restoration, and interpreter reuse.
+- [ ] Local gofmt, go test ./vm, and go test ./... not executed; no pass claimed.
+- [ ] CI outcome pending; the test commit initially returned no push workflow runs.
+- Plan: docs/plans/2026-12-19-vm-whole-context-replacement-integrity-increment-564.md.
