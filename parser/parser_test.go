@@ -18814,6 +18814,27 @@ func BenchmarkNewTokenSnapshot(b *testing.B) {
 		}
 	})
 
+	for _, size := range []int{512, 2048} {
+		b.Run(fmt.Sprintf("overlapping-any-two-element-windows-%d", size), func(b *testing.B) {
+			backing := make([]any, size+1)
+			for i := range backing {
+				backing[i] = int64(i)
+			}
+			tokens := make([]lexer.Token, size)
+			for i := range tokens {
+				// Full-slice expressions cap each view at two elements.
+				// Adjacent views overlap by one element and extend the union
+				// one element at a time.
+				tokens[i] = lexer.Token{Kind: lexer.ArrayStart, Value: backing[i : i+2 : i+2]}
+			}
+			b.ReportAllocs()
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
+				_ = New(tokens)
+			}
+		})
+	}
+
 	b.Run("many-disjoint-byte-slices", func(b *testing.B) {
 		tokens := make([]lexer.Token, 512)
 		for i := range tokens {
