@@ -4162,3 +4162,11 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] No production changes or new test files.
 - [ ] CI validation pending: Go CI #3151 has no allocated jobs; Runner Diagnostic #2765 remains queued without steps/logs.
 - Test commit: c6955bf4ebf1da1f81dc912fd7c3c58b3818f995.
+
+
+## Increment 1056 — non-zero composite entry-state rollback
+- [x] Archived plan before implementation.
+- [x] Added table-driven Array/Procedure/Dictionary failure coverage with non-zero cursor/depth entry state; verifies diagnostic position, opener cursor rollback, zero Node, and preservation of caller depth.
+- [x] No production changes or new test files.
+- [ ] CI validation pending: Go CI #3152 was cancelled before jobs were allocated; Runner Diagnostic #2766 remains queued without steps/logs.
+- Test commit: 352d46f024d766a4833a4485f3079d8c9e6c3956.
