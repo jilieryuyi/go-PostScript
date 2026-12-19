@@ -8411,3 +8411,139 @@ func TestLexBinaryObjectSequenceTruncatedPayloadRecoveryAcrossEncodings(t *testi
 		})
 	}
 }
+
+
+func TestLexBinaryObjectSequenceValidMixedObjectTypes(t *testing.T) {
+	for _, encoding := range []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"big-endian", 128, false},
+		{"little-endian", 129, true},
+		{"big-endian-native-real", 130, false},
+		{"little-endian-native-real", 131, true},
+	} {
+		t.Run(encoding.name, func(t *testing.T) {
+			records := [][]byte{
+				bosObject(0, 0, 0, encoding.little),             // null
+				bosObject(1, 0, 42, encoding.little),            // integer
+				bosObject(2, 1, 6, encoding.little),             // fixed-point real: 3
+				bosObject(3, 0xffff, 7, encoding.little),        // system name
+				bosObject(4, 0, 1, encoding.little),             // true
+				bosObject(5, 0, 0xffffffff, encoding.little),    // empty string
+				bosObject(9, 0, 0xffffffff, encoding.little),    // empty array
+				bosObject(10, 0, 0, encoding.little),            // mark
+			}
+			payload := make([]byte, 0, len(records)*8)
+			for _, record := range records {
+				payload = append(payload, record...)
+			}
+			tokens, err := New(bosNormal(encoding.tokenType, byte(len(records)), payload, encoding.little)).All()
+			if err != nil {
+				t.Fatalf("decode mixed object types: %v", err)
+			}
+			if len(tokens) != 2 || tokens[0].Kind != BinaryObjectSequence || tokens[1].Kind != EOF {
+				t.Fatalf("tokens = %#v, want BOS and EOF", tokens)
+			}
+			seq := tokens[0].Value.(*BinaryObjectSequence)
+			if len(seq.Objects) != len(records) || seq.TopLevelCount != len(records) {
+				t.Fatalf("sequence metadata = %#v", seq)
+			}
+			want := []any{nil, int64(42), float64(3), EncodedSystemName{Index: 7, Literal: false}, true, "", BinaryArrayReference{}, nil}
+			for i := range want {
+				if seq.Objects[i].Value != want[i] {
+					t.Errorf("object %d value = %#v, want %#v", i, seq.Objects[i].Value, want[i])
+				}
+			}
+		})
+	}
+}
+
+func TestLexBinaryObjectSequenceRejectsInvalidObjectFields(t *testing.T) {
+	for _, encoding := range []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"big-endian", 128, false},
+		{"little-endian", 129, true},
+		{"big-endian-native-real", 130, false},
+		{"little-endian-native-real", 131, true},
+	} {
+		t.Run(encoding.name, func(t *testing.T) {
+			tests := []struct {
+				name string
+				record []byte
+				want string
+			}{
+				{"null-nonzero-length", bosObject(0, 1, 0, encoding.little), "non-zero unused null fields"},
+				{"null-nonzero-value", bosObject(0, 0, 1, encoding.little), "non-zero unused null fields"},
+				{"integer-nonzero-length", bosObject(1, 1, 42, encoding.little), "non-zero unused integer length"},
+				{"real-invalid-scale", bosObject(2, 32, 42, encoding.little), "invalid 32-bit fixed-point scale"},
+				{"name-reserved-zero-length", bosObject(3, 0, 0, encoding.little), "reserved name length 0"},
+				{"name-reserved-negative-length", bosObject(3, 0xfffe, 0, encoding.little), "reserved negative name length"},
+				{"boolean-nonzero-length", bosObject(4, 1, 1, encoding.little), "invalid boolean fields"},
+				{"boolean-value-out-of-range", bosObject(4, 0, 2, encoding.little), "invalid boolean fields"},
+				{"string-data-out-of-range", bosObject(5, 1, 8, encoding.little), "string offset is outside sequence bounds"},
+				{"name-data-out-of-range", bosObject(3, 1, 8, encoding.little), "name offset is outside sequence bounds"},
+				{"array-unaligned-offset", bosObject(9, 1, 1, encoding.little), "array offset is not 8-byte aligned"},
+				{"array-range-out-of-range", bosObject(9, 2, 0, encoding.little), "array range is outside sequence bounds"},
+				{"mark-nonzero-length", bosObject(10, 1, 0, encoding.little), "non-zero unused mark fields"},
+				{"mark-nonzero-value", bosObject(10, 0, 1, encoding.little), "non-zero unused mark fields"},
+				{"undefined-type", bosObject(7, 0, 0, encoding.little), "undefined type code 7"},
+			}
+			for _, tt := range tests {
+				t.Run(tt.name, func(t *testing.T) {
+					_, err := New(bosNormal(encoding.tokenType, 1, tt.record, encoding.little)).Next()
+					if err == nil || !strings.Contains(err.Error(), tt.want) {
+						t.Fatalf("Next() error = %v, want message containing %q", err, tt.want)
+					}
+				})
+			}
+		})
+	}
+}
+
+func TestLexBinaryObjectSequenceResolvesSystemNameReferences(t *testing.T) {
+	for _, encoding := range []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"big-endian", 128, false},
+		{"little-endian", 129, true},
+		{"big-endian-native-real", 130, false},
+		{"little-endian-native-real", 131, true},
+	} {
+		t.Run(encoding.name, func(t *testing.T) {
+			record := bosObject(3, 0xffff, 17, encoding.little)
+			lexer := New(bosNormal(encoding.tokenType, 1, record, encoding.little))
+			lexer.SetSystemNameResolver(testSystemNameResolver{names: map[uint32]string{17: "system-name"}})
+			tokens, err := lexer.All()
+			if err != nil {
+				t.Fatalf("decode resolved system name: %v", err)
+			}
+			seq := tokens[0].Value.(*BinaryObjectSequence)
+			if seq.Objects[0].Value != "system-name" {
+				t.Fatalf("resolved name = %#v, want system-name", seq.Objects[0].Value)
+			}
+
+			lexer = New(bosNormal(encoding.tokenType, 1, record, encoding.little))
+			lexer.SetSystemNameResolver(testSystemNameResolver{names: map[uint32]string{}})
+			_, err = lexer.Next()
+			if err == nil || !strings.Contains(err.Error(), "undefined system name index 17") {
+				t.Fatalf("unresolved system name error = %v", err)
+			}
+		})
+	}
+}
+
+type testSystemNameResolver struct {
+	names map[uint32]string
+}
+
+func (r testSystemNameResolver) ResolveSystemName(index uint32) (string, bool) {
+	name, ok := r.names[index]
+	return name, ok
+}
