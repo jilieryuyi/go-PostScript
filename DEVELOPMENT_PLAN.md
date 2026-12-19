@@ -5269,3 +5269,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Reviewed source position consistency from Lexer token spans through Parser diagnostics.
 - [x] Existing consolidated regression tests cover the reviewed boundaries; no proven defect or speculative code change.
 - [ ] Continue coverage-driven implementation when CI can execute.
+
+### 2026-12-20 — Increment 1180: VM operand stack read-only accessor
+- [x] Inspected `OperandStack.At` and the existing colocated VM test.
+- [x] Corrected the contradictory test assertion: reading bottom index 1 must leave the top value (2) unchanged.
+- [x] Preserved the existing consolidated `vm/vm_test.go`; no new test file.
+- [ ] `gofmt`, `go test ./vm`, and `go test ./...` remain unexecuted/unverified.
+- [x] Checked push-triggered Actions for code commit `efb29c5010ac875230cf97387f043c4d5b8e257f`; no workflow runs were returned. This is unavailable status, not a pass.
+- Plan archive: `docs/plans/2026-12-20-vm-operand-stack-at-readonly-increment-1180.md`.
+- Code commit: `efb29c5010ac875230cf97387f043c4d5b8e257f`.
+- Status: implementation complete; validation pending.
