@@ -6068,6 +6068,6 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Assert failure returns nil Program, caches the error, and leaves parser state at pos 0/depth 0.
 - [x] No production code change and no additional test file.
 - [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage percentage is claimed.
-- [x] At workflow lookup, no push workflow runs were associated with test commit `b0b35bcf216de119d0d702e23dcbeb2217cac36d`; no CI result is available yet.
+- [x] At workflow lookup, no push workflow runs were associated with test commit `eb5ba17c1945e471c72203be643c643a450d82ce`; no CI result is available yet.
 - Plan: `docs/plans/2026-12-19-parser-bos-nested-cycles-mixed-resolver-depth-increment-920.md`.
-- Test commit: `b0b35bcf216de119d0d702e23dcbeb2217cac36d`.
+- Test commit: `eb5ba17c1945e471c72203be643c643a450d82ce`.
