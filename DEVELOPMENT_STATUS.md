@@ -2653,3 +2653,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Runtime formatting, focused/full tests, race, vet, and coverage remain unexecuted/unverified; no pass claimed.
 - CI status pending; CI failure does not block independent development.
 - Status: implementation complete; runtime validation pending.
+
+
+## 2026-12-19 — Increment 852: malformed BOS inside an ASCII composite
+- [x] Plan archived before implementation: `docs/plans/2026-12-19-parser-nested-ascii-composite-malformed-bos-increment-852.md`.
+- [x] Added a source-level regression test in the existing Parser test file.
+- [x] Confirms a malformed BOS nested inside an ASCII array aborts the entire source parse and reports the BOS envelope start, without publishing earlier or partial composite nodes.
+- [ ] Runtime formatting, focused/full tests, race, vet, and coverage remain unexecuted/unverified; no pass claimed.
+- CI status pending; CI failure does not block independent development.
+- Status: implementation complete; runtime validation pending.
