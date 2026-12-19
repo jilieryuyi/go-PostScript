@@ -28158,11 +28158,11 @@ func TestParseSourceInterleavesMultipleBOSAndASCIIRoots(t *testing.T) {
 		source := []byte{128, 1, 0, 12}
 		return append(source, bosParserObject(1, 0, value, false)...)
 	}
-	source := append([]byte("1\\n"), bosEnvelope(42)...)
-	source = append(source, []byte("\\n/middle\\n")...)
+	source := append([]byte("1\n"), bosEnvelope(42)...)
+	source = append(source, []byte("\n/middle\n")...)
 	secondBOSStart := len(source)
 	source = append(source, bosEnvelope(7)...)
-	source = append(source, []byte("\\n9")...)
+	source = append(source, []byte("\n9")...)
 
 	program, err := ParseSource(source)
 	if err != nil {
