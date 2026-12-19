@@ -13509,10 +13509,14 @@ func TestBOSSharedBranchResolverMissesRetainEncodedNames(t *testing.T) {
 	if !reflect.DeepEqual(calls, wantCalls) {
 		t.Fatalf("Resolver calls = %v, want %v", calls, wantCalls)
 	}
-	if program == nil || len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 2 {
-		t.Fatalf("Program = %#v, want root with two branches", program)
+	if program == nil || len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 1 {
+		t.Fatalf("Program = %#v, want one top-level BOS object", program)
 	}
-	for i, branch := range program.Nodes[0].Children {
+	root := program.Nodes[0].Children[0]
+	if root.Kind != ArrayNode || len(root.Children) != 2 {
+		t.Fatalf("BOS object = %#v, want two shared branches", root)
+	}
+	for i, branch := range root.Children {
 		if len(branch.Children) != 2 {
 			t.Fatalf("branch %d = %#v, want two encoded names", i, branch)
 		}
