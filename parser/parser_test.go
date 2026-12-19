@@ -35593,6 +35593,67 @@ func TestParseFailureAfterValidRootsDistinguishesPreflightAndRuntimeCursor(t *te
 
 // TestParserConcurrentParseResolverSingleFlight verifies that concurrent
 // callers share one Parse traversal and do not multiply Resolver side effects.
+func TestParserResolverCanParseIndependentParserReentrantly(t *testing.T) {
+	var callbackOrder []string
+	innerResolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		callbackOrder = append(callbackOrder, fmt.Sprintf("inner:%d", index))
+		return "inner-value", true
+	})
+	inner := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.EncodedName, Value: lexer.EncodedSystemName{Index: 71}},
+		{Kind: lexer.EOF},
+	}, innerResolver)
+
+	outerResolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		callbackOrder = append(callbackOrder, fmt.Sprintf("outer-start:%d", index))
+		program, err := inner.Parse()
+		if err != nil {
+			t.Errorf("nested independent Parser.Parse() error = %v", err)
+			return "", false
+		}
+		if program == nil || len(program.Nodes) != 1 ||
+			program.Nodes[0].Token.Kind != lexer.Name ||
+			program.Nodes[0].Token.Value != "inner-value" ||
+			!program.Nodes[0].Executable {
+			t.Errorf("nested Program = %#v, want one resolved executable inner-value", program)
+		}
+		callbackOrder = append(callbackOrder, "outer-end")
+		return "outer-value", true
+	})
+	outer := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.EncodedName, Value: lexer.EncodedSystemName{Index: 72}},
+		{Kind: lexer.EOF},
+	}, outerResolver)
+
+	program, err := outer.Parse()
+	if err != nil {
+		t.Fatalf("outer Parser.Parse() error = %v", err)
+	}
+	if want := []string{"outer-start:72", "inner:71", "outer-end"}; !reflect.DeepEqual(callbackOrder, want) {
+		t.Fatalf("Resolver callback order = %v, want %v", callbackOrder, want)
+	}
+	if program == nil || len(program.Nodes) != 1 ||
+		program.Nodes[0].Token.Kind != lexer.Name ||
+		program.Nodes[0].Token.Value != "outer-value" ||
+		!program.Nodes[0].Executable {
+		t.Fatalf("outer Program = %#v, want one resolved executable outer-value", program)
+	}
+
+	// Both Parser instances cache their completed result independently.
+	innerAgain, innerErr := inner.Parse()
+	outerAgain, outerErr := outer.Parse()
+	if innerErr != nil || outerErr != nil ||
+		innerAgain == nil || outerAgain == nil ||
+		innerAgain.Nodes[0].Token.Value != "inner-value" ||
+		outerAgain.Nodes[0].Token.Value != "outer-value" {
+		t.Fatalf("cached nested Parse results = (%#v, %v), (%#v, %v)",
+			innerAgain, innerErr, outerAgain, outerErr)
+	}
+	if want := []string{"outer-start:72", "inner:71", "outer-end"}; !reflect.DeepEqual(callbackOrder, want) {
+		t.Fatalf("Resolver callbacks after cached Parse = %v, want unchanged %v", callbackOrder, want)
+	}
+}
+
 func TestParserConcurrentParseResolverSingleFlight(t *testing.T) {
 	const callers = 64
 	var resolverCalls []uint32
