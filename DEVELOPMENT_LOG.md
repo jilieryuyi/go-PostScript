@@ -430,3 +430,9 @@
 
 
 - Increment 1106 CI recheck: Go CI run `50530923755` pending with no jobs; Runner Diagnostic run `50530923787` has validation job `155917025064` queued without steps/logs. The prior Go CI run was cancelled after the new test commit superseded it. No test/race/fuzz/coverage/vet pass is claimed.
+
+## 2026-12-20 — Increment 1107: Shared cyclic roots miss then hit
+- Refreshed `main` and recent Actions runs; Go CI run `50530923755` was pending without jobs and Runner Diagnostic `50530923787` queued without steps/logs.
+- Inspected existing shared multiple-cycle misses, shared cyclic roots, and same-index miss/hit coverage.
+- Confirmed the combined case—same shared cyclic component reached by multiple roots, with first same-index Resolver miss and second hit—was not directly asserted.
+- Archived the plan before implementation: `docs/plans/2026-12-20-parser-shared-cyclic-roots-miss-hit-increment-1107.md`.
