@@ -4076,3 +4076,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Archive `docs/plans/2026-12-20-lexer-binary-introducer-delimiter-predicate-increment-1067.md`.
 - [x] Corrected the existing helper test to assert PostScript delimiters and binary-token introducers independently, including range boundaries.
 - [ ] Verify focused/full Lexer tests in CI.
+
+
+### 2026-12-20 — Increment 1068: BOS extended-header and record-tag fixtures
+- [x] Reinspect archived Go CI #3155 Race diagnostics and isolate the three failing BOS fixture cases.
+- [x] Confirm extended-header count is read from bytes 1–2 after the zero sentinel, before the extended length is validated.
+- [x] Confirm only the first BOS record's second byte is the sequence tag; later records require zero in that field.
+- [x] Archive `docs/plans/2026-12-20-lexer-bos-header-and-tag-fixtures-increment-1068.md`.
+- [ ] Correct both extended-size fixtures to encode top-level count 1.
+- [ ] Correct malformed-tag fixture to corrupt the second record's unused tag byte.
+- [ ] Verify focused/full Lexer tests in CI.
