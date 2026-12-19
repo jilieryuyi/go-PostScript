@@ -8732,3 +8732,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] BOS recovery and record/string boundary fixtures corrected.
 - [x] Existing consolidated Lexer test file retained.
 - [ ] CI #3322 pending.
+
+
+## Increment 1215 — Parser formatting follow-up
+- [x] Two remaining Parser gofmt issues corrected.
+- [x] CI #3308 diagnostics recorded; latest CI #3323 pending.
+- [ ] Full tests, coverage, race, fuzz, and vet await fresh validation.
