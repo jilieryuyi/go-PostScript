@@ -15,11 +15,17 @@ Cover defensive nil-receiver branches on internal Parser entry points without du
 ## Tasks
 - [x] Verify existing nil-receiver test coverage and inspect the three internal guards.
 - [x] Archive this plan before editing tests.
-- [ ] Add one focused test covering all three internal methods with a nil `*Parser`.
-- [ ] Assert nil node, `*SyntaxError`, message `nil parser`, and zero source position.
-- [ ] Keep the test in existing `parser/parser_test.go`; do not add a new test file.
+- [x] Add one focused test covering all three internal methods with a nil `*Parser`.
+- [x] Assert zero-value node, `*SyntaxError`, message `nil parser`, and zero source position.
+- [x] Keep the test in existing `parser/parser_test.go`; do not add a new test file.
 - [ ] Update project plan/status/log and this increment.
 - [ ] Inspect Actions and report only actual execution results.
 
 ## Acceptance criteria
 Each internal method safely returns a `*SyntaxError` for a nil receiver without panic. Existing public/internal nil parser tests remain unchanged.
+
+
+## Implementation
+- Test commit: `36124cc7967139f698b0e6b052fefeda4b2f1c32`; assertion portability correction: `1fdac7a77e4670a3796b281cb16c10f569f712f3`.
+- Added `TestParserInternalEntryPointsRejectNilReceiver`, table-driven over `parseObject`, `parseComposite`, and `parseDictionary`.
+- No production changes. Test execution remains unverified until a runner produces logs.
