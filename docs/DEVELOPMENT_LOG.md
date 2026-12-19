@@ -7284,3 +7284,10 @@ Go CI run #2827 for test commit `f2af246fc7c9888f2342afb5783d75a412ccf994` faile
 
 
 CI job logs for Increment 933 were retrieved. Go CI #2827 reported a parser test composite-literal syntax error at `parser/parser_test.go:5184`, an independent lexer test illegal rune literal at `lexer/lexer_test.go:4718`, and a production compile error because `BinaryObjectSequence` is redeclared between `lexer/lexer.go` and `lexer/binary.go`. Runner Diagnostic #2441 confirmed the parser/lexer setup failures; lexer coverage was 0.0% because package setup failed. Two missing trailing commas in existing binary-object parser test literals were fixed in `9f4a9fbdccd9614fb392415302a92c118b9d76b0`; repeated blank-line spacing was normalized in `c1d4ce4aee3ceb58953be82eef2d90a0c30caddd`. No CI rerun has been reported for these follow-up fixes. Local Go execution remains unavailable; no passing-test or coverage claim is made.
+
+
+## 2026-12-19 — Increment 934: lexer compile repairs
+
+Archived the Increment 934 plan before implementation. Resolved the Go package identifier collision by renaming the decoded binary object sequence payload type to `BinaryObjectSequenceData`, while retaining `BinaryObjectSequence` as the public token kind. Updated the decoder, lexer tests, parser implementation, and parser tests accordingly. Fixed malformed tab and form-feed rune escapes and the expected hex-string byte escape in the existing lexer whitespace test table. No new test files were added.
+
+Local Go formatting and test execution remain unavailable through this connection; no test-pass or coverage claim is made. CI status is pending.
