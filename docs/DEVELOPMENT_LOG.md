@@ -7144,3 +7144,10 @@ Local gofmt and Go tests were not executed because this GitHub editing connectio
 Archived the plan before implementation. Added `TestBinaryObjectCycleClosureDepthBoundaryAndRollback` to the existing `parser/parser_test.go`. The fixture is a two-array cycle (root -> child -> root). At maxDepth 3, the cycle-closing node is materialized as a finite empty-child array. At maxDepth 2, the same closing reference returns the expected nesting-depth SyntaxError. Both paths assert the shared node counter reaches three, confirming that the attempted closing node is charged before depth validation, and that deferred recursion-path cleanup leaves the path map empty. No production code or additional test file was added.
 
 Local gofmt and Go tests were not executed because this GitHub editing connection does not expose a local Go runtime. Push workflow lookup for test commit `49c8104e8e523927c0cb2199c7e8072196699567` returned no runs; no CI or test-pass claim is made.
+
+
+## 2026-12-19 — Increment 918: BOS shared cyclic subgraph across Parse roots
+
+Archived the Increment 918 plan before implementation. Added `TestParseBinaryObjectSequenceSharedCyclicSubgraphAcrossRoots` to the existing `parser/parser_test.go`. The BOS sequence has two top-level roots pointing to one shared array. That array contains a self-referential array and an encoded system-name record. The test checks that Parse creates an independent finite AST expansion for each root, resolves the encoded name once per materialized copy (two calls total), preserves the resolved executable-name atom in both trees, and finishes with parser state pos 2/depth 0. No production code or additional test file was added.
+
+Runner Diagnostic run #2422 failed; its only job reported `steps=null` and no logs URL, so the cause cannot be determined from the available run metadata. CI failure does not block development. Local gofmt and Go tests were not executed because this connection does not provide a local Go runtime; no test-pass or coverage claim is made.
