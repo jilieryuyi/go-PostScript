@@ -32252,7 +32252,7 @@ func TestParseBinaryObjectSequenceAcceptsUnspecifiedAndValidEnvelopeMetadata(t *
 			name: "minimum normal envelope",
 			seq: &lexer.BinaryObjectSequenceData{
 				TokenType: 128, TotalSize: 12, TopLevelCount: 1,
-				Objects:       []lexer.BinaryObject{{Type: 1, Value: int64(7)}},
+				Objects: []lexer.BinaryObject{{Type: 1, Value: int64(7)}},
 			},
 		},
 	}
@@ -36945,7 +36945,7 @@ func TestParseBOSSourceSpanMismatchPreventsResolverSideEffects(t *testing.T) {
 	sequence := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		TotalSize:     12,
-		Objects:       []lexer.BinaryObject{{
+		Objects: []lexer.BinaryObject{{
 			Type: 3, Length: ^uint16(0), Executable: true,
 			Value: lexer.EncodedSystemName{Index: 1054},
 		}},
