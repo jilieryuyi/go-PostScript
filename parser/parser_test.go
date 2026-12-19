@@ -30128,3 +30128,95 @@ func TestParseSharedBOSSequenceRootsResolveIndependently(t *testing.T) {
 		t.Errorf("parser state = pos %d depth %d, want 3/0 after two roots and EOF", p.pos, p.depth)
 	}
 }
+
+// TestParseSharedCyclicBOSRootsPreserveResolverTraversalOrder combines
+// cross-root sharing, per-branch cycle closure, and Resolver side effects.
+func TestParseSharedCyclicBOSRootsPreserveResolverTraversalOrder(t *testing.T) {
+	const firstName uint32 = 931
+	const secondName uint32 = 932
+	sequence := &lexer.BinaryObjectSequence{
+		TopLevelCount: 2,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 2, Length: 2}},
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 2, Length: 2}},
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 4, Length: 2}},
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 6, Length: 2}},
+			{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: firstName}, Executable: true},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+			{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: secondName}, Executable: true},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
+		},
+	}
+	firstStart := lexer.Position{Offset: 211, Line: 14, Column: 4}
+	firstEnd := lexer.Position{Offset: 229, Line: 14, Column: 22}
+	secondStart := lexer.Position{Offset: 271, Line: 18, Column: 4}
+	secondEnd := lexer.Position{Offset: 289, Line: 18, Column: 22}
+	var calls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		calls = append(calls, index)
+		switch index {
+		case firstName:
+			return "cycle-shared-a", true
+		case secondName:
+			return "cycle-shared-b", true
+		default:
+			return "", false
+		}
+	})
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: firstStart, End: firstEnd},
+		{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: secondStart, End: secondEnd},
+		{Kind: lexer.EOF, Start: secondEnd, End: secondEnd},
+	}, resolver)
+
+	program, err := p.Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	wantCalls := []uint32{firstName, secondName, firstName, secondName,
+		firstName, secondName, firstName, secondName}
+	if !reflect.DeepEqual(calls, wantCalls) {
+		t.Fatalf("Resolver calls = %v, want depth-first per-root order %v", calls, wantCalls)
+	}
+	if program == nil || len(program.Nodes) != 2 {
+		t.Fatalf("Program = %#v, want two token roots", program)
+	}
+	for rootIndex, root := range program.Nodes {
+		wantStart, wantEnd := firstStart, firstEnd
+		if rootIndex == 1 {
+			wantStart, wantEnd = secondStart, secondEnd
+		}
+		if root.Kind != ArrayNode || root.Token.Start != wantStart || root.Token.End != wantEnd ||
+			len(root.Children) != 2 {
+			t.Fatalf("root %d = %#v, want two BOS roots at %+v..%+v", rootIndex, root, wantStart, wantEnd)
+		}
+		for branchIndex, branch := range root.Children {
+			wantValue := "cycle-shared-a"
+			if branchIndex == 1 {
+				wantValue = "cycle-shared-b"
+			}
+			if branch.Kind != ArrayNode || len(branch.Children) != 2 {
+				t.Fatalf("root %d branch %d = %#v, want name and cycle children", rootIndex, branchIndex, branch)
+			}
+			name := branch.Children[0]
+			if name.Kind != AtomNode || name.Token.Kind != lexer.Name ||
+				name.Token.Value != wantValue || !name.Executable {
+				t.Errorf("root %d branch %d name = %#v, want executable %q", rootIndex, branchIndex, name, wantValue)
+			}
+			closing := branch.Children[1]
+			if closing.Kind != ArrayNode || len(closing.Children) != 0 {
+				t.Errorf("root %d branch %d cycle closure = %#v, want finite empty array", rootIndex, branchIndex, closing)
+			}
+		}
+	}
+	if &program.Nodes[0].Children[0] == &program.Nodes[1].Children[0] {
+		t.Fatal("different token roots unexpectedly share AST branch storage")
+	}
+	program.Nodes[0].Children[0].Children[0].Token.Value = "mutated-first-root"
+	if program.Nodes[1].Children[0].Children[0].Token.Value != "cycle-shared-a" {
+		t.Fatal("mutating first root changed the second root's shared-source expansion")
+	}
+	if p.pos != 2 || p.depth != 0 {
+		t.Errorf("parser state = pos %d depth %d, want 2/0", p.pos, p.depth)
+	}
+}
