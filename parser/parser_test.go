@@ -28149,3 +28149,58 @@ func TestParseSourceInterleavesBOSAndASCIIRoots(t *testing.T) {
 			last.Token.Start, last.Token.End, wantStart, wantEnd)
 	}
 }
+
+
+// TestParseSourceInterleavesMultipleBOSAndASCIIRoots verifies independent BOS
+// envelopes expand in place and binary payload bytes advance later source spans.
+func TestParseSourceInterleavesMultipleBOSAndASCIIRoots(t *testing.T) {
+	bosEnvelope := func(value uint32) []byte {
+		source := []byte{128, 1, 0, 12}
+		return append(source, bosParserObject(1, 0, value, false)...)
+	}
+	source := append([]byte("1\\n"), bosEnvelope(42)...)
+	source = append(source, []byte("\\n/middle\\n")...)
+	secondBOSStart := len(source)
+	source = append(source, bosEnvelope(7)...)
+	source = append(source, []byte("\\n9")...)
+
+	program, err := ParseSource(source)
+	if err != nil {
+		t.Fatalf("ParseSource() error = %v", err)
+	}
+	if program == nil || len(program.Nodes) != 5 {
+		t.Fatalf("program roots = %#v, want five roots", program)
+	}
+	want := []struct {
+		kind  lexer.TokenKind
+		value any
+	}{
+		{kind: lexer.Integer, value: int64(1)},
+		{kind: lexer.Integer, value: int64(42)},
+		{kind: lexer.LiteralName, value: "middle"},
+		{kind: lexer.Integer, value: int64(7)},
+		{kind: lexer.Integer, value: int64(9)},
+	}
+	for i, expected := range want {
+		node := program.Nodes[i]
+		if node.Kind != AtomNode || node.Token.Kind != expected.kind || node.Token.Value != expected.value {
+			t.Errorf("root %d = %#v, want atom token %s with value %#v",
+				i, node, expected.kind, expected.value)
+		}
+	}
+	firstBOSStart := lexer.Position{Offset: 2, Line: 2, Column: 1}
+	secondBOSPosition := lexer.Position{Offset: secondBOSStart, Line: 4, Column: 1}
+	if got := program.Nodes[1].Token.Start; got != firstBOSStart {
+		t.Errorf("first BOS root start = %+v, want %+v", got, firstBOSStart)
+	}
+	if got := program.Nodes[3].Token.Start; got != secondBOSPosition {
+		t.Errorf("second BOS root start = %+v, want %+v", got, secondBOSPosition)
+	}
+	last := program.Nodes[4].Token
+	wantStart := lexer.Position{Offset: secondBOSStart + 13, Line: 5, Column: 1}
+	wantEnd := lexer.Position{Offset: secondBOSStart + 14, Line: 5, Column: 2}
+	if last.Start != wantStart || last.End != wantEnd {
+		t.Errorf("final ASCII token span = [%+v, %+v), want [%+v, %+v)",
+			last.Start, last.End, wantStart, wantEnd)
+	}
+}
