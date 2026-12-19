@@ -414,6 +414,7 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Detect callback-time replacement, restore original metadata, and roll back dictionary-stack entries.
 - [x] Add grouped regression coverage for metadata mutation, error detection, rollback, and interpreter reuse.
 - [ ] Run gofmt and Go tests; not executed through the current GitHub connection.
+- [x] Test import block and spacing corrected in follow-up commits; final branch head is `2c5861e120d01cadee2fde7a6ae58e3e2ee8cf98`.
 - [x] Record CI outcome: Go CI `50426152986` and Runner Diagnostic `50426153026` both failed; job details expose no steps or log URLs. No test output or root cause is available, so no test pass/fail conclusion is inferred.
 - Plan archive: `docs/plans/2026-12-19-vm-permanent-dictionary-metadata-integrity-increment-554.md`.
 
