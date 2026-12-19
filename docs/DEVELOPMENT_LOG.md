@@ -7496,3 +7496,8 @@ The declared-root referenced-tail fuzz fixture placed an unreachable reserved Ty
 ## 2026-12-19 — Increment 963 validation
 
 Runner Diagnostic #2529 confirms the mixed-composite depth-boundary closer-order fix (`4038db4`) and the many-root failure-atomicity fixture fixes (`3f3cd53`, `3997c7c`) no longer appear in the Parser failure list. The declared-root referenced-tail fixture adjustment (`ed27044`) also removes the unsupported reserved-Type-7 failures; one direct parseObject negative-offset expectation still differs from the current combined range diagnostic. Full suite remains failing on shared/cyclic BOS graph parity, deep BOS source-span/cursor cases, object package tests, and VM tests. Latest measured coverage remains Lexer 99.4%, Parser 97.5%. Plans: Increment 962 and Increment 963 plan files.
+
+
+## 2026-12-19 — Increment 964 implementation
+
+CI logs for commit `ed27044` showed the bootstrap-rejection subtest failing because its snapshot used `append([]*object.Dictionary(nil), empty...)`, converting a non-nil empty stack slice into nil. Source inspection confirmed `InitializeDictionaries` checks insufficient capacity before pushing or assigning metadata. Corrected the test snapshot to preserve nil-versus-empty identity and still detect mutation. Test-only change in existing `vm/vm_test.go`; no production code change or new test file. Commit: `efc6446`. Fresh CI pending. Plan: `docs/plans/2026-12-19-vm-bootstrap-rejection-assertion-increment-964.md`.
