@@ -35935,3 +35935,91 @@ func TestParserConcurrentParseResolverSingleFlight(t *testing.T) {
 		t.Errorf("final Parser state = pos %d depth %d, want %d/0", p.pos, p.depth, len(tokens))
 	}
 }
+
+
+// TestParserConcurrentBOSMidResolutionPanicIsCached verifies concurrent Parse
+// callers share one BOS traversal and receive the same cached panic error.
+func TestParserConcurrentBOSMidResolutionPanicIsCached(t *testing.T) {
+	const callers = 32
+	panicValue := &struct{ reason string }{reason: "concurrent second BOS name failed"}
+	var mu sync.Mutex
+	var calls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		mu.Lock()
+		calls = append(calls, index)
+		mu.Unlock()
+		if index == 112 {
+			panic(panicValue)
+		}
+		return fmt.Sprintf("resolved-%d", index), true
+	})
+	sequence := &lexer.BinaryObjectSequenceData{
+		TopLevelCount: 2,
+		Objects: []lexer.BinaryObject{
+			{Type: 3, Length: ^uint16(0), Executable: true, Value: lexer.EncodedSystemName{Index: 111}},
+			{Type: 3, Length: ^uint16(0), Executable: true, Value: lexer.EncodedSystemName{Index: 112}},
+		},
+	}
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: sequence},
+		{Kind: lexer.EOF},
+	}, resolver)
+
+	type parseResult struct {
+		program *Program
+		err     error
+	}
+	results := make([]parseResult, callers)
+	start := make(chan struct{})
+	var wg sync.WaitGroup
+	wg.Add(callers)
+	for i := range results {
+		go func(index int) {
+			defer wg.Done()
+			<-start
+			results[index].program, results[index].err = p.Parse()
+		}(i)
+	}
+	close(start)
+	wg.Wait()
+
+	first := results[0]
+	panicErr, ok := first.err.(*ResolverPanicError)
+	if first.program != nil || !ok {
+		t.Fatalf("first Parse() = (%#v, %T), want nil Program and *ResolverPanicError",
+			first.program, first.err)
+	}
+	if panicErr.Value != panicValue {
+		t.Fatalf("ResolverPanicError.Value = %#v, want original value %#v", panicErr.Value, panicValue)
+	}
+	for i, got := range results {
+		if got.program != nil || got.err != first.err {
+			t.Fatalf("caller %d received (%p, %p), want nil Program and shared error %p",
+				i, got.program, got.err, first.err)
+		}
+	}
+
+	mu.Lock()
+	gotCalls := append([]uint32(nil), calls...)
+	mu.Unlock()
+	if want := []uint32{111, 112}; !reflect.DeepEqual(gotCalls, want) {
+		t.Fatalf("Resolver calls = %v, want exactly one ordered call per BOS name %v", gotCalls, want)
+	}
+	if p.depth != 0 {
+		t.Errorf("Parser depth after concurrent BOS panic = %d, want 0", p.depth)
+	}
+
+	// A later caller must observe the cached failure without re-entering Resolver.
+	cachedProgram, cachedErr := p.Parse()
+	if cachedProgram != nil || cachedErr != first.err {
+		t.Fatalf("cached Parse() = (%#v, %p), want nil Program and shared error %p",
+			cachedProgram, cachedErr, first.err)
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	if !reflect.DeepEqual(calls, wantCallsForConcurrentBOSPanic) {
+		t.Errorf("Resolver calls after cached Parse = %v, want %v", calls, wantCallsForConcurrentBOSPanic)
+	}
+}
+
+var wantCallsForConcurrentBOSPanic = []uint32{111, 112}
