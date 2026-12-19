@@ -24,3 +24,8 @@ Latest CI reports Lexer statement coverage 99.4% and Parser statement coverage 0
 ## Consolidation note
 
 This increment overlaps the concurrently archived Increment 939 Parser diagnostic work. To avoid duplicate development-plan entries, the shared work is tracked under Increment 939 in the main development plan, status, and log. The final local test expectation correction in this increment is committed as `89fc58d8c2fee95653b2297e92835e94d79e73e9`.
+
+
+## CI follow-up
+
+Go CI #2876 (`89fc58d8c2fee95653b2297e92835e94d79e73e9`) completed the formatting gate successfully but failed the full test suite and coverage gate. The previous completed coverage report (CI #2870) measured Lexer 99.4% and Parser 0.0%. Runner Diagnostic #2490 has not completed yet. The overlapping work is tracked in the concurrent Increment 939 entries; this file remains an audit trail for the local fixture edits.
