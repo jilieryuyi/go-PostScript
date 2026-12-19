@@ -6157,9 +6157,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Verified two independent dictionaries return the same array, string, and nested dictionary pointers.
 - [x] Verified nested mutations are visible through the shared objects and alternate dictionary bindings.
 - [x] Verified undef removes only one owner binding and leaves other aliases usable.
-- [x] Verified ReadOnly nested array put failure preserves operand references/order and array contents.
+- [x] Verified failed nested put on ReadOnly, get on NoAccess, and undef on ReadOnly owner preserve operands and object/binding state.
 - [x] No production changes or additional test files.
 - [ ] Local gofmt, go test ./vm, and go test ./... not executed; no pass claimed.
-- [x] Push workflow lookup for test commit 4363b724756430823f5386bb0b2ba191a6c19b54 returned no runs at check time; CI status unavailable.
+- [x] CI checked for test commit e94ac09fc2beed08563ac4c6644cf70ec48de820: Go CI Run 50418143422 and Runner Diagnostic Run 50418143392 failed; both jobs exposed empty step lists, root cause unknown.
 - Plan: docs/plans/2026-12-19-dictionary-nested-composite-alias-increment-529.md.
-- Test commit: 4363b724756430823f5386bb0b2ba191a6c19b54.
+- Test commit: e94ac09fc2beed08563ac4c6644cf70ec48de820.
