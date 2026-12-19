@@ -16159,3 +16159,49 @@ func TestExecuteSerializesConcurrentInterpretersSharingContext(t *testing.T) {
 		t.Fatalf("second execution result = %#v, %v; want 562", got, err)
 	}
 }
+
+// TestExecuteRestoresExecutionGuardIdentityAfterOperatorMutation verifies
+// callbacks cannot detach the context from the guard that admitted execution.
+func TestExecuteRestoresExecutionGuardIdentityAfterOperatorMutation(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	originalGuard := context.executionGuard
+	registry := NewOperatorRegistry()
+	if err := registry.Register("increment-562-replace-execution-guard", func(active *ExecutionContext) error {
+		active.executionGuard = &executionGuard{}
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "increment-562-replace-execution-guard"},
+	}})
+	if err == nil || err.Error() != "vm: operator modified execution context guard" {
+		t.Fatalf("Execute error = %v, want execution-guard integrity error", err)
+	}
+	if context.executionGuard != originalGuard {
+		t.Fatal("original shared execution guard was not restored")
+	}
+	if originalGuard.isActive() {
+		t.Fatal("original execution guard remained active after Execute")
+	}
+	if interpreter.ExecutionStack.Len() != 0 {
+		t.Fatalf("execution stack retained %d objects", interpreter.ExecutionStack.Len())
+	}
+
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(562)},
+	}}); err != nil {
+		t.Fatalf("interpreter reuse after guard mutation: %v", err)
+	}
+	if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(562) {
+		t.Fatalf("reused execution result = %#v, %v; want 562", got, err)
+	}
+}
