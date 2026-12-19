@@ -12,7 +12,7 @@ Strengthen the end-to-end resolver integration test so resolved Type 3 and Type 
 - [x] Extend the existing resolver integration test in `parser/parser_test.go`; do not add a new test function or file.
 - [x] Change the BOS root to reference a nested array containing the existing four name records.
 - [x] Assert the extra array layer and all resolved/unresolved name semantics remain intact.
-- [ ] Update cumulative development plan, status, and development log.
+- [x] Update cumulative development plan, status, and development log.
 - [ ] Run formatting and tests if a repository execution environment is available; report honestly.
 
 ## Acceptance
