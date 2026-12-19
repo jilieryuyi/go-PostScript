@@ -7990,3 +7990,9 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Audited stack slot clearing, atomic batch scheduling, procedure-scope reservation, marker snapshots, nearest-marker cleanup, and control marker dispatch. No concrete defect found.
 - No source/test edits; VM tests remain consolidated in `vm/vm_test.go`.
 - Validation results pending; no pass claim.
+
+
+## 2026-12-20 — Increment 1211: CI compile and formatting remediation
+- Inspected CI #3301. Lexer coverage 100.0%; Parser profile could not compile due invalid slice comparisons. Lexer fuzz passed; Parser fuzz/vet blocked; race job surfaced additional Lexer/VM failures.
+- Replaced five invalid slice comparisons with `reflect.DeepEqual` in `parser/parser_test.go`; normalized formatting in existing module test files.
+- Fresh CI #3304 triggered; awaiting outcome.
