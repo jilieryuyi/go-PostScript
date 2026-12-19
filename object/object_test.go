@@ -12468,8 +12468,11 @@ func TestCompositeSliceAccessSnapshotIndependence(t *testing.T) {
 		if err := grandchild.Put(0, Object{Kind: IntegerKind, Value: int64(11)}); err != nil {
 			t.Fatalf("pre-existing grandchild should retain its own access: %v", err)
 		}
-		if got, err := root.Get(0); err == nil || got.Value != nil {
-			t.Fatalf("ReadOnly root Get result = %#v, %v; want read error", got, err)
+		if got, err := root.Get(0); err != nil || got.Value != int64(10) {
+			t.Fatalf("ReadOnly root Get result = %#v, %v; want readable value 10", got, err)
+		}
+		if !root.CanExecute() {
+			t.Fatal("ReadOnly array lost execute permission")
 		}
 	})
 
@@ -12519,5 +12522,52 @@ func TestCompositeSliceAccessSnapshotIndependence(t *testing.T) {
 		if got, err := child.ExecutableBytes(); err != nil || string(got) != "YX" {
 			t.Fatalf("ExecuteOnly child executable bytes = %q, %v; want YX", got, err)
 		}
+	})
+}
+
+
+// TestCompositeAccessModePermissionMatrix verifies the PostScript r/w/x
+// permission matrix for arrays and strings, including monotonic restrictions.
+func TestCompositeAccessModePermissionMatrix(t *testing.T) {
+	modes := []struct {
+		access Access
+		read bool
+		write bool
+		execute bool
+	}{
+		{access: ReadWrite, read: true, write: true, execute: true},
+		{access: ReadOnly, read: true, write: false, execute: true},
+		{access: ExecuteOnly, read: false, write: false, execute: true},
+		{access: NoAccess, read: false, write: false, execute: false},
+	}
+	for _, mode := range modes {
+		t.Run(fmt.Sprintf("array/%d", mode.access), func(t *testing.T) {
+			array := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}})
+			if err := array.SetAccess(mode.access); err != nil { t.Fatal(err) }
+			if array.CanExecute() != mode.execute { t.Fatalf("CanExecute = %v, want %v", array.CanExecute(), mode.execute) }
+			_, readErr := array.Get(0)
+			if (readErr == nil) != mode.read { t.Fatalf("Get error = %v, readable = %v; want %v", readErr, readErr == nil, mode.read) }
+			writeErr := array.Put(0, Object{Kind: IntegerKind, Value: int64(2)})
+			if (writeErr == nil) != mode.write { t.Fatalf("Put error = %v, writable = %v; want %v", writeErr, writeErr == nil, mode.write) }
+		})
+		t.Run(fmt.Sprintf("string/%d", mode.access), func(t *testing.T) {
+			str := StringFromText("a")
+			if err := str.SetAccess(mode.access); err != nil { t.Fatal(err) }
+			if str.CanExecute() != mode.execute { t.Fatalf("CanExecute = %v, want %v", str.CanExecute(), mode.execute) }
+			_, readErr := str.Get(0)
+			if (readErr == nil) != mode.read { t.Fatalf("Get error = %v, readable = %v; want %v", readErr, readErr == nil, mode.read) }
+			writeErr := str.Put(0, 'b')
+			if (writeErr == nil) != mode.write { t.Fatalf("Put error = %v, writable = %v; want %v", writeErr, writeErr == nil, mode.write) }
+		})
+	}
+	t.Run("ReadOnly can be reached from ReadWrite and further restricted", func(t *testing.T) {
+		array := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}})
+		if err := array.SetAccess(ReadOnly); err != nil { t.Fatalf("ReadWrite to ReadOnly: %v", err) }
+		if err := array.SetAccess(ExecuteOnly); err != nil { t.Fatalf("ReadOnly to ExecuteOnly: %v", err) }
+		if err := array.SetAccess(ReadOnly); err == nil { t.Fatal("ExecuteOnly to ReadOnly unexpectedly restored read access") }
+		str := StringFromText("a")
+		if err := str.SetAccess(ReadOnly); err != nil { t.Fatalf("string ReadWrite to ReadOnly: %v", err) }
+		if err := str.SetAccess(ExecuteOnly); err != nil { t.Fatalf("string ReadOnly to ExecuteOnly: %v", err) }
+		if err := str.SetAccess(ReadOnly); err == nil { t.Fatal("string ExecuteOnly to ReadOnly unexpectedly restored read access") }
 	})
 }
