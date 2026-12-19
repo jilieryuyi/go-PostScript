@@ -4524,3 +4524,10 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Inspect post-commit CI run/job metadata and attempt log retrieval.
 - Go CI `50531857206` (#3217) pending without jobs; Runner Diagnostic `50531857185` (#2831) queued without steps/logs. Job log fetch returned `BlobNotFound`.
 - [ ] Obtain actual focused/full test execution logs; race, fuzz, coverage and vet remain unverified.
+### 2026-12-20 — Increment 1111: Reused cyclic BOS payload across different enclosing depths
+- [x] Refresh main, development records, parser implementation, and existing depth/cycle tests.
+- [x] Identify repeated payload pointer + varying enclosing depth + Resolver preflight suppression as uncovered.
+- [x] Archive plan before test changes: `docs/plans/2026-12-20-parser-reused-cyclic-bos-different-enclosing-depth-increment-1111.md`.
+- [ ] Add regression in existing `parser/parser_test.go`.
+- [ ] Assert first exact-boundary occurrence succeeds internally, second occurrence fails at its BOS source position, Resolver called only once, Program is nil, and Parser cursor/depth roll back.
+- [ ] Update status/log and inspect CI jobs/logs; no unexecuted tests may be marked passed.
