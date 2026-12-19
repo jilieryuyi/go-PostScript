@@ -8897,3 +8897,97 @@ func TestLexBinaryObjectSequenceCharacterDataExtremeFields(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLexBinaryObjectSequenceMixedArrayAndCharacterDataGraph(t *testing.T) {
+	for _, encoding := range []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"big-endian", 128, false},
+		{"little-endian", 129, true},
+		{"big-endian-native-real", 130, false},
+		{"little-endian-native-real", 131, true},
+	} {
+		t.Run(encoding.name, func(t *testing.T) {
+			payload := bosObject(9, 2, 16, encoding.little) // records 2 and 3
+			payload = append(payload, bosObject(5, 3, 40, encoding.little)...) // shared text
+			payload = append(payload, bosObject(9, 1, 32, encoding.little)...) // record 4
+			payload = append(payload, bosObject(3, 3, 40, encoding.little)...) // same text
+			payload = append(payload, bosObject(1, 0, 99, encoding.little)...)
+			payload = append(payload, []byte("abc")...)
+
+			tokens, err := New(bosNormal(encoding.tokenType, 2, payload, encoding.little)).All()
+			if err != nil {
+				t.Fatalf("decode mixed array/character-data graph: %v", err)
+			}
+			seq := tokens[0].Value.(*BinaryObjectSequence)
+			if seq.TopLevelCount != 2 || len(seq.Objects) != 5 {
+				t.Fatalf("sequence shape: top=%d objects=%d, want top=2 objects=5", seq.TopLevelCount, len(seq.Objects))
+			}
+			root, ok := seq.Objects[0].Value.(BinaryArrayReference)
+			if !ok || root != (BinaryArrayReference{Offset: 2, Length: 2}) {
+				t.Fatalf("root array reference = %#v", seq.Objects[0].Value)
+			}
+			nested, ok := seq.Objects[2].Value.(BinaryArrayReference)
+			if !ok || nested != (BinaryArrayReference{Offset: 4, Length: 1}) {
+				t.Fatalf("nested array reference = %#v", seq.Objects[2].Value)
+			}
+			if seq.Objects[1].Value != "abc" || seq.Objects[3].Value != "abc" {
+				t.Fatalf("shared character data values = %#v and %#v", seq.Objects[1].Value, seq.Objects[3].Value)
+			}
+			if seq.Objects[4].Value != int64(99) {
+				t.Fatalf("nested target value = %#v, want 99", seq.Objects[4].Value)
+			}
+		})
+	}
+}
+
+func TestLexBinaryObjectSequenceValidatesUnreachableMixedRecords(t *testing.T) {
+	for _, encoding := range []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"big-endian", 128, false},
+		{"little-endian", 129, true},
+		{"big-endian-native-real", 130, false},
+		{"little-endian-native-real", 131, true},
+	} {
+		t.Run(encoding.name, func(t *testing.T) {
+			t.Run("unreachable valid string record is retained", func(t *testing.T) {
+				payload := bosObject(1, 0, 7, encoding.little)
+				payload = append(payload, bosObject(5, 3, 16, encoding.little)...)
+				payload = append(payload, []byte("xyz")...)
+				tokens, err := New(bosNormal(encoding.tokenType, 1, payload, encoding.little)).All()
+				if err != nil {
+					t.Fatalf("decode unreachable subsidiary record: %v", err)
+				}
+				seq := tokens[0].Value.(*BinaryObjectSequence)
+				if len(seq.Objects) != 2 || seq.Objects[1].Value != "xyz" {
+					t.Fatalf("unreachable record not retained: %#v", seq.Objects)
+				}
+			})
+
+			t.Run("unreachable invalid record is rejected", func(t *testing.T) {
+				payload := bosObject(1, 0, 7, encoding.little)
+				payload = append(payload, bosObject(127, 0, 0, encoding.little)...)
+				_, err := New(bosNormal(encoding.tokenType, 1, payload, encoding.little)).Next()
+				if err == nil || !strings.Contains(err.Error(), "undefined type code") {
+					t.Fatalf("Next() error = %v, want unreachable invalid record rejection", err)
+				}
+			})
+
+			t.Run("top-level count cannot include character data", func(t *testing.T) {
+				payload := bosObject(5, 1, 16, encoding.little)
+				payload = append(payload, bosObject(1, 0, 0, encoding.little)...)
+				payload = append(payload, byte('x'))
+				_, err := New(bosNormal(encoding.tokenType, 3, payload, encoding.little)).Next()
+				if err == nil || !strings.Contains(err.Error(), "top-level object count exceeds object-record region") {
+					t.Fatalf("Next() error = %v, want top-level count/record boundary rejection", err)
+				}
+			})
+		})
+	}
+}
