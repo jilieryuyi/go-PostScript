@@ -5037,3 +5037,4 @@
 - Each case then encounters a sentinel operator error; the successful `putinterval` mutation remains visible.
 - No production change or new test file. Local gofmt and Go tests have not been executed; no passing result is claimed.
 - Plan: `docs/plans/2026-12-19-interpreter-putinterval-overlap-effects-increment-522.md`.
+- Increment 522 CI: Runner Diagnostic Run 50416125831 and Go CI Run 50416125735 both failed. Job step details were unavailable (`steps=null`); root cause unknown. CI failure does not block the next increment.
