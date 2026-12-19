@@ -4416,3 +4416,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Keep the test in the existing Parser test file; no production code or new test file.
 - [ ] Inspect CI logs when runners start; no pass claim without execution evidence.
 - Test commit: `b8d0874dce3269310636223cc35fb40f2cb2847a`. Current CI baseline: Go CI #3206 pending without jobs; Runner Diagnostic #2820 queued without steps/logs. Test execution remains unverified.
+
+### 2026-12-20 — Increment 1101: Mixed top-level ASCII/BOS Resolver panic
+- [x] Inspect Parser materialization order and existing ASCII/BOS Resolver panic regressions.
+- [x] Confirm the mixed top-level ASCII-hit then BOS-panic path is distinct from Increment 1100 and existing BOS-internal cases.
+- [x] Archive plan before test changes: `docs/plans/2026-12-20-parser-mixed-ascii-bos-resolver-panic-increment-1101.md`.
+- [ ] Add regression in existing `parser/parser_test.go`: ASCII EncodedName hit followed by a one-root BOS EncodedName panic.
+- [ ] Assert callback order/indices, nil Program, original panic payload, cursor at BOS token, zero depth, cached error identity, and no repeated callbacks.
+- [ ] Inspect CI logs if Runner starts; do not claim test success without execution evidence.
+- CI baseline: Go CI #3207 pending with no jobs; Runner Diagnostic #2821 queued without steps/logs.
