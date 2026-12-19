@@ -30,3 +30,9 @@ No production change and no new test file.
 
 ## Validation
 The GitHub connector can commit source files but does not execute Go commands. Formatting, compilation, fuzzing, and test execution have not been performed in this session. No test pass or coverage claim is made.
+
+
+## CI follow-up
+- Go CI #2559 and #2560 failed for the two Parser test commits; Runner Diagnostic #2173 and #2174 also failed.
+- The jobs exposed no steps and no log URLs. The failure cause is unknown and is not attributed to the code.
+- Formatting, compilation, fuzz execution, and Go test suites remain unverified; no pass is claimed.
