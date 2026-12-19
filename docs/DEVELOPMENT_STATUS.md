@@ -6160,6 +6160,6 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Verified failed nested put on ReadOnly, get on NoAccess, and undef on ReadOnly owner preserve operands and object/binding state.
 - [x] No production changes or additional test files.
 - [ ] Local gofmt, go test ./vm, and go test ./... not executed; no pass claimed.
-- [x] CI checked for test commit e94ac09fc2beed08563ac4c6644cf70ec48de820: Go CI Run 50418143422 and Runner Diagnostic Run 50418143392 failed; both jobs exposed empty step lists, root cause unknown.
+- [x] CI checked for test commit e94ac09fc2beed08563ac4c6644cf70ec48de820: Go CI Run 50418247955 and Runner Diagnostic Run 50418247998 failed; both jobs exposed empty step lists, root cause unknown.
 - Plan: docs/plans/2026-12-19-dictionary-nested-composite-alias-increment-529.md.
 - Test commit: e94ac09fc2beed08563ac4c6644cf70ec48de820.
