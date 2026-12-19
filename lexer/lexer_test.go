@@ -8691,3 +8691,115 @@ func TestLexBinaryObjectSequenceArrayReferenceCannotEnterStringData(t *testing.T
 		})
 	}
 }
+
+
+func TestLexBinaryObjectSequenceSharedAndOverlappingCharacterData(t *testing.T) {
+	for _, encoding := range []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"big-endian", 128, false},
+		{"little-endian", 129, true},
+		{"big-endian-native-real", 130, false},
+		{"little-endian-native-real", 131, true},
+	} {
+		t.Run(encoding.name, func(t *testing.T) {
+			t.Run("shared name and string bytes", func(t *testing.T) {
+				records := [][]byte{
+					bosObject(3, 4, 24, encoding.little),
+					bosObject(5, 4, 24, encoding.little),
+					bosObject(1, 0, 9, encoding.little),
+				}
+				payload := make([]byte, 0, 28)
+				for _, record := range records {
+					payload = append(payload, record...)
+				}
+				payload = append(payload, []byte("same")...)
+				tokens, err := New(bosNormal(encoding.tokenType, 3, payload, encoding.little)).All()
+				if err != nil {
+					t.Fatalf("decode shared character data: %v", err)
+				}
+				objects := tokens[0].Value.(*BinaryObjectSequence).Objects
+				if objects[0].Value != "same" || objects[1].Value != "same" {
+					t.Fatalf("shared values = %#v, %#v; want same", objects[0].Value, objects[1].Value)
+				}
+			})
+
+			t.Run("overlapping and contained intervals", func(t *testing.T) {
+				records := [][]byte{
+					bosObject(5, 6, 24, encoding.little), // abcdef
+					bosObject(3, 3, 27, encoding.little), // def, contained
+					bosObject(5, 4, 26, encoding.little), // cdef, overlap
+					bosObject(5, 2, 30, encoding.little), // gh, adjacent
+				}
+				payload := make([]byte, 0, 32)
+				for _, record := range records {
+					payload = append(payload, record...)
+				}
+				payload = append(payload, []byte("abcdefgh")...)
+				tokens, err := New(bosNormal(encoding.tokenType, 4, payload, encoding.little)).All()
+				if err != nil {
+					t.Fatalf("decode overlapping character intervals: %v", err)
+				}
+				objects := tokens[0].Value.(*BinaryObjectSequence).Objects
+				want := []string{"abcdef", "def", "cdef", "gh"}
+				for i, expected := range want {
+					if objects[i].Value != expected {
+						t.Errorf("object %d = %#v, want %q", i, objects[i].Value, expected)
+					}
+				}
+			})
+		})
+	}
+}
+
+func TestLexBinaryObjectSequenceCharacterDataRegionBoundaries(t *testing.T) {
+	for _, encoding := range []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"big-endian", 128, false},
+		{"little-endian", 129, true},
+		{"big-endian-native-real", 130, false},
+		{"little-endian-native-real", 131, true},
+	} {
+		t.Run(encoding.name, func(t *testing.T) {
+			t.Run("unaligned earliest offset", func(t *testing.T) {
+				record := bosObject(5, 1, 9, encoding.little)
+				_, err := New(bosNormal(encoding.tokenType, 1, record, encoding.little)).Next()
+				if err == nil || !strings.Contains(err.Error(), "outside sequence bounds") {
+					t.Fatalf("Next() error = %v, want out-of-bounds string data", err)
+				}
+			})
+
+			t.Run("character data overlaps record", func(t *testing.T) {
+				record := bosObject(5, 1, 7, encoding.little)
+				_, err := New(bosNormal(encoding.tokenType, 1, record, encoding.little)).Next()
+				if err == nil || !strings.Contains(err.Error(), "overlaps string or name data") {
+					t.Fatalf("Next() error = %v, want record/data overlap", err)
+				}
+			})
+
+			t.Run("empty values ignore offsets", func(t *testing.T) {
+				records := [][]byte{
+					bosObject(3, 0xffff, 0xffffffff, encoding.little), // system-name index sentinel, resolved below
+				}
+				_ = records
+				payload := append(
+					bosObject(5, 0, 0xffffffff, encoding.little),
+					bosObject(9, 0, 0xffffffff, encoding.little)...,
+				)
+				tokens, err := New(bosNormal(encoding.tokenType, 2, payload, encoding.little)).All()
+				if err != nil {
+					t.Fatalf("decode empty string and array with ignored offsets: %v", err)
+				}
+				objects := tokens[0].Value.(*BinaryObjectSequence).Objects
+				if objects[0].Value != "" || objects[1].Value != (BinaryArrayReference{}) {
+					t.Fatalf("empty values = %#v, %#v", objects[0].Value, objects[1].Value)
+				}
+			})
+		})
+	}
+}
