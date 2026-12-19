@@ -38102,3 +38102,110 @@ func TestParseSharedCyclicBOSRootsRepeatedIndexMissThenHit(t *testing.T) {
 		t.Errorf("Resolver calls after cached Parse = %v, want unchanged %v", calls, want)
 	}
 }
+
+// TestParseRepeatedCyclicBOSTokensResolverMissHitMiss verifies one reused
+// cyclic BOS payload is independently materialized for three token roots and
+// that a middle Resolver hit does not leak into the later occurrence.
+func TestParseRepeatedCyclicBOSTokensResolverMissHitMiss(t *testing.T) {
+	const index uint32 = 874
+	sequence := &lexer.BinaryObjectSequenceData{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+			// Shared array: first child closes a cycle to this array; second
+			// child is the same resolver-backed name for every token root.
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 2, Length: 2}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+			{Type: 3, Length: ^uint16(0), Executable: true,
+				Value: lexer.EncodedSystemName{Index: index, Literal: true}},
+		},
+	}
+	positions := []lexer.Position{
+		{Offset: 351, Line: 24, Column: 1},
+		{Offset: 381, Line: 25, Column: 1},
+		{Offset: 411, Line: 26, Column: 1},
+	}
+	tokens := make([]lexer.Token, 0, 4)
+	for _, position := range positions {
+		tokens = append(tokens, lexer.Token{
+			Kind: lexer.BinaryObjectSequence, Value: sequence,
+			Start: position, End: position,
+		})
+	}
+	tokens = append(tokens, lexer.Token{
+		Kind: lexer.EOF, Start: positions[2], End: positions[2],
+	})
+
+	var calls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(got uint32) (string, bool) {
+		calls = append(calls, got)
+		if got != index {
+			t.Fatalf("Resolver index = %d, want %d", got, index)
+		}
+		switch len(calls) {
+		case 1:
+			return "ignored-first-token-candidate", false
+		case 2:
+			return "resolved-middle-token", true
+		case 3:
+			return "ignored-third-token-candidate", false
+		default:
+			t.Fatalf("unexpected Resolver invocation %d", len(calls))
+			return "", false
+		}
+	})
+	p := NewWithSystemNameResolver(tokens, resolver)
+	program, err := p.Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	if program == nil || len(program.Nodes) != len(positions) {
+		t.Fatalf("Program = %#v, want %d token-root nodes", program, len(positions))
+	}
+	if want := []uint32{index, index, index}; !reflect.DeepEqual(calls, want) {
+		t.Fatalf("Resolver calls = %v, want one same-index call per token %v", calls, want)
+	}
+
+	names := make([]Node, len(program.Nodes))
+	for rootIndex, root := range program.Nodes {
+		if root.Kind != ArrayNode || root.Token.Start != positions[rootIndex] ||
+			root.Token.End != positions[rootIndex] || len(root.Children) != 1 {
+			t.Fatalf("token root %d = %#v, want one-child BOS array at %+v", rootIndex, root, positions[rootIndex])
+		}
+		shared := root.Children[0]
+		if shared.Kind != ArrayNode || len(shared.Children) != 2 {
+			t.Fatalf("token root %d shared array = %#v, want cycle and name children", rootIndex, shared)
+		}
+		cycle := shared.Children[0]
+		if cycle.Kind != ArrayNode || len(cycle.Children) != 1 ||
+			cycle.Children[0].Kind != ArrayNode || len(cycle.Children[0].Children) != 0 {
+			t.Fatalf("token root %d cycle = %#v, want finite cycle closure", rootIndex, cycle)
+		}
+		names[rootIndex] = shared.Children[1]
+	}
+	for _, rootIndex := range []int{0, 2} {
+		encoded, ok := names[rootIndex].Token.Value.(lexer.EncodedSystemName)
+		if names[rootIndex].Token.Kind != lexer.EncodedName || !ok ||
+			encoded.Index != index || !encoded.Literal || names[rootIndex].Executable {
+			t.Errorf("token root %d miss = %#v, want original non-executable literal EncodedName", rootIndex, names[rootIndex])
+		}
+	}
+	if names[1].Token.Kind != lexer.LiteralName ||
+		names[1].Token.Value != "resolved-middle-token" || names[1].Executable {
+		t.Errorf("middle token hit = %#v, want non-executable resolved LiteralName", names[1])
+	}
+	if &program.Nodes[0].Children[0] == &program.Nodes[1].Children[0] ||
+		&program.Nodes[1].Children[0] == &program.Nodes[2].Children[0] {
+		t.Fatal("separate token roots unexpectedly share materialized AST storage")
+	}
+	if p.pos != 4 || p.depth != 0 {
+		t.Errorf("Parser state = pos %d depth %d, want 4/0", p.pos, p.depth)
+	}
+	cachedProgram, cachedErr := p.Parse()
+	if cachedErr != nil || cachedProgram != program {
+		t.Fatalf("repeated Parse() = (%p, %v), want cached Program %p", cachedProgram, cachedErr, program)
+	}
+	if want := []uint32{index, index, index}; !reflect.DeepEqual(calls, want) {
+		t.Errorf("Resolver calls after cached Parse = %v, want unchanged %v", calls, want)
+	}
+}
