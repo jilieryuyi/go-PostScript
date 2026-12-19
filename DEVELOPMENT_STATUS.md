@@ -5152,3 +5152,5 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [ ] 执行 gofmt、Parser 定向测试及全量 Go 测试；目前没有执行结果。
 - [ ] 复查 Go CI 与 Runner Diagnostic。
 - 测试提交：`d4b527b4f6891420c520b9f416ecbe816e6331e2`。
+
+- Follow-up correction commit: `3fe5bed83f7e097f0d758b0c2aaa9ef900af0c93` scopes the peer BOS fixture to the intended Resolver regression; the test file was re-fetched and checked after correction.
