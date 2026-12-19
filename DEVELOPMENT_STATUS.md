@@ -4146,3 +4146,11 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] No production changes or new test files.
 - [ ] CI validation pending: Go CI #3148 has no allocated jobs; Runner Diagnostic #2762 remains queued without steps/logs.
 - Test commit: 607c9161b3e3be28cf0bc22bc5f7060549232f59.
+
+
+## Increment 1054 — BOS source-span preflight side-effect guard
+- [x] Archived plan before implementation.
+- [x] Added a public Parse integration test proving a BOS declared-size/source-span mismatch is rejected before Resolver callbacks, with exact SyntaxError position, unchanged cursor/depth, and cached failure.
+- [x] No production changes or new test files.
+- [ ] CI validation pending; latest Go CI #3149 and Runner Diagnostic #2763 have no runnable logs.
+- Test commits: f37e0ae8cdfd50a2c0069b68f36c31cf1f7adef6, 1f61e729924eb2c841600f7b60f0f62aeb2c9bf7.
