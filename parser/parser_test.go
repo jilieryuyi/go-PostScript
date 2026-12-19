@@ -4084,10 +4084,10 @@ func TestParseAcceptsMonotonicAndUnspecifiedSourceCoordinates(t *testing.T) {
 		tokens := []lexer.Token{
 			{Kind: lexer.Name, Text: "binary", Value: "binary",
 				Start: lexer.Position{Offset: 0, Line: 1, Column: 1},
-				End: lexer.Position{Offset: 5, Line: 2, Column: 1}},
+				End:   lexer.Position{Offset: 5, Line: 2, Column: 1}},
 			{Kind: lexer.Name, Text: "next", Value: "next",
 				Start: lexer.Position{Offset: 6, Line: 2, Column: 1},
-				End: lexer.Position{Offset: 10, Line: 2, Column: 5}},
+				End:   lexer.Position{Offset: 10, Line: 2, Column: 5}},
 			{Kind: lexer.EOF, Start: lexer.Position{Offset: 10, Line: 2, Column: 5},
 				End: lexer.Position{Offset: 10, Line: 2, Column: 5}},
 		}
