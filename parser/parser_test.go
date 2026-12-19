@@ -16026,8 +16026,10 @@ func FuzzParserSharedCyclicBOSRootsAcrossTokens(f *testing.F) {
 		}
 		payloadParser := New([]lexer.Token{{Kind: lexer.String, Value: mixedPayload}})
 		clonedMixed := payloadParser.tokens[0].Value.([]any)
-		if clonedMixed[0] != clonedFirst {
-			t.Fatal("ordinary token payload does not point to the shared BOS snapshot")
+		payloadSequence, ok := clonedMixed[0].(*lexer.BinaryObjectSequenceData)
+		if !ok || payloadSequence == sequence || payloadSequence == clonedFirst ||
+			payloadSequence.Objects[3].Value != leafValue {
+			t.Fatalf("ordinary token BOS payload = %#v, want a detached graph clone", clonedMixed[0])
 		}
 		clonedMixedBytes := clonedMixed[1].([]byte)
 		mixedBytes[0] ^= 0xff
@@ -16036,8 +16038,9 @@ func FuzzParserSharedCyclicBOSRootsAcrossTokens(f *testing.F) {
 		}
 		sequence.Tag = firstTag ^ 0xff
 		sequence.Objects[3].Value = int64(-1)
-		if clonedFirst.Tag != firstTag || clonedFirst.Objects[3].Value != leafValue {
-			t.Fatal("mutating source BOS graph changed the detached parser snapshot")
+		if clonedFirst.Tag != firstTag || clonedFirst.Objects[3].Value != leafValue ||
+			payloadSequence.Objects[3].Value != leafValue {
+			t.Fatal("mutating source BOS graph changed a detached parser snapshot")
 		}
 
 		program, err := p.Parse()
