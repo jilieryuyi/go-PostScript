@@ -7509,6 +7509,112 @@ func TestLexBOSRepeatedSystemNameResolutionIsPerObject(t *testing.T) {
 	}
 }
 
+func TestLexBinaryIntegerTruncatedPayloadCursor(t *testing.T) {
+	encodings := []struct {
+		code byte
+		size int
+	}{
+		{132, 4}, {133, 4},
+		{134, 2}, {135, 2},
+		{136, 1},
+	}
+
+	for _, encoding := range encodings {
+		for payloadLength := 0; payloadLength < encoding.size; payloadLength++ {
+			t.Run(fmt.Sprintf("token-%d-payload-%d", encoding.code, payloadLength), func(t *testing.T) {
+				source := []byte{encoding.code}
+				source = append(source, []byte{0x12, 0x34, 0x56, 0x78}[:payloadLength]...)
+				l := New(source)
+				_, err := l.Next()
+				if err == nil {
+					t.Fatalf("Next() error = nil, want truncated binary integer")
+				}
+				wantMessage := fmt.Sprintf("truncated binary token %d: need %d payload bytes", encoding.code, encoding.size)
+				if !strings.Contains(err.Error(), wantMessage) {
+					t.Fatalf("Next() error = %v, want message containing %q", err, wantMessage)
+				}
+				lexErr, ok := err.(*LexError)
+				if !ok {
+					t.Fatalf("Next() error type = %T, want *LexError", err)
+				}
+				if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+					t.Errorf("error position = %+v, want 0:1:1", lexErr.Position)
+				}
+				if l.off != 1 {
+					t.Errorf("cursor = %d, want 1 after token introducer", l.off)
+				}
+			})
+		}
+	}
+}
+
+func TestLexBinaryFixedPointTruncatedPayloadCursor(t *testing.T) {
+	representations := []struct {
+		name string
+		code byte
+		size int
+	}{
+		{"big-endian-32", 0, 4},
+		{"big-endian-16", 32, 2},
+		{"little-endian-32", 128, 4},
+		{"little-endian-16", 160, 2},
+	}
+
+	t.Run("missing-representation-header", func(t *testing.T) {
+		l := New([]byte{137})
+		_, err := l.Next()
+		if err == nil || !strings.Contains(err.Error(), "truncated binary token 137: need 1 payload bytes") {
+			t.Fatalf("Next() error = %v, want missing one-byte representation header", err)
+		}
+		lexErr, ok := err.(*LexError)
+		if !ok || lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+			t.Errorf("error = %#v, want LexError at 0:1:1", err)
+		}
+		if l.off != 1 {
+			t.Errorf("cursor = %d, want 1 after token introducer", l.off)
+		}
+	})
+
+	for _, representation := range representations {
+		for payloadLength := 0; payloadLength < representation.size; payloadLength++ {
+			t.Run(fmt.Sprintf("%s-payload-%d", representation.name, payloadLength), func(t *testing.T) {
+				source := []byte{137, representation.code}
+				source = append(source, []byte{0x12, 0x34, 0x56, 0x78}[:payloadLength]...)
+				l := New(source)
+				_, err := l.Next()
+				if err == nil {
+					t.Fatalf("Next() error = nil, want truncated fixed-point payload")
+				}
+				wantMessage := fmt.Sprintf("truncated binary token 137: need %d payload bytes", representation.size)
+				if !strings.Contains(err.Error(), wantMessage) {
+					t.Fatalf("Next() error = %v, want message containing %q", err, wantMessage)
+				}
+				lexErr, ok := err.(*LexError)
+				if !ok {
+					t.Fatalf("Next() error type = %T, want *LexError", err)
+				}
+				if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+					t.Errorf("error position = %+v, want 0:1:1", lexErr.Position)
+				}
+				if l.off != 2 {
+					t.Errorf("cursor = %d, want 2 after token and representation header", l.off)
+				}
+			})
+		}
+	}
+
+	t.Run("invalid-representation-header", func(t *testing.T) {
+		l := New([]byte{137, 48})
+		_, err := l.Next()
+		if err == nil || !strings.Contains(err.Error(), "invalid fixed-point representation 48") {
+			t.Fatalf("Next() error = %v, want invalid representation 48", err)
+		}
+		if l.off != 2 {
+			t.Errorf("cursor = %d, want 2 after invalid representation header", l.off)
+		}
+	})
+}
+
 func TestLexStandaloneBinaryRealTruncatedPayloadCursor(t *testing.T) {
 	encodings := []struct {
 		name string
