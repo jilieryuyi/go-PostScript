@@ -3752,6 +3752,6 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Assert repeated `Parse()` returns the identical cached error and leaves parser state unchanged.
 - [x] Preserve existing exact diagnostic and offending-closer position checks; no new test file or production change.
 - [ ] Execute gofmt and focused/full tests; no local Go execution output is available through the current GitHub editing connection.
-- [x] Inspect CI: workflow lookup for test commit `5ec66ba5710c781af49ed8bcaf26445eeb6477ec` returns no runs. Prior Increment 1022 Go CI #3088 (`50512893408`) remains pending with zero jobs; Runner Diagnostic #2702 (`50512893436`) has one queued job and no logs/steps. Combined status has no entries. No executable test output is available; no pass is claimed.
+- [x] Inspect CI: CI for test commit `5ec66ba5710c781af49ed8bcaf26445eeb6477ec`: Go CI #3089 (`50513069173`) is pending with zero jobs allocated; Runner Diagnostic #2703 (`50513069142`) is queued. Combined status has no entries. No executable test output is available; no pass is claimed.
 - Plan: `docs/plans/2026-12-20-parser-nested-mismatch-rollback-increment-1023.md`.
 - Test commit: `5ec66ba5710c781af49ed8bcaf26445eeb6477ec`.
