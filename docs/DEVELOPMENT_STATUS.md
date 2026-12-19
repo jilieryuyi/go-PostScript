@@ -6138,3 +6138,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] CI checked: Go CI Runs 50417544318/50417567799 and Runner Diagnostic Runs 50417544333/50417567823 failed. Job steps/logs unavailable (steps=null, logs_url=null); root cause unknown.
 - Plan: docs/plans/2026-12-19-vm-aload-astore-copy-access-increment-527.md.
 - Test commits: e0445e4dbd0f8de6ee11958175d397e36c98a7b5, 115faf31ba2e8259af6c1a94347ef6127646c4c2.
+
+
+## Increment 528 — dictionary copy aliasing and merge boundaries
+- [x] Added grouped VM tests for same-dictionary source/destination aliases, exact-capacity replacement-only merges, and over-capacity merge failure.
+- [x] Verified self-copy preserves dictionary entries/order and returns the destination alias.
+- [x] Verified full-capacity replacement-only merges succeed, replace values, and retain insertion order.
+- [x] Verified adding a new key beyond capacity fails without partial mutation or operand-stack changes.
+- [x] Tests remain in vm/vm_test.go; no new test file and no production code changes.
+- [ ] Local gofmt, go test ./vm, and go test ./... were not executed; no pass is claimed.
+- [x] Push workflow lookup for test commit d1c2216ac16dceeaca9f16608ea1ffdcced7fd57 returned no runs; CI status unavailable.
+- Plan: docs/plans/2026-12-19-dictionary-copy-alias-merge-increment-528.md.
+- Test commit: d1c2216ac16dceeaca9f16608ea1ffdcced7fd57.
