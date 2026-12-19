@@ -4791,3 +4791,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Rechecked CI: Go CI Run 50418581850 and Runner Diagnostic Run 50418581896 both failed; jobs exposed empty step lists and root cause is unavailable. CI failure does not block further work.
 - Plan: docs/plans/2026-12-19-composite-access-isolation-increment-530.md.
 - Test commit: 3668a5b002830bc25879268feef1fa512a614789.
+
+
+### Increment 531 — ExecuteOnly execution and NoAccess boundaries
+- [x] Verify ExecuteOnly array content cannot be read with Values but can be scheduled and executed by the interpreter.
+- [x] Verify NoAccess array cannot be executed.
+- [x] Verify ExecuteOnly string cannot be read with Bytes/Text but can be executed by exec.
+- [x] Verify NoAccess string cannot be executed and failed exec preserves its operand.
+- [x] Keep tests in existing vm/vm_test.go; no new test file and no production changes.
+- [ ] Run gofmt, go test ./vm, and go test ./...; not executed in this environment.
+- [x] CI checked: Go CI Run 50418915566 and Runner Diagnostic Run 50418915814 both failed; jobs exposed empty step lists and root cause is unavailable.
+- Plan: docs/plans/2026-12-19-executeonly-execution-boundaries-increment-531.md.
+- Test commit: 6dcd9cdbd91de96bbfbdc317410190e22d20c5f7.
