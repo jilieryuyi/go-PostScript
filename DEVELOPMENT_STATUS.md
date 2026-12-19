@@ -789,3 +789,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] CI checked for test commit `40e986d252ee7327765b3c90200936ad843f633b`: Go CI run `50433750556` failed and Runner Diagnostic run `50433750510` failed. Job-level logs/steps are unavailable in returned metadata; root cause remains unknown. CI failure does not block subsequent development.
 - Plan archive: `docs/plans/2026-12-19-vm-stopped-exact-budget-completion-increment-602.md`.
 - Test commit: `40e986d252ee7327765b3c90200936ad843f633b`.
+
+
+## Increment 603 — Stopped completion result stack overflow
+- [x] Added `TestStoppedCompletionStackOverflowPreservesOperandsAndCleansExecutionState` to the existing `vm/vm_test.go`; no additional test file.
+- [x] Configured operand capacity 1 and execution budget 4; the integer, empty procedure, `stopped` operator, and completion marker consume exactly four steps.
+- [x] Verified the completion marker returns `ErrStackOverflow`, leaves the original integer as the only operand, and emits no Boolean completion result.
+- [x] Verified the private execution stack and every backing slot are cleared and caller execution-stack identity/sentinel are restored.
+- [ ] Local `gofmt`, `go test ./vm`, and `go test ./...` were not executed through this GitHub connection; no test pass is claimed.
+- [x] CI checked for test commit `26eb7231a3f1d32164a39a3e36fa7d41c8da65ec`: Go CI run `50433907710` and Runner Diagnostic run `50433907607` were queued at inspection; both jobs had empty steps. Commit status was pending with zero reported statuses. CI does not block further development.
+- Plan archive: `docs/plans/2026-12-19-vm-stopped-completion-stack-overflow-increment-603.md`.
+- Test commit: `26eb7231a3f1d32164a39a3e36fa7d41c8da65ec`.
