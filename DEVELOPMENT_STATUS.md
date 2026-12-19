@@ -4572,3 +4572,6 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - 测试提交：e6aa7f88cf45bb3699175dcb542ebb09c3b97e8b。
 - [ ] 尚未取得实际 Go 测试执行日志，不标记通过。
 - [ ] 等待查询本轮 Go CI 与 Runner Diagnostic 的创建和执行状态。
+
+- Go CI #3197: run 50528113251，pending，检查时尚无 jobs。
+- Runner Diagnostic #2811: run 50528113225，validation job 155908241921 queued，暂无日志。
