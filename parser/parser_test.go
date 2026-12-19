@@ -36511,3 +36511,50 @@ func TestParseMalformedEOFFramingSuppressesResolverSideEffects(t *testing.T) {
 		})
 	}
 }
+
+
+func TestParserInternalEntryPointsRejectNilReceiver(t *testing.T) {
+	tests := []struct {
+		name   string
+		invoke func(*Parser) (Node, error)
+	}{
+		{
+			name: "parse object",
+			invoke: func(p *Parser) (Node, error) {
+				return p.parseObject()
+			},
+		},
+		{
+			name: "parse composite",
+			invoke: func(p *Parser) (Node, error) {
+				return p.parseComposite(ArrayNode, lexer.ArrayEnd)
+			},
+		},
+		{
+			name: "parse dictionary",
+			invoke: func(p *Parser) (Node, error) {
+				return p.parseDictionary()
+			},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var p *Parser
+			node, err := tt.invoke(p)
+			if node != (Node{}) {
+				t.Errorf("internal parser call node = %#v, want zero Node", node)
+			}
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok {
+				t.Fatalf("internal parser call error = %T (%v), want *SyntaxError", err, err)
+			}
+			if syntaxErr.Message != "nil parser" {
+				t.Errorf("SyntaxError message = %q, want %q", syntaxErr.Message, "nil parser")
+			}
+			if syntaxErr.Position != (lexer.Position{}) {
+				t.Errorf("SyntaxError position = %+v, want zero position", syntaxErr.Position)
+			}
+		})
+	}
+}
