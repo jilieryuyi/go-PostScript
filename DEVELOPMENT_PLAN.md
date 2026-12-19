@@ -2001,3 +2001,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Review CI independently; CI failures do not block subsequent development.
 - Commit: 42cd02d.
 - Increment 745 CI follow-up: Go CI #2567 and Runner Diagnostic #2181 failed on test commit 42cd02d. Both jobs returned null steps/log URLs; log downloads returned BlobNotFound (404). Root cause unavailable; CI failure does not block development.
+
+### 2026-12-19 — Increment 746: overlapping []any suffix-view performance baseline
+- [x] Inspect prepareTokenSliceClones traversal and identify repeated full-capacity scans for distinct overlapping suffix views.
+- [x] Extend the existing BenchmarkNewTokenSnapshot with 512- and 2048-element overlapping []any suffix-view cases.
+- [x] Use scalar payloads to isolate slice-view discovery and snapshot overhead from nested payload cloning.
+- [x] Keep benchmarks in parser/parser_test.go; no new test file and no production change.
+- [ ] Run gofmt and benchmark with allocation reporting; runtime measurement pending.
+- [ ] Use measured results to decide whether pre-scan traversal should be optimized; do not infer speedups without data.
