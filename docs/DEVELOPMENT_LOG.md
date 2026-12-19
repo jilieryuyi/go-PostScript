@@ -6232,3 +6232,14 @@
 - Plan: `docs/plans/2026-12-19-shared-empty-child-cyclic-sibling-fuzz-increment-683.md`.
 - Test commit: `5cd7a0074381013b3473af03ddd6f46fdfc602c6`.
 - CI workflow lookup pending; CI does not block continued development.
+
+
+## 2026-12-19 — Multiple shared empty nodes nested in a cyclic graph increment 684
+- [x] Added `FuzzBinaryObjectNodeMultipleSharedEmptyNodesNestedCycle` to existing `parser/parser_test.go`.
+- [x] Two roots share two distinct zero-length array objects; the second empty node occurs on both sides of a cycle-closing edge.
+- [x] Validates finite closure, repeated empty node, forward/reverse root traversal, preserved caller path marks, and independent scalar source positions.
+- [x] No production changes and no new test file.
+- [ ] Local gofmt, `go test ./parser`, `go test ./...`, active fuzzing, race, vet, and coverage have not been executed; no pass or coverage result is claimed.
+- Plan: `docs/plans/2026-12-19-multiple-shared-empty-nodes-nested-cycle-fuzz-increment-684.md`.
+- Test commit: `9bbd83c3d1b3fa2215b6211e98aebbd00c127df0`.
+- CI workflow lookup pending; CI does not block development.
