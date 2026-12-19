@@ -6815,3 +6815,6 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Inspect current-HEAD Go CI and Runner Diagnostic output; fix actionable code/test failures and update this record.
 - Plan: `docs/plans/2026-12-19-parser-bos-resolver-preflight-isolation-increment-975.md`.
 - Test commit: `2d80c6f39be690297ecb2e2f1570211ec4d1dc41`.
+
+- [x] Increment 974: correct ParseSource BOS wrapper, malformed lexical envelope, Type 2 numeric representation, and parser-vs-lexer failure tests.
+- [ ] Obtain Runner Diagnostic #2600/current Go CI logs and resolve remaining test failures without treating coverage as a pass.
