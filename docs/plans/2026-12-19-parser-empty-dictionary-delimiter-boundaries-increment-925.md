@@ -20,7 +20,9 @@ Strengthen the parser boundary coverage for empty literal dictionaries when triv
 - [x] Covered comment/LF and CRLF trivia between delimiters.
 - [x] Asserted empty literal DictionaryNode, exact opening-token span, root ordering, preceding/following integer atoms, and final parser cursor/depth.
 - [x] No production changes and no additional test file.
-- [x] Go CI run #2817 and Runner Diagnostic #2431 were created for test commit `3b5e45b97bce2b9d4ab7bcdf87fb28215cf30b27`; both jobs completed with `failure`, but `steps=null` and `logs_url=null`, so the root cause is unknown. CI failure did not block development.
+- [x] Corrected Go string escapes so LF/CRLF fixtures (including Increment 924 trailing-trivia fixtures) contain actual line-ending bytes.
+- [x] Go CI #2817 / Runner Diagnostic #2431 for initial test commit `3b5e45b97bce2b9d4ab7bcdf87fb28215cf30b27` and Go CI #2818 / Runner Diagnostic #2432 for corrected test commit `1851303b3664b5aff85507bf30971aa5754f1fc1` all failed with `steps=null` and `logs_url=null`; root cause is unknown. CI failures did not block development.
+- [x] Corrected test commit: `1851303b3664b5aff85507bf30971aa5754f1fc1`.
 - [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no passing-test or coverage claim is made.
 
 ## Validation
