@@ -2,7 +2,7 @@
 
 - Date: 2026-12-19
 - Branch: main
-- Status: Implemented; validation pending
+- Status: Implemented; CI queued, local validation unavailable
 - Module: lexer
 - Scope: complement existing decoder unit tests with end-to-end scanner assertions for malformed BOS object records, token-start diagnostics, and unconsumed payload recovery.
 - Test placement: extend lexer/lexer_test.go; no new test file.
