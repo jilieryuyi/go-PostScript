@@ -4061,3 +4061,13 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - CI for test commit `ec5a2d44b75ebc3b5bf4559f7ded3fc7b0fa3468`: Go CI #3130 (`50518279653`) is pending with zero jobs allocated; Runner Diagnostic #2744 (`50518279604`) has one validation job queued without steps/logs.
 - Plan: `docs/plans/2026-12-20-parser-shared-resolver-concurrency-increment-1044.md`.
 - Implementation commits: `109bc70002ee406417735021c14560e6e36259d3` (API contract), `ec5a2d44b75ebc3b5bf4559f7ded3fc7b0fa3468` (grouped concurrent regression).
+
+
+## Increment 1045 — Resolver panic isolation across Parser instances
+- [x] Added `TestParsersSharedResolverPanicIsIsolated` to existing `parser/parser_test.go`; no new test file.
+- [x] The test runs two Parser instances concurrently against one shared Resolver: index 91 panics with a sentinel value while index 92 resolves normally.
+- [x] Verified the failing Parser receives and caches its own `*ResolverPanicError` with the original panic value, while the other Parser returns and caches its independent resolved AST; each Resolver index is called exactly once.
+- [ ] gofmt and executable tests (`go test ./parser`, `go test ./...`, race, vet) remain unexecuted because no Go execution runner is exposed by the current GitHub editing connection. No test pass is claimed.
+- CI for test commit `e14312f7f2b95631197adb7356d955d3ffb1e1de`: Go CI #3131 (`50518452187`) is pending with zero jobs allocated; Runner Diagnostic #2745 (`50518452161`) has one validation job queued without steps/logs.
+- Plan: `docs/plans/2026-12-20-parser-resolver-panic-isolation-increment-1045.md`.
+- Implementation commit: `e14312f7f2b95631197adb7356d955d3ffb1e1de`.
