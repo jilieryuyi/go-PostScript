@@ -3951,3 +3951,13 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - CI for test commit `df2297fe8d215b68d44fc668a3fa3bbb0c0aa9aa`: no workflow run is currently returned. No test logs are available and no pass is claimed.
 - Plan: `docs/plans/2026-12-20-parser-repeated-source-recovery-increment-1034.md`.
 - Test commits: `a6a2f892647ce9660835e5443fc38f2bb03f8720` (initial test), `e724078b6ff530b16dbb1fd5b4817e35eee274d6` and `019f000248b0c5cb547acfcffd0b9d3fb84f2617` (fixture/stack recovery refinements), `c2ef413f6a39a17f421e047b96b940eaaca42b0a` and `8db7ad98712b5c226aeebb2abb92c57fd56d0952` (distinct recovery cases), `889227a868dc7f32d2e31b1b9b7b22dae4d00290` and `df2297fe8d215b68d44fc668a3fa3bbb0c0aa9aa` (diagnostic position assertions and correction).
+
+
+## Increment 1035 — Public Parse failure boundary after successful roots
+- [x] Added table-driven `TestParseFailureAfterSuccessfulRootsPreservesFailedCompositeBoundary` in existing `parser/parser_test.go`.
+- [x] Cases cover a mismatched Array closer inside a Procedure nested in an Array, and a mismatched Dictionary closer inside a Procedure nested in a Dictionary. Both follow two successfully parseable top-level roots and precede another valid root.
+- [x] Asserted no partial Program is returned, exact mismatched closer diagnostics, cursor rollback to the failed top-level composite opener, depth restoration to zero, current token at that opener, and stable cached error identity/state on repeated public `Parse()`.
+- [x] Kept test coverage grouped in existing parser test file; no production code change.
+- [ ] gofmt and focused/full tests, race, fuzz, Vet, and coverage remain unexecuted; no local Go execution runner is exposed by the current GitHub editing connection.
+- CI for test commit `61abcee6131b886c7febdb50284ce29583110991`: Go CI #3108 (`50515848419`) is pending; Runner Diagnostic #2722 (`50515848405`) is queued with its validation job queued. No execution logs are available and no pass is claimed.
+- Plan: `docs/plans/2026-12-20-parser-public-failure-boundary-increment-1035.md`.
