@@ -17,6 +17,6 @@ Extend caller-directed recovery coverage from a single malformed source region t
 ## Checklist
 - [x] Inspect existing recovery helpers/tests and confirm the existing test file is the right location.
 - [x] Add a focused regression covering two distinct malformed roots and interleaved successful composites.
-- [ ] Review fixture escaping, closer positions, token stack skip boundaries, and final AST expectations.
-- [ ] Update plan/status and inspect CI for the final test commit.
-- [ ] Run gofmt and focused/full tests when a Go execution runner is available; do not claim unexecuted tests passed.
+- [x] Review both Go Form Feed escapes and assert exactly two runtime Form Feed bytes; verify each mismatch diagnostic points to the first offending closer, retries preserve the same error and rollback state, and the token-kind stack ignores mismatched closers while locating each actual outer boundary. Confirm final Dictionary AST `/c 6` and EOF expectations.
+- [x] Update plan/status and inspect CI for final test commit `df2297fe8d215b68d44fc668a3fa3bbb0c0aa9aa`; no workflow run is currently returned.
+- [ ] Run gofmt and focused/full tests when a Go execution runner is available; no local Go execution runner is exposed by the current GitHub editing connection, so no test pass is claimed.
