@@ -27197,3 +27197,93 @@ func TestParseDefaultCompositeNestingDepthBoundary(t *testing.T) {
 		}
 	})
 }
+
+
+func TestParseNestedCompositeTriviaPreservesSourceSpans(t *testing.T) {
+	source := "[ % outer\r\n\t{ % procedure\n  << /k\t[42] >> } ]"
+	program, err := ParseSource([]byte(source))
+	if err != nil {
+		t.Fatalf("ParseSource() error = %v", err)
+	}
+	if len(program.Nodes) != 1 {
+		t.Fatalf("top-level node count = %d, want 1", len(program.Nodes))
+	}
+
+	positionAt := func(offset int) lexer.Position {
+		position := lexer.Position{Offset: offset, Line: 1, Column: 1}
+		for i := 0; i < offset; i++ {
+			switch source[i] {
+			case '\r':
+				position.Line++
+				position.Column = 1
+				if i+1 < offset && source[i+1] == '\n' {
+					i++
+				}
+			case '\n':
+				position.Line++
+				position.Column = 1
+			default:
+				position.Column++
+			}
+		}
+		return position
+	}
+	assertSpan := func(node Node, spelling string, occurrence int) {
+		t.Helper()
+		offset := -1
+		searchFrom := 0
+		for i := 0; i <= occurrence; i++ {
+			relative := strings.Index(source[searchFrom:], spelling)
+			if relative < 0 {
+				t.Fatalf("source does not contain occurrence %d of %q", occurrence+1, spelling)
+			}
+			offset = searchFrom + relative
+			searchFrom = offset + len(spelling)
+		}
+		wantStart := positionAt(offset)
+		wantEnd := positionAt(offset + len(spelling))
+		if node.Token.Text != spelling {
+			t.Errorf("token text = %q, want %q", node.Token.Text, spelling)
+		}
+		if node.Token.Start != wantStart || node.Token.End != wantEnd {
+			t.Errorf("token span = [%+v, %+v), want [%+v, %+v)",
+				node.Token.Start, node.Token.End, wantStart, wantEnd)
+		}
+	}
+
+	outer := program.Nodes[0]
+	if outer.Kind != ArrayNode || len(outer.Children) != 1 {
+		t.Fatalf("outer node = %#v, want one-child array", outer)
+	}
+	assertSpan(outer, "[", 0)
+
+	procedure := outer.Children[0]
+	if procedure.Kind != ProcedureNode || len(procedure.Children) != 1 {
+		t.Fatalf("procedure node = %#v, want one-child procedure", procedure)
+	}
+	assertSpan(procedure, "{", 0)
+
+	dictionary := procedure.Children[0]
+	if dictionary.Kind != DictionaryNode || len(dictionary.Children) != 2 {
+		t.Fatalf("dictionary node = %#v, want key/value children", dictionary)
+	}
+	assertSpan(dictionary, "<<", 0)
+
+	key := dictionary.Children[0]
+	if key.Kind != AtomNode || key.Token.Kind != lexer.LiteralName {
+		t.Fatalf("dictionary key = %#v, want literal name", key)
+	}
+	assertSpan(key, "/k", 0)
+
+	innerArray := dictionary.Children[1]
+	if innerArray.Kind != ArrayNode || len(innerArray.Children) != 1 {
+		t.Fatalf("inner array = %#v, want one-child array", innerArray)
+	}
+	assertSpan(innerArray, "[", 1)
+
+	value := innerArray.Children[0]
+	if value.Kind != AtomNode || value.Token.Kind != lexer.Integer || value.Token.Value != int64(42) {
+		t.Fatalf("array value = %#v, want integer atom 42", value)
+	}
+	assertSpan(value, "42", 0)
+}
