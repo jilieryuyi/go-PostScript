@@ -2297,3 +2297,9 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] gofmt, focused/full Go tests, race, and vet not executed locally because repository source is not checked out. No test pass claimed.
 - [x] CI checked for final test commit `994cc8e`; no push workflow runs were returned.
 - Implementation complete; runtime validation pending.
+
+
+## 2026-12-19 — Increment 805: zero-length any-slice views in cyclic BOS graphs
+- [x] Plan archived before implementation.
+- [ ] Correct Increment 804 assertion and add zero-length `[]any` graph regression.
+- [ ] Runtime validation and CI outcome pending.
