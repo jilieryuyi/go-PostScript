@@ -1247,3 +1247,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - Plan: `docs/plans/2026-12-19-mixed-composite-nesting-success-fuzz-increment-669.md`.
 
 - Increment 669 CI: Go CI run 50444834723 and Runner Diagnostic run 50444834719 failed; both job records had empty steps/no actionable logs, cause unconfirmed. Local gofmt/tests/fuzz/race/coverage remain unexecuted.
+
+
+## Increment 670 — Top-level invalid token isolation fuzzing
+- [x] Added `FuzzParserTopLevelInvalidTokenIsolation` to `parser/parser_test.go`.
+- [x] Covers illegal token, unknown token kind, and post-EOF trailing token cases after valid prefix objects.
+- [x] Verifies exact syntax error, cursor behavior (including consumed EOF), zero depth, nil partial Program, and cached failure.
+- [x] No production changes and no additional test file.
+- [ ] Local gofmt, focused/full tests, active fuzzing, race tests, and coverage have not been executed; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-top-level-invalid-token-isolation-increment-670.md`.
