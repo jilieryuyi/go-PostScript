@@ -1088,3 +1088,8 @@
 - Rechecked current main workflow/status and Go CI `50544920179`: no workflow result, zero jobs, no logs or artifacts.
 - Confirmed the Parser nil-receiver regression and consolidated Parser/Lexer test files remain present.
 - No speculative source edit was made without an executable failure or coverage profile. Full validation and both 100.0% coverage gates remain outstanding.
+
+## Increment 1172 — Go CI runner backlog follow-up
+- Plan archived at `docs/plans/2026-12-20-go-ci-runner-backlog-increment-1172.md`.
+- Latest main HEAD and Go CI rechecked: no push workflow/status for HEAD; run `50544920179` still has zero jobs/artifacts.
+- No runtime evidence is available; no source change was made without a reproducible failure or coverage profile. Parser/Lexer test grouping remains intact; full validation remains outstanding.
