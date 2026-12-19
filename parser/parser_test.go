@@ -13349,3 +13349,100 @@ func FuzzParserNestedFailureStateConsistency(f *testing.F) {
 
 	})
 }
+
+
+// FuzzParserTokenHeaderSnapshotIsolation verifies that caller mutations to
+// token headers and slice entries cannot alter either successful or failed
+// parsing after New has captured its construction-time snapshot.
+func FuzzParserTokenHeaderSnapshotIsolation(f *testing.F) {
+	for _, seed := range [][]byte{
+		{0, 1, 2, 3},
+		{1, 9, 8, 7},
+		{2, 255, 0, 255},
+		{255, 0, 255, 1},
+	} {
+		f.Add(seed)
+	}
+
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 4 {
+			input = input[:4]
+		}
+		var selectors [4]byte
+		copy(selectors[:], input)
+
+		kind := lexer.Integer
+		value := any(int64(selectors[1])<<8 | int64(selectors[2]))
+		wantMessage := ""
+		if selectors[0]%2 == 1 {
+			kind = lexer.Illegal
+			value = "initial-illegal-token"
+			wantMessage = "illegal token"
+		}
+		wantText := fmt.Sprint(value)
+		wantPosition := lexer.Position{
+			Offset: int(selectors[3]) + 10,
+			Line:   int(selectors[2]) + 2,
+			Column: int(selectors[1]) + 3,
+		}
+		wantEnd := lexer.Position{
+			Offset: wantPosition.Offset + 2,
+			Line:   wantPosition.Line,
+			Column: wantPosition.Column + 2,
+		}
+
+		tokens := []lexer.Token{
+			{Kind: kind, Text: wantText, Value: value, Start: wantPosition, End: wantEnd},
+			{Kind: lexer.EOF},
+		}
+		p := New(tokens)
+
+		// Change every observable field in the caller-owned token slice,
+		// including the EOF entry, after the parser has been constructed.
+		tokens[0].Kind = lexer.Illegal
+		tokens[0].Text = "mutated-text"
+		tokens[0].Value = "mutated-value"
+		tokens[0].Start = lexer.Position{Offset: 900, Line: 90, Column: 90}
+		tokens[0].End = lexer.Position{Offset: 901, Line: 90, Column: 91}
+		tokens[1].Kind = lexer.Integer
+		tokens[1].Text = "not-eof"
+		tokens[1].Value = int64(999)
+		tokens = append(tokens, lexer.Token{Kind: lexer.Illegal, Text: "appended"})
+
+		firstProgram, firstErr := p.Parse()
+		if wantMessage == "" {
+			if firstErr != nil {
+				t.Fatalf("Parse() error = %v, want success from original snapshot", firstErr)
+			}
+			if firstProgram == nil || len(firstProgram.Nodes) != 1 {
+				t.Fatalf("Parse() program = %#v, want one original integer node", firstProgram)
+			}
+			got := firstProgram.Nodes[0].Token
+			if got.Kind != lexer.Integer || got.Text != wantText || got.Value != value ||
+				got.Start != wantPosition || got.End != wantEnd {
+				t.Fatalf("parsed token = %#v, want original header (kind %v, text %q, value %#v, start %+v, end %+v)",
+					got, lexer.Integer, wantText, value, wantPosition, wantEnd)
+			}
+			cachedProgram, cachedErr := p.Parse()
+			if cachedProgram != firstProgram || cachedErr != nil {
+				t.Fatalf("cached Parse() = (%p, %v), want (%p, nil)", cachedProgram, cachedErr, firstProgram)
+			}
+		} else {
+			if firstProgram != nil {
+				t.Fatalf("Parse() program = %#v, want nil for original illegal token", firstProgram)
+			}
+			syntaxErr, ok := firstErr.(*SyntaxError)
+			if !ok {
+				t.Fatalf("Parse() error = %T (%v), want *SyntaxError", firstErr, firstErr)
+			}
+			if syntaxErr.Message != wantMessage || syntaxErr.Position != wantPosition {
+				t.Fatalf("SyntaxError = (%q, %+v), want (%q, %+v)",
+					syntaxErr.Message, syntaxErr.Position, wantMessage, wantPosition)
+			}
+			cachedProgram, cachedErr := p.Parse()
+			if cachedProgram != nil || cachedErr != firstErr {
+				t.Fatalf("cached Parse() = (%p, %p), want (nil, %p)", cachedProgram, cachedErr, firstErr)
+			}
+		}
+	})
+}
