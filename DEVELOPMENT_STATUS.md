@@ -631,3 +631,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] CI checked after test commit: commit status `pending`, `total_count=0`; no workflow runs were visible at check time.
 - Plan: `docs/plans/2026-12-19-vm-stop-crosses-repeat-to-nearest-stopped-increment-588.md`.
 - Test commit: `c429bbe88e9d006047e90470087fa844a1e19b60`.
+
+## Increment 589 — exit crosses Repeat and Stopped to nearest Loop
+- [x] Reviewed existing marker/exit coverage and added mixed nesting: outer Loop → Stopped → Repeat → inner Loop → exit.
+- [x] Added `TestExitCrossesRepeatAndStoppedToNearestInnerLoop` to existing `vm/vm_test.go`.
+- [x] Verified inner `exit` discards only the nearest inner Loop body while preserving the enclosing Repeat iteration and Stopped scope.
+- [x] Verified both Repeat iterations continue, Stopped completes normally (`false`), outer Loop continues and exits independently, post-loop execution runs, expected operand order/value is preserved, and execution stack is empty.
+- [x] No production changes; no extra test file.
+- [ ] Local gofmt and Go tests were not executed; no test pass is claimed.
+- [x] CI checked after test commit: no workflow runs were visible; commit status `pending`, `total_count=0`.
+- Plan: `docs/plans/2026-12-19-vm-exit-crosses-repeat-stopped-to-nearest-loop-increment-589.md`.
+- Test commit: `61f47bb7317e7c7bfdebd15b31d9833b4561d307`.
