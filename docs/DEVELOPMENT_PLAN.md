@@ -6695,3 +6695,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Runner Diagnostic #2529 confirms the target no longer fails.
 - [ ] Continue with remaining BOS graph/deep-BOS and VM/object failures.
 - Plan: `docs/plans/2026-12-19-parser-mixed-composite-depth-span-increment-963.md`.
+
+
+### Increment 964 — VM bootstrap rejection assertion correction
+
+- [x] Archived plan: `docs/plans/2026-12-19-vm-bootstrap-rejection-assertion-increment-964.md`.
+- [x] Fixed the nil-versus-empty slice snapshot in the existing `vm/vm_test.go` bootstrap rejection test.
+- [x] Confirmed from source that `InitializeDictionaries` rejects insufficient capacity before stack mutation; this increment corrects the false-positive assertion only.
+- [x] No production code change and no new test file.
+- [ ] Fresh CI pending; many independent VM failures remain and are not considered fixed by this increment.
