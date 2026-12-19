@@ -4271,3 +4271,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Keep test in parser/parser_test.go; no new test file.
 - [ ] Run focused and full Go tests when a runner is available.
 - [ ] Inspect Actions jobs/logs and repair concrete failures.
+
+### 2026-12-20 — Increment 1089: BOS nil-budget diagnostic precedence
+- [x] Inspect the BOS materialization guard and existing nil-budget regression.
+- [x] Confirm the missing contract: exact error message and precedence relative to nil sequence and invalid reference index.
+- [x] Archive `docs/plans/2026-12-20-parser-bos-nil-budget-diagnostic-precedence-increment-1089.md` before test changes.
+- [x] Strengthen the existing grouped nil-budget test with nil-sequence, invalid-index, and valid-sequence cases.
+- [x] Assert exact `SyntaxError.Message` and source position; keep all cases in `parser/parser_test.go`.
+- [ ] Run focused Parser tests and `go test ./...` when a runner is available.
+- [ ] Inspect Go CI and Runner Diagnostic jobs/logs; repair only confirmed failures.
+- [ ] Record observed test/CI results; no pass is claimed while jobs remain queued.
