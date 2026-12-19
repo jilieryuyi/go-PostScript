@@ -12113,6 +12113,9 @@ func FuzzBOSNameAndStringReferenceBoundaries(f *testing.F) {
 			data = data[:256]
 		}
 		normalize := func(code byte) byte {
+			if code == 3 || code == 5 || code == 6 {
+				return code
+			}
 			switch code % 3 {
 			case 0:
 				return 3
