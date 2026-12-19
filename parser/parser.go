@@ -582,6 +582,14 @@ func (p *Parser) parseObject() (Node, error) {
 	case lexer.Illegal:
 		return Node{}, &SyntaxError{Position: tok.Start, Message: "illegal token"}
 	case lexer.Integer, lexer.Real, lexer.Name, lexer.LiteralName, lexer.ImmediatelyEvaluatedName, lexer.String, lexer.Boolean, lexer.EncodedName, lexer.Null, lexer.Mark:
+		if tok.Kind == lexer.EncodedName && p.resolver != nil {
+			encoded := tok.Value.(lexer.EncodedSystemName)
+			if name, found := p.resolver.ResolveSystemName(encoded.Index); found {
+				tok.Value = name
+				tok.Text = name
+					if encoded.Literal { tok.Kind = lexer.LiteralName } else { tok.Kind = lexer.Name }
+				}
+		}
 		if err := validateAtomPayload(tok); err != nil {
 			return Node{}, &SyntaxError{Position: tok.Start, Message: err.Error()}
 		}
@@ -729,10 +737,9 @@ func binaryObjectNodeWithResolver(seq *lexer.BinaryObjectSequence, index int, pa
 	obj := seq.Objects[index]
 	if encoded, ok := obj.Value.(lexer.EncodedSystemName); ok && resolver != nil && (obj.Type == 3 || obj.Type == 6) {
 		name, found := resolver.ResolveSystemName(encoded.Index)
-		if !found {
-			return Node{}, &lexer.LexError{Position: start, Message: fmt.Sprintf("object %d references undefined system name index %d", index, encoded.Index)}
+		if found {
+			obj.Value = name
 		}
-		obj.Value = name
 	}
 	kind := lexer.Null
 	var arrayReference lexer.BinaryArrayReference
