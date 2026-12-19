@@ -985,3 +985,10 @@ undefinedundefinedundefined
 - Successful calls must return the same cached Program pointer and leave the parser cursor unchanged; failed calls must return the same cached SyntaxError instance and preserve its failure cursor.
 - Test commit: `94c3ac935d65a85be86b5f66ad2229230d21f9f6`; plan: `docs/plans/2026-12-20-parser-parse-cache-increment-1194.md`.
 - Local test execution and Parser/Lexer coverprofiles remain unverified; 100.0% statement coverage is not measured or accepted.
+
+
+### Increment 1195 — coverage evidence gate remains blocked
+
+- Go CI #3299 (`50550066755`) for Parser cache test commit `94c3ac935d65a85be86b5f66ad2229230d21f9f6` is Pending with zero jobs and no artifacts.
+- No `parser.cover` or `lexer.cover` profile is available; statement coverage remains unknown, not 100% and not failed.
+- Follow-up coverage patches are deliberately gated on real `go tool cover -func` output or concrete failing test evidence. The 100.0% requirements are unchanged.
