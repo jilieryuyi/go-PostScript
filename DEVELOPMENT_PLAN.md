@@ -4249,3 +4249,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Keep the test in the existing BOS path/cycle section of parser/parser_test.go; no new test file.
 - [ ] Run focused Parser tests and full go test ./... when a runner is available.
 - [ ] Inspect Actions jobs/logs and fix concrete failures; Runner Diagnostic #2803 is queued and Go CI #3189 is pending without jobs.
+
+### 2026-12-20 — Increment 1087: BOS materialization budget rollback on failed root
+- [x] Inspect existing shared-DAG, multi-root, cycle-closure, exact-boundary, and path-state regression coverage.
+- [x] Identify missing transactional invariant: failed materialization currently leaves its caller-supplied node counter advanced although no root Node is returned.
+- [x] Archive the incremental plan before source/test changes.
+- [ ] Make one root materialization transactional for the node counter: preserve entry value on any error, retain successful counts.
+- [ ] Add regression coverage for nested failure after partial expansion; assert node counter and caller path map restoration.
+- [ ] Verify a subsequent valid root can reuse the same counter and path state.
+- [ ] Keep tests grouped in parser/parser_test.go; no new test file.
+- [ ] Run focused Parser tests and full go test ./... when a runner is available.
+- [ ] Inspect Actions jobs/logs and repair concrete failures.
