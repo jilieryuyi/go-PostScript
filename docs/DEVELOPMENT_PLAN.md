@@ -5457,3 +5457,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Reused `parser/parser_test.go`; no production changes or new test file.
 - [x] Plan archived at `docs/plans/2026-12-19-repeated-composite-failure-isolation-increment-721.md`.
 - [ ] gofmt, focused test, `go test ./parser`, `go test ./...`, race, and vet have not been executed; no pass is claimed.
+
+
+### Increment 722 — nested diagnostic position and rollback independence
+
+- [x] Audited nested error-position and rollback coverage; identified missing combined non-zero-entry invariant.
+- [x] Added table-driven tests across Array, Procedure, Dictionary outer composites and illegal/mismatched nested failures.
+- [x] Asserted diagnostic position points to the offending token while cursor rolls back to the outer opener.
+- [x] Asserted no partial Node and depth restoration; reused `parser/parser_test.go`.
+- [x] Archived plan: `docs/plans/2026-12-19-nested-diagnostic-position-rollback-increment-722.md`.
+- [ ] gofmt, focused test, `go test ./parser`, `go test ./...`, race, and vet not executed; no pass claimed.
