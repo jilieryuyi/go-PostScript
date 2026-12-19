@@ -19,5 +19,5 @@ Exercise consecutive malformed top-level composites without an intervening succe
 - [x] Archive the incremental plan before implementation.
 - [x] Add consecutive malformed composites with distinct mismatched closers.
 - [ ] Run gofmt and focused/full tests where execution is available; do not claim unexecuted checks.
-- [x] Inspect CI: initial lookup for `44cded06a49b9019ee4ef30ca399c78c27d7b557` returned no workflow runs; combined status was empty.
+- [x] Inspect CI: CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`50513541992`) is pending with zero jobs allocated; Runner Diagnostic #2706 (`50513542111`) is queued with one job (`Go validation on ubuntu-slim`) also queued. Combined status has no entries and no job logs are available. No executable test output is available; no pass is claimed.
 - [x] Update development plan, status, and this plan.
