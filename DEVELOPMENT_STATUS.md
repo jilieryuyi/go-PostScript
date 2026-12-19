@@ -3856,3 +3856,14 @@ CI for test commit `f51f6596884b0f02f5a4f05c5b091fe242e3e23c`: Go CI #3090 (`505
 CI for test commit `c758bba6be7e21838246919c74c89f0d5b0ab8f6`: Go CI #3091 (`50513390643`) is pending; Runner Diagnostic #2705 (`50513390333`) is queued. Combined status has no entries. No executable test output is available; no pass is claimed.
 - Plan: `docs/plans/2026-12-20-parser-nonzero-rollback-retry-increment-1025.md`.
 - Test commit: `c758bba6be7e21838246919c74c89f0d5b0ab8f6`.
+
+
+## Increment 1026 — Consecutive malformed composite recovery
+- [x] Added consecutive malformed Dictionary, Array, and Procedure roots after a valid prefix.
+- [x] Each malformed root is retried and checked for stable error, zero partial node, and complete rollback.
+- [x] Caller-directed skips isolate all three failures; valid Procedure and Dictionary roots parse afterward through EOF.
+- [x] Tests remain grouped in parser/parser_test.go; no production change or new test file.
+- [ ] gofmt and executable tests remain unexecuted; no pass is claimed.
+- [ ] Initial CI lookup for `44cded06a49b9019ee4ef30ca399c78c27d7b557` returned no workflow runs; combined status empty.
+- Plan: `docs/plans/2026-12-20-parser-consecutive-failures-increment-1026.md`.
+- Test commit: `44cded06a49b9019ee4ef30ca399c78c27d7b557`.
