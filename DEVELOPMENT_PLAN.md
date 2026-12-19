@@ -4147,3 +4147,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Add `TestSyntaxErrorNilReceiver` to existing `parser/parser_test.go`.
 - [ ] Focused Parser execution and coverage remain pending CI runner allocation.
 - [ ] Inspect fresh CI logs and continue statement-coverage review.
+
+
+### 2026-12-20 — Increment 1076: Parser duplicate test cleanup
+- [x] Inspect Parser test declarations and identify duplicate `TestResolverPanicErrorNilReceiver` (original test already existed).
+- [x] Archive cleanup plan `docs/plans/2026-12-20-parser-test-duplicate-cleanup-increment-1076.md`.
+- [x] Remove only the redundant appended declaration; preserve the original test and `TestSyntaxErrorNilReceiver`.
+- [x] Correct increment 1074 documentation to clarify the test pre-existed and duplicate cleanup occurred here.
+- [ ] Await actual CI/test execution; no pass claimed.
