@@ -1,6 +1,7 @@
 # Increment 1041 — Empty Resolver results and name-attribute consistency
 
 Date: 2026-12-20
+Implementation commit: `c21051d1d8027aa04af960dccf7af1c0cc0a7364` (grouped Resolver-hit regression tests)
 Branch: `main`
 
 ## Goal
