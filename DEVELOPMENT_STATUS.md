@@ -5578,3 +5578,8 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - BOS reference graphs, range bounds, cycle/depth handling, and expansion-budget rollback reviewed.
 - Existing Parser test matrix covers these cases; no concrete defect found by static inspection.
 - Actions remain queued without runner logs; tests and 100.0% coverage remain unverified.
+
+## Increment 1179 — source position integration
+- Reviewed byte-oriented offsets/columns, UTF-8, mixed newline sequences, binary payload CRLF boundaries, synthetic positions, EOF framing, and Parser diagnostics.
+- Existing Lexer/Parser test files already cover these cases; no confirmed integration bug found.
+- CI remains queued without execution output; test and coverage status is unverified.
