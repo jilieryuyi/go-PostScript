@@ -31213,10 +31213,6 @@ func TestTopLevelBOSRootsPreserveResolverSourceOrder(t *testing.T) {
 func TestTopLevelBOSPreflightFailurePreventsEarlierRootResolver(t *testing.T) {
 	firstPos := lexer.Position{Offset: 12, Line: 2, Column: 3}
 	secondPos := lexer.Position{Offset: 36, Line: 4, Column: 7}
-	peer := &lexer.BinaryObjectSequenceData{
-		TopLevelCount: 1,
-		Objects: []lexer.BinaryObject{{Type: 1, Value: siblingWrapper}},
-	}
 	first := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{{
@@ -39129,6 +39125,10 @@ func TestParserResolverMutationOfNestedBOSPayloadDoesNotChangeLaterTokenSnapshot
 	nestedWrapper[2] = siblingWrapper
 	siblingWrapper[0] = nestedWrapper
 	siblingWrapper[1] = nested
+	peer := &lexer.BinaryObjectSequenceData{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{{Type: 1, Value: siblingWrapper}},
+	}
 	first := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{
