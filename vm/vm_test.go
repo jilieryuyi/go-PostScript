@@ -13875,3 +13875,68 @@ func TestPutAndGetRestrictedAccessModesPreserveOperands(t *testing.T) {
 		})
 	}
 }
+
+
+// TestReadOnlyCompositesRemainExecutable verifies readonly arrays and strings
+// retain execute access while NoAccess composites cannot be executed.
+func TestReadOnlyCompositesRemainExecutable(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		name string
+		makeObject func(object.Access) object.Object
+		want int64
+	}{
+		{
+			name: "array",
+			makeObject: func(access object.Access) object.Object {
+				array := object.ArrayFrom([]object.Object{
+					{Kind: object.IntegerKind, Value: int64(2)},
+					{Kind: object.IntegerKind, Value: int64(3)},
+					{Kind: object.NameKind, Value: "add", Executable: true},
+				})
+				if err := array.SetAccess(access); err != nil { panic(err) }
+				return object.Object{Kind: object.ArrayKind, Value: array, Executable: true}
+			},
+			want: 5,
+		},
+		{
+			name: "string",
+			makeObject: func(access object.Access) object.Object {
+				str := object.StringFromText("2 3 add")
+				if err := str.SetAccess(access); err != nil { panic(err) }
+				return object.Object{Kind: object.StringKind, Value: str}
+			},
+			want: 5,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			context, err := NewExecutionContext(16, 2, 100)
+			if err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(context, registry, 32)
+			if err != nil { t.Fatal(err) }
+			source := tc.makeObject(object.ReadOnly)
+			program := &object.Program{Objects: []object.Object{
+				source,
+				{Kind: object.NameKind, Value: "exec", Executable: true},
+			}}
+			if err := interpreter.Execute(program); err != nil { t.Fatalf("execute ReadOnly %s: %v", tc.name, err) }
+			got, err := context.OperandStack.Pop()
+			if err != nil || got.Kind != object.IntegerKind || got.Value != tc.want {
+				t.Fatalf("ReadOnly %s result = %#v, %v; want %d", tc.name, got, err, tc.want)
+			}
+		})
+		t.Run(tc.name+"/noaccess rejected", func(t *testing.T) {
+			context, err := NewExecutionContext(16, 2, 100)
+			if err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(context, registry, 32)
+			if err != nil { t.Fatal(err) }
+			source := tc.makeObject(object.NoAccess)
+			program := &object.Program{Objects: []object.Object{
+				source,
+				{Kind: object.NameKind, Value: "exec", Executable: true},
+			}}
+			if err := interpreter.Execute(program); err == nil { t.Fatal("NoAccess composite unexpectedly executed") }
+		})
+	}
+}
