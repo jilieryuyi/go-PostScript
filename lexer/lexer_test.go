@@ -4715,12 +4715,12 @@ func TestLexHexStringsAcceptEveryPostScriptWhitespaceByte(t *testing.T) {
 		want   string
 	}{
 		{name: "nul", source: []byte{'<', '4', 0, '1', '>'}, want: "A"},
-		{name: "tab", source: []byte{'<', '4', '\\t', '1', '>'}, want: "A"},
+		{name: "tab", source: []byte{'<', '4', '\t', '1', '>'}, want: "A"},
 		{name: "line-feed", source: []byte{'<', '4', '\n', '1', '>'}, want: "A"},
-		{name: "form-feed", source: []byte{'<', '4', '\\f', '1', '>'}, want: "A"},
+		{name: "form-feed", source: []byte{'<', '4', '\f', '1', '>'}, want: "A"},
 		{name: "carriage-return", source: []byte{'<', '4', '\r', '1', '>'}, want: "A"},
 		{name: "space", source: []byte{'<', '4', ' ', '1', '>'}, want: "A"},
-		{name: "odd-nibble-across-whitespace", source: []byte{'<', 'A', '\r', '\n', '>'}, want: "\\xa0"},
+		{name: "odd-nibble-across-whitespace", source: []byte{'<', 'A', '\r', '\n', '>'}, want: "\xa0"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -10378,17 +10378,17 @@ func TestLexerLineEndingPositionInvariants(t *testing.T) {
 			wantEnd     Position
 			numberStart Position
 		}{
-			{name: "CR", payload: []byte{'a', '\\r'}, wantEnd: Position{Offset: 4, Line: 2, Column: 1}, numberStart: Position{Offset: 4, Line: 2, Column: 1}},
-			{name: "LF", payload: []byte{'a', '\\n'}, wantEnd: Position{Offset: 4, Line: 2, Column: 1}, numberStart: Position{Offset: 4, Line: 2, Column: 1}},
-			{name: "CRLF within payload", payload: []byte{'a', '\\r', '\\n', 'b'}, wantEnd: Position{Offset: 6, Line: 2, Column: 2}, numberStart: Position{Offset: 6, Line: 2, Column: 2}},
-			{name: "CRLF split at payload boundary", payload: []byte{'a', '\\r'}, wantEnd: Position{Offset: 4, Line: 2, Column: 1}, numberStart: Position{Offset: 5, Line: 2, Column: 1}},
+			{name: "CR", payload: []byte{'a', '\r'}, wantEnd: Position{Offset: 4, Line: 2, Column: 1}, numberStart: Position{Offset: 4, Line: 2, Column: 1}},
+			{name: "LF", payload: []byte{'a', '\n'}, wantEnd: Position{Offset: 4, Line: 2, Column: 1}, numberStart: Position{Offset: 4, Line: 2, Column: 1}},
+			{name: "CRLF within payload", payload: []byte{'a', '\r', '\n', 'b'}, wantEnd: Position{Offset: 6, Line: 2, Column: 2}, numberStart: Position{Offset: 6, Line: 2, Column: 2}},
+			{name: "CRLF split at payload boundary", payload: []byte{'a', '\r'}, wantEnd: Position{Offset: 4, Line: 2, Column: 1}, numberStart: Position{Offset: 5, Line: 2, Column: 1}},
 		}
 		for _, tt := range tests {
 			t.Run(tt.name, func(t *testing.T) {
 				source := []byte{142, byte(len(tt.payload))}
 				source = append(source, tt.payload...)
 				if tt.name == "CRLF split at payload boundary" {
-					source = append(source, '\\n')
+					source = append(source, '\n')
 				}
 				source = append(source, '7')
 
