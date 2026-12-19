@@ -1069,3 +1069,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local formatting and Go tests were not executed; no pass is claimed.
 - [x] CI lookup returned no workflow runs for test commit 5a7b7b9615cbb1c7a82b2d49741c4c3ca6780d1b; no CI pass is claimed.
 - Plan: docs/plans/2026-12-19-bos-nonmonotonic-data-offsets-increment-653.md.
+
+## Increment 654 — BOS mixed empty and populated character data
+- [x] Covered BOS encodings 128–131.
+- [x] Added multiple empty strings and an empty array with extreme/ignored offsets before populated name/string records.
+- [x] Verified distinct decoded slices, object counts, token boundaries, and EOF.
+- [x] Compared bulk All() and incremental Next() results.
+- [x] Reused lexer/lexer_test.go; no production changes or extra test files.
+- [ ] Local gofmt and Go tests were not executed; no pass is claimed.
+- [x] CI lookup returned no workflow runs for test commit c1580f4982e7ecaff3651193275eabd0ab889cf3; no CI pass is claimed.
+- Plan: docs/plans/2026-12-19-bos-mixed-empty-populated-data-increment-654.md.
