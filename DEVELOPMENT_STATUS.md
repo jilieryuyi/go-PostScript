@@ -3139,3 +3139,6 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] gofmt, `go test ./parser`, `go test ./...`, and race tests remain unexecuted; no local Go runtime is exposed through this GitHub editing connection.
 - [ ] CI outcome pending; infrastructure failures do not block the next increment.
 - Status: regression source committed; runtime validation pending.
+
+
+- Increment 898 CI observation: Go CI run `50479439228` and Runner Diagnostic run `50479439183` both failed; their job records expose `steps=null` and no test output. This is an infrastructure/runner-level failure signal, not evidence that the new tests failed. Development continues per project policy.
