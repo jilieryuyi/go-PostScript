@@ -29,3 +29,10 @@ Verify that a Resolver panic on a later top-level ASCII `EncodedName` does not p
 - Go CI #3206 (run `50529473239`) remained pending with no jobs.
 - Runner Diagnostic #2820 (run `50529472918`) remained queued without execution steps or logs.
 - Local Go execution is unavailable through the connected repository operations; all test execution remains unverified.
+
+
+## Post-commit CI observation
+- Go CI #3207: run `50529659735`, pending with an empty Jobs list at recheck.
+- Runner Diagnostic #2821: run `50529659745`, validation job `155913067329` queued with no steps or logs.
+- Prior Go CI #3206 (run `50529473239`) was cancelled after the new Go test commit superseded it.
+- Focused/full tests, race, fuzz, coverage, and vet remain unverified; no pass is claimed.
