@@ -20,9 +20,9 @@ Runner Diagnostic #2513 for commit `87b7acd` still reports early Parser test fai
 ## Checklist
 
 - [x] Archive this plan before implementation.
-- [ ] Normalize structural-token payload fixtures so payload validation is reached.
-- [ ] Update token-stream boundary expectations to prevalidation behavior.
-- [ ] Normalize the top-level illegal-token fixture to a valid zero-width span.
+- [x] Added zero-width End positions to the six malformed structural-token fixtures so payload validation is reached.
+- [x] Updated missing-EOF/token-after-EOF cursor expectations to zero and aligned all no-EOF composite cases with the prevalidation diagnostic.
+- [x] Added valid source spans to the preceding integer and illegal token so the intended illegal-token diagnostic is reached.
 - [ ] Update plan/status/log and inspect the next available CI.
 
 ## Acceptance
