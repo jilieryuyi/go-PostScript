@@ -5979,3 +5979,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Existing formatting, tests, coverage, race, fuzz, vet, and artifact steps remain unchanged.
 - [ ] Verify runner allocation and current-main validation results.
 - Status: workflow scheduling correction committed; no test pass claimed.
+
+
+## Increment 1222 — CI runner allocation follow-up
+- [x] Latest Go CI #3351 matches current main SHA but remains queued; its only job has no steps/logs/artifacts.
+- [x] Confirmed cancel-in-progress removes stale same-ref runs but does not restore hosted-runner allocation.
+- [x] No source defect can be inferred from a job that has not started; no speculative code change made.
+- [ ] Current-main gofmt, full tests, 100.0% Lexer/Parser coverage, race, fuzz, and vet remain pending.
+- Status: source validation unavailable pending runner allocation; module test-file grouping unchanged.
