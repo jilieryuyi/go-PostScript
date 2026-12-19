@@ -4536,3 +4536,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Test commit: `34e25a219c9747291ddd2f069c26c6d237f69786`; no production code changes and no new test file.
 - [x] Inspect post-commit CI metadata: Go CI run `50532096962` (#3218) pending with no jobs.
 - [ ] Obtain focused/full test execution evidence; race, fuzz, coverage, and vet remain unverified.
+
+### 2026-12-20 — Increment 1112: Resolver panic at exact materialization-budget boundary
+- [x] Refresh main, development records, parser implementation, and relevant budget/panic tests.
+- [x] Identify exact final node slot + Resolver panic + transactional rollback as the uncovered cross-product.
+- [x] Archive plan before implementation: `docs/plans/2026-12-20-parser-resolver-panic-at-exact-materialization-budget-increment-1112.md`.
+- [x] Add `TestBinaryObjectMaterializationBudgetRollsBackAtResolverPanicBoundary` to existing `parser/parser_test.go`.
+- [x] Verify final-slot accounting, original panic payload, one callback, node-counter/path rollback, and independent retry using restored budget.
+- [x] No production changes and no new test file; test commit `e5779ea0ae53f14bae55efcad004d5666e07ee52`.
+- [ ] Inspect CI jobs/logs and obtain focused/full test execution evidence; no unexecuted tests may be marked passed.
