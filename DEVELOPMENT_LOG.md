@@ -76,3 +76,11 @@
 - Added TestParseBOSSourceSpanMismatchPreventsResolverSideEffects in parser/parser_test.go. The public Parse path must reject a valid-record-size BOS whose source span disagrees with TotalSize before Resolver callbacks; the test also checks diagnostic position, rollback, and cached error behavior.
 - No production changes or new test files. Commits: f37e0ae8cdfd50a2c0069b68f36c31cf1f7adef6, 1f61e729924eb2c841600f7b60f0f62aeb2c9bf7.
 - CI validation pending; no test or coverage pass is claimed.
+
+
+## 2026-12-20 — Increment 1055: cross-token BOS envelope preflight
+
+- Archived plan: docs/plans/2026-12-20-parser-cross-token-bos-preflight-increment-1055.md.
+- Added TestParseLaterBOSMetadataFailurePreventsEarlierResolverSideEffects in parser/parser_test.go. A later BOS TotalSize/source-span mismatch must fail whole-stream preflight before an earlier valid encoded name invokes Resolver. The test asserts error position, no callback, unchanged cursor/depth, and cached error.
+- No production changes or new test files. Commit: c6955bf4ebf1da1f81dc912fd7c3c58b3818f995.
+- Go CI #3151 remains pending with no allocated jobs; Runner Diagnostic #2765 remains queued without steps/logs. No test or coverage pass is claimed.
