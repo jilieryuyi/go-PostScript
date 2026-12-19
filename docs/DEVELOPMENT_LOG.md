@@ -4979,3 +4979,5 @@
 - Reused `vm/vm_test.go`; no new test file and no production code change.
 - Plan: `docs/plans/2026-12-19-interpreter-deferred-execution-stack-integrity-rollback-increment-515.md`.
 - Local gofmt and Go tests have not been executed; no passing result is claimed.
+
+- Increment 515 CI: Go CI Run 50414710159 and Runner Diagnostic Run 50414710196 both failed. Both job records expose `steps=null`; downloading either job log returned `BlobNotFound`. Root cause is unknown. CI failure does not block independent development.
