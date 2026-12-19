@@ -24254,3 +24254,106 @@ func FuzzParseSourceAdjacentBinaryTokensPreservePositions(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParseSourceConsecutiveBOSAndASCIIMixedRoots checks that adjacent BOS
+// envelopes remain independent across byte-order changes and an ASCII
+// composite inserted between the binary sequences.
+func FuzzParseSourceConsecutiveBOSAndASCIIMixedRoots(f *testing.F) {
+	for _, seed := range [][]byte{
+		{},
+		{1},
+		{42, 7, 99, 123},
+		{0, 255, 128, 127},
+		{255, 0, 1, 2},
+	} {
+		f.Add(seed)
+	}
+
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 16 {
+			input = input[:16]
+		}
+		byteAt := func(i int) byte {
+			if len(input) == 0 {
+				return 0
+			}
+			return input[i%len(input)]
+		}
+
+		makeSequence := func(tokenType byte, value byte) []byte {
+			little := tokenType == 129 || tokenType == 131
+			record := bosParserObject(1, 0, uint32(value), little)
+			header := []byte{tokenType, 1, 0, 12}
+			if little {
+				header[2], header[3] = 12, 0
+			}
+			return append(header, record...)
+		}
+
+		source := make([]byte, 0, 4*12+3)
+		values := []byte{byteAt(0), byteAt(1), byteAt(2), byteAt(3)}
+		types := []byte{128, 129, 130, 131}
+		spans := make([][2]int, 0, len(types))
+		for i := 0; i < 2; i++ {
+			start := len(source)
+			source = append(source, makeSequence(types[i], values[i])...)
+			spans = append(spans, [2]int{start, len(source)})
+		}
+
+		asciiStart := len(source)
+		source = append(source, '[', '7', ']')
+		asciiEnd := len(source)
+
+		for i := 2; i < len(types); i++ {
+			start := len(source)
+			source = append(source, makeSequence(types[i], values[i])...)
+			spans = append(spans, [2]int{start, len(source)})
+		}
+
+		program, err := ParseSource(source)
+		if err != nil {
+			t.Fatalf("ParseSource() rejected consecutive mixed BOS source: %v", err)
+		}
+		if program == nil || len(program.Nodes) != 5 {
+			t.Fatalf("program = %#v, want four BOS roots and one ASCII array", program)
+		}
+
+		wantOrder := []struct {
+			kind  NodeKind
+			value int64
+		}{
+			{ArrayNode, int64(values[0])},
+			{ArrayNode, int64(values[1])},
+			{ArrayNode, 7},
+			{ArrayNode, int64(values[2])},
+			{ArrayNode, int64(values[3])},
+		}
+		for i, want := range wantOrder {
+			node := program.Nodes[i]
+			if node.Kind != want.kind || len(node.Children) != 1 ||
+				node.Children[0].Token.Kind != lexer.Integer ||
+				node.Children[0].Token.Value != want.value {
+				t.Fatalf("root %d = %#v, want %v containing integer %d",
+					i, node, want.kind, want.value)
+			}
+		}
+
+		positionAt := func(offset int) lexer.Position {
+			return lexer.Position{Offset: offset, Line: 1, Column: offset + 1}
+		}
+		for i, rootIndex := range []int{0, 1, 3, 4} {
+			start, end := spans[i][0], spans[i][1]
+			node := program.Nodes[rootIndex]
+			if node.Token.Start != positionAt(start) || node.Token.End != positionAt(end) {
+				t.Errorf("BOS root %d span = %+v..%+v, want %+v..%+v",
+					rootIndex, node.Token.Start, node.Token.End, positionAt(start), positionAt(end))
+			}
+		}
+		ascii := program.Nodes[2]
+		if ascii.Token.Start != positionAt(asciiStart) || ascii.Token.End != positionAt(asciiEnd) {
+			t.Errorf("ASCII array span = %+v..%+v, want %+v..%+v",
+				ascii.Token.Start, ascii.Token.End, positionAt(asciiStart), positionAt(asciiEnd))
+		}
+	})
+}
