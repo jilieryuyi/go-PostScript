@@ -19199,3 +19199,87 @@ func TestPushProcedureScopeSnapshotsMarkerMetadata(t *testing.T) {
 		t.Fatalf("execution stack depth after pop = %d, want 0", got)
 	}
 }
+
+
+func TestPanickingOperatorClearsPendingWorkAndAllowsInterpreterReuse(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Register("increment-606-panic", func(*ExecutionContext) error {
+		panic("increment 606 deliberate callback panic")
+	}); err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(8, 4, 40)
+	if err != nil {
+		t.Fatal(err)
+	}
+	callerStack, err := NewExecutionStack(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sentinel := object.Object{Kind: object.IntegerKind, Value: int64(6060)}
+	if err := callerStack.Push(sentinel); err != nil {
+		t.Fatal(err)
+	}
+	context.ExecutionStack = callerStack
+	interpreter, err := NewInterpreter(context, registry, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	firstProgram := &object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(41)},
+		{Kind: object.OperatorKind, Value: "increment-606-panic"},
+		{Kind: object.IntegerKind, Value: int64(99)},
+	}}
+	err = interpreter.Execute(firstProgram)
+	if err == nil || !strings.Contains(err.Error(), `operator increment-606-panic: vm: operator "increment-606-panic" panicked: increment 606 deliberate callback panic`) {
+		t.Fatalf("Execute error = %v; want contextualized callback panic", err)
+	}
+	if got := context.OperandStack.Len(); got != 1 {
+		t.Fatalf("operand depth after callback panic = %d, want preserved value 41", got)
+	}
+	if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got.Kind != object.IntegerKind || got.Value != int64(41) {
+		t.Fatalf("operand after callback panic = %#v, %v; want 41", got, peekErr)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("private execution stack after callback panic = %d, want 0", got)
+	}
+	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Fatalf("execution backing slot %d retained pending work after panic: %#v", index, value)
+		}
+	}
+	if context.ExecutionStack != callerStack {
+		t.Fatal("caller execution stack identity was not restored after callback panic")
+	}
+	if got, peekErr := callerStack.Peek(0); peekErr != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+		t.Fatalf("caller sentinel after callback panic = %#v, %v; want %#v", got, peekErr, sentinel)
+	}
+
+	stepsAfterPanic := context.Steps()
+	secondProgram := &object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.OperatorKind, Value: "add"},
+	}}
+	if err := interpreter.Execute(secondProgram); err != nil {
+		t.Fatalf("second Execute after callback panic: %v", err)
+	}
+	if got := context.OperandStack.Len(); got != 1 {
+		t.Fatalf("operand depth after recovery = %d, want 1", got)
+	}
+	if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got.Kind != object.IntegerKind || got.Value != int64(42) {
+		t.Fatalf("operand after recovery = %#v, %v; want 42", got, peekErr)
+	}
+	if context.Steps() <= stepsAfterPanic || context.RemainingBudget() <= 0 {
+		t.Fatalf("budget accounting after recovery: steps %d (before %d), remaining %d", context.Steps(), stepsAfterPanic, context.RemainingBudget())
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 || context.ExecutionStack != callerStack {
+		t.Fatalf("execution state after recovery: private depth %d, caller stack restored %t", got, context.ExecutionStack == callerStack)
+	}
+	if got, peekErr := callerStack.Peek(0); peekErr != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+		t.Fatalf("caller sentinel after recovery = %#v, %v; want %#v", got, peekErr, sentinel)
+	}
+}
