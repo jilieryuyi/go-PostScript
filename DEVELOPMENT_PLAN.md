@@ -2454,3 +2454,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run formatting, focused/full tests, race, and vet; not executed because local source checkout is unavailable.
 - [x] Record CI outcome; no push workflow runs returned for final test commit `994cc8e`.
 - Implementation complete; runtime validation pending.
+
+
+### Increment 805 — Zero-length any-slice views in cyclic BOS graphs
+- [x] Archive plan before implementation: `docs/plans/2026-12-19-parser-zero-length-any-views-bos-cycles-increment-805.md`.
+- [ ] Correct and document the Increment 804 nested BOS identity assertion.
+- [ ] Add one regression to existing `parser/parser_test.go` for zero-length `[]any` views with positive capacities, different offsets, populated aliases, BOS cycles, root permutations, and cross-Parser isolation.
+- [ ] Run formatting and Go tests/race/vet when source checkout is available; do not claim unexecuted checks.
+- [ ] Record CI outcome and completion status.
+- Implementation and runtime validation pending.
