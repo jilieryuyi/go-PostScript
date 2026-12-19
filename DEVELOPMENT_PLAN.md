@@ -513,5 +513,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Add grouped coverage proving budget exhaustion prevents later program operators from running, even when a callback ignores a failed extra Tick.
 - [x] Keep regression tests grouped in `vm/vm_test.go`.
 - [ ] Run gofmt and Go tests; not executed through the current GitHub connection.
-- [ ] Record CI outcome.
+- [x] Record CI outcome: Go CI `50428372234` and Runner Diagnostic `50428372244` failed; job records expose `steps=null` and `logs_url=null`, and no test output or actionable root cause is available.
 - Plan archive: `docs/plans/2026-12-19-vm-budget-admission-and-panic-test-correction-increment-566.md`.
