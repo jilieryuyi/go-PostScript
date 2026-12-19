@@ -1084,12 +1084,12 @@ func validateTokenStreamSourceOrder(tokens []lexer.Token) error {
 			}
 		}
 		if hasSourceCoordinates(tok.Start) && hasSourceCoordinates(tok.End) {
-			if err := validateOffsetCoordinateDelta(tok.Start, tok.End); err != nil {
+			if err := validateOffsetCoordinateDelta(tok.Start, tok.End, false); err != nil {
 				return &SyntaxError{Position: tok.End, Message: err.Error()}
 			}
 		}
 		if hasPrevious && hasSourceCoordinates(previousEnd) && hasSourceCoordinates(tok.Start) {
-			if err := validateOffsetCoordinateDelta(previousEnd, tok.Start); err != nil {
+			if err := validateOffsetCoordinateDelta(previousEnd, tok.Start, true); err != nil {
 				return &SyntaxError{Position: tok.Start, Message: err.Error()}
 			}
 		}
@@ -1114,7 +1114,7 @@ func validatePositionCoordinates(position lexer.Position) error {
 // validateOffsetCoordinateDelta checks the coordinate delta rules used by
 // Lexer.advance: columns advance per byte, while CRLF consumes two bytes for
 // one line transition. Exact newline spelling is unavailable to the Parser.
-func validateOffsetCoordinateDelta(start, end lexer.Position) error {
+func validateOffsetCoordinateDelta(start, end lexer.Position, allowCRLFBoundary bool) error {
 	offsetDelta := end.Offset - start.Offset
 	lineDelta := end.Line - start.Line
 	if lineDelta == 0 {
@@ -1124,7 +1124,7 @@ func validateOffsetCoordinateDelta(start, end lexer.Position) error {
 			// the preceding token ends after CR, while the next token starts
 			// after LF. In that one boundary-only case the byte offset advances
 			// once while the already-reset line/column coordinates do not move.
-			if offsetDelta == 1 && columnDelta == 0 {
+			if allowCRLFBoundary && offsetDelta == 1 && columnDelta == 0 {
 				return nil
 			}
 			return fmt.Errorf("inconsistent token source coordinates: byte offset delta %d does not match same-line column delta %d", offsetDelta, columnDelta)
