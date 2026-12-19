@@ -4456,8 +4456,8 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] 测试集中在现有 `parser/parser_test.go`，没有新增测试文件。
 - [x] 增量计划归档：`docs/plans/2026-12-20-parser-bos-depth-counter-overflow-increment-1084.md`。
 - 计划归档提交：`407b79979fff785f5accf368dae19abb35887c38`；计划索引提交：`e884d1c611516542478c5776d64be815cd311d86`。
-- 生产代码提交：`c32a72fee47eba09117546ce3536487e81474981`；回归测试提交：`f3d5eb6c0eca2a0a66a8a68769451b03f348a2ed`。
+- 生产代码提交：`c32a72fee47eba09117546ce3536487e81474981`；回归测试提交：`f3d5eb6c0eca2a0a66a8a68769451b03f348a2ed`；递归块缩进修正提交：`b94b1bd2119c9de1612464244b225d0f07130b55`。
 - [ ] 尚未取得实际 Go 测试执行日志；不标记测试通过。
-- Go CI #3185：https://github.com/jilieryuyi/go-PostScript/actions/runs/50526489517 （pending，无 job）。
-- Runner Diagnostic #2799：https://github.com/jilieryuyi/go-PostScript/actions/runs/50526489559 （queued）。
-- 本地容器无法解析 github.com，不能通过 git clone 取得源码执行 Go 测试；不以此替代 CI 结果。
+- Go CI #3187：https://github.com/jilieryuyi/go-PostScript/actions/runs/50526622003 （pending，查询时无 job）。
+- Runner Diagnostic #2801：https://github.com/jilieryuyi/go-PostScript/actions/runs/50526622052 （queued，validation job `155903604583` 尚未分配 Runner）。
+- 本地环境有 Go 1.23.2，但容器 DNS 无法解析 github.com，git clone 未能取得源码，因此未执行本地测试；不以此替代 CI 结果。
