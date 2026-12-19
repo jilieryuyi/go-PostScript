@@ -142,3 +142,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local formatting/tests not executed; CI pending.
 
 - Batch 20 CI #2229 and diagnostic #1843 failed; detailed Go CI log unavailable (BlobNotFound). Local formatting/tests not run; root cause unknown.
+
+
+## Increment 535 — VM bitshift missing-stack safety
+- [x] `operatorBitshift` rejects nil execution context and nil operand stack with an error instead of dereferencing them.
+- [x] Added colocated tests in `vm/vm_test.go` for nil context, missing stack, and insufficient operands.
+- [x] Insufficient-operand failure is asserted to preserve the existing operand.
+- [ ] Local gofmt and Go tests have not been executed through this connection; no passing result is claimed.
+- CI outcome: pending inspection for the implementation commit; failures do not block independent development.
+- Plan: `docs/plans/2026-12-19-vm-bitshift-missing-stack-safety-increment-535.md`.
