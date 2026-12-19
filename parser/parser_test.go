@@ -37533,3 +37533,50 @@ func TestParserResolverPanicNilIsCached(t *testing.T) {
 		})
 	}
 }
+
+// TestParserResolverPanicOnLaterEncodedNamePreservesFailureBoundary verifies
+// a later top-level EncodedName panic never publishes earlier parsed nodes.
+func TestParserResolverPanicOnLaterEncodedNamePreservesFailureBoundary(t *testing.T) {
+	panicValue := &struct{ reason string }{reason: "second top-level encoded name failed"}
+	var calls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		calls = append(calls, index)
+		if index == 302 {
+			panic(panicValue)
+		}
+		return fmt.Sprintf("resolved-%d", index), true
+	})
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.EncodedName, Value: lexer.EncodedSystemName{Index: 301}},
+		{Kind: lexer.EncodedName, Value: lexer.EncodedSystemName{Index: 302}},
+		{Kind: lexer.EOF},
+	}, resolver)
+
+	program, err := p.Parse()
+	panicErr, ok := err.(*ResolverPanicError)
+	if program != nil || !ok {
+		t.Fatalf("Parse() = (%#v, %T %v), want nil Program and *ResolverPanicError", program, err, err)
+	}
+	if panicErr.Value != panicValue {
+		t.Fatalf("ResolverPanicError.Value = %#v, want original panic value %#v", panicErr.Value, panicValue)
+	}
+	if want := []uint32{301, 302}; !reflect.DeepEqual(calls, want) {
+		t.Fatalf("Resolver calls = %v, want first-name success then second-name panic %v", calls, want)
+	}
+	if p.pos != 1 || p.depth != 0 {
+		t.Fatalf("Parser state after later EncodedName panic = pos %d depth %d, want failing-token boundary 1/0", p.pos, p.depth)
+	}
+
+	// The first Resolver side effect cannot be rolled back, but the partial
+	// Program remains private and the failed Parse result is stable.
+	cachedProgram, cachedErr := p.Parse()
+	if cachedProgram != nil || cachedErr != err {
+		t.Fatalf("repeated Parse() = (%#v, %p), want nil and identical cached error %p", cachedProgram, cachedErr, err)
+	}
+	if want := []uint32{301, 302}; !reflect.DeepEqual(calls, want) {
+		t.Fatalf("Resolver calls after cached Parse = %v, want unchanged %v", calls, want)
+	}
+	if p.pos != 1 || p.depth != 0 {
+		t.Fatalf("Parser state after cached failure = pos %d depth %d, want 1/0", p.pos, p.depth)
+	}
+}
