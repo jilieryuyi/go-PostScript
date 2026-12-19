@@ -6361,3 +6361,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] CI #2874 for the test commit is pending; semantic Parser/BOS and Lexer failures from prior CI remain separate work items.
 - [ ] Local Go tests not executed; no pass claim.
 - Parser commits: `0fdf97e9b668ba60a6cb3cf4eab79a4b225917f3`, `b946d8b88c1846333922552fba0161276aa88406`.
+
+
+### Increment 940 — CI vet blocker and Parser boundary panic
+
+- [x] Archived the plan before code changes.
+- [x] Removed the out-of-scope `peekErr` reference in the VM execution-stack test, resolving the exact Go vet diagnostic from CI #2876.
+- [x] Made `(*Parser).current()` nil-receiver safe.
+- [x] Made `(*Parser).endPosition()` nil-receiver safe.
+- [x] Extended the existing `TestParserCurrentAndEndPositionBoundaries` to cover nil `endPosition()`; no new test file.
+- [ ] Go CI #2879 is queued for the latest test commit; formatting and test outcomes are pending.
+- [ ] CI #2876 still shows broad BOS fixture/metadata mismatches, EOF cursor expectation failures, mismatched-delimiter message expectations, lexer/parser coverage below 100%, Race/fuzz failures, and additional vet failures after the first blocker. These remain separate planned increments.
+- Fix commits: `dc81dd43bf6749d2dbce4baed714804601511335`, `28b8bd1f0555c8e38d51cfc7ffcf486a89661c50`, `37f2dc5cae469aa0473e83d0a73c185d4d0835ba`.
