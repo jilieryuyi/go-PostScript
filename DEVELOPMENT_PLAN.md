@@ -2934,3 +2934,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] gofmt and focused/full tests remain unexecuted; no passing result or coverage percentage is claimed.
 - CI push workflow status pending; CI failures do not block independent development.
 - Implementation complete; runtime validation pending.
+
+### 2026-12-19 — Increment 863: BOS resolver miss fail-fast semantics
+- [x] Archived plan: `docs/plans/2026-12-19-parser-bos-resolver-fail-fast-increment-863.md`.
+- [x] Added `TestLexBOSSystemNameResolverMissStopsLaterResolution` to existing `lexer/lexer_test.go`; no new test file.
+- [x] Covers mixed Type 3 / Type 6 / Type 3 records across all four BOS token encodings.
+- [x] Verifies successful first lookup, failed second lookup, and no callback for the later third record.
+- [x] Verifies failing object/index diagnostics, BOS-start error position, and untouched payload/cursor rollback.
+- [ ] gofmt and focused/full tests remain unexecuted; no passing result or coverage percentage is claimed.
+- CI push workflow status pending; CI failures do not block independent development.
+- Implementation complete; runtime validation pending.
