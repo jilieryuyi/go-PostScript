@@ -3807,3 +3807,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Execute gofmt, focused/full tests, race, fuzz, Vet, and coverage; execution is unavailable through the current GitHub editing connection.
 - [x] Inspect CI for test commit `dbd3b99f217e77ad62278f6bd2f3ac9f18d8c16b`: Go CI #3094 (`50514022701`) is pending with zero jobs allocated; Runner Diagnostic #2708 (`50514022669`) is queued with one queued job (`Go validation on ubuntu-slim`) and no logs/steps. Combined status has no entries. No pass is claimed.
 - Plan: `docs/plans/2026-12-20-parser-formfeed-composite-increment-1028.md`.
+
+
+### 2026-12-20 — Increment 1029: Form-feed comments inside Dictionary and Procedure
+- [x] Archive the incremental plan before implementation: `docs/plans/2026-12-20-parser-formfeed-dict-proc-increment-1029.md`.
+- [x] Add a single table-driven Parser integration regression for Dictionary and Procedure operands separated by Form Feed comments.
+- [x] Assert token kinds/text, exact byte-oriented positions, AST shape and values, executable/literal semantics, and trailing top-level root.
+- [x] Correct the prior Increment 1027/1028 Go string fixtures to use actual Form Feed byte `0x0c`; diff review identified that their original escaped literals represented backslash-plus-`f`. No production change and no new test file.
+- [ ] Execute gofmt, focused/full tests, race, fuzz, Vet, and coverage; execution is unavailable through the current GitHub editing connection.
+- [x] Inspect CI for corrected test commit `cf6a8e07a917ffcbd0a1fdb562346930bb3c5ad2`: Go CI #3096 (`50514186225`) is pending with zero jobs allocated; Runner Diagnostic #2710 (`50514186186`) is queued with one queued job (`Go validation on ubuntu-slim`) and no logs/steps. Combined status has no entries. Initial attempt `20cb9c59f7e9dc532b91e5fc44bab15826b9c864` was cancelled following the fixture correction. No pass is claimed.
+- Plan: `docs/plans/2026-12-20-parser-formfeed-dict-proc-increment-1029.md`.
