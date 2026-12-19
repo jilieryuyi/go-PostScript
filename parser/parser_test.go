@@ -12635,3 +12635,97 @@ func FuzzParserEOFBoundaryLayouts(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserMixedCompositeDepthBoundaries verifies that all composite kinds
+// share one nesting budget and that an overflow unwinds the outer parse.
+func FuzzParserMixedCompositeDepthBoundaries(f *testing.F) {
+	for _, seed := range [][]byte{
+		{0, 0},
+		{0, 1, 2},
+		{3, 2, 1, 0},
+		{7, 0, 1, 2, 0, 1},
+		{15, 2, 2, 1, 0, 1, 2, 0},
+	} {
+		f.Add(seed)
+	}
+
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 33 {
+			input = input[:33]
+		}
+		maxDepth := 1
+		pattern := input
+		if len(input) > 0 {
+			maxDepth = int(input[0]%16) + 1
+			pattern = input[1:]
+		}
+		if len(pattern) == 0 {
+			pattern = []byte{0}
+		}
+		if len(pattern) > 32 {
+			pattern = pattern[:32]
+		}
+
+		openKinds := [...]lexer.Kind{lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart}
+		closeKinds := [...]lexer.Kind{lexer.ArrayEnd, lexer.ProcedureEnd, lexer.DictionaryEnd}
+		tokens := make([]lexer.Token, 0, len(pattern)*2+2)
+		for i, selector := range pattern {
+			position := lexer.Position{Offset: i * 2, Line: 1, Column: i*2 + 1}
+			tokens = append(tokens, lexer.Token{
+				Kind:  openKinds[int(selector)%len(openKinds)],
+				Start: position,
+				End:   lexer.Position{Offset: i*2 + 1, Line: 1, Column: i*2 + 2},
+			})
+		}
+		for i := len(pattern) - 1; i >= 0; i-- {
+			position := lexer.Position{Offset: (len(pattern)+i)*2, Line: 1, Column: (len(pattern)+i)*2 + 1}
+			tokens = append(tokens, lexer.Token{
+				Kind:  closeKinds[int(pattern[i])%len(closeKinds)],
+				Start: position,
+				End:   lexer.Position{Offset: (len(pattern)+i)*2 + 1, Line: 1, Column: (len(pattern)+i)*2 + 2},
+			})
+		}
+		eofPosition := lexer.Position{Offset: len(pattern) * 4, Line: 1, Column: len(pattern)*4 + 1}
+		tokens = append(tokens, lexer.Token{Kind: lexer.EOF, Start: eofPosition, End: eofPosition})
+
+		p := NewWithMaxDepth(tokens, maxDepth)
+		program, err := p.Parse()
+		if len(pattern) <= maxDepth {
+			if err != nil {
+				t.Fatalf("depth %d with maxDepth %d returned error: %v", len(pattern), maxDepth, err)
+			}
+			if program == nil || len(program.Nodes) != 1 {
+				t.Fatalf("successful parse program = %#v, want one top-level composite", program)
+			}
+			if p.pos != len(tokens) {
+				t.Fatalf("successful parse cursor = %d, want %d", p.pos, len(tokens))
+			}
+			if p.depth != 0 {
+				t.Fatalf("successful parse depth = %d, want 0", p.depth)
+			}
+			return
+		}
+
+		if program != nil {
+			t.Fatalf("depth overflow returned partial program %#v", program)
+		}
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok {
+			t.Fatalf("depth overflow error = %T (%v), want *SyntaxError", err, err)
+		}
+		if syntaxErr.Message != "maximum composite nesting depth exceeded" {
+			t.Fatalf("depth overflow message = %q", syntaxErr.Message)
+		}
+		wantPosition := tokens[maxDepth].Start
+		if syntaxErr.Position != wantPosition {
+			t.Fatalf("depth overflow position = %+v, want %+v", syntaxErr.Position, wantPosition)
+		}
+		if p.pos != 0 {
+			t.Fatalf("cursor after outer parse failure = %d, want entry cursor 0", p.pos)
+		}
+		if p.depth != 0 {
+			t.Fatalf("depth after outer parse failure = %d, want entry depth 0", p.depth)
+		}
+	})
+}
