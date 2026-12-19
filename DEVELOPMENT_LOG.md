@@ -513,3 +513,12 @@
 - Initial workflow lookup returned no runs; recheck after docs commits. No executable test output is available; no test pass is claimed.
 
 - CI follow-up: Go CI run `50532530664` (#3220) pending with no jobs. Runner Diagnostic `50532530695` (#2834) queued; job `155922052962` has no steps/log URL. No executable test output is available; focused/full tests, race, fuzz, coverage, and vet remain unverified.
+
+
+## 2026-12-20 — Increment 1114: Shared cyclic BOS depth across procedure/dictionary contexts
+- Reviewed the shared cyclic BOS depth-boundary test and parser composite/dictionary depth handling.
+- Identified an uncovered enclosing-context combination: same BOS payload pointer reused first inside a procedure and then inside a deeper dictionary/procedure nesting.
+- Archived plan before implementation: `docs/plans/2026-12-20-parser-shared-bos-depth-procedure-dictionary-increment-1114.md`.
+- Added `TestParseSharedCyclicBOSPayloadAcrossProcedureDictionaryDepths` to existing `parser/parser_test.go`; verifies exact shared pointer, shallow boundary Resolver call, deeper preflight failure at the second BOS position, nil Program, rollback, and cached error identity.
+- Test commit: `36e9d43189cd06551e29f56e0bde32838a8cf0e7`. No production changes and no new test file.
+- Initial workflow lookup and subsequent CI inspection pending.
