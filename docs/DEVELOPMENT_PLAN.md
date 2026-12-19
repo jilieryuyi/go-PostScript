@@ -7139,3 +7139,10 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Audited BOS declared roots, reachable records, reference bounds, cycles, per-path depth, shared expansion budget, and rollback.
 - [x] Cross-checked existing regression coverage in `parser/parser_test.go`; no concrete defect established, so no speculative patch or duplicate test file was added.
 - [ ] Run CI on an available runner and use measured coverage to target remaining Parser statements.
+
+## Increment 1179 — Lexer/Parser source-position contract audit
+- [x] Archived `docs/plans/2026-12-20-lexer-parser-position-contract-audit-increment-1179.md`.
+- [x] Audited Lexer byte offsets/columns, UTF-8 handling, mixed newline accounting, and opaque binary payload boundaries.
+- [x] Audited Parser token-span preflight, synthetic positions, EOF framing, monotonic coordinates, and diagnostic propagation.
+- [x] Existing consolidated Lexer/Parser tests cover the reviewed boundaries; no concrete defect justified a speculative patch.
+- [ ] Run full CI and use measured coverage data when hosted runners become available.
