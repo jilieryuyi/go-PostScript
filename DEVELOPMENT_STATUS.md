@@ -2061,3 +2061,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] CI status pending for commit `9474e56`.
 
 - CI result: Go CI #2586 and Runner Diagnostic #2200 failed; both jobs returned `steps=null` and `logs_url=null`, so no actionable diagnostic was exposed. CI failure does not block development.
+
+
+## 2026-12-19 — Increment 761: fuzzed top-level atomic root sequences
+- [x] Archived plan at `docs/plans/2026-12-19-parser-top-level-atomic-stream-fuzz-increment-761.md`.
+- [x] Added `FuzzParserTopLevelAtomicStreamsPreserveRootOrder` to `parser/parser_test.go`.
+- [x] Generates bounded streams across all ten atomic token kinds with valid payload types, including EncodedName literal/executable metadata.
+- [x] Varies text, payload values, and non-overlapping source spans.
+- [x] Verifies exact root count/order/token equality, AtomNode kind, executable flags, EOF exclusion, cursor completion, and depth restoration.
+- [x] No new test file and no production-code change.
+- [ ] gofmt, fuzz seeds/focused fuzz, `go test ./parser`, `go test ./...`, race, and vet not executed; no pass claimed.
+- [ ] CI status pending for commit `1f5ba5a`.
