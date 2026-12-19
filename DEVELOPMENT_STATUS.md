@@ -3564,3 +3564,9 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 
 - [x] Nested composite fuzz token positions, payload diagnostic expectations, and unknown-token preflight cursor corrected.
 - [ ] CI pending for latest code commit `64cbc22`.
+
+
+## 2026-12-19 — Increment 958
+
+- [x] Removed unused Parser fuzz variable flagged by Vet.
+- [ ] CI pending for latest code commit `298f917`.
