@@ -8360,3 +8360,54 @@ func TestLexBinaryObjectSequenceTruncatedPayloadBoundaries(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLexBinaryObjectSequenceTruncatedPayloadRecoveryAcrossEncodings(t *testing.T) {
+	for _, encoding := range []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"big-endian", 128, false},
+		{"little-endian", 129, true},
+		{"big-endian-native-real", 130, false},
+		{"little-endian-native-real", 131, true},
+	} {
+		t.Run(encoding.name, func(t *testing.T) {
+			// The BOS header declares an eight-byte payload, but only
+			// seven ordinary-text bytes are available. The scanner must
+			// leave those bytes untouched when reporting truncation.
+			payload := []byte("42 xxxx")
+			source := bosNormal(encoding.tokenType, 1, payload, encoding.little)
+			lexer := New(source)
+
+			_, err := lexer.Next()
+			lexErr, ok := err.(*LexError)
+			if !ok || !strings.Contains(lexErr.Message, "truncated sequence payload") {
+				t.Fatalf("first Next() error = %T %v, want truncated sequence payload", err, err)
+			}
+			if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+				t.Errorf("error position = %+v, want BOS token start", lexErr.Position)
+			}
+
+			number, nextErr := lexer.Next()
+			if nextErr != nil {
+				t.Fatalf("Next after truncated BOS: %v", nextErr)
+			}
+			if number.Kind != Integer || number.Value != int64(42) || number.Start.Offset != 4 {
+				t.Fatalf("recovery token = %#v, want integer 42 at offset 4", number)
+			}
+			name, nameErr := lexer.Next()
+			if nameErr != nil {
+				t.Fatalf("Next after recovered integer: %v", nameErr)
+			}
+			if name.Kind != Name || name.Value != "xxxx" || name.Start.Offset != 7 {
+				t.Fatalf("following token = %#v, want name xxxx at offset 7", name)
+			}
+			eof, eofErr := lexer.Next()
+			if eofErr != nil || eof.Kind != EOF {
+				t.Fatalf("final Next() = %#v, %v; want EOF", eof, eofErr)
+			}
+		})
+	}
+}
