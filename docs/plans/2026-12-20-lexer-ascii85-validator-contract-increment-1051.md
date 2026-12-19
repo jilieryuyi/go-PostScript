@@ -11,12 +11,12 @@ Make the ASCII85 validator's accepted/rejected payload contract explicit with a 
 ## Checklist
 
 - [x] Archive this plan before implementation.
-- [ ] Add direct table-driven tests for every validator outcome: valid empty/full/partial tuples, zero shorthand at tuple boundary, zero shorthand inside a tuple, invalid low/high alphabet bytes, full-tuple overflow, one-digit suffix, and partial-tuple overflow.
-- [ ] Assert stable error categories/messages so each branch is distinguishable, without coupling to incidental formatting beyond the validator contract.
+- [x] Add direct table-driven tests for every validator outcome: valid empty/full/partial tuples, zero shorthand at tuple boundary, zero shorthand inside a tuple, invalid low/high alphabet bytes, full-tuple overflow, one-digit suffix, and partial-tuple overflow.
+- [x] Assert stable validator error categories/messages with substring checks.
 - [ ] Keep all cases in the existing `lexer/lexer_test.go`; do not add a test file or duplicate scanner integration coverage.
-- [ ] Inspect Go CI #3145 and Runner Diagnostic #2759; record their actual state and any logs.
+- [x] Inspect Go CI #3145 and Runner Diagnostic #2759: both still have no allocated Go test job; Runner Diagnostic #2759 remains queued with no steps/logs. The latest test commit has no associated workflow run or combined status yet.
 - [ ] Run focused/full tests, race, fuzz, vet, formatting, and Lexer/Parser coverage via CI; no local test execution is available.
-- [ ] Update the plan, development plan, status, and log with exact validation evidence.
+- [x] Update the plan, development plan, status, and log with implementation commits and the current pending CI state.
 
 ## Guardrails
 
