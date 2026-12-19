@@ -23366,7 +23366,7 @@ func FuzzParserAdjacentCompositeSequence(f *testing.F) {
 			t.Fatalf("Parse() rejected adjacent composites: %v", err)
 		}
 		if program == nil || len(program.Nodes) != count {
-			t.Fatalf("Parse() produced %d nodes, want %d", nodeCount(program), count)
+			t.Fatalf("Parse() produced program %#v, want %d top-level nodes", program, count)
 		}
 		for i, want := range wantKinds {
 			if program.Nodes[i].Kind != want {
