@@ -16,8 +16,8 @@ Exercise an end-to-end source case in which a valid top-level prefix precedes a 
 ## Checklist
 - [x] Inspect existing caller-directed recovery, repeated-failure, nested mismatch, and Form Feed tests.
 - [x] Archive this plan before implementation.
-- [ ] Add the real-source recovery regression in `parser/parser_test.go`.
-- [ ] Verify actual Form Feed byte, token indices, offending token, cursor/depth transitions, and recovered AST.
-- [ ] Inspect CI and record actual state without claiming unavailable tests passed.
-- [ ] Update this plan, `DEVELOPMENT_STATUS.md`, and `DEVELOPMENT_PLAN.md`.
-- [ ] Run gofmt and focused/full tests when a Go execution runner is available.
+- [x] Add `TestParseCompositeFailureAllowsSourceBasedRecoveryAfterFormFeed` in the existing `parser/parser_test.go`.
+- [x] Review fixture and correct both source and assertion literals to use actual Form Feed byte `0x0c`; verify expected token ordering, offending closer at token index 6, rollback cursor/depth, explicit skip to index 10, recovered Array AST, and EOF.
+- [x] Inspect CI: no workflow run is currently returned for corrected commit `2e093daa45cc3d18ade5bf5b813fa5b39c4c2b99`; previous Go CI #3102 (`50514825579`) remains pending with zero jobs, and Runner Diagnostic #2716 (`50514825549`) remains queued. No test output is available.
+- [x] Update this plan, `DEVELOPMENT_STATUS.md`, and `DEVELOPMENT_PLAN.md`.
+- [ ] Run gofmt and focused/full tests when a Go execution runner is available; no local execution runner is exposed by the current GitHub editing connection.
