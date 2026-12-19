@@ -6045,3 +6045,12 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Confirmed Go CI #3329 targets current source commit `e86242b430d9b3c0ea5bf150be5bbd23b0b14a90`; its job `155995704665` is queued and has no executed steps.
 - [ ] Verify gofmt, full tests, exact Lexer/Parser coverage, race, three fuzz targets, and vet from CI #3329.
 - Status: implementation committed; runner validation pending.
+
+
+## Increment 1229 — VM random operators
+- [x] Archived implementation plan: `docs/plans/2026-12-20-vm-random-operators-increment-1229.md`.
+- [x] Chosen context-local deterministic PRNG design; no process-global state.
+- [ ] Implement and register `rand`, `srand`, and `rrand`.
+- [ ] Add consolidated VM tests in `vm/vm_test.go`.
+- [ ] Verify CI and all required quality gates.
+- Status: planned; implementation pending.
