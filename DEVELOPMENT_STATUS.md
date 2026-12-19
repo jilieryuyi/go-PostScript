@@ -3094,3 +3094,15 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Push workflow lookup for implementation commit `f276d6bc3e7f48d9a39be373cbe44d2cf6501dd3` returned no workflow runs.
 - Status: regression source committed; runtime validation pending; no test-pass claim.
 
+## 2026-12-19 — Increment 895: Dictionary EOF after nested BOS resolution
+- [x] Archived the increment plan before implementation.
+- [x] Added `TestDictionaryEOFAfterNestedBOSResolutionRollsBackAndCachesError` to `parser/parser_test.go`.
+- [x] Covered a dictionary containing an array with a valid Type 3 BOS name and a missing dictionary closing delimiter.
+- [x] Asserted the nested Resolver callback occurs exactly once.
+- [x] Asserted nil Program and the exact unterminated-dictionary error at EOF.
+- [x] Asserted cursor/depth rollback to 0/0, original DictionaryStart restoration, cached error identity, and no repeated callback.
+- [x] Kept Parser tests grouped; no new test file.
+- [ ] gofmt and Go tests not executed; GitHub editing connection exposes no local Go runtime.
+- [x] Push workflow lookup for implementation commit `ac00583c2a80bb9ce00a16fe8cdb629ea5a8f276` returned no workflow runs.
+- Status: regression source committed; runtime validation pending; no test-pass claim.
+
