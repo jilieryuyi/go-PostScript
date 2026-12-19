@@ -7015,3 +7015,9 @@ Archived the incremental plan before implementation. Added two tests to the exis
 No new test file was created. Runtime gofmt and Go tests were not executed because this GitHub editing connection does not expose a local checkout; no passing result or coverage percentage is claimed. CI for this commit was pending when this entry was recorded. Runner failures do not block continued development.
 
 CI follow-up: Go CI run `50476501258` and Runner Diagnostic run `50476501277` both failed on the Increment 879 implementation commit before any job steps ran (`runner_id=0`, zero steps). No Go tests were executed by CI; this is recorded as infrastructure failure, not a code-test failure or pass.
+
+## 2026-12-19 — Increment 880: nested BOS reference overflow preflight
+
+Archived the plan before implementation. Added `TestNestedBOSReferenceOverflowPreflightPreventsResolverSideEffects`, constructing a BOS root whose nested array contains a valid encoded system name followed by a Type 9 array reference with maximum-int offset. The test asserts the malformed nested reference is caught during resolver-free preflight, with no Resolver callback, correct error location/message, and parser state rollback. Added `TestBOSZeroLengthArrayReferenceBoundary` to distinguish an empty reference at the object-table end (valid) from one-past-end (invalid). Tests stay in `parser/parser_test.go`; no new test file was introduced.
+
+Runtime gofmt and Go tests were not executed because this GitHub editing connection does not expose a local checkout. No passing result or coverage percentage is claimed. CI status pending at the time of this entry.
