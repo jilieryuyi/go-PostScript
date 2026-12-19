@@ -4213,7 +4213,7 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 ### 2026-12-20 — Increment 1083: Parser maximum coordinate delta boundary
 - [x] Inspect existing source-coordinate validation rules and grouped Parser coverage.
 - [x] Archive the incremental plan before source edits.
-- [ ] Add a regression case for the largest representable non-negative `int` offset and line coordinate.
+- [x] Add `TestParseAcceptsMaximumMonotonicCoordinateDeltas` in the existing `parser/parser_test.go`.
 - [ ] Keep the case in `parser/parser_test.go`; no new test file.
 - [ ] Run focused Parser tests and full `go test ./...` when a runner is available; record observed results only.
-- [ ] Inspect Actions and repair any concrete CI failure.
+- [ ] Inspect the new Actions run and repair any concrete CI failure.
