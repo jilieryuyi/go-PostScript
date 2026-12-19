@@ -976,3 +976,12 @@
 - Covered valid decimal prefixes and malformed candidate spellings, including empty suffix, invalid radix/suffix, signed and non-decimal prefixes, missing marker, and non-ASCII digits.
 - Test commit: `8c04d8af5ee559a431cdc8b064c87ffb6f9102c5`.
 - Validation pending: Go CI `50542294870` pending without allocated jobs; Runner Diagnostic `50542294853` queued with its job not started. No Go test output or coverage profile is available.
+
+
+## 2026-12-20 — Increment 1157: CI queue diagnosis and ledger reconciliation
+- Archived the increment plan before work.
+- Re-queried Go CI run `50542294870`: still `pending`, with zero jobs. Runner Diagnostic `50542294853`: still `queued`; job `155952632905` has not started and has no steps/logs.
+- Confirmed `.github/workflows/ci.yml` includes `workflow_dispatch`, but the connected GitHub action set has no workflow-dispatch operation. Available retry operations only rerun failed/cancelled jobs; the pending Go CI run has no jobs to retry.
+- Audited Parser depth-overflow, binary array range, nil-budget and Lexer radix-prefix tests. Nearby edge cases are already covered, so no duplicate test was added.
+- Reconciled the historical 1155 ledger: its temporary test was removed because existing helper-contract tests cover the same behavior. No new Parser coverage is claimed for 1155.
+- No Go tests, race detector, vet, gofmt, or coverage profile could be run from this session; all remain unverified pending hosted-runner allocation.
