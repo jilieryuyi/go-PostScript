@@ -358,7 +358,7 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Shallow copies retain the same guard; replacing either or both stack pointers cannot bypass the active execution state.
 - [x] Added regression test for replacing both runtime stacks and attempting nested execution during the callback.
 - [ ] Local gofmt and Go tests not executed; no pass claimed.
-- [ ] CI outcome pending.
+- [x] CI recorded: Go CI `50428969256` and Runner Diagnostic `50428969243` failed; both job records expose `steps=null` and `logs_url=null`, so no test output or actionable root cause is available.
 - Plan: `docs/plans/2026-12-19-vm-shared-execution-guard-increment-560.md`.
 
 ## Increment 561 — concurrent execution admission
