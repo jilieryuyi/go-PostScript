@@ -4107,3 +4107,11 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] Added `<~uu~>` to the existing ASCII85 overflow regression table in `lexer/lexer_test.go`; this exercises the partial tuple padding overflow check.
 - [ ] Focused Lexer tests and updated Lexer coverage remain pending CI evidence.
 - Test commit: `dbd1a4e66b7bcc6145ca49ab612db328ad3df508`.
+
+
+## Increment 1050 — ASCII85 decoder error-path isolation
+- [x] Archived plan before code changes.
+- [x] Extracted decoding into decodeASCII85; decoder errors remain propagated and scanner validation/error positions are unchanged.
+- [x] Added tests for empty input, valid decoding, and malformed decoder input in the existing lexer/lexer_test.go.
+- [ ] CI formatting, compile, test, race, fuzz, vet, and 100% coverage validation remain pending; no pass is claimed.
+- Commits: c68d4d353d4e333244f2c18f960a18d7e2e96a31, 5e0fc81bee5391ae308a74e2faa7d42fd2d6466f.
