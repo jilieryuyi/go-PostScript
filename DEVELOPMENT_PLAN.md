@@ -4041,5 +4041,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Inspect archived Go CI #3155 race log and isolate `TestLexMixedASCIIAndBinaryToken`.
 - [x] Confirm `Lexer.All()` returns a terminal EOF token, in addition to the four decoded payload tokens.
 - [x] Archive `docs/plans/2026-12-20-lexer-mixed-ascii-binary-eof-contract-increment-1063.md`.
-- [ ] Update the existing consolidated `lexer/lexer_test.go` assertion to check all five tokens.
+- [x] Updated `TestLexMixedASCIIAndBinaryToken` in the existing `lexer/lexer_test.go` to assert the four payload tokens plus terminal EOF.
 - [ ] Verify the focused and full Lexer tests in CI; other Lexer failures remain open.
