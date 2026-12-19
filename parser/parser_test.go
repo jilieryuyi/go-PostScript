@@ -2765,6 +2765,12 @@ func FuzzParserArbitraryTokenStreams(f *testing.F) {
 		{byte(lexer.BinaryObjectSequence), 62},  // empty array reference exactly at the sequence end
 		{byte(lexer.HomogeneousNumberArray), 0x7f},
 		{byte(lexer.EOF), byte(lexer.Integer)},
+		// Unterminated composites legitimately stop at the final EOF token.
+		{byte(lexer.ArrayStart)},
+		{byte(lexer.ProcedureStart)},
+		{byte(lexer.DictionaryStart)},
+		{byte(lexer.ArrayStart), byte(lexer.ProcedureStart)},
+		{byte(lexer.DictionaryStart), byte(lexer.ArrayStart)},
 		{byte(lexer.Kind(255))},
 	} {
 		f.Add(seed)
@@ -2858,8 +2864,14 @@ func FuzzParserArbitraryTokenStreams(f *testing.F) {
 			if p.pos < 0 || p.pos >= len(p.tokens) {
 				t.Fatalf("parser cursor after failed Parse() = %d, want a valid unconsumed failure token within %d tokens", p.pos, len(p.tokens))
 			}
-			if current, ok := p.current(); !ok || current.Kind == lexer.EOF {
-				t.Fatalf("current token after failed Parse() = %#v, %v; want the token where parsing stopped", current, ok)
+			current, ok := p.current()
+			if !ok {
+				t.Fatalf("current token after failed Parse() is unavailable at cursor %d", p.pos)
+			}
+			// EOF is a valid failure location for unterminated composites. If
+			// parsing stops there, it must be the final token in the snapshot.
+			if current.Kind == lexer.EOF && p.pos != len(p.tokens)-1 {
+				t.Fatalf("failure cursor points to non-final EOF at %d of %d tokens", p.pos, len(p.tokens))
 			}
 			if program != nil {
 				t.Fatalf("failed Parse() returned partial program %#v", program)
