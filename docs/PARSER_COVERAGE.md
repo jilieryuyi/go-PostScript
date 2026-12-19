@@ -662,3 +662,12 @@ undefinedundefinedundefined
 - [ ] Runtime tests and coverage measurement remain unverified; no coverage percentage or passing test result is claimed.
 - [x] No push workflow run was returned for test commit `31f5645`.
 
+
+
+## Increment 818 — decimal exponent source-to-AST integration
+- [x] Added Parser end-to-end coverage through the public `ParseSource` entry point.
+- [x] Covers positive/negative exponent forms, leading-dot mantissa, minimum positive subnormal, negative underflow signed zero, and maximum finite float64.
+- [x] Verifies AST Real kinds, original token spelling, exact IEEE-754 bit patterns, and byte-accurate spans across CRLF/LF.
+- [ ] Runtime tests and coverage measurement remain unverified; no coverage percentage or passing result is claimed.
+- [x] No push workflow run was returned for test commit `d6c1cba`.
+
