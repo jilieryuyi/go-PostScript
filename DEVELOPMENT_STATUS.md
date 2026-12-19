@@ -4276,3 +4276,10 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] Updated the mixed-object BOS test's system-name record to set its executable bit. The expected `EncodedSystemName{Index: 7, Literal: false}` now matches the record attributes for all four encoding variants.
 - [x] Change remains in existing `lexer/lexer_test.go`; no production change and no new test file.
 - [ ] Focused/full Lexer tests and CI verification remain pending; no pass is claimed.
+
+
+## Increment 1070 — Parser nested BOS system-name tag fixtures
+- [x] Archived plan: `docs/plans/2026-12-20-parser-bos-system-name-tag-fixtures-increment-1070.md`.
+- [x] Corrected five nested/shared BOS Type 3 name fixtures in `parser/parser_test.go`: set `type3[0] |= 0x80` to encode executability and leave `type3[1]` as the required zero subsidiary Tag byte.
+- [x] Existing resolver call ordering and AST expectations are unchanged. No production code change and no new test file.
+- [ ] Focused/full Parser tests and CI verification remain pending; no pass is claimed.
