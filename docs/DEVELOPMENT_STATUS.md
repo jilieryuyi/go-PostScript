@@ -8166,3 +8166,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 - [x] Rewrote `TestLexerLineEndingPositionInvariants` fixtures to contain actual CR, LF, and CRLF bytes; prior Go literals encoded backslash-plus-letter text and therefore did not test line-ending behavior.
 - [ ] Fresh CI validation pending.
+
+## 2026-12-19 — Increment 974
+
+- [x] Inventory and repair targeted synthetic Parser token spans where non-zero Start had an omitted End; explicit malformed-span tests remain intact.
+- [x] Align BOS Parse preflight reference-length validation with the legacy zero-means-omitted metadata contract used by the materializer.
+- [x] Complete the missing-EOF dictionary fixture span so its intended parser boundary is tested.
+- [ ] Await Runner Diagnostic #2581 for the latest Parser fixture changes; full suite and coverage have not yet been confirmed.
+- Baseline Runner Diagnostic #2570: 421 top-level failures across Lexer/Object/Parser; Lexer and Parser statement coverage gates passed at 100%, but the full suite failed.
