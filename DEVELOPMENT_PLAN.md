@@ -2576,3 +2576,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 ### Increment 815 — CI diagnostics
 - Go CI #2659 and Runner Diagnostic #2273 failed; both job step lists were empty and log downloads returned `BlobNotFound`. Root cause unavailable; continue development.
+
+### Increment 816 — decimal exponent boundary and spelling matrix
+- [x] Archived plan before implementation: `docs/plans/2026-12-19-lexer-decimal-exponent-boundaries-increment-816.md`.
+- [x] Added exponent padding, explicit-sign, uppercase/lowercase, maximum-finite, minimum-subnormal, and underflow cases to existing `lexer/lexer_test.go`.
+- [x] Added overflow diagnostics and malformed-exponent name classification tests to the same existing Lexer test file.
+- [ ] Run gofmt, focused Lexer tests, `go test ./...`, race, vet, and coverage; not executed in this GitHub-only session.
+- [ ] Check and record CI diagnostics; CI failures do not block development.
+- Implementation complete; runtime validation pending.
