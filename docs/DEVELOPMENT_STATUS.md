@@ -8374,3 +8374,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Focused/full tests, race, fuzz, Vet, formatting, and coverage remain unverified; no local Go command output is available.
 - Test commit: `be226dce25867c085860dfc349cc0b7a2a38a9ae`; implementation commit: `5757d12b522277435145a6c751eeae7bcc2f5905`.
 - Plan: `docs/plans/2026-12-19-parser-token-payload-preflight-increment-983.md`.
+
+
+### Increment 984 — Homogeneous-array payload preflight
+
+- [x] Added `validateHomogeneousNumberArrayPayload`: accepts `[]any` containing int64/finite float64; rejects nil/non-slice payloads, unsupported elements, and non-finite reals; empty slices remain valid.
+- [x] Integrated the validator into complete token-stream preflight before any earlier EncodedName resolver callback.
+- [x] Reused the same validator in `parseObject`, preserving direct-entrypoint safety and existing error messages.
+- [x] Extended the existing resolver-preflight test in `parser/parser_test.go` for unsupported and non-finite elements; no new test file.
+- [x] Kept depth accounting unchanged; existing homogeneous-array depth tests remain applicable.
+- [ ] Go CI #3022 rerun pending; Runner Diagnostic #2636 queued without steps/logs.
+- [ ] Focused/full tests, race, fuzz, Vet, formatting, and coverage remain unverified.
+- Commits: validator `002b3c9`, preflight integration `1f90c4f`, shared validation `72ef0ff`, resolver regression `68397ed`.
+- Plan: `docs/plans/2026-12-19-homogeneous-array-preflight-increment-984.md`.
