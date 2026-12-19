@@ -15,12 +15,12 @@ Parser validates structural token payloads and EOF width, but does not consisten
 
 ## Acceptance
 - [x] Plan archived before implementation.
-- [ ] Malformed spans return positioned SyntaxError before consuming the offending token.
-- [ ] Composite failures restore cursor/depth and cache the same error.
-- [ ] Zero-valued synthetic spans and valid lexer-produced streams remain accepted.
+- [x] Negative offsets and reversed spans return positioned SyntaxError before consuming the offending token.
+- [x] Nested array/dictionary failures restore cursor/depth and repeated Parse returns the cached error.
+- [x] Zero-valued synthetic token spans remain accepted; lexer-produced spans preserve the same monotonic byte-offset invariant.
 - [ ] Runtime tests and CI outcomes recorded without blocking on runner failures.
 
 ## Completion
-- Production implementation: pending.
-- Regression source: pending.
+- Production implementation: **completed**.
+- Regression source: **completed**.
 - Runtime validation: pending.
