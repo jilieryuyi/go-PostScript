@@ -6224,5 +6224,5 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Asserted exact diagnostic/position, offending token remains current and unconsumed, parser depth is zero, no partial Program is returned, and cached error/state remain stable.
 - [x] No production-code change and no additional test file.
 - [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no passing-test or coverage claim is made.
-- [ ] CI status not yet checked.
+- [x] Go CI #2825 and Runner Diagnostic #2439 failed; both jobs returned `steps=null` and `logs_url=null`; root cause unknown. Development continued.
 - Test commit: `be0b43f2cd0132a59f6061d4d27ee4c10e9048a8`.
