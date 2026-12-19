@@ -5199,3 +5199,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Archive completion and CI evidence.
 - Test commit: `0494ec3b964d449288aedcacd8abd1879ba386be`.
 - Go CI run `50439542689` remains queued; job `155632236303` has no steps/logs yet.
+
+
+### Increment 639 — extended BOS count and size endianness boundaries
+
+- [ ] Cover extended top-level counts 1, 255, 256, and 65535.
+- [ ] Cover all four BOS encodings: big/little endian and standard/native-real.
+- [ ] Assert decoded metadata, first/last object values, total size, BOS end, and EOF offsets.
+- [ ] Extend the existing extended-header count test in `lexer/lexer_test.go`; no new test file.
+- [ ] Run gofmt, focused Lexer tests, and full Go suite when execution is available; do not claim unrun checks passed.
+- [ ] Archive completion and CI evidence.
