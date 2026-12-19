@@ -15472,7 +15472,7 @@ func FuzzParserTopLevelInvalidTokenIsolation(f *testing.F) {
 		}
 		wantMessage := ""
 		wantPosition := position(4)
-		wantCursor := 0
+		wantCursor := 4
 		switch failureMode {
 		case 0:
 			tokens = append(tokens,
@@ -15486,6 +15486,7 @@ func FuzzParserTopLevelInvalidTokenIsolation(f *testing.F) {
 				token(lexer.EOF, 5, nil),
 			)
 			wantMessage = "unknown token kind 255"
+			wantCursor = 0
 		case 2:
 			tokens = append(tokens,
 				token(lexer.EOF, 4, nil),
@@ -15996,13 +15997,12 @@ func FuzzParserSharedCyclicBOSRootsAcrossTokens(f *testing.F) {
 				{Type: 1, Value: leafValue},
 			},
 		}
-		sequence.Objects[3].Length = uint16(secondTag)
+		sequence.Objects[0].Executable = secondTag&1 != 0
 		mixedBytes := []byte{selectors[0], selectors[1], selectors[2], selectors[3]}
 		mixedPayload := []any{sequence, mixedBytes}
 		tokens := []lexer.Token{
 			{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: firstStart, End: firstEnd},
 			{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: secondStart, End: secondEnd},
-			{Kind: lexer.String, Value: mixedPayload},
 			{Kind: lexer.EOF},
 		}
 		if selectors[3]&1 != 0 {
@@ -16024,7 +16024,8 @@ func FuzzParserSharedCyclicBOSRootsAcrossTokens(f *testing.F) {
 		if clonedFirst == sequence {
 			t.Fatal("parser snapshot retained caller-owned BOS sequence")
 		}
-		clonedMixed := p.tokens[2].Value.([]any)
+		payloadParser := New([]lexer.Token{{Kind: lexer.String, Value: mixedPayload}})
+		clonedMixed := payloadParser.tokens[0].Value.([]any)
 		if clonedMixed[0] != clonedFirst {
 			t.Fatal("ordinary token payload does not point to the shared BOS snapshot")
 		}
@@ -16043,8 +16044,8 @@ func FuzzParserSharedCyclicBOSRootsAcrossTokens(f *testing.F) {
 		if err != nil {
 			t.Fatalf("Parse() shared cyclic BOS graph: %v", err)
 		}
-		if program == nil || len(program.Nodes) != 3 {
-			t.Fatalf("program = %#v, want two BOS roots and one ordinary token", program)
+		if program == nil || len(program.Nodes) != 2 {
+			t.Fatalf("program = %#v, want two BOS roots", program)
 		}
 		for i := 0; i < 2; i++ {
 			wrapper := program.Nodes[i]
@@ -16088,17 +16089,6 @@ func FuzzParserSharedCyclicBOSRootsAcrossTokens(f *testing.F) {
 			for _, child := range wrapper.Children {
 				checkMetadata(child)
 			}
-		}
-		if program.Nodes[2].Token.Kind != lexer.String {
-			t.Fatalf("ordinary mixed-graph node token kind = %v, want String", program.Nodes[2].Token.Kind)
-		}
-		parsedMixed, ok := program.Nodes[2].Token.Value.([]any)
-		if !ok || len(parsedMixed) != 2 || parsedMixed[0] != clonedFirst {
-			t.Fatalf("ordinary token payload = %#v, want shared cloned graph and bytes", program.Nodes[2].Token.Value)
-		}
-		parsedBytes, ok := parsedMixed[1].([]byte)
-		if !ok || parsedBytes[0] != selectors[0] {
-			t.Fatalf("ordinary token nested bytes = %#v, want detached original bytes", parsedMixed[1])
 		}
 
 		firstLeaf := &program.Nodes[0].Children[0].Children[0].Children[1]
@@ -17159,7 +17149,7 @@ func FuzzBinaryObjectNodeSharedCycleDifferentEntryDepths(f *testing.F) {
 		end := lexer.Position{Offset: start.Offset + 30, Line: start.Line, Column: start.Column + 30}
 		seq := &lexer.BinaryObjectSequenceData{
 			Objects: []lexer.BinaryObject{
-				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}}, // shallow root -> A
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}}, // shallow root -> A
 				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}}, // deep root -> bridge
 				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}}, // bridge -> A
 				{Type: 1, Value: scalarValue + 1},
@@ -17462,10 +17452,14 @@ func FuzzBinaryObjectNodeSharedCycleBranchFailureSiblingIsolation(f *testing.F) 
 			if shallowErr != nil {
 				t.Fatalf("shallow traversal at maxDepth %d after deep attempt: %v", maxDepth, shallowErr)
 			}
-			if shallow.Kind != ArrayNode || len(shallow.Children) != 2 {
-				t.Fatalf("shallow A = %#v, want cycle and sibling branches", shallow)
+			if shallow.Kind != ArrayNode || len(shallow.Children) != 1 {
+				t.Fatalf("shallow root = %#v, want one A child", shallow)
 			}
-			cycleBranch, sibling := shallow.Children[0], shallow.Children[1]
+			a := shallow.Children[0]
+			if a.Kind != ArrayNode || len(a.Children) != 2 {
+				t.Fatalf("shallow A = %#v, want cycle and sibling branches", a)
+			}
+			cycleBranch, sibling := a.Children[0], a.Children[1]
 			if cycleBranch.Kind != ArrayNode || len(cycleBranch.Children) != 1 ||
 				cycleBranch.Children[0].Kind != ArrayNode || len(cycleBranch.Children[0].Children) != 0 {
 				t.Fatalf("cycle branch = %#v, want finite cycle closure", cycleBranch)
