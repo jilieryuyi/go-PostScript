@@ -5570,3 +5570,13 @@
 - Plan archive: `docs/plans/2026-12-19-parser-zero-depth-default-increment-614.md`.
 - Test commit: `22846bcd36b35dd89be9f974af83150c6615e327`.
 - [x] GitHub Actions Go CI run `50436392361` and Runner Diagnostic run `50436392342` failed; both jobs exposed `steps=null` and no actionable diagnostics. Local formatting and Go tests were not run through this GitHub connection; no test pass is claimed. CI failure does not block subsequent development.
+
+## 2026-12-19 — Lexer binary real IEEE-754 edge semantics increment 615
+- [x] Added `TestLexBinaryObjectSequenceRealIEEE754BitPatterns` to existing `lexer/lexer_test.go`; no new test file or production code change.
+- [x] Covered positive zero, negative zero, positive infinity, negative infinity, and quiet NaN binary32 patterns.
+- [x] Ran each pattern through all four binary object sequence variants: big-endian, little-endian, big-header/native-real, and little-header/native-real.
+- [x] Assertions check signed zero, infinity sign, and NaN classification without comparing NaN values directly.
+- [ ] Local gofmt and Go tests have not been executed through this GitHub connection; no test pass is claimed.
+- [ ] CI outcome pending.
+- Plan archive: `docs/plans/2026-12-19-lexer-binary-real-ieee754-increment-615.md`.
+- Test commit: `8d875832575537390f3dee47f5a9c9dff65852e3`.
