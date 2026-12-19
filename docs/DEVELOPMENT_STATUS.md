@@ -7299,3 +7299,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt, focused fuzz, `go test ./...`, race, vet, and Lexer/Parser coverage remain unexecuted; no pass or coverage percentage is claimed.
 - [x] Push workflow lookup for implementation commit `9bba12b5283dc9ad5cf70e770ce17c400370d59a` returned no runs.
 - Plan: `docs/plans/2026-12-19-bos-string-area-boundaries-increment-838.md`.
+
+ 
+## 2026-12-19 — Increment 839: BOS array graph and cyclic-reference fuzzing
+
+- [x] Added `FuzzBOSArrayReferenceGraphBoundaries` to the existing `lexer/lexer_test.go`.
+- [x] Covers self-reference, mutual cycles, nested/shared subranges, empty arrays, final-record references, unaligned offsets, and out-of-range references.
+- [x] Exercises all four BOS token types with their corresponding byte order.
+- [x] Successful decodes are checked for flat reference representation and bounded object-table ranges.
+- [x] No production code changes and no additional test file.
+- [ ] gofmt, focused fuzz, `go test ./...`, race, vet, and Lexer/Parser coverage remain unexecuted; no pass or coverage percentage is claimed.
+- [x] Push workflow lookup for implementation commit `1ebdea893ca385d5d6a4a7645f48c0d0b7142e83` returned no runs.
+- Plan: `docs/plans/2026-12-19-bos-array-graph-increment-839.md`.
