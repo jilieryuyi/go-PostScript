@@ -6546,3 +6546,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Fresh CI for these fixes pending; Runner Diagnostic #2513 tested earlier commit `87b7acd`.
 - [ ] Continue Parser fixture cleanup and then return to Lexer coverage gaps; prior measured coverage remains Lexer 99.4%, Parser 97.2%.
 - Plan: `docs/plans/2026-12-19-parser-arbitrary-token-fuzz-and-vet-increment-956.md`.
+
+
+### Increment 957 — Parser prevalidation fixture normalization
+
+- [x] Archived the plan before implementation.
+- [ ] Normalize structural-token payload fixtures to valid zero-width spans.
+- [ ] Align missing-EOF/token-after-EOF cursor and diagnostic expectations with prevalidation.
+- [ ] Normalize the top-level illegal-token fixture so its intended error is reached.
+- Plan: `docs/plans/2026-12-19-parser-prevalidation-fixtures-increment-957.md`.
