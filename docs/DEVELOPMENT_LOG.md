@@ -6389,3 +6389,15 @@
 - 计划：`docs/plans/2026-12-19-homogeneous-array-late-element-failure-increment-705.md`。
 - 测试提交：`43038daaf82489b726e9c13d2204f7775dcf803a`。
 - gofmt、Go tests、fuzz、race、vet、coverage 尚未执行，不宣称通过。
+
+
+## 2026-12-19 — Atomic token payload late-failure fuzz increment 706
+
+- 在既有 `parser/parser_test.go` 新增有界 Fuzz：`FuzzParserAtomicPayloadLateFailure`。
+- 覆盖十种原子 Token 的非法 payload 合约，并在合法顶层前缀后注入错误。
+- 失败路径检查精确 SyntaxError、源位置、nil Program、游标/深度及缓存错误身份。
+- 合法对照路径检查各类正确 payload 和 Executable 属性。
+- 无生产代码改动，无新增测试文件。
+- 计划：`docs/plans/2026-12-19-atomic-token-payload-late-failure-increment-706.md`。
+- 测试提交：`3b4e900303e914346724229d1177a92650562529`。
+- gofmt、Go tests、fuzz、race、vet、coverage 尚未执行，不宣称通过。
