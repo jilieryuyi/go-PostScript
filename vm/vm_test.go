@@ -7809,6 +7809,73 @@ func TestExecutionStackRemoveThroughMarkerSelectsNearestSameKind(t *testing.T) {
 	}
 }
 
+
+func TestExecutionStackRemoveNearestMarkerPrefersNearestCandidateKind(t *testing.T) {
+	stack, err := NewExecutionStack(10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	outerProcedure := object.Object{
+		Kind:     object.ProcedureKind,
+		Identity: &object.Identity{},
+		Children: []object.Object{{Kind: object.StringKind, Value: "outer loop"}},
+	}
+	outer := &executionMarker{kind: markerLoop, procedure: outerProcedure}
+	unknown := &executionMarker{kind: executionMarkerKind(99), procedure: object.Object{Kind: object.ProcedureKind}}
+	inner := &executionMarker{
+		kind:      markerRepeat,
+		procedure: object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}},
+		remaining: 2,
+	}
+	values := []object.Object{
+		markerObject(outer),
+		{Kind: object.IntegerKind, Value: int64(30)},
+		markerObject(unknown),
+		markerObject(nil),
+		markerObject(inner),
+		{Kind: object.IntegerKind, Value: int64(40)},
+		{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: []object.Object{{Kind: object.StringKind, Value: "discarded work"}}},
+	}
+	for _, value := range values {
+		if err := stack.Push(value); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	kind, removed := stack.removeNearestMarker(markerLoop, markerRepeat)
+	if !removed || kind != markerRepeat {
+		t.Fatalf("removed marker = %d, %v; want nearest repeat marker", kind, removed)
+	}
+	if got := stack.Len(); got != 2 {
+		t.Fatalf("stack depth after candidate selection = %d, want 2", got)
+	}
+	if got := stack.values[0].Value; got != outer {
+		t.Fatalf("remaining marker = %#v, want outer loop marker %#v", got, outer)
+	}
+	if got := stack.values[1]; got.Kind != object.IntegerKind || got.Value != int64(30) {
+		t.Fatalf("remaining outer-scope operand = %#v, want integer 30", got)
+	}
+	if got := stack.values[0].Value.(*executionMarker).procedure; got.Identity != outerProcedure.Identity || len(got.Children) != 1 || got.Children[0].Value != "outer loop" {
+		t.Fatalf("outer marker procedure was changed: %#v", got)
+	}
+	for index, value := range stack.values[2:cap(stack.values)] {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Fatalf("discarded backing slot %d retained marker/work reference: %#v", index+2, value)
+		}
+	}
+	if !stack.removeThroughMarker(markerLoop) {
+		t.Fatal("outer loop marker was not removable after inner repeat cleanup")
+	}
+	if got := stack.Len(); got != 0 {
+		t.Fatalf("stack depth after outer cleanup = %d, want 0", got)
+	}
+	for index, value := range stack.values[:cap(stack.values)] {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Fatalf("backing slot %d retained a reference after cleanup: %#v", index, value)
+		}
+	}
+}
+
 func TestExecutionStackRemoveNearestMarkerMissingScopeIsNonMutating(t *testing.T) {
 	stack, err := NewExecutionStack(4)
 	if err != nil {
