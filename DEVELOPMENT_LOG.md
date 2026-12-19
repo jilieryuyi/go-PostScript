@@ -850,3 +850,12 @@
 - gofmt and Go test execution remain unverified pending runner availability.
 
 - CI snapshot for test commit `635776241bd72980f326e24ffdc80c510480d7c3`: Go CI run `50539414933` is pending with no jobs allocated; Runner Diagnostic run `50539415042` is queued with job `155943604525` not started. Combined commit status reports no checks. Previous Increment 1144 Go CI run `50539241841` remains pending with no jobs; its Runner Diagnostic run `50539241784` remains queued (job `155943054908` not started). No formatting or test execution evidence is available; do not mark validation passed.
+
+
+## 2026-12-20 — Increment 1146: Adjacent but non-overlapping []byte capacity views
+- Archived the incremental plan before implementation at `docs/plans/2026-12-20-parser-adjacent-byte-capacity-views-increment-1146.md`.
+- Added `TestNewKeepsAdjacentZeroLengthByteCapacityViewsSeparateAcrossRootOrders` to the existing Parser test file; no new test file and no production changes.
+- The regression creates two len-zero/capacity-four byte views whose capacity intervals meet exactly at the boundary. Both Token discovery orders are exercised.
+- Assertions verify distinct clone backing, preserved capacity-tail bytes, caller detachment, and mutation isolation. A separate genuine-overlap control confirms overlapping views still share cloned backing.
+- Test commit: `ee5aeb99fbe5592d53fbdf2d5477c214230e9434`.
+- gofmt and Go test execution remain unverified pending runner availability.
