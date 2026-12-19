@@ -22482,19 +22482,28 @@ func FuzzParserDeepCompositeBOSLevels(f *testing.F) {
 		closeKinds := []lexer.Kind{lexer.ArrayEnd, lexer.ProcedureEnd, lexer.DictionaryEnd}
 		openTexts := []string{"[", "{", "<<"}
 		closeTexts := []string{"]", "}", ">>"}
-		tokens := make([]lexer.Token, 0, depth*3+2)
-		bosPositions := make([]lexer.Position, depth)
+		tokens := make([]lexer.Token, 0, depth*3+3)
+		bosPosition := func(i int) lexer.Position {
+			return lexer.Position{Offset: 70 + i*30, Line: 1 + i*3, Column: 11}
+		}
+		appendBOS := func(i int) {
+			position := bosPosition(i)
+			tokens = append(tokens, lexer.Token{
+				Kind: lexer.BinaryObjectSequence, Text: fmt.Sprintf("BOS-level-%d", i),
+				Value: &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: []lexer.BinaryObject{{Type: 0}}},
+				Start: position, End: lexer.Position{Offset: position.Offset + 5, Line: position.Line, Column: position.Column + 5},
+			})
+		}
+
+		// A root BOS is always valid and establishes the outermost level.
+		appendBOS(0)
 		for i := 0; i < depth; i++ {
 			kind := (rotation + i) % len(openKinds)
 			openPosition := lexer.Position{Offset: 100 + i*30, Line: 2 + i*3, Column: 1}
 			tokens = append(tokens, lexer.Token{Kind: openKinds[kind], Text: openTexts[kind], Start: openPosition, End: openPosition})
-			bosPosition := lexer.Position{Offset: 110 + i*30, Line: 2 + i*3, Column: 11}
-			bosPositions[i] = bosPosition
-			tokens = append(tokens, lexer.Token{
-				Kind: lexer.BinaryObjectSequence, Text: fmt.Sprintf("BOS-level-%d", i),
-				Value: &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: []lexer.BinaryObject{{Type: 0}}},
-				Start: bosPosition, End: lexer.Position{Offset: bosPosition.Offset + 5, Line: bosPosition.Line, Column: bosPosition.Column + 5},
-			})
+			if !overLimit || i < depth-1 {
+				appendBOS(i + 1)
+			}
 		}
 		var failingPosition lexer.Position
 		if overLimit {
