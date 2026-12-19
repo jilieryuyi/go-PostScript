@@ -5814,3 +5814,13 @@
 - [ ] Local formatting and Go tests were not run through the GitHub connection; no test pass is claimed.
 - [x] Go CI run `50441533534` and Runner Diagnostic run `50441533570` failed without step details/log URLs; root cause remains unknown and does not block development.
 - Plan: `docs/plans/2026-12-19-lexer-error-recovery-eof-increment-649.md`.
+
+## 2026-12-19 — Lexer physical line-ending position invariants increment 650
+- [x] Added standalone CR/LF/CRLF separator position tests and comment terminator cases (including form feed).
+- [x] Added literal-string raw/escaped line-ending cases and asserted decoded values plus following token positions.
+- [x] Added binary string payload CR/LF/CRLF cases, including CRLF split across the payload boundary.
+- [x] No production changes or extra test files; tests remain in `lexer/lexer_test.go`.
+- [ ] Local formatting, focused/full Go tests were not run through the GitHub connection; no pass is claimed.
+- [x] Go CI run `50441702867` and Runner Diagnostic run `50441702934` failed with no step details/log URLs; cause unconfirmed and not blocking.
+- Plan: `docs/plans/2026-12-19-lexer-line-ending-positions-increment-650.md`.
+- Test commit: `61862829aec60c59ef26025c654b6a0c2ce603b5`.
