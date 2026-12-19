@@ -5714,3 +5714,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Kept all coverage in `vm/vm_test.go`; no new test file.
 - [ ] Local formatting and Go tests remain unexecuted; no pass is claimed.
 - [x] CI inspected: Go CI Run `50549287651` (#3295) targets code commit `05d02998c3a5a581dc90198ae7344bd972ccaa6c`; it is Pending with zero jobs and no logs. No pass is claimed.
+
+
+## Increment 1192 — Execution stack marker discovery semantics
+- [x] Reviewed existing tests: missing-marker cleanup and nil marker payload are already covered.
+- [x] Archived the plan at `docs/plans/2026-12-20-execution-stack-marker-discovery-increment-1192.md`.
+- [ ] Add exact-kind and read-only backing-storage regression coverage for `hasMarker` in `vm/vm_test.go`.
+- [ ] Local formatting and Go tests pending; no pass is claimed.
+- [ ] CI validation pending.
