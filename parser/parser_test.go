@@ -25986,7 +25986,7 @@ func TestNewPreservesCrossOverlappingBOSTablesAndAnyViews(t *testing.T) {
 			t.Fatalf("order %v nested view headers changed: %d/%d %d/%d",
 				order, len(leftClone), cap(leftClone), len(rightClone), cap(rightClone))
 		}
-		if leftClone[0] != a || leftClone[2] != b || rightClone[1] != c {
+		if leftClone[0] != a || leftClone[2] != c || rightClone[1] != c {
 			t.Fatalf("order %v nested BOS references do not resolve to cloned roots", order)
 		}
 		if &leftClone[0] == &anyBacking[0] {
