@@ -3425,3 +3425,10 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Added nested reference Length metadata and fixed cycle EOF ordering.
 - [ ] CI pending for `df6fad2`.
 - Plan: `docs/plans/2026-12-19-bos-wrapper-metadata-cycle-fixtures-increment-952.md`.
+
+
+## 2026-12-19 — Increment 953
+
+- [x] Corrected BOS graph reference Length metadata and wrapper traversal assertions.
+- [ ] CI pending for `6297380`.
+- Plan: `docs/plans/2026-12-19-bos-graph-reference-fixtures-increment-953.md`.
