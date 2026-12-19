@@ -6580,3 +6580,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] CI lookup for test commit `e907386998031ecda08352ce7be29309cd37e358` returned no push workflow runs or status checks. CI failure/absence does not block the next increment.
 - Plan: `docs/plans/2026-12-19-bos-header-crlf-boundary-increment-636.md`.
 - Test commit: `e907386998031ecda08352ce7be29309cd37e358`.
+
+
+## Increment 637 — consolidate opaque scanner advancement
+- [x] Static source audit found duplicate `(*Lexer).advanceOpaque` declarations in `lexer/lexer.go` and `lexer/binary.go`.
+- [x] Removed the duplicate from `lexer/lexer.go`; retained the boundary-aware implementation in `lexer/binary.go`.
+- [x] Verified exactly one declaration remains across both files and `advanceN` remains available.
+- [ ] Local gofmt, `go test ./lexer`, and `go test ./...` were not executed; no test pass is claimed.
+- [x] CI lookup for fix commit `af061c07e69d1fa81c6769deb68e0f601bfcec9d` returned no push workflow runs or status checks. CI absence does not block the next increment.
+- Plan: `docs/plans/2026-12-19-lexer-advanceopaque-consolidation-increment-637.md`.
+- Fix commit: `af061c07e69d1fa81c6769deb68e0f601bfcec9d`.
