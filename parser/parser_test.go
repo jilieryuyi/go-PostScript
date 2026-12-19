@@ -41721,13 +41721,11 @@ func TestParserRepeatedBOSTokenRootsShareSnapshotDuringResolverMutation(t *testi
 		})
 
 		tokens := make([]lexer.Token, 0, 5)
-		nestedIndex := 0
 		for position := 0; position < 4; position++ {
 			if position == resolverPosition {
 				tokens = append(tokens, lexer.Token{Kind: lexer.BinaryObjectSequence, Value: outer})
 			} else {
 				tokens = append(tokens, lexer.Token{Kind: lexer.BinaryObjectSequence, Value: nested})
-				nestedIndex++
 			}
 		}
 		tokens = append(tokens, lexer.Token{Kind: lexer.EOF})
