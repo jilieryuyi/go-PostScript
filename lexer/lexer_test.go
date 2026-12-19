@@ -6605,7 +6605,7 @@ func TestLexBOSExtendedTotalLengthPayloadBoundaries(t *testing.T) {
 			}
 			extendedHeader := func(totalSize uint32) []byte {
 				header := []byte{encoding.tokenType, 0, 0, 1, 0, 0, 0, 0}
-				putU16(header[1:3], 1)
+				putU16(header[2:4], 1)
 				putU32(header[4:8], totalSize)
 				return header
 			}
