@@ -17604,18 +17604,19 @@ func FuzzBinaryObjectNodeMixedSharedDAGCycleParity(f *testing.F) {
 		seq := &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 3, Value: lexer.BinaryArrayReference{Offset: 1, Length: 3}}, // root -> left, right, scalar
 			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 4, Length: 2}}, // left -> shared, left scalar
-			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 4, Length: 2}}, // right -> shared, right scalar
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 6, Length: 2}}, // right -> wrapper, right scalar
 			{Type: 1, Value: values[2]}, // root sibling scalar
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}}, // shared -> left (cycle)
 			{Type: 1, Value: values[0]},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}}, // right wrapper -> shared
 			{Type: 1, Value: values[1]},
 		}}
 		newPath := func() map[int]bool {
-			return map[int]bool{0: false, 1: false, 2: false, 4: false, 71: true, 72: false}
+			return map[int]bool{0: false, 1: false, 2: false, 4: false, 6: false, 71: true, 72: false}
 		}
 		assertPath := func(t *testing.T, path map[int]bool, label string) {
 			t.Helper()
-			if len(path) != 6 || path[0] || path[1] || path[2] || path[4] || !path[71] || path[72] {
+			if len(path) != 7 || path[0] || path[1] || path[2] || path[4] || path[6] || !path[71] || path[72] {
 				t.Fatalf("%s path = %#v, want caller-owned marks unchanged", label, path)
 			}
 		}
@@ -17630,11 +17631,15 @@ func FuzzBinaryObjectNodeMixedSharedDAGCycleParity(f *testing.F) {
 			}
 			if expandsShared {
 				expanded := shared.Children[0]
-				if expanded.Kind != ArrayNode || len(expanded.Children) != 2 ||
-					expanded.Children[0].Kind != ArrayNode || len(expanded.Children[0].Children) != 0 {
-					t.Fatalf("%s expanded shared descendant = %#v, want cycle closure and scalar", label, expanded)
+				if expanded.Kind != ArrayNode || len(expanded.Children) != 1 {
+					t.Fatalf("%s shared node = %#v, want one left-branch child", label, expanded)
 				}
-				nestedScalar := expanded.Children[1]
+				left := expanded.Children[0]
+				if left.Kind != ArrayNode || len(left.Children) != 2 ||
+					left.Children[0].Kind != ArrayNode || len(left.Children[0].Children) != 0 {
+					t.Fatalf("%s expanded left branch = %#v, want cycle closure and scalar", label, left)
+				}
+				nestedScalar := left.Children[1]
 				if nestedScalar.Kind != AtomNode || nestedScalar.Token.Kind != lexer.Integer ||
 					nestedScalar.Token.Value != values[0] {
 					t.Fatalf("%s nested shared scalar = %#v, want %d", label, nestedScalar, values[0])
