@@ -502,3 +502,12 @@
 - Initial workflow lookup for the test commit returned no runs; recheck after documentation commits. No executable test output is available, so no pass is claimed.
 
 - CI follow-up: Go CI run `50532309307` (#3219) pending with no jobs. Runner Diagnostic `50532309334` (#2833) queued; job `155921350667` exposes no steps/log URL, and log retrieval returned `BlobNotFound`. No executable test output is available; focused/full tests, race, fuzz, coverage, and vet remain unverified.
+
+
+## 2026-12-20 — Increment 1113: Later BOS reachable-reference preflight
+- Reviewed whole-stream preflight and later-BOS metadata/payload failure coverage.
+- Identified the missing case: earlier valid Resolver-backed BOS followed by a later BOS with valid token metadata but an out-of-range reachable array reference.
+- Archived plan before implementation: `docs/plans/2026-12-20-parser-later-bos-reference-preflight-increment-1113.md`.
+- Added `TestParseLaterBOSReachableReferenceFailurePreventsEarlierResolverSideEffects` to existing `parser/parser_test.go`; asserts later structural error and position, zero Resolver calls, nil Program, cursor/depth rollback, and cached error identity.
+- Test commit: `2be6b4857ce651a8d1fe1aa06c9429c2c79edb52`. No production changes and no new test file.
+- Initial workflow lookup returned no runs; recheck after docs commits. No executable test output is available; no test pass is claimed.
