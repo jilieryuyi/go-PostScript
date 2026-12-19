@@ -1138,3 +1138,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Local gofmt, focused Lexer tests, and full `go test ./...` were not executed through the GitHub connection; no pass is claimed.
 - CI Go run `50441857136` and Runner Diagnostic run `50441857183` failed. Step lists were empty and job-log retrieval returned BlobNotFound, so the cause is unknown. CI failure does not block development.
 - Plan: `docs/plans/2026-12-19-binary-token-boundaries-increment-651.md`.
+
+### 2026-12-19 — Increment 652: BOS object executable-attribute matrix
+- [x] Added a 9-object-type × 2-attribute-state matrix for BOS object codes 0, 1, 2, 3, 4, 5, 6, 9, and 10.
+- [x] Ran the matrix over all four BOS encodings: 128–131.
+- [x] Asserted seven-bit type decoding, executable-bit preservation, and object values.
+- [x] Checked type 3 literal-name semantics versus type 6 immediately-evaluated-name semantics.
+- [x] Verified first-object tag preservation and exact top-level/record counts.
+- [x] Kept the test in lexer/lexer_test.go; no production changes or new test files.
+- [ ] Local gofmt, go test ./lexer, and go test ./... were not executed; no pass is claimed.
+- CI lookup for test commit a8ed8a5f640065ce7af6d6b71e946ee2f7868f5c returned no workflow runs; no CI pass is claimed.
+- Plan: docs/plans/2026-12-19-bos-object-attribute-bit-increment-652.md.
