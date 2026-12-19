@@ -5038,3 +5038,10 @@
 - No production change or new test file. Local gofmt and Go tests have not been executed; no passing result is claimed.
 - Plan: `docs/plans/2026-12-19-interpreter-putinterval-overlap-effects-increment-522.md`.
 - Increment 522 CI: Runner Diagnostic Run 50416125831 and Go CI Run 50416125735 both failed. Job step details were unavailable (`steps=null`); root cause unknown. CI failure does not block the next increment.
+
+## 2026-12-19 — Increment 523: read-only put atomicity
+- Added TestPutReadOnlyDestinationsPreserveOperandsAndContents to existing vm/vm_test.go.
+- Covers array, string, and dictionary destinations. Each test verifies failed put retains all operands in their original stack order and leaves the original object contents unchanged.
+- Inspection confirmed mutation methods enforce ReadWrite access before mutation and operatorPut consumes operands only after success. No production change or new test file.
+- Local gofmt and Go tests have not been executed; no passing result is claimed.
+- Plan: docs/plans/2026-12-19-interpreter-put-readonly-atomicity-increment-523.md.
