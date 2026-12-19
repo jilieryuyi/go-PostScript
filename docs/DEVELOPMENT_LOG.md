@@ -5029,3 +5029,4 @@
 - This documents the current partial-execution boundary; it does not add transactional rollback or change production code.
 - No new test file. Local gofmt and Go tests have not been executed; no passing result is claimed.
 - Plan: `docs/plans/2026-12-19-interpreter-put-composite-effects-on-failure-increment-521.md`.
+- Increment 521 CI: Runner Diagnostic Run 50415923274 and Go CI Run 50415923192 both failed. Job step details were unavailable (`steps=null`); root cause unknown. CI failure does not block the next increment.
