@@ -36334,6 +36334,81 @@ func TestResolveSystemNameContainmentContract(t *testing.T) {
 	}
 }
 
+// TestParseBOSResolverMissPreservesEncodedNameSemantics verifies that a
+// Resolver candidate with found=false never replaces the encoded BOS payload.
+func TestParseBOSResolverMissPreservesEncodedNameSemantics(t *testing.T) {
+	tests := []struct {
+		name           string
+		objectType     uint8
+		encoded        lexer.EncodedSystemName
+		wantKind       lexer.Kind
+		wantExecutable bool
+	}{
+		{
+			name:           "unresolved executable ordinary name",
+				objectType:     3,
+				encoded:        lexer.EncodedSystemName{Index: 73},
+				wantKind:       lexer.EncodedName,
+				wantExecutable: true,
+		},
+		{
+			name:       "unresolved literal ordinary name",
+			objectType: 3,
+			encoded:    lexer.EncodedSystemName{Index: 74, Literal: true},
+			wantKind:   lexer.EncodedName,
+		},
+		{
+			name:       "unresolved immediately evaluated name",
+			objectType: 6,
+			encoded:    lexer.EncodedSystemName{Index: 75, Literal: true},
+			wantKind:   lexer.ImmediatelyEvaluatedName,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			sequence := &lexer.BinaryObjectSequenceData{
+				TopLevelCount: 1,
+				Objects: []lexer.BinaryObject{{
+					Type: tc.objectType, Length: ^uint16(0), Executable: true, Value: tc.encoded,
+				}},
+			}
+			resolverCalls := 0
+			p := NewWithSystemNameResolver([]lexer.Token{
+				{Kind: lexer.BinaryObjectSequence, Value: sequence},
+				{Kind: lexer.EOF},
+			}, lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+				resolverCalls++
+				if index != tc.encoded.Index {
+					t.Errorf("Resolver index = %d, want %d", index, tc.encoded.Index)
+				}
+				return "unaccepted-candidate", false
+			}))
+
+			program, err := p.Parse()
+			if err != nil {
+				t.Fatalf("Parse() error = %v", err)
+			}
+			if program == nil || len(program.Nodes) != 1 ||
+				program.Nodes[0].Kind != ArrayNode || len(program.Nodes[0].Children) != 1 {
+				t.Fatalf("Parse() Program = %#v, want one BOS array with one encoded-name child", program)
+			}
+			got := program.Nodes[0].Children[0]
+			if got.Token.Kind != tc.wantKind {
+				t.Errorf("encoded child token kind = %s, want %s", got.Token.Kind, tc.wantKind)
+			}
+			if encoded, ok := got.Token.Value.(lexer.EncodedSystemName); !ok || encoded != tc.encoded {
+				t.Errorf("encoded child payload = %#v, want original %#v (not Resolver candidate)", got.Token.Value, tc.encoded)
+			}
+			if got.Executable != tc.wantExecutable {
+				t.Errorf("encoded child executable = %t, want %t", got.Executable, tc.wantExecutable)
+			}
+			if resolverCalls != 1 {
+				t.Errorf("Resolver calls = %d, want exactly one", resolverCalls)
+			}
+		})
+	}
+}
+
 func TestParseBOSSourceSpanMismatchPreventsResolverSideEffects(t *testing.T) {
 	position := lexer.Position{Offset: 20, Line: 3, Column: 5}
 	sequence := &lexer.BinaryObjectSequenceData{
