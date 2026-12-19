@@ -447,3 +447,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt, go test ./vm, go test ./..., and go test -race ./vm not executed; no pass claimed.
 - [ ] CI outcome pending.
 - Plan: docs/plans/2026-12-19-vm-operator-registry-concurrency-increment-570.md.
+
+## Increment 571 — interpreter and registry lifecycle
+- [x] Confirmed Interpreter retains the supplied OperatorRegistry pointer and executable names fall back to live registry lookup after dictionary lookup.
+- [x] Added tests for operators registered after dictionary initialization and operators registered during active execution.
+- [x] Added tests proving duplicate, empty-name, and nil-implementation registrations do not mutate existing registry entries.
+- [x] Tests remain grouped in vm/vm_test.go.
+- [ ] Local gofmt, go test ./vm, go test ./..., and go test -race ./vm not executed; no pass claimed.
+- [ ] CI outcome pending.
+- Plan: docs/plans/2026-12-19-vm-interpreter-registry-lifecycle-increment-571.md.
