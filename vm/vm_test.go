@@ -17668,3 +17668,43 @@ func TestExecStringExpansionCapacityFailureIsAtomic(t *testing.T) {
 		t.Fatal("execution guard remained active after rejected string expansion")
 	}
 }
+
+func TestInterpreterProcedureUsesDetachedExecutionSnapshot(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.OperatorKind, Value: "mutate-procedure"},
+		{Kind: object.IntegerKind, Value: int64(5841)},
+	}}
+	registry := NewStandardOperatorRegistry()
+	if err := registry.Register("mutate-procedure", func(*ExecutionContext) error {
+		procedure.Children[1] = object.Object{Kind: object.IntegerKind, Value: int64(5842)}
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	exec := object.Object{Kind: object.NameKind, Value: "exec", Executable: true}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{procedure, exec}}); err != nil {
+		t.Fatalf("execute mutable procedure: %v", err)
+	}
+
+	got, err := context.OperandStack.Pop()
+	if err != nil || got.Kind != object.IntegerKind || got.Value != int64(5841) {
+		t.Fatalf("scheduled procedure snapshot result = %#v, %v; want 5841", got, err)
+	}
+	if context.OperandStack.Len() != 0 {
+		t.Fatalf("operand stack length = %d, want 0", context.OperandStack.Len())
+	}
+	if got := procedure.Children[1]; got.Kind != object.IntegerKind || got.Value != int64(5842) {
+		t.Fatalf("mutated procedure source child = %#v; want 5842", got)
+	}
+	if interpreter.ExecutionStack.Len() != 0 {
+		t.Fatalf("execution stack length = %d, want 0", interpreter.ExecutionStack.Len())
+	}
+}
