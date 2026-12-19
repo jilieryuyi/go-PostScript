@@ -7027,3 +7027,11 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Resume code/test implementation from reproducible failures or concrete uncovered statements.
 - [ ] Complete all runtime gates before marking validation complete.
 
+## Increment 1164 — CI queue persistence
+- [x] Rechecked current Actions runs and diagnostic job `155952632905`; it remains queued with no steps/logs.
+- [x] Confirmed Go CI `50542294870` has no jobs and no coverage artifacts.
+- [x] Reinspected Parser/Lexer code and grouped test files; no specific uncovered statement can be identified without a profile.
+- [ ] Obtain authorized workflow dispatch and real runner/test/coverage evidence.
+- [ ] Continue implementation from reproducible failures or uncovered statements; keep tests grouped.
+- [ ] Complete all validation gates, including 100.0% Lexer/Parser coverage.
+
