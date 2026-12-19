@@ -30067,3 +30067,64 @@ func TestTopLevelBOSFailureCachesErrorAfterEarlierRoot(t *testing.T) {
 		t.Fatalf("parser state after repeated Parse() = pos %d depth %d, want unchanged 1/0", p.pos, p.depth)
 	}
 }
+
+// TestParseSharedBOSSequenceRootsResolveIndependently verifies repeated
+// top-level tokens sharing one BOS sequence materialize separate AST roots
+// and resolve the same encoded system-name reference independently.
+func TestParseSharedBOSSequenceRootsResolveIndependently(t *testing.T) {
+	sequence := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{{
+			Type: 3, Length: ^uint16(0), Executable: true,
+			Value: lexer.EncodedSystemName{Index: 911},
+		}},
+	}
+	firstStart := lexer.Position{Offset: 14, Line: 2, Column: 5}
+	firstEnd := lexer.Position{Offset: 24, Line: 2, Column: 15}
+	secondStart := lexer.Position{Offset: 48, Line: 4, Column: 9}
+	secondEnd := lexer.Position{Offset: 58, Line: 4, Column: 19}
+	var calls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		calls = append(calls, index)
+		return fmt.Sprintf("resolution-%d", len(calls)), true
+	})
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: firstStart, End: firstEnd},
+		{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: secondStart, End: secondEnd},
+		{Kind: lexer.EOF, Start: secondEnd, End: secondEnd},
+	}, resolver)
+
+	program, err := p.Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	if !reflect.DeepEqual(calls, []uint32{911, 911}) {
+		t.Fatalf("Resolver calls = %v, want one independent call per root [911 911]", calls)
+	}
+	if program == nil || len(program.Nodes) != 2 {
+		t.Fatalf("Program = %#v, want two independent roots", program)
+	}
+	for i, want := range []struct {
+		value string
+		start lexer.Position
+		end lexer.Position
+	}{
+		{value: "resolution-1", start: firstStart, end: firstEnd},
+		{value: "resolution-2", start: secondStart, end: secondEnd},
+	} {
+		root := program.Nodes[i]
+		if root.Kind != ArrayNode || root.Token.Start != want.start || root.Token.End != want.end ||
+			len(root.Children) != 1 {
+			t.Fatalf("root %d = %#v, want BOS root span %+v..%+v with one child", i, root, want.start, want.end)
+		}
+		child := root.Children[0]
+		if child.Kind != AtomNode || child.Token.Kind != lexer.Name ||
+			child.Token.Value != want.value || !child.Executable {
+			t.Errorf("root %d child = %#v executable=%t, want resolved executable name %q",
+				i, child.Token, child.Executable, want.value)
+		}
+	}
+	if p.pos != 3 || p.depth != 0 {
+		t.Errorf("parser state = pos %d depth %d, want 3/0 after two roots and EOF", p.pos, p.depth)
+	}
+}
