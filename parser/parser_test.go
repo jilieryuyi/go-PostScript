@@ -24061,13 +24061,13 @@ func FuzzParserBinarySequenceEnvelopeMetadata(f *testing.F) {
 func FuzzParseSourceBOSOpaquePayloadLineEndingPositions(f *testing.F) {
 	for _, seed := range [][]byte{
 		{},
-		{'\\r'},
-		{'\\n'},
-		{'\\r', '\\n'},
-		{'x', '\\r'},
-		{'x', '\\r', '\\n'},
-		{'\\r', 'x', '\\n'},
-		{0, 255, '\\r', '\\n', 1},
+		{'\r'},
+		{'\n'},
+		{'\r', '\n'},
+		{'x', '\r'},
+		{'x', '\r', '\n'},
+		{'\r', 'x', '\n'},
+		{0, 255, '\r', '\n', 1},
 	} {
 		f.Add(seed)
 	}
@@ -24093,20 +24093,20 @@ func FuzzParseSourceBOSOpaquePayloadLineEndingPositions(f *testing.F) {
 		source = append(source, record...)
 		source = append(source, payload...)
 		binaryEnd := len(source)
-		source = append(source, '\\n', '4', '2')
+		source = append(source, '\n', '4', '2')
 		followingOffset := binaryEnd + 1
 
 		positionAt := func(offset int) lexer.Position {
 			position := lexer.Position{Line: 1, Column: 1}
 			for i := 0; i < offset; i++ {
 				switch source[i] {
-				case '\\r':
-					if i+1 < offset && source[i+1] == '\\n' {
+				case '\r':
+					if i+1 < offset && source[i+1] == '\n' {
 						i++
 					}
 					position.Line++
 					position.Column = 1
-				case '\\n':
+				case '\n':
 					position.Line++
 					position.Column = 1
 				default:
