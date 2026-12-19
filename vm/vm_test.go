@@ -13489,3 +13489,78 @@ func TestExecuteDoesNotRollbackDictionaryContentsAfterLaterOperatorFailure(t *te
 		})
 	}
 }
+
+// TestExecuteStoreMutationSurvivesLaterOperatorFailure documents that store
+// writes the nearest matching dictionary (or current dictionary when absent)
+// and that the dictionary object's contents are not part of Execute rollback.
+func TestExecuteStoreMutationSurvivesLaterOperatorFailure(t *testing.T) {
+	operatorErr := errors.New("increment 520 deliberate later failure")
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Register("increment-520-fail", func(*ExecutionContext) error {
+		return operatorErr
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	tests := []struct {
+		name          string
+		initial       *object.Object
+		wantAfter     object.Object
+		wantEntrySize int
+	}{
+		{
+			name:          "store creates absent key in current userdict",
+			wantAfter:     object.Object{Kind: object.IntegerKind, Value: int64(520)},
+			wantEntrySize: 1,
+		},
+		{
+			name:          "store replaces existing key",
+			initial:       &object.Object{Kind: object.IntegerKind, Value: int64(5)},
+			wantAfter:     object.Object{Kind: object.IntegerKind, Value: int64(520)},
+			wantEntrySize: 1,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			context, err := NewExecutionContext(8, 4, 30)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, registry, 8)
+			if err != nil {
+				t.Fatal(err)
+			}
+			key := object.Object{Kind: object.LiteralNameKind, Value: "increment-520-key"}
+			if tt.initial != nil {
+				if err := context.UserDictionary.Put(key, *tt.initial); err != nil {
+					t.Fatal(err)
+				}
+			}
+			originalStack := context.DictionaryStack
+			originalEntries := append([]*object.Dictionary(nil), originalStack.values...)
+
+			err = interpreter.Execute(&object.Program{Objects: []object.Object{
+				{Kind: object.LiteralNameKind, Value: "increment-520-key"},
+				{Kind: object.IntegerKind, Value: int64(520)},
+				{Kind: object.OperatorKind, Value: "store"},
+				{Kind: object.OperatorKind, Value: "increment-520-fail"},
+			}})
+			if !errors.Is(err, operatorErr) {
+				t.Fatalf("Execute error = %v, want deliberate operator error %v", err, operatorErr)
+			}
+			if context.DictionaryStack != originalStack || !reflect.DeepEqual(originalStack.values, originalEntries) {
+				t.Fatal("dictionary-stack structure was not restored")
+			}
+			if len(context.UserDictionary.Entries()) != tt.wantEntrySize {
+				t.Fatalf("userdict entry count = %d, want %d", len(context.UserDictionary.Entries()), tt.wantEntrySize)
+			}
+			got, found, err := context.UserDictionary.Get(key)
+			if err != nil || !found || !reflect.DeepEqual(got, tt.wantAfter) {
+				t.Fatalf("userdict value after failure = %#v found=%v err=%v, want %#v", got, found, err, tt.wantAfter)
+			}
+		})
+	}
+}
