@@ -6936,3 +6936,9 @@ Added a callback-free preflight pass in Parser's BOS token handling. Every top-l
 Extended the existing grouped regression in `parser/parser_test.go`: a nested BOS array contains a valid Type 3 encoded name followed by a malformed Type 6 payload; parsing must fail and the Resolver call count must remain zero. The existing shared-reference test continues to cover per-expanded-occurrence resolution. No new test file was added.
 
 Runtime gofmt and tests remain unexecuted. Go 1.23.2 is present in the available container, but the repository is not mounted and outbound network access is unavailable, so the source could not be checked out for execution. The latest Go CI and Runner Diagnostic runs for the pushed commits failed; earlier job details show runner_id=0 and no steps, so the cause is not established. No passing result or coverage percentage is claimed; CI failure does not block continued development.
+
+## 2026-12-19 — Increment 868: BOS depth preflight suppresses Resolver side effects
+
+Extended the existing Parser resolver-boundary test in `parser/parser_test.go`. The new failing case places a valid encoded Type 3 name at the first top-level BOS position and a nested Type 9 chain at a later top-level position. With a maximum depth of two, parsing must return the existing binary-object nesting-depth SyntaxError, return no partial Program, and make zero Resolver calls. A matching exact-boundary case at depth three must parse successfully and resolve only the expected system-name index. No new test file was created.
+
+The change validates that the callback-free preflight protects not only malformed payloads but also depth failures discovered after an otherwise resolvable name. Runtime gofmt and tests remain unexecuted; no passing result or coverage percentage is claimed. CI failures do not block development.
