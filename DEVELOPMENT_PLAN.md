@@ -5458,3 +5458,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Attempt local shallow clone; DNS resolution for github.com failed.
 - [ ] Run formatting, focused/full tests, race, fuzz, vet, and obtain both coverage profiles when an executing runner or local checkout is available.
 - Status: diagnostic and inventory complete; executable validation remains blocked. No code changes or passing test claims in this increment.
+
+
+### 2026-12-20 — Increment 1199: CI execution recovery checkpoint
+- [x] Archive `docs/plans/2026-12-20-ci-execution-recovery-increment-1199.md` before further implementation.
+- [x] Recheck Go CI #3299 (`50550066755`): Pending, zero jobs, zero artifacts; direct jobs/artifacts queries are empty.
+- [x] Inspect canonical and focused workflow definitions; both have valid workflow dispatch triggers and strict coverage requirements remain configured.
+- [x] Confirm the connected GitHub action surface has no workflow-dispatch operation; no manual dispatch can be issued through this connection.
+- [x] Confirm tests remain grouped by module; no extra test files added.
+- [ ] Obtain authorized workflow dispatch, actual job logs, and Parser/Lexer coverage profiles.
+- [ ] Resume coverage-driven code/tests only after actual uncovered statements or failures are available.
+- Status: CI execution remains blocked before job allocation; no source/test code changed and no passing test or coverage claim is made.
