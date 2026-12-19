@@ -2471,3 +2471,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Checked push workflow runs for test commit `11b3c10`; none returned. No CI failure is inferred.
 - Implementation complete; runtime validation pending.
 
+
+
+## 2026-12-19 — Increment 822: mixed nested composites and depth boundaries
+- [x] Plan archived before implementation.
+- [x] Added `TestParseMixedNestedCompositeDepthBoundaries` to existing `parser/parser_test.go`; no new test file.
+- [x] Checks mixed array/procedure/dictionary/array nesting at the exact configured depth and validates AST structure.
+- [x] Checks one-level-over-limit error position and nested mismatched-closing-delimiter position.
+- [ ] gofmt, focused/full tests, race, vet, and coverage not executed in this GitHub-only session; no pass claimed.
+- [x] Checked push workflow runs for test commit `73f8115`; none returned. No CI failure is inferred.
+- Implementation complete; runtime validation pending.
+
