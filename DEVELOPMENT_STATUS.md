@@ -767,3 +767,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] CI checked for test commit `b279bda36dfef4c7b08c6f805345b45babb26a77`: Go CI run `50433475999` failed and Runner Diagnostic run `50433475938` failed. Job-level details are unavailable in this result; root cause remains unconfirmed. CI failure is recorded and does not block subsequent work.
 - Plan archive: `docs/plans/2026-12-19-vm-control-flow-lifecycle-integration-increment-600.md`.
 - Test commit: `b279bda36dfef4c7b08c6f805345b45babb26a77`.
+
+
+## Increment 601 — recoverable operator error and interpreter reuse
+- [x] Added `TestRecoverableOperatorErrorAllowsInterpreterReuse` to existing `vm/vm_test.go`; no additional test file.
+- [x] Verified deliberate operator error is returned, earlier operand is preserved, private execution storage is cleared, and caller stack is restored.
+- [x] Reused the same Interpreter/ExecutionContext successfully; preserved 41 plus 1 yields 42.
+- [x] Verified cumulative steps advance and remaining budget stays positive.
+- [ ] Local `gofmt`, `go test ./vm`, and `go test ./...` have not been executed through this GitHub connection; no test pass is claimed.
+- [ ] CI status pending verification.
+- Plan archive: `docs/plans/2026-12-19-vm-recoverable-error-interpreter-reuse-increment-601.md`.
+- Test commit: `05bbcb4e5a6b1443f483ad1e3d9f5c0b8cc8bba0`.
