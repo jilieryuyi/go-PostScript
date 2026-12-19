@@ -8804,6 +8804,37 @@ func TestBinaryObjectNodeValidatesSystemNameMetadataBeforeResolver(t *testing.T)
 			})
 		}
 	}
+	// A valid early name must not invoke the resolver when a later nested
+	// record makes the same BOS sequence structurally invalid.
+	calls := 0
+	resolver := lexer.SystemNameResolverFunc(func(uint32) (string, bool) {
+		calls++
+		return "resolved", true
+	})
+	position := lexer.Position{Offset: 4, Line: 1, Column: 5}
+	seq := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
+			{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: 7}},
+			{Type: 6, Length: ^uint16(0), Value: int64(8)},
+		},
+	}
+	tokens := []lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: seq, Start: position, End: position},
+		{Kind: lexer.EOF, Start: position, End: position},
+	}
+	program, err := NewWithSystemNameResolver(tokens, resolver).Parse()
+	if program != nil {
+		t.Fatalf("Parse() program = %#v, want nil for malformed later BOS record", program)
+	}
+	if err == nil || !strings.Contains(err.Error(), "binary name object type 6 has invalid payload") {
+		t.Fatalf("Parse() error = %v, want malformed Type 6 payload", err)
+	}
+	if calls != 0 {
+		t.Fatalf("resolver calls = %d, want 0 when any BOS record is malformed", calls)
+	}
+
 }
 
 func TestBinaryObjectNodeRejectsInvalidMetadata(t *testing.T) {
