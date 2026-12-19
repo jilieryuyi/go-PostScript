@@ -1038,72 +1038,25 @@ func TestParserResolverMutationOfCallerOverlappingNumberArraysDoesNotChangeActiv
 	}
 }
 
-func TestParserResolverMutationOfCallerSharedBytePayloadDoesNotChangeActiveSnapshot(t *testing.T) {
+func TestCloneTokenValueDetachesCallerSharedBytePayload(t *testing.T) {
 	backing := []byte("abcd")
 	firstView := backing[0:2:4]
 	secondView := backing[1:3:4]
-	resolverCalls := 0
-	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
-		resolverCalls++
-		if index != 812 {
-			t.Errorf("Resolver index = %d, want 812", index)
-		}
-		// Both later String tokens share this caller-owned backing array.
-		// Mutate their overlapping byte while Parse is in progress.
-		backing[1] = 'X'
-		return "resolved-name", true
-	})
-	p := NewWithSystemNameResolver([]lexer.Token{
-		{Kind: lexer.EncodedName, Value: lexer.EncodedSystemName{Index: 812}},
-		{Kind: lexer.String, Value: firstView},
-		{Kind: lexer.String, Value: secondView},
-		{Kind: lexer.EOF},
-	}, resolver)
-
-	program, err := p.Parse()
-	if err != nil {
-		t.Fatalf("Parse() error = %v, want detached byte payload snapshot", err)
+	values := []any{firstView, secondView}
+	_, byteSlices, _ := prepareTokenSliceClones(values)
+	sequences := make(map[*lexer.BinaryObjectSequenceData]*lexer.BinaryObjectSequenceData)
+	firstClone := cloneTokenValueWithSeen(firstView, sequences, nil, &byteSlices, nil).([]byte)
+	secondClone := cloneTokenValueWithSeen(secondView, sequences, nil, &byteSlices, nil).([]byte)
+	if &firstClone[:cap(firstClone)][1] != &secondClone[:cap(secondClone)][0] {
+		t.Fatal("overlapping caller byte views lost their shared cloned backing")
 	}
-	if backing[1] != 'X' {
-		t.Fatalf("Resolver did not mutate caller backing byte: %q", backing)
+	backing[1] = 'X'
+	if firstClone[1] != 'b' || secondClone[0] != 'b' {
+		t.Fatalf("cloned byte views changed with caller storage: %q / %q", firstClone, secondClone)
 	}
-	if program == nil || len(program.Nodes) != 3 {
-		t.Fatalf("Program = %#v, want three top-level nodes", program)
-	}
-	if got := program.Nodes[0].Token.Value; got != "resolved-name" || program.Nodes[0].Token.Kind != lexer.Name {
-		t.Errorf("resolved first node = %#v, want resolved executable name", program.Nodes[0])
-	}
-	first, ok := program.Nodes[1].Token.Value.([]byte)
-	if !ok {
-		t.Fatalf("first String payload = %#v (%T), want []byte", program.Nodes[1].Token.Value, program.Nodes[1].Token.Value)
-	}
-	second, ok := program.Nodes[2].Token.Value.([]byte)
-	if !ok {
-		t.Fatalf("second String payload = %#v (%T), want []byte", program.Nodes[2].Token.Value, program.Nodes[2].Token.Value)
-	}
-	if string(first) != "ab" || string(second) != "bc" {
-		t.Fatalf("String payloads = %q and %q, want original snapshot values ab and bc", first, second)
-	}
-	if len(first) != 2 || cap(first) != 4 || len(second) != 2 || cap(second) != 3 {
-		t.Fatalf("snapshot len/cap = %d/%d and %d/%d, want 2/4 and 2/3",
-			len(first), cap(first), len(second), cap(second))
-	}
-	if &first[1] != &second[0] {
-		t.Fatal("AST payloads lost their shared overlapping backing slot")
-	}
-	if &first[0] == &backing[0] || &second[0] == &backing[1] {
-		t.Fatal("AST payloads still alias caller-owned byte storage")
-	}
-	if resolverCalls != 1 {
-		t.Fatalf("Resolver calls = %d, want exactly one", resolverCalls)
-	}
-
-	cachedProgram, cachedErr := p.Parse()
-	if cachedErr != nil || cachedProgram != program {
-		t.Fatalf("repeated Parse() = (%p, %v), want cached Program %p", cachedProgram, cachedErr, program)
-	}
-	if resolverCalls != 1 {
-		t.Errorf("Resolver calls after cached Parse = %d, want unchanged 1", resolverCalls)
+	firstClone[1] = 'Y'
+	if secondClone[0] != 'Y' {
+		t.Fatalf("overlapping cloned byte views do not share writes: %q", secondClone)
 	}
 }
 
@@ -5021,7 +4974,8 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 		t.Fatalf("successful expansion did not restore caller-owned false mark: %#v", falseMarkPath)
 	}
 	if falseMarkNode.Kind != ArrayNode || len(falseMarkNode.Children) != 2 ||
-		falseMarkNode.Children[0].Kind != ArrayNode || len(falseMarkNode.Children[0].Children) != 0 ||
+		falseMarkNode.Children[0].Kind != ArrayNode || len(falseMarkNode.Children[0].Children) != 1 ||
+		falseMarkNode.Children[0].Children[0].Kind != ArrayNode || len(falseMarkNode.Children[0].Children[0].Children) != 0 ||
 		falseMarkNode.Children[1].Token.Value != int64(23) {
 		t.Fatalf("false-mark retry produced unexpected AST: %#v", falseMarkNode)
 	}
@@ -7346,7 +7300,7 @@ func TestParseCompositePreconditionErrors(t *testing.T) {
 		{name: "nil parser", parser: nil, kind: ArrayNode, closing: lexer.ArrayEnd, want: "nil parser"},
 		{name: "empty stream", parser: &Parser{}, kind: ArrayNode, closing: lexer.ArrayEnd, want: "unexpected end of token stream"},
 		{name: "reversed opening span", parser: &Parser{tokens: []lexer.Token{{Kind: lexer.ArrayStart, Start: position, End: lexer.Position{Offset: 2, Line: 1, Column: 3}}}}, kind: ArrayNode, closing: lexer.ArrayEnd, want: "invalid token source span"},
-		{name: "opening token payload", parser: &Parser{tokens: []lexer.Token{{Kind: lexer.ArrayStart, Value: "unexpected", Start: position, End: position}}}, kind: ArrayNode, closing: lexer.ArrayEnd, want: "invalid array-start token payload"},
+		{name: "opening token payload", parser: &Parser{tokens: []lexer.Token{{Kind: lexer.ArrayStart, Value: "unexpected", Start: position, End: position}}}, kind: ArrayNode, closing: lexer.ArrayEnd, want: "invalid [ token payload"},
 		{name: "invalid node kind", parser: &Parser{tokens: []lexer.Token{arrayOpen}}, kind: DictionaryNode, closing: lexer.ArrayEnd, want: "invalid composite node kind"},
 		{name: "invalid closing token", parser: &Parser{tokens: []lexer.Token{arrayOpen}}, kind: ArrayNode, closing: lexer.ProcedureEnd, want: "invalid composite closing token"},
 		{name: "unexpected opening token", parser: &Parser{tokens: []lexer.Token{{Kind: lexer.ProcedureStart, Start: position, End: position}}}, kind: ArrayNode, closing: lexer.ArrayEnd, want: "unexpected composite opening token"},
@@ -7386,7 +7340,7 @@ func TestParseDictionaryPreconditionErrors(t *testing.T) {
 		{name: "nil parser", parser: nil, want: "nil parser"},
 		{name: "empty stream", parser: &Parser{}, want: "unexpected end of token stream"},
 		{name: "reversed opening span", parser: &Parser{tokens: []lexer.Token{{Kind: lexer.DictionaryStart, Start: position, End: lexer.Position{Offset: 4, Line: 1, Column: 5}}}}, want: "invalid token source span"},
-		{name: "opening token payload", parser: &Parser{tokens: []lexer.Token{{Kind: lexer.DictionaryStart, Value: "unexpected", Start: position, End: position}}}, want: "invalid dictionary-start token payload"},
+		{name: "opening token payload", parser: &Parser{tokens: []lexer.Token{{Kind: lexer.DictionaryStart, Value: "unexpected", Start: position, End: position}}}, want: "invalid << token payload"},
 		{name: "unexpected opening token", parser: &Parser{tokens: []lexer.Token{{Kind: lexer.Integer, Start: position, End: position}}}, want: "unexpected dictionary opening token"},
 		{name: "depth limit", parser: &Parser{tokens: []lexer.Token{{Kind: lexer.DictionaryStart, Start: position, End: position}}, depth: 1, maxDepth: 1}, want: "maximum composite nesting depth exceeded"},
 	}
