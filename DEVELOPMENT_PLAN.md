@@ -2129,3 +2129,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Plan: `docs/plans/2026-12-19-parser-atomic-payload-fuzz-increment-755.md`.
 
 - CI result: Go CI #2581 and Runner Diagnostic #2195 failed. Both jobs returned `steps=null` and `logs_url=null`; no actionable failure detail was exposed. CI failure does not block development.
+
+
+### Increment 756 — dictionary literal structural fidelity
+- [x] Audit dictionary parser semantics; key/value validation remains deferred to execution.
+- [x] Add structural tests for empty, odd, mixed-key, non-name-key, and nested-value dictionaries.
+- [x] Add mismatched-close and unterminated rollback tests.
+- [x] Add bounded fuzzing for dictionary operand ordering and token fidelity.
+- [x] Keep tests in `parser/parser_test.go`; no new test file.
+- [ ] Execute gofmt, focused fuzz/tests, parser/full tests, race, and vet; runtime verification pending.
+- Plan: `docs/plans/2026-12-19-parser-dictionary-structural-fidelity-increment-756.md`.
