@@ -4692,3 +4692,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, focused parser tests, and full Go tests; no executable result is available, so no pass is claimed.
 - [ ] Recheck Increment 1125 Go CI / Runner Diagnostic jobs and logs.
 - Test commit: `b6cfa762662f1de9ee6b06f6d9c00c1daadaaed9`.
+
+
+### 2026-12-20 — Increment 1127: ASCII Resolver mutation isolation for active Token snapshot
+- [x] Archive the incremental plan before test changes: `docs/plans/2026-12-20-parser-ascii-resolver-token-snapshot-increment-1127.md`.
+- [x] Add `TestParserResolverMutationOfCallerTokensDoesNotChangeActiveSnapshot` adjacent to the existing input-token snapshot regression in `parser/parser_test.go`.
+- [x] During the first ASCII EncodedName callback, mutate the caller's later Token kind, text, and value; verify the active Parser still emits the original integer and source span.
+- [x] Verify the caller mutation occurred, the Resolver ran once, and repeated Parse returns the cached Program without another callback.
+- [x] No new test file and no production changes.
+- [ ] Run gofmt, focused parser tests, and full Go tests; execution evidence is pending.
+- [ ] Inspect Go CI and Runner Diagnostic jobs/logs for this increment.
+- Test commit: `efc6a90cac7fbf93defb2213401eaa23c61dd43b`.
