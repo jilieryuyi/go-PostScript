@@ -8401,3 +8401,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Mixed-newline position expectations and remaining parser/lexer/VM failures still require verification.
 - [ ] Go CI #3030 was cancelled; Runner Diagnostic #2644 is queued. Fresh full test/race/fuzz/Vet validation remains pending.
 - Plan: `docs/plans/2026-12-19-parser-token-stream-position-fixtures-increment-983.md`.
+
+### Increment 985 — Whole-stream BOS preflight before Resolver callbacks
+
+- [x] Added a side-effect-free full parse traversal before actual parsing whenever a Resolver is configured.
+- [x] Later malformed BOS records and other parser failures are detected before any earlier ordinary EncodedName can call user Resolver code.
+- [x] Reused existing Parser/BOS validation and depth/materialization budgets; no approximate delimiter-depth scanner or duplicate validator remains.
+- [x] Added regression coverage for malformed later BOS after ordinary EncodedName and for preserving earlier syntax-error precedence.
+- [x] Fixed a gofmt alignment issue identified in CI logs.
+- [ ] Go CI #3033 pending; Runner Diagnostic #2647 queued.
+- [ ] Current full test, race, formatting, and 100% coverage status remain unverified. Older CI #3022 (commit 68397ed) reported lexer/parser/VM test failures, parser coverage 99.8%, and race failure; its three fuzz runs and Vet passed. This is not validation of current HEAD.
+- Commits: dry-run 216e25d, regression d471ec4, error precedence d0845d7, gofmt 41a418e, no-resolver fast path aef5e07.
+- Plan: docs/plans/2026-12-19-whole-stream-bos-preflight-increment-985.md.
