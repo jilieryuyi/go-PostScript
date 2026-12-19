@@ -350,4 +350,7 @@
 - Inspected Parser's resolver-free preflight followed by final AST materialization.
 - Confirmed the existing later-BOS-token panic test does not exercise the separate top-level ASCII EncodedName path.
 - Archived the incremental plan before implementation: `docs/plans/2026-12-20-parser-later-encoded-name-resolver-panic-increment-1100.md`.
-- Regression implementation and CI validation are pending; no production code change or new test file is planned.
+- Added `TestParserResolverPanicOnLaterEncodedNamePreservesFailureBoundary` in existing `parser/parser_test.go`, covering first top-level EncodedName success followed by second-name Resolver panic.
+- Assertions cover callback indices/order, nil Program, original panic payload, cursor at failing token, depth reset, cached error identity, and no repeated callback side effects.
+- Test commit: `b8d0874dce3269310636223cc35fb40f2cb2847a`.
+- No production code change and no new test file; CI execution remains pending.
