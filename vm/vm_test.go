@@ -23528,7 +23528,7 @@ func TestOperatorRegistryConcurrentStressAndCallbackErrorIsolation(t *testing.T)
 					t.Errorf("worker %d callback error = %v, want identity %v", worker, err, callbackErr)
 					return
 				}
-				if got := context.Steps(); got != (iteration+1)*2-1 {
+				if got := context.Steps(); got != uint64((iteration+1)*2-1) {
 					t.Errorf("worker %d steps after error = %d, want %d", worker, got, (iteration+1)*2-1)
 					return
 				}
