@@ -2915,3 +2915,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Runtime gofmt and Go tests not executed; no local checkout is exposed by the editing connection.
 - CI for this commit pending; CI failures do not block next work.
 - Status: implementation complete; runtime validation pending.
+
+## 2026-12-19 — Increment 879: BOS preflight side effects and nesting depth
+- [x] Plan archived before implementation.
+- [x] Added malformed-later-record preflight regression; confirms no Resolver callback fires when a later BOS object is invalid.
+- [x] Verified SyntaxError details, stable cached failure, and unchanged cursor/depth.
+- [x] Added nested BOS depth-boundary coverage at the configured maximum and one level beyond, including rollback assertions.
+- [x] Kept both tests in `parser/parser_test.go`; no test-file proliferation.
+- [ ] Runtime gofmt and Go tests not executed; no local checkout is exposed through the GitHub editing connection.
+- CI for this commit pending; CI failures do not block continued development.
+- Status: implementation/source assertions complete; runtime validation pending.
