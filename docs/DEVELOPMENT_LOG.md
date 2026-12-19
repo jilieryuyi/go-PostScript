@@ -5013,3 +5013,4 @@
 - Code inspection confirms the distinction: Execute snapshots dictionary-stack entries, while `operatorDef` calls `Dictionary.Put`; the dictionary object's entries are not part of the deferred rollback snapshot.
 - No production change and no new test file. Local gofmt and Go tests have not been executed; no passing result is claimed.
 - Plan: `docs/plans/2026-12-19-interpreter-dictionary-content-effects-on-failure-increment-519.md`.
+- Increment 519 CI: Runner Diagnostic Run 50415518607 and Go CI Run 50415518719 both failed. Job step lists were unavailable (`steps=null`); log downloads returned `BlobNotFound`. Root cause unknown. CI failure does not block the next increment.
