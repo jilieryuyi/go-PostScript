@@ -30971,8 +30971,9 @@ func TestParseBOSSharedSiblingReferencesExpandIndependently(t *testing.T) {
 			t.Errorf("sibling %d shared name = %#v, want executable resolved name", i, name)
 		}
 	}
-	if &first == &second {
-		t.Fatal("sibling references unexpectedly share AST node storage")
+	first.Children[0].Token.Value = "mutated-first-sibling"
+	if second.Children[0].Token.Value != "sibling-shared-name" {
+		t.Fatal("mutating first sibling changed the second sibling's independently materialized AST")
 	}
 	if !reflect.DeepEqual(resolverCalls, []uint32{sharedName, sharedName}) {
 		t.Errorf("Resolver calls = %v, want one call per sibling expansion [%d %d]",
