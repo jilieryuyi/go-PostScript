@@ -2142,3 +2142,15 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] CI status pending for latest implementation commit `143ca99`.
 
 - CI result: Runner Diagnostic #2208 and Go CI #2594 failed; both jobs returned `steps=null` and `logs_url=null`, so no actionable diagnostic was exposed. CI failure does not block development.
+
+
+## 2026-12-19 — Increment 767: BOS empty-reference boundary fuzzing
+- [x] Archived plan at `docs/plans/2026-12-19-parser-bos-empty-reference-boundary-fuzz-increment-767.md`.
+- [x] Added `FuzzParserBOSEmptyArrayReferenceBoundariesPreserveMetadata` to `parser/parser_test.go`.
+- [x] Varies object-table sizes and zero-length references at offsets from the start through the exact one-past-end boundary.
+- [x] Verifies empty ArrayNode materialization, exact reference metadata, executable attributes, source spans, and independent node slots.
+- [x] Checks negative and beyond-end offsets return the expected SyntaxError without mutating caller reference-path state.
+- [x] Verifies BOS child count/order, EOF exclusion, parser cursor, and depth restoration.
+- [x] No new test file and no production-code change.
+- [ ] gofmt, fuzz seeds/focused fuzz, `go test ./parser`, `go test ./...`, race, and vet not executed; no pass claimed.
+- [ ] CI status pending for implementation commit `a67a3da`.
