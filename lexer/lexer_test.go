@@ -7613,3 +7613,120 @@ func TestLexHomogeneousNumberArrayRealIEEE754BitPatterns(t *testing.T) {
 		})
 	}
 }
+
+func TestLexHomogeneousNumberArrayCountBoundaries(t *testing.T) {
+	t.Run("empty-array-preserves-following-token", func(t *testing.T) {
+		source := []byte{149, 0, 0, 0, ' ', '4', '2'}
+		tokens, err := New(source).All()
+		if err != nil {
+			t.Fatalf("decode empty homogeneous array: %v", err)
+		}
+		if len(tokens) != 3 || tokens[0].Kind != HomogeneousNumberArray || tokens[1].Kind != Integer || tokens[1].Value != int64(42) {
+			t.Fatalf("tokens = %#v, want empty array followed by integer 42 and EOF", tokens)
+		}
+		values, ok := tokens[0].Value.([]any)
+		if !ok || values == nil || len(values) != 0 {
+			t.Fatalf("empty array value = %#v, want non-nil empty []any", tokens[0].Value)
+		}
+		if tokens[1].Start.Offset != 5 {
+			t.Errorf("following integer offset = %d, want 5", tokens[1].Start.Offset)
+		}
+	})
+
+	t.Run("maximum-uint16-count", func(t *testing.T) {
+		const count = 1<<16 - 1
+		source := make([]byte, 4+count*4+3)
+		source[0], source[1], source[2], source[3] = 149, 0, 0xff, 0xff
+		binary.BigEndian.PutUint32(source[4:8], uint32(1))
+		binary.BigEndian.PutUint32(source[4+(count-1)*4:4+count*4], uint32(0xffffffff))
+		copy(source[4+count*4:], []byte(" 42"))
+
+		tokens, err := New(source).All()
+		if err != nil {
+			t.Fatalf("decode maximum uint16 element count: %v", err)
+		}
+		if len(tokens) != 3 || tokens[0].Kind != HomogeneousNumberArray || tokens[1].Kind != Integer || tokens[1].Value != int64(42) {
+			t.Fatalf("tokens = %#v, want array followed by integer 42 and EOF", tokens)
+		}
+		values, ok := tokens[0].Value.([]any)
+		if !ok || len(values) != count {
+			t.Fatalf("decoded value type/length = %T/%d, want []any/%d", tokens[0].Value, len(values), count)
+		}
+		if values[0] != int64(1) || values[count-1] != int64(-1) {
+			t.Errorf("boundary values = (%#v, %#v), want (1, -1)", values[0], values[count-1])
+		}
+		if tokens[1].Start.Offset != 4+count*4+1 {
+			t.Errorf("following integer offset = %d, want %d", tokens[1].Start.Offset, 4+count*4+1)
+		}
+	})
+}
+
+func TestLexHomogeneousNumberArraySignedIntegerRepresentationBoundaries(t *testing.T) {
+	representations := []struct {
+		name string
+		code byte
+		bits int
+		little bool
+		scale int
+	}{
+		{name: "fixed32-be-scale0", code: 0, bits: 32},
+		{name: "fixed32-be-scale31", code: 31, bits: 32, scale: 31},
+		{name: "fixed16-be-scale0", code: 32, bits: 16},
+		{name: "fixed16-be-scale15", code: 47, bits: 16, scale: 15},
+		{name: "fixed32-le-scale0", code: 128, bits: 32, little: true},
+		{name: "fixed32-le-scale31", code: 159, bits: 32, little: true, scale: 31},
+		{name: "fixed16-le-scale0", code: 160, bits: 16, little: true},
+		{name: "fixed16-le-scale15", code: 175, bits: 16, little: true, scale: 15},
+	}
+	for _, representation := range representations {
+		t.Run(representation.name, func(t *testing.T) {
+			minimum, maximum := int64(-1<<(representation.bits-1)), int64(1<<(representation.bits-1)-1)
+			source := []byte{149, representation.code, 0, 2}
+			if representation.little {
+				source[2], source[3] = 2, 0
+			}
+			for _, value := range []int64{minimum, maximum} {
+				if representation.bits == 32 {
+					buf := make([]byte, 4)
+					if representation.little {
+						binary.LittleEndian.PutUint32(buf, uint32(int32(value)))
+					} else {
+						binary.BigEndian.PutUint32(buf, uint32(int32(value)))
+					}
+					source = append(source, buf...)
+				} else {
+					buf := make([]byte, 2)
+					if representation.little {
+						binary.LittleEndian.PutUint16(buf, uint16(int16(value)))
+					} else {
+						binary.BigEndian.PutUint16(buf, uint16(int16(value)))
+					}
+					source = append(source, buf...)
+				}
+			}
+			tokens, err := New(source).All()
+			if err != nil {
+				t.Fatalf("decode signed representation boundaries: %v", err)
+			}
+			values, ok := tokens[0].Value.([]any)
+			if !ok || len(values) != 2 {
+				t.Fatalf("values = %#v, want two decoded values", tokens[0].Value)
+			}
+			for i, raw := range []int64{minimum, maximum} {
+				want := math.Ldexp(float64(raw), -representation.scale)
+				switch got := values[i].(type) {
+				case int64:
+					if representation.scale != 0 || got != raw {
+						t.Errorf("value %d = %v, want scaled %v", i, got, want)
+					}
+				case float64:
+					if representation.scale == 0 || got != want {
+						t.Errorf("value %d = %.17g, want %.17g", i, got, want)
+					}
+				default:
+					t.Errorf("value %d has type %T, want int64 or float64", i, values[i])
+				}
+			}
+		})
+	}
+}
