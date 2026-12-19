@@ -4181,3 +4181,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Add one table-driven test for all three internal entry points, asserting zero-value Node and the expected nil-parser SyntaxError.
 - [x] Keep tests grouped in `parser/parser_test.go`; no new test file or production changes.
 - [ ] Obtain actual Go test/CI execution result (Go CI run 50525511094 pending with no jobs; diagnostic validation job queued).
+
+
+### 2026-12-20 — Increment 1080: Unknown token kind resolver preflight
+- [x] Review `validateTokenKind` integration in whole-stream preflight and existing side-effect tests.
+- [x] Archive `docs/plans/2026-12-20-parser-unknown-token-kind-resolver-preflight-increment-1080.md` before test changes.
+- [x] Add EncodedName-before-unknown-kind regression test proving the Resolver is not called.
+- [x] Assert exact SyntaxError, position, unchanged parser state, and cached error behavior.
+- [x] Keep the test in `parser/parser_test.go`; no new test file or production code change.
+- [ ] Obtain actual Go test/CI execution result.
