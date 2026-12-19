@@ -13815,3 +13815,97 @@ func FuzzBinaryObjectNodeSharedCycleDepthIsolation(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzBinaryObjectNodeSharedMalformedLeafIsolation varies source metadata and
+// malformed leaf text while multiple roots converge on the same bad record.
+func FuzzBinaryObjectNodeSharedMalformedLeafIsolation(f *testing.F) {
+	for _, seed := range [][]byte{
+		{0, 0, 0, 0},
+		{1, 2, 3, 4},
+		{127, 255, 17, 91},
+		{255, 0, 255, 1},
+	} {
+		f.Add(seed)
+	}
+
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 4 {
+			input = input[:4]
+		}
+		var selectors [4]byte
+		copy(selectors[:], input)
+		malformedPayload := fmt.Sprintf("invalid-%d-%d", selectors[0], selectors[1])
+		validValue := int64(selectors[2])*256 + int64(selectors[3])
+		start := lexer.Position{
+			Offset: int(selectors[0]) + 500,
+			Line:   int(selectors[1]) + 1,
+			Column: int(selectors[2]) + 1,
+		}
+		end := lexer.Position{
+			Offset: start.Offset + len(malformedPayload) + 3,
+			Line:   start.Line,
+			Column: start.Column + len(malformedPayload) + 3,
+		}
+		seq := &lexer.BinaryObjectSequence{
+			Objects: []lexer.BinaryObject{
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+				{Type: 1, Value: malformedPayload},
+				{Type: 1, Value: validValue},
+			},
+		}
+		path := map[int]bool{0: false, 77: true, 88: false}
+		assertPathRestored := func(label string) {
+			t.Helper()
+			if len(path) != 3 {
+				t.Fatalf("%s path = %#v, want exactly three caller-owned marks", label, path)
+			}
+			for key, want := range map[int]bool{0: false, 77: true, 88: false} {
+				if got, ok := path[key]; !ok || got != want {
+					t.Fatalf("%s path[%d] = %v (present %v), want %v", label, key, got, ok, want)
+				}
+			}
+			if _, ok := path[1]; ok || path[2] {
+				t.Fatalf("%s path contains leaked traversal marks: %#v", label, path)
+			}
+		}
+		assertMalformed := func(root int, label string) string {
+			t.Helper()
+			_, err := binaryObjectNode(seq, root, path, 1, start, end, 8)
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok {
+				t.Fatalf("%s error = %#v, want *SyntaxError", label, err)
+			}
+			if syntaxErr.Message != "binary integer object has invalid payload" {
+				t.Fatalf("%s error message = %q, want invalid integer payload", label, syntaxErr.Message)
+			}
+			if syntaxErr.Position != start {
+				t.Fatalf("%s error position = %+v, want %+v", label, syntaxErr.Position, start)
+			}
+			assertPathRestored(label)
+			return err.Error()
+		}
+
+		firstError := assertMalformed(0, "first shared root")
+		secondError := assertMalformed(1, "second shared root")
+		if firstError != secondError {
+			t.Fatalf("shared root errors differ: %q != %q", firstError, secondError)
+		}
+
+		valid, err := binaryObjectNode(seq, 3, path, 1, start, end, 8)
+		if err != nil {
+			t.Fatalf("valid independent root after failures: %v", err)
+		}
+		if valid.Kind != AtomNode || valid.Token.Kind != lexer.Integer ||
+			valid.Token.Value != validValue || valid.Token.Start != start || valid.Token.End != end {
+			t.Fatalf("valid independent node = %#v, want integer %d with supplied positions", valid, validValue)
+		}
+		assertPathRestored("after independent success")
+
+		retryError := assertMalformed(0, "failed root retry")
+		if retryError != firstError {
+			t.Fatalf("retry error = %q, want stable error %q", retryError, firstError)
+		}
+	})
+}
