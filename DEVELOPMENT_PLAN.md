@@ -1428,3 +1428,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Reused the parser test file; no production changes or extra test files.
 - [ ] Local gofmt, focused/full Go tests, active fuzzing, race tests, and coverage have not been executed; no pass is claimed.
 - Plan: `docs/plans/2026-12-19-shared-malformed-bos-leaf-fuzz-increment-677.md`.
+
+
+### 2026-12-19 — Increment 688: Caller path-mark restoration across shared BOS traversal
+- [x] Archived the incremental plan before implementation.
+- [ ] Add bounded `FuzzBinaryObjectNodeCallerPathMarkRestoration` to `parser/parser_test.go`.
+- [ ] Cover caller-owned false marks overlapping root/nested object indexes and preserve an unrelated true mark.
+- [ ] Exercise depth failure followed by retry/success using the same map; verify AST values and source positions.
+- [ ] Keep tests in the existing parser module test file; no extra test file.
+- [ ] Run gofmt, `go test ./parser`, `go test ./...`, and focused fuzzing when a Go execution environment is available.
+- [ ] Record CI result separately; CI failure does not block independent work.
+- Plan: `docs/plans/2026-12-19-caller-path-mark-restoration-increment-688.md`.
