@@ -4043,3 +4043,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Archive `docs/plans/2026-12-20-lexer-mixed-ascii-binary-eof-contract-increment-1063.md`.
 - [x] Updated `TestLexMixedASCIIAndBinaryToken` in the existing `lexer/lexer_test.go` to assert the four payload tokens plus terminal EOF.
 - [ ] Verify the focused and full Lexer tests in CI; other Lexer failures remain open.
+
+
+### 2026-12-20 — Increment 1064: encoded system-name resolver index fixture
+- [x] Inspect the CI failure and confirm encoded name tokens read their resolver index from the byte after token type 145/146.
+- [x] Confirm resolver table index 0 is `add` and index 1 is `currentfile`.
+- [x] Archive `docs/plans/2026-12-20-lexer-system-name-resolver-index-increment-1064.md`.
+- [ ] Correct the executable-name fixture from index 0 to index 1 in existing `lexer/lexer_test.go`.
+- [ ] Re-run Lexer tests and CI when a runner is available.
