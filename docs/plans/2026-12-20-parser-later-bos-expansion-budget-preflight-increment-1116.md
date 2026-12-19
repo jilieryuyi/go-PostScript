@@ -16,7 +16,7 @@ Exercise whole-stream preflight when an earlier BOS is valid and Resolver-backed
 - [x] Add focused test to `parser/parser_test.go`.
 - [x] Verify preflight reports the later BOS budget error before any Resolver callback.
 - [x] Update plan index, status, and log with commit and CI observations.
-- [ ] Inspect CI jobs/logs; no tests may be marked passed without execution evidence.
+- [x] Inspect CI jobs/logs; no tests may be marked passed without execution evidence.
 
 ## Validation baseline
 - Branch: `main`.
@@ -30,3 +30,7 @@ Exercise whole-stream preflight when an earlier BOS is valid and Resolver-backed
 - Verifies the later BOS budget error and source position are reported during whole-stream preflight, before any Resolver callback; also asserts nil Program, cursor/depth rollback, and cached error identity.
 - Test commit: `4f8218f6af956eaa9fb5d32383b135348f68ba22`.
 - No production changes and no new test file.
+## CI observation
+- Go CI run `50533102928` (#3223): pending with an empty Jobs list.
+- Runner Diagnostic run `50533102934` (#2837): queued; validation job `155923853827` has no steps/log URL.
+- No executable test output is available. Focused/full tests, race, fuzz, coverage, and vet remain unverified; no pass is claimed.
