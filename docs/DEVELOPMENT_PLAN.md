@@ -5633,3 +5633,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Asserted innermost expected-closing diagnostic and exact EOF position, nil partial Program, rollback to the failing top-level opener, depth restoration, and cached error identity.
 - [ ] gofmt, focused fuzz, package/full tests, race, and vet remain unexecuted; no pass is claimed.
 - [ ] CI outcome pending; failures do not block development.
+
+
+### Increment 779 — Nested composite invalid-atom rollback fuzzing
+
+- [x] Archived the plan before implementation.
+- [x] Added `FuzzParserNestedCompositeInvalidAtomRollback` to the existing `parser/parser_test.go`; no new test file.
+- [x] Generated a valid top-level prefix followed by mixed nested Array, Procedure, and Dictionary composites with an Integer token carrying an invalid string payload.
+- [x] Varied nesting depth, opener rotation, invalid-payload nesting level, and valid operands before the malformed atom.
+- [x] Asserted exact payload diagnostic and source position, nil partial Program, rollback to the failing top-level opener, depth restoration, and cached error identity.
+- [ ] gofmt, focused fuzz, package/full tests, race, and vet remain unexecuted; no pass is claimed.
+- [ ] CI outcome pending; failures do not block the next increment.
