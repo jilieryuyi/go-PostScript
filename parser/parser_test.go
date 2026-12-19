@@ -40523,10 +40523,15 @@ func TestParserResolverMutationPreservesMixedByteAliasesInsideNestedBOSCycles(t 
 	if string(byteBacking) != "UVWXYZ12" {
 		t.Fatalf("snapshot mutation changed caller backing: %q", byteBacking)
 	}
-	if outerSnapshot.Objects[0].Value != "mixed-alias-resolved" {
-		t.Fatalf("outer Resolver result = %#v, want resolved name", outerSnapshot.Objects[0].Value)
+	if len(program.Nodes) != 3 || len(program.Nodes[0].Children) != 1 ||
+		program.Nodes[0].Children[0].Token.Kind != lexer.Name ||
+		program.Nodes[0].Children[0].Token.Value != "mixed-alias-resolved" ||
+		!program.Nodes[0].Children[0].Executable {
+		t.Fatalf("resolved outer node = %#v, want one resolved executable name", program.Nodes)
 	}
-	if nestedABacking[0].Value != nil || nestedBBacking[0].Value != nil ||
+	if nestedABacking[0].Value != nil || nestedABacking[1].Value != nil ||
+		nestedBBacking[0].Value != nil || nestedBBacking[1].Value != nil ||
+		nestedABacking[2].Value == nil || nestedBBacking[2].Value == nil ||
 		bridge[0] != nil || bridge[1] != nil || bridge[2] != nil {
 		t.Fatal("Resolver callback did not mutate caller-owned graph as intended")
 	}
