@@ -7668,3 +7668,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Local gofmt, focused/full tests, race, vet, and coverage remain unexecuted; no pass/coverage claim.
 - [ ] CI status pending for `a721445ea3c7044315b2f86460cd2ca711b89ce4`.
 - Plan: `docs/plans/2026-12-19-vm-execution-budget-uint64-boundary-increment-936.md`.
+
+
+## Increment 934 follow-up — build repair
+
+- [x] Renamed decoded BOS payload type to `BinaryObjectSequenceData`, preserving token kind `BinaryObjectSequence`.
+- [x] Fixed lexer whitespace escape fixtures and corrected BOS/radix boundary fixture construction.
+- [x] Fixed parser production/test compile issues identified by CI, including type mismatches, invalid slice bounds, stale type/field names, malformed append and channel loop code.
+- [x] Fixed object and VM test compile issues, and formatted all Go sources. Temporary formatting workflow was removed.
+- [x] Formatting check passed on the formatted tree (`a96fe43db5d6b7ef528eb9fda49ac79be3abf4b3`).
+- [ ] Full suite still fails at latest verified CI; Lexer statement coverage 99.4%, Parser 0.0% on the earlier run because parser test compilation failed.
+- [ ] Latest repairs `7a368da8a04861a3e7fb67d7d5e6883f224dedb8` await Go CI #2857 and Runner Diagnostic #2471.
