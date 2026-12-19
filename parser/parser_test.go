@@ -10473,8 +10473,12 @@ func TestBinaryObjectNodeSharedMalformedLeafProducesStableErrors(t *testing.T) {
 		if err == nil {
 			t.Fatalf("traversal %d error = nil, want malformed shared leaf error", i)
 		}
-		if !strings.Contains(err.Error(), "binary integer object has invalid payload") {
-			t.Fatalf("traversal %d error = %v, want malformed integer payload", i, err)
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok || syntaxErr.Message != "binary integer object has invalid payload" {
+			t.Fatalf("traversal %d error = %#v, want typed malformed integer payload error", i, err)
+		}
+		if syntaxErr.Position != start {
+			t.Errorf("traversal %d error position = %+v, want shared source position %+v", i, syntaxErr.Position, start)
 		}
 		if i == 0 {
 			firstError = err.Error()
@@ -10485,8 +10489,53 @@ func TestBinaryObjectNodeSharedMalformedLeafProducesStableErrors(t *testing.T) {
 			t.Errorf("traversal %d path after failure = %#v, want empty map", i, paths[i])
 		}
 	}
-}
 
+	t.Run("Parser preflight rejects shared malformed leaf before Resolver", func(t *testing.T) {
+		position := lexer.Position{Offset: 433, Line: 33, Column: 4}
+		seq := &lexer.BinaryObjectSequence{
+			TopLevelCount: 3,
+			Objects: []lexer.BinaryObject{
+				{Type: 3, Length: ^uint16(0), Executable: true, Value: lexer.EncodedSystemName{Index: 11}},
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
+				{Type: 1, Value: "malformed shared integer"},
+			},
+		}
+		var calls []uint32
+		resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+			calls = append(calls, index)
+			return fmt.Sprintf("resolved_%d", index), true
+		})
+		p := NewWithSystemNameResolver([]lexer.Token{
+			{Kind: lexer.BinaryObjectSequence, Value: seq, Start: position, End: position},
+			{Kind: lexer.EOF, Start: position, End: position},
+		}, resolver)
+
+		program, err := p.Parse()
+		syntaxErr, ok := err.(*SyntaxError)
+		if program != nil || !ok || syntaxErr.Message != "binary integer object has invalid payload" {
+			t.Fatalf("Parse() = (%#v, %v), want shared malformed integer SyntaxError", program, err)
+		}
+		if syntaxErr.Position != position {
+			t.Errorf("Parse() error position = %+v, want %+v", syntaxErr.Position, position)
+		}
+		if len(calls) != 0 {
+			t.Fatalf("Resolver calls = %v, want none before shared malformed root failure", calls)
+		}
+		if p.pos != 0 || p.depth != 0 {
+			t.Fatalf("Parser state after preflight failure = pos %d depth %d, want 0/0", p.pos, p.depth)
+		}
+
+		cachedProgram, cachedErr := p.Parse()
+		if cachedProgram != nil || cachedErr != err {
+			t.Fatalf("repeated Parse() = (%#v, %v), want cached error identity %p", cachedProgram, cachedErr, err)
+		}
+		if len(calls) != 0 || p.pos != 0 || p.depth != 0 {
+			t.Errorf("state after cached failure: calls=%v pos=%d depth=%d, want none/0/0", calls, p.pos, p.depth)
+		}
+	})
+
+}
 
 // TestBinaryObjectNodeRejectsNegativeRangesBeforeCycleAndDepthShortcuts
 // fixes the validation priority for malformed references on a cycle path.
