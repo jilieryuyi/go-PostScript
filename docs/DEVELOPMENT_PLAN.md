@@ -5328,3 +5328,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Repeated calls must not change the parser cursor or composite depth after the first call.
 - [x] Plan archived at `docs/plans/2026-12-19-parser-arbitrary-stream-cache-invariants-increment-709.md`.
 - [ ] gofmt, focused fuzz seed execution, `go test ./parser`, `go test ./...`, race, and vet were not executed; no pass is claimed.
+
+
+### Increment 710 — arbitrary token stream AST executable invariants
+
+- [x] Extended existing `FuzzParserArbitraryTokenStreams` AST validation; no new fuzz target or test file.
+- [x] Validated atom Executable semantics, including encoded system-name literal bits.
+- [x] Validated Executable semantics for ASCII arrays, procedures, dictionaries, BOS roots, homogeneous number arrays, and generated BOS array-reference nodes.
+- [x] Every successful AST node must have a non-inverted token source span.
+- [x] Plan archived at `docs/plans/2026-12-19-parser-arbitrary-stream-ast-executable-invariants-increment-710.md`.
+- [ ] gofmt, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet were not executed; no pass is claimed.
