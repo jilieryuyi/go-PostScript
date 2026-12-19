@@ -7245,3 +7245,10 @@ Archived the Increment 929 plan before implementation. Extended the existing `Te
 Local Go formatting and tests were not executed because a local Go runtime is unavailable through this connection; no test-pass or coverage claim is made. CI status remains to be checked.
 
 Go CI run #2823 and Runner Diagnostic #2437 for commit `08079a0b6953115a963e3783db183ef24685b110` completed with failure. Both job records exposed `steps=null` and `logs_url=null`, so the root cause cannot be determined from available metadata. This did not block progress. Local Go execution remains unavailable; no passing-test or coverage claim is made.
+
+
+## 2026-12-19 — Increment 930: crossed mixed-composite closing delimiters
+
+Archived the Increment 930 plan before implementation. Added `TestParseCrossedMixedCompositeClosersReportExactTokenAndRollback` to the existing `parser/parser_test.go`. Three fixtures place an Array closer inside a Procedure, a Procedure closer inside an Array, and a Dictionary closer inside a Procedure nested in an Array. The test locates the offending token in Lexer output and asserts exact mismatch diagnostic/position, no partial Program, parser cursor/depth rollback to 0/0, and cached error identity on repeated Parse. No production code or additional test file was added.
+
+Local Go formatting and tests remain unexecuted because a local Go runtime is unavailable through this connection; no passing-test or coverage claim is made. CI status remains to be checked.
