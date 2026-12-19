@@ -33207,3 +33207,197 @@ func TestParserInternalEntryPointsRejectInvalidSourceSpans(t *testing.T) {
 		}
 	})
 }
+
+func TestParserValidationHelperContracts(t *testing.T) {
+	t.Run("token kind", func(t *testing.T) {
+		if err := validateTokenKind(lexer.Token{Kind: lexer.Mark}); err != nil {
+			t.Fatalf("declared maximum token kind rejected: %v", err)
+		}
+		if err := validateTokenKind(lexer.Token{Kind: lexer.Kind(255)}); err == nil {
+			t.Fatal("unknown token kind accepted")
+		}
+	})
+
+	t.Run("position coordinates", func(t *testing.T) {
+		tests := []struct {
+			name string
+			pos  lexer.Position
+			want bool
+		}{
+			{name: "unspecified", pos: lexer.Position{}},
+			{name: "complete", pos: lexer.Position{Line: 1, Column: 1}},
+			{name: "zero line", pos: lexer.Position{Line: 0, Column: 1}, want: true},
+			{name: "zero column", pos: lexer.Position{Line: 1, Column: 0}, want: true},
+			{name: "negative line", pos: lexer.Position{Line: -1, Column: 1}, want: true},
+			{name: "negative column", pos: lexer.Position{Line: 1, Column: -1}, want: true},
+		}
+		for _, tt := range tests {
+			t.Run(tt.name, func(t *testing.T) {
+				err := validatePositionCoordinates(tt.pos)
+				if (err != nil) != tt.want {
+					t.Fatalf("validatePositionCoordinates(%+v) error = %v, want error %t", tt.pos, err, tt.want)
+				}
+			})
+		}
+	})
+
+	t.Run("offset and coordinate deltas", func(t *testing.T) {
+		tests := []struct {
+			name       string
+			start, end lexer.Position
+			crlf       bool
+			wantError  bool
+		}{
+			{name: "same line exact", start: lexer.Position{Offset: 2, Line: 1, Column: 3}, end: lexer.Position{Offset: 5, Line: 1, Column: 6}},
+			{name: "same line mismatch", start: lexer.Position{Offset: 2, Line: 1, Column: 3}, end: lexer.Position{Offset: 5, Line: 1, Column: 5}, wantError: true},
+			{name: "CRLF boundary accepted", start: lexer.Position{Offset: 2, Line: 2, Column: 1}, end: lexer.Position{Offset: 3, Line: 2, Column: 1}, crlf: true},
+			{name: "CRLF boundary rejected without allowance", start: lexer.Position{Offset: 2, Line: 2, Column: 1}, end: lexer.Position{Offset: 3, Line: 2, Column: 1}, wantError: true},
+			{name: "line transition minimum bytes", start: lexer.Position{Offset: 2, Line: 1, Column: 3}, end: lexer.Position{Offset: 3, Line: 2, Column: 1}},
+			{name: "line transition too few bytes", start: lexer.Position{Offset: 2, Line: 1, Column: 3}, end: lexer.Position{Offset: 2, Line: 2, Column: 1}, wantError: true},
+		}
+		for _, tt := range tests {
+			t.Run(tt.name, func(t *testing.T) {
+				err := validateOffsetCoordinateDelta(tt.start, tt.end, tt.crlf)
+				if (err != nil) != tt.wantError {
+					t.Fatalf("validateOffsetCoordinateDelta() error = %v, want error %t", err, tt.wantError)
+				}
+			})
+		}
+	})
+
+	t.Run("coordinate predicates", func(t *testing.T) {
+		if hasSourceCoordinates(lexer.Position{Line: 1}) {
+			t.Fatal("line-only position reported complete coordinates")
+		}
+		if hasSourceCoordinates(lexer.Position{Column: 1}) {
+			t.Fatal("column-only position reported complete coordinates")
+		}
+		if !hasSourceCoordinates(lexer.Position{Line: 1, Column: 1}) {
+			t.Fatal("complete coordinates not recognized")
+		}
+		if !positionPrecedes(lexer.Position{Line: 1, Column: 9}, lexer.Position{Line: 2, Column: 1}) {
+			t.Fatal("earlier line should precede later line")
+		}
+		if !positionPrecedes(lexer.Position{Line: 2, Column: 1}, lexer.Position{Line: 2, Column: 2}) {
+			t.Fatal("earlier column should precede later column")
+		}
+		if positionPrecedes(lexer.Position{Line: 2, Column: 2}, lexer.Position{Line: 2, Column: 2}) {
+			t.Fatal("equal positions should not precede each other")
+		}
+	})
+
+	t.Run("source spans", func(t *testing.T) {
+		tests := []struct {
+			name string
+			tok  lexer.Token
+			bad  bool
+		}{
+			{name: "zero synthetic span"},
+			{name: "forward span", tok: lexer.Token{Start: lexer.Position{Offset: 1}, End: lexer.Position{Offset: 2}}},
+			{name: "negative start", tok: lexer.Token{Start: lexer.Position{Offset: -1}}, bad: true},
+			{name: "negative end", tok: lexer.Token{End: lexer.Position{Offset: -1}}, bad: true},
+			{name: "reversed span", tok: lexer.Token{Start: lexer.Position{Offset: 2}, End: lexer.Position{Offset: 1}}, bad: true},
+		}
+		for _, tt := range tests {
+			t.Run(tt.name, func(t *testing.T) {
+				err := validateTokenSourceSpan(tt.tok)
+				if (err != nil) != tt.bad {
+					t.Fatalf("validateTokenSourceSpan() error = %v, want error %t", err, tt.bad)
+				}
+			})
+		}
+	})
+
+	t.Run("structural payloads", func(t *testing.T) {
+		kinds := []lexer.Kind{
+			lexer.EOF, lexer.ArrayStart, lexer.ArrayEnd, lexer.ProcedureStart,
+			lexer.ProcedureEnd, lexer.DictionaryStart, lexer.DictionaryEnd,
+		}
+		for _, kind := range kinds {
+			if err := validateStructuralTokenPayload(lexer.Token{Kind: kind}); err != nil {
+				t.Errorf("nil %s payload rejected: %v", kind, err)
+			}
+			if err := validateStructuralTokenPayload(lexer.Token{Kind: kind, Value: "unexpected"}); err == nil {
+				t.Errorf("non-nil %s payload accepted", kind)
+			}
+		}
+		if err := validateStructuralTokenPayload(lexer.Token{Kind: lexer.Integer, Value: int64(1)}); err != nil {
+			t.Fatalf("atom token was treated as structural: %v", err)
+		}
+	})
+
+	t.Run("finite real values", func(t *testing.T) {
+		for _, value := range []float64{0, 1.5, -math.MaxFloat64} {
+			if !isFiniteReal(value) {
+				t.Errorf("%v unexpectedly classified as non-finite", value)
+			}
+		}
+		for _, value := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
+			if isFiniteReal(value) {
+				t.Errorf("%v unexpectedly classified as finite", value)
+			}
+		}
+	})
+
+	t.Run("homogeneous number arrays", func(t *testing.T) {
+		tests := []struct {
+			name string
+			tok  lexer.Token
+			bad  bool
+		}{
+			{name: "other token kind", tok: lexer.Token{Kind: lexer.Integer}},
+			{name: "empty array", tok: lexer.Token{Kind: lexer.HomogeneousNumberArray, Value: []any{}}},
+			{name: "integer and real values", tok: lexer.Token{Kind: lexer.HomogeneousNumberArray, Value: []any{int64(1), float64(2)}}},
+			{name: "wrong container", tok: lexer.Token{Kind: lexer.HomogeneousNumberArray, Value: "not an array"}, bad: true},
+			{name: "wrong element", tok: lexer.Token{Kind: lexer.HomogeneousNumberArray, Value: []any{int(1)}}, bad: true},
+			{name: "non-finite element", tok: lexer.Token{Kind: lexer.HomogeneousNumberArray, Value: []any{math.NaN()}}, bad: true},
+		}
+		for _, tt := range tests {
+			t.Run(tt.name, func(t *testing.T) {
+				err := validateHomogeneousNumberArrayPayload(tt.tok)
+				if (err != nil) != tt.bad {
+					t.Fatalf("validateHomogeneousNumberArrayPayload() error = %v, want error %t", err, tt.bad)
+				}
+			})
+		}
+	})
+
+	t.Run("atom payload kinds", func(t *testing.T) {
+		valid := []lexer.Token{
+			{Kind: lexer.Integer, Value: int64(1)},
+			{Kind: lexer.Real, Value: float64(1.5)},
+			{Kind: lexer.Name, Value: "name"},
+			{Kind: lexer.LiteralName, Value: "name"},
+			{Kind: lexer.ImmediatelyEvaluatedName, Value: "name"},
+			{Kind: lexer.String, Value: "string"},
+			{Kind: lexer.Boolean, Value: true},
+			{Kind: lexer.EncodedName, Value: lexer.EncodedSystemName{Index: 1}},
+			{Kind: lexer.Null},
+			{Kind: lexer.Mark},
+		}
+		for _, tok := range valid {
+			if err := validateAtomPayload(tok); err != nil {
+				t.Errorf("valid %s payload rejected: %v", tok.Kind, err)
+			}
+		}
+		invalid := []lexer.Token{
+			{Kind: lexer.Integer, Value: "1"},
+			{Kind: lexer.Real, Value: "1.5"},
+			{Kind: lexer.Real, Value: math.Inf(1)},
+			{Kind: lexer.Name, Value: int64(1)},
+			{Kind: lexer.LiteralName, Value: int64(1)},
+			{Kind: lexer.ImmediatelyEvaluatedName, Value: int64(1)},
+			{Kind: lexer.String, Value: int64(1)},
+			{Kind: lexer.Boolean, Value: "true"},
+			{Kind: lexer.EncodedName, Value: "name"},
+			{Kind: lexer.Null, Value: false},
+			{Kind: lexer.Mark, Value: false},
+		}
+		for _, tok := range invalid {
+			if err := validateAtomPayload(tok); err == nil {
+				t.Errorf("invalid %s payload %#v accepted", tok.Kind, tok.Value)
+			}
+		}
+	})
+}
+
