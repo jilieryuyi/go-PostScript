@@ -6173,6 +6173,6 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Failed operations preserve operand references/order and nested object contents.
 - [x] No production changes or additional test files.
 - [ ] Local gofmt, go test ./vm, and go test ./... not executed; no pass claimed.
-- [ ] CI runs 50418581850 (Go CI) and 50418581896 (Runner Diagnostic) were queued at last check; pending refresh.
+- [x] CI runs 50418581850 (Go CI) and 50418581896 (Runner Diagnostic) both failed; jobs exposed empty step lists and root cause is unavailable.
 - Plan: docs/plans/2026-12-19-composite-access-isolation-increment-530.md.
 - Test commit: 3668a5b002830bc25879268feef1fa512a614789.
