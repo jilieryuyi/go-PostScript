@@ -366,7 +366,7 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Added grouped regression coverage for two Interpreters concurrently using one ExecutionContext.
 - [x] Verified expected rejection, cleanup, guard release, and subsequent reuse in the test.
 - [ ] Local gofmt and Go tests not executed; no pass claimed.
-- [ ] CI outcome pending.
+- [x] CI recorded: Go CI `50429143570` and Runner Diagnostic `50429143508` failed; both job records expose `steps=null` and `logs_url=null`, so no test output or actionable root cause is available.
 - Plan: `docs/plans/2026-12-19-vm-concurrent-execution-admission-increment-561.md`.
 
 ## Increment 562 — execution guard identity integrity
