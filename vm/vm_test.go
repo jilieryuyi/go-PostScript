@@ -14,6 +14,7 @@ import (
 	"github.com/jilieryuyi/go-PostScript/lexer"
 	"github.com/jilieryuyi/go-PostScript/object"
 )
+
 func TestOperandStackBoundariesAndOrder(t *testing.T) {
 	stack, err := NewOperandStack(2)
 	if err != nil { t.Fatal(err) }
