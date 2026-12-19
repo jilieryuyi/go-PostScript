@@ -1029,3 +1029,10 @@
 - Tried a local shallow clone for test execution; DNS resolution for `github.com` failed. No local test or coverage result is claimed.
 - Preserved the 100.0% Lexer and Parser statement-coverage gates and the existing grouped test-file layout. Next code/test increment must be driven by a real failure or coverage profile rather than speculative additions.
 
+## Increment 1163 — Runner allocation recheck
+- Rechecked current Actions state on `main`: Go CI `50542294870` remains pending with zero jobs; Runner Diagnostic `50542294853` remains queued.
+- Inspected five recent cancelled Go CI runs (`50542209075`, `50541959233`, `50541896216`, `50541693367`, `50541225334`); each returned zero jobs. There is no job ID available for a rerun or log inspection.
+- Confirmed available GitHub integration supports rerunning existing jobs but does not expose workflow dispatch. Rerun is not applicable to runs with no jobs.
+- Preserved all CI validation gates and grouped test-file layout. No source/test change was made without a reproducible defect or coverage profile.
+- Next dependency: authorized operator dispatches the workflows on `main`; then capture runner logs and use real test/coverage output to select the next implementation batch.
+
