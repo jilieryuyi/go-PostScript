@@ -6031,3 +6031,12 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] No test files added; no coverage or test-pass claim made.
 - [ ] Obtain current-HEAD runner execution and validate gofmt, full tests, Lexer/Parser 100.0% coverage, race, fuzz, and vet.
 - Status: reconciliation archived; no runtime validation result available.
+
+
+## Increment 1228 — VM atan/exp operator implementation
+- [ ] Register and implement PostScript `atan` and `exp` operators.
+- [ ] Add consolidated VM tests for operand order, degree normalization, mixed numeric types, domain/overflow failures, and stack preservation.
+- [x] Plan archived before implementation: `docs/plans/2026-12-20-vm-atan-exp-operators-increment-1228.md`.
+- [x] No new test files planned; all regressions remain in `vm/vm_test.go`.
+- [ ] Verify full CI, race, fuzz, vet, and 100.0% Lexer/Parser statement coverage.
+- Status: planned; implementation and validation pending.
