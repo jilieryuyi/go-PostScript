@@ -3544,3 +3544,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Kept all coverage in `lexer/lexer_test.go`.
 - [ ] Run focused Lexer tests and fresh Go CI; pending.
 - Test commit: `1e2bd5c9f98458de7a6ee6787fc32cabc9b2f099`.
+
+
+### 2026-12-19 — Increment 1000: Parser trailing-trivia fixture correction
+- [x] Revisited historical Parser CI output and extracted the exact failing assertion for `TestParseEOFPositionFollowsTrailingTrivia/mixed_whitespace_comment_CRLF_and_spaces`.
+- [x] Confirmed the fixture used the two-character sequence backslash + `t` instead of an actual horizontal-tab byte; Lexer correctly tokenized it as a literal-name token, so the test did not exercise whitespace handling.
+- [x] Corrected the Go string to contain an actual tab escape while retaining the intended CRLF, trailing spaces, and expected EOF position.
+- [x] Kept the test in the existing `parser/parser_test.go` module test file.
+- [ ] Run focused Parser test and fresh Go CI; pending.
+- Test-only commit: `c22ead69c520bc94e502b5fc860454013beafdbd`.
