@@ -33507,6 +33507,77 @@ func TestParsePreservesCRLFZeroWidthTokensAtEOFBoundary(t *testing.T) {
 	}
 }
 
+func TestParseValidatesMixedCompleteAndUnspecifiedCoordinates(t *testing.T) {
+	completeStart := lexer.Position{Offset: 0, Line: 1, Column: 1}
+	completeEnd := lexer.Position{Offset: 1, Line: 1, Column: 2}
+	unspecifiedStart := lexer.Position{Offset: 1}
+	unspecifiedEnd := lexer.Position{Offset: 2}
+	finalStart := lexer.Position{Offset: 2, Line: 1, Column: 3}
+	finalEnd := lexer.Position{Offset: 3, Line: 1, Column: 4}
+	tests := []struct {
+		name   string
+		tokens []lexer.Token
+	}{
+		{
+			name: "offset-only token between complete coordinate tokens",
+			tokens: []lexer.Token{
+				{Kind: lexer.Integer, Value: int64(1), Start: completeStart, End: completeEnd},
+				{Kind: lexer.Integer, Value: int64(2), Start: unspecifiedStart, End: unspecifiedEnd},
+				{Kind: lexer.Integer, Value: int64(3), Start: finalStart, End: finalEnd},
+				{Kind: lexer.EOF, Start: finalEnd, End: finalEnd},
+			},
+		},
+		{
+			name: "offset-only EOF after complete coordinate tokens",
+			tokens: []lexer.Token{
+				{Kind: lexer.Integer, Value: int64(1), Start: completeStart, End: completeEnd},
+				{Kind: lexer.Integer, Value: int64(2), Start: completeEnd, End: finalStart},
+				{Kind: lexer.EOF, Start: lexer.Position{Offset: 3}, End: lexer.Position{Offset: 3}},
+			},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			program, err := New(tt.tokens).Parse()
+			if err != nil {
+				t.Fatalf("Parse() rejected monotonic mixed-coordinate stream: %v", err)
+			}
+			if program == nil || len(program.Nodes) != len(tt.tokens)-1 {
+				t.Fatalf("Parse() program = %#v, want %d AST nodes", program, len(tt.tokens)-1)
+			}
+			for i, token := range tt.tokens[:len(tt.tokens)-1] {
+				got := program.Nodes[i].Token
+				if got.Kind != token.Kind || !reflect.DeepEqual(got.Value, token.Value) ||
+					got.Start != token.Start || got.End != token.End {
+					t.Errorf("node %d token = %#v, want %#v", i, got, token)
+				}
+			}
+		})
+	}
+
+	partialCoordinates := []struct {
+		name     string
+		position lexer.Position
+	}{
+		{name: "line missing", position: lexer.Position{Offset: 0, Line: 0, Column: 1}},
+		{name: "column missing", position: lexer.Position{Offset: 0, Line: 1, Column: 0}},
+	}
+	for _, tt := range partialCoordinates {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens := []lexer.Token{
+				{Kind: lexer.Integer, Value: int64(1), Start: tt.position, End: lexer.Position{Offset: 1, Line: 1, Column: 2}},
+				{Kind: lexer.EOF, Start: lexer.Position{Offset: 1, Line: 1, Column: 2}, End: lexer.Position{Offset: 1, Line: 1, Column: 2}},
+			}
+			_, err := New(tokens).Parse()
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok || !strings.Contains(err.Error(), "invalid token source coordinates") ||
+				syntaxErr.Position != tt.position {
+				t.Fatalf("Parse() error = %v, want invalid coordinates at %+v", err, tt.position)
+			}
+		})
+	}
+}
+
 func TestParserValidationHelperContracts(t *testing.T) {
 	t.Run("token stream preflight", func(t *testing.T) {
 		eofAt := func(position lexer.Position) lexer.Token {
