@@ -4772,11 +4772,13 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [ ] 等待 Runner 实际启动；focused/full tests、race、fuzz、100% coverage、vet 均无执行证据，不标记通过。
 
 ## Increment 1106 — 共享 BOS 目标浅层成功、深层重复解析 panic
-- **状态：计划已归档；回归测试待实现**
+- **状态：回归测试已提交；CI 执行待 Runner**
 - [x] 检查现有 BOS panic、共享目标及 Parse 失败缓存测试。
 - [x] 确认浅层解析成功后，深层重复访问同一目标发生 panic 尚无直接覆盖。
 - [x] 增量计划先行归档：`docs/plans/2026-12-20-parser-shared-target-depth-panic-increment-1106.md`。
-- [ ] 在现有 `parser/parser_test.go` 增加回归测试。
-- [ ] 验证 panic 原始值、nil Program、游标/深度边界、错误缓存 identity 和回调次数。
+- [x] 在现有 `parser/parser_test.go` 增加回归测试。
+- [x] 验证 panic 原始值、nil Program、游标/深度边界、错误缓存 identity 和回调次数。
 - [ ] 跟踪 CI 实际日志；无执行证据不标记通过。
-- 不新增测试文件；生产代码仅在发现实际缺陷时修改。
+- 测试提交：`d34b8175da81fabd89e40c5efb8aa80339f9b25a`。
+- 不新增测试文件；未修改生产代码。
+- [ ] 等待实际 Go 测试执行日志；当前不标记通过。
