@@ -36437,3 +36437,77 @@ func TestParseLaterMalformedPayloadPreventsEarlierResolverSideEffects(t *testing
 		})
 	}
 }
+
+
+func TestParseMalformedEOFFramingSuppressesResolverSideEffects(t *testing.T) {
+	const systemNameIndex uint32 = 9127
+	eofPosition := lexer.Position{Offset: 8, Line: 1, Column: 9}
+	encoded := lexer.Token{
+		Kind:  lexer.EncodedName,
+		Value: lexer.EncodedSystemName{Index: systemNameIndex},
+	}
+	resolverCalls := 0
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		resolverCalls++
+		return "resolved", index == systemNameIndex
+	})
+
+	tests := []struct {
+		name        string
+		tail        []lexer.Token
+		wantMessage string
+	}{
+		{
+			name: "duplicate EOF",
+			tail: []lexer.Token{
+				{Kind: lexer.EOF, Start: eofPosition, End: eofPosition},
+				{Kind: lexer.EOF, Start: eofPosition, End: eofPosition},
+			},
+			wantMessage: "tokens found after EOF",
+		},
+		{
+			name: "token after EOF",
+			tail: []lexer.Token{
+				{Kind: lexer.EOF, Start: eofPosition, End: eofPosition},
+				{Kind: lexer.Integer, Value: int64(1), Start: eofPosition, End: eofPosition},
+			},
+			wantMessage: "tokens found after EOF",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			resolverCalls = 0
+			tokens := append([]lexer.Token{encoded}, tt.tail...)
+			p := NewWithSystemNameResolver(tokens, resolver)
+
+			program, err := p.Parse()
+			if program != nil {
+				t.Fatalf("Parse() program = %#v, want nil", program)
+			}
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok {
+				t.Fatalf("Parse() error = %T (%v), want *SyntaxError", err, err)
+			}
+			if syntaxErr.Message != tt.wantMessage {
+				t.Errorf("SyntaxError message = %q, want %q", syntaxErr.Message, tt.wantMessage)
+			}
+			if syntaxErr.Position != eofPosition {
+				t.Errorf("SyntaxError position = %+v, want first EOF position %+v", syntaxErr.Position, eofPosition)
+			}
+			if resolverCalls != 0 {
+				t.Errorf("resolver calls = %d, want 0 before EOF framing validation", resolverCalls)
+			}
+			if p.pos != 0 || p.depth != 0 {
+				t.Errorf("parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
+			}
+			cachedProgram, cachedErr := p.Parse()
+			if cachedProgram != nil || cachedErr != err {
+				t.Errorf("cached Parse() = (%#v, %v), want nil and original error %p", cachedProgram, cachedErr, err)
+			}
+			if resolverCalls != 0 {
+				t.Errorf("resolver calls after cached Parse() = %d, want 0", resolverCalls)
+			}
+		})
+	}
+}
