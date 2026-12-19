@@ -5551,3 +5551,8 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - Added a regression assertion to the existing `lexer/lexer_test.go`; no new test file.
 - Go CI `50545815023` is Pending with zero jobs/artifacts. Local formatting and tests were not run because the container has no repository checkout.
 - Race/Fuzz/Vet and Lexer/Parser 100.0% coverage remain unverified.
+
+## Increment 1174 — CI contract audit
+- Static CI-to-source audit passed: all three configured fuzz target names exist and Go 1.22.x matches the module directive.
+- Lexer and Parser tests remain consolidated into one test file per module.
+- No runtime validation is claimed: Go CI `50545815023` remains Pending with no jobs/artifacts; diagnostic run `50544561171` remains Queued.
