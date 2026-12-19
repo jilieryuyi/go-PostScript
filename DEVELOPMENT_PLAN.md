@@ -2563,3 +2563,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 ### Increment 814 — CI diagnostics
 - Go CI #2657 and Runner Diagnostic #2271 failed; both job step lists were empty and log downloads returned `BlobNotFound`. Root cause unavailable; continue development.
+
+### Increment 815 — promoted decimal integer rounding boundaries
+- [x] Archived plan before implementation: `docs/plans/2026-12-19-parser-promoted-integer-rounding-increment-815.md`.
+- [x] Added `TestLexPromotedDecimalIntegerFloat64RoundingBoundaries` to existing `lexer/lexer_test.go`.
+- [x] Added `TestParsePromotedDecimalIntegerRoundingBoundaries` to existing `parser/parser_test.go`.
+- [x] Covers exact int64 limits, first promoted values, ties-to-even, adjacent representable float64 values, and positive/negative signs.
+- [x] Confirms promoted integer spellings and equivalent scientific-notation reals retain identical float64 bits through Parser AST construction.
+- [ ] Run gofmt, focused tests, `go test ./...`, race, vet, and coverage; not executed in this GitHub-only session.
+- [ ] Check and record CI diagnostics; CI failures do not block development.
+- Implementation complete; runtime validation pending.
