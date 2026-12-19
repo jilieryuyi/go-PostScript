@@ -1641,3 +1641,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Formatting, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet remain unexecuted; no pass is claimed.
 - Plan: `docs/plans/2026-12-19-parser-arbitrary-stream-array-ast-shapes-increment-713.md`.
 - Test commit: `bdcf11e775e6294e6930776667795713391c0413`.
+
+
+## Increment 714 — BOS and homogeneous array AST value fidelity
+- [x] Existing arbitrary-token-stream Fuzz target maps BOS root children to source BinaryObject records.
+- [x] BOS materialized atoms/arrays validate Token kind, Value, node kind, and Executable against source records.
+- [x] Nested BOS array references are recursively validated; cycle-closing references must have no expanded children.
+- [x] HomogeneousNumberArray child Values are checked element-by-element against the source payload.
+- [x] No production changes and no new test file.
+- [ ] Formatting, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet remain unexecuted; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-parser-bos-homogeneous-array-value-fidelity-increment-714.md`.
+- Test commit: `d4fd85125a1411ac840d32fe84be5d604847f791`.
