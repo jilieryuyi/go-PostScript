@@ -972,3 +972,8 @@ undefinedundefinedundefined
 - Both Lexer and Parser coverage remain unverified in this increment. The required 100.0% gates remain intact.
 - Do not treat pending, queued, or cancelled runs as successful validation; resume coverage-driven test development only after real profiles are available.
 
+## Increment 1164 — no new coverage evidence
+- Go CI `50542294870` remains without jobs and has no coverage artifacts; diagnostic job `155952632905` is queued with no steps/logs.
+- No coverage percentage is available for this increment. Both 100.0% statement coverage requirements remain enforced and unverified.
+- Continue coverage-driven work only after obtaining real `lexer.cover` and `parser.cover` profiles.
+
