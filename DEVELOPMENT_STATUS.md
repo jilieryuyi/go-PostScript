@@ -1039,3 +1039,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local formatting, `go test ./lexer`, and `go test ./...` were not executed; no pass is claimed.
 - [x] Go CI run `50441702867` and Runner Diagnostic run `50441702934` failed without step details/log URLs; root cause unknown. CI failure does not block development.
 - Plan: `docs/plans/2026-12-19-lexer-line-ending-positions-increment-650.md`.
+
+## Increment 651 — Binary token truncation and stream continuity
+- [x] Added fixtures for supported binary token encodings 128–146 and 149, including both byte orders and native-real data.
+- [x] Exhaustively truncated each fixture at every non-empty prefix and checked identical first `LexError` values from `All()` and `Next()`.
+- [x] Verified complete binary tokens are immediately followed by integer 42 with exact source offsets.
+- [x] Verified unsupported 147/148 and unassigned 150–159 are rejected explicitly.
+- [x] Tests remain grouped in `lexer/lexer_test.go`; no production changes.
+- [ ] Local formatting, `go test ./lexer`, and `go test ./...` were not executed; no pass is claimed.
+- [x] Go CI run `50441857136` and Runner Diagnostic run `50441857183` failed; step lists empty and log download returned BlobNotFound, root cause unknown. CI failure does not block development.
+- Plan: `docs/plans/2026-12-19-binary-token-boundaries-increment-651.md`.
