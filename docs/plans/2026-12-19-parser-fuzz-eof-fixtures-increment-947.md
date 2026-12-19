@@ -20,8 +20,8 @@ Their shared local token helpers assign an end offset one or two bytes after the
 
 - [x] Identify exact CI diagnostics and affected fuzz token factories.
 - [x] Archive plan before implementation.
-- [ ] Normalize EOF spans in the four targeted helpers.
-- [ ] Update plan/status/log and inspect next CI.
+- [x] Normalized EOF spans in all four targeted fuzz token factories; EOF now uses a zero-width span.
+- [x] Updated development plan/status/log; CI #2889 is queued for the latest code commit.
 
 ## Acceptance
 
