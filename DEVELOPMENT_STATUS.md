@@ -3784,3 +3784,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - CI for test commit `e1d2766c233877bce3b6049ceda3c4bdf6915281`: Go CI #3082 (`50512217213`) is pending with zero jobs allocated; Runner Diagnostic #2696 (`50512217182`) is queued with one queued job and no logs/steps. Combined status has no entries. No executable test output is available; no pass is claimed.
 - Plan: `docs/plans/2026-12-20-parser-empty-comment-only-increment-1018.md`.
 - Test commit: `e1d2766c233877bce3b6049ceda3c4bdf6915281`.
+
+ 
+## Increment 1019 — Composite EOF after trailing comments
+- [x] Extended the existing nested composite EOF diagnostic table with trailing-comment cases across CRLF, CR, and LF.
+- [x] Reused existing assertions for exact error message and EOF source position.
+- [x] No production code change and no new test file.
+- [ ] gofmt, focused/full tests, race, fuzz, Vet, and coverage remain unexecuted; no pass is claimed.
+- [ ] CI for test commit `46682fd3b14a2e267117d14e3d945a61fb610b33` pending inspection.
+- Plan: `docs/plans/2026-12-20-parser-composite-comment-eof-increment-1019.md`.
+- Test commit: `46682fd3b14a2e267117d14e3d945a61fb610b33`.
