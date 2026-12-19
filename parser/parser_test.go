@@ -36542,7 +36542,10 @@ func TestParserInternalEntryPointsRejectNilReceiver(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			var p *Parser
 			node, err := tt.invoke(p)
-			if node != (Node{}) {
+			if node.Kind != AtomNode || node.Token.Kind != lexer.Illegal ||
+				node.Token.Text != "" || node.Token.Value != nil ||
+				node.Token.Start != (lexer.Position{}) || node.Token.End != (lexer.Position{}) ||
+				node.Executable || len(node.Children) != 0 {
 				t.Errorf("internal parser call node = %#v, want zero Node", node)
 			}
 			syntaxErr, ok := err.(*SyntaxError)
