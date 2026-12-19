@@ -2608,3 +2608,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Runtime formatting, focused/full tests, race, vet, and coverage are not executed/unverified; no pass claimed.
 - CI status pending; CI failure does not block independent development.
 - Status: implementation complete; runtime validation pending.
+
+
+## 2026-12-19 — Increment 848: trivia-aware top-level failure atomicity
+- [x] Plan archived before implementation: `docs/plans/2026-12-19-parser-trivia-failure-atomicity-increment-848.md`.
+- [x] Added one grouped public-API integration test to existing `parser/parser_test.go`.
+- [x] Verifies Illegal-token diagnostics remain at the lexer's exact source position after leading/inter-root comments and mixed CRLF/LF, and that completed prefixes are not returned as partial Programs.
+- [ ] Runtime formatting, focused/full tests, race, vet, and coverage remain unexecuted/unverified; no pass claimed.
+- CI outcome pending; CI failure does not block independent development.
+- Status: implementation complete; runtime validation pending.
