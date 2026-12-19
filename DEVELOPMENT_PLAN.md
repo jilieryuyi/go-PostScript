@@ -982,6 +982,6 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Added `TestOperatorRegistryConcurrentStressAndCallbackErrorIsolation` to existing `vm/vm_test.go`.
 - [x] 16 concurrent workers each registered two distinct operators while calling `Has`/`Names` and dispatching both callbacks for 24 iterations.
 - [x] Verified callback error identity via `errors.Is`, one execution step per error, subsequent success on the same context, and final sorted enumeration of all 32 registrations.
-- [ ] GitHub Actions runs `50435922025` (Go CI) and `50435921964` (Runner Diagnostic) were queued at archive time. Local `gofmt`, `go test ./vm`, and `go test ./...` were not executed through this GitHub connection; no test pass is claimed.
+- [ ] GitHub Actions runs `50435922025` (Go CI) and `50435921964` (Runner Diagnostic) completed with failure; their summaries provide no actionable root cause. Local `gofmt`, `go test ./vm`, and `go test ./...` were not executed through this GitHub connection; no test pass is claimed. CI failure does not block subsequent development.
 - Plan archive: `docs/plans/2026-12-19-vm-registry-stress-increment-612.md`.
 - Test commit: `eddeaea1b851596573aaa035e1e58e1e16c8dc47`.
