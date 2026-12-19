@@ -2,7 +2,7 @@
 
 - Date: 2026-12-19
 - Branch: main
-- Status: Implemented; validation pending
+- Status: Implemented; CI queued, local validation unavailable
 - Module: lexer
 - Scope: specify BOS header/payload truncation positions, declared-size boundary errors, and incremental recovery.
 - Test placement: extend lexer/lexer_test.go; no new test file.
