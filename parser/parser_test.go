@@ -19287,12 +19287,15 @@ func TestRepeatedCompositeFailuresDoNotContaminateLaterParsing(t *testing.T) {
 		{Kind: lexer.DictionaryStart},
 		{Kind: lexer.ProcedureEnd}, // mismatches dictionary
 		{Kind: lexer.DictionaryEnd},
+		{Kind: lexer.ArrayStart},
+		{Kind: lexer.DictionaryEnd}, // mismatches array immediately after malformed dictionary
+		{Kind: lexer.ArrayEnd},
+		{Kind: lexer.ProcedureStart},
+		{Kind: lexer.ArrayEnd}, // mismatches procedure, still in consecutive failure run
+		{Kind: lexer.ProcedureEnd},
 		{Kind: lexer.ProcedureStart},
 		{Kind: lexer.Integer, Value: int64(2)},
 		{Kind: lexer.ProcedureEnd},
-		{Kind: lexer.ArrayStart},
-		{Kind: lexer.DictionaryEnd}, // mismatches array
-		{Kind: lexer.ArrayEnd},
 		{Kind: lexer.DictionaryStart},
 		{Kind: lexer.Integer, Value: int64(3)},
 		{Kind: lexer.DictionaryEnd},
@@ -19360,11 +19363,14 @@ func TestRepeatedCompositeFailuresDoNotContaminateLaterParsing(t *testing.T) {
 	assertFailure(3, lexer.ProcedureEnd)
 	p.pos = 6 // caller skips the malformed dictionary range
 
-	assertSuccess(ProcedureNode, int64(2), 9)
-	assertFailure(9, lexer.DictionaryEnd)
-	p.pos = 12 // caller skips the malformed array range
+	assertFailure(6, lexer.DictionaryEnd)
+	p.pos = 9 // caller skips the malformed array range
 
-	assertSuccess(DictionaryNode, int64(3), 15)
+	assertFailure(9, lexer.ArrayEnd)
+	p.pos = 12 // caller skips the malformed procedure range
+
+	assertSuccess(ProcedureNode, int64(2), 15)
+	assertSuccess(DictionaryNode, int64(3), 18)
 	if current, ok := p.current(); !ok || current.Kind != lexer.EOF {
 		t.Fatalf("final current token = %#v, %v; want EOF", current, ok)
 	}
