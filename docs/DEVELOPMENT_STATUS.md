@@ -6068,3 +6068,4 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] No production change; tests remain grouped in `vm/vm_test.go`.
 - [ ] Local gofmt, `go test ./vm`, and `go test ./...` remain unexecuted; no test pass is claimed.
 - [ ] CI result pending.
+- Increment 520 CI: Runner Diagnostic Run 50415705399 and Go CI Run 50415705381 failed; job steps were unavailable (`steps=null`) and log downloads returned `BlobNotFound`. Root cause unknown; local tests were not run.
