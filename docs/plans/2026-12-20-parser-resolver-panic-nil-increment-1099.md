@@ -13,11 +13,15 @@ Lock down the resolver panic-containment contract for an explicit `panic(nil)` i
 - [x] Inspect `resolveSystemName`, module Go version, and existing resolver panic/cache tests.
 - [x] Confirm the new case is distinct from existing panic-value and concurrent single-flight coverage.
 - [x] Archive this plan before changing tests.
-- [ ] Add grouped subtests in `parser/parser_test.go` for ASCII and BOS encoded-name resolver paths using `panic(nil)`.
-- [ ] Assert nil Program, non-nil `*ResolverPanicError`, non-nil recovered Value, stable cached error identity, exactly one Resolver call, and restored Parser cursor/depth.
-- [ ] Keep all related tests in the existing Parser test file; do not create a new test file.
+- [x] Add grouped subtests in `parser/parser_test.go` for ASCII and BOS encoded-name resolver paths using `panic(nil)`.
+- [x] Assert nil Program, non-nil `*ResolverPanicError`, non-nil recovered Value, stable cached error identity, exactly one Resolver call, and restored Parser cursor/depth.
+- [x] Keep all related tests in the existing Parser test file; do not create a new test file.
 - [ ] Inspect fresh Go CI and Runner Diagnostic runs; investigate logs if jobs start.
 - [ ] Do not mark tests passed unless actual execution logs confirm success.
+
+## Implementation state
+- Test commit: `96c45aaecdc66deb21335b7f0c043e1944923fea`.
+- The new regression is grouped in `parser/parser_test.go`; no production code or new test file was added.
 
 ## Validation state
 - Branch: `main`.
