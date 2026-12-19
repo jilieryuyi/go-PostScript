@@ -5167,3 +5167,16 @@
 - Go CI Run 50419610852 and Runner Diagnostic Run 50419610853 both failed; jobs exposed empty step lists, so root cause remains unavailable. CI failure does not block further development.
 - Plan: docs/plans/2026-12-19-dictionary-stack-lookup-barriers-increment-533.md.
 - Test commit: f14146859cbcbdb2518d8bfec0a9ce5cc7f034c3.
+
+
+## 2026-12-19 — Increment 534: dictionary put capacity and replacement atomicity
+- Added TestDictionaryPutCapacityReplacementAndFailureAreAtomic to existing vm/vm_test.go.
+- Verified full dictionaries permit replacement of existing keys without changing insertion order or length.
+- Verified insertion of a new key at capacity fails atomically, preserving operands and all dictionary entries/order.
+- Verified an existing-key replacement still succeeds after the failed insertion.
+- Reused existing tests for store capacity failure, where result overflow, and load lookup failure.
+- No production changes and no new test files.
+- Local gofmt and Go tests were not executed through this environment; no pass is claimed.
+- CI runs 50419882499 (Go CI) and 50419882509 (Runner Diagnostic) were queued at last check.
+- Plan: docs/plans/2026-12-19-dictionary-put-capacity-atomicity-increment-534.md.
+- Test commit: ec878ded66dbcb1077a515ab747f7c2782e0b3f7.
