@@ -6135,3 +6135,13 @@
 - Test commit: `78935160c1ca424e4155d3544ba593a5a70019fd`.
 
 - Increment 675 CI for test commit `78935160c1ca424e4155d3544ba593a5a70019fd`: Go CI run 50445621976 and Runner Diagnostic run 50445622002 failed with empty job step lists; cause unconfirmed. Local formatting/tests/fuzz/race/coverage remain unexecuted.
+
+
+## 2026-12-19 — Shared cyclic BOS depth-failure isolation fuzz increment 676
+- [x] Added bounded `FuzzBinaryObjectNodeSharedCycleDepthIsolation` in `parser/parser_test.go`.
+- [x] Varies maximum depth, caller path sentinel, source positions, and deep/shallow traversal order for roots converging on one cyclic BOS subgraph.
+- [x] Checks stable depth errors, finite cycle expansion, failure cleanup, and retry isolation.
+- [x] Static review corrected cycle-shape assertion depth; no production changes or additional test files.
+- [ ] Local gofmt, `go test ./parser`, `go test ./...`, active fuzzing, race testing, and coverage have not been executed; no pass or coverage result is claimed.
+- Plan: `docs/plans/2026-12-19-shared-cyclic-bos-depth-isolation-fuzz-increment-676.md`.
+- Test commits: `456a19d4dc3ffb07480695eda3eaa31c8ca0555c`, `b7d111a6cc73c650d158c4bddc8ec2934e701ec4`.
