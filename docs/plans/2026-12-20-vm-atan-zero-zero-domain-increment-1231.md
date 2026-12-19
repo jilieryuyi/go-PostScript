@@ -15,10 +15,11 @@ Make `atan` reject the undefined input pair `0 0`, matching Adobe PostScript Lan
 
 ## Validation
 - [x] Source and tests committed directly to `main`.
+- [x] Expanded all compact inline test conditionals identified during gofmt audit in the shared `vm/vm_test.go` file (commit `61e696f7cefe4db296aedb2dcd461cc6a50da0d2`).
 - [ ] Verify gofmt, full tests, exact Lexer/Parser 100.0% statement coverage, race, fuzz targets, and vet through CI.
 
 ## CI context
 CI #3335 was superseded by subsequent commits before execution. Latest run is being reconciled against the current main source SHA; no runtime validation is inferred.
 
 ## Status
-Implementation and grouped regression tests are committed; CI validation remains pending.
+Implementation and grouped regression tests are committed. CI #3338 is queued for current source; no test-pass claim is made.
