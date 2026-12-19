@@ -2752,3 +2752,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Checked push workflow runs for test commit `2e463f7`; no runs were returned.
 - Implementation complete; runtime validation pending.
 
+
+
+### Increment 832 — empty-name boundaries and nested malformed-name propagation
+- [x] Archived the plan before implementation: `docs/plans/2026-12-19-parser-empty-name-boundaries-increment-832.md`.
+- [x] Added `TestParseEmptyNameBoundariesAcrossDelimitersAndComments` to existing `parser/parser_test.go`; covers empty literal/immediately-evaluated names, delimiter adjacency, comment/newline skipping, token order, and nested AST shape.
+- [x] Added `TestParseMalformedEscapedNamesPreserveNestedContextErrorPosition`; covers malformed escaped names in array, dictionary, and procedure-in-array contexts with exact `*lexer.LexError` positions.
+- [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage not executed; no pass or coverage percentage claimed.
+- [x] Checked push workflow runs for test commit `a17ba7a`; no runs were returned.
+- Implementation complete; runtime validation pending.
