@@ -6325,3 +6325,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] CI checked after test commit: no workflow runs were visible; commit status `pending`, `total_count=0`.
 - Plan: `docs/plans/2026-12-19-vm-stop-preserves-outer-loop-across-repeat-and-inner-loop-increment-590.md`.
 - Test commit: `df0b4852abac7278b85a3e247669081d9a3a1ede`.
+
+## Increment 591 — independently catch successive stops in nested Stopped scopes
+- [x] Reviewed existing nested Stopped tests and identified the missing successive-stop case.
+- [x] Added `TestNestedStoppedScopesIndependentlyCatchSuccessiveStops` to existing `vm/vm_test.go`.
+- [x] Verified inner Stopped catches the first stop and returns `true`; outer Stopped resumes, performs its own continuation, then catches a second stop and independently returns `true`.
+- [x] Verified work after each respective stop is discarded, pre-stop side effects remain, post-outer-stop top-level execution resumes, operand order is preserved, and execution stack is empty.
+- [x] No production changes; no extra test file.
+- [ ] Local gofmt and Go tests were not executed; no test pass is claimed.
+- [x] CI checked after test commit: no workflow runs were visible; commit status `pending`, `total_count=0`.
+- Plan: `docs/plans/2026-12-19-vm-nested-stopped-independent-stop-handling-increment-591.md`.
+- Test commit: `890055978729510afc14d913d99c294f2e99e2ed`.
