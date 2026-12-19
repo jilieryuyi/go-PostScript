@@ -16643,3 +16643,70 @@ func TestExecuteDictionaryScopeRollbackPreservesDictionaryContents(t *testing.T)
 		t.Fatalf("dictionary content after scope rollback = %#v, found %v, err %v", got, found, lookupErr)
 	}
 }
+
+func TestInitializeDictionariesRejectsInsufficientCapacityAtomically(t *testing.T) {
+	context, err := NewExecutionContext(4, 1, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry := NewStandardOperatorRegistry()
+	err = context.InitializeDictionaries(registry)
+	if err == nil || !strings.Contains(err.Error(), "cannot hold systemdict and userdict") {
+		t.Fatalf("InitializeDictionaries error = %v, want insufficient-capacity error", err)
+	}
+	if context.DictionaryStack.Len() != 0 || context.SystemDictionary != nil || context.UserDictionary != nil {
+		t.Fatal("failed initialization left a partial permanent dictionary state")
+	}
+}
+
+func TestInitializeDictionariesRejectsNonEmptyStackWithoutMutation(t *testing.T) {
+	context, err := NewExecutionContext(4, 4, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	existing, err := object.NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.DictionaryStack.Push(existing); err != nil {
+		t.Fatal(err)
+	}
+	err = context.InitializeDictionaries(NewStandardOperatorRegistry())
+	if err == nil || !strings.Contains(err.Error(), "non-empty dictionary stack") {
+		t.Fatalf("InitializeDictionaries error = %v, want non-empty-stack error", err)
+	}
+	if context.DictionaryStack.Len() != 1 || context.DictionaryStack.values[0] != existing {
+		t.Fatal("failed initialization changed caller-provided dictionary stack")
+	}
+	if context.SystemDictionary != nil || context.UserDictionary != nil {
+		t.Fatal("failed initialization assigned permanent dictionary metadata")
+	}
+}
+
+func TestInitializeDictionariesUsesRegistrySnapshot(t *testing.T) {
+	registry := NewOperatorRegistry()
+	if err := registry.Register("increment-569-before-init", func(*ExecutionContext) error { return nil }); err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(4, 4, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.InitializeDictionaries(registry); err != nil {
+		t.Fatal(err)
+	}
+	beforeKey := object.Object{Kind: object.LiteralNameKind, Value: "increment-569-before-init"}
+	if value, found, err := context.SystemDictionary.Get(beforeKey); err != nil || !found || value.Kind != object.OperatorKind {
+		t.Fatalf("pre-initialization operator entry = %#v, found %v, err %v", value, found, err)
+	}
+	if err := registry.Register("increment-569-after-init", func(*ExecutionContext) error { return nil }); err != nil {
+		t.Fatal(err)
+	}
+	afterKey := object.Object{Kind: object.LiteralNameKind, Value: "increment-569-after-init"}
+	if _, found, err := context.SystemDictionary.Get(afterKey); err != nil || found {
+		t.Fatalf("post-initialization operator unexpectedly appeared in systemdict: found %v, err %v", found, err)
+	}
+	if !registry.Has("increment-569-after-init") {
+		t.Fatal("registry did not retain operator registered after dictionary initialization")
+	}
+}
