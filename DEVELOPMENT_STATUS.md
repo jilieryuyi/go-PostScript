@@ -755,3 +755,15 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] CI checked for test commit `7b790541f433424a8853a5a64750a7fcc1360024`: Go CI run `50433345414` failed and Runner Diagnostic run `50433345357` failed. Job-level diagnostics/logs have not been retrieved; root cause remains unknown. CI failure is recorded and does not block the next independent increment.
 - Plan archive: `docs/plans/2026-12-19-vm-mixed-repeat-stopped-loop-exhaustion-increment-599.md`.
 - Test commit: `7b790541f433424a8853a5a64750a7fcc1360024`.
+
+
+## Increment 600 — VM control-flow lifecycle integration
+- [x] Added `TestRepeatNormalCompletionAllowsInterpreterReuse` to existing `vm/vm_test.go`; no additional test file.
+- [x] Normal finite Repeat completes two accumulator updates; final value is exactly 2 with no extra control-flow result.
+- [x] Verified private execution storage is cleared after normal completion.
+- [x] Reused the same Interpreter and ExecutionContext for a second Execute; value 99 is appended above the preserved 2.
+- [x] Verified cumulative steps advance within budget and caller execution-stack identity/sentinel survive both executions.
+- [ ] Local `gofmt`, `go test ./vm`, and `go test ./...` have not been executed through this GitHub connection; no test pass is claimed.
+- [ ] CI status pending verification.
+- Plan archive: `docs/plans/2026-12-19-vm-control-flow-lifecycle-integration-increment-600.md`.
+- Test commit: `b279bda36dfef4c7b08c6f805345b45babb26a77`.
