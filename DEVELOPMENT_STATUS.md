@@ -4995,3 +4995,15 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] 无生产代码修改；测试提交 `9fab21a1e8793362d95c3638e6e3c8bc455428b0`。
 - [ ] 执行 gofmt、`go test ./parser`、`go test ./...`；暂无执行结果，不宣称通过。
 - [ ] 检查本批 Go CI / Runner Diagnostic jobs 和日志。
+
+
+## Increment 1122 — Token 与 BOS 对象表跨根重叠 byte 视图
+- **状态：回归测试已提交；CI/执行验证待完成**
+- [x] 先归档计划：`docs/plans/2026-12-20-parser-cross-root-overlapping-byte-views-increment-1122.md`。
+- [x] 在现有 `parser/parser_test.go` 增加 `TestNewPreservesOverlappingByteViewsAcrossTokenAndBOSRoots`，没有新增测试文件。
+- [x] 同一调用方 byte backing 的两个不同偏移、长度和容量视图，分别经普通 Token 与 BOS 对象表进入快照。
+- [x] 验证快照 len/cap、跨根重叠字节地址 identity、完整容量内容及调用方 backing 隔离。
+- [x] 验证调用方修改不污染快照；通过 BOS 快照修改重叠字节能被普通 Token 快照观察到，且不污染调用方数据。
+- [x] 无生产代码修改；测试提交 `fb569125b3659d829d4f33f70ac83eb2b131c990`。
+- [ ] 执行 gofmt、`go test ./parser`、`go test ./...`；暂无执行结果，不宣称通过。
+- [ ] 检查本批 Go CI / Runner Diagnostic jobs 和日志。
