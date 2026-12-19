@@ -5287,10 +5287,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 
 ### Increment 646 — BOS declared-size and token-boundary matrix
 
-- [ ] Cover BOS token encodings 128–131 with normal and extended headers.
-- [ ] Verify declared total size consumes exactly the sequence payload and leaves trailing PostScript source untouched.
-- [ ] Assert sequence TotalSize, lexer cursor, next-token start, and EOF position.
-- [ ] Cover exact minimum one-record sizes and truncated declared payload cases.
-- [ ] Extend `lexer/lexer_test.go`; no new test file.
-- [ ] Run gofmt and Go tests when a runner is available; report unexecuted checks honestly.
-- [ ] Archive implementation and CI evidence.
+- [x] Added `TestLexBinaryObjectSequenceDeclaredSizeTokenBoundaries`: four BOS encodings × normal/extended headers (8 combinations), each with the exact minimum one-record sequence and trailing name token.
+- [x] Verified decoded `TotalSize`, cursor at declared end, trailing Name token start at declared end, and EOF at source end.
+- [x] Added `TestLexBinaryObjectSequenceDeclaredSizeTruncatedPayloadCursor`: all eight encoding/header combinations with one byte missing from the declared payload.
+- [x] Verified truncated payload diagnostics, BOS-start error Position, and cursor after the complete header.
+- [x] Extended existing `lexer/lexer_test.go`; no new test file or production changes.
+- [ ] Local gofmt, `go test ./lexer`, and `go test ./...` were not executed; no pass is claimed.
+- [x] CI lookup returned no push workflow runs or status checks.
+- [x] Archived result in plan, status, and log.
+- Test commit: `6d53d1291a5f24825778fb7993281791c727def6`.
