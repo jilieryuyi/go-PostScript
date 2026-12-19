@@ -4427,20 +4427,20 @@ func TestDictionaryDeleteCompactsEntriesAndClearsVacatedSlots(t *testing.T) {
 	if len(entries) != 3 || entries[0].Key.Value != "first" || entries[1].Key.Value != "third" || entries[2].Key.Value != "last" {
 		t.Fatalf("entries after middle delete = %#v", entries)
 	}
-	if got := dictionary.entries[len(dictionary.entries)]; !reflect.DeepEqual(got, Entry{}) {
+	if got := dictionary.entries[:cap(dictionary.entries)][len(dictionary.entries)]; !reflect.DeepEqual(got, Entry{}) {
 		t.Fatalf("vacated middle-delete slot = %#v, want zero Entry", got)
 	}
 
 	if _, found, err := dictionary.Delete(firstKey); err != nil || !found {
 		t.Fatalf("Delete first: found=%v err=%v", found, err)
 	}
-	if got := dictionary.entries[len(dictionary.entries)]; !reflect.DeepEqual(got, Entry{}) {
+	if got := dictionary.entries[:cap(dictionary.entries)][len(dictionary.entries)]; !reflect.DeepEqual(got, Entry{}) {
 		t.Fatalf("vacated first-delete slot = %#v, want zero Entry", got)
 	}
 	if _, found, err := dictionary.Delete(lastKey); err != nil || !found {
 		t.Fatalf("Delete last: found=%v err=%v", found, err)
 	}
-	if got := dictionary.entries[len(dictionary.entries)]; !reflect.DeepEqual(got, Entry{}) {
+	if got := dictionary.entries[:cap(dictionary.entries)][len(dictionary.entries)]; !reflect.DeepEqual(got, Entry{}) {
 		t.Fatalf("vacated last-delete slot = %#v, want zero Entry", got)
 	}
 
@@ -4452,7 +4452,7 @@ func TestDictionaryDeleteCompactsEntriesAndClearsVacatedSlots(t *testing.T) {
 	if len(entries) != 2 || entries[0].Key.Value != "third" || entries[1].Key.Value != "middle" {
 		t.Fatalf("entries after reinsertion = %#v, want third then middle", entries)
 	}
-	if got := dictionary.entries[len(dictionary.entries)]; !reflect.DeepEqual(got, Entry{}) {
+	if got := dictionary.entries[:cap(dictionary.entries)][len(dictionary.entries)]; !reflect.DeepEqual(got, Entry{}) {
 		t.Fatalf("vacated slot after reinsertion = %#v, want zero Entry", got)
 	}
 }
