@@ -226,6 +226,8 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 	previousExecutionStack := context.ExecutionStack
 	systemDictionary := context.SystemDictionary
 	userDictionary := context.UserDictionary
+	executionBudget := context.budget
+	stepsAtEntry := context.steps
 	dictionariesAtEntry := append([]*object.Dictionary(nil), dictionaryStack.values...)
 	defer func() {
 		integrityChanged := false
@@ -249,6 +251,18 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 			context.UserDictionary = userDictionary
 			integrityChanged = true
 		}
+		if context.budget != executionBudget {
+			context.budget = executionBudget
+			integrityChanged = true
+		}
+		if context.steps < stepsAtEntry {
+			context.steps = stepsAtEntry
+			integrityChanged = true
+		}
+		if context.steps > executionBudget {
+			context.steps = executionBudget
+			integrityChanged = true
+		}
 		// Treat integrity failures discovered during deferred cleanup exactly
 		// like errors returned by the execution loop: the dictionary stack must
 		// be restored before Execute returns.
@@ -262,6 +276,34 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 	}()
 
 	context.ExecutionStack = i.ExecutionStack
+	executeOperator := func(name string) error {
+		stepsBefore := context.steps
+		err := i.Operators.Execute(name, context)
+		integrityChanged := false
+		if context.budget != executionBudget {
+			context.budget = executionBudget
+			integrityChanged = true
+		}
+		minimumSteps := stepsBefore
+		if stepsBefore < executionBudget {
+			minimumSteps++
+		}
+		if context.steps < minimumSteps {
+			context.steps = minimumSteps
+			integrityChanged = true
+		}
+		if context.steps > executionBudget {
+			context.steps = executionBudget
+			integrityChanged = true
+		}
+		if integrityChanged {
+			return fmt.Errorf("vm: operator modified execution budget state")
+		}
+		if err != nil {
+			return fmt.Errorf("vm: operator %s: %w", name, err)
+		}
+		return nil
+	}
 	if err := pushExecutionObjects(i.ExecutionStack, program.Objects); err != nil {
 		return err
 	}
@@ -295,7 +337,7 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		if current.Kind == object.OperatorKind {
 			name, ok := current.Value.(string)
 			if !ok { return fmt.Errorf("vm: operator object has malformed payload %T", current.Value) }
-			if err := i.Operators.Execute(name, i.Context); err != nil { return fmt.Errorf("vm: operator %s: %w", name, err) }
+			if err := executeOperator(name); err != nil { return err }
 			continue
 		}
 		if current.Kind == object.NameKind && current.Executable {
@@ -310,9 +352,7 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 				if resolved.Kind == object.OperatorKind {
 					operatorName, ok := resolved.Value.(string)
 					if !ok { return fmt.Errorf("vm: malformed operator object payload %T", resolved.Value) }
-					if err := i.Operators.Execute(operatorName, i.Context); err != nil {
-						return fmt.Errorf("vm: operator %s: %w", operatorName, err)
-					}
+					if err := executeOperator(operatorName); err != nil { return err }
 					continue
 				}
 				if err := i.Context.Tick(); err != nil { return err }
@@ -320,7 +360,7 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 				continue
 			}
 			if i.Operators.Has(name) {
-				if err := i.Operators.Execute(name, i.Context); err != nil { return fmt.Errorf("vm: operator %s: %w", name, err) }
+				if err := executeOperator(name); err != nil { return err }
 				continue
 			}
 			return fmt.Errorf("%w: %s", ErrUndefinedName, name)

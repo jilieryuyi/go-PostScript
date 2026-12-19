@@ -15688,3 +15688,60 @@ func TestExecuteRestoresPermanentDictionaryMetadataAfterOperatorMutation(t *test
 		t.Fatal("permanent dictionary metadata changed during interpreter reuse")
 	}
 }
+
+// TestExecuteRejectsOperatorMutationOfExecutionBudgetState verifies that an
+// operator callback cannot increase the budget or erase already-accounted work.
+func TestExecuteRejectsOperatorMutationOfExecutionBudgetState(t *testing.T) {
+	const budget = uint64(12)
+	context, err := NewExecutionContext(8, 4, budget)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry := NewOperatorRegistry()
+	if err := registry.Register("increment-555-tamper-budget", func(context *ExecutionContext) error {
+		context.budget = 1000
+		context.steps = 0
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "increment-555-tamper-budget"},
+		{Kind: object.IntegerKind, Value: int64(555)},
+	}})
+	if err == nil || err.Error() != "vm: operator modified execution budget state" {
+		t.Fatalf("Execute error = %v, want execution-budget integrity error", err)
+	}
+	if context.budget != budget {
+		t.Fatalf("execution budget after callback = %d, want %d", context.budget, budget)
+	}
+	if context.steps != 1 {
+		t.Fatalf("execution steps after callback = %d, want accounted dispatch step 1", context.steps)
+	}
+	if context.RemainingBudget() != budget-1 {
+		t.Fatalf("remaining budget = %d, want %d", context.RemainingBudget(), budget-1)
+	}
+	if context.OperandStack.Len() != 0 {
+		t.Fatalf("operand stack depth after budget mutation = %d, want 0", context.OperandStack.Len())
+	}
+	if interpreter.ExecutionStack.Len() != 0 {
+		t.Fatalf("execution stack after budget mutation = %d, want 0", interpreter.ExecutionStack.Len())
+	}
+
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(556)},
+	}}); err != nil {
+		t.Fatalf("reuse interpreter after budget mutation: %v", err)
+	}
+	if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(556) {
+		t.Fatalf("reused interpreter result = %#v, %v; want 556", got, err)
+	}
+	if context.budget != budget || context.steps != 2 {
+		t.Fatalf("budget accounting after reuse = budget %d, steps %d; want %d, 2", context.budget, context.steps, budget)
+	}
+}
