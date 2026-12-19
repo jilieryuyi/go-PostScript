@@ -6601,3 +6601,19 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Go CI run `50439542689` was found queued; job `155632236303` was queued with `steps=null` and no logs at inspection. No CI pass/failure is claimed.
 - Plan: `docs/plans/2026-12-19-bos-extended-header-crlf-increment-638.md`.
 - Test commit: `0494ec3b964d449288aedcacd8abd1879ba386be`.
+
+
+## Increment 639 — extended BOS count and size endianness boundaries
+- [x] Expanded the existing `TestLexBinaryObjectSequenceExtendedHeaderTopLevelCountBoundaries` in `lexer/lexer_test.go`; no new test file or production code change.
+- [x] Covered counts 1, 255, 256, and 65535 across all four BOS encodings.
+- [x] Asserted token type, top-level count, object count, first/last integer values, total size, BOS end offset, and EOF offset.
+- [x] Encoded both 16-bit count and 32-bit total-size fields with the selected byte order.
+- [ ] Local gofmt, `go test ./lexer`, and `go test ./...` were not executed; no test pass is claimed.
+- [x] CI lookup for test commit `41df71973872e31cffbb94f83bc814e02760a323` returned no push workflow runs or status checks.
+- Plan: `docs/plans/2026-12-19-bos-extended-count-endian-boundaries-increment-639.md`.
+- Test commit: `41df71973872e31cffbb94f83bc814e02760a323`.
+
+## Test-source correction follow-up
+- [x] Corrected six CR and six LF rune literals in the Increment 636/638 additions; static source audit confirms no doubled-backslash CR/LF rune literals remain.
+- [ ] The corrected test file has not been compiled or run locally; no syntax/test pass is claimed.
+- Fix commit: `b02623341d87fc96d987d94943f952e2ca97f30d`.
