@@ -1874,3 +1874,11 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Review CI independently.
 
 - Increment 746 CI: Runner Diagnostic #2182 and Go CI #2568 failed for benchmark commit 25cd994. Both jobs exposed empty step lists and null log URLs; log downloads returned BlobNotFound (404); root cause unknown. No local benchmark or Go validation is claimed.
+
+## 2026-12-19 — Increment 747: copy only uncovered tails when merging clone regions
+- [x] Optimized []any, []byte, and []lexer.BinaryObject region merges to avoid copying views fully contained in an existing union.
+- [x] For extending views, copy the existing merged prefix and only the newly uncovered suffix.
+- [x] Existing regression tests cover overlapping and transitive regions, adjacency, cycles, and identity; no extra test file was created.
+- [x] Production change committed directly to main.
+- [ ] gofmt, compilation, tests, race, vet, and benchmark execution not performed; no passing result or measured speedup is claimed.
+- [ ] Review CI independently.
