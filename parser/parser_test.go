@@ -27,6 +27,61 @@ func parseSource(t *testing.T, source string) *Program {
 	return program
 }
 
+func TestParserParseMemoizesSequentialSuccessAndFailure(t *testing.T) {
+	successTokens, err := lexer.New([]byte("17 /cached { add }")).All()
+	if err != nil {
+		t.Fatal(err)
+	}
+	successParser := New(successTokens)
+	firstProgram, firstErr := successParser.Parse()
+	if firstErr != nil {
+		t.Fatalf("first successful Parse() error = %v", firstErr)
+	}
+	if firstProgram == nil || len(firstProgram.Nodes) != 3 {
+		t.Fatalf("first successful Parse() program = %#v, want three nodes", firstProgram)
+	}
+	firstPosition := successParser.pos
+	secondProgram, secondErr := successParser.Parse()
+	if secondErr != nil {
+		t.Fatalf("second successful Parse() error = %v", secondErr)
+	}
+	if secondProgram != firstProgram {
+		t.Fatalf("repeated Parse() returned a different Program pointer: first %p, second %p", firstProgram, secondProgram)
+	}
+	if len(secondProgram.Nodes) != 3 || successParser.pos != firstPosition {
+		t.Fatalf("repeated Parse() changed cached result/state: nodes %d, parser position %d; want 3 nodes and position %d", len(secondProgram.Nodes), successParser.pos, firstPosition)
+	}
+
+	failureTokens, err := lexer.New([]byte("[1 2")).All()
+	if err != nil {
+		t.Fatal(err)
+	}
+	failureParser := New(failureTokens)
+	firstProgram, firstErr = failureParser.Parse()
+	if firstProgram != nil {
+		t.Fatalf("failed Parse() returned partial Program %#v, want nil", firstProgram)
+	}
+	firstSyntaxErr, ok := firstErr.(*SyntaxError)
+	if !ok {
+		t.Fatalf("first failed Parse() error = %#v, want *SyntaxError", firstErr)
+	}
+	firstFailurePosition := failureParser.pos
+	secondProgram, secondErr = failureParser.Parse()
+	if secondProgram != nil {
+		t.Fatalf("repeated failed Parse() returned Program %#v, want nil", secondProgram)
+	}
+	if secondErr != firstErr {
+		t.Fatalf("repeated Parse() returned a different cached error: first %p, second %p", firstSyntaxErr, secondErr)
+	}
+	secondSyntaxErr, ok := secondErr.(*SyntaxError)
+	if !ok || secondSyntaxErr.Message != firstSyntaxErr.Message || secondSyntaxErr.Position != firstSyntaxErr.Position {
+		t.Fatalf("cached syntax error changed: first %#v, second %#v", firstSyntaxErr, secondSyntaxErr)
+	}
+	if failureParser.pos != firstFailurePosition {
+		t.Fatalf("repeated failed Parse() changed parser position from %d to %d", firstFailurePosition, failureParser.pos)
+	}
+}
+
 func TestParseTopLevelAndComposites(t *testing.T) {
 	program := parseSource(t, "10 /x [1 2] { add } << /a 1 /b [2] >>")
 	if len(program.Nodes) != 5 {
