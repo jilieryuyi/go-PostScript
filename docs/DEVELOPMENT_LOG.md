@@ -7676,3 +7676,6 @@ Commits: `169c8ee`, `9dd4329`, `4c39b89`, `307a133`, `65aa70d`. Fresh CI pending
 Reviewed the Parser BOS preflight/materialization flow. Structural preflight traverses only declared roots and recursively reachable records, shares the node budget across roots, and does not invoke the system-name resolver. Existing tests already reject malformed reachable later roots before resolver side effects and ignore unreachable malformed payloads. Extended the existing `TestParseBinaryObjectSequenceIgnoresUnreachableRecordsDuringPreflight` table with an unreachable unsupported Type 99 tail record. The change stays in `parser/parser_test.go`; no new test file. Commit: `842cb79e812e9bd0f219d497c8a9ed0af2001e72`.
 
 The push-workflow query and combined-status query returned no checks for this commit at inspection time. No local Go execution is available here; test, formatting, race, fuzz, Vet, and coverage results remain unverified. Source-span audit remains open.
+
+
+Increment 981 CI update: test commit `842cb79e812e9bd0f219d497c8a9ed0af2001e72` triggered Go CI #3010 (Run `50502548361`) and Runner Diagnostic #2624 (Run `50502548346`). Both jobs were queued with no step summaries or logs at last inspection. Earlier Runner Diagnostic #2620 remains queued; Go CI #3006 is cancelled. No validation pass is claimed. Plan updated with these run IDs.
