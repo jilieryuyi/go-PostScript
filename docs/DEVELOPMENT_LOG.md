@@ -6111,3 +6111,13 @@
 - Test commit: `41f550a50d0247b1d5a2c00820a8b20ad074c312`.
 
 - Increment 673 CI for test commit `41f550a50d0247b1d5a2c00820a8b20ad074c312`: Go CI run 50445349174 and Runner Diagnostic run 50445349202 failed with empty job step lists; cause unconfirmed. Local formatting/tests/fuzz/race/coverage remain unexecuted.
+
+
+## 2026-12-19 — Cross-token overlapping payload view fuzz increment 674
+- [x] Added bounded `FuzzParserCrossTokenOverlappingPayloadViews` in `parser/parser_test.go`.
+- [x] Fuzzes slice backing length, left start, overlap index, right end, and forward/reverse token root ordering for overlapping `[]any` and nested `[]byte` views.
+- [x] Confirms expected shared snapshot addresses, mutation visibility across overlapping views, and caller-storage isolation.
+- [x] No production changes and no additional test files.
+- [ ] Local gofmt, `go test ./parser`, `go test ./...`, active fuzzing, race testing, and coverage have not been executed; no pass or coverage result is claimed.
+- Plan: `docs/plans/2026-12-19-cross-token-overlapping-view-fuzz-increment-674.md`.
+- Test commit: `74855a1f00f5df9f3f00d2a1e26bb761d1200cb5`.
