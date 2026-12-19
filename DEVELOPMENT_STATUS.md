@@ -4675,3 +4675,13 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - Runner Diagnostic #2821：run `50529659745`，validation job `155913067329` queued，尚无执行步骤/日志。
 - Go CI #3206 因后续 Go 测试提交而 cancelled，不代表测试失败。
 - [ ] 等待 Runner 实际启动；focused/full tests、race、fuzz、100% coverage、vet 均尚无执行证据，不标记通过。
+
+## Increment 1101 — 混合 ASCII/BOS Resolver panic 回滚
+- **状态：计划已归档；回归测试待实现**
+- [x] 检查 Parser 顶层物化顺序及已有 ASCII/BOS Resolver panic 测试。
+- [x] 确认“先解析顶层 ASCII 名称、再在 BOS 根节点 Resolver panic”是独立组合路径。
+- [x] 增量计划先行归档：`docs/plans/2026-12-20-parser-mixed-ascii-bos-resolver-panic-increment-1101.md`。
+- [ ] 在现有 `parser/parser_test.go` 增加混合顶层路径回归测试。
+- [ ] 验证回调顺序、nil Program、原始 panic 值、游标/深度、缓存错误及重复调用无副作用。
+- [ ] 跟踪 CI 实际日志；无执行证据不标记通过。
+- 无生产代码改动；不新增测试文件。
