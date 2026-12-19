@@ -130,3 +130,12 @@
 - No production change and no new test file.
 - Test commit: `ab79f27ffa1a6ea89b282749f2c369730b264c18`.
 - Formatting, tests, race, fuzz, vet, and updated coverage remain pending CI; no pass is claimed.
+
+
+## 2026-12-20 — CI diagnostic follow-up for increments 1058–1060
+
+- Go CI #3155 for commit `b59662d956e5e7708093cad22aaaacb274934a4a` completed with failure.
+- Coverage artifact: Lexer 716/716 statements (100%); Parser 673/674 (99.8516%). The one uncovered statement was the nil-receiver branch in `(*ResolverPanicError).Error()`; increment 1060 adds a test for that branch.
+- The format check failed because the newly appended Parser and VM tests had excess blank lines. Both consolidated test files were normalized in commits `d9ab45274307681dcda965c7d88b1ba8b233d87d` and `f222ffc4280c8c9ce6baf4a935b2ee2d369f685f`.
+- The race-test diagnostic artifact reports 131 top-level failing test groups/subtests across Lexer, Object, Parser, and VM. This is a real test-suite failure, not a runner-queue symptom; it requires incremental triage and remediation. Fuzz steps and go vet completed successfully in that run, while ordinary tests were skipped after the format check failed.
+- No full test/race pass is claimed. Current commits need a non-cancelled CI run before their results can be verified.
