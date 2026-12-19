@@ -544,3 +544,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt and Go tests; not executed through the current GitHub connection.
 - [x] Record CI outcome: Go CI `50428803556` and Runner Diagnostic `50428803451` failed; both job records expose `steps=null` and `logs_url=null`, so no test output or actionable root cause is available..
 - Plan archive: `docs/plans/2026-12-19-vm-dictionary-initialization-boundaries-increment-569.md`.
+
+### 2026-12-19 — Increment 570: operator registry concurrency safety
+- [x] Audit concurrent access to the OperatorRegistry map.
+- [x] Protect Register, Has, Names, and Execute lookup with an RWMutex.
+- [x] Release the registry read lock before invoking operator callbacks to permit safe callback-driven registration.
+- [x] Add concurrent registration/read and callback re-registration tests in `vm/vm_test.go`.
+- [x] Keep tests grouped in `vm/vm_test.go`.
+- [ ] Run gofmt, go test ./vm, go test ./..., and go test -race ./vm; not executed through the current GitHub connection.
+- [ ] Record CI outcome.
+- Plan archive: `docs/plans/2026-12-19-vm-operator-registry-concurrency-increment-570.md`.
