@@ -5414,3 +5414,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run formatting, focused VM tests, and full suite; local clone failed because github.com DNS resolution is unavailable.
 - [x] Inspect CI: Go CI Run `50549783697` (#3298) for code commit `847dfe68933994a3e5cff9975bd1aea7ef6b0461` is Pending with zero jobs and no logs.
 - Status: test implementation complete; runtime validation pending; CI unconfirmed.
+
+
+### 2026-12-20 — Increment 1194: Parser Parse result/error memoization
+- [x] Review Parser.Parse and existing concurrent single-flight tests; identify missing sequential cache assertions.
+- [x] Archive `docs/plans/2026-12-20-parser-parse-cache-increment-1194.md` before test changes.
+- [ ] Add a consolidated sequential success/failure cache regression to `parser/parser_test.go`.
+- [ ] Assert stable Program pointer on repeated success and stable SyntaxError identity on repeated failure.
+- [ ] Keep tests grouped in the existing parser test file.
+- [ ] Run focused parser tests and Parser/Lexer coverage workflow when possible.
+- [ ] Inspect CI and record exact run/jobs/logs.
+- Status: plan archived; test implementation pending.
