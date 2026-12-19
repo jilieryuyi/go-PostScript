@@ -1390,3 +1390,15 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] `gofmt`, `go test ./parser`, `go test ./...`, focused fuzzing, race tests, and coverage remain unexecuted; no pass is claimed.
 - [x] Push-workflow lookup for final test commit `228a78008c4b5f11570df8353e662404299dea65` returned no workflow runs; no CI pass is claimed.
 - Plan: `docs/plans/2026-12-19-shared-deep-branch-isolation-increment-692.md`.
+
+
+## Increment 693 — Shared subtree depth parity and branch-order coverage
+- [x] Added bounded `FuzzBinaryObjectNodeSharedSubtreeDepthOrderParity` in `parser/parser_test.go`.
+- [x] Covered shallow root branch A→X→Y and deeper branch B→P→X→Y converging on shared X→Y.
+- [x] Verified maxDepth 4 permits shallow-first expansion but fails at the deeper Y; source location and path-map cleanup are asserted.
+- [x] Reused the same path map for direct B traversal at maxDepth 4 and full-root retry at maxDepth 5.
+- [x] Verified both expanded subtree shapes, scalar payload/source positions, and direct X/Y roots.
+- [x] No production-code changes and no additional test file.
+- [ ] `gofmt`, `go test ./parser`, `go test ./...`, focused fuzzing, race tests, and coverage remain unexecuted; no pass is claimed.
+- [x] Push-workflow lookup for test commit `03d8e556d81d32f5bc3483da87e706a616452313` returned no workflow runs; no CI pass is claimed.
+- Plan: `docs/plans/2026-12-19-shared-subtree-depth-order-increment-693.md`.
