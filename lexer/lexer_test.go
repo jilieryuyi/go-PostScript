@@ -7846,3 +7846,60 @@ func TestLexBinaryObjectSequenceTruncationRecovery(t *testing.T) {
 		})
 	}
 }
+
+func TestLexBinaryObjectSequenceMalformedRecordRecoveryAcrossEncodings(t *testing.T) {
+	for _, encoding := range []struct {
+		name string
+		tokenType byte
+		little bool
+	}{
+		{"big-endian", 128, false},
+		{"little-endian", 129, true},
+		{"big-endian-native-real", 130, false},
+		{"little-endian-native-real", 131, true},
+	} {
+		t.Run(encoding.name, func(t *testing.T) {
+			// The first payload byte ('4') is not a valid BOS object type.
+			// Decoder failure must leave the payload untouched so Next can
+			// resume at the same byte and scan the ASCII integer "42".
+			payload := []byte{'4', '2', ' ', 'x', 'x', 'x', 'x', 'x'}
+			source := bosNormal(encoding.tokenType, 1, payload, encoding.little)
+			lexer := New(source)
+
+			_, err := lexer.Next()
+			if err == nil {
+				t.Fatal("malformed BOS object record unexpectedly succeeded")
+			}
+			lexErr, ok := err.(*LexError)
+			if !ok {
+				t.Fatalf("error type = %T, want *LexError: %v", err, err)
+			}
+			if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+				t.Errorf("error position = %+v, want BOS token start", lexErr.Position)
+			}
+			if !strings.Contains(lexErr.Message, "binary object sequence:") ||
+				!strings.Contains(lexErr.Message, "undefined type code 52") {
+				t.Errorf("error message = %q, want BOS context and invalid type code", lexErr.Message)
+			}
+
+			number, nextErr := lexer.Next()
+			if nextErr != nil {
+				t.Fatalf("Next after malformed BOS: %v", nextErr)
+			}
+			if number.Kind != Integer || number.Value != int64(42) || number.Start.Offset != 4 {
+				t.Fatalf("recovered token = %#v, want integer 42 at payload offset 4", number)
+			}
+			name, nameErr := lexer.Next()
+			if nameErr != nil {
+				t.Fatalf("Next after recovered integer: %v", nameErr)
+			}
+			if name.Kind != Name || name.Value != "xxxxx" {
+				t.Fatalf("following token = %#v, want name xxxxx", name)
+			}
+			eof, eofErr := lexer.Next()
+			if eofErr != nil || eof.Kind != EOF {
+				t.Fatalf("final Next = %#v, %v; want EOF", eof, eofErr)
+			}
+		})
+	}
+}
