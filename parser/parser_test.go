@@ -26840,3 +26840,87 @@ func TestParsePromotedDecimalIntegerRoundingBoundaries(t *testing.T) {
 		})
 	}
 }
+
+
+// TestParseDecimalExponentSourceToAST verifies that ParseSource preserves
+// exponent-form real spellings, IEEE-754 values, and source spans end to end.
+func TestParseDecimalExponentSourceToAST(t *testing.T) {
+	source := "% decimal exponent integration\r\n" +
+		"1e2 -2.5E-1 .125e+2 4.9406564584124654e-324 -1e-324\n" +
+		"1.7976931348623157e308"
+
+	tests := []struct {
+		name   string
+		text   string
+		value  float64
+	}{
+		{name: "positive-exponent", text: "1e2", value: 100},
+		{name: "negative-exponent", text: "-2.5E-1", value: -0.25},
+		{name: "leading-dot-positive-exponent", text: ".125e+2", value: 12.5},
+		{name: "minimum-positive-subnormal", text: "4.9406564584124654e-324", value: math.SmallestNonzeroFloat64},
+		{name: "negative-underflow-preserves-zero-sign", text: "-1e-324", value: math.Copysign(0, -1)},
+		{name: "maximum-finite-float64", text: "1.7976931348623157e308", value: math.MaxFloat64},
+	}
+
+	program, err := ParseSource([]byte(source))
+	if err != nil {
+		t.Fatalf("ParseSource() error = %v", err)
+	}
+	if len(program.Nodes) != len(tests) {
+		t.Fatalf("AST node count = %d, want %d", len(program.Nodes), len(tests))
+	}
+
+	positionAt := func(offset int) lexer.Position {
+		position := lexer.Position{Line: 1, Column: 1}
+		for i := 0; i < offset; i++ {
+			switch source[i] {
+			case '\r':
+				position.Line++
+				position.Column = 1
+				if i+1 < offset && source[i+1] == '\n' {
+					i++
+				}
+			case '\n':
+				position.Line++
+				position.Column = 1
+			default:
+				position.Column++
+			}
+		}
+		position.Offset = offset
+		return position
+	}
+
+	for i, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			node := program.Nodes[i]
+			if node.Kind != AtomNode {
+				t.Fatalf("node kind = %v, want AtomNode", node.Kind)
+			}
+			if node.Token.Kind != lexer.Real {
+				t.Fatalf("token kind = %v, want Real", node.Token.Kind)
+			}
+			if node.Token.Text != tt.text {
+				t.Fatalf("token text = %q, want %q", node.Token.Text, tt.text)
+			}
+			got, ok := node.Token.Value.(float64)
+			if !ok {
+				t.Fatalf("token value type = %T, want float64", node.Token.Value)
+			}
+			if gotBits, wantBits := math.Float64bits(got), math.Float64bits(tt.value); gotBits != wantBits {
+				t.Fatalf("token value bits = %#016x, want %#016x", gotBits, wantBits)
+			}
+
+			start := strings.Index(source, tt.text)
+			if start < 0 {
+				t.Fatalf("test spelling %q not found in source", tt.text)
+			}
+			wantStart := positionAt(start)
+			wantEnd := positionAt(start + len(tt.text))
+			if node.Token.Start != wantStart || node.Token.End != wantEnd {
+				t.Fatalf("token span = [%+v, %+v), want [%+v, %+v)",
+					node.Token.Start, node.Token.End, wantStart, wantEnd)
+			}
+		})
+	}
+}
