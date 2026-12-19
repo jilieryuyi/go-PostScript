@@ -18772,3 +18772,123 @@ func TestParseDiscardsPartialProgramAfterCompositePrefixFailure(t *testing.T) {
 		})
 	}
 }
+
+
+// FuzzParserManyRootFailureAtomicity verifies that any number of completed
+// top-level composite roots remain isolated from a later malformed composite.
+func FuzzParserManyRootFailureAtomicity(f *testing.F) {
+	for _, seed := range [][]byte{
+		{},
+		{0, 0, 1, 2, 0},
+		{5, 2, 1, 0, 2, 1, 3, 0},
+		{255, 255, 255, 255, 255, 255, 255, 255},
+	} {
+		f.Add(seed)
+	}
+
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 32 {
+			input = input[:32]
+		}
+		if len(input) == 0 {
+			input = []byte{0}
+		}
+
+		openKinds := [...]lexer.Kind{lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart}
+		closeKinds := [...]lexer.Kind{lexer.ArrayEnd, lexer.ProcedureEnd, lexer.DictionaryEnd}
+		position := func(index int) lexer.Position {
+			return lexer.Position{Offset: index * 3, Line: 1, Column: index*3 + 1}
+		}
+		token := func(kind lexer.Kind, index int, value any) lexer.Token {
+			return lexer.Token{
+				Kind: kind, Text: fmt.Sprint(value), Value: value,
+				Start: position(index),
+				End: lexer.Position{Offset: index*3 + 2, Line: 1, Column: index*3 + 3},
+			}
+		}
+
+		rootCount := 1 + int(input[0]%6)
+		tokens := make([]lexer.Token, 0, rootCount*4+5)
+		for root := 0; root < rootCount; root++ {
+			kind := int(input[(root+1)%len(input)] % 3)
+			tokens = append(tokens, token(openKinds[kind], len(tokens), nil))
+			if kind == 2 {
+				tokens = append(tokens,
+					token(lexer.LiteralName, len(tokens), fmt.Sprintf("key_%d", root)),
+					token(lexer.Integer, len(tokens), int64(root+1)),
+				)
+			} else {
+				tokens = append(tokens, token(lexer.Integer, len(tokens), int64(root+1)))
+			}
+			tokens = append(tokens, token(closeKinds[kind], len(tokens), nil))
+		}
+
+		failedKind := int(input[len(input)-1] % 3)
+		failureStart := len(tokens)
+		tokens = append(tokens, token(openKinds[failedKind], len(tokens), nil))
+		tokens = append(tokens, token(lexer.Integer, len(tokens), int64(900)))
+		failureMode := input[0] % 4
+		wantMessage := ""
+		wantPosition := position(len(tokens))
+		switch failureMode {
+		case 0:
+			tokens = append(tokens, token(lexer.Illegal, len(tokens), "@"))
+			wantMessage = "illegal token"
+			wantPosition = tokens[len(tokens)-1].Start
+		case 1:
+			wrongCloser := closeKinds[(failedKind+1)%len(closeKinds)]
+			tokens = append(tokens, token(wrongCloser, len(tokens), nil))
+			wantMessage = "mismatched closing delimiter " + wrongCloser.String()
+			wantPosition = tokens[len(tokens)-1].Start
+		case 2:
+			tokens = append(tokens, token(lexer.EOF, len(tokens), nil))
+			wantPosition = tokens[len(tokens)-1].Start
+			if failedKind == 2 {
+				wantMessage = "unterminated dictionary; expected >>"
+			} else {
+				wantMessage = "unterminated composite; expected " + closeKinds[failedKind].String()
+			}
+		case 3:
+			last := tokens[len(tokens)-1]
+			wantPosition = last.End
+			if failedKind == 2 {
+				wantMessage = "unterminated dictionary; expected >>"
+			} else {
+				wantMessage = "unterminated composite; expected " + closeKinds[failedKind].String()
+			}
+		}
+		if failureMode != 3 {
+			tokens = append(tokens, token(lexer.EOF, len(tokens), nil))
+		}
+
+		p := New(tokens)
+		program, firstErr := p.Parse()
+		if program != nil {
+			t.Fatalf("Parse() returned partial Program with %d roots after %d completed roots and a failed composite", len(program.Nodes), rootCount)
+		}
+		syntaxErr, ok := firstErr.(*SyntaxError)
+		if !ok {
+			t.Fatalf("Parse() error = %T (%v), want *SyntaxError", firstErr, firstErr)
+		}
+		if syntaxErr.Message != wantMessage {
+			t.Fatalf("error message = %q, want %q", syntaxErr.Message, wantMessage)
+		}
+		if syntaxErr.Position != wantPosition {
+			t.Fatalf("error position = %+v, want %+v", syntaxErr.Position, wantPosition)
+		}
+		if p.pos != failureStart {
+			t.Fatalf("cursor after failed root = %d, want failed root opener %d", p.pos, failureStart)
+		}
+		if p.depth != 0 {
+			t.Fatalf("depth after failed root = %d, want 0", p.depth)
+		}
+
+		cachedProgram, cachedErr := p.Parse()
+		if cachedProgram != nil || cachedErr != firstErr {
+			t.Fatalf("cached Parse() = (%#v, %p), want (nil, %p)", cachedProgram, cachedErr, firstErr)
+		}
+		if p.pos != failureStart || p.depth != 0 {
+			t.Fatalf("state after cached failure = cursor %d depth %d, want %d/0", p.pos, p.depth, failureStart)
+		}
+	})
+}

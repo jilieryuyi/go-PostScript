@@ -1856,3 +1856,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Reused parser/parser_test.go; no production change and no new test file.
 - [ ] Run gofmt, focused test, go test ./parser, go test ./..., race, fuzz, vet, and coverage when a runnable Go environment is available; do not claim unexecuted checks passed.
 - [ ] Review CI independently; runner failures do not block the next increment.
+
+
+### Increment 733 — many-root Parser fuzz failure atomicity
+
+- [x] Audited current Parser and Lexer fuzz inventories; avoided duplicating existing arbitrary-stream, nested rollback, EOF, and sequential-failure targets.
+- [x] Added FuzzParserManyRootFailureAtomicity with one-to-six completed composite roots followed by a malformed root.
+- [x] Varied failed-root kind and failure boundary: Illegal token, mismatched closer, explicit EOF, and missing EOF.
+- [x] Asserted nil partial Program, diagnostic position, rollback to the failed root opener, depth restoration, and cached failure stability.
+- [x] Reused parser/parser_test.go; no new test file or production changes.
+- [ ] Run gofmt, focused seed tests, focused fuzzing, go test ./parser, go test ./..., race, vet, and coverage when a runnable Go environment is available.
+- [ ] Review CI independently; runner failures do not block the next increment.
