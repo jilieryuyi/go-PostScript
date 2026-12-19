@@ -617,3 +617,10 @@ undefinedundefinedundefined
 - [ ] Runtime tests and coverage not executed; no coverage percentage claimed.
 
 - [ ] CI execution not successful: Go CI #2654 and Runner Diagnostic #2268 failed with empty step lists; logs unavailable (`BlobNotFound`). Runtime validation remains pending.
+
+
+## Increment 813 — fixed-point numeric source-to-AST matrix
+- [x] Added end-to-end Parser coverage for BOS type-2 fixed-point records across scales 0–31 and signed 32-bit boundaries in both byte orders.
+- [x] Added end-to-end homogeneous-array coverage for all 16-bit and 32-bit fixed-point scales, both byte orders and signed extrema.
+- [x] Asserted exact scaled values and Integer-versus-Real AST token kinds.
+- [ ] Runtime tests and coverage not executed; no coverage percentage claimed.
