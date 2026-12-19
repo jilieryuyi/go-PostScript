@@ -527,3 +527,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt, go test ./vm, go test ./..., and go test -race ./vm not executed through this GitHub connection; no pass claimed.
 - [x] CI outcome: Go CI run `50430030824` and Runner Diagnostic run `50430030821` failed; both job records expose `steps=null` and `logs_url=null`, so no Go test output or actionable root cause is available. Local tests remain unexecuted; no pass is claimed.
 - Plan: docs/plans/2026-12-19-vm-zero-capacity-execution-stack-increment-578.md.
+
+## Increment 579 — exact-capacity and nested procedure expansion
+- [x] Verified procedure expansion succeeds when it exactly fills the execution-stack capacity.
+- [x] Verified nested procedure expansion succeeds when it exactly fills the remaining capacity while a sibling remains pending.
+- [x] Verified nested expansion overflow is rejected without losing the pending operand procedure; pending execution siblings are cleared.
+- [x] Verified execution guard release, expected step accounting, and interpreter reuse after nested expansion overflow.
+- [x] Kept all tests grouped in vm/vm_test.go.
+- [ ] Local gofmt, go test ./vm, go test ./..., and go test -race ./vm not executed through this GitHub connection; no pass claimed.
+- [ ] CI outcome pending.
+- Plan: docs/plans/2026-12-19-vm-nested-procedure-capacity-increment-579.md.
