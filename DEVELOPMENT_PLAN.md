@@ -1015,3 +1015,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - CI Go run `50437782831` and Runner Diagnostic run `50437782802` failed. The Go job exposes `steps=[]`, so the failure cause is not established. CI failure does not block subsequent work.
 - Plan archive: `docs/plans/2026-12-19-bos-shared-character-data-ranges-increment-625.md`.
 - Test commit: `73b8c3a83ed08d2534a731145e273ced010cc2d2`.
+
+### 2026-12-19 — Increment 626: BOS extended-header encoding parity
+- [x] Archived the increment plan before implementation.
+- [x] Added table-driven tests to existing `lexer/lexer_test.go`; no new test file.
+- [x] Covered valid eight-byte extended headers for all four BOS encodings, checking 16-bit top-level count, 32-bit total size, decoded payload, and following-token alignment.
+- [x] Added malformed cases for zero extended count and total size smaller than the eight-byte header.
+- [ ] Local `gofmt`, `go test ./lexer`, and `go test ./...` were not executed through this GitHub connection; no pass is claimed.
+- CI lookup for test commit `69dc1344cbe5981213e357916bcc040ad9e1c509` returned no workflow runs. No pass is claimed; CI availability does not block the next increment.
+- Plan archive: `docs/plans/2026-12-19-bos-extended-header-parity-increment-626.md`.
+- Test commit: `69dc1344cbe5981213e357916bcc040ad9e1c509`.
