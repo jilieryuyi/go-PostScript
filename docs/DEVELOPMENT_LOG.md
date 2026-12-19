@@ -7554,3 +7554,8 @@ Added table-driven cases to the existing `parser/parser_test.go` for missing EOF
 Added a table-driven boundary matrix for `validateBinarySequenceMetadata` to the existing `parser/parser_test.go`. It covers the normal 4-byte header at TopLevelCount 255, the extended 8-byte header at 256, undersized envelopes, header-only exact boundaries, and exact/overflow object-record capacity. Production behavior is unchanged and no new test file was created. Go test/coverage evidence is pending; CI #2948 is queued and Runner Diagnostic #2562 is queued. No test-pass claim.
 
 Increment 971 follow-up: Go CI #2948 failed at the formatting check and skipped the normal test step; coverage collection and the 100% statement-coverage gate succeeded, but no test pass is claimed. Corrected the new test struct's field alignment in `parser/parser_test.go` and committed as `058f2687d33d27fb682ea64ad03abaa927b41f56`. Fresh CI pending.
+
+
+#### Increment 969 coverage evidence
+
+The CI coverage artifact from run 2946 has no zero-count blocks in either Lexer or Parser profiles, confirming 100% statement coverage for both packages. The separate `go test -coverprofile` steps for Lexer and Parser succeeded. The full repository test step was skipped because the formatting gate still reported `parser/parser_test.go`; therefore this is a package coverage result, not a full-repository green build. Parser EOF preflight and cursor handling were simplified, and a resolver callback now mutates the parser's cloned BOS graph after preflight to exercise the materialization error propagation path.
