@@ -6735,3 +6735,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 本地 gofmt、`go test ./parser`、`go test ./...`、主动 fuzz、race、vet、coverage 未执行；不声明通过。
 - [x] Push workflow 查询无运行记录；CI 不阻塞开发。
 - 测试提交：`c5522f45cd0494fb462a54814f7c715ccaed4834`。
+
+
+## 2026-12-19 — Increment 680: Shared BOS array-reference range isolation fuzz
+- [x] 在既有 `parser/parser_test.go` 增加有界 fuzz：`FuzzBinaryObjectNodeSharedArrayRangeErrorIsolation`。
+- [x] 覆盖负 offset、offset 超出对象序列、引用范围末端越界三类异常。
+- [x] 两个根节点共享同一非法 Type 9 记录，验证 SyntaxError 消息、源位置及错误一致性。
+- [x] 验证调用方 true/false path marks 在失败、独立整数解析、失败重试后完整保留。
+- [x] 无生产代码修改，无新增测试文件。
+- [x] 增量计划已归档：`docs/plans/2026-12-19-shared-bos-array-range-isolation-fuzz-increment-680.md`。
+- [ ] 本地 gofmt、`go test ./parser`、`go test ./...`、主动 fuzz、race、vet、coverage 未执行；不声明通过。
+- [x] Push workflow 查询未返回运行记录；CI 不阻塞开发。
+- 测试提交：`751304409bc13897420e247107f454ffacaca241`。
