@@ -20258,7 +20258,7 @@ func FuzzParserValidCompositeStreamsMatchGeneratedAST(f *testing.F) {
 				kind, atom = lexer.Boolean, value%2 == 0
 				text = fmt.Sprint(atom)
 			default:
-				kind, atom = lexer.String, []byte{value}
+				kind, atom = lexer.String, string([]byte{value})
 			}
 			if len(stack) == 0 {
 				topLevelObjects++
