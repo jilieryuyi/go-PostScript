@@ -7504,3 +7504,8 @@ CI logs for commit `ed27044` showed the bootstrap-rejection subtest failing beca
 
 
 Increment 964 correction: CI caught a formatting failure because the first identical snapshot expression in `vm/vm_test.go` was changed instead of the expression in the intended bootstrap test. Restored the unrelated expression and applied the nil-preserving copy only within `TestStandardOperatorRegistryCheckedConstructionAndBootstrapRejections`. Correction commit: `c3017af`. Fresh CI pending.
+
+
+### Increment 965 — VM control-scope execution-step accounting
+
+CI failure logs showed the exact-budget table omitted the control operator dispatch even though `OperatorRegistry.Execute` charges one tick per operator, and the interpreter separately charges control-marker dispatches. Updated exact counts to 5 for two-iteration empty repeat, 3 for zero-iteration repeat, and 3 for empty stopped; aligned the standalone stopped exact-budget test to 3. Also corrected the stopped completion overflow fixture: the old top-level integer plus procedure exceeded the one-slot operand stack before stopped could run. The new procedure body pushes the value, filling the stack immediately before the completion marker tries to emit false. Tests remain in `vm/vm_test.go`; no production changes or new files. Test commit: `1ed484d`. Fresh CI pending. Plan: `docs/plans/2026-12-19-vm-control-scope-step-accounting-increment-965.md`.
