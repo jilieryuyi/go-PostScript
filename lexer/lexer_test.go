@@ -7509,6 +7509,48 @@ func TestLexBOSRepeatedSystemNameResolutionIsPerObject(t *testing.T) {
 	}
 }
 
+func TestLexStandaloneBinaryRealTruncatedPayloadCursor(t *testing.T) {
+	encodings := []struct {
+		name string
+		code byte
+	}{
+		{"big-endian", 138},
+		{"little-endian", 139},
+		{"native-endian", 140},
+	}
+
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			for payloadLength := 0; payloadLength < 4; payloadLength++ {
+				t.Run(fmt.Sprintf("payload-%d-bytes", payloadLength), func(t *testing.T) {
+					source := []byte{encoding.code}
+					source = append(source, []byte{0x3f, 0x80, 0x00}[:payloadLength]...)
+					l := New(source)
+
+					_, err := l.Next()
+					if err == nil {
+						t.Fatalf("Next() error = nil, want truncated binary Real payload")
+					}
+					wantMessage := fmt.Sprintf("truncated binary token %d: need 4 payload bytes", encoding.code)
+					if !strings.Contains(err.Error(), wantMessage) {
+						t.Fatalf("Next() error = %v, want message containing %q", err, wantMessage)
+					}
+					lexErr, ok := err.(*LexError)
+					if !ok {
+						t.Fatalf("Next() error type = %T, want *LexError", err)
+					}
+					if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+						t.Errorf("error position = %+v, want 0:1:1", lexErr.Position)
+					}
+					if l.off != 1 {
+						t.Errorf("cursor after %d-byte truncated payload = %d, want 1 (immediately after introducer)", payloadLength, l.off)
+					}
+				})
+			}
+		})
+	}
+}
+
 func TestLexStandaloneBinaryRealIEEE754Boundaries(t *testing.T) {
 	encodings := []struct {
 		name string
