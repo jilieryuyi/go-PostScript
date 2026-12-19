@@ -763,6 +763,54 @@ func (p *Parser) current() (lexer.Token, bool) {
 // validateBinarySequenceMetadata checks envelope fields when callers provide
 // them. Zero values remain accepted for compatibility with manually constructed
 // BinaryObjectSequence values predating these metadata fields.
+// validateBinaryObjectSequenceForPreflight validates one BOS token without
+// invoking a Resolver. The same graph walk and budgets are used by parsing.
+func validateBinaryObjectSequenceForPreflight(tok lexer.Token, enclosingDepth, maxDepth int) error {
+	syntaxError := func(message string) error {
+		return &SyntaxError{Position: tok.Start, Message: message}
+	}
+	if enclosingDepth >= maxDepth {
+		return syntaxError("maximum composite nesting depth exceeded")
+	}
+	seq, ok := tok.Value.(*lexer.BinaryObjectSequenceData)
+	if !ok || seq == nil || seq.TopLevelCount < 1 || seq.TopLevelCount > len(seq.Objects) {
+		return syntaxError("invalid binary object sequence payload")
+	}
+	if err := validateBinarySequenceMetadata(seq, tok.Start, tok.End); err != nil {
+		return syntaxError(err.Error())
+	}
+	nodes := 0
+	path := make(map[int]bool)
+	for i := 0; i < seq.TopLevelCount; i++ {
+		if _, err := binaryObjectNodeWithResolverBudget(seq, i, path, enclosingDepth+2, tok.Start, tok.End, maxDepth, nil, &nodes); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// validateBOSTokensBeforeResolver validates every BOS graph in the immutable
+// token snapshot before any ordinary EncodedName can call user code.
+func validateBOSTokensBeforeResolver(tokens []lexer.Token, maxDepth int) error {
+	depth := 0
+	for _, tok := range tokens {
+		if tok.Kind == lexer.BinaryObjectSequence {
+			if err := validateBinaryObjectSequenceForPreflight(tok, depth, maxDepth); err != nil {
+				return err
+			}
+		}
+		switch tok.Kind {
+		case lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart:
+			depth++
+		case lexer.ArrayEnd, lexer.ProcedureEnd, lexer.DictionaryEnd:
+			if depth > 0 {
+				depth--
+			}
+		}
+	}
+	return nil
+}
+
 func validateBinarySequenceMetadata(seq *lexer.BinaryObjectSequenceData, start, end lexer.Position) error {
 	if seq == nil {
 		return fmt.Errorf("invalid binary object sequence payload")
