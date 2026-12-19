@@ -616,7 +616,7 @@ func (l *Lexer) advance() {
 		}
 	}
 	l.off++
-	if b == '\n' {
+	if b == '\n' || b == '\f' {
 		l.line++
 		l.col = 1
 	} else if b == '\r' {
