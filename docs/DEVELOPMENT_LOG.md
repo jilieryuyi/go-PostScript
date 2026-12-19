@@ -6401,3 +6401,15 @@
 - 计划：`docs/plans/2026-12-19-atomic-token-payload-late-failure-increment-706.md`。
 - 测试提交：`3b4e900303e914346724229d1177a92650562529`。
 - gofmt、Go tests、fuzz、race、vet、coverage 尚未执行，不宣称通过。
+
+
+## 2026-12-19 — Atomic token prefix parity expansion increment 707
+
+- 扩展既有 `FuzzParserAtomicPayloadLateFailure`，没有重复新增同类 Fuzz。
+- 合法前缀覆盖全部十种原子 Token，包括 EncodedName 的 Literal true/false 两种状态。
+- 成功路径逐个校验 AST 节点类型、payload、源位置及 Executable 属性。
+- 保留晚期非法原子 Token 的错误位置、nil Program、游标/深度及缓存错误身份断言。
+- 无生产代码改动，无新增测试文件。
+- 计划：`docs/plans/2026-12-19-atomic-token-prefix-parity-increment-707.md`。
+- 测试提交：`e9420714dd3e619d1e7af11bd5a57e363256c304`。
+- gofmt、Go tests、fuzz、race、vet、coverage 尚未执行，不宣称通过。
