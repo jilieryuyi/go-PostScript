@@ -3352,3 +3352,17 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 
 
 - Increment 912 CI observation: Go CI run `50481980037` and Runner Diagnostic run `50481980091` both failed; each job exposes `steps=null` with no test output. This does not establish a code-level test failure. Local Go validation remains unavailable; development continues.
+
+
+## 2026-12-19 — Increment 913: bound BOS shared-graph AST expansion
+- [x] Archived plan before implementation: `docs/plans/2026-12-19-parser-bos-expansion-budget-increment-913.md`.
+- [x] Added internal `maxBinaryMaterializedNodes = 1 << 20` (1,048,576) guard to bound repeated expansion of shared BOS DAGs.
+- [x] One budget is shared across every top-level root during resolver-free preflight and another across final AST materialization; cycle-closing array nodes count toward the budget.
+- [x] Preserved the existing helper entry point as a wrapper and routed recursive work through a budget-aware implementation.
+- [x] Added a grouped regression using a compact 21-layer, two-way shared DAG that would otherwise expand exponentially.
+- [x] Regression asserts a SyntaxError at the BOS source position, zero Resolver callbacks, and unchanged parser cursor/depth.
+- [x] Tests remain in `parser/parser_test.go`; no new test file.
+- [ ] `gofmt`, `go test ./parser`, `go test ./...`, and race tests not executed; no local Go runtime is exposed through the GitHub editing connection.
+- [ ] CI outcome pending; no test-pass claim.
+- Status: implementation and regression source committed; runtime validation pending.
+- Commits: `3f7eb69` (budget implementation), `82f6b31` (clarify increment), `d2b5976` (DAG regression).
