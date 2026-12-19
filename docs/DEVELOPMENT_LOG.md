@@ -5129,3 +5129,14 @@
 - Go CI Run 50418581850 and Runner Diagnostic Run 50418581896 both failed; both jobs exposed empty step lists, so root cause remains unavailable. CI failure does not block further development.
 - Plan: docs/plans/2026-12-19-composite-access-isolation-increment-530.md.
 - Test commit: 3668a5b002830bc25879268feef1fa512a614789.
+
+
+## 2026-12-19 — Increment 531: ExecuteOnly execution and NoAccess boundaries
+- Added TestExecuteOnlyCompositesExecuteWithoutAllowingContentReads to existing vm/vm_test.go.
+- ExecuteOnly arrays reject ordinary Values reads but successfully expose executable contents to the interpreter; NoAccess arrays reject execution.
+- ExecuteOnly strings reject Bytes/Text reads but successfully execute through the exec operator; NoAccess strings reject execution and preserve the failed exec operand.
+- Confirmed the existing length behavior for ExecuteOnly arrays remains unchanged; no production code changes and no new test files.
+- Local gofmt and Go tests were not executed through this environment; no pass is claimed.
+- Go CI Run 50418915566 and Runner Diagnostic Run 50418915814 both failed; both jobs exposed empty step lists, so root cause remains unavailable. CI failure does not block further development.
+- Plan: docs/plans/2026-12-19-executeonly-execution-boundaries-increment-531.md.
+- Test commit: 6dcd9cdbd91de96bbfbdc317410190e22d20c5f7.
