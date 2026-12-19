@@ -479,5 +479,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Detect and restore callback-time replacement of the execution guard; return a dedicated integrity error.
 - [x] Add grouped regression coverage in the existing `vm/vm_test.go` for restoration, release, cleanup, and interpreter reuse.
 - [ ] Run gofmt and Go tests; not executed through the current GitHub connection.
-- [ ] Record CI outcome.
+- [x] Record CI outcome: Go CI `50427569793` and Runner Diagnostic `50427569779` failed with no exposed steps/logs; root cause and Go test result remain unknown.
 - Plan archive: `docs/plans/2026-12-19-vm-execution-guard-identity-integrity-increment-562.md`.
