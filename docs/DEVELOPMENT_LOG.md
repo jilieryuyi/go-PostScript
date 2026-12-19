@@ -6638,3 +6638,8 @@
 - 测试集中在 `parser/parser_test.go`，无生产代码修改、无新增测试文件。
 - 计划：`docs/plans/2026-12-19-valid-nested-closure-eof-increment-727.md`。
 - gofmt、focused test、Go tests、race、vet 尚未执行，不声明通过。
+
+
+## 2026-12-19 — Increment 768: BOS empty-reference parse failure atomicity fuzzing
+
+Extended the existing Parser fuzz suite to exercise parse-level failure atomicity for BOS tables containing multiple zero-length array references. Each generated case selects one malformed negative or beyond-end offset while keeping the other empty references valid, and may prepend valid scalar tokens to exercise a non-zero parser cursor. Assertions cover nil partial Program, exact SyntaxError/source span, cursor preservation at the BOS token, depth restoration, and stable cached error identity. Tests remain grouped in `parser/parser_test.go`; no production code or extra test file was added. Runtime verification remains pending.
