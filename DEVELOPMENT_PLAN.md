@@ -3004,3 +3004,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] gofmt and runtime tests remain unexecuted; no passing result or coverage percentage is claimed.
 - CI/runner failures do not block continued development.
 - Implementation complete; runtime validation pending.
+
+### 2026-12-19 — Increment 870: BOS preflight failure state and Parse cache invariants
+- [x] Archived and completed plan: `docs/plans/2026-12-19-parser-bos-failure-state-cache-invariants-increment-870.md`.
+- [x] Extended the existing grouped Resolver regression for a valid early Type 3 followed by a malformed nested Type 6 record.
+- [x] Asserted failed preflight returns no Program and leaves Parser cursor/depth at `0/0`.
+- [x] Asserted repeated Parse returns the identical cached error and does not repeat Resolver callbacks.
+- [x] Kept the test in `parser/parser_test.go`; no new test file.
+- [ ] gofmt and runtime tests remain unexecuted; no passing result or coverage percentage is claimed.
+- CI failure does not block continued development; runner status is recorded separately.
+- Implementation complete; runtime validation pending.
