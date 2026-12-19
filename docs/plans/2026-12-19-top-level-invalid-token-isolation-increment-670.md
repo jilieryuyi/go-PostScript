@@ -22,3 +22,4 @@
 - Verifies exact error message/position, nil partial Program, expected cursor/depth, and cached error identity/state.
 - Test commit: `e9fc0da2d95548a45df41434c9bff46afc708e44`.
 - Local gofmt, focused/full tests, active fuzzing, race testing, and coverage have not been executed; no pass is claimed.
+- GitHub Actions for test commit `e9fc0da2d95548a45df41434c9bff46afc708e44`: Go CI run 50444952975 and Runner Diagnostic run 50444953018 failed; both job records expose empty step lists, so the cause is unconfirmed. CI failure does not block the next independent increment.
