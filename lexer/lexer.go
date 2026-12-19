@@ -235,6 +235,12 @@ func (l *Lexer) scanWord(start Position) (Token, error) {
 		return Token{}, &LexError{Position: start, Message: fmt.Sprintf("unexpected byte 0x%02x", l.peek())}
 	}
 	raw := string(l.src[begin:l.off])
+	switch raw {
+	case "true":
+		return l.token(Boolean, start, true), nil
+	case "false":
+		return l.token(Boolean, start, false), nil
+	}
 	if v, ok := parseNumber(raw); ok {
 		switch n := v.(type) {
 		case int64:
