@@ -2781,3 +2781,11 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Runtime formatting and tests remain unexecuted/unverified; no pass claimed.
 - CI status pending; CI failure does not block independent development.
 - Status: implementation complete; runtime validation pending.
+
+## 2026-12-19 — Increment 866: malformed BOS name payloads skip resolver callbacks
+- [x] Plan archived and marked complete: `docs/plans/2026-12-19-parser-bos-resolver-malformed-payload-callback-guard-increment-866.md`.
+- [x] Existing grouped Parser regression now covers invalid encoded-name metadata and invalid payload representations for both Type 3 and Type 6.
+- [x] All malformed cases assert zero resolver callbacks; no new test file was added.
+- [ ] Runtime gofmt and test execution remain unverified; no pass claimed.
+- CI/runner failures do not block the next development increment.
+- Status: implementation complete; runtime validation pending.
