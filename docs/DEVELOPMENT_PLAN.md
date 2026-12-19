@@ -5393,3 +5393,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] No production changes and no new test file.
 - [x] Plan archived at `docs/plans/2026-12-19-parser-bos-materialized-token-metadata-increment-715.md`.
 - [ ] gofmt, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet were not executed; no pass is claimed.
+
+
+### Increment 716 — cross-token BOS AST metadata isolation
+
+- [x] Extended the existing `FuzzParserSharedCyclicBOSRootsAcrossTokens`; no duplicate test or new file was added.
+- [x] Each shared BOS token root now has distinct explicit Start/End positions; all recursively materialized descendants must preserve their own root's span.
+- [x] Every descendant Token.Text is checked against its Token.Value formatting.
+- [x] Mutating one root's descendant Value, Text, and Start metadata must not affect the other root or the parser's detached BOS snapshot.
+- [x] Existing shared graph, cycle, and independent AST expansion checks retained.
+- [x] Plan archived at `docs/plans/2026-12-19-parser-cross-token-bos-ast-metadata-isolation-increment-716.md`.
+- [ ] gofmt, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet were not executed; no pass is claimed.
