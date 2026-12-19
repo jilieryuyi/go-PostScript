@@ -640,6 +640,20 @@ func isDelimiterOrSpace(b byte) bool {
 	return false
 }
 func isHex(b byte) bool { return b >= '0' && b <= '9' || b >= 'a' && b <= 'f' || b >= 'A' && b <= 'F' }
+func hexDecode(dst, src []byte) (int, error) {
+	if len(src) != len(dst)*2 {
+		return 0, fmt.Errorf("hexadecimal input length does not match destination")
+	}
+	for i := 0; i < len(dst); i++ {
+		hi, lo := src[i*2], src[i*2+1]
+		if !isHex(hi) || !isHex(lo) {
+			return 0, fmt.Errorf("bad hex")
+		}
+		dst[i] = hexValue(hi)<<4 | hexValue(lo)
+	}
+	return len(dst), nil
+}
+
 func lower(b byte) byte {
 	if b >= 'A' && b <= 'Z' {
 		return b + ('a' - 'A')
