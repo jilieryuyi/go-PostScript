@@ -11848,7 +11848,11 @@ func FuzzBOSStringAreaReferenceBoundaries(f *testing.F) {
 		// varying the actual string-area length independently of descriptors.
 		payload := make([]byte, 16+len(data))
 		copy(payload[0:8], bosObject(5, lengthA, offsetA, false))
-		copy(payload[8:16], bosObject(3, lengthB, offsetB, false))
+		nameOrEmptyStringType := byte(3)
+		if lengthB == 0 {
+			nameOrEmptyStringType = 5 // BOS names cannot have a zero-byte encoding.
+		}
+		copy(payload[8:16], bosObject(nameOrEmptyStringType, lengthB, offsetB, false))
 		copy(payload[16:], data)
 
 		sequence, err := decodeBinaryObjectSequence(128, 2, 4+len(payload), payload, false, nil)
