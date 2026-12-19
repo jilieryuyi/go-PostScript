@@ -13,8 +13,8 @@ Lock down the end-to-end Parser contract when a configured system-name Resolver 
 - [x] Inspect current Resolver containment tests and BOS materialization semantics.
 - [x] Confirm the missing coverage is end-to-end miss behavior, not direct resolver return behavior.
 - [x] Archive this incremental plan before modifying tests.
-- [ ] Add one grouped Parse-level regression in `parser/parser_test.go` covering executable Type 3, literal Type 3, and Type 6 encoded system names.
-- [ ] Assert exactly one resolver call per encoded occurrence, unchanged `EncodedSystemName` payload, correct token kind, and correct executable flag.
+- [x] Add one grouped Parse-level regression in `parser/parser_test.go` covering executable Type 3, literal Type 3, and Type 6 encoded system names.
+- [x] Assert exactly one resolver call per encoded occurrence, unchanged `EncodedSystemName` payload, correct token kind, and correct executable flag.
 - [ ] Keep the increment test-only and colocated; no new test file.
 - [ ] Inspect Go CI and Runner Diagnostic for current `main`; distinguish queued infrastructure from actual test failures.
 - [ ] Run focused Parser tests and `go test ./...` only when an execution runner is available; record results without claiming unobserved passes.
@@ -22,4 +22,7 @@ Lock down the end-to-end Parser contract when a configured system-name Resolver 
 ## Validation state
 - Prior Go CI #3195 (run `50527765490`) was pending with no jobs at the last check.
 - Runner Diagnostic #2809 (run `50527765461`) was queued with validation job `155907155862` and no logs.
-- Latest source/test snapshot is `parser/parser_test.go` at `3ce11bd0e043af14884581efe2cc8bc1f7fc4afb`.
+- Test commit: `f78ef81967c5c30ade8f7bc21eea8f43b397c0ab`.
+- Go CI #3196 (run `50527946674`) is pending with no jobs at inspection.
+- Runner Diagnostic #2810 (run `50527946625`) is queued; no runner job logs are available.
+- No test execution result is available yet; do not mark tests passed.
