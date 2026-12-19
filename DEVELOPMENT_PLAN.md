@@ -4102,3 +4102,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Archive `docs/plans/2026-12-20-parser-bos-system-name-tag-fixtures-increment-1070.md`.
 - [x] Corrected all five affected Parser fixture mutations to set the executable type bit rather than the subsidiary tag byte.
 - [ ] Verify focused/full Parser tests in CI.
+
+
+### 2026-12-20 — Increment 1071: BOS character-data end-to-end fixture offsets
+- [x] Inspect historical CI #3155 failures and confirm BOS header total-size and payload-relative object-offset semantics.
+- [x] Archive `docs/plans/2026-12-20-parser-bos-character-data-fixtures-increment-1071.md`.
+- [ ] Add a shared BOS test-source builder that writes total size and header fields in the encoding's byte order.
+- [ ] Correct character-data offsets that incorrectly include the four-byte BOS header.
+- [ ] Keep changes in existing `parser/parser_test.go`; no new test file.
+- [ ] Focused/full Parser tests and CI verification remain pending until observed.
