@@ -1501,3 +1501,16 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, `go test ./parser`, `go test ./...`, and focused fuzzing; unavailable through the current GitHub connection.
 - [x] Push-workflow lookup for test commit `03d8e556d81d32f5bc3483da87e706a616452313` returned no workflow runs; no CI pass is claimed.
 - Plan: `docs/plans/2026-12-19-shared-subtree-depth-order-increment-693.md`.
+
+
+### 2026-12-19 — Increment 694: Three-way cross-linked BOS cycle entry and retry parity
+- [x] Archived the incremental plan before implementation.
+- [ ] Add bounded `FuzzBinaryObjectNodeThreeWayCrossLinkedCycleRetryParity` to `parser/parser_test.go`.
+- [ ] Cover root siblings A/B/C with A→X, B→P→X, C→Q→Y and mutual X↔Y references.
+- [ ] Verify branch-specific depth boundaries, cycle closures, and error positions.
+- [ ] Exercise repeated failure/success retries with one caller-owned path map.
+- [ ] Traverse branch and shared-node roots in multiple orders; assert finite AST and scalar/source-position parity.
+- [ ] Keep tests consolidated; no extra test file or production change unless a defect is demonstrated.
+- [ ] Run gofmt, `go test ./parser`, `go test ./...`, and focused fuzzing when execution is available.
+- [ ] Record CI independently; CI failure/unavailability does not block development.
+- Plan: `docs/plans/2026-12-19-three-way-cross-linked-cycle-increment-694.md`.
