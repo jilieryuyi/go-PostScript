@@ -41020,3 +41020,86 @@ func TestNewPreservesSameStartZeroLengthAnyViewsWithDifferentCapacitiesAcrossRoo
 		}
 	}
 }
+
+
+func TestNewKeepsAdjacentZeroLengthAnyCapacityViewsSeparateAcrossRootOrders(t *testing.T) {
+	for _, order := range [][2]int{{0, 1}, {1, 0}} {
+		backing := []any{"a0", "a1", "a2", "a3", "b0", "b1", "b2", "b3"}
+		views := [2][]any{backing[0:0:4], backing[4:4:8]}
+		tokens := make([]lexer.Token, 0, 3)
+		for _, root := range order {
+			tokens = append(tokens, lexer.Token{Kind: lexer.Null, Value: views[root]})
+		}
+		tokens = append(tokens, lexer.Token{Kind: lexer.EOF})
+		p := New(tokens)
+
+		clones := [2][]any{}
+		for i, root := range order {
+			cloned, ok := p.tokens[i].Value.([]any)
+			if !ok {
+				t.Fatalf("order %v root %d payload = %T, want []any", order, root, p.tokens[i].Value)
+			}
+			clones[root] = cloned
+		}
+		for i, cloned := range clones {
+			if len(cloned) != 0 || cap(cloned) != 4 {
+				t.Fatalf("order %v root %d len/cap = %d/%d, want 0/4",
+					order, i, len(cloned), cap(cloned))
+			}
+		}
+		a := clones[0][:cap(clones[0])]
+		b := clones[1][:cap(clones[1])]
+		if &a[0] == &b[0] {
+			t.Fatalf("order %v adjacent capacity ranges were incorrectly coalesced", order)
+		}
+		if &a[0] == &backing[0] || &b[0] == &backing[4] {
+			t.Fatalf("order %v cloned adjacent ranges still alias caller backing", order)
+		}
+		for i, want := range []any{"a0", "a1", "a2", "a3"} {
+			if a[i] != want {
+				t.Fatalf("order %v first range[%d] = %#v, want %#v", order, i, a[i], want)
+			}
+		}
+		for i, want := range []any{"b0", "b1", "b2", "b3"} {
+			if b[i] != want {
+				t.Fatalf("order %v second range[%d] = %#v, want %#v", order, i, b[i], want)
+			}
+		}
+		a[3] = "changed-a"
+		if b[0] != "b0" || backing[3] != "a3" {
+			t.Fatalf("order %v adjacent range mutation crossed boundary or leaked to caller", order)
+		}
+		b[0] = "changed-b"
+		if a[3] != "changed-a" || backing[4] != "b0" {
+			t.Fatalf("order %v second range mutation crossed boundary or leaked to caller", order)
+		}
+
+		// Control: a one-element overlap must still be represented by one
+		// shared cloned region, unlike the exactly-adjacent ranges above.
+		overlapBacking := []any{"x0", "x1", "x2", "shared", "y1", "y2"}
+		left := overlapBacking[0:0:4]
+		right := overlapBacking[3:3:6]
+		overlapTokens := []lexer.Token{
+			{Kind: lexer.Null, Value: left},
+			{Kind: lexer.Null, Value: right},
+			{Kind: lexer.EOF},
+		}
+		if order[0] == 1 {
+			overlapTokens[0], overlapTokens[1] = overlapTokens[1], overlapTokens[0]
+		}
+		overlapParser := New(overlapTokens)
+		clonedLeft, clonedRight := overlapParser.tokens[0].Value.([]any), overlapParser.tokens[1].Value.([]any)
+		if order[0] == 1 {
+			clonedLeft, clonedRight = clonedRight, clonedLeft
+		}
+		leftFull := clonedLeft[:cap(clonedLeft)]
+		rightFull := clonedRight[:cap(clonedRight)]
+		if &leftFull[3] != &rightFull[0] {
+			t.Fatalf("order %v genuine overlapping ranges lost shared backing", order)
+		}
+		leftFull[3] = "changed-overlap"
+		if rightFull[0] != "changed-overlap" || overlapBacking[3] != "shared" {
+			t.Fatalf("order %v genuine overlap clone mutation was not isolated", order)
+		}
+	}
+}
