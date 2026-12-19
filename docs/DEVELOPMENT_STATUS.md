@@ -6114,4 +6114,4 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 计划归档：docs/plans/2026-12-19-object-readonly-execution-permission-increment-525.md。
 - 代码提交：6221a8bb44f180f26a22d2a85f688e0a91e8f61d。
 - 对象测试提交：cfe50d7666135a7f10520d879840c0ef56412b63。
-- VM 测试提交：e7c2f43176c24db11d083fe13f829da7186c6825、81fadf5bd990b2423eb1a71ee126f3c323ad8206。
+- VM 测试提交：e7c2f43176c24db11d083fe13f829da7186c6825、81fadf5bd990b2423eb1a71ee126f3c323ad8206、afea3ef083be31cc600397158e27efbc544faf93。
