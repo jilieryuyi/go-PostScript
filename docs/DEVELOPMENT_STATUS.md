@@ -7782,3 +7782,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Remaining VM Vet step-count type mismatch corrected.
 - [ ] CI #2892 running; #2893 queued for latest code.
 - [ ] CI #2505 for the prior commit failed on additional Lexer behavior/expectation tests and Parser BOS/coverage cases. These remain open and are not represented as fixed by Increment 950.
+
+
+## 2026-12-19 — Increment 951
+
+- [x] Removed stale `asciiEnd` local flagged by CI #2507 after the ASCII composite span assertion was corrected.
+- [ ] New CI is pending for commit `d1701e2`.
+- CI #2507 no longer reported the prior BOS AST wrapper, malformed reference Length, mixed-depth source-order, or EOF fixture failures in its Parser test diagnostics.
+- Remaining CI #2507 failures include Lexer behavior/binary record tests and coverage gate; Parser still has further work toward 100% coverage.
