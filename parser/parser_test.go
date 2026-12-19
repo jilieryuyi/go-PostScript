@@ -37049,7 +37049,7 @@ func TestParseLaterBOSMetadataFailurePreventsEarlierResolverSideEffects(t *testi
 	later := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		TotalSize:     12,
-		Objects: []lexer.BinaryObject{{Type: 1, Value: int64(7)}},
+		Objects:       []lexer.BinaryObject{{Type: 1, Value: int64(7)}},
 	}
 	resolverCalls := 0
 	p := NewWithSystemNameResolver([]lexer.Token{
