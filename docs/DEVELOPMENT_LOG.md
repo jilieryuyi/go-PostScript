@@ -7386,3 +7386,8 @@ Latest code commit `d1701e2` is under CI verification (both runs are in progress
 ## 2026-12-19 — Increment 952
 
 Aligned three BOS fuzz matrices with the parser's wrapper AST (one BOS ArrayNode containing top-level Children), changed sequence payload identity assertion to deep equality to reflect Parser input detachment, supplied missing array-reference Length metadata, and moved EOF after all cycle closing spans. No production code changed. New test commit: `df6fad2`; CI pending.
+
+
+## 2026-12-19 — Increment 953
+
+Fixed remaining BOS graph fixtures by supplying matching Type 9 Length metadata, including mixed roots, shared roots, and cycle roots; preserved the intentionally mismatched metadata test case. Updated shared-reference and envelope AST assertions to follow the BOS wrapper, root array, and scalar nesting. Commit: `6297380`. CI pending.
