@@ -5966,3 +5966,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Runtime gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage claim.
 - [x] Push workflow lookup for implementation commit `e405ff4fba02dc6e3301cbbbeae4ee6b9f0e69b8` returned no workflow runs.
 
+### Increment 893 — Resolver order across dictionary BOS operands
+
+- [x] Archive `docs/plans/2026-12-19-parser-dictionary-resolver-order-increment-893.md` before implementation.
+- [x] Add `TestDictionaryBOSOperandsResolveInSourceOrder` to the existing Parser test file.
+- [x] Cover Type 3 executable and Type 6 immediately-evaluated encoded system names in separate dictionary operands.
+- [x] Assert callback order matches dictionary source order and resolved AST name kinds/executable flags are preserved.
+- [x] Assert dictionary and following ASCII sibling remain structurally intact.
+- [ ] Runtime gofmt, focused tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass/coverage claim.
+- [x] Push workflow lookup for implementation commit `5d64fea2cc91317ea80792b7fbc86bffae035c2d` returned no workflow runs.
+
