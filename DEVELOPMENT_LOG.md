@@ -1099,3 +1099,8 @@
 - Implemented nil-safe `LexError.Error` and added a regression assertion to the consolidated Lexer test file.
 - CI run `50545815023` was triggered by the Go source/test commits but remains Pending with no jobs/artifacts. No local tests or formatting were claimed.
 - All runtime validation and coverage gates remain outstanding.
+
+## Increment 1174 — CI validation contract audit
+- Plan archived at `docs/plans/2026-12-20-ci-validation-contract-audit-increment-1174.md`.
+- Checked CI workflow fuzz target names against the test declarations and checked Go toolchain selection against `go.mod`; no mismatch found.
+- Reconfirmed module-level test grouping and the absence of runner execution evidence. No unsupported tests/coverage pass is reported.
