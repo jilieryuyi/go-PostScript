@@ -490,6 +490,9 @@ func (p *Parser) parse() (*Program, error) {
 	if p == nil {
 		return nil, &SyntaxError{Message: "nil parser"}
 	}
+	if err := validateTokenStreamSourceOrder(p.tokens); err != nil {
+		return nil, err
+	}
 	program := &Program{}
 	for {
 		tok, ok := p.current()
@@ -499,9 +502,6 @@ func (p *Parser) parse() (*Program, error) {
 				position = p.tokens[len(p.tokens)-1].End
 			}
 			return nil, &SyntaxError{Position: position, Message: "token stream is missing EOF"}
-		}
-		if err := validateTokenSourceSpan(tok); err != nil {
-			return nil, &SyntaxError{Position: tok.Start, Message: err.Error()}
 		}
 		if err := validateTokenSourceSpan(tok); err != nil {
 			return nil, &SyntaxError{Position: tok.Start, Message: err.Error()}
@@ -951,6 +951,32 @@ func binaryObjectNodeWithResolver(seq *lexer.BinaryObjectSequence, index int, pa
 		executable = !encoded.Literal
 	}
 	return Node{Kind: AtomNode, Token: token, Executable: executable}, nil
+}
+
+// validateTokenStreamSourceOrder rejects overlapping or backward source
+// intervals before parsing can publish nodes or invoke a system-name resolver.
+// All-zero Position values represent synthetic tokens without source metadata.
+func validateTokenStreamSourceOrder(tokens []lexer.Token) error {
+	var previousEnd lexer.Position
+	hasPrevious := false
+	for _, tok := range tokens {
+		if err := validateTokenSourceSpan(tok); err != nil {
+			return &SyntaxError{Position: tok.Start, Message: err.Error()}
+		}
+		positioned := tok.Start != (lexer.Position{}) || tok.End != (lexer.Position{})
+		if !positioned {
+			continue
+		}
+		if hasPrevious && tok.Start.Offset < previousEnd.Offset {
+			return &SyntaxError{
+				Position: tok.Start,
+				Message: fmt.Sprintf("overlapping or out-of-order token source span: previous end offset %d, current start offset %d", previousEnd.Offset, tok.Start.Offset),
+			}
+		}
+		previousEnd = tok.End
+		hasPrevious = true
+	}
+	return nil
 }
 
 // validateTokenSourceSpan rejects negative byte offsets and reversed source spans.
