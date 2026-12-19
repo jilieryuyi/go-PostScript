@@ -11,10 +11,10 @@ Verify that `parseComposite` rejects invalid node kinds, invalid closing-token c
 ## Checklist
 
 - [x] Archive this plan before implementation.
-- [ ] Add a table-driven entry-guard regression test to `parser/parser_test.go`.
-- [ ] Assert each guard reports its expected SyntaxError and preserves the non-zero entry cursor/depth.
-- [ ] Recheck the latest Go CI and Runner Diagnostic runs; capture logs if available.
-- [ ] Update plan, development plan, status, and log.
+- [x] Added a table-driven entry-guard regression test to `parser/parser_test.go`.
+- [x] Asserted expected SyntaxError messages/positions and preservation of cursor 1 plus the non-zero caller depth across all four guards.
+- [x] Rechecked the latest runs: Go CI #3153 (50521375356) is pending with no jobs; Runner Diagnostic #2768 (50521375361) is queued with no steps/logs.
+- [x] Updated plan, development plan, status, and log.
 
 ## Guardrails
 
