@@ -5353,3 +5353,4 @@
 - [ ] CI pending at check time: commit status `state=pending`, `total_count=0`; no workflow runs/status checks visible yet.
 - Plan: `docs/plans/2026-12-19-vm-procedure-execution-snapshot-isolation-increment-584.md`.
 - Test commit: `3f8fe6646c38c61af4627c4484d384c65ed13d87`.
+- CI runs `50431159429` (Go CI) and `50431159380` (Runner Diagnostic) both failed with `steps=null` and `logs_url=null`; no Go test output or actionable root cause is available. Local Go tests remain unexecuted; no pass is claimed.
