@@ -4705,7 +4705,9 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [ ] 跟踪 CI 实际日志；无执行证据不标记通过。
 - 测试提交：`fe5fb88977db86e18c8579e014cd89704c26e8a6`。
 - 测试提交：`182df370fe46437de17073df4a462f1f85fe3730`。
+- 测试提交：`0e1faa3f208e61886a21e3e73f612f63000f9c39`。
 - 不修改生产代码；不新增测试文件。
+- [ ] 等待实际 Go 测试执行日志；当前不标记通过。
 - [ ] 等待实际 Go 测试执行日志；当前不标记通过。
 - [ ] 等待实际 Go 测试执行日志；当前不标记通过。
 
@@ -4734,11 +4736,11 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [ ] 等待 Runner 实际启动；focused/full tests、race、fuzz、100% coverage、vet 均无执行证据，不标记通过。
 
 ## Increment 1104 — 共享嵌套 BOS 分支同索引 miss 后 hit
-- **状态：计划已归档；回归测试待实现**
+- **状态：回归测试已提交；CI 执行待 Runner**
 - [x] 检查共享分支深度优先顺序测试及全 miss 测试。
 - [x] 确认共享兄弟分支中同索引第一次 miss、第二次 hit 尚无直接覆盖。
 - [x] 增量计划先行归档：`docs/plans/2026-12-20-parser-shared-nested-branch-miss-hit-increment-1104.md`。
-- [ ] 在现有 `parser/parser_test.go` 增加共享嵌套分支回归测试。
-- [ ] 验证回调顺序、首次 miss 保留、第二次 hit、AST 隔离和 Parser 缓存状态。
+- [x] 在现有 `parser/parser_test.go` 增加共享嵌套分支回归测试。
+- [x] 验证回调顺序、首次 miss 保留、第二次 hit、AST 隔离和 Parser 缓存状态。
 - [ ] 跟踪 CI 实际日志；无执行证据不标记通过。
 - 不修改生产代码；不新增测试文件。
