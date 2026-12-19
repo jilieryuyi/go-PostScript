@@ -709,3 +709,5 @@
 - Extended the existing Parser Resolver regression with a separate peer BOS token whose payload references the same sibling wrapper graph. Assertions cover shared detached wrapper/BOS identities across tokens after Resolver mutates caller-owned data, three top-level roots, preserved later scalar, and Parse caching.
 - No production change or new test file. Test commit: `d4b527b4f6891420c520b9f416ecbe816e6331e2`.
 - gofmt and Go test execution remain unverified; CI follow-up pending.
+
+- Follow-up correction commit: `3fe5bed83f7e097f0d758b0c2aaa9ef900af0c93` scopes the peer BOS fixture to the intended Resolver regression; the test file was re-fetched and checked after correction.
