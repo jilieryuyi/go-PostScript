@@ -2870,3 +2870,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted through the available GitHub connection; no passing result is claimed.
 - CI push workflow status pending; CI failures do not block independent development.
 - Implementation complete; runtime validation pending.
+
+### 2026-12-19 — Increment 856: top-level BOS failure cursor and cached-error boundary
+- [x] Archived the plan before implementation: `docs/plans/2026-12-19-parser-top-level-bos-failure-cache-increment-856.md`.
+- [x] Added `TestParseCachesTopLevelBOSFailureAfterMultipleRoots` to the existing `parser/parser_test.go`; no new test file.
+- [x] Covers two valid ASCII roots followed by a malformed top-level BOS sequence.
+- [x] Verifies failure atomicity, exact diagnostic position, cursor retention at the failing BOS root, zero composite depth, and cached-error identity/state on retry.
+- [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no passing result or coverage percentage is claimed.
+- CI push workflow status pending; CI failures do not block independent development.
+- Implementation complete; runtime validation pending.
