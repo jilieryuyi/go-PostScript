@@ -5719,6 +5719,8 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 ## Increment 1192 — Execution stack marker discovery semantics
 - [x] Reviewed existing tests: missing-marker cleanup and nil marker payload are already covered.
 - [x] Archived the plan at `docs/plans/2026-12-20-execution-stack-marker-discovery-increment-1192.md`.
-- [ ] Add exact-kind and read-only backing-storage regression coverage for `hasMarker` in `vm/vm_test.go`.
-- [ ] Local formatting and Go tests pending; no pass is claimed.
-- [ ] CI validation pending.
+- [x] Added exact-kind discovery coverage for Repeat, Loop, Stopped, and unknown marker values; nil, malformed, and mis-tagged payloads are tested separately.
+- [x] Verified discovery leaves the complete backing array unchanged; malformed-only values do not report supported scopes.
+- [x] Kept all coverage in `vm/vm_test.go`; no new test file.
+- [ ] Local formatting and Go tests remain unexecuted; no pass is claimed.
+- [x] CI lookup for code commit `4a93eed24906d1c3ffda014d4d3c8548088745f2` returned no workflow run/status; CI unconfirmed.
