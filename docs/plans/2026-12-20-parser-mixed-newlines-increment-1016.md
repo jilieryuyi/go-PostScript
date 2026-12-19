@@ -22,7 +22,7 @@ Validate Parser acceptance and AST source spans against Lexer-produced positions
 - [x] No production correction: the existing offset-versus-line-delta guard rejects impossible cross-line movements.
 - [ ] Run gofmt, focused/full tests, race, fuzz, Vet, and coverage where execution is available; do not claim unavailable checks.
 - [x] Inspect CI for test commit `76b8aa8a02a4dfd49ecaa78c60b0d46a87abbcae`: no workflow runs and no combined-status entries were returned.
-- [ ] Update development plan, status, log, and this plan with exact outcomes.
+- [x] Update development plan, status, log, and this plan with exact outcomes.
 
 ## Guardrails
 - Preserve the Lexer rule that CRLF is one line break over two bytes; lone CR and LF each advance one line.
