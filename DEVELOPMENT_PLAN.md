@@ -1223,5 +1223,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Added seeds for valid references, empty values, out-of-range offsets, unaligned array offsets, and record-overlap cases.
 - [x] Reused lexer/lexer_test.go; no production changes or extra test files.
 - [ ] Local gofmt, go test ./lexer, go test ./..., active fuzzing, and coverage were not executed; no pass or coverage result is claimed.
-- CI lookup for test commit 2f1b8c0b83a27464c5df9914b66fe59efa11bd0f returned no push workflow runs or status checks; no CI pass is claimed.
+- CI lookup for test commit f81aa815dad8f66556f29835676f576764d81bdb returned no push workflow runs or status checks; no CI pass is claimed.
 - Plan: docs/plans/2026-12-19-bos-reference-field-fuzz-increment-659.md.
