@@ -7943,3 +7943,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Confirmed existing nil-receiver regression tests already cover Lexer `Next`, `All`, and nil `LexError.Error`; did not add duplicate cases.
 - Go 1.23.2 is available locally, but no repository checkout exists; shallow clone failed due to GitHub DNS resolution. No local test result is claimed.
 - Authorized manual workflow dispatch remains necessary; both 100.0% coverage gates remain unchanged and unverified.
+
+## Increment 1176 — isolate Go CI from stale concurrency group
+- Plan: `docs/plans/2026-12-20-ci-concurrency-isolation-increment-1176.md`.
+- Updated only the Go CI concurrency group identifier to `go-postscript-ci-v2-${{ github.ref }}`; the diff leaves all validation commands and coverage gates intact.
+- GitHub created new Go CI run `50546517568` for commit `40e489e8bf5492648f78b8ed7a5dfb1199709846`, with one `test` job (`155965810905`).
+- The new run is still Queued and has no logs, started steps, or artifacts. This is a better execution state than the old zero-job Pending record, but runner execution is not yet confirmed.
+- No test, race, fuzz, vet, formatting, or coverage pass is claimed.
