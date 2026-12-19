@@ -33809,3 +33809,28 @@ func TestParserInternalEntryPointsRejectInvalidSourceSpans(t *testing.T) {
 		})
 	}
 }
+
+	t.Run("invalid composite kind", func(t *testing.T) {
+		p := New([]lexer.Token{{Kind: lexer.ArrayStart}})
+		_, err := p.parseComposite(NodeKind(255), lexer.ArrayEnd)
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok || syntaxErr.Message != "invalid composite node kind" {
+			t.Fatalf("parseComposite() error = %#v, want invalid composite node kind", err)
+		}
+		if p.pos != 0 || p.depth != 0 {
+			t.Errorf("parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
+		}
+	})
+
+	t.Run("invalid composite closing token", func(t *testing.T) {
+		p := New([]lexer.Token{{Kind: lexer.ArrayStart}})
+		_, err := p.parseComposite(ArrayNode, lexer.ProcedureEnd)
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok || syntaxErr.Message != "invalid composite closing token }" {
+			t.Fatalf("parseComposite() error = %#v, want invalid composite closing token", err)
+		}
+		if p.pos != 0 || p.depth != 0 {
+			t.Errorf("parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
+		}
+	})
+}
