@@ -25805,3 +25805,111 @@ func TestCloneTokenValuePreservesNestedBOSAnyGraphWithOverlappingByteViews(t *te
 		t.Fatal("byte mutation leaked into sibling clone or caller backing")
 	}
 }
+
+
+// TestNewPreservesMultiRootBOSOverlapAcrossTraversalOrders exercises one
+// transitive object-table overlap chain and its shared nested graph under all
+// token-root permutations.
+func TestNewPreservesMultiRootBOSOverlapAcrossTraversalOrders(t *testing.T) {
+	objectBacking := make([]lexer.BinaryObject, 4)
+	byteBacking := []byte{7, 11, 13, 17, 19}
+	leftBytes := byteBacking[0:3:5]
+	rightBytes := byteBacking[2:4:4]
+
+	first := &lexer.BinaryObjectSequence{
+		TokenType: 129, TopLevelCount: 1, Objects: objectBacking[0:2:4],
+	}
+	middle := &lexer.BinaryObjectSequence{
+		TokenType: 129, TopLevelCount: 1, Objects: objectBacking[1:3:3],
+	}
+	last := &lexer.BinaryObjectSequence{
+		TokenType: 129, TopLevelCount: 1, Objects: objectBacking[2:4:4],
+	}
+	shared := []any{first, middle, last, leftBytes, rightBytes}
+	objectBacking[0] = lexer.BinaryObject{Type: 1, Value: shared}
+	objectBacking[1] = lexer.BinaryObject{Type: 1, Value: shared}
+	objectBacking[2] = lexer.BinaryObject{Type: 1, Value: shared}
+	objectBacking[3] = lexer.BinaryObject{Type: 1, Value: first}
+
+	permutations := [6][3]int{
+		{0, 1, 2}, {0, 2, 1}, {1, 0, 2},
+		{1, 2, 0}, {2, 0, 1}, {2, 1, 0},
+	}
+	sources := [3]*lexer.BinaryObjectSequence{first, middle, last}
+
+	for _, order := range permutations {
+		tokens := make([]lexer.Token, len(order))
+		for i, sourceIndex := range order {
+			tokens[i] = lexer.Token{Kind: lexer.BinaryObjectSequence, Value: sources[sourceIndex]}
+		}
+		p := New(tokens)
+
+		var clones [3]*lexer.BinaryObjectSequence
+		for i, token := range p.tokens {
+			sequence, ok := token.Value.(*lexer.BinaryObjectSequence)
+			if !ok || sequence == sources[order[i]] {
+				t.Fatalf("order %v token %d clone = %#v, want detached BOS", order, i, token.Value)
+			}
+			clones[order[i]] = sequence
+		}
+		a, b, c := clones[0], clones[1], clones[2]
+		if a == nil || b == nil || c == nil || a == b || b == c || a == c {
+			t.Fatalf("order %v did not preserve distinct BOS identities", order)
+		}
+		if len(a.Objects) != 2 || cap(a.Objects) != 4 ||
+			len(b.Objects) != 2 || cap(b.Objects) != 2 ||
+			len(c.Objects) != 2 || cap(c.Objects) != 2 {
+			t.Fatalf("order %v object-table headers: a=%d/%d b=%d/%d c=%d/%d",
+				order, len(a.Objects), cap(a.Objects), len(b.Objects), cap(b.Objects), len(c.Objects), cap(c.Objects))
+		}
+		if &a.Objects[1] != &b.Objects[0] || &b.Objects[1] != &c.Objects[0] {
+			t.Fatalf("order %v lost transitive object-table overlap", order)
+		}
+		if &a.Objects[0] == &objectBacking[0] {
+			t.Fatalf("order %v cloned object table aliases caller backing", order)
+		}
+
+		nestedA, ok := a.Objects[0].Value.([]any)
+		if !ok || len(nestedA) != 5 {
+			t.Fatalf("order %v nested value = %#v, want five-element []any", order, a.Objects[0].Value)
+		}
+		nestedB := b.Objects[0].Value.([]any)
+		nestedC := c.Objects[0].Value.([]any)
+		if &nestedA[0] != &nestedB[0] || &nestedA[0] != &nestedC[0] {
+			t.Fatalf("order %v BOS views do not reuse one cloned nested []any", order)
+		}
+		if nestedA[0] != a || nestedA[1] != b || nestedA[2] != c ||
+			a.Objects[1].Value.([]any)[0] != a ||
+			b.Objects[1].Value.([]any)[1] != b ||
+			c.Objects[1].Value.([]any)[2] != c {
+			t.Fatalf("order %v nested BOS back-references do not resolve to clones", order)
+		}
+
+		leftClone, ok := nestedA[3].([]byte)
+		if !ok {
+			t.Fatalf("order %v left byte view type = %T", order, nestedA[3])
+		}
+		rightClone, ok := nestedA[4].([]byte)
+		if !ok {
+			t.Fatalf("order %v right byte view type = %T", order, nestedA[4])
+		}
+		if len(leftClone) != 3 || cap(leftClone) != 5 ||
+			len(rightClone) != 2 || cap(rightClone) != 2 ||
+			&leftClone[2] != &rightClone[0] {
+			t.Fatalf("order %v byte views lost headers/overlap: left=%d/%d right=%d/%d",
+				order, len(leftClone), cap(leftClone), len(rightClone), cap(rightClone))
+		}
+		if &leftClone[0] == &byteBacking[0] {
+			t.Fatalf("order %v byte view aliases caller backing", order)
+		}
+
+		leftClone[2] = 99
+		if rightClone[0] != 99 || byteBacking[2] != 13 {
+			t.Fatalf("order %v byte alias/source isolation failed: right=%v source=%v", order, rightClone, byteBacking)
+		}
+		nestedA[0] = "clone mutation"
+		if nestedB[0] != "clone mutation" || shared[0] != first {
+			t.Fatalf("order %v nested slice alias/source isolation failed", order)
+		}
+	}
+}
