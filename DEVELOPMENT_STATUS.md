@@ -3520,3 +3520,9 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Removed unused Parser test local flagged by Vet.
 - [ ] CI pending for latest code.
 - Remaining: Lexer binary-record/line-ending/ASCII85 issues and 100% Lexer/Parser coverage.
+
+
+### Latest CI — commit `d1701e2`
+
+- [ ] CI run #2508 and #2894 are currently in progress.
+- No test/coverage pass is claimed until both runs complete.
