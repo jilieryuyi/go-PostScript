@@ -31401,7 +31401,7 @@ func TestParseBOSSharedSiblingReferencesExpandIndependently(t *testing.T) {
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
 			{Type: 3, Length: ^uint16(0), Executable: true, Value: lexer.EncodedSystemName{Index: sharedName}},
-		}
+		},
 	}
 	var resolverCalls []uint32
 	p := NewWithSystemNameResolver([]lexer.Token{
