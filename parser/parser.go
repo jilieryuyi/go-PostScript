@@ -553,7 +553,11 @@ func (p *Parser) parseObject() (Node, error) {
 				if !ok {
 					return Node{}, &SyntaxError{Position: tok.Start, Message: "invalid binary array reference"}
 				}
-				if int(obj.Length) != ref.Length {
+				// A zero object length is the legacy "metadata omitted" value
+				// for manually constructed BOS payloads. Keep preflight aligned
+				// with binaryObjectNodeWithResolverBudget, which applies the
+				// same compatibility rule before materialization.
+				if obj.Length != 0 && int(obj.Length) != ref.Length {
 					return Node{}, &SyntaxError{Position: tok.Start, Message: "binary array reference length metadata does not match payload"}
 				}
 				if ref.Offset < 0 || ref.Length < 0 || ref.Offset > len(seq.Objects) || ref.Length > len(seq.Objects)-ref.Offset {
