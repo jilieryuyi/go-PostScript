@@ -7238,3 +7238,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Push workflow lookup for implementation commit `0ff53d48ee898e9980e152e729fa9684fb84620c` returned no runs; runtime validation remains pending.
 - Plan: `docs/plans/2026-12-19-parser-escaped-name-byte-roundtrip-increment-833.md`.
 
+
+ 
+## 2026-12-19 — Increment 834: Opaque binary payload CRLF boundary fuzzing
+
+- [x] Added `FuzzLexerAdvanceOpaqueCRLFBoundarySplits` to the existing `lexer/lexer_test.go`.
+- [x] Covered empty input, CRLF, CR, LF, repeated line endings, and arbitrary binary bytes through fuzz seeds.
+- [x] Tested every split position and checked intermediate offset/line/column and pendingCR state.
+- [x] Compared final split consumption with an independent full-input CRLF reference model.
+- [x] No production code changes and no additional test file.
+- [ ] gofmt, focused fuzz, `go test ./...`, race, vet, and Lexer/Parser coverage remain unexecuted; no pass or coverage percentage is claimed.
+- [x] Push workflow lookup for implementation commit `3c979284b7d5191c3bed0a07d188976dd6e690b5` returned no runs.
+- Plan: `docs/plans/2026-12-19-lexer-opaque-crlf-boundaries-increment-834.md`.
