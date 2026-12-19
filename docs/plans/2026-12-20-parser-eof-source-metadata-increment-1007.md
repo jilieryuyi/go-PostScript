@@ -23,7 +23,7 @@ Close a focused gap in direct Parser preflight coverage for malformed EOF source
 - [x] Add the two focused EOF metadata cases to `parser/parser_test.go` in commit `0e5497ee993056419f07cf112af989fcd415c38e`.
 - [ ] Run gofmt, focused Parser tests, full tests, race, fuzz, Vet, and coverage; execution is unavailable through the current GitHub connection and no pass is claimed.
 - [x] Inspect prior Go CI #3063 (`50509516544`, zero jobs) and Runner Diagnostic #2677 (`50509516418`, one queued job with no logs/steps); new workflow lookup for the test commit returned no runs.
-- [ ] Update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md` with exact commits and outcomes.
+- [x] Update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md` with exact commits and outcomes.
 
 ## Guardrails
 
