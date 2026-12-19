@@ -19243,3 +19243,47 @@ func TestNewPreservesReverseOrderOverlappingBOSObjectSlicesAcrossTokens(t *testi
 		t.Fatalf("snapshot mutation leaked into caller storage: %#v nested=%q", backing, nested)
 	}
 }
+
+// TestNewMergesTransitiveOverlappingBOSObjectRegions verifies that a middle
+// object-table view bridges two views that do not directly overlap.
+func TestNewMergesTransitiveOverlappingBOSObjectRegions(t *testing.T) {
+	backing := []lexer.BinaryObject{
+		{Type: 1, Value: int64(10)},
+		{Type: 1, Value: int64(20)},
+		{Type: 1, Value: int64(30)},
+		{Type: 1, Value: int64(40)},
+		{Type: 1, Value: int64(50)},
+		{Type: 1, Value: int64(60)},
+	}
+	left := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[0:1:3]}
+	middle := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[2:3:5]}
+	right := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[4:5:6]}
+	p := New([]lexer.Token{{Value: right}, {Value: middle}, {Value: left}})
+	clonedRight := p.tokens[0].Value.(*lexer.BinaryObjectSequence)
+	clonedMiddle := p.tokens[1].Value.(*lexer.BinaryObjectSequence)
+	clonedLeft := p.tokens[2].Value.(*lexer.BinaryObjectSequence)
+	rightFull := clonedRight.Objects[:cap(clonedRight.Objects)]
+	middleFull := clonedMiddle.Objects[:cap(clonedMiddle.Objects)]
+	leftFull := clonedLeft.Objects[:cap(clonedLeft.Objects)]
+	if &leftFull[2] != &middleFull[0] {
+		t.Fatal("left and middle views lost their overlapping cloned record")
+	}
+	if &middleFull[2] != &rightFull[0] {
+		t.Fatal("middle and right views lost their overlapping cloned record")
+	}
+	if &leftFull[0] == &rightFull[0] || &leftFull[2] == &rightFull[0] {
+		t.Fatal("non-overlapping left and right ranges unexpectedly share an element")
+	}
+	middleFull[0] = lexer.BinaryObject{Type: 2, Value: "left-middle"}
+	if got := leftFull[2]; got.Type != 2 || got.Value != "left-middle" {
+		t.Fatalf("left view did not observe middle mutation: %#v", got)
+	}
+	middleFull[2] = lexer.BinaryObject{Type: 3, Value: "middle-right"}
+	if got := rightFull[0]; got.Type != 3 || got.Value != "middle-right" {
+		t.Fatalf("right view did not observe middle mutation: %#v", got)
+	}
+	if backing[2].Type != 1 || backing[2].Value != int64(30) ||
+		backing[4].Type != 1 || backing[4].Value != int64(50) {
+		t.Fatalf("mutating transitive cloned region changed caller storage: %#v", backing)
+	}
+}
