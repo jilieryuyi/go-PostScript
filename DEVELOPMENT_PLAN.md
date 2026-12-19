@@ -4922,3 +4922,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - 测试提交：`984983fe72a32015dd70ab899e3834a00769a32c`。
 
 - CI snapshot for Increment 1142 test commit `984983fe72a32015dd70ab899e3834a00769a32c`: Go CI run `50538559282` is pending with no jobs reported; Runner Diagnostic run `50538559350` is queued, job `155940915954` has not started. The previous Increment 1141 Go CI run `50538250512` is now completed/cancelled. No test execution result is available; do not mark gofmt or tests passed.
+
+
+## Increment 1143 — Zero-length overlapping []any views across nested BOS roots
+- [x] Archive the incremental plan before implementation: `docs/plans/2026-12-20-parser-zero-length-overlapping-any-views-nested-bos-increment-1143.md`.
+- [x] Add `TestNewPreservesZeroLengthOverlappingAnyViewsAcrossNestedBOSRootsAcrossRootOrders` to the existing `parser/parser_test.go`; no new test file.
+- [x] Construct three zero-length `[]any` views (len/cap 0/4) over offsets 0, 2, and 4; the middle view bridges the first and last backing ranges.
+- [x] Store each view in a nested BOS capacity-tail record and preserve a three-root cyclic reference graph.
+- [x] Validate three Token root orders, view len/cap, overlapping element addresses, graph identity, caller detachment, Resolver mutation, AST output, and Parse cache identity.
+- [ ] Run gofmt, focused Parser tests, `go test ./...`, race/fuzz/vet, and coverage; no execution evidence is available yet.
+- [ ] Inspect fresh Go CI and Runner Diagnostic results for the test commit; queued/cancelled runs are not passes.
+- Test commit: `a5ff8c88b2649db1dfe25b6da900bc4f750ab63e`.
