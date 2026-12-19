@@ -1,6 +1,7 @@
 # Increment 1044 — Shared Resolver concurrency across Parser instances
 
 Date: 2026-12-20
+Implementation commits: `109bc70002ee406417735021c14560e6e36259d3` (API contract), `ec5a2d44b75ebc3b5bf4559f7ded3fc7b0fa3468` (concurrent regression)
 Branch: `main`
 
 ## Goal
@@ -17,8 +18,8 @@ Specify and test the concurrency contract when multiple Parser instances share o
 ## Checklist
 - [x] Inspect existing same-instance single-flight coverage and Resolver interface documentation.
 - [x] Archive this plan before implementation.
-- [ ] Document shared Resolver concurrency requirements.
-- [ ] Add concurrent two-Parser shared-Resolver regression to existing `parser/parser_test.go`; no new test file.
-- [ ] Verify overlapping callbacks, independent AST values, and per-Parser caching.
+- [x] Document that separate Parser instances do not serialize calls to a shared Resolver; shared implementations must be concurrency-safe or externally synchronized.
+- [x] Add `TestParsersShareResolverConcurrently` to existing `parser/parser_test.go`; no new test file.
+- [x] Use a blocking shared Resolver to prove both callbacks enter before release; verify independent resolved AST values and per-Parser cached Program identity without extra callbacks.
 - [ ] Run gofmt, focused/full tests, race, and vet when a Go runner is available.
 - [ ] Inspect CI jobs/logs and record exact status.
