@@ -4208,3 +4208,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Assert metadata diagnostics win, with exact positions, no Resolver callbacks, unchanged parser state, and cached error stability.
 - [x] Keep tests in `parser/parser_test.go`; no new test file or production change.
 - [ ] Obtain actual Go test/CI execution result.
+
+
+### 2026-12-20 — Increment 1083: Parser maximum coordinate delta boundary
+- [x] Inspect existing source-coordinate validation rules and grouped Parser coverage.
+- [x] Archive the incremental plan before source edits.
+- [ ] Add a regression case for the largest representable non-negative `int` offset and line coordinate.
+- [ ] Keep the case in `parser/parser_test.go`; no new test file.
+- [ ] Run focused Parser tests and full `go test ./...` when a runner is available; record observed results only.
+- [ ] Inspect Actions and repair any concrete CI failure.
