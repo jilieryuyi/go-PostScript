@@ -1107,3 +1107,4 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Local gofmt, focused Lexer tests, full `go test ./...`, and fuzz execution were not run through this GitHub connection; no pass is claimed.
 - CI outcome: Go CI run `50441304575` and Runner Diagnostic run `50441304667` failed; both job records expose no steps/log URLs, so the cause is unknown. This does not block further work.
 - Plan: `docs/plans/2026-12-19-lexer-arbitrary-byte-fuzz-increment-648.md`.
+- Follow-up cleanup commit: `fdbda699ef2519f1549b42705f6babbbf5bd40aa`; no push workflow run was returned for this commit.
