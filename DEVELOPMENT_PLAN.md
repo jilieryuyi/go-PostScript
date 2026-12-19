@@ -3077,3 +3077,6 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Runtime gofmt, focused Parser tests, and `go test ./...` remain unexecuted through the GitHub-only editing connection; no passing result is claimed.
 - CI outcome pending; CI failures do not block independent development.
 - Implementation/source assertions complete; runtime validation pending.
+
+- CI recorded: Go CI run `50476081374` and Runner Diagnostic run `50476081351` both failed for test commit `c369f27a1e8fb535ea566940408a4b305127c713`. Both jobs reported `steps=[]` and `runner_id=0`; no test output or actionable root cause was exposed. This is not evidence of a code-test failure or pass.
+- Local `gofmt` and Go tests remain unexecuted because no repository checkout is available through this connection; no pass is claimed.
