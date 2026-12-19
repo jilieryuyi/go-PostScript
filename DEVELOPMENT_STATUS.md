@@ -1029,3 +1029,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt, `go test ./lexer`, and `go test ./...` were not executed; no pass is claimed.
 - [x] Go CI run `50441533534` and Runner Diagnostic run `50441533570` failed; job records expose no steps or log URLs, so the cause is unknown. No pass is claimed; CI failure does not block development.
 - Plan: `docs/plans/2026-12-19-lexer-error-recovery-eof-increment-649.md`.
+
+## Increment 650 — Lexer physical line-ending position invariants
+- [x] CR, LF, and CRLF separators have explicit byte-offset and line/column assertions.
+- [x] Comments terminated by CR, LF, CRLF, and form feed are covered.
+- [x] Literal strings cover raw and escaped CR/LF/CRLF, including decoded content and following-token positions.
+- [x] Binary string payloads cover CR, LF, internal CRLF, and CRLF split at the payload boundary.
+- [x] Tests remain grouped in `lexer/lexer_test.go`; no production code changed.
+- [ ] Local formatting, `go test ./lexer`, and `go test ./...` were not executed; no pass is claimed.
+- [x] Go CI run `50441702867` and Runner Diagnostic run `50441702934` failed without step details/log URLs; root cause unknown. CI failure does not block development.
+- Plan: `docs/plans/2026-12-19-lexer-line-ending-positions-increment-650.md`.
