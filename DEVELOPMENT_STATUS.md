@@ -877,3 +877,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] GitHub Actions runs `50435369717` (Go CI) and `50435369708` (Runner Diagnostic) completed with failure; the summaries do not establish an actionable test/formatting root cause. Local `gofmt`, `go test ./vm`, and `go test ./...` were not executed through this GitHub connection; no test pass is claimed. CI failure does not block the next increment.
 - Plan archive: `docs/plans/2026-12-19-vm-reentrant-operator-registry-increment-610.md`.
 - Test commit: `a437f6485f2a5354ecf25b0ab34fcd6fc170997f`.
+
+
+## Increment 611 — zero-value OperatorRegistry concurrency
+- [x] Added `TestZeroValueOperatorRegistryConcurrentInitializationAndReuse` in existing `vm/vm_test.go`; no new test file or production change.
+- [x] Concurrent first registrations against a zero-value registry produced exactly one winner.
+- [x] Concurrent readers exercised `Has` and `Names` during initialization; final enumeration was sorted and unique.
+- [x] Verified callback panic recovery and successful registration/execution after panic.
+- [ ] GitHub Actions runs `50435631285` (Go CI) and `50435631288` (Runner Diagnostic) were queued when archived; no CI pass is claimed. Local `gofmt`, `go test ./vm`, and `go test ./...` were not executed through this GitHub connection.
+- Plan archive: `docs/plans/2026-12-19-vm-zero-value-operator-registry-increment-611.md`.
+- Test commit: `20510a72a791f7a750ff5d6c4a578a11ee496988`.
