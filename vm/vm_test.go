@@ -19810,3 +19810,38 @@ func TestOperatorRegistryConcurrentStressAndCallbackErrorIsolation(t *testing.T)
 		}
 	}
 }
+
+func TestOperatorRegistryNamesReturnsDetachedSortedSnapshot(t *testing.T) {
+	registry := NewOperatorRegistry()
+	for _, name := range []string{"zeta", "alpha", "middle"} {
+		if err := registry.Register(name, func(*ExecutionContext) error { return nil }); err != nil {
+			t.Fatalf("register %q: %v", name, err)
+		}
+	}
+
+	snapshot := registry.Names()
+	want := []string{"alpha", "middle", "zeta"}
+	if !reflect.DeepEqual(snapshot, want) {
+		t.Fatalf("initial Names() = %v, want %v", snapshot, want)
+	}
+
+	// Names returns caller-owned storage. Mutating the snapshot must not
+	// corrupt the registry or change subsequent enumerations.
+	snapshot[0] = "corrupted"
+	snapshot[1] = "also-corrupted"
+	snapshot = snapshot[:1]
+
+	for _, name := range want {
+		if !registry.Has(name) {
+			t.Errorf("registry lost %q after caller mutated Names snapshot", name)
+		}
+	}
+	if registry.Has("corrupted") || registry.Has("also-corrupted") {
+		t.Fatal("caller mutation of Names snapshot changed registry membership")
+	}
+
+	fresh := registry.Names()
+	if !reflect.DeepEqual(fresh, want) {
+		t.Fatalf("fresh Names() after snapshot mutation = %v, want %v", fresh, want)
+	}
+}
