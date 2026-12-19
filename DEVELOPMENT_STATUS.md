@@ -4915,3 +4915,13 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [ ] 检查 CI 并取得实际测试日志；当前不宣称测试通过。
 
 - CI follow-up for Increment 1115: Go CI `50532914207` (#3222) pending with no jobs; Runner Diagnostic `50532914219` (#2836) queued, job `155923279633` has no steps/log URL. No executable test output; no pass claimed.
+
+
+## Increment 1116 — 后续 BOS 物化预算错误先于前序 Resolver 副作用
+- **状态：回归测试已提交；CI/执行验证待完成**
+- [x] 先归档计划：`docs/plans/2026-12-20-parser-later-bos-expansion-budget-preflight-increment-1116.md`。
+- [x] 在现有 `parser/parser_test.go` 增加 `TestParseLaterBOSExpansionBudgetFailurePreventsEarlierResolverSideEffects`。
+- [x] 第一个 BOS 含有效 Resolver 编码名称；后续 BOS 使用紧凑共享 DAG，触发可达节点物化预算超限。
+- [x] 验证后续 BOS 的预算错误及位置在全流预检阶段返回，Resolver 调用数为 0；并验证 nil Program、Parser 状态回滚及错误缓存 identity。
+- [x] 无生产代码修改、无新增测试文件；测试提交 `4f8218f6af956eaa9fb5d32383b135348f68ba22`。
+- [ ] 检查 CI 并取得实际测试日志；当前不宣称测试通过。
