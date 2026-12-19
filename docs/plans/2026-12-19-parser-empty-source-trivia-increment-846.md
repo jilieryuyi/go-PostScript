@@ -2,17 +2,17 @@
 
 Date: 2026-12-19  
 Branch: `main`  
-Status: **In progress**
+Status: **Implementation complete; runtime validation pending**
 
 ## Goal
 Verify the public `ParseSource` entry point returns a valid empty Program for an empty source and for sources containing only PostScript whitespace/comments, including each supported line-ending form.
 
 ## Plan
 - [x] Archive this plan before implementation.
-- [ ] Add a table-driven integration test to the existing `parser/parser_test.go`; do not create a new test file.
-- [ ] Cover empty input, all PostScript whitespace bytes, EOF-terminated comments, and comments terminated by CR, LF, CRLF, or Form Feed.
-- [ ] Assert a non-nil Program with zero nodes and no error for every case.
-- [ ] Keep this as parser integration coverage; do not duplicate lower-level Lexer tests or change production code without a demonstrated defect.
+- [x] Add a table-driven integration test to the existing `parser/parser_test.go`; do not create a new test file.
+- [x] Cover empty input, all PostScript whitespace bytes, EOF-terminated comments, and comments terminated by CR, LF, CRLF, or Form Feed.
+- [x] Assert a non-nil Program with zero nodes and no error for every case.
+- [x] Keep this as parser integration coverage; do not duplicate lower-level Lexer tests or change production code without a demonstrated defect.
 - [ ] Run gofmt, focused Parser tests, `go test ./...`, race, vet, and Parser coverage when runtime access is available.
 - [ ] Update the development plan and status with implementation and validation outcomes.
 
