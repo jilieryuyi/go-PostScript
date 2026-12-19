@@ -1313,3 +1313,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - Plan: `docs/plans/2026-12-19-cross-token-mixed-cyclic-bos-fuzz-increment-675.md`.
 
 - Increment 675 CI: Go CI run 50445621976 and Runner Diagnostic run 50445622002 failed; both job records had empty steps, cause unconfirmed. Local gofmt/tests/fuzz/race/coverage remain unexecuted.
+
+
+## Increment 676 — Shared cyclic BOS depth-failure isolation fuzzing
+- [x] Added `FuzzBinaryObjectNodeSharedCycleDepthIsolation` to `parser/parser_test.go`.
+- [x] Fuzzes depth limits 4–6, caller path marks, source positions, and deep/shallow root order.
+- [x] Verifies failure cleanup, successful finite cycle materialization, retry behavior, and stable depth error location.
+- [x] No production changes and no additional test file.
+- [ ] Local gofmt, focused/full tests, active fuzzing, race tests, and coverage have not been executed; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-shared-cyclic-bos-depth-isolation-fuzz-increment-676.md`.
