@@ -5387,3 +5387,5 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [ ] Current-head Go CI and Runner Diagnostic pending.
 - Plan: `docs/plans/2026-12-20-parser-resolver-bos-header-capacity-snapshot-increment-1152.md`.
 - Test commit: `43ca91803ebd9f82f7159c43d68d8b4e2dc99c5b`.
+
+- CI snapshot for Increment 1152 test commit `43ca91803ebd9f82f7159c43d68d8b4e2dc99c5b`: Go CI run `50540813929` is pending with no jobs allocated; Runner Diagnostic run `50540813928` is queued with job `155948022982` not started. Combined commit status reports no checks. Increment 1151 Go CI run `50540528598` has completed as cancelled; its Runner Diagnostic run `50540528627` remains queued with job `155947132818` not started. No gofmt or Go test execution evidence is available; validation remains pending.
