@@ -1795,22 +1795,51 @@ func parseNumericText(value object.Object, operator string) (float64, error) {
 
 // parseDecimalInteger truncates a decimal string toward zero without first
 // rounding it through float64, preserving values near the int64 boundaries.
-var decimalIntegerPattern = regexp.MustCompile("^[+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)(?:[eE][+-]?[0-9]+)?$")
+var decimalIntegerPattern = regexp.MustCompile(`^([+-]?)([0-9]*)(?:\.([0-9]*))?(?:[eE]([+-]?[0-9]+))?$`)
 
 func parseDecimalInteger(text string) (int64, error) {
 	text = strings.TrimSpace(text)
-	if !decimalIntegerPattern.MatchString(text) {
+	parts := decimalIntegerPattern.FindStringSubmatch(text)
+	if parts == nil || (parts[2] == "" && parts[3] == "") {
 		return 0, fmt.Errorf("invalid decimal integer")
 	}
-	rational, ok := new(big.Rat).SetString(text)
-	if !ok {
-		return 0, fmt.Errorf("invalid decimal integer")
+	digits := parts[2] + parts[3]
+	negative := parts[1] == "-"
+	exponent := 0
+	if parts[4] != "" {
+		parsed, err := strconv.Atoi(parts[4])
+		if err != nil {
+			if strings.HasPrefix(parts[4], "-") {
+				return 0, nil
+			}
+			return 0, fmt.Errorf("decimal integer is outside int64 range")
+		}
+		exponent = parsed
 	}
-	integer := new(big.Int).Quo(rational.Num(), rational.Denom())
-	if !integer.IsInt64() {
+	drop := len(parts[3]) - exponent
+	if drop >= len(digits) {
+		return 0, nil
+	}
+	if drop > 0 {
+		digits = digits[:len(digits)-drop]
+	} else if drop < 0 {
+		if len(digits)-drop > 19 {
+			return 0, fmt.Errorf("decimal integer is outside int64 range")
+		}
+		digits += strings.Repeat("0", -drop)
+	}
+	digits = strings.TrimLeft(digits, "0")
+	if digits == "" {
+		return 0, nil
+	}
+	if negative {
+		digits = "-" + digits
+	}
+	integer, err := strconv.ParseInt(digits, 10, 64)
+	if err != nil {
 		return 0, fmt.Errorf("decimal integer is outside int64 range")
 	}
-	return integer.Int64(), nil
+	return integer, nil
 }
 
 func operatorCvi(c *ExecutionContext) error {
