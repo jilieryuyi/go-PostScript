@@ -913,3 +913,14 @@ undefinedundefinedundefined
 - [ ] Runtime tests and statement coverage measurement remain pending; no pass or percentage is claimed.
 - Test commit: `e7f6f553ea837615cb1318a6ad8f489cc829684a`.
 - CI run `50541959233` pending; Runner Diagnostic `50541959264` queued.
+
+
+## Increment 1155 correction
+- Removed the duplicate Parser helper-matrix test in commit `c8ba1af5d49362f237151fae16055b714448ba9d`; the existing `TestParserValidationHelperContracts` already covers the same helper cases. No new Parser coverage is attributed to Increment 1155.
+
+## Increment 1156 — Lexer decimal-radix prefix classifier
+- [x] Added `TestHasDecimalRadixPrefixBoundaries` to existing `lexer/lexer_test.go`.
+- [x] Isolated the prefix-classification contract from radix-value/suffix validation.
+- [ ] Lexer and Parser statement coverage profiles are not yet available; 100% gates remain unverified.
+- Test commit: `8c04d8af5ee559a431cdc8b064c87ffb6f9102c5`.
+- Go CI `50542294870` pending without jobs; Runner Diagnostic `50542294853` queued with job `155952632905` not started.
