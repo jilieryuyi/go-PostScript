@@ -262,3 +262,10 @@
 - Test execution and coverage remain pending because the preceding Go CI run has no allocated jobs; no pass is claimed.
 
 - Post-commit CI check: Go CI run `50524535020` is pending with no allocated jobs; Runner Diagnostic run `50524535005` is queued. No test logs or coverage result are available yet; verification remains pending.
+
+
+## 2026-12-20 — Increment 1075: Parser SyntaxError nil-receiver coverage
+- Added `TestSyntaxErrorNilReceiver` to the consolidated Parser test file; it asserts the exact nil-receiver error string.
+- No production changes and no additional test file.
+- Plan: `docs/plans/2026-12-20-parser-syntax-error-nil-receiver-coverage-increment-1075.md`.
+- Focused/full test execution remains pending runner allocation; no pass is claimed.
