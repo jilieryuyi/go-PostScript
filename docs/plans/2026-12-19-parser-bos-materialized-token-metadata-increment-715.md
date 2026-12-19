@@ -15,7 +15,7 @@ Extend arbitrary-token-stream fuzz validation to cover source metadata copied on
 - [x] Archive this incremental plan before implementation.
 - [x] Assert each materialized BOS node Start/End exactly matches its BOS root token span.
 - [x] Assert each materialized BOS node Token.Text equals the parser's canonical formatting of its source BinaryObject.Value.
-- [ ] Keep recursive shared-reference and cycle checks intact.
+- [x] Kept recursive shared-reference and cycle checks intact.
 - [x] Updated development plan, status, and log.
 - [ ] gofmt, focused fuzz, package/full tests, race, and vet were not executed; no pass is claimed.
 
