@@ -1402,3 +1402,15 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] `gofmt`, `go test ./parser`, `go test ./...`, focused fuzzing, race tests, and coverage remain unexecuted; no pass is claimed.
 - [x] Push-workflow lookup for test commit `03d8e556d81d32f5bc3483da87e706a616452313` returned no workflow runs; no CI pass is claimed.
 - Plan: `docs/plans/2026-12-19-shared-subtree-depth-order-increment-693.md`.
+
+
+## Increment 694 — Three-way cross-linked BOS cycle entry and retry parity
+- [x] Added bounded `FuzzBinaryObjectNodeThreeWayCrossLinkedCycleRetryParity` in `parser/parser_test.go`.
+- [x] Covered root siblings A/B/C: A→X, B→P→X, C→Q→Y; X↔Y is a mutual cycle and X has a scalar sibling.
+- [x] Verified failure/success depth thresholds for root, A, B, C, X, and Y entries.
+- [x] Reused the same path map across failures, successful retries, and alternate-entry traversal; caller marks remain unchanged.
+- [x] Asserted finite cycle closure, branch-specific AST shapes, scalar payload/source positions, and alternate entry order.
+- [x] No production-code changes and no additional test file.
+- [ ] `gofmt`, `go test ./parser`, `go test ./...`, focused fuzzing, race tests, and coverage remain unexecuted; no pass is claimed.
+- [x] Push-workflow lookup for final test commit `6d8f10882321548e6718f5d68910a478f481d4eb` returned no workflow runs; no CI pass is claimed.
+- Plan: `docs/plans/2026-12-19-three-way-cross-linked-cycle-increment-694.md`.
