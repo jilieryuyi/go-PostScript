@@ -15,13 +15,13 @@ The lexer emits EOF as a zero-width position marker (`Start == End`). The parser
 
 ## Acceptance
 - [x] Plan archived before implementation.
-- [ ] Non-zero EOF span returns a positioned SyntaxError without consuming EOF.
-- [ ] Zero-width EOF remains accepted, including zero-valued synthetic positions.
-- [ ] Duplicate/trailing EOF remains rejected by terminal-token rule.
+- [x] Non-zero EOF span returns a positioned SyntaxError before consuming EOF; regression asserts cursor/depth preservation and cached error identity.
+- [x] Zero-width EOF accepted for explicit source positions and zero-valued synthetic positions.
+- [x] Duplicate EOF rejected by terminal-token rule; first EOF alone is consumed.
 - [ ] gofmt and focused/full/race tests run when Go runtime is available.
 - [ ] CI outcome recorded; runner failures do not block development.
 
 ## Completion
-- Production implementation: pending.
-- Regression source: pending.
+- Production implementation: **completed**.
+- Regression source: **completed**.
 - Runtime validation: pending; no test-pass claim until actually executed.
