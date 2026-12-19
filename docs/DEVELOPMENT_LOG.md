@@ -7263,3 +7263,10 @@ Archived the Increment 931 plan before implementation. Added `TestParseValidRoot
 Local Go formatting and tests remain unexecuted because a local Go runtime is unavailable through this connection; no passing-test or coverage claim is made. CI status remains to be checked.
 
 Go CI run #2825 and Runner Diagnostic #2439 for test commit `be0b43f2cd0132a59f6061d4d27ee4c10e9048a8` completed with failure. Both job records exposed `steps=null` and `logs_url=null`, so the root cause cannot be determined from available metadata. This did not block progress. Local Go execution remains unavailable; no passing-test or coverage claim is made.
+
+
+## 2026-12-19 — Increment 932: first of consecutive extra closers
+
+Archived the Increment 932 plan before implementation. Added `TestParseFirstOfConsecutiveExtraClosersWinsAfterValidRoots` to the existing `parser/parser_test.go`. Each fixture first parses valid roots, then places a comment and CRLF before a sequence of three distinct unexpected composite closers. ArrayEnd, ProcedureEnd, and DictionaryEnd each take a turn as the first invalid token. The test checks the line and exact diagnostic position, confirms the first closer remains current and unconsumed, verifies parser depth and nil partial Program, and checks cached failure stability. No production code or additional test file was added.
+
+Local Go formatting and tests remain unexecuted because a local Go runtime is unavailable through this connection; no passing-test or coverage claim is made. CI status remains to be checked.
