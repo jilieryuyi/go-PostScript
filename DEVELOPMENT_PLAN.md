@@ -5343,3 +5343,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] CI run for code commit `74b3095b838570ef57d295c1aeade988060f20d5` not yet returned; prior run `50548304319` is pending with zero jobs.
 - Code commit: `74b3095b838570ef57d295c1aeade988060f20d5`.
 - Status: implementation complete; runtime validation pending.
+
+## Increment 1187 — Nearest same-kind marker selection
+- [x] Archived plan: `docs/plans/2026-12-20-nearest-same-kind-marker-increment-1187.md`.
+- [x] Added coverage proving a same-kind nested marker removal selects the innermost marker only.
+- [x] Verified outer marker composite metadata and preceding operand survive, while discarded backing slots are zeroed.
+- [x] Kept tests in `vm/vm_test.go`; no production code change and no new test file.
+- [ ] Local formatting and Go tests remain unexecuted.
+- [ ] CI validation pending inspection for code commit `a0ce2743498193e2e3d2341f1d4a255fa3a7727f`.
+- Status: test implementation complete; runtime/CI validation pending.
