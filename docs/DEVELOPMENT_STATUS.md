@@ -7495,3 +7495,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage percentage is claimed.
 - [x] Go CI run #2816 and Runner Diagnostic #2430 both failed with no step summaries or job log URLs; root cause remains unknown. Development continued as requested.
 - Plan: `docs/plans/2026-12-19-parser-eof-trailing-trivia-source-position-increment-924.md`.
+
+
+## 2026-12-19 — Increment 925: empty Dictionary delimiter and following-root boundaries
+
+- [x] Added `TestParseEmptyDictionaryTriviaPreservesDelimiterAndRootBoundaries` to `parser/parser_test.go`.
+- [x] Covered adjacent delimiters, comment/LF trivia, and CRLF trivia between Dictionary delimiters.
+- [x] Asserted empty literal DictionaryNode, opening token source span, preceding/following integer root order, and parser cursor/depth.
+- [x] No production code change and no additional test file.
+- [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no passing-test or coverage claim is made.
+- [x] Go CI run #2817 and Runner Diagnostic #2431 both failed without step summaries or log URLs; root cause unknown. Development continued per requirement.
+- Plan: `docs/plans/2026-12-19-parser-empty-dictionary-delimiter-boundaries-increment-925.md`.
