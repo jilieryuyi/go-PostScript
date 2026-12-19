@@ -1269,3 +1269,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - Plan: `docs/plans/2026-12-19-composite-delimiter-boundary-matrix-increment-671.md`.
 
 - Increment 671 CI: Go CI run 50445081815 and Runner Diagnostic run 50445081896 failed; both job records had empty steps, cause unconfirmed. Local gofmt/tests/fuzz/race/coverage remain unexecuted.
+
+
+## Increment 672 — Nested parser failure state consistency fuzzing
+- [x] Added `FuzzParserNestedFailureStateConsistency` to `parser/parser_test.go`.
+- [x] Exercises 1–4 mixed nested frames with illegal token, mismatched closer, explicit EOF, and missing EOF at the deepest frame.
+- [x] Checks exact error details, nil partial Program, rollback to cursor 1 (the failed outer composite after a valid prefix), depth zero, and cached failure consistency.
+- [x] No production changes and no additional test file.
+- [ ] Local gofmt, focused/full tests, active fuzzing, race tests, and coverage have not been executed; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-nested-parser-failure-state-fuzz-increment-672.md`.
