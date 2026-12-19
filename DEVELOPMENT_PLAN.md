@@ -2709,3 +2709,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Checked push workflow runs for test commit `3b89452`; no runs were returned.
 - Implementation complete; runtime validation pending.
 
+
+
+### Increment 828 — escaped names, empty names, and lexical error propagation
+- [x] Archived the plan before implementation: `docs/plans/2026-12-19-parser-escaped-empty-names-increment-828.md`.
+- [x] Added `TestParseEscapedAndEmptyNamesPreserveTokenIdentity` and `TestParseMalformedNameEscapePropagatesLexerPosition` to existing `parser/parser_test.go`; no new test file.
+- [x] Covers hexadecimal escapes for space, hash, and slash in literal, immediately evaluated, and executable names; also covers empty `/` and `//` names.
+- [x] Verifies malformed and incomplete hexadecimal escapes propagate as `*lexer.LexError` with exact byte/line/column positions.
+- [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage not executed; no pass or coverage percentage claimed.
+- [x] Checked push workflow runs for test commit `67a2cc0`; no runs were returned.
+- Implementation complete; runtime validation pending.
+
