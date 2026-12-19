@@ -1153,3 +1153,12 @@
 - Code commit: `39d94be443d930a6bbfaf8defc0b828ef2bf9936`.
 - Local `gofmt`, focused VM tests, and full suite have not been executed.
 - Go CI run `50547917639` is pending; the preceding intermediate run was cancelled after correcting the assertion implementation. No runtime result is claimed.
+
+## Increment 1183 — ExecutionStack.Pop composite ownership
+- Archived the plan before implementation.
+- Extended the existing VM execution-stack reference-release test with a composite procedure containing an Identity token and Children slice.
+- Verified Pop preserves that composite payload in its return value while clearing every backing-capacity slot.
+- Kept tests grouped in `vm/vm_test.go`; no production code change or additional test file.
+- Code commit: `35c260111a1b87662a52808f590e2bdd4801ab25`.
+- Local formatting and tests have not been run; no test pass is claimed.
+- Go CI run `50548037833` is pending for this commit. Prior run `50547917639` remains pending with zero jobs.
