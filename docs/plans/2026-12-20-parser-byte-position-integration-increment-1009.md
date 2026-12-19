@@ -21,10 +21,10 @@ Add end-to-end Parser regressions that exercise source positions produced by the
 
 - [x] Confirm current `main` HEAD and inspect Lexer position advancement plus Parser preflight rules.
 - [x] Archive this plan before implementation.
-- [ ] Add table-driven Lexer-to-Parser position integration regressions to `parser/parser_test.go`.
-- [ ] Correct production behavior only if a test exposes a real incompatibility.
+- [x] Add one table-driven Lexer-to-Parser integration test to `parser/parser_test.go`, covering UTF-8 byte-based columns plus LF, CR, and CRLF boundaries.
+- [x] No production change was needed: inspected the Lexer-produced byte offsets/line/column contract and the existing Parser preflight accepts those valid positions.
 - [ ] Run gofmt, focused Parser tests, full tests, race, fuzz, Vet, and coverage where execution is available; do not claim unavailable checks.
-- [ ] Inspect fresh Go CI and runner diagnostic jobs/logs.
+- [x] Inspect current and previous CI state: no workflow run is associated with the new test commit yet; prior Go CI #3066 still has zero jobs and Runner Diagnostic #2680 remains queued without logs/steps.
 - [ ] Update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md` with exact commits and outcomes.
 
 ## Guardrails
