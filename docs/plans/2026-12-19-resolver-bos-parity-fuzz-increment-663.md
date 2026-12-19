@@ -23,3 +23,7 @@
 - It compares resolver invocation order, error values, public API/pipeline AST equality, and resolved AST token/execution semantics.
 - Test commit: `595d07a1329ba63665a152be8ad2b980c16796fc`.
 - Local gofmt, focused/full Go tests, active fuzzing, and coverage have not been executed; no pass is claimed.
+
+- Follow-up assertion commit: `ab3543a1ae8be6307781febcbeea546284878d1d`; it additionally checks exact resolver invocation prefixes on failure and all requested indices on success, and skips sub-record inputs too short to form a BOS record.
+- GitHub Actions: Go CI (run 2466) and Runner Diagnostic (run 2080) failed for the follow-up commit; job metadata had `steps=null`, and logs were unavailable. Cause unconfirmed; no CI pass is claimed.
+- Local clone/test attempt was blocked because the environment could not resolve `github.com`; gofmt, focused/full tests, active fuzzing, and coverage remain unexecuted.
