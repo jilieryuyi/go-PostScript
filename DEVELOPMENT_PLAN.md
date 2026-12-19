@@ -4486,3 +4486,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Assert per-root cycle closure, miss preservation, later hit, AST independence, Parser state and cached Parse.
 - [ ] Recheck CI; no pass claims without execution logs.
 - Test commit: `d2500490196e83f1dca24d7a20fe3a1f286d58d5`. Baseline: Go CI run `50530923755` pending without jobs; Runner Diagnostic `50530923787` queued without steps/logs. Test execution remains unverified.
+
+### 2026-12-20 — Increment 1108: Three repeated cyclic BOS tokens, miss-hit-miss
+- [x] Refresh main/Actions and inspect repeated-token cycle-reset plus shared cyclic Resolver tests.
+- [x] Confirm no direct three-token miss-hit-miss test over one reused cyclic payload.
+- [x] Archive plan before implementation: `docs/plans/2026-12-20-parser-repeated-cyclic-bos-tokens-miss-hit-miss-increment-1108.md`.
+- [ ] Add focused regression to existing `parser/parser_test.go`.
+- [ ] Assert callback order, cycle closure per token, miss/hit/miss semantics, spans, Parser state and cached Parse.
+- [ ] Recheck CI; no pass claims without actual execution logs.
+- Baseline: Go CI `50531179144` pending without jobs; Runner Diagnostic `50531179108` queued without steps/logs.
