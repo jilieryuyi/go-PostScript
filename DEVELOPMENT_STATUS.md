@@ -1572,3 +1572,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] gofmt, Go tests, active fuzzing, race, vet, and coverage remain unexecuted; no pass is claimed.
 - [x] Plan archived at `docs/plans/2026-12-19-atomic-token-payload-late-failure-increment-706.md`.
 - Test commit: `3b4e900303e914346724229d1177a92650562529`.
+
+
+## Increment 707 — Atomic token prefix parity expansion
+- [x] Expanded existing `FuzzParserAtomicPayloadLateFailure`; no duplicate fuzz target.
+- [x] Prefix generation covers all ten atomic token kinds and both encoded-name Literal states.
+- [x] Success controls assert every node's kind, payload, source span, and Executable attribute.
+- [x] Existing late-failure atomicity and cached-error checks retained.
+- [x] No production changes and no new test file.
+- [ ] Formatting, Go tests, active fuzzing, race, vet, and coverage remain unexecuted; no pass is claimed.
+- [x] Plan archived at `docs/plans/2026-12-19-atomic-token-prefix-parity-increment-707.md`.
+- Test commit: `e9420714dd3e619d1e7af11bd5a57e363256c304`.
