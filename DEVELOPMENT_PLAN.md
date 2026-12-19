@@ -4546,3 +4546,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] No production changes and no new test file; test commit `e5779ea0ae53f14bae55efcad004d5666e07ee52`.
 - [x] Inspect CI jobs/logs: Go CI `50532309307` pending without jobs; Runner Diagnostic `50532309334` queued without steps/logs (log fetch `BlobNotFound`).
 - [ ] Obtain focused/full test execution evidence; no unexecuted tests may be marked passed.
+
+### 2026-12-20 — Increment 1113: Later BOS reachable-reference preflight
+- [x] Refresh main, development records, parser implementation, and nearby whole-stream preflight tests.
+- [x] Identify missing case: earlier valid Resolver-backed BOS followed by later BOS with a malformed reachable object reference.
+- [x] Archive plan before implementation: `docs/plans/2026-12-20-parser-later-bos-reference-preflight-increment-1113.md`.
+- [x] Add `TestParseLaterBOSReachableReferenceFailurePreventsEarlierResolverSideEffects` to existing `parser/parser_test.go`.
+- [x] Verify later reference error wins before Resolver callbacks; assert error position, zero callbacks, nil Program, cursor/depth rollback, and cached error identity.
+- [x] No production changes and no new test file; test commit `2be6b4857ce651a8d1fe1aa06c9429c2c79edb52`.
+- [ ] Inspect CI jobs/logs and obtain actual test execution evidence; no unexecuted tests may be marked passed.
