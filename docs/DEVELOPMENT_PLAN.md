@@ -6927,3 +6927,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Verify focused Lexer tests and statement coverage in CI; no coverage gain is claimed until a fresh report is available.
 - [ ] Inspect whether remaining `scanASCII85`/decoder statements are reachable under prevalidation; avoid artificial hooks solely for coverage.
 - Test commit: `dbd1a4e66b7bcc6145ca49ab612db328ad3df508`.
+
+
+## 2026-12-20 — Increment 1050: ASCII85 decoder error-path isolation
+
+- [x] Archived the plan before implementation at docs/plans/2026-12-20-lexer-ascii85-decoder-error-path-increment-1050.md.
+- [x] Extracted standard-library decoding into decodeASCII85, retaining decoder errors; scanASCII85 still validates first and wraps helper errors in the same positioned LexError. Source commit: c68d4d353d4e333244f2c18f960a18d7e2e96a31.
+- [x] Added consolidated Lexer tests for empty payload, valid “Hello, world!” payload, and invalid alphabet decoder error. Test commit: 5e0fc81bee5391ae308a74e2faa7d42fd2d6466f.
+- [ ] Verify gofmt, focused/full tests, Race, Fuzz, Vet, and package coverage through CI. No fresh coverage report is available yet.
+- [ ] Confirm the partial tuple overflow test in CI; the original Go CI #3138 (50519453924) remained queued at last check.
