@@ -22007,7 +22007,7 @@ func TestInterpreterSuccessfulExecutionRestoresCallerExecutionStack(t *testing.T
 		t.Fatalf("caller execution stack depth = %d, want 1", got)
 	}
 	if got := callerStack.values[len(callerStack.values)-1]; got.Kind != sentinel.Kind || got.Value != sentinel.Value {
-		t.Fatalf("caller execution stack sentinel = %#v, %v; want %#v", got, peekErr, sentinel)
+		t.Fatalf("caller execution stack sentinel = %#v; want %#v", got, sentinel)
 	}
 	if got := interpreter.ExecutionStack.Len(); got != 0 {
 		t.Fatalf("interpreter execution stack retained %d entries after success", got)
