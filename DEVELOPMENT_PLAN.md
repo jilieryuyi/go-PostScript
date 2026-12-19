@@ -1251,3 +1251,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Plan: `docs/plans/2026-12-19-lexer-forward-progress-fuzz-increment-661.md`.
 
 - GitHub Actions for test commit `124c2b9a3186ba5c8c2700d8ab5adbe696c47946`: Go CI (run 2463) and Runner Diagnostic (run 2077) failed; job logs returned 404, so cause is unconfirmed. No CI pass is claimed.
+
+
+### 2026-12-19 — Increment 662: Parser public API end-to-end parity fuzzing
+- [x] Archived the incremental plan before implementation.
+- [x] Added bounded `ParseSource` public API parity fuzzing.
+- [x] Compared lexical errors and parser errors with the explicit Lexer → Parser pipeline.
+- [x] Checked successful AST equality, node/token-kind consistency, and maximum depth.
+- [x] Seeded nested ASCII syntax, malformed composites, truncated binary forms, BOS, homogeneous arrays, and mixed input.
+- [x] Reused `parser/parser_test.go`; no production changes or additional test files.
+- [ ] Local gofmt, focused/full Go tests, active fuzzing, and coverage have not been executed; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-parser-public-api-parity-fuzz-increment-662.md`.
