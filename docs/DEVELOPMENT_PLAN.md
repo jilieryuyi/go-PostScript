@@ -6389,3 +6389,27 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Go CI #2882 queued for the fix commit.
 - Commit: `520f75b551845c4013d75e6982116ecfe9835466`.
 - Plan: `docs/plans/2026-12-19-vm-test-assignment-mismatch-increment-942.md`.
+
+
+### Increment 943 — Parser synthetic Token source spans
+
+- [x] Corrected the dictionary/BOS fuzz helper: EOF is zero-width and does not advance the byte offset.
+- [x] Corrected mixed-composite depth fixture close-token positions to increase in actual token-stream order.
+- [x] Corrected nine additional EOF fixture spans that accidentally shadowed the malformed token under test; retained the dedicated non-zero-width EOF rejection case.
+- [ ] CI #2885/#2886 pending or queued.
+- Commits: `7c9c3b0`, `52c43ed`.
+- Plan: `docs/plans/2026-12-19-parser-synthetic-token-spans-increment-943.md`.
+
+### Increment 944 — VM execution-stack test compile cleanup
+
+- [x] Corrected all 13 remaining two-value assignments from single caller-stack slice elements.
+- [ ] CI #2884 running; #2886 queued after follow-up changes.
+- Commit: `557285d`.
+- Plan: `docs/plans/2026-12-19-vm-execution-stack-test-compile-increment-944.md`.
+
+### Increment 945 — Dictionary Delete backing-slot test
+
+- [x] Fixed all four assertions to reslice the backing array to capacity before inspecting the vacated slot.
+- [ ] CI #2886 queued.
+- Commit: `a9f25dc`.
+- Plan: `docs/plans/2026-12-19-dictionary-delete-backing-slot-test-increment-945.md`.
