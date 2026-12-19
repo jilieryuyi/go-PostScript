@@ -4676,3 +4676,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Record CI outcome after the source commit.
 - Plan: `docs/plans/2026-12-19-interpreter-store-effects-on-failure-increment-520.md`.
 - Source commit: `3977aad433ceb30044a55874faf338b5f83454ac`.
+
+### Increment 521 — Composite put effects after later failure
+- [x] Inspect `operatorPut` and array/string/dictionary mutation APIs.
+- [x] Add array, string, and dictionary cases to existing `vm/vm_test.go`.
+- [x] Verify each successful mutation remains visible after a later sentinel operator error.
+- [x] No production change; no new test file.
+- [ ] Run gofmt, `go test ./vm`, and `go test ./...`; not executed through the current GitHub connection.
+- [ ] Record CI outcome.
+- Plan: `docs/plans/2026-12-19-interpreter-put-composite-effects-on-failure-increment-521.md`.
+- Source commit: `0876b26db2d2aa9bae0d520508d17e77d3e19290`.
