@@ -2998,6 +2998,9 @@ func binaryNumericMathOperator(c *ExecutionContext, operator string) error {
 	if !leftOK || !rightOK {
 		return fmt.Errorf("vm: %s requires finite numeric operands", operator)
 	}
+	if operator == "atan" && left == 0 && right == 0 {
+		return fmt.Errorf("vm: atan undefined result for zero numerator and denominator")
+	}
 
 	var result float64
 	switch operator {
