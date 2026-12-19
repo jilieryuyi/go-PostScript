@@ -678,3 +678,11 @@
 - Assertions cover original AST child values, retained payload values, overlap identity, len/cap, caller-storage isolation, resolver count, and cached Parse result.
 - No production changes and no new test file. Test commit: `015bfc165d348bda45dc55aa070e32d64c967919`.
 - gofmt and Go test execution remain unverified; CI follow-up pending.
+
+
+## 2026-12-20 — Increment 1130: Resolver mutation isolation for nested shared payload containers
+- Archived the plan before implementation at `docs/plans/2026-12-20-parser-resolver-nested-container-mutation-increment-1130.md`.
+- Extended the existing nested-BOS Resolver snapshot regression: the caller-owned `[]any` wrapper is now mutated by the callback alongside the nested BOS record itself.
+- Assertions verify that the caller wrapper changes while the Parser snapshot retains the cloned nested BOS identity shared with the later token; later AST materialization retains the original value.
+- No production changes and no new test file. Test commit: `0c59a057260606d2e66adb02aed63d7ca6e3de96`.
+- gofmt and Go test execution remain unverified; CI follow-up pending.
