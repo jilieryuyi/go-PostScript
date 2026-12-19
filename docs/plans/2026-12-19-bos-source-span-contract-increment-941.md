@@ -18,9 +18,9 @@ The lexer reads a BOS header whose TotalSize includes the complete BOS encoding,
 
 - [x] Inspect CI #2876 failures and confirm common BOS span mismatch.
 - [x] Archive plan before implementation.
-- [ ] Correct source-span width contract.
-- [ ] Add regression coverage for exact TotalSize and off-by-one spans.
-- [ ] Update plan/status/log records and inspect resulting CI.
+- [x] Correct source-span width contract: the half-open Token span must equal `TotalSize`, not `TotalSize + 1`.
+- [x] Update the existing source-span regression table to accept exact width and reject one-byte-short/long spans.
+- [x] Update plan/status/log records; Go CI #2881 is still running against the BOS fix commit and #2882 is queued for the follow-up VM compile fix.
 
 ## Acceptance
 
