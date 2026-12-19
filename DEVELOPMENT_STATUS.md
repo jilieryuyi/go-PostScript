@@ -796,7 +796,7 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Configured operand capacity 1 and execution budget 4; the integer, empty procedure, `stopped` operator, and completion marker consume exactly four steps.
 - [x] Verified the completion marker returns `ErrStackOverflow`, leaves the original integer as the only operand, and emits no Boolean completion result.
 - [x] Verified the private execution stack and every backing slot are cleared and caller execution-stack identity/sentinel are restored.
-- [ ] Local `gofmt`, `go test ./vm`, and `go test ./...` were not executed through this GitHub connection; no test pass is claimed.
+- [ ] Local tests were not executed; no test pass is claimed.
 - [x] CI checked for test commit `26eb7231a3f1d32164a39a3e36fa7d41c8da65ec`: Go CI run `50433907710` and Runner Diagnostic run `50433907607` both completed with failure. Their job records expose empty `steps` arrays and no actionable test output; combined commit status remains pending with zero reported statuses. Root cause is unavailable through the returned GitHub metadata. CI failure does not block subsequent development.
 - Plan archive: `docs/plans/2026-12-19-vm-stopped-completion-stack-overflow-increment-603.md`.
 - Test commit: `26eb7231a3f1d32164a39a3e36fa7d41c8da65ec`.
@@ -874,6 +874,6 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Verified callback re-entry into `Has` and `Names`, nested registration, and nested `Execute` through the same registry.
 - [x] Verified nested result and step accounting (outer + nested = 2 steps).
 - [x] Verified panic recovery, persistence of registration completed before panic, and registry reuse afterward.
-- [ ] At archive time, GitHub Actions runs `50435369717` (Go CI) and `50435369708` (Runner Diagnostic) were queued; no CI result is claimed. Local `gofmt`, `go test ./vm`, and `go test ./...` were not executed through this GitHub connection.
+- [ ] GitHub Actions runs `50435369717` (Go CI) and `50435369708` (Runner Diagnostic) completed with failure; the summaries do not establish an actionable test/formatting root cause. Local `gofmt`, `go test ./vm`, and `go test ./...` were not executed through this GitHub connection; no test pass is claimed. CI failure does not block the next increment.
 - Plan archive: `docs/plans/2026-12-19-vm-reentrant-operator-registry-increment-610.md`.
 - Test commit: `a437f6485f2a5354ecf25b0ab34fcd6fc170997f`.
