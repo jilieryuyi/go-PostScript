@@ -6060,7 +6060,10 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 
 ## Increment 1230 — PostScript round tie semantics
 - [x] Archived plan: `docs/plans/2026-12-20-vm-round-tie-semantics-increment-1230.md`.
-- [x] Confirmed current real-number implementation uses Go `math.Round`, which rounds negative ties away from zero and conflicts with PostScript.
-- [ ] Implement PostScript tie rule and add grouped regression tests.
-- [ ] Verify CI and all quality gates.
-- Status: planned; implementation pending.
+- [x] Corrected real `round` to resolve exact ties toward the greater integer, per Adobe PLRM.
+- [x] Used `math.Modf` rather than `floor(n + 0.5)` to avoid adjacent-float rounding errors.
+- [x] Added positive/negative half, adjacent-float, large-magnitude, and integer-type tests in `vm/vm_test.go`.
+- [x] No new test files; module tests remain consolidated.
+- [x] CI #3332–#3334 cancelled before executing steps; CI #3335 targets latest source commit `11af5b7a5d0b8ff0b1a932bcac2fed524672a7ec` and remains queued.
+- [ ] Verify gofmt, full tests, exact Lexer/Parser 100.0% coverage, race, three fuzz targets, and vet.
+- Status: implementation committed; hosted runner validation pending.
