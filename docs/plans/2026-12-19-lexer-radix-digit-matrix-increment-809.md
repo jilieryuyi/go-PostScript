@@ -16,3 +16,5 @@
   - [ ] gofmt, focused lexer tests, full tests, race, vet, and coverage not executed in this GitHub-only session; no pass claimed.
   - [ ] CI check pending; CI failures do not block development.
 
+
+- CI: Go CI #2649 and Runner Diagnostic #2263 failed. Both jobs exposed empty step lists; log downloads returned `BlobNotFound`, so no root cause could be established. CI failure does not block development.
