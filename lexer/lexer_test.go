@@ -7531,6 +7531,13 @@ func TestLexBinaryObjectSequenceRealIEEE754BitPatterns(t *testing.T) {
 		{name: "positive-infinity", bits: 0x7f800000, check: func(v float64) bool { return math.IsInf(v, 1) }},
 		{name: "negative-infinity", bits: 0xff800000, check: func(v float64) bool { return math.IsInf(v, -1) }},
 		{name: "quiet-nan", bits: 0x7fc12345, check: math.IsNaN},
+		{name: "minimum-positive-subnormal", bits: 0x00000001, check: func(v float64) bool { return v == float64(math.Float32frombits(0x00000001)) }},
+		{name: "maximum-positive-subnormal", bits: 0x007fffff, check: func(v float64) bool { return v == float64(math.Float32frombits(0x007fffff)) }},
+		{name: "minimum-positive-normal", bits: 0x00800000, check: func(v float64) bool { return v == float64(math.Float32frombits(0x00800000)) }},
+		{name: "minimum-negative-subnormal", bits: 0x80000001, check: func(v float64) bool { return v == float64(math.Float32frombits(0x80000001)) }},
+		{name: "next-after-one", bits: 0x3f800001, check: func(v float64) bool { return v == float64(math.Float32frombits(0x3f800001)) }},
+		{name: "maximum-finite", bits: 0x7f7fffff, check: func(v float64) bool { return v == float64(math.Float32frombits(0x7f7fffff)) }},
+		{name: "negative-maximum-finite", bits: 0xff7fffff, check: func(v float64) bool { return v == float64(math.Float32frombits(0xff7fffff)) }},
 	}
 
 	for _, encoding := range encodings {
@@ -7587,6 +7594,13 @@ func TestLexHomogeneousNumberArrayRealIEEE754BitPatterns(t *testing.T) {
 		{name: "positive-infinity", bits: 0x7f800000, check: func(v float64) bool { return math.IsInf(v, 1) }},
 		{name: "negative-infinity", bits: 0xff800000, check: func(v float64) bool { return math.IsInf(v, -1) }},
 		{name: "quiet-nan", bits: 0x7fc12345, check: math.IsNaN},
+		{name: "minimum-positive-subnormal", bits: 0x00000001, check: func(v float64) bool { return v == float64(math.Float32frombits(0x00000001)) }},
+		{name: "maximum-positive-subnormal", bits: 0x007fffff, check: func(v float64) bool { return v == float64(math.Float32frombits(0x007fffff)) }},
+		{name: "minimum-positive-normal", bits: 0x00800000, check: func(v float64) bool { return v == float64(math.Float32frombits(0x00800000)) }},
+		{name: "minimum-negative-subnormal", bits: 0x80000001, check: func(v float64) bool { return v == float64(math.Float32frombits(0x80000001)) }},
+		{name: "next-after-one", bits: 0x3f800001, check: func(v float64) bool { return v == float64(math.Float32frombits(0x3f800001)) }},
+		{name: "maximum-finite", bits: 0x7f7fffff, check: func(v float64) bool { return v == float64(math.Float32frombits(0x7f7fffff)) }},
+		{name: "negative-maximum-finite", bits: 0xff7fffff, check: func(v float64) bool { return v == float64(math.Float32frombits(0xff7fffff)) }},
 	}
 
 	for _, representation := range representations {
