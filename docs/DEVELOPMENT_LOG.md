@@ -5014,3 +5014,10 @@
 - No production change and no new test file. Local gofmt and Go tests have not been executed; no passing result is claimed.
 - Plan: `docs/plans/2026-12-19-interpreter-dictionary-content-effects-on-failure-increment-519.md`.
 - Increment 519 CI: Runner Diagnostic Run 50415518607 and Go CI Run 50415518719 both failed. Job step lists were unavailable (`steps=null`); log downloads returned `BlobNotFound`. Root cause unknown. CI failure does not block the next increment.
+
+## 2026-12-19 — Increment 520: store effects after later failure
+- Added `TestExecuteStoreMutationSurvivesLaterOperatorFailure` to existing `vm/vm_test.go`, with absent-key and existing-key cases.
+- The test executes `/key 520 store` followed by a sentinel-failing operator, asserting dictionary-stack structure is restored while the successful dictionary-object mutation remains.
+- Code inspection: `operatorStore` finds the nearest dictionary containing the key, falling back to the current dictionary when absent, and calls `Dictionary.Put`. Execute does not snapshot dictionary object contents.
+- No production change or new test file. Local gofmt and Go tests have not been executed; no passing result is claimed.
+- Plan: `docs/plans/2026-12-19-interpreter-store-effects-on-failure-increment-520.md`.
