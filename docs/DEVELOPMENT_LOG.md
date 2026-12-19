@@ -7023,3 +7023,9 @@ Archived the plan before implementation. Added `TestNestedBOSReferenceOverflowPr
 Runtime gofmt and Go tests were not executed because this GitHub editing connection does not expose a local checkout. No passing result or coverage percentage is claimed. CI status pending at the time of this entry.
 
 CI follow-up: Go CI `50476689270` and Runner Diagnostic `50476689288` failed on implementation commit `0c173c38c52773c6c765a0c1ad6e0359a1cd87c9`. The Go CI job reported `runner_id=0` and zero steps, confirming no test process ran. Recorded as infrastructure failure; runtime validation remains pending.
+
+## 2026-12-19 — Increment 881: shared BOS branches and Resolver traversal order
+
+Archived the plan before implementation. Added `TestBOSSharedBranchesPreserveResolverDepthFirstOrder` to `parser/parser_test.go`. The BOS root has two sibling Type 9 array references to the same two-name object range. The regression asserts that both branches materialize in source order, Resolver is called once for each encountered name in depth-first order (`[821, 822, 821, 822]`), Type 3 remains an executable name after resolution, and Type 6 remains a non-executable immediately-evaluated name. No new test file was added.
+
+Runtime gofmt and Go tests were not executed because this GitHub editing connection does not expose a local checkout. No passing result or coverage percentage is claimed. CI status pending at the time of this entry.
