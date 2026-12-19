@@ -3222,3 +3222,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] gofmt, focused/full Go tests, and race tests remain unexecuted; GitHub editing connection has no local Go runtime.
 - [ ] CI result pending; infrastructure/runner failures do not block the next increment.
 - Status: production validation and regression source committed; runtime validation pending.
+
+
+## 2026-12-19 — Increment 900: zero-width EOF token validation
+- [x] Plan archived before implementation: `docs/plans/2026-12-19-parser-zero-width-eof-validation-increment-900.md`.
+- [x] Parser now rejects EOF tokens whose Start and End positions differ, before consuming the EOF token.
+- [x] Added regression coverage for non-zero-width EOF, asserting exact diagnostic position/message, cursor/depth preservation, and cached error identity.
+- [x] Added positive coverage for zero-valued synthetic EOF positions and explicit zero-width source positions.
+- [x] Added duplicate-EOF coverage; terminal-token validation consumes only the first EOF before reporting trailing tokens.
+- [x] All tests remain grouped in `parser/parser_test.go`; no new test file.
+- [ ] gofmt, focused/full Go tests, and race tests remain unexecuted; no local Go runtime is exposed through the GitHub editing connection.
+- [ ] CI outcome pending; runner failures do not block development.
+- Status: production validation and regression source committed; runtime validation pending.
