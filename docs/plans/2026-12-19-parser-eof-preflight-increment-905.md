@@ -20,7 +20,7 @@ Validate EOF framing across the complete externally supplied Token stream before
 - [x] EOF framing validated by complete-stream preflight.
 - [x] Malformed EOF rejected before Resolver callbacks.
 - [x] Parser tests remain grouped in parser/parser_test.go.
-- [ ] CI outcome recorded and runtime validation status stated accurately.
+- [x] CI outcome recorded: Go CI run `50480866946` and Runner Diagnostic run `50480866977` failed with `steps=null`; no test execution logs were exposed.
 
 ## Completion
 - Production implementation: pending.
