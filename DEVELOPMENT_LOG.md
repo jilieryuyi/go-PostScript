@@ -9,3 +9,14 @@
 - Validation: gofmt, focused/full tests, race, vet, and coverage have not been executed for this increment; no pass is claimed.
 - CI: prior Go CI #3132 (`50518636073`) failed formatting, skipped tests, failed coverage enforcement after the skipped tests, failed race, failed Parser source fuzz, failed arbitrary-token-stream fuzz, and failed go vet; Lexer grammar fuzz passed. Logs could not be retrieved (BlobNotFound); exact diagnostics remain unknown. The latest Increment 1047 test commit triggered Go CI #3134 (`50518879146`, pending with one queued test job) and Runner Diagnostic #2748 (`50518879178`, queued with one validation job); neither has produced steps/logs or validation results yet.
 - Next: obtain fresh CI evidence for Increment 1047, fix only confirmed defects, then continue Parser source-position/EOF or Lexer coverage work without adding scattered test files.
+
+
+## 2026-12-20 — Increment 1048: CI compile and formatting recovery
+
+- Archived plan: `docs/plans/2026-12-20-parser-ci-compile-recovery-increment-1048.md`.
+- Retrieved CI #3132 full job log. Formatting diff was applied to the existing consolidated `parser/parser_test.go` in `d0659d6082dc084c24b383851ab25232d3a0ebdf`.
+- Removed unused `failingRootIndex` declarations from `FuzzParserNestedCompositeInvalidAtomRollback` and `FuzzParserNestedCompositeAtomPayloadMatrix` in `9acb725b3d413c767c6b114c32d4fb3971648f32`. The fuzz cases still assert parser position 0 after preflight rejection.
+- Normalized spacing before `TestParserConcurrentBOSMidResolutionPanicIsCached` in `b513707dbedfd0cbc1ce182d16ff27a531426bdf`.
+- CI #3132 showed the same unused locals as the cause of Parser package build failures, which cascaded into Parser coverage, race, Parser fuzz, and vet failures. Lexer grammar fuzz itself passed. Lexer coverage was 99.7%; ASCII85 scanner and validation functions were below 100%.
+- Latest commit workflow runs: Runner Diagnostic #2751 (50519355389, queued); Go CI #3137 (50519355306, pending).
+- No local tests were run; CI validation is pending. Next: inspect fresh CI, then address independent ASCII85 coverage gaps after compile/test gates are green.
