@@ -6365,3 +6365,15 @@
 - 测试提交：`3b1e00cc278ca787bb837d6ef625be9206a41ec6`；零值 Node 断言修正：`650f744bbdaef0afa1b97d06969a4d2abb9360e3`。
 - gofmt、Go tests、fuzz、race、vet、coverage 尚未执行，不宣称通过。
 - CI 查询未返回最终测试提交的 workflow run，不推断测试结果。
+
+
+## 2026-12-19 — BOS multi-root late-failure atomicity fuzz increment 704
+
+- 在既有 `parser/parser_test.go` 增加有界 Fuzz：`FuzzParserBOSMultiRootLateFailureAtomicity`。
+- 随机生成 1–6 个合法声明根，随后放置一个畸形根；覆盖整数 payload、字符串长度元数据、数组引用 payload 和不支持对象类型。
+- 验证精确 SyntaxError 消息与源位置、nil Program、游标不前移、深度恢复，以及重复 `Parse()` 返回同一个缓存错误。
+- 验证调用方原始 BOS 对象表不被修改，失败时不暴露部分 Program。
+- 无生产代码改动，无新增测试文件。
+- 计划：`docs/plans/2026-12-19-bos-multi-root-late-failure-fuzz-increment-704.md`。
+- 测试提交：`08d90dcffc6cea49c92e9ff61ef4a3b99582ac25`。
+- gofmt、Go tests、fuzz、race、vet、coverage 尚未执行，不宣称通过。
