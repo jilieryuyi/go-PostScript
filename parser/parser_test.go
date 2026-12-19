@@ -39118,6 +39118,7 @@ func TestParserResolverMutationOfNestedBOSPayloadDoesNotChangeLaterTokenSnapshot
 			{Type: 1, Value: int64(42)},
 		},
 	}
+	nestedWrapper := []any{nested}
 	first := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{
@@ -39125,7 +39126,7 @@ func TestParserResolverMutationOfNestedBOSPayloadDoesNotChangeLaterTokenSnapshot
 				Value: lexer.EncodedSystemName{Index: resolverIndex}},
 			// This record is unreachable from the first BOS root, but its
 			// payload graph is still part of the caller-owned token snapshot.
-			{Type: 1, Value: []any{nested}},
+			{Type: 1, Value: nestedWrapper},
 		},
 	}
 	resolverCalls := 0
@@ -39135,6 +39136,7 @@ func TestParserResolverMutationOfNestedBOSPayloadDoesNotChangeLaterTokenSnapshot
 			t.Errorf("Resolver index = %d, want %d", index, resolverIndex)
 		}
 		nested.Objects[0].Value = int64(99)
+		nestedWrapper[0] = nil
 		return "outer-resolved", true
 	})
 	p := NewWithSystemNameResolver([]lexer.Token{
@@ -39175,6 +39177,13 @@ func TestParserResolverMutationOfNestedBOSPayloadDoesNotChangeLaterTokenSnapshot
 	}
 	if nested.Objects[0].Value != int64(99) {
 		t.Fatalf("Resolver did not mutate caller-owned nested sequence: %#v", nested.Objects[0].Value)
+	}
+	if nestedWrapper[0] != nil {
+		t.Fatalf("Resolver did not mutate caller-owned wrapper: %#v", nestedWrapper)
+	}
+	if nestedPayload[0] != secondSnapshot {
+		t.Fatalf("caller wrapper mutation leaked into Parser snapshot: nested payload = %#v, later token snapshot = %p",
+			nestedPayload[0], secondSnapshot)
 	}
 	if program == nil || len(program.Nodes) != 2 {
 		t.Fatalf("Program = %#v, want two BOS roots", program)
