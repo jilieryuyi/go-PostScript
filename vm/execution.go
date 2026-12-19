@@ -322,7 +322,8 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		if configurationChanged {
 			integrityChanged = true
 		}
-		if context.executionGuard != guard {
+		guardChanged := context.executionGuard != guard
+		if guardChanged {
 			context.executionGuard = guard
 			integrityChanged = true
 		}
