@@ -7787,3 +7787,9 @@ Added two table-driven cases to the existing Parser validation helper test. The 
 
 
 Increment 1006 CI inspection: test commit `b7be6e77c560c89470c6861aaa4588e4f287b8b5` triggered Go CI #3063 (`50509516544`), still pending with no jobs, and Runner Diagnostic #2677 (`50509516418`), queued with one queued job but no logs, steps, or artifacts. The prior runs remain without usable evidence. No test pass or coverage result is claimed.
+
+
+
+## Increment 1007 — Parser EOF source-metadata validation
+
+Archived the plan before implementation at `docs/plans/2026-12-20-parser-eof-source-metadata-increment-1007.md`. Added two direct preflight cases to the existing `parser/parser_test.go`: a zero-width EOF whose offset is negative, and a zero-width EOF with partial line/column metadata. Both assert the SyntaxError diagnostic and source position. This confirms EOF still passes the common source-span and coordinate validation after its EOF-specific width/payload checks. No production code changed and no new test file was created. Test commit: `0e5497ee993056419f07cf112af989fcd415c38e`. Runtime validation remains unexecuted through the current GitHub connection; no test pass is claimed. CI lookup for the test commit returned no run records. The preceding Go CI #3063 (`50509516544`) exposes zero jobs, and Runner Diagnostic #2677 (`50509516418`) has one queued job without logs/steps. Plan, status, and log were incrementally updated; validation remains pending.
