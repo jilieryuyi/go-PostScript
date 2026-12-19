@@ -2526,3 +2526,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] No push workflow runs returned for test commit `da7e023`.
 - Implementation complete; runtime validation pending.
 
+
+
+## 2026-12-19 — Increment 827: executable and literal name attributes in nested contexts
+- [x] Plan archived before implementation.
+- [x] Added grouped nested name-classification coverage to existing `parser/parser_test.go`; no new test file.
+- [x] Verifies executable/literal/immediately-evaluated names in procedures and dictionary key/value positions.
+- [x] Checks token kinds, source spellings, decoded values, child order, and executable attributes.
+- [ ] gofmt, focused/full tests, race, vet, and coverage not executed; no pass claimed.
+- [x] No push workflow runs returned for test commit `3b89452`.
+- Implementation complete; runtime validation pending.
+
