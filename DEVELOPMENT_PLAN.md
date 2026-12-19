@@ -2888,3 +2888,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no passing result or coverage percentage is claimed.
 - CI push workflow status pending; CI failures do not block independent development.
 - Implementation complete; runtime validation pending.
+
+### 2026-12-19 — Increment 858: BOS system-name resolver hit/miss integration
+- [x] Archived the plan before implementation: `docs/plans/2026-12-19-parser-bos-system-name-resolver-increment-858.md`.
+- [x] Added `TestParseSourceWithSystemNameResolverHandlesBOSHitAndMiss` to existing `parser/parser_test.go`; no new test file.
+- [x] Covers a resolved executable Type 3 system name and an unresolved Type 6 immediately evaluated name in one BOS envelope.
+- [x] Verifies resolver call order, AST root/child structure, resolved canonical name and executable flag, and unresolved encoded index/representation and non-executable flag.
+- [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no passing result or coverage percentage is claimed.
+- CI push workflow status pending; CI failures do not block independent development.
+- Implementation complete; runtime validation pending.
