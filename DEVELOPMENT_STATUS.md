@@ -1280,3 +1280,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - Plan: `docs/plans/2026-12-19-nested-parser-failure-state-fuzz-increment-672.md`.
 
 - Increment 672 CI: Go CI run 50445226581 and Runner Diagnostic run 50445226511 failed; both job records had empty steps, cause unconfirmed. Local gofmt/tests/fuzz/race/coverage remain unexecuted.
+
+
+## Increment 673 — Token header snapshot isolation fuzzing
+- [x] Added `FuzzParserTokenHeaderSnapshotIsolation` to `parser/parser_test.go`.
+- [x] Mutates source token Kind/Text/Value/Start/End, EOF token fields, and original slice length after `New`.
+- [x] Exercises both successful Integer parsing and cached Illegal-token errors, checking original metadata and positions.
+- [x] No production changes and no additional test file.
+- [ ] Local gofmt, focused/full tests, active fuzzing, race tests, and coverage have not been executed; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-token-header-snapshot-isolation-increment-673.md`.
