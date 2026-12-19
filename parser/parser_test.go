@@ -1603,6 +1603,17 @@ func TestParseResolvedBinaryObjectSequenceNames(t *testing.T) {
 	}
 }
 
+func bosParserSource(tokenType, topLevelCount byte, payload []byte) []byte {
+	totalSize := uint16(4 + len(payload))
+	source := []byte{tokenType, topLevelCount, 0, 0}
+	if tokenType == 129 || tokenType == 131 {
+		binary.LittleEndian.PutUint16(source[2:4], totalSize)
+	} else {
+		binary.BigEndian.PutUint16(source[2:4], totalSize)
+	}
+	return append(source, payload...)
+}
+
 func bosParserObject(kind byte, length uint16, value uint32, little bool) []byte {
 	record := make([]byte, 8)
 	record[0] = kind
@@ -11680,7 +11691,7 @@ func TestParseBOSCompositeCharacterDataAndArrayReferencesEndToEnd(t *testing.T) 
 			payload = append(payload, bosParserObject(9, 1, 24, encoding.little)...) // array -> record 3
 			payload = append(payload, bosParserObject(1, 0, 42, encoding.little)...) // integer 42
 			payload = append(payload, 'a', 'b', 'c', 'd')
-			source := append([]byte{encoding.tokenType, 3, 0, 40}, payload...)
+			source := bosParserSource(encoding.tokenType, 3, payload)
 
 			program, err := ParseSource(source)
 			if err != nil {
@@ -11727,7 +11738,7 @@ func TestParseBOSEmptyCharacterObjectsAtDataBoundaryEndToEnd(t *testing.T) {
 			payload = append(payload, bosParserObject(5, 0, 0xffffffff, encoding.little)...)
 			payload = append(payload, bosParserObject(3, 1, 24, encoding.little)...)
 			payload = append(payload, 'z')
-			source := append([]byte{encoding.tokenType, 3, 0, 29}, payload...)
+			source := bosParserSource(encoding.tokenType, 3, payload)
 
 			program, err := ParseSource(source)
 			if err != nil {
@@ -11774,7 +11785,7 @@ func TestParseBOSSharedCharacterStorageEndToEnd(t *testing.T) {
 			payload = append(payload, bosParserObject(5, 4, 24, encoding.little)...)
 			payload = append(payload, bosParserObject(3, 2, 26, encoding.little)...)
 			payload = append(payload, 'a', 'b', 'c', 'd')
-			source := append([]byte{encoding.tokenType, 3, 0, 28}, payload...)
+			source := bosParserSource(encoding.tokenType, 3, payload)
 
 			program, err := ParseSource(source)
 			if err != nil {
@@ -11821,12 +11832,12 @@ func TestParseBOSMixedCharacterRangesAndSourceSpansEndToEnd(t *testing.T) {
 		t.Run(encoding.name, func(t *testing.T) {
 			// Record order deliberately differs from character-data order:
 			// "wxyz", "xy", "yz" overlap; "ab" is an independent range.
-			payload := bosParserObject(5, 4, 38, encoding.little)
-			payload = append(payload, bosParserObject(5, 2, 39, encoding.little)...)
-			payload = append(payload, bosParserObject(3, 2, 40, encoding.little)...)
-			payload = append(payload, bosParserObject(5, 2, 36, encoding.little)...)
+			payload := bosParserObject(5, 4, 34, encoding.little)
+			payload = append(payload, bosParserObject(5, 2, 35, encoding.little)...)
+			payload = append(payload, bosParserObject(3, 2, 36, encoding.little)...)
+			payload = append(payload, bosParserObject(5, 2, 32, encoding.little)...)
 			payload = append(payload, 'a', 'b', 'w', 'x', 'y', 'z')
-			source := append([]byte{encoding.tokenType, 4, 0, 42}, payload...)
+			source := bosParserSource(encoding.tokenType, 4, payload)
 
 			program, err := ParseSource(source)
 			if err != nil {
@@ -11877,12 +11888,12 @@ func TestParseBOSMixedEmptyAndNonEmptyCharacterObjectsEndToEnd(t *testing.T) {
 	for _, encoding := range encodings {
 		t.Run(encoding.name, func(t *testing.T) {
 			payload := bosParserObject(5, 0, ^uint32(0), encoding.little)
-			payload = append(payload, bosParserObject(5, 2, 46, encoding.little)...)
-			payload = append(payload, bosParserObject(0x83, 2, 44, encoding.little)...)
-			payload = append(payload, bosParserObject(6, 2, 48, encoding.little)...)
+			payload = append(payload, bosParserObject(5, 2, 42, encoding.little)...)
+			payload = append(payload, bosParserObject(0x83, 2, 40, encoding.little)...)
+			payload = append(payload, bosParserObject(6, 2, 44, encoding.little)...)
 			payload = append(payload, bosParserObject(5, 0, 0, encoding.little)...)
 			payload = append(payload, 'a', 'b', 'c', 'd', 'e', 'f')
-			source := append([]byte{encoding.tokenType, 5, 0, 50}, payload...)
+			source := bosParserSource(encoding.tokenType, 5, payload)
 
 			program, err := ParseSource(source)
 			if err != nil {
@@ -11933,7 +11944,7 @@ func TestParseBOSCrossTypeSharedPayloadEndToEnd(t *testing.T) {
 			payload := bosParserObject(3, 3, 16, encoding.little)
 			payload = append(payload, bosParserObject(5, 3, 16, encoding.little)...)
 			payload = append(payload, 'f', 'o', 'o')
-			source := append([]byte{encoding.tokenType, 2, 0, 23}, payload...)
+			source := bosParserSource(encoding.tokenType, 2, payload)
 
 			program, err := ParseSource(source)
 			if err != nil {
@@ -11989,13 +12000,13 @@ func TestParseBOSIdenticalContainedAndReverseCharacterRangesEndToEnd(t *testing.
 	}
 	for _, encoding := range encodings {
 		t.Run(encoding.name, func(t *testing.T) {
-			payload := bosParserObject(5, 4, 44, encoding.little)
-			payload = append(payload, bosParserObject(5, 4, 44, encoding.little)...)
-			payload = append(payload, bosParserObject(3, 2, 45, encoding.little)...)
-			payload = append(payload, bosParserObject(6, 2, 46, encoding.little)...)
-			payload = append(payload, bosParserObject(0x83, 2, 48, encoding.little)...)
+			payload := bosParserObject(5, 4, 40, encoding.little)
+			payload = append(payload, bosParserObject(5, 4, 40, encoding.little)...)
+			payload = append(payload, bosParserObject(3, 2, 41, encoding.little)...)
+			payload = append(payload, bosParserObject(6, 2, 42, encoding.little)...)
+			payload = append(payload, bosParserObject(0x83, 2, 44, encoding.little)...)
 			payload = append(payload, 'a', 'b', 'c', 'd', 'e', 'f')
-			source := append([]byte{encoding.tokenType, 5, 0, 50}, payload...)
+			source := bosParserSource(encoding.tokenType, 5, payload)
 
 			program, err := ParseSource(source)
 			if err != nil {
