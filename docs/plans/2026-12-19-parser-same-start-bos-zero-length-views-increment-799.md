@@ -15,5 +15,5 @@
 - [x] Add grouped regression fuzz test in `parser/parser_test.go`.
 - [x] Review same-start slice geometry and root permutations.
 - [ ] Run formatting and Go validation; not executed, runtime validation remains pending.
-- [x] Record CI lookup and update plan/status documents; no push workflow run was returned.
+- [x] Record CI lookup and update plan/status documents; Go CI #2636 and Runner Diagnostic #2250 failed. Both jobs exposed no step summaries and log retrieval returned BlobNotFound, so root cause is unavailable.
 - [x] Mark implementation complete after the test commit; runtime validation remains separate.
