@@ -32065,3 +32065,41 @@ func TestParseBinaryObjectSequenceSharesExpansionBudgetAcrossRoots(t *testing.T)
 		t.Errorf("parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
 	}
 }
+
+
+func TestBinaryObjectMaterializationBudgetCountsCycleClosuresAcrossRoots(t *testing.T) {
+	position := lexer.Position{Offset: 92, Line: 9, Column: 3}
+	seq := &lexer.BinaryObjectSequence{
+		TopLevelCount: 2,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 0, Length: 1}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+		},
+	}
+
+	// Parse uses one path map and one materialization counter for all roots.
+	path := make(map[int]bool)
+	nodes := 0
+	for root := 0; root < seq.TopLevelCount; root++ {
+		node, err := binaryObjectNodeWithResolverBudget(seq, root, path, 1, position, position, 8, nil, &nodes)
+		if err != nil {
+			t.Fatalf("materialize root %d: %v", root, err)
+		}
+		if node.Kind != ArrayNode || len(node.Children) != 1 {
+			t.Fatalf("root %d = %#v, want array with one cycle-closing child", root, node)
+		}
+		closing := node.Children[0]
+		if closing.Kind != ArrayNode || len(closing.Children) != 0 {
+			t.Fatalf("root %d cycle closure = %#v, want finite empty-child array", root, closing)
+		}
+		if got, want := nodes, (root+1)*2; got != want {
+			t.Errorf("materialized node count after root %d = %d, want %d", root, got, want)
+		}
+		if len(path) != 0 {
+			t.Errorf("cycle path after root %d = %v, want empty path for next root", root, path)
+		}
+	}
+	if nodes != 4 {
+		t.Errorf("aggregate materialized node count = %d, want 4 including both cycle closures", nodes)
+	}
+}
