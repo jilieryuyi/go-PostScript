@@ -5803,5 +5803,5 @@
 - [x] Seed corpus includes empty, valid, malformed, high-byte, and four BOS-prefix inputs.
 - [x] Covered bulk `All` and incremental `Next` traversal, with input-size and iteration bounds.
 - [ ] Local formatting, focused/full Go tests, and fuzz execution were not available through the GitHub connection; no test pass is claimed.
-- [ ] CI result pending lookup; failures do not block independent development.
+- [x] CI Go run `50441304575` and Runner Diagnostic run `50441304667` failed without step details or log URLs; root cause is unknown and does not block independent development.
 - Plan: `docs/plans/2026-12-19-lexer-arbitrary-byte-fuzz-increment-648.md`.
