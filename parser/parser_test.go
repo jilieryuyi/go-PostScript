@@ -12518,6 +12518,108 @@ func TestBOSNestedArrayDepthBoundaryEnforcesConfiguredLimit(t *testing.T) {
 	})
 }
 
+
+// TestNestedBOSReferenceOverflowPreflightPreventsResolverSideEffects verifies
+// that a malformed deeply nested array reference is rejected before a valid
+// encoded name encountered earlier in the same graph reaches the Resolver.
+func TestNestedBOSReferenceOverflowPreflightPreventsResolverSideEffects(t *testing.T) {
+	start := lexer.Position{Offset: 93, Line: 6, Column: 4}
+	end := lexer.Position{Offset: 117, Line: 6, Column: 28}
+	sequence := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
+			{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: 811}, Executable: true},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: int(^uint(0) >> 1), Length: 1}},
+		},
+	}
+	var calls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		calls = append(calls, index)
+		return "should-not-run", true
+	})
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: start, End: end},
+		{Kind: lexer.EOF, Start: end, End: end},
+	}, resolver)
+
+	program, err := p.Parse()
+	if program != nil {
+		t.Fatalf("Parse() program = %#v, want nil for nested overflowing reference", program)
+	}
+	syntaxErr, ok := err.(*SyntaxError)
+	if !ok {
+		t.Fatalf("Parse() error = %T (%v), want *SyntaxError", err, err)
+	}
+	if syntaxErr.Message != "binary array reference is outside sequence" {
+		t.Errorf("SyntaxError message = %q, want out-of-sequence reference", syntaxErr.Message)
+	}
+	if syntaxErr.Position != start {
+		t.Errorf("SyntaxError position = %+v, want BOS start %+v", syntaxErr.Position, start)
+	}
+	if len(calls) != 0 {
+		t.Errorf("Resolver calls = %v, want none until nested graph preflight succeeds", calls)
+	}
+	if p.pos != 0 || p.depth != 0 {
+		t.Errorf("parser state = pos %d depth %d, want rollback to 0/0", p.pos, p.depth)
+	}
+}
+
+// TestBOSZeroLengthArrayReferenceBoundary distinguishes a valid empty
+// reference at the end of the object table from an offset beyond that end.
+func TestBOSZeroLengthArrayReferenceBoundary(t *testing.T) {
+	start := lexer.Position{Offset: 121, Line: 8, Column: 2}
+	end := lexer.Position{Offset: 130, Line: 8, Column: 11}
+	tests := []struct {
+		name       string
+		offset     int
+		wantErr    string
+	}{
+		{name: "empty reference at table end", offset: 1},
+		{name: "empty reference beyond table end", offset: 2, wantErr: "binary array reference is outside sequence"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			sequence := &lexer.BinaryObjectSequence{
+				TopLevelCount: 1,
+				Objects: []lexer.BinaryObject{{
+					Type: 9, Length: 0,
+					Value: lexer.BinaryArrayReference{Offset: tt.offset, Length: 0},
+				}},
+			}
+			p := New([]lexer.Token{
+				{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: start, End: end},
+				{Kind: lexer.EOF, Start: end, End: end},
+			})
+			program, err := p.Parse()
+			if tt.wantErr == "" {
+				if err != nil {
+					t.Fatalf("Parse() error = %v, want valid empty boundary reference", err)
+				}
+				if program == nil || len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 1 ||
+					program.Nodes[0].Children[0].Kind != ArrayNode ||
+					len(program.Nodes[0].Children[0].Children) != 0 {
+					t.Fatalf("Program = %#v, want one empty nested array", program)
+				}
+				if p.pos != 1 || p.depth != 0 {
+					t.Errorf("parser state = pos %d depth %d, want 1/0", p.pos, p.depth)
+				}
+				return
+			}
+			if program != nil {
+				t.Fatalf("Parse() program = %#v, want nil", program)
+			}
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok || syntaxErr.Message != tt.wantErr || syntaxErr.Position != start {
+				t.Fatalf("Parse() error = %#v, want %q at %+v", err, tt.wantErr, start)
+			}
+			if p.pos != 0 || p.depth != 0 {
+				t.Errorf("parser state = pos %d depth %d, want rollback to 0/0", p.pos, p.depth)
+			}
+		})
+	}
+}
+
 // TestNestedDictionaryArrayBOSFailureRestoresNonZeroEntryState verifies a
 // malformed BOS deep inside a Dictionary restores every enclosing frame to
 // the caller's non-zero cursor and depth.
