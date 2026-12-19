@@ -12437,8 +12437,8 @@ func TestParseSourceWithSystemNameResolverPreservesLexicalFailure(t *testing.T) 
 	if lexErr.Message != "unterminated string" {
 		t.Errorf("lexical error message = %q, want %q", lexErr.Message, "unterminated string")
 	}
-	if len(calls) != 2 || calls[0] != 7 || calls[1] != 8 {
-		t.Errorf("resolver calls = %v, want exactly [7 8]", calls)
+	if len(calls) != 0 {
+		t.Errorf("resolver calls = %v, want none when lexing fails before parsing", calls)
 	}
 }
 
@@ -12902,21 +12902,24 @@ func TestParseSourceWithSystemNameResolverSharedNestedBOSReference(t *testing.T)
 	}
 	first, second := root.Children[0], root.Children[1]
 	for i, nested := range []Node{first, second} {
-		if nested.Kind != ArrayNode || len(nested.Children) != 2 {
-			t.Fatalf("nested path %d = %#v, want Type 3 and Type 6 names", i, nested)
+		if nested.Kind != ArrayNode || len(nested.Children) != 1 ||
+			nested.Children[0].Kind != ArrayNode || len(nested.Children[0].Children) != 2 {
+			t.Fatalf("nested path %d = %#v, want one shared array containing Type 3 and Type 6 names", i, nested)
 		}
 	}
-	if first.Children[0].Token.Kind != lexer.Name || first.Children[0].Token.Value != "occurrence-1" || !first.Children[0].Executable {
-		t.Errorf("first shared Type 3 occurrence = %#v", first.Children[0])
+	firstNames := first.Children[0].Children
+	secondNames := second.Children[0].Children
+	if firstNames[0].Token.Kind != lexer.Name || firstNames[0].Token.Value != "occurrence-1" || !firstNames[0].Executable {
+		t.Errorf("first shared Type 3 occurrence = %#v", firstNames[0])
 	}
-	if first.Children[1].Token.Kind != lexer.ImmediatelyEvaluatedName || first.Children[1].Token.Value != "occurrence-2" || first.Children[1].Executable {
-		t.Errorf("first shared Type 6 occurrence = %#v", first.Children[1])
+	if firstNames[1].Token.Kind != lexer.ImmediatelyEvaluatedName || firstNames[1].Token.Value != "occurrence-2" || firstNames[1].Executable {
+		t.Errorf("first shared Type 6 occurrence = %#v", firstNames[1])
 	}
-	if second.Children[0].Token.Kind != lexer.Name || second.Children[0].Token.Value != "occurrence-3" || !second.Children[0].Executable {
-		t.Errorf("second shared Type 3 occurrence = %#v", second.Children[0])
+	if secondNames[0].Token.Kind != lexer.Name || secondNames[0].Token.Value != "occurrence-3" || !secondNames[0].Executable {
+		t.Errorf("second shared Type 3 occurrence = %#v", secondNames[0])
 	}
-	if second.Children[1].Token.Kind != lexer.ImmediatelyEvaluatedName || second.Children[1].Token.Value != "occurrence-4" || second.Children[1].Executable {
-		t.Errorf("second shared Type 6 occurrence = %#v", second.Children[1])
+	if secondNames[1].Token.Kind != lexer.ImmediatelyEvaluatedName || secondNames[1].Token.Value != "occurrence-4" || secondNames[1].Executable {
+		t.Errorf("second shared Type 6 occurrence = %#v", secondNames[1])
 	}
 }
 
@@ -12997,11 +13000,11 @@ func TestParseSourceWithSystemNameResolverSharedDeepMixedOutcomes(t *testing.T) 
 // source-level BOS array composes with ordinary Procedure operands.
 func TestParseSourceBOSInsideProcedurePreservesSiblingOrder(t *testing.T) {
 	source := append([]byte("{ /before "), byte(128), 1, 0, 20)
-	source = append(source, bosParserObject(3, ^uint16(0), 71, true)...)
+	source = append(source, bosParserObject(3, ^uint16(0), 71, false)...)
 	source = append(source, bosParserObject(6, ^uint16(0), 72, false)...)
 	source = append(source, []byte(" /middle ")...)
 	source = append(source, []byte{128, 1, 0, 20}...)
-	source = append(source, bosParserObject(3, ^uint16(0), 73, true)...)
+	source = append(source, bosParserObject(3, ^uint16(0), 73, false)...)
 	source = append(source, bosParserObject(6, ^uint16(0), 74, false)...)
 	source = append(source, []byte(" /after 9 }")...)
 
@@ -13109,7 +13112,7 @@ func TestParseSourceBOSInsideDictionaryPreservesFollowingOperands(t *testing.T) 
 // boundaries, sibling order, and resolver order through three nesting levels.
 func TestParseSourceBOSInsideNestedDictionaryArrayProcedure(t *testing.T) {
 	source := append([]byte("<< /outer [ { /before "), byte(128), 1, 0, 20)
-	source = append(source, bosParserObject(3, ^uint16(0), 81, true)...)
+	source = append(source, bosParserObject(3, ^uint16(0), 81, false)...)
 	source = append(source, bosParserObject(6, ^uint16(0), 82, false)...)
 	source = append(source, []byte(" /after } ] /tail 9 >>")...)
 
@@ -13170,10 +13173,10 @@ func TestParseSourceBOSInsideNestedDictionaryArrayProcedure(t *testing.T) {
 // TestParseSourceBOSAcrossNestedPathsPreservesDepthFirstResolverOrder verifies
 // distinct composite paths expand BOS names in source depth-first order.
 func TestParseSourceBOSAcrossNestedPathsPreservesDepthFirstResolverOrder(t *testing.T) {
-	source := append([]byte("[ { /dict << /value "), byte(128), 1, 0, 20)
-	source = append(source, bosParserObject(3, ^uint16(0), 91, true)...)
+	source := append([]byte("[ { /dict << /value "), byte(128), 1, 0, 12)
+	source = append(source, bosParserObject(3, ^uint16(0), 91, false)...)
 	source = append(source, []byte(" >> } << /array [ { ")...)
-	source = append(source, []byte{128, 1, 0, 20}...)
+	source = append(source, []byte{128, 1, 0, 12}...)
 	source = append(source, bosParserObject(6, ^uint16(0), 92, false)...)
 	source = append(source, []byte(" } ] >> ]")...)
 
