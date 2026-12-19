@@ -1720,3 +1720,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] No production changes and no additional test file.
 - [ ] gofmt, focused tests, go test ./parser, go test ./..., race, fuzz, vet, and coverage not executed; no pass or coverage claim is made.
 - [ ] CI result for the resulting commit remains to be reviewed independently.
+
+
+## 2026-12-19 — Increment 732: top-level partial Program atomicity
+- [x] Plan archived in docs/plans/2026-12-19-top-level-partial-program-atomicity-increment-732.md.
+- [x] Added successful composite-prefix followed by top-level Illegal-token coverage.
+- [x] Covered Array, Procedure, Dictionary, and mixed-composite prefixes.
+- [x] Verified nil partial Program, exact error position, cursor/depth state, and cached failure stability.
+- [x] No production changes and no additional test file.
+- [ ] gofmt, focused tests, go test ./parser, go test ./..., race, fuzz, vet, and coverage not executed; no pass or coverage claim is made.
+- [ ] CI result for the resulting commit remains to be reviewed independently.

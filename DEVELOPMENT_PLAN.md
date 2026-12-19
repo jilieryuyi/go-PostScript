@@ -1845,3 +1845,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Reuse parser/parser_test.go; no new test file and no production change.
 - [ ] Run gofmt, focused test, go test ./parser, go test ./..., race, fuzz, vet, and coverage when a runnable Go environment is available; do not claim unexecuted checks passed.
 - [ ] Review CI independently; runner failures do not block the next increment.
+
+
+### Increment 732 — top-level partial Program atomicity
+
+- [x] Audited existing top-level failure coverage; it exercised a scalar prefix, while composite rollback was covered separately.
+- [x] Added Array, Procedure, Dictionary, and mixed-composite successful prefixes followed by a top-level Illegal token.
+- [x] Asserted Parse returns nil rather than exposing previously built partial AST nodes.
+- [x] Asserted diagnostic position, failing-token cursor, depth restoration, and cached failure stability.
+- [x] Reused parser/parser_test.go; no production change and no new test file.
+- [ ] Run gofmt, focused test, go test ./parser, go test ./..., race, fuzz, vet, and coverage when a runnable Go environment is available; do not claim unexecuted checks passed.
+- [ ] Review CI independently; runner failures do not block the next increment.
