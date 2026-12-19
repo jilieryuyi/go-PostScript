@@ -344,3 +344,11 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt and Go tests not executed; no pass claimed.
 - [ ] CI outcome pending.
 - Plan: `docs/plans/2026-12-19-vm-reentrancy-guard-lifecycle-increment-558.md`.
+
+## Increment 559 — shallow-copy-safe execution guard
+- [x] Execution-in-progress state now resides on OperandStack and DictionaryStack, which remain shared by shallow-copied ExecutionContext values.
+- [x] Execute rejects reentry if either shared mutable runtime stack is active.
+- [x] Added grouped regression coverage for shallow copies sharing operand or dictionary stack resources.
+- [ ] Local gofmt and Go tests not executed; no pass claimed.
+- [ ] CI outcome pending.
+- Plan: `docs/plans/2026-12-19-vm-shallow-copy-safe-execution-guard-increment-559.md`.

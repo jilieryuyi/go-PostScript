@@ -206,11 +206,13 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 	context := i.Context
 	operatorRegistry := i.Operators
 	executionStack := i.ExecutionStack
-	if context.executing {
-		return fmt.Errorf("vm: execution already in progress")
-	}
 	if context.OperandStack == nil { return fmt.Errorf("vm: nil operand stack") }
 	if context.DictionaryStack == nil { return fmt.Errorf("vm: nil dictionary stack") }
+	// The guard lives on the shared stack objects so shallow copies of an
+	// ExecutionContext cannot bypass reentrancy protection.
+	if context.OperandStack.executing || context.DictionaryStack.executing {
+		return fmt.Errorf("vm: execution already in progress")
+	}
 	if err := context.DictionaryStack.validateEntries(); err != nil {
 		return fmt.Errorf("vm: invalid dictionary stack: %w", err)
 	}
@@ -221,15 +223,19 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		return fmt.Errorf("vm: interpreter execution stack is already attached to context")
 	}
 	if executionStack.Len() != 0 { return fmt.Errorf("vm: execution stack is not empty") }
-	context.executing = true
-	defer func() { context.executing = false }()
+	operandStack := context.OperandStack
+	dictionaryStack := context.DictionaryStack
+	operandStack.executing = true
+	dictionaryStack.executing = true
+	defer func() {
+		operandStack.executing = false
+		dictionaryStack.executing = false
+	}()
 	defer executionStack.Clear()
 
 	// Preserve stack identities across arbitrary registered operator callbacks.
 	// Dictionary entries are additionally rolled back on failure, because an
 	// error may occur after an end operator has popped a caller-owned scope.
-	operandStack := context.OperandStack
-	dictionaryStack := context.DictionaryStack
 	previousExecutionStack := context.ExecutionStack
 	systemDictionary := context.SystemDictionary
 	userDictionary := context.UserDictionary

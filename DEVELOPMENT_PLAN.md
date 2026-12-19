@@ -448,3 +448,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt and Go tests; not executed through the current GitHub connection.
 - [ ] Record CI outcome.
 - Plan archive: `docs/plans/2026-12-19-vm-reentrancy-guard-lifecycle-increment-558.md`.
+
+### 2026-12-19 — Increment 559: shallow-copy-safe execution guard
+- [x] Move execution-in-progress state to shared operand and dictionary stack resources so shallow context copies share the guard.
+- [x] Reject nested execution if either shared runtime stack is already active.
+- [x] Add tests for copies sharing the operand stack and copies sharing only the dictionary stack.
+- [ ] Run gofmt and Go tests; not executed through the current GitHub connection.
+- [ ] Record CI outcome.
+- Plan archive: `docs/plans/2026-12-19-vm-shallow-copy-safe-execution-guard-increment-559.md`.
