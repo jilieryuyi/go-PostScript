@@ -4727,3 +4727,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, focused parser tests, and full Go tests; executable verification is not available yet.
 - [ ] Recheck Go CI and Runner Diagnostic jobs/logs.
 - Test commit: `015bfc165d348bda45dc55aa070e32d64c967919`.
+
+
+### 2026-12-20 — Increment 1130: Resolver mutation isolation for nested shared payload containers
+- [x] Archive the incremental plan before implementation: `docs/plans/2026-12-20-parser-resolver-nested-container-mutation-increment-1130.md`.
+- [x] Extend the existing `TestParserResolverMutationOfNestedBOSPayloadDoesNotChangeLaterTokenSnapshot` regression in `parser/parser_test.go`; no new test file.
+- [x] Replace the inline nested BOS wrapper with a named caller-owned `[]any` container shared by the first BOS payload graph and a later top-level BOS token.
+- [x] During the Resolver callback mutate both the caller's nested BOS record and the wrapper element; assert the Parser snapshot wrapper still references the cloned BOS sequence shared with the later token.
+- [x] Assert later AST materialization retains the original integer and cached Parse behavior remains stable.
+- [x] No production changes.
+- [ ] Run gofmt, focused parser tests, and full Go tests; executable verification remains pending.
+- [ ] Recheck Go CI and Runner Diagnostic jobs/logs.
+- Test commit: `0c59a057260606d2e66adb02aed63d7ca6e3de96`.
