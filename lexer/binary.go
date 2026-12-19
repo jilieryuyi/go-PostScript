@@ -430,5 +430,5 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 			return nil, fmt.Errorf("array reference %d extends beyond the object-record region", i)
 		}
 	}
-	return &BinaryObjectSequence{TokenType: typ, Tag: tag, TopLevelCount: topCount, Executable: true, TotalSize: totalSize, Objects: objects}, nil
+	return &BinaryObjectSequenceData{TokenType: typ, Tag: tag, TopLevelCount: topCount, Executable: true, TotalSize: totalSize, Objects: objects}, nil
 }
