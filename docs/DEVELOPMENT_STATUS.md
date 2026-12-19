@@ -8387,3 +8387,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Focused/full tests, race, fuzz, Vet, formatting, and coverage remain unverified.
 - Commits: validator `002b3c9`, preflight integration `1f90c4f`, shared validation `72ef0ff`, resolver regression `68397ed`.
 - Plan: `docs/plans/2026-12-19-homogeneous-array-preflight-increment-984.md`.
+
+
+### Increment 983 — Parser token-stream and source-position fixture alignment
+
+- [x] Aligned success cursors with consumed EOF and missing-EOF preflight failures with cursor zero.
+- [x] Replaced `@` as an illegal-token fixture with a control byte; `@` is a valid PostScript name character.
+- [x] Made synthetic EOF spans zero-width in the top-level and nested-dictionary token builders.
+- [x] Aligned composite delimiter payloads with nil Lexer values.
+- [x] Updated negative BOS reference diagnostics and made empty-array boundary references reachable.
+- [x] Corrected malformed BOS error positions to envelope-header starts, resolver callbacks on lexical failure, Type 3 endian flags, and one-record BOS envelope lengths.
+- [x] Corrected nested shared BOS path AST assertions, view-relative object-table expectations, overlapping slices, and zero-length slice capacity.
+- [ ] Mixed-newline position expectations and remaining parser/lexer/VM failures still require verification.
+- [ ] Go CI #3030 was cancelled; Runner Diagnostic #2644 is queued. Fresh full test/race/fuzz/Vet validation remains pending.
+- Plan: `docs/plans/2026-12-19-parser-token-stream-position-fixtures-increment-983.md`.
