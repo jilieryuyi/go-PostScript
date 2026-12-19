@@ -5573,3 +5573,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Obtain actual runner execution and inspect gofmt, full tests, 100.0% Lexer/Parser coverage, race, fuzz, and vet outputs.
 - [ ] Resume implementation against reproducible failures or actual uncovered statements; CI queue delay does not block planning or independent development.
 - Status: audit and plan archive complete; CI is queued but has not started. No test-pass or coverage claim.
+
+
+### 2026-12-20 — Increment 1210: VM execution-scope and marker lifecycle audit
+- [x] Archive `docs/plans/2026-12-20-vm-execution-scope-marker-audit-increment-1210.md`.
+- [x] Refresh Go CI #3301 (`50551556109`): runner has started; `Set up job` and runner diagnosis completed successfully; checkout is in progress.
+- [x] Audit ExecutionStack Push/Pop/Clear, batch scheduling atomicity, procedure-scope reservation, marker metadata snapshots, nearest-marker removal, and Repeat/Loop/Stopped dispatch.
+- [x] Confirm VM tests remain consolidated in `vm/vm_test.go`; no test files added.
+- [x] No concrete defect found in this bounded static review; no speculative source patch.
+- [ ] Inspect formatting and full test outcomes when those CI steps complete.
+- [ ] Inspect Lexer/Parser coverage and enforce 100.0%; inspect race, three fuzz targets, and vet.
+- Status: static audit complete; CI runner active but validation steps have not yet completed. No test-pass claim.
