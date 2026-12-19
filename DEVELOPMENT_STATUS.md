@@ -4366,3 +4366,8 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] 修正增量 1075 计划记录，避免重复计算覆盖成果。
 - 代码提交：`d54d7ac6b5b265a3008b7235c7dccaa69d1760f6`。
 - [ ] 尚无本轮代码提交的测试执行结果，不标记通过。
+
+- 清理后核对：`TestNilSyntaxErrorErrorMethodIsSafe` 保留唯一一份，冗余的 `TestSyntaxErrorNilReceiver` 已不存在。
+- 本轮 CI：Go CI run `50525013431` 仍 pending 且未报告 job；Runner Diagnostic run `50525013482` 的 validation job queued、无日志。测试仍待实际执行。
+- Go CI: https://github.com/jilieryuyi/go-PostScript/actions/runs/50525013431
+- Runner Diagnostic: https://github.com/jilieryuyi/go-PostScript/actions/runs/50525013482
