@@ -11344,3 +11344,45 @@ func TestLexEveryRadixDigitBoundary(t *testing.T) {
 		})
 	}
 }
+
+
+// TestLexEveryLegalRadixDigitValue verifies each digit value in every supported
+// base, including uppercase alphabetic spellings and positional accumulation.
+func TestLexEveryLegalRadixDigitValue(t *testing.T) {
+	digit := func(value int, uppercase bool) byte {
+		if value < 10 {
+			return byte('0' + value)
+		}
+		b := byte('a' + value - 10)
+		if uppercase {
+			b -= 'a' - 'A'
+		}
+		return b
+	}
+	for base := 2; base <= 36; base++ {
+		for value := 0; value < base; value++ {
+			t.Run(fmt.Sprintf("base-%02d/digit-%02d", base, value), func(t *testing.T) {
+				source := fmt.Sprintf("%d#%c", base, digit(value, false))
+				got, ok := parseNumber(source)
+				if !ok || got != int64(value) {
+					t.Fatalf("parseNumber(%q) = (%#v, %v), want (%d, true)", source, got, ok, value)
+				}
+				if value >= 10 {
+					upper := fmt.Sprintf("%d#%c", base, digit(value, true))
+					got, ok := parseNumber(upper)
+					if !ok || got != int64(value) {
+						t.Fatalf("parseNumber(%q) = (%#v, %v), want (%d, true)", upper, got, ok, value)
+					}
+				}
+			})
+		}
+
+		highest := digit(base-1, false)
+		source := fmt.Sprintf("%d#%c0", base, highest)
+		want := int64((base - 1) * base)
+		got, ok := parseNumber(source)
+		if !ok || got != want {
+			t.Errorf("parseNumber(%q) = (%#v, %v), want (%d, true)", source, got, ok, want)
+		}
+	}
+}
