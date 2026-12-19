@@ -6228,3 +6228,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] CI runs 50419882499 (Go CI) and 50419882509 (Runner Diagnostic) both failed; jobs exposed empty step lists and root cause is unavailable.
 - Plan: docs/plans/2026-12-19-dictionary-put-capacity-atomicity-increment-534.md.
 - Test commit: ec878ded66dbcb1077a515ab747f7c2782e0b3f7.
+
+## Increment 582 — executable string snapshot isolation
+- [x] Added `TestInterpreterExecutableStringUsesDetachedExecutionSnapshot` to `vm/vm_test.go`.
+- [x] Verified mutation of the original string during execution does not alter the already-parsed/scheduled integer operand.
+- [x] Verified the original string backing storage reflects the callback mutation.
+- [x] No production changes or additional test files.
+- [ ] Local gofmt, `go test ./vm`, `go test ./...`, and `go test -race ./vm` not executed; no pass claimed.
+- [ ] CI outcome pending.
+- Plan: `docs/plans/2026-12-19-vm-executable-string-snapshot-isolation-increment-582.md`.
+- Test commit: `ed5c8a1a00f7fcef594737d16b880775a1ff4f3a`.
