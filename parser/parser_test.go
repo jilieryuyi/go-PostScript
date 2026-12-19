@@ -33340,7 +33340,6 @@ func TestParseNestedFirstMismatchedCloserWinsAndRollsBack(t *testing.T) {
 	}
 }
 
-
 func TestParserCoverageEdgeCases(t *testing.T) {
 	t.Run("composite precondition and child validation", func(t *testing.T) {
 		p := New([]lexer.Token{{Kind: lexer.ArrayStart, Value: int64(1)}})
