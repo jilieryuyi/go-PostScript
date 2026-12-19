@@ -1620,3 +1620,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Formatting, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet remain unexecuted; no pass is claimed.
 - Plan: `docs/plans/2026-12-19-parser-arbitrary-stream-state-convergence-increment-711.md`.
 - Test commit: `e3f021bef12ac4665822104aa90e9d3869ec87da`.
+
+
+## Increment 712 — Arbitrary token stream AST sibling source order
+- [x] Audited existing nested rollback, depth restoration, and mixed-composite continuation tests; no duplicate coverage added.
+- [x] Extended existing `FuzzParserArbitraryTokenStreams` to assert nondecreasing source order for top-level and child siblings.
+- [x] Equal source offsets remain valid for BOS-expanded sibling nodes.
+- [x] No production changes and no new test file.
+- [ ] Formatting, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet remain unexecuted; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-parser-arbitrary-stream-ast-source-order-increment-712.md`.
+- Test commit: `9e3d3f5e7d424eea482836e5282e27d53cce6443`.
