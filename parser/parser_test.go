@@ -4322,10 +4322,13 @@ func TestParseCompositeMismatchedClosersReportExactPosition(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			openStart := lexer.Position{Offset: 1, Line: 1, Column: 2}
+			openEnd := lexer.Position{Offset: 2, Line: 1, Column: 3}
+			closeEnd := lexer.Position{Offset: 13, Line: 2, Column: 6}
 			tokens := []lexer.Token{
-				{Kind: tt.open, Start: lexer.Position{Offset: 1, Line: 1, Column: 2}},
-				{Kind: tt.close, Start: position},
-				{Kind: lexer.EOF},
+				{Kind: tt.open, Start: openStart, End: openEnd},
+				{Kind: tt.close, Start: position, End: closeEnd},
+				{Kind: lexer.EOF, Start: closeEnd, End: closeEnd},
 			}
 			_, err := New(tokens).Parse()
 			syntaxErr, ok := err.(*SyntaxError)
