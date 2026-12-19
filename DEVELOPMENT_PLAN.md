@@ -1555,3 +1555,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, `go test ./parser`, `go test ./...`, and focused fuzzing; not executed through GitHub file operations.
 - [x] Initial test commit CI runs failed with no job steps/logs available; cause unknown. Boundary correction commit had no workflow runs returned. No CI pass is claimed.
 - Plan: `docs/plans/2026-12-19-shared-node-dual-cycle-increment-697.md`.
+
+### 2026-12-19 — Increment 698: Homogeneous number-array payload validation
+- [x] Archived the incremental plan before implementation.
+- [ ] Inspect and extend the existing `parser/parser_test.go` only; do not add a new test file.
+- [ ] Cover invalid payload container types and invalid element types, including an invalid element after a valid prefix.
+- [ ] Cover valid empty and mixed integer/real arrays, token kinds, and source positions.
+- [ ] Cover maximum-depth rejection, nil partial Program, and stable cached error identity.
+- [ ] Keep production code unchanged unless a reproducible defect is exposed.
+- [ ] Execute gofmt, focused/full tests, fuzz, race, vet, and lexer/parser coverage when a runnable Go environment is available; do not claim unexecuted checks passed.
+- Plan: `docs/plans/2026-12-19-homogeneous-number-array-validation-increment-698.md`.
