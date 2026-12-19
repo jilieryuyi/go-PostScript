@@ -36005,18 +36005,17 @@ func TestParserConcurrentBOSMidResolutionPanicIsCached(t *testing.T) {
 	}
 }
 
-
 // TestResolveSystemNameContainmentContract verifies the resolver boundary's
 // direct return contract for hits, misses, callback panics, and nil resolvers.
 func TestResolveSystemNameContainmentContract(t *testing.T) {
 	panicValue := &struct{ message string }{message: "resolver boundary panic"}
 	tests := []struct {
-		name       string
-		resolver   lexer.SystemNameResolver
-		wantName   string
-		wantFound  bool
-		wantPanic  any
-		wantErr    bool
+		name      string
+		resolver  lexer.SystemNameResolver
+		wantName  string
+		wantFound bool
+		wantPanic any
+		wantErr   bool
 	}{
 		{
 			name: "hit",
@@ -36026,7 +36025,7 @@ func TestResolveSystemNameContainmentContract(t *testing.T) {
 				}
 				return "canonical-name", true
 			}),
-			wantName: "canonical-name",
+			wantName:  "canonical-name",
 			wantFound: true,
 		},
 		{
