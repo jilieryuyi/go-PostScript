@@ -17108,3 +17108,123 @@ func TestOperatorRegistryConcurrentDuplicateRegistrationAndZeroValue(t *testing.
 		t.Fatalf("nil registry Names = %v, want nil", names)
 	}
 }
+
+func TestOperatorRegistryConcurrentDistinctNamesAndExecutionFailures(t *testing.T) {
+	registry := NewOperatorRegistry()
+	const workers = 12
+	const perWorker = 20
+	start := make(chan struct{})
+	var wg sync.WaitGroup
+
+	for worker := 0; worker < workers; worker++ {
+		worker := worker
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			<-start
+			for index := 0; index < perWorker; index++ {
+				name := fmt.Sprintf("distinct-575-%d-%d", worker, index)
+				want := int64(worker*perWorker + index)
+				if err := registry.Register(name, func(context *ExecutionContext) error {
+					return context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: want})
+				}); err != nil {
+					t.Errorf("Register(%q): %v", name, err)
+					return
+				}
+			}
+		}()
+	}
+	close(start)
+	wg.Wait()
+
+	names := registry.Names()
+	wantCount := workers * perWorker
+	if len(names) != wantCount {
+		t.Fatalf("registered distinct names = %d, want %d", len(names), wantCount)
+	}
+	if !sort.StringsAreSorted(names) {
+		t.Fatalf("registered names are not sorted: %v", names)
+	}
+
+	for worker := 0; worker < workers; worker++ {
+		for index := 0; index < perWorker; index++ {
+			name := fmt.Sprintf("distinct-575-%d-%d", worker, index)
+			if !registry.Has(name) {
+				t.Fatalf("registered operator %q is missing", name)
+			}
+			context, err := NewExecutionContext(1, 1, 2)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := registry.Execute(name, context); err != nil {
+				t.Fatalf("Execute(%q): %v", name, err)
+			}
+			got, err := context.OperandStack.Pop()
+			want := int64(worker*perWorker + index)
+			if err != nil || got.Kind != object.IntegerKind || got.Value != want {
+				t.Fatalf("Execute(%q) = %#v, %v; want %d", name, got, err, want)
+			}
+		}
+	}
+
+	// A rejected duplicate must not replace the original callback.
+	if err := registry.Register("preserve-original-575", func(context *ExecutionContext) error {
+		return context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(575)})
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Register("preserve-original-575", func(context *ExecutionContext) error {
+		return context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(-575)})
+	}); err == nil {
+		t.Fatal("duplicate registration unexpectedly succeeded")
+	}
+	context, err := NewExecutionContext(1, 1, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("preserve-original-575", context); err != nil {
+		t.Fatal(err)
+	}
+	got, err := context.OperandStack.Pop()
+	if err != nil || got.Value != int64(575) {
+		t.Fatalf("original callback result = %#v, %v", got, err)
+	}
+
+	callbackErr := errors.New("operator callback failure")
+	if err := registry.Register("returns-error-575", func(*ExecutionContext) error {
+		return callbackErr
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Register("panics-575", func(*ExecutionContext) error {
+		panic("operator panic marker")
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Register("after-failure-575", func(context *ExecutionContext) error {
+		return context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	failureContext, err := NewExecutionContext(2, 1, 5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("returns-error-575", failureContext); !errors.Is(err, callbackErr) {
+		t.Fatalf("callback error = %v, want wrapped %v", err, callbackErr)
+	}
+	if err := registry.Execute("panics-575", failureContext); err == nil || !strings.Contains(err.Error(), "operator panic marker") {
+		t.Fatalf("panic result = %v, want recovered panic error", err)
+	}
+	if !registry.Has("returns-error-575") || !registry.Has("panics-575") || !registry.Has("after-failure-575") {
+		t.Fatal("callback failure or panic corrupted registry membership")
+	}
+	if err := registry.Execute("after-failure-575", failureContext); err != nil {
+		t.Fatalf("execution after callback failure and panic: %v", err)
+	}
+	got, err = failureContext.OperandStack.Pop()
+	if err != nil || got.Value != int64(1) {
+		t.Fatalf("execution after failure result = %#v, %v", got, err)
+	}
+}
