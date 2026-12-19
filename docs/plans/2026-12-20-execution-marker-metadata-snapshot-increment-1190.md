@@ -1,17 +1,17 @@
 # Increment 1190 — Execution marker metadata snapshot ownership
 
 - Branch: `main`
-- Status: In progress
+- Status: Test implementation complete; runtime/CI validation pending
 - Goal: align the consolidated VM tests with the intentional execution-marker ownership contract in `pushProcedureScope`.
 - [x] Inspect `vm/execution.go` and the existing grouped test in `vm/vm_test.go`.
 - [x] Identify the mismatch: scheduling copies the marker struct, while one test still requires pointer identity with the caller-owned marker.
 - [x] Archive this plan before changing implementation/tests.
-- [ ] Correct the existing marker assertion to require an independent scheduled marker snapshot with matching initial metadata.
-- [ ] Add regression coverage proving later caller mutations to marker metadata do not mutate the scheduled marker.
-- [ ] Verify the scheduled marker retains the intended shared procedure object/children backing storage.
-- [ ] Keep all related cases in the existing `vm/vm_test.go`; do not create another test file.
+- [x] Correct the existing marker assertion to require an independent scheduled marker snapshot with matching initial metadata.
+- [x] Add regression coverage proving later caller mutations to marker metadata do not mutate the scheduled marker.
+- [x] Verify the scheduled marker retains the intended shared procedure object/children backing storage.
+- [x] Keep all related cases in the existing `vm/vm_test.go`; no new test file.
 - [ ] Run `gofmt`, focused VM tests, and `go test ./...` when a runnable environment is available.
-- [ ] Inspect the new Go CI run, jobs, steps, and logs; record actual results without treating pending/empty jobs as a pass.
+- [x] Inspect CI for the code commit: no push workflow run or status entry was returned; the prior Go CI run `50548820325` remains pending with zero jobs.
 - [ ] Incrementally update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `DEVELOPMENT_LOG.md`.
 
 ## Scope
