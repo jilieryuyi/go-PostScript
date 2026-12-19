@@ -5775,3 +5775,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Assert successful token spans, consumed source text, and lexer offset/line/column bounds.
 - [ ] Run gofmt, focused fuzz, `go test ./...`, race, vet, and independent Lexer/Parser coverage; no runtime result is claimed.
 - [x] Push workflows were created for implementation commit `ddaeda84d721a9d26a4a3cfaffe51d74440d7b2d`; Go CI run `50469503189` and Runner Diagnostic run `50469503158` failed, but both jobs returned no steps. Root cause is undetermined; runtime validation remains pending.
+
+ 
+### Increment 836 — Binary object sequence decoder bounds fuzzing
+
+- [x] Archive the increment plan before implementation in `docs/plans/2026-12-19-bos-decoder-bounds-increment-836.md`.
+- [x] Add `FuzzDecodeBinaryObjectSequenceBounds` to the existing `lexer/lexer_test.go`; no new test file.
+- [x] Fuzz token type, top-level count, header-size variant, and arbitrary payload bytes capped at 512 bytes.
+- [x] Cover both byte orders and native-real token variants with matching byte-order metadata.
+- [x] Validate successful sequence metadata, top-level object bounds, and every decoded array reference.
+- [x] Seed empty/partial records, minimal valid null and array records, string-overlap candidate, and invalid token type.
+- [ ] Run gofmt, focused fuzz, `go test ./...`, race, vet, and independent Lexer/Parser coverage; no runtime result is claimed.
+- [x] Push workflow lookup for implementation commit `70b04af0c05cd1ee5deb24f755dd34554a34eeea` returned no runs.
