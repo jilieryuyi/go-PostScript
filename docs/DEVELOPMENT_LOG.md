@@ -7929,3 +7929,9 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Added the nil receiver regression assertion to `lexer/lexer_test.go`, retaining module-level test grouping.
 - GitHub Actions automatically created Go CI run `50545815023` for test commit `f2077cdf89f5e59289e81f3175495fbd80d69224`; it remains Pending with no jobs or artifacts. No local Go test or gofmt result is claimed.
 - Full validation and both 100.0% package coverage gates remain outstanding.
+
+## Increment 1174 — CI validation contract audit
+- Archived plan: `docs/plans/2026-12-20-ci-validation-contract-audit-increment-1174.md`.
+- Compared `.github/workflows/ci.yml` against the current test files: all three named fuzz targets exist; CI Go 1.22.x agrees with `go.mod` Go 1.22.
+- Confirmed Lexer and Parser tests remain grouped in their respective module files. No speculative workflow/source change was made.
+- Go CI `50545815023` is still Pending with zero jobs/artifacts; Runner Diagnostic `50544561171` is still Queued. No runtime test result is available.
