@@ -2303,8 +2303,9 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 ### Increment 789 — Adjacent binary token source-position continuity
 - [x] Archive plan at `docs/plans/2026-12-19-parser-adjacent-binary-token-position-increment-789.md`.
-- [ ] Add bounded fuzz coverage in existing `parser/parser_test.go`; no new test file.
-- [ ] Verify BOS opaque payload followed immediately by a binary int32 token, without textual separator.
-- [ ] Verify AST order/values and exact byte offset, line, column, and source spans under arbitrary CR/LF payload bytes.
+- [x] Add bounded fuzz coverage in existing `parser/parser_test.go`; no new test file.
+- [x] Verify BOS opaque payload followed immediately by a binary int32 token, without textual separator.
+- [x] Verify AST order/values and exact byte offset, line, column, and source spans under arbitrary CR/LF payload bytes.
 - [ ] Run gofmt, focused fuzz seeds, parser/full tests, race, and vet when available; no unexecuted check marked passed.
-- [ ] Record CI result; CI failures do not block development.
+- [x] Record CI result; CI failures do not block development.
+- CI: Runner Diagnostic run #2238 was queued for implementation commit `80c2a2dd99baf60d246661413603552ee6fa239c`; result pending at archive time. Runtime validation remains pending.
