@@ -5167,9 +5167,11 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 
 ### Increment 636 — BOS payload CRLF boundary accounting
 
-- [ ] Exercise CRLF split across the BOS payload boundary for all four encodings.
-- [ ] Exercise CRLF fully inside the opaque payload for all four encodings.
-- [ ] Assert token start/end positions, following-token alignment, and stable EOF.
-- [ ] Extend `lexer/lexer_test.go`; no new test file.
-- [ ] Run formatting, focused Lexer tests, full suite, and independent coverage when execution is available; do not claim unrun checks passed.
-- [ ] Archive completion and CI evidence in plan, status, log, and coverage notes.
+- [x] Exercise CRLF split across the BOS payload boundary for all four encodings.
+- [x] Exercise CRLF fully inside the opaque payload for all four encodings.
+- [x] Assert token start/end positions, following-token alignment, and stable EOF.
+- [x] Extend `lexer/lexer_test.go`; no new test file.
+- [ ] Local formatting, focused Lexer tests, full suite, and independent coverage were not executed; no pass is claimed.
+- [x] Archive completion and CI evidence in plan, status, and log.
+- Test commit: `e907386998031ecda08352ce7be29309cd37e358`.
+- CI lookup returned no push workflow runs or status checks; this does not block the next increment.
