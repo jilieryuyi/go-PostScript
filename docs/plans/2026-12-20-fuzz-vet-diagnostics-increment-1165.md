@@ -21,5 +21,5 @@
 
 ## Status
 - Workflow audit: complete.
-- Workflow hardening: in progress.
-- Runtime CI validation: pending runner allocation.
+- Workflow hardening: complete.
+- Runtime CI validation: pending runner allocation; no tests, fuzzers, vet, or coverage gates have executed in the new run yet.
