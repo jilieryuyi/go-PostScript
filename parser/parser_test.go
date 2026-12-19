@@ -8760,6 +8760,82 @@ func TestParseSourceWithSystemNameResolverPreservesUnresolvedBOSNames(t *testing
 
 // TestBinaryObjectNodeRejectsInvalidMetadata keeps each BOS record's
 // length/scale validation branch covered in the Parser module test file.
+// TestBinaryObjectNodeValidatesType6BeforeType3ResolverPreflight verifies
+// reverse-order mixed name records are fully validated before callbacks.
+func TestBinaryObjectNodeValidatesType6BeforeType3ResolverPreflight(t *testing.T) {
+	position := lexer.Position{Offset: 461, Line: 35, Column: 6}
+	newParser := func(type3Length uint16, calls *[]uint32) *Parser {
+		seq := &lexer.BinaryObjectSequence{
+			TopLevelCount: 2,
+			Objects: []lexer.BinaryObject{
+				{Type: 6, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: 31}},
+				{Type: 3, Length: type3Length, Executable: true, Value: lexer.EncodedSystemName{Index: 32}},
+			},
+		}
+		resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+			*calls = append(*calls, index)
+			return fmt.Sprintf("resolved_%d", index), true
+		})
+		return NewWithSystemNameResolver([]lexer.Token{
+			{Kind: lexer.BinaryObjectSequence, Value: seq, Start: position, End: position},
+			{Kind: lexer.EOF, Start: position, End: position},
+		}, resolver)
+	}
+
+	t.Run("later malformed Type 3 suppresses earlier Type 6 callback", func(t *testing.T) {
+		var calls []uint32
+		p := newParser(0, &calls)
+		program, err := p.Parse()
+		syntaxErr, ok := err.(*SyntaxError)
+		if program != nil || !ok {
+			t.Fatalf("Parse() = (%#v, %v), want *SyntaxError and nil Program", program, err)
+		}
+		if syntaxErr.Message != "binary name object type 3 has invalid system-name metadata" ||
+			syntaxErr.Position != position {
+			t.Fatalf("SyntaxError = %#v, want Type 3 metadata error at %+v", syntaxErr, position)
+		}
+		if len(calls) != 0 {
+			t.Fatalf("Resolver calls = %v, want none before later Type 3 validation failure", calls)
+		}
+		if p.pos != 0 || p.depth != 0 {
+			t.Fatalf("Parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
+		}
+		cachedProgram, cachedErr := p.Parse()
+		if cachedProgram != nil || cachedErr != err {
+			t.Fatalf("repeated Parse() = (%#v, %v), want identical cached error", cachedProgram, cachedErr)
+		}
+		if len(calls) != 0 || p.pos != 0 || p.depth != 0 {
+			t.Errorf("state after cached error: calls=%v pos=%d depth=%d, want none/0/0", calls, p.pos, p.depth)
+		}
+	})
+
+	t.Run("valid reverse-order names resolve independently", func(t *testing.T) {
+		var calls []uint32
+		p := newParser(^uint16(0), &calls)
+		program, err := p.Parse()
+		if err != nil {
+			t.Fatalf("Parse() error = %v", err)
+		}
+		if !reflect.DeepEqual(calls, []uint32{31, 32}) {
+			t.Fatalf("Resolver calls = %v, want [31 32] in object order", calls)
+		}
+		if program == nil || len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 2 {
+			t.Fatalf("Program = %#v, want BOS root with two name children", program)
+		}
+		immediate, ordinary := program.Nodes[0].Children[0], program.Nodes[0].Children[1]
+		if immediate.Token.Kind != lexer.ImmediatelyEvaluatedName ||
+			immediate.Token.Value != "resolved_31" || immediate.Executable {
+			t.Errorf("Type 6 node = %#v, want immediately evaluated resolved name", immediate)
+		}
+		if ordinary.Token.Kind != lexer.Name || ordinary.Token.Value != "resolved_32" || !ordinary.Executable {
+			t.Errorf("Type 3 node = %#v, want executable resolved name", ordinary)
+		}
+		if p.pos != 2 || p.depth != 0 {
+			t.Errorf("Parser state after success = pos %d depth %d, want 2/0", p.pos, p.depth)
+		}
+	})
+}
+
 func TestBinaryObjectNodeValidatesSystemNameMetadataBeforeResolver(t *testing.T) {
 	tests := []struct {
 		name string
