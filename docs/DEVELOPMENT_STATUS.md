@@ -7195,3 +7195,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 
 - CI outcome for increment 785 implementation commit `983ef46108530839a975ce22ae0ef7f2fbe0c9a3`: Go CI failed (run `50461126227`); Runner Diagnostic failed (run `50461126247`). Both job records have `steps: null` and no logs URL. Root cause is not established; runtime validation remains pending.
+
+
+## 2026-12-19 — Increment 786: Binary object payload matrix and top-level count validation
+
+- [x] Added `FuzzParserBinaryObjectPayloadMatrix`, `FuzzParserBinaryTopLevelCountBoundaries`, and `FuzzParserBinaryNestedArrayDepthBoundary` to existing `parser/parser_test.go`.
+- [x] Covered eight supported scalar object forms, metadata/value mapping, node ordering, and executable semantics.
+- [x] Covered invalid and exact-boundary TopLevelCount values.
+- [x] Covered nested binary array depth boundaries, error position, and complete parser rollback.
+- [x] No production code changes or new test files.
+- [ ] Runtime validation not executed; no test pass is claimed.
+- [ ] CI for implementation commit pending.
+- Plan: `docs/plans/2026-12-19-parser-binary-payload-matrix-increment-786.md`.
