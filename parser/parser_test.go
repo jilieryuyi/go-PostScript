@@ -14353,3 +14353,118 @@ func FuzzBinaryObjectNodeSharedCycleDepthBoundary(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzBinaryObjectNodeEmptyRangeSharedCycleComposition varies legal empty
+// ranges while two independent roots traverse the same cyclic object subgraph.
+func FuzzBinaryObjectNodeEmptyRangeSharedCycleComposition(f *testing.F) {
+	for _, seed := range [][]byte{
+		{0, 0, 0},
+		{1, 2, 17},
+		{2, 5, 255},
+		{3, 6, 71},
+		{4, 3, 128},
+	} {
+		f.Add(seed)
+	}
+
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 3 {
+			input = input[:3]
+		}
+		var selectors [3]byte
+		copy(selectors[:], input)
+		emptyOffset := int(selectors[0]) % 7
+		scalarValue := int64(selectors[1])*256 + int64(selectors[2])
+		start := lexer.Position{
+			Offset: int(selectors[1]) + 1700,
+			Line:   int(selectors[2]) + 1,
+			Column: int(selectors[0]) + 1,
+		}
+		end := lexer.Position{Offset: start.Offset + 24, Line: start.Line, Column: start.Column + 24}
+		seq := &lexer.BinaryObjectSequence{
+			Objects: []lexer.BinaryObject{
+				{Type: 9, Length: 0, Value: lexer.BinaryArrayReference{Offset: emptyOffset, Length: 0}},
+				{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 2, Length: 2}},
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}},
+				{Type: 1, Value: scalarValue},
+				{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 2, Length: 2}},
+				{Type: 1, Value: scalarValue + 1},
+			},
+		}
+		path := map[int]bool{77: true, 88: false}
+		assertPath := func(label string) {
+			t.Helper()
+			if len(path) != 2 || !path[77] || path[88] {
+				t.Fatalf("%s path = %#v, want preserved caller marks {77:true, 88:false}", label, path)
+			}
+		}
+		empty, err := binaryObjectNode(seq, 0, path, 1, start, end, 8)
+		if err != nil {
+			t.Fatalf("empty root at offset %d: %v", emptyOffset, err)
+		}
+		if empty.Kind != ArrayNode || len(empty.Children) != 0 ||
+			empty.Token.Value != (lexer.BinaryArrayReference{Offset: emptyOffset, Length: 0}) {
+			t.Fatalf("empty root = %#v, want empty array at offset %d", empty, emptyOffset)
+		}
+		assertPath("after empty root")
+
+		assertCycle := func(node Node, label string) {
+			t.Helper()
+			if node.Kind != ArrayNode || len(node.Children) != 2 {
+				t.Fatalf("%s root = %#v, want shared cycle and scalar siblings", label, node)
+			}
+			cycle, sibling := node.Children[0], node.Children[1]
+			if cycle.Kind != ArrayNode || len(cycle.Children) != 1 {
+				t.Fatalf("%s cycle node = %#v, want one child", label, cycle)
+			}
+			inner := cycle.Children[0]
+			if inner.Kind != ArrayNode || len(inner.Children) != 2 {
+				t.Fatalf("%s inner cycle node = %#v, want cycle closure and scalar", label, inner)
+			}
+			closure, nestedScalar := inner.Children[0], inner.Children[1]
+			if closure.Kind != ArrayNode || len(closure.Children) != 0 {
+				t.Fatalf("%s cycle closure = %#v, want finite empty array", label, closure)
+			}
+			if nestedScalar.Kind != AtomNode || nestedScalar.Token.Kind != lexer.Integer ||
+				nestedScalar.Token.Value != scalarValue {
+				t.Fatalf("%s nested scalar = %#v, want %d", label, nestedScalar, scalarValue)
+			}
+			if sibling.Kind != AtomNode || sibling.Token.Kind != lexer.Integer ||
+				sibling.Token.Value != scalarValue {
+				t.Fatalf("%s adjacent scalar = %#v, want %d", label, sibling, scalarValue)
+			}
+		}
+		first, err := binaryObjectNode(seq, 1, path, 1, start, end, 8)
+		if err != nil {
+			t.Fatalf("first shared-cycle root after empty range: %v", err)
+		}
+		assertCycle(first, "first shared-cycle root")
+		assertPath("after first shared-cycle root")
+
+		direct, err := binaryObjectNode(seq, 2, path, 1, start, end, 8)
+		if err != nil {
+			t.Fatalf("direct shared-cycle root: %v", err)
+		}
+		if direct.Kind != ArrayNode || len(direct.Children) != 1 {
+			t.Fatalf("direct root = %#v, want one cycle child", direct)
+		}
+		directInner := direct.Children[0]
+		if directInner.Kind != ArrayNode || len(directInner.Children) != 2 ||
+			directInner.Children[0].Kind != ArrayNode || len(directInner.Children[0].Children) != 0 ||
+			directInner.Children[1].Kind != AtomNode || directInner.Children[1].Token.Value != scalarValue {
+			t.Fatalf("direct shared-cycle tree = %#v, want finite closure and scalar sibling", direct)
+		}
+		assertPath("after direct shared-cycle root")
+
+		scalar, err := binaryObjectNode(seq, 5, path, 1, start, end, 8)
+		if err != nil {
+			t.Fatalf("independent scalar: %v", err)
+		}
+		if scalar.Kind != AtomNode || scalar.Token.Kind != lexer.Integer ||
+			scalar.Token.Value != scalarValue+1 || scalar.Token.Start != start || scalar.Token.End != end {
+			t.Fatalf("independent scalar = %#v, want integer %d", scalar, scalarValue+1)
+		}
+		assertPath("after independent scalar")
+	})
+}
