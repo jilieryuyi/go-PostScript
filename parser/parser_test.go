@@ -8898,6 +8898,59 @@ func TestBinaryObjectNodeValidatesSystemNameMetadataBeforeResolver(t *testing.T)
 		})
 	}
 
+	// Shared array references are expanded independently in each top-level
+	// root. Resolver callbacks must follow depth-first AST order per expansion,
+	// not run during the callback-free preflight pass.
+	t.Run("shared reference resolver order follows expanded AST", func(t *testing.T) {
+		seq := &lexer.BinaryObjectSequence{
+			TopLevelCount: 2,
+			Objects: []lexer.BinaryObject{
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+				{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 3, Length: 2}},
+				{Type: 3, Length: ^uint16(0), Executable: true, Value: lexer.EncodedSystemName{Index: 9}},
+				{Type: 6, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: 4}},
+			},
+		}
+		position := lexer.Position{Offset: 20, Line: 2, Column: 1}
+		tokens := []lexer.Token{
+			{Kind: lexer.BinaryObjectSequence, Value: seq, Start: position, End: position},
+			{Kind: lexer.EOF, Start: position, End: position},
+		}
+		var calls []uint32
+		resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+			calls = append(calls, index)
+			return fmt.Sprintf("name_%d", index), true
+		})
+		program, err := NewWithSystemNameResolver(tokens, resolver).Parse()
+		if err != nil {
+			t.Fatalf("Parse() shared-reference BOS: %v", err)
+		}
+		wantCalls := []uint32{9, 4, 9, 4}
+		if !reflect.DeepEqual(calls, wantCalls) {
+			t.Fatalf("resolver order = %v, want %v", calls, wantCalls)
+		}
+		if program == nil || len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 2 {
+			t.Fatalf("program = %#v, want two top-level roots", program)
+		}
+		for rootIndex, root := range program.Nodes[0].Children {
+			if root.Kind != ArrayNode || len(root.Children) != 1 {
+				t.Fatalf("root %d = %#v, want one shared nested array", rootIndex, root)
+			}
+			nested := root.Children[0]
+			if nested.Kind != ArrayNode || len(nested.Children) != 2 {
+				t.Fatalf("root %d nested array = %#v, want two names", rootIndex, nested)
+			}
+			ordinary, immediate := nested.Children[0], nested.Children[1]
+			if ordinary.Token.Kind != lexer.Name || ordinary.Token.Value != "name_9" || !ordinary.Executable {
+				t.Errorf("root %d ordinary resolved name = %#v", rootIndex, ordinary)
+			}
+			if immediate.Token.Kind != lexer.ImmediatelyEvaluatedName || immediate.Token.Value != "name_4" || immediate.Executable {
+				t.Errorf("root %d immediately evaluated resolved name = %#v", rootIndex, immediate)
+			}
+		}
+	})
+
 }
 
 func TestBinaryObjectNodeRejectsInvalidMetadata(t *testing.T) {
