@@ -2220,3 +2220,10 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Added `FuzzParserBOSGraphCloneRootPermutationInvariance` to existing `parser/parser_test.go`; no new test file.
 - [ ] Runtime validation pending; no tests claimed as run.
 - [x] CI checked: Go CI and Runner Diagnostic failed; steps empty and logs unavailable (BlobNotFound), root cause unknown.
+
+
+## 2026-12-19 — Increment 796: Overlapping BOS object-table views with cross-sequence cycles
+- [x] Plan archived at `docs/plans/2026-12-19-parser-overlapping-bos-views-cycles-increment-796.md`.
+- [ ] Implementation pending in existing `parser/parser_test.go`.
+- [ ] Runtime validation pending; no tests claimed as run.
+- [ ] CI outcome pending.
