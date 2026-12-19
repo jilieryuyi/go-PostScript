@@ -1298,3 +1298,13 @@
 - Confirmed module tests remain grouped in `parser/parser_test.go` and `lexer/lexer_test.go`; no new test files.
 - Local shallow clone was attempted but failed because github.com DNS resolution is unavailable.
 - No source code was changed; executable validation and coverage-driven follow-up remain blocked. No test pass or coverage percentage is claimed.
+
+
+## 2026-12-20 — Increment 1199: CI execution recovery checkpoint
+
+- Archived plan: `docs/plans/2026-12-20-ci-execution-recovery-increment-1199.md`.
+- Rechecked Go CI #3299 (`50550066755`); it remains Pending with zero jobs and zero artifacts. Direct job and artifact queries returned empty collections.
+- Inspected canonical Go CI and focused Parser/Lexer coverage workflow definitions. Formatting, full tests, strict 100.0% coverage gates, race, fuzz, and vet remain enabled/configured.
+- Confirmed the connected GitHub integration exposes no workflow-dispatch operation; manual dispatch cannot be performed through this connection.
+- Confirmed test files remain consolidated by module. No source or test code changed because there is no executed coverage evidence to target.
+- No passing test result or coverage percentage is claimed; next step is authorized workflow execution and collection of real coverage profiles.
