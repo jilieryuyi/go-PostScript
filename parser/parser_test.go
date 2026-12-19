@@ -16246,3 +16246,218 @@ func FuzzBinaryObjectNodeFourNodeCycleEntryOrderParity(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzBinaryObjectNodeSharedNodeDualCycleRetryParity verifies both cycles
+// sharing X are expanded independently and closed against the active path.
+func FuzzBinaryObjectNodeSharedNodeDualCycleRetryParity(f *testing.F) {
+	for _, seed := range [][]byte{{0, 0, 0}, {1, 2, 3}, {47, 131, 229}, {255, 64, 17}} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 3 {
+			input = input[:3]
+		}
+		var data [3]byte
+		copy(data[:], input)
+		value := int64(data[0])*277 + int64(data[1])*281 + int64(data[2])
+		start := lexer.Position{Offset: 12400 + int(data[0]), Line: 1 + int(data[1]), Column: 1 + int(data[2])}
+		end := lexer.Position{Offset: start.Offset + 67, Line: start.Line, Column: start.Column + 67}
+		seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 3, Value: lexer.BinaryArrayReference{Offset: 1, Length: 3}}, // root -> A/B/C
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}}, // A -> X
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 5, Length: 1}}, // B -> Y
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 6, Length: 1}}, // C -> Z
+			{Type: 9, Length: 3, Value: lexer.BinaryArrayReference{Offset: 5, Length: 3}}, // X -> Y, Z, scalar
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}}, // Y -> X
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 7, Length: 1}}, // Z -> W
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}}, // W -> X
+			{Type: 1, Value: value},                                                       // scalar sibling under X
+		}}
+		path := map[int]bool{0: false, 1: false, 2: false, 3: false, 4: false,
+			5: false, 6: false, 7: false, 8: false, 90: true, 91: false}
+		assertPath := func(label string) {
+			t.Helper()
+			if len(path) != 11 || !path[90] || path[91] {
+				t.Fatalf("%s caller path sentinels/size = %#v", label, path)
+			}
+			for i := 0; i <= 8; i++ {
+				if path[i] {
+					t.Fatalf("%s leaked active mark for object %d: %#v", label, i, path)
+				}
+			}
+		}
+		assertScalar := func(node Node, label string) {
+			t.Helper()
+			if node.Kind != AtomNode || node.Token.Kind != lexer.Integer ||
+				node.Token.Value != value || node.Token.Start != start || node.Token.End != end {
+				t.Fatalf("%s scalar = %#v, want %d with source positions", label, node, value)
+			}
+		}
+		assertEmptyClosure := func(node Node, label string) {
+			t.Helper()
+			if node.Kind != ArrayNode || len(node.Children) != 0 {
+				t.Fatalf("%s cycle closure = %#v, want empty array", label, node)
+			}
+		}
+		assertFullX := func(node Node, label string) {
+			t.Helper()
+			if node.Kind != ArrayNode || len(node.Children) != 3 {
+				t.Fatalf("%s X = %#v, want Y/Z/scalar", label, node)
+			}
+			y := node.Children[0]
+			if y.Kind != ArrayNode || len(y.Children) != 1 {
+				t.Fatalf("%s Y = %#v, want edge to active X", label, y)
+			}
+			assertEmptyClosure(y.Children[0], label+" Y→X")
+			z := node.Children[1]
+			if z.Kind != ArrayNode || len(z.Children) != 1 {
+				t.Fatalf("%s Z = %#v, want W child", label, z)
+			}
+			w := z.Children[0]
+			if w.Kind != ArrayNode || len(w.Children) != 1 {
+				t.Fatalf("%s W = %#v, want edge to active X", label, w)
+			}
+			assertEmptyClosure(w.Children[0], label+" W→X")
+			assertScalar(node.Children[2], label+" scalar")
+		}
+		assertFromY := func(node Node, label string) {
+			t.Helper()
+			if node.Kind != ArrayNode || len(node.Children) != 1 {
+				t.Fatalf("%s Y = %#v, want X child", label, node)
+			}
+			assertFullX(node.Children[0], label+" X")
+		}
+		assertFromZ := func(node Node, label string) {
+			t.Helper()
+			if node.Kind != ArrayNode || len(node.Children) != 1 {
+				t.Fatalf("%s Z = %#v, want W child", label, node)
+			}
+			w := node.Children[0]
+			if w.Kind != ArrayNode || len(w.Children) != 1 {
+				t.Fatalf("%s W = %#v, want X child", label, w)
+			}
+			x := w.Children[0]
+			if x.Kind != ArrayNode || len(x.Children) != 3 {
+				t.Fatalf("%s X = %#v, want Y/Z/scalar", label, x)
+			}
+			y := x.Children[0]
+			if y.Kind != ArrayNode || len(y.Children) != 1 {
+				t.Fatalf("%s X.Y = %#v, want active X edge", label, y)
+			}
+			assertEmptyClosure(y.Children[0], label+" X.Y→X")
+			assertEmptyClosure(x.Children[1], label+" X.Z→Z")
+			assertScalar(x.Children[2], label+" scalar")
+		}
+		assertFromW := func(node Node, label string) {
+			t.Helper()
+			if node.Kind != ArrayNode || len(node.Children) != 1 {
+				t.Fatalf("%s W = %#v, want X child", label, node)
+			}
+			assertFullX(node.Children[0], label+" X")
+		}
+		checkA := func(node Node, label string) {
+			t.Helper()
+			if node.Kind != ArrayNode || len(node.Children) != 1 {
+				t.Fatalf("%s A = %#v, want X child", label, node)
+			}
+			assertFullX(node.Children[0], label+" X")
+		}
+		checkB := func(node Node, label string) {
+			t.Helper()
+			if node.Kind != ArrayNode || len(node.Children) != 1 {
+				t.Fatalf("%s B = %#v, want Y child", label, node)
+			}
+			assertFromY(node.Children[0], label+" Y")
+		}
+		checkC := func(node Node, label string) {
+			t.Helper()
+			if node.Kind != ArrayNode || len(node.Children) != 1 {
+				t.Fatalf("%s C = %#v, want Z child", label, node)
+			}
+			assertFromZ(node.Children[0], label+" Z")
+		}
+		rootCheck := func(node Node, label string) {
+			t.Helper()
+			if node.Kind != ArrayNode || len(node.Children) != 3 {
+				t.Fatalf("%s root = %#v, want A/B/C", label, node)
+			}
+			checkA(node.Children[0], label+" A")
+			checkB(node.Children[1], label+" B")
+			checkC(node.Children[2], label+" C")
+		}
+		type entryCase struct {
+			index, failDepth, passDepth int
+			name                        string
+			check                       func(Node, string)
+		}
+		entries := []entryCase{
+			{0, 5, 6, "root", rootCheck},
+			{1, 4, 5, "A", checkA},
+			{2, 5, 6, "B", checkB},
+			{3, 5, 6, "C", checkC},
+			{4, 3, 4, "X", assertFullX},
+			{5, 4, 5, "Y", assertFromY},
+			{6, 4, 5, "Z", assertFromZ},
+			{7, 3, 4, "W", assertFromW},
+		}
+		if data[0]&1 != 0 {
+			entries[1], entries[3] = entries[3], entries[1]
+		}
+		for i, entry := range entries {
+			_, err := binaryObjectNode(seq, entry.index, path, 1, start, end, entry.failDepth)
+			if err == nil || !strings.Contains(err.Error(), "binary object nesting depth exceeded") ||
+				!strings.Contains(err.Error(), fmt.Sprintf("at %d:%d", start.Line, start.Column)) {
+				t.Fatalf("%s at maxDepth %d error = %v, want positioned depth error", entry.name, entry.failDepth, err)
+			}
+			assertPath(fmt.Sprintf("%s after failure %d", entry.name, i))
+			node, err := binaryObjectNode(seq, entry.index, path, 1, start, end, entry.passDepth)
+			if err != nil {
+				t.Fatalf("%s retry at maxDepth %d: %v", entry.name, entry.passDepth, err)
+			}
+			entry.check(node, entry.name+" retry")
+			assertPath(entry.name + " after success")
+		}
+
+		order := []int{7, 2, 6, 1, 5, 3, 4, 0}
+		if data[1]&1 != 0 {
+			order = []int{5, 3, 7, 1, 6, 2, 4, 0}
+		}
+		for _, index := range order {
+			depth := 6
+			switch index {
+			case 1:
+				depth = 5
+			case 2, 3:
+				depth = 6
+			case 4, 7:
+				depth = 4
+			case 5, 6:
+				depth = 5
+			}
+			node, err := binaryObjectNode(seq, index, path, 1, start, end, depth)
+			if err != nil {
+				t.Fatalf("alternate entry %d: %v", index, err)
+			}
+			switch index {
+			case 0:
+				rootCheck(node, "alternate root")
+			case 1:
+				checkA(node, "alternate A")
+			case 2:
+				checkB(node, "alternate B")
+			case 3:
+				checkC(node, "alternate C")
+			case 4:
+				assertFullX(node, "alternate X")
+			case 5:
+				assertFromY(node, "alternate Y")
+			case 6:
+				assertFromZ(node, "alternate Z")
+			case 7:
+				assertFromW(node, "alternate W")
+			}
+			assertPath("after alternate traversal")
+		}
+	})
+}
