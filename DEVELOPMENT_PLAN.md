@@ -3190,3 +3190,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] No production changes and no additional test file.
 - [ ] Runtime gofmt, `go test ./parser`, `go test ./...`, and race tests not executed; no local Go runtime is exposed through the GitHub editing connection.
 - Status: test source and plan archive complete; runtime validation pending. CI failures do not block the next increment.
+
+
+### 2026-12-19 — Increment 897: EncodedName payload validation before Resolver dispatch
+- [x] Archived plan before implementation: `docs/plans/2026-12-19-parser-encoded-name-payload-preflight-increment-897.md`.
+- [x] Fixed the ordinary atom path to call `validateAtomPayload` before the EncodedName type assertion and Resolver callback.
+- [x] Added malformed string, integer, and nil EncodedName payload cases to `parser/parser_test.go`.
+- [x] Regression assertions cover positioned SyntaxError, zero Resolver callbacks, parser state preservation, and cached error identity.
+- [x] Existing valid resolver hit/miss behavior and Type 3 literal/executable mapping remain on the same successful path.
+- [x] Tests remain grouped in the existing Parser test file; no new test file.
+- [ ] Runtime gofmt, focused/full Go tests, and race tests not executed through the GitHub editing connection; no pass or coverage percentage is claimed.
+- Status: implementation and regression source complete; runtime validation pending.
