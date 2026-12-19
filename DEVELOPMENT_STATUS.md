@@ -2256,6 +2256,8 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 
 ## 2026-12-19 — Increment 800: cross-type cycles between []any and BOS object tables
 - [x] Plan archived before implementation at `docs/plans/2026-12-19-parser-cross-type-any-bos-cycle-increment-800.md`.
-- [ ] Add focused test to existing `parser/parser_test.go`; no new test file.
-- [ ] Validate cross-type back-reference, overlapping aliases, source detachment, and clone isolation.
-- [ ] Runtime validation and CI outcome pending; no tests claimed as run.
+- [x] Added `TestCloneTokenValuePreservesCrossTypeAnyBOSCycles` to existing `parser/parser_test.go`; no new test file.
+- [x] Covers `[]any` → BOS → `[]any` cycle, overlapping root aliases, exact len/cap, clone identity, caller storage detachment, and isolation between independent clone calls.
+- [ ] gofmt and Go test/race/vet commands not executed; repository source is not checked out in local runtime. No pass claimed.
+- [x] CI checked for test commit `f867aef`; no push workflow runs were returned.
+- Implementation complete; runtime validation pending.
