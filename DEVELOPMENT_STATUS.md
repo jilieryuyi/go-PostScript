@@ -1,7 +1,7 @@
 # Development Status
 
 > Branch: `main`  
-> Updated: 2026-12-19
+> Updated: 2026-12-20
 
 ## Overall
 The repository has an established front-end, object model, VM foundation, and a growing set of core operators. The project remains an early implementation and does not claim PostScript LanguageLevel 3 conformance.
