@@ -54,9 +54,13 @@ jobs:
           unformatted=$(gofmt -l $(find . -name '*.go' -not -path './vendor/*'))
           if [ -n "$unformatted" ]; then
             printf 'The following Go files need gofmt:\n%s\n' "$unformatted"
+            while IFS= read -r file; do
+              [ -n "$file" ] || continue
+              printf '\n--- gofmt diff: %s ---\n' "$file"
+              gofmt -d "$file"
+            done <<< "$unformatted"
             exit 1
           fi
-
       - name: Run tests
         run: go test ./...
 
