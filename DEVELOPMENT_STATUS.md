@@ -2261,3 +2261,10 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] gofmt and Go test/race/vet commands not executed; repository source is not checked out in local runtime. No pass claimed.
 - [x] CI checked for test commit `f867aef`; no push workflow runs were returned.
 - Implementation complete; runtime validation pending.
+
+
+## 2026-12-19 — Increment 801: shared []any subgraphs referenced by multiple BOS sequences
+- [x] Plan archived before implementation at `docs/plans/2026-12-19-parser-shared-any-subgraph-multi-bos-increment-801.md`.
+- [ ] Add focused shared-child graph test to existing `parser/parser_test.go`; no new test file.
+- [ ] Verify graph identity, cycle closure, source detachment, and clone-call isolation.
+- [ ] Runtime validation and CI outcome pending; no tests claimed as run.
