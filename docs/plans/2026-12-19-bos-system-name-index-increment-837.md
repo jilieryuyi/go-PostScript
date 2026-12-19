@@ -2,7 +2,7 @@
 
 Date: 2026-12-19  
 Branch: `main`  
-Status: **In progress**
+Status: **Implementation complete; runtime validation pending**
 
 ## Goal
 
@@ -10,14 +10,14 @@ Exercise BOS system-name records at the full unsigned 32-bit index boundary, inc
 
 ## Plan
 
-- [ ] Archive this plan before implementation.
-- [ ] Add `FuzzBOSSystemNameIndexResolution` to the existing `lexer/lexer_test.go`; do not create a new test file.
-- [ ] Generate Type 3 and Type 6 name records with the reserved system-name length marker and arbitrary uint32 indices.
-- [ ] Exercise nil resolver, resolver hit, resolver miss, and resolver strings with empty and non-ASCII contents.
-- [ ] Assert exact preservation of unsigned indices and correct Literal flag when unresolved; assert resolved values and errors when a resolver is supplied.
-- [ ] Fuzz executable flag independently from name type to verify literal-name semantics.
+- [x] Archive this plan before implementation.
+- [x] Add `FuzzBOSSystemNameIndexResolution` to the existing `lexer/lexer_test.go`; do not create a new test file.
+- [x] Generate Type 3 and Type 6 name records with the reserved system-name length marker and arbitrary uint32 indices.
+- [x] Exercise nil resolver, resolver hit, resolver miss, and resolver strings with empty and non-ASCII contents.
+- [x] Assert exact preservation of unsigned indices and correct Literal flag when unresolved; assert resolved values and errors when a resolver is supplied.
+- [x] Fuzz executable flag independently from name type to verify literal-name semantics.
 - [ ] Run gofmt, focused fuzz, `go test ./...`, race, vet, and independent Lexer/Parser coverage when runtime is available.
-- [ ] Update all four development records and mark implementation items complete with validation status accurately recorded.
+- [x] Update all four development records and mark implementation items complete with validation status accurately recorded.
 
 ## Acceptance
 
