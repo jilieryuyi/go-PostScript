@@ -6961,3 +6961,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Kept Parser tests consolidated; no new test file and no production change.
 - Test commits: 36dd52ac6de701adf8ea7e7a7b53ba004fda8e9d, 3445848daa4a1b58bf02f08f26bfe2cdad8f5cac.
 - [ ] CI validation remains pending. Go CI #3145 (50519855924) still has no allocated jobs; Runner Diagnostic #2759 (50519855929) remains queued without steps/logs. No test/coverage pass is claimed.
+
+
+## 2026-12-20 — Increment 1053: BOS declared-size/source-span contract
+
+- [x] Archived plan before implementation: docs/plans/2026-12-20-parser-bos-source-span-contract-increment-1053.md.
+- [x] Added TestValidateBinarySequenceMetadataSourceSpan to the existing parser/parser_test.go. Cases cover exact size, shorter/longer spans, negative start, reversed offsets, and all-zero synthetic positions.
+- [x] Error cases assert the source-span diagnostic; no production change and no new test file.
+- Test commit: 607c9161b3e3be28cf0bc22bc5f7060549232f59.
+- [ ] CI validation remains pending: Go CI #3148 (50520255171) has no allocated jobs; Runner Diagnostic #2762 (50520255147) remains queued without steps/logs. The new test commit has no visible workflow run yet.
