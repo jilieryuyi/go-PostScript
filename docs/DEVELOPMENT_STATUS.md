@@ -7222,3 +7222,6 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Runtime validation not executed; no test pass is claimed.
 - [ ] CI for implementation commit pending.
 - Plan: `docs/plans/2026-12-19-parser-binary-executable-overlap-metadata-increment-787.md`.
+
+
+- CI outcome for increment 787 implementation commit `038bbb36c31a554ae0b838372198c99a44d8e462`: Go CI failed (run `50461539877`); Runner Diagnostic failed (run `50461539857`). Both jobs have `steps: null` and no logs URL. Root cause is unverified; runtime validation remains pending.
