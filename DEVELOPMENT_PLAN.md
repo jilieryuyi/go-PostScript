@@ -2504,3 +2504,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 ### Increment 809 — CI diagnostics
 - Go CI #2649 and Runner Diagnostic #2263 failed; both job step lists were empty and log downloads returned `BlobNotFound`. No actionable failure detail is available; CI failure does not block the next increment.
+
+### Increment 810 — end-to-end radix number parsing matrix
+- [x] Archived plan before implementation: `docs/plans/2026-12-19-parser-radix-end-to-end-increment-810.md`.
+- [x] Added `TestParseSourceEveryRadixDigitValue` to existing `parser/parser_test.go`; no new test file.
+- [x] Exercises every legal digit for bases 2..36 through `ParseSource`, including uppercase alphabetic digits, exact AST values, source text/spans, and multi-digit accumulation.
+- [ ] Run gofmt, focused parser tests, `go test ./...`, race, vet, and coverage; not executed in this GitHub-only session.
+- [ ] Check and record CI diagnostics; CI failures do not block development.
+- Implementation complete; runtime validation pending.
