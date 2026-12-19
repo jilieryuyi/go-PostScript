@@ -7088,3 +7088,6 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Local gofmt, focused fuzz, package/full tests, race, and vet not executed; no pass claimed.
 - [ ] CI for implementation commit pending.
 - Plan: `docs/plans/2026-12-19-parser-nested-composite-eof-rollback-increment-778.md`.
+
+
+- CI outcome for increment 778 implementation commit `40716b358b59172d0a18ff6ac072060e8aaf8488`: Go CI failed (run `50460015224`); Runner Diagnostic failed (run `50460015339`). Both jobs returned no step details/logs. Root cause remains unverified; this does not block the next increment.
