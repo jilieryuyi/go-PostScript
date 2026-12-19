@@ -14,3 +14,5 @@
 - [x] Incrementally update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `DEVELOPMENT_LOG.md`.
 - **Test organization:** append the regression beside Parser snapshot/Resolver tests in `parser/parser_test.go`.
 - **Production scope:** no production code change unless regression exposes a defect.
+
+- CI snapshot for test commit `f31a5eaee382a17438b8a4c2171c5c302f0a111e`: Go CI run `50536823338` is pending with no jobs reported yet; Runner Diagnostic run `50536823425` is queued with job `155935481771` queued and not started. No test execution result is available; neither pass nor source failure is claimed.
