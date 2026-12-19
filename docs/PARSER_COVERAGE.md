@@ -891,3 +891,12 @@ undefinedundefinedundefined
 - [x] Checks positions across two BOS tokens and intervening ordinary text for all four token types.
 - [ ] Runtime tests and Lexer/Parser coverage measurement remain pending; no pass or percentage is claimed.
 - [x] Runner Diagnostic run #2306 was queued; no Go CI run was returned at inspection.
+
+
+## Increment 1154 — nil versus non-nil zero-capacity payload slices
+- [x] Added `TestNewPreservesNilAndNonNilZeroCapacityPayloadSlices` to the existing `parser/parser_test.go`.
+- [x] Covered nil and non-nil empty `[]any`, `[]byte`, and BOS object-table slices with zero capacity.
+- [x] Asserted snapshot nilness and exact len/cap metadata, plus BOS payload pointer detachment.
+- [ ] Runtime tests and independent Lexer/Parser coverage measurement remain unexecuted; no passing result or coverage percentage is claimed.
+- [ ] Current commit CI and Runner Diagnostic outcomes pending.
+- Test commit: `118506ac7bed1e4fc8f253bdcae1c89b14ff3108`.
