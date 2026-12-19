@@ -3412,3 +3412,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt, focused VM tests, full tests, race, vet, and coverage remain unexecuted; no pass/coverage claim.
 - [ ] CI status pending for `28646062b24e9713914f28b1cc4b0d69669358fc`.
 - Plan: `docs/plans/2026-12-19-vm-execution-budget-rejected-tick-invariance-increment-935.md`.
+
+
+## 2026-12-19 — Increment 936: VM uint64 execution-budget boundary
+
+- [x] Added `TestExecutionContextBudgetUint64MaximumBoundary` to existing `vm/vm_test.go`.
+- [x] Covered the final permitted step at MaxUint64 and repeated exhausted-budget calls.
+- [x] Asserted no counter wraparound and no mutation after rejected ticks.
+- [x] No production change and no new test file.
+- [ ] Local gofmt/tests/race/vet/coverage not executed; no pass claim.
+- [ ] CI pending for `a721445ea3c7044315b2f86460cd2ca711b89ce4`.
+- Plan: `docs/plans/2026-12-19-vm-execution-budget-uint64-boundary-increment-936.md`.
