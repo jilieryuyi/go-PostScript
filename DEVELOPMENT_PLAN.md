@@ -1455,11 +1455,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 ### 2026-12-19 — Increment 690: Multi-node cross-linked BOS cycle traversal
 - [x] Archived the incremental plan before implementation.
-- [ ] Add bounded `FuzzBinaryObjectNodeMultiNodeCycleEntryParity` to `parser/parser_test.go`.
-- [ ] Construct sibling arrays that reference shared X/Y nodes in opposite order, with X↔Y back-edges.
-- [ ] Assert finite AST shapes for each entry path and correct cycle closure.
-- [ ] Verify distinct scalar leaves, source positions, reverse root order, and caller path-map restoration.
-- [ ] Keep tests consolidated in the existing parser test file; no extra test file.
-- [ ] Run gofmt, `go test ./parser`, `go test ./...`, and focused fuzzing when execution is available.
-- [ ] Record CI separately; CI failure/unavailability does not block the next increment.
+- [x] Added bounded `FuzzBinaryObjectNodeMultiNodeCycleEntryParity` to `parser/parser_test.go`.
+- [x] Covered parent siblings referencing shared X/Y nodes in opposite order, with mutual X↔Y references.
+- [x] Asserted finite AST shapes and correct cycle closure from X and Y entry paths.
+- [x] Verified four distinct scalar leaves, source positions, multiple root orders, and caller path-map restoration.
+- [x] Kept tests consolidated in the existing parser test file; no extra test file or production changes.
+- [ ] Run gofmt, `go test ./parser`, `go test ./...`, and focused fuzzing; unavailable through the current GitHub connection.
+- [x] Push-workflow lookup for test commit `ea1cc8a8db0186d4751d535fd3a44b57066f824a` returned no workflow runs; no CI pass is claimed.
 - Plan: `docs/plans/2026-12-19-multi-node-cross-linked-cycle-increment-690.md`.
