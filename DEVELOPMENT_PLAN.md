@@ -1105,5 +1105,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Seeded empty input, ordinary PostScript syntax, malformed strings/delimiters, whitespace/high bytes, and all four BOS token prefixes.
 - [x] Exercised both `All` and bounded repeated `Next` traversal on independent Lexer instances.
 - [ ] Local gofmt, focused Lexer tests, full `go test ./...`, and fuzz execution were not run through this GitHub connection; no pass is claimed.
-- CI outcome: pending lookup for the implementation commit.
+- CI outcome: Go CI run `50441304575` and Runner Diagnostic run `50441304667` failed; both job records expose no steps/log URLs, so the cause is unknown. This does not block further work.
 - Plan: `docs/plans/2026-12-19-lexer-arbitrary-byte-fuzz-increment-648.md`.
