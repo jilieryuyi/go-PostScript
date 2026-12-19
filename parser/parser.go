@@ -24,8 +24,8 @@ const (
 // Node represents one PostScript object or composite source construct.
 // Atom stores the original lexer token; composite nodes store their children.
 type Node struct {
-	Kind       NodeKind
-	Token      lexer.Token
+	Kind  NodeKind
+	Token lexer.Token
 	// Executable preserves the PostScript executable/literal attribute for
 	// objects whose representation carries it (notably binary arrays/strings).
 	// Procedure syntax is executable; ordinary bracket arrays are literal.
@@ -62,7 +62,6 @@ type Parser struct {
 	result   *Program
 	err      error
 }
-
 
 // ParseSource tokenizes and parses a complete PostScript source byte slice.
 // Lexical errors are returned unchanged; structural errors are reported as
@@ -111,13 +110,12 @@ func NewWithMaxDepth(tokens []lexer.Token, maxDepth int) *Parser {
 	sequences := make(map[*lexer.BinaryObjectSequenceData]*lexer.BinaryObjectSequenceData)
 	for i := range copied {
 		copied[i].Value = cloneTokenValueWithSeen(copied[i].Value, sequences, &slices, &byteSlices, &objectSlices)
-}
+	}
 	if maxDepth < 1 {
 		maxDepth = 256
 	}
 	return &Parser{tokens: copied, maxDepth: maxDepth}
 }
-
 
 // cloneTokenValue detaches mutable lexer payloads from caller-owned token data.
 // Parser instances promise a stable token snapshot after construction.
@@ -137,10 +135,10 @@ type byteSliceCloneRegion struct {
 }
 
 type binaryObjectSliceCloneRegion struct {
-	pointer uintptr
-	capacity int
-	clone []lexer.BinaryObject
-	source []lexer.BinaryObject
+	pointer   uintptr
+	capacity  int
+	clone     []lexer.BinaryObject
+	source    []lexer.BinaryObject
 	populated bool
 }
 
@@ -805,7 +803,6 @@ func (p *Parser) current() (lexer.Token, bool) {
 	return p.tokens[p.pos], true
 }
 
-
 // validateBinarySequenceMetadata checks envelope fields when callers provide
 // them. Zero values remain accepted for compatibility with manually constructed
 // BinaryObjectSequence values predating these metadata fields.
@@ -1086,7 +1083,7 @@ func validateTokenStreamSourceOrder(tokens []lexer.Token) error {
 		if hasPrevious && tok.Start.Offset < previousEnd.Offset {
 			return &SyntaxError{
 				Position: tok.Start,
-				Message: fmt.Sprintf("overlapping or out-of-order token source span: previous end offset %d, current start offset %d", previousEnd.Offset, tok.Start.Offset),
+				Message:  fmt.Sprintf("overlapping or out-of-order token source span: previous end offset %d, current start offset %d", previousEnd.Offset, tok.Start.Offset),
 			}
 		}
 		if hasSourceCoordinates(tok.Start) && hasSourceCoordinates(tok.End) &&
@@ -1194,7 +1191,9 @@ func isFiniteReal(value float64) bool {
 func validateAtomPayload(tok lexer.Token) error {
 	switch tok.Kind {
 	case lexer.Integer:
-		if _, ok := tok.Value.(int64); !ok { return fmt.Errorf("invalid integer token payload: %T", tok.Value) }
+		if _, ok := tok.Value.(int64); !ok {
+			return fmt.Errorf("invalid integer token payload: %T", tok.Value)
+		}
 	case lexer.Real:
 		real, ok := tok.Value.(float64)
 		if !ok {
@@ -1204,13 +1203,21 @@ func validateAtomPayload(tok lexer.Token) error {
 			return fmt.Errorf("invalid real token payload: non-finite float64")
 		}
 	case lexer.Name, lexer.LiteralName, lexer.ImmediatelyEvaluatedName, lexer.String:
-		if _, ok := tok.Value.(string); !ok { return fmt.Errorf("invalid %s token payload: %T", tok.Kind, tok.Value) }
+		if _, ok := tok.Value.(string); !ok {
+			return fmt.Errorf("invalid %s token payload: %T", tok.Kind, tok.Value)
+		}
 	case lexer.Boolean:
-		if _, ok := tok.Value.(bool); !ok { return fmt.Errorf("invalid boolean token payload: %T", tok.Value) }
+		if _, ok := tok.Value.(bool); !ok {
+			return fmt.Errorf("invalid boolean token payload: %T", tok.Value)
+		}
 	case lexer.EncodedName:
-		if _, ok := tok.Value.(lexer.EncodedSystemName); !ok { return fmt.Errorf("invalid encoded system-name payload: %T", tok.Value) }
+		if _, ok := tok.Value.(lexer.EncodedSystemName); !ok {
+			return fmt.Errorf("invalid encoded system-name payload: %T", tok.Value)
+		}
 	case lexer.Null, lexer.Mark:
-		if tok.Value != nil { return fmt.Errorf("invalid %s token payload: %T", tok.Kind, tok.Value) }
+		if tok.Value != nil {
+			return fmt.Errorf("invalid %s token payload: %T", tok.Kind, tok.Value)
+		}
 	}
 	return nil
 }

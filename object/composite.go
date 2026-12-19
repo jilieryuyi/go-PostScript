@@ -24,7 +24,9 @@ func NewArray(length int) (*Array, error) {
 		return nil, fmt.Errorf("object: negative array length %d", length)
 	}
 	values := make([]Object, length)
-	for i := range values { values[i] = Object{Kind: NullKind} }
+	for i := range values {
+		values[i] = Object{Kind: NullKind}
+	}
 	return &Array{values: values, access: ReadWrite}, nil
 }
 
@@ -34,12 +36,16 @@ func ArrayFrom(values []Object) *Array {
 }
 
 func (a *Array) Len() int {
-	if a == nil { return 0 }
+	if a == nil {
+		return 0
+	}
 	return len(a.values)
 }
 
 func (a *Array) Access() Access {
-	if a == nil { return NoAccess }
+	if a == nil {
+		return NoAccess
+	}
 	return a.access
 }
 
@@ -50,8 +56,12 @@ func (a *Array) CanExecute() bool {
 
 // SetAccess can only restrict permissions; access cannot be re-enabled.
 func (a *Array) SetAccess(access Access) error {
-	if a == nil { return fmt.Errorf("object: nil array") }
-	if access > NoAccess { return fmt.Errorf("object: invalid access mode %d", access) }
+	if a == nil {
+		return fmt.Errorf("object: nil array")
+	}
+	if access > NoAccess {
+		return fmt.Errorf("object: invalid access mode %d", access)
+	}
 	if !accessCanRestrict(a.access, access) {
 		return fmt.Errorf("object: array access cannot be increased from %d to %d", a.access, access)
 	}
@@ -60,7 +70,9 @@ func (a *Array) SetAccess(access Access) error {
 }
 
 func (a *Array) Get(index int) (Object, error) {
-	if a == nil { return Object{}, fmt.Errorf("object: nil array") }
+	if a == nil {
+		return Object{}, fmt.Errorf("object: nil array")
+	}
 	if a.access == ExecuteOnly || a.access == NoAccess {
 		return Object{}, fmt.Errorf("object: array is not readable")
 	}
@@ -71,8 +83,12 @@ func (a *Array) Get(index int) (Object, error) {
 }
 
 func (a *Array) Put(index int, value Object) error {
-	if a == nil { return fmt.Errorf("object: nil array") }
-	if a.access != ReadWrite { return fmt.Errorf("object: array is not writable") }
+	if a == nil {
+		return fmt.Errorf("object: nil array")
+	}
+	if a.access != ReadWrite {
+		return fmt.Errorf("object: array is not writable")
+	}
 	if index < 0 || index >= len(a.values) {
 		return fmt.Errorf("object: array index %d out of range [0,%d)", index, len(a.values))
 	}
@@ -81,11 +97,15 @@ func (a *Array) Put(index int, value Object) error {
 }
 
 // PutRange replaces a complete array range after validating access and bounds.
- // The input is copied, so callers may safely pass a snapshot derived from an
- // overlapping view of the same backing array.
+// The input is copied, so callers may safely pass a snapshot derived from an
+// overlapping view of the same backing array.
 func (a *Array) PutRange(start int, values []Object) error {
-	if a == nil { return fmt.Errorf("object: nil array") }
-	if a.access != ReadWrite { return fmt.Errorf("object: array is not writable") }
+	if a == nil {
+		return fmt.Errorf("object: nil array")
+	}
+	if a.access != ReadWrite {
+		return fmt.Errorf("object: array is not writable")
+	}
 	if start < 0 || start > len(a.values) || len(values) > len(a.values)-start {
 		return fmt.Errorf("object: array range starting at %d with length %d out of range for length %d", start, len(values), len(a.values))
 	}
@@ -94,7 +114,9 @@ func (a *Array) PutRange(start int, values []Object) error {
 }
 
 func (a *Array) Slice(start, end int) (*Array, error) {
-	if a == nil { return nil, fmt.Errorf("object: nil array") }
+	if a == nil {
+		return nil, fmt.Errorf("object: nil array")
+	}
 	if a.access == ExecuteOnly || a.access == NoAccess {
 		return nil, fmt.Errorf("object: array is not readable")
 	}
@@ -105,7 +127,9 @@ func (a *Array) Slice(start, end int) (*Array, error) {
 }
 
 func (a *Array) Values() ([]Object, error) {
-	if a == nil { return nil, fmt.Errorf("object: nil array") }
+	if a == nil {
+		return nil, fmt.Errorf("object: nil array")
+	}
 	if a.access == ExecuteOnly || a.access == NoAccess {
 		return nil, fmt.Errorf("object: array is not readable")
 	}
@@ -115,14 +139,18 @@ func (a *Array) Values() ([]Object, error) {
 // ExecutableValues returns a detached snapshot when execute access is allowed.
 // Unlike Values, it intentionally permits ExecuteOnly arrays.
 func (a *Array) ExecutableValues() ([]Object, error) {
-	if a == nil { return nil, fmt.Errorf("object: nil array") }
-	if !a.CanExecute() { return nil, fmt.Errorf("object: array is not executable") }
+	if a == nil {
+		return nil, fmt.Errorf("object: nil array")
+	}
+	if !a.CanExecute() {
+		return nil, fmt.Errorf("object: array is not executable")
+	}
 	return append([]Object(nil), a.values...), nil
 }
 
 // String is a mutable byte string; Len reports bytes rather than Unicode runes.
 type String struct {
-	bytes []byte
+	bytes  []byte
 	access Access
 }
 
@@ -135,12 +163,16 @@ func StringFromText(text string) *String {
 }
 
 func (s *String) Len() int {
-	if s == nil { return 0 }
+	if s == nil {
+		return 0
+	}
 	return len(s.bytes)
 }
 
 func (s *String) Access() Access {
-	if s == nil { return NoAccess }
+	if s == nil {
+		return NoAccess
+	}
 	return s.access
 }
 
@@ -151,8 +183,12 @@ func (s *String) CanExecute() bool {
 
 // SetAccess can only restrict permissions; access cannot be re-enabled.
 func (s *String) SetAccess(access Access) error {
-	if s == nil { return fmt.Errorf("object: nil string") }
-	if access > NoAccess { return fmt.Errorf("object: invalid access mode %d", access) }
+	if s == nil {
+		return fmt.Errorf("object: nil string")
+	}
+	if access > NoAccess {
+		return fmt.Errorf("object: invalid access mode %d", access)
+	}
 	if !accessCanRestrict(s.access, access) {
 		return fmt.Errorf("object: string access cannot be increased from %d to %d", s.access, access)
 	}
@@ -161,7 +197,9 @@ func (s *String) SetAccess(access Access) error {
 }
 
 func (s *String) Get(index int) (byte, error) {
-	if s == nil { return 0, fmt.Errorf("object: nil string") }
+	if s == nil {
+		return 0, fmt.Errorf("object: nil string")
+	}
 	if s.access == ExecuteOnly || s.access == NoAccess {
 		return 0, fmt.Errorf("object: string is not readable")
 	}
@@ -172,8 +210,12 @@ func (s *String) Get(index int) (byte, error) {
 }
 
 func (s *String) Put(index int, value byte) error {
-	if s == nil { return fmt.Errorf("object: nil string") }
-	if s.access != ReadWrite { return fmt.Errorf("object: string is not writable") }
+	if s == nil {
+		return fmt.Errorf("object: nil string")
+	}
+	if s.access != ReadWrite {
+		return fmt.Errorf("object: string is not writable")
+	}
 	if index < 0 || index >= len(s.bytes) {
 		return fmt.Errorf("object: string index %d out of range [0,%d)", index, len(s.bytes))
 	}
@@ -182,10 +224,14 @@ func (s *String) Put(index int, value byte) error {
 }
 
 // PutRange replaces a complete byte range after validating access and bounds.
- // The input is copied, preserving correctness for overlapping source views.
+// The input is copied, preserving correctness for overlapping source views.
 func (s *String) PutRange(start int, data []byte) error {
-	if s == nil { return fmt.Errorf("object: nil string") }
-	if s.access != ReadWrite { return fmt.Errorf("object: string is not writable") }
+	if s == nil {
+		return fmt.Errorf("object: nil string")
+	}
+	if s.access != ReadWrite {
+		return fmt.Errorf("object: string is not writable")
+	}
 	if start < 0 || start > len(s.bytes) || len(data) > len(s.bytes)-start {
 		return fmt.Errorf("object: string range starting at %d with length %d out of range for length %d", start, len(data), len(s.bytes))
 	}
@@ -208,7 +254,9 @@ func (s *String) Slice(start, end int) (*String, error) {
 }
 
 func (s *String) Bytes() ([]byte, error) {
-	if s == nil { return nil, fmt.Errorf("object: nil string") }
+	if s == nil {
+		return nil, fmt.Errorf("object: nil string")
+	}
 	if s.access == ExecuteOnly || s.access == NoAccess {
 		return nil, fmt.Errorf("object: string is not readable")
 	}
@@ -218,14 +266,20 @@ func (s *String) Bytes() ([]byte, error) {
 // ExecutableBytes returns a detached source snapshot when execute access is
 // permitted, including for execute-only strings.
 func (s *String) ExecutableBytes() ([]byte, error) {
-	if s == nil { return nil, fmt.Errorf("object: nil string") }
-	if !s.CanExecute() { return nil, fmt.Errorf("object: string is not executable") }
+	if s == nil {
+		return nil, fmt.Errorf("object: nil string")
+	}
+	if !s.CanExecute() {
+		return nil, fmt.Errorf("object: string is not executable")
+	}
 	return append([]byte(nil), s.bytes...), nil
 }
 
 func (s *String) Text() (string, error) {
 	data, err := s.Bytes()
-	if err != nil { return "", err }
+	if err != nil {
+		return "", err
+	}
 	return string(data), nil
 }
 

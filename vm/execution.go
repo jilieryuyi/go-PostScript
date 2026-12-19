@@ -12,38 +12,48 @@ var ErrUndefinedName = errors.New("vm: undefined name")
 // ExecutionStack is a bounded LIFO stack of objects awaiting execution.
 type ExecutionStack struct {
 	values []object.Object
-	limit int
+	limit  int
 }
 
 // NewExecutionStack creates an execution stack with a fixed capacity.
 func NewExecutionStack(limit int) (*ExecutionStack, error) {
-	if limit < 0 { return nil, fmt.Errorf("vm: negative execution stack limit %d", limit) }
+	if limit < 0 {
+		return nil, fmt.Errorf("vm: negative execution stack limit %d", limit)
+	}
 	return &ExecutionStack{values: make([]object.Object, 0, limit), limit: limit}, nil
 }
 
 func (s *ExecutionStack) Len() int {
-	if s == nil { return 0 }
+	if s == nil {
+		return 0
+	}
 	return len(s.values)
 }
 
 func (s *ExecutionStack) Push(value object.Object) error {
-	if s == nil { return fmt.Errorf("vm: nil execution stack") }
-	if len(s.values) >= s.limit { return ErrStackOverflow }
+	if s == nil {
+		return fmt.Errorf("vm: nil execution stack")
+	}
+	if len(s.values) >= s.limit {
+		return ErrStackOverflow
+	}
 	s.values = append(s.values, value)
 	return nil
 }
 
 func (s *ExecutionStack) Pop() (object.Object, error) {
-	if s == nil { return object.Object{}, fmt.Errorf("vm: nil execution stack") }
-	if len(s.values) == 0 { return object.Object{}, ErrStackUnderflow }
-	i := len(s.values)-1
+	if s == nil {
+		return object.Object{}, fmt.Errorf("vm: nil execution stack")
+	}
+	if len(s.values) == 0 {
+		return object.Object{}, ErrStackUnderflow
+	}
+	i := len(s.values) - 1
 	value := s.values[i]
 	s.values[i] = object.Object{}
 	s.values = s.values[:i]
 	return value, nil
 }
-
-
 
 type executionMarkerKind uint8
 
@@ -54,7 +64,7 @@ const (
 )
 
 type executionMarker struct {
-	kind executionMarkerKind
+	kind      executionMarkerKind
 	procedure object.Object
 	remaining int64
 }
@@ -64,10 +74,14 @@ func markerObject(marker *executionMarker) object.Object {
 }
 
 func validateExecutionMarker(marker *executionMarker) error {
-	if marker == nil { return fmt.Errorf("vm: nil execution marker") }
+	if marker == nil {
+		return fmt.Errorf("vm: nil execution marker")
+	}
 	switch marker.kind {
 	case markerRepeat:
-		if marker.remaining <= 0 { return fmt.Errorf("vm: repeat marker has invalid remaining count %d", marker.remaining) }
+		if marker.remaining <= 0 {
+			return fmt.Errorf("vm: repeat marker has invalid remaining count %d", marker.remaining)
+		}
 	case markerLoop, markerStopped:
 	default:
 		return fmt.Errorf("vm: unknown execution marker %d", marker.kind)
@@ -79,13 +93,19 @@ func validateExecutionMarker(marker *executionMarker) error {
 }
 
 func (s *ExecutionStack) pushProcedureScope(marker *executionMarker) error {
-	if s == nil { return fmt.Errorf("vm: nil execution stack") }
-	if err := validateExecutionMarker(marker); err != nil { return err }
+	if s == nil {
+		return fmt.Errorf("vm: nil execution stack")
+	}
+	if err := validateExecutionMarker(marker); err != nil {
+		return err
+	}
 	// Reserve the complete scope before mutation, then store the marker
 	// below the reversed procedure body for normal LIFO execution.
 	children := marker.procedure.Children
 	required := len(children) + 1
-	if required > s.limit-s.Len() { return ErrStackOverflow }
+	if required > s.limit-s.Len() {
+		return ErrStackOverflow
+	}
 	start := len(s.values)
 	s.values = append(s.values, make([]object.Object, required)...)
 	// The execution stack owns the control metadata from scheduling time.
@@ -102,8 +122,10 @@ func (s *ExecutionStack) pushProcedureScope(marker *executionMarker) error {
 // hasMarker reports whether a control scope of kind is active without
 // changing pending execution work.
 func (s *ExecutionStack) hasMarker(kind executionMarkerKind) bool {
-	if s == nil { return false }
-	for n := len(s.values)-1; n >= 0; n-- {
+	if s == nil {
+		return false
+	}
+	for n := len(s.values) - 1; n >= 0; n-- {
 		marker, ok := s.values[n].Value.(*executionMarker)
 		if s.values[n].Kind == object.InvalidKind && ok && marker != nil && marker.kind == kind {
 			return true
@@ -115,13 +137,21 @@ func (s *ExecutionStack) hasMarker(kind executionMarkerKind) bool {
 // removeNearestMarker discards pending work through the nearest marker whose
 // kind is in kinds. The removed backing slots are cleared before truncation.
 func (s *ExecutionStack) removeNearestMarker(kinds ...executionMarkerKind) (executionMarkerKind, bool) {
-	if s == nil { return 0, false }
-	for n := len(s.values)-1; n >= 0; n-- {
+	if s == nil {
+		return 0, false
+	}
+	for n := len(s.values) - 1; n >= 0; n-- {
 		marker, ok := s.values[n].Value.(*executionMarker)
-		if s.values[n].Kind != object.InvalidKind || !ok || marker == nil { continue }
+		if s.values[n].Kind != object.InvalidKind || !ok || marker == nil {
+			continue
+		}
 		for _, kind := range kinds {
-			if marker.kind != kind { continue }
-			for j := n; j < len(s.values); j++ { s.values[j] = object.Object{} }
+			if marker.kind != kind {
+				continue
+			}
+			for j := n; j < len(s.values); j++ {
+				s.values[j] = object.Object{}
+			}
 			s.values = s.values[:n]
 			return kind, true
 		}
@@ -136,8 +166,12 @@ func (s *ExecutionStack) removeThroughMarker(kind executionMarkerKind) bool {
 }
 
 func pushExecutionObjects(stack *ExecutionStack, values []object.Object) error {
-	if stack == nil { return fmt.Errorf("vm: nil execution stack") }
-	if len(values) > stack.limit-stack.Len() { return ErrStackOverflow }
+	if stack == nil {
+		return fmt.Errorf("vm: nil execution stack")
+	}
+	if len(values) > stack.limit-stack.Len() {
+		return ErrStackOverflow
+	}
 	// Capacity is checked for the complete batch before changing the stack.
 	// Append in reverse so source order is preserved when the stack is popped.
 	start := len(stack.values)
@@ -148,7 +182,6 @@ func pushExecutionObjects(stack *ExecutionStack, values []object.Object) error {
 	return nil
 }
 
-
 // scheduleObject schedules an object for execution. Procedures and executable
 // arrays expand onto the execution stack; other objects are dispatched normally.
 func scheduleObject(stack *ExecutionStack, value object.Object) error {
@@ -156,11 +189,17 @@ func scheduleObject(stack *ExecutionStack, value object.Object) error {
 	case object.ProcedureKind:
 		return pushExecutionObjects(stack, value.Children)
 	case object.ArrayKind:
-		if !value.Executable { return stack.Push(normalizeRuntimeObject(value)) }
-		if value.Children != nil || value.Value == nil { return pushExecutionObjects(stack, value.Children) }
+		if !value.Executable {
+			return stack.Push(normalizeRuntimeObject(value))
+		}
+		if value.Children != nil || value.Value == nil {
+			return pushExecutionObjects(stack, value.Children)
+		}
 		if array, ok := value.Value.(*object.Array); ok && array != nil {
 			values, err := array.ExecutableValues()
-			if err != nil { return err }
+			if err != nil {
+				return err
+			}
 			return pushExecutionObjects(stack, values)
 		}
 		return fmt.Errorf("vm: executable array has no valid contents")
@@ -171,30 +210,42 @@ func scheduleObject(stack *ExecutionStack, value object.Object) error {
 
 // Interpreter combines an execution context with a registry of built-in operators.
 type Interpreter struct {
-	Context *ExecutionContext
-	Operators *OperatorRegistry
-	ExecutionStack *ExecutionStack
-	executionGuard *executionGuard
+	Context         *ExecutionContext
+	Operators       *OperatorRegistry
+	ExecutionStack  *ExecutionStack
+	executionGuard  *executionGuard
 	contextIdentity *executionContextIdentity
 }
 
 // NewInterpreter constructs an interpreter with bounded operand, dictionary,
 // and execution stacks. The supplied operator registry is used as-is.
 func NewInterpreter(context *ExecutionContext, operators *OperatorRegistry, executionLimit int) (*Interpreter, error) {
-	if context == nil { return nil, fmt.Errorf("vm: nil execution context") }
-	if context.OperandStack == nil { return nil, fmt.Errorf("vm: nil operand stack") }
-	if context.DictionaryStack == nil { return nil, fmt.Errorf("vm: nil dictionary stack") }
+	if context == nil {
+		return nil, fmt.Errorf("vm: nil execution context")
+	}
+	if context.OperandStack == nil {
+		return nil, fmt.Errorf("vm: nil operand stack")
+	}
+	if context.DictionaryStack == nil {
+		return nil, fmt.Errorf("vm: nil dictionary stack")
+	}
 	if err := context.DictionaryStack.validateEntries(); err != nil {
 		return nil, fmt.Errorf("vm: invalid dictionary stack: %w", err)
 	}
 	if _, err := context.permanentDictionaryDepth(); err != nil {
 		return nil, fmt.Errorf("vm: invalid permanent dictionary state: %w", err)
 	}
-	if operators == nil { return nil, fmt.Errorf("vm: nil operator registry") }
+	if operators == nil {
+		return nil, fmt.Errorf("vm: nil operator registry")
+	}
 	stack, err := NewExecutionStack(executionLimit)
-	if err != nil { return nil, err }
+	if err != nil {
+		return nil, err
+	}
 	if context.DictionaryStack.Len() == 0 && context.DictionaryStack.limit >= 2 {
-		if err := context.InitializeDictionaries(operators); err != nil { return nil, err }
+		if err := context.InitializeDictionaries(operators); err != nil {
+			return nil, err
+		}
 	}
 	return &Interpreter{Context: context, Operators: operators, ExecutionStack: stack, executionGuard: context.executionGuard, contextIdentity: context.identity}, nil
 }
@@ -208,7 +259,9 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 	if i == nil || i.Context == nil || i.Operators == nil || i.ExecutionStack == nil {
 		return fmt.Errorf("vm: incomplete interpreter")
 	}
-	if program == nil { return fmt.Errorf("vm: nil object program") }
+	if program == nil {
+		return fmt.Errorf("vm: nil object program")
+	}
 	context := i.Context
 	operatorRegistry := i.Operators
 	executionStack := i.ExecutionStack
@@ -235,8 +288,12 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 	// Read mutable stack pointers only after acquiring the shared guard. A
 	// competing Execute must not inspect them while an active callback changes
 	// the context's stack fields.
-	if context.OperandStack == nil { return fmt.Errorf("vm: nil operand stack") }
-	if context.DictionaryStack == nil { return fmt.Errorf("vm: nil dictionary stack") }
+	if context.OperandStack == nil {
+		return fmt.Errorf("vm: nil operand stack")
+	}
+	if context.DictionaryStack == nil {
+		return fmt.Errorf("vm: nil dictionary stack")
+	}
 	if err := context.DictionaryStack.validateEntries(); err != nil {
 		return fmt.Errorf("vm: invalid dictionary stack: %w", err)
 	}
@@ -246,7 +303,9 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 	if context.ExecutionStack == i.ExecutionStack {
 		return fmt.Errorf("vm: interpreter execution stack is already attached to context")
 	}
-	if executionStack.Len() != 0 { return fmt.Errorf("vm: execution stack is not empty") }
+	if executionStack.Len() != 0 {
+		return fmt.Errorf("vm: execution stack is not empty")
+	}
 	operandStack := context.OperandStack
 	dictionaryStack := context.DictionaryStack
 	defer executionStack.Clear()
@@ -333,7 +392,9 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 			executeErr = fmt.Errorf("vm: operator replaced an execution context stack")
 		}
 		if executeErr != nil || panicking {
-			for n := range dictionaryStack.values { dictionaryStack.values[n] = nil }
+			for n := range dictionaryStack.values {
+				dictionaryStack.values[n] = nil
+			}
 			dictionaryStack.values = append(dictionaryStack.values[:0], dictionariesAtEntry...)
 		}
 		if panicking {
@@ -402,21 +463,33 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 			return fmt.Errorf("vm: operator replaced an execution context stack")
 		}
 		current, err := executionStack.Pop()
-		if err != nil { return err }
+		if err != nil {
+			return err
+		}
 		if current.Kind == object.InvalidKind {
 			if marker, ok := current.Value.(*executionMarker); ok {
-				if err := validateExecutionMarker(marker); err != nil { return err }
-				if err := context.Tick(); err != nil { return err }
+				if err := validateExecutionMarker(marker); err != nil {
+					return err
+				}
+				if err := context.Tick(); err != nil {
+					return err
+				}
 				switch marker.kind {
 				case markerRepeat:
 					if marker.remaining > 1 {
 						marker.remaining--
-						if err := executionStack.pushProcedureScope(marker); err != nil { return err }
+						if err := executionStack.pushProcedureScope(marker); err != nil {
+							return err
+						}
 					}
 				case markerLoop:
-					if err := executionStack.pushProcedureScope(marker); err != nil { return err }
+					if err := executionStack.pushProcedureScope(marker); err != nil {
+						return err
+					}
 				case markerStopped:
-					if err := context.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: false}); err != nil { return err }
+					if err := context.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: false}); err != nil {
+						return err
+					}
 				default:
 					return fmt.Errorf("vm: unknown execution marker %d", marker.kind)
 				}
@@ -425,50 +498,78 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		}
 		if current.Kind == object.OperatorKind {
 			name, ok := current.Value.(string)
-			if !ok { return fmt.Errorf("vm: operator object has malformed payload %T", current.Value) }
-			if err := executeOperator(name); err != nil { return err }
+			if !ok {
+				return fmt.Errorf("vm: operator object has malformed payload %T", current.Value)
+			}
+			if err := executeOperator(name); err != nil {
+				return err
+			}
 			continue
 		}
 		if current.Kind == object.NameKind && current.Executable {
 			name, ok := current.Value.(string)
-			if !ok { return fmt.Errorf("vm: executable name has malformed payload %T", current.Value) }
+			if !ok {
+				return fmt.Errorf("vm: executable name has malformed payload %T", current.Value)
+			}
 			key := object.Object{Kind: object.LiteralNameKind, Value: name}
 			resolved, found, err := context.DictionaryStack.Lookup(key)
-			if err != nil { return err }
+			if err != nil {
+				return err
+			}
 			// Dictionary definitions take precedence over built-ins, matching
 			// PostScript's dictionary-based dynamic name lookup.
 			if found {
 				if resolved.Kind == object.OperatorKind {
 					operatorName, ok := resolved.Value.(string)
-					if !ok { return fmt.Errorf("vm: malformed operator object payload %T", resolved.Value) }
-					if err := executeOperator(operatorName); err != nil { return err }
+					if !ok {
+						return fmt.Errorf("vm: malformed operator object payload %T", resolved.Value)
+					}
+					if err := executeOperator(operatorName); err != nil {
+						return err
+					}
 					continue
 				}
-				if err := context.Tick(); err != nil { return err }
-				if err := scheduleObject(executionStack, resolved); err != nil { return err }
+				if err := context.Tick(); err != nil {
+					return err
+				}
+				if err := scheduleObject(executionStack, resolved); err != nil {
+					return err
+				}
 				continue
 			}
 			if operatorRegistry.Has(name) {
-				if err := executeOperator(name); err != nil { return err }
+				if err := executeOperator(name); err != nil {
+					return err
+				}
 				continue
 			}
 			return fmt.Errorf("%w: %s", ErrUndefinedName, name)
 		}
-		if err := context.Tick(); err != nil { return err }
+		if err := context.Tick(); err != nil {
+			return err
+		}
 		if current.Kind == object.ArrayKind && current.Executable {
-			if err := scheduleObject(executionStack, current); err != nil { return err }
+			if err := scheduleObject(executionStack, current); err != nil {
+				return err
+			}
 			continue
 		}
 		// Procedure syntax constructs an executable procedure object; it does
 		// not invoke it. Invocation is explicit via exec or a resolved name.
-		if err := context.OperandStack.Push(normalizeRuntimeObject(current)); err != nil { return err }
+		if err := context.OperandStack.Push(normalizeRuntimeObject(current)); err != nil {
+			return err
+		}
 	}
 	return nil
 }
 
 // Clear discards all pending execution objects and releases their references.
 func (s *ExecutionStack) Clear() {
-	if s == nil { return }
-	for n := range s.values { s.values[n] = object.Object{} }
+	if s == nil {
+		return
+	}
+	for n := range s.values {
+		s.values[n] = object.Object{}
+	}
 	s.values = s.values[:0]
 }

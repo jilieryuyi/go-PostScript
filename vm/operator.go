@@ -377,7 +377,6 @@ func NewStandardOperatorRegistryWithError() (*OperatorRegistry, error) {
 	return registry, nil
 }
 
-
 // NewStandardOperatorRegistry creates the core operator set. The checked
 // constructor is used internally so invalid built-in definitions cannot be
 // silently ignored. A failure indicates a programming error in this fixed set.
@@ -391,18 +390,26 @@ func NewStandardOperatorRegistry() *OperatorRegistry {
 
 func operatorDup(context *ExecutionContext) error {
 	value, err := context.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	return context.OperandStack.Push(value)
 }
 
 func operatorExch(context *ExecutionContext) error {
 	top, err := context.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	below, err := context.OperandStack.Peek(1)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	_, _ = context.OperandStack.Pop()
 	_, _ = context.OperandStack.Pop()
-	if err := context.OperandStack.Push(top); err != nil { return err }
+	if err := context.OperandStack.Push(top); err != nil {
+		return err
+	}
 	return context.OperandStack.Push(below)
 }
 
@@ -571,20 +578,30 @@ func binaryNumeric(context *ExecutionContext, operation string, integerResult bo
 		return fmt.Errorf("vm: %s requires an available execution context and operand stack", operation)
 	}
 	right, err := context.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	left, err := context.OperandStack.Peek(1)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 
 	if integerResult && left.Kind == object.IntegerKind && right.Kind == object.IntegerKind {
 		l, lok := left.Value.(int64)
 		r, rok := right.Value.(int64)
-		if !lok || !rok { return fmt.Errorf("vm: malformed integer operand") }
+		if !lok || !rok {
+			return fmt.Errorf("vm: malformed integer operand")
+		}
 		a, b, result := big.NewInt(l), big.NewInt(r), new(big.Int)
 		switch operation {
-		case "add": result.Add(a, b)
-		case "sub": result.Sub(a, b)
-		case "mul": result.Mul(a, b)
-		default: return fmt.Errorf("vm: unsupported integer operation %q", operation)
+		case "add":
+			result.Add(a, b)
+		case "sub":
+			result.Sub(a, b)
+		case "mul":
+			result.Mul(a, b)
+		default:
+			return fmt.Errorf("vm: unsupported integer operation %q", operation)
 		}
 		_, _ = context.OperandStack.Pop()
 		_, _ = context.OperandStack.Pop()
@@ -597,18 +614,28 @@ func binaryNumeric(context *ExecutionContext, operation string, integerResult bo
 
 	l, lok := numeric(left)
 	r, rok := numeric(right)
-	if !lok || !rok { return fmt.Errorf("vm: numeric operator requires integer or real operands") }
+	if !lok || !rok {
+		return fmt.Errorf("vm: numeric operator requires integer or real operands")
+	}
 	var result float64
 	switch operation {
-	case "add": result = l + r
-	case "sub": result = l - r
-	case "mul": result = l * r
+	case "add":
+		result = l + r
+	case "sub":
+		result = l - r
+	case "mul":
+		result = l * r
 	case "div":
-		if r == 0 { return fmt.Errorf("vm: division by zero") }
+		if r == 0 {
+			return fmt.Errorf("vm: division by zero")
+		}
 		result = l / r
-	default: return fmt.Errorf("vm: unsupported numeric operation %q", operation)
+	default:
+		return fmt.Errorf("vm: unsupported numeric operation %q", operation)
 	}
-	if math.IsInf(result, 0) || math.IsNaN(result) { return fmt.Errorf("vm: numeric result is not finite") }
+	if math.IsInf(result, 0) || math.IsNaN(result) {
+		return fmt.Errorf("vm: numeric result is not finite")
+	}
 	_, _ = context.OperandStack.Pop()
 	_, _ = context.OperandStack.Pop()
 	return context.OperandStack.Push(object.Object{Kind: object.RealKind, Value: result})
@@ -622,13 +649,18 @@ func operatorDiv(c *ExecutionContext) error {
 		return fmt.Errorf("vm: div requires an available execution context and operand stack")
 	}
 	right, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	r, ok := numeric(right)
-	if !ok { return fmt.Errorf("vm: div requires integer or real operands") }
-	if r == 0 { return fmt.Errorf("vm: division by zero") }
+	if !ok {
+		return fmt.Errorf("vm: div requires integer or real operands")
+	}
+	if r == 0 {
+		return fmt.Errorf("vm: division by zero")
+	}
 	return binaryNumeric(c, "div", false)
 }
-
 
 // operatorDict creates a dictionary with the requested maximum entry count.
 func operatorDict(c *ExecutionContext) error {
@@ -636,13 +668,17 @@ func operatorDict(c *ExecutionContext) error {
 		return fmt.Errorf("vm: dict requires an available execution context and operand stack")
 	}
 	size, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	n, ok := size.Value.(int64)
 	if size.Kind != object.IntegerKind || !ok || n < 0 || n > int64(^uint(0)>>1) {
 		return fmt.Errorf("vm: dict requires a non-negative integer capacity")
 	}
 	dictionary, err := object.NewDictionary(int(n))
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	_, _ = c.OperandStack.Pop()
 	return c.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: dictionary})
 }
@@ -656,16 +692,26 @@ func operatorDef(c *ExecutionContext) error {
 		return err
 	}
 	value, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	name, err := c.OperandStack.Peek(1)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	if name.Kind != object.LiteralNameKind {
 		return fmt.Errorf("vm: def requires a literal name key")
 	}
-	if _, ok := name.Value.(string); !ok { return fmt.Errorf("vm: def name has malformed payload %T", name.Value) }
+	if _, ok := name.Value.(string); !ok {
+		return fmt.Errorf("vm: def name has malformed payload %T", name.Value)
+	}
 	dictionary, err := c.DictionaryStack.Current()
-	if err != nil { return err }
-	if err := dictionary.Put(name, value); err != nil { return err }
+	if err != nil {
+		return err
+	}
+	if err := dictionary.Put(name, value); err != nil {
+		return err
+	}
 	_, _ = c.OperandStack.Pop()
 	_, _ = c.OperandStack.Pop()
 	return nil
@@ -680,14 +726,22 @@ func operatorBegin(c *ExecutionContext) error {
 		return err
 	}
 	value, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
-	if value.Kind != object.DictionaryKind { return fmt.Errorf("vm: begin requires a dictionary") }
+	if err != nil {
+		return err
+	}
+	if value.Kind != object.DictionaryKind {
+		return fmt.Errorf("vm: begin requires a dictionary")
+	}
 	dictionary, ok := value.Value.(*object.Dictionary)
-	if !ok || dictionary == nil { return fmt.Errorf("vm: begin received malformed dictionary object") }
+	if !ok || dictionary == nil {
+		return fmt.Errorf("vm: begin received malformed dictionary object")
+	}
 	if access := dictionary.Access(); access == object.ExecuteOnly || access == object.NoAccess {
 		return fmt.Errorf("vm: begin requires a readable dictionary")
 	}
-	if err := c.DictionaryStack.Push(dictionary); err != nil { return err }
+	if err := c.DictionaryStack.Push(dictionary); err != nil {
+		return err
+	}
 	_, _ = c.OperandStack.Pop()
 	return nil
 }
@@ -739,7 +793,9 @@ func operatorCurrentDict(c *ExecutionContext) error {
 		return err
 	}
 	dictionary, err := c.DictionaryStack.Current()
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	return c.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: dictionary})
 }
 
@@ -767,7 +823,6 @@ func operatorLoad(c *ExecutionContext) error {
 	return c.OperandStack.Push(normalizeRuntimeObject(value))
 }
 
-
 // operatorStore replaces the nearest existing definition, or defines in the
 // current dictionary when the key is not present in the dictionary stack.
 func operatorStore(c *ExecutionContext) error {
@@ -778,16 +833,26 @@ func operatorStore(c *ExecutionContext) error {
 		return err
 	}
 	value, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	key, err := c.OperandStack.Peek(1)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	dictionary, found, err := c.DictionaryStack.Find(key)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	if !found {
 		dictionary, err = c.DictionaryStack.Current()
-		if err != nil { return err }
+		if err != nil {
+			return err
+		}
 	}
-	if err := dictionary.Put(key, value); err != nil { return err }
+	if err := dictionary.Put(key, value); err != nil {
+		return err
+	}
 	_, _ = c.OperandStack.Pop()
 	_, _ = c.OperandStack.Pop()
 	return nil
@@ -822,7 +887,6 @@ func operatorWhere(c *ExecutionContext) error {
 	return c.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: true})
 }
 
-
 // operatorSystemDict pushes the interpreter's system dictionary.
 func operatorSystemDict(c *ExecutionContext) error {
 	if c == nil || c.OperandStack == nil {
@@ -845,35 +909,54 @@ func operatorUserDict(c *ExecutionContext) error {
 	return c.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: c.UserDictionary})
 }
 
-
 // operatorExec schedules an operand object for execution. It consumes the
 // operand only after the execution stack has accepted the scheduled work.
 func operatorExec(c *ExecutionContext) error {
-	if c.ExecutionStack == nil { return fmt.Errorf("vm: exec requires an active interpreter") }
+	if c.ExecutionStack == nil {
+		return fmt.Errorf("vm: exec requires an active interpreter")
+	}
 	value, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	if value.Kind == object.StringKind {
 		source, err := executableStringBytes(value, "exec")
-		if err != nil { return err }
+		if err != nil {
+			return err
+		}
 		parsed, err := parser.ParseSource(source)
-		if err != nil { return fmt.Errorf("vm: exec string parse: %w", err) }
+		if err != nil {
+			return fmt.Errorf("vm: exec string parse: %w", err)
+		}
 		program, err := object.Convert(parsed)
-		if err != nil { return fmt.Errorf("vm: exec string conversion: %w", err) }
-		if len(program.Objects) > c.ExecutionStack.limit-c.ExecutionStack.Len() { return ErrStackOverflow }
-		if err := pushExecutionObjects(c.ExecutionStack, program.Objects); err != nil { return err }
+		if err != nil {
+			return fmt.Errorf("vm: exec string conversion: %w", err)
+		}
+		if len(program.Objects) > c.ExecutionStack.limit-c.ExecutionStack.Len() {
+			return ErrStackOverflow
+		}
+		if err := pushExecutionObjects(c.ExecutionStack, program.Objects); err != nil {
+			return err
+		}
 		_, _ = c.OperandStack.Pop()
 		return nil
 	}
-	if err := scheduleObject(c.ExecutionStack, value); err != nil { return err }
+	if err := scheduleObject(c.ExecutionStack, value); err != nil {
+		return err
+	}
 	_, _ = c.OperandStack.Pop()
 	return nil
 }
 
 func executableStringBytes(value object.Object, operator string) ([]byte, error) {
-	if value.Kind != object.StringKind { return nil, fmt.Errorf("vm: %s requires a string", operator) }
+	if value.Kind != object.StringKind {
+		return nil, fmt.Errorf("vm: %s requires a string", operator)
+	}
 	switch str := value.Value.(type) {
 	case *object.String:
-		if str == nil { return nil, fmt.Errorf("vm: %s has nil string payload", operator) }
+		if str == nil {
+			return nil, fmt.Errorf("vm: %s has nil string payload", operator)
+		}
 		return str.ExecutableBytes()
 	case string:
 		return []byte(str), nil
@@ -887,61 +970,141 @@ func formatCVSObject(value object.Object) (string, error) {
 	case object.NullKind:
 		return "null", nil
 	case object.IntegerKind:
-		n, ok := value.Value.(int64); if !ok { return "", fmt.Errorf("vm: cvs has malformed integer payload %T", value.Value) }
-		return strconv.FormatInt(n,10), nil
+		n, ok := value.Value.(int64)
+		if !ok {
+			return "", fmt.Errorf("vm: cvs has malformed integer payload %T", value.Value)
+		}
+		return strconv.FormatInt(n, 10), nil
 	case object.RealKind:
-		n, ok := value.Value.(float64); if !ok { return "", fmt.Errorf("vm: cvs has malformed real payload %T", value.Value) }
-		if math.IsNaN(n) { return "NaN",nil }; if math.IsInf(n,1) { return "Infinity",nil }; if math.IsInf(n,-1) { return "-Infinity",nil }
-		return strconv.FormatFloat(n,'g',-1,64),nil
+		n, ok := value.Value.(float64)
+		if !ok {
+			return "", fmt.Errorf("vm: cvs has malformed real payload %T", value.Value)
+		}
+		if math.IsNaN(n) {
+			return "NaN", nil
+		}
+		if math.IsInf(n, 1) {
+			return "Infinity", nil
+		}
+		if math.IsInf(n, -1) {
+			return "-Infinity", nil
+		}
+		return strconv.FormatFloat(n, 'g', -1, 64), nil
 	case object.BooleanKind:
-		n, ok := value.Value.(bool); if !ok { return "", fmt.Errorf("vm: cvs has malformed boolean payload %T", value.Value) }
-		return strconv.FormatBool(n),nil
+		n, ok := value.Value.(bool)
+		if !ok {
+			return "", fmt.Errorf("vm: cvs has malformed boolean payload %T", value.Value)
+		}
+		return strconv.FormatBool(n), nil
 	case object.NameKind, object.ImmediateNameKind:
-		n, ok := value.Value.(string); if !ok { return "", fmt.Errorf("vm: cvs has malformed name payload %T", value.Value) }
-		return n,nil
+		n, ok := value.Value.(string)
+		if !ok {
+			return "", fmt.Errorf("vm: cvs has malformed name payload %T", value.Value)
+		}
+		return n, nil
 	case object.LiteralNameKind:
-		n, ok := value.Value.(string); if !ok { return "", fmt.Errorf("vm: cvs has malformed literal-name payload %T", value.Value) }
-		return "/"+n,nil
+		n, ok := value.Value.(string)
+		if !ok {
+			return "", fmt.Errorf("vm: cvs has malformed literal-name payload %T", value.Value)
+		}
+		return "/" + n, nil
 	case object.StringKind:
-		return stringOperand(value,"cvs")
+		return stringOperand(value, "cvs")
 	default:
-		return "", fmt.Errorf("vm: cvs does not support object kind %s",value.Kind)
+		return "", fmt.Errorf("vm: cvs does not support object kind %s", value.Kind)
 	}
 }
 
-func writeStringBuffer(buffer *object.String, text string, operator string) (*object.String,error) {
-	if buffer == nil { return nil,fmt.Errorf("vm: %s has nil string buffer",operator) }
-	if buffer.Access()!=object.ReadWrite { return nil,fmt.Errorf("vm: %s requires a writable string buffer",operator) }
-	if len(text)>buffer.Len() { return nil,fmt.Errorf("vm: %s buffer too small: need %d bytes, have %d",operator,len(text),buffer.Len()) }
-	for n:=0;n<len(text);n++ { if err:=buffer.Put(n,text[n]);err!=nil{return nil,err} }
-	return buffer.Slice(0,len(text))
+func writeStringBuffer(buffer *object.String, text string, operator string) (*object.String, error) {
+	if buffer == nil {
+		return nil, fmt.Errorf("vm: %s has nil string buffer", operator)
+	}
+	if buffer.Access() != object.ReadWrite {
+		return nil, fmt.Errorf("vm: %s requires a writable string buffer", operator)
+	}
+	if len(text) > buffer.Len() {
+		return nil, fmt.Errorf("vm: %s buffer too small: need %d bytes, have %d", operator, len(text), buffer.Len())
+	}
+	for n := 0; n < len(text); n++ {
+		if err := buffer.Put(n, text[n]); err != nil {
+			return nil, err
+		}
+	}
+	return buffer.Slice(0, len(text))
 }
 
 func operatorCVS(c *ExecutionContext) error {
-	bufferValue,err:=c.OperandStack.Peek(0); if err!=nil{return err}
-	objectValue,err:=c.OperandStack.Peek(1); if err!=nil{return err}
-	if bufferValue.Kind!=object.StringKind { return fmt.Errorf("vm: cvs requires a string buffer") }
-	buffer,ok:=bufferValue.Value.(*object.String); if !ok||buffer==nil { return fmt.Errorf("vm: cvs requires a runtime string buffer") }
-	text,err:=formatCVSObject(objectValue); if err!=nil{return err}
-	result,err:=writeStringBuffer(buffer,text,"cvs"); if err!=nil{return err}
-	_,_=c.OperandStack.Pop(); _,_=c.OperandStack.Pop()
-	return c.OperandStack.Push(object.Object{Kind:object.StringKind,Value:result})
+	bufferValue, err := c.OperandStack.Peek(0)
+	if err != nil {
+		return err
+	}
+	objectValue, err := c.OperandStack.Peek(1)
+	if err != nil {
+		return err
+	}
+	if bufferValue.Kind != object.StringKind {
+		return fmt.Errorf("vm: cvs requires a string buffer")
+	}
+	buffer, ok := bufferValue.Value.(*object.String)
+	if !ok || buffer == nil {
+		return fmt.Errorf("vm: cvs requires a runtime string buffer")
+	}
+	text, err := formatCVSObject(objectValue)
+	if err != nil {
+		return err
+	}
+	result, err := writeStringBuffer(buffer, text, "cvs")
+	if err != nil {
+		return err
+	}
+	_, _ = c.OperandStack.Pop()
+	_, _ = c.OperandStack.Pop()
+	return c.OperandStack.Push(object.Object{Kind: object.StringKind, Value: result})
 }
 
 func operatorCVRS(c *ExecutionContext) error {
-	bufferValue,err:=c.OperandStack.Peek(0); if err!=nil{return err}
-	radixValue,err:=c.OperandStack.Peek(1); if err!=nil{return err}
-	numberValue,err:=c.OperandStack.Peek(2); if err!=nil{return err}
-	if bufferValue.Kind!=object.StringKind { return fmt.Errorf("vm: cvrs requires a string buffer") }
-	buffer,ok:=bufferValue.Value.(*object.String); if !ok||buffer==nil { return fmt.Errorf("vm: cvrs requires a runtime string buffer") }
-	radix,err:=integerOperand(radixValue,"cvrs"); if err!=nil{return err}
-	if radix<2||radix>36 { return fmt.Errorf("vm: cvrs radix %d outside [2,36]",radix) }
-	if numberValue.Kind!=object.IntegerKind { return fmt.Errorf("vm: cvrs currently requires an integer number") }
-	number,err:=integerOperand(numberValue,"cvrs"); if err!=nil{return err}
-	text:=strconv.FormatInt(number,int(radix))
-	result,err:=writeStringBuffer(buffer,text,"cvrs"); if err!=nil{return err}
-	_,_=c.OperandStack.Pop(); _,_=c.OperandStack.Pop(); _,_=c.OperandStack.Pop()
-	return c.OperandStack.Push(object.Object{Kind:object.StringKind,Value:result})
+	bufferValue, err := c.OperandStack.Peek(0)
+	if err != nil {
+		return err
+	}
+	radixValue, err := c.OperandStack.Peek(1)
+	if err != nil {
+		return err
+	}
+	numberValue, err := c.OperandStack.Peek(2)
+	if err != nil {
+		return err
+	}
+	if bufferValue.Kind != object.StringKind {
+		return fmt.Errorf("vm: cvrs requires a string buffer")
+	}
+	buffer, ok := bufferValue.Value.(*object.String)
+	if !ok || buffer == nil {
+		return fmt.Errorf("vm: cvrs requires a runtime string buffer")
+	}
+	radix, err := integerOperand(radixValue, "cvrs")
+	if err != nil {
+		return err
+	}
+	if radix < 2 || radix > 36 {
+		return fmt.Errorf("vm: cvrs radix %d outside [2,36]", radix)
+	}
+	if numberValue.Kind != object.IntegerKind {
+		return fmt.Errorf("vm: cvrs currently requires an integer number")
+	}
+	number, err := integerOperand(numberValue, "cvrs")
+	if err != nil {
+		return err
+	}
+	text := strconv.FormatInt(number, int(radix))
+	result, err := writeStringBuffer(buffer, text, "cvrs")
+	if err != nil {
+		return err
+	}
+	_, _ = c.OperandStack.Pop()
+	_, _ = c.OperandStack.Pop()
+	_, _ = c.OperandStack.Pop()
+	return c.OperandStack.Push(object.Object{Kind: object.StringKind, Value: result})
 }
 
 // bindChildren returns a bound copy of a composite object's children. Only
@@ -952,22 +1115,34 @@ func bindChildren(c *ExecutionContext, children []object.Object) ([]object.Objec
 		child := bound[n]
 		switch child.Kind {
 		case object.NameKind:
-			if !child.Executable { continue }
+			if !child.Executable {
+				continue
+			}
 			name, ok := child.Value.(string)
-			if !ok { return nil, fmt.Errorf("vm: bind encountered malformed executable name %T", child.Value) }
+			if !ok {
+				return nil, fmt.Errorf("vm: bind encountered malformed executable name %T", child.Value)
+			}
 			key := object.Object{Kind: object.LiteralNameKind, Value: name}
 			resolved, found, err := c.DictionaryStack.Lookup(key)
-			if err != nil { return nil, err }
-			if found && resolved.Kind == object.OperatorKind { bound[n] = resolved }
+			if err != nil {
+				return nil, err
+			}
+			if found && resolved.Kind == object.OperatorKind {
+				bound[n] = resolved
+			}
 		case object.ProcedureKind:
 			nested, err := bindChildren(c, child.Children)
-			if err != nil { return nil, err }
+			if err != nil {
+				return nil, err
+			}
 			child.Children = nested
 			bound[n] = child
 		case object.ArrayKind:
 			if child.Executable {
 				nested, err := bindChildren(c, child.Children)
-				if err != nil { return nil, err }
+				if err != nil {
+					return nil, err
+				}
 				child.Children = nested
 				bound[n] = child
 			}
@@ -980,66 +1155,109 @@ func bindChildren(c *ExecutionContext, children []object.Object) ([]object.Objec
 // nested procedures, while leaving literal and non-operator names untouched.
 func operatorBind(c *ExecutionContext) error {
 	procedure, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	if procedure.Kind != object.ProcedureKind {
 		return fmt.Errorf("vm: bind requires a procedure")
 	}
 	bound, err := bindChildren(c, procedure.Children)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	procedure.Children = bound
 	_, _ = c.OperandStack.Pop()
 	return c.OperandStack.Push(procedure)
 }
 
-
 // requireProcedure validates a procedure operand without consuming it.
 func requireProcedure(value object.Object, operator string) error {
-	if value.Kind != object.ProcedureKind { return fmt.Errorf("vm: %s requires a procedure", operator) }
+	if value.Kind != object.ProcedureKind {
+		return fmt.Errorf("vm: %s requires a procedure", operator)
+	}
 	return nil
 }
 
 func activeExecutionStack(c *ExecutionContext, operator string) (*ExecutionStack, error) {
-	if c.ExecutionStack == nil { return nil, fmt.Errorf("vm: %s requires an active interpreter", operator) }
+	if c.ExecutionStack == nil {
+		return nil, fmt.Errorf("vm: %s requires an active interpreter", operator)
+	}
 	return c.ExecutionStack, nil
 }
 
 // operatorIf executes its procedure when the boolean operand is true.
 func operatorIf(c *ExecutionContext) error {
 	procedure, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	condition, err := c.OperandStack.Peek(1)
-	if err != nil { return err }
-	if err := requireProcedure(procedure, "if"); err != nil { return err }
-	if condition.Kind != object.BooleanKind { return fmt.Errorf("vm: if requires a boolean condition") }
+	if err != nil {
+		return err
+	}
+	if err := requireProcedure(procedure, "if"); err != nil {
+		return err
+	}
+	if condition.Kind != object.BooleanKind {
+		return fmt.Errorf("vm: if requires a boolean condition")
+	}
 	value, ok := condition.Value.(bool)
-	if !ok { return fmt.Errorf("vm: if condition has malformed payload %T", condition.Value) }
+	if !ok {
+		return fmt.Errorf("vm: if condition has malformed payload %T", condition.Value)
+	}
 	stack, err := activeExecutionStack(c, "if")
-	if err != nil { return err }
-	if value && len(procedure.Children) > stack.limit-stack.Len() { return ErrStackOverflow }
+	if err != nil {
+		return err
+	}
+	if value && len(procedure.Children) > stack.limit-stack.Len() {
+		return ErrStackOverflow
+	}
 	_, _ = c.OperandStack.Pop()
 	_, _ = c.OperandStack.Pop()
-	if value { return pushExecutionObjects(stack, procedure.Children) }
+	if value {
+		return pushExecutionObjects(stack, procedure.Children)
+	}
 	return nil
 }
 
 // operatorIfElse executes one of two procedures based on a boolean operand.
 func operatorIfElse(c *ExecutionContext) error {
 	falseProcedure, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	trueProcedure, err := c.OperandStack.Peek(1)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	condition, err := c.OperandStack.Peek(2)
-	if err != nil { return err }
-	if err := requireProcedure(falseProcedure, "ifelse"); err != nil { return err }
-	if err := requireProcedure(trueProcedure, "ifelse"); err != nil { return err }
-	if condition.Kind != object.BooleanKind { return fmt.Errorf("vm: ifelse requires a boolean condition") }
+	if err != nil {
+		return err
+	}
+	if err := requireProcedure(falseProcedure, "ifelse"); err != nil {
+		return err
+	}
+	if err := requireProcedure(trueProcedure, "ifelse"); err != nil {
+		return err
+	}
+	if condition.Kind != object.BooleanKind {
+		return fmt.Errorf("vm: ifelse requires a boolean condition")
+	}
 	value, ok := condition.Value.(bool)
-	if !ok { return fmt.Errorf("vm: ifelse condition has malformed payload %T", condition.Value) }
+	if !ok {
+		return fmt.Errorf("vm: ifelse condition has malformed payload %T", condition.Value)
+	}
 	stack, err := activeExecutionStack(c, "ifelse")
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	selected := falseProcedure
-	if value { selected = trueProcedure }
-	if len(selected.Children) > stack.limit-stack.Len() { return ErrStackOverflow }
+	if value {
+		selected = trueProcedure
+	}
+	if len(selected.Children) > stack.limit-stack.Len() {
+		return ErrStackOverflow
+	}
 	_, _ = c.OperandStack.Pop()
 	_, _ = c.OperandStack.Pop()
 	_, _ = c.OperandStack.Pop()
@@ -1049,29 +1267,51 @@ func operatorIfElse(c *ExecutionContext) error {
 // operatorRepeat schedules a procedure a fixed number of times.
 func operatorRepeat(c *ExecutionContext) error {
 	procedure, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	count, err := c.OperandStack.Peek(1)
-	if err != nil { return err }
-	if err := requireProcedure(procedure, "repeat"); err != nil { return err }
+	if err != nil {
+		return err
+	}
+	if err := requireProcedure(procedure, "repeat"); err != nil {
+		return err
+	}
 	n, ok := count.Value.(int64)
-	if count.Kind != object.IntegerKind || !ok || n < 0 { return fmt.Errorf("vm: repeat requires a non-negative integer count") }
+	if count.Kind != object.IntegerKind || !ok || n < 0 {
+		return fmt.Errorf("vm: repeat requires a non-negative integer count")
+	}
 	stack, err := activeExecutionStack(c, "repeat")
-	if err != nil { return err }
-	if n > 0 && len(procedure.Children)+1 > stack.limit-stack.Len() { return ErrStackOverflow }
+	if err != nil {
+		return err
+	}
+	if n > 0 && len(procedure.Children)+1 > stack.limit-stack.Len() {
+		return ErrStackOverflow
+	}
 	_, _ = c.OperandStack.Pop()
 	_, _ = c.OperandStack.Pop()
-	if n == 0 { return nil }
+	if n == 0 {
+		return nil
+	}
 	return stack.pushProcedureScope(&executionMarker{kind: markerRepeat, procedure: procedure, remaining: n})
 }
 
 // operatorLoop schedules a procedure until exit or the execution budget is exhausted.
 func operatorLoop(c *ExecutionContext) error {
 	procedure, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
-	if err := requireProcedure(procedure, "loop"); err != nil { return err }
+	if err != nil {
+		return err
+	}
+	if err := requireProcedure(procedure, "loop"); err != nil {
+		return err
+	}
 	stack, err := activeExecutionStack(c, "loop")
-	if err != nil { return err }
-	if len(procedure.Children)+1 > stack.limit-stack.Len() { return ErrStackOverflow }
+	if err != nil {
+		return err
+	}
+	if len(procedure.Children)+1 > stack.limit-stack.Len() {
+		return ErrStackOverflow
+	}
 	_, _ = c.OperandStack.Pop()
 	return stack.pushProcedureScope(&executionMarker{kind: markerLoop, procedure: procedure})
 }
@@ -1079,7 +1319,9 @@ func operatorLoop(c *ExecutionContext) error {
 // operatorExit discards pending work through the nearest repeat/loop scope.
 func operatorExit(c *ExecutionContext) error {
 	stack, err := activeExecutionStack(c, "exit")
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	if _, removed := stack.removeNearestMarker(markerLoop, markerRepeat); !removed {
 		return fmt.Errorf("vm: exit is not inside a loop")
 	}
@@ -1089,34 +1331,53 @@ func operatorExit(c *ExecutionContext) error {
 // operatorStop exits the nearest stopped scope.
 func operatorStop(c *ExecutionContext) error {
 	stack, err := activeExecutionStack(c, "stop")
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	// Validate the control scope before checking result capacity. Outside a
 	// stopped scope, stop is an invalid control transfer regardless of whether
 	// the operand stack could accept its normal boolean result.
-	if !stack.hasMarker(markerStopped) { return fmt.Errorf("vm: stop is not inside stopped") }
-	if c.OperandStack.Len() >= c.OperandStack.Limit() { return ErrStackOverflow }
-	if !stack.removeThroughMarker(markerStopped) { return fmt.Errorf("vm: stop is not inside stopped") }
+	if !stack.hasMarker(markerStopped) {
+		return fmt.Errorf("vm: stop is not inside stopped")
+	}
+	if c.OperandStack.Len() >= c.OperandStack.Limit() {
+		return ErrStackOverflow
+	}
+	if !stack.removeThroughMarker(markerStopped) {
+		return fmt.Errorf("vm: stop is not inside stopped")
+	}
 	return c.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: true})
 }
 
 // operatorStopped executes a procedure and reports whether stop interrupted it.
 func operatorStopped(c *ExecutionContext) error {
 	procedure, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
-	if err := requireProcedure(procedure, "stopped"); err != nil { return err }
+	if err != nil {
+		return err
+	}
+	if err := requireProcedure(procedure, "stopped"); err != nil {
+		return err
+	}
 	stack, err := activeExecutionStack(c, "stopped")
-	if err != nil { return err }
-	if len(procedure.Children)+1 > stack.limit-stack.Len() { return ErrStackOverflow }
+	if err != nil {
+		return err
+	}
+	if len(procedure.Children)+1 > stack.limit-stack.Len() {
+		return ErrStackOverflow
+	}
 	_, _ = c.OperandStack.Pop()
 	return stack.pushProcedureScope(&executionMarker{kind: markerStopped, procedure: procedure})
 }
 
-
 // runtimeArray returns an array's current contents and its backing representation.
 func runtimeArray(value object.Object) (*object.Array, []object.Object, error) {
-	if value.Kind != object.ArrayKind { return nil, nil, fmt.Errorf("vm: expected array, got %s", value.Kind) }
+	if value.Kind != object.ArrayKind {
+		return nil, nil, fmt.Errorf("vm: expected array, got %s", value.Kind)
+	}
 	if array, ok := value.Value.(*object.Array); ok {
-		if array == nil { return nil, nil, fmt.Errorf("vm: nil array payload") }
+		if array == nil {
+			return nil, nil, fmt.Errorf("vm: nil array payload")
+		}
 		values, err := array.Values()
 		return array, values, err
 	}
@@ -1127,9 +1388,13 @@ func runtimeArray(value object.Object) (*object.Array, []object.Object, error) {
 }
 
 func integerOperand(value object.Object, operator string) (int64, error) {
-	if value.Kind != object.IntegerKind { return 0, fmt.Errorf("vm: %s requires an integer", operator) }
+	if value.Kind != object.IntegerKind {
+		return 0, fmt.Errorf("vm: %s requires an integer", operator)
+	}
 	n, ok := value.Value.(int64)
-	if !ok { return 0, fmt.Errorf("vm: %s has malformed integer payload %T", operator, value.Value) }
+	if !ok {
+		return 0, fmt.Errorf("vm: %s has malformed integer payload %T", operator, value.Value)
+	}
 	return n, nil
 }
 
@@ -1137,20 +1402,28 @@ func arrayLength(value object.Object) (int, error) {
 	switch value.Kind {
 	case object.DictionaryKind:
 		dictionary, ok := value.Value.(*object.Dictionary)
-		if !ok || dictionary == nil { return 0, fmt.Errorf("vm: dictionary has malformed payload %T", value.Value) }
+		if !ok || dictionary == nil {
+			return 0, fmt.Errorf("vm: dictionary has malformed payload %T", value.Value)
+		}
 		return dictionary.Len(), nil
 	case object.ArrayKind:
 		if array, ok := value.Value.(*object.Array); ok {
-			if array == nil { return 0, fmt.Errorf("vm: nil array payload") }
+			if array == nil {
+				return 0, fmt.Errorf("vm: nil array payload")
+			}
 			return array.Len(), nil
 		}
-		if value.Children != nil || value.Value == nil { return len(value.Children), nil }
+		if value.Children != nil || value.Value == nil {
+			return len(value.Children), nil
+		}
 		return 0, fmt.Errorf("vm: array has malformed payload %T", value.Value)
 	case object.ProcedureKind:
 		return len(value.Children), nil
 	case object.StringKind:
 		str, ok := value.Value.(*object.String)
-		if !ok || str == nil { return 0, fmt.Errorf("vm: string has malformed payload %T", value.Value) }
+		if !ok || str == nil {
+			return 0, fmt.Errorf("vm: string has malformed payload %T", value.Value)
+		}
 		return str.Len(), nil
 	default:
 		return 0, fmt.Errorf("vm: length is not defined for %s", value.Kind)
@@ -1159,31 +1432,49 @@ func arrayLength(value object.Object) (int, error) {
 
 func operatorArray(c *ExecutionContext) error {
 	top, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	n, err := integerOperand(top, "array")
-	if err != nil { return err }
-	if n < 0 || uint64(n) > uint64(int(^uint(0)>>1)) { return fmt.Errorf("vm: array length %d is invalid", n) }
+	if err != nil {
+		return err
+	}
+	if n < 0 || uint64(n) > uint64(int(^uint(0)>>1)) {
+		return fmt.Errorf("vm: array length %d is invalid", n)
+	}
 	array, err := object.NewArray(int(n))
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	_, _ = c.OperandStack.Pop()
 	return c.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: array})
 }
 
 func operatorLength(c *ExecutionContext) error {
 	value, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	n, err := arrayLength(value)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	_, _ = c.OperandStack.Pop()
 	return c.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(n)})
 }
 
 func operatorMaxLength(c *ExecutionContext) error {
 	value, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
-	if value.Kind != object.DictionaryKind { return fmt.Errorf("vm: maxlength requires a dictionary") }
+	if err != nil {
+		return err
+	}
+	if value.Kind != object.DictionaryKind {
+		return fmt.Errorf("vm: maxlength requires a dictionary")
+	}
 	dictionary, ok := value.Value.(*object.Dictionary)
-	if !ok || dictionary == nil { return fmt.Errorf("vm: maxlength has malformed dictionary payload %T", value.Value) }
+	if !ok || dictionary == nil {
+		return fmt.Errorf("vm: maxlength has malformed dictionary payload %T", value.Value)
+	}
 	_, _ = c.OperandStack.Pop()
 	return c.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(dictionary.Capacity())})
 }
@@ -1193,14 +1484,24 @@ func operatorKnown(c *ExecutionContext) error {
 		return fmt.Errorf("vm: known requires an available execution context and operand stack")
 	}
 	key, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	container, err := c.OperandStack.Peek(1)
-	if err != nil { return err }
-	if container.Kind != object.DictionaryKind { return fmt.Errorf("vm: known requires a dictionary") }
+	if err != nil {
+		return err
+	}
+	if container.Kind != object.DictionaryKind {
+		return fmt.Errorf("vm: known requires a dictionary")
+	}
 	dictionary, ok := container.Value.(*object.Dictionary)
-	if !ok || dictionary == nil { return fmt.Errorf("vm: known has malformed dictionary payload %T", container.Value) }
+	if !ok || dictionary == nil {
+		return fmt.Errorf("vm: known has malformed dictionary payload %T", container.Value)
+	}
 	_, found, err := dictionary.Get(key)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	_, _ = c.OperandStack.Pop()
 	_, _ = c.OperandStack.Pop()
 	return c.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: found})
@@ -1211,13 +1512,23 @@ func operatorUndef(c *ExecutionContext) error {
 		return fmt.Errorf("vm: undef requires an available execution context and operand stack")
 	}
 	key, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	container, err := c.OperandStack.Peek(1)
-	if err != nil { return err }
-	if container.Kind != object.DictionaryKind { return fmt.Errorf("vm: undef requires a dictionary") }
+	if err != nil {
+		return err
+	}
+	if container.Kind != object.DictionaryKind {
+		return fmt.Errorf("vm: undef requires a dictionary")
+	}
 	dictionary, ok := container.Value.(*object.Dictionary)
-	if !ok || dictionary == nil { return fmt.Errorf("vm: undef has malformed dictionary payload %T", container.Value) }
-	if _, _, err := dictionary.Delete(key); err != nil { return err }
+	if !ok || dictionary == nil {
+		return fmt.Errorf("vm: undef has malformed dictionary payload %T", container.Value)
+	}
+	if _, _, err := dictionary.Delete(key); err != nil {
+		return err
+	}
 	_, _ = c.OperandStack.Pop()
 	_, _ = c.OperandStack.Pop()
 	return nil
@@ -1225,32 +1536,61 @@ func operatorUndef(c *ExecutionContext) error {
 
 func operatorGet(c *ExecutionContext) error {
 	key, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	container, err := c.OperandStack.Peek(1)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	var result object.Object
 	switch container.Kind {
 	case object.DictionaryKind:
 		dictionary, ok := container.Value.(*object.Dictionary)
-		if !ok || dictionary == nil { return fmt.Errorf("vm: get has malformed dictionary payload %T", container.Value) }
+		if !ok || dictionary == nil {
+			return fmt.Errorf("vm: get has malformed dictionary payload %T", container.Value)
+		}
 		var found bool
 		result, found, err = dictionary.Get(key)
-		if err != nil { return err }
-		if !found { return fmt.Errorf("vm: get key not found: %v", key.Value) }
+		if err != nil {
+			return err
+		}
+		if !found {
+			return fmt.Errorf("vm: get key not found: %v", key.Value)
+		}
 	case object.ArrayKind, object.StringKind:
 		index, indexErr := integerOperand(key, "get")
-		if indexErr != nil { return indexErr }
-		if index < 0 || uint64(index) > uint64(int(^uint(0)>>1)) { return fmt.Errorf("vm: get index %d out of range", index) }
+		if indexErr != nil {
+			return indexErr
+		}
+		if index < 0 || uint64(index) > uint64(int(^uint(0)>>1)) {
+			return fmt.Errorf("vm: get index %d out of range", index)
+		}
 		if container.Kind == object.ArrayKind {
 			array, values, arrayErr := runtimeArray(container)
-			if arrayErr != nil { return arrayErr }
-			if int(index) >= len(values) { return fmt.Errorf("vm: get index %d out of range [0,%d)", index, len(values)) }
-			if array != nil { result, err = array.Get(int(index)); if err != nil { return err } } else { result = values[int(index)] }
+			if arrayErr != nil {
+				return arrayErr
+			}
+			if int(index) >= len(values) {
+				return fmt.Errorf("vm: get index %d out of range [0,%d)", index, len(values))
+			}
+			if array != nil {
+				result, err = array.Get(int(index))
+				if err != nil {
+					return err
+				}
+			} else {
+				result = values[int(index)]
+			}
 		} else {
 			str, ok := container.Value.(*object.String)
-			if !ok || str == nil { return fmt.Errorf("vm: get has malformed string payload %T", container.Value) }
+			if !ok || str == nil {
+				return fmt.Errorf("vm: get has malformed string payload %T", container.Value)
+			}
 			ch, stringErr := str.Get(int(index))
-			if stringErr != nil { return stringErr }
+			if stringErr != nil {
+				return stringErr
+			}
 			result = object.Object{Kind: object.IntegerKind, Value: int64(ch)}
 		}
 	default:
@@ -1263,37 +1603,65 @@ func operatorGet(c *ExecutionContext) error {
 
 func operatorPut(c *ExecutionContext) error {
 	value, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	key, err := c.OperandStack.Peek(1)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	container, err := c.OperandStack.Peek(2)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	switch container.Kind {
 	case object.DictionaryKind:
 		dictionary, ok := container.Value.(*object.Dictionary)
-		if !ok || dictionary == nil { return fmt.Errorf("vm: put has malformed dictionary payload %T", container.Value) }
-		if err := dictionary.Put(key, value); err != nil { return err }
+		if !ok || dictionary == nil {
+			return fmt.Errorf("vm: put has malformed dictionary payload %T", container.Value)
+		}
+		if err := dictionary.Put(key, value); err != nil {
+			return err
+		}
 	case object.ArrayKind, object.StringKind:
 		index, indexErr := integerOperand(key, "put")
-		if indexErr != nil { return indexErr }
-		if index < 0 || uint64(index) > uint64(int(^uint(0)>>1)) { return fmt.Errorf("vm: put index %d out of range", index) }
+		if indexErr != nil {
+			return indexErr
+		}
+		if index < 0 || uint64(index) > uint64(int(^uint(0)>>1)) {
+			return fmt.Errorf("vm: put index %d out of range", index)
+		}
 		if container.Kind == object.ArrayKind {
 			array, values, arrayErr := runtimeArray(container)
-			if arrayErr != nil { return arrayErr }
-			if int(index) >= len(values) { return fmt.Errorf("vm: put index %d out of range [0,%d)", index, len(values)) }
+			if arrayErr != nil {
+				return arrayErr
+			}
+			if int(index) >= len(values) {
+				return fmt.Errorf("vm: put index %d out of range [0,%d)", index, len(values))
+			}
 			if array != nil {
-				if err := array.Put(int(index), value); err != nil { return err }
+				if err := array.Put(int(index), value); err != nil {
+					return err
+				}
 			} else {
 				container.Children[int(index)] = value
 				c.OperandStack.values[c.OperandStack.Len()-3] = container
 			}
 		} else {
 			str, ok := container.Value.(*object.String)
-			if !ok || str == nil { return fmt.Errorf("vm: put has malformed string payload %T", container.Value) }
+			if !ok || str == nil {
+				return fmt.Errorf("vm: put has malformed string payload %T", container.Value)
+			}
 			ch, err := integerOperand(value, "string put")
-			if err != nil { return err }
-			if ch < 0 || ch > 255 { return fmt.Errorf("vm: put string byte %d is outside [0,255]", ch) }
-			if err := str.Put(int(index), byte(ch)); err != nil { return err }
+			if err != nil {
+				return err
+			}
+			if ch < 0 || ch > 255 {
+				return fmt.Errorf("vm: put string byte %d is outside [0,255]", ch)
+			}
+			if err := str.Put(int(index), byte(ch)); err != nil {
+				return err
+			}
 		}
 	default:
 		return fmt.Errorf("vm: put requires an array, string, or dictionary")
@@ -1306,66 +1674,110 @@ func operatorPut(c *ExecutionContext) error {
 
 func operatorAload(c *ExecutionContext) error {
 	value, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	array, values, err := runtimeArray(value)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	if array != nil {
 		values, err = array.Values()
-		if err != nil { return err }
+		if err != nil {
+			return err
+		}
 	}
-	if len(values) > c.OperandStack.Limit()-c.OperandStack.Len() { return ErrStackOverflow }
+	if len(values) > c.OperandStack.Limit()-c.OperandStack.Len() {
+		return ErrStackOverflow
+	}
 	_, _ = c.OperandStack.Pop()
-	for _, item := range values { if err := c.OperandStack.Push(normalizeRuntimeObject(item)); err != nil { return err } }
+	for _, item := range values {
+		if err := c.OperandStack.Push(normalizeRuntimeObject(item)); err != nil {
+			return err
+		}
+	}
 	return c.OperandStack.Push(value)
 }
 
 func operatorAstore(c *ExecutionContext) error {
 	arrayValue, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	array, values, err := runtimeArray(arrayValue)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	n := len(values)
-	if c.OperandStack.Len() < n+1 { return ErrStackUnderflow }
+	if c.OperandStack.Len() < n+1 {
+		return ErrStackUnderflow
+	}
 	items := make([]object.Object, n)
 	for i := 0; i < n; i++ {
-		items[n-1-i], _ = c.OperandStack.Peek(i+1)
+		items[n-1-i], _ = c.OperandStack.Peek(i + 1)
 	}
 	if array != nil {
-		if array.Access() != object.ReadWrite { return fmt.Errorf("vm: astore destination array is not writable") }
-		if err := array.PutRange(0, items); err != nil { return err }
+		if array.Access() != object.ReadWrite {
+			return fmt.Errorf("vm: astore destination array is not writable")
+		}
+		if err := array.PutRange(0, items); err != nil {
+			return err
+		}
 	} else {
 		copy(arrayValue.Children, items)
 		c.OperandStack.values[c.OperandStack.Len()-1] = arrayValue
 	}
-	for i := 0; i < n+1; i++ { _, _ = c.OperandStack.Pop() }
+	for i := 0; i < n+1; i++ {
+		_, _ = c.OperandStack.Pop()
+	}
 	return c.OperandStack.Push(arrayValue)
 }
 
 func operatorCopy(c *ExecutionContext) error {
 	top, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	if top.Kind == object.IntegerKind {
 		n, err := integerOperand(top, "copy")
-		if err != nil { return err }
-		if n < 0 || uint64(n) > uint64(c.OperandStack.Len()-1) { return fmt.Errorf("vm: copy count %d exceeds available operands", n) }
-		if n > 0 && n-1 > int64(c.OperandStack.Limit()-c.OperandStack.Len()) { return ErrStackOverflow }
-		start := c.OperandStack.Len()-1-int(n)
+		if err != nil {
+			return err
+		}
+		if n < 0 || uint64(n) > uint64(c.OperandStack.Len()-1) {
+			return fmt.Errorf("vm: copy count %d exceeds available operands", n)
+		}
+		if n > 0 && n-1 > int64(c.OperandStack.Limit()-c.OperandStack.Len()) {
+			return ErrStackOverflow
+		}
+		start := c.OperandStack.Len() - 1 - int(n)
 		items := append([]object.Object(nil), c.OperandStack.values[start:start+int(n)]...)
 		_, _ = c.OperandStack.Pop()
-		for _, item := range items { if err := c.OperandStack.Push(normalizeRuntimeObject(item)); err != nil { return err } }
+		for _, item := range items {
+			if err := c.OperandStack.Push(normalizeRuntimeObject(item)); err != nil {
+				return err
+			}
+		}
 		return nil
 	}
 	sourceValue, err := c.OperandStack.Peek(1)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	if top.Kind == object.DictionaryKind || sourceValue.Kind == object.DictionaryKind {
 		if top.Kind != object.DictionaryKind || sourceValue.Kind != object.DictionaryKind {
 			return fmt.Errorf("vm: dictionary copy requires dictionary source and destination")
 		}
 		destinationDictionary, ok := top.Value.(*object.Dictionary)
-		if !ok || destinationDictionary == nil { return fmt.Errorf("vm: copy has malformed destination dictionary payload %T", top.Value) }
+		if !ok || destinationDictionary == nil {
+			return fmt.Errorf("vm: copy has malformed destination dictionary payload %T", top.Value)
+		}
 		sourceDictionary, ok := sourceValue.Value.(*object.Dictionary)
-		if !ok || sourceDictionary == nil { return fmt.Errorf("vm: copy has malformed source dictionary payload %T", sourceValue.Value) }
-		if err := destinationDictionary.CopyFrom(sourceDictionary); err != nil { return err }
+		if !ok || sourceDictionary == nil {
+			return fmt.Errorf("vm: copy has malformed source dictionary payload %T", sourceValue.Value)
+		}
+		if err := destinationDictionary.CopyFrom(sourceDictionary); err != nil {
+			return err
+		}
 		_, _ = c.OperandStack.Pop()
 		_, _ = c.OperandStack.Pop()
 		return c.OperandStack.Push(top)
@@ -1375,11 +1787,17 @@ func operatorCopy(c *ExecutionContext) error {
 			return fmt.Errorf("vm: string copy requires string source and destination")
 		}
 		destinationString, err := runtimeString(top, "copy destination")
-		if err != nil { return err }
+		if err != nil {
+			return err
+		}
 		sourceString, err := runtimeString(sourceValue, "copy source")
-		if err != nil { return err }
+		if err != nil {
+			return err
+		}
 		sourceBytes, err := sourceString.Bytes()
-		if err != nil { return err }
+		if err != nil {
+			return err
+		}
 		if len(sourceBytes) > destinationString.Len() {
 			return fmt.Errorf("vm: copy source string length %d exceeds destination length %d", len(sourceBytes), destinationString.Len())
 		}
@@ -1387,19 +1805,31 @@ func operatorCopy(c *ExecutionContext) error {
 			return fmt.Errorf("vm: copy destination string is not writable")
 		}
 		// Bytes returns a detached snapshot, making overlapping string views safe.
-		if err := destinationString.PutRange(0, sourceBytes); err != nil { return err }
+		if err := destinationString.PutRange(0, sourceBytes); err != nil {
+			return err
+		}
 		_, _ = c.OperandStack.Pop()
 		_, _ = c.OperandStack.Pop()
 		return c.OperandStack.Push(top)
 	}
 	destination, destinationContents, err := runtimeArray(top)
-	if err != nil { return fmt.Errorf("vm: copy destination must be an array, dictionary, or integer count: %w", err) }
+	if err != nil {
+		return fmt.Errorf("vm: copy destination must be an array, dictionary, or integer count: %w", err)
+	}
 	_, source, err := runtimeArray(sourceValue)
-	if err != nil { return err }
-	if len(source) > len(destinationContents) { return fmt.Errorf("vm: copy source length %d exceeds destination length %d", len(source), len(destinationContents)) }
+	if err != nil {
+		return err
+	}
+	if len(source) > len(destinationContents) {
+		return fmt.Errorf("vm: copy source length %d exceeds destination length %d", len(source), len(destinationContents))
+	}
 	if destination != nil {
-		if destination.Access() != object.ReadWrite { return fmt.Errorf("vm: copy destination array is not writable") }
-		if err := destination.PutRange(0, source); err != nil { return err }
+		if destination.Access() != object.ReadWrite {
+			return fmt.Errorf("vm: copy destination array is not writable")
+		}
+		if err := destination.PutRange(0, source); err != nil {
+			return err
+		}
 	} else {
 		copy(top.Children, source)
 		c.OperandStack.values[c.OperandStack.Len()-1] = top
@@ -1411,31 +1841,51 @@ func operatorCopy(c *ExecutionContext) error {
 
 func operatorIndex(c *ExecutionContext) error {
 	top, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	n, err := integerOperand(top, "index")
-	if err != nil { return err }
-	if n < 0 || n >= int64(c.OperandStack.Len()-1) { return fmt.Errorf("vm: index %d exceeds available operands", n) }
-	value, _ := c.OperandStack.Peek(int(n)+1)
+	if err != nil {
+		return err
+	}
+	if n < 0 || n >= int64(c.OperandStack.Len()-1) {
+		return fmt.Errorf("vm: index %d exceeds available operands", n)
+	}
+	value, _ := c.OperandStack.Peek(int(n) + 1)
 	_, _ = c.OperandStack.Pop()
 	return c.OperandStack.Push(normalizeRuntimeObject(value))
 }
 
 func operatorRoll(c *ExecutionContext) error {
 	jValue, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	nValue, err := c.OperandStack.Peek(1)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	j, err := integerOperand(jValue, "roll")
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	n, err := integerOperand(nValue, "roll")
-	if err != nil { return err }
-	if n < 0 || n > int64(c.OperandStack.Len()-2) { return fmt.Errorf("vm: roll count %d exceeds available operands", n) }
+	if err != nil {
+		return err
+	}
+	if n < 0 || n > int64(c.OperandStack.Len()-2) {
+		return fmt.Errorf("vm: roll count %d exceeds available operands", n)
+	}
 	_, _ = c.OperandStack.Pop()
 	_, _ = c.OperandStack.Pop()
-	if n <= 1 { return nil }
+	if n <= 1 {
+		return nil
+	}
 	shift := j % n
-	if shift < 0 { shift += n }
-	start := c.OperandStack.Len()-int(n)
+	if shift < 0 {
+		shift += n
+	}
+	start := c.OperandStack.Len() - int(n)
 	values := append([]object.Object(nil), c.OperandStack.values[start:]...)
 	for i := int64(0); i < n; i++ {
 		c.OperandStack.values[start+int((i+shift)%n)] = values[int(i)]
@@ -1448,26 +1898,39 @@ func operatorMark(c *ExecutionContext) error {
 }
 
 func nearestMarkIndex(s *OperandStack) int {
-	if s == nil { return -1 }
-	for i := len(s.values)-1; i >= 0; i-- { if s.values[i].Kind == object.MarkKind { return i } }
+	if s == nil {
+		return -1
+	}
+	for i := len(s.values) - 1; i >= 0; i-- {
+		if s.values[i].Kind == object.MarkKind {
+			return i
+		}
+	}
 	return -1
 }
 
 func operatorClearToMark(c *ExecutionContext) error {
 	index := nearestMarkIndex(c.OperandStack)
-	if index < 0 { return fmt.Errorf("vm: cleartomark has no matching mark") }
-	for i := index; i < len(c.OperandStack.values); i++ { c.OperandStack.values[i] = object.Object{} }
+	if index < 0 {
+		return fmt.Errorf("vm: cleartomark has no matching mark")
+	}
+	for i := index; i < len(c.OperandStack.values); i++ {
+		c.OperandStack.values[i] = object.Object{}
+	}
 	c.OperandStack.values = c.OperandStack.values[:index]
 	return nil
 }
 
 func operatorCountToMark(c *ExecutionContext) error {
 	index := nearestMarkIndex(c.OperandStack)
-	if index < 0 { return fmt.Errorf("vm: counttomark has no matching mark") }
-	if c.OperandStack.Len() >= c.OperandStack.Limit() { return ErrStackOverflow }
-	return c.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(c.OperandStack.Len()-index-1)})
+	if index < 0 {
+		return fmt.Errorf("vm: counttomark has no matching mark")
+	}
+	if c.OperandStack.Len() >= c.OperandStack.Limit() {
+		return ErrStackOverflow
+	}
+	return c.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(c.OperandStack.Len() - index - 1)})
 }
-
 
 // runtimeString extracts a reference-backed PostScript string.
 func runtimeString(value object.Object, operator string) (*object.String, error) {
@@ -1483,9 +1946,13 @@ func runtimeString(value object.Object, operator string) (*object.String, error)
 
 func checkedInterval(startValue, countValue object.Object, length int, operator string) (int, int, error) {
 	start, err := integerOperand(startValue, operator)
-	if err != nil { return 0, 0, err }
+	if err != nil {
+		return 0, 0, err
+	}
 	count, err := integerOperand(countValue, operator)
-	if err != nil { return 0, 0, err }
+	if err != nil {
+		return 0, 0, err
+	}
 	if start < 0 || count < 0 || uint64(start) > uint64(length) || uint64(count) > uint64(length)-uint64(start) {
 		return 0, 0, fmt.Errorf("vm: %s interval [%d,%d) out of range for length %d", operator, start, start+count, length)
 	}
@@ -1494,10 +1961,16 @@ func checkedInterval(startValue, countValue object.Object, length int, operator 
 
 func operatorString(c *ExecutionContext) error {
 	top, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	n, err := integerOperand(top, "string")
-	if err != nil { return err }
-	if n < 0 || uint64(n) > uint64(int(^uint(0)>>1)) { return fmt.Errorf("vm: string length %d is invalid", n) }
+	if err != nil {
+		return err
+	}
+	if n < 0 || uint64(n) > uint64(int(^uint(0)>>1)) {
+		return fmt.Errorf("vm: string length %d is invalid", n)
+	}
 	str := object.NewString(make([]byte, int(n)))
 	_, _ = c.OperandStack.Pop()
 	return c.OperandStack.Push(object.Object{Kind: object.StringKind, Value: str})
@@ -1505,49 +1978,77 @@ func operatorString(c *ExecutionContext) error {
 
 func operatorGetInterval(c *ExecutionContext) error {
 	countValue, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	startValue, err := c.OperandStack.Peek(1)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	container, err := c.OperandStack.Peek(2)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	var result object.Object
 	switch container.Kind {
 	case object.ArrayKind:
 		array, values, err := runtimeArray(container)
-		if err != nil { return err }
+		if err != nil {
+			return err
+		}
 		start, count, err := checkedInterval(startValue, countValue, len(values), "getinterval")
-		if err != nil { return err }
+		if err != nil {
+			return err
+		}
 		if array != nil {
 			view, err := array.Slice(start, start+count)
-			if err != nil { return err }
+			if err != nil {
+				return err
+			}
 			result = object.Object{Kind: object.ArrayKind, Value: view}
 		} else {
-			result = object.Object{Kind: object.ArrayKind, Children: container.Children[start:start+count]}
+			result = object.Object{Kind: object.ArrayKind, Children: container.Children[start : start+count]}
 		}
 	case object.StringKind:
 		str, err := runtimeString(container, "getinterval")
-		if err != nil { return err }
+		if err != nil {
+			return err
+		}
 		start, count, err := checkedInterval(startValue, countValue, str.Len(), "getinterval")
-		if err != nil { return err }
+		if err != nil {
+			return err
+		}
 		view, err := str.Slice(start, start+count)
-		if err != nil { return err }
+		if err != nil {
+			return err
+		}
 		result = object.Object{Kind: object.StringKind, Value: view}
 	default:
 		return fmt.Errorf("vm: getinterval requires an array or string")
 	}
-	for i:=0;i<3;i++ { _, _ = c.OperandStack.Pop() }
+	for i := 0; i < 3; i++ {
+		_, _ = c.OperandStack.Pop()
+	}
 	return c.OperandStack.Push(normalizeRuntimeObject(result))
 }
 
 func operatorPutInterval(c *ExecutionContext) error {
 	source, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	startValue, err := c.OperandStack.Peek(1)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	destination, err := c.OperandStack.Peek(2)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	start, err := integerOperand(startValue, "putinterval")
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 
 	switch destination.Kind {
 	case object.ArrayKind:
@@ -1557,86 +2058,130 @@ func operatorPutInterval(c *ExecutionContext) error {
 			return fmt.Errorf("vm: putinterval destination array is not writable")
 		}
 		dst, dstValues, err := runtimeArray(destination)
-		if err != nil { return err }
+		if err != nil {
+			return err
+		}
 		_, srcValues, err := runtimeArray(source)
-		if err != nil { return fmt.Errorf("vm: putinterval array source: %w", err) }
+		if err != nil {
+			return fmt.Errorf("vm: putinterval array source: %w", err)
+		}
 		if start < 0 || uint64(start) > uint64(len(dstValues)) || uint64(len(srcValues)) > uint64(len(dstValues))-uint64(start) {
 			return fmt.Errorf("vm: putinterval destination range [%d,%d) out of range for length %d", start, start+int64(len(srcValues)), len(dstValues))
 		}
 		if dst != nil {
-			if err := dst.PutRange(int(start), srcValues); err != nil { return err }
+			if err := dst.PutRange(int(start), srcValues); err != nil {
+				return err
+			}
 		} else {
 			copy(destination.Children[int(start):int(start)+len(srcValues)], srcValues)
 			c.OperandStack.values[c.OperandStack.Len()-3] = destination
 		}
 	case object.StringKind:
 		dst, err := runtimeString(destination, "putinterval")
-		if err != nil { return err }
+		if err != nil {
+			return err
+		}
 		if dst.Access() != object.ReadWrite {
 			return fmt.Errorf("vm: putinterval destination string is not writable")
 		}
 		src, err := runtimeString(source, "putinterval")
-		if err != nil { return fmt.Errorf("vm: putinterval string source: %w", err) }
+		if err != nil {
+			return fmt.Errorf("vm: putinterval string source: %w", err)
+		}
 		sourceBytes, err := src.Bytes()
-		if err != nil { return err }
+		if err != nil {
+			return err
+		}
 		if start < 0 || uint64(start) > uint64(dst.Len()) || uint64(len(sourceBytes)) > uint64(dst.Len())-uint64(start) {
 			return fmt.Errorf("vm: putinterval destination range [%d,%d) out of range for length %d", start, start+int64(len(sourceBytes)), dst.Len())
 		}
-		if err := dst.PutRange(int(start), sourceBytes); err != nil { return err }
+		if err := dst.PutRange(int(start), sourceBytes); err != nil {
+			return err
+		}
 	default:
 		return fmt.Errorf("vm: putinterval destination must be an array or string")
 	}
-	for i := 0; i < 3; i++ { _, _ = c.OperandStack.Pop() }
+	for i := 0; i < 3; i++ {
+		_, _ = c.OperandStack.Pop()
+	}
 	return nil
 }
 
 func stringSearch(c *ExecutionContext, anchored bool) error {
-	seekValue,err:=c.OperandStack.Peek(0)
-	if err!=nil{return err}
-	sourceValue,err:=c.OperandStack.Peek(1)
-	if err!=nil{return err}
-	source,err:=runtimeString(sourceValue,"search")
-	if err!=nil{return err}
-	seek,err:=runtimeString(seekValue,"search")
-	if err!=nil{return err}
-	sourceBytes,err:=source.Bytes()
-	if err!=nil{return err}
-	seekBytes,err:=seek.Bytes()
-	if err!=nil{return err}
-	index:=-1
+	seekValue, err := c.OperandStack.Peek(0)
+	if err != nil {
+		return err
+	}
+	sourceValue, err := c.OperandStack.Peek(1)
+	if err != nil {
+		return err
+	}
+	source, err := runtimeString(sourceValue, "search")
+	if err != nil {
+		return err
+	}
+	seek, err := runtimeString(seekValue, "search")
+	if err != nil {
+		return err
+	}
+	sourceBytes, err := source.Bytes()
+	if err != nil {
+		return err
+	}
+	seekBytes, err := seek.Bytes()
+	if err != nil {
+		return err
+	}
+	index := -1
 	if anchored {
-		if len(seekBytes)<=len(sourceBytes) && bytes.Equal(sourceBytes[:len(seekBytes)],seekBytes) { index=0 }
+		if len(seekBytes) <= len(sourceBytes) && bytes.Equal(sourceBytes[:len(seekBytes)], seekBytes) {
+			index = 0
+		}
 	} else {
-		index=bytes.Index(sourceBytes,seekBytes)
+		index = bytes.Index(sourceBytes, seekBytes)
 	}
-	if index<0 {
-		_,_=c.OperandStack.Pop()
-		_,_=c.OperandStack.Pop()
+	if index < 0 {
+		_, _ = c.OperandStack.Pop()
+		_, _ = c.OperandStack.Pop()
 		_ = c.OperandStack.Push(sourceValue)
-		return c.OperandStack.Push(object.Object{Kind:object.BooleanKind,Value:false})
+		return c.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: false})
 	}
-	if c.OperandStack.Len()+2 > c.OperandStack.Limit() { return ErrStackOverflow }
-	pre,err:=source.Slice(0,index)
-	if err!=nil{return err}
-	match,err:=source.Slice(index,index+len(seekBytes))
-	if err!=nil{return err}
-	post,err:=source.Slice(index+len(seekBytes),len(sourceBytes))
-	if err!=nil{return err}
-	_,_=c.OperandStack.Pop()
-	_,_=c.OperandStack.Pop()
-	for _,part:=range []*object.String{post,match,pre} {
-		if err:=c.OperandStack.Push(object.Object{Kind:object.StringKind,Value:part});err!=nil{return err}
+	if c.OperandStack.Len()+2 > c.OperandStack.Limit() {
+		return ErrStackOverflow
 	}
-	return c.OperandStack.Push(object.Object{Kind:object.BooleanKind,Value:true})
+	pre, err := source.Slice(0, index)
+	if err != nil {
+		return err
+	}
+	match, err := source.Slice(index, index+len(seekBytes))
+	if err != nil {
+		return err
+	}
+	post, err := source.Slice(index+len(seekBytes), len(sourceBytes))
+	if err != nil {
+		return err
+	}
+	_, _ = c.OperandStack.Pop()
+	_, _ = c.OperandStack.Pop()
+	for _, part := range []*object.String{post, match, pre} {
+		if err := c.OperandStack.Push(object.Object{Kind: object.StringKind, Value: part}); err != nil {
+			return err
+		}
+	}
+	return c.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: true})
 }
 
-func operatorSearch(c *ExecutionContext) error { return stringSearch(c,false) }
-func operatorAnchorSearch(c *ExecutionContext) error { return stringSearch(c,true) }
+func operatorSearch(c *ExecutionContext) error       { return stringSearch(c, false) }
+func operatorAnchorSearch(c *ExecutionContext) error { return stringSearch(c, true) }
 
-func sameChildren(left,right []object.Object) bool {
-	if len(left)!=len(right) { return false }
-	if len(left)==0 { return false }
-	return &left[0]==&right[0]
+func sameChildren(left, right []object.Object) bool {
+	if len(left) != len(right) {
+		return false
+	}
+	if len(left) == 0 {
+		return false
+	}
+	return &left[0] == &right[0]
 }
 
 func equalIntegerAndReal(integer int64, real float64) bool {
@@ -1647,60 +2192,88 @@ func equalIntegerAndReal(integer int64, real float64) bool {
 	return accuracy == big.Exact && integerValue.IsInt64() && integerValue.Int64() == integer
 }
 
-func equalObjects(left,right object.Object) bool {
-	if left.Kind!=right.Kind {
-		if left.Kind==object.IntegerKind && right.Kind==object.RealKind {
-			l,lok:=left.Value.(int64);r,rok:=right.Value.(float64);return lok&&rok&&equalIntegerAndReal(l,r)
+func equalObjects(left, right object.Object) bool {
+	if left.Kind != right.Kind {
+		if left.Kind == object.IntegerKind && right.Kind == object.RealKind {
+			l, lok := left.Value.(int64)
+			r, rok := right.Value.(float64)
+			return lok && rok && equalIntegerAndReal(l, r)
 		}
-		if left.Kind==object.RealKind && right.Kind==object.IntegerKind {
-			l,lok:=left.Value.(float64);r,rok:=right.Value.(int64);return lok&&rok&&equalIntegerAndReal(r,l)
+		if left.Kind == object.RealKind && right.Kind == object.IntegerKind {
+			l, lok := left.Value.(float64)
+			r, rok := right.Value.(int64)
+			return lok && rok && equalIntegerAndReal(r, l)
 		}
 		return false
 	}
 	switch left.Kind {
-	case object.NullKind: return true
+	case object.NullKind:
+		return true
 	case object.IntegerKind:
-		l,lok:=left.Value.(int64);r,rok:=right.Value.(int64);return lok&&rok&&l==r
+		l, lok := left.Value.(int64)
+		r, rok := right.Value.(int64)
+		return lok && rok && l == r
 	case object.RealKind:
-		l,lok:=left.Value.(float64);r,rok:=right.Value.(float64);return lok&&rok&&l==r
+		l, lok := left.Value.(float64)
+		r, rok := right.Value.(float64)
+		return lok && rok && l == r
 	case object.BooleanKind:
-		l,lok:=left.Value.(bool);r,rok:=right.Value.(bool);return lok&&rok&&l==r
+		l, lok := left.Value.(bool)
+		r, rok := right.Value.(bool)
+		return lok && rok && l == r
 	case object.StringKind:
-		leftString,leftOK:=left.Value.(*object.String)
-		rightString,rightOK:=right.Value.(*object.String)
-		return leftOK && rightOK && leftString!=nil && leftString==rightString
+		leftString, leftOK := left.Value.(*object.String)
+		rightString, rightOK := right.Value.(*object.String)
+		return leftOK && rightOK && leftString != nil && leftString == rightString
 	case object.ArrayKind:
-		l,lok:=left.Value.(*object.Array);r,rok:=right.Value.(*object.Array)
-		if lok||rok { return lok&&rok&&l!=nil&&l==r }
-		return sameChildren(left.Children,right.Children)
+		l, lok := left.Value.(*object.Array)
+		r, rok := right.Value.(*object.Array)
+		if lok || rok {
+			return lok && rok && l != nil && l == r
+		}
+		return sameChildren(left.Children, right.Children)
 	case object.DictionaryKind:
-		l,lok:=left.Value.(*object.Dictionary);r,rok:=right.Value.(*object.Dictionary)
-		return lok&&rok&&l!=nil&&l==r
+		l, lok := left.Value.(*object.Dictionary)
+		r, rok := right.Value.(*object.Dictionary)
+		return lok && rok && l != nil && l == r
 	case object.ProcedureKind:
 		if left.Identity != nil || right.Identity != nil {
 			return left.Identity != nil && left.Identity == right.Identity
 		}
-		return sameChildren(left.Children,right.Children)
+		return sameChildren(left.Children, right.Children)
 	default:
-		return reflect.DeepEqual(left.Value,right.Value)
+		return reflect.DeepEqual(left.Value, right.Value)
 	}
 }
 
 func operatorEqual(c *ExecutionContext) error {
-	if c == nil || c.OperandStack == nil { return fmt.Errorf("vm: eq requires an available execution context and operand stack") }
-	right,err:=c.OperandStack.Peek(0);if err!=nil{return err}
-	left,err:=c.OperandStack.Peek(1);if err!=nil{return err}
-	result:=equalObjects(left,right)
-	_,_=c.OperandStack.Pop();_,_=c.OperandStack.Pop()
-	return c.OperandStack.Push(object.Object{Kind:object.BooleanKind,Value:result})
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: eq requires an available execution context and operand stack")
+	}
+	right, err := c.OperandStack.Peek(0)
+	if err != nil {
+		return err
+	}
+	left, err := c.OperandStack.Peek(1)
+	if err != nil {
+		return err
+	}
+	result := equalObjects(left, right)
+	_, _ = c.OperandStack.Pop()
+	_, _ = c.OperandStack.Pop()
+	return c.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: result})
 }
 func operatorNotEqual(c *ExecutionContext) error {
-	if err:=operatorEqual(c);err!=nil{return err}
-	value,err:=c.OperandStack.Pop();if err!=nil{return err}
-	equal,_:=value.Value.(bool)
-	return c.OperandStack.Push(object.Object{Kind:object.BooleanKind,Value:!equal})
+	if err := operatorEqual(c); err != nil {
+		return err
+	}
+	value, err := c.OperandStack.Pop()
+	if err != nil {
+		return err
+	}
+	equal, _ := value.Value.(bool)
+	return c.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: !equal})
 }
-
 
 // normalizeRuntimeObject materializes literal composite objects as shared
 // runtime references before they are exposed on the operand stack.
@@ -1719,26 +2292,43 @@ func normalizeRuntimeObject(value object.Object) object.Object {
 
 func postScriptTypeName(value object.Object) (string, error) {
 	switch value.Kind {
-	case object.NullKind: return "nulltype", nil
-	case object.IntegerKind: return "integertype", nil
-	case object.RealKind: return "realtype", nil
-	case object.BooleanKind: return "booleantype", nil
-	case object.StringKind: return "stringtype", nil
-	case object.NameKind, object.LiteralNameKind, object.ImmediateNameKind, object.EncodedNameKind: return "nametype", nil
-	case object.MarkKind: return "marktype", nil
-	case object.ArrayKind, object.ProcedureKind: return "arraytype", nil
-	case object.DictionaryKind: return "dicttype", nil
-	case object.OperatorKind: return "operatortype", nil
-	default: return "", fmt.Errorf("vm: type is undefined for object kind %s", value.Kind)
+	case object.NullKind:
+		return "nulltype", nil
+	case object.IntegerKind:
+		return "integertype", nil
+	case object.RealKind:
+		return "realtype", nil
+	case object.BooleanKind:
+		return "booleantype", nil
+	case object.StringKind:
+		return "stringtype", nil
+	case object.NameKind, object.LiteralNameKind, object.ImmediateNameKind, object.EncodedNameKind:
+		return "nametype", nil
+	case object.MarkKind:
+		return "marktype", nil
+	case object.ArrayKind, object.ProcedureKind:
+		return "arraytype", nil
+	case object.DictionaryKind:
+		return "dicttype", nil
+	case object.OperatorKind:
+		return "operatortype", nil
+	default:
+		return "", fmt.Errorf("vm: type is undefined for object kind %s", value.Kind)
 	}
 }
 
 func operatorType(c *ExecutionContext) error {
-	if c == nil || c.OperandStack == nil { return fmt.Errorf("vm: type requires an available execution context and operand stack") }
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: type requires an available execution context and operand stack")
+	}
 	value, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	name, err := postScriptTypeName(value)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	_, _ = c.OperandStack.Pop()
 	return c.OperandStack.Push(object.Object{Kind: object.LiteralNameKind, Value: name})
 }
@@ -1747,15 +2337,21 @@ func restrictObjectAccess(value *object.Object, access object.Access, operator s
 	switch value.Kind {
 	case object.ArrayKind:
 		array, ok := value.Value.(*object.Array)
-		if !ok || array == nil { return fmt.Errorf("vm: %s requires a runtime array reference", operator) }
+		if !ok || array == nil {
+			return fmt.Errorf("vm: %s requires a runtime array reference", operator)
+		}
 		return array.SetAccess(access)
 	case object.StringKind:
 		str, ok := value.Value.(*object.String)
-		if !ok || str == nil { return fmt.Errorf("vm: %s requires a runtime string reference", operator) }
+		if !ok || str == nil {
+			return fmt.Errorf("vm: %s requires a runtime string reference", operator)
+		}
 		return str.SetAccess(access)
 	case object.DictionaryKind:
 		dict, ok := value.Value.(*object.Dictionary)
-		if !ok || dict == nil { return fmt.Errorf("vm: %s requires a runtime dictionary reference", operator) }
+		if !ok || dict == nil {
+			return fmt.Errorf("vm: %s requires a runtime dictionary reference", operator)
+		}
 		return dict.SetAccess(access)
 	default:
 		return fmt.Errorf("vm: %s requires an array, string, or dictionary", operator)
@@ -1767,20 +2363,34 @@ func operatorAccess(c *ExecutionContext, access object.Access, operator string) 
 		return fmt.Errorf("vm: %s requires an available execution context and operand stack", operator)
 	}
 	value, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	value = normalizeRuntimeObject(value)
-	if err := restrictObjectAccess(&value, access, operator); err != nil { return err }
+	if err := restrictObjectAccess(&value, access, operator); err != nil {
+		return err
+	}
 	c.OperandStack.values[c.OperandStack.Len()-1] = value
 	return nil
 }
-func operatorReadOnly(c *ExecutionContext) error { return operatorAccess(c, object.ReadOnly, "readonly") }
-func operatorExecuteOnly(c *ExecutionContext) error { return operatorAccess(c, object.ExecuteOnly, "executeonly") }
-func operatorNoAccess(c *ExecutionContext) error { return operatorAccess(c, object.NoAccess, "noaccess") }
+func operatorReadOnly(c *ExecutionContext) error {
+	return operatorAccess(c, object.ReadOnly, "readonly")
+}
+func operatorExecuteOnly(c *ExecutionContext) error {
+	return operatorAccess(c, object.ExecuteOnly, "executeonly")
+}
+func operatorNoAccess(c *ExecutionContext) error {
+	return operatorAccess(c, object.NoAccess, "noaccess")
+}
 
 func convertExecutable(value object.Object, executable bool) object.Object {
 	switch value.Kind {
 	case object.NameKind, object.LiteralNameKind:
-		if executable { value.Kind = object.NameKind } else { value.Kind = object.LiteralNameKind }
+		if executable {
+			value.Kind = object.NameKind
+		} else {
+			value.Kind = object.LiteralNameKind
+		}
 	case object.ProcedureKind:
 		if !executable {
 			value.Kind = object.ArrayKind
@@ -1792,18 +2402,26 @@ func convertExecutable(value object.Object, executable bool) object.Object {
 	return value
 }
 func operatorCvx(c *ExecutionContext) error {
-	if c == nil || c.OperandStack == nil { return fmt.Errorf("vm: cvx requires an available execution context and operand stack") }
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: cvx requires an available execution context and operand stack")
+	}
 	value, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	value = normalizeRuntimeObject(value)
 	value = convertExecutable(value, true)
 	c.OperandStack.values[c.OperandStack.Len()-1] = value
 	return nil
 }
 func operatorCvlit(c *ExecutionContext) error {
-	if c == nil || c.OperandStack == nil { return fmt.Errorf("vm: cvlit requires an available execution context and operand stack") }
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: cvlit requires an available execution context and operand stack")
+	}
 	value, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	value = normalizeRuntimeObject(value)
 	value = convertExecutable(value, false)
 	c.OperandStack.values[c.OperandStack.Len()-1] = value
@@ -1811,12 +2429,16 @@ func operatorCvlit(c *ExecutionContext) error {
 }
 
 func stringOperand(value object.Object, operator string) (string, error) {
-	if value.Kind != object.StringKind { return "", fmt.Errorf("vm: %s requires a string", operator) }
+	if value.Kind != object.StringKind {
+		return "", fmt.Errorf("vm: %s requires a string", operator)
+	}
 	switch str := value.Value.(type) {
 	case string:
 		return str, nil
 	case *object.String:
-		if str == nil { return "", fmt.Errorf("vm: %s has nil string payload", operator) }
+		if str == nil {
+			return "", fmt.Errorf("vm: %s has nil string payload", operator)
+		}
 		return str.Text()
 	default:
 		return "", fmt.Errorf("vm: %s has malformed string payload %T", operator, value.Value)
@@ -1825,7 +2447,9 @@ func stringOperand(value object.Object, operator string) (string, error) {
 
 func parseNumericText(value object.Object, operator string) (float64, error) {
 	text, err := stringOperand(value, operator)
-	if err != nil { return 0, err }
+	if err != nil {
+		return 0, err
+	}
 	parsed, err := strconv.ParseFloat(strings.TrimSpace(text), 64)
 	if err != nil || math.IsNaN(parsed) || math.IsInf(parsed, 0) {
 		return 0, fmt.Errorf("vm: %s cannot convert string %q to a finite number", operator, text)
@@ -1892,9 +2516,13 @@ func parseDecimalInteger(text string) (int64, error) {
 }
 
 func operatorCvi(c *ExecutionContext) error {
-	if c == nil || c.OperandStack == nil { return fmt.Errorf("vm: cvi requires an available execution context and operand stack") }
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: cvi requires an available execution context and operand stack")
+	}
 	value, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	var result int64
 	switch value.Kind {
 	case object.IntegerKind:
@@ -1902,7 +2530,9 @@ func operatorCvi(c *ExecutionContext) error {
 	case object.RealKind:
 		var n float64
 		n, ok := value.Value.(float64)
-		if !ok { return fmt.Errorf("vm: cvi has malformed real payload %T", value.Value) }
+		if !ok {
+			return fmt.Errorf("vm: cvi has malformed real payload %T", value.Value)
+		}
 		n = math.Trunc(n)
 		if math.IsNaN(n) || math.IsInf(n, 0) || n < -9223372036854775808.0 || n >= 9223372036854775808.0 {
 			return fmt.Errorf("vm: cvi real value is outside int64 range")
@@ -1910,7 +2540,9 @@ func operatorCvi(c *ExecutionContext) error {
 		result = int64(n)
 	case object.StringKind:
 		text, textErr := stringOperand(value, "cvi")
-		if textErr != nil { return textErr }
+		if textErr != nil {
+			return textErr
+		}
 		trimmed := strings.TrimSpace(text)
 		if integer, parseErr := strconv.ParseInt(trimmed, 10, 64); parseErr == nil {
 			result = integer
@@ -1923,23 +2555,40 @@ func operatorCvi(c *ExecutionContext) error {
 	default:
 		return fmt.Errorf("vm: cvi requires an integer, real, or numeric string")
 	}
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	_, _ = c.OperandStack.Pop()
 	return c.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: result})
 }
 
 func operatorCvr(c *ExecutionContext) error {
-	if c == nil || c.OperandStack == nil { return fmt.Errorf("vm: cvr requires an available execution context and operand stack") }
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: cvr requires an available execution context and operand stack")
+	}
 	value, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	var result float64
 	switch value.Kind {
 	case object.IntegerKind:
-		n, err := integerOperand(value, "cvr"); if err != nil { return err }; result = float64(n)
+		n, err := integerOperand(value, "cvr")
+		if err != nil {
+			return err
+		}
+		result = float64(n)
 	case object.RealKind:
-		n, ok := value.Value.(float64); if !ok { return fmt.Errorf("vm: cvr has malformed real payload %T", value.Value) }; result = n
+		n, ok := value.Value.(float64)
+		if !ok {
+			return fmt.Errorf("vm: cvr has malformed real payload %T", value.Value)
+		}
+		result = n
 	case object.StringKind:
-		result, err = parseNumericText(value, "cvr"); if err != nil { return err }
+		result, err = parseNumericText(value, "cvr")
+		if err != nil {
+			return err
+		}
 	default:
 		return fmt.Errorf("vm: cvr requires an integer, real, or numeric string")
 	}
@@ -1955,16 +2604,22 @@ func operatorCvn(c *ExecutionContext) error {
 		return fmt.Errorf("vm: cvn requires an available execution context and operand stack")
 	}
 	value, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	var name string
 	switch value.Kind {
 	case object.StringKind:
 		name, err = stringOperand(value, "cvn")
-		if err != nil { return err }
+		if err != nil {
+			return err
+		}
 	case object.NameKind, object.LiteralNameKind:
 		var ok bool
 		name, ok = value.Value.(string)
-		if !ok { return fmt.Errorf("vm: cvn has malformed name payload %T", value.Value) }
+		if !ok {
+			return fmt.Errorf("vm: cvn has malformed name payload %T", value.Value)
+		}
 	default:
 		return fmt.Errorf("vm: cvn requires a string or name")
 	}
@@ -1972,21 +2627,31 @@ func operatorCvn(c *ExecutionContext) error {
 	return c.OperandStack.Push(object.Object{Kind: object.NameKind, Value: name, Executable: true})
 }
 
-
 // compareNumericOperands compares PostScript integer and real operands without
 // first rounding int64 values through float64.
 func compareNumericOperands(left, right object.Object) (int, error) {
 	if left.Kind == object.IntegerKind && right.Kind == object.IntegerKind {
 		l, lok := left.Value.(int64)
 		r, rok := right.Value.(int64)
-		if !lok || !rok { return 0, fmt.Errorf("vm: malformed integer operand") }
-		switch { case l < r: return -1, nil; case l > r: return 1, nil; default: return 0, nil }
+		if !lok || !rok {
+			return 0, fmt.Errorf("vm: malformed integer operand")
+		}
+		switch {
+		case l < r:
+			return -1, nil
+		case l > r:
+			return 1, nil
+		default:
+			return 0, nil
+		}
 	}
 	toRat := func(value object.Object) (*big.Rat, error) {
 		switch value.Kind {
 		case object.IntegerKind:
 			n, ok := value.Value.(int64)
-			if !ok { return nil, fmt.Errorf("vm: malformed integer operand") }
+			if !ok {
+				return nil, fmt.Errorf("vm: malformed integer operand")
+			}
 			return new(big.Rat).SetInt64(n), nil
 		case object.RealKind:
 			n, ok := value.Value.(float64)
@@ -1994,16 +2659,22 @@ func compareNumericOperands(left, right object.Object) (int, error) {
 				return nil, fmt.Errorf("vm: malformed or non-finite real operand")
 			}
 			r := new(big.Rat).SetFloat64(n)
-			if r == nil { return nil, fmt.Errorf("vm: malformed real operand") }
+			if r == nil {
+				return nil, fmt.Errorf("vm: malformed real operand")
+			}
 			return r, nil
 		default:
 			return nil, fmt.Errorf("vm: relational operator requires integer or real operands")
 		}
 	}
 	l, err := toRat(left)
-	if err != nil { return 0, err }
+	if err != nil {
+		return 0, err
+	}
 	r, err := toRat(right)
-	if err != nil { return 0, err }
+	if err != nil {
+		return 0, err
+	}
 	return l.Cmp(r), nil
 }
 
@@ -2012,27 +2683,38 @@ func relationalOperator(c *ExecutionContext, operator string) error {
 		return fmt.Errorf("vm: %s requires an available execution context and operand stack", operator)
 	}
 	right, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	left, err := c.OperandStack.Peek(1)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	comparison, err := compareNumericOperands(left, right)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	var result bool
 	switch operator {
-	case "lt": result = comparison < 0
-	case "le": result = comparison <= 0
-	case "gt": result = comparison > 0
-	case "ge": result = comparison >= 0
-	default: return fmt.Errorf("vm: unsupported relational operator %q", operator)
+	case "lt":
+		result = comparison < 0
+	case "le":
+		result = comparison <= 0
+	case "gt":
+		result = comparison > 0
+	case "ge":
+		result = comparison >= 0
+	default:
+		return fmt.Errorf("vm: unsupported relational operator %q", operator)
 	}
 	_, _ = c.OperandStack.Pop()
 	_, _ = c.OperandStack.Pop()
 	return c.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: result})
 }
 
-func operatorLessThan(c *ExecutionContext) error { return relationalOperator(c, "lt") }
-func operatorLessEqual(c *ExecutionContext) error { return relationalOperator(c, "le") }
-func operatorGreaterThan(c *ExecutionContext) error { return relationalOperator(c, "gt") }
+func operatorLessThan(c *ExecutionContext) error     { return relationalOperator(c, "lt") }
+func operatorLessEqual(c *ExecutionContext) error    { return relationalOperator(c, "le") }
+func operatorGreaterThan(c *ExecutionContext) error  { return relationalOperator(c, "gt") }
 func operatorGreaterEqual(c *ExecutionContext) error { return relationalOperator(c, "ge") }
 
 func booleanOrIntegerBinary(c *ExecutionContext, operator string) error {
@@ -2040,9 +2722,13 @@ func booleanOrIntegerBinary(c *ExecutionContext, operator string) error {
 		return fmt.Errorf("vm: %s requires an available execution context and operand stack", operator)
 	}
 	right, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	left, err := c.OperandStack.Peek(1)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	var result object.Object
 	switch left.Kind {
 	case object.BooleanKind:
@@ -2053,9 +2739,12 @@ func booleanOrIntegerBinary(c *ExecutionContext, operator string) error {
 		}
 		var value bool
 		switch operator {
-		case "and": value = l && r
-		case "or": value = l || r
-		case "xor": value = l != r
+		case "and":
+			value = l && r
+		case "or":
+			value = l || r
+		case "xor":
+			value = l != r
 		}
 		result = object.Object{Kind: object.BooleanKind, Value: value}
 	case object.IntegerKind:
@@ -2066,9 +2755,12 @@ func booleanOrIntegerBinary(c *ExecutionContext, operator string) error {
 		}
 		var value int64
 		switch operator {
-		case "and": value = l & r
-		case "or": value = l | r
-		case "xor": value = l ^ r
+		case "and":
+			value = l & r
+		case "or":
+			value = l | r
+		case "xor":
+			value = l ^ r
 		}
 		result = object.Object{Kind: object.IntegerKind, Value: value}
 	default:
@@ -2080,7 +2772,7 @@ func booleanOrIntegerBinary(c *ExecutionContext, operator string) error {
 }
 
 func operatorAnd(c *ExecutionContext) error { return booleanOrIntegerBinary(c, "and") }
-func operatorOr(c *ExecutionContext) error { return booleanOrIntegerBinary(c, "or") }
+func operatorOr(c *ExecutionContext) error  { return booleanOrIntegerBinary(c, "or") }
 func operatorXor(c *ExecutionContext) error { return booleanOrIntegerBinary(c, "xor") }
 
 func operatorNot(c *ExecutionContext) error {
@@ -2088,16 +2780,22 @@ func operatorNot(c *ExecutionContext) error {
 		return fmt.Errorf("vm: not requires an available execution context and operand stack")
 	}
 	value, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	var result object.Object
 	switch value.Kind {
 	case object.BooleanKind:
 		boolean, ok := value.Value.(bool)
-		if !ok { return fmt.Errorf("vm: not has malformed boolean operand") }
+		if !ok {
+			return fmt.Errorf("vm: not has malformed boolean operand")
+		}
 		result = object.Object{Kind: object.BooleanKind, Value: !boolean}
 	case object.IntegerKind:
 		integer, ok := value.Value.(int64)
-		if !ok { return fmt.Errorf("vm: not has malformed integer operand") }
+		if !ok {
+			return fmt.Errorf("vm: not has malformed integer operand")
+		}
 		result = object.Object{Kind: object.IntegerKind, Value: ^integer}
 	default:
 		return fmt.Errorf("vm: not requires a boolean or integer")
@@ -2105,7 +2803,6 @@ func operatorNot(c *ExecutionContext) error {
 	_, _ = c.OperandStack.Pop()
 	return c.OperandStack.Push(result)
 }
-
 
 // operatorBitshift applies PostScript bitshift using the VM's signed 64-bit
 // integer representation. Positive counts shift left; negative counts shift
@@ -2116,9 +2813,13 @@ func operatorBitshift(c *ExecutionContext) error {
 		return fmt.Errorf("vm: bitshift requires an available execution context and operand stack")
 	}
 	shiftObject, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	valueObject, err := c.OperandStack.Peek(1)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	if shiftObject.Kind != object.IntegerKind || valueObject.Kind != object.IntegerKind {
 		return fmt.Errorf("vm: bitshift requires two integers")
 	}
@@ -2129,12 +2830,18 @@ func operatorBitshift(c *ExecutionContext) error {
 	}
 	var result int64
 	if shift >= 0 {
-		if shift >= 64 { result = 0 } else { result = value << uint(shift) }
+		if shift >= 64 {
+			result = 0
+		} else {
+			result = value << uint(shift)
+		}
 	} else {
 		// Avoid negating MinInt64, whose absolute value is not representable.
 		magnitude := uint64(-(shift + 1)) + 1
 		if magnitude >= 64 {
-			if value < 0 { result = -1 }
+			if value < 0 {
+				result = -1
+			}
 		} else {
 			result = value >> uint(magnitude)
 		}
@@ -2144,7 +2851,6 @@ func operatorBitshift(c *ExecutionContext) error {
 	return c.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: result})
 }
 
-
 // unaryNumericOperator implements the core unary arithmetic and real math
 // operators. It validates the complete result before consuming the operand.
 func unaryNumericOperator(c *ExecutionContext, operator string) error {
@@ -2152,18 +2858,28 @@ func unaryNumericOperator(c *ExecutionContext, operator string) error {
 		return fmt.Errorf("vm: %s requires an available execution context and operand stack", operator)
 	}
 	value, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	if value.Kind == object.IntegerKind {
 		n, ok := value.Value.(int64)
-		if !ok { return fmt.Errorf("vm: %s has malformed integer operand", operator) }
+		if !ok {
+			return fmt.Errorf("vm: %s has malformed integer operand", operator)
+		}
 		switch operator {
 		case "neg":
-			if n == math.MinInt64 { return fmt.Errorf("vm: neg integer overflow") }
+			if n == math.MinInt64 {
+				return fmt.Errorf("vm: neg integer overflow")
+			}
 			_, _ = c.OperandStack.Pop()
 			return c.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: -n})
 		case "abs":
-			if n == math.MinInt64 { return fmt.Errorf("vm: abs integer overflow") }
-			if n < 0 { n = -n }
+			if n == math.MinInt64 {
+				return fmt.Errorf("vm: abs integer overflow")
+			}
+			if n < 0 {
+				n = -n
+			}
 			_, _ = c.OperandStack.Pop()
 			return c.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: n})
 		case "ceiling", "floor", "round", "truncate":
@@ -2179,20 +2895,32 @@ func unaryNumericOperator(c *ExecutionContext, operator string) error {
 	}
 	var result float64
 	switch operator {
-	case "neg": result = -n
-	case "abs": result = math.Abs(n)
-	case "ceiling": result = math.Ceil(n)
-	case "floor": result = math.Floor(n)
-	case "round": result = math.Round(n)
-	case "truncate": result = math.Trunc(n)
+	case "neg":
+		result = -n
+	case "abs":
+		result = math.Abs(n)
+	case "ceiling":
+		result = math.Ceil(n)
+	case "floor":
+		result = math.Floor(n)
+	case "round":
+		result = math.Round(n)
+	case "truncate":
+		result = math.Trunc(n)
 	case "sqrt":
-		if n < 0 { return fmt.Errorf("vm: sqrt domain error") }
+		if n < 0 {
+			return fmt.Errorf("vm: sqrt domain error")
+		}
 		result = math.Sqrt(n)
 	case "ln":
-		if n <= 0 { return fmt.Errorf("vm: ln domain error") }
+		if n <= 0 {
+			return fmt.Errorf("vm: ln domain error")
+		}
 		result = math.Log(n)
 	case "log":
-		if n <= 0 { return fmt.Errorf("vm: log domain error") }
+		if n <= 0 {
+			return fmt.Errorf("vm: log domain error")
+		}
 		result = math.Log10(n)
 	case "sin":
 		degrees := math.Remainder(n, 360)
@@ -2200,7 +2928,8 @@ func unaryNumericOperator(c *ExecutionContext, operator string) error {
 	case "cos":
 		degrees := math.Remainder(n, 360)
 		result = math.Cos(degrees * math.Pi / 180)
-	default: return fmt.Errorf("vm: unsupported unary numeric operator %q", operator)
+	default:
+		return fmt.Errorf("vm: unsupported unary numeric operator %q", operator)
 	}
 	if math.IsNaN(result) || math.IsInf(result, 0) {
 		return fmt.Errorf("vm: %s produced a non-finite result", operator)
@@ -2208,18 +2937,17 @@ func unaryNumericOperator(c *ExecutionContext, operator string) error {
 	_, _ = c.OperandStack.Pop()
 	return c.OperandStack.Push(object.Object{Kind: object.RealKind, Value: result})
 }
-func operatorNeg(c *ExecutionContext) error { return unaryNumericOperator(c, "neg") }
-func operatorAbs(c *ExecutionContext) error { return unaryNumericOperator(c, "abs") }
-func operatorCeiling(c *ExecutionContext) error { return unaryNumericOperator(c, "ceiling") }
-func operatorFloor(c *ExecutionContext) error { return unaryNumericOperator(c, "floor") }
-func operatorRound(c *ExecutionContext) error { return unaryNumericOperator(c, "round") }
+func operatorNeg(c *ExecutionContext) error      { return unaryNumericOperator(c, "neg") }
+func operatorAbs(c *ExecutionContext) error      { return unaryNumericOperator(c, "abs") }
+func operatorCeiling(c *ExecutionContext) error  { return unaryNumericOperator(c, "ceiling") }
+func operatorFloor(c *ExecutionContext) error    { return unaryNumericOperator(c, "floor") }
+func operatorRound(c *ExecutionContext) error    { return unaryNumericOperator(c, "round") }
 func operatorTruncate(c *ExecutionContext) error { return unaryNumericOperator(c, "truncate") }
-func operatorSqrt(c *ExecutionContext) error { return unaryNumericOperator(c, "sqrt") }
-func operatorLn(c *ExecutionContext) error { return unaryNumericOperator(c, "ln") }
-func operatorLog(c *ExecutionContext) error { return unaryNumericOperator(c, "log") }
-func operatorSin(c *ExecutionContext) error { return unaryNumericOperator(c, "sin") }
-func operatorCos(c *ExecutionContext) error { return unaryNumericOperator(c, "cos") }
-
+func operatorSqrt(c *ExecutionContext) error     { return unaryNumericOperator(c, "sqrt") }
+func operatorLn(c *ExecutionContext) error       { return unaryNumericOperator(c, "ln") }
+func operatorLog(c *ExecutionContext) error      { return unaryNumericOperator(c, "log") }
+func operatorSin(c *ExecutionContext) error      { return unaryNumericOperator(c, "sin") }
+func operatorCos(c *ExecutionContext) error      { return unaryNumericOperator(c, "cos") }
 
 // integerDivisionOperator implements PostScript integer quotient and remainder.
 // Operands are inspected and validated before either is consumed.
@@ -2228,17 +2956,27 @@ func integerDivisionOperator(c *ExecutionContext, operator string) error {
 		return fmt.Errorf("vm: %s requires an available execution context and operand stack", operator)
 	}
 	rightObject, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	leftObject, err := c.OperandStack.Peek(1)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	if leftObject.Kind != object.IntegerKind || rightObject.Kind != object.IntegerKind {
 		return fmt.Errorf("vm: %s requires two integers", operator)
 	}
 	left, err := integerOperand(leftObject, operator)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	right, err := integerOperand(rightObject, operator)
-	if err != nil { return err }
-	if right == 0 { return fmt.Errorf("vm: %s division by zero", operator) }
+	if err != nil {
+		return err
+	}
+	if right == 0 {
+		return fmt.Errorf("vm: %s division by zero", operator)
+	}
 	var result int64
 	if operator == "idiv" {
 		if left == math.MinInt64 && right == -1 {
@@ -2254,4 +2992,4 @@ func integerDivisionOperator(c *ExecutionContext, operator string) error {
 }
 
 func operatorIDiv(c *ExecutionContext) error { return integerDivisionOperator(c, "idiv") }
-func operatorMod(c *ExecutionContext) error { return integerDivisionOperator(c, "mod") }
+func operatorMod(c *ExecutionContext) error  { return integerDivisionOperator(c, "mod") }

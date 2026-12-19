@@ -37,26 +37,46 @@ const (
 
 func (k Kind) String() string {
 	switch k {
-	case EOF: return "EOF"
-	case Integer: return "Integer"
-	case Real: return "Real"
-	case Name: return "Name"
-	case LiteralName: return "LiteralName"
-	case String: return "String"
-	case ArrayStart: return "["
-	case ArrayEnd: return "]"
-	case ProcedureStart: return "{"
-	case ProcedureEnd: return "}"
-	case DictionaryStart: return "<<"
-	case DictionaryEnd: return ">>"
-	case ImmediatelyEvaluatedName: return "ImmediatelyEvaluatedName"
-	case Boolean: return "Boolean"
-	case HomogeneousNumberArray: return "HomogeneousNumberArray"
-	case EncodedName: return "EncodedName"
-	case BinaryObjectSequence: return "BinaryObjectSequence"
-	case Null: return "Null"
-	case Mark: return "Mark"
-	default: return "Illegal"
+	case EOF:
+		return "EOF"
+	case Integer:
+		return "Integer"
+	case Real:
+		return "Real"
+	case Name:
+		return "Name"
+	case LiteralName:
+		return "LiteralName"
+	case String:
+		return "String"
+	case ArrayStart:
+		return "["
+	case ArrayEnd:
+		return "]"
+	case ProcedureStart:
+		return "{"
+	case ProcedureEnd:
+		return "}"
+	case DictionaryStart:
+		return "<<"
+	case DictionaryEnd:
+		return ">>"
+	case ImmediatelyEvaluatedName:
+		return "ImmediatelyEvaluatedName"
+	case Boolean:
+		return "Boolean"
+	case HomogeneousNumberArray:
+		return "HomogeneousNumberArray"
+	case EncodedName:
+		return "EncodedName"
+	case BinaryObjectSequence:
+		return "BinaryObjectSequence"
+	case Null:
+		return "Null"
+	case Mark:
+		return "Mark"
+	default:
+		return "Illegal"
 	}
 }
 
@@ -99,16 +119,18 @@ type SystemNameResolver interface {
 type SystemNameResolverFunc func(index uint32) (name string, ok bool)
 
 func (f SystemNameResolverFunc) ResolveSystemName(index uint32) (string, bool) {
-	if f == nil { return "", false }
+	if f == nil {
+		return "", false
+	}
 	return f(index)
 }
 
 type Lexer struct {
 	systemNames SystemNameResolver
-	src []byte
-	off int
-	line int
-	col int
+	src         []byte
+	off         int
+	line        int
+	col         int
 	// pendingCR records a CR at the end of an opaque binary payload so a
 	// following LF outside that payload is still treated as the same line ending.
 	pendingCR bool
@@ -135,7 +157,9 @@ func (l *Lexer) Next() (Token, error) {
 	}
 	l.skipSpaceAndComments()
 	start := l.position()
-	if l.eof() { return Token{Kind: EOF, Start: start, End: start}, nil }
+	if l.eof() {
+		return Token{Kind: EOF, Start: start, End: start}, nil
+	}
 
 	b := l.peek()
 	if b >= 128 && b <= 159 {
@@ -143,26 +167,34 @@ func (l *Lexer) Next() (Token, error) {
 	}
 	switch b {
 	case '[':
-		l.advance(); return l.token(ArrayStart, start, nil), nil
+		l.advance()
+		return l.token(ArrayStart, start, nil), nil
 	case ']':
-		l.advance(); return l.token(ArrayEnd, start, nil), nil
+		l.advance()
+		return l.token(ArrayEnd, start, nil), nil
 	case '{':
-		l.advance(); return l.token(ProcedureStart, start, nil), nil
+		l.advance()
+		return l.token(ProcedureStart, start, nil), nil
 	case '}':
-		l.advance(); return l.token(ProcedureEnd, start, nil), nil
+		l.advance()
+		return l.token(ProcedureEnd, start, nil), nil
 	case '(':
 		return l.scanString(start)
 	case '/':
 		return l.scanName(start)
 	case '<':
 		if l.hasPrefix("<<") {
-			l.advanceN(2); return l.token(DictionaryStart, start, nil), nil
+			l.advanceN(2)
+			return l.token(DictionaryStart, start, nil), nil
 		}
-		if l.hasPrefix("<~") { return l.scanASCII85(start) }
+		if l.hasPrefix("<~") {
+			return l.scanASCII85(start)
+		}
 		return l.scanHexString(start)
 	case '>':
 		if l.hasPrefix(">>") {
-			l.advanceN(2); return l.token(DictionaryEnd, start, nil), nil
+			l.advanceN(2)
+			return l.token(DictionaryEnd, start, nil), nil
 		}
 		l.advance()
 		return Token{}, &LexError{Position: start, Message: "unexpected '>'"}
@@ -178,15 +210,21 @@ func (l *Lexer) All() ([]Token, error) {
 	var out []Token
 	for {
 		t, err := l.Next()
-		if err != nil { return nil, err }
+		if err != nil {
+			return nil, err
+		}
 		out = append(out, t)
-		if t.Kind == EOF { return out, nil }
+		if t.Kind == EOF {
+			return out, nil
+		}
 	}
 }
 
 func (l *Lexer) scanWord(start Position) (Token, error) {
 	begin := l.off
-	for !l.eof() && !isDelimiterOrSpace(l.peek()) && !isBinaryTokenIntroducer(l.peek()) { l.advance() }
+	for !l.eof() && !isDelimiterOrSpace(l.peek()) && !isBinaryTokenIntroducer(l.peek()) {
+		l.advance()
+	}
 	if begin == l.off {
 		if l.eof() {
 			return Token{}, &LexError{Position: start, Message: "unexpected end of input while scanning word"}
@@ -205,7 +243,9 @@ func (l *Lexer) scanWord(start Position) (Token, error) {
 		return Token{}, &LexError{Position: start, Message: "numeric value exceeds implementation range"}
 	}
 	name, err := decodeName([]byte(raw))
-	if err != nil { return Token{}, &LexError{Position: start, Message: err.Error()} }
+	if err != nil {
+		return Token{}, &LexError{Position: start, Message: err.Error()}
+	}
 	return l.token(Name, start, name), nil
 }
 
@@ -242,19 +282,29 @@ func (l *Lexer) scanString(start Position) (Token, error) {
 			out = append(out, b)
 		case ')':
 			depth--
-			if depth == 0 { return l.token(String, start, string(out)), nil }
+			if depth == 0 {
+				return l.token(String, start, string(out)), nil
+			}
 			out = append(out, b)
 		case '\\':
-			if l.eof() { return Token{}, &LexError{Position: start, Message: "unterminated escape in string"} }
+			if l.eof() {
+				return Token{}, &LexError{Position: start, Message: "unterminated escape in string"}
+			}
 			esc := l.peek()
 			l.advance()
 			switch esc {
-			case 'n': out = append(out, '\n')
-			case 'r': out = append(out, '\r')
-			case 't': out = append(out, '\t')
-			case 'b': out = append(out, '\b')
-			case 'f': out = append(out, '\f')
-			case '(', ')', '\\': out = append(out, esc)
+			case 'n':
+				out = append(out, '\n')
+			case 'r':
+				out = append(out, '\r')
+			case 't':
+				out = append(out, '\t')
+			case 'b':
+				out = append(out, '\b')
+			case 'f':
+				out = append(out, '\f')
+			case '(', ')', '\\':
+				out = append(out, esc)
 			case '\n': // escaped line continuation
 			case '\r':
 				// advance already consumes a following LF as part of CRLF.
@@ -263,7 +313,8 @@ func (l *Lexer) scanString(start Position) (Token, error) {
 				if esc >= '0' && esc <= '7' {
 					n := int(esc - '0')
 					for i := 0; i < 2 && !l.eof() && l.peek() >= '0' && l.peek() <= '7'; i++ {
-						n = n*8 + int(l.peek()-'0'); l.advance()
+						n = n*8 + int(l.peek()-'0')
+						l.advance()
 					}
 					out = append(out, byte(n))
 				} else {
@@ -292,15 +343,21 @@ func (l *Lexer) scanHexString(start Position) (Token, error) {
 		b := l.peek()
 		l.advance()
 		if b == '>' {
-			if len(digits)%2 == 1 { digits = append(digits, '0') }
+			if len(digits)%2 == 1 {
+				digits = append(digits, '0')
+			}
 			decoded := make([]byte, len(digits)/2)
 			if _, err := hexDecode(decoded, digits); err != nil {
 				return Token{}, &LexError{Position: start, Message: "invalid hexadecimal string"}
 			}
 			return l.token(String, start, string(decoded)), nil
 		}
-		if isWhite(b) { continue }
-		if !isHex(b) { return Token{}, &LexError{Position: bytePosition, Message: "invalid byte in hexadecimal string"} }
+		if isWhite(b) {
+			continue
+		}
+		if !isHex(b) {
+			return Token{}, &LexError{Position: bytePosition, Message: "invalid byte in hexadecimal string"}
+		}
 		digits = append(digits, b)
 	}
 	return Token{}, &LexError{Position: start, Message: "unterminated hexadecimal string"}
@@ -309,8 +366,12 @@ func (l *Lexer) scanHexString(start Position) (Token, error) {
 func (l *Lexer) scanASCII85(start Position) (Token, error) {
 	l.advanceN(2) // <~
 	begin := l.off
-	for !l.eof() && !l.hasPrefix("~>") { l.advance() }
-	if l.eof() { return Token{}, &LexError{Position: start, Message: "unterminated ASCII85 string"} }
+	for !l.eof() && !l.hasPrefix("~>") {
+		l.advance()
+	}
+	if l.eof() {
+		return Token{}, &LexError{Position: start, Message: "unterminated ASCII85 string"}
+	}
 	encoded := l.src[begin:l.off]
 	l.advanceN(2)
 	// PostScript permits all scanner whitespace inside ASCII85 data.
@@ -324,7 +385,9 @@ func (l *Lexer) scanASCII85(start Position) (Token, error) {
 	}
 	decoded := make([]byte, len(compact)*4/5+8)
 	n, consumed, err := ascii85.Decode(decoded, compact, true)
-	if err != nil { return Token{}, &LexError{Position: start, Message: "invalid ASCII85 string: " + err.Error()} }
+	if err != nil {
+		return Token{}, &LexError{Position: start, Message: "invalid ASCII85 string: " + err.Error()}
+	}
 	if consumed != len(compact) {
 		return Token{}, &LexError{Position: start, Message: "invalid ASCII85 string: trailing encoded data"}
 	}
@@ -333,10 +396,15 @@ func (l *Lexer) scanASCII85(start Position) (Token, error) {
 
 func (l *Lexer) skipSpaceAndComments() {
 	for !l.eof() {
-		if isWhite(l.peek()) { l.advance(); continue }
+		if isWhite(l.peek()) {
+			l.advance()
+			continue
+		}
 		if l.peek() == '%' {
 			// PostScript comments end at CR, LF, CRLF, or Form Feed.
-			for !l.eof() && l.peek() != '\n' && l.peek() != '\r' && l.peek() != '\f' { l.advance() }
+			for !l.eof() && l.peek() != '\n' && l.peek() != '\r' && l.peek() != '\f' {
+				l.advance()
+			}
 			continue
 		}
 		break
@@ -362,7 +430,9 @@ func decodeName(src []byte) (string, error) {
 
 func hexValue(b byte) byte {
 	b = lower(b)
-	if b >= '0' && b <= '9' { return b - '0' }
+	if b >= '0' && b <= '9' {
+		return b - '0'
+	}
 	return b - 'a' + 10
 }
 
@@ -520,10 +590,11 @@ func realSyntax(s string) bool {
 func (l *Lexer) token(k Kind, start Position, value any) Token {
 	return Token{Kind: k, Text: string(l.src[start.Offset:l.off]), Value: value, Start: start, End: l.position()}
 }
-func (l *Lexer) position() Position { return Position{Offset:l.off, Line:l.line, Column:l.col} }
-func (l *Lexer) eof() bool { return l.off >= len(l.src) }
-func (l *Lexer) peek() byte { return l.src[l.off] }
+func (l *Lexer) position() Position      { return Position{Offset: l.off, Line: l.line, Column: l.col} }
+func (l *Lexer) eof() bool               { return l.off >= len(l.src) }
+func (l *Lexer) peek() byte              { return l.src[l.off] }
 func (l *Lexer) hasPrefix(s string) bool { return bytes.HasPrefix(l.src[l.off:], []byte(s)) }
+
 // advanceN consumes exactly n source bytes. It preserves CRLF accounting even
 // when the requested byte boundary falls between the CR and LF.
 func (l *Lexer) advanceN(n int) {
@@ -533,7 +604,9 @@ func (l *Lexer) advanceN(n int) {
 	l.advanceOpaque(n)
 }
 func (l *Lexer) advance() {
-	if l.eof() { return }
+	if l.eof() {
+		return
+	}
 	b := l.src[l.off]
 	if l.pendingCR {
 		l.pendingCR = false
@@ -543,19 +616,30 @@ func (l *Lexer) advance() {
 		}
 	}
 	l.off++
-	if b == '\n' { l.line++; l.col=1 } else if b == '\r' {
+	if b == '\n' {
+		l.line++
+		l.col = 1
+	} else if b == '\r' {
 		// CR is a line ending; CRLF is treated as one line break.
-		if !l.eof() && l.src[l.off] == '\n' { l.off++ }
-		l.line++; l.col=1
+		if !l.eof() && l.src[l.off] == '\n' {
+			l.off++
+		}
+		l.line++
+		l.col = 1
 	} else {
 		l.col++
 	}
 }
-func isWhite(b byte) bool { return b == 0 || b == 9 || b == 10 || b == 12 || b == 13 || b == 32 }
+func isWhite(b byte) bool                 { return b == 0 || b == 9 || b == 10 || b == 12 || b == 13 || b == 32 }
 func isBinaryTokenIntroducer(b byte) bool { return b >= 128 && b <= 159 }
 func isDelimiterOrSpace(b byte) bool {
-	if isWhite(b) { return true }
-	switch b { case '(', ')', '<', '>', '[', ']', '{', '}', '/', '%': return true }
+	if isWhite(b) {
+		return true
+	}
+	switch b {
+	case '(', ')', '<', '>', '[', ']', '{', '}', '/', '%':
+		return true
+	}
 	return false
 }
 func isHex(b byte) bool { return b >= '0' && b <= '9' || b >= 'a' && b <= 'f' || b >= 'A' && b <= 'F' }
@@ -572,4 +656,9 @@ func hexDecode(dst, src []byte) (int, error) {
 	}
 	return len(dst), nil
 }
-func lower(b byte) byte { if b >= 'A' && b <= 'Z' { return b + ('a'-'A') }; return b }
+func lower(b byte) byte {
+	if b >= 'A' && b <= 'Z' {
+		return b + ('a' - 'A')
+	}
+	return b
+}
