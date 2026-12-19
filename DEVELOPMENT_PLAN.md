@@ -4139,3 +4139,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Execute focused Parser tests and coverage; pending runner availability.
 - [ ] Inspect fresh CI results and fix actual failures.
 - [ ] Continue to the next uncovered Parser statement.
+
+
+### 2026-12-20 — Increment 1075: Parser SyntaxError nil-receiver coverage
+- [x] Confirm `SyntaxError.Error` nil-receiver branch lacks a dedicated assertion.
+- [x] Archive `docs/plans/2026-12-20-parser-syntax-error-nil-receiver-coverage-increment-1075.md`.
+- [x] Add `TestSyntaxErrorNilReceiver` to existing `parser/parser_test.go`.
+- [ ] Focused Parser execution and coverage remain pending CI runner allocation.
+- [ ] Inspect fresh CI logs and continue statement-coverage review.
