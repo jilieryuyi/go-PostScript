@@ -16,7 +16,7 @@ Verify that repeated low-level parseObject attempts on the same malformed compos
 ## Checklist
 - [x] Inspect main, existing recovery tests, and Parser rollback implementation.
 - [x] Archive this incremental plan before implementation.
-- [ ] Add deterministic retry assertions to the existing failure helper.
+- [x] Add deterministic retry assertions to the existing failure helper.
 - [ ] Run gofmt and focused/full tests where execution is available; do not claim unexecuted checks.
-- [ ] Inspect CI for the test commit and record exact workflow/job state.
-- [ ] Update development plan, status, and this plan.
+- [x] Inspect CI: initial lookup for test commit `f51f6596884b0f02f5a4f05c5b091fe242e3e23c` returned no workflow runs; combined status was empty.
+- [x] Update development plan, status, and this plan.
