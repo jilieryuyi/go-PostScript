@@ -2094,3 +2094,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Keep the fuzz target in `parser/parser_test.go`; no new test file.
 - [ ] Execute fuzz seeds/fuzzing, parser/full tests, race, and vet; runtime verification pending.
 - Plan: `docs/plans/2026-12-19-parser-delimiter-stream-fuzz-increment-753.md`.
+
+- CI follow-up: Increment 752 Go CI #2577 and Runner Diagnostic #2191 failed; Increment 753 Go CI #2578 and Runner Diagnostic #2192 failed. All jobs returned `steps=null` and `logs_url=null`; root cause unavailable. CI failures do not block development.
