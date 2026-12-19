@@ -10,12 +10,19 @@ Bring the `bitshift` VM operator's defensive entry contract in line with the oth
 - Tests belong beside the existing bitshift tests in `vm/vm_test.go`; no new test file is needed.
 
 ## Checklist
-- [ ] Add a defensive nil-context / nil-operand-stack guard to `operatorBitshift`.
-- [ ] Add colocated regression cases for nil context, nil operand stack, and insufficient operands.
-- [ ] Assert insufficient-operand failure leaves the available operand unchanged.
+- [x] Add a defensive nil-context / nil-operand-stack guard to `operatorBitshift`.
+- [x] Add colocated regression cases for nil context, nil operand stack, and insufficient operands.
+- [x] Assert insufficient-operand failure leaves the available operand unchanged.
 - [ ] Run gofmt, `go test ./vm`, and `go test ./...` if an execution environment is available; never claim unrun tests passed.
 - [ ] Record CI run IDs and actual outcomes; CI failures do not block the next independent increment.
 - [ ] Update `DEVELOPMENT_PLAN.md` and `DEVELOPMENT_STATUS.md`.
+
+## Implementation and validation
+- Added a nil-context / nil-operand-stack guard to `operatorBitshift`.
+- Added regression coverage next to existing bitshift tests in `vm/vm_test.go`; covers nil context, missing stack, and one-operand failure atomicity.
+- No new test file and no unrelated production changes.
+- Local gofmt and Go test commands have not been executed through this GitHub connection; no pass is claimed.
+- CI will be checked after the implementation commits.
 
 ## Validation policy
 Only commands actually executed may be marked passed. Distinguish source/test additions from executed validation and report CI runner failures without attributing an unverified root cause.
