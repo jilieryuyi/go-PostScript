@@ -8835,6 +8835,65 @@ func TestBinaryObjectNodeValidatesSystemNameMetadataBeforeResolver(t *testing.T)
 		t.Fatalf("resolver calls = %d, want 0 when any BOS record is malformed", calls)
 	}
 
+	// A later top-level root that exceeds the nested-array depth budget must
+	// also be rejected before the earlier valid name reaches the resolver.
+	{
+		makeTokens := func() []lexer.Token {
+			position := lexer.Position{Offset: 8, Line: 1, Column: 9}
+			seq := &lexer.BinaryObjectSequence{
+				TopLevelCount: 2,
+				Objects: []lexer.BinaryObject{
+					{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: 7}},
+					{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+					{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
+					{Type: 1, Value: int64(11)},
+				},
+			}
+			return []lexer.Token{
+				{Kind: lexer.BinaryObjectSequence, Value: seq, Start: position, End: position},
+				{Kind: lexer.EOF, Start: position, End: position},
+			}
+		}
+		t.Run("later depth failure suppresses earlier resolver", func(t *testing.T) {
+			calls := 0
+			resolver := lexer.SystemNameResolverFunc(func(uint32) (string, bool) {
+				calls++
+				return "resolved", true
+			})
+			program, err := NewWithMaxDepthAndSystemNameResolver(makeTokens(), 2, resolver).Parse()
+			if program != nil {
+				t.Fatalf("Parse() program = %#v, want nil for depth failure", program)
+			}
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok || syntaxErr.Message != "binary object nesting depth exceeded" {
+				t.Fatalf("Parse() error = %#v, want binary object nesting depth exceeded", err)
+			}
+			if calls != 0 {
+				t.Fatalf("resolver calls = %d, want 0 when later root exceeds depth", calls)
+			}
+		})
+		t.Run("exact nested depth boundary preserves resolver", func(t *testing.T) {
+			var resolved []uint32
+			resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+				resolved = append(resolved, index)
+				return "resolved", true
+			})
+			program, err := NewWithMaxDepthAndSystemNameResolver(makeTokens(), 3, resolver).Parse()
+			if err != nil {
+				t.Fatalf("Parse() at exact depth boundary: %v", err)
+			}
+			if program == nil || len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 2 {
+				t.Fatalf("program = %#v, want two top-level BOS roots", program)
+			}
+			if len(resolved) != 1 || resolved[0] != 7 {
+				t.Fatalf("resolver indices = %v, want [7]", resolved)
+			}
+			if program.Nodes[0].Children[0].Token.Value != "resolved" {
+				t.Errorf("resolved first root = %#v, want canonical name", program.Nodes[0].Children[0])
+			}
+		})
+	}
+
 }
 
 func TestBinaryObjectNodeRejectsInvalidMetadata(t *testing.T) {
