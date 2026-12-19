@@ -889,11 +889,11 @@ func binaryObjectNodeWithResolverBudget(seq *lexer.BinaryObjectSequenceData, ind
 			// A 0xffff length is the BOS system-name-table sentinel. When
 			// the parser has a resolver, it replaces the encoded reference
 			// with its canonical name while preserving that sentinel.
-			if obj.Length != ^uint16(0) && uint64(len(value)) != uint64(obj.Length) {
+			if obj.Length != 0 && obj.Length != ^uint16(0) && uint64(len(value)) != uint64(obj.Length) {
 				return Node{}, syntaxError(fmt.Sprintf("binary name object type %d has inconsistent length metadata", obj.Type))
 			}
 		case lexer.EncodedSystemName:
-			if obj.Length != ^uint16(0) {
+			if obj.Length != 0 && obj.Length != ^uint16(0) {
 				return Node{}, syntaxError(fmt.Sprintf("binary name object type %d has invalid system-name metadata", obj.Type))
 			}
 		default:
@@ -911,7 +911,7 @@ func binaryObjectNodeWithResolverBudget(seq *lexer.BinaryObjectSequenceData, ind
 		if !ok {
 			return Node{}, syntaxError("binary string object has invalid payload")
 		}
-		if uint64(len(value)) != uint64(obj.Length) {
+		if obj.Length != 0 && uint64(len(value)) != uint64(obj.Length) {
 			return Node{}, syntaxError("binary string object has inconsistent length metadata")
 		}
 	case 9:
@@ -919,7 +919,7 @@ func binaryObjectNodeWithResolverBudget(seq *lexer.BinaryObjectSequenceData, ind
 		if !ok {
 			return Node{}, syntaxError("invalid binary array reference")
 		}
-		if int(obj.Length) != ref.Length {
+		if obj.Length != 0 && int(obj.Length) != ref.Length {
 			return Node{}, syntaxError("binary array reference length metadata does not match payload")
 		}
 		arrayReference = ref
