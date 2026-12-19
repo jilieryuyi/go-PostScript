@@ -3949,3 +3949,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, focused/full tests, race, and vet when a Go runner is available.
 - [x] Inspect CI for test commit `8ba2415b639df6489062778a3f831dec3f1ab573`: Go CI #3125 (`50517772908`) is pending with zero jobs allocated; Runner Diagnostic #2739 (`50517772840`) has one validation job queued without steps/logs.
 - Plan archive commit: `a2c391fcb8f2e4398824828b0810227689ef8932`.
+
+
+### 2026-12-20 — Increment 1043: Resolver callback re-entry boundary
+- [x] Inspect `Parser.Parse` single-flight (`sync.Once`) behavior and existing Resolver/concurrency tests.
+- [x] Archive `docs/plans/2026-12-20-parser-resolver-reentry-increment-1043.md` before implementation.
+- [ ] Document that a Resolver callback must not recursively call `Parse` on the same Parser; separate Parser instances remain supported.
+- [ ] Add one grouped nested-independent-Parser regression to existing `parser/parser_test.go`; no new test file.
+- [ ] Verify nested parse results, callback order/count, and outer AST resolution.
+- [ ] Run gofmt, focused/full tests, race, and vet when a Go runner is available.
+- [ ] Inspect CI jobs/logs and record exact status.
+- Plan archive commit: `9e1cbebabf06fdb3b9f6beef1d5bfaddbd8f7858`.
