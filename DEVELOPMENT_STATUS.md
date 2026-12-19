@@ -4080,3 +4080,14 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - CI for test commit `b93d13eb89b8dda01c95b3700bfd4d00e92121b4`: Go CI #3132 (`50518636073`) is pending; its `test` job is queued with no steps/logs yet.
 - Plan: `docs/plans/2026-12-20-parser-bos-mid-resolution-panic-increment-1046.md`.
 - Test commit: `b93d13eb89b8dda01c95b3700bfd4d00e92121b4`.
+
+
+## Increment 1047 — Concurrent BOS Resolver panic isolation
+- [x] Archived the plan before implementation at `docs/plans/2026-12-20-parser-concurrent-bos-panic-increment-1047.md`.
+- [x] Added `TestParserConcurrentBOSMidResolutionPanicIsCached` to existing `parser/parser_test.go`; 32 concurrent Parse callers share one Parser and one two-name BOS sequence whose second Resolver callback panics.
+- [x] Asserted every caller receives nil Program and the same cached `*ResolverPanicError`, the original panic value is retained, Resolver calls are exactly `[111, 112]`, nesting depth returns to zero, and cached Parse does not call Resolver again.
+- [x] No new test file; no production-code change.
+- [ ] gofmt and executable validation (`go test ./parser`, `go test ./...`, race, vet, and independent Lexer/Parser coverage) remain unverified; no local Go runner was used.
+- CI observation: Go CI #3132 (`50518636073`) is for the prior Increment 1046 test commit, not Increment 1047. Its formatter step failed, tests were skipped, coverage enforcement failed after the skipped tests, and race detector failed. Job log retrieval returned BlobNotFound, so the exact formatter/race diagnostics are unavailable. Latest Increment 1047 test commit `77ca018623dabff7fb21c393483693b683fbe0f6` had no workflow run associated at inspection time.
+- Plan: `docs/plans/2026-12-20-parser-concurrent-bos-panic-increment-1047.md`.
+- Test commits: `56cb968596f2ecfdd8131f2b84b2dab72de90a81`, `77ca018623dabff7fb21c393483693b683fbe0f6`.
