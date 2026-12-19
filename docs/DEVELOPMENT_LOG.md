@@ -6309,3 +6309,17 @@
 - gofmt、Go tests、fuzz 执行、race、vet 和覆盖率尚未执行，不宣称通过。
 
 - CI 记录：Go CI Run `50448970552`（#2516）与 Runner Diagnostic Run `50448970503`（#2130）均 failure，Jobs API 的 steps 为空，无法判断原因；不宣称测试通过，CI 故障不阻塞后续开发。
+
+
+## 2026-12-19 — BOS declared-root and referenced-tail isolation increment 700
+
+- 在既有 `parser/parser_test.go` 新增有界 Fuzz：`FuzzParseBOSDeclaredRootReferencedTailIsolation`，输入最多 12 字节，数据对象最多 8 个。
+- 验证单个声明根数组可引用 TopLevelCount 根节点前缀之后的对象表记录。
+- 验证引用区间之后的保留/不支持对象不会被错误物化。
+- 检查 AST 形状、子节点顺序和值、Token.Kind 及 BOS 源位置。
+- 生成越界 offset、超长 range、负 offset、负 length，检查 SyntaxError 消息和位置、零值 Node，以及 parseObject 失败时 cursor 不前移。
+- 所有测试集中在现有 Parser 测试文件；无新增测试文件，无生产代码改动。
+- 计划：`docs/plans/2026-12-19-bos-declared-root-tail-isolation-increment-700.md`。
+- 测试提交：`863dc8f00420375aed1951843bafb8b1a6eb3c13`；边界修正：`8a801faf23b759188f0796e2e1f4a6314e57aba2`；错误结果断言强化：`40f267cc83ac082e0dc43c83a32c1c8faa7c41f5`。
+- Go CI `50449149783`、Runner Diagnostic `50449149826` 均失败，Jobs API 未提供 steps，原因未确认。
+- gofmt、Go tests、fuzz 执行、race、vet 和覆盖率尚未执行，不宣称通过。
