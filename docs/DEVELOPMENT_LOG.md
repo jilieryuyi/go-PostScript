@@ -7609,3 +7609,10 @@ Added `TestParseBOSPreflightRejectsLaterMalformedRootBeforeResolver` to the exis
 Implementation/test commit: `2d80c6f39be690297ecb2e2f1570211ec4d1dc41`. Runtime test execution is unverified; current-HEAD CI/Runner Diagnostic must be inspected before marking validation complete.
 
 Increment 974 source-level follow-up: aligned ParseSource tests with the BOS token wrapper AST (one BOS wrapper per BOS token), including nested arrays, inline UTF-8 payloads, multiple/interleaved BOS streams, and semantic byte-order equivalence that ignores raw encoded envelope bytes. Corrected Type 2 test interpretation: scale 0 is IEEE-754 binary32; fixed-point scales begin at 1. Replaced the invalid `@` Illegal-token fixture with unmatched `]`. Malformed BOS source tests now expect Lexer LexError, while Parser rollback/cache tests use synthetic token streams with malformed object records and valid source spans. Commits: `46d2fdba`, `a74a7bcc`, `6d7237c6`, `cce8ae48`, `3227cc35`, `85451448`, `59dc3373`, `80e13247`. Go CI #2986 formatting passed; tests and coverage gate failed; race was still running. Runner Diagnostic #2600 queued; logs unavailable.
+
+
+## Increment 976 — BOS resolver preflight regression consolidation
+
+Consolidated the unsupported BOS object-type regression into the existing `TestBOSPreflightRejectsMalformedLaterObjectsBeforeResolverSideEffects` as a table-driven subtest. The test now exercises both a malformed integer payload and unsupported type 99, and checks resolver isolation, parser cursor/depth stability, and cached failure identity for both cases. Removed the near-duplicate standalone test and kept all coverage in `parser/parser_test.go`.
+
+Commit: `384b8ccfc591f745a2dd9406b7444903704c7985`. Prior Go CI #2986 had formatting success but failures in tests, statement-coverage enforcement, and race detector. Lexer fuzz passed; parser-source fuzz was still running at the last observation. Exact job logs were not yet retrievable while the workflow remained active, and Runner Diagnostic #2600 was queued. No test-pass claim is made for the consolidated HEAD.
