@@ -499,3 +499,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt and Go tests; not executed through the current GitHub connection.
 - [ ] Record CI outcome.
 - Plan archive: `docs/plans/2026-12-19-vm-whole-context-replacement-integrity-increment-564.md`.
+
+### 2026-12-19 — Increment 565: panic-time execution state rollback
+- [x] Fix panic unwinding so operator panics trigger dictionary-scope rollback before the original panic is rethrown.
+- [x] Preserve deferred guard release and execution-stack cleanup.
+- [x] Add grouped regression coverage for panic propagation, dictionary stack restoration, guard release, and interpreter reuse.
+- [ ] Run gofmt and Go tests; not executed through the current GitHub connection.
+- [ ] Record CI outcome.
+- Plan archive: `docs/plans/2026-12-19-vm-panic-state-rollback-increment-565.md`.
