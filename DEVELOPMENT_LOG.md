@@ -614,3 +614,13 @@
 - The test checks view len/cap, shared overlap address across traversal roots, full-capacity data, detached storage, caller-mutation isolation, and mutation visibility across the two snapshots.
 - Test commit: `fb569125b3659d829d4f33f70ac83eb2b131c990`.
 - CI and executable test verification are pending; no gofmt, focused/full test, race, fuzz, coverage, or vet pass is claimed.
+
+
+## 2026-12-20 — Increment 1123: Zero-length overlapping BOS object-table views inside cycles
+- Refreshed `main` and inspected existing zero-length `[]any` view, BOS object-table overlap, and cyclic graph regression coverage.
+- Identified the missing combination: zero-length `Objects` views with positive capacity, overlapping offsets, and cyclic references held only in capacity tails.
+- Archived the plan before implementation: `docs/plans/2026-12-20-parser-zero-length-overlapping-bos-tables-increment-1123.md`.
+- Added `TestNewPreservesZeroLengthOverlappingBOSTablesInsideCycles` to existing `parser/parser_test.go`; no new test file and no production changes.
+- The regression covers both root orders, 0/cap headers, overlapping element identity, cloned cycle references, caller-storage isolation, and independent Parser snapshots.
+- Test commit: `cfc724f5f4d5acfc5952a0dcc78f4735c55063be`.
+- CI and executable test verification are pending; no gofmt, focused/full test, race, fuzz, coverage, or vet pass is claimed.
