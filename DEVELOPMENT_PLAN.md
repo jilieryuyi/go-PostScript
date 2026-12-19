@@ -3091,3 +3091,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Runtime gofmt, focused Parser tests, and `go test ./...` not executed: no local Go checkout is exposed through this GitHub editing connection.
 - CI for this commit pending at documentation time; latest visible CI runs still target Increment 876 and fail before runner startup. CI failures do not block development.
 - Implementation/source assertions complete; runtime validation pending.
+
+### 2026-12-19 — Increment 878: BOS across multiple nesting paths
+- [x] Archived plan before implementation: `docs/plans/2026-12-19-parser-bos-multiple-nesting-paths-resolver-order-increment-878.md`.
+- [x] Added `TestParseSourceBOSAcrossNestedPathsPreservesDepthFirstResolverOrder` in `parser/parser_test.go`.
+- [x] Covered two distinct paths inside one outer Array: Procedure → Dictionary → BOS Type 3, and Dictionary → Array → Procedure → BOS Type 6.
+- [x] Asserted the full AST boundaries, child counts, and source order for both branches.
+- [x] Asserted Resolver callback order `[91, 92]` and the distinct Type 3/Type 6 execution semantics.
+- [x] Kept tests grouped in the existing Parser test file; no new test file.
+- [ ] Runtime gofmt, focused Parser tests, and `go test ./...` not executed through this GitHub-only editing connection; no pass or coverage percentage is claimed.
+- CI for this commit pending at documentation time; CI/runner failures do not block development.
+- Implementation/source assertions complete; runtime validation pending.
