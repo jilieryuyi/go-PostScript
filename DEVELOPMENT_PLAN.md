@@ -5200,3 +5200,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Confirmed current Go CI still has zero jobs and no artifacts; no current-main test execution is evidenced.
 - [ ] Wait for runner allocation, then inspect all test/race/fuzz/vet/coverage outputs before further parser/lexer edits.
 
+
+## Increment 1171 — Current-main runner evidence checkpoint
+- [x] Archived the increment plan: `docs/plans/2026-12-20-current-main-runner-evidence-increment-1171.md`.
+- [x] Confirmed `main` is the target branch and Increment 1170 remains the latest source/test checkpoint.
+- [x] Rechecked current HEAD `d1960025ef50494e6211325f1f72512905bbc9ba`: no push workflow run or combined status checks were returned.
+- [x] Go CI `50544920179` still has zero jobs and no logs/artifacts.
+- [x] Parser nil-receiver regression remains grouped in `parser/parser_test.go`; Lexer/Parser test organization is unchanged.
+- [ ] Inspect test/race/fuzz/vet/coverage output after a runner starts; continue from reproducible failures or uncovered statements.
+- Decision: no speculative source change; current blocker is runner execution evidence, not a confirmed code defect.
