@@ -1366,3 +1366,15 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] `gofmt`, `go test ./parser`, `go test ./...`, focused fuzzing, race tests, and coverage remain unexecuted; no pass is claimed.
 - [x] Push workflows were found for test commit `ea1cc8a8db0186d4751d535fd3a44b57066f824a`: Go CI run `50447557315` and Runner Diagnostic run `50447557305` both failed. Their job records exposed no step details/logs, so the failure cause is unconfirmed; no CI pass is claimed.
 - Plan: `docs/plans/2026-12-19-multi-node-cross-linked-cycle-increment-690.md`.
+
+
+## Increment 691 — BOS cycle max-depth boundary and retry parity
+- [x] Added bounded `FuzzBinaryObjectNodeCycleDepthBoundaryRetryParity` to `parser/parser_test.go`.
+- [x] Covered root → A → B → A and exact failure/success depth thresholds from root, A, and B entry points.
+- [x] Verified cycle-closing arrays consume depth and depth errors retain the supplied source line/column.
+- [x] Verified caller path marks restore after failures and remain intact after retries at sufficient depth.
+- [x] Asserted finite entry-specific AST cycle closure and scalar payload/source positions.
+- [x] No production-code changes and no additional test file.
+- [ ] `gofmt`, `go test ./parser`, `go test ./...`, focused fuzzing, race tests, and coverage remain unexecuted; no pass is claimed.
+- [ ] CI result for final test correction commit `5f9028590d1a49267c2f0579e16fbd0fb569935c` pending lookup.
+- Plan: `docs/plans/2026-12-19-cycle-depth-boundary-retry-increment-691.md`.
