@@ -562,5 +562,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Test duplicate, empty-name, and nil-implementation registration failures preserve existing registry state.
 - [x] Keep tests grouped in `vm/vm_test.go`.
 - [ ] Run gofmt, go test ./vm, go test ./..., and go test -race ./vm; not executed through the current GitHub connection.
-- [ ] Record CI outcome.
+- [x] Record CI outcome: Go CI `50429143570` and Runner Diagnostic `50429143508` failed; both job records expose `steps=null` and `logs_url=null`, so no test output or actionable root cause is available..
 - Plan archive: `docs/plans/2026-12-19-vm-interpreter-registry-lifecycle-increment-571.md`.
