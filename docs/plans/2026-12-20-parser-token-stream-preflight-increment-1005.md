@@ -23,7 +23,7 @@ Add direct regression coverage for `validateTokenStreamSourceOrder`, the Parser'
 - [x] Add 17 consolidated direct preflight contract cases to the existing `parser/parser_test.go` in commits `4b44e7c6dcc222ea2c9c488ec1ff029fbbc1d96c`, `10776b2a64781eb1ba15537a2e943b675308467e`, and `3e9e9cfc6d514dd3b299fb5c2a539df64f0f929b`.
 - [x] Review fixtures against validation order; adjusted the within-token backward-coordinate case to use monotonic byte offsets so it reaches the intended coordinate check.
 - [x] Inspect new push-triggered Go CI run `50508952732` (pending) and Runner Diagnostic run `50508952766` (queued); neither has supplied job results yet.
-- [ ] Update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `DEVELOPMENT_LOG.md` incrementally.
+- [x] Incrementally update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `DEVELOPMENT_LOG.md` with exact commits and unverified CI state.
 
 ## Guardrails
 
