@@ -24,7 +24,8 @@ Add Parse-level integration coverage for multiple top-level BOS roots that share
 - [x] Both resolved atom values and executable-name token kinds are asserted in the AST.
 - [x] Parser state is asserted at pos 2, depth 0.
 - [x] Test remains in `parser/parser_test.go`; no additional test file.
-- [x] Push workflow lookup returned no runs; local Go runtime validation remains unavailable and no pass is claimed.
+- [x] Runner Diagnostic run #2422 failed; its only job reported `steps=null` and no logs URL, so the root cause is unknown. CI failure does not block development.
+- [x] Local Go runtime validation remains unavailable; no pass is claimed.
 
 ## Validation
 - Run gofmt, focused Parser test, `go test ./...`, race, vet, and coverage when a Go runtime is available.
