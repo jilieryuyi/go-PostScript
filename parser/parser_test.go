@@ -18704,3 +18704,71 @@ func TestParseUnterminatedCompositeKindsReportTheirOwnBoundary(t *testing.T) {
 		})
 	}
 }
+
+
+// TestParseDiscardsPartialProgramAfterCompositePrefixFailure verifies that
+// successfully built composite roots are not exposed when a later top-level
+// token makes the complete Program invalid.
+func TestParseDiscardsPartialProgramAfterCompositePrefixFailure(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+	}{
+		{name: "array prefix", source: "[1 2] @"},
+		{name: "procedure prefix", source: "{ 1 2 } @"},
+		{name: "dictionary prefix", source: "<< /key [1] >> @"},
+		{name: "mixed composite prefix", source: "[{<< /key 1 >>}] 23 @"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens, err := lexer.New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatalf("lex source: %v", err)
+			}
+			failureIndex := -1
+			for i, tok := range tokens {
+				if tok.Kind == lexer.Illegal {
+					failureIndex = i
+					break
+				}
+			}
+			if failureIndex < 1 {
+				t.Fatalf("fixture %q has no Illegal token after a valid prefix: %#v", tt.source, tokens)
+			}
+
+			p := New(tokens)
+			firstProgram, firstErr := p.Parse()
+			if firstProgram != nil {
+				t.Fatalf("Parse() returned partial Program with %d nodes, want nil", len(firstProgram.Nodes))
+			}
+			syntaxErr, ok := firstErr.(*SyntaxError)
+			if !ok {
+				t.Fatalf("Parse() error = %T (%v), want *SyntaxError", firstErr, firstErr)
+			}
+			if syntaxErr.Message != "illegal token" {
+				t.Errorf("error message = %q, want illegal token", syntaxErr.Message)
+			}
+			if syntaxErr.Position != tokens[failureIndex].Start {
+				t.Errorf("error position = %+v, want failing token start %+v", syntaxErr.Position, tokens[failureIndex].Start)
+			}
+			if p.pos != failureIndex {
+				t.Errorf("cursor after failure = %d, want failing token index %d", p.pos, failureIndex)
+			}
+			if p.depth != 0 {
+				t.Errorf("depth after failure = %d, want 0", p.depth)
+			}
+
+			secondProgram, secondErr := p.Parse()
+			if secondProgram != nil {
+				t.Errorf("repeated Parse() returned partial Program %#v, want nil", secondProgram)
+			}
+			if secondErr != firstErr {
+				t.Errorf("repeated Parse() error = %v, want cached error %v", secondErr, firstErr)
+			}
+			if p.pos != failureIndex || p.depth != 0 {
+				t.Errorf("state after cached failure = cursor %d depth %d, want %d/0", p.pos, p.depth, failureIndex)
+			}
+		})
+	}
+}
