@@ -4703,3 +4703,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, focused parser tests, and full Go tests; execution evidence is pending.
 - [ ] Inspect Go CI and Runner Diagnostic jobs/logs for this increment.
 - Test commit: `efc6a90cac7fbf93defb2213401eaa23c61dd43b`.
+
+
+### 2026-12-20 — Increment 1128: Resolver-time shared byte payload snapshot isolation
+- [x] Archive the incremental plan before implementation: `docs/plans/2026-12-20-parser-resolver-shared-byte-payload-snapshot-increment-1128.md`.
+- [x] Add `TestParserResolverMutationOfCallerSharedBytePayloadDoesNotChangeActiveSnapshot` to the existing `parser/parser_test.go`.
+- [x] Use two partially overlapping String token byte views; mutate their shared caller-owned backing byte inside the earlier ASCII EncodedName Resolver callback.
+- [x] Assert the caller mutation occurs, both AST payloads preserve original bytes and len/cap, their overlap remains shared, and the AST storage is detached from caller memory.
+- [x] Assert source order, exactly one Resolver invocation, and cached Parse result stability.
+- [x] No new test file and no production changes.
+- [ ] Run gofmt, focused parser tests, and full Go tests; no executable test result is available yet.
+- [ ] Recheck Go CI and Runner Diagnostic jobs/logs for this increment.
+- Test commit: `1a522d4a6debcc530ee6dfec53a328bd779c0079`.
