@@ -7996,3 +7996,8 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Inspected CI #3301. Lexer coverage 100.0%; Parser profile could not compile due invalid slice comparisons. Lexer fuzz passed; Parser fuzz/vet blocked; race job surfaced additional Lexer/VM failures.
 - Replaced five invalid slice comparisons with `reflect.DeepEqual` in `parser/parser_test.go`; normalized formatting in existing module test files.
 - Fresh CI #3304 triggered; awaiting outcome.
+
+
+## 2026-12-20 — Increment 1212: concrete CI test defects
+- Corrected Parser test full-capacity view comparisons and VM bottom-index expectation based on CI #3302 diagnostics.
+- No new test files; latest CI validation pending.
