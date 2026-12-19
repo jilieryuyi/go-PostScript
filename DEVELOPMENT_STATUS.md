@@ -1949,3 +1949,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] No new test file; no production-code change.
 - [ ] gofmt, focused tests, `go test ./parser`, `go test ./...`, race, and vet not executed; local checkout unavailable because GitHub DNS/network access failed; no pass claimed.
 - [ ] CI status pending for commit `a2c8543`.
+
+
+## 2026-12-19 — Increment 753: malformed delimiter-stream parser fuzzing
+- [x] Archived plan at `docs/plans/2026-12-19-parser-delimiter-stream-fuzz-increment-753.md`.
+- [x] Added `FuzzParserDelimiterStreamsKeepCachedOutcome` to `parser/parser_test.go`.
+- [x] Generates arrays, procedures, dictionaries, mismatched closers, atomics, illegal/unknown token kinds, early EOF, missing EOF, and trailing-token streams.
+- [x] Checks repeated `Parse` calls return the same cached Program/error and do not change the parser cursor after the initial attempt.
+- [x] Fuzz execution automatically detects panics; bounded inputs to 64 tokens.
+- [x] No new test file; no production-code change.
+- [ ] gofmt, fuzz seeds, focused fuzzing, `go test ./parser`, `go test ./...`, race, and vet not executed; local checkout unavailable due GitHub DNS/network failure; no pass claimed.
+- [ ] CI status pending for commit `fdb022a`.
