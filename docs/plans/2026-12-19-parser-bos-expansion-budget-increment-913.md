@@ -20,7 +20,7 @@ Prevent a compact, deeply shared BOS DAG from causing unbounded repeated AST exp
 - [x] A compact 21-layer, two-way shared DAG is rejected at the 1,048,576-node budget.
 - [x] Budget rejection occurs during resolver-free preflight; the test asserts zero Resolver calls and unchanged parser state.
 - [x] Existing cycle/shared-reference behavior remains covered by prior grouped tests; budget is shared across roots and counts cycle-closing nodes.
-- [ ] Runtime validation and CI outcome recorded honestly.
+- [x] Runtime validation and CI outcome recorded honestly: local Go tools unavailable; Go CI `50482152721` and Runner Diagnostic `50482152751` failed with `steps=null`, so no test output is available.
 
 ## Completion
 - Production implementation: added a 1,048,576-node per-BOS budget shared across all roots in preflight and final AST materialization.
