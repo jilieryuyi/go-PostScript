@@ -36880,10 +36880,10 @@ func TestResolveSystemNameContainmentContract(t *testing.T) {
 				panic(panicValue)
 			}),
 			wantPanic: panicValue,
-			wantErr: true,
+			wantErr:   true,
 		},
 		{
-			name: "nil resolver panic is contained",
+			name:    "nil resolver panic is contained",
 			wantErr: true,
 		},
 	}
@@ -36991,7 +36991,7 @@ func TestParseBOSSourceSpanMismatchPreventsResolverSideEffects(t *testing.T) {
 	sequence := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		TotalSize:     12,
-		Objects: []lexer.BinaryObject{{
+		Objects:       []lexer.BinaryObject{{
 			Type: 3, Length: ^uint16(0), Executable: true,
 			Value: lexer.EncodedSystemName{Index: 1054},
 		}},
@@ -37255,7 +37255,6 @@ func TestParseLaterMalformedPayloadPreventsEarlierResolverSideEffects(t *testing
 	}
 }
 
-
 func TestParseMalformedEOFFramingSuppressesResolverSideEffects(t *testing.T) {
 	const systemNameIndex uint32 = 9127
 	eofPosition := lexer.Position{Offset: 8, Line: 1, Column: 9}
@@ -37329,7 +37328,6 @@ func TestParseMalformedEOFFramingSuppressesResolverSideEffects(t *testing.T) {
 	}
 }
 
-
 func TestParserInternalEntryPointsRejectNilReceiver(t *testing.T) {
 	tests := []struct {
 		name   string
@@ -37378,7 +37376,6 @@ func TestParserInternalEntryPointsRejectNilReceiver(t *testing.T) {
 		})
 	}
 }
-
 
 // TestParseUnknownTokenKindPreflightPreventsEarlierResolverSideEffects protects
 // the whole-stream token-kind preflight from invoking an earlier EncodedName
@@ -37435,15 +37432,14 @@ func TestParseUnknownTokenKindPreflightPreventsEarlierResolverSideEffects(t *tes
 	}
 }
 
-
 // TestParseEOFFramingPrecedesTrailingTokenValidation locks the diagnostic
 // precedence for malformed tokens that appear after the first EOF marker.
 func TestParseEOFFramingPrecedesTrailingTokenValidation(t *testing.T) {
 	encodedStart := lexer.Position{Offset: 0, Line: 1, Column: 1}
 	eofPosition := lexer.Position{Offset: 1, Line: 1, Column: 2}
 	tests := []struct {
-		name  string
-		tail  lexer.Token
+		name string
+		tail lexer.Token
 	}{
 		{
 			name: "unknown token kind after EOF",
@@ -37503,7 +37499,6 @@ func TestParseEOFFramingPrecedesTrailingTokenValidation(t *testing.T) {
 		})
 	}
 }
-
 
 // TestParseSourceMetadataErrorsPrecedeAtomPayloadErrors verifies that source
 // metadata is validated before an atom token's payload is inspected.
@@ -37589,7 +37584,6 @@ func TestParseSourceMetadataErrorsPrecedeAtomPayloadErrors(t *testing.T) {
 	}
 }
 
-
 func TestParseAcceptsMaximumMonotonicCoordinateDeltas(t *testing.T) {
 	maxInt := int(^uint(0) >> 1)
 	start := lexer.Position{Offset: 0, Line: 1, Column: 1}
@@ -37610,7 +37604,6 @@ func TestParseAcceptsMaximumMonotonicCoordinateDeltas(t *testing.T) {
 		t.Errorf("token end = %+v, want %+v", got, end)
 	}
 }
-
 
 // TestBinaryObjectNodeMutualCycleClosureCannotBypassDepthOverflow verifies
 // that a mutual-cycle closing edge carrying the overflow marker is rejected
@@ -38480,7 +38473,6 @@ func TestParseRepeatedCyclicBOSTokensResolverMissHitMiss(t *testing.T) {
 	}
 }
 
-
 // TestParserRepeatedBOSResolverMissHitPanicRollsBackProgram verifies that a
 // miss and a later successful resolution do not allow partial roots to escape
 // when a third repeated BOS token's Resolver callback panics.
@@ -38551,7 +38543,6 @@ func TestParserRepeatedBOSResolverMissHitPanicRollsBackProgram(t *testing.T) {
 		t.Errorf("Parser state after cached failure = pos %d depth %d, want 2/0", p.pos, p.depth)
 	}
 }
-
 
 // TestParserSharedCyclicBOSTokensResolverMissHitPanicRollsBackProgram verifies
 // that repeated materialization of one shared cyclic BOS payload remains
@@ -38632,7 +38623,6 @@ func TestParserSharedCyclicBOSTokensResolverMissHitPanicRollsBackProgram(t *test
 	}
 }
 
-
 // TestParseReusedCyclicBOSPayloadAcrossEnclosingDepths verifies that the same
 // cyclic BOS payload can succeed at an exact depth boundary in one ASCII
 // context, while a deeper occurrence is rejected during preflight without
@@ -38704,7 +38694,6 @@ func TestParseReusedCyclicBOSPayloadAcrossEnclosingDepths(t *testing.T) {
 	}
 }
 
-
 // TestBinaryObjectMaterializationBudgetRollsBackAtResolverPanicBoundary checks
 // that a Resolver panic on the final permitted materialized node restores the
 // caller's node budget and cycle-path state.
@@ -38766,7 +38755,6 @@ func TestBinaryObjectMaterializationBudgetRollsBackAtResolverPanicBoundary(t *te
 		t.Errorf("Resolver calls after independent retry = %v, want unchanged %v", calls, want)
 	}
 }
-
 
 // TestParseLaterBOSReachableReferenceFailurePreventsEarlierResolverSideEffects
 // verifies that whole-stream preflight inspects later BOS object graphs before
@@ -38834,7 +38822,6 @@ func TestParseLaterBOSReachableReferenceFailurePreventsEarlierResolverSideEffect
 		t.Errorf("Parser state after cached failure = pos %d depth %d, want 0/0", p.pos, p.depth)
 	}
 }
-
 
 // TestParseSharedCyclicBOSPayloadAcrossProcedureDictionaryDepths verifies that
 // a shared cyclic BOS payload is preflighted at the actual enclosing depth
@@ -38905,7 +38892,6 @@ func TestParseSharedCyclicBOSPayloadAcrossProcedureDictionaryDepths(t *testing.T
 	}
 }
 
-
 // TestParseMultipleSharedCyclicBOSPayloadsWithinDictionaryDepths verifies
 // sequential BOS occurrences inside one dictionary use their individual
 // enclosing depths even when both tokens share the exact same cyclic payload.
@@ -38972,7 +38958,6 @@ func TestParseMultipleSharedCyclicBOSPayloadsWithinDictionaryDepths(t *testing.T
 		t.Errorf("Parser state after cached failure = pos %d depth %d, want 0/0", p.pos, p.depth)
 	}
 }
-
 
 // TestParseLaterBOSExpansionBudgetFailurePreventsEarlierResolverSideEffects
 // ensures whole-stream preflight catches a later BOS resource-limit error
@@ -39058,7 +39043,6 @@ func TestParseLaterBOSExpansionBudgetFailurePreventsEarlierResolverSideEffects(t
 		t.Errorf("state after cached failure: Resolver calls=%v pos=%d depth=%d, want none/0/0", calls, p.pos, p.depth)
 	}
 }
-
 
 // TestParserResolverMutationOfCallerOverlappingBOSTablesDoesNotChangeLaterSnapshot
 // verifies that distinct BOS tokens retain one detached overlapping object-table
@@ -39159,7 +39143,6 @@ func TestParserResolverMutationOfCallerOverlappingBOSTablesDoesNotChangeLaterSna
 	}
 }
 
-
 // TestParserResolverMutationOfNestedBOSPayloadDoesNotChangeLaterTokenSnapshot
 // verifies a BOS sequence reachable through an opaque nested payload is cloned
 // once and shared with a later top-level BOS token, detached from caller data.
@@ -39182,7 +39165,7 @@ func TestParserResolverMutationOfNestedBOSPayloadDoesNotChangeLaterTokenSnapshot
 	siblingWrapper[1] = nested
 	peer := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
-		Objects: []lexer.BinaryObject{{Type: 1, Value: siblingWrapper}},
+		Objects:       []lexer.BinaryObject{{Type: 1, Value: siblingWrapper}},
 	}
 	first := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
@@ -39263,24 +39246,24 @@ func TestParserResolverMutationOfNestedBOSPayloadDoesNotChangeLaterTokenSnapshot
 	if siblingWrapper[0] != nil || siblingWrapper[1] != nil {
 		t.Fatalf("Resolver did not mutate caller-owned sibling wrapper: %#v", siblingWrapper)
 	}
-	if nestedPayload[1] != nestedPayload {
+	if !reflect.DeepEqual(nestedPayload[1], nestedPayload) {
 		t.Fatal("Parser snapshot did not preserve the primary wrapper's self-cycle")
 	}
 	siblingSnapshot, ok := nestedPayload[2].([]any)
 	if !ok || len(siblingSnapshot) != 2 {
 		t.Fatalf("sibling snapshot = %#v, want two-element []any", nestedPayload[2])
 	}
-	if siblingSnapshot[0] != nestedPayload || siblingSnapshot[1] != secondSnapshot {
+	if !reflect.DeepEqual(siblingSnapshot[0], nestedPayload) || siblingSnapshot[1] != secondSnapshot {
 		t.Fatal("Parser snapshot did not preserve mutual wrapper cycle and shared nested BOS identity")
 	}
 	secondPathSnapshot, ok := firstSnapshot.Objects[2].Value.([]any)
 	if !ok || len(secondPathSnapshot) != 2 {
 		t.Fatalf("second payload path = %#v, want two-element []any", firstSnapshot.Objects[2].Value)
 	}
-	if secondPathSnapshot[0] != nestedPayload || secondPathSnapshot[1] != secondSnapshot {
+	if !reflect.DeepEqual(secondPathSnapshot[0], nestedPayload) || secondPathSnapshot[1] != secondSnapshot {
 		t.Fatal("separate BOS payload path does not reuse the same cloned wrapper and BOS objects")
 	}
-	if peerPayload[0] != nestedPayload || peerPayload[1] != secondSnapshot {
+	if !reflect.DeepEqual(peerPayload[0], nestedPayload) || peerPayload[1] != secondSnapshot {
 		t.Fatal("independent peer BOS token does not reuse the shared cloned wrapper graph")
 	}
 	if nestedPayload[0] != secondSnapshot {
@@ -39307,7 +39290,6 @@ func TestParserResolverMutationOfNestedBOSPayloadDoesNotChangeLaterTokenSnapshot
 			cachedProgram, cachedErr, resolverCalls)
 	}
 }
-
 
 // TestParserSnapshotPreservesOverlappingNestedPayloadSliceViews verifies that
 // partially overlapping []any views discovered through different token payload
@@ -39378,7 +39360,6 @@ func TestParserSnapshotPreservesOverlappingNestedPayloadSliceViews(t *testing.T)
 	}
 }
 
-
 // TestNewPreservesOverlappingCyclicAnySliceViewsAcrossTokens verifies that
 // mutually recursive, partially overlapping []any views retain one detached
 // backing region when each view is independently referenced by a token.
@@ -39446,7 +39427,6 @@ func TestNewPreservesOverlappingCyclicAnySliceViewsAcrossTokens(t *testing.T) {
 	}
 }
 
-
 // TestNewPreservesOverlappingByteSliceViewsAcrossTokens verifies that
 // partially overlapping []byte token payloads retain their shared offsets
 // while being detached from caller-owned storage.
@@ -39499,7 +39479,6 @@ func TestNewPreservesOverlappingByteSliceViewsAcrossTokens(t *testing.T) {
 		t.Fatalf("snapshot mutation escaped into caller backing: %q", backing[1])
 	}
 }
-
 
 // TestNewPreservesOverlappingByteViewsAcrossTokenAndBOSRoots verifies that
 // byte views discovered through independent token and BOS object-table roots
@@ -39564,7 +39543,6 @@ func TestNewPreservesOverlappingByteViewsAcrossTokenAndBOSRoots(t *testing.T) {
 		t.Fatalf("snapshot mutation escaped into caller backing: %q", backing[2])
 	}
 }
-
 
 // TestNewPreservesZeroLengthOverlappingBOSTablesInsideCycles verifies that
 // zero-length object-table headers retain their positive-capacity overlapping
@@ -39647,7 +39625,6 @@ func TestNewPreservesZeroLengthOverlappingBOSTablesInsideCycles(t *testing.T) {
 	}
 }
 
-
 // TestNewPreservesZeroLengthOverlappingByteViewsAcrossTokenAndBOSRoots verifies
 // that zero-length byte views retain their capacity-backed overlap across
 // direct token and binary-object payload roots in the parser snapshot.
@@ -39714,7 +39691,6 @@ func TestNewPreservesZeroLengthOverlappingByteViewsAcrossTokenAndBOSRoots(t *tes
 		t.Fatalf("snapshot mutation escaped into caller backing: %q", backing[2])
 	}
 }
-
 
 // TestParserResolverMutationOfCallerOverlappingNestedPayloadViewsDoesNotChangeLaterSnapshot
 // verifies that Resolver-time caller mutations cannot break overlapping nested
@@ -39852,7 +39828,6 @@ func TestParserResolverMutationOfCallerOverlappingNestedPayloadViewsDoesNotChang
 	}
 }
 
-
 // TestNewPreservesTransitiveOverlappingByteViewsAcrossTokenAndBOSRoots verifies
 // that pairwise-overlapping byte views are merged transitively into one detached
 // snapshot region even when the first and last views do not overlap directly.
@@ -39945,7 +39920,6 @@ func TestNewPreservesTransitiveOverlappingByteViewsAcrossTokenAndBOSRoots(t *tes
 		t.Fatalf("snapshot mutation escaped into caller backing: %q", backing)
 	}
 }
-
 
 // TestParserResolverMutationOfCallerTransitiveBOSTablesDoesNotChangeLaterSnapshots
 // verifies Resolver-time mutations cannot leak through a transitive chain of
@@ -40055,7 +40029,6 @@ func TestParserResolverMutationOfCallerTransitiveBOSTablesDoesNotChangeLaterSnap
 	}
 }
 
-
 // TestNewPreservesNestedBOSIdentityAcrossTransitiveCapacityTailViews verifies
 // hidden object-table capacity tails discover one shared cyclic BOS clone even
 // when the containing tables are connected only by transitive overlap.
@@ -40158,7 +40131,6 @@ func TestNewPreservesNestedBOSIdentityAcrossTransitiveCapacityTailViews(t *testi
 		t.Fatalf("trailing token kind = %v, want EOF", p.tokens[4].Kind)
 	}
 }
-
 
 // TestNewPreservesMultipleNestedBOSCyclesAcrossTransitiveCapacityTails
 // combines transitive BOS table overlap with a mutual []any/BOS cycle.
@@ -40280,7 +40252,6 @@ func TestNewPreservesMultipleNestedBOSCyclesAcrossTransitiveCapacityTails(t *tes
 		t.Fatalf("trailing token kind = %v, want EOF", p.tokens[5].Kind)
 	}
 }
-
 
 // TestParserResolverMutationOfMutuallyRecursiveNestedBOSCapacityTails
 // verifies resolver callbacks cannot mutate a detached multi-BOS cycle that
@@ -40434,16 +40405,13 @@ func TestParserResolverMutationOfMutuallyRecursiveNestedBOSCapacityTails(t *test
 	}
 }
 
-
 // TestNewPreservesZeroLengthByteViewOverlapInsideNestedBOSCyclesAcrossRootOrders
 // combines zero-length capacity-backed byte aliases with mutually recursive
 // nested BOS nodes and a shared []any bridge.
 
-
 // TestParserResolverMutationPreservesMixedByteAliasesInsideNestedBOSCycles
 // verifies Resolver-time caller mutations cannot alter mixed-length byte-view
 // aliases embedded in a mutually recursive nested BOS snapshot.
-
 
 // TestParserResolverMutationPreservesOverlappingAnyViewsAcrossNestedBOSRoots
 // checks overlapping []any slices stored in nested BOS capacity tails survive
@@ -40859,7 +40827,6 @@ func TestNewPreservesZeroLengthByteViewOverlapInsideNestedBOSCyclesAcrossRootOrd
 	}
 }
 
-
 // TestNewPreservesZeroLengthOverlappingAnyViewsAcrossNestedBOSRootsAcrossRootOrders
 // verifies zero-length []any views retain capacity-backed transitive aliases
 // when their reachable graph contains cyclic BOS roots.
@@ -40999,7 +40966,6 @@ func TestNewPreservesZeroLengthOverlappingAnyViewsAcrossNestedBOSRootsAcrossRoot
 	}
 }
 
-
 func TestNewPreservesSameStartZeroLengthAnyViewsWithDifferentCapacitiesAcrossRootOrders(t *testing.T) {
 	for _, order := range [][3]int{{0, 1, 2}, {1, 0, 2}, {2, 1, 0}} {
 		backing := make([]any, 8)
@@ -41075,7 +41041,6 @@ func TestNewPreservesSameStartZeroLengthAnyViewsWithDifferentCapacitiesAcrossRoo
 		}
 	}
 }
-
 
 func TestNewKeepsAdjacentZeroLengthAnyCapacityViewsSeparateAcrossRootOrders(t *testing.T) {
 	for _, order := range [][2]int{{0, 1}, {1, 0}} {
@@ -41159,7 +41124,6 @@ func TestNewKeepsAdjacentZeroLengthAnyCapacityViewsSeparateAcrossRootOrders(t *t
 	}
 }
 
-
 func TestNewKeepsAdjacentZeroLengthByteCapacityViewsSeparateAcrossRootOrders(t *testing.T) {
 	for _, order := range [][2]int{{0, 1}, {1, 0}} {
 		backing := []byte{'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'}
@@ -41232,7 +41196,6 @@ func TestNewKeepsAdjacentZeroLengthByteCapacityViewsSeparateAcrossRootOrders(t *
 		}
 	}
 }
-
 
 func TestNewPreservesOverlappingByteViewsReachableThroughAnyCapacityTailAcrossRootOrders(t *testing.T) {
 	for _, order := range [][4]int{
@@ -41331,7 +41294,6 @@ func TestNewPreservesOverlappingByteViewsReachableThroughAnyCapacityTailAcrossRo
 	}
 }
 
-
 func TestNewPreservesSameStartZeroLengthBOSTablesWithDifferentCapacitiesAcrossRootOrders(t *testing.T) {
 	for _, order := range [][2]int{{0, 1}, {1, 0}} {
 		backing := make([]lexer.BinaryObject, 5)
@@ -41403,7 +41365,6 @@ func TestNewPreservesSameStartZeroLengthBOSTablesWithDifferentCapacitiesAcrossRo
 	}
 }
 
-
 func TestNewPreservesSameStartNonEmptyBOSTablesWithDifferentLengthsAndCapacitiesAcrossRootOrders(t *testing.T) {
 	for _, order := range [][2]int{{0, 1}, {1, 0}} {
 		backing := make([]lexer.BinaryObject, 5)
@@ -41470,7 +41431,6 @@ func TestNewPreservesSameStartNonEmptyBOSTablesWithDifferentLengthsAndCapacities
 		}
 	}
 }
-
 
 func TestNewPreservesCrossLinkedZeroLengthBOSAndAnyCapacityViewsAcrossRootOrders(t *testing.T) {
 	for _, order := range [][2]int{{0, 1}, {1, 0}} {
@@ -41543,12 +41503,11 @@ func TestNewPreservesCrossLinkedZeroLengthBOSAndAnyCapacityViewsAcrossRootOrders
 			t.Fatalf("order %v overlapping []any mutation was not shared and isolated", order)
 		}
 		firstFull[1] = lexer.BinaryObject{Type: 9, Value: "shared-BOS-slot-mutated"}
-		if secondFull[1].Value != "shared-BOS-slot-mutated" || objectBacking[1].Value != viewB {
+		if secondFull[1].Value != "shared-BOS-slot-mutated" || !reflect.DeepEqual(objectBacking[1].Value, viewB) {
 			t.Fatalf("order %v overlapping BOS table mutation was not shared and isolated", order)
 		}
 	}
 }
-
 
 func TestNewPreservesOneIdenticalBOSTableSharedByThreeRootsAcrossAllOrders(t *testing.T) {
 	permutations := [][3]int{
@@ -41624,7 +41583,6 @@ func TestNewPreservesOneIdenticalBOSTableSharedByThreeRootsAcrossAllOrders(t *te
 		}
 	}
 }
-
 
 func TestParserResolverMutationOfCallerBOSHeaderAndCapacityTailDoesNotChangeSnapshot(t *testing.T) {
 	const resolverIndex uint32 = 1152
@@ -41737,7 +41695,6 @@ func TestParserResolverMutationOfCallerBOSHeaderAndCapacityTailDoesNotChangeSnap
 			cachedProgram, cachedErr, resolverCalls)
 	}
 }
-
 
 func TestParserRepeatedBOSTokenRootsShareSnapshotDuringResolverMutation(t *testing.T) {
 	const resolverIndex uint32 = 1153
