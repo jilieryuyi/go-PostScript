@@ -2376,3 +2376,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - Implementation complete; runtime validation pending.
 
 - [x] CI checked for test commit `8eef726`; Go CI #2654 and Runner Diagnostic #2268 failed with empty step lists; logs unavailable (`BlobNotFound`). Root cause unavailable.
+
+## 2026-12-19 — Increment 813: fixed-point source-to-AST matrix
+- [x] Plan archived before implementation.
+- [x] Added `TestParseFixedPointSourceToASTScaleMatrix` to existing `parser/parser_test.go`; no new test file.
+- [x] Covers BOS 32-bit fixed-point scales 0–31 and homogeneous 16-/32-bit fixed-point scales 0–15/0–31, both byte orders and signed mantissa boundaries.
+- [x] Confirms AST token kinds and exact scaled values; scale zero is Integer, nonzero scale is Real.
+- [ ] gofmt, focused/full tests, race, vet, and coverage not executed; no pass claimed.
+- [ ] CI status pending.
+- Implementation complete; runtime validation pending.
