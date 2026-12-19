@@ -22221,3 +22221,114 @@ func FuzzParserMixedCompositeBOSErrorRollback(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserBOSOrdinaryTokenInterleaving verifies cursor consistency when
+// ordinary operands and successful BOS objects precede a malformed BOS object.
+func FuzzParserBOSOrdinaryTokenInterleaving(f *testing.F) {
+	for _, seed := range [][]byte{
+		{},
+		{1, 2, 3, 4, 5, 6, 7, 8},
+		{255, 254, 253, 252, 251, 250, 249},
+		{0x40, 0x80, 0xc0, 0x20, 0x60, 0xa0, 0xe0},
+		{17, 17, 17, 17, 17, 17, 17, 17},
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 64 {
+			input = input[:64]
+		}
+		byteAt := func(index int) byte {
+			if len(input) == 0 {
+				return 0
+			}
+			return input[index%len(input)]
+		}
+
+		prefixCount := int(byteAt(0) % 4)
+		validBOSCount := int(byteAt(1)%3) + 1
+		objectCount := int(byteAt(2)%5) + 2
+		failureIndex := int(byteAt(3)) % objectCount
+		negativeOffset := byteAt(4)&1 != 0
+
+		tokens := make([]lexer.Token, 0, prefixCount+validBOSCount*2+3)
+		for i := 0; i < prefixCount; i++ {
+			position := lexer.Position{Offset: 10 + i, Line: 2, Column: 1 + i}
+			tokens = append(tokens, lexer.Token{
+				Kind: lexer.Integer, Text: fmt.Sprint(i), Value: int64(i),
+				Start: position, End: position,
+			})
+		}
+		for i := 0; i < validBOSCount; i++ {
+			start := lexer.Position{Offset: 100 + i*20, Line: 5 + i, Column: 3}
+			end := lexer.Position{Offset: 110 + i*20, Line: 5 + i, Column: 13}
+			tokens = append(tokens, lexer.Token{
+				Kind: lexer.BinaryObjectSequence, Text: "BOS-valid",
+				Value: &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: []lexer.BinaryObject{{Type: 0}}},
+				Start: start, End: end,
+			})
+			ordinaryPosition := lexer.Position{Offset: 120 + i*20, Line: 5 + i, Column: 23}
+			tokens = append(tokens, lexer.Token{
+				Kind: lexer.Name, Text: fmt.Sprintf("ordinary%d", i), Value: fmt.Sprintf("ordinary%d", i),
+				Start: ordinaryPosition, End: ordinaryPosition,
+			})
+		}
+
+		objects := make([]lexer.BinaryObject, objectCount)
+		for i := range objects {
+			objects[i] = lexer.BinaryObject{Type: 0}
+		}
+		offset := objectCount + 1
+		if negativeOffset {
+			offset = -1
+		}
+		objects[failureIndex] = lexer.BinaryObject{
+			Type: 9, Length: 0,
+			Value: lexer.BinaryArrayReference{Offset: offset, Length: 0},
+		}
+		bosStart := lexer.Position{Offset: 500, Line: 20, Column: 5}
+		bosEnd := lexer.Position{Offset: 540, Line: 20, Column: 45}
+		failingBOSIndex := len(tokens)
+		tokens = append(tokens, lexer.Token{
+			Kind: lexer.BinaryObjectSequence, Text: "BOS-invalid",
+			Value: &lexer.BinaryObjectSequence{TopLevelCount: objectCount, Objects: objects},
+			Start: bosStart, End: bosEnd,
+		})
+		trailingPosition := lexer.Position{Offset: 600, Line: 21, Column: 1}
+		tokens = append(tokens, lexer.Token{
+			Kind: lexer.Integer, Text: "999", Value: int64(999),
+			Start: trailingPosition, End: trailingPosition,
+		})
+		eof := lexer.Position{Offset: 700, Line: 22, Column: 1}
+		tokens = append(tokens, lexer.Token{Kind: lexer.EOF, Start: eof, End: eof})
+
+		p := New(tokens)
+		program, err := p.Parse()
+		if program != nil {
+			t.Fatalf("Parse() returned partial Program %#v after malformed interleaved BOS", program)
+		}
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok {
+			t.Fatalf("Parse() error = %#v, want *SyntaxError", err)
+		}
+		wantMessage := "binary array reference is outside sequence"
+		if negativeOffset {
+			wantMessage = "binary array reference has negative offset or length"
+		}
+		if syntaxErr.Message != wantMessage || syntaxErr.Position != bosStart {
+			t.Fatalf("Parse() error = %#v, want %q at %+v", syntaxErr, wantMessage, bosStart)
+		}
+		if p.pos != failingBOSIndex || p.depth != 0 {
+			t.Fatalf("parser state after interleaved BOS failure = pos %d depth %d, want %d/0", p.pos, p.depth, failingBOSIndex)
+		}
+
+		again, repeatedErr := p.Parse()
+		if again != nil || repeatedErr != err {
+			t.Fatalf("repeated Parse() = (%#v, %v), want (nil, cached %v)", again, repeatedErr, err)
+		}
+		if p.pos != failingBOSIndex || p.depth != 0 {
+			t.Fatalf("parser state after cached interleaved BOS failure = pos %d depth %d, want %d/0", p.pos, p.depth, failingBOSIndex)
+		}
+	})
+}
