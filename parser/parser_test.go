@@ -22724,7 +22724,6 @@ func FuzzParserNestedCompositeErrorRollback(f *testing.F) {
 						Value: int64(operand + 1), Start: operandPosition, End: operandPosition,
 					})
 				}
-				expectedClosing := closeKinds[kind]
 				wrongClosing := closeKinds[(kind+1)%len(closeKinds)]
 				errorPosition := lexer.Position{Offset: 900, Line: 90, Column: 7}
 				tokens = append(tokens, lexer.Token{
