@@ -18,5 +18,5 @@ Verify that repeated low-level parseObject attempts on the same malformed compos
 - [x] Archive this incremental plan before implementation.
 - [x] Add deterministic retry assertions to the existing failure helper.
 - [ ] Run gofmt and focused/full tests where execution is available; do not claim unexecuted checks.
-- [x] Inspect CI: initial lookup for test commit `f51f6596884b0f02f5a4f05c5b091fe242e3e23c` returned no workflow runs; combined status was empty.
+- [x] Inspect CI: CI for test commit `f51f6596884b0f02f5a4f05c5b091fe242e3e23c`: Go CI #3090 (`50513231058`) is pending; Runner Diagnostic #2704 (`50513230849`) is queued. Combined status has no entries. Previous Go CI #3089 had zero jobs. No executable test output is available; no pass is claimed.
 - [x] Update development plan, status, and this plan.
