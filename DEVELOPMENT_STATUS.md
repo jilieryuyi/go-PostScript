@@ -3558,3 +3558,9 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 
 - [x] Nested-composite fuzz opener/closer spans and EOF boundary cursor expectation corrected.
 - [ ] CI pending for latest test commit `8cabe72`.
+
+
+## 2026-12-19 — Increment 957
+
+- [x] Nested composite fuzz token positions, payload diagnostic expectations, and unknown-token preflight cursor corrected.
+- [ ] CI pending for latest code commit `64cbc22`.
