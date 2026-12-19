@@ -33578,6 +33578,63 @@ func TestParseValidatesMixedCompleteAndUnspecifiedCoordinates(t *testing.T) {
 	}
 }
 
+func TestParseRejectsSameOffsetEOFCoordinateMovement(t *testing.T) {
+	start := lexer.Position{Offset: 0, Line: 1, Column: 1}
+	end := lexer.Position{Offset: 1, Line: 1, Column: 2}
+	tests := []struct {
+		name         string
+		eof          lexer.Position
+		wantMessage  string
+		wantPosition lexer.Position
+	}{
+		{
+			name:         "forward column movement without byte movement",
+			eof:          lexer.Position{Offset: 1, Line: 1, Column: 3},
+			wantMessage:  "inconsistent token source coordinates",
+			wantPosition: lexer.Position{Offset: 1, Line: 1, Column: 3},
+		},
+		{
+			name:         "backward column movement without byte movement",
+			eof:          lexer.Position{Offset: 1, Line: 1, Column: 1},
+			wantMessage:  "token source coordinates move backward",
+			wantPosition: lexer.Position{Offset: 1, Line: 1, Column: 1},
+		},
+		{
+			name:         "backward line movement without byte movement",
+			eof:          lexer.Position{Offset: 1, Line: 0 + 1, Column: 1},
+			wantMessage:  "token source coordinates move backward",
+			wantPosition: lexer.Position{Offset: 1, Line: 1, Column: 1},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens := []lexer.Token{
+				{Kind: lexer.Integer, Value: int64(7), Start: start, End: end},
+				{Kind: lexer.EOF, Start: tt.eof, End: tt.eof},
+			}
+			_, err := New(tokens).Parse()
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok || !strings.Contains(err.Error(), tt.wantMessage) ||
+				syntaxErr.Position != tt.wantPosition {
+				t.Fatalf("Parse() error = %v, want %q at %+v", err, tt.wantMessage, tt.wantPosition)
+			}
+		})
+	}
+
+	// Equal offsets are valid when the complete coordinates are also equal.
+	tokens := []lexer.Token{
+		{Kind: lexer.Integer, Value: int64(7), Start: start, End: end},
+		{Kind: lexer.EOF, Start: end, End: end},
+	}
+	program, err := New(tokens).Parse()
+	if err != nil {
+		t.Fatalf("Parse() rejected EOF at the exact preceding end position: %v", err)
+	}
+	if program == nil || len(program.Nodes) != 1 || program.Nodes[0].Token.End != end {
+		t.Fatalf("Parse() program = %#v, want one node ending at %+v", program, end)
+	}
+}
+
 func TestParserValidationHelperContracts(t *testing.T) {
 	t.Run("token stream preflight", func(t *testing.T) {
 		eofAt := func(position lexer.Position) lexer.Token {
