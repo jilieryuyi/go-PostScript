@@ -3336,3 +3336,16 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 
 
 - Increment 911 CI observation: Go CI run `50481847334` and Runner Diagnostic run `50481847366` both failed; their jobs expose `steps=null` with no test output. This does not establish a code-level test failure. Local Go validation remains unavailable; development continues.
+
+
+## 2026-12-19 — Increment 912: shared BOS subgraphs across unequal nesting paths
+- [x] Archived plan before implementation: `docs/plans/2026-12-19-parser-bos-shared-subgraph-depth-increment-912.md`.
+- [x] Added deterministic regression graph with two top-level roots sharing a nested array, reached first by a shallow path and later by a deeper path.
+- [x] Confirmed the later path is rejected when it exceeds `maxDepth`, even after the shallow path was already traversed.
+- [x] Confirmed the same graph succeeds at the exact deepest composite boundary (`maxDepth=5`).
+- [x] Preflight failure verifies Resolver is not called and parser cursor/depth remain unchanged.
+- [x] Tests remain grouped in `parser/parser_test.go`; no new test file.
+- [ ] `gofmt`, `go test ./parser`, `go test ./...`, and race tests not executed; no local Go runtime is exposed through the GitHub editing connection.
+- [ ] CI outcome pending; no test-pass claim.
+- Status: regression source committed; runtime validation pending. Existing traversal already checks every path; no production change required.
+- Commit: `0f8e435` (shared-subgraph depth regressions).
