@@ -9321,3 +9321,104 @@ func TestLexBinaryObjectSequenceCRLFBoundaryPositions(t *testing.T) {
 		})
 	}
 }
+
+
+// TestLexBinaryObjectSequenceExtendedHeaderCRLFBoundaryPositions verifies
+// source line accounting for CRLF at and within extended BOS payload boundaries.
+func TestLexBinaryObjectSequenceExtendedHeaderCRLFBoundaryPositions(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"big-endian", 128, false},
+		{"little-endian", 129, true},
+		{"big-endian-native-real", 130, false},
+		{"little-endian-native-real", 131, true},
+	}
+
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			makeSource := func(payload []byte) []byte {
+				source := make([]byte, 8)
+				source[0] = encoding.tokenType
+				if encoding.little {
+					binary.LittleEndian.PutUint16(source[2:4], 1)
+					binary.LittleEndian.PutUint32(source[4:8], uint32(8+len(payload)))
+				} else {
+					binary.BigEndian.PutUint16(source[2:4], 1)
+					binary.BigEndian.PutUint32(source[4:8], uint32(8+len(payload)))
+				}
+				return append(source, payload...)
+			}
+
+			t.Run("CRLF split across extended payload boundary", func(t *testing.T) {
+				payload := bosObject(5, 1, 8, encoding.little)
+				payload = append(payload, '\\r')
+				source := makeSource(payload)
+				source = append(source, '\\n', '7')
+
+				l := New(source)
+				bos, err := l.Next()
+				if err != nil {
+					t.Fatalf("extended BOS Next(): %v", err)
+				}
+				if bos.Kind != BinaryObjectSequence ||
+					bos.End != (Position{Offset: 17, Line: 2, Column: 1}) {
+					t.Fatalf("extended BOS token = %#v, want end position 17:2:1", bos)
+				}
+
+				next, err := l.Next()
+				if err != nil {
+					t.Fatalf("trailing integer Next(): %v", err)
+				}
+				if next.Kind != Integer || next.Value != int64(7) ||
+					next.Start != (Position{Offset: 18, Line: 2, Column: 1}) ||
+					next.End != (Position{Offset: 19, Line: 2, Column: 2}) {
+					t.Fatalf("trailing integer = %#v, want value 7 at 18:2:1..19:2:2", next)
+				}
+
+				eof, err := l.Next()
+				if err != nil || eof.Kind != EOF ||
+					eof.Start != (Position{Offset: 19, Line: 2, Column: 2}) ||
+					eof.End != eof.Start {
+					t.Fatalf("EOF = %#v, %v; want stable position 19:2:2", eof, err)
+				}
+			})
+
+			t.Run("CRLF fully inside extended payload", func(t *testing.T) {
+				payload := bosObject(5, 2, 8, encoding.little)
+				payload = append(payload, '\\r', '\\n')
+				source := makeSource(payload)
+				source = append(source, '7')
+
+				l := New(source)
+				bos, err := l.Next()
+				if err != nil {
+					t.Fatalf("extended BOS Next(): %v", err)
+				}
+				if bos.Kind != BinaryObjectSequence ||
+					bos.End != (Position{Offset: 18, Line: 2, Column: 1}) {
+					t.Fatalf("extended BOS token = %#v, want end position 18:2:1", bos)
+				}
+
+				next, err := l.Next()
+				if err != nil {
+					t.Fatalf("trailing integer Next(): %v", err)
+				}
+				if next.Kind != Integer || next.Value != int64(7) ||
+					next.Start != (Position{Offset: 18, Line: 2, Column: 1}) ||
+					next.End != (Position{Offset: 19, Line: 2, Column: 2}) {
+					t.Fatalf("trailing integer = %#v, want value 7 at 18:2:1..19:2:2", next)
+				}
+
+				eof, err := l.Next()
+				if err != nil || eof.Kind != EOF ||
+					eof.Start != (Position{Offset: 19, Line: 2, Column: 2}) ||
+					eof.End != eof.Start {
+					t.Fatalf("EOF = %#v, %v; want stable position 19:2:2", eof, err)
+				}
+			})
+		})
+	}
+}
