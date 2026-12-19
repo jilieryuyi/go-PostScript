@@ -14777,3 +14777,73 @@ func TestDictionaryStackLookupBarriersAreConsistentAcrossLoadWhereAndStore(t *te
 		})
 	}
 }
+
+
+// TestDictionaryPutCapacityReplacementAndFailureAreAtomic verifies that a full
+// dictionary still accepts replacement of an existing key, but rejects a new
+// key without consuming operands or changing insertion order/content.
+func TestDictionaryPutCapacityReplacementAndFailureAreAtomic(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	dictionary, err := object.NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	firstKey := object.Object{Kind: object.LiteralNameKind, Value: "first"}
+	secondKey := object.Object{Kind: object.LiteralNameKind, Value: "second"}
+	newKey := object.Object{Kind: object.LiteralNameKind, Value: "third"}
+	firstValue := object.Object{Kind: object.IntegerKind, Value: int64(1)}
+	secondValue := object.Object{Kind: object.IntegerKind, Value: int64(2)}
+	replacement := object.Object{Kind: object.IntegerKind, Value: int64(10)}
+	newValue := object.Object{Kind: object.IntegerKind, Value: int64(3)}
+	for _, entry := range []struct{ key, value object.Object }{{firstKey, firstValue}, {secondKey, secondValue}} {
+		if err := dictionary.Put(entry.key, entry.value); err != nil { t.Fatal(err) }
+	}
+	dictObject := object.Object{Kind: object.DictionaryKind, Value: dictionary}
+	context, err := NewExecutionContext(8, 1, 20)
+	if err != nil { t.Fatal(err) }
+
+	pushPut := func(key, value object.Object) {
+		t.Helper()
+		if err := context.OperandStack.Push(dictObject); err != nil { t.Fatal(err) }
+		if err := context.OperandStack.Push(key); err != nil { t.Fatal(err) }
+		if err := context.OperandStack.Push(value); err != nil { t.Fatal(err) }
+	}
+
+	beforeEntries := dictionary.Entries()
+	pushPut(firstKey, replacement)
+	if err := registry.Execute("put", context); err != nil {
+		t.Fatalf("replacement put in full dictionary failed: %v", err)
+	}
+	if context.OperandStack.Len() != 0 { t.Fatalf("successful put left %d operands", context.OperandStack.Len()) }
+	afterReplacement := dictionary.Entries()
+	if len(afterReplacement) != 2 || afterReplacement[0].Key != firstKey || afterReplacement[1].Key != secondKey {
+		t.Fatalf("replacement changed dictionary insertion order: %#v", afterReplacement)
+	}
+	if got, found, err := dictionary.Get(firstKey); err != nil || !found || got != replacement {
+		t.Fatalf("replacement value = %#v found=%v err=%v", got, found, err)
+	}
+	if beforeEntries[1] != afterReplacement[1] { t.Fatalf("replacement changed unrelated entry: before=%#v after=%#v", beforeEntries[1], afterReplacement[1]) }
+
+	pushPut(newKey, newValue)
+	beforeOperands := append([]object.Object(nil), context.OperandStack.values...)
+	beforeFailedPut := dictionary.Entries()
+	if err := registry.Execute("put", context); err == nil {
+		t.Fatal("put inserted a new key into a full dictionary")
+	}
+	if !reflect.DeepEqual(context.OperandStack.values, beforeOperands) {
+		t.Fatalf("failed capacity put changed operands: before=%#v after=%#v", beforeOperands, context.OperandStack.values)
+	}
+	if !reflect.DeepEqual(dictionary.Entries(), beforeFailedPut) {
+		t.Fatalf("failed capacity put changed entries/order: before=%#v after=%#v", beforeFailedPut, dictionary.Entries())
+	}
+
+	// A failed insertion must not poison later replacement of an existing key.
+	context.OperandStack.Clear()
+	finalValue := object.Object{Kind: object.IntegerKind, Value: int64(20)}
+	pushPut(secondKey, finalValue)
+	if err := registry.Execute("put", context); err != nil {
+		t.Fatalf("existing-key replacement after failed insertion failed: %v", err)
+	}
+	if got, found, err := dictionary.Get(secondKey); err != nil || !found || got != finalValue {
+		t.Fatalf("post-failure replacement = %#v found=%v err=%v", got, found, err)
+	}
+	if dictionary.Len() != 2 { t.Fatalf("dictionary length = %d, want 2", dictionary.Len()) }
+}
