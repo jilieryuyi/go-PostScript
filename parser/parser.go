@@ -323,9 +323,12 @@ func cloneTokenValueWithSeen(value any, sequences map[*lexer.BinaryObjectSequenc
 			matched := false
 			if pointer != 0 && objectSlices != nil {
 				objectSize := reflect.TypeOf(lexer.BinaryObject{}).Size()
-				for i := range *objectSlices {
-					region := &(*objectSlices)[i]
-					if pointer >= region.pointer && (pointer-region.pointer)%objectSize == 0 {
+				index := sort.Search(len(*objectSlices), func(i int) bool {
+					return (*objectSlices)[i].pointer > pointer
+				}) - 1
+				if index >= 0 {
+					region := &(*objectSlices)[index]
+					if (pointer-region.pointer)%objectSize == 0 {
 						offset := int((pointer - region.pointer) / objectSize)
 						if offset <= region.capacity && cap(v.Objects) <= region.capacity-offset {
 							if !region.populated {
@@ -336,7 +339,6 @@ func cloneTokenValueWithSeen(value any, sequences map[*lexer.BinaryObjectSequenc
 							}
 							clone.Objects = region.clone[offset : offset+len(v.Objects) : offset+cap(v.Objects)]
 							matched = true
-							break
 						}
 					}
 				}
@@ -359,9 +361,12 @@ func cloneTokenValueWithSeen(value any, sequences map[*lexer.BinaryObjectSequenc
 		pointer := reflect.ValueOf(v).Pointer()
 		if pointer != 0 && slices != nil {
 			elementSize := reflect.TypeOf((*any)(nil)).Elem().Size()
-			for i := range *slices {
-				region := &(*slices)[i]
-				if pointer >= region.pointer && (pointer-region.pointer)%elementSize == 0 {
+			index := sort.Search(len(*slices), func(i int) bool {
+				return (*slices)[i].pointer > pointer
+			}) - 1
+			if index >= 0 {
+				region := &(*slices)[index]
+				if (pointer-region.pointer)%elementSize == 0 {
 					offset := int((pointer - region.pointer) / elementSize)
 					if offset <= region.capacity && cap(v) <= region.capacity-offset {
 						if !region.populated {
@@ -394,12 +399,14 @@ func cloneTokenValueWithSeen(value any, sequences map[*lexer.BinaryObjectSequenc
 		}
 		pointer := reflect.ValueOf(v).Pointer()
 		if pointer != 0 && byteSlices != nil {
-			for _, region := range *byteSlices {
-				if pointer >= region.pointer {
-					offset := int(pointer - region.pointer)
-					if offset <= region.capacity && cap(v) <= region.capacity-offset {
-						return region.clone[offset : offset+len(v) : offset+cap(v)]
-					}
+			index := sort.Search(len(*byteSlices), func(i int) bool {
+				return (*byteSlices)[i].pointer > pointer
+			}) - 1
+			if index >= 0 {
+				region := &(*byteSlices)[index]
+				offset := int(pointer - region.pointer)
+				if offset <= region.capacity && cap(v) <= region.capacity-offset {
+					return region.clone[offset : offset+len(v) : offset+cap(v)]
 				}
 			}
 		}

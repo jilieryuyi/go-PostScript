@@ -1889,3 +1889,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, go test ./parser, and focused -benchmem measurement when a runnable Go environment is available.
 - [ ] Run full tests, race, vet, and coverage when available.
 - [ ] Review CI independently; runner failures do not block subsequent work.
+
+
+### Increment 736 — logarithmic Token snapshot region lookup
+
+- [x] Audited region preparation and confirmed the []any, []byte, and BinaryObject region arrays are sorted.
+- [x] Replaced linear scans with sort.Search predecessor lookups for all three region types.
+- [x] Retained alignment, capacity, offset, and containment checks.
+- [x] Added a 512-disjoint-byte-slices benchmark case to expose many-region lookup cost.
+- [x] Archived the incremental plan.
+- [ ] Run gofmt, compilation, Parser/full tests, race, vet, and -benchmem; not executed in this environment.
+- [ ] Collect before/after benchmark metrics before claiming a measured speedup.
+- [ ] Review CI independently; runner failures do not block subsequent work.
