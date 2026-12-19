@@ -792,3 +792,12 @@ undefinedundefinedundefined
 - [x] Covers exact malformed hexadecimal name error type and location in array, dictionary, and nested procedure contexts.
 - [ ] Runtime validation and coverage measurement remain pending; no pass or coverage percentage claimed.
 - [x] No push workflow run returned for test commit `a17ba7a`.
+
+ 
+## Increment 833 — escaped-name arbitrary-byte round-trip fuzzing
+- [x] Added `FuzzParserEscapedNameByteRoundTrip` to the existing `parser/parser_test.go`.
+- [x] Seeded empty, ASCII, delimiter, whitespace, control, high-bit, and mixed binary name bytes.
+- [x] Exercised public `ParseSource` using `#XX` escapes and asserted byte-exact decoded payload, token kind, source spelling, AST placement, and exact source span.
+- [ ] Runtime tests and independent Lexer/Parser coverage measurement remain unexecuted; no passing result or percentage is claimed.
+- [x] No push workflow run was returned for implementation commit `0ff53d48ee898e9980e152e729fa9684fb84620c`.
+
