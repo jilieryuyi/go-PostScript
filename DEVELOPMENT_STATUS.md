@@ -4122,3 +4122,11 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] Added direct tests for valid/empty payloads and invalid input preserving the supplied source position.
 - [ ] CI validation remains pending; latest follow-up commit has no visible workflow run yet.
 - Commits: fa3aad785671e89ca01c8c16eadd514393c3a2eb, de8c179ee9f7fe3346868431ada91e0b5745a806, e97c52322308cfc60b880b69103dbef3a5e36b3f.
+
+
+## Increment 1051 — ASCII85 validator branch contract
+- [x] Archived plan before implementation.
+- [x] Added a direct table-driven validator test covering every success/error outcome in the existing lexer/lexer_test.go.
+- [x] Asserted specific validator error categories.
+- [ ] CI validation pending; Go CI #3145 and Runner Diagnostic #2759 have not allocated runnable steps, and the latest test commit has no associated workflow run yet.
+- Test commit: bb823ec01b4d3338fe3cc380488488724d477045.
