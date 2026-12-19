@@ -24,8 +24,8 @@ Concrete failures:
 - [x] Archive this plan before code changes.
 - [x] Corrected delimiter-matrix EOF tokens to use zero-width spans and changed the deliberately truncated mode to expect prevalidation's missing-EOF error.
 - [x] Added terminal EOF to nested illegal-token and mismatched-closer streams; changed the deliberately missing-EOF mode to expect prevalidation failure with cursor zero.
-- [ ] Update plan/status/log with the code commit.
-- [ ] Inspect fresh CI and record actual results.
+- [x] Recorded code commit `2c19cd6`; CI exposed a stale unused local in the adjacent unknown-token fuzz test, fixed separately in Increment 959 (`298f917`).
+- [ ] Runner Diagnostic #2521 for the cleanup commit is still running; Go CI #2907 failed but its job log endpoint returned BlobNotFound, so exact failures remain unknown.
 
 ## Acceptance
 
