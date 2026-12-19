@@ -8127,3 +8127,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] EOF preflight regression expectations consolidated in `parser/parser_test.go` and aligned to failure-atomic cursor `0/0`.
 - [ ] Fresh Go test/race/fuzz validation pending.
 - CI #2950 format check failed and its full test step was skipped; Runner Diagnostic #2564 full suite failed, while Lexer and Parser statement coverage gates both reported 100.0%.
+
+
+### Increment 969 follow-up
+
+- [x] EOF error tests now assert the cursor immediately after a present EOF marker (or cursor zero when EOF is missing), matching the parser's cached-error contract.
+- [x] Corrected Go formatting in the EOF contract test table and composite EOF token literal; temporary CI formatting diagnostics removed.
+- [ ] Latest CI run 2955 is queued; awaiting formatting, package tests, full-suite, race, fuzz, and vet outcomes.
