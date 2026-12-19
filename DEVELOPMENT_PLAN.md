@@ -1934,3 +1934,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Review CI independently; runner failures do not block subsequent development.
 - Commit: b0e9403.
 - Increment 739 CI follow-up: Go CI #2561 and Runner Diagnostic #2175 failed on commit b0e9403. The workflow jobs are present, but job logs return BlobNotFound (404), so the failure cause remains unavailable. CI failure does not block the next increment.
+
+### 2026-12-19 — Increment 740: reverse-order overlapping BOS token-view coverage
+- [x] Audit existing cross-token reverse-order coverage for []any, []byte, and BinaryObjectSequence.Objects.
+- [x] Identify missing reverse-order overlapping BinaryObjectSequence.Objects test.
+- [x] Add TestNewPreservesReverseOrderOverlappingBOSObjectSlicesAcrossTokens to parser/parser_test.go.
+- [x] Assert exact shared cloned offsets, nested byte-payload graph sharing, and caller-storage isolation.
+- [x] Keep Parser tests grouped in parser/parser_test.go; no new test file and no production change.
+- [ ] Run gofmt, focused test, go test ./parser, full tests, race, vet, and coverage; runtime validation pending.
+- [ ] Review CI independently; CI failures do not block subsequent development.
+- Commit: 7a02ab2.
