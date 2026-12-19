@@ -1181,3 +1181,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 
 - Increment 663 follow-up: `ab3543a1ae8be6307781febcbeea546284878d1d`; exact resolver call sequences are asserted, and incomplete record fragments are skipped.
 - CI runs 2466/2080 failed with unavailable steps/logs; cause unconfirmed. Local clone was blocked by DNS resolution failure for `github.com`; no gofmt, Go tests, fuzz run, or coverage was executed.
+
+
+## Increment 664 — Concurrent Parse result and error cache guarantees
+- [x] Added `TestParseConcurrentCallsShareCachedResultAndError` to `parser/parser_test.go`.
+- [x] Exercises 32 concurrent callers on both successful and failing Parser instances.
+- [x] Confirms shared Program pointer, shared SyntaxError pointer, correct AST/error details, and stable subsequent cached reads.
+- [x] Uses channels and `sync.WaitGroup`; no sleeps or timing-dependent checks.
+- [x] No production changes and no extra test files.
+- [ ] Local gofmt, focused/full Go tests, race tests, fuzzing, and coverage have not been executed; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-concurrent-parser-cache-increment-664.md`.
