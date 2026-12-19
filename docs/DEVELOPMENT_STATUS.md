@@ -7765,3 +7765,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Increment 947: normalized EOF spans in four Parser fuzz token factories so intended malformed-token/BOS paths are reached. Commit `155f39d`.
 - [ ] CI #2888 in progress; #2889 queued for latest Parser fixture changes.
 - [ ] Earlier CI #2886 failed: Lexer/Parser coverage gate remains below 100%; many BOS fixture/source-span and graph expectation cases remain unresolved. Do not mark CI green.
+
+
+## 2026-12-19 — Increments 948–949
+
+- [x] Increment 948: corrected reverse source offsets in mixed ASCII/BOS depth and shared-reference fuzz fixtures. Commit `3051455`.
+- [x] Increment 949: aligned BOS metadata, reference-length, BOS wrapper AST, and ASCII opener-token span assertions with Parser contracts. Commit `29a4e5d`.
+- [ ] CI #2890 running; #2891 pending for latest code.
+- [ ] CI #2503 (previous source) still showed Parser tests failing and 97.0% statement coverage. Do not claim current changes passed until #2891 completes.
