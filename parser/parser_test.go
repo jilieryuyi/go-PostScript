@@ -19353,3 +19353,53 @@ func TestParseTransitiveOverlappingBOSRootsMaterializeIndependently(t *testing.T
 		t.Fatalf("parser state after Parse() = pos %d depth %d, want 3/0", p.pos, p.depth)
 	}
 }
+
+// TestNewPreservesBOSIdentityAcrossNestedAndDirectTokenRoots verifies that
+// one sequence reached through a container and as a direct token root is
+// discovered and cloned once.
+func TestNewPreservesBOSIdentityAcrossNestedAndDirectTokenRoots(t *testing.T) {
+	payload := []byte("shared nested bytes")
+	sequence := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{{Type: 5, Value: payload}},
+	}
+	nestedRoot := []any{sequence}
+	p := New([]lexer.Token{
+		{Kind: lexer.Null, Value: nestedRoot},
+		{Kind: lexer.BinaryObjectSequence, Value: sequence},
+		{Kind: lexer.EOF},
+	})
+	nestedCloneRoot, ok := p.tokens[0].Value.([]any)
+	if !ok || len(nestedCloneRoot) != 1 {
+		t.Fatalf("nested token snapshot = %#v, want one sequence", p.tokens[0].Value)
+	}
+	nestedClone, ok := nestedCloneRoot[0].(*lexer.BinaryObjectSequence)
+	if !ok || nestedClone == nil {
+		t.Fatalf("nested sequence clone = %#v, want non-nil sequence", nestedCloneRoot[0])
+	}
+	directClone, ok := p.tokens[1].Value.(*lexer.BinaryObjectSequence)
+	if !ok || directClone == nil {
+		t.Fatalf("direct sequence clone = %#v, want non-nil sequence", p.tokens[1].Value)
+	}
+	if nestedClone != directClone {
+		t.Fatal("nested and direct token roots cloned the same BOS sequence more than once")
+	}
+	if nestedClone == sequence {
+		t.Fatal("snapshot retained caller-owned BOS sequence pointer")
+	}
+	clonedPayload, ok := directClone.Objects[0].Value.([]byte)
+	if !ok || string(clonedPayload) != "shared nested bytes" {
+		t.Fatalf("cloned sequence payload = %#v, want detached byte slice", directClone.Objects[0].Value)
+	}
+	clonedPayload[0] = 'S'
+	if nestedClone.Objects[0].Value.([]byte)[0] != 'S' {
+		t.Fatal("shared sequence clone did not retain nested payload identity")
+	}
+	payload[0] = 'X'
+	if clonedPayload[0] != 'S' {
+		t.Fatal("cloned sequence payload still aliases caller-owned bytes")
+	}
+	if p.tokens[2].Kind != lexer.EOF {
+		t.Fatalf("trailing token kind = %v, want EOF", p.tokens[2].Kind)
+	}
+}
