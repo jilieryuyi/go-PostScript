@@ -1270,3 +1270,10 @@
 - Code commit: `94c3ac935d65a85be86b5f66ad2229230d21f9f6`.
 - Local gofmt and focused Parser tests remain unexecuted; no pass is claimed.
 - Go CI Run `50550066755` (#3299) is Pending with zero jobs and no logs; no pass is claimed.
+
+
+## Increment 1195 — coverage evidence recovery
+- Archived `docs/plans/2026-12-20-coverage-evidence-recovery-increment-1195.md` before repository documentation updates.
+- Rechecked Go CI #3299 (`50550066755`): Pending, zero jobs, no artifacts. No test or coverage step has executed.
+- The connected GitHub integration cannot dispatch workflows; because no job exists, there is no failed job to rerun. An authorized operator must manually dispatch Go CI on `main`.
+- No speculative parser/lexer tests or production changes were made. The next code increment must be selected from actual `go tool cover -func` output or a concrete test failure. Both 100.0% coverage gates remain intact.
