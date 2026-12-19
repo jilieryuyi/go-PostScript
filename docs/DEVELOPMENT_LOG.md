@@ -6712,3 +6712,8 @@ Added a table-driven fuzz target covering every atom payload validation branch i
 
 
 CI for increment 780 implementation commit `da6be327a949cbf43c4095f7582ed4a920938d97` failed in Go CI (run `50460300073`) and Runner Diagnostic (run `50460300068`). Both job records contain no steps or logs URL, so the failure cannot be attributed to the code. Runtime validation remains pending; CI failure does not block subsequent work.
+
+
+## 2026-12-19 — Increment 781: Unknown token kind and EOF boundary fuzzing
+
+Added two fuzz targets to the existing `parser/parser_test.go`. The nested unknown-kind target injects generated unsupported token kinds at varying depths in mixed Array, Procedure, and Dictionary composites after a valid top-level prefix; it checks exact diagnostics and positions, nil partial output, rollback, depth restoration, and cached error identity. The EOF-boundary target checks both a missing EOF sentinel and tokens appearing after EOF, including stable cursor and error-position behavior. No production code or additional test file was introduced. Runtime verification remains pending.
