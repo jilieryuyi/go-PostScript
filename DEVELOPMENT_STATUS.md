@@ -504,5 +504,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Covered nil execution context and nil registry receiver errors.
 - [x] Kept all tests grouped in vm/vm_test.go.
 - [ ] Local gofmt, go test ./vm, go test ./..., and go test -race ./vm not executed through this GitHub connection; no pass claimed.
-- [ ] CI outcome pending.
+- [x] CI outcome: Go CI run `50429730971` and Runner Diagnostic run `50429730923` failed; both job records expose `steps=null` and `logs_url=null`, so no Go test output or actionable root cause is available. Local tests remain unexecuted; no pass is claimed.
 - Plan: docs/plans/2026-12-19-vm-execute-budget-boundaries-increment-576.md.
