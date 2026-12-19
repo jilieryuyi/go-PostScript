@@ -7622,3 +7622,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Parser test comma fix: `9f4a9fbdccd9614fb392415302a92c118b9d76b0`; spacing cleanup: `c1d4ce4aee3ceb58953be82eef2d90a0c30caddd`.
 - [ ] Follow-up fixes have not yet been validated by a new CI run.
 - Plan: `docs/plans/2026-12-19-parser-nested-first-mismatch-rollback-increment-933.md`.
+
+
+## 2026-12-19 — Increment 934: lexer compile repairs
+
+- [x] Renamed the decoded payload type to `BinaryObjectSequenceData`, preserving the `BinaryObjectSequence` token kind and updating lexer/parser production and test references.
+- [x] Corrected malformed tab/form-feed rune literals and the hex-string expected byte escape in the existing lexer whitespace test matrix.
+- [x] No new test files; existing lexer/parser tests remain grouped by module.
+- [ ] Local gofmt, focused tests, full test suite, race, vet, fuzz, and coverage remain unexecuted; no pass/coverage claim is made.
+- [ ] CI status not yet checked.
+- Plan: `docs/plans/2026-12-19-lexer-binary-sequence-name-and-escape-fixes-increment-934.md`.
