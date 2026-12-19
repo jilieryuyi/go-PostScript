@@ -8510,3 +8510,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Verify commit `88bae0d` in its CI run; CI #3047 for the previous test-only commit remained queued at the last status check.
 - [ ] Continue remaining BOS depth/path/resolver failures and independent Lexer/Object/VM failures.
 - Plan: `docs/plans/2026-12-19-bos-range-validation-increment-991.md`.
+
+### Increment 992 — Consolidate BOS range validation
+
+- [x] Removed the duplicate, unreachable negative-range guard from Type 9 materialization.
+- [x] Retained early negative-range validation and overflow-safe subtraction-based upper-bound validation.
+- [ ] Await CI verification; earlier Go CI #3047/#3048 had not started at the last status check.
+- [ ] Recheck Parser statement coverage and remaining package failures from fresh artifacts.
+- Plan: `docs/plans/2026-12-19-bos-range-validation-consolidation-increment-992.md`.
