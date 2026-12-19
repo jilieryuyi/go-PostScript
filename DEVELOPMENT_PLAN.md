@@ -4496,3 +4496,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Assert callback order, cycle closure per token, miss/hit/miss semantics, spans, Parser state and cached Parse.
 - [ ] Recheck CI; no pass claims without actual execution logs.
 - Baseline: Go CI `50531179144` pending without jobs; Runner Diagnostic `50531179108` queued without steps/logs.
+
+### 2026-12-20 — Increment 1109: Repeated BOS token Resolver miss-hit-panic rollback
+- [x] Refresh main HEAD, recent commits, plan/status/log, and current CI observations.
+- [x] Inspect repeated-BOS-token Resolver and later-token panic regressions.
+- [x] Confirm three-token miss-hit-panic rollback is not directly asserted.
+- [x] Archive incremental plan before test changes: docs/plans/2026-12-20-parser-repeated-bos-miss-hit-panic-increment-1109.md.
+- [ ] Add grouped regression to existing parser/parser_test.go.
+- [ ] Assert same-index callback order, nil partial Program, original panic payload, failing-token cursor, depth cleanup, and cached error identity.
+- [ ] Inspect CI logs; no test pass without execution evidence.
+- Starting HEAD: 2e412724970eb8e23bc52ffb32b8d0f074347a49. Implementation pending.
