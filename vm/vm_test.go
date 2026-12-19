@@ -14820,7 +14820,7 @@ func TestDictionaryPutCapacityReplacementAndFailureAreAtomic(t *testing.T) {
 	if got, found, err := dictionary.Get(firstKey); err != nil || !found || got != replacement {
 		t.Fatalf("replacement value = %#v found=%v err=%v", got, found, err)
 	}
-	if beforeEntries[1] != afterReplacement[1] { t.Fatalf("replacement changed unrelated entry: before=%#v after=%#v", beforeEntries[1], afterReplacement[1]) }
+	if !reflect.DeepEqual(beforeEntries[1], afterReplacement[1]) { t.Fatalf("replacement changed unrelated entry: before=%#v after=%#v", beforeEntries[1], afterReplacement[1]) }
 
 	pushPut(newKey, newValue)
 	beforeOperands := append([]object.Object(nil), context.OperandStack.values...)
