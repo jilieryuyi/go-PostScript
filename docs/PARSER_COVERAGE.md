@@ -540,3 +540,11 @@ undefinedundefinedundefined
 - Covers BOS materialization failures inside one to four nested Dictionaries, including a non-zero top-level parser cursor.
 - Verifies diagnostic-position/rollback-cursor independence, no partial Program, complete depth unwind, and cached error stability.
 - Runtime execution and coverage measurement remain pending; no coverage percentage or passing test result is claimed.
+
+
+### Increment 772 — Mixed composite BOS failure rollback
+
+- Added `FuzzParserMixedCompositeBOSErrorRollback` to `parser/parser_test.go`.
+- Covers BOS materialization failures nested within two to six heterogeneous Array, Procedure, and Dictionary wrappers.
+- Verifies diagnostic-position/rollback-cursor independence, no partial Program, complete depth unwind, and cached error stability.
+- Runtime execution and coverage measurement remain pending; no coverage percentage or passing test result is claimed.
