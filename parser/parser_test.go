@@ -14985,11 +14985,13 @@ func FuzzParserMixedCompositeDepthBoundaries(f *testing.F) {
 			})
 		}
 		for i := len(pattern) - 1; i >= 0; i-- {
-			position := lexer.Position{Offset: (len(pattern) + i) * 2, Line: 1, Column: (len(pattern)+i)*2 + 1}
+			streamIndex := len(pattern) - 1 - i
+			tokenIndex := len(pattern) + streamIndex
+			position := lexer.Position{Offset: tokenIndex * 2, Line: 1, Column: tokenIndex*2 + 1}
 			tokens = append(tokens, lexer.Token{
 				Kind:  closeKinds[int(pattern[i])%len(closeKinds)],
 				Start: position,
-				End:   lexer.Position{Offset: (len(pattern)+i)*2 + 1, Line: 1, Column: (len(pattern)+i)*2 + 2},
+				End:   lexer.Position{Offset: tokenIndex*2 + 1, Line: 1, Column: tokenIndex*2 + 2},
 			})
 		}
 		eofPosition := lexer.Position{Offset: len(pattern) * 4, Line: 1, Column: len(pattern)*4 + 1}
