@@ -5680,3 +5680,13 @@
 - [x] CI lookup for fix commit `af061c07e69d1fa81c6769deb68e0f601bfcec9d` returned no push workflow runs and no status checks.
 - Plan archive: `docs/plans/2026-12-19-lexer-advanceopaque-consolidation-increment-637.md`.
 - Fix commit: `af061c07e69d1fa81c6769deb68e0f601bfcec9d`.
+
+
+## 2026-12-19 — Lexer extended BOS header CRLF boundary accounting increment 638
+- [x] Added `TestLexBinaryObjectSequenceExtendedHeaderCRLFBoundaryPositions` to existing `lexer/lexer_test.go`; no additional test file or production code change.
+- [x] Covered extended-header CRLF split across the payload/source boundary and CRLF fully inside the opaque payload for all four BOS encodings.
+- [x] Verified BOS token end, trailing integer token start/end, and stable EOF positions.
+- [ ] Local gofmt, focused Lexer tests, `go test ./...`, and coverage were not executed through this GitHub connection; no passing result is claimed.
+- [x] Go CI run `50439542689` was queued at inspection; job `155632236303` remained queued with `steps=null` and no logs. No outcome is claimed.
+- Plan archive: `docs/plans/2026-12-19-bos-extended-header-crlf-increment-638.md`.
+- Test commit: `0494ec3b964d449288aedcacd8abd1879ba386be`.
