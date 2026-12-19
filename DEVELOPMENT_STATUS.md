@@ -4170,3 +4170,11 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] No production changes or new test files.
 - [ ] CI validation pending: Go CI #3152 was cancelled before jobs were allocated; Runner Diagnostic #2766 remains queued without steps/logs.
 - Test commit: 352d46f024d766a4833a4485f3079d8c9e6c3956.
+
+
+## Increment 1057 — composite entry-guard state preservation
+- [x] Archived plan before implementation.
+- [x] Added table-driven checks for invalid node kind, invalid closing contract, unexpected opener, and depth-limit entry after cursor advancement; all assert diagnostic and preservation of non-zero cursor/depth.
+- [x] No production changes or new test files.
+- [ ] CI validation pending: Go CI #3153 has no allocated jobs; Runner Diagnostic #2768 remains queued without steps/logs.
+- Test commit: c91cec5979e099bdd2878525faf162870cdb32c3.
