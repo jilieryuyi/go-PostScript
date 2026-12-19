@@ -784,3 +784,11 @@ undefinedundefinedundefined
 - [ ] Runtime validation and coverage measurement remain pending; no passing result or coverage percentage claimed.
 - [x] No push workflow run returned for test commit `2e463f7`.
 
+
+
+## Increment 832 — empty-name boundaries and nested malformed-name propagation
+- [x] Covers empty literal and immediately-evaluated name token kinds, spelling, values, and ordering adjacent to delimiters/comments.
+- [x] Covers nested array/procedure AST placement after comment skipping.
+- [x] Covers exact malformed hexadecimal name error type and location in array, dictionary, and nested procedure contexts.
+- [ ] Runtime validation and coverage measurement remain pending; no pass or coverage percentage claimed.
+- [x] No push workflow run returned for test commit `a17ba7a`.
