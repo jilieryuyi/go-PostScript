@@ -5556,3 +5556,9 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - Static CI-to-source audit passed: all three configured fuzz target names exist and Go 1.22.x matches the module directive.
 - Lexer and Parser tests remain consolidated into one test file per module.
 - No runtime validation is claimed: Go CI `50545815023` remains Pending with no jobs/artifacts; diagnostic run `50544561171` remains Queued.
+
+## Increment 1175 — runner triage
+- No source change in this increment: static audit found the existing nil receiver regression tests already cover Lexer `Next`, `All`, and nil `LexError.Error`.
+- Go CI `50545815023` is Pending with zero jobs/artifacts; Runner Diagnostic `50544561171` is Queued with one unstarted job. No failed job can be rerun.
+- Local Go 1.23.2 is installed, but no checkout is available; clone attempt failed due to GitHub DNS resolution.
+- Tests, Race/Fuzz/Vet, and Lexer/Parser 100.0% coverage remain unverified; manual dispatch is required.
