@@ -4223,9 +4223,9 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Inspect BOS recursive materialization and existing depth-boundary / extreme-index tests.
 - [x] Identify unchecked depth increment at the platform maximum int.
 - [x] Archive the incremental plan before source/test changes.
-- [ ] Add a regression test proving nested arrays cannot bypass the depth limit through integer overflow.
-- [ ] Preserve scalar-at-boundary behavior and malformed-child diagnostic precedence.
-- [ ] Implement overflow-safe recursive depth propagation in the existing Parser implementation.
-- [ ] Keep the regression test in parser/parser_test.go; no new test file.
+- [x] Add `TestBinaryObjectNodeDepthCounterOverflow` covering nested-array overflow, scalar-at-boundary acceptance, and malformed-child diagnostic precedence.
+- [x] Preserve scalar-at-boundary behavior and malformed-child diagnostic precedence.
+- [x] Implement overflow-safe recursive depth propagation with an explicit overflow flag; malformed child payload validation still precedes the depth check.
+- [x] Keep the regression test in `parser/parser_test.go`; no new test file.
 - [ ] Run focused Parser tests and full go test ./... when a runner is available.
 - [ ] Inspect Actions logs and repair concrete failures; do not claim unobserved test success.
