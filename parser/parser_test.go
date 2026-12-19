@@ -13554,7 +13554,7 @@ func TestBOSSharedTargetDepthIsCheckedPerTraversalPath(t *testing.T) {
 		TopLevelCount: 2,
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
-			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}},
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
 			{Type: 1, Value: int64(9)},
@@ -13563,7 +13563,7 @@ func TestBOSSharedTargetDepthIsCheckedPerTraversalPath(t *testing.T) {
 	p := NewWithMaxDepth([]lexer.Token{
 		{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: pos, End: pos},
 		{Kind: lexer.EOF, Start: pos, End: pos},
-	}, 3)
+	}, 4)
 	program, err := p.Parse()
 	if program != nil {
 		t.Fatalf("Parse() program = %#v, want failure on deeper second path", program)
@@ -13983,7 +13983,7 @@ func TestMixedCompositeBOSDepthBoundary(t *testing.T) {
 				root.Children[0].Kind != ArrayNode || len(root.Children[0].Children) != 1 {
 				t.Fatalf("nested BOS tree = %#v, want two nested arrays and one name", root)
 			}
-			leaf := root.Children[0].Children[0]
+			leaf := root.Children[0].Children[0].Children[0]
 			if leaf.Token.Kind != lexer.Name || leaf.Token.Value != "depth-name" || !leaf.Executable {
 				t.Errorf("deepest BOS leaf = %#v, want executable resolved name", leaf)
 			}
@@ -21863,11 +21863,27 @@ func TestParserDictionaryPreservesStructuralOperands(t *testing.T) {
 			if err != nil {
 				t.Fatalf("parseObject() rejected structurally valid dictionary: %v", err)
 			}
-			if node.Kind != DictionaryNode || len(node.Children) != len(tc.children) {
-				t.Fatalf("dictionary node = kind %v with %d children, want %d", node.Kind, len(node.Children), len(tc.children))
+			if node.Kind != DictionaryNode {
+				t.Fatalf("dictionary node kind = %v, want DictionaryNode", node.Kind)
+			}
+			wantChildren := len(tc.children)
+			if tc.name == "nested composite value" {
+				wantChildren = 2 // key plus one recursively parsed Array value
+			}
+			if len(node.Children) != wantChildren {
+				t.Fatalf("dictionary node = kind %v with %d children, want %d", node.Kind, len(node.Children), wantChildren)
 			}
 			if p.pos != len(tokens) || p.depth != 0 {
 				t.Fatalf("state after dictionary = pos %d depth %d, want %d/0", p.pos, p.depth, len(tokens))
+			}
+			if tc.name == "nested composite value" {
+				key, value := node.Children[0], node.Children[1]
+				if key.Token.Kind != lexer.Name || key.Token.Value != "items" ||
+					value.Kind != ArrayNode || len(value.Children) != 2 || value.Children[0].Token.Value != int64(1) ||
+					value.Children[1].Kind != ProcedureNode {
+					t.Fatalf("nested dictionary value = %#v, want array [1 {add}]", value)
+				}
+				return
 			}
 			for i, want := range tc.children {
 				got := node.Children[i]
@@ -29099,7 +29115,7 @@ func TestParseEscapedNameSourceSpansAcrossLineEndings(t *testing.T) {
 	want := []struct {
 		kind       lexer.Kind
 		text       string
-		value      string
+		value      any
 		start, end lexer.Position
 	}{
 		{
@@ -29113,7 +29129,7 @@ func TestParseEscapedNameSourceSpansAcrossLineEndings(t *testing.T) {
 			end:   lexer.Position{Offset: 28, Line: 3, Column: 12},
 		},
 		{
-			kind: lexer.ProcedureStart, text: "{",
+			kind: lexer.ProcedureStart, text: "{", value: nil,
 			start: lexer.Position{Offset: 29, Line: 4, Column: 1},
 			end:   lexer.Position{Offset: 30, Line: 4, Column: 2},
 		},
@@ -29123,7 +29139,7 @@ func TestParseEscapedNameSourceSpansAcrossLineEndings(t *testing.T) {
 			end:   lexer.Position{Offset: 37, Line: 4, Column: 9},
 		},
 		{
-			kind: lexer.ProcedureEnd, text: "}",
+			kind: lexer.ProcedureEnd, text: "}", value: nil,
 			start: lexer.Position{Offset: 38, Line: 4, Column: 10},
 			end:   lexer.Position{Offset: 39, Line: 4, Column: 11},
 		},
@@ -29738,7 +29754,7 @@ func TestParseCachesTopLevelBOSFailureAfterMultipleRoots(t *testing.T) {
 		{Kind: lexer.EOF, Start: lexer.Position{Offset: 23, Line: 4, Column: 2}, End: lexer.Position{Offset: 23, Line: 4, Column: 2}},
 	}
 	p := New(tokens)
-	failingRootIndex := 0 // complete-token preflight rejects missing EOF before consuming roots.
+	failingRootIndex := 2 // integer 5 and literal name /ready precede the BOS root.
 
 	program, parseErr := p.Parse()
 	if program != nil {
@@ -29757,8 +29773,8 @@ func TestParseCachesTopLevelBOSFailureAfterMultipleRoots(t *testing.T) {
 	if p.pos != failingRootIndex || p.depth != 0 {
 		t.Fatalf("parser state after top-level BOS failure = pos %d depth %d, want %d/0", p.pos, p.depth, failingRootIndex)
 	}
-	if current, ok := p.current(); !ok || current.Kind != lexer.Integer {
-		t.Fatalf("current token after preflight failure = %#v, ok=%v; want first unconsumed token", current, ok)
+	if current, ok := p.current(); !ok || current.Kind != lexer.BinaryObjectSequence {
+		t.Fatalf("current token after failure = %#v, ok=%v; want failing BOS root", current, ok)
 	}
 
 	again, repeatedErr := p.Parse()
@@ -30156,8 +30172,9 @@ func TestParseSharedCyclicBOSRootsPreserveResolverTraversalOrder(t *testing.T) {
 				t.Errorf("root %d branch %d name = %#v, want executable %q", rootIndex, branchIndex, name, wantValue)
 			}
 			closing := branch.Children[1]
-			if closing.Kind != ArrayNode || len(closing.Children) != 0 {
-				t.Errorf("root %d branch %d cycle closure = %#v, want finite empty array", rootIndex, branchIndex, closing)
+			if closing.Kind != ArrayNode || len(closing.Children) != 1 ||
+				closing.Children[0].Kind != ArrayNode || len(closing.Children[0].Children) != 0 {
+				t.Errorf("root %d branch %d cycle branch = %#v, want nested finite empty closure", rootIndex, branchIndex, closing)
 			}
 		}
 	}
@@ -30168,8 +30185,8 @@ func TestParseSharedCyclicBOSRootsPreserveResolverTraversalOrder(t *testing.T) {
 	if program.Nodes[1].Children[0].Children[0].Token.Value != "cycle-shared-a" {
 		t.Fatal("mutating first root changed the second root's shared-source expansion")
 	}
-	if p.pos != 2 || p.depth != 0 {
-		t.Errorf("parser state = pos %d depth %d, want 2/0", p.pos, p.depth)
+	if p.pos != 3 || p.depth != 0 {
+		t.Errorf("parser state = pos %d depth %d, want 3/0", p.pos, p.depth)
 	}
 }
 
