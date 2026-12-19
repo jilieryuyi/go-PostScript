@@ -2417,3 +2417,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - Implementation complete; runtime validation pending.
 
 - [x] CI checked for test commit `fb8650d`; Go CI #2660 and Runner Diagnostic #2274 failed with empty step lists; logs unavailable (`BlobNotFound`). Root cause unavailable.
+
+
+## 2026-12-19 — Increment 817: decimal exponent token boundaries and source spans
+- [x] Plan archived before implementation.
+- [x] Added `TestLexDecimalExponentTokenSpansAcrossSeparators` to existing `lexer/lexer_test.go`; no new test file.
+- [x] Verifies three exponent-form Real tokens separated by a CRLF comment, tab, and LF, including exact text, float64 values, byte offsets, line/column positions, and stable EOF.
+- [ ] gofmt, focused/full tests, race, vet, and coverage not executed because no local source checkout/runtime is available; no pass claimed.
+- [x] Checked push workflow runs for test commit `31f5645`; none returned. No CI failure is inferred.
+- Implementation complete; runtime validation pending.
+
