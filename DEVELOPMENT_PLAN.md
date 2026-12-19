@@ -4020,3 +4020,10 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Inspect Go CI #3155 diagnostics: formatting failed because the newly appended Parser/VM tests had excess blank lines; normalized both consolidated test files in commits `d9ab452` and `f222ffc`.
 - [x] Add the nil-receiver assertion; CI #3155 coverage artifact pinpointed exactly one uncovered Parser statement, now covered by the new test.
 - [ ] Recheck formatting and coverage on a non-cancelled CI run; investigate the remaining race-suite failures.
+
+
+### 2026-12-20 — Increment 1061: align ResolverPanicError diagnostic assertion
+- [x] Inspect race-test diagnostic: sequential and concurrent `TestParserResolverPanicIsCached` subtests fail only because the expected substring includes obsolete punctuation.
+- [x] Archive `docs/plans/2026-12-20-parser-resolver-panic-message-assertion-increment-1061.md`.
+- [ ] Update the existing assertion to match the stable semantic phrase without depending on punctuation.
+- [ ] Re-run Parser/full tests and CI after the change.
