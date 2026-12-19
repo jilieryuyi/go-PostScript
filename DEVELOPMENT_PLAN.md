@@ -2720,3 +2720,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Checked push workflow runs for test commit `67a2cc0`; no runs were returned.
 - Implementation complete; runtime validation pending.
 
+
+
+### Increment 829 — escaped names as dictionary keys and nested values
+- [x] Archived the plan before implementation: `docs/plans/2026-12-19-parser-dictionary-escaped-names-increment-829.md`.
+- [x] Added `TestParseDictionaryEscapedNamesInNestedValues` to existing `parser/parser_test.go`; no new test file.
+- [x] Covers escaped spaces, angle brackets, hash, and slash in dictionary keys/values and nested array/procedure operands.
+- [x] Verifies dictionary pair order, source spellings, decoded values, and executable classification for nested names.
+- [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage not executed; no pass or coverage percentage claimed.
+- [x] Checked push workflow runs for test commit `a14b1df`; no runs were returned.
+- Implementation complete; runtime validation pending.
+
