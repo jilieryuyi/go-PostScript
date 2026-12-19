@@ -5718,3 +5718,15 @@
 - [x] CI lookup for test commit `500aaa02e45ba041160f3e31101b4fb4406e2220` returned no push workflow runs and no status checks.
 - Plan archive: `docs/plans/2026-12-19-real-float32-finite-boundaries-increment-640.md`.
 - Test commit: `500aaa02e45ba041160f3e31101b4fb4406e2220`.
+
+
+## 2026-12-19 — Lexer standalone binary Real boundary increment 641
+- [x] Added 36 table-driven cases in existing `lexer/lexer_test.go` for standalone Real token codes 138, 139, and 140.
+- [x] Covered signed zero/infinity, quiet NaN, subnormal and normal transitions, adjacent representable float32 above 1.0, and signed maximum finite float32.
+- [x] Native-endian fixture construction uses `binary.NativeEndian`; finite values assert exact float32-to-float64 conversion.
+- [x] Verified Real span and following textual integer byte offset in test assertions.
+- [x] No production changes and no additional test file.
+- [ ] Local gofmt, focused Lexer tests, full `go test ./...`, and coverage were not executed; no passing result or coverage figure is claimed.
+- [x] CI lookup for test commit `df7392ce34833d749c9c8a623b2fc352aaa5214b` returned no push workflow runs or status checks.
+- Plan: `docs/plans/2026-12-19-independent-real-float32-boundaries-increment-641.md`.
+- Test commit: `df7392ce34833d749c9c8a623b2fc352aaa5214b`.
