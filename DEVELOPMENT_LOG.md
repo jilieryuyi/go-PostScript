@@ -175,3 +175,12 @@
 - Updated the existing test table to carry an explicit index and use index 1 for the executable-name case. No production change and no new test file.
 - Test commit: `ca490283ded3ad982bd6dfbe13796467c7bdc0bb`.
 - Verification remains pending CI; no pass is claimed.
+
+
+## 2026-12-20 — Increment 1065: homogeneous native-real array count byte order
+
+- Archived plan: `docs/plans/2026-12-20-lexer-homogeneous-native-real-count-endian-increment-1065.md`.
+- CI #3155 showed the native-real homogeneous array fixture truncating for representation 49/177. The test used count bytes `01 00` for both encodings, which means 256 for big-endian representation 49 but 1 for little-endian representation 177.
+- Updated the existing `TestLexHomogeneousNativeRealIgnoresIntegerByteOrder` fixture to encode count 1 in the representation's declared integer byte order, while preserving native-endian float payload bytes.
+- No production change and no new test file. Test commit: `7a06073620c01e5d78bae12b04e68c5b1d0b4e45`.
+- Verification remains pending CI; no pass is claimed.
