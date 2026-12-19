@@ -2548,3 +2548,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] No push workflow runs returned for test commit `67a2cc0`.
 - Implementation complete; runtime validation pending.
 
+
+
+## 2026-12-19 — Increment 829: escaped names as dictionary keys and nested values
+- [x] Plan archived before implementation.
+- [x] Added `TestParseDictionaryEscapedNamesInNestedValues` to existing `parser/parser_test.go`; no new test file.
+- [x] Covers escaped delimiters in dictionary key/value positions and nested arrays/procedures.
+- [x] Checks key/value order, token spellings, decoded values, and executable name classification.
+- [ ] gofmt, focused/full tests, race, vet, and coverage not executed; no pass claimed.
+- [x] No push workflow runs returned for test commit `a14b1df`.
+- Implementation complete; runtime validation pending.
+
