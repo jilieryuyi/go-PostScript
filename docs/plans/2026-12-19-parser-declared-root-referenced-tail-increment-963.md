@@ -18,10 +18,16 @@
 ## Checklist
 
 - [x] Archive this plan before implementation.
-- [ ] Align the unreachable-tail fixture with the all-record structural preflight contract.
-- [ ] Keep the regression in `parser/parser_test.go`.
-- [ ] Update plan, status, and development log incrementally.
+- [x] Aligned the unreachable-tail fixture with the all-record structural preflight contract by using a valid integer record outside the referenced range.
+- [x] Kept the regression in `parser/parser_test.go`.
+- [x] Updated the plan, status, and development log incrementally.
 - [ ] Observe fresh CI; report test, coverage, fuzz, race, and Vet results independently.
+
+## Implementation
+
+- Test-only change committed as `ed27044` (`test(parser): align referenced tail with BOS preflight`).
+- No production code changed and no new test file added.
+- Runtime behavior remains to be checked by fresh CI; no test-pass claim is made.
 
 ## Acceptance
 
