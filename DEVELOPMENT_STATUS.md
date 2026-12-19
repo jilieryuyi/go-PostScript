@@ -1760,3 +1760,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Benchmark fixtures are prepared outside timed loops; allocations are reported.
 - [ ] gofmt, benchmark compilation, -benchmem measurement, go test ./parser, full tests, race, vet, and coverage not executed; no pass or performance claim is made.
 - [ ] CI result for the resulting commit remains to be reviewed independently.
+
+
+## 2026-12-19 — Increment 736: logarithmic Token snapshot region lookup
+- [x] Plan archived in docs/plans/2026-12-19-logarithmic-token-snapshot-region-lookup-increment-736.md.
+- [x] Replaced linear scans over sorted any-slice regions with sort.Search predecessor lookup.
+- [x] Replaced linear scans over sorted byte-slice regions with sort.Search predecessor lookup.
+- [x] Replaced linear scans over sorted BinaryObject table regions with sort.Search predecessor lookup.
+- [x] Preserved alignment and capacity/containment checks; no public API change.
+- [x] Added many-disjoint-byte-slices benchmark coverage to parser/parser_test.go.
+- [ ] gofmt, compile, go test ./parser, full tests, race, vet, and benchmark measurements not executed; no pass or speedup claim is made.
+- [ ] CI result for the resulting commit remains to be reviewed independently.
