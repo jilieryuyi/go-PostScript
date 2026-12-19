@@ -8679,3 +8679,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - BOS audit covered root counts, reachable object records, range arithmetic, cyclic/shared references, depth limits, materialization budget, and transactional failure handling.
 - Existing consolidated Parser tests already cover these boundaries; no concrete defect was established from source inspection.
 - Go CI `50546517568` remains Queued (job `155965810905` unstarted); old run `50545815023` Pending; Runner Diagnostic `50544561171` Queued. No logs or artifacts; runtime tests and 100.0% coverage remain unverified.
+
+## Increment 1179 — Lexer/Parser position contract
+- Static audit confirms the intended byte-oriented source position model is consistently represented across Lexer token spans and Parser validation/diagnostics for reviewed paths.
+- Existing tests cover UTF-8 byte columns, mixed CR/LF/CRLF, opaque binary payload CRLF boundaries, synthetic tokens, EOF framing, and nested diagnostics.
+- No concrete integration defect was established; no speculative code change or extra test file was added.
+- Go CI `50546517568` remains Queued with job `155965810905` unstarted; `50545815023` remains Pending; Runner Diagnostic `50544561171` remains Queued. No logs/artifacts; runtime validation and 100.0% coverage remain unverified.
