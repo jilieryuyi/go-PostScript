@@ -14,12 +14,12 @@ Close the boundary gap in parser source-coordinate validation: when line delta i
 - Assert successful Parse and AST token order/source positions.
 
 ## Acceptance
-- [ ] Archive plan before implementation.
-- [ ] Keep regression tests in existing parser/parser_test.go.
-- [ ] Cover exact minimum cross-line delta within a token.
-- [ ] Cover exact minimum cross-line delta between adjacent tokens.
-- [ ] Cover multiple line transitions at the exact minimum delta.
-- [ ] No production changes and no additional test file unless a defect is exposed.
+- [x] Archived plan before implementation.
+- [x] Regression tests remain in existing `parser/parser_test.go`.
+- [x] Covered exact minimum cross-line delta within one token, including three line transitions.
+- [x] Covered exact minimum cross-line delta between adjacent tokens, for both one and multiple line transitions.
+- [x] Covered multiple line transitions at the exact minimum delta.
+- [x] No production changes and no additional test file.
 - [ ] Record CI/runtime validation honestly; CI failure does not block progress.
 
 ## Validation
