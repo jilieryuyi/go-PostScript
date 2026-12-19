@@ -7079,3 +7079,11 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Inspect real test/race/fuzz/vet/coverage outputs after a current-main runner starts.
 - [ ] Continue Parser/Lexer changes from reproducible failures or uncovered-statement profiles; retain both 100.0% coverage gates.
 - Decision: no speculative source change in this increment; the observed blocker is missing runner execution evidence, not a code failure.
+
+## Increment 1172 — Go CI runner backlog follow-up
+- [x] Archived the increment plan: `docs/plans/2026-12-20-go-ci-runner-backlog-increment-1172.md`.
+- [x] Rechecked latest main HEAD `50ad2f6b51c412ae5db55fcadb30ae017c627c85`: no push-triggered workflow run and no combined status checks.
+- [x] Rechecked Go CI `50544920179`: zero jobs and zero artifacts; no logs/test output exist to inspect.
+- [x] Kept Parser/Lexer source unchanged in the absence of reproducible failures or coverage profiles; tests remain grouped by module.
+- [ ] Obtain runner execution, inspect all validation artifacts, and continue from concrete failures/uncovered statements. Preserve both 100.0% coverage gates.
+- Decision: runner execution is pending, not failed; no speculative source changes or false pass claims.
