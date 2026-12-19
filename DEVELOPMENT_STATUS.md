@@ -3142,3 +3142,15 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 
 
 - Increment 898 CI observation: Go CI run `50479439228` and Runner Diagnostic run `50479439183` both failed; their job records expose `steps=null` and no test output. This is an infrastructure/runner-level failure signal, not evidence that the new tests failed. Development continues per project policy.
+
+
+## 2026-12-19 — Increment 899: structural token payload validation
+- [x] Plan archived before implementation.
+- [x] Parser rejects non-nil Value on EOF, ArrayStart/End, ProcedureStart/End, and DictionaryStart/End.
+- [x] Validation runs before EOF consumption and before composite/dictionary delimiter state changes.
+- [x] Added grouped table-driven regressions for all seven kinds, checking exact error text/position, parser rollback, and cached error identity.
+- [x] Added positive coverage for valid nil-payload structural delimiters.
+- [x] Kept all tests in `parser/parser_test.go`; no additional test file.
+- [ ] gofmt, `go test ./parser`, `go test ./...`, and race tests not executed; no local Go runtime is exposed through the GitHub editing connection.
+- [ ] CI result pending; no pass claim.
+- Status: production source and regression tests committed; runtime validation pending.
