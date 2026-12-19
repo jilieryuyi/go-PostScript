@@ -3654,3 +3654,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Execute gofmt, focused/full tests, race, fuzz, Vet, and coverage; no local Go execution output is available through the current GitHub connection.
 - [x] Inspect CI: no workflow run returned for test commit `0da30575abc7c8cde4fb18927396e7e6ced9117d`; Go CI #3069 (`50510647193`) remains pending with zero jobs; Runner Diagnostic #2683 (`50510647179`) remains queued without logs/steps.
 - Test commit: `0da30575abc7c8cde4fb18927396e7e6ced9117d`.
+
+
+
+### 2026-12-20 — Increment 1015: Same-offset coordinate consistency at EOF
+- [x] Archive plan before implementation: `docs/plans/2026-12-20-parser-same-offset-eof-increment-1015.md`.
+- [x] Add grouped Parser regressions rejecting EOF whose same byte offset advances or moves backward in line/column coordinates.
+- [x] Keep a positive control accepting EOF exactly at the preceding token end position.
+- [x] No production change: existing coordinate ordering and offset/column-delta checks reject inconsistent same-offset movement.
+- [ ] Execute gofmt, focused/full tests, race, fuzz, Vet, and coverage; no local Go execution output is available through the current GitHub connection.
+- [x] Inspect CI: no workflow run or combined-status entry returned for test commit `08e923c32ac9de90e35eda74233955f0f6e38c97`; Runner Diagnostic #2683 (`50510647179`) remains queued without logs/steps.
+- Test commit: `08e923c32ac9de90e35eda74233955f0f6e38c97`.
