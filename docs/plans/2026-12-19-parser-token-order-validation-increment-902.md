@@ -18,14 +18,14 @@ The previous source-span validation pass left a duplicate top-level validation c
 
 ## Acceptance
 - [x] Plan archived before implementation.
-- [ ] Duplicate span validation removed.
-- [ ] Positioned token intervals are non-overlapping and ordered.
-- [ ] All-zero synthetic positions remain compatible.
-- [ ] Valid zero-width EOF and positioned tokens remain accepted.
-- [ ] Resolver is not invoked when stream-order preflight fails.
+- [x] Removed the duplicate top-level per-token span check; the complete stream is validated once before parsing.
+- [x] Positioned token intervals are non-overlapping and ordered by byte offset.
+- [x] All-zero synthetic positions remain compatible and are skipped as unspecified metadata.
+- [x] Valid zero-width EOF and positioned delimiters at a prior token end remain accepted.
+- [x] Resolver side effects are prevented when stream-order preflight fails.
 - [ ] CI outcome recorded; runtime test status stated accurately.
 
 ## Completion
-- Production implementation: pending.
-- Regression source: pending.
+- Production implementation: **completed**.
+- Regression source: **completed**.
 - Runtime validation: pending.
