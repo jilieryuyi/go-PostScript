@@ -352,3 +352,11 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt and Go tests not executed; no pass claimed.
 - [x] CI failure recorded: Go CI `50426888120` and Runner Diagnostic `50426888117` failed without steps/log URLs; log retrieval returned BlobNotFound, so no test result or root cause is available.
 - Plan: `docs/plans/2026-12-19-vm-shallow-copy-safe-execution-guard-increment-559.md`.
+
+## Increment 560 — shared execution guard identity and stack replacement
+- [x] ExecutionContext now owns a shared pointer to a mutex-protected execution guard.
+- [x] Shallow copies retain the same guard; replacing either or both stack pointers cannot bypass the active execution state.
+- [x] Added regression test for replacing both runtime stacks and attempting nested execution during the callback.
+- [ ] Local gofmt and Go tests not executed; no pass claimed.
+- [ ] CI outcome pending.
+- Plan: `docs/plans/2026-12-19-vm-shared-execution-guard-increment-560.md`.

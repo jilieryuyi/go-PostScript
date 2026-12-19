@@ -208,11 +208,22 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 	executionStack := i.ExecutionStack
 	if context.OperandStack == nil { return fmt.Errorf("vm: nil operand stack") }
 	if context.DictionaryStack == nil { return fmt.Errorf("vm: nil dictionary stack") }
-	// The guard lives on the shared stack objects so shallow copies of an
-	// ExecutionContext cannot bypass reentrancy protection.
-	if context.OperandStack.executing || context.DictionaryStack.executing {
+	guard := context.executionGuard
+	if guard == nil {
+		return fmt.Errorf("vm: execution context has no execution guard")
+	}
+	guard.mu.Lock()
+	if guard.active {
+		guard.mu.Unlock()
 		return fmt.Errorf("vm: execution already in progress")
 	}
+	guard.active = true
+	guard.mu.Unlock()
+	defer func() {
+		guard.mu.Lock()
+		guard.active = false
+		guard.mu.Unlock()
+	}()
 	if err := context.DictionaryStack.validateEntries(); err != nil {
 		return fmt.Errorf("vm: invalid dictionary stack: %w", err)
 	}
@@ -225,12 +236,6 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 	if executionStack.Len() != 0 { return fmt.Errorf("vm: execution stack is not empty") }
 	operandStack := context.OperandStack
 	dictionaryStack := context.DictionaryStack
-	operandStack.executing = true
-	dictionaryStack.executing = true
-	defer func() {
-		operandStack.executing = false
-		dictionaryStack.executing = false
-	}()
 	defer executionStack.Clear()
 
 	// Preserve stack identities across arbitrary registered operator callbacks.
