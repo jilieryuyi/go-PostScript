@@ -3877,3 +3877,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Execute gofmt, focused/full tests, race, fuzz, Vet, and coverage; no local Go runner is exposed by current GitHub editing connection.
 - [x] Inspect CI for test commit `61abcee6131b886c7febdb50284ce29583110991`: Go CI #3108 (`50515848419`) pending; Runner Diagnostic #2722 (`50515848405`) queued; no logs/pass available.
 - Plan: `docs/plans/2026-12-20-parser-public-failure-boundary-increment-1035.md`.
+
+
+### 2026-12-20 — Increment 1036: Parse preflight versus runtime failure cursor boundary
+- [x] Archive plan before implementation: `docs/plans/2026-12-20-parser-preflight-runtime-cursor-increment-1036.md`.
+- [x] Add table-driven regression distinguishing declared Illegal and malformed atomic payload runtime failures from unknown-kind whole-stream preflight failure after valid top-level roots.
+- [x] Assert nil partial Program, exact offending-token diagnostic position, runtime cursor at bad token, preflight cursor unchanged at zero, depth zero, and cached error identity/state.
+- [x] Keep tests in existing `parser/parser_test.go`; no production code change.
+- [ ] Execute gofmt, focused/full tests, race, fuzz, Vet, and coverage; no local Go runner is exposed by current GitHub editing connection.
+- [x] Inspect CI for test commit `694fb36f0b199efb3af4307dbcd953aa967517fb`: Go CI #3110 (`50516161204`) pending; Runner Diagnostic #2724 (`50516161195`) queued; no logs/pass available.
+- Plan: `docs/plans/2026-12-20-parser-preflight-runtime-cursor-increment-1036.md`.
