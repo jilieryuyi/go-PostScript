@@ -16,7 +16,7 @@ Verify that `Lexer.advanceOpaque` preserves exact byte offsets and physical line
 - [x] Compare the split-consumption result against an independent byte-oriented CRLF reference model.
 - [x] Assert exact offset, line, column, and pendingCR state after the first segment and after the remaining segment.
 - [ ] Run gofmt, focused fuzz seeds, `go test ./...`, race, vet, and Lexer/Parser coverage where an executable Go environment is available.
-- [ ] Update development plan, status, log, and coverage records with actual outcomes only.
+- [x] Update development plan, status, log, and coverage records with actual outcomes only.
 
 ## Acceptance
 
