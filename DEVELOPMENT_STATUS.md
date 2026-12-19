@@ -2493,3 +2493,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Checked push workflow runs for test commit `d00c9cf`; none returned.
 - Implementation complete; runtime validation pending.
 
+
+
+## 2026-12-19 — Increment 824: nested composite trivia and source-position preservation
+- [x] Plan archived before implementation.
+- [x] Added `TestParseNestedCompositeTriviaPreservesSourceSpans` to existing `parser/parser_test.go`; no new test file.
+- [x] Covers nested array/procedure/dictionary/array structures with CRLF/LF comments, tabs, and spaces.
+- [x] Checks AST nesting/order and exact token Start/End spans for nested openers and leaf atoms.
+- [ ] gofmt, focused/full tests, race, vet, and coverage not executed in this GitHub-only session; no pass claimed.
+- [ ] Push workflows Go CI #2668 and Runner Diagnostic #2282 queued for commit `2f9157c`; results pending.
+- Implementation complete; runtime validation and CI pending.
+
