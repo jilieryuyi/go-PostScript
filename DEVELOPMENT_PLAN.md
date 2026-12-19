@@ -4415,7 +4415,7 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Assert callback order/indices, nil Program, original panic payload, failing-token cursor, zero depth, cached error identity, and no repeated callbacks.
 - [x] Keep the test in the existing Parser test file; no production code or new test file.
 - [ ] Inspect CI logs when runners start; no pass claim without execution evidence.
-- Test commit: `b8d0874dce3269310636223cc35fb40f2cb2847a`. Current CI baseline: Go CI #3206 pending without jobs; Runner Diagnostic #2820 queued without steps/logs. Test execution remains unverified.
+- Test commit: `b8d0874dce3269310636223cc35fb40f2cb2847a`. Current CI baseline: Go CI #3206 pending without jobs; Runner Diagnostic #2820 queued without steps/logs. Test commit: `68451fc7a83a56b95b470c028ea63250906e4a7d`. Test execution remains unverified.
 
 ### 2026-12-20 — Increment 1101: Mixed top-level ASCII/BOS Resolver panic
 - [x] Inspect Parser materialization order and existing ASCII/BOS Resolver panic regressions.
@@ -4466,6 +4466,7 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Assert same-index miss then hit, AST shapes, Parser state and cached Parse behavior.
 - [x] Keep tests in existing Parser test file; no production change or new test file.
 - [x] Keep the test in existing Parser test file; no production code change or new test file.
+- [x] Keep test in existing Parser test file; no production code change or new test file.
 - [ ] Recheck CI; no pass claims without actual execution logs.
 - Test commit: `50a4671413c8b9350583b5c9449e4fb4d838d370`. CI baseline: Go CI #3211 pending without jobs; Runner Diagnostic #2825 queued without steps/logs. Execution remains unverified.
 
@@ -4491,7 +4492,7 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Refresh main/Actions and inspect repeated-token cycle-reset plus shared cyclic Resolver tests.
 - [x] Confirm no direct three-token miss-hit-miss test over one reused cyclic payload.
 - [x] Archive plan before implementation: `docs/plans/2026-12-20-parser-repeated-cyclic-bos-tokens-miss-hit-miss-increment-1108.md`.
-- [ ] Add focused regression to existing `parser/parser_test.go`.
-- [ ] Assert callback order, cycle closure per token, miss/hit/miss semantics, spans, Parser state and cached Parse.
+- [x] Add focused regression to existing `parser/parser_test.go`.
+- [x] Assert callback order, cycle closure per token, miss/hit/miss semantics, spans, Parser state and cached Parse.
 - [ ] Recheck CI; no pass claims without actual execution logs.
 - Baseline: Go CI `50531179144` pending without jobs; Runner Diagnostic `50531179108` queued without steps/logs.
