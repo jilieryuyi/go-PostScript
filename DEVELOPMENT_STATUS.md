@@ -5533,3 +5533,9 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - Parser/Lexer tests remain consolidated in `parser/parser_test.go` and `lexer/lexer_test.go`.
 - No current-main tests or coverage have executed/been reported. No local tests were run.
 
+
+## Increment 1171 — Current-main runner evidence
+- Current HEAD `d1960025ef50494e6211325f1f72512905bbc9ba` on `main`.
+- No push workflow run or combined status checks were returned. Go CI `50544920179` has zero jobs and no logs/artifacts.
+- Parser nil-receiver regression remains in `parser/parser_test.go`; Parser and Lexer tests remain grouped.
+- Tests, race, fuzz, vet, and both 100.0% coverage gates remain unverified; no pass is claimed.
