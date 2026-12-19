@@ -4006,7 +4006,7 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 ### 2026-12-20 — Increment 1059: Interpreter uint64 execution-budget boundary
 - [x] Inspect existing direct Tick uint64 maximum coverage and Interpreter.Execute accounting/cleanup path.
 - [x] Archive `docs/plans/2026-12-20-vm-interpreter-uint64-budget-boundary-increment-1059.md` before implementation.
-- [ ] Add one integration test beside the existing VM budget boundary test in `vm/vm_test.go`.
-- [ ] Verify the final permitted literal executes; the next Execute returns ErrExecutionLimit without counter wrap or operand mutation.
+- [x] Add one integration test to the existing `vm/vm_test.go` (no new test file).
+- [x] Verify the final permitted literal executes; the next Execute returns ErrExecutionLimit without counter wrap or operand mutation.
 - [ ] Run gofmt, focused/full tests, race, vet, and coverage when a Go runner is available.
 - [ ] Inspect CI jobs and logs for the resulting test commit.
