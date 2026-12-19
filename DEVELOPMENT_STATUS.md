@@ -2288,3 +2288,9 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] gofmt and Go test/race/vet commands not executed locally; repository source is not checked out. No pass claimed.
 - [x] CI checked for final test commit `ebfa779`; no push workflow runs were returned.
 - Implementation complete; runtime validation pending.
+
+
+## 2026-12-19 — Increment 804: cross-overlapping BOS tables and any-slice views
+- [x] Plan archived before implementation.
+- [ ] Add and validate the six-order cross-overlap regression in `parser/parser_test.go`.
+- [ ] Runtime validation and CI outcome pending.
