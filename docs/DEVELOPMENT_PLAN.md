@@ -7087,3 +7087,9 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Kept Parser/Lexer source unchanged in the absence of reproducible failures or coverage profiles; tests remain grouped by module.
 - [ ] Obtain runner execution, inspect all validation artifacts, and continue from concrete failures/uncovered statements. Preserve both 100.0% coverage gates.
 - Decision: runner execution is pending, not failed; no speculative source changes or false pass claims.
+
+## Increment 1173 — nil LexError receiver safety
+- [ ] Add a nil receiver guard to `(*lexer.LexError).Error`, consistent with Parser error types.
+- [ ] Add regression coverage in existing `lexer/lexer_test.go`; no new test file.
+- [ ] Run formatting and focused/full validation where execution is available; inspect resulting automatic CI.
+- [ ] Archive actual results in status/log; no unsupported pass claims.
