@@ -36561,3 +36561,59 @@ func TestParserInternalEntryPointsRejectNilReceiver(t *testing.T) {
 		})
 	}
 }
+
+
+// TestParseUnknownTokenKindPreflightPreventsEarlierResolverSideEffects protects
+// the whole-stream token-kind preflight from invoking an earlier EncodedName
+// resolver before a later unknown token kind is rejected.
+func TestParseUnknownTokenKindPreflightPreventsEarlierResolverSideEffects(t *testing.T) {
+	encodedStart := lexer.Position{Offset: 0, Line: 1, Column: 1}
+	encodedEnd := lexer.Position{Offset: 1, Line: 1, Column: 2}
+	unknownStart := encodedEnd
+	unknownEnd := lexer.Position{Offset: 2, Line: 1, Column: 3}
+	unknown := lexer.Kind(255)
+	resolverCalls := 0
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		resolverCalls++
+		return "unexpected-resolution", index == 731
+	})
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{
+			Kind:  lexer.EncodedName,
+			Value: lexer.EncodedSystemName{Index: 731},
+			Start: encodedStart,
+			End:   encodedEnd,
+		},
+		{Kind: unknown, Start: unknownStart, End: unknownEnd},
+		{Kind: lexer.EOF, Start: unknownEnd, End: unknownEnd},
+	}, resolver)
+
+	program, firstErr := p.Parse()
+	if program != nil {
+		t.Fatalf("Parse() program = %#v, want nil", program)
+	}
+	syntaxErr, ok := firstErr.(*SyntaxError)
+	if !ok {
+		t.Fatalf("Parse() error = %T (%v), want *SyntaxError", firstErr, firstErr)
+	}
+	if syntaxErr.Message != "unknown token kind 255" {
+		t.Errorf("SyntaxError message = %q, want %q", syntaxErr.Message, "unknown token kind 255")
+	}
+	if syntaxErr.Position != unknownStart {
+		t.Errorf("SyntaxError position = %+v, want unknown token start %+v", syntaxErr.Position, unknownStart)
+	}
+	if resolverCalls != 0 {
+		t.Errorf("resolver calls = %d, want 0 before unknown-kind preflight completes", resolverCalls)
+	}
+	if p.pos != 0 || p.depth != 0 {
+		t.Errorf("parser state after preflight failure = pos %d depth %d, want 0/0", p.pos, p.depth)
+	}
+
+	cachedProgram, cachedErr := p.Parse()
+	if cachedProgram != nil || cachedErr != firstErr {
+		t.Errorf("cached Parse() = (%#v, %v), want nil and original error %p", cachedProgram, cachedErr, firstErr)
+	}
+	if resolverCalls != 0 || p.pos != 0 || p.depth != 0 {
+		t.Errorf("cached failure changed state: resolver calls=%d pos=%d depth=%d, want 0/0/0", resolverCalls, p.pos, p.depth)
+	}
+}
