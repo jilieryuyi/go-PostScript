@@ -11,7 +11,7 @@ Close the remaining direct `put` coverage gap for read-only composite destinatio
 - [x] Keep tests in existing `vm/vm_test.go`; no new test file.
 - [x] No production change.
 - [ ] Run gofmt, `go test ./vm`, and `go test ./...`; not executed through the current GitHub connection.
-- [ ] Record CI outcome.
+- [x] Record CI outcome: Go CI Run 50416344310 and Runner Diagnostic Run 50416344220 failed; job records expose `steps=null`. Root cause unknown.
 
 ## Findings
 - `Array.Put`, `String.Put`, and `Dictionary.Put` all reject non-`ReadWrite` access before changing contents.
@@ -22,4 +22,4 @@ Close the remaining direct `put` coverage gap for read-only composite destinatio
 - Added `TestPutReadOnlyDestinationsPreserveOperandsAndContents` with array, string, and dictionary subtests.
 - Source commit: `6e95b92f153664c298e8a33ca59c3947a4578882`.
 - Local formatting and Go tests: not executed; no passing result is claimed.
-- CI: pending.
+- CI: Go CI Run 50416344310 and Runner Diagnostic Run 50416344220 both failed; job steps unavailable (`steps=null`). Root cause unknown; CI failure does not block progress.
