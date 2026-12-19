@@ -2920,8 +2920,17 @@ func unaryNumericOperator(c *ExecutionContext, operator string) error {
 		result = math.Floor(n)
 	case "round":
 		// PostScript resolves exact half-way cases toward the greater
-		// integer: -6.5 becomes -6.0, not -7.0.
-		result = math.Floor(n + 0.5)
+		// integer. Split the value first so adjacent representable values
+		// around a half-way boundary are not misrounded by adding 0.5.
+		whole, fraction := math.Modf(n)
+		switch {
+		case fraction >= 0.5:
+			result = whole + 1
+		case fraction < -0.5:
+			result = whole - 1
+		default:
+			result = whole
+		}
 	case "truncate":
 		result = math.Trunc(n)
 	case "sqrt":
