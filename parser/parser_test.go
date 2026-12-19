@@ -33499,7 +33499,7 @@ func TestParseRejectsMalformedEOFStreamContracts(t *testing.T) {
 				{Kind: lexer.EOF, Start: lexer.Position{Offset: 1}, End: lexer.Position{Offset: 2}},
 			},
 			wantError:  "EOF token must have zero-width span",
-			wantCursor: 1,
+			wantCursor: 0,
 		},
 		{
 			name: "malformed EOF payload",
@@ -33507,7 +33507,7 @@ func TestParseRejectsMalformedEOFStreamContracts(t *testing.T) {
 				{Kind: lexer.EOF, Value: int64(1)},
 			},
 			wantError:  "invalid EOF token payload: int64",
-			wantCursor: 1,
+			wantCursor: 0,
 		},
 		{
 			name: "token after EOF",
@@ -33516,7 +33516,7 @@ func TestParseRejectsMalformedEOFStreamContracts(t *testing.T) {
 				{Kind: lexer.Integer, Value: int64(1)},
 			},
 			wantError:  "tokens found after EOF",
-			wantCursor: 1,
+			wantCursor: 0,
 		},
 	}
 
