@@ -5477,3 +5477,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Reused `parser/parser_test.go`; no production changes or new test files.
 - [x] Archived plan: `docs/plans/2026-12-19-mixed-newline-composite-diagnostics-increment-723.md`.
 - [ ] gofmt, focused test, `go test ./parser`, `go test ./...`, race, and vet not executed; no pass claimed.
+
+
+### Increment 724 — nested Dictionary diagnostic propagation
+
+- [x] Added source-driven nested Array/Procedure/Dictionary operand failure cases in Dictionary contexts.
+- [x] Asserted exact mismatched-closer message and marker source position with mixed CRLF/LF.
+- [x] Covered a closed inner Dictionary with an unterminated outer Dictionary, both explicit EOF and absent EOF token.
+- [x] Preserved structural-only Dictionary parsing semantics; reused `parser/parser_test.go`.
+- [x] Archived plan: `docs/plans/2026-12-19-nested-dictionary-diagnostics-increment-724.md`.
+- [ ] gofmt, focused test, `go test ./parser`, `go test ./...`, race, and vet not executed; no pass claimed.

@@ -6594,3 +6594,14 @@
 - 测试集中在 `parser/parser_test.go`，无生产代码修改、无新增测试文件。
 - 计划：`docs/plans/2026-12-19-mixed-newline-composite-diagnostics-increment-723.md`。
 - gofmt、focused test、Go tests、race、vet 尚未执行，不声明通过。
+
+
+## 2026-12-19 — Increment 724: nested Dictionary diagnostic propagation
+
+- 新增源码级 Dictionary 诊断传播测试，覆盖 Dictionary 中嵌套 Array、Procedure、Dictionary 遇到不匹配闭合符。
+- 使用 CRLF/LF 混合换行，核对错误消息及错误标记的 offset、line、column。
+- 补充内层 Dictionary 已闭合但外层 Dictionary 未闭合的 EOF 场景，分别验证显式 EOF 起点与缺失 EOF 时最后 Token 终点。
+- 保持 Dictionary 仅保留操作数序列，不在 Parser 层引入键值语义校验。
+- 测试集中在 `parser/parser_test.go`，无生产代码修改、无新增测试文件。
+- 计划：`docs/plans/2026-12-19-nested-dictionary-diagnostics-increment-724.md`。
+- gofmt、focused test、Go tests、race、vet 尚未执行，不声明通过。
