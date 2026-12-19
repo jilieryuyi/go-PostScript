@@ -18049,12 +18049,35 @@ func TestPushProcedureScopeCommitsBodyAndMarkerAtomically(t *testing.T) {
 				t.Fatalf("scheduled body object = %#v, %v; want %d", got, err, want)
 			}
 		}
+
+		// The stack owns a snapshot of marker metadata, but the procedure
+		// object remains shared so later loop iterations observe its children.
+		procedure.Children[0] = object.Object{Kind: object.IntegerKind, Value: int64(3131)}
+		marker.kind = markerStopped
+		marker.remaining = 99
+		marker.procedure = object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+			{Kind: object.IntegerKind, Value: int64(9999)},
+		}}
+
 		got, err := stack.Pop()
 		if err != nil || got.Kind != object.InvalidKind {
 			t.Fatalf("scope marker = %#v, %v; want marker object", got, err)
 		}
-		if actual, ok := got.Value.(*executionMarker); !ok || actual != marker {
-			t.Fatalf("scope marker payload = %#v; want original marker", got.Value)
+		actual, ok := got.Value.(*executionMarker)
+		if !ok {
+			t.Fatalf("scope marker payload = %#v, want *executionMarker", got.Value)
+		}
+		if actual == marker {
+			t.Fatal("scheduled marker aliases caller-owned marker; want an independent metadata snapshot")
+		}
+		if actual.kind != markerRepeat || actual.remaining != 2 {
+			t.Fatalf("scheduled marker metadata = {kind:%d remaining:%d}, want original repeat snapshot {kind:%d remaining:2}",
+				actual.kind, actual.remaining, markerRepeat)
+		}
+		if actual.procedure.Kind != object.ProcedureKind || len(actual.procedure.Children) != 2 ||
+			actual.procedure.Children[0].Value != int64(3131) ||
+			actual.procedure.Children[1].Value != int64(32) {
+			t.Fatalf("scheduled marker procedure payload = %#v; want shared original procedure children", actual.procedure)
 		}
 		if stack.Len() != 0 {
 			t.Fatalf("stack length = %d, want 0", stack.Len())
