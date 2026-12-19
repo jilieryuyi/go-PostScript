@@ -28322,10 +28322,10 @@ func TestParseSourceArrayDictionaryArrayMalformedBOSUnwindsThreeFrames(t *testin
 // source case: prior roots are not published when a later deeply nested BOS
 // fails, and the parser caches that failure without advancing on retry.
 func TestParseCachesDeepNestedBOSFailureAfterMultipleRoots(t *testing.T) {
-	source := append([]byte("5\\n/ready\\n[<< /key [2\\n"), byte(128), 1, 0, 12)
+	source := append([]byte("5\n/ready\n[<< /key [2\n"), byte(128), 1, 0, 12)
 	bosStart := len(source)
 	source = append(source, bosParserObject(99, 0, 0, false)...)
-	source = append(source, []byte("\\n]>>]")...)
+	source = append(source, []byte("\n]>>]")...)
 
 	tokens, err := lexer.New(source).All()
 	if err != nil {
