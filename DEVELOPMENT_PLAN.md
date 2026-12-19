@@ -3485,3 +3485,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Verify the next Go CI result and inspect Parser/BOS failures that remain; do not claim a pass based on the fixture correction alone.
 - CI baseline: Go CI #3046 failed; this Parser assertion was a fixture-range mismatch. Go CI #3047 was queued and #3049 pending when checked.
 - Commit: `cbdd4c813e13415d26c25e1d52171b0ae4118f0a`.
+
+
+### 2026-12-19 — Increment 994: strict PostScript ASCII85 validation
+- [x] Trace CI #3046 ASCII85 failures to permissive use of Go's `encoding/ascii85` decoder: it ignores bytes outside the alphabet and does not enforce PostScript tuple constraints expected by the lexer tests.
+- [x] Add `validateASCII85` before decoding: reject out-of-alphabet bytes (including vertical tab), `z` inside a partial tuple, one-digit tails, and full/partial tuples exceeding the 32-bit range.
+- [x] Keep implementation in `lexer/lexer.go`; reuse the existing `lexer/lexer_test.go` module test file.
+- [ ] Run focused ASCII85 tests and full `go test ./...`; pending CI runner availability.
+- [ ] Review any valid partial-tuple compatibility cases and adjust validator only against PostScript grammar, not by weakening malformed-input tests.
+- [ ] Recheck Go CI and race/vet results.
+- CI context: Go CI #3050 remained pending without allocated jobs; #3046 was the last completed failing run.
+- Code commit: `86095c56bf138093042031482270ccb64ba499aa`.
