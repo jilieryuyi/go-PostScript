@@ -1168,3 +1168,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - Plan: `docs/plans/2026-12-19-parser-public-api-parity-fuzz-increment-662.md`.
 
 - GitHub Actions: Go CI (run 2464) and Runner Diagnostic (run 2078) failed for test commit `c2fc444bb73ca28bf5c7f71e4aa7a027a6cc3ced`; logs returned 404 and cause is unconfirmed. No pass is claimed.
+
+
+## Increment 663 — Resolver-aware BOS end-to-end parity fuzzing
+- [x] Added `FuzzParseSourceWithSystemNameResolverParity` to `parser/parser_test.go`.
+- [x] Generates at most 24 BOS Type 3/Type 6 system-name records per input.
+- [x] Covers executable attributes, unsigned indices, successful resolution, and unresolved indices.
+- [x] Compares resolver invocation order, error behavior, public API/pipeline AST equality, and resolved AST semantics.
+- [x] Tests remain centralized; no production changes or extra test files.
+- [ ] Local gofmt, focused/full Go tests, active fuzzing, and coverage have not been executed; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-resolver-bos-parity-fuzz-increment-663.md`.
