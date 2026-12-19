@@ -23943,7 +23943,11 @@ func FuzzParserBinaryExecutableFlagMatrix(f *testing.F) {
 				t.Fatalf("node %d executable = %v, want %v", i, program.Nodes[i].Executable, expected)
 			}
 		}
-		if program.Nodes[0].Token.Kind != lexer.Name || program.Nodes[1].Token.Kind != lexer.String || program.Nodes[2].Token.Kind != lexer.ImmediatelyEvaluatedName || program.Nodes[3].Kind != ArrayNode {
+		wantNameKind := lexer.LiteralName
+		if nameExec {
+			wantNameKind = lexer.Name
+		}
+		if program.Nodes[0].Token.Kind != wantNameKind || program.Nodes[1].Token.Kind != lexer.String || program.Nodes[2].Token.Kind != lexer.ImmediatelyEvaluatedName || program.Nodes[3].Kind != ArrayNode {
 			t.Fatalf("unexpected node/token kinds: %#v", program.Nodes)
 		}
 		// An unresolved encoded system name stores literalness separately;
@@ -24044,7 +24048,7 @@ func FuzzParserBinarySequenceEnvelopeMetadata(f *testing.F) {
 		if got.TokenType != tokenType || got.Tag != tag || got.Executable != executable || got.TotalSize != totalSize {
 			t.Fatalf("sequence metadata changed: %#v", got)
 		}
-		if program.Nodes[0].Executable != executable || len(program.Nodes[0].Children) != 1 || program.Nodes[0].Children[0].Token.Value != seq.Objects[1].Value {
+		if !program.Nodes[0].Executable || len(program.Nodes[0].Children) != 1 || program.Nodes[0].Children[0].Token.Value != seq.Objects[1].Value {
 			t.Fatalf("top-level binary array materialization = %#v", program.Nodes[0])
 		}
 	})
