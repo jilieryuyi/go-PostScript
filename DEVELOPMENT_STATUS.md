@@ -242,3 +242,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt and Go tests not executed through the current GitHub connection; no pass is claimed.
 - [ ] CI result pending.
 - Plan: `docs/plans/2026-12-19-vm-composite-copy-range-atomicity-increment-545.md`.
+
+
+## Increment 546 — VM stack batch atomicity
+- [x] `execstack` and `dictstack` use complete-range writes after validation.
+- [x] Execution scheduling appends preflighted object batches in source order.
+- [x] Added grouped regression tests in `vm/vm_test.go`.
+- [ ] Local gofmt and Go tests not executed; no passing result claimed.
+- [ ] CI result pending.
+- Plan: `docs/plans/2026-12-19-vm-stack-batch-atomicity-increment-546.md`.

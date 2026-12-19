@@ -5212,3 +5212,11 @@
 - Added TestCompositeCopyUsesSnapshotForOverlappingArrayAndStringViews to the existing `vm/vm_test.go`; no new test file.
 - Local gofmt and Go tests were not executed through the current GitHub connection; no pass is claimed. CI result pending.
 - Plan: `docs/plans/2026-12-19-vm-composite-copy-range-atomicity-increment-545.md`.
+
+
+## 2026-12-19 — Increment 546: VM stack batch atomicity
+- Updated `execstack` and `dictstack` to commit prepared array snapshots via `Array.PutRange` after complete validation.
+- Updated `pushExecutionObjects` to append a complete capacity-preflighted batch in reverse storage order, preserving source execution order on pop.
+- Added grouped regression tests to the existing `vm/vm_test.go`; no new test file.
+- Local gofmt and Go tests were not executed through the current GitHub connection; no pass is claimed. CI result pending.
+- Plan: `docs/plans/2026-12-19-vm-stack-batch-atomicity-increment-546.md`.

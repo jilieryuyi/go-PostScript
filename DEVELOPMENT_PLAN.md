@@ -347,3 +347,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, `go test ./vm`, and `go test ./...`; unavailable through the current GitHub connection.
 - [ ] Record CI outcome.
 - Plan archive: `docs/plans/2026-12-19-vm-composite-copy-range-atomicity-increment-545.md`.
+
+
+### 2026-12-19 — Increment 546: VM stack batch atomicity
+- [x] Convert `execstack` and `dictstack` to validated `Array.PutRange` writes.
+- [x] Make `pushExecutionObjects` append a fully preflighted batch while preserving execution order.
+- [x] Add grouped tests to `vm/vm_test.go` for stack inspection destination-tail preservation.
+- [ ] Run gofmt, `go test ./vm`, and `go test ./...`; unavailable through the current GitHub connection.
+- [ ] Record CI outcome.
+- Plan archive: `docs/plans/2026-12-19-vm-stack-batch-atomicity-increment-546.md`.
