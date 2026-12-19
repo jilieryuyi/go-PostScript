@@ -83,3 +83,11 @@ If a run remains queued without job allocation, treat it as an Actions schedulin
 - Canonical Go CI remains the automatic validation path. No quality gate was removed.
 - This stops future automatic diagnostic enqueues but does not cancel the pre-existing backlog. Monitor queued/in-progress runs and require actual logs/artifacts before claiming validation.
 
+
+## Increment 1175 — stale run follow-up (2026-12-20)
+- Go CI run `50545815023` remains Pending with zero jobs and zero artifacts; created 2026-12-19 22:07:24 UTC.
+- Runner Diagnostic run `50544561171` remains Queued with one job that has not started. Related cancelled Go CI runs have no jobs to rerun.
+- The canonical workflow currently sets `cancel-in-progress: false`; do not assume concurrency cancellation caused the pending run.
+- The connected GitHub integration can inspect runs and rerun existing failed/cancelled jobs, but cannot dispatch `workflow_dispatch`. An authorized repository operator must manually dispatch Go CI on `main`.
+- The execution container has Go 1.23.2 but no repository checkout; clone is blocked by `github.com` DNS resolution. No local test result is available.
+- GitHub Status showed no incident reported for Dec 19, while recent community reports describe other zero-job queued runs. This is context, not proof of this repository's root cause. See [GitHub Status](https://www.githubstatus.com/) and [community report #215805](https://github.com/orgs/community/discussions/215805).
