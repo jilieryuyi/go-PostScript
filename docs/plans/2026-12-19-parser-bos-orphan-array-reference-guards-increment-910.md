@@ -20,7 +20,7 @@ Complete adversarial coverage for array-reference records that are present in th
 - [x] Orphan array-reference table-driven regressions cover wrong payload type, declared-length mismatch, negative offset, and out-of-range reference.
 - [x] Existing grouped parser regressions continue to cover valid shared/overlapping ranges and cyclic references; no semantic change was made.
 - [x] The table-driven test asserts Resolver is not called and parser state remains unchanged for every malformed orphan record.
-- [ ] Runtime validation and CI status are recorded honestly.
+- [x] Runtime validation and CI status are recorded honestly: local Go tools unavailable; Go CI `50481744707` and Runner Diagnostic `50481744610` failed with `steps=null`, so no test output is available.
 
 ## Completion
 - Production behavior: existing direct validation retained; the expanded regressions close missing adversarial coverage without changing valid reference semantics.
