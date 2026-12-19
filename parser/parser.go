@@ -856,6 +856,10 @@ func binaryObjectNodeWithResolver(seq *lexer.BinaryObjectSequenceData, index int
 }
 
 func binaryObjectNodeWithResolverBudget(seq *lexer.BinaryObjectSequenceData, index int, path map[int]bool, depth int, start, end lexer.Position, maxDepth int, resolver lexer.SystemNameResolver, nodes *int) (Node, error) {
+	return binaryObjectNodeWithResolverBudgetDepth(seq, index, path, depth, start, end, maxDepth, resolver, nodes, false)
+}
+
+func binaryObjectNodeWithResolverBudgetDepth(seq *lexer.BinaryObjectSequenceData, index int, path map[int]bool, depth int, start, end lexer.Position, maxDepth int, resolver lexer.SystemNameResolver, nodes *int, depthOverflow bool) (Node, error) {
 	syntaxError := func(message string) error {
 		return &SyntaxError{Position: start, Message: message}
 	}
@@ -1003,7 +1007,7 @@ func binaryObjectNodeWithResolverBudget(seq *lexer.BinaryObjectSequenceData, ind
 		// Enforce the composite-depth limit before terminating a cycle.
 		// A cycle-closing reference is still an array node in the materialized
 		// tree and must not provide a way to bypass maxDepth.
-		if depth > maxDepth {
+		if depthOverflow || depth > maxDepth {
 			return Node{}, syntaxError("binary object nesting depth exceeded")
 		}
 		if path[index] {
@@ -1019,7 +1023,16 @@ func binaryObjectNodeWithResolverBudget(seq *lexer.BinaryObjectSequenceData, ind
 			}
 		}()
 		for i := 0; i < ref.Length; i++ {
-			child, err := binaryObjectNodeWithResolverBudget(seq, ref.Offset+i, path, depth+1, start, end, maxDepth, resolver, nodes)
+						nextDepth := depth
+			nextDepthOverflow := depthOverflow
+			if !nextDepthOverflow {
+				if depth == math.MaxInt {
+					nextDepthOverflow = true
+				} else {
+					nextDepth++
+				}
+			}
+			child, err := binaryObjectNodeWithResolverBudgetDepth(seq, ref.Offset+i, path, nextDepth, start, end, maxDepth, resolver, nodes, nextDepthOverflow)
 			if err != nil {
 				return Node{}, err
 			}
