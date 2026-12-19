@@ -495,6 +495,9 @@ func (p *Parser) parse() (*Program, error) {
 		// parser nesting state.
 		return nil, err
 	}
+	if err := validateBOSTokensBeforeResolver(p.tokens, p.maxDepth); err != nil {
+		return nil, err
+	}
 	program := &Program{}
 	// validateTokenStreamSourceOrder guarantees that the final token is a
 	// well-formed EOF marker. Parse only the preceding object tokens, then
