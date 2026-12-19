@@ -6641,3 +6641,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] CI lookup for test commit `df7392ce34833d749c9c8a623b2fc352aaa5214b` returned no push workflow runs or status checks.
 - Plan: `docs/plans/2026-12-19-independent-real-float32-boundaries-increment-641.md`.
 - Test commit: `df7392ce34833d749c9c8a623b2fc352aaa5214b`.
+
+
+## Increment 642 — standalone binary Real truncation and cursor boundaries
+- [x] Added `TestLexStandaloneBinaryRealTruncatedPayloadCursor` to existing `lexer/lexer_test.go`.
+- [x] Covered payload lengths 0, 1, 2, and 3 for token codes 138, 139, and 140 (12 table-driven cases).
+- [x] Asserted exact truncation error, error source position `0:1:1`, and cursor offset 1 after the introducer.
+- [x] No production changes and no new test file.
+- [ ] Local gofmt, `go test ./lexer`, and `go test ./...` were not executed; no test pass is claimed.
+- [ ] CI Runner Diagnostic #2052 and Go CI #2438 were queued when checked; no conclusion yet.
+- Plan: `docs/plans/2026-12-19-standalone-real-truncation-increment-642.md`.
+- Test commit: `13d7a78883ee3d8117c1b71157f65511ad473693`.
