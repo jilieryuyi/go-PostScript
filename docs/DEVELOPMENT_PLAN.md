@@ -5186,3 +5186,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Archive completion and CI evidence.
 - Fix commit: `af061c07e69d1fa81c6769deb68e0f601bfcec9d`.
 - CI lookup returned no push workflow runs or status checks.
+
+
+### Increment 638 — extended BOS header CRLF boundary accounting
+
+- [ ] Exercise extended BOS headers for all four encodings.
+- [ ] Verify CRLF split across the payload boundary is counted once.
+- [ ] Verify CRLF fully inside the extended payload is counted once.
+- [ ] Assert BOS, trailing integer, and EOF source positions.
+- [ ] Extend `lexer/lexer_test.go`; no new test file.
+- [ ] Run formatting, focused Lexer tests, and full suite when execution is available; do not claim unrun checks passed.
+- [ ] Archive completion and CI evidence.
