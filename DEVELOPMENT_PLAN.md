@@ -3517,3 +3517,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] After Lexer/BOS baseline stabilizes, resume Parser coverage and separately schedule the broader VM failure inventory.
 - CI: Go CI #3052 remains pending with zero allocated jobs; Runner Diagnostic #2666 remains queued. No current-main test result is available.
 - No production code or test behavior changed in this increment; this is a diagnostic and plan-rebaselining checkpoint.
+
+
+### 2026-12-19 — Increment 997: Radix-candidate fallback regression
+- [x] Compared the stale malformed-radix test with the current `scanWord` policy and adjacent `TestLexNumericValuesOutsideImplementationRange` cases.
+- [x] Confirmed decimal-prefix words containing `#` intentionally remain complete names when they are not valid radix numbers; this avoids treating the radix separator as a malformed name escape.
+- [x] Replaced the contradictory error expectation with token-kind/value assertions for `16#`, `1#0`, `37#0`, and `16#-FF` in the existing `lexer/lexer_test.go`.
+- [ ] Verify focused Lexer tests and full CI; pending.
+- Test-only commit: `eb218c29b34d8d8270f118695bb789188be22fd3`.
+- CI baseline: Go CI #3052 still pending with zero jobs; fresh run for this commit has not yet been observed.
