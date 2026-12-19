@@ -12280,6 +12280,9 @@ func FuzzParseSourceWithSystemNameResolverParity(f *testing.F) {
 			input = input[:24*6]
 		}
 		count := len(input) / 6
+		if count == 0 {
+			return
+		}
 		payload := make([]byte, 0, count*8)
 		indices := make([]uint32, 0, count)
 		kinds := make([]byte, 0, count)
@@ -12333,6 +12336,16 @@ func FuzzParseSourceWithSystemNameResolverParity(f *testing.F) {
 			if !reflect.DeepEqual(*publicCalls, *pipelineCalls) {
 				t.Fatalf("resolver calls differ: public=%v pipeline=%v", *publicCalls, *pipelineCalls)
 			}
+			wantCalls := make([]uint32, 0, len(indices))
+			for _, index := range indices {
+				wantCalls = append(wantCalls, index)
+				if index%11 == 10 {
+					break
+				}
+			}
+			if !reflect.DeepEqual(*publicCalls, wantCalls) {
+				t.Fatalf("resolver calls = %v, want sequential prefix %v", *publicCalls, wantCalls)
+			}
 			return
 		}
 
@@ -12342,6 +12355,9 @@ func FuzzParseSourceWithSystemNameResolverParity(f *testing.F) {
 		}
 		if !reflect.DeepEqual(*publicCalls, *pipelineCalls) {
 			t.Fatalf("resolver calls differ: public=%v pipeline=%v", *publicCalls, *pipelineCalls)
+		}
+		if !reflect.DeepEqual(*publicCalls, indices) {
+			t.Fatalf("resolver calls = %v, want all indices %v", *publicCalls, indices)
 		}
 		if pipelineErr != nil {
 			if publicProgram != nil {
