@@ -778,3 +778,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] CI checked for test commit `05bbcb4e5a6b1443f483ad1e3d9f5c0b8cc8bba0`: Go CI run `50433622697` and Runner Diagnostic run `50433622698` were queued at the time of inspection; final outcomes pending. CI status does not block subsequent independent work.
 - Plan archive: `docs/plans/2026-12-19-vm-recoverable-error-interpreter-reuse-increment-601.md`.
 - Test commit: `05bbcb4e5a6b1443f483ad1e3d9f5c0b8cc8bba0`.
+
+
+## Increment 602 — Stopped exact-budget normal completion
+- [x] Added `TestStoppedExactBudgetCompletionRejectsSubsequentWork` to existing `vm/vm_test.go`; no additional test file.
+- [x] A two-step empty Stopped scope completes at the exact budget boundary and emits Boolean false.
+- [x] Verified private execution storage/backing slots are cleared and caller stack identity/sentinel are restored.
+- [x] A later Execute is rejected with `ErrExecutionLimit`; steps, remaining budget, and operand result remain unchanged.
+- [ ] Local `gofmt`, `go test ./vm`, and `go test ./...` have not been executed through this GitHub connection; no test pass is claimed.
+- [ ] CI status pending verification.
+- Plan archive: `docs/plans/2026-12-19-vm-stopped-exact-budget-completion-increment-602.md`.
+- Test commit: `40e986d252ee7327765b3c90200936ad843f633b`.
