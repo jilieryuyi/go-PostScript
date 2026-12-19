@@ -188,3 +188,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt and Go tests have not been executed through this connection; no passing result is claimed.
 - CI outcome: Go CI Run `50421027537` and Runner Diagnostic Run `50421027697` are queued for test commit `c368b4f` with no steps yet. Prior increment 538 runs `50420890987` / `50420890967` failed with `steps=[]`; no Go test output or root cause was exposed.
 - Plan: `docs/plans/2026-12-19-vm-numeric-comparison-boundaries-increment-539.md`.
+
+
+## Increment 540 — finite arithmetic operands
+- [x] Binary arithmetic now rejects NaN and positive/negative infinity as input Real values.
+- [x] Added add/sub/mul/div non-finite input coverage and finite-input overflow coverage.
+- [x] Every new failure case checks operand-stack preservation.
+- [ ] Local gofmt and Go tests have not been executed through this connection; no passing result is claimed.
+- CI outcome: pending inspection.
+- Plan: `docs/plans/2026-12-19-vm-finite-arithmetic-operands-increment-540.md`.
