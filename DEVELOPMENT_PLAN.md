@@ -4092,5 +4092,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Inspect exact CI #3155 failure for `TestLexBinaryObjectSequenceValidMixedObjectTypes` across all four BOS encodings.
 - [x] Confirm the decoder sets `EncodedSystemName.Literal` from the object record's executable attribute.
 - [x] Archive `docs/plans/2026-12-20-lexer-bos-executable-system-name-fixture-increment-1069.md`.
-- [ ] Set the executable bit on the system-name fixture in the existing mixed-object test.
+- [x] Set the executable bit on the system-name fixture in the existing mixed-object test.
 - [ ] Verify focused/full Lexer tests in CI.
