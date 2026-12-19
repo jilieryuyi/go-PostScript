@@ -6239,3 +6239,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no passing-test or coverage claim is made.
 - [x] Go CI #2826 and Runner Diagnostic #2440 failed; both jobs returned `steps=null` and `logs_url=null`; root cause unknown. Development continued.
 - Test commit: `46fc4b73dff26d3ce189d6530547fcb1dc72f381`.
+
+
+### Increment 933 — nested first-mismatch precedence and rollback
+
+- [x] Archived `docs/plans/2026-12-19-parser-nested-first-mismatch-rollback-increment-933.md` before implementation.
+- [x] Added `TestParseNestedFirstMismatchedCloserWinsAndRollsBack` to existing `parser/parser_test.go`.
+- [x] Covered ArrayEnd/ProcedureEnd mismatches while a Dictionary is innermost, and DictionaryEnd while a Procedure is innermost; each fixture has further closers after the first mismatch.
+- [x] Asserted exact mismatch message and token position, nil partial Program, full cursor/depth rollback, and cached error stability.
+- [x] No production-code change and no additional test file.
+- [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no passing-test or coverage claim is made.
+- [ ] CI status not yet checked.
+- Test commit: `f2af246fc7c9888f2342afb5783d75a412ccf994`.
