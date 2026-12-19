@@ -7840,3 +7840,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Corrected malformed-graph negative-offset expected diagnostic.
 - [ ] CI pending for `87b7acd`.
 - CI #2512 logs show CRLF split-boundary failures and earlier BOS wrapper/reference metadata failures no longer appear; remaining Parser fuzz source/cursor issues were addressed in this increment.
+
+
+## 2026-12-19 — Increment 956
+
+- [x] Archived the Parser arbitrary-token fuzz and VM Vet repair plan before code changes.
+- [ ] Fix `FuzzParserArbitraryTokenStreams` seed #15: non-final EOF is the expected cursor when token-stream prevalidation reports tokens after EOF.
+- [ ] Fix `vm/vm_test.go` Vet format argument order (`%s` must receive the operator string, not `object.Object`).
+- [ ] Check Runner Diagnostic #2513 for remaining Parser failures and fresh coverage.
+- No production behavior change is planned; tests remain in existing module test files.
