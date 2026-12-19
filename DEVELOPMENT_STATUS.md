@@ -4130,3 +4130,11 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] Asserted specific validator error categories.
 - [ ] CI validation pending; Go CI #3145 and Runner Diagnostic #2759 have not allocated runnable steps, and the latest test commit has no associated workflow run yet.
 - Test commit: bb823ec01b4d3338fe3cc380488488724d477045.
+
+
+## Increment 1052 — Resolver containment helper contract
+- [x] Archived plan before implementation.
+- [x] Added a consolidated direct test for resolver hit, miss, callback panic, and nil-resolver panic behavior in parser/parser_test.go.
+- [x] No production changes or new test files.
+- [ ] CI validation pending: Go CI #3145 has no allocated jobs; Runner Diagnostic #2759 remains queued without steps/logs.
+- Test commits: 36dd52ac6de701adf8ea7e7a7b53ba004fda8e9d, 3445848daa4a1b58bf02f08f26bfe2cdad8f5cac.
