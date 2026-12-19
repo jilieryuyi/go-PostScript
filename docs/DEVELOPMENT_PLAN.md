@@ -7183,3 +7183,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Correct VM `At` test to use bottom index 0 for first pushed item.
 - [x] Keep changes in existing module test files.
 - [ ] Latest CI validation pending.
+
+
+### 2026-12-20 — Increment 1213: multi-module CI remediation
+- [x] Archive incremental plan.
+- [x] Correct Lexer behavioral fixtures and implement textual Boolean tokens.
+- [x] Fix non-zero-sized Object composite identity token.
+- [x] Correct Object permission/alias, Parser byte-clone/cycle, and VM bind/stopped test cases.
+- [x] Strengthen VM callback context-stack integrity checks.
+- [ ] Verify latest CI #3319 and address remaining BOS/runtime failures.
