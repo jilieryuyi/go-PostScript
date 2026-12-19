@@ -11284,7 +11284,7 @@ func FuzzLexerForwardProgressAndCursorInvariants(f *testing.F) {
 			previousOffset = afterOffset
 			previousPosition = afterPosition
 		}
-		if !reachedEOF && l.off < len(input) {
+		if !reachedEOF {
 			t.Fatalf("lexer did not reach EOF within bounded calls: offset=%d input=%d", l.off, len(input))
 		}
 	})
