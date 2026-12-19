@@ -1024,15 +1024,15 @@ func binaryObjectNodeWithResolverBudgetDepth(seq *lexer.BinaryObjectSequenceData
 		}()
 		for i := 0; i < ref.Length; i++ {
 				nextDepth := depth
-			nextDepthOverflow := depthOverflow
-			if !nextDepthOverflow {
-				if depth == math.MaxInt {
-					nextDepthOverflow = true
-				} else {
-					nextDepth++
+				nextDepthOverflow := depthOverflow
+				if !nextDepthOverflow {
+					if depth == math.MaxInt {
+						nextDepthOverflow = true
+					} else {
+						nextDepth++
+					}
 				}
-			}
-			child, err := binaryObjectNodeWithResolverBudgetDepth(seq, ref.Offset+i, path, nextDepth, start, end, maxDepth, resolver, nodes, nextDepthOverflow)
+				child, err := binaryObjectNodeWithResolverBudgetDepth(seq, ref.Offset+i, path, nextDepth, start, end, maxDepth, resolver, nodes, nextDepthOverflow)
 			if err != nil {
 				return Node{}, err
 			}
