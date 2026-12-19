@@ -12,9 +12,9 @@ Cover the interaction between the materialization node budget and Resolver panic
 - [x] Refresh main, plan/status/log, parser implementation, and relevant budget/panic tests.
 - [x] Identify the uncovered cross-product: exact final node slot + Resolver panic + transactional rollback.
 - [x] Archive this plan before implementation.
-- [ ] Add a focused test that reaches `maxBinaryMaterializedNodes` on the encoded-name node before the Resolver panics.
-- [ ] Assert original panic payload, exact callback count/index, budget rollback to entry count, path restoration, and successful independent retry using restored budget.
-- [ ] Update development plan/status/log with implementation and CI observations.
+- [x] Add a focused test that reaches `maxBinaryMaterializedNodes` on the encoded-name node before the Resolver panics.
+- [x] Assert original panic payload, exact callback count/index, budget rollback to entry count, path restoration, and successful independent retry using restored budget.
+- [x] Update development plan/status/log with implementation and CI observations.
 - [ ] Inspect CI jobs/logs; do not claim tests passed without execution evidence.
 
 ## Validation baseline
@@ -25,4 +25,11 @@ Cover the interaction between the materialization node budget and Resolver panic
 - Focused/full tests, race, fuzz, coverage, and vet remain unverified until actual execution output is available.
 
 ## Implementation
-Pending.
+- Added `TestBinaryObjectMaterializationBudgetRollsBackAtResolverPanicBoundary` to existing `parser/parser_test.go`.
+- The array root, integer child, and encoded-name child consume exactly the remaining three node slots; the Resolver then panics while processing the final permitted node.
+- The test asserts the original panic payload, one Resolver call with index 1112, restoration of the initial node counter and caller-owned path mark, then successfully materializes an independent atom using the restored budget.
+- Test commit: `e5779ea0ae53f14bae55efcad004d5666e07ee52`.
+- No production code changes and no new test file.
+## Post-commit CI observation
+- Workflow lookup for test commit `e5779ea0ae53f14bae55efcad004d5666e07ee52` currently returned no runs. Check again after docs commits; no executable test output is available.
+- Focused/full tests, race, fuzz, coverage, and vet remain unverified; no pass is claimed.
