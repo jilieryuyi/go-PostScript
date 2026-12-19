@@ -3129,3 +3129,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] gofmt, `go test ./parser`, `go test ./...`, and race tests remain unexecuted; no local Go runtime is exposed through this GitHub editing connection.
 - [ ] CI outcome pending; infrastructure failures do not block the next increment.
 - Status: implementation/source assertions complete; runtime validation pending.
+
+
+## 2026-12-19 — Increment 898: Real token finiteness boundary coverage
+- [x] Plan archived before implementation: `docs/plans/2026-12-19-parser-real-payload-finiteness-increment-898.md`.
+- [x] Added malformed Real payload regressions for NaN, +Inf, and -Inf.
+- [x] Added accepted-value regressions for MaxFloat64, SmallestNonzeroFloat64, +0, and -0, including sign-bit preservation.
+- [x] Tests remain grouped in `parser/parser_test.go`; no production code changes and no extra test file.
+- [ ] gofmt, `go test ./parser`, `go test ./...`, and race tests remain unexecuted; no local Go runtime is exposed through this GitHub editing connection.
+- [ ] CI outcome pending; infrastructure failures do not block the next increment.
+- Status: regression source committed; runtime validation pending.
