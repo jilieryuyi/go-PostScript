@@ -5670,3 +5670,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Lexer and Parser statement coverage each 100.0%.
 - [ ] Race, three fuzz targets, and vet pass.
 - Status: source snapshot reconciliation complete; CI execution remains pending.
+
+
+### 2026-12-20 — Increment 1219: CI runner queue and historical failure classification
+- [x] Archive `docs/plans/2026-12-20-ci-runner-queue-and-historical-failure-classification-increment-1219.md`.
+- [x] Poll canonical Go CI #3324: run remains pending; job `155990900841` is queued with no steps and no update since `2026-12-19T23:32:10Z`.
+- [x] Inspect auxiliary Runner Diagnostic history: an ubuntu-slim runner did allocate and reach Go tests; older failing diagnostic SHA is `72c8486187bcfb2f553dbe0155056ee43deb9b6f`.
+- [x] Classify historical Parser/Lexer compile and Object behavior failures as stale-source evidence; do not apply unverified fixes to current main.
+- [x] Keep tests consolidated by module; no new test files.
+- [ ] Current-main CI execution, full tests, gofmt, 100.0% Lexer/Parser coverage, race, fuzz, and vet.
+- Status: runner evidence classified and archived; current canonical validation remains pending.

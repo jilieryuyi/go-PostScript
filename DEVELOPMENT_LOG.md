@@ -1498,3 +1498,12 @@
 - Concluded that the queued run covers the current source snapshot despite later documentation-only commits. Older #3322 failures were not treated as current evidence.
 - Confirmed module test grouping remains unchanged; no new test files. No speculative source edits were made while the current-source runner has not executed.
 - Current gofmt, full tests, Lexer/Parser 100.0% coverage, race, fuzz, and vet remain unverified.
+
+
+## 2026-12-20 — Increment 1219: CI runner queue and historical failure classification
+
+- Archived `docs/plans/2026-12-20-ci-runner-queue-and-historical-failure-classification-increment-1219.md`.
+- Canonical Go CI #3324 remains pending; its only job `155990900841` is queued with no steps and has not updated since `2026-12-19T23:32:10Z`.
+- Inspected auxiliary Runner Diagnostic history. An ubuntu-slim run allocated a runner, checked out source, installed Go, and reached the complete test suite. An older run failed Parser/Lexer compilation and numerous Object behavior assertions at source SHA `72c8486187bcfb2f553dbe0155056ee43deb9b6f`.
+- Those failures are stale-source evidence and were not copied as fixes to current main. The current canonical job has not run, so current source is not yet validated.
+- Test layout remains consolidated by module; no new test files. No speculative source changes made.

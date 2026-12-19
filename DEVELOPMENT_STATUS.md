@@ -5954,3 +5954,12 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Test organization remains module-local and consolidated; no new test files.
 - [ ] Current gofmt, full tests, 100.0% Lexer/Parser coverage, race, fuzz, and vet remain unverified.
 - Status: snapshot audit complete; waiting for runner execution, not claiming a pass.
+
+
+## Increment 1219 — CI runner queue and historical failure classification
+- [x] Canonical CI #3324 remains pending; job `155990900841` queued without steps.
+- [x] Auxiliary ubuntu-slim diagnostic history confirms runner allocation can succeed and reach Go tests.
+- [x] Historical failure SHA `72c8486187bcfb2f553dbe0155056ee43deb9b6f` is not current main; Parser/Lexer compile and Object behavior failures are not treated as current defects.
+- [x] Test files remain consolidated by module; no new files.
+- [ ] Current-main full tests, gofmt, 100.0% Lexer/Parser coverage, race, fuzz, and vet remain unverified.
+- Status: historical evidence classified; current CI remains queued.
