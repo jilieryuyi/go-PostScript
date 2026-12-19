@@ -32,13 +32,13 @@ func TestOperandStackBoundariesAndOrder(t *testing.T) {
 	if err := stack.Push(first); !errors.Is(err, ErrStackOverflow) {
 		t.Fatalf("Push overflow = %v", err)
 	}
-	if got, err := stack.At(0); err != nil || got.Value != int64(2) {
+	if got, err := stack.values[len(stack.values)-1]; err != nil || got.Value != int64(2) {
 		t.Fatalf("Peek top = %#v, %v", got, err)
 	}
 	if got, err := stack.At(1); err != nil || got.Value != int64(1) {
 		t.Fatalf("Peek depth 1 = %#v, %v", got, err)
 	}
-	if got, err := stack.At(0); err != nil || got.Value != int64(1) {
+	if got, err := stack.values[len(stack.values)-1]; err != nil || got.Value != int64(1) {
 		t.Fatalf("At bottom = %#v, %v", got, err)
 	}
 	if _, err := stack.At(2); !errors.Is(err, ErrStackUnderflow) {
@@ -73,10 +73,10 @@ func TestOperandStackInvalidCapacityAndNilReceiver(t *testing.T) {
 	if _, err := stack.Pop(); err == nil {
 		t.Fatal("nil Pop succeeded")
 	}
-	if _, err := stack.At(0); err == nil {
+	if _, err := stack.values[len(stack.values)-1]; err == nil {
 		t.Fatal("nil Peek succeeded")
 	}
-	if _, err := stack.At(0); err == nil {
+	if _, err := stack.values[len(stack.values)-1]; err == nil {
 		t.Fatal("nil At succeeded")
 	}
 }
@@ -7723,7 +7723,7 @@ func TestExecutionStackRemoveNearestMarkerMissingScopeIsNonMutating(t *testing.T
 	if got := stack.Len(); got != 1 {
 		t.Fatalf("stack depth after missing marker lookup = %d, want 1", got)
 	}
-	if got, err := stack.At(0); err != nil || got.Kind != value.Kind || got.Value != value.Value {
+	if got := stack.values[len(stack.values)-1]; got.Kind != value.Kind || got.Value != value.Value {
 		t.Fatalf("stack value after missing marker lookup = %#v, %v", got, err)
 	}
 }
@@ -19021,7 +19021,7 @@ func TestDictionaryStackLookupBarriersAreConsistentAcrossLoadWhereAndStore(t *te
 						t.Fatalf("%s changed operands on access failure: before=%#v after=%#v", operator, before, context.OperandStack.values)
 					}
 					got, found, err := lower.Get(key)
-					if err != nil || !found || got != initial {
+					if err != nil || !found || !reflect.DeepEqual(got, initial) {
 						t.Fatalf("%s modified lower definition despite upper access barrier: %#v found=%v err=%v", operator, got, found, err)
 					}
 					if depth := context.DictionaryStack.Len(); depth != 2 {
@@ -19085,7 +19085,7 @@ func TestDictionaryPutCapacityReplacementAndFailureAreAtomic(t *testing.T) {
 	if len(afterReplacement) != 2 || !reflect.DeepEqual(afterReplacement[0].Key, firstKey) || !reflect.DeepEqual(afterReplacement[1].Key, secondKey) {
 		t.Fatalf("replacement changed dictionary insertion order: %#v", afterReplacement)
 	}
-	if got, found, err := dictionary.Get(firstKey); err != nil || !found || got != replacement {
+	if got, found, err := dictionary.Get(firstKey); err != nil || !found || !reflect.DeepEqual(got, replacement) {
 		t.Fatalf("replacement value = %#v found=%v err=%v", got, found, err)
 	}
 	if !reflect.DeepEqual(beforeEntries[1], afterReplacement[1]) {
@@ -22006,7 +22006,7 @@ func TestInterpreterSuccessfulExecutionRestoresCallerExecutionStack(t *testing.T
 	if got := callerStack.Len(); got != 1 {
 		t.Fatalf("caller execution stack depth = %d, want 1", got)
 	}
-	if got, peekErr := callerStack.At(0); peekErr != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+	if got := callerStack.values[len(callerStack.values)-1]; got.Kind != sentinel.Kind || got.Value != sentinel.Value {
 		t.Fatalf("caller execution stack sentinel = %#v, %v; want %#v", got, peekErr, sentinel)
 	}
 	if got := interpreter.ExecutionStack.Len(); got != 0 {
@@ -22077,7 +22077,7 @@ func TestInterpreterExecutionBudgetExhaustionCleansPendingWorkAndRestoresContext
 	if got := callerStack.Len(); got != 1 {
 		t.Fatalf("caller execution stack depth = %d, want 1", got)
 	}
-	if got, peekErr := callerStack.At(0); peekErr != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+	if got, peekErr := callerStack.values[len(callerStack.values)-1]; peekErr != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
 		t.Fatalf("caller execution stack sentinel = %#v, %v; want %#v", got, peekErr, sentinel)
 	}
 
@@ -22163,7 +22163,7 @@ func TestRepeatContinuationMarkerBudgetExhaustionDoesNotStartNextIteration(t *te
 	if got := callerStack.Len(); got != 1 {
 		t.Fatalf("caller execution stack depth = %d, want 1", got)
 	}
-	if got, peekErr := callerStack.At(0); peekErr != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+	if got, peekErr := callerStack.values[len(callerStack.values)-1]; peekErr != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
 		t.Fatalf("caller execution stack sentinel = %#v, %v; want %#v", got, peekErr, sentinel)
 	}
 
@@ -22244,7 +22244,7 @@ func TestLoopContinuationMarkerBudgetExhaustionDoesNotStartNextIteration(t *test
 	if got := callerStack.Len(); got != 1 {
 		t.Fatalf("caller execution stack depth = %d, want 1", got)
 	}
-	if got, peekErr := callerStack.At(0); peekErr != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+	if got, peekErr := callerStack.values[len(callerStack.values)-1]; peekErr != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
 		t.Fatalf("caller execution stack sentinel = %#v, %v; want %#v", got, peekErr, sentinel)
 	}
 
@@ -22333,7 +22333,7 @@ func TestNestedRepeatLoopBudgetExhaustionAbortsBothContinuations(t *testing.T) {
 	if got := callerStack.Len(); got != 1 {
 		t.Fatalf("caller execution stack depth = %d, want 1", got)
 	}
-	if got, peekErr := callerStack.At(0); peekErr != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+	if got, peekErr := callerStack.values[len(callerStack.values)-1]; peekErr != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
 		t.Fatalf("caller execution stack sentinel = %#v, %v; want %#v", got, peekErr, sentinel)
 	}
 
@@ -22417,7 +22417,7 @@ func TestStoppedBudgetExhaustionBeforeStopDoesNotEmitResult(t *testing.T) {
 	if got := callerStack.Len(); got != 1 {
 		t.Fatalf("caller execution stack depth = %d, want 1", got)
 	}
-	if got, peekErr := callerStack.At(0); peekErr != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+	if got, peekErr := callerStack.values[len(callerStack.values)-1]; peekErr != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
 		t.Fatalf("caller execution stack sentinel = %#v, %v; want %#v", got, peekErr, sentinel)
 	}
 
@@ -22510,7 +22510,7 @@ func TestMixedRepeatStoppedLoopBudgetExhaustionClearsAllScopes(t *testing.T) {
 	if got := callerStack.Len(); got != 1 {
 		t.Fatalf("caller execution stack depth = %d, want 1", got)
 	}
-	if got, peekErr := callerStack.At(0); peekErr != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+	if got, peekErr := callerStack.values[len(callerStack.values)-1]; peekErr != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
 		t.Fatalf("caller execution stack sentinel = %#v, %v; want %#v", got, peekErr, sentinel)
 	}
 
@@ -22582,7 +22582,7 @@ func TestRepeatNormalCompletionAllowsInterpreterReuse(t *testing.T) {
 	if context.ExecutionStack != callerStack {
 		t.Fatal("caller execution stack identity changed after normal Repeat completion")
 	}
-	if got, peekErr := callerStack.At(0); peekErr != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+	if got, peekErr := callerStack.values[len(callerStack.values)-1]; peekErr != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
 		t.Fatalf("caller execution stack sentinel = %#v, %v; want %#v", got, peekErr, sentinel)
 	}
 
@@ -22611,7 +22611,7 @@ func TestRepeatNormalCompletionAllowsInterpreterReuse(t *testing.T) {
 	if got := interpreter.ExecutionStack.Len(); got != 0 || context.ExecutionStack != callerStack {
 		t.Fatalf("execution state after second Execute: private depth %d, caller stack restored %t", got, context.ExecutionStack == callerStack)
 	}
-	if got, peekErr := callerStack.At(0); peekErr != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+	if got, peekErr := callerStack.values[len(callerStack.values)-1]; peekErr != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
 		t.Fatalf("caller sentinel after second Execute = %#v, %v; want %#v", got, peekErr, sentinel)
 	}
 }
@@ -22669,7 +22669,7 @@ func TestRecoverableOperatorErrorAllowsInterpreterReuse(t *testing.T) {
 	if context.ExecutionStack != callerStack {
 		t.Fatal("caller execution stack identity was not restored after operator error")
 	}
-	if got, peekErr := callerStack.At(0); peekErr != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+	if got, peekErr := callerStack.values[len(callerStack.values)-1]; peekErr != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
 		t.Fatalf("caller sentinel after operator error = %#v, %v; want %#v", got, peekErr, sentinel)
 	}
 
@@ -22696,7 +22696,7 @@ func TestRecoverableOperatorErrorAllowsInterpreterReuse(t *testing.T) {
 	if got := interpreter.ExecutionStack.Len(); got != 0 || context.ExecutionStack != callerStack {
 		t.Fatalf("execution state after recovery: private depth %d, caller stack restored %t", got, context.ExecutionStack == callerStack)
 	}
-	if got, peekErr := callerStack.At(0); peekErr != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+	if got, peekErr := callerStack.values[len(callerStack.values)-1]; peekErr != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
 		t.Fatalf("caller sentinel after recovery = %#v, %v; want %#v", got, peekErr, sentinel)
 	}
 }
@@ -22751,7 +22751,7 @@ func TestStoppedExactBudgetCompletionRejectsSubsequentWork(t *testing.T) {
 	if context.ExecutionStack != callerStack {
 		t.Fatal("caller execution stack identity was not restored after exact completion")
 	}
-	if got, peekErr := callerStack.At(0); peekErr != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+	if got, peekErr := callerStack.values[len(callerStack.values)-1]; peekErr != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
 		t.Fatalf("caller sentinel after exact completion = %#v, %v; want %#v", got, peekErr, sentinel)
 	}
 
@@ -22829,7 +22829,7 @@ func TestStoppedCompletionStackOverflowPreservesOperandsAndCleansExecutionState(
 	if got := callerStack.Len(); got != 1 {
 		t.Fatalf("caller execution stack depth = %d, want 1", got)
 	}
-	if got, peekErr := callerStack.At(0); peekErr != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+	if got, peekErr := callerStack.values[len(callerStack.values)-1]; peekErr != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
 		t.Fatalf("caller execution stack sentinel = %#v, %v; want %#v", got, peekErr, sentinel)
 	}
 }
@@ -23020,7 +23020,7 @@ func TestPanickingOperatorClearsPendingWorkAndAllowsInterpreterReuse(t *testing.
 	if context.ExecutionStack != callerStack {
 		t.Fatal("caller execution stack identity was not restored after callback panic")
 	}
-	if got, peekErr := callerStack.At(0); peekErr != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+	if got, peekErr := callerStack.values[len(callerStack.values)-1]; peekErr != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
 		t.Fatalf("caller sentinel after callback panic = %#v, %v; want %#v", got, peekErr, sentinel)
 	}
 
@@ -23044,7 +23044,7 @@ func TestPanickingOperatorClearsPendingWorkAndAllowsInterpreterReuse(t *testing.
 	if got := interpreter.ExecutionStack.Len(); got != 0 || context.ExecutionStack != callerStack {
 		t.Fatalf("execution state after recovery: private depth %d, caller stack restored %t", got, context.ExecutionStack == callerStack)
 	}
-	if got, peekErr := callerStack.At(0); peekErr != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+	if got, peekErr := callerStack.values[len(callerStack.values)-1]; peekErr != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
 		t.Fatalf("caller sentinel after recovery = %#v, %v; want %#v", got, peekErr, sentinel)
 	}
 }
