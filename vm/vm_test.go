@@ -17372,3 +17372,30 @@ func TestExecutionStackBatchOperationsAreAtomicAndReleaseReferences(t *testing.T
 		if value.Kind != object.InvalidKind || value.Value != nil || value.Executable || value.Identity != nil || value.Children != nil { t.Fatalf("backing slot %d retained reference after Clear: %#v", index, value) }
 	}
 }
+
+func TestInterpreterZeroCapacityExecutionStackBoundary(t *testing.T) {
+	context, err := NewExecutionContext(4, 4, 8)
+	if err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 0)
+	if err != nil { t.Fatal(err) }
+	if interpreter.ExecutionStack.Len() != 0 { t.Fatalf("initial execution stack length = %d, want 0", interpreter.ExecutionStack.Len()) }
+
+	// An empty program needs no execution-stack slots and remains valid at capacity zero.
+	if err := interpreter.Execute(&object.Program{}); err != nil { t.Fatalf("empty program at zero capacity: %v", err) }
+	if context.Steps() != 0 || context.RemainingBudget() != 8 { t.Fatalf("empty program changed budget: steps=%d remaining=%d", context.Steps(), context.RemainingBudget()) }
+
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(2)},
+	}}
+	if err := interpreter.Execute(program); !errors.Is(err, ErrStackOverflow) { t.Fatalf("non-empty program error = %v, want ErrStackOverflow", err) }
+	if interpreter.ExecutionStack.Len() != 0 { t.Fatalf("execution stack after rejected program = %d, want 0", interpreter.ExecutionStack.Len()) }
+	if context.OperandStack.Len() != 0 { t.Fatalf("operand stack after rejected program = %d, want 0", context.OperandStack.Len()) }
+	if context.Steps() != 0 || context.RemainingBudget() != 8 { t.Fatalf("rejected program changed budget: steps=%d remaining=%d", context.Steps(), context.RemainingBudget()) }
+	if context.executionGuard.isActive() { t.Fatal("execution guard remained active after scheduling failure") }
+
+	// Failure during initial scheduling must not poison subsequent calls.
+	if err := interpreter.Execute(&object.Program{}); err != nil { t.Fatalf("empty program after scheduling failure: %v", err) }
+	if context.executionGuard.isActive() { t.Fatal("execution guard remained active after interpreter reuse") }
+	if interpreter.ExecutionStack.Len() != 0 { t.Fatalf("execution stack after reuse = %d, want 0", interpreter.ExecutionStack.Len()) }
+}
