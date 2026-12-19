@@ -7871,3 +7871,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Preserved all CI validation gates and grouped test-file layout. No source/test change was made without a reproducible defect or coverage profile.
 - Next dependency: authorized operator dispatches the workflows on `main`; then capture runner logs and use real test/coverage output to select the next implementation batch.
 
+## Increment 1164 — CI queue persistence
+- Inspected the latest `main` runs and diagnostic job `155952632905`: it remains queued, with no steps and no logs URL. Go CI `50542294870` still has zero jobs.
+- Queried Go CI artifacts; none exist because the workflow has not executed.
+- Rechecked the parser and lexer implementation/test organization. The current consolidated test files already contain broad grammar, structural, binary-object-sequence, cursor, resolver, snapshot, concurrency, and fuzz coverage. Without an executed coverage profile, no uncovered statement can be selected reliably.
+- No speculative source/test edit was made. The 100.0% coverage gates and one-test-file-per-module organization remain unchanged.
+- Next: authorized workflow dispatch, capture actual runner logs/profiles, then implement against evidence.
+
