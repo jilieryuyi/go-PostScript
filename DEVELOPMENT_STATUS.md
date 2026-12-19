@@ -3899,3 +3899,13 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - CI for corrected test commit `cf6a8e07a917ffcbd0a1fdb562346930bb3c5ad2`: Go CI #3096 (`50514186225`) is pending with zero jobs allocated; Runner Diagnostic #2710 (`50514186186`) is queued with one queued job (`Go validation on ubuntu-slim`) and no logs/steps. Combined status has no entries. The initial implementation commit `20cb9c59f7e9dc532b91e5fc44bab15826b9c864` had its Go CI cancelled after fixture correction.
 - Plan: `docs/plans/2026-12-20-parser-formfeed-dict-proc-increment-1029.md`.
 - Test commits: `20cb9c59f7e9dc532b91e5fc44bab15826b9c864` (initial, CI cancelled) and `cf6a8e07a917ffcbd0a1fdb562346930bb3c5ad2` (corrected).
+
+
+## Increment 1030 — Mixed nested composite parsing across Form Feed comments
+- [x] Added `TestParsePreservesFormFeedCommentsAcrossMixedCompositeNesting` to the existing `parser/parser_test.go`: Array → Dictionary → Procedure, with an FF-terminated comment between Procedure operands.
+- [x] Asserted ordered token kinds/text, byte-based source spans and EOF position, recursive AST kinds/child order/values, literal Array/Dictionary semantics, executable Procedure semantics, and the following top-level integer.
+- [x] During diff review corrected the new Go string fixture to encode an actual Form Feed byte `0x0c`, not backslash-plus-`f`. No production code change and no new test file.
+- [ ] gofmt and focused/full tests, race, fuzz, Vet, and coverage remain unexecuted; no pass is claimed.
+- CI for corrected test commit `136c343d9134addf77262ebff54e73c47323b85b`: Go CI #3098 (`50514410093`) is pending; Runner Diagnostic #2712 (`50514411481`) is queued. No job logs or test output are available; no pass is claimed.
+- Plan: `docs/plans/2026-12-20-parser-mixed-nesting-increment-1030.md`.
+- Test commits: `e38212b08aa6606e1590bf91f279ffd6f654bcab` (initial fixture) and `136c343d9134addf77262ebff54e73c47323b85b` (corrected Form Feed byte).
