@@ -633,3 +633,5 @@ undefinedundefinedundefined
 - [x] Added positive/negative underflow-to-zero and minimum subnormal bit-pattern assertions.
 - [x] Verified intended exact IEEE-754 bit preservation at both Lexer token and Parser AST boundaries.
 - [ ] Runtime tests and coverage not executed; no coverage percentage claimed.
+
+- [ ] CI execution not successful: Go CI #2657 and Runner Diagnostic #2271 failed with empty step lists; logs unavailable (`BlobNotFound`). Runtime validation remains pending.
