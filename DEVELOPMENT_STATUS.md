@@ -1600,3 +1600,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Formatting, focused fuzz execution, `go test ./parser`, `go test ./...`, race, and vet remain unexecuted; no pass is claimed.
 - Plan: `docs/plans/2026-12-19-parser-arbitrary-stream-cache-invariants-increment-709.md`.
 - Test commit: `d5c2b86c5c95834557787dd69029b28d6e4568e6`.
+
+
+## Increment 710 — Arbitrary token stream AST executable invariants
+- [x] Extended existing `FuzzParserArbitraryTokenStreams` in `parser/parser_test.go`.
+- [x] Added AST Executable checks for atom and composite token forms, including encoded-name literal semantics.
+- [x] Added source-span ordering validation for every successful AST node.
+- [x] No production changes and no new test file.
+- [ ] Formatting, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet remain unexecuted; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-parser-arbitrary-stream-ast-executable-invariants-increment-710.md`.
+- Test commit: `e968e256fcffd76afa8332723563ada0b78b37d9`.
