@@ -5435,3 +5435,10 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Obtain `parser.cover` and `lexer.cover`; inspect with `go tool cover -func`.
 - [ ] Resume coverage-driven tests without weakening either 100.0% gate.
 - Status: evidence recovery blocked before runner allocation; no speculative parser/lexer code changes in this increment.
+
+### 2026-12-20 — Increment 1196: Parser test inventory
+- [x] Recheck Parser source and consolidated tests; count 545 named test functions.
+- [x] Record existing topic coverage to prevent redundant test additions.
+- [ ] Obtain real Parser/Lexer coverage profiles; CI #3299 has zero jobs/artifacts.
+- [ ] Choose next code changes from `go tool cover -func` output, preserving both 100.0% gates.
+- Status: static inventory archived; executable coverage remains blocked.
