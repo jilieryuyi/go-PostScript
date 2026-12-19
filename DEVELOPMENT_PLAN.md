@@ -2339,3 +2339,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, focused fuzzing, parser/full tests, race, and vet when available.
 - [x] Record CI result; failures do not block development.
 - CI: no push workflow runs were returned for implementation commit `e4233658cd047296b286ecae39911b9d18229704`; CI outcome unavailable. Runtime validation pending; CI does not block development.
+
+
+### Increment 793 — BOS shared-reference graphs inside ASCII dictionaries
+- [x] Archive plan at `docs/plans/2026-12-19-parser-bos-shared-refs-ascii-composites-increment-793.md`.
+- [ ] Add bounded fuzz coverage to existing `parser/parser_test.go`; no new test file.
+- [ ] Cover shared BOS roots and nested shared array references inside ASCII composite nesting.
+- [ ] Verify AST root order/subtrees, exact depth success, one-level-over rollback, cycle boundary, and cached repeated errors.
+- [ ] Run gofmt, focused fuzzing, parser/full tests, race, and vet when available.
+- [ ] Record CI result; failures do not block development.
