@@ -11192,6 +11192,67 @@ func TestParseBOSRepeatedRootReferencesMaterializeIndependentTrees(t *testing.T)
 	}
 }
 
+// TestParseBOSSharedDeepDescendantsHaveIndependentASTStorage verifies
+// sibling paths to a shared nested object graph materialize independent
+// descendant child slices, not merely independent immediate leaf tokens.
+func TestParseBOSSharedDeepDescendantsHaveIndependentASTStorage(t *testing.T) {
+	sequence := &lexer.BinaryObjectSequenceData{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 5, Length: 1}},
+			{Type: 1, Value: int64(73)},
+		},
+	}
+	program, err := New([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: sequence},
+		{Kind: lexer.EOF},
+	}).Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	if program == nil || len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 1 {
+		t.Fatalf("Program = %#v, want one BOS wrapper and root", program)
+	}
+	root := program.Nodes[0].Children[0]
+	if root.Kind != ArrayNode || len(root.Children) != 2 {
+		t.Fatalf("shared root = %#v, want two sibling paths", root)
+	}
+	firstBranch, secondBranch := root.Children[0], root.Children[1]
+	if firstBranch.Kind != ArrayNode || secondBranch.Kind != ArrayNode ||
+		len(firstBranch.Children) != 1 || len(secondBranch.Children) != 1 {
+		t.Fatalf("branches = (%#v, %#v), want one nested child each", firstBranch, secondBranch)
+	}
+	firstMiddle, secondMiddle := firstBranch.Children[0], secondBranch.Children[0]
+	if firstMiddle.Kind != ArrayNode || secondMiddle.Kind != ArrayNode ||
+		len(firstMiddle.Children) != 1 || len(secondMiddle.Children) != 1 {
+		t.Fatalf("middle descendants = (%#v, %#v), want one nested array each", firstMiddle, secondMiddle)
+	}
+	firstDeep, secondDeep := firstMiddle.Children[0], secondMiddle.Children[0]
+	if firstDeep.Kind != ArrayNode || secondDeep.Kind != ArrayNode ||
+		len(firstDeep.Children) != 1 || len(secondDeep.Children) != 1 {
+		t.Fatalf("deep descendants = (%#v, %#v), want one leaf each", firstDeep, secondDeep)
+	}
+	if &firstDeep.Children[0] == &secondDeep.Children[0] {
+		t.Fatal("shared deep descendant paths unexpectedly share child-slice backing storage")
+	}
+	if got := secondDeep.Children[0].Token.Value; got != int64(73) {
+		t.Fatalf("second deep leaf = %#v, want original integer 73", got)
+	}
+
+	firstDeep.Children[0].Token.Value = int64(99)
+	firstDeep.Children = append(firstDeep.Children, Node{Kind: AtomNode, Token: lexer.Token{Kind: lexer.Integer, Value: int64(101)}})
+	if len(secondDeep.Children) != 1 {
+		t.Errorf("mutating first deep child slice changed second length to %d, want 1", len(secondDeep.Children))
+	}
+	if got := secondDeep.Children[0].Token.Value; got != int64(73) {
+		t.Errorf("mutating first deep leaf changed second leaf to %#v, want int64(73)", got)
+	}
+}
+
 // TestNewBOSInputSnapshotIsolatedFromCallerMutation verifies New detaches the
 // complete BOS object graph so caller mutations after construction cannot
 // change the parser's eventual AST.
