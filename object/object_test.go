@@ -9890,7 +9890,7 @@ func TestCompositeExecutableSnapshotsAreDetachedAndViewScoped(t *testing.T) {
 		}
 		// Create a view while the root is executable, then independently
 		// restrict the view and verify the snapshot contains only its range.
-		view, err := root.Slice(1, 3)
+		view, err = root.Slice(1, 3)
 		if err != nil {
 			t.Fatal(err)
 		}
