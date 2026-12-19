@@ -884,3 +884,10 @@ undefinedundefinedundefined
 - [x] Covers all four BOS token types, declared lengths, truncation, and trailing-source boundaries.
 - [ ] Runtime tests and Lexer/Parser coverage measurement remain pending; no pass or percentage is claimed.
 - [x] No push workflow run was returned for implementation commit `3a5f81fb88811cde6e13c9ee98b3d21bb5e6973d`.
+
+ 
+## Increment 845 — BOS opaque payload line-ending continuity
+- [x] Added fuzz coverage for CR/LF/CRLF within BOS opaque payloads and CRLF split across payload/token boundaries.
+- [x] Checks positions across two BOS tokens and intervening ordinary text for all four token types.
+- [ ] Runtime tests and Lexer/Parser coverage measurement remain pending; no pass or percentage is claimed.
+- [x] Runner Diagnostic run #2306 was queued; no Go CI run was returned at inspection.
