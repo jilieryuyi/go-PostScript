@@ -7207,3 +7207,10 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Fix the two Parser gofmt diffs identified by CI #3308.
 - [x] Record old-run diagnostics: all three fuzz targets and vet passed; Lexer coverage 100.0%; Parser coverage blocked.
 - [ ] Verify latest CI #3323 and continue with remaining failures.
+
+
+### 2026-12-20 — Increment 1216: final extended BOS header fixture
+- [x] Archive incremental plan.
+- [x] Correct final extended BOS helper byte offset.
+- [x] Confirm no remaining [1:3] slices in Lexer test file.
+- [ ] Verify CI #3324.
