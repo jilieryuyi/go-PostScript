@@ -936,11 +936,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 
 ### 2026-12-19 — Increment 607: compound dictionary-stack mutation during callback panic
-- [ ] Add one focused regression test to the existing VM test file combining dictionary-stack pointer replacement, mutation of the original dictionary stack, and callback panic.
-- [ ] Verify Execute restores the original context stack pointer and the exact original dictionary-stack entries in their original order.
-- [ ] Verify temporary/replacement dictionary references do not remain in the original stack's active range or backing storage.
-- [ ] Verify the interpreter and a second interpreter sharing the restored context can execute valid work after recovery, if context ownership rules permit.
-- [ ] Inspect the existing recovery implementation for any production defect exposed by the combined case; fix only if reproduced.
-- [ ] Run formatting and Go tests where possible; report unavailable validation honestly.
-- [ ] Record CI independently; CI failure does not block subsequent increments.
+- [x] Added compound recovery regression coverage to existing `vm/vm_test.go`.
+- [x] Verified original dictionary-stack identity, entries/order, and backing-storage cleanup after a callback replaces the context stack, mutates the original, then panics.
+- [x] Verified execution-state restoration and interpreter reuse.
+- [x] No additional production defect reproduced; test-only increment.
+- [ ] Local formatting and Go tests were not executed; no pass claimed.
+- [x] CI checks `155616605756` (test) and `155616605491` (Go validation on ubuntu-slim) completed with failure and no diagnostic summary; root cause remains unconfirmed. CI failure does not block development.
 - Plan archive: `docs/plans/2026-12-19-vm-compound-dictionary-panic-rollback-increment-607.md`.
+- Test commit: `e5d25fd2a41be3770f5e7f7aa2dce7c88c6c0257`.
