@@ -18055,3 +18055,58 @@ func TestStopUnwindsRepeatAndInnerLoopButPreservesOuterLoop(t *testing.T) {
 		t.Fatalf("execution stack retained %d entries after nested stop", got)
 	}
 }
+
+func TestNestedStoppedScopesIndependentlyCatchSuccessiveStops(t *testing.T) {
+	context, err := NewExecutionContext(16, 4, 180)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 48)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	innerStoppedBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(2)},
+		{Kind: object.NameKind, Value: "stop", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(200)}, // Discarded by the inner stop.
+	}}
+	outerStoppedBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+		innerStoppedBody,
+		{Kind: object.NameKind, Value: "stopped", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(10)},
+		{Kind: object.NameKind, Value: "add", Executable: true},
+		{Kind: object.NameKind, Value: "stop", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(300)}, // Discarded by the outer stop.
+	}}
+	program := &object.Program{Objects: []object.Object{
+		outerStoppedBody,
+		{Kind: object.NameKind, Value: "stopped", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(99)}, // Runs after the outer stop is caught.
+	}}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("successive nested stops: %v", err)
+	}
+
+	want := []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(2)},
+		{Kind: object.BooleanKind, Value: true},
+		{Kind: object.IntegerKind, Value: int64(11)},
+		{Kind: object.BooleanKind, Value: true},
+		{Kind: object.IntegerKind, Value: int64(99)},
+	}
+	if context.OperandStack.Len() != len(want) {
+		t.Fatalf("operand depth = %d, want %d", context.OperandStack.Len(), len(want))
+	}
+	for index, expected := range want {
+		got, peekErr := context.OperandStack.Peek(len(want) - 1 - index)
+		if peekErr != nil || got.Kind != expected.Kind || got.Value != expected.Value {
+			t.Fatalf("operand %d = %#v, %v; want %#v", index, got, peekErr, expected)
+		}
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack retained %d entries after nested stops", got)
+	}
+}
