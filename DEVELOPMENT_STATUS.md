@@ -392,5 +392,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Original identity is restored after callback mutation; deferred cleanup also restores it during panic unwinding.
 - [x] Added grouped regression coverage in vm/vm_test.go for replacement, nested execution rejection, runtime-state restoration, and interpreter reuse.
 - [ ] Local gofmt, go test ./vm, and go test ./... not executed; no pass claimed.
-- [ ] CI outcome pending; the test commit initially returned no push workflow runs.
+- [x] CI recorded: Go CI `50427925728` and Runner Diagnostic `50427925677` failed; both job records had `steps=null` and `logs_url=null`, and log retrieval returned `BlobNotFound`. Root cause and Go test result remain unknown.
 - Plan: docs/plans/2026-12-19-vm-whole-context-replacement-integrity-increment-564.md.
