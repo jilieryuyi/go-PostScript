@@ -26559,7 +26559,8 @@ func FuzzParserMixedASCIIBOSDepthAccounting(f *testing.F) {
 		})
 		for level := asciiDepth - 1; level >= 0; level-- {
 			kind := (rotation + level) % len(closeKinds)
-			position := lexer.Position{Offset: 700 + level*20, Line: 30 + level, Column: 2 + level}
+			streamIndex := asciiDepth - 1 - level
+			position := lexer.Position{Offset: 700 + streamIndex*20, Line: 30 + streamIndex, Column: 2 + streamIndex}
 			tokens = append(tokens, lexer.Token{
 				Kind: closeKinds[kind], Text: closeTexts[kind], Start: position, End: position,
 			})
@@ -26697,7 +26698,8 @@ func FuzzParserBOSSharedReferencesInsideASCIIComposites(f *testing.F) {
 		})
 		for level := asciiDepth - 1; level >= 0; level-- {
 			kind := (rotation + level) % len(closeKinds)
-			position := lexer.Position{Offset: 700 + level*20, Line: 30 + level, Column: 2 + level}
+			streamIndex := asciiDepth - 1 - level
+			position := lexer.Position{Offset: 700 + streamIndex*20, Line: 30 + streamIndex, Column: 2 + streamIndex}
 			tokens = append(tokens, lexer.Token{
 				Kind: closeKinds[kind], Text: closeTexts[kind], Start: position, End: position,
 			})
@@ -26771,7 +26773,8 @@ func FuzzParserBOSSharedReferencesInsideASCIIComposites(f *testing.F) {
 		)
 		for level := asciiDepth - 1; level >= 0; level-- {
 			kind := (rotation + level) % len(closeKinds)
-			position := lexer.Position{Offset: 1100 + level*20, Line: 60 + level, Column: 2}
+			streamIndex := asciiDepth - 1 - level
+			position := lexer.Position{Offset: 1100 + streamIndex*20, Line: 60 + streamIndex, Column: 2}
 			cycleTokens = append(cycleTokens, lexer.Token{
 				Kind: closeKinds[kind], Text: closeTexts[kind], Start: position, End: position,
 			})
