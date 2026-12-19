@@ -13,7 +13,7 @@ Complete the public system-name resolver integration matrix for BOS Type 6 recor
 - [x] Add a Type 6 record whose resolver lookup succeeds and whose encoded executable bit is set.
 - [x] Assert resolver invocation order includes the resolved Type 6 index.
 - [x] Assert the resolved Type 6 AST token kind, canonical string value, and non-executable AST flag.
-- [ ] Update cumulative development plan, development status, and development log.
+- [x] Update cumulative development plan, development status, and development log.
 - [ ] Runtime formatting and tests remain pending; no pass or coverage result is claimed.
 
 ## Acceptance
