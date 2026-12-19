@@ -6952,3 +6952,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Error cases assert their specific validator error categories; valid cases require nil errors.
 - Test commit: bb823ec01b4d3338fe3cc380488488724d477045.
 - [ ] CI validation remains pending: Go CI #3145 (50519855924) has no jobs allocated; Runner Diagnostic #2759 (50519855929) remains queued without steps/logs. The latest test commit has no associated workflow run or combined status yet.
+
+
+## 2026-12-20 — Increment 1052: Resolver containment helper contract
+
+- [x] Archived plan before implementation: docs/plans/2026-12-20-parser-resolver-containment-contract-increment-1052.md.
+- [x] Added TestResolveSystemNameContainmentContract to the existing parser/parser_test.go. It checks resolver hit, miss return semantics, callback panic conversion/value preservation, and nil-resolver panic containment.
+- [x] Kept Parser tests consolidated; no new test file and no production change.
+- Test commits: 36dd52ac6de701adf8ea7e7a7b53ba004fda8e9d, 3445848daa4a1b58bf02f08f26bfe2cdad8f5cac.
+- [ ] CI validation remains pending. Go CI #3145 (50519855924) still has no allocated jobs; Runner Diagnostic #2759 (50519855929) remains queued without steps/logs. No test/coverage pass is claimed.
