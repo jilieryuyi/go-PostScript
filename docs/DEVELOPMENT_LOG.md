@@ -6890,3 +6890,9 @@ Runtime formatting and tests remain pending because no repository execution envi
 Extended the existing `TestParseSourceWithSystemNameResolverHandlesBOSHitAndMiss` in `parser/parser_test.go` with a Type 6 BOS record whose system-name resolver lookup succeeds. The regression verifies that the canonical name value is retained, the AST token remains `lexer.ImmediatelyEvaluatedName`, and the AST executable flag remains false even though the record's encoded executable bit is set. Existing Type 3 hit/literal and Type 6 miss assertions remain in the same test. No production code or additional test file was introduced.
 
 Runtime formatting and tests remain pending because no repository execution environment is available through the current GitHub connection. No passing result or coverage percentage is claimed; CI failure does not block continued development.
+
+## 2026-12-19 — Increment 861: nested BOS system-name resolution
+
+Extended the existing `TestParseSourceWithSystemNameResolverHandlesBOSHitAndMiss` in `parser/parser_test.go` so its four Type 3/Type 6 name records are reached through a Type 9 nested array reference. The test now asserts the outer BOS root and nested array structure while retaining resolver call-order, canonical name, unresolved descriptor, and execution-attribute assertions. This closes the gap between direct-record resolver coverage and nested AST materialization. No production code or additional test file was introduced.
+
+Runtime formatting and tests remain pending because no repository execution environment is available through the current GitHub connection. No passing result or coverage percentage is claimed; CI failure does not block continued development.
