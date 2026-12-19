@@ -18930,3 +18930,78 @@ func TestRecoverableOperatorErrorAllowsInterpreterReuse(t *testing.T) {
 		t.Fatalf("caller sentinel after recovery = %#v, %v; want %#v", got, peekErr, sentinel)
 	}
 }
+
+
+func TestStoppedExactBudgetCompletionRejectsSubsequentWork(t *testing.T) {
+	const budget = uint64(2)
+	context, err := NewExecutionContext(8, 4, budget)
+	if err != nil {
+		t.Fatal(err)
+	}
+	callerStack, err := NewExecutionStack(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sentinel := object.Object{Kind: object.IntegerKind, Value: int64(6020)}
+	if err := callerStack.Push(sentinel); err != nil {
+		t.Fatal(err)
+	}
+	context.ExecutionStack = callerStack
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	stoppedProgram := &object.Program{Objects: []object.Object{
+		{Kind: object.ProcedureKind},
+		{Kind: object.NameKind, Value: "stopped", Executable: true},
+	}}
+	if err := interpreter.Execute(stoppedProgram); err != nil {
+		t.Fatalf("Stopped completion at exact budget: %v", err)
+	}
+	if got := context.Steps(); got != budget {
+		t.Fatalf("steps after exact-budget Stopped completion = %d, want %d", got, budget)
+	}
+	if got := context.RemainingBudget(); got != 0 {
+		t.Fatalf("remaining budget after exact completion = %d, want 0", got)
+	}
+	if got := context.OperandStack.Len(); got != 1 {
+		t.Fatalf("operand depth after Stopped completion = %d, want one false result", got)
+	}
+	if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got.Kind != object.BooleanKind || got.Value != false {
+		t.Fatalf("Stopped completion result = %#v, %v; want false", got, peekErr)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("private execution stack after exact completion = %d, want 0", got)
+	}
+	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Fatalf("execution backing slot %d retained completed scope: %#v", index, value)
+		}
+	}
+	if context.ExecutionStack != callerStack {
+		t.Fatal("caller execution stack identity was not restored after exact completion")
+	}
+	if got, peekErr := callerStack.Peek(0); peekErr != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+		t.Fatalf("caller sentinel after exact completion = %#v, %v; want %#v", got, peekErr, sentinel)
+	}
+
+	stepsAtBoundary := context.Steps()
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(6021)},
+	}}); !errors.Is(err, ErrExecutionLimit) {
+		t.Fatalf("Execute after exact-budget completion = %v, want ErrExecutionLimit", err)
+	}
+	if context.Steps() != stepsAtBoundary || context.RemainingBudget() != 0 {
+		t.Fatalf("budget changed after rejected Execute: steps %d (before %d), remaining %d", context.Steps(), stepsAtBoundary, context.RemainingBudget())
+	}
+	if got := context.OperandStack.Len(); got != 1 {
+		t.Fatalf("rejected Execute changed operand depth to %d, want preserved false result only", got)
+	}
+	if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got.Kind != object.BooleanKind || got.Value != false {
+		t.Fatalf("operand after rejected Execute = %#v, %v; want preserved false result", got, peekErr)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 || context.ExecutionStack != callerStack {
+		t.Fatalf("execution state after rejected Execute: private depth %d, caller stack restored %t", got, context.ExecutionStack == callerStack)
+	}
+}
