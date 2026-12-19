@@ -40,3 +40,6 @@
 - `bc6abfe`: preflight failure cursor for tokens-after-EOF now remains zero; unknown-token error expectations use the actual `unknown token kind N` message; the empty-array reference test now makes the tested reference reachable from the declared root; the shared-subgraph depth test uses an explicit max depth of 5 for the failing path and 6 for the exact successful boundary; and the synthetic top-level EOF token is zero-width.
 - CI interpretation correction: workflow steps `Collect lexer coverage` and `Collect parser coverage` use `continue-on-error: true`. Their green step conclusion means a profile was produced, not that all package tests passed. The 100% coverage enforcement step is a separate result. Parser/full-suite test success remains unverified until the non-continued baseline test step passes.
 - Current Go CI #3011 / Runner Diagnostic #2625 queued for the current main revision.
+
+
+Follow-up: commit `8d144f5` corrected the empty-array reference test's AST assertion to include the outer BOS wrapper and its one empty array root.
