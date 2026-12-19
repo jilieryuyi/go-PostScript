@@ -822,6 +822,6 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Verified private execution stack/backing slots are cleared and caller-owned stack identity/sentinel are restored.
 - [x] Verified another Execute is rejected without changing the accumulator, step count, or leaving stale Loop markers.
 - [ ] Run `gofmt`, `go test ./vm`, and `go test ./...`; not executable through the current GitHub connection, no pass claimed.
-- [ ] Record CI outcome separately.
+- [x] CI checked for test commit `5a0a4d8a7ed080e4e757b29a2e1599c270b4a88b`: Go CI run `50432943583` failed and Runner Diagnostic run `50432943682` failed. Both jobs report `steps=null` and `logs_url=null`; no combined status checks were returned. Root cause is not observable from the available GitHub API. CI failure is recorded and does not block the next independent increment.
 - Plan archive: `docs/plans/2026-12-19-vm-loop-marker-budget-exhaustion-increment-596.md`.
 - Test commit: `5a0a4d8a7ed080e4e757b29a2e1599c270b4a88b`.
