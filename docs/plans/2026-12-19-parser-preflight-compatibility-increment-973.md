@@ -20,7 +20,7 @@ Runner Diagnostic #2567 ran the complete suite and failed. Lexer and Parser stat
 - [x] Give the synthetic BOS token a valid zero-width or non-zero-width span consistent with its source fixture.
 - [x] Reconcile missing-EOF and explicit-EOF composite assertions with preflight ordering.
 - [x] Reconcile delimiter diagnostic assertions with actual public formatting.
-- [ ] Update status, log, and development plan.
+- [x] Update status, log, and development plan.
 - [ ] Validate with fresh CI; do not claim tests pass until the complete test step succeeds.
 
 ## Acceptance
