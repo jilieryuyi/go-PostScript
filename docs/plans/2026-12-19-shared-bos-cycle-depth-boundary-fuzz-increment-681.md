@@ -22,4 +22,4 @@
 - No production changes and no additional test file.
 - Test commit: `384a5b8925052351a326a6a2009464f2167c0c2e`.
 - Static review complete. gofmt, Go tests, active fuzzing, race, vet, and coverage were not executed; no pass is claimed.
-- Push workflow lookup returned no workflow runs.
+- Go CI run 2487 failed (job `test`); its job log endpoint returned 404, so the failure cause is unavailable. Runner Diagnostic run 2101 was queued at lookup time. CI failure does not block continued development.
