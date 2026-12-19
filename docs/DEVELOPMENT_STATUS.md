@@ -7063,3 +7063,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 
 - CI outcome for implementation commit `518753913edc0fec562407a03c4ec4e07e670497`: Runner Diagnostic failed (run `50459677170`); Go CI failed (run `50459677219`). Both job responses omitted step details/logs, so root cause is not established. Development continues independently.
+
+
+## 2026-12-19 — Increment 777: Nested composite syntax-error rollback fuzzing
+
+- [x] Added `FuzzParserNestedCompositeErrorRollback` in the existing `parser/parser_test.go`.
+- [x] Generated a valid top-level Array prefix followed by a mixed Array/Procedure/Dictionary nesting chain with a mismatched closing delimiter at a variable nesting level.
+- [x] Varied the malformed level and valid operands preceding the error; asserted exact diagnostic location/message, nil Program, rollback to the failing top-level opener, preservation of the consumed prefix, depth zero, and cached error identity.
+- [x] No production code changes and no new test file.
+- [ ] Local gofmt, focused fuzz, package/full tests, race, and vet not executed; no pass claimed.
+- [ ] CI for implementation commit `e3a1d9f493c469631f229e1e9862b63cbd3a179e` pending.
+- Plan: `docs/plans/2026-12-19-parser-nested-composite-error-rollback-increment-777.md`.
