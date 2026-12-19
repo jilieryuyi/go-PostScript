@@ -6738,3 +6738,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Added opaque Form Feed position coverage in the existing `lexer/lexer_test.go` test group.
 - [x] No new test file; updated plan/status/log.
 - [ ] Fresh CI validation pending.
+
+
+### Increment 968 — Lexer statement-coverage closure
+
+- [x] Removed unreachable homogeneous-array payload read error branch after exact bounds validation.
+- [x] Made hex decoding validation directly testable through `decodeHexString`.
+- [x] Removed unreachable ASCII85 partial-consumption branch for successful flush decode.
+- [x] Added focused edge tests in existing `lexer/lexer_test.go`; no new test files.
+- [ ] CI must confirm 100% Lexer statement coverage and full-suite status.
