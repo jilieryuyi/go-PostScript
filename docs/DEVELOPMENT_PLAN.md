@@ -6008,3 +6008,18 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Go CI run #2806 and Runner Diagnostic run #2420 failed with `steps=null` and no logs URL. Root cause is unknown; CI failure does not block development.
 - Plan: `docs/plans/2026-12-19-parser-bos-cycle-closure-budget-roots-increment-916.md`.
 - Test commit: `6efa5037a9b340dbf3a1a30dcdeb5667d17d8eb0`.
+
+
+### Increment 917 — BOS cycle-closure depth boundary and rollback
+
+- [x] Archive `docs/plans/2026-12-19-parser-bos-cycle-closure-depth-boundary-increment-917.md` before implementation.
+- [x] Add `TestBinaryObjectCycleClosureDepthBoundaryAndRollback` to the existing `parser/parser_test.go`.
+- [x] Assert a two-array cycle succeeds when its cycle-closing node is exactly at maxDepth 3.
+- [x] Assert maxDepth 2 rejects the cycle-closing node with the exact nesting-depth SyntaxError.
+- [x] Assert both success and failure leave the recursion path empty.
+- [x] Assert the cycle-closing node is charged before depth validation (node counter equals three in both cases).
+- [x] No production code change and no additional test file.
+- [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; this GitHub editing connection has no local Go runtime.
+- [x] Push workflow lookup for test commit `49c8104e8e523927c0cb2199c7e8072196699567` returned no workflow runs; no CI result is claimed.
+- Plan: `docs/plans/2026-12-19-parser-bos-cycle-closure-depth-boundary-increment-917.md`.
+- Test commit: `49c8104e8e523927c0cb2199c7e8072196699567`.
