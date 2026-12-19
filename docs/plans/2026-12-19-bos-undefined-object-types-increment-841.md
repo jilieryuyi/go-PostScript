@@ -2,18 +2,18 @@
 
 Date: 2026-12-19  
 Branch: `main`  
-Status: **In progress**
+Status: **Implementation complete; runtime validation pending**
 
 ## Goal
 Fuzz undefined BOS object type codes and verify they are rejected consistently across token types, byte orders, and executable-bit encodings.
 
 ## Plan
-- [ ] Archive this plan before implementation.
-- [ ] Add `FuzzBOSUndefinedObjectTypeCodes` to `lexer/lexer_test.go`.
-- [ ] Generate undefined low-seven-bit type codes, including reserved gaps and upper boundary values.
-- [ ] Vary executable bit, token type, byte order, length, and value fields.
-- [ ] Assert all undefined type codes are rejected and no panic occurs.
-- [ ] Keep tests in the existing Lexer test file.
+- [x] Archive this plan before implementation.
+- [x] Add `FuzzBOSUndefinedObjectTypeCodes` to `lexer/lexer_test.go`.
+- [x] Generate undefined low-seven-bit type codes, including reserved gaps and upper boundary values.
+- [x] Vary executable bit, token type, byte order, length, and value fields.
+- [x] Assert all undefined type codes are rejected and no panic occurs.
+- [x] Keep tests in the existing Lexer test file.
 - [ ] Run gofmt, focused fuzz, `go test ./...`, race, vet, and Lexer/Parser coverage when runtime access is available.
 - [ ] Update development records and record actual validation status.
 
