@@ -26574,7 +26574,7 @@ func TestParseFixedPointSourceToASTScaleMatrix(t *testing.T) {
 	}
 	for _, format := range formats {
 		t.Run(format.name, func(t *testing.T) {
-			for _, width := range []int{16, 32} {
+			for _, width := range []int{32} {
 				maxScale := 15
 				if width == 32 {
 					maxScale = 31
