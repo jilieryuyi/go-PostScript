@@ -2539,3 +2539,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 ### Increment 812 — CI diagnostics
 - Go CI #2654 and Runner Diagnostic #2268 failed; both job step lists were empty and log downloads returned `BlobNotFound`. Root cause unavailable; continue development.
+
+### Increment 813 — fixed-point numeric source-to-AST matrix
+- [x] Archived plan before implementation: `docs/plans/2026-12-19-parser-fixed-point-end-to-end-increment-813.md`.
+- [x] Added `TestParseFixedPointSourceToASTScaleMatrix` to existing `parser/parser_test.go`; no new test file.
+- [x] Covers BOS type-2 fixed-point records at scales 0–31 with signed 32-bit extrema, big/little-endian.
+- [x] Covers homogeneous 16-/32-bit fixed-point arrays at every legal scale (0–15 and 0–31), signed extrema, big/little-endian.
+- [x] Asserts scale zero remains Integer and nonzero scales become Real AST atoms with exact `Ldexp` values.
+- [ ] Run gofmt, focused parser tests, `go test ./...`, race, vet, and coverage; not executed in this GitHub-only session.
+- [ ] Check and record CI diagnostics; CI failures do not block development.
+- Implementation complete; runtime validation pending.
