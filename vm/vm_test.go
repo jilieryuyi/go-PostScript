@@ -32,13 +32,13 @@ func TestOperandStackBoundariesAndOrder(t *testing.T) {
 	if err := stack.Push(first); !errors.Is(err, ErrStackOverflow) {
 		t.Fatalf("Push overflow = %v", err)
 	}
-	if got, err := stack.values[len(stack.values)-1]; err != nil || got.Value != int64(2) {
+	if got := stack.values[len(stack.values)-1]; got.Value != int64(2) {
 		t.Fatalf("Peek top = %#v, %v", got, err)
 	}
 	if got, err := stack.At(1); err != nil || got.Value != int64(1) {
 		t.Fatalf("Peek depth 1 = %#v, %v", got, err)
 	}
-	if got, err := stack.values[len(stack.values)-1]; err != nil || got.Value != int64(1) {
+	if got := stack.values[len(stack.values)-1]; got.Value != int64(1) {
 		t.Fatalf("At bottom = %#v, %v", got, err)
 	}
 	if _, err := stack.At(2); !errors.Is(err, ErrStackUnderflow) {
