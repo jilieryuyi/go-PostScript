@@ -6537,3 +6537,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Local formatting and Go tests not executed; no pass is claimed.
 - [x] CI lookup for test commit `ed2cc3d9754c0eb4a0121d4c45ea4b16f2525215` returned no workflow runs; no pass is claimed.
 - Plan: `docs/plans/2026-12-19-bos-character-data-intervals-increment-631.md`.
+
+## Increment 632 — BOS character-data integer extremes
+- [x] Maximum 16-bit lengths and maximum 32-bit offsets covered, including overflow-shaped combinations.
+- [x] Exact-end and final-byte valid data ranges covered.
+- [x] Ordinary and extended header variants covered across all four BOS encodings.
+- [ ] Local formatting and Go tests not executed; no pass is claimed.
+- [x] CI Go run `50438675231` failed before steps ran (`steps=[]`); cause unknown. Runner Diagnostic was queued. No CI pass claimed.
+- Plan: `docs/plans/2026-12-19-bos-character-data-extremes-increment-632.md`.
