@@ -5237,8 +5237,11 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 
 ### Increment 642 — standalone binary Real truncation and cursor boundaries
 
-- [ ] Cover payload lengths 0, 1, 2, and 3 for standalone Real token codes 138, 139, and 140.
-- [ ] Assert exact truncation diagnostics, error source positions, and cursor preservation after the introducer.
-- [ ] Extend existing `lexer/lexer_test.go`; no new test file.
-- [ ] Run gofmt, focused Lexer tests, and full suite when a Go runner is available; do not claim unrun checks passed.
-- [ ] Archive result and CI evidence.
+- [x] Added `TestLexStandaloneBinaryRealTruncatedPayloadCursor` in existing `lexer/lexer_test.go`.
+- [x] Covered 0-, 1-, 2-, and 3-byte payloads for token codes 138, 139, and 140 (12 cases).
+- [x] Asserted exact truncation diagnostic, error position at the introducer, and cursor offset 1 (no partial payload consumption).
+- [x] Retained complete-payload and following-token boundary coverage from Increment 641; no new test file or production change.
+- [ ] Local gofmt, `go test ./lexer`, and `go test ./...` were not executed; no pass is claimed.
+- [ ] CI Runner Diagnostic #2052 and Go CI #2438 were queued at archival time; final conclusions are not yet available.
+- [x] Archived implementation and current CI evidence.
+- Test commit: `13d7a78883ee3d8117c1b71157f65511ad473693`.
