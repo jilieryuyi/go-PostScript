@@ -2798,3 +2798,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Runtime formatting and tests remain unverified; no passing result or coverage claim.
 - CI/runner failures do not block the next increment.
 - Status: implementation complete; runtime validation pending.
+
+## 2026-12-19 — Increment 868: BOS depth preflight suppresses Resolver side effects
+- [x] Plan archived and marked complete: `docs/plans/2026-12-19-parser-bos-depth-preflight-resolver-guard-increment-868.md`.
+- [x] Regression verifies a later top-level nested Type 9 depth failure prevents callbacks for an earlier valid Type 3 name.
+- [x] Exact allowed depth remains accepted and resolves the expected system-name index.
+- [x] Tests remain grouped in `parser/parser_test.go`; no new test file.
+- [ ] Runtime gofmt/tests remain unverified; no pass or coverage claim.
+- CI failures do not block the next increment.
+- Status: implementation complete; runtime validation pending.
