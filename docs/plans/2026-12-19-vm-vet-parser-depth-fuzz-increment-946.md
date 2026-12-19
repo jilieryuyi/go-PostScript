@@ -16,9 +16,9 @@ CI #2886 completed with:
 
 - [x] Retrieve completed CI #2886 logs and identify exact source lines.
 - [x] Archive plan before implementation.
-- [ ] Fix VM Vet type mismatch.
-- [ ] Fix Parser depth fuzz test out-of-range access.
-- [ ] Update development plan/status/log and inspect the next CI run.
+- [x] Fixed VM expected step count comparison by converting the expected value to uint64.
+- [x] Selected the BOS error position before indexing the composite positions slice; fixed the deterministic depth fuzz panic.
+- [x] Updated development plan/status/log; CI #2888/#2889 is running or queued for the code changes.
 
 ## Acceptance
 
