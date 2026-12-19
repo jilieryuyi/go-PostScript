@@ -7460,3 +7460,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage percentage is claimed.
 - [x] Go CI run #2812 and Runner Diagnostic run #2426 failed; jobs returned `steps=null` and no logs URL. Root cause unknown.
 - Plan: `docs/plans/2026-12-19-parser-bos-cycle-closure-preflight-budget-increment-921.md`.
+
+
+## 2026-12-19 — Increment 922: BOS cycle-closure exact budget boundary
+
+- [x] Added `TestBinaryObjectCycleClosureConsumesExactMaterializationBudgetBoundary` to `parser/parser_test.go`.
+- [x] Exact remaining-budget case counts both the root array and its cycle-closing child, ending exactly at the global node limit.
+- [x] One-slot case rejects the cycle closure without incrementing beyond the limit.
+- [x] Path-map cleanup asserted after success and failure.
+- [x] No production code change and no new test file.
+- [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage percentage is claimed.
+- [x] No push workflow runs were associated with test commit `136b012fe212c79b47ca49b5d1152eeb6353359c` at lookup time.
+- Plan: `docs/plans/2026-12-19-parser-bos-cycle-closure-exact-budget-boundary-increment-922.md`.
