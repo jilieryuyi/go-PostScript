@@ -793,3 +793,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Checked CI for the test commit: no push workflow runs or combined status checks are visible yet; this does not block independent development.
 - Plan archive: `docs/plans/2026-12-19-vm-successful-execution-restores-caller-stack-increment-593.md`.
 - Test commit: `1ff558f250b9d47dc3d6b50550d4a324ca260f03`.
+
+
+### 2026-12-19 — Increment 594: execution budget exhaustion cleanup boundary
+- [ ] Add a focused VM integration test to existing `vm/vm_test.go`.
+- [ ] Verify exact side effects, step accounting, pending-work cleanup, caller stack restoration, and repeated-execution behavior after exhaustion.
+- [ ] Run focused and full Go tests when possible; otherwise record as unexecuted.
+- [ ] Record CI independently.
+- Plan archive: `docs/plans/2026-12-19-vm-execution-budget-exhaustion-cleanup-increment-594.md`.
