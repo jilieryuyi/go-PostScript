@@ -2009,3 +2009,4 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Keep benchmarks in parser/parser_test.go; no new test file and no production change.
 - [ ] Run gofmt and benchmark with allocation reporting; runtime measurement pending.
 - [ ] Use measured results to decide whether pre-scan traversal should be optimized; do not infer speedups without data.
+- Increment 746 CI follow-up: Runner Diagnostic #2182 and Go CI #2568 failed on benchmark commit 25cd994. Both jobs returned empty step lists and null log URLs; log downloads returned BlobNotFound (404). Root cause unavailable; this does not block subsequent development.
