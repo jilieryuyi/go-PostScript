@@ -10,7 +10,7 @@ Verify that an operator's explicit returned error still causes caller-owned dict
 - [x] Assert original stack pointers, dictionary snapshot, permanent dictionary metadata, execution-stack cleanup, and interpreter reuse.
 - [x] Keep the test in the existing VM test file; no new test file.
 - [ ] Run gofmt, `go test ./vm`, and `go test ./...`; not executed through the current GitHub connection.
-- [ ] Record CI outcome after the source commit.
+- [x] Record CI outcome after the source commit: Go CI Run 50414940859 and Runner Diagnostic Run 50414940886 both failed; both jobs expose `steps=null`. Job-log retrieval is pending/unavailable; root cause unknown.
 
 ## Implementation
 - Added `TestExecuteOperatorErrorRollsBackDictionaryMutation` to `vm/vm_test.go`.
@@ -20,4 +20,4 @@ Verify that an operator's explicit returned error still causes caller-owned dict
 ## Validation
 - Source commit: `3444dfae80cbc3f7e796de77d24710854b34a058`.
 - Local formatting and Go tests: not executed; no passing result is claimed.
-- CI: pending.
+- CI: Go CI Run 50414940859 and Runner Diagnostic Run 50414940886 both failed; job steps were not exposed (`steps=null`). Root cause unknown. CI failure does not block the next increment.
