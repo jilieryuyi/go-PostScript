@@ -13,7 +13,7 @@ Verify that comments and mixed line endings before a malformed top-level token d
 - [x] Exercise malformed tokens after leading trivia, after a completed atomic root, and after a completed composite root.
 - [x] Compare the public parser diagnostic with the lexer-produced Illegal token position.
 - [x] Assert nil Program and stable error classification/message.
-- [ ] Incrementally update `DEVELOPMENT_PLAN.md` and `DEVELOPMENT_STATUS.md`.
+- [x] Incrementally updated `DEVELOPMENT_PLAN.md` and `DEVELOPMENT_STATUS.md`.
 - [ ] Run available formatting/tests and report unexecuted checks honestly.
 
 ## Acceptance
