@@ -1288,3 +1288,13 @@
 - Rechecked the latest Actions runs and both workflow definitions. Go CI #3299 remains Pending before job allocation, with no jobs/artifacts; no newer run exists.
 - Confirmed concurrency is not cancelling the pending run and workflow runner diagnostics are configured as the first step.
 - The connection has admin/push permission but no available workflow-dispatch tool. No source/test changes or runtime validation were made; no coverage percentage is known.
+
+## 2026-12-20 — Increment 1198: Parser/Lexer validation checkpoint
+
+- Archived plan: `docs/plans/2026-12-20-parser-lexer-validation-checkpoint-increment-1198.md`.
+- Rechecked Go CI #3299 (`50550066755`): Pending with zero jobs and no artifacts; recent cancelled Go CI runs also ended before job allocation.
+- Inspected the CI workflow gates: gofmt, full Go tests, separate Parser/Lexer coverage, strict 100.0% statement gates, race, fuzz, and vet.
+- Reconciled test inventory: Parser has 545 Test functions, 94 Fuzz functions, and 1 Benchmark; Lexer has 285 Test functions and 22 Fuzz functions.
+- Confirmed module tests remain grouped in `parser/parser_test.go` and `lexer/lexer_test.go`; no new test files.
+- Local shallow clone was attempted but failed because github.com DNS resolution is unavailable.
+- No source code was changed; executable validation and coverage-driven follow-up remain blocked. No test pass or coverage percentage is claimed.
