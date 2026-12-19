@@ -7,7 +7,7 @@
 - [x] Generate adjacent empty and non-empty composites across all three composite kinds and verify their top-level order and node kinds.
 - [x] Kept production code unchanged; this increment adds coverage only.
 - [ ] Run gofmt, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet when a runnable Go environment is available; do not claim unexecuted checks passed.
-- [ ] Record CI results independently; CI failures do not block the next increment.
+- [x] Record CI results independently; CI failures do not block the next increment. Go CI (run `50460767739`) and Runner Diagnostic (run `50460767703`) both failed for test commit `74c7138f57ae769a740141e504d9d97a4c7a2750`; job records have no steps or logs URL, so the cause remains unverified.
 
 ## Completion
 
