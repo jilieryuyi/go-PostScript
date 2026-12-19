@@ -6648,3 +6648,8 @@ Extended the existing Parser fuzz suite to exercise parse-level failure atomicit
 ## 2026-12-19 — Increment 769: Nested Array BOS failure rollback fuzzing
 
 Added `FuzzParserNestedArrayBOSErrorRollback` to the existing Parser test file. Fuzz cases construct one to four nested ordinary Arrays, optionally preceded by valid scalar operands, and a BOS sequence with several zero-length Type 9 references plus one selected malformed negative or beyond-end offset. The assertions verify that nested BOS materialization errors preserve the BOS diagnostic source position while all enclosing Arrays roll the cursor back to the outermost opener, restore depth, expose no partial Program, and retain cached error identity on repeated Parse. No production code or new test file was added. Runtime verification remains pending.
+
+
+## 2026-12-19 — Increment 770: Procedure BOS failure rollback fuzzing
+
+Added `FuzzParserNestedProcedureBOSErrorRollback` to the existing Parser test file. Fuzz cases construct one to four nested ordinary Procedures, optionally preceded by valid scalar operands, and a BOS sequence with several zero-length Type 9 references plus one selected malformed negative or beyond-end offset. Assertions verify that Procedure failures preserve the BOS diagnostic source position while all enclosing Procedures roll the cursor back to the outermost opener, restore depth, expose no partial Program, and retain cached error identity on repeated Parse. No production code or new test file was added. Runtime verification remains pending.
