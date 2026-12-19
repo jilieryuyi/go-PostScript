@@ -4068,3 +4068,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Corrected both truncated 32-bit big-endian fixed-point fixtures and updated fixed-point boundary assertions to require the value token followed by EOF in existing `lexer/lexer_test.go`.
 - [x] Updated homogeneous-array boundary assertions to require array plus EOF, and zero-length/trailing-token coverage to require array, integer 7, plus EOF in the same test file.
 - [ ] Verify focused/full Lexer tests on CI.
+
+
+### 2026-12-20 — Increment 1067: separate binary introducer and delimiter predicates
+- [x] Inspect CI #3155 helper-boundary failure and confirm `isDelimiterOrSpace` intentionally covers PostScript whitespace/delimiters only.
+- [x] Confirm bytes 128–159 are recognized separately by `isBinaryTokenIntroducer`.
+- [x] Archive `docs/plans/2026-12-20-lexer-binary-introducer-delimiter-predicate-increment-1067.md`.
+- [ ] Correct the existing helper test to assert the two predicates independently.
+- [ ] Verify focused/full Lexer tests in CI.
