@@ -7081,6 +7081,8 @@ func TestParseCompositePreconditionErrors(t *testing.T) {
 	}{
 		{name: "nil parser", parser: nil, kind: ArrayNode, closing: lexer.ArrayEnd, want: "nil parser"},
 		{name: "empty stream", parser: &Parser{}, kind: ArrayNode, closing: lexer.ArrayEnd, want: "unexpected end of token stream"},
+		{name: "reversed opening span", parser: &Parser{tokens: []lexer.Token{{Kind: lexer.ArrayStart, Start: position, End: lexer.Position{Offset: 2, Line: 1, Column: 3}}}}, kind: ArrayNode, closing: lexer.ArrayEnd, want: "invalid token source span"},
+		{name: "opening token payload", parser: &Parser{tokens: []lexer.Token{{Kind: lexer.ArrayStart, Value: "unexpected", Start: position, End: position}}}, kind: ArrayNode, closing: lexer.ArrayEnd, want: "invalid array-start token payload"},
 		{name: "invalid node kind", parser: &Parser{tokens: []lexer.Token{arrayOpen}}, kind: DictionaryNode, closing: lexer.ArrayEnd, want: "invalid composite node kind"},
 		{name: "invalid closing token", parser: &Parser{tokens: []lexer.Token{arrayOpen}}, kind: ArrayNode, closing: lexer.ProcedureEnd, want: "invalid composite closing token"},
 		{name: "unexpected opening token", parser: &Parser{tokens: []lexer.Token{{Kind: lexer.ProcedureStart, Start: position, End: position}}}, kind: ArrayNode, closing: lexer.ArrayEnd, want: "unexpected composite opening token"},
@@ -7119,6 +7121,8 @@ func TestParseDictionaryPreconditionErrors(t *testing.T) {
 	}{
 		{name: "nil parser", parser: nil, want: "nil parser"},
 		{name: "empty stream", parser: &Parser{}, want: "unexpected end of token stream"},
+		{name: "reversed opening span", parser: &Parser{tokens: []lexer.Token{{Kind: lexer.DictionaryStart, Start: position, End: lexer.Position{Offset: 4, Line: 1, Column: 5}}}}, want: "invalid token source span"},
+		{name: "opening token payload", parser: &Parser{tokens: []lexer.Token{{Kind: lexer.DictionaryStart, Value: "unexpected", Start: position, End: position}}}, want: "invalid dictionary-start token payload"},
 		{name: "unexpected opening token", parser: &Parser{tokens: []lexer.Token{{Kind: lexer.Integer, Start: position, End: position}}}, want: "unexpected dictionary opening token"},
 		{name: "depth limit", parser: &Parser{tokens: []lexer.Token{{Kind: lexer.DictionaryStart, Start: position, End: position}}, depth: 1, maxDepth: 1}, want: "maximum composite nesting depth exceeded"},
 	}
