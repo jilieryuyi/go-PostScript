@@ -28963,19 +28963,19 @@ func TestParseNestedCompositeEOFDiagnostics(t *testing.T) {
 		},
 		{
 			name:    "array-after-crlf-terminated-trailing-comment",
-			source:  "[1 % trailing comment\\r\\n",
+			source:  "[1 % trailing comment\r\n",
 			message: "unterminated composite; expected ]",
 			line:    2, column: 1,
 		},
 		{
 			name:    "procedure-after-cr-terminated-trailing-comment",
-			source:  "{1 % trailing comment\\r",
+			source:  "{1 % trailing comment\r",
 			message: "unterminated composite; expected }",
 			line:    2, column: 1,
 		},
 		{
 			name:    "dictionary-after-lf-terminated-trailing-comment",
-			source:  "<< /k [1] % trailing comment\\n",
+			source:  "<< /k [1] % trailing comment\n",
 			message: "unterminated dictionary; expected >>",
 			line:    2, column: 1,
 		},
