@@ -8474,3 +8474,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Inspect the next CI artifact and fix confirmed test/race failures.
 - [ ] Validate workflow YAML and queued-run policy from a completed new workflow run.
 - Plan: docs/plans/2026-12-19-ci-diagnostic-artifacts-increment-988.md; commit ea29eaa.
+
+### Increment 988 — First CI run with diagnostic artifacts
+
+- Go CI #3040 (Run 50504957088, workflow commit ea29eaa): runner setup, checkout, Go setup, and gofmt passed.
+- `go test ./...` failed; Parser coverage enforcement failed; race detector failed. Lexer grammar fuzz passed. Parser source fuzz is still in progress; arbitrary-token fuzz, diagnostics artifact upload, and Vet have not yet completed.
+- `go-ci-diagnostics` artifact is pending. Exact test/race causes remain unknown until the artifact is uploaded and inspected.
+- [ ] Exact failure diagnosis and fixes; [ ] complete CI run; [ ] verify queue policy with overlapping code commits.
