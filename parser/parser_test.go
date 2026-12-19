@@ -35107,3 +35107,87 @@ func TestParseFailureAfterSuccessfulRootsPreservesFailedCompositeBoundary(t *tes
 		})
 	}
 }
+
+
+// TestParseFailureAfterValidRootsDistinguishesPreflightAndRuntimeCursor
+// verifies that whole-stream preflight failures consume nothing, while
+// runtime object failures stop at the offending token after valid roots.
+func TestParseFailureAfterValidRootsDistinguishesPreflightAndRuntimeCursor(t *testing.T) {
+	tests := []struct {
+		name          string
+		badKind       lexer.Kind
+		badValue      any
+		wantMessage   string
+		wantCursor    int
+	}{
+		{
+			name:        "declared illegal token is runtime failure",
+			badKind:     lexer.Illegal,
+			wantMessage: "illegal token",
+			wantCursor:  4,
+		},
+		{
+			name:        "malformed atomic payload is runtime failure",
+			badKind:     lexer.Integer,
+			badValue:    "not-an-integer",
+			wantMessage: "invalid integer token payload: string",
+			wantCursor:  4,
+		},
+		{
+			name:        "unknown token kind is preflight failure",
+			badKind:     lexer.Kind(255),
+			wantMessage: "unknown token kind 255",
+			wantCursor:  0,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens := make([]lexer.Token, 0, 6)
+			offset := 0
+			add := func(kind lexer.Kind, value any) {
+				start := lexer.Position{Offset: offset, Line: 1, Column: offset + 1}
+				end := lexer.Position{Offset: offset + 1, Line: 1, Column: offset + 2}
+				tokens = append(tokens, lexer.Token{Kind: kind, Value: value, Start: start, End: end})
+				offset++
+			}
+			add(lexer.Integer, int64(17))
+			add(lexer.ArrayStart, nil)
+			add(lexer.Integer, int64(1))
+			add(lexer.ArrayEnd, nil)
+			badPosition := lexer.Position{Offset: offset, Line: 1, Column: offset + 1}
+			add(tt.badKind, tt.badValue)
+			eofPosition := lexer.Position{Offset: offset, Line: 1, Column: offset + 1}
+			tokens = append(tokens, lexer.Token{Kind: lexer.EOF, Start: eofPosition, End: eofPosition})
+
+			p := New(tokens)
+			program, firstErr := p.Parse()
+			if program != nil {
+				t.Fatalf("Parse() returned partial Program %#v, want nil", program)
+			}
+			syntaxErr, ok := firstErr.(*SyntaxError)
+			if !ok {
+				t.Fatalf("Parse() error = %T (%v), want *SyntaxError", firstErr, firstErr)
+			}
+			if syntaxErr.Message != tt.wantMessage {
+				t.Errorf("error message = %q, want %q", syntaxErr.Message, tt.wantMessage)
+			}
+			if syntaxErr.Position != badPosition {
+				t.Errorf("error position = %+v, want offending token position %+v", syntaxErr.Position, badPosition)
+			}
+			if p.pos != tt.wantCursor || p.depth != 0 {
+				t.Fatalf("state after failure = cursor %d depth %d, want %d/0", p.pos, p.depth, tt.wantCursor)
+			}
+
+			repeatedProgram, repeatedErr := p.Parse()
+			if repeatedProgram != nil || repeatedErr != firstErr {
+				t.Errorf("repeated Parse() = (%#v, %v), want nil Program and identical cached error %p",
+					repeatedProgram, repeatedErr, firstErr)
+			}
+			if p.pos != tt.wantCursor || p.depth != 0 {
+				t.Errorf("state after cached failure = cursor %d depth %d, want %d/0",
+					p.pos, p.depth, tt.wantCursor)
+			}
+		})
+	}
+}
