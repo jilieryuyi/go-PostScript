@@ -5500,3 +5500,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Retry local clone; DNS resolution for github.com still fails.
 - [ ] Restore runner allocation or local source access; run full validation and collect Lexer/Parser profiles.
 - Status: infrastructure checkpoint; no source/test edits, no passing-test or coverage claims.
+
+
+### 2026-12-20 — Increment 1203: hosted Runner allocation diagnosis
+- [x] Archive `docs/plans/2026-12-20-hosted-runner-allocation-diagnosis-increment-1203.md`.
+- [x] Verify Go CI #3299 is Pending with zero jobs/artifacts; workflow has not reached its first step.
+- [x] Verify canonical workflow uses hosted `ubuntu-24.04`, first-step runner diagnostics, and `cancel-in-progress: false`.
+- [x] Verify focused coverage workflow is manual-dispatch only; current GitHub connection exposes no workflow-dispatch action.
+- [ ] Manually dispatch a workflow from GitHub Actions or restore runner/local execution; collect real tests and coverage profiles.
+- Status: no source/test changes; no test-pass or coverage claim. Do not create speculative commits just to enqueue another run.
