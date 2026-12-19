@@ -21,4 +21,4 @@ Prove that malformed token streams are rejected by the side-effect-free Parser p
 - [x] Add `TestParserConcurrentParseSuppressesResolverOnPreflightFailure` beside the existing Parser concurrency tests in `parser/parser_test.go`; no new test file.
 - [x] Review the exact unterminated-array diagnostic against `parseComposite`; assert cached error identity, zero Resolver calls, nil Program, and unchanged original cursor/depth.
 - [ ] Run gofmt, focused parser tests, full tests, race, and vet when an execution runner is available; do not claim unexecuted checks.
-- [x] Query GitHub Actions for test commit `500c3c63c17e9e7fa4c6772b489b79a47ae4e86a`; no workflow run is currently returned for the push event.
+- [x] Inspect GitHub Actions for test commit `500c3c63c17e9e7fa4c6772b489b79a47ae4e86a`: Go CI #3117 (`50516733333`) is pending with zero jobs allocated; Runner Diagnostic #2731 (`50516733384`) has one validation job queued. No steps/logs are available yet.
