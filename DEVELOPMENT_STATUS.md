@@ -5592,3 +5592,12 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - Push-triggered Actions lookup for this commit returned no workflow runs. CI is unavailable/unconfirmed, not passing.
 - Plan archive: `docs/plans/2026-12-20-vm-operand-stack-at-readonly-increment-1180.md`.
 - Status: implementation complete; runtime/CI validation pending.
+
+## Increment 1181 — OperandStack.At negative-index boundary
+- Added `At(-1)` underflow coverage to the existing consolidated `vm/vm_test.go` test.
+- Verified the test checks that rejected access leaves the top item unchanged.
+- Code commit: `d69c5a282dc0ea3bc8e020163ca65e160a7d17f0`.
+- Local formatting and tests have not been run; no test pass is claimed.
+- Push-triggered Actions and combined status lookup returned no run/status entries for the code commit. CI remains unconfirmed.
+- Plan: `docs/plans/2026-12-20-operand-stack-at-negative-index-increment-1181.md`.
+- Status: implementation complete; runtime/CI validation pending.
