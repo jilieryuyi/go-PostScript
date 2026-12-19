@@ -36843,4 +36843,49 @@ func TestBinaryObjectNodeDepthCounterOverflow(t *testing.T) {
 			t.Fatalf("binaryObjectNode() error = %#v, want malformed child metadata before depth overflow", err)
 		}
 	})
+
+	t.Run("all malformed child references precede overflow", func(t *testing.T) {
+		cases := []struct {
+			name        string
+			object      lexer.BinaryObject
+			wantMessage string
+		}{
+			{
+				name:        "invalid payload type",
+				object:      lexer.BinaryObject{Type: 9, Value: "not an array reference"},
+				wantMessage: "invalid binary array reference",
+			},
+			{
+				name:        "negative length",
+				object:      lexer.BinaryObject{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: -1}},
+				wantMessage: "binary array reference has negative offset or length",
+			},
+			{
+				name:        "length metadata mismatch",
+				object:      lexer.BinaryObject{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+				wantMessage: "binary array reference length metadata does not match payload",
+			},
+			{
+				name:        "end-exclusive range outside sequence",
+				object:      lexer.BinaryObject{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
+				wantMessage: "binary array reference is outside sequence",
+			},
+		}
+		for _, tc := range cases {
+			t.Run(tc.name, func(t *testing.T) {
+				seq := &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{
+					{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+					tc.object,
+				}}
+				_, err := binaryObjectNode(seq, 0, nil, maxInt, position, position, maxInt)
+				syntaxErr, ok := err.(*SyntaxError)
+				if !ok || syntaxErr.Message != tc.wantMessage {
+					t.Fatalf("binaryObjectNode() error = %#v, want %q before depth overflow", err, tc.wantMessage)
+				}
+				if syntaxErr.Position != position {
+					t.Errorf("error position = %+v, want %+v", syntaxErr.Position, position)
+				}
+			})
+		}
+	})
 }
