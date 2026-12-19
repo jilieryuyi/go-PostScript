@@ -30464,3 +30464,70 @@ func TestDictionaryBOSOperandsResolveInSourceOrder(t *testing.T) {
 		t.Errorf("trailing sibling = %#v, want /after", program.Nodes[1])
 	}
 }
+
+// TestDictionaryLateMalformedBOSRollsBackAndCachesResolverSideEffects verifies
+// a valid earlier dictionary BOS operand may resolve before a later malformed
+// BOS aborts the dictionary, while repeated Parse calls reuse the cached error.
+func TestDictionaryLateMalformedBOSRollsBackAndCachesResolverSideEffects(t *testing.T) {
+	dictionaryPos := lexer.Position{Offset: 0, Line: 1, Column: 1}
+	firstBOSPos := lexer.Position{Offset: 3, Line: 1, Column: 4}
+	failingBOSPos := lexer.Position{Offset: 15, Line: 2, Column: 1}
+	endPos := lexer.Position{Offset: 27, Line: 3, Column: 1}
+	const systemNameIndex uint32 = 8941
+	firstSequence := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{{
+			Type: 3, Length: ^uint16(0), Executable: true,
+			Value: lexer.EncodedSystemName{Index: systemNameIndex},
+		}},
+	}
+	malformedSequence := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{{Type: 99}},
+	}
+	var calls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		calls = append(calls, index)
+		return "resolved-before-failure", true
+	})
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.DictionaryStart, Start: dictionaryPos, End: firstBOSPos},
+		{Kind: lexer.BinaryObjectSequence, Value: firstSequence, Start: firstBOSPos, End: failingBOSPos},
+		{Kind: lexer.BinaryObjectSequence, Value: malformedSequence, Start: failingBOSPos, End: endPos},
+		{Kind: lexer.DictionaryEnd, Start: endPos, End: endPos},
+		{Kind: lexer.EOF, Start: endPos, End: endPos},
+	}, resolver)
+
+	program, firstErr := p.Parse()
+	if program != nil {
+		t.Fatalf("first Parse() program = %#v, want nil after malformed later dictionary operand", program)
+	}
+	syntaxErr, ok := firstErr.(*SyntaxError)
+	if !ok || syntaxErr.Message != "unsupported binary object type 99" ||
+		syntaxErr.Position != failingBOSPos {
+		t.Fatalf("first Parse() error = %#v, want unsupported type 99 at %+v", firstErr, failingBOSPos)
+	}
+	if !reflect.DeepEqual(calls, []uint32{systemNameIndex}) {
+		t.Fatalf("Resolver calls after failure = %v, want only earlier operand call [%d]", calls, systemNameIndex)
+	}
+	if p.pos != 0 || p.depth != 0 {
+		t.Fatalf("parser state after dictionary rollback = pos %d depth %d, want 0/0", p.pos, p.depth)
+	}
+	if current, ok := p.current(); !ok || current.Kind != lexer.DictionaryStart {
+		t.Fatalf("current token after rollback = %#v, ok=%v; want DictionaryStart", current, ok)
+	}
+
+	repeatedProgram, repeatedErr := p.Parse()
+	if repeatedProgram != nil {
+		t.Fatalf("repeated Parse() program = %#v, want cached nil result", repeatedProgram)
+	}
+	if repeatedErr != firstErr {
+		t.Fatalf("repeated Parse() error = %p, first error = %p; want identical cached error", repeatedErr, firstErr)
+	}
+	if !reflect.DeepEqual(calls, []uint32{systemNameIndex}) {
+		t.Fatalf("Resolver calls after repeated Parse() = %v, want unchanged [%d]", calls, systemNameIndex)
+	}
+	if p.pos != 0 || p.depth != 0 {
+		t.Fatalf("parser state after cached failure = pos %d depth %d, want unchanged 0/0", p.pos, p.depth)
+	}
+}
