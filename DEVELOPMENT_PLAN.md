@@ -2587,3 +2587,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 ### Increment 816 — CI diagnostics
 - Go CI #2660 and Runner Diagnostic #2274 failed; both job step lists were empty and log downloads returned `BlobNotFound`. Root cause unavailable; continue development.
+
+
+### Increment 817 — decimal exponent token boundaries and source spans
+- [x] Archived the plan before implementation at `docs/plans/2026-12-19-lexer-decimal-exponent-token-spans-increment-817.md`.
+- [x] Added `TestLexDecimalExponentTokenSpansAcrossSeparators` to existing `lexer/lexer_test.go`; no new test file.
+- [x] Covers exponent-form Real tokens after a CRLF-terminated comment, a tab, and LF; asserts original spelling, exact float64 values, byte offsets, line/column spans, and EOF.
+- [ ] gofmt, focused Lexer tests, `go test ./...`, race, vet, and coverage not executed; this session has GitHub access but no checked-out source/runtime. No pass claimed.
+- [x] Checked push workflow runs for test commit `31f5645`; no runs were returned. No CI failure is inferred; runtime validation remains pending.
+- Implementation complete; runtime validation pending.
+
