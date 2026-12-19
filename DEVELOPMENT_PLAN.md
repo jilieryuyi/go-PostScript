@@ -2422,8 +2422,8 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 ### Increment 801 — Shared []any subgraphs referenced by multiple BOS sequences
 - [x] Archive plan at `docs/plans/2026-12-19-parser-shared-any-subgraph-multi-bos-increment-801.md` before implementation.
-- [ ] Add a focused shared-subgraph regression to existing `parser/parser_test.go`; no new test file.
-- [ ] Verify both BOS paths reuse one cloned child slice, BOS back-references and child self-cycle close correctly, and clone calls remain isolated.
-- [ ] Run gofmt, focused test, `go test ./parser`, `go test ./...`, race, and vet when source checkout is available; do not claim unexecuted checks passed.
-- [ ] Record CI outcome and update status.
-- Implementation and runtime validation pending.
+- [x] Add a focused shared-subgraph regression to existing `parser/parser_test.go`; no new test file.
+- [x] Verify both BOS paths reuse one cloned child slice, BOS back-references and child self-cycle close correctly, and clone calls remain isolated.
+- [ ] Run gofmt, focused test, `go test ./parser`, `go test ./...`, race, and vet; not executed because source is not checked out in the local runtime.
+- [x] Record CI outcome; no push workflow run was returned for test commit `9744651`.
+- Implementation complete; runtime validation pending.
