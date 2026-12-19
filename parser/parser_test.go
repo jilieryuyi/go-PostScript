@@ -15186,19 +15186,18 @@ func FuzzBinaryObjectNodeMixedSharedDAGCycleParity(f *testing.F) {
 				t.Fatalf("%s path = %#v, want caller-owned marks unchanged", label, path)
 			}
 		}
-		assertCycle := func(t *testing.T, node Node, label string) {
-			t.Helper()
-			if node.Kind != ArrayNode || len(node.Children) != 1 ||
-				node.Children[0].Kind != ArrayNode || len(node.Children[0].Children) != 0 {
-				t.Fatalf("%s = %#v, want one finite cycle-closing empty array", label, node)
-			}
-		}
 		assertBranch := func(t *testing.T, node Node, scalar int64, label string) {
 			t.Helper()
 			if node.Kind != ArrayNode || len(node.Children) != 2 {
 				t.Fatalf("%s = %#v, want shared node and scalar sibling", label, node)
 			}
-			assertCycle(t, node.Children[0], label+" shared descendant")
+			shared := node.Children[0]
+			if shared.Kind != ArrayNode || len(shared.Children) != 1 ||
+				shared.Children[0].Kind != ArrayNode || len(shared.Children[0].Children) != 1 ||
+				shared.Children[0].Children[0].Kind != ArrayNode ||
+				len(shared.Children[0].Children[0].Children) != 0 {
+				t.Fatalf("%s shared descendant = %#v, want finite shared -> back-edge -> cycle-closure chain", label, shared)
+			}
 			leaf := node.Children[1]
 			if leaf.Kind != AtomNode || leaf.Token.Kind != lexer.Integer || leaf.Token.Value != scalar ||
 				leaf.Token.Start != start || leaf.Token.End != end {
