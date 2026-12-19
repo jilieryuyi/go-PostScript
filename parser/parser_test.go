@@ -31925,3 +31925,58 @@ func TestParseBinaryObjectSequenceSharedSubgraphDepthUsesEveryPath(t *testing.T)
 		}
 	})
 }
+
+
+func TestParseBinaryObjectSequenceExpansionBudgetStopsSharedDAG(t *testing.T) {
+	const levels = 21
+	objects := make([]lexer.BinaryObject, 1+2*levels+2)
+	objects[0] = lexer.BinaryObject{
+		Type: 9, Length: 2,
+		Value: lexer.BinaryArrayReference{Offset: 1, Length: 2},
+	}
+	for level := 0; level < levels; level++ {
+		base := 1 + 2*level
+		childBase := base + 2
+		objects[base] = lexer.BinaryObject{
+			Type: 9, Length: 2,
+			Value: lexer.BinaryArrayReference{Offset: childBase, Length: 2},
+		}
+		objects[base+1] = lexer.BinaryObject{
+			Type: 9, Length: 2,
+			Value: lexer.BinaryArrayReference{Offset: childBase, Length: 2},
+		}
+	}
+	leafBase := 1 + 2*levels
+	objects[leafBase] = lexer.BinaryObject{
+		Type: 3, Length: ^uint16(0),
+		Value: lexer.EncodedSystemName{Index: 71},
+	}
+	objects[leafBase+1] = lexer.BinaryObject{
+		Type: 3, Length: ^uint16(0),
+		Value: lexer.EncodedSystemName{Index: 72},
+	}
+	seq := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: objects}
+	position := lexer.Position{Offset: 70, Line: 7, Column: 1}
+	resolverCalls := 0
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: seq, Start: position, End: position},
+		{Kind: lexer.EOF, Start: position, End: position},
+	}, lexer.SystemNameResolverFunc(func(uint32) (string, bool) {
+		resolverCalls++
+		return "resolved", true
+	}))
+	program, err := p.Parse()
+	if program != nil {
+		t.Fatalf("Parse() program = %#v, want nil after expansion budget", program)
+	}
+	syntaxErr, ok := err.(*SyntaxError)
+	if !ok || syntaxErr.Message != "binary object materialization node limit exceeded" || syntaxErr.Position != position {
+		t.Fatalf("Parse() error = %#v, want materialization-budget SyntaxError at %+v", err, position)
+	}
+	if resolverCalls != 0 {
+		t.Errorf("Resolver calls = %d, want 0 before budget preflight completes", resolverCalls)
+	}
+	if p.pos != 0 || p.depth != 0 {
+		t.Errorf("parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
+	}
+}
