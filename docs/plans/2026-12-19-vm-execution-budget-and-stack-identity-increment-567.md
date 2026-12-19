@@ -8,4 +8,4 @@
 - [x] Verify the interpreter can be reused after the rejected stack replacement.
 - [x] Keep tests grouped in `vm/vm_test.go`.
 - [ ] Run `gofmt`, `go test ./vm`, and `go test ./...`; unavailable through the current GitHub connection, no pass claimed.
-- [ ] Record CI outcome for the test commit.
+- [x] Record CI outcome: Go CI `50428558844` and Runner Diagnostic `50428558864` failed; both job records expose `steps=null` and `logs_url=null`, so no test output or actionable failure cause is available.
