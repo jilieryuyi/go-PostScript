@@ -2093,8 +2093,12 @@ func unaryNumericOperator(c *ExecutionContext, operator string) error {
 	case "log":
 		if n <= 0 { return fmt.Errorf("vm: log domain error") }
 		result = math.Log10(n)
-	case "sin": result = math.Sin(n * math.Pi / 180)
-	case "cos": result = math.Cos(n * math.Pi / 180)
+	case "sin":
+		degrees := math.Remainder(n, 360)
+		result = math.Sin(degrees * math.Pi / 180)
+	case "cos":
+		degrees := math.Remainder(n, 360)
+		result = math.Cos(degrees * math.Pi / 180)
 	default: return fmt.Errorf("vm: unsupported unary numeric operator %q", operator)
 	}
 	if math.IsNaN(result) || math.IsInf(result, 0) {
