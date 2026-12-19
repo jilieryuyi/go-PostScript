@@ -12,7 +12,7 @@ Verify the observable boundary when an early BOS system-name resolver call succe
 - [x] Extend the existing late-record rollback test in `lexer/lexer_test.go`; do not create a new test file.
 - [x] Add a valid Type 3 system-name record followed by an invalid boolean record.
 - [x] Assert the resolver is called once before the later-record error, the error points to the BOS introducer, and the lexer cursor remains at the payload boundary with all payload bytes intact.
-- [ ] Update cumulative development plan, status, and development log.
+- [x] Update cumulative development plan, status, and development log.
 - [ ] Run formatting and tests if a repository execution environment is available; report honestly.
 
 ## Acceptance
