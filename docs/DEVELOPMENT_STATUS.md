@@ -8673,3 +8673,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Static audit of ASCII85 covers delimiters, whitespace, alphabet, `z` shorthand, overflow, and partial tuples; no concrete defect established.
 - Go CI `50546517568` remains Queued; job `155965810905` has no started steps/logs/artifacts. Runner Diagnostic `50544561171` also remains Queued.
 - No test or coverage pass is claimed. Runtime validation and both 100.0% coverage gates remain unverified.
+
+## Increment 1178 — Parser composite/BOS audit
+- Static audit of ASCII composites and dictionaries covered delimiter matching, EOF truncation, nesting limits, and rollback behavior.
+- BOS audit covered root counts, reachable object records, range arithmetic, cyclic/shared references, depth limits, materialization budget, and transactional failure handling.
+- Existing consolidated Parser tests already cover these boundaries; no concrete defect was established from source inspection.
+- Go CI `50546517568` remains Queued (job `155965810905` unstarted); old run `50545815023` Pending; Runner Diagnostic `50544561171` Queued. No logs or artifacts; runtime tests and 100.0% coverage remain unverified.
