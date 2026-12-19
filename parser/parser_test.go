@@ -25156,3 +25156,156 @@ func FuzzParserOverlappingBOSObjectViewsPreserveCrossCycles(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserZeroLengthBOSViewBridgesTransitiveCycle verifies that a
+// zero-length BOS object-table view with spare capacity can connect two
+// otherwise disjoint views into one transitive cloned region.
+func FuzzParserZeroLengthBOSViewBridgesTransitiveCycle(f *testing.F) {
+	for i := byte(0); i < 6; i++ {
+		f.Add([]byte{i, i + 1, i + 2, i + 3, i + 4, i + 5})
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 24 {
+			input = input[:24]
+		}
+		byteAt := func(i int) byte {
+			if len(input) == 0 {
+				return 0
+			}
+			return input[i%len(input)]
+		}
+
+		backing := make([]lexer.BinaryObject, 6)
+		a := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[0:1:3]}
+		bridge := &lexer.BinaryObjectSequence{TopLevelCount: 0, Objects: backing[2:2:5]}
+		c := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[4:5:6]}
+		payload := []byte{byteAt(0), byteAt(1), byteAt(2), byteAt(3), byteAt(4), byteAt(5)}
+		byteA := payload[0:3:6]
+		byteB := payload[2:5:6]
+		shared := []any{a, bridge, c, byteA}
+
+		// A covers [0,3), bridge covers [2,5), and C covers [4,6).
+		// The empty middle view is the only link between A and C.
+		backing[0] = lexer.BinaryObject{Type: 1, Value: bridge}
+		backing[1] = lexer.BinaryObject{Type: 1, Value: int64(byteAt(6))}
+		backing[2] = lexer.BinaryObject{Type: 1, Value: c}
+		backing[3] = lexer.BinaryObject{Type: 5, Value: shared}
+		backing[4] = lexer.BinaryObject{Type: 1, Value: a}
+		backing[5] = lexer.BinaryObject{Type: 5, Value: byteB}
+
+		roots := []lexer.Token{
+			{Kind: lexer.Null, Value: a},
+			{Kind: lexer.Boolean, Value: bridge},
+			{Kind: lexer.Integer, Value: c},
+		}
+		permutations := [6][3]int{
+			{0, 1, 2}, {0, 2, 1}, {1, 0, 2},
+			{1, 2, 0}, {2, 0, 1}, {2, 1, 0},
+		}
+		order := permutations[int(byteAt(7))%len(permutations)]
+		tokens := []lexer.Token{roots[order[0]], roots[order[1]], roots[order[2]]}
+
+		type snapshot struct {
+			a, bridge, c *lexer.BinaryObjectSequence
+			shared       []any
+			byteA, byteB []byte
+		}
+		verify := func(label string, p *Parser) snapshot {
+			t.Helper()
+			var got snapshot
+			for _, token := range p.tokens {
+				switch token.Kind {
+				case lexer.Null:
+					got.a, _ = token.Value.(*lexer.BinaryObjectSequence)
+				case lexer.Boolean:
+					got.bridge, _ = token.Value.(*lexer.BinaryObjectSequence)
+				case lexer.Integer:
+					got.c, _ = token.Value.(*lexer.BinaryObjectSequence)
+				}
+			}
+			if got.a == nil || got.bridge == nil || got.c == nil {
+				t.Fatalf("%s: missing one of the cloned BOS roots", label)
+			}
+			if got.a == a || got.bridge == bridge || got.c == c {
+				t.Fatalf("%s: cloned BOS root aliases caller-owned sequence", label)
+			}
+			if len(got.bridge.Objects) != 0 || cap(got.bridge.Objects) != 3 {
+				t.Fatalf("%s: bridge len/cap = %d/%d, want 0/3",
+					label, len(got.bridge.Objects), cap(got.bridge.Objects))
+			}
+			fullA := got.a.Objects[:cap(got.a.Objects)]
+			fullBridge := got.bridge.Objects[:cap(got.bridge.Objects)]
+			fullC := got.c.Objects[:cap(got.c.Objects)]
+			if len(fullA) != 3 || len(fullBridge) != 3 || len(fullC) != 2 {
+				t.Fatalf("%s: unexpected capacity-tail lengths %d/%d/%d",
+					label, len(fullA), len(fullBridge), len(fullC))
+			}
+			if &fullA[2] != &fullBridge[0] || &fullBridge[2] != &fullC[0] {
+				t.Fatalf("%s: zero-length bridge did not preserve transitive shared backing", label)
+			}
+			if fullA[0].Value != got.bridge ||
+				fullBridge[0].Value != got.c ||
+				fullC[0].Value != got.a {
+				t.Fatalf("%s: A→bridge→C→A cycle was not preserved", label)
+			}
+			var ok bool
+			got.shared, ok = fullBridge[1].Value.([]any)
+			if !ok || len(got.shared) != 4 ||
+				got.shared[0] != got.a || got.shared[1] != got.bridge ||
+				got.shared[2] != got.c {
+				t.Fatalf("%s: shared payload graph = %#v", label, fullBridge[1].Value)
+			}
+			got.byteA, ok = got.shared[3].([]byte)
+			if !ok || len(got.byteA) != 3 || cap(got.byteA) != 6 {
+				t.Fatalf("%s: first byte view = %#v", label, got.shared[3])
+			}
+			got.byteB, ok = fullC[1].Value.([]byte)
+			if !ok || len(got.byteB) != 3 || cap(got.byteB) != 4 ||
+				&got.byteA[2] != &got.byteB[0] {
+				t.Fatalf("%s: overlapping byte views lost their shared region", label)
+			}
+			if got.byteA[0] != payload[0] || got.byteB[0] != payload[2] {
+				t.Fatalf("%s: byte payload contents changed", label)
+			}
+			return got
+		}
+
+		first := verify("first Parser", New(tokens))
+		second := verify("second Parser", New(tokens))
+		if first.a == second.a || first.bridge == second.bridge || first.c == second.c ||
+			&first.bridge.Objects[:cap(first.bridge.Objects)][0] ==
+				&second.bridge.Objects[:cap(second.bridge.Objects)][0] ||
+			reflect.ValueOf(first.shared).Pointer() == reflect.ValueOf(second.shared).Pointer() ||
+			&first.byteA[0] == &second.byteA[0] {
+			t.Fatal("separate Parser snapshots share cloned graph storage")
+		}
+
+		firstBridge := first.bridge.Objects[:cap(first.bridge.Objects)]
+		firstA := first.a.Objects[:cap(first.a.Objects)]
+		firstC := first.c.Objects[:cap(first.c.Objects)]
+		firstBridge[0] = lexer.BinaryObject{Type: 9, Value: "bridge-to-A"}
+		if firstA[2].Value != "bridge-to-A" {
+			t.Fatal("mutation through empty bridge did not reach the left view")
+		}
+		firstBridge[2] = lexer.BinaryObject{Type: 8, Value: "bridge-to-C"}
+		if firstC[0].Value != "bridge-to-C" {
+			t.Fatal("mutation through empty bridge did not reach the right view")
+		}
+		if backing[2].Value != c || backing[4].Value != a ||
+			second.bridge.Objects[:cap(second.bridge.Objects)][0].Value != second.c ||
+			second.bridge.Objects[:cap(second.bridge.Objects)][2].Value != second.a {
+			t.Fatal("bridge mutation leaked to source or another Parser")
+		}
+
+		first.byteA[2] ^= 0xff
+		if first.byteB[0] != first.byteA[2] || second.byteA[2] != payload[2] ||
+			payload[2] != byteB[0] {
+			t.Fatal("overlapping byte mutation leaked across snapshots or lost aliasing")
+		}
+		first.shared[0] = nil
+		if second.shared[0] != second.a || shared[0] != a {
+			t.Fatal("shared []any mutation leaked across snapshots")
+		}
+	})
+}
