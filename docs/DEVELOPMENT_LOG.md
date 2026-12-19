@@ -7151,3 +7151,10 @@ Local gofmt and Go tests were not executed because this GitHub editing connectio
 Archived the Increment 918 plan before implementation. Added `TestParseBinaryObjectSequenceSharedCyclicSubgraphAcrossRoots` to the existing `parser/parser_test.go`. The BOS sequence has two top-level roots pointing to one shared array. That array contains a self-referential array and an encoded system-name record. The test checks that Parse creates an independent finite AST expansion for each root, resolves the encoded name once per materialized copy (two calls total), preserves the resolved executable-name atom in both trees, and finishes with parser state pos 2/depth 0. No production code or additional test file was added.
 
 Runner Diagnostic run #2422 failed; its only job reported `steps=null` and no logs URL, so the cause cannot be determined from the available run metadata. CI failure does not block development. Local gofmt and Go tests were not executed because this connection does not provide a local Go runtime; no test-pass or coverage claim is made.
+
+
+## 2026-12-19 — Increment 919: BOS multiple cycles and unresolved resolver names
+
+Archived the Increment 919 plan before implementation. Added `TestParseBinaryObjectSequenceSharedMultipleCyclesPreservesResolverMisses` to the existing `parser/parser_test.go`. Two BOS roots point to one shared array containing two distinct self-referential arrays, a Type 3 encoded literal name, and a Type 6 encoded immediately-evaluated name. The test asserts both cycle closures remain finite in both roots, resolver misses preserve the encoded indices and name attributes, resolver calls occur in object order for each root (`[101, 102, 101, 102]`), and parser state ends at pos 2/depth 0. No production code or extra test file was added.
+
+Go CI run #2809 and Runner Diagnostic run #2423 both failed; each job returned `steps=null` and no logs URL, so the cause is unknown. CI failure does not block the next increment. Local gofmt and Go tests were not executed because this connection does not expose a local Go runtime; no test-pass or coverage claim is made.
