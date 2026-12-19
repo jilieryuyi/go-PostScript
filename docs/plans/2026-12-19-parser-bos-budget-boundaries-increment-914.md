@@ -19,7 +19,7 @@ Make the BOS materialization budget contract precise and prevent validation-only
 - [x] Exact budget boundary succeeds on the 1,048,576th node; the next node fails without changing the counter.
 - [x] Each orphan atomic record is validated with an independent validation-only counter, leaving the shared reachable-tree budget for AST expansion.
 - [x] The shared reachable-tree preflight counter remains shared across roots; resolver-free validation and the final materialization counter remain separate.
-- [ ] Runtime validation and CI outcome recorded honestly.
+- [x] Runtime validation and CI outcome recorded honestly: local Go tools unavailable; Go CI `50482299982` and Runner Diagnostic `50482300055` failed with `steps=null`, so no test output is available.
 
 ## Completion
 - Implementation: isolated orphan atomic validation counters from the reachable AST-expansion budget.
