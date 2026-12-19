@@ -12,8 +12,8 @@
 - [x] Available GitHub integration exposes no workflow-run cancellation or workflow-dispatch action; do not claim the backlog was cleared or dispatch a workflow by guessing.
 
 ## Plan
-- [ ] Preserve the manual-only Runner Diagnostic trigger and automatic canonical Go CI.
-- [ ] Avoid pushing no-op source changes merely to create additional CI runs while the current run is pending.
+- [x] Re-verified Runner Diagnostic remains manual-only and canonical Go CI remains automatic.
+- [x] No no-op source change was pushed; the current pending run is being preserved for validation.
 - [ ] Recheck current-main run/job status before making further coverage changes.
 - [ ] Once a runner starts, inspect test, race, fuzz, vet, and coverage logs/artifacts; fix only failures reproduced on current main.
 - [ ] Confirm Lexer and Parser 100.0% coverage from current-main artifacts.
