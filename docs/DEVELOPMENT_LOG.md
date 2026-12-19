@@ -5045,3 +5045,4 @@
 - Inspection confirmed mutation methods enforce ReadWrite access before mutation and operatorPut consumes operands only after success. No production change or new test file.
 - Local gofmt and Go tests have not been executed; no passing result is claimed.
 - Plan: docs/plans/2026-12-19-interpreter-put-readonly-atomicity-increment-523.md.
+- Increment 523 CI: Go CI Run 50416344310 and Runner Diagnostic Run 50416344220 both failed. Job step details were unavailable (steps=null); root cause unknown. CI failure does not block the next increment.
