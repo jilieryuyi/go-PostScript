@@ -1289,3 +1289,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Reused `parser/parser_test.go`; no production changes or additional test files.
 - [ ] Local gofmt, focused/full Go tests, race tests, fuzzing, and coverage have not been executed; no pass is claimed.
 - Plan: `docs/plans/2026-12-19-concurrent-parser-cache-increment-664.md`.
+
+- Increment 664 CI: Go CI (2468) and Runner Diagnostic (2082) failed with no available step metadata/logs; cause unconfirmed. Local formatting/tests/race detection were not run.
