@@ -7552,3 +7552,5 @@ Added table-driven cases to the existing `parser/parser_test.go` for missing EOF
 ### Increment 971 — Parser BOS envelope boundaries
 
 Added a table-driven boundary matrix for `validateBinarySequenceMetadata` to the existing `parser/parser_test.go`. It covers the normal 4-byte header at TopLevelCount 255, the extended 8-byte header at 256, undersized envelopes, header-only exact boundaries, and exact/overflow object-record capacity. Production behavior is unchanged and no new test file was created. Go test/coverage evidence is pending; CI #2948 is queued and Runner Diagnostic #2562 is queued. No test-pass claim.
+
+Increment 971 follow-up: Go CI #2948 failed at the formatting check and skipped the normal test step; coverage collection and the 100% statement-coverage gate succeeded, but no test pass is claimed. Corrected the new test struct's field alignment in `parser/parser_test.go` and committed as `058f2687d33d27fb682ea64ad03abaa927b41f56`. Fresh CI pending.
