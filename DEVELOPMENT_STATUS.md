@@ -309,5 +309,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Callback-time metadata replacement is detected; original pointers and dictionary-stack entries are restored.
 - [x] Added grouped regression coverage in vm/vm_test.go, including interpreter reuse.
 - [ ] Local gofmt and Go tests not executed; no pass claimed.
-- [ ] CI outcome pending.
+- [x] CI failure recorded: Go CI `50426152986` and Runner Diagnostic `50426153026` failed without exposed steps/log URLs; no test output or root cause is available.
 - Plan: `docs/plans/2026-12-19-vm-permanent-dictionary-metadata-integrity-increment-554.md`.
