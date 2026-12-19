@@ -4074,5 +4074,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Inspect CI #3155 helper-boundary failure and confirm `isDelimiterOrSpace` intentionally covers PostScript whitespace/delimiters only.
 - [x] Confirm bytes 128–159 are recognized separately by `isBinaryTokenIntroducer`.
 - [x] Archive `docs/plans/2026-12-20-lexer-binary-introducer-delimiter-predicate-increment-1067.md`.
-- [ ] Correct the existing helper test to assert the two predicates independently.
+- [x] Corrected the existing helper test to assert PostScript delimiters and binary-token introducers independently, including range boundaries.
 - [ ] Verify focused/full Lexer tests in CI.
