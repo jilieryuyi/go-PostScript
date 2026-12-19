@@ -1191,3 +1191,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] No production changes and no extra test files.
 - [ ] Local gofmt, focused/full Go tests, race tests, fuzzing, and coverage have not been executed; no pass is claimed.
 - Plan: `docs/plans/2026-12-19-concurrent-parser-cache-increment-664.md`.
+
+- CI runs 2468/2082 failed; job steps/logs unavailable and cause unconfirmed. Local gofmt, focused/full tests, and race tests remain unexecuted.
