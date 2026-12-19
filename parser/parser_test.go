@@ -26961,3 +26961,53 @@ func TestParseDecimalExponentMalformedNamesAndOverflowDiagnostics(t *testing.T) 
 		}
 	})
 }
+
+
+func TestParseNumericTokenClassesInsideCompositeObjects(t *testing.T) {
+	program, err := ParseSource([]byte("[7 1.5 2e2 /3e2 4e] { -5e-1 /-5e-1 } << /n 6e1 7e2 >>"))
+	if err != nil {
+		t.Fatalf("ParseSource() error = %v", err)
+	}
+	if len(program.Nodes) != 3 {
+		t.Fatalf("top-level node count = %d, want 3", len(program.Nodes))
+	}
+
+	assertAtom := func(parent Node, index int, kind lexer.Kind, spelling string, value any, executable bool) {
+		t.Helper()
+		if index >= len(parent.Children) {
+			t.Fatalf("%v child count = %d, missing child %d", parent.Kind, len(parent.Children), index)
+		}
+		node := parent.Children[index]
+		if node.Kind != AtomNode || node.Token.Kind != kind ||
+			node.Token.Text != spelling || node.Token.Value != value ||
+			node.Executable != executable {
+			t.Errorf("child %d = %#v; want AtomNode token %v %q value %#v executable=%t",
+				index, node, kind, spelling, value, executable)
+		}
+	}
+
+	array := program.Nodes[0]
+	if array.Kind != ArrayNode || len(array.Children) != 5 {
+		t.Fatalf("array node = %#v, want five children", array)
+	}
+	assertAtom(array, 0, lexer.Integer, "7", int64(7), false)
+	assertAtom(array, 1, lexer.Real, "1.5", float64(1.5), false)
+	assertAtom(array, 2, lexer.Real, "2e2", float64(200), false)
+	assertAtom(array, 3, lexer.LiteralName, "/3e2", "3e2", false)
+	assertAtom(array, 4, lexer.Name, "4e", "4e", true)
+
+	procedure := program.Nodes[1]
+	if procedure.Kind != ProcedureNode || len(procedure.Children) != 2 {
+		t.Fatalf("procedure node = %#v, want two children", procedure)
+	}
+	assertAtom(procedure, 0, lexer.Real, "-5e-1", float64(-0.5), false)
+	assertAtom(procedure, 1, lexer.LiteralName, "/-5e-1", "-5e-1", false)
+
+	dictionary := program.Nodes[2]
+	if dictionary.Kind != DictionaryNode || len(dictionary.Children) != 3 {
+		t.Fatalf("dictionary node = %#v, want three children", dictionary)
+	}
+	assertAtom(dictionary, 0, lexer.LiteralName, "/n", "n", false)
+	assertAtom(dictionary, 1, lexer.Real, "6e1", float64(60), false)
+	assertAtom(dictionary, 2, lexer.Real, "7e2", float64(700), false)
+}
