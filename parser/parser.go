@@ -501,6 +501,9 @@ func (p *Parser) parse() (*Program, error) {
 			return nil, &SyntaxError{Position: position, Message: "token stream is missing EOF"}
 		}
 		if tok.Kind == lexer.EOF {
+			if err := validateStructuralTokenPayload(tok); err != nil {
+				return nil, &SyntaxError{Position: tok.Start, Message: err.Error()}
+			}
 			p.pos++
 			if p.pos != len(p.tokens) {
 				return nil, &SyntaxError{Position: tok.Start, Message: "tokens found after EOF"}
@@ -522,6 +525,9 @@ func (p *Parser) parseObject() (Node, error) {
 	tok, ok := p.current()
 	if !ok {
 		return Node{}, &SyntaxError{Message: "unexpected end of token stream"}
+	}
+	if err := validateStructuralTokenPayload(tok); err != nil {
+		return Node{}, &SyntaxError{Position: tok.Start, Message: err.Error()}
 	}
 	switch tok.Kind {
 	case lexer.ArrayStart:
@@ -629,6 +635,9 @@ func (p *Parser) parseComposite(kind NodeKind, closing lexer.Kind) (node Node, e
 	if !ok {
 		return Node{}, &SyntaxError{Message: "unexpected end of token stream"}
 	}
+	if err := validateStructuralTokenPayload(open); err != nil {
+		return Node{}, &SyntaxError{Position: open.Start, Message: err.Error()}
+	}
 	expectedOpen := lexer.ArrayStart
 	expectedClosing := lexer.ArrayEnd
 	if kind == ProcedureNode {
@@ -658,7 +667,13 @@ func (p *Parser) parseComposite(kind NodeKind, closing lexer.Kind) (node Node, e
 	node = Node{Kind: kind, Token: open, Executable: kind == ProcedureNode}
 	for {
 		tok, ok := p.current()
-		if !ok || tok.Kind == lexer.EOF {
+		if !ok {
+			return Node{}, &SyntaxError{Position: p.endPosition(), Message: "unterminated composite; expected " + closing.String()}
+		}
+		if err := validateStructuralTokenPayload(tok); err != nil {
+			return Node{}, &SyntaxError{Position: tok.Start, Message: err.Error()}
+		}
+		if tok.Kind == lexer.EOF {
 			return Node{}, &SyntaxError{Position: p.endPosition(), Message: "unterminated composite; expected " + closing.String()}
 		}
 		if tok.Kind == closing {
@@ -684,6 +699,9 @@ func (p *Parser) parseDictionary() (node Node, err error) {
 	if !ok {
 		return Node{}, &SyntaxError{Message: "unexpected end of token stream"}
 	}
+	if err := validateStructuralTokenPayload(open); err != nil {
+		return Node{}, &SyntaxError{Position: open.Start, Message: err.Error()}
+	}
 	if open.Kind != lexer.DictionaryStart {
 		return Node{}, &SyntaxError{Position: open.Start, Message: "unexpected dictionary opening token " + open.Kind.String()}
 	}
@@ -702,7 +720,13 @@ func (p *Parser) parseDictionary() (node Node, err error) {
 	node = Node{Kind: DictionaryNode, Token: open}
 	for {
 		tok, ok := p.current()
-		if !ok || tok.Kind == lexer.EOF {
+		if !ok {
+			return Node{}, &SyntaxError{Position: p.endPosition(), Message: "unterminated dictionary; expected >>"}
+		}
+		if err := validateStructuralTokenPayload(tok); err != nil {
+			return Node{}, &SyntaxError{Position: tok.Start, Message: err.Error()}
+		}
+		if tok.Kind == lexer.EOF {
 			return Node{}, &SyntaxError{Position: p.endPosition(), Message: "unterminated dictionary; expected >>"}
 		}
 		if tok.Kind == lexer.DictionaryEnd {
@@ -903,6 +927,20 @@ func binaryObjectNodeWithResolver(seq *lexer.BinaryObjectSequence, index int, pa
 		executable = !encoded.Literal
 	}
 	return Node{Kind: AtomNode, Token: token, Executable: executable}, nil
+}
+
+// validateStructuralTokenPayload enforces the nil payload representation emitted
+// by the lexer for EOF and composite delimiters.
+func validateStructuralTokenPayload(tok lexer.Token) error {
+	switch tok.Kind {
+	case lexer.EOF, lexer.ArrayStart, lexer.ArrayEnd,
+		lexer.ProcedureStart, lexer.ProcedureEnd,
+		lexer.DictionaryStart, lexer.DictionaryEnd:
+		if tok.Value != nil {
+			return fmt.Errorf("invalid %s token payload: %T", tok.Kind, tok.Value)
+		}
+	}
+	return nil
 }
 
 // validateAtomPayload enforces the value representation emitted by the lexer.
