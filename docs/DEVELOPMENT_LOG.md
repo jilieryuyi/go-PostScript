@@ -5660,3 +5660,13 @@
 - Plan: `docs/plans/2026-12-19-bos-array-shared-reference-increment-622.md`.
 - Test commit: `3c3b93d437c4f7060b3ab5423724f01b7860ff5b`.
 - [x] CI runs `50437414987` (Go CI) and `50437414953` (Runner Diagnostic) completed with failure; both Jobs API responses had `steps=null` and `logs_url=null`, so no actionable diagnostics were available. Local gofmt/tests were not executed; no test-pass claim is made.
+
+
+## 2026-12-19 — Lexer BOS payload CRLF boundary accounting increment 636
+- [x] Added `TestLexBinaryObjectSequenceCRLFBoundaryPositions` to the existing `lexer/lexer_test.go`; no additional test file and no production-code changes.
+- [x] Covered CRLF split exactly at the BOS payload boundary and CRLF contained entirely inside opaque payload bytes, across all four BOS encodings.
+- [x] Verified BOS token end positions, subsequent integer token start/end positions, and stable EOF positions.
+- [ ] Local gofmt, focused Lexer tests, `go test ./...`, and coverage profiles were not executed through this GitHub connection; no passing result or coverage percentage is claimed.
+- [x] CI lookup for test commit `e907386998031ecda08352ce7be29309cd37e358` returned no push workflow runs and no status checks. This does not block subsequent development.
+- Plan archive: `docs/plans/2026-12-19-bos-header-crlf-boundary-increment-636.md`.
+- Test commit: `e907386998031ecda08352ce7be29309cd37e358`.
