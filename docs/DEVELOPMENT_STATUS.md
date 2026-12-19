@@ -6988,3 +6988,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 
 - CI outcome for implementation commit `0feefac712ccb9e39aac112fd5728258ee1136b1`: Go CI failed (run `50458895170`); Runner Diagnostic failed (run `50458895146`). Both job responses omitted step details/logs, so root cause is not established. Development continues independently.
+
+
+## 2026-12-19 — Increment 772: Mixed composite BOS failure rollback fuzzing
+
+- [x] Added `FuzzParserMixedCompositeBOSErrorRollback` in the existing `parser/parser_test.go`.
+- [x] Generated two to six nested composite wrappers cycling through Array, Procedure, and Dictionary, ensuring heterogeneous nesting in every case.
+- [x] Varied failing BOS record index, negative/beyond-end offset, and optional valid scalar prefixes.
+- [x] Verified nil partial Program, exact BOS diagnostic position, cursor rollback to the outermost composite opener, depth restoration, and cached error identity.
+- [x] No production code changes and no new test file.
+- [ ] Local gofmt, focused fuzz, package/full tests, race, and vet not executed; no pass claimed.
+- [ ] CI for commit `d8e08bd12226c8babd890b9df8572771df4c062f` pending.
+- Plan: `docs/plans/2026-12-19-parser-mixed-composite-bos-failure-rollback-increment-772.md`.
