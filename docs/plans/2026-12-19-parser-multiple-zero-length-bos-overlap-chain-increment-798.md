@@ -12,8 +12,8 @@
 ## Checklist
 
 - [x] Archive this plan before implementation.
-- [ ] Add the grouped parser fuzz regression in `parser/parser_test.go`.
-- [ ] Review the test and expected slice geometry against the clone-region algorithm.
-- [ ] Run formatting and Go validation when a runnable environment is available.
-- [ ] Record CI outcome and update `DEVELOPMENT_PLAN.md` and `DEVELOPMENT_STATUS.md`.
-- [ ] Mark implementation complete only after the test is committed; leave runtime validation pending if not executed.
+- [x] Add the grouped parser fuzz regression in `parser/parser_test.go`.
+- [x] Review the test and expected slice geometry against the clone-region algorithm.
+- [ ] Run formatting and Go validation; not executed, runtime validation remains pending.
+- [x] Record CI lookup and update `DEVELOPMENT_PLAN.md` and `DEVELOPMENT_STATUS.md`; no push workflow run was returned.
+- [x] Mark implementation complete after the test commit; runtime validation remains pending.
