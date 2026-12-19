@@ -1381,3 +1381,13 @@
 - Verified the corrected Lexer fixture and Parser shared-BOS nested composite literal are present in current main. The old diagnostic also reports numerous Object/VM failures, but these are not attributed to current main without a fresh run.
 - No new source changes were made because no new current-main defect was established. Tests remain grouped in the existing module test files.
 - Current test compilation, full-suite behavior and Lexer/Parser coverage remain unverified. No test-pass or 100.0% coverage claim.
+
+
+## 2026-12-20 — Increment 1207: current-source CI allocation and module test-layout audit
+
+- Plan: `docs/plans/2026-12-20-current-source-ci-and-test-layout-audit-increment-1207.md`.
+- Current main HEAD is `5b57758b165abef9e9abe7ddc35f451ca0e66cac`. The only Go CI run for source SHA `8a9175c6f479dbc7e942141ac57b1963eddcae8e` is #3301 (`50551556109`), still Pending with zero jobs and no artifacts.
+- Compared main against the CI target: the 12 intervening commits are documentation/planning records only; no Go source or workflow changed, so the target remains the current Go-source snapshot.
+- Verified the Lexer module has only `lexer/lexer_test.go` and Parser only `parser/parser_test.go`; test files remain grouped by module. `go.mod` and CI both specify Go 1.22.
+- Queue snapshot showed 56 queued runs and none in progress. The connected GitHub actions do not expose workflow dispatch; no dispatch was claimed.
+- No source edits were made because fresh current-source execution remains unavailable and no new reproducible defect was established. Full tests and 100.0% coverage remain unverified.
