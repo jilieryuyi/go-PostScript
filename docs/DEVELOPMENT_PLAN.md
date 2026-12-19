@@ -6464,3 +6464,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - CI #2507 had already stopped reporting the earlier BOS wrapper, reference-length, late-malformed-reference and mixed-offset fixture failures; it did report this stale local and remaining Lexer failures.
 - Commit: `d1701e2`.
 - Plan: `docs/plans/2026-12-19-parser-stale-span-variable-increment-951.md`.
+
+
+### Increment 952 — BOS wrapper, metadata-copy and cycle fixtures
+
+- [x] Aligned scalar payload, top-level-count and executable-flag matrix tests with the one-wrapper BOS AST representation.
+- [x] Changed sequence envelope assertion from pointer identity to deep content equality, preserving the expectation that Parser snapshots caller-owned payload data.
+- [x] Added missing `Length: 1` metadata to nested array reference fixtures.
+- [x] Moved shared-cycle EOF after the final closing delimiter span.
+- [ ] CI pending for code commit `df6fad2`.
+- Commit: `df6fad2`.
+- Plan: `docs/plans/2026-12-19-bos-wrapper-metadata-cycle-fixtures-increment-952.md`.
