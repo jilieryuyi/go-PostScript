@@ -298,3 +298,5 @@
 - The tests assert that complete EOF framing validation wins before resolver callbacks, that the callback count remains zero across repeated cached Parse calls, and that cursor/depth stay unchanged.
 - Test commit: `edfec9f9db39410c771f68814ca7bead8466568d`.
 - No production code changed; test execution remains unverified pending a runner.
+
+- CI observation for increment 1078: Go CI run `50525263151` is pending with no jobs; diagnostic run `50525263190` has validation job `155899372942` queued without logs. No test result is available yet.
