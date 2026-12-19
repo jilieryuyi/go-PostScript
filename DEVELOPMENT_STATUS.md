@@ -5322,3 +5322,12 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - Test commit: `ee5aeb99fbe5592d53fbdf2d5477c214230e9434`.
 
 - CI snapshot for Increment 1146 test commit `ee5aeb99fbe5592d53fbdf2d5477c214230e9434`: Go CI run `50539529476` is pending with no jobs allocated; Runner Diagnostic run `50539529609` is queued with job `155943968838` not started. Combined commit status reports no checks. Increment 1145 Go CI run `50539414933` has since been cancelled; its Runner Diagnostic `50539415042` remains queued (job `155943604525` not started). Increment 1144 Go CI `50539241841` is also cancelled and its Runner Diagnostic `50539241784` remains queued. No gofmt or test execution evidence is available; validation is not marked passed.
+
+
+## Increment 1147 — Parser cross-type byte-view reachability
+- [x] Regression committed to existing `parser/parser_test.go`; no new test file or production changes.
+- [x] Covers transitive overlapping byte views discovered through a zero-length `[]any` capacity tail and direct Token roots, across four root orders.
+- [ ] gofmt, focused tests, and full Go suite not yet executed/verified.
+- [ ] Current-head Go CI and Runner Diagnostic pending.
+- Plan: `docs/plans/2026-12-20-parser-cross-type-byte-view-reachability-increment-1147.md`.
+- Test commit: `f46b2fa4e49e6d049a27dbe298b5bdae2e0e04a3`.
