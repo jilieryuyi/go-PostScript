@@ -5760,3 +5760,12 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Confirmed Go CI #3299 (`50550066755`) remains Pending, attempt 1, with zero jobs and artifacts; it is still the latest Actions run.
 - [x] Confirmed both CI workflows are enabled and manually dispatchable, but the connected GitHub action surface has no dispatch operation.
 - [ ] Await authorized manual dispatch and collect runner/test/coverage evidence.
+
+## Increment 1198 — Parser/Lexer validation checkpoint
+- [x] Current CI HEAD: `94c3ac935d65a85be86b5f66ad2229230d21f9f6`.
+- [x] Go CI #3299 (`50550066755`) is Pending with zero jobs and no artifacts; recent cancelled runs likewise did not allocate jobs.
+- [x] Canonical workflow includes gofmt, `go test ./...`, separate Lexer/Parser coverage, strict 100.0% gates, race, fuzz, and vet.
+- [x] Static inventory: Parser 545 Test / 94 Fuzz / 1 Benchmark; Lexer 285 Test / 22 Fuzz. These counts are not coverage evidence.
+- [x] Tests remain consolidated in `parser/parser_test.go` and `lexer/lexer_test.go`.
+- [ ] Local validation remains unavailable: shallow clone failed due to github.com DNS resolution. No passing test result or coverage percentage is claimed.
+- Next: obtain a runner execution and real `parser.cover` / `lexer.cover` profiles, then target only evidenced uncovered statements.
