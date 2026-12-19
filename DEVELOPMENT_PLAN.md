@@ -4777,3 +4777,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, focused parser tests, and full Go tests; execution remains unverified.
 - [ ] Recheck Go CI and Runner Diagnostic jobs/logs.
 - Test commit: `d4b527b4f6891420c520b9f416ecbe816e6331e2`.
+
+- Follow-up correction commit: `3fe5bed83f7e097f0d758b0c2aaa9ef900af0c93` scopes the peer BOS fixture to the intended Resolver regression; the test file was re-fetched and checked after correction.
