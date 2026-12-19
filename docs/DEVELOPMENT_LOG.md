@@ -5763,3 +5763,14 @@
 - [x] CI lookup returned no push workflow runs or status checks for final test commit `bcb64101dab62ca5a5486d576f0aff0a4844cd71`.
 - Plan: `docs/plans/2026-12-19-homogeneous-array-truncation-increment-644.md`.
 - Test commits: `a6e327a2fbc5360f75ca6b20b0b300127a485671`, `bcb64101dab62ca5a5486d576f0aff0a4844cd71`.
+
+
+## 2026-12-19 — BOS semantic-error cursor recovery increment 645
+- [x] Added eight normal/extended-header and byte-order combinations for semantic BOS object-record decode failures.
+- [x] Asserted BOS error context, original token position, and exact cursor boundary after the full 4-/8-byte header.
+- [x] Verified error recovery leaves payload untouched and subsequent lexer calls emit Integer(42), Name(`xxxxx`), and EOF at expected positions.
+- [x] No production code or new test files; all tests remain in `lexer/lexer_test.go`.
+- [ ] Local gofmt, focused Lexer tests, full `go test ./...`, and coverage were not executed; no pass or coverage figure is claimed.
+- [x] CI lookup returned no push workflow runs or status checks for test commit `7499cd585923ebcbcbdae1fa36283e765d64afbc`.
+- Plan: `docs/plans/2026-12-19-bos-semantic-error-cursor-recovery-increment-645.md`.
+- Test commit: `7499cd585923ebcbcbdae1fa36283e765d64afbc`.
