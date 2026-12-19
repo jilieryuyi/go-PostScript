@@ -39999,3 +39999,107 @@ func TestParserResolverMutationOfCallerTransitiveBOSTablesDoesNotChangeLaterSnap
 		t.Fatalf("Resolver calls after cached Parse = %d, want unchanged 1", resolverCalls)
 	}
 }
+
+
+// TestNewPreservesNestedBOSIdentityAcrossTransitiveCapacityTailViews verifies
+// hidden object-table capacity tails discover one shared cyclic BOS clone even
+// when the containing tables are connected only by transitive overlap.
+func TestNewPreservesNestedBOSIdentityAcrossTransitiveCapacityTailViews(t *testing.T) {
+	nested := &lexer.BinaryObjectSequenceData{TopLevelCount: 1}
+	nested.Objects = []lexer.BinaryObject{{Type: 1, Value: nested}}
+
+	backing := make([]lexer.BinaryObject, 6)
+	backing[0] = lexer.BinaryObject{Type: 1, Value: int64(10)}
+	backing[1] = lexer.BinaryObject{Type: 1, Value: int64(20)}
+	backing[2] = lexer.BinaryObject{Type: 1, Value: nested}
+	backing[3] = lexer.BinaryObject{Type: 1, Value: int64(40)}
+	backing[4] = lexer.BinaryObject{Type: 1, Value: nested}
+	backing[5] = lexer.BinaryObject{Type: 1, Value: int64(60)}
+
+	first := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[0:1:3]}
+	middle := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[2:3:5]}
+	last := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[4:5:6]}
+
+	// Start at the rightmost table and discover the same nested BOS directly
+	// only after traversing the overlapping capacity-tail graph.
+	p := New([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: last},
+		{Kind: lexer.BinaryObjectSequence, Value: middle},
+		{Kind: lexer.BinaryObjectSequence, Value: first},
+		{Kind: lexer.Null, Value: nested},
+		{Kind: lexer.EOF},
+	})
+	lastClone, ok := p.tokens[0].Value.(*lexer.BinaryObjectSequenceData)
+	if !ok || lastClone == nil {
+		t.Fatalf("last table clone = %#v, want BOS", p.tokens[0].Value)
+	}
+	middleClone, ok := p.tokens[1].Value.(*lexer.BinaryObjectSequenceData)
+	if !ok || middleClone == nil {
+		t.Fatalf("middle table clone = %#v, want BOS", p.tokens[1].Value)
+	}
+	firstClone, ok := p.tokens[2].Value.(*lexer.BinaryObjectSequenceData)
+	if !ok || firstClone == nil {
+		t.Fatalf("first table clone = %#v, want BOS", p.tokens[2].Value)
+	}
+	directNested, ok := p.tokens[3].Value.(*lexer.BinaryObjectSequenceData)
+	if !ok || directNested == nil {
+		t.Fatalf("direct nested root = %#v, want BOS", p.tokens[3].Value)
+	}
+
+	firstFull := firstClone.Objects[:cap(firstClone.Objects)]
+	middleFull := middleClone.Objects[:cap(middleClone.Objects)]
+	lastFull := lastClone.Objects[:cap(lastClone.Objects)]
+	if cap(firstClone.Objects) != 3 || cap(middleClone.Objects) != 3 || cap(lastClone.Objects) != 2 {
+		t.Fatalf("table capacities = %d/%d/%d, want 3/3/2",
+			cap(firstClone.Objects), cap(middleClone.Objects), cap(lastClone.Objects))
+	}
+	if &firstFull[2] != &middleFull[0] || &middleFull[2] != &lastFull[0] {
+		t.Fatal("transitive BOS object-table overlap was not preserved")
+	}
+	if &firstFull[0] == &backing[0] || &middleFull[0] == &backing[2] || &lastFull[0] == &backing[4] {
+		t.Fatal("cloned object tables still alias caller backing")
+	}
+
+	firstNested, ok := firstFull[2].Value.(*lexer.BinaryObjectSequenceData)
+	if !ok || firstNested == nil {
+		t.Fatalf("first capacity-tail nested value = %#v, want BOS", firstFull[2].Value)
+	}
+	middleNested, ok := middleFull[0].Value.(*lexer.BinaryObjectSequenceData)
+	if !ok || middleNested == nil {
+		t.Fatalf("middle visible nested value = %#v, want BOS", middleFull[0].Value)
+	}
+	middleTailNested, ok := middleFull[2].Value.(*lexer.BinaryObjectSequenceData)
+	if !ok || middleTailNested == nil {
+		t.Fatalf("middle capacity-tail nested value = %#v, want BOS", middleFull[2].Value)
+	}
+	lastNested, ok := lastFull[0].Value.(*lexer.BinaryObjectSequenceData)
+	if !ok || lastNested == nil {
+		t.Fatalf("last visible nested value = %#v, want BOS", lastFull[0].Value)
+	}
+	if firstNested != middleNested || firstNested != middleTailNested ||
+		firstNested != lastNested || firstNested != directNested {
+		t.Fatal("nested BOS reachable through overlapping capacity tails was cloned more than once")
+	}
+	if firstNested == nested {
+		t.Fatal("nested BOS snapshot retained caller-owned sequence")
+	}
+	if len(firstNested.Objects) != 1 || firstNested.Objects[0].Value != firstNested {
+		t.Fatalf("nested BOS self-cycle = %#v, want one record pointing to cloned root", firstNested.Objects)
+	}
+
+	firstNested.Objects[0].Type = 99
+	if directNested.Objects[0].Type != 99 || lastNested.Objects[0].Type != 99 {
+		t.Fatal("nested BOS mutation was not shared across all cloned references")
+	}
+	if nested.Objects[0].Type != 1 || nested.Objects[0].Value != nested {
+		t.Fatal("nested snapshot mutation escaped into caller-owned cyclic BOS")
+	}
+	backing[2].Value = nil
+	backing[4].Value = nil
+	if firstFull[2].Value != firstNested || lastFull[0].Value != firstNested {
+		t.Fatal("caller mutation of capacity-tail references changed nested snapshot graph")
+	}
+	if p.tokens[4].Kind != lexer.EOF {
+		t.Fatalf("trailing token kind = %v, want EOF", p.tokens[4].Kind)
+	}
+}
