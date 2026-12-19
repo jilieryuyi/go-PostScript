@@ -39890,3 +39890,112 @@ func TestNewPreservesTransitiveOverlappingByteViewsAcrossTokenAndBOSRoots(t *tes
 		t.Fatalf("snapshot mutation escaped into caller backing: %q", backing)
 	}
 }
+
+
+// TestParserResolverMutationOfCallerTransitiveBOSTablesDoesNotChangeLaterSnapshots
+// verifies Resolver-time mutations cannot leak through a transitive chain of
+// overlapping BOS object-table views into later token roots.
+func TestParserResolverMutationOfCallerTransitiveBOSTablesDoesNotChangeLaterSnapshots(t *testing.T) {
+	const resolverIndex uint32 = 1136
+	backing := []lexer.BinaryObject{
+		{Type: 3, Length: ^uint16(0), Executable: true,
+			Value: lexer.EncodedSystemName{Index: resolverIndex}},
+		{Type: 1, Value: int64(7)},
+		{Type: 1, Value: int64(42)},
+		{Type: 1, Value: int64(8)},
+		{Type: 1, Value: int64(84)},
+		{Type: 1, Value: int64(9)},
+	}
+	first := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[0:1:3]}
+	middle := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[2:3:5]}
+	last := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[4:5:6]}
+
+	resolverCalls := 0
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		resolverCalls++
+		if index != resolverIndex {
+			t.Errorf("Resolver index = %d, want %d", index, resolverIndex)
+		}
+		// These records are visible through later BOS roots and lie in the
+		// capacity tails of earlier views in the transitive overlap chain.
+		backing[2].Value = int64(420)
+		backing[4].Value = int64(840)
+		return "transitive-resolved", true
+	})
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: first},
+		{Kind: lexer.BinaryObjectSequence, Value: middle},
+		{Kind: lexer.BinaryObjectSequence, Value: last},
+		{Kind: lexer.EOF},
+	}, resolver)
+
+	firstSnapshot, ok := p.tokens[0].Value.(*lexer.BinaryObjectSequenceData)
+	if !ok || firstSnapshot == nil {
+		t.Fatalf("first snapshot = %#v, want BOS sequence", p.tokens[0].Value)
+	}
+	middleSnapshot, ok := p.tokens[1].Value.(*lexer.BinaryObjectSequenceData)
+	if !ok || middleSnapshot == nil {
+		t.Fatalf("middle snapshot = %#v, want BOS sequence", p.tokens[1].Value)
+	}
+	lastSnapshot, ok := p.tokens[2].Value.(*lexer.BinaryObjectSequenceData)
+	if !ok || lastSnapshot == nil {
+		t.Fatalf("last snapshot = %#v, want BOS sequence", p.tokens[2].Value)
+	}
+	firstFull := firstSnapshot.Objects[:cap(firstSnapshot.Objects)]
+	middleFull := middleSnapshot.Objects[:cap(middleSnapshot.Objects)]
+	lastFull := lastSnapshot.Objects[:cap(lastSnapshot.Objects)]
+	if cap(firstSnapshot.Objects) != 3 || cap(middleSnapshot.Objects) != 3 || cap(lastSnapshot.Objects) != 2 {
+		t.Fatalf("snapshot capacities = %d/%d/%d, want 3/3/2",
+			cap(firstSnapshot.Objects), cap(middleSnapshot.Objects), cap(lastSnapshot.Objects))
+	}
+	if &firstFull[2] != &middleFull[0] || &middleFull[2] != &lastFull[0] {
+		t.Fatal("transitive BOS object-table snapshot lost overlapping offsets")
+	}
+	if &firstFull[0] == &backing[0] || &middleFull[0] == &backing[2] || &lastFull[0] == &backing[4] {
+		t.Fatal("transitive BOS snapshot still aliases caller-owned object backing")
+	}
+	if firstFull[2].Value != int64(42) || middleFull[2].Value != int64(84) {
+		t.Fatalf("snapshot capacity-tail values = %#v/%#v, want 42/84",
+			firstFull[2].Value, middleFull[2].Value)
+	}
+
+	program, err := p.Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v, want detached transitive snapshot to remain valid", err)
+	}
+	if backing[2].Value != int64(420) || backing[4].Value != int64(840) {
+		t.Fatalf("Resolver did not mutate caller-owned records: %#v / %#v", backing[2], backing[4])
+	}
+	if firstFull[2].Value != int64(42) || middleFull[2].Value != int64(84) {
+		t.Fatalf("Resolver mutation leaked into snapshot: %#v / %#v",
+			firstFull[2].Value, middleFull[2].Value)
+	}
+	if program == nil || len(program.Nodes) != 3 {
+		t.Fatalf("Program = %#v, want three BOS token nodes", program)
+	}
+	firstChild := program.Nodes[0].Children
+	if len(firstChild) != 1 || firstChild[0].Token.Kind != lexer.Name ||
+		firstChild[0].Token.Value != "transitive-resolved" || !firstChild[0].Executable {
+		t.Fatalf("first BOS child = %#v, want resolved executable name", firstChild)
+	}
+	for i, want := range []int64{42, 84} {
+		node := program.Nodes[i+1]
+		if node.Kind != ArrayNode || len(node.Children) != 1 {
+			t.Fatalf("BOS node %d = %#v, want one child", i+1, node)
+		}
+		child := node.Children[0]
+		if child.Kind != AtomNode || child.Token.Kind != lexer.Integer || child.Token.Value != want {
+			t.Errorf("BOS node %d child = %#v, want integer %d", i+1, child, want)
+		}
+	}
+	if resolverCalls != 1 {
+		t.Fatalf("Resolver calls = %d, want exactly 1", resolverCalls)
+	}
+	cachedProgram, cachedErr := p.Parse()
+	if cachedErr != nil || cachedProgram != program {
+		t.Fatalf("cached Parse() = (%p, %v), want (%p, nil)", cachedProgram, cachedErr, program)
+	}
+	if resolverCalls != 1 {
+		t.Fatalf("Resolver calls after cached Parse = %d, want unchanged 1", resolverCalls)
+	}
+}
