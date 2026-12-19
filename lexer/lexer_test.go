@@ -7554,6 +7554,67 @@ func TestLexBOSRepeatedSystemNameResolutionIsPerObject(t *testing.T) {
 	}
 }
 
+func TestLexBOSSystemNameResolverMissStopsLaterResolution(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-endian-native-real", tokenType: 130},
+		{name: "little-endian-native-real", tokenType: 131, little: true},
+	}
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			const firstIndex = uint32(0x01020304)
+			const missingIndex = uint32(0xfedcba98)
+			const laterIndex = uint32(0x87654321)
+			payload := append(
+				bosObject(3, 0xffff, firstIndex, encoding.little),
+				bosObject(6, 0xffff, missingIndex, encoding.little)...,
+			)
+			payload = append(payload, bosObject(3, 0xffff, laterIndex, encoding.little)...)
+			source := bosNormal(encoding.tokenType, 3, payload, encoding.little)
+
+			var calls []uint32
+			resolver := SystemNameResolverFunc(func(index uint32) (string, bool) {
+				calls = append(calls, index)
+				if index == firstIndex {
+					return "first-resolved", true
+				}
+				if index == missingIndex {
+					return "missing", false
+				}
+				return "later-must-not-be-called", true
+			})
+			l := NewWithSystemNameResolver(source, resolver)
+			_, err := l.Next()
+			var lexErr *LexError
+			if !errors.As(err, &lexErr) {
+				t.Fatalf("Next() error = %T (%v), want *LexError", err, err)
+			}
+			if !strings.Contains(lexErr.Message, "object 1 references undefined system name index") ||
+				!strings.Contains(lexErr.Message, "4275878552") {
+				t.Errorf("error message = %q, want missing index %d in object 1", lexErr.Message, missingIndex)
+			}
+			if !reflect.DeepEqual(calls, []uint32{firstIndex, missingIndex}) {
+				t.Errorf("resolver calls = %#v, want only first and failing indices [%d %d]", calls, firstIndex, missingIndex)
+			}
+			if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+				t.Errorf("error position = %+v, want BOS token start", lexErr.Position)
+			}
+			if l.off != 4 || l.position() != (Position{Offset: 4, Line: 1, Column: 5}) {
+				t.Errorf("cursor after resolver miss = %d / %+v, want payload boundary 4", l.off, l.position())
+			}
+			if !bytes.Equal(l.src[l.off:], payload) {
+				t.Errorf("remaining payload = %v, want untouched %v", l.src[l.off:], payload)
+			}
+		})
+	}
+}
+
+
 func TestLexBinaryIntegerTruncatedPayloadCursor(t *testing.T) {
 	encodings := []struct {
 		code byte
