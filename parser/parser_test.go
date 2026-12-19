@@ -35014,3 +35014,101 @@ func TestRepeatedSourceRecoveryAcrossCompositeKinds(t *testing.T) {
 		t.Fatalf("final current token = %#v, %v; want EOF", current, ok)
 	}
 }
+
+
+// TestParseFailureAfterSuccessfulRootsPreservesFailedCompositeBoundary
+// verifies public Parse() never publishes a partial Program and retains the
+// failed top-level composite's rollback boundary after earlier roots succeed.
+func TestParseFailureAfterSuccessfulRootsPreservesFailedCompositeBoundary(t *testing.T) {
+	tests := []struct {
+		name          string
+		source        string
+		closer        lexer.Kind
+		wantMessage   string
+		failedRootKind lexer.Kind
+	}{
+		{
+			name:           "procedure nested in array",
+			source:         "17 [0] [1 {2 ] } [3]",
+			closer:         lexer.ArrayEnd,
+			wantMessage:    "mismatched closing delimiter ]",
+			failedRootKind: lexer.ArrayStart,
+		},
+		{
+			name:           "procedure nested in dictionary",
+			source:         "17 [0] << /k {1 >> } >> [3]",
+			closer:         lexer.DictionaryEnd,
+			wantMessage:    "mismatched closing delimiter >>",
+			failedRootKind: lexer.DictionaryStart,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens, err := lexer.New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatalf("lexer.All() error = %v", err)
+			}
+
+			failedRootIndex := -1
+			offendingIndex := -1
+			for i, token := range tokens {
+				if failedRootIndex < 0 && token.Kind == tt.failedRootKind {
+					// The first matching root is after the two valid prefix roots.
+					seenRoots := 0
+					for j := 0; j < i; j++ {
+						if tokens[j].Kind == lexer.Integer || tokens[j].Kind == lexer.ArrayStart ||
+							tokens[j].Kind == lexer.ProcedureStart || tokens[j].Kind == lexer.DictionaryStart {
+							seenRoots++
+						}
+					}
+					if seenRoots >= 2 {
+						failedRootIndex = i
+					}
+				}
+				if offendingIndex < 0 && token.Kind == tt.closer {
+					offendingIndex = i
+				}
+			}
+			if failedRootIndex < 0 || offendingIndex < 0 {
+				t.Fatalf("fixture token indices: failed root %d, offending closer %d; tokens %#v",
+					failedRootIndex, offendingIndex, tokens)
+			}
+
+			p := New(tokens)
+			program, firstErr := p.Parse()
+			if program != nil {
+				t.Fatalf("Parse() returned partial Program %#v, want nil", program)
+			}
+			syntaxErr, ok := firstErr.(*SyntaxError)
+			if !ok {
+				t.Fatalf("Parse() error = %T (%v), want *SyntaxError", firstErr, firstErr)
+			}
+			if syntaxErr.Message != tt.wantMessage {
+				t.Errorf("error message = %q, want %q", syntaxErr.Message, tt.wantMessage)
+			}
+			if syntaxErr.Position != tokens[offendingIndex].Start {
+				t.Errorf("error position = %+v, want offending token position %+v",
+					syntaxErr.Position, tokens[offendingIndex].Start)
+			}
+			if p.pos != failedRootIndex || p.depth != 0 {
+				t.Fatalf("state after Parse() failure = cursor %d depth %d, want %d/0",
+					p.pos, p.depth, failedRootIndex)
+			}
+			if current, ok := p.current(); !ok || current != tokens[failedRootIndex] {
+				t.Fatalf("current token after failure = %#v, %v; want failed root opener %#v",
+					current, ok, tokens[failedRootIndex])
+			}
+
+			repeatedProgram, repeatedErr := p.Parse()
+			if repeatedProgram != nil || repeatedErr != firstErr {
+				t.Errorf("repeated Parse() = (%#v, %v), want nil Program and identical cached error %p",
+					repeatedProgram, repeatedErr, firstErr)
+			}
+			if p.pos != failedRootIndex || p.depth != 0 {
+				t.Errorf("state after cached Parse() failure = cursor %d depth %d, want %d/0",
+					p.pos, p.depth, failedRootIndex)
+			}
+		})
+	}
+}
