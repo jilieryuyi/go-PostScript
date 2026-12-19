@@ -1565,3 +1565,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Keep production code unchanged unless a reproducible defect is exposed.
 - [ ] Execute gofmt, focused/full tests, fuzz, race, vet, and lexer/parser coverage when a runnable Go environment is available; do not claim unexecuted checks passed.
 - Plan: `docs/plans/2026-12-19-homogeneous-number-array-validation-increment-698.md`.
+
+### Increment 698 implementation update
+- [x] Added grouped table-driven payload rejection tests in the existing `parser/parser_test.go`.
+- [x] Added valid empty and mixed integer/real materialization checks, including token kinds and source positions.
+- [x] Added depth-limit rejection, nil partial-result, exact diagnostic-position, and cached-error identity checks.
+- [x] No production changes and no new test file.
+- [ ] gofmt, `go test ./parser`, `go test ./...`, fuzz, race, vet, and coverage remain unexecuted; no pass or coverage claim is made.
+- Test commit: `a92a144514390568b761b1400aa600ce39b2cc9e`.
+- Plan: `docs/plans/2026-12-19-homogeneous-number-array-validation-increment-698.md`.
