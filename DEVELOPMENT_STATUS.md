@@ -6054,8 +6054,9 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Tests remain consolidated in `vm/vm_test.go`; no new test files.
 - [x] Archived plan: `docs/plans/2026-12-20-vm-random-operators-increment-1229.md`.
 - [x] Current Go CI #3332 targets test commit `6aad957c00879aa818bb8a689aa5837980692d62`.
-- [ ] Verify gofmt, full tests, exact Lexer/Parser 100.0% coverage, race, three fuzz targets, and vet.
-- Status: implementation committed; runner validation pending.
+- [x] Fixed all 34 compact inline test conditionals flagged by source formatting audit in commit `61e696f7cefe4db296aedb2dcd461cc6a50da0d2`.
+- [ ] Verify current-source CI #3338: gofmt, full tests, exact Lexer/Parser 100.0% coverage, race, three fuzz targets, and vet.
+- Status: formatting correction committed; current-source CI queued.
 
 
 ## Increment 1230 — PostScript round tie semantics
@@ -6074,5 +6075,6 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Reject `atan` with both operands equal to zero, including signed real zero, before mutating the stack.
 - [x] Added integer/real zero invalid cases and negative vertical-axis coverage in `vm/vm_test.go`.
 - [x] Tests remain grouped; no new test file.
-- [ ] Verify gofmt, full tests, exact Lexer/Parser 100.0% coverage, race, three fuzz targets, and vet.
-- Status: implementation committed; hosted validation pending.
+- [x] Fixed gofmt violations in newly added test statements in commit `61e696f7cefe4db296aedb2dcd461cc6a50da0d2`.
+- [ ] Verify current-source CI #3338: gofmt, full tests, exact Lexer/Parser 100.0% coverage, race, three fuzz targets, and vet.
+- Status: formatting correction committed; current-source CI queued.
