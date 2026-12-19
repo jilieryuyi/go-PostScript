@@ -4982,9 +4982,9 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 
 
 ### 2026-12-19 — Increment 605: snapshot execution marker metadata
-- [ ] Add a regression test to existing `vm/vm_test.go` proving a queued marker is isolated from later mutation of the caller's marker struct.
-- [ ] Copy marker metadata when scheduling, while retaining the procedure object and child-slice semantics.
-- [ ] Verify marker kind/count remain stable and procedure identity remains shared.
-- [ ] Run formatting and Go tests where possible; do not claim unexecuted tests passed.
-- [ ] Record CI outcome independently; CI failure does not block development.
+- [x] Add regression test to existing `vm/vm_test.go` proving queued marker isolation from later mutation of caller's marker struct.
+- [x] Copy marker metadata when scheduling, retaining procedure object and child-slice semantics.
+- [x] Verify marker kind/count remain stable and procedure identity remains shared.
+- [ ] Local formatting and Go tests unavailable through this GitHub connection; no pass claimed.
+- [ ] CI status unavailable for test commit `efc059e712fd464bff2d76b9b31e5b838cce7dd6`; no result claimed.
 - Plan archive: `docs/plans/2026-12-19-vm-execution-marker-metadata-snapshot-increment-605.md`.
