@@ -2972,3 +2972,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - Status: implementation/source assertions complete; runtime validation pending.
 
 - Increment 883 CI result: Go CI and Runner Diagnostic failed before executing any step (`runner_id=0`, zero steps); runtime validation remains pending.
+
+## 2026-12-19 — Increment 884: mixed Procedure/Dictionary/Array BOS nesting
+- [x] Plan archived before implementation.
+- [x] Added successful mixed Procedure → Dictionary → Array → nested BOS test, checking exact AST shape, Resolver order, and Type 3/Type 6 semantics.
+- [x] Added malformed nested BOS test proving Resolver preflight isolation and complete enclosing parser cursor/depth rollback.
+- [x] Tests grouped in `parser/parser_test.go`.
+- [ ] Runtime gofmt and Go tests not executed through current GitHub-only editing connection.
+- CI diagnostics pending; no pass claim.
+- Status: implementation/source assertions complete; runtime validation pending.
