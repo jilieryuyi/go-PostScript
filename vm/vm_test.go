@@ -17328,3 +17328,47 @@ func TestOperatorRegistryExecuteBudgetAndValidationBoundaries(t *testing.T) {
 		t.Fatalf("nil registry error = %v", err)
 	}
 }
+func TestExecutionStackBatchOperationsAreAtomicAndReleaseReferences(t *testing.T) {
+	stack, err := NewExecutionStack(3)
+	if err != nil { t.Fatal(err) }
+	first := object.Object{Kind: object.IntegerKind, Value: int64(1)}
+	second := object.Object{Kind: object.IntegerKind, Value: int64(2)}
+	if err := stack.Push(first); err != nil { t.Fatal(err) }
+	if err := pushExecutionObjects(stack, []object.Object{second, first}); !errors.Is(err, ErrStackOverflow) {
+		t.Fatalf("batch push error = %v, want %v", err, ErrStackOverflow)
+	}
+	if stack.Len() != 1 { t.Fatalf("stack length after failed batch = %d, want 1", stack.Len()) }
+	got, err := stack.Pop()
+	if err != nil || got.Value != int64(1) { t.Fatalf("preserved item = %#v, %v", got, err) }
+	if err := pushExecutionObjects(stack, []object.Object{first, second}); err != nil { t.Fatal(err) }
+	if stack.Len() != 2 { t.Fatalf("successful batch length = %d, want 2", stack.Len()) }
+	got, err = stack.Pop()
+	if err != nil || got.Value != int64(1) { t.Fatalf("first execution item = %#v, %v", got, err) }
+	got, err = stack.Pop()
+	if err != nil || got.Value != int64(2) { t.Fatalf("second execution item = %#v, %v", got, err) }
+
+	procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{first, second}}
+	marker := &executionMarker{kind: markerLoop, procedure: procedure}
+	if err := stack.Push(first); err != nil { t.Fatal(err) }
+	if err := stack.pushProcedureScope(marker); !errors.Is(err, ErrStackOverflow) {
+		t.Fatalf("procedure scope overflow = %v, want %v", err, ErrStackOverflow)
+	}
+	if stack.Len() != 1 { t.Fatalf("stack length after failed scope = %d, want 1", stack.Len()) }
+	got, err = stack.Pop()
+	if err != nil || got.Value != int64(1) { t.Fatalf("preserved scope item = %#v, %v", got, err) }
+	if err := stack.pushProcedureScope(marker); err != nil { t.Fatal(err) }
+	if stack.Len() != 3 { t.Fatalf("procedure scope length = %d, want 3", stack.Len()) }
+	if !stack.hasMarker(markerLoop) { t.Fatal("procedure scope marker not present") }
+	if !stack.removeThroughMarker(markerLoop) { t.Fatal("procedure scope marker was not removed") }
+	if stack.Len() != 0 { t.Fatalf("stack length after marker removal = %d, want 0", stack.Len()) }
+	for index, value := range stack.values[:cap(stack.values)] {
+		if value != (object.Object{}) { t.Fatalf("backing slot %d retained reference: %#v", index, value) }
+	}
+
+	if err := stack.Push(first); err != nil { t.Fatal(err) }
+	stack.Clear()
+	if stack.Len() != 0 { t.Fatalf("stack length after Clear = %d, want 0", stack.Len()) }
+	for index, value := range stack.values[:cap(stack.values)] {
+		if value != (object.Object{}) { t.Fatalf("backing slot %d retained reference after Clear: %#v", index, value) }
+	}
+}
