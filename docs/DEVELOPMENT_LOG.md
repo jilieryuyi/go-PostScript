@@ -5253,3 +5253,9 @@
 - No production change and no additional test file.
 - Local gofmt and Go tests not executed; CI outcome checked after commit.
 - Plan: `docs/plans/2026-12-19-vm-dynamic-operator-dispatch-increment-551.md`.
+
+## 2026-12-19 — Increment 552: operator dispatch budget accounting
+- Added `TestInterpreterOperatorDispatchConsumesOneBudgetUnitPerDispatch` to `vm/vm_test.go`, checking `OperatorKind` and executable-name dispatch against exact and one-below budgets.
+- No production code changes or extra test files.
+- Local gofmt and Go tests not executed; CI result checked after commit.
+- Plan: `docs/plans/2026-12-19-vm-operator-dispatch-budget-increment-552.md`.

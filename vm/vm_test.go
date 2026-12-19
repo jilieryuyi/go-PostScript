@@ -4165,6 +4165,40 @@ func TestStoppedNormalCompletionOperandOverflowClearsMarker(t *testing.T) {
 	}
 }
 
+func TestInterpreterOperatorDispatchConsumesOneBudgetUnitPerDispatch(t *testing.T) {
+	tests := []struct {
+		name string
+		budget uint64
+		wantErr error
+		wantCalls int
+	}{
+		{name: "exact budget", budget: 2, wantCalls: 2},
+		{name: "one below", budget: 1, wantErr: ErrExecutionLimit, wantCalls: 1},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			context, err := NewExecutionContext(4, 4, tt.budget)
+			if err != nil { t.Fatal(err) }
+			registry := NewStandardOperatorRegistry()
+			calls := 0
+			if err := registry.Register("budget_dispatch_probe", func(*ExecutionContext) error { calls++; return nil }); err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(context, registry, 4)
+			if err != nil { t.Fatal(err) }
+			program := &object.Program{Objects: []object.Object{
+				{Kind: object.OperatorKind, Value: "budget_dispatch_probe"},
+				{Kind: object.NameKind, Value: "budget_dispatch_probe", Executable: true},
+			}}
+			err = interpreter.Execute(program)
+			if tt.wantErr == nil && err != nil { t.Fatalf("Execute() = %v, want success", err) }
+			if tt.wantErr != nil && !errors.Is(err, tt.wantErr) { t.Fatalf("Execute() = %v, want %v", err, tt.wantErr) }
+			if calls != tt.wantCalls { t.Fatalf("operator callback calls = %d, want %d", calls, tt.wantCalls) }
+			if context.Steps() != tt.budget { t.Fatalf("steps = %d, want %d", context.Steps(), tt.budget) }
+			if context.RemainingBudget() != 0 { t.Fatalf("remaining budget = %d, want 0", context.RemainingBudget()) }
+			if interpreter.ExecutionStack.Len() != 0 { t.Fatalf("execution stack retained %d objects", interpreter.ExecutionStack.Len()) }
+			if context.ExecutionStack != nil { t.Fatal("context retained interpreter execution stack") }
+		})
+	}
+}
 func TestExecutionBudgetAccumulatesAcrossInterpreterExecuteCalls(t *testing.T) {
 	context, err := NewExecutionContext(8, 2, 1)
 	if err != nil {

@@ -289,3 +289,10 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt and Go tests not executed; no pass claimed.
 - [ ] CI outcome pending.
 - Plan: `docs/plans/2026-12-19-vm-dynamic-operator-dispatch-increment-551.md`.
+
+## Increment 552 — operator dispatch budget accounting
+- [x] Added paired dispatch-path budget regression tests for exact and insufficient budget.
+- [x] Verified callback count, consumed steps, remaining budget, and execution-state cleanup in test assertions.
+- [ ] Local gofmt and Go tests not executed; no pass claimed.
+- [ ] CI outcome pending.
+- Plan: `docs/plans/2026-12-19-vm-operator-dispatch-budget-increment-552.md`.

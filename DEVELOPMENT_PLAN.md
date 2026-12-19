@@ -394,3 +394,10 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt and Go tests; not available through this GitHub connection.
 - [ ] Record CI outcome.
 - Plan archive: `docs/plans/2026-12-19-vm-dynamic-operator-dispatch-increment-551.md`.
+
+### 2026-12-19 — Increment 552: operator dispatch budget accounting
+- [x] Verify direct operator-object and executable-name dispatch each consume one budget unit.
+- [x] Cover exact budget and one-below exhaustion, including cleanup and remaining budget.
+- [ ] Run gofmt and Go tests; not available through this GitHub connection.
+- [ ] Record CI outcome.
+- Plan archive: `docs/plans/2026-12-19-vm-operator-dispatch-budget-increment-552.md`.
