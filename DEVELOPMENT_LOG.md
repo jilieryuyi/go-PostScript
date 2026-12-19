@@ -1219,3 +1219,10 @@
 ## CI snapshot: 50548820325
 - Run `50548820325` for code commit `86e63671e8cec3f2261311c269b8d44a52366bff` is `pending` with zero jobs; no runner logs or test results are available.
 - Prior Run `50548698508` is `completed/cancelled`, also with zero jobs. No CI pass is claimed.
+
+ 
+## Increment 1190 — Execution marker metadata snapshot ownership
+- Archived the plan before implementation: `docs/plans/2026-12-20-execution-marker-metadata-snapshot-increment-1190.md`.
+- Static inspection found a mismatch between `pushProcedureScope` (which copies marker metadata) and a test that still expects pointer identity with the original marker.
+- Next: correct the existing consolidated VM test and verify metadata snapshot isolation while preserving the documented shared procedure payload.
+- No runtime test result or CI pass is claimed at this planning stage.
