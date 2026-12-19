@@ -6669,3 +6669,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Fixed immediate and cached cursor assertions to use `wantCursor` (follow-up `3997c7c`).
 - [ ] Fresh CI pending for `3997c7c`.
 - Plan: `docs/plans/2026-12-19-parser-many-root-failure-atomicity-increment-962.md`.
+
+
+### Increment 963 — Parser declared-root referenced-tail fixture alignment
+
+- [x] Archived the incremental plan before implementation: `docs/plans/2026-12-19-parser-declared-root-referenced-tail-increment-963.md`.
+- [x] Replaced the unreachable reserved BOS atomic record in `FuzzParseBOSDeclaredRootReferencedTailIsolation` with a valid integer record; the record remains outside the declared root's referenced range.
+- [x] Clarified that the regression checks AST isolation, while every decoded record must still satisfy structural preflight.
+- [x] Kept the test in the existing `parser/parser_test.go`; no new test file and no production change.
+- [ ] Fresh CI, full tests, Race, fuzz, and 100% Lexer/Parser coverage pending for `ed27044`.
+- Plan: `docs/plans/2026-12-19-parser-declared-root-referenced-tail-increment-963.md`.
