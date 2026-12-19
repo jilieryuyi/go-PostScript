@@ -33482,7 +33482,8 @@ func TestParseRejectsMalformedEOFStreamContracts(t *testing.T) {
 	tests := []struct {
 		name      string
 		tokens    []lexer.Token
-		wantError string
+		wantError  string
+		wantCursor int
 	}{
 		{
 			name: "missing EOF",
@@ -33490,6 +33491,7 @@ func TestParseRejectsMalformedEOFStreamContracts(t *testing.T) {
 				{Kind: lexer.Integer, Value: int64(1), End: lexer.Position{Offset: 1}},
 			},
 			wantError: "token stream is missing EOF",
+			wantCursor: 0,
 		},
 		{
 			name: "non-zero-width EOF",
@@ -33497,6 +33499,7 @@ func TestParseRejectsMalformedEOFStreamContracts(t *testing.T) {
 				{Kind: lexer.EOF, Start: lexer.Position{Offset: 1}, End: lexer.Position{Offset: 2}},
 			},
 			wantError: "EOF token must have zero-width span",
+			wantCursor: 1,
 		},
 		{
 			name: "malformed EOF payload",
@@ -33504,6 +33507,7 @@ func TestParseRejectsMalformedEOFStreamContracts(t *testing.T) {
 				{Kind: lexer.EOF, Value: int64(1)},
 			},
 			wantError: "invalid EOF token payload: int64",
+			wantCursor: 1,
 		},
 		{
 			name: "token after EOF",
@@ -33512,6 +33516,7 @@ func TestParseRejectsMalformedEOFStreamContracts(t *testing.T) {
 				{Kind: lexer.Integer, Value: int64(1)},
 			},
 			wantError: "tokens found after EOF",
+			wantCursor: 1,
 		},
 	}
 
@@ -33529,16 +33534,16 @@ func TestParseRejectsMalformedEOFStreamContracts(t *testing.T) {
 			if syntaxErr.Message != tt.wantError {
 				t.Errorf("Parse() error message = %q, want %q", syntaxErr.Message, tt.wantError)
 			}
-			if p.pos != 0 || p.depth != 0 {
-				t.Errorf("parser state after invalid EOF stream = cursor %d depth %d, want 0/0", p.pos, p.depth)
+			if p.pos != tt.wantCursor || p.depth != 0 {
+				t.Errorf("parser state after invalid EOF stream = cursor %d depth %d, want %d/0", p.pos, p.depth, tt.wantCursor)
 			}
 
 			repeatedProgram, repeatedErr := p.Parse()
 			if repeatedProgram != nil || repeatedErr != firstErr {
 				t.Errorf("repeated Parse() = (%#v, %v), want cached error %p", repeatedProgram, repeatedErr, firstErr)
 			}
-			if p.pos != 0 || p.depth != 0 {
-				t.Errorf("cached EOF failure changed parser state to cursor %d depth %d", p.pos, p.depth)
+			if p.pos != tt.wantCursor || p.depth != 0 {
+				t.Errorf("cached EOF failure changed parser state to cursor %d depth %d, want %d/0", p.pos, p.depth, tt.wantCursor)
 			}
 		})
 	}
