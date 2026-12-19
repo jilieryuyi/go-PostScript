@@ -942,3 +942,13 @@
 - Follow-up cleanup: removed an unused local counter from the regression before validation. Corrected test commit: `214cc6e79df3803c60b84bff4b4725abb3d1753a`. CI for the earlier test commit `0bb50c92c00dde31479cfefea2899e5fe4bc9d04` is not evidence for this corrected commit; new commit workflow state is tracked separately.
 
 - Corrected test commit CI snapshot (`214cc6e79df3803c60b84bff4b4725abb3d1753a`): Go CI run `50541225334` is pending with no jobs allocated; Runner Diagnostic run `50541225373` is queued with job `155949304174` not started. No test runner execution evidence yet.
+
+
+## 2026-12-20 — Increment 1154: nil versus non-nil empty payload snapshots
+- Archived the incremental plan before implementation.
+- Added one grouped regression test in `parser/parser_test.go`; kept all Parser tests in the existing module test file.
+- Covered nil and non-nil zero-length/zero-capacity `[]any`, `[]byte`, and BOS object-table payloads.
+- Asserted nilness, len/cap preservation, and detachment of the BOS container pointer.
+- Test commit: `118506ac7bed1e4fc8f253bdcae1c89b14ff3108`.
+- Validation: gofmt and Go tests have not been executed through the available GitHub runner; focused/full tests, race, vet, and coverage are pending. No pass or coverage percentage is claimed.
+- CI: current-commit workflow state to be recorded after checking GitHub Actions.
