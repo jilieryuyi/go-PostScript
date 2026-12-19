@@ -5635,3 +5635,13 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - Go CI run `50548179767` is pending. Prior Increment 1183 run `50548037833` is cancelled and had zero jobs; no validation pass is claimed.
 - Plan: `docs/plans/2026-12-20-execution-stack-clear-reuse-increment-1184.md`.
 - Status: implementation complete; runtime/CI validation pending.
+
+## Increment 1185 — Nested execution-marker reference cleanup
+- Extended the existing `vm/vm_test.go` nested-marker test with composite outer/inner procedure payloads and pending composite work.
+- Verified inner marker removal preserves the outer marker's Identity/Children payload and clears every backing-capacity slot in the discarded suffix.
+- No production code change; no new test file.
+- Code commit: `8dada8e0185f2f12413757a97f61184ec7825baa`.
+- Local `gofmt`, `go test ./vm`, and `go test ./...` have not been run.
+- Go CI run `50548304319` is pending with zero jobs/artifacts. Increment 1184 run `50548179767` was cancelled with no jobs; no validation pass is claimed.
+- Plan: `docs/plans/2026-12-20-nested-marker-reference-cleanup-increment-1185.md`.
+- Status: implementation complete; runtime/CI validation pending.
