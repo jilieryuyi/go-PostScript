@@ -5739,5 +5739,7 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 ## Increment 1194 — Parser Parse result/error memoization
 - [x] Reviewed Parser.Parse sync.Once implementation and existing concurrent Parse tests.
 - [x] Archived `docs/plans/2026-12-20-parser-parse-cache-increment-1194.md`.
-- [ ] Add sequential successful and failed Parse cache assertions in `parser/parser_test.go`.
-- [ ] Local formatting/tests and CI validation pending.
+- [x] Added `TestParserParseMemoizesSequentialSuccessAndFailure` to `parser/parser_test.go`.
+- [x] Verified repeated success returns the same Program pointer and stable parser cursor; repeated failure returns the same SyntaxError instance and stable cursor.
+- [ ] Local gofmt and focused Parser tests remain unexecuted; no pass is claimed.
+- [x] CI inspected: Go CI Run `50550066755` (#3299) is Pending with zero jobs and no logs; CI unconfirmed.
