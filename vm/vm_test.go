@@ -14122,8 +14122,10 @@ func TestArrayAndStringBulkOperatorsRespectAccessModes(t *testing.T) {
 		t.Run(kind+" copy source permissions", func(t *testing.T) {
 			for _, mode := range []object.Access{object.ReadOnly, object.ExecuteOnly, object.NoAccess} {
 				t.Run(fmt.Sprintf("access-%d", mode), func(t *testing.T) {
-					source, _, setSourceAccess, _ := makeComposite("src")
+					source, sourceSnapshot, setSourceAccess, _ := makeComposite("src")
 					destination, snapshot, _, _ := makeComposite("dst")
+					wantSource, err := sourceSnapshot()
+					if err != nil { t.Fatal(err) }
 					if err := setSourceAccess(mode); err != nil { t.Fatal(err) }
 					ctx, err := NewExecutionContext(8, 2, 30)
 					if err != nil { t.Fatal(err) }
@@ -14137,6 +14139,11 @@ func TestArrayAndStringBulkOperatorsRespectAccessModes(t *testing.T) {
 						if ctx.OperandStack.Len() != 1 { t.Fatalf("successful copy stack depth = %d", ctx.OperandStack.Len()) }
 						got, _ := ctx.OperandStack.Peek(0)
 						if got.Value != destination.Value { t.Fatal("copy did not return original destination") }
+						gotDestination, snapErr := snapshot()
+						if snapErr != nil { t.Fatal(snapErr) }
+						if gotDestination != wantSource {
+							t.Fatalf("copy destination = %q; want source snapshot %q", gotDestination, wantSource)
+						}
 					} else {
 						if err == nil { t.Fatalf("copy unexpectedly read %s source with access %d", kind, mode) }
 						if !reflect.DeepEqual(ctx.OperandStack.values, before) {
