@@ -28214,11 +28214,11 @@ func TestParseSourceLateMalformedBOSDoesNotPublishEarlierRoots(t *testing.T) {
 		source := []byte{128, 1, 0, 12}
 		return append(source, record...)
 	}
-	source := append([]byte("1\\n"), bosEnvelope(bosParserObject(1, 0, 42, false))...)
-	source = append(source, []byte("\\n/middle\\n")...)
+	source := append([]byte("1\n"), bosEnvelope(bosParserObject(1, 0, 42, false))...)
+	source = append(source, []byte("\n/middle\n")...)
 	malformedBOSStart := len(source)
 	source = append(source, bosEnvelope(bosParserObject(99, 0, 0, false))...)
-	source = append(source, []byte("\\n9")...)
+	source = append(source, []byte("\n9")...)
 
 	program, err := ParseSource(source)
 	if program != nil {
