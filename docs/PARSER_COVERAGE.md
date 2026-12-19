@@ -801,3 +801,11 @@ undefinedundefinedundefined
 - [ ] Runtime tests and independent Lexer/Parser coverage measurement remain unexecuted; no passing result or percentage is claimed.
 - [x] No push workflow run was returned for implementation commit `0ff53d48ee898e9980e152e729fa9684fb84620c`.
 
+
+ 
+## Increment 834 — opaque binary payload CRLF boundary fuzzing
+- [x] Added `FuzzLexerAdvanceOpaqueCRLFBoundarySplits` to the existing `lexer/lexer_test.go`.
+- [x] Fuzzes arbitrary byte payloads at every split position, including CRLF split boundaries.
+- [x] Asserts intermediate byte offset, line/column, pendingCR state, and final equivalence with an independent reference model.
+- [ ] Runtime tests and independent Lexer/Parser coverage measurement remain unexecuted; no passing result or percentage is claimed.
+- [x] No push workflow run was returned for implementation commit `3c979284b7d5191c3bed0a07d188976dd6e690b5`.
