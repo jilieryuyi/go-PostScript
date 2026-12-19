@@ -23,3 +23,5 @@ Test-only increment unless a concrete production defect is demonstrated.
 - No production code changed; no new test file created.
 - Runtime validation remains pending: gofmt, focused fuzzing, parser/full tests, race, and vet have not been executed in this environment.
 - CI: Runner Diagnostic run #2238 was queued for implementation commit `80c2a2dd99baf60d246661413603552ee6fa239c`; result pending at archive time.
+
+- CI result: Go CI #2624 and Runner Diagnostic #2238 both failed for implementation commit `80c2a2dd99baf60d246661413603552ee6fa239c`; both job-step queries returned empty arrays and logs were unavailable (BlobNotFound). Root cause is unknown. CI failure does not block development.
