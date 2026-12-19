@@ -5,12 +5,12 @@
 - Rationale: The parser has many end-to-end source-position tests, but the low-level helpers `validatePositionCoordinates`, `validateOffsetCoordinateDelta`, `hasSourceCoordinates`, and `positionPrecedes` have no direct named test. A compact table-driven test will make the coordinate invariants and CRLF boundary exception explicit without adding test files.
 
 ## Tasks
-- [ ] Add one table-driven test to the existing `parser/parser_test.go`.
-- [ ] Cover unspecified and valid coordinates plus each partially specified invalid coordinate form.
-- [ ] Cover same-line exact/mismatched byte-column deltas, allowed/disallowed CRLF split boundary, valid multiline delta, and impossible offset delta.
-- [ ] Cover complete versus incomplete source-coordinate detection and same-line/cross-line ordering.
+- [x] Added one table-driven test to the existing `parser/parser_test.go`.
+- [x] Cover unspecified and valid coordinates plus each partially specified invalid coordinate form.
+- [x] Cover same-line exact/mismatched byte-column deltas, allowed/disallowed CRLF split boundary, valid multiline delta, and impossible offset delta.
+- [x] Cover complete versus incomplete source-coordinate detection and same-line/cross-line ordering.
 - [ ] Run gofmt, focused test, `go test ./...`, race, vet, and coverage; only record results actually observed.
-- [ ] Reconcile Increment 1154's redundant test removal in all progress documents.
+- [x] Removed the redundant Increment 1154 test and documented that the repository's existing tests already provide broader coverage.
 - [ ] Inspect latest Go CI and Runner Diagnostic state; do not treat queued/cancelled runs as passes.
 
 ## Acceptance criteria
