@@ -2589,3 +2589,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Runtime tests, race, vet, and coverage remain unexecuted/unverified.
 - [x] No push workflow runs returned for test commit `a17ba7a`.
 - Implementation complete; runtime validation pending.
+
+
+## 2026-12-19 — Increment 846: empty source and trivia-only parsing
+- [x] Plan archived before implementation: `docs/plans/2026-12-19-parser-empty-source-trivia-increment-846.md`.
+- [x] Added grouped public-entry-point coverage to existing `parser/parser_test.go`; no new test file.
+- [x] Covers empty source, all PostScript whitespace bytes, EOF/CR/LF/CRLF/Form Feed comment termination, and mixed trivia.
+- [x] Verifies non-nil empty Program results.
+- [ ] Runtime formatting, focused/full tests, race, vet, and coverage remain unexecuted/unverified; no pass claimed.
+- CI outcome: pending; failures do not block independent development.
+- Status: implementation complete; runtime validation pending.
