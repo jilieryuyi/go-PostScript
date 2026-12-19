@@ -5318,3 +5318,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Cancelled duplicate test implementation; no test file or production code changed.
 - [x] Archived audit outcome in `docs/plans/2026-12-19-parser-concurrent-parse-cache-increment-708.md`.
 - [ ] No tests executed in this audit increment; do not infer a pass.
+
+
+### Increment 709 — arbitrary token stream Parse cache invariants
+
+- [x] Extended existing `FuzzParserArbitraryTokenStreams`; no new fuzz target or test file.
+- [x] Successful streams assert repeated `Parse()` returns the identical Program pointer and nil error.
+- [x] Failed streams assert both Program results are nil and the cached error has identical identity.
+- [x] Repeated calls must not change the parser cursor or composite depth after the first call.
+- [x] Plan archived at `docs/plans/2026-12-19-parser-arbitrary-stream-cache-invariants-increment-709.md`.
+- [ ] gofmt, focused fuzz seed execution, `go test ./parser`, `go test ./...`, race, and vet were not executed; no pass is claimed.
