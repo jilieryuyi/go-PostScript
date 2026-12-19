@@ -284,7 +284,8 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 			context.UserDictionary = userDictionary
 			integrityChanged = true
 		}
-		if context.executionGuard != guard {
+		guardChanged := context.executionGuard != guard
+		if guardChanged {
 			context.executionGuard = guard
 			integrityChanged = true
 		}
@@ -343,6 +344,9 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		}
 		if configurationChanged {
 			return fmt.Errorf("vm: operator modified interpreter configuration")
+		}
+		if guardChanged {
+			return fmt.Errorf("vm: operator modified execution context guard")
 		}
 		if integrityChanged {
 			return fmt.Errorf("vm: operator modified execution budget state")
