@@ -2964,3 +2964,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] gofmt and focused/full tests remain unexecuted; no passing result or coverage percentage is claimed.
 - CI push workflow status pending; CI failures do not block independent development.
 - Implementation complete; runtime validation pending.
+
+### 2026-12-19 — Increment 866: malformed BOS name payloads skip resolver callbacks
+- [x] Archived the plan before implementation: `docs/plans/2026-12-19-parser-bos-resolver-malformed-payload-callback-guard-increment-866.md`.
+- [x] Extended `TestBinaryObjectNodeValidatesSystemNameMetadataBeforeResolver` in the existing `parser/parser_test.go`; no new test file.
+- [x] Covered Type 3 and Type 6 records with both invalid encoded-name sentinel metadata and invalid payload representations.
+- [x] Each malformed case asserts the structural error and zero resolver callbacks; existing valid shared-reference resolver coverage remains unchanged.
+- [ ] gofmt and focused/full tests remain unexecuted through the available GitHub connection; no passing result or coverage percentage is claimed.
+- Latest observed Go CI and Runner Diagnostic runs failed before exposing any job steps (runner_id=0); root cause is not established. CI failure does not block independent development.
+- Implementation complete; runtime validation pending.
