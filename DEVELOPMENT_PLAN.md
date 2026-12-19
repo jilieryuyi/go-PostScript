@@ -2630,3 +2630,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Checked push workflow runs for test commit `84830a4`; no runs were returned. No CI failure is inferred.
 - Implementation complete; runtime validation pending.
 
+
+
+### Increment 821 — composite delimiter diagnostics after exponent operands
+- [x] Archived the plan before implementation: `docs/plans/2026-12-19-parser-exponent-composite-diagnostics-increment-821.md`.
+- [x] Added `TestParseExponentOperandsPreserveCompositeDelimiterDiagnostics` to existing `parser/parser_test.go`; no new test file.
+- [x] Covers unterminated array, procedure, and dictionary inputs ending with exponent Real operands.
+- [x] Covers mismatched closing delimiters after exponent Real operands.
+- [x] Asserts exact `*SyntaxError` messages and byte/line/column positions.
+- [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage not executed; no pass or coverage percentage claimed.
+- [x] Checked push workflow runs for test commit `11b3c10`; no runs were returned. No CI failure is inferred.
+- Implementation complete; runtime validation pending.
+
