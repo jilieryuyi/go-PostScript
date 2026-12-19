@@ -2810,3 +2810,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted through the available GitHub connection; no passing result is claimed.
 - CI push workflow status pending; CI failures do not block independent development.
 - Implementation complete; runtime validation pending.
+
+
+### 2026-12-19 — Increment 850: multiple BOS envelopes interleaved with ASCII roots
+- [x] Archived the plan before implementation: `docs/plans/2026-12-19-parser-multiple-bos-envelope-interleaving-increment-850.md`.
+- [x] Added `TestParseSourceInterleavesMultipleBOSAndASCIIRoots` to existing `parser/parser_test.go`; no additional test file.
+- [x] Builds two independent one-record BOS integer envelopes separated by ASCII literal-name content, with an ASCII integer before and after.
+- [x] Asserts all five AST roots in source order, both BOS envelope source anchors, and final ASCII token byte/line/column span after binary bytes.
+- [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted through the available GitHub connection; no passing result is claimed.
+- CI push workflow status pending; CI failures do not block independent development.
+- Implementation complete; runtime validation pending.
