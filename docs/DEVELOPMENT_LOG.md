@@ -6519,3 +6519,15 @@
 - 计划：`docs/plans/2026-12-19-parser-cross-token-bos-ast-metadata-isolation-increment-716.md`。
 - 测试提交：`524e428ff9f125576d5242ba98f475419393a3fc`。
 - gofmt、focused fuzz、Go tests、race、vet 尚未执行，不声明通过。
+
+
+## 2026-12-19 — Parser composite opening-token fidelity increment 717
+
+- 审查既有任意 Token 流 Fuzz 校验器及复合结构测试，未重复增加专项测试。
+- 扩展 `FuzzParserArbitraryTokenStreams`：普通数组、过程、字典 AST 节点必须能按 Token Kind 和源偏移匹配 Parser 快照中的起始 Token。
+- 对匹配到的 Token 执行完整相等校验，覆盖 Text、Value、Start、End。
+- 显式排除 BOS 物化的 ArrayStart 引用节点，其合成 Token 元数据继续由 BOS 专项断言覆盖。
+- 无生产代码改动，无新增测试文件。
+- 计划：`docs/plans/2026-12-19-parser-composite-opening-token-fidelity-increment-717.md`。
+- 测试提交：`635bf2b6bea4b89297bcde38828e8f69d895e96c`。
+- gofmt、focused fuzz、Go tests、race、vet 尚未执行，不声明通过。
