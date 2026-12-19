@@ -7662,3 +7662,10 @@ CI: Go CI Run `50502279522` (#3006) was cancelled; Runner Diagnostic Run `505022
 ### Increment 981 — Parser source-span and BOS preflight audit
 
 Archived the next incremental plan at `docs/plans/2026-12-19-parser-source-span-bos-preflight-increment-981.md`. The next work is to reconcile byte-based source spans, compare reachable-record preflight with materialization, inspect CI logs, and add only missing regression coverage. Continue development independently of runner failures; mark validation complete only with actual command output or completed CI evidence. Plan commit: `ac2cfb4`.
+
+
+## Increment 980 — Parser diagnostics and preflight contracts
+
+Aligned Parser test expectations with the current public diagnostics (literal PostScript delimiters), the whole-stream EOF preflight contract, and the documented BOS reachable-root rule. Replaced a malformed multi-node cycle fixture with a contiguous-reference cycle entered from distinct roots, corrected mixed shared-DAG branch topology, and raised the dual-cycle root retry boundary to 7. All changes remain in `parser/parser_test.go`.
+
+Commits: `169c8ee`, `9dd4329`, `4c39b89`, `307a133`, `65aa70d`. Fresh CI pending.
