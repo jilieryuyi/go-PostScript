@@ -32764,3 +32764,93 @@ func TestParseEmptyDictionaryTriviaPreservesDelimiterAndRootBoundaries(t *testin
 		})
 	}
 }
+
+
+func TestParseEmptyProcedureTriviaPreservesDelimiterAndRootBoundaries(t *testing.T) {
+	tests := []struct {
+		name           string
+		source         string
+		procedureRoot  int
+		wantRootValues []int64
+	}{
+		{
+			name:           "adjacent delimiters",
+			source:         "{} 9",
+			procedureRoot:  0,
+			wantRootValues: []int64{9},
+		},
+		{
+			name:           "comment and LF between delimiters",
+			source:         "{ % between delimiters\n } 9",
+			procedureRoot:  0,
+			wantRootValues: []int64{9},
+		},
+		{
+			name:           "CRLF between delimiters with surrounding roots",
+			source:         "7 {\r\n}\r\n9",
+			procedureRoot:  1,
+			wantRootValues: []int64{7, 9},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens, err := lexer.New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatalf("lexer.All() error = %v", err)
+			}
+			openIndex := -1
+			for i, tok := range tokens {
+				if tok.Kind == lexer.ProcedureStart {
+					openIndex = i
+					break
+				}
+			}
+			if openIndex < 0 {
+				t.Fatal("token stream has no ProcedureStart")
+			}
+
+			p := New(tokens)
+			program, err := p.Parse()
+			if err != nil {
+				t.Fatalf("Parse() error = %v", err)
+			}
+			wantRoots := len(tt.wantRootValues) + 1
+			if program == nil || len(program.Nodes) != wantRoots {
+				t.Fatalf("top-level nodes = %#v, want %d roots", program, wantRoots)
+			}
+
+			procedure := program.Nodes[tt.procedureRoot]
+			if procedure.Kind != ProcedureNode || !procedure.Executable || len(procedure.Children) != 0 {
+				t.Fatalf("procedure root = %#v, want empty executable ProcedureNode", procedure)
+			}
+			if procedure.Token != tokens[openIndex] {
+				t.Errorf("procedure opening token = %+v, want exact lexer token %+v", procedure.Token, tokens[openIndex])
+			}
+			if procedure.Token.Start.Offset < 0 || procedure.Token.End.Offset-procedure.Token.Start.Offset != 1 {
+				t.Errorf("procedure opening span = %+v..%+v, want one-byte { span", procedure.Token.Start, procedure.Token.End)
+			}
+
+			valueIndex := 0
+			for rootIndex, node := range program.Nodes {
+				if rootIndex == tt.procedureRoot {
+					continue
+				}
+				if node.Kind != AtomNode || node.Token.Kind != lexer.Integer {
+					t.Errorf("root %d = %#v, want integer atom", rootIndex, node)
+					continue
+				}
+				if valueIndex >= len(tt.wantRootValues) || node.Token.Value != tt.wantRootValues[valueIndex] {
+					t.Errorf("root %d value = %#v, want %v", rootIndex, node.Token.Value, tt.wantRootValues)
+				}
+				valueIndex++
+			}
+			if valueIndex != len(tt.wantRootValues) {
+				t.Errorf("preceding/following integer roots = %d, want %d", valueIndex, len(tt.wantRootValues))
+			}
+			if p.pos != len(tokens) || p.depth != 0 {
+				t.Errorf("parser state after complete stream = cursor %d depth %d, want %d/0", p.pos, p.depth, len(tokens))
+			}
+		})
+	}
+}
