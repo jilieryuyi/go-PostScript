@@ -21032,7 +21032,15 @@ func TestExecutionStackBatchOperationsAreAtomicAndReleaseReferences(t *testing.T
 		}
 	}
 
+	compositeForClear := object.Object{
+		Kind:     object.ProcedureKind,
+		Identity: &object.Identity{},
+		Children: []object.Object{{Kind: object.StringKind, Value: "released by Clear"}},
+	}
 	if err := stack.Push(first); err != nil {
+		t.Fatal(err)
+	}
+	if err := stack.Push(compositeForClear); err != nil {
 		t.Fatal(err)
 	}
 	stack.Clear()
@@ -21040,8 +21048,28 @@ func TestExecutionStackBatchOperationsAreAtomicAndReleaseReferences(t *testing.T
 		t.Fatalf("stack length after Clear = %d, want 0", stack.Len())
 	}
 	for index, value := range stack.values[:cap(stack.values)] {
-		if value.Kind != object.InvalidKind || value.Value != nil || value.Executable || value.Identity != nil || value.Children != nil {
+		if !reflect.DeepEqual(value, object.Object{}) {
 			t.Fatalf("backing slot %d retained reference after Clear: %#v", index, value)
+		}
+	}
+
+	// Clearing an already empty stack must remain safe and preserve reusable capacity.
+	stack.Clear()
+	if stack.Len() != 0 {
+		t.Fatalf("stack length after repeated Clear = %d, want 0", stack.Len())
+	}
+	if cap(stack.values) != 3 {
+		t.Fatalf("capacity after Clear = %d, want 3", cap(stack.values))
+	}
+	if err := stack.Push(second); err != nil {
+		t.Fatalf("Push after Clear: %v", err)
+	}
+	if got, err := stack.Pop(); err != nil || got.Value != int64(2) {
+		t.Fatalf("Pop after Clear reuse = %#v, %v", got, err)
+	}
+	for index, value := range stack.values[:cap(stack.values)] {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Fatalf("backing slot %d retained reference after Clear reuse: %#v", index, value)
 		}
 	}
 }
