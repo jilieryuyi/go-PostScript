@@ -2231,6 +2231,6 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 
 ## 2026-12-19 — Increment 797: Zero-length BOS view as a transitive overlap bridge
 - [x] Plan archived at `docs/plans/2026-12-19-parser-zero-length-bos-transitive-bridge-increment-797.md`.
-- [ ] Implementation pending in existing `parser/parser_test.go`.
-- [ ] Runtime validation pending; no tests claimed as run.
-- [ ] CI outcome pending.
+- [x] Added `FuzzParserZeroLengthBOSViewBridgesTransitiveCycle` to existing `parser/parser_test.go`; no new test file.
+- [ ] Runtime validation pending; repository clone unavailable due to github.com DNS resolution failure, so no tests were run.
+- [x] CI checked: Go CI and Runner Diagnostic failed; job steps empty and logs unavailable, root cause unknown.
