@@ -2725,3 +2725,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Runtime formatting, focused/full tests, race, vet, and coverage remain unexecuted/unverified; no pass claimed.
 - CI status pending; CI failure does not block independent development.
 - Status: implementation complete; runtime validation pending.
+
+## 2026-12-19 — Increment 860: resolved BOS immediately-evaluated names
+- [x] Plan archived before implementation: `docs/plans/2026-12-19-parser-bos-resolved-immediately-evaluated-name-increment-860.md`.
+- [x] Extended the existing public resolver integration test, without adding a function or test file.
+- [x] Covers a successful Type 6 resolver lookup with the encoded executable bit set.
+- [x] Checks call order, canonical value, immediately-evaluated token kind, and non-executable AST semantics.
+- [ ] Runtime formatting, focused/full tests, race, vet, and coverage remain unexecuted/unverified; no pass claimed.
+- CI status pending; CI failure does not block independent development.
+- Status: implementation complete; runtime validation pending.
