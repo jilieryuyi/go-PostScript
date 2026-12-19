@@ -25,3 +25,10 @@ Harden the shared operator dispatch boundary so a malformed execution context ca
 - [x] Verify execution budget is unchanged on invalid dispatch.
 - [x] Keep tests in vm/vm_test.go.
 - [x] Record CI result: no workflow run is associated with this commit; earlier failed runs belong to a different commit.
+
+
+### CI follow-up
+- Go CI run 50424245976 and Runner Diagnostic run 50424245950 both completed with failure for implementation commit dfd6dd41fa0689799520f7190ac54509c635ac61.
+- Both jobs exposed steps=null and logs_url=null; log retrieval returned BlobNotFound. No test output or actionable root cause is available.
+- This is recorded as a CI/infrastructure failure of unknown cause. It is not a passing test result, and it does not block the next independent development increment.
+- [x] Record CI result and unavailable diagnostics.
