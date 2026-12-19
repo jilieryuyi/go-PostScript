@@ -10705,8 +10705,10 @@ func TestParseBOSIsolatesTopLevelExpansionAndFailure(t *testing.T) {
 		}
 		first, second := program.Nodes[0].Children[0], program.Nodes[0].Children[1]
 		if first.Kind != ArrayNode || len(first.Children) != 1 ||
-			first.Children[0].Kind != ArrayNode || len(first.Children[0].Children) != 0 {
-			t.Fatalf("first root cycle = %#v, want finite two-node expansion", first)
+			first.Children[0].Kind != ArrayNode || len(first.Children[0].Children) != 1 ||
+			first.Children[0].Children[0].Kind != ArrayNode ||
+			len(first.Children[0].Children[0].Children) != 0 {
+			t.Fatalf("first root cycle = %#v, want finite expansion including the back-edge leaf", first)
 		}
 		if second.Kind != ArrayNode || len(second.Children) != 1 ||
 			second.Children[0].Kind != ArrayNode || len(second.Children[0].Children) != 1 ||
