@@ -7607,3 +7607,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage claim is made.
 - [ ] CI status has not yet been verified for test commit `46fc4b73dff26d3ce189d6530547fcb1dc72f381`.
 - Plan: `docs/plans/2026-12-19-parser-first-of-consecutive-extra-closers-increment-932.md`.
+
+- [x] Go CI #2826 and Runner Diagnostic #2440 for Increment 932 both failed; jobs exposed `steps=null` and `logs_url=null`, so root cause is unknown. CI failure did not block development.
