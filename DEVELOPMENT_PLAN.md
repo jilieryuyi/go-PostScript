@@ -1325,3 +1325,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] No production changes and no additional test files.
 - [ ] Local gofmt, focused/full tests, active fuzzing, race tests, and coverage have not been executed; no pass is claimed.
 - Plan: `docs/plans/2026-12-19-sequential-composite-failure-fuzz-increment-667.md`.
+
+- Increment 667 CI: Go CI (2471) and Runner Diagnostic (2085) failed; step metadata/logs unavailable, cause unconfirmed. Local formatting/tests/fuzz/race/coverage remain unexecuted.
