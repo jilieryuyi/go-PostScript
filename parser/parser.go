@@ -1023,7 +1023,7 @@ func binaryObjectNodeWithResolverBudgetDepth(seq *lexer.BinaryObjectSequenceData
 			}
 		}()
 		for i := 0; i < ref.Length; i++ {
-						nextDepth := depth
+				nextDepth := depth
 			nextDepthOverflow := depthOverflow
 			if !nextDepthOverflow {
 				if depth == math.MaxInt {
