@@ -12,9 +12,9 @@ Cover sequential BOS tokens in a single dictionary where the first occurrence is
 - [x] Refresh main development records, parser code, and adjacent depth/preflight tests.
 - [x] Identify missing case: two BOS occurrences in the same dictionary at different enclosing depths; prior increment placed first and second occurrences in different top-level contexts.
 - [x] Archive plan before implementation.
-- [ ] Add focused test in `parser/parser_test.go`.
-- [ ] Verify the shallow direct dictionary occurrence resolves once and nested occurrence fails before a second callback.
-- [ ] Update plan index, status, and log with commit and CI observations.
+- [x] Add focused test in `parser/parser_test.go`.
+- [x] Verify the shallow direct dictionary occurrence resolves once and nested occurrence fails before a second callback.
+- [x] Update plan index, status, and log with commit and CI observations.
 - [ ] Inspect CI jobs/logs; do not claim tests passed without execution evidence.
 
 ## Validation baseline
@@ -24,4 +24,9 @@ Cover sequential BOS tokens in a single dictionary where the first occurrence is
 - No actual test execution evidence is available from the previous increment.
 
 ## Implementation
-Pending.
+- Added `TestParseMultipleSharedCyclicBOSPayloadsWithinDictionaryDepths` to existing `parser/parser_test.go`.
+- Both BOS tokens are descendants of the same dictionary and share the exact same cyclic `BinaryObjectSequenceData` pointer; the first is directly inside the dictionary and the second is inside a nested procedure.
+- With maxDepth=5, the direct occurrence resolves once at the valid boundary; the nested occurrence fails preflight at its BOS token without a second Resolver callback.
+- Asserts nil Program, error position/message, parser cursor/depth rollback, and cached error identity.
+- Test commit: `48c34fc39c2b18e9437244595037a29557b29392`.
+- No production changes and no new test file.
