@@ -696,3 +696,12 @@ undefinedundefinedundefined
 - [ ] Runtime tests and coverage measurement remain unverified; no coverage percentage or passing result is claimed.
 - [x] No push workflow run was returned for test commit `11b3c10`.
 
+
+
+## Increment 822 — mixed nested composites and depth boundaries
+- [x] Added mixed nested array/procedure/dictionary/array AST coverage at the exact configured maximum depth.
+- [x] Added one-level-over-limit test asserting the rejected composite opener position.
+- [x] Added deeply nested mismatched delimiter test asserting the offending closer position.
+- [ ] Runtime tests and coverage measurement remain unverified; no coverage percentage or passing result is claimed.
+- [x] No push workflow run was returned for test commit `73f8115`.
+
