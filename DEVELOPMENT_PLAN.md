@@ -1388,3 +1388,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Reused the existing parser test file; no production changes or extra test files.
 - [ ] Local gofmt, focused/full Go tests, active fuzzing, race tests, and coverage have not been executed; no pass is claimed.
 - Plan: `docs/plans/2026-12-19-token-header-snapshot-isolation-increment-673.md`.
+
+
+### 2026-12-19 — Increment 674: Cross-token overlapping payload view fuzzing
+- [x] Archived the incremental plan before implementation.
+- [x] Added bounded `FuzzParserCrossTokenOverlappingPayloadViews` to `parser/parser_test.go`.
+- [x] Varies backing length, overlap boundary, slice view geometry, and forward/reverse token-root order for `[]any` and nested `[]byte` payloads.
+- [x] Verifies shared snapshot backing, mutation visibility across overlapping views, and detachment from caller-owned storage.
+- [x] Reused the existing parser test file; no production changes or extra test files.
+- [ ] Local gofmt, focused/full Go tests, active fuzzing, race tests, and coverage have not been executed; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-cross-token-overlapping-view-fuzz-increment-674.md`.
