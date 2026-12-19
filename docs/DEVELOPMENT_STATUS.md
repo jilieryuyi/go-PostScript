@@ -8612,3 +8612,7 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Main Go CI remains automatic with unchanged quality gates.
 - [ ] Existing queued runs remain in GitHub Actions; no runtime validation result yet.
 
+## Increment 1168 — Parser nil receiver test
+- [x] Added nil-receiver coverage for `(*SyntaxError).Error` in `parser/parser_test.go`.
+- [ ] Current-main test suite and 100.0% Parser coverage are not yet confirmed.
+
