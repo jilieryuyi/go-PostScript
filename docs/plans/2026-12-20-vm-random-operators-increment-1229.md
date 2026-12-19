@@ -13,12 +13,21 @@ Add the standard PostScript `rand`, `srand`, and `rrand` operators with interpre
 - Validate integer operands and stack capacity before changing either random state or operand stack.
 - Keep all regression tests in `vm/vm_test.go`; do not create a separate random test file.
 
-## Tasks
-- [ ] Add random state to `ExecutionContext` and initialize it deterministically.
-- [ ] Implement/register `rand`, `srand`, and `rrand`; update the expected standard operator count and required-name checks.
-- [ ] Test repeatability after reseeding, state isolation between contexts, returned value range, seed type errors, underflow, and full-stack atomicity.
-- [ ] Verify formatting, full tests, exact 100.0% Lexer/Parser statement coverage, race, all fuzz targets, and vet through CI.
-- [ ] Fix any reproducible defects without weakening quality gates.
+## Completed
+- [x] Added deterministic context-local PRNG state to `ExecutionContext` (initial state 1).
+- [x] Implemented and registered `rand`, `srand`, and `rrand`; standard operator count and required-name assertions updated from 90 to 93.
+- [x] `rand` advances a 31-bit LCG and does not mutate state if the operand stack is full.
+- [x] `srand` accepts integer seeds and normalizes signed values into the 31-bit range; invalid operands leave stack and state unchanged.
+- [x] `rrand` returns current state without advancing it.
+- [x] Added tests for reseed reproducibility, context isolation, range/type, invalid seed, underflow, negative seed normalization, and stack overflow.
+- [x] All VM tests remain grouped in existing `vm/vm_test.go`; no new test files.
+
+## Validation
+- [x] Source and tests committed directly to `main`.
+- [x] Push-triggered Go CI #3332 observed for current test commit `6aad957c00879aa818bb8a689aa5837980692d62`.
+- [ ] Obtain runner allocation and verify gofmt/full tests.
+- [ ] Verify exact 100.0% Lexer/Parser coverage, race, all fuzz targets, and vet.
+- [ ] Fix reproducible CI failures without weakening quality gates.
 
 ## Status
-Plan archived before source changes. CI #3329 from the prior increment remains pending with no runner steps; no runtime validation claim is carried forward.
+Implementation and consolidated regression tests are committed. CI #3332 is queued; runtime validation remains pending and no test-pass claim is made.
