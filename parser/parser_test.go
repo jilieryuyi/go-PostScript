@@ -26331,7 +26331,6 @@ func FuzzParseSourceConsecutiveBOSAndASCIIMixedRoots(f *testing.F) {
 
 		asciiStart := len(source)
 		source = append(source, '[', '7', ']')
-		asciiEnd := len(source)
 
 		for i := 2; i < len(types); i++ {
 			start := len(source)
