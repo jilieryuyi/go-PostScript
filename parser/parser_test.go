@@ -16561,3 +16561,90 @@ func TestParseHomogeneousNumberArrayPayloadValidation(t *testing.T) {
 		}
 	})
 }
+
+
+// FuzzParseHomogeneousNumberArrayPayloadKinds checks the complete accepted
+// payload domain and preserves element order, numeric kinds, and source spans.
+func FuzzParseHomogeneousNumberArrayPayloadKinds(f *testing.F) {
+	for _, seed := range [][]byte{
+		{},
+		{0},
+		{1, 1, 1},
+		{0, 1, 0, 1},
+		{2},
+		{0, 2, 1},
+		{3, 4, 5},
+		{1, 0, 2, 1, 0},
+	} {
+		f.Add(seed)
+	}
+
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 16 {
+			input = input[:16]
+		}
+		start := lexer.Position{Offset: 120, Line: 8, Column: 5}
+		end := lexer.Position{Offset: 120 + len(input) + 2, Line: 8, Column: 5 + len(input) + 2}
+		values := make([]any, len(input))
+		wantKinds := make([]lexer.Kind, len(input))
+		valid := true
+		for i, selector := range input {
+			switch selector % 5 {
+			case 0:
+				values[i] = int64(int8(selector))
+				wantKinds[i] = lexer.Integer
+			case 1:
+				values[i] = float64(selector) / 4
+				wantKinds[i] = lexer.Real
+			case 2:
+				values[i] = fmt.Sprintf("not-a-number-%d", selector)
+				valid = false
+			case 3:
+				values[i] = nil
+				valid = false
+			case 4:
+				values[i] = selector%2 == 0
+				valid = false
+			}
+		}
+
+		p := New([]lexer.Token{
+			{Kind: lexer.HomogeneousNumberArray, Value: values, Start: start, End: end},
+			{Kind: lexer.EOF, Start: end, End: end},
+		})
+		program, err := p.Parse()
+		if valid {
+			if err != nil {
+				t.Fatalf("Parse() error = %v for valid values %#v", err, values)
+			}
+			if program == nil || len(program.Nodes) != 1 {
+				t.Fatalf("Parse() program = %#v, want one array node", program)
+			}
+			node := program.Nodes[0]
+			if node.Kind != ArrayNode || node.Executable || len(node.Children) != len(values) {
+				t.Fatalf("array node = %#v, want literal array with %d children", node, len(values))
+			}
+			for i, child := range node.Children {
+				if child.Kind != AtomNode || child.Token.Kind != wantKinds[i] || !reflect.DeepEqual(child.Token.Value, values[i]) {
+					t.Fatalf("child %d = %#v, want atom kind %v value %#v", i, child, wantKinds[i], values[i])
+				}
+				if child.Token.Start != start || child.Token.End != end {
+					t.Fatalf("child %d positions = (%#v, %#v), want (%#v, %#v)", i, child.Token.Start, child.Token.End, start, end)
+				}
+			}
+			return
+		}
+
+		if err == nil || program != nil {
+			t.Fatalf("Parse() = (%#v, %v), want nil Program and payload error", program, err)
+		}
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok || syntaxErr.Position != start || syntaxErr.Message != "invalid homogeneous number array element" {
+			t.Fatalf("Parse() error = %#v, want positioned homogeneous element SyntaxError", err)
+		}
+		secondProgram, secondErr := p.Parse()
+		if secondProgram != nil || secondErr != err {
+			t.Fatalf("repeated Parse() = (%#v, %v), want nil Program and identical cached error", secondProgram, secondErr)
+		}
+	})
+}
