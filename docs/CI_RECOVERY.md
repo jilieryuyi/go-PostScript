@@ -1,0 +1,54 @@
+# GitHub Actions CI recovery
+
+This repository's automatic Go CI and runner-diagnostic runs have remained pending/queued before any job step starts. Use this runbook to create fresh, explicitly dispatched runs and capture actionable evidence.
+
+## Manual dispatch
+
+All three workflows below declare `workflow_dispatch` and target the `main` branch.
+
+### 1. Full Go CI
+
+1. Open the repository's **Actions** tab.
+2. Select **Go CI**.
+3. Open **Run workflow**, select branch `main`, and confirm **Run workflow**.
+4. Record the run ID and wait for the first job step.
+
+This workflow checks Go formatting, runs `go test ./...`, generates independent Lexer and Parser coverage profiles, enforces 100.0% statement coverage for both packages, runs the race detector and fuzz targets, uploads diagnostics, and runs `go vet ./...`.
+
+### 2. Runner allocation diagnostic
+
+1. Select **Runner Diagnostic** in the Actions tab.
+2. Open **Run workflow**, select branch `main`, and confirm **Run workflow**.
+3. Check whether the first step, **Confirm lightweight hosted runner started**, begins.
+
+The workflow uses `ubuntu-slim` and runs the complete tests and package coverage checks. It is independent of the standard Go CI concurrency group.
+
+### 3. Focused coverage-only workflow
+
+1. Select **Parser and Lexer Coverage**.
+2. Open **Run workflow**, select branch `main`, and confirm **Run workflow**.
+3. When complete, download the `parser-lexer-coverage` artifact.
+4. Inspect `lexer.cover` and `parser.cover` with `go tool cover -func`.
+
+This workflow is useful when coverage profiles are the immediate priority.
+
+## Evidence to capture when runs remain queued
+
+For each fresh run, record:
+
+- Workflow name and run ID.
+- Creation time and latest status.
+- Whether a job has been allocated.
+- Whether the first diagnostic step has started.
+- Job logs, if any.
+- Whether coverage artifacts were produced.
+
+If a run remains queued without job allocation, treat it as an Actions scheduling/runner-allocation issue. Check [GitHub Status](https://www.githubstatus.com/) and escalate with the run IDs and timestamps through repository administration or GitHub Support. Do not infer an application-code failure from a run that never starts.
+
+## Validation policy
+
+- Never report tests, race, fuzz, vet, formatting, or coverage as passing unless the corresponding job output confirms it.
+- Keep the Lexer and Parser statement-coverage requirement at **100.0%**.
+- Select follow-up code and tests from real failing output or `go tool cover -func` reports.
+- Keep tests grouped in their existing module test files (`lexer/lexer_test.go` and `parser/parser_test.go`) unless a distinct package boundary requires otherwise.
+- Do not create empty source commits or weaken CI gates merely to trigger another run.
