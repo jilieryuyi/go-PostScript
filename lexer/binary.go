@@ -195,7 +195,7 @@ type BinaryArrayReference struct {
 }
 
 // BinaryObject is one decoded eight-byte record in a binary object sequence.
-// Composite arrays retain references into BinaryObjectSequence.Objects rather
+// Composite arrays retain references into BinaryObjectSequenceData.Objects rather
 // than recursively copying values, so shared and recursive references remain
 // representable.
 type BinaryObject struct {
@@ -207,7 +207,7 @@ type BinaryObject struct {
 
 // BinaryObjectSequence is the decoded, flat object graph of a PLRM binary
 // object sequence. Objects[0:TopLevelCount] form the top-level array.
-type BinaryObjectSequence struct {
+type BinaryObjectSequenceData struct {
 	TokenType    byte
 	Tag          byte
 	TopLevelCount int
@@ -279,7 +279,7 @@ func (l *Lexer) scanBinaryObjectSequence(start Position, typ byte) (Token, error
 	return l.token(BinaryObjectSequence, start, seq), nil
 }
 
-func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byte, little bool, resolver SystemNameResolver) (*BinaryObjectSequence, error) {
+func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byte, little bool, resolver SystemNameResolver) (*BinaryObjectSequenceData, error) {
 	if typ < 128 || typ > 131 {
 		return nil, fmt.Errorf("invalid binary object sequence token type %d", typ)
 	}
