@@ -3070,3 +3070,15 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Push workflow lookup for implementation commit `e405ff4fba02dc6e3301cbbbeae4ee6b9f0e69b8` returned no workflow runs.
 - Status: source-level regression added; runtime validation pending. No test-pass claim.
 
+## 2026-12-19 — Increment 893: Dictionary BOS Resolver source order
+- [x] Archived the increment plan before implementation.
+- [x] Added `TestDictionaryBOSOperandsResolveInSourceOrder` to `parser/parser_test.go`.
+- [x] Placed separate Type 3 and Type 6 encoded system-name BOS envelopes in dictionary key/value operand positions.
+- [x] Asserted Resolver calls occur in source order across the two envelopes.
+- [x] Asserted Type 3 resolves to executable `Name`, while Type 6 resolves to non-executable `ImmediatelyEvaluatedName`.
+- [x] Asserted dictionary structure and trailing `/after` sibling remain intact.
+- [x] No additional test file created.
+- [ ] gofmt and Go tests not executed; GitHub editing connection does not expose a local Go runtime.
+- [x] Push workflow lookup for implementation commit `5d64fea2cc91317ea80792b7fbc86bffae035c2d` returned no workflow runs.
+- Status: regression source committed; runtime validation pending; no test-pass claim.
+
