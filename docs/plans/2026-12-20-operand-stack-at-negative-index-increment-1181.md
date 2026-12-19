@@ -16,3 +16,10 @@ No production change is indicated: `OperandStack.At` already rejects negative in
 
 ## Completion criteria
 The negative index is explicitly tested, the stack remains unchanged after the rejected access, and validation/CI state is reported without treating missing or queued runs as passing.
+
+## Delivery status
+- [x] Added `At(-1)` regression to the existing `vm/vm_test.go` stack-boundary test.
+- [x] Verified by source inspection that the assertion checks `ErrStackUnderflow` and then confirms the stack top remains 2.
+- [ ] `gofmt`, `go test ./vm`, and `go test ./...` not run in this environment.
+- [x] Checked push-triggered Actions and combined commit statuses for `d69c5a282dc0ea3bc8e020163ca65e160a7d17f0`: no runs/status checks returned. CI is unavailable/unconfirmed, not passing.
+- Status: test change committed; runtime/CI validation pending.
