@@ -2345,3 +2345,11 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - Implementation complete; runtime validation pending.
 
 - [x] CI checked for test commit `1120382`; Go CI #2649 and Runner Diagnostic #2263 failed with empty step lists; log downloads returned `BlobNotFound`. Root cause unavailable.
+
+## 2026-12-19 — Increment 810: end-to-end radix number parsing matrix
+- [x] Archived plan before implementation.
+- [x] Added `TestParseSourceEveryRadixDigitValue` to existing `parser/parser_test.go`; no new test file.
+- [x] Covers every legal digit across bases 2..36 through the full source → lexer → parser path, uppercase letters, AST integer values, source spelling/spans, and multi-digit values.
+- [ ] gofmt, focused/full tests, race, vet, and coverage not executed in this GitHub-only session; no pass claimed.
+- [ ] CI status pending.
+- Implementation complete; runtime validation pending.
