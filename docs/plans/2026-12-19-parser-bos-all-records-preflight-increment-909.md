@@ -17,13 +17,13 @@ Close a Parser validation gap where malformed records outside the top-level reac
 
 ## Acceptance
 - [x] Plan archived before implementation.
-- [ ] Every BOS record receives resolver-free direct validation before AST construction.
-- [ ] Unreachable malformed atom and array records are rejected.
-- [ ] Tests remain grouped in parser/parser_test.go.
+- [x] Every BOS record receives resolver-free direct validation before AST construction.
+- [x] Unreachable malformed atom and array records are rejected.
+- [x] Tests remain grouped in parser/parser_test.go; no new test file.
 - [ ] Go formatting/tests/race status recorded honestly.
 - [ ] CI outcome recorded; infrastructure failures do not block development.
 
 ## Completion
-- Production implementation: pending.
-- Regression source: pending.
+- Production implementation: committed (`2b82d2e`).
+- Regression source: committed (`8b56a2c`).
 - Runtime validation: pending.
