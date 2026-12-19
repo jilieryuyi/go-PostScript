@@ -6159,3 +6159,15 @@
 - Test commit: `7ef893904a3e9570100ec47fa1b441a31d689c62`.
 
 - Increment 677 CI for test commit `7ef893904a3e9570100ec47fa1b441a31d689c62`: Go CI run 50445913726 and Runner Diagnostic run 50445913745 failed with empty job step lists; cause unconfirmed. Local formatting/tests/fuzz/race/coverage remain unexecuted.
+
+
+## 2026-12-19 — Shared BOS malformed payload-kind isolation fuzz increment 678
+- [x] Added bounded `FuzzBinaryObjectNodeSharedMalformedPayloadKinds` in `parser/parser_test.go`.
+- [x] Covers four malformed record-validation branches: real fixed-point scale, name payload type, string length metadata, and negative array-reference offset.
+- [x] Checks exact SyntaxError message/position across two roots sharing the malformed record, caller-owned path-map restoration, independent valid integer parsing, and deterministic retry.
+- [x] No production changes; tests remain grouped in the existing Parser test file.
+- [ ] Local gofmt, `go test ./parser`, `go test ./...`, active fuzzing, race testing, vet, and coverage have not been executed; no pass or coverage result is claimed.
+- Plan: `docs/plans/2026-12-19-shared-bos-malformed-payload-kind-fuzz-increment-678.md`.
+- Test commit: `ecbb34ae7aeb4865cc928e295993c5061881139d`.
+
+- Increment 678 CI lookup for test commit `ecbb34ae7aeb4865cc928e295993c5061881139d`: push workflow runs returned empty; no Go test logs or coverage artifact are available. CI availability does not block subsequent development.
