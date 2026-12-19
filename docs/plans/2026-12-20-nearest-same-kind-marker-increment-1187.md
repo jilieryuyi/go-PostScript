@@ -16,3 +16,12 @@ Test-only unless a defect is demonstrated. Reuse `vm/vm_test.go`; do not add ano
 
 ## Completion criteria
 Given nested markers of the same kind, one call removes through the innermost marker only. The outer marker and its composite procedure metadata remain intact, and all discarded backing slots are zeroed.
+
+## Delivery status
+- [x] Added same-kind nested loop-marker coverage to the existing `vm/vm_test.go`.
+- [x] Verified `removeThroughMarker(markerLoop)` removes the innermost loop marker, retaining the outer marker and its composite procedure identity/children.
+- [x] Verified the discarded suffix is zeroed and draining the preserved outer scope clears all backing slots.
+- [x] No production code change and no new test file.
+- [ ] Local formatting, `go test ./vm`, and `go test ./...` have not been executed.
+- [ ] CI run for code commit `a0ce2743498193e2e3d2341f1d4a255fa3a7727f` is pending inspection.
+- Status: test implementation complete; runtime/CI validation pending.
