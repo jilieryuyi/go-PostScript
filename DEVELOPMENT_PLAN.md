@@ -3954,9 +3954,9 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 ### 2026-12-20 — Increment 1043: Resolver callback re-entry boundary
 - [x] Inspect `Parser.Parse` single-flight (`sync.Once`) behavior and existing Resolver/concurrency tests.
 - [x] Archive `docs/plans/2026-12-20-parser-resolver-reentry-increment-1043.md` before implementation.
-- [ ] Document that a Resolver callback must not recursively call `Parse` on the same Parser; separate Parser instances remain supported.
-- [ ] Add one grouped nested-independent-Parser regression to existing `parser/parser_test.go`; no new test file.
-- [ ] Verify nested parse results, callback order/count, and outer AST resolution.
+- [x] Document that a Resolver callback must not recursively call `Parse` on the same Parser; separate Parser instances remain supported.
+- [x] Add `TestParserResolverCanParseIndependentParserReentrantly` to existing `parser/parser_test.go`; no new test file.
+- [x] Verify nested/outer AST results, callback nesting order, and independent result caching without repeated callbacks.
 - [ ] Run gofmt, focused/full tests, race, and vet when a Go runner is available.
 - [ ] Inspect CI jobs/logs and record exact status.
 - Plan archive commit: `9e1cbebabf06fdb3b9f6beef1d5bfaddbd8f7858`.
