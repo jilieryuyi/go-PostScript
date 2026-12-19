@@ -4529,3 +4529,16 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - 测试提交：`77ae08cf2962cfcd63e213c21e2baffc95e5d50e`。
 - [ ] 尚未取得本轮实际 Go 测试执行结果；不标记测试通过。
 - 最新 Go CI #3194（run `50527630357`）pending，当前无 jobs；Runner Diagnostic #2808（run `50527630395`）queued，validation job `155906725659` 尚未分配 Runner。
+
+
+## Increment 1090 — BOS node-budget rollback on Resolver panic
+- **状态：回归测试已提交；执行待 CI Runner**
+- [x] 新增 `TestBinaryObjectMaterializationBudgetRollsBackAfterResolverPanic`，构造根数组先物化合法整数子节点，再在后续 EncodedSystemName 的 Resolver 回调中 panic。
+- [x] 断言错误规范化为 `*ResolverPanicError`，并保留原始 panic 值。
+- [x] 断言根级事务恢复精确初始节点预算，递归 defer 清理本次路径标记且保留调用者已有标记。
+- [x] 使用恢复后的预算和路径物化独立有效根节点，验证重试成功且预算只增加 1。
+- [x] 测试集中在 `parser/parser_test.go`，没有新增测试文件；生产代码未改动。
+- [x] 增量计划归档：`docs/plans/2026-12-20-parser-bos-budget-rollback-resolver-panic-increment-1090.md`。
+- 计划归档提交：`167a20dd9b65c7821a750eecd1160b1bc6f97b78`。
+- 测试提交：`e2d4e968380b8cf28637e25b2ccca1b3cdff0407`。
+- [ ] 尚未取得实际 Go 测试执行日志；不标记通过。
