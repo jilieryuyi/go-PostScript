@@ -3383,3 +3383,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] CI #2884 running; #2886 queued.
 - Commits: `7c9c3b0`, `52c43ed`, `557285d`, `a9f25dc`.
 - Plans: `docs/plans/2026-12-19-parser-synthetic-token-spans-increment-943.md`; `docs/plans/2026-12-19-vm-execution-stack-test-compile-increment-944.md`; `docs/plans/2026-12-19-dictionary-delete-backing-slot-test-increment-945.md`.
+
+
+## 2026-12-19 — Increments 946–947
+
+- [x] Increment 946: fixed VM Vet type mismatch and Parser depth fuzz out-of-range access.
+- [x] Increment 947: normalized EOF spans in four Parser fuzz token factories.
+- [ ] CI #2888 running; #2889 queued.
+- Commits: `407af6f`, `3111483`, `155f39d`.
+- Plans: `docs/plans/2026-12-19-vm-vet-parser-depth-fuzz-increment-946.md`; `docs/plans/2026-12-19-parser-fuzz-eof-fixtures-increment-947.md`.
