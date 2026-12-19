@@ -2065,3 +2065,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Execute fuzz seeds/fuzzing, Parser/full tests, race, and vet; runtime validation pending.
 - [ ] Review CI independently; no workflow runs were returned for `d99be54` at archival time.
 - Plan: `docs/plans/2026-12-19-snapshot-overlap-alias-fuzz-increment-750.md`.
+
+
+### Increment 751 — nil and empty snapshot payload semantics
+- [x] Audit nil, empty, and zero-length-with-capacity paths.
+- [x] Add grouped tests for `[]any`, `[]byte`, and BOS Objects nil/empty distinctions.
+- [x] Verify capacity retention and caller-storage isolation for zero-length views with spare capacity.
+- [x] Keep tests in `parser/parser_test.go`; no new test file.
+- [ ] Run gofmt, focused/full tests, race, and vet; runtime validation pending.
+- Plan: `docs/plans/2026-12-19-snapshot-nil-empty-payloads-increment-751.md`.
