@@ -2723,6 +2723,44 @@ func TestUnaryNumericOperators(t *testing.T) {
 	}
 }
 
+
+func TestUnaryTrigonometricOperatorsHandleLargeFiniteAngles(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	angles := []float64{math.MaxFloat64, -math.MaxFloat64, 1e300, -1e300}
+	for _, operator := range []string{"sin", "cos"} {
+		for _, angle := range angles {
+			t.Run(fmt.Sprintf("%s/%g", operator, angle), func(t *testing.T) {
+				context, err := NewExecutionContext(2, 1, 100)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := context.OperandStack.Push(object.Object{Kind: object.RealKind, Value: angle}); err != nil {
+					t.Fatal(err)
+				}
+				if err := registry.Execute(operator, context); err != nil {
+					t.Fatalf("%s(%g): %v", operator, angle, err)
+				}
+				got, err := context.OperandStack.Pop()
+				if err != nil || got.Kind != object.RealKind {
+					t.Fatalf("%s(%g) result = %#v, %v", operator, angle, got, err)
+				}
+				actual, ok := got.Value.(float64)
+				reduced := math.Remainder(angle, 360) * math.Pi / 180
+				want := math.Sin(reduced)
+				if operator == "cos" {
+					want = math.Cos(reduced)
+				}
+				if !ok || math.IsNaN(actual) || math.IsInf(actual, 0) || math.Abs(actual-want) > 1e-12 {
+					t.Fatalf("%s(%g) = %#v, want %g", operator, angle, got.Value, want)
+				}
+				if context.OperandStack.Len() != 0 {
+					t.Fatalf("stack depth = %d, want 0", context.OperandStack.Len())
+				}
+			})
+		}
+	}
+}
+
 func TestUnaryNumericOperatorErrorsPreserveOperand(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	tests := []struct { name, operator string; input object.Object }{
