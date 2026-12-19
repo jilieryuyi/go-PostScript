@@ -17222,20 +17222,35 @@ func FuzzParserAtomicPayloadLateFailure(f *testing.F) {
 			Column: int(selectors[3]%13) + 1,
 		}
 		tokens := make([]lexer.Token, 0, prefixCount+2)
+		prefixTokens := make([]lexer.Token, 0, prefixCount)
+		prefixKinds := [...]lexer.Kind{
+			lexer.Integer, lexer.Real, lexer.Name, lexer.LiteralName,
+			lexer.ImmediatelyEvaluatedName, lexer.String, lexer.Boolean,
+			lexer.EncodedName, lexer.Null, lexer.Mark,
+		}
 		for i := 0; i < prefixCount; i++ {
-			var prefix lexer.Token
-			switch byte(i+int(selectors[1])) % 4 {
-			case 0:
-				prefix = lexer.Token{Kind: lexer.Integer, Value: int64(i + 11)}
-			case 1:
-				prefix = lexer.Token{Kind: lexer.Real, Value: float64(i) + 0.5}
-			case 2:
-				prefix = lexer.Token{Kind: lexer.Name, Value: fmt.Sprintf("prefix%d", i)}
-			case 3:
-				prefix = lexer.Token{Kind: lexer.Boolean, Value: i%2 == 0}
+			prefixKind := prefixKinds[(int(selectors[1])+i)%len(prefixKinds)]
+			var prefixValue any
+			switch prefixKind {
+			case lexer.Integer:
+				prefixValue = int64(i + 11)
+			case lexer.Real:
+				prefixValue = float64(i) + 0.5
+			case lexer.Name, lexer.LiteralName, lexer.ImmediatelyEvaluatedName, lexer.String:
+				prefixValue = fmt.Sprintf("prefix%d", i)
+			case lexer.Boolean:
+				prefixValue = i%2 == 0
+			case lexer.EncodedName:
+				prefixValue = lexer.EncodedSystemName{Index: uint16(i + 1), Literal: (i+int(selectors[1]))%2 == 0}
+			case lexer.Null, lexer.Mark:
+				prefixValue = nil
 			}
-			prefix.Start = lexer.Position{Offset: i * 2, Line: 1, Column: i*2 + 1}
-			prefix.End = lexer.Position{Offset: i*2 + 1, Line: 1, Column: i*2 + 2}
+			prefix := lexer.Token{
+				Kind: prefixKind, Value: prefixValue,
+				Start: lexer.Position{Offset: i * 2, Line: 1, Column: i*2 + 1},
+				End: lexer.Position{Offset: i*2 + 1, Line: 1, Column: i*2 + 2},
+			}
+			prefixTokens = append(prefixTokens, prefix)
 			tokens = append(tokens, prefix)
 		}
 
@@ -17291,6 +17306,22 @@ func FuzzParserAtomicPayloadLateFailure(f *testing.F) {
 			}
 			if program == nil || len(program.Nodes) != prefixCount+1 {
 				t.Fatalf("valid %s program = %#v, want %d nodes", kind, program, prefixCount+1)
+			}
+			for i, wantToken := range prefixTokens {
+				got := program.Nodes[i]
+				wantExecutable := wantToken.Kind == lexer.Name
+				if wantToken.Kind == lexer.EncodedName {
+					wantExecutable = !wantToken.Value.(lexer.EncodedSystemName).Literal
+				}
+				if got.Kind != AtomNode || got.Token.Kind != wantToken.Kind || got.Token.Value != wantToken.Value {
+					t.Fatalf("prefix node %d = %#v, want atom %s with payload %#v", i, got, wantToken.Kind, wantToken.Value)
+				}
+				if got.Token.Start != wantToken.Start || got.Token.End != wantToken.End {
+					t.Fatalf("prefix node %d span = %+v..%+v, want %+v..%+v", i, got.Token.Start, got.Token.End, wantToken.Start, wantToken.End)
+				}
+				if got.Executable != wantExecutable {
+					t.Fatalf("prefix node %d executable = %v, want %v", i, got.Executable, wantExecutable)
+				}
 			}
 			last := program.Nodes[len(program.Nodes)-1]
 			if last.Kind != AtomNode || last.Token.Kind != kind || last.Token.Value != payload {
