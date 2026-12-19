@@ -4005,8 +4005,7 @@ func TestLexStringOctalEscapeConsumesAtMostThreeDigits(t *testing.T) {
 // TestDecodeASCII85TokenPreservesDecoderErrors covers the defensive decoder
 // error path independently of scanASCII85, whose prevalidation rejects malformed data.
 func TestDecodeASCII85TokenPreservesDecoderErrors(t *testing.T) {
-	lexer := New(nil)
-	start := Position{Offset: 7, Line: 2, Column: 3}
+	start := Position{Offset: 0, Line: 1, Column: 1}
 	tests := []struct {
 		name    string
 		source  []byte
@@ -4019,6 +4018,8 @@ func TestDecodeASCII85TokenPreservesDecoderErrors(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			lexer := New(tt.source)
+			lexer.off = len(tt.source)
 			token, err := lexer.decodeASCII85Token(start, tt.source)
 			if (err != nil) != tt.wantErr {
 				t.Fatalf("decodeASCII85Token(%q) error = %v, wantErr %v", tt.source, err, tt.wantErr)
