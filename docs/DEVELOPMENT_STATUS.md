@@ -8352,3 +8352,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Focused/full tests, race, fuzz, Vet, and coverage remain unverified.
 - Test commits: `922acacc553520cc841dfa7677190c71493dd321`, `6532ae5244dafcfc2ed78041cf1535527ecd4197`.
 - Plan: `docs/plans/2026-12-19-parser-source-span-offset-matrix-increment-982.md`.
+
+
+### Increment 982 — CI recovery attempt
+
+- [x] Rechecked Go CI #3010 (Run `50502548361`): the test job was cancelled without steps or logs.
+- [x] Requested a rerun of its cancelled test job through GitHub Actions; the API accepted the rerun request.
+- [ ] Rerun result is not yet visible; the rerun belongs to the earlier BOS test commit, not the later source-span matrix commits, so it is not evidence for increment 982.
+- [ ] Runner Diagnostic #2624 (Run `50502548346`) remains queued with no step output.
+- [ ] Latest source-span matrix commits still have no returned push workflow run or combined status at inspection time; latest code validation remains pending.
