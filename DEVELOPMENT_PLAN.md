@@ -1989,3 +1989,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Review CI independently; CI failures do not block subsequent development.
 - Commit: 92fd620.
 - Increment 744 CI follow-up: Go CI #2566 and Runner Diagnostic #2180 failed on test commit 92fd620. Both jobs returned null steps/log URLs; log downloads returned BlobNotFound (404). Root cause unavailable; CI failure does not block development.
+
+### 2026-12-19 — Increment 745: mixed graph snapshot invariance under Token root order
+- [x] Compare existing root-order regression with Increment 744 mixed []any/BOS/[]byte graph coverage.
+- [x] Add TestNewMixedAnyBOSCycleIsIndependentOfTokenRootOrder to parser/parser_test.go.
+- [x] Snapshot the same mixed cyclic source graph with forward and reverse Token roots.
+- [x] Assert equivalent cycle edges, shared []byte alias topology, and detached storage in both snapshots.
+- [x] Assert mutations propagate within each snapshot but not across snapshots or to caller storage.
+- [x] Keep tests grouped in parser/parser_test.go; no new test file and no production change.
+- [ ] Run gofmt, focused test, go test ./parser, full tests, race, vet, and coverage; runtime validation pending.
+- [ ] Review CI independently; CI failures do not block subsequent development.
+- Commit: 42cd02d.
