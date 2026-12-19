@@ -24978,7 +24978,6 @@ func FuzzParserNestedCompositeInvalidAtomRollback(f *testing.F) {
 			{Kind: lexer.ArrayStart, Text: "[", Start: lexer.Position{Offset: 1, Line: 1, Column: 1}, End: lexer.Position{Offset: 1, Line: 1, Column: 1}},
 			{Kind: lexer.ArrayEnd, Text: "]", Start: lexer.Position{Offset: 2, Line: 1, Column: 2}, End: lexer.Position{Offset: 2, Line: 1, Column: 2}},
 		}
-		failingRootIndex := len(tokens)
 		for level := 0; level <= failureLevel; level++ {
 			kind := (rotation + level) % len(openKinds)
 			position := lexer.Position{Offset: 100 + level*20, Line: 10 + level, Column: 1 + level}
@@ -25077,7 +25076,6 @@ func FuzzParserNestedCompositeAtomPayloadMatrix(f *testing.F) {
 			{Kind: lexer.ArrayStart, Text: "[", Start: lexer.Position{Offset: 1, Line: 1, Column: 1}, End: lexer.Position{Offset: 1, Line: 1, Column: 1}},
 			{Kind: lexer.ArrayEnd, Text: "]", Start: lexer.Position{Offset: 2, Line: 1, Column: 2}, End: lexer.Position{Offset: 2, Line: 1, Column: 2}},
 		}
-		failingRootIndex := len(tokens)
 		for level := 0; level <= failureLevel; level++ {
 			kind := (rotation + level) % len(openKinds)
 			position := lexer.Position{Offset: 100 + level*20, Line: 10 + level, Column: 1 + level}
