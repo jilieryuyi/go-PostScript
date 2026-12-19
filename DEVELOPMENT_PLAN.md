@@ -2431,8 +2431,8 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 ### Increment 802 — Mixed nested []any/BOS graphs with overlapping byte views
 - [x] Archive plan at `docs/plans/2026-12-19-parser-nested-any-bos-byte-views-increment-802.md` before implementation.
-- [ ] Add a focused nested mixed-graph regression to existing `parser/parser_test.go`; no new test file.
-- [ ] Verify byte-view offsets, len/cap, shared backing, BOS cycle closure, source detachment, and independent clone isolation.
-- [ ] Run gofmt, focused test, `go test ./parser`, `go test ./...`, race, and vet when source checkout is available; do not claim unexecuted checks passed.
-- [ ] Record CI outcome and update status.
-- Implementation and runtime validation pending.
+- [x] Add a focused nested mixed-graph regression to existing `parser/parser_test.go`; no new test file.
+- [x] Verify byte-view offsets, len/cap, shared backing, BOS cycle closure, source detachment, and independent clone isolation.
+- [ ] Run gofmt, focused test, `go test ./parser`, `go test ./...`, race, and vet; not executed because source is not checked out in the local runtime.
+- [x] Record CI outcome; no push workflow run was returned for test commit `c11eca9`.
+- Implementation complete; runtime validation pending.
