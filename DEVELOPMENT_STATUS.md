@@ -5816,3 +5816,12 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Current GitHub connection has no workflow-dispatch action; rerun operations require existing failed jobs, but this run has none.
 - [ ] Manually dispatch CI or restore runner/local execution; obtain test logs and Lexer/Parser coverage profiles.
 - Status: infrastructure allocation issue not explained by workflow YAML; no source/test edits or passing-test claims.
+
+
+## Increment 1204 — Current-main Lexer/Parser test compile repairs
+- [x] Fixed current Lexer test table at `lexer/lexer_test.go`: Type 145 entry now explicitly supplies encoded system-name index 0.
+- [x] Fixed current Parser test at the shared-BOS `BinaryObjectSequenceData` fixture: added the missing trailing comma after the nested `Objects` slice literal.
+- [x] Kept both changes in the existing module test files; no new test files.
+- [x] Fresh canonical Go CI #3301 (`50551556109`) was created for fixed SHA `8a9175c6f479dbc7e942141ac57b1963eddcae8e`, but remains Pending with zero jobs. The queue API still reports 61 queued workflow runs.
+- [ ] Await fresh runner execution; confirm test compilation, full suite, coverage profiles, race, fuzz and vet.
+- Status: compile defects fixed by inspection and exact failing diagnostics; not yet confirmed by a fresh build. No test-pass or coverage claim.
