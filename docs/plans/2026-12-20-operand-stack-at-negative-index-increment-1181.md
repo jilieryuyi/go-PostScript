@@ -23,3 +23,8 @@ The negative index is explicitly tested, the stack remains unchanged after the r
 - [ ] `gofmt`, `go test ./vm`, and `go test ./...` not run in this environment.
 - [x] Checked push-triggered Actions and combined commit statuses for `d69c5a282dc0ea3bc8e020163ca65e160a7d17f0`: no runs/status checks returned. CI is unavailable/unconfirmed, not passing.
 - Status: test change committed; runtime/CI validation pending.
+
+### CI follow-up
+- The repository Actions run list subsequently exposed Go CI run `50547709793` for code commit `d69c5a282dc0ea3bc8e020163ca65e160a7d17f0`; it is `pending` and has zero jobs so far.
+- Therefore CI has been triggered but has not started executing. No tests, coverage, race, fuzz, or vet result is available.
+- Current `main` combined status is also `pending` with zero status checks; this reflects the documentation HEAD, not a successful validation.
