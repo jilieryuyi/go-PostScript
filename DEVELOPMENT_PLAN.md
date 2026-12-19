@@ -2665,3 +2665,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Checked push workflow runs for test commit `d00c9cf`; no runs were returned.
 - Implementation complete; runtime validation pending.
 
+
+
+### Increment 824 — nested composite trivia and source-position preservation
+- [x] Archived the plan before implementation: `docs/plans/2026-12-19-parser-nested-trivia-spans-increment-824.md`.
+- [x] Added `TestParseNestedCompositeTriviaPreservesSourceSpans` to existing `parser/parser_test.go`; no new test file.
+- [x] Parses nested array → procedure → dictionary → array with CRLF/LF comments, tab, and spaces.
+- [x] Verifies AST nesting, dictionary key/value ordering, and exact Start/End positions for all composite openers and selected leaf atoms.
+- [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage not executed; no pass or coverage percentage claimed.
+- [ ] Push workflows Go CI #2668 and Runner Diagnostic #2282 were queued for test commit `2f9157c`; results pending.
+- Implementation complete; runtime validation and CI pending.
+
