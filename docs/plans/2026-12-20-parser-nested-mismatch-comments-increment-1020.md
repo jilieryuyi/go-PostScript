@@ -16,12 +16,15 @@ Verify that comments and mixed line endings do not change delimiter ownership: t
 ## Checklist
 - [x] Inspect current main, existing nested mismatch/rollback coverage, and Increment 1019 CI state.
 - [x] Archive plan before implementation.
-- [ ] Add mixed-newline comment cases to the existing nested mismatch table.
+- [x] Add mixed-newline comment cases to the existing nested mismatch table.
 - [ ] Run gofmt, focused/full tests, race, fuzz, Vet, and coverage where execution is available; do not claim unavailable checks.
 - [ ] Inspect CI for the test commit and record exact workflow/job state.
-- [ ] Update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and this plan.
+- [x] Update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and this plan with implementation outcome.
 
 ## Guardrails
 - Preserve current mismatch diagnostics and parser semantics.
 - The reported position must be the first mismatched closer, not the preceding comment or newline.
 - Keep same-module tests grouped in `parser/parser_test.go`.
+
+Test commit: `0bee410a155eede46855f2d1acb1fd2f1c191d47`.
+- [ ] Executable validation and CI confirmation pending; no test pass is claimed.
