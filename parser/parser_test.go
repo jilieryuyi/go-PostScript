@@ -22562,6 +22562,80 @@ func TestParserResolverPanicIsCached(t *testing.T) {
 	}
 }
 
+// TestParserResolverEmptyNamePreservesNameAttributes verifies a successful
+// Resolver hit may legitimately produce an empty canonical name without
+// collapsing literal, executable, or immediately-evaluated name semantics.
+func TestParserResolverEmptyNamePreservesNameAttributes(t *testing.T) {
+	t.Run("ordinary encoded names", func(t *testing.T) {
+		tokens := []lexer.Token{
+			{Kind: lexer.EncodedName, Text: "encoded-executable", Value: lexer.EncodedSystemName{Index: 71}},
+			{Kind: lexer.EncodedName, Text: "encoded-literal", Value: lexer.EncodedSystemName{Index: 72, Literal: true}},
+			{Kind: lexer.EOF},
+		}
+		program, err := NewWithSystemNameResolver(tokens, lexer.SystemNameResolverFunc(func(uint32) (string, bool) {
+			return "", true
+		})).Parse()
+		if err != nil {
+			t.Fatalf("Parse() error = %v", err)
+		}
+		if program == nil || len(program.Nodes) != 2 {
+			t.Fatalf("Program = %#v, want two resolved name nodes", program)
+		}
+		for i, want := range []struct {
+			kind       lexer.Kind
+			executable bool
+		}{
+			{kind: lexer.Name, executable: true},
+			{kind: lexer.LiteralName, executable: false},
+		} {
+			node := program.Nodes[i]
+			if node.Kind != AtomNode || node.Token.Kind != want.kind ||
+				node.Token.Text != "" || node.Token.Value != "" || node.Executable != want.executable {
+				t.Errorf("ordinary node %d = %#v, want kind %s, empty text/value, executable=%t",
+					i, node, want.kind, want.executable)
+			}
+		}
+	})
+
+	t.Run("BOS Type 3 and Type 6 names", func(t *testing.T) {
+		sequence := &lexer.BinaryObjectSequenceData{
+			TopLevelCount: 3,
+			Objects: []lexer.BinaryObject{
+				{Type: 3, Length: ^uint16(0), Executable: true, Value: lexer.EncodedSystemName{Index: 73}},
+				{Type: 3, Length: ^uint16(0), Executable: false, Value: lexer.EncodedSystemName{Index: 74, Literal: true}},
+				{Type: 6, Length: ^uint16(0), Executable: true, Value: lexer.EncodedSystemName{Index: 75, Literal: true}},
+			},
+		}
+		program, err := NewWithSystemNameResolver([]lexer.Token{
+			{Kind: lexer.BinaryObjectSequence, Value: sequence},
+			{Kind: lexer.EOF},
+		}, lexer.SystemNameResolverFunc(func(uint32) (string, bool) {
+			return "", true
+		})).Parse()
+		if err != nil {
+			t.Fatalf("Parse() error = %v", err)
+		}
+		if program == nil || len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 3 {
+			t.Fatalf("Program = %#v, want BOS wrapper with three name nodes", program)
+		}
+		for i, want := range []struct {
+			kind       lexer.Kind
+			executable bool
+		}{
+			{kind: lexer.Name, executable: true},
+			{kind: lexer.LiteralName, executable: false},
+			{kind: lexer.ImmediatelyEvaluatedName, executable: false},
+		} {
+			node := program.Nodes[0].Children[i]
+			if node.Kind != AtomNode || node.Token.Kind != want.kind ||
+				node.Token.Text != "" || node.Token.Value != "" || node.Executable != want.executable {
+				t.Errorf("BOS node %d = %#v, want kind %s, empty text/value, executable=%t",
+					i, node, want.kind, want.executable)
+			}
+		}
+	})
+}
+
 // TestParserBOSResolverPanicIsCached covers the Resolver call path used while
 // expanding binary object sequence name-table entries.
 func TestParserBOSResolverPanicIsCached(t *testing.T) {
