@@ -28019,3 +28019,43 @@ func TestParseSourceEmptyAndTriviaOnly(t *testing.T) {
 		})
 	}
 }
+
+
+// TestParseSourceTopLevelTriviaPreservesRootSpans verifies that comments and
+// whitespace between top-level objects are skipped without disturbing spans.
+func TestParseSourceTopLevelTriviaPreservesRootSpans(t *testing.T) {
+	source := "% header\\r\\n 17 % between\\r\\n[1] % tail\\n{add}"
+	program, err := ParseSource([]byte(source))
+	if err != nil {
+		t.Fatalf("ParseSource() error = %v", err)
+	}
+	if program == nil {
+		t.Fatal("ParseSource() returned nil Program")
+	}
+	if len(program.Nodes) != 3 {
+		t.Fatalf("top-level node count = %d, want 3", len(program.Nodes))
+	}
+	want := []struct {
+		text string
+		kind NodeKind
+		start lexer.Position
+		end lexer.Position
+	}{
+		{text: "17", kind: AtomNode, start: lexer.Position{Offset: 12, Line: 2, Column: 3}, end: lexer.Position{Offset: 14, Line: 2, Column: 5}},
+		{text: "[", kind: ArrayNode, start: lexer.Position{Offset: 25, Line: 3, Column: 1}, end: lexer.Position{Offset: 26, Line: 3, Column: 2}},
+		{text: "{", kind: ProcedureNode, start: lexer.Position{Offset: 36, Line: 4, Column: 1}, end: lexer.Position{Offset: 37, Line: 4, Column: 2}},
+	}
+	for i, expected := range want {
+		got := program.Nodes[i]
+		if got.Kind != expected.kind {
+			t.Errorf("root %d kind = %v, want %v", i, got.Kind, expected.kind)
+		}
+		if got.Token.Text != expected.text {
+			t.Errorf("root %d token text = %q, want %q", i, got.Token.Text, expected.text)
+		}
+		if got.Token.Start != expected.start || got.Token.End != expected.end {
+			t.Errorf("root %d span = [%+v, %+v), want [%+v, %+v)",
+				i, got.Token.Start, got.Token.End, expected.start, expected.end)
+		}
+	}
+}
