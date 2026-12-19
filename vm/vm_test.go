@@ -19374,3 +19374,87 @@ func TestExecuteRestoresOriginalDictionaryStackAfterCompoundPanicMutation(t *tes
 		t.Fatal("dictionary stack identity or contents changed during interpreter reuse")
 	}
 }
+
+
+func TestExecuteRejectsConcurrentCallOnSameInterpreterWithoutClearingActiveWork(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry := NewOperatorRegistry()
+	entered := make(chan struct{})
+	release := make(chan struct{})
+	if err := registry.Register("increment-608-block-same-interpreter", func(*ExecutionContext) error {
+		close(entered)
+		<-release
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	firstDone := make(chan error, 1)
+	go func() {
+		firstDone <- interpreter.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.OperatorKind, Value: "increment-608-block-same-interpreter"},
+			{Kind: object.IntegerKind, Value: int64(608)},
+		}})
+	}()
+	<-entered
+
+	if got := interpreter.ExecutionStack.Len(); got != 1 {
+		close(release)
+		t.Fatalf("active execution stack depth = %d, want one pending object", got)
+	}
+	pending := interpreter.ExecutionStack.values[0]
+	if pending.Kind != object.IntegerKind || pending.Value != int64(608) {
+		close(release)
+		t.Fatalf("pending object before rejected call = %#v, want integer 608", pending)
+	}
+
+	secondErr := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(999)},
+	}})
+	if secondErr == nil || secondErr.Error() != "vm: execution already in progress" {
+		close(release)
+		t.Fatalf("concurrent same-interpreter Execute error = %v, want execution-in-progress error", secondErr)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 1 {
+		close(release)
+		t.Fatalf("active execution stack depth after rejected call = %d, want 1", got)
+	}
+	if got := interpreter.ExecutionStack.values[0]; got.Kind != pending.Kind || got.Value != pending.Value {
+		close(release)
+		t.Fatalf("pending object changed after rejected call: %#v, want %#v", got, pending)
+	}
+	if context.OperandStack.Len() != 0 {
+		close(release)
+		t.Fatalf("rejected concurrent call modified operand stack: depth %d", context.OperandStack.Len())
+	}
+
+	close(release)
+	if err := <-firstDone; err != nil {
+		t.Fatalf("first Execute: %v", err)
+	}
+	if interpreter.ExecutionStack.Len() != 0 {
+		t.Fatalf("execution stack retained %d objects after completion", interpreter.ExecutionStack.Len())
+	}
+	if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(608) {
+		t.Fatalf("first execution result = %#v, %v; want 608", got, err)
+	}
+	if context.executionGuard.isActive() {
+		t.Fatal("execution guard remained active after first execution")
+	}
+
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(609)},
+	}}); err != nil {
+		t.Fatalf("same interpreter reuse after rejected concurrent call: %v", err)
+	}
+	if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(609) {
+		t.Fatalf("reused execution result = %#v, %v; want 609", got, err)
+	}
+}
