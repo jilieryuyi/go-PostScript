@@ -624,3 +624,11 @@
 - The regression covers both root orders, 0/cap headers, overlapping element identity, cloned cycle references, caller-storage isolation, and independent Parser snapshots.
 - Test commit: `cfc724f5f4d5acfc5952a0dcc78f4735c55063be`.
 - CI and executable test verification are pending; no gofmt, focused/full test, race, fuzz, coverage, or vet pass is claimed.
+
+
+## 2026-12-20 — Increment 1124: Zero-length overlapping byte views across Token and BOS roots
+- Archived the plan before implementation at `docs/plans/2026-12-20-parser-zero-length-overlapping-byte-views-increment-1124.md`.
+- Added `TestNewPreservesZeroLengthOverlappingByteViewsAcrossTokenAndBOSRoots` to the existing `parser/parser_test.go`; no new test file and no production changes.
+- The test covers distinct zero-length, positive-capacity byte views reachable from a direct token and a BOS object payload. It checks capacity-tail overlap identity, detached storage, caller-mutation isolation, and shared snapshot mutation.
+- Test commit: `2ea4b873f5ef314ad266da80f5547ff98ff24e49`.
+- Focused/full Go test execution is not available through the current GitHub connection; no pass is claimed. CI follow-up remains pending.
