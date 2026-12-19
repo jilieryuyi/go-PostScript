@@ -5692,3 +5692,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] No production code changes.
 - [ ] gofmt, focused fuzz, package/full tests, race, and vet remain unexecuted; no pass is claimed.
 - [ ] CI outcome pending; failures do not block the next increment.
+
+
+### Increment 784 — EOF sentinel and nesting-depth boundary matrix
+
+- [x] Archived the plan before implementation.
+- [x] Added `FuzzParserEOFSentinelCardinality`, `FuzzParserConfiguredDepthBoundary`, and `FuzzParserFailureDoesNotPublishFollowingComposite` to existing `parser/parser_test.go`; no new test file.
+- [x] Covered empty stream, single EOF, repeated EOF, and valid object followed by repeated EOF; asserted result, diagnostic, cursor, and cached outcome.
+- [x] Covered configured composite depth below, at, and above maxDepth; asserted success or exact limit diagnostic, rollback, and depth restoration.
+- [x] Covered malformed first composite followed by a valid composite; asserted no partial Program escapes and cached error remains stable.
+- [x] No production code changes.
+- [ ] gofmt, focused fuzz, package/full tests, race, and vet remain unexecuted; no pass is claimed.
+- [ ] CI outcome pending; failures do not block the next increment.
