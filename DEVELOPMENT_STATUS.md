@@ -3172,3 +3172,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 
 
 - Increment 900 CI observation: Go CI run `50479821990` and Runner Diagnostic run `50479822073` both failed; their job records expose `steps=null` and no test output. This is not evidence of a code-level test failure. Development continues per project policy.
+
+
+## 2026-12-19 — Increment 901: token source-span validation
+- [x] Plan archived before implementation.
+- [x] Parser rejects negative byte offsets and reversed token spans before consuming malformed tokens.
+- [x] Validation covers top-level atoms, direct object parsing, composite/dictionary openers, and nested tokens including closers.
+- [x] Regression tests cover negative/reversed spans, nested rollback, error caching, and valid zero-valued synthetic spans.
+- [x] Tests remain grouped in `parser/parser_test.go`.
+- [ ] gofmt, `go test ./parser`, `go test ./...`, and race tests not executed; no local Go runtime is exposed through the GitHub editing connection.
+- [ ] CI result pending; no test-pass claim.
+- Status: source and regression tests committed; runtime validation pending.
