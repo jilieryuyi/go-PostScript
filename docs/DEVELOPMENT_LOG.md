@@ -4997,3 +4997,4 @@
 - It also records the current non-transactional operand-content behavior: a push to the original operand stack remains after failure; pointer restoration is not content rollback.
 - No production change and no additional test file. Local gofmt and Go tests have not been executed; no passing result is claimed.
 - Plan: `docs/plans/2026-12-19-interpreter-combined-stack-error-recovery-increment-517.md`.
+- Increment 517 CI: Go CI Run 50415115043 and Runner Diagnostic Run 50415115114 both failed. Job step lists were unavailable (`steps=null`); log downloads returned `BlobNotFound`. Root cause unknown. CI failure does not block the next increment.
