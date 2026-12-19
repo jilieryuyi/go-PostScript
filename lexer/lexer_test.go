@@ -4002,27 +4002,39 @@ func TestLexStringOctalEscapeConsumesAtMostThreeDigits(t *testing.T) {
 	}
 }
 
-// TestDecodeASCII85PreservesDecoderErrors covers the defensive decoder error
-// path independently of scanASCII85, whose prevalidation rejects malformed data.
-func TestDecodeASCII85PreservesDecoderErrors(t *testing.T) {
+// TestDecodeASCII85TokenPreservesDecoderErrors covers the defensive decoder
+// error path independently of scanASCII85, whose prevalidation rejects malformed data.
+func TestDecodeASCII85TokenPreservesDecoderErrors(t *testing.T) {
+	lexer := New(nil)
+	start := Position{Offset: 7, Line: 2, Column: 3}
 	tests := []struct {
 		name    string
 		source  []byte
 		wantErr bool
-		want    []byte
+		want    string
 	}{
-		{name: "empty payload", source: nil, want: []byte{}},
-		{name: "valid payload", source: []byte("87cURD_*#TDfTZ)+T"), want: []byte("Hello, world!")},
+		{name: "empty payload", source: nil, want: ""},
+		{name: "valid payload", source: []byte("87cURD_*#TDfTZ)+T"), want: "Hello, world!"},
 		{name: "invalid alphabet byte", source: []byte("v"), wantErr: true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, err := decodeASCII85(tt.source)
+			token, err := lexer.decodeASCII85Token(start, tt.source)
 			if (err != nil) != tt.wantErr {
-				t.Fatalf("decodeASCII85(%q) error = %v, wantErr %v", tt.source, err, tt.wantErr)
+				t.Fatalf("decodeASCII85Token(%q) error = %v, wantErr %v", tt.source, err, tt.wantErr)
 			}
-			if err == nil && !bytes.Equal(got, tt.want) {
-				t.Fatalf("decodeASCII85(%q) = %x, want %x", tt.source, got, tt.want)
+			if tt.wantErr {
+				lexErr, ok := err.(*LexError)
+				if !ok {
+					t.Fatalf("error type = %T, want *LexError", err)
+				}
+				if lexErr.Position != start || !strings.HasPrefix(lexErr.Message, "invalid ASCII85 string:") {
+					t.Fatalf("LexError = %+v, want source position %+v and ASCII85 prefix", lexErr, start)
+				}
+				return
+			}
+			if token.Kind != String || token.Value != tt.want {
+				t.Fatalf("token = (%s, %q), want String %q", token.Kind, token.Value, tt.want)
 			}
 		})
 	}
