@@ -3454,3 +3454,10 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Corrected nested-composite fuzz token spans and EOF preflight cursor expectation.
 - [ ] CI pending for `8cabe72`.
 - Plan: `docs/plans/2026-12-19-nested-composite-fuzz-spans-increment-956.md`.
+
+
+## 2026-12-19 — Increment 957
+
+- [x] Corrected sequential-depth/nested-EOF token ordering, atom payload diagnostics, and unknown-token cursor expectation.
+- [ ] CI pending for `64cbc22`.
+- Plan: `docs/plans/2026-12-19-parser-nested-composite-order-increment-957.md`.
