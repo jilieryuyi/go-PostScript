@@ -1,0 +1,21 @@
+# Increment 820 — numeric token classes inside composite objects
+
+- Date: 2026-12-19
+- Branch: main
+- Status: Planned
+- Module: Lexer-to-Parser numeric classification in arrays, procedures, and dictionaries
+- Motivation: Increments 818–819 cover top-level exponent values and malformed-name/error behavior. Composite contexts must preserve the same numeric-vs-name classification and literal/executable semantics without changing parser structure.
+- Scope:
+  - Extend existing `parser/parser_test.go`; do not create another test file.
+  - Use `ParseSource` with one mixed source containing bracket arrays, procedures, and dictionaries.
+  - Mix integer, decimal real, exponent real, literal numeric-looking names, and malformed numeric-like executable names.
+  - Assert composite node kinds, child ordering, token kinds, spellings, values, and executable flags.
+- Acceptance criteria:
+  - [ ] Add one focused composite-context regression to existing Parser tests.
+  - [ ] Verify valid exponent forms remain Real atoms in each composite context.
+  - [ ] Verify slash-prefixed numeric-looking forms remain LiteralName and malformed numeric-like forms remain executable Name.
+  - [ ] Verify values and AST nesting/order.
+  - [ ] Run gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage when a runnable checkout/runner is available; do not claim unexecuted checks.
+  - [ ] Inspect CI evidence; missing workflow runs/logs are infrastructure-unknown and do not block the next increment.
+  - [ ] Incrementally update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `docs/PARSER_COVERAGE.md`.
+- Test organization: keep Parser tests in `parser/parser_test.go`.
