@@ -6495,3 +6495,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Added a focused regression subtest to existing Parser source-coordinate tests.
 - [ ] CI pending for production/test commits `5bad7d9` and `43bd6fb`.
 - Plans: `docs/plans/2026-12-19-parser-crlf-coordinate-validation-increment-954.md`.
+
+
+### Increment 955 — CI formatting and validation triage
+
+- [x] Archived `docs/plans/2026-12-19-ci-formatting-and-validation-triage-increment-955.md` before further code changes.
+- [x] Recorded Go CI #2898 formatting failure and skipped test step; coverage failure is not treated as a source coverage verdict because the test step was skipped.
+- [x] Recorded Runner Diagnostic #2512 as in progress at plan creation; no test result is claimed.
+- [ ] Retrieve completed Runner Diagnostic output and inspect exact test/coverage evidence.
+- [ ] Obtain the exact formatting diagnostic; do not guess at changed files or lines.
+- [ ] Repair verified formatting issues in existing module files, then continue parser/lexer coverage work.
+- CI run IDs: Go CI `50491810081` (#2898), Runner Diagnostic `50491810101` (#2512).
