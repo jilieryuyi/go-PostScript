@@ -19,10 +19,18 @@
 ## Checklist
 
 - [x] Archive this plan before implementation.
-- [ ] Audit all affected control-scope budget expectations.
-- [ ] Correct only expectations proven inconsistent with runtime step accounting.
-- [ ] Update plan, status, and development log incrementally.
+- [x] Audited all affected control-scope budget expectations.
+- [x] Corrected expectations proven inconsistent with runtime step accounting.
+- [x] Updated plan, status, and development log incrementally.
 - [ ] Trigger and inspect fresh CI; do not claim unverified tests passed.
+
+## Implementation
+
+- Updated `TestControlScopeExecutionBudgetExactBoundary`: repeat(2) now counts two literals, the repeat operator dispatch, and two marker dispatches (5 steps); repeat(0) counts two literals plus the operator dispatch (3); empty stopped counts procedure literal, stopped operator dispatch, and completion marker (3).
+- Updated `TestStoppedExactBudgetCompletionRejectsSubsequentWork` to use the same 3-step exact boundary.
+- Rebuilt `TestStoppedCompletionStackOverflowPreservesOperandsAndCleansExecutionState` so the procedure body fills the operand stack; the overflow now occurs at stopped completion, rather than prematurely while pushing a second top-level operand.
+- All changes remain in existing `vm/vm_test.go`; no production code and no additional test files.
+- Test commit: `1ed484d`. Fresh CI pending.
 
 ## Acceptance
 
