@@ -7137,3 +7137,10 @@ Runtime gofmt and Go tests were not executed because the GitHub editing connecti
 Archived the increment plan before implementation. Added `TestBinaryObjectMaterializationBudgetCountsCycleClosuresAcrossRoots` to the existing `parser/parser_test.go`. The regression constructs two independent self-referential BOS array roots and materializes them using the same path map and node counter, mirroring the Parse traversal. Each root contributes its root node and one cycle-closing array node; the test asserts the aggregate count is four, each closure is finite, and the path map is empty between roots. No production code or new test file was added.
 
 Local gofmt and Go tests were not executed because this GitHub editing connection does not expose a local Go runtime. Go CI run #2806 and Runner Diagnostic run #2420 both failed with empty step summaries (`steps=null`) and no logs URL; the cause is unknown and no source-code failure is inferred. No test-pass or coverage claim is made. Test commit: `6efa5037a9b340dbf3a1a30dcdeb5667d17d8eb0`.
+
+
+## 2026-12-19 — Increment 917: BOS cycle-closure depth boundary and rollback
+
+Archived the plan before implementation. Added `TestBinaryObjectCycleClosureDepthBoundaryAndRollback` to the existing `parser/parser_test.go`. The fixture is a two-array cycle (root -> child -> root). At maxDepth 3, the cycle-closing node is materialized as a finite empty-child array. At maxDepth 2, the same closing reference returns the expected nesting-depth SyntaxError. Both paths assert the shared node counter reaches three, confirming that the attempted closing node is charged before depth validation, and that deferred recursion-path cleanup leaves the path map empty. No production code or additional test file was added.
+
+Local gofmt and Go tests were not executed because this GitHub editing connection does not expose a local Go runtime. Push workflow lookup for test commit `49c8104e8e523927c0cb2199c7e8072196699567` returned no runs; no CI or test-pass claim is made.
