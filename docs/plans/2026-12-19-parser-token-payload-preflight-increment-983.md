@@ -6,7 +6,7 @@
 - [x] Kept both regression subcases inside the existing resolver-preflight test in `parser/parser_test.go`; no new test file.
 - [ ] Review whether homogeneous arrays and BOS payloads require a separate depth-aware preflight pass; do not duplicate complex materialization validation without evidence.
 - [ ] Inspect queued/cancelled CI and obtain real validation output if available; CI runner outages must not block independent work.
-- [ ] Incrementally update this plan, DEVELOPMENT_STATUS, and DEVELOPMENT_LOG with exact evidence.
+- [x] Incrementally updated this plan, DEVELOPMENT_STATUS, and DEVELOPMENT_LOG with exact evidence.
 
 ## Evidence-backed progress
 
@@ -23,3 +23,11 @@
 - `Parser.parse` calls `validateTokenStreamSourceOrder` before consuming tokens, but the validator currently checks kind/span/coordinate ordering and EOF framing only. Structural payloads (except EOF) and atom payloads are validated later in `parseObject`.
 - This allows a resolver callback on an earlier EncodedName to run before a malformed later delimiter or atom is rejected. Increment 983 will pin this down and move the simple payload checks into the non-mutating preflight.
 - No local Go command execution is available through this workflow. Never mark tests/format/race/fuzz/Vet/coverage as passed without actual output.
+
+
+## CI observation
+
+- Go CI #3016, Run `50503147832`, job `test`: queued; no steps/logs available.
+- Runner Diagnostic #2630, Run `50503147719`, job `Go validation on ubuntu-slim`: queued; no steps/logs available.
+- The same two runs are associated with implementation commit `5757d12b522277435145a6c751eeae7bcc2f5905`.
+- No actionable CI failure is available to fix yet. Validation remains pending.
