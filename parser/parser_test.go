@@ -34744,7 +34744,7 @@ func TestParsePreservesFormFeedAndMixedNewlinePositionsInNestedComposites(t *tes
 // TestParseNestedMismatchedCloserAfterFormFeedCommentPreservesFailureState
 // ensures the FF comment boundary does not hide a crossed delimiter.
 func TestParseNestedMismatchedCloserAfterFormFeedCommentPreservesFailureState(t *testing.T) {
-	source := "[{<< /k 1% comment\\f] >> }]"
+	source := "[{<< /k 1% comment\f] >> }]"
 	tokens, err := lexer.New([]byte(source)).All()
 	if err != nil {
 		t.Fatalf("lexer.All() error = %v", err)
