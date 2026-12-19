@@ -6350,3 +6350,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Package tests, race, and 100% lexer/parser coverage gates still fail; semantic failures are being triaged separately. Do not claim test success.
 - [ ] Latest full CI after workflow removal (#2870) pending.
 - Fix commits: `623d14545d213468b0f7cd7aeddb6c1c66759b13`, `23abe4219b73da7e9bcef641c970dd8e06144932`.
+
+
+### Increment 939 — Parser diagnostics and span fixtures
+
+- [x] Archived the plan before implementation.
+- [x] Normalized unknown-token-kind validation wording to `unknown token kind N`, matching the existing Parser object-level diagnostic and exhaustive test expectation.
+- [x] Corrected the mismatched-closer fixture to provide monotonic, non-zero-width token spans for opener, closer, and EOF; the test now reaches delimiter matching rather than failing span prevalidation.
+- [x] Kept changes in existing Parser source/test files.
+- [ ] CI #2874 for the test commit is pending; semantic Parser/BOS and Lexer failures from prior CI remain separate work items.
+- [ ] Local Go tests not executed; no pass claim.
+- Parser commits: `0fdf97e9b668ba60a6cb3cf4eab79a4b225917f3`, `b946d8b88c1846333922552fba0161276aa88406`.
