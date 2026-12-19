@@ -1,0 +1,21 @@
+# Increment 661 — Lexer forward-progress and cursor invariants
+
+- Date: 2026-12-19
+- Branch: `main`
+- Status: Planned; implementation pending
+- Module: `lexer`
+- Scope: add bounded fuzz coverage for forward progress, cursor monotonicity, and stable EOF across arbitrary PostScript and binary-token byte streams.
+- Test placement: extend `lexer/lexer_test.go`; do not add another test file.
+- Production changes: only if a reproducible no-progress or cursor-invariant defect is exposed.
+- Acceptance criteria:
+  - [ ] Seed empty input, every binary-token introducer byte 128–159, delimiter errors, unterminated constructs, comments, CR/LF/CRLF, and valid ordinary tokens.
+  - [ ] Bound each fuzz input to 512 bytes.
+  - [ ] Assert each non-EOF token advances the byte offset.
+  - [ ] Assert each lexical error advances the byte offset unless the cursor is already at input EOF.
+  - [ ] Assert offsets never regress and line numbers/columns remain monotonic.
+  - [ ] Assert EOF is stable across repeated calls and its offset equals input length.
+  - [ ] Bound calls by input length plus a small constant to detect infinite/no-progress loops.
+  - [ ] Keep the fuzz target in `lexer/lexer_test.go`.
+  - [ ] Update this plan, `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
+  - [ ] Record actual formatting, focused/full tests, fuzz, and coverage status accurately.
+- CI policy: runner/CI failures do not block independent increments.
