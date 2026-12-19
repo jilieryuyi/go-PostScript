@@ -6071,7 +6071,8 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 
 ## Increment 1231 — atan zero/zero domain
 - [x] Archived plan: `docs/plans/2026-12-20-vm-atan-zero-zero-domain-increment-1231.md`.
-- [x] Confirmed Adobe PLRM specifies either operand may be zero but not both; `0 0 atan` is undefined.
-- [ ] Implement domain validation and consolidated regression tests.
-- [ ] Verify CI and all quality gates.
-- Status: planned; implementation pending.
+- [x] Reject `atan` with both operands equal to zero, including signed real zero, before mutating the stack.
+- [x] Added integer/real zero invalid cases and negative vertical-axis coverage in `vm/vm_test.go`.
+- [x] Tests remain grouped; no new test file.
+- [ ] Verify gofmt, full tests, exact Lexer/Parser 100.0% coverage, race, three fuzz targets, and vet.
+- Status: implementation committed; hosted validation pending.
