@@ -17705,17 +17705,17 @@ func FuzzBinaryObjectNodeMultiNodeCycleEntryParity(f *testing.F) {
 		start := lexer.Position{Offset: 6300 + int(data[0]), Line: 1 + int(data[1]), Column: 1 + int(data[2])}
 		end := lexer.Position{Offset: start.Offset + 37, Line: start.Line, Column: start.Column + 37}
 		seq := &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{
-			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},  // root -> A, B
-			{Type: 9, Length: 3, Value: lexer.BinaryArrayReference{Offset: 3, Length: 3}},  // A -> X, Y, scalar A
-			{Type: 9, Length: 3, Value: lexer.BinaryArrayReference{Offset: 6, Length: 3}},  // B -> Y, X, scalar B
-			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 4, Length: 2}},  // X -> Y, scalar X
-			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 3, Length: 2}},  // Y -> X, scalar Y
-			{Type: 1, Value: values[0]},                                                  // scalar A
-			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}},  // B's Y entry wrapper
-			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},  // B's X entry wrapper
-			{Type: 1, Value: values[1]},                                                  // scalar B
-			{Type: 1, Value: values[2]},                                                  // scalar X
-			{Type: 1, Value: values[3]},                                                  // scalar Y
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}}, // root -> A, B
+			{Type: 9, Length: 3, Value: lexer.BinaryArrayReference{Offset: 3, Length: 3}}, // A -> X, Y, scalar A
+			{Type: 9, Length: 3, Value: lexer.BinaryArrayReference{Offset: 6, Length: 3}}, // B -> Y, X, scalar B
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 4, Length: 2}}, // X -> Y, scalar X
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 3, Length: 2}}, // Y -> X, scalar Y
+			{Type: 1, Value: values[0]}, // scalar A
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}}, // B's Y entry wrapper
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}}, // B's X entry wrapper
+			{Type: 1, Value: values[1]}, // scalar B
+			{Type: 1, Value: values[2]}, // scalar X
+			{Type: 1, Value: values[3]}, // scalar Y
 		}}
 		newPath := func() map[int]bool {
 			return map[int]bool{0: false, 1: false, 2: false, 3: false, 4: false, 6: false, 7: false, 9: false, 10: false, 91: true, 92: false}
