@@ -2255,3 +2255,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Plan: `docs/plans/2026-12-19-parser-mixed-bos-primitive-character-fuzz-increment-765.md`.
 
 - CI result: Runner Diagnostic #2206 and Go CI #2592 failed; both jobs returned `steps=null` and `logs_url=null`, so no actionable diagnostic was exposed. CI failure does not block development.
+
+
+### Increment 766 — overlapping BOS array-reference graph fuzzing
+- [x] Add bounded fuzzing for multiple overlapping top-level BOS array roots.
+- [x] Mix nested/shared array ranges with valid primitive records.
+- [x] Include cycle closure and verify finite independent AST expansion for each root.
+- [x] Verify order, payloads, executable flags, source spans, EOF exclusion, cursor, and depth.
+- [x] Keep fuzz target in `parser/parser_test.go`; no new test file or production change.
+- [ ] Execute gofmt, fuzz seeds/focused fuzz, parser/full tests, race, and vet; runtime verification pending.
+- Plan: `docs/plans/2026-12-19-parser-overlapping-bos-array-graph-fuzz-increment-766.md`.
