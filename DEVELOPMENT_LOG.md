@@ -309,3 +309,10 @@
 - No production changes; actual test execution is still pending CI runner availability.
 
 - CI observation for increment 1079: Go CI run `50525511094` is pending without reported jobs; diagnostic run `50525511207` has validation job `155900143370` queued without logs. No test result is available.
+
+
+## 2026-12-20 — Increment 1080: Unknown token kind resolver preflight
+- Added `TestParseUnknownTokenKindPreflightPreventsEarlierResolverSideEffects` for a valid EncodedName followed by an unknown token kind.
+- Asserted the exact syntax diagnostic and location, zero resolver callbacks, unchanged cursor/depth, and cached error stability.
+- Test commit: `398142ec885319d6cc10addf115efa66c94ab7c5`.
+- No production code change was needed because `validateTokenKind` already runs during whole-stream preflight. CI/test execution remains unverified.
