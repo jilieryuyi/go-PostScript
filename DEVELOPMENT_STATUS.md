@@ -3202,3 +3202,16 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 
 
 - Increment 902 CI observation: Go CI run `50480276745` and Runner Diagnostic run `50480276785` both failed; their job records expose `steps=null` and no test output. This is a runner/infrastructure failure signal, not evidence of a code-level test failure. Runtime validation remains pending; development continues.
+
+
+## 2026-12-19 — Increment 903: Parser source-coordinate metadata validation
+- [x] Plan archived before implementation: `docs/plans/2026-12-19-parser-coordinate-metadata-validation-increment-903.md`.
+- [x] Added validation for optional one-based line/column pairs; `(0, 0)` remains unspecified metadata.
+- [x] Rejects partial/non-positive coordinate pairs and token-local end coordinates preceding start coordinates.
+- [x] Rejects coordinate regression between adjacent token boundaries when both provide complete line/column metadata.
+- [x] Preserves byte-offset-only and all-zero synthetic Token compatibility.
+- [x] Added grouped Parser regressions for invalid coordinates, token-local rollback, cross-token rollback, valid multiline positions, byte-offset-only positions, and all-zero synthetic positions.
+- [x] Tests remain in `parser/parser_test.go`; no new test file.
+- [ ] `gofmt`, `go test ./parser`, `go test ./...`, and race tests not executed; no local Go runtime is exposed through the GitHub editing connection.
+- [ ] CI outcome pending; no test-pass claim.
+- Status: production implementation and regression source committed; runtime validation pending.
