@@ -8142,3 +8142,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Updated explicit/missing EOF expectations and mismatched delimiter diagnostics to match current preflight and public error formatting.
 - [ ] Fresh full-suite, race, fuzz, and formatting verification pending; Runner Diagnostic #2571 is queued.
 - Previous Runner Diagnostic #2567: Lexer and Parser statement coverage gates passed at 100%, but the complete suite failed broadly; coverage does not imply test success.
+
+
+## 2026-12-19 — Increment 971: Lexer radix lookalikes
+
+- [x] Added `hasDecimalRadixPrefix` and updated `scanWord` so invalid decimal-prefix radix candidates remain executable Name tokens after numeric parsing fails.
+- [x] Valid radix numbers and numeric overflow diagnostics retain precedence; malformed ordinary name escapes still use `decodeName` and error.
+- [x] Corrected the string-escape fixture and Form Feed EOF position expectation in the existing Lexer test file.
+- [ ] Fresh CI validation pending.
+- Plan: `docs/plans/2026-12-19-lexer-radix-lookalikes-increment-971.md`.
