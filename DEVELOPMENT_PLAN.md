@@ -4751,3 +4751,16 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, focused parser tests, and full Go tests; execution remains unverified.
 - [ ] Recheck Increment 1130 Go CI and Runner Diagnostic jobs/logs.
 - Test commit: `b63d0723e60c890d8956aa4f78dd77d79076fea1`.
+
+
+### 2026-12-20 — Increment 1132: Resolver isolation for mutually recursive shared payload containers
+- [x] Archive the incremental plan before implementation: `docs/plans/2026-12-20-parser-resolver-mutual-any-payload-increment-1132.md`.
+- [x] Extend the existing nested-BOS Resolver regression in `parser/parser_test.go`; no new test file.
+- [x] Add a sibling `[]any` wrapper and establish a mutual cycle with the primary wrapper; both wrappers retain the same nested BOS pointer and are exposed through separate BOS payload paths.
+- [x] During Resolver execution mutate the nested BOS scalar and clear caller-owned elements in both wrappers.
+- [x] Assert the Parser snapshot preserves the self-cycle, mutual cycle, shared wrapper identities, and shared cloned BOS identity with the later Token.
+- [x] Assert later AST materialization retains the original scalar and cached Parse behavior remains stable.
+- [x] No production changes.
+- [ ] Run gofmt, focused parser tests, and full Go tests; execution remains unverified.
+- [ ] Recheck Increment 1131 Go CI and Runner Diagnostic jobs/logs.
+- Test commits: `13f681396f13b9b23ca973b3cc503850d2fc0c08`, `ad483ad344a1c2bfcbf9745a1cf9751999c4c416`.
