@@ -2947,3 +2947,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Runtime gofmt and Go tests not executed through current GitHub-only editing connection.
 - CI pending at documentation time; no pass claim.
 - Status: implementation/source assertions complete; runtime validation pending.
+
+- Increment 881 CI result: runner startup failed before any steps (`runner_id=0`, zero steps); runtime validation remains pending.
