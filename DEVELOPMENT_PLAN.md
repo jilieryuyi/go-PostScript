@@ -4461,7 +4461,8 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Inspect shared deep mixed-outcome and shared-cycle different-depth coverage.
 - [x] Confirm same-index miss-then-hit across different nesting depths is not directly asserted.
 - [x] Archive plan before implementation: `docs/plans/2026-12-20-parser-shared-target-depth-miss-hit-increment-1105.md`.
-- [ ] Add focused regression to existing `parser/parser_test.go` with shallow then deeper references to one shared target.
-- [ ] Assert same-index miss then hit, AST shapes, Parser state and cached Parse behavior.
+- [x] Add focused regression to existing `parser/parser_test.go` with shallow then deeper references to one shared target.
+- [x] Assert same-index miss then hit, AST shapes, Parser state and cached Parse behavior.
+- [x] Keep tests in existing Parser test file; no production change or new test file.
 - [ ] Recheck CI; no pass claims without actual execution logs.
-- CI baseline: Go CI #3211 pending without jobs; Runner Diagnostic #2825 queued without steps/logs.
+- Test commit: `50a4671413c8b9350583b5c9449e4fb4d838d370`. CI baseline: Go CI #3211 pending without jobs; Runner Diagnostic #2825 queued without steps/logs. Execution remains unverified.
