@@ -5647,3 +5647,4 @@
 - Plan: `docs/plans/2026-12-19-bos-character-data-boundaries-increment-621.md`.
 - Test commit: `b2da7111d9c39c62441bdc438090b27ecc6368ce`.
 - [x] Previous increment 620 CI runs `50437142656` (Go CI) and `50437142733` (Runner Diagnostic) completed with failure; Jobs API returned `steps=null` and `logs_url=null`, so no actionable diagnostics were available. This did not block the next increment.
+- [x] CI runs `50437281867` (Go CI) and `50437281833` (Runner Diagnostic) completed with failure; both Jobs API responses had `steps=null` and `logs_url=null`, so no actionable diagnostics were available. Local gofmt/tests were not executed and no test-pass claim is made.
