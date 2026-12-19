@@ -2734,3 +2734,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Runtime formatting, focused/full tests, race, vet, and coverage remain unexecuted/unverified; no pass claimed.
 - CI status pending; CI failure does not block independent development.
 - Status: implementation complete; runtime validation pending.
+
+## 2026-12-19 — Increment 861: nested BOS system-name resolution
+- [x] Plan archived before implementation: `docs/plans/2026-12-19-parser-nested-bos-system-name-resolution-increment-861.md`.
+- [x] Extended the existing resolver integration test without adding a test function or file.
+- [x] Exercises Type 3 and Type 6 system-name records through a nested Type 9 BOS array reference.
+- [x] Verifies the additional AST array layer and preserves the existing resolver order and name semantics assertions.
+- [ ] Runtime formatting, focused/full tests, race, vet, and coverage remain unexecuted/unverified; no pass claimed.
+- CI status pending; CI failure does not block independent development.
+- Status: implementation complete; runtime validation pending.
