@@ -2915,3 +2915,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no passing result or coverage percentage is claimed.
 - CI push workflow status pending; CI failures do not block independent development.
 - Implementation complete; runtime validation pending.
+
+### 2026-12-19 — Increment 861: nested BOS system-name resolution
+- [x] Archived the plan before implementation: `docs/plans/2026-12-19-parser-nested-bos-system-name-resolution-increment-861.md`.
+- [x] Extended the existing public resolver integration test in `parser/parser_test.go`; no new test function or file.
+- [x] Changed the BOS root to reference a nested Type 9 array containing the Type 3 and Type 6 system-name records.
+- [x] Retained assertions for resolver call order, resolved executable/literal names, unresolved Type 6 descriptor, and resolved Type 6 immediate-name semantics.
+- [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no passing result or coverage percentage is claimed.
+- CI push workflow status pending; CI failures do not block independent development.
+- Implementation complete; runtime validation pending.
