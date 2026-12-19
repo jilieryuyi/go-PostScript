@@ -248,5 +248,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Add grouped regression coverage in existing `vm/vm_test.go` for nil context, missing stack, and insufficient operands.
 - [x] Verify insufficient-operand failure preserves the available operand.
 - [ ] Run gofmt, `go test ./vm`, and `go test ./...`; execution is unavailable through the current GitHub connection and no pass is claimed.
-- [ ] Record the new commit's CI outcome after workflow inspection.
+- [x] Record the new commit's CI outcome: Go CI Run `50420232699` and Runner Diagnostic Run `50420232658` failed with empty job-step lists; no test result or root cause was exposed.
 - Plan archive: `docs/plans/2026-12-19-vm-bitshift-missing-stack-safety-increment-535.md`.
