@@ -1315,3 +1315,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Plan: `docs/plans/2026-12-19-mixed-composite-depth-fuzz-increment-666.md`.
 
 - Increment 666 CI: Go CI (2470) and Runner Diagnostic (2084) failed; step metadata/logs unavailable, cause unconfirmed. Local formatting/tests/fuzz/race/coverage remain unexecuted.
+
+
+### 2026-12-19 — Increment 667: Sequential composite failure isolation
+- [x] Archived the incremental plan before implementation.
+- [x] Added `FuzzParserSequentialCompositeFailureIsolation` to `parser/parser_test.go`.
+- [x] Generates a valid first composite followed by a malformed second composite across all three composite kinds.
+- [x] Covers illegal-token and mismatched-closer failures; verifies error position, rollback to the second opener, zero depth, and cached failure stability.
+- [x] No production changes and no additional test files.
+- [ ] Local gofmt, focused/full tests, active fuzzing, race tests, and coverage have not been executed; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-sequential-composite-failure-fuzz-increment-667.md`.
