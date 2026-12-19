@@ -2927,3 +2927,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - Status: implementation/source assertions complete; runtime validation pending.
 
 - Increment 879 CI result recorded: both workflows failed before runner startup (`runner_id=0`, zero steps); this does not constitute a test result.
+
+## 2026-12-19 — Increment 880: nested BOS reference overflow preflight
+- [x] Plan archived before implementation.
+- [x] Added nested maximum-int array-reference regression and verified source assertions for preflight side-effect prevention, exact SyntaxError location/message, and parser rollback.
+- [x] Added zero-length reference boundary cases: exact end-of-table accepted; one-past-end rejected.
+- [x] Kept tests in `parser/parser_test.go`.
+- [ ] Runtime gofmt and Go tests not executed through current GitHub-only editing connection.
+- CI pending at documentation time; no pass claim.
+- Status: implementation/source assertions complete; runtime validation pending.
