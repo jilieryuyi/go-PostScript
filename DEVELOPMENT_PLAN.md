@@ -2393,9 +2393,9 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 ### Increment 798 — Multiple zero-length BOS views as a transitive overlap chain
 - [x] Archive plan at `docs/plans/2026-12-19-parser-multiple-zero-length-bos-overlap-chain-increment-798.md` before implementation.
-- [ ] Add bounded fuzz coverage in existing `parser/parser_test.go`; no new test file.
-- [ ] Verify two consecutive zero-length BOS views bridge the backing ranges of non-empty views, preserving all four view headers and the A→bridge1→bridge2→C→A cycle for every root discovery order.
-- [ ] Verify source detachment and independent Parser snapshot isolation.
-- [ ] Run gofmt, fuzz seeds/focused fuzz, `go test ./parser`, `go test ./...`, race, and vet when a runnable Go environment is available; no unexecuted check may be marked passed.
-- [ ] Record CI outcome; CI failures do not block development.
-- Implementation and runtime validation pending.
+- [x] Add bounded fuzz coverage in existing `parser/parser_test.go`; no new test file.
+- [x] Verify two consecutive zero-length BOS views bridge the backing ranges of non-empty views, preserving all four view headers and the A→bridge1→bridge2→C→A cycle for every root discovery order.
+- [x] Verify source detachment and independent Parser snapshot isolation.
+- [ ] Run gofmt, fuzz seeds/focused fuzz, `go test ./parser`, `go test ./...`, race, and vet; runtime validation not executed.
+- [x] Record CI lookup; no push workflow run was returned for the test commit. CI failures/missing runs do not block development.
+- Implementation complete; runtime validation pending.
