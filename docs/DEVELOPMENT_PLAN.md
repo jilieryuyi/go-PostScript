@@ -5245,3 +5245,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] CI Runner Diagnostic #2052 and Go CI #2438 completed with failure; both jobs exposed no step summaries, and log retrieval returned 404 BlobNotFound. Failure cause remains undetermined.
 - [x] Archived implementation and current CI evidence.
 - Test commit: `13d7a78883ee3d8117c1b71157f65511ad473693`.
+
+
+### Increment 643 — binary integer and fixed-point truncation matrix
+
+- [ ] Cover incomplete payload lengths for binary Integer token codes 132–136.
+- [ ] Cover missing fixed-point header and incomplete 16-/32-bit big/little-endian payloads for token 137.
+- [ ] Assert exact diagnostics, error positions, and cursor offsets; include invalid representation header.
+- [ ] Extend existing `lexer/lexer_test.go`; no new test file.
+- [ ] Run gofmt, focused Lexer tests, and full suite when a Go runner is available; do not claim unrun checks passed.
+- [ ] Archive result and CI evidence.
