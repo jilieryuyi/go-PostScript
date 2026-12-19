@@ -11,12 +11,12 @@ Increment 969 began Parser coverage closure. The existing Parser tests remain gr
 - CI failures or unavailable logs are recorded as evidence and do not block the next implementation increment.
 
 ## Checklist
-- [ ] Missing EOF is rejected at the last token's end position.
-- [ ] Non-zero-width EOF is rejected at its start position.
-- [ ] Structural EOF payload violations are rejected.
-- [ ] Any token after EOF is rejected at the EOF position.
-- [ ] Repeated Parse calls preserve the cached result/error and parser state.
-- [ ] Update the incremental plan, status, and development log after implementation.
+- [x] Missing EOF is rejected at the last token's end position.
+- [x] Non-zero-width EOF is rejected at its start position.
+- [x] Structural EOF payload violations are rejected.
+- [x] Any token after EOF is rejected at the EOF position.
+- [x] Repeated Parse calls preserve the cached result/error and parser state.
+- [x] Update the incremental plan, status, and development log after implementation.
 - [ ] Inspect fresh CI/coverage evidence; do not claim local test execution when unavailable.
 
 ## Acceptance
