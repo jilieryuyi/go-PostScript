@@ -7431,3 +7431,8 @@ Added valid zero-width End positions to five shared nested-composite fuzz opener
 ## 2026-12-19 — Increment 957 implementation
 
 Updated existing Parser tests only: malformed structural-token payload fixtures now have valid zero-width spans; missing-EOF and tokens-after-EOF cases expect prevalidation to reject before traversal with cursor zero; composite streams without EOF expect the stream-level missing-EOF error; and the top-level illegal-token fixture now has monotonic valid spans. Commit: `6d75b08`. No production code or new test files. CI result is pending/not yet returned. Plan: `docs/plans/2026-12-19-parser-prevalidation-fixtures-increment-957.md`.
+
+
+## 2026-12-19 — Increment 957
+
+Fixed sequential-composite depth fuzz token ordering by mapping every token to a globally monotonic source position and assigning closing delimiters in append order. Moved nested-EOF operands between their opening tokens, aligned atom-payload expected messages to token-kind spelling, and corrected unknown-token preflight cursor expectation. Commit: `64cbc22`; CI pending.
