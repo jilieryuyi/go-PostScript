@@ -6780,3 +6780,11 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Re-run full suite and resolve remaining Lexer/Parser/Object failures from Runner Diagnostic #2564.
 - [ ] Locate and fix the Go formatting check failure; do not infer the offending file without log evidence.
 - Plan: `docs/plans/2026-12-19-parser-preflight-failure-atomicity-increment-972.md`.
+
+## 2026-12-19 — Increment 973
+
+- [x] Restore the established unknown-token diagnostic format.
+- [x] Correct targeted synthetic Parser token spans and preflight/diagnostic expectations.
+- [ ] Resolve remaining Parser BOS graph/depth, nested composite rollback, and source-position failures from CI logs.
+- [ ] Re-run complete suite, race, fuzz, and format checks.
+- Plan: `docs/plans/2026-12-19-parser-preflight-compatibility-increment-973.md`.
