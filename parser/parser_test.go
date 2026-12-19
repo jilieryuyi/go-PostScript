@@ -4080,6 +4080,22 @@ func TestParseAcceptsMonotonicAndUnspecifiedSourceCoordinates(t *testing.T) {
 			t.Fatalf("Parse() program = %#v, want two names", program)
 		}
 	})
+	t.Run("CRLF continuation across token boundary", func(t *testing.T) {
+		tokens := []lexer.Token{
+			{Kind: lexer.Name, Text: "binary", Value: "binary",
+				Start: lexer.Position{Offset: 0, Line: 1, Column: 1},
+				End: lexer.Position{Offset: 5, Line: 2, Column: 1}},
+			{Kind: lexer.Name, Text: "next", Value: "next",
+				Start: lexer.Position{Offset: 6, Line: 2, Column: 1},
+				End: lexer.Position{Offset: 10, Line: 2, Column: 5}},
+			{Kind: lexer.EOF, Start: lexer.Position{Offset: 10, Line: 2, Column: 5},
+				End: lexer.Position{Offset: 10, Line: 2, Column: 5}},
+		}
+		program, err := New(tokens).Parse()
+		if err != nil || program == nil || len(program.Nodes) != 2 {
+			t.Fatalf("Parse() = (%#v, %v), want two names across CRLF continuation", program, err)
+		}
+	})
 	t.Run("byte offsets without line and column metadata", func(t *testing.T) {
 		tokens := []lexer.Token{
 			{Kind: lexer.Name, Text: "first", Value: "first",
