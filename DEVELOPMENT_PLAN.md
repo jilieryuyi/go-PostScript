@@ -542,5 +542,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Document and test systemdict's registry-name snapshot: registrations made after initialization do not retroactively appear in the dictionary.
 - [x] Keep tests grouped in `vm/vm_test.go`.
 - [ ] Run gofmt and Go tests; not executed through the current GitHub connection.
-- [ ] Record CI outcome.
+- [x] Record CI outcome: Go CI `50428803556` and Runner Diagnostic `50428803451` failed; both job records expose `steps=null` and `logs_url=null`, so no test output or actionable root cause is available..
 - Plan archive: `docs/plans/2026-12-19-vm-dictionary-initialization-boundaries-increment-569.md`.
