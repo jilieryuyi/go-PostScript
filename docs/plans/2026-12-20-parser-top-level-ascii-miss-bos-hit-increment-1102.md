@@ -12,10 +12,14 @@ Exercise Resolver miss semantics across adjacent top-level representations: an A
 - [x] Inspect Resolver miss behavior in `parseObject` and existing ASCII/BOS mixed-outcome coverage.
 - [x] Confirm no existing regression directly covers top-level ASCII miss followed by a later BOS hit.
 - [x] Archive this plan before test changes.
-- [ ] Add one test to existing `parser/parser_test.go`: ASCII miss returns a non-empty candidate with found=false, then BOS encoded name resolves successfully.
-- [ ] Assert exact Resolver order/indices, unchanged encoded payload/kind/executable semantics for the miss, resolved BOS AST, successful complete Program, and Parse result caching.
-- [ ] Keep test colocated in existing Parser test file; no production code or new test file.
+- [x] Add one test to existing `parser/parser_test.go`: ASCII miss returns a non-empty candidate with found=false, then BOS encoded name resolves successfully.
+- [x] Assert exact Resolver order/indices, unchanged encoded payload/kind/executable semantics for the miss, resolved BOS AST, successful complete Program, and Parse result caching.
+- [x] Keep test colocated in existing Parser test file; no production code or new test file.
 - [ ] Recheck CI; inspect logs if Runner starts. Do not claim tests passed without execution evidence.
+
+## Implementation state
+- Test commit: `fe5fb88977db86e18c8579e014cd89704c26e8a6`.
+- Added `TestParserTopLevelASCIIMissDoesNotBlockLaterBOSHit` to existing `parser/parser_test.go`; no production code or new test file.
 
 ## Validation state
 - Branch: `main`.
