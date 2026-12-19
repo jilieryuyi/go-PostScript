@@ -6978,3 +6978,9 @@ No new test file was added. Runtime gofmt and tests remain unexecuted, so no pas
 Added `TestParseSourceWithSystemNameResolverSharedDeepMixedOutcomes`. The fixture forms a three-level BOS graph: two distinct parent arrays both expand the same nested array, which contains Type 3 and Type 6 encoded names sharing system-name index 55. The Resolver returns a successful empty string for the first Type 3 occurrence, a miss for the following Type 6 occurrence, then distinct successful names for the second expansion. Assertions verify four independent depth-first callbacks, successful-empty versus miss semantics, and the AST token kinds, values, and executable flags for both expanded paths.
 
 The test remains in `parser/parser_test.go`; no new test file was created. Runtime gofmt/tests remain unexecuted, so no passing result or coverage percentage is claimed. Latest Go CI and Runner Diagnostic jobs for commit `2f050ab` failed before runner startup (`runner_id=0`, empty runner name, no steps); no test command ran and root cause remains unconfirmed. CI startup failures do not block continued development.
+
+## 2026-12-19 — Increment 875: BOS in Procedure preserves sibling order
+
+Added `TestParseSourceBOSInsideProcedurePreservesSiblingOrder` next to the source-level BOS-in-Dictionary coverage. The source fixture places an ASCII literal name before a BOS array and another literal name plus integer after it, all inside a Procedure. The test verifies the Procedure remains one executable ProcedureNode, BOS remains one ArrayNode child, siblings retain source order, Type 3 remains an executable resolved name, Type 6 remains an immediately-evaluated resolved name, and Resolver callbacks occur in object order `[71, 72]`.
+
+All coverage remains in `parser/parser_test.go`; no new test file was added. Runtime gofmt/tests remain unexecuted, so no passing result or coverage percentage is claimed. CI startup failure does not block continued development.
