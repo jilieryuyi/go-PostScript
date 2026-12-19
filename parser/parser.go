@@ -1041,6 +1041,12 @@ func validateTokenStreamSourceOrder(tokens []lexer.Token) error {
 		if err := validatePositionCoordinates(tok.End); err != nil {
 			return &SyntaxError{Position: tok.End, Message: err.Error()}
 		}
+		if err := validateStructuralTokenPayload(tok); err != nil {
+			return &SyntaxError{Position: tok.Start, Message: err.Error()}
+		}
+		if err := validateAtomPayload(tok); err != nil {
+			return &SyntaxError{Position: tok.Start, Message: err.Error()}
+		}
 		positioned := tok.Start != (lexer.Position{}) || tok.End != (lexer.Position{})
 		if !positioned {
 			continue
