@@ -5835,3 +5835,13 @@
 - [x] Go CI run `50441857136` and Runner Diagnostic run `50441857183` failed; step lists empty and logs unavailable (BlobNotFound), cause unconfirmed and not blocking.
 - Plan: `docs/plans/2026-12-19-binary-token-boundaries-increment-651.md`.
 - Test commit: `0bab5f448ab31b814937aa8f8fbcc23a38a4bebc`.
+
+## 2026-12-19 — BOS object executable-attribute matrix increment 652
+- [x] Added a table-driven matrix for nine supported object types and both executable-bit states.
+- [x] Exercised big-endian, little-endian, big-endian Native Real, and little-endian Native Real BOS encodings.
+- [x] Verified type masking, executable flag, decoded values, system-name literal semantics, top-level count, and tag preservation.
+- [x] Reused lexer/lexer_test.go; no production changes and no extra test file.
+- [ ] Local gofmt and Go test suites were not run; no pass is claimed.
+- [x] CI lookup returned no workflow runs for the test commit; no CI pass is claimed.
+- Plan: docs/plans/2026-12-19-bos-object-attribute-bit-increment-652.md.
+- Test commit: a8ed8a5f640065ce7af6d6b71e946ee2f7868f5c.
