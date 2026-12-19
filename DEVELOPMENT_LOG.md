@@ -148,3 +148,12 @@
 - Updated the single assertion in the existing `parser/parser_test.go` to check the stable phrase `resolver panicked`, avoiding punctuation coupling.
 - Test commit: `ccb8866cd3ee48a9d734a40f0167a290c065ce2e`.
 - No production changes or new test files. Verification remains pending CI.
+
+
+## 2026-12-20 — Increment 1062: BOS empty-reference error classification
+
+- Archived plan: `docs/plans/2026-12-20-parser-bos-empty-reference-error-classification-increment-1062.md`.
+- CI #3155 Parser race diagnostics exposed a stale test expectation: an offset beyond the sequence was incorrectly expected to use the negative-offset diagnostic.
+- Updated the existing `TestBinaryObjectNodeEmptyArrayReferenceOffsetBoundaries` in `parser/parser_test.go` with table-driven exact expectations for negative offset versus non-negative out-of-sequence offset. Caller path-state preservation remains asserted.
+- No production change and no new test file. Commits: `041fb01df34a5e5e8587d45ebe584586b989212c`, `4bc5cb824ddeba071e4e31f3e573eff14795bbca`.
+- Formatting and tests remain unverified; no pass is claimed.
