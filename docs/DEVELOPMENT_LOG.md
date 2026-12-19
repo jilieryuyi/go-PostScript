@@ -6765,3 +6765,6 @@ CI for increment 786 implementation commit `214216fdee6d10b55e5d27054ccb78b8fec0
 ## 2026-12-19 — Increment 787: Binary executable flags, overlapping references, and envelope metadata
 
 Added three fuzz targets to the existing parser test file. Executable-flag coverage distinguishes executable and literal Names, String flags, ImmediatelyEvaluatedName semantics, Array flags, and unresolved encoded system-name literalness. Overlap coverage materializes partially overlapping array ranges and checks the shared records remain correct in both subtrees. Envelope coverage confirms TokenType, Tag, Executable, and TotalSize metadata remain available through the original binary token payload. Production code remains unchanged; runtime verification is pending.
+
+
+CI for increment 787 implementation commit `038bbb36c31a554ae0b838372198c99a44d8e462` failed in Go CI (run `50461539877`) and Runner Diagnostic (run `50461539857`). Both job records lack steps and log URLs, so the cause cannot be attributed to the changes. Runtime validation remains pending; CI failure does not block subsequent work.
