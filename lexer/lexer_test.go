@@ -10756,3 +10756,79 @@ func TestLexBOSCharacterDataErrorsPreserveHeaderCursorAcrossVariants(t *testing.
 	}
 }
 
+func TestLexBOSPartialRecordBoundaryAllNextParity(t *testing.T) {
+	for _, encoding := range []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-endian-native-real", tokenType: 130},
+		{name: "little-endian-native-real", tokenType: 131, little: true},
+	} {
+		t.Run(encoding.name, func(t *testing.T) {
+			// Both non-empty references overlap in character data, but their
+			// earliest offset (17) splits the second 8-byte object record.
+			payload := bosObject(5, 2, 17, encoding.little)
+			payload = append(payload, bosObject(3, 1, 18, encoding.little)...)
+			payload = append(payload, 'x', 'y', 'z')
+
+			for _, extended := range []bool{false, true} {
+				headerName := "normal-header"
+				headerSize := 4
+				source := bosNormal(encoding.tokenType, 2, payload, encoding.little)
+				if extended {
+					headerName = "extended-header"
+					headerSize = 8
+					source = []byte{encoding.tokenType, 0, 0, 2, 0, 0, 0, 0}
+					if encoding.little {
+						binary.LittleEndian.PutUint32(source[4:8], uint32(headerSize+len(payload)))
+					} else {
+						binary.BigEndian.PutUint32(source[4:8], uint32(headerSize+len(payload)))
+					}
+					source = append(source, payload...)
+				}
+
+				t.Run(headerName, func(t *testing.T) {
+					nextLexer := New(source)
+					_, nextErr := nextLexer.Next()
+					var nextLexErr *LexError
+					if !errors.As(nextErr, &nextLexErr) {
+						t.Fatalf("Next() error = %T %v, want *LexError", nextErr, nextErr)
+					}
+					if !strings.Contains(nextLexErr.Message, "object-record region ends in a partial record") {
+						t.Fatalf("Next() message = %q, want partial-record boundary error", nextLexErr.Message)
+					}
+					if nextLexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+						t.Errorf("Next() error position = %+v, want BOS start", nextLexErr.Position)
+					}
+					if nextLexer.off != headerSize || nextLexer.position() != (Position{
+						Offset: headerSize, Line: 1, Column: headerSize + 1,
+					}) {
+						t.Fatalf("Next() cursor = %d / %+v, want header boundary %d",
+							nextLexer.off, nextLexer.position(), headerSize)
+					}
+
+					allLexer := New(source)
+					allTokens, allErr := allLexer.All()
+					var allLexErr *LexError
+					if !errors.As(allErr, &allLexErr) {
+						t.Fatalf("All() error = %T %v, want *LexError", allErr, allErr)
+					}
+					if allTokens != nil {
+						t.Fatalf("All() tokens = %#v, want nil on lexical error", allTokens)
+					}
+					if allLexErr.Message != nextLexErr.Message || allLexErr.Position != nextLexErr.Position {
+						t.Errorf("All()/Next() diagnostics differ: All=%+v, Next=%+v", allLexErr, nextLexErr)
+					}
+					if allLexer.off != headerSize || allLexer.position() != nextLexer.position() {
+						t.Errorf("All() cursor = %d / %+v, Next() cursor = %d / %+v",
+							allLexer.off, allLexer.position(), nextLexer.off, nextLexer.position())
+					}
+				})
+			}
+		})
+	}
+}
+
