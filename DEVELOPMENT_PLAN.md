@@ -4434,6 +4434,7 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Add a regression to existing `parser/parser_test.go`: ASCII EncodedName misses with a non-empty candidate, then a BOS EncodedName resolves.
 - [x] Assert Resolver order, preserved encoded payload/semantics, resolved BOS AST, successful Program, and cached Parse identity.
 - [x] Keep test colocated in existing Parser test file; no production code or new test file.
+- [x] Keep test in existing Parser test file; no production code or new test file.
 - [ ] Recheck CI logs; do not claim tests passed without execution evidence.
 - Test commit: `fe5fb88977db86e18c8579e014cd89704c26e8a6`. CI baseline: Go CI #3208 pending with no jobs; Runner Diagnostic #2822 queued without steps/logs. Test execution remains unverified.
 
@@ -4441,7 +4442,7 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Inspect existing repeated-index and shared-root Resolver tests.
 - [x] Confirm the per-root repeated-index miss-then-hit combination is not directly asserted.
 - [x] Archive plan before implementation: `docs/plans/2026-12-20-parser-repeated-bos-index-miss-hit-increment-1103.md`.
-- [ ] Add regression to existing `parser/parser_test.go` using the same BOS sequence in two top-level token roots.
-- [ ] Assert miss-then-hit Resolver outcomes for the same index, preserved first encoded value, resolved second AST, independent root storage, final Parser state, cached Parse, and no repeated callbacks.
+- [x] Add regression to existing `parser/parser_test.go` using the same BOS sequence in two top-level token roots.
+- [x] Assert miss-then-hit Resolver outcomes for the same index, preserved first encoded value, resolved second AST, independent root storage, final Parser state, cached Parse, and no repeated callbacks.
 - [ ] Recheck CI logs; do not claim tests passed without execution evidence.
-- CI baseline: Go CI #3209 pending with no jobs; Runner Diagnostic #2823 queued without steps/logs.
+- Test commit: `182df370fe46437de17073df4a462f1f85fe3730`. CI baseline: Go CI #3209 pending with no jobs; Runner Diagnostic #2823 queued without steps/logs. Test execution remains unverified.
