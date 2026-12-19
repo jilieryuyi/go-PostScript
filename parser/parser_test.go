@@ -28463,13 +28463,14 @@ func TestParseSourceWithSystemNameResolverHandlesBOSHitAndMiss(t *testing.T) {
 	unresolvedIndex := uint32(88)
 	resolvedImmediateIndex := uint32(91)
 	payload := append(
+		bosParserObject(9, 4, 8, false),
 		bosParserObject(0x83, ^uint16(0), executableIndex, false),
 		bosParserObject(3, ^uint16(0), literalIndex, false)...,
 	)
 	payload = append(payload, bosParserObject(0x86, ^uint16(0), unresolvedIndex, false)...)
 	payload = append(payload, bosParserObject(0x86, ^uint16(0), resolvedImmediateIndex, false)...)
 	totalLength := 4 + len(payload)
-	source := []byte{128, 4, byte(totalLength >> 8), byte(totalLength)}
+	source := []byte{128, 1, byte(totalLength >> 8), byte(totalLength)}
 	source = append(source, payload...)
 
 	var calls []uint32
@@ -28498,30 +28499,35 @@ func TestParseSourceWithSystemNameResolverHandlesBOSHitAndMiss(t *testing.T) {
 		t.Fatalf("program = %#v, want one BOS root", program)
 	}
 	root := program.Nodes[0]
-	if root.Kind != ArrayNode || !root.Executable || len(root.Children) != 4 {
-		t.Fatalf("BOS root = %#v, want executable array with four children", root)
+	if root.Kind != ArrayNode || !root.Executable || len(root.Children) != 1 {
+		t.Fatalf("BOS root = %#v, want executable BOS root with one nested array child", root)
 	}
 
-	executable := root.Children[0]
+	nested := root.Children[0]
+	if nested.Kind != ArrayNode || len(nested.Children) != 4 {
+		t.Fatalf("nested BOS array = %#v, want four name records", nested)
+	}
+
+	executable := nested.Children[0]
 	if executable.Kind != AtomNode || executable.Token.Kind != lexer.Name ||
 		executable.Token.Value != "system-add" || !executable.Executable {
 		t.Errorf("resolved Type 3 executable name = %#v, want executable system-add name", executable)
 	}
 
-	literal := root.Children[1]
+	literal := nested.Children[1]
 	if literal.Kind != AtomNode || literal.Token.Kind != lexer.LiteralName ||
 		literal.Token.Value != "literal-system-name" || literal.Executable {
 		t.Errorf("resolved Type 3 literal name = %#v, want literal-system-name with executable=false", literal)
 	}
 
-	unresolved := root.Children[2]
+	unresolved := nested.Children[2]
 	encoded, ok := unresolved.Token.Value.(lexer.EncodedSystemName)
 	if unresolved.Kind != AtomNode || unresolved.Token.Kind != lexer.ImmediatelyEvaluatedName ||
 		!ok || encoded.Index != unresolvedIndex || unresolved.Executable {
 		t.Errorf("unresolved Type 6 name = %#v executable=%t, want encoded immediately-evaluated name index %d with executable=false", unresolved.Token, unresolved.Executable, unresolvedIndex)
 	}
 
-	resolvedImmediate := root.Children[3]
+	resolvedImmediate := nested.Children[3]
 	if resolvedImmediate.Kind != AtomNode ||
 		resolvedImmediate.Token.Kind != lexer.ImmediatelyEvaluatedName ||
 		resolvedImmediate.Token.Value != "immediate-system-name" ||
