@@ -12354,3 +12354,120 @@ func FuzzBOSSequenceHeaderAndPayloadFraming(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzBOSOpaquePayloadLineEndingContinuity checks CR/LF accounting across
+// opaque BOS payload boundaries and subsequent ordinary PostScript tokens.
+func FuzzBOSOpaquePayloadLineEndingContinuity(f *testing.F) {
+	f.Add(byte(128), []byte("\r\ninside\n"), []byte("\rsecond\n"))
+	f.Add(byte(129), []byte("\n\r\n"), []byte("plain"))
+	f.Add(byte(130), []byte("no-newline"), []byte("\r\n\r"))
+	f.Add(byte(131), []byte{0, '\r', 0xff, '\n', '\t'}, []byte{0xfe, '\r'})
+
+	f.Fuzz(func(t *testing.T, tokenType byte, firstData, secondData []byte) {
+		if tokenType < 128 || tokenType > 131 {
+			tokenType = 128 + tokenType%4
+		}
+		if len(firstData) > 31 {
+			firstData = firstData[:31]
+		}
+		if len(secondData) > 31 {
+			secondData = secondData[:31]
+		}
+		// Force the boundary case: the following LF belongs to the same
+		// logical CRLF even though it is outside the BOS token's byte span.
+		firstData = append(append([]byte(nil), firstData...), '\r')
+		secondData = append(append([]byte(nil), secondData...), '\r')
+		little := tokenType == 129 || tokenType == 131
+
+		makeSequence := func(data []byte) []byte {
+			payload := append(bosObject(5, uint16(len(data)), 8, little), data...)
+			return bosNormal(tokenType, 1, payload, little)
+		}
+		first := makeSequence(firstData)
+		second := makeSequence(secondData)
+		source := append([]byte(nil), first...)
+		source = append(source, '\n')
+		source = append(source, []byte("42 ")...)
+		secondStart := len(source)
+		source = append(source, second...)
+		source = append(source, '\n')
+		sevenStart := len(source)
+		source = append(source, []byte("7")...)
+
+		positionAt := func(offset int) Position {
+			line, column := 1, 1
+			for i := 0; i < offset; i++ {
+				switch source[i] {
+				case '\r':
+					if i+1 < offset && source[i+1] == '\n' {
+						i++
+					}
+					line++
+					column = 1
+				case '\n':
+					line++
+					column = 1
+				default:
+					column++
+				}
+			}
+			return Position{Offset: offset, Line: line, Column: column}
+		}
+		assertPosition := func(got Position, offset int, where string) {
+			t.Helper()
+			want := positionAt(offset)
+			if got != want {
+				t.Fatalf("%s position = %+v, want %+v", where, got, want)
+			}
+		}
+
+		lexer := New(source)
+		firstToken, err := lexer.Next()
+		if err != nil {
+			t.Fatalf("first BOS: %v", err)
+		}
+		if firstToken.Kind != BinaryObjectSequence || firstToken.End.Offset != len(first) {
+			t.Fatalf("first BOS token = %+v, want span [0,%d)", firstToken, len(first))
+		}
+		assertPosition(firstToken.Start, 0, "first BOS start")
+		assertPosition(firstToken.End, len(first), "first BOS end")
+
+		number, err := lexer.Next()
+		if err != nil {
+			t.Fatalf("text after first BOS: %v", err)
+		}
+		if number.Kind != Integer || number.Value != int64(42) {
+			t.Fatalf("token after first BOS = %+v, want integer 42", number)
+		}
+		assertPosition(number.Start, len(first)+1, "integer 42 start")
+		assertPosition(number.End, len(first)+3, "integer 42 end")
+
+		secondToken, err := lexer.Next()
+		if err != nil {
+			t.Fatalf("second BOS: %v", err)
+		}
+		if secondToken.Kind != BinaryObjectSequence || secondToken.Start.Offset != secondStart ||
+			secondToken.End.Offset != secondStart+len(second) {
+			t.Fatalf("second BOS token = %+v, want span [%d,%d)", secondToken, secondStart, secondStart+len(second))
+		}
+		assertPosition(secondToken.Start, secondStart, "second BOS start")
+		assertPosition(secondToken.End, secondStart+len(second), "second BOS end")
+
+		lastNumber, err := lexer.Next()
+		if err != nil {
+			t.Fatalf("text after second BOS: %v", err)
+		}
+		if lastNumber.Kind != Integer || lastNumber.Value != int64(7) {
+			t.Fatalf("token after second BOS = %+v, want integer 7", lastNumber)
+		}
+		assertPosition(lastNumber.Start, sevenStart, "integer 7 start")
+		assertPosition(lastNumber.End, sevenStart+1, "integer 7 end")
+
+		eof, err := lexer.Next()
+		if err != nil || eof.Kind != EOF {
+			t.Fatalf("EOF = %+v, error %v", eof, err)
+		}
+		assertPosition(eof.Start, len(source), "EOF")
+	})
+}
