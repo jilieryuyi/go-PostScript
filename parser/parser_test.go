@@ -903,6 +903,13 @@ func TestParseDictionaryOperandOrderAndNesting(t *testing.T) {
 	}
 }
 
+func TestNilSyntaxErrorErrorMethodIsSafe(t *testing.T) {
+	var syntaxErr *SyntaxError
+	if got := syntaxErr.Error(); got != "parser: <nil>" {
+		t.Fatalf("nil SyntaxError.Error() = %q, want %q", got, "parser: <nil>")
+	}
+}
+
 func TestSyntaxErrorIncludesSourcePosition(t *testing.T) {
 	tokens, err := lexer.New([]byte("1\n]")).All()
 	if err != nil {

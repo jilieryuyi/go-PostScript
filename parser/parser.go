@@ -44,6 +44,9 @@ type SyntaxError struct {
 }
 
 func (e *SyntaxError) Error() string {
+	if e == nil {
+		return "parser: <nil>"
+	}
 	return fmt.Sprintf("parser: %s at %d:%d", e.Message, e.Position.Line, e.Position.Column)
 }
 
