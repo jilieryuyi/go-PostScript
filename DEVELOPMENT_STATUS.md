@@ -4827,3 +4827,14 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - Runner Diagnostic run `50531434252`：validation job `155918612882` queued，尚无 steps/logs。
 - Increment 1107 的 Go CI 因新测试提交被取代而取消，不代表测试失败。
 - [ ] 等待 Runner 实际启动；focused/full tests、race、fuzz、coverage、vet 均无执行证据，不标记通过。
+
+
+## Increment 1109 — 重复 BOS Token Resolver miss-hit-panic 回滚
+- **状态：回归测试已提交；CI/实际执行验证待完成**
+- [x] 先归档增量计划：`docs/plans/2026-12-20-parser-repeated-bos-miss-hit-panic-increment-1109.md`。
+- [x] 在现有 `parser/parser_test.go` 增加 `TestParserRepeatedBOSResolverMissHitPanicRollsBackProgram`。
+- [x] 覆盖三个独立 BOS token 使用同一编码名称索引，Resolver 依次 miss、hit、panic。
+- [x] 断言 nil Program、原始 panic 值、Resolver 调用顺序、失败 token 游标 2、depth 清理、错误缓存 identity 和重复 Parse 不重复回调。
+- [x] 无生产代码修改、无新增测试文件。
+- 测试提交：`7b9f1f6c48fbcdfe9a3d4e2b4939a9bfbccf4f0b`。
+- [ ] 尚未取得实际 Go 测试执行日志，不标记测试通过；继续检查 CI Runner 和日志。
