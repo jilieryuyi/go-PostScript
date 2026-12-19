@@ -1978,3 +1978,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Review CI independently; CI failures do not block subsequent development.
 - Commit: 23ef203.
 - Increment 743 CI follow-up: Runner Diagnostic #2179 and Go CI #2565 failed on test commit 23ef203. Both jobs returned null steps/log URLs; log downloads returned BlobNotFound (404). Root cause unavailable; CI failure does not block development.
+
+### 2026-12-19 — Increment 744: mixed []any/BOS cyclic graph and cross-type byte identity
+- [x] Audit existing cross-type cycle and shared-byte tests; identify missing single-graph integration case.
+- [x] Add TestNewPreservesMixedAnyBOSCycleAndSharedBytePayload to parser/parser_test.go.
+- [x] Exercise []any -> BOS -> []any cycle while the same []byte is reachable through both containers.
+- [x] Assert cycle identity, shared byte backing across paths, and caller-storage isolation.
+- [x] Keep tests grouped in parser/parser_test.go; no new test file and no production change.
+- [ ] Run gofmt, focused test, go test ./parser, full tests, race, vet, and coverage; runtime validation pending.
+- [ ] Review CI independently; CI failures do not block subsequent development.
+- Commit: 92fd620.
