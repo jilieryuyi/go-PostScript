@@ -22,7 +22,8 @@ Verify that cycle-closing array nodes and resolver-backed leaves are included in
 - [x] Asserted Parse returns nil Program and parser position/depth remain 0.
 - [x] Asserted repeated Parse returns the cached error without invoking Resolver.
 - [x] Test remains in the existing Parser module test file; no production changes or extra test files.
-- [ ] Record CI/runtime validation honestly; CI failure does not block next work.
+- [x] Go CI run #2812 and Runner Diagnostic run #2426 failed; their jobs returned `steps=null` and no logs URL, so root cause is unknown. CI failure does not block next work.
+- [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage percentage is claimed.
 
 ## Validation
 - Run gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage when a Go runtime is available.
