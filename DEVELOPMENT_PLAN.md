@@ -5279,3 +5279,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Plan archive: `docs/plans/2026-12-20-vm-operand-stack-at-readonly-increment-1180.md`.
 - Code commit: `efb29c5010ac875230cf97387f043c4d5b8e257f`.
 - Status: implementation complete; validation pending.
+
+## Increment 1181 — OperandStack.At negative-index boundary
+- [x] Archived plan before implementation: `docs/plans/2026-12-20-operand-stack-at-negative-index-increment-1181.md`.
+- [x] Added negative-index `At(-1)` regression to the existing `vm/vm_test.go`; no new test file.
+- [x] Asserted rejected access preserves the stack top.
+- [ ] `gofmt`, `go test ./vm`, and `go test ./...` remain unexecuted/unverified.
+- [x] Push Actions and combined status lookup for `d69c5a282dc0ea3bc8e020163ca65e160a7d17f0` returned no runs/status checks; CI is unavailable, not passing.
+- Code commit: `d69c5a282dc0ea3bc8e020163ca65e160a7d17f0`.
+- Status: implementation complete; runtime validation pending.
