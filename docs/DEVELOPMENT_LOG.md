@@ -6531,3 +6531,14 @@
 - 计划：`docs/plans/2026-12-19-parser-composite-opening-token-fidelity-increment-717.md`。
 - 测试提交：`635bf2b6bea4b89297bcde38828e8f69d895e96c`。
 - gofmt、focused fuzz、Go tests、race、vet 尚未执行，不声明通过。
+
+
+## 2026-12-19 — Parser arbitrary token stream failure cursor convergence increment 718
+
+- 扩展既有 `FuzzParserArbitraryTokenStreams`，不新增 Fuzz 目标或测试文件。
+- 对每个 Parse 失败分支校验 composite depth 已恢复为 0。
+- 校验失败后 cursor 仍指向 token 快照中的有效位置，且当前 token 不是 EOF，确保失败位置未被意外消费。
+- 保留原有失败时无部分 Program、缓存错误身份和重复调用状态稳定性断言。
+- 无生产代码改动；测试继续集中在 `parser/parser_test.go`。
+- 计划：`docs/plans/2026-12-19-parser-arbitrary-stream-failure-cursor-convergence-increment-718.md`。
+- gofmt、focused fuzz、`go test ./parser`、`go test ./...`、race、vet 尚未执行，不声明通过。

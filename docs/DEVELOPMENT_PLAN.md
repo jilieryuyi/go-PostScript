@@ -5415,3 +5415,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] No production changes and no new test file.
 - [x] Plan archived at `docs/plans/2026-12-19-parser-composite-opening-token-fidelity-increment-717.md`.
 - [ ] gofmt, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet were not executed; no pass is claimed.
+
+
+### Increment 718 — arbitrary token stream failure cursor convergence
+
+- [x] Reused `FuzzParserArbitraryTokenStreams`; no new fuzz target or test file.
+- [x] Every failed Parse asserts composite depth returns to zero.
+- [x] Every failed Parse asserts the cursor remains within the token snapshot and the current token is non-EOF, preserving the failure position.
+- [x] Retained partial-Program rejection, cached error identity, and repeated-call state stability checks.
+- [x] No production changes; tests remain grouped in `parser/parser_test.go`.
+- [x] Plan archived at `docs/plans/2026-12-19-parser-arbitrary-stream-failure-cursor-convergence-increment-718.md`.
+- [ ] gofmt, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet have not been executed; no pass is claimed.
