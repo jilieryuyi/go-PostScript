@@ -16597,7 +16597,7 @@ func FuzzParseBOSDeclaredRootReferencedTailIsolation(f *testing.F) {
 		wantError := ""
 		switch mode {
 		case 1:
-			ref.Offset = len(objects) + 1
+			ref.Offset = len(objects) + 2
 			ref.Length = 0
 			wantError = "binary array reference is outside sequence"
 		case 2:
