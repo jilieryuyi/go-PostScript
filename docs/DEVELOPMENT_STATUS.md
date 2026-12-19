@@ -8095,3 +8095,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Parser EOF stream regression tests added to existing `parser/parser_test.go` (no new test file).
 - [ ] CI and Parser coverage validation pending; no test-pass or 100% coverage claim.
 - Next: inspect fresh Parser coverage artifact and continue uncovered branches; keep module tests grouped.
+
+## 2026-12-19 — Increment 971
+
+- [x] Added BOS envelope header/record capacity boundary matrix to `parser/parser_test.go`.
+- [x] Covered normal (255) and extended (256) header threshold, exact size and overflow cases.
+- [ ] Go test and coverage evidence pending; CI #2948 queued and Runner Diagnostic #2562 queued.
+- Parser tests remain consolidated in one module test file; CI failures do not block the next increment.
