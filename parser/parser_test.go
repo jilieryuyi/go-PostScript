@@ -14095,7 +14095,7 @@ func TestMixedCompositeBOSDepthBoundary(t *testing.T) {
 				root.Children[0].Kind != ArrayNode || len(root.Children[0].Children) != 1 {
 				t.Fatalf("nested BOS tree = %#v, want two nested arrays and one name", root)
 			}
-			leaf := root.Children[0].Children[0].Children[0]
+			leaf := root.Children[0].Children[0].Children[0].Children[0]
 			if leaf.Token.Kind != lexer.Name || leaf.Token.Value != "depth-name" || !leaf.Executable {
 				t.Errorf("deepest BOS leaf = %#v, want executable resolved name", leaf)
 			}
@@ -14103,7 +14103,7 @@ func TestMixedCompositeBOSDepthBoundary(t *testing.T) {
 				t.Errorf("Resolver calls = %v, want [%d]", calls, nameIndex)
 			}
 			if p.pos != 9 || p.depth != 0 {
-				t.Errorf("successful parser state = pos %d depth %d, want 8/0", p.pos, p.depth)
+				t.Errorf("successful parser state = pos %d depth %d, want 9/0", p.pos, p.depth)
 			}
 		})
 	}
