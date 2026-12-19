@@ -4925,3 +4925,5 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] 验证后续 BOS 的预算错误及位置在全流预检阶段返回，Resolver 调用数为 0；并验证 nil Program、Parser 状态回滚及错误缓存 identity。
 - [x] 无生产代码修改、无新增测试文件；测试提交 `4f8218f6af956eaa9fb5d32383b135348f68ba22`。
 - [ ] 检查 CI 并取得实际测试日志；当前不宣称测试通过。
+
+- CI follow-up for Increment 1116: Go CI `50533102928` (#3223) pending with no jobs; Runner Diagnostic `50533102934` (#2837) queued, job `155923853827` has no steps/log URL. No executable test output; no pass claimed.
