@@ -40943,3 +40943,80 @@ func TestNewPreservesZeroLengthOverlappingAnyViewsAcrossNestedBOSRootsAcrossRoot
 		}
 	}
 }
+
+
+func TestNewPreservesSameStartZeroLengthAnyViewsWithDifferentCapacitiesAcrossRootOrders(t *testing.T) {
+	for _, order := range [][3]int{{0, 1, 2}, {1, 0, 2}, {2, 1, 0}} {
+		backing := make([]any, 8)
+		short := backing[0:0:2]
+		long := backing[0:0:6]
+		tail := backing[4:4:8]
+		// The long view points back to itself through a capacity-only slot.
+		// The tail view overlaps its final two elements.
+		backing[0] = long
+		backing[1] = "short-capacity-tail"
+		backing[2] = "long-middle-a"
+		backing[3] = "long-middle-b"
+		backing[4] = "overlap-a"
+		backing[5] = "overlap-b"
+		backing[6] = "tail-a"
+		backing[7] = "tail-b"
+
+		views := [3][]any{short, long, tail}
+		tokens := make([]lexer.Token, 0, len(order)+1)
+		for _, root := range order {
+			tokens = append(tokens, lexer.Token{Kind: lexer.Null, Value: views[root]})
+		}
+		tokens = append(tokens, lexer.Token{Kind: lexer.EOF})
+		p := New(tokens)
+
+		clones := [3][]any{}
+		for i, root := range order {
+			cloned, ok := p.tokens[i].Value.([]any)
+			if !ok {
+				t.Fatalf("order %v root %d payload = %T, want []any", order, root, p.tokens[i].Value)
+			}
+			clones[root] = cloned
+		}
+		if len(clones[0]) != 0 || cap(clones[0]) != 2 ||
+			len(clones[1]) != 0 || cap(clones[1]) != 6 ||
+			len(clones[2]) != 0 || cap(clones[2]) != 4 {
+			t.Fatalf("order %v cloned len/cap = %d/%d, %d/%d, %d/%d; want 0/2, 0/6, 0/4",
+				order, len(clones[0]), cap(clones[0]), len(clones[1]), cap(clones[1]),
+				len(clones[2]), cap(clones[2]))
+		}
+
+		shortFull := clones[0][:cap(clones[0])]
+		longFull := clones[1][:cap(clones[1])]
+		tailFull := clones[2][:cap(clones[2])]
+		if &shortFull[0] != &longFull[0] {
+			t.Fatalf("order %v same-start views do not share their first element", order)
+		}
+		if &longFull[4] != &tailFull[0] {
+			t.Fatalf("order %v longer and tail views lost their overlap", order)
+		}
+		if &shortFull[0] == &backing[0] || &longFull[0] == &backing[0] ||
+			&tailFull[0] == &backing[4] {
+			t.Fatalf("order %v cloned views still alias caller backing", order)
+		}
+		self, ok := longFull[0].([]any)
+		if !ok || len(self) != 0 || cap(self) != 6 ||
+			&self[:cap(self)][0] != &longFull[0] {
+			t.Fatalf("order %v capacity-tail self-reference = %#v, want cloned long view", order, longFull[0])
+		}
+		if shortFull[1] != "short-capacity-tail" ||
+			longFull[2] != "long-middle-a" || longFull[3] != "long-middle-b" ||
+			longFull[4] != "overlap-a" || longFull[5] != "overlap-b" ||
+			tailFull[2] != "tail-a" || tailFull[3] != "tail-b" {
+			t.Fatalf("order %v capacity-tail contents were not preserved", order)
+		}
+
+		longFull[4] = "changed-in-clone"
+		if tailFull[0] != "changed-in-clone" {
+			t.Fatalf("order %v cloned overlap mutation did not propagate", order)
+		}
+		if backing[4] != "overlap-a" || tailFull[0] == backing[4] {
+			t.Fatalf("order %v cloned mutation leaked into caller storage", order)
+		}
+	}
+}
