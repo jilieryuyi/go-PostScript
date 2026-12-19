@@ -4876,4 +4876,5 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] 根数组、整数子节点和编码名称子节点刚好耗尽剩余三个节点预算，Resolver 随后 panic。
 - [x] 验证原始 panic payload、Resolver 单次调用、节点计数恢复、调用方 path 标记恢复，以及使用恢复预算成功重试独立节点。
 - [x] 无生产代码修改、无新增测试文件；测试提交 `e5779ea0ae53f14bae55efcad004d5666e07ee52`。
+- [x] 检查 CI Jobs 和日志：Go CI `50532309307`（#3219）pending 且无 jobs；Runner Diagnostic `50532309334`（#2833）queued，job `155921350667` 无 steps/log URL，拉取日志返回 `BlobNotFound`。
 - [ ] 获取实际测试运行日志；当前不宣称测试通过。
