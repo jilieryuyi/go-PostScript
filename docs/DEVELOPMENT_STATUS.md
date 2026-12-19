@@ -8058,3 +8058,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Added EOF advancement and malformed hex helper tests to existing `lexer/lexer_test.go`.
 - [ ] CI validation pending; 100% coverage not yet claimed.
 - Plan: `docs/plans/2026-12-19-lexer-coverage-closure-increment-968.md`.
+
+
+### Increment 968 follow-up
+
+- [x] Coverage artifact for `d3085a0` showed one remaining Lexer block: the scanHexString hexDecode error branch, unreachable after per-byte `isHex` validation and exact output sizing.
+- [x] Removed that unreachable branch; valid hex bytes are decoded directly after validation (`ad173a9`).
+- [x] Updated tests for valid hex, odd-digit padding, invalid-digit rejection, and stable EOF advancement (`52819a6`).
+- [ ] CI formatting, full suite, and coverage gate pending; no 100% claim yet.
