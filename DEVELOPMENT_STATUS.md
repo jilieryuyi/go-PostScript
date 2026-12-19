@@ -456,3 +456,11 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt, go test ./vm, go test ./..., and go test -race ./vm not executed; no pass claimed.
 - [ ] CI outcome pending.
 - Plan: docs/plans/2026-12-19-vm-interpreter-registry-lifecycle-increment-571.md.
+
+## Increment 572 — concurrent operator registration and execution
+- [x] Added a grouped concurrency test: each worker registers an operator and immediately executes it while other workers do the same.
+- [x] Each worker owns an independent ExecutionContext; assertions verify callback output and total registry size.
+- [x] Test remains in vm/vm_test.go.
+- [ ] Local gofmt, go test ./vm, go test ./..., and go test -race ./vm not executed; no pass claimed.
+- [ ] CI outcome pending.
+- Plan: docs/plans/2026-12-19-vm-concurrent-register-execute-increment-572.md.
