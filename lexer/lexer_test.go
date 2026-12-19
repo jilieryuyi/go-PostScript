@@ -11289,3 +11289,58 @@ func FuzzLexerForwardProgressAndCursorInvariants(f *testing.F) {
 		}
 	})
 }
+
+
+// TestLexEveryRadixDigitBoundary checks the complete supported radix domain.
+// Each base accepts its highest legal digit and rejects the first digit beyond
+// that base, including the case-insensitive alphabetic digit range.
+func TestLexEveryRadixDigitBoundary(t *testing.T) {
+	digit := func(value int) byte {
+		if value < 10 {
+			return byte('0' + value)
+		}
+		return byte('a' + value - 10)
+	}
+	for base := 2; base <= 36; base++ {
+		t.Run(fmt.Sprintf("base-%02d", base), func(t *testing.T) {
+			valid := fmt.Sprintf("%d#%c", base, digit(base-1))
+			got, ok := parseNumber(valid)
+			if !ok || got != int64(base-1) {
+				t.Fatalf("parseNumber(%q) = (%#v, %v), want (%d, true)", valid, got, ok, base-1)
+			}
+			if !numericSyntax(valid) {
+				t.Fatalf("numericSyntax(%q) = false, want true", valid)
+			}
+
+			zero := fmt.Sprintf("%d#0", base)
+			if got, ok := parseNumber(zero); !ok || got != int64(0) {
+				t.Fatalf("parseNumber(%q) = (%#v, %v), want (0, true)", zero, got, ok)
+			}
+
+			upper := digit(base - 1)
+			if upper >= 'a' {
+				upper -= 'a' - 'A'
+				uppercase := fmt.Sprintf("%d#%c", base, upper)
+				if got, ok := parseNumber(uppercase); !ok || got != int64(base-1) {
+					t.Fatalf("parseNumber(%q) = (%#v, %v), want (%d, true)", uppercase, got, ok, base-1)
+				}
+			}
+
+			invalidDigit := byte('@')
+			if base <= 35 {
+				invalidDigit = digit(base)
+			}
+			invalid := fmt.Sprintf("%d#%c", base, invalidDigit)
+			if numericSyntax(invalid) {
+				t.Fatalf("numericSyntax(%q) = true, want false", invalid)
+			}
+			tokens, err := New([]byte(invalid)).All()
+			if err != nil {
+				t.Fatalf("lex invalid radix lookalike %q: %v", invalid, err)
+			}
+			if len(tokens) != 2 || tokens[0].Kind != Name || tokens[0].Value != invalid || tokens[1].Kind != EOF {
+				t.Fatalf("lex %q = %#v, want Name followed by EOF", invalid, tokens)
+			}
+		})
+	}
+}
