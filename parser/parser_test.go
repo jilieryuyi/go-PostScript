@@ -36004,3 +36004,71 @@ func TestParserConcurrentBOSMidResolutionPanicIsCached(t *testing.T) {
 		t.Errorf("Resolver calls after cached Parse = %v, want %v", calls, want)
 	}
 }
+
+
+// TestResolveSystemNameContainmentContract verifies the resolver boundary's
+// direct return contract for hits, misses, callback panics, and nil resolvers.
+func TestResolveSystemNameContainmentContract(t *testing.T) {
+	panicValue := &struct{ message string }{message: "resolver boundary panic"}
+	tests := []struct {
+		name       string
+		resolver   lexer.SystemNameResolver
+		wantName   string
+		wantFound  bool
+		wantPanic  any
+		wantErr    bool
+	}{
+		{
+			name: "hit",
+			resolver: lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+				if index != 73 {
+					t.Fatalf("Resolver index = %d, want 73", index)
+				}
+				return "canonical-name", true
+			}),
+			wantName: "canonical-name",
+			wantFound: true,
+		},
+		{
+			name: "miss preserves resolver candidate and false status",
+			resolver: lexer.SystemNameResolverFunc(func(uint32) (string, bool) {
+				return "unaccepted-candidate", false
+			}),
+			wantName: "unaccepted-candidate",
+		},
+		{
+			name: "callback panic is contained",
+			resolver: lexer.SystemNameResolverFunc(func(uint32) (string, bool) {
+				panic(panicValue)
+			}),
+			wantPanic: panicValue,
+			wantErr: true,
+		},
+		{
+			name: "nil resolver panic is contained",
+			wantErr: true,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			name, found, err := resolveSystemName(tt.resolver, 73)
+			if !tt.wantErr {
+				if err != nil || name != tt.wantName || found != tt.wantFound {
+					t.Fatalf("resolveSystemName() = (%q, %t, %v), want (%q, %t, nil)",
+						name, found, err, tt.wantName, tt.wantFound)
+				}
+				return
+			}
+			panicErr, ok := err.(*ResolverPanicError)
+			if !ok {
+				t.Fatalf("resolveSystemName() error = %T (%v), want *ResolverPanicError", err, err)
+			}
+			if name != "" || found {
+				t.Fatalf("panic result = (%q, %t), want empty name and found=false", name, found)
+			}
+			if tt.wantPanic != nil && panicErr.Value != tt.wantPanic {
+				t.Fatalf("ResolverPanicError.Value = %#v, want original %#v", panicErr.Value, tt.wantPanic)
+			}
+		})
+	}
+}
