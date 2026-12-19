@@ -2994,3 +2994,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] gofmt and runtime tests remain unexecuted; no passing result or coverage percentage is claimed.
 - CI/runner failures do not block development; latest result is recorded after workflow inspection.
 - Implementation complete; runtime validation pending.
+
+### 2026-12-19 — Increment 869: shared BOS references preserve Resolver expansion order
+- [x] Archived and completed plan: `docs/plans/2026-12-19-parser-bos-shared-reference-resolver-order-increment-869.md`.
+- [x] Extended the existing Parser resolver regression with two top-level Type 9 roots sharing a nested array containing Type 3 and Type 6 encoded names.
+- [x] Asserted depth-first Resolver index order `[9, 4, 9, 4]`, proving callbacks occur once per expanded occurrence rather than during preflight.
+- [x] Asserted both independent AST expansions contain resolved values and preserve Type 3 executable-name and Type 6 immediately-evaluated-name semantics.
+- [x] Kept the regression in `parser/parser_test.go`; no new test file.
+- [ ] gofmt and runtime tests remain unexecuted; no passing result or coverage percentage is claimed.
+- CI/runner failures do not block continued development.
+- Implementation complete; runtime validation pending.
