@@ -5835,3 +5835,12 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] No speculative source/workflow edits made. No documented connected GitHub action supports cancelling stale queued runs or dispatching a workflow.
 - [ ] Collect fresh CI logs and coverage profiles from the exact current-main SHA; continue implementation against verified gaps.
 - Status: queue evidence recorded; test execution is not yet verified.
+
+
+## Increment 1206 — Validate Increment 1204 fixes against fresh CI evidence
+- [x] Canonical Go CI #3301 (`50551556109`) remains Pending, zero jobs, no artifacts, target SHA `8a9175c6f479dbc7e942141ac57b1963eddcae8e`.
+- [x] Completed Runner Diagnostic #2832 (`50532096740`) failed on older SHA `34e25a219c9747291ddd2f069c26c6d237f69786`; its log reproduces the previous Lexer missing-field and Parser missing-comma errors. This old run does not test the fixed SHA.
+- [x] Verified the current Lexer fixture has `{145, LiteralName, "add", 0}` and the Parser shared-BOS fixture has the required trailing comma after the nested `Objects` slice.
+- [x] Recorded historical Object/VM failures from the stale run without attributing them to current main.
+- [ ] Obtain fresh current-SHA compilation, full-suite and coverage evidence; then address only reproduced failures.
+- Status: both source-level test fixes are present, but current-main tests and 100.0% coverage are not yet verified.
