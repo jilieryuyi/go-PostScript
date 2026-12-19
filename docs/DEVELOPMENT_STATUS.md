@@ -8667,3 +8667,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - New Go CI run `50546517568` exists for commit `40e489e8bf5492648f78b8ed7a5dfb1199709846`; it has one queued `test` job (`155965810905`).
 - The old run `50545815023` remains Pending with zero jobs. New run has a job, but it has not started: no logs, steps, or artifacts yet.
 - Runtime tests, Race/Fuzz/Vet, and both 100.0% coverage gates remain unverified.
+
+## Increment 1177 — PLRM grammar audit
+- Static audit of numeric grammar found exponent-form reals consistent with PLRM examples; existing regression tests cover representative valid/invalid forms.
+- Static audit of ASCII85 covers delimiters, whitespace, alphabet, `z` shorthand, overflow, and partial tuples; no concrete defect established.
+- Go CI `50546517568` remains Queued; job `155965810905` has no started steps/logs/artifacts. Runner Diagnostic `50544561171` also remains Queued.
+- No test or coverage pass is claimed. Runtime validation and both 100.0% coverage gates remain unverified.
