@@ -8,4 +8,4 @@
 - [x] Verify the panic-originated operator error still rolls back temporary dictionary scopes and leaves the interpreter reusable.
 - [x] Keep all tests in the existing `vm/vm_test.go`; no test file proliferation.
 - [ ] Run `gofmt`, `go test ./vm`, and `go test ./...`; unavailable through the current GitHub connection, no pass claimed.
-- [ ] Record CI outcome for the test commit.
+- [x] Record CI outcome: Go CI `50428372234` and Runner Diagnostic `50428372244` failed; job records expose `steps=null` and `logs_url=null`, so test output and root cause are unavailable.
