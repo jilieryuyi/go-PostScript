@@ -7729,3 +7729,7 @@ Audited Parser failure-path tests after increment 985 introduced a complete no-R
 
 CI: Go CI #3033 (Run 50503908467) was cancelled without steps/logs; Runner Diagnostic #2647 (Run 50503908410) remained queued at last check. The test commit eb39a576892b0a264d45085cf8ce214457a85595 triggered Go CI #3036 (Run 50504266794, pending) and Runner Diagnostic #2650 (Run 50504266751, queued). No current test output is available. Local Go execution is unavailable; focused/full tests, gofmt, race, fuzz, Vet, and coverage remain unverified.
 CI follow-up: Go CI #3036 was cancelled without logs; a rerun request for its test job was accepted. The newest main-line code commit 8ee3fae880f14b44d1cf1f465427f290f53e066e triggered Go CI #3037 (in progress) and Runner Diagnostic #2651 (queued). No validation result is available yet.
+
+## Increment 983 follow-up — additional Parser fixture corrections
+
+Corrected mixed composite/BOS leaf traversal, EOF cursor accounting, default depth diagnostic wording, and trailing-trivia closer selection. Current main also contains BOS slice-view and resolver-preflight fixes from concurrent increments. Go CI #3036 is pending and Runner Diagnostic #2650 is queued; full-suite verification remains open.
