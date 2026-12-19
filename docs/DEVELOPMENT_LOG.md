@@ -6790,3 +6790,10 @@ Runtime validation has not been executed: gofmt, focused fuzzing, `go test ./...
 Added `FuzzLexerBinaryTokenTruncationAndBounds` to the existing Lexer test file. The fuzz target iterates all 32 binary token introducers (128–159) and every prefix length of fuzz-provided payload bytes, capped at 256 bytes. It checks that errors are typed `*LexError` values with valid positions, while successful tokens have monotonic in-bounds spans and source text matching the exact consumed bytes. Lexer offsets and line/column state are checked after each scan. No production code or new test file was added.
 
 Runtime validation has not been executed: gofmt, focused fuzzing, `go test ./...`, race, vet, and independent Lexer/Parser coverage remain pending. Push workflows were created for implementation commit `ddaeda84d721a9d26a4a3cfaffe51d74440d7b2d`: Go CI run `50469503189` and Runner Diagnostic run `50469503158` both failed. Their job step lists are empty, so the root cause cannot be attributed to the code. No passing result or coverage percentage is claimed; CI availability does not block the next increment.
+
+ 
+## 2026-12-19 — Increment 836: Binary object sequence decoder bounds fuzzing
+
+Added `FuzzDecodeBinaryObjectSequenceBounds` to the existing Lexer test file. It fuzzes BOS token type, top-level object count, header-size variant, and arbitrary object-record/string-area bytes with a 512-byte cap. The target covers big-endian, little-endian, and native-real token variants, and validates successful sequence metadata, top-level object bounds, and all array-reference ranges. Seeds include minimal valid null and array records, partial records, string-offset overlap candidates, and an invalid token type. No production code or new test file was added.
+
+Runtime validation has not been executed: gofmt, focused fuzzing, `go test ./...`, race, vet, and independent Lexer/Parser coverage remain pending. The push workflow lookup for implementation commit `70b04af0c05cd1ee5deb24f755dd34554a34eeea` returned no runs. No passing result or coverage percentage is claimed.
