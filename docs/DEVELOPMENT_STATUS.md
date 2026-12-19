@@ -7250,3 +7250,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt, focused fuzz, `go test ./...`, race, vet, and Lexer/Parser coverage remain unexecuted; no pass or coverage percentage is claimed.
 - [x] Push workflow lookup for implementation commit `3c979284b7d5191c3bed0a07d188976dd6e690b5` returned no runs.
 - Plan: `docs/plans/2026-12-19-lexer-opaque-crlf-boundaries-increment-834.md`.
+
+ 
+## 2026-12-19 — Increment 835: Binary token truncation and bounds fuzzing
+
+- [x] Added `FuzzLexerBinaryTokenTruncationAndBounds` to the existing `lexer/lexer_test.go`.
+- [x] Exercises every binary introducer from 128 through 159 with every prefix of arbitrary payload seeds.
+- [x] Covers zero-length and truncated payloads, high-bit bytes, CR/LF bytes, and ordinary binary data.
+- [x] Checks typed LexError positions, successful token source spans, source spelling, and bounded lexer state.
+- [x] No production code changes and no additional test file.
+- [ ] gofmt, focused fuzz, `go test ./...`, race, vet, and Lexer/Parser coverage remain unexecuted; no pass or coverage percentage is claimed.
+- [x] Push workflow lookup for implementation commit `ddaeda84d721a9d26a4a3cfaffe51d74440d7b2d` returned no runs.
+- Plan: `docs/plans/2026-12-19-lexer-binary-truncation-bounds-increment-835.md`.
