@@ -8300,3 +8300,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Increment 981: source-span audit, BOS reachable/unreachable preflight parity audit, CI log inspection, and evidence-backed regression additions are pending.
 - Starting code HEAD: `9dd43291bdc7244beba51af065901c50d582ba15`; plan archive update commit: `30fe6afa9c3bba8dcc1fde1691570ccce52dc9e2`; increment 981 plan commit: `ac2cfb454e85829d0f119a6fac3b9190ae3524ea`.
 - Increment 981 plan: `docs/plans/2026-12-19-parser-source-span-bos-preflight-increment-981.md`.
+
+
+### Increment 980 — Parser diagnostics and preflight contracts
+
+- [x] Updated delimiter diagnostic expectations to the actual PostScript glyphs (`]`, `}`, `>>`).
+- [x] Updated missing-EOF cases to assert the complete-token-stream preflight diagnostic; explicit EOF still reports composite-specific unterminated boundaries.
+- [x] Replaced unreachable BOS tail rejection tests with positive coverage that validates only declared roots and reachable records.
+- [x] Rebuilt multi-node cycle and mixed shared-DAG fuzz fixtures to match contiguous BOS reference ranges and path-local cycle closure.
+- [x] Corrected shared dual-cycle root retry depth to 7.
+- [ ] Fresh Go CI and Runner Diagnostic on latest code pending.
+- Plan: `docs/plans/2026-12-19-parser-diagnostics-preflight-contract-increment-980.md`.
