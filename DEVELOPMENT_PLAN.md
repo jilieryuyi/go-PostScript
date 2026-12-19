@@ -5361,3 +5361,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Local formatting and Go tests remain unexecuted.
 - [ ] CI validation pending inspection for code commit `12455c8c6a2d12ff1b7813c73bc9b5dfd0f65ae2`.
 - Status: test implementation complete; runtime/CI validation pending.
+
+## Increment 1189 — Execution stack capacity reuse after marker cleanup
+- [x] Archived plan: `docs/plans/2026-12-20-execution-stack-capacity-reuse-increment-1189.md`.
+- [x] Extended the existing consolidated VM stack test to reuse the same capacity across Clear, procedure-scope scheduling/removal, and unrelated composite/scalar pushes/pops.
+- [x] Verified stable capacity, correct next-generation composite identity/children, and zeroed backing slots.
+- [x] No production changes; no new test file.
+- [ ] Local formatting and Go tests remain unexecuted.
+- [ ] CI validation pending inspection for code commit `86e63671e8cec3f2261311c269b8d44a52366bff`.
+- Status: test implementation complete; runtime/CI validation pending.
