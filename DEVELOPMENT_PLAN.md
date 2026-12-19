@@ -873,3 +873,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] CI checked for test commit `b279bda36dfef4c7b08c6f805345b45babb26a77`: Go CI run `50433475999` failed and Runner Diagnostic run `50433475938` failed. Job-level details are unavailable in this result; root cause remains unconfirmed. CI failure is recorded and does not block subsequent work.
 - Plan archive: `docs/plans/2026-12-19-vm-control-flow-lifecycle-integration-increment-600.md`.
 - Test commit: `b279bda36dfef4c7b08c6f805345b45babb26a77`.
+
+
+### 2026-12-19 — Increment 601: recoverable operator error and interpreter reuse
+- [ ] Add a deliberate operator-failure/reuse test to existing `vm/vm_test.go`.
+- [ ] Verify the exact sentinel error is returned and execution storage/caller stack are restored.
+- [ ] Reuse the same Interpreter and ExecutionContext for a successful subsequent program.
+- [ ] Verify preserved operands and cumulative budget accounting.
+- [ ] Run Go formatting/tests when available; record unexecuted validation honestly.
+- [ ] Record CI independently.
+- Plan archive: `docs/plans/2026-12-19-vm-recoverable-error-interpreter-reuse-increment-601.md`.
