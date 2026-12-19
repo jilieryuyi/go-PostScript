@@ -13,9 +13,9 @@ Exercise whole-stream preflight when an earlier BOS is valid and Resolver-backed
 - [x] Refresh main records, parser implementation, and existing aggregate-budget / later-BOS preflight tests.
 - [x] Identify missing combination: later BOS expansion-budget exhaustion, rather than malformed metadata/reference, must suppress an earlier valid BOS Resolver side effect.
 - [x] Archive plan before implementation.
-- [ ] Add focused test to `parser/parser_test.go`.
-- [ ] Verify preflight reports the later BOS budget error before any Resolver callback.
-- [ ] Update plan index, status, and log with commit and CI observations.
+- [x] Add focused test to `parser/parser_test.go`.
+- [x] Verify preflight reports the later BOS budget error before any Resolver callback.
+- [x] Update plan index, status, and log with commit and CI observations.
 - [ ] Inspect CI jobs/logs; no tests may be marked passed without execution evidence.
 
 ## Validation baseline
@@ -25,4 +25,8 @@ Exercise whole-stream preflight when an earlier BOS is valid and Resolver-backed
 - No actual test execution evidence was available for Increment 1115.
 
 ## Implementation
-Pending.
+- Added `TestParseLaterBOSExpansionBudgetFailurePreventsEarlierResolverSideEffects` to existing `parser/parser_test.go`.
+- The first BOS contains a valid Resolver-backed encoded name. The later BOS contains a bounded-size shared DAG whose reachable expansion exceeds the materialized-node budget.
+- Verifies the later BOS budget error and source position are reported during whole-stream preflight, before any Resolver callback; also asserts nil Program, cursor/depth rollback, and cached error identity.
+- Test commit: `4f8218f6af956eaa9fb5d32383b135348f68ba22`.
+- No production changes and no new test file.
