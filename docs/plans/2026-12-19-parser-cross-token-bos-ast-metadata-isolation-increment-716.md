@@ -2,7 +2,7 @@
 
 Date: 2026-12-19
 Branch: main
-Status: In progress
+Status: Completed — implementation committed; execution validation pending
 
 ## Objective
 Strengthen the existing shared cyclic BOS roots fuzz test so independently parsed token roots cannot leak AST Token metadata into one another.
@@ -13,11 +13,11 @@ Strengthen the existing shared cyclic BOS roots fuzz test so independently parse
 
 ## Work
 - [x] Archive this incremental plan before implementation.
-- [ ] Assert all materialized descendants under each BOS root carry that root's exact Start/End positions.
-- [ ] Assert descendant Token.Text reflects the shared source object's Value for both roots.
-- [ ] Mutate one root's descendant Token metadata and verify the other root and parser snapshot remain unchanged.
-- [ ] Update development plan, status, and log.
-- [ ] Record actual test/CI status; do not claim unexecuted validation.
+- [x] Assert all materialized descendants under each BOS root carry that root's exact Start/End positions.
+- [x] Assert descendant Token.Text reflects the shared source object's Value for both roots.
+- [x] Mutate one root's descendant Token metadata and verify the other root and parser snapshot remain unchanged.
+- [x] Updated development plan, status, and log.
+- [ ] gofmt, focused fuzz, package/full tests, race, and vet were not executed; no pass is claimed.
 
 ## Constraints
 - Reuse parser/parser_test.go and FuzzParserSharedCyclicBOSRootsAcrossTokens.
