@@ -18,8 +18,8 @@ Lock down the contract that an unknown externally supplied lexer token kind is r
 - [x] Add a focused test with EncodedName followed by unknown token kind and EOF.
 - [x] Assert exact SyntaxError message and position, zero resolver calls, parser state rollback, and cached-error stability.
 - [x] Keep the test in existing `parser/parser_test.go`; no new test file.
-- [ ] Update development plan/status/log and this increment.
-- [ ] Inspect Actions and report actual CI state; do not claim tests passed without logs.
+- [x] Update development plan/status/log and this increment.
+- [x] Inspect Actions: Go CI run 50525748219 is pending without jobs; diagnostic validation job 155900884937 is queued without logs.
 
 ## Acceptance criteria
 Unknown token kinds are rejected before resolver invocation, with exact error location, no cursor/depth mutation, and stable cached error on repeated Parse.
@@ -30,3 +30,10 @@ Unknown token kinds are rejected before resolver invocation, with exact error lo
 - Added `TestParseUnknownTokenKindPreflightPreventsEarlierResolverSideEffects` to the existing parser test file.
 - The test verifies exact error text/position, zero resolver calls, cursor/depth rollback, and repeated-Parse error caching.
 - No production code changed; the current full-stream preflight already enforces the contract.
+
+
+## CI observation
+- Go CI run 50525748219: pending; no jobs are currently reported.
+- Runner Diagnostic run 50525748241: validation job 155900884937 is queued; no logs are available.
+- Go CI: https://github.com/jilieryuyi/go-PostScript/actions/runs/50525748219
+- Runner Diagnostic: https://github.com/jilieryuyi/go-PostScript/actions/runs/50525748241
