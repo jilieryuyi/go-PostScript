@@ -10424,9 +10424,9 @@ func TestLexerLineEndingPositionInvariants(t *testing.T) {
 			secondStart Position
 			secondEnd   Position
 		}{
-			{name: "CR", source: "1\\r2", secondStart: Position{Offset: 2, Line: 2, Column: 1}, secondEnd: Position{Offset: 3, Line: 2, Column: 2}},
-			{name: "LF", source: "1\\n2", secondStart: Position{Offset: 2, Line: 2, Column: 1}, secondEnd: Position{Offset: 3, Line: 2, Column: 2}},
-			{name: "CRLF", source: "1\\r\\n2", secondStart: Position{Offset: 3, Line: 2, Column: 1}, secondEnd: Position{Offset: 4, Line: 2, Column: 2}},
+			{name: "CR", source: "1\r2", secondStart: Position{Offset: 2, Line: 2, Column: 1}, secondEnd: Position{Offset: 3, Line: 2, Column: 2}},
+			{name: "LF", source: "1\n2", secondStart: Position{Offset: 2, Line: 2, Column: 1}, secondEnd: Position{Offset: 3, Line: 2, Column: 2}},
+			{name: "CRLF", source: "1\r\n2", secondStart: Position{Offset: 3, Line: 2, Column: 1}, secondEnd: Position{Offset: 4, Line: 2, Column: 2}},
 		}
 		for _, tt := range tests {
 			t.Run(tt.name, func(t *testing.T) {
@@ -10451,10 +10451,10 @@ func TestLexerLineEndingPositionInvariants(t *testing.T) {
 			want   Position
 			end    Position
 		}{
-			{name: "CR", source: "%x\\r7", want: Position{Offset: 3, Line: 2, Column: 1}, end: Position{Offset: 4, Line: 2, Column: 2}},
-			{name: "LF", source: "%x\\n7", want: Position{Offset: 3, Line: 2, Column: 1}, end: Position{Offset: 4, Line: 2, Column: 2}},
-			{name: "CRLF", source: "%x\\r\\n7", want: Position{Offset: 4, Line: 2, Column: 1}, end: Position{Offset: 5, Line: 2, Column: 2}},
-			{name: "form feed", source: "%x\\f7", want: Position{Offset: 3, Line: 1, Column: 4}, end: Position{Offset: 4, Line: 1, Column: 5}},
+			{name: "CR", source: "%x\r7", want: Position{Offset: 3, Line: 2, Column: 1}, end: Position{Offset: 4, Line: 2, Column: 2}},
+			{name: "LF", source: "%x\n7", want: Position{Offset: 3, Line: 2, Column: 1}, end: Position{Offset: 4, Line: 2, Column: 2}},
+			{name: "CRLF", source: "%x\r\n7", want: Position{Offset: 4, Line: 2, Column: 1}, end: Position{Offset: 5, Line: 2, Column: 2}},
+			{name: "form feed", source: "%x\f7", want: Position{Offset: 3, Line: 1, Column: 4}, end: Position{Offset: 4, Line: 1, Column: 5}},
 		}
 		for _, tt := range tests {
 			t.Run(tt.name, func(t *testing.T) {
@@ -10477,11 +10477,11 @@ func TestLexerLineEndingPositionInvariants(t *testing.T) {
 			stringEnd   Position
 			numberStart Position
 		}{
-			{name: "CR", source: "(a\\rb) 7", value: "a\\nb", stringEnd: Position{Offset: 5, Line: 2, Column: 3}, numberStart: Position{Offset: 6, Line: 2, Column: 4}},
-			{name: "LF", source: "(a\\nb) 7", value: "a\\nb", stringEnd: Position{Offset: 5, Line: 2, Column: 3}, numberStart: Position{Offset: 6, Line: 2, Column: 4}},
-			{name: "CRLF", source: "(a\\r\\nb) 7", value: "a\\nb", stringEnd: Position{Offset: 6, Line: 2, Column: 3}, numberStart: Position{Offset: 7, Line: 2, Column: 4}},
-			{name: "escaped CRLF continuation", source: "(a\\\\\\r\\nb) 7", value: "ab", stringEnd: Position{Offset: 7, Line: 2, Column: 3}, numberStart: Position{Offset: 8, Line: 2, Column: 4}},
-			{name: "escaped LF continuation", source: "(a\\\\\\nb) 7", value: "ab", stringEnd: Position{Offset: 6, Line: 2, Column: 3}, numberStart: Position{Offset: 7, Line: 2, Column: 4}},
+			{name: "CR", source: "(a\rb) 7", value: "a\nb", stringEnd: Position{Offset: 5, Line: 2, Column: 3}, numberStart: Position{Offset: 6, Line: 2, Column: 4}},
+			{name: "LF", source: "(a\nb) 7", value: "a\nb", stringEnd: Position{Offset: 5, Line: 2, Column: 3}, numberStart: Position{Offset: 6, Line: 2, Column: 4}},
+			{name: "CRLF", source: "(a\r\nb) 7", value: "a\nb", stringEnd: Position{Offset: 6, Line: 2, Column: 3}, numberStart: Position{Offset: 7, Line: 2, Column: 4}},
+			{name: "escaped CRLF continuation", source: "(a\\\r\nb) 7", value: "ab", stringEnd: Position{Offset: 7, Line: 2, Column: 3}, numberStart: Position{Offset: 8, Line: 2, Column: 4}},
+			{name: "escaped LF continuation", source: "(a\\\nb) 7", value: "ab", stringEnd: Position{Offset: 6, Line: 2, Column: 3}, numberStart: Position{Offset: 7, Line: 2, Column: 4}},
 		}
 		for _, tt := range tests {
 			t.Run(tt.name, func(t *testing.T) {
