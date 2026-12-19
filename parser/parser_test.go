@@ -26781,3 +26781,62 @@ func TestParseDecimalRealSignedZeroAndUnderflow(t *testing.T) {
 		})
 	}
 }
+
+
+// TestParsePromotedDecimalIntegerRoundingBoundaries verifies that decimal
+// integers promoted beyond int64 retain Go's correctly-rounded float64 bits
+// and agree with equivalent scientific-notation real spellings.
+func TestParsePromotedDecimalIntegerRoundingBoundaries(t *testing.T) {
+	tests := []struct {
+		name       string
+		integer    string
+		real       string
+		kind       lexer.Kind
+		wantInt    int64
+		wantBits   uint64
+	}{
+		{name: "int64-maximum", integer: "9223372036854775807", kind: lexer.Integer, wantInt: math.MaxInt64},
+		{name: "int64-minimum", integer: "-9223372036854775808", kind: lexer.Integer, wantInt: math.MinInt64},
+		{name: "positive-first-promoted", integer: "9223372036854775808", real: "9.223372036854776e18", kind: lexer.Real, wantBits: 0x43e0000000000000},
+		{name: "positive-next-float", integer: "9223372036854776833", real: "9.223372036854778e18", kind: lexer.Real, wantBits: 0x43e0000000000001},
+		{name: "negative-first-promoted", integer: "-9223372036854775809", real: "-9.223372036854776e18", kind: lexer.Real, wantBits: 0xc3e0000000000000},
+		{name: "negative-next-float", integer: "-9223372036854776833", real: "-9.223372036854778e18", kind: lexer.Real, wantBits: 0xc3e0000000000001},
+	}
+	parse := func(t *testing.T, source string, wantKind lexer.Kind, wantInt int64, wantBits uint64) {
+		t.Helper()
+		tokens, err := lexer.New([]byte(source)).All()
+		if err != nil {
+			t.Fatalf("lex %q: %v", source, err)
+		}
+		program, err := New(tokens).Parse()
+		if err != nil {
+			t.Fatalf("parse %q: %v", source, err)
+		}
+		if len(program.Nodes) != 1 || program.Nodes[0].Kind != AtomNode {
+			t.Fatalf("program for %q = %#v, want one atom", source, program)
+		}
+		token := program.Nodes[0].Token
+		if token.Kind != wantKind {
+			t.Fatalf("AST token kind for %q = %s, want %s", source, token.Kind, wantKind)
+		}
+		if wantKind == lexer.Integer {
+			got, ok := token.Value.(int64)
+			if !ok || got != wantInt {
+				t.Fatalf("AST integer for %q = %#v (%T), want int64(%d)", source, token.Value, token.Value, wantInt)
+			}
+			return
+		}
+		got, ok := token.Value.(float64)
+		if !ok || math.Float64bits(got) != wantBits {
+			t.Fatalf("AST real for %q = %#v (%T), bits %#016x; want %#016x", source, token.Value, token.Value, math.Float64bits(got), wantBits)
+		}
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			parse(t, tt.integer, tt.kind, tt.wantInt, tt.wantBits)
+			if tt.real != "" {
+				parse(t, tt.real, lexer.Real, 0, tt.wantBits)
+			}
+		})
+	}
+}
