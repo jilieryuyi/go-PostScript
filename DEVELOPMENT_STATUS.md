@@ -5366,3 +5366,12 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - Test commit: `72c8486187bcfb2f553dbe0155056ee43deb9b6f`.
 
 - CI snapshot for Increment 1150 test commit `72c8486187bcfb2f553dbe0155056ee43deb9b6f`: Go CI run `50540372420` is pending with no jobs allocated; Runner Diagnostic run `50540372462` is queued with job `155946620240` not started. Combined commit status reports no checks. Increment 1149 Go CI run `50540102541` has since been cancelled; its Runner Diagnostic run `50540102515` remains queued with job `155945765688` not started. No gofmt or Go test execution evidence is available; validation remains pending.
+
+
+## Increment 1151 — Three roots sharing an identical BOS object table
+- [x] Regression committed to existing `parser/parser_test.go`; no new test file or production changes.
+- [x] Verifies three distinct BOS roots sharing one identical object-table view, all six root permutations, cyclic references, and shared mutation isolation.
+- [ ] gofmt, focused tests, and full Go suite not yet executed/verified.
+- [ ] Current-head Go CI and Runner Diagnostic pending.
+- Plan: `docs/plans/2026-12-20-parser-shared-identical-bos-table-increment-1151.md`.
+- Test commit: `6e02fd2362408a0755582517f4a76d9b7617646f`.
