@@ -225,21 +225,20 @@ func prepareTokenSliceClones(values []any) ([]anySliceCloneRegion, []byteSliceCl
 		if capacity != anyViews[i].capacity {
 			source = make([]any, capacity)
 			copiedEnd := start
-			for k := i; k < j; k++ {		source := make([]any, capacity)
-		copiedEnd := start
-		for k := i; k < j; k++ {
-			view := anyViews[k]
-			viewEnd := view.pointer + uintptr(view.capacity)*elementSize
-			if viewEnd <= copiedEnd {
-				continue
+			for k := i; k < j; k++ {
+				view := anyViews[k]
+				viewEnd := view.pointer + uintptr(view.capacity)*elementSize
+				if viewEnd <= copiedEnd {
+					continue
+				}
+				dstOffset := int((copiedEnd - start) / elementSize)
+				srcOffset := 0
+				if copiedEnd > view.pointer {
+					srcOffset = int((copiedEnd - view.pointer) / elementSize)
+				}
+				copy(source[dstOffset:], view.source[srcOffset:])
+				copiedEnd = viewEnd
 			}
-			dstOffset := int((copiedEnd - start) / elementSize)
-			srcOffset := 0
-			if copiedEnd > view.pointer {
-				srcOffset = int((copiedEnd - view.pointer) / elementSize)
-			}
-			copy(source[dstOffset:], view.source[srcOffset:])
-			copiedEnd = viewEnd
 		}
 		anyRegions = append(anyRegions, anySliceCloneRegion{
 			pointer: start, capacity: capacity, source: source,
@@ -270,21 +269,20 @@ func prepareTokenSliceClones(values []any) ([]anySliceCloneRegion, []byteSliceCl
 		if capacity != byteViews[i].capacity {
 			source = make([]byte, capacity)
 			copiedEnd := start
-			for k := i; k < j; k++ {		source := make([]byte, capacity)
-		copiedEnd := start
-		for k := i; k < j; k++ {
-			view := byteViews[k]
-			viewEnd := view.pointer + uintptr(view.capacity)
-			if viewEnd <= copiedEnd {
-				continue
+			for k := i; k < j; k++ {
+				view := byteViews[k]
+				viewEnd := view.pointer + uintptr(view.capacity)
+				if viewEnd <= copiedEnd {
+					continue
+				}
+				dstOffset := int(copiedEnd - start)
+				srcOffset := 0
+				if copiedEnd > view.pointer {
+					srcOffset = int(copiedEnd - view.pointer)
+				}
+				copy(source[dstOffset:], view.source[srcOffset:])
+				copiedEnd = viewEnd
 			}
-			dstOffset := int(copiedEnd - start)
-			srcOffset := 0
-			if copiedEnd > view.pointer {
-				srcOffset = int(copiedEnd - view.pointer)
-			}
-			copy(source[dstOffset:], view.source[srcOffset:])
-			copiedEnd = viewEnd
 		}
 		byteRegions = append(byteRegions, byteSliceCloneRegion{
 			pointer: start, capacity: capacity, source: source,
@@ -316,21 +314,20 @@ func prepareTokenSliceClones(values []any) ([]anySliceCloneRegion, []byteSliceCl
 		if capacity != objectViews[i].capacity {
 			source = make([]lexer.BinaryObject, capacity)
 			copiedEnd := start
-			for k := i; k < j; k++ {		source := make([]lexer.BinaryObject, capacity)
-		copiedEnd := start
-		for k := i; k < j; k++ {
-			view := objectViews[k]
-			viewEnd := view.pointer + uintptr(view.capacity)*objectSize
-			if viewEnd <= copiedEnd {
-				continue
+			for k := i; k < j; k++ {
+				view := objectViews[k]
+				viewEnd := view.pointer + uintptr(view.capacity)*objectSize
+				if viewEnd <= copiedEnd {
+					continue
+				}
+				dstOffset := int((copiedEnd - start) / objectSize)
+				srcOffset := 0
+				if copiedEnd > view.pointer {
+					srcOffset = int((copiedEnd - view.pointer) / objectSize)
+				}
+				copy(source[dstOffset:], view.source[srcOffset:])
+				copiedEnd = viewEnd
 			}
-			dstOffset := int((copiedEnd - start) / objectSize)
-			srcOffset := 0
-			if copiedEnd > view.pointer {
-				srcOffset = int((copiedEnd - view.pointer) / objectSize)
-			}
-			copy(source[dstOffset:], view.source[srcOffset:])
-			copiedEnd = viewEnd
 		}
 		objectRegions = append(objectRegions, binaryObjectSliceCloneRegion{
 			pointer: start, capacity: capacity, source: source,
