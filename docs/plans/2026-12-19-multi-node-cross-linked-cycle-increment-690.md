@@ -21,7 +21,7 @@ Exercise a strongly connected two-node BOS subgraph referenced by multiple sibli
 - [ ] `go test ./parser` — not executed.
 - [ ] `go test ./...` — not executed.
 - [ ] Focused fuzzing — not executed.
-- [x] Push-workflow lookup for test commit `ea1cc8a8db0186d4751d535fd3a44b57066f824a` returned no workflow runs; no CI pass is claimed.
+- [x] Push workflows were found for test commit `ea1cc8a8db0186d4751d535fd3a44b57066f824a`: Go CI run `50447557315` and Runner Diagnostic run `50447557305` both failed. Their job records exposed no step details/logs, so the failure cause is unconfirmed; no CI pass is claimed.
 - CI failure/unavailability does not block independent development.
 
 ## Commits
