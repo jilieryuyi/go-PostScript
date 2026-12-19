@@ -16,8 +16,8 @@ Correct a duplicate test declaration introduced by increment 1074. Preserve the 
 ## Tasks
 - [x] Inspect duplicate declarations and verify the original test existed before increment 1074.
 - [x] Archive this cleanup plan before editing source.
-- [ ] Remove only the duplicate appended `TestResolverPanicErrorNilReceiver` declaration.
-- [ ] Keep `TestSyntaxErrorNilReceiver` in the same Parser test file.
+- [x] Remove only the duplicate appended `TestResolverPanicErrorNilReceiver` declaration.
+- [x] Keep `TestSyntaxErrorNilReceiver` in the same Parser test file.
 - [ ] Correct increment 1074 plan/status/log to identify the duplicate as an accidental redundant addition and mark cleanup complete.
 - [ ] Recheck Actions and report whether a runner has actually executed tests.
 - [ ] Continue Parser coverage work only after ensuring the test file has no duplicate function declarations.
