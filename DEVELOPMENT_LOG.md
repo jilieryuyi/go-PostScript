@@ -1110,3 +1110,8 @@
 - Verified the existing nil-receiver tests rather than duplicating coverage; audited current Actions run/job state and workflow concurrency.
 - No code change was justified without a failing test or coverage profile. The container lacks a checkout and cannot resolve GitHub for clone; no tests are claimed.
 - Manual workflow dispatch is outside the connected GitHub integration's available actions. Preserve the 100.0% package coverage gates pending real runner output.
+
+## Increment 1176 — CI queue isolation
+- Archived plan: `docs/plans/2026-12-20-ci-concurrency-isolation-increment-1176.md`.
+- Changed only the CI concurrency group and verified a new run/job was created. New job remains queued without runner output.
+- Kept Lexer/Parser 100.0% statement coverage gates and all test/race/fuzz/vet steps unchanged. No validation pass is claimed.
