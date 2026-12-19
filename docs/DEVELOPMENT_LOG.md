@@ -7844,3 +7844,9 @@ Archived the plan before implementation. Added a grouped regression in the exist
 ## Increment 1014 — Mixed complete and unspecified source coordinates
 
 Archived the plan before implementation. Added grouped tests to the existing `parser/parser_test.go` covering offset-only token metadata between fully positioned tokens and an offset-only EOF after positioned tokens. Accepted streams must retain monotonic byte offsets and preserve AST order, values, and exact spans. Negative cases cover both line-only and column-only coordinate pairs and assert that the SyntaxError points to the offending position. No production change was needed: the current validator treats the (0,0) line/column pair as unspecified, continues enforcing byte-offset ordering, and rejects half-specified coordinate pairs. Test commit: `0da30575abc7c8cde4fb18927396e7e6ced9117d`. Runtime validation remains pending; no test pass is claimed. No workflow run was returned for the test commit; Go CI #3069 (`50510647193`) remains pending with zero jobs and Runner Diagnostic #2683 (`50510647179`) remains queued without logs or steps.
+
+
+
+## Increment 1015 — Same-offset coordinate consistency at EOF
+
+Archived the plan before implementation. Added grouped Parser tests in `parser/parser_test.go` proving that EOF cannot advance or move backward in line/column coordinates while retaining the preceding token's byte offset. A positive control confirms that EOF at the exact preceding end position remains valid. No production change was needed: the existing coordinate-order and offset/column-delta checks reject inconsistent positions. Test commit: `08e923c32ac9de90e35eda74233955f0f6e38c97`. Runtime validation remains pending; no test pass is claimed. No workflow run or combined-status entry was returned for the test commit; Runner Diagnostic #2683 (`50510647179`) remains queued without logs or steps.
