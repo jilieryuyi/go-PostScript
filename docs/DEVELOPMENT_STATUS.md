@@ -8010,3 +8010,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 - [x] Restored the unrelated snapshot expression and scoped the nil-preserving snapshot to the intended bootstrap rejection test in `vm/vm_test.go`.
 - [ ] Fresh CI for `c3017af` pending.
+
+
+## 2026-12-19 — Increment 965: VM control-scope step accounting
+
+- [x] Exact budget matrix now counts source literals, operator dispatch, and execution markers consistently.
+- [x] Repeat(2)=5 steps; repeat(0)=3; empty stopped=3; stopped exact completion uses budget 3.
+- [x] Stopped completion overflow test now fills the operand stack from inside the procedure body, so it exercises completion-result overflow and verifies state cleanup.
+- [x] Tests remain grouped in `vm/vm_test.go`; no production changes/new test files.
+- [ ] Fresh CI pending.
+- Plan: `docs/plans/2026-12-19-vm-control-scope-step-accounting-increment-965.md`.
+- Test commit: `1ed484d856f1c4fe95c263fea00be4e8dd20aed8`.
