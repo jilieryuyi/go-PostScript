@@ -7745,7 +7745,6 @@ func TestExecutionStackRemoveNearestMarkerClearsOnlyInnerScope(t *testing.T) {
 	}
 }
 
-
 func TestExecutionStackRemoveThroughMarkerSelectsNearestSameKind(t *testing.T) {
 	stack, err := NewExecutionStack(8)
 	if err != nil {
@@ -7808,7 +7807,6 @@ func TestExecutionStackRemoveThroughMarkerSelectsNearestSameKind(t *testing.T) {
 		}
 	}
 }
-
 
 func TestExecutionStackRemoveNearestMarkerPrefersNearestCandidateKind(t *testing.T) {
 	stack, err := NewExecutionStack(10)
