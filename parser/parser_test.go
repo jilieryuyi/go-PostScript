@@ -22837,3 +22837,84 @@ func FuzzParserNestedCompositeEOFRollback(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserNestedCompositeInvalidAtomRollback verifies that malformed atom
+// payloads unwind every enclosing composite and preserve the prior top-level prefix.
+func FuzzParserNestedCompositeInvalidAtomRollback(f *testing.F) {
+	for _, seed := range [][]byte{
+		{}, {1}, {2, 1, 0}, {3, 2, 1, 2}, {7, 6, 5, 4, 3}, {255, 255, 255, 255, 255},
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 24 {
+			input = input[:24]
+		}
+		byteAt := func(index int) byte {
+			if len(input) == 0 {
+				return 0
+			}
+			return input[index%len(input)]
+		}
+		depth := int(byteAt(0)%6) + 1
+		failureLevel := int(byteAt(1) % byte(depth))
+		rotation := int(byteAt(2) % 3)
+		prefixOperands := int(byteAt(3) % 4)
+		openKinds := []lexer.Kind{lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart}
+		openTexts := []string{"[", "{", "<<"}
+		tokens := []lexer.Token{
+			{Kind: lexer.ArrayStart, Text: "[", Start: lexer.Position{Offset: 1, Line: 1, Column: 1}},
+			{Kind: lexer.ArrayEnd, Text: "]", Start: lexer.Position{Offset: 2, Line: 1, Column: 2}},
+		}
+		failingRootIndex := len(tokens)
+		for level := 0; level <= failureLevel; level++ {
+			kind := (rotation + level) % len(openKinds)
+			position := lexer.Position{Offset: 100 + level*20, Line: 10 + level, Column: 1 + level}
+			tokens = append(tokens, lexer.Token{
+				Kind: openKinds[kind], Text: openTexts[kind], Start: position, End: position,
+			})
+			if level != failureLevel {
+				continue
+			}
+			for operand := 0; operand < prefixOperands; operand++ {
+				operandPosition := lexer.Position{Offset: 500 + operand*3, Line: 50 + operand, Column: 4}
+				tokens = append(tokens, lexer.Token{
+					Kind: lexer.Integer, Text: fmt.Sprintf("%d", operand+1),
+					Value: int64(operand + 1), Start: operandPosition, End: operandPosition,
+				})
+			}
+		}
+		badPosition := lexer.Position{Offset: 900, Line: 90, Column: 7}
+		tokens = append(tokens, lexer.Token{
+			Kind: lexer.Integer, Text: "not-an-integer", Value: "malformed",
+			Start: badPosition, End: badPosition,
+		})
+		eof := lexer.Position{Offset: 1200, Line: 120, Column: 1}
+		tokens = append(tokens, lexer.Token{Kind: lexer.EOF, Start: eof, End: eof})
+
+		p := New(tokens)
+		program, err := p.Parse()
+		if program != nil {
+			t.Fatalf("Parse() returned partial Program %#v after invalid nested atom payload", program)
+		}
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok {
+			t.Fatalf("Parse() error = %#v, want *SyntaxError", err)
+		}
+		wantMessage := "invalid integer token payload: string"
+		if syntaxErr.Message != wantMessage || syntaxErr.Position != badPosition {
+			t.Fatalf("Parse() error = %#v, want %q at %+v", syntaxErr, wantMessage, badPosition)
+		}
+		if p.pos != failingRootIndex || p.depth != 0 {
+			t.Fatalf("parser state after nested invalid atom = pos %d depth %d, want %d/0", p.pos, p.depth, failingRootIndex)
+		}
+		again, repeatedErr := p.Parse()
+		if again != nil || repeatedErr != err {
+			t.Fatalf("repeated Parse() = (%#v, %v), want (nil, cached %v)", again, repeatedErr, err)
+		}
+		if p.pos != failingRootIndex || p.depth != 0 {
+			t.Fatalf("parser state after cached invalid atom = pos %d depth %d, want %d/0", p.pos, p.depth, failingRootIndex)
+		}
+	})
+}
