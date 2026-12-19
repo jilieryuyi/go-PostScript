@@ -1441,3 +1441,14 @@
 - CI #3302 showed the VM test expected the first pushed value at `At(1)`; corrected to `At(0)` according to the bottom-indexed API contract.
 - Both fixes are in existing consolidated test files. No new test files.
 - Latest CI validation is pending. Remaining Lexer/Parser/VM failures require separate evidence-based diagnosis.
+
+
+## 2026-12-20 — Increment 1213: multi-module CI remediation
+
+- Archived plan: `docs/plans/2026-12-20-lexer-object-parser-vm-ci-remediation-increment-1213.md`.
+- CI #3302 logs identified deterministic Lexer fixture errors, missing textual Boolean scanning, zero-sized identity pointer collisions, invalid Object access/alias expectations, invalid Parser token fixtures, and incomplete VM context stack integrity checks.
+- Added textual Boolean token handling; corrected Lexer token-position, ASCII85, and BOS recovery fixtures.
+- Changed `object.Identity` to non-zero size to ensure distinct composite identities; corrected Object access and nested-view tests.
+- Reworked Parser byte-clone test to exercise the supported clone helper directly and corrected cycle/precondition fixtures.
+- Extended VM callback integrity checks to include context stack/permanent dictionary pointers; corrected bind, alias, and stopped test scenarios.
+- No new test files. Latest CI #3319 pending; full tests, coverage, race, fuzz, and vet remain unverified.
