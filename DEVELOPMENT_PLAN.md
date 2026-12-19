@@ -2860,3 +2860,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted through the available GitHub connection; no passing result is claimed.
 - CI push workflow status pending; CI failures do not block independent development.
 - Implementation complete; runtime validation pending.
+
+
+### 2026-12-19 — Increment 855: multi-root deep nested BOS failure and cached error
+- [x] Archived the plan before implementation: `docs/plans/2026-12-19-parser-multiroot-deep-nested-bos-cache-increment-855.md`.
+- [x] Added `TestParseCachesDeepNestedBOSFailureAfterMultipleRoots` to existing `parser/parser_test.go`; no new test file.
+- [x] Combines two valid prior roots with a malformed BOS nested in array → dictionary → array.
+- [x] Verifies the complete Program is withheld, parser cursor rolls back to the failing top-level array, depth returns to zero, the error points to the inner BOS envelope, and repeated Parse returns the identical cached error without changing state.
+- [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted through the available GitHub connection; no passing result is claimed.
+- CI push workflow status pending; CI failures do not block independent development.
+- Implementation complete; runtime validation pending.
