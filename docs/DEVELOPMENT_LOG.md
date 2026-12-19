@@ -7971,3 +7971,14 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Reviewed Parser token source-order validation, synthetic position handling, EOF span constraints, coordinate monotonicity, and error position propagation.
 - Cross-checked the consolidated Lexer and Parser regression tests; no reproducible defect was established, so no speculative source patch was made.
 - Actions remain queued without runner output; no tests or coverage are claimed as passing.
+
+
+## 2026-12-20 — Increment 1209: Parser recovery audit and queued-runner follow-up
+
+- Archived plan: `docs/plans/2026-12-20-parser-recovery-runner-queue-increment-1209.md`.
+- Refreshed `main` to `1ae9942549f8af5a5453fc5a63e0a5c8482450f7`; latest commit is documentation-only.
+- Rechecked Go CI #3301 (`50551556109`): its `test` job (`155983250807`) is Queued, but has not started. No steps, logs, or artifacts exist yet.
+- Bounded Parser audit reviewed full-token source-order preflight, resolver callback side-effect isolation, BOS declared-root validation/materialization, and cached Parse success/failure. Existing coverage remains in the consolidated `parser/parser_test.go`; no reproducible defect was found.
+- Lexer, Parser, and VM tests remain grouped in one test file per module. No new test files or speculative code edits.
+- Current CI gates remain unchanged: gofmt, `go test ./...`, strict 100.0% Lexer/Parser statement coverage, race, three fuzz targets, and vet.
+- No tests were executed in this environment and no passing result or coverage percentage is claimed.
