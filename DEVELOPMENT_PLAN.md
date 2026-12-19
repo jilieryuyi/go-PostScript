@@ -2019,3 +2019,4 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Retain existing overlap, transitive overlap, adjacent-region, cycle, and snapshot-identity regressions as compatibility coverage.
 - [ ] Run gofmt, focused overlap tests, go test ./parser, full tests, race, vet, and suffix-view benchmarks; runtime validation pending.
 - [ ] Inspect CI independently; CI failures do not block further development.
+- Increment 747 CI follow-up: Go CI #2569 and Runner Diagnostic #2183 failed on production commit 56d25dd. Both jobs returned null step lists/log URLs; log downloads returned BlobNotFound (404). Root cause unknown; this does not block continued development.
