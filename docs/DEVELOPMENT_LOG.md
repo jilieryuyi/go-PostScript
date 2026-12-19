@@ -6483,3 +6483,15 @@
 - 计划：`docs/plans/2026-12-19-parser-arbitrary-stream-array-ast-shapes-increment-713.md`。
 - 测试提交：`bdcf11e775e6294e6930776667795713391c0413`。
 - gofmt、focused fuzz、Go tests、race、vet 尚未执行，不声明通过。
+
+
+## 2026-12-19 — Parser BOS/homogeneous array value fidelity increment 714
+
+- 扩展既有任意 Token 流 Fuzz：将 BOS 根数组每个子节点映射回对应 BinaryObject 源记录。
+- 校验 BOS 物化原子/数组节点的 Token Kind、Value、Node Kind 和 Executable 是否与源对象一致。
+- 递归校验 BOS 数组引用展开后的对象映射；循环闭合引用必须保持为未展开的叶节点。
+- HomogeneousNumberArray 除节点数量和数值 AtomNode 类型外，还逐项核对 AST Value 与源 payload 一致。
+- 无生产代码改动，无新增测试文件。
+- 计划：`docs/plans/2026-12-19-parser-bos-homogeneous-array-value-fidelity-increment-714.md`。
+- 测试提交：`d4fd85125a1411ac840d32fe84be5d604847f791`。
+- gofmt、focused fuzz、Go tests、race、vet 尚未执行，不声明通过。
