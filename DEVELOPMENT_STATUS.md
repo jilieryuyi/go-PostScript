@@ -3004,3 +3004,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] CI runs #2367 (Runner Diagnostic) and #2753 (Go CI) failed with `steps=null`; no Go test output was produced.
 - Status: implementation/source assertions complete; runtime validation pending. CI failure does not block the next increment.
 
+## 2026-12-19 — Increment 887: top-level BOS failure and Parse cache consistency
+- [x] Archived the plan before implementation.
+- [x] Added `TestTopLevelBOSFailureCachesErrorAfterEarlierRoot` to `parser/parser_test.go`.
+- [x] Asserted a valid first root invokes Resolver once, while malformed second-root preflight prevents its Resolver callback.
+- [x] Asserted nil Program, exact second-root SyntaxError, cursor/depth state `1/0`, and repeated Parse returning the identical cached error without repeating Resolver calls.
+- [x] Kept the test grouped in the existing Parser test file.
+- [ ] Runtime gofmt and Go tests not executed; no local Go checkout/runtime is exposed through the GitHub editing connection.
+- [x] CI Go CI #2754 and Runner Diagnostic #2368 failed with `steps=null`; no test output was available.
+- Status: implementation/source assertions complete; runtime validation pending. CI failure does not block the next increment.
+
