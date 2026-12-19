@@ -2074,3 +2074,15 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] CI status pending for commit `1f5ba5a`.
 
 - CI result: Go CI #2587 and Runner Diagnostic #2201 failed; both jobs returned `steps=null` and `logs_url=null`, so no actionable diagnostic was exposed. CI failure does not block development.
+
+
+## 2026-12-19 — Increment 762: exhaustive lexer-kind parser dispatch
+- [x] Archived plan at `docs/plans/2026-12-19-parser-exhaustive-lexer-kind-dispatch-increment-762.md`.
+- [x] Added `TestParserDispatchesEveryLexerKind` to `parser/parser_test.go`.
+- [x] Enumerates every declared lexer kind from Illegal through Mark and requires an explicit dispatch fixture.
+- [x] Covers valid atom payloads, encoded names, ASCII composites, homogeneous arrays, BOS, EOF, illegal tokens, and unmatched closers.
+- [x] Verifies accepted AST kind/executable/token/children/cursor/depth and rejected error/cursor/depth behavior.
+- [x] Verifies unknown numeric token kinds fail closed.
+- [x] No new test file and no production-code change.
+- [ ] gofmt, focused tests, `go test ./parser`, `go test ./...`, race, and vet not executed; no pass claimed.
+- [ ] CI status pending for commit `3f3bc83`.
