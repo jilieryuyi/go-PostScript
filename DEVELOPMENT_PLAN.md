@@ -5638,3 +5638,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Record #3308: Lexer coverage 100.0%; Parser coverage blocked at 0.0%; all three fuzz targets and vet passed; race failed on older test cases.
 - [ ] Verify CI #3323 formatting, full tests, coverage, race, fuzz, and vet.
 - Status: formatting fixes committed; fresh validation pending.
+
+
+### 2026-12-20 — Increment 1216: final extended BOS header fixture
+- [x] Archive `docs/plans/2026-12-20-final-bos-header-fixture-increment-1216.md`.
+- [x] Correct final `putU16(header[1:3], 1)` in extended BOS test helper to `[2:4]`.
+- [x] Confirm no remaining `[1:3]` slices in `lexer/lexer_test.go`.
+- [ ] Verify CI #3324 and remaining Lexer/Parser test and coverage results.
+- Status: fixture correction committed; CI pending.
