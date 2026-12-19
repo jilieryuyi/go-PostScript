@@ -7616,3 +7616,10 @@ Increment 974 source-level follow-up: aligned ParseSource tests with the BOS tok
 Consolidated the unsupported BOS object-type regression into the existing `TestBOSPreflightRejectsMalformedLaterObjectsBeforeResolverSideEffects` as a table-driven subtest. The test now exercises both a malformed integer payload and unsupported type 99, and checks resolver isolation, parser cursor/depth stability, and cached failure identity for both cases. Removed the near-duplicate standalone test and kept all coverage in `parser/parser_test.go`.
 
 Commit: `384b8ccfc591f745a2dd9406b7444903704c7985`. Prior Go CI #2986 had formatting success but failures in tests, statement-coverage enforcement, and race detector. Lexer fuzz passed; parser-source fuzz was still running at the last observation. Exact job logs were not yet retrievable while the workflow remained active, and Runner Diagnostic #2600 was queued. No test-pass claim is made for the consolidated HEAD.
+
+
+## Increment 977 — Parser BOS graph fuzz fixture repair
+
+Corrected several Parser fuzz fixtures exposed by Go CI #2986. Fixed the shallow-root and shared-subtree reference offsets so the generated graphs match their comments, simplified cycle closure expectations to match path-local active-node detection, aligned negative-reference diagnostics with the implementation's explicit negative offset/length error, corrected overlapping nested-composite token spans, and fixed the cached Parse failure cursor expectation. All changes remain in the existing `parser/parser_test.go`; no new test file was added.
+
+Commit: `85c340b1a9cdb766b68157add7c1418c13b9aa86`. Go CI #2990 and Runner Diagnostic #2604 are queued. Validation remains pending.
