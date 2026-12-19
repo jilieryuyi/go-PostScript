@@ -6661,3 +6661,11 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Code commit: `3f3cd53`.
 - [ ] CI #2912 / Runner Diagnostic #2526 pending.
 - Plan: `docs/plans/2026-12-19-parser-many-root-failure-atomicity-increment-962.md`.
+
+
+### Increment 962 — Parser many-root failure atomicity fixtures
+
+- [x] Fixed dictionary-root duplicate spans and missing-EOF prevalidation expectation.
+- [x] Fixed immediate and cached cursor assertions to use `wantCursor` (follow-up `3997c7c`).
+- [ ] Fresh CI pending for `3997c7c`.
+- Plan: `docs/plans/2026-12-19-parser-many-root-failure-atomicity-increment-962.md`.
