@@ -6846,3 +6846,10 @@ Runtime validation (gofmt, focused fuzz, `go test ./...`, race, vet, and Lexer/P
 Added `FuzzBOSObjectAndStringDataRegionBoundaries` to `lexer/lexer_test.go`. The target constructs bounded BOS payloads with multiple string objects and arbitrary data bytes. It exercises aligned and unaligned data-region boundaries, shared and overlapping references, empty-string offsets, exact-end ranges, and invalid offsets/lengths. Successful decodes are checked for the implied object-record count, aligned boundary, and exact referenced string bytes. No production changes or new test files were added.
 
 Local gofmt, focused fuzzing, `go test ./...`, race, vet, and Lexer/Parser coverage remain unexecuted. Push created Go CI run #2690 and Runner Diagnostic run #2304; both were queued at inspection. No test pass or coverage percentage is claimed.
+
+ 
+## 2026-12-19 — Increment 844: BOS sequence framing and header-length fuzzing
+
+Added `FuzzBOSSequenceHeaderAndPayloadFraming` to `lexer/lexer_test.go`. The target generates all four BOS token types with ordinary and extended headers, matching byte order, variable top-level counts and declared sizes, bounded payloads, and trailing bytes. It verifies successful token spans and decoded total sizes, and checks lexer/error positions remain within source bounds. No production changes or additional test files were introduced.
+
+Local gofmt, focused fuzzing, `go test ./...`, race, vet, and Lexer/Parser coverage remain unexecuted. Push workflow lookup for implementation commit `3a5f81fb88811cde6e13c9ee98b3d21bb5e6973d` returned no runs.
