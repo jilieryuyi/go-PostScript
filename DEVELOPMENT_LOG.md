@@ -1339,3 +1339,14 @@
 - Reviewed Parser implementation/test inventory and binary token/BOS scanner paths. Parser tests remain grouped in one module file (640 top-level Test/Fuzz/Benchmark declarations in the inspected snapshot); no concrete new defect was established by static inspection.
 - Local shallow clone retry failed before transfer because github.com DNS could not be resolved.
 - No source/test edits were made. No test pass or coverage percentage is claimed; next implementation must be driven by real execution results.
+
+
+## 2026-12-20 — Increment 1203: hosted Runner allocation diagnosis
+
+- Archived plan: `docs/plans/2026-12-20-hosted-runner-allocation-diagnosis-increment-1203.md`.
+- Rechecked Go CI #3299: Pending, run_attempt=1, no jobs and no artifacts; therefore no workflow step has started.
+- Inspected canonical `.github/workflows/ci.yml`: runner is GitHub-hosted `ubuntu-24.04`; the first step emits runner metadata; concurrency has `cancel-in-progress: false`; workflow supports push, pull_request, and workflow_dispatch.
+- Inspected focused Parser/Lexer workflow: manual dispatch only, hosted `ubuntu-latest`.
+- Available GitHub connection exposes no workflow-dispatch operation. Failed-job reruns cannot apply to a run with no jobs.
+- No evidence points to a workflow YAML configuration defect. No speculative source/test changes were made. Coverage and test status remain unverified.
+- Next action requires manual workflow dispatch by an authorized repository operator or restored local/hosted execution; then use actual output to drive implementation.
