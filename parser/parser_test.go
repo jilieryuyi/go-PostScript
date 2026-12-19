@@ -24897,3 +24897,124 @@ func FuzzParserInstancesIsolateSharedBOSGraphs(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserBOSGraphCloneRootPermutationInvariance checks that graph cloning
+// preserves one cyclic alias topology regardless of token-root discovery order.
+func FuzzParserBOSGraphCloneRootPermutationInvariance(f *testing.F) {
+	for _, seed := range [][]byte{
+		{},
+		{0, 1, 2, 3, 4},
+		{4, 3, 2, 1, 0},
+		{1, 4, 0, 3, 2},
+		{255, 0, 255, 1, 128},
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 32 {
+			input = input[:32]
+		}
+		first := &lexer.BinaryObjectSequence{TokenType: 128, Tag: 51, Objects: make([]lexer.BinaryObject, 1)}
+		second := &lexer.BinaryObjectSequence{TokenType: 129, Tag: 52, Objects: make([]lexer.BinaryObject, 1)}
+		third := &lexer.BinaryObjectSequence{TokenType: 130, Tag: 53, Objects: make([]lexer.BinaryObject, 1)}
+		shared := []any{first, second}
+		nested := []any{shared, third}
+		thirdPayload := []any{first, nested}
+		first.Objects[0] = lexer.BinaryObject{Type: 1, Value: nested}
+		second.Objects[0] = lexer.BinaryObject{Type: 1, Value: shared}
+		third.Objects[0] = lexer.BinaryObject{Type: 1, Value: thirdPayload}
+
+		roots := []lexer.Token{
+			{Kind: lexer.Null, Value: shared},
+			{Kind: lexer.Boolean, Value: first},
+			{Kind: lexer.Integer, Value: second},
+			{Kind: lexer.Real, Value: third},
+			{Kind: lexer.String, Value: nested},
+		}
+		permutation := []int{0, 1, 2, 3, 4}
+		for i, b := range input {
+			left := len(permutation) - 1 - (i % len(permutation))
+			right := int(b) % len(permutation)
+			permutation[left], permutation[right] = permutation[right], permutation[left]
+		}
+		tokens := make([]lexer.Token, len(roots))
+		for i, index := range permutation {
+			tokens[i] = roots[index]
+		}
+
+		snapshot := New(tokens)
+		byKind := make(map[lexer.Kind]any, len(snapshot.tokens))
+		for _, token := range snapshot.tokens {
+			byKind[token.Kind] = token.Value
+		}
+		clonedShared, ok := byKind[lexer.Null].([]any)
+		if !ok || len(clonedShared) != 2 {
+			t.Fatalf("shared clone = %#v, want two-element []any", byKind[lexer.Null])
+		}
+		cloneFirst, ok := byKind[lexer.Boolean].(*lexer.BinaryObjectSequence)
+		if !ok || cloneFirst == nil {
+			t.Fatalf("first clone = %#v, want BOS", byKind[lexer.Boolean])
+		}
+		cloneSecond, ok := byKind[lexer.Integer].(*lexer.BinaryObjectSequence)
+		if !ok || cloneSecond == nil {
+			t.Fatalf("second clone = %#v, want BOS", byKind[lexer.Integer])
+		}
+		cloneThird, ok := byKind[lexer.Real].(*lexer.BinaryObjectSequence)
+		if !ok || cloneThird == nil {
+			t.Fatalf("third clone = %#v, want BOS", byKind[lexer.Real])
+		}
+		clonedNested, ok := byKind[lexer.String].([]any)
+		if !ok || len(clonedNested) != 2 {
+			t.Fatalf("nested clone = %#v, want two-element []any", byKind[lexer.String])
+		}
+		clonedInner, ok := clonedNested[0].([]any)
+		if !ok || len(clonedInner) != 2 {
+			t.Fatalf("nested shared edge = %#v, want two-element shared slice", clonedNested[0])
+		}
+		if clonedShared[0] != cloneFirst || clonedShared[1] != cloneSecond ||
+			clonedNested[1] != cloneThird || clonedInner[0] != cloneFirst ||
+			clonedInner[1] != cloneSecond {
+			t.Fatal("root permutation changed sequence identities or shared-slice edges")
+		}
+		firstEdge, ok := cloneFirst.Objects[0].Value.([]any)
+		if !ok || reflect.ValueOf(firstEdge).Pointer() != reflect.ValueOf(clonedNested).Pointer() {
+			t.Fatal("first BOS edge does not point to the shared nested clone")
+		}
+		secondEdge, ok := cloneSecond.Objects[0].Value.([]any)
+		if !ok || reflect.ValueOf(secondEdge).Pointer() != reflect.ValueOf(clonedShared).Pointer() {
+			t.Fatal("second BOS edge does not point to the shared clone")
+		}
+		thirdEdge, ok := cloneThird.Objects[0].Value.([]any)
+		if !ok || len(thirdEdge) != 2 || thirdEdge[0] != cloneFirst ||
+			reflect.ValueOf(thirdEdge[1]).Pointer() != reflect.ValueOf(clonedNested).Pointer() {
+			t.Fatal("third BOS cross-cycle edges changed with root order")
+		}
+		if cloneFirst == first || cloneSecond == second || cloneThird == third ||
+			reflect.ValueOf(clonedShared).Pointer() == reflect.ValueOf(shared).Pointer() ||
+			reflect.ValueOf(clonedNested).Pointer() == reflect.ValueOf(nested).Pointer() {
+			t.Fatal("snapshot retained caller-owned graph nodes or slice storage")
+		}
+
+		other := New(tokens)
+		otherByKind := make(map[lexer.Kind]any, len(other.tokens))
+		for _, token := range other.tokens {
+			otherByKind[token.Kind] = token.Value
+		}
+		otherShared := otherByKind[lexer.Null].([]any)
+		otherFirst := otherByKind[lexer.Boolean].(*lexer.BinaryObjectSequence)
+		if otherShared[0] != otherFirst || otherFirst == cloneFirst {
+			t.Fatal("independent Parser did not preserve its own detached graph topology")
+		}
+
+		// The same []any alias is reachable through the nested root and BOS
+		// object table. Mutation must propagate within this snapshot only.
+		clonedInner[0] = nil
+		if clonedShared[0] != nil || firstEdge[0] != nil {
+			t.Fatal("mutation through one shared-slice edge was not visible through aliases")
+		}
+		if shared[0] != first || otherShared[0] != otherFirst {
+			t.Fatal("snapshot mutation leaked into source graph or another Parser")
+		}
+	})
+}
