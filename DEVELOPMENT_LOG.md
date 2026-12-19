@@ -1477,3 +1477,14 @@
 - A full-file scan found one remaining extended BOS count helper using `putU16(header[1:3], 1)`; corrected to `[2:4]`.
 - Confirmed no remaining `[1:3]` slices in `lexer/lexer_test.go`.
 - CI #3323 was cancelled by the next source push; CI #3324 pending.
+
+
+## 2026-12-20 — Increment 1217: CI queue follow-up and validation gate
+
+- Archived plan `docs/plans/2026-12-20-ci-queue-followup-validation-gate-increment-1217.md`.
+- Refreshed `main` HEAD to `2e494925058409ff0f6ba6d9dfeeb4532e712a64`; latest Go-source target is `01c1036c26115cce0eac75affe35d42da23102e3`.
+- Inspected Go CI #3324 (run `50554185673`): its only job (`155990900841`) remains Queued and has no executed steps, logs, or artifacts.
+- Reconfirmed test layout: Lexer and Parser each have one consolidated test file; Object tests remain in the two existing object-module test files; VM tests remain in `vm/vm_test.go`. No test files were added.
+- Older failed-run diagnostics were separated from the current source snapshot and were not used to claim a current-main failure or pass.
+- Current gofmt, full tests, Lexer/Parser 100.0% coverage, race, fuzz, and vet remain unverified pending runner execution. No pass claim is made.
+- Next: poll #3324 and remediate reproducible current-SHA failures in the existing module test files; runner queue delay does not block independent planning.

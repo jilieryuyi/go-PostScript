@@ -5646,3 +5646,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Confirm no remaining `[1:3]` slices in `lexer/lexer_test.go`.
 - [ ] Verify CI #3324 and remaining Lexer/Parser test and coverage results.
 - Status: fixture correction committed; CI pending.
+
+
+### 2026-12-20 — Increment 1217: CI queue follow-up and validation gate
+- [x] Archive `docs/plans/2026-12-20-ci-queue-followup-validation-gate-increment-1217.md`.
+- [x] Refresh `main` HEAD: `2e494925058409ff0f6ba6d9dfeeb4532e712a64`; latest Go-source target remains `01c1036c26115cce0eac75affe35d42da23102e3`.
+- [x] Inspect Go CI #3324 (run `50554185673`): one job (`155990900841`) is Queued with no executed steps, logs, or artifacts.
+- [x] Reconfirm tests remain grouped by module; no test files added.
+- [x] Distinguish older completed-run diagnostics from current-source results; do not attribute stale failures to the current source.
+- [ ] Verify current-SHA gofmt and `go test ./...` after runner start.
+- [ ] Verify Lexer/Parser statement coverage at 100.0%, race, three fuzz targets, and vet.
+- [ ] Fix only reproducible current-source failures, retaining centralized module test files.
+- Status: plan and queue audit archived; current validation remains pending, not passed.
