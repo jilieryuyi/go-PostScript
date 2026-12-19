@@ -41493,3 +41493,79 @@ func TestNewPreservesCrossLinkedZeroLengthBOSAndAnyCapacityViewsAcrossRootOrders
 		}
 	}
 }
+
+
+func TestNewPreservesOneIdenticalBOSTableSharedByThreeRootsAcrossAllOrders(t *testing.T) {
+	permutations := [][3]int{
+		{0, 1, 2}, {0, 2, 1}, {1, 0, 2},
+		{1, 2, 0}, {2, 0, 1}, {2, 1, 0},
+	}
+	for _, order := range permutations {
+		backing := make([]lexer.BinaryObject, 3)
+		nodes := [3]*lexer.BinaryObjectSequenceData{
+			{TokenType: 129, TopLevelCount: 1},
+			{TokenType: 129, TopLevelCount: 1},
+			{TokenType: 129, TopLevelCount: 1},
+		}
+		sharedTable := backing[:2:3]
+		for i := range nodes {
+			nodes[i].Objects = sharedTable
+		}
+		backing[0] = lexer.BinaryObject{Type: 1, Value: nodes[1]}
+		backing[1] = lexer.BinaryObject{Type: 1, Value: nodes[2]}
+		backing[2] = lexer.BinaryObject{Type: 1, Value: nodes[0]}
+
+		tokens := make([]lexer.Token, len(order))
+		for i, root := range order {
+			tokens[i] = lexer.Token{Kind: lexer.BinaryObjectSequence, Value: nodes[root]}
+		}
+		p := New(tokens)
+
+		var clones [3]*lexer.BinaryObjectSequenceData
+		for i, root := range order {
+			cloned, ok := p.tokens[i].Value.(*lexer.BinaryObjectSequenceData)
+			if !ok || cloned == nil || cloned == nodes[root] {
+				t.Fatalf("order %v root %d clone = %#v, want detached BOS", order, root, p.tokens[i].Value)
+			}
+			clones[root] = cloned
+		}
+		if clones[0] == clones[1] || clones[1] == clones[2] || clones[0] == clones[2] {
+			t.Fatalf("order %v merged distinct BOS nodes", order)
+		}
+
+		full := [3][]lexer.BinaryObject{
+			clones[0].Objects[:cap(clones[0].Objects)],
+			clones[1].Objects[:cap(clones[1].Objects)],
+			clones[2].Objects[:cap(clones[2].Objects)],
+		}
+		for i := range full {
+			if len(clones[i].Objects) != 2 || cap(clones[i].Objects) != 3 {
+				t.Fatalf("order %v root %d table len/cap = %d/%d, want 2/3",
+					order, i, len(clones[i].Objects), cap(clones[i].Objects))
+			}
+			if &full[i][0] == &backing[0] {
+				t.Fatalf("order %v root %d table still aliases caller backing", order, i)
+			}
+			if &full[i][0] != &full[0][0] || &full[i][1] != &full[0][1] || &full[i][2] != &full[0][2] {
+				t.Fatalf("order %v root %d did not retain the identical shared table view", order, i)
+			}
+		}
+		if full[0][0].Value != clones[1] || full[1][0].Value != clones[1] ||
+			full[2][0].Value != clones[1] || full[0][1].Value != clones[2] ||
+			full[1][1].Value != clones[2] || full[2][1].Value != clones[2] ||
+			full[0][2].Value != clones[0] || full[1][2].Value != clones[0] ||
+			full[2][2].Value != clones[0] {
+			t.Fatalf("order %v shared visible/capacity-tail records do not target cloned roots", order)
+		}
+
+		full[1][1] = lexer.BinaryObject{Type: 9, Value: "shared-slot-mutated"}
+		for i := range full {
+			if full[i][1].Value != "shared-slot-mutated" {
+				t.Fatalf("order %v root %d did not observe shared table mutation", order, i)
+			}
+		}
+		if backing[1].Value != nodes[2] {
+			t.Fatalf("order %v shared table mutation leaked into caller backing", order)
+		}
+	}
+}
