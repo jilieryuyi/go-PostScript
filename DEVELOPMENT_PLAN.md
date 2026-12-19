@@ -2731,3 +2731,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Checked push workflow runs for test commit `a14b1df`; no runs were returned.
 - Implementation complete; runtime validation pending.
 
+
+
+### Increment 830 — multibyte and escaped delimiter name decoding
+- [x] Archived the plan before implementation: `docs/plans/2026-12-19-parser-multibyte-escaped-names-increment-830.md`.
+- [x] Added `TestParseMultibyteAndMixedEscapedNameBytes` and `TestParseEscapedNameDelimitersRemainWithinNestedNames` to existing `parser/parser_test.go`; no new test file.
+- [x] Covers consecutive UTF-8 byte escapes, mixed literal/escaped bytes, upper/lowercase hex digits, and literal/immediately-evaluated/executable name kinds.
+- [x] Covers escaped parentheses, brackets, braces, angle brackets, percent, slash, and hash within names nested in dictionary/array/procedure AST nodes.
+- [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage not executed; no pass or coverage percentage claimed.
+- [x] Checked push workflow runs for test commit `aeb785b`; no runs were returned.
+- Implementation complete; runtime validation pending.
+
