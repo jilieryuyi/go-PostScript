@@ -23,7 +23,7 @@ The previous source-span validation pass left a duplicate top-level validation c
 - [x] All-zero synthetic positions remain compatible and are skipped as unspecified metadata.
 - [x] Valid zero-width EOF and positioned delimiters at a prior token end remain accepted.
 - [x] Resolver side effects are prevented when stream-order preflight fails.
-- [ ] CI outcome recorded; runtime test status stated accurately.
+- [x] CI outcome recorded: Go CI run `50480276745` and Runner Diagnostic run `50480276785` failed with `steps=null`; no test output was exposed. This is not evidence of a code-level test failure.
 
 ## Completion
 - Production implementation: **completed**.
