@@ -3,7 +3,7 @@
 - Date: 2026-12-19
 - Branch: `main`
 - [x] Audit callback mutation paths for whole-value `ExecutionContext` assignment.
-- [x] Add a shared logical identity token to `ExecutionContext`; shallow copies preserve the token while independently created contexts receive distinct tokens.
+- [x] Add a non-zero-sized shared logical identity token to `ExecutionContext`; shallow copies preserve the token while independently created contexts receive distinct tokens.
 - [x] Pin the context identity on each Interpreter and validate it at Execute admission.
 - [x] Detect callback-time context identity replacement, restore the original token, and return a dedicated integrity error.
 - [x] Restore the pinned context identity during deferred cleanup, including panic unwinding.
