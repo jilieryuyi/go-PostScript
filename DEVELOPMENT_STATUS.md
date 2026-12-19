@@ -342,7 +342,7 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Added grouped error/panic regression coverage in vm/vm_test.go.
 - [x] Verified guard release, execution-stack clearing, and successful subsequent execution in each case.
 - [ ] Local gofmt and Go tests not executed; no pass claimed.
-- [ ] CI outcome pending.
+- [x] CI recorded: Go CI `50428803556` and Runner Diagnostic `50428803451` failed; both job records expose `steps=null` and `logs_url=null`, so no test output or actionable root cause is available.
 - Plan: `docs/plans/2026-12-19-vm-reentrancy-guard-lifecycle-increment-558.md`.
 
 ## Increment 559 — shallow-copy-safe execution guard
