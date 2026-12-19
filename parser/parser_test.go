@@ -22719,7 +22719,8 @@ func TestParserConcurrentParseSingleFlight(t *testing.T) {
 				if first.program == nil || first.err != nil {
 					t.Fatalf("successful Parse returned (%p, %v)", first.program, first.err)
 				}
-				for i, got := range results {
+				i := 0
+			for got := range results {
 					if got.program != first.program || got.err != nil {
 						t.Fatalf("caller %d received (%p, %v), want shared Program %p", i, got.program, got.err, first.program)
 					}
