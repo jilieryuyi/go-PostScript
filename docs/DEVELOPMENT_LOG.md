@@ -6422,3 +6422,15 @@
 - 为避免重复测试和继续扩大单一测试文件，取消本轮重复实现；未修改生产代码和测试代码。
 - 增量计划已归档：`docs/plans/2026-12-19-parser-concurrent-parse-cache-increment-708.md`。
 - 本轮未执行测试，不声明通过。
+
+
+## 2026-12-19 — Arbitrary token stream Parse cache invariants increment 709
+
+- 扩展既有 `FuzzParserArbitraryTokenStreams`，复用原测试目标和 `parser/parser_test.go`，没有新增 Fuzz 或测试文件。
+- 任意成功输入现在校验重复 `Parse()` 返回同一个 Program 指针，且错误仍为 nil。
+- 任意失败输入校验两次均不返回部分 Program，且错误对象保持同一身份。
+- 同时记录首次解析后的 cursor/depth，确保缓存命中不会再次改变 Parser 状态。
+- 无生产代码改动。
+- 计划：`docs/plans/2026-12-19-parser-arbitrary-stream-cache-invariants-increment-709.md`。
+- 测试提交：`d5c2b86c5c95834557787dd69029b28d6e4568e6`。
+- gofmt、focused fuzz、Go tests、race、vet 尚未执行，不声明通过。
