@@ -32147,6 +32147,46 @@ func TestBinaryObjectMaterializationBudgetRollsBackAfterFailedRoot(t *testing.T)
 	}
 }
 
+func TestBinaryObjectMaterializationBudgetExhaustionRollsBackRoot(t *testing.T) {
+	position := lexer.Position{Offset: 1088, Line: 108, Column: 9}
+	seq := &lexer.BinaryObjectSequenceData{
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
+			{Type: 1, Value: int64(17)},
+			{Type: 1, Value: int64(19)},
+			{Type: 1, Value: int64(23)},
+		},
+	}
+	path := map[int]bool{77: true}
+	initialNodes := maxBinaryMaterializedNodes - 2
+	nodes := initialNodes
+	_, err := binaryObjectNodeWithResolverBudget(seq, 0, path, 1, position, position, 8, nil, &nodes)
+	syntaxErr, ok := err.(*SyntaxError)
+	if !ok || syntaxErr.Message != "binary object materialization node limit exceeded" || syntaxErr.Position != position {
+		t.Fatalf("budget-exhausted root error = %#v, want materialization-limit SyntaxError at %+v", err, position)
+	}
+	if nodes != initialNodes {
+		t.Errorf("node budget after exhausted root = %d, want restored entry value %d", nodes, initialNodes)
+	}
+	if len(path) != 1 || !path[77] {
+		t.Errorf("path after exhausted root = %#v, want only caller-owned mark {77:true}", path)
+	}
+
+	node, err := binaryObjectNodeWithResolverBudget(seq, 3, path, 1, position, position, 8, nil, &nodes)
+	if err != nil {
+		t.Fatalf("materialize independent root using restored budget: %v", err)
+	}
+	if node.Kind != AtomNode || node.Token.Value != int64(23) {
+		t.Fatalf("independent root = %#v, want integer atom 23", node)
+	}
+	if nodes != initialNodes+1 {
+		t.Errorf("node budget after independent root = %d, want %d", nodes, initialNodes+1)
+	}
+	if len(path) != 1 || !path[77] {
+		t.Errorf("path after independent root = %#v, want caller-owned mark {77:true}", path)
+	}
+}
+
 func TestBinaryObjectMaterializationBudgetExactBoundary(t *testing.T) {
 	position := lexer.Position{Offset: 90, Line: 9, Column: 1}
 	seq := &lexer.BinaryObjectSequenceData{
