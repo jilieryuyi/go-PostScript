@@ -5110,9 +5110,9 @@
 - Stores a shared array, string, and nested dictionary in two owner dictionaries; VM get returns the same underlying composite pointers from both owners.
 - Mutates each composite through one retrieved alias and verifies the mutation remains visible through the shared object.
 - Undef removes one owner's array binding without invalidating the other owner or changing the still-referenced array, string, or child dictionary.
-- A failed put against a ReadOnly nested array leaves operand references/order and array contents unchanged.
+- Failed put on a ReadOnly nested array, get on a NoAccess nested array, and undef on a ReadOnly owner preserve operand references/order and shared object/binding state.
 - No production changes and no new test files.
 - Local gofmt and Go tests were not executed through this environment; no pass is claimed.
-- Push workflow lookup for test commit 4363b724756430823f5386bb0b2ba191a6c19b54 returned no runs at check time; CI status unavailable. This does not block further development.
+- Go CI Run 50418143422 and Runner Diagnostic Run 50418143392 failed for test commit e94ac09fc2beed08563ac4c6644cf70ec48de820. Both jobs exposed empty step lists; logs were unavailable and root cause remains unknown. CI failure does not block further development.
 - Plan: docs/plans/2026-12-19-dictionary-nested-composite-alias-increment-529.md.
-- Test commit: 4363b724756430823f5386bb0b2ba191a6c19b54.
+- Test commit: e94ac09fc2beed08563ac4c6644cf70ec48de820.
