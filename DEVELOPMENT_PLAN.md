@@ -1004,3 +1004,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - CI lookup for test commit `53e92d03987d9d0ced7e7eb0e017b3458d939886` returned no workflow runs or status checks. No pass is claimed; CI availability does not block subsequent work.
 - Plan archive: `docs/plans/2026-12-19-bos-array-reference-validation-increment-624.md`.
 - Test commit: `53e92d03987d9d0ced7e7eb0e017b3458d939886`.
+
+### 2026-12-19 — Increment 625: BOS shared character-data ranges
+- [x] Archived the plan before implementation.
+- [x] Added grouped cases to existing `lexer/lexer_test.go`; no new test file.
+- [x] Covered two strings sharing an identical byte range and two strings sharing partially overlapping ranges.
+- [x] Covered zero-length strings with a deliberately invalid offset, confirming the offset is disregarded and following-token alignment is preserved.
+- [x] All cases are expressed for all four BOS encodings and assert decoded values/metadata.
+- [ ] Local `gofmt`, `go test ./lexer`, and `go test ./...` were not executed; no pass is claimed.
+- CI Go run `50437782831` and Runner Diagnostic run `50437782802` failed. The Go job exposes `steps=[]`, so the failure cause is not established. CI failure does not block subsequent work.
+- Plan archive: `docs/plans/2026-12-19-bos-shared-character-data-ranges-increment-625.md`.
+- Test commit: `73b8c3a83ed08d2534a731145e273ced010cc2d2`.
