@@ -332,3 +332,5 @@
 - Verified metadata errors win with exact positions, resolver callbacks remain suppressed, parser state is unchanged, and cached errors are stable.
 - Test commit: `70049644cac6329bef6534d409997285ce6a922e`.
 - No production change; actual test execution remains unverified pending CI runner availability.
+
+- Increment 1082 CI observation: Go CI run `50526068029` pending without jobs; Runner Diagnostic run `50526067977` has validation job `155901873750` queued without logs. No test execution result is available.
