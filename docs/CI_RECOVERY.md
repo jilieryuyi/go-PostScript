@@ -72,3 +72,8 @@ If a run remains queued without job allocation, treat it as an Actions schedulin
 
 - Increment 1165 workflow change triggered Go CI `50544361661` (pending, zero jobs) and Runner Diagnostic `50544361663` (job `155959082463` queued). The updated logging has not executed yet; check these runs for runner startup and artifact upload once allocation recovers.
 
+## Increment 1166 — ensure Vet output is uploaded
+- The diagnostic artifact upload was moved after `go vet`; previously, the artifact step ran too early to include `vet.log`.
+- The upload remains guarded by `if: always()` and includes all existing diagnostics.
+- Verify the downloaded `go-ci-diagnostics` artifact contains `vet.log` when a runner successfully executes the workflow.
+
