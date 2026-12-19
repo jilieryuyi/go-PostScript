@@ -5078,3 +5078,15 @@
 - Go CI Run 50417316829 and Runner Diagnostic Run 50417316892 failed. Job step details and logs were unavailable (steps=null, logs_url=null); root cause unknown. This does not block the next increment.
 - Plan: docs/plans/2026-12-19-vm-access-operator-transition-matrix-increment-526.md.
 - Test commit: d968509fb05993adc52b08d44704e8139c0ec3d1.
+
+
+## 2026-12-19 — Increment 527: aload/astore/copy access semantics
+- Added TestArrayAndStringBulkOperatorsRespectAccessModes to the existing vm/vm_test.go.
+- aload verifies ReadOnly arrays remain readable/executable under the read permission contract, while ExecuteOnly and NoAccess fail without changing stack contents or order.
+- astore verifies ReadOnly, ExecuteOnly, and NoAccess arrays reject mutation and preserve exact operands; the ReadOnly backing values are checked unchanged.
+- Array/string copy verifies ReadOnly sources can be copied and destination contents match a captured source snapshot. ExecuteOnly/NoAccess sources and ReadOnly/ExecuteOnly/NoAccess destinations are rejected with operand preservation; ReadOnly destination contents and all destination access modes are checked.
+- No production code change and no new test file; related VM tests remain together in vm/vm_test.go.
+- Local gofmt and Go tests were not executed; no passing result is claimed.
+- Workflow association lookup for test commit 115faf31ba2e8259af6c1a94347ef6127646c4c2 returned no push runs. CI status is unavailable; this does not block the next increment.
+- Plan: docs/plans/2026-12-19-vm-aload-astore-copy-access-increment-527.md.
+- Test commits: e0445e4dbd0f8de6ee11958175d397e36c98a7b5, 115faf31ba2e8259af6c1a94347ef6127646c4c2.
