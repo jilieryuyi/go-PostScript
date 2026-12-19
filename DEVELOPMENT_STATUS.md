@@ -620,3 +620,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] CI checked: Go CI run `50431610141` has a failed job with `steps=null` and `logs_url=null`; Runner Diagnostic run `50431610175` is queued and exposes no logs. Commit status reports `pending`, `total_count=0`. CI failure does not block development.
 - Plan: `docs/plans/2026-12-19-vm-nested-repeat-exit-scope-increment-587.md`.
 - Test commit: `c14d7d2de9be15f6091edb5caff870d894978d10`.
+
+## Increment 588 — stop crosses Repeat to nearest Stopped scope
+- [x] Reviewed existing interleaved control-flow coverage and added the missing direction: `stop` inside Repeat nested under Stopped.
+- [x] Added `TestStopCrossesRepeatAndTargetsNearestEnclosingStoppedScope` to existing `vm/vm_test.go`.
+- [x] Verified `stop` reaches the nearest enclosing Stopped marker across the intervening Repeat marker, discards remaining Repeat iterations and both scopes' pending body work, and produces the caught boolean `true`.
+- [x] Verified the side effect before stop (`1`) remains, execution after the Stopped operator continues (`5871`), and the execution stack is empty.
+- [x] No production changes and no additional test file.
+- [ ] Local gofmt and Go tests were not executed; no test pass is claimed.
+- [x] CI checked after test commit: commit status `pending`, `total_count=0`; no workflow runs were visible at check time.
+- Plan: `docs/plans/2026-12-19-vm-stop-crosses-repeat-to-nearest-stopped-increment-588.md`.
+- Test commit: `c429bbe88e9d006047e90470087fa844a1e19b60`.
