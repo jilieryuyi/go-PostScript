@@ -3909,3 +3909,14 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - CI for corrected test commit `136c343d9134addf77262ebff54e73c47323b85b`: Go CI #3098 (`50514410093`) is pending; Runner Diagnostic #2712 (`50514411481`) is queued. No job logs or test output are available; no pass is claimed.
 - Plan: `docs/plans/2026-12-20-parser-mixed-nesting-increment-1030.md`.
 - Test commits: `e38212b08aa6606e1590bf91f279ffd6f654bcab` (initial fixture) and `136c343d9134addf77262ebff54e73c47323b85b` (corrected Form Feed byte).
+
+
+## Increment 1031 — Form Feed comments with mixed line endings in nested composites
+- [x] Added `TestParsePreservesFormFeedAndMixedNewlinePositionsInNestedComposites` in the existing `parser/parser_test.go`.
+- [x] Covered Array → Procedure nesting with a Form Feed-terminated comment, an immediately following operand, CRLF inside the Procedure, and bare CR after the Array.
+- [x] Asserted token kinds/text, exact byte offsets, line/column spans, EOF, recursive AST shape, operand values, and trailing root.
+- [x] Independently checked fixture bytes and expected positions: Form Feed is byte `0x0c` and does not advance line; CRLF and bare CR each advance one line.
+- [ ] gofmt and focused/full tests, race, fuzz, Vet, and coverage remain unexecuted; no pass is claimed.
+- CI for test commit `2827f9d8a3d8d83b6cc2a97746ef104907cab8f0`: Go CI #3100 (`50514597534`) is pending with no jobs allocated; Runner Diagnostic #2714 (`50514597569`) is queued with one queued job and no steps/logs. No test result is available.
+- Plan: `docs/plans/2026-12-20-parser-formfeed-mixed-newlines-increment-1031.md`.
+- Test commit: `2827f9d8a3d8d83b6cc2a97746ef104907cab8f0`.
