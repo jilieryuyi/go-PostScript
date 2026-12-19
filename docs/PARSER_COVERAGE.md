@@ -849,3 +849,10 @@ undefinedundefinedundefined
 - [x] Verifies flat reference representation and bounded object-table ranges for successful decodes.
 - [ ] Runtime tests and independent Lexer/Parser coverage measurement remain unexecuted; no passing result or percentage is claimed.
 - [x] No push workflow run was returned for implementation commit `1ebdea893ca385d5d6a4a7645f48c0d0b7142e83`.
+
+ 
+## Increment 840 — BOS scalar object field invariants
+- [x] Added scalar-object fuzz coverage to `lexer/lexer_test.go`.
+- [x] Covers null, integer, real/fixed-point, boolean, and mark encodings, including reserved fields and numeric boundaries.
+- [ ] Runtime tests and independent Lexer/Parser coverage measurement remain unexecuted; no pass or percentage is claimed.
+- [x] CI run 2686 and diagnostic run 2300 failed with no step summaries; job logs unavailable, cause undetermined.
