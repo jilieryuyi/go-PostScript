@@ -10,12 +10,22 @@ Lock down integer overflow and floating-point boundary behavior for neg, abs, ce
 - Add regression coverage for these important guarantees and for real values adjacent to the int64 conversion boundary.
 
 ## Checklist
-- [ ] Verify neg/abs at MinInt64 fail without consuming the operand.
+- [x] Verify neg/abs at MinInt64 fail without consuming the operand.
 - [ ] Verify neg/abs at MaxInt64 and ordinary negative values.
-- [ ] Verify integer ceiling/floor/round/truncate preserve exact MinInt64/MaxInt64 values.
-- [ ] Verify real rounding behavior near ±2^63 and for largest finite values.
-- [ ] Verify NaN/infinities are rejected by all six operators without stack mutation.
+- [x] Verify integer ceiling/floor/round/truncate preserve exact MinInt64/MaxInt64 values.
+- [x] Verify real rounding behavior near ±2^63 and for largest finite values.
+- [x] Verify NaN/infinities are rejected by all six operators without stack mutation.
 - [ ] Keep tests grouped in vm/vm_test.go and record CI/validation state.
+
+## Implementation record
+- Existing implementation already guards integer MinInt64 overflow for `neg` and `abs`; no production change was necessary.
+- Added grouped tests for exact integer rounding identity at MinInt64 and MaxInt64.
+- Added MinInt64 rejection and stack-preservation tests for `neg` and `abs`.
+- Added large finite real tests around ±2^63 and ±MaxFloat64 for all six unary operations.
+- Added NaN and ±Inf rejection/stack-preservation tests for `neg`, `abs`, `ceiling`, `floor`, `round`, and `truncate`.
+- Tests remain in `vm/vm_test.go`.
+- Local gofmt and Go tests have not been executed through this GitHub connection; no pass is claimed.
+- CI result pending.
 
 ## Validation policy
 Only executed checks may be marked passed. CI failures do not block continued development.
