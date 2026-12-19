@@ -3827,3 +3827,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Execute gofmt, focused/full tests, race, fuzz, Vet, and coverage; execution is unavailable through the current GitHub editing connection.
 - [x] Inspect CI for corrected test commit `136c343d9134addf77262ebff54e73c47323b85b`: Go CI #3098 (`50514410093`) is pending; Runner Diagnostic #2712 (`50514411481`) is queued. No logs/test output are available; no pass is claimed.
 - Plan: `docs/plans/2026-12-20-parser-mixed-nesting-increment-1030.md`.
+
+
+### 2026-12-20 — Increment 1031: Form Feed comments with mixed line endings in nested composites
+- [x] Archive plan before implementation: `docs/plans/2026-12-20-parser-formfeed-mixed-newlines-increment-1031.md`.
+- [x] Add nested Array → Procedure regression with FF-terminated comment, CRLF within the Procedure, and bare CR after the outer Array.
+- [x] Assert exact Lexer token sequence/text, byte offsets, line/column positions, EOF, recursive AST and trailing root.
+- [x] Review actual source bytes and coordinate expectations; no production change and no additional test file.
+- [ ] Execute gofmt, focused/full tests, race, fuzz, Vet, and coverage; execution is unavailable through the current GitHub editing connection.
+- [x] Inspect CI for `2827f9d8a3d8d83b6cc2a97746ef104907cab8f0`: Go CI #3100 (`50514597534`) is pending with no jobs allocated; Runner Diagnostic #2714 (`50514597569`) is queued with one queued job and no logs/steps. No pass is claimed.
+- Plan: `docs/plans/2026-12-20-parser-formfeed-mixed-newlines-increment-1031.md`.
