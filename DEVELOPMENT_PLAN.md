@@ -4163,3 +4163,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Remove redundant `TestSyntaxErrorNilReceiver`; retain the original test.
 - [x] Correct increment 1075 documentation so it no longer claims unique coverage was added.
 - [ ] Await actual Go test execution and inspect resulting CI logs.
+
+
+### 2026-12-20 — Increment 1078: EOF framing resolver-side-effect coverage
+- [x] Inspect existing missing-EOF resolver preflight and duplicate/trailing EOF tests.
+- [x] Archive `docs/plans/2026-12-20-parser-eof-framing-resolver-side-effects-increment-1078.md` before source changes.
+- [x] Add duplicate EOF and token-after-EOF cases proving earlier EncodedName resolver callbacks are suppressed.
+- [x] Assert cached error stability and unchanged cursor/depth in both cases.
+- [x] Keep coverage in `parser/parser_test.go`; no production code or new test file.
+- [ ] Obtain actual CI/test execution result.
