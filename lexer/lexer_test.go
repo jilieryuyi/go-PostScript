@@ -7652,7 +7652,11 @@ func TestLexHomogeneousNumberArrayPayloadTruncationCursor(t *testing.T) {
 	for _, representation := range representations {
 		for payloadLength := 0; payloadLength < 2*representation.size; payloadLength++ {
 			t.Run(fmt.Sprintf("%s-payload-%d", representation.name, payloadLength), func(t *testing.T) {
-				source := []byte{149, representation.code, 0, 2}
+				countHigh, countLow := byte(0), byte(2)
+				if representation.code >= 128 {
+					countHigh, countLow = 2, 0
+				}
+				source := []byte{149, representation.code, countHigh, countLow}
 				source = append(source, make([]byte, payloadLength)...)
 				l := New(source)
 				_, err := l.Next()
