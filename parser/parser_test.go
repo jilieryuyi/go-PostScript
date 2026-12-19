@@ -35655,6 +35655,87 @@ func TestParserResolverCanParseIndependentParserReentrantly(t *testing.T) {
 	}
 }
 
+// TestParsersSharedResolverPanicIsIsolated verifies that a Resolver panic
+// is cached by only the Parser whose callback panicked.
+func TestParsersSharedResolverPanicIsIsolated(t *testing.T) {
+	panicValue := &struct{ reason string }{reason: "isolated resolver panic"}
+	var mu sync.Mutex
+	calls := make(map[uint32]int)
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		mu.Lock()
+		calls[index]++
+		mu.Unlock()
+		if index == 91 {
+			panic(panicValue)
+		}
+		return fmt.Sprintf("resolved-%d", index), true
+	})
+	makeParser := func(index uint32) *Parser {
+		return NewWithSystemNameResolver([]lexer.Token{
+			{Kind: lexer.EncodedName, Value: lexer.EncodedSystemName{Index: index}},
+			{Kind: lexer.EOF},
+		}, resolver)
+	}
+	failing := makeParser(91)
+	succeeding := makeParser(92)
+
+	type parseResult struct {
+		program *Program
+		err     error
+	}
+	var failed, succeeded parseResult
+	start := make(chan struct{})
+	var wg sync.WaitGroup
+	wg.Add(2)
+	go func() {
+		defer wg.Done()
+		<-start
+		failed.program, failed.err = failing.Parse()
+	}()
+	go func() {
+		defer wg.Done()
+		<-start
+		succeeded.program, succeeded.err = succeeding.Parse()
+	}()
+	close(start)
+	wg.Wait()
+
+	panicErr, ok := failed.err.(*ResolverPanicError)
+	if failed.program != nil || !ok {
+		t.Fatalf("failing Parser Parse() = (%#v, %T), want nil Program and *ResolverPanicError",
+			failed.program, failed.err)
+	}
+	if panicErr.Value != panicValue {
+		t.Fatalf("panic value = %#v, want original value %#v", panicErr.Value, panicValue)
+	}
+	if succeeded.err != nil || succeeded.program == nil || len(succeeded.program.Nodes) != 1 {
+		t.Fatalf("successful Parser Parse() = (%#v, %v), want one-node Program",
+			succeeded.program, succeeded.err)
+	}
+	node := succeeded.program.Nodes[0]
+	if node.Token.Kind != lexer.Name || node.Token.Value != "resolved-92" || !node.Executable {
+		t.Errorf("successful Parser node = %#v, want executable name resolved-92", node)
+	}
+
+	// Both outcomes are cached independently, including the original panic error.
+	failedAgain, failedErrAgain := failing.Parse()
+	succeededAgain, succeededErrAgain := succeeding.Parse()
+	if failedAgain != nil || failedErrAgain != failed.err {
+		t.Errorf("failing Parser cached result = (%p, %v), want nil and original error %p",
+			failedAgain, failedErrAgain, failed.err)
+	}
+	if succeededAgain != succeeded.program || succeededErrAgain != nil {
+		t.Errorf("successful Parser cached result = (%p, %v), want original Program %p and nil error",
+			succeededAgain, succeededErrAgain, succeeded.program)
+	}
+
+	mu.Lock()
+	defer mu.Unlock()
+	if calls[91] != 1 || calls[92] != 1 || len(calls) != 2 {
+		t.Errorf("shared Resolver calls = %v, want exactly one call each for indices 91 and 92", calls)
+	}
+}
+
 // TestParsersShareResolverConcurrently verifies that separate Parser instances
 // may invoke a shared Resolver concurrently and retain independent cached ASTs.
 func TestParsersShareResolverConcurrently(t *testing.T) {
