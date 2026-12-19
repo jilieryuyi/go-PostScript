@@ -5439,3 +5439,12 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Audited nearby Parser depth, binary range, and nil-budget cases; existing tests already exercise those paths. Avoided adding redundant tests.
 - [x] Corrected stale 1155 status so removed tests are not reported as current coverage.
 - [ ] Runtime validation and coverage measurement remain blocked by runner allocation. No test pass or coverage percentage is claimed.
+
+
+## Increment 1158 — Lexer and Parser pre-coverage audit
+- [x] Plan archived before audit.
+- [x] Reviewed existing Lexer numeric grammar and scanner tests; relevant helper contracts already have focused tests.
+- [x] Reviewed Parser token traversal and binary materialization paths; existing Parser integration tests exercise the wrapper paths.
+- [x] Avoided speculative or duplicate test additions; no source change justified without an actual coverage profile.
+- [ ] gofmt, full tests, race, vet and Lexer/Parser coverage remain unverified.
+- CI remains blocked before job allocation: Go run 50542294870 pending; Runner Diagnostic 50542294853 queued.
