@@ -1,0 +1,22 @@
+# Increment 930 — crossed mixed-composite closing delimiters
+
+## Goal
+Verify that crossed closing delimiters are diagnosed at the exact offending token inside mixed nesting, with full top-level rollback and stable cached errors.
+
+## Scope
+- Add a table-driven regression to the existing `parser/parser_test.go`.
+- Exercise Array, Procedure, and Dictionary closers each appearing where a different composite kind is expected.
+- Derive the offending closer token from Lexer output and assert exact token position and diagnostic.
+- Assert no partial Program, parser cursor/depth rollback, and cached error identity on repeated Parse.
+- No new test file; no production changes unless a concrete defect is exposed.
+
+## Checklist
+- [x] Inspect current mixed-composite rollback and delimiter diagnostics tests.
+- [ ] Add crossed-closer matrix to `parser/parser_test.go`.
+- [ ] Verify each fixture's intended nesting and offending token.
+- [ ] Update `docs/DEVELOPMENT_PLAN.md`, this plan, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
+- [ ] Check CI metadata and record results without blocking development.
+- [ ] Run gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage when a Go runtime is available.
+
+## Validation constraints
+Do not claim tests or coverage passed without execution. CI failure does not block continued development.
