@@ -671,3 +671,11 @@ undefinedundefinedundefined
 - [ ] Runtime tests and coverage measurement remain unverified; no coverage percentage or passing result is claimed.
 - [x] No push workflow run was returned for test commit `d6c1cba`.
 
+
+
+## Increment 819 — decimal exponent malformed-name and overflow diagnostics
+- [x] Added Parser public-API coverage for malformed exponent-like spellings retained as executable Name atoms.
+- [x] Added overflow propagation coverage asserting original Lexer error type, message, and source position.
+- [ ] Runtime tests and coverage measurement remain unverified; no coverage percentage or passing result is claimed.
+- [x] No push workflow run was returned for test commit `9a73944`.
+
