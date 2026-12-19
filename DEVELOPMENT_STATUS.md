@@ -402,3 +402,11 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt, go test ./vm, and go test ./... not executed; no pass claimed.
 - [x] CI recorded: Go CI `50428121078` / `50428137836` / `50428160668` and Runner Diagnostic `50428121063` / `50428137865` / `50428160674` failed; jobs exposed no steps or logs, and log retrieval returned `BlobNotFound`. Root cause and Go test result remain unknown.
 - Plan: docs/plans/2026-12-19-vm-panic-state-rollback-increment-565.md.
+
+## Increment 566 — budget admission and panic-test correction
+- [x] Corrected Increment 565's test to reflect the actual OperatorRegistry contract: callback panics become operator errors, and Execute rolls back dictionary scopes on that error.
+- [x] Added grouped regression coverage proving an operator that consumes the remaining execution budget cannot allow later program objects to execute, even if it ignores a failed extra Tick.
+- [x] Verified test assertions cover exact step count, remaining budget, callback invocation counts, execution-stack cleanup, and guard release.
+- [ ] Local gofmt, go test ./vm, and go test ./... not executed; no pass claimed.
+- [ ] CI outcome pending.
+- Plan: docs/plans/2026-12-19-vm-budget-admission-and-panic-test-correction-increment-566.md.
