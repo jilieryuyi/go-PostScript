@@ -1243,7 +1243,9 @@
 
 ## Increment 1192 — Execution stack marker discovery semantics
 - Archived the incremental plan before implementation: `docs/plans/2026-12-20-execution-stack-marker-discovery-increment-1192.md`.
-- Existing tests already cover missing marker removal and nil marker payload; this increment targets the remaining exact-kind/read-only semantics of `hasMarker`.
-- Planned coverage: Repeat, Loop, Stopped, unknown marker kind, nil marker, and non-marker object with a marker-like payload.
+- Existing tests already cover missing marker removal and nil marker payload; added exact-kind/read-only coverage for `hasMarker`.
+- Covered Repeat, Loop, Stopped, unknown marker kind, nil marker, mis-tagged payload, and non-marker invalid-kind values. A malformed-only stack cannot report a supported scope, and discovery leaves the full backing array unchanged.
 - All coverage stays in `vm/vm_test.go`; no new test file.
-- Runtime and CI results pending; no pass is claimed.
+- Code commit: `4a93eed24906d1c3ffda014d4d3c8548088745f2`.
+- Local formatting and Go tests remain unexecuted; no pass is claimed.
+- CI lookup returned no push workflow run or status for the code commit; CI unconfirmed.
