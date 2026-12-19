@@ -6747,3 +6747,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Removed unreachable ASCII85 partial-consumption branch for successful flush decode.
 - [x] Added focused edge tests in existing `lexer/lexer_test.go`; no new test files.
 - [ ] CI must confirm 100% Lexer statement coverage and full-suite status.
+
+
+### Increment 969 — Parser statement-coverage closure
+
+- [x] Archive the incremental plan before implementation.
+- [x] Add focused Parser edge tests to the existing `parser/parser_test.go` for composite/dictionary validation, binary metadata, nil materialization budget, resolver-time materialization failure, and adjacent coordinate deltas.
+- [ ] Remove or test duplicate EOF validation paths in `Parser.parse` after confirming the preflight invariant.
+- [ ] Inspect fresh coverage artifact and close remaining Parser statement gaps.
+- [ ] Run complete tests and keep unrelated package failures separately tracked.
