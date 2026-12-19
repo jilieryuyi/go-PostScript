@@ -12508,3 +12508,130 @@ func TestParseConcurrentCallsShareCachedResultAndError(t *testing.T) {
 		}
 	})
 }
+
+
+// FuzzParserEOFBoundaryLayouts exercises EOF placement independently of the
+// lexer, including token streams that a normal lexer never emits.
+func FuzzParserEOFBoundaryLayouts(f *testing.F) {
+	for _, seed := range [][]byte{
+		{},
+		{0},
+		{1, 7},
+		{2, 1, 2, 3},
+		{3, 0xff, 0, 0x80},
+	} {
+		f.Add(seed)
+	}
+
+	f.Fuzz(func(t *testing.T, input []byte) {
+		// One byte selects the EOF layout; the remaining bytes become integer
+		// token values. Keep the generated token stream bounded.
+		if len(input) > 65 {
+			input = input[:65]
+		}
+		mode := byte(0)
+		values := input
+		if len(input) > 0 {
+			mode = input[0] & 3
+			values = input[1:]
+		}
+		if len(values) > 64 {
+			values = values[:64]
+		}
+
+		position := func(index int) lexer.Position {
+			return lexer.Position{Offset: index * 2, Line: 1, Column: index*2 + 1}
+		}
+		tokens := make([]lexer.Token, 0, len(values)+2)
+		for i, value := range values {
+			tokens = append(tokens, lexer.Token{
+				Kind:  lexer.Integer,
+				Text:  fmt.Sprintf("%d", value),
+				Value: int64(value),
+				Start: position(i),
+				End:   lexer.Position{Offset: i*2 + 1, Line: 1, Column: i*2 + 2},
+			})
+		}
+		eofPosition := position(len(values))
+		eof := lexer.Token{Kind: lexer.EOF, Start: eofPosition, End: eofPosition}
+
+		switch mode {
+		case 0:
+			tokens = append(tokens, eof)
+		case 1:
+			// Deliberately omit EOF.
+		case 2:
+			tokens = append(tokens, eof, eof)
+		case 3:
+			tokens = append(tokens, eof, lexer.Token{
+				Kind:  lexer.Integer,
+				Text:  "999",
+				Value: int64(999),
+				Start: position(len(values) + 1),
+				End:   lexer.Position{Offset: (len(values)+1)*2 + 1, Line: 1, Column: (len(values)+1)*2 + 2},
+			})
+		}
+
+		p := New(tokens)
+		program, err := p.Parse()
+		if mode == 0 {
+			if err != nil {
+				t.Fatalf("valid terminal EOF layout returned error: %v", err)
+			}
+			if program == nil {
+				t.Fatal("valid terminal EOF layout returned nil program")
+			}
+			if len(program.Nodes) != len(values) {
+				t.Fatalf("AST node count = %d, want %d", len(program.Nodes), len(values))
+			}
+			for i, node := range program.Nodes {
+				if node.Token.Kind != lexer.Integer || node.Token.Value != int64(values[i]) {
+					t.Fatalf("AST node %d = %#v, want integer %d", i, node, values[i])
+				}
+			}
+			if p.pos != len(tokens) {
+				t.Fatalf("cursor after successful parse = %d, want %d", p.pos, len(tokens))
+			}
+			again, againErr := p.Parse()
+			if again != program || againErr != nil {
+				t.Fatalf("cached Parse() = (%p, %v), want (%p, nil)", again, againErr, program)
+			}
+			return
+		}
+
+		if program != nil {
+			t.Fatalf("invalid EOF layout returned partial program %#v", program)
+		}
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok {
+			t.Fatalf("invalid EOF layout error = %#v, want *SyntaxError", err)
+		}
+		wantMessage := "token stream is missing EOF"
+		wantPosition := lexer.Position{}
+		wantCursor := len(values)
+		if len(values) > 0 {
+			wantPosition = tokens[len(values)-1].End
+		}
+		if mode == 2 || mode == 3 {
+			wantMessage = "tokens found after EOF"
+			wantPosition = eofPosition
+			wantCursor = len(values) + 1
+		}
+		if syntaxErr.Message != wantMessage {
+			t.Fatalf("error message = %q, want %q", syntaxErr.Message, wantMessage)
+		}
+		if syntaxErr.Position != wantPosition {
+			t.Fatalf("error position = %+v, want %+v", syntaxErr.Position, wantPosition)
+		}
+		if p.pos != wantCursor {
+			t.Fatalf("cursor after invalid EOF layout = %d, want %d", p.pos, wantCursor)
+		}
+		_, repeatedErr := p.Parse()
+		if repeatedErr != err {
+			t.Fatalf("cached error = %p, want original error %p", repeatedErr, err)
+		}
+		if p.pos != wantCursor {
+			t.Fatalf("cursor after cached failure = %d, want %d", p.pos, wantCursor)
+		}
+	})
+}
