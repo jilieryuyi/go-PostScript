@@ -3344,3 +3344,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Go CI #2870 pending.
 - Fix commits: `623d14545d213468b0f7cd7aeddb6c1c66759b13`, `23abe4219b73da7e9bcef641c970dd8e06144932`.
 - Plan: `docs/plans/2026-12-19-ci-formatting-and-package-compile-repair-increment-938.md`.
+
+
+## 2026-12-19 — Increment 939: Parser diagnostics and span fixtures
+
+- [x] Unified unknown-token-kind error wording.
+- [x] Fixed synthetic source spans in mismatched-closer tests.
+- [x] Kept changes in existing Parser files.
+- [ ] CI #2874 pending; remaining Parser/BOS and Lexer failures tracked separately.
+- [ ] Local tests not executed; no pass claim.
+- Plan: `docs/plans/2026-12-19-parser-diagnostics-and-span-fixtures-increment-939.md`.
