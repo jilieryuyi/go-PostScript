@@ -32086,7 +32086,7 @@ func TestParseEOFPositionFollowsTrailingTrivia(t *testing.T) {
 		},
 		{
 			name:    "mixed whitespace comment CRLF and spaces",
-			source:  "42 \\t% trailing comment\r\n  ",
+			source:  "42 \t% trailing comment\r\n  ",
 			wantEOF: lexer.Position{Offset: 26, Line: 2, Column: 3},
 		},
 	}
