@@ -4611,3 +4611,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] No production changes and no new test file; test commit `34bf5d3b5a4889a8f13bba0c33a0b0e175c4a247`.
 - [ ] Run gofmt, `go test ./parser`, and `go test ./...`; execution unavailable through the current GitHub connection, so no pass is claimed.
 - [ ] Inspect Go CI and Runner Diagnostic jobs/logs; current runs are pending/queued and have no execution output.
+
+
+### 2026-12-20 — Increment 1120: cyclic overlapping []any views across token roots
+- [x] Refresh main, snapshot-clone implementation, and existing cyclic/overlap slice tests.
+- [x] Identify missing combined case: mutually recursive []any edges crossing partially overlapping views independently referenced by separate tokens.
+- [x] Archive plan before test changes: `docs/plans/2026-12-20-parser-cyclic-overlapping-any-slice-views-increment-1120.md`.
+- [x] Add `TestNewPreservesOverlappingCyclicAnySliceViewsAcrossTokens` to existing `parser/parser_test.go`.
+- [x] Verify cycle closure, view len/cap, overlap identity, source detachment, caller-mutation isolation, and shared snapshot mutation.
+- [x] No production change and no new test file; test commit `3fdcd3fb8d15a880ac7ebaef7e17271bcbe452b3`.
+- [ ] Run gofmt, `go test ./parser`, and `go test ./...`; no execution result is available yet, so no pass is claimed.
+- [ ] Inspect CI jobs/logs for Increment 1119 and 1120; classify infrastructure queue issues separately from code failures.
