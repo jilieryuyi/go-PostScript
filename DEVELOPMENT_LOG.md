@@ -52,3 +52,11 @@
 - Added TestValidateASCII85Contract in lexer/lexer_test.go. Direct cases cover valid empty/full/partial tuples, zero shorthand placement, alphabet bounds, full tuple overflow, incomplete one-digit suffix, and partial tuple overflow.
 - The test asserts stable validator error categories, independently of scanner integration tests. Commit: bb823ec01b4d3338fe3cc380488488724d477045.
 - Go CI #3145 still has no allocated jobs; Runner Diagnostic #2759 remains queued with no steps/logs. Latest test commit has no associated workflow run/combined status. No test or coverage pass is claimed.
+
+
+## 2026-12-20 — Increment 1052: Resolver containment helper contract
+
+- Archived plan: docs/plans/2026-12-20-parser-resolver-containment-contract-increment-1052.md.
+- Added TestResolveSystemNameContainmentContract in parser/parser_test.go for successful hit, miss return semantics, callback panic conversion and panic-value preservation, and nil-resolver panic containment.
+- Kept Parser tests in the existing consolidated file. No production change. Commits: 36dd52ac6de701adf8ea7e7a7b53ba004fda8e9d, 3445848daa4a1b58bf02f08f26bfe2cdad8f5cac.
+- Go CI #3145 has no allocated jobs; Runner Diagnostic #2759 remains queued without steps/logs. No test or coverage pass is claimed.
