@@ -8607,3 +8607,8 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] CI artifact upload now occurs after `go vet`, so `vet.log` can be collected.
 - [ ] Hosted runner execution and actual artifact verification remain pending.
 
+## Increment 1167 — Runner queue mitigation
+- [x] Auxiliary Runner Diagnostic no longer auto-enqueues on push/PR.
+- [x] Main Go CI remains automatic with unchanged quality gates.
+- [ ] Existing queued runs remain in GitHub Actions; no runtime validation result yet.
+
