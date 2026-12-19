@@ -37466,3 +37466,70 @@ func TestBinaryObjectNodeDepthCounterOverflow(t *testing.T) {
 		}
 	})
 }
+
+// TestParserResolverPanicNilIsCached verifies that an explicit panic(nil) from
+// either Resolver entry path is contained and cached as a non-nil parse error.
+func TestParserResolverPanicNilIsCached(t *testing.T) {
+	tests := []struct {
+		name   string
+		tokens []lexer.Token
+	}{
+		{
+			name: "ASCII encoded name",
+			tokens: []lexer.Token{
+				{Kind: lexer.EncodedName, Value: lexer.EncodedSystemName{Index: 71}},
+				{Kind: lexer.EOF},
+			},
+		},
+		{
+			name: "BOS encoded name",
+			tokens: []lexer.Token{
+				{
+					Kind: lexer.BinaryObjectSequence,
+					Value: &lexer.BinaryObjectSequenceData{
+						TopLevelCount: 1,
+						Objects: []lexer.BinaryObject{{
+							Type: 3, Length: ^uint16(0), Executable: true,
+							Value: lexer.EncodedSystemName{Index: 72},
+						}},
+					},
+				},
+				{Kind: lexer.EOF},
+			},
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			resolverCalls := 0
+			resolver := lexer.SystemNameResolverFunc(func(uint32) (string, bool) {
+				resolverCalls++
+				panic(nil)
+			})
+			p := NewWithSystemNameResolver(tc.tokens, resolver)
+
+			program, err := p.Parse()
+			panicErr, ok := err.(*ResolverPanicError)
+			if program != nil || !ok {
+				t.Fatalf("Parse() = (%#v, %T %v), want nil Program and *ResolverPanicError", program, err, err)
+			}
+			if panicErr.Value == nil {
+				t.Fatal("ResolverPanicError.Value = nil, want recovered panic(nil) value")
+			}
+			if !strings.Contains(err.Error(), "resolver panicked") {
+				t.Fatalf("ResolverPanicError.Error() = %q, want resolver panic diagnostic", err)
+			}
+
+			cachedProgram, cachedErr := p.Parse()
+			if cachedProgram != nil || cachedErr != err {
+				t.Fatalf("repeated Parse() = (%#v, %p), want nil and cached error %p", cachedProgram, cachedErr, err)
+			}
+			if resolverCalls != 1 {
+				t.Fatalf("Resolver calls = %d, want exactly one", resolverCalls)
+			}
+			if p.pos != 0 || p.depth != 0 {
+				t.Fatalf("Parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
+			}
+		})
+	}
+}
