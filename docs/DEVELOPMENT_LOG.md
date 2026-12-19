@@ -7957,3 +7957,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Reviewed ASCII85 delimiter handling, scanner whitespace, alphabet bounds, zero shorthand placement, 32-bit tuple limits, and partial tuples.
 - No concrete mismatch was established; avoided speculative source changes and kept Lexer tests in the existing consolidated test file.
 - Go CI `50546517568` and Runner Diagnostic `50544561171` remain queued without runner output. Tests and coverage are unverified.
+
+## Increment 1178 — Parser composite and BOS boundary audit
+- Plan: `docs/plans/2026-12-20-parser-composite-bos-boundary-audit-increment-1178.md`.
+- Reviewed composite/dictionary delimiter handling, EOF errors, nesting accounting, and cursor/depth rollback.
+- Reviewed BOS root/materialization semantics, object-reference bounds, cycles, shared graphs, expansion budgets, and failure rollback.
+- Matched these paths to the existing consolidated `parser/parser_test.go` regression matrix; no proven bug warranted a source change.
+- Hosted Actions remained queued without execution output; no tests or coverage are claimed as passing.
