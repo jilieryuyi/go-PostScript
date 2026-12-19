@@ -27464,3 +27464,64 @@ func TestParseAdjacentCompositeAndNameTokenBoundaries(t *testing.T) {
 		t.Fatalf("node 6 = %#v, want array containing integer 3", last)
 	}
 }
+
+
+func TestParseNameExecutionAttributesInNestedContexts(t *testing.T) {
+	source := `{add//system/literal}<< /op add /lit /add /imm //add >>`
+	program, err := ParseSource([]byte(source))
+	if err != nil {
+		t.Fatalf("ParseSource() error = %v", err)
+	}
+	if len(program.Nodes) != 2 {
+		t.Fatalf("top-level node count = %d, want 2", len(program.Nodes))
+	}
+
+	procedure := program.Nodes[0]
+	if procedure.Kind != ProcedureNode || len(procedure.Children) != 3 {
+		t.Fatalf("procedure = %#v, want three name operands", procedure)
+	}
+	wantProcedureNames := []struct {
+		kind       lexer.Kind
+		text       string
+		value      string
+		executable bool
+	}{
+		{kind: lexer.Name, text: "add", value: "add", executable: true},
+		{kind: lexer.ImmediatelyEvaluatedName, text: "//system", value: "system", executable: false},
+		{kind: lexer.LiteralName, text: "/literal", value: "literal", executable: false},
+	}
+	for i, want := range wantProcedureNames {
+		node := procedure.Children[i]
+		if node.Kind != AtomNode || node.Token.Kind != want.kind || node.Token.Text != want.text ||
+			node.Token.Value != want.value || node.Executable != want.executable {
+			t.Errorf("procedure child %d = %#v, want kind=%s text=%q value=%q executable=%t",
+				i, node, want.kind, want.text, want.value, want.executable)
+		}
+	}
+
+	dictionary := program.Nodes[1]
+	if dictionary.Kind != DictionaryNode || len(dictionary.Children) != 6 {
+		t.Fatalf("dictionary = %#v, want three key/value pairs", dictionary)
+	}
+	wantDictionary := []struct {
+		kind       lexer.Kind
+		text       string
+		value      string
+		executable bool
+	}{
+		{kind: lexer.LiteralName, text: "/op", value: "op", executable: false},
+		{kind: lexer.Name, text: "add", value: "add", executable: true},
+		{kind: lexer.LiteralName, text: "/lit", value: "lit", executable: false},
+		{kind: lexer.LiteralName, text: "/add", value: "add", executable: false},
+		{kind: lexer.LiteralName, text: "/imm", value: "imm", executable: false},
+		{kind: lexer.ImmediatelyEvaluatedName, text: "//add", value: "add", executable: false},
+	}
+	for i, want := range wantDictionary {
+		node := dictionary.Children[i]
+		if node.Kind != AtomNode || node.Token.Kind != want.kind || node.Token.Text != want.text ||
+			node.Token.Value != want.value || node.Executable != want.executable {
+			t.Errorf("dictionary child %d = %#v, want kind=%s text=%q value=%q executable=%t",
+				i, node, want.kind, want.text, want.value, want.executable)
+		}
+	}
+}
