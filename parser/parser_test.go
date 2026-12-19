@@ -33355,6 +33355,62 @@ func TestParserInternalEntryPointsRejectInvalidSourceSpans(t *testing.T) {
 	})
 }
 
+func TestParsePreservesSyntheticTokensBetweenPositionedTokens(t *testing.T) {
+	start := lexer.Position{Offset: 0, Line: 1, Column: 1}
+	middle := lexer.Position{Offset: 1, Line: 1, Column: 2}
+	end := lexer.Position{Offset: 2, Line: 1, Column: 3}
+	tokens := []lexer.Token{
+		{Kind: lexer.Integer, Value: int64(10), Start: start, End: middle},
+		{Kind: lexer.Integer, Value: int64(20)}, // synthetic: no source metadata
+		{Kind: lexer.Name, Value: "synthetic"}, // another synthetic token
+		{Kind: lexer.Integer, Value: int64(30), Start: middle, End: end},
+		{Kind: lexer.EOF, Start: end, End: end},
+	}
+
+	program, err := New(tokens).Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v, want nil", err)
+	}
+	if program == nil || len(program.Nodes) != 4 {
+		t.Fatalf("Parse() program = %#v, want four nodes", program)
+	}
+	want := []struct {
+		kind       lexer.TokenKind
+		value      any
+		start, end lexer.Position
+	}{
+		{kind: lexer.Integer, value: int64(10), start: start, end: middle},
+		{kind: lexer.Integer, value: int64(20)},
+		{kind: lexer.Name, value: "synthetic"},
+		{kind: lexer.Integer, value: int64(30), start: middle, end: end},
+	}
+	for i, expected := range want {
+		got := program.Nodes[i].Token
+		if got.Kind != expected.kind || !reflect.DeepEqual(got.Value, expected.value) {
+			t.Errorf("node %d token = %#v, want kind %s and value %#v", i, got, expected.kind, expected.value)
+		}
+		if got.Start != expected.start || got.End != expected.end {
+			t.Errorf("node %d span = %+v..%+v, want %+v..%+v",
+				i, got.Start, got.End, expected.start, expected.end)
+		}
+	}
+
+	// Synthetic zero positions must not reset the previous positioned end.
+	overlapping := []lexer.Token{
+		{Kind: lexer.Integer, Value: int64(10), Start: start, End: end},
+		{Kind: lexer.Integer, Value: int64(20)},
+		{Kind: lexer.Name, Value: "synthetic"},
+		{Kind: lexer.Integer, Value: int64(30), Start: middle, End: end},
+		{Kind: lexer.EOF, Start: end, End: end},
+	}
+	_, err = New(overlapping).Parse()
+	syntaxErr, ok := err.(*SyntaxError)
+	if !ok || !strings.Contains(err.Error(), "overlapping or out-of-order token source span") ||
+		syntaxErr.Position != middle {
+		t.Fatalf("Parse() error = %v, want overlap error at %+v", err, middle)
+	}
+}
+
 func TestParserValidationHelperContracts(t *testing.T) {
 	t.Run("token stream preflight", func(t *testing.T) {
 		eofAt := func(position lexer.Position) lexer.Token {
