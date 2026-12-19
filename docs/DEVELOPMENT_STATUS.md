@@ -6021,3 +6021,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 测试提交：42ff6936da68e2a219f1f9af51b73ff7cfef3f06。
 
 - Increment 504 CI：Go CI Run 50412499338、Runner Diagnostic Run 50412498986 均失败，steps=null，日志下载 BlobNotFound，根因未知。本地 gofmt / go test ./object / go test ./vm / go test ./... 未执行，不标记通过。
+
+## Increment 515 — Deferred execution-stack integrity rollback
+- [x] Added a focused VM regression for deferred integrity failure when the terminal operator mutates the original dictionary stack and replaces only the execution-stack pointer.
+- [x] Covered dictionary snapshot restoration, stack pointer restoration, permanent dictionary identity, execution-stack cleanup, and interpreter reuse.
+- [x] Kept the test in `vm/vm_test.go`; no test-file proliferation and no production change.
+- [ ] Local gofmt, `go test ./vm`, and `go test ./...` remain unexecuted; no test pass is claimed.
+- [ ] CI result pending.
