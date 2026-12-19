@@ -3728,3 +3728,15 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - CI: no workflow run returned for test commit `cd7d0296b47c1f352668a78716ff7cffcd3cdb95`. Go CI #3069 (`50510647193`) remains pending with zero jobs; Runner Diagnostic #2683 (`50510647179`) remains queued without logs/steps.
 - Plan: `docs/plans/2026-12-20-parser-crlf-zero-width-eof-increment-1013.md`.
 - Test commit: `cd7d0296b47c1f352668a78716ff7cffcd3cdb95`.
+
+
+
+## Increment 1014 — Mixed complete and unspecified source coordinates
+- [x] Added acceptance coverage for offset-only token metadata between fully positioned tokens and for offset-only EOF metadata.
+- [x] Verified Parse acceptance, monotonic byte offsets, and AST token order/value/span preservation.
+- [x] Added negative coverage for line-only and column-only partial coordinate pairs, checking the exact error position.
+- [x] No production code change and no new test file.
+- [ ] gofmt, focused/full tests, race, fuzz, Vet, and coverage remain unexecuted; no pass is claimed.
+- CI: no workflow run returned for test commit `0da30575abc7c8cde4fb18927396e7e6ced9117d`. Go CI #3069 (`50510647193`) remains pending with zero jobs; Runner Diagnostic #2683 (`50510647179`) remains queued without logs/steps.
+- Plan: `docs/plans/2026-12-20-parser-mixed-coordinate-increment-1014.md`.
+- Test commit: `0da30575abc7c8cde4fb18927396e7e6ced9117d`.
