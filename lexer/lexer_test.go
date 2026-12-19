@@ -8991,3 +8991,90 @@ func TestLexBinaryObjectSequenceValidatesUnreachableMixedRecords(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLexBinaryObjectSequenceArrayReferenceTargetInvariants(t *testing.T) {
+	for _, encoding := range []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"big-endian", 128, false},
+		{"little-endian", 129, true},
+		{"big-endian-native-real", 130, false},
+		{"little-endian-native-real", 131, true},
+	} {
+		t.Run(encoding.name, func(t *testing.T) {
+			t.Run("reference ends exactly at record boundary", func(t *testing.T) {
+				payload := bosObject(9, 2, 8, encoding.little)
+				payload = append(payload, bosObject(1, 0, 11, encoding.little)...)
+				payload = append(payload, bosObject(1, 0, 22, encoding.little)...)
+				tokens, err := New(bosNormal(encoding.tokenType, 1, payload, encoding.little)).All()
+				if err != nil {
+					t.Fatalf("decode reference ending at record boundary: %v", err)
+				}
+				seq := tokens[0].Value.(*BinaryObjectSequence)
+				ref := seq.Objects[0].Value.(BinaryArrayReference)
+				if ref != (BinaryArrayReference{Offset: 1, Length: 2}) {
+					t.Fatalf("array reference = %#v", ref)
+				}
+			})
+
+			t.Run("shared subsidiary target", func(t *testing.T) {
+				payload := bosObject(9, 1, 16, encoding.little)
+				payload = append(payload, bosObject(9, 1, 16, encoding.little)...)
+				payload = append(payload, bosObject(1, 0, 77, encoding.little)...)
+				tokens, err := New(bosNormal(encoding.tokenType, 2, payload, encoding.little)).All()
+				if err != nil {
+					t.Fatalf("decode shared subsidiary target: %v", err)
+				}
+				seq := tokens[0].Value.(*BinaryObjectSequence)
+				for i := 0; i < 2; i++ {
+					ref := seq.Objects[i].Value.(BinaryArrayReference)
+					if ref != (BinaryArrayReference{Offset: 2, Length: 1}) {
+						t.Errorf("reference %d = %#v", i, ref)
+					}
+				}
+			})
+
+			t.Run("mutual cycle and self reference", func(t *testing.T) {
+				payload := bosObject(9, 2, 0, encoding.little)
+				payload = append(payload, bosObject(9, 1, 0, encoding.little)...)
+				tokens, err := New(bosNormal(encoding.tokenType, 2, payload, encoding.little)).All()
+				if err != nil {
+					t.Fatalf("decode cyclic array references: %v", err)
+				}
+				seq := tokens[0].Value.(*BinaryObjectSequence)
+				first := seq.Objects[0].Value.(BinaryArrayReference)
+				second := seq.Objects[1].Value.(BinaryArrayReference)
+				if first != (BinaryArrayReference{Offset: 0, Length: 2}) ||
+					second != (BinaryArrayReference{Offset: 0, Length: 1}) {
+					t.Fatalf("cyclic references = %#v and %#v", first, second)
+				}
+			})
+
+			t.Run("array target cannot start in character data", func(t *testing.T) {
+				payload := bosObject(9, 1, 24, encoding.little)
+				payload = append(payload, bosObject(5, 1, 24, encoding.little)...)
+				payload = append(payload, bosObject(1, 0, 0, encoding.little)...)
+				payload = append(payload, []byte("x")...)
+				_, err := New(bosNormal(encoding.tokenType, 1, payload, encoding.little)).Next()
+				if err == nil || !strings.Contains(err.Error(), "extends beyond the object-record region") {
+					t.Fatalf("Next() error = %v, want character-data target rejection", err)
+				}
+			})
+
+			t.Run("empty array disregards extreme offset", func(t *testing.T) {
+				payload := bosObject(9, 0, 0xffffffff, encoding.little)
+				tokens, err := New(bosNormal(encoding.tokenType, 1, payload, encoding.little)).All()
+				if err != nil {
+					t.Fatalf("decode empty array: %v", err)
+				}
+				ref := tokens[0].Value.(*BinaryObjectSequence).Objects[0].Value.(BinaryArrayReference)
+				if ref != (BinaryArrayReference{}) {
+					t.Fatalf("empty array reference = %#v", ref)
+				}
+			})
+		})
+	}
+}
