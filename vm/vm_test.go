@@ -73,10 +73,10 @@ func TestOperandStackInvalidCapacityAndNilReceiver(t *testing.T) {
 	if _, err := stack.Pop(); err == nil {
 		t.Fatal("nil Pop succeeded")
 	}
-	if _, err := stack.values[len(stack.values)-1]; err == nil {
+	if _, err := stack.Peek(0); err == nil {
 		t.Fatal("nil Peek succeeded")
 	}
-	if _, err := stack.values[len(stack.values)-1]; err == nil {
+	if _, err := stack.At(0); err == nil {
 		t.Fatal("nil At succeeded")
 	}
 }
