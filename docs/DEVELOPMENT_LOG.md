@@ -5738,6 +5738,6 @@
 - [x] Static review confirms the shared decoder's length check occurs before payload advancement; no partial payload consumption is expected.
 - [x] No production changes and no additional test file.
 - [ ] Local gofmt, focused Lexer tests, full `go test ./...`, and coverage were not executed; no passing result or coverage figure is claimed.
-- [ ] CI Runner Diagnostic #2052 and Go CI #2438 were queued at archival time; final conclusions are pending.
+- [x] CI Runner Diagnostic #2052 and Go CI #2438 completed with failure. Both jobs returned no step summaries; fetching logs returned 404 BlobNotFound, so root cause cannot be established. CI failure does not block development.
 - Plan: `docs/plans/2026-12-19-standalone-real-truncation-increment-642.md`.
 - Test commit: `13d7a78883ee3d8117c1b71157f65511ad473693`.
