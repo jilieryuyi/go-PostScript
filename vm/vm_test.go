@@ -17632,3 +17632,39 @@ func TestInterpreterExecutableStringUsesDetachedExecutionSnapshot(t *testing.T) 
 		t.Fatalf("execution stack length = %d, want 0", interpreter.ExecutionStack.Len())
 	}
 }
+
+func TestExecStringExpansionCapacityFailureIsAtomic(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	source := object.StringFromText("5831 5832 5833")
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.StringKind, Value: source},
+		{Kind: object.NameKind, Value: "exec", Executable: true},
+	}}
+	if err := interpreter.Execute(program); !errors.Is(err, ErrStackOverflow) {
+		t.Fatalf("exec string expansion error = %v, want ErrStackOverflow", err)
+	}
+	if interpreter.ExecutionStack.Len() != 0 {
+		t.Fatalf("execution stack after rejected string expansion = %d, want 0", interpreter.ExecutionStack.Len())
+	}
+	if context.OperandStack.Len() != 1 {
+		t.Fatalf("operand stack after rejected string expansion = %d, want 1", context.OperandStack.Len())
+	}
+	got, err := context.OperandStack.Peek(0)
+	if err != nil || got.Kind != object.StringKind || got.Value != source {
+		t.Fatalf("source operand after rejected expansion = %#v, %v; want original string", got, err)
+	}
+	text, err := source.Text()
+	if err != nil || text != "5831 5832 5833" {
+		t.Fatalf("source string after rejected expansion = %q, %v; want unchanged source", text, err)
+	}
+	if context.executionGuard.isActive() {
+		t.Fatal("execution guard remained active after rejected string expansion")
+	}
+}
