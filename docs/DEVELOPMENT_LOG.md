@@ -7564,3 +7564,7 @@ The CI coverage artifact from run 2946 has no zero-count blocks in either Lexer 
 #### Increment 968 coverage evidence
 
 The CI coverage artifact from run 2939 contains no zero-count blocks in `lexer.cover`, confirming 100% Lexer statement coverage. The isolated Lexer coverage test step succeeded. This does not establish a green full repository test run: full-suite failures remain in Parser/other packages and are tracked separately.
+
+### Increment 972 — Parser preflight failure atomicity
+
+Runner Diagnostic #2564 ran `go test ./...` and failed across Lexer, Object, and Parser tests. Parser failures included EOF/unknown-token preflight cursor mutations and a mismatch in unknown-token diagnostic punctuation. Removed the preflight cursor advancement and aligned the diagnostic. Updated Increment 970 EOF cursor expectations to `0/0`. Changes are in commits `5a301178177469fb748f98b15b79259dfbc0c8cf` and `3c56a450f4fa6cb9044be691908f2e0fb37ff8da`. Both Lexer and Parser statement coverage gates were 100.0% on #2564, but the full suite failed. Go CI #2950 also failed formatting and skipped tests; exact formatting file is not yet established because its job logs return 404.
