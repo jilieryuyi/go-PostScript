@@ -5583,3 +5583,12 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - Reviewed byte-oriented offsets/columns, UTF-8, mixed newline sequences, binary payload CRLF boundaries, synthetic positions, EOF framing, and Parser diagnostics.
 - Existing Lexer/Parser test files already cover these cases; no confirmed integration bug found.
 - CI remains queued without execution output; test and coverage status is unverified.
+
+## Increment 1180 — VM operand stack read-only accessor
+- Corrected the existing `vm/vm_test.go` assertion so `At(1)` is verified as a read-only bottom-indexed access; top-of-stack remains 2.
+- Kept VM tests consolidated in the existing module test file.
+- Implementation commit: `efb29c5010ac875230cf97387f043c4d5b8e257f`.
+- `gofmt`, focused VM tests, and full suite have not been run; no local pass is claimed.
+- Push-triggered Actions lookup for this commit returned no workflow runs. CI is unavailable/unconfirmed, not passing.
+- Plan archive: `docs/plans/2026-12-20-vm-operand-stack-at-readonly-increment-1180.md`.
+- Status: implementation complete; runtime/CI validation pending.
