@@ -32295,3 +32295,122 @@ func TestParseBinaryObjectSequenceSharedMultipleCyclesPreservesResolverMisses(t 
 		t.Errorf("parser state = pos %d depth %d, want 2/0", p.pos, p.depth)
 	}
 }
+
+
+func TestParseBinaryObjectSequenceNestedSharedCycleMixedResolverDepthPaths(t *testing.T) {
+	position := lexer.Position{Offset: 920, Line: 92, Column: 1}
+	newTokens := func() []lexer.Token {
+		seq := &lexer.BinaryObjectSequence{
+			TopLevelCount: 2,
+			Objects: []lexer.BinaryObject{
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+				// The later root reaches the same shared graph through a wrapper.
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
+				// Shared array: nested mutual cycle, then two encoded names.
+				{Type: 9, Length: 3, Value: lexer.BinaryArrayReference{Offset: 4, Length: 3}},
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+				// A -> B -> A is a nested mutual cycle.
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 7, Length: 1}},
+				{Type: 3, Executable: true, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: 201}},
+				{Type: 6, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: 202}},
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}},
+			},
+		}
+		return []lexer.Token{
+			{Kind: lexer.BinaryObjectSequence, Value: seq, Start: position, End: position},
+			{Kind: lexer.EOF, Start: position, End: position},
+		}
+	}
+
+	t.Run("exact deeper cycle boundary succeeds with mixed resolver outcomes", func(t *testing.T) {
+		var calls []uint32
+		resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+			calls = append(calls, index)
+			if index == 201 {
+				return "resolved_201", true
+			}
+			return "", false
+		})
+		p := NewWithSystemNameResolver(newTokens(), resolver)
+		p.maxDepth = 7
+		program, err := p.Parse()
+		if err != nil {
+			t.Fatalf("Parse() at exact maxDepth 7: %v", err)
+		}
+		if program == nil || len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 2 {
+			t.Fatalf("program = %#v, want two BOS roots", program)
+		}
+		for rootIndex, root := range program.Nodes[0].Children {
+			shared := root
+			if rootIndex == 1 {
+				if root.Kind != ArrayNode || len(root.Children) != 1 {
+					t.Fatalf("deeper root = %#v, want wrapper around shared graph", root)
+				}
+				shared = root.Children[0]
+			}
+			if shared.Kind != ArrayNode || len(shared.Children) != 3 {
+				t.Fatalf("root %d shared node = %#v, want cycle and two names", rootIndex, shared)
+			}
+			arrayA := shared.Children[0]
+			if arrayA.Kind != ArrayNode || len(arrayA.Children) != 1 {
+				t.Fatalf("root %d array A = %#v, want one nested B child", rootIndex, arrayA)
+			}
+			arrayB := arrayA.Children[0]
+			if arrayB.Kind != ArrayNode || len(arrayB.Children) != 1 {
+				t.Fatalf("root %d array B = %#v, want one cycle-closing A child", rootIndex, arrayB)
+			}
+			closure := arrayB.Children[0]
+			if closure.Kind != ArrayNode || len(closure.Children) != 0 {
+				t.Fatalf("root %d cycle closure = %#v, want finite empty-child array", rootIndex, closure)
+			}
+
+			hit := shared.Children[1]
+			if hit.Token.Kind != lexer.Name || hit.Token.Value != "resolved_201" || !hit.Executable {
+				t.Errorf("root %d Type 3 resolver hit = %#v, want executable canonical Name", rootIndex, hit)
+			}
+			miss := shared.Children[2]
+			encoded, ok := miss.Token.Value.(lexer.EncodedSystemName)
+			if !ok || miss.Token.Kind != lexer.ImmediatelyEvaluatedName ||
+				encoded.Index != 202 || miss.Executable {
+				t.Errorf("root %d Type 6 resolver miss = %#v, encoded=%#v; want unresolved immediate-name index 202", rootIndex, miss, encoded)
+			}
+		}
+		if want := []uint32{201, 202, 201, 202}; !reflect.DeepEqual(calls, want) {
+			t.Errorf("Resolver calls = %v, want %v", calls, want)
+		}
+		if p.pos != 2 || p.depth != 0 {
+			t.Errorf("parser state = pos %d depth %d, want 2/0", p.pos, p.depth)
+		}
+	})
+
+	t.Run("shallower limit rejects later deeper root before resolver", func(t *testing.T) {
+		var calls []uint32
+		resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+			calls = append(calls, index)
+			return "resolved", true
+		})
+		p := NewWithSystemNameResolver(newTokens(), resolver)
+		p.maxDepth = 6
+		program, err := p.Parse()
+		if program != nil {
+			t.Fatalf("Parse() program = %#v, want nil after later root exceeds depth", program)
+		}
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok || syntaxErr.Message != "binary object nesting depth exceeded" || syntaxErr.Position != position {
+			t.Fatalf("Parse() error = %#v, want binary object nesting depth exceeded at %+v", err, position)
+		}
+		if len(calls) != 0 {
+			t.Errorf("Resolver calls = %v, want none before all-root depth preflight succeeds", calls)
+		}
+		if p.pos != 0 || p.depth != 0 {
+			t.Errorf("parser state after failed preflight = pos %d depth %d, want 0/0", p.pos, p.depth)
+		}
+		cachedProgram, cachedErr := p.Parse()
+		if cachedProgram != nil || cachedErr != err {
+			t.Errorf("repeated Parse() = (%#v, %v), want nil and cached error %p", cachedProgram, cachedErr, err)
+		}
+		if len(calls) != 0 || p.pos != 0 || p.depth != 0 {
+			t.Errorf("state after cached failure: calls=%v pos=%d depth=%d, want none/0/0", calls, p.pos, p.depth)
+		}
+	})
+}
