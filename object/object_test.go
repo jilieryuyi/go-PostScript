@@ -1914,7 +1914,7 @@ func TestDictionaryDeleteClearsVacatedBackingSlots(t *testing.T) {
 	if dictionary.Len() != 2 {
 		t.Fatalf("length after middle delete = %d, want 2", dictionary.Len())
 	}
-	if backing[2] != (Entry{}) {
+	if !reflect.DeepEqual(backing[2], Entry{}) {
 		t.Fatalf("vacated tail slot after middle delete = %#v, want zero Entry", backing[2])
 	}
 	if got := dictionary.Entries(); len(got) != 2 ||
@@ -1932,7 +1932,7 @@ func TestDictionaryDeleteClearsVacatedBackingSlots(t *testing.T) {
 	if dictionary.Len() != 1 {
 		t.Fatalf("length after tail delete = %d, want 1", dictionary.Len())
 	}
-	if backing[1] != (Entry{}) {
+	if !reflect.DeepEqual(backing[1], Entry{}) {
 		t.Fatalf("vacated tail slot after tail delete = %#v, want zero Entry", backing[1])
 	}
 	if got := dictionary.Entries(); len(got) != 1 ||
@@ -2419,7 +2419,6 @@ func TestDictionaryCopyFromSignedZeroAliasPreservesKeySignAtCapacity(t *testing.
 			}
 			zeroKey := func(value float64) Object { return Object{Kind: RealKind, Value: value} }
 			first := Object{Kind: LiteralNameKind, Value: "first"}
-			last := Object{Kind: LiteralNameKind, Value: "last"}
 			if err := destination.Put(zeroKey(test.destinationZero), Object{Kind: IntegerKind, Value: int64(1)}); err != nil {
 				t.Fatal(err)
 			}
@@ -3506,7 +3505,7 @@ func TestDictionaryEntriesSnapshotPreservesCompositePayloadSharing(t *testing.T)
 	snapshot := dictionary.Entries()
 	// The Entry slice is detached, but a composite Object's Children backing
 	// storage remains shared. This is intentional shallow-copy behavior.
-	snapshot[0].Children[0].Value = int64(2)
+	snapshot[0].Value.Children[0].Value = int64(2)
 	got, found, err := dictionary.Get(key)
 	if err != nil || !found {
 		t.Fatalf("Get composite value: found=%v err=%v", found, err)
@@ -5729,7 +5728,7 @@ func TestCompositeValueSnapshotsAreDetachedFromSourceAndViews(t *testing.T) {
 			t.Fatalf("second snapshot aliases first snapshot: %#v", second)
 		}
 
-		view, err := root.Slice(1, 3)
+		view, err = root.Slice(1, 3)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -13070,7 +13069,7 @@ func TestArrayNestedEmptyAndAdjacentNonEmptyViewsRemainIsolated(t *testing.T) {
 		t.Fatalf("root snapshot after rejected nested slices = %#v, err=%v", after, err)
 	}
 	for i := range before {
-		if after[i] != before[i] {
+		if !reflect.DeepEqual(after[i], before[i]) {
 			t.Errorf("rejected nested slice changed root[%d]: got %#v want %#v", i, after[i], before[i])
 		}
 	}
@@ -13568,7 +13567,7 @@ func TestDictionaryStringViewCapacityAcrossReplaceDeleteReinsert(t *testing.T) {
 		t.Fatalf("reinserted view capacity = %d; want %d", cap(oldView.bytes), oldView.Len())
 	}
 
-	extendedOld := append(oldSnapshot[0].Value.(*String).bytes, '!')
+	extendedOld := append(oldSnapshot[0].Value.Value.(*String).bytes, '!')
 	extendedNew := append(deleted.Value.(*String).bytes, '?')
 	if len(extendedOld) != oldView.Len()+1 || extendedOld[len(extendedOld)-1] != '!' {
 		t.Fatalf("append to old snapshot view = %q", extendedOld)
