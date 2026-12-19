@@ -939,3 +939,5 @@ undefinedundefinedundefined
 - [x] Reviewed Parser token traversal and binary object materialization wrapper paths against existing grouped tests.
 - [ ] Coverage profiles are still unavailable. Go CI 50542294870 has no allocated jobs; Runner Diagnostic 50542294853 has not started.
 - No statement-coverage percentage is inferred from static inspection. Use actual `go tool cover -func` output to drive the next test increment.
+
+- Follow-up: latest available Go CI/diagnostic runs remain attached to code commit `8c04d8af5ee559a431cdc8b064c87ffb6f9102c5`; documentation-only commits do not match the workflow path filters. No coverage artifact is available. Local clone fallback failed on `github.com` DNS resolution, so no local coverage profile was generated.
