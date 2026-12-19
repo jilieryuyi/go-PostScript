@@ -4521,3 +4521,6 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Assert same-index calls, original panic value, nil partial Program, third-token cursor, depth cleanup, and cached error identity.
 - [x] Correct Increment 1109 plan-index checkbox drift and synchronize status/log.
 - [ ] Inspect CI jobs/logs; no unexecuted tests may be marked passed.
+- [x] Inspect post-commit CI run/job metadata and attempt log retrieval.
+- Go CI `50531857206` (#3217) pending without jobs; Runner Diagnostic `50531857185` (#2831) queued without steps/logs. Job log fetch returned `BlobNotFound`.
+- [ ] Obtain actual focused/full test execution logs; race, fuzz, coverage and vet remain unverified.
