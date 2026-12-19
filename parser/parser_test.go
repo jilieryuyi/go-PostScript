@@ -19403,3 +19403,59 @@ func TestNewPreservesBOSIdentityAcrossNestedAndDirectTokenRoots(t *testing.T) {
 		t.Fatalf("trailing token kind = %v, want EOF", p.tokens[2].Kind)
 	}
 }
+
+// TestNewPreservesMixedAnyBOSCycleAndSharedBytePayload verifies a cyclic
+// graph crossing []any and BOS storage while a byte payload is shared by
+// both object types.
+func TestNewPreservesMixedAnyBOSCycleAndSharedBytePayload(t *testing.T) {
+	sharedBytes := []byte("cross-type payload")
+	container := make([]any, 2)
+	sequence := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Value: container},
+			{Type: 5, Value: sharedBytes},
+		},
+	}
+	container[0] = sequence
+	container[1] = sharedBytes
+	p := New([]lexer.Token{
+		{Kind: lexer.Null, Value: container},
+		{Kind: lexer.BinaryObjectSequence, Value: sequence},
+		{Kind: lexer.EOF},
+	})
+	clonedContainer, ok := p.tokens[0].Value.([]any)
+	if !ok || len(clonedContainer) != 2 {
+		t.Fatalf("container snapshot = %#v, want two entries", p.tokens[0].Value)
+	}
+	clonedSequence, ok := p.tokens[1].Value.(*lexer.BinaryObjectSequence)
+	if !ok || clonedSequence == nil {
+		t.Fatalf("sequence snapshot = %#v, want non-nil BOS", p.tokens[1].Value)
+	}
+	if got, ok := clonedContainer[0].(*lexer.BinaryObjectSequence); !ok || got != clonedSequence {
+		t.Fatalf("container-to-BOS edge = %#v, want shared cloned sequence %p", clonedContainer[0], clonedSequence)
+	}
+	backEdge, ok := clonedSequence.Objects[0].Value.([]any)
+	if !ok || len(backEdge) != 2 || &backEdge[0] != &clonedContainer[0] {
+		t.Fatalf("BOS-to-container edge = %#v, want cloned container cycle", clonedSequence.Objects[0].Value)
+	}
+	containerBytes, ok := clonedContainer[1].([]byte)
+	if !ok {
+		t.Fatalf("container byte payload = %T, want []byte", clonedContainer[1])
+	}
+	sequenceBytes, ok := clonedSequence.Objects[1].Value.([]byte)
+	if !ok || len(sequenceBytes) == 0 || &containerBytes[0] != &sequenceBytes[0] {
+		t.Fatal("shared []byte payload lost identity across []any and BOS paths")
+	}
+	containerBytes[0] = 'C'
+	if sequenceBytes[0] != 'C' {
+		t.Fatal("mutation through container byte view was not visible through BOS")
+	}
+	sharedBytes[0] = 'X'
+	if sequenceBytes[0] != 'C' {
+		t.Fatal("cloned cross-type payload still aliases caller-owned bytes")
+	}
+	if p.tokens[2].Kind != lexer.EOF {
+		t.Fatalf("trailing token kind = %v, want EOF", p.tokens[2].Kind)
+	}
+}
