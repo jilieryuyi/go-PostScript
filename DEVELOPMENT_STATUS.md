@@ -5724,3 +5724,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Kept all coverage in `vm/vm_test.go`; no new test file.
 - [ ] Local formatting and Go tests remain unexecuted; no pass is claimed.
 - [x] CI inspected: Go CI Run `50549503993` (#3297) targets code commit `4a93eed24906d1c3ffda014d4d3c8548088745f2`; it is Pending with zero jobs and no logs. CI unconfirmed.
+
+
+## Increment 1193 — Nested Stopped cleanup preserves the live outer scope
+- [x] Reviewed existing nested control-flow tests; identified missing observation of the execution stack between inner stop capture and outer Stopped completion.
+- [x] Archived `docs/plans/2026-12-20-nested-stopped-cleanup-increment-1193.md`.
+- [ ] Add an identity-based observer test in `vm/vm_test.go`.
+- [ ] Verify discarded inner marker/work is absent while outer marker remains.
+- [ ] Local Go tests and CI validation pending.
