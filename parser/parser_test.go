@@ -18136,3 +18136,140 @@ func TestDeepDictionaryNestingPreservesStructureAndRecoversAfterFailure(t *testi
 		}
 	})
 }
+
+
+// TestNestedDelimiterOwnershipAcrossCompositeLevels verifies each enclosing
+// composite reports a closer that belongs to a different active level.
+func TestNestedDelimiterOwnershipAcrossCompositeLevels(t *testing.T) {
+	positionAt := func(source string, offset int) lexer.Position {
+		position := lexer.Position{Offset: offset, Line: 1, Column: 1}
+		for i := 0; i < offset; i++ {
+			switch source[i] {
+			case '\r':
+				position.Line++
+				position.Column = 1
+				if i+1 < offset && source[i+1] == '\n' {
+					i++
+				}
+			case '\n':
+				position.Line++
+				position.Column = 1
+			default:
+				position.Column++
+			}
+		}
+		return position
+	}
+	tests := []struct {
+		name       string
+		source     string
+		badCloser  byte
+		last       bool
+		want       string
+	}{
+		{
+			name: "innermost dictionary receives array closer",
+			source: "<< /a [\r\n { << /x 1 ] >> } ] >>",
+			badCloser: ']',
+			want: "mismatched closing delimiter ArrayEnd",
+		},
+		{
+			name: "procedure receives array closer after dictionary closes",
+			source: "<< /a [\r\n { << /x 1 >> ] } ] >>",
+			badCloser: ']',
+			want: "mismatched closing delimiter ArrayEnd",
+		},
+		{
+			name: "array receives procedure closer after procedure closes",
+			source: "<< /a [\r\n { << /x 1 >> } } ] >>",
+			badCloser: '}',
+			want: "mismatched closing delimiter ProcedureEnd",
+		},
+		{
+			name: "outer dictionary receives array closer after array closes",
+			source: "<< /a [\r\n { << /x 1 >> } ] ] >>",
+			badCloser: ']',
+			last: true,
+			want: "mismatched closing delimiter ArrayEnd",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens, err := lexer.New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatalf("lex source: %v", err)
+			}
+			offset := strings.IndexByte(tt.source, tt.badCloser)
+			if tt.last {
+				offset = strings.LastIndexByte(tt.source, tt.badCloser)
+			}
+			if offset < 0 {
+				t.Fatalf("closer %q not found in source", tt.badCloser)
+			}
+			wantPosition := positionAt(tt.source, offset)
+			p := New(tokens)
+			node, err := p.Parse()
+			if err == nil {
+				t.Fatalf("Parse() returned program %#v, want delimiter mismatch", node)
+			}
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok {
+				t.Fatalf("Parse() error = %T (%v), want *SyntaxError", err, err)
+			}
+			if syntaxErr.Message != tt.want {
+				t.Errorf("error message = %q, want %q", syntaxErr.Message, tt.want)
+			}
+			if syntaxErr.Position != wantPosition {
+				t.Errorf("error position = %+v, want offending closer %+v", syntaxErr.Position, wantPosition)
+			}
+		})
+	}
+}
+
+// TestRepeatedDeepDictionaryFailureKeepsRollbackStateStable verifies retries
+// of the same deeply nested malformed dictionary produce stable diagnostics,
+// then permit caller-directed recovery to a following top-level object.
+func TestRepeatedDeepDictionaryFailureKeepsRollbackStateStable(t *testing.T) {
+	source := "17\r\n<< /a [\n { << /x 1 >> ] } ] >>\r\n77"
+	tokens, err := lexer.New([]byte(source)).All()
+	if err != nil {
+		t.Fatalf("lex source: %v", err)
+	}
+	p := New(tokens)
+	if prefix, err := p.parseObject(); err != nil || prefix.Kind != AtomNode || prefix.Token.Value != int64(17) {
+		t.Fatalf("prefix = (%#v, %v), want integer 17", prefix, err)
+	}
+	entry := p.pos
+	var first lexer.Position
+	for attempt := 1; attempt <= 3; attempt++ {
+		node, parseErr := p.parseObject()
+		if parseErr == nil {
+			t.Fatalf("attempt %d returned node %#v without error", attempt, node)
+		}
+		syntaxErr, ok := parseErr.(*SyntaxError)
+		if !ok {
+			t.Fatalf("attempt %d error = %T (%v), want *SyntaxError", attempt, parseErr, parseErr)
+		}
+		if syntaxErr.Message != "mismatched closing delimiter ArrayEnd" {
+			t.Fatalf("attempt %d message = %q, want mismatched ArrayEnd", attempt, syntaxErr.Message)
+		}
+		if attempt == 1 {
+			first = syntaxErr.Position
+		} else if syntaxErr.Position != first {
+			t.Errorf("attempt %d position = %+v, first attempt %+v", attempt, syntaxErr.Position, first)
+		}
+		if p.pos != entry || p.depth != 0 {
+			t.Fatalf("attempt %d state = cursor %d depth %d, want %d/0", attempt, p.pos, p.depth, entry)
+		}
+	}
+	for p.pos < len(tokens) && !(tokens[p.pos].Kind == lexer.Integer && tokens[p.pos].Value == int64(77)) {
+		p.pos++
+	}
+	recovered, err := p.parseObject()
+	if err != nil || recovered.Kind != AtomNode || recovered.Token.Value != int64(77) {
+		t.Fatalf("recovery parse = (%#v, %v), want integer 77", recovered, err)
+	}
+	if p.depth != 0 {
+		t.Fatalf("depth after recovery = %d, want 0", p.depth)
+	}
+}

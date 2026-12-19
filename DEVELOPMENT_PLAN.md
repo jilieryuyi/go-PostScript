@@ -1781,3 +1781,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Verified non-zero outer Dictionary rollback, depth restoration, and caller-directed recovery.
 - [x] Archived plan: `docs/plans/2026-12-19-deep-dictionary-nesting-recovery-increment-725.md`.
 - [ ] gofmt, focused test, `go test ./parser`, `go test ./...`, race, and vet not executed; no pass claimed.
+
+
+### Increment 726 — nested delimiter ownership and retry isolation
+
+- [x] Added table-driven delimiter ownership checks at Dictionary, Procedure, Array, and outer Dictionary nesting levels.
+- [x] Asserted exact diagnostic positions across mixed line endings.
+- [x] Added three-attempt deep failure stability checks for diagnostics, non-zero cursor rollback, and depth restoration.
+- [x] Verified caller-directed recovery to the following top-level object.
+- [x] Archived plan: `docs/plans/2026-12-19-nested-delimiter-ownership-increment-726.md`.
+- [ ] gofmt, focused test, `go test ./parser`, `go test ./...`, race, and vet not executed; no pass claimed.

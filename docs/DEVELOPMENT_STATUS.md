@@ -6910,3 +6910,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Formatting, focused/package/full tests, race, and vet remain unexecuted; no pass claimed.
 - CI pending; independent development continues.
 - Plan: `docs/plans/2026-12-19-deep-dictionary-nesting-recovery-increment-725.md`.
+
+
+## Increment 726 — nested delimiter ownership and retry isolation
+- [x] Added delimiter ownership tests at four nested composite levels.
+- [x] Verified exact mixed-newline source positions for mismatched closers.
+- [x] Verified repeated deep failures keep diagnostic/cursor/depth state stable.
+- [x] Verified explicit caller recovery to a later top-level object.
+- [x] No production changes or new test files.
+- [ ] Formatting, focused/package/full tests, race, and vet remain unexecuted; no pass claimed.
+- CI failures on prior increment recorded; independent development continues.
+- Plan: `docs/plans/2026-12-19-nested-delimiter-ownership-increment-726.md`.
