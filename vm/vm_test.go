@@ -16361,7 +16361,7 @@ func TestExecuteRollsBackDictionaryScopesDuringOperatorPanic(t *testing.T) {
 	executeErr := interpreter.Execute(&object.Program{Objects: []object.Object{
 		{Kind: object.OperatorKind, Value: "increment-565-panic-after-dictionary-push"},
 	}})
-	if executeErr == nil || !strings.Contains(executeErr.Error(), "operator panic") {
+	if executeErr == nil || !strings.Contains(executeErr.Error(), "increment-565-operator-panic") {
 		t.Fatalf("Execute error = %v, want recovered operator panic error", executeErr)
 	}
 	if context.DictionaryStack.Len() != len(originalDictionaries) {
@@ -16400,16 +16400,14 @@ func TestExecuteOperatorCannotContinuePastExecutionBudget(t *testing.T) {
 	registry := NewOperatorRegistry()
 	firstCalls := 0
 	secondCalls := 0
+	var finalTickErr error
+	var overflowTickErr error
 	if err := registry.Register("increment-566-consume-remaining-budget", func(active *ExecutionContext) error {
 		firstCalls++
-		if err := active.Tick(); err != nil {
-			t.Fatalf("operator's final permitted Tick: %v", err)
-		}
+		finalTickErr = active.Tick()
 		// An extension may accidentally ignore a failed Tick. The VM must
 		// still prevent subsequent program objects from executing.
-		if err := active.Tick(); !errors.Is(err, ErrExecutionLimit) {
-			t.Fatalf("Tick beyond budget = %v, want ErrExecutionLimit", err)
-		}
+		overflowTickErr = active.Tick()
 		return nil
 	}); err != nil {
 		t.Fatal(err)
@@ -16434,6 +16432,12 @@ func TestExecuteOperatorCannotContinuePastExecutionBudget(t *testing.T) {
 	}
 	if firstCalls != 1 || secondCalls != 0 {
 		t.Fatalf("operator calls = first %d, second %d; want 1, 0", firstCalls, secondCalls)
+	}
+	if finalTickErr != nil {
+		t.Fatalf("operator's final permitted Tick: %v", finalTickErr)
+	}
+	if !errors.Is(overflowTickErr, ErrExecutionLimit) {
+		t.Fatalf("Tick beyond budget = %v, want ErrExecutionLimit", overflowTickErr)
 	}
 	if context.Steps() != 2 || context.RemainingBudget() != 0 {
 		t.Fatalf("budget state = steps %d, remaining %d; want 2, 0", context.Steps(), context.RemainingBudget())
