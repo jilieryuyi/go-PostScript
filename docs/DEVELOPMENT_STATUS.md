@@ -6759,3 +6759,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 本地 gofmt、`go test ./parser`、`go test ./...`、主动 fuzz、race、vet、coverage 未执行；不声明通过。
 - [x] Push workflow 查询未返回运行记录；CI 不阻塞开发。
 - 测试提交：`384a5b8925052351a326a6a2009464f2167c0c2e`。
+
+
+## 2026-12-19 — Increment 682: Empty-range and shared-cycle composition fuzz
+- [x] 在既有 `parser/parser_test.go` 新增 `FuzzBinaryObjectNodeEmptyRangeSharedCycleComposition`。
+- [x] 覆盖序列起始、内部及末尾的合法空数组引用 offset。
+- [x] 验证空数组根节点不会污染后续共享循环子图遍历。
+- [x] 两个根节点独立展开共享循环，检查有限闭环、相邻标量、调用方 path marks。
+- [x] 验证独立标量解析和 source position。
+- [x] 无生产代码修改，无新增测试文件。
+- [x] 增量计划已归档：`docs/plans/2026-12-19-empty-range-shared-cycle-composition-fuzz-increment-682.md`。
+- [ ] 本地 gofmt、`go test ./parser`、`go test ./...`、主动 fuzz、race、vet、coverage 未执行；不声明通过。
+- [ ] CI workflow 结果待查询；CI 不阻塞开发。
+- 测试提交：`d9f06366a81240144ee9da0c7247c8e22421fbde`。
