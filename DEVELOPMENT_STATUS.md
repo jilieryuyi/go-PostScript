@@ -1010,3 +1010,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local formatting and Go tests not executed; no pass is claimed.
 - [x] CI lookup returned no workflow runs for the test commit; no pass is claimed.
 - Plan: `docs/plans/2026-12-19-bos-header-length-boundaries-increment-635.md`.
+
+## Increment 648 — Lexer arbitrary-byte fuzz baseline
+- [x] Added `FuzzLexerArbitraryByteInputDoesNotPanic` to the existing `lexer/lexer_test.go`; no new test file.
+- [x] Seed corpus covers empty input, valid syntax, malformed strings/delimiters, whitespace/high bytes, and BOS prefixes 128–131.
+- [x] Both bulk `All` tokenization and bounded incremental `Next` traversal are exercised.
+- [x] Per-input size and token-call bounds prevent an unbounded fuzz harness iteration.
+- [ ] Local gofmt, `go test ./lexer`, `go test ./...`, and fuzz execution were not run; no pass is claimed.
+- [ ] CI status pending at archive time; CI failures do not block the next increment.
+- Plan: `docs/plans/2026-12-19-lexer-arbitrary-byte-fuzz-increment-648.md`.
