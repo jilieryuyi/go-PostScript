@@ -906,3 +906,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] CI lookup for test commit `e5793aa6acb28fc0a07229a724995858dccbf6ca` returned no workflow run. No pass is claimed; CI availability does not block the next increment.
 - Plan: `docs/plans/2026-12-19-bos-recursive-overlapping-array-references-increment-623.md`.
 - Test commit: `e5793aa6acb28fc0a07229a724995858dccbf6ca`.
+
+## Increment 624 — BOS array-reference validation boundaries
+- [x] Added grouped validation coverage to the existing `lexer/lexer_test.go`; no new test file.
+- [x] Non-empty references with unaligned byte offsets are rejected.
+- [x] References that pass the coarse payload bound but target string character data beyond the object-record region are rejected.
+- [x] Empty array records disregard the encoded value/offset and decode to an empty descriptor.
+- [x] All cases run through the four BOS encodings in the test source.
+- [ ] Local `gofmt`, `go test ./lexer`, and `go test ./...` were not executed through this GitHub connection; no passing result is claimed.
+- [x] CI lookup for test commit `53e92d03987d9d0ced7e7eb0e017b3458d939886` returned no workflow runs or status checks; no pass is claimed and this does not block the next increment.
+- Plan: `docs/plans/2026-12-19-bos-array-reference-validation-increment-624.md`.
+- Test commit: `53e92d03987d9d0ced7e7eb0e017b3458d939886`.
