@@ -33209,6 +33209,159 @@ func TestParserInternalEntryPointsRejectInvalidSourceSpans(t *testing.T) {
 }
 
 func TestParserValidationHelperContracts(t *testing.T) {
+	t.Run("token stream preflight", func(t *testing.T) {
+		eofAt := func(position lexer.Position) lexer.Token {
+			return lexer.Token{Kind: lexer.EOF, Start: position, End: position}
+		}
+		position0 := lexer.Position{Offset: 0, Line: 1, Column: 1}
+		position1 := lexer.Position{Offset: 1, Line: 1, Column: 2}
+		position2 := lexer.Position{Offset: 2, Line: 1, Column: 3}
+		tests := []struct {
+			name         string
+			tokens       []lexer.Token
+			wantMessage  string
+			wantPosition lexer.Position
+		}{
+			{
+				name: "accept synthetic stream",
+				tokens: []lexer.Token{{Kind: lexer.Integer, Value: int64(1)}, eofAt(lexer.Position{})},
+			},
+			{
+				name: "accept positioned stream",
+				tokens: []lexer.Token{
+					{Kind: lexer.Integer, Value: int64(1), Start: position0, End: position1},
+					eofAt(position1),
+				},
+			},
+			{
+				name: "missing EOF",
+				tokens: []lexer.Token{{Kind: lexer.Integer, Value: int64(1), Start: position0, End: position1}},
+				wantMessage: "token stream is missing EOF", wantPosition: position1,
+			},
+			{
+				name: "token after EOF",
+				tokens: []lexer.Token{eofAt(position0), {Kind: lexer.Integer, Value: int64(1)}},
+				wantMessage: "tokens found after EOF", wantPosition: position0,
+			},
+			{
+				name: "non-zero-width EOF",
+				tokens: []lexer.Token{{Kind: lexer.EOF, Start: position0, End: position1}},
+				wantMessage: "EOF token must have zero-width span", wantPosition: position0,
+			},
+			{
+				name: "malformed EOF payload",
+				tokens: []lexer.Token{{Kind: lexer.EOF, Value: int64(1)}},
+				wantMessage: "invalid EOF token payload: int64",
+			},
+			{
+				name: "unknown token kind",
+				tokens: []lexer.Token{{Kind: lexer.Kind(255)}, eofAt(lexer.Position{})},
+				wantMessage: "unknown token kind 255",
+			},
+			{
+				name: "negative source span",
+				tokens: []lexer.Token{{Kind: lexer.Integer, Value: int64(1), Start: lexer.Position{Offset: -1}, End: lexer.Position{Offset: 0}}, eofAt(lexer.Position{})},
+				wantMessage: "invalid token source span",
+			},
+			{
+				name: "partial start coordinates",
+				tokens: []lexer.Token{{Kind: lexer.Integer, Value: int64(1), Start: lexer.Position{Line: 1}, End: lexer.Position{}}, eofAt(lexer.Position{})},
+				wantMessage: "invalid token source coordinates: line 1, column 0",
+				wantPosition: lexer.Position{Line: 1},
+			},
+			{
+				name: "partial end coordinates",
+				tokens: []lexer.Token{{Kind: lexer.Integer, Value: int64(1), Start: position0, End: lexer.Position{Offset: 1, Column: 1}}, eofAt(lexer.Position{Offset: 1, Column: 1})},
+				wantMessage: "invalid token source coordinates: line 0, column 1",
+				wantPosition: lexer.Position{Offset: 1, Column: 1},
+			},
+			{
+				name: "malformed structural payload",
+				tokens: []lexer.Token{{Kind: lexer.ArrayStart, Value: true}, eofAt(lexer.Position{})},
+				wantMessage: "invalid [ token payload: bool",
+			},
+			{
+				name: "malformed atom payload",
+				tokens: []lexer.Token{{Kind: lexer.Integer, Value: "1"}, eofAt(lexer.Position{})},
+				wantMessage: "invalid integer token payload: string",
+			},
+			{
+				name: "malformed homogeneous number array",
+				tokens: []lexer.Token{{Kind: lexer.HomogeneousNumberArray, Value: []any{int(1)}}, eofAt(lexer.Position{})},
+				wantMessage: "invalid homogeneous number array element",
+			},
+			{
+				name: "overlapping token spans",
+				tokens: []lexer.Token{
+					{Kind: lexer.Integer, Value: int64(1), Start: position0, End: position2},
+					{Kind: lexer.Integer, Value: int64(2), Start: position1, End: position2},
+					eofAt(position2),
+				},
+				wantMessage: "overlapping or out-of-order token source span",
+				wantPosition: position1,
+			},
+			{
+				name: "backward coordinates within token",
+				tokens: []lexer.Token{
+					{Kind: lexer.Integer, Value: int64(1), Start: position1, End: position0},
+					eofAt(position0),
+				},
+				wantMessage: "token source coordinates move backward",
+				wantPosition: position0,
+			},
+			{
+				name: "backward coordinates between tokens",
+				tokens: []lexer.Token{
+					{Kind: lexer.Integer, Value: int64(1), Start: position0, End: position2},
+					{Kind: lexer.Integer, Value: int64(2), Start: lexer.Position{Offset: 2, Line: 1, Column: 2}, End: position2},
+					eofAt(position2),
+				},
+				wantMessage: "token source coordinates move backward",
+				wantPosition: lexer.Position{Offset: 2, Line: 1, Column: 2},
+			},
+			{
+				name: "inconsistent coordinates within token",
+				tokens: []lexer.Token{
+					{Kind: lexer.Integer, Value: int64(1), Start: position0, End: lexer.Position{Offset: 2, Line: 1, Column: 2}},
+					eofAt(lexer.Position{Offset: 2, Line: 1, Column: 2}),
+				},
+				wantMessage: "byte offset delta 2 does not match same-line column delta 1",
+				wantPosition: lexer.Position{Offset: 2, Line: 1, Column: 2},
+			},
+			{
+				name: "inconsistent coordinates between tokens",
+				tokens: []lexer.Token{
+					{Kind: lexer.Integer, Value: int64(1), Start: position0, End: position1},
+					{Kind: lexer.Integer, Value: int64(2), Start: lexer.Position{Offset: 2, Line: 1, Column: 4}, End: lexer.Position{Offset: 3, Line: 1, Column: 5}},
+					eofAt(lexer.Position{Offset: 3, Line: 1, Column: 5}),
+				},
+				wantMessage: "byte offset delta 1 does not match same-line column delta 2",
+				wantPosition: lexer.Position{Offset: 2, Line: 1, Column: 4},
+			},
+		}
+		for _, tt := range tests {
+			t.Run(tt.name, func(t *testing.T) {
+				err := validateTokenStreamSourceOrder(tt.tokens)
+				if tt.wantMessage == "" {
+					if err != nil {
+						t.Fatalf("validateTokenStreamSourceOrder() error = %v, want success", err)
+					}
+					return
+				}
+				syntaxErr, ok := err.(*SyntaxError)
+				if !ok {
+					t.Fatalf("validateTokenStreamSourceOrder() error = %T (%v), want *SyntaxError", err, err)
+				}
+				if !strings.Contains(syntaxErr.Message, tt.wantMessage) {
+					t.Errorf("SyntaxError message = %q, want substring %q", syntaxErr.Message, tt.wantMessage)
+				}
+				if syntaxErr.Position != tt.wantPosition {
+					t.Errorf("SyntaxError position = %+v, want %+v", syntaxErr.Position, tt.wantPosition)
+				}
+			})
+		}
+	})
+
 	t.Run("token kind", func(t *testing.T) {
 		if err := validateTokenKind(lexer.Token{Kind: lexer.Mark}); err != nil {
 			t.Fatalf("declared maximum token kind rejected: %v", err)
