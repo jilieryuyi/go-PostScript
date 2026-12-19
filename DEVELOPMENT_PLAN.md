@@ -5209,3 +5209,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Parser nil-receiver regression remains grouped in `parser/parser_test.go`; Lexer/Parser test organization is unchanged.
 - [ ] Inspect test/race/fuzz/vet/coverage output after a runner starts; continue from reproducible failures or uncovered statements.
 - Decision: no speculative source change; current blocker is runner execution evidence, not a confirmed code defect.
+
+## Increment 1172 — Go CI runner backlog follow-up
+- [x] Archived the increment plan: `docs/plans/2026-12-20-go-ci-runner-backlog-increment-1172.md`.
+- [x] Rechecked latest main HEAD `50ad2f6b51c412ae5db55fcadb30ae017c627c85`: no push-triggered workflow run or combined status checks.
+- [x] Go CI `50544920179` still has zero jobs/artifacts and no inspectable logs.
+- [x] Preserved Parser/Lexer code and module-level test grouping; no reproducible defect/profile supports a safe code change.
+- [ ] Obtain real runner output and complete focused/full tests, race, fuzz, vet, formatting, and both 100.0% coverage gates.
+- Decision: runner execution remains pending; no speculative edits or unsupported pass claims.
