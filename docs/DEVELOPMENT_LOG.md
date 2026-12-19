@@ -6811,3 +6811,10 @@ Runtime validation has not been executed: gofmt, focused fuzzing, `go test ./...
 Added `FuzzBOSStringAreaReferenceBoundaries` to the existing Lexer test file. The target constructs BOS string/name records with arbitrary offsets and lengths, bounded source data, and seed cases for shared identical ranges, partial overlap, exact-end and out-of-range references, empty strings, unaligned offsets, and record-area overlap. Successful decodes must reproduce the exact referenced source slices. Zero-length name encodings are treated as reserved and the generator uses an empty string record for zero-length coverage. No production code or new test file was added.
 
 Runtime validation has not been executed: gofmt, focused fuzzing, `go test ./...`, race, vet, and independent Lexer/Parser coverage remain pending. The push workflow lookup for implementation commit `9bba12b5283dc9ad5cf70e770ce17c400370d59a` returned no runs. No passing result or coverage percentage is claimed.
+
+ 
+## 2026-12-19 — Increment 839: BOS array graph and cyclic-reference fuzzing
+
+Added `FuzzBOSArrayReferenceGraphBoundaries` to the existing Lexer test file. It builds bounded BOS payloads with three array records and one scalar record, exercising self-reference, mutual cycles, nested/shared subranges, empty arrays, last-record references, unaligned offsets, and out-of-range ranges. All four BOS token types are covered with matching byte-order metadata. Successful decodes must preserve flat `BinaryArrayReference` values and exact in-range offsets/lengths. No production code or new test file was added.
+
+Runtime validation has not been executed: gofmt, focused fuzzing, `go test ./...`, race, vet, and independent Lexer/Parser coverage remain pending. The push workflow lookup for implementation commit `1ebdea893ca385d5d6a4a7645f48c0d0b7142e83` returned no runs. No passing result or coverage percentage is claimed.
