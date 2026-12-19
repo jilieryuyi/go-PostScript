@@ -7298,3 +7298,10 @@ Local Go formatting and test execution remain unavailable through this connectio
 Renamed the decoded BOS payload type to `BinaryObjectSequenceData`, keeping the public `BinaryObjectSequence` token kind unchanged. Corrected the malformed tab/form-feed rune literals and expected hex-string byte in the lexer whitespace test. CI logs then revealed more pre-existing compile blockers: missing commas in parser composite literals, invalid constant conversions from negative values to unsigned integer types, two references to nonexistent `Token.Type`, and a duplicate test function name. Follow-up commits corrected those issues. Existing lexer/parser test files were reused; no new test file was added.
 
 Go CI #2835 and Runner Diagnostic #2453 reported the initial compile blockers and 0.0% coverage because packages did not build. A newer Go CI #2840 still fails its formatting check and skips the baseline test step. Runner Diagnostic #2454 was in progress at the last poll. The formatting check's file list and final Runner outcome remain to be retrieved. Local tests were not executed because a GitHub checkout could not be obtained in the local environment; no pass or coverage claim is made.
+
+
+## 2026-12-19 — Increment 935: VM rejected-tick budget invariance
+
+Archived the Increment 935 plan before implementation. Added `TestExecutionContextRejectedTicksPreserveBudgetAccounting` to the existing `vm/vm_test.go`. The table-driven cases cover both a zero-budget context and a context whose single budget unit has already been consumed. Each case performs three additional Tick calls and checks that every call returns `ErrExecutionLimit` without changing the Steps or RemainingBudget counters. This protects the accounting invariant under repeated rejected work. No production code changed and no additional test file was created.
+
+The test source was committed as `28646062b24e9713914f28b1cc4b0d69669358fc`. Local Go formatting and test commands remain unexecuted through this connection; no passing-test or coverage claim is made. CI status remains pending. CI failures do not block the next planned increment.
