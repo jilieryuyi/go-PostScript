@@ -4648,7 +4648,9 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] 断言错误类型、恢复值、缓存错误身份、Resolver 调用次数及 Parser 游标/深度回滚。
 - [ ] 等待 Go CI 与 Runner Diagnostic 的实际执行日志；未执行不标记通过。
 - 测试提交：`96c45aaecdc66deb21335b7f0c043e1944923fea`。
+- 测试提交：`2be31f4c7724c732a9c41c07b4102b71292438a4`。
 - 无生产代码改动；不新增测试文件。
+- [ ] 等待实际 Go 测试执行日志；当前不标记通过。
 - [ ] 尚无实际 Go 测试执行日志；不标记通过。
 
 
@@ -4677,11 +4679,11 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [ ] 等待 Runner 实际启动；focused/full tests、race、fuzz、100% coverage、vet 均尚无执行证据，不标记通过。
 
 ## Increment 1101 — 混合 ASCII/BOS Resolver panic 回滚
-- **状态：计划已归档；回归测试待实现**
+- **状态：回归测试已提交；CI 执行待 Runner**
 - [x] 检查 Parser 顶层物化顺序及已有 ASCII/BOS Resolver panic 测试。
 - [x] 确认“先解析顶层 ASCII 名称、再在 BOS 根节点 Resolver panic”是独立组合路径。
 - [x] 增量计划先行归档：`docs/plans/2026-12-20-parser-mixed-ascii-bos-resolver-panic-increment-1101.md`。
-- [ ] 在现有 `parser/parser_test.go` 增加混合顶层路径回归测试。
-- [ ] 验证回调顺序、nil Program、原始 panic 值、游标/深度、缓存错误及重复调用无副作用。
+- [x] 在现有 `parser/parser_test.go` 增加混合顶层路径回归测试。
+- [x] 验证回调顺序、nil Program、原始 panic 值、游标/深度、缓存错误及重复调用无副作用。
 - [ ] 跟踪 CI 实际日志；无执行证据不标记通过。
 - 无生产代码改动；不新增测试文件。
