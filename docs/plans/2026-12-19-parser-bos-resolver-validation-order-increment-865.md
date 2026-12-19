@@ -2,17 +2,17 @@
 
 Date: 2026-12-19  
 Branch: `main`  
-Status: **Plan archived; implementation in progress**
+Status: **Implementation complete; runtime validation pending**
 
 ## Goal
 Avoid invoking externally supplied system-name resolvers for malformed Type 3/6 BOS records. Resolver callbacks must run only after the record's structural metadata and payload shape have passed validation.
 
 ## Plan
 - [x] Archive this plan before implementation.
-- [ ] Move Parser-side Type 3/6 resolver invocation after record metadata/payload validation.
-- [ ] Preserve callback ordering for valid expanded occurrences and shared Type 9 references.
-- [ ] Add a regression to existing `parser/parser_test.go` proving malformed Type 3/6 metadata does not invoke the resolver.
-- [ ] Cover both Type 3 and Type 6 malformed metadata in the same test.
+- [x] Move Parser-side Type 3/6 resolver invocation after record metadata/payload validation.
+- [x] Preserve callback ordering for valid expanded occurrences and shared Type 9 references.
+- [x] Add a regression to existing `parser/parser_test.go` proving malformed Type 3/6 metadata does not invoke the resolver.
+- [x] Cover both Type 3 and Type 6 malformed metadata in the same test.
 - [ ] Update cumulative development plan, status, and log.
 - [ ] Check CI workflow runs; report that runtime tests remain unexecuted if no execution environment is available.
 
