@@ -4012,7 +4012,7 @@ func TestLexASCII85RejectsOutOfRangeDigitsAndOverflowingTuples(t *testing.T) {
 		"<~!!!!!y~>",
 		"<~!~x>",
 		"<~uuuuu~>",
-		" <~uu~>", // Padding this partial tuple exceeds the unsigned 32-bit range.
+		"<~uu~>", // Padding this partial tuple exceeds the unsigned 32-bit range.
 	} {
 		t.Run(source, func(t *testing.T) {
 			_, err := New([]byte(source)).All()
