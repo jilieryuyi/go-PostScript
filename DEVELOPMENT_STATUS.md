@@ -3842,6 +3842,6 @@ CI for test commit `5ec66ba5710c781af49ed8bcaf26445eeb6477ec`: Go CI #3089 (`505
 - [x] Caller-directed skip and subsequent valid composite parsing remain in the existing sequence.
 - [x] No new test file or production change.
 - [ ] gofmt and executable tests remain unexecuted; no pass is claimed.
-- [ ] Initial CI lookup for `f51f6596884b0f02f5a4f05c5b091fe242e3e23c` returned no workflow runs; combined status empty.
+CI for test commit `f51f6596884b0f02f5a4f05c5b091fe242e3e23c`: Go CI #3090 (`50513231058`) is pending; Runner Diagnostic #2704 (`50513230849`) is queued. Combined status has no entries. Previous Go CI #3089 had zero jobs. No executable test output is available; no pass is claimed.
 - Plan: `docs/plans/2026-12-20-parser-retry-recovery-increment-1024.md`.
 - Test commit: `f51f6596884b0f02f5a4f05c5b091fe242e3e23c`.
