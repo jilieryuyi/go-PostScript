@@ -2362,7 +2362,7 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Added coverage in existing `parser/parser_test.go`; no new test file.
 - [x] Valid finite values (zero, MaxFloat64, and signed smallest subnormal) remain accepted across all three input paths.
 - [ ] gofmt, focused/full tests, race, vet, and coverage not executed in this GitHub-only session; no pass claimed.
-- [ ] CI status pending.
+- [x] CI checked: Go CI #2653 and Runner Diagnostic #2267 failed; empty step lists and `BlobNotFound` logs.
 - Implementation complete; runtime validation pending.
 
 - [x] CI checked for implementation test commit `306c4de`; Go CI #2653 and Runner Diagnostic #2267 failed with empty step lists; logs unavailable (`BlobNotFound`). Root cause unavailable.
