@@ -4796,3 +4796,16 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 - Follow-up correction: commit `bd83c77d0853c18a7e3d9f796a56b57587e5e149` uses reflected slice data pointers for recursive `[]any` identity assertions, avoiding interface comparison of non-comparable slice values.
 - CI snapshot for the corrected test commit: Go CI run `50536419423` is pending with zero jobs reported; Runner Diagnostic run `50536419464` is queued with its single job not yet started. No test result or pass is available.
+
+
+## Increment 1135 — Transitive overlapping byte-slice snapshot views
+- **状态：回归测试已提交；执行验证与 CI 待完成**
+- [x] 先归档增量计划：`docs/plans/2026-12-20-parser-byte-slice-transitive-overlap-increment-1135.md`。
+- [x] 在现有 `parser/parser_test.go` 增加 `TestNewPreservesTransitiveOverlappingByteViewsAcrossTokenAndBOSRoots`，未新增测试文件。
+- [x] 构造 A 与 B 重叠、B 与 C 重叠、A 与 C 不直接重叠的三段 `[]byte` 视图。
+- [x] 让三段视图经独立 Token 和嵌套 BOS payload 进入同一快照发现过程。
+- [x] 验证 len/cap、完整容量数据、跨视图共享 backing、调用方隔离及快照写入传播边界。
+- [x] 未发现需要生产代码变更的证据；本增量只增加回归测试。
+- [ ] gofmt、定向 Parser 测试和 `go test ./...` 尚未取得执行结果，不标记通过。
+- [ ] 检查新提交 Go CI 与 Runner Diagnostic 日志。
+- 测试提交：`bf17b3f5e298a4e7e56bb3aa1dd0e4fa59d99f99`；断言修订：`46b8cc90993fa02ac02cd54f11c86600a4228a98`。
