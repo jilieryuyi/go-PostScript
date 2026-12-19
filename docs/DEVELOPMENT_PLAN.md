@@ -5132,3 +5132,11 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Local `gofmt`, `go test ./lexer`, and `go test ./...` were not executed; no pass is claimed.
 - CI lookup for test commit `ed2cc3d9754c0eb4a0121d4c45ea4b16f2525215` returned no workflow runs; no pass is claimed and this does not block further development.
 - Plan: `docs/plans/2026-12-19-bos-character-data-intervals-increment-631.md`; test commit `ed2cc3d9754c0eb4a0121d4c45ea4b16f2525215`.
+
+### 2026-12-19 — Increment 632: BOS character-data integer extremes
+- [x] Added uint16 maximum Name/String length rejection cases and uint32 maximum offset / offset-plus-length overflow-shaped cases.
+- [x] Added valid exact-end and final-byte range cases.
+- [x] Verified equivalent boundary payloads under ordinary and extended BOS headers for all four encodings.
+- [ ] Local `gofmt`, `go test ./lexer`, and `go test ./...` were not executed; no pass is claimed.
+- CI Go run `50438675231` failed; the job reported `steps=[]`, so tests did not run and the cause is unknown. Runner Diagnostic `50438675251` was queued when checked. CI does not block development.
+- Plan: `docs/plans/2026-12-19-bos-character-data-extremes-increment-632.md`; test commit `355185c00e84ae3a8c433ab1fd9e2fe986fa8581`.
