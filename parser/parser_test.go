@@ -2875,6 +2875,10 @@ func FuzzParserArbitraryTokenStreams(f *testing.F) {
 					t.Fatalf("AST composite depth %d exceeds configured parser limit %d", compositeDepth, limit)
 				}
 			}
+			if node.Token.Start.Offset > node.Token.End.Offset {
+				t.Fatalf("AST node has inverted source span: start=%+v end=%+v", node.Token.Start, node.Token.End)
+			}
+			wantExecutable := false
 			switch node.Kind {
 			case AtomNode:
 				if len(node.Children) != 0 {
@@ -2887,9 +2891,25 @@ func FuzzParserArbitraryTokenStreams(f *testing.F) {
 				default:
 					t.Fatalf("atom node has non-atom token kind %v", node.Token.Kind)
 				}
+				wantExecutable = node.Token.Kind == lexer.Name
+				if node.Token.Kind == lexer.EncodedName {
+					encoded, ok := node.Token.Value.(lexer.EncodedSystemName)
+					if !ok {
+						t.Fatalf("encoded-name node has payload %T, want lexer.EncodedSystemName", node.Token.Value)
+					}
+					wantExecutable = !encoded.Literal
+				}
 			case ArrayNode:
 				switch node.Token.Kind {
-				case lexer.ArrayStart, lexer.BinaryObjectSequence, lexer.HomogeneousNumberArray:
+				case lexer.ArrayStart:
+					// ASCII bracket arrays and generated BOS array references are literal.
+					if _, isBOSReference := node.Token.Value.(lexer.BinaryArrayReference); isBOSReference {
+						wantExecutable = false
+					}
+				case lexer.BinaryObjectSequence:
+					wantExecutable = true
+				case lexer.HomogeneousNumberArray:
+					wantExecutable = false
 				default:
 					t.Fatalf("array node has invalid opening token kind %v", node.Token.Kind)
 				}
@@ -2897,12 +2917,16 @@ func FuzzParserArbitraryTokenStreams(f *testing.F) {
 				if node.Token.Kind != lexer.ProcedureStart {
 					t.Fatalf("procedure node has opening token kind %v", node.Token.Kind)
 				}
+				wantExecutable = true
 			case DictionaryNode:
 				if node.Token.Kind != lexer.DictionaryStart {
 					t.Fatalf("dictionary node has opening token kind %v", node.Token.Kind)
 				}
 			default:
 				t.Fatalf("unknown AST node kind %d", node.Kind)
+			}
+			if node.Executable != wantExecutable {
+				t.Fatalf("node kind/token %d/%v Executable = %t, want %t", node.Kind, node.Token.Kind, node.Executable, wantExecutable)
 			}
 			for _, child := range node.Children {
 				validate(child, compositeDepth)
