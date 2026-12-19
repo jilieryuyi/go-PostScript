@@ -21,8 +21,8 @@ Runner Diagnostic #2525 for the EOF follow-up:
 ## Checklist
 
 - [x] Archive this plan before implementation.
-- [ ] Correct the mismatched-closer fixture's source spans.
-- [ ] Correct the missing-EOF expected diagnostic and cursor.
+- [x] Changed dictionary-root fixture construction to append the literal name and integer sequentially, avoiding duplicate source positions and reaching the mismatched-closer branch.
+- [x] Changed the deliberately missing-EOF case to expect prevalidation's missing-EOF diagnostic at the final token End with cursor zero.
 - [ ] Update plan/status/log and inspect fresh CI.
 
 ## Acceptance
