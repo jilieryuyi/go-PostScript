@@ -353,6 +353,15 @@ func NewStandardOperatorRegistryWithError() (*OperatorRegistry, error) {
 	if err := registry.Register("exp", operatorExp); err != nil {
 		return nil, fmt.Errorf("vm: register standard operator: %w", err)
 	}
+	if err := registry.Register("rand", operatorRand); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("srand", operatorSRand); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("rrand", operatorRRand); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
 	if err := registry.Register("type", operatorType); err != nil {
 		return nil, fmt.Errorf("vm: register standard operator: %w", err)
 	}
@@ -3007,6 +3016,59 @@ func binaryNumericMathOperator(c *ExecutionContext, operator string) error {
 
 func operatorAtan(c *ExecutionContext) error { return binaryNumericMathOperator(c, "atan") }
 func operatorExp(c *ExecutionContext) error  { return binaryNumericMathOperator(c, "exp") }
+
+const randomStateMask uint64 = 1<<31 - 1
+
+// operatorRand advances the execution-context-local 31-bit linear congruential
+// generator and pushes the new state. A failed push never advances the state.
+func operatorRand(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: rand requires an available execution context and operand stack")
+	}
+	if c.OperandStack.Len() >= c.OperandStack.Limit() {
+		return ErrStackOverflow
+	}
+	next := uint32((1103515245*uint64(c.randomState) + 12345) & randomStateMask)
+	if err := c.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(next)}); err != nil {
+		return err
+	}
+	c.randomState = next
+	return nil
+}
+
+// operatorSRand sets the context-local random generator seed. The seed is
+// normalized into the unsigned 31-bit range before it is committed.
+func operatorSRand(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: srand requires an available execution context and operand stack")
+	}
+	seedObject, err := c.OperandStack.Peek(0)
+	if err != nil {
+		return err
+	}
+	seed, err := integerOperand(seedObject, "srand")
+	if err != nil {
+		return err
+	}
+	normalized := seed % int64(randomStateMask+1)
+	if normalized < 0 {
+		normalized += int64(randomStateMask + 1)
+	}
+	if _, err := c.OperandStack.Pop(); err != nil {
+		return err
+	}
+	c.randomState = uint32(normalized)
+	return nil
+}
+
+// operatorRRand pushes the current context-local random generator state
+// without advancing it.
+func operatorRRand(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: rrand requires an available execution context and operand stack")
+	}
+	return c.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(c.randomState)})
+}
 
 // integerDivisionOperator implements PostScript integer quotient and remainder.
 // Operands are inspected and validated before either is consumed.
