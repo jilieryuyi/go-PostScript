@@ -6147,3 +6147,13 @@
 - Test commits: `456a19d4dc3ffb07480695eda3eaa31c8ca0555c`, `b7d111a6cc73c650d158c4bddc8ec2934e701ec4`.
 
 - Increment 676 CI for test commit `b7d111a6cc73c650d158c4bddc8ec2934e701ec4`: Runner Diagnostic run 50445772630 and Go CI run 50445772727 failed with empty job step lists; cause unconfirmed. Local formatting/tests/fuzz/race/coverage remain unexecuted.
+
+
+## 2026-12-19 — Shared malformed BOS leaf error-path isolation fuzz increment 677
+- [x] Added bounded `FuzzBinaryObjectNodeSharedMalformedLeafIsolation` in `parser/parser_test.go`.
+- [x] Varies malformed payload text, valid sibling scalar value, source positions, and traversal across two roots converging on one malformed leaf.
+- [x] Checks identical error message/position, path mark restoration, no leaked recursion marks, successful independent-root parsing, and deterministic retry failure.
+- [x] No production changes and no additional test files.
+- [ ] Local gofmt, `go test ./parser`, `go test ./...`, active fuzzing, race testing, and coverage have not been executed; no pass or coverage result is claimed.
+- Plan: `docs/plans/2026-12-19-shared-malformed-bos-leaf-fuzz-increment-677.md`.
+- Test commit: `7ef893904a3e9570100ec47fa1b441a31d689c62`.
