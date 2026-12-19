@@ -12,8 +12,8 @@ Exercise the configured Parser nesting limit across mixed Array, Procedure, and 
 
 ## Checklist
 - [x] Inspect existing nesting-limit, mixed-composite failure, and rollback tests.
-- [ ] Add mixed-kind depth-limit boundary cases to `parser/parser_test.go`.
-- [ ] Review token indices and expected depth transitions for each fixture.
+- [x] Add `TestParseMixedCompositeNestingLimitReportsDeepestOpeningAndRollsBack` to `parser/parser_test.go`.
+- [x] Review token indices and expected depth transitions for each fixture; three permutations exercise each composite kind at the over-limit nesting level.
 - [ ] Update `docs/DEVELOPMENT_PLAN.md`, this plan, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
 - [ ] Check CI metadata and record results without blocking development.
 - [ ] Run gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage when a Go runtime is available.
