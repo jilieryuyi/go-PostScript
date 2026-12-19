@@ -744,3 +744,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] CI checked for test commit `a384777df7e645cc3d4d1a028ebe5e8e88315098`: Go CI run `50433196516` failed and Runner Diagnostic run `50433196560` failed. Both jobs expose `steps=null` and `logs_url=null`; the failure root cause cannot be determined from available job metadata. CI failure is recorded and does not block the next independent increment.
 - Plan archive: `docs/plans/2026-12-19-vm-stopped-budget-exhaustion-increment-598.md`.
 - Test commit: `a384777df7e645cc3d4d1a028ebe5e8e88315098`.
+
+
+## Increment 599 — mixed Repeat/Stopped/Loop exhaustion cleanup
+- [x] Added `TestMixedRepeatStoppedLoopBudgetExhaustionClearsAllScopes` to existing `vm/vm_test.go`; no extra test file.
+- [x] Nested three distinct control scopes: outer Repeat, middle Stopped, inner Loop.
+- [x] Budget 13 is intended to allow exactly one inner body side effect and exhaust at the Loop continuation marker.
+- [x] Assertions cover exact budget, accumulator, absence of Stopped boolean, clearing of all pending markers/backing references, caller stack restoration, and exhausted-context reuse.
+- [ ] Local `gofmt`, `go test ./vm`, and `go test ./...` have not been executed through this GitHub connection; no test pass is claimed.
+- [ ] CI status pending verification.
+- Plan archive: `docs/plans/2026-12-19-vm-mixed-repeat-stopped-loop-exhaustion-increment-599.md`.
+- Test commit: `7b790541f433424a8853a5a64750a7fcc1360024`.
