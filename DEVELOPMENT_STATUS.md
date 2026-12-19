@@ -2626,3 +2626,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Runtime formatting, focused/full tests, race, vet, and coverage are not executed/unverified; no pass claimed.
 - CI status pending; CI failure does not block independent development.
 - Status: implementation complete; runtime validation pending.
+
+
+## 2026-12-19 — Increment 849: BOS and ASCII top-level root interleaving
+- [x] Plan archived before implementation: `docs/plans/2026-12-19-parser-bos-ascii-root-order-increment-849.md`.
+- [x] Added one source-level integration test to existing `parser/parser_test.go`; tests remain grouped by module.
+- [x] Covers ASCII/BOS/ASCII root order, BOS source anchoring, and exact post-BOS token byte/line/column span.
+- [ ] Runtime formatting, focused/full tests, race, vet, and coverage are not executed/unverified; no pass claimed.
+- CI status pending; CI failure does not block independent development.
+- Status: implementation complete; runtime validation pending.
