@@ -4195,3 +4195,10 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] Verified in the test contract that the final permitted object is retained, the step counter reaches max uint64, and a subsequent Execute must return ErrExecutionLimit without changing operands or wrapping the counter.
 - [ ] gofmt, focused/full Go tests, race, vet, and coverage remain pending execution; no pass is claimed.
 - [ ] CI job allocation and logs remain to be checked for test commit `caaf11f73e02143b177ec3181028ef5279899d6b`.
+
+
+## Increment 1060 — ResolverPanicError nil-receiver coverage
+- [x] Archived plan: `docs/plans/2026-12-20-parser-resolver-panic-nil-receiver-coverage-increment-1060.md`.
+- [x] CI coverage artifact for Go CI #3155 showed Lexer 716/716 (100%) and Parser 673/674 (99.8516%); the only uncovered statement was the nil-receiver branch of `(*ResolverPanicError).Error()`.
+- [x] Added `TestResolverPanicErrorNilReceiver` beside existing ResolverPanicError formatting tests in `parser/parser_test.go`; asserts the exact stable nil-receiver diagnostic.
+- [ ] Re-run CI to verify 100% Parser coverage and investigate formatting/race failures; no local Go execution is available in this environment.
