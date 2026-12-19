@@ -6071,3 +6071,18 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] At workflow lookup, no push workflow runs were associated with test commit `eb5ba17c1945e471c72203be643c643a450d82ce`; no CI result is available yet.
 - Plan: `docs/plans/2026-12-19-parser-bos-nested-cycles-mixed-resolver-depth-increment-920.md`.
 - Test commit: `eb5ba17c1945e471c72203be643c643a450d82ce`.
+
+
+### Increment 921 — BOS cycle-closure preflight budget
+
+- [x] Archived `docs/plans/2026-12-19-parser-bos-cycle-closure-preflight-budget-increment-921.md` before implementation.
+- [x] Added `TestParseBinaryObjectSequenceCycleClosuresConsumeSharedPreflightBudget` to existing `parser/parser_test.go`.
+- [x] Two roots share a compact, repeatedly expanded DAG with a terminal self-cycle and a resolver-backed Type 3 name.
+- [x] Asserted aggregate all-roots preflight exceeds the materialization node budget, counting cycle-closing nodes and repeated shared-path expansions.
+- [x] Asserted no Resolver callback occurs before every root passes preflight.
+- [x] Asserted nil Program, parser state pos 0/depth 0, and cached error on repeated Parse.
+- [x] No production code change and no additional test file.
+- [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage percentage is claimed.
+- [x] Go CI run #2812 and Runner Diagnostic run #2426 failed; their jobs returned `steps=null` and no logs URL. Root cause is unknown.
+- Plan: `docs/plans/2026-12-19-parser-bos-cycle-closure-preflight-budget-increment-921.md`.
+- Test commit: `53ceac6e7a39a8c109a2bd9fd0d1203b802cef4b`.
