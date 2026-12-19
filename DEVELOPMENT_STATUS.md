@@ -4589,3 +4589,14 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - Go CI #3198（run 50528289445）已因后续 push 被取消；Go CI #3199（run 50528308164）pending，尚无 jobs。
 - Runner Diagnostic #2813（run 50528308133）queued，暂无日志。
 - [ ] 尚未取得实际测试执行日志，不标记通过。
+
+
+## Increment 1094 — mutual BOS cycle depth-counter overflow
+- **状态：回归测试已提交；等待 CI 执行**
+- [x] 新增 TestBinaryObjectNodeMutualCycleClosureCannotBypassDepthOverflow，覆盖 A -> B -> A 在 math.MaxInt 深度边界上的闭环引用。
+- [x] 验证深度溢出优先于循环路径短路，错误位置正确，节点预算回滚，递归路径标记完整清理。
+- [x] 测试位于 parser/parser_test.go；无新增测试文件、无生产代码改动。
+- [x] 增量计划：docs/plans/2026-12-20-parser-bos-mutual-cycle-depth-overflow-increment-1094.md。
+- 测试提交：8c83f99d509627245195b86c9d1b3dbd11f00e2a。
+- CI 尚未返回该提交的 workflow runs；Runner Diagnostic #2813（run 50528308133）仍 queued，暂无日志。
+- [ ] 尚无实际测试执行日志，不标记通过。
