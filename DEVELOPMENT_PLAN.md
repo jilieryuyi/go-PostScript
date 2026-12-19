@@ -554,3 +554,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, go test ./vm, go test ./..., and go test -race ./vm; not executed through the current GitHub connection.
 - [x] Record CI outcome: Go CI `50428969256` and Runner Diagnostic `50428969243` failed; both job records expose `steps=null` and `logs_url=null`, so no test output or actionable root cause is available..
 - Plan archive: `docs/plans/2026-12-19-vm-operator-registry-concurrency-increment-570.md`.
+
+### 2026-12-19 — Increment 571: interpreter and registry lifecycle
+- [x] Audit Interpreter's retained OperatorRegistry pointer and live executable-name fallback lookup.
+- [x] Test operators registered after systemdict initialization remain executable through the live registry, despite not appearing in the dictionary snapshot.
+- [x] Test registration concurrent with execution becomes visible to a later name in the same program.
+- [x] Test duplicate, empty-name, and nil-implementation registration failures preserve existing registry state.
+- [x] Keep tests grouped in `vm/vm_test.go`.
+- [ ] Run gofmt, go test ./vm, go test ./..., and go test -race ./vm; not executed through the current GitHub connection.
+- [ ] Record CI outcome.
+- Plan archive: `docs/plans/2026-12-19-vm-interpreter-registry-lifecycle-increment-571.md`.
