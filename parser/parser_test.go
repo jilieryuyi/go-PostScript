@@ -35026,6 +35026,7 @@ func TestParseFailureAfterSuccessfulRootsPreservesFailedCompositeBoundary(t *tes
 		closer        lexer.Kind
 		wantMessage   string
 		failedRootKind lexer.Kind
+		failedRootText string
 	}{
 		{
 			name:           "procedure nested in array",
@@ -35033,6 +35034,7 @@ func TestParseFailureAfterSuccessfulRootsPreservesFailedCompositeBoundary(t *tes
 			closer:         lexer.ArrayEnd,
 			wantMessage:    "mismatched closing delimiter ]",
 			failedRootKind: lexer.ArrayStart,
+			failedRootText: "[1",
 		},
 		{
 			name:           "procedure nested in dictionary",
@@ -35040,6 +35042,7 @@ func TestParseFailureAfterSuccessfulRootsPreservesFailedCompositeBoundary(t *tes
 			closer:         lexer.DictionaryEnd,
 			wantMessage:    "mismatched closing delimiter >>",
 			failedRootKind: lexer.DictionaryStart,
+			failedRootText: "<<",
 		},
 	}
 
@@ -35052,21 +35055,13 @@ func TestParseFailureAfterSuccessfulRootsPreservesFailedCompositeBoundary(t *tes
 
 			failedRootIndex := -1
 			offendingIndex := -1
+			rootOffset := strings.Index(tt.source, tt.failedRootText)
 			for i, token := range tokens {
-				if failedRootIndex < 0 && token.Kind == tt.failedRootKind {
-					// The first matching root is after the two valid prefix roots.
-					seenRoots := 0
-					for j := 0; j < i; j++ {
-						if tokens[j].Kind == lexer.Integer || tokens[j].Kind == lexer.ArrayStart ||
-							tokens[j].Kind == lexer.ProcedureStart || tokens[j].Kind == lexer.DictionaryStart {
-							seenRoots++
-						}
-					}
-					if seenRoots >= 2 {
-						failedRootIndex = i
-					}
+				if failedRootIndex < 0 && token.Kind == tt.failedRootKind && token.Start.Offset == rootOffset {
+					failedRootIndex = i
+					continue
 				}
-				if offendingIndex < 0 && token.Kind == tt.closer {
+				if failedRootIndex >= 0 && i > failedRootIndex && offendingIndex < 0 && token.Kind == tt.closer {
 					offendingIndex = i
 				}
 			}
