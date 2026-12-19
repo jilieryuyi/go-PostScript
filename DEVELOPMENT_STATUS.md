@@ -2395,3 +2395,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] gofmt, focused/full tests, race, vet, and coverage not executed; no pass claimed.
 - [ ] CI status pending.
 - Implementation complete; runtime validation pending.
+
+- [x] CI checked for test commit `53e2128`; Go CI #2657 and Runner Diagnostic #2271 failed with empty step lists; logs unavailable (`BlobNotFound`). Root cause unavailable.
