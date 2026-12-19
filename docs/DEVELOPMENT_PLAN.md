@@ -5612,3 +5612,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Asserts successful-prefix consumption, failing-sibling opener rollback, exact over-depth diagnostic, nil partial Program, depth restoration, cached error identity, and successful parsing in a fresh Parser instance.
 - [ ] gofmt, focused fuzz, package/full tests, race, and vet remain unexecuted; no pass is claimed.
 - [ ] CI outcome pending; failures do not block the next increment.
+
+
+### Increment 777 — Nested composite syntax-error rollback fuzzing
+
+- [x] Archived the increment plan before implementation.
+- [x] Added `FuzzParserNestedCompositeErrorRollback` to the existing `parser/parser_test.go`; no new test file.
+- [x] Generates a valid top-level composite prefix followed by mixed nested Array, Procedure, and Dictionary openers and a deliberately mismatched closing delimiter.
+- [x] Varies nesting limit, failure level, composite rotation, and valid operands before the malformed delimiter.
+- [x] Asserts exact mismatch diagnostic, nil partial Program, rollback to the failing top-level opener while preserving the successful prefix, depth restoration, and cached error identity.
+- [ ] gofmt, focused fuzz, package/full tests, race, and vet remain unexecuted; no pass is claimed.
+- [ ] CI outcome pending; failures do not block the next increment.
