@@ -7346,3 +7346,8 @@ CI #2876 exposed an out-of-scope `peekErr` identifier in an execution-stack test
 ## 2026-12-19 — Increments 941–942
 
 CI evidence identified a systemic BOS source-span off-by-one: BOS TotalSize includes its header, while Parser token spans are half-open. Changed validation from TotalSize+1 to TotalSize and updated the existing boundary regression test to reject spans one byte short or long. Also fixed a separate VM test compile error where a single slice element was incorrectly assigned to two variables. CI #2881/#2882 are running or queued; no test pass is claimed.
+
+
+## 2026-12-19 — Increments 943–945
+
+Increment 943 fixed deterministic Parser test-fixture defects: generated EOF tokens now have zero-width spans, mixed composite close tokens have monotonic source offsets, and nine malformed EOF fixture spans no longer mask the intended test failures. Increment 944 corrected all 13 remaining invalid two-value assignments from single slice elements in VM execution-stack tests. Increment 945 fixed four Dictionary.Delete backing-slot assertions to reslice to capacity before inspecting the zeroed slot; no production Dictionary behavior was changed. CI #2884 is running and #2886 is queued. Remaining Parser/BOS and coverage issues remain tracked.
