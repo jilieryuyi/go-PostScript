@@ -294,7 +294,8 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		stepsBefore := context.steps
 		err := operatorRegistry.Execute(name, context)
 		integrityChanged := false
-		if i.Context != context || i.Operators != operatorRegistry || i.ExecutionStack != executionStack {
+		configurationChanged := i.Context != context || i.Operators != operatorRegistry || i.ExecutionStack != executionStack
+		if configurationChanged {
 			integrityChanged = true
 		}
 		if context.budget != executionBudget {
@@ -312,6 +313,9 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		if context.steps > executionBudget {
 			context.steps = executionBudget
 			integrityChanged = true
+		}
+		if configurationChanged {
+			return fmt.Errorf("vm: operator modified interpreter configuration")
 		}
 		if integrityChanged {
 			return fmt.Errorf("vm: operator modified execution budget state")
