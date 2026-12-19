@@ -5403,3 +5403,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run formatting, focused VM tests, and full suite; no local Go checkout/runtime is available through this connection.
 - [x] Inspect CI for code commit `4a93eed24906d1c3ffda014d4d3c8548088745f2`: Go CI Run `50549503993` (#3297) is Pending with zero jobs and no logs; no pass is claimed.
 - Status: test implementation complete; runtime validation pending; CI unconfirmed.
+
+
+### 2026-12-20 — Increment 1193: nested Stopped cleanup preserves the live outer scope
+- [x] Inspect existing nested Repeat/Loop/Stopped integration coverage and identify the missing intermediate-state assertion.
+- [x] Archive `docs/plans/2026-12-20-nested-stopped-cleanup-increment-1193.md` before test changes.
+- [ ] Add an observer inside the outer Stopped body after the inner stop is caught; assert only the outer marker and no discarded inner work remain.
+- [ ] Assert inner true and outer normal-completion false results are preserved in order.
+- [ ] Keep the regression in `vm/vm_test.go`; no new test file.
+- [ ] Run formatting, focused VM tests, and full suite when a Go checkout is available.
+- [ ] Inspect CI run/jobs/logs for the code commit.
+- Status: plan archived; test implementation pending.
