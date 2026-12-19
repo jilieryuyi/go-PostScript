@@ -4189,4 +4189,4 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Add EncodedName-before-unknown-kind regression test proving the Resolver is not called.
 - [x] Assert exact SyntaxError, position, unchanged parser state, and cached error behavior.
 - [x] Keep the test in `parser/parser_test.go`; no new test file or production code change.
-- [ ] Obtain actual Go test/CI execution result.
+- [ ] Obtain actual Go test/CI execution result (Go CI run 50525748219 pending without jobs; diagnostic validation job queued).
