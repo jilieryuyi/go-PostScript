@@ -5140,3 +5140,11 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Local `gofmt`, `go test ./lexer`, and `go test ./...` were not executed; no pass is claimed.
 - CI Go run `50438675231` failed; the job reported `steps=[]`, so tests did not run and the cause is unknown. Runner Diagnostic `50438675251` was queued when checked. CI does not block development.
 - Plan: `docs/plans/2026-12-19-bos-character-data-extremes-increment-632.md`; test commit `355185c00e84ae3a8c433ab1fd9e2fe986fa8581`.
+
+### 2026-12-19 — Increment 633: BOS mixed object graph and character data
+- [x] Added mixed nested array, Name, String, and shared character-data graph coverage for all four BOS encodings.
+- [x] Verified valid unreachable subsidiary records remain represented and invalid unreachable records are rejected.
+- [x] Verified top-level count cannot extend into character-data bytes; array boundary cases remain covered by Increment 630.
+- [ ] Local `gofmt`, `go test ./lexer`, and `go test ./...` were not executed; no pass is claimed.
+- CI lookup for test commit `06664ed2e9751c1f355e2c3841fa43d6c59b2088` returned no workflow runs; no pass is claimed. CI absence does not block development.
+- Plan: `docs/plans/2026-12-19-bos-mixed-object-graph-increment-633.md`; test commit `06664ed2e9751c1f355e2c3841fa43d6c59b2088`.
