@@ -18666,3 +18666,97 @@ func TestStoppedBudgetExhaustionBeforeStopDoesNotEmitResult(t *testing.T) {
 		t.Fatalf("execution cleanup after reuse: private depth %d, caller stack restored %t", got, context.ExecutionStack == callerStack)
 	}
 }
+
+
+func TestMixedRepeatStoppedLoopBudgetExhaustionClearsAllScopes(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 13)
+	if err != nil {
+		t.Fatal(err)
+	}
+	callerStack, err := NewExecutionStack(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sentinel := object.Object{Kind: object.IntegerKind, Value: int64(5990)}
+	if err := callerStack.Push(sentinel); err != nil {
+		t.Fatal(err)
+	}
+	context.ExecutionStack = callerStack
+
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	loopBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.NameKind, Value: "add", Executable: true},
+	}}
+	stoppedBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		loopBody,
+		{Kind: object.NameKind, Value: "loop", Executable: true},
+	}}
+	repeatBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		stoppedBody,
+		{Kind: object.NameKind, Value: "stopped", Executable: true},
+	}}
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(0)},
+		{Kind: object.IntegerKind, Value: int64(2)},
+		repeatBody,
+		{Kind: object.NameKind, Value: "repeat", Executable: true},
+	}}
+	if err := interpreter.Execute(program); !errors.Is(err, ErrExecutionLimit) {
+		t.Fatalf("mixed Repeat/Stopped/Loop execution error = %v, want ErrExecutionLimit", err)
+	}
+
+	// Thirteen steps complete outer Repeat setup, enter Stopped and Loop,
+	// and execute exactly one integer-add body. The next Loop continuation
+	// marker cannot run, so neither the Stopped result nor outer Repeat resumes.
+	if got := context.Steps(); got != 13 {
+		t.Fatalf("steps after mixed-scope exhaustion = %d, want 13", got)
+	}
+	if got := context.RemainingBudget(); got != 0 {
+		t.Fatalf("remaining budget = %d, want 0", got)
+	}
+	if got := context.OperandStack.Len(); got != 1 {
+		t.Fatalf("operand depth after mixed-scope exhaustion = %d, want one accumulator", got)
+	}
+	if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got.Kind != object.IntegerKind || got.Value != int64(1) {
+		t.Fatalf("accumulator after mixed-scope exhaustion = %#v, %v; want exactly one completed iteration (1)", got, peekErr)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack retained %d mixed control-flow entries", got)
+	}
+	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Fatalf("execution backing slot %d retained a Repeat/Stopped/Loop marker or body object: %#v", index, value)
+		}
+	}
+	if context.ExecutionStack != callerStack {
+		t.Fatal("caller execution stack was not restored after mixed-scope exhaustion")
+	}
+	if got := callerStack.Len(); got != 1 {
+		t.Fatalf("caller execution stack depth = %d, want 1", got)
+	}
+	if got, peekErr := callerStack.Peek(0); peekErr != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+		t.Fatalf("caller execution stack sentinel = %#v, %v; want %#v", got, peekErr, sentinel)
+	}
+
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(5991)},
+	}}); !errors.Is(err, ErrExecutionLimit) {
+		t.Fatalf("Execute after mixed-scope budget exhaustion = %v, want ErrExecutionLimit", err)
+	}
+	if got := context.Steps(); got != 13 {
+		t.Fatalf("steps after exhausted-context reuse = %d, want 13", got)
+	}
+	if got := context.OperandStack.Len(); got != 1 {
+		t.Fatalf("operand depth after exhausted-context reuse = %d, want 1", got)
+	}
+	if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got.Kind != object.IntegerKind || got.Value != int64(1) {
+		t.Fatalf("accumulator after exhausted-context reuse = %#v, %v; want 1", got, peekErr)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 || context.ExecutionStack != callerStack {
+		t.Fatalf("execution cleanup after reuse: private depth %d, caller stack restored %t", got, context.ExecutionStack == callerStack)
+	}
+}
