@@ -8190,3 +8190,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Corrected reference-graph tests for BOS wrapper depth, nested empty references, diamond/cyclic branches, and detached shared-sequence snapshots.
 - [x] Added EOF to the shared-sequence Parser test fixture.
 - [ ] Runner Diagnostic #2587 and later current-HEAD runs are queued; fresh test, race, fuzz, coverage, and formatting results are pending.
+
+
+### Increment 975 — BOS resolver preflight isolation
+
+- [x] Added a regression in the existing `parser/parser_test.go` for a valid encoded-name first root followed by an unsupported BOS record.
+- [x] Asserted resolver callbacks remain at zero because the complete declared root set is validated before materialization.
+- [x] Asserted Parser cursor/depth remain unchanged on preflight rejection.
+- [ ] Focused/full Go tests and coverage remain unexecuted; no pass claim.
+- [ ] Current-HEAD Go CI and Runner Diagnostic outcomes pending inspection.
+- Test commit: `2d80c6f39be690297ecb2e2f1570211ec4d1dc41`.
+- Plan: `docs/plans/2026-12-19-parser-bos-resolver-preflight-isolation-increment-975.md`.
