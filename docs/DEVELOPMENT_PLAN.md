@@ -7054,3 +7054,8 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Made Runner Diagnostic opt-in (`workflow_dispatch` only); canonical Go CI remains automatic.
 - [ ] Monitor backlog and validate actual Actions execution after capacity recovers.
 
+## Increment 1168 — Parser SyntaxError nil receiver coverage
+- [x] Used historical coverage evidence to identify the uncovered nil-receiver branch.
+- [x] Added the regression/coverage test in the existing Parser test file.
+- [ ] Validate on current main through completed Actions logs and coverage artifact.
+
