@@ -2234,3 +2234,11 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Added `FuzzParserZeroLengthBOSViewBridgesTransitiveCycle` to existing `parser/parser_test.go`; no new test file.
 - [ ] Runtime validation pending; repository clone unavailable due to github.com DNS resolution failure, so no tests were run.
 - [x] CI checked: Go CI and Runner Diagnostic failed; job steps empty and logs unavailable, root cause unknown.
+
+
+## 2026-12-19 — Increment 798: multiple zero-length BOS views as a transitive overlap chain
+- [x] Plan archived before implementation at `docs/plans/2026-12-19-parser-multiple-zero-length-bos-overlap-chain-increment-798.md`.
+- [ ] Add a bounded fuzz regression to existing `parser/parser_test.go`; no new test file.
+- [ ] Verify all root orders, view len/cap, transitive shared backing, cycle topology, source detachment, and cross-Parser isolation.
+- [ ] Runtime validation pending; no test pass claimed.
+- [ ] CI outcome pending.
