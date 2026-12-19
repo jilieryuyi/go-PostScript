@@ -13,13 +13,17 @@ Exercise three consecutive top-level BOS tokens that reuse the same encoded syst
 - [x] Inspect existing repeated-BOS-token Resolver and later-token panic regressions.
 - [x] Confirm three-token miss-hit-panic rollback is not directly asserted.
 - [x] Archive this plan before changing tests.
-- [ ] Add a grouped regression to parser/parser_test.go.
-- [ ] Assert Resolver call order and same-index reuse, nil partial Program, original panic payload, failing-token cursor, depth cleanup, and cached error identity.
-- [ ] Update DEVELOPMENT_PLAN.md, DEVELOPMENT_STATUS.md, and DEVELOPMENT_LOG.md with completion state and commit IDs.
+- [x] Add a grouped regression to parser/parser_test.go.
+- [x] Assert Resolver call order and same-index reuse, nil partial Program, original panic payload, failing-token cursor, depth cleanup, and cached error identity.
+- [x] Update DEVELOPMENT_PLAN.md, DEVELOPMENT_STATUS.md, and DEVELOPMENT_LOG.md with completion state and commit IDs.
 - [ ] Inspect the new CI runs and logs; do not claim tests passed without execution evidence.
 
 ## Implementation
-Pending.
+- Added `TestParserRepeatedBOSResolverMissHitPanicRollsBackProgram` to the existing `parser/parser_test.go`.
+- Three independent BOS token roots use the same encoded-name index. Resolver outcomes are miss, hit, then panic.
+- Assertions cover exact callback order, original panic payload, nil partial Program, failing-token cursor 2, depth cleanup, cached error identity, and no repeated callbacks.
+- Test commit: `7b9f1f6c48fbcdfe9a3d4e2b4939a9bfbccf4f0b`.
+- No production code changes and no new test file.
 
 ## Validation
 - Branch: main.
