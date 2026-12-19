@@ -6848,3 +6848,19 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Corrected nested BOS AST traversal, shared object-table view semantics, and zero-length slice capacity.
 - [x] Corrected mixed composite/BOS leaf traversal and default depth diagnostic wording.
 - [ ] Mixed-newline position expectations and full suite/race/fuzz/Vet verification remain open.
+
+
+## 2026-12-19 — Increment 1002: Current-HEAD CI triage
+
+- [x] Archive a current-HEAD CI triage plan and identify Go CI #3057 / Runner Diagnostic #2671.
+- [ ] Obtain a completed CI run and fresh diagnostics/coverage before selecting further code changes.
+- [ ] Fix confirmed Parser/Lexer/Object/VM failures and validate the full suite.
+- Plan: `docs/plans/2026-12-19-current-head-ci-triage-increment-1002.md`.
+
+## 2026-12-19 — Increment 1003: Development ledger reconciliation
+
+- [x] Reconcile the Increment 1001 plan and test commit with the actual status ledger.
+- [x] Identify and correct the inaccurate Increment 1002 assertion about the Increment 1001 status entry.
+- [ ] Complete the ledger correction and preserve accurate pending CI state.
+- [ ] Revisit implementation priorities only after fresh CI evidence is available.
+- Plan: `docs/plans/2026-12-19-ledger-reconciliation-increment-1003.md`.
