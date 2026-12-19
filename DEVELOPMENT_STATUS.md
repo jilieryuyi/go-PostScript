@@ -4502,3 +4502,14 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - Runner Diagnostic #2806：https://github.com/jilieryuyi/go-PostScript/actions/runs/50527225192 （queued，Job `Go validation on ubuntu-slim` 尚未分配 Runner）。
 - 之前的 Go CI #3191（生产修复提交触发）已被取消；当前以包含回归测试的 #3192 为准。
 - [ ] 尚未取得实际 Go 测试执行日志；不标记测试通过。
+
+## Increment 1088 — BOS budget exhaustion rollback boundary
+- **状态：回归测试已提交；Go 测试/CI 待 Runner 实际执行**
+- [x] 新增 `TestBinaryObjectMaterializationBudgetExhaustionRollsBackRoot`：将初始节点预算设为 `maxBinaryMaterializedNodes-2`，根数组与第一个子节点消耗剩余额度，第二个子节点触发节点上限错误。
+- [x] 断言预算回滚到精确初始值，调用者路径标记 `{77:true}` 保留。
+- [x] 使用回滚后的预算物化独立有效根节点，验证成功且预算只增加 1。
+- [x] 测试放在 `parser/parser_test.go`，没有新增测试文件；本增量未改生产代码。
+- [x] 增量计划归档：`docs/plans/2026-12-20-parser-bos-budget-exhaustion-rollback-increment-1088.md`。
+- 计划归档提交：`bc92eebf0110909e27a75798bce3369fe38725aa`；计划索引提交：`fb9e265be7dd22754fe39a06e466cb08ea3c9761`。
+- 回归测试提交：`ac141bb4c8834a088201a86f114ca1564b93d897`。
+- [ ] 尚未取得实际 Go 测试执行日志；不标记测试通过。
