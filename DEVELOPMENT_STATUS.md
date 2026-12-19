@@ -3878,3 +3878,13 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - Previous Increment 1026 CI remains Go CI #3092 (`50513541992`) pending with zero jobs and Runner Diagnostic #2706 (`50513542111`) queued with one job and no logs/steps.
 - Plan: `docs/plans/2026-12-20-parser-formfeed-comment-integration-increment-1027.md`.
 - Test commit: `536402e52c253fda527cfc67ca40db0477771693`.
+
+
+## Increment 1028 — Form-feed comments inside composite objects
+- [x] Added a nested Array integration regression to the existing `parser/parser_test.go`: an FF-terminated comment separates integer operands inside the Array, followed by a closing delimiter and another top-level integer.
+- [x] Asserted the exact Lexer token sequence, byte offsets, line/column positions, AST Array child order and values, opening token preservation, and following top-level root.
+- [x] No production change and no new test file.
+- [ ] gofmt, focused/full tests, race, fuzz, Vet, and coverage remain unexecuted; no pass is claimed.
+- CI for test commit `dbd3b99f217e77ad62278f6bd2f3ac9f18d8c16b`: Go CI #3094 (`50514022701`) is pending with zero jobs allocated; Runner Diagnostic #2708 (`50514022669`) is queued with one queued job (`Go validation on ubuntu-slim`) and no logs/steps. Combined status has no entries. No executable test output is available; no pass is claimed.
+- Plan: `docs/plans/2026-12-20-parser-formfeed-composite-increment-1028.md`.
+- Test commit: `dbd3b99f217e77ad62278f6bd2f3ac9f18d8c16b`.
