@@ -23686,3 +23686,61 @@ func TestExecutionContextBudgetUint64MaximumBoundary(t *testing.T) {
 		}
 	}
 }
+
+
+func TestInterpreterExecuteAtUint64BudgetBoundary(t *testing.T) {
+	const maxUint64 = ^uint64(0)
+	context, err := NewExecutionContext(4, 4, maxUint64)
+	if err != nil {
+		t.Fatalf("NewExecutionContext: %v", err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 4)
+	if err != nil {
+		t.Fatalf("NewInterpreter: %v", err)
+	}
+
+	// Seed the counter immediately before exhaustion so the public interpreter
+	// path can be tested without iterating an impractical number of steps.
+	context.steps = maxUint64 - 1
+	finalObject := object.Object{Kind: object.IntegerKind, Value: int64(1059)}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{finalObject}}); err != nil {
+		t.Fatalf("Execute final permitted object: %v", err)
+	}
+	if got := context.Steps(); got != maxUint64 {
+		t.Fatalf("Steps after final permitted object = %d, want %d", got, maxUint64)
+	}
+	if got := context.RemainingBudget(); got != 0 {
+		t.Fatalf("RemainingBudget after final permitted object = %d, want 0", got)
+	}
+	if context.OperandStack.Len() != 1 {
+		t.Fatalf("operand stack depth after final permitted object = %d, want 1", context.OperandStack.Len())
+	}
+	got, err := context.OperandStack.Peek(0)
+	if err != nil || got.Kind != object.IntegerKind || got.Value != int64(1059) {
+		t.Fatalf("final permitted operand = %#v, %v; want integer 1059", got, err)
+	}
+	if interpreter.ExecutionStack.Len() != 0 || context.ExecutionStack != nil {
+		t.Fatalf("execution state after successful Execute: pending=%d contextStack=%p; want empty/nil", interpreter.ExecutionStack.Len(), context.ExecutionStack)
+	}
+
+	rejectedObject := object.Object{Kind: object.IntegerKind, Value: int64(1060)}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{rejectedObject}}); !errors.Is(err, ErrExecutionLimit) {
+		t.Fatalf("Execute after budget exhaustion error = %v, want ErrExecutionLimit", err)
+	}
+	if got := context.Steps(); got != maxUint64 {
+		t.Fatalf("Steps after rejected Execute = %d, want saturated %d", got, maxUint64)
+	}
+	if got := context.RemainingBudget(); got != 0 {
+		t.Fatalf("RemainingBudget after rejected Execute = %d, want 0", got)
+	}
+	if context.OperandStack.Len() != 1 {
+		t.Fatalf("rejected Execute changed operand depth to %d, want 1", context.OperandStack.Len())
+	}
+	got, err = context.OperandStack.Peek(0)
+	if err != nil || got.Kind != object.IntegerKind || got.Value != int64(1059) {
+		t.Fatalf("operand after rejected Execute = %#v, %v; want original integer 1059", got, err)
+	}
+	if interpreter.ExecutionStack.Len() != 0 || context.ExecutionStack != nil {
+		t.Fatalf("execution state after rejected Execute: pending=%d contextStack=%p; want empty/nil", interpreter.ExecutionStack.Len(), context.ExecutionStack)
+	}
+}
