@@ -27593,3 +27593,59 @@ func TestParseMalformedNameEscapePropagatesLexerPosition(t *testing.T) {
 		})
 	}
 }
+
+
+func TestParseDictionaryEscapedNamesInNestedValues(t *testing.T) {
+	source := `<< /A#20B /value /#3C#3C /#23 /nested [ /#2F ] /proc { A#20B } >>`
+	program, err := ParseSource([]byte(source))
+	if err != nil {
+		t.Fatalf("ParseSource() error = %v", err)
+	}
+	if len(program.Nodes) != 1 {
+		t.Fatalf("top-level node count = %d, want 1", len(program.Nodes))
+	}
+	dictionary := program.Nodes[0]
+	if dictionary.Kind != DictionaryNode || len(dictionary.Children) != 8 {
+		t.Fatalf("dictionary = %#v, want four key/value pairs", dictionary)
+	}
+	wantNames := []struct {
+		index int
+		text  string
+		value string
+	}{
+		{index: 0, text: "/A#20B", value: "A B"},
+		{index: 1, text: "/value", value: "value"},
+		{index: 2, text: "/#3C#3C", value: "<<"},
+		{index: 3, text: "/#23", value: "#"},
+		{index: 4, text: "/nested", value: "nested"},
+		{index: 6, text: "/proc", value: "proc"},
+	}
+	for _, expected := range wantNames {
+		node := dictionary.Children[expected.index]
+		if node.Kind != AtomNode || node.Token.Kind != lexer.LiteralName ||
+			node.Token.Text != expected.text || node.Token.Value != expected.value || node.Executable {
+			t.Errorf("dictionary child %d = %#v, want literal name %q decoded as %q",
+				expected.index, node, expected.text, expected.value)
+		}
+	}
+
+	array := dictionary.Children[5]
+	if array.Kind != ArrayNode || len(array.Children) != 1 {
+		t.Fatalf("nested array = %#v, want one child", array)
+	}
+	arrayName := array.Children[0]
+	if arrayName.Token.Kind != lexer.LiteralName || arrayName.Token.Text != "/#2F" ||
+		arrayName.Token.Value != "/" || arrayName.Executable {
+		t.Errorf("nested array name = %#v, want escaped slash literal name", arrayName)
+	}
+
+	procedure := dictionary.Children[7]
+	if procedure.Kind != ProcedureNode || len(procedure.Children) != 1 {
+		t.Fatalf("nested procedure = %#v, want one child", procedure)
+	}
+	executableName := procedure.Children[0]
+	if executableName.Token.Kind != lexer.Name || executableName.Token.Text != "A#20B" ||
+		executableName.Token.Value != "A B" || !executableName.Executable {
+		t.Errorf("nested procedure name = %#v, want executable escaped name", executableName)
+	}
+}
