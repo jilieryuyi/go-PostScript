@@ -7033,3 +7033,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 
 - CI outcome for implementation commit `9aa18908fe370c095ed6e334a0f4796273cd7f30`: Runner Diagnostic failed (run `50459333506`); Go CI failed (run `50459333509`). Both job responses omitted step details/logs, so root cause is not established. Development continues independently.
+
+
+## 2026-12-19 — Increment 775: Deep mixed-composite BOS level and rollback fuzzing
+
+- [x] Added `FuzzParserDeepCompositeBOSLevels` in the existing `parser/parser_test.go`.
+- [x] Generated root BOS plus successive BOS tokens at nested mixed Array, Procedure, and Dictionary levels.
+- [x] Covered deepest BOS acceptance immediately below `maxDepth` and rejection exactly at `maxDepth`.
+- [x] Verified successful stream consumption or exact failing BOS position, nil partial Program, rollback to outermost composite opener, depth restoration, and cached error identity.
+- [x] No production code changes and no new test file.
+- [ ] Local gofmt, focused fuzz, package/full tests, race, and vet not executed; no pass claimed.
+- [ ] CI for final implementation commit `e22f3a1d84baf04821b1eee2c9ad1cda173f8d6a` pending.
+- Plan: `docs/plans/2026-12-19-parser-deep-composite-bos-levels-increment-775.md`.
