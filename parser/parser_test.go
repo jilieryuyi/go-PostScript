@@ -24154,3 +24154,103 @@ func FuzzParseSourceBOSOpaquePayloadLineEndingPositions(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParseSourceAdjacentBinaryTokensPreservePositions verifies that an
+// opaque BOS payload can be followed immediately by another binary token
+// without a textual separator and without corrupting source positions.
+func FuzzParseSourceAdjacentBinaryTokensPreservePositions(f *testing.F) {
+	for _, seed := range [][]byte{
+		{},
+		{'\\r'},
+		{'\\n'},
+		{'\\r', '\\n'},
+		{'x', '\\r'},
+		{'x', '\\r', '\\n'},
+		{'\\r', 'x', '\\n'},
+		{0, 127, 128, 255, '\\r', '\\n'},
+	} {
+		f.Add(seed)
+	}
+
+	f.Fuzz(func(t *testing.T, payload []byte) {
+		if len(payload) > 48 {
+			payload = payload[:48]
+		}
+
+		record := make([]byte, 8)
+		record[0] = 5 // inline literal String
+		binary.BigEndian.PutUint16(record[2:4], uint16(len(payload)))
+		binary.BigEndian.PutUint32(record[4:8], 8)
+
+		totalSize := 4 + len(record) + len(payload)
+		header := []byte{128, 1, 0, 0}
+		binary.BigEndian.PutUint16(header[2:4], uint16(totalSize))
+
+		const prefix = "1 "
+		source := append([]byte(prefix), header...)
+		source = append(source, record...)
+		source = append(source, payload...)
+		firstEnd := len(source)
+
+		// Binary int32 token 132 follows the BOS payload with no separator.
+		source = append(source, 132, 0, 0, 0, 42)
+
+		positionAt := func(offset int) lexer.Position {
+			position := lexer.Position{Line: 1, Column: 1}
+			for i := 0; i < offset; i++ {
+				switch source[i] {
+				case '\\r':
+					if i+1 < offset && source[i+1] == '\\n' {
+						i++
+					}
+					position.Line++
+					position.Column = 1
+				case '\\n':
+					position.Line++
+					position.Column = 1
+				default:
+					position.Column++
+				}
+				position.Offset = i + 1
+			}
+			position.Offset = offset
+			return position
+		}
+
+		program, err := ParseSource(source)
+		if err != nil {
+			t.Fatalf("ParseSource() error for opaque payload %x: %v", payload, err)
+		}
+		if program == nil || len(program.Nodes) != 3 {
+			t.Fatalf("program = %#v, want three roots: integer, BOS array, binary integer", program)
+		}
+		if program.Nodes[0].Kind != AtomNode ||
+			program.Nodes[0].Token.Kind != lexer.Integer ||
+			program.Nodes[0].Token.Value != int64(1) {
+			t.Fatalf("first root = %#v, want integer 1", program.Nodes[0])
+		}
+
+		bos := program.Nodes[1]
+		if bos.Kind != ArrayNode || len(bos.Children) != 1 ||
+			bos.Children[0].Token.Kind != lexer.String ||
+			bos.Children[0].Token.Value != string(payload) {
+			t.Fatalf("BOS root = %#v, want one inline String preserving payload bytes", bos)
+		}
+		if bos.Token.Start != positionAt(len(prefix)) || bos.Token.End != positionAt(firstEnd) {
+			t.Errorf("BOS span = %+v..%+v, want %+v..%+v",
+				bos.Token.Start, bos.Token.End, positionAt(len(prefix)), positionAt(firstEnd))
+		}
+
+		following := program.Nodes[2].Token
+		if following.Kind != lexer.Integer || following.Value != int64(42) {
+			t.Fatalf("adjacent binary token = %#v, want integer 42", following)
+		}
+		if following.Start != positionAt(firstEnd) {
+			t.Errorf("adjacent binary token start = %+v, want %+v", following.Start, positionAt(firstEnd))
+		}
+		if following.End != positionAt(firstEnd+5) {
+			t.Errorf("adjacent binary token end = %+v, want %+v", following.End, positionAt(firstEnd+5))
+		}
+	})
+}
