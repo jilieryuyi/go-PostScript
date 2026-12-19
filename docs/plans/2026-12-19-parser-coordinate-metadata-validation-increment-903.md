@@ -21,7 +21,7 @@ The parser validates byte offsets and byte-span ordering, but does not validate 
 - [x] Token-local and cross-token coordinate progression validated.
 - [x] Byte-offset-only and all-zero synthetic streams remain accepted.
 - [ ] Tests remain grouped in `parser/parser_test.go`.
-- [ ] CI outcome recorded; runtime test status stated accurately.
+- [x] CI outcome recorded: Go CI run `50480498885` and Runner Diagnostic run `50480498872` failed with `steps=null`; no test execution logs were exposed.
 
 ## Completion
 - Production implementation: **completed**.
