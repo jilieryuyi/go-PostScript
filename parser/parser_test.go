@@ -8808,6 +8808,9 @@ func TestParserCurrentAndEndPositionBoundaries(t *testing.T) {
 	if token, ok := (*Parser)(nil).current(); ok || token != (lexer.Token{}) {
 		t.Errorf("nil parser current() = (%#v, %t), want zero token and false", token, ok)
 	}
+	if got := (*Parser)(nil).endPosition(); got != (lexer.Position{}) {
+		t.Errorf("nil parser endPosition() = %+v, want zero position", got)
+	}
 	if got := (&Parser{}).endPosition(); got != (lexer.Position{}) {
 		t.Errorf("empty parser endPosition() = %+v, want zero position", got)
 	}
