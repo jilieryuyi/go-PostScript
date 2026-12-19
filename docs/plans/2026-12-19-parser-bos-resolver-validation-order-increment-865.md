@@ -13,7 +13,7 @@ Avoid invoking externally supplied system-name resolvers for malformed Type 3/6 
 - [x] Preserve callback ordering for valid expanded occurrences and shared Type 9 references.
 - [x] Add a regression to existing `parser/parser_test.go` proving malformed Type 3/6 metadata does not invoke the resolver.
 - [x] Cover both Type 3 and Type 6 malformed metadata in the same test.
-- [ ] Update cumulative development plan, status, and log.
+- [x] Update cumulative development plan, status, and log.
 - [ ] Check CI workflow runs; report that runtime tests remain unexecuted if no execution environment is available.
 
 ## Acceptance
