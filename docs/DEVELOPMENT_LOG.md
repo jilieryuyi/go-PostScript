@@ -7887,3 +7887,8 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 
 - The workflow-file push created Go CI run `50544361661` (pending, zero jobs) and Runner Diagnostic run `50544361663` (queued job `155959082463`, no steps/logs). The new diagnostics are therefore not yet exercised; await runner allocation before assessing artifacts.
 
+## Increment 1166 — Vet artifact ordering correction
+- Reordered `.github/workflows/ci.yml` so the always-run diagnostics upload occurs after `go vet`.
+- Confirmed the upload still contains baseline test, coverage, race, three Fuzz, and Vet logs.
+- No runtime pass is claimed; latest known Go CI and diagnostic runs remain unexecuted.
+
