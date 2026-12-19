@@ -4706,3 +4706,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Record CI outcome.
 - Plan: docs/plans/2026-12-19-interpreter-put-readonly-atomicity-increment-523.md.
 - Source commit: 6e95b92f153664c298e8a33ca59c3947a4578882.
+
+### Increment 524 — ExecuteOnly/NoAccess get and put
+- [x] Inspect VM get/put and composite access enforcement.
+- [x] Add ExecuteOnly and NoAccess regression coverage for array, string, and dictionary get/put.
+- [x] Assert failed operations preserve operand stack length, order, and object references.
+- [x] Keep tests grouped in existing vm/vm_test.go; no new test file or production change.
+- [ ] Run gofmt, go test ./vm, and go test ./...; not executed through the current GitHub connection.
+- [ ] Record CI outcome.
+- Plan: docs/plans/2026-12-19-interpreter-executeonly-noaccess-get-put-increment-524.md.
+- Source commit: 39a8ab0975bf4b9d604833ead4ab5b12cb98bcc1.
