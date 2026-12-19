@@ -32417,3 +32417,80 @@ func TestParseBinaryObjectSequenceNestedSharedCycleMixedResolverDepthPaths(t *te
 		}
 	})
 }
+
+
+func TestParseBinaryObjectSequenceCycleClosuresConsumeSharedPreflightBudget(t *testing.T) {
+	const levels = 17
+	// Two roots share a compact DAG. Every array in a level expands the same
+	// next pair, so each additional level doubles the materialized paths.
+	terminal := 3 + 2*levels
+	objects := make([]lexer.BinaryObject, terminal+2)
+	for root := 0; root < 2; root++ {
+		objects[root] = lexer.BinaryObject{
+			Type: 9, Length: 1,
+			Value: lexer.BinaryArrayReference{Offset: 2, Length: 1},
+		}
+	}
+	objects[2] = lexer.BinaryObject{
+		Type: 9, Length: 2,
+		Value: lexer.BinaryArrayReference{Offset: 3, Length: 2},
+	}
+	for level := 0; level < levels; level++ {
+		base := 3 + 2*level
+		childBase := base + 2
+		objects[base] = lexer.BinaryObject{
+			Type: 9, Length: 2,
+			Value: lexer.BinaryArrayReference{Offset: childBase, Length: 2},
+		}
+		objects[base+1] = lexer.BinaryObject{
+			Type: 9, Length: 2,
+			Value: lexer.BinaryArrayReference{Offset: childBase, Length: 2},
+		}
+	}
+	// The terminal shared array contains a self-cycle and a resolver-backed
+	// encoded name. Its adjacent name record also appears as the second item
+	// of the terminal pair referenced by the previous level.
+	objects[terminal] = lexer.BinaryObject{
+		Type: 9, Length: 2,
+		Value: lexer.BinaryArrayReference{Offset: terminal, Length: 2},
+	}
+	objects[terminal+1] = lexer.BinaryObject{
+		Type: 3, Length: ^uint16(0), Executable: true,
+		Value: lexer.EncodedSystemName{Index: 921},
+	}
+	seq := &lexer.BinaryObjectSequence{TopLevelCount: 2, Objects: objects}
+	position := lexer.Position{Offset: 921, Line: 92, Column: 2}
+	resolverCalls := 0
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: seq, Start: position, End: position},
+		{Kind: lexer.EOF, Start: position, End: position},
+	}, lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		resolverCalls++
+		if index != 921 {
+			t.Errorf("Resolver index = %d, want 921", index)
+		}
+		return "resolved-cycle-budget-name", true
+	}))
+
+	program, err := p.Parse()
+	if program != nil {
+		t.Fatalf("Parse() program = %#v, want nil after aggregate cycle-closure budget exhaustion", program)
+	}
+	syntaxErr, ok := err.(*SyntaxError)
+	if !ok || syntaxErr.Message != "binary object materialization node limit exceeded" || syntaxErr.Position != position {
+		t.Fatalf("Parse() error = %#v, want materialization-budget SyntaxError at %+v", err, position)
+	}
+	if resolverCalls != 0 {
+		t.Errorf("Resolver calls = %d, want 0 until every root passes preflight", resolverCalls)
+	}
+	if p.pos != 0 || p.depth != 0 {
+		t.Errorf("parser state after failed preflight = pos %d depth %d, want 0/0", p.pos, p.depth)
+	}
+	cachedProgram, cachedErr := p.Parse()
+	if cachedProgram != nil || cachedErr != err {
+		t.Errorf("repeated Parse() = (%#v, %v), want nil and cached error %p", cachedProgram, cachedErr, err)
+	}
+	if resolverCalls != 0 || p.pos != 0 || p.depth != 0 {
+		t.Errorf("state after cached failure: resolver calls=%d pos=%d depth=%d, want 0/0/0", resolverCalls, p.pos, p.depth)
+	}
+}
