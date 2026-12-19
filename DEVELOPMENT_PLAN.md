@@ -4059,3 +4059,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Archive `docs/plans/2026-12-20-lexer-homogeneous-native-real-count-endian-increment-1065.md`.
 - [x] Encoded count 1 in each representation's byte order in the existing `lexer/lexer_test.go`, retaining native-endian float payload encoding.
 - [ ] Verify focused/full Lexer tests in CI.
+
+
+### 2026-12-20 — Increment 1066: fixed-point and homogeneous-array Lexer fixtures
+- [x] Inspect Go CI #3155 diagnostics and confirm `Lexer.All()` returns EOF after successful tokens.
+- [x] Trace the two big-endian 32-bit fixed-point boundary cases to three-byte payload fixtures, although representation 137 requires four payload bytes.
+- [x] Archive `docs/plans/2026-12-20-lexer-fixed-point-and-homogeneous-eof-fixtures-increment-1066.md`.
+- [ ] Correct fixed-point payload widths and EOF assertions in existing `lexer/lexer_test.go`.
+- [ ] Correct homogeneous-array boundary and zero-length/trailing-token EOF assertions in the same test file.
+- [ ] Verify focused/full Lexer tests on CI.
