@@ -1031,13 +1031,6 @@ func validateTokenStreamSourceOrder(tokens []lexer.Token) error {
 		}
 		return &SyntaxError{Position: position, Message: "token stream is missing EOF"}
 	}
-	eof := tokens[eofIndex]
-	if eof.Start != eof.End {
-		return &SyntaxError{Position: eof.Start, Message: "EOF token must have zero-width span"}
-	}
-	if err := validateStructuralTokenPayload(eof); err != nil {
-		return &SyntaxError{Position: eof.Start, Message: err.Error()}
-	}
 	var previousEnd lexer.Position
 	hasPrevious := false
 	for _, tok := range tokens {
@@ -1052,6 +1045,9 @@ func validateTokenStreamSourceOrder(tokens []lexer.Token) error {
 		}
 		if err := validatePositionCoordinates(tok.End); err != nil {
 			return &SyntaxError{Position: tok.End, Message: err.Error()}
+		}
+		if tok.Kind == lexer.EOF && tok.Start != tok.End {
+			return &SyntaxError{Position: tok.Start, Message: "EOF token must have zero-width span"}
 		}
 		if err := validateStructuralTokenPayload(tok); err != nil {
 			return &SyntaxError{Position: tok.Start, Message: err.Error()}
