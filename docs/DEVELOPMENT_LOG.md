@@ -7100,3 +7100,9 @@ Archived the increment plan before implementation. Added `TestParseSourceInterle
 
 Runtime gofmt and Go tests remain unexecuted because the GitHub-only editing connection does not expose a local Go checkout/runtime. Push workflow lookup for implementation commit `0dc51a575b83b8101860341ca8716dbbd8f88d49` returned no workflow runs. No test-pass or coverage claim is made.
 
+## 2026-12-19 — Increment 891: cyclic BOS inside nested ParseSource composites
+
+Archived the increment plan before implementation. Added `TestParseSourceNestedCompositesContainCyclicBOSRoots` to the existing `parser/parser_test.go`. The regression embeds a valid two-root mutually cyclic BOS object sequence inside a PostScript procedure → dictionary → array structure. It verifies the composite hierarchy and dictionary key/value pairing, independently finite cycle-closing AST paths for both BOS roots, the BOS envelope's source start within the nested source, and successful closure of all enclosing ASCII delimiters. No new test file was added.
+
+Runtime gofmt and Go tests remain unexecuted because the GitHub-only editing connection does not expose a local Go checkout/runtime. Push workflow lookup for implementation commit `7dd351f6ae83ac883584c85dcc65e33293836e39` returned no workflow runs. No test-pass or coverage claim is made.
+
