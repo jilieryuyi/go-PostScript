@@ -7081,3 +7081,10 @@ The GitHub-only editing connection does not expose a local Go checkout/runtime, 
 CI follow-up: Go CI #2754 (run `50477929290`) and Runner Diagnostic #2368 (run `50477929185`) failed for implementation commit `0261fcc645cc7706060bf450e0250da82d434059`. Both job summaries returned `steps=null` and no logs; no test output was available. Classified as CI/runner infrastructure failure, not a code-level test result. Development continues.
 
 Increment 887 fixture correction: after source review, adjusted the malformed second BOS fixture so its out-of-sequence Type 9 reference is reachable through a nested Type 9 array reference (rather than sitting outside the top-level object range). Correction commit: `583df1e4d558df240bbfed7838e443cf324362a1`. The push workflow lookup for this correction returned no runs. Runtime test execution remains pending.
+
+## 2026-12-19 — Increment 888: shared BOS sequence roots and Resolver isolation
+
+Archived the plan before implementation. Added `TestParseSharedBOSSequenceRootsResolveIndependently` to the existing `parser/parser_test.go`. Two top-level BOS tokens share one underlying sequence containing a Type 3 encoded system-name reference. The test asserts Resolver is called twice in source order for the same encoded index, and that the distinct callback results are materialized into the corresponding independent AST roots. It also checks both roots retain their own token source spans and that parsing finishes after both roots and EOF with balanced depth. No new test file was added.
+
+Runtime gofmt and Go tests remain unexecuted because the GitHub-only editing connection does not expose a local Go checkout/runtime. The push workflow lookup for implementation commit `2d134d7ce98920ed2afd2fd380c2b0189742467d` returned no workflow runs. No test-pass or coverage claim is made.
+
