@@ -1378,3 +1378,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Reused the existing parser test file; no production changes or extra test files.
 - [ ] Local gofmt, focused/full Go tests, active fuzzing, race tests, and coverage have not been executed; no pass is claimed.
 - Plan: `docs/plans/2026-12-19-nested-parser-failure-state-fuzz-increment-672.md`.
+
+
+### 2026-12-19 — Increment 673: Token header snapshot isolation fuzzing
+- [x] Archived the incremental plan before implementation.
+- [x] Added bounded `FuzzParserTokenHeaderSnapshotIsolation` to `parser/parser_test.go`.
+- [x] Covers initially valid and invalid token streams, then mutates caller-owned token headers, EOF entry, and slice length after construction.
+- [x] Verifies original snapshot semantics, exact failure position/message, and cached success/error identity.
+- [x] Reused the existing parser test file; no production changes or extra test files.
+- [ ] Local gofmt, focused/full Go tests, active fuzzing, race tests, and coverage have not been executed; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-token-header-snapshot-isolation-increment-673.md`.
