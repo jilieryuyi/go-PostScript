@@ -26,3 +26,8 @@ No production source changes and no new test file.
 
 ## Validation
 GitHub file operations do not execute Go commands. Formatting, compilation, and tests have not been run in this session; no passing result is claimed.
+
+## CI follow-up
+- Go CI #2566 and Runner Diagnostic #2180 failed on test commit 92fd620.
+- Both jobs exposed null step lists and log URLs; downloading either log returned BlobNotFound (404).
+- The failure cause is unknown. No local formatting, compilation, or test pass is claimed.
