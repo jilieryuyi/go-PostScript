@@ -30295,17 +30295,27 @@ func TestParseSourceInterleavesMultipleBOSAndASCIIRoots(t *testing.T) {
 		t.Fatalf("program roots = %#v, want five roots", program)
 	}
 	want := []struct {
-		kind  lexer.Kind
-		value any
+		kind      lexer.Kind
+		value     any
+		binary    bool
+		binaryVal int64
 	}{
 		{kind: lexer.Integer, value: int64(1)},
-		{kind: lexer.Integer, value: int64(42)},
+		{kind: lexer.BinaryObjectSequence, binary: true, binaryVal: 42},
 		{kind: lexer.LiteralName, value: "middle"},
-		{kind: lexer.Integer, value: int64(7)},
+		{kind: lexer.BinaryObjectSequence, binary: true, binaryVal: 7},
 		{kind: lexer.Integer, value: int64(9)},
 	}
 	for i, expected := range want {
 		node := program.Nodes[i]
+		if expected.binary {
+			if node.Kind != ArrayNode || node.Token.Kind != lexer.BinaryObjectSequence ||
+				len(node.Children) != 1 || node.Children[0].Kind != AtomNode ||
+				node.Children[0].Token.Kind != lexer.Integer || node.Children[0].Token.Value != expected.binaryVal {
+				t.Errorf("root %d = %#v, want BOS wrapper containing integer %d", i, node, expected.binaryVal)
+			}
+			continue
+		}
 		if node.Kind != AtomNode || node.Token.Kind != expected.kind || node.Token.Value != expected.value {
 			t.Errorf("root %d = %#v, want atom token %s with value %#v",
 				i, node, expected.kind, expected.value)
