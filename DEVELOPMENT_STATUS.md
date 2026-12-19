@@ -2101,3 +2101,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] CI status pending for commit `880cdf9`.
 
 - CI result: Runner Diagnostic #2203 and Go CI #2589 failed; both jobs returned `steps=null` and `logs_url=null`, so no actionable diagnostic was exposed. CI failure does not block development.
+
+
+## 2026-12-19 — Increment 764: fuzz dictionary BOS operand ordering
+- [x] Archived plan at `docs/plans/2026-12-19-parser-dictionary-bos-order-fuzz-increment-764.md`.
+- [x] Added `FuzzParserDictionaryBOSOperandsPreserveOrder` to `parser/parser_test.go`.
+- [x] Generates bounded dictionaries with repeated BOS values both as direct operands and nested in arrays.
+- [x] Varies key order/count and BOS integer payloads; nested arrays include trailing siblings after BOS expansion.
+- [x] Verifies AST operand order, BOS child values, executable flags, EOF exclusion, cursor completion, and depth restoration.
+- [x] No new test file and no production-code change.
+- [ ] gofmt, fuzz seeds/focused fuzz, `go test ./parser`, `go test ./...`, race, and vet not executed; no pass claimed.
+- [ ] CI status pending for commit `cd3e017`.
