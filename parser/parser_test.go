@@ -29652,8 +29652,9 @@ func TestParseSourceLateMalformedBOSDoesNotPublishEarlierRoots(t *testing.T) {
 // TestParseSourceRejectsMalformedBOSInsideArray verifies the lexer rejects a
 // malformed BOS envelope nested in an ASCII array and reports its source position.
 func TestParseSourceRejectsMalformedBOSInsideArray(t *testing.T) {
-	source := append([]byte("1\n[2\n"), byte(128), 1, 0, 12)
-	bosStart := len(source)
+	prefix := []byte("1\n[2\n")
+	bosStart := len(prefix)
+	source := append(prefix, byte(128), 1, 0, 12)
 	source = append(source, bosParserObject(99, 0, 0, false)...)
 	source = append(source, []byte("\n]")...)
 
@@ -29677,8 +29678,9 @@ func TestParseSourceRejectsMalformedBOSInsideArray(t *testing.T) {
 // TestParseSourceRejectsMalformedBOSInsideArrayDictionary verifies the lexer
 // rejects a malformed BOS dictionary value before Parser sees partial tokens.
 func TestParseSourceRejectsMalformedBOSInsideArrayDictionary(t *testing.T) {
-	source := append([]byte("1\n[<< /key\n"), byte(128), 1, 0, 12)
-	bosStart := len(source)
+	prefix := []byte("1\n[<< /key\n")
+	bosStart := len(prefix)
+	source := append(prefix, byte(128), 1, 0, 12)
 	source = append(source, bosParserObject(99, 0, 0, false)...)
 	source = append(source, []byte("\n>>]")...)
 
@@ -29702,8 +29704,9 @@ func TestParseSourceRejectsMalformedBOSInsideArrayDictionary(t *testing.T) {
 // TestParseSourceRejectsMalformedBOSInsideNestedArrayDictionary verifies a
 // malformed BOS in a nested array-valued dictionary entry is rejected lexically.
 func TestParseSourceRejectsMalformedBOSInsideNestedArrayDictionary(t *testing.T) {
-	source := append([]byte("1\n[<< /key [2\n"), byte(128), 1, 0, 12)
-	bosStart := len(source)
+	prefix := []byte("1\n[<< /key [2\n")
+	bosStart := len(prefix)
+	source := append(prefix, byte(128), 1, 0, 12)
 	source = append(source, bosParserObject(99, 0, 0, false)...)
 	source = append(source, []byte("\n]>>]")...)
 
