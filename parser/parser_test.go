@@ -29527,7 +29527,6 @@ func TestParseSourceTopLevelTriviaPreservesFailureAtomicity(t *testing.T) {
 			for i := range tokens {
 				if tokens[i].Kind == lexer.ArrayEnd {
 					illegal = &tokens[i]
-					break
 				}
 			}
 			if illegal == nil {
