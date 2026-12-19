@@ -34996,7 +34996,7 @@ func TestRepeatedSourceRecoveryAcrossCompositeKinds(t *testing.T) {
 	assertSuccess(ArrayNode, 1)
 	assertFailureAndSkip(lexer.ArrayEnd)
 	assertSuccess(ProcedureNode, 3)
-	assertFailureAndSkip(lexer.ProcedureEnd)
+	assertFailureAndSkip(lexer.DictionaryEnd)
 	assertSuccess(ArrayNode, 5)
 
 	dictionary, err := p.parseObject()
