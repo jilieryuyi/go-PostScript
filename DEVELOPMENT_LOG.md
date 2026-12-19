@@ -1239,3 +1239,11 @@
 - Code commit: `05d02998c3a5a581dc90198ae7344bd972ccaa6c`.
 - Local formatting and Go tests remain unexecuted; no pass is claimed.
 - Go CI Run `50549287651` (#3295) targets the code commit and is Pending with zero jobs and no logs; CI is unconfirmed.
+
+
+## Increment 1192 — Execution stack marker discovery semantics
+- Archived the incremental plan before implementation: `docs/plans/2026-12-20-execution-stack-marker-discovery-increment-1192.md`.
+- Existing tests already cover missing marker removal and nil marker payload; this increment targets the remaining exact-kind/read-only semantics of `hasMarker`.
+- Planned coverage: Repeat, Loop, Stopped, unknown marker kind, nil marker, and non-marker object with a marker-like payload.
+- All coverage stays in `vm/vm_test.go`; no new test file.
+- Runtime and CI results pending; no pass is claimed.
