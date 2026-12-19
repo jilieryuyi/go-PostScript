@@ -224,6 +224,8 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 	operandStack := context.OperandStack
 	dictionaryStack := context.DictionaryStack
 	previousExecutionStack := context.ExecutionStack
+	systemDictionary := context.SystemDictionary
+	userDictionary := context.UserDictionary
 	dictionariesAtEntry := append([]*object.Dictionary(nil), dictionaryStack.values...)
 	defer func() {
 		integrityChanged := false
@@ -239,6 +241,14 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 			integrityChanged = true
 		}
 		context.ExecutionStack = previousExecutionStack
+		if context.SystemDictionary != systemDictionary {
+			context.SystemDictionary = systemDictionary
+			integrityChanged = true
+		}
+		if context.UserDictionary != userDictionary {
+			context.UserDictionary = userDictionary
+			integrityChanged = true
+		}
 		// Treat integrity failures discovered during deferred cleanup exactly
 		// like errors returned by the execution loop: the dictionary stack must
 		// be restored before Execute returns.
@@ -256,7 +266,8 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		return err
 	}
 	for i.ExecutionStack.Len() > 0 {
-		if context.OperandStack != operandStack || context.DictionaryStack != dictionaryStack || context.ExecutionStack != i.ExecutionStack {
+		if context.OperandStack != operandStack || context.DictionaryStack != dictionaryStack || context.ExecutionStack != i.ExecutionStack ||
+			context.SystemDictionary != systemDictionary || context.UserDictionary != userDictionary {
 			return fmt.Errorf("vm: operator replaced an execution context stack")
 		}
 		current, err := i.ExecutionStack.Pop()

@@ -408,3 +408,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, `go test ./vm`, and `go test ./...`; not executed through the current GitHub connection.
 - [x] Record CI outcome: Go CI `50425933893` and Runner Diagnostic `50425934090` failed without exposed steps/logs; Go CI log retrieval returned `BlobNotFound`. No test result or root cause can be inferred.
 - Plan archive: `docs/plans/2026-12-19-vm-callback-panic-context-rollback-increment-553.md`.
+
+### 2026-12-19 — Increment 554: permanent dictionary metadata integrity
+- [x] Snapshot and protect SystemDictionary/UserDictionary identities during Execute.
+- [x] Detect callback-time replacement, restore original metadata, and roll back dictionary-stack entries.
+- [x] Add grouped regression coverage for metadata mutation, error detection, rollback, and interpreter reuse.
+- [ ] Run gofmt and Go tests; not executed through the current GitHub connection.
+- [ ] Record CI outcome.
+- Plan archive: `docs/plans/2026-12-19-vm-permanent-dictionary-metadata-integrity-increment-554.md`.

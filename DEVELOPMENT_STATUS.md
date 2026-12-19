@@ -303,3 +303,11 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt and Go tests not executed; no pass claimed.
 - [x] CI failure recorded: runs `50425933893` and `50425934090` failed with no job steps/log URLs; Go CI logs returned `BlobNotFound`. No test pass/fail conclusion is available.
 - Plan: `docs/plans/2026-12-19-vm-callback-panic-context-rollback-increment-553.md`.
+
+## Increment 554 — permanent dictionary metadata integrity
+- [x] Execute now snapshots SystemDictionary and UserDictionary identities.
+- [x] Callback-time metadata replacement is detected; original pointers and dictionary-stack entries are restored.
+- [x] Added grouped regression coverage in vm/vm_test.go, including interpreter reuse.
+- [ ] Local gofmt and Go tests not executed; no pass claimed.
+- [ ] CI outcome pending.
+- Plan: `docs/plans/2026-12-19-vm-permanent-dictionary-metadata-integrity-increment-554.md`.
