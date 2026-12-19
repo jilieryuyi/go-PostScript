@@ -316,3 +316,5 @@
 - Asserted the exact syntax diagnostic and location, zero resolver callbacks, unchanged cursor/depth, and cached error stability.
 - Test commit: `398142ec885319d6cc10addf115efa66c94ab7c5`.
 - No production code change was needed because `validateTokenKind` already runs during whole-stream preflight. CI/test execution remains unverified.
+
+- CI observation for increment 1080: Go CI run `50525748219` is pending without jobs; diagnostic run `50525748241` has validation job `155900884937` queued without logs. No test result is available.
