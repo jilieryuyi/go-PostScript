@@ -5798,3 +5798,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Assert exact unsigned-index preservation and Literal metadata for unresolved references; assert exact resolved names and miss errors.
 - [ ] Run gofmt, focused fuzz, `go test ./...`, race, vet, and independent Lexer/Parser coverage; no runtime result is claimed.
 - [x] Push workflow lookup for implementation commit `bdfa7714b41228e9d2e443809be797d754bebe28` returned no runs.
+
+ 
+### Increment 838 — BOS shared and overlapping string-area fuzzing
+
+- [x] Archive the increment plan before implementation in `docs/plans/2026-12-19-bos-string-area-boundaries-increment-838.md`.
+- [x] Add `FuzzBOSStringAreaReferenceBoundaries` to the existing `lexer/lexer_test.go`; no new test file.
+- [x] Generate two string/name references with arbitrary offsets and lengths, including shared and partially overlapping ranges.
+- [x] Seed exact-end, one-byte-past-end, zero-length string, shared identical ranges, partial overlap, unaligned offsets, and record-area overlap.
+- [x] For successful decodes, assert byte-exact source-slice equality for each decoded string/name.
+- [ ] Run gofmt, focused fuzz, `go test ./...`, race, vet, and independent Lexer/Parser coverage; no runtime result is claimed.
+- [x] Push workflow lookup for implementation commit `9bba12b5283dc9ad5cf70e770ce17c400370d59a` returned no runs.
