@@ -6171,3 +6171,15 @@
 - Test commit: `ecbb34ae7aeb4865cc928e295993c5061881139d`.
 
 - Increment 678 CI lookup for test commit `ecbb34ae7aeb4865cc928e295993c5061881139d`: push workflow runs returned empty; no Go test logs or coverage artifact are available. CI availability does not block subsequent development.
+
+
+## 2026-12-19 — Shared BOS sentinel/boolean/unsupported-type isolation fuzz increment 679
+- [x] Added bounded `FuzzBinaryObjectNodeSharedSentinelBooleanAndUnsupportedIsolation` to existing `parser/parser_test.go`.
+- [x] Covers null length metadata, mark payload type, boolean length and payload types, immediately-evaluated encoded-name sentinel metadata, and unsupported object type.
+- [x] Verifies identical errors and exact positions across two roots converging on one malformed record.
+- [x] Verifies caller-owned true/false path marks survive failure, independent valid scalar parsing, and retry.
+- [x] No production code changes and no new test file.
+- [ ] Local gofmt, `go test ./parser`, `go test ./...`, active fuzzing, race, vet, and coverage have not been executed; no pass or coverage result is claimed.
+- Plan: `docs/plans/2026-12-19-shared-bos-sentinel-boolean-isolation-fuzz-increment-679.md`.
+- Test commit: `c5522f45cd0494fb462a54814f7c715ccaed4834`.
+- Push workflow lookup returned no workflow runs; CI availability does not block continued development.
