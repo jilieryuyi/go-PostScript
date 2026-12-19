@@ -6622,3 +6622,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Code commit: `f21ce23`.
 - [ ] Fresh CI pending.
 - Plan: `docs/plans/2026-12-19-parser-bos-preflight-and-span-fixtures-increment-960.md`.
+
+
+### Increment 959 — BOS nested source order and reference diagnostics
+
+- [x] Aligned direct resolver negative-offset diagnostics with the direct resolver path; sequence preflight fixtures expect the generic out-of-sequence diagnostic.
+- [x] Corrected inner-to-outer closer offsets in nested Array/Procedure/Dictionary/Mixed BOS fixtures.
+- [x] Corrected BOS ordinary-token interleaving to use monotonic offsets/columns.
+- [x] Separated nested BOS offsets from enclosing opener offsets and ordered deep BOS closing tokens by append order.
+- [x] Deep BOS overflow cursor now expects position 1 after the valid root BOS has already been consumed; failing nested composite rollback is preserved.
+- [ ] CI pending for code commit `9591c4d`.
+- Commit: `9591c4d`.
+- Plan: `docs/plans/2026-12-19-bos-nested-source-order-increment-959.md`.
