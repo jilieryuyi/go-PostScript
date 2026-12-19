@@ -2984,3 +2984,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] gofmt and focused/full tests remain unexecuted; the available environment has Go installed but no repository checkout or network access to obtain one. No pass or coverage percentage is claimed.
 - Latest Go CI and Runner Diagnostic runs for this increment failed; prior jobs showed runner_id=0 and no steps. Failure does not block development; root cause remains unconfirmed.
 - Implementation complete; runtime validation pending.
+
+### 2026-12-19 — Increment 868: BOS depth preflight suppresses Resolver side effects
+- [x] Archived and completed plan: `docs/plans/2026-12-19-parser-bos-depth-preflight-resolver-guard-increment-868.md`.
+- [x] Extended the existing grouped Parser resolver regression with a valid Type 3 name followed by a later top-level Type 9 chain that exceeds the configured depth.
+- [x] Asserted depth SyntaxError, nil partial Program, and zero Resolver calls on the failing boundary.
+- [x] Added the exact-depth valid counterpart; it confirms successful AST construction and the expected single Resolver index sequence.
+- [x] No new test file; all cases remain in `parser/parser_test.go`.
+- [ ] gofmt and runtime tests remain unexecuted; no passing result or coverage percentage is claimed.
+- CI/runner failures do not block development; latest result is recorded after workflow inspection.
+- Implementation complete; runtime validation pending.
