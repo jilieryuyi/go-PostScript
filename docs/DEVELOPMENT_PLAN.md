@@ -5644,3 +5644,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Asserted exact payload diagnostic and source position, nil partial Program, rollback to the failing top-level opener, depth restoration, and cached error identity.
 - [ ] gofmt, focused fuzz, package/full tests, race, and vet remain unexecuted; no pass is claimed.
 - [ ] CI outcome pending; failures do not block the next increment.
+
+
+### Increment 780 — Nested composite atom-payload type matrix
+
+- [x] Archived the plan before implementation.
+- [x] Added `FuzzParserNestedCompositeAtomPayloadMatrix` to the existing `parser/parser_test.go`; no new test file.
+- [x] Covered invalid payload types for Real, Name, LiteralName, ImmediatelyEvaluatedName, String, Boolean, EncodedName, Null, and Mark tokens.
+- [x] Varied nested composite depth, Array/Procedure/Dictionary rotation, invalid atom kind, and valid operands before the failure.
+- [x] Asserted exact diagnostic text and position, nil partial Program, failing top-level opener rollback, depth restoration, and cached error identity.
+- [x] No production code changes.
+- [ ] gofmt, focused fuzz, package/full tests, race, and vet remain unexecuted; no pass is claimed.
+- [ ] CI outcome pending; failures do not block the next increment.
