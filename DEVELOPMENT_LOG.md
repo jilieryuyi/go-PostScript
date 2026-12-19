@@ -1461,3 +1461,11 @@
 - Fixed malformed truncation/recovery fixtures, whitespace-adjusted offsets, post-BOS LiteralName expectation, and references crossing the object-record region into string data.
 - Updated the extended sequence length preflight error expectation to match the scanner's explicit input-size validation.
 - Tests remain in `lexer/lexer_test.go`; no new test files. CI #3322 pending.
+
+
+## 2026-12-20 — Increment 1215: CI #3308 Parser gofmt follow-up
+
+- Archived plan `docs/plans/2026-12-20-ci-3308-parser-gofmt-followup-increment-1215.md`.
+- CI #3308 completed with failure. Its formatting gate found exactly two remaining alignment deviations in `parser/parser_test.go`; both were corrected and committed.
+- In #3308, Lexer coverage was 100.0%; Parser profile was not usable due test failures. All three fuzz targets and `go vet ./...` passed; race failed on older cases now corrected in the current branch.
+- Fresh CI #3323 is pending. No full test or Parser coverage pass is claimed.
