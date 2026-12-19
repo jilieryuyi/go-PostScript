@@ -20,9 +20,9 @@ CI #2517 (commit `8cabe72`) confirms the missing opener/closer End spans and EOF
 
 - [x] Inspect CI #2517 and verify Increment 956 fixes are no longer reported.
 - [x] Archive plan before implementation.
-- [ ] Correct sequential depth and nested EOF token positions.
-- [ ] Correct atom payload diagnostics and unknown-token cursor expectation.
-- [ ] Update plan/status/log and inspect next CI.
+- [x] Made sequential depth positions globally monotonic on one source line and assigned increasing offsets to inner-to-outer closing tokens; placed nested EOF operands between each opener and the next opener.
+- [x] Aligned six atom payload diagnostic strings with current token-kind spelling and set unknown-token preflight cursor expectation to 0.
+- [x] Updated development plan/status/log; CI is triggered by the code commit.
 
 ## Acceptance
 
