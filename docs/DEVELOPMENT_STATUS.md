@@ -6163,3 +6163,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] CI checked for test commit e94ac09fc2beed08563ac4c6644cf70ec48de820: Go CI Run 50418247955 and Runner Diagnostic Run 50418247998 failed; both jobs exposed empty step lists, root cause unknown.
 - Plan: docs/plans/2026-12-19-dictionary-nested-composite-alias-increment-529.md.
 - Test commit: e94ac09fc2beed08563ac4c6644cf70ec48de820.
+
+
+## Increment 530 — composite access isolation across nested references
+- [x] Added TestNestedCompositeAccessIsIndependentFromOwnerAccess to vm/vm_test.go.
+- [x] Verified owner ReadOnly and NoAccess restrictions do not cascade to nested array, string, or child dictionary objects.
+- [x] Verified previously acquired aliases remain usable after owner NoAccess.
+- [x] Verified restricting each nested composite through one alias blocks writes through its other alias.
+- [x] Failed operations preserve operand references/order and nested object contents.
+- [x] No production changes or additional test files.
+- [ ] Local gofmt, go test ./vm, and go test ./... not executed; no pass claimed.
+- [ ] CI runs 50418581850 (Go CI) and 50418581896 (Runner Diagnostic) were queued at last check; pending refresh.
+- Plan: docs/plans/2026-12-19-composite-access-isolation-increment-530.md.
+- Test commit: 3668a5b002830bc25879268feef1fa512a614789.
