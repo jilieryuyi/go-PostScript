@@ -17,5 +17,7 @@
 - CI policy: failures or unavailable workflow diagnostics do not block independent increments.
 
 - Implementation: `lexer/lexer_test.go`, `FuzzLexerArbitraryByteInputDoesNotPanic`.
-- Test commit: `4a18caec75eabc4619700956a38021d1f2c8da57`.
+- Test commits: `4a18caec75eabc4619700956a38021d1f2c8da57` (fuzz target) and `fdbda699ef2519f1549b42705f6babbbf5bd40aa` (simplified bulk-tokenization assertion).
 - CI: Go CI run `50441304575` and Runner Diagnostic run `50441304667` both failed. Their job records expose `steps=null` and no log URLs; no actionable test/formatting diagnostic is available. Root cause is unconfirmed; this failure does not block the next increment.
+
+- CI lookup for follow-up commit `fdbda699ef2519f1549b42705f6babbbf5bd40aa` returned no push workflow runs; no pass is claimed.
