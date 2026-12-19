@@ -18,12 +18,21 @@ Remove redundant Parser test coverage introduced by increment 1075 while retaini
 - [x] Archive this plan before changing source.
 - [x] Remove only the redundant `TestSyntaxErrorNilReceiver` declaration.
 - [x] Correct increment 1075 plan and project status/log to record the test as pre-existing duplicate coverage.
-- [ ] Verify exactly one nil-SyntaxError Error() regression test remains.
-- [ ] Recheck Actions; do not claim tests pass without execution output.
-- [ ] Continue Parser statement/branch coverage audit in a separate increment.
+- [x] Verify exactly one nil-SyntaxError Error() regression test remains.
+- [x] Recheck Actions: Go CI run 50525013431 has no jobs; diagnostic job 155898579893 remains queued without logs.
+- [x] Continue Parser statement/branch coverage audit: reviewed dispatch, composite/dictionary paths, and token-stream preflight; no additional production defect established in this pass.
 
 ## Acceptance criteria
 - Preserve `TestNilSyntaxErrorErrorMethodIsSafe`.
 - Remove redundant `TestSyntaxErrorNilReceiver`.
 - No new test file.
 - Keep all changes on `main`.
+
+
+## Verification after cleanup
+- Exactly one `TestNilSyntaxErrorErrorMethodIsSafe` declaration remains.
+- No `TestSyntaxErrorNilReceiver` declaration remains.
+- Go CI run 50525013431: pending, no jobs reported.
+- Runner Diagnostic run 50525013482: validation job queued, no logs.
+- Go CI: https://github.com/jilieryuyi/go-PostScript/actions/runs/50525013431
+- Runner Diagnostic: https://github.com/jilieryuyi/go-PostScript/actions/runs/50525013482
