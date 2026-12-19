@@ -17,10 +17,10 @@ Cover the interaction between a CRLF byte/coordinate transition, positioned zero
 ## Checklist
 - [x] Inspect existing CRLF boundary allowance and zero-width token validation.
 - [x] Archive plan before implementation.
-- [ ] Add grouped positive and negative CRLF/zero-width/EOF boundary cases in `parser/parser_test.go`.
-- [ ] Apply minimal production correction only if tests expose a defect.
+- [x] Add grouped positive and negative CRLF/zero-width/EOF boundary cases in `parser/parser_test.go`: a token ending before LF, repeated zero-width tokens and EOF at the post-CRLF coordinate; reject EOF moved backward behind the final positioned token.
+- [x] No production correction: inspected validation flow; CRLF line transition and equal-coordinate zero-width spans are accepted, while a backward EOF offset is rejected by the existing monotonic offset check.
 - [ ] Run gofmt, focused/full tests, race, fuzz, Vet, and coverage where execution is available; do not claim unavailable checks.
-- [ ] Inspect current Go CI and Runner Diagnostic jobs/logs.
+- [x] Inspect CI: no workflow run returned for test commit `cd7d0296b47c1f352668a78716ff7cffcd3cdb95`; Go CI #3069 (`50510647193`) remains pending with zero jobs; Runner Diagnostic #2683 (`50510647179`) remains queued without logs/steps.
 - [ ] Update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md` with exact commits and outcomes.
 
 ## Guardrails
