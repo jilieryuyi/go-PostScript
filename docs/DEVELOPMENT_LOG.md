@@ -6291,3 +6291,5 @@
 - 增量计划：`docs/plans/2026-12-19-homogeneous-number-array-validation-increment-698.md`。
 - 测试提交：`a92a144514390568b761b1400aa600ce39b2cc9e`。
 - gofmt、`go test ./parser`、`go test ./...`、fuzz、race、vet 和覆盖率尚未执行；不宣称测试通过或覆盖率达标。
+
+- CI 复核：Go CI Run `50448749094`（#2513）与 Runner Diagnostic Run `50448749041`（#2127）均为 failure，Jobs API 的 `steps` 均为空数组；没有 Go 命令输出，无法判断失败原因，也不能据此认定测试通过或失败。CI 故障不阻塞后续开发。
