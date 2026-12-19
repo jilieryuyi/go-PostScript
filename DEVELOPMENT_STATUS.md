@@ -1562,3 +1562,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Formatting, Go tests, active fuzzing, race, vet, and coverage remain unexecuted; no pass is claimed.
 - [x] Plan archived at `docs/plans/2026-12-19-homogeneous-array-late-element-failure-increment-705.md`.
 - Test commit: `43038daaf82489b726e9c13d2204f7775dcf803a`.
+
+
+## Increment 706 — Atomic token payload late-failure fuzz
+- [x] Added bounded `FuzzParserAtomicPayloadLateFailure` in `parser/parser_test.go` for all ten atomic token kinds.
+- [x] Valid-prefix malformed-input cases verify exact error position/message, nil Program, cursor/depth, and cached error identity.
+- [x] Valid controls verify typed payloads and Executable attributes.
+- [x] No production changes and no new test file.
+- [ ] gofmt, Go tests, active fuzzing, race, vet, and coverage remain unexecuted; no pass is claimed.
+- [x] Plan archived at `docs/plans/2026-12-19-atomic-token-payload-late-failure-increment-706.md`.
+- Test commit: `3b4e900303e914346724229d1177a92650562529`.
