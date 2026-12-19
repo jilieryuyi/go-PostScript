@@ -5283,3 +5283,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] CI lookup returned no push workflow runs or status checks.
 - [x] Archived result in plan, status, and log.
 - Test commit: `7499cd585923ebcbcbdae1fa36283e765d64afbc`.
+
+
+### Increment 646 — BOS declared-size and token-boundary matrix
+
+- [ ] Cover BOS token encodings 128–131 with normal and extended headers.
+- [ ] Verify declared total size consumes exactly the sequence payload and leaves trailing PostScript source untouched.
+- [ ] Assert sequence TotalSize, lexer cursor, next-token start, and EOF position.
+- [ ] Cover exact minimum one-record sizes and truncated declared payload cases.
+- [ ] Extend `lexer/lexer_test.go`; no new test file.
+- [ ] Run gofmt and Go tests when a runner is available; report unexecuted checks honestly.
+- [ ] Archive implementation and CI evidence.
