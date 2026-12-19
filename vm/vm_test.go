@@ -23605,7 +23605,6 @@ func TestOperatorRegistryNamesReturnsDetachedSortedSnapshot(t *testing.T) {
 	}
 }
 
-
 func TestExecutionContextRejectedTicksPreserveBudgetAccounting(t *testing.T) {
 	tests := []struct {
 		name   string
@@ -23643,7 +23642,6 @@ func TestExecutionContextRejectedTicksPreserveBudgetAccounting(t *testing.T) {
 		})
 	}
 }
-
 
 func TestExecutionContextBudgetUint64MaximumBoundary(t *testing.T) {
 	const maxUint64 = ^uint64(0)
