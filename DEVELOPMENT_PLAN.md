@@ -3618,3 +3618,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Execute gofmt, focused/full tests, race, fuzz, Vet, and coverage; no local Go execution output is available through the current GitHub connection.
 - [x] Inspect CI: no workflow run returned for final test commit `659b24d6e1fc0cd88c75c934e7757e7639deeda5`. Latest available Go CI #3069 (`50510647193`) remains pending with zero jobs; Runner Diagnostic #2683 (`50510647179`) remains queued without logs/steps.
 - Test commits: `0f519c1ff9a5c9b6fa299b70759e1c30ebcbc453`; type correction `659b24d6e1fc0cd88c75c934e7757e7639deeda5`.
+
+
+
+### 2026-12-20 — Increment 1012: Zero-width positioned token boundaries
+- [x] Archive plan before implementation: `docs/plans/2026-12-20-parser-zero-width-token-increment-1012.md`.
+- [x] Add a positive Parser/AST regression in `parser/parser_test.go` for repeated positioned zero-width Mark tokens between ordinary tokens at a shared byte/line/column boundary.
+- [x] Assert AST node order, token kind/value, exact spans, and preservation of zero-width Mark spans.
+- [x] Add a negative regression proving a later token cannot move backward to an earlier line/column at the same byte offset after a positioned zero-width marker.
+- [x] No production change: existing source-order validation includes positioned zero-width spans in monotonic coordinate checks.
+- [ ] Execute gofmt, focused/full tests, race, fuzz, Vet, and coverage; no local Go execution output is available through the current GitHub connection.
+- [x] Inspect CI: no workflow run returned for test commit `5d674d9a27979c8c6a8aab295df51c10d82acbe8`; Go CI #3069 (`50510647193`) remains pending with zero jobs; Runner Diagnostic #2683 (`50510647179`) remains queued without logs/steps.
+- Test commit: `5d674d9a27979c8c6a8aab295df51c10d82acbe8`.
