@@ -23215,15 +23215,21 @@ func FuzzParserNestedEOFUnwindsCompositeFrames(f *testing.F) {
 		failingRootIndex := len(tokens)
 		var innermost lexer.Kind
 		for level := 0; level < depth; level++ {
-			kind := kinds[int(byteAt(level+1))%len(kinds)]
+			choice := int(byteAt(level+1)) % len(kinds)
+			kind := kinds[choice]
 			innermost = kind
 			pos := lexer.Position{Offset: 100 + level*10, Line: 10 + level, Column: 2}
-			tokens = append(tokens, lexer.Token{Kind: kind, Text: texts[int(kind-kinds[0])], Start: pos, End: pos})
+			tokens = append(tokens, lexer.Token{Kind: kind, Text: texts[choice], Start: pos, End: pos})
 		}
 		eof := lexer.Position{Offset: 900, Line: 90, Column: 9}
 		tokens = append(tokens, lexer.Token{Kind: lexer.EOF, Start: eof, End: eof})
-		want := "unterminated composite; expected " + closers[int(innermost-kinds[0])]
-		if innermost == lexer.DictionaryStart {
+		want := ""
+		switch innermost {
+		case lexer.ArrayStart:
+			want = "unterminated composite; expected ]"
+		case lexer.ProcedureStart:
+			want = "unterminated composite; expected }"
+		case lexer.DictionaryStart:
 			want = "unterminated dictionary; expected >>"
 		}
 		p := New(tokens)
