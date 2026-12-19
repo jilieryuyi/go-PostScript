@@ -12,8 +12,8 @@
 ## Checklist
 
 - [x] Archive this plan before implementation.
-- [ ] Add grouped regression fuzz test in `parser/parser_test.go`.
-- [ ] Review same-start slice geometry and root permutations.
-- [ ] Run formatting and Go validation when a runnable environment is available.
-- [ ] Record CI lookup and update plan/status documents.
-- [ ] Mark implementation complete only after the test is committed; runtime validation remains separate.
+- [x] Add grouped regression fuzz test in `parser/parser_test.go`.
+- [x] Review same-start slice geometry and root permutations.
+- [ ] Run formatting and Go validation; not executed, runtime validation remains pending.
+- [x] Record CI lookup and update plan/status documents; no push workflow run was returned.
+- [x] Mark implementation complete after the test commit; runtime validation remains separate.
