@@ -2355,6 +2355,9 @@ func TestNumericAndNameConversionOperators(t *testing.T) {
 		{name:"cvi string",op:"cvi",input:object.Object{Kind:object.StringKind,Value:"42.8"},wantKind:object.IntegerKind,want:int64(42)},
 		{name:"cvi string int64 max exact",op:"cvi",input:object.Object{Kind:object.StringKind,Value:"9223372036854775807"},wantKind:object.IntegerKind,want:int64(math.MaxInt64)},
 		{name:"cvi string int64 min exact",op:"cvi",input:object.Object{Kind:object.StringKind,Value:"-9223372036854775808"},wantKind:object.IntegerKind,want:int64(math.MinInt64)},
+		{name:"cvi decimal max boundary",op:"cvi",input:object.Object{Kind:object.StringKind,Value:"9223372036854775807.0"},wantKind:object.IntegerKind,want:int64(math.MaxInt64)},
+		{name:"cvi decimal max fractional truncation",op:"cvi",input:object.Object{Kind:object.StringKind,Value:"9223372036854775807.9"},wantKind:object.IntegerKind,want:int64(math.MaxInt64)},
+		{name:"cvi decimal min fractional truncation",op:"cvi",input:object.Object{Kind:object.StringKind,Value:"-9223372036854775808.9"},wantKind:object.IntegerKind,want:int64(math.MinInt64)},
 		{name:"cvr integer",op:"cvr",input:object.Object{Kind:object.IntegerKind,Value:int64(7)},wantKind:object.RealKind,want:float64(7)},
 		{name:"cvr string",op:"cvr",input:object.Object{Kind:object.StringKind,Value:"2.25"},wantKind:object.RealKind,want:float64(2.25)},
 		{name:"cvn string",op:"cvn",input:object.Object{Kind:object.StringKind,Value:"token"},wantKind:object.NameKind,want:"token"},
@@ -2375,6 +2378,8 @@ func TestConversionsAndAccessFailuresPreserveOperands(t *testing.T) {
 	registry:=NewStandardOperatorRegistry()
 	tests:=[]struct{name,op string;input object.Object}{
 		{name:"cvi invalid text",op:"cvi",input:object.Object{Kind:object.StringKind,Value:"not-a-number"}},
+		{name:"cvi decimal above max",op:"cvi",input:object.Object{Kind:object.StringKind,Value:"9223372036854775808.0"}},
+		{name:"cvi decimal below min",op:"cvi",input:object.Object{Kind:object.StringKind,Value:"-9223372036854775809.0"}},
 		{name:"cvi overflow",op:"cvi",input:object.Object{Kind:object.RealKind,Value:math.Inf(1)}},
 		{name:"cvr invalid type",op:"cvr",input:object.Object{Kind:object.BooleanKind,Value:true}},
 		{name:"cvn invalid type",op:"cvn",input:object.Object{Kind:object.IntegerKind,Value:int64(1)}},
