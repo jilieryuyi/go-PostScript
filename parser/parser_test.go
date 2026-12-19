@@ -41682,3 +41682,139 @@ func TestParserResolverMutationOfCallerBOSHeaderAndCapacityTailDoesNotChangeSnap
 			cachedProgram, cachedErr, resolverCalls)
 	}
 }
+
+
+func TestParserRepeatedBOSTokenRootsShareSnapshotDuringResolverMutation(t *testing.T) {
+	const resolverIndex uint32 = 1153
+	for resolverPosition := 0; resolverPosition < 4; resolverPosition++ {
+		backing := []lexer.BinaryObject{
+			{Type: 1, Value: int64(42)},
+			{Type: 1, Value: int64(84)},
+		}
+		nested := &lexer.BinaryObjectSequenceData{
+			TokenType: 129, Tag: 11, TopLevelCount: 1,
+			Executable: true, TotalSize: 24,
+			Objects: backing[:1:2],
+		}
+		outer := &lexer.BinaryObjectSequenceData{
+			TopLevelCount: 1,
+			Objects: []lexer.BinaryObject{{
+				Type: 3, Length: ^uint16(0), Executable: true,
+				Value: lexer.EncodedSystemName{Index: resolverIndex},
+			}},
+		}
+		resolverCalls := 0
+		resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+			resolverCalls++
+			if index != resolverIndex {
+				t.Errorf("Resolver index = %d, want %d", index, resolverIndex)
+			}
+			nested.TokenType = 0
+			nested.Tag = 255
+			nested.TopLevelCount = 0
+			nested.Executable = false
+			nested.TotalSize = -1
+			nested.Objects = nil
+			backing[0] = lexer.BinaryObject{Type: 9, Value: int64(420)}
+			backing[1] = lexer.BinaryObject{Type: 9, Value: int64(840)}
+			return "repeated-root-resolved", true
+		})
+
+		tokens := make([]lexer.Token, 0, 5)
+		nestedIndex := 0
+		for position := 0; position < 4; position++ {
+			if position == resolverPosition {
+				tokens = append(tokens, lexer.Token{Kind: lexer.BinaryObjectSequence, Value: outer})
+			} else {
+				tokens = append(tokens, lexer.Token{Kind: lexer.BinaryObjectSequence, Value: nested})
+				nestedIndex++
+			}
+		}
+		tokens = append(tokens, lexer.Token{Kind: lexer.EOF})
+		p := NewWithSystemNameResolver(tokens, resolver)
+
+		var snapshot *lexer.BinaryObjectSequenceData
+		for position, token := range p.tokens[:4] {
+			seq, ok := token.Value.(*lexer.BinaryObjectSequenceData)
+			if !ok || seq == nil {
+				t.Fatalf("Resolver position %d token %d payload = %#v, want BOS", resolverPosition, position, token.Value)
+			}
+			if position == resolverPosition {
+				continue
+			}
+			if seq == nested {
+				t.Fatalf("Resolver position %d token %d still aliases caller BOS", resolverPosition, position)
+			}
+			if snapshot == nil {
+				snapshot = seq
+			} else if seq != snapshot {
+				t.Fatalf("Resolver position %d repeated roots have distinct clones %p and %p",
+					resolverPosition, snapshot, seq)
+			}
+		}
+		if snapshot == nil {
+			t.Fatalf("Resolver position %d did not produce a nested BOS snapshot", resolverPosition)
+		}
+		if snapshot.TokenType != 129 || snapshot.Tag != 11 ||
+			snapshot.TopLevelCount != 1 || !snapshot.Executable || snapshot.TotalSize != 24 {
+			t.Fatalf("Resolver position %d snapshot header = %#v, want original metadata",
+				resolverPosition, snapshot)
+		}
+		if len(snapshot.Objects) != 1 || cap(snapshot.Objects) != 2 {
+			t.Fatalf("Resolver position %d snapshot table len/cap = %d/%d, want 1/2",
+				resolverPosition, len(snapshot.Objects), cap(snapshot.Objects))
+		}
+		full := snapshot.Objects[:cap(snapshot.Objects)]
+		if full[0].Value != int64(42) || full[1].Value != int64(84) {
+			t.Fatalf("Resolver position %d snapshot records = %#v, want 42/84",
+				resolverPosition, full)
+		}
+		if &full[0] == &backing[0] {
+			t.Fatalf("Resolver position %d snapshot still aliases caller backing", resolverPosition)
+		}
+
+		program, err := p.Parse()
+		if err != nil {
+			t.Fatalf("Resolver position %d Parse() error = %v", resolverPosition, err)
+		}
+		if resolverCalls != 1 {
+			t.Fatalf("Resolver position %d calls = %d, want 1", resolverPosition, resolverCalls)
+		}
+		if nested.TokenType != 0 || nested.Tag != 255 || nested.TopLevelCount != 0 ||
+			nested.Executable || nested.TotalSize != -1 || nested.Objects != nil {
+			t.Fatalf("Resolver position %d caller BOS header was not mutated: %#v",
+				resolverPosition, nested)
+		}
+		if backing[0].Value != int64(420) || backing[1].Value != int64(840) {
+			t.Fatalf("Resolver position %d caller records = %#v, want 420/840",
+				resolverPosition, backing)
+		}
+		if program == nil || len(program.Nodes) != 4 {
+			t.Fatalf("Resolver position %d Program = %#v, want four nodes", resolverPosition, program)
+		}
+		for position, node := range program.Nodes {
+			if position == resolverPosition {
+				if node.Kind != ArrayNode || len(node.Children) != 1 ||
+					node.Children[0].Token.Kind != lexer.Name ||
+					node.Children[0].Token.Value != "repeated-root-resolved" ||
+					!node.Children[0].Executable {
+					t.Fatalf("Resolver position %d resolved node %d = %#v",
+						resolverPosition, position, node)
+				}
+				continue
+			}
+			if node.Kind != ArrayNode || len(node.Children) != 1 ||
+				node.Children[0].Kind != AtomNode ||
+				node.Children[0].Token.Kind != lexer.Integer ||
+				node.Children[0].Token.Value != int64(42) {
+				t.Fatalf("Resolver position %d repeated BOS node %d = %#v, want integer 42",
+					resolverPosition, position, node)
+			}
+		}
+		cached, cachedErr := p.Parse()
+		if cachedErr != nil || cached != program || resolverCalls != 1 {
+			t.Fatalf("Resolver position %d cached Parse() = (%p, %v), calls=%d",
+				resolverPosition, cached, cachedErr, resolverCalls)
+		}
+	}
+}
