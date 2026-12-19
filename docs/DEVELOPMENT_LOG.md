@@ -7186,3 +7186,10 @@ No push workflow runs were associated with test commit `136b012fe212c79b47ca49b5
 Archived the Increment 923 plan before implementation. Added `TestParseAcceptsMinimumCrossLineOffsetDeltas` to the existing `parser/parser_test.go`. The test covers the exact accepted lower bound where byte-offset delta equals line delta: within a token across multiple line transitions, and between adjacent tokens across both one and multiple line transitions. Successful parsing, root count, and relevant AST source spans are asserted. No production code or additional test file was added.
 
 No push workflow runs were associated with test commit `2da9490b34d218d6778f7dd11a23b06e630351d7` at lookup time. Local gofmt and Go tests were not executed because this connection does not expose a local Go runtime; no test-pass or coverage claim is made.
+
+
+## 2026-12-19 — Increment 924: EOF source positions after trailing trivia
+
+Archived the Increment 924 plan before implementation. Added `TestParseEOFPositionFollowsTrailingTrivia` to the existing `parser/parser_test.go`. The end-to-end cases cover trailing LF, CRLF, a PostScript comment, and a mixed whitespace/comment suffix. Each case checks that EOF is zero-width at the exact physical source end (byte offset, line, and column), that parsing succeeds, and that the final integer AST token retains its lexical span before trailing trivia. No production code or additional test file was added.
+
+Go CI run #2816 and Runner Diagnostic #2430 both completed as failures, but the job responses contained no step summaries or log URLs; the root cause is therefore unknown. Per project requirements, CI failure did not block progress. Local gofmt and Go tests were not executed because this connection does not expose a local Go runtime; no test-pass or coverage claim is made.
