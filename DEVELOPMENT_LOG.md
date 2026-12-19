@@ -1515,3 +1515,11 @@
 - Clarified the exported Parse contract: one single-flight parse, cached Program pointer and error, read-only sharing expectation, and resolver callback/panic caching behavior.
 - Existing Parser tests already cover these semantics; no new test files or speculative parser algorithm changes were introduced.
 - Canonical Go CI #3324 remains queued; current-source gofmt, full tests, coverage, race, fuzz, and vet are still unverified.
+
+
+## 2026-12-20 — Increment 1221: CI concurrency queue recovery
+
+- Inspected Go CI #3324 (queued job without steps) and the newer run for current main (pending with no jobs allocated).
+- Found the per-ref concurrency group used `cancel-in-progress: false`, allowing a stale queued run to block newer validation.
+- Changed the existing concurrency policy to `cancel-in-progress: true` so a newer commit on the same ref supersedes the obsolete queued run. All actual validation steps remain unchanged.
+- Archived the incremental plan and updated development plan/status. Runner allocation and all test/coverage/race/fuzz/vet outcomes remain pending.

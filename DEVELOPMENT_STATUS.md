@@ -5971,3 +5971,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Test organization unchanged; no new test files.
 - [ ] Current-main test, gofmt, coverage, race, fuzz, and vet results remain pending.
 - Status: documentation improvement committed; no test pass claimed.
+
+
+## Increment 1221 — CI concurrency queue recovery
+- [x] Identified stale queued CI runs blocking newer main runs under per-ref concurrency with cancel-in-progress disabled.
+- [x] Enabled cancel-in-progress for same-ref runs so newer main commits supersede stale queued runs.
+- [x] Existing formatting, tests, coverage, race, fuzz, vet, and artifact steps remain unchanged.
+- [ ] Verify runner allocation and current-main validation results.
+- Status: workflow scheduling correction committed; no test pass claimed.
