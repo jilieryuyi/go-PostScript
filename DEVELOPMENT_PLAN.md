@@ -2046,3 +2046,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, focused/full tests, race, vet, and `-benchmem`; runtime verification remains pending.
 - [x] CI follow-up: Go CI #2571/#2573 and Runner Diagnostic #2185/#2187 failed with empty step lists and no log URLs; root cause unavailable. CI failures do not block subsequent work.
 - Implementation commits: `bc86a56`, `bacbaee`; benchmark commit: `0fc4fa8`.
+
+
+### Increment 750 — fuzz snapshot clone alias topology across overlapping views
+- [ ] Generate bounded overlapping, nested, adjacent, and disjoint slice views.
+- [ ] Exercise `[]any`, `[]byte`, and `[]lexer.BinaryObject` clone regions.
+- [ ] Assert values, offsets/capacities, shared identity for overlaps, independence for disjoint regions, and caller-storage isolation.
+- [ ] Keep the fuzz target in `parser/parser_test.go`; no new test file.
+- [ ] Run fuzz seeds, focused fuzzing, Parser/full tests, race, and vet when execution is available.
+- Plan archive: `docs/plans/2026-12-19-snapshot-overlap-alias-fuzz-increment-750.md`.
