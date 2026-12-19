@@ -7748,3 +7748,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Increment 945: corrected four Dictionary.Delete backing-slot assertions to inspect the backing array within capacity. Commit `a9f25dc`.
 - [ ] CI #2884 is running; #2886 is queued for the latest main commit.
 - Remaining CI concerns: malformed BOS reference error precedence, unsupported BOS object types in fuzz fixtures, remaining source-span ordering cases, Parser depth fuzz panic/assertions, Lexer coverage gaps, and any new Vet/race failures.
+
+
+### CI refresh — run #2886 (code commit `a9f25dc`)
+
+- [x] Go formatting check passed.
+- [ ] Test step failed; log retrieval is not yet available while the job remains active.
+- [ ] Lexer/Parser 100% coverage gate failed.
+- [ ] Race detector is still running; fuzz and Vet steps are pending.
+- The run is against code commit `a9f25dc`; later documentation-only commits do not change the tested source. Do not report this CI as green.
