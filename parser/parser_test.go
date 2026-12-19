@@ -15550,10 +15550,15 @@ func FuzzParserNestedFailureStateConsistency(f *testing.F) {
 			return lexer.Position{Offset: index * 2, Line: 1, Column: index*2 + 1}
 		}
 		token := func(kind lexer.Kind, index int, value any) lexer.Token {
-			return lexer.Token{
+			start := position(index)
+				end := start
+				if kind != lexer.EOF {
+					end = lexer.Position{Offset: index*2 + 1, Line: 1, Column: index*2 + 2}
+				}
+				return lexer.Token{
 				Kind: kind, Text: fmt.Sprint(value), Value: value,
-				Start: position(index),
-				End:   lexer.Position{Offset: index*2 + 1, Line: 1, Column: index*2 + 2},
+				Start: start,
+				End:   end,
 			}
 		}
 
@@ -18995,10 +19000,15 @@ func FuzzParserBOSExpansionInsideASCIIComposite(f *testing.F) {
 			return lexer.Position{Offset: index * 4, Line: 3, Column: index*4 + 1}
 		}
 		token := func(kind lexer.Kind, index int, value any) lexer.Token {
-			return lexer.Token{
+			start := position(index)
+				end := start
+				if kind != lexer.EOF {
+					end = lexer.Position{Offset: index*4 + 2, Line: 3, Column: index*4 + 3}
+				}
+				return lexer.Token{
 				Kind: kind, Text: fmt.Sprint(value), Value: value,
-				Start: position(index),
-				End:   lexer.Position{Offset: index*4 + 2, Line: 3, Column: index*4 + 3},
+				Start: start,
+				End:   end,
 			}
 		}
 
@@ -19092,10 +19102,15 @@ func FuzzParserBOSFailureRollbackAcrossASCIIComposites(f *testing.F) {
 			return lexer.Position{Offset: index * 3, Line: 4, Column: index*3 + 1}
 		}
 		token := func(kind lexer.Kind, index int, value any) lexer.Token {
-			return lexer.Token{
+			start := position(index)
+				end := start
+				if kind != lexer.EOF {
+					end = lexer.Position{Offset: index*3 + 2, Line: 4, Column: index*3 + 3}
+				}
+				return lexer.Token{
 				Kind: kind, Text: fmt.Sprint(value), Value: value,
-				Start: position(index),
-				End:   lexer.Position{Offset: index*3 + 2, Line: 4, Column: index*3 + 3},
+				Start: start,
+				End:   end,
 			}
 		}
 
@@ -20967,10 +20982,15 @@ func FuzzParserManyRootFailureAtomicity(f *testing.F) {
 			return lexer.Position{Offset: index * 3, Line: 1, Column: index*3 + 1}
 		}
 		token := func(kind lexer.Kind, index int, value any) lexer.Token {
-			return lexer.Token{
+			start := position(index)
+				end := start
+				if kind != lexer.EOF {
+					end = lexer.Position{Offset: index*3 + 2, Line: 1, Column: index*3 + 3}
+				}
+				return lexer.Token{
 				Kind: kind, Text: fmt.Sprint(value), Value: value,
-				Start: position(index),
-				End:   lexer.Position{Offset: index*3 + 2, Line: 1, Column: index*3 + 3},
+				Start: start,
+				End:   end,
 			}
 		}
 
