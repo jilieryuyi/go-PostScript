@@ -5903,3 +5903,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Runtime gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage claim.
 - [x] CI run inspection: Runner Diagnostic #2367 and Go CI #2753 both failed with `steps=null`; no test output is available. CI failure does not block development.
 
+### Increment 887 — top-level BOS failure and Parse cache consistency
+
+- [x] Archive the increment plan before implementation in `docs/plans/2026-12-19-parser-top-level-bos-failure-cache-increment-887.md`.
+- [x] Add `TestTopLevelBOSFailureCachesErrorAfterEarlierRoot` to the existing `parser/parser_test.go`.
+- [x] Verify a successful first root calls Resolver while malformed second-root preflight prevents its callback.
+- [x] Verify nil Program and the exact out-of-sequence SyntaxError at the second root.
+- [x] Verify cursor/depth remain `1/0`, and repeated Parse returns the same cached error without additional Resolver calls.
+- [x] Keep Parser tests grouped; no new test file.
+- [ ] Runtime gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage claim.
+- [x] CI runs #2754 (Go CI) and #2368 (Runner Diagnostic) failed with `steps=null`; no test output available. CI failure does not block development.
+
