@@ -5398,6 +5398,8 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [ ] gofmt, focused test, and full Go suite not yet executed/verified.
 - [ ] Current-head Go CI and Runner Diagnostic pending.
 - Plan: `docs/plans/2026-12-20-parser-repeated-bos-roots-resolver-snapshot-increment-1153.md`.
-- Test commit: `0bb50c92c00dde31479cfefea2899e5fe4bc9d04`.
+- Test commit: `214cc6e79df3803c60b84bff4b4725abb3d1753a`.
 
-- CI snapshot for Increment 1153 test commit `0bb50c92c00dde31479cfefea2899e5fe4bc9d04`: Go CI run `50541097958` is pending; Runner Diagnostic run `50541097934` is queued. Increment 1152 Go CI run `50540813929` has since completed as cancelled; its Runner Diagnostic run `50540813928` remains queued with job `155948022982` not started. No gofmt or test execution evidence is available; validation remains pending.
+- CI snapshot for Increment 1153 test commit `214cc6e79df3803c60b84bff4b4725abb3d1753a`: Go CI run `50541097958` is pending; Runner Diagnostic run `50541097934` is queued. Increment 1152 Go CI run `50540813929` has since completed as cancelled; its Runner Diagnostic run `50540813928` remains queued with job `155948022982` not started. No gofmt or test execution evidence is available; validation remains pending.
+
+- Follow-up cleanup: removed an unused local counter from the regression before validation. Corrected test commit: `214cc6e79df3803c60b84bff4b4725abb3d1753a`. CI for the earlier test commit `0bb50c92c00dde31479cfefea2899e5fe4bc9d04` is not evidence for this corrected commit; new commit workflow state is tracked separately.
