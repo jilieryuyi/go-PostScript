@@ -253,3 +253,10 @@
 - Re-reviewed the sibling-cycle regression graph and the deferred path-map restoration logic. Parser tests remain in the existing `parser/parser_test.go`; no new test file was created.
 - Archived plan `docs/plans/2026-12-20-parser-ci-coverage-revalidation-increment-1073.md` (commit `833a0c093acb8bd052202a0cf395e8135511dc15`).
 - No new test pass is claimed. The next verification checkpoint is the first actual Go CI job/log, followed by Parser coverage review including the ResolverPanicError nil-receiver branch.
+
+
+## 2026-12-20 — Increment 1074: Parser error nil-receiver coverage
+- Added `TestResolverPanicErrorNilReceiver` to the existing Parser test file, asserting the nil receiver's documented stable error string.
+- No production code change and no new test file.
+- Plan archive: `docs/plans/2026-12-20-parser-error-nil-receiver-coverage-increment-1074.md` (commit `fc944f9fb0d1a3f3d4064fa9e0d04e6989358bb5`).
+- Test execution and coverage remain pending because the preceding Go CI run has no allocated jobs; no pass is claimed.
