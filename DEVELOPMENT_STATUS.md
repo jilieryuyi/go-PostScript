@@ -2189,6 +2189,6 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 
 ## 2026-12-19 — Increment 791: Late malformed BOS rollback and parser state isolation
 - [x] Plan archived at `docs/plans/2026-12-19-parser-late-malformed-bos-rollback-increment-791.md`.
-- [ ] Implementation pending in existing `parser/parser_test.go`.
+- [x] Added `FuzzParserLateMalformedBOSRollsBackProgramAndIsolatesState` to existing `parser/parser_test.go`; no new test file.
 - [ ] Runtime validation pending; no tests claimed as run.
-- [ ] CI outcome pending.
+- [x] CI checked: Go CI #2626 and Runner Diagnostic #2240 failed; both job-step lists were empty and logs returned BlobNotFound, so root cause is unknown.
