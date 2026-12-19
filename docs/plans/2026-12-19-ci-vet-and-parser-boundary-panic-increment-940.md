@@ -22,9 +22,9 @@ Remove the current Go vet compile blocker and prevent a Parser boundary test fro
 
 - [x] Inspect current main and retrieve completed CI #2876 diagnostics.
 - [x] Archive plan before implementation.
-- [ ] Fix the VM test diagnostic reference.
-- [ ] Fix the Parser boundary test panic with explicit nil-safe assertions.
-- [ ] Update plan/status/log records and verify current main/CI state.
+- [x] Fix the VM test diagnostic reference; the out-of-scope `peekErr` reference is removed.
+- [x] Make Parser `current()` and `endPosition()` nil-receiver safe, and extend the existing boundary test.
+- [x] Update plan/status/log records and verify current main/CI state.
 
 ## Acceptance
 
