@@ -34883,3 +34883,108 @@ func TestParseCompositeFailureAllowsSourceBasedRecoveryAfterFormFeed(t *testing.
 		t.Errorf("current token after recovery = %#v, %v; want EOF", current, ok)
 	}
 }
+
+
+// TestRepeatedSourceRecoveryAcrossCompositeKinds verifies caller-directed
+// recovery repeatedly alternates malformed source composites and valid roots.
+func TestRepeatedSourceRecoveryAcrossCompositeKinds(t *testing.T) {
+	source := "[1] [{<< /a 2% array mismatch\\f] >> }] {3 << /b 4% procedure mismatch\\f>> } [5] << /c 6 >>"
+	tokens, err := lexer.New([]byte(source)).All()
+	if err != nil {
+		t.Fatalf("lexer.All() error = %v", err)
+	}
+	p := New(tokens)
+
+	assertSuccess := func(wantKind NodeKind, wantValue int64) {
+		t.Helper()
+		node, parseErr := p.parseObject()
+		if parseErr != nil {
+			t.Fatalf("parseObject() at %d: %v", p.pos, parseErr)
+		}
+		if node.Kind != wantKind || len(node.Children) != 1 ||
+			node.Children[0].Kind != AtomNode || node.Children[0].Token.Value != wantValue {
+			t.Fatalf("parsed node = %#v, want kind %v with one integer child %d",
+				node, wantKind, wantValue)
+		}
+		if p.depth != 0 {
+			t.Fatalf("depth after successful parse = %d, want 0", p.depth)
+		}
+	}
+
+	assertFailureAndSkip := func(wantCloser lexer.Kind) {
+		t.Helper()
+		start := p.pos
+		node, parseErr := p.parseObject()
+		if parseErr == nil || !reflect.DeepEqual(node, Node{}) {
+			t.Fatalf("parseObject() at %d = (%#v, %v), want zero Node and error", start, node, parseErr)
+		}
+		syntaxErr, ok := parseErr.(*SyntaxError)
+		if !ok {
+			t.Fatalf("error = %T (%v), want *SyntaxError", parseErr, parseErr)
+		}
+		wantMessage := "mismatched closing delimiter " + wantCloser.String()
+		if syntaxErr.Message != wantMessage {
+			t.Fatalf("error message = %q, want %q", syntaxErr.Message, wantMessage)
+		}
+		if p.pos != start || p.depth != 0 {
+			t.Fatalf("state after failure = cursor %d depth %d, want %d/0", p.pos, p.depth, start)
+		}
+		if current, ok := p.current(); !ok || current.Kind != tokens[start].Kind {
+			t.Fatalf("current token after rollback = %#v, %v; want original opener %s", current, ok, tokens[start].Kind)
+		}
+		_, retryErr := p.parseObject()
+		if retryErr == nil {
+			t.Fatal("repeated parseObject() error = nil, want deterministic failure")
+		}
+		retrySyntaxErr, ok := retryErr.(*SyntaxError)
+		if !ok || retrySyntaxErr.Message != syntaxErr.Message || retrySyntaxErr.Position != syntaxErr.Position {
+			t.Fatalf("repeated error = %#v, want %q at %+v", retryErr, syntaxErr.Message, syntaxErr.Position)
+		}
+		if p.pos != start || p.depth != 0 {
+			t.Fatalf("state after repeated failure = cursor %d depth %d, want %d/0", p.pos, p.depth, start)
+		}
+		// Find the next independent root by locating the token after the
+		// malformed outer composite's matching top-level closer.
+		openDepth := 0
+		var matchingClose lexer.Kind
+		switch tokens[start].Kind {
+		case lexer.ArrayStart:
+			matchingClose = lexer.ArrayEnd
+		case lexer.ProcedureStart:
+			matchingClose = lexer.ProcedureEnd
+		case lexer.DictionaryStart:
+			matchingClose = lexer.DictionaryEnd
+		default:
+			t.Fatalf("unexpected malformed root opener %s", tokens[start].Kind)
+		}
+		for i := start; i < len(tokens); i++ {
+			switch tokens[i].Kind {
+			case lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart:
+				openDepth++
+			case lexer.ArrayEnd, lexer.ProcedureEnd, lexer.DictionaryEnd:
+				openDepth--
+				if openDepth == 0 {
+					if tokens[i].Kind != matchingClose {
+						t.Fatalf("outer malformed closer = %s, want %s", tokens[i].Kind, matchingClose)
+					}
+					p.pos = i + 1
+					return
+				}
+			}
+		}
+		t.Fatal("could not locate malformed root's outer closing delimiter")
+	}
+
+	assertSuccess(ArrayNode, 1)
+	assertFailureAndSkip(lexer.ArrayEnd)
+	assertSuccess(ProcedureNode, 3)
+	assertFailureAndSkip(lexer.DictionaryEnd)
+	assertSuccess(ArrayNode, 5)
+	assertSuccess(DictionaryNode, 0)
+	if p.pos != len(tokens)-1 || p.depth != 0 {
+		t.Fatalf("final state = cursor %d depth %d, want EOF index %d and depth 0", p.pos, len(tokens)-1, p.depth)
+	}
+	if current, ok := p.current(); !ok || current.Kind != lexer.EOF {
+		t.Fatalf("final current token = %#v, %v; want EOF", current, ok)
+	}
+}
