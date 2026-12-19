@@ -837,3 +837,5 @@
 - Three Token root orders verify tie-order independence. Assertions cover len/cap, shared backing identity, overlap, capacity-tail values, source detachment, and clone-only mutation propagation.
 - Test commit: `90be26423cdcfe4b444b70c502c8ba081adc9f09`.
 - gofmt and Go test execution remain unverified; CI result pending.
+
+- CI snapshot for test commit `90be26423cdcfe4b444b70c502c8ba081adc9f09`: Go CI run `50539241841` is pending with no jobs allocated; Runner Diagnostic run `50539241784` is queued with job `155943054908` not started. Combined status has no checks. Previous increment 1143 Go CI run `50539034351` is now `cancelled`; its Runner Diagnostic run `50539034314` remains queued. No gofmt/test execution evidence is available; both increments remain unverified.
