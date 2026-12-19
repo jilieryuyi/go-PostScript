@@ -7063,3 +7063,12 @@ Archived the plan before implementation. Added `TestMixedCompositeBOSDepthBounda
 The GitHub-only editing connection does not expose a local Go checkout, so gofmt, focused tests, and `go test ./...` have not been run. No test-pass or coverage claim is made.
 
 CI follow-up: Go CI `50477541479` and Runner Diagnostic `50477541490` failed on implementation commit `9b2c5339823d8575db824024fa51ccbb09bb937a`. Both jobs reported `runner_id=0` and zero steps; no test process ran. Classified as runner infrastructure failure, not a code-level test result.
+ 
+## 2026-12-19 — Increment 886: top-level BOS root Resolver ordering
+
+Archived the plan before implementation. Added `TestTopLevelBOSRootsPreserveResolverSourceOrder` to the existing `parser/parser_test.go`. The regression constructs two independent top-level BOS roots with encoded Type 3 system names, one executable and one literal, and checks that the shared Resolver is called in source order `[401, 402]`. It also verifies both roots remain separate ordered Program nodes and that the resolved values, token kinds, and executable flags are preserved. No new test file was added.
+
+The GitHub-only editing connection does not expose a local Go checkout/runtime, so gofmt, focused Parser tests, and `go test ./...` remain unexecuted. No test-pass or coverage claim is made.
+
+CI follow-up: Runner Diagnostic #2367 (run `50477778912`) and Go CI #2753 (run `50477778942`) both failed for implementation commit `e2c516327e5c8353748b6f2e17a4afe5088608cc`. The returned job summaries had `steps=null` and no logs; no test output was available. Classified as CI/runner infrastructure failure, not a code-level test result. Development continues.
+
