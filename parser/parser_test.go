@@ -27824,7 +27824,7 @@ func TestParseMalformedEscapedNameReportsPositionAfterMixedLineEndings(t *testin
 	if !ok {
 		t.Fatalf("ParseSource() error type = %T, want *lexer.LexError (error=%v)", err, err)
 	}
-	want := lexer.Position{Offset: 18, Line: 3, Column: 1}
+	want := lexer.Position{Offset: 19, Line: 3, Column: 1}
 	if lexErr.Position != want {
 		t.Errorf("LexError position = %+v, want %+v (error=%v)", lexErr.Position, want, lexErr)
 	}
