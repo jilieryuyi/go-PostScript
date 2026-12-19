@@ -20183,3 +20183,137 @@ func FuzzParserDelimiterStreamsKeepCachedOutcome(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserValidCompositeStreamsMatchGeneratedAST builds balanced nested
+// PostScript composites and checks the resulting AST accounts for every
+// generated object while preserving composite kinds and execution attributes.
+func FuzzParserValidCompositeStreamsMatchGeneratedAST(f *testing.F) {
+	for _, seed := range [][]byte{
+		{0, 1, 2, 3, 4, 5},
+		{4, 4, 4, 4, 4, 4, 4, 4, 4},
+		{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12},
+		{0, 5, 10, 15, 20, 25, 30, 35},
+		{255, 254, 253, 252, 251, 250},
+	} {
+		f.Add(seed)
+	}
+
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 64 {
+			input = input[:64]
+		}
+		type frame struct {
+			closing lexer.Kind
+		}
+		stack := make([]frame, 0, 8)
+		tokens := make([]lexer.Token, 0, len(input)+9)
+		topLevelObjects, totalObjects := 0, 0
+		appendToken := func(kind lexer.Kind, value any, text string) {
+			offset := len(tokens)
+			tokens = append(tokens, lexer.Token{
+				Kind:  kind,
+				Value: value,
+				Text:  text,
+				Start: lexer.Position{Offset: offset, Line: 1, Column: offset + 1},
+				End:   lexer.Position{Offset: offset + 1, Line: 1, Column: offset + 2},
+			})
+		}
+
+		for _, value := range input {
+			if len(stack) > 0 && value%5 == 0 {
+				appendToken(stack[len(stack)-1].closing, nil, "")
+				stack = stack[:len(stack)-1]
+				continue
+			}
+			if len(stack) < 8 && value%4 == 0 {
+				var opening, closing lexer.Kind
+				switch value % 3 {
+				case 0:
+					opening, closing = lexer.ArrayStart, lexer.ArrayEnd
+				case 1:
+					opening, closing = lexer.ProcedureStart, lexer.ProcedureEnd
+				default:
+					opening, closing = lexer.DictionaryStart, lexer.DictionaryEnd
+				}
+				if len(stack) == 0 {
+					topLevelObjects++
+				}
+				totalObjects++
+				appendToken(opening, nil, "")
+				stack = append(stack, frame{closing: closing})
+				continue
+			}
+
+			var kind lexer.Kind
+			var atom any
+			var text string
+			switch value % 4 {
+			case 0:
+				kind, atom, text = lexer.Integer, int64(value), fmt.Sprint(value)
+			case 1:
+				text = fmt.Sprintf("name-%d", value)
+				kind, atom = lexer.Name, text
+			case 2:
+				kind, atom = lexer.Boolean, value%2 == 0
+				text = fmt.Sprint(atom)
+			default:
+				kind, atom = lexer.String, []byte{value}
+			}
+			if len(stack) == 0 {
+				topLevelObjects++
+			}
+			totalObjects++
+			appendToken(kind, atom, text)
+		}
+		for len(stack) > 0 {
+			appendToken(stack[len(stack)-1].closing, nil, "")
+			stack = stack[:len(stack)-1]
+		}
+		position := lexer.Position{Offset: len(tokens), Line: 1, Column: len(tokens) + 1}
+		tokens = append(tokens, lexer.Token{Kind: lexer.EOF, Start: position, End: position})
+
+		program, err := New(tokens).Parse()
+		if err != nil {
+			t.Fatalf("generated balanced token stream failed to parse: %v", err)
+		}
+		if len(program.Nodes) != topLevelObjects {
+			t.Fatalf("top-level AST nodes = %d, want %d", len(program.Nodes), topLevelObjects)
+		}
+		var countAST func(Node) int
+		countAST = func(node Node) int {
+			count := 1
+			switch node.Kind {
+			case ArrayNode:
+				if node.Token.Kind != lexer.ArrayStart || node.Executable {
+					t.Fatalf("array AST node has token %s and executable=%t", node.Token.Kind, node.Executable)
+				}
+			case ProcedureNode:
+				if node.Token.Kind != lexer.ProcedureStart || !node.Executable {
+					t.Fatalf("procedure AST node has token %s and executable=%t", node.Token.Kind, node.Executable)
+				}
+			case DictionaryNode:
+				if node.Token.Kind != lexer.DictionaryStart || node.Executable {
+					t.Fatalf("dictionary AST node has token %s and executable=%t", node.Token.Kind, node.Executable)
+				}
+			case AtomNode:
+				if len(node.Children) != 0 {
+					t.Fatalf("atom node unexpectedly has %d children", len(node.Children))
+				}
+			default:
+				t.Fatalf("unknown AST node kind %d", node.Kind)
+			}
+			for _, child := range node.Children {
+				count += countAST(child)
+			}
+			return count
+		}
+		gotObjects := 0
+		for _, node := range program.Nodes {
+			gotObjects += countAST(node)
+		}
+		if gotObjects != totalObjects {
+			t.Fatalf("recursive AST object count = %d, want %d", gotObjects, totalObjects)
+		}
+	})
+}
