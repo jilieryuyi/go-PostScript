@@ -12406,6 +12406,118 @@ func TestParseSourceBOSAcrossNestedPathsPreservesDepthFirstResolverOrder(t *test
 	}
 }
 
+
+// TestBOSPreflightRejectsMalformedLaterObjectsBeforeResolverSideEffects
+// ensures a valid earlier name cannot trigger a callback before the entire
+// BOS expansion has passed structural validation.
+func TestBOSPreflightRejectsMalformedLaterObjectsBeforeResolverSideEffects(t *testing.T) {
+	start := lexer.Position{Offset: 17, Line: 2, Column: 6}
+	end := lexer.Position{Offset: 39, Line: 2, Column: 28}
+	sequence := &lexer.BinaryObjectSequence{
+		TopLevelCount: 2,
+		Objects: []lexer.BinaryObject{
+			{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: 701}, Executable: true},
+			{Type: 1, Value: "malformed integer payload"},
+		},
+	}
+	var calls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		calls = append(calls, index)
+		return "must-not-be-resolved", true
+	})
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: start, End: end},
+		{Kind: lexer.EOF, Start: end, End: end},
+	}, resolver)
+
+	for attempt := 1; attempt <= 2; attempt++ {
+		program, err := p.Parse()
+		if program != nil {
+			t.Fatalf("attempt %d Parse() program = %#v, want nil", attempt, program)
+		}
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok {
+			t.Fatalf("attempt %d Parse() error = %T (%v), want *SyntaxError", attempt, err, err)
+		}
+		if syntaxErr.Message != "binary integer object has invalid payload" {
+			t.Errorf("attempt %d error message = %q, want malformed integer payload", attempt, syntaxErr.Message)
+		}
+		if syntaxErr.Position != start {
+			t.Errorf("attempt %d error position = %+v, want BOS start %+v", attempt, syntaxErr.Position, start)
+		}
+		if p.pos != 0 || p.depth != 0 {
+			t.Errorf("attempt %d parser state = pos %d depth %d, want 0/0", attempt, p.pos, p.depth)
+		}
+		if len(calls) != 0 {
+			t.Fatalf("attempt %d Resolver calls = %v, want none before full BOS preflight succeeds", attempt, calls)
+		}
+		if attempt == 1 {
+			firstErr := err
+			_, repeatedErr := p.Parse()
+			if repeatedErr != firstErr {
+				t.Fatalf("cached Parse() error = %v, want identical error %v", repeatedErr, firstErr)
+			}
+			break
+		}
+	}
+}
+
+// TestBOSNestedArrayDepthBoundaryEnforcesConfiguredLimit verifies the
+// expansion depth limit at its exact boundary and one level below it.
+func TestBOSNestedArrayDepthBoundaryEnforcesConfiguredLimit(t *testing.T) {
+	start := lexer.Position{Offset: 51, Line: 4, Column: 2}
+	end := lexer.Position{Offset: 67, Line: 4, Column: 18}
+	sequence := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+			{Type: 1, Value: int64(5)},
+		},
+	}
+
+	t.Run("at maximum depth", func(t *testing.T) {
+		p := NewWithMaxDepth([]lexer.Token{
+			{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: start, End: end},
+			{Kind: lexer.EOF, Start: end, End: end},
+		}, 3)
+		program, err := p.Parse()
+		if err != nil {
+			t.Fatalf("Parse() error = %v, want success at maximum depth", err)
+		}
+		if program == nil || len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 1 {
+			t.Fatalf("Program = %#v, want one expanded BOS root", program)
+		}
+		if p.pos != 1 || p.depth != 0 {
+			t.Errorf("parser state = pos %d depth %d, want 1/0", p.pos, p.depth)
+		}
+	})
+
+	t.Run("one level beyond maximum", func(t *testing.T) {
+		p := NewWithMaxDepth([]lexer.Token{
+			{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: start, End: end},
+			{Kind: lexer.EOF, Start: end, End: end},
+		}, 2)
+		program, err := p.Parse()
+		if program != nil {
+			t.Fatalf("Parse() program = %#v, want nil beyond maximum depth", program)
+		}
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok {
+			t.Fatalf("Parse() error = %T (%v), want *SyntaxError", err, err)
+		}
+		if syntaxErr.Message != "binary object nesting depth exceeded" {
+			t.Errorf("SyntaxError message = %q, want binary object nesting depth exceeded", syntaxErr.Message)
+		}
+		if syntaxErr.Position != start {
+			t.Errorf("SyntaxError position = %+v, want BOS start %+v", syntaxErr.Position, start)
+		}
+		if p.pos != 0 || p.depth != 0 {
+			t.Errorf("parser state = pos %d depth %d, want rollback to 0/0", p.pos, p.depth)
+		}
+	})
+}
+
 // TestNestedDictionaryArrayBOSFailureRestoresNonZeroEntryState verifies a
 // malformed BOS deep inside a Dictionary restores every enclosing frame to
 // the caller's non-zero cursor and depth.
