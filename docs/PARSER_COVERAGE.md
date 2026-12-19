@@ -747,3 +747,12 @@ undefinedundefinedundefined
 - [ ] Runtime tests and coverage measurement remain unverified; no coverage percentage or passing result is claimed.
 - [x] No push workflow run was returned for test commit `3b89452`.
 
+
+
+## Increment 828 — escaped names, empty names, and lexical error propagation
+- [x] Added parser coverage for hexadecimal-escaped name bytes (space, hash, slash) across executable, literal, and immediately evaluated names.
+- [x] Added empty literal and immediately evaluated name cases, preserving token kind and empty decoded value.
+- [x] Added public ParseSource checks that malformed/incomplete name escapes propagate Lexer errors at exact source positions.
+- [ ] Runtime tests and coverage measurement remain unverified; no coverage percentage or passing result is claimed.
+- [x] No push workflow run was returned for test commit `67a2cc0`.
+
