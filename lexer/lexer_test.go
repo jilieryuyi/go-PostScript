@@ -4716,11 +4716,11 @@ func TestLexHexStringsAcceptEveryPostScriptWhitespaceByte(t *testing.T) {
 	}{
 		{name: "nul", source: []byte{'<', '4', 0, '1', '>'}, want: "A"},
 		{name: "tab", source: []byte{'<', '4', '\\t', '1', '>'}, want: "A"},
-		{name: "line-feed", source: []byte{'<', '4', '\\n', '1', '>'}, want: "A"},
+		{name: "line-feed", source: []byte{'<', '4', '\n', '1', '>'}, want: "A"},
 		{name: "form-feed", source: []byte{'<', '4', '\\f', '1', '>'}, want: "A"},
-		{name: "carriage-return", source: []byte{'<', '4', '\\r', '1', '>'}, want: "A"},
+		{name: "carriage-return", source: []byte{'<', '4', '\r', '1', '>'}, want: "A"},
 		{name: "space", source: []byte{'<', '4', ' ', '1', '>'}, want: "A"},
-		{name: "odd-nibble-across-whitespace", source: []byte{'<', 'A', '\\r', '\\n', '>'}, want: "\\xa0"},
+		{name: "odd-nibble-across-whitespace", source: []byte{'<', 'A', '\r', '\n', '>'}, want: "\\xa0"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -9246,9 +9246,9 @@ func TestLexBinaryObjectSequenceCRLFBoundaryPositions(t *testing.T) {
 		t.Run(encoding.name, func(t *testing.T) {
 			t.Run("CRLF split across payload boundary", func(t *testing.T) {
 				payload := bosObject(5, 1, 8, encoding.little)
-				payload = append(payload, '\\r')
+				payload = append(payload, '\r')
 				source := bosNormal(encoding.tokenType, 1, payload, encoding.little)
-				source = append(source, '\\n', '7')
+				source = append(source, '\n', '7')
 
 				l := New(source)
 				bos, err := l.Next()
@@ -9287,7 +9287,7 @@ func TestLexBinaryObjectSequenceCRLFBoundaryPositions(t *testing.T) {
 
 			t.Run("CRLF fully inside payload", func(t *testing.T) {
 				payload := bosObject(5, 2, 8, encoding.little)
-				payload = append(payload, '\\r', '\\n')
+				payload = append(payload, '\r', '\n')
 				source := bosNormal(encoding.tokenType, 1, payload, encoding.little)
 				source = append(source, '7')
 
@@ -9354,9 +9354,9 @@ func TestLexBinaryObjectSequenceExtendedHeaderCRLFBoundaryPositions(t *testing.T
 
 			t.Run("CRLF split across extended payload boundary", func(t *testing.T) {
 				payload := bosObject(5, 1, 8, encoding.little)
-				payload = append(payload, '\\r')
+				payload = append(payload, '\r')
 				source := makeSource(payload)
-				source = append(source, '\\n', '7')
+				source = append(source, '\n', '7')
 
 				l := New(source)
 				bos, err := l.Next()
@@ -9388,7 +9388,7 @@ func TestLexBinaryObjectSequenceExtendedHeaderCRLFBoundaryPositions(t *testing.T
 
 			t.Run("CRLF fully inside extended payload", func(t *testing.T) {
 				payload := bosObject(5, 2, 8, encoding.little)
-				payload = append(payload, '\\r', '\\n')
+				payload = append(payload, '\r', '\n')
 				source := makeSource(payload)
 				source = append(source, '7')
 
