@@ -7935,3 +7935,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Compared `.github/workflows/ci.yml` against the current test files: all three named fuzz targets exist; CI Go 1.22.x agrees with `go.mod` Go 1.22.
 - Confirmed Lexer and Parser tests remain grouped in their respective module files. No speculative workflow/source change was made.
 - Go CI `50545815023` is still Pending with zero jobs/artifacts; Runner Diagnostic `50544561171` is still Queued. No runtime test result is available.
+
+## Increment 1175 — stale Actions run triage
+- Archived plan: `docs/plans/2026-12-20-stale-actions-run-triage-increment-1175.md`.
+- Rechecked outstanding runs and found no executable CI job: Go CI `50545815023` is Pending with zero jobs/artifacts; Runner Diagnostic `50544561171` is Queued with one unstarted job. Cancelled runs have no jobs to rerun.
+- Audited `cancel-in-progress: false`; no evidence supports blaming automatic concurrency cancellation.
+- Confirmed existing nil-receiver regression tests already cover Lexer `Next`, `All`, and nil `LexError.Error`; did not add duplicate cases.
+- Go 1.23.2 is available locally, but no repository checkout exists; shallow clone failed due to GitHub DNS resolution. No local test result is claimed.
+- Authorized manual workflow dispatch remains necessary; both 100.0% coverage gates remain unchanged and unverified.
