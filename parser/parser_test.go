@@ -28024,7 +28024,7 @@ func TestParseSourceEmptyAndTriviaOnly(t *testing.T) {
 // TestParseSourceTopLevelTriviaPreservesRootSpans verifies that comments and
 // whitespace between top-level objects are skipped without disturbing spans.
 func TestParseSourceTopLevelTriviaPreservesRootSpans(t *testing.T) {
-	source := "% header\\r\\n 17 % between\\r\\n[1] % tail\\n{add}"
+	source := "% header\r\n 17 % between\r\n[1] % tail\n{add}"
 	program, err := ParseSource([]byte(source))
 	if err != nil {
 		t.Fatalf("ParseSource() error = %v", err)
