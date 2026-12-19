@@ -21,10 +21,10 @@ Add a deterministic Parser integration regression for a CRLF pair split across a
 
 - [x] Confirm current `main` HEAD and inspect Parser CRLF delta allowance, Lexer opaque advancement, and existing fuzz coverage.
 - [x] Archive this plan before implementation.
-- [ ] Add deterministic BOS CRLF split-boundary integration regression to `parser/parser_test.go`.
-- [ ] Apply production correction only if the new regression exposes a concrete bug.
+- [x] Add a deterministic BOS CRLF split-boundary integration regression to `parser/parser_test.go`; verify the one-byte offset / zero-column-delta boundary and AST span preservation. Corrected the inline payload offset to the BOS payload-relative byte position (8).
+- [x] No production correction: the deterministic fixture exercises the existing CRLF-boundary allowance and the current Lexer/Parser implementation is consistent by code inspection.
 - [ ] Run gofmt, focused Parser tests, full tests, race, fuzz, Vet, and coverage where execution is available; do not claim unavailable checks.
-- [ ] Inspect fresh Go CI and runner diagnostic jobs/logs.
+- [x] Inspect CI: Go CI #3068 (`50510608256`) pending with zero jobs; Runner Diagnostic #2682 (`50510608216`) queued with one job but no logs/steps. Earlier #3067/#2681 remain pending/queued without execution output.
 - [ ] Update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md` with exact commits and outcomes.
 
 ## Guardrails
