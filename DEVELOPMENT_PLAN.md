@@ -5322,3 +5322,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Inspect hosted runner logs when jobs start.
 - Code commit: `d377932eb6f9b3cc4b4cfe093d7962dfd756b00d`.
 - Status: implementation complete; runtime validation pending.
+
+## Increment 1185 — Nested execution-marker reference cleanup
+- [x] Archived plan: `docs/plans/2026-12-20-nested-marker-reference-cleanup-increment-1185.md`.
+- [x] Extended the existing consolidated marker-scope test in `vm/vm_test.go` with composite outer/inner marker procedures and discarded pending composite work.
+- [x] Verified inner marker removal preserves the outer marker payload and clears all backing-capacity slots.
+- [x] No production code change and no new test file.
+- [ ] Local formatting, focused VM tests, and full suite remain unexecuted/unverified.
+- [x] Go CI run `50548304319` targets code commit `8dada8e0185f2f12413757a97f61184ec7825baa` and is pending with no jobs.
+- [ ] Inspect runner logs when jobs become available.
+- Code commit: `8dada8e0185f2f12413757a97f61184ec7825baa`.
+- Status: implementation complete; runtime validation pending.
