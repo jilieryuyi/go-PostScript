@@ -29,9 +29,9 @@
 
 - `lexer/lexer.go`: ordinary `advance` now treats Form Feed like LF for line/column tracking.
 - `lexer/binary.go`: opaque advancement also treats Form Feed as a line ending. A CR ending an opaque chunk sets `pendingCR` whenever more source remains; the next advance resolves LF versus non-LF.
-- Added an opaque Form Feed position assertion inside the existing `TestAdvanceAfterOpaqueCRDistinguishesFollowingBytes` in `lexer/lexer_test.go`.
+- Added an opaque Form Feed position assertion inside the existing `TestAdvanceAfterOpaqueCRDistinguishesFollowingBytes` in `lexer/lexer_test.go`. A follow-up review caught that the fixture initially encoded a literal backslash-plus-`f`; commit `cfa8350` corrects it to the actual Form Feed byte.
 - Commits: `5cf82df` (ordinary advancement), `59657fa` (opaque advancement), `9c61d68` (test).
-- Fresh CI pending; focused local test execution was not available through the connected GitHub editing workflow.
+- CI for `9c61d68` completed with test-suite and coverage-gate failures. Commit `cfa8350` corrects the test fixture and has a fresh CI run pending; focused local test execution was not available through the connected GitHub editing workflow.
 
 ## Acceptance
 
