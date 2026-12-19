@@ -5758,3 +5758,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Obtain a CI run against current main HEAD and verify all validation gates.
 - [ ] Fix reproducible failures and measured coverage gaps; retain strict tests and coverage requirements.
 - Status: queue/source snapshot reconciled; current-main runtime validation remains unverified.
+
+
+### 2026-12-20 — Increment 1228: VM atan/exp operator implementation
+- [x] Archive `docs/plans/2026-12-20-vm-atan-exp-operators-increment-1228.md` before implementation.
+- [x] Identify missing standard numeric operators `atan` and `exp` in the VM registry.
+- [ ] Implement and register both operators with stack-atomic validation.
+- [ ] Add regression coverage to existing `vm/vm_test.go`; do not add test files.
+- [ ] Verify CI, race, fuzz, vet, and 100.0% Lexer/Parser coverage.
+- Status: plan archived; implementation pending.
