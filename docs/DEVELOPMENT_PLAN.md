@@ -6797,3 +6797,6 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Use fresh CI output to isolate remaining BOS graph, depth, and nested composite rollback failures.
 - [ ] Re-run full suite, coverage, race, fuzz, and formatting checks.
 - Plan: `docs/plans/2026-12-19-parser-token-fixture-and-bos-graph-increment-974.md`.
+
+- [x] Increment 974 follow-up: correct cycle-closure leaf depth, shared cyclic sibling structure, BOS wrapper traversal, and valid enclosing-depth fixture.
+- [ ] Await current Runner Diagnostic; triage remaining failures from the latest tested HEAD, not stale runs.
