@@ -38981,3 +38981,73 @@ func TestParserResolverMutationOfNestedBOSPayloadDoesNotChangeLaterTokenSnapshot
 			cachedProgram, cachedErr, resolverCalls)
 	}
 }
+
+
+// TestParserSnapshotPreservesOverlappingNestedPayloadSliceViews verifies that
+// partially overlapping []any views discovered through different token payload
+// paths share one detached backing region in the Parser's immutable snapshot.
+func TestParserSnapshotPreservesOverlappingNestedPayloadSliceViews(t *testing.T) {
+	backing := []any{"left", "shared", "right"}
+	firstView := backing[0:2:3]
+	secondView := backing[1:3:3]
+	firstSequence := &lexer.BinaryObjectSequenceData{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 1, Value: []any{firstView}},
+		},
+	}
+	secondSequence := &lexer.BinaryObjectSequenceData{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 1, Value: secondView},
+		},
+	}
+	p := New([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: firstSequence},
+		{Kind: lexer.BinaryObjectSequence, Value: secondSequence},
+		{Kind: lexer.EOF},
+	})
+
+	firstSnapshot, ok := p.tokens[0].Value.(*lexer.BinaryObjectSequenceData)
+	if !ok || firstSnapshot == nil {
+		t.Fatalf("first token snapshot = %#v, want BOS sequence", p.tokens[0].Value)
+	}
+	secondSnapshot, ok := p.tokens[1].Value.(*lexer.BinaryObjectSequenceData)
+	if !ok || secondSnapshot == nil {
+		t.Fatalf("second token snapshot = %#v, want BOS sequence", p.tokens[1].Value)
+	}
+	wrapper, ok := firstSnapshot.Objects[0].Value.([]any)
+	if !ok || len(wrapper) != 1 {
+		t.Fatalf("nested wrapper = %#v, want one-element []any", firstSnapshot.Objects[0].Value)
+	}
+	firstViewSnapshot, ok := wrapper[0].([]any)
+	if !ok || len(firstViewSnapshot) != 2 || cap(firstViewSnapshot) != 3 {
+		t.Fatalf("first nested view = %#v (len=%d cap=%d), want len 2 cap 3",
+			wrapper[0], len(firstViewSnapshot), cap(firstViewSnapshot))
+	}
+	secondViewSnapshot, ok := secondSnapshot.Objects[0].Value.([]any)
+	if !ok || len(secondViewSnapshot) != 2 || cap(secondViewSnapshot) != 2 {
+		t.Fatalf("second nested view = %#v (len=%d cap=%d), want len 2 cap 2",
+			secondSnapshot.Objects[0].Value, len(secondViewSnapshot), cap(secondViewSnapshot))
+	}
+	if &firstViewSnapshot[1] != &secondViewSnapshot[0] {
+		t.Fatal("overlapping nested payload views do not share the same cloned backing slot")
+	}
+	if &firstViewSnapshot[0] == &backing[0] || &secondViewSnapshot[0] == &backing[1] {
+		t.Fatal("parser snapshot still aliases caller-owned []any backing storage")
+	}
+
+	backing[1] = "caller mutation"
+	if firstViewSnapshot[1] != "shared" || secondViewSnapshot[0] != "shared" {
+		t.Fatalf("caller mutation leaked into snapshots: first=%#v second=%#v",
+			firstViewSnapshot[1], secondViewSnapshot[0])
+	}
+	firstViewSnapshot[1] = "snapshot mutation"
+	if secondViewSnapshot[0] != "snapshot mutation" {
+		t.Fatalf("overlap mutation not shared: second view = %#v, want snapshot mutation",
+			secondViewSnapshot[0])
+	}
+	if backing[1] != "caller mutation" {
+		t.Fatalf("snapshot mutation escaped to caller backing: %#v", backing[1])
+	}
+}
