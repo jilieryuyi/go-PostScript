@@ -1058,3 +1058,10 @@
 - Re-read `.github/workflows/ci.yml`; verified the Vet step appears before the artifact upload and `vet.log` remains included.
 - Runtime validation remains pending because the hosted runner queue has not started the jobs.
 
+## Increment 1167 — Runner queue amplification mitigation
+- Actions API reported 131 queued runs for `main`, with the backlog overwhelmingly consisting of auxiliary Runner Diagnostic runs; canonical Go CI was pending with zero jobs.
+- The auxiliary diagnostic duplicated canonical CI's automatic push/PR triggers. Each relevant development push created another diagnostic job despite the existing runner backlog.
+- Changed `.github/workflows/runner-diagnostic.yml` to retain only `workflow_dispatch`. This prevents future automatic queue amplification while preserving on-demand diagnostics.
+- Canonical `.github/workflows/ci.yml` remains automatic on push/PR and all quality gates remain intact.
+- Existing queued runs are not automatically cancelled by this change. Runtime validation remains pending.
+
