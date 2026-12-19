@@ -515,3 +515,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt and Go tests; not executed through the current GitHub connection.
 - [x] Record CI outcome: Go CI `50428372234` and Runner Diagnostic `50428372244` failed; job records expose `steps=null` and `logs_url=null`, and no test output or actionable root cause is available.
 - Plan archive: `docs/plans/2026-12-19-vm-budget-admission-and-panic-test-correction-increment-566.md`.
+
+### 2026-12-19 — Increment 567: execution budget and stack identity boundaries
+- [x] Add coverage proving execution budget and step count remain cumulative across multiple Execute calls.
+- [x] Add coverage proving a final Operator cannot replace OperandStack and return success; deferred validation restores the original pointer and reports an integrity error.
+- [x] Confirm existing built-in numeric operators validate operands before mutation; avoid imposing an unverified global operand-stack rollback policy.
+- [x] Keep tests grouped in `vm/vm_test.go`.
+- [ ] Run gofmt and Go tests; not executed through the current GitHub connection.
+- [ ] Record CI outcome.
+- Plan archive: `docs/plans/2026-12-19-vm-execution-budget-and-stack-identity-increment-567.md`.
