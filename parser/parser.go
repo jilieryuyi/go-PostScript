@@ -553,6 +553,9 @@ func (p *Parser) parseObject() (Node, error) {
 		if !ok || seq == nil || seq.TopLevelCount < 1 || seq.TopLevelCount > len(seq.Objects) {
 			return Node{}, &SyntaxError{Position: tok.Start, Message: "invalid binary object sequence payload"}
 		}
+		if err := validateBinarySequenceMetadata(seq); err != nil {
+			return Node{}, &SyntaxError{Position: tok.Start, Message: err.Error()}
+		}
 		// Preflight every expanded top-level object without a resolver before
 		// allowing caller-controlled callbacks. A malformed later record must
 		// not leave partial resolver side effects from earlier valid names.
@@ -774,6 +777,28 @@ func (p *Parser) current() (lexer.Token, bool) {
 	return p.tokens[p.pos], true
 }
 
+
+// validateBinarySequenceMetadata checks envelope fields when callers provide
+// them. Zero values remain accepted for compatibility with manually constructed
+// BinaryObjectSequence values predating these metadata fields.
+func validateBinarySequenceMetadata(seq *lexer.BinaryObjectSequence) error {
+	if seq == nil {
+		return fmt.Errorf("invalid binary object sequence payload")
+	}
+	if seq.TokenType != 0 && (seq.TokenType < 128 || seq.TokenType > 131) {
+		return fmt.Errorf("invalid binary object sequence token type %d", seq.TokenType)
+	}
+	if seq.TotalSize != 0 {
+		headerSize := 4
+		if seq.TopLevelCount > 255 {
+			headerSize = 8
+		}
+		if seq.TotalSize < headerSize || len(seq.Objects) > (seq.TotalSize-headerSize)/8 {
+			return fmt.Errorf("binary object sequence total size %d cannot contain %d object records and its %d-byte header", seq.TotalSize, len(seq.Objects), headerSize)
+		}
+	}
+	return nil
+}
 
 // binaryObjectNode materializes one object record while retaining the flat
 // sequence in the root token. A recursive array reference is kept as a
