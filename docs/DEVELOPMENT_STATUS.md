@@ -7260,5 +7260,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Checks typed LexError positions, successful token source spans, source spelling, and bounded lexer state.
 - [x] No production code changes and no additional test file.
 - [ ] gofmt, focused fuzz, `go test ./...`, race, vet, and Lexer/Parser coverage remain unexecuted; no pass or coverage percentage is claimed.
-- [x] Push workflow lookup for implementation commit `ddaeda84d721a9d26a4a3cfaffe51d74440d7b2d` returned no runs.
+- [x] Push workflows for implementation commit `ddaeda84d721a9d26a4a3cfaffe51d74440d7b2d` failed: Go CI run `50469503189` and Runner Diagnostic run `50469503158`. Both job step lists are empty; the failure cause cannot be attributed to the code.
 - Plan: `docs/plans/2026-12-19-lexer-binary-truncation-bounds-increment-835.md`.
