@@ -2,7 +2,7 @@
 
 Date: 2026-12-19
 Branch: main
-Status: In progress
+Status: Completed — implementation committed; execution validation pending
 
 ## Objective
 Extend arbitrary-token-stream fuzz validation to cover source metadata copied onto every materialized BOS node.
@@ -13,11 +13,11 @@ Extend arbitrary-token-stream fuzz validation to cover source metadata copied on
 
 ## Work
 - [x] Archive this incremental plan before implementation.
-- [ ] Assert each materialized BOS node Start/End exactly matches its BOS root token span.
-- [ ] Assert each materialized BOS node Token.Text equals the parser's canonical formatting of its source BinaryObject.Value.
+- [x] Assert each materialized BOS node Start/End exactly matches its BOS root token span.
+- [x] Assert each materialized BOS node Token.Text equals the parser's canonical formatting of its source BinaryObject.Value.
 - [ ] Keep recursive shared-reference and cycle checks intact.
-- [ ] Update development plan, status, and log.
-- [ ] Record actual execution-validation status without claiming unrun tests.
+- [x] Updated development plan, status, and log.
+- [ ] gofmt, focused fuzz, package/full tests, race, and vet were not executed; no pass is claimed.
 
 ## Constraints
 - Reuse parser/parser_test.go and FuzzParserArbitraryTokenStreams.
