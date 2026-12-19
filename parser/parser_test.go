@@ -32156,3 +32156,66 @@ func TestBinaryObjectCycleClosureDepthBoundaryAndRollback(t *testing.T) {
 		}
 	})
 }
+
+
+func TestParseBinaryObjectSequenceSharedCyclicSubgraphAcrossRoots(t *testing.T) {
+	position := lexer.Position{Offset: 94, Line: 9, Column: 5}
+	seq := &lexer.BinaryObjectSequence{
+		TopLevelCount: 2,
+		Objects: []lexer.BinaryObject{
+			// Both top-level roots point at the same shared array object.
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+			// The shared array contains a self-cycle and a resolver-backed name.
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 3, Length: 2}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
+			{Type: 3, Length: ^uint16(0), Executable: true, Value: lexer.EncodedSystemName{Index: 94}},
+		},
+	}
+	resolverCalls := 0
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: seq, Start: position, End: position},
+		{Kind: lexer.EOF, Start: position, End: position},
+	}, lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		resolverCalls++
+		if index != 94 {
+			t.Errorf("resolver index = %d, want 94", index)
+		}
+		return "shared-name", true
+	}))
+
+	program, err := p.Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	if program == nil || len(program.Nodes) != 1 {
+		t.Fatalf("Parse() program = %#v, want one BOS wrapper node", program)
+	}
+	wrapper := program.Nodes[0]
+	if wrapper.Kind != ArrayNode || len(wrapper.Children) != 2 {
+		t.Fatalf("BOS wrapper = %#v, want two top-level roots", wrapper)
+	}
+	for rootIndex, root := range wrapper.Children {
+		if root.Kind != ArrayNode || len(root.Children) != 1 {
+			t.Fatalf("root %d = %#v, want one shared-subgraph child", rootIndex, root)
+		}
+		shared := root.Children[0]
+		if shared.Kind != ArrayNode || len(shared.Children) != 2 {
+			t.Fatalf("root %d shared node = %#v, want cycle and name children", rootIndex, shared)
+		}
+		closing := shared.Children[0]
+		if closing.Kind != ArrayNode || len(closing.Children) != 0 {
+			t.Fatalf("root %d cycle closure = %#v, want finite empty-child array", rootIndex, closing)
+		}
+		resolved := shared.Children[1]
+		if resolved.Kind != AtomNode || resolved.Token.Value != "shared-name" || resolved.Token.Kind != lexer.Name {
+			t.Fatalf("root %d resolved name = %#v, want executable name shared-name", rootIndex, resolved)
+		}
+	}
+	if resolverCalls != 2 {
+		t.Errorf("resolver calls = %d, want one call for each materialized root", resolverCalls)
+	}
+	if p.pos != 2 || p.depth != 0 {
+		t.Errorf("parser state = pos %d depth %d, want 2/0", p.pos, p.depth)
+	}
+}
