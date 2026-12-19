@@ -3,6 +3,7 @@ package parser
 
 import (
 	"fmt"
+	"math"
 	"reflect"
 	"sort"
 	"sync"
@@ -554,6 +555,9 @@ func (p *Parser) parseObject() (Node, error) {
 			case int64:
 				// Integer values are emitted by the binary homogeneous-array decoder.
 			case float64:
+				if !isFiniteReal(value) {
+					return Node{}, &SyntaxError{Position: tok.Start, Message: "invalid homogeneous number array element: non-finite real"}
+				}
 				kind = lexer.Real
 			default:
 				return Node{}, &SyntaxError{Position: tok.Start, Message: "invalid homogeneous number array element"}
@@ -731,8 +735,12 @@ func binaryObjectNode(seq *lexer.BinaryObjectSequence, index int, path map[int]b
 		if obj.Length > 31 {
 			return Node{}, syntaxError("binary real object has invalid fixed-point scale metadata")
 		}
-		if _, ok := obj.Value.(float64); !ok {
+		real, ok := obj.Value.(float64)
+		if !ok {
 			return Node{}, syntaxError("binary real object has invalid payload")
+		}
+		if !isFiniteReal(real) {
+			return Node{}, syntaxError("binary real object has non-finite payload")
 		}
 	case 3, 6:
 		switch value := obj.Value.(type) {
@@ -856,12 +864,23 @@ func binaryObjectNode(seq *lexer.BinaryObjectSequence, index int, path map[int]b
 // validateAtomPayload enforces the value representation emitted by the lexer.
 // Rejecting malformed externally supplied tokens prevents downstream consumers
 // from receiving an atom whose Kind and Value disagree.
+// isFiniteReal reports whether a float64 can represent a PostScript real value.
+func isFiniteReal(value float64) bool {
+	return !math.IsNaN(value) && !math.IsInf(value, 0)
+}
+
 func validateAtomPayload(tok lexer.Token) error {
 	switch tok.Kind {
 	case lexer.Integer:
 		if _, ok := tok.Value.(int64); !ok { return fmt.Errorf("invalid integer token payload: %T", tok.Value) }
 	case lexer.Real:
-		if _, ok := tok.Value.(float64); !ok { return fmt.Errorf("invalid real token payload: %T", tok.Value) }
+		real, ok := tok.Value.(float64)
+		if !ok {
+			return fmt.Errorf("invalid real token payload: %T", tok.Value)
+		}
+		if !isFiniteReal(real) {
+			return fmt.Errorf("invalid real token payload: non-finite float64")
+		}
 	case lexer.Name, lexer.LiteralName, lexer.ImmediatelyEvaluatedName, lexer.String:
 		if _, ok := tok.Value.(string); !ok { return fmt.Errorf("invalid %s token payload: %T", tok.Kind, tok.Value) }
 	case lexer.Boolean:
