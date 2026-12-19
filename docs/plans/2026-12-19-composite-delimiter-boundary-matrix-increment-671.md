@@ -24,3 +24,4 @@
 - Verifies failure rollback to the outer opener, depth restoration, and cached success/error identity.
 - Test commit: `8c1d8e61b68338b4dbe8fc406aa68b44d58bd2da`.
 - Local gofmt, focused/full tests, active fuzzing, race testing, and coverage have not been executed; no pass is claimed.
+- GitHub Actions for test commit `8c1d8e61b68338b4dbe8fc406aa68b44d58bd2da`: Go CI run 50445081815 and Runner Diagnostic run 50445081896 failed; both job records expose empty step lists, so the cause is unconfirmed. CI failure does not block the next independent increment.
