@@ -5247,3 +5247,9 @@
 - No production code changes and no additional test file.
 - Local gofmt and Go tests were not executed through this GitHub connection; no pass is claimed. CI result pending.
 - Plan: `docs/plans/2026-12-19-vm-exec-procedure-capacity-regression-increment-550.md`.
+
+## 2026-12-19 — Increment 551: dynamic operator dispatch
+- Added `TestInterpreterDispatchesOperatorRegisteredDuringExecution` to `vm/vm_test.go`; a callback registers a new operator which is dispatched by the next executable name in the same Execute call.
+- No production change and no additional test file.
+- Local gofmt and Go tests not executed; CI outcome checked after commit.
+- Plan: `docs/plans/2026-12-19-vm-dynamic-operator-dispatch-increment-551.md`.
