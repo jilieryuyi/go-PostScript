@@ -7484,3 +7484,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage percentage is claimed.
 - [x] No push workflow runs were associated with test commit `2da9490b34d218d6778f7dd11a23b06e630351d7` at lookup time.
 - Plan: `docs/plans/2026-12-19-parser-source-coordinate-minimum-line-delta-increment-923.md`.
+
+
+## 2026-12-19 — Increment 924: EOF source positions after trailing trivia
+
+- [x] Added `TestParseEOFPositionFollowsTrailingTrivia` to `parser/parser_test.go`.
+- [x] Covered trailing LF, CRLF, PostScript comment, and mixed trailing whitespace/comment.
+- [x] Verified zero-width EOF at exact source end (byte offset, line, and column) and preservation of the final integer AST token span.
+- [x] No production code change and no new test file.
+- [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage percentage is claimed.
+- [x] Go CI run #2816 and Runner Diagnostic #2430 both failed with no step summaries or job log URLs; root cause remains unknown. Development continued as requested.
+- Plan: `docs/plans/2026-12-19-parser-eof-trailing-trivia-source-position-increment-924.md`.
