@@ -5416,3 +5416,15 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - Test commit: `118506ac7bed1e4fc8f253bdcae1c89b14ff3108`.
 
 - CI follow-up for Increment 1154: Go CI run `50541693367` remains pending and has no job records. Runner Diagnostic run `50541693403` remains queued; its single job `155950772917` has not started and exposes no steps/logs. No test execution result exists.
+
+
+## Increment 1154 reconciliation
+The extra test `TestNewPreservesNilAndNonNilZeroCapacityPayloadSlices` was removed in commit `75e2d383e1135f1262afd9fe1c9e6b79c3fe6ba9` because existing broader tests already cover nil/non-nil empty slices, BOS tables, len/cap preservation, and backing isolation. No duplicate test remains.
+
+## Increment 1155 — Parser source-position helper boundary matrix
+- [x] Plan archived before implementation.
+- [x] Added `TestParserSourcePositionHelperBoundaryMatrix` to `parser/parser_test.go`.
+- [x] Covered coordinate validity, byte/line deltas, CRLF boundary exception, coordinate presence, and ordering.
+- [ ] gofmt, focused/full tests, race, vet, and coverage remain unverified.
+- Test commit: `e7f6f553ea837615cb1318a6ad8f489cc829684a`.
+- CI: Go run `50541959233` pending; Runner Diagnostic `50541959264` queued. No jobs have run yet.
