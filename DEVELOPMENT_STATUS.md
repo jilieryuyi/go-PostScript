@@ -438,3 +438,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt, go test ./vm, and go test ./... not executed; no pass claimed.
 - [ ] CI outcome pending.
 - Plan: docs/plans/2026-12-19-vm-dictionary-initialization-boundaries-increment-569.md.
+
+## Increment 570 — operator registry concurrency safety
+- [x] Added RWMutex protection for OperatorRegistry registration, membership, enumeration, and operator lookup.
+- [x] Execute releases the registry lock before invoking callbacks, so callbacks can safely register other operators.
+- [x] Added concurrent registration/read and callback re-registration tests in vm/vm_test.go.
+- [x] Tests remain grouped in vm/vm_test.go.
+- [ ] Local gofmt, go test ./vm, go test ./..., and go test -race ./vm not executed; no pass claimed.
+- [ ] CI outcome pending.
+- Plan: docs/plans/2026-12-19-vm-operator-registry-concurrency-increment-570.md.
