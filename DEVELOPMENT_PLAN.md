@@ -4217,3 +4217,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Keep the case in `parser/parser_test.go`; no new test file.
 - [ ] Run focused Parser tests and full `go test ./...` when a runner is available; record observed results only.
 - [ ] Inspect the new Actions run and repair any concrete CI failure.
+
+
+### 2026-12-20 — Increment 1084: BOS recursive depth counter overflow
+- [x] Inspect BOS recursive materialization and existing depth-boundary / extreme-index tests.
+- [x] Identify unchecked depth increment at the platform maximum int.
+- [x] Archive the incremental plan before source/test changes.
+- [ ] Add a regression test proving nested arrays cannot bypass the depth limit through integer overflow.
+- [ ] Preserve scalar-at-boundary behavior and malformed-child diagnostic precedence.
+- [ ] Implement overflow-safe recursive depth propagation in the existing Parser implementation.
+- [ ] Keep the regression test in parser/parser_test.go; no new test file.
+- [ ] Run focused Parser tests and full go test ./... when a runner is available.
+- [ ] Inspect Actions logs and repair concrete failures; do not claim unobserved test success.
