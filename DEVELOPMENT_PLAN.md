@@ -3937,5 +3937,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Add grouped `("", true)` Resolver-hit regressions for ordinary executable/literal names and BOS Type 3 executable/literal plus Type 6 immediately-evaluated names in existing `parser/parser_test.go`; no new test file.
 - [x] Assert token kind, empty text/value, and AST executable attribute for each representation.
 - [ ] Run gofmt, focused/full tests, race, and vet when a Go runner is available.
-- [ ] Inspect CI jobs/logs and record actual status.
+- [x] Inspect CI for test commit `c21051d1d8027aa04af960dccf7af1c0cc0a7364`: Go CI #3124 (`50517486112`) is pending with zero jobs allocated; Runner Diagnostic #2738 (`50517486214`) has one validation job queued without steps/logs.
 - Plan archive commit: `65ffaa646b4aa293258bf0321a6dfd29995f83e0`.
