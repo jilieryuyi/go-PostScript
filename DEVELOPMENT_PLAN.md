@@ -849,3 +849,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] CI checked for test commit `a384777df7e645cc3d4d1a028ebe5e8e88315098`: Go CI run `50433196516` failed and Runner Diagnostic run `50433196560` failed. Both jobs expose `steps=null` and `logs_url=null`; the failure root cause cannot be determined from available job metadata. CI failure is recorded and does not block the next independent increment.
 - Plan archive: `docs/plans/2026-12-19-vm-stopped-budget-exhaustion-increment-598.md`.
 - Test commit: `a384777df7e645cc3d4d1a028ebe5e8e88315098`.
+
+
+### 2026-12-19 — Increment 599: mixed Repeat/Stopped/Loop exhaustion cleanup
+- [ ] Add a focused test to `vm/vm_test.go` with outer Repeat, middle Stopped, and inner Loop scopes active together.
+- [ ] Exhaust the budget at the inner Loop continuation marker after one complete body iteration.
+- [ ] Verify exact budget, single accumulator side effect, absence of boolean/outer-loop effects, full marker cleanup, caller stack restoration, and exhausted-context reuse.
+- [ ] Run Go formatting/tests when available; record unexecuted validation honestly.
+- [ ] Record CI independently.
+- Plan archive: `docs/plans/2026-12-19-vm-mixed-repeat-stopped-loop-exhaustion-increment-599.md`.
