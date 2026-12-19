@@ -24772,3 +24772,128 @@ func FuzzParserBOSSharedReferencesInsideASCIIComposites(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserInstancesIsolateSharedBOSGraphs verifies that repeated token roots
+// share one detached graph within a Parser, but never across Parser instances.
+func FuzzParserInstancesIsolateSharedBOSGraphs(f *testing.F) {
+	for _, seed := range [][]byte{{}, {1}, {2, 0}, {3, 1}, {255, 1}} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 16 {
+			input = input[:16]
+		}
+		byteAt := func(i int) byte {
+			if len(input) == 0 {
+				return 0
+			}
+			return input[i%len(input)]
+		}
+		value := int64(byteAt(0))
+		position := lexer.Position{Offset: 240, Line: 24, Column: 3}
+		sequence := &lexer.BinaryObjectSequence{
+			TokenType: 128, Tag: uint32(byteAt(1)), TopLevelCount: 1,
+			Objects: []lexer.BinaryObject{
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+				{Type: 1, Value: value},
+			},
+		}
+		tokens := []lexer.Token{
+			{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: position, End: position},
+			{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: position, End: position},
+			{Kind: lexer.EOF, Start: position, End: position},
+		}
+
+		first := New(tokens)
+		second := New(tokens)
+		firstGraph := first.tokens[0].Value.(*lexer.BinaryObjectSequence)
+		firstRepeatedGraph := first.tokens[1].Value.(*lexer.BinaryObjectSequence)
+		secondGraph := second.tokens[0].Value.(*lexer.BinaryObjectSequence)
+		secondRepeatedGraph := second.tokens[1].Value.(*lexer.BinaryObjectSequence)
+		if firstGraph != firstRepeatedGraph || secondGraph != secondRepeatedGraph {
+			t.Fatal("repeated roots lost shared sequence identity within a Parser snapshot")
+		}
+		if firstGraph == sequence || secondGraph == sequence || firstGraph == secondGraph {
+			t.Fatal("Parser snapshots alias caller data or each other")
+		}
+
+		firstProgram, firstErr := first.Parse()
+		if firstErr != nil || firstProgram == nil || len(firstProgram.Nodes) != 2 {
+			t.Fatalf("first Parse() = (%#v, %v), want two BOS roots", firstProgram, firstErr)
+		}
+		for i, root := range firstProgram.Nodes {
+			if root.Token.Value.(*lexer.BinaryObjectSequence) != firstGraph ||
+				len(root.Children) != 1 || len(root.Children[0].Children) != 1 ||
+				root.Children[0].Children[0].Token.Value != value {
+				t.Fatalf("first root %d = %#v, want original shared graph value %d", i, root, value)
+			}
+		}
+
+		// Mutate the first Parser's private snapshot after it has parsed. Neither
+		// another existing Parser nor a later Parser may observe this mutation.
+		firstGraph.Objects[1].Value = int64(900 + byteAt(2))
+		firstGraph.Tag++
+		secondProgram, secondErr := second.Parse()
+		if secondErr != nil || secondProgram == nil || len(secondProgram.Nodes) != 2 {
+			t.Fatalf("second Parse() = (%#v, %v), want two isolated BOS roots", secondProgram, secondErr)
+		}
+		for i, root := range secondProgram.Nodes {
+			if root.Token.Value.(*lexer.BinaryObjectSequence) != secondGraph ||
+				len(root.Children) != 1 || len(root.Children[0].Children) != 1 ||
+				root.Children[0].Children[0].Token.Value != value {
+				t.Fatalf("second root %d = %#v, want unmodified value %d", i, root, value)
+			}
+		}
+		fresh := New(tokens)
+		freshGraph := fresh.tokens[0].Value.(*lexer.BinaryObjectSequence)
+		if freshGraph == firstGraph || freshGraph == secondGraph {
+			t.Fatal("fresh Parser reused another Parser's snapshot")
+		}
+		freshProgram, freshErr := fresh.Parse()
+		if freshErr != nil || freshProgram == nil || len(freshProgram.Nodes) != 2 {
+			t.Fatalf("fresh Parse() = (%#v, %v), want two roots", freshProgram, freshErr)
+		}
+		for i, root := range freshProgram.Nodes {
+			if root.Token.Value.(*lexer.BinaryObjectSequence) != freshGraph ||
+				len(root.Children) != 1 || len(root.Children[0].Children) != 1 ||
+				root.Children[0].Children[0].Token.Value != value {
+				t.Fatalf("fresh root %d = %#v, want source value %d", i, root, value)
+			}
+		}
+		if sequence.Tag != uint32(byteAt(1)) || sequence.Objects[1].Value != value {
+			t.Fatal("parsing or mutating a Parser snapshot changed caller-owned BOS data")
+		}
+
+		// A malformed source graph must fail atomically in each independent
+		// Parser; one cached failure must not poison a newly constructed Parser.
+		malformed := &lexer.BinaryObjectSequence{
+			TopLevelCount: 2,
+			Objects: []lexer.BinaryObject{
+				{Type: 1, Value: value},
+				{Type: 4, Value: "invalid boolean payload"},
+			},
+		}
+		badTokens := []lexer.Token{
+			{Kind: lexer.BinaryObjectSequence, Value: malformed, Start: position, End: position},
+			{Kind: lexer.EOF, Start: position, End: position},
+		}
+		badFirst := New(badTokens)
+		badSecond := New(badTokens)
+		partial, badErr := badFirst.Parse()
+		if partial != nil || badErr == nil || badFirst.pos != 0 || badFirst.depth != 0 {
+			t.Fatalf("malformed first Parse() = (%#v, %v), state %d/%d; want atomic failure",
+				partial, badErr, badFirst.pos, badFirst.depth)
+		}
+		repeated, repeatedErr := badFirst.Parse()
+		if repeated != nil || repeatedErr != badErr {
+			t.Fatalf("repeated malformed Parse() = (%#v, %v), want cached error %v",
+				repeated, repeatedErr, badErr)
+		}
+		other, otherErr := badSecond.Parse()
+		if other != nil || otherErr == nil || badSecond.pos != 0 || badSecond.depth != 0 {
+			t.Fatalf("independent malformed Parse() = (%#v, %v), state %d/%d; want isolated atomic failure",
+				other, otherErr, badSecond.pos, badSecond.depth)
+		}
+	})
+}
