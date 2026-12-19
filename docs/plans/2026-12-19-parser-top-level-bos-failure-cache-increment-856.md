@@ -13,7 +13,7 @@ Complement increment 855's nested-composite rollback test with the top-level fai
 - [x] Use two valid ASCII roots followed by a malformed top-level BOS object sequence.
 - [x] Assert nil Program, exact SyntaxError source position/message, cursor at the failing BOS root, and zero composite depth.
 - [x] Assert repeated Parse returns the identical cached error and does not change state.
-- [ ] Update cumulative development plan, development status, and development log.
+- [x] Update cumulative development plan, development status, and development log.
 - [ ] Runtime validation remains pending; no pass or coverage percentage is claimed.
 
 ## Acceptance
