@@ -5707,3 +5707,14 @@
 - [x] Static audit confirms the duplicated-backslash rune form no longer occurs in `lexer/lexer_test.go`.
 - [ ] Local compilation and tests remain unexecuted; no pass is claimed.
 - Fix commit: `b02623341d87fc96d987d94943f952e2ca97f30d`.
+
+
+## 2026-12-19 — Lexer float32 finite and subnormal boundary increment 640
+- [x] Extended the two existing IEEE-754 regression matrices in `lexer/lexer_test.go`; no new test file and no production code change.
+- [x] Added positive/negative minimum subnormal, maximum positive subnormal, minimum positive normal, next representable float32 above 1.0, and positive/negative maximum finite values.
+- [x] Covered all four BOS encoding variants and all four homogeneous real representations.
+- [x] Assertions compare decoded float64 values to the exact float32-to-float64 conversion; prior zero, infinity, and NaN checks remain.
+- [ ] Local gofmt, focused Lexer tests, full `go test ./...`, and coverage were not executed; no passing result or coverage figure is claimed.
+- [x] CI lookup for test commit `500aaa02e45ba041160f3e31101b4fb4406e2220` returned no push workflow runs and no status checks.
+- Plan archive: `docs/plans/2026-12-19-real-float32-finite-boundaries-increment-640.md`.
+- Test commit: `500aaa02e45ba041160f3e31101b4fb4406e2220`.
