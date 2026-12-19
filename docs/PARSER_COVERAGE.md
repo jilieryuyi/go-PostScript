@@ -775,3 +775,12 @@ undefinedundefinedundefined
 - [ ] Runtime tests and coverage measurement remain unverified; no coverage percentage or passing result is claimed.
 - [x] No push workflow run was returned for test commit `aeb785b`.
 
+
+
+## Increment 831 — escaped-name source positions and error propagation
+- [x] Validates escaped-name token spans across comments and LF/CRLF/CR line endings.
+- [x] Validates original source slices and parser AST nested token positions.
+- [x] Validates malformed hexadecimal name escape error type and exact byte offset/line/column.
+- [ ] Runtime validation and coverage measurement remain pending; no passing result or coverage percentage claimed.
+- [x] No push workflow run returned for test commit `2e463f7`.
+
