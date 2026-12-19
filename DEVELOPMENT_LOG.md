@@ -44,3 +44,11 @@
 - Added direct tests for empty and valid payloads and malformed decoder input. Latest test fixture sets the lexer cursor consistently with its token span.
 - Commits: fa3aad785671e89ca01c8c16eadd514393c3a2eb, de8c179ee9f7fe3346868431ada91e0b5745a806, e97c52322308cfc60b880b69103dbef3a5e36b3f.
 - CI #3142 remains queued for the earlier helper commit; latest follow-up still requires CI confirmation. No local execution or coverage pass is claimed.
+
+
+## 2026-12-20 — Increment 1051: ASCII85 validator branch contract
+
+- Archived plan: docs/plans/2026-12-20-lexer-ascii85-validator-contract-increment-1051.md.
+- Added TestValidateASCII85Contract in lexer/lexer_test.go. Direct cases cover valid empty/full/partial tuples, zero shorthand placement, alphabet bounds, full tuple overflow, incomplete one-digit suffix, and partial tuple overflow.
+- The test asserts stable validator error categories, independently of scanner integration tests. Commit: bb823ec01b4d3338fe3cc380488488724d477045.
+- Go CI #3145 still has no allocated jobs; Runner Diagnostic #2759 remains queued with no steps/logs. Latest test commit has no associated workflow run/combined status. No test or coverage pass is claimed.
