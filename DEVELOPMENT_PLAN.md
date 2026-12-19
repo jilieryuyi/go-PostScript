@@ -1192,3 +1192,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Local gofmt, go test ./lexer, and go test ./... were not executed; no pass is claimed.
 - CI lookup for test commit 724134acfd7efeef9d0ad506f372709eb97b6301 returned no workflow runs; no CI pass is claimed.
 - Plan: docs/plans/2026-12-19-bos-partial-record-all-next-parity-increment-656.md.
+
+### 2026-12-19 — Increment 657: BOS valid character-data interval matrix
+- [x] Added a table-driven matrix for character-data starts at the first byte and ranges ending at the final payload byte.
+- [x] Covered shared end positions and nested/contained name/string ranges.
+- [x] Mixed zero-length string/array records with valid non-empty name/string references; verified ignored empty offsets do not move the data boundary.
+- [x] Exercised BOS encodings 128–131 and normal/extended headers.
+- [x] Compared complete All() and repeated Next() token streams, including a trailing binary integer and EOF.
+- [x] Reused lexer/lexer_test.go; no production changes or additional test files.
+- [ ] Local gofmt, go test ./lexer, and go test ./... were not executed; no pass is claimed.
+- CI lookup for test commit eb3f687fac34e1889f67106d229b71ee633306f7 returned no workflow runs; no CI pass is claimed.
+- Plan: docs/plans/2026-12-19-bos-valid-character-data-intervals-increment-657.md.
