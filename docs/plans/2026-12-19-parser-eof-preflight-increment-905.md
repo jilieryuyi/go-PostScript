@@ -17,9 +17,9 @@ Validate EOF framing across the complete externally supplied Token stream before
 
 ## Acceptance
 - [x] Plan archived before implementation.
-- [ ] EOF framing validated by complete-stream preflight.
-- [ ] Malformed EOF rejected before Resolver callbacks.
-- [ ] Parser tests remain grouped in parser/parser_test.go.
+- [x] EOF framing validated by complete-stream preflight.
+- [x] Malformed EOF rejected before Resolver callbacks.
+- [x] Parser tests remain grouped in parser/parser_test.go.
 - [ ] CI outcome recorded and runtime validation status stated accurately.
 
 ## Completion
