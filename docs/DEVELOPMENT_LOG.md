@@ -7441,3 +7441,8 @@ Fixed sequential-composite depth fuzz token ordering by mapping every token to a
 ## 2026-12-19 — Increment 958 implementation
 
 Updated only the existing Parser fuzz test file. The delimiter-boundary matrix now emits zero-width EOF spans and expects prevalidation's missing-EOF error for truncated streams. Nested failure-state cases now append a valid EOF after illegal-token and mismatched-closer inputs, while the intentional missing-EOF case asserts prevalidation failure and cursor zero. Commit: `2c19cd6`. Fresh CI is pending; prior Runner Diagnostic #2519 checked parent commit `64cbc22`, not this patch. Plan: `docs/plans/2026-12-19-parser-eof-boundary-fuzz-fixtures-increment-958.md`.
+
+
+## 2026-12-19 — Increment 958
+
+Removed the now-unused `failingRootIndex` variable from `FuzzParserNestedUnknownTokenKindRollback` after the expected cursor was corrected to zero for preflight rejection. CI #2519 no longer reported the earlier nested-composite Parser fixture failures but did identify this Vet error and continued Lexer failures/coverage gaps. Commit: `298f917`; CI pending.
