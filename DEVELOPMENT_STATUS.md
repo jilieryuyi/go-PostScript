@@ -3257,3 +3257,16 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] CI outcome pending; no test-pass claim.
 - Status: production implementation and regression source committed; runtime validation pending.
 - Commits: `50fcdac` (preflight validation), `e740ce8` (grouped regression tests).
+
+
+## 2026-12-19 — Increment 907: BOS envelope metadata consistency
+- [x] Archived plan before implementation: `docs/plans/2026-12-19-parser-bos-envelope-metadata-increment-907.md`.
+- [x] Parser validates optional `BinaryObjectSequence.TokenType` when populated; only BOS token types 128..131 are accepted.
+- [x] Parser validates optional `TotalSize` when populated; it must fit the required 4-byte header (8 bytes for top-level counts above 255) and all decoded eight-byte object records.
+- [x] Zero-valued `TokenType` and `TotalSize` remain accepted for compatibility with existing manually constructed sequences.
+- [x] Added grouped regressions for unsupported token type, undersized envelope, zero-metadata legacy compatibility, valid minimum normal envelope, error position, parser rollback, and Resolver non-invocation.
+- [x] Kept all Parser tests in `parser/parser_test.go`; no new test file.
+- [ ] `gofmt`, `go test ./parser`, `go test ./...`, and race tests not executed; no local Go runtime is exposed through the GitHub editing connection.
+- [ ] CI outcome pending; no test-pass claim.
+- Status: production implementation and regression source committed; runtime validation pending.
+- Commits: `db37d5c` (metadata validation), `1a39441` (grouped regressions).
