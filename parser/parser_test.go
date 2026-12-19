@@ -17671,3 +17671,83 @@ func TestParseCompositeFailureAllowsExplicitCallerSkipAndRecovery(t *testing.T) 
 		})
 	}
 }
+
+
+// TestRepeatedCompositeFailuresDoNotContaminateLaterParsing verifies that
+// multiple caller-directed skips, interleaved with successful composites,
+// do not leak cursor or depth state into subsequent parses.
+func TestRepeatedCompositeFailuresDoNotContaminateLaterParsing(t *testing.T) {
+	tokens := []lexer.Token{
+		{Kind: lexer.ArrayStart},
+		{Kind: lexer.Integer, Value: int64(1)},
+		{Kind: lexer.ArrayEnd},
+		{Kind: lexer.DictionaryStart},
+		{Kind: lexer.ProcedureEnd}, // mismatches dictionary
+		{Kind: lexer.DictionaryEnd},
+		{Kind: lexer.ProcedureStart},
+		{Kind: lexer.Integer, Value: int64(2)},
+		{Kind: lexer.ProcedureEnd},
+		{Kind: lexer.ArrayStart},
+		{Kind: lexer.DictionaryEnd}, // mismatches array
+		{Kind: lexer.ArrayEnd},
+		{Kind: lexer.DictionaryStart},
+		{Kind: lexer.Integer, Value: int64(3)},
+		{Kind: lexer.DictionaryEnd},
+		{Kind: lexer.EOF},
+	}
+	p := New(tokens)
+
+	assertSuccess := func(wantKind NodeKind, wantValue any, wantCursor int) {
+		t.Helper()
+		node, err := p.parseObject()
+		if err != nil {
+			t.Fatalf("parseObject() at cursor %d: %v", p.pos, err)
+		}
+		if node.Kind != wantKind {
+			t.Fatalf("node kind = %v, want %v", node.Kind, wantKind)
+		}
+		if wantValue != nil && (len(node.Children) != 1 || node.Children[0].Token.Value != wantValue) {
+			t.Fatalf("node children = %#v, want one child with value %#v", node.Children, wantValue)
+		}
+		if p.pos != wantCursor || p.depth != 0 {
+			t.Fatalf("state after success = cursor %d depth %d, want %d/0", p.pos, p.depth, wantCursor)
+		}
+	}
+	assertFailure := func(wantCursor int, wantCloser lexer.Kind) {
+		t.Helper()
+		node, err := p.parseObject()
+		if err == nil {
+			t.Fatalf("parseObject() at cursor %d returned node %#v without error", p.pos, node)
+		}
+		if !reflect.DeepEqual(node, Node{}) {
+			t.Fatalf("failed parse returned partial node %#v", node)
+		}
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok {
+			t.Fatalf("failure error = %T (%v), want *SyntaxError", err, err)
+		}
+		wantMessage := "mismatched closing delimiter " + wantCloser.String()
+		if syntaxErr.Message != wantMessage {
+			t.Fatalf("failure message = %q, want %q", syntaxErr.Message, wantMessage)
+		}
+		if p.pos != wantCursor || p.depth != 0 {
+			t.Fatalf("state after failure = cursor %d depth %d, want %d/0", p.pos, p.depth, wantCursor)
+		}
+		if current, ok := p.current(); !ok || current.Kind != tokens[wantCursor].Kind {
+			t.Fatalf("current token after failure = %#v, %v; want opener %v", current, ok, tokens[wantCursor].Kind)
+		}
+	}
+
+	assertSuccess(ArrayNode, int64(1), 3)
+	assertFailure(3, lexer.ProcedureEnd)
+	p.pos = 6 // caller skips the malformed dictionary range
+
+	assertSuccess(ProcedureNode, int64(2), 9)
+	assertFailure(9, lexer.DictionaryEnd)
+	p.pos = 12 // caller skips the malformed array range
+
+	assertSuccess(DictionaryNode, int64(3), 15)
+	if current, ok := p.current(); !ok || current.Kind != lexer.EOF {
+		t.Fatalf("final current token = %#v, %v; want EOF", current, ok)
+	}
+}
