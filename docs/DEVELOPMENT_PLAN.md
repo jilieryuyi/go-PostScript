@@ -6475,3 +6475,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] CI pending for code commit `df6fad2`.
 - Commit: `df6fad2`.
 - Plan: `docs/plans/2026-12-19-bos-wrapper-metadata-cycle-fixtures-increment-952.md`.
+
+
+### Increment 953 — BOS mixed roots and graph reference metadata
+
+- [x] Added matching Length metadata to mixed-top-level and shared-reference array records.
+- [x] Preserved the deliberate metadata-mismatch branch while ensuring other malformed graph cases reach their intended error.
+- [x] Updated shared-reference AST assertions to traverse the BOS wrapper.
+- [x] Updated envelope materialization assertion to inspect wrapper → root array → scalar.
+- [ ] CI pending for code commit `6297380`.
+- Commit: `6297380`.
+- Plan: `docs/plans/2026-12-19-bos-graph-reference-fixtures-increment-953.md`.
