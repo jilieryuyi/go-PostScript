@@ -3971,3 +3971,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, focused/full tests, race, and vet when a Go runner is available.
 - [x] Inspect CI for test commit `ec5a2d44b75ebc3b5bf4559f7ded3fc7b0fa3468`: Go CI #3130 (`50518279653`) is pending with zero jobs allocated; Runner Diagnostic #2744 (`50518279604`) has one validation job queued without steps/logs.
 - Plan archive commit: `de993d2dce7ffbba91aec98ac3d864e809036880`.
+
+
+### 2026-12-20 — Increment 1045: Resolver panic isolation across Parser instances
+- [x] Inspect existing Resolver panic caching and shared-Resolver concurrency coverage.
+- [x] Archive `docs/plans/2026-12-20-parser-resolver-panic-isolation-increment-1045.md` before implementation.
+- [ ] Add concurrent mixed panic/success test to existing `parser/parser_test.go`; no new test file.
+- [ ] Verify per-Parser error/result cache isolation and exactly-once Resolver invocation.
+- [ ] Run gofmt, focused/full tests, race, and vet when a Go runner is available.
+- [ ] Inspect CI jobs/logs and record exact status.
+- Plan archive commit: `85169cbdc12698d5829d9117a52781595bcc1386`.
