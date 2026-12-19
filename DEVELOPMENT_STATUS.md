@@ -2805,5 +2805,6 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Exact allowed depth remains accepted and resolves the expected system-name index.
 - [x] Tests remain grouped in `parser/parser_test.go`; no new test file.
 - [ ] Runtime gofmt/tests remain unverified; no pass or coverage claim.
+- Latest Go CI and Runner Diagnostic runs failed before job steps (`runner_id=0`, empty runner name, no steps); this indicates runner startup/infrastructure failure, not an executed test result. Root cause remains unconfirmed.
 - CI failures do not block the next increment.
 - Status: implementation complete; runtime validation pending.
