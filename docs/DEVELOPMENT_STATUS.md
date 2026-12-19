@@ -8518,3 +8518,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Await CI verification; earlier Go CI #3047/#3048 had not started at the last status check.
 - [ ] Recheck Parser statement coverage and remaining package failures from fresh artifacts.
 - Plan: `docs/plans/2026-12-19-bos-range-validation-consolidation-increment-992.md`.
+
+
+### Increment 1002 — Current-HEAD CI triage
+
+- [x] Confirmed Increment 1001 plan/status records are present on `main`; the earlier apparent 992 status was a stale read from an earlier file state, not the current branch tip.
+- [x] Confirmed source/test commit `6ada3db3fb4a052d1791ee7bceeffd3fafcbfa94` is test-only and checks the nested BOS self-cycle closure shape.
+- [x] Archived the CI-triage plan before further implementation: `docs/plans/2026-12-19-current-head-ci-triage-increment-1002.md`.
+- [x] Located Go CI #3057 (Run 50507749362) and Runner Diagnostic #2671 (Run 50507749289).
+- [ ] Go CI #3057 is pending and has no jobs yet; Runner Diagnostic #2671 has one queued job. No current-HEAD test result is available.
+- [ ] Inspect fresh diagnostics/coverage, repair confirmed failures, and run full test/race/fuzz/Vet validation.
