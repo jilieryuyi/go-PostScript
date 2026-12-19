@@ -985,3 +985,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] GitHub Actions runs `50435922025` (Go CI) and `50435921964` (Runner Diagnostic) completed with failure; their summaries provide no actionable root cause. Local `gofmt`, `go test ./vm`, and `go test ./...` were not executed through this GitHub connection; no test pass is claimed. CI failure does not block subsequent development.
 - Plan archive: `docs/plans/2026-12-19-vm-registry-stress-increment-612.md`.
 - Test commit: `eddeaea1b851596573aaa035e1e58e1e16c8dc47`.
+
+### 2026-12-19 — Increment 623: BOS recursive and overlapping array references
+- [x] Archived the increment plan before implementation.
+- [x] Added grouped regression coverage in the existing `lexer/lexer_test.go`; no new test file.
+- [x] Covered self-referential and partially overlapping array ranges across all four BOS encodings; verified descriptors, record values, metadata, and following-token alignment.
+- [ ] Local `gofmt`, `go test ./lexer`, and `go test ./...` were not executable through this GitHub connection; no pass is claimed.
+- CI: no workflow run was returned for test commit `e5793aa6acb28fc0a07229a724995858dccbf6ca`; no pass is claimed. CI availability does not block subsequent increments.
+- Plan archive: `docs/plans/2026-12-19-bos-recursive-overlapping-array-references-increment-623.md`.
+- Test commit: `e5793aa6acb28fc0a07229a724995858dccbf6ca`.
