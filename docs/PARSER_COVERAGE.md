@@ -870,3 +870,10 @@ undefinedundefinedundefined
 - [x] Covers shared/overlapping data ranges, empty strings, system-name indexes, and malformed offsets/lengths.
 - [ ] Runtime tests and Lexer/Parser coverage measurement remain pending; no pass or percentage is claimed.
 - [x] No push workflow run was returned for implementation commit `bc5aa5f5c6e7edc667dc400d1e6705f136898ea4`.
+
+ 
+## Increment 843 — BOS object/data region boundary fuzzing
+- [x] Added object/data region boundary fuzzing to the existing Lexer test file.
+- [x] Covers multiple strings, aligned/unaligned boundaries, shared/overlapping references, empty strings, and invalid ranges.
+- [ ] Runtime tests and Lexer/Parser coverage measurement remain pending; no pass or percentage is claimed.
+- [x] CI runs Go CI #2690 and Runner Diagnostic #2304 were created and queued at inspection.
