@@ -6459,3 +6459,14 @@
 - 计划：`docs/plans/2026-12-19-parser-arbitrary-stream-state-convergence-increment-711.md`。
 - 测试提交：`e3f021bef12ac4665822104aa90e9d3869ec87da`。
 - gofmt、focused fuzz、Go tests、race、vet 尚未执行，不声明通过。
+
+
+## 2026-12-19 — Parser arbitrary token stream AST source order increment 712
+
+- 先审查已有嵌套失败回滚、depth 恢复和混合复合结构成功续解析测试，避免重复添加用例。
+- 扩展既有 `FuzzParserArbitraryTokenStreams`，校验 AST 顶层兄弟节点及每层 Children 的 Token.Start.Offset 单调不递减。
+- BOS 展开的多个子节点可能共享同一源跨度，因此允许偏移相等，不错误要求严格递增。
+- 无生产代码改动，无新增测试文件。
+- 计划：`docs/plans/2026-12-19-parser-arbitrary-stream-ast-source-order-increment-712.md`。
+- 测试提交：`9e3d3f5e7d424eea482836e5282e27d53cce6443`。
+- gofmt、focused fuzz、Go tests、race、vet 尚未执行，不声明通过。
