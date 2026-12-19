@@ -6010,3 +6010,5 @@
 - [ ] Local gofmt, `go test ./parser`, `go test ./...`, active fuzzing, race testing, and coverage have not been executed; no pass or coverage result is claimed.
 - Plan: `docs/plans/2026-12-19-parser-eof-boundary-fuzz-increment-665.md`.
 - Test commit: `2ed7a8744fd28213b883f7b474587fb2a4dc2a88`.
+
+- Increment 665 CI for commit `2ed7a8744fd28213b883f7b474587fb2a4dc2a88`: Go CI run 2469 and Runner Diagnostic run 2083 failed; both exposed no steps/logs, so cause is unconfirmed. Local formatting, focused/full tests, active fuzzing, race testing, and coverage remain unexecuted.
