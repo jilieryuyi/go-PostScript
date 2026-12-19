@@ -4378,3 +4378,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run focused and full tests when CI runner becomes available.
 - [ ] Inspect CI logs and repair confirmed failures.
 - CI discovery immediately after test push returned no workflow runs; no test execution logs or pass claim.
+### 2026-12-20 — Increment 1097: Deep AST storage isolation for shared BOS descendants
+- [x] Audit existing shared-root/sibling AST mutation tests; avoid duplicating direct-child token mutation coverage.
+- [x] Archive incremental plan before test changes.
+- [x] Add TestParseBOSSharedDeepDescendantsHaveIndependentASTStorage to parser/parser_test.go.
+- [x] Build two sibling paths that converge on a shared nested BOS object range; assert deep child-slice backing storage is distinct.
+- [x] Mutate one branch's deep leaf and append to its deep Children slice; assert the other branch remains unchanged.
+- [x] No production changes and no new test file.
+- Plan: docs/plans/2026-12-20-parser-bos-deep-ast-isolation-increment-1097.md.
+- Test commit: 06aef645f9c6adc23244b9e64b92be3ccc16bc16.
+- [ ] Run tests when CI runner becomes available; no pass claim without logs.
