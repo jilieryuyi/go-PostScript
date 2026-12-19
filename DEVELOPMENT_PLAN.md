@@ -3496,3 +3496,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Recheck Go CI and race/vet results.
 - CI context: Go CI #3050 remained pending without allocated jobs; #3046 was the last completed failing run.
 - Code commit: `86095c56bf138093042031482270ccb64ba499aa`.
+
+
+### 2026-12-19 — Increment 995: correct ASCII85 zero-shorthand fixture
+- [x] Review the strict ASCII85 validator against existing positive/negative cases.
+- [x] Confirm consecutive `z` markers are valid: each `z` independently represents one complete four-zero-byte tuple; `zz` is therefore not malformed.
+- [x] Remove `<~zz~>` from malformed-input cases and add it to valid partial-tuple boundary coverage with eight expected zero bytes.
+- [x] Keep the correction in the existing `lexer/lexer_test.go` module test file.
+- [ ] Verify focused ASCII85 tests and full CI; pending.
+- Code/test commit: `3aa8b4999ab2a9b1735711aeb5e2c636a05ebbfe`.
