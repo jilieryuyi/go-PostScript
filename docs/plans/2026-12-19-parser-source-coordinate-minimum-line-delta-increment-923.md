@@ -20,7 +20,8 @@ Close the boundary gap in parser source-coordinate validation: when line delta i
 - [x] Covered exact minimum cross-line delta between adjacent tokens, for both one and multiple line transitions.
 - [x] Covered multiple line transitions at the exact minimum delta.
 - [x] No production changes and no additional test file.
-- [ ] Record CI/runtime validation honestly; CI failure does not block progress.
+- [x] No push workflow runs were associated with test commit `2da9490b34d218d6778f7dd11a23b06e630351d7` at lookup time.
+- [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage percentage is claimed.
 
 ## Validation
 - Run gofmt, focused Parser tests, go test ./..., race, vet, and coverage when a Go runtime is available.
