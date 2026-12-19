@@ -10832,3 +10832,145 @@ func TestLexBOSPartialRecordBoundaryAllNextParity(t *testing.T) {
 	}
 }
 
+func TestLexBOSValidCharacterDataIntervalMatrix(t *testing.T) {
+	for _, encoding := range []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-endian-native-real", tokenType: 130},
+		{name: "little-endian-native-real", tokenType: 131, little: true},
+	} {
+		t.Run(encoding.name, func(t *testing.T) {
+			tests := []struct {
+				name    string
+				records [][]byte
+				data    []byte
+				want    []any
+			}{
+				{
+					name: "first-byte-shared-by-name-and-string",
+					records: [][]byte{
+						bosObject(5, 1, 16, encoding.little),
+						bosObject(3, 1, 16, encoding.little),
+					},
+					data: []byte("abc"),
+					want: []any{"a", "a"},
+				},
+				{
+					name: "final-byte-exact-end",
+					records: [][]byte{
+						bosObject(5, 1, 18, encoding.little),
+						bosObject(3, 1, 18, encoding.little),
+					},
+					data: []byte("abc"),
+					want: []any{"c", "c"},
+				},
+				{
+					name: "distinct-ranges-share-end",
+					records: [][]byte{
+						bosObject(5, 3, 16, encoding.little),
+						bosObject(3, 2, 17, encoding.little),
+					},
+					data: []byte("abc"),
+					want: []any{"abc", "bc"},
+				},
+				{
+					name: "name-range-contained-in-string",
+					records: [][]byte{
+						bosObject(5, 4, 16, encoding.little),
+						bosObject(3, 2, 17, encoding.little),
+					},
+					data: []byte("abcd"),
+					want: []any{"abcd", "bc"},
+				},
+				{
+					name: "empty-values-ignore-extreme-offsets",
+					records: [][]byte{
+						bosObject(5, 0, 0xffffffff, encoding.little),
+						bosObject(9, 0, 0xffffffff, encoding.little),
+						bosObject(3, 2, 32, encoding.little),
+						bosObject(5, 2, 33, encoding.little),
+					},
+					data: []byte("abc"),
+					want: []any{"", BinaryArrayReference{}, "ab", "bc"},
+				},
+			}
+
+			for _, tt := range tests {
+				t.Run(tt.name, func(t *testing.T) {
+					var payload []byte
+					for _, record := range tt.records {
+						payload = append(payload, record...)
+					}
+					payload = append(payload, tt.data...)
+					topCount := byte(len(tt.records))
+					trailing := []byte{132, 0, 0, 0, 42}
+
+					for _, extended := range []bool{false, true} {
+						headerName := "normal-header"
+						source := bosNormal(encoding.tokenType, topCount, payload, encoding.little)
+						if extended {
+							headerName = "extended-header"
+							source = []byte{encoding.tokenType, 0, 0, 0, 0, 0, 0, 0}
+							if encoding.little {
+								binary.LittleEndian.PutUint16(source[2:4], uint16(len(tt.records)))
+								binary.LittleEndian.PutUint32(source[4:8], uint32(8+len(payload)))
+							} else {
+								binary.BigEndian.PutUint16(source[2:4], uint16(len(tt.records)))
+								binary.BigEndian.PutUint32(source[4:8], uint32(8+len(payload)))
+							}
+							source = append(source, payload...)
+						}
+						source = append(source, trailing...)
+
+						t.Run(headerName, func(t *testing.T) {
+							allTokens, allErr := New(source).All()
+							if allErr != nil {
+								t.Fatalf("All() error = %v", allErr)
+							}
+							if len(allTokens) != 3 || allTokens[0].Kind != BinaryObjectSequence ||
+								allTokens[1].Kind != Integer || allTokens[1].Value != int64(42) ||
+								allTokens[2].Kind != EOF {
+								t.Fatalf("All() tokens = %#v, want BOS, Integer(42), EOF", allTokens)
+							}
+							seq, ok := allTokens[0].Value.(*BinaryObjectSequence)
+							if !ok || len(seq.Objects) != len(tt.want) {
+								t.Fatalf("BOS value = %#v, want %d decoded objects", allTokens[0].Value, len(tt.want))
+							}
+							for i, want := range tt.want {
+								if !reflect.DeepEqual(seq.Objects[i].Value, want) {
+									t.Errorf("object %d value = %#v, want %#v", i, seq.Objects[i].Value, want)
+								}
+							}
+							if allTokens[1].Start.Offset != allTokens[0].End.Offset {
+								t.Errorf("trailing integer starts at %d, BOS ends at %d",
+									allTokens[1].Start.Offset, allTokens[0].End.Offset)
+							}
+
+							nextLexer := New(source)
+							var nextTokens []Token
+							for {
+								token, err := nextLexer.Next()
+								if err != nil {
+									t.Fatalf("repeated Next() error: %v", err)
+								}
+								nextTokens = append(nextTokens, token)
+								if token.Kind == EOF {
+									break
+								}
+							}
+							if !reflect.DeepEqual(nextTokens, allTokens) {
+								t.Errorf("repeated Next() tokens differ from All():\nNext: %#v\nAll:  %#v",
+									nextTokens, allTokens)
+							}
+						})
+					}
+				})
+			}
+		})
+	}
+}
+
