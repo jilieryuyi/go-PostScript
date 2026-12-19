@@ -419,3 +419,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt, go test ./vm, and go test ./... not executed; no pass claimed.
 - [ ] CI outcome pending.
 - Plan: docs/plans/2026-12-19-vm-execution-budget-and-stack-identity-increment-567.md.
+
+## Increment 568 — dictionary scope and shallow-context boundaries
+- [x] Confirmed rollback restores dictionary-stack scope references, not deep dictionary contents.
+- [x] Added shallow-copy re-entry coverage proving the shared execution guard rejects a second Interpreter while the primary execution is active.
+- [x] Added DictionaryStack capacity, overflow, pop, and underflow boundary tests.
+- [x] Added coverage proving dictionary contents already modified by an operator remain visible after temporary dictionary scopes are rolled back on a later error.
+- [x] Tests remain grouped in vm/vm_test.go.
+- [ ] Local gofmt, go test ./vm, and go test ./... not executed; no pass claimed.
+- [ ] CI outcome pending.
+- Plan: docs/plans/2026-12-19-vm-dictionary-scope-and-shallow-context-increment-568.md.
