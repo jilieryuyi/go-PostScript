@@ -18183,6 +18183,7 @@ func TestNestedDelimiterOwnershipAcrossCompositeLevels(t *testing.T) {
 			name: "array receives procedure closer after procedure closes",
 			source: "<< /a [\r\n { << /x 1 >> } } ] >>",
 			badCloser: '}',
+			last: true,
 			want: "mismatched closing delimiter ProcedureEnd",
 		},
 		{
