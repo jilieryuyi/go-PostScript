@@ -9,5 +9,5 @@
 - [x] Restore the pinned context identity during deferred cleanup, including panic unwinding.
 - [x] Add grouped regression coverage in `vm/vm_test.go` for whole-context replacement, nested execution through a second Interpreter, restoration of runtime stack/guard identity, and subsequent reuse.
 - [ ] Run `gofmt`, `go test ./vm`, and `go test ./...`; unavailable through the current GitHub connection, no pass claimed.
-- [ ] Record CI outcome for the test commit; no push workflow run was returned at the initial check.
+- [x] Record CI outcome: Go CI `50427925728` and Runner Diagnostic `50427925677` failed. Both jobs exposed `steps=null` and `logs_url=null`; explicit log retrieval returned `BlobNotFound`. The failure cause and Go test result are unknown; no test pass/failure is inferred.
 - Test organization: reuse `vm/vm_test.go`; no new test file.
