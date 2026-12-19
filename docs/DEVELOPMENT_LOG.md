@@ -6760,3 +6760,8 @@ Added three fuzz targets to the existing parser test file. Scalar payload covera
 
 
 CI for increment 786 implementation commit `214216fdee6d10b55e5d27054ccb78b8fec035ee` failed in Go CI (run `50461312501`) and Runner Diagnostic (run `50461312531`). Both job records contain no steps or logs URL, so the cause cannot be attributed to code. Runtime validation remains pending; CI failure does not block subsequent work.
+
+
+## 2026-12-19 — Increment 787: Binary executable flags, overlapping references, and envelope metadata
+
+Added three fuzz targets to the existing parser test file. Executable-flag coverage distinguishes executable and literal Names, String flags, ImmediatelyEvaluatedName semantics, Array flags, and unresolved encoded system-name literalness. Overlap coverage materializes partially overlapping array ranges and checks the shared records remain correct in both subtrees. Envelope coverage confirms TokenType, Tag, Executable, and TotalSize metadata remain available through the original binary token payload. Production code remains unchanged; runtime verification is pending.
