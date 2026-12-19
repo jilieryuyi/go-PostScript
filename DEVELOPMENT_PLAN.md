@@ -3146,3 +3146,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Implementation/source assertions complete; runtime validation pending.
 
 - Increment 882 CI observation: Go CI `50477025598` and Runner Diagnostic `50477025481` failed before runner startup (`runner_id=0`, zero steps); no test output was produced.
+
+### 2026-12-19 — Increment 883: nested Dictionary BOS Resolver integration
+- [x] Archived plan before implementation: `docs/plans/2026-12-19-parser-bos-nested-dictionary-resolver-preflight-increment-883.md`.
+- [x] Added `TestNestedDictionaryBOSResolverPreservesNameKinds`: BOS inside a Dictionary resolves Type 3 and Type 6 names in source order and checks their AST execution semantics.
+- [x] Added `TestNestedDictionaryBOSPreflightFailureHasNoResolverSideEffects`: malformed later nested reference prevents earlier encoded-name callback and verifies complete outer composite rollback.
+- [x] Both tests are grouped in `parser/parser_test.go`; no new test file.
+- [ ] Runtime gofmt, focused Parser tests, and `go test ./...` not executed through the GitHub-only editing connection; no pass or coverage percentage is claimed.
+- CI status pending at documentation time; runner failures do not block development.
+- Implementation/source assertions complete; runtime validation pending.
