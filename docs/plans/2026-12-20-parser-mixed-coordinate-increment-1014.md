@@ -17,10 +17,10 @@ Specify Parser behavior when externally supplied tokens mix complete line/column
 ## Checklist
 - [x] Inspect Parser coordinate validation and existing synthetic-token rules.
 - [x] Archive plan before implementation.
-- [ ] Add grouped mixed-coordinate acceptance/rejection cases in `parser/parser_test.go`.
-- [ ] Apply minimal production correction only if tests expose a defect.
+- [x] Add grouped mixed-coordinate acceptance/rejection cases in `parser/parser_test.go`: accept offset-only token metadata between complete positions and offset-only EOF metadata while retaining byte-offset order; reject line-only/column-only partial coordinate pairs at the offending position.
+- [x] No production correction: existing validator treats (0,0) line/column as unspecified, keeps offset monotonicity active, and rejects half-specified pairs.
 - [ ] Run gofmt, focused/full tests, race, fuzz, Vet, and coverage where execution is available; do not claim unavailable checks.
-- [ ] Inspect current Go CI and Runner Diagnostic jobs/logs.
+- [x] Inspect CI: no workflow run returned for test commit `0da30575abc7c8cde4fb18927396e7e6ced9117d`; Go CI #3069 (`50510647193`) remains pending with zero jobs; Runner Diagnostic #2683 (`50510647179`) remains queued without logs/steps.
 - [ ] Update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md` with exact commits and outcomes.
 
 ## Guardrails
