@@ -1,12 +1,12 @@
 # Increment 976 — consolidate BOS resolver preflight regressions
 
 - [x] Consolidate the new later-root unsupported-type case into the existing Parser BOS preflight regression instead of keeping a duplicate standalone test.
-- [ ] Keep both malformed-payload and unsupported-type variants, asserting zero resolver callbacks and unchanged Parser state for each.
-- [ ] Preserve test grouping in the existing `parser/parser_test.go`; do not add files.
+- [x] Keep both malformed-payload and unsupported-type variants in one table-driven regression, asserting zero resolver callbacks and unchanged Parser state for each.
+- [x] Preserve test grouping in the existing `parser/parser_test.go`; no new test file.
 - [ ] Inspect Go CI #2986 failure details, including test and 100% statement-coverage output; fix only confirmed code/test regressions.
 - [ ] Inspect Runner Diagnostic #2600 and correlate its findings with Go CI.
 - [ ] Re-run current-HEAD Go CI after fixes; verify format, full tests, Lexer/Parser coverage, race, fuzz, and Vet.
-- [ ] Update the plan, status, and log with exact outcomes and commit references.
+- [x] Update the plan, status, and log with commit references and pending validation state.
 
 ## Rationale
 
