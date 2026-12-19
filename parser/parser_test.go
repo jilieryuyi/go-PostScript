@@ -13118,3 +13118,127 @@ func FuzzParserTopLevelInvalidTokenIsolation(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserCompositeDelimiterBoundaryMatrix exercises every composite
+// opener/closer pairing and both explicit and truncated EOF boundaries.
+func FuzzParserCompositeDelimiterBoundaryMatrix(f *testing.F) {
+	for _, seed := range [][]byte{
+		{0, 0, 0},
+		{1, 1, 0},
+		{2, 2, 0},
+		{0, 1, 0},
+		{1, 2, 1},
+		{2, 0, 2},
+		{255, 255, 255},
+	} {
+		f.Add(seed)
+	}
+
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 3 {
+			input = input[:3]
+		}
+		var selectors [3]byte
+		copy(selectors[:], input)
+
+		openKinds := [...]lexer.Kind{lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart}
+		closeKinds := [...]lexer.Kind{lexer.ArrayEnd, lexer.ProcedureEnd, lexer.DictionaryEnd}
+		openIndex := int(selectors[0] % 3)
+		closeIndex := int(selectors[1] % 3)
+		boundaryMode := selectors[2] % 3
+		position := func(index int) lexer.Position {
+			return lexer.Position{Offset: index * 2, Line: 1, Column: index*2 + 1}
+		}
+		token := func(kind lexer.Kind, index int, value any) lexer.Token {
+			return lexer.Token{
+				Kind: kind, Text: fmt.Sprint(value), Value: value,
+				Start: position(index),
+				End: lexer.Position{Offset: index*2 + 1, Line: 1, Column: index*2 + 2},
+			}
+		}
+
+		tokens := []lexer.Token{token(openKinds[openIndex], 0, nil)}
+		wantErr := ""
+		wantPosition := lexer.Position{}
+		wantCursor := 0
+		switch boundaryMode {
+		case 0:
+			tokens = append(tokens, token(closeKinds[closeIndex], 1, nil))
+			if openIndex == closeIndex {
+				tokens = append(tokens, token(lexer.EOF, 2, nil))
+				wantCursor = 3
+			} else {
+				tokens = append(tokens, token(lexer.EOF, 2, nil))
+				wantErr = "mismatched closing delimiter " + closeKinds[closeIndex].String()
+				wantPosition = position(1)
+			}
+		case 1:
+			tokens = append(tokens, token(lexer.EOF, 1, nil))
+			wantErr = "unterminated "
+			if openIndex == 2 {
+				wantErr += "dictionary; expected >>"
+			} else {
+				wantErr += "composite; expected " + closeKinds[openIndex].String()
+			}
+			wantPosition = position(1)
+		case 2:
+			wantErr = "unterminated "
+			if openIndex == 2 {
+				wantErr += "dictionary; expected >>"
+			} else {
+				wantErr += "composite; expected " + closeKinds[openIndex].String()
+			}
+			wantPosition = position(0)
+		}
+
+		p := New(tokens)
+		program, err := p.Parse()
+		if wantErr == "" {
+			if err != nil {
+				t.Fatalf("Parse() error = %v, want success", err)
+			}
+			if program == nil || len(program.Nodes) != 1 || program.Nodes[0].Kind != []NodeKind{ArrayNode, ProcedureNode, DictionaryNode}[openIndex] {
+				t.Fatalf("Parse() program = %#v, want one %v node", program, []NodeKind{ArrayNode, ProcedureNode, DictionaryNode}[openIndex])
+			}
+			if p.pos != wantCursor {
+				t.Fatalf("cursor after successful boundary parse = %d, want %d", p.pos, wantCursor)
+			}
+			if p.depth != 0 {
+				t.Fatalf("depth after successful boundary parse = %d, want 0", p.depth)
+			}
+			cached, cachedErr := p.Parse()
+			if cached != program || cachedErr != nil {
+				t.Fatalf("cached Parse() = (%p, %v), want (%p, nil)", cached, cachedErr, program)
+			}
+			return
+		}
+
+		if program != nil {
+			t.Fatalf("Parse() returned partial program %#v, want nil", program)
+		}
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok {
+			t.Fatalf("Parse() error = %T (%v), want *SyntaxError", err, err)
+		}
+		if syntaxErr.Message != wantErr {
+			t.Fatalf("error message = %q, want %q", syntaxErr.Message, wantErr)
+		}
+		if syntaxErr.Position != wantPosition {
+			t.Fatalf("error position = %+v, want %+v", syntaxErr.Position, wantPosition)
+		}
+		if p.pos != wantCursor {
+			t.Fatalf("cursor after failed boundary parse = %d, want %d", p.pos, wantCursor)
+		}
+		if p.depth != 0 {
+			t.Fatalf("depth after failed boundary parse = %d, want 0", p.depth)
+		}
+		cached, cachedErr := p.Parse()
+		if cached != nil || cachedErr != err {
+			t.Fatalf("cached Parse() = (%p, %p), want (nil, %p)", cached, cachedErr, err)
+		}
+		if p.pos != wantCursor || p.depth != 0 {
+			t.Fatalf("state after cached boundary failure = (cursor %d, depth %d), want (%d, 0)", p.pos, p.depth, wantCursor)
+		}
+	})
+}
