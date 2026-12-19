@@ -7644,3 +7644,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Go CI #2835 / Runner Diagnostic #2453 identified initial compile blockers and 0.0% coverage due to package build failure.
 - [ ] Go CI #2840 still fails `Check Go formatting` and skips tests; Runner Diagnostic #2454 was in progress at last poll. Need retrieve formatting file list and final Runner result.
 - Plan: `docs/plans/2026-12-19-lexer-binary-sequence-name-and-escape-fixes-increment-934.md`.
+
+
+## 2026-12-19 — Increment 935: VM rejected-tick budget invariance
+
+- [x] Archived the incremental plan before implementation: `docs/plans/2026-12-19-vm-execution-budget-rejected-tick-invariance-increment-935.md`.
+- [x] Added `TestExecutionContextRejectedTicksPreserveBudgetAccounting` to the existing `vm/vm_test.go`.
+- [x] Covered zero-budget contexts and contexts that have consumed their full budget; each case performs three rejected ticks.
+- [x] Asserted every rejected call returns `ErrExecutionLimit` and leaves both `Steps()` and `RemainingBudget()` unchanged.
+- [x] Kept VM tests grouped in one module test file; no new test file and no production change.
+- [ ] Local gofmt, focused VM tests, `go test ./...`, race, vet, and coverage remain unexecuted; no passing-test or coverage claim is made.
+- [ ] CI status for test commit `28646062b24e9713914f28b1cc4b0d69669358fc` has not yet been checked.
+- Plan: `docs/plans/2026-12-19-vm-execution-budget-rejected-tick-invariance-increment-935.md`.
