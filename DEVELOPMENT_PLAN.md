@@ -2299,3 +2299,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, focused fuzz seeds, `go test ./parser`, `go test ./...`, race, and vet when a runnable Go environment is available; no unexecuted check may be marked passed.
 - [x] Record CI outcome; failures do not block independent development.
 - CI observation: no push workflow run was returned for implementation commit `fff273e74962e9c5ac00148ceb6e783f59136041`; runtime validation remains pending. Increment 787 Go CI and Runner Diagnostic failed without exposed job steps/logs; cause unknown.
+
+
+### Increment 789 — Adjacent binary token source-position continuity
+- [x] Archive plan at `docs/plans/2026-12-19-parser-adjacent-binary-token-position-increment-789.md`.
+- [ ] Add bounded fuzz coverage in existing `parser/parser_test.go`; no new test file.
+- [ ] Verify BOS opaque payload followed immediately by a binary int32 token, without textual separator.
+- [ ] Verify AST order/values and exact byte offset, line, column, and source spans under arbitrary CR/LF payload bytes.
+- [ ] Run gofmt, focused fuzz seeds, parser/full tests, race, and vet when available; no unexecuted check marked passed.
+- [ ] Record CI result; CI failures do not block development.
