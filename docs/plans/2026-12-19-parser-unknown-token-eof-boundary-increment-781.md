@@ -7,7 +7,7 @@
 - [x] Generate EOF boundary cases: tokens after EOF, missing EOF, and valid prefix followed by EOF inside nested composites; verify deterministic diagnostics and state.
 - [x] Kept production code unchanged; this increment adds coverage only.
 - [ ] Run gofmt, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet when a runnable Go environment is available; do not claim unexecuted checks passed.
-- [ ] Record CI results independently; CI failures do not block the next increment.
+- [x] Record CI results independently; CI failures do not block the next increment. Go CI (run `50460440514`) and Runner Diagnostic (run `50460440629`) both failed; job records contain no steps or logs URL, so the cause remains unverified.
 
 ## Completion
 
