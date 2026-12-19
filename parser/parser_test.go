@@ -36017,9 +36017,7 @@ func TestParserConcurrentBOSMidResolutionPanicIsCached(t *testing.T) {
 	}
 	mu.Lock()
 	defer mu.Unlock()
-	if !reflect.DeepEqual(calls, wantCallsForConcurrentBOSPanic) {
-		t.Errorf("Resolver calls after cached Parse = %v, want %v", calls, wantCallsForConcurrentBOSPanic)
+	if want := []uint32{111, 112}; !reflect.DeepEqual(calls, want) {
+		t.Errorf("Resolver calls after cached Parse = %v, want %v", calls, want)
 	}
 }
-
-var wantCallsForConcurrentBOSPanic = []uint32{111, 112}
