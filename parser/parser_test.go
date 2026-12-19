@@ -22410,8 +22410,8 @@ func TestParserConcurrentParseSuppressesResolverOnPreflightFailure(t *testing.T)
 	if first.err == nil {
 		t.Fatal("Parse() error = nil, want unterminated-array SyntaxError")
 	}
-	if _, ok := first.err.(*SyntaxError); !ok || !strings.Contains(first.err.Error(), "unexpected EOF") {
-		t.Fatalf("Parse() error = %T (%v), want *SyntaxError containing unexpected EOF", first.err, first.err)
+	if _, ok := first.err.(*SyntaxError); !ok || !strings.Contains(first.err.Error(), "unterminated composite; expected ]") {
+		t.Fatalf("Parse() error = %T (%v), want *SyntaxError containing unterminated composite diagnostic", first.err, first.err)
 	}
 	for i, got := range results {
 		if got.program != nil || got.err != first.err {
