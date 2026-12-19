@@ -34118,7 +34118,7 @@ func TestParserValidationHelperContracts(t *testing.T) {
 // line comments ending in CR, LF, and CRLF do not disturb subsequent token
 // spans, AST preservation, or the EOF location after a trailing comment.
 func TestParsePreservesCommentAndMixedNewlinePositions(t *testing.T) {
-	source := []byte("1% first comment\\r2% second comment\\n3% third comment\\r\\n4% trailing comment")
+	source := []byte("1% first comment\r2% second comment\n3% third comment\r\n4% trailing comment")
 	tokens, err := lexer.New(source).All()
 	if err != nil {
 		t.Fatalf("Lexer.All() error = %v", err)
