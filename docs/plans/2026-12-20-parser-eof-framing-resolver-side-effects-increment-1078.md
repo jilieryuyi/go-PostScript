@@ -1,0 +1,28 @@
+# Increment 1078 — EOF framing preflight suppresses resolver side effects
+
+Date: 2026-12-20
+Branch: `main`
+
+## Goal
+Strengthen Parser regression coverage so malformed EOF framing never invokes caller-provided system-name resolver callbacks.
+
+## Findings
+- Current main head before this increment: `d108c356d66e8bbc273766bdeb8cb9b955d1b6b4`.
+- Existing coverage verifies that a missing EOF prevents resolver callbacks.
+- Existing duplicate-EOF and trailing-token tests verify syntax errors and cursor stability, but do not explicitly assert that an earlier EncodedName resolver callback is suppressed.
+- `validateTokenStreamSourceOrder` scans for EOF framing before token validation and before parsing; this behavior is externally observable through resolver call counts.
+
+## Tasks
+- [x] Inspect existing EOF framing and resolver-preflight tests to avoid duplicating their assertions.
+- [x] Archive this plan before editing tests.
+- [ ] Add table-driven cases for duplicate EOF and tokens after EOF, with an EncodedName before the malformed framing.
+- [ ] Assert SyntaxError precedence, zero resolver calls, and unchanged parser cursor/depth.
+- [ ] Keep tests in existing `parser/parser_test.go`; add no test file.
+- [ ] Update project plan/status/log and this increment with completion state.
+- [ ] Inspect Actions; distinguish queued runners from actual test results.
+
+## Acceptance criteria
+- Both malformed framing cases return the expected EOF framing SyntaxError.
+- Resolver callback count remains zero in both cases.
+- Parser cursor and nesting depth remain unchanged.
+- No production change unless the regression test demonstrates a real implementation defect.
