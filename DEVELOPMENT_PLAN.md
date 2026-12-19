@@ -4555,3 +4555,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Verify later reference error wins before Resolver callbacks; assert error position, zero callbacks, nil Program, cursor/depth rollback, and cached error identity.
 - [x] No production changes and no new test file; test commit `2be6b4857ce651a8d1fe1aa06c9429c2c79edb52`.
 - [ ] Inspect CI jobs/logs and obtain actual test execution evidence; no unexecuted tests may be marked passed.
+
+### 2026-12-20 — Increment 1114: Shared cyclic BOS depth across procedure/dictionary contexts
+- [x] Refresh main, development records, parser implementation, and shared-BOS depth tests.
+- [x] Identify missing context combination: shared cyclic BOS payload under procedure then dictionary/procedure nesting.
+- [x] Archive plan before implementation: `docs/plans/2026-12-20-parser-shared-bos-depth-procedure-dictionary-increment-1114.md`.
+- [x] Add `TestParseSharedCyclicBOSPayloadAcrossProcedureDictionaryDepths` to existing `parser/parser_test.go`.
+- [x] Verify shallow exact-boundary Resolver call, deeper BOS preflight failure, error position, nil Program, rollback, and cached error identity.
+- [x] No production changes and no new test file; test commit `36e9d43189cd06551e29f56e0bde32838a8cf0e7`.
+- [ ] Inspect CI jobs/logs and obtain actual test execution evidence; no unexecuted tests may be marked passed.
