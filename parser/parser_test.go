@@ -33592,7 +33592,6 @@ func TestValidateBinarySequenceMetadataHeaderAndRecordBoundaries(t *testing.T) {
 	}
 }
 
-
 func TestBinaryObjectNodeAcceptsZeroAsUnspecifiedLengthMetadata(t *testing.T) {
 	position := lexer.Position{Offset: 1, Line: 1, Column: 2}
 	tests := []struct {
