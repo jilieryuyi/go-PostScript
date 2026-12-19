@@ -2407,3 +2407,11 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - Implementation complete; runtime validation pending.
 
 - [x] CI checked for implementation test commit `ead1927`; Go CI #2659 and Runner Diagnostic #2273 failed with empty step lists; logs unavailable (`BlobNotFound`). Root cause unavailable.
+
+## 2026-12-19 — Increment 816: decimal exponent boundaries
+- [x] Plan archived before implementation.
+- [x] Extended existing `lexer/lexer_test.go`; no new test file.
+- [x] Covers long zero-padded exponents, signs/case, finite/subnormal boundaries, underflow sign, overflow diagnostics, and malformed exponent classification.
+- [ ] gofmt, focused/full tests, race, vet, and coverage not executed; no pass claimed.
+- [ ] CI status pending.
+- Implementation complete; runtime validation pending.
