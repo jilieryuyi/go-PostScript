@@ -25618,7 +25618,7 @@ func FuzzParserBinarySequenceMixedTopLevel(f *testing.F) {
 		binary := &lexer.BinaryObjectSequenceData{
 			TopLevelCount: 1,
 			Objects: []lexer.BinaryObject{
-				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
 				{Type: 1, Value: int64(byteAt(0))},
 			},
 		}
@@ -25643,8 +25643,10 @@ func FuzzParserBinarySequenceMixedTopLevel(f *testing.F) {
 				t.Fatalf("node %d kind = %v, want %v", i, program.Nodes[i].Kind, kind)
 			}
 		}
-		if len(program.Nodes[1].Children) != 1 || program.Nodes[1].Children[0].Token.Value != int64(byteAt(0)) {
-			t.Fatalf("binary array children = %#v, want one integer payload", program.Nodes[1].Children)
+		if program.Nodes[1].Token.Kind != lexer.BinaryObjectSequence || len(program.Nodes[1].Children) != 1 ||
+			len(program.Nodes[1].Children[0].Children) != 1 ||
+			program.Nodes[1].Children[0].Children[0].Token.Value != int64(byteAt(0)) {
+			t.Fatalf("binary array wrapper children = %#v, want one root array with integer payload", program.Nodes[1].Children)
 		}
 		if len(program.Nodes[2].Children) != 1 || program.Nodes[2].Children[0].Token.Text != "x" {
 			t.Fatalf("text array children = %#v, want name x", program.Nodes[2].Children)
@@ -25669,7 +25671,7 @@ func FuzzParserBinarySequenceMalformedGraph(f *testing.F) {
 			return input[i%len(input)]
 		}
 		choice := int(byteAt(0) % 5)
-		objects := []lexer.BinaryObject{{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}}, {Type: 1, Value: int64(1)}}
+		objects := []lexer.BinaryObject{{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}}, {Type: 1, Value: int64(1)}}
 		want := ""
 		switch choice {
 		case 0:
@@ -25729,23 +25731,24 @@ func FuzzParserBinarySequenceSharedAndCyclicReferences(f *testing.F) {
 		shared := &lexer.BinaryObjectSequenceData{
 			TopLevelCount: 2,
 			Objects: []lexer.BinaryObject{
-				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
-				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
 				{Type: 1, Value: int64(byteAt(0))},
 			},
 		}
 		program, err := New([]lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: shared, Start: pos, End: pos}, {Kind: lexer.EOF, Start: pos, End: pos}}).Parse()
-		if err != nil || program == nil || len(program.Nodes) != 2 {
-			t.Fatalf("shared-reference Parse() = (%#v, %v), want two arrays", program, err)
+		if err != nil || program == nil || len(program.Nodes) != 1 ||
+			program.Nodes[0].Token.Kind != lexer.BinaryObjectSequence || len(program.Nodes[0].Children) != 2 {
+			t.Fatalf("shared-reference Parse() = (%#v, %v), want BOS wrapper with two roots", program, err)
 		}
-		for i := range program.Nodes {
-			if len(program.Nodes[i].Children) != 1 || program.Nodes[i].Children[0].Token.Value != int64(byteAt(0)) {
-				t.Fatalf("shared node %d = %#v, want one referenced integer", i, program.Nodes[i])
+		for i, root := range program.Nodes[0].Children {
+			if root.Kind != ArrayNode || len(root.Children) != 1 || root.Children[0].Token.Value != int64(byteAt(0)) {
+				t.Fatalf("shared root %d = %#v, want one referenced integer", i, root)
 			}
 		}
 		cycle := &lexer.BinaryObjectSequenceData{
 			TopLevelCount: 1,
-			Objects:       []lexer.BinaryObject{{Type: 9, Value: lexer.BinaryArrayReference{Offset: 0, Length: 1}}},
+			Objects:       []lexer.BinaryObject{{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 0, Length: 1}}},
 		}
 		cycleToken := lexer.Token{Kind: lexer.BinaryObjectSequence, Value: cycle, Start: pos, End: pos}
 		maxDepth := 2 + int(byteAt(1)%3)
@@ -26088,7 +26091,7 @@ func FuzzParserBinarySequenceEnvelopeMetadata(f *testing.F) {
 		if got.TokenType != tokenType || got.Tag != tag || got.Executable != executable || got.TotalSize != totalSize {
 			t.Fatalf("sequence metadata changed: %#v", got)
 		}
-		if !program.Nodes[0].Executable || len(program.Nodes[0].Children) != 1 || program.Nodes[0].Children[0].Token.Value != seq.Objects[1].Value {
+		if !program.Nodes[0].Executable || len(program.Nodes[0].Children) != 1 || len(program.Nodes[0].Children[0].Children) != 1 || program.Nodes[0].Children[0].Children[0].Token.Value != seq.Objects[1].Value {
 			t.Fatalf("top-level binary array materialization = %#v", program.Nodes[0])
 		}
 	})
