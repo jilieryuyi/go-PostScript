@@ -4286,7 +4286,7 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 
 
 ## Increment 1071 — BOS character-data end-to-end fixture offsets
-- <badge color="success">Code and fixture corrections complete</badge> Historical CI #3155 identified malformed test inputs, not a confirmed production decoder defect.
+- **状态：代码和夹具修正已完成** Historical CI #3155 identified malformed test inputs, not a confirmed production decoder defect.
 - [x] Added `bosParserSource` in existing `parser/parser_test.go` to encode the total BOS size (header + payload) using the selected token encoding's byte order.
 - [x] Corrected payload-relative character offsets in shared-storage, mixed-range, mixed-empty/non-empty, and identical/contained/reverse-range fixtures.
 - [x] Migrated related composite, empty-character, shared-storage, mixed-range, cross-type-alias, and range-alias fixtures to the shared source builder.
