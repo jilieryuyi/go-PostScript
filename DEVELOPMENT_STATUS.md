@@ -4473,3 +4473,13 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [ ] 尚未取得实际 Go 测试执行日志；不标记测试通过。- Go CI #3188：https://github.com/jilieryuyi/go-PostScript/actions/runs/50526801560 （pending，查询时无 job）。
 - Runner Diagnostic #2802：https://github.com/jilieryuyi/go-PostScript/actions/runs/50526801522 （queued，validation job `155904181510` 尚未分配 Runner）。
 - [ ] 尚无实际 Go 测试执行日志；本轮测试只完成代码审查与提交，不能标记通过。
+
+## Increment 1086 — BOS pre-existing traversal path mark restoration
+- **状态：回归测试已提交；Go 测试/CI 待 Runner 实际执行**
+- [x] 在既有 `TestBinaryObjectNodeSharedCycleDepthFailureDoesNotContaminateOtherRoot` 中增加 caller-pre-marked nested cycle 场景：根数组与中间数组正常展开，预先标记的深层数组作为 cycle-closing 节点终止展开。
+- [x] 验证最终 AST 结构为两层展开后闭合的数组节点，且调用者原有 `path` 标记 `{2:true}` 在成功返回后仍完整保留。
+- [x] 测试仍位于 `parser/parser_test.go`，没有新增测试文件；生产代码未改动。
+- [x] 增量计划归档：`docs/plans/2026-12-20-parser-bos-preexisting-path-mark-restoration-increment-1086.md`。
+- 计划归档提交：`c8d65784ca9fa0b7124ffde467a219504ae4e8ad`；计划索引提交：`90d3dfb94350adada498c21c3b53b90b88532fb8`。
+- 回归测试提交：`57fe2a067315c9a8fb95679c4a597057a026088b`。
+- [ ] 尚未取得实际 Go 测试执行日志；不标记测试通过。
