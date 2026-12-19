@@ -4639,3 +4639,12 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] 增量计划：docs/plans/2026-12-20-parser-bos-cycle-closure-ast-ownership-increment-1098.md。
 - 测试提交：fa781acea6fc8d95e4e2d82b32eb1e742cbebe88（此前初始提交 77862a4f）。
 - [ ] 等待 CI 实际执行日志；当前不标记测试通过。
+
+## Increment 1099 — Resolver panic(nil) containment
+- **状态：计划已归档；测试实现与 CI 验证进行中**
+- [x] 检查 `resolveSystemName`、Go 1.22 模块版本及已有 Resolver panic 缓存测试，确认 `panic(nil)` 是独立边界。
+- [x] 增量计划已先行归档：`docs/plans/2026-12-20-parser-resolver-panic-nil-increment-1099.md`。
+- [ ] 在 `parser/parser_test.go` 同一模块测试文件中覆盖 ASCII EncodedName 与 BOS encoded-name 两条 Resolver 路径。
+- [ ] 断言错误类型、恢复值、缓存错误身份、Resolver 调用次数及 Parser 游标/深度回滚。
+- [ ] 等待 Go CI 与 Runner Diagnostic 的实际执行日志；未执行不标记通过。
+- 无生产代码改动；不新增测试文件。
