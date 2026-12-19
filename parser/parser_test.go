@@ -22555,3 +22555,113 @@ func FuzzParserDeepCompositeBOSLevels(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserSequentialCompositeDepthRecovery verifies that successful
+// top-level composites release their nesting depth before later siblings.
+func FuzzParserSequentialCompositeDepthRecovery(f *testing.F) {
+	for _, seed := range [][]byte{
+		{},
+		{1, 1, 1, 0},
+		{6, 3, 2, 1},
+		{255, 0, 255, 1},
+		{4, 7, 2, 2, 9},
+		{17, 31, 63, 127},
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 32 {
+			input = input[:32]
+		}
+		byteAt := func(index int) byte {
+			if len(input) == 0 {
+				return 0
+			}
+			return input[index%len(input)]
+		}
+
+		maxDepth := int(byteAt(0)%7) + 1
+		siblingCount := int(byteAt(1)%3) + 1
+		rotation := int(byteAt(2) % 3)
+		openKinds := []lexer.Kind{lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart}
+		closeKinds := []lexer.Kind{lexer.ArrayEnd, lexer.ProcedureEnd, lexer.DictionaryEnd}
+		openTexts := []string{"[", "{", "<<"}
+		closeTexts := []string{"]", "}", ">>"}
+
+		makeStream := func(failing bool) ([]lexer.Token, int, lexer.Position) {
+			tokens := make([]lexer.Token, 0, (siblingCount+2)*(maxDepth+1)*2)
+			appendComposite := func(depth, kindOffset, baseOffset int) (int, lexer.Position) {
+				startIndex := len(tokens)
+				var rejectedPosition lexer.Position
+				for level := 0; level < depth; level++ {
+					kind := (kindOffset + level) % len(openKinds)
+					position := lexer.Position{Offset: baseOffset + level*10, Line: 2 + level, Column: 1 + level}
+					if failing && level == maxDepth {
+						rejectedPosition = position
+					}
+					tokens = append(tokens, lexer.Token{
+						Kind: openKinds[kind], Text: openTexts[kind],
+						Start: position, End: position,
+					})
+				}
+				for level := depth - 1; level >= 0; level-- {
+					kind := (kindOffset + level) % len(closeKinds)
+					position := lexer.Position{Offset: baseOffset + 500 + level*10, Line: 30 + level, Column: 2 + level}
+					tokens = append(tokens, lexer.Token{
+						Kind: closeKinds[kind], Text: closeTexts[kind],
+						Start: position, End: position,
+					})
+				}
+				return startIndex, rejectedPosition
+			}
+
+			for sibling := 0; sibling < siblingCount; sibling++ {
+				depth := int(byteAt(3+sibling)%maxDepth) + 1
+				appendComposite(depth, rotation+sibling, 100+sibling*1000)
+			}
+			failureIndex := len(tokens)
+			var rejectedPosition lexer.Position
+			if failing {
+				_, rejectedPosition = appendComposite(maxDepth+1, rotation+siblingCount, 10000)
+			}
+			eof := lexer.Position{Offset: 30000, Line: 100, Column: 1}
+			tokens = append(tokens, lexer.Token{Kind: lexer.EOF, Start: eof, End: eof})
+			return tokens, failureIndex, rejectedPosition
+		}
+
+		failingTokens, failureIndex, rejectedPosition := makeStream(true)
+		p := NewWithMaxDepth(failingTokens, maxDepth)
+		program, err := p.Parse()
+		if program != nil {
+			t.Fatalf("Parse() returned partial Program %#v after later sibling overflow", program)
+		}
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok {
+			t.Fatalf("Parse() error = %#v, want *SyntaxError", err)
+		}
+		if syntaxErr.Message != "maximum composite nesting depth exceeded" || syntaxErr.Position != rejectedPosition {
+			t.Fatalf("Parse() error = %#v, want depth error at %+v", syntaxErr, rejectedPosition)
+		}
+		if p.pos != failureIndex || p.depth != 0 {
+			t.Fatalf("parser state after later sibling failure = pos %d depth %d, want %d/0", p.pos, p.depth, failureIndex)
+		}
+		again, repeatedErr := p.Parse()
+		if again != nil || repeatedErr != err {
+			t.Fatalf("repeated Parse() = (%#v, %v), want (nil, cached %v)", again, repeatedErr, err)
+		}
+		if p.pos != failureIndex || p.depth != 0 {
+			t.Fatalf("parser state after cached failure = pos %d depth %d, want %d/0", p.pos, p.depth, failureIndex)
+		}
+
+		validTokens, _, _ := makeStream(false)
+		fresh := NewWithMaxDepth(validTokens, maxDepth)
+		validProgram, validErr := fresh.Parse()
+		if validErr != nil || validProgram == nil {
+			t.Fatalf("fresh Parser after prior failure = (%#v, %v), want successful parse", validProgram, validErr)
+		}
+		if fresh.pos != len(validTokens) || fresh.depth != 0 {
+			t.Fatalf("fresh Parser state = pos %d depth %d, want %d/0", fresh.pos, fresh.depth, len(validTokens))
+		}
+	})
+}
