@@ -3573,3 +3573,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Execute gofmt, focused Parser tests, full tests, race, fuzz, Vet, and coverage; unavailable through the current GitHub connection, no pass claimed.
 - [ ] CI: Go CI #3064 (`50509850652`) is pending with zero jobs; Runner Diagnostic #2678 (`50509850632`) is queued with one queued job but no logs/steps. No test output or pass/fail evidence is available.
 - Test commit: `0e5497ee993056419f07cf112af989fcd415c38e`.
+
+
+
+### 2026-12-20 — Increment 1008: Parser EOF validation precedence
+- [x] Archive plan before implementation: `docs/plans/2026-12-20-parser-eof-validation-precedence-increment-1008.md`.
+- [x] Add three table-driven cases proving source-span and coordinate diagnostics take precedence over malformed EOF payload, while EOF width is checked before payload.
+- [x] Move EOF zero-width validation into the common token loop after token kind, source-span, and coordinate validation; remove the early duplicate EOF payload check. Shared structural-payload validation remains in place.
+- [x] Keep tests in `parser/parser_test.go`; no new test file.
+- [ ] Execute gofmt, focused/full tests, race, fuzz, Vet, and coverage; no local execution output is available through the current GitHub connection.
+- [ ] CI: Go CI #3066 (`50510100765`) pending with zero jobs at inspection; no test output or conclusion. Follow up on jobs/logs.
+- Test commit: `8fa8302c692a67c57ced26eeb73d877e02a98e56`.
+- Production commit: `4525cc18d6ca86ccc861e979c5f0a67866921de3`.
