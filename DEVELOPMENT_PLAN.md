@@ -2407,5 +2407,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Verify same-start zero-length views with differing capacities and a populated view preserve each header and shared backing identity under all 24 token-root orders.
 - [x] Verify the BOS cycle topology, source detachment, and independent Parser snapshot isolation.
 - [ ] Run gofmt, fuzz seeds/focused fuzz, `go test ./parser`, `go test ./...`, race, and vet; runtime validation not executed.
-- [x] Record CI lookup; no push workflow run was returned for implementation commit `ba16993`. CI failures/missing runs do not block development.
+- [x] Record CI outcome: Go CI #2636 and Runner Diagnostic #2250 failed; both jobs returned empty step summaries and log retrieval failed with BlobNotFound, so root cause is unavailable. CI failure does not block development.
 - Implementation complete; runtime validation pending.
