@@ -32494,3 +32494,50 @@ func TestParseBinaryObjectSequenceCycleClosuresConsumeSharedPreflightBudget(t *t
 		t.Errorf("state after cached failure: resolver calls=%d pos=%d depth=%d, want 0/0/0", resolverCalls, p.pos, p.depth)
 	}
 }
+
+
+func TestBinaryObjectCycleClosureConsumesExactMaterializationBudgetBoundary(t *testing.T) {
+	position := lexer.Position{Offset: 922, Line: 92, Column: 3}
+	seq := &lexer.BinaryObjectSequence{
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 0, Length: 1}},
+		},
+	}
+
+	t.Run("root and cycle closure fit exactly", func(t *testing.T) {
+		path := make(map[int]bool)
+		nodes := maxBinaryMaterializedNodes - 2
+		node, err := binaryObjectNodeWithResolverBudget(seq, 0, path, 1, position, position, 8, nil, &nodes)
+		if err != nil {
+			t.Fatalf("materialize exact-budget cycle: %v", err)
+		}
+		if node.Kind != ArrayNode || len(node.Children) != 1 {
+			t.Fatalf("root = %#v, want one cycle-closing child", node)
+		}
+		if closing := node.Children[0]; closing.Kind != ArrayNode || len(closing.Children) != 0 {
+			t.Fatalf("cycle closure = %#v, want finite empty-child array", closing)
+		}
+		if nodes != maxBinaryMaterializedNodes {
+			t.Errorf("materialization count = %d, want exact limit %d", nodes, maxBinaryMaterializedNodes)
+		}
+		if len(path) != 0 {
+			t.Errorf("path after exact-boundary success = %v, want empty path", path)
+		}
+	})
+
+	t.Run("one remaining slot rejects cycle closure", func(t *testing.T) {
+		path := make(map[int]bool)
+		nodes := maxBinaryMaterializedNodes - 1
+		_, err := binaryObjectNodeWithResolverBudget(seq, 0, path, 1, position, position, 8, nil, &nodes)
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok || syntaxErr.Message != "binary object materialization node limit exceeded" || syntaxErr.Position != position {
+			t.Fatalf("materialization error = %#v, want node-limit SyntaxError at %+v", err, position)
+		}
+		if nodes != maxBinaryMaterializedNodes {
+			t.Errorf("materialization count after rejected closure = %d, want unchanged limit %d", nodes, maxBinaryMaterializedNodes)
+		}
+		if len(path) != 0 {
+			t.Errorf("path after boundary failure = %v, want empty path", path)
+		}
+	})
+}
