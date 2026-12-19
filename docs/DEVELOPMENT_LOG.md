@@ -6616,3 +6616,14 @@
 - 测试集中在 `parser/parser_test.go`，无生产代码修改、无新增测试文件。
 - 计划：`docs/plans/2026-12-19-deep-dictionary-nesting-recovery-increment-725.md`。
 - gofmt、focused test、Go tests、race、vet 尚未执行，不声明通过。
+
+
+## 2026-12-19 — Increment 726: nested delimiter ownership and retry isolation
+
+- 新增表驱动测试，分别验证最内层 Dictionary、Procedure、Array、外层 Dictionary 在收到其他层级闭合符时报告正确错误。
+- 混合换行格式下核对具体错误闭合符的源码位置。
+- 新增深层错误重复尝试三次的状态隔离测试，检查诊断稳定、非零 Cursor 回滚及 Depth 恢复。
+- 验证调用方跳过损坏区间后可继续解析后续顶层对象。
+- 测试集中在 `parser/parser_test.go`，无生产代码修改、无新增测试文件。
+- 计划：`docs/plans/2026-12-19-nested-delimiter-ownership-increment-726.md`。
+- gofmt、focused test、Go tests、race、vet 尚未执行，不声明通过。
