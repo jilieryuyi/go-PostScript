@@ -7570,3 +7570,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Plan: `docs/plans/2026-12-19-parser-mixed-composite-eof-diagnostics-increment-929.md`.
 
 - [x] Go CI #2823 and Runner Diagnostic #2437 for Increment 929's newline-fixture correction commit both failed; jobs exposed `steps=null` and `logs_url=null`, so failure cause is unknown. CI failure did not block development.
+
+
+## 2026-12-19 — Increment 930: crossed mixed-composite closing delimiters
+
+- [x] Added `TestParseCrossedMixedCompositeClosersReportExactTokenAndRollback` to `parser/parser_test.go`.
+- [x] Covered ArrayEnd inside Procedure, ProcedureEnd inside Array, and DictionaryEnd inside Procedure nested in Array.
+- [x] Asserted exact mismatch message and source position, nil partial Program, cursor/depth rollback to 0/0, and stable cached error identity.
+- [x] No production-code change and no additional test file.
+- [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no passing-test or coverage claim is made.
+- [ ] CI status has not yet been verified for test commit `227f0da4a995312c12dd4bc47a0585b3ee8941cc`.
+- Plan: `docs/plans/2026-12-19-parser-crossed-mixed-closers-increment-930.md`.
