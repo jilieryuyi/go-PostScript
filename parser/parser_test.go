@@ -762,7 +762,7 @@ func TestParseDictionaryPreservesOperandSequence(t *testing.T) {
 
 func TestParseRejectsUnknownTokenKind(t *testing.T) {
 	tokens := []lexer.Token{
-		{Kind: lexer.Kind(255), Start: lexer.Position{Line: 2, Column: 4}},
+		{Kind: lexer.Kind(255), Start: lexer.Position{Line: 2, Column: 4}, End: lexer.Position{Line: 2, Column: 4}},
 		{Kind: lexer.EOF},
 	}
 	if _, err := New(tokens).Parse(); err == nil {
@@ -1088,7 +1088,7 @@ func TestParseBinaryBooleanAndHomogeneousArray(t *testing.T) {
 
 func TestParseRejectsMalformedHomogeneousArrayToken(t *testing.T) {
 	tokens := []lexer.Token{
-		{Kind: lexer.HomogeneousNumberArray, Start: lexer.Position{Line: 1, Column: 1}},
+		{Kind: lexer.HomogeneousNumberArray, Start: lexer.Position{Line: 1, Column: 1}, End: lexer.Position{Line: 1, Column: 1}},
 		{Kind: lexer.EOF},
 	}
 	_, err := New(tokens).Parse()
@@ -2328,7 +2328,7 @@ func TestParseRejectsInvalidHomogeneousNumberArrayElements(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			tokens := []lexer.Token{
-				{Kind: lexer.HomogeneousNumberArray, Value: []any{tt.value}, Start: lexer.Position{Line: 1, Column: 1}},
+				{Kind: lexer.HomogeneousNumberArray, Value: []any{tt.value}, Start: lexer.Position{Line: 1, Column: 1}, End: lexer.Position{Line: 1, Column: 1}},
 				{Kind: lexer.EOF},
 			}
 			_, err := New(tokens).Parse()
@@ -3635,7 +3635,7 @@ func TestParseBinaryEncodedSystemNameUsesLiteralAttribute(t *testing.T) {
 		},
 	}
 	tokens := []lexer.Token{
-		{Kind: lexer.BinaryObjectSequence, Value: seq, Start: lexer.Position{Line: 1, Column: 1}},
+		{Kind: lexer.BinaryObjectSequence, Value: seq, Start: lexer.Position{Line: 1, Column: 1}, End: lexer.Position{Line: 1, Column: 1}},
 		{Kind: lexer.EOF},
 	}
 	program, err := New(tokens).Parse()
@@ -3718,7 +3718,7 @@ func TestParseRejectsEveryUnknownTokenKind(t *testing.T) {
 		kind := lexer.Kind(value)
 		t.Run(fmt.Sprintf("kind-%d", value), func(t *testing.T) {
 			start := lexer.Position{Offset: 7, Line: 2, Column: 8}
-			tokens := []lexer.Token{{Kind: kind, Start: start}, {Kind: lexer.EOF}}
+			tokens := []lexer.Token{{Kind: kind, Start: start, End: start}, {Kind: lexer.EOF}}
 			_, err := New(tokens).Parse()
 			syntaxErr, ok := err.(*SyntaxError)
 			if !ok {
@@ -4235,7 +4235,7 @@ func TestParseAcceptsOffsetCoordinateDeltasForLFCRLFAndZeroWidth(t *testing.T) {
 }
 
 func TestParseRejectsUnknownTokenKindPreservesPosition(t *testing.T) {
-	tokens := []lexer.Token{{Kind: lexer.Kind(255), Start: lexer.Position{Line: 4, Column: 9}}, {Kind: lexer.EOF}}
+	tokens := []lexer.Token{{Kind: lexer.Kind(255), Start: lexer.Position{Line: 4, Column: 9}, End: lexer.Position{Line: 4, Column: 9}}, {Kind: lexer.EOF}}
 	_, err := New(tokens).Parse()
 	syntaxErr, ok := err.(*SyntaxError)
 	if !ok {
@@ -7363,7 +7363,7 @@ func TestParseObjectPreservesCursorOnInvalidAtomicPayloads(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			p := New([]lexer.Token{{Kind: tt.kind, Value: tt.value, Start: position}})
+			p := New([]lexer.Token{{Kind: tt.kind, Value: tt.value, Start: position, End: position}})
 			_, err := p.parseObject()
 			syntaxErr, ok := err.(*SyntaxError)
 			if !ok {
@@ -9403,7 +9403,7 @@ func TestParseDictionaryFailuresRestoreCursorAndDepth(t *testing.T) {
 				{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequenceData{
 					TopLevelCount: 1,
 					Objects:       []lexer.BinaryObject{{Type: 1, Value: "invalid integer"}},
-				}, Start: lexer.Position{Offset: 2, Line: 1, Column: 3}},
+				}, Start: lexer.Position{Offset: 2, Line: 1, Column: 3}, End: lexer.Position{Offset: 2, Line: 1, Column: 3}},
 				{Kind: lexer.EOF, Start: lexer.Position{Offset: 3, Line: 1, Column: 4}, End: lexer.Position{Offset: 3, Line: 1, Column: 4}},
 			},
 		},
@@ -9411,7 +9411,7 @@ func TestParseDictionaryFailuresRestoreCursorAndDepth(t *testing.T) {
 			name: "invalid homogeneous array nested in dictionary",
 			tokens: []lexer.Token{
 				{Kind: lexer.DictionaryStart, Start: lexer.Position{Offset: 0, Line: 1, Column: 1}},
-				{Kind: lexer.HomogeneousNumberArray, Value: []any{int64(1), "invalid"}, Start: lexer.Position{Offset: 2, Line: 1, Column: 3}},
+				{Kind: lexer.HomogeneousNumberArray, Value: []any{int64(1), "invalid"}, Start: lexer.Position{Offset: 2, Line: 1, Column: 3}, End: lexer.Position{Offset: 2, Line: 1, Column: 3}},
 				{Kind: lexer.EOF, Start: lexer.Position{Offset: 3, Line: 1, Column: 4}, End: lexer.Position{Offset: 3, Line: 1, Column: 4}},
 			},
 		},
@@ -10128,7 +10128,7 @@ func TestParseObjectBinaryPayloadFailuresPreserveCursor(t *testing.T) {
 	}{
 		{
 			name:  "nil binary sequence",
-			token: lexer.Token{Kind: lexer.BinaryObjectSequence, Value: (*lexer.BinaryObjectSequenceData)(nil), Start: position},
+			token: lexer.Token{Kind: lexer.BinaryObjectSequence, Value: (*lexer.BinaryObjectSequenceData)(nil), Start: position, End: position},
 		},
 		{
 			name: "invalid referenced BOS object",
@@ -10139,15 +10139,16 @@ func TestParseObjectBinaryPayloadFailuresPreserveCursor(t *testing.T) {
 					Objects:       []lexer.BinaryObject{{Type: 7}},
 				},
 				Start: position,
+				End:   position,
 			},
 		},
 		{
 			name:  "invalid homogeneous payload",
-			token: lexer.Token{Kind: lexer.HomogeneousNumberArray, Value: []int64{1}, Start: position},
+			token: lexer.Token{Kind: lexer.HomogeneousNumberArray, Value: []int64{1}, Start: position, End: position},
 		},
 		{
 			name:  "invalid homogeneous element",
-			token: lexer.Token{Kind: lexer.HomogeneousNumberArray, Value: []any{int64(1), "bad"}, Start: position},
+			token: lexer.Token{Kind: lexer.HomogeneousNumberArray, Value: []any{int64(1), "bad"}, Start: position, End: position},
 		},
 	}
 	for _, tt := range tests {
@@ -10721,7 +10722,7 @@ func TestParseBOSIsolatesTopLevelExpansionAndFailure(t *testing.T) {
 		}
 		p := New([]lexer.Token{
 			{Kind: lexer.Integer, Value: int64(5)},
-			{Kind: lexer.BinaryObjectSequence, Value: seq, Start: position},
+			{Kind: lexer.BinaryObjectSequence, Value: seq, Start: position, End: position},
 			{Kind: lexer.EOF},
 		})
 		program, err := p.Parse()
