@@ -7312,3 +7312,10 @@ The test source was committed as `28646062b24e9713914f28b1cc4b0d69669358fc`. Loc
 Archived the Increment 936 plan before implementation. Added `TestExecutionContextBudgetUint64MaximumBoundary` to the existing `vm/vm_test.go`. The test positions a context at MaxUint64-1, confirms the final permitted Tick reaches MaxUint64 without wrapping, and verifies RemainingBudget becomes zero. Two further Tick attempts must return `ErrExecutionLimit` while preserving the saturated step counter and zero remaining budget. No production code changed and no new test file was created.
 
 Test commit: `a721445ea3c7044315b2f86460cd2ca711b89ce4`. Local Go formatting and test execution remain unavailable through this connection; no passing-test or coverage claim is made. CI status is pending; development continues independently of CI failures.
+
+
+## 2026-12-19 — Increment 934 build repair follow-up
+
+The initial type-name and escape repairs exposed a larger backlog of compile failures in the Parser, Object, and VM test suites. Follow-up changes corrected parser slice sizing and homogeneous real assertions; stale EncodedSystemName/TokenKind test references; byte and integer-width mismatches; invalid three-index slices; malformed append and channel iteration; missing imports and incorrect route types in object tests; and ExecutionStack accessor and non-comparable Object comparisons in VM tests. Lexer BOS and radix boundary fixtures were also corrected where their construction contradicted the current binary layout.
+
+A temporary one-time main workflow ran gofmt over all Go files and committed the formatted tree as `84edd89d9913bbbe52722a057bda327d0ba474c8`; the workflow was then removed in `a96fe43db5d6b7ef528eb9fda49ac79be3abf4b3`. Go CI #2846 confirmed formatting passes, but the full test suite and 100% coverage gate still failed. Lexer statement coverage was 99.4%; Parser coverage was 0.0% on that run because parser test compilation failed. Latest repair commit `7a368da8a04861a3e7fb67d7d5e6883f224dedb8` is awaiting Go CI #2857 and Runner Diagnostic #2471.
