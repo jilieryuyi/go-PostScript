@@ -6918,3 +6918,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Verify repository-wide gofmt and compilation through CI for the latest fix commit.
 - [ ] Run focused/full tests, race, fuzz, vet, and coverage; fix any newly exposed independent failures.
 - [ ] Record final CI results and close this increment only after verified evidence.
+
+
+## 2026-12-20 — Increment 1049: ASCII85 partial tuple overflow coverage
+
+- [x] Archive plan at `docs/plans/2026-12-20-lexer-ascii85-partial-overflow-increment-1049.md`.
+- [x] Add `<~uu~>` to the existing ASCII85 invalid-input table in `lexer/lexer_test.go`; the partial tuple is padded with maximum digits and exceeds the 32-bit tuple limit.
+- [ ] Verify focused Lexer tests and statement coverage in CI; no coverage gain is claimed until a fresh report is available.
+- [ ] Inspect whether remaining `scanASCII85`/decoder statements are reachable under prevalidation; avoid artificial hooks solely for coverage.
+- Test commit: `dbd1a4e66b7bcc6145ca49ab612db328ad3df508`.
