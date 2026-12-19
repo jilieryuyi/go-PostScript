@@ -19,7 +19,7 @@ Runner Diagnostic #2527 after Increment 962:
 ## Checklist
 
 - [x] Archive this plan before implementation.
-- [ ] Correct inner-to-outer closer positions to be monotonic in append order.
+- [x] Changed inner-to-outer closer positions to use append-order stream indices, keeping all source spans monotonic.
 - [ ] Update plan/status/log and inspect fresh CI.
 
 ## Acceptance
