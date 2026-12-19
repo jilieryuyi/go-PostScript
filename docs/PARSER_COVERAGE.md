@@ -719,5 +719,5 @@ undefinedundefinedundefined
 - [x] Added nested mixed-composite coverage with comments and mixed CRLF/LF line endings.
 - [x] Verifies exact token spans for nested array/procedure/dictionary openers and leaf atoms, plus AST key/value order.
 - [ ] Runtime tests and coverage measurement remain unverified; no coverage percentage or passing result is claimed.
-- [ ] Go CI #2668 and Runner Diagnostic #2282 queued for test commit `2f9157c`; results pending.
+- [x] Go CI #2668 and Runner Diagnostic #2282 failed for test commit `2f9157c`, but both jobs had no steps and no logs URL; treat as infrastructure/diagnostic gap.
 
