@@ -3867,3 +3867,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Execute gofmt, focused/full tests, race, fuzz, Vet, and coverage; no local Go execution runner is exposed by current GitHub editing connection.
 - [x] Inspect CI for test commit `df2297fe8d215b68d44fc668a3fa3bbb0c0aa9aa`: no workflow run currently returned; no test output/pass is claimed.
 - Plan: `docs/plans/2026-12-20-parser-repeated-source-recovery-increment-1034.md`.
+
+
+### 2026-12-20 — Increment 1035: Public Parse failure boundary after successful roots
+- [x] Archive plan before implementation: `docs/plans/2026-12-20-parser-public-failure-boundary-increment-1035.md`.
+- [x] Add table-driven regression for public `Parse()` after successful prefix roots and before a later malformed nested Array/Dictionary composite.
+- [x] Assert no partial Program, precise mismatched closer position, rollback cursor at failed top-level composite opener, zero depth, and cached error identity/state on repeated calls.
+- [x] Keep tests in existing `parser/parser_test.go`; no production code change.
+- [ ] Execute gofmt, focused/full tests, race, fuzz, Vet, and coverage; no local Go runner is exposed by current GitHub editing connection.
+- [x] Inspect CI for test commit `61abcee6131b886c7febdb50284ce29583110991`: Go CI #3108 (`50515848419`) pending; Runner Diagnostic #2722 (`50515848405`) queued; no logs/pass available.
+- Plan: `docs/plans/2026-12-20-parser-public-failure-boundary-increment-1035.md`.
