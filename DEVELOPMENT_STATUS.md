@@ -336,3 +336,11 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt and Go tests not executed; no pass claimed.
 - [ ] CI outcome pending.
 - Plan: `docs/plans/2026-12-19-vm-execution-context-reentrancy-increment-557.md`.
+
+## Increment 558 — reentrancy guard lifecycle regression coverage
+- [x] Confirmed deferred cleanup releases the context guard after execution cleanup.
+- [x] Added grouped error/panic regression coverage in vm/vm_test.go.
+- [x] Verified guard release, execution-stack clearing, and successful subsequent execution in each case.
+- [ ] Local gofmt and Go tests not executed; no pass claimed.
+- [ ] CI outcome pending.
+- Plan: `docs/plans/2026-12-19-vm-reentrancy-guard-lifecycle-increment-558.md`.

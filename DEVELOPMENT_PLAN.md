@@ -441,3 +441,10 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt and Go tests; not executed through the current GitHub connection.
 - [ ] Record CI outcome.
 - Plan archive: `docs/plans/2026-12-19-vm-execution-context-reentrancy-increment-557.md`.
+
+### 2026-12-19 — Increment 558: reentrancy guard lifecycle regression coverage
+- [x] Verify guard cleanup ordering against deferred integrity cleanup and execution-stack clearing.
+- [x] Add tests for operator errors and recovered panics, asserting guard release and subsequent interpreter reuse.
+- [ ] Run gofmt and Go tests; not executed through the current GitHub connection.
+- [ ] Record CI outcome.
+- Plan archive: `docs/plans/2026-12-19-vm-reentrancy-guard-lifecycle-increment-558.md`.
