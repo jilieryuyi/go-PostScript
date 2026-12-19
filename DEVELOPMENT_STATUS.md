@@ -5751,3 +5751,8 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Await authorized manual dispatch and real coverage artifacts.
 - [ ] Coverage-driven Parser/Lexer changes remain pending; both 100.0% gates are unchanged.
 - No code or tests changed in this increment because no uncovered statement evidence is available.
+
+## Increment 1196 — Parser test inventory
+- [x] Static inventory of `parser/parser_test.go`: 545 named test functions; broad existing topic groups recorded in `docs/PARSER_COVERAGE.md`.
+- [x] Confirmed CI #3299 (`50550066755`) still has zero jobs and artifacts.
+- [ ] Runtime coverage evidence and coverage-driven code changes remain pending.
