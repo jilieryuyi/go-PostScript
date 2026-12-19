@@ -5267,3 +5267,9 @@
 - Local gofmt and Go tests were not executed through the current GitHub connection; no passing result is claimed. CI result pending.
 - CI runs `50425933893` (Go CI) and `50425934090` (Runner Diagnostic) both failed for commit `eb6ceddc0684154f7f956f2fdd1418c436949b3c`; job steps/log URLs were unavailable and Go CI log retrieval returned `BlobNotFound`. No Go test output or actionable root cause is available; no test pass/fail is inferred.
 - Plan: `docs/plans/2026-12-19-vm-callback-panic-context-rollback-increment-553.md`.
+
+## 2026-12-19 — Increment 554: permanent dictionary metadata integrity
+- Execute now snapshots permanent SystemDictionary/UserDictionary pointers, detects callback-time replacement during iteration and deferred cleanup, restores the original pointers, and rolls back dictionary-stack entries on integrity failure.
+- Added TestExecuteRestoresPermanentDictionaryMetadataAfterOperatorMutation to the existing vm/vm_test.go. It exercises a callback that changes both metadata pointers and mutates the dictionary stack, then verifies rollback, clean execution state, and interpreter reuse.
+- No new test file. Local gofmt and Go tests were not executed through the current GitHub connection; no pass is claimed. CI result pending.
+- Plan: docs/plans/2026-12-19-vm-permanent-dictionary-metadata-integrity-increment-554.md.
