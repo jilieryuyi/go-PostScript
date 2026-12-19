@@ -1099,3 +1099,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt and Go tests were not executed; no pass is claimed.
 - [x] CI lookup returned no workflow runs for test commit 724134acfd7efeef9d0ad506f372709eb97b6301; no CI pass is claimed.
 - Plan: docs/plans/2026-12-19-bos-partial-record-all-next-parity-increment-656.md.
+
+## Increment 657 — BOS valid character-data interval matrix
+- [x] Covered first-byte and final-byte character-data boundaries.
+- [x] Covered distinct ranges sharing an end and a nested name range contained within a string range.
+- [x] Mixed empty string/array references with populated name/string records and verified expected decoded values.
+- [x] Covered all four BOS encodings and normal/extended headers.
+- [x] Verified All() and repeated Next() produce identical complete token streams, including following input and EOF.
+- [x] Tests remain in lexer/lexer_test.go; no production changes or new test files.
+- [ ] Local gofmt and Go tests were not executed; no pass is claimed.
+- [x] CI lookup returned no workflow runs for test commit eb3f687fac34e1889f67106d229b71ee633306f7; no CI pass is claimed.
+- Plan: docs/plans/2026-12-19-bos-valid-character-data-intervals-increment-657.md.
