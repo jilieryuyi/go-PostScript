@@ -3642,3 +3642,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Kept the change in the existing `parser/parser_test.go` module test file.
 - [ ] Focused Parser test and fresh Go CI validation pending; no pass claimed.
 - Test commit: `6ada3db3fb4a052d1791ee7bceeffd3fafcbfa94`.
+
+
+
+## Increment 1007 — Parser EOF source-metadata validation
+- [x] Added grouped Parser preflight cases for a negative zero-width EOF span and partial EOF line/column coordinates.
+- [x] Both cases assert the SyntaxError message and exact source position.
+- [x] Kept tests in the existing `parser/parser_test.go`; no production change or new test file.
+- [ ] Local gofmt, focused/full tests, race, fuzz, Vet, and coverage remain unexecuted; no pass or coverage claim.
+- CI: workflow lookup for test commit `0e5497ee993056419f07cf112af989fcd415c38e` returned no run records. Go CI #3063 (`50509516544`) has zero jobs; Runner Diagnostic #2677 (`50509516418`) has one queued job with no logs/steps. No validation evidence.
+- Plan: `docs/plans/2026-12-20-parser-eof-source-metadata-increment-1007.md`.
