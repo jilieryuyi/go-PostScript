@@ -3526,3 +3526,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Verify focused Lexer tests and full CI; pending.
 - Test-only commit: `eb218c29b34d8d8270f118695bb789188be22fd3`.
 - CI baseline: Go CI #3052 still pending with zero jobs; fresh run for this commit has not yet been observed.
+
+
+### 2026-12-19 — Increment 998: Binary token 149 classification regression
+- [x] Re-read the historical CI failure and inspect the current binary-token dispatch table.
+- [x] Confirm token type 149 is implemented as the homogeneous-number-array token; it must not be classified as unassigned.
+- [x] Correct the existing unsupported/unassigned-introducer test to expect a truncated-header diagnostic for the deliberately one-byte type-149 fixture.
+- [x] Preserve explicit expectations: 147/148 unsupported; 150–159 unassigned.
+- [ ] Run focused Lexer tests and full CI; pending.
+- Test-only commit: `6764ae09af517101e18f4a48eb780ccf0798bfc9`.
