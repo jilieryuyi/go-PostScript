@@ -21,7 +21,7 @@ Close the Parser boundary where EOF has the same byte offset as the previous tok
 - [x] No production correction: the existing validator rejects both coordinate movements through backward-coordinate and offset/column-delta checks.
 - [ ] Run gofmt, focused/full tests, race, fuzz, Vet, and coverage where execution is available; do not claim unavailable checks.
 - [x] Inspect CI for test commit `08e923c32ac9de90e35eda74233955f0f6e38c97`: no workflow runs and no combined-status entries were returned; Runner Diagnostic #2683 (`50510647179`) remains queued without logs/steps.
-- [ ] Update development plan, status, log, and this plan with exact outcomes.
+- [x] Update development plan, status, log, and this plan with exact outcomes.
 
 ## Guardrails
 - Keep Parser tests grouped in the existing test file.
