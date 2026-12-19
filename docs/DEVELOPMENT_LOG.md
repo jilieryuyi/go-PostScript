@@ -6183,3 +6183,15 @@
 - Plan: `docs/plans/2026-12-19-shared-bos-sentinel-boolean-isolation-fuzz-increment-679.md`.
 - Test commit: `c5522f45cd0494fb462a54814f7c715ccaed4834`.
 - Push workflow lookup returned no workflow runs; CI availability does not block continued development.
+
+
+## 2026-12-19 — Shared BOS array-reference range isolation fuzz increment 680
+- [x] Added bounded `FuzzBinaryObjectNodeSharedArrayRangeErrorIsolation` to existing `parser/parser_test.go`.
+- [x] Covers negative offsets, offsets beyond the sequence, and ranges extending beyond the sequence end.
+- [x] Two roots converge on the malformed Type 9 record; exact SyntaxError messages/positions and identical error propagation are asserted.
+- [x] Verifies caller-owned true/false path marks survive failure, independent scalar parsing, and deterministic retry.
+- [x] No production changes and no new test file.
+- [ ] Local gofmt, `go test ./parser`, `go test ./...`, active fuzzing, race, vet, and coverage have not been executed; no pass or coverage result is claimed.
+- Plan: `docs/plans/2026-12-19-shared-bos-array-range-isolation-fuzz-increment-680.md`.
+- Test commit: `751304409bc13897420e247107f454ffacaca241`.
+- Push workflow lookup returned no workflow runs; CI does not block continued development.
