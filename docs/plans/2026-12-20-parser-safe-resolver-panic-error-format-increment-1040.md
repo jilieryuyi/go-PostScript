@@ -1,6 +1,7 @@
 # Increment 1040 — Safe formatting of arbitrary Resolver panic values
 
 Date: 2026-12-20
+Implementation commits: `401bb5889908380452ae8934282fc09d1a33adfc` (safe error formatting), `4efef7151cd91a679d651f5943bf41baba76dfab` (Stringer regression), `bae26f97f8ce973ddfd8966245da57fd2ea4a1fe` (Stringer and error payload coverage)
 Branch: `main`
 
 ## Goal
@@ -16,8 +17,8 @@ Ensure reporting a Resolver panic cannot itself panic when the recovered value i
 ## Checklist
 - [x] Inspect current ResolverPanicError.Error implementation and panic-value preservation tests.
 - [x] Archive this plan before implementation.
-- [ ] Make Error formatting safe for arbitrary panic payloads without calling user-defined formatting methods.
-- [ ] Add grouped hostile-Stringer regression test to existing `parser/parser_test.go`.
-- [ ] Verify the original panic value is preserved and Error() remains stable/non-panicking.
+- [x] Change `ResolverPanicError.Error()` to format only the recovered value's dynamic type with `%T`; this preserves the value in `Value` without invoking user-defined formatting methods.
+- [x] Add grouped Stringer and error-like hostile payload subtests to existing `parser/parser_test.go`; no new test file.
+- [x] Verify the original panic value is preserved and repeated `Error()` calls produce stable output without invoking the hostile `String()` or `Error()` methods.
 - [ ] Run gofmt, focused/full tests, race, and vet when a Go runner is available.
 - [ ] Inspect CI jobs/logs and record actual status.
