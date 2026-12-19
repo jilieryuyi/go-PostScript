@@ -3704,3 +3704,15 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - CI: no workflow run returned for final test commit `659b24d6e1fc0cd88c75c934e7757e7639deeda5`. Go CI #3069 (`50510647193`) is still pending with zero jobs; Runner Diagnostic #2683 (`50510647179`) is queued without logs/steps.
 - Plan: `docs/plans/2026-12-20-parser-mixed-synthetic-token-increment-1011.md`.
 - Test commits: `0f519c1ff9a5c9b6fa299b70759e1c30ebcbc453`, `659b24d6e1fc0cd88c75c934e7757e7639deeda5`.
+
+
+
+## Increment 1012 — Zero-width positioned token boundaries
+- [x] Added a positive Parser/AST regression for repeated positioned zero-width Mark tokens at a shared source boundary.
+- [x] Verified zero-width spans and AST token order/kind/value preservation, including the following ordinary token and EOF boundary.
+- [x] Added a negative case rejecting backward line/column movement at the same byte offset after a positioned zero-width token.
+- [x] No production code change and no new test file.
+- [ ] gofmt, focused/full tests, race, fuzz, Vet, and coverage remain unexecuted; no pass is claimed.
+- CI: no workflow run returned for test commit `5d674d9a27979c8c6a8aab295df51c10d82acbe8`. Go CI #3069 (`50510647193`) remains pending with zero jobs; Runner Diagnostic #2683 (`50510647179`) remains queued without logs/steps.
+- Plan: `docs/plans/2026-12-20-parser-zero-width-token-increment-1012.md`.
+- Test commit: `5d674d9a27979c8c6a8aab295df51c10d82acbe8`.
