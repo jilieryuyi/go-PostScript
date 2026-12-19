@@ -8,7 +8,7 @@
 - [x] Verify ParseSource preserves the BOS root and following sibling order and exact source spans.
 - [ ] Run gofmt, focused fuzz seeds, `go test ./parser`, `go test ./...`, race, and vet when a runnable Go environment is available; do not claim unexecuted checks passed.
 - [x] Record CI result; CI failures do not block independent development.
-- [ ] Mark implementation and validation separately in the plan and status archive.
+- [x] Mark implementation complete and runtime validation pending separately in the plan and status archive.
 
 ## Test organization
 Keep the test in `parser/parser_test.go`, alongside existing ParseSource and BOS integration tests. No new test file.
