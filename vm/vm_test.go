@@ -14025,3 +14025,161 @@ func TestAccessOperatorsApplyMonotonicTransitionsToAliasedComposites(t *testing.
 		})
 	}
 }
+
+
+// TestArrayAndStringBulkOperatorsRespectAccessModes covers access checks for
+// aload, astore, and composite copy without splitting related tests into new
+// files. Failed operations must preserve operand identity and stack order.
+func TestArrayAndStringBulkOperatorsRespectAccessModes(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	value := func(n int64) object.Object {
+		return object.Object{Kind: object.IntegerKind, Value: n}
+	}
+
+	t.Run("aload", func(t *testing.T) {
+		for _, mode := range []object.Access{object.ReadOnly, object.ExecuteOnly, object.NoAccess} {
+			t.Run(fmt.Sprintf("access-%d", mode), func(t *testing.T) {
+				array := object.ArrayFrom([]object.Object{value(4), value(9)})
+				if err := array.SetAccess(mode); err != nil { t.Fatal(err) }
+				arrayObject := object.Object{Kind: object.ArrayKind, Value: array}
+				ctx, err := NewExecutionContext(8, 2, 30)
+				if err != nil { t.Fatal(err) }
+				sentinel := value(71)
+				if err := ctx.OperandStack.Push(sentinel); err != nil { t.Fatal(err) }
+				if err := ctx.OperandStack.Push(arrayObject); err != nil { t.Fatal(err) }
+				before := append([]object.Object(nil), ctx.OperandStack.values...)
+
+				err = registry.Execute("aload", ctx)
+				if mode == object.ReadOnly {
+					if err != nil { t.Fatalf("aload on readonly array: %v", err) }
+					want := []object.Object{sentinel, value(4), value(9), arrayObject}
+					if !reflect.DeepEqual(ctx.OperandStack.values, want) {
+						t.Fatalf("aload stack = %#v; want %#v", ctx.OperandStack.values, want)
+					}
+				} else {
+					if err == nil { t.Fatalf("aload unexpectedly succeeded for access %d", mode) }
+					if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+						t.Fatalf("failed aload changed operands: got %#v, want %#v", ctx.OperandStack.values, before)
+					}
+				}
+			})
+		}
+	})
+
+	t.Run("astore", func(t *testing.T) {
+		for _, mode := range []object.Access{object.ReadOnly, object.ExecuteOnly, object.NoAccess} {
+			t.Run(fmt.Sprintf("access-%d", mode), func(t *testing.T) {
+				array := object.ArrayFrom([]object.Object{value(1), value(2)})
+				beforeValues := []object.Object{value(1), value(2)}
+				if err := array.SetAccess(mode); err != nil { t.Fatal(err) }
+				arrayObject := object.Object{Kind: object.ArrayKind, Value: array}
+				ctx, err := NewExecutionContext(8, 2, 30)
+				if err != nil { t.Fatal(err) }
+				operands := []object.Object{value(8), value(9), arrayObject}
+				for _, operand := range operands { if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) } }
+				beforeOperands := append([]object.Object(nil), ctx.OperandStack.values...)
+
+				if err := registry.Execute("astore", ctx); err == nil {
+					t.Fatalf("astore unexpectedly succeeded for access %d", mode)
+				}
+				if !reflect.DeepEqual(ctx.OperandStack.values, beforeOperands) {
+					t.Fatalf("failed astore changed operands: got %#v, want %#v", ctx.OperandStack.values, beforeOperands)
+				}
+				if mode == object.ReadOnly {
+					got, err := array.Values()
+					if err != nil { t.Fatal(err) }
+					if !reflect.DeepEqual(got, beforeValues) {
+						t.Fatalf("failed astore mutated readonly array: got %#v, want %#v", got, beforeValues)
+					}
+				}
+				if array.Access() != mode { t.Fatalf("astore changed access mode to %d; want %d", array.Access(), mode) }
+			})
+		}
+	})
+
+	for _, kind := range []string{"array", "string"} {
+		kind := kind
+		makeComposite := func(text string) (object.Object, func() (string, error), func(object.Access) error, func() object.Access) {
+			if kind == "array" {
+				initial := []object.Object{value(3), value(4), value(5)}
+				array := object.ArrayFrom(initial)
+				return object.Object{Kind: object.ArrayKind, Value: array},
+					func() (string, error) {
+						values, err := array.Values()
+						if err != nil { return "", err }
+						return fmt.Sprint(values), nil
+					},
+					array.SetAccess,
+					array.Access
+			}
+			str := object.StringFromText(text)
+			return object.Object{Kind: object.StringKind, Value: str},
+				func() (string, error) { return str.Text() },
+				str.SetAccess,
+				str.Access
+		}
+
+		t.Run(kind+" copy source permissions", func(t *testing.T) {
+			for _, mode := range []object.Access{object.ReadOnly, object.ExecuteOnly, object.NoAccess} {
+				t.Run(fmt.Sprintf("access-%d", mode), func(t *testing.T) {
+					source, _, setSourceAccess, _ := makeComposite("src")
+					destination, snapshot, _, _ := makeComposite("dst")
+					if err := setSourceAccess(mode); err != nil { t.Fatal(err) }
+					ctx, err := NewExecutionContext(8, 2, 30)
+					if err != nil { t.Fatal(err) }
+					if err := ctx.OperandStack.Push(source); err != nil { t.Fatal(err) }
+					if err := ctx.OperandStack.Push(destination); err != nil { t.Fatal(err) }
+					before := append([]object.Object(nil), ctx.OperandStack.values...)
+
+					err = registry.Execute("copy", ctx)
+					if mode == object.ReadOnly {
+						if err != nil { t.Fatalf("copy from readonly %s: %v", kind, err) }
+						if ctx.OperandStack.Len() != 1 { t.Fatalf("successful copy stack depth = %d", ctx.OperandStack.Len()) }
+						got, _ := ctx.OperandStack.Peek(0)
+						if got.Value != destination.Value { t.Fatal("copy did not return original destination") }
+					} else {
+						if err == nil { t.Fatalf("copy unexpectedly read %s source with access %d", kind, mode) }
+						if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+							t.Fatalf("failed copy changed operands: got %#v, want %#v", ctx.OperandStack.values, before)
+						}
+						got, snapErr := snapshot()
+						if snapErr != nil { t.Fatalf("destination snapshot: %v", snapErr) }
+						if kind == "string" && got != "dst" { t.Fatalf("failed copy changed destination string: %q", got) }
+					}
+				})
+			}
+		})
+
+		t.Run(kind+" copy destination permissions", func(t *testing.T) {
+			for _, mode := range []object.Access{object.ReadOnly, object.ExecuteOnly, object.NoAccess} {
+				t.Run(fmt.Sprintf("access-%d", mode), func(t *testing.T) {
+					source, _, _, _ := makeComposite("src")
+					destination, snapshot, setDestinationAccess, getDestinationAccess := makeComposite("dst")
+					beforeDestination, err := snapshot()
+					if err != nil { t.Fatal(err) }
+					if err := setDestinationAccess(mode); err != nil { t.Fatal(err) }
+					ctx, err := NewExecutionContext(8, 2, 30)
+					if err != nil { t.Fatal(err) }
+					if err := ctx.OperandStack.Push(source); err != nil { t.Fatal(err) }
+					if err := ctx.OperandStack.Push(destination); err != nil { t.Fatal(err) }
+					beforeOperands := append([]object.Object(nil), ctx.OperandStack.values...)
+
+					if err := registry.Execute("copy", ctx); err == nil {
+						t.Fatalf("copy unexpectedly wrote %s destination with access %d", kind, mode)
+					}
+					if !reflect.DeepEqual(ctx.OperandStack.values, beforeOperands) {
+						t.Fatalf("failed copy changed operands: got %#v, want %#v", ctx.OperandStack.values, beforeOperands)
+					}
+					if getDestinationAccess() != mode { t.Fatalf("copy changed destination access to %d; want %d", getDestinationAccess(), mode) }
+					if mode == object.ReadOnly {
+						afterDestination, err := snapshot()
+						if err != nil { t.Fatal(err) }
+						if afterDestination != beforeDestination {
+							t.Fatalf("failed copy mutated readonly destination: before %q, after %q", beforeDestination, afterDestination)
+						}
+					}
+				})
+			}
+		})
+	}
+}
