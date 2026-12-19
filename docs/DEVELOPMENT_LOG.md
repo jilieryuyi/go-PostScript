@@ -7045,3 +7045,5 @@ CI follow-up: Go CI `50477025598` and Runner Diagnostic `50477025481` failed on 
 Archived the plan before implementation. Added `TestNestedDictionaryBOSResolverPreservesNameKinds`, which places BOS inside a Dictionary and verifies Type 3/Type 6 Resolver order and resulting AST semantics. Added `TestNestedDictionaryBOSPreflightFailureHasNoResolverSideEffects`, which places a valid encoded name before an invalid nested array reference and verifies preflight prevents Resolver side effects and restores the enclosing Array/Dictionary parser cursor and depth. Both tests remain in `parser/parser_test.go`; no new test file was added.
 
 Runtime gofmt and Go tests were not executed because the GitHub editing connection does not expose a local checkout. No test pass or coverage percentage is claimed.
+
+CI follow-up: Go CI `50477178075` and Runner Diagnostic `50477178097` failed on implementation commit `7f41961072a2b4e8e31a3edfc90feefdbce893ce`. Both jobs reported `runner_id=0` and zero steps; no test process ran. Recorded as runner infrastructure failure, not as a code-level test result.
