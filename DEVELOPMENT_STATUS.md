@@ -2024,3 +2024,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - CI result: Go CI #2583 and Runner Diagnostic #2197 failed. Both jobs returned `steps=null` and `logs_url=null`; no actionable failure details were exposed. CI failure does not block development.
 
 - CI result: Go CI #2583 and Runner Diagnostic #2197 failed; both jobs had `steps=null` and `logs_url=null`, so no actionable diagnostics were available. CI failure does not block development.
+
+
+## 2026-12-19 — Increment 758: generated composite AST/token correspondence
+- [x] Archived plan at `docs/plans/2026-12-19-parser-generated-ast-token-correspondence-increment-758.md`.
+- [x] Strengthened `FuzzParserValidCompositeStreamsMatchGeneratedAST` in `parser/parser_test.go`.
+- [x] Recursively walks generated source tokens and AST in lockstep.
+- [x] Verifies exact originating token equality (kind/value/text/source positions), child order, matching closing delimiters, and exact token consumption before EOF.
+- [x] Existing fuzz generator remains bounded to 64 input bytes and nesting depth 8; no new test file.
+- [ ] gofmt, fuzz seeds/focused fuzz, `go test ./parser`, `go test ./...`, race, and vet not executed; no pass claimed.
+- [ ] CI status pending for commit `1c0829a`.
