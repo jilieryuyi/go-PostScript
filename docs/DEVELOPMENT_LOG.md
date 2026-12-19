@@ -6123,3 +6123,13 @@
 - Test commit: `74855a1f00f5df9f3f00d2a1e26bb761d1200cb5`.
 
 - Increment 674 CI for test commit `74855a1f00f5df9f3f00d2a1e26bb761d1200cb5`: Go CI run 50445479480 and Runner Diagnostic run 50445479444 failed with empty job step lists; cause unconfirmed. Local formatting/tests/fuzz/race/coverage remain unexecuted.
+
+
+## 2026-12-19 — Cross-token mixed cyclic BOS graph fuzz increment 675
+- [x] Added bounded `FuzzParserSharedCyclicBOSRootsAcrossTokens` in `parser/parser_test.go`.
+- [x] Varies leaf scalar, BOS metadata, token positions, and token-root order; combines shared cyclic `BinaryObjectSequence` roots with a nested ordinary mutable slice payload.
+- [x] Checks graph identity and detachment, finite cycle AST shape, leaf and source-position preservation, AST independence, and Parse cache identity.
+- [x] No production changes and no additional test files.
+- [ ] Local gofmt, `go test ./parser`, `go test ./...`, active fuzzing, race testing, and coverage have not been executed; no pass or coverage result is claimed.
+- Plan: `docs/plans/2026-12-19-cross-token-mixed-cyclic-bos-fuzz-increment-675.md`.
+- Test commit: `78935160c1ca424e4155d3544ba593a5a70019fd`.
