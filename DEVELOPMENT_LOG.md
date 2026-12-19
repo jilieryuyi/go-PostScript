@@ -1523,3 +1523,11 @@
 - Found the per-ref concurrency group used `cancel-in-progress: false`, allowing a stale queued run to block newer validation.
 - Changed the existing concurrency policy to `cancel-in-progress: true` so a newer commit on the same ref supersedes the obsolete queued run. All actual validation steps remain unchanged.
 - Archived the incremental plan and updated development plan/status. Runner allocation and all test/coverage/race/fuzz/vet outcomes remain pending.
+
+
+## 2026-12-20 — Increment 1222: CI runner allocation follow-up
+
+- Rechecked Go CI #3351 for main SHA a4516838dff463e1bc3b00c1c4806b2e35cf6c06: the workflow run and its only job remain queued; no steps, logs, or artifacts were produced.
+- Confirmed the Increment 1221 concurrency correction cancels superseded same-ref runs, but does not cause GitHub to allocate a hosted runner.
+- Classified the remaining condition as runner scheduling/allocation, not a source test failure. Avoided changing runner labels or weakening CI without evidence.
+- Kept lexer, parser, object, and VM tests consolidated in their existing module files. Current-source test and coverage results remain unverified.

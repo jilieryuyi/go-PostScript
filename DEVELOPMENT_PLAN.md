@@ -5699,3 +5699,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Change CI concurrency to `cancel-in-progress: true`; test and validation steps are otherwise unchanged.
 - [ ] Confirm replacement run starts and current-main checks complete.
 - Status: CI queue policy corrected and archived; test results remain pending.
+
+
+### 2026-12-20 — Increment 1222: CI runner allocation follow-up
+- [x] Confirm latest run #3351 uses current main SHA and remains queued.
+- [x] Confirm its only job has no steps, logs, or artifacts; no source tests have executed.
+- [x] Verify the concurrency change cancels superseded runs but does not allocate a hosted runner.
+- [x] Archive the evidence and keep test files grouped by module.
+- [ ] Obtain current-main gofmt, full tests, Lexer/Parser coverage, race, fuzz, and vet results.
+- Status: runner allocation remains an external execution blocker; no speculative source or runner-label changes made.
