@@ -7618,6 +7618,7 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Asserted exact diagnostic and position, nil partial Program, full cursor/depth rollback, and cached error stability.
 - [x] No production-code change and no additional test file.
 - [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage claim is made.
-- [x] Go CI #2827 formatting failed and skipped tests; coverage gate, race, fuzz, and vet failed. Runner Diagnostic #2441 reported test-suite and 100% coverage-gate failures. Logs unavailable; causes undetermined.
-- [x] Follow-up formatting cleanup: `c1d4ce4aee3ceb58953be82eef2d90a0c30caddd`; no rerun reported.
+- [x] CI logs show parser test composite-literal syntax errors, lexer test illegal rune literal, and a `BinaryObjectSequence` redeclaration; Runner Diagnostic confirms package build failure and lexer coverage 0.0% due to setup failure.
+- [x] Parser test comma fix: `9f4a9fbdccd9614fb392415302a92c118b9d76b0`; spacing cleanup: `c1d4ce4aee3ceb58953be82eef2d90a0c30caddd`.
+- [ ] Follow-up fixes have not yet been validated by a new CI run.
 - Plan: `docs/plans/2026-12-19-parser-nested-first-mismatch-rollback-increment-933.md`.
