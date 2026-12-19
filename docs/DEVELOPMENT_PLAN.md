@@ -6864,3 +6864,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Complete the ledger correction and preserve accurate pending CI state.
 - [ ] Revisit implementation priorities only after fresh CI evidence is available.
 - Plan: `docs/plans/2026-12-19-ledger-reconciliation-increment-1003.md`.
+
+## 2026-12-20 — Increment 1004: Parser validation helper contract tests
+
+- [x] Archive the incremental plan before code changes.
+- [x] Add direct regression coverage for token-kind, coordinate, source-span, structural-payload, finite-real, homogeneous-number-array, and atom-payload validation helpers.
+- [x] Keep all tests in the existing `parser/parser_test.go`.
+- [ ] Run focused Parser tests and the full suite; inspect fresh coverage, race, fuzz, and vet evidence.
+- [ ] Fix only reproducible failures and update this plan with verified outcomes.
+- Plan: `docs/plans/2026-12-20-parser-validation-helper-contract-increment-1004.md`.
+- Test commit: `61175f5da8ed541cb1fe30a59544c7746c5de581`.
