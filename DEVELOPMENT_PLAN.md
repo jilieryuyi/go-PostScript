@@ -3958,5 +3958,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Add `TestParserResolverCanParseIndependentParserReentrantly` to existing `parser/parser_test.go`; no new test file.
 - [x] Verify nested/outer AST results, callback nesting order, and independent result caching without repeated callbacks.
 - [ ] Run gofmt, focused/full tests, race, and vet when a Go runner is available.
-- [ ] Inspect CI jobs/logs and record exact status.
+- [x] Inspect CI for test commit `21722fb1ed6b7da88c76914f2b1acf42897f5757`: Go CI #3127 (`50518005524`) is pending with zero jobs allocated; Runner Diagnostic #2741 (`50518005489`) has one validation job queued without steps/logs.
 - Plan archive commit: `9e1cbebabf06fdb3b9f6beef1d5bfaddbd8f7858`.
