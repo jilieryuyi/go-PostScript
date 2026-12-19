@@ -2743,3 +2743,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Runtime formatting, focused/full tests, race, vet, and coverage remain unexecuted/unverified; no pass claimed.
 - CI status pending; CI failure does not block independent development.
 - Status: implementation complete; runtime validation pending.
+
+## 2026-12-19 — Increment 862: BOS resolver and late-record failure recovery
+- [x] Plan archived: `docs/plans/2026-12-19-parser-bos-resolver-late-record-failure-recovery-increment-862.md`.
+- [x] Extended the existing lexer late-record rollback test; no new test file or function.
+- [x] Covers a successful Type 3 resolver callback followed by a malformed boolean record.
+- [x] Verifies callback count, BOS-start error location, payload-boundary cursor, pending-CR state, and byte-for-byte untouched payload.
+- [x] Clarifies callback side effects are not rolled back; only lexer input consumption is preserved.
+- [ ] Runtime formatting and tests remain unexecuted/unverified; no pass claimed.
+- CI status pending; CI failure does not block independent development.
+- Status: implementation complete; runtime validation pending.
