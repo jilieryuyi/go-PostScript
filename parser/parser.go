@@ -108,7 +108,7 @@ func NewWithMaxDepth(tokens []lexer.Token, maxDepth int) *Parser {
 		values[i] = copied[i].Value
 	}
 	slices, byteSlices, objectSlices := prepareTokenSliceClones(values)
-	sequences := make(map[*lexer.BinaryObjectSequence]*lexer.BinaryObjectSequence)
+	sequences := make(map[*lexer.BinaryObjectSequenceData]*lexer.BinaryObjectSequenceData)
 	for i := range copied {
 		copied[i].Value = cloneTokenValueWithSeen(copied[i].Value, sequences, &slices, &byteSlices, &objectSlices)
 }
@@ -146,7 +146,7 @@ type binaryObjectSliceCloneRegion struct {
 
 func cloneTokenValue(value any) any {
 	slices, byteSlices, objectSlices := prepareTokenSliceClones([]any{value})
-	return cloneTokenValueWithSeen(value, make(map[*lexer.BinaryObjectSequence]*lexer.BinaryObjectSequence), &slices, &byteSlices, &objectSlices)
+	return cloneTokenValueWithSeen(value, make(map[*lexer.BinaryObjectSequenceData]*lexer.BinaryObjectSequenceData), &slices, &byteSlices, &objectSlices)
 }
 
 // prepareTokenSliceClones discovers reachable slice views before cloning so
@@ -158,7 +158,7 @@ func prepareTokenSliceClones(values []any) ([]anySliceCloneRegion, []byteSliceCl
 	seenAny := make(map[[2]uintptr]bool)
 	seenBytes := make(map[[2]uintptr]bool)
 	seenObjects := make(map[[2]uintptr]bool)
-	seenSequences := make(map[*lexer.BinaryObjectSequence]bool)
+	seenSequences := make(map[*lexer.BinaryObjectSequenceData]bool)
 
 	var visit func(any)
 	visit = func(value any) {
@@ -192,7 +192,7 @@ func prepareTokenSliceClones(values []any) ([]anySliceCloneRegion, []byteSliceCl
 					pointer: pointer, capacity: cap(v), source: v[:cap(v)],
 				})
 			}
-		case *lexer.BinaryObjectSequence:
+		case *lexer.BinaryObjectSequenceData:
 			if v == nil || seenSequences[v] {
 				return
 			}
@@ -356,11 +356,11 @@ func prepareTokenSliceClones(values []any) ([]anySliceCloneRegion, []byteSliceCl
 // payloads. Token payloads may contain cyclic slices or sequence references.
 // Slice regions let overlapping views with different starting offsets share the
 // same detached backing array.
-func cloneTokenValueWithSeen(value any, sequences map[*lexer.BinaryObjectSequence]*lexer.BinaryObjectSequence, slices *[]anySliceCloneRegion, byteSlices *[]byteSliceCloneRegion, objectSlices *[]binaryObjectSliceCloneRegion) any {
+func cloneTokenValueWithSeen(value any, sequences map[*lexer.BinaryObjectSequenceData]*lexer.BinaryObjectSequenceData, slices *[]anySliceCloneRegion, byteSlices *[]byteSliceCloneRegion, objectSlices *[]binaryObjectSliceCloneRegion) any {
 	switch v := value.(type) {
-	case *lexer.BinaryObjectSequence:
+	case *lexer.BinaryObjectSequenceData:
 		if v == nil {
-			return (*lexer.BinaryObjectSequence)(nil)
+			return (*lexer.BinaryObjectSequenceData)(nil)
 		}
 		if clone, ok := sequences[v]; ok {
 			return clone
@@ -549,7 +549,7 @@ func (p *Parser) parseObject() (Node, error) {
 		if p.depth >= p.maxDepth {
 			return Node{}, &SyntaxError{Position: tok.Start, Message: "maximum composite nesting depth exceeded"}
 		}
-		seq, ok := tok.Value.(*lexer.BinaryObjectSequence)
+		seq, ok := tok.Value.(*lexer.BinaryObjectSequenceData)
 		if !ok || seq == nil || seq.TopLevelCount < 1 || seq.TopLevelCount > len(seq.Objects) {
 			return Node{}, &SyntaxError{Position: tok.Start, Message: "invalid binary object sequence payload"}
 		}
@@ -808,7 +808,7 @@ func (p *Parser) current() (lexer.Token, bool) {
 // validateBinarySequenceMetadata checks envelope fields when callers provide
 // them. Zero values remain accepted for compatibility with manually constructed
 // BinaryObjectSequence values predating these metadata fields.
-func validateBinarySequenceMetadata(seq *lexer.BinaryObjectSequence, start, end lexer.Position) error {
+func validateBinarySequenceMetadata(seq *lexer.BinaryObjectSequenceData, start, end lexer.Position) error {
 	if seq == nil {
 		return fmt.Errorf("invalid binary object sequence payload")
 	}
@@ -840,16 +840,16 @@ func validateBinarySequenceMetadata(seq *lexer.BinaryObjectSequence, start, end 
 // DAG can otherwise produce exponentially many nodes even at shallow depth.
 const maxBinaryMaterializedNodes = 1 << 20
 
-func binaryObjectNode(seq *lexer.BinaryObjectSequence, index int, path map[int]bool, depth int, start, end lexer.Position, maxDepth int) (Node, error) {
+func binaryObjectNode(seq *lexer.BinaryObjectSequenceData, index int, path map[int]bool, depth int, start, end lexer.Position, maxDepth int) (Node, error) {
 	return binaryObjectNodeWithResolver(seq, index, path, depth, start, end, maxDepth, nil)
 }
 
-func binaryObjectNodeWithResolver(seq *lexer.BinaryObjectSequence, index int, path map[int]bool, depth int, start, end lexer.Position, maxDepth int, resolver lexer.SystemNameResolver) (Node, error) {
+func binaryObjectNodeWithResolver(seq *lexer.BinaryObjectSequenceData, index int, path map[int]bool, depth int, start, end lexer.Position, maxDepth int, resolver lexer.SystemNameResolver) (Node, error) {
 	nodes := 0
 	return binaryObjectNodeWithResolverBudget(seq, index, path, depth, start, end, maxDepth, resolver, &nodes)
 }
 
-func binaryObjectNodeWithResolverBudget(seq *lexer.BinaryObjectSequence, index int, path map[int]bool, depth int, start, end lexer.Position, maxDepth int, resolver lexer.SystemNameResolver, nodes *int) (Node, error) {
+func binaryObjectNodeWithResolverBudget(seq *lexer.BinaryObjectSequenceData, index int, path map[int]bool, depth int, start, end lexer.Position, maxDepth int, resolver lexer.SystemNameResolver, nodes *int) (Node, error) {
 	syntaxError := func(message string) error {
 		return &SyntaxError{Position: start, Message: message}
 	}
