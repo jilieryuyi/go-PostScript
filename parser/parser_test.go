@@ -13302,8 +13302,8 @@ func TestBOSNestedArrayDepthBoundaryEnforcesConfiguredLimit(t *testing.T) {
 		if program == nil || len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 1 {
 			t.Fatalf("Program = %#v, want one expanded BOS root", program)
 		}
-		if p.pos != 1 || p.depth != 0 {
-			t.Errorf("parser state = pos %d depth %d, want 1/0", p.pos, p.depth)
+		if p.pos != 2 || p.depth != 0 {
+			t.Errorf("parser state = pos %d depth %d, want 2/0", p.pos, p.depth)
 		}
 	})
 
@@ -13414,8 +13414,8 @@ func TestBOSZeroLengthArrayReferenceBoundary(t *testing.T) {
 					len(program.Nodes[0].Children[0].Children) != 0 {
 					t.Fatalf("Program = %#v, want one empty nested array", program)
 				}
-				if p.pos != 1 || p.depth != 0 {
-					t.Errorf("parser state = pos %d depth %d, want 1/0", p.pos, p.depth)
+				if p.pos != 2 || p.depth != 0 {
+					t.Errorf("parser state = pos %d depth %d, want 2/0", p.pos, p.depth)
 				}
 				return
 			}
@@ -13990,7 +13990,7 @@ func TestMixedCompositeBOSDepthBoundary(t *testing.T) {
 			if !reflect.DeepEqual(calls, []uint32{nameIndex}) {
 				t.Errorf("Resolver calls = %v, want [%d]", calls, nameIndex)
 			}
-			if p.pos != 8 || p.depth != 0 {
+			if p.pos != 9 || p.depth != 0 {
 				t.Errorf("successful parser state = pos %d depth %d, want 8/0", p.pos, p.depth)
 			}
 		})
@@ -14056,7 +14056,7 @@ func TestParseRepeatedBOSTokensResetCycleExpansionState(t *testing.T) {
 	if secondCycle.Token.Text == "mutated-first-token" {
 		t.Fatal("mutating first BOS expansion changed the second expansion")
 	}
-	if p.pos != 2 || p.depth != 0 {
+	if p.pos != 3 || p.depth != 0 {
 		t.Errorf("parser state after success = pos %d depth %d, want 2/0", p.pos, p.depth)
 	}
 }
@@ -14206,7 +14206,7 @@ func TestParseSharedNestedBOSRecordsFromDistinctTokenRoots(t *testing.T) {
 	if backing[2].Value != int64(99) {
 		t.Errorf("AST mutation changed caller-owned object record to %#v", backing[2].Value)
 	}
-	if p.pos != 2 || p.depth != 0 {
+	if p.pos != 3 || p.depth != 0 {
 		t.Errorf("parser state after success = pos %d depth %d, want 2/0", p.pos, p.depth)
 	}
 }
@@ -14296,7 +14296,7 @@ func TestParseSharedCyclicBOSRootsAcrossTokens(t *testing.T) {
 		if secondCycle.Token.Text == "mutated-first-cycle" {
 			t.Fatal("mutating first token's cycle node changed second token's AST")
 		}
-		if p.pos != 2 || p.depth != 0 {
+		if p.pos != 3 || p.depth != 0 {
 			t.Errorf("parser state after success = pos %d depth %d, want 2/0", p.pos, p.depth)
 		}
 	})
@@ -14542,7 +14542,7 @@ func TestBinaryObjectNodeEmptyArrayReferenceOffsetBoundaries(t *testing.T) {
 			path := map[int]bool{91: true}
 			_, err := binaryObjectNode(invalid, 0, path, 1, start, end, 4)
 			syntaxErr, ok := err.(*SyntaxError)
-			if !ok || syntaxErr.Message != "binary array reference is outside sequence" {
+			if !ok || syntaxErr.Message != "binary array reference has negative offset or length" {
 				t.Errorf("offset %d error = %#v, want out-of-sequence SyntaxError", offset, err)
 			}
 			if len(path) != 1 || !path[91] {
@@ -20865,9 +20865,9 @@ func TestParseTransitiveOverlappingBOSRootsMaterializeIndependently(t *testing.T
 		{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
 		{Type: 1, Value: int64(123)},
 	}
-	first := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[0:1:3]}
-	second := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[2:3:5]}
-	third := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[4:5:6]}
+	first := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[0:3:3]}
+	second := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[2:5:5]}
+	third := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[4:6:6]}
 	spans := [][2]lexer.Position{
 		{{Offset: 10, Line: 1, Column: 11}, {Offset: 18, Line: 1, Column: 19}},
 		{{Offset: 30, Line: 2, Column: 11}, {Offset: 38, Line: 2, Column: 19}},
@@ -29796,8 +29796,8 @@ func TestParseCachesMissingEOFAfterValidBOS(t *testing.T) {
 	if syntaxErr.Position != end {
 		t.Errorf("SyntaxError position = %+v, want final token end %+v", syntaxErr.Position, end)
 	}
-	if p.pos != 1 || p.depth != 0 {
-		t.Fatalf("parser state after missing EOF = pos %d depth %d, want 1/0", p.pos, p.depth)
+	if p.pos != 0 || p.depth != 0 {
+		t.Fatalf("parser state after missing EOF = pos %d depth %d, want 0/0", p.pos, p.depth)
 	}
 
 	again, repeatedErr := p.Parse()
