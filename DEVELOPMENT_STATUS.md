@@ -537,3 +537,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt, go test ./vm, go test ./..., and go test -race ./vm not executed through this GitHub connection; no pass claimed.
 - [x] CI outcome: Go CI run `50430216965` and Runner Diagnostic run `50430216939` failed; both job records expose `steps=null` and `logs_url=null`, so no Go test output or actionable root cause is available. Local tests remain unexecuted; no pass is claimed.
 - Plan: docs/plans/2026-12-19-vm-nested-procedure-capacity-increment-579.md.
+
+## Increment 580 — executable-array expansion boundaries
+- [x] Verified executable arrays execute in source order when expansion exactly fills stack capacity.
+- [x] Verified empty executable arrays are valid no-op expansions.
+- [x] Verified nested executable-array expansion overflow clears pending execution work and preserves the unconsumed nested operand.
+- [x] Verified malformed executable-array payloads and arrays without execute access fail cleanly, release the execution guard, and clear pending execution work.
+- [x] Kept all tests grouped in vm/vm_test.go.
+- [ ] Local gofmt, go test ./vm, go test ./..., and go test -race ./vm not executed through this GitHub connection; no pass claimed.
+- [ ] CI outcome pending.
+- Plan: docs/plans/2026-12-19-vm-executable-array-boundaries-increment-580.md.
