@@ -16623,7 +16623,7 @@ func FuzzParseBOSDeclaredRootReferencedTailIsolation(f *testing.F) {
 
 		if wantError != "" {
 			node, err := p.parseObject()
-			if err == nil || node.Kind != 0 {
+			if err == nil || !reflect.DeepEqual(node, Node{}) {
 				t.Fatalf("parseObject() = (%#v, %v), want materialization error", node, err)
 			}
 			syntaxErr, ok := err.(*SyntaxError)
