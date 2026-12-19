@@ -1469,3 +1469,11 @@
 - CI #3308 completed with failure. Its formatting gate found exactly two remaining alignment deviations in `parser/parser_test.go`; both were corrected and committed.
 - In #3308, Lexer coverage was 100.0%; Parser profile was not usable due test failures. All three fuzz targets and `go vet ./...` passed; race failed on older cases now corrected in the current branch.
 - Fresh CI #3323 is pending. No full test or Parser coverage pass is claimed.
+
+
+## 2026-12-20 — Increment 1216: final extended BOS header fixture
+
+- Archived plan `docs/plans/2026-12-20-final-bos-header-fixture-increment-1216.md`.
+- A full-file scan found one remaining extended BOS count helper using `putU16(header[1:3], 1)`; corrected to `[2:4]`.
+- Confirmed no remaining `[1:3]` slices in `lexer/lexer_test.go`.
+- CI #3323 was cancelled by the next source push; CI #3324 pending.
