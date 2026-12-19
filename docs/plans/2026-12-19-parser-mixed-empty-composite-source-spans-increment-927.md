@@ -15,7 +15,7 @@ Strengthen Parser source-span invariants for empty Array, Procedure, and Diction
 - [x] Add `TestParseMixedEmptyCompositeSourceSpansAcrossNesting` to `parser/parser_test.go`; no new test file or production-code change.
 - [x] Review expected preorder delimiter mapping and byte offsets; compare AST preorder with Lexer opening tokens and verify exact source slices.
 - [ ] Update `docs/DEVELOPMENT_PLAN.md`, this plan, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md` incrementally.
-- [ ] Check push CI metadata and record outcomes without blocking progress.
+- [x] Checked push CI metadata: Go CI #2820 and Runner Diagnostic #2434 failed; both jobs returned `steps=null` and `logs_url=null`, so root cause is unknown. CI failure did not block progress.
 - [ ] Run gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage when a Go execution environment is available.
 
 ## Validation constraints
