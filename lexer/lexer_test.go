@@ -11681,3 +11681,68 @@ func FuzzLexerBinaryTokenTruncationAndBounds(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzDecodeBinaryObjectSequenceBounds feeds arbitrary BOS object-record and
+// string-area bytes through the decoder and validates all successful graph
+// references. The bounded payload keeps the target fast while exercising
+// count/size, record-area, string-offset, and array-reference boundaries.
+func FuzzDecodeBinaryObjectSequenceBounds(f *testing.F) {
+	f.Add(byte(128), byte(1), byte(0), []byte{0, 0, 0, 0, 0, 0, 0, 0})
+	f.Add(byte(129), byte(1), byte(1), []byte{0, 0, 0, 0, 0, 0, 0, 0})
+	f.Add(byte(130), byte(1), byte(0), []byte{0x82, 0, 0, 0, 0x3f, 0x80, 0, 0})
+	f.Add(byte(131), byte(1), byte(1), []byte{9, 0, 0, 1, 0, 0, 0, 0})
+	f.Add(byte(128), byte(1), byte(0), []byte{5, 0, 0, 1, 0, 0, 0, 0})
+	f.Add(byte(128), byte(2), byte(0), []byte{0, 0, 0, 0, 0, 0, 0})
+	f.Add(byte(132), byte(1), byte(0), []byte{0, 0, 0, 0, 0, 0, 0, 0})
+
+	f.Fuzz(func(t *testing.T, typ, topCount, headerKind byte, payload []byte) {
+		if len(payload) > 512 {
+			payload = payload[:512]
+		}
+		headerSize := 4
+		if headerKind&1 != 0 {
+			headerSize = 8
+		}
+		little := typ == 129 || typ == 131
+		sequence, err := decodeBinaryObjectSequence(
+			typ,
+			int(topCount),
+			len(payload)+headerSize,
+			payload,
+			little,
+			nil,
+		)
+		if err != nil {
+			return
+		}
+		if sequence == nil {
+			t.Fatal("decoder returned a nil sequence without an error")
+		}
+		if sequence.TokenType != typ {
+			t.Fatalf("sequence token type = %d, want %d", sequence.TokenType, typ)
+		}
+		if sequence.TotalSize != len(payload)+headerSize {
+			t.Fatalf("sequence total size = %d, want %d", sequence.TotalSize, len(payload)+headerSize)
+		}
+		if sequence.TopLevelCount <= 0 || sequence.TopLevelCount > len(sequence.Objects) {
+			t.Fatalf("top-level count %d outside object range [1,%d]", sequence.TopLevelCount, len(sequence.Objects))
+		}
+		if !sequence.Executable {
+			t.Fatal("successfully decoded BOS sequence is not marked executable")
+		}
+		for index, object := range sequence.Objects {
+			if object.Type == 9 {
+				ref, ok := object.Value.(BinaryArrayReference)
+				if !ok {
+					t.Fatalf("object %d array reference has type %T", index, object.Value)
+				}
+				if ref.Offset < 0 || ref.Length < 0 || ref.Offset > len(sequence.Objects) ||
+					ref.Length > len(sequence.Objects)-ref.Offset {
+					t.Fatalf("object %d array reference %+v exceeds %d objects",
+						index, ref, len(sequence.Objects))
+				}
+			}
+		}
+	})
+}
