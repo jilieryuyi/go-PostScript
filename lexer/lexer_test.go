@@ -2418,8 +2418,8 @@ func TestLexBinaryFixedPointRepresentationBoundaries(t *testing.T) {
 		kind   Kind
 		want   any
 	}{
-		{"32be-scale-zero-min", []byte{137, 0, 0x80, 0, 0}, Integer, int64(-2147483648)},
-		{"32be-scale-max", []byte{137, 31, 0x7f, 0xff, 0xff}, Real, math.Ldexp(float64(0x7fffffff), -31)},
+		{"32be-scale-zero-min", []byte{137, 0, 0x80, 0, 0, 0}, Integer, int64(-2147483648)},
+		{"32be-scale-max", []byte{137, 31, 0x7f, 0xff, 0xff, 0xff}, Real, math.Ldexp(float64(0x7fffffff), -31)},
 		{"16be-scale-zero-min", []byte{137, 32, 0x80, 0}, Integer, int64(-32768)},
 		{"16be-scale-max", []byte{137, 47, 0x7f, 0xff}, Real, math.Ldexp(float64(32767), -15)},
 		{"32le-scale-zero-min", []byte{137, 128, 0, 0, 0, 0x80}, Integer, int64(-2147483648)},
@@ -2433,7 +2433,7 @@ func TestLexBinaryFixedPointRepresentationBoundaries(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if len(tokens) != 1 || tokens[0].Kind != tt.kind || !reflect.DeepEqual(tokens[0].Value, tt.want) {
+			if len(tokens) != 2 || tokens[0].Kind != tt.kind || !reflect.DeepEqual(tokens[0].Value, tt.want) || tokens[1].Kind != EOF {
 				t.Fatalf("got %#v, want kind=%v value=%#v", tokens, tt.kind, tt.want)
 			}
 		})
@@ -2470,7 +2470,7 @@ func TestLexHomogeneousNumberArrayRepresentationBoundaries(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if len(tokens) != 1 || tokens[0].Kind != HomogeneousNumberArray || !reflect.DeepEqual(tokens[0].Value, tt.want) {
+			if len(tokens) != 2 || tokens[0].Kind != HomogeneousNumberArray || !reflect.DeepEqual(tokens[0].Value, tt.want) || tokens[1].Kind != EOF {
 				t.Fatalf("got %#v, want %#v", tokens, tt.want)
 			}
 		})
@@ -2492,7 +2492,7 @@ func TestLexHomogeneousNumberArrayZeroLengthAndTrailingToken(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(tokens) != 2 || tokens[0].Kind != HomogeneousNumberArray {
+	if len(tokens) != 3 || tokens[0].Kind != HomogeneousNumberArray || tokens[1].Kind != Integer || tokens[1].Value != int64(7) || tokens[2].Kind != EOF {
 		t.Fatalf("tokens = %#v, want empty array followed by integer token", tokens)
 	}
 	values, ok := tokens[0].Value.([]any)
