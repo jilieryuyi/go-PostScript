@@ -325,7 +325,7 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Callback-time replacement of interpreter dependencies is rejected and original references are restored.
 - [x] Added grouped regression coverage in vm/vm_test.go, including cleanup and interpreter reuse.
 - [ ] Local gofmt and Go tests not executed; no pass claimed.
-- [ ] CI outcome pending.
+- [x] CI recorded: Go CI `50428558844` and Runner Diagnostic `50428558864` failed; both job records expose `steps=null` and `logs_url=null`, so no test output or actionable failure cause is available.
 - Plan: `docs/plans/2026-12-19-vm-interpreter-configuration-integrity-increment-556.md`.
 
 ## Increment 557 — execution-context reentrancy guard
