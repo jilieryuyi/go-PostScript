@@ -6903,5 +6903,6 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Keep Parser tests consolidated; no new test file.
 - [ ] Run gofmt, focused Parser tests, `go test ./...`, race, vet, and independent Lexer/Parser coverage gate; no execution evidence is available yet.
 - [x] Inspect CI #3132 (`50518636073`): formatter failed, tests were skipped, coverage enforcement failed after test skip, and race failed; log download returned BlobNotFound. This run predates Increment 1047 and does not validate its commits.
-- [ ] Obtain CI evidence for the Increment 1047 test commit and fix confirmed formatting/test/race defects.
+- [x] Obtain CI run associations for the Increment 1047 test commit: Go CI #3134 (`50518879146`) and Runner Diagnostic #2748 (`50518879178`) were triggered; both jobs are queued, so validation is pending.
+- [ ] Inspect completed job output and fix any confirmed formatting/test/race defects.
 - Test commits: `56cb968596f2ecfdd8131f2b84b2dab72de90a81`, `77ca018623dabff7fb21c393483693b683fbe0f6`.
