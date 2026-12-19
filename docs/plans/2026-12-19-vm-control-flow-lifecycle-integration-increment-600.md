@@ -14,6 +14,6 @@
   - [x] Assert the caller-owned execution stack identity and sentinel are preserved across both executions.
   - [x] Assert execution steps advance and remain within budget.
   - [ ] Run gofmt, `go test ./vm`, and `go test ./...`; not executed through current GitHub connection, no pass claimed.
-  - [ ] Record CI independently; pending verification.
+  - [x] CI checked for test commit `b279bda36dfef4c7b08c6f805345b45babb26a77`: Go CI run `50433475999` failed and Runner Diagnostic run `50433475938` failed. Job-level details are unavailable in this result; root cause remains unconfirmed. CI failure is recorded and does not block subsequent work.
 
 - Test commit: `b279bda36dfef4c7b08c6f805345b45babb26a77`.
