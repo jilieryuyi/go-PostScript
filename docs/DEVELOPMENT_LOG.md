@@ -5559,3 +5559,4 @@
 - [ ] Formatting, `go test ./vm`, and `go test ./...` have not been executed through this GitHub connection; no test pass is claimed. CI result will be recorded separately. CI failure does not block subsequent development.
 - Plan archive: `docs/plans/2026-12-19-vm-registry-names-snapshot-increment-613.md`.
 - Test commit: `a3640120dc334d4ed6d1aec776c8b73867dfea6d`.
+- [ ] GitHub Actions Go CI run `50436205936` and Runner Diagnostic run `50436205866` both failed with job `steps=null`; no actionable failure cause or test execution evidence was available. Local `gofmt`, `go test ./vm`, and `go test ./...` were not executed through this GitHub connection. No test pass is claimed; CI failure does not block subsequent development.
