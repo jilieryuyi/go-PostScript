@@ -6866,3 +6866,9 @@ Local gofmt, focused fuzzing, `go test ./...`, race, vet, and Lexer/Parser cover
 Added `TestParseCachesTopLevelBOSFailureAfterMultipleRoots` to the existing `parser/parser_test.go`. The test creates two valid ASCII roots followed by a malformed top-level BOS object sequence. It checks that no partial Program is published, the SyntaxError points to the BOS envelope, the parser cursor remains at the failing root with zero composite depth, and a repeated Parse call returns the identical cached error without changing state. No production code or additional test file was introduced.
 
 Runtime validation (gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage) remains pending because no repository execution environment is available through the current GitHub connection. No passing result or coverage percentage is claimed; CI failure does not block the next development increment.
+
+## 2026-12-19 — Increment 857: BOS success followed by missing EOF boundary
+
+Added `TestParseCachesMissingEOFAfterValidBOS` to the existing `parser/parser_test.go`. The test supplies a valid one-record BOS token without an EOF token and verifies that parsing returns no partial Program, reports `token stream is missing EOF` at the final token's End position, leaves the cursor at the token-slice boundary with zero composite depth, and returns the identical cached error on retry. No production code or additional test file was introduced.
+
+Runtime formatting and tests remain pending because no repository execution environment is available through the current GitHub connection. No passing result or coverage percentage is claimed; CI failure does not block continued development.
