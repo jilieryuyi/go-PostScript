@@ -756,3 +756,12 @@ undefinedundefinedundefined
 - [ ] Runtime tests and coverage measurement remain unverified; no coverage percentage or passing result is claimed.
 - [x] No push workflow run was returned for test commit `67a2cc0`.
 
+
+
+## Increment 829 — escaped names as dictionary keys and nested values
+- [x] Added dictionary key/value coverage for escaped whitespace, angle-bracket, hash, and slash bytes.
+- [x] Added nested array and procedure name cases to ensure escaped bytes remain name data rather than structural delimiters.
+- [x] Verifies dictionary ordering, source spellings, decoded values, and executable flags.
+- [ ] Runtime tests and coverage measurement remain unverified; no coverage percentage or passing result is claimed.
+- [x] No push workflow run was returned for test commit `a14b1df`.
+
