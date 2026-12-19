@@ -4051,3 +4051,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Archive `docs/plans/2026-12-20-lexer-system-name-resolver-index-increment-1064.md`.
 - [x] Corrected the executable-name fixture to use resolver index 1 while preserving the literal-name index 0 case in existing `lexer/lexer_test.go`.
 - [ ] Re-run Lexer tests and CI when a runner is available.
+
+
+### 2026-12-20 — Increment 1065: homogeneous native-real array count byte order
+- [x] Inspect CI #3155 diagnostic and trace the truncated-payload error to the count bytes in `TestLexHomogeneousNativeRealIgnoresIntegerByteOrder`.
+- [x] Confirm representation 49 reads the count big-endian and representation 177 reads it little-endian, while both use native-endian float payloads.
+- [x] Archive `docs/plans/2026-12-20-lexer-homogeneous-native-real-count-endian-increment-1065.md`.
+- [ ] Encode count 1 in each representation's byte order in the existing `lexer/lexer_test.go`.
+- [ ] Verify focused/full Lexer tests in CI.
