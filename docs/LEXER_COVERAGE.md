@@ -207,3 +207,11 @@ Goal: 100.0% statement coverage for the `lexer` package, independently measured 
 ### Increment 232 — CI diagnostics
 - Go CI Run 50328739937 / Job 155250478324 and Runner Diagnostic Run 50328739755 / Job 155250476526 failed with `logs_url: null` and `steps: null`.
 - This is not evidence of a test assertion failure. Local execution and coverage remain unverified; CI failure does not block further development.
+
+
+## Increment 233 — exhaustive radix digit boundaries
+- [x] Added `TestLexEveryRadixDigitBoundary` for all supported bases 2..36.
+- [x] Verifies zero and maximum valid digit values, first invalid digit for each base (including radix-36 non-digit rejection), and uppercase alphabetic digits.
+- [x] Confirms invalid radix-like spellings are tokenized as names rather than numeric values.
+- [x] Tests remain consolidated in `lexer/lexer_test.go`; no new test file.
+- [ ] Runtime tests and coverage measurement remain unverified; no pass or coverage percentage claimed.
