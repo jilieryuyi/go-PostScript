@@ -104,6 +104,9 @@ type LexError struct {
 }
 
 func (e *LexError) Error() string {
+	if e == nil {
+		return "lexer: <nil>"
+	}
 	return fmt.Sprintf("lexer: %s at %d:%d", e.Message, e.Position.Line, e.Position.Column)
 }
 
