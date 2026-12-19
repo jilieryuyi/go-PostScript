@@ -4466,3 +4466,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Keep tests in existing Parser test file; no production change or new test file.
 - [ ] Recheck CI; no pass claims without actual execution logs.
 - Test commit: `50a4671413c8b9350583b5c9449e4fb4d838d370`. CI baseline: Go CI #3211 pending without jobs; Runner Diagnostic #2825 queued without steps/logs. Execution remains unverified.
+
+### 2026-12-20 — Increment 1106: Shared target shallow success then deep panic
+- [x] Refresh main and Actions; inspect existing BOS panic and shared-target coverage.
+- [x] Confirm no direct test for shallow success followed by deep repeated-target panic.
+- [x] Archive plan before implementation: `docs/plans/2026-12-20-parser-shared-target-depth-panic-increment-1106.md`.
+- [ ] Add focused regression in existing `parser/parser_test.go`.
+- [ ] Assert panic payload, nil Program, cursor/depth boundary, cached error identity and callback count.
+- [ ] Recheck CI; no pass claims without actual execution logs.
+- Baseline: Go CI #3212 pending without jobs; Runner Diagnostic #2826 queued without steps/logs.
