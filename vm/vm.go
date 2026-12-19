@@ -166,6 +166,10 @@ type executionGuard struct {
 	active bool
 }
 
+// executionContextIdentity is shared by shallow copies and pins the logical
+// identity of an ExecutionContext across callback boundaries.
+type executionContextIdentity struct{}
+
 func (g *executionGuard) isActive() bool {
 	if g == nil {
 		return false
@@ -185,6 +189,7 @@ type ExecutionContext struct {
 	budget          uint64
 	steps           uint64
 	executionGuard  *executionGuard
+	identity        *executionContextIdentity
 }
 
 func NewExecutionContext(operandLimit, dictionaryLimit int, budget uint64) (*ExecutionContext, error) {
@@ -192,7 +197,7 @@ func NewExecutionContext(operandLimit, dictionaryLimit int, budget uint64) (*Exe
 	if err != nil { return nil, err }
 	dictionaries, err := NewDictionaryStack(dictionaryLimit)
 	if err != nil { return nil, err }
-	return &ExecutionContext{OperandStack: operands, DictionaryStack: dictionaries, budget: budget, executionGuard: &executionGuard{}}, nil
+	return &ExecutionContext{OperandStack: operands, DictionaryStack: dictionaries, budget: budget, executionGuard: &executionGuard{}, identity: &executionContextIdentity{}}, nil
 }
 
 func (c *ExecutionContext) Steps() uint64 {
