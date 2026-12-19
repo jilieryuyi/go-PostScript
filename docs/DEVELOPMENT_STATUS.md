@@ -7361,3 +7361,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Go CI run #2690 and Runner Diagnostic run #2304 subsequently completed with failure.
 - Go CI job had an empty step summary; Runner Diagnostic job logs were unavailable (GitHub returned BlobNotFound). Root cause cannot be attributed to source code or runner infrastructure.
 - CI failure does not block development; local runtime validation is still pending.
+
+ 
+## 2026-12-19 — Increment 844: BOS sequence framing and header-length fuzzing
+
+- [x] Added `FuzzBOSSequenceHeaderAndPayloadFraming` to the existing Lexer test file.
+- [x] Covers all four BOS token types, normal and extended headers, matching byte order, top-level counts, declared lengths, payload truncation, and trailing bytes.
+- [x] Successful tokens are checked for exact declared-size spans and bounded source positions.
+- [ ] Local runtime validation and Lexer/Parser coverage measurements remain pending; no pass or percentage is claimed.
+- [x] Push workflow lookup returned no runs for implementation commit `3a5f81fb88811cde6e13c9ee98b3d21bb5e6973d`.
+- Plan: `docs/plans/2026-12-19-bos-header-framing-increment-844.md`.
