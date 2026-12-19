@@ -4190,3 +4190,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Assert exact SyntaxError, position, unchanged parser state, and cached error behavior.
 - [x] Keep the test in `parser/parser_test.go`; no new test file or production code change.
 - [ ] Obtain actual Go test/CI execution result (Go CI run 50525748219 pending without jobs; diagnostic validation job queued).
+
+
+### 2026-12-20 — Increment 1081: EOF framing diagnostic precedence
+- [x] Inspect EOF-first framing scan and existing malformed-stream tests.
+- [x] Archive `docs/plans/2026-12-20-parser-eof-framing-error-precedence-increment-1081.md` before test edits.
+- [x] Add table-driven cases proving EOF framing errors precede unknown Token Kind and malformed atom payload errors after EOF.
+- [x] Assert exact first-EOF diagnostic location, no Resolver callbacks, unchanged parser state, and cached error stability.
+- [x] Keep tests in `parser/parser_test.go`; no new file or production change.
+- [ ] Obtain actual Go test/CI execution result.
