@@ -27074,3 +27074,84 @@ func TestParseExponentOperandsPreserveCompositeDelimiterDiagnostics(t *testing.T
 		})
 	}
 }
+
+
+func TestParseMixedNestedCompositeDepthBoundaries(t *testing.T) {
+	lexTokens := func(t *testing.T, source string) []lexer.Token {
+		t.Helper()
+		tokens, err := lexer.New([]byte(source)).All()
+		if err != nil {
+			t.Fatalf("lex source: %v", err)
+		}
+		return tokens
+	}
+
+	t.Run("exact-depth-nesting-preserves-tree", func(t *testing.T) {
+		source := "[{<< /k [1] >>}]"
+		program, err := NewWithMaxDepth(lexTokens(t, source), 4).Parse()
+		if err != nil {
+			t.Fatalf("Parse() at exact depth limit: %v", err)
+		}
+		if len(program.Nodes) != 1 {
+			t.Fatalf("top-level node count = %d, want 1", len(program.Nodes))
+		}
+		array := program.Nodes[0]
+		if array.Kind != ArrayNode || len(array.Children) != 1 {
+			t.Fatalf("outer array = %#v, want one child", array)
+		}
+		procedure := array.Children[0]
+		if procedure.Kind != ProcedureNode || len(procedure.Children) != 1 {
+			t.Fatalf("procedure = %#v, want one child", procedure)
+		}
+		dictionary := procedure.Children[0]
+		if dictionary.Kind != DictionaryNode || len(dictionary.Children) != 2 {
+			t.Fatalf("dictionary = %#v, want key/value children", dictionary)
+		}
+		if dictionary.Children[0].Kind != AtomNode ||
+			dictionary.Children[0].Token.Kind != lexer.LiteralName ||
+			dictionary.Children[0].Token.Text != "/k" {
+			t.Fatalf("dictionary key = %#v, want literal name /k", dictionary.Children[0])
+		}
+		innerArray := dictionary.Children[1]
+		if innerArray.Kind != ArrayNode || len(innerArray.Children) != 1 ||
+			innerArray.Children[0].Token.Kind != lexer.Integer ||
+			innerArray.Children[0].Token.Value != int64(1) {
+			t.Fatalf("inner array = %#v, want integer array [1]", innerArray)
+		}
+	})
+
+	t.Run("one-level-over-limit-points-at-rejected-opener", func(t *testing.T) {
+		source := "[{<< /k [1] >>}]"
+		_, err := NewWithMaxDepth(lexTokens(t, source), 3).Parse()
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok {
+			t.Fatalf("Parse() error = %T (%v), want *SyntaxError", err, err)
+		}
+		if syntaxErr.Message != "maximum composite nesting depth exceeded" {
+			t.Fatalf("syntax error message = %q", syntaxErr.Message)
+		}
+		offset := strings.Index(source, "[")
+		offset = strings.Index(source[offset+1:], "[") + offset + 1
+		want := lexer.Position{Offset: offset, Line: 1, Column: offset + 1}
+		if syntaxErr.Position != want {
+			t.Fatalf("syntax error position = %+v, want rejected opener at %+v", syntaxErr.Position, want)
+		}
+	})
+
+	t.Run("nested-mismatched-delimiter-points-at-closer", func(t *testing.T) {
+		source := "[{<< /k [1} >>}]"
+		_, err := NewWithMaxDepth(lexTokens(t, source), 8).Parse()
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok {
+			t.Fatalf("Parse() error = %T (%v), want *SyntaxError", err, err)
+		}
+		if syntaxErr.Message != "mismatched closing delimiter }" {
+			t.Fatalf("syntax error message = %q", syntaxErr.Message)
+		}
+		offset := strings.Index(source, "}")
+		want := lexer.Position{Offset: offset, Line: 1, Column: offset + 1}
+		if syntaxErr.Position != want {
+			t.Fatalf("syntax error position = %+v, want mismatched closer at %+v", syntaxErr.Position, want)
+		}
+	})
+}
