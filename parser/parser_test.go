@@ -24357,3 +24357,120 @@ func FuzzParseSourceConsecutiveBOSAndASCIIMixedRoots(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserLateMalformedBOSRollsBackProgramAndIsolatesState verifies that a
+// malformed BOS after valid binary and ASCII roots never publishes a partial
+// Program and does not poison a fresh Parser instance.
+func FuzzParserLateMalformedBOSRollsBackProgramAndIsolatesState(f *testing.F) {
+	for _, seed := range [][]byte{
+		{},
+		{0},
+		{1, 42},
+		{2, 255},
+		{3, 7},
+		{4, 128, 255},
+	} {
+		f.Add(seed)
+	}
+
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 16 {
+			input = input[:16]
+		}
+		byteAt := func(i int) byte {
+			if len(input) == 0 {
+				return 0
+			}
+			return input[i%len(input)]
+		}
+
+		validSequence := &lexer.BinaryObjectSequence{
+			TopLevelCount: 1,
+			Objects:       []lexer.BinaryObject{{Type: 1, Value: int64(byteAt(1))}},
+		}
+		validBOSPos := lexer.Position{Offset: 10, Line: 2, Column: 1}
+		asciiOpenPos := lexer.Position{Offset: 20, Line: 3, Column: 1}
+		asciiValuePos := lexer.Position{Offset: 21, Line: 3, Column: 2}
+		asciiClosePos := lexer.Position{Offset: 22, Line: 3, Column: 3}
+		malformedPos := lexer.Position{Offset: 30, Line: 4, Column: 1}
+		eofPos := lexer.Position{Offset: 31, Line: 4, Column: 2}
+
+		malformed := &lexer.BinaryObjectSequence{
+			TopLevelCount: 1,
+			Objects:       []lexer.BinaryObject{{Type: 1, Value: int64(1)}},
+		}
+		wantMessage := ""
+		switch byteAt(0) % 4 {
+		case 0:
+			malformed.TopLevelCount = 0
+			wantMessage = "invalid binary object sequence payload"
+		case 1:
+			malformed.Objects = []lexer.BinaryObject{
+				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 8, Length: 1}},
+				{Type: 1, Value: int64(1)},
+			}
+			wantMessage = "binary array reference is outside sequence"
+		case 2:
+			malformed.Objects = []lexer.BinaryObject{{Type: 99}}
+			wantMessage = "unsupported binary object type 99"
+		case 3:
+			malformed.Objects = []lexer.BinaryObject{{Type: 1, Value: "invalid"}}
+			wantMessage = "binary integer object has invalid payload"
+		}
+
+		validPrefix := []lexer.Token{
+			{Kind: lexer.BinaryObjectSequence, Value: validSequence, Start: validBOSPos, End: validBOSPos},
+			{Kind: lexer.ArrayStart, Text: "[", Start: asciiOpenPos, End: asciiOpenPos},
+			{Kind: lexer.Integer, Text: "7", Value: int64(7), Start: asciiValuePos, End: asciiValuePos},
+			{Kind: lexer.ArrayEnd, Text: "]", Start: asciiClosePos, End: asciiClosePos},
+		}
+		tokens := append([]lexer.Token(nil), validPrefix...)
+		tokens = append(tokens,
+			lexer.Token{Kind: lexer.BinaryObjectSequence, Value: malformed, Start: malformedPos, End: malformedPos},
+			lexer.Token{Kind: lexer.EOF, Start: eofPos, End: eofPos},
+		)
+
+		p := New(tokens)
+		program, err := p.Parse()
+		if program != nil {
+			t.Fatalf("Parse() published partial Program %#v after malformed trailing BOS", program)
+		}
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok || syntaxErr.Message != wantMessage || syntaxErr.Position != malformedPos {
+			t.Fatalf("Parse() error = %#v, want %q at %+v", err, wantMessage, malformedPos)
+		}
+		if p.pos != len(validPrefix) || p.depth != 0 {
+			t.Fatalf("parser state after failure = pos %d depth %d, want %d/0",
+				p.pos, p.depth, len(validPrefix))
+		}
+
+		again, repeatedErr := p.Parse()
+		if again != nil || repeatedErr != err {
+			t.Fatalf("repeated Parse() = (%#v, %v), want nil and cached error %v",
+				again, repeatedErr, err)
+		}
+		if p.pos != len(validPrefix) || p.depth != 0 {
+			t.Fatalf("parser state after repeated failure = pos %d depth %d, want %d/0",
+				p.pos, p.depth, len(validPrefix))
+		}
+
+		freshTokens := append([]lexer.Token(nil), validPrefix...)
+		freshTokens = append(freshTokens, lexer.Token{Kind: lexer.EOF, Start: eofPos, End: eofPos})
+		freshProgram, freshErr := New(freshTokens).Parse()
+		if freshErr != nil || freshProgram == nil || len(freshProgram.Nodes) != 2 {
+			t.Fatalf("fresh Parser on valid prefix = (%#v, %v), want two independent roots",
+				freshProgram, freshErr)
+		}
+		if freshProgram.Nodes[0].Kind != ArrayNode ||
+			len(freshProgram.Nodes[0].Children) != 1 ||
+			freshProgram.Nodes[0].Children[0].Token.Value != int64(byteAt(1)) {
+			t.Fatalf("fresh BOS root = %#v, want integer %d", freshProgram.Nodes[0], byteAt(1))
+		}
+		if freshProgram.Nodes[1].Kind != ArrayNode ||
+			len(freshProgram.Nodes[1].Children) != 1 ||
+			freshProgram.Nodes[1].Children[0].Token.Value != int64(7) {
+			t.Fatalf("fresh ASCII root = %#v, want array containing integer 7", freshProgram.Nodes[1])
+		}
+	})
+}
