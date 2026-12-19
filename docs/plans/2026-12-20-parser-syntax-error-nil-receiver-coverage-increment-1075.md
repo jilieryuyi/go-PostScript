@@ -24,3 +24,9 @@ Cover the nil-receiver behavior of `SyntaxError.Error` alongside the recently ad
 - A nil `*SyntaxError` returns exactly `parser: <nil>` without panic.
 - No new test file is added.
 - CI/coverage status is reported as pending until actual logs/results exist.
+
+
+## Latest CI observation
+- Go CI run 3174 (`50524676594`) for code commit `298271653afc08952c641ffdbb5680665ec50812` is pending and currently has no allocated jobs.
+- Runner Diagnostic run 2788 (`50524676595`) is queued; no job logs are available.
+- Previous Go CI run 3173 (`50524535020`) was cancelled when the next commit superseded it. Cancellation is not a test result.
