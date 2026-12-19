@@ -12620,6 +12620,76 @@ func TestBOSZeroLengthArrayReferenceBoundary(t *testing.T) {
 	}
 }
 
+
+// TestBOSSharedBranchesPreserveResolverDepthFirstOrder verifies that two
+// sibling array references to the same object range are materialized
+// independently and invoke the Resolver once per encountered name in
+// deterministic depth-first source order.
+func TestBOSSharedBranchesPreserveResolverDepthFirstOrder(t *testing.T) {
+	start := lexer.Position{Offset: 141, Line: 9, Column: 3}
+	end := lexer.Position{Offset: 169, Line: 9, Column: 31}
+	const executableIndex uint32 = 821
+	const immediateIndex uint32 = 822
+	sequence := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 3, Length: 2}},
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 3, Length: 2}},
+			{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: executableIndex}, Executable: true},
+			{Type: 6, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: immediateIndex}},
+		},
+	}
+	var calls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		calls = append(calls, index)
+		switch index {
+		case executableIndex:
+			return "shared-executable", true
+		case immediateIndex:
+			return "shared-immediate", true
+		default:
+			return "", false
+		}
+	})
+	program, err := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: start, End: end},
+		{Kind: lexer.EOF, Start: end, End: end},
+	}, resolver).Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	wantCalls := []uint32{executableIndex, immediateIndex, executableIndex, immediateIndex}
+	if !reflect.DeepEqual(calls, wantCalls) {
+		t.Fatalf("Resolver calls = %v, want depth-first per-branch order %v", calls, wantCalls)
+	}
+	if program == nil || len(program.Nodes) != 1 {
+		t.Fatalf("Program = %#v, want one root array", program)
+	}
+	root := program.Nodes[0]
+	if root.Kind != ArrayNode || len(root.Children) != 2 {
+		t.Fatalf("root = %#v, want two sibling branch arrays", root)
+	}
+	for branchIndex, branch := range root.Children {
+		if branch.Kind != ArrayNode || len(branch.Children) != 2 {
+			t.Fatalf("branch %d = %#v, want two children", branchIndex, branch)
+		}
+		executable := branch.Children[0]
+		if executable.Kind != AtomNode || executable.Token.Kind != lexer.Name ||
+			executable.Token.Value != "shared-executable" || !executable.Executable {
+			t.Errorf("branch %d Type 3 node = %#v, want executable shared-executable", branchIndex, executable)
+		}
+		immediate := branch.Children[1]
+		if immediate.Kind != AtomNode || immediate.Token.Kind != lexer.ImmediatelyEvaluatedName ||
+			immediate.Token.Value != "shared-immediate" || immediate.Executable {
+			t.Errorf("branch %d Type 6 node = %#v, want non-executable immediately-evaluated shared-immediate", branchIndex, immediate)
+		}
+	}
+	if root.Children[0].Children[0].Token.Value != root.Children[1].Children[0].Token.Value {
+		t.Fatal("shared branches resolved to different Type 3 values")
+	}
+}
+
 // TestNestedDictionaryArrayBOSFailureRestoresNonZeroEntryState verifies a
 // malformed BOS deep inside a Dictionary restores every enclosing frame to
 // the caller's non-zero cursor and depth.
