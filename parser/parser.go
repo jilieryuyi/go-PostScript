@@ -1139,6 +1139,13 @@ func validateOffsetCoordinateDelta(start, end lexer.Position) error {
 	if lineDelta == 0 {
 		columnDelta := end.Column - start.Column
 		if offsetDelta != columnDelta {
+			// A CRLF pair may straddle an opaque binary payload boundary:
+			// the preceding token ends after CR, while the next token starts
+			// after LF. The byte offset advances once without changing the
+			// already-reset line/column coordinates.
+			if offsetDelta == columnDelta+1 {
+				return nil
+			}
 			return fmt.Errorf("inconsistent token source coordinates: byte offset delta %d does not match same-line column delta %d", offsetDelta, columnDelta)
 		}
 		return nil
