@@ -6036,3 +6036,4 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] No production code change; test remains in `vm/vm_test.go`.
 - [ ] Local gofmt, `go test ./vm`, and `go test ./...` remain unexecuted; no test pass is claimed.
 - [ ] CI result pending.
+- Increment 516 CI: Go CI Run 50414940859 and Runner Diagnostic Run 50414940886 failed; job steps were unavailable (`steps=null`). Root cause unknown; no local test pass is claimed.
