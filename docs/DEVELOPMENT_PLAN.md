@@ -6643,3 +6643,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Code commit: `1c099cd`.
 - [ ] CI #2910 / Runner Diagnostic #2524 pending.
 - Plan: `docs/plans/2026-12-19-parser-eof-preflight-fuzz-contracts-increment-961.md`.
+
+
+### Increment 961 — Parser EOF preflight fuzz contracts
+
+- [x] Fixed EOF spans and prevalidation position/cursor expectations across the selected Parser fuzz helpers.
+- [x] Corrected the top-level invalid-token cursor distinction: parse-time illegal/unknown failures roll back to cursor 4; tokens-after-EOF prevalidation remains cursor 0.
+- [x] Follow-up commit: `2552c87`.
+- [ ] CI #2911 / Runner Diagnostic #2525 pending.
+- Plan: `docs/plans/2026-12-19-parser-eof-preflight-fuzz-contracts-increment-961.md`.
