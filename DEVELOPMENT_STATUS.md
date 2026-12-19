@@ -3157,3 +3157,15 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 
 
 - Increment 899 CI observation: Go CI run `50479631763` and Runner Diagnostic run `50479631777` both failed; both job records expose `steps=null` and no test output. This is not evidence of a code-level test failure. Development continues per project policy.
+
+
+## 2026-12-19 — Increment 900: zero-width EOF token validation
+- [x] Plan archived before implementation.
+- [x] EOF now must have identical Start and End positions; malformed spans return positioned SyntaxError before cursor advancement.
+- [x] Added malformed EOF regression with state rollback and cached error identity checks.
+- [x] Added valid zero-width EOF regressions for zero-valued and explicit positions.
+- [x] Added duplicate EOF regression, confirming terminal-token rejection.
+- [x] Tests remain in `parser/parser_test.go`; no additional test file.
+- [ ] gofmt, `go test ./parser`, `go test ./...`, and race tests not executed; no local Go runtime is exposed through the GitHub editing connection.
+- [ ] CI result pending; no test-pass claim.
+- Status: production source and regression tests committed; runtime validation pending.
