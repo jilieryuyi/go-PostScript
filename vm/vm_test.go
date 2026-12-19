@@ -18241,3 +18241,84 @@ func TestInterpreterSuccessfulExecutionRestoresCallerExecutionStack(t *testing.T
 		t.Fatalf("successful execution result = %#v, %v; want 5931", got, peekErr)
 	}
 }
+
+
+func TestInterpreterExecutionBudgetExhaustionCleansPendingWorkAndRestoresContext(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	callerStack, err := NewExecutionStack(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sentinel := object.Object{Kind: object.IntegerKind, Value: int64(5940)}
+	if err := callerStack.Push(sentinel); err != nil {
+		t.Fatal(err)
+	}
+	context.ExecutionStack = callerStack
+
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(5941)},
+		{Kind: object.IntegerKind, Value: int64(5942)},
+		{Kind: object.IntegerKind, Value: int64(5943)},
+	}}
+	if err := interpreter.Execute(program); !errors.Is(err, ErrExecutionLimit) {
+		t.Fatalf("execution error = %v, want ErrExecutionLimit", err)
+	}
+
+	if got := context.Steps(); got != 2 {
+		t.Fatalf("steps after exhaustion = %d, want 2", got)
+	}
+	if got := context.RemainingBudget(); got != 0 {
+		t.Fatalf("remaining budget after exhaustion = %d, want 0", got)
+	}
+	if got := context.OperandStack.Len(); got != 2 {
+		t.Fatalf("operand depth after exhaustion = %d, want 2", got)
+	}
+	for depth, want := range []int64{5942, 5941} {
+		got, peekErr := context.OperandStack.Peek(depth)
+		if peekErr != nil || got.Kind != object.IntegerKind || got.Value != want {
+			t.Fatalf("operand at depth %d = %#v, %v; want %d", depth, got, peekErr, want)
+		}
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack retained %d pending objects", got)
+	}
+	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+		if value.Kind != object.InvalidKind || value.Value != nil || value.Children != nil || value.Executable {
+			t.Fatalf("execution backing slot %d retained pending object: %#v", index, value)
+		}
+	}
+	if context.ExecutionStack != callerStack {
+		t.Fatal("caller execution stack was not restored after budget exhaustion")
+	}
+	if got := callerStack.Len(); got != 1 {
+		t.Fatalf("caller execution stack depth = %d, want 1", got)
+	}
+	if got, peekErr := callerStack.Peek(0); peekErr != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+		t.Fatalf("caller execution stack sentinel = %#v, %v; want %#v", got, peekErr, sentinel)
+	}
+
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(5944)},
+	}}); !errors.Is(err, ErrExecutionLimit) {
+		t.Fatalf("execution after exhausted budget = %v, want ErrExecutionLimit", err)
+	}
+	if got := context.OperandStack.Len(); got != 2 {
+		t.Fatalf("operand depth after repeated exhausted execution = %d, want 2", got)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack after repeated exhausted execution = %d, want 0", got)
+	}
+	if context.ExecutionStack != callerStack {
+		t.Fatal("caller execution stack was not restored after repeated exhausted execution")
+	}
+	if got := context.Steps(); got != 2 {
+		t.Fatalf("steps after repeated exhausted execution = %d, want 2", got)
+	}
+}
