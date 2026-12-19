@@ -7158,3 +7158,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Obtain actual runner execution and inspect gofmt, full tests, 100.0% Lexer/Parser coverage, race, fuzz, and vet outputs.
 - [ ] Resume implementation against reproducible failures or actual uncovered statements; CI queue delay does not block planning or independent development.
 - Status: audit and plan archive complete; CI is queued but has not started. No test-pass or coverage claim.
+
+
+### 2026-12-20 — Increment 1210: VM execution-scope and marker lifecycle audit
+- [x] Archive `docs/plans/2026-12-20-vm-execution-scope-marker-audit-increment-1210.md`.
+- [x] CI #3301 runner started; runner diagnosis and setup succeeded, checkout was in progress at first poll.
+- [x] Audited stack slot clearing, atomic batch scheduling, procedure scope reservation, marker metadata snapshots, nearest-marker cleanup, and Repeat/Loop/Stopped dispatch.
+- [x] VM tests remain consolidated in `vm/vm_test.go`; no test files added.
+- [ ] Inspect formatting/tests/coverage/race/fuzz/vet when CI completes.
+- Status: static audit complete; CI validation pending.
