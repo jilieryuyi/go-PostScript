@@ -7471,3 +7471,8 @@ Corrected source-order fixtures for nested Array, Procedure, Dictionary and mixe
 ## 2026-12-19 — Increment 961 implementation
 
 Updated only the existing Parser test file to normalize EOF fixtures and prevalidation expectations. The delimiter matrix, sequential composite failure isolation, mixed-composite nesting success, and top-level invalid-token fuzz helpers now use zero-width EOF spans. Missing/invalid EOF tests now expect the prevalidation cursor to remain zero and use the final token End/EOF Start for error positions. Commit: `1c099cd`. Go CI #2910 is pending and Runner Diagnostic #2524 is queued; the preceding #2908 baseline was Lexer 99.4% and Parser 97.6%. Plan: `docs/plans/2026-12-19-parser-eof-preflight-fuzz-contracts-increment-961.md`.
+
+
+## 2026-12-19 — Increment 961 validation and follow-up
+
+The CI run after the first EOF fixture patch showed the selected EOF span/prevalidation cases were repaired. One remaining top-level invalid-token cursor assertion had over-applied the prevalidation rule: illegal/unknown token errors are reached during parsing and correctly roll back to the second composite's opener at cursor 4, while only tokens-after-EOF is rejected at cursor zero. Corrected this distinction in commit `2552c87`. Runner Diagnostic #2525 / Go CI #2911 are running for the follow-up. Previous measured coverage: Lexer 99.4%, Parser 97.5%. Plan: `docs/plans/2026-12-19-parser-eof-preflight-fuzz-contracts-increment-961.md`.
