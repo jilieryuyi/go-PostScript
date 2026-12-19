@@ -401,3 +401,10 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt and Go tests; not available through this GitHub connection.
 - [ ] Record CI outcome.
 - Plan archive: `docs/plans/2026-12-19-vm-operator-dispatch-budget-increment-552.md`.
+
+### 2026-12-19 — Increment 553: callback panic context rollback integration
+- [x] Add grouped integration coverage for callback panic after operand/dictionary mutation and stack-pointer replacement.
+- [x] Verify contextual panic error, original stack identity restoration, dictionary-entry rollback, execution-stack cleanup, and interpreter reuse.
+- [ ] Run gofmt, `go test ./vm`, and `go test ./...`; not executed through the current GitHub connection.
+- [ ] Record CI outcome.
+- Plan archive: `docs/plans/2026-12-19-vm-callback-panic-context-rollback-increment-553.md`.
