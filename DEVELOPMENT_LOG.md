@@ -1260,3 +1260,10 @@
 - Code commit: `847dfe68933994a3e5cff9975bd1aea7ef6b0461`.
 - Local gofmt and Go tests remain unexecuted because the clone attempt failed on unavailable github.com DNS resolution.
 - Go CI Run `50549783697` (#3298) is Pending with zero jobs and no logs; no pass is claimed.
+
+
+## Increment 1194 — Parser Parse result/error memoization
+- Archived the incremental plan before implementation: `docs/plans/2026-12-20-parser-parse-cache-increment-1194.md`.
+- Existing tests exercise concurrent Parse single-flight behavior; this increment adds a compact sequential contract test for cached successful AST identity and cached syntax-error identity.
+- All coverage remains in `parser/parser_test.go`; no new test file.
+- Runtime and CI validation pending; no pass is claimed.
