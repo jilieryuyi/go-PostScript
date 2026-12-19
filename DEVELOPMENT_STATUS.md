@@ -4115,3 +4115,10 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] Added tests for empty input, valid decoding, and malformed decoder input in the existing lexer/lexer_test.go.
 - [ ] CI formatting, compile, test, race, fuzz, vet, and 100% coverage validation remain pending; no pass is claimed.
 - Commits: c68d4d353d4e333244f2c18f960a18d7e2e96a31, 5e0fc81bee5391ae308a74e2faa7d42fd2d6466f.
+
+
+### Increment 1050 follow-up — positioned ASCII85 decoder errors
+- [x] Moved decoder error handling into decodeASCII85Token, leaving scanASCII85 to validate and delegate.
+- [x] Added direct tests for valid/empty payloads and invalid input preserving the supplied source position.
+- [ ] CI validation remains pending; latest follow-up commit has no visible workflow run yet.
+- Commits: fa3aad785671e89ca01c8c16eadd514393c3a2eb, de8c179ee9f7fe3346868431ada91e0b5745a806, e97c52322308cfc60b880b69103dbef3a5e36b3f.
