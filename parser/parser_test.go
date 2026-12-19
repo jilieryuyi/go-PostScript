@@ -36617,3 +36617,72 @@ func TestParseUnknownTokenKindPreflightPreventsEarlierResolverSideEffects(t *tes
 		t.Errorf("cached failure changed state: resolver calls=%d pos=%d depth=%d, want 0/0/0", resolverCalls, p.pos, p.depth)
 	}
 }
+
+
+// TestParseEOFFramingPrecedesTrailingTokenValidation locks the diagnostic
+// precedence for malformed tokens that appear after the first EOF marker.
+func TestParseEOFFramingPrecedesTrailingTokenValidation(t *testing.T) {
+	encodedStart := lexer.Position{Offset: 0, Line: 1, Column: 1}
+	eofPosition := lexer.Position{Offset: 1, Line: 1, Column: 2}
+	tests := []struct {
+		name  string
+		tail  lexer.Token
+	}{
+		{
+			name: "unknown token kind after EOF",
+			tail: lexer.Token{Kind: lexer.Kind(255), Start: eofPosition, End: eofPosition},
+		},
+		{
+			name: "malformed atom payload after EOF",
+			tail: lexer.Token{Kind: lexer.Integer, Value: "not-an-integer", Start: eofPosition, End: eofPosition},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			resolverCalls := 0
+			resolver := lexer.SystemNameResolverFunc(func(uint32) (string, bool) {
+				resolverCalls++
+				return "must-not-resolve", true
+			})
+			p := NewWithSystemNameResolver([]lexer.Token{
+				{
+					Kind:  lexer.EncodedName,
+					Value: lexer.EncodedSystemName{Index: 1081},
+					Start: encodedStart,
+					End:   eofPosition,
+				},
+				{Kind: lexer.EOF, Start: eofPosition, End: eofPosition},
+				tt.tail,
+			}, resolver)
+
+			program, firstErr := p.Parse()
+			if program != nil {
+				t.Fatalf("Parse() program = %#v, want nil", program)
+			}
+			syntaxErr, ok := firstErr.(*SyntaxError)
+			if !ok {
+				t.Fatalf("Parse() error = %T (%v), want *SyntaxError", firstErr, firstErr)
+			}
+			if syntaxErr.Message != "tokens found after EOF" {
+				t.Errorf("SyntaxError message = %q, want %q", syntaxErr.Message, "tokens found after EOF")
+			}
+			if syntaxErr.Position != eofPosition {
+				t.Errorf("SyntaxError position = %+v, want first EOF position %+v", syntaxErr.Position, eofPosition)
+			}
+			if resolverCalls != 0 {
+				t.Errorf("resolver calls = %d, want 0 before EOF framing rejection", resolverCalls)
+			}
+			if p.pos != 0 || p.depth != 0 {
+				t.Errorf("parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
+			}
+
+			cachedProgram, cachedErr := p.Parse()
+			if cachedProgram != nil || cachedErr != firstErr {
+				t.Errorf("cached Parse() = (%#v, %v), want nil and original error %p", cachedProgram, cachedErr, firstErr)
+			}
+			if resolverCalls != 0 || p.pos != 0 || p.depth != 0 {
+				t.Errorf("cached failure changed state: resolver calls=%d pos=%d depth=%d, want 0/0/0", resolverCalls, p.pos, p.depth)
+			}
+		})
+	}
+}
