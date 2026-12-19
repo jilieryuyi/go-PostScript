@@ -6087,3 +6087,13 @@
 - Test commit: `8c1d8e61b68338b4dbe8fc406aa68b44d58bd2da`.
 
 - Increment 671 CI for test commit `8c1d8e61b68338b4dbe8fc406aa68b44d58bd2da`: Go CI run 50445081815 and Runner Diagnostic run 50445081896 failed with empty job step lists; cause unconfirmed. Local formatting/tests/fuzz/race/coverage remain unexecuted.
+
+
+## 2026-12-19 — Nested parser failure state consistency fuzz increment 672
+- [x] Added bounded `FuzzParserNestedFailureStateConsistency` in `parser/parser_test.go`.
+- [x] Builds mixed nested composites at depths 1–4 after a valid top-level prefix, then injects illegal token, mismatched closer, explicit EOF, or absent EOF.
+- [x] Checks exact SyntaxError type/message/position, nil partial Program, rollback to the outer composite opener, zero depth, and cached error identity/state.
+- [x] No production changes and no additional test files.
+- [ ] Local gofmt, `go test ./parser`, `go test ./...`, active fuzzing, race testing, and coverage have not been executed; no pass or coverage result is claimed.
+- Plan: `docs/plans/2026-12-19-nested-parser-failure-state-fuzz-increment-672.md`.
+- Test commit: `8431e443ffba69f413eab172337b61c4068a081d`.
