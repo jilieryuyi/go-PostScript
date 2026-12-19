@@ -3366,3 +3366,6 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] CI outcome pending; no test-pass claim.
 - Status: implementation and regression source committed; runtime validation pending.
 - Commits: `3f7eb69` (budget implementation), `82f6b31` (clarify increment), `d2b5976` (DAG regression).
+
+
+- Increment 913 CI observation: Go CI run `50482152721` and Runner Diagnostic run `50482152751` both failed; jobs expose `steps=null` with no test output. This does not establish a code-level test failure. Local Go validation remains unavailable; development continues.
