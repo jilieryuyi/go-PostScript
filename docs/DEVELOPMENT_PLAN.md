@@ -6893,3 +6893,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Obtain runner evidence for focused Parser tests, full suite, coverage, race, fuzz, and vet.
 - Plan: `docs/plans/2026-12-20-parser-preflight-interleaved-stream-increment-1006.md`.
 - Test commit: `b7be6e77c560c89470c6861aaa4588e4f287b8b5`.
+
+
+## 2026-12-20 — Increment 1047: Concurrent BOS Resolver panic isolation
+
+- [x] Archive the incremental plan before implementation at `docs/plans/2026-12-20-parser-concurrent-bos-panic-increment-1047.md`.
+- [x] Add a 32-caller concurrent regression to the existing `parser/parser_test.go`: the first BOS name resolves and the second Resolver callback panics.
+- [x] Assert nil Program and identical cached error for every caller, original panic value, exactly-once ordered Resolver callbacks, zero final nesting depth, and no callback replay on a later Parse.
+- [x] Keep Parser tests consolidated; no new test file.
+- [ ] Run gofmt, focused Parser tests, `go test ./...`, race, vet, and independent Lexer/Parser coverage gate; no execution evidence is available yet.
+- [x] Inspect CI #3132 (`50518636073`): formatter failed, tests were skipped, coverage enforcement failed after test skip, and race failed; log download returned BlobNotFound. This run predates Increment 1047 and does not validate its commits.
+- [ ] Obtain CI evidence for the Increment 1047 test commit and fix confirmed formatting/test/race defects.
+- Test commits: `56cb968596f2ecfdd8131f2b84b2dab72de90a81`, `77ca018623dabff7fb21c393483693b683fbe0f6`.
