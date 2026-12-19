@@ -20,8 +20,8 @@ CI #2503 reports four deterministic BOS test-fixture/expectation defects:
 
 - [x] Inspect CI #2503 logs and confirm exact expected-vs-actual contracts.
 - [x] Archive plan before implementation.
-- [ ] Correct four BOS test contracts/fixtures.
-- [ ] Update plan/status/log and inspect next CI.
+- [x] Corrected overlapping-reference wrapper expectations, valid TotalSize/source span, array-reference Length metadata, and ASCII opener-token span expectation.
+- [x] Updated development plan/status/log; CI #2891 is pending for the latest code commit.
 
 ## Acceptance
 
