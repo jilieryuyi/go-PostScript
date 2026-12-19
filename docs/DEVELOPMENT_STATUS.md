@@ -8160,3 +8160,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Added coverage in existing `parser/parser_test.go` for names, strings, and array-reference payloads with omitted metadata.
 - [ ] Fresh CI validation pending.
 - Plan: `docs/plans/2026-12-19-bos-zero-length-metadata-increment-972.md`.
+
+
+### Increment 971 follow-up
+
+- [x] Rewrote `TestLexerLineEndingPositionInvariants` fixtures to contain actual CR, LF, and CRLF bytes; prior Go literals encoded backslash-plus-letter text and therefore did not test line-ending behavior.
+- [ ] Fresh CI validation pending.
