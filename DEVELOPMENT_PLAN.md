@@ -524,3 +524,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt and Go tests; not executed through the current GitHub connection.
 - [x] Record CI outcome: Go CI `50428558844` and Runner Diagnostic `50428558864` failed; both job records expose `steps=null` and `logs_url=null`, so no test output or actionable failure cause is available..
 - Plan archive: `docs/plans/2026-12-19-vm-execution-budget-and-stack-identity-increment-567.md`.
+
+### 2026-12-19 — Increment 568: dictionary scope and shallow-context boundaries
+- [x] Audit rollback semantics: restore dictionary-stack scope references without deep-copying or undoing mutations to dictionary contents.
+- [x] Test that a shallow-copied ExecutionContext shares the execution guard and cannot bypass active-execution admission with a second Interpreter.
+- [x] Test DictionaryStack capacity overflow, successful pop, and empty-stack underflow.
+- [x] Test that a completed dictionary definition remains in the shared dictionary when a later operator error rolls back temporary dictionary scopes.
+- [x] Keep tests grouped in `vm/vm_test.go`.
+- [ ] Run gofmt and Go tests; not executed through the current GitHub connection.
+- [ ] Record CI outcome.
+- Plan archive: `docs/plans/2026-12-19-vm-dictionary-scope-and-shallow-context-increment-568.md`.
