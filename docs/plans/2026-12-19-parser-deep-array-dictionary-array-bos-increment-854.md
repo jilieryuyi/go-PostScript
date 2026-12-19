@@ -2,17 +2,17 @@
 
 Date: 2026-12-19  
 Branch: `main`  
-Status: **In progress**
+Status: **Implementation complete; runtime validation pending**
 
 ## Goal
 Extend source-level malformed-BOS rollback coverage from array → dictionary to array → dictionary → array, without duplicating lower-level parser rollback tests.
 
 ## Plan
 - [x] Archive this plan before implementation.
-- [ ] Add one deterministic test to existing `parser/parser_test.go`.
-- [ ] Place malformed BOS as an element of the innermost array, itself the value of a dictionary inside an outer array.
-- [ ] Assert full ParseSource atomicity and exact inner BOS source position.
-- [ ] Update the cumulative development plan and status.
+- [x] Add one deterministic test to existing `parser/parser_test.go`.
+- [x] Place malformed BOS as an element of the innermost array, itself the value of a dictionary inside an outer array.
+- [x] Assert full ParseSource atomicity and exact inner BOS source position.
+- [x] Updated the cumulative development plan and status.
 - [ ] Leave runtime validation unchecked unless actually executed.
 
 ## Acceptance
