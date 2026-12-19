@@ -26558,3 +26558,168 @@ func TestParseBinaryRealIEEE754BitPatternsEndToEnd(t *testing.T) {
 		})
 	}
 }
+
+
+// TestParseFixedPointSourceToASTScaleMatrix verifies that the fixed-point
+// numeric conversions performed by the Lexer retain their values and integer
+// versus real kinds through Parser AST construction.
+func TestParseFixedPointSourceToASTScaleMatrix(t *testing.T) {
+	formats := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "bos-big-endian", tokenType: 128},
+		{name: "bos-little-endian", tokenType: 129, little: true},
+	}
+	for _, format := range formats {
+		t.Run(format.name, func(t *testing.T) {
+			for _, width := range []int{16, 32} {
+				maxScale := 15
+				if width == 32 {
+					maxScale = 31
+				}
+				minimum := int64(-1 << (width - 1))
+				maximum := int64(1<<(width-1) - 1)
+				for scale := 0; scale <= maxScale; scale++ {
+					t.Run(fmt.Sprintf("width-%d/scale-%d", width, scale), func(t *testing.T) {
+						var mantissas []int64
+						if width == 16 {
+							mantissas = []int64{minimum, maximum}
+						} else {
+							mantissas = []int64{minimum, maximum}
+						}
+						payload := make([]byte, 0, len(mantissas)*8)
+						for _, mantissa := range mantissas {
+							payload = append(payload, bosParserObject(2, uint16(scale), uint32(int32(mantissa)), format.little)...)
+						}
+						totalSize := 4 + len(payload)
+						source := []byte{format.tokenType, byte(len(mantissas)), 0, 0}
+						if format.little {
+							binary.LittleEndian.PutUint16(source[2:4], uint16(totalSize))
+						} else {
+							binary.BigEndian.PutUint16(source[2:4], uint16(totalSize))
+						}
+						source = append(source, payload...)
+						tokens, err := lexer.New(source).All()
+						if err != nil {
+							t.Fatalf("lex BOS fixed-point source: %v", err)
+						}
+						program, err := New(tokens).Parse()
+						if err != nil {
+							t.Fatalf("parse BOS fixed-point source: %v", err)
+						}
+						if len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode {
+							t.Fatalf("program nodes = %#v, want one BOS array", program.Nodes)
+						}
+						children := program.Nodes[0].Children
+						if len(children) != len(mantissas) {
+							t.Fatalf("child count = %d, want %d", len(children), len(mantissas))
+						}
+						for i, mantissa := range mantissas {
+							child := children[i]
+							if child.Kind != AtomNode {
+								t.Errorf("child %d kind = %v, want atom", i, child.Kind)
+								continue
+							}
+							if scale == 0 {
+								if child.Token.Kind != lexer.Integer || child.Token.Value != mantissa {
+									t.Errorf("child %d = %v/%#v, want integer %d", i, child.Token.Kind, child.Token.Value, mantissa)
+								}
+							} else {
+								want := math.Ldexp(float64(mantissa), -scale)
+								got, ok := child.Token.Value.(float64)
+								if child.Token.Kind != lexer.Real || !ok || got != want {
+									t.Errorf("child %d = %v/%#v, want real %.17g", i, child.Token.Kind, child.Token.Value, want)
+								}
+							}
+						}
+					})
+				}
+			}
+		})
+	}
+
+	arrayFormats := []struct {
+		name       string
+		codeOffset byte
+		little     bool
+	}{
+		{name: "homogeneous-big-endian"},
+		{name: "homogeneous-little-endian", codeOffset: 128, little: true},
+	}
+	for _, format := range arrayFormats {
+		t.Run(format.name, func(t *testing.T) {
+			for _, width := range []int{16, 32} {
+				maxScale := 15
+				if width == 32 {
+					maxScale = 31
+				}
+				minimum := int64(-1 << (width - 1))
+				maximum := int64(1<<(width-1) - 1)
+				for scale := 0; scale <= maxScale; scale++ {
+					t.Run(fmt.Sprintf("width-%d/scale-%d", width, scale), func(t *testing.T) {
+						code := byte(scale)
+						if width == 16 {
+							code = byte(32 + scale)
+						}
+						code += format.codeOffset
+						values := []int64{minimum, maximum}
+						source := []byte{149, code, 0, byte(len(values))}
+						if format.little {
+							source[2], source[3] = byte(len(values)), 0
+						}
+						for _, value := range values {
+							if width == 32 {
+								record := make([]byte, 4)
+								if format.little {
+									binary.LittleEndian.PutUint32(record, uint32(int32(value)))
+								} else {
+									binary.BigEndian.PutUint32(record, uint32(int32(value)))
+								}
+								source = append(source, record...)
+							} else {
+								record := make([]byte, 2)
+								if format.little {
+									binary.LittleEndian.PutUint16(record, uint16(int16(value)))
+								} else {
+									binary.BigEndian.PutUint16(record, uint16(int16(value)))
+								}
+								source = append(source, record...)
+							}
+						}
+						tokens, err := lexer.New(source).All()
+						if err != nil {
+							t.Fatalf("lex homogeneous fixed-point source: %v", err)
+						}
+						program, err := New(tokens).Parse()
+						if err != nil {
+							t.Fatalf("parse homogeneous fixed-point source: %v", err)
+						}
+						if len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode {
+							t.Fatalf("program nodes = %#v, want one homogeneous array", program.Nodes)
+						}
+						children := program.Nodes[0].Children
+						if len(children) != len(values) {
+							t.Fatalf("child count = %d, want %d", len(children), len(values))
+						}
+						for i, value := range values {
+							child := children[i]
+							if scale == 0 {
+								if child.Token.Kind != lexer.Integer || child.Token.Value != value {
+									t.Errorf("child %d = %v/%#v, want integer %d", i, child.Token.Kind, child.Token.Value, value)
+								}
+							} else {
+								want := math.Ldexp(float64(value), -scale)
+								got, ok := child.Token.Value.(float64)
+								if child.Token.Kind != lexer.Real || !ok || got != want {
+									t.Errorf("child %d = %v/%#v, want real %.17g", i, child.Token.Kind, child.Token.Value, want)
+								}
+							}
+						}
+					})
+				}
+			}
+		})
+	}
+}
