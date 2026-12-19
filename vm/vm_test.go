@@ -13940,3 +13940,88 @@ func TestReadOnlyCompositesRemainExecutable(t *testing.T) {
 		})
 	}
 }
+
+
+// TestAccessOperatorsApplyMonotonicTransitionsToAliasedComposites verifies
+// VM-level access operators across arrays, strings, and dictionaries. All
+// aliases must observe the same backing permission state, and rejected
+// permission escalation must leave the operand stack untouched.
+func TestAccessOperatorsApplyMonotonicTransitionsToAliasedComposites(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	key := object.Object{Kind: object.LiteralNameKind, Value: "access-key"}
+	value := object.Object{Kind: object.IntegerKind, Value: int64(17)}
+
+	tests := []struct {
+		name string
+		makeObject func(*testing.T) (object.Object, func() object.Access, func() error, func() error)
+	}{
+		{
+			name: "array",
+			makeObject: func(t *testing.T) (object.Object, func() object.Access, func() error, func() error) {
+				array := object.ArrayFrom([]object.Object{value})
+				return object.Object{Kind: object.ArrayKind, Value: array},
+					array.Access,
+					func() error { _, err := array.Get(0); return err },
+					func() error { return array.Put(0, value) }
+			},
+		},
+		{
+			name: "string",
+			makeObject: func(t *testing.T) (object.Object, func() object.Access, func() error, func() error) {
+				str := object.StringFromText("x")
+				return object.Object{Kind: object.StringKind, Value: str},
+					str.Access,
+					func() error { _, err := str.Get(0); return err },
+					func() error { return str.Put(0, 'y') }
+			},
+		},
+		{
+			name: "dictionary",
+			makeObject: func(t *testing.T) (object.Object, func() object.Access, func() error, func() error) {
+				dictionary, err := object.NewDictionary(2)
+				if err != nil { t.Fatal(err) }
+				if err := dictionary.Put(key, value); err != nil { t.Fatal(err) }
+				return object.Object{Kind: object.DictionaryKind, Value: dictionary},
+					dictionary.Access,
+					func() error { _, _, err := dictionary.Get(key); return err },
+					func() error { return dictionary.Put(key, value) }
+			},
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			first, access, read, write := tc.makeObject(t)
+			alias := first
+			context, err := NewExecutionContext(8, 2, 40)
+			if err != nil { t.Fatal(err) }
+
+			if err := context.OperandStack.Push(first); err != nil { t.Fatal(err) }
+			if err := registry.Execute("readonly", context); err != nil { t.Fatalf("readonly: %v", err) }
+			if access() != object.ReadOnly { t.Fatalf("access after readonly = %v", access()) }
+			if err := read(); err != nil { t.Fatalf("readonly object is not readable: %v", err) }
+			if err := write(); err == nil { t.Fatal("readonly object remained writable") }
+
+			if err := context.OperandStack.Push(alias); err != nil { t.Fatal(err) }
+			if err := registry.Execute("executeonly", context); err != nil { t.Fatalf("executeonly: %v", err) }
+			if access() != object.ExecuteOnly { t.Fatalf("alias did not observe executeonly; access = %v", access()) }
+			if err := read(); err == nil { t.Fatal("executeonly object remained readable") }
+			if err := write(); err == nil { t.Fatal("executeonly object remained writable") }
+
+			before := append([]object.Object(nil), context.OperandStack.values...)
+			if err := registry.Execute("readonly", context); err == nil { t.Fatal("executeonly -> readonly permission escalation succeeded") }
+			if !reflect.DeepEqual(context.OperandStack.values, before) { t.Fatal("rejected readonly escalation changed operands") }
+			if access() != object.ExecuteOnly { t.Fatalf("rejected escalation changed access to %v", access()) }
+
+			if err := registry.Execute("noaccess", context); err != nil { t.Fatalf("noaccess: %v", err) }
+			if access() != object.NoAccess { t.Fatalf("access after noaccess = %v", access()) }
+			if err := read(); err == nil { t.Fatal("noaccess object remained readable") }
+			if err := write(); err == nil { t.Fatal("noaccess object remained writable") }
+
+			before = append([]object.Object(nil), context.OperandStack.values...)
+			if err := registry.Execute("readonly", context); err == nil { t.Fatal("noaccess -> readonly permission escalation succeeded") }
+			if !reflect.DeepEqual(context.OperandStack.values, before) { t.Fatal("rejected noaccess escalation changed operands") }
+			if access() != object.NoAccess { t.Fatalf("noaccess escalation changed access to %v", access()) }
+		})
+	}
+}
