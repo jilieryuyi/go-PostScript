@@ -30004,3 +30004,65 @@ func TestTopLevelBOSRootsPreserveResolverSourceOrder(t *testing.T) {
 		}
 	}
 }
+
+// TestTopLevelBOSFailureCachesErrorAfterEarlierRoot verifies a later malformed
+// BOS root does not invoke its Resolver, while Parse caches the failure after
+// preserving side effects from an earlier successfully materialized root.
+func TestTopLevelBOSFailureCachesErrorAfterEarlierRoot(t *testing.T) {
+	firstPos := lexer.Position{Offset: 12, Line: 2, Column: 3}
+	secondPos := lexer.Position{Offset: 36, Line: 4, Column: 7}
+	first := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{{
+			Type: 3, Length: ^uint16(0), Executable: true,
+			Value: lexer.EncodedSystemName{Index: 901},
+		}},
+	}
+	second := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 3, Length: ^uint16(0), Executable: true, Value: lexer.EncodedSystemName{Index: 902}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 99, Length: 1}},
+		},
+	}
+	var calls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		calls = append(calls, index)
+		return fmt.Sprintf("resolved-%d", index), true
+	})
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: first, Start: firstPos, End: firstPos},
+		{Kind: lexer.BinaryObjectSequence, Value: second, Start: secondPos, End: secondPos},
+		{Kind: lexer.EOF, Start: secondPos, End: secondPos},
+	}, resolver)
+
+	program, firstErr := p.Parse()
+	if program != nil {
+		t.Fatalf("first Parse() program = %#v, want nil after malformed second root", program)
+	}
+	syntaxErr, ok := firstErr.(*SyntaxError)
+	if !ok || syntaxErr.Message != "binary array reference is outside sequence" ||
+		syntaxErr.Position != secondPos {
+		t.Fatalf("first Parse() error = %#v, want out-of-sequence SyntaxError at %+v", firstErr, secondPos)
+	}
+	if !reflect.DeepEqual(calls, []uint32{901}) {
+		t.Fatalf("Resolver calls after first Parse() = %v, want only successful first-root call [901]", calls)
+	}
+	if p.pos != 1 || p.depth != 0 {
+		t.Fatalf("parser state after failure = pos %d depth %d, want failing root cursor 1 and balanced depth 0", p.pos, p.depth)
+	}
+
+	repeatedProgram, repeatedErr := p.Parse()
+	if repeatedProgram != nil {
+		t.Fatalf("repeated Parse() program = %#v, want cached nil result", repeatedProgram)
+	}
+	if repeatedErr != firstErr {
+		t.Fatalf("repeated Parse() error = %p, first error = %p; want cached error identity", repeatedErr, firstErr)
+	}
+	if !reflect.DeepEqual(calls, []uint32{901}) {
+		t.Fatalf("Resolver calls after repeated Parse() = %v, want cached call history [901]", calls)
+	}
+	if p.pos != 1 || p.depth != 0 {
+		t.Fatalf("parser state after repeated Parse() = pos %d depth %d, want unchanged 1/0", p.pos, p.depth)
+	}
+}
