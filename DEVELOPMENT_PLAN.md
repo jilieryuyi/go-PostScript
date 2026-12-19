@@ -3309,3 +3309,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Local gofmt, focused/full tests, race, vet, and coverage not executed; no pass claim.
 - [ ] CI status pending for commit `28646062b24e9713914f28b1cc4b0d69669358fc`.
 - Plan: `docs/plans/2026-12-19-vm-execution-budget-rejected-tick-invariance-increment-935.md`.
+
+
+## 2026-12-19 — Increment 936: VM uint64 execution-budget boundary
+
+- [x] Archived the Increment 936 plan before implementation.
+- [x] Added a MaxUint64 boundary regression to `vm/vm_test.go`.
+- [x] Verified the final permitted Tick saturates Steps at MaxUint64 without wraparound.
+- [x] Verified remaining budget stays zero and repeated rejected ticks do not mutate accounting.
+- [x] Tests remain grouped by module; no production change or new test file.
+- [ ] Local gofmt, focused/full tests, race, vet, and coverage not executed; no pass claim.
+- [ ] CI status pending for `a721445ea3c7044315b2f86460cd2ca711b89ce4`.
+- Plan: `docs/plans/2026-12-19-vm-execution-budget-uint64-boundary-increment-936.md`.
