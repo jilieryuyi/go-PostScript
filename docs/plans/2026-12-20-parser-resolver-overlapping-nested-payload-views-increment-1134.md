@@ -13,3 +13,6 @@
 - [x] Incrementally update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `DEVELOPMENT_LOG.md`.
 - **Test organization:** keep the regression beside the existing Parser snapshot/Resolver mutation tests in `parser/parser_test.go`.
 - **Production scope:** no production change unless the new regression demonstrates a defect.
+
+- Follow-up correction: commit `bd83c77d0853c18a7e3d9f796a56b57587e5e149` uses reflected slice data pointers for recursive `[]any` identity assertions, avoiding interface comparison of non-comparable slice values.
+- CI snapshot for the corrected test commit: Go CI run `50536419423` is pending with zero jobs reported; Runner Diagnostic run `50536419464` is queued with its single job not yet started. No test result or pass is available.
