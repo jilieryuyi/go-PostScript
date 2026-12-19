@@ -4180,4 +4180,4 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Archive `docs/plans/2026-12-20-parser-internal-nil-receiver-guards-increment-1079.md` before source edits.
 - [x] Add one table-driven test for all three internal entry points, asserting zero-value Node and the expected nil-parser SyntaxError.
 - [x] Keep tests grouped in `parser/parser_test.go`; no new test file or production changes.
-- [ ] Obtain actual Go test/CI execution result.
+- [ ] Obtain actual Go test/CI execution result (Go CI run 50525511094 pending with no jobs; diagnostic validation job queued).
