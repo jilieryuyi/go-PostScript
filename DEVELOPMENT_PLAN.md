@@ -4890,3 +4890,17 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - 测试提交：`945c0573086f174b99144fe04459286e0e7c1846`；断言修正：`4468654eeba45c1d6ea8af9e407c63f589dbd0d3`。
 
 - CI snapshot for test-fix commit `4468654eeba45c1d6ea8af9e407c63f589dbd0d3`: Go CI run `50537833981` is pending with no jobs reported; Runner Diagnostic run `50537833954` is queued and job `155938647370` has not started. The earlier Go CI run `50537803857` for the initial test commit was cancelled. No test execution result is available; do not mark formatting or tests passed.
+
+
+## Increment 1141 — Resolver isolation for mixed byte aliases across nested BOS roots
+- **状态：回归测试已提交；执行验证与 CI 待完成**
+- [x] 先归档增量计划：`docs/plans/2026-12-20-parser-resolver-mixed-byte-alias-nested-bos-increment-1141.md`。
+- [x] 在现有 `parser/parser_test.go` 新增 `TestParserResolverMutationPreservesMixedByteAliasesInsideNestedBOSCycles`，未增加测试文件。
+- [x] 通过两个互递归 BOS 的容量尾部保存混合长度字节视图：两个 len=2/cap=4 视图和一个 len=0/cap=4 视图；共享 bridge 同时由两个 BOS 引用。
+- [x] Resolver 回调修改调用方 byte backing、嵌套 BOS 对象表及 bridge；检查快照仍保留原始 bytes、传递重叠、循环身份和共享 bridge 身份。
+- [x] 检查解析 AST 中 Resolver 解析出的可执行名称、调用次数及 Parse 缓存身份。
+- [x] 修正测试断言：Resolver 的结果在 AST 中验证，不错误地期待 Parser 的源 Token 快照被回写；并修正调用方容量尾部清空断言。
+- [x] 无生产代码修改，测试集中在 Parser 测试文件。
+- [ ] gofmt、定向测试和全量测试尚无执行结果。
+- [ ] 检查本增量 CI / Runner Diagnostic。
+- 测试提交：`a231dc961dfa7fdd4a68dee3b3495e2865b872cd`；AST 断言修正：`00cd3ebe5a9603d6fed229685900cf05dbf6436b`；调用方图断言修正：`d6fe520ed98df3dc9c21f44283a157a9eec88321`。

@@ -5251,3 +5251,14 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - 测试提交：`945c0573086f174b99144fe04459286e0e7c1846`；断言修正：`4468654eeba45c1d6ea8af9e407c63f589dbd0d3`。
 
 - CI snapshot for test-fix commit `4468654eeba45c1d6ea8af9e407c63f589dbd0d3`: Go CI run `50537833981` is pending with no jobs reported; Runner Diagnostic run `50537833954` is queued and job `155938647370` has not started. The earlier Go CI run `50537803857` for the initial test commit was cancelled. No test execution result is available; do not mark formatting or tests passed.
+
+
+## Increment 1141 — 嵌套 BOS 混合字节视图的 Resolver 隔离
+- **状态：测试已提交，运行验证待完成**
+- [x] 计划先行归档。
+- [x] 覆盖 len=2/cap=4 与 len=0/cap=4 混合切片，及两个互递归 BOS 共享的 bridge。
+- [x] Resolver 修改调用方 backing、BOS 表及 bridge 后，验证快照字节别名、图身份和解析 AST。
+- [x] 验证 Resolver 单次调用及 Parse 缓存。
+- [ ] gofmt、定向测试和全量测试待实际执行。
+- [ ] CI 待检查。
+- 测试提交：`a231dc961dfa7fdd4a68dee3b3495e2865b872cd`；断言修正：`00cd3ebe5a9603d6fed229685900cf05dbf6436b`、`d6fe520ed98df3dc9c21f44283a157a9eec88321`。

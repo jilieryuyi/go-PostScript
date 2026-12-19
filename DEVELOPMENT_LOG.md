@@ -793,3 +793,12 @@
 - gofmt and Go test execution remain unverified pending runner execution.
 
 - CI snapshot for test-fix commit `4468654eeba45c1d6ea8af9e407c63f589dbd0d3`: Go CI run `50537833981` is pending with no jobs reported; Runner Diagnostic run `50537833954` is queued and job `155938647370` has not started. The earlier Go CI run `50537803857` for the initial test commit was cancelled. No test execution result is available; do not mark formatting or tests passed.
+
+
+## 2026-12-20 — Increment 1141: Resolver isolation for mixed byte aliases across nested BOS roots
+- Archived the incremental plan before implementation.
+- Added `TestParserResolverMutationPreservesMixedByteAliasesInsideNestedBOSCycles` to the existing Parser test file. No new test file and no production-code changes.
+- The graph contains mutually recursive nested BOS values and one shared `[]any` bridge. Its byte views have lengths/capacities 2/4, 2/4, and 0/4 over backing ranges [0:4], [2:6], and [4:8].
+- The Resolver mutates caller-owned byte backing, nested BOS table capacity tails, and the bridge. Assertions cover detached snapshot bytes, transitive overlap identity, mutual BOS cycle, shared bridge identity, AST resolver output, exactly-once resolver invocation, and Parse cache identity.
+- Corrected assertions to inspect the resolved AST rather than expecting the Parser's source Token snapshot to be rewritten, and to verify all caller-owned table capacity-tail slots were cleared. Test commits: `a231dc961dfa7fdd4a68dee3b3495e2865b872cd`, `00cd3ebe5a9603d6fed229685900cf05dbf6436b`, `d6fe520ed98df3dc9c21f44283a157a9eec88321`.
+- gofmt and Go test execution remain unverified pending runner execution.
