@@ -4559,3 +4559,16 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - Go CI #3196：run `50527946674`，pending，检查时无 jobs。
 - Runner Diagnostic #2810：run `50527946625`，queued，未取得 Runner 日志。
 - [ ] 尚未取得实际测试执行结果，不标记通过。
+
+
+## Increment 1092 — shared BOS root budget accumulation and rollback
+- **状态：回归测试已提交；CI 执行待确认**
+- [x] 修正 TestBinaryObjectCycleClosureConsumesExactMaterializationBudgetBoundary：失败的根级展开应回滚至进入时的预算 max-1，而不是保留失败尝试消耗后的最大值。
+- [x] 新增 TestBinaryObjectSharedRootsAccumulateMaterializationBudgetTransactionally：同一共享数组被两个独立根重复展开，第一个根成功消耗两个节点；第二个根在仅剩一个节点额度时失败。
+- [x] 验证第二个根失败只回滚自身部分消耗，保留第一个根已消耗的预算；调用者路径标记在成功和失败后均保留。
+- [x] 测试集中于 parser/parser_test.go，无新增测试文件、无生产代码改动。
+- [x] 增量计划归档：docs/plans/2026-12-20-parser-bos-shared-root-budget-rollback-increment-1092.md。
+- 计划归档提交：01f5b60a48958750fe43fa014bd6d252a976adbe。
+- 测试提交：e6aa7f88cf45bb3699175dcb542ebb09c3b97e8b。
+- [ ] 尚未取得实际 Go 测试执行日志，不标记通过。
+- [ ] 等待查询本轮 Go CI 与 Runner Diagnostic 的创建和执行状态。
