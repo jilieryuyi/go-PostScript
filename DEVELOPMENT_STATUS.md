@@ -4294,3 +4294,13 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [ ] Focused/full Parser tests and CI verification pending. The current CI runner backlog has not produced a fresh test result; no pass is claimed.
 - Code commit: `87f93554017991dd9c496a7144fc730ed0ada7b7`.
 - Plan archive: `docs/plans/2026-12-20-parser-bos-character-data-fixtures-increment-1071.md`.
+
+
+## Increment 1072 — Parser sibling-cycle failure fixture reachability
+- **状态：测试夹具修正已提交，CI 验证待执行**
+- [x] 修正 `TestBinaryObjectNodeRestoresReferencePathAfterChildFailure` 的引用图：第一分支通过记录 1 -> 3 -> 1 构成两节点环；第二分支通过记录 2 -> 4 到达故意损坏的整数载荷。
+- [x] 修正前损坏记录位于不可达位置，测试期待的失败不会由该图触发；本次仅修复测试夹具，不改生产代码。
+- [x] 沿用 `parser/parser_test.go`，没有新增测试文件。
+- [ ] 测试和 CI 尚未获得新执行结果，不标记通过。
+- Code commit: `f05858e70ff0505e97954b96ecf92f76ed4770e2`.
+- Plan archive: `docs/plans/2026-12-20-parser-sibling-cycle-fixture-increment-1072.md`.
