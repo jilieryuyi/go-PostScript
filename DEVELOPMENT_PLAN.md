@@ -4935,3 +4935,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Test commit: `a5ff8c88b2649db1dfe25b6da900bc4f750ab63e`.
 
 - CI snapshot for test commit `a5ff8c88b2649db1dfe25b6da900bc4f750ab63e`: Go CI run `50539034351` is pending with no jobs allocated; Runner Diagnostic run `50539034314` is queued with job `155942440860` not yet started. Combined commit status currently has no reported checks. No gofmt or Go test result is available; do not mark validation passed.
+
+
+## Increment 1144 — Same-start []any views with different capacities
+- [x] Archive plan before implementation: `docs/plans/2026-12-20-parser-same-start-any-views-different-capacities-increment-1144.md`.
+- [x] Add `TestNewPreservesSameStartZeroLengthAnyViewsWithDifferentCapacitiesAcrossRootOrders` to `parser/parser_test.go`; no extra test file.
+- [x] Cover same-start zero-length views with capacities 2 and 6, a later overlapping view, three Token root orders, and a capacity-only self-reference.
+- [x] Assert len/cap, shared backing identity, overlap, capacity-tail contents, source detachment, and clone-only mutation propagation.
+- [ ] Run gofmt, focused test, `go test ./...`, race/fuzz/vet and coverage; execution evidence pending.
+- [ ] Inspect Go CI and Runner Diagnostic results; queued jobs are not passes.
+- Test commit: `90be26423cdcfe4b444b70c502c8ba081adc9f09`.
