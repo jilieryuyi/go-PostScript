@@ -6595,3 +6595,11 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Code commit: `2c19cd6`.
 - [ ] Fresh CI for the final patch pending.
 - Plan: `docs/plans/2026-12-19-parser-eof-boundary-fuzz-fixtures-increment-958.md`.
+
+
+### Increment 958 — Remove stale unknown-token local
+
+- [x] Removed obsolete `failingRootIndex` variable after changing unknown-token cursor expectation to preflight cursor 0.
+- [ ] CI pending for code commit `298f917`.
+- Commit: `298f917`.
+- Plan: `docs/plans/2026-12-19-parser-unknown-token-unused-local-increment-958.md`.
