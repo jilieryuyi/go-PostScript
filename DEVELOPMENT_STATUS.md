@@ -3186,3 +3186,16 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 
 
 - Increment 901 CI observation: Go CI run `50480031149` and Runner Diagnostic run `50480031080` both failed; job records expose `steps=null` and no test output. This is not evidence of a code-level test failure. Development continues per project policy.
+
+
+## 2026-12-19 — Increment 902: Token source-order preflight
+- [x] Plan archived before implementation.
+- [x] Removed duplicate top-level source-span validation and added one complete-stream preflight before parsing.
+- [x] Positioned Token spans must be ordered and non-overlapping; adjacent and zero-width spans are valid.
+- [x] All-zero synthetic positions remain compatible.
+- [x] BOS envelope adjacency with following text is covered.
+- [x] Invalid ordering is rejected before Resolver callbacks; regression checks no side effects and cached error identity.
+- [x] Tests remain grouped in `parser/parser_test.go`.
+- [ ] gofmt, `go test ./parser`, `go test ./...`, and race tests not executed; no local Go runtime is exposed through the GitHub editing connection.
+- [ ] CI result pending; no test-pass claim.
+- Status: production source and regression tests committed; runtime validation pending.
