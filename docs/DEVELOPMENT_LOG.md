@@ -8016,3 +8016,9 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Fixed extended BOS count offsets, truncation fixtures, recovery token positions, and record/string boundary test data in the existing Lexer suite.
 - Plan archived at `docs/plans/2026-12-20-bos-fixture-recovery-audit-increment-1214.md`.
 - CI #3322 pending; no test-pass claim.
+
+
+## 2026-12-20 — Increment 1215: Parser formatting follow-up
+- Fixed the two gofmt deviations in the existing Parser test file identified by CI #3308.
+- Recorded #3308 results: Lexer coverage 100.0%, Parser profile blocked by test failures, three fuzz targets and vet passed, race failed on older tests.
+- Plan archived at `docs/plans/2026-12-20-ci-3308-parser-gofmt-followup-increment-1215.md`; latest CI #3323 pending.
