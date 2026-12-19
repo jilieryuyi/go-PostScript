@@ -3475,3 +3475,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Corrected BOS nested source positions, interleaving, deep BOS offsets, and reference diagnostics.
 - [ ] CI pending for `9591c4d`.
 - Plan: `docs/plans/2026-12-19-bos-nested-source-order-increment-959.md`.
+
+
+### 2026-12-19 — Increment 993: BOS reference-path retry fixture correction
+- [x] Inspect the latest completed Go CI failure in Parser: `TestBinaryObjectNodeRestoresReferencePathAfterChildFailure` expected two nested branches but its root reference selected three records.
+- [x] Correct the fixture range from `Offset: 1, Length: 3` to `Offset: 1, Length: 2`, matching the two intended nested branches and leaving the deliberately malformed/repaired leaf as the second branch's child.
+- [x] Keep the regression in the existing `parser/parser_test.go`; no new test file and no production-code change.
+- [ ] Run `gofmt`, `go test ./parser`, and `go test ./...`; execution remains pending CI.
+- [ ] Verify the next Go CI result and inspect Parser/BOS failures that remain; do not claim a pass based on the fixture correction alone.
+- CI baseline: Go CI #3046 failed; this Parser assertion was a fixture-range mismatch. Go CI #3047 was queued and #3049 pending when checked.
+- Commit: `cbdd4c813e13415d26c25e1d52171b0ae4118f0a`.
