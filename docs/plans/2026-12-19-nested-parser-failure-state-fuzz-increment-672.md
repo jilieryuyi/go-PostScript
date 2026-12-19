@@ -23,3 +23,4 @@
 - Checks exact SyntaxError message/position, nil partial Program, rollback to the failed outer composite opener (cursor 1), depth restoration, and cached error identity/state.
 - Test commit: `8431e443ffba69f413eab172337b61c4068a081d`.
 - Local gofmt, focused/full tests, active fuzzing, race testing, and coverage have not been executed; no pass is claimed.
+- GitHub Actions for test commit `8431e443ffba69f413eab172337b61c4068a081d`: Go CI run 50445226581 and Runner Diagnostic run 50445226511 failed; both job records expose empty step lists, so the cause is unconfirmed. CI failure does not block the next independent increment.
