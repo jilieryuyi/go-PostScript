@@ -6832,3 +6832,10 @@ Runtime validation (gofmt, focused fuzzing, `go test ./...`, race, vet, and Lexe
 Added `FuzzBOSUndefinedObjectTypeCodes` to `lexer/lexer_test.go`. The target generates undefined BOS type codes (7, 8, and 11–127), toggles the executable bit, varies all four BOS token types and corresponding byte orders, and randomizes length/value fields. It asserts that undefined types are rejected, regardless of executable metadata. No production changes or new test files were added.
 
 Runtime validation (gofmt, focused fuzz, `go test ./...`, race, vet, and Lexer/Parser coverage) remains pending. Push workflow lookup for implementation commit `c37bc01001cdd2f04bfbb91a3806ffa9dd1b5e6f` returned no runs.
+
+ 
+## 2026-12-19 — Increment 842: BOS name/string reference boundary fuzzing
+
+Added `FuzzBOSNameAndStringReferenceBoundaries` to `lexer/lexer_test.go`. It generates two name/string records with bounded arbitrary data and exercises literal names, immediately evaluated names, strings, empty strings, reserved zero-length names, and unsigned system-name indexes. Seeds include shared and overlapping ranges, exact-end references, unaligned offsets, out-of-range offsets, and large length/offset combinations. Successful ordinary references must reproduce the exact referenced bytes. No production code or additional test file was added.
+
+Runtime validation (gofmt, focused fuzz, `go test ./...`, race, vet, and Lexer/Parser coverage) remains pending. Push workflow lookup for implementation commit `bc5aa5f5c6e7edc667dc400d1e6705f136898ea4` returned no runs.
