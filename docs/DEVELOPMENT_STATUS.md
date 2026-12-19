@@ -7275,3 +7275,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt, focused fuzz, `go test ./...`, race, vet, and Lexer/Parser coverage remain unexecuted; no pass or coverage percentage is claimed.
 - [x] Push workflow lookup for implementation commit `70b04af0c05cd1ee5deb24f755dd34554a34eeea` returned no runs.
 - Plan: `docs/plans/2026-12-19-bos-decoder-bounds-increment-836.md`.
+
+ 
+## 2026-12-19 — Increment 837: BOS system-name index and resolver fuzzing
+
+- [x] Added `FuzzBOSSystemNameIndexResolution` to the existing `lexer/lexer_test.go`.
+- [x] Covers Type 3 and Type 6 system-name records and arbitrary uint32 indices, including high-bit and maximum values.
+- [x] Exercises nil resolver, resolver hit, resolver miss, executable/non-executable flags, and arbitrary returned name bytes.
+- [x] Verifies unsigned index preservation, Literal metadata, exact resolved names, and resolver-miss errors.
+- [x] No production code changes and no additional test file.
+- [ ] gofmt, focused fuzz, `go test ./...`, race, vet, and Lexer/Parser coverage remain unexecuted; no pass or coverage percentage is claimed.
+- [x] Push workflow lookup for implementation commit `bdfa7714b41228e9d2e443809be797d754bebe28` returned no runs.
+- Plan: `docs/plans/2026-12-19-bos-system-name-index-increment-837.md`.
