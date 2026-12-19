@@ -8004,3 +8004,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Confirmed from source that `InitializeDictionaries` rejects insufficient capacity before stack mutation; this increment corrects the false-positive assertion only.
 - [x] No production code change and no new test file.
 - [ ] Fresh CI pending; many independent VM failures remain and are not considered fixed by this increment.
+
+
+## Increment 964 correction
+
+- [x] Restored the unrelated snapshot expression and scoped the nil-preserving snapshot to the intended bootstrap rejection test in `vm/vm_test.go`.
+- [ ] Fresh CI for `c3017af` pending.
