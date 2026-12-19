@@ -19287,3 +19287,69 @@ func TestNewMergesTransitiveOverlappingBOSObjectRegions(t *testing.T) {
 		t.Fatalf("mutating transitive cloned region changed caller storage: %#v", backing)
 	}
 }
+
+// TestParseTransitiveOverlappingBOSRootsMaterializeIndependently verifies
+// that three token roots backed by transitively overlapping object tables
+// materialize their own ASTs while reading the correct shared-region offsets.
+func TestParseTransitiveOverlappingBOSRootsMaterializeIndependently(t *testing.T) {
+	backing := []lexer.BinaryObject{
+		{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+		{Type: 1, Value: int64(41)},
+		{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+		{Type: 1, Value: int64(82)},
+		{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+		{Type: 1, Value: int64(123)},
+	}
+	first := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[0:1:3]}
+	second := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[2:3:5]}
+	third := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[4:5:6]}
+	spans := [][2]lexer.Position{
+		{{Offset: 10, Line: 1, Column: 11}, {Offset: 18, Line: 1, Column: 19}},
+		{{Offset: 30, Line: 2, Column: 11}, {Offset: 38, Line: 2, Column: 19}},
+		{{Offset: 50, Line: 3, Column: 11}, {Offset: 58, Line: 3, Column: 19}},
+	}
+	p := New([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: first, Start: spans[0][0], End: spans[0][1]},
+		{Kind: lexer.BinaryObjectSequence, Value: second, Start: spans[1][0], End: spans[1][1]},
+		{Kind: lexer.BinaryObjectSequence, Value: third, Start: spans[2][0], End: spans[2][1]},
+		{Kind: lexer.EOF},
+	})
+	firstClone := p.tokens[0].Value.(*lexer.BinaryObjectSequence)
+	secondClone := p.tokens[1].Value.(*lexer.BinaryObjectSequence)
+	thirdClone := p.tokens[2].Value.(*lexer.BinaryObjectSequence)
+	if &firstClone.Objects[:cap(firstClone.Objects)][2] != &secondClone.Objects[:cap(secondClone.Objects)][0] ||
+		&secondClone.Objects[:cap(secondClone.Objects)][2] != &thirdClone.Objects[:cap(thirdClone.Objects)][0] {
+		t.Fatal("transitive object-table overlap was not preserved in parser snapshot")
+	}
+	program, err := p.Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v, want success", err)
+	}
+	if program == nil || len(program.Nodes) != 3 {
+		t.Fatalf("program nodes = %#v, want three token roots", program)
+	}
+	wantValues := []int64{41, 82, 123}
+	for i, node := range program.Nodes {
+		if node.Kind != ArrayNode || len(node.Children) != 1 {
+			t.Fatalf("node %d = %#v, want one-element array", i, node)
+		}
+		leaf := node.Children[0]
+		if leaf.Kind != AtomNode || leaf.Token.Kind != lexer.Integer || leaf.Token.Value != wantValues[i] {
+			t.Fatalf("node %d leaf = %#v, want integer %d", i, leaf, wantValues[i])
+		}
+		if node.Token.Start != spans[i][0] || node.Token.End != spans[i][1] {
+			t.Errorf("node %d span = %+v..%+v, want %+v..%+v", i, node.Token.Start, node.Token.End, spans[i][0], spans[i][1])
+		}
+	}
+	program.Nodes[0].Children[0].Token.Value = int64(999)
+	if program.Nodes[1].Children[0].Token.Value != int64(82) ||
+		program.Nodes[2].Children[0].Token.Value != int64(123) {
+		t.Fatal("mutating one materialized AST leaf changed another token's AST")
+	}
+	if backing[1].Value != int64(41) || backing[3].Value != int64(82) || backing[5].Value != int64(123) {
+		t.Fatalf("AST mutation changed caller-owned object records: %#v", backing)
+	}
+	if p.pos != 3 || p.depth != 0 {
+		t.Fatalf("parser state after Parse() = pos %d depth %d, want 3/0", p.pos, p.depth)
+	}
+}
