@@ -5837,7 +5837,7 @@ func TestAdvanceAfterOpaqueCRDistinguishesFollowingBytes(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			l := New([]byte("\\rX\\n"))
+			l := New([]byte("\rX\n"))
 			l.advanceOpaque(1)
 			if l.pendingCR {
 				t.Fatal("pendingCR = true after boundary CR followed by non-LF, want false")
@@ -5872,7 +5872,7 @@ func TestAdvanceAfterOpaqueCRDistinguishesFollowingBytes(t *testing.T) {
 	})
 
 	t.Run("opaque form feed preserves line", func(t *testing.T) {
-		l := New([]byte("\\fX"))
+		l := New([]byte("\fX"))
 		l.advanceOpaque(1)
 		if got, want := l.position(), (Position{Offset: 1, Line: 1, Column: 2}); got != want {
 			t.Fatalf("position after opaque form feed = %+v, want %+v", got, want)
