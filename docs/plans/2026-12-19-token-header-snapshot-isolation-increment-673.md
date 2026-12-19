@@ -24,3 +24,5 @@
 - Verifies construction-time token metadata/value, success or exact SyntaxError position/message, and cached Program/error identity.
 - Test commit: `41f550a50d0247b1d5a2c00820a8b20ad074c312`.
 - Local gofmt, focused/full tests, active fuzzing, race testing, and coverage have not been executed; no pass is claimed.
+
+- GitHub Actions for test commit `41f550a50d0247b1d5a2c00820a8b20ad074c312`: Go CI run 50445349174 and Runner Diagnostic run 50445349202 failed; both job records expose empty step lists, cause unconfirmed. CI failure does not block the next independent increment.
