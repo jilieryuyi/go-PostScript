@@ -170,3 +170,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt and Go tests have not been executed through this connection; no passing result is claimed.
 - CI outcome: Go CI Run `50420702667` and Runner Diagnostic Run `50420702742` are queued for code/test commit `6bd206a`; no result is available yet. Previous Increment 536 Go CI Run `50420417527` failed with `steps=[]`, exposing no test output or root cause.
 - Plan: `docs/plans/2026-12-19-vm-cvi-exact-decimal-boundaries-increment-537.md`.
+
+
+## Increment 538 — cvi exponent-form compatibility
+- [x] Exact `cvi` string parsing now accepts exponent notation such as `1e3`, while preserving decimal truncation toward zero and int64 range checks.
+- [x] Exponent arithmetic is bounded to avoid unbounded allocation; oversized exponent on zero remains zero.
+- [x] Added colocated success/failure cases for positive and negative exponents, fractional exponent forms, zero, overflow, and malformed exponent strings.
+- [ ] Local gofmt and Go tests have not been executed through this connection; no passing result is claimed.
+- CI outcome: pending inspection.
+- Plan: `docs/plans/2026-12-19-vm-cvi-exponent-compatibility-increment-538.md`.
