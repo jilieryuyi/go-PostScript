@@ -8553,3 +8553,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Test commit: `61175f5da8ed541cb1fe30a59544c7746c5de581`.
 - [ ] Focused Parser tests, full suite, 100% Parser/Lexer coverage, race, fuzz, and vet remain unverified pending runner execution.
 - [ ] Go CI #3057 / Runner Diagnostic #2671 were still pending/queued at the start of this increment; new source/test commit triggered Go CI run 50508572730 and Runner Diagnostic run 50508572705, both initially pending/queued.
+
+### Increment 1005 — Parser token-stream preflight contract tests
+
+- [x] Archived the plan before implementation: `docs/plans/2026-12-20-parser-token-stream-preflight-increment-1005.md`.
+- [x] Added 17 direct table-driven cases for `validateTokenStreamSourceOrder` to the existing `parser/parser_test.go`; covered valid synthetic/positioned streams and EOF, kind, payload, span, coordinate-order, overlap, and offset-delta rejection paths.
+- [x] Test commits: `4b44e7c6dcc222ea2c9c488ec1ff029fbbc1d96c`, `10776b2a64781eb1ba15537a2e943b675308467e`, `3e9e9cfc6d514dd3b299fb5c2a539df64f0f929b`. No production code changed and no new test file was created.
+- [ ] Focused Parser tests, full suite, coverage, race, fuzz, and vet remain unverified; no runner result is available yet.
+- [ ] Latest source commits triggered Go CI run `50508952732` (pending) and Runner Diagnostic run `50508952766` (queued); no jobs/logs/artifacts were available at the latest inspection.
