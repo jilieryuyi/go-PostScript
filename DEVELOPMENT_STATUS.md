@@ -4030,3 +4030,14 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - CI for test commit `c21051d1d8027aa04af960dccf7af1c0cc0a7364`: Go CI #3124 (`50517486112`) is pending with zero jobs allocated; Runner Diagnostic #2738 (`50517486214`) has one validation job queued with no steps/logs. No test execution is confirmed.
 - Plan: `docs/plans/2026-12-20-parser-empty-resolver-name-attributes-increment-1041.md`.
 - Implementation commit: `c21051d1d8027aa04af960dccf7af1c0cc0a7364` (grouped regression coverage).
+
+
+## Increment 1042 — Ignore candidate names on Resolver misses
+- [x] Added `TestParserResolverMissIgnoresNonEmptyCandidate` to existing `parser/parser_test.go`; no new test file.
+- [x] Covered ordinary executable/literal EncodedName tokens and BOS Type 3 executable/literal plus Type 6 immediately-evaluated names.
+- [x] Resolver returns a distinct non-empty candidate with `found=false` for each index; assertions require original encoded payloads/indices and literal flags to survive, ordinary source text to remain unchanged, AST name kinds/executable attributes to remain correct, and rejected candidate text not to leak.
+- [x] Asserted exactly one callback per occurrence in source order across ordinary and BOS representations.
+- [ ] gofmt and executable tests (`go test ./parser`, `go test ./...`, race, vet) remain unexecuted because no Go execution runner is exposed by the current GitHub editing connection. No test pass is claimed.
+- CI for test commit `8ba2415b639df6489062778a3f831dec3f1ab573`: Go CI #3125 (`50517772908`) is pending; Runner Diagnostic #2739 (`50517772840`) is queued. Jobs/logs are not yet available.
+- Plan: `docs/plans/2026-12-20-parser-resolver-miss-candidate-increment-1042.md`.
+- Implementation commit: `8ba2415b639df6489062778a3f831dec3f1ab573` (grouped non-empty Resolver-miss regression).
