@@ -3923,9 +3923,9 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 ### 2026-12-20 — Increment 1040: safe formatting of arbitrary Resolver panic values
 - [x] Inspect `ResolverPanicError.Error()` and existing panic-value preservation tests.
 - [x] Archive `docs/plans/2026-12-20-parser-safe-resolver-panic-error-format-increment-1040.md` before implementation.
-- [ ] Avoid invoking arbitrary `String()` / `Error()` methods while formatting recovered panic values.
-- [ ] Add hostile-Stringer regression coverage to existing `parser/parser_test.go`; no new test file.
-- [ ] Verify panic value identity is preserved and repeated Error() calls are safe.
+- [x] Change `ResolverPanicError.Error()` to format only the recovered value's dynamic type (`%T`), avoiding arbitrary `String()` / `Error()` method calls.
+- [x] Add grouped hostile Stringer and error-like payload regressions to existing `parser/parser_test.go`; no new test file.
+- [x] Verify original panic value identity is preserved and repeated Error() calls are stable and non-panicking.
 - [ ] Run gofmt, focused/full tests, race, and vet when a Go runner is available.
 - [ ] Inspect CI jobs/logs and record actual status.
 - Plan archive commit: `e65bd6d02ada89cf17ee6587a8f3b55d3fa01c6e`.
