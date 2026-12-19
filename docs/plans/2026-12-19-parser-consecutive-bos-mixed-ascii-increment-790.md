@@ -9,7 +9,7 @@
 - [x] Assert the ASCII composite remains intact and does not merge with adjacent binary sequences.
 - [ ] Run gofmt, focused fuzz seeds, `go test ./parser`, `go test ./...`, race, and vet when available; do not claim unexecuted checks passed.
 - [x] Record CI result; CI failures do not block development.
-- [ ] Mark implementation and validation separately in plan and status.
+- [x] Mark implementation complete and validation pending separately in plan and status.
 
 ## Test organization
 Append the fuzz target to `parser/parser_test.go` alongside existing BOS source tests. Do not add a new test file.
