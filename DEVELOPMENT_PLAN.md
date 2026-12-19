@@ -3274,3 +3274,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] `gofmt`, `go test ./parser`, `go test ./...`, and race tests not executed; no local Go runtime is exposed through the GitHub editing connection.
 - [ ] CI outcome pending; no test-pass claim.
 - Status: production implementation and regression source committed; runtime validation pending.
+
+
+## 2026-12-19 — Increment 904: Offset/coordinate consistency
+- [x] Archived plan before implementation: `docs/plans/2026-12-19-parser-offset-coordinate-consistency-increment-904.md`.
+- [x] Same-line token spans and adjacent boundaries require byte-offset delta to equal column delta, matching `Lexer.advance()` byte-based column tracking.
+- [x] Multi-line spans require byte-offset delta to be at least the line delta; this accommodates LF and CRLF without assuming the exact newline encoding.
+- [x] Zero-width positioned tokens, byte-offset-only positions, and all-zero synthetic positions remain supported.
+- [x] Added grouped regressions for token-local mismatch, too-short multi-line span, adjacent-boundary mismatch, same-line valid spans, LF, CRLF, and zero-width positions.
+- [x] Parser tests remain grouped in `parser/parser_test.go`; no new test file.
+- [ ] `gofmt`, `go test ./parser`, `go test ./...`, and race tests not executed; no local Go runtime is exposed through the GitHub editing connection.
+- [ ] CI outcome pending; no test-pass claim.
+- Status: production implementation and regression source committed; runtime validation pending.
