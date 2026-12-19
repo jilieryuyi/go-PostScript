@@ -5177,6 +5177,6 @@
 - Reused existing tests for store capacity failure, where result overflow, and load lookup failure.
 - No production changes and no new test files.
 - Local gofmt and Go tests were not executed through this environment; no pass is claimed.
-- CI runs 50419882499 (Go CI) and 50419882509 (Runner Diagnostic) were queued at last check.
+- CI runs 50419882499 (Go CI) and 50419882509 (Runner Diagnostic) both failed; jobs exposed empty step lists and root cause is unavailable.
 - Plan: docs/plans/2026-12-19-dictionary-put-capacity-atomicity-increment-534.md.
 - Test commit: ec878ded66dbcb1077a515ab747f7c2782e0b3f7.
