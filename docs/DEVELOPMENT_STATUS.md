@@ -7166,3 +7166,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 
 - CI outcome for increment 783 test commit `74c7138f57ae769a740141e504d9d97a4c7a2750`: Go CI failed (run `50460767739`); Runner Diagnostic failed (run `50460767703`). Both job records have `steps: null` and no logs URL. Root cause is not established. Runtime validation remains pending.
+
+
+## 2026-12-19 — Increment 784: EOF sentinel and nesting-depth boundary matrix
+
+- [x] Added three fuzz targets to the existing `parser/parser_test.go`; no new test file.
+- [x] Covered empty stream, exactly one EOF, repeated EOF, and an ordinary object followed by repeated EOF.
+- [x] Covered composite nesting at maxDepth-1, maxDepth, and maxDepth+1 with cursor/depth and error-position assertions.
+- [x] Covered a malformed top-level composite followed by a valid composite, verifying no partial Program publication and cached error identity.
+- [x] No production changes.
+- [ ] Local gofmt, focused fuzz, package/full tests, race, and vet not executed; no pass claimed.
+- [ ] CI for implementation commit pending.
+- Plan: `docs/plans/2026-12-19-parser-eof-depth-boundary-increment-784.md`.
