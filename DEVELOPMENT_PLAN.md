@@ -5263,3 +5263,9 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Audited composite and BOS parsing boundaries against existing consolidated regression tests.
 - [x] No proven defect; avoided speculative changes and extra test files.
 - [ ] Continue with executable CI/coverage results when a hosted runner is allocated.
+
+## Increment 1179 — Lexer/Parser position contract
+- [x] Archived incremental audit plan.
+- [x] Reviewed source position consistency from Lexer token spans through Parser diagnostics.
+- [x] Existing consolidated regression tests cover the reviewed boundaries; no proven defect or speculative code change.
+- [ ] Continue coverage-driven implementation when CI can execute.
