@@ -6428,3 +6428,21 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] CI #2889 queued.
 - Commit: `155f39d`.
 - Plan: `docs/plans/2026-12-19-parser-fuzz-eof-fixtures-increment-947.md`.
+
+
+### Increment 948 — BOS mixed ASCII source-order fixtures
+
+- [x] Fixed reverse source offsets in the nested closing-token loops of `FuzzParserMixedASCIIBOSDepthAccounting` and `FuzzParserBOSSharedReferencesInsideASCIIComposites`, including the cycle-boundary loop.
+- [ ] CI #2890 is running for this change; #2891 queued with the next test-fixture corrections.
+- Commit: `3051455`.
+- Plan: `docs/plans/2026-12-19-bos-mixed-ascii-source-order-increment-948.md`.
+
+### Increment 949 — BOS metadata and AST fixture contracts
+
+- [x] Updated overlapping-reference test to assert one BOS ArrayNode wrapper containing two root arrays.
+- [x] Generated valid sequence TotalSize metadata and matching source span, with EOF at the sequence end.
+- [x] Added matching reference Length metadata to the intended out-of-range case.
+- [x] Corrected ASCII composite source-span expectation to the opening-token span retained by the AST.
+- [ ] CI #2891 pending for latest code commit.
+- Commit: `29a4e5d`.
+- Plan: `docs/plans/2026-12-19-bos-metadata-ast-fixtures-increment-949.md`.
