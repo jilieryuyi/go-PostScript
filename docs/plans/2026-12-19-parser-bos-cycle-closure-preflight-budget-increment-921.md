@@ -15,13 +15,13 @@ Verify that cycle-closing array nodes and resolver-backed leaves are included in
 - The Resolver records calls and would resolve the terminal name if materialization were reached.
 
 ## Acceptance
-- [ ] Archive plan before implementation.
-- [ ] Add a Parse-level regression test to existing `parser/parser_test.go`.
-- [ ] Assert aggregate preflight fails with `binary object materialization node limit exceeded`.
-- [ ] Assert no Resolver callback occurs because every root must pass preflight before materialization.
-- [ ] Assert Parse returns nil Program and parser position/depth remain 0.
-- [ ] Assert repeated Parse returns the cached error without invoking Resolver.
-- [ ] Keep all tests in the existing Parser module test file; no production changes unless a defect is exposed.
+- [x] Archive plan before implementation.
+- [x] Added a Parse-level regression test to existing `parser/parser_test.go`.
+- [x] Asserted aggregate preflight fails with `binary object materialization node limit exceeded`.
+- [x] Asserted no Resolver callback occurs because every root must pass preflight before materialization.
+- [x] Asserted Parse returns nil Program and parser position/depth remain 0.
+- [x] Asserted repeated Parse returns the cached error without invoking Resolver.
+- [x] Test remains in the existing Parser module test file; no production changes or extra test files.
 - [ ] Record CI/runtime validation honestly; CI failure does not block next work.
 
 ## Validation
