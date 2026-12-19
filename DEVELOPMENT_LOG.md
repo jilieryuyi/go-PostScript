@@ -791,3 +791,5 @@
 - Four Token root orders verify detached graph identity, mutual cycle edges, len/cap preservation, transitive byte overlap, snapshot-local overlapping mutation, and caller-storage isolation.
 - Corrected the expected B-view bytes after a shared mutation to `cdEf`. Test commits: `945c0573086f174b99144fe04459286e0e7c1846`, `4468654eeba45c1d6ea8af9e407c63f589dbd0d3`.
 - gofmt and Go test execution remain unverified pending runner execution.
+
+- CI snapshot for test-fix commit `4468654eeba45c1d6ea8af9e407c63f589dbd0d3`: Go CI run `50537833981` is pending with no jobs reported; Runner Diagnostic run `50537833954` is queued and job `155938647370` has not started. The earlier Go CI run `50537803857` for the initial test commit was cancelled. No test execution result is available; do not mark formatting or tests passed.
