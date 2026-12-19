@@ -3907,3 +3907,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, focused/full tests, race, and vet when an execution runner is available; no unexecuted check will be marked passed.
 - [ ] Inspect CI for the resulting test commit and record actual job/log status.
 - Plan archive commit: `9e1e737d474c1fb7db7d29f40b88182802ff1228`.
+
+
+### 2026-12-20 — Increment 1039: Resolver panic recovery and cached error consistency
+- [x] Inspect `sync.Once` Parse boundary and caller-provided Resolver execution.
+- [x] Archive `docs/plans/2026-12-20-parser-resolver-panic-cache-increment-1039.md` before implementation.
+- [ ] Recover Resolver panics at the one-time Parse boundary and cache a typed, non-nil error rather than leaving an empty success result.
+- [ ] Add sequential and concurrent regression tests to existing `parser/parser_test.go`; no new test file.
+- [ ] Verify panic value, stable error identity, nil Program, and exactly one callback.
+- [ ] Run gofmt, focused/full tests, race, and vet when a Go runner is available.
+- [ ] Inspect CI jobs/logs and record actual status.
+- Plan archive commit: `fe4d3bd19450d71bad8bbf401a00133abb54c5e2`.
