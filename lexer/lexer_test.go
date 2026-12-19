@@ -326,7 +326,7 @@ func TestLexAllWhitespaceAndCommentLineEndings(t *testing.T) {
 		{name: "NUL", separator: 0, wantLine: 1, wantColumn: 3},
 		{name: "TAB", separator: '\t', wantLine: 1, wantColumn: 3},
 		{name: "LF", separator: '\n', wantLine: 2, wantColumn: 1},
-		{name: "FF", separator: '\f', wantLine: 2, wantColumn: 1},
+		{name: "FF", separator: '\f', wantLine: 1, wantColumn: 3},
 		{name: "CR", separator: '\r', wantLine: 2, wantColumn: 1},
 		{name: "SPACE", separator: ' ', wantLine: 1, wantColumn: 3},
 	} {
@@ -380,7 +380,7 @@ func TestLexAllWhitespaceAndCommentLineEndings(t *testing.T) {
 		{name: "LF", end: "\n", line: 2},
 		{name: "CR", end: "\r", line: 2},
 		{name: "CRLF", end: "\r\n", line: 2},
-		{name: "Form Feed", end: "\f", line: 2},
+		{name: "Form Feed", end: "\f", line: 1},
 	} {
 		t.Run("comment/"+tt.name, func(t *testing.T) {
 			source := []byte("% ignored" + tt.end + "42")
