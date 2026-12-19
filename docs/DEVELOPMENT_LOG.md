@@ -7094,3 +7094,9 @@ Archived the plan before implementation. Added `TestParseSharedCyclicBOSRootsPre
 
 Runtime gofmt and Go tests remain unexecuted because the GitHub-only editing connection does not expose a local Go checkout/runtime. Push workflow lookup for implementation commit `318c0b3f03e1e080665d520193f18ef7cbb17051` returned no workflow runs. No test-pass or coverage claim is made.
 
+## 2026-12-19 — Increment 890: ParseSource interleaving with cyclic multi-root BOS
+
+Archived the increment plan before implementation. Added `TestParseSourceInterleavesASCIIWithSharedCyclicBOSRoots` to the existing `parser/parser_test.go`. The regression builds a real binary object sequence with two top-level Type 9 array records pointing at each other, surrounded by an ASCII integer and a trailing literal name. It asserts the parser publishes roots in source order, each BOS root independently expands a finite cycle-closing AST path, the BOS envelope begins at the expected source position, and the trailing ASCII token span includes the full binary envelope and following newline. No new test file was added.
+
+Runtime gofmt and Go tests remain unexecuted because the GitHub-only editing connection does not expose a local Go checkout/runtime. Push workflow lookup for implementation commit `0dc51a575b83b8101860341ca8716dbbd8f88d49` returned no workflow runs. No test-pass or coverage claim is made.
+
