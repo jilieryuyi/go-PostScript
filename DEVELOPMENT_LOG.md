@@ -1115,3 +1115,8 @@
 - Archived plan: `docs/plans/2026-12-20-ci-concurrency-isolation-increment-1176.md`.
 - Changed only the CI concurrency group and verified a new run/job was created. New job remains queued without runner output.
 - Kept Lexer/Parser 100.0% statement coverage gates and all test/race/fuzz/vet steps unchanged. No validation pass is claimed.
+
+## Increment 1177 — PLRM numeric and ASCII85 audit
+- Archived plan: `docs/plans/2026-12-20-plrm-numeric-ascii85-audit-increment-1177.md`.
+- Performed static numeric and ASCII85 grammar review; kept tests consolidated and avoided speculative code changes.
+- Hosted Actions jobs remain queued without output; no test or coverage result is claimed.
