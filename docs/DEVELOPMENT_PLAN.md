@@ -5371,3 +5371,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] No production changes and no new test file.
 - [x] Plan archived at `docs/plans/2026-12-19-parser-arbitrary-stream-array-ast-shapes-increment-713.md`.
 - [ ] gofmt, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet were not executed; no pass is claimed.
+
+
+### Increment 714 — BOS and homogeneous array AST value fidelity
+
+- [x] Extended the existing arbitrary-token-stream Fuzz target to map each BOS root child back to its source BinaryObject record.
+- [x] Asserted BOS atom/array Token kind, Value, node kind, and Executable semantics against the source object.
+- [x] Recursively checked BOS array-reference expansions against referenced object records; cycle-closing references must remain unexpanded leaves.
+- [x] HomogeneousNumberArray children must preserve each source payload Value, in addition to count and numeric AtomNode kind.
+- [x] No production changes and no new test file.
+- [x] Plan archived at `docs/plans/2026-12-19-parser-bos-homogeneous-array-value-fidelity-increment-714.md`.
+- [ ] gofmt, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet were not executed; no pass is claimed.
