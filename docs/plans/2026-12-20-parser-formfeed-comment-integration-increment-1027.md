@@ -16,7 +16,7 @@ Close a small Lexer-to-Parser integration gap: verify that a PostScript comment 
 ## Checklist
 - [x] Inspect existing Lexer Form Feed comment tests and Parser mixed-newline comment integration coverage.
 - [x] Archive this incremental plan before implementation.
-- [ ] Add the focused Lexer-to-Parser integration regression in `parser/parser_test.go`.
+- [x] Add the focused Lexer-to-Parser integration regression in `parser/parser_test.go`.
 - [ ] Run gofmt and focused/full tests where execution is available; do not claim unexecuted checks.
-- [ ] Inspect Go CI and Runner Diagnostic runs for the resulting test commit; record exact job state and logs availability.
-- [ ] Update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and this plan with completion state.
+- [x] Inspect CI for test commit `536402e52c253fda527cfc67ca40db0477771693`: no workflow run or combined-status entry was returned at the immediate post-push lookup. No executable test output is available; no pass is claimed. Previous Increment 1026 CI remains Go CI #3092 pending with zero jobs and Runner Diagnostic #2706 queued with one job but no logs/steps.
+- [x] Update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and this plan with completion state.
