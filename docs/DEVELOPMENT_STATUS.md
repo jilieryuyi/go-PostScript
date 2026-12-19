@@ -8661,3 +8661,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Existing Lexer nil receiver tests already cover `Next`, `All`, and nil `LexError.Error`; no duplicate test was added.
 - Local Go 1.23.2 is installed, but no checkout is present and `git clone` fails because `github.com` cannot be resolved.
 - Runtime tests, Race/Fuzz/Vet, and 100.0% Lexer/Parser coverage remain unverified. Manual workflow dispatch by an authorized operator is required.
+
+## Increment 1176 — CI concurrency isolation
+- Changed only `.github/workflows/ci.yml` concurrency group from `go-postscript-ci-${{ github.ref }}` to `go-postscript-ci-v2-${{ github.ref }}`. No test or quality gate was weakened.
+- New Go CI run `50546517568` exists for commit `40e489e8bf5492648f78b8ed7a5dfb1199709846`; it has one queued `test` job (`155965810905`).
+- The old run `50545815023` remains Pending with zero jobs. New run has a job, but it has not started: no logs, steps, or artifacts yet.
+- Runtime tests, Race/Fuzz/Vet, and both 100.0% coverage gates remain unverified.
