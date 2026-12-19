@@ -7421,3 +7421,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no passing result or coverage percentage is claimed.
 - [x] Runner Diagnostic run #2422 failed; its only job exposed `steps=null` and no logs URL. Root cause is unknown.
 - Plan: `docs/plans/2026-12-19-parser-bos-shared-cyclic-subgraph-roots-increment-918.md`.
+
+
+## 2026-12-19 — Increment 919: BOS multiple cycles and unresolved resolver names
+
+- [x] Added `TestParseBinaryObjectSequenceSharedMultipleCyclesPreservesResolverMisses` to `parser/parser_test.go`.
+- [x] Two top-level roots share one subgraph containing two independent self-referential arrays.
+- [x] Both cycles are asserted to close finitely in both expanded roots.
+- [x] Resolver misses preserve the Type 3 literal encoded name and Type 6 immediately-evaluated encoded name.
+- [x] Resolver call order is asserted as `[101, 102, 101, 102]`.
+- [x] Parser state is asserted at pos 2, depth 0.
+- [x] No production code change and no new test file.
+- [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage percentage is claimed.
+- [x] Go CI run #2809 and Runner Diagnostic run #2423 failed; both jobs reported `steps=null` and no logs URL. Root cause is unknown.
+- Plan: `docs/plans/2026-12-19-parser-bos-multiple-cycles-unresolved-names-increment-919.md`.
