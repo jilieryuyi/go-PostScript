@@ -17993,3 +17993,65 @@ func TestExitCrossesRepeatAndStoppedToNearestInnerLoop(t *testing.T) {
 		t.Fatalf("execution stack retained %d entries after nested exits", got)
 	}
 }
+
+func TestStopUnwindsRepeatAndInnerLoopButPreservesOuterLoop(t *testing.T) {
+	context, err := NewExecutionContext(16, 4, 240)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	innerLoopBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(5)}, // Side effect survives stop.
+		{Kind: object.NameKind, Value: "stop", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(902)}, // Discarded with the stopped scope.
+	}}
+	repeatBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		innerLoopBody,
+		{Kind: object.NameKind, Value: "loop", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(903)}, // Repeat continuation is discarded.
+	}}
+	stoppedBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(2)},
+		repeatBody,
+		{Kind: object.NameKind, Value: "repeat", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(904)},
+	}}
+	outerLoopBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		stoppedBody,
+		{Kind: object.NameKind, Value: "stopped", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(18)}, // Proves outer Loop continuation survived.
+		{Kind: object.NameKind, Value: "exit", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(905)}, // Discarded by outer loop exit.
+	}}
+	program := &object.Program{Objects: []object.Object{
+		outerLoopBody,
+		{Kind: object.NameKind, Value: "loop", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(7)}, // Runs after outer Loop exits.
+	}}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("stop through nested Repeat/Loop: %v", err)
+	}
+
+	want := []object.Object{
+		{Kind: object.IntegerKind, Value: int64(5)},
+		{Kind: object.BooleanKind, Value: true},
+		{Kind: object.IntegerKind, Value: int64(18)},
+		{Kind: object.IntegerKind, Value: int64(7)},
+	}
+	if context.OperandStack.Len() != len(want) {
+		t.Fatalf("operand depth = %d, want %d", context.OperandStack.Len(), len(want))
+	}
+	for index, expected := range want {
+		got, peekErr := context.OperandStack.Peek(len(want) - 1 - index)
+		if peekErr != nil || got.Kind != expected.Kind || got.Value != expected.Value {
+			t.Fatalf("operand %d = %#v, %v; want %#v", index, got, peekErr, expected)
+		}
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack retained %d entries after nested stop", got)
+	}
+}
