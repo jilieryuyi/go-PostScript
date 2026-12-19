@@ -15,12 +15,12 @@ Lock down the materialization budget semantics for cycle-closing array nodes whe
 - Keep tests for the Parser module grouped; do not create another test file.
 
 ## Acceptance
-- [ ] Plan archived before implementation.
-- [ ] Both roots materialize successfully and independently.
-- [ ] Each root and its cycle-closing node consumes one budget unit; aggregate counter is exactly four.
-- [ ] Cycle closure remains finite and does not leak path state into the next root.
-- [ ] Test remains in `parser/parser_test.go`; no production code or extra test file unless the regression reveals a defect.
-- [ ] Record local runtime validation and CI outcome honestly; CI failure does not block the next independent increment.
+- [x] Plan archived before implementation.
+- [x] Both roots materialize successfully and independently (regression source added).
+- [x] Each root and its cycle-closing node consumes one budget unit; aggregate counter is asserted to be exactly four.
+- [x] Cycle closure remains finite and the shared path map is asserted empty before the next root.
+- [x] Test remains in `parser/parser_test.go`; no production code or extra test file.
+- [ ] Runtime validation and CI outcome still pending; CI failure does not block the next independent increment.
 
 ## Validation
 - Attempt focused Parser test and `go test ./...` when Go execution is available.
