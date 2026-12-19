@@ -2,7 +2,7 @@
 
 - Date: 2026-12-19
 - Branch: main
-- Status: Implemented; validation pending
+- Status: Implemented; CI queued, local validation unavailable
 - Module: lexer
 - Scope: pin down error position and deterministic incremental Next behavior after truncated homogeneous-array headers/payloads.
 - Test placement: extend lexer/lexer_test.go; no new test file.
