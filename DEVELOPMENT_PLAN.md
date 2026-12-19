@@ -5352,3 +5352,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Local formatting and Go tests remain unexecuted.
 - [ ] CI validation pending inspection for code commit `a0ce2743498193e2e3d2341f1d4a255fa3a7727f`.
 - Status: test implementation complete; runtime/CI validation pending.
+
+## Increment 1188 — Marker candidate precedence and malformed-marker skipping
+- [x] Archived plan: `docs/plans/2026-12-20-marker-candidate-precedence-increment-1188.md`.
+- [x] Added consolidated VM coverage proving the topmost matching marker wins even when its kind appears later in the candidate list.
+- [x] Verified nil and unknown-kind marker entries are skipped, outer composite metadata survives, and discarded slots are zeroed.
+- [x] Reused `vm/vm_test.go`; no production changes and no new test file.
+- [ ] Local formatting and Go tests remain unexecuted.
+- [ ] CI validation pending inspection for code commit `12455c8c6a2d12ff1b7813c73bc9b5dfd0f65ae2`.
+- Status: test implementation complete; runtime/CI validation pending.
