@@ -25914,3 +25914,97 @@ func TestNewPreservesMultiRootBOSOverlapAcrossTraversalOrders(t *testing.T) {
 		}
 	}
 }
+
+
+// TestNewPreservesCrossOverlappingBOSTablesAndAnyViews checks that two
+// independently overlapping slice families retain their shared graph topology.
+func TestNewPreservesCrossOverlappingBOSTablesAndAnyViews(t *testing.T) {
+	objectBacking := make([]lexer.BinaryObject, 4)
+	anyBacking := make([]any, 4)
+	leftAny := anyBacking[0:3:4]
+	rightAny := anyBacking[1:4:4]
+
+	first := &lexer.BinaryObjectSequence{TokenType: 129, TopLevelCount: 1, Objects: objectBacking[0:2:4]}
+	middle := &lexer.BinaryObjectSequence{TokenType: 129, TopLevelCount: 1, Objects: objectBacking[1:3:3]}
+	last := &lexer.BinaryObjectSequence{TokenType: 129, TopLevelCount: 1, Objects: objectBacking[2:4:4]}
+
+	leftAny[0] = first
+	leftAny[1] = "shared-slot"
+	leftAny[2] = middle
+	rightAny[1] = last
+	tail := []any{"tail", last}
+	objectBacking[0] = lexer.BinaryObject{Type: 1, Value: leftAny}
+	objectBacking[1] = lexer.BinaryObject{Type: 1, Value: rightAny}
+	objectBacking[2] = lexer.BinaryObject{Type: 1, Value: tail}
+	objectBacking[3] = lexer.BinaryObject{Type: 1, Value: first}
+
+	permutations := [6][3]int{
+		{0, 1, 2}, {0, 2, 1}, {1, 0, 2},
+		{1, 2, 0}, {2, 0, 1}, {2, 1, 0},
+	}
+	sources := [3]*lexer.BinaryObjectSequence{first, middle, last}
+
+	for _, order := range permutations {
+		tokens := make([]lexer.Token, len(order))
+		for i, index := range order {
+			tokens[i] = lexer.Token{Kind: lexer.BinaryObjectSequence, Value: sources[index]}
+		}
+		p := New(tokens)
+		var clones [3]*lexer.BinaryObjectSequence
+		for i, token := range p.tokens {
+			clones[order[i]], _ = token.Value.(*lexer.BinaryObjectSequence)
+			if clones[order[i]] == nil || clones[order[i]] == sources[order[i]] {
+				t.Fatalf("order %v root %d was not detached", order, order[i])
+			}
+		}
+		a, b, c := clones[0], clones[1], clones[2]
+		if &a.Objects[1] != &b.Objects[0] || &b.Objects[1] != &c.Objects[0] {
+			t.Fatalf("order %v lost transitive BOS table overlap", order)
+		}
+		if len(a.Objects) != 2 || cap(a.Objects) != 4 ||
+			len(b.Objects) != 2 || cap(b.Objects) != 2 ||
+			len(c.Objects) != 2 || cap(c.Objects) != 2 {
+			t.Fatalf("order %v BOS table headers changed: %d/%d %d/%d %d/%d",
+				order, len(a.Objects), cap(a.Objects), len(b.Objects), cap(b.Objects), len(c.Objects), cap(c.Objects))
+		}
+		if &a.Objects[0] == &objectBacking[0] {
+			t.Fatalf("order %v object tables still alias caller memory", order)
+		}
+
+		leftClone, ok := a.Objects[0].Value.([]any)
+		if !ok {
+			t.Fatalf("order %v left nested value = %T", order, a.Objects[0].Value)
+		}
+		rightClone, ok := a.Objects[1].Value.([]any)
+		if !ok {
+			t.Fatalf("order %v right nested value = %T", order, a.Objects[1].Value)
+		}
+		if &leftClone[1] != &rightClone[0] {
+			t.Fatalf("order %v lost overlapping []any view identity", order)
+		}
+		if len(leftClone) != 3 || cap(leftClone) != 4 ||
+			len(rightClone) != 3 || cap(rightClone) != 3 {
+			t.Fatalf("order %v nested view headers changed: %d/%d %d/%d",
+				order, len(leftClone), cap(leftClone), len(rightClone), cap(rightClone))
+		}
+		if leftClone[0] != a || leftClone[2] != b || rightClone[1] != c {
+			t.Fatalf("order %v nested BOS references do not resolve to cloned roots", order)
+		}
+		if &leftClone[0] == &anyBacking[0] {
+			t.Fatalf("order %v nested any storage still aliases caller memory", order)
+		}
+
+		tailClone, ok := c.Objects[0].Value.([]any)
+		if !ok || len(tailClone) != 2 || tailClone[0] != "tail" || tailClone[1] != c {
+			t.Fatalf("order %v tail graph = %#v, want tail plus cloned last BOS", order, c.Objects[0].Value)
+		}
+		if c.Objects[1].Value != a {
+			t.Fatalf("order %v terminal BOS back-reference = %#v, want cloned first BOS", order, c.Objects[1].Value)
+		}
+
+		leftClone[1] = "mutated"
+		if rightClone[0] != "mutated" || anyBacking[1] != "shared-slot" {
+			t.Fatalf("order %v overlapping mutation/source isolation failed", order)
+		}
+	}
+}
