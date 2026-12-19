@@ -684,3 +684,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] CI checked: Go CI run `50430908452` and Runner Diagnostic run `50430908429` both failed; both job records expose `steps=null` and `logs_url=null`. No Go test output or actionable root cause is available; CI failure does not block continued development.
 - Plan: `docs/plans/2026-12-19-vm-exec-string-stack-capacity-atomicity-increment-583.md`.
 - Test commit: `019e3c5b77e4520da8d9e7a2dd5dddd83629572d`.
+
+## Increment 584 — procedure execution snapshot isolation
+- [x] Added `TestInterpreterProcedureUsesDetachedExecutionSnapshot` to the existing `vm/vm_test.go`.
+- [x] A registered operator mutates the original procedure's second child after the procedure body has been scheduled.
+- [x] Verified the pending instruction evaluates to the original value while the source procedure reflects the mutation.
+- [x] Verified operand and execution stacks are empty after successful execution.
+- [x] No production changes and no additional test file.
+- [ ] Local gofmt, `go test ./vm`, `go test ./...`, and `go test -race ./vm` remain unexecuted; no pass is claimed.
+- [ ] CI pending at check time: commit status `state=pending`, `total_count=0`; no workflow runs/status checks visible yet.
+- Plan: `docs/plans/2026-12-19-vm-procedure-execution-snapshot-isolation-increment-584.md`.
+- Test commit: `3f8fe6646c38c61af4627c4484d384c65ed13d87`.
