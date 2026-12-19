@@ -2320,5 +2320,8 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 
 ## 2026-12-19 — Increment 807: append isolation and repeated BOS roots
 - [x] Plan archived before implementation.
-- [ ] Add append-isolation and duplicate-root identity regression.
-- [ ] Runtime validation and CI outcome pending.
+- [x] Added `TestNewAppendIsolationForEmptyPayloadsAndRepeatedBOSRoots` to existing `parser/parser_test.go`; no new test file.
+- [x] Covers two root orders, duplicate root pointer identity, nested BOS cycle closure, append isolation for zero-capacity `[]any`, `[]byte`, and BOS `Objects`, source isolation, and cross-Parser isolation.
+- [ ] gofmt, focused/parser/full Go tests, race, and vet not executed locally because source checkout is unavailable. No test pass claimed.
+- [x] CI checked for final test commit `cd6c2fe`; no push workflow runs were returned.
+- Implementation complete; runtime validation pending.
