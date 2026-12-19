@@ -32541,3 +32541,66 @@ func TestBinaryObjectCycleClosureConsumesExactMaterializationBudgetBoundary(t *t
 		}
 	})
 }
+
+
+func TestParseAcceptsMinimumCrossLineOffsetDeltas(t *testing.T) {
+	t.Run("within-token minimum across multiple lines", func(t *testing.T) {
+		start := lexer.Position{Offset: 10, Line: 4, Column: 7}
+		end := lexer.Position{Offset: 13, Line: 7, Column: 1}
+		tokens := []lexer.Token{
+			{Kind: lexer.Name, Text: "multi", Value: "multi", Start: start, End: end},
+			{Kind: lexer.EOF, Start: end, End: end},
+		}
+		program, err := New(tokens).Parse()
+		if err != nil {
+			t.Fatalf("Parse() error = %v, want exact minimum offset/line delta accepted", err)
+		}
+		if program == nil || len(program.Nodes) != 1 {
+			t.Fatalf("Parse() program = %#v, want one name", program)
+		}
+		if program.Nodes[0].Token.Start != start || program.Nodes[0].Token.End != end {
+			t.Errorf("token span = %+v..%+v, want %+v..%+v", program.Nodes[0].Token.Start, program.Nodes[0].Token.End, start, end)
+		}
+	})
+
+	t.Run("adjacent token boundary minimum across one line", func(t *testing.T) {
+		firstStart := lexer.Position{Offset: 0, Line: 1, Column: 1}
+		firstEnd := lexer.Position{Offset: 1, Line: 1, Column: 2}
+		secondStart := lexer.Position{Offset: 2, Line: 2, Column: 1}
+		secondEnd := lexer.Position{Offset: 3, Line: 2, Column: 2}
+		tokens := []lexer.Token{
+			{Kind: lexer.Name, Text: "a", Value: "a", Start: firstStart, End: firstEnd},
+			{Kind: lexer.Name, Text: "b", Value: "b", Start: secondStart, End: secondEnd},
+			{Kind: lexer.EOF, Start: secondEnd, End: secondEnd},
+		}
+		program, err := New(tokens).Parse()
+		if err != nil {
+			t.Fatalf("Parse() error = %v, want exact minimum adjacent-token delta accepted", err)
+		}
+		if program == nil || len(program.Nodes) != 2 {
+			t.Fatalf("Parse() program = %#v, want two names", program)
+		}
+		if program.Nodes[0].Token.End != firstEnd || program.Nodes[1].Token.Start != secondStart {
+			t.Errorf("adjacent spans = %+v then %+v, want boundary %+v -> %+v", program.Nodes[0].Token, program.Nodes[1].Token, firstEnd, secondStart)
+		}
+	})
+
+	t.Run("adjacent token boundary minimum across multiple lines", func(t *testing.T) {
+		firstEnd := lexer.Position{Offset: 5, Line: 2, Column: 4}
+		secondStart := lexer.Position{Offset: 7, Line: 4, Column: 1}
+		secondEnd := lexer.Position{Offset: 8, Line: 4, Column: 2}
+		tokens := []lexer.Token{
+			{Kind: lexer.Name, Text: "left", Value: "left",
+				Start: lexer.Position{Offset: 0, Line: 1, Column: 1}, End: firstEnd},
+			{Kind: lexer.Name, Text: "right", Value: "right", Start: secondStart, End: secondEnd},
+			{Kind: lexer.EOF, Start: secondEnd, End: secondEnd},
+		}
+		program, err := New(tokens).Parse()
+		if err != nil {
+			t.Fatalf("Parse() error = %v, want exact multi-line adjacent-token delta accepted", err)
+		}
+		if program == nil || len(program.Nodes) != 2 {
+			t.Fatalf("Parse() program = %#v, want two names", program)
+		}
+	})
+}
