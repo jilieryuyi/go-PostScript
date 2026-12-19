@@ -7481,3 +7481,8 @@ The CI run after the first EOF fixture patch showed the selected EOF span/preval
 ## 2026-12-19 — Increment 962 implementation
 
 Corrected `FuzzParserManyRootFailureAtomicity`: dictionary root construction previously evaluated `len(tokens)` for two tokens in one append, giving the literal name and integer identical source spans. They are now appended sequentially. The deliberately missing-EOF case now asserts the prevalidation diagnostic at the last token End and cursor zero. Commit: `3f3cd53`; Go CI #2912 / Runner Diagnostic #2526 are pending. Plan: `docs/plans/2026-12-19-parser-many-root-failure-atomicity-increment-962.md`.
+
+
+## 2026-12-19 — Increment 962 validation follow-up
+
+Go CI #2912 / Runner Diagnostic #2526 exposed a compile error in the initial Increment 962 patch: `wantCursor` was declared but both rollback assertions still used `failureStart`. Updated the immediate and cached state assertions to use `wantCursor` in commit `3997c7c`. The initial run does not validate the many-root behavior; fresh CI is pending. The same run reports unrelated `object`, Parser BOS graph/resolver, and VM failures. Plan: `docs/plans/2026-12-19-parser-many-root-failure-atomicity-increment-962.md`.
