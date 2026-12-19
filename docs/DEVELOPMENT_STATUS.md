@@ -7714,3 +7714,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] CI #2874 pending for the latest test commit; other Parser/BOS and Lexer semantic failures remain.
 - [ ] Local tests not executed; no passing-test claim.
 - Plan: `docs/plans/2026-12-19-parser-diagnostics-and-span-fixtures-increment-939.md`.
+
+
+## 2026-12-19 — Increment 940: CI vet and Parser boundary panic repair
+
+- [x] Fixed the VM test's undefined `peekErr` reference reported by Go vet in CI #2876.
+- [x] Added nil-receiver guards to Parser `current()` and `endPosition()`.
+- [x] Extended the existing Parser boundary test to assert nil `endPosition()` behavior.
+- [ ] Go CI #2879 is queued for the latest commit; result pending.
+- [ ] Remaining CI #2876 issues include widespread BOS test fixture/metadata mismatches, EOF cursor boundary assertions, delimiter message expectation mismatches, parser panic now addressed, plus Race/fuzz/vet/coverage failures. Keep working incrementally; CI failures do not block development.
+- Fix commits: `dc81dd43bf6749d2dbce4baed714804601511335`, `28b8bd1f0555c8e38d51cfc7ffcf486a89661c50`, `37f2dc5cae469aa0473e83d0a73c185d4d0835ba`.
+- Plan: `docs/plans/2026-12-19-ci-vet-and-parser-boundary-panic-increment-940.md`.
