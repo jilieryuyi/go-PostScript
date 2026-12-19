@@ -5425,3 +5425,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run focused parser tests and Parser/Lexer coverage workflow; local Go runtime is unavailable in this session.
 - [x] Inspect CI: Go CI Run `50550066755` (#3299) for code commit `94c3ac935d65a85be86b5f66ad2229230d21f9f6` is Pending with zero jobs and no logs.
 - Status: test implementation complete; runtime validation pending; CI unconfirmed.
+
+
+### 2026-12-20 — Increment 1195: restore Parser/Lexer coverage evidence
+- [x] Recheck canonical Go CI, focused coverage workflow, and recovery instructions.
+- [x] Inspect Go CI #3299 (`50550066755`): Pending, zero jobs, zero artifacts.
+- [x] Confirm the connected GitHub integration cannot dispatch workflows and no failed job is available to rerun.
+- [ ] Authorized operator dispatches Go CI (and focused coverage workflow if needed) on `main`.
+- [ ] Obtain `parser.cover` and `lexer.cover`; inspect with `go tool cover -func`.
+- [ ] Resume coverage-driven tests without weakening either 100.0% gate.
+- Status: evidence recovery blocked before runner allocation; no speculative parser/lexer code changes in this increment.
