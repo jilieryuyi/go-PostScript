@@ -3505,3 +3505,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Keep the correction in the existing `lexer/lexer_test.go` module test file.
 - [ ] Verify focused ASCII85 tests and full CI; pending.
 - Code/test commit: `3aa8b4999ab2a9b1735711aeb5e2c636a05ebbfe`.
+
+
+### 2026-12-19 — Increment 996: CI failure inventory and Lexer conformance triage
+- [x] Re-read the complete Go CI #3046 job log rather than relying on the first failure summary.
+- [x] Separate the historical failure groups: Lexer name/radix classification, mixed ASCII/binary token boundaries, BOS malformed-field and payload-boundary cases, numeric-array decoding, source positions/recovery, and VM execution/dictionary/stack behavior.
+- [x] Confirm the ASCII85 cases `<~uuuuu~>` and `<~zz~>` in #3046 predate the strict-validator and repeated-zero-fixture commits; do not treat that historical output as evidence against the newer code.
+- [x] Recheck PLRM system-name table cardinality and anchors: 226 entries for 0–225, 225 entries for 256–480, with 226–255 unassigned; sampled indices match the current regression table.
+- [ ] Obtain a fresh CI run on current main before classifying historical Lexer/BOS failures as still reproducible.
+- [ ] Triage current failures by first reproducing focused tests, then resolve each discrepancy against PostScript/PLRM semantics; do not mechanically change production code to satisfy stale fixtures.
+- [ ] After Lexer/BOS baseline stabilizes, resume Parser coverage and separately schedule the broader VM failure inventory.
+- CI: Go CI #3052 remains pending with zero allocated jobs; Runner Diagnostic #2666 remains queued. No current-main test result is available.
+- No production code or test behavior changed in this increment; this is a diagnostic and plan-rebaselining checkpoint.
