@@ -2325,3 +2325,10 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] gofmt, focused/parser/full Go tests, race, and vet not executed locally because source checkout is unavailable. No test pass claimed.
 - [x] CI checked for final test commit `cd6c2fe`; no push workflow runs were returned.
 - Implementation complete; runtime validation pending.
+## 2026-12-19 — Increment 808: exhaustive PostScript radix digit boundaries
+- [x] Plan archived before implementation at `docs/plans/2026-12-19-lexer-radix-digit-boundaries-increment-808.md`.
+- [x] Added `TestLexEveryRadixDigitBoundary` to existing `lexer/lexer_test.go`; no new test file.
+- [x] Covers every radix 2..36, zero, highest valid digit, first invalid digit, uppercase alphabetic digit acceptance, and invalid radix lookalikes remaining names.
+- [ ] gofmt, focused lexer tests, full tests, race, and vet not executed in this GitHub-only session; no test pass claimed.
+- [ ] CI status not checked for this commit; CI failures do not block development.
+- Implementation complete; runtime validation pending.
