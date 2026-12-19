@@ -28295,10 +28295,10 @@ func TestParseSourceArrayDictionaryNestedMalformedBOSRollsBackAllFrames(t *testi
 // that a malformed BOS inside an array-valued dictionary entry aborts all
 // three enclosing ASCII composite frames.
 func TestParseSourceArrayDictionaryArrayMalformedBOSUnwindsThreeFrames(t *testing.T) {
-	source := append([]byte("1\\n[<< /key [2\\n"), byte(128), 1, 0, 12)
+	source := append([]byte("1\n[<< /key [2\n"), byte(128), 1, 0, 12)
 	bosStart := len(source)
 	source = append(source, bosParserObject(99, 0, 0, false)...)
-	source = append(source, []byte("\\n]>>]")...)
+	source = append(source, []byte("\n]>>]")...)
 
 	program, err := ParseSource(source)
 	if program != nil {
