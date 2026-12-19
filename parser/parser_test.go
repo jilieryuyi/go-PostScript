@@ -20100,3 +20100,86 @@ func TestNewPreservesSameStartCapacityViewsAcrossTokenRootOrders(t *testing.T) {
 		})
 	}
 }
+
+
+// FuzzParserDelimiterStreamsKeepCachedOutcome generates malformed and valid
+// composite token streams and verifies Parse is panic-free and idempotent.
+func FuzzParserDelimiterStreamsKeepCachedOutcome(f *testing.F) {
+	for _, seed := range [][]byte{
+		{0, 6, 1},
+		{2, 7, 3},
+		{4, 7, 6, 5},
+		{0, 2, 6, 3, 1},
+		{0, 3, 12},
+		{4, 0, 5, 1, 12},
+		{6, 7, 8, 9},
+		{11, 6, 12, 7},
+		{12, 6},
+		{0, 4, 2, 6, 1, 5, 3},
+	} {
+		f.Add(seed)
+	}
+
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 64 {
+			input = input[:64]
+		}
+		kinds := []lexer.Kind{
+			lexer.ArrayStart,
+			lexer.ArrayEnd,
+			lexer.ProcedureStart,
+			lexer.ProcedureEnd,
+			lexer.DictionaryStart,
+			lexer.DictionaryEnd,
+			lexer.Integer,
+			lexer.Name,
+			lexer.Boolean,
+			lexer.String,
+			lexer.Illegal,
+			lexer.Kind(255),
+			lexer.EOF,
+			lexer.LiteralName,
+		}
+		tokens := make([]lexer.Token, 0, len(input)+1)
+		for i, value := range input {
+			kind := kinds[int(value)%len(kinds)]
+			token := lexer.Token{
+				Kind:  kind,
+				Start: lexer.Position{Offset: i, Line: 1, Column: i + 1},
+				End:   lexer.Position{Offset: i + 1, Line: 1, Column: i + 2},
+			}
+			switch kind {
+			case lexer.Integer:
+				token.Value = int64(value)
+				token.Text = fmt.Sprint(value)
+			case lexer.Name, lexer.LiteralName:
+				token.Value = fmt.Sprintf("name-%d", value)
+				token.Text = fmt.Sprintf("name-%d", value)
+			case lexer.Boolean:
+				token.Value = value%2 == 0
+				token.Text = fmt.Sprint(token.Value)
+			case lexer.String:
+				token.Value = []byte{value}
+			}
+			tokens = append(tokens, token)
+		}
+		if len(input) == 0 || input[len(input)-1]&1 == 0 {
+			position := lexer.Position{Offset: len(input), Line: 1, Column: len(input) + 1}
+			tokens = append(tokens, lexer.Token{Kind: lexer.EOF, Start: position, End: position})
+		}
+
+		p := New(tokens)
+		firstProgram, firstErr := p.Parse()
+		firstPosition := p.pos
+		secondProgram, secondErr := p.Parse()
+		if firstProgram != secondProgram {
+			t.Fatal("repeated Parse calls returned different Program pointers")
+		}
+		if firstErr != secondErr {
+			t.Fatal("repeated Parse calls returned different cached errors")
+		}
+		if p.pos != firstPosition {
+			t.Fatalf("repeated Parse changed cursor from %d to %d", firstPosition, p.pos)
+		}
+	})
+}
