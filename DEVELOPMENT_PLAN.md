@@ -1593,3 +1593,17 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Plan: `docs/plans/2026-12-19-homogeneous-number-array-payload-fuzz-increment-699.md`.
 
 - Increment 699 CI review: Go CI run `50448970552` (#2516) and Runner Diagnostic run `50448970503` (#2130) failed with empty job step arrays; cause unconfirmed, no test pass claimed, CI does not block next increment.
+
+
+### 2026-12-19 — Increment 700: BOS declared-root and referenced-tail isolation
+- [x] Archived the incremental plan before implementation.
+- [x] Added bounded `FuzzParseBOSDeclaredRootReferencedTailIsolation` to existing `parser/parser_test.go`.
+- [x] Fuzzes valid declared array roots referencing tail integer records while a later reserved record remains unreachable and ignored.
+- [x] Checks materialized array shape, declared-root count, child order/value/kind, and BOS source spans.
+- [x] Fuzzes out-of-range offsets, overlong ranges, negative offsets, and negative lengths; checks error message/position, zero Node, and cursor preservation.
+- [x] No production code changes and no additional test file.
+- [ ] gofmt, `go test ./parser`, `go test ./...`, active fuzzing, race, vet, and coverage remain unexecuted; no pass is claimed.
+- CI: Go CI `50449149783` (#2517) and Runner Diagnostic `50449149826` (#2131) failed with empty job step arrays; cause unknown, no test result inferred.
+- Test commit: `863dc8f00420375aed1951843bafb8b1a6eb3c13`.
+- Follow-up boundary/assertion corrections: `8a801faf23b759188f0796e2e1f4a6314e57aba2`, `40f267cc83ac082e0dc43c83a32c1c8faa7c41f5`.
+- Plan: `docs/plans/2026-12-19-bos-declared-root-tail-isolation-increment-700.md`.
