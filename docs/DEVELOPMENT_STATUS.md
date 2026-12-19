@@ -7757,3 +7757,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Lexer/Parser 100% coverage gate failed.
 - [ ] Race detector is still running; fuzz and Vet steps are pending.
 - The run is against code commit `a9f25dc`; later documentation-only commits do not change the tested source. Do not report this CI as green.
+
+
+## 2026-12-19 — Increments 946–947
+
+- [x] Increment 946: corrected VM Vet uint64/int comparison and Parser composite-depth fuzz test out-of-range access. Commits `407af6f`, `3111483`.
+- [x] Increment 947: normalized EOF spans in four Parser fuzz token factories so intended malformed-token/BOS paths are reached. Commit `155f39d`.
+- [ ] CI #2888 in progress; #2889 queued for latest Parser fixture changes.
+- [ ] Earlier CI #2886 failed: Lexer/Parser coverage gate remains below 100%; many BOS fixture/source-span and graph expectation cases remain unresolved. Do not mark CI green.
