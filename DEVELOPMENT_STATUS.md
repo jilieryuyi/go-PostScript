@@ -2789,3 +2789,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Runtime gofmt and test execution remain unverified; no pass claimed.
 - CI/runner failures do not block the next development increment.
 - Status: implementation complete; runtime validation pending.
+
+## 2026-12-19 — Increment 867: preflight complete BOS sequence before Resolver callbacks
+- [x] Plan archived and marked complete: `docs/plans/2026-12-19-parser-bos-sequence-preflight-before-resolver-increment-867.md`.
+- [x] Parser performs a callback-free validation pass across all top-level BOS objects and nested references before invoking any Resolver.
+- [x] Existing Parser test function extended to prove that a malformed later Type 6 record prevents callback execution for an earlier valid Type 3 name.
+- [x] Test remains in `parser/parser_test.go`; no additional test file.
+- [ ] Runtime formatting and tests remain unverified; no passing result or coverage claim.
+- CI/runner failures do not block the next increment.
+- Status: implementation complete; runtime validation pending.
