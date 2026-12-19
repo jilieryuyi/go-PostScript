@@ -238,3 +238,11 @@
 - No production code changed; all tests remain grouped in `parser/parser_test.go`.
 - Commit: `87f93554017991dd9c496a7144fc730ed0ada7b7`.
 - Verification: pending fresh CI; historical diagnostics are not treated as current pass/fail evidence.
+
+
+## 2026-12-20 — Increment 1072: Parser sibling-cycle failure fixture reachability
+- The old fixture rooted a two-record cycle at both root children; the malformed integer was unreachable, so the expected expansion error was not guaranteed.
+- Rewired the first sibling to form a two-node cycle (1 -> 3 -> 1) and the second sibling to reach the malformed integer (2 -> 4).
+- Test-only change in existing `parser/parser_test.go`; no production changes or new test files.
+- Commit: `f05858e70ff0505e97954b96ecf92f76ed4770e2`.
+- CI/test verification pending.
