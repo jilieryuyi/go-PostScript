@@ -3766,3 +3766,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Inspect CI: CI for test commit `f51f6596884b0f02f5a4f05c5b091fe242e3e23c`: Go CI #3090 (`50513231058`) is pending; Runner Diagnostic #2704 (`50513230849`) is queued. Combined status has no entries. Previous Go CI #3089 had zero jobs. No executable test output is available; no pass is claimed.
 - Plan: `docs/plans/2026-12-20-parser-retry-recovery-increment-1024.md`.
 - Test commit: `f51f6596884b0f02f5a4f05c5b091fe242e3e23c`.
+
+### 2026-12-20 — Increment 1025: Retry diagnostics after non-zero rollback
+- [x] Archive the incremental plan before implementation: `docs/plans/2026-12-20-parser-nonzero-rollback-retry-increment-1025.md`.
+- [x] Extend `TestParseCompositeFailureAllowsExplicitCallerSkipAndRecovery` across Array, Procedure, and Dictionary outer composites.
+- [x] Assert first and retried nested failures report the absolute position of the offending closer while cursor rolls back to the non-zero outer opener position.
+- [x] Assert retry returns no partial node and preserves cursor, depth, and current opener before caller-directed skip and successful recovery.
+- [x] Keep tests grouped in `parser/parser_test.go`; no new test file or production change.
+- [ ] Execute gofmt and focused/full tests; no local Go execution output is available through the current GitHub editing connection.
+- [ ] Inspect CI for the test commit; initial workflow lookup returned no runs and combined status had no entries. No executable test output is available; no pass is claimed.
+- Plan: `docs/plans/2026-12-20-parser-nonzero-rollback-retry-increment-1025.md`.
+- Test commit: `c758bba6be7e21838246919c74c89f0d5b0ab8f6`.
