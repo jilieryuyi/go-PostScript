@@ -954,3 +954,9 @@ undefinedundefinedundefined
 - Rechecked current Actions state: Go CI `50542294870` is pending with zero jobs; Runner Diagnostic `50542294853` is queued with no started steps.
 - No newer run for the latest documentation HEAD, no runner logs, and no coverage artifacts are available.
 - The next Lexer/Parser test changes remain gated on actual `go tool cover -func` output or a concrete failing test. No coverage percentage or passing result is claimed.
+
+
+## Increment 1161 — recovery path
+- Added `docs/CI_RECOVERY.md` documenting how an authorized operator can manually dispatch Go CI, Runner Diagnostic, or the focused Parser and Lexer Coverage workflow on `main`.
+- The focused workflow uploads `lexer.cover` and `parser.cover`; use `go tool cover -func` output to select follow-up tests.
+- No coverage result is available yet. Keep both 100.0% statement-coverage gates unchanged.
