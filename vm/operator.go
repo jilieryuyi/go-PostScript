@@ -1792,6 +1792,20 @@ func parseNumericText(value object.Object, operator string) (float64, error) {
 	return parsed, nil
 }
 
+// parseDecimalInteger truncates a decimal string toward zero without first
+// rounding it through float64, preserving values near the int64 boundaries.
+func parseDecimalInteger(text string) (int64, error) {
+	rational, ok := new(big.Rat).SetString(strings.TrimSpace(text))
+	if !ok {
+		return 0, fmt.Errorf("invalid decimal integer")
+	}
+	integer := new(big.Int).Quo(rational.Num(), rational.Denom())
+	if !integer.IsInt64() {
+		return 0, fmt.Errorf("decimal integer is outside int64 range")
+	}
+	return integer.Int64(), nil
+}
+
 func operatorCvi(c *ExecutionContext) error {
 	if c == nil || c.OperandStack == nil { return fmt.Errorf("vm: cvi requires an available execution context and operand stack") }
 	value, err := c.OperandStack.Peek(0)
@@ -1817,11 +1831,10 @@ func operatorCvi(c *ExecutionContext) error {
 			result = integer
 			break
 		}
-		n, parseErr := parseNumericText(value, "cvi")
-		if parseErr != nil { return parseErr }
-		n = math.Trunc(n)
-		if n < -9223372036854775808.0 || n >= 9223372036854775808.0 { return fmt.Errorf("vm: cvi string value is outside int64 range") }
-		result = int64(n)
+		result, err = parseDecimalInteger(trimmed)
+		if err != nil {
+			return fmt.Errorf("vm: cvi cannot convert string %q to int64: %w", text, err)
+		}
 	default:
 		return fmt.Errorf("vm: cvi requires an integer, real, or numeric string")
 	}
