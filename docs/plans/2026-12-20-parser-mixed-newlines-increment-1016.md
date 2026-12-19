@@ -17,11 +17,11 @@ Validate Parser acceptance and AST source spans against Lexer-produced positions
 ## Checklist
 - [x] Inspect Lexer newline advancement and Parser coordinate-delta rules.
 - [x] Archive plan before implementation.
-- [ ] Add mixed-newline Lexer-to-Parser integration cases in `parser/parser_test.go`.
-- [ ] Add negative cross-line delta validation cases.
-- [ ] Apply minimal production correction only if tests expose a defect.
+- [x] Add mixed-newline Lexer-to-Parser integration coverage in `parser/parser_test.go`, asserting exact token and AST spans across repeated LF, lone CR, and CRLF sequences.
+- [x] Add negative cases rejecting token and inter-token coordinate jumps whose line delta exceeds the available byte-offset delta.
+- [x] No production correction: the existing offset-versus-line-delta guard rejects impossible cross-line movements.
 - [ ] Run gofmt, focused/full tests, race, fuzz, Vet, and coverage where execution is available; do not claim unavailable checks.
-- [ ] Inspect current CI workflow runs and job/log state.
+- [x] Inspect CI for test commit `76b8aa8a02a4dfd49ecaa78c60b0d46a87abbcae`: no workflow runs and no combined-status entries were returned.
 - [ ] Update development plan, status, log, and this plan with exact outcomes.
 
 ## Guardrails
