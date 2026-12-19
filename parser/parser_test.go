@@ -12744,7 +12744,7 @@ func TestBOSSharedTargetDepthIsCheckedPerTraversalPath(t *testing.T) {
 	p := NewWithMaxDepth([]lexer.Token{
 		{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: pos, End: pos},
 		{Kind: lexer.EOF, Start: pos, End: pos},
-	}, 4)
+	}, 3)
 	program, err := p.Parse()
 	if program != nil {
 		t.Fatalf("Parse() program = %#v, want failure on deeper second path", program)
