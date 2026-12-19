@@ -3590,3 +3590,10 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Kept lexer tests consolidated in `lexer/lexer_test.go`; no extra test file created.
 - [ ] Focused and full Go tests pending CI execution; no pass is claimed yet.
 - CI runner: latest Go CI #3050 was pending without jobs when checked; last completed Go CI #3046 failed and supplied the ASCII85 diagnostics.
+
+
+## Increment 995 — ASCII85 zero-shorthand fixture
+- [x] Corrected the malformed-input fixture: repeated `z` markers are valid independent zero tuples.
+- [x] Added a positive case asserting `<~zz~>` decodes to eight zero bytes.
+- [x] Kept tests consolidated in `lexer/lexer_test.go`.
+- [ ] CI verification pending; no test pass claimed.
