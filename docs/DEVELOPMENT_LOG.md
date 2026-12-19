@@ -7371,3 +7371,8 @@ Increment 948 fixed three reverse-offset fixture loops that appended inner-to-ou
 ## 2026-12-19 — Increment 950
 
 Corrected gofmt indentation in the four Parser fuzz helpers, fixed missing End positions in the malformed-atom test's synthetic prefix/target tokens, and fixed the second VM uint64/int comparison reported by Vet. CI #2892 is running and #2893 is queued. CI #2505 still reports additional Lexer behavior/expectation failures (comment form-feed handling, escape/name decoding, binary numeric representations, binary record validation, ASCII85, and coverage), plus Parser BOS fixtures. These are tracked separately.
+
+
+## 2026-12-19 — Increment 951
+
+Removed the now-unused `asciiEnd` local from the consecutive BOS/ASCII mixed-roots fuzz test after correcting the AST source-span expectation to the opening delimiter token. CI #2507 had stopped reporting the previous BOS fixture failures but still failed on this unused local and numerous Lexer tests. New code commit: `d1701e2`.
