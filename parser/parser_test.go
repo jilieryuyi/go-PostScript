@@ -34580,3 +34580,93 @@ func TestParsePreservesFormFeedCommentsInsideDictionaryAndProcedure(t *testing.T
 		})
 	}
 }
+
+
+// TestParsePreservesFormFeedCommentsAcrossMixedCompositeNesting verifies a
+// Form Feed comment boundary in a Procedure nested in a Dictionary in an Array.
+func TestParsePreservesFormFeedCommentsAcrossMixedCompositeNesting(t *testing.T) {
+	source := "[<< /proc {1% comment\\f2} >>] 3"
+	tokens, err := lexer.New([]byte(source)).All()
+	if err != nil {
+		t.Fatalf("Lexer.All() error = %v", err)
+	}
+
+	wantKinds := []lexer.Kind{
+		lexer.ArrayStart, lexer.DictionaryStart, lexer.LiteralName,
+		lexer.ProcedureStart, lexer.Integer, lexer.Integer,
+		lexer.ProcedureEnd, lexer.DictionaryEnd, lexer.ArrayEnd,
+		lexer.Integer, lexer.EOF,
+	}
+	wantTexts := []string{"[", "<<", "/proc", "{", "1", "2", "}", ">>", "]", "3", ""}
+	if len(tokens) != len(wantKinds) {
+		t.Fatalf("token count = %d, want %d: %#v", len(tokens), len(wantKinds), tokens)
+	}
+
+	// Every non-EOF token spelling occurs in source order. Derive expected
+	// byte spans from those exact spellings, including the one-byte Form Feed.
+	searchFrom := 0
+	for i, token := range tokens {
+		if token.Kind != wantKinds[i] || token.Text != wantTexts[i] {
+			t.Errorf("token %d = (%s, %q), want (%s, %q)",
+				i, token.Kind, token.Text, wantKinds[i], wantTexts[i])
+		}
+		if token.Kind == lexer.EOF {
+			want := lexer.Position{Offset: len(source), Line: 1, Column: len(source) + 1}
+			if token.Start != want || token.End != want {
+				t.Errorf("EOF span = %+v..%+v, want %+v", token.Start, token.End, want)
+			}
+			continue
+		}
+		relative := strings.Index(source[searchFrom:], wantTexts[i])
+		if relative < 0 {
+			t.Fatalf("token %d spelling %q not found after byte offset %d", i, wantTexts[i], searchFrom)
+		}
+		offset := searchFrom + relative
+		searchFrom = offset + len(wantTexts[i])
+		wantStart := lexer.Position{Offset: offset, Line: 1, Column: offset + 1}
+		wantEnd := lexer.Position{Offset: searchFrom, Line: 1, Column: searchFrom + 1}
+		if token.Start != wantStart || token.End != wantEnd {
+			t.Errorf("token %d span = %+v..%+v, want %+v..%+v",
+				i, token.Start, token.End, wantStart, wantEnd)
+		}
+	}
+
+	program, err := New(tokens).Parse()
+	if err != nil {
+		t.Fatalf("Parser rejected mixed nested composites: %v", err)
+	}
+	if program == nil || len(program.Nodes) != 2 {
+		t.Fatalf("program = %#v, want nested Array and trailing integer roots", program)
+	}
+
+	array := program.Nodes[0]
+	if array.Kind != ArrayNode || array.Executable || array.Token != tokens[0] || len(array.Children) != 1 {
+		t.Fatalf("Array root = %#v, want literal Array with one Dictionary child", array)
+	}
+	dict := array.Children[0]
+	if dict.Kind != DictionaryNode || dict.Executable || dict.Token != tokens[1] || len(dict.Children) != 2 {
+		t.Fatalf("Array child = %#v, want literal Dictionary with name/procedure children", dict)
+	}
+	if dict.Children[0].Kind != AtomNode || dict.Children[0].Token != tokens[2] ||
+		dict.Children[0].Token.Value != "proc" {
+		t.Errorf("Dictionary key = %#v, want literal name /proc", dict.Children[0])
+	}
+	procedure := dict.Children[1]
+	if procedure.Kind != ProcedureNode || !procedure.Executable ||
+		procedure.Token != tokens[3] || len(procedure.Children) != 2 {
+		t.Fatalf("Dictionary value = %#v, want executable Procedure with two operands", procedure)
+	}
+	for i, value := range []int64{1, 2} {
+		child := procedure.Children[i]
+		if child.Kind != AtomNode || child.Token.Kind != lexer.Integer ||
+			child.Token.Value != value || child.Token != tokens[4+i] {
+			t.Errorf("Procedure operand %d = %#v, want integer %d from token %d",
+				i, child, value, 4+i)
+		}
+	}
+	trailing := program.Nodes[1]
+	if trailing.Kind != AtomNode || trailing.Token.Kind != lexer.Integer ||
+		trailing.Token.Value != int64(3) || trailing.Token != tokens[9] {
+		t.Errorf("trailing root = %#v, want integer 3 from token 9", trailing)
+	}
+}
