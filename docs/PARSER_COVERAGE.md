@@ -574,3 +574,11 @@ undefinedundefinedundefined
 - Exercises the deepest allowed BOS depth and the first rejected depth.
 - Verifies successful consumption, exact overflow position, outermost rollback, nil partial Program, depth restoration, and cached error stability.
 - Runtime execution and coverage measurement remain pending; no coverage percentage or passing test result is claimed.
+
+
+### Increment 776 — Sequential composite depth recovery
+
+- Added `FuzzParserSequentialCompositeDepthRecovery` to `parser/parser_test.go`.
+- Covers multiple successful top-level composite siblings before a later over-depth sibling, with mixed Array, Procedure, and Dictionary nesting.
+- Verifies successful-prefix consumption, rollback only to the failing sibling opener, exact overflow location, no partial Program, depth restoration, cached error identity, and isolation of a fresh Parser instance.
+- Runtime execution and coverage measurement remain pending; no coverage percentage or passing test result is claimed.
