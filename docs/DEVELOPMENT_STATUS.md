@@ -8328,3 +8328,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Confirmed the new Parser regression commit triggered Go CI #3010 (Run `50502548361`) and Runner Diagnostic #2624 (Run `50502548346`).
 - [ ] Both jobs remain queued with no step summaries/logs at last inspection; test and formatting validation remain pending.
 - [ ] Earlier Runner Diagnostic #2620 remains queued; Go CI #3006 was cancelled.
+
+
+### Increment 980 follow-up — Parser preflight boundary corrections
+
+- [x] Corrected tokens-after-EOF failure cursor to zero under preflight.
+- [x] Corrected unknown-token diagnostic expectation to `unknown token kind N`.
+- [x] Made empty-array offset boundary references reachable from the declared BOS root so the test exercises the intended branch.
+- [x] Corrected shared-subgraph depth fixture configuration (fail at depth 5, pass at depth 6).
+- [x] Corrected synthetic EOF span to zero width in the top-level atomic-root test.
+- [ ] Fresh CI #3011 / Runner Diagnostic #2625 pending.
+- Important CI interpretation: coverage collection steps are `continue-on-error`; a successful step only means a coverage profile was generated. It does not prove package tests passed. Full test suite remains pending.
