@@ -7146,3 +7146,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Audited Parser token-span preflight, synthetic positions, EOF framing, monotonic coordinates, and diagnostic propagation.
 - [x] Existing consolidated Lexer/Parser tests cover the reviewed boundaries; no concrete defect justified a speculative patch.
 - [ ] Run full CI and use measured coverage data when hosted runners become available.
+
+
+### 2026-12-20 — Increment 1209: Parser recovery audit and queued-runner follow-up
+- [x] Archive `docs/plans/2026-12-20-parser-recovery-runner-queue-increment-1209.md`.
+- [x] Refresh `main` HEAD: `1ae9942549f8af5a5453fc5a63e0a5c8482450f7`; latest commit remains documentation-only.
+- [x] Recheck Go CI #3301 (`50551556109`): the `test` job (`155983250807`) is Queued, with no started steps, logs, or artifacts.
+- [x] Audit Parser's complete-stream preflight, resolver side-effect barrier, BOS root traversal, and cached Parse success/failure behavior against the existing consolidated `parser/parser_test.go`.
+- [x] Confirm no concrete new parser defect from this bounded static audit; avoid speculative code/test changes without executable evidence.
+- [x] Preserve one consolidated test file per Lexer/Parser/VM module; no test files added.
+- [ ] Obtain actual runner execution and inspect gofmt, full tests, 100.0% Lexer/Parser coverage, race, fuzz, and vet outputs.
+- [ ] Resume implementation against reproducible failures or actual uncovered statements; CI queue delay does not block planning or independent development.
+- Status: audit and plan archive complete; CI is queued but has not started. No test-pass or coverage claim.
