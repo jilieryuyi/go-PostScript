@@ -4119,3 +4119,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Rewired the fixture so the first sibling follows 1 -> 3 -> 1 (two-node cycle), while the second sibling follows 2 -> 4 and reaches the malformed integer record.
 - [ ] Keep the test in existing `parser/parser_test.go`; no new test file.
 - [ ] Fresh CI verification pending.
+
+
+### 2026-12-20 — Increment 1073: Parser CI and coverage revalidation
+- [x] Inspect current `main` head and latest CI / Runner Diagnostic run states.
+- [x] Confirm Go CI run 3172 is pending with no allocated jobs and Runner Diagnostic run 2786 is queued without logs.
+- [x] Review increment 1072's corrected sibling-cycle graph and path cleanup; retain coverage in existing `parser/parser_test.go`.
+- [x] Archive `docs/plans/2026-12-20-parser-ci-coverage-revalidation-increment-1073.md`.
+- [ ] Keep increment 1072's test verification pending until a runner executes.
+- [ ] Inspect fresh CI job logs and fix actual failures in consolidated module test files.
+- [ ] Re-check Parser coverage, especially the previously uncovered ResolverPanicError nil-receiver branch.
+- [ ] Record focused/full tests, race, vet, fuzz smoke tests, coverage, and CI results only when observed.
