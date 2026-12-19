@@ -5601,3 +5601,13 @@
 - Plan: `docs/plans/2026-12-19-lexer-homogeneous-array-count-boundaries-increment-617.md`.
 - Test commit: `1cc7d59cb71198322a9fd104e7616ae389b1a802`.
 - [x] CI runs `50436774064` (Go CI) and `50436774028` (Runner Diagnostic) were queued at the time of inspection; both jobs remained queued. No completion or test-pass claim is made.
+
+## 2026-12-19 — Lexer homogeneous-array truncation diagnostics and recovery increment 618
+- [x] Added `TestLexHomogeneousArrayTruncationErrorPositionAndNextRecovery` to existing `lexer/lexer_test.go`.
+- [x] Covered truncated representation/count header, complete header with no payload, and partial 32-bit/16-bit element payloads.
+- [x] Verified errors are `*LexError` at the token start; a subsequent `Next` returns the remaining ASCII integer 42 at the expected offset, followed by stable EOF.
+- [x] No production changes and no additional test files.
+- [ ] Local gofmt and Go tests were not executed through this GitHub connection; no test pass is claimed.
+- [ ] CI outcome pending.
+- Plan: `docs/plans/2026-12-19-lexer-homogeneous-array-error-recovery-increment-618.md`.
+- Test commit: `c740cfd78110d6bc25ce6c2d47adcede2b9d2b7c`.
