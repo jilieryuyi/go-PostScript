@@ -5584,3 +5584,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Inspect formatting and full test outcomes when those CI steps complete.
 - [ ] Inspect Lexer/Parser coverage and enforce 100.0%; inspect race, three fuzz targets, and vet.
 - Status: static audit complete; CI runner active but validation steps have not yet completed. No test-pass claim.
+
+
+### 2026-12-20 — Increment 1211: CI #3301 compile and formatting remediation
+- [x] Archive `docs/plans/2026-12-20-ci-compile-format-remediation-increment-1211.md`.
+- [x] Inspect CI #3301 logs and coverage artifact.
+- [x] Confirm Lexer coverage 100.0%; Parser profile was header-only due compile failure, so 0.0% is a blocked measurement rather than meaningful source coverage.
+- [x] Fix five illegal slice comparisons in `parser/parser_test.go` with cycle-safe `reflect.DeepEqual`.
+- [x] Normalize formatting in the existing Lexer, Parser, and VM module test files.
+- [x] Commit fixes directly to `main`.
+- [ ] Verify fresh CI #3304 and classify remaining test failures.
+- [ ] Repair any reproducible runtime or coverage defects without weakening tests.
+- Status: remediation committed; CI #3304 pending.
