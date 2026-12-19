@@ -24,3 +24,6 @@
 - Verifies shared Program/error identity, AST/error details, nil partial result on failure, and stable post-concurrency cache reads.
 - Test implementation commits: `7738d677e63f598d5439f2541a31a7b9b19417bb`, `fe63dbcff47e3e4655e1697d814ba37ad10694ff`.
 - Local gofmt, focused/full Go tests, race tests, fuzzing, and coverage have not been executed; no pass is claimed.
+
+- GitHub Actions: Go CI run 2468 and Runner Diagnostic run 2082 both failed for implementation commit `fe63dbcff47e3e4655e1697d814ba37ad10694ff`. Both jobs exposed `steps=null` and no job logs URL; failure cause remains unconfirmed. No CI pass is claimed.
+- Local formatting, tests, and race detection were not run; no local validation pass is claimed.
