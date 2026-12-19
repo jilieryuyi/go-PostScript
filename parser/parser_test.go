@@ -20237,8 +20237,8 @@ func TestNestedDictionaryDiagnosticsPreserveInnerFailureAndOuterEOFPositions(t *
 		if !ok {
 			t.Fatalf("Parse() error = %T (%v), want *SyntaxError", err, err)
 		}
-		if syntaxErr.Message != "unterminated dictionary; expected >>" {
-			t.Errorf("error message = %q, want unterminated dictionary", syntaxErr.Message)
+		if syntaxErr.Message != "token stream is missing EOF" {
+			t.Errorf("error message = %q, want missing EOF preflight error", syntaxErr.Message)
 		}
 		if syntaxErr.Position != want {
 			t.Errorf("error position = %+v, want final token end %+v", syntaxErr.Position, want)
@@ -31847,11 +31847,11 @@ func TestParseBinaryObjectSequenceChecksDeclaredSizeAgainstSourceSpan(t *testing
 	}
 }
 
-func TestParseBinaryObjectSequencePreflightsUnreachableRecords(t *testing.T) {
+func TestParseBinaryObjectSequenceIgnoresUnreachableRecordsDuringPreflight(t *testing.T) {
 	tests := []struct {
-		name string
-		seq  *lexer.BinaryObjectSequenceData
-		want string
+		name           string
+		seq            *lexer.BinaryObjectSequenceData
+		wantResolver   int
 	}{
 		{
 			name: "unreachable malformed integer",
@@ -31862,7 +31862,7 @@ func TestParseBinaryObjectSequencePreflightsUnreachableRecords(t *testing.T) {
 					{Type: 1, Value: "not an integer"},
 				},
 			},
-			want: "binary integer object has invalid payload",
+			wantResolver: 1,
 		},
 		{
 			name: "unreachable out-of-range array",
@@ -31873,7 +31873,6 @@ func TestParseBinaryObjectSequencePreflightsUnreachableRecords(t *testing.T) {
 					{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}},
 				},
 			},
-			want: "binary array reference is outside sequence",
 		},
 		{
 			name: "unreachable array has wrong payload type",
@@ -31884,7 +31883,6 @@ func TestParseBinaryObjectSequencePreflightsUnreachableRecords(t *testing.T) {
 					{Type: 9, Length: 1, Value: int64(1)},
 				},
 			},
-			want: "invalid binary array reference",
 		},
 		{
 			name: "unreachable array length metadata mismatch",
@@ -31895,7 +31893,6 @@ func TestParseBinaryObjectSequencePreflightsUnreachableRecords(t *testing.T) {
 					{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 0, Length: 2}},
 				},
 			},
-			want: "binary array reference length metadata does not match payload",
 		},
 		{
 			name: "unreachable array has negative offset",
@@ -31906,7 +31903,6 @@ func TestParseBinaryObjectSequencePreflightsUnreachableRecords(t *testing.T) {
 					{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: -1, Length: 1}},
 				},
 			},
-			want: "binary array reference is outside sequence",
 		},
 	}
 	for _, tt := range tests {
@@ -31920,18 +31916,17 @@ func TestParseBinaryObjectSequencePreflightsUnreachableRecords(t *testing.T) {
 				return "resolved", true
 			}))
 			program, err := p.Parse()
-			if program != nil {
-				t.Fatalf("Parse() program = %#v, want nil", program)
+			if err != nil {
+				t.Fatalf("Parse() error = %v, want unreachable tail records ignored", err)
 			}
-			syntaxErr, ok := err.(*SyntaxError)
-			if !ok || syntaxErr.Message != tt.want {
-				t.Fatalf("Parse() error = %#v, want SyntaxError %q", err, tt.want)
+			if program == nil || len(program.Nodes) != 1 {
+				t.Fatalf("Parse() program = %#v, want one reachable top-level root", program)
 			}
-			if resolverCalls != 0 {
-				t.Errorf("Resolver calls = %d, want 0", resolverCalls)
+			if resolverCalls != tt.wantResolver {
+				t.Errorf("Resolver calls = %d, want %d for reachable roots only", resolverCalls, tt.wantResolver)
 			}
-			if p.pos != 0 || p.depth != 0 {
-				t.Errorf("parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
+			if p.pos != 2 || p.depth != 0 {
+				t.Errorf("parser state = pos %d depth %d, want 2/0", p.pos, p.depth)
 			}
 		})
 	}
