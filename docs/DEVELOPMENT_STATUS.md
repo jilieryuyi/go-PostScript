@@ -7136,3 +7136,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 
 - CI outcome for increment 781 implementation commit `21fa52ae1d1b00633e2f32490fcb4a4b0e13f1ed`: Go CI failed (run `50460440514`); Runner Diagnostic failed (run `50460440629`). Both job records have `steps: null` and no logs URL. Root cause is not established; development continues independently.
+
+
+## 2026-12-19 — Increment 782: Dictionary parity and nested EOF recovery
+
+- [x] Added dictionary operand parity fuzzing and mixed nested EOF rollback fuzzing to existing `parser/parser_test.go`.
+- [x] Confirmed the parser structurally retains odd/even dictionary operands without imposing execution-level pair semantics.
+- [x] Covered EOF at variable depths across Array, Procedure, and Dictionary nesting, including innermost diagnostic and position.
+- [x] Asserted parser cursor rollback, depth restoration, nil partial output, and cached error identity.
+- [x] No production changes and no new test file.
+- [ ] Local gofmt, focused fuzz, package/full tests, race, and vet not executed; no pass claimed.
+- [ ] CI for implementation commit pending.
+- Plan: `docs/plans/2026-12-19-parser-dictionary-parity-nested-eof-increment-782.md`.
