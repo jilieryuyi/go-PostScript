@@ -21,7 +21,7 @@ Exercise positioned zero-width non-EOF tokens as first-class source spans. Confi
 - [x] No production correction: code inspection shows zero-width positioned tokens participate in monotonic offset/coordinate validation and preserve the previous end position; both valid and invalid paths are covered.
 - [ ] Run gofmt, focused/full tests, race, fuzz, Vet, and coverage where execution is available; do not claim unavailable checks.
 - [x] Inspect CI: no workflow run returned for test commit `5d674d9a27979c8c6a8aab295df51c10d82acbe8`; Go CI #3069 (`50510647193`) remains pending with zero jobs; Runner Diagnostic #2683 (`50510647179`) remains queued without logs/steps.
-- [ ] Update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md` with exact commits and outcomes.
+- [x] Update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md` with exact commits and outcomes.
 
 ## Guardrails
 - Keep Parser tests grouped in `parser/parser_test.go`.
