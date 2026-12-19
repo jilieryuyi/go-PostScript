@@ -6979,3 +6979,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Kept tests consolidated; no production change and no new test file.
 - Test commits: f37e0ae8cdfd50a2c0069b68f36c31cf1f7adef6, 1f61e729924eb2c841600f7b60f0f62aeb2c9bf7.
 - [ ] CI validation pending; latest Go CI #3149 and Runner Diagnostic #2763 have not provided runnable logs. No test/coverage pass is claimed.
+
+
+## 2026-12-20 — Increment 1055: cross-token BOS envelope preflight
+
+- [x] Archived plan before implementation: docs/plans/2026-12-20-parser-cross-token-bos-preflight-increment-1055.md.
+- [x] Added TestParseLaterBOSMetadataFailurePreventsEarlierResolverSideEffects to parser/parser_test.go. The first BOS contains a valid encoded system name; the later BOS has a declared-size/source-span mismatch. Assertions cover the later token's SyntaxError position, zero Resolver calls, unchanged parser cursor/depth, and cached failure.
+- [x] No production changes and no new test file.
+- Test commit: c6955bf4ebf1da1f81dc912fd7c3c58b3818f995.
+- [ ] CI validation pending: Go CI #3151 has no allocated jobs; Runner Diagnostic #2765 remains queued without steps/logs. No test/coverage pass is claimed.
