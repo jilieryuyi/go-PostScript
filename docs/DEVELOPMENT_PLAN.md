@@ -6214,3 +6214,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no passing-test or coverage claim is made.
 - [x] Go CI #2824 and Runner Diagnostic #2438 failed; both jobs returned `steps=null` and `logs_url=null`; root cause unknown. Development continued.
 - Test commit: `227f0da4a995312c12dd4bc47a0585b3ee8941cc`.
+
+
+### Increment 931 — valid roots followed by extra top-level closers
+
+- [x] Archived `docs/plans/2026-12-19-parser-valid-roots-followed-by-extra-closers-increment-931.md` before implementation.
+- [x] Added `TestParseValidRootsThenExtraTopLevelClosersPreserveFailureBoundary` to existing `parser/parser_test.go`.
+- [x] Covered extra ArrayEnd after a valid Array root, extra ProcedureEnd after a valid Procedure root, and extra DictionaryEnd after a valid Dictionary root, each following earlier valid roots.
+- [x] Asserted exact diagnostic/position, offending token remains current and unconsumed, parser depth is zero, no partial Program is returned, and cached error/state remain stable.
+- [x] No production-code change and no additional test file.
+- [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no passing-test or coverage claim is made.
+- [ ] CI status not yet checked.
+- Test commit: `be0b43f2cd0132a59f6061d4d27ee4c10e9048a8`.
