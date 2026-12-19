@@ -505,7 +505,11 @@ func cloneTokenValueWithSeen(value any, sequences map[*lexer.BinaryObjectSequenc
 }
 
 // Parse parses all top-level objects and rejects unmatched or incomplete
-// composite delimiters.
+// composite delimiters. Parsing is single-flight: the first call performs the
+// parse, and concurrent or later calls receive the same cached Program pointer
+// and error. Callers sharing a Parser must treat the returned Program as
+// read-only. Resolver callbacks run at most once per Parse attempt; a resolver
+// panic is converted to ResolverPanicError and cached like any other failure.
 func (p *Parser) Parse() (*Program, error) {
 	if p == nil {
 		return nil, &SyntaxError{Message: "nil parser"}

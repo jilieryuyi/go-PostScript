@@ -1507,3 +1507,11 @@
 - Inspected auxiliary Runner Diagnostic history. An ubuntu-slim run allocated a runner, checked out source, installed Go, and reached the complete test suite. An older run failed Parser/Lexer compilation and numerous Object behavior assertions at source SHA `72c8486187bcfb2f553dbe0155056ee43deb9b6f`.
 - Those failures are stale-source evidence and were not copied as fixes to current main. The current canonical job has not run, so current source is not yet validated.
 - Test layout remains consolidated by module; no new test files. No speculative source changes made.
+
+
+## 2026-12-20 — Increment 1220: Parser Parse API contract
+
+- Reviewed Parser public entry points, token preflight, resolver execution, composite rollback, BOS expansion, and existing concurrency/resolver tests.
+- Clarified the exported Parse contract: one single-flight parse, cached Program pointer and error, read-only sharing expectation, and resolver callback/panic caching behavior.
+- Existing Parser tests already cover these semantics; no new test files or speculative parser algorithm changes were introduced.
+- Canonical Go CI #3324 remains queued; current-source gofmt, full tests, coverage, race, fuzz, and vet are still unverified.

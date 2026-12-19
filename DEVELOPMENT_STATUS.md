@@ -5963,3 +5963,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Test files remain consolidated by module; no new files.
 - [ ] Current-main full tests, gofmt, 100.0% Lexer/Parser coverage, race, fuzz, and vet remain unverified.
 - Status: historical evidence classified; current CI remains queued.
+
+
+## Increment 1220 — Parser Parse API contract
+- [x] Public Parser API and existing memoization/concurrency tests reviewed.
+- [x] Parse documentation now states single-flight execution, cached Program pointer/error, read-only sharing expectation, and resolver callback/panic semantics.
+- [x] Test organization unchanged; no new test files.
+- [ ] Current-main test, gofmt, coverage, race, fuzz, and vet results remain pending.
+- Status: documentation improvement committed; no test pass claimed.
