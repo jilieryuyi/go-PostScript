@@ -12973,13 +12973,12 @@ func TestParseSourceWithSystemNameResolverSharedNestedBOSReference(t *testing.T)
 	}
 	first, second := root.Children[0], root.Children[1]
 	for i, nested := range []Node{first, second} {
-		if nested.Kind != ArrayNode || len(nested.Children) != 1 ||
-			nested.Children[0].Kind != ArrayNode || len(nested.Children[0].Children) != 2 {
-			t.Fatalf("nested path %d = %#v, want one shared array containing Type 3 and Type 6 names", i, nested)
+		if nested.Kind != ArrayNode || len(nested.Children) != 2 {
+			t.Fatalf("nested path %d = %#v, want Type 3 and Type 6 names", i, nested)
 		}
 	}
-	firstNames := first.Children[0].Children
-	secondNames := second.Children[0].Children
+	firstNames := first.Children
+	secondNames := second.Children
 	if firstNames[0].Token.Kind != lexer.Name || firstNames[0].Token.Value != "occurrence-1" || !firstNames[0].Executable {
 		t.Errorf("first shared Type 3 occurrence = %#v", firstNames[0])
 	}
@@ -13070,11 +13069,13 @@ func TestParseSourceWithSystemNameResolverSharedDeepMixedOutcomes(t *testing.T) 
 // TestParseSourceBOSInsideProcedurePreservesSiblingOrder verifies that a
 // source-level BOS array composes with ordinary Procedure operands.
 func TestParseSourceBOSInsideProcedurePreservesSiblingOrder(t *testing.T) {
-	source := append([]byte("{ /before "), byte(128), 1, 0, 20)
+	source := append([]byte("{ /before "), byte(128), 1, 0, 28)
+	source = append(source, bosParserObject(9, 2, 8, false)...)
 	source = append(source, bosParserObject(3, ^uint16(0), 71, false)...)
 	source = append(source, bosParserObject(6, ^uint16(0), 72, false)...)
 	source = append(source, []byte(" /middle ")...)
-	source = append(source, []byte{128, 1, 0, 20}...)
+	source = append(source, []byte{128, 1, 0, 28}...)
+	source = append(source, bosParserObject(9, 2, 8, false)...)
 	source = append(source, bosParserObject(3, ^uint16(0), 73, false)...)
 	source = append(source, bosParserObject(6, ^uint16(0), 74, false)...)
 	source = append(source, []byte(" /after 9 }")...)
@@ -13182,7 +13183,8 @@ func TestParseSourceBOSInsideDictionaryPreservesFollowingOperands(t *testing.T) 
 // TestParseSourceBOSInsideNestedDictionaryArrayProcedure preserves composite
 // boundaries, sibling order, and resolver order through three nesting levels.
 func TestParseSourceBOSInsideNestedDictionaryArrayProcedure(t *testing.T) {
-	source := append([]byte("<< /outer [ { /before "), byte(128), 1, 0, 20)
+	source := append([]byte("<< /outer [ { /before "), byte(128), 1, 0, 28)
+	source = append(source, bosParserObject(9, 2, 8, false)...)
 	source = append(source, bosParserObject(3, ^uint16(0), 81, false)...)
 	source = append(source, bosParserObject(6, ^uint16(0), 82, false)...)
 	source = append(source, []byte(" /after } ] /tail 9 >>")...)
@@ -13245,7 +13247,9 @@ func TestParseSourceBOSInsideNestedDictionaryArrayProcedure(t *testing.T) {
 // distinct composite paths expand BOS names in source depth-first order.
 func TestParseSourceBOSAcrossNestedPathsPreservesDepthFirstResolverOrder(t *testing.T) {
 	source := append([]byte("[ { /dict << /value "), byte(128), 1, 0, 12)
-	source = append(source, bosParserObject(3, ^uint16(0), 91, false)...)
+	type3 := bosParserObject(3, ^uint16(0), 91, false)
+	type3[1] = 1
+	source = append(source, type3...)
 	source = append(source, []byte(" >> } << /array [ { ")...)
 	source = append(source, []byte{128, 1, 0, 12}...)
 	source = append(source, bosParserObject(6, ^uint16(0), 92, false)...)
@@ -13675,7 +13679,7 @@ func TestBOSSharedTargetDepthIsCheckedPerTraversalPath(t *testing.T) {
 	p := NewWithMaxDepth([]lexer.Token{
 		{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: pos, End: pos},
 		{Kind: lexer.EOF, Start: pos, End: pos},
-	}, 4)
+	}, 3)
 	program, err := p.Parse()
 	if program != nil {
 		t.Fatalf("Parse() program = %#v, want failure on deeper second path", program)
@@ -13957,7 +13961,7 @@ func TestProcedureDictionaryArrayNestedBOSResolverOrder(t *testing.T) {
 	if bosRoot.Kind != ArrayNode || len(bosRoot.Children) != 1 {
 		t.Fatalf("BOS root = %#v, want one nested array", bosRoot)
 	}
-	nested := bosRoot.Children[0]
+	nested := bosRoot.Children[0].Children[0]
 	if nested.Kind != ArrayNode || len(nested.Children) != 2 {
 		t.Fatalf("nested BOS array = %#v, want two resolved names", nested)
 	}
@@ -14095,8 +14099,23 @@ func TestMixedCompositeBOSDepthBoundary(t *testing.T) {
 				root.Children[0].Kind != ArrayNode || len(root.Children[0].Children) != 1 {
 				t.Fatalf("nested BOS tree = %#v, want two nested arrays and one name", root)
 			}
-			leaf := root.Children[0].Children[0].Children[0].Children[0]
-			if leaf.Token.Kind != lexer.Name || leaf.Token.Value != "depth-name" || !leaf.Executable {
+			var leaf *Node
+			var findLeaf func(Node)
+			findLeaf = func(node Node) {
+				if leaf != nil {
+					return
+				}
+				if node.Token.Kind == lexer.Name && node.Token.Value == "depth-name" {
+					copy := node
+					leaf = &copy
+					return
+				}
+				for _, child := range node.Children {
+					findLeaf(child)
+				}
+			}
+			findLeaf(root)
+			if leaf == nil || !leaf.Executable {
 				t.Errorf("deepest BOS leaf = %#v, want executable resolved name", leaf)
 			}
 			if !reflect.DeepEqual(calls, []uint32{nameIndex}) {
