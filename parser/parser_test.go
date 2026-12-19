@@ -39659,3 +39659,135 @@ func TestNewPreservesZeroLengthOverlappingByteViewsAcrossTokenAndBOSRoots(t *tes
 		t.Fatalf("snapshot mutation escaped into caller backing: %q", backing[2])
 	}
 }
+
+
+// TestParserResolverMutationOfCallerOverlappingNestedPayloadViewsDoesNotChangeLaterSnapshot
+// verifies that Resolver-time caller mutations cannot break overlapping nested
+// payload views shared by separate BOS roots in the immutable parser snapshot.
+func TestParserResolverMutationOfCallerOverlappingNestedPayloadViewsDoesNotChangeLaterSnapshot(t *testing.T) {
+	const resolverIndex uint32 = 1134
+	nested := &lexer.BinaryObjectSequenceData{
+		TopLevelCount: 1,
+		Objects:       []lexer.BinaryObject{{Type: 1, Value: int64(42)}},
+	}
+	backing := make([]any, 4)
+	primary := backing[0:3:4]
+	secondary := backing[2:4:4]
+	primary[0] = nested
+	primary[1] = primary
+	primary[2] = nested // overlaps secondary[0]
+	secondary[1] = primary
+
+	peer := &lexer.BinaryObjectSequenceData{
+		TopLevelCount: 1,
+		Objects:       []lexer.BinaryObject{{Type: 1, Value: secondary}},
+	}
+	first := &lexer.BinaryObjectSequenceData{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 3, Length: ^uint16(0), Executable: true,
+				Value: lexer.EncodedSystemName{Index: resolverIndex}},
+			{Type: 1, Value: primary},
+			{Type: 1, Value: secondary},
+		},
+	}
+
+	resolverCalls := 0
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		resolverCalls++
+		if index != resolverIndex {
+			t.Errorf("Resolver index = %d, want %d", index, resolverIndex)
+		}
+		nested.Objects[0].Value = int64(99)
+		for i := range backing {
+			backing[i] = nil
+		}
+		return "overlap-resolved", true
+	})
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: first},
+		{Kind: lexer.BinaryObjectSequence, Value: nested},
+		{Kind: lexer.BinaryObjectSequence, Value: peer},
+		{Kind: lexer.EOF},
+	}, resolver)
+
+	firstSnapshot, ok := p.tokens[0].Value.(*lexer.BinaryObjectSequenceData)
+	if !ok || firstSnapshot == nil {
+		t.Fatalf("first snapshot = %#v, want BOS sequence", p.tokens[0].Value)
+	}
+	nestedSnapshot, ok := p.tokens[1].Value.(*lexer.BinaryObjectSequenceData)
+	if !ok || nestedSnapshot == nil {
+		t.Fatalf("nested snapshot = %#v, want BOS sequence", p.tokens[1].Value)
+	}
+	peerSnapshot, ok := p.tokens[2].Value.(*lexer.BinaryObjectSequenceData)
+	if !ok || peerSnapshot == nil {
+		t.Fatalf("peer snapshot = %#v, want BOS sequence", p.tokens[2].Value)
+	}
+	primarySnapshot, ok := firstSnapshot.Objects[1].Value.([]any)
+	if !ok || len(primarySnapshot) != 3 || cap(primarySnapshot) != 4 {
+		t.Fatalf("primary snapshot = %#v, want len/cap 3/4", firstSnapshot.Objects[1].Value)
+	}
+	secondarySnapshot, ok := firstSnapshot.Objects[2].Value.([]any)
+	if !ok || len(secondarySnapshot) != 2 || cap(secondarySnapshot) != 2 {
+		t.Fatalf("secondary snapshot = %#v, want len/cap 2/2", firstSnapshot.Objects[2].Value)
+	}
+	peerPayload, ok := peerSnapshot.Objects[0].Value.([]any)
+	if !ok || len(peerPayload) != 2 {
+		t.Fatalf("peer payload = %#v, want shared secondary view", peerSnapshot.Objects[0].Value)
+	}
+	primaryFull := primarySnapshot[:cap(primarySnapshot)]
+	secondaryFull := secondarySnapshot[:cap(secondarySnapshot)]
+	if &primaryFull[2] != &secondarySnapshot[0] {
+		t.Fatal("overlapping nested payload views lost their shared snapshot backing")
+	}
+	if &primaryFull[0] == &backing[0] || &secondaryFull[0] == &backing[2] {
+		t.Fatal("nested payload snapshot still aliases caller-owned backing")
+	}
+	if primarySnapshot[1] != primarySnapshot {
+		t.Fatal("primary nested payload snapshot lost its self-cycle")
+	}
+	if primarySnapshot[0] != nestedSnapshot || primarySnapshot[2] != nestedSnapshot {
+		t.Fatal("overlapping views do not retain the shared nested BOS snapshot")
+	}
+	if secondarySnapshot[0] != nestedSnapshot || secondarySnapshot[1] != primarySnapshot {
+		t.Fatal("secondary view lost shared BOS or primary-wrapper identity")
+	}
+	if peerPayload[0] != nestedSnapshot || peerPayload[1] != primarySnapshot {
+		t.Fatal("peer BOS root does not share the same cloned payload graph")
+	}
+
+	program, err := p.Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	if nested.Objects[0].Value != int64(99) {
+		t.Fatalf("Resolver did not mutate caller-owned nested BOS value: %#v", nested.Objects[0].Value)
+	}
+	for i, value := range backing {
+		if value != nil {
+			t.Fatalf("Resolver did not clear caller backing[%d]: %#v", i, value)
+		}
+	}
+	if nestedSnapshot.Objects[0].Value != int64(42) {
+		t.Fatalf("Resolver mutation leaked into nested snapshot: %#v, want 42", nestedSnapshot.Objects[0].Value)
+	}
+	if program == nil || len(program.Nodes) != 3 {
+		t.Fatalf("Program = %#v, want three top-level BOS nodes", program)
+	}
+	if got := program.Nodes[0].Children[0].Token.Value; got != "overlap-resolved" {
+		t.Fatalf("resolved first BOS value = %#v, want overlap-resolved", got)
+	}
+	if got := program.Nodes[1].Children[0].Token.Value; got != int64(42) {
+		t.Fatalf("later nested BOS value = %#v, want original 42", got)
+	}
+	if resolverCalls != 1 {
+		t.Fatalf("Resolver calls = %d, want 1", resolverCalls)
+	}
+	cachedProgram, cachedErr := p.Parse()
+	if cachedErr != nil || cachedProgram != program {
+		t.Fatalf("cached Parse() = (%p, %v), want (%p, nil)", cachedProgram, cachedErr, program)
+	}
+	if resolverCalls != 1 {
+		t.Fatalf("Resolver calls after cached Parse = %d, want 1", resolverCalls)
+	}
+}
