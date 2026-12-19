@@ -14,7 +14,7 @@ Cover the top-level stream boundary after a valid Binary Object Sequence (BOS) t
 - [x] Assert nil Program and the exact `token stream is missing EOF` diagnostic at the final token's End position.
 - [x] Assert the cursor is at the end of the token slice and composite depth is zero.
 - [x] Assert repeated Parse returns the identical cached error without changing cursor/depth.
-- [ ] Update cumulative development plan, development status, and development log.
+- [x] Update cumulative development plan, development status, and development log.
 - [ ] Runtime formatting and tests remain pending; no pass or coverage result is claimed.
 
 ## Acceptance
