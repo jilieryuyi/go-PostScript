@@ -54,13 +54,21 @@ func (r *OperatorRegistry) Names() []string {
 	return names
 }
 
-func (r *OperatorRegistry) Execute(name string, context *ExecutionContext) error {
+func (r *OperatorRegistry) Execute(name string, context *ExecutionContext) (err error) {
 	if r == nil { return fmt.Errorf("vm: nil operator registry") }
 	if context == nil { return fmt.Errorf("vm: nil execution context") }
 	operator, ok := r.operators[name]
 	if !ok { return fmt.Errorf("vm: unknown operator %q", name) }
 	if context.OperandStack == nil { return fmt.Errorf("vm: nil operand stack") }
 	if err := context.Tick(); err != nil { return err }
+
+	// Operator implementations are extension points. Convert a panic into an
+	// execution error so a faulty callback cannot crash the embedding process.
+	defer func() {
+		if recovered := recover(); recovered != nil {
+			err = fmt.Errorf("vm: operator %q panicked: %v", name, recovered)
+		}
+	}()
 	return operator(context)
 }
 

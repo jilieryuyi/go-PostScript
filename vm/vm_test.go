@@ -2901,6 +2901,41 @@ func TestOperatorRegistryRejectsMissingOperandStackBeforeDispatch(t *testing.T) 
 	}
 }
 
+// TestOperatorRegistryConvertsCallbackPanicToExecutionError ensures that
+// a faulty registered operator cannot unwind through the VM boundary.
+func TestOperatorRegistryConvertsCallbackPanicToExecutionError(t *testing.T) {
+	context, err := NewExecutionContext(2, 1, 5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	original := object.Object{Kind: object.IntegerKind, Value: int64(17)}
+	if err := context.OperandStack.Push(original); err != nil {
+		t.Fatal(err)
+	}
+
+	registry := NewOperatorRegistry()
+	if err := registry.Register("panicprobe", func(*ExecutionContext) error {
+		panic("callback failure")
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	err = registry.Execute("panicprobe", context)
+	if err == nil || !strings.Contains(err.Error(), `operator "panicprobe" panicked: callback failure`) {
+		t.Fatalf("panic was not converted to a contextual execution error: %v", err)
+	}
+	if context.Steps() != 1 {
+		t.Fatalf("panicking operator steps = %d, want 1", context.Steps())
+	}
+	if context.OperandStack.Len() != 1 {
+		t.Fatalf("panicking operator changed stack length: %d", context.OperandStack.Len())
+	}
+	got, err := context.OperandStack.Peek(0)
+	if err != nil || got.Kind != original.Kind || got.Value != original.Value {
+		t.Fatalf("panicking operator changed stack value: %#v, %v", got, err)
+	}
+}
+
 func TestCvnRejectsMissingExecutionState(t *testing.T) {
 	if err := operatorCvn(nil); err == nil {
 		t.Fatal("cvn accepted nil execution context")
