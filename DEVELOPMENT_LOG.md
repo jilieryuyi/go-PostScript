@@ -334,3 +334,9 @@
 - No production change; actual test execution remains unverified pending CI runner availability.
 
 - Increment 1082 CI observation: Go CI run `50526068029` pending without jobs; Runner Diagnostic run `50526067977` has validation job `155901873750` queued without logs. No test execution result is available.
+
+## 2026-12-20 — Increment 1099: Resolver panic(nil) containment
+- Archived the incremental plan before implementation: `docs/plans/2026-12-20-parser-resolver-panic-nil-increment-1099.md`.
+- Source review confirmed the module targets Go 1.22 and existing tests cover ordinary panic values but not explicit `panic(nil)`.
+- Planned a single grouped regression in the existing `parser/parser_test.go` for ASCII and BOS Resolver paths; no production change or new test file is intended.
+- Validation remains pending: the latest Go CI run had no jobs and Runner Diagnostic had not started.
