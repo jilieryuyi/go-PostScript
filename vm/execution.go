@@ -171,6 +171,7 @@ type Interpreter struct {
 	Operators *OperatorRegistry
 	ExecutionStack *ExecutionStack
 	executionGuard *executionGuard
+	contextIdentity *executionContextIdentity
 }
 
 // NewInterpreter constructs an interpreter with bounded operand, dictionary,
@@ -191,7 +192,7 @@ func NewInterpreter(context *ExecutionContext, operators *OperatorRegistry, exec
 	if context.DictionaryStack.Len() == 0 && context.DictionaryStack.limit >= 2 {
 		if err := context.InitializeDictionaries(operators); err != nil { return nil, err }
 	}
-	return &Interpreter{Context: context, Operators: operators, ExecutionStack: stack, executionGuard: context.executionGuard}, nil
+	return &Interpreter{Context: context, Operators: operators, ExecutionStack: stack, executionGuard: context.executionGuard, contextIdentity: context.identity}, nil
 }
 
 // Execute runs a sequence of already-converted objects. Procedure literals are
@@ -208,6 +209,10 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 	operatorRegistry := i.Operators
 	executionStack := i.ExecutionStack
 	guard := i.executionGuard
+	identity := i.contextIdentity
+	if identity == nil || context.identity != identity {
+		return fmt.Errorf("vm: interpreter execution context identity mismatch")
+	}
 	if guard == nil {
 		return fmt.Errorf("vm: execution context has no execution guard")
 	}
@@ -269,6 +274,10 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 			i.executionGuard = guard
 			integrityChanged = true
 		}
+		if i.contextIdentity != identity {
+			i.contextIdentity = identity
+			integrityChanged = true
+		}
 		if context.OperandStack != operandStack {
 			context.OperandStack = operandStack
 			integrityChanged = true
@@ -287,6 +296,16 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		}
 		if context.UserDictionary != userDictionary {
 			context.UserDictionary = userDictionary
+			integrityChanged = true
+		}
+		identityChanged := context.identity != identity
+		if identityChanged {
+			context.identity = identity
+			integrityChanged = true
+		}
+		identityChanged := context.identity != identity
+		if identityChanged {
+			context.identity = identity
 			integrityChanged = true
 		}
 		guardChanged := context.executionGuard != guard
@@ -323,7 +342,7 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		stepsBefore := context.steps
 		err := operatorRegistry.Execute(name, context)
 		integrityChanged := false
-		configurationChanged := i.Context != context || i.Operators != operatorRegistry || i.ExecutionStack != executionStack || i.executionGuard != guard
+		configurationChanged := i.Context != context || i.Operators != operatorRegistry || i.ExecutionStack != executionStack || i.executionGuard != guard || i.contextIdentity != identity
 		if configurationChanged {
 			integrityChanged = true
 		}
@@ -353,6 +372,9 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		}
 		if guardChanged {
 			return fmt.Errorf("vm: operator modified execution context guard")
+		}
+		if identityChanged {
+			return fmt.Errorf("vm: operator replaced execution context identity")
 		}
 		if integrityChanged {
 			return fmt.Errorf("vm: operator modified execution budget state")
