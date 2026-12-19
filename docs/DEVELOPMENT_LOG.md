@@ -7582,3 +7582,8 @@ Runner Diagnostic #2567 showed 100% Lexer and Parser statement coverage but a fa
 ### Increment 971 — Lexer radix-lookalike disambiguation
 
 CI run 2955 showed invalid decimal-prefix radix forms being sent through generic name escape decoding, producing malformed-escape errors where the Lexer tests require ordinary executable names. Added `hasDecimalRadixPrefix` and a post-numeric/pre-name-escape branch in `scanWord`: valid radix numbers and numeric overflow errors still win; failed decimal-prefix candidates remain names; other malformed `#` name escapes still fail. Also corrected the existing string-escape fixture and Form Feed EOF position expectation. Commit: `b87d2be`. Fresh CI pending.
+
+
+### Increment 972 — BOS zero-length metadata compatibility
+
+CI run 2955 exposed widespread Parser failures caused by treating a zero-valued `BinaryObject.Length` in manually constructed `BinaryObjectSequenceData` as authoritative metadata. The Lexer decoder already validates on-disk BOS record fields; for the exported in-memory representation, zero is now treated as omitted metadata for Type 3/6 names, Type 5 strings, and Type 9 references. Explicit non-zero mismatches still fail. Added focused tests in the existing Parser test file. Commits: `d28fa9e`, `c2bca0d`, `45c0dfa`. Fresh CI pending.
