@@ -3684,6 +3684,6 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Assert exact token and EOF byte offsets, line/column coordinates, AST values, and source-span preservation.
 - [x] Keep all cases in the existing `parser/parser_test.go`; no production change and no new test file.
 - [ ] Execute gofmt, focused/full tests, race, fuzz, Vet, and coverage; no local Go execution output is available through the current GitHub editing connection.
-- [ ] Inspect CI for the resulting main-branch commit and record exact run/status evidence.
+- [x] Inspect CI for test commit `8c7fff437d4ab986f666aa6dcf5752f2fda7cda8`: Go CI #3080 (`50512017235`) pending with zero jobs; Runner Diagnostic #2694 (`50512017222`) queued with one queued job and no logs/steps. Combined status has no entries.
 - Plan: `docs/plans/2026-12-20-parser-comments-mixed-newlines-increment-1017.md`.
 - Test commit: `8c7fff437d4ab986f666aa6dcf5752f2fda7cda8`.
