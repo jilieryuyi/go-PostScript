@@ -4245,3 +4245,12 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] Corrected `TestLexHomogeneousNativeRealIgnoresIntegerByteOrder`: representation 49 now encodes count 1 big-endian; representation 177 encodes count 1 little-endian; float32 payload remains native-endian.
 - [x] No production change and no new test file.
 - [ ] Focused/full Lexer tests and CI verification remain pending; no pass is claimed.
+
+
+## Increment 1066 — Fixed-point and homogeneous-array Lexer fixtures
+- [x] Archived plan: `docs/plans/2026-12-20-lexer-fixed-point-and-homogeneous-eof-fixtures-increment-1066.md`.
+- [x] Fixed the two big-endian 32-bit fixed-point test payloads to include all four payload bytes.
+- [x] Updated `TestLexBinaryFixedPointRepresentationBoundaries` and `TestLexHomogeneousNumberArrayRepresentationBoundaries` to assert the terminal EOF token returned by `Lexer.All()`.
+- [x] Updated `TestLexHomogeneousNumberArrayZeroLengthAndTrailingToken` to assert array, integer 7, and EOF.
+- [x] All changes remain grouped in `lexer/lexer_test.go`; no production change and no new test file.
+- [ ] Focused/full Lexer tests and CI verification remain pending; no pass is claimed.
