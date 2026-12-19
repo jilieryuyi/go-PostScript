@@ -8,4 +8,4 @@
 - [ ] Reuse the restored budget for a valid independent root and assert it succeeds.
 - [ ] Keep the test in parser/parser_test.go; no new test file.
 - [ ] Run focused and full Go tests when a runner is available; record only observed results.
-- [ ] Inspect Actions jobs/logs and repair concrete failures.
+- [ ] Inspect Actions jobs/logs and repair concrete failures; Go CI #3193 is pending without jobs and Runner Diagnostic #2807 is queued without a runner.
