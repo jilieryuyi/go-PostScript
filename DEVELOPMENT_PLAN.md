@@ -4544,4 +4544,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Add `TestBinaryObjectMaterializationBudgetRollsBackAtResolverPanicBoundary` to existing `parser/parser_test.go`.
 - [x] Verify final-slot accounting, original panic payload, one callback, node-counter/path rollback, and independent retry using restored budget.
 - [x] No production changes and no new test file; test commit `e5779ea0ae53f14bae55efcad004d5666e07ee52`.
-- [ ] Inspect CI jobs/logs and obtain focused/full test execution evidence; no unexecuted tests may be marked passed.
+- [x] Inspect CI jobs/logs: Go CI `50532309307` pending without jobs; Runner Diagnostic `50532309334` queued without steps/logs (log fetch `BlobNotFound`).
+- [ ] Obtain focused/full test execution evidence; no unexecuted tests may be marked passed.
