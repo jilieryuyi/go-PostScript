@@ -21077,3 +21077,119 @@ func TestParserDispatchesEveryLexerKind(t *testing.T) {
 		}
 	})
 }
+
+
+// TestParseNestedDictionariesPreserveMultipleBOSOperands verifies that repeated
+// BOS values at different dictionary/array depths do not consume following
+// operands or leak expansion state between token roots.
+func TestParseNestedDictionariesPreserveMultipleBOSOperands(t *testing.T) {
+	firstBOS := &lexer.BinaryObjectSequence{
+		TopLevelCount: 2,
+		Objects: []lexer.BinaryObject{
+			{Type: 1, Value: int64(7)},
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 2, Length: 2}},
+			{Type: 1, Value: int64(11)},
+			{Type: 4, Value: true},
+		},
+	}
+	secondBOS := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 3, Length: 8, Executable: true, Value: "execName"},
+			{Type: 5, Length: 3, Executable: true, Value: "abc"},
+		},
+	}
+
+	var tokens []lexer.Token
+	offset := 0
+	appendToken := func(kind lexer.Kind, text string, value any) lexer.Token {
+		start := lexer.Position{Offset: offset, Line: 1, Column: offset + 1}
+		offset += len(text) + 1
+		end := lexer.Position{Offset: offset, Line: 1, Column: offset + 1}
+		token := lexer.Token{Kind: kind, Text: text, Value: value, Start: start, End: end}
+		tokens = append(tokens, token)
+		return token
+	}
+
+	appendToken(lexer.DictionaryStart, "<<", nil)
+	firstKey := appendToken(lexer.LiteralName, "/first", "first")
+	firstBOSToken := appendToken(lexer.BinaryObjectSequence, "BOS-A", firstBOS)
+	appendToken(lexer.LiteralName, "/nested", "nested")
+	appendToken(lexer.DictionaryStart, "<<", nil)
+	appendToken(lexer.LiteralName, "/second", "second")
+	appendToken(lexer.ArrayStart, "[", nil)
+	secondBOSToken := appendToken(lexer.BinaryObjectSequence, "BOS-B", secondBOS)
+	tailToken := appendToken(lexer.LiteralName, "/tail", "tail")
+	appendToken(lexer.Integer, "42", int64(42))
+	appendToken(lexer.ArrayEnd, "]", nil)
+	appendToken(lexer.DictionaryEnd, ">>", nil)
+	lastKey := appendToken(lexer.LiteralName, "/last", "last")
+	lastValue := appendToken(lexer.Integer, "9", int64(9))
+	appendToken(lexer.DictionaryEnd, ">>", nil)
+	eofPosition := lexer.Position{Offset: offset, Line: 1, Column: offset + 1}
+	appendToken(lexer.EOF, "", nil)
+
+	p := New(tokens)
+	program, err := p.Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	if program == nil || len(program.Nodes) != 1 {
+		t.Fatalf("Program = %#v, want one root dictionary", program)
+	}
+	outer := program.Nodes[0]
+	if outer.Kind != DictionaryNode || len(outer.Children) != 5 {
+		t.Fatalf("outer dictionary = %#v, want five ordered operands", outer)
+	}
+	if !reflect.DeepEqual(outer.Children[0].Token, firstKey) {
+		t.Errorf("first key token = %#v, want %#v", outer.Children[0].Token, firstKey)
+	}
+	first := outer.Children[1]
+	if first.Kind != ArrayNode || !first.Executable || !reflect.DeepEqual(first.Token, firstBOSToken) || len(first.Children) != 2 {
+		t.Fatalf("first BOS node = %#v, want executable array with two declared roots", first)
+	}
+	if first.Children[0].Token.Kind != lexer.Integer || first.Children[0].Token.Value != int64(7) {
+		t.Errorf("first BOS root = %#v, want integer 7", first.Children[0])
+	}
+	referenced := first.Children[1]
+	if referenced.Kind != ArrayNode || referenced.Executable || len(referenced.Children) != 2 {
+		t.Fatalf("first BOS referenced array = %#v, want literal array with two children", referenced)
+	}
+	if referenced.Children[0].Token.Value != int64(11) || referenced.Children[1].Token.Kind != lexer.Boolean || referenced.Children[1].Token.Value != true {
+		t.Errorf("first BOS referenced children = %#v, want [11 true]", referenced.Children)
+	}
+
+	nested := outer.Children[2]
+	if nested.Kind != DictionaryNode || len(nested.Children) != 2 {
+		t.Fatalf("nested dictionary = %#v, want two operands", nested)
+	}
+	if nested.Children[0].Token.Kind != lexer.LiteralName || nested.Children[0].Token.Value != "second" {
+		t.Errorf("nested key = %#v, want literal name second", nested.Children[0])
+	}
+	array := nested.Children[1]
+	if array.Kind != ArrayNode || len(array.Children) != 2 {
+		t.Fatalf("nested array = %#v, want BOS and trailing operand", array)
+	}
+	second := array.Children[0]
+	if second.Kind != ArrayNode || !second.Executable || !reflect.DeepEqual(second.Token, secondBOSToken) || len(second.Children) != 2 {
+		t.Fatalf("second BOS node = %#v, want executable array with two children", second)
+	}
+	if second.Children[0].Token.Kind != lexer.Name || second.Children[0].Token.Value != "execName" || !second.Children[0].Executable {
+		t.Errorf("second BOS name = %#v, want executable name execName", second.Children[0])
+	}
+	if second.Children[1].Token.Kind != lexer.String || second.Children[1].Token.Value != "abc" || !second.Children[1].Executable {
+		t.Errorf("second BOS string = %#v, want executable string abc", second.Children[1])
+	}
+	if !reflect.DeepEqual(array.Children[1].Token, tailToken) {
+		t.Errorf("operand after nested BOS = %#v, want %#v", array.Children[1].Token, tailToken)
+	}
+	if !reflect.DeepEqual(outer.Children[3].Token, lastKey) || !reflect.DeepEqual(outer.Children[4].Token, lastValue) {
+		t.Errorf("outer trailing operands = (%#v, %#v), want (%#v, %#v)", outer.Children[3].Token, outer.Children[4].Token, lastKey, lastValue)
+	}
+	if outer.Token.Start != tokens[0].Start || outer.Token.End != tokens[0].End {
+		t.Errorf("outer dictionary source span = %+v..%+v, want %+v..%+v", outer.Token.Start, outer.Token.End, tokens[0].Start, tokens[0].End)
+	}
+	if p.pos != len(tokens) || p.depth != 0 {
+		t.Fatalf("final parser state = pos %d depth %d, want %d/0 (EOF at %+v)", p.pos, p.depth, len(tokens), eofPosition)
+	}
+}
