@@ -7710,3 +7710,10 @@ The audit intentionally leaves homogeneous-number-array and deep BOS payload val
 Added `validateHomogeneousNumberArrayPayload` and called it from complete token-stream preflight, so malformed homogeneous arrays are rejected before earlier EncodedName resolver callbacks. The same helper is reused by `parseObject` to retain safety for direct internal entrypoint calls and preserve existing error messages. It accepts only `[]any` with int64 or finite float64 values; nil/wrong payload types, unsupported elements, and NaN/Inf are rejected, while empty arrays remain valid. Added resolver-isolation subcases for an unsupported element and positive infinity to the existing resolver-preflight test. No new test file; depth accounting is unchanged. Commits: `002b3c9`, `1f90c4f`, `72ef0ff`, `68397ed`.
 
 CI: Go CI #3022 (Run `50503437083`) was cancelled before steps/logs appeared; requested rerun of test job `155831606627` and GitHub accepted the request. Runner Diagnostic #2636 (Run `50503437127`) remains queued. No validation pass is claimed; local Go execution is unavailable, and formatting, focused/full tests, race, fuzz, Vet, and coverage remain unverified.
+
+
+## Increment 983 — Parser token-stream and source-position fixture alignment
+
+Aligned Parser regression fixtures with explicit EOF consumption and preflight atomicity, corrected invalid-token and delimiter payload assumptions, made synthetic EOF spans zero-width, fixed negative BOS reference diagnostics, and corrected malformed BOS header positions. Also corrected nested resolver-path expectations, Type 3 byte order, BOS envelope lengths, shared-object view semantics, and zero-length slice capacity. All tests remain grouped in `parser/parser_test.go`.
+
+Go CI #3030 was cancelled while queued; Runner Diagnostic #2644 remains queued. Mixed-newline position expectations and remaining Lexer/Parser/VM failures are still open. No full-suite pass is claimed.
