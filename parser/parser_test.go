@@ -32067,6 +32067,94 @@ func TestParseAcceptsMinimumCrossLineOffsetDeltas(t *testing.T) {
 	})
 }
 
+func TestParsePreservesByteOrientedUTF8AndLineEndingPositions(t *testing.T) {
+	tests := []struct {
+		name       string
+		source     string
+		wantTokens []lexer.Position
+		wantEOF    lexer.Position
+	}{
+		{
+			name:   "UTF-8 name columns count source bytes",
+			source: "é 42",
+			wantTokens: []lexer.Position{
+				{Offset: 0, Line: 1, Column: 1},
+				{Offset: 2, Line: 1, Column: 3},
+				{Offset: 3, Line: 1, Column: 4},
+				{Offset: 5, Line: 1, Column: 6},
+			},
+			wantEOF: lexer.Position{Offset: 5, Line: 1, Column: 6},
+		},
+		{
+			name:   "LF boundary",
+			source: "1\n2",
+			wantTokens: []lexer.Position{
+				{Offset: 0, Line: 1, Column: 1},
+				{Offset: 1, Line: 1, Column: 2},
+				{Offset: 2, Line: 2, Column: 1},
+				{Offset: 3, Line: 2, Column: 2},
+			},
+			wantEOF: lexer.Position{Offset: 3, Line: 2, Column: 2},
+		},
+		{
+			name:   "CR boundary",
+			source: "1\r2",
+			wantTokens: []lexer.Position{
+				{Offset: 0, Line: 1, Column: 1},
+				{Offset: 1, Line: 1, Column: 2},
+				{Offset: 2, Line: 2, Column: 1},
+				{Offset: 3, Line: 2, Column: 2},
+			},
+			wantEOF: lexer.Position{Offset: 3, Line: 2, Column: 2},
+		},
+		{
+			name:   "CRLF boundary",
+			source: "1\r\n2",
+			wantTokens: []lexer.Position{
+				{Offset: 0, Line: 1, Column: 1},
+				{Offset: 1, Line: 1, Column: 2},
+				{Offset: 3, Line: 2, Column: 1},
+				{Offset: 4, Line: 2, Column: 2},
+			},
+			wantEOF: lexer.Position{Offset: 4, Line: 2, Column: 2},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens, err := lexer.New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatalf("lexer.All() error = %v", err)
+			}
+			if len(tokens) != 3 {
+				t.Fatalf("lexer tokens = %#v, want two syntax tokens and EOF", tokens)
+			}
+			for i, token := range tokens[:2] {
+				if token.Start != tt.wantTokens[i*2] || token.End != tt.wantTokens[i*2+1] {
+					t.Errorf("token %d span = %+v..%+v, want %+v..%+v",
+						i, token.Start, token.End, tt.wantTokens[i*2], tt.wantTokens[i*2+1])
+				}
+			}
+			if tokens[2].Kind != lexer.EOF || tokens[2].Start != tt.wantEOF || tokens[2].End != tt.wantEOF {
+				t.Fatalf("EOF token = %+v, want zero-width %+v", tokens[2], tt.wantEOF)
+			}
+
+			program, err := New(tokens).Parse()
+			if err != nil {
+				t.Fatalf("Parse() rejected Lexer-produced positions: %v", err)
+			}
+			if program == nil || len(program.Nodes) != 2 {
+				t.Fatalf("Parse() program = %#v, want two syntax nodes", program)
+			}
+			for i := range program.Nodes {
+				if program.Nodes[i].Token.Start != tokens[i].Start || program.Nodes[i].Token.End != tokens[i].End {
+					t.Errorf("AST node %d span = %+v..%+v, want Lexer span %+v..%+v",
+						i, program.Nodes[i].Token.Start, program.Nodes[i].Token.End, tokens[i].Start, tokens[i].End)
+				}
+			}
+		})
+	}
+}
+
 func TestParseEOFPositionFollowsTrailingTrivia(t *testing.T) {
 	tests := []struct {
 		name    string
