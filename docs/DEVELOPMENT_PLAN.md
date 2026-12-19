@@ -6585,3 +6585,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] CI pending for code commit `64cbc22`.
 - Commit: `64cbc22`.
 - Plan: `docs/plans/2026-12-19-parser-nested-composite-order-increment-957.md`.
+
+
+### Increment 958 — Parser EOF boundary fuzz fixture corrections
+
+- [x] Archived the incremental plan before implementation.
+- [x] Corrected zero-width EOF spans and missing-EOF expectations in `FuzzParserCompositeDelimiterBoundaryMatrix`.
+- [x] Corrected terminal EOF construction and missing-EOF expectations in `FuzzParserNestedFailureStateConsistency`.
+- [x] Code commit: `2c19cd6`.
+- [ ] Fresh CI for the final patch pending.
+- Plan: `docs/plans/2026-12-19-parser-eof-boundary-fuzz-fixtures-increment-958.md`.
