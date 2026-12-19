@@ -1160,3 +1160,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Local gofmt, go test ./lexer, and go test ./... were not executed; no pass is claimed.
 - CI lookup for test commit 5a7b7b9615cbb1c7a82b2d49741c4c3ca6780d1b returned no workflow runs; no CI pass is claimed.
 - Plan: docs/plans/2026-12-19-bos-nonmonotonic-data-offsets-increment-653.md.
+
+### 2026-12-19 — Increment 654: BOS mixed empty and populated character data
+- [x] Added a four-encoding BOS matrix with two zero-length strings and an empty array preceding populated name/string records.
+- [x] Used extreme and misleading offsets for empty values and verified they do not alter the character-data boundary.
+- [x] Verified the non-empty name/string slices decode from a shared contiguous data region.
+- [x] Checked all object values, record/top-level counts, BOS span, and EOF position.
+- [x] Compared the result of All() with repeated Next() calls.
+- [x] Kept the test in lexer/lexer_test.go; no production changes or extra test files.
+- [ ] Local gofmt, go test ./lexer, and go test ./... were not executed; no pass is claimed.
+- CI lookup for test commit c1580f4982e7ecaff3651193275eabd0ab889cf3 returned no workflow runs; no CI pass is claimed.
+- Plan: docs/plans/2026-12-19-bos-mixed-empty-populated-data-increment-654.md.
