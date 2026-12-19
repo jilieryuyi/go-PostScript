@@ -6054,3 +6054,20 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Go CI run #2809 and Runner Diagnostic run #2423 failed; both jobs reported `steps=null` and no logs URL. Root cause is unknown; CI failure does not block progress.
 - Plan: `docs/plans/2026-12-19-parser-bos-multiple-cycles-unresolved-names-increment-919.md`.
 - Test commit: `8b381b93a87689cdeb3bd0c602c82c7fe28a391f`.
+
+
+### Increment 920 — BOS nested shared cycles, depth paths, and mixed resolver outcomes
+
+- [x] Archive `docs/plans/2026-12-19-parser-bos-nested-cycles-mixed-resolver-depth-increment-920.md` before implementation.
+- [x] Add `TestParseBinaryObjectSequenceNestedSharedCycleMixedResolverDepthPaths` to existing `parser/parser_test.go`.
+- [x] Cover two roots reaching a shared graph at different depths, with a nested mutual cycle A -> B -> A.
+- [x] Assert cycle closure is finite in both independently materialized roots.
+- [x] Assert Type 3 resolver hit becomes executable canonical Name and Type 6 miss preserves encoded index 202 and immediate-name semantics.
+- [x] Assert resolver calls are `[201, 202, 201, 202]` on successful parse.
+- [x] Assert maxDepth 7 succeeds and maxDepth 6 rejects the later deeper root during preflight before resolver callbacks.
+- [x] Assert failure returns nil Program, caches the error, and leaves parser state at pos 0/depth 0.
+- [x] No production code change and no additional test file.
+- [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage percentage is claimed.
+- [x] At workflow lookup, no push workflow runs were associated with test commit `b0b35bcf216de119d0d702e23dcbeb2217cac36d`; no CI result is available yet.
+- Plan: `docs/plans/2026-12-19-parser-bos-nested-cycles-mixed-resolver-depth-increment-920.md`.
+- Test commit: `b0b35bcf216de119d0d702e23dcbeb2217cac36d`.
