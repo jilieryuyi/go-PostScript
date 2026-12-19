@@ -2871,6 +2871,36 @@ func TestUnaryNumericOperators(t *testing.T) {
 }
 
 
+// TestOperatorRegistryRejectsMissingOperandStackBeforeDispatch verifies that
+// every registered operator receives a structurally valid operand stack and
+// invalid execution state does not consume the instruction budget.
+func TestOperatorRegistryRejectsMissingOperandStackBeforeDispatch(t *testing.T) {
+	context, err := NewExecutionContext(2, 1, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context.OperandStack = nil
+
+	registry := NewOperatorRegistry()
+	called := false
+	if err := registry.Register("probe", func(*ExecutionContext) error {
+		called = true
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := registry.Execute("probe", context); err == nil {
+		t.Fatal("operator registry accepted a nil operand stack")
+	}
+	if called {
+		t.Fatal("operator callback ran with a nil operand stack")
+	}
+	if got := context.Steps(); got != 0 {
+		t.Fatalf("invalid dispatch consumed execution budget: steps=%d, want 0", got)
+	}
+}
+
 func TestCvnRejectsMissingExecutionState(t *testing.T) {
 	if err := operatorCvn(nil); err == nil {
 		t.Fatal("cvn accepted nil execution context")

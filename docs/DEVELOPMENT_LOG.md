@@ -5180,3 +5180,13 @@
 - CI runs 50419882499 (Go CI) and 50419882509 (Runner Diagnostic) both failed; jobs exposed empty step lists and root cause is unavailable.
 - Plan: docs/plans/2026-12-19-dictionary-put-capacity-atomicity-increment-534.md.
 - Test commit: ec878ded66dbcb1077a515ab747f7c2782e0b3f7.
+
+
+## 2026-12-19 — Increment 543: operator registry missing-stack preflight
+- Hardened OperatorRegistry.Execute with a shared nil operand-stack check before execution-budget accounting and callback invocation.
+- Added TestOperatorRegistryRejectsMissingOperandStackBeforeDispatch to the existing vm/vm_test.go.
+- The regression test verifies an error is returned, the registered callback is not called, and the execution step count remains unchanged.
+- No new test file; dispatch coverage remains grouped in the VM module.
+- Local gofmt and Go tests were not executed through this GitHub connection; no pass is claimed.
+- CI result is pending and will be recorded after the push.
+- Plan: docs/plans/2026-12-19-vm-operator-registry-missing-stack-preflight-increment-543.md.
