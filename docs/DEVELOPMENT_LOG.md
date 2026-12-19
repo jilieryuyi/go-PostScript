@@ -7922,3 +7922,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Rechecked latest main HEAD `50ad2f6b51c412ae5db55fcadb30ae017c627c85`, push-triggered workflow lookup, combined status, and Go CI `50544920179`.
 - No workflow run/checks were returned for HEAD; the known Go CI run still has zero jobs and artifacts. No logs or test output exist.
 - No speculative production/test changes were made. Parser/Lexer test grouping is preserved. Runtime validation and 100.0% coverage remain unverified.
+
+## Increment 1173 — nil LexError receiver safety
+- Plan: `docs/plans/2026-12-20-nil-lexerror-receiver-increment-1173.md`.
+- Added nil receiver handling to `(*LexError).Error`, consistent with Parser's defensive error formatting; preserved the existing non-nil output.
+- Added the nil receiver regression assertion to `lexer/lexer_test.go`, retaining module-level test grouping.
+- GitHub Actions automatically created Go CI run `50545815023` for test commit `f2077cdf89f5e59289e81f3175495fbd80d69224`; it remains Pending with no jobs or artifacts. No local Go test or gofmt result is claimed.
+- Full validation and both 100.0% package coverage gates remain outstanding.
