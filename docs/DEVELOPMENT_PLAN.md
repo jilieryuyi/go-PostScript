@@ -4829,3 +4829,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] CI checked: Go CI Run 50419610852 and Runner Diagnostic Run 50419610853 both failed with empty job step lists; root cause unavailable.
 - Plan: docs/plans/2026-12-19-dictionary-stack-lookup-barriers-increment-533.md.
 - Test commit: f14146859cbcbdb2518d8bfec0a9ce5cc7f034c3.
+
+
+### Increment 534 — dictionary put capacity and replacement atomicity
+- [x] Verify put replaces an existing key in a full dictionary and retains key order and length.
+- [x] Verify put rejects a new key in a full dictionary, preserving all dictionary entries/order and all operands.
+- [x] Verify a failed new-key put does not affect subsequent replacement of an existing key.
+- [x] Keep tests in existing vm/vm_test.go; no new test files.
+- [x] Reuse existing store, where, and load atomicity tests; no duplicate tests added.
+- [ ] Run gofmt, go test ./vm, and go test ./...; not executed in this environment.
+- [ ] CI final test commit runs 50419882499 (Go CI) and 50419882509 (Runner Diagnostic) queued at last check.
+- Plan: docs/plans/2026-12-19-dictionary-put-capacity-atomicity-increment-534.md.
+- Test commit: ec878ded66dbcb1077a515ab747f7c2782e0b3f7.
