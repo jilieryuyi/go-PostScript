@@ -17619,15 +17619,28 @@ func FuzzBinaryObjectNodeMixedSharedDAGCycleParity(f *testing.F) {
 				t.Fatalf("%s path = %#v, want caller-owned marks unchanged", label, path)
 			}
 		}
-		assertBranch := func(t *testing.T, node Node, scalar int64, label string) {
+		assertBranch := func(t *testing.T, node Node, scalar int64, expandsShared bool, label string) {
 			t.Helper()
 			if node.Kind != ArrayNode || len(node.Children) != 2 {
 				t.Fatalf("%s = %#v, want shared node and scalar sibling", label, node)
 			}
 			shared := node.Children[0]
-			if shared.Kind != ArrayNode || len(shared.Children) != 1 ||
-				shared.Children[0].Kind != ArrayNode || len(shared.Children[0].Children) != 0 {
-				t.Fatalf("%s shared descendant = %#v, want one cycle-closing array leaf", label, shared)
+			if shared.Kind != ArrayNode || len(shared.Children) != 1 {
+				t.Fatalf("%s shared descendant = %#v, want one referenced array", label, shared)
+			}
+			if expandsShared {
+				expanded := shared.Children[0]
+				if expanded.Kind != ArrayNode || len(expanded.Children) != 2 ||
+					expanded.Children[0].Kind != ArrayNode || len(expanded.Children[0].Children) != 0 {
+					t.Fatalf("%s expanded shared descendant = %#v, want cycle closure and scalar", label, expanded)
+				}
+				nestedScalar := expanded.Children[1]
+				if nestedScalar.Kind != AtomNode || nestedScalar.Token.Kind != lexer.Integer ||
+					nestedScalar.Token.Value != values[0] {
+					t.Fatalf("%s nested shared scalar = %#v, want %d", label, nestedScalar, values[0])
+				}
+			} else if shared.Children[0].Kind != ArrayNode || len(shared.Children[0].Children) != 0 {
+				t.Fatalf("%s cycle closure = %#v, want one empty array leaf", label, shared.Children[0])
 			}
 			leaf := node.Children[1]
 			if leaf.Kind != AtomNode || leaf.Token.Kind != lexer.Integer || leaf.Token.Value != scalar ||
@@ -17644,8 +17657,8 @@ func FuzzBinaryObjectNodeMixedSharedDAGCycleParity(f *testing.F) {
 		if root.Kind != ArrayNode || len(root.Children) != 3 {
 			t.Fatalf("root = %#v, want two branches and scalar sibling", root)
 		}
-		assertBranch(t, root.Children[0], values[0], "left branch")
-		assertBranch(t, root.Children[1], values[1], "right branch")
+		assertBranch(t, root.Children[0], values[0], false, "left branch")
+		assertBranch(t, root.Children[1], values[1], true, "right branch")
 		sibling := root.Children[2]
 		if sibling.Kind != AtomNode || sibling.Token.Value != values[2] ||
 			sibling.Token.Start != start || sibling.Token.End != end {
@@ -17665,7 +17678,7 @@ func FuzzBinaryObjectNodeMixedSharedDAGCycleParity(f *testing.F) {
 			if index == 2 {
 				scalar = values[1]
 			}
-			assertBranch(t, direct, scalar, "direct branch")
+			assertBranch(t, direct, scalar, index == 2, "direct branch")
 			assertPath(t, directPath, "after direct branch")
 		}
 	})
