@@ -15154,10 +15154,15 @@ func FuzzParserSequentialCompositeSuccessContinuation(f *testing.F) {
 			return lexer.Position{Offset: index * 2, Line: 1, Column: index*2 + 1}
 		}
 		token := func(kind lexer.Kind, index int, value any) lexer.Token {
+			start := position(index)
+			end := lexer.Position{Offset: index*2 + 1, Line: 1, Column: index*2 + 2}
+			if kind == lexer.EOF {
+				end = start
+			}
 			return lexer.Token{
 				Kind: kind, Text: fmt.Sprint(value), Value: value,
-				Start: position(index),
-				End:   lexer.Position{Offset: index*2 + 1, Line: 1, Column: index*2 + 2},
+				Start: start,
+				End:   end,
 			}
 		}
 
@@ -15484,13 +15489,8 @@ func FuzzParserCompositeDelimiterBoundaryMatrix(f *testing.F) {
 			}
 			wantPosition = position(1)
 		case 2:
-			wantErr = "unterminated "
-			if openIndex == 2 {
-				wantErr += "dictionary; expected >>"
-			} else {
-				wantErr += "composite; expected " + closeKinds[openIndex].String()
-			}
-			wantPosition = position(0)
+			wantErr = "token stream is missing EOF"
+			wantPosition = lexer.Position{}
 		}
 
 		p := New(tokens)
@@ -15601,18 +15601,22 @@ func FuzzParserNestedFailureStateConsistency(f *testing.F) {
 			tokens = append(tokens, token(lexer.Illegal, len(tokens), "@"))
 			wantMessage = "illegal token"
 			wantPosition = tokens[len(tokens)-1].Start
+			tokens = append(tokens, token(lexer.EOF, len(tokens), nil))
 		case 1:
 			wrongClose := closeKinds[(kinds[nesting-1]+1)%3]
 			tokens = append(tokens, token(wrongClose, len(tokens), nil))
 			wantMessage = "mismatched closing delimiter " + wrongClose.String()
 			wantPosition = tokens[len(tokens)-1].Start
+			tokens = append(tokens, token(lexer.EOF, len(tokens), nil))
 		case 2:
 			tokens = append(tokens, token(lexer.EOF, len(tokens), nil))
 			wantPosition = tokens[len(tokens)-1].Start
 		case 3:
-			wantPosition = tokens[len(tokens)-1].End
+			wantMessage = "token stream is missing EOF"
+			wantPosition = lexer.Position{}
+			wantCursor = 0
 		}
-		if failureMode == 2 || failureMode == 3 {
+		if failureMode == 2 {
 			innerKind := kinds[nesting-1]
 			wantMessage = "unterminated "
 			if innerKind == 2 {
