@@ -3382,3 +3382,6 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] CI outcome pending; no test-pass claim.
 - Status: implementation and exact-boundary regression committed; runtime validation pending.
 - Commits: `e570c0a` (orphan budget isolation), `696c9b0` (exact boundary regression).
+
+
+- Increment 914 CI observation: Go CI run `50482299982` and Runner Diagnostic run `50482300055` both failed; jobs expose `steps=null` with no test output. This does not establish a code-level test failure. Local Go validation remains unavailable; development continues.
