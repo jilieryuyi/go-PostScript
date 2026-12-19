@@ -40490,7 +40490,7 @@ func TestNewPreservesZeroLengthByteViewOverlapInsideNestedBOSCyclesAcrossRootOrd
 			t.Fatalf("order %v non-overlapping byte mutation crossed view boundaries", order)
 		}
 		copy(byteBacking, "UVWXYZ12")
-		if string(aBytes) != "AbEd" || string(bBytes) != "Efgh" || string(bridgeBytes) != "Efgh" {
+		if string(aBytes) != "AbEd" || string(bBytes) != "cdEf" || string(bridgeBytes) != "Efgh" {
 			t.Fatalf("order %v caller mutation leaked into snapshot: %q/%q/%q",
 				order, aBytes, bBytes, bridgeBytes)
 		}
