@@ -12331,6 +12331,81 @@ func TestParseSourceBOSInsideNestedDictionaryArrayProcedure(t *testing.T) {
 	}
 }
 
+
+// TestParseSourceBOSAcrossNestedPathsPreservesDepthFirstResolverOrder verifies
+// distinct composite paths expand BOS names in source depth-first order.
+func TestParseSourceBOSAcrossNestedPathsPreservesDepthFirstResolverOrder(t *testing.T) {
+	source := append([]byte("[ { /dict << /value "), byte(128), 1, 0, 20)
+	source = append(source, bosParserObject(3, ^uint16(0), 91, true)...)
+	source = append(source, []byte(" >> } << /array [ { ")...)
+	source = append(source, []byte{128, 1, 0, 20}...)
+	source = append(source, bosParserObject(6, ^uint16(0), 92, false)...)
+	source = append(source, []byte(" } ] >> ]")...)
+
+	var calls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		calls = append(calls, index)
+		return fmt.Sprintf("path-%d", index), true
+	})
+	program, err := ParseSourceWithSystemNameResolver(source, resolver)
+	if err != nil {
+		t.Fatalf("ParseSourceWithSystemNameResolver() error = %v", err)
+	}
+	if !reflect.DeepEqual(calls, []uint32{91, 92}) {
+		t.Fatalf("Resolver calls = %v, want depth-first source order [91 92]", calls)
+	}
+	if program == nil || len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode {
+		t.Fatalf("Program = %#v, want one outer ArrayNode", program)
+	}
+	outer := program.Nodes[0]
+	if len(outer.Children) != 2 {
+		t.Fatalf("outer Array children = %d, want two distinct nested paths", len(outer.Children))
+	}
+
+	firstProcedure := outer.Children[0]
+	if firstProcedure.Kind != ProcedureNode || len(firstProcedure.Children) != 2 {
+		t.Fatalf("first outer child = %#v, want ProcedureNode with two children", firstProcedure)
+	}
+	if firstProcedure.Children[0].Token.Kind != lexer.LiteralName || firstProcedure.Children[0].Token.Value != "dict" {
+		t.Errorf("first Procedure operand = %#v, want literal name dict", firstProcedure.Children[0])
+	}
+	firstDictionary := firstProcedure.Children[1]
+	if firstDictionary.Kind != DictionaryNode || len(firstDictionary.Children) != 2 {
+		t.Fatalf("first nested Dictionary = %#v, want key/value pair", firstDictionary)
+	}
+	if firstDictionary.Children[0].Token.Kind != lexer.LiteralName || firstDictionary.Children[0].Token.Value != "value" {
+		t.Errorf("first Dictionary key = %#v, want literal name value", firstDictionary.Children[0])
+	}
+	firstBOS := firstDictionary.Children[1]
+	if firstBOS.Kind != ArrayNode || len(firstBOS.Children) != 1 ||
+		firstBOS.Children[0].Token.Kind != lexer.Name ||
+		firstBOS.Children[0].Token.Value != "path-91" || !firstBOS.Children[0].Executable {
+		t.Errorf("first nested BOS = %#v, want one executable Type 3 name path-91", firstBOS)
+	}
+
+	secondDictionary := outer.Children[1]
+	if secondDictionary.Kind != DictionaryNode || len(secondDictionary.Children) != 2 {
+		t.Fatalf("second outer child = %#v, want DictionaryNode with key/value pair", secondDictionary)
+	}
+	if secondDictionary.Children[0].Token.Kind != lexer.LiteralName || secondDictionary.Children[0].Token.Value != "array" {
+		t.Errorf("second Dictionary key = %#v, want literal name array", secondDictionary.Children[0])
+	}
+	secondArray := secondDictionary.Children[1]
+	if secondArray.Kind != ArrayNode || len(secondArray.Children) != 1 {
+		t.Fatalf("second nested Array = %#v, want one Procedure", secondArray)
+	}
+	secondProcedure := secondArray.Children[0]
+	if secondProcedure.Kind != ProcedureNode || len(secondProcedure.Children) != 1 {
+		t.Fatalf("second nested Procedure = %#v, want one BOS child", secondProcedure)
+	}
+	secondBOS := secondProcedure.Children[0]
+	if secondBOS.Kind != ArrayNode || len(secondBOS.Children) != 1 ||
+		secondBOS.Children[0].Token.Kind != lexer.ImmediatelyEvaluatedName ||
+		secondBOS.Children[0].Token.Value != "path-92" || secondBOS.Children[0].Executable {
+		t.Errorf("second nested BOS = %#v, want one immediately-evaluated Type 6 name path-92", secondBOS)
+	}
+}
+
 // TestNestedDictionaryArrayBOSFailureRestoresNonZeroEntryState verifies a
 // malformed BOS deep inside a Dictionary restores every enclosing frame to
 // the caller's non-zero cursor and depth.
