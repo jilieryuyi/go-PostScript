@@ -1443,11 +1443,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 ### 2026-12-19 — Increment 689: Mixed shared DAG and cycle traversal parity
 - [x] Archived the incremental plan before implementation.
-- [ ] Add bounded `FuzzBinaryObjectNodeMixedSharedDAGCycleParity` to `parser/parser_test.go`.
-- [ ] Cover two sibling arrays converging on a shared nested node with a cycle-closing back-edge.
-- [ ] Verify finite AST expansion, sibling scalar preservation, and traversal-order parity.
-- [ ] Verify caller path-map restoration and source-position preservation.
-- [ ] Keep tests consolidated in the existing parser test file; no extra test file.
-- [ ] Run gofmt, `go test ./parser`, `go test ./...`, and focused fuzzing when an execution environment is available.
-- [ ] Record CI result separately; CI failure does not block independent development.
+- [x] Added bounded `FuzzBinaryObjectNodeMixedSharedDAGCycleParity` to `parser/parser_test.go`.
+- [x] Covered two sibling arrays converging on a shared nested node with a cycle-closing back-edge.
+- [x] Asserted finite AST expansion, distinct sibling scalar values, source positions, and traversal-order parity.
+- [x] Verified caller path-map restoration after parent and independent-root traversals.
+- [x] Kept tests consolidated in the existing parser test file; no extra test file or production changes.
+- [ ] Run gofmt, `go test ./parser`, `go test ./...`, and focused fuzzing; unavailable through the current GitHub connection.
+- [x] Push-workflow lookup for final test commit `380feac158c4ff3e43e6e4c1150899468aaa9f83` returned no workflow runs; no CI pass is claimed.
 - Plan: `docs/plans/2026-12-19-mixed-shared-dag-cycle-parity-increment-689.md`.
