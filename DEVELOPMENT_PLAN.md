@@ -2117,3 +2117,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Keep fuzz coverage in `parser/parser_test.go`; no new test file.
 - [ ] Execute fuzz seeds/fuzzing, parser/full tests, race, and vet; runtime validation pending.
 - Plan: `docs/plans/2026-12-19-parser-atomic-payload-fuzz-increment-755.md`.
+
+
+### Increment 755 — atomic token payload validation matrix
+- [x] Reuse the existing atomic payload fuzz target after confirming it covers all ten supported atomic kinds.
+- [x] Add deterministic table-driven valid/invalid payload type coverage for every supported atomic kind.
+- [x] Assert valid advancement, invalid cursor rollback, syntax error details, and depth restoration.
+- [x] Assert Name and EncodedName executable semantics.
+- [x] Keep tests in `parser/parser_test.go`; no new test file.
+- [ ] Execute gofmt, focused/parser/full tests, race, and vet; runtime verification pending.
+- Plan: `docs/plans/2026-12-19-parser-atomic-payload-fuzz-increment-755.md`.
