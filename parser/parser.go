@@ -956,6 +956,27 @@ func binaryObjectNodeWithResolver(seq *lexer.BinaryObjectSequence, index int, pa
 // validateTokenStreamSourceOrder validates all supplied spans before any AST or
 // Resolver side effects can occur.
 func validateTokenStreamSourceOrder(tokens []lexer.Token) error {
+	if len(tokens) == 0 || tokens[len(tokens)-1].Kind != lexer.EOF {
+		position := lexer.Position{}
+		if len(tokens) > 0 {
+			position = tokens[len(tokens)-1].End
+		}
+		return &SyntaxError{Position: position, Message: "token stream is missing EOF"}
+	}
+	for i, tok := range tokens {
+		if tok.Kind != lexer.EOF {
+			continue
+		}
+		if i != len(tokens)-1 {
+			return &SyntaxError{Position: tok.Start, Message: "tokens found after EOF"}
+		}
+		if tok.Start != tok.End {
+			return &SyntaxError{Position: tok.Start, Message: "EOF token must have zero-width span"}
+		}
+		if err := validateStructuralTokenPayload(tok); err != nil {
+			return &SyntaxError{Position: tok.Start, Message: err.Error()}
+		}
+	}
 	var previousEnd lexer.Position
 	hasPrevious := false
 	for _, tok := range tokens {
