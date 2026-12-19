@@ -5854,3 +5854,12 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Queue snapshot: 56 queued, zero in progress. No workflow-dispatch action is available through the connected GitHub tools.
 - [ ] Obtain fresh current-source test, race/fuzz/vet and coverage evidence; fix only reproduced issues.
 - Status: test organization and source-snapshot identity confirmed; no current-source execution or coverage claim.
+
+
+## Increment 1208 — current-main CI allocation recheck and validation gate
+- [x] Main HEAD: `5e2255b37e0c9a9d0fdd410c65459cd14a2347eb`; latest commit is documentation-only.
+- [x] Go CI #3301 (`50551556109`) remains Pending for source SHA `8a9175c6f479dbc7e942141ac57b1963eddcae8e`; jobs=[], no steps/logs/artifacts.
+- [x] Confirmed current Go source snapshot is unchanged after the CI target; module test layout remains one file each for Lexer and Parser.
+- [x] Confirmed workflow still enforces gofmt, `go test ./...`, 100.0% Lexer/Parser statement coverage, race, fuzz, and vet.
+- [ ] Runner allocation / authorized dispatch and fresh executable validation remain outstanding.
+- [ ] Coverage profiles and actual 100.0% results remain outstanding; no pass claim.
