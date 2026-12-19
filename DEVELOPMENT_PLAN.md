@@ -4308,3 +4308,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Inspect CI/Runner Diagnostic logs and repair confirmed failures.
 - Test commit: `f78ef81967c5c30ade8f7bc21eea8f43b397c0ab`.
 - CI: Go CI #3196 pending (run `50527946674`); Runner Diagnostic #2810 queued (run `50527946625`). No execution logs; no pass claimed.
+
+
+### 2026-12-20 — Increment 1092: shared BOS root budget accumulation and rollback
+- [x] Review existing shared/cyclic BOS reference tests and root-level budget transaction implementation.
+- [x] Identify and correct the cycle-closure boundary test's inconsistent post-error budget expectation: failed root expansion restores the exact entry budget (max-1).
+- [x] Add TestBinaryObjectSharedRootsAccumulateMaterializationBudgetTransactionally: first expansion of a shared array consumes two nodes; second independent root expansion exhausts the remaining slot and rolls back only its own partial consumption.
+- [x] Assert the first root's consumption remains accounted for and caller-owned path marks survive both success and failure.
+- [x] Keep tests in parser/parser_test.go; no new test file or production code change.
+- Test commit: e6aa7f88cf45bb3699175dcb542ebb09c3b97e8b.
+- [ ] Run focused Parser tests and go test ./... when a runner is available.
+- [ ] Inspect CI/Runner Diagnostic logs and repair confirmed failures.
+- No test pass is claimed; workflow run lookup immediately after the test commit returned no records.
