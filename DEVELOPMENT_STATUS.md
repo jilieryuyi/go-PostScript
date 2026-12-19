@@ -3606,3 +3606,10 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Fresh current-main CI validation is still unavailable; Go CI #3052 is pending with no jobs allocated and Runner Diagnostic #2666 is queued.
 - [ ] Next: obtain fresh CI evidence, then fix only failures reproducible on current main and grounded in PostScript semantics.
 - No code changes or test passes are claimed for this increment.
+
+
+## Increment 997 — Radix-candidate fallback regression
+- [x] Corrected a contradictory test: invalid decimal-prefix radix candidates are preserved as names by the existing Lexer contract.
+- [x] Kept the regression in `lexer/lexer_test.go`; no additional test file.
+- [ ] Focused and full CI validation pending; no test pass claimed.
+- Test commit: `eb218c29b34d8d8270f118695bb789188be22fd3`.
