@@ -1583,3 +1583,11 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Formatting, Go tests, active fuzzing, race, vet, and coverage remain unexecuted; no pass is claimed.
 - [x] Plan archived at `docs/plans/2026-12-19-atomic-token-prefix-parity-increment-707.md`.
 - Test commit: `e9420714dd3e619d1e7af11bd5a57e363256c304`.
+
+
+## Increment 708 — Concurrent Parse cache coverage audit
+- [x] Existing concurrent success coverage: `TestParseConcurrentCallsShareCachedResult`.
+- [x] Existing concurrent failure coverage: `TestParseConcurrentCallsShareCachedFailure`.
+- [x] Avoided duplicate tests and additional test-file growth; increment closed as audit-only.
+- [ ] gofmt, focused tests, `go test ./...`, race, vet, and independent coverage remain unexecuted; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-parser-concurrent-parse-cache-increment-708.md`.
