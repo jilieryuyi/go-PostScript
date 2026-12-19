@@ -8641,3 +8641,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Go CI `50544920179` remains without jobs or artifacts. No test logs/output are available.
 - Parser/Lexer source and grouped test files remain unchanged; no reproducible code failure or coverage profile was available.
 - Focused/full tests, race, fuzz, vet, formatting, and both 100.0% coverage gates remain unverified.
+
+## Increment 1173 — nil LexError receiver
+- Production change committed: `(*LexError).Error` now handles a nil receiver and returns `lexer: <nil>`; ordinary error formatting is unchanged.
+- Regression assertion added to the existing `lexer/lexer_test.go`; no additional test file.
+- Latest source/test commit: `f2077cdf89f5e59289e81f3175495fbd80d69224`.
+- Go CI run `50545815023` is Pending, zero jobs, zero artifacts. Local tests/gofmt were not run because no repository checkout is available in the execution container.
+- Race, Fuzz, Vet, and Lexer/Parser 100.0% coverage remain unverified.
