@@ -861,3 +861,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] CI checked for test commit `7b790541f433424a8853a5a64750a7fcc1360024`: Go CI run `50433345414` failed and Runner Diagnostic run `50433345357` failed. Job-level diagnostics/logs have not been retrieved; root cause remains unknown. CI failure is recorded and does not block the next independent increment.
 - Plan archive: `docs/plans/2026-12-19-vm-mixed-repeat-stopped-loop-exhaustion-increment-599.md`.
 - Test commit: `7b790541f433424a8853a5a64750a7fcc1360024`.
+
+
+### 2026-12-19 — Increment 600: VM control-flow lifecycle integration
+- [ ] Add a normal-completion Repeat integration test to existing `vm/vm_test.go`.
+- [ ] Reuse the same Interpreter and ExecutionContext for a second top-level Execute; verify clean state and correct operand ordering.
+- [ ] Verify private execution storage is cleared and caller execution stack identity/sentinel survive both calls.
+- [ ] Run Go formatting/tests when available; record unexecuted validation honestly.
+- [ ] Record CI independently.
+- Plan archive: `docs/plans/2026-12-19-vm-control-flow-lifecycle-integration-increment-600.md`.
