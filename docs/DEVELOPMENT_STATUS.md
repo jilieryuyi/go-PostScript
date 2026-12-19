@@ -7287,3 +7287,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt, focused fuzz, `go test ./...`, race, vet, and Lexer/Parser coverage remain unexecuted; no pass or coverage percentage is claimed.
 - [x] Push workflow lookup for implementation commit `bdfa7714b41228e9d2e443809be797d754bebe28` returned no runs.
 - Plan: `docs/plans/2026-12-19-bos-system-name-index-increment-837.md`.
+
+ 
+## 2026-12-19 — Increment 838: BOS shared and overlapping string-area fuzzing
+
+- [x] Added `FuzzBOSStringAreaReferenceBoundaries` to the existing `lexer/lexer_test.go`.
+- [x] Covers arbitrary offsets and lengths, shared ranges, partial overlap, empty strings, invalid offsets, alignment boundaries, and record-area overlap.
+- [x] Uses BOS string and name records; zero-length name encodings are represented as empty strings because BOS name length zero is reserved.
+- [x] Successful decodes are checked against the exact referenced source byte slices.
+- [x] No production code changes and no additional test file.
+- [ ] gofmt, focused fuzz, `go test ./...`, race, vet, and Lexer/Parser coverage remain unexecuted; no pass or coverage percentage is claimed.
+- [x] Push workflow lookup for implementation commit `9bba12b5283dc9ad5cf70e770ce17c400370d59a` returned no runs.
+- Plan: `docs/plans/2026-12-19-bos-string-area-boundaries-increment-838.md`.
