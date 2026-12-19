@@ -346,9 +346,9 @@ func (l *Lexer) scanHexString(start Position) (Token, error) {
 			if len(digits)%2 == 1 {
 				digits = append(digits, '0')
 			}
-			decoded, err := decodeHexString(digits)
-			if err != nil {
-				return Token{}, &LexError{Position: start, Message: "invalid hexadecimal string"}
+			decoded := make([]byte, len(digits)/2)
+			for i := range decoded {
+				decoded[i] = hexValue(digits[i*2])<<4 | hexValue(digits[i*2+1])
 			}
 			return l.token(String, start, string(decoded)), nil
 		}
@@ -640,28 +640,6 @@ func isDelimiterOrSpace(b byte) bool {
 	return false
 }
 func isHex(b byte) bool { return b >= '0' && b <= '9' || b >= 'a' && b <= 'f' || b >= 'A' && b <= 'F' }
-// decodeHexString decodes an already whitespace-filtered hexadecimal payload.
-func decodeHexString(digits []byte) ([]byte, error) {
-	decoded := make([]byte, len(digits)/2)
-	if _, err := hexDecode(decoded, digits); err != nil {
-		return nil, err
-	}
-	return decoded, nil
-}
-
-func hexDecode(dst, src []byte) (int, error) {
-	if len(src) != len(dst)*2 {
-		return 0, fmt.Errorf("hexadecimal input length does not match destination")
-	}
-	for i := 0; i < len(dst); i++ {
-		hi, lo := src[i*2], src[i*2+1]
-		if !isHex(hi) || !isHex(lo) {
-			return 0, fmt.Errorf("bad hex")
-		}
-		dst[i] = hexValue(hi)<<4 | hexValue(lo)
-	}
-	return len(dst), nil
-}
 func lower(b byte) byte {
 	if b >= 'A' && b <= 'Z' {
 		return b + ('a' - 'A')
