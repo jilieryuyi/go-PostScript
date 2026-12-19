@@ -30389,3 +30389,78 @@ func TestParseSourceBOSInDictionaryKeyAndValuePositions(t *testing.T) {
 			after.Token.Start.Offset, after.Token.End.Offset, len(source)-6, len(source))
 	}
 }
+
+// TestDictionaryBOSOperandsResolveInSourceOrder verifies independent BOS
+// envelopes in dictionary key and value positions invoke the system-name
+// resolver in the same order as their source operands.
+func TestDictionaryBOSOperandsResolveInSourceOrder(t *testing.T) {
+	keyIndex, valueIndex := uint32(8931), uint32(8932)
+	keyPos := lexer.Position{Offset: 2, Line: 1, Column: 3}
+	valuePos := lexer.Position{Offset: 14, Line: 1, Column: 15}
+	endPos := lexer.Position{Offset: 26, Line: 1, Column: 27}
+	keySequence := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: keyIndex}, Executable: true},
+		},
+	}
+	valueSequence := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 6, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: valueIndex}},
+		},
+	}
+	var calls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		calls = append(calls, index)
+		switch index {
+		case keyIndex:
+			return "resolved-key", true
+		case valueIndex:
+			return "resolved-value", true
+		default:
+			return "", false
+		}
+	})
+	tokens := []lexer.Token{
+		{Kind: lexer.DictionaryStart, Start: lexer.Position{Offset: 0, Line: 1, Column: 1}, End: keyPos},
+		{Kind: lexer.BinaryObjectSequence, Value: keySequence, Start: keyPos, End: valuePos},
+		{Kind: lexer.BinaryObjectSequence, Value: valueSequence, Start: valuePos, End: endPos},
+		{Kind: lexer.DictionaryEnd, Start: endPos, End: lexer.Position{Offset: 28, Line: 2, Column: 3}},
+		{Kind: lexer.LiteralName, Text: "/after", Value: "after", Start: lexer.Position{Offset: 29, Line: 2, Column: 4}, End: lexer.Position{Offset: 35, Line: 2, Column: 10}},
+		{Kind: lexer.EOF, Start: lexer.Position{Offset: 35, Line: 2, Column: 10}, End: lexer.Position{Offset: 35, Line: 2, Column: 10}},
+	}
+	program, err := NewWithSystemNameResolver(tokens, resolver).Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	if !reflect.DeepEqual(calls, []uint32{keyIndex, valueIndex}) {
+		t.Fatalf("Resolver calls = %v, want source order [%d %d]", calls, keyIndex, valueIndex)
+	}
+	if program == nil || len(program.Nodes) != 2 {
+		t.Fatalf("Program = %#v, want dictionary and trailing name", program)
+	}
+	dictionary := program.Nodes[0]
+	if dictionary.Kind != DictionaryNode || len(dictionary.Children) != 2 {
+		t.Fatalf("Dictionary = %#v, want two ordered operands", dictionary)
+	}
+	key := dictionary.Children[0]
+	if key.Kind != ArrayNode || len(key.Children) != 1 ||
+		key.Children[0].Token.Kind != lexer.Name ||
+		key.Children[0].Token.Value != "resolved-key" ||
+		!key.Children[0].Executable {
+		t.Errorf("resolved dictionary key = %#v, want executable resolved-key", key)
+	}
+	value := dictionary.Children[1]
+	if value.Kind != ArrayNode || len(value.Children) != 1 ||
+		value.Children[0].Token.Kind != lexer.ImmediatelyEvaluatedName ||
+		value.Children[0].Token.Value != "resolved-value" ||
+		value.Children[0].Executable {
+		t.Errorf("resolved dictionary value = %#v, want non-executable immediately-evaluated resolved-value", value)
+	}
+	if program.Nodes[1].Kind != AtomNode ||
+		program.Nodes[1].Token.Kind != lexer.LiteralName ||
+		program.Nodes[1].Token.Value != "after" {
+		t.Errorf("trailing sibling = %#v, want /after", program.Nodes[1])
+	}
+}
