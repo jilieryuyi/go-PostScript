@@ -2349,3 +2349,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, focused fuzzing, parser/full tests, race, and vet when available.
 - [ ] Record CI result; failures do not block development.
 - CI: no push workflow runs were returned for implementation commit `ad6d16f8e3278adc1ce77b9fd4f61f127fbfdff3`; outcome unavailable. Runtime validation pending; CI does not block development.
+
+
+### Increment 794 — Cross-Parser isolation for shared BOS token graphs
+- [x] Archive plan at `docs/plans/2026-12-19-parser-cross-parser-bos-isolation-increment-794.md`.
+- [ ] Add bounded fuzz coverage beside existing cross-token BOS graph tests in `parser/parser_test.go`; no new test file.
+- [ ] Verify repeated BOS token roots share identity within each Parser snapshot but are detached across Parser instances and from caller data.
+- [ ] Mutate/parse one snapshot and verify sibling Parser and fresh Parser results remain stable.
+- [ ] Cover malformed graph failure isolation and cached-error rollback.
+- [ ] Run gofmt, focused fuzzing, parser/full tests, race, and vet when available.
+- [ ] Record CI result; failures do not block development.
