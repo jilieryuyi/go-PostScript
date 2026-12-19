@@ -5124,3 +5124,17 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [ ] 执行 gofmt、Parser 定向测试及全量 Go 测试；当前没有执行结果。
 - [ ] 检查 Increment 1130 Go CI 与 Runner Diagnostic 日志。
 - 测试提交：`b63d0723e60c890d8956aa4f78dd77d79076fea1`。
+
+
+## Increment 1132 — Resolver 回调期间相互递归共享容器快照隔离
+- **状态：回归测试已扩展并提交；执行验证与 CI 待完成**
+- [x] 先归档计划：`docs/plans/2026-12-20-parser-resolver-mutual-any-payload-increment-1132.md`。
+- [x] 扩展现有嵌套 BOS Resolver 测试，继续使用 `parser/parser_test.go`，不新增测试文件。
+- [x] 增加 sibling `[]any` 容器，与主 wrapper 建立双向循环；两个容器均引用同一个嵌套 BOS 对象，并通过不同 BOS payload 路径进入快照图。
+- [x] Resolver 回调修改嵌套 BOS 标量，并清空两个调用方容器。
+- [x] 验证 Parser 快照保留主容器自循环、两个容器之间的相互循环、共享容器身份，以及与后续 Token 相同的克隆 BOS 对象。
+- [x] 验证后续 AST 仍物化原始标量，Parse 缓存行为稳定。
+- [x] 未修改生产代码。
+- [ ] 执行 gofmt、Parser 定向测试及全量 Go 测试；当前没有执行结果。
+- [ ] 检查 Increment 1131 Go CI 与 Runner Diagnostic 日志。
+- 测试提交：`13f681396f13b9b23ca973b3cc503850d2fc0c08`、`ad483ad344a1c2bfcbf9745a1cf9751999c4c416`。
