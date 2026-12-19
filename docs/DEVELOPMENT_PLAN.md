@@ -5704,3 +5704,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] No production code changes.
 - [ ] gofmt, focused fuzz, package/full tests, race, and vet remain unexecuted; no pass is claimed.
 - [ ] CI outcome pending; failures do not block the next increment.
+
+
+### Increment 785 — Binary Object Sequence graph boundaries and mixed streams
+
+- [x] Archived the plan before implementation.
+- [x] Added three fuzz targets to existing `parser/parser_test.go`; no new test file.
+- [x] Covered binary arrays interleaved with ordinary atoms and text arrays, including node order and payload preservation.
+- [x] Covered out-of-range and negative array references, reference-length metadata mismatch, unsupported object type, and invalid integer payload; asserted diagnostics, positions, and parser rollback.
+- [x] Covered shared array references and recursive self-reference, including max-depth enforcement on the cycle-closing node.
+- [x] No production code changes.
+- [ ] gofmt, focused fuzz, package/full tests, race, and vet remain unexecuted; no pass is claimed.
+- [ ] CI outcome pending; failures do not block the next increment.
