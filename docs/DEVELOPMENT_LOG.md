@@ -5812,5 +5812,5 @@
 - [x] Checked forward progress after recoverable delimiter errors and stable repeated EOF after both recoverable and terminal errors.
 - [x] Confirmed `All()` and `Next()` expose identical first lexical error position/message for malformed cases.
 - [ ] Local formatting and Go tests were not run through the GitHub connection; no test pass is claimed.
-- [x] CI lookup for test commit `cc99ac713023c626fd78aa78ed08109530575406` returned no push runs.
+- [x] Go CI run `50441533534` and Runner Diagnostic run `50441533570` failed without step details/log URLs; root cause remains unknown and does not block development.
 - Plan: `docs/plans/2026-12-19-lexer-error-recovery-eof-increment-649.md`.
