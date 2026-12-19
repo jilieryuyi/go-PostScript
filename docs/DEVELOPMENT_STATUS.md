@@ -7133,3 +7133,6 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Local gofmt, focused fuzz, package/full tests, race, and vet not executed; no pass claimed.
 - [ ] CI for implementation commit pending.
 - Plan: `docs/plans/2026-12-19-parser-unknown-token-eof-boundary-increment-781.md`.
+
+
+- CI outcome for increment 781 implementation commit `21fa52ae1d1b00633e2f32490fcb4a4b0e13f1ed`: Go CI failed (run `50460440514`); Runner Diagnostic failed (run `50460440629`). Both job records have `steps: null` and no logs URL. Root cause is not established; development continues independently.
