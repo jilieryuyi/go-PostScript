@@ -5730,3 +5730,14 @@
 - [x] CI lookup for test commit `df7392ce34833d749c9c8a623b2fc352aaa5214b` returned no push workflow runs or status checks.
 - Plan: `docs/plans/2026-12-19-independent-real-float32-boundaries-increment-641.md`.
 - Test commit: `df7392ce34833d749c9c8a623b2fc352aaa5214b`.
+
+
+## 2026-12-19 — Lexer standalone binary Real truncation increment 642
+- [x] Added 12 truncation cases to existing `lexer/lexer_test.go` for binary Real codes 138, 139, and 140.
+- [x] Tested payload lengths 0 through 3; all cases assert the expected 4-byte payload diagnostic, introducer source position, and cursor offset 1.
+- [x] Static review confirms the shared decoder's length check occurs before payload advancement; no partial payload consumption is expected.
+- [x] No production changes and no additional test file.
+- [ ] Local gofmt, focused Lexer tests, full `go test ./...`, and coverage were not executed; no passing result or coverage figure is claimed.
+- [ ] CI Runner Diagnostic #2052 and Go CI #2438 were queued at archival time; final conclusions are pending.
+- Plan: `docs/plans/2026-12-19-standalone-real-truncation-increment-642.md`.
+- Test commit: `13d7a78883ee3d8117c1b71157f65511ad473693`.
