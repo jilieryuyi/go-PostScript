@@ -2156,3 +2156,18 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] CI status pending for implementation commit `a67a3da`.
 
 - CI result: Go CI #2595 and Runner Diagnostic #2209 failed; both jobs returned `steps=null` and `logs_url=null`, so no actionable diagnostic was exposed. CI failure does not block development.
+
+
+## 2026-12-19 — Increment 787: Binary executable flags, overlapping references, and envelope metadata
+- [x] Plan archived at `docs/plans/2026-12-19-parser-binary-executable-overlap-metadata-increment-787.md`.
+- [x] Three fuzz targets added to the existing `parser/parser_test.go`; no new test file.
+- [x] Covered executable attributes, encoded-name literalness, overlapping BOS array references, and sequence envelope metadata.
+- [x] Production code unchanged.
+- [ ] Runtime validation not executed; no pass claimed.
+- [x] CI failure recorded for Go CI #2581 and Runner Diagnostic #2195; both exposed no job steps/logs, so root cause is unknown.
+
+## 2026-12-19 — Increment 788: End-to-end BOS opaque-payload line-ending positions
+- [x] Plan archived at `docs/plans/2026-12-19-parser-bos-opaque-payload-line-positions-increment-788.md`.
+- [ ] Implementation pending: add cross-layer fuzz coverage in `parser/parser_test.go` for binary String payload CR/LF handling and following-token positions.
+- [ ] Runtime validation pending; no tests have been run in this environment.
+- [ ] CI outcome pending.
