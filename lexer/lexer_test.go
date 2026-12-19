@@ -12062,3 +12062,35 @@ func FuzzBOSScalarObjectFieldInvariants(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzBOSUndefinedObjectTypeCodes verifies that reserved BOS object type
+// codes are rejected regardless of executable metadata or numeric fields.
+func FuzzBOSUndefinedObjectTypeCodes(f *testing.F) {
+	f.Add(byte(7), byte(128), false, uint16(0), uint32(0))
+	f.Add(byte(8), byte(129), true, uint16(0xffff), uint32(0xffffffff))
+	f.Add(byte(11), byte(130), false, uint16(1), uint32(0x80000000))
+	f.Add(byte(127), byte(131), true, uint16(0x7fff), uint32(0x7fffffff))
+	f.Add(byte(0xff), byte(128), true, uint16(0), uint32(0))
+
+	f.Fuzz(func(t *testing.T, rawCode, tokenType byte, executable bool, length uint16, value uint32) {
+		code := rawCode & 0x7f
+		switch code {
+		case 0, 1, 2, 3, 4, 5, 6, 9, 10:
+			code = 7
+		}
+		if tokenType < 128 || tokenType > 131 {
+			tokenType = 128 + tokenType%4
+		}
+		recordType := code
+		if executable {
+			recordType |= 0x80
+		}
+		little := tokenType == 129 || tokenType == 131
+		payload := bosObject(recordType, length, value, little)
+		if sequence, err := decodeBinaryObjectSequence(tokenType, 1, 4+len(payload), payload, little, nil); err == nil {
+			t.Fatalf("undefined type code %d accepted (token=%d executable=%t length=%d value=%#x): %#v",
+				code, tokenType, executable, length, value, sequence)
+		}
+	})
+}
