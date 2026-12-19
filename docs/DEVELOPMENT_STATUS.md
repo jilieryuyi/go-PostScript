@@ -8273,3 +8273,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Remaining cross-cycle/multi-node cycle fixtures, gofmt, race and fresh CI remain pending.
 - Commit: `212d3c28cd62298e99c605f917991e9226ccec3f`.
 - Plan: `docs/plans/2026-12-19-parser-bos-fuzz-fixture-repair-increment-979.md`.
+
+
+### Increment 979 — Parser BOS fuzz fixture repair (follow-up)
+
+- [x] Corrected invalid-token cursor expectations: illegal tokens are parsed after prior valid nodes, while unknown token kinds and EOF-order preflight failures retain cursor zero.
+- [x] Separated the mixed nested payload snapshot-clone check from the public Parse token stream; the former used an invalid String payload and caused a false parse failure.
+- [x] Corrected shallow/deep shared-cycle root offsets and unwrapped the shallow-root wrapper in the branch assertion.
+- [x] Corrected the shared-DAG cycle assertion for path-dependent expansion and rebuilt the multi-node cycle graph with explicit wrapper records.
+- [x] Fixed the exact gofmt field alignment reported by Go CI #2996.
+- [ ] Go CI #3003 / Runner Diagnostic #2617 pending.
+- Go CI #2996 coverage: Lexer 100.0%, Parser 100.0%; Lexer Fuzz, Parser Source Fuzz, arbitrary-token Fuzz, and Vet passed. Format gate failed on field alignment, now fixed. Full tests and Race step failed due test failures across Lexer/Parser/VM; downloaded log contained no DATA RACE warning.
+- Commits: `212d3c2`, `5279484`, `60046a9`, `cde7575`, `d1eaafe`, `e35e8df`, `2f0a0e5`, `e7cdcac`.
