@@ -417,3 +417,10 @@
 
 
 - Increment 1105 CI recheck: Go CI #3212 (run `50530711983`) pending with no jobs; Runner Diagnostic #2826 (run `50530711960`) has validation job `155916348071` queued without steps/logs. Go CI #3211 was cancelled after the newer test commit superseded it. No test/race/fuzz/coverage/vet pass is claimed.
+
+## 2026-12-20 — Increment 1106: Shared target deep-path Resolver panic
+- Refreshed `main` and Actions; prior Go CI #3212 remains pending without jobs and Runner Diagnostic #2826 queued without steps/logs.
+- Inspected shared-target different-depth success coverage and existing BOS Resolver panic/cache tests.
+- Confirmed missing direct case: first shallow occurrence resolves successfully, then a deeper occurrence of the same shared encoded-name target panics.
+- Archived the incremental plan before implementation: `docs/plans/2026-12-20-parser-shared-target-depth-panic-increment-1106.md`.
+- Regression implementation and validation remain pending.
