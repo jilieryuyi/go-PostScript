@@ -1576,3 +1576,18 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Plan: `docs/plans/2026-12-19-homogeneous-number-array-validation-increment-698.md`.
 
 - Increment 698 CI review: Go CI run `50448749094` (#2513) and Runner Diagnostic run `50448749041` (#2127) failed with empty job step arrays; cause is unconfirmed, no test pass is claimed, and CI failure does not block continued development.
+
+
+### 2026-12-19 — Increment 699: Homogeneous-number-array payload fuzzing
+- [x] Archived the incremental plan before implementation.
+- [x] Added bounded `FuzzParseHomogeneousNumberArrayPayloadKinds` to existing `parser/parser_test.go`; input is capped at 16 bytes.
+- [x] Fuzzes valid int64/float64 values and invalid string/nil/bool values in mixed sequences.
+- [x] Asserts AST node kind, literal/executable attribute, order, value, numeric token kind, and source spans for valid arrays.
+- [x] Asserts positioned SyntaxError, nil partial Program, and identical cached error for invalid arrays.
+- [x] Reuses existing table-driven and depth-boundary tests instead of duplicating those cases.
+- [x] Removed the redundant Increment 698 test block after auditing pre-existing focused coverage.
+- [x] No production code changes and no additional test file.
+- [ ] gofmt, `go test ./parser`, `go test ./...`, active fuzzing, race, vet, and coverage remain unexecuted; no pass is claimed.
+- Test commit: `798fbbd8cc10a1b3254a62c6ede530eaa3710337`.
+- Cleanup commit: `40561cf5e1d2b054ea5d183f438d821614943415`.
+- Plan: `docs/plans/2026-12-19-homogeneous-number-array-payload-fuzz-increment-699.md`.
