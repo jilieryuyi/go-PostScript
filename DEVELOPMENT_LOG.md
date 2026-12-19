@@ -954,3 +954,14 @@
 - CI: current-commit workflow state to be recorded after checking GitHub Actions.
 
 - CI follow-up: Go CI run `50541693367` remains pending with no jobs allocated. Runner Diagnostic run `50541693403` remains queued with job `155950772917` not started and no steps/logs exposed. Treat this as runner allocation/queue delay, not a test failure or pass.
+
+
+## 2026-12-20 — Increment 1154 audit correction
+- Removed the just-added redundant nil/empty payload test in commit `75e2d383e1135f1262afd9fe1c9e6b79c3fe6ba9` after finding existing broader coverage in `parser/parser_test.go`. The plan now records reuse of existing tests rather than claiming a duplicate test as useful progress.
+
+## 2026-12-20 — Increment 1155: Parser source-position helper boundary matrix
+- Archived the plan before implementation.
+- Added `TestParserSourcePositionHelperBoundaryMatrix` to the existing Parser test file.
+- Covered valid/invalid line-column coordinates, same-line and multiline offset deltas, allowed/disallowed CRLF split boundaries, coordinate completeness, and ordering.
+- Test commit: `e7f6f553ea837615cb1318a6ad8f489cc829684a`.
+- Validation is pending. GitHub Go CI run `50541959233` is pending and Runner Diagnostic `50541959264` is queued. No runner logs or test output are available.
