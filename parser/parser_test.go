@@ -30128,11 +30128,11 @@ func TestTopLevelBOSFailureCachesErrorAfterEarlierRoot(t *testing.T) {
 		syntaxErr.Position != secondPos {
 		t.Fatalf("first Parse() error = %#v, want out-of-sequence SyntaxError at %+v", firstErr, secondPos)
 	}
-	if !reflect.DeepEqual(calls, []uint32{901}) {
-		t.Fatalf("Resolver calls after first Parse() = %v, want only successful first-root call [901]", calls)
+	if len(calls) != 0 {
+		t.Fatalf("Resolver calls after preflight failure = %v, want none before later malformed root is detected", calls)
 	}
-	if p.pos != 1 || p.depth != 0 {
-		t.Fatalf("parser state after failure = pos %d depth %d, want failing root cursor 1 and balanced depth 0", p.pos, p.depth)
+	if p.pos != 0 || p.depth != 0 {
+		t.Fatalf("parser state after preflight failure = pos %d depth %d, want untouched 0/0", p.pos, p.depth)
 	}
 
 	repeatedProgram, repeatedErr := p.Parse()
@@ -30142,11 +30142,11 @@ func TestTopLevelBOSFailureCachesErrorAfterEarlierRoot(t *testing.T) {
 	if repeatedErr != firstErr {
 		t.Fatalf("repeated Parse() error = %p, first error = %p; want cached error identity", repeatedErr, firstErr)
 	}
-	if !reflect.DeepEqual(calls, []uint32{901}) {
-		t.Fatalf("Resolver calls after repeated Parse() = %v, want cached call history [901]", calls)
+	if len(calls) != 0 {
+		t.Fatalf("Resolver calls after repeated Parse() = %v, want none after cached preflight failure", calls)
 	}
-	if p.pos != 1 || p.depth != 0 {
-		t.Fatalf("parser state after repeated Parse() = pos %d depth %d, want unchanged 1/0", p.pos, p.depth)
+	if p.pos != 0 || p.depth != 0 {
+		t.Fatalf("parser state after repeated Parse() = pos %d depth %d, want unchanged 0/0", p.pos, p.depth)
 	}
 }
 
@@ -30551,7 +30551,7 @@ func TestDictionaryBOSOperandsResolveInSourceOrder(t *testing.T) {
 // TestDictionaryLateMalformedBOSRollsBackAndCachesResolverSideEffects verifies
 // a valid earlier dictionary BOS operand may resolve before a later malformed
 // BOS aborts the dictionary, while repeated Parse calls reuse the cached error.
-func TestDictionaryLateMalformedBOSRollsBackAndCachesResolverSideEffects(t *testing.T) {
+func TestDictionaryLateMalformedBOSPreflightPreventsResolverSideEffects(t *testing.T) {
 	dictionaryPos := lexer.Position{Offset: 0, Line: 1, Column: 1}
 	firstBOSPos := lexer.Position{Offset: 3, Line: 1, Column: 4}
 	failingBOSPos := lexer.Position{Offset: 15, Line: 2, Column: 1}
@@ -30590,8 +30590,8 @@ func TestDictionaryLateMalformedBOSRollsBackAndCachesResolverSideEffects(t *test
 		syntaxErr.Position != failingBOSPos {
 		t.Fatalf("first Parse() error = %#v, want unsupported type 99 at %+v", firstErr, failingBOSPos)
 	}
-	if !reflect.DeepEqual(calls, []uint32{systemNameIndex}) {
-		t.Fatalf("Resolver calls after failure = %v, want only earlier operand call [%d]", calls, systemNameIndex)
+	if len(calls) != 0 {
+		t.Fatalf("Resolver calls after preflight failure = %v, want none", calls)
 	}
 	if p.pos != 0 || p.depth != 0 {
 		t.Fatalf("parser state after dictionary rollback = pos %d depth %d, want 0/0", p.pos, p.depth)
@@ -30607,8 +30607,8 @@ func TestDictionaryLateMalformedBOSRollsBackAndCachesResolverSideEffects(t *test
 	if repeatedErr != firstErr {
 		t.Fatalf("repeated Parse() error = %p, first error = %p; want identical cached error", repeatedErr, firstErr)
 	}
-	if !reflect.DeepEqual(calls, []uint32{systemNameIndex}) {
-		t.Fatalf("Resolver calls after repeated Parse() = %v, want unchanged [%d]", calls, systemNameIndex)
+	if len(calls) != 0 {
+		t.Fatalf("Resolver calls after repeated Parse() = %v, want none after cached preflight failure", calls)
 	}
 	if p.pos != 0 || p.depth != 0 {
 		t.Fatalf("parser state after cached failure = pos %d depth %d, want unchanged 0/0", p.pos, p.depth)
@@ -30654,8 +30654,8 @@ func TestDictionaryEOFAfterNestedBOSResolutionRollsBackAndCachesError(t *testing
 		syntaxErr.Position != eofPos {
 		t.Fatalf("Parse() error = %#v, want unterminated dictionary at EOF %+v", firstErr, eofPos)
 	}
-	if !reflect.DeepEqual(calls, []uint32{systemNameIndex}) {
-		t.Fatalf("Resolver calls = %v, want one nested BOS callback [%d]", calls, systemNameIndex)
+	if len(calls) != 0 {
+		t.Fatalf("Resolver calls = %v, want none before unterminated dictionary is detected", calls)
 	}
 	if p.pos != 0 || p.depth != 0 {
 		t.Fatalf("parser state after dictionary EOF rollback = pos %d depth %d, want 0/0", p.pos, p.depth)
