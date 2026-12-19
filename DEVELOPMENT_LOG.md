@@ -1361,3 +1361,13 @@
 - Canonical Go CI #3301 (`50551556109`) was created for fixed SHA `8a9175c6f479dbc7e942141ac57b1963eddcae8e`; it remains Pending with no allocated jobs. The queue endpoint reports 61 queued runs, including old Runner Diagnostic entries.
 - Older diagnostic runs also report numerous Object/VM failures, but those runs tested commits hundreds of commits behind current main; these failures are not attributed to current main without fresh execution.
 - No current-main test pass or coverage percentage is claimed. 100.0% Lexer/Parser gates remain unchanged.
+
+
+## 2026-12-20 — Increment 1205: current-main validation queue reconciliation
+
+- Plan: `docs/plans/2026-12-20-current-main-validation-queue-reconciliation-increment-1205.md`.
+- Rechecked main and Actions. The source validation target remains `8a9175c6f479dbc7e942141ac57b1963eddcae8e`; Go CI #3301 (`50551556109`) is still Pending with zero jobs and no artifacts.
+- Queue snapshot: 60 queued runs, comprising 59 Runner Diagnostic runs and one Go CI run. The oldest sampled Runner Diagnostic run was created at 2026-12-19 19:50 UTC. A separate in-progress endpoint sample showed one Runner Diagnostic run, not a current-main Go CI job.
+- Reviewed canonical CI configuration: ubuntu-24.04, runner-start diagnostics before checkout, gofmt, `go test ./...`, Lexer/Parser coverage profile collection and strict 100.0% gates, race detector, three fuzz targets, and `go vet ./...`. Reviewed the diagnostic workflow and confirmed it is manual-dispatch-only.
+- Did not alter production code or CI configuration without a reproducible failure or evidence that a workflow edit would resolve runner allocation. No available connected GitHub action exposes cancellation of queued runs or workflow dispatch; neither was claimed.
+- Increment 1204's two test-source fixes remain committed in the target SHA. Fresh test execution is still unverified, so no pass or coverage percentage is claimed.
