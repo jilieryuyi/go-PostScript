@@ -6,15 +6,19 @@ Branch: `main`
 ## Goal
 Make `atan` reject the undefined input pair `0 0`, matching Adobe PostScript Language Reference. Either numerator or denominator may be zero, but not both; `0 0 atan` must report an undefined-result error.
 
-## Tasks
-- [ ] Detect both numeric operands equal to zero before computing atan.
-- [ ] Preserve both operands when rejecting the undefined pair.
-- [ ] Add tests for integer/real zero combinations and valid axis cases in existing `vm/vm_test.go`.
-- [ ] Keep VM tests consolidated; do not add a new test file.
+## Implementation
+- [x] Rejects `atan` when both converted numeric operands compare equal to zero, including negative floating-point zero.
+- [x] Validation occurs before stack mutation; both operands remain on the stack on failure.
+- [x] Added integer-zero/integer-zero and real-negative-zero/integer-zero error cases.
+- [x] Added negative vertical-axis result coverage (270 degrees); existing tests cover other axes and quadrants.
+- [x] All tests remain grouped in existing `vm/vm_test.go`; no new test file.
+
+## Validation
+- [x] Source and tests committed directly to `main`.
 - [ ] Verify gofmt, full tests, exact Lexer/Parser 100.0% statement coverage, race, fuzz targets, and vet through CI.
 
 ## CI context
-Latest observed Go CI #3335 (run `50556459351`) targets source commit `11af5b7a5d0b8ff0b1a932bcac2fed524672a7ec` and remains pending/queued. No runtime validation is inferred.
+CI #3335 was superseded by subsequent commits before execution. Latest run is being reconciled against the current main source SHA; no runtime validation is inferred.
 
 ## Status
-Plan archived before source modification.
+Implementation and grouped regression tests are committed; CI validation remains pending.
