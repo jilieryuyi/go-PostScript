@@ -5889,3 +5889,15 @@
 - [x] CI lookup returned no workflow runs for the test commit; no CI pass is claimed.
 - Plan: docs/plans/2026-12-19-bos-partial-record-all-next-parity-increment-656.md.
 - Test commit: 724134acfd7efeef9d0ad506f372709eb97b6301.
+
+## 2026-12-19 — BOS valid character-data interval matrix increment 657
+- [x] Added valid first-byte and final-byte range cases for name/string data.
+- [x] Added shared-end and nested/contained interval cases.
+- [x] Mixed empty string/array records with populated character-data references; empty offsets remain ignored.
+- [x] Covered BOS encodings 128–131 and ordinary/extended headers.
+- [x] Compared All() with repeated Next() across complete streams, including trailing binary integer and EOF.
+- [x] No production changes or new test files; test remains in lexer/lexer_test.go.
+- [ ] Local gofmt and Go tests were not run; no pass is claimed.
+- [x] CI lookup returned no workflow runs for the test commit; no CI pass is claimed.
+- Plan: docs/plans/2026-12-19-bos-valid-character-data-intervals-increment-657.md.
+- Test commit: eb3f687fac34e1889f67106d229b71ee633306f7.
