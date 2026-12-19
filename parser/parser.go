@@ -542,39 +542,13 @@ func (p *Parser) parseObject() (Node, error) {
 		if err := validateBinarySequenceMetadata(seq, tok.Start, tok.End); err != nil {
 			return Node{}, &SyntaxError{Position: tok.Start, Message: err.Error()}
 		}
-		// Preflight every record without a resolver before allowing
-		// caller-controlled callbacks. This also validates orphan records that
-		// are not reachable from the top-level array. One shared budget covers
-		// all preflight work so repeated references cannot amplify traversal.
+		// Preflight only the declared top-level roots and the records they
+		// reach. Unreferenced object-table tail records are not materialized
+		// and must not make an otherwise valid sequence fail. One shared budget
+		// covers all reachable roots so repeated references cannot amplify
+		// traversal. The resolver is deliberately withheld until validation
+		// has completed.
 		preflightNodes := 0
-		for i, obj := range seq.Objects {
-			if obj.Type == 9 {
-				ref, ok := obj.Value.(lexer.BinaryArrayReference)
-				if !ok {
-					return Node{}, &SyntaxError{Position: tok.Start, Message: "invalid binary array reference"}
-				}
-				// A zero object length is the legacy "metadata omitted" value
-				// for manually constructed BOS payloads. Keep preflight aligned
-				// with binaryObjectNodeWithResolverBudget, which applies the
-				// same compatibility rule before materialization.
-				if obj.Length != 0 && int(obj.Length) != ref.Length {
-					return Node{}, &SyntaxError{Position: tok.Start, Message: "binary array reference length metadata does not match payload"}
-				}
-				if ref.Offset < 0 || ref.Length < 0 || ref.Offset > len(seq.Objects) || ref.Length > len(seq.Objects)-ref.Offset {
-					return Node{}, &SyntaxError{Position: tok.Start, Message: "binary array reference is outside sequence"}
-				}
-				continue
-			}
-			// Orphan atomic records need payload validation, but they are not
-			// expanded into the returned AST. Give each validation-only call
-			// its own counter so it cannot consume the reachable-tree budget.
-			orphanNodes := 0
-			if _, err := binaryObjectNodeWithResolverBudget(seq, i, nil, p.depth+2, tok.Start, tok.End, p.maxDepth, nil, &orphanNodes); err != nil {
-				return Node{}, err
-			}
-		}
-		// Recursively preflight top-level reachable arrays to enforce the
-		// configured nesting-depth limit and validate cycle-closing paths.
 		preflightPath := make(map[int]bool)
 		for i := 0; i < seq.TopLevelCount; i++ {
 			if _, err := binaryObjectNodeWithResolverBudget(seq, i, preflightPath, p.depth+2, tok.Start, tok.End, p.maxDepth, nil, &preflightNodes); err != nil {
