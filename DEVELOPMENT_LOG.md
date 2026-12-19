@@ -1432,3 +1432,12 @@
 - Normalized formatting in the consolidated Parser, VM, and Lexer test files. No new test files.
 - CI #3301's race run also exposed independent Lexer/VM failures; these remain open until the fresh full test run confirms current behavior.
 - New CI #3304 was triggered by the code commits. Its result is pending; no pass claim.
+
+
+## 2026-12-20 — Increment 1212: concrete test defects from CI diagnostics
+
+- Archived plan `docs/plans/2026-12-20-ci-test-defect-fixes-increment-1212.md`.
+- CI #3302 exposed an invalid test access: the Parser overlap test indexed beyond the visible slice length instead of reslicing to capacity. Corrected using full-capacity views before comparing overlap addresses.
+- CI #3302 showed the VM test expected the first pushed value at `At(1)`; corrected to `At(0)` according to the bottom-indexed API contract.
+- Both fixes are in existing consolidated test files. No new test files.
+- Latest CI validation is pending. Remaining Lexer/Parser/VM failures require separate evidence-based diagnosis.
