@@ -16465,7 +16465,7 @@ func TestExecuteBudgetAccumulatesAcrossCalls(t *testing.T) {
 		}}); err != nil {
 			t.Fatalf("Execute %d: %v", value, err)
 		}
-		if context.Steps() != int(value) {
+		if context.Steps() != uint64(value) {
 			t.Fatalf("steps after Execute %d = %d, want %d", value, context.Steps(), value)
 		}
 	}
