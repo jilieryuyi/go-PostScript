@@ -37638,3 +37638,72 @@ func TestParserMixedTopLevelASCIIBOSResolverPanicRollsBackProgram(t *testing.T) 
 		t.Fatalf("Parser state after cached failure = pos %d depth %d, want 1/0", p.pos, p.depth)
 	}
 }
+
+// TestParserTopLevelASCIIMissDoesNotBlockLaterBOSHit verifies an unresolved
+// top-level ASCII EncodedName remains explicit while a later BOS name resolves.
+func TestParserTopLevelASCIIMissDoesNotBlockLaterBOSHit(t *testing.T) {
+	encodedASCII := lexer.EncodedSystemName{Index: 501, Literal: true}
+	encodedBOS := lexer.EncodedSystemName{Index: 502}
+	sequence := &lexer.BinaryObjectSequenceData{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{{
+			Type: 3, Length: ^uint16(0), Executable: true, Value: encodedBOS,
+		}},
+	}
+	var calls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		calls = append(calls, index)
+		switch index {
+		case encodedASCII.Index:
+			// A non-empty candidate must be ignored when found is false.
+			return "must-not-replace-encoded-name", false
+		case encodedBOS.Index:
+			return "resolved-from-bos", true
+		default:
+			t.Fatalf("unexpected Resolver index %d", index)
+			return "", false
+		}
+	})
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.EncodedName, Value: encodedASCII},
+		{Kind: lexer.BinaryObjectSequence, Value: sequence},
+		{Kind: lexer.EOF},
+	}, resolver)
+
+	program, err := p.Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v, want successful mixed top-level parse", err)
+	}
+	if program == nil || len(program.Nodes) != 2 {
+		t.Fatalf("Parse() Program = %#v, want two top-level nodes", program)
+	}
+	first := program.Nodes[0]
+	if first.Kind != AtomNode || first.Token.Kind != lexer.EncodedName {
+		t.Fatalf("first node = %#v, want unresolved EncodedName atom", first)
+	}
+	if got, ok := first.Token.Value.(lexer.EncodedSystemName); !ok || got != encodedASCII {
+		t.Fatalf("first node payload = %#v, want original encoded value %#v", first.Token.Value, encodedASCII)
+	}
+	if first.Executable {
+		t.Error("unresolved literal ASCII name is executable, want false")
+	}
+	second := program.Nodes[1]
+	if second.Kind != ArrayNode || len(second.Children) != 1 {
+		t.Fatalf("second node = %#v, want one-child BOS array", second)
+	}
+	child := second.Children[0]
+	if child.Token.Kind != lexer.Name || child.Token.Value != "resolved-from-bos" || !child.Executable {
+		t.Errorf("BOS child = %#v, want resolved executable name", child)
+	}
+	if want := []uint32{encodedASCII.Index, encodedBOS.Index}; !reflect.DeepEqual(calls, want) {
+		t.Fatalf("Resolver calls = %v, want top-level source order %v", calls, want)
+	}
+
+	cachedProgram, cachedErr := p.Parse()
+	if cachedErr != nil || cachedProgram != program {
+		t.Fatalf("repeated Parse() = (%p, %v), want cached Program %p", cachedProgram, cachedErr, program)
+	}
+	if want := []uint32{encodedASCII.Index, encodedBOS.Index}; !reflect.DeepEqual(calls, want) {
+		t.Fatalf("Resolver calls after cached Parse = %v, want unchanged %v", calls, want)
+	}
+}
