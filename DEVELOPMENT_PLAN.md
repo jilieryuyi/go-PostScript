@@ -3902,8 +3902,8 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 ### 2026-12-20 — Increment 1038: concurrent resolver suppression on preflight failure
 - [x] Inspect Parser preflight path and existing concurrent Parse tests.
 - [x] Archive `docs/plans/2026-12-20-parser-concurrent-resolver-preflight-failure-increment-1038.md` before implementation.
-- [ ] Add a grouped concurrent regression to existing `parser/parser_test.go`: an encoded name precedes a malformed composite, concurrent Parse callers share one cached SyntaxError, and the Resolver remains uncalled.
-- [ ] Assert no partial Program and unchanged original Parser cursor/depth.
+- [x] Add `TestParserConcurrentParseSuppressesResolverOnPreflightFailure` beside existing Parser concurrency tests in `parser/parser_test.go`; no new test file.
+- [x] Assert 64 concurrent callers receive one cached `*SyntaxError`, no partial Program is returned, Resolver is never called for an encoded name preceding an unterminated array, and the original Parser cursor/depth remain unchanged.
 - [ ] Run gofmt, focused/full tests, race, and vet when an execution runner is available; no unexecuted check will be marked passed.
 - [ ] Inspect CI for the resulting test commit and record actual job/log status.
 - Plan archive commit: `9e1e737d474c1fb7db7d29f40b88182802ff1228`.
