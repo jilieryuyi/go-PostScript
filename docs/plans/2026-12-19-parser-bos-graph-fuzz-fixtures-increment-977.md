@@ -1,10 +1,10 @@
 # Increment 977 — Parser BOS graph fuzz fixture and failure-boundary repair
 
-- [ ] Correct BOS graph fuzz fixtures whose reference offsets do not match the documented graph topology.
-- [ ] Align cycle-closure assertions with the materializer's path-local rule: a reference to an already-active object becomes an empty array leaf.
-- [ ] Align negative-reference assertions with the explicit negative offset/length diagnostic.
-- [ ] Correct nested composite source spans so BOS and delimiter token intervals are monotonic and non-overlapping.
-- [ ] Correct cached-Parse assertions: a cached failure preserves the cursor left by the first parse; it does not rewind it a second time.
+- [x] Correct BOS graph fuzz fixtures whose reference offsets do not match the documented graph topology.
+- [x] Align cycle-closure assertions with the materializer's path-local rule: a reference to an already-active object becomes an empty array leaf.
+- [x] Align negative-reference assertions with the explicit negative offset/length diagnostic.
+- [x] Correct nested composite source spans so BOS and delimiter token intervals are monotonic and non-overlapping.
+- [x] Correct cached-Parse assertions: a cached failure preserves the cursor left by the first parse; it does not rewind it a second time.
 - [ ] Keep all Parser tests in the existing `parser/parser_test.go`.
 - [ ] Re-run Go CI and inspect Parser coverage; do not change production semantics solely to satisfy inconsistent fixtures.
 - [ ] Update status and log with exact CI results and commit references.
@@ -19,4 +19,4 @@ Go CI #2986 log showed:
 
 ## Verification
 
-Pending fixes and fresh CI.
+Test-fixture corrections committed in `85c340b`. Go CI #2990 and Runner Diagnostic #2604 are queued; no validation result for this revision yet.
