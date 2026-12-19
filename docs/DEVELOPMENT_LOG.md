@@ -5100,6 +5100,6 @@
 - Inspection confirmed Dictionary.CopyFrom already performs permission checks, self-copy handling, candidate construction, and capacity validation before commit; no production change was necessary.
 - No new test file; related dictionary copy tests remain grouped in vm/vm_test.go.
 - Local gofmt and Go tests were not executed through this environment; no pass is claimed.
-- Push workflow lookup for test commit d1c2216ac16dceeaca9f16608ea1ffdcced7fd57 returned no runs; CI status unavailable. This does not block further development.
+- Go CI Run 50417858026 and Runner Diagnostic Run 50417858029 failed. Both jobs returned empty step lists; log retrieval returned BlobNotFound, leaving the root cause unknown. CI failure does not block further development.
 - Plan: docs/plans/2026-12-19-dictionary-copy-alias-merge-increment-528.md.
 - Test commit: d1c2216ac16dceeaca9f16608ea1ffdcced7fd57.
