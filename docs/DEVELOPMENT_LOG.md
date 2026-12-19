@@ -4998,3 +4998,10 @@
 - No production change and no additional test file. Local gofmt and Go tests have not been executed; no passing result is claimed.
 - Plan: `docs/plans/2026-12-19-interpreter-combined-stack-error-recovery-increment-517.md`.
 - Increment 517 CI: Go CI Run 50415115043 and Runner Diagnostic Run 50415115114 both failed. Job step lists were unavailable (`steps=null`); log downloads returned `BlobNotFound`. Root cause unknown. CI failure does not block the next increment.
+
+## 2026-12-19 — Increment 518: partial operand effects on later failure
+- Added `TestExecuteKeepsEarlierOperatorResultsWhenLaterOperatorFails` to the existing `vm/vm_test.go`.
+- The program performs `20 22 add` and then invokes a registered operator that returns a sentinel error. The test asserts that the completed arithmetic result `42` remains on the operand stack while dictionary entries and stack identities remain stable and the execution stack is cleared.
+- The test documents that Execute does not roll back all successful operand operations from earlier operators when a later operator fails. Interpreter reuse is also covered.
+- No production code change or new test file. Local gofmt and Go tests have not been executed; no passing result is claimed.
+- Plan: `docs/plans/2026-12-19-interpreter-partial-operand-effects-on-failure-increment-518.md`.
