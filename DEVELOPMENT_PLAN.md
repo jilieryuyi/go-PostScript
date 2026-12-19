@@ -4350,3 +4350,18 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Inspect CI logs and fix confirmed failures.
 - CI discovery immediately after test push returned no runs; Runner Diagnostic #2813 (run 50528308133) remained queued with no logs.
 - No test pass is claimed.
+
+### 2026-12-20 — Increment 1095: Resolver panic on a later BOS token
+- [x] Inspect parser-wide Resolver-free preflight, BOS token materialization, panic conversion, and cached Parse behavior.
+- [x] Identify missing sequential-token case: first BOS resolves, second BOS Resolver panics (existing coverage focused on multiple roots inside one BOS token).
+- [x] Archive incremental plan before test changes.
+- [x] Add TestParserBOSResolverPanicOnLaterTokenPreservesFailureBoundary to parser/parser_test.go.
+- [x] Assert nil partial Program, Resolver call order [201, 202], failing-token cursor 1, depth cleanup, original panic value, and stable cached error with no repeated callback.
+- [x] Document that external side effects from the first Resolver callback cannot be rolled back.
+- [x] No production changes and no new test file.
+- Plan: docs/plans/2026-12-20-parser-bos-sequential-resolver-panic-increment-1095.md.
+- Test commit: 38e0c5bcfa2b7e23e724d0866a2b5b9c6a578c8e.
+- [ ] Run focused and full tests when CI runner becomes available.
+- [ ] Inspect CI logs and repair confirmed failures.
+- CI discovery after test push returned no workflow runs; Go CI #3200 had no jobs and Runner Diagnostic #2814 remained queued without logs.
+- No test pass is claimed.
