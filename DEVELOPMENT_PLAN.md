@@ -3461,3 +3461,10 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Corrected sequential-depth/nested-EOF token ordering, atom payload diagnostics, and unknown-token cursor expectation.
 - [ ] CI pending for `64cbc22`.
 - Plan: `docs/plans/2026-12-19-parser-nested-composite-order-increment-957.md`.
+
+
+## 2026-12-19 — Increment 958
+
+- [x] Removed stale unknown-token cursor local.
+- [ ] CI pending for `298f917`.
+- Plan: `docs/plans/2026-12-19-parser-unknown-token-unused-local-increment-958.md`.
