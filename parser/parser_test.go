@@ -26924,3 +26924,40 @@ func TestParseDecimalExponentSourceToAST(t *testing.T) {
 		})
 	}
 }
+
+
+func TestParseDecimalExponentMalformedNamesAndOverflowDiagnostics(t *testing.T) {
+	t.Run("malformed numeric-like spellings remain executable names", func(t *testing.T) {
+		for _, source := range []string{"1e", "1e+", "1e-", "1E++2", "1e2x"} {
+			t.Run(source, func(t *testing.T) {
+				program, err := ParseSource([]byte(source))
+				if err != nil {
+					t.Fatalf("ParseSource(%q) error = %v", source, err)
+				}
+				if len(program.Nodes) != 1 {
+					t.Fatalf("AST node count = %d, want 1", len(program.Nodes))
+				}
+				node := program.Nodes[0]
+				if node.Kind != AtomNode || node.Token.Kind != lexer.Name ||
+					node.Token.Text != source || node.Token.Value != source || !node.Executable {
+					t.Fatalf("AST node = %#v, want executable Name atom preserving %q", node, source)
+				}
+			})
+		}
+	})
+
+	t.Run("numeric overflow preserves lexical diagnostic", func(t *testing.T) {
+		_, err := ParseSource([]byte("1e309"))
+		lexErr, ok := err.(*lexer.LexError)
+		if !ok {
+			t.Fatalf("ParseSource() error = %T (%v), want original *lexer.LexError", err, err)
+		}
+		if lexErr.Message != "numeric value exceeds implementation range" {
+			t.Fatalf("lexical error message = %q, want numeric range diagnostic", lexErr.Message)
+		}
+		wantPosition := lexer.Position{Offset: 0, Line: 1, Column: 1}
+		if lexErr.Position != wantPosition {
+			t.Fatalf("lexical error position = %+v, want %+v", lexErr.Position, wantPosition)
+		}
+	})
+}
