@@ -18035,6 +18035,42 @@ func TestPushProcedureScopeCommitsBodyAndMarkerAtomically(t *testing.T) {
 		}
 	})
 
+	t.Run("invalid marker is rejected without changing pending work", func(t *testing.T) {
+		validProcedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+			{Kind: object.IntegerKind, Value: int64(51)},
+		}}
+		cases := []struct {
+			name   string
+			marker *executionMarker
+		}{
+			{name: "nil marker", marker: nil},
+			{name: "unknown kind", marker: &executionMarker{kind: executionMarkerKind(255), procedure: validProcedure}},
+			{name: "zero repeat count", marker: &executionMarker{kind: markerRepeat, procedure: validProcedure, remaining: 0}},
+			{name: "negative repeat count", marker: &executionMarker{kind: markerRepeat, procedure: validProcedure, remaining: -1}},
+			{name: "non-procedure payload", marker: &executionMarker{kind: markerLoop, procedure: object.Object{Kind: object.IntegerKind, Value: int64(7)}}},
+		}
+
+		for _, tc := range cases {
+			t.Run(tc.name, func(t *testing.T) {
+				stack, err := NewExecutionStack(4)
+				if err != nil {
+					t.Fatal(err)
+				}
+				sentinel := object.Object{Kind: object.IntegerKind, Value: int64(77)}
+				if err := stack.Push(sentinel); err != nil {
+					t.Fatal(err)
+				}
+				before := append([]object.Object(nil), stack.values...)
+				if err := stack.pushProcedureScope(tc.marker); err == nil {
+					t.Fatal("pushProcedureScope unexpectedly accepted invalid marker")
+				}
+				if !reflect.DeepEqual(stack.values, before) {
+					t.Fatalf("invalid marker changed pending work: before=%#v after=%#v", before, stack.values)
+				}
+			})
+		}
+	})
+
 	t.Run("body executes before marker", func(t *testing.T) {
 		stack, err := NewExecutionStack(4)
 		if err != nil {
