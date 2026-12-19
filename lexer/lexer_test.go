@@ -3188,6 +3188,11 @@ func TestLexErrorFormatting(t *testing.T) {
 	if err != "lexer: bad token at 3:5" {
 		t.Fatalf("LexError.Error() = %q", err)
 	}
+
+	var nilError *LexError
+	if got, want := nilError.Error(), "lexer: <nil>"; got != want {
+		t.Fatalf("nil LexError.Error() = %q, want %q", got, want)
+	}
 }
 
 // TestLexerGrammarHelperBoundaries keeps the lexical grammar's small
