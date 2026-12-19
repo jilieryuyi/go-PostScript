@@ -3714,7 +3714,7 @@ func TestParseRejectsEveryUnknownTokenKind(t *testing.T) {
 			if !ok {
 				t.Fatalf("error = %#v, want *SyntaxError", err)
 			}
-			want := fmt.Sprintf("unknown token kind %d", value)
+			want := fmt.Sprintf("unknown token kind: %d", value)
 			if syntaxErr.Message != want {
 				t.Errorf("message = %q, want %q", syntaxErr.Message, want)
 			}
@@ -4215,8 +4215,8 @@ func TestParseRejectsUnknownTokenKindPreservesPosition(t *testing.T) {
 	if !ok {
 		t.Fatalf("error = %#v, want *SyntaxError", err)
 	}
-	if syntaxErr.Message != "unknown token kind 255" {
-		t.Errorf("message = %q, want unknown token kind 255", syntaxErr.Message)
+	if syntaxErr.Message != "unknown token kind: 255" {
+		t.Errorf("message = %q, want unknown token kind: 255", syntaxErr.Message)
 	}
 	if syntaxErr.Position != (lexer.Position{Line: 4, Column: 9}) {
 		t.Errorf("position = %+v, want token start", syntaxErr.Position)
@@ -6836,7 +6836,7 @@ func TestNewPreservesSameStartSlicesWithDifferentCapacities(t *testing.T) {
 // parser's defensive preconditions independently of the normal dispatch path.
 func TestParseCompositePreconditionErrors(t *testing.T) {
 	position := lexer.Position{Offset: 3, Line: 2, Column: 1}
-	arrayOpen := lexer.Token{Kind: lexer.ArrayStart, Start: position}
+	arrayOpen := lexer.Token{Kind: lexer.ArrayStart, Start: position, End: position}
 	tests := []struct {
 		name    string
 		parser  *Parser
@@ -6848,7 +6848,7 @@ func TestParseCompositePreconditionErrors(t *testing.T) {
 		{name: "empty stream", parser: &Parser{}, kind: ArrayNode, closing: lexer.ArrayEnd, want: "unexpected end of token stream"},
 		{name: "invalid node kind", parser: &Parser{tokens: []lexer.Token{arrayOpen}}, kind: DictionaryNode, closing: lexer.ArrayEnd, want: "invalid composite node kind"},
 		{name: "invalid closing token", parser: &Parser{tokens: []lexer.Token{arrayOpen}}, kind: ArrayNode, closing: lexer.ProcedureEnd, want: "invalid composite closing token"},
-		{name: "unexpected opening token", parser: &Parser{tokens: []lexer.Token{{Kind: lexer.ProcedureStart, Start: position}}}, kind: ArrayNode, closing: lexer.ArrayEnd, want: "unexpected composite opening token"},
+		{name: "unexpected opening token", parser: &Parser{tokens: []lexer.Token{{Kind: lexer.ProcedureStart, Start: position, End: position}}}, kind: ArrayNode, closing: lexer.ArrayEnd, want: "unexpected composite opening token"},
 		{name: "depth limit", parser: &Parser{tokens: []lexer.Token{arrayOpen}, depth: 1, maxDepth: 1}, kind: ArrayNode, closing: lexer.ArrayEnd, want: "maximum composite nesting depth exceeded"},
 	}
 	for _, tt := range tests {
@@ -6884,7 +6884,7 @@ func TestParseDictionaryPreconditionErrors(t *testing.T) {
 	}{
 		{name: "nil parser", parser: nil, want: "nil parser"},
 		{name: "empty stream", parser: &Parser{}, want: "unexpected end of token stream"},
-		{name: "unexpected opening token", parser: &Parser{tokens: []lexer.Token{{Kind: lexer.Integer, Start: position}}}, want: "unexpected dictionary opening token"},
+		{name: "unexpected opening token", parser: &Parser{tokens: []lexer.Token{{Kind: lexer.Integer, Start: position, End: position}}}, want: "unexpected dictionary opening token"},
 		{name: "depth limit", parser: &Parser{tokens: []lexer.Token{{Kind: lexer.DictionaryStart, Start: position}}, depth: 1, maxDepth: 1}, want: "maximum composite nesting depth exceeded"},
 	}
 	for _, tt := range tests {
