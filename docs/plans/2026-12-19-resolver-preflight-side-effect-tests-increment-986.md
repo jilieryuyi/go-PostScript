@@ -6,9 +6,9 @@
 - [x] Update the top-level BOS roots test: a malformed later root must be detected before resolving an earlier root; the real Parser cursor remains untouched.
 - [x] Keep Parse error identity/caching assertions and zero-side-effect assertions on repeated Parse calls.
 - [x] Keep all regressions in parser/parser_test.go; no new test file.
-- [ ] Review current Go CI #3033 and Runner Diagnostic #2647; follow up on actionable logs.
+- [x] Reviewed Go CI #3033 / Runner Diagnostic #2647; Go CI #3033 was cancelled without job logs, and a fresh Go CI #3036 plus Runner Diagnostic #2650 were triggered by the test commit.
 - [ ] Verify focused/full Parser tests, gofmt, race, fuzz, Vet, and coverage from actual runner output; do not infer success.
-- [ ] Update DEVELOPMENT_STATUS.md and DEVELOPMENT_LOG.md with this increment and the latest CI evidence.
+- [x] Updated DEVELOPMENT_STATUS.md and DEVELOPMENT_LOG.md with this increment and the latest CI evidence.
 
 ## Rationale
 
@@ -26,3 +26,8 @@ Increment 985 changed the failure-side-effect contract for Parser instances conf
 
 - CI Go #3033 (Run 50503908467) and Runner Diagnostic #2647 (Run 50503908410) were still queued at the last check, with no job steps or logs.
 - Local Go execution is unavailable. Focused/full tests, gofmt, race, fuzz, Vet, and coverage are not yet verified.
+## Latest CI update
+
+- Go CI #3033 (Run 50503908467) completed as cancelled with no steps/logs.
+- Runner Diagnostic #2647 (Run 50503908410) remained queued at last check.
+- Test commit eb39a576892b0a264d45085cf8ce214457a85595 triggered Go CI #3036 (Run 50504266794, pending) and Runner Diagnostic #2650 (Run 50504266751, queued). No test output is available yet.
