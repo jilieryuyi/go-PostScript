@@ -7976,3 +7976,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Corrected both assertions to use `wantCursor` in follow-up commit `3997c7c`.
 - [ ] Fresh CI for `3997c7c` pending.
 - Other independent failures in #2526 include broad `object` package tests, Parser BOS resolver/cycle fixtures, and VM tests; these are not attributed to this focused patch.
+
+
+## 2026-12-19 — Increment 963 — Parser declared-root referenced-tail fixture alignment
+
+- [x] Archived the incremental plan before implementation: `docs/plans/2026-12-19-parser-declared-root-referenced-tail-increment-963.md`.
+- [x] Replaced the unreachable reserved BOS atomic record in `FuzzParseBOSDeclaredRootReferencedTailIsolation` with a valid integer record; the record remains outside the declared root's referenced range.
+- [x] Clarified that the regression checks AST isolation, while every decoded record must still satisfy structural preflight.
+- [x] Kept the test in the existing `parser/parser_test.go`; no new test file and no production change.
+- [ ] Fresh CI, full tests, Race, fuzz, and 100% Lexer/Parser coverage pending for `ed27044`.
+- Plan: `docs/plans/2026-12-19-parser-declared-root-referenced-tail-increment-963.md`.
