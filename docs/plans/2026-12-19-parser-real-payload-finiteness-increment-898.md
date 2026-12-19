@@ -15,12 +15,12 @@ The parser's atom validator rejects NaN and positive/negative infinity for `lexe
 
 ## Acceptance
 - [x] Plan archived before implementation.
-- [ ] NaN and both infinities are rejected as structured SyntaxError.
-- [ ] Finite boundary values and signed zero remain accepted.
+- [x] NaN and positive/negative infinity added to the malformed-atom table with expected positioned SyntaxError.
+- [x] Largest finite float, smallest positive subnormal, positive zero, and negative zero covered as accepted values.
 - [ ] Existing parser state and error-cache assertions remain intact.
 - [ ] gofmt, focused/full tests and race tests run when Go runtime is available.
 - [ ] CI result recorded separately; runner failures do not block development.
 
 ## Completion
-- Regression implementation: pending.
+- Regression source: **completed**.
 - Runtime validation: pending; no test-pass claim until actually executed.
