@@ -5623,3 +5623,14 @@
 - Plan: `docs/plans/2026-12-19-binary-object-sequence-truncation-increment-619.md`.
 - Test commit: `e9cf43b51d9318ce9f0c62add13d905e5bff6c22`.
 - [x] CI runs `50437004109` (Go CI) and `50437004103` (Runner Diagnostic) were queued at inspection; no completion or test-pass claim. Local gofmt and Go tests were not executed through this GitHub connection.
+
+## 2026-12-19 — Lexer BOS object-record validation and recovery increment 620
+- [x] Added `TestLexBinaryObjectSequenceMalformedRecordRecoveryAcrossEncodings` to existing `lexer/lexer_test.go`.
+- [x] Covered malformed object type records through all four BOS token encodings (big/little endian, standard/native-real).
+- [x] Verified token-start `LexError`, BOS diagnostic context, unchanged payload offset after decoder failure, and deterministic recovery through ASCII integer 42, name `xxxxx`, and EOF.
+- [x] Reused existing direct decoder tests for partial object records, character-data offsets/overlap, and array-reference alignment/ranges; no duplicate tests, production changes, or extra test files.
+- [ ] Local gofmt and Go tests were not executed through this GitHub connection; no test pass is claimed.
+- [ ] CI outcome pending.
+- Plan: `docs/plans/2026-12-19-bos-object-record-validation-increment-620.md`.
+- Test commit: `8d3596fefc6281b86aba2e1acc6af34e2cbfa447`.
+- [x] Previous increment 619 CI runs `50437004109` (Go CI) and `50437004103` (Runner Diagnostic) completed with failure; both Jobs API responses had `steps=null` and `logs_url=null`, so no actionable diagnostics were available. This did not block the next increment.
