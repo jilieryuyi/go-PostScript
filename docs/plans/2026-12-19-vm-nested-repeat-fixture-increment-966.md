@@ -16,9 +16,15 @@
 ## Checklist
 
 - [x] Archive plan before implementation.
-- [ ] Correct the nested-repeat fixture's operand-stack setup.
-- [ ] Update plan, status, and development log incrementally.
+- [x] Corrected the nested-repeat fixture's operand-stack setup.
+- [x] Updated plan, status, and development log incrementally.
 - [ ] Inspect fresh CI; unrelated failures remain separate.
+
+## Implementation
+
+- Removed the stray leading integer from the outer repeat procedure. The outer body now pushes only the inner repeat count and procedure, so `[1 add]` applies to the accumulator without leaving an unrelated operand behind.
+- Test-only commit: `e8fc228`; no production code change and no new test file.
+- Fresh CI pending.
 
 ## Acceptance
 
