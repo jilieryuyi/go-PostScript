@@ -6997,3 +6997,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] No production changes and no new test file.
 - Test commit: 352d46f024d766a4833a4485f3079d8c9e6c3956.
 - [ ] CI validation pending: Go CI #3152 (50520871890) was cancelled before jobs were allocated; Runner Diagnostic #2766 (50520871879) remains queued without steps/logs. No test/coverage pass is claimed.
+
+
+## 2026-12-20 — Increment 1057: composite entry-guard state preservation
+
+- [x] Archived plan before implementation: docs/plans/2026-12-20-parser-composite-entry-guard-state-increment-1057.md.
+- [x] Added TestCompositeEntryGuardsPreserveNonZeroCallerState to parser/parser_test.go. Covers invalid node kind, invalid closing contract, unexpected opener, and depth-limit rejection after a valid prefix has advanced the cursor. Each case checks the exact SyntaxError and preserves cursor 1 and the caller's non-zero depth.
+- [x] No production changes and no new test file.
+- Test commit: c91cec5979e099bdd2878525faf162870cdb32c3.
+- [ ] CI validation pending: Go CI #3153 (50521375356) has no allocated jobs; Runner Diagnostic #2768 (50521375361) is queued without steps/logs. No test/coverage pass is claimed.
