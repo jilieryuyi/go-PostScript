@@ -1956,3 +1956,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Review CI independently; CI failures do not block subsequent development.
 - Commit: af2306a.
 - Increment 741 CI follow-up: Runner Diagnostic #2177 and Go CI #2563 failed on test commit af2306a. Both jobs returned null steps/log URLs; log downloads returned BlobNotFound (404). Root cause unavailable; CI failure does not block development.
+
+### 2026-12-19 — Increment 742: end-to-end parsing of transitive overlapping BOS roots
+- [x] Audit existing transitive object-table snapshot tests and identify missing Parse-level integration coverage.
+- [x] Add TestParseTransitiveOverlappingBOSRootsMaterializeIndependently to parser/parser_test.go.
+- [x] Exercise three distinct BOS token roots over chained overlapping capacity regions in reverse-address layout.
+- [x] Assert snapshot overlap identity, correct per-root array materialization, token source spans, independent AST leaves, caller-storage isolation, and parser cursor/depth completion.
+- [x] Keep tests grouped in parser/parser_test.go; no new test file and no production change.
+- [ ] Run gofmt, focused test, go test ./parser, full tests, race, vet, and coverage; runtime validation pending.
+- [ ] Review CI independently; CI failures do not block subsequent development.
+- Commit: 9043bb9.
