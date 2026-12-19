@@ -1418,3 +1418,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Reused the parser test file; no production changes or extra test files.
 - [ ] Local gofmt, focused/full Go tests, active fuzzing, race tests, and coverage have not been executed; no pass is claimed.
 - Plan: `docs/plans/2026-12-19-shared-cyclic-bos-depth-isolation-fuzz-increment-676.md`.
+
+
+### 2026-12-19 — Increment 677: Shared malformed BOS leaf error-path isolation fuzzing
+- [x] Archived the incremental plan before implementation.
+- [x] Added `FuzzBinaryObjectNodeSharedMalformedLeafIsolation` to `parser/parser_test.go`.
+- [x] Varies malformed leaf text, independent valid scalar, source positions, and traversal across two roots sharing the malformed leaf.
+- [x] Verifies identical SyntaxError message/position, caller path-map preservation, failure cleanup, independent-root success, and stable retry failure.
+- [x] Reused the parser test file; no production changes or extra test files.
+- [ ] Local gofmt, focused/full Go tests, active fuzzing, race tests, and coverage have not been executed; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-shared-malformed-bos-leaf-fuzz-increment-677.md`.
