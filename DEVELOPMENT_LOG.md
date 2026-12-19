@@ -566,3 +566,5 @@
 - Added `TestParserResolverMutationOfNestedBOSPayloadDoesNotChangeLaterTokenSnapshot` to existing `parser/parser_test.go`; verifies nested sequence identity, detachment from caller storage, stable later AST value under Resolver mutation, and cached Program identity.
 - Test commit: `d46aba4654919de4f28c40341441f656fc20d127`. No production changes and no new test file.
 - CI inspection pending.
+
+- CI follow-up: Go CI run `50533605346` (#3225) pending with no jobs. Runner Diagnostic `50533605418` (#2839) queued; job `155925406346` has no steps/log URL. No executable test output is available; focused/full tests, race, fuzz, coverage, and vet remain unverified.
