@@ -5419,9 +5419,9 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 ### 2026-12-20 — Increment 1194: Parser Parse result/error memoization
 - [x] Review Parser.Parse and existing concurrent single-flight tests; identify missing sequential cache assertions.
 - [x] Archive `docs/plans/2026-12-20-parser-parse-cache-increment-1194.md` before test changes.
-- [ ] Add a consolidated sequential success/failure cache regression to `parser/parser_test.go`.
-- [ ] Assert stable Program pointer on repeated success and stable SyntaxError identity on repeated failure.
-- [ ] Keep tests grouped in the existing parser test file.
-- [ ] Run focused parser tests and Parser/Lexer coverage workflow when possible.
-- [ ] Inspect CI and record exact run/jobs/logs.
-- Status: plan archived; test implementation pending.
+- [x] Add a consolidated sequential success/failure cache regression to `parser/parser_test.go`.
+- [x] Assert stable Program pointer on repeated success and stable SyntaxError identity on repeated failure; parser cursor remains unchanged on repeated calls.
+- [x] Keep tests grouped in the existing parser test file.
+- [ ] Run focused parser tests and Parser/Lexer coverage workflow; local Go runtime is unavailable in this session.
+- [x] Inspect CI: Go CI Run `50550066755` (#3299) for code commit `94c3ac935d65a85be86b5f66ad2229230d21f9f6` is Pending with zero jobs and no logs.
+- Status: test implementation complete; runtime validation pending; CI unconfirmed.
