@@ -1812,3 +1812,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Keep tests in the existing Parser test file; no new test file and no production change unless a reproducible defect is found.
 - [ ] Run gofmt, focused Parser tests, go test ./parser, go test ./..., race, fuzz, vet, and coverage when a runnable Go environment is available; do not claim unexecuted checks passed.
 - [ ] Review CI independently; infrastructure/runner failures do not block the next development increment.
+
+
+### Increment 729 — mixed-newline composite opener token fidelity
+
+- [x] Audited existing exact-span tests and arbitrary-token fuzz checks; selected a source-driven mixed-newline nested case to independently verify lexer-to-AST opener fidelity.
+- [x] Add one recursive test covering Array, Procedure, and Dictionary roots/descendants with CRLF, LF, and nested mixed composites.
+- [x] Compare every composite node's complete opening token with the exact lexer token at its source offset.
+- [x] Verify source slice/text agreement and expected top-level/composite counts.
+- [x] Reuse parser/parser_test.go; no new test file and no production change unless a reproducible defect is found.
+- [ ] Run gofmt, focused test, go test ./parser, go test ./..., race, fuzz, vet, and coverage when a runnable Go environment is available; do not claim unexecuted checks passed.
+- [ ] Review CI independently; runner failures do not block the next increment.
