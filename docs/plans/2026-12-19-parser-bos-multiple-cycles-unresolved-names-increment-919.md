@@ -18,13 +18,13 @@ Exercise multiple independent cycles inside a shared BOS subgraph while the syst
 - No production change unless the integration test exposes a defect; do not add another test file.
 
 ## Acceptance
-- [ ] Plan archived before implementation.
-- [ ] Parse succeeds for two roots sharing a subgraph with two independent self-cycles.
-- [ ] Each root has two finite cycle closures and both unresolved encoded-name atoms.
-- [ ] Resolver receives indices in object order for each root.
-- [ ] Type 3 literal attribute and Type 6 immediate-name semantics are preserved after resolver misses.
-- [ ] Parser state ends at pos 2, depth 0.
-- [ ] Test remains in `parser/parser_test.go`.
+- [x] Plan archived before implementation.
+- [x] Parse-level test asserts success for two roots sharing a subgraph with two independent self-cycles.
+- [x] Each root is asserted to have two finite cycle closures and both unresolved encoded-name atoms.
+- [x] Resolver call order is asserted as [101, 102, 101, 102].
+- [x] Type 3 literal attribute and Type 6 immediate-name semantics are asserted after resolver misses.
+- [x] Parser state is asserted at pos 2, depth 0.
+- [x] Test remains in `parser/parser_test.go`; no additional test file.
 - [ ] Record CI and runtime validation honestly; CI failure does not block progress.
 
 ## Validation
