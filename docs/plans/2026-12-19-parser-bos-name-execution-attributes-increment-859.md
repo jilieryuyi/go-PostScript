@@ -14,7 +14,7 @@ Extend the existing deterministic BOS system-name resolver regression to cover t
 - [x] Assert resolver invocation order for all records.
 - [x] Assert literal Type 3 becomes a non-executable `lexer.LiteralName`.
 - [x] Assert Type 6 remains an immediately-evaluated name and its record executable bit does not set the AST executable flag.
-- [ ] Update cumulative development plan, development status, and development log.
+- [x] Update cumulative development plan, development status, and development log.
 - [ ] Runtime formatting and tests remain pending; no pass or coverage result is claimed.
 
 ## Acceptance
