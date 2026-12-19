@@ -12,12 +12,26 @@ Runner Diagnostic #2570 (commit `b0792eb6e4038627546086af17f0d5e780161857`) comp
 - CI failures do not block implementation, but each verification result must be recorded accurately.
 
 ## Checklist
-- [ ] Inventory Parser tests that construct non-zero Start positions without a matching End.
-- [ ] Repair shared fixture helpers or targeted fixtures without weakening malformed-span coverage.
+- [x] Inventory Parser tests that construct non-zero Start positions without a matching End.
+- [x] Repair targeted fixtures without weakening malformed-span coverage.
 - [ ] Re-run Runner Diagnostic and classify remaining Parser failures by root cause.
-- [ ] Resolve demonstrated BOS graph/depth defects in production code.
+- [x] Align BOS preflight array-reference metadata validation with the established zero-means-omitted compatibility rule.
 - [ ] Update status, log, and development plan incrementally.
 - [ ] Record full-suite, coverage, race, fuzz, and formatting results independently.
 
 ## Acceptance
 Parser fixtures reach the behavior under test with valid source spans; deliberately malformed spans remain rejected. BOS graph behavior passes cycle/shared-reference/depth invariants. No test pass is claimed without fresh CI evidence.
+
+
+## Implementation record
+
+- `f4fb0409` and `4cfb216d`: completed missing zero-width End positions on targeted synthetic Parser tokens, including nested composite, unknown-kind, BOS, malformed-payload, and failure-path fixtures. Explicit malformed-span tests remain unchanged.
+- `e8802e97`: aligned Parse preflight with `binaryObjectNodeWithResolverBudget`: a zero BOS object Length means legacy metadata omitted; non-zero declared lengths must still match the reference payload.
+- `b05e0e5a`: completed the source span in the missing-EOF dictionary fixture so the intended unterminated-dictionary behavior is exercised.
+- Parallel main-branch work `d28fa9e9` introduced the zero-length BOS metadata compatibility rule in the materializer; this increment aligned preflight with that rule rather than duplicating or reverting it.
+- Parallel Lexer work `97dbd368` corrected line-ending fixtures to use actual newline bytes; its own plan/status entry is maintained separately.
+
+## Verification
+
+- [ ] Fresh Runner Diagnostic #2581 for `b05e0e5a` pending; full-suite, coverage, race, fuzz, and formatting results are not yet available.
+- Baseline Runner Diagnostic #2570 failed the full suite (421 top-level failing tests across Lexer/Object/Parser) despite 100% Lexer/Parser statement coverage. Its Parser errors included stale source spans and BOS metadata compatibility failures; it predates the fixes above.
