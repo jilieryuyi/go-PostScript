@@ -7049,3 +7049,8 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Verified committed workflow ordering.
 - [ ] Verify real artifact contents once CI obtains a runner.
 
+## Increment 1167 — Runner queue amplification mitigation
+- [x] Confirmed a 131-run queued backlog, dominated by auxiliary diagnostic runs.
+- [x] Made Runner Diagnostic opt-in (`workflow_dispatch` only); canonical Go CI remains automatic.
+- [ ] Monitor backlog and validate actual Actions execution after capacity recovers.
+
