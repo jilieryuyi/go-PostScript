@@ -1371,3 +1371,13 @@
 - Reviewed canonical CI configuration: ubuntu-24.04, runner-start diagnostics before checkout, gofmt, `go test ./...`, Lexer/Parser coverage profile collection and strict 100.0% gates, race detector, three fuzz targets, and `go vet ./...`. Reviewed the diagnostic workflow and confirmed it is manual-dispatch-only.
 - Did not alter production code or CI configuration without a reproducible failure or evidence that a workflow edit would resolve runner allocation. No available connected GitHub action exposes cancellation of queued runs or workflow dispatch; neither was claimed.
 - Increment 1204's two test-source fixes remain committed in the target SHA. Fresh test execution is still unverified, so no pass or coverage percentage is claimed.
+
+
+## 2026-12-20 — Increment 1206: validate Increment 1204 test fixes against fresh CI evidence
+
+- Plan: `docs/plans/2026-12-20-validate-increment-1204-fixes-increment-1206.md`.
+- Refreshed Go CI #3301 (`50551556109`): it still targets the exact fixed SHA `8a9175c6f479dbc7e942141ac57b1963eddcae8e`, remains Pending, and has zero jobs/artifacts.
+- Inspected completed Runner Diagnostic #2832 (`50532096740`). It failed on older SHA `34e25a219c9747291ddd2f069c26c6d237f69786`; the logs reproduce the old Lexer missing positional field and Parser missing trailing comma. These are the exact issues corrected in Increment 1204 and are not fresh failures of the fixed SHA.
+- Verified the corrected Lexer fixture and Parser shared-BOS nested composite literal are present in current main. The old diagnostic also reports numerous Object/VM failures, but these are not attributed to current main without a fresh run.
+- No new source changes were made because no new current-main defect was established. Tests remain grouped in the existing module test files.
+- Current test compilation, full-suite behavior and Lexer/Parser coverage remain unverified. No test-pass or 100.0% coverage claim.
