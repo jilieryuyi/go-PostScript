@@ -7106,3 +7106,9 @@ Archived the increment plan before implementation. Added `TestParseSourceNestedC
 
 Runtime gofmt and Go tests remain unexecuted because the GitHub-only editing connection does not expose a local Go checkout/runtime. Push workflow lookup for implementation commit `7dd351f6ae83ac883584c85dcc65e33293836e39` returned no workflow runs. No test-pass or coverage claim is made.
 
+## 2026-12-19 — Increment 892: BOS operands in dictionary key/value positions
+
+Archived the increment plan before implementation. Added `TestParseSourceBOSInDictionaryKeyAndValuePositions` to the existing `parser/parser_test.go`. The regression constructs a dictionary whose first operand and second operand are separate valid BOS envelopes containing distinct integer objects (17 and 29). It asserts the parser preserves dictionary operand order and each BOS wrapper as an array node, retains each envelope's source start offset, closes the dictionary successfully, and parses the trailing ASCII literal name `/after` with the expected source span. No new test file was added.
+
+Runtime gofmt and Go tests remain unexecuted because the GitHub-only editing connection does not expose a local Go checkout/runtime. Push workflow lookup for implementation commit `e405ff4fba02dc6e3301cbbbeae4ee6b9f0e69b8` returned no workflow runs. No test-pass or coverage claim is made.
+
