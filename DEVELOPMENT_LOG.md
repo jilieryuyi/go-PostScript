@@ -883,3 +883,12 @@
 - gofmt and Go test execution remain unverified pending runner availability.
 
 - CI snapshot for Increment 1148 test commit `ed63837e3fc8b971c993e0b82125572776e69b81`: Go CI run `50539957577` is pending with no jobs allocated; Runner Diagnostic run `50539957498` is queued with job `155945318898` not started. Combined commit status reports no checks. Increment 1147 Go CI run `50539734636` remains pending with no jobs; its Runner Diagnostic run `50539734728` remains queued (job `155944611309` not started). No gofmt or Go test execution evidence is available; validation remains pending.
+
+
+## 2026-12-20 — Increment 1149: Same-start BOS object-table views with different lengths and capacities
+- Archived the incremental plan before implementation at `docs/plans/2026-12-20-parser-same-start-bos-length-capacity-views-increment-1149.md`.
+- Added `TestNewPreservesSameStartNonEmptyBOSTablesWithDifferentLengthsAndCapacitiesAcrossRootOrders` to the existing Parser test file; no new test file and no production changes.
+- The regression creates same-start object-table views with different headers (len/cap 1/2 and 3/5), including cyclic BOS references in visible and capacity-only records.
+- Both Token root orders verify shared cloned backing, cloned-root references, capacity-tail values, shared-slot mutation, and caller-storage isolation.
+- Test commit: `4d023e4c02f0663c756440716febf0b499c8585e`.
+- gofmt and Go test execution remain unverified pending runner availability.
