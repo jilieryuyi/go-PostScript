@@ -3656,22 +3656,25 @@ func TestParseRejectsInvalidTokenSourceSpans(t *testing.T) {
 	tests := []struct {
 		name string
 		tokens []lexer.Token
+		wantMessage string
 		wantPosition lexer.Position
-		wantCursor int
 	}{
 		{
 			name: "negative start offset",
 			tokens: []lexer.Token{{Kind: lexer.Integer, Value: int64(1), Start: position(-1), End: position(0)}, {Kind: lexer.EOF}},
+			wantMessage: "invalid token source span: start offset -1, end offset 0",
 			wantPosition: position(-1),
 		},
 		{
 			name: "negative end offset",
 			tokens: []lexer.Token{{Kind: lexer.Integer, Value: int64(1), Start: position(0), End: position(-1)}, {Kind: lexer.EOF}},
+			wantMessage: "invalid token source span: start offset 0, end offset -1",
 			wantPosition: position(0),
 		},
 		{
 			name: "reversed atom span",
 			tokens: []lexer.Token{{Kind: lexer.Integer, Value: int64(1), Start: position(4), End: position(3)}, {Kind: lexer.EOF}},
+			wantMessage: "invalid token source span: start offset 4, end offset 3",
 			wantPosition: position(4),
 		},
 		{
@@ -3682,6 +3685,7 @@ func TestParseRejectsInvalidTokenSourceSpans(t *testing.T) {
 				{Kind: lexer.ArrayEnd, Start: position(4), End: position(5)},
 				{Kind: lexer.EOF, Start: position(5), End: position(5)},
 			},
+			wantMessage: "invalid token source span: start offset 3, end offset 2",
 			wantPosition: position(3),
 		},
 		{
@@ -3691,6 +3695,7 @@ func TestParseRejectsInvalidTokenSourceSpans(t *testing.T) {
 				{Kind: lexer.DictionaryEnd, Start: position(-2), End: position(-1)},
 				{Kind: lexer.EOF},
 			},
+			wantMessage: "invalid token source span: start offset -2, end offset -1",
 			wantPosition: position(-2),
 		},
 	}
@@ -3705,24 +3710,14 @@ func TestParseRejectsInvalidTokenSourceSpans(t *testing.T) {
 			if !ok {
 				t.Fatalf("Parse() error = %T (%v), want *SyntaxError", firstErr, firstErr)
 			}
-			if syntaxErr.Message != "invalid token source span: start offset "+fmt.Sprint(tt.tokens[0].Start.Offset) {
-				// Nested cases report the malformed token rather than the root opener.
-				bad := tt.tokens[0]
-				if tt.name == "reversed nested atom span rolls back composite" {
-					bad = tt.tokens[1]
-				} else if tt.name == "negative dictionary closer span rolls back dictionary" {
-					bad = tt.tokens[1]
-				}
-				want := fmt.Sprintf("invalid token source span: start offset %d, end offset %d", bad.Start.Offset, bad.End.Offset)
-				if syntaxErr.Message != want {
-					t.Errorf("message = %q, want %q", syntaxErr.Message, want)
-				}
+			if syntaxErr.Message != tt.wantMessage {
+				t.Errorf("message = %q, want %q", syntaxErr.Message, tt.wantMessage)
 			}
 			if syntaxErr.Position != tt.wantPosition {
 				t.Errorf("position = %+v, want %+v", syntaxErr.Position, tt.wantPosition)
 			}
-			if p.pos != tt.wantCursor || p.depth != 0 {
-				t.Errorf("parser state = pos %d depth %d, want %d/0", p.pos, p.depth, tt.wantCursor)
+			if p.pos != 0 || p.depth != 0 {
+				t.Errorf("parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
 			}
 			_, repeatedErr := p.Parse()
 			if repeatedErr != firstErr {
@@ -3731,6 +3726,7 @@ func TestParseRejectsInvalidTokenSourceSpans(t *testing.T) {
 		})
 	}
 }
+
 
 func TestParseAcceptsZeroValuedSyntheticTokenSpans(t *testing.T) {
 	tokens := []lexer.Token{
