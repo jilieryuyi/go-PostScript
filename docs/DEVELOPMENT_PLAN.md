@@ -6202,3 +6202,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage percentage is claimed.
 - [x] Go CI #2823 and Runner Diagnostic #2437 failed; both jobs returned `steps=null` and `logs_url=null`; root cause unknown. Development continued.
 - Test commits: `e282d30a06c1ce205c0b39806d879299dc254d7c`, `08079a0b6953115a963e3783db183ef24685b110`.
+
+
+### Increment 930 — crossed mixed-composite closing delimiters
+
+- [x] Archived `docs/plans/2026-12-19-parser-crossed-mixed-closers-increment-930.md` before implementation.
+- [x] Added `TestParseCrossedMixedCompositeClosersReportExactTokenAndRollback` to existing `parser/parser_test.go`.
+- [x] Covered ArrayEnd inside Procedure, ProcedureEnd inside Array, and DictionaryEnd inside Procedure nested in Array.
+- [x] Asserted exact diagnostic and offending-token source position, nil partial Program, cursor/depth rollback to 0/0, and cached error identity.
+- [x] No production-code change and no additional test file.
+- [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no passing-test or coverage claim is made.
+- [ ] CI status not yet checked.
+- Test commit: `227f0da4a995312c12dd4bc47a0585b3ee8941cc`.
