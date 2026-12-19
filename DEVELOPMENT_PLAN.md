@@ -5230,3 +5230,10 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Added regression coverage in the existing `lexer/lexer_test.go`; test files remain consolidated by module.
 - [ ] Obtain actual formatting/test/CI output. Go CI `50545815023` is Pending with zero jobs/artifacts.
 - [ ] Verify Race, Fuzz, Vet, and both 100.0% coverage gates after runner allocation.
+
+## Increment 1174 — CI validation contract audit
+- [x] Archived the incremental audit plan under `docs/plans/`.
+- [x] Verified all configured CI fuzz target names against actual fuzz declarations.
+- [x] Verified CI Go version selection matches `go.mod`; module test files remain consolidated.
+- [ ] Obtain real CI runner output; current Go CI is Pending with no jobs/artifacts, diagnostic run remains Queued.
+- [ ] Verify tests, race, fuzz, vet, and 100.0% Lexer/Parser statement coverage.
