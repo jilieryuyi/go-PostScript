@@ -4077,6 +4077,45 @@ func TestParseTokenOrderPreflightPreventsResolverSideEffects(t *testing.T) {
 			}
 		})
 	}
+
+	t.Run("later BOS graph is validated before earlier ordinary resolver", func(t *testing.T) {
+		start := position(1)
+		end := position(13)
+		var calls []uint32
+		resolver := lexer.SystemNameResolverFunc(func(got uint32) (string, bool) {
+			calls = append(calls, got)
+			return "must-not-resolve", true
+		})
+		sequence := &lexer.BinaryObjectSequenceData{
+			TopLevelCount: 2,
+			Objects: []lexer.BinaryObject{
+				{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: index}, Executable: true},
+				{Type: 1, Value: "malformed integer"},
+			},
+		}
+		p := NewWithSystemNameResolver([]lexer.Token{
+			{Kind: lexer.EncodedName, Value: lexer.EncodedSystemName{Index: index}, Start: position(0), End: start},
+			{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: start, End: end},
+			{Kind: lexer.EOF, Start: end, End: end},
+		}, resolver)
+		program, err := p.Parse()
+		if program != nil {
+			t.Fatalf("Parse() program = %#v, want nil", program)
+		}
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok || syntaxErr.Message != "binary integer object has invalid payload" {
+			t.Fatalf("Parse() error = %#v, want malformed BOS integer SyntaxError", err)
+		}
+		if syntaxErr.Position != start {
+			t.Errorf("error position = %+v, want later BOS start %+v", syntaxErr.Position, start)
+		}
+		if len(calls) != 0 {
+			t.Errorf("Resolver calls = %v, want none before all BOS graphs preflight", calls)
+		}
+		if p.pos != 0 || p.depth != 0 {
+			t.Errorf("parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
+		}
+	})
 }
 
 func TestParseRejectsInvalidOrBackwardSourceCoordinates(t *testing.T) {
