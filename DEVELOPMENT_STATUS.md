@@ -1972,3 +1972,7 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Maximum generated nesting depth is eight; no new test file.
 - [ ] gofmt, fuzz seeds, focused fuzzing, `go test ./parser`, `go test ./...`, race, and vet not executed; no pass claimed.
 - [ ] CI status pending for commit `90e8970`.
+
+- Review correction: the valid-stream generator's `lexer.String` atom now uses the required string payload type (commit `6ddde23`); malformed-stream fuzz intentionally retains invalid payload cases.
+
+- CI follow-up: Increment 753 Go CI #2578 and Runner Diagnostic #2192 failed; Increment 754 Go CI #2579 and Runner Diagnostic #2193 failed. All jobs returned `steps=null` and `logs_url=null`. The follow-up correction commit `6ddde23` had no workflow runs returned at check time. CI root cause remains unavailable and does not block development.
