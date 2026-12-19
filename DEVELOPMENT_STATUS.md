@@ -2185,3 +2185,10 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Added `FuzzParseSourceConsecutiveBOSAndASCIIMixedRoots` to existing `parser/parser_test.go`; no new test file.
 - [ ] Runtime validation pending; no tests claimed as run.
 - [x] CI checked: Go CI #2625 and Runner Diagnostic #2239 failed; both job-step lists were empty and log retrieval returned BlobNotFound, so root cause is unknown.
+
+
+## 2026-12-19 — Increment 791: Late malformed BOS rollback and parser state isolation
+- [x] Plan archived at `docs/plans/2026-12-19-parser-late-malformed-bos-rollback-increment-791.md`.
+- [ ] Implementation pending in existing `parser/parser_test.go`.
+- [ ] Runtime validation pending; no tests claimed as run.
+- [ ] CI outcome pending.
