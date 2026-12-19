@@ -573,6 +573,6 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Verified `ErrStackOverflow`, no partial scheduled prefix, preservation of the original source-string operand and bytes, and execution-guard release.
 - [x] No production changes and no additional test file.
 - [ ] Local gofmt, `go test ./vm`, `go test ./...`, and `go test -race ./vm` remain unexecuted; no pass is claimed.
-- [ ] CI pending: commit status reports `state=pending`, `total_count=0`; no workflow runs were visible at check time.
+- [x] CI checked: Go CI run `50430908452` and Runner Diagnostic run `50430908429` both failed; both job records expose `steps=null` and `logs_url=null`. No Go test output or actionable root cause is available; CI failure does not block continued development.
 - Plan: `docs/plans/2026-12-19-vm-exec-string-stack-capacity-atomicity-increment-583.md`.
 - Test commit: `019e3c5b77e4520da8d9e7a2dd5dddd83629572d`.
