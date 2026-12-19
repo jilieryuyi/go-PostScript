@@ -4764,3 +4764,16 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, focused parser tests, and full Go tests; execution remains unverified.
 - [ ] Recheck Increment 1131 Go CI and Runner Diagnostic jobs/logs.
 - Test commits: `13f681396f13b9b23ca973b3cc503850d2fc0c08`, `ad483ad344a1c2bfcbf9745a1cf9751999c4c416`.
+
+
+### 2026-12-20 — Increment 1133: Cross-token shared recursive graph under Resolver mutation
+- [x] Archive plan before implementation: `docs/plans/2026-12-20-parser-resolver-cross-token-shared-graph-increment-1133.md`.
+- [x] Extend the existing Resolver mutation regression in `parser/parser_test.go`; no new test file.
+- [x] Add an independent peer BOS token whose payload points to the same caller-owned sibling wrapper graph as the first BOS token.
+- [x] Assert Parser construction gives the peer token the same detached recursive wrapper and nested BOS identities as the first token's snapshot.
+- [x] Retain Resolver mutations of caller-owned BOS data and both wrappers; assert snapshot identity remains intact after Parse.
+- [x] Assert Parse materializes three top-level BOS roots and preserves the later nested integer; cached Parse remains stable.
+- [x] No production changes.
+- [ ] Run gofmt, focused parser tests, and full Go tests; execution remains unverified.
+- [ ] Recheck Go CI and Runner Diagnostic jobs/logs.
+- Test commit: `d4b527b4f6891420c520b9f416ecbe816e6331e2`.
