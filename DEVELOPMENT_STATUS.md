@@ -5389,3 +5389,13 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - Test commit: `43ca91803ebd9f82f7159c43d68d8b4e2dc99c5b`.
 
 - CI snapshot for Increment 1152 test commit `43ca91803ebd9f82f7159c43d68d8b4e2dc99c5b`: Go CI run `50540813929` is pending with no jobs allocated; Runner Diagnostic run `50540813928` is queued with job `155948022982` not started. Combined commit status reports no checks. Increment 1151 Go CI run `50540528598` has completed as cancelled; its Runner Diagnostic run `50540528627` remains queued with job `155947132818` not started. No gofmt or Go test execution evidence is available; validation remains pending.
+
+
+## Increment 1153 — Repeated BOS token roots under Resolver mutation
+- [x] Added one Parser regression in the existing `parser/parser_test.go`; no new test file or production changes.
+- [x] Covers three repeated references to one identical BOS node and all four positions of the encoded-name Resolver trigger.
+- [x] Verifies shared detached clone identity, BOS metadata, visible/capacity-tail record isolation, AST output, and Resolver cache behavior.
+- [ ] gofmt, focused test, and full Go suite not yet executed/verified.
+- [ ] Current-head Go CI and Runner Diagnostic pending.
+- Plan: `docs/plans/2026-12-20-parser-repeated-bos-roots-resolver-snapshot-increment-1153.md`.
+- Test commit: `0bb50c92c00dde31479cfefea2899e5fe4bc9d04`.
