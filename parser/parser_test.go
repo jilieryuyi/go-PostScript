@@ -12603,10 +12603,10 @@ func TestParseSourceBOSInlineUTF8PayloadMetadata(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ParseSource() error = %v", err)
 	}
-	if program == nil || len(program.Nodes) != 2 {
-		t.Fatalf("program = %#v, want two top-level nodes", program)
+	if program == nil || len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 2 {
+		t.Fatalf("program = %#v, want one BOS wrapper with two children", program)
 	}
-	nameNode, stringNode := program.Nodes[0], program.Nodes[1]
+	nameNode, stringNode := program.Nodes[0].Children[0], program.Nodes[0].Children[1]
 	if nameNode.Kind != AtomNode || nameNode.Token.Kind != lexer.Name || nameNode.Token.Value != string(name) || !nameNode.Executable {
 		t.Errorf("inline UTF-8 name node = %#v, want executable Name %q", nameNode, string(name))
 	}
@@ -12640,11 +12640,11 @@ func TestParseSourceBOSOutOfOrderInlineStringOffsets(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ParseSource() error = %v", err)
 	}
-	if program == nil || len(program.Nodes) != 2 {
-		t.Fatalf("program = %#v, want two top-level string nodes", program)
+	if program == nil || len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 2 {
+		t.Fatalf("program = %#v, want one BOS wrapper with two string children", program)
 	}
 	for i, want := range []string{"first", "second"} {
-		node := program.Nodes[i]
+		node := program.Nodes[0].Children[i]
 		if node.Kind != AtomNode || node.Token.Kind != lexer.String || node.Token.Value != want || node.Executable {
 			t.Errorf("node %d = %#v, want literal string %q", i, node, want)
 		}
@@ -12671,10 +12671,10 @@ func TestParseSourceBOSSharedInlinePayloadAcrossObjectTypes(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ParseSource() error = %v", err)
 	}
-	if program == nil || len(program.Nodes) != 2 {
-		t.Fatalf("program = %#v, want two top-level nodes", program)
+	if program == nil || len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 2 {
+		t.Fatalf("program = %#v, want one BOS wrapper with two children", program)
 	}
-	nameNode, stringNode := program.Nodes[0], program.Nodes[1]
+	nameNode, stringNode := program.Nodes[0].Children[0], program.Nodes[0].Children[1]
 	if nameNode.Kind != AtomNode || nameNode.Token.Kind != lexer.Name || nameNode.Token.Value != string(shared) || !nameNode.Executable {
 		t.Errorf("shared inline name node = %#v, want executable Name %q", nameNode, shared)
 	}
@@ -12701,7 +12701,10 @@ func TestParseSourceBOSNestedArraysWithInlinePayloads(t *testing.T) {
 	if program == nil || len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode {
 		t.Fatalf("program = %#v, want one root array", program)
 	}
-	root := program.Nodes[0]
+	if len(program.Nodes[0].Children) != 1 {
+		t.Fatalf("BOS wrapper children = %#v, want one top-level array", program.Nodes[0].Children)
+	}
+	root := program.Nodes[0].Children[0]
 	if len(root.Children) != 2 || root.Children[0].Kind != ArrayNode {
 		t.Fatalf("root children = %#v, want nested array and string", root.Children)
 	}
