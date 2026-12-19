@@ -16,12 +16,12 @@ Make the BOS materialization budget contract precise and prevent validation-only
 
 ## Acceptance
 - [x] Plan archived before implementation.
-- [ ] Exact budget boundary succeeds and the next node fails.
-- [ ] Orphan-record validation does not consume reachable-tree expansion budget.
-- [ ] Reachable shared-DAG budget and Resolver preflight protections remain.
+- [x] Exact budget boundary succeeds on the 1,048,576th node; the next node fails without changing the counter.
+- [x] Each orphan atomic record is validated with an independent validation-only counter, leaving the shared reachable-tree budget for AST expansion.
+- [x] The shared reachable-tree preflight counter remains shared across roots; resolver-free validation and the final materialization counter remain separate.
 - [ ] Runtime validation and CI outcome recorded honestly.
 
 ## Completion
-- Implementation: pending.
-- Regression source: pending.
+- Implementation: isolated orphan atomic validation counters from the reachable AST-expansion budget.
+- Regression source: committed (`696c9b0`); prior shared-DAG over-expansion regression remains in the same module test file.
 - Runtime validation: pending.
