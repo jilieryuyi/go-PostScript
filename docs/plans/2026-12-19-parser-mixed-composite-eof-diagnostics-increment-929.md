@@ -15,7 +15,7 @@ Expand source-level EOF diagnostics for mixed Array, Procedure, and Dictionary n
 - [x] Added six mixed nesting and newline fixtures to the existing table-driven test.
 - [x] Independently calculated expected EOF line/column values from the decoded source bytes; existing harness checks byte offset using `len(source)`.
 - [ ] Update `docs/DEVELOPMENT_PLAN.md`, this plan, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
-- [ ] Check CI metadata and record results without blocking development.
+- [x] Checked push CI for the newline-fixture correction commit: Go CI #2823 and Runner Diagnostic #2437 failed; both jobs returned `steps=null` and `logs_url=null`, so root cause is unknown. Development continued.
 - [ ] Run gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage when a Go runtime is available.
 
 ## Validation constraints
