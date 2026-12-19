@@ -6200,5 +6200,5 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Existing test harness asserts the innermost expected closer and exact EOF offset/line/column.
 - [x] No production-code change and no additional test file.
 - [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage percentage is claimed.
-- [ ] CI status not yet checked.
+- [x] Go CI #2823 and Runner Diagnostic #2437 failed; both jobs returned `steps=null` and `logs_url=null`; root cause unknown. Development continued.
 - Test commits: `e282d30a06c1ce205c0b39806d879299dc254d7c`, `08079a0b6953115a963e3783db183ef24685b110`.
