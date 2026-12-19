@@ -13125,7 +13125,8 @@ func TestMixedCompositeBOSDepthBoundary(t *testing.T) {
 				calls = append(calls, index)
 				return "depth-name", true
 			})
-			p := NewWithMaxDepthAndSystemNameResolver(tokens, tc.maxDepth, resolver)
+			p := NewWithMaxDepth(tokens, tc.maxDepth)
+			p.resolver = resolver
 			program, err := p.Parse()
 			if tc.wantErr {
 				if program != nil {
