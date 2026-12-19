@@ -39205,8 +39205,12 @@ func TestParserResolverMutationOfNestedBOSPayloadDoesNotChangeLaterTokenSnapshot
 	if siblingSnapshot[0] != nestedPayload || siblingSnapshot[1] != secondSnapshot {
 		t.Fatal("Parser snapshot did not preserve mutual wrapper cycle and shared nested BOS identity")
 	}
-	if firstSnapshot.Objects[2].Value.([]any)[0] != siblingSnapshot[0] {
-		t.Fatal("separate BOS payload path does not reuse the same cloned sibling wrapper")
+	secondPathSnapshot, ok := firstSnapshot.Objects[2].Value.([]any)
+	if !ok || len(secondPathSnapshot) != 2 {
+		t.Fatalf("second payload path = %#v, want two-element []any", firstSnapshot.Objects[2].Value)
+	}
+	if secondPathSnapshot[0] != nestedPayload || secondPathSnapshot[1] != secondSnapshot {
+		t.Fatal("separate BOS payload path does not reuse the same cloned wrapper and BOS objects")
 	}
 	if nestedPayload[0] != secondSnapshot {
 		t.Fatalf("caller wrapper mutation leaked into Parser snapshot: nested payload = %#v, later token snapshot = %p",
