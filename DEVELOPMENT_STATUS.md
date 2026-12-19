@@ -3118,3 +3118,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - Status: source/documentation implementation complete; runtime validation pending.
 
 - Increment 896 CI observation: Go CI run `50479128215` and Runner Diagnostic run `50479128196` both failed with `steps=null`; no test steps or test output were exposed. This is not a code-level test result and does not block the next increment.
+
+
+## 2026-12-19 — Increment 897: EncodedName payload validation before Resolver dispatch
+- [x] Plan archived before implementation: `docs/plans/2026-12-19-parser-encoded-name-payload-preflight-increment-897.md`.
+- [x] Production fix committed: validate EncodedName payload before resolver type assertion/callback.
+- [x] Added grouped malformed-payload regression cases (string, int64, nil) to `parser/parser_test.go`.
+- [x] Asserted SyntaxError message/position, no Resolver side effects, cursor/depth preservation, and cached error identity.
+- [x] No new test file; existing valid Resolver path preserved.
+- [ ] gofmt, `go test ./parser`, `go test ./...`, and race tests remain unexecuted; no local Go runtime is exposed through this GitHub editing connection.
+- [ ] CI outcome pending; infrastructure failures do not block the next increment.
+- Status: implementation/source assertions complete; runtime validation pending.
