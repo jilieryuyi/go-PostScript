@@ -4810,11 +4810,13 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [ ] 等待 Runner 实际启动；focused/full tests、race、fuzz、coverage、vet 均无执行证据，不标记通过。
 
 ## Increment 1108 — 三个重复循环 BOS Token：miss-hit-miss
-- **状态：计划已归档；回归测试待实现**
+- **状态：回归测试已提交；CI 执行待 Runner**
 - [x] 检查重复 token 的循环状态重置及共享循环 Resolver 测试。
 - [x] 确认同一循环 payload 被三个 token 根复用、同索引 miss-hit-miss 尚无直接覆盖。
 - [x] 计划先行归档：`docs/plans/2026-12-20-parser-repeated-cyclic-bos-tokens-miss-hit-miss-increment-1108.md`。
-- [ ] 在现有 `parser/parser_test.go` 增加回归测试。
-- [ ] 验证回调顺序、每个 token 的循环闭合、miss/hit/miss AST、token spans、Parser 状态及缓存 Parse。
+- [x] 在现有 `parser/parser_test.go` 增加回归测试。
+- [x] 验证回调顺序、每个 token 的循环闭合、miss/hit/miss AST、token spans、Parser 状态及缓存 Parse。
 - [ ] 跟踪 CI 实际日志；无执行证据不标记通过。
-- 不新增测试文件；生产代码仅在发现实际缺陷时修改。
+- 测试提交：`68451fc7a83a56b95b470c028ea63250906e4a7d`。
+- 不新增测试文件；未修改生产代码。
+- [ ] 等待实际 Go 测试执行日志；当前不标记通过。
