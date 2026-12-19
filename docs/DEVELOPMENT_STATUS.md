@@ -8234,3 +8234,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Go CI #2990 / Runner Diagnostic #2604 pending; no validation claim for commit `85c340b`.
 - Commit: `85c340b1a9cdb766b68157add7c1418c13b9aa86`.
 - Plan: `docs/plans/2026-12-19-parser-bos-graph-fuzz-fixtures-increment-977.md`.
+
+
+### Increment 978 — Parser internal source-span coverage
+
+- [x] Added one consolidated test in `parser/parser_test.go` covering invalid source-span guards in `parseObject`, `parseComposite`, and `parseDictionary`.
+- [x] Asserted each direct internal call returns a positioned `SyntaxError` and leaves parser cursor/depth unchanged.
+- [x] No new test file.
+- [ ] Fresh Go CI for test commit `79ce9263831ee7c8003140b77083b1c6f735e627` pending; Go CI #2990 / Runner Diagnostic #2604 remain queued.
+- Plan: `docs/plans/2026-12-19-parser-100-percent-coverage-boundaries-increment-978.md`.
