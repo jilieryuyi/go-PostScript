@@ -9225,3 +9225,99 @@ func TestLexBinaryObjectSequenceHeaderLengthAndCursorBoundaries(t *testing.T) {
 		})
 	}
 }
+
+
+// TestLexBinaryObjectSequenceCRLFBoundaryPositions verifies opaque BOS payload
+// accounting when CRLF is split at the sequence boundary or contained entirely
+// inside the payload. Both cases must count as one source line ending.
+func TestLexBinaryObjectSequenceCRLFBoundaryPositions(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"big-endian", 128, false},
+		{"little-endian", 129, true},
+		{"big-endian-native-real", 130, false},
+		{"little-endian-native-real", 131, true},
+	}
+
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			t.Run("CRLF split across payload boundary", func(t *testing.T) {
+				payload := bosObject(5, 1, 8, encoding.little)
+				payload = append(payload, '\\r')
+				source := bosNormal(encoding.tokenType, 1, payload, encoding.little)
+				source = append(source, '\\n', '7')
+
+				l := New(source)
+				bos, err := l.Next()
+				if err != nil {
+					t.Fatalf("BOS Next(): %v", err)
+				}
+				if bos.Kind != BinaryObjectSequence {
+					t.Fatalf("BOS token kind = %v, want BinaryObjectSequence", bos.Kind)
+				}
+				if bos.Start != (Position{Offset: 0, Line: 1, Column: 1}) ||
+					bos.End != (Position{Offset: 13, Line: 2, Column: 1}) {
+					t.Fatalf("BOS span = %+v..%+v, want 0:1:1..13:2:1", bos.Start, bos.End)
+				}
+
+				next, err := l.Next()
+				if err != nil {
+					t.Fatalf("trailing integer Next(): %v", err)
+				}
+				if next.Kind != Integer || next.Value != int64(7) {
+					t.Fatalf("trailing token = %#v, want integer 7", next)
+				}
+				if next.Start != (Position{Offset: 14, Line: 2, Column: 1}) ||
+					next.End != (Position{Offset: 15, Line: 2, Column: 2}) {
+					t.Fatalf("trailing integer span = %+v..%+v, want 14:2:1..15:2:2", next.Start, next.End)
+				}
+
+				eof, err := l.Next()
+				if err != nil || eof.Kind != EOF {
+					t.Fatalf("EOF Next() = %#v, %v; want EOF", eof, err)
+				}
+				if eof.Start != (Position{Offset: 15, Line: 2, Column: 2}) ||
+					eof.End != eof.Start {
+					t.Fatalf("EOF span = %+v..%+v, want stable 15:2:2", eof.Start, eof.End)
+				}
+			})
+
+			t.Run("CRLF fully inside payload", func(t *testing.T) {
+				payload := bosObject(5, 2, 8, encoding.little)
+				payload = append(payload, '\\r', '\\n')
+				source := bosNormal(encoding.tokenType, 1, payload, encoding.little)
+				source = append(source, '7')
+
+				l := New(source)
+				bos, err := l.Next()
+				if err != nil {
+					t.Fatalf("BOS Next(): %v", err)
+				}
+				if bos.Kind != BinaryObjectSequence ||
+					bos.End != (Position{Offset: 14, Line: 2, Column: 1}) {
+					t.Fatalf("BOS token = %#v, want end position 14:2:1", bos)
+				}
+
+				next, err := l.Next()
+				if err != nil {
+					t.Fatalf("trailing integer Next(): %v", err)
+				}
+				if next.Kind != Integer || next.Value != int64(7) ||
+					next.Start != (Position{Offset: 14, Line: 2, Column: 1}) ||
+					next.End != (Position{Offset: 15, Line: 2, Column: 2}) {
+					t.Fatalf("trailing integer = %#v, want value 7 at 14:2:1..15:2:2", next)
+				}
+
+				eof, err := l.Next()
+				if err != nil || eof.Kind != EOF ||
+					eof.Start != (Position{Offset: 15, Line: 2, Column: 2}) ||
+					eof.End != eof.Start {
+					t.Fatalf("EOF = %#v, %v; want stable position 15:2:2", eof, err)
+				}
+			})
+		})
+	}
+}
