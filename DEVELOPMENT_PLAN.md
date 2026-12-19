@@ -5178,3 +5178,9 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Re-read the workflow and verified Vet precedes upload.
 - [ ] Confirm runtime artifact contents after a hosted runner starts.
 
+## Increment 1167 — Runner queue amplification mitigation
+- [x] Actions showed 131 queued runs, overwhelmingly auxiliary Runner Diagnostic runs, while canonical Go CI remained pending without jobs.
+- [x] Removed automatic push/PR triggers from Runner Diagnostic; retained manual `workflow_dispatch`.
+- [x] Canonical Go CI remains automatic and all quality gates are unchanged.
+- [ ] Observe queue behavior and obtain actual runner/test/coverage evidence.
+
