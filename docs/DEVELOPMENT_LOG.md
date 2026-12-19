@@ -6663,3 +6663,8 @@ Added `FuzzParserNestedDictionaryBOSErrorRollback` to the existing Parser test f
 ## 2026-12-19 — Increment 772: Mixed composite BOS failure rollback fuzzing
 
 Added `FuzzParserMixedCompositeBOSErrorRollback` to the existing Parser test file. Each generated case nests two to six wrappers cycling through Array, Procedure, and Dictionary, ensuring heterogeneous composite nesting, with optional valid scalar prefixes and a BOS sequence containing several zero-length Type 9 references plus one malformed negative or beyond-end offset. Assertions verify the BOS diagnostic position, rollback to the outermost composite opener, complete depth unwind, absence of a partial Program, and cached error identity on retry. No production code or new test file was added. Runtime verification remains pending.
+
+
+## 2026-12-19 — Increment 773: BOS and ordinary-token interleaving consistency fuzzing
+
+Added `FuzzParserBOSOrdinaryTokenInterleaving` to the existing Parser test file. Generated streams contain optional leading Integer operands, one to three valid BOS objects interleaved with ordinary executable Name operands, then a malformed BOS followed by an ordinary trailing Integer. The malformed BOS includes multiple null roots and one selected invalid zero-length Type 9 reference. Assertions verify successful prefix consumption, failure cursor preservation at the malformed BOS, exact source diagnostic, no partial Program, depth restoration, and cached error identity on retry. No production code or new test file was added. Runtime verification remains pending.
