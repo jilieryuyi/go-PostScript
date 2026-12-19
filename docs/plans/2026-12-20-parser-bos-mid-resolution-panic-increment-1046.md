@@ -16,7 +16,7 @@ Exercise a Resolver panic after an earlier BOS name has resolved, proving that a
 ## Checklist
 - [x] Inspect BOS panic caching, nested BOS rollback tests, and parser preflight/materialization flow.
 - [x] Archive this plan before implementation.
-- [ ] Add mid-BOS panic/partial-Program regression to existing `parser/parser_test.go`; no new file.
-- [ ] Verify callback order, nil Program, cached panic error, exactly-once callbacks, and depth restoration.
+- [x] Add `TestParserBOSMidResolutionPanicDoesNotReturnPartialProgram` beside existing BOS Resolver panic coverage in `parser/parser_test.go`; no new file.
+- [x] Verify first BOS name resolves before the second callback panics, no partial Program escapes, the original panic value and cached error identity are preserved, callbacks are not repeated, and nesting depth returns to zero.
 - [ ] Run gofmt, focused/full tests, race, and vet when a Go runner is available.
 - [ ] Inspect CI jobs/logs and record exact status.
