@@ -2905,3 +2905,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Runtime gofmt and Go tests not executed because no local checkout is exposed; no passing result is claimed.
 - CI for this commit pending; latest visible runs still concern the previous commit and failed before runner startup.
 - Status: implementation complete; runtime validation pending.
+
+## 2026-12-19 — Increment 878: BOS across multiple nesting paths
+- [x] Plan archived before implementation.
+- [x] Added one Parser regression covering two separate nested BOS paths under one outer Array.
+- [x] Verified path one: Procedure → Dictionary → BOS Type 3; path two: Dictionary → Array → Procedure → BOS Type 6.
+- [x] Verified complete AST ordering, Resolver order `[91, 92]`, and Type 3/Type 6 execution semantics.
+- [x] Test remains in `parser/parser_test.go`; no new test file.
+- [ ] Runtime gofmt and Go tests not executed; no local checkout is exposed by the editing connection.
+- CI for this commit pending; CI failures do not block next work.
+- Status: implementation complete; runtime validation pending.
