@@ -10974,3 +10974,86 @@ func TestLexBOSValidCharacterDataIntervalMatrix(t *testing.T) {
 	}
 }
 
+
+
+func TestLexBOSEmptyObjectSequenceHeaderBoundaries(t *testing.T) {
+	for _, encoding := range []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-endian-native-real", tokenType: 130},
+		{name: "little-endian-native-real", tokenType: 131, little: true},
+	} {
+		t.Run(encoding.name, func(t *testing.T) {
+			for _, extended := range []bool{false, true} {
+				headerName := "normal-header"
+				var source []byte
+				headerSize := 4
+				if extended {
+					headerName = "extended-header"
+					headerSize = 8
+					source = []byte{encoding.tokenType, 0, 0, 0, 0, 0, 0, 0}
+					if encoding.little {
+						binary.LittleEndian.PutUint32(source[4:8], 8)
+					} else {
+						binary.BigEndian.PutUint32(source[4:8], 8)
+					}
+				} else {
+					source = bosNormal(encoding.tokenType, 0, nil, encoding.little)
+				}
+				source = append(source, 132, 0, 0, 0, 42)
+
+				t.Run(headerName, func(t *testing.T) {
+					allTokens, err := New(source).All()
+					if err != nil {
+						t.Fatalf("All() error = %v", err)
+					}
+					if len(allTokens) != 3 {
+						t.Fatalf("All() returned %d tokens, want BOS, Integer, EOF", len(allTokens))
+					}
+					bos := allTokens[0]
+					if bos.Kind != BinaryObjectSequence || bos.Start.Offset != 0 || bos.End.Offset != headerSize {
+						t.Fatalf("BOS token = %#v, want span [0,%d)", bos, headerSize)
+					}
+					sequence, ok := bos.Value.(*BinaryObjectSequence)
+					if !ok {
+						t.Fatalf("BOS value type = %T, want *BinaryObjectSequence", bos.Value)
+					}
+					if sequence.TokenType != encoding.tokenType || sequence.TopLevelCount != 0 ||
+						sequence.TotalSize != headerSize || len(sequence.Objects) != 0 {
+						t.Errorf("empty sequence metadata = %#v", sequence)
+					}
+					if allTokens[1].Kind != Integer || allTokens[1].Value != int64(42) ||
+						allTokens[1].Start.Offset != headerSize || allTokens[1].End.Offset != headerSize+5 {
+						t.Errorf("trailing token = %#v, want Integer(42) at [%d,%d)",
+							allTokens[1], headerSize, headerSize+5)
+					}
+					if allTokens[2].Kind != EOF || allTokens[2].Start.Offset != headerSize+5 ||
+						allTokens[2].End.Offset != headerSize+5 {
+						t.Errorf("EOF token = %#v, want offset %d", allTokens[2], headerSize+5)
+					}
+
+					nextLexer := New(source)
+					var nextTokens []Token
+					for {
+						token, nextErr := nextLexer.Next()
+						if nextErr != nil {
+							t.Fatalf("repeated Next() error: %v", nextErr)
+						}
+						nextTokens = append(nextTokens, token)
+						if token.Kind == EOF {
+							break
+						}
+					}
+					if !reflect.DeepEqual(nextTokens, allTokens) {
+						t.Errorf("repeated Next() tokens differ from All():\nNext: %#v\nAll:  %#v",
+							nextTokens, allTokens)
+					}
+				})
+			}
+		})
+	}
+}
