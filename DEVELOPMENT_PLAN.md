@@ -2034,3 +2034,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Test commit: `b3d4fae3de912ca2059bd4e831501b87d5d0e8f9`.
 
 - Increment 748 CI follow-up: Go CI #2570 and Runner Diagnostic #2184 failed; job records exposed no steps or logs. Root cause unknown; CI failure does not block subsequent development.
+
+
+### Increment 749 — single-allocation merging for overlapping snapshot regions
+- [x] Audit the sorted interval merge for `[]any`, `[]byte`, and `[]lexer.BinaryObject`.
+- [x] Replace repeated merged-prefix reallocations with interval-group discovery and one allocation per expanded region.
+- [x] Copy only uncovered suffixes; reuse the first source view when the union does not extend it.
+- [x] Preserve ordering, alignment, capacity, aliasing, and nested-payload handling in the implementation.
+- [x] Add sliding-window overlap benchmarks for 512 and 2048 two-element-capacity views.
+- [x] Keep tests and benchmarks in `parser/parser_test.go`; no new test file.
+- [ ] Run gofmt, focused/full tests, race, vet, and `-benchmem`; runtime verification remains pending.
+- [x] CI follow-up: Go CI #2571/#2573 and Runner Diagnostic #2185/#2187 failed with empty step lists and no log URLs; root cause unavailable. CI failures do not block subsequent work.
+- Implementation commits: `bc86a56`, `bacbaee`; benchmark commit: `0fc4fa8`.
