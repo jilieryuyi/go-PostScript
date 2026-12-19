@@ -5497,3 +5497,9 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Parser/Lexer test suites remain consolidated; no speculative source change was made without a concrete uncovered line or failure.
 - [ ] Runner execution, tests, coverage profiles, race, fuzz, vet, and formatting remain unverified.
 
+## Increment 1165 — CI diagnostic logging
+- [x] Canonical Go CI now retains all three fuzz logs and `go vet` output in `go-ci-diagnostics`.
+- [x] Each wrapper preserves the actual command exit code; `tee` cannot turn a failing check into a passing step.
+- [x] Both 100.0% Lexer/Parser coverage gates remain unchanged.
+- [ ] Runtime execution remains pending; queued/pending workflows are not treated as successful validation.
+
