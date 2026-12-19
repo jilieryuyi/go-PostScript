@@ -368,3 +368,11 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt and Go tests not executed; no pass claimed.
 - [ ] CI outcome pending.
 - Plan: `docs/plans/2026-12-19-vm-concurrent-execution-admission-increment-561.md`.
+
+## Increment 562 — execution guard identity integrity
+- [x] Captured the shared execution guard admitted at Execute entry.
+- [x] Detects callback-time replacement, restores the original guard pointer, and returns a dedicated integrity error.
+- [x] Added grouped regression coverage in the existing vm/vm_test.go for restoration, guard release, execution-stack cleanup, and interpreter reuse.
+- [ ] Local gofmt, go test ./vm, and go test ./... not executed through this GitHub connection; no pass claimed.
+- [ ] CI outcome pending lookup.
+- Plan: docs/plans/2026-12-19-vm-execution-guard-identity-integrity-increment-562.md.
