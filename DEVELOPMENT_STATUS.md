@@ -1672,3 +1672,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Formatting, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet remain unexecuted; no pass is claimed.
 - Plan: `docs/plans/2026-12-19-parser-cross-token-bos-ast-metadata-isolation-increment-716.md`.
 - Test commit: `524e428ff9f125576d5242ba98f475419393a3fc`.
+
+
+## Increment 717 — composite opening-token fidelity
+- [x] Extended `FuzzParserArbitraryTokenStreams` to match ordinary array/procedure/dictionary AST opening tokens to parser snapshot tokens by kind and source offset.
+- [x] Exact Token equality validates Text, Value, Start, and End.
+- [x] BOS-materialized ArrayStart reference nodes are explicitly excluded from ordinary-token matching.
+- [x] No production changes or new test file.
+- [ ] Formatting, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet remain unexecuted; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-parser-composite-opening-token-fidelity-increment-717.md`.
+- Test commit: `635bf2b6bea4b89297bcde38828e8f69d895e96c`.
