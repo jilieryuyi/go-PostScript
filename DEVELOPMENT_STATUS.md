@@ -1215,3 +1215,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - Plan: `docs/plans/2026-12-19-mixed-composite-depth-fuzz-increment-666.md`.
 
 - CI runs 2470/2084 failed with no step metadata or job logs; cause unconfirmed. No local gofmt, focused/full tests, fuzz, race, or coverage run is claimed.
+
+
+## Increment 667 — Sequential composite failure isolation
+- [x] Added `FuzzParserSequentialCompositeFailureIsolation` in `parser/parser_test.go`.
+- [x] Generates a valid first composite followed by an invalid second composite; all Array/Procedure/Dictionary kinds are covered.
+- [x] Exercises illegal tokens and mismatched closers.
+- [x] Verifies the offending-token position, cursor rollback to the second composite opener, depth restoration, cached error identity, and stable repeated-call state.
+- [x] No production changes and no extra test files.
+- [ ] Local gofmt, focused/full tests, active fuzzing, race tests, and coverage have not been executed; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-sequential-composite-failure-fuzz-increment-667.md`.
