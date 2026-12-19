@@ -5175,3 +5175,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Archive completion and CI evidence in plan, status, and log.
 - Test commit: `e907386998031ecda08352ce7be29309cd37e358`.
 - CI lookup returned no push workflow runs or status checks; this does not block the next increment.
+
+
+### Increment 637 — consolidate opaque scanner advancement
+
+- [ ] Remove the duplicate `(*Lexer).advanceOpaque` method from `lexer/lexer.go`.
+- [ ] Retain the boundary-aware implementation in `lexer/binary.go`; keep `advanceN` delegating to it.
+- [ ] Verify exactly one method declaration remains and preserve Increment 636 CRLF regression coverage.
+- [ ] Run gofmt, focused Lexer tests, and full suite when execution is available; do not claim unrun checks passed.
+- [ ] Archive completion and CI evidence.
