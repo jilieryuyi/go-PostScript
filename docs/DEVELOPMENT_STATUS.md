@@ -8221,3 +8221,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Validate current HEAD after consolidation and inspect actionable CI failures.
 - Commit: `384b8ccfc591f745a2dd9406b7444903704c7985`.
 - Plan: `docs/plans/2026-12-19-parser-bos-preflight-regression-consolidation-increment-976.md`.
+
+
+### Increment 977 — Parser BOS graph fuzz fixture repair
+
+- [x] Corrected the shallow-root reference in `FuzzBinaryObjectNodeSharedCycleBranchFailureSiblingIsolation` to point directly at the shared A node.
+- [x] Corrected the shared-subtree P→X reference so the test graph actually shares X and exercises the intended deeper route.
+- [x] Aligned cycle-closure assertions with path-local recursion: revisiting an active node produces an empty array leaf.
+- [x] Updated six Parser fuzz cases and malformed-graph coverage to expect the explicit negative offset/length diagnostic for negative references.
+- [x] Corrected nested composite token offsets to remain monotonic and non-overlapping.
+- [x] Corrected cached Parse failure cursor assertion to preserve the cursor left by the first parse.
+- [ ] Go CI #2990 / Runner Diagnostic #2604 pending; no validation claim for commit `85c340b`.
+- Commit: `85c340b1a9cdb766b68157add7c1418c13b9aa86`.
+- Plan: `docs/plans/2026-12-19-parser-bos-graph-fuzz-fixtures-increment-977.md`.
