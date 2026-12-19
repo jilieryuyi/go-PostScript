@@ -20970,7 +20970,7 @@ func TestExecutionStackBatchOperationsAreAtomicAndReleaseReferences(t *testing.T
 		t.Fatalf("second execution item = %#v, %v", got, err)
 	}
 	for index, value := range stack.values[:cap(stack.values)] {
-		if value != (object.Object{}) {
+		if !reflect.DeepEqual(value, object.Object{}) {
 			t.Fatalf("backing slot %d retained popped reference: %#v", index, value)
 		}
 	}
