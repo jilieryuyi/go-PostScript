@@ -1178,3 +1178,11 @@
 - Code commit: `8dada8e0185f2f12413757a97f61184ec7825baa`.
 - Local formatting and Go tests have not been executed; no pass is claimed.
 - Go CI run `50548304319` is pending with no jobs/artifacts. Prior Increment 1184 run `50548179767` was cancelled without starting jobs.
+
+## Increment 1186 — Marker lookup non-mutation and repeated cleanup
+- Extended existing VM tests: a failed marker search now proves composite execution objects and the complete backing-capacity slice are unchanged.
+- Added successive inner/outer marker removal coverage and verified released backing slots contain no stale references.
+- Kept all coverage in `vm/vm_test.go`; no production code change and no new test file.
+- Code commit: `74b3095b838570ef57d295c1aeade988060f20d5`.
+- Local formatting and Go tests have not been executed; no pass is claimed.
+- CI run for this commit was not returned at the time of this update; previous run `50548304319` remains pending with zero jobs.
