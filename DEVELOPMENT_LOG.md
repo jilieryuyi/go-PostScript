@@ -737,3 +737,12 @@
 - gofmt, focused tests, and full-suite execution are not verified; CI status is tracked separately.
 
 - CI snapshot for regression commit `46b8cc90993fa02ac02cd54f11c86600a4228a98`: Go CI run `50536608140` is pending and reports no jobs yet; Runner Diagnostic run `50536608102` is queued, with job `155934821105` queued and not started. Previous Go CI run `50536578067` for initial test commit `bf17b3f5e298a4e7e56bb3aa1dd0e4fa59d99f99` was cancelled. No successful or failing test result is available yet.
+
+
+## 2026-12-20 — Increment 1136: Resolver mutation across transitive BOS object-table views
+- Archived the plan before implementation at `docs/plans/2026-12-20-parser-resolver-transitive-bos-table-views-increment-1136.md`.
+- Added `TestParserResolverMutationOfCallerTransitiveBOSTablesDoesNotChangeLaterSnapshots` to existing `parser/parser_test.go`; no new test file.
+- The fixture creates three BOS object-table views with A-B and B-C capacity overlap while A and C do not directly overlap. A Resolver callback mutates records visible through later BOS roots.
+- Assertions cover shared offsets/capacities, snapshot detachment, original values, AST values for all roots, Resolver call count, and cached Parse behavior.
+- No production code changes. Test commit: `f31a5eaee382a17438b8a4c2171c5c302f0a111e`.
+- gofmt, focused tests, and full-suite execution are not verified; CI follow-up remains pending.

@@ -5183,3 +5183,15 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - 测试提交：`bf17b3f5e298a4e7e56bb3aa1dd0e4fa59d99f99`；断言修订：`46b8cc90993fa02ac02cd54f11c86600a4228a98`。
 
 - CI snapshot for regression commit `46b8cc90993fa02ac02cd54f11c86600a4228a98`: Go CI run `50536608140` is pending and reports no jobs yet; Runner Diagnostic run `50536608102` is queued, with job `155934821105` queued and not started. Previous Go CI run `50536578067` for initial test commit `bf17b3f5e298a4e7e56bb3aa1dd0e4fa59d99f99` was cancelled. No successful or failing test result is available yet.
+
+
+## Increment 1136 — Resolver 修改与传递重叠 BOS 对象表
+- **状态：回归测试已提交；运行验证与 CI 待完成**
+- [x] 计划先行归档，增量计划编号 1136。
+- [x] 在既有 `parser/parser_test.go` 增加 Resolver 修改传递重叠 BOS 对象表的回归测试。
+- [x] 覆盖三个 BOS 根、A-B/B-C 重叠、A-C 不直接重叠，以及 Resolver 对调用方后续记录的修改。
+- [x] 验证快照仍保留原始值，后续 AST 正确，Resolver 不因缓存 Parse 重复执行。
+- [x] 生产代码未修改；未增加测试文件。
+- [ ] gofmt、定向测试、全量测试未取得执行结果，不标记通过。
+- [ ] CI / Runner Diagnostic 待检查。
+- 测试提交：`f31a5eaee382a17438b8a4c2171c5c302f0a111e`。
