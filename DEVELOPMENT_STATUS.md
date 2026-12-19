@@ -5996,3 +5996,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Canonical CI #3351 remains queued with no steps/logs/artifacts; no test pass is claimed.
 - [ ] Obtain runner execution and use real coverage output to close gaps.
 - Status: no reproducible current-source defect identified; static audit only.
+
+
+## Increment 1224 — Parser transactional/composite audit
+- [x] Reviewed Parser single-flight, resolver preflight, AST construction, rollback, depth limits, and BOS traversal.
+- [x] Confirmed focused regressions remain grouped in parser/parser_test.go.
+- [x] CI #3351 remains queued with zero steps; no test or coverage success claimed.
+- [ ] Obtain actual CI execution and coverage profiles; resolve any reproduced failures/gaps.
+- Status: no concrete defect established by static review.

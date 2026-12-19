@@ -5718,3 +5718,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Archived the audit; no source change was made because no reproducible defect or current coverage profile is available.
 - [ ] Execute current-main tests and coverage when a runner is allocated; address concrete uncovered statements.
 - Status: static audit complete; runtime validation still blocked by queued hosted runner.
+
+
+### 2026-12-20 — Increment 1224: Parser transactional/composite audit
+- [x] Rechecked CI #3351: still queued, zero job steps; no runtime evidence.
+- [x] Audited single-flight Parse, resolver preflight, composite AST construction, cursor/depth rollback, and BOS traversal budget.
+- [x] Confirmed grouped Parser regression coverage for rollback, side-effect ordering, resolver panic, and shared/cyclic BOS depth.
+- [x] Archived the audit; no speculative parser source change made.
+- [ ] Run current-main tests and 100.0% coverage when CI obtains a runner.
+- Status: static review complete; runtime validation unavailable.
