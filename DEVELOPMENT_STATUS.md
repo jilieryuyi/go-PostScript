@@ -3385,3 +3385,16 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 
 
 - Increment 914 CI observation: Go CI run `50482299982` and Runner Diagnostic run `50482300055` both failed; jobs expose `steps=null` with no test output. This does not establish a code-level test failure. Local Go validation remains unavailable; development continues.
+
+
+## 2026-12-19 — Increment 915: BOS aggregate expansion budget across roots
+- [x] Archived plan before implementation: `docs/plans/2026-12-19-parser-bos-multiroot-budget-increment-915.md`.
+- [x] Added a compact shared-DAG regression with two top-level roots; each root expands to 1,048,575 nodes independently, while the combined expansion exceeds the 1,048,576-node global limit.
+- [x] Confirmed by assertions in the regression that aggregate preflight fails before any Resolver callback and leaves parser cursor/depth unchanged.
+- [x] Audited current implementation: preflight and final materialization each initialize one counter outside the top-level-root loop, and both use the same traversal order and cycle-closing-node accounting.
+- [x] No production change was needed; the regression protects the existing aggregate-budget behavior.
+- [x] Tests remain grouped in `parser/parser_test.go`; no new test file.
+- [ ] `gofmt`, `go test ./parser`, `go test ./...`, and race tests not executed; no local Go runtime is exposed through the GitHub editing connection.
+- [ ] CI outcome pending; no test-pass claim.
+- Status: regression committed; runtime validation pending.
+- Commit: `b20edea` (multi-root aggregate-budget regression).
