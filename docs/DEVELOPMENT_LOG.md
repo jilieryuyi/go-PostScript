@@ -7112,3 +7112,9 @@ Archived the increment plan before implementation. Added `TestParseSourceBOSInDi
 
 Runtime gofmt and Go tests remain unexecuted because the GitHub-only editing connection does not expose a local Go checkout/runtime. Push workflow lookup for implementation commit `e405ff4fba02dc6e3301cbbbeae4ee6b9f0e69b8` returned no workflow runs. No test-pass or coverage claim is made.
 
+## 2026-12-19 — Increment 893: Dictionary BOS Resolver source order
+
+Archived the plan before implementation. Added `TestDictionaryBOSOperandsResolveInSourceOrder` to `parser/parser_test.go`. The test places separate Type 3 and Type 6 encoded system-name BOS envelopes in dictionary key and value operand positions. It asserts Resolver calls follow source order, Type 3 resolves to an executable `Name`, Type 6 resolves to a non-executable `ImmediatelyEvaluatedName`, and the dictionary plus trailing ASCII `/after` sibling remain intact. Tests remain grouped in the existing Parser test file.
+
+Runtime gofmt and Go tests were not executed because the GitHub editing connection does not expose a local Go runtime. Push workflow lookup for implementation commit `5d64fea2cc91317ea80792b7fbc86bffae035c2d` returned no workflow runs. No test-pass or coverage claim is made.
+
