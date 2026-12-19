@@ -32,6 +32,8 @@ Only commands actually executed may be marked passed. Record unavailable local e
 - Existing begin access-matrix coverage already verifies ReadWrite/ReadOnly accepted and ExecuteOnly/NoAccess rejected; no duplicate test added.
 - No production changes and no new test files.
 - Local gofmt, `go test ./vm`, and `go test ./...` were not executed through this environment; no pass is claimed.
-- CI status pending.
+- CI runs for the final test commit: Go CI `50419298656` and Runner Diagnostic `50419298687` were queued at the first check; final status to be refreshed.
 
 - Go CI Run `50419181706` and Runner Diagnostic Run `50419181830` both completed with failure. Jobs exposed empty step lists, so root cause is unavailable. CI failure does not block further increments.
+
+- Extended the `known` access matrix to assert both ExecuteOnly and NoAccess rejection with operand preservation.
