@@ -3273,3 +3273,16 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 
 
 - Increment 907 CI observation: Go CI run `50481253167` and Runner Diagnostic run `50481253111` both failed; each job record exposes `steps=null`, so no test output is available and this does not establish a code-level failure. A follow-up workflow lookup for test commit `42db734b379d0e2fea63ed5071db76ef7197180e` returned no push runs. Runtime validation remains pending; development continues.
+
+
+## 2026-12-19 — Increment 908: BOS declared-size/source-span consistency
+- [x] Archived plan before implementation: `docs/plans/2026-12-19-parser-bos-source-span-consistency-increment-908.md`.
+- [x] When BOS TotalSize is populated and source positions are present, Parser requires the token span to equal TotalSize plus the one-byte BOS introducer.
+- [x] Span arithmetic rejects negative/reversed offsets and uses unsigned comparison after validating order, avoiding signed overflow in the declared-size comparison.
+- [x] All-zero synthetic source positions remain compatible.
+- [x] Grouped tests cover short, long, and exact spans; exact span includes introducer and declared body.
+- [x] Tests remain in `parser/parser_test.go`; no new test file.
+- [ ] `gofmt`, `go test ./parser`, `go test ./...`, and race tests not executed; no local Go runtime is exposed through the GitHub editing connection.
+- [ ] CI outcome pending; no test-pass claim.
+- Status: production implementation and regression source committed; runtime validation pending.
+- Commits: `3a096b8` (source-span validation), `f4b92f5` (grouped regressions).
