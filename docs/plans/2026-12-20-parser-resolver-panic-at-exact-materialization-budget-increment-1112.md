@@ -15,7 +15,7 @@ Cover the interaction between the materialization node budget and Resolver panic
 - [x] Add a focused test that reaches `maxBinaryMaterializedNodes` on the encoded-name node before the Resolver panics.
 - [x] Assert original panic payload, exact callback count/index, budget rollback to entry count, path restoration, and successful independent retry using restored budget.
 - [x] Update development plan/status/log with implementation and CI observations.
-- [ ] Inspect CI jobs/logs; do not claim tests passed without execution evidence.
+- [x] Inspect CI jobs/logs; do not claim tests passed without execution evidence.
 
 ## Validation baseline
 - Branch: `main`.
@@ -33,3 +33,8 @@ Cover the interaction between the materialization node budget and Resolver panic
 ## Post-commit CI observation
 - Workflow lookup for test commit `e5779ea0ae53f14bae55efcad004d5666e07ee52` currently returned no runs. Check again after docs commits; no executable test output is available.
 - Focused/full tests, race, fuzz, coverage, and vet remain unverified; no pass is claimed.
+
+## CI tracking
+- Go CI run `50532309307` (#3219): pending; jobs list empty.
+- Runner Diagnostic run `50532309334` (#2833): queued; job `155921350667` has no steps/log URL. Fetching its logs returned `BlobNotFound`.
+- No executable test output is available. Focused/full tests, race, fuzz, coverage, and vet remain unverified; no pass is claimed.
