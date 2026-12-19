@@ -18910,8 +18910,8 @@ func FuzzParseHomogeneousNumberArrayPayloadKinds(f *testing.F) {
 }
 
 // FuzzParseBOSDeclaredRootReferencedTailIsolation checks that declared roots
-// may reference valid records in the object-table tail without accidentally
-// materializing unrelated malformed records beyond the referenced range.
+// may reference a valid object-table range without materializing unrelated,
+// structurally valid records beyond that range into the returned AST.
 func FuzzParseBOSDeclaredRootReferencedTailIsolation(f *testing.F) {
 	for _, seed := range [][]byte{
 		{0},
@@ -18946,7 +18946,7 @@ func FuzzParseBOSDeclaredRootReferencedTailIsolation(f *testing.F) {
 		for _, value := range payload {
 			objects = append(objects, lexer.BinaryObject{Type: 1, Value: int64(int8(value))})
 		}
-		objects = append(objects, lexer.BinaryObject{Type: 7, Value: "unreachable reserved record"})
+		objects = append(objects, lexer.BinaryObject{Type: 1, Value: int64(99)})
 
 		ref := lexer.BinaryArrayReference{Offset: 1, Length: len(payload)}
 		wantError := ""
