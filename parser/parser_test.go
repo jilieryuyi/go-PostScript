@@ -25645,3 +25645,81 @@ func TestCloneTokenValuePreservesCrossTypeAnyBOSCycles(t *testing.T) {
 		t.Fatal("mutation leaked into caller-owned graph")
 	}
 }
+
+
+// TestCloneTokenValueReusesSharedAnySubgraphAcrossBOSSequences verifies that
+// distinct BOS sequences which reference the same []any child retain one
+// cloned child identity, including child self-cycles and BOS back-references.
+func TestCloneTokenValueReusesSharedAnySubgraphAcrossBOSSequences(t *testing.T) {
+	shared := make([]any, 3)
+	firstSequence := &lexer.BinaryObjectSequence{
+		TokenType: 129, TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{{Type: 1, Value: shared}},
+	}
+	secondSequence := &lexer.BinaryObjectSequence{
+		TokenType: 129, TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{{Type: 1, Value: shared}},
+	}
+	shared[0] = firstSequence
+	shared[1] = secondSequence
+	shared[2] = shared
+	root := []any{firstSequence, secondSequence}
+
+	cloneGraph := func() ([]any, *lexer.BinaryObjectSequence, *lexer.BinaryObjectSequence, []any) {
+		clonedRoot, ok := cloneTokenValue(root).([]any)
+		if !ok || len(clonedRoot) != 2 {
+			t.Fatalf("cloned root = %#v, want two-element []any", clonedRoot)
+		}
+		clonedFirst, ok := clonedRoot[0].(*lexer.BinaryObjectSequence)
+		if !ok || clonedFirst == firstSequence {
+			t.Fatalf("first BOS clone = %#v, want detached sequence", clonedRoot[0])
+		}
+		clonedSecond, ok := clonedRoot[1].(*lexer.BinaryObjectSequence)
+		if !ok || clonedSecond == secondSequence {
+			t.Fatalf("second BOS clone = %#v, want detached sequence", clonedRoot[1])
+		}
+		firstChild, ok := clonedFirst.Objects[0].Value.([]any)
+		if !ok {
+			t.Fatalf("first BOS child type = %T, want []any", clonedFirst.Objects[0].Value)
+		}
+		secondChild, ok := clonedSecond.Objects[0].Value.([]any)
+		if !ok {
+			t.Fatalf("second BOS child type = %T, want []any", clonedSecond.Objects[0].Value)
+		}
+		if len(firstChild) != 3 || len(secondChild) != 3 {
+			t.Fatalf("shared child lengths first=%d second=%d, want 3", len(firstChild), len(secondChild))
+		}
+		if &firstChild[0] != &secondChild[0] {
+			t.Fatal("two BOS paths do not reuse the same cloned []any child")
+		}
+		if firstChild[0] != clonedFirst || firstChild[1] != clonedSecond {
+			t.Fatal("shared child BOS back-references do not resolve to cloned sequences")
+		}
+		self, ok := firstChild[2].([]any)
+		if !ok || &self[0] != &firstChild[0] {
+			t.Fatal("shared child self-reference does not resolve to cloned child")
+		}
+		if &firstChild[0] == &shared[0] {
+			t.Fatal("shared child clone aliases caller-owned backing")
+		}
+		return clonedRoot, clonedFirst, clonedSecond, firstChild
+	}
+
+	firstRoot, firstBOS, secondBOS, firstChild := cloneGraph()
+	secondRoot, secondCloneBOS, secondCloneBOS2, secondChild := cloneGraph()
+	if firstBOS == secondCloneBOS || secondBOS == secondCloneBOS2 ||
+		&firstChild[0] == &secondChild[0] {
+		t.Fatal("independent clone calls share mutable graph nodes")
+	}
+	if firstRoot[0] != firstBOS || firstRoot[1] != secondBOS ||
+		secondRoot[0] != secondCloneBOS || secondRoot[1] != secondCloneBOS2 {
+		t.Fatal("root references do not match each clone's BOS nodes")
+	}
+
+	marker := "changed"
+	firstChild[0] = marker
+	if firstChild[0] != marker || secondChild[0] == marker ||
+		shared[0] != firstSequence || root[0] != firstSequence {
+		t.Fatal("mutation crossed shared-child, clone, or caller graph boundaries")
+	}
+}
