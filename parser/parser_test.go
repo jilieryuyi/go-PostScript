@@ -17064,3 +17064,121 @@ func FuzzParserBOSMultiRootLateFailureAtomicity(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserHomogeneousArrayLateElementFailureAtomicity exercises failures
+// after a variable-length numeric prefix and the corresponding all-valid path.
+func FuzzParserHomogeneousArrayLateElementFailureAtomicity(f *testing.F) {
+	for _, seed := range [][]byte{
+		{0, 0, 1, 2, 3},
+		{1, 7, 9, 8, 7, 6, 5, 4, 3},
+		{2, 3, 255, 0, 127},
+		{3, 5, 11, 22, 33, 44, 55},
+		{4, 6, 1, 2, 3, 4, 5, 6},
+	} {
+		f.Add(seed)
+	}
+
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 18 {
+			input = input[:18]
+		}
+		var selector byte
+		if len(input) > 0 {
+			selector = input[0]
+		}
+		prefixCount := 0
+		if len(input) > 1 {
+			prefixCount = int(input[1] % 9)
+		}
+		position := lexer.Position{
+			Offset: int(selector)*2 + 9,
+			Line:   int(selector%7) + 1,
+			Column: int(selector%11) + 1,
+		}
+		values := make([]any, 0, prefixCount+1)
+		wantValues := make([]any, 0, prefixCount+1)
+		for i := 0; i < prefixCount; i++ {
+			var b byte
+			if len(input) > 2+i {
+				b = input[2+i]
+			}
+			if b%2 == 0 {
+				value := int64(int8(b))*31 + int64(i)
+				values = append(values, value)
+				wantValues = append(wantValues, value)
+			} else {
+				value := float64(int8(b))/8 + float64(i)/4
+				values = append(values, value)
+				wantValues = append(wantValues, value)
+			}
+		}
+
+		validCase := selector%5 == 4
+		wantMessage := ""
+		if !validCase {
+			var invalid any
+			switch selector % 4 {
+			case 0:
+				invalid = nil
+			case 1:
+				invalid = "not numeric"
+			case 2:
+				invalid = true
+			case 3:
+				invalid = []byte{1, 2, 3}
+			}
+			values = append(values, invalid)
+			wantMessage = "invalid homogeneous number array element"
+		}
+		original := append([]any(nil), values...)
+		p := New([]lexer.Token{
+			{Kind: lexer.HomogeneousNumberArray, Value: values, Start: position, End: position},
+			{Kind: lexer.EOF},
+		})
+
+		if validCase {
+			node, err := p.parseObject()
+			if err != nil {
+				t.Fatalf("valid homogeneous parseObject() error = %v", err)
+			}
+			if node.Kind != ArrayNode || len(node.Children) != len(wantValues) {
+				t.Fatalf("valid homogeneous node = %#v, want %d children", node, len(wantValues))
+			}
+			for i, want := range wantValues {
+				if got := node.Children[i].Token.Value; got != want {
+					t.Fatalf("child %d value = %#v, want %#v", i, got, want)
+				}
+				if node.Children[i].Token.Start != position || node.Children[i].Token.End != position {
+					t.Fatalf("child %d span = %+v..%+v, want %+v", i, node.Children[i].Token.Start, node.Children[i].Token.End, position)
+				}
+			}
+			if p.pos != 1 || p.depth != 0 {
+				t.Fatalf("valid parser state = pos %d depth %d, want 1/0", p.pos, p.depth)
+			}
+			return
+		}
+
+		node, err := p.parseObject()
+		if !reflect.DeepEqual(node, Node{}) {
+			t.Fatalf("failed homogeneous node = %#v, want zero Node", node)
+		}
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok || syntaxErr.Message != wantMessage || syntaxErr.Position != position {
+			t.Fatalf("parseObject() error = %#v, want %q at %+v", err, wantMessage, position)
+		}
+		if p.pos != 0 || p.depth != 0 {
+			t.Fatalf("state after failure = pos %d depth %d, want 0/0", p.pos, p.depth)
+		}
+		if !reflect.DeepEqual(p.tokens[0].Value, original) {
+			t.Fatalf("parser snapshot changed after failure: got %#v, want %#v", p.tokens[0].Value, original)
+		}
+		_, repeatedErr := p.parseObject()
+		if repeatedErr == nil || repeatedErr.Error() != err.Error() {
+			t.Fatalf("repeated parseObject() error = %v, want stable %v", repeatedErr, err)
+		}
+		if p.pos != 0 || p.depth != 0 {
+			t.Fatalf("state after repeated failure = pos %d depth %d, want 0/0", p.pos, p.depth)
+		}
+	})
+}
