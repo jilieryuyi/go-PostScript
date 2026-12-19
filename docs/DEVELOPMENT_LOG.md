@@ -5580,3 +5580,4 @@
 - [ ] CI outcome pending.
 - Plan archive: `docs/plans/2026-12-19-lexer-binary-real-ieee754-increment-615.md`.
 - Test commit: `8d875832575537390f3dee47f5a9c9dff65852e3`.
+- [x] Go CI run `50436537977` and Runner Diagnostic run `50436538141` both failed; Jobs API returned `steps=null` and `logs_url=null`, so no actionable test diagnostics are available. Local gofmt and Go tests were not executed through this GitHub connection; no test pass is claimed. CI failure does not block subsequent increments.
