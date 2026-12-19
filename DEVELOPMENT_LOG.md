@@ -386,4 +386,7 @@
 - Inspected repeated-index Resolver coverage and shared BOS token-root tests.
 - Confirmed the cross-root same-index miss-then-hit outcome is not directly covered.
 - Archived the incremental plan before implementation: `docs/plans/2026-12-20-parser-repeated-bos-index-miss-hit-increment-1103.md`.
-- Test implementation and CI validation are pending; no production code or new test file is planned.
+- Added `TestParseSharedBOSRootsRepeatedIndexMissThenHit` to existing `parser/parser_test.go`: two top-level tokens share one BOS sequence and the same encoded index; the first Resolver occurrence misses with a non-empty candidate and the second resolves successfully.
+- Assertions cover per-occurrence Resolver calls, preservation of the first encoded literal, second-root resolved semantics, root spans and independent AST storage, final Parser state, cached Program identity, and no repeated callbacks.
+- Test commit: `182df370fe46437de17073df4a462f1f85fe3730`.
+- No production code change and no new test file; CI execution remains pending.
