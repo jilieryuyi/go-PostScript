@@ -4968,5 +4968,5 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Verified exact four-step exhaustion at the Stopped completion marker, `ErrStackOverflow`, and preservation of the original operand without a Boolean result.
 - [x] Verified private execution backing storage cleanup and caller stack identity/sentinel restoration.
 - [ ] Local formatting and Go tests not executed through this GitHub connection; no pass claimed.
-- [x] CI queued at inspection (Go CI `50433907710`, Runner Diagnostic `50433907607`); failures will not block the next increment.
+- [x] CI runs `50433907710` and `50433907607` failed with empty job steps; no actionable test output is exposed. Root cause unavailable; CI failure does not block the next increment.
 - Plan archive: `docs/plans/2026-12-19-vm-stopped-completion-stack-overflow-increment-603.md`.
