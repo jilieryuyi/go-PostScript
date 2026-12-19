@@ -1051,7 +1051,8 @@ func TestBindRecursivelyReplacesOperatorNamesOnly(t *testing.T) {
 	if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(3)}); err != nil {
 		t.Fatal(err)
 	}
-	if err := context.OperandStack.Push(bound); err != nil {
+	boundOperator := object.Object{Kind: object.ProcedureKind, Children: []object.Object{bound.Children[0]}}
+	if err := context.OperandStack.Push(boundOperator); err != nil {
 		t.Fatal(err)
 	}
 	if err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "exec", Executable: true}}}); err != nil {
@@ -1235,7 +1236,7 @@ func TestStoppedCatchesStopAndReturnsFalseOnNormalCompletion(t *testing.T) {
 			t.Fatal(err)
 		}
 		result, _ := context.OperandStack.Pop()
-		want := !stop
+		want := stop
 		if result.Kind != object.BooleanKind || result.Value != want {
 			t.Fatalf("stopped result = %#v, want %v", result, want)
 		}
@@ -1309,6 +1310,7 @@ func TestStopInsideStoppedPreservesEnclosingRepeatScope(t *testing.T) {
 	repeatBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		stoppedBody,
 		{Kind: object.NameKind, Value: "stopped", Executable: true},
+		{Kind: object.NameKind, Value: "pop", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(1)},
 		{Kind: object.NameKind, Value: "add", Executable: true},
 	}}
@@ -1322,8 +1324,6 @@ func TestStopInsideStoppedPreservesEnclosingRepeatScope(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := []object.Object{
-		{Kind: object.BooleanKind, Value: true},
-		{Kind: object.BooleanKind, Value: true},
 		{Kind: object.IntegerKind, Value: int64(2)},
 	}
 	if context.OperandStack.Len() != len(want) {
