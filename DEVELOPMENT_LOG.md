@@ -466,3 +466,7 @@
 - Assertions cover same-index callback order, nil partial Program, original panic payload, failing-token cursor 2, depth cleanup, cached error identity, and no repeated callbacks.
 - Test commit: `7b9f1f6c48fbcdfe9a3d4e2b4939a9bfbccf4f0b`. No production changes and no new test file.
 - [ ] Focused/full tests, race, fuzz, coverage, and vet remain unverified until CI provides execution logs; no pass is claimed.
+### Increment 1109 CI follow-up
+- Go CI run `50531673312` (#3216) is pending with no jobs.
+- Runner Diagnostic run `50531673326` (#2830) is queued; validation job `155919352227` exposes no steps or log URL.
+- Fetching the queued job log returned `BlobNotFound`. No test output is available, so no source-code failure can be inferred and no pass is claimed.
