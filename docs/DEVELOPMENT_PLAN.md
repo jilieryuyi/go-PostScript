@@ -4765,3 +4765,16 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Check CI: Go CI Run 50417858026 and Runner Diagnostic Run 50417858029 failed. Job step lists were empty and logs returned BlobNotFound; root cause unknown. CI failure does not block further work.
 - Plan: docs/plans/2026-12-19-dictionary-copy-alias-merge-increment-528.md.
 - Test commit: d1c2216ac16dceeaca9f16608ea1ffdcced7fd57.
+
+
+### Increment 529 — dictionary nested composite value aliasing
+- [x] Plan and inspect existing dictionary operator coverage.
+- [x] Add grouped VM test confirming array, string, and nested dictionary values retain pointer identity across two owner dictionaries.
+- [x] Verify mutations through one retrieved alias are visible through shared objects and other owner bindings.
+- [x] Verify undef removes only one binding and does not invalidate aliases or nested contents.
+- [x] Verify failed write to a read-only nested array preserves operands and contents.
+- [x] Keep tests in existing vm/vm_test.go; no new test file and no production changes.
+- [ ] Run gofmt, go test ./vm, and go test ./...; not executed in this environment.
+- [x] Check push workflows for test commit 4363b724756430823f5386bb0b2ba191a6c19b54; no runs returned at check time, CI status unavailable.
+- Plan: docs/plans/2026-12-19-dictionary-nested-composite-alias-increment-529.md.
+- Test commit: 4363b724756430823f5386bb0b2ba191a6c19b54.
