@@ -32108,6 +32108,45 @@ func TestParseBinaryObjectSequenceExpansionBudgetStopsSharedDAG(t *testing.T) {
 	}
 }
 
+func TestBinaryObjectMaterializationBudgetRollsBackAfterFailedRoot(t *testing.T) {
+	position := lexer.Position{Offset: 1087, Line: 108, Column: 8}
+	seq := &lexer.BinaryObjectSequenceData{
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
+			{Type: 1, Value: int64(17)},
+			{Type: 1, Value: "malformed integer"},
+			{Type: 1, Value: int64(23)},
+		},
+	}
+	path := map[int]bool{77: true}
+	nodes := 5
+	_, err := binaryObjectNodeWithResolverBudget(seq, 0, path, 1, position, position, 8, nil, &nodes)
+	syntaxErr, ok := err.(*SyntaxError)
+	if !ok || syntaxErr.Message != "binary integer object has invalid payload" || syntaxErr.Position != position {
+		t.Fatalf("failed root error = %#v, want malformed integer SyntaxError at %+v", err, position)
+	}
+	if nodes != 5 {
+		t.Errorf("node budget after failed root = %d, want restored entry value 5", nodes)
+	}
+	if len(path) != 1 || !path[77] {
+		t.Errorf("path after failed root = %#v, want only caller-owned mark {77:true}", path)
+	}
+
+	node, err := binaryObjectNodeWithResolverBudget(seq, 3, path, 1, position, position, 8, nil, &nodes)
+	if err != nil {
+		t.Fatalf("materialize valid root using restored budget: %v", err)
+	}
+	if node.Kind != AtomNode || node.Token.Value != int64(23) {
+		t.Fatalf("valid root = %#v, want integer atom 23", node)
+	}
+	if nodes != 6 {
+		t.Errorf("node budget after valid retry = %d, want 6", nodes)
+	}
+	if len(path) != 1 || !path[77] {
+		t.Errorf("path after valid retry = %#v, want caller-owned mark {77:true}", path)
+	}
+}
+
 func TestBinaryObjectMaterializationBudgetExactBoundary(t *testing.T) {
 	position := lexer.Position{Offset: 90, Line: 9, Column: 1}
 	seq := &lexer.BinaryObjectSequenceData{
