@@ -383,5 +383,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Callback-time context-guard replacement is detected and restored; a second pre-existing Interpreter cannot bypass admission by reading the replaced context pointer.
 - [x] Added grouped regression coverage in vm/vm_test.go.
 - [ ] Local gofmt, go test ./vm, and go test ./... not executed; no pass claimed.
-- [ ] CI outcome pending.
+- [x] CI state: Go CI `50427749320` remained queued at the latest check; Runner Diagnostic `50427749356` failed without exposed steps/logs. No Go test result is available.
 - Plan: docs/plans/2026-12-19-vm-interpreter-pinned-execution-guard-increment-563.md.
