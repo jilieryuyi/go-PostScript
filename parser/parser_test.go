@@ -32933,19 +32933,19 @@ func TestParseNestedFirstMismatchedCloserWinsAndRollsBack(t *testing.T) {
 		},
 		{
 			name:      "array closer after CRLF comment while dictionary is innermost",
-			source:    "[{<< /k 1 % comment\\r\\n] >> }]",
+			source:    "[{<< /k 1 % comment\r\n] >> }]",
 			closer:    lexer.ArrayEnd,
 			wantError: "mismatched closing delimiter ]",
 		},
 		{
 			name:      "procedure closer after CR comment while dictionary is innermost",
-			source:    "{[<< /k 1 % comment\\r} ] >>",
+			source:    "{[<< /k 1 % comment\r} ] >>",
 			closer:    lexer.ProcedureEnd,
 			wantError: "mismatched closing delimiter }",
 		},
 		{
 			name:      "dictionary closer after LF comment while procedure is innermost",
-			source:    "<< /k [{1 % comment\\n>> ] } >>",
+			source:    "<< /k [{1 % comment\n>> ] } >>",
 			closer:    lexer.DictionaryEnd,
 			wantError: "mismatched closing delimiter >>",
 		},
