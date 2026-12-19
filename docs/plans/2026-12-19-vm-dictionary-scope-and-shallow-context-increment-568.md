@@ -8,4 +8,4 @@
 - [x] Add regression coverage documenting that dictionary definitions already committed to a shared dictionary remain present when a later operator error causes dictionary-scope rollback.
 - [x] Keep all regression tests grouped in `vm/vm_test.go`.
 - [ ] Run `gofmt`, `go test ./vm`, and `go test ./...`; unavailable through the current GitHub connection, no pass claimed.
-- [ ] Record CI outcome.
+- [x] Record CI outcome: Go CI `50428675480` and Runner Diagnostic `50428675534` failed; both job records expose `steps=null` and `logs_url=null`, so no test output or actionable root cause is available.
