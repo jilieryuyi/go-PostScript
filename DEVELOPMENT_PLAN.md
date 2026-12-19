@@ -914,3 +914,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Local formatting and Go tests not executed through this GitHub connection; no pass claimed.
 - [x] CI Go run `50434143290` and Runner Diagnostic run `50434143331` both failed; actionable job diagnostics are unavailable. Root cause unconfirmed; CI failure does not block the next increment.
 - Plan archive: `docs/plans/2026-12-19-vm-preserve-pending-work-on-scope-overflow-increment-604.md`.
+
+
+### 2026-12-19 — Increment 605: snapshot execution marker metadata
+- [ ] Add a regression test to existing `vm/vm_test.go` proving a queued marker is isolated from later mutation of the caller's marker struct.
+- [ ] Copy marker metadata when scheduling, while retaining the procedure object and child-slice semantics.
+- [ ] Verify marker kind/count remain stable and procedure identity remains shared.
+- [ ] Run formatting and Go tests where possible; do not claim unexecuted tests passed.
+- [ ] Record CI outcome independently; CI failure does not block development.
+- Plan archive: `docs/plans/2026-12-19-vm-execution-marker-metadata-snapshot-increment-605.md`.
