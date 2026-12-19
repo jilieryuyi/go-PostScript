@@ -242,6 +242,13 @@ func (l *Lexer) scanWord(start Position) (Token, error) {
 	} else if numericSyntax(raw) {
 		return Token{}, &LexError{Position: start, Message: "numeric value exceeds implementation range"}
 	}
+	// A decimal-prefix word containing '#' is a numeric-looking radix
+	// candidate. If it is not a valid radix number, retain it as a name
+	// instead of interpreting the '#' as a malformed name escape. This
+	// keeps forms such as 16#gg and 37#z distinct from actual name escapes.
+	if hasDecimalRadixPrefix(raw) {
+		return l.token(Name, start, raw), nil
+	}
 	name, err := decodeName([]byte(raw))
 	if err != nil {
 		return Token{}, &LexError{Position: start, Message: err.Error()}
@@ -478,6 +485,13 @@ func parseNumber(s string) (any, bool) {
 		return nil, false
 	}
 	return real, true
+}
+
+// hasDecimalRadixPrefix reports whether s begins with a decimal radix
+// prefix, even when the base or following digits make it a non-number.
+func hasDecimalRadixPrefix(s string) bool {
+	index := strings.IndexByte(s, '#')
+	return index > 0 && decimalDigits(s[:index])
 }
 
 // numericSyntax reports whether a token has PostScript numeric spelling,
