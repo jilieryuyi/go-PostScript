@@ -6259,3 +6259,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] CI checked: Go CI run `50431159429` and Runner Diagnostic run `50431159380` both failed; both job records expose `steps=null` and `logs_url=null`. No Go test output or actionable root cause is available; CI failure does not block continued development.
 - Plan: `docs/plans/2026-12-19-vm-procedure-execution-snapshot-isolation-increment-584.md`.
 - Test commit: `3f8fe6646c38c61af4627c4484d384c65ed13d87`.
+
+## Increment 585 — repeat procedure re-snapshot per iteration
+- [x] Added `TestRepeatResnapshotsMutableProcedureForEachIteration` to the existing `vm/vm_test.go`.
+- [x] The first iteration mutates a later child in the original procedure; its already-scheduled instruction still produces `5851`.
+- [x] The repeat marker schedules the next iteration from the updated procedure body, producing `5852`; verified exactly two operator calls and result order.
+- [x] Verified the source procedure mutation and empty execution stack.
+- [x] No production changes and no additional test file.
+- [ ] Local gofmt and Go tests were not executed in this environment; no test pass is claimed.
+- [x] CI checked after test commit: commit status `pending`, `total_count=0`; no workflow runs/status checks visible yet.
+- Plan: `docs/plans/2026-12-19-vm-repeat-procedure-resnapshot-per-iteration-increment-585.md`.
+- Test commit: `a113cc55eb7d8a57bf95d4e2dd6c41715d72c9d1`.
