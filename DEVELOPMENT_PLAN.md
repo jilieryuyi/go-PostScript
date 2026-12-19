@@ -5768,3 +5768,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] No new test files; VM tests remain consolidated.
 - [ ] Verify Go CI #3328: gofmt, full tests, exact 100.0% Lexer/Parser coverage, race, fuzz, and vet.
 - Status: implementation committed; CI validation pending.
+
+
+### 2026-12-20 — Increment 1229: VM random operators
+- [x] Archive `docs/plans/2026-12-20-vm-random-operators-increment-1229.md` before implementation.
+- [x] Confirm random state must be interpreter-local, not process-global.
+- [ ] Add context-local PRNG state and implement/register `rand`, `srand`, and `rrand`.
+- [ ] Add grouped regression cases to existing `vm/vm_test.go`; no new test files.
+- [ ] Verify CI, exact Lexer/Parser coverage, race, fuzz, and vet.
+- Status: plan archived; implementation pending.
