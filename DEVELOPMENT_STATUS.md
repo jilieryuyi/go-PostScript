@@ -1204,3 +1204,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - Plan: `docs/plans/2026-12-19-parser-eof-boundary-fuzz-increment-665.md`.
 
 - CI runs 2469/2083 failed with no step metadata or job logs; cause unconfirmed. No local gofmt, focused/full tests, fuzz, race, or coverage run is claimed.
+
+
+## Increment 666 — Mixed composite nesting depth fuzzing
+- [x] Added `FuzzParserMixedCompositeDepthBoundaries` to `parser/parser_test.go`.
+- [x] Generates balanced nested Array, Procedure, and Dictionary tokens; nesting length is capped at 32 and maxDepth is 1–16.
+- [x] Verifies success at/below the limit, precise overflow position, complete rollback after failure, and depth restoration after success.
+- [x] No production changes and no extra test files.
+- [ ] Local gofmt, focused/full tests, active fuzzing, race tests, and coverage have not been executed; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-mixed-composite-depth-fuzz-increment-666.md`.
