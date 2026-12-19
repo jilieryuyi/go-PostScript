@@ -7587,3 +7587,8 @@ CI run 2955 showed invalid decimal-prefix radix forms being sent through generic
 ### Increment 972 — BOS zero-length metadata compatibility
 
 CI run 2955 exposed widespread Parser failures caused by treating a zero-valued `BinaryObject.Length` in manually constructed `BinaryObjectSequenceData` as authoritative metadata. The Lexer decoder already validates on-disk BOS record fields; for the exported in-memory representation, zero is now treated as omitted metadata for Type 3/6 names, Type 5 strings, and Type 9 references. Explicit non-zero mismatches still fail. Added focused tests in the existing Parser test file. Commits: `d28fa9e`, `c2bca0d`, `45c0dfa`. Fresh CI pending.
+
+
+#### Increment 971 follow-up — line-ending fixture correction
+
+The CI failure output showed `TestLexerLineEndingPositionInvariants` was scanning literal text such as `1\\r2` instead of an actual CR-separated source. Rewrote the test function with correct Go string escapes for CR/LF/CRLF and escaped string continuations, preserving the existing byte offsets and expected positions. Commit: `97dbd36`. Fresh CI pending.
