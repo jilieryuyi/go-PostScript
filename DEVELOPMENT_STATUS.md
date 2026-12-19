@@ -2196,6 +2196,6 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 
 ## 2026-12-19 — Increment 792: Mixed ASCII/BOS composite depth accounting
 - [x] Plan archived at `docs/plans/2026-12-19-parser-mixed-ascii-bos-depth-increment-792.md`.
-- [ ] Implementation pending in existing `parser/parser_test.go`.
+- [x] Added `FuzzParserMixedASCIIBOSDepthAccounting` to existing `parser/parser_test.go`; no new test file.
 - [ ] Runtime validation pending; no tests claimed as run.
-- [ ] CI outcome pending.
+- [x] CI checked: no push workflow runs were returned for the implementation commit; outcome unavailable.
