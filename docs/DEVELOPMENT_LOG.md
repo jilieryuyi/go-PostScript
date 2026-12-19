@@ -5635,3 +5635,15 @@
 - Test commit: `8d3596fefc6281b86aba2e1acc6af34e2cbfa447`.
 - [x] Previous increment 619 CI runs `50437004109` (Go CI) and `50437004103` (Runner Diagnostic) completed with failure; both Jobs API responses had `steps=null` and `logs_url=null`, so no actionable diagnostics were available. This did not block the next increment.
 - [x] CI runs `50437142656` (Go CI) and `50437142733` (Runner Diagnostic) were queued at inspection; no completion or test-pass claim. Local gofmt and Go tests were not executed through this GitHub connection.
+
+## 2026-12-19 — Lexer BOS character-data boundary semantics increment 621
+- [x] Added `TestLexBinaryObjectSequenceOverlappingCharacterDataBoundaries` to existing `lexer/lexer_test.go`.
+- [x] Covered overlapping in-bounds Name/String references (`foo` and `oo`) where the String range ends exactly at payload end.
+- [x] Exercised all four BOS encodings: big/little endian and standard/native-real.
+- [x] Asserted decoded values, sequence size, and complete BOS-to-EOF token consumption.
+- [x] No production changes and no additional test files.
+- [ ] Local gofmt and Go tests were not executed through this GitHub connection; no test pass is claimed.
+- [ ] CI outcome pending.
+- Plan: `docs/plans/2026-12-19-bos-character-data-boundaries-increment-621.md`.
+- Test commit: `b2da7111d9c39c62441bdc438090b27ecc6368ce`.
+- [x] Previous increment 620 CI runs `50437142656` (Go CI) and `50437142733` (Runner Diagnostic) completed with failure; Jobs API returned `steps=null` and `logs_url=null`, so no actionable diagnostics were available. This did not block the next increment.
