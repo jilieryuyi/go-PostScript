@@ -4732,3 +4732,13 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - Runner Diagnostic #2824：run `50530300455`，validation job `155915063571` queued，尚无执行步骤或日志。
 - Go CI #3209 因新测试提交而 cancelled，不代表测试失败。
 - [ ] 等待 Runner 实际启动；focused/full tests、race、fuzz、100% coverage、vet 均无执行证据，不标记通过。
+
+## Increment 1104 — 共享嵌套 BOS 分支同索引 miss 后 hit
+- **状态：计划已归档；回归测试待实现**
+- [x] 检查共享分支深度优先顺序测试及全 miss 测试。
+- [x] 确认共享兄弟分支中同索引第一次 miss、第二次 hit 尚无直接覆盖。
+- [x] 增量计划先行归档：`docs/plans/2026-12-20-parser-shared-nested-branch-miss-hit-increment-1104.md`。
+- [ ] 在现有 `parser/parser_test.go` 增加共享嵌套分支回归测试。
+- [ ] 验证回调顺序、首次 miss 保留、第二次 hit、AST 隔离和 Parser 缓存状态。
+- [ ] 跟踪 CI 实际日志；无执行证据不标记通过。
+- 不修改生产代码；不新增测试文件。
