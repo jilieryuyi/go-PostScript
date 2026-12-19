@@ -4039,6 +4039,44 @@ func TestParseTokenOrderPreflightPreventsResolverSideEffects(t *testing.T) {
 			}
 		})
 	}
+	for _, tt := range []struct {
+		name  string
+		value []any
+		want  string
+	}{
+		{name: "unsupported element", value: []any{int64(1), true}, want: "invalid homogeneous number array element"},
+		{name: "non-finite real element", value: []any{math.Inf(1)}, want: "invalid homogeneous number array element: non-finite real"},
+	} {
+		t.Run("homogeneous array "+tt.name, func(t *testing.T) {
+			var sideEffects []uint32
+			resolver := lexer.SystemNameResolverFunc(func(got uint32) (string, bool) {
+				sideEffects = append(sideEffects, got)
+				return "resolved", true
+			})
+			p := NewWithSystemNameResolver([]lexer.Token{
+				{Kind: lexer.EncodedName, Value: lexer.EncodedSystemName{Index: index}, Start: position(0), End: position(1)},
+				{Kind: lexer.HomogeneousNumberArray, Value: tt.value, Start: position(1), End: position(2)},
+				{Kind: lexer.EOF, Start: position(2), End: position(2)},
+			}, resolver)
+			program, err := p.Parse()
+			if program != nil {
+				t.Fatalf("Parse() program = %#v, want nil", program)
+			}
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok || syntaxErr.Message != tt.want {
+				t.Fatalf("Parse() error = %#v, want SyntaxError %q", err, tt.want)
+			}
+			if syntaxErr.Position != position(1) {
+				t.Errorf("error position = %+v, want malformed array start %+v", syntaxErr.Position, position(1))
+			}
+			if len(sideEffects) != 0 {
+				t.Errorf("Resolver calls = %v, want none before homogeneous payload validation", sideEffects)
+			}
+			if p.pos != 0 || p.depth != 0 {
+				t.Errorf("parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
+			}
+		})
+	}
 }
 
 func TestParseRejectsInvalidOrBackwardSourceCoordinates(t *testing.T) {
