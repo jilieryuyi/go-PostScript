@@ -432,3 +432,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt and Go tests; not executed through the current GitHub connection.
 - [ ] Record CI outcome.
 - Plan archive: `docs/plans/2026-12-19-vm-interpreter-configuration-integrity-increment-556.md`.
+
+### 2026-12-19 — Increment 557: execution-context reentrancy guard
+- [x] Add context-owned execution-in-progress state.
+- [x] Reject nested Execute calls through the same or a different Interpreter sharing the context.
+- [x] Defer release of the state for success, errors, and panic unwinding.
+- [x] Add grouped tests for both reentry forms and sequential reuse.
+- [ ] Run gofmt and Go tests; not executed through the current GitHub connection.
+- [ ] Record CI outcome.
+- Plan archive: `docs/plans/2026-12-19-vm-execution-context-reentrancy-increment-557.md`.

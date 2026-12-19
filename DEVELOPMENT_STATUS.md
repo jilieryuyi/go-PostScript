@@ -327,3 +327,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt and Go tests not executed; no pass claimed.
 - [ ] CI outcome pending.
 - Plan: `docs/plans/2026-12-19-vm-interpreter-configuration-integrity-increment-556.md`.
+
+## Increment 557 — execution-context reentrancy guard
+- [x] ExecutionContext tracks whether Execute is currently active.
+- [x] Same- and cross-Interpreter reentry against the same context is rejected before execution-stack mutation.
+- [x] Deferred release restores availability after normal return, error, or panic.
+- [x] Added grouped regression tests in vm/vm_test.go for both reentry modes and sequential reuse.
+- [ ] Local gofmt and Go tests not executed; no pass claimed.
+- [ ] CI outcome pending.
+- Plan: `docs/plans/2026-12-19-vm-execution-context-reentrancy-increment-557.md`.
