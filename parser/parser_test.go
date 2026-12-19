@@ -19231,6 +19231,29 @@ func TestParseCompositeFailureAllowsExplicitCallerSkipAndRecovery(t *testing.T) 
 			if current, ok := p.current(); !ok || current.Kind != outerOpen {
 				t.Fatalf("current token after rollback = %#v, %v; want failed outer opener", current, ok)
 			}
+			firstSyntaxErr, ok := err.(*SyntaxError)
+			if !ok {
+				t.Fatalf("first composite error = %T (%v), want *SyntaxError", err, err)
+			}
+			wantPosition := tokens[4].Start
+			if firstSyntaxErr.Position != wantPosition {
+				t.Fatalf("first error position = %+v, want offending closer %+v", firstSyntaxErr.Position, wantPosition)
+			}
+
+			retried, retryErr := p.parseObject()
+			if retryErr == nil || !reflect.DeepEqual(retried, Node{}) {
+				t.Fatalf("retry parseObject() = (%#v, %v), want zero node and syntax error", retried, retryErr)
+			}
+			retrySyntaxErr, ok := retryErr.(*SyntaxError)
+			if !ok || retrySyntaxErr.Message != firstSyntaxErr.Message || retrySyntaxErr.Position != wantPosition {
+				t.Fatalf("retry error = %#v, want %q at offending closer %+v", retryErr, firstSyntaxErr.Message, wantPosition)
+			}
+			if p.pos != 1 || p.depth != 0 {
+				t.Fatalf("state after retry = cursor %d depth %d, want rollback 1/0", p.pos, p.depth)
+			}
+			if current, ok := p.current(); !ok || current.Kind != outerOpen {
+				t.Fatalf("current token after retry = %#v, %v; want failed outer opener", current, ok)
+			}
 
 			// Recovery is intentionally caller-directed: skip the malformed
 			// composite's known token range, then parse the independent array.
