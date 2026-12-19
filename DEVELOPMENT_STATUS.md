@@ -4470,4 +4470,6 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] 增量计划归档：`docs/plans/2026-12-20-parser-bos-overflow-metadata-precedence-increment-1085.md`。
 - 计划归档提交：`593610981b827565662eddc49dfe5ae3bffd3038`；计划索引提交：`66dfd44a05d6a2fb749accda1fde12df4b64afc2`。
 - 测试提交：`97d1aaf52662df55295a63f47bfd760ccb6542a5`。
-- [ ] 尚未取得实际 Go 测试执行日志；不标记测试通过。
+- [ ] 尚未取得实际 Go 测试执行日志；不标记测试通过。- Go CI #3188：https://github.com/jilieryuyi/go-PostScript/actions/runs/50526801560 （pending，查询时无 job）。
+- Runner Diagnostic #2802：https://github.com/jilieryuyi/go-PostScript/actions/runs/50526801522 （queued，validation job `155904181510` 尚未分配 Runner）。
+- [ ] 尚无实际 Go 测试执行日志；本轮测试只完成代码审查与提交，不能标记通过。
