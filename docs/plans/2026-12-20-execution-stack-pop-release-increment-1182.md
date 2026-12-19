@@ -17,3 +17,12 @@ This is a test-only regression for an existing implementation behavior. Keep it 
 
 ## Completion criteria
 The test proves that successful Pop operations release references in the backing array, while existing batch atomicity/order tests remain intact. Runtime and CI validation must be reported separately and accurately.
+
+## Delivery status
+- [x] Extended existing `TestExecutionStackBatchOperationsAreAtomicAndReleaseReferences` in `vm/vm_test.go`.
+- [x] After both successful Pop calls, inspected every slot across the backing array capacity and asserted each is the zero `object.Object` using `reflect.DeepEqual`.
+- [x] No production code change and no new test file.
+- [ ] `gofmt`, `go test ./vm`, and `go test ./...` have not been run locally.
+- [x] Go CI run `50547917639` targets corrected code commit `39d94be443d930a6bbfaf8defc0b828ef2bf9936`; current state is pending. Earlier run `50547901362` for the intermediate commit was cancelled after the immediate test assertion correction.
+- [ ] Inspect Runner job steps/logs and finish runtime validation when the hosted runner starts.
+- Status: regression implementation complete; runtime/CI validation pending.
