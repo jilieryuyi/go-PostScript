@@ -1701,3 +1701,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] No production changes and no additional test file.
 - [ ] gofmt, focused tests, go test ./parser, go test ./..., race, fuzz, vet, and coverage not executed; no pass or coverage claim is made.
 - [ ] CI result for the resulting commit remains to be reviewed independently.
+
+
+## 2026-12-19 — Increment 730: top-level unexpected composite closer matrix
+- [x] Plan archived in docs/plans/2026-12-19-top-level-unexpected-composite-closers-increment-730.md.
+- [x] Added table-driven top-level stray closer coverage for ArrayEnd, ProcedureEnd, and DictionaryEnd.
+- [x] Verified diagnostic message/position, no partial Program, cursor preservation, depth unwind, and cached error stability.
+- [x] No production changes and no additional test file.
+- [ ] gofmt, focused tests, go test ./parser, go test ./..., race, fuzz, vet, and coverage not executed; no pass or coverage claim is made.
+- [ ] CI result for the resulting commit remains to be reviewed independently.
