@@ -1186,3 +1186,10 @@
 - Code commit: `74b3095b838570ef57d295c1aeade988060f20d5`.
 - Local formatting and Go tests have not been executed; no pass is claimed.
 - CI run for this commit was not returned at the time of this update; previous run `50548304319` remains pending with zero jobs.
+
+## Increment 1187 — Nearest same-kind marker selection
+- Added a test in existing `vm/vm_test.go` proving same-kind nested marker cleanup removes only the nearest/innermost scope.
+- Asserted the outer marker's procedure identity and children remain intact, and discarded backing slots are cleared.
+- No production code change and no new test file.
+- Code commit: `a0ce2743498193e2e3d2341f1d4a255fa3a7727f`.
+- Local formatting and Go tests have not been executed; CI status pending inspection.
