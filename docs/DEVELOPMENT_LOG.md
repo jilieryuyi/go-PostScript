@@ -5867,3 +5867,14 @@
 - [x] CI lookup returned no workflow runs for the test commit; no CI pass is claimed.
 - Plan: docs/plans/2026-12-19-bos-mixed-empty-populated-data-increment-654.md.
 - Test commit: c1580f4982e7ecaff3651193275eabd0ab889cf3.
+
+## 2026-12-19 — BOS character-data error parity and recovery cursor increment 655
+- [x] Added invalid non-empty name/string range tests for BOS encodings 128–131.
+- [x] Verified normal and extended headers produce matching diagnostics.
+- [x] Verified BOS token error position and cursor remains at the header boundary after decode failure.
+- [x] Checked subsequent Next() reads do not inherit a cursor advanced past the malformed payload.
+- [x] No production changes or extra test files; test remains in lexer/lexer_test.go.
+- [ ] Local gofmt and Go tests were not run; no pass is claimed.
+- [x] CI lookup returned no workflow runs for the test commit; no CI pass is claimed.
+- Plan: docs/plans/2026-12-19-bos-character-data-error-parity-increment-655.md.
+- Test commit: 2c18f858a89f72b4b3736a5bb1ccf99ee7a026dc.
