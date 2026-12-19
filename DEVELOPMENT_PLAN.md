@@ -4971,3 +4971,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Test commit: `ee5aeb99fbe5592d53fbdf2d5477c214230e9434`.
 
 - CI snapshot for Increment 1146 test commit `ee5aeb99fbe5592d53fbdf2d5477c214230e9434`: Go CI run `50539529476` is pending with no jobs allocated; Runner Diagnostic run `50539529609` is queued with job `155943968838` not started. Combined commit status reports no checks. Increment 1145 Go CI run `50539414933` has since been cancelled; its Runner Diagnostic `50539415042` remains queued (job `155943604525` not started). Increment 1144 Go CI `50539241841` is also cancelled and its Runner Diagnostic `50539241784` remains queued. No gofmt or test execution evidence is available; validation is not marked passed.
+
+
+## Increment 1147 — Cross-type reachability of overlapping byte views
+- [x] Archive the plan before implementation: `docs/plans/2026-12-20-parser-cross-type-byte-view-reachability-increment-1147.md`.
+- [x] Add `TestNewPreservesOverlappingByteViewsReachableThroughAnyCapacityTailAcrossRootOrders` to `parser/parser_test.go`; no new test file.
+- [x] Cover a transitive three-view byte overlap chain reachable through a zero-length `[]any` capacity tail and direct Token roots in four root orders.
+- [x] Assert nested/direct view identity, shared overlap addresses, capacity-tail bytes, and caller-storage isolation.
+- [ ] Run gofmt, focused test, `go test ./...`, race/fuzz/vet, and coverage; execution evidence pending.
+- [ ] Inspect Go CI and Runner Diagnostic results; queued/cancelled jobs are not passes.
+- Test commit: `f46b2fa4e49e6d049a27dbe298b5bdae2e0e04a3`.
