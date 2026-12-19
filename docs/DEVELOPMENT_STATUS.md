@@ -7906,3 +7906,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Removed unused `failingRootIndex` local flagged by Vet in unknown-token fuzz test.
 - [ ] CI pending for `298f917`.
 - CI #2519 showed remaining Lexer test failures and 99.4% Lexer statement coverage; Parser fuzz source-order/EOF/payload/cursor failures from earlier runs no longer appeared in the latest diagnostics.
+
+
+## 2026-12-19 — Increment 958 validation update
+
+- [x] Code commit `2c19cd6` corrected EOF spans and stream construction in the two targeted fuzz tests.
+- [x] Go CI #2906 / Runner Diagnostic #2520 exposed a compile-time unused local (`failingRootIndex`) in the adjacent unknown-token fuzz helper. Removed in Increment 959, commit `298f917`.
+- [ ] Runner Diagnostic #2521 for commit `298f917` is still running the complete suite.
+- [ ] Go CI #2907 failed, but the job log endpoint returned BlobNotFound; do not infer or claim the test failure cause.
