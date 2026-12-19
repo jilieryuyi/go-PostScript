@@ -888,8 +888,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 
 ### 2026-12-19 — Increment 602: Stopped exact-budget normal completion
-- [ ] Verify a Stopped normal-completion marker can consume the final budget unit and still emit its false result.
-- [ ] Verify execution stack cleanup and caller stack restoration at the exact boundary.
-- [ ] Verify subsequent Execute is rejected without side effects or step advancement.
-- [ ] Run Go formatting/tests when available and record CI independently.
+- [x] Added `TestStoppedExactBudgetCompletionRejectsSubsequentWork` to existing `vm/vm_test.go`; no additional test file.
+- [x] Verified a two-step empty Stopped scope completes normally at exactly the configured budget and emits Boolean false.
+- [x] Verified private execution storage/backing slots are cleared and caller stack identity/sentinel are restored.
+- [x] Verified a subsequent Execute returns `ErrExecutionLimit` without changing steps, budget, or the completed result.
+- [ ] Local `gofmt`, `go test ./vm`, and `go test ./...` have not been executed through this GitHub connection; no test pass is claimed.
+- [ ] CI status pending verification.
 - Plan archive: `docs/plans/2026-12-19-vm-stopped-exact-budget-completion-increment-602.md`.
+- Test commit: `40e986d252ee7327765b3c90200936ad843f633b`.
