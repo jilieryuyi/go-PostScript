@@ -22,11 +22,11 @@ Go CI #2858 on commit `a721445ea3c7044315b2f86460cd2ca711b89ce4` reported:
 
 - [x] Inspect current main and retrieve CI job diagnostics.
 - [x] Archive this plan before implementation.
-- [ ] Correct slice iteration and channel iteration in Parser tests.
+- [x] Correct slice iteration and channel iteration in Parser tests.
 - [ ] Ensure affected Parser test blocks are gofmt-formatted.
-- [ ] Re-check current VM/object test diagnostics against main and avoid duplicate fixes.
-- [ ] Update plan/status/log records.
-- [ ] Record CI/local validation truthfully; CI failures do not block subsequent work.
+- [x] Re-check current VM/object test diagnostics against main; later commits already corrected the reported accessor and non-comparable Entry issues.
+- [x] Update plan/status/log records.
+- [x] Record CI/local validation truthfully; CI failures do not block subsequent work.
 
 ## Acceptance
 
