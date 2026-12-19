@@ -6652,3 +6652,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Follow-up commit: `2552c87`.
 - [ ] CI #2911 / Runner Diagnostic #2525 pending.
 - Plan: `docs/plans/2026-12-19-parser-eof-preflight-fuzz-contracts-increment-961.md`.
+
+
+### Increment 962 — Parser many-root failure atomicity fixtures
+
+- [x] Corrected duplicate source positions in dictionary-root token construction.
+- [x] Aligned missing-EOF diagnostic and cursor expectations with prevalidation.
+- [x] Code commit: `3f3cd53`.
+- [ ] CI #2912 / Runner Diagnostic #2526 pending.
+- Plan: `docs/plans/2026-12-19-parser-many-root-failure-atomicity-increment-962.md`.
