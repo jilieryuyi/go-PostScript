@@ -12,8 +12,8 @@
 ## Checklist
 
 - [x] Archive plan before implementation.
-- [ ] Add six-order multi-root regression to existing parser test file.
-- [ ] Verify overlapping object-table, nested any-slice, and byte-slice identities.
-- [ ] Run formatting and Go validation when a runnable source checkout is available.
-- [ ] Record CI outcome and update plan/status.
-- [ ] Mark implementation complete separately from runtime validation.
+- [x] Add six-order multi-root regression to existing parser test file.
+- [x] Verify overlapping object-table, nested any-slice, and byte-slice identities.
+- [ ] Run formatting and Go validation; source is not checked out in the local runtime, so runtime validation remains pending.
+- [x] Record CI outcome and update plan/status; no push workflow run was returned for final test commit `ebfa779`.
+- [x] Mark implementation complete separately from runtime validation.
