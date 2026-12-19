@@ -179,3 +179,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt and Go tests have not been executed through this connection; no passing result is claimed.
 - CI outcome: Go CI Run `50420890987` and Runner Diagnostic Run `50420890967` are queued for test commit `dec4f4c`; no result is available yet. Earlier Go CI Run `50420702667` failed with `steps=[]`, exposing no Go test output or root cause.
 - Plan: `docs/plans/2026-12-19-vm-cvi-exponent-compatibility-increment-538.md`.
+
+
+## Increment 539 — numeric comparison boundaries
+- [x] Confirmed exact mixed Integer/Real comparison logic; no production-code change required.
+- [x] Added grouped boundary regression tests for `eq/ne/lt/le/gt/ge`, 2^53 precision, int64 limits, fractional values, signed zero, and subnormal values.
+- [x] Added non-finite real rejection and operand-stack preservation coverage for every relational operator.
+- [ ] Local gofmt and Go tests have not been executed through this connection; no passing result is claimed.
+- CI outcome: pending inspection.
+- Plan: `docs/plans/2026-12-19-vm-numeric-comparison-boundaries-increment-539.md`.
