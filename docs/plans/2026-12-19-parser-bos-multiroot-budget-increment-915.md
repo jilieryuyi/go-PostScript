@@ -15,12 +15,12 @@ Verify that BOS preflight and materialization enforce a single expansion budget 
 
 ## Acceptance
 - [x] Plan archived before implementation.
-- [ ] Multi-root aggregate-budget regression proves a shared global budget.
-- [ ] Resolver is not invoked before aggregate budget validation succeeds.
-- [ ] Existing depth, cycle, and exact-boundary regressions remain unchanged.
+- [x] Multi-root aggregate-budget regression: each root expands to 1,048,575 nodes individually, but their combined expansion exceeds the single 1,048,576-node budget.
+- [x] Resolver callback count remains zero when the second root causes aggregate preflight failure.
+- [x] Existing depth, cycle, single-root shared-DAG, and exact-boundary regressions remain unchanged; new test is grouped in parser/parser_test.go.
 - [ ] Runtime validation and CI outcome recorded honestly.
 
 ## Completion
-- Implementation: pending.
-- Regression source: pending.
+- Implementation: no production change required; current preflight and final materialization both share one counter across top-level roots.
+- Regression source: committed in `b20edea`.
 - Runtime validation: pending.
