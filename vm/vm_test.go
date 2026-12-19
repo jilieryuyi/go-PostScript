@@ -23687,7 +23687,6 @@ func TestExecutionContextBudgetUint64MaximumBoundary(t *testing.T) {
 	}
 }
 
-
 func TestInterpreterExecuteAtUint64BudgetBoundary(t *testing.T) {
 	const maxUint64 = ^uint64(0)
 	context, err := NewExecutionContext(4, 4, maxUint64)
