@@ -160,3 +160,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt and Go tests have not been executed through this connection; no passing result is claimed.
 - CI outcome: Go CI Run `50420417527` is in progress for test commit `659ec72`; Runner Diagnostic Run `50420417367` is queued. The earlier Go CI Run `50420406111` for production commit `1663d4c` was cancelled after the test commit superseded it; diagnostic Run `50420406104` remains queued. No test result is available yet.
 - Plan: `docs/plans/2026-12-19-vm-trigonometric-large-angle-increment-536.md`.
+
+
+## Increment 537 — exact decimal-string conversion for cvi
+- [x] `cvi` now parses decimal strings with exact rational arithmetic and truncates toward zero before int64 range validation.
+- [x] Decimal syntax is restricted; fraction syntax is not accidentally accepted.
+- [x] Added colocated MaxInt64/MinInt64 fractional-boundary success tests and out-of-range failure tests in `vm/vm_test.go`.
+- [x] Rejected conversions assert operand preservation.
+- [ ] Local gofmt and Go tests have not been executed through this connection; no passing result is claimed.
+- CI outcome: pending inspection.
+- Plan: `docs/plans/2026-12-19-vm-cvi-exact-decimal-boundaries-increment-537.md`.
