@@ -21451,3 +21451,152 @@ func FuzzParserMixedBOSPrimitiveAndCharacterRecordsPreserveOrder(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserOverlappingBOSArrayGraphsExpandRootsIndependently exercises
+// overlapping nested array ranges, a cycle-closing reference, and mixed leaves.
+func FuzzParserOverlappingBOSArrayGraphsExpandRootsIndependently(f *testing.F) {
+	for _, seed := range [][]byte{
+		{0, 1, 2, 3, 4, 5, 6},
+		{255, 254, 253, 252, 251, 250, 249},
+		{0x40, 0x80, 0xc0, 0x20, 0x60, 0xa0, 0xe0},
+		{},
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 64 {
+			input = input[:64]
+		}
+		byteAt := func(index int) byte {
+			if len(input) == 0 {
+				return 0
+			}
+			return input[index%len(input)]
+		}
+		makeLeaf := func(selector byte) (lexer.BinaryObject, lexer.Kind, any, bool) {
+			executable := selector&0x40 != 0
+			switch selector % 5 {
+			case 0:
+				value := int64(int8(selector)) * 17
+				return lexer.BinaryObject{Type: 1, Value: value, Executable: executable}, lexer.Integer, value, false
+			case 1:
+				value := float64(int8(selector)) / 7
+				return lexer.BinaryObject{Type: 2, Length: uint16(selector & 31), Value: value, Executable: executable}, lexer.Real, value, false
+			case 2:
+				value := fmt.Sprintf("n_%d_界", selector)
+				return lexer.BinaryObject{Type: 3, Length: uint16(len(value)), Value: value, Executable: executable}, func() lexer.Kind {
+					if executable { return lexer.Name }
+					return lexer.LiteralName
+				}(), value, executable
+			case 3:
+				value := selector&1 != 0
+				return lexer.BinaryObject{Type: 4, Value: value, Executable: executable}, lexer.Boolean, value, false
+			default:
+				value := ""
+				if selector&1 != 0 {
+					value = fmt.Sprintf("s_%d_雪", selector)
+				}
+				return lexer.BinaryObject{Type: 5, Length: uint16(len(value)), Value: value, Executable: executable}, lexer.String, value, executable
+			}
+		}
+
+		first, firstKind, firstValue, firstExec := makeLeaf(byteAt(0))
+		last, lastKind, lastValue, lastExec := makeLeaf(byteAt(1))
+		shared, sharedKind, sharedValue, sharedExec := makeLeaf(byteAt(2))
+		rootExecA := byteAt(3)&1 != 0
+		rootExecB := byteAt(4)&1 != 0
+		nestedExec := byteAt(5)&1 != 0
+		cycleExec := byteAt(6)&1 != 0
+
+		// Roots 0 and 1 overlap. Both reach record 3, whose [3,5) range
+		// includes itself and record 4, creating a finite cycle closure.
+		objects := []lexer.BinaryObject{
+			{Type: 9, Length: 3, Value: lexer.BinaryArrayReference{Offset: 2, Length: 3}, Executable: rootExecA},
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 3, Length: 2}, Executable: rootExecB},
+			first,
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 3, Length: 2}, Executable: nestedExec},
+			last,
+		}
+		_ = shared
+		_ = sharedKind
+		_ = sharedValue
+		_ = sharedExec
+		sequence := &lexer.BinaryObjectSequence{TopLevelCount: 2, Objects: objects}
+		start := lexer.Position{Offset: 11, Line: 2, Column: 3}
+		end := lexer.Position{Offset: 51, Line: 2, Column: 43}
+		eof := lexer.Position{Offset: 52, Line: 2, Column: 44}
+		tokens := []lexer.Token{
+			{Kind: lexer.BinaryObjectSequence, Text: "BOS", Value: sequence, Start: start, End: end},
+			{Kind: lexer.EOF, Start: eof, End: eof},
+		}
+		p := New(tokens)
+		program, err := p.Parse()
+		if err != nil {
+			t.Fatalf("Parse() rejected valid overlapping BOS graph: %v", err)
+		}
+		if program == nil || len(program.Nodes) != 1 {
+			t.Fatalf("Program = %#v, want one BOS root", program)
+		}
+		root := program.Nodes[0]
+		if root.Kind != ArrayNode || !root.Executable || root.Token.Start != start || root.Token.End != end {
+			t.Fatalf("BOS root = %#v, want executable root with source span", root)
+		}
+		if len(root.Children) != 2 {
+			t.Fatalf("BOS top-level children = %d, want 2", len(root.Children))
+		}
+
+		checkLeaf := func(label string, node Node, kind lexer.Kind, value any, executable bool) {
+			t.Helper()
+			if node.Kind != AtomNode || node.Token.Kind != kind || node.Executable != executable {
+				t.Errorf("%s kind/token/executable = %v/%v/%t, want AtomNode/%v/%t", label, node.Kind, node.Token.Kind, node.Executable, kind, executable)
+			}
+			if !reflect.DeepEqual(node.Token.Value, value) {
+				t.Errorf("%s value = %#v, want %#v", label, node.Token.Value, value)
+			}
+			if node.Token.Start != start || node.Token.End != end {
+				t.Errorf("%s span = %+v..%+v, want %+v..%+v", label, node.Token.Start, node.Token.End, start, end)
+			}
+		}
+		checkArray := func(label string, node Node, executable bool, children int) {
+			t.Helper()
+			if node.Kind != ArrayNode || node.Token.Kind != lexer.ArrayStart || node.Executable != executable || len(node.Children) != children {
+				t.Errorf("%s = kind %v token %v executable %t children %d; want ArrayNode/ArrayStart/%t/%d", label, node.Kind, node.Token.Kind, node.Executable, len(node.Children), executable, children)
+			}
+			if node.Token.Start != start || node.Token.End != end {
+				t.Errorf("%s span = %+v..%+v, want %+v..%+v", label, node.Token.Start, node.Token.End, start, end)
+			}
+		}
+
+		rootA, rootB := root.Children[0], root.Children[1]
+		checkArray("first root reference", rootA, rootExecA, 3)
+		checkArray("second root reference", rootB, rootExecB, 2)
+		checkLeaf("first root first leaf", rootA.Children[0], firstKind, firstValue, firstExec)
+		checkArray("first root nested shared range", rootA.Children[1], nestedExec, 2)
+		checkLeaf("first root final leaf", rootA.Children[2], lastKind, lastValue, lastExec)
+		checkArray("second root shared range", rootB.Children[0], nestedExec, 2)
+		checkLeaf("second root final leaf", rootB.Children[1], lastKind, lastValue, lastExec)
+
+		for _, item := range []struct {
+			label string
+			node  Node
+		}{
+			{"first root cycle closure", rootA.Children[1].Children[0]},
+			{"second root cycle closure", rootB.Children[0].Children[0]},
+		} {
+			checkArray(item.label, item.node, nestedExec, 0)
+		}
+		checkLeaf("first root shared leaf", rootA.Children[1].Children[1], lastKind, lastValue, lastExec)
+		checkLeaf("second root shared leaf", rootB.Children[0].Children[1], lastKind, lastValue, lastExec)
+
+		// Expanding the same record range from distinct roots must yield
+		// independent AST nodes rather than shared mutable child slices.
+		rootA.Children[1].Children[1].Token.Value = "mutated"
+		if !reflect.DeepEqual(rootB.Children[0].Children[1].Token.Value, lastValue) {
+			t.Errorf("second root shared-range value changed after first-root mutation: %#v", rootB.Children[0].Children[1].Token.Value)
+		}
+		if p.pos != len(tokens) || p.depth != 0 {
+			t.Fatalf("final parser state = pos %d depth %d, want %d/0", p.pos, p.depth, len(tokens))
+		}
+	})
+}
