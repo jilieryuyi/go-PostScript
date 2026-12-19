@@ -41816,3 +41816,73 @@ func TestParserRepeatedBOSTokenRootsShareSnapshotDuringResolverMutation(t *testi
 		}
 	}
 }
+
+
+func TestNewPreservesNilAndNonNilZeroCapacityPayloadSlices(t *testing.T) {
+	var nilAny []any
+	emptyAny := make([]any, 0)
+	var nilBytes []byte
+	emptyBytes := make([]byte, 0)
+	var nilObjects []lexer.BinaryObject
+	emptyObjects := make([]lexer.BinaryObject, 0)
+
+	tokens := []lexer.Token{
+		{Kind: lexer.Integer, Value: nilAny},
+		{Kind: lexer.Integer, Value: emptyAny},
+		{Kind: lexer.Integer, Value: nilBytes},
+		{Kind: lexer.Integer, Value: emptyBytes},
+		{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequenceData{Objects: nilObjects}},
+		{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequenceData{Objects: emptyObjects}},
+		{Kind: lexer.EOF},
+	}
+	p := New(tokens)
+
+	assertAny := func(index int, wantNil bool) {
+		t.Helper()
+		got, ok := p.tokens[index].Value.([]any)
+		if !ok {
+			t.Fatalf("token %d payload type = %T, want []any", index, p.tokens[index].Value)
+		}
+		if (got == nil) != wantNil || len(got) != 0 || cap(got) != 0 {
+			t.Errorf("token %d []any = %#v (nil=%t len=%d cap=%d), want nil=%t len=0 cap=0",
+				index, got, got == nil, len(got), cap(got), wantNil)
+		}
+	}
+	assertBytes := func(index int, wantNil bool) {
+		t.Helper()
+		got, ok := p.tokens[index].Value.([]byte)
+		if !ok {
+			t.Fatalf("token %d payload type = %T, want []byte", index, p.tokens[index].Value)
+		}
+		if (got == nil) != wantNil || len(got) != 0 || cap(got) != 0 {
+			t.Errorf("token %d []byte = %#v (nil=%t len=%d cap=%d), want nil=%t len=0 cap=0",
+				index, got, got == nil, len(got), cap(got), wantNil)
+		}
+	}
+	assertObjects := func(index int, wantNil bool) {
+		t.Helper()
+		sequence, ok := p.tokens[index].Value.(*lexer.BinaryObjectSequenceData)
+		if !ok || sequence == nil {
+			t.Fatalf("token %d payload = %#v, want non-nil *BinaryObjectSequenceData", index, p.tokens[index].Value)
+		}
+		got := sequence.Objects
+		if (got == nil) != wantNil || len(got) != 0 || cap(got) != 0 {
+			t.Errorf("token %d BOS objects = %#v (nil=%t len=%d cap=%d), want nil=%t len=0 cap=0",
+				index, got, got == nil, len(got), cap(got), wantNil)
+		}
+	}
+
+	assertAny(0, true)
+	assertAny(1, false)
+	assertBytes(2, true)
+	assertBytes(3, false)
+	assertObjects(4, true)
+	assertObjects(5, false)
+
+	if emptyAny == nil || emptyBytes == nil || emptyObjects == nil {
+		t.Fatal("test fixtures must retain non-nil empty source slices")
+	}
+	if tokens[5].Value.(*lexer.BinaryObjectSequenceData) == p.tokens[5].Value.(*lexer.BinaryObjectSequenceData) {
+		t.Fatal("BOS payload pointer was not detached from caller-owned token data")
+	}
+}
