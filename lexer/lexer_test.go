@@ -5278,7 +5278,7 @@ func TestLexUTF8PositionsUseByteOffsetsAndColumns(t *testing.T) {
 			wantText:  "(é)",
 			wantStart: Position{Offset: 0, Line: 1, Column: 1},
 			wantEnd:   Position{Offset: 4, Line: 1, Column: 5},
-			wantNextOffset: 4,
+			wantNextOffset: 5,
 		},
 	}
 	for _, tt := range tests {
@@ -6339,10 +6339,10 @@ func TestLexBOSArrayReferenceBoundariesAcrossEncodings(t *testing.T) {
 			header := func(topCount uint16, totalSize uint32) []byte {
 				out := []byte{encoding.tokenType, 0, 0, 0, 0, 0, 0, 0}
 				if encoding.little {
-					binary.LittleEndian.PutUint16(out[1:3], topCount)
+					binary.LittleEndian.PutUint16(out[2:4], topCount)
 					binary.LittleEndian.PutUint32(out[4:8], totalSize)
 				} else {
-					binary.BigEndian.PutUint16(out[1:3], topCount)
+					binary.BigEndian.PutUint16(out[2:4], topCount)
 					binary.BigEndian.PutUint32(out[4:8], totalSize)
 				}
 				return out
@@ -6512,9 +6512,9 @@ func TestLexBOSObjectRecordAndStringDataBoundaries(t *testing.T) {
 		t.Run(encoding.name, func(t *testing.T) {
 			extendedHeader := func(totalSize uint32) []byte {
 				header := []byte{encoding.tokenType, 0, 0, 1, 0, 0, 0, 0}
-				binary.BigEndian.PutUint16(header[1:3], 1)
+				binary.BigEndian.PutUint16(header[2:4], 1)
 				if encoding.little {
-					binary.LittleEndian.PutUint16(header[1:3], 1)
+					binary.LittleEndian.PutUint16(header[2:4], 1)
 					binary.LittleEndian.PutUint32(header[4:8], totalSize)
 				} else {
 					binary.BigEndian.PutUint32(header[4:8], totalSize)
@@ -7690,10 +7690,10 @@ func TestLexBOSExtremeStringAndNameLengthBoundaries(t *testing.T) {
 				payload = append(payload, bytes.Repeat([]byte{'q'}, dataLength)...)
 				header := []byte{encoding.tokenType, 0, 0, 1, 0, 0, 0, 0}
 				if encoding.little {
-					binary.LittleEndian.PutUint16(header[1:3], 1)
+					binary.LittleEndian.PutUint16(header[2:4], 1)
 					binary.LittleEndian.PutUint32(header[4:8], uint32(8+len(payload)))
 				} else {
-					binary.BigEndian.PutUint16(header[1:3], 1)
+					binary.BigEndian.PutUint16(header[2:4], 1)
 					binary.BigEndian.PutUint32(header[4:8], uint32(8+len(payload)))
 				}
 				return append(header, payload...)
@@ -8409,9 +8409,14 @@ func TestLexBinaryObjectSequenceDeclaredSizeTruncatedPayloadCursor(t *testing.T)
 				totalSize := headerSize + len(payload)
 				var source []byte
 				if !extended {
-					source = bosNormal(encoding.tokenType, 1, payload, encoding.little)
+					source = []byte{encoding.tokenType, 1, 0, 0}
+					if encoding.little {
+						binary.LittleEndian.PutUint16(source[2:4], uint16(totalSize))
+					} else {
+						binary.BigEndian.PutUint16(source[2:4], uint16(totalSize))
+					}
 				} else {
-					source = []byte{encoding.tokenType, 0, 0, 1, 0, 0, 0, 0}
+					source = []byte{encoding.tokenType, 0, 0, 0, 0, 0, 0, 0}
 					if encoding.little {
 						binary.LittleEndian.PutUint16(source[2:4], 1)
 						binary.LittleEndian.PutUint32(source[4:8], uint32(totalSize))
@@ -8815,17 +8820,17 @@ func TestLexHomogeneousArrayTruncationErrorPositionAndNextRecovery(t *testing.T)
 		{
 			name:           "no-payload-bytes",
 			source:         []byte{149, 0, 0, 1, '4', '2'},
-			wantNextOffset: 4,
+			wantNextOffset: 5,
 		},
 		{
 			name:           "partial-payload-bytes",
 			source:         []byte{149, 0, 0, 1, ' ', '4', '2'},
-			wantNextOffset: 4,
+			wantNextOffset: 5,
 		},
 		{
 			name:           "partial-two-byte-elements",
 			source:         []byte{149, 32, 0, 2, ' ', '4', '2'},
-			wantNextOffset: 4,
+			wantNextOffset: 5,
 		},
 	}
 	for _, tt := range tests {
@@ -8874,8 +8879,8 @@ func TestLexBinaryObjectSequenceTruncationRecovery(t *testing.T) {
 	}{
 		{"big-endian-short-normal-header", []byte{128, '4', '2'}, 1},
 		{"little-endian-short-normal-header", []byte{129, '4', '2'}, 1},
-		{"big-endian-short-extended-header", []byte{128, 0, 0, '4', '2'}, 4},
-		{"little-endian-short-extended-header", []byte{129, 0, 0, '4', '2'}, 4},
+		{"big-endian-short-extended-header", []byte{128, 0, 0, 0, '4', '2'}, 4},
+		{"little-endian-short-extended-header", []byte{129, 0, 0, 0, '4', '2'}, 4},
 		{"big-endian-size-smaller-than-header", []byte{128, 1, 0, 3, '4', '2'}, 4},
 		{"little-endian-size-smaller-than-header", []byte{129, 1, 3, 0, '4', '2'}, 4},
 		{"big-endian-truncated-payload", []byte{128, 1, 0, 12, '4', '2'}, 4},
@@ -9442,7 +9447,13 @@ func TestLexBinaryObjectSequenceTruncatedPayloadRecoveryAcrossEncodings(t *testi
 			// seven ordinary-text bytes are available. The scanner must
 			// leave those bytes untouched when reporting truncation.
 			payload := []byte("42 xxxx")
-			source := bosNormal(encoding.tokenType, 1, payload, encoding.little)
+			source := []byte{encoding.tokenType, 1, 0, 12}
+			if encoding.little {
+				binary.LittleEndian.PutUint16(source[2:4], 12)
+			} else {
+				binary.BigEndian.PutUint16(source[2:4], 12)
+			}
+			source = append(source, payload...)
 			lexer := New(source)
 
 			_, err := lexer.Next()
@@ -9731,9 +9742,9 @@ func TestLexBinaryObjectSequenceArrayReferenceCannotEnterStringData(t *testing.T
 	} {
 		t.Run(encoding.name, func(t *testing.T) {
 			t.Run("starts in character data", func(t *testing.T) {
-				payload := bosObject(9, 1, 32, encoding.little)
-				payload = append(payload, bosObject(5, 4, 32, encoding.little)...)
-				payload = append(payload, []byte("data")...)
+				payload := bosObject(9, 1, 16, encoding.little)
+				payload = append(payload, bosObject(5, 8, 16, encoding.little)...)
+				payload = append(payload, []byte("data1234")...)
 				_, err := New(bosNormal(encoding.tokenType, 1, payload, encoding.little)).Next()
 				if err == nil || !strings.Contains(err.Error(), "extends beyond the object-record region") {
 					t.Fatalf("Next() error = %v, want array reference outside object-record region", err)
@@ -12698,10 +12709,10 @@ func FuzzBOSSequenceHeaderAndPayloadFraming(f *testing.F) {
 			source = make([]byte, 8)
 			source[0] = tokenType
 			if little {
-				binary.LittleEndian.PutUint16(source[1:3], topCount)
+				binary.LittleEndian.PutUint16(source[2:4], topCount)
 				binary.LittleEndian.PutUint32(source[4:8], declaredSize)
 			} else {
-				binary.BigEndian.PutUint16(source[1:3], topCount)
+				binary.BigEndian.PutUint16(source[2:4], topCount)
 				binary.BigEndian.PutUint32(source[4:8], declaredSize)
 			}
 		} else {
