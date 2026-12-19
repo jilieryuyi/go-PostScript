@@ -3628,3 +3628,10 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Reused `lexer/lexer_test.go`; no new test file.
 - [ ] Focused and fresh CI validation pending; no test pass claimed.
 - Test commit: `1e2bd5c9f98458de7a6ee6787fc32cabc9b2f099`.
+
+
+## Increment 1000 — Parser trailing-trivia fixture correction
+- [x] Corrected the mixed-trivia fixture to use an actual tab rather than a literal backslash-t sequence.
+- [x] Kept the test grouped in `parser/parser_test.go`.
+- [ ] Focused Parser test and fresh Go CI validation pending; no test pass claimed.
+- Test commit: `c22ead69c520bc94e502b5fc860454013beafdbd`.
