@@ -5986,3 +5986,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Runtime gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass/coverage claim.
 - [x] Push workflow lookup for implementation commit `f276d6bc3e7f48d9a39be373cbe44d2cf6501dd3` returned no workflow runs.
 
+### Increment 895 — Dictionary EOF after nested BOS resolution
+
+- [x] Archive `docs/plans/2026-12-19-parser-dictionary-eof-after-bos-increment-895.md` before implementation.
+- [x] Add `TestDictionaryEOFAfterNestedBOSResolutionRollsBackAndCachesError` to the existing Parser test file.
+- [x] Cover valid Type 3 BOS resolution nested in an array inside a dictionary with the dictionary terminator omitted.
+- [x] Assert Resolver invocation, EOF diagnostic position/message, nil Program, cursor/depth rollback, cached error identity, and stable callback count.
+- [ ] Runtime gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass/coverage claim.
+- [x] Push workflow lookup for implementation commit `ac00583c2a80bb9ce00a16fe8cdb629ea5a8f276` returned no workflow runs.
+
