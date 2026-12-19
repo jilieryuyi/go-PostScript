@@ -19,7 +19,7 @@ The lexer emits EOF as a zero-width position marker (`Start == End`). The parser
 - [x] Zero-width EOF accepted for explicit source positions and zero-valued synthetic positions.
 - [x] Duplicate EOF rejected by terminal-token rule; first EOF alone is consumed.
 - [ ] gofmt and focused/full/race tests run when Go runtime is available.
-- [ ] CI outcome recorded; runner failures do not block development.
+- [x] CI outcome recorded: Go CI run `50479821990` and Runner Diagnostic run `50479822073` failed with `steps=null`; no test output was exposed. This does not block development.
 
 ## Completion
 - Production implementation: **completed**.
