@@ -27986,3 +27986,36 @@ func FuzzParserEscapedNameByteRoundTrip(f *testing.F) {
 		}
 	})
 }
+
+
+// TestParseSourceEmptyAndTriviaOnly verifies that the public source entry point
+// returns an empty program for empty input and every supported trivia-only form.
+func TestParseSourceEmptyAndTriviaOnly(t *testing.T) {
+	cases := []struct {
+		name   string
+		source string
+	}{
+		{name: "empty"},
+		{name: "all whitespace", source: "\x00\t\n\f\r "},
+		{name: "comment at EOF", source: "% comment without final newline"},
+		{name: "comment terminated by CR", source: "% comment\r"},
+		{name: "comment terminated by LF", source: "% comment\n"},
+		{name: "comment terminated by CRLF", source: "% comment\r\n"},
+		{name: "comment terminated by Form Feed", source: "% comment\f"},
+		{name: "mixed comments and whitespace", source: "\x00% first\r\n\t% second\f\r "},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			program, err := ParseSource([]byte(tc.source))
+			if err != nil {
+				t.Fatalf("ParseSource(%q) error = %v", tc.source, err)
+			}
+			if program == nil {
+				t.Fatal("ParseSource returned a nil Program")
+			}
+			if len(program.Nodes) != 0 {
+				t.Fatalf("empty/trivia-only source produced %d nodes: %#v", len(program.Nodes), program.Nodes)
+			}
+		})
+	}
+}
