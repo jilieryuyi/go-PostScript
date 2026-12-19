@@ -19459,3 +19459,83 @@ func TestNewPreservesMixedAnyBOSCycleAndSharedBytePayload(t *testing.T) {
 		t.Fatalf("trailing token kind = %v, want EOF", p.tokens[2].Kind)
 	}
 }
+
+// TestNewMixedAnyBOSCycleIsIndependentOfTokenRootOrder verifies that
+// reversing roots in a mixed cyclic graph does not change alias topology.
+func TestNewMixedAnyBOSCycleIsIndependentOfTokenRootOrder(t *testing.T) {
+	sharedBytes := []byte("ordered cross-type bytes")
+	container := make([]any, 2)
+	sequence := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Value: container},
+			{Type: 5, Value: sharedBytes},
+		},
+	}
+	container[0] = sequence
+	container[1] = sharedBytes
+	forward := New([]lexer.Token{
+		{Kind: lexer.Null, Value: container},
+		{Kind: lexer.BinaryObjectSequence, Value: sequence},
+		{Kind: lexer.String, Value: sharedBytes},
+	})
+	reverse := New([]lexer.Token{
+		{Kind: lexer.String, Value: sharedBytes},
+		{Kind: lexer.BinaryObjectSequence, Value: sequence},
+		{Kind: lexer.Null, Value: container},
+	})
+	assertSnapshot := func(t *testing.T, tokens []lexer.Token, containerIndex, sequenceIndex, bytesIndex int) {
+		t.Helper()
+		clonedContainer, ok := tokens[containerIndex].Value.([]any)
+		if !ok || len(clonedContainer) != 2 {
+			t.Fatalf("container root = %#v, want two-element []any", tokens[containerIndex].Value)
+		}
+		clonedSequence, ok := tokens[sequenceIndex].Value.(*lexer.BinaryObjectSequence)
+		if !ok || clonedSequence == nil {
+			t.Fatalf("sequence root = %#v, want BOS", tokens[sequenceIndex].Value)
+		}
+		clonedBytes, ok := tokens[bytesIndex].Value.([]byte)
+		if !ok || len(clonedBytes) == 0 {
+			t.Fatalf("byte root = %#v, want non-empty []byte", tokens[bytesIndex].Value)
+		}
+		if clonedContainer[0] != clonedSequence {
+			t.Fatal("container-to-sequence edge differs from direct sequence root")
+		}
+		backEdge, ok := clonedSequence.Objects[0].Value.([]any)
+		if !ok || len(backEdge) != 2 || reflect.ValueOf(backEdge).Pointer() != reflect.ValueOf(clonedContainer).Pointer() {
+			t.Fatal("BOS back-edge does not point to the cloned container root")
+		}
+		containerBytes, ok := clonedContainer[1].([]byte)
+		if !ok || len(containerBytes) == 0 {
+			t.Fatalf("container byte edge = %#v, want non-empty []byte", clonedContainer[1])
+		}
+		sequenceBytes, ok := clonedSequence.Objects[1].Value.([]byte)
+		if !ok || len(sequenceBytes) == 0 {
+			t.Fatalf("BOS byte edge = %#v, want non-empty []byte", clonedSequence.Objects[1].Value)
+		}
+		if &clonedBytes[0] != &containerBytes[0] || &clonedBytes[0] != &sequenceBytes[0] {
+			t.Fatal("byte payload alias topology changed across token roots")
+		}
+		if clonedSequence == sequence || reflect.ValueOf(clonedContainer).Pointer() == reflect.ValueOf(container).Pointer() || &clonedBytes[0] == &sharedBytes[0] {
+			t.Fatal("snapshot retained caller-owned graph storage")
+		}
+	}
+	t.Run("forward", func(t *testing.T) { assertSnapshot(t, forward.tokens, 0, 1, 2) })
+	t.Run("reverse", func(t *testing.T) { assertSnapshot(t, reverse.tokens, 2, 1, 0) })
+	forwardBytes := forward.tokens[2].Value.([]byte)
+	reverseBytes := reverse.tokens[0].Value.([]byte)
+	forwardBytes[0] = 'F'
+	if forward.tokens[0].Value.([]any)[1].([]byte)[0] != 'F' {
+		t.Fatal("forward snapshot mutation did not propagate through shared byte aliases")
+	}
+	if reverseBytes[0] != 'o' || sharedBytes[0] != 'o' {
+		t.Fatal("mutating forward snapshot affected another snapshot or caller storage")
+	}
+	reverseBytes[0] = 'R'
+	if reverse.tokens[2].Value.([]any)[1].([]byte)[0] != 'R' {
+		t.Fatal("reverse snapshot mutation did not propagate through shared byte aliases")
+	}
+	if sharedBytes[0] != 'o' {
+		t.Fatal("mutating reverse snapshot affected caller storage")
+	}
+}
