@@ -3106,3 +3106,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Push workflow lookup for implementation commit `ac00583c2a80bb9ce00a16fe8cdb629ea5a8f276` returned no workflow runs.
 - Status: regression source committed; runtime validation pending; no test-pass claim.
 
+
+
+## 2026-12-19 — Increment 896: concurrent Parser.Parse cache consistency
+- [x] Plan archived before implementation: `docs/plans/2026-12-19-parser-concurrent-parse-cache-increment-896.md`.
+- [x] Added grouped success/error concurrency regression to `parser/parser_test.go` (32 callers per case).
+- [x] Verified shared Program/error identity and final parser cursor/depth assertions in source.
+- [x] No production changes; no test-file proliferation.
+- [ ] gofmt, focused/full Go tests, and race tests remain unexecuted; GitHub editing connection has no local Go runtime.
+- [ ] CI outcome pending; do not infer a pass or fail until a workflow result is available.
+- Status: source/documentation implementation complete; runtime validation pending.
