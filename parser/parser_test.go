@@ -8090,6 +8090,84 @@ func TestParseBinaryObjectSequencePreservesCursorOnMaterializationFailure(t *tes
 }
 
 
+
+func TestParseRejectsNonZeroWidthEOFBeforeConsumption(t *testing.T) {
+	start := lexer.Position{Offset: 8, Line: 2, Column: 3}
+	end := lexer.Position{Offset: 9, Line: 2, Column: 4}
+	p := New([]lexer.Token{{Kind: lexer.EOF, Start: start, End: end}})
+	program, firstErr := p.Parse()
+	if program != nil {
+		t.Fatalf("Parse() program = %#v, want nil", program)
+	}
+	syntaxErr, ok := firstErr.(*SyntaxError)
+	if !ok {
+		t.Fatalf("Parse() error = %T (%v), want *SyntaxError", firstErr, firstErr)
+	}
+	if syntaxErr.Message != "EOF token must have zero-width span" {
+		t.Errorf("error message = %q, want zero-width EOF diagnostic", syntaxErr.Message)
+	}
+	if syntaxErr.Position != start {
+		t.Errorf("error position = %+v, want EOF start %+v", syntaxErr.Position, start)
+	}
+	if p.pos != 0 || p.depth != 0 {
+		t.Errorf("parser state after malformed EOF = pos %d depth %d, want 0/0", p.pos, p.depth)
+	}
+	_, repeatedErr := p.Parse()
+	if repeatedErr != firstErr {
+		t.Errorf("repeated Parse() error = %p, want cached error %p", repeatedErr, firstErr)
+	}
+	if p.pos != 0 || p.depth != 0 {
+		t.Errorf("parser state after cached malformed EOF = pos %d depth %d, want 0/0", p.pos, p.depth)
+	}
+}
+
+func TestParseAcceptsZeroWidthEOFPositions(t *testing.T) {
+	positions := []struct {
+		name string
+		position lexer.Position
+	}{
+		{name: "zero-valued synthetic position", position: lexer.Position{}},
+		{name: "explicit source position", position: lexer.Position{Offset: 8, Line: 2, Column: 3}},
+	}
+	for _, tt := range positions {
+		t.Run(tt.name, func(t *testing.T) {
+			program, err := New([]lexer.Token{{Kind: lexer.EOF, Start: tt.position, End: tt.position}}).Parse()
+			if err != nil {
+				t.Fatalf("Parse() error = %v, want nil", err)
+			}
+			if program == nil || len(program.Nodes) != 0 {
+				t.Fatalf("Parse() program = %#v, want empty program", program)
+			}
+		})
+	}
+}
+
+func TestParseRejectsDuplicateEOF(t *testing.T) {
+	position := lexer.Position{Offset: 5, Line: 1, Column: 6}
+	p := New([]lexer.Token{
+		{Kind: lexer.EOF, Start: position, End: position},
+		{Kind: lexer.EOF, Start: position, End: position},
+	})
+	program, err := p.Parse()
+	if program != nil {
+		t.Fatalf("Parse() program = %#v, want nil", program)
+	}
+	syntaxErr, ok := err.(*SyntaxError)
+	if !ok || syntaxErr.Message != "tokens found after EOF" {
+		t.Fatalf("Parse() error = %#v, want tokens found after EOF", err)
+	}
+	if syntaxErr.Position != position {
+		t.Errorf("error position = %+v, want first EOF position %+v", syntaxErr.Position, position)
+	}
+	if p.pos != 1 {
+		t.Errorf("parser cursor = %d, want 1 (first EOF consumed only)", p.pos)
+	}
+	_, repeatedErr := p.Parse()
+	if repeatedErr != err {
+		t.Errorf("repeated Parse() error = %p, want cached error %p", repeatedErr, err)
+	}
+}
+
 func TestParseRejectsTokensAfterEOFAtEOFPosition(t *testing.T) {
 	eofPosition := lexer.Position{Offset: 12, Line: 2, Column: 4}
 	trailingPosition := lexer.Position{Offset: 13, Line: 2, Column: 5}
