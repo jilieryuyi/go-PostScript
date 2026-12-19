@@ -211,3 +211,12 @@
 - The malformed unused-tag test changed the first record's second byte, which is the valid sequence tag. Updated it to create a second subsidiary record and corrupt that record's unused tag byte.
 - Test changes are confined to existing `lexer/lexer_test.go`; no production change and no new test file. Test commit: `4886df3e7a6c2c91cb545970acab340127bcd946`.
 - CI verification remains pending; no test pass is claimed.
+
+
+## 2026-12-20 — Increment 1069: BOS executable system-name fixture
+
+- Archived plan: `docs/plans/2026-12-20-lexer-bos-executable-system-name-fixture-increment-1069.md`.
+- CI #3155 showed the mixed-object BOS test expected `EncodedSystemName{Index: 7, Literal: false}` but constructed a non-executable name record. The decoder correctly derives `Literal` from the executable attribute.
+- Set the executable bit on the system-name record in the existing `TestLexBinaryObjectSequenceValidMixedObjectTypes` fixture; no production change and no new test file.
+- Test commit: `dcfd12b2c256719b960ccefe5c732fa63dcb04dc`.
+- CI verification remains pending; no pass is claimed.
