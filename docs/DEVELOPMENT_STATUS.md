@@ -7691,3 +7691,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Local gofmt and Go test execution not performed.
 - Parser fix: `a2046dcb6eef2c41e2d4170d3943c730b775cf95`; later Object test fix: `dd82945c2a0309af529c3a5067456f436e7245dc`.
 - Plan: `docs/plans/2026-12-19-parser-test-compilation-and-format-repair-increment-937.md`.
+
+
+## 2026-12-19 — Increment 938: CI formatting and package compile repair
+
+- [x] Fixed VM test's invalid two-value assignment from a stack slice element.
+- [x] Fixed Object test's undefined `view` variable with a local declaration.
+- [x] Ran a temporary one-shot repository-wide gofmt workflow; it reported all Go sources already formatted after the compile fixes.
+- [x] Removed the temporary formatting workflow after completion.
+- [x] Go CI #2869 confirms the formatting check passes.
+- [ ] Package tests, race, and 100% lexer/parser coverage gates still fail; semantic failures remain for follow-up.
+- [ ] Go CI #2870 after temporary workflow removal pending.
+- Fix commits: `623d14545d213468b0f7cd7aeddb6c1c66759b13`, `23abe4219b73da7e9bcef641c970dd8e06144932`.
+- Plan: `docs/plans/2026-12-19-ci-formatting-and-package-compile-repair-increment-938.md`.
