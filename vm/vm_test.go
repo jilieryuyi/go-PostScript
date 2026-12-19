@@ -4589,6 +4589,51 @@ func TestUnaryRealRoundingAtLargeFiniteBoundaries(t *testing.T) {
 	}
 }
 
+func TestPostScriptRoundTiesTowardGreaterInteger(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		name string
+		input float64
+		want float64
+	}{
+		{name: "positive half", input: 6.5, want: 7},
+		{name: "negative half", input: -6.5, want: -6},
+		{name: "negative one and half", input: -1.5, want: -1},
+		{name: "negative two and half", input: -2.5, want: -2},
+		{name: "below positive half", input: math.Nextafter(0.5, math.Inf(-1)), want: 0},
+		{name: "above positive half", input: math.Nextafter(0.5, math.Inf(1)), want: 1},
+		{name: "below negative half", input: math.Nextafter(-0.5, math.Inf(-1)), want: -1},
+		{name: "above negative half", input: math.Nextafter(-0.5, math.Inf(1)), want: 0},
+		{name: "negative zero half", input: -0.5, want: 0},
+		{name: "large exact integer", input: 0x1p52, want: 0x1p52},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			context, err := NewExecutionContext(2, 1, 20)
+			if err != nil { t.Fatal(err) }
+			if err := context.OperandStack.Push(object.Object{Kind: object.RealKind, Value: test.input}); err != nil { t.Fatal(err) }
+			if err := registry.Execute("round", context); err != nil { t.Fatalf("round(%g): %v", test.input, err) }
+			got, err := context.OperandStack.Pop()
+			if err != nil || got.Kind != object.RealKind { t.Fatalf("round(%g) = %#v, %v", test.input, got, err) }
+			actual, ok := got.Value.(float64)
+			if !ok || actual != test.want { t.Fatalf("round(%g) = %#v, want %g", test.input, got.Value, test.want) }
+			if context.OperandStack.Len() != 0 { t.Fatalf("stack depth = %d, want 0", context.OperandStack.Len()) }
+		})
+	}
+}
+
+func TestPostScriptRoundPreservesIntegerOperandType(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(2, 1, 20)
+	if err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(-7)}); err != nil { t.Fatal(err) }
+	if err := registry.Execute("round", context); err != nil { t.Fatal(err) }
+	got, err := context.OperandStack.Pop()
+	if err != nil || got.Kind != object.IntegerKind || got.Value != int64(-7) {
+		t.Fatalf("integer round result = %#v, %v; want integer -7", got, err)
+	}
+}
+
 func TestUnaryNumericOperatorsRejectNonFiniteInputsWithoutMutation(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	for _, operator := range []string{"neg", "abs", "ceiling", "floor", "round", "truncate"} {
