@@ -413,6 +413,24 @@ func TestParseUnexpectedClosingDelimiters(t *testing.T) {
 	}
 }
 
+func TestParseObjectRejectsStructuralTokenPayload(t *testing.T) {
+	position := lexer.Position{Offset: 4, Line: 1, Column: 5}
+	p := New([]lexer.Token{{
+		Kind: lexer.ArrayStart, Value: int64(7), Start: position, End: position,
+	}})
+	_, err := p.parseObject()
+	syntaxErr, ok := err.(*SyntaxError)
+	if !ok {
+		t.Fatalf("parseObject() error = %#v, want *SyntaxError", err)
+	}
+	if syntaxErr.Position != position || !strings.Contains(syntaxErr.Message, "invalid") {
+		t.Fatalf("parseObject() error = %#v, want invalid structural payload at %+v", syntaxErr, position)
+	}
+	if p.pos != 0 || p.depth != 0 {
+		t.Fatalf("parser state after structural payload error = %d/%d, want 0/0", p.pos, p.depth)
+	}
+}
+
 func TestCompositeDepthRestoredAfterDirectParse(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -19099,15 +19117,15 @@ func FuzzParserAtomicPayloadLateFailure(f *testing.F) {
 		if !ok || syntaxErr.Message != wantMessage || syntaxErr.Position != position {
 			t.Fatalf("%s error = %#v, want %q at %+v", kind, err, wantMessage, position)
 		}
-		if p.pos != prefixCount || p.depth != 0 {
-			t.Fatalf("state after malformed %s = pos %d depth %d, want %d/0", kind, p.pos, p.depth, prefixCount)
+		if p.pos != 0 || p.depth != 0 {
+			t.Fatalf("state after malformed %s preflight = pos %d depth %d, want 0/0", kind, p.pos, p.depth)
 		}
 		cachedProgram, cachedErr := p.Parse()
 		if cachedProgram != nil || cachedErr != err {
 			t.Fatalf("cached parse = (%#v, %p), want (nil, %p)", cachedProgram, cachedErr, err)
 		}
-		if p.pos != prefixCount || p.depth != 0 {
-			t.Fatalf("state after cached failure = pos %d depth %d, want %d/0", p.pos, p.depth, prefixCount)
+		if p.pos != 0 || p.depth != 0 {
+			t.Fatalf("state after cached failure = pos %d depth %d, want unchanged 0/0", p.pos, p.depth)
 		}
 	})
 }
@@ -24413,15 +24431,15 @@ func FuzzParserNestedCompositeInvalidAtomRollback(f *testing.F) {
 		if syntaxErr.Message != wantMessage || syntaxErr.Position != badPosition {
 			t.Fatalf("Parse() error = %#v, want %q at %+v", syntaxErr, wantMessage, badPosition)
 		}
-		if p.pos != failingRootIndex || p.depth != 0 {
-			t.Fatalf("parser state after nested invalid atom = pos %d depth %d, want %d/0", p.pos, p.depth, failingRootIndex)
+		if p.pos != 0 || p.depth != 0 {
+			t.Fatalf("parser state after nested invalid atom preflight = pos %d depth %d, want 0/0", p.pos, p.depth)
 		}
 		again, repeatedErr := p.Parse()
 		if again != nil || repeatedErr != err {
 			t.Fatalf("repeated Parse() = (%#v, %v), want (nil, cached %v)", again, repeatedErr, err)
 		}
-		if p.pos != failingRootIndex || p.depth != 0 {
-			t.Fatalf("parser state after cached invalid atom = pos %d depth %d, want %d/0", p.pos, p.depth, failingRootIndex)
+		if p.pos != 0 || p.depth != 0 {
+			t.Fatalf("parser state after cached invalid atom = pos %d depth %d, want unchanged 0/0", p.pos, p.depth)
 		}
 	})
 }
@@ -24511,15 +24529,15 @@ func FuzzParserNestedCompositeAtomPayloadMatrix(f *testing.F) {
 		if syntaxErr.Message != atom.want || syntaxErr.Position != badPosition {
 			t.Fatalf("Parse() error = %#v, want %q at %+v", syntaxErr, atom.want, badPosition)
 		}
-		if p.pos != failingRootIndex || p.depth != 0 {
-			t.Fatalf("parser state after nested %s payload error = pos %d depth %d, want %d/0", atom.kind, p.pos, p.depth, failingRootIndex)
+		if p.pos != 0 || p.depth != 0 {
+			t.Fatalf("parser state after nested %s payload preflight = pos %d depth %d, want 0/0", atom.kind, p.pos, p.depth)
 		}
 		again, repeatedErr := p.Parse()
 		if again != nil || repeatedErr != err {
 			t.Fatalf("repeated Parse() = (%#v, %v), want (nil, cached %v)", again, repeatedErr, err)
 		}
-		if p.pos != failingRootIndex || p.depth != 0 {
-			t.Fatalf("parser state after cached %s payload error = pos %d depth %d, want %d/0", atom.kind, p.pos, p.depth, failingRootIndex)
+		if p.pos != 0 || p.depth != 0 {
+			t.Fatalf("parser state after cached %s payload error = pos %d depth %d, want unchanged 0/0", atom.kind, p.pos, p.depth)
 		}
 	})
 }
@@ -24978,15 +24996,15 @@ func FuzzParserConfiguredDepthBoundary(f *testing.F) {
 		}
 		tokens := make([]lexer.Token, 0, depth*2+1)
 		for i := 0; i < depth; i++ {
-			pos := lexer.Position{Offset: 10 + i*2, Line: 1, Column: i + 1}
+			pos := lexer.Position{Offset: i, Line: 1, Column: i + 1}
 			tokens = append(tokens, lexer.Token{Kind: lexer.ArrayStart, Text: "[", Start: pos, End: pos})
 		}
 		for i := depth - 1; i >= 0; i-- {
-			streamIndex := depth - 1 - i
-			pos := lexer.Position{Offset: 100 + streamIndex*2, Line: 2, Column: streamIndex + 1}
+			streamIndex := depth + (depth - 1 - i)
+			pos := lexer.Position{Offset: streamIndex, Line: 1, Column: streamIndex + 1}
 			tokens = append(tokens, lexer.Token{Kind: lexer.ArrayEnd, Text: "]", Start: pos, End: pos})
 		}
-		eof := lexer.Position{Offset: 500, Line: 5, Column: 1}
+		eof := lexer.Position{Offset: depth * 2, Line: 1, Column: depth*2 + 1}
 		tokens = append(tokens, lexer.Token{Kind: lexer.EOF, Start: eof, End: eof})
 		p := NewWithMaxDepth(tokens, maxDepth)
 		program, err := p.Parse()
