@@ -6686,3 +6686,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] CI lookup for test commit `7499cd585923ebcbcbdae1fa36283e765d64afbc` returned no push workflow runs or status checks.
 - Plan: `docs/plans/2026-12-19-bos-semantic-error-cursor-recovery-increment-645.md`.
 - Test commit: `7499cd585923ebcbcbdae1fa36283e765d64afbc`.
+
+
+## Increment 646 — BOS declared-size and token-boundary matrix
+- [x] Added `TestLexBinaryObjectSequenceDeclaredSizeTokenBoundaries` covering BOS token types 128–131 with normal/extended headers (8 combinations).
+- [x] Every valid fixture contains one minimum-size integer object record followed by a trailing PostScript name; assertions verify sequence TotalSize, lexer cursor, trailing token start offset, and final EOF offset.
+- [x] Added `TestLexBinaryObjectSequenceDeclaredSizeTruncatedPayloadCursor` for the same 8 encoding/header combinations with one payload byte missing.
+- [x] Verified truncated-sequence error, BOS start Position, and cursor at the complete header boundary (4 or 8).
+- [x] Tests remain in `lexer/lexer_test.go`; no production changes or additional test files.
+- [ ] Local gofmt, `go test ./lexer`, and `go test ./...` were not executed; no test pass is claimed.
+- [x] CI lookup for test commit `6d53d1291a5f24825778fb7993281791c727def6` returned no push workflow runs or status checks.
+- Plan: `docs/plans/2026-12-19-bos-declared-size-boundaries-increment-646.md`.
+- Test commit: `6d53d1291a5f24825778fb7993281791c727def6`.
