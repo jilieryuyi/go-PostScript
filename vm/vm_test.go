@@ -17540,3 +17540,56 @@ func TestInterpreterExecutableArrayExpansionBoundaries(t *testing.T) {
 		}
 	})
 }
+
+func TestInterpreterMixedArrayProcedureExecutionSemantics(t *testing.T) {
+	t.Run("execute-only array is executable", func(t *testing.T) {
+		context, err := NewExecutionContext(8, 4, 16)
+		if err != nil { t.Fatal(err) }
+		interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 4)
+		if err != nil { t.Fatal(err) }
+		array := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(5811)}})
+		if err := array.SetAccess(object.ExecuteOnly); err != nil { t.Fatal(err) }
+		value := object.Object{Kind: object.ArrayKind, Value: array, Executable: true}
+		exec := object.Object{Kind: object.NameKind, Value: "exec", Executable: true}
+		if err := interpreter.Execute(&object.Program{Objects: []object.Object{value, exec}}); err != nil { t.Fatalf("execute execute-only array: %v", err) }
+		if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(5811) { t.Fatalf("execute-only array result = %#v, %v", got, err) }
+	})
+
+	t.Run("array and procedure nesting preserves source order", func(t *testing.T) {
+		context, err := NewExecutionContext(8, 4, 16)
+		if err != nil { t.Fatal(err) }
+		interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+		if err != nil { t.Fatal(err) }
+		exec := object.Object{Kind: object.NameKind, Value: "exec", Executable: true}
+		procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(5812)}, {Kind: object.IntegerKind, Value: int64(5813)}}}
+		nestedArray := object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(5814)}}), Executable: true}
+		outer := object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{procedure, exec, nestedArray, exec, {Kind: object.IntegerKind, Value: int64(5815)}}), Executable: true}
+		if err := interpreter.Execute(&object.Program{Objects: []object.Object{outer, exec}}); err != nil { t.Fatalf("execute mixed array/procedure nesting: %v", err) }
+		for _, want := range []int64{5812, 5813, 5814, 5815} {
+			got, err := context.OperandStack.Pop()
+			if err != nil || got.Kind != object.IntegerKind || got.Value != want { t.Fatalf("mixed execution result = %#v, %v; want %d", got, err, want) }
+		}
+	})
+
+	t.Run("array expansion uses detached execution snapshot", func(t *testing.T) {
+		context, err := NewExecutionContext(8, 4, 16)
+		if err != nil { t.Fatal(err) }
+		array := object.ArrayFrom([]object.Object{
+			{Kind: object.OperatorKind, Value: "mutate-array"},
+			{Kind: object.IntegerKind, Value: int64(5816)},
+		})
+		registry := NewOperatorRegistry()
+		if err := registry.Register("mutate-array", func(*ExecutionContext) error {
+			return array.Put(1, object.Object{Kind: object.IntegerKind, Value: int64(5817)})
+		}); err != nil { t.Fatal(err) }
+		interpreter, err := NewInterpreter(context, registry, 4)
+		if err != nil { t.Fatal(err) }
+		value := object.Object{Kind: object.ArrayKind, Value: array, Executable: true}
+		exec := object.Object{Kind: object.NameKind, Value: "exec", Executable: true}
+		if err := interpreter.Execute(&object.Program{Objects: []object.Object{value, exec}}); err != nil { t.Fatalf("execute snapshotted array: %v", err) }
+		got, err := context.OperandStack.Pop()
+		if err != nil || got.Kind != object.IntegerKind || got.Value != int64(5816) { t.Fatalf("scheduled snapshot value = %#v, %v; want original 5816", got, err) }
+		updated, err := array.Get(1)
+		if err != nil || updated.Value != int64(5817) { t.Fatalf("mutated source array value = %#v, %v; want 5817", updated, err) }
+	})
+}
