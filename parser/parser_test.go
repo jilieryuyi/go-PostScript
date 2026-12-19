@@ -39051,3 +39051,71 @@ func TestParserSnapshotPreservesOverlappingNestedPayloadSliceViews(t *testing.T)
 		t.Fatalf("snapshot mutation escaped to caller backing: %#v", backing[1])
 	}
 }
+
+
+// TestNewPreservesOverlappingCyclicAnySliceViewsAcrossTokens verifies that
+// mutually recursive, partially overlapping []any views retain one detached
+// backing region when each view is independently referenced by a token.
+func TestNewPreservesOverlappingCyclicAnySliceViewsAcrossTokens(t *testing.T) {
+	backing := make([]any, 3)
+	wide := backing[:2:3]
+	shifted := backing[1:3:3]
+	backing[0] = shifted
+	backing[1] = wide
+	backing[2] = "tail"
+
+	p := New([]lexer.Token{
+		{Kind: lexer.String, Value: wide},
+		{Kind: lexer.String, Value: shifted},
+		{Kind: lexer.EOF},
+	})
+	wideSnapshot, ok := p.tokens[0].Value.([]any)
+	if !ok {
+		t.Fatalf("wide token snapshot type = %T, want []any", p.tokens[0].Value)
+	}
+	shiftedSnapshot, ok := p.tokens[1].Value.([]any)
+	if !ok {
+		t.Fatalf("shifted token snapshot type = %T, want []any", p.tokens[1].Value)
+	}
+	if len(wideSnapshot) != 2 || cap(wideSnapshot) != 3 ||
+		len(shiftedSnapshot) != 2 || cap(shiftedSnapshot) != 2 {
+		t.Fatalf("snapshot len/cap = %d/%d and %d/%d, want 2/3 and 2/2",
+			len(wideSnapshot), cap(wideSnapshot), len(shiftedSnapshot), cap(shiftedSnapshot))
+	}
+	wideToShifted, ok := wideSnapshot[0].([]any)
+	if !ok || len(wideToShifted) != 2 {
+		t.Fatalf("wide -> shifted edge = %#v, want shifted []any view", wideSnapshot[0])
+	}
+	shiftedToWide, ok := shiftedSnapshot[0].([]any)
+	if !ok || len(shiftedToWide) != 2 {
+		t.Fatalf("shifted -> wide edge = %#v, want wide []any view", shiftedSnapshot[0])
+	}
+	if &wideToShifted[0] != &shiftedSnapshot[0] {
+		t.Fatal("wide -> shifted cycle edge does not close onto the second token snapshot")
+	}
+	if &shiftedToWide[0] != &wideSnapshot[0] {
+		t.Fatal("shifted -> wide cycle edge does not close onto the first token snapshot")
+	}
+	if &wideSnapshot[1] != &shiftedSnapshot[0] {
+		t.Fatal("token snapshots do not preserve their overlapping backing slot")
+	}
+	if &wideSnapshot[0] == &backing[0] || &shiftedSnapshot[0] == &backing[1] {
+		t.Fatal("cyclic token snapshots still alias caller-owned backing storage")
+	}
+
+	backing[0] = "caller changed wide edge"
+	backing[1] = "caller changed shifted edge"
+	backing[2] = "caller changed tail"
+	if &wideToShifted[0] != &shiftedSnapshot[0] ||
+		&shiftedToWide[0] != &wideSnapshot[0] || wideSnapshot[:cap(wideSnapshot)][2] != "tail" {
+		t.Fatal("caller mutation changed the detached cyclic snapshot graph")
+	}
+
+	shiftedSnapshot[0] = "snapshot overlap mutation"
+	if wideSnapshot[1] != "snapshot overlap mutation" {
+		t.Fatalf("overlap mutation not visible through wide view: %#v", wideSnapshot[1])
+	}
+	if backing[1] != "caller changed shifted edge" {
+		t.Fatalf("snapshot mutation escaped into caller backing: %#v", backing[1])
+	}
+}
