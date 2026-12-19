@@ -1488,3 +1488,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, `go test ./parser`, `go test ./...`, and focused fuzzing; unavailable through the current GitHub connection.
 - [x] Push-workflow lookup for final test commit `228a78008c4b5f11570df8353e662404299dea65` returned no workflow runs; no CI pass is claimed.
 - Plan: `docs/plans/2026-12-19-shared-deep-branch-isolation-increment-692.md`.
+
+
+### 2026-12-19 — Increment 693: Shared subtree depth parity and branch-order coverage
+- [x] Archived the incremental plan before implementation.
+- [ ] Add bounded `FuzzBinaryObjectNodeSharedSubtreeDepthOrderParity` to `parser/parser_test.go`.
+- [ ] Cover shallow-first and deep-second paths converging on a multi-level X→Y subtree.
+- [ ] Verify exact depth boundary, failure cleanup, same-map retry, and alternate entry roots.
+- [ ] Assert finite AST structure, scalar value, and source positions.
+- [ ] Keep tests consolidated; no extra test file or production change unless a defect is demonstrated.
+- [ ] Run gofmt, `go test ./parser`, `go test ./...`, and focused fuzzing when execution is available.
+- [ ] Record CI independently; CI failure/unavailability does not block development.
+- Plan: `docs/plans/2026-12-19-shared-subtree-depth-order-increment-693.md`.
