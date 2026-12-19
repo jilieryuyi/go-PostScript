@@ -7416,3 +7416,8 @@ Archived the next focused plan before implementation. The remaining deterministi
 ## 2026-12-19 — Increment 956 implementation
 
 Corrected the arbitrary-token fuzz helper's non-final EOF assumption without relaxing Parser validation (commit `be0b305`). Corrected the VM Vet diagnostic argument ordering so the operator string matches `%s` and the object is formatted with `%#v` (commit `6354732`). Runner Diagnostic #2513 belongs to earlier commit `87b7acd`; it cannot validate these two fixes. Its measured coverage baseline remains Lexer 99.4% and Parser 97.2%, with broad outstanding Lexer and Parser fixture failures. Plan: `docs/plans/2026-12-19-parser-arbitrary-token-fuzz-and-vet-increment-956.md`.
+
+
+## 2026-12-19 — Increment 957
+
+Archived a focused plan to repair three early Parser test groups whose synthetic token spans or expectations are inconsistent with the current prevalidation contract. Changes will remain in `parser/parser_test.go`; no new test file or production validation relaxation is planned. Plan: `docs/plans/2026-12-19-parser-prevalidation-fixtures-increment-957.md`.
