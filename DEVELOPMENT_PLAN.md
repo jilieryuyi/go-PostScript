@@ -3354,3 +3354,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] CI #2874 pending; remaining Parser/BOS and Lexer failures tracked separately.
 - [ ] Local tests not executed; no pass claim.
 - Plan: `docs/plans/2026-12-19-parser-diagnostics-and-span-fixtures-increment-939.md`.
+
+
+## 2026-12-19 — Increment 940: CI vet and Parser boundary panic repair
+
+- [x] Fixed VM test's undefined `peekErr` reference.
+- [x] Made Parser current/endPosition nil-receiver safe and tested both.
+- [ ] Go CI #2879 queued; result pending.
+- [ ] BOS fixtures/metadata, EOF cursor semantics, delimiter messages, race/fuzz, and 100% coverage remain follow-up work.
+- Fix commits: `dc81dd4`, `28b8bd1`, `37f2dc5`.
+- Plan: `docs/plans/2026-12-19-ci-vet-and-parser-boundary-panic-increment-940.md`.
