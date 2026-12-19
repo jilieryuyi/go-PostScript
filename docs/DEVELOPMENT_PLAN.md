@@ -4949,3 +4949,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] CI checked after test commit: no workflow runs were visible; commit status `pending`, `total_count=0`.
 - Plan: `docs/plans/2026-12-19-vm-nested-stopped-independent-stop-handling-increment-591.md`.
 - Test commit: `890055978729510afc14d913d99c294f2e99e2ed`.
+
+## Increment 592 — nested Stopped error propagation and interpreter reuse
+- [x] Added `TestNestedStoppedErrorPropagatesAndInterpreterCanBeReused` to existing `vm/vm_test.go`.
+- [x] Nested undefined-name error propagates as `ErrUndefinedName`; neither inner nor outer Stopped fabricates a boolean completion result.
+- [x] Verified operand side effects before the error remain (5, 7), while later inner/outer instructions do not execute.
+- [x] Verified execution stack and backing references are cleared, prior context execution stack is restored, and its sentinel is preserved.
+- [x] Verified the same Interpreter successfully executes a subsequent program.
+- [x] No production changes and no additional test file.
+- [x] CI checked after test commit: no workflow runs visible; commit status `pending`, `total_count=0`.
+- [ ] Local gofmt and Go tests were not executed; no test pass is claimed.
+- Plan: `docs/plans/2026-12-19-vm-nested-stopped-error-propagation-and-reuse-increment-592.md`.
+- Test commit: `78e5841617b3bfbeda8ca9c6a10b370cda124413`.
