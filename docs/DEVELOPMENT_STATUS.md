@@ -7941,3 +7941,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Corrected deep BOS nested offsets and close-token order; cursor assertion preserves the successfully consumed root BOS prefix.
 - [x] Aligned negative-offset diagnostics for direct resolver vs sequence preflight paths.
 - [ ] CI pending for `9591c4d`.
+
+
+## 2026-12-19 — Increment 961 implementation
+
+- [x] Corrected zero-width EOF spans in the delimiter-boundary matrix, sequential composite failure isolation, mixed-composite nesting success, and top-level invalid-token fuzz helpers.
+- [x] Aligned missing/invalid EOF positions with the last token End or EOF Start as appropriate.
+- [x] Aligned invalid EOF cursor expectations to prevalidation cursor zero in EOF layout and top-level invalid-token fuzz tests.
+- [x] Code commit: `1c099cd`.
+- [ ] Go CI #2910 pending; Runner Diagnostic #2524 queued.
+- Baseline before this patch (Go CI #2908): Lexer 99.4%, Parser 97.6%; selected EOF tests still failed. Fresh validation pending.
