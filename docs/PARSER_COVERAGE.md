@@ -728,5 +728,5 @@ undefinedundefinedundefined
 - [x] Added nested EOF diagnostics for array, procedure, and dictionary contexts, including CRLF line-position handling.
 - [x] Assertions include exact diagnostic text and EOF byte/line/column.
 - [ ] Runtime tests and coverage measurement remain unverified; no coverage percentage or passing result is claimed.
-- [x] No push workflow run was returned for test commit `a2f8335`.
+- [x] Go CI #2669 and Runner Diagnostic #2283 failed for test commit `a2f8335`, but both jobs had no steps and no logs URL; treat as infrastructure/diagnostic gap.
 
