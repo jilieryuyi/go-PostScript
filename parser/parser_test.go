@@ -26723,3 +26723,61 @@ func TestParseFixedPointSourceToASTScaleMatrix(t *testing.T) {
 		})
 	}
 }
+
+
+// TestParseDecimalRealSignedZeroAndUnderflow preserves IEEE-754 sign and
+// payload bits from decimal source spelling through Lexer and Parser.
+func TestParseDecimalRealSignedZeroAndUnderflow(t *testing.T) {
+	tests := []struct {
+		name       string
+		source     string
+		wantBits   uint64
+	}{
+		{name: "positive-decimal-zero", source: "0.0", wantBits: 0x0000000000000000},
+		{name: "negative-decimal-zero", source: "-0.0", wantBits: 0x8000000000000000},
+		{name: "negative-zero-with-exponent", source: "-0e0", wantBits: 0x8000000000000000},
+		{name: "negative-zero-with-trailing-dot", source: "-0.", wantBits: 0x8000000000000000},
+		{name: "negative-underflow-to-zero", source: "-1e-324", wantBits: 0x8000000000000000},
+		{name: "positive-underflow-to-zero", source: "1e-324", wantBits: 0x0000000000000000},
+		{name: "smallest-positive-subnormal", source: "4.9406564584124654e-324", wantBits: 0x0000000000000001},
+		{name: "smallest-negative-subnormal", source: "-4.9406564584124654e-324", wantBits: 0x8000000000000001},
+		{name: "ordinary-negative-real", source: "-12.5e-2", wantBits: 0xbfc0000000000000},
+		{name: "ordinary-positive-real", source: "12.5e-2", wantBits: 0x3fc0000000000000},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens, err := lexer.New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatalf("lex %q: %v", tt.source, err)
+			}
+			if len(tokens) != 2 || tokens[0].Kind != lexer.Real || tokens[1].Kind != lexer.EOF {
+				t.Fatalf("tokens = %#v, want Real and EOF", tokens)
+			}
+			lexed, ok := tokens[0].Value.(float64)
+			if !ok {
+				t.Fatalf("Lexer value = %#v (%T), want float64", tokens[0].Value, tokens[0].Value)
+			}
+			if got := math.Float64bits(lexed); got != tt.wantBits {
+				t.Fatalf("Lexer bits = %#016x, want %#016x", got, tt.wantBits)
+			}
+			program, err := New(tokens).Parse()
+			if err != nil {
+				t.Fatalf("parse %q: %v", tt.source, err)
+			}
+			if len(program.Nodes) != 1 || program.Nodes[0].Kind != AtomNode {
+				t.Fatalf("program nodes = %#v, want one atom", program.Nodes)
+			}
+			node := program.Nodes[0]
+			if node.Token.Kind != lexer.Real {
+				t.Fatalf("AST token kind = %s, want Real", node.Token.Kind)
+			}
+			parsed, ok := node.Token.Value.(float64)
+			if !ok {
+				t.Fatalf("AST value = %#v (%T), want float64", node.Token.Value, node.Token.Value)
+			}
+			if got := math.Float64bits(parsed); got != tt.wantBits {
+				t.Fatalf("AST bits = %#016x, want %#016x", got, tt.wantBits)
+			}
+		})
+	}
+}
