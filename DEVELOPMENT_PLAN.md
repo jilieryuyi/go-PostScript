@@ -5223,3 +5223,10 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Add regression coverage in existing `lexer/lexer_test.go`; no new test file.
 - [ ] Run formatting and focused/full validation where execution is available; inspect resulting automatic CI.
 - [ ] Archive actual results in status/log; no unsupported pass claims.
+
+## Increment 1173 — nil LexError receiver safety
+- [x] Plan archived before implementation: `docs/plans/2026-12-20-nil-lexerror-receiver-increment-1173.md`.
+- [x] Added nil receiver handling to `(*LexError).Error`; non-nil formatting remains unchanged.
+- [x] Added regression coverage in the existing `lexer/lexer_test.go`; test files remain consolidated by module.
+- [ ] Obtain actual formatting/test/CI output. Go CI `50545815023` is Pending with zero jobs/artifacts.
+- [ ] Verify Race, Fuzz, Vet, and both 100.0% coverage gates after runner allocation.
