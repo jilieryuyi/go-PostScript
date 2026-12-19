@@ -4210,3 +4210,10 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] Inspected the race-test diagnostic artifact. It reports failures across Lexer, Object, Parser, and VM suites (131 top-level failing tests/subtests aggregated); these are assertion/behavior failures, not a hosted-runner queue failure. The full remediation is not yet complete.
 - [x] The formatting failure was traced to excess blank lines at the append boundaries in the newly added Parser and VM test functions. Normalized both existing test files in commits `d9ab45274307681dcda965c7d88b1ba8b233d87d` and `f222ffc4280c8c9ce6baf4a935b2ee2d369f685f`.
 - [ ] Revalidate formatting, Parser 100% coverage, the VM budget boundary regression, and the remaining test failures on a non-cancelled CI run.
+
+
+## Increment 1061 — ResolverPanicError diagnostic assertion
+- [x] Archived plan: `docs/plans/2026-12-20-parser-resolver-panic-message-assertion-increment-1061.md`.
+- [x] Updated the existing `TestParserResolverPanicIsCached` assertion in `parser/parser_test.go` from the obsolete `resolver panicked:` substring to the stable `resolver panicked` phrase.
+- [x] This addresses the sequential and concurrent subtest failures recorded in Go CI #3155; no production code and no new test file.
+- [ ] CI verification pending; current workflow runs have repeatedly been cancelled or remain queued.
