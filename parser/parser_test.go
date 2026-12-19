@@ -28204,3 +28204,35 @@ func TestParseSourceInterleavesMultipleBOSAndASCIIRoots(t *testing.T) {
 			last.Start, last.End, wantStart, wantEnd)
 	}
 }
+
+
+// TestParseSourceLateMalformedBOSDoesNotPublishEarlierRoots verifies a later
+// invalid BOS envelope aborts the complete source parse without publishing
+// previously parsed ASCII or BOS roots.
+func TestParseSourceLateMalformedBOSDoesNotPublishEarlierRoots(t *testing.T) {
+	bosEnvelope := func(record []byte) []byte {
+		source := []byte{128, 1, 0, 12}
+		return append(source, record...)
+	}
+	source := append([]byte("1\\n"), bosEnvelope(bosParserObject(1, 0, 42, false))...)
+	source = append(source, []byte("\\n/middle\\n")...)
+	malformedBOSStart := len(source)
+	source = append(source, bosEnvelope(bosParserObject(99, 0, 0, false))...)
+	source = append(source, []byte("\\n9")...)
+
+	program, err := ParseSource(source)
+	if program != nil {
+		t.Fatalf("ParseSource() program = %#v, want nil rather than earlier partial roots", program)
+	}
+	syntaxErr, ok := err.(*SyntaxError)
+	if !ok {
+		t.Fatalf("ParseSource() error = %T (%v), want *SyntaxError", err, err)
+	}
+	if syntaxErr.Message != "unsupported binary object type 99" {
+		t.Errorf("SyntaxError message = %q, want unsupported binary object type 99", syntaxErr.Message)
+	}
+	wantPosition := lexer.Position{Offset: malformedBOSStart, Line: 4, Column: 1}
+	if syntaxErr.Position != wantPosition {
+		t.Errorf("SyntaxError position = %+v, want malformed BOS start %+v", syntaxErr.Position, wantPosition)
+	}
+}
