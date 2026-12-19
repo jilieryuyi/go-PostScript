@@ -4248,32 +4248,56 @@ func TestUnaryNumericOperators(t *testing.T) {
 func TestRandomOperatorsAreDeterministicAndContextLocal(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	first, err := NewExecutionContext(8, 2, 100)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	second, err := NewExecutionContext(8, 2, 100)
-	if err != nil { t.Fatal(err) }
-	if err := first.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(123456)}); err != nil { t.Fatal(err) }
-	if err := registry.Execute("srand", first); err != nil { t.Fatalf("srand: %v", err) }
-	if err := registry.Execute("rrand", first); err != nil { t.Fatalf("rrand: %v", err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := first.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(123456)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("srand", first); err != nil {
+		t.Fatalf("srand: %v", err)
+	}
+	if err := registry.Execute("rrand", first); err != nil {
+		t.Fatalf("rrand: %v", err)
+	}
 	seed, err := first.OperandStack.Pop()
 	if err != nil || seed.Kind != object.IntegerKind || seed.Value != int64(123456) {
 		t.Fatalf("rrand after srand = %#v, %v; want seed 123456", seed, err)
 	}
-	if err := registry.Execute("rand", first); err != nil { t.Fatalf("first rand: %v", err) }
+	if err := registry.Execute("rand", first); err != nil {
+		t.Fatalf("first rand: %v", err)
+	}
 	firstValue, err := first.OperandStack.Pop()
-	if err != nil { t.Fatal(err) }
-	if firstValue.Kind != object.IntegerKind { t.Fatalf("rand kind = %s, want integer", firstValue.Kind) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if firstValue.Kind != object.IntegerKind {
+		t.Fatalf("rand kind = %s, want integer", firstValue.Kind)
+	}
 	firstNumber, ok := firstValue.Value.(int64)
 	if !ok || firstNumber < 0 || firstNumber > int64(randomStateMask) {
 		t.Fatalf("rand value = %#v, want integer in [0, %d]", firstValue.Value, randomStateMask)
 	}
-	if err := first.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(123456)}); err != nil { t.Fatal(err) }
-	if err := registry.Execute("srand", first); err != nil { t.Fatal(err) }
-	if err := registry.Execute("rand", first); err != nil { t.Fatal(err) }
+	if err := first.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(123456)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("srand", first); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("rand", first); err != nil {
+		t.Fatal(err)
+	}
 	repeated, err := first.OperandStack.Pop()
 	if err != nil || repeated.Value != firstValue.Value {
 		t.Fatalf("rand after reseeding = %#v, %v; want %#v", repeated, err, firstValue)
 	}
-	if err := registry.Execute("rrand", second); err != nil { t.Fatal(err) }
+	if err := registry.Execute("rrand", second); err != nil {
+		t.Fatal(err)
+	}
 	otherSeed, err := second.OperandStack.Pop()
 	if err != nil || otherSeed.Value != int64(1) {
 		t.Fatalf("independent context rrand = %#v, %v; want initial seed 1", otherSeed, err)
@@ -4283,31 +4307,51 @@ func TestRandomOperatorsAreDeterministicAndContextLocal(t *testing.T) {
 func TestRandomOperatorsRejectInvalidInputsAtomically(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	context, err := NewExecutionContext(4, 2, 100)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	originalState := context.randomState
-	if err := context.OperandStack.Push(object.Object{Kind: object.RealKind, Value: 2.5}); err != nil { t.Fatal(err) }
-	if err := registry.Execute("srand", context); err == nil { t.Fatal("srand accepted a real operand") }
+	if err := context.OperandStack.Push(object.Object{Kind: object.RealKind, Value: 2.5}); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("srand", context); err == nil {
+		t.Fatal("srand accepted a real operand")
+	}
 	if context.randomState != originalState || context.OperandStack.Len() != 1 {
 		t.Fatalf("failed srand changed state/stack: state=%d depth=%d", context.randomState, context.OperandStack.Len())
 	}
 	got, err := context.OperandStack.Peek(0)
-	if err != nil || got.Kind != object.RealKind || got.Value != 2.5 { t.Fatalf("failed srand changed operand: %#v, %v", got, err) }
+	if err != nil || got.Kind != object.RealKind || got.Value != 2.5 {
+		t.Fatalf("failed srand changed operand: %#v, %v", got, err)
+	}
 	context.OperandStack.Clear()
-	if err := registry.Execute("srand", context); err == nil { t.Fatal("srand accepted an empty stack") }
-	if context.randomState != originalState { t.Fatalf("underflowing srand changed state to %d", context.randomState) }
+	if err := registry.Execute("srand", context); err == nil {
+		t.Fatal("srand accepted an empty stack")
+	}
+	if context.randomState != originalState {
+		t.Fatalf("underflowing srand changed state to %d", context.randomState)
+	}
 }
 
 func TestRandomOperatorsPreserveStateOnStackOverflow(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	context, err := NewExecutionContext(1, 1, 100)
-	if err != nil { t.Fatal(err) }
-	if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(7)}); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(7)}); err != nil {
+		t.Fatal(err)
+	}
 	state := context.randomState
-	if err := registry.Execute("rand", context); err == nil { t.Fatal("rand unexpectedly succeeded with a full operand stack") }
+	if err := registry.Execute("rand", context); err == nil {
+		t.Fatal("rand unexpectedly succeeded with a full operand stack")
+	}
 	if context.randomState != state || context.OperandStack.Len() != 1 {
 		t.Fatalf("failed rand changed state/stack: state=%d depth=%d", context.randomState, context.OperandStack.Len())
 	}
-	if err := registry.Execute("rrand", context); err == nil { t.Fatal("rrand unexpectedly succeeded with a full operand stack") }
+	if err := registry.Execute("rrand", context); err == nil {
+		t.Fatal("rrand unexpectedly succeeded with a full operand stack")
+	}
 	if context.randomState != state || context.OperandStack.Len() != 1 {
 		t.Fatalf("failed rrand changed state/stack: state=%d depth=%d", context.randomState, context.OperandStack.Len())
 	}
@@ -4316,9 +4360,15 @@ func TestRandomOperatorsPreserveStateOnStackOverflow(t *testing.T) {
 func TestRandomOperatorsNormalizeNegativeSeeds(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	context, err := NewExecutionContext(3, 1, 20)
-	if err != nil { t.Fatal(err) }
-	if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(-1)}); err != nil { t.Fatal(err) }
-	if err := registry.Execute("srand", context); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(-1)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("srand", context); err != nil {
+		t.Fatal(err)
+	}
 	if context.randomState != uint32(randomStateMask) {
 		t.Fatalf("normalized negative seed = %d, want %d", context.randomState, randomStateMask)
 	}
@@ -4613,14 +4663,26 @@ func TestPostScriptRoundTiesTowardGreaterInteger(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			context, err := NewExecutionContext(2, 1, 20)
-			if err != nil { t.Fatal(err) }
-			if err := context.OperandStack.Push(object.Object{Kind: object.RealKind, Value: test.input}); err != nil { t.Fatal(err) }
-			if err := registry.Execute("round", context); err != nil { t.Fatalf("round(%g): %v", test.input, err) }
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(object.Object{Kind: object.RealKind, Value: test.input}); err != nil {
+				t.Fatal(err)
+			}
+			if err := registry.Execute("round", context); err != nil {
+				t.Fatalf("round(%g): %v", test.input, err)
+			}
 			got, err := context.OperandStack.Pop()
-			if err != nil || got.Kind != object.RealKind { t.Fatalf("round(%g) = %#v, %v", test.input, got, err) }
+			if err != nil || got.Kind != object.RealKind {
+				t.Fatalf("round(%g) = %#v, %v", test.input, got, err)
+			}
 			actual, ok := got.Value.(float64)
-			if !ok || actual != test.want { t.Fatalf("round(%g) = %#v, want %g", test.input, got.Value, test.want) }
-			if context.OperandStack.Len() != 0 { t.Fatalf("stack depth = %d, want 0", context.OperandStack.Len()) }
+			if !ok || actual != test.want {
+				t.Fatalf("round(%g) = %#v, want %g", test.input, got.Value, test.want)
+			}
+			if context.OperandStack.Len() != 0 {
+				t.Fatalf("stack depth = %d, want 0", context.OperandStack.Len())
+			}
 		})
 	}
 }
@@ -4628,9 +4690,15 @@ func TestPostScriptRoundTiesTowardGreaterInteger(t *testing.T) {
 func TestPostScriptRoundPreservesIntegerOperandType(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	context, err := NewExecutionContext(2, 1, 20)
-	if err != nil { t.Fatal(err) }
-	if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(-7)}); err != nil { t.Fatal(err) }
-	if err := registry.Execute("round", context); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(-7)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("round", context); err != nil {
+		t.Fatal(err)
+	}
 	got, err := context.OperandStack.Pop()
 	if err != nil || got.Kind != object.IntegerKind || got.Value != int64(-7) {
 		t.Fatalf("integer round result = %#v, %v; want integer -7", got, err)
