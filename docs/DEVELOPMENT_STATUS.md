@@ -8413,3 +8413,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Current full test, race, formatting, and 100% coverage status remain unverified. Older CI #3022 (commit 68397ed) reported lexer/parser/VM test failures, parser coverage 99.8%, and race failure; its three fuzz runs and Vet passed. This is not validation of current HEAD.
 - Commits: dry-run 216e25d, regression d471ec4, error precedence d0845d7, gofmt 41a418e, no-resolver fast path aef5e07.
 - Plan: docs/plans/2026-12-19-whole-stream-bos-preflight-increment-985.md.
+
+### Increment 986 — Resolver side-effect tests aligned with whole-stream preflight
+
+- [x] Audited failure-path tests whose old assertions expected Resolver callbacks before later Parser failures.
+- [x] Updated late malformed dictionary BOS, unterminated dictionary with nested BOS, and malformed later top-level BOS root tests to require zero Resolver calls.
+- [x] Updated top-level preflight-failure cursor expectation: the real Parser remains at pos/depth 0/0 because validation runs on a temporary Parser.
+- [x] Retained Parse error identity/cache checks and repeated-call zero-side-effect checks.
+- [x] All tests remain grouped in parser/parser_test.go; no new test file or production code changes.
+- [x] Archived plan and development log.
+- [ ] Go CI #3036 pending; Runner Diagnostic #2650 queued. Go CI #3033 was cancelled without logs; Runner Diagnostic #2647 had no steps/logs.
+- [ ] Focused/full tests, gofmt, race, fuzz, Vet, and coverage remain unverified.
+- Commits: 7c77535, eb39a57; plan archive b40288b.
+- Plan: docs/plans/2026-12-19-resolver-preflight-side-effect-tests-increment-986.md.
