@@ -14962,3 +14962,120 @@ func FuzzBinaryObjectNodeThreeDepthSharedCycleMaxDepthBoundary(f *testing.F) {
 		assertPath(path, "after independent scalar")
 	})
 }
+
+
+// FuzzBinaryObjectNodeSharedCycleBranchFailureSiblingIsolation ensures a
+//// depth failure in one branch cannot contaminate a later sibling traversal.
+func FuzzBinaryObjectNodeSharedCycleBranchFailureSiblingIsolation(f *testing.F) {
+	for _, seed := range [][]byte{{0, 0}, {1, 1}, {2, 2}, {3, 3}, {4, 4}, {5, 5}, {6, 6}} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 2 {
+			input = input[:2]
+		}
+		var data [2]byte
+		copy(data[:], input)
+		maxDepth := 3 + int(data[0])%3 // 3..5
+		value := int64(data[1])*1009 + int64(data[0])
+		start := lexer.Position{Offset: 3200 + int(data[1]), Line: 2 + int(data[0]), Column: 3 + int(data[1])}
+		end := lexer.Position{Offset: start.Offset + 19, Line: start.Line, Column: start.Column + 19}
+		seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}}, // deep root -> bridge
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}}, // shallow root -> A
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 5, Length: 2}}, // A -> cycle branch, sibling
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}}, // bridge -> A
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}}, // A (index 4) -> A? placeholder
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}}, // cycle branch -> A
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 7, Length: 1}}, // sibling -> scalar
+			{Type: 1, Value: value},
+			{Type: 1, Value: value + 1},
+		}}
+		// Root 0 reaches A through object 3. Root 1 reaches A directly.
+		// A's children are objects 5 and 6: a cycle-closing branch and a
+		// separate nested sibling array. The unused object 4 is a valid
+		// self-reference fixture retained to exercise index isolation.
+		path := map[int]bool{71: true, 72: false}
+		assertPath := func(label string) {
+			t.Helper()
+			if len(path) != 2 || !path[71] || path[72] {
+				t.Fatalf("%s path = %#v, want caller marks preserved", label, path)
+			}
+		}
+		deep, deepErr := binaryObjectNode(seq, 0, path, 1, start, end, maxDepth)
+		deepShouldSucceed := maxDepth >= 5
+		if deepShouldSucceed {
+			if deepErr != nil {
+				t.Fatalf("deep traversal at maxDepth %d: %v", maxDepth, deepErr)
+			}
+			if deep.Kind != ArrayNode || len(deep.Children) != 1 {
+				t.Fatalf("deep root = %#v, want bridge", deep)
+			}
+		} else {
+			if deepErr == nil || !strings.Contains(deepErr.Error(), "binary object nesting depth exceeded") {
+				t.Fatalf("deep traversal at maxDepth %d error = %v, want nesting-depth error", maxDepth, deepErr)
+			}
+		}
+		assertPath("after deep traversal")
+
+		shallow, shallowErr := binaryObjectNode(seq, 1, path, 1, start, end, maxDepth)
+		shallowShouldSucceed := maxDepth >= 4
+		if shallowShouldSucceed {
+			if shallowErr != nil {
+				t.Fatalf("shallow traversal at maxDepth %d after deep attempt: %v", maxDepth, shallowErr)
+			}
+			if shallow.Kind != ArrayNode || len(shallow.Children) != 2 {
+				t.Fatalf("shallow A = %#v, want cycle and sibling branches", shallow)
+			}
+			cycleBranch, sibling := shallow.Children[0], shallow.Children[1]
+			if cycleBranch.Kind != ArrayNode || len(cycleBranch.Children) != 1 ||
+				cycleBranch.Children[0].Kind != ArrayNode || len(cycleBranch.Children[0].Children) != 0 {
+				t.Fatalf("cycle branch = %#v, want finite cycle closure", cycleBranch)
+			}
+			if sibling.Kind != ArrayNode || len(sibling.Children) != 1 ||
+				sibling.Children[0].Kind != AtomNode || sibling.Children[0].Token.Value != value {
+				t.Fatalf("sibling branch = %#v, want nested integer %d", sibling, value)
+			}
+			if sibling.Token.Start != start || sibling.Token.End != end {
+				t.Fatalf("sibling positions = (%v,%v), want (%v,%v)", sibling.Token.Start, sibling.Token.End, start, end)
+			}
+		} else if shallowErr == nil || !strings.Contains(shallowErr.Error(), "binary object nesting depth exceeded") {
+			t.Fatalf("shallow traversal at maxDepth %d error = %v, want nesting-depth error", maxDepth, shallowErr)
+		}
+		assertPath("after shallow traversal")
+
+		// The sibling is a separate root in the sequence. It must remain
+		// independently parseable even if the enclosing branch failed.
+		siblingRoot, siblingErr := binaryObjectNode(seq, 6, path, 1, start, end, maxDepth)
+		if siblingErr != nil {
+			t.Fatalf("independent sibling parse after branch traversal: %v", siblingErr)
+		}
+		if siblingRoot.Kind != ArrayNode || len(siblingRoot.Children) != 1 ||
+			siblingRoot.Children[0].Kind != AtomNode || siblingRoot.Children[0].Token.Value != value {
+			t.Fatalf("independent sibling = %#v, want integer %d", siblingRoot, value)
+		}
+		assertPath("after independent sibling")
+
+		scalar, scalarErr := binaryObjectNode(seq, 8, path, 1, start, end, maxDepth)
+		if scalarErr != nil || scalar.Kind != AtomNode || scalar.Token.Value != value+1 ||
+			scalar.Token.Start != start || scalar.Token.End != end {
+			t.Fatalf("independent scalar = %#v, error %v; want %d with source positions", scalar, scalarErr, value+1)
+		}
+		assertPath("after independent scalar")
+
+		// Reverse the order to prove a successful shallow parse also leaves
+		// the path reusable for the deeper failing traversal.
+		reversePath := map[int]bool{71: true, 72: false}
+		_, reverseShallowErr := binaryObjectNode(seq, 1, reversePath, 1, start, end, maxDepth)
+		if shallowShouldSucceed != (reverseShallowErr == nil) {
+			t.Fatalf("reverse shallow error = %v, success expected %v", reverseShallowErr, shallowShouldSucceed)
+		}
+		_, reverseDeepErr := binaryObjectNode(seq, 0, reversePath, 1, start, end, maxDepth)
+		if deepShouldSucceed != (reverseDeepErr == nil) {
+			t.Fatalf("reverse deep error = %v, success expected %v", reverseDeepErr, deepShouldSucceed)
+		}
+		if len(reversePath) != 2 || !reversePath[71] || reversePath[72] {
+			t.Fatalf("reverse traversal path = %#v, want caller marks preserved", reversePath)
+		}
+	})
+}
