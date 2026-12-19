@@ -6818,3 +6818,10 @@ Runtime validation has not been executed: gofmt, focused fuzzing, `go test ./...
 Added `FuzzBOSArrayReferenceGraphBoundaries` to the existing Lexer test file. It builds bounded BOS payloads with three array records and one scalar record, exercising self-reference, mutual cycles, nested/shared subranges, empty arrays, last-record references, unaligned offsets, and out-of-range ranges. All four BOS token types are covered with matching byte-order metadata. Successful decodes must preserve flat `BinaryArrayReference` values and exact in-range offsets/lengths. No production code or new test file was added.
 
 Runtime validation has not been executed: gofmt, focused fuzzing, `go test ./...`, race, vet, and independent Lexer/Parser coverage remain pending. The push workflow lookup for implementation commit `1ebdea893ca385d5d6a4a7645f48c0d0b7142e83` returned no runs. No passing result or coverage percentage is claimed.
+
+ 
+## 2026-12-19 — Increment 840: BOS scalar object field invariants
+
+Added `FuzzBOSScalarObjectFieldInvariants` to the existing Lexer test file. The fuzz target varies BOS token type, scalar type, executable bit, length, value bits, and byte order. It validates reserved-field constraints for null, integer, boolean, and mark objects; checks real/fixed-point scale boundaries; and verifies decoded metadata and values, including signed integer extrema and IEEE special-value patterns. No production changes or extra test files were introduced.
+
+Runtime validation (gofmt, focused fuzzing, `go test ./...`, race, vet, and Lexer/Parser coverage) remains pending. CI Go CI run 2686 and Runner Diagnostic run 2300 both failed, but job step summaries were empty and downloadable job logs unavailable; root cause cannot be attributed to code or infrastructure. Per project requirements, this does not block the next development increment.
