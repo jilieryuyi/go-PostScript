@@ -4051,3 +4051,13 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - CI for test commit `21722fb1ed6b7da88c76914f2b1acf42897f5757`: Go CI #3127 (`50518005524`) is pending; Runner Diagnostic #2741 (`50518005489`) is queued. Job steps/logs not yet available.
 - Plan: `docs/plans/2026-12-20-parser-resolver-reentry-increment-1043.md`.
 - Implementation commits: `d9286524849403792c93647aa046a5c6d0b7dcfc` (API contract), `21722fb1ed6b7da88c76914f2b1acf42897f5757` (grouped nested Parser regression).
+
+
+## Increment 1044 — Shared Resolver concurrency across Parser instances
+- [x] Documented that independent Parser instances do not serialize calls to a shared Resolver; shared Resolver implementations must be concurrency-safe or callers must synchronize them.
+- [x] Added `TestParsersShareResolverConcurrently` to existing `parser/parser_test.go`; no new test file.
+- [x] Used a blocking Resolver and two concurrent Parse calls to verify both callbacks can be active before release, callback ordering is not assumed, each AST receives its own resolved name, and repeated Parse calls return each Parser's own cached Program without invoking Resolver again.
+- [ ] gofmt and executable tests (`go test ./parser`, `go test ./...`, race, vet) remain unexecuted because no Go execution runner is exposed by the current GitHub editing connection. No test pass is claimed.
+- CI for test commit `ec5a2d44b75ebc3b5bf4559f7ded3fc7b0fa3468`: Go CI #3130 (`50518279653`) is pending with zero jobs allocated; Runner Diagnostic #2744 (`50518279604`) has one validation job queued without steps/logs.
+- Plan: `docs/plans/2026-12-20-parser-shared-resolver-concurrency-increment-1044.md`.
+- Implementation commits: `109bc70002ee406417735021c14560e6e36259d3` (API contract), `ec5a2d44b75ebc3b5bf4559f7ded3fc7b0fa3468` (grouped concurrent regression).
