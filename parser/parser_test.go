@@ -33699,3 +33699,40 @@ func TestBinaryObjectNodeAcceptsZeroAsUnspecifiedLengthMetadata(t *testing.T) {
 		}
 	})
 }
+
+// TestParseBOSPreflightRejectsLaterMalformedRootBeforeResolver verifies that
+// every declared BOS root is validated before any resolver callback can run.
+// A valid encoded name in an earlier root must not escape when a later root
+// makes the complete sequence invalid.
+func TestParseBOSPreflightRejectsLaterMalformedRootBeforeResolver(t *testing.T) {
+	sequence := &lexer.BinaryObjectSequenceData{
+		TopLevelCount: 2,
+		Objects: []lexer.BinaryObject{
+			{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: 7}, Executable: true},
+			{Type: 99},
+		},
+	}
+	var calls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		calls = append(calls, index)
+		return "resolved", true
+	})
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: sequence},
+		{Kind: lexer.EOF},
+	}, resolver)
+
+	program, err := p.Parse()
+	if program != nil {
+		t.Fatalf("Parse() program = %#v, want nil for malformed later BOS root", program)
+	}
+	if err == nil || !strings.Contains(err.Error(), "unsupported binary object type 99") {
+		t.Fatalf("Parse() error = %v, want unsupported binary object type 99", err)
+	}
+	if len(calls) != 0 {
+		t.Errorf("resolver calls = %v, want none before complete BOS preflight succeeds", calls)
+	}
+	if p.pos != 0 || p.depth != 0 {
+		t.Errorf("parser state after preflight failure = pos %d depth %d, want both unchanged", p.pos, p.depth)
+	}
+}
