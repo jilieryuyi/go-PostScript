@@ -325,3 +325,10 @@
 - Locked in EOF-framing-first precedence, exact first-EOF location, resolver suppression, unchanged parser state, and cached-error stability.
 - Test commit: `e515f7b5c3a1ff8701a3cadd90098b81542b0286`.
 - No production code change; actual Go test execution remains unverified pending runner availability.
+
+
+## 2026-12-20 — Increment 1082: Source metadata versus payload precedence
+- Added `TestParseSourceMetadataErrorsPrecedeAtomPayloadErrors` with three conflicting-fault cases: negative source span, partial start coordinates, and partial end coordinates, each paired with a malformed integer payload.
+- Verified metadata errors win with exact positions, resolver callbacks remain suppressed, parser state is unchanged, and cached errors are stable.
+- Test commit: `70049644cac6329bef6534d409997285ce6a922e`.
+- No production change; actual test execution remains unverified pending CI runner availability.
