@@ -2142,11 +2142,12 @@ func TestLexEncodedSystemNamesWithResolver(t *testing.T) {
 		typ   byte
 		kind  Kind
 		value string
+		index byte
 	}{
 		{145, LiteralName, "add"},
-		{146, Name, "currentfile"},
+		{146, Name, "currentfile", 1},
 	} {
-		tokens, err := NewWithSystemNameResolver([]byte{tt.typ, 0}, resolver).All()
+		tokens, err := NewWithSystemNameResolver([]byte{tt.typ, tt.index}, resolver).All()
 		if err != nil {
 			t.Fatal(err)
 		}
