@@ -2114,3 +2114,15 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] CI status pending for commit `cd3e017`.
 
 - CI result: Runner Diagnostic #2204 and Go CI #2590 failed; both jobs returned `steps=null` and `logs_url=null`, so no actionable diagnostic was exposed. CI failure does not block development.
+
+
+## 2026-12-19 — Increment 765: mixed BOS primitive and character record fuzzing
+- [x] Archived plan at `docs/plans/2026-12-19-parser-mixed-bos-primitive-character-fuzz-increment-765.md`.
+- [x] Added `FuzzParserMixedBOSPrimitiveAndCharacterRecordsPreserveOrder` to `parser/parser_test.go`.
+- [x] Interleaves all supported non-array BOS record types: null, integer, real, ordinary/encoded name, boolean, string, immediately evaluated name, and mark.
+- [x] Varies integer/real payloads, executable bits, UTF-8 names/strings, empty strings, and encoded system-name literal metadata with valid length metadata.
+- [x] Verifies materialized child order, token kind/value, per-type executable semantics, inherited source spans, BOS root semantics, cursor, and depth.
+- [x] Ensures empty fuzz input still produces a valid non-empty BOS root.
+- [x] No new test file and no production-code change.
+- [ ] gofmt, fuzz seeds/focused fuzz, `go test ./parser`, `go test ./...`, race, and vet not executed; no pass claimed.
+- [ ] CI status pending for final test commit `ffcba62`.
