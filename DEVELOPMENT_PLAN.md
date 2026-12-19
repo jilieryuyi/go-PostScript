@@ -834,6 +834,6 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Verified exact step count (8), zero remaining budget, private execution-stack/backing-slot cleanup, and caller stack identity/sentinel restoration.
 - [x] Verified a subsequent Execute is rejected without changing the accumulator or step count and without leaving pending work.
 - [ ] Local `gofmt`, `go test ./vm`, and `go test ./...` have not been executed through this GitHub connection; no test pass is claimed.
-- [ ] CI status pending verification.
+- [x] CI checked for test commit `ebf6da9f17ebb38694c526b6cc0605a2a8b91649`: Go CI run `50433064697` failed and Runner Diagnostic run `50433064661` failed. Combined status returned no checks. Job log details are not yet available from this query; the failure root cause is unconfirmed. CI failure does not block the next independent increment.
 - Plan archive: `docs/plans/2026-12-19-vm-nested-repeat-loop-budget-exhaustion-increment-597.md`.
 - Test commit: `ebf6da9f17ebb38694c526b6cc0605a2a8b91649`.
