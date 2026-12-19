@@ -1344,3 +1344,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] `gofmt`, `go test ./parser`, `go test ./...`, focused fuzzing, race tests, and coverage remain unexecuted; no passing result is claimed.
 - [x] Push-workflow lookup for test commit `e402f01043d883cb216e63b6222700d7c226764b` returned no workflow runs; no CI pass is claimed.
 - Plan: `docs/plans/2026-12-19-caller-path-mark-restoration-increment-688.md`.
+
+
+## Increment 689 — Mixed shared DAG and cycle traversal parity
+- [x] Added bounded `FuzzBinaryObjectNodeMixedSharedDAGCycleParity` to `parser/parser_test.go`.
+- [x] Covered two sibling arrays converging on a shared nested object with a cycle-closing back-edge.
+- [x] Verified finite nested AST expansion, distinct scalar siblings, source positions, reverse independent-root traversal, and caller path-map restoration.
+- [x] Corrected the AST shape assertion to check the full shared-node/back-edge/cycle-closure chain.
+- [x] No production-code changes and no additional test file.
+- [ ] `gofmt`, `go test ./parser`, `go test ./...`, focused fuzzing, race tests, and coverage remain unexecuted; no pass is claimed.
+- [x] Push-workflow lookup for final test commit `380feac158c4ff3e43e6e4c1150899468aaa9f83` returned no workflow runs; no CI pass is claimed.
+- Plan: `docs/plans/2026-12-19-mixed-shared-dag-cycle-parity-increment-689.md`.
