@@ -3571,5 +3571,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Add an EOF with partial line/column coordinates and assert coordinate rejection.
 - [x] Keep both cases in the existing `parser/parser_test.go`; no production code and no new test file.
 - [ ] Execute gofmt, focused Parser tests, full tests, race, fuzz, Vet, and coverage; unavailable through the current GitHub connection, no pass claimed.
-- [ ] CI: new workflow lookup for test commit `0e5497ee993056419f07cf112af989fcd415c38e` returned no run records. Prior Go CI #3063 (`50509516544`) exposes zero jobs; Runner Diagnostic #2677 (`50509516418`) has one queued job without logs/steps. No test evidence.
+- [ ] CI: Go CI #3064 (`50509850652`) is pending with zero jobs; Runner Diagnostic #2678 (`50509850632`) is queued with one queued job but no logs/steps. No test output or pass/fail evidence is available.
 - Test commit: `0e5497ee993056419f07cf112af989fcd415c38e`.
