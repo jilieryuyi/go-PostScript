@@ -7035,3 +7035,11 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Continue implementation from reproducible failures or uncovered statements; keep tests grouped.
 - [ ] Complete all validation gates, including 100.0% Lexer/Parser coverage.
 
+## Increment 1165 — Preserve Fuzz and Vet diagnostics
+- [x] Audited canonical CI and identified missing downloadable logs for Fuzz/Vet failures.
+- [x] Wrapped all three fuzz commands and `go vet` with `tee` while preserving the underlying command exit code via `PIPESTATUS[0]`.
+- [x] Added `lexer-fuzz.log`, `parser-fuzz.log`, `parser-token-fuzz.log`, and `vet.log` to the existing always-uploaded diagnostics artifact.
+- [x] Kept Go version, runner, test/race commands, fuzz targets, and 100.0% coverage gates unchanged.
+- [ ] Confirm the new Actions run starts and inspect its actual logs/artifacts.
+- [ ] Complete runtime test, race, fuzz, vet, and coverage validation when a runner is available.
+
