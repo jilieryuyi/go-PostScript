@@ -5181,3 +5181,5 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [ ] gofmt、定向测试和全量测试未执行/未取得结果，不标记通过。
 - [ ] 新提交 CI / Runner Diagnostic 待检查。
 - 测试提交：`bf17b3f5e298a4e7e56bb3aa1dd0e4fa59d99f99`；断言修订：`46b8cc90993fa02ac02cd54f11c86600a4228a98`。
+
+- CI snapshot for regression commit `46b8cc90993fa02ac02cd54f11c86600a4228a98`: Go CI run `50536608140` is pending and reports no jobs yet; Runner Diagnostic run `50536608102` is queued, with job `155934821105` queued and not started. Previous Go CI run `50536578067` for initial test commit `bf17b3f5e298a4e7e56bb3aa1dd0e4fa59d99f99` was cancelled. No successful or failing test result is available yet.
