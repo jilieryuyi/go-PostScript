@@ -17593,3 +17593,42 @@ func TestInterpreterMixedArrayProcedureExecutionSemantics(t *testing.T) {
 		if err != nil || updated.Value != int64(5817) { t.Fatalf("mutated source array value = %#v, %v; want 5817", updated, err) }
 	})
 }
+
+func TestInterpreterExecutableStringUsesDetachedExecutionSnapshot(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	source := object.StringFromText("mutate-string 5821")
+	registry := NewStandardOperatorRegistry()
+	if err := registry.Register("mutate-string", func(*ExecutionContext) error {
+		return source.PutRange(len("mutate-string "), []byte("5822"))
+	}); err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 4)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	value := object.Object{Kind: object.StringKind, Value: source}
+	exec := object.Object{Kind: object.NameKind, Value: "exec", Executable: true}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{value, exec}}); err != nil {
+		t.Fatalf("execute mutable source string: %v", err)
+	}
+
+	got, err := context.OperandStack.Pop()
+	if err != nil || got.Kind != object.IntegerKind || got.Value != int64(5821) {
+		t.Fatalf("scheduled string snapshot result = %#v, %v; want 5821", got, err)
+	}
+	if context.OperandStack.Len() != 0 {
+		t.Fatalf("operand stack length = %d, want 0", context.OperandStack.Len())
+	}
+	text, err := source.Text()
+	if err != nil || text != "mutate-string 5822" {
+		t.Fatalf("mutated source string = %q, %v; want %q", text, err, "mutate-string 5822")
+	}
+	if interpreter.ExecutionStack.Len() != 0 {
+		t.Fatalf("execution stack length = %d, want 0", interpreter.ExecutionStack.Len())
+	}
+}
