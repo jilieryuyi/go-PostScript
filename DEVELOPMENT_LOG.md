@@ -995,3 +995,13 @@
 - Go CI run 50542294870 remains pending without jobs; Runner Diagnostic 50542294853 remains queued without steps/logs. gofmt, full tests, race, vet and coverage remain unverified.
 
 - Follow-up validation attempt: the pending Go CI and queued diagnostic still target code commit `8c04d8af5ee559a431cdc8b064c87ffb6f9102c5`; later docs-only commits do not trigger the workflow path filters. No jobs/steps or coverage artifacts are available. Retried a local shallow clone of `main`, but DNS resolution for `github.com` failed; therefore no local gofmt/tests/race/vet/coverage command was run.
+
+
+## 2026-12-20 — Increment 1159: Hosted Actions runner backlog investigation
+- Archived a dedicated investigation plan before proceeding.
+- Rechecked Go CI and Runner Diagnostic workflows. Go CI uses ubuntu-24.04; the diagnostic uses ubuntu-slim. The current Go CI run remains pending with no jobs; the diagnostic remains queued without started steps or logs.
+- Inspected recent run history: multiple diagnostic runs remain queued, while paired Go CI runs were cancelled. The scheduling issue spans both runner labels and occurs before workflow steps, so changing only the runner label is not evidence-based.
+- Confirmed the available GitHub actions tools expose no workflow-dispatch operation. Retry tools target failed/cancelled jobs and cannot restart a pending run with zero jobs.
+- Retried a local shallow clone; this environment still cannot resolve github.com. No local Go commands were run.
+- Preserved all CI gates, including 100% Lexer/Parser statement coverage. No empty commit, speculative source change, or validation-gate reduction was introduced.
+- Runtime tests, race, fuzz, vet, formatting and coverage remain unverified until a runner or local source checkout is available.
