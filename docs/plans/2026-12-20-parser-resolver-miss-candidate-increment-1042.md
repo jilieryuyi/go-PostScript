@@ -1,6 +1,7 @@
 # Increment 1042 — Ignore candidate names on Resolver misses
 
 Date: 2026-12-20
+Implementation commit: `8ba2415b639df6489062778a3f831dec3f1ab573` (non-empty Resolver-miss regression)
 Branch: `main`
 
 ## Goal
@@ -17,7 +18,7 @@ Guarantee that `ResolveSystemName(index)` results are consumed only when `found 
 ## Checklist
 - [x] Inspect existing miss, repeated-index, shared-branch, nested-structure, and rollback coverage; avoid duplicating those tests.
 - [x] Archive this plan before implementation.
-- [ ] Add grouped non-empty-candidate/miss regression to existing `parser/parser_test.go`.
-- [ ] Verify ordinary and BOS AST values retain encoded references and candidate names do not leak.
+- [x] Add `TestParserResolverMissIgnoresNonEmptyCandidate` to existing `parser/parser_test.go`, covering ordinary EncodedName plus BOS Type 3 executable/literal and Type 6 names.
+- [x] Assert Resolver call order/count, original encoded indices and literal flags, ordinary source text, token kinds, executable attributes, and absence of rejected candidate-name leakage.
 - [ ] Run gofmt, focused/full tests, race, and vet when a Go runner is available.
 - [ ] Inspect CI jobs/logs and record actual status.
