@@ -2143,3 +2143,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 - Increment 755 CI: Go CI #2581 and Runner Diagnostic #2195 failed without job steps/logs (`steps=null`, `logs_url=null`).
 - Increment 756 CI: Go CI #2582 and Runner Diagnostic #2196 failed without job steps/logs (`steps=null`, `logs_url=null`). CI failures do not block development.
+
+
+### Increment 757 — concurrent Parse single-flight semantics
+- [x] Audit Parser synchronization and existing `sync.Once` behavior.
+- [x] Add concurrent success and failure tests with 64 simultaneous callers.
+- [x] Assert Program pointer/error identity and stable final parser state.
+- [x] Keep tests in `parser/parser_test.go`; no new test file.
+- [ ] Execute gofmt, focused/parser/full tests, race, and vet; runtime verification pending.
+- Plan: `docs/plans/2026-12-19-parser-concurrent-parse-singleflight-increment-757.md`.
