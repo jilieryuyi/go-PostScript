@@ -8458,3 +8458,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Verify the newly triggered Go CI run completes its test, coverage, race, fuzz, and Vet steps; no result is available yet.
 - [ ] Continue Parser preflight performance analysis using a completed CI baseline.
 - Plan: docs/plans/2026-12-19-ci-queue-policy-increment-987.md; implementation commit abca635.
+
+### Increment 987 — CI evidence follow-up
+
+- Go CI #3038 (Run 50504582293, commit 8d144f5): gofmt passed; `go test ./...` failed; Parser coverage artifact contains only `mode: set` (10 bytes), so no Parser statement coverage could be calculated and the 100% gate failed; race detector failed; lexer fuzz, parser-source fuzz, arbitrary-token-stream fuzz, and Vet passed.
+- Downloaded and inspected `parser-coverage-reports`; `lexer.cover` has statement records, but `parser.cover` is empty apart from its mode header. The exact test and race failure diagnostics remain unknown because GitHub's job-log endpoint returned BlobNotFound.
+- A rerun of the failed Go CI #3038 test job was accepted and queued. Go CI #3039 (Run 50504714337) and Runner Diagnostic #2653 (Run 50504714339) are queued.
+- [ ] Exact failing test and race cause; [ ] completed CI run under the new queue policy; [ ] Parser coverage.
