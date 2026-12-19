@@ -406,5 +406,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Add grouped integration coverage for callback panic after operand/dictionary mutation and stack-pointer replacement.
 - [x] Verify contextual panic error, original stack identity restoration, dictionary-entry rollback, execution-stack cleanup, and interpreter reuse.
 - [ ] Run gofmt, `go test ./vm`, and `go test ./...`; not executed through the current GitHub connection.
-- [ ] Record CI outcome.
+- [x] Record CI outcome: Go CI `50425933893` and Runner Diagnostic `50425934090` failed without exposed steps/logs; Go CI log retrieval returned `BlobNotFound`. No test result or root cause can be inferred.
 - Plan archive: `docs/plans/2026-12-19-vm-callback-panic-context-rollback-increment-553.md`.

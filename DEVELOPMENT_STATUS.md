@@ -301,5 +301,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Added a grouped regression test for a registered callback that mutates operand/dictionary state, replaces context stack pointers, and panics.
 - [x] Verified contextual error conversion, stack-pointer restoration, dictionary-entry rollback, preservation of completed operand effects, execution-stack cleanup, and interpreter reuse.
 - [ ] Local gofmt and Go tests not executed; no pass claimed.
-- [ ] CI outcome pending.
+- [x] CI failure recorded: runs `50425933893` and `50425934090` failed with no job steps/log URLs; Go CI logs returned `BlobNotFound`. No test pass/fail conclusion is available.
 - Plan: `docs/plans/2026-12-19-vm-callback-panic-context-rollback-increment-553.md`.
