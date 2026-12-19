@@ -25438,3 +25438,145 @@ func FuzzParserMultipleZeroLengthBOSViewsBridgeTransitiveChain(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserSameStartBOSViewsPreserveEmptyHeadersAndAliases verifies that
+// same-start object-table views with different capacities, including empty
+// views, retain their headers and shared backing regardless of root order.
+func FuzzParserSameStartBOSViewsPreserveEmptyHeadersAndAliases(f *testing.F) {
+	for i := byte(0); i < 24; i++ {
+		f.Add([]byte{i, i + 1})
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 32 {
+			input = input[:32]
+		}
+		byteAt := func(i int) byte {
+			if len(input) == 0 {
+				return 0
+			}
+			return input[i%len(input)]
+		}
+
+		backing := make([]lexer.BinaryObject, 4)
+		root := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[0:1:4]}
+		wideEmpty := &lexer.BinaryObjectSequence{TopLevelCount: 0, Objects: backing[1:1:4]}
+		narrowEmpty := &lexer.BinaryObjectSequence{TopLevelCount: 0, Objects: backing[1:1:3]}
+		populated := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[1:2:4]}
+		backing[0] = lexer.BinaryObject{Type: 1, Value: wideEmpty}
+		backing[1] = lexer.BinaryObject{Type: 1, Value: narrowEmpty}
+		backing[2] = lexer.BinaryObject{Type: 1, Value: populated}
+		backing[3] = lexer.BinaryObject{Type: 1, Value: root}
+		payload := []byte{byteAt(0), byteAt(1), byteAt(2)}
+		backing[2].Value = payload
+
+		roots := []lexer.Token{
+			{Kind: lexer.Null, Value: root},
+			{Kind: lexer.Boolean, Value: wideEmpty},
+			{Kind: lexer.Integer, Value: narrowEmpty},
+			{Kind: lexer.Real, Value: populated},
+		}
+		permutations := [24][4]int{
+			{0, 1, 2, 3}, {0, 1, 3, 2}, {0, 2, 1, 3}, {0, 2, 3, 1},
+			{0, 3, 1, 2}, {0, 3, 2, 1}, {1, 0, 2, 3}, {1, 0, 3, 2},
+			{1, 2, 0, 3}, {1, 2, 3, 0}, {1, 3, 0, 2}, {1, 3, 2, 0},
+			{2, 0, 1, 3}, {2, 0, 3, 1}, {2, 1, 0, 3}, {2, 1, 3, 0},
+			{2, 3, 0, 1}, {2, 3, 1, 0}, {3, 0, 1, 2}, {3, 0, 2, 1},
+			{3, 1, 0, 2}, {3, 1, 2, 0}, {3, 2, 0, 1}, {3, 2, 1, 0},
+		}
+		order := permutations[int(byteAt(3))%len(permutations)]
+		tokens := make([]lexer.Token, len(roots))
+		for i, rootIndex := range order {
+			tokens[i] = roots[rootIndex]
+		}
+
+		type snapshot struct {
+			root, wideEmpty, narrowEmpty, populated *lexer.BinaryObjectSequence
+		}
+		verify := func(label string, p *Parser) snapshot {
+			t.Helper()
+			var got snapshot
+			for _, token := range p.tokens {
+				switch token.Kind {
+				case lexer.Null:
+					got.root, _ = token.Value.(*lexer.BinaryObjectSequence)
+				case lexer.Boolean:
+					got.wideEmpty, _ = token.Value.(*lexer.BinaryObjectSequence)
+				case lexer.Integer:
+					got.narrowEmpty, _ = token.Value.(*lexer.BinaryObjectSequence)
+				case lexer.Real:
+					got.populated, _ = token.Value.(*lexer.BinaryObjectSequence)
+				}
+			}
+			if got.root == nil || got.wideEmpty == nil || got.narrowEmpty == nil || got.populated == nil {
+				t.Fatalf("%s: missing cloned BOS root", label)
+			}
+			if got.root == root || got.wideEmpty == wideEmpty ||
+				got.narrowEmpty == narrowEmpty || got.populated == populated {
+				t.Fatalf("%s: cloned BOS root aliases caller-owned sequence", label)
+			}
+			if len(got.root.Objects) != 1 || cap(got.root.Objects) != 4 ||
+				len(got.wideEmpty.Objects) != 0 || cap(got.wideEmpty.Objects) != 3 ||
+				len(got.narrowEmpty.Objects) != 0 || cap(got.narrowEmpty.Objects) != 2 ||
+				len(got.populated.Objects) != 1 || cap(got.populated.Objects) != 3 {
+				t.Fatalf("%s: view headers root=%d/%d wide=%d/%d narrow=%d/%d populated=%d/%d",
+					label,
+					len(got.root.Objects), cap(got.root.Objects),
+					len(got.wideEmpty.Objects), cap(got.wideEmpty.Objects),
+					len(got.narrowEmpty.Objects), cap(got.narrowEmpty.Objects),
+					len(got.populated.Objects), cap(got.populated.Objects))
+			}
+
+			fullRoot := got.root.Objects[:cap(got.root.Objects)]
+			fullWide := got.wideEmpty.Objects[:cap(got.wideEmpty.Objects)]
+			fullNarrow := got.narrowEmpty.Objects[:cap(got.narrowEmpty.Objects)]
+			fullPopulated := got.populated.Objects[:cap(got.populated.Objects)]
+			if &fullRoot[1] != &fullWide[0] ||
+				&fullWide[0] != &fullNarrow[0] ||
+				&fullNarrow[0] != &fullPopulated[0] ||
+				&fullWide[2] != &fullPopulated[2] {
+				t.Fatalf("%s: same-start views lost shared backing slots", label)
+			}
+			if fullRoot[0].Value != got.wideEmpty ||
+				fullWide[0].Value != got.narrowEmpty ||
+				fullNarrow[1].Value != got.populated ||
+				fullPopulated[2].Value != got.root {
+				t.Fatalf("%s: shared BOS cycle topology was not preserved", label)
+			}
+			gotPayload, ok := fullWide[1].Value.([]byte)
+			if !ok || len(gotPayload) != len(payload) {
+				t.Fatalf("%s: capacity-tail payload = %#v", label, fullWide[1].Value)
+			}
+			for i := range payload {
+				if gotPayload[i] != payload[i] {
+					t.Fatalf("%s: payload byte %d = %d, want %d", label, i, gotPayload[i], payload[i])
+				}
+			}
+			if &gotPayload[0] == &payload[0] {
+				t.Fatalf("%s: nested byte payload still aliases caller storage", label)
+			}
+			return got
+		}
+
+		first := verify("first Parser", New(tokens))
+		second := verify("second Parser", New(tokens))
+		if first.root == second.root || first.wideEmpty == second.wideEmpty ||
+			first.narrowEmpty == second.narrowEmpty || first.populated == second.populated ||
+			&first.wideEmpty.Objects[:cap(first.wideEmpty.Objects)][0] ==
+				&second.wideEmpty.Objects[:cap(second.wideEmpty.Objects)][0] {
+			t.Fatal("independent Parser snapshots share cloned BOS graph storage")
+		}
+
+		firstWide := first.wideEmpty.Objects[:cap(first.wideEmpty.Objects)]
+		firstNarrow := first.narrowEmpty.Objects[:cap(first.narrowEmpty.Objects)]
+		firstPopulated := first.populated.Objects[:cap(first.populated.Objects)]
+		secondWide := second.wideEmpty.Objects[:cap(second.wideEmpty.Objects)]
+		firstWide[1].Type = 91
+		if firstNarrow[1].Type != 91 || firstPopulated[0].Type != 91 {
+			t.Fatal("mutation through same-start wide view was not visible through sibling views")
+		}
+		if secondWide[1].Type == 91 || backing[1].Type == 91 {
+			t.Fatal("same-start view mutation leaked to another Parser or caller storage")
+		}
+	})
+}
