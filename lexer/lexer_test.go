@@ -8182,3 +8182,77 @@ func TestLexBinaryObjectSequenceSharedCharacterDataRanges(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLexBinaryObjectSequenceExtendedHeaderAcrossEncodings(t *testing.T) {
+	for _, encoding := range []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"big-endian", 128, false},
+		{"little-endian", 129, true},
+		{"big-endian-native-real", 130, false},
+		{"little-endian-native-real", 131, true},
+	} {
+		t.Run(encoding.name, func(t *testing.T) {
+			t.Run("valid extended header", func(t *testing.T) {
+				header := make([]byte, 8)
+				header[0] = encoding.tokenType
+				if encoding.little {
+					binary.LittleEndian.PutUint16(header[2:4], 1)
+					binary.LittleEndian.PutUint32(header[4:8], 16)
+				} else {
+					binary.BigEndian.PutUint16(header[2:4], 1)
+					binary.BigEndian.PutUint32(header[4:8], 16)
+				}
+				source := append(header, bosObject(1, 0, 77, encoding.little)...)
+				source = append(source, 'x')
+
+				tokens, err := New(source).All()
+				if err != nil {
+					t.Fatalf("decode extended BOS header: %v", err)
+				}
+				if len(tokens) != 3 || tokens[0].Kind != BinaryObjectSequence ||
+					tokens[1].Kind != Name || tokens[1].Value != "x" {
+					t.Fatalf("tokens = %#v, want BOS, name x, EOF", tokens)
+				}
+				seq, ok := tokens[0].Value.(*BinaryObjectSequence)
+				if !ok || seq.TopLevelCount != 1 || seq.TotalSize != 16 ||
+					len(seq.Objects) != 1 || seq.Objects[0].Value != int64(77) {
+					t.Fatalf("extended sequence = %#v", tokens[0].Value)
+				}
+			})
+
+			t.Run("reject zero extended count", func(t *testing.T) {
+				header := make([]byte, 8)
+				header[0] = encoding.tokenType
+				if encoding.little {
+					binary.LittleEndian.PutUint32(header[4:8], 8)
+				} else {
+					binary.BigEndian.PutUint32(header[4:8], 8)
+				}
+				_, err := New(header).Next()
+				if err == nil || !strings.Contains(err.Error(), "top-level object count must be non-zero") {
+					t.Fatalf("Next error = %v, want zero extended count error", err)
+				}
+			})
+
+			t.Run("reject total size smaller than header", func(t *testing.T) {
+				header := make([]byte, 8)
+				header[0] = encoding.tokenType
+				if encoding.little {
+					binary.LittleEndian.PutUint16(header[2:4], 1)
+					binary.LittleEndian.PutUint32(header[4:8], 7)
+				} else {
+					binary.BigEndian.PutUint16(header[2:4], 1)
+					binary.BigEndian.PutUint32(header[4:8], 7)
+				}
+				_, err := New(header).Next()
+				if err == nil || !strings.Contains(err.Error(), "sequence length is smaller than its header") {
+					t.Fatalf("Next error = %v, want undersized extended header error", err)
+				}
+			})
+		})
+	}
+}
