@@ -12685,21 +12685,29 @@ func FuzzBOSOpaquePayloadLineEndingContinuity(f *testing.F) {
 
 
 func TestLexerInternalInvariantEdges(t *testing.T) {
-	t.Run("hex decode valid payload", func(t *testing.T) {
-		got, err := decodeHexString([]byte("aF10"))
+	t.Run("hex scanner decodes valid payload", func(t *testing.T) {
+		tok, err := New([]byte("<aF10>")).Next()
 		if err != nil {
-			t.Fatalf("decodeHexString() error = %v", err)
+			t.Fatalf("Next() error = %v", err)
 		}
-		if !bytes.Equal(got, []byte{0xaf, 0x10}) {
-			t.Fatalf("decodeHexString() = %x, want af10", got)
+		if tok.Kind != String || !bytes.Equal([]byte(tok.Value.(string)), []byte{0xaf, 0x10}) {
+			t.Fatalf("hex string token = %#v, want bytes af10", tok)
 		}
 	})
 
-	t.Run("hex decode rejects malformed payload", func(t *testing.T) {
-		for _, input := range [][]byte{[]byte("abc"), []byte("g0")} {
-			if _, err := decodeHexString(input); err == nil {
-				t.Errorf("decodeHexString(%q) error = nil, want error", input)
-			}
+	t.Run("hex scanner pads odd digit count", func(t *testing.T) {
+		tok, err := New([]byte("<abc>")).Next()
+		if err != nil {
+			t.Fatalf("Next() error = %v", err)
+		}
+		if tok.Kind != String || !bytes.Equal([]byte(tok.Value.(string)), []byte{0xab, 0xc0}) {
+			t.Fatalf("odd-length hex token = %#v, want bytes abc0", tok)
+		}
+	})
+
+	t.Run("hex scanner rejects invalid digit", func(t *testing.T) {
+		if _, err := New([]byte("<g0>")).Next(); err == nil {
+			t.Fatal("Next() error = nil, want invalid hexadecimal string error")
 		}
 	})
 
