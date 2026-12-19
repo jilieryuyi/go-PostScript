@@ -6605,3 +6605,14 @@
 - 测试集中在 `parser/parser_test.go`，无生产代码修改、无新增测试文件。
 - 计划：`docs/plans/2026-12-19-nested-dictionary-diagnostics-increment-724.md`。
 - gofmt、focused test、Go tests、race、vet 尚未执行，不声明通过。
+
+
+## 2026-12-19 — Increment 725: deep Dictionary nesting and recovery
+
+- 新增深层交错结构测试：Dictionary → Array → Procedure → Dictionary，并覆盖第二条嵌套 Dictionary/Array 分支。
+- 验证 AST 操作数顺序、节点类型，以及嵌套对象后续顶层对象继续解析。
+- 在深层 Dictionary 内注入不匹配闭合符，混合 CRLF/LF 下精确核对错误位置。
+- 验证失败后回滚到非零外层 Dictionary 入口、Depth 恢复，并由调用方显式跳过损坏区间后继续解析。
+- 测试集中在 `parser/parser_test.go`，无生产代码修改、无新增测试文件。
+- 计划：`docs/plans/2026-12-19-deep-dictionary-nesting-recovery-increment-725.md`。
+- gofmt、focused test、Go tests、race、vet 尚未执行，不声明通过。
