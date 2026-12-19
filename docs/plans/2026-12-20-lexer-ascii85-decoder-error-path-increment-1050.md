@@ -12,7 +12,7 @@ Resolve the remaining ASCII85 scanner statement-coverage gap without weakening v
 
 - [x] Archive this plan before implementation.
 - [x] Confirm historical CI coverage: `scanASCII85` 94.7%, `validateASCII85` 95.7%; Lexer total 99.7%. This profile predates the partial-tuple overflow regression.
-- [x] Extract standard-library decoding and error propagation into decodeASCII85; scanASCII85 retains validation and converts helper errors into the original positioned LexError.
+- [x] Move decoding and positioned LexError conversion into the independently testable decodeASCII85Token method; scanASCII85 retains validation and delegates without a dead defensive branch.
 - [ ] Add focused helper tests for successful decode, malformed input error propagation, and empty input; keep tests in `lexer/lexer_test.go`.
 - [ ] Preserve scanner-level validation before helper invocation and preserve the original `LexError` position/message contract.
 - [ ] Inspect Go CI #3138 (50519453924) and subsequent runs. At last check #3138's test job remained queued; commits after the Increment 1049 test are not yet associated with visible workflow runs.
