@@ -953,8 +953,8 @@ func binaryObjectNodeWithResolver(seq *lexer.BinaryObjectSequence, index int, pa
 	return Node{Kind: AtomNode, Token: token, Executable: executable}, nil
 }
 
-// validateStructuralTokenPayload enforces the nil payload representation emitted
-// by the lexer for EOF and composite delimiters.
+// validateTokenSourceSpan rejects negative byte offsets and reversed source spans.
+// Zero-valued synthetic positions remain valid for externally constructed tokens.
 func validateTokenSourceSpan(tok lexer.Token) error {
 	if tok.Start.Offset < 0 || tok.End.Offset < 0 || tok.End.Offset < tok.Start.Offset {
 		return fmt.Errorf("invalid token source span: start offset %d, end offset %d", tok.Start.Offset, tok.End.Offset)
@@ -962,6 +962,8 @@ func validateTokenSourceSpan(tok lexer.Token) error {
 	return nil
 }
 
+// validateStructuralTokenPayload enforces the nil payload representation emitted
+// by the lexer for EOF and composite delimiters.
 func validateStructuralTokenPayload(tok lexer.Token) error {
 	switch tok.Kind {
 	case lexer.EOF, lexer.ArrayStart, lexer.ArrayEnd,
