@@ -5783,7 +5783,8 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Archive `docs/plans/2026-12-20-vm-round-tie-semantics-increment-1230.md` before source modification.
 - [x] Implement ties toward the greater integer for real operands (`-6.5 round` → `-6.0`) using `math.Modf` to preserve adjacent-float correctness.
 - [x] Add grouped tests for positive/negative ties, adjacent floats around ±0.5, negative half values, large magnitude, and integer-type preservation.
-- [ ] Verify Go CI #3335: gofmt, full tests, exact Lexer/Parser 100.0% coverage, race, fuzz, and vet.
+- [x] Fix gofmt violations in the new consolidated tests (34 inline conditionals) in commit `61e696f7cefe4db296aedb2dcd461cc6a50da0d2`.
+- [ ] Verify Go CI #3338: gofmt, full tests, exact Lexer/Parser 100.0% coverage, race, fuzz, and vet.
 - Status: implementation committed; CI queued.
 
 
