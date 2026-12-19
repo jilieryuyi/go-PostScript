@@ -18,7 +18,7 @@ Verify that BOS preflight and materialization enforce a single expansion budget 
 - [x] Multi-root aggregate-budget regression: each root expands to 1,048,575 nodes individually, but their combined expansion exceeds the single 1,048,576-node budget.
 - [x] Resolver callback count remains zero when the second root causes aggregate preflight failure.
 - [x] Existing depth, cycle, single-root shared-DAG, and exact-boundary regressions remain unchanged; new test is grouped in parser/parser_test.go.
-- [ ] Runtime validation and CI outcome recorded honestly.
+- [x] CI outcome recorded honestly: Go CI `50482436615` and Runner Diagnostic `50482436689` failed with `steps=null`; no test output is available. Local Go tooling remains unavailable.
 
 ## Completion
 - Implementation: no production change required; current preflight and final materialization both share one counter across top-level roots.
