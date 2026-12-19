@@ -36328,3 +36328,78 @@ func TestCompositeEntryGuardsPreserveNonZeroCallerState(t *testing.T) {
 		})
 	}
 }
+
+
+func TestParseLaterMalformedPayloadPreventsEarlierResolverSideEffects(t *testing.T) {
+	position := lexer.Position{Offset: 0, Line: 1, Column: 1}
+	tests := []struct {
+		name        string
+		later       lexer.Token
+		wantMessage string
+	}{
+		{
+			name:        "integer payload",
+			later:       lexer.Token{Kind: lexer.Integer, Value: "not an integer", Start: position, End: position},
+			wantMessage: "invalid integer token payload: string",
+		},
+		{
+			name:        "structural delimiter payload",
+			later:       lexer.Token{Kind: lexer.ArrayStart, Value: true, Start: position, End: position},
+			wantMessage: "invalid [ token payload: bool",
+		},
+		{
+			name:        "homogeneous number array payload",
+			later:       lexer.Token{Kind: lexer.HomogeneousNumberArray, Value: []any{int64(1), "not a number"}, Start: position, End: position},
+			wantMessage: "invalid homogeneous number array element",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			resolverCalls := 0
+			resolver := lexer.SystemNameResolverFunc(func(uint32) (string, bool) {
+				resolverCalls++
+				return "resolved", true
+			})
+			p := NewWithSystemNameResolver([]lexer.Token{
+				{
+					Kind:  lexer.EncodedName,
+					Value: lexer.EncodedSystemName{Index: 9058},
+					Start: position,
+					End:   position,
+				},
+				tt.later,
+				{Kind: lexer.EOF, Start: position, End: position},
+			}, resolver)
+
+			program, err := p.Parse()
+			if program != nil {
+				t.Fatalf("Parse() Program = %#v, want nil", program)
+			}
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok {
+				t.Fatalf("Parse() error = %T (%v), want *SyntaxError", err, err)
+			}
+			if syntaxErr.Message != tt.wantMessage {
+				t.Errorf("SyntaxError message = %q, want %q", syntaxErr.Message, tt.wantMessage)
+			}
+			if syntaxErr.Position != position {
+				t.Errorf("SyntaxError position = %+v, want %+v", syntaxErr.Position, position)
+			}
+			if resolverCalls != 0 {
+				t.Errorf("Resolver calls = %d, want 0 before full token-payload preflight", resolverCalls)
+			}
+			if p.pos != 0 || p.depth != 0 {
+				t.Errorf("Parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
+			}
+
+			cachedProgram, cachedErr := p.Parse()
+			if cachedProgram != nil || cachedErr != err {
+				t.Errorf("cached Parse() = (%#v, %v), want nil and original error %p", cachedProgram, cachedErr, err)
+			}
+			if resolverCalls != 0 || p.pos != 0 || p.depth != 0 {
+				t.Errorf("cached failure changed state/callbacks: calls=%d pos=%d depth=%d", resolverCalls, p.pos, p.depth)
+			}
+		})
+	}
+}
