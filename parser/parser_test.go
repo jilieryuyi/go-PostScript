@@ -12145,8 +12145,8 @@ func TestNewWithMaxDepthNonPositiveUsesDefaultBoundary(t *testing.T) {
 	if program != nil {
 		t.Fatalf("Parse() returned a program beyond default depth: %#v", program)
 	}
-	var syntaxErr *SyntaxError
-	if !errors.As(err, &syntaxErr) || syntaxErr.Message != "composite nesting depth exceeded" {
+	syntaxErr, ok := err.(*SyntaxError)
+	if !ok || syntaxErr.Message != "composite nesting depth exceeded" {
 		t.Fatalf("Parse() error = %#v, want default-depth SyntaxError", err)
 	}
 }
