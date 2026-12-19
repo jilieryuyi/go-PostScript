@@ -33438,7 +33438,11 @@ func TestParserCoverageEdgeCases(t *testing.T) {
 		}
 		var p *Parser
 		resolver := lexer.SystemNameResolverFunc(func(uint32) (string, bool) {
-			p.maxDepth = 2
+			// Preflight has already validated this record. Corrupt the private
+			// snapshot from the callback to exercise materialization error
+			// propagation without weakening the preflight checks.
+			cloned := p.tokens[0].Value.(*lexer.BinaryObjectSequenceData)
+			cloned.Objects[2] = lexer.BinaryObject{Type: 255}
 			return "resolved", true
 		})
 		p = NewWithSystemNameResolver([]lexer.Token{
