@@ -7905,3 +7905,8 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Auxiliary diagnostics remain manual-only; canonical Go CI remains automatic. No-op pushes were avoided.
 - Neither local tests nor current-main CI validation could be performed in this environment. Coverage must be confirmed from a completed run artifact.
 
+## Increment 1170 — CI allocation verification
+- Confirmed current Parser source/test contain the nil receiver branch coverage test and test files remain consolidated by module.
+- Confirmed no jobs/artifacts exist for current-main Go CI; did not report unexecuted tests as passing.
+- Further parser/lexer code edits are deferred until CI evidence identifies a concrete gap or failure.
+
