@@ -1976,3 +1976,9 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - Review correction: the valid-stream generator's `lexer.String` atom now uses the required string payload type (commit `6ddde23`); malformed-stream fuzz intentionally retains invalid payload cases.
 
 - CI follow-up: Increment 753 Go CI #2578 and Runner Diagnostic #2192 failed; Increment 754 Go CI #2579 and Runner Diagnostic #2193 failed. All jobs returned `steps=null` and `logs_url=null`. The follow-up correction commit `6ddde23` had no workflow runs returned at check time. CI root cause remains unavailable and does not block development.
+
+
+## Next planned work — Increment 755
+- [x] Archived plan at `docs/plans/2026-12-19-parser-atomic-payload-fuzz-increment-755.md`.
+- [ ] Add bounded fuzz coverage for all supported atomic token kinds and valid/invalid payload type combinations.
+- [ ] Verify cursor rollback and cached Parse outcome for invalid payloads; runtime verification pending.
