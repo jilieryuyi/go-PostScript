@@ -5968,3 +5968,16 @@
 - Test commit: `c2fc444bb73ca28bf5c7f71e4aa7a027a6cc3ced`.
 
 - GitHub Actions for test commit `c2fc444bb73ca28bf5c7f71e4aa7a027a6cc3ced`: Go CI (run 2464) and Runner Diagnostic (run 2078) both failed; job-log retrieval returned 404, so the cause is unconfirmed. No CI pass is claimed.
+
+
+## 2026-12-19 — Resolver-aware BOS end-to-end parity fuzzing increment 663
+- [x] Added `FuzzParseSourceWithSystemNameResolverParity` to `parser/parser_test.go`.
+- [x] Generated bounded BOS streams from fuzz input, with up to 24 records per stream.
+- [x] Mixed Type 3 executable/literal names and Type 6 immediately evaluated names.
+- [x] Used deterministic resolver success and failure outcomes, including unsigned 32-bit indices.
+- [x] Compared resolver call sequence, lexical/parser errors, and successful AST equality between `ParseSourceWithSystemNameResolver` and explicit resolver-aware Lexer → Parser calls.
+- [x] Validated resolved name values, token kinds, and executable flags.
+- [x] No production changes and no additional test files.
+- [ ] Local gofmt, `go test ./parser`, `go test ./...`, active fuzzing, and coverage have not been executed; no pass or coverage result is claimed.
+- Plan: `docs/plans/2026-12-19-resolver-bos-parity-fuzz-increment-663.md`.
+- Test commit: `595d07a1329ba63665a152be8ad2b980c16796fc`.
