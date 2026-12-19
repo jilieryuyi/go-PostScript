@@ -12,3 +12,5 @@
 - [ ] Check formatting, focused Parser test, and full suite only when a runner executes; do not claim unavailable checks.
 - **Test organization:** append to `parser/parser_test.go` beside transitive nested BOS capacity-tail tests.
 - **Production scope:** no production changes unless a regression demonstrates a defect.
+
+- CI snapshot for test-fix commit `881db0b54011fc7486dffcd50a848f596c32424e`: Go CI run `50537247187` is pending with no jobs reported; Runner Diagnostic run `50537246966` is queued with job `155936810363` queued and not started. The earlier Go CI run `50537217426` for the initial test commit was cancelled. No Go test execution result is available; formatting and tests are not marked passed.
