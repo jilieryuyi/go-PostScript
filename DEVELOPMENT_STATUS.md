@@ -5007,3 +5007,15 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] 无生产代码修改；测试提交 `fb569125b3659d829d4f33f70ac83eb2b131c990`。
 - [ ] 执行 gofmt、`go test ./parser`、`go test ./...`；暂无执行结果，不宣称通过。
 - [ ] 检查本批 Go CI / Runner Diagnostic jobs 和日志。
+
+
+## Increment 1123 — 零长度、正容量、重叠 BOS 对象表视图的循环快照
+- **状态：回归测试已提交；CI/执行验证待完成**
+- [x] 先归档计划：`docs/plans/2026-12-20-parser-zero-length-overlapping-bos-tables-increment-1123.md`。
+- [x] 在现有 `parser/parser_test.go` 增加 `TestNewPreservesZeroLengthOverlappingBOSTablesInsideCycles`，没有新增测试文件。
+- [x] 两个 BOS 的 `Objects` 均为 len=0、cap>0，来自同一 backing 的不同偏移且容量范围重叠。
+- [x] 容量尾部包含 BOS 循环引用；验证两种 Token 根顺序下引用均指向正确的克隆对象。
+- [x] 验证 len/cap、共享对象地址、快照与调用方 backing 隔离、独立 Parser 隔离。
+- [x] 无生产代码修改；测试提交 `cfc724f5f4d5acfc5952a0dcc78f4735c55063be`。
+- [ ] 执行 gofmt、`go test ./parser`、`go test ./...`；暂无执行结果，不宣称通过。
+- [ ] 检查本批 Go CI / Runner Diagnostic jobs 和日志。
