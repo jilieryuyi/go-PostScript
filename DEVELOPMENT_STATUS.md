@@ -3845,3 +3845,14 @@ CI for test commit `5ec66ba5710c781af49ed8bcaf26445eeb6477ec`: Go CI #3089 (`505
 CI for test commit `f51f6596884b0f02f5a4f05c5b091fe242e3e23c`: Go CI #3090 (`50513231058`) is pending; Runner Diagnostic #2704 (`50513230849`) is queued. Combined status has no entries. Previous Go CI #3089 had zero jobs. No executable test output is available; no pass is claimed.
 - Plan: `docs/plans/2026-12-20-parser-retry-recovery-increment-1024.md`.
 - Test commit: `f51f6596884b0f02f5a4f05c5b091fe242e3e23c`.
+
+
+## Increment 1025 — Retry diagnostics after non-zero rollback
+- [x] Added retry assertions to the existing caller-directed recovery matrix for all three outer composite kinds.
+- [x] Verify offending closer absolute source position remains stable while cursor rolls back to the outer opener after a valid prefix.
+- [x] Verify zero partial node, unchanged cursor/depth/current opener on retry, then preserve explicit skip and subsequent valid Array recovery.
+- [x] No new test file or production change.
+- [ ] gofmt and executable tests remain unexecuted; no pass is claimed.
+- [ ] Initial CI lookup for `c758bba6be7e21838246919c74c89f0d5b0ab8f6` returned no workflow runs; combined status empty.
+- Plan: `docs/plans/2026-12-20-parser-nonzero-rollback-retry-increment-1025.md`.
+- Test commit: `c758bba6be7e21838246919c74c89f0d5b0ab8f6`.
