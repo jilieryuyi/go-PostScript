@@ -10306,3 +10306,120 @@ func TestLexerLineEndingPositionInvariants(t *testing.T) {
 	})
 }
 
+func TestLexBinaryTokenTruncationAndStreamContinuity(t *testing.T) {
+	bosPayload := bosObject(1, 0, 7, false)
+	binaryFixtures := []struct {
+		name   string
+		source []byte
+		kind   Kind
+	}{
+		{name: "bos-big-endian", source: bosNormal(128, 1, bosPayload, false), kind: BinaryObjectSequence},
+		{name: "bos-little-endian", source: bosNormal(129, 1, bosObject(1, 0, 7, true), true), kind: BinaryObjectSequence},
+		{name: "bos-native-real-big-endian", source: bosNormal(130, 1, bosPayload, false), kind: BinaryObjectSequence},
+		{name: "bos-native-real-little-endian", source: bosNormal(131, 1, bosObject(1, 0, 7, true), true), kind: BinaryObjectSequence},
+		{name: "int32-big-endian", source: []byte{132, 0, 0, 0, 7}, kind: Integer},
+		{name: "int32-little-endian", source: []byte{133, 7, 0, 0, 0}, kind: Integer},
+		{name: "int16-big-endian", source: []byte{134, 0, 7}, kind: Integer},
+		{name: "int16-little-endian", source: []byte{135, 7, 0}, kind: Integer},
+		{name: "int8", source: []byte{136, 7}, kind: Integer},
+		{name: "fixed32", source: []byte{137, 0, 0, 0, 0, 7}, kind: Integer},
+		{name: "real32-big-endian", source: []byte{138, 0x3f, 0x80, 0, 0}, kind: Real},
+		{name: "real32-little-endian", source: []byte{139, 0, 0, 0x80, 0x3f}, kind: Real},
+		{name: "real32-native", source: append([]byte{140}, nativeFloat32Bytes(1)...), kind: Real},
+		{name: "boolean", source: []byte{141, 1}, kind: Boolean},
+		{name: "short-string", source: []byte{142, 1, 'x'}, kind: String},
+		{name: "long-string-big-endian", source: []byte{143, 0, 1, 'x'}, kind: String},
+		{name: "long-string-little-endian", source: []byte{144, 1, 0, 'x'}, kind: String},
+		{name: "system-name-literal", source: []byte{145, 1}, kind: EncodedName},
+		{name: "system-name-executable", source: []byte{146, 1}, kind: EncodedName},
+		{name: "homogeneous-number-array", source: []byte{149, 0, 0, 1, 0, 0, 0, 7}, kind: HomogeneousNumberArray},
+	}
+
+	for _, fixture := range binaryFixtures {
+		t.Run(fixture.name, func(t *testing.T) {
+			t.Run("every non-empty truncation reports the same first error", func(t *testing.T) {
+				for end := 1; end < len(fixture.source); end++ {
+					truncated := append([]byte(nil), fixture.source[:end]...)
+					_, allErr := New(truncated).All()
+					l := New(truncated)
+					_, nextErr := l.Next()
+					if allErr == nil || nextErr == nil {
+						t.Fatalf("prefix length %d: All() error = %v, Next() error = %v; both want errors", end, allErr, nextErr)
+					}
+					allLexErr, allOK := allErr.(*LexError)
+					nextLexErr, nextOK := nextErr.(*LexError)
+					if !allOK || !nextOK {
+						t.Fatalf("prefix length %d: error types are %T and %T, want *LexError", end, allErr, nextErr)
+					}
+					if *allLexErr != *nextLexErr {
+						t.Fatalf("prefix length %d: All() error %#v differs from Next() error %#v", end, allLexErr, nextLexErr)
+					}
+					if allLexErr.Position.Offset != 0 {
+						t.Fatalf("prefix length %d: error origin = %#v, want token start offset 0", end, allLexErr.Position)
+					}
+					if l.off < 0 || l.off > len(truncated) {
+						t.Fatalf("prefix length %d: lexer cursor = %d, outside input bounds", end, l.off)
+					}
+				}
+			})
+
+			t.Run("complete token composes with following integer", func(t *testing.T) {
+				source := append(append([]byte(nil), fixture.source...), '4', '2')
+				tokens, err := New(source).All()
+				if err != nil {
+					t.Fatalf("All(): %v", err)
+				}
+				if len(tokens) != 3 {
+					t.Fatalf("token count = %d, want binary token, integer, EOF: %#v", len(tokens), tokens)
+				}
+				if tokens[0].Kind != fixture.kind || tokens[0].Start.Offset != 0 ||
+					tokens[0].End.Offset != len(fixture.source) {
+					t.Fatalf("binary token = %#v, want kind %s and span 0..%d", tokens[0], fixture.kind, len(fixture.source))
+				}
+				if tokens[1].Kind != Integer || tokens[1].Value != int64(42) ||
+					tokens[1].Start.Offset != len(fixture.source) ||
+					tokens[1].End.Offset != len(source) {
+					t.Fatalf("following token = %#v, want integer 42 at %d..%d", tokens[1], len(fixture.source), len(source))
+				}
+				if tokens[2].Kind != EOF || tokens[2].Start.Offset != len(source) {
+					t.Fatalf("EOF token = %#v, want offset %d", tokens[2], len(source))
+				}
+			})
+		})
+	}
+
+	t.Run("unsupported and unassigned introducers are explicit errors", func(t *testing.T) {
+		for typ := byte(147); typ <= 159; typ++ {
+			t.Run(fmt.Sprintf("type-%d", typ), func(t *testing.T) {
+				source := []byte{typ}
+				_, allErr := New(source).All()
+				_, nextErr := New(source).Next()
+				if allErr == nil || nextErr == nil {
+					t.Fatalf("type %d: All() error = %v, Next() error = %v; want errors", typ, allErr, nextErr)
+				}
+				allLexErr, allOK := allErr.(*LexError)
+				nextLexErr, nextOK := nextErr.(*LexError)
+				if !allOK || !nextOK || *allLexErr != *nextLexErr {
+					t.Fatalf("type %d: All() error %#v and Next() error %#v must be equal *LexError values", typ, allErr, nextErr)
+				}
+				if allLexErr.Position.Offset != 0 {
+					t.Fatalf("type %d: error position = %#v, want offset 0", typ, allLexErr.Position)
+				}
+				if typ == 147 || typ == 148 {
+					if !strings.Contains(allLexErr.Message, "unsupported") {
+						t.Fatalf("type %d: message = %q, want unsupported marker", typ, allLexErr.Message)
+					}
+				} else if !strings.Contains(allLexErr.Message, "unassigned") {
+					t.Fatalf("type %d: message = %q, want unassigned marker", typ, allLexErr.Message)
+				}
+			})
+		}
+	})
+}
+
+func nativeFloat32Bytes(value float32) []byte {
+	out := make([]byte, 4)
+	binary.NativeEndian.PutUint32(out, math.Float32bits(value))
+	return out
+}
+
