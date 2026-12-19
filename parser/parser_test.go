@@ -33242,6 +33242,26 @@ func TestParserValidationHelperContracts(t *testing.T) {
 				},
 			},
 			{
+				name: "accept ordered positioned tokens around synthetic token",
+				tokens: []lexer.Token{
+					{Kind: lexer.Integer, Value: int64(1), Start: position0, End: position1},
+					{Kind: lexer.Integer, Value: int64(2)},
+					{Kind: lexer.Integer, Value: int64(3), Start: position1, End: position2},
+					eofAt(position2),
+				},
+			},
+			{
+				name: "synthetic token does not reset previous positioned end",
+				tokens: []lexer.Token{
+					{Kind: lexer.Integer, Value: int64(1), Start: position0, End: position2},
+					{Kind: lexer.Integer, Value: int64(2)},
+					{Kind: lexer.Integer, Value: int64(3), Start: position1, End: position2},
+					eofAt(position2),
+				},
+				wantMessage: "overlapping or out-of-order token source span",
+				wantPosition: position1,
+			},
+			{
 				name: "missing EOF",
 				tokens: []lexer.Token{{Kind: lexer.Integer, Value: int64(1), Start: position0, End: position1}},
 				wantMessage: "token stream is missing EOF", wantPosition: position1,
