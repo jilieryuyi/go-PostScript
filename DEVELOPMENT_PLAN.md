@@ -5618,3 +5618,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Verify latest CI #3319; repair remaining BOS and runtime failures.
 - [ ] Verify Lexer/Parser 100.0% statement coverage, race, fuzz, and vet.
 - Status: source/test changes committed; CI pending.
+
+
+### 2026-12-20 — Increment 1214: BOS fixture and recovery audit
+- [x] Archive `docs/plans/2026-12-20-bos-fixture-recovery-audit-increment-1214.md`.
+- [x] Correct all extended BOS count writes to bytes [2:4], including fuzz header builders.
+- [x] Fix declared-size truncation, truncated-payload recovery, and short extended-header recovery fixtures.
+- [x] Correct homogeneous-array whitespace offsets and BOS follow-up LiteralName expectation.
+- [x] Correct array-reference/string-data boundary fixtures and extended-length error expectation.
+- [x] Keep tests in `lexer/lexer_test.go`; no new files.
+- [ ] Verify latest CI #3322 and continue with remaining failures.
+- Status: test fixture corrections committed; CI pending.
