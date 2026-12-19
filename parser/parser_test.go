@@ -40225,3 +40225,156 @@ func TestNewPreservesMultipleNestedBOSCyclesAcrossTransitiveCapacityTails(t *tes
 		t.Fatalf("trailing token kind = %v, want EOF", p.tokens[5].Kind)
 	}
 }
+
+
+// TestParserResolverMutationOfMutuallyRecursiveNestedBOSCapacityTails
+// verifies resolver callbacks cannot mutate a detached multi-BOS cycle that
+// is reachable only through transitive object-table capacity-tail views.
+func TestParserResolverMutationOfMutuallyRecursiveNestedBOSCapacityTails(t *testing.T) {
+	const resolverIndex uint32 = 1139
+	sharedBytes := []byte("resolver nested BOS cycle")
+	container := make([]any, 3)
+	nestedA := &lexer.BinaryObjectSequenceData{TopLevelCount: 0}
+	nestedB := &lexer.BinaryObjectSequenceData{TopLevelCount: 0}
+	nestedABacking := make([]lexer.BinaryObject, 2)
+	nestedBBacking := make([]lexer.BinaryObject, 2)
+	nestedA.Objects = nestedABacking[:1:2]
+	nestedB.Objects = nestedBBacking[:1:2]
+	nestedA.Objects[:cap(nestedA.Objects)][0] = lexer.BinaryObject{Type: 1, Value: nestedB}
+	nestedB.Objects[:cap(nestedB.Objects)][0] = lexer.BinaryObject{Type: 1, Value: nestedA}
+	nestedA.Objects[:cap(nestedA.Objects)][1] = lexer.BinaryObject{Type: 1, Value: container}
+	nestedB.Objects[:cap(nestedB.Objects)][1] = lexer.BinaryObject{Type: 1, Value: container}
+	container[0], container[1], container[2] = nestedA, nestedB, sharedBytes
+
+	backing := make([]lexer.BinaryObject, 6)
+	backing[0] = lexer.BinaryObject{
+		Type: 3, Length: ^uint16(0), Executable: true,
+		Value: lexer.EncodedSystemName{Index: resolverIndex},
+	}
+	backing[1] = lexer.BinaryObject{Type: 1, Value: int64(7)}
+	backing[2] = lexer.BinaryObject{Type: 1, Value: nestedA}
+	backing[3] = lexer.BinaryObject{Type: 1, Value: int64(8)}
+	backing[4] = lexer.BinaryObject{Type: 1, Value: nestedB}
+	backing[5] = lexer.BinaryObject{Type: 1, Value: int64(9)}
+	first := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[0:1:3]}
+	middle := &lexer.BinaryObjectSequenceData{TopLevelCount: 0, Objects: backing[2:3:5]}
+	last := &lexer.BinaryObjectSequenceData{TopLevelCount: 0, Objects: backing[4:5:6]}
+
+	resolverCalls := 0
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		resolverCalls++
+		if index != resolverIndex {
+			t.Errorf("Resolver index = %d, want %d", index, resolverIndex)
+		}
+		// Corrupt every caller-owned edge after Parser construction. The
+		// already-created snapshot must retain the original mutual cycle.
+		backing[2].Value, backing[4].Value = nil, nil
+		nestedABacking[0].Value, nestedABacking[1].Value = nil, nil
+		nestedBBacking[0].Value, nestedBBacking[1].Value = nil, nil
+		for i := range container {
+			container[i] = nil
+		}
+		sharedBytes[0] = 'X'
+		return "cycle-resolved", true
+	})
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: first},
+		{Kind: lexer.BinaryObjectSequence, Value: middle},
+		{Kind: lexer.BinaryObjectSequence, Value: last},
+		{Kind: lexer.BinaryObjectSequence, Value: nestedA},
+		{Kind: lexer.BinaryObjectSequence, Value: nestedB},
+		{Kind: lexer.EOF},
+	}, resolver)
+
+	firstSnapshot := p.tokens[0].Value.(*lexer.BinaryObjectSequenceData)
+	middleSnapshot := p.tokens[1].Value.(*lexer.BinaryObjectSequenceData)
+	lastSnapshot := p.tokens[2].Value.(*lexer.BinaryObjectSequenceData)
+	nestedASnapshot := p.tokens[3].Value.(*lexer.BinaryObjectSequenceData)
+	nestedBSnapshot := p.tokens[4].Value.(*lexer.BinaryObjectSequenceData)
+	firstFull := firstSnapshot.Objects[:cap(firstSnapshot.Objects)]
+	middleFull := middleSnapshot.Objects[:cap(middleSnapshot.Objects)]
+	lastFull := lastSnapshot.Objects[:cap(lastSnapshot.Objects)]
+	if cap(firstSnapshot.Objects) != 3 || cap(middleSnapshot.Objects) != 3 || cap(lastSnapshot.Objects) != 2 {
+		t.Fatalf("outer table capacities = %d/%d/%d, want 3/3/2",
+			cap(firstSnapshot.Objects), cap(middleSnapshot.Objects), cap(lastSnapshot.Objects))
+	}
+	if &firstFull[2] != &middleFull[0] || &middleFull[2] != &lastFull[0] {
+		t.Fatal("transitive object-table overlap was not retained in snapshot")
+	}
+	if firstFull[2].Value != nestedASnapshot || middleFull[0].Value != nestedASnapshot ||
+		middleFull[2].Value != nestedBSnapshot || lastFull[0].Value != nestedBSnapshot {
+		t.Fatal("nested BOS identities differ across transitive table views and direct roots")
+	}
+	if nestedASnapshot == nestedA || nestedBSnapshot == nestedB || nestedASnapshot == nestedBSnapshot {
+		t.Fatal("nested BOS nodes were not independently detached")
+	}
+	nestedAFull := nestedASnapshot.Objects[:cap(nestedASnapshot.Objects)]
+	nestedBFull := nestedBSnapshot.Objects[:cap(nestedBSnapshot.Objects)]
+	if cap(nestedASnapshot.Objects) != 2 || cap(nestedBSnapshot.Objects) != 2 {
+		t.Fatalf("nested table capacities = %d/%d, want 2/2",
+			cap(nestedASnapshot.Objects), cap(nestedBSnapshot.Objects))
+	}
+	if nestedAFull[0].Value != nestedBSnapshot || nestedBFull[0].Value != nestedASnapshot {
+		t.Fatal("mutually recursive BOS edges were not preserved")
+	}
+	clonedContainer, ok := nestedAFull[1].Value.([]any)
+	if !ok || len(clonedContainer) != 3 ||
+		reflect.ValueOf(nestedBFull[1].Value.([]any)).Pointer() != reflect.ValueOf(clonedContainer).Pointer() {
+		t.Fatal("nested BOS nodes do not share one cloned container")
+	}
+	if clonedContainer[0] != nestedASnapshot || clonedContainer[1] != nestedBSnapshot {
+		t.Fatal("shared container does not point back to both cloned BOS nodes")
+	}
+	clonedBytes, ok := clonedContainer[2].([]byte)
+	if !ok || len(clonedBytes) == 0 || clonedBytes[0] != 'r' {
+		t.Fatalf("shared byte payload = %#v, want detached original bytes", clonedContainer[2])
+	}
+
+	program, err := p.Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	if backing[2].Value != nil || backing[4].Value != nil ||
+		nestedABacking[0].Value != nil || nestedABacking[1].Value != nil ||
+		nestedBBacking[0].Value != nil || nestedBBacking[1].Value != nil {
+		t.Fatal("Resolver did not mutate caller-owned object tables")
+	}
+	for i, value := range container {
+		if value != nil {
+			t.Fatalf("Resolver did not clear caller container[%d]: %#v", i, value)
+		}
+	}
+	if sharedBytes[0] != 'X' {
+		t.Fatal("Resolver did not mutate caller-owned byte payload")
+	}
+	if firstFull[2].Value != nestedASnapshot || middleFull[2].Value != nestedBSnapshot ||
+		nestedAFull[0].Value != nestedBSnapshot || nestedBFull[0].Value != nestedASnapshot {
+		t.Fatal("Resolver mutation leaked into nested BOS snapshot graph")
+	}
+	if clonedBytes[0] != 'r' || clonedContainer[0] != nestedASnapshot ||
+		clonedContainer[1] != nestedBSnapshot {
+		t.Fatal("Resolver mutation leaked into shared container or byte snapshot")
+	}
+	if program == nil || len(program.Nodes) != 5 {
+		t.Fatalf("Program = %#v, want five top-level BOS nodes", program)
+	}
+	if got := program.Nodes[0].Children; len(got) != 1 ||
+		got[0].Token.Kind != lexer.Name || got[0].Token.Value != "cycle-resolved" || !got[0].Executable {
+		t.Fatalf("first BOS children = %#v, want one resolved executable name", got)
+	}
+	for i := 1; i < len(program.Nodes); i++ {
+		if program.Nodes[i].Kind != ArrayNode || len(program.Nodes[i].Children) != 0 {
+			t.Fatalf("empty BOS node %d = %#v, want empty ArrayNode", i, program.Nodes[i])
+		}
+	}
+	if resolverCalls != 1 {
+		t.Fatalf("Resolver calls = %d, want exactly 1", resolverCalls)
+	}
+	cachedProgram, cachedErr := p.Parse()
+	if cachedErr != nil || cachedProgram != program {
+		t.Fatalf("cached Parse() = (%p, %v), want (%p, nil)", cachedProgram, cachedErr, program)
+	}
+	if resolverCalls != 1 {
+		t.Fatalf("Resolver calls after cached Parse = %d, want unchanged 1", resolverCalls)
+	}
+}
