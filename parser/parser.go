@@ -209,28 +209,38 @@ func prepareTokenSliceClones(values []any) ([]anySliceCloneRegion, []byteSliceCl
 		return anyViews[i].pointer < anyViews[j].pointer
 	})
 	var anyRegions []anySliceCloneRegion
-	for _, view := range anyViews {
-		end := view.pointer + uintptr(view.capacity)*elementSize
-		if len(anyRegions) == 0 {
-			anyRegions = append(anyRegions, view)
-			continue
+	for i := 0; i < len(anyViews); {
+		start := anyViews[i].pointer
+		end := start + uintptr(anyViews[i].capacity)*elementSize
+		j := i + 1
+		for j < len(anyViews) && anyViews[j].pointer < end {
+			viewEnd := anyViews[j].pointer + uintptr(anyViews[j].capacity)*elementSize
+			if viewEnd > end {
+				end = viewEnd
+			}
+			j++
 		}
-		last := &anyRegions[len(anyRegions)-1]
-		lastEnd := last.pointer + uintptr(last.capacity)*elementSize
-		if view.pointer >= lastEnd {
-			anyRegions = append(anyRegions, view)
-			continue
+		capacity := int((end - start) / elementSize)
+		source := make([]any, capacity)
+		copiedEnd := start
+		for k := i; k < j; k++ {
+			view := anyViews[k]
+			viewEnd := view.pointer + uintptr(view.capacity)*elementSize
+			if viewEnd <= copiedEnd {
+				continue
+			}
+			dstOffset := int((copiedEnd - start) / elementSize)
+			srcOffset := 0
+			if copiedEnd > view.pointer {
+				srcOffset = int((copiedEnd - view.pointer) / elementSize)
+			}
+			copy(source[dstOffset:], view.source[srcOffset:])
+			copiedEnd = viewEnd
 		}
-		if end > lastEnd {
-			oldCapacity := last.capacity
-			newCapacity := int((end - last.pointer) / elementSize)
-			expanded := make([]any, newCapacity)
-			copy(expanded, last.source)
-			sourceOffset := int((lastEnd - view.pointer) / elementSize)
-			copy(expanded[oldCapacity:], view.source[sourceOffset:])
-			last.source = expanded
-			last.capacity = newCapacity
-		}
+		anyRegions = append(anyRegions, anySliceCloneRegion{
+			pointer: start, capacity: capacity, source: source,
+		})
+		i = j
 	}
 	for i := range anyRegions {
 		anyRegions[i].clone = make([]any, anyRegions[i].capacity)
@@ -240,66 +250,86 @@ func prepareTokenSliceClones(values []any) ([]anySliceCloneRegion, []byteSliceCl
 		return byteViews[i].pointer < byteViews[j].pointer
 	})
 	var byteRegions []byteSliceCloneRegion
-	for _, view := range byteViews {
-		end := view.pointer + uintptr(view.capacity)
-		if len(byteRegions) == 0 {
-			byteRegions = append(byteRegions, view)
-			continue
+	for i := 0; i < len(byteViews); {
+		start := byteViews[i].pointer
+		end := start + uintptr(byteViews[i].capacity)
+		j := i + 1
+		for j < len(byteViews) && byteViews[j].pointer < end {
+			viewEnd := byteViews[j].pointer + uintptr(byteViews[j].capacity)
+			if viewEnd > end {
+				end = viewEnd
+			}
+			j++
 		}
-		last := &byteRegions[len(byteRegions)-1]
-		lastEnd := last.pointer + uintptr(last.capacity)
-		if view.pointer >= lastEnd {
-			byteRegions = append(byteRegions, view)
-			continue
+		capacity := int(end - start)
+		source := make([]byte, capacity)
+		copiedEnd := start
+		for k := i; k < j; k++ {
+			view := byteViews[k]
+			viewEnd := view.pointer + uintptr(view.capacity)
+			if viewEnd <= copiedEnd {
+				continue
+			}
+			dstOffset := int(copiedEnd - start)
+			srcOffset := 0
+			if copiedEnd > view.pointer {
+				srcOffset = int(copiedEnd - view.pointer)
+			}
+			copy(source[dstOffset:], view.source[srcOffset:])
+			copiedEnd = viewEnd
 		}
-		if end > lastEnd {
-			oldCapacity := last.capacity
-			newCapacity := int(end - last.pointer)
-			expanded := make([]byte, newCapacity)
-			copy(expanded, last.source)
-			sourceOffset := int(lastEnd - view.pointer)
-			copy(expanded[oldCapacity:], view.source[sourceOffset:])
-			last.source = expanded
-			last.capacity = newCapacity
-		}
+		byteRegions = append(byteRegions, byteSliceCloneRegion{
+			pointer: start, capacity: capacity, source: source,
+		})
+		i = j
 	}
 	for i := range byteRegions {
 		byteRegions[i].clone = make([]byte, byteRegions[i].capacity)
 		copy(byteRegions[i].clone, byteRegions[i].source)
 	}
 
-	objectSize := reflect.TypeOf(lexer.BinaryObject{}).Size()
 	sort.Slice(objectViews, func(i, j int) bool {
 		return objectViews[i].pointer < objectViews[j].pointer
 	})
 	var objectRegions []binaryObjectSliceCloneRegion
-	for _, view := range objectViews {
-		end := view.pointer + uintptr(view.capacity)*objectSize
-		if len(objectRegions) == 0 {
-			objectRegions = append(objectRegions, view)
-			continue
+	for i := 0; i < len(objectViews); {
+		start := objectViews[i].pointer
+		end := start + uintptr(objectViews[i].capacity)*objectSize
+		j := i + 1
+		for j < len(objectViews) && objectViews[j].pointer < end {
+			viewEnd := objectViews[j].pointer + uintptr(objectViews[j].capacity)*objectSize
+			if viewEnd > end {
+				end = viewEnd
+			}
+			j++
 		}
-		last := &objectRegions[len(objectRegions)-1]
-		lastEnd := last.pointer + uintptr(last.capacity)*objectSize
-		if view.pointer >= lastEnd {
-			objectRegions = append(objectRegions, view)
-			continue
+		capacity := int((end - start) / objectSize)
+		source := make([]lexer.BinaryObject, capacity)
+		copiedEnd := start
+		for k := i; k < j; k++ {
+			view := objectViews[k]
+			viewEnd := view.pointer + uintptr(view.capacity)*objectSize
+			if viewEnd <= copiedEnd {
+				continue
+			}
+			dstOffset := int((copiedEnd - start) / objectSize)
+			srcOffset := 0
+			if copiedEnd > view.pointer {
+				srcOffset = int((copiedEnd - view.pointer) / objectSize)
+			}
+			copy(source[dstOffset:], view.source[srcOffset:])
+			copiedEnd = viewEnd
 		}
-		if end > lastEnd {
-			oldCapacity := last.capacity
-			newCapacity := int((end - last.pointer) / objectSize)
-			expanded := make([]lexer.BinaryObject, newCapacity)
-			copy(expanded, last.source)
-			sourceOffset := int((lastEnd - view.pointer) / objectSize)
-			copy(expanded[oldCapacity:], view.source[sourceOffset:])
-			last.source = expanded
-			last.capacity = newCapacity
-		}
+		objectRegions = append(objectRegions, binaryObjectSliceCloneRegion{
+			pointer: start, capacity: capacity, source: source,
+		})
+		i = j
 	}
 	for i := range objectRegions {
 		objectRegions[i].clone = make([]lexer.BinaryObject, objectRegions[i].capacity)
 		copy(objectRegions[i].clone, objectRegions[i].source)
 	}
+
 	return anyRegions, byteRegions, objectRegions
 }
 
