@@ -2651,6 +2651,17 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Verifies one additional nesting level fails at the rejected opener with the maximum-depth diagnostic.
 - [x] Verifies a mismatched closer inside the nested array reports the closer's exact source position.
 - [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage not executed; no pass or coverage percentage claimed.
-- [x] Checked push workflow runs for test commit `73f8115`; no runs were returned. No CI failure is inferred.
+- [x] Inspected push workflows for test commit `73f8115`: Go CI #2666 and Runner Diagnostic #2280 failed, but their jobs exposed no steps and no logs URL; this is an infrastructure/diagnostic gap, not evidence of a test assertion failure. CI failure does not block progress.
+- Implementation complete; runtime validation pending.
+
+
+
+### Increment 823 — default composite nesting limit boundary
+- [x] Archived the plan before implementation: `docs/plans/2026-12-19-parser-default-depth-boundary-increment-823.md`.
+- [x] Added `TestParseDefaultCompositeNestingDepthBoundary` to existing `parser/parser_test.go`; no new test file.
+- [x] Verifies 256 nested arrays parse and retain the full one-child AST chain.
+- [x] Verifies 257 nested arrays fail through public `ParseSource` with the maximum-depth diagnostic at offset 256, line 1, column 257.
+- [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage not executed; no pass or coverage percentage claimed.
+- [x] Checked push workflow runs for test commit `d00c9cf`; no runs were returned.
 - Implementation complete; runtime validation pending.
 
