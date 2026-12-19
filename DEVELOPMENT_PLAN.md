@@ -3696,6 +3696,6 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Assert Parse returns a non-nil empty Program for each source.
 - [x] Keep all cases in `parser/parser_test.go`; no production change and no new test file.
 - [ ] Execute gofmt, focused/full tests, race, fuzz, Vet, and coverage; no local Go execution output is available through the current GitHub editing connection.
-- [ ] Inspect CI for the resulting commit and record exact run/status evidence.
+- [x] Inspect CI: CI for test commit `e1d2766c233877bce3b6049ceda3c4bdf6915281`: Go CI #3082 (`50512217213`) is pending with zero jobs allocated; Runner Diagnostic #2696 (`50512217182`) is queued with one queued job and no logs/steps. Combined status has no entries. No executable test output is available; no pass is claimed.
 - Plan: `docs/plans/2026-12-20-parser-empty-comment-only-increment-1018.md`.
 - Test commit: `e1d2766c233877bce3b6049ceda3c4bdf6915281`.
