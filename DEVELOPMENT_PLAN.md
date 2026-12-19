@@ -3947,5 +3947,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Add `TestParserResolverMissIgnoresNonEmptyCandidate` in existing `parser/parser_test.go`, covering ordinary EncodedName and BOS Type 3 executable/literal plus Type 6 records; no new test file.
 - [x] Assert callback order/count, encoded payload/index/literal preservation, original ordinary token text, token kinds, executable attributes, and no rejected candidate leakage.
 - [ ] Run gofmt, focused/full tests, race, and vet when a Go runner is available.
-- [ ] Inspect CI jobs/logs and record actual status.
+- [x] Inspect CI for test commit `8ba2415b639df6489062778a3f831dec3f1ab573`: Go CI #3125 (`50517772908`) is pending with zero jobs allocated; Runner Diagnostic #2739 (`50517772840`) has one validation job queued without steps/logs.
 - Plan archive commit: `a2c391fcb8f2e4398824828b0810227689ef8932`.
