@@ -1607,3 +1607,16 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Test commit: `863dc8f00420375aed1951843bafb8b1a6eb3c13`.
 - Follow-up boundary/assertion corrections: `8a801faf23b759188f0796e2e1f4a6314e57aba2`, `40f267cc83ac082e0dc43c83a32c1c8faa7c41f5`.
 - Plan: `docs/plans/2026-12-19-bos-declared-root-tail-isolation-increment-700.md`.
+
+
+### 2026-12-19 — Increment 701: BOS expansion inside each ASCII composite kind
+- [x] Archived the incremental plan before implementation.
+- [x] Added bounded `FuzzParserBOSExpansionInsideASCIIComposite` to existing `parser/parser_test.go`.
+- [x] Crosses Array, Procedure, and Dictionary containers with BOS nested-array expansion.
+- [x] Checks outer composite kind/executable attribute, executable BOS wrapper, nested BOS array executable bit, and literal integer leaf.
+- [x] Checks BOS source spans, following top-level operand, parser cursor, and depth restoration.
+- [x] No production code changes and no additional test file.
+- [ ] gofmt, `go test ./parser`, `go test ./...`, active fuzzing, race, vet, and coverage remain unexecuted; no pass is claimed.
+- CI review returned no workflow run for commit `91fb5fc930c90372797e270e70b13534a6b94225`; no test result inferred.
+- Test commit: `91fb5fc930c90372797e270e70b13534a6b94225`.
+- Plan: `docs/plans/2026-12-19-bos-inside-ascii-composites-increment-701.md`.
