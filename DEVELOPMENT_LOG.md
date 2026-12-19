@@ -120,3 +120,13 @@
 - No production code change.
 - Test commit: `caaf11f73e02143b177ec3181028ef5279899d6b`.
 - gofmt, focused/full tests, race, vet, coverage, and CI execution remain unverified; no pass is claimed.
+
+
+## 2026-12-20 — Increment 1060: ResolverPanicError nil-receiver coverage
+
+- Inspected the Go CI #3155 coverage artifact: Lexer statement coverage was 716/716 (100%); Parser was 673/674 (99.8516%).
+- The only uncovered Parser statement was the nil receiver guard in `(*ResolverPanicError).Error()`.
+- Added `TestResolverPanicErrorNilReceiver` to the existing `parser/parser_test.go`, next to the existing ResolverPanicError formatting tests. It checks the exact message `parser: <nil resolver panic>`.
+- No production change and no new test file.
+- Test commit: `ab79f27ffa1a6ea89b282749f2c369730b264c18`.
+- Formatting, tests, race, fuzz, vet, and updated coverage remain pending CI; no pass is claimed.
