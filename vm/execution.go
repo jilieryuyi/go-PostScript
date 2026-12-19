@@ -81,12 +81,18 @@ func validateExecutionMarker(marker *executionMarker) error {
 func (s *ExecutionStack) pushProcedureScope(marker *executionMarker) error {
 	if s == nil { return fmt.Errorf("vm: nil execution stack") }
 	if err := validateExecutionMarker(marker); err != nil { return err }
-	// Commit the procedure body and its trailing control marker as one
-	// capacity-preflighted batch. The marker is scheduled after the body.
-	pending := make([]object.Object, 0, len(marker.procedure.Children)+1)
-	pending = append(pending, marker.procedure.Children...)
-	pending = append(pending, markerObject(marker))
-	return pushExecutionObjects(s, pending)
+	// Reserve the complete scope before mutation, then store the marker
+	// below the reversed procedure body for normal LIFO execution.
+	children := marker.procedure.Children
+	required := len(children) + 1
+	if required > s.limit-s.Len() { return ErrStackOverflow }
+	start := len(s.values)
+	s.values = append(s.values, make([]object.Object, required)...)
+	s.values[start] = markerObject(marker)
+	for n := range children {
+		s.values[start+1+n] = children[len(children)-1-n]
+	}
+	return nil
 }
 
 // hasMarker reports whether a control scope of kind is active without

@@ -267,3 +267,11 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt and Go tests not executed; no passing result claimed.
 - [ ] CI result pending.
 - Plan: `docs/plans/2026-12-19-vm-procedure-scope-single-batch-increment-548.md`.
+
+
+## Increment 549 — procedure scope single-allocation scheduling
+- [x] Scope scheduling now preflights, extends once, and writes marker plus reversed procedure body directly.
+- [x] Existing grouped atomicity and execution-order regression tests retained.
+- [ ] Local gofmt and Go tests not executed; no passing result claimed.
+- [ ] CI result pending.
+- Plan: `docs/plans/2026-12-19-vm-procedure-scope-single-allocation-increment-549.md`.
