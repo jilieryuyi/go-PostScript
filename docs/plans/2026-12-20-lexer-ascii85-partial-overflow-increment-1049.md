@@ -13,7 +13,7 @@ Close the uncovered partial-tuple overflow branch in ASCII85 validation using a 
 - [x] Archive plan before implementation.
 - [x] Confirm CI #3132 reported Lexer statement coverage at 99.7%; `validateASCII85` was 95.7%.
 - [x] Add `<~uu~>` to the existing ASCII85 overflow test; padding its two-digit tuple to five digits exceeds the unsigned 32-bit maximum. Commit `dbd1a4e66b7bcc6145ca49ab612db328ad3df508`.
-- [ ] Run focused Lexer tests and collect updated Lexer coverage.
+- [ ] Run focused Lexer tests and collect updated Lexer coverage; Go CI #3138 (50519453924) remains queued with its test job not yet allocated.
 - [ ] Inspect Go CI and verify whether the remaining scanner/decoder branch is reachable; do not weaken validation or add artificial hooks solely to inflate coverage.
 - [ ] Update the plan and development records with verified coverage and CI state.
 
