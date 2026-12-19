@@ -31583,7 +31583,7 @@ func TestParseBinaryObjectSequenceValidatesOptionalEnvelopeMetadata(t *testing.T
 			name: "unsupported token type",
 			seq: &lexer.BinaryObjectSequence{
 				TokenType: 127, TopLevelCount: 1,
-				Objects: []lexer.BinaryObject{{Type: 1, Value: int64(1)}},
+				Objects: []lexer.BinaryObject{{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: 1}}},
 			},
 			want: "invalid binary object sequence token type 127",
 		},
@@ -31591,7 +31591,7 @@ func TestParseBinaryObjectSequenceValidatesOptionalEnvelopeMetadata(t *testing.T
 			name: "total size cannot contain records",
 			seq: &lexer.BinaryObjectSequence{
 				TokenType: 128, TotalSize: 11, TopLevelCount: 1,
-				Objects: []lexer.BinaryObject{{Type: 1, Value: int64(1)}},
+				Objects: []lexer.BinaryObject{{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: 1}}},
 			},
 			want: "binary object sequence total size 11 cannot contain 1 object records and its 4-byte header",
 		},
