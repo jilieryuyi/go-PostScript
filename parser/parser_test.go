@@ -22709,7 +22709,8 @@ func TestParserConcurrentParseSingleFlight(t *testing.T) {
 				if first.err == nil {
 					t.Fatal("failed Parse returned nil error")
 				}
-				for i, got := range results {
+				i := 0
+			for got := range results {
 					if got.program != nil || got.err != first.err {
 						t.Fatalf("caller %d received (%p, %p), want (nil, %p)", i, got.program, got.err, first.err)
 					}
@@ -26781,7 +26782,7 @@ func FuzzParserInstancesIsolateSharedBOSGraphs(f *testing.F) {
 		value := int64(byteAt(0))
 		position := lexer.Position{Offset: 240, Line: 24, Column: 3}
 		sequence := &lexer.BinaryObjectSequenceData{
-			TokenType: 128, Tag: uint32(byteAt(1)), TopLevelCount: 1,
+			TokenType: 128, Tag: byteAt(1), TopLevelCount: 1,
 			Objects: []lexer.BinaryObject{
 				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
 				{Type: 1, Value: value},
@@ -26820,7 +26821,7 @@ func FuzzParserInstancesIsolateSharedBOSGraphs(f *testing.F) {
 
 		// Mutate the first Parser's private snapshot after it has parsed. Neither
 		// another existing Parser nor a later Parser may observe this mutation.
-		firstGraph.Objects[1].Value = int64(900 + byteAt(2))
+		firstGraph.Objects[1].Value = int64(900) + int64(byteAt(2))
 		firstGraph.Tag++
 		secondProgram, secondErr := second.Parse()
 		if secondErr != nil || secondProgram == nil || len(secondProgram.Nodes) != 2 {
@@ -26849,7 +26850,7 @@ func FuzzParserInstancesIsolateSharedBOSGraphs(f *testing.F) {
 				t.Fatalf("fresh root %d = %#v, want source value %d", i, root, value)
 			}
 		}
-		if sequence.Tag != uint32(byteAt(1)) || sequence.Objects[1].Value != value {
+		if sequence.Tag != byteAt(1) || sequence.Objects[1].Value != value {
 			t.Fatal("parsing or mutating a Parser snapshot changed caller-owned BOS data")
 		}
 
@@ -27033,8 +27034,8 @@ func FuzzParserOverlappingBOSObjectViewsPreserveCrossCycles(f *testing.F) {
 		// Both views overlap at backing indexes 2 and 3. Their capacities
 		// extend through the same backing array, exposing its capacity tail.
 		backing := make([]lexer.BinaryObject, 6)
-		first := &lexer.BinaryObjectSequenceData{TokenType: 128, Tag: uint32(byteAt(0)), Objects: backing[0:4:6]}
-		second := &lexer.BinaryObjectSequenceData{TokenType: 129, Tag: uint32(byteAt(1)), Objects: backing[2:5:6]}
+		first := &lexer.BinaryObjectSequenceData{TokenType: 128, Tag: byteAt(0), Objects: backing[0:4:6]}
+		second := &lexer.BinaryObjectSequenceData{TokenType: 129, Tag: byteAt(1), Objects: backing[2:5:6]}
 		payload := []byte{byteAt(2), byteAt(3), byteAt(4), byteAt(5), byteAt(6), byteAt(7), byteAt(8), byteAt(9)}
 		byteViewA := payload[0:5:8]
 		byteViewB := payload[2:7:8]
@@ -30155,7 +30156,7 @@ func TestParseSourceInterleavesMultipleBOSAndASCIIRoots(t *testing.T) {
 		t.Fatalf("program roots = %#v, want five roots", program)
 	}
 	want := []struct {
-		kind  lexer.TokenKind
+		kind  lexer.Kind
 		value any
 	}{
 		{kind: lexer.Integer, value: int64(1)},
@@ -30442,9 +30443,9 @@ func TestParseSourceWithSystemNameResolverHandlesBOSHitAndMiss(t *testing.T) {
 	resolvedImmediateIndex := uint32(91)
 	payload := append(
 		bosParserObject(9, 4, 8, false),
-		bosParserObject(0x83, ^uint16(0), executableIndex, false),
-		bosParserObject(3, ^uint16(0), literalIndex, false)...,
+		bosParserObject(0x83, ^uint16(0), executableIndex, false)...,
 	)
+	payload = append(payload, bosParserObject(3, ^uint16(0), literalIndex, false)...)
 	payload = append(payload, bosParserObject(0x86, ^uint16(0), unresolvedIndex, false)...)
 	payload = append(payload, bosParserObject(0x86, ^uint16(0), resolvedImmediateIndex, false)...)
 	totalLength := 4 + len(payload)
@@ -31219,6 +31220,7 @@ func TestParseConcurrentCallsShareCachedOutcome(t *testing.T) {
 						t.Errorf("caller %d error = %v (%p), want shared cached error %v (%p)", i, got.err, got.err, first.err, first.err)
 					}
 				}
+				i++
 			}
 			if tt.wantProgram {
 				if first.program == nil || first.err != nil {
