@@ -1128,3 +1128,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Local gofmt, focused Lexer tests, and full `go test ./...` were not executed through the GitHub connection; no pass is claimed.
 - CI Go run `50441702867` and Runner Diagnostic run `50441702934` failed with no step details/log URLs; root cause is unconfirmed. CI failure does not block development.
 - Plan: `docs/plans/2026-12-19-lexer-line-ending-positions-increment-650.md`.
+
+### 2026-12-19 — Increment 651: Binary token truncation and stream continuity
+- [x] Added complete fixtures for supported binary token types 128–146 and 149, including native-real and endian variants.
+- [x] Every non-empty truncated prefix is checked for a stable token-origin `LexError`; `All()` and `Next()` must report identical errors.
+- [x] Complete binary tokens are followed immediately by an ordinary integer; token kind, order, values, and byte offsets are asserted.
+- [x] Unsupported introducers 147/148 and unassigned 150–159 have explicit error-message checks.
+- [x] All tests remain in `lexer/lexer_test.go`; no production code or extra test files added.
+- [ ] Local gofmt, focused Lexer tests, and full `go test ./...` were not executed through the GitHub connection; no pass is claimed.
+- CI Go run `50441857136` and Runner Diagnostic run `50441857183` failed. Step lists were empty and job-log retrieval returned BlobNotFound, so the cause is unknown. CI failure does not block development.
+- Plan: `docs/plans/2026-12-19-binary-token-boundaries-increment-651.md`.
