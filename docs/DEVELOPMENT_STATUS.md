@@ -7435,3 +7435,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage percentage is claimed.
 - [x] Go CI run #2809 and Runner Diagnostic run #2423 failed; both jobs reported `steps=null` and no logs URL. Root cause is unknown.
 - Plan: `docs/plans/2026-12-19-parser-bos-multiple-cycles-unresolved-names-increment-919.md`.
+
+
+## 2026-12-19 — Increment 920: BOS nested shared cycles, depth paths, and mixed resolver outcomes
+
+- [x] Added `TestParseBinaryObjectSequenceNestedSharedCycleMixedResolverDepthPaths` to `parser/parser_test.go`.
+- [x] Two roots reach a shared subgraph at different depths; the subgraph contains nested mutual cycle A -> B -> A.
+- [x] Successful maxDepth 7 parsing asserts finite cycle closures, a Type 3 resolver hit, and a Type 6 resolver miss.
+- [x] Resolver call order is asserted as `[201, 202, 201, 202]`.
+- [x] maxDepth 6 rejects the later deeper root during preflight before any resolver callback; nil Program and parser rollback/cache state are asserted.
+- [x] No production code change and no new test file.
+- [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage percentage is claimed.
+- [x] No push workflow runs were associated with test commit `b0b35bcf216de119d0d702e23dcbeb2217cac36d` at lookup time; CI result unavailable.
+- Plan: `docs/plans/2026-12-19-parser-bos-nested-cycles-mixed-resolver-depth-increment-920.md`.
