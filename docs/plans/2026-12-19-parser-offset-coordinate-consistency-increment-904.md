@@ -17,9 +17,9 @@ The lexer advances columns once per source byte on a line. A CRLF pair consumes 
 
 ## Acceptance
 - [x] Plan archived before implementation.
-- [ ] Token-local offset/coordinate deltas validated.
-- [ ] Adjacent token boundary deltas validated.
-- [ ] Synthetic and unspecified metadata compatibility retained.
+- [x] Token-local offset/coordinate deltas validated.
+- [x] Adjacent token boundary deltas validated.
+- [x] Synthetic and unspecified metadata compatibility retained.
 - [ ] Tests remain grouped in `parser/parser_test.go`.
 - [ ] CI outcome recorded; runtime test status stated accurately.
 
