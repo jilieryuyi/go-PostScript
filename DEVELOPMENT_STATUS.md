@@ -960,5 +960,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] System-name resolver success and failure cases covered.
 - [x] String/Name data range and Array alignment/range boundaries covered.
 - [ ] Local formatting and Go tests not executed; no pass is claimed.
-- [x] CI Go run `50438221466` remains queued; job `test` has not started. No pass is claimed.
+- [x] CI Go run `50438221466` and Runner Diagnostic run `50438221422` failed; Go job `test` reports `steps=[]`, with no test output or known root cause. No pass is claimed.
 - Plan: `docs/plans/2026-12-19-bos-object-type-field-validation-increment-629.md`.
