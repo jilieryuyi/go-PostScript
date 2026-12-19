@@ -1125,3 +1125,8 @@
 - Archived plan: `docs/plans/2026-12-20-parser-composite-bos-boundary-audit-increment-1178.md`.
 - Completed static review of composite grammar and BOS graph materialization against existing Parser regression coverage.
 - No speculative source change or duplicate test file added. CI remains queued; no runtime pass claimed.
+
+## Increment 1179 — Lexer/Parser source-position contract audit
+- Archived plan: `docs/plans/2026-12-20-lexer-parser-position-contract-audit-increment-1179.md`.
+- Completed static review of the source-position contract across Lexer and Parser; retained consolidated test-file organization.
+- No speculative source changes. Hosted CI remains queued and no runtime pass is claimed.
