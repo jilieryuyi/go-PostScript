@@ -4753,3 +4753,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Check CI; Go CI Runs 50417544318/50417567799 and Runner Diagnostic Runs 50417544333/50417567823 failed with steps=null/logs_url=null. Root cause unknown; no CI pass claimed.
 - Plan: docs/plans/2026-12-19-vm-aload-astore-copy-access-increment-527.md.
 - Test commits: e0445e4dbd0f8de6ee11958175d397e36c98a7b5, 115faf31ba2e8259af6c1a94347ef6127646c4c2.
+
+
+### Increment 528 — dictionary copy aliasing and merge boundaries
+- [x] Inspect dictionary CopyFrom validation, self-copy handling, candidate merge, and capacity preflight.
+- [x] Add VM self-copy coverage for two operands aliasing the same dictionary; assert unchanged entries/order and one destination result.
+- [x] Add exact-capacity replacement-only merge coverage; assert replacement semantics and stable destination insertion order.
+- [x] Add over-capacity new-key failure coverage; assert exact operand preservation and no partial destination mutation.
+- [x] Keep tests in existing vm/vm_test.go; no new test file and no production change.
+- [ ] Run gofmt, go test ./vm, and go test ./...; not executed in this environment.
+- [x] Check push workflows for test commit d1c2216ac16dceeaca9f16608ea1ffdcced7fd57; no runs returned, CI status unavailable.
+- Plan: docs/plans/2026-12-19-dictionary-copy-alias-merge-increment-528.md.
+- Test commit: d1c2216ac16dceeaca9f16608ea1ffdcced7fd57.
