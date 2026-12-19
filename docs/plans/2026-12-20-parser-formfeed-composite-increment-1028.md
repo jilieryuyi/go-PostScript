@@ -16,8 +16,8 @@ Extend the Form Feed comment boundary regression from top-level roots into a nes
 ## Checklist
 - [x] Inspect existing Form Feed, comment, composite, and source-position coverage to avoid duplicate tests.
 - [x] Archive this plan before implementation.
-- [ ] Add the nested-composite Lexer-to-Parser integration regression.
-- [ ] Review the test diff and verify all expected byte offsets and columns.
-- [ ] Inspect CI for the test commit; report exact workflow state without claiming unexecuted local tests.
-- [ ] Incrementally update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and this plan.
+- [x] Add the nested-composite Lexer-to-Parser integration regression.
+- [x] Review the test diff and verify expected byte offsets and columns for `[1% comment\\f2] 3`: Array `[0,1)`, integers `[1,2)` and `[12,13)`, closing bracket `[13,14)`, trailing integer `[15,16)`, EOF at offset 16.
+- [x] Inspect CI for test commit `dbd3b99f217e77ad62278f6bd2f3ac9f18d8c16b`: Go CI #3094 (`50514022701`) is pending with zero jobs allocated; Runner Diagnostic #2708 (`50514022669`) is queued with one queued job (`Go validation on ubuntu-slim`) and no logs/steps. Combined status has no entries. No executable test output is available; no pass is claimed.
+- [x] Incrementally update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and this plan.
 - [ ] Execute gofmt and focused/full tests when a Go execution runner is available; no pass may be claimed without output.
