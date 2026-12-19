@@ -5476,3 +5476,14 @@
 - Plan archive: `docs/plans/2026-12-19-vm-execution-marker-metadata-snapshot-increment-605.md`.
 - Implementation commit: `279ff47be1e7cef83ba22ac79b91b5090a3d0a90`.
 - Test commit: `efc059e712fd464bff2d76b9b31e5b838cce7dd6`.
+
+
+## Increment 606 — recover interpreter after panicking operator callback
+- [x] Added `TestPanickingOperatorClearsPendingWorkAndAllowsInterpreterReuse` to existing `vm/vm_test.go`; no new test file or production change.
+- [x] Registered a callback that panics after an earlier operand is evaluated while later work remains pending.
+- [x] Verified contextual panic-to-error conversion, pending execution cleanup, complete backing-slot clearing, prior operand preservation, and caller execution stack identity/sentinel restoration.
+- [x] Verified the same interpreter successfully executes a subsequent valid addition after the panic.
+- [ ] Local `gofmt`, `go test ./vm`, and `go test ./...` were not executed through this GitHub connection; no test pass is claimed.
+- [x] CI checks `155615971772` (test) and `155615971448` (Go validation on ubuntu-slim) both completed with failure. Summaries contain no diagnostic text; root cause is unconfirmed. CI failure does not block subsequent development.
+- Plan archive: `docs/plans/2026-12-19-vm-panic-callback-recovery-increment-606.md`.
+- Test commit: `121ad96090dd5843ce1af2aac9b97c2dc0a6b8db`.
