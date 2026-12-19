@@ -44,6 +44,34 @@ type SyntaxError struct {
 	Message  string
 }
 
+// ResolverPanicError reports a panic raised by a caller-provided system-name
+// resolver while the parser is materializing an encoded name.
+type ResolverPanicError struct {
+	Value any
+}
+
+func (e *ResolverPanicError) Error() string {
+	if e == nil {
+		return "parser: <nil resolver panic>"
+	}
+	return fmt.Sprintf("parser: system-name resolver panicked: %v", e.Value)
+}
+
+// resolveSystemName contains panics from caller-provided resolver code and
+// converts them into ordinary parse errors so sync.Once can cache a stable
+// non-nil result for every Parse caller.
+func resolveSystemName(resolver lexer.SystemNameResolver, index uint32) (name string, found bool, err error) {
+	defer func() {
+		if recovered := recover(); recovered != nil {
+			name = ""
+			found = false
+			err = &ResolverPanicError{Value: recovered}
+		}
+	}()
+	name, found = resolver.ResolveSystemName(index)
+	return name, found, nil
+}
+
 func (e *SyntaxError) Error() string {
 	if e == nil {
 		return "parser: <nil>"
@@ -615,7 +643,11 @@ func (p *Parser) parseObject() (Node, error) {
 		}
 		if tok.Kind == lexer.EncodedName && p.resolver != nil {
 			encoded := tok.Value.(lexer.EncodedSystemName)
-			if name, found := p.resolver.ResolveSystemName(encoded.Index); found {
+			name, found, resolveErr := resolveSystemName(p.resolver, encoded.Index)
+			if resolveErr != nil {
+				return Node{}, resolveErr
+			}
+			if found {
 				tok.Value = name
 				tok.Text = name
 				if encoded.Literal {
@@ -918,7 +950,11 @@ func binaryObjectNodeWithResolverBudget(seq *lexer.BinaryObjectSequenceData, ind
 	if encoded, ok := obj.Value.(lexer.EncodedSystemName); ok && resolver != nil && (obj.Type == 3 || obj.Type == 6) {
 		// Do not expose malformed BOS records to caller-controlled resolver
 		// callbacks: the metadata/payload validation above must succeed first.
-		if name, found := resolver.ResolveSystemName(encoded.Index); found {
+		name, found, resolveErr := resolveSystemName(resolver, encoded.Index)
+		if resolveErr != nil {
+			return Node{}, resolveErr
+		}
+		if found {
 			obj.Value = name
 		}
 	}
