@@ -5708,3 +5708,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Archive the evidence and keep test files grouped by module.
 - [ ] Obtain current-main gofmt, full tests, Lexer/Parser coverage, race, fuzz, and vet results.
 - Status: runner allocation remains an external execution blocker; no speculative source or runner-label changes made.
+
+
+### 2026-12-20 — Increment 1223: Lexer/Parser validation audit
+- [x] Rechecked canonical CI #3351 against current main; job remains queued with no steps/logs/artifacts.
+- [x] Audited source API, source-coordinate, malformed payload, scanner, resolver, binary-object, and line-ending regression tests.
+- [x] Confirmed the exact 100.0% Lexer and Parser coverage gate remains enabled.
+- [x] Confirmed module test grouping remains intact.
+- [x] Archived the audit; no source change was made because no reproducible defect or current coverage profile is available.
+- [ ] Execute current-main tests and coverage when a runner is allocated; address concrete uncovered statements.
+- Status: static audit complete; runtime validation still blocked by queued hosted runner.

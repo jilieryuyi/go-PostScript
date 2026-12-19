@@ -5987,3 +5987,12 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] No source defect can be inferred from a job that has not started; no speculative code change made.
 - [ ] Current-main gofmt, full tests, 100.0% Lexer/Parser coverage, race, fuzz, and vet remain pending.
 - Status: source validation unavailable pending runner allocation; module test-file grouping unchanged.
+
+
+## Increment 1223 — Lexer/Parser validation audit
+- [x] Audited Lexer/Parser source APIs, token validation, scanner paths, resolver handling, BOS parsing, and line-ending boundaries.
+- [x] Confirmed focused tests exist in the existing module test files; no test-file proliferation.
+- [x] Preserved the exact 100.0% statement coverage enforcement for both packages.
+- [x] Canonical CI #3351 remains queued with no steps/logs/artifacts; no test pass is claimed.
+- [ ] Obtain runner execution and use real coverage output to close gaps.
+- Status: no reproducible current-source defect identified; static audit only.
