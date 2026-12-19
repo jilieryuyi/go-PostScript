@@ -688,3 +688,11 @@ undefinedundefinedundefined
 - [ ] Runtime tests and coverage measurement remain unverified; no coverage percentage or passing result is claimed.
 - [x] No push workflow run was returned for test commit `84830a4`.
 
+
+
+## Increment 821 — composite delimiter diagnostics after exponent operands
+- [x] Added Parser coverage for unterminated arrays, procedures, and dictionaries following exponent Real operands.
+- [x] Added mismatched-delimiter cases and asserted exact syntax diagnostic positions.
+- [ ] Runtime tests and coverage measurement remain unverified; no coverage percentage or passing result is claimed.
+- [x] No push workflow run was returned for test commit `11b3c10`.
+
