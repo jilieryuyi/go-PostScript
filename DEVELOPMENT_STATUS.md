@@ -752,6 +752,6 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Budget 13 is intended to allow exactly one inner body side effect and exhaust at the Loop continuation marker.
 - [x] Assertions cover exact budget, accumulator, absence of Stopped boolean, clearing of all pending markers/backing references, caller stack restoration, and exhausted-context reuse.
 - [ ] Local `gofmt`, `go test ./vm`, and `go test ./...` have not been executed through this GitHub connection; no test pass is claimed.
-- [ ] CI status pending verification.
+- [x] CI checked for test commit `7b790541f433424a8853a5a64750a7fcc1360024`: Go CI run `50433345414` failed and Runner Diagnostic run `50433345357` failed. Job-level diagnostics/logs have not been retrieved; root cause remains unknown. CI failure is recorded and does not block the next independent increment.
 - Plan archive: `docs/plans/2026-12-19-vm-mixed-repeat-stopped-loop-exhaustion-increment-599.md`.
 - Test commit: `7b790541f433424a8853a5a64750a7fcc1360024`.
