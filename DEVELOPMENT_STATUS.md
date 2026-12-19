@@ -4927,3 +4927,14 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [ ] 检查 CI 并取得实际测试日志；当前不宣称测试通过。
 
 - CI follow-up for Increment 1116: Go CI `50533102928` (#3223) pending with no jobs; Runner Diagnostic `50533102934` (#2837) queued, job `155923853827` has no steps/log URL. No executable test output; no pass claimed.
+
+
+## Increment 1117 — Resolver 修改调用方重叠 BOS 对象表的快照隔离
+- **状态：回归测试已提交；CI/执行验证待完成**
+- [x] 先归档计划：`docs/plans/2026-12-20-parser-resolver-mutation-overlapping-bos-snapshot-increment-1117.md`。
+- [x] 在现有 `parser/parser_test.go` 增加 `TestParserResolverMutationOfCallerOverlappingBOSTablesDoesNotChangeLaterSnapshot`。
+- [x] 两个独立 BOS sequence struct 的 Objects 切片共享调用方底层 backing；第一个 BOS 的 Resolver 修改与第二个 BOS 可见的记录。
+- [x] 验证 Parser 快照保留内部重叠关系但与调用方 backing 脱离；Resolver 修改原始数据后，第二个 BOS 仍物化原始整数值。
+- [x] 验证 Resolver 调用次数、AST、Parser 完成状态及缓存 Program identity。
+- [x] 无生产代码修改、无新增测试文件；测试提交 `652c64c78a9afcb90627c5de59bdbcc69e1afa84`。
+- [ ] 检查 CI 并取得实际测试日志；当前不宣称测试通过。
