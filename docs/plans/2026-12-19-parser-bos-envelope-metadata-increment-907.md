@@ -1,0 +1,28 @@
+# Increment 907 — BOS envelope metadata consistency
+
+Date: 2026-12-19
+Branch: main
+Module: parser
+
+## Goal
+Validate optional BinaryObjectSequence envelope metadata supplied to Parser, without breaking legacy callers that construct sequence values with zero-valued metadata.
+
+## Scope
+- Treat TokenType == 0 and TotalSize == 0 as unspecified legacy metadata.
+- When TokenType is present, require a supported BOS token type (128..131).
+- When TotalSize is present, require enough bytes for the declared header and all decoded eight-byte object records; extended top-level counts require the extended header minimum.
+- Run checks before traversing object records or invoking Resolver callbacks.
+- Add grouped table-driven tests in parser/parser_test.go for invalid token type, too-small envelope, and a valid populated metadata boundary.
+- Preserve existing parser tests that intentionally omit envelope metadata.
+
+## Acceptance
+- [x] Plan archived before implementation.
+- [ ] Optional metadata validation implemented without breaking zero-valued legacy metadata.
+- [ ] Regression tests grouped in parser/parser_test.go.
+- [ ] Focused/full Go tests and race tests executed, or explicitly recorded unavailable.
+- [ ] CI lookup recorded; infrastructure failures do not block development.
+
+## Completion
+- Production implementation: pending.
+- Regression source: pending.
+- Runtime validation: pending.
