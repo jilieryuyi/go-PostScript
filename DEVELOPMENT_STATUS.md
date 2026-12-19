@@ -2599,3 +2599,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Runtime formatting, focused/full tests, race, vet, and coverage remain unexecuted/unverified; no pass claimed.
 - CI outcome: pending; failures do not block independent development.
 - Status: implementation complete; runtime validation pending.
+
+
+## 2026-12-19 — Increment 847: top-level trivia and root source spans
+- [x] Plan archived before implementation: `docs/plans/2026-12-19-parser-top-level-trivia-increment-847.md`.
+- [x] Added one integration test to existing `parser/parser_test.go`; test files remain grouped by module.
+- [x] Verifies leading/inter-root/trailing comments do not become AST roots and that atomic/array/procedure root order, token spellings, byte offsets, and line/column spans are preserved across CRLF/LF.
+- [ ] Runtime formatting, focused/full tests, race, vet, and coverage are not executed/unverified; no pass claimed.
+- CI status pending; CI failure does not block independent development.
+- Status: implementation complete; runtime validation pending.
