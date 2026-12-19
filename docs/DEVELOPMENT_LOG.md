@@ -7630,3 +7630,7 @@ Commit: `85c340b1a9cdb766b68157add7c1418c13b9aa86`. Go CI #2990 and Runner Diagn
 Added `TestParserInternalEntryPointsRejectInvalidSourceSpans` to the existing `parser/parser_test.go`. The consolidated table-driven test calls the internal `parseObject`, `parseComposite`, and `parseDictionary` entry points with reversed source spans and asserts a positioned `SyntaxError` with unchanged parser cursor/depth. This directly covers the three zero-count blocks reported by the previous Parser coverage artifact without weakening public preflight validation.
 
 Commit: `79ce9263831ee7c8003140b77083b1c6f735e627`. Fresh CI is pending; no coverage-pass claim yet.
+
+Increment 974 follow-up: corrected three nested/shared BOS resolver tests to traverse the actual wrapper → top-level array → nested/shared array structure while preserving depth-first resolver call order and per-occurrence result checks. Commit: `f9ea3867`.
+
+Increment 978 follow-up: extended the consolidated Parser source-span guard test with invalid composite node-kind and invalid closing-token cases. Both assert a SyntaxError and unchanged parser state. Commit: `53fe6b51`. Fresh Go CI #2993 and Runner Diagnostic #2607 are pending; no coverage pass claim.
