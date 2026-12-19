@@ -4890,3 +4890,13 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [ ] 检查 CI 并取得实际测试日志；当前不宣称测试通过。
 
 - CI follow-up for Increment 1113: Go CI `50532530664` (#3220) pending with no jobs; Runner Diagnostic `50532530695` (#2834) queued, job `155922052962` has no steps/log URL. No test execution output; no pass claimed.
+
+
+## Increment 1114 — 共享循环 BOS Payload 在 Procedure / Dictionary 嵌套深度中的预检
+- **状态：回归测试已提交；CI/执行验证待完成**
+- [x] 先归档计划：`docs/plans/2026-12-20-parser-shared-bos-depth-procedure-dictionary-increment-1114.md`。
+- [x] 在现有 `parser/parser_test.go` 增加 `TestParseSharedCyclicBOSPayloadAcrossProcedureDictionaryDepths`。
+- [x] 同一循环 BOS payload 指针先在 Procedure 中达到 maxDepth=5 精确边界，再在 Dictionary/Procedure 中更深复用。
+- [x] 验证浅层 Resolver 只调用一次，深层 occurrence 在 BOS token 位置预检失败；Program 不发布，游标/深度回滚，错误 identity 缓存稳定。
+- [x] 无生产代码修改、无新增测试文件；测试提交 `36e9d43189cd06551e29f56e0bde32838a8cf0e7`。
+- [ ] 检查 CI 并取得实际测试日志；当前不宣称测试通过。
