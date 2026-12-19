@@ -1,6 +1,6 @@
 # Increment 976 — consolidate BOS resolver preflight regressions
 
-- [ ] Consolidate the new later-root unsupported-type case into the existing Parser BOS preflight regression instead of keeping a duplicate standalone test.
+- [x] Consolidate the new later-root unsupported-type case into the existing Parser BOS preflight regression instead of keeping a duplicate standalone test.
 - [ ] Keep both malformed-payload and unsupported-type variants, asserting zero resolver callbacks and unchanged Parser state for each.
 - [ ] Preserve test grouping in the existing `parser/parser_test.go`; do not add files.
 - [ ] Inspect Go CI #2986 failure details, including test and 100% statement-coverage output; fix only confirmed code/test regressions.
@@ -14,4 +14,4 @@ The existing `TestBOSPreflightRejectsMalformedLaterObjectsBeforeResolverSideEffe
 
 ## Verification
 
-Go CI #2986: test step failed and the 100% statement-coverage enforcement step failed; exact failure output pending retrieval. Formatting passed. Race/fuzz/Vet were not yet complete at the last inspection. Runner Diagnostic #2600 was queued.
+Go CI #2986 on the pre-consolidation HEAD: formatting passed; tests, 100% statement-coverage enforcement, and race detector failed; lexer fuzz passed; parser-source fuzz was still running at last inspection; remaining checks pending. Job-log download returned BlobNotFound while the workflow was active, so exact failure details remain pending. Runner Diagnostic #2600 remained queued.
