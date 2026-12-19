@@ -41,6 +41,12 @@ func TestOperandStackBoundariesAndOrder(t *testing.T) {
 	if got := stack.values[len(stack.values)-1]; got.Value != int64(2) {
 		t.Fatalf("At changed stack top: got %#v, want value 2", got)
 	}
+	if _, err := stack.At(-1); !errors.Is(err, ErrStackUnderflow) {
+		t.Fatalf("At negative index = %v", err)
+	}
+	if got := stack.values[len(stack.values)-1]; got.Value != int64(2) {
+		t.Fatalf("At negative index changed stack top: got %#v, want value 2", got)
+	}
 	if _, err := stack.At(2); !errors.Is(err, ErrStackUnderflow) {
 		t.Fatalf("At out of range = %v", err)
 	}
