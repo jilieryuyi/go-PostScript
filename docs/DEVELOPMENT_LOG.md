@@ -7896,3 +7896,7 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Reduced duplicate hosted-runner demand by making the auxiliary Runner Diagnostic workflow manual-only. The canonical Go CI continues to validate relevant pushes and pull requests.
 - The change does not clear existing queued runs or establish that the hosted runner pool is healthy; continue checking queue and job allocation.
 
+## Increment 1168 — Parser SyntaxError nil receiver coverage
+- Historical run `50521698444` tested old commit `b59662d` and reported Parser 99.9%, with `(*SyntaxError).Error` at 66.7%. Its other failures are treated as stale historical evidence, not current-main failures.
+- Added a nil receiver test to the existing grouped Parser test file. Awaiting the current-main CI result before any coverage claim.
+
