@@ -6673,3 +6673,8 @@ Added `FuzzParserBOSOrdinaryTokenInterleaving` to the existing Parser test file.
 ## 2026-12-19 — Increment 774: Composite and BOS maximum-depth boundary fuzzing
 
 Added `FuzzParserCompositeDepthBoundaries` to the existing Parser test file. Generated heterogeneous Array, Procedure, and Dictionary nesting at the configured maximum depth and one level beyond it. A second mode places a valid BOS child immediately below or exactly at the depth limit. Assertions cover successful boundary parses, the exact maximum-depth diagnostic and rejected-token position, nil partial Program, rollback to the outermost opener, complete depth restoration, and cached error identity on repeated Parse. No production code or new test file was added. Runtime verification remains pending.
+
+
+## 2026-12-19 — Increment 775: Deep mixed-composite BOS level and rollback fuzzing
+
+Added `FuzzParserDeepCompositeBOSLevels` to the existing Parser test file. The generated stream places a valid BOS at the root and then at successive levels of mixed Array, Procedure, and Dictionary nesting. It checks the deepest BOS immediately below the configured maximum depth and at the maximum depth itself. Assertions cover successful complete consumption, exact over-depth BOS location, no partial Program, rollback to the outermost composite opener, restoration of depth, and cached error identity. The initial generator placement was corrected in a follow-up implementation commit so the failing BOS is reached at precisely the intended depth. No production code or new test file was added. Runtime verification remains pending.
