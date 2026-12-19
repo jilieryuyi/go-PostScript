@@ -6053,3 +6053,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Local gofmt, `go test ./vm`, and `go test ./...` remain unexecuted; no test pass is claimed.
 - [ ] CI result pending.
 - Increment 518 CI: Go CI Run 50415303875 and Runner Diagnostic Run 50415303933 failed; job steps were unavailable (`steps=null`) and log downloads returned `BlobNotFound`. Root cause unknown; no local test pass is claimed.
+
+## Increment 519 — Dictionary contents on later operator failure
+- [x] Added insertion and replacement regressions for successful `def` followed by a failing operator.
+- [x] Assertions distinguish dictionary-stack structural rollback from dictionary-object content rollback (which is not implemented).
+- [x] No production change; no new test file.
+- [ ] Local gofmt, `go test ./vm`, and `go test ./...` remain unexecuted; no test pass is claimed.
+- [ ] CI result pending.
