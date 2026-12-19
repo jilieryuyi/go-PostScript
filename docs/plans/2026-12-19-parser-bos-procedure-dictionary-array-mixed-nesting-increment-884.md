@@ -10,3 +10,6 @@
 
 ## Completion
 Implementation/source assertions: complete. Runtime validation: not executed. CI: see recorded diagnostics.
+
+## CI observation
+Go CI run `50477332972` and Runner Diagnostic run `50477332999` failed for implementation commit `5e8cc4097f6f9ac957bd3afec3968f9072a6ff9a`. Both jobs report `runner_id=0` and zero steps; no test runner started.
