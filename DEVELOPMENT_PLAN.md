@@ -3447,3 +3447,10 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Corrected Parser token-stream fuzz spans, coordinate order, EOF cursor expectations, and negative reference diagnostic.
 - [ ] CI pending for `87b7acd`.
 - Plan: `docs/plans/2026-12-19-parser-token-stream-fuzz-contracts-increment-955.md`.
+
+
+## 2026-12-19 — Increment 956
+
+- [x] Corrected nested-composite fuzz token spans and EOF preflight cursor expectation.
+- [ ] CI pending for `8cabe72`.
+- Plan: `docs/plans/2026-12-19-nested-composite-fuzz-spans-increment-956.md`.
