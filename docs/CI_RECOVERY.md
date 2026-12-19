@@ -108,3 +108,9 @@ If a run remains queued without job allocation, treat it as an Actions schedulin
 - Go CI `50546517568` remains Queued with job `155965810905` unstarted; older Go CI `50545815023` remains Pending; Runner Diagnostic `50544561171` remains Queued. No logs, steps, or artifacts are available.
 - Increment 1178 continued Parser work through a static review of composite/dictionary grammar and BOS graph materialization. Existing `parser/parser_test.go` already has focused regression coverage for the reviewed boundaries.
 - Do not report tests or coverage as passing without runner output. Preserve the 100.0% gates and use actual coverage data when execution becomes available.
+
+## Increment 1179 — runner status and integration audit fallback
+- Go CI `50546517568` remains Queued with job `155965810905` unstarted; older Go CI `50545815023` remains Pending; Runner Diagnostic `50544561171` remains Queued. No logs, steps, or artifacts are available.
+- Increment 1179 continued source work through a static audit of Lexer/Parser source-position integration, including UTF-8 byte columns, mixed newline handling, opaque binary payload CRLF boundaries, synthetic positions, EOF spans, and diagnostics.
+- Existing consolidated tests cover these paths. No confirmed bug justified a source patch.
+- Preserve all CI gates and 100.0% coverage requirements; do not claim runtime validation until runner output exists.
