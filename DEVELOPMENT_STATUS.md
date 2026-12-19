@@ -1355,3 +1355,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] `gofmt`, `go test ./parser`, `go test ./...`, focused fuzzing, race tests, and coverage remain unexecuted; no pass is claimed.
 - [x] Push-workflow lookup for final test commit `380feac158c4ff3e43e6e4c1150899468aaa9f83` returned no workflow runs; no CI pass is claimed.
 - Plan: `docs/plans/2026-12-19-mixed-shared-dag-cycle-parity-increment-689.md`.
+
+
+## Increment 690 — Multi-node cross-linked BOS cycle traversal
+- [x] Added bounded `FuzzBinaryObjectNodeMultiNodeCycleEntryParity` to `parser/parser_test.go`.
+- [x] Covered sibling arrays referencing shared X/Y nodes in opposite order, with X↔Y mutual references.
+- [x] Verified finite AST expansion and entry-specific cycle closure from X and Y, distinct scalar leaves, and source positions.
+- [x] Exercised root, parent, and shared-node roots in differing orders; caller path marks remain unchanged.
+- [x] No production-code changes and no additional test file.
+- [ ] `gofmt`, `go test ./parser`, `go test ./...`, focused fuzzing, race tests, and coverage remain unexecuted; no pass is claimed.
+- [x] Push-workflow lookup for test commit `ea1cc8a8db0186d4751d535fd3a44b57066f824a` returned no workflow runs; no CI pass is claimed.
+- Plan: `docs/plans/2026-12-19-multi-node-cross-linked-cycle-increment-690.md`.
