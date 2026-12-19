@@ -11746,3 +11746,82 @@ func FuzzDecodeBinaryObjectSequenceBounds(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzBOSSystemNameIndexResolution verifies that BOS system-name indices stay
+// unsigned and lossless, and that resolver outcomes preserve name semantics.
+func FuzzBOSSystemNameIndexResolution(f *testing.F) {
+	f.Add(byte(3), false, uint32(0), byte(0), []byte("unused"))
+	f.Add(byte(3), true, uint32(0x80000000), byte(0), []byte("unused"))
+	f.Add(byte(6), false, uint32(0xffffffff), byte(0), []byte("unused"))
+	f.Add(byte(6), true, uint32(0x12345678), byte(1), []byte("resolved"))
+	f.Add(byte(3), false, uint32(0xffffffff), byte(2), []byte("not-found"))
+	f.Add(byte(6), true, uint32(0), byte(1), []byte{0xff, 0x00, 0xc3, 0xa9})
+
+	f.Fuzz(func(t *testing.T, objectType byte, executable bool, index uint32, resolverMode byte, nameBytes []byte) {
+		if len(nameBytes) > 128 {
+			nameBytes = nameBytes[:128]
+		}
+		code := objectType
+		if code != 3 && code != 6 {
+			code = 3 + code%2*3 // constrain to Type 3 or Type 6
+		}
+		recordType := code
+		if executable {
+			recordType |= 0x80
+		}
+		payload := bosObject(recordType, 0xffff, index, false)
+
+		var resolver SystemNameResolver
+		switch resolverMode % 3 {
+		case 0:
+			// Preserve the unresolved descriptor for exact index checks.
+		case 1:
+			resolver = SystemNameResolverFunc(func(got uint32) (string, bool) {
+				if got != index {
+					t.Errorf("resolver received index %#x, want %#x", got, index)
+				}
+				return string(nameBytes), true
+			})
+		case 2:
+			resolver = SystemNameResolverFunc(func(got uint32) (string, bool) {
+				if got != index {
+					t.Errorf("resolver received index %#x, want %#x", got, index)
+				}
+				return "", false
+			})
+		}
+
+		sequence, err := decodeBinaryObjectSequence(128, 1, 12, payload, false, resolver)
+		switch resolverMode % 3 {
+		case 2:
+			if err == nil {
+				t.Fatal("resolver miss unexpectedly decoded successfully")
+			}
+			return
+		case 0:
+			if err != nil {
+				t.Fatalf("unresolved system-name descriptor rejected: %v", err)
+			}
+			encoded, ok := sequence.Objects[0].Value.(EncodedSystemName)
+			if !ok {
+				t.Fatalf("unresolved value type = %T, want EncodedSystemName", sequence.Objects[0].Value)
+			}
+			if encoded.Index != index {
+				t.Fatalf("unresolved index = %#x, want %#x", encoded.Index, index)
+			}
+			wantLiteral := code == 3 && !executable
+			if encoded.Literal != wantLiteral {
+				t.Fatalf("literal flag = %t, want %t (type=%d executable=%t)",
+					encoded.Literal, wantLiteral, code, executable)
+			}
+		case 1:
+			if err != nil {
+				t.Fatalf("resolver hit rejected: %v", err)
+			}
+			if got := sequence.Objects[0].Value; got != string(nameBytes) {
+				t.Fatalf("resolved name = %q, want exact bytes %q", got, string(nameBytes))
+			}
+		}
+	})
+}
