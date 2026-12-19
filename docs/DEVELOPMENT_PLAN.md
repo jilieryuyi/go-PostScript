@@ -6906,3 +6906,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Obtain CI run associations for the Increment 1047 test commit: Go CI #3134 (`50518879146`) and Runner Diagnostic #2748 (`50518879178`) were triggered; both jobs are queued, so validation is pending.
 - [ ] Inspect completed job output and fix any confirmed formatting/test/race defects.
 - Test commits: `56cb968596f2ecfdd8131f2b84b2dab72de90a81`, `77ca018623dabff7fb21c393483693b683fbe0f6`.
+
+
+## 2026-12-20 — Increment 1048: CI compile and formatting recovery
+
+- [x] Archive the recovery plan before code changes at `docs/plans/2026-12-20-parser-ci-compile-recovery-increment-1048.md`.
+- [x] Apply the full CI-reported gofmt diff to `parser/parser_test.go` in commit `d0659d6082dc084c24b383851ab25232d3a0ebdf`.
+- [x] Remove two unused `failingRootIndex` locals from nested invalid-payload fuzz cases; their preflight rollback assertions correctly remain at parser position 0. Commit: `9acb725b3d413c767c6b114c32d4fb3971648f32`.
+- [x] Normalize spacing before the new concurrent BOS regression. Commit: `b513707dbedfd0cbc1ce182d16ff27a531426bdf`.
+- [x] Retrieve CI #3132 logs and identify the root cause of Lexer/Parser test, race, Parser fuzz, and vet failures: the same two unused locals prevented compilation; Lexer grammar fuzz itself completed successfully. The Lexer package coverage report showed 99.7%, with ASCII85 scanner/validator below 100%; track this separately after the build is green.
+- [ ] Verify repository-wide gofmt and compilation through CI for the latest fix commit.
+- [ ] Run focused/full tests, race, fuzz, vet, and coverage; fix any newly exposed independent failures.
+- [ ] Record final CI results and close this increment only after verified evidence.
