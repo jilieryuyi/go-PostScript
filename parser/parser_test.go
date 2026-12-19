@@ -12946,7 +12946,9 @@ func TestParseSourceWithSystemNameResolverSharedNestedBOSReference(t *testing.T)
 	payload := bosParserObject(9, 2, 8, false)                     // root -> records 1 and 2
 	payload = append(payload, bosParserObject(9, 2, 24, false)...) // record 1 -> records 3 and 4
 	payload = append(payload, bosParserObject(9, 2, 24, false)...) // record 2 -> records 3 and 4
-	payload = append(payload, bosParserObject(3, 0xffff, 77, false)...)
+	type3 := bosParserObject(3, 0xffff, 77, false)
+	type3[1] = 1
+	payload = append(payload, type3...)
 	payload = append(payload, bosParserObject(6, 0xffff, 78, false)...)
 	source := []byte{128, 1, 0, 0}
 	binary.BigEndian.PutUint16(source[2:4], uint16(4+len(payload)))
@@ -13071,12 +13073,16 @@ func TestParseSourceWithSystemNameResolverSharedDeepMixedOutcomes(t *testing.T) 
 func TestParseSourceBOSInsideProcedurePreservesSiblingOrder(t *testing.T) {
 	source := append([]byte("{ /before "), byte(128), 1, 0, 28)
 	source = append(source, bosParserObject(9, 2, 8, false)...)
-	source = append(source, bosParserObject(3, ^uint16(0), 71, false)...)
+	type3 := bosParserObject(3, ^uint16(0), 71, false)
+	type3[1] = 1
+	source = append(source, type3...)
 	source = append(source, bosParserObject(6, ^uint16(0), 72, false)...)
 	source = append(source, []byte(" /middle ")...)
 	source = append(source, []byte{128, 1, 0, 28}...)
 	source = append(source, bosParserObject(9, 2, 8, false)...)
-	source = append(source, bosParserObject(3, ^uint16(0), 73, false)...)
+	type3 = bosParserObject(3, ^uint16(0), 73, false)
+	type3[1] = 1
+	source = append(source, type3...)
 	source = append(source, bosParserObject(6, ^uint16(0), 74, false)...)
 	source = append(source, []byte(" /after 9 }")...)
 
@@ -13185,7 +13191,9 @@ func TestParseSourceBOSInsideDictionaryPreservesFollowingOperands(t *testing.T) 
 func TestParseSourceBOSInsideNestedDictionaryArrayProcedure(t *testing.T) {
 	source := append([]byte("<< /outer [ { /before "), byte(128), 1, 0, 28)
 	source = append(source, bosParserObject(9, 2, 8, false)...)
-	source = append(source, bosParserObject(3, ^uint16(0), 81, false)...)
+	type3 := bosParserObject(3, ^uint16(0), 81, false)
+	type3[1] = 1
+	source = append(source, type3...)
 	source = append(source, bosParserObject(6, ^uint16(0), 82, false)...)
 	source = append(source, []byte(" /after } ] /tail 9 >>")...)
 
