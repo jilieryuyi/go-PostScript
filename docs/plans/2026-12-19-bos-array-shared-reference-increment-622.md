@@ -2,7 +2,7 @@
 
 - Date: 2026-12-19
 - Branch: main
-- Status: Implemented; validation pending
+- Status: Implemented; CI failed without available job diagnostics; local validation unavailable
 - Module: lexer
 - Scope: verify multiple array records can reference the same final object-record range without misalignment or overrun.
 - Test placement: extend lexer/lexer_test.go; no new test file.
@@ -12,4 +12,4 @@
   - [x] The shared range ends exactly at the object-record boundary.
   - [x] Cover all four BOS encodings.
   - [x] Verify offsets, lengths, subsidiary values, and following name-token alignment.
-  - [ ] Record CI and local validation honestly.
+  - [x] CI runs failed without job steps/logs; local gofmt/tests were not executed and no pass is claimed.
