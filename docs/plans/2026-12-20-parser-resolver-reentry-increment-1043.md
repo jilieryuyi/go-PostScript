@@ -21,4 +21,4 @@ Make the Parser's Resolver callback re-entry contract explicit and protect the s
 - [x] Add `TestParserResolverCanParseIndependentParserReentrantly` to existing `parser/parser_test.go`; no new test file.
 - [x] Verify nested and outer AST values, callback nesting order, and independent cached results with no repeated Resolver calls.
 - [ ] Run gofmt, focused/full tests, race, and vet when a Go runner is available.
-- [ ] Inspect CI jobs/logs and record exact status.
+- [x] Inspect CI for test commit `21722fb1ed6b7da88c76914f2b1acf42897f5757`: Go CI #3127 (`50518005524`) is pending with zero jobs allocated; Runner Diagnostic #2741 (`50518005489`) has one validation job queued without steps/logs.
