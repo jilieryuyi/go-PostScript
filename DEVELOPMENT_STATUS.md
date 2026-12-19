@@ -5713,4 +5713,4 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Added table-driven coverage for nil marker, unknown kind, zero/negative repeat count, and non-procedure payload; each case verifies pre-existing execution work is unchanged.
 - [x] Kept all coverage in `vm/vm_test.go`; no new test file.
 - [ ] Local formatting and Go tests remain unexecuted; no pass is claimed.
-- [x] CI lookup for code commit `05d02998c3a5a581dc90198ae7344bd972ccaa6c` returned no workflow run or status; CI unconfirmed.
+- [x] CI inspected: Go CI Run `50549287651` (#3295) targets code commit `05d02998c3a5a581dc90198ae7344bd972ccaa6c`; it is Pending with zero jobs and no logs. No pass is claimed.
