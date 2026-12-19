@@ -34327,7 +34327,7 @@ func TestParseAcceptsEmptyAndCommentOnlySources(t *testing.T) {
 // a PostScript comment, separates adjacent roots, and preserves byte-oriented
 // token and AST positions through a trailing comment.
 func TestParsePreservesFormFeedCommentBoundary(t *testing.T) {
-	source := []byte("1% comment\\f2% trailing")
+	source := []byte("1% comment\f2% trailing")
 	tokens, err := lexer.New(source).All()
 	if err != nil {
 		t.Fatalf("Lexer.All() error = %v", err)
@@ -34388,7 +34388,7 @@ func TestParsePreservesFormFeedCommentBoundary(t *testing.T) {
 // comment terminator inside an Array does not consume the following operand or
 // disturb the closing delimiter and subsequent top-level roots.
 func TestParsePreservesFormFeedCommentInsideComposite(t *testing.T) {
-	source := []byte("[1% comment\\f2] 3")
+	source := []byte("[1% comment\f2] 3")
 	tokens, err := lexer.New(source).All()
 	if err != nil {
 		t.Fatalf("Lexer.All() error = %v", err)
@@ -34485,7 +34485,7 @@ func TestParsePreservesFormFeedCommentsInsideDictionaryAndProcedure(t *testing.T
 	}{
 		{
 			name:        "dictionary operands",
-			source:      "<< /k 1% comment\\f2 >> 3",
+			source:      "<< /k 1% comment\f2 >> 3",
 			rootKind:    DictionaryNode,
 			childKinds:  []lexer.Kind{lexer.LiteralName, lexer.Integer, lexer.Integer},
 			childValues: []any{"k", int64(1), int64(2)},
@@ -34497,7 +34497,7 @@ func TestParsePreservesFormFeedCommentsInsideDictionaryAndProcedure(t *testing.T
 		},
 		{
 			name:        "procedure operands",
-			source:      "{1% comment\\f2} 3",
+			source:      "{1% comment\f2} 3",
 			rootKind:    ProcedureNode,
 			childKinds:  []lexer.Kind{lexer.Integer, lexer.Integer},
 			childValues: []any{int64(1), int64(2)},
