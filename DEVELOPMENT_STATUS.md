@@ -4542,3 +4542,6 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - 计划归档提交：`167a20dd9b65c7821a750eecd1160b1bc6f97b78`。
 - 测试提交：`e2d4e968380b8cf28637e25b2ccca1b3cdff0407`。
 - [ ] 尚未取得实际 Go 测试执行日志；不标记通过。
+
+- Go CI #3195：https://github.com/jilieryuyi/go-PostScript/actions/runs/50527765490（pending，检查时尚无 jobs）。
+- Runner Diagnostic #2809：https://github.com/jilieryuyi/go-PostScript/actions/runs/50527765461（queued，validation job `155907155862` 尚未分配 Runner，无日志）。
