@@ -7730,6 +7730,19 @@ func TestExecutionStackRemoveNearestMarkerClearsOnlyInnerScope(t *testing.T) {
 			t.Fatalf("backing slot %d retained discarded marker/work references: %#v", index, value)
 		}
 	}
+
+	// Removing the outer scope afterwards must clear that marker as well.
+	if !stack.removeThroughMarker(markerLoop) {
+		t.Fatal("removeThroughMarker did not remove the remaining outer loop scope")
+	}
+	if got := stack.Len(); got != 0 {
+		t.Fatalf("stack depth after outer-scope removal = %d, want 0", got)
+	}
+	for index, value := range stack.values[:cap(stack.values)] {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Fatalf("backing slot %d retained outer marker after successive removal: %#v", index, value)
+		}
+	}
 }
 
 func TestExecutionStackRemoveNearestMarkerMissingScopeIsNonMutating(t *testing.T) {
@@ -7737,18 +7750,26 @@ func TestExecutionStackRemoveNearestMarkerMissingScopeIsNonMutating(t *testing.T
 	if err != nil {
 		t.Fatal(err)
 	}
-	value := object.Object{Kind: object.IntegerKind, Value: int64(4)}
+	value := object.Object{
+		Kind:     object.ProcedureKind,
+		Identity: &object.Identity{},
+		Children: []object.Object{{Kind: object.StringKind, Value: "must remain untouched"}},
+	}
 	if err := stack.Push(value); err != nil {
 		t.Fatal(err)
 	}
+	if err := stack.Push(object.Object{Kind: object.IntegerKind, Value: int64(4)}); err != nil {
+		t.Fatal(err)
+	}
+	before := append([]object.Object(nil), stack.values[:cap(stack.values)]...)
 	if _, removed := stack.removeNearestMarker(markerLoop, markerRepeat); removed {
 		t.Fatal("removed a missing control marker")
 	}
-	if got := stack.Len(); got != 1 {
-		t.Fatalf("stack depth after missing marker lookup = %d, want 1", got)
+	if got := stack.Len(); got != 2 {
+		t.Fatalf("stack depth after missing marker lookup = %d, want 2", got)
 	}
-	if got := stack.values[len(stack.values)-1]; got.Kind != value.Kind || got.Value != value.Value {
-		t.Fatalf("stack value after missing marker lookup = %#v, %v", got, err)
+	if !reflect.DeepEqual(stack.values[:cap(stack.values)], before) {
+		t.Fatalf("stack backing storage changed after missing marker lookup: got %#v, want %#v", stack.values[:cap(stack.values)], before)
 	}
 }
 
