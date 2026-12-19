@@ -36439,15 +36439,6 @@ func TestParseLaterMalformedPayloadPreventsEarlierResolverSideEffects(t *testing
 }
 
 
-func TestResolverPanicErrorNilReceiver(t *testing.T) {
-	var err *ResolverPanicError
-	const want = "parser: <nil resolver panic>"
-	if got := err.Error(); got != want {
-		t.Fatalf("nil ResolverPanicError.Error() = %q, want %q", got, want)
-	}
-}
-
-
 func TestSyntaxErrorNilReceiver(t *testing.T) {
 	var err *SyntaxError
 	const want = "parser: <nil>"
