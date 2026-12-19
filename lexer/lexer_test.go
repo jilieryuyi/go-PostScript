@@ -7730,3 +7730,68 @@ func TestLexHomogeneousNumberArraySignedIntegerRepresentationBoundaries(t *testi
 		})
 	}
 }
+
+func TestLexHomogeneousArrayTruncationErrorPositionAndNextRecovery(t *testing.T) {
+	tests := []struct {
+		name string
+		source []byte
+		wantNextOffset int
+	}{
+		{
+			name: "truncated-array-header",
+			source: []byte{149, '4', '2'},
+			wantNextOffset: 1,
+		},
+		{
+			name: "no-payload-bytes",
+			source: []byte{149, 0, 0, 1, '4', '2'},
+			wantNextOffset: 4,
+		},
+		{
+			name: "partial-payload-bytes",
+			source: []byte{149, 0, 0, 1, ' ', '4', '2'},
+			wantNextOffset: 4,
+		},
+		{
+			name: "partial-two-byte-elements",
+			source: []byte{149, 32, 0, 2, ' ', '4', '2'},
+			wantNextOffset: 4,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			lexer := New(tt.source)
+			_, err := lexer.Next()
+			if err == nil {
+				t.Fatal("malformed homogeneous array unexpectedly succeeded")
+			}
+			lexErr, ok := err.(*LexError)
+			if !ok {
+				t.Fatalf("error type = %T, want *LexError: %v", err, err)
+			}
+			if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+				t.Errorf("error position = %+v, want token start", lexErr.Position)
+			}
+
+			next, nextErr := lexer.Next()
+			if nextErr != nil {
+				t.Fatalf("Next after malformed token: %v", nextErr)
+			}
+			if next.Kind != Integer || next.Value != int64(42) {
+				t.Fatalf("Next after malformed token = %#v, want integer 42", next)
+			}
+			if next.Start.Offset != tt.wantNextOffset {
+				t.Errorf("recovery token offset = %d, want %d", next.Start.Offset, tt.wantNextOffset)
+			}
+
+			eof, eofErr := lexer.Next()
+			if eofErr != nil || eof.Kind != EOF {
+				t.Fatalf("Next after recovery token = %#v, %v; want EOF", eof, eofErr)
+			}
+			repeated, repeatedErr := lexer.Next()
+			if repeatedErr != nil || repeated.Kind != EOF || repeated.Start != eof.Start {
+				t.Fatalf("repeated EOF = %#v, %v; want stable EOF", repeated, repeatedErr)
+			}
+		})
+	}
+}
