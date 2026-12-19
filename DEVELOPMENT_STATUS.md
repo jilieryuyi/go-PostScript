@@ -3526,3 +3526,10 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 
 - [ ] CI run #2508 and #2894 are currently in progress.
 - No test/coverage pass is claimed until both runs complete.
+
+
+## 2026-12-19 — Increment 952
+
+- [x] BOS wrapper AST assertions, detached payload deep equality, nested reference metadata, and cycle EOF ordering corrected.
+- [ ] CI pending for latest code commit `df6fad2`.
+- Remaining: Parser arbitrary-token EOF placement and coverage gaps; Lexer binary sequence/line-ending/ASCII85 behavior and coverage.
