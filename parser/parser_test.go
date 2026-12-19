@@ -14787,7 +14787,8 @@ func TestBinaryObjectNodeEmptyArrayReferenceOffsetBoundaries(t *testing.T) {
 				}
 			})
 		}
-	})}
+	})
+}
 
 func TestNewWithMaxDepthNonPositiveUsesDefaultBoundary(t *testing.T) {
 	const defaultDepth = 256
