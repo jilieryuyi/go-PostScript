@@ -4803,3 +4803,16 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] CI checked: Go CI Run 50418915566 and Runner Diagnostic Run 50418915814 both failed; jobs exposed empty step lists and root cause is unavailable.
 - Plan: docs/plans/2026-12-19-executeonly-execution-boundaries-increment-531.md.
 - Test commit: 6dcd9cdbd91de96bbfbdc317410190e22d20c5f7.
+
+
+### Increment 532 — dictionary access metadata and dictionary-stack boundaries
+- [x] Verify maxlength remains available for ExecuteOnly and NoAccess dictionaries, without mutating dictionary contents.
+- [x] Verify known rejects NoAccess dictionaries and preserves operands on failure; ExecuteOnly dictionary readability is governed by Dictionary.Get and shared lookup paths.
+- [x] Verify begin accepts ReadOnly dictionaries and rejects ExecuteOnly/NoAccess without consuming operands or changing stack depth (existing matrix test).
+- [x] Verify a dictionary already on the dictionary stack becomes unreadable to lookup after its access is tightened to ExecuteOnly/NoAccess.
+- [x] Verify restoring permissions is rejected and stack structure remains stable after failed lookup.
+- [x] Keep tests in existing vm/vm_test.go; no new test file and no production changes.
+- [ ] Run gofmt, go test ./vm, and go test ./...; not executed in this environment.
+- [x] CI checked: Go CI Run 50419181706 and Runner Diagnostic Run 50419181830 both failed; jobs exposed empty step lists and root cause is unavailable.
+- Plan: docs/plans/2026-12-19-dictionary-access-stack-boundaries-increment-532.md.
+- Test commit: edefad7db298d7c97747881e29fe54ac76848586.
