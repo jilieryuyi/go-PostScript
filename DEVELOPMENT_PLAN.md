@@ -2493,3 +2493,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 ### Increment 808 — CI diagnostics
 - Go CI run `50465342395` and Runner Diagnostic run `50465342443` failed; both job step lists were empty and log downloads returned `BlobNotFound`.
 - No actionable test failure can be inferred. Runtime validation remains pending; CI failure does not block development.
+### Increment 809 — complete per-radix digit-value matrix
+- [x] Archive plan before implementation: `docs/plans/2026-12-19-lexer-radix-digit-matrix-increment-809.md`.
+- [x] Add `TestLexEveryLegalRadixDigitValue` to existing `lexer/lexer_test.go`; no new test file.
+- [x] Verify every legal digit value for every radix 2..36, uppercase alphabetic forms, and two-digit positional accumulation.
+- [x] Preserve Increment 808 invalid-boundary coverage.
+- [ ] Run gofmt, focused lexer tests, `go test ./...`, race, vet, and coverage; not executed in this GitHub-only session.
+- [ ] Check and record CI diagnostics; CI failures do not block development.
+- Implementation complete; runtime validation pending.
