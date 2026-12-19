@@ -500,6 +500,9 @@ func (p *Parser) parse() (*Program, error) {
 			}
 			return nil, &SyntaxError{Position: position, Message: "token stream is missing EOF"}
 		}
+		if err := validateTokenSourceSpan(tok); err != nil {
+			return nil, &SyntaxError{Position: tok.Start, Message: err.Error()}
+		}
 		if tok.Kind == lexer.EOF {
 			if tok.Start != tok.End {
 				return nil, &SyntaxError{Position: tok.Start, Message: "EOF token must have zero-width span"}
@@ -528,6 +531,9 @@ func (p *Parser) parseObject() (Node, error) {
 	tok, ok := p.current()
 	if !ok {
 		return Node{}, &SyntaxError{Message: "unexpected end of token stream"}
+	}
+	if err := validateTokenSourceSpan(tok); err != nil {
+		return Node{}, &SyntaxError{Position: tok.Start, Message: err.Error()}
 	}
 	if err := validateStructuralTokenPayload(tok); err != nil {
 		return Node{}, &SyntaxError{Position: tok.Start, Message: err.Error()}
@@ -638,6 +644,9 @@ func (p *Parser) parseComposite(kind NodeKind, closing lexer.Kind) (node Node, e
 	if !ok {
 		return Node{}, &SyntaxError{Message: "unexpected end of token stream"}
 	}
+	if err := validateTokenSourceSpan(open); err != nil {
+		return Node{}, &SyntaxError{Position: open.Start, Message: err.Error()}
+	}
 	if err := validateStructuralTokenPayload(open); err != nil {
 		return Node{}, &SyntaxError{Position: open.Start, Message: err.Error()}
 	}
@@ -672,6 +681,9 @@ func (p *Parser) parseComposite(kind NodeKind, closing lexer.Kind) (node Node, e
 		tok, ok := p.current()
 		if !ok {
 			return Node{}, &SyntaxError{Position: p.endPosition(), Message: "unterminated composite; expected " + closing.String()}
+		}
+		if err := validateTokenSourceSpan(tok); err != nil {
+			return Node{}, &SyntaxError{Position: tok.Start, Message: err.Error()}
 		}
 		if err := validateStructuralTokenPayload(tok); err != nil {
 			return Node{}, &SyntaxError{Position: tok.Start, Message: err.Error()}
@@ -934,6 +946,13 @@ func binaryObjectNodeWithResolver(seq *lexer.BinaryObjectSequence, index int, pa
 
 // validateStructuralTokenPayload enforces the nil payload representation emitted
 // by the lexer for EOF and composite delimiters.
+func validateTokenSourceSpan(tok lexer.Token) error {
+	if tok.Start.Offset < 0 || tok.End.Offset < 0 || tok.End.Offset < tok.Start.Offset {
+		return fmt.Errorf("invalid token source span: start offset %d, end offset %d", tok.Start.Offset, tok.End.Offset)
+	}
+	return nil
+}
+
 func validateStructuralTokenPayload(tok lexer.Token) error {
 	switch tok.Kind {
 	case lexer.EOF, lexer.ArrayStart, lexer.ArrayEnd,
