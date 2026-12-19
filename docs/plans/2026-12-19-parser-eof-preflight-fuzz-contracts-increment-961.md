@@ -24,10 +24,10 @@ Go CI #2908 / Runner Diagnostic #2522 checked the BOS fixture repairs:
 ## Checklist
 
 - [x] Archive this plan before implementation.
-- [ ] Fix the EOF span helper in `FuzzParserCompositeDelimiterBoundaryMatrix`.
-- [ ] Align missing-EOF error positions in the delimiter matrix and nested failure consistency fuzz.
-- [ ] Align cursor expectations in `FuzzParserEOFBoundaryLayouts` and `FuzzParserTopLevelInvalidTokenIsolation`.
-- [ ] Normalize EOF spans in sequential failure isolation and mixed-composite nesting success.
+- [x] Corrected the EOF span helper in `FuzzParserCompositeDelimiterBoundaryMatrix`; EOF End now equals Start.
+- [x] Aligned missing-EOF positions to the final token End in delimiter matrix and nested failure consistency fuzz.
+- [x] Changed invalid EOF layout and top-level invalid EOF cursor expectations to prevalidation cursor zero.
+- [x] Normalized EOF spans in sequential composite failure isolation, mixed-composite nesting success, and top-level invalid-token fixtures.
 - [ ] Update plan/status/log and inspect fresh CI.
 
 ## Acceptance
