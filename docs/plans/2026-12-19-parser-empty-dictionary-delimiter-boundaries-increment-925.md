@@ -20,7 +20,8 @@ Strengthen the parser boundary coverage for empty literal dictionaries when triv
 - [x] Covered comment/LF and CRLF trivia between delimiters.
 - [x] Asserted empty literal DictionaryNode, exact opening-token span, root ordering, preceding/following integer atoms, and final parser cursor/depth.
 - [x] No production changes and no additional test file.
-- [ ] Record CI/runtime validation honestly; CI failures do not block development.
+- [x] Go CI run #2817 and Runner Diagnostic #2431 were created for test commit `3b5e45b97bce2b9d4ab7bcdf87fb28215cf30b27`; both jobs completed with `failure`, but `steps=null` and `logs_url=null`, so the root cause is unknown. CI failure did not block development.
+- [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no passing-test or coverage claim is made.
 
 ## Validation
 - Run gofmt, focused Parser tests, go test ./..., race, vet, and coverage when a Go runtime is available.
