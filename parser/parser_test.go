@@ -2937,6 +2937,9 @@ func FuzzParserArbitraryTokenStreams(f *testing.F) {
 						if child.Kind != AtomNode || (child.Token.Kind != lexer.Integer && child.Token.Kind != lexer.Real) {
 							t.Fatalf("homogeneous array child %d = %#v, want numeric AtomNode", i, child)
 						}
+						if !reflect.DeepEqual(child.Token.Value, values[i]) {
+							t.Fatalf("homogeneous array child %d Value = %#v, want payload value %#v", i, child.Token.Value, values[i])
+						}
 					}
 				default:
 					t.Fatalf("array node has invalid opening token kind %v", node.Token.Kind)
@@ -2972,6 +2975,92 @@ func FuzzParserArbitraryTokenStreams(f *testing.F) {
 			}
 			previousTopLevelOffset = node.Token.Start.Offset
 			validate(node, 0)
+			if node.Token.Kind == lexer.BinaryObjectSequence {
+				sequence := node.Token.Value.(*lexer.BinaryObjectSequence)
+				var validateBOSObject func(Node, int, map[int]bool)
+				validateBOSObject = func(materialized Node, objectIndex int, path map[int]bool) {
+					t.Helper()
+					if objectIndex < 0 || objectIndex >= len(sequence.Objects) {
+						t.Fatalf("BOS AST references object index %d outside %d records", objectIndex, len(sequence.Objects))
+					}
+					object := sequence.Objects[objectIndex]
+					wantKind := lexer.Null
+					switch object.Type {
+					case 0:
+						wantKind = lexer.Null
+					case 1:
+						wantKind = lexer.Integer
+					case 2:
+						wantKind = lexer.Real
+					case 3:
+						switch object.Value.(type) {
+						case lexer.EncodedSystemName:
+							wantKind = lexer.EncodedName
+						default:
+							if object.Executable {
+								wantKind = lexer.Name
+							} else {
+								wantKind = lexer.LiteralName
+							}
+						}
+					case 4:
+						wantKind = lexer.Boolean
+					case 5:
+						wantKind = lexer.String
+					case 6:
+						wantKind = lexer.ImmediatelyEvaluatedName
+					case 9:
+						wantKind = lexer.ArrayStart
+					case 10:
+						wantKind = lexer.Mark
+					default:
+						t.Fatalf("successful BOS AST maps unsupported object type %d", object.Type)
+					}
+					if !reflect.DeepEqual(materialized.Token.Value, object.Value) {
+						t.Fatalf("BOS object %d AST Value = %#v, want source payload %#v", objectIndex, materialized.Token.Value, object.Value)
+					}
+					if materialized.Token.Kind != wantKind {
+						t.Fatalf("BOS object %d AST token kind = %v, want %v", objectIndex, materialized.Token.Kind, wantKind)
+					}
+					if object.Type == 9 {
+						if materialized.Kind != ArrayNode || materialized.Executable != object.Executable {
+							t.Fatalf("BOS array object %d materialized as kind/executable %d/%t, want ArrayNode/%t", objectIndex, materialized.Kind, materialized.Executable, object.Executable)
+						}
+						reference, ok := object.Value.(lexer.BinaryArrayReference)
+						if !ok {
+							t.Fatalf("BOS array object %d payload = %T, want BinaryArrayReference", objectIndex, object.Value)
+						}
+						if path[objectIndex] {
+							if len(materialized.Children) != 0 {
+								t.Fatalf("cyclic BOS array object %d unexpectedly expanded %d children", objectIndex, len(materialized.Children))
+							}
+							return
+						}
+						if len(materialized.Children) != reference.Length {
+							t.Fatalf("BOS array object %d child count = %d, want reference length %d", objectIndex, len(materialized.Children), reference.Length)
+						}
+						path[objectIndex] = true
+						defer delete(path, objectIndex)
+						for childIndex, child := range materialized.Children {
+							validateBOSObject(child, reference.Offset+childIndex, path)
+						}
+						return
+					}
+					if materialized.Kind != AtomNode {
+						t.Fatalf("BOS atom object %d materialized as node kind %d, want AtomNode", objectIndex, materialized.Kind)
+					}
+					wantExecutable := object.Executable && (object.Type == 3 || object.Type == 5)
+					if encoded, ok := object.Value.(lexer.EncodedSystemName); ok && object.Type == 3 {
+						wantExecutable = !encoded.Literal
+					}
+					if materialized.Executable != wantExecutable {
+						t.Fatalf("BOS atom object %d Executable = %t, want %t", objectIndex, materialized.Executable, wantExecutable)
+					}
+				}
+				for childIndex, child := range node.Children {
+					validateBOSObject(child, childIndex, make(map[int]bool))
+				}
+			}
 		}
 	})
 }
