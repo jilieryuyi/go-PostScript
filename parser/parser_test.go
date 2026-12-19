@@ -28454,3 +28454,54 @@ func TestParseCachesMissingEOFAfterValidBOS(t *testing.T) {
 		t.Fatalf("parser state after cached missing-EOF error = pos %d depth %d, want 1/0", p.pos, p.depth)
 	}
 }
+
+// TestParseSourceWithSystemNameResolverHandlesBOSHitAndMiss verifies the
+// public resolver pipeline for both resolved and unresolved BOS name records.
+func TestParseSourceWithSystemNameResolverHandlesBOSHitAndMiss(t *testing.T) {
+	resolvedIndex := uint32(77)
+	unresolvedIndex := uint32(88)
+	payload := append(
+		bosParserObject(0x83, ^uint16(0), resolvedIndex, false),
+		bosParserObject(6, ^uint16(0), unresolvedIndex, false)...,
+	)
+	totalLength := 4 + len(payload)
+	source := []byte{128, 2, byte(totalLength >> 8), byte(totalLength)}
+	source = append(source, payload...)
+
+	var calls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		calls = append(calls, index)
+		if index == resolvedIndex {
+			return "system-add", true
+		}
+		return "", false
+	})
+
+	program, err := ParseSourceWithSystemNameResolver(source, resolver)
+	if err != nil {
+		t.Fatalf("ParseSourceWithSystemNameResolver() error = %v", err)
+	}
+	if !reflect.DeepEqual(calls, []uint32{resolvedIndex, unresolvedIndex}) {
+		t.Fatalf("resolver calls = %v, want [%d %d]", calls, resolvedIndex, unresolvedIndex)
+	}
+	if program == nil || len(program.Nodes) != 1 {
+		t.Fatalf("program = %#v, want one BOS root", program)
+	}
+	root := program.Nodes[0]
+	if root.Kind != ArrayNode || !root.Executable || len(root.Children) != 2 {
+		t.Fatalf("BOS root = %#v, want executable array with two children", root)
+	}
+
+	resolved := root.Children[0]
+	if resolved.Kind != AtomNode || resolved.Token.Kind != lexer.Name ||
+		resolved.Token.Value != "system-add" || !resolved.Executable {
+		t.Errorf("resolved Type 3 name = %#v, want executable system-add name", resolved)
+	}
+
+	unresolved := root.Children[1]
+	encoded, ok := unresolved.Token.Value.(lexer.EncodedSystemName)
+	if unresolved.Kind != AtomNode || unresolved.Token.Kind != lexer.ImmediatelyEvaluatedName ||
+		!ok || encoded.Index != unresolvedIndex || unresolved.Executable {
+		t.Errorf("unresolved Type 6 name = %#v executable=%t, want encoded immediately-evaluated name index %d", unresolved.Token, unresolved.Executable, unresolvedIndex)
+	}
+}
