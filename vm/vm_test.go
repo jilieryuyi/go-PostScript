@@ -13635,3 +13635,70 @@ func TestExecutePutMutationsSurviveLaterOperatorFailure(t *testing.T) {
 		if err != nil || !found || !reflect.DeepEqual(got, want) { t.Fatalf("dictionary value = %#v found=%v err=%v; want %#v", got, found, err, want) }
 	})
 }
+
+// TestExecutePutIntervalOverlappingViewsSurviveLaterOperatorFailure verifies
+// putinterval snapshots overlapping source data and that successful writes
+// remain visible when a subsequent operator fails.
+func TestExecutePutIntervalOverlappingViewsSurviveLaterOperatorFailure(t *testing.T) {
+	operatorErr := errors.New("increment 522 deliberate later failure")
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil { t.Fatal(err) }
+	if err := registry.Register("increment-522-fail", func(*ExecutionContext) error { return operatorErr }); err != nil {
+		t.Fatal(err)
+	}
+
+	t.Run("overlapping array views", func(t *testing.T) {
+		base := object.ArrayFrom([]object.Object{
+			{Kind: object.IntegerKind, Value: int64(1)},
+			{Kind: object.IntegerKind, Value: int64(2)},
+			{Kind: object.IntegerKind, Value: int64(3)},
+			{Kind: object.IntegerKind, Value: int64(4)},
+		})
+		source, err := base.Slice(0, 3)
+		if err != nil { t.Fatal(err) }
+		destination, err := base.Slice(1, 4)
+		if err != nil { t.Fatal(err) }
+		context, err := NewExecutionContext(8, 4, 30)
+		if err != nil { t.Fatal(err) }
+		interpreter, err := NewInterpreter(context, registry, 8)
+		if err != nil { t.Fatal(err) }
+		err = interpreter.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.ArrayKind, Value: destination},
+			{Kind: object.IntegerKind, Value: int64(0)},
+			{Kind: object.ArrayKind, Value: source},
+			{Kind: object.OperatorKind, Value: "putinterval"},
+			{Kind: object.OperatorKind, Value: "increment-522-fail"},
+		}})
+		if !errors.Is(err, operatorErr) { t.Fatalf("Execute error = %v, want %v", err, operatorErr) }
+		got, err := base.Values()
+		want := []object.Object{
+			{Kind: object.IntegerKind, Value: int64(1)},
+			{Kind: object.IntegerKind, Value: int64(1)},
+			{Kind: object.IntegerKind, Value: int64(2)},
+			{Kind: object.IntegerKind, Value: int64(3)},
+		}
+		if err != nil || !reflect.DeepEqual(got, want) { t.Fatalf("base array = %#v, err=%v; want %#v", got, err, want) }
+	})
+
+	t.Run("overlapping string views", func(t *testing.T) {
+		base := object.StringFromText("abcd")
+		source, err := base.Slice(0, 3)
+		if err != nil { t.Fatal(err) }
+		destination, err := base.Slice(1, 4)
+		if err != nil { t.Fatal(err) }
+		context, err := NewExecutionContext(8, 4, 30)
+		if err != nil { t.Fatal(err) }
+		interpreter, err := NewInterpreter(context, registry, 8)
+		if err != nil { t.Fatal(err) }
+		err = interpreter.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.StringKind, Value: destination},
+			{Kind: object.IntegerKind, Value: int64(0)},
+			{Kind: object.StringKind, Value: source},
+			{Kind: object.OperatorKind, Value: "putinterval"},
+			{Kind: object.OperatorKind, Value: "increment-522-fail"},
+		}})
+		if !errors.Is(err, operatorErr) { t.Fatalf("Execute error = %v, want %v", err, operatorErr) }
+		got, err := base.Text()
+		if err != nil || got != "aabc" { t.Fatalf("base string = %q, err=%v; want %q", got, err, "aabc") }
+	})
+}
