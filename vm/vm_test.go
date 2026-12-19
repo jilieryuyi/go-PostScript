@@ -8029,7 +8029,6 @@ func TestNestedRepeatExecutesDynamicExecutableArraysInOrder(t *testing.T) {
 	}
 	innerProcedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{dynamicArray}}
 	outerProcedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
-		{Kind: object.IntegerKind, Value: int64(1)},
 		{Kind: object.IntegerKind, Value: int64(2)},
 		innerProcedure,
 		{Kind: object.NameKind, Value: "repeat", Executable: true},
