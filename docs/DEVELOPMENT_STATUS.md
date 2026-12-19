@@ -6147,6 +6147,6 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Verified adding a new key beyond capacity fails without partial mutation or operand-stack changes.
 - [x] Tests remain in vm/vm_test.go; no new test file and no production code changes.
 - [ ] Local gofmt, go test ./vm, and go test ./... were not executed; no pass is claimed.
-- [x] Push workflow lookup for test commit d1c2216ac16dceeaca9f16608ea1ffdcced7fd57 returned no runs; CI status unavailable.
+- [x] CI checked: Go CI Run 50417858026 and Runner Diagnostic Run 50417858029 failed; both job step lists were empty and log retrieval returned BlobNotFound. Root cause unknown.
 - Plan: docs/plans/2026-12-19-dictionary-copy-alias-merge-increment-528.md.
 - Test commit: d1c2216ac16dceeaca9f16608ea1ffdcced7fd57.
