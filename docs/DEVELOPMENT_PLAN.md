@@ -5112,5 +5112,5 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Added invalid field combinations for Null, Integer, Real scale, Boolean, Mark, reserved/undefined types, Name/String data ranges, and Array alignment/range.
 - [x] Covered system-name resolution success and unresolved index errors using the resolver-aware constructor.
 - [ ] Local `gofmt`, `go test ./lexer`, and `go test ./...` were not executed; no pass is claimed.
-- CI Go run `50438221466` for test commit `c7816601c31460e588bf70a09c7933ad2ad0c9a7` is queued; job `test` has not started, so no CI result is claimed.
+- CI Go run `50438221466` and Runner Diagnostic run `50438221422` failed; Go job `test` reports `steps=[]`, so no test output or root cause is available. No pass is claimed; CI failure does not block further work.
 - Plan: `docs/plans/2026-12-19-bos-object-type-field-validation-increment-629.md`; final test commit `c7816601c31460e588bf70a09c7933ad2ad0c9a7`.
