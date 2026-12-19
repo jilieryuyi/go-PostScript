@@ -11,11 +11,11 @@ Verify through the public Parse path that a BOS declared-size/source-span mismat
 ## Checklist
 
 - [x] Archive this plan before implementation.
-- [ ] Add one integration test to `parser/parser_test.go` beside BOS preflight side-effect tests.
-- [ ] Assert SyntaxError type, diagnostic, and token position.
-- [ ] Assert Resolver is never called and Parser cursor/depth remain at entry state.
-- [ ] Recheck Go CI #3149 and Runner Diagnostic #2763; capture logs if available.
-- [ ] Update plan, development plan, status, and log.
+- [x] Added one integration test to `parser/parser_test.go` beside BOS preflight side-effect tests.
+- [x] Asserted SyntaxError type, declared-size/source-span diagnostic, and token position.
+- [x] Asserted Resolver is never called, Parser cursor/depth remain at entry state, and the failure is cached on repeated Parse.
+- [x] Rechecked Go CI #3149 and Runner Diagnostic #2763; both remain pending/queued without runnable job logs.
+- [x] Updated plan, development plan, status, and log.
 
 ## Guardrails
 
