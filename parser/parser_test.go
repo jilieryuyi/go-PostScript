@@ -22636,6 +22636,94 @@ func TestParserResolverEmptyNamePreservesNameAttributes(t *testing.T) {
 	})
 }
 
+// TestParserResolverMissIgnoresNonEmptyCandidate verifies a Resolver's
+// candidate name is ignored whenever found is false, for both ordinary tokens
+// and each BOS encoded-name representation.
+func TestParserResolverMissIgnoresNonEmptyCandidate(t *testing.T) {
+	const (
+		ordinaryExecutable uint32 = 901
+		ordinaryLiteral    uint32 = 902
+		bosExecutable      uint32 = 903
+		bosLiteral         uint32 = 904
+		bosImmediate       uint32 = 905
+	)
+	sequence := &lexer.BinaryObjectSequenceData{
+		TopLevelCount: 3,
+		Objects: []lexer.BinaryObject{
+			{Type: 3, Length: ^uint16(0), Executable: true, Value: lexer.EncodedSystemName{Index: bosExecutable}},
+			{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: bosLiteral, Literal: true}},
+			{Type: 6, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: bosImmediate}},
+		},
+	}
+	tokens := []lexer.Token{
+		{Kind: lexer.EncodedName, Text: "original-executable", Value: lexer.EncodedSystemName{Index: ordinaryExecutable}},
+		{Kind: lexer.EncodedName, Text: "original-literal", Value: lexer.EncodedSystemName{Index: ordinaryLiteral, Literal: true}},
+		{Kind: lexer.BinaryObjectSequence, Value: sequence},
+		{Kind: lexer.EOF},
+	}
+	var calls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		calls = append(calls, index)
+		return fmt.Sprintf("must-not-use-%d", index), false
+	})
+
+	program, err := NewWithSystemNameResolver(tokens, resolver).Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	wantCalls := []uint32{ordinaryExecutable, ordinaryLiteral, bosExecutable, bosLiteral, bosImmediate}
+	if !reflect.DeepEqual(calls, wantCalls) {
+		t.Fatalf("Resolver calls = %v, want source-order calls %v", calls, wantCalls)
+	}
+	if program == nil || len(program.Nodes) != 3 {
+		t.Fatalf("Program = %#v, want two ordinary names and one BOS root", program)
+	}
+
+	assertEncoded := func(label string, node Node, wantIndex uint32, wantLiteral, wantExecutable bool) {
+		t.Helper()
+		encoded, ok := node.Token.Value.(lexer.EncodedSystemName)
+		if !ok {
+			t.Fatalf("%s payload = %#v (%T), want EncodedSystemName", label, node.Token.Value, node.Token.Value)
+		}
+		if node.Kind != AtomNode || node.Token.Kind != lexer.EncodedName ||
+			encoded.Index != wantIndex || encoded.Literal != wantLiteral ||
+			node.Executable != wantExecutable {
+			t.Errorf("%s = %#v, encoded=%#v; want encoded index=%d literal=%t executable=%t",
+				label, node, encoded, wantIndex, wantLiteral, wantExecutable)
+		}
+		if strings.Contains(node.Token.Text, "must-not-use-") {
+			t.Errorf("%s token text leaked rejected Resolver candidate: %q", label, node.Token.Text)
+		}
+	}
+	assertEncoded("ordinary executable", program.Nodes[0], ordinaryExecutable, false, true)
+	assertEncoded("ordinary literal", program.Nodes[1], ordinaryLiteral, true, false)
+	if program.Nodes[0].Token.Text != "original-executable" ||
+		program.Nodes[1].Token.Text != "original-literal" {
+		t.Errorf("ordinary token texts = %q, %q; want original source texts",
+			program.Nodes[0].Token.Text, program.Nodes[1].Token.Text)
+	}
+
+	bos := program.Nodes[2]
+	if bos.Kind != ArrayNode || len(bos.Children) != 3 {
+		t.Fatalf("BOS node = %#v, want three name children", bos)
+	}
+	assertEncoded("BOS Type 3 executable", bos.Children[0], bosExecutable, false, true)
+	assertEncoded("BOS Type 3 literal", bos.Children[1], bosLiteral, true, false)
+	immediate := bos.Children[2]
+	immediateEncoded, ok := immediate.Token.Value.(lexer.EncodedSystemName)
+	if !ok {
+		t.Fatalf("BOS Type 6 payload = %#v (%T), want EncodedSystemName", immediate.Token.Value, immediate.Token.Value)
+	}
+	if immediate.Kind != AtomNode || immediate.Token.Kind != lexer.ImmediatelyEvaluatedName ||
+		immediateEncoded.Index != bosImmediate || immediate.Executable {
+		t.Errorf("BOS Type 6 miss = %#v, encoded=%#v; want preserved immediate index %d and executable=false",
+			immediate, immediateEncoded, bosImmediate)
+	}
+	if strings.Contains(immediate.Token.Text, "must-not-use-") {
+		t.Errorf("BOS Type 6 token text leaked rejected Resolver candidate: %q", immediate.Token.Text)
+	}
+}
+
 // TestParserBOSResolverPanicIsCached covers the Resolver call path used while
 // expanding binary object sequence name-table entries.
 func TestParserBOSResolverPanicIsCached(t *testing.T) {
