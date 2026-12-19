@@ -5067,3 +5067,14 @@
 - Plan: docs/plans/2026-12-19-object-readonly-execution-permission-increment-525.md.
 
 - Follow-up correction: fixed the string fixture callback signature in the VM regression test (commit afea3ef083be31cc600397158e27efbc544faf93).
+
+
+## 2026-12-19 — Increment 526: VM access-operator transition matrix
+- Added TestAccessOperatorsApplyMonotonicTransitionsToAliasedComposites to existing vm/vm_test.go.
+- The table-driven cases cover arrays, strings, and dictionaries through readonly, executeonly, and noaccess. They assert expected read/write behavior, alias visibility, and monotonic permission transitions.
+- Rejected ExecuteOnly -> ReadOnly and NoAccess -> ReadOnly transitions must preserve operand references/order and the underlying access state.
+- No production code change and no new test file; related VM cases remain grouped together.
+- Local gofmt and Go tests were not executed through this environment; no passing result is claimed.
+- Go CI Run 50417316829 and Runner Diagnostic Run 50417316892 failed. Job step details and logs were unavailable (steps=null, logs_url=null); root cause unknown. This does not block the next increment.
+- Plan: docs/plans/2026-12-19-vm-access-operator-transition-matrix-increment-526.md.
+- Test commit: d968509fb05993adc52b08d44704e8139c0ec3d1.
