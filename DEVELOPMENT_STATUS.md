@@ -1027,5 +1027,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Repeated EOF tokens are identical after recoverable and terminal lexical errors.
 - [x] `All()` and `Next()` report the same first `LexError` position and message.
 - [ ] Local gofmt, `go test ./lexer`, and `go test ./...` were not executed; no pass is claimed.
-- [x] CI lookup returned no push workflow runs for test commit `cc99ac713023c626fd78aa78ed08109530575406`; no pass is claimed.
+- [x] Go CI run `50441533534` and Runner Diagnostic run `50441533570` failed; job records expose no steps or log URLs, so the cause is unknown. No pass is claimed; CI failure does not block development.
 - Plan: `docs/plans/2026-12-19-lexer-error-recovery-eof-increment-649.md`.
