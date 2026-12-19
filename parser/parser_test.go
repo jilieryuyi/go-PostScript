@@ -22509,6 +22509,47 @@ func TestParserResolverPanicIsCached(t *testing.T) {
 	}
 }
 
+// TestParserBOSResolverPanicIsCached covers the Resolver call path used while
+// expanding binary object sequence name-table entries.
+func TestParserBOSResolverPanicIsCached(t *testing.T) {
+	panicValue := "BOS resolver panic"
+	resolverCalls := 0
+	resolver := lexer.SystemNameResolverFunc(func(uint32) (string, bool) {
+		resolverCalls++
+		panic(panicValue)
+	})
+	sequence := &lexer.BinaryObjectSequenceData{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{{
+			Type: 3, Length: ^uint16(0), Executable: true,
+			Value: lexer.EncodedSystemName{Index: 32},
+		}},
+	}
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: sequence},
+		{Kind: lexer.EOF},
+	}, resolver)
+
+	program, err := p.Parse()
+	panicErr, ok := err.(*ResolverPanicError)
+	if program != nil || !ok {
+		t.Fatalf("Parse() = (%#v, %T %v), want nil Program and *ResolverPanicError", program, err, err)
+	}
+	if panicErr.Value != panicValue {
+		t.Fatalf("ResolverPanicError.Value = %#v, want %#v", panicErr.Value, panicValue)
+	}
+	cachedProgram, cachedErr := p.Parse()
+	if cachedProgram != nil || cachedErr != err {
+		t.Fatalf("repeated Parse() = (%#v, %p), want nil and cached error %p", cachedProgram, cachedErr, err)
+	}
+	if resolverCalls != 1 {
+		t.Fatalf("Resolver calls = %d, want exactly one", resolverCalls)
+	}
+	if p.pos != 0 || p.depth != 0 {
+		t.Fatalf("Parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
+	}
+}
+
 // TestParserParseFailureCacheAndCursorMatrix verifies every major top-level
 // syntax failure is cached once and leaves a stable parser boundary.
 func TestParserParseFailureCacheAndCursorMatrix(t *testing.T) {
