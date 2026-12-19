@@ -29,7 +29,7 @@ CI coverage artifact from run 2926 (source commit `d3085a0`) reports 16 uncovere
 - [ ] Cover binary metadata and materialization budget validation.
 - [ ] Cover adjacent source-coordinate delta rejection.
 - [x] CI coverage artifact from run 2946 confirms 100% Parser statement coverage; Lexer coverage is also 100%. The package-specific coverage test steps succeeded.
-- [ ] Update plan/status/log incrementally.
+- [x] Updated plan/status/log incrementally, including the EOF cursor contract and gofmt corrections.
 
 ## Validation evidence
 
