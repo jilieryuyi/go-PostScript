@@ -7950,3 +7950,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - GitHub created new Go CI run `50546517568` for commit `40e489e8bf5492648f78b8ed7a5dfb1199709846`, with one `test` job (`155965810905`).
 - The new run is still Queued and has no logs, started steps, or artifacts. This is a better execution state than the old zero-job Pending record, but runner execution is not yet confirmed.
 - No test, race, fuzz, vet, formatting, or coverage pass is claimed.
+
+## Increment 1177 — PLRM numeric and ASCII85 grammar audit
+- Plan: `docs/plans/2026-12-20-plrm-numeric-ascii85-audit-increment-1177.md`.
+- Reviewed numeric token parsing against PLRM, including exponent real forms, decimal integers, and radix numbers; checked the existing regression matrix.
+- Reviewed ASCII85 delimiter handling, scanner whitespace, alphabet bounds, zero shorthand placement, 32-bit tuple limits, and partial tuples.
+- No concrete mismatch was established; avoided speculative source changes and kept Lexer tests in the existing consolidated test file.
+- Go CI `50546517568` and Runner Diagnostic `50544561171` remain queued without runner output. Tests and coverage are unverified.
