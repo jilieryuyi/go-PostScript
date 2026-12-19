@@ -5472,7 +5472,7 @@
 - [x] Added `TestPushProcedureScopeSnapshotsMarkerMetadata` to existing `vm/vm_test.go`; no new test file.
 - [x] Verified post-scheduling mutation of the original marker's kind/count does not alter queued metadata, and procedure child backing remains shared.
 - [ ] Local `gofmt`, `go test ./vm`, and `go test ./...` were not executed through this GitHub connection; no test pass is claimed.
-- [ ] CI workflow status could not be retrieved for test commit `efc059e712fd464bff2d76b9b31e5b838cce7dd6`; no run result is claimed.
+- [x] Go validation check `155615231125` and test check `155615230916` both completed with failure. The check summaries contain no diagnostic text; annotation retrieval was unavailable, so the cause is unconfirmed. CI failure does not block subsequent development.
 - Plan archive: `docs/plans/2026-12-19-vm-execution-marker-metadata-snapshot-increment-605.md`.
 - Implementation commit: `279ff47be1e7cef83ba22ac79b91b5090a3d0a90`.
 - Test commit: `efc059e712fd464bff2d76b9b31e5b838cce7dd6`.
