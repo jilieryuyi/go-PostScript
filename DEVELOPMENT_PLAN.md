@@ -5126,3 +5126,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Confirmed no runner logs or coverage artifacts are available; grouped Lexer/Parser test sources remain in their existing module test files.
 - [ ] Resume gofmt, focused/full tests, race, fuzz, vet, and coverage collection when runner execution or a local checkout becomes available.
 - No speculative code/test/workflow change; retain 100% Lexer/Parser coverage gates.
+
+
+## Increment 1161 — CI manual-dispatch recovery runbook
+- [x] Archived plan: docs/plans/2026-12-20-ci-manual-dispatch-runbook-increment-1161.md.
+- [x] Verified exact workflow names and manual-dispatch support for Go CI, Runner Diagnostic, and Parser and Lexer Coverage.
+- [x] Checked public GitHub status: Actions currently reports operational; no platform-wide incident is asserted.
+- [x] Added docs/CI_RECOVERY.md with manual dispatch steps, artifact retrieval, evidence capture, and validation safeguards.
+- [ ] Authorized repository operator dispatches the workflows on main; obtain run IDs/logs and coverage profiles.
+- [ ] Resume implementation from concrete failures and actual coverage gaps.
