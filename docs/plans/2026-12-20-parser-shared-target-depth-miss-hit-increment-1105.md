@@ -27,3 +27,10 @@ Exercise one shared encoded-name target reached first through a shallow top-leve
 - Starting HEAD: `69bfcff235c7cc4a352162eb013315b5399fcb10`.
 - Go CI #3211 remains pending with no jobs; Runner Diagnostic #2825 remains queued without steps/logs.
 - Test execution remains unverified.
+
+
+## Post-commit CI observation
+- Go CI #3212: run `50530711983`, pending with an empty Jobs list.
+- Runner Diagnostic #2826: run `50530711960`, validation job `155916348071` queued without steps/logs.
+- Go CI #3211 was cancelled after this newer test commit superseded it.
+- No test/race/fuzz/coverage/vet pass is claimed; execution remains unverified.
