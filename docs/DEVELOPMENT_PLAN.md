@@ -7192,3 +7192,11 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Correct Object permission/alias, Parser byte-clone/cycle, and VM bind/stopped test cases.
 - [x] Strengthen VM callback context-stack integrity checks.
 - [ ] Verify latest CI #3319 and address remaining BOS/runtime failures.
+
+
+### 2026-12-20 — Increment 1214: BOS fixture and recovery audit
+- [x] Archive incremental plan.
+- [x] Correct extended BOS header count byte offsets and fuzz fixture.
+- [x] Correct BOS truncation/recovery and object-record/string-data boundary cases.
+- [x] Correct homogeneous array offsets and post-BOS LiteralName expectation.
+- [ ] Verify CI #3322 and remaining Lexer failures.
