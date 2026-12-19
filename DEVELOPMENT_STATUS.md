@@ -2048,3 +2048,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] CI status pending for commit `f155d50`.
 
 - CI result: Go CI #2585 and Runner Diagnostic #2199 failed; both jobs returned `steps=null` and `logs_url=null`, with no actionable diagnostic. CI failure does not block development.
+
+
+## 2026-12-19 — Increment 760: top-level Program root order and atom semantics
+- [x] Archived plan at `docs/plans/2026-12-19-parser-top-level-root-order-atom-semantics-increment-760.md`.
+- [x] Added `TestParserTopLevelRootsPreserveAtomicKindsOrderAndSourceSpans` in `parser/parser_test.go`.
+- [x] Covers every supported atomic token kind, including both executable and literal EncodedName forms.
+- [x] Interleaves atom roots with array, procedure, and dictionary roots; checks exact source Token metadata, payload, text, positions, executable flags, child order, and node kinds.
+- [x] Verifies EOF is not materialized as a Program root and final cursor/depth are correct.
+- [x] No new test file and no production-code change.
+- [ ] gofmt, focused tests, `go test ./parser`, `go test ./...`, race, and vet not executed; no pass claimed.
+- [ ] CI status pending for commit `9474e56`.
