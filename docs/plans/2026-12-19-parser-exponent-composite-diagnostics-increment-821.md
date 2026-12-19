@@ -2,7 +2,7 @@
 
 - Date: 2026-12-19
 - Branch: main
-- Status: Planned
+- Status: Implemented; runtime validation pending
 - Module: Parser composite termination and mismatch diagnostics
 - Motivation: Increment 820 checks numeric/name token classification within composites. Numeric exponent tokens must not interfere with structural delimiter handling or error locations when a composite is incomplete or closed with the wrong delimiter.
 - Scope:
@@ -11,10 +11,10 @@
   - Exercise mismatched closing delimiters after exponent Real operands.
   - Assert SyntaxError type, diagnostic text, and exact byte/line/column position.
 - Acceptance criteria:
-  - [ ] Add table-driven malformed composite coverage to existing Parser tests.
-  - [ ] Verify EOF positions after exponent operands for all three composite forms.
-  - [ ] Verify mismatched delimiter positions after exponent operands.
+  - [x] Add table-driven malformed composite coverage to existing Parser tests.
+  - [x] Verify EOF positions after exponent operands for all three composite forms.
+  - [x] Verify mismatched delimiter positions after exponent operands.
   - [ ] Run gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage when a runnable checkout/runner is available; do not claim unexecuted checks.
-  - [ ] Inspect CI evidence; missing workflow runs/logs are infrastructure-unknown and do not block the next increment.
+  - [x] Checked push workflow runs for test commit `11b3c10`; no runs were returned. No CI failure is inferred.
   - [ ] Incrementally update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `docs/PARSER_COVERAGE.md`.
 - Test organization: keep Parser tests in `parser/parser_test.go`.
