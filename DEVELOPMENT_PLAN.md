@@ -2360,3 +2360,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, focused fuzzing, parser/full tests, race, and vet when available.
 - [ ] Record CI result; failures do not block development.
 - CI: no push workflow runs were returned for implementation commit `ad5e2874f8d014d8c85d261fa0b7375f1409db9e`; outcome unavailable. Runtime validation pending; CI does not block development.\n
+
+### Increment 795 — BOS mixed-cycle clone invariance under token-root permutations
+- [x] Archive plan at `docs/plans/2026-12-19-parser-bos-graph-root-permutation-increment-795.md`.
+- [ ] Add bounded fuzz coverage in existing `parser/parser_test.go`; no new test file.
+- [ ] Exercise permutations of five roots across a three-BOS cyclic graph and shared `[]any` regions.
+- [ ] Verify topology, source detachment, alias-local mutation, and cross-Parser isolation.
+- [ ] Run gofmt, focused fuzzing, parser/full tests, race, and vet when available.
+- [ ] Record CI result; failures do not block development.
