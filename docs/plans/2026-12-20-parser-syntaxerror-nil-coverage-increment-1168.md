@@ -10,9 +10,9 @@
 - [x] The only reported Parser function below full coverage was `(*SyntaxError).Error` at 66.7%; current source contains a nil-receiver branch returning `parser: <nil>`.
 
 ## Plan
-- [ ] Add a focused nil-receiver test to the existing aggregated `parser/parser_test.go`.
-- [ ] Keep all parser tests in the existing module test file.
-- [ ] Verify the changed test source and preserve all CI coverage gates.
+- [x] Added a focused nil-receiver test to the existing aggregated `parser/parser_test.go`.
+- [x] Kept parser tests in the existing module test file; no new test file was created.
+- [x] Re-read the changed test and confirmed the canonical CI coverage gates are unchanged.
 - [ ] Wait for a current-main Actions run and inspect its actual result; do not extrapolate from the historical commit.
 
 ## Validation
