@@ -407,7 +407,11 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		stepsBefore := context.steps
 		err := operatorRegistry.Execute(name, context)
 		integrityChanged := false
-		configurationChanged := i.Context != context || i.Operators != operatorRegistry || i.ExecutionStack != executionStack || i.executionGuard != guard || i.contextIdentity != identity
+		configurationChanged := i.Context != context || i.Operators != operatorRegistry || i.ExecutionStack != executionStack ||
+			i.executionGuard != guard || i.contextIdentity != identity ||
+			context.OperandStack != operandStack || context.DictionaryStack != dictionaryStack ||
+			context.ExecutionStack != executionStack || context.SystemDictionary != systemDictionary ||
+			context.UserDictionary != userDictionary
 		if configurationChanged {
 			integrityChanged = true
 		}
