@@ -19627,3 +19627,93 @@ func TestOperatorRegistryReentrantCallbackAndPanicSideEffects(t *testing.T) {
 		t.Fatalf("steps after retained operator execution = %d, want 3", context.Steps())
 	}
 }
+
+
+func TestZeroValueOperatorRegistryConcurrentInitializationAndReuse(t *testing.T) {
+	var registry OperatorRegistry
+
+	const writers = 24
+	const readers = 6
+	start := make(chan struct{})
+	var wg sync.WaitGroup
+	var winners int
+	var winnerMu sync.Mutex
+
+	for i := 0; i < writers; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			<-start
+			err := registry.Register("zero_value_first_operator", func(*ExecutionContext) error {
+				return nil
+			})
+			if err == nil {
+				winnerMu.Lock()
+				winners++
+				winnerMu.Unlock()
+			} else if err.Error() != `vm: operator "zero_value_first_operator" already registered` {
+				t.Errorf("zero-value concurrent Register returned unexpected error: %v", err)
+			}
+		}()
+	}
+	for i := 0; i < readers; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			<-start
+			for j := 0; j < 100; j++ {
+				// Before the first writer initializes the map, Has may return
+				// false. Both states are valid; neither may panic or race.
+				_ = registry.Has("zero_value_first_operator")
+				names := registry.Names()
+				if !sort.StringsAreSorted(names) {
+					t.Errorf("zero-value Names returned unsorted values: %v", names)
+					return
+				}
+			}
+		}()
+	}
+	close(start)
+	wg.Wait()
+
+	winnerMu.Lock()
+	gotWinners := winners
+	winnerMu.Unlock()
+	if gotWinners != 1 {
+		t.Fatalf("successful first registrations = %d, want exactly one", gotWinners)
+	}
+	if !registry.Has("zero_value_first_operator") {
+		t.Fatal("zero-value registry did not retain the winning registration")
+	}
+	names := registry.Names()
+	if len(names) != 1 || names[0] != "zero_value_first_operator" {
+		t.Fatalf("zero-value registry Names = %v, want exactly the registered name", names)
+	}
+
+	if err := registry.Register("zero_value_panicking_operator", func(*ExecutionContext) error {
+		panic("zero-value registry panic")
+	}); err != nil {
+		t.Fatalf("register panic probe: %v", err)
+	}
+	context, err := NewExecutionContext(2, 1, 4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("zero_value_panicking_operator", context); err == nil ||
+		err.Error() != `vm: operator "zero_value_panicking_operator" panicked: zero-value registry panic` {
+		t.Fatalf("zero-value registry panic error = %v", err)
+	}
+
+	if err := registry.Register("zero_value_after_panic", func(c *ExecutionContext) error {
+		return c.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(611)})
+	}); err != nil {
+		t.Fatalf("register after panic: %v", err)
+	}
+	if err := registry.Execute("zero_value_after_panic", context); err != nil {
+		t.Fatalf("execute after panic: %v", err)
+	}
+	got, err := context.OperandStack.Pop()
+	if err != nil || got.Kind != object.IntegerKind || got.Value != int64(611) {
+		t.Fatalf("zero-value registry result after panic = %#v, %v; want integer 611", got, err)
+	}
+}
