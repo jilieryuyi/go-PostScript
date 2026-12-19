@@ -5264,3 +5264,14 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - 测试提交：`a231dc961dfa7fdd4a68dee3b3495e2865b872cd`；断言修正：`00cd3ebe5a9603d6fed229685900cf05dbf6436b`、`d6fe520ed98df3dc9c21f44283a157a9eec88321`。
 
 - CI snapshot for Increment 1141 test-fix commit `d6fe520ed98df3dc9c21f44283a157a9eec88321`: Go CI run `50538250512` remains pending with no jobs reported; Runner Diagnostic run `50538250452` is queued, job `155939946166` has not started. The previous Go CI run `50538215223` for the AST assertion commit was cancelled. No test execution result is available; gofmt and tests are not marked passed.
+
+
+## Increment 1142 — 嵌套 BOS 根之间重叠 []any 视图的 Resolver 隔离
+- **状态：测试已提交，运行验证待完成**
+- [x] 计划先行归档。
+- [x] 覆盖三种不同 len/cap 的重叠 `[]any` 视图，首尾不直接重叠、中间视图连接两侧。
+- [x] 覆盖容量尾部 BOS 图、视图回指、三种 Token 根顺序及 Resolver 对调用方图的修改。
+- [x] 验证快照别名拓扑、调用方隔离、Resolver AST 输出和缓存结果。
+- [ ] gofmt、定向测试和全量测试待实际执行。
+- [ ] CI 待检查。
+- 测试提交：`984983fe72a32015dd70ab899e3834a00769a32c`。
