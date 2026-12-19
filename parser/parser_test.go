@@ -40803,3 +40803,143 @@ func TestNewPreservesZeroLengthByteViewOverlapInsideNestedBOSCyclesAcrossRootOrd
 		}
 	}
 }
+
+
+// TestNewPreservesZeroLengthOverlappingAnyViewsAcrossNestedBOSRootsAcrossRootOrders
+// verifies zero-length []any views retain capacity-backed transitive aliases
+// when their reachable graph contains cyclic BOS roots.
+func TestNewPreservesZeroLengthOverlappingAnyViewsAcrossNestedBOSRootsAcrossRootOrders(t *testing.T) {
+	for _, order := range [][3]int{{0, 1, 2}, {2, 1, 0}, {1, 0, 2}} {
+		anyBacking := make([]any, 8)
+		nodes := [3]*lexer.BinaryObjectSequenceData{
+			{TopLevelCount: 1},
+			{TopLevelCount: 1},
+			{TopLevelCount: 1},
+		}
+		tableBackings := [3][]lexer.BinaryObject{
+			make([]lexer.BinaryObject, 2),
+			make([]lexer.BinaryObject, 2),
+			make([]lexer.BinaryObject, 2),
+		}
+		for i := range nodes {
+			nodes[i].Objects = tableBackings[i][:1:2]
+			tableBackings[i][0] = lexer.BinaryObject{Type: 1, Value: nodes[(i+1)%len(nodes)]}
+		}
+
+		// All views have len 0 and cap 4. A and C do not overlap directly;
+		// B bridges their backing ranges through capacity-only elements.
+		viewA := anyBacking[0:0:4]
+		viewB := anyBacking[2:2:6]
+		viewC := anyBacking[4:4:8]
+		anyBacking[0], anyBacking[1], anyBacking[2], anyBacking[3] =
+			nodes[0], nodes[1], nodes[2], "bridge"
+		anyBacking[4], anyBacking[5], anyBacking[6], anyBacking[7] =
+			"tail-a", "tail-b", "tail-c", "tail-d"
+		views := [3][]any{viewA, viewB, viewC}
+		for i := range nodes {
+			tableBackings[i][1] = lexer.BinaryObject{Type: 5, Value: views[i]}
+		}
+
+		const resolverIndex uint32 = 1143
+		outer := &lexer.BinaryObjectSequenceData{
+			TopLevelCount: 1,
+			Objects: []lexer.BinaryObject{{
+				Type: 3, Length: ^uint16(0), Executable: true,
+				Value: lexer.EncodedSystemName{Index: resolverIndex},
+			}},
+		}
+		resolverCalls := 0
+		resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+			resolverCalls++
+			if index != resolverIndex {
+				t.Errorf("Resolver index = %d, want %d", index, resolverIndex)
+			}
+			for i := range anyBacking {
+				anyBacking[i] = nil
+			}
+			for i := range tableBackings {
+				for j := range tableBackings[i] {
+					tableBackings[i][j].Value = nil
+				}
+			}
+			return "zero-any-resolved", true
+		})
+
+		tokens := []lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: outer}}
+		for _, root := range order {
+			tokens = append(tokens, lexer.Token{Kind: lexer.BinaryObjectSequence, Value: nodes[root]})
+		}
+		tokens = append(tokens, lexer.Token{Kind: lexer.EOF})
+		p := NewWithSystemNameResolver(tokens, resolver)
+
+		clones := [3]*lexer.BinaryObjectSequenceData{}
+		for i, root := range order {
+			clones[root], _ = p.tokens[i+1].Value.(*lexer.BinaryObjectSequenceData)
+			if clones[root] == nil || clones[root] == nodes[root] {
+				t.Fatalf("order %v root %d was not detached", order, root)
+			}
+		}
+		clonedViews := [3][]any{}
+		for i, clone := range clones {
+			if len(clone.Objects) != 1 || cap(clone.Objects) != 2 {
+				t.Fatalf("order %v root %d table len/cap = %d/%d, want 1/2",
+					order, i, len(clone.Objects), cap(clone.Objects))
+			}
+			full := clone.Objects[:cap(clone.Objects)]
+			if full[0].Value != clones[(i+1)%len(clones)] {
+				t.Fatalf("order %v root %d lost cyclic peer reference", order, i)
+			}
+			clonedViews[i], _ = full[1].Value.([]any)
+			if clonedViews[i] == nil || len(clonedViews[i]) != 0 || cap(clonedViews[i]) != 4 {
+				t.Fatalf("order %v root %d view len/cap = %d/%d, want 0/4",
+					order, i, len(clonedViews[i]), cap(clonedViews[i]))
+			}
+		}
+
+		a := clonedViews[0][:cap(clonedViews[0])]
+		b := clonedViews[1][:cap(clonedViews[1])]
+		c := clonedViews[2][:cap(clonedViews[2])]
+		if &a[2] != &b[0] || &b[2] != &c[0] {
+			t.Fatalf("order %v lost transitive zero-length []any view overlap", order)
+		}
+		if &a[0] == &anyBacking[0] || &b[0] == &anyBacking[2] || &c[0] == &anyBacking[4] {
+			t.Fatalf("order %v zero-length []any snapshot still aliases caller backing", order)
+		}
+		if a[0] != clones[0] || a[1] != clones[1] || a[2] != clones[2] ||
+			a[3] != "bridge" || b[1] != "bridge" || b[2] != "tail-a" ||
+			c[0] != "tail-a" || c[1] != "tail-b" || c[2] != "tail-c" || c[3] != "tail-d" {
+			t.Fatalf("order %v cloned capacity contents do not preserve graph and overlap", order)
+		}
+
+		program, err := p.Parse()
+		if err != nil {
+			t.Fatalf("order %v Parse() error = %v", order, err)
+		}
+		if program == nil || resolverCalls != 1 {
+			t.Fatalf("order %v Parse() program=%p Resolver calls=%d, want non-nil/1",
+				order, program, resolverCalls)
+		}
+		if len(program.Nodes) != 4 || len(program.Nodes[0].Children) != 1 ||
+			program.Nodes[0].Children[0].Token.Kind != lexer.Name ||
+			program.Nodes[0].Children[0].Token.Value != "zero-any-resolved" {
+			t.Fatalf("order %v resolved AST = %#v", order, program.Nodes)
+		}
+		for i := range anyBacking {
+			if anyBacking[i] != nil {
+				t.Fatalf("order %v Resolver did not clear caller []any slot %d", order, i)
+			}
+		}
+		for i := range tableBackings {
+			for j := range tableBackings[i] {
+				if tableBackings[i][j].Value != nil {
+					t.Fatalf("order %v Resolver did not clear caller table %d slot %d", order, i, j)
+				}
+			}
+		}
+		cached, cachedErr := p.Parse()
+		if cachedErr != nil || cached != program || resolverCalls != 1 {
+			t.Fatalf("order %v cached Parse() = (%p, %v), Resolver calls=%d",
+				order, cached, cachedErr, resolverCalls)
+		}
+	}
+}
