@@ -1,0 +1,24 @@
+# Increment 1106 — Shared BOS target: shallow resolution succeeds, deeper occurrence panics
+
+## Goal
+Cover a Resolver panic on the second occurrence of one shared encoded-name target when the first occurrence is reached by a shallow path and the second by a deeper path. Verify no partial Program escapes and the failed Parse result is stable.
+
+## Findings
+- Existing tests cover mid-BOS Resolver panic, later-token panic, and shared target same-index miss-then-hit at different depths.
+- No direct test combines a successful shallow resolution of a shared target with a panic on its deeper repeated occurrence.
+- This case verifies traversal order and transaction boundary together, while ensuring callback side effects are not incorrectly retried after cached failure.
+
+## Incremental checklist
+- [x] Refresh main HEAD and recent Actions runs.
+- [x] Inspect existing BOS panic, shared-target, and parser failure-cache tests.
+- [x] Confirm shallow-success/deep-panic on the same shared target is not directly covered.
+- [x] Archive this plan before implementation.
+- [ ] Add regression to existing `parser/parser_test.go` only.
+- [ ] Assert same-index Resolver order, original panic payload, nil Program, cursor/depth failure boundary, cached error identity, and no repeated callbacks.
+- [ ] Recheck CI and inspect runner logs if available; do not claim test success without execution evidence.
+
+## Validation baseline
+- Branch: `main`.
+- Starting HEAD: `a7eca960c7c398a2b361cee96351ccd476bd0524`.
+- Go CI #3212 pending with no jobs; Runner Diagnostic #2826 queued without steps/logs.
+- Previous Go CI runs were cancelled after newer commits superseded them; no actual test pass is established.
