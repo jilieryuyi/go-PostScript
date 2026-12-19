@@ -2772,3 +2772,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Runtime formatting and tests remain unexecuted/unverified; no pass claimed.
 - CI status pending; CI failure does not block independent development.
 - Status: implementation complete; runtime validation pending.
+
+## 2026-12-19 — Increment 865: validate BOS name metadata before resolver callbacks
+- [x] Plan archived: `docs/plans/2026-12-19-parser-bos-resolver-validation-order-increment-865.md`.
+- [x] Resolver callbacks now occur only after Type 3/6 metadata and payload shape validation succeeds.
+- [x] Added one grouped parser regression covering malformed Type 3 and Type 6 records; verifies no callback occurs.
+- [x] Valid shared-reference callback semantics retained.
+- [ ] Runtime formatting and tests remain unexecuted/unverified; no pass claimed.
+- CI status pending; CI failure does not block independent development.
+- Status: implementation complete; runtime validation pending.
