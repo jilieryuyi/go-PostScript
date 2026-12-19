@@ -7559,3 +7559,8 @@ Increment 971 follow-up: Go CI #2948 failed at the formatting check and skipped 
 #### Increment 969 coverage evidence
 
 The CI coverage artifact from run 2946 has no zero-count blocks in either Lexer or Parser profiles, confirming 100% statement coverage for both packages. The separate `go test -coverprofile` steps for Lexer and Parser succeeded. The full repository test step was skipped because the formatting gate still reported `parser/parser_test.go`; therefore this is a package coverage result, not a full-repository green build. Parser EOF preflight and cursor handling were simplified, and a resolver callback now mutates the parser's cloned BOS graph after preflight to exercise the materialization error propagation path.
+
+
+#### Increment 968 coverage evidence
+
+The CI coverage artifact from run 2939 contains no zero-count blocks in `lexer.cover`, confirming 100% Lexer statement coverage. The isolated Lexer coverage test step succeeded. This does not establish a green full repository test run: full-suite failures remain in Parser/other packages and are tracked separately.
