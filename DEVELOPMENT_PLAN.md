@@ -1933,3 +1933,4 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, benchmark compilation, -benchmem, focused Parser tests, full tests, race, vet, and coverage; execution remains pending.
 - [ ] Review CI independently; runner failures do not block subsequent development.
 - Commit: b0e9403.
+- Increment 739 CI follow-up: Go CI #2561 and Runner Diagnostic #2175 failed on commit b0e9403. The workflow jobs are present, but job logs return BlobNotFound (404), so the failure cause remains unavailable. CI failure does not block the next increment.
