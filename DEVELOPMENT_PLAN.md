@@ -4826,3 +4826,17 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - 测试提交：`f31a5eaee382a17438b8a4c2171c5c302f0a111e`。
 
 - CI snapshot for test commit `f31a5eaee382a17438b8a4c2171c5c302f0a111e`: Go CI run `50536823338` is pending with no jobs reported yet; Runner Diagnostic run `50536823425` is queued with job `155935481771` queued and not started. No test execution result is available; neither pass nor source failure is claimed.
+
+
+## Increment 1137 — Nested BOS identity in transitive object-table capacity tails
+- **状态：回归测试已提交；执行验证与 CI 待完成**
+- [x] 先归档增量计划：`docs/plans/2026-12-20-parser-nested-bos-transitive-capacity-tail-increment-1137.md`。
+- [x] 在现有 `parser/parser_test.go` 增加 `TestNewPreservesNestedBOSIdentityAcrossTransitiveCapacityTailViews`，未新增测试文件。
+- [x] 构造 A-B、B-C 传递重叠的三个 BOS 对象表；A/C 不直接重叠。
+- [x] 同一自循环嵌套 BOS 分别从前序容量尾部、中间可见/容量尾部、末端可见区及独立 Token 根进入克隆图。
+- [x] 反向根顺序验证嵌套 BOS 只克隆一次，并保留自身循环引用及共享身份。
+- [x] 验证对象表容量尾部引用和嵌套 BOS 与调用方数据隔离。
+- [x] 无生产代码修改；测试仍集中在 Parser 测试文件。
+- [ ] gofmt、定向测试和 `go test ./...` 尚未取得执行结果，不标记通过。
+- [ ] 检查本增量 CI / Runner Diagnostic。
+- 测试提交：`6ccde8705604ad2fb10efcfeecc2d45370c3407e`。
