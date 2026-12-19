@@ -15,7 +15,7 @@ Extend the shared cyclic BOS payload depth-boundary regression beyond array-only
 - [x] Add regression in `parser/parser_test.go`.
 - [x] Verify only the shallow occurrence invokes Resolver and the deeper occurrence fails at its BOS token.
 - [x] Update plan index, status, and log with commit and CI observations.
-- [ ] Inspect CI jobs/logs; do not claim tests passed without execution evidence.
+- [x] Inspect CI jobs/logs; do not claim tests passed without execution evidence.
 
 ## Validation baseline
 - Branch: `main`.
@@ -31,3 +31,7 @@ Extend the shared cyclic BOS payload depth-boundary regression beyond array-only
 - Asserts nil Program, error position/message, cursor/depth rollback, and cached error identity.
 - Test commit: `36e9d43189cd06551e29f56e0bde32838a8cf0e7`.
 - No production changes and no new test file.
+## CI observation
+- Go CI run `50532748466` (#3221): pending with an empty Jobs list.
+- Runner Diagnostic run `50532748463` (#2835): queued; validation job `155922741328` has no steps/log URL.
+- No executable test output is available. Focused/full tests, race, fuzz, coverage, and vet remain unverified; no pass is claimed.
