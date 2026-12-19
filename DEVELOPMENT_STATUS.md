@@ -2961,3 +2961,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - Status: implementation/source assertions complete; runtime validation pending.
 
 - Increment 882 CI result: Go CI and Runner Diagnostic failed before executing any step (`runner_id=0`, zero steps); runtime validation remains pending.
+
+## 2026-12-19 — Increment 883: nested Dictionary BOS Resolver integration
+- [x] Plan archived before implementation.
+- [x] Added nested Dictionary + BOS Resolver success coverage for Type 3/Type 6 callback order and AST semantics.
+- [x] Added malformed nested BOS preflight coverage proving Resolver callbacks do not occur and enclosing Array/Dictionary parser state rolls back.
+- [x] Tests grouped in `parser/parser_test.go`.
+- [ ] Runtime gofmt and Go tests not executed through current GitHub-only editing connection.
+- CI diagnostics pending; no pass claim.
+- Status: implementation/source assertions complete; runtime validation pending.
