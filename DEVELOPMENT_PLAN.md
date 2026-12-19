@@ -5117,3 +5117,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Kept 100% Lexer/Parser coverage gates and all validation checks unchanged.
 - [ ] Obtain runner logs and coverage profiles; then run gofmt, full tests, race, fuzz, vet and coverage-guided follow-up changes.
 - No source/workflow runner-label changes justified; do not create empty commits or weaken validation to force a green status.
+
+
+## Increment 1160 — Stalled CI run aging and recovery readiness
+- [x] Archived plan: docs/plans/2026-12-20-stalled-ci-aging-increment-1160.md.
+- [x] Rechecked main, recent Actions runs, diagnostic job allocation, and Go CI artifacts.
+- [x] Confirmed no new run exists for the latest docs-only HEAD; current stalled runs still target code commit 8c04d8af5ee559a431cdc8b064c87ffb6f9102c5.
+- [x] Confirmed no runner logs or coverage artifacts are available; grouped Lexer/Parser test sources remain in their existing module test files.
+- [ ] Resume gofmt, focused/full tests, race, fuzz, vet, and coverage collection when runner execution or a local checkout becomes available.
+- No speculative code/test/workflow change; retain 100% Lexer/Parser coverage gates.
