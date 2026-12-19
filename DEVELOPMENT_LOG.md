@@ -965,3 +965,14 @@
 - Covered valid/invalid line-column coordinates, same-line and multiline offset deltas, allowed/disallowed CRLF split boundaries, coordinate completeness, and ordering.
 - Test commit: `e7f6f553ea837615cb1318a6ad8f489cc829684a`.
 - Validation is pending. GitHub Go CI run `50541959233` is pending and Runner Diagnostic `50541959264` is queued. No runner logs or test output are available.
+
+
+## 2026-12-20 — Increment 1155 duplicate-test cleanup
+- Removed `TestParserSourcePositionHelperBoundaryMatrix` in commit `c8ba1af5d49362f237151fae16055b714448ba9d` after confirming the pre-existing `TestParserValidationHelperContracts` already tests the same source-position helper contracts. This prevents duplicate test growth and corrects the previous increment's claimed coverage.
+
+## 2026-12-20 — Increment 1156: Lexer decimal-radix prefix classifier
+- Archived the plan before implementation.
+- Added `TestHasDecimalRadixPrefixBoundaries` to existing `lexer/lexer_test.go`, keeping Lexer tests together.
+- Covered valid decimal prefixes and malformed candidate spellings, including empty suffix, invalid radix/suffix, signed and non-decimal prefixes, missing marker, and non-ASCII digits.
+- Test commit: `8c04d8af5ee559a431cdc8b064c87ffb6f9102c5`.
+- Validation pending: Go CI `50542294870` pending without allocated jobs; Runner Diagnostic `50542294853` queued with its job not started. No Go test output or coverage profile is available.
