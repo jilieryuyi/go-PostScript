@@ -2687,3 +2687,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Go CI #2669 and Runner Diagnostic #2283 failed for test commit `a2f8335`; both jobs exposed no steps and no logs URL, so no test assertion failure can be confirmed.
 - Implementation complete; runtime validation pending.
 
+
+
+### Increment 826 — lexical delimiters and adjacent token boundaries
+- [x] Archived the plan before implementation: `docs/plans/2026-12-19-parser-lexical-boundaries-increment-826.md`.
+- [x] Added `TestParseStringPayloadDelimitersDoNotAffectCompositeStructure` and `TestParseAdjacentCompositeAndNameTokenBoundaries` to existing `parser/parser_test.go`; no new test file.
+- [x] Verifies nested parentheses, escaped parentheses/backslashes, delimiter-looking bytes, and percent signs remain string payload rather than parser delimiters/comments.
+- [x] Verifies adjacent arrays, procedures, dictionaries, literal names, immediately evaluated names, and strings preserve order, source spelling, decoded values, and executable classification.
+- [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage not executed; no pass or coverage percentage claimed.
+- [x] Checked push workflow runs for test commit `da7e023`; no runs were returned.
+- Implementation complete; runtime validation pending.
+
