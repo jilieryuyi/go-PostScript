@@ -12957,6 +12957,135 @@ func TestNestedDictionaryBOSPreflightFailureHasNoResolverSideEffects(t *testing.
 	}
 }
 
+
+// TestProcedureDictionaryArrayNestedBOSResolverOrder verifies mixed composite
+// nesting and recursive BOS arrays preserve AST shape, source order, and
+// Type 3/Type 6 Resolver semantics.
+func TestProcedureDictionaryArrayNestedBOSResolverOrder(t *testing.T) {
+	pos := lexer.Position{Offset: 61, Line: 5, Column: 4}
+	const type3Index uint32 = 861
+	const type6Index uint32 = 862
+	sequence := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 2, Length: 2}},
+			{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: type3Index}, Executable: true},
+			{Type: 6, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: type6Index}},
+		},
+	}
+	var calls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		calls = append(calls, index)
+		switch index {
+		case type3Index:
+			return "mixed-executable", true
+		case type6Index:
+			return "mixed-immediate", true
+		default:
+			return "", false
+		}
+	})
+	program, err := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.ProcedureStart, Start: pos, End: pos},
+		{Kind: lexer.DictionaryStart, Start: pos, End: pos},
+		{Kind: lexer.LiteralName, Text: "/payload", Value: "payload", Start: pos, End: pos},
+		{Kind: lexer.ArrayStart, Start: pos, End: pos},
+		{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: pos, End: pos},
+		{Kind: lexer.ArrayEnd, Start: pos, End: pos},
+		{Kind: lexer.DictionaryEnd, Start: pos, End: pos},
+		{Kind: lexer.ProcedureEnd, Start: pos, End: pos},
+		{Kind: lexer.EOF, Start: pos, End: pos},
+	}, resolver).Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	if !reflect.DeepEqual(calls, []uint32{type3Index, type6Index}) {
+		t.Fatalf("Resolver calls = %v, want [%d %d]", calls, type3Index, type6Index)
+	}
+	if program == nil || len(program.Nodes) != 1 {
+		t.Fatalf("Program = %#v, want one Procedure", program)
+	}
+	procedure := program.Nodes[0]
+	if procedure.Kind != ProcedureNode || !procedure.Executable || len(procedure.Children) != 1 {
+		t.Fatalf("Procedure = %#v, want executable Procedure with one Dictionary", procedure)
+	}
+	dictionary := procedure.Children[0]
+	if dictionary.Kind != DictionaryNode || len(dictionary.Children) != 2 {
+		t.Fatalf("Dictionary = %#v, want key and Array value", dictionary)
+	}
+	if dictionary.Children[0].Token.Kind != lexer.LiteralName || dictionary.Children[0].Token.Value != "payload" {
+		t.Errorf("Dictionary key = %#v, want literal name payload", dictionary.Children[0])
+	}
+	array := dictionary.Children[1]
+	if array.Kind != ArrayNode || len(array.Children) != 1 {
+		t.Fatalf("Array = %#v, want one nested BOS root", array)
+	}
+	bosRoot := array.Children[0]
+	if bosRoot.Kind != ArrayNode || len(bosRoot.Children) != 1 {
+		t.Fatalf("BOS root = %#v, want one nested array", bosRoot)
+	}
+	nested := bosRoot.Children[0]
+	if nested.Kind != ArrayNode || len(nested.Children) != 2 {
+		t.Fatalf("nested BOS array = %#v, want two resolved names", nested)
+	}
+	executable := nested.Children[0]
+	if executable.Token.Kind != lexer.Name || executable.Token.Value != "mixed-executable" || !executable.Executable {
+		t.Errorf("Type 3 node = %#v, want executable mixed-executable", executable)
+	}
+	immediate := nested.Children[1]
+	if immediate.Token.Kind != lexer.ImmediatelyEvaluatedName ||
+		immediate.Token.Value != "mixed-immediate" || immediate.Executable {
+		t.Errorf("Type 6 node = %#v, want non-executable immediately-evaluated mixed-immediate", immediate)
+	}
+}
+
+// TestProcedureDictionaryArrayNestedBOSFailureRollsBackWithoutResolverCalls
+// verifies a malformed nested BOS is rejected during preflight and restores
+// the complete enclosing Procedure/Dictionary/Array parser state.
+func TestProcedureDictionaryArrayNestedBOSFailureRollsBackWithoutResolverCalls(t *testing.T) {
+	pos := lexer.Position{Offset: 73, Line: 6, Column: 8}
+	const encodedIndex uint32 = 871
+	sequence := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
+			{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: encodedIndex}, Executable: true},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 99, Length: 1}},
+		},
+	}
+	var calls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		calls = append(calls, index)
+		return "must-not-resolve", true
+	})
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.ProcedureStart, Start: pos, End: pos},
+		{Kind: lexer.DictionaryStart, Start: pos, End: pos},
+		{Kind: lexer.LiteralName, Text: "/payload", Value: "payload", Start: pos, End: pos},
+		{Kind: lexer.ArrayStart, Start: pos, End: pos},
+		{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: pos, End: pos},
+		{Kind: lexer.ArrayEnd, Start: pos, End: pos},
+		{Kind: lexer.DictionaryEnd, Start: pos, End: pos},
+		{Kind: lexer.ProcedureEnd, Start: pos, End: pos},
+		{Kind: lexer.EOF, Start: pos, End: pos},
+	}, resolver)
+	program, err := p.Parse()
+	if program != nil {
+		t.Fatalf("Parse() program = %#v, want nil for malformed nested BOS", program)
+	}
+	syntaxErr, ok := err.(*SyntaxError)
+	if !ok || syntaxErr.Message != "binary array reference is outside sequence" || syntaxErr.Position != pos {
+		t.Fatalf("Parse() error = %#v, want out-of-sequence SyntaxError at %+v", err, pos)
+	}
+	if len(calls) != 0 {
+		t.Fatalf("Resolver calls = %v, want none before BOS preflight completes", calls)
+	}
+	if p.pos != 0 || p.depth != 0 {
+		t.Errorf("parser state = pos %d depth %d, want complete rollback to 0/0", p.pos, p.depth)
+	}
+}
+
 // TestParseRepeatedBOSTokensResetCycleExpansionState verifies separate BOS
 // tokens that share one cyclic object sequence expand independently and keep
 // the source span belonging to each token occurrence.
