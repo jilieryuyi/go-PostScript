@@ -271,3 +271,10 @@
 - Focused/full test execution remains pending runner allocation; no pass is claimed.
 
 - Post-commit CI check for increment 1075: Go CI run `50524676594` is pending with no allocated jobs; Runner Diagnostic run `50524676595` is queued without logs. Prior run `50524535020` was cancelled after the subsequent push; this is not a test outcome.
+
+
+## 2026-12-20 — Increment 1076: Parser duplicate test cleanup
+- Source review found the nil `ResolverPanicError` test already existed before increment 1074; the later append duplicated its function declaration.
+- Removed only the redundant second declaration, retaining the original test and the single new `TestSyntaxErrorNilReceiver` assertion.
+- Cleanup commit: `afe0cdddc901a09617db10939a1cec20cd9c73d7`.
+- This was a compile-risk correction discovered by source inspection; CI still has not supplied an executed test result.
