@@ -6,13 +6,13 @@
 - [x] Review existing marker cleanup and discovery tests in `vm/vm_test.go`.
 - [x] Confirm missing-scope cleanup and nil marker payload are already covered; avoid duplicating those cases.
 - [x] Archive this incremental plan before editing tests.
-- [ ] Add a focused test for `hasMarker` across Repeat, Loop, Stopped, unknown-kind, nil-marker, and non-marker objects carrying marker-like payloads.
-- [ ] Assert each lookup returns true only for the exact requested valid marker kind.
-- [ ] Snapshot the full backing array and assert discovery is read-only.
-- [ ] Keep all coverage in `vm/vm_test.go`; no new test file.
-- [ ] Review diff for test isolation and correct marker-object kind checks.
+- [x] Add a focused test for `hasMarker` across Repeat, Loop, Stopped, unknown-kind, nil-marker, and non-marker objects carrying marker-like payloads.
+- [x] Assert lookup matches the exact stored marker kind; a malformed-only stack cannot report a supported Repeat, Loop, or Stopped scope.
+- [x] Snapshot the full backing array and assert discovery is read-only.
+- [x] Keep all coverage in `vm/vm_test.go`; no new test file.
+- [x] Review diff: malformed marker-like values are isolated in a separate stack so valid markers cannot mask false positives.
 - [ ] Run gofmt, focused VM tests, and `go test ./...` if a runnable checkout is available; otherwise state clearly that runtime tests remain unexecuted.
-- [ ] Inspect CI run/jobs/logs for the code commit and update the plan/status/log incrementally.
+- [x] Inspect CI for code commit `4a93eed24906d1c3ffda014d4d3c8548088745f2`: no push workflow run or status entry returned; no CI pass is claimed.
 
 ## Scope
 
@@ -24,6 +24,6 @@ The test proves exact-kind discovery, rejection of malformed/non-marker values, 
 
 ## Delivery status
 
-- [ ] Test coverage pending.
+- [x] Test coverage committed in the existing `vm/vm_test.go`.
 - [ ] Local formatting and Go test execution pending; no pass is claimed.
-- [ ] CI validation pending.
+- [x] CI lookup completed; no run/status is exposed for this code commit. Runtime validation remains pending.
