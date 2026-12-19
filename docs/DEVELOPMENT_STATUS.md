@@ -8339,3 +8339,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Corrected synthetic EOF span to zero width in the top-level atomic-root test.
 - [ ] Fresh CI #3011 / Runner Diagnostic #2625 pending.
 - Important CI interpretation: coverage collection steps are `continue-on-error`; a successful step only means a coverage profile was generated. It does not prove package tests passed. Full test suite remains pending.
+
+
+### Increment 982 — Parser source-span offset matrix
+
+- [x] Extended the single consolidated internal-entrypoint regression across negative start offset, negative end offset, and reversed offsets.
+- [x] Covered parseObject, parseComposite, and parseDictionary for all three invalid span shapes (nine subcases).
+- [x] Asserted offending token start position and unchanged parser cursor/depth on every invalid span.
+- [x] Added a valid zero-width atom span case; did not invent line/column ordering constraints.
+- [x] Kept all Parser tests in `parser/parser_test.go`; no new test file or additional top-level test function.
+- [ ] CI validation pending. Go CI #3010 was cancelled with no steps/logs; Runner Diagnostic #2624 remains queued at last inspection.
+- [ ] Focused/full tests, race, fuzz, Vet, and coverage remain unverified.
+- Test commits: `922acacc553520cc841dfa7677190c71493dd321`, `6532ae5244dafcfc2ed78041cf1535527ecd4197`.
+- Plan: `docs/plans/2026-12-19-parser-source-span-offset-matrix-increment-982.md`.
