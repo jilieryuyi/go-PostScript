@@ -2332,3 +2332,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] gofmt, focused lexer tests, full tests, race, and vet not executed in this GitHub-only session; no test pass claimed.
 - [ ] CI status not checked for this commit; CI failures do not block development.
 - Implementation complete; runtime validation pending.
+
+- [x] CI checked for test commit `22d5b3c`; Go CI #2648 and Runner Diagnostic #2262 failed. Both jobs had empty step lists and log downloads returned `BlobNotFound`; root cause unavailable.
