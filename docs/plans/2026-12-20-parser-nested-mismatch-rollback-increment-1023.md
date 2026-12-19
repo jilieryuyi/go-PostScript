@@ -19,5 +19,5 @@ Strengthen the nested delimiter ownership test so every mixed-newline mismatch a
 - [x] Archive plan before implementation.
 - [x] Add rollback and repeated-Parse assertions to the existing test.
 - [ ] Run gofmt and focused/full tests where execution is available; no unsupported pass claims.
-- [x] Inspect CI: no workflow runs exist yet for test commit `5ec66ba5710c781af49ed8bcaf26445eeb6477ec`; prior Increment 1022 Go CI #3088 is pending with zero jobs and Runner Diagnostic #2702 is queued with one job but no logs/steps.
+- [x] Inspect CI: CI for test commit `5ec66ba5710c781af49ed8bcaf26445eeb6477ec`: Go CI #3089 (`50513069173`) is pending with zero jobs allocated; Runner Diagnostic #2703 (`50513069142`) is queued. Combined status has no entries. No executable test output is available; no pass is claimed.
 - [x] Update development plan, status, and this plan.
