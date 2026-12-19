@@ -7872,3 +7872,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Added valid zero-width spans to the five nested-composite fuzz fixture opener/closer pairs.
 - [x] Corrected EOF boundary rollback cursor expectation for preflight rejection.
 - [ ] CI pending for `8cabe72`.
+
+
+## 2026-12-19 — Increment 957 implementation
+
+- [x] Normalized the six malformed structural-token fixtures with valid zero-width spans in `parser/parser_test.go`.
+- [x] Updated token-stream boundary expectations: missing EOF and tokens after EOF are rejected during prevalidation with cursor zero; composite streams without EOF report `token stream is missing EOF`.
+- [x] Corrected the top-level illegal-token fixture's source spans so prevalidation no longer masks the intended illegal-token error.
+- [ ] CI validation for commit `6d75b08` pending/not yet returned.
+- No production code changed and no new test file was added.
+- Plan: `docs/plans/2026-12-19-parser-prevalidation-fixtures-increment-957.md`.
