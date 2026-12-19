@@ -7849,3 +7849,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Fix `vm/vm_test.go` Vet format argument order (`%s` must receive the operator string, not `object.Object`).
 - [ ] Check Runner Diagnostic #2513 for remaining Parser failures and fresh coverage.
 - No production behavior change is planned; tests remain in existing module test files.
+
+
+## 2026-12-19 — Increment 956 implementation
+
+- [x] Fixed `FuzzParserArbitraryTokenStreams` so a non-final EOF cursor is accepted only when the prevalidation error is `tokens found after EOF`. Commit: `be0b305`.
+- [x] Fixed the VM Vet format argument order in `vm/vm_test.go`; `%s` now receives `tt.operator`, and `object.Object` remains `%#v`. Commit: `6354732`.
+- [ ] Fresh CI for these two commits has not yet been observed. Runner Diagnostic #2513 was against earlier commit `87b7acd` and therefore does not validate these fixes.
+- [ ] Current prior-run baseline: Lexer 99.4%, Parser 97.2%; both below the 100% target. The prior run still contains extensive Parser fixture and Lexer behavior/BOS test failures.
+- Plan: `docs/plans/2026-12-19-parser-arbitrary-token-fuzz-and-vet-increment-956.md`.
