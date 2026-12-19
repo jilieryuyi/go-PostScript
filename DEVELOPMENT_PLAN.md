@@ -4504,7 +4504,9 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Archive incremental plan before test changes: docs/plans/2026-12-20-parser-repeated-bos-miss-hit-panic-increment-1109.md.
 - [ ] Add grouped regression to existing parser/parser_test.go.
 - [ ] Assert same-index callback order, nil partial Program, original panic payload, failing-token cursor, depth cleanup, and cached error identity.
-- [ ] Inspect CI logs; no test pass without execution evidence.
+- [x] Inspect CI run/job metadata and attempt log retrieval; no executable job output is available.
+- Go CI run `50531673312` (#3216) is pending with no jobs; Runner Diagnostic `50531673326` (#2830) is queued without steps/logs. Job log retrieval returned `BlobNotFound`; no source failure is established.
+- [ ] Obtain focused/full test execution evidence when a Runner starts; do not mark tests passed without logs.
 - Starting HEAD: 2e412724970eb8e23bc52ffb32b8d0f074347a49. Implementation pending.
 
 - [x] Add `TestParserRepeatedBOSResolverMissHitPanicRollsBackProgram` to existing `parser/parser_test.go`.
