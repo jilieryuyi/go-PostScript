@@ -2242,3 +2242,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Plan: `docs/plans/2026-12-19-parser-dictionary-bos-order-fuzz-increment-764.md`.
 
 - CI result: Runner Diagnostic #2204 and Go CI #2590 failed; both jobs returned `steps=null` and `logs_url=null`, so no actionable diagnostic was exposed. CI failure does not block development.
+
+
+### Increment 765 — mixed BOS primitive and character record fuzzing
+- [x] Add bounded fuzzing that interleaves all supported non-array BOS record types.
+- [x] Vary valid numeric, name, boolean, string, UTF-8, empty, and encoded-name payloads/metadata.
+- [x] Verify child order, lexer-kind mapping, payload preservation, and executable attributes.
+- [x] Verify encoded-name metadata and type-6 immediate-name attribute rules.
+- [x] Verify BOS root, source spans, EOF exclusion, and parser state.
+- [x] Keep fuzz target in `parser/parser_test.go`; no new test file or production change.
+- [ ] Execute gofmt, fuzz seeds/focused fuzz, parser/full tests, race, and vet; runtime verification pending.
+- Plan: `docs/plans/2026-12-19-parser-mixed-bos-primitive-character-fuzz-increment-765.md`.
