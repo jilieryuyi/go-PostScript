@@ -1170,3 +1170,11 @@
 - Code commit: `d377932eb6f9b3cc4b4cfe093d7962dfd756b00d`.
 - Local formatting and Go tests have not been executed; no pass is claimed.
 - Go CI run `50548179767` is pending. The previous Increment 1183 run `50548037833` was cancelled with no jobs; runner logs are unavailable.
+
+## Increment 1185 — Nested execution-marker reference cleanup
+- Added composite procedure payloads to nested outer/inner markers and composite pending work after the inner marker.
+- Verified removing the inner stopped marker preserves the outer marker's composite payload while every backing-capacity slot is cleared.
+- Kept the regression in the existing `vm/vm_test.go`; no production code change and no new test file.
+- Code commit: `8dada8e0185f2f12413757a97f61184ec7825baa`.
+- Local formatting and Go tests have not been executed; no pass is claimed.
+- Go CI run `50548304319` is pending with no jobs/artifacts. Prior Increment 1184 run `50548179767` was cancelled without starting jobs.
