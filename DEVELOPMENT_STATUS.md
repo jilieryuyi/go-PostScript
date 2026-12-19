@@ -3821,6 +3821,6 @@ CI for test commit `d09fdc69afaed4fcc40ad93c85f6edd928c68d1f`: Go CI #3087 (`505
 - [x] Reused the existing exact source-position and diagnostic checks.
 - [x] No production code change and no new test file.
 - [ ] gofmt and executable tests remain unexecuted; no pass is claimed.
-- [ ] CI lookup for test commit `9d213e2863c66020b2603748396dc0fad6b1e5be` returned no runs at first inspection; recheck before final reporting.
+CI for test commit `9d213e2863c66020b2603748396dc0fad6b1e5be`: Go CI #3088 (`50512893408`) is pending with zero jobs allocated; Runner Diagnostic #2702 (`50512893436`) is queued. Combined status has no entries. No executable test output is available; no pass is claimed.
 - Plan: `docs/plans/2026-12-20-parser-nested-delimiter-ownership-comments-increment-1022.md`.
 - Test commit: `9d213e2863c66020b2603748396dc0fad6b1e5be`.
