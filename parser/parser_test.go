@@ -34585,7 +34585,7 @@ func TestParsePreservesFormFeedCommentsInsideDictionaryAndProcedure(t *testing.T
 // TestParsePreservesFormFeedCommentsAcrossMixedCompositeNesting verifies a
 // Form Feed comment boundary in a Procedure nested in a Dictionary in an Array.
 func TestParsePreservesFormFeedCommentsAcrossMixedCompositeNesting(t *testing.T) {
-	source := "[<< /proc {1% comment\\f2} >>] 3"
+	source := "[<< /proc {1% comment\f2} >>] 3"
 	tokens, err := lexer.New([]byte(source)).All()
 	if err != nil {
 		t.Fatalf("Lexer.All() error = %v", err)
