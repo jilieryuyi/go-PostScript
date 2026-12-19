@@ -6973,3 +6973,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 
 - CI outcome for implementation commit `62617c074430633667655cfeea389e3b9815a29e`: Go CI failed (run `50458747396`); Runner Diagnostic failed (run `50458747428`). Both job responses omitted step details/logs, so root cause is not established. Development continues independently.
+
+
+## 2026-12-19 — Increment 771: Dictionary BOS failure rollback fuzzing
+
+- [x] Added `FuzzParserNestedDictionaryBOSErrorRollback` in the existing `parser/parser_test.go`.
+- [x] Generated one to four nested Dictionaries containing a BOS object table with multiple zero-length Type 9 references and one malformed reference.
+- [x] Varied failing BOS record index, negative/beyond-end offset, and optional valid scalar prefixes.
+- [x] Verified nil partial Program, exact BOS diagnostic position, cursor rollback to the outermost Dictionary opener, depth restoration, and cached error identity.
+- [x] No production code changes and no new test file.
+- [ ] Local gofmt, focused fuzz, package/full tests, race, and vet not executed; no pass claimed.
+- [ ] CI for commit `0feefac712ccb9e39aac112fd5728258ee1136b1` pending.
+- Plan: `docs/plans/2026-12-19-parser-dictionary-bos-failure-rollback-increment-771.md`.
