@@ -7055,3 +7055,9 @@ Archived the plan before implementation. Added `TestProcedureDictionaryArrayNest
 Runtime gofmt and Go tests were not executed because the GitHub editing connection does not expose a local checkout. No test pass or coverage percentage is claimed.
 
 CI follow-up: Go CI `50477332972` and Runner Diagnostic `50477332999` failed on implementation commit `5e8cc4097f6f9ac957bd3afec3968f9072a6ff9a`. Both jobs reported `runner_id=0` and zero steps; no test process ran. Classified as runner infrastructure failure, not a code-level test result.
+
+## 2026-12-19 — Increment 885: mixed composite/BOS depth boundary
+
+Archived the plan before implementation. Added `TestMixedCompositeBOSDepthBoundary` to the existing `parser/parser_test.go`. It exercises a Procedure → Dictionary → Array → BOS → nested BOS-array path at the exact depth boundary (`maxDepth=6`) and one level beyond (`maxDepth=5`). The success case checks the nested AST and Type 3 resolver semantics; the failure case checks the precise nesting-depth error, zero Resolver side effects during preflight, and full parser rollback to cursor/depth `0/0`. No separate test file was created.
+
+The GitHub-only editing connection does not expose a local Go checkout, so gofmt, focused tests, and `go test ./...` have not been run. No test-pass or coverage claim is made.
