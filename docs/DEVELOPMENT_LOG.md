@@ -5648,3 +5648,14 @@
 - Test commit: `b2da7111d9c39c62441bdc438090b27ecc6368ce`.
 - [x] Previous increment 620 CI runs `50437142656` (Go CI) and `50437142733` (Runner Diagnostic) completed with failure; Jobs API returned `steps=null` and `logs_url=null`, so no actionable diagnostics were available. This did not block the next increment.
 - [x] CI runs `50437281867` (Go CI) and `50437281833` (Runner Diagnostic) completed with failure; both Jobs API responses had `steps=null` and `logs_url=null`, so no actionable diagnostics were available. Local gofmt/tests were not executed and no test-pass claim is made.
+
+## 2026-12-19 — Lexer BOS shared array-reference boundaries increment 622
+- [x] Added `TestLexBinaryObjectSequenceSharedArrayReferenceBoundary` to existing `lexer/lexer_test.go`.
+- [x] Covered two top-level array records sharing the same subsidiary range `[2,4)`, ending exactly at the object-record boundary.
+- [x] Exercised all four BOS encodings (big/little endian, standard/native-real).
+- [x] Verified both references, subsidiary integer values 11 and 22, sequence metadata, and following name token alignment.
+- [x] No production changes and no additional test files.
+- [ ] Local gofmt and Go tests were not executed through this GitHub connection; no test pass is claimed.
+- [ ] CI outcome pending.
+- Plan: `docs/plans/2026-12-19-bos-array-shared-reference-increment-622.md`.
+- Test commit: `3c3b93d437c4f7060b3ab5423724f01b7860ff5b`.
