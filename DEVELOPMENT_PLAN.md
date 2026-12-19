@@ -955,10 +955,10 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Test commit: `d34bf9e565242abb82fd1b399cf062c3d4ae228d`.
 
 ### 2026-12-19 — Increment 609: concurrent OperatorRegistry registration and lookup
-- [ ] Add focused concurrent writer/reader coverage beside registry tests in `vm/vm_test.go`.
-- [ ] Assert one winner for concurrent registrations of the same operator name.
-- [ ] Exercise concurrent Has, Names, and Execute calls while registration proceeds.
-- [ ] Verify deterministic, duplicate-free enumeration and that failed duplicate registration cannot replace the winner.
-- [ ] Run formatting and Go tests where possible; report unavailable validation honestly.
-- [ ] Record CI independently; CI failures do not block subsequent increments.
+- [x] Added concurrent writer/reader regression coverage to existing `vm/vm_test.go`.
+- [x] Verified one winner among 24 concurrent same-name registrations while eight readers exercised `Has`, `Names`, and `Execute`.
+- [x] Verified sorted duplicate-free names, successful winner execution, and duplicate replacement rejection.
+- [ ] GitHub Actions runs for this commit were not yet returned by the workflow-runs query at archive time; CI status is therefore pending/unavailable, not treated as passing. Local `gofmt`, `go test ./vm`, and `go test ./...` were not executed through this GitHub connection.
+- [ ] CI status pending/unavailable at archive time; no pass claimed.
 - Plan archive: `docs/plans/2026-12-19-vm-concurrent-operator-registry-increment-609.md`.
+- Test commit: `2332452b63b44cb718bb62f4b9d6f61da05c8e37`.
