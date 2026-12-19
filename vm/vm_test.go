@@ -16358,7 +16358,7 @@ func TestExecuteRollsBackDictionaryScopesDuringOperatorPanic(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	var recovered any
+	var recovered interface{}
 	func() {
 		defer func() { recovered = recover() }()
 		_ = interpreter.Execute(&object.Program{Objects: []object.Object{
