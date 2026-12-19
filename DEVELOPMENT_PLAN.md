@@ -2458,8 +2458,9 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 ### Increment 805 — Zero-length any-slice views in cyclic BOS graphs
 - [x] Archive plan before implementation: `docs/plans/2026-12-19-parser-zero-length-any-views-bos-cycles-increment-805.md`.
-- [ ] Correct and document the Increment 804 nested BOS identity assertion.
-- [ ] Add one regression to existing `parser/parser_test.go` for zero-length `[]any` views with positive capacities, different offsets, populated aliases, BOS cycles, root permutations, and cross-Parser isolation.
-- [ ] Run formatting and Go tests/race/vet when source checkout is available; do not claim unexecuted checks.
-- [ ] Record CI outcome and completion status.
-- Implementation and runtime validation pending.
+- [x] Correct stale Increment 804 identity assertion; correction commit `30104c6`.
+- [x] Add `TestNewPreservesZeroLengthAnyViewsInsideCyclicBOSGraphs` to existing `parser/parser_test.go`; no new test file.
+- [x] Verify two root orders, zero-length views with positive capacities, different starting offsets, populated aliases, BOS cycles, source detachment, and cross-Parser isolation.
+- [ ] gofmt, focused/parser/full tests, race, and vet not executed because local source checkout is unavailable; no pass claimed.
+- [x] CI checked for test commit `a736f10`; no push workflow runs were returned.
+- Implementation complete; runtime validation pending.
