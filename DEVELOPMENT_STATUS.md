@@ -3772,3 +3772,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Current-HEAD CI evidence pending; inspect the test commit and update this entry with exact results.
 - Plan: `docs/plans/2026-12-20-parser-comments-mixed-newlines-increment-1017.md`.
 - Test commit: `8c7fff437d4ab986f666aa6dcf5752f2fda7cda8`.
+
+- CI refresh for Increment 1017 test commit `8c7fff437d4ab986f666aa6dcf5752f2fda7cda8`: Go CI #3080 (`50512017235`) is pending with zero jobs allocated; Runner Diagnostic #2694 (`50512017222`) is queued with one queued job and no logs/steps. Combined status returned no entries. No executable test output is available and no pass is claimed.
