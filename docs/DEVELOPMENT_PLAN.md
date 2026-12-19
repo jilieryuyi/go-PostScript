@@ -5914,3 +5914,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Runtime gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage claim.
 - [x] CI runs #2754 (Go CI) and #2368 (Runner Diagnostic) failed with `steps=null`; no test output available. CI failure does not block development.
 
+### Increment 888 — shared BOS sequence roots and Resolver isolation
+
+- [x] Archive the increment plan before implementation in `docs/plans/2026-12-19-parser-shared-bos-root-resolver-increment-888.md`.
+- [x] Add `TestParseSharedBOSSequenceRootsResolveIndependently` to the existing `parser/parser_test.go`.
+- [x] Verify two tokens sharing the same BOS sequence independently invoke Resolver in token source order.
+- [x] Verify same encoded index produces separately captured Resolver results in the two AST roots.
+- [x] Verify distinct token source spans and final parser cursor/depth.
+- [x] Keep Parser tests grouped; no new test file.
+- [ ] Runtime gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage claim.
+- [x] Push workflow lookup for implementation commit `2d134d7ce98920ed2afd2fd380c2b0189742467d` returned no runs.
+
