@@ -2644,3 +2644,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Runtime formatting, focused/full tests, race, vet, and coverage remain unexecuted/unverified; no pass claimed.
 - CI status pending; CI failure does not block independent development.
 - Status: implementation complete; runtime validation pending.
+
+
+## 2026-12-19 — Increment 851: late malformed BOS source atomicity
+- [x] Plan archived before implementation: `docs/plans/2026-12-19-parser-late-malformed-bos-source-atomicity-increment-851.md`.
+- [x] Added a source-level regression test to the existing Parser test module.
+- [x] Confirms a malformed second BOS prevents publication of earlier valid ASCII/BOS roots, and that the syntax error points to the malformed BOS envelope.
+- [ ] Runtime formatting, focused/full tests, race, vet, and coverage remain unexecuted/unverified; no pass claimed.
+- CI status pending; CI failure does not block independent development.
+- Status: implementation complete; runtime validation pending.
