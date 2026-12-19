@@ -1076,3 +1076,9 @@
 - GitHub integration has no exposed workflow cancellation/dispatch operation. Local `git ls-remote` also fails due to DNS resolution for github.com. No tests or coverage claims are made.
 - Avoided pushing no-op changes; next code changes should be based on current-main CI logs/artifacts once a runner starts.
 
+## Increment 1170 — Current-main CI allocation verification
+- Re-read Parser source and aggregated tests: the nil-receiver branch and regression test are present; existing SyntaxError tests remain grouped in `parser/parser_test.go`.
+- Repository tree confirms Parser and Lexer each retain one aggregated test file.
+- Go CI `50544920179` still has no jobs and no artifacts. This is not a test pass; current-main coverage remains unverified.
+- Kept implementation unchanged pending runner evidence rather than make speculative parser changes without executable validation.
+
