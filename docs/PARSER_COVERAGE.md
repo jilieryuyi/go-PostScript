@@ -532,3 +532,11 @@ undefinedundefinedundefined
 - Covers BOS materialization failures inside one to four nested ordinary Procedures, including a non-zero top-level parser cursor.
 - Verifies diagnostic-position/rollback-cursor independence, no partial Program, complete depth unwind, and cached error stability.
 - Runtime execution and coverage measurement remain pending; no coverage percentage or passing test result is claimed.
+
+
+### Increment 771 — Dictionary BOS failure rollback
+
+- Added `FuzzParserNestedDictionaryBOSErrorRollback` to `parser/parser_test.go`.
+- Covers BOS materialization failures inside one to four nested Dictionaries, including a non-zero top-level parser cursor.
+- Verifies diagnostic-position/rollback-cursor independence, no partial Program, complete depth unwind, and cached error stability.
+- Runtime execution and coverage measurement remain pending; no coverage percentage or passing test result is claimed.
