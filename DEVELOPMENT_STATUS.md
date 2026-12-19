@@ -563,6 +563,6 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Verified the original string backing storage reflects the callback mutation.
 - [x] No production changes or additional test files.
 - [ ] Local gofmt, `go test ./vm`, `go test ./...`, and `go test -race ./vm` not executed; no pass claimed.
-- [ ] CI outcome pending.
+- [x] CI checked: Go CI run `50430741925` and Runner Diagnostic run `50430741727` failed; both job records expose `steps=null` and `logs_url=null`. No Go test output or actionable root cause is available; CI failure does not block continued development.
 - Plan: `docs/plans/2026-12-19-vm-executable-string-snapshot-isolation-increment-582.md`.
 - Test commit: `ed5c8a1a00f7fcef594737d16b880775a1ff4f3a`.
