@@ -804,3 +804,12 @@
 - gofmt and Go test execution remain unverified pending runner execution.
 
 - CI snapshot for Increment 1141 test-fix commit `d6fe520ed98df3dc9c21f44283a157a9eec88321`: Go CI run `50538250512` remains pending with no jobs reported; Runner Diagnostic run `50538250452` is queued, job `155939946166` has not started. The previous Go CI run `50538215223` for the AST assertion commit was cancelled. No test execution result is available; gofmt and tests are not marked passed.
+
+
+## 2026-12-20 — Increment 1142: Overlapping []any views across nested BOS roots and Resolver mutation
+- Archived the incremental plan before implementation.
+- Added `TestParserResolverMutationPreservesOverlappingAnyViewsAcrossNestedBOSRoots` to the existing `parser/parser_test.go`; no new test file and no production changes.
+- The fixture creates three overlapping `[]any` views with len/cap 1/2, 1/3, and 1/1. The first and third views do not overlap directly; the middle view bridges the backing ranges. Views are stored in nested BOS capacity tails, point back to BOS roots, and coexist with a three-node BOS cycle.
+- Three Token root orders validate cloned view offsets, capacities, alias identity, graph cycles, and caller-storage detachment. Resolver mutation clears caller-owned slice/table backing; assertions cover retained snapshots, AST resolver output, exactly-once callback, and Parse cache identity.
+- Test commit: `984983fe72a32015dd70ab899e3834a00769a32c`.
+- gofmt and Go test execution remain unverified pending runner execution.

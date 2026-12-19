@@ -4906,3 +4906,17 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - 测试提交：`a231dc961dfa7fdd4a68dee3b3495e2865b872cd`；AST 断言修正：`00cd3ebe5a9603d6fed229685900cf05dbf6436b`；调用方图断言修正：`d6fe520ed98df3dc9c21f44283a157a9eec88321`。
 
 - CI snapshot for Increment 1141 test-fix commit `d6fe520ed98df3dc9c21f44283a157a9eec88321`: Go CI run `50538250512` remains pending with no jobs reported; Runner Diagnostic run `50538250452` is queued, job `155939946166` has not started. The previous Go CI run `50538215223` for the AST assertion commit was cancelled. No test execution result is available; gofmt and tests are not marked passed.
+
+
+## Increment 1142 — Overlapping []any views across nested BOS roots and Resolver mutation
+- **状态：回归测试已提交；执行验证与 CI 待完成**
+- [x] 先归档增量计划：`docs/plans/2026-12-20-parser-overlapping-any-views-nested-bos-increment-1142.md`。
+- [x] 在既有 `parser/parser_test.go` 新增 `TestParserResolverMutationPreservesOverlappingAnyViewsAcrossNestedBOSRoots`，无新增测试文件。
+- [x] 创建三个不同 len/cap 的重叠 `[]any` 视图：A=[0:1:2]、B=[1:2:4]、C=[3:4:4]；A 与 C 不直接重叠，由 B 建立传递连接。
+- [x] 将视图放入三个 BOS 对象表容量尾部；三个视图的 backing 元素回指 BOS 根，BOS 容量尾部另形成三节点循环。
+- [x] 通过三种 Token 根顺序创建 Parser；检查 view len/cap、重叠元素地址、循环图身份和 caller detachment。
+- [x] Resolver 回调清空调用方 `[]any` backing 与所有 BOS 表 backing；验证快照仍完整、AST 收到 Resolver 结果、Resolver exactly once、Parse 缓存复用。
+- [x] 无生产代码修改，测试集中在 Parser 测试文件。
+- [ ] gofmt、定向测试和全量测试尚无执行结果。
+- [ ] 检查本增量 CI / Runner Diagnostic。
+- 测试提交：`984983fe72a32015dd70ab899e3834a00769a32c`。
