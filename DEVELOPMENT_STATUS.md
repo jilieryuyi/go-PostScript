@@ -556,3 +556,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt, go test ./vm, go test ./..., and go test -race ./vm not executed through this GitHub connection; no pass claimed.
 - [x] CI outcome: Go CI run `50430504319` and Runner Diagnostic run `50430504250` failed; both job records expose `steps=null` and `logs_url=null`, so no Go test output or actionable root cause is available. Local tests remain unexecuted; no pass is claimed.
 - Plan: docs/plans/2026-12-19-vm-mixed-array-procedure-semantics-increment-581.md.
+
+## Increment 582 — executable string snapshot isolation
+- [x] Added `TestInterpreterExecutableStringUsesDetachedExecutionSnapshot` to `vm/vm_test.go`.
+- [x] Verified mutation of the original string during execution does not alter the already-parsed/scheduled integer operand.
+- [x] Verified the original string backing storage reflects the callback mutation.
+- [x] No production changes or additional test files.
+- [ ] Local gofmt, `go test ./vm`, `go test ./...`, and `go test -race ./vm` not executed; no pass claimed.
+- [ ] CI outcome pending.
+- Plan: `docs/plans/2026-12-19-vm-executable-string-snapshot-isolation-increment-582.md`.
+- Test commit: `ed5c8a1a00f7fcef594737d16b880775a1ff4f3a`.
