@@ -5690,3 +5690,20 @@
 - [x] Go CI run `50439542689` was queued at inspection; job `155632236303` remained queued with `steps=null` and no logs. No outcome is claimed.
 - Plan archive: `docs/plans/2026-12-19-bos-extended-header-crlf-increment-638.md`.
 - Test commit: `0494ec3b964d449288aedcacd8abd1879ba386be`.
+
+
+## 2026-12-19 — Lexer extended BOS count/endian boundary increment 639
+- [x] Expanded the existing extended-header count test in `lexer/lexer_test.go`; no additional test file or production code change.
+- [x] Covered top-level counts 1, 255, 256, and 65535 across big/little endian and standard/native-real token variants.
+- [x] Asserted token metadata, first/last decoded integer values, total size, BOS end, and EOF offsets.
+- [x] Fixture writes both the uint16 top-level count and uint32 total-size field using the selected byte order.
+- [ ] Local gofmt, focused Lexer tests, `go test ./...`, and coverage were not executed; no passing result is claimed.
+- [x] CI lookup for test commit `41df71973872e31cffbb94f83bc814e02760a323` returned no push workflow runs or status checks.
+- Plan archive: `docs/plans/2026-12-19-bos-extended-count-endian-boundaries-increment-639.md`.
+- Test commit: `41df71973872e31cffbb94f83bc814e02760a323`.
+
+## 2026-12-19 — BOS CRLF test-source correction
+- [x] Corrected six malformed CR rune literals and six malformed LF rune literals introduced in the Increment 636/638 test additions.
+- [x] Static audit confirms the duplicated-backslash rune form no longer occurs in `lexer/lexer_test.go`.
+- [ ] Local compilation and tests remain unexecuted; no pass is claimed.
+- Fix commit: `b02623341d87fc96d987d94943f952e2ca97f30d`.
