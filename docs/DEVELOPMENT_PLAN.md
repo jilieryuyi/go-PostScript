@@ -5179,8 +5179,10 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 
 ### Increment 637 — consolidate opaque scanner advancement
 
-- [ ] Remove the duplicate `(*Lexer).advanceOpaque` method from `lexer/lexer.go`.
-- [ ] Retain the boundary-aware implementation in `lexer/binary.go`; keep `advanceN` delegating to it.
-- [ ] Verify exactly one method declaration remains and preserve Increment 636 CRLF regression coverage.
-- [ ] Run gofmt, focused Lexer tests, and full suite when execution is available; do not claim unrun checks passed.
-- [ ] Archive completion and CI evidence.
+- [x] Remove the duplicate `(*Lexer).advanceOpaque` method from `lexer/lexer.go`.
+- [x] Retain the boundary-aware implementation in `lexer/binary.go`; keep `advanceN` delegating to it.
+- [x] Static audit confirms exactly one method declaration remains; Increment 636 CRLF regression coverage remains in `lexer/lexer_test.go`.
+- [ ] Local gofmt, focused Lexer tests, and full suite were not executed; no pass is claimed.
+- [x] Archive completion and CI evidence.
+- Fix commit: `af061c07e69d1fa81c6769deb68e0f601bfcec9d`.
+- CI lookup returned no push workflow runs or status checks.
