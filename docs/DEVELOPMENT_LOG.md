@@ -5878,3 +5878,14 @@
 - [x] CI lookup returned no workflow runs for the test commit; no CI pass is claimed.
 - Plan: docs/plans/2026-12-19-bos-character-data-error-parity-increment-655.md.
 - Test commit: 2c18f858a89f72b4b3736a5bb1ccf99ee7a026dc.
+
+## 2026-12-19 — BOS partial record boundary and All/Next parity increment 656
+- [x] Added a malformed BOS case where overlapping non-empty name/string ranges start within the object-record region.
+- [x] Covered BOS encodings 128–131 and ordinary/extended headers.
+- [x] Compared All() and Next() error type, message, and source position.
+- [x] Checked cursor preservation at the header boundary and All() partial-token discard behavior.
+- [x] No production changes or additional test files; test remains in lexer/lexer_test.go.
+- [ ] Local gofmt and Go tests were not run; no pass is claimed.
+- [x] CI lookup returned no workflow runs for the test commit; no CI pass is claimed.
+- Plan: docs/plans/2026-12-19-bos-partial-record-all-next-parity-increment-656.md.
+- Test commit: 724134acfd7efeef9d0ad506f372709eb97b6301.
