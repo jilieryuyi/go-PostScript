@@ -184,3 +184,12 @@
 - Updated the existing `TestLexHomogeneousNativeRealIgnoresIntegerByteOrder` fixture to encode count 1 in the representation's declared integer byte order, while preserving native-endian float payload bytes.
 - No production change and no new test file. Test commit: `7a06073620c01e5d78bae12b04e68c5b1d0b4e45`.
 - Verification remains pending CI; no pass is claimed.
+
+
+## 2026-12-20 — Increment 1066: fixed-point and homogeneous-array Lexer fixtures
+
+- Archived plan: `docs/plans/2026-12-20-lexer-fixed-point-and-homogeneous-eof-fixtures-increment-1066.md`.
+- CI #3155 diagnostics showed the 32-bit big-endian fixed-point fixtures supplied only three payload bytes although the token format requires four. Added the missing byte in both scale-zero and scale-maximum cases.
+- The same diagnostics showed successful `Lexer.All()` tests expecting only the decoded token(s), despite the documented terminal EOF. Updated fixed-point and homogeneous-array boundary assertions and the zero-length-array/trailing-integer assertion to include EOF.
+- Changes are confined to the existing `lexer/lexer_test.go`; no production change and no new test file. Test commit: `6a7932bf2580fc9da932344e42f675818e21f381`.
+- CI verification remains pending; no test pass is claimed.
