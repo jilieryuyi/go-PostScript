@@ -5741,3 +5741,14 @@
 - [x] CI Runner Diagnostic #2052 and Go CI #2438 completed with failure. Both jobs returned no step summaries; fetching logs returned 404 BlobNotFound, so root cause cannot be established. CI failure does not block development.
 - Plan: `docs/plans/2026-12-19-standalone-real-truncation-increment-642.md`.
 - Test commit: `13d7a78883ee3d8117c1b71157f65511ad473693`.
+
+
+## 2026-12-19 — binary Integer and fixed-point truncation increment 643
+- [x] Added 13 incomplete-payload cases for binary Integer token codes 132–136.
+- [x] Added fixed-point token 137 tests for absent representation header, incomplete payloads in big/little-endian 16-/32-bit forms, and invalid representation header.
+- [x] Assertions cover required payload lengths, source error positions, and cursor preservation after complete fields.
+- [x] Changes are confined to existing `lexer/lexer_test.go`; no production code or test files added.
+- [ ] Local gofmt, focused Lexer tests, full `go test ./...`, and coverage were not executed; no passing result or coverage figure is claimed.
+- [x] CI lookup returned no push workflow runs or status checks for test commit `89717fd5ef83af5a5e91b97ca7eb598fc468f007`.
+- Plan: `docs/plans/2026-12-19-binary-integer-fixed-truncation-increment-643.md`.
+- Test commit: `89717fd5ef83af5a5e91b97ca7eb598fc468f007`.
