@@ -17,3 +17,5 @@
   - [x] Updated plan, status, and parser coverage documentation.
   - [ ] gofmt and runtime tests not executed in this GitHub-only session; no pass claimed.
   - [ ] Check CI; CI failures do not block development.
+
+- CI: Go CI #2660 and Runner Diagnostic #2274 failed. Both jobs returned empty step lists; log downloads returned `BlobNotFound`, so no actionable root cause is available. CI failure does not block development.
