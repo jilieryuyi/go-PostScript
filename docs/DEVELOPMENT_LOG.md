@@ -5670,3 +5670,13 @@
 - [x] CI lookup for test commit `e907386998031ecda08352ce7be29309cd37e358` returned no push workflow runs and no status checks. This does not block subsequent development.
 - Plan archive: `docs/plans/2026-12-19-bos-header-crlf-boundary-increment-636.md`.
 - Test commit: `e907386998031ecda08352ce7be29309cd37e358`.
+
+
+## 2026-12-19 — Lexer opaque advancement method consolidation increment 637
+- [x] Static review identified duplicate method declarations for `(*Lexer).advanceOpaque` in `lexer/lexer.go` and `lexer/binary.go`.
+- [x] Removed the duplicate implementation from `lexer/lexer.go`; retained the boundary-aware implementation in `lexer/binary.go`.
+- [x] Kept `advanceN` in `lexer/lexer.go`; static cross-file audit confirms exactly one `advanceOpaque` declaration remains.
+- [ ] Local gofmt, focused Lexer tests, full Go suite, and coverage were not executed through this GitHub connection; no passing result is claimed.
+- [x] CI lookup for fix commit `af061c07e69d1fa81c6769deb68e0f601bfcec9d` returned no push workflow runs and no status checks.
+- Plan archive: `docs/plans/2026-12-19-lexer-advanceopaque-consolidation-increment-637.md`.
+- Fix commit: `af061c07e69d1fa81c6769deb68e0f601bfcec9d`.
