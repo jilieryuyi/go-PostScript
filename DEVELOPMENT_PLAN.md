@@ -4400,8 +4400,9 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 ### 2026-12-20 — Increment 1099: Resolver panic(nil) containment
 - [x] Increment 1098 completed; Increment 1099 plan archived before implementation.
-- [ ] Add a table-driven regression in the existing `parser/parser_test.go` for `panic(nil)` from ASCII and BOS Resolver callbacks.
-- [ ] Verify both paths return nil Program and a non-nil `*ResolverPanicError` containing a non-nil recovered value.
-- [ ] Verify repeated Parse returns the same cached error, Resolver executes once, and parser cursor/depth are restored.
+- [x] Add grouped regression subtests in existing `parser/parser_test.go` for `panic(nil)` from ASCII and BOS Resolver callbacks.
+- [x] Verify both paths return nil Program and a non-nil `*ResolverPanicError` containing a non-nil recovered value.
+- [x] Verify repeated Parse returns the same cached error, Resolver executes once, and parser cursor/depth are restored.
 - [ ] Obtain CI execution evidence for focused/full tests, coverage, race, fuzz, and vet; do not infer a pass from queued or cancelled runs.
-- CI at planning time: Go CI #3205 had no jobs; Runner Diagnostic #2819 was queued without logs.
+- Test commit: `96c45aaecdc66deb21335b7f0c043e1944923fea`. No production code or new test file.
+- CI at planning time: Go CI #3205 had no jobs; Runner Diagnostic #2819 was queued without logs. Actual validation remains pending; no test pass is claimed.
