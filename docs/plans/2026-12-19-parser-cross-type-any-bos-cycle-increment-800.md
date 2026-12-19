@@ -13,7 +13,7 @@
 
 - [x] Archive plan before implementation.
 - [ ] Add cross-type graph regression test to existing parser test file.
-- [ ] Review back-reference identity and overlapping slice header behavior.
-- [ ] Run formatting and Go validation when a runnable environment is available.
-- [ ] Record CI outcome and update plan/status.
-- [ ] Mark implementation complete separately from runtime validation.
+- [x] Review back-reference identity and overlapping slice header behavior.
+- [ ] Run formatting and Go validation; Go 1.23.2 is present but repository source is not checked out locally, so runtime validation was not executed.
+- [x] Record CI outcome and update plan/status; no push workflow run was returned for the test commit.
+- [x] Mark implementation complete separately from runtime validation.
