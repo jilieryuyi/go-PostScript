@@ -570,5 +570,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Verify each callback result and the final registry size.
 - [x] Keep the test in the existing `vm/vm_test.go`; do not create per-case test files.
 - [ ] Run gofmt, go test ./vm, go test ./..., and go test -race ./vm; not executed through the current GitHub connection.
-- [ ] Record CI outcome.
+- [x] CI outcome: Go CI run `50429293339` and Runner Diagnostic run `50429293346` failed; both job records expose `steps=null` and `logs_url=null`, so no Go test output or actionable root cause is available. Local tests remain unexecuted; no pass is claimed.
 - Plan archive: `docs/plans/2026-12-19-vm-concurrent-register-execute-increment-572.md`.
