@@ -6590,3 +6590,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] CI lookup for fix commit `af061c07e69d1fa81c6769deb68e0f601bfcec9d` returned no push workflow runs or status checks. CI absence does not block the next increment.
 - Plan: `docs/plans/2026-12-19-lexer-advanceopaque-consolidation-increment-637.md`.
 - Fix commit: `af061c07e69d1fa81c6769deb68e0f601bfcec9d`.
+
+
+## Increment 638 — extended BOS header CRLF boundary accounting
+- [x] Added `TestLexBinaryObjectSequenceExtendedHeaderCRLFBoundaryPositions` to existing `lexer/lexer_test.go`; no new test file or production change.
+- [x] Covered eight-byte extended headers for all four BOS encodings.
+- [x] Covered CRLF split across the payload boundary and CRLF wholly inside payload character data.
+- [x] Asserted BOS end, following integer start/end, and stable EOF positions.
+- [ ] Local gofmt, `go test ./lexer`, and `go test ./...` were not executed; no test pass is claimed.
+- [x] Go CI run `50439542689` was found queued; job `155632236303` was queued with `steps=null` and no logs at inspection. No CI pass/failure is claimed.
+- Plan: `docs/plans/2026-12-19-bos-extended-header-crlf-increment-638.md`.
+- Test commit: `0494ec3b964d449288aedcacd8abd1879ba386be`.
