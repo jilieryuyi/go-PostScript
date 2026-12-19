@@ -4902,3 +4902,14 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [ ] 检查 CI 并取得实际测试日志；当前不宣称测试通过。
 
 - CI follow-up for Increment 1114: Go CI `50532748466` (#3221) pending with no jobs; Runner Diagnostic `50532748463` (#2835) queued, job `155922741328` has no steps/log URL. No executable test output; no pass claimed.
+
+
+## Increment 1115 — 同一 Dictionary 内多个共享 BOS 的深度预检
+- **状态：回归测试已提交；CI/执行验证待完成**
+- [x] 先归档计划：`docs/plans/2026-12-20-parser-multiple-bos-within-dictionary-increment-1115.md`。
+- [x] 在现有 `parser/parser_test.go` 增加 `TestParseMultipleSharedCyclicBOSPayloadsWithinDictionaryDepths`。
+- [x] 同一个 Dictionary 中，第一个 BOS 直接出现，第二个 BOS 位于嵌套 Procedure；两者共享完全相同的循环 payload 指针。
+- [x] 验证第一个 occurrence 在 maxDepth=5 边界解析并调用 Resolver 一次；第二个 occurrence 在自身 BOS 位置深度预检失败，不再触发 Resolver。
+- [x] 验证 nil Program、错误位置、Parser 状态回滚和错误缓存 identity。
+- [x] 无生产代码修改、无新增测试文件；测试提交 `48c34fc39c2b18e9437244595037a29557b29392`。
+- [ ] 检查 CI 并取得实际测试日志；当前不宣称测试通过。
