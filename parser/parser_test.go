@@ -27930,3 +27930,59 @@ func TestParseMalformedEscapedNamesPreserveNestedContextErrorPosition(t *testing
 		})
 	}
 }
+
+
+// FuzzParserEscapedNameByteRoundTrip verifies that every possible byte value
+// survives PostScript hexadecimal name escaping through the public ParseSource
+// path, while the AST retains the original source spelling and byte span.
+func FuzzParserEscapedNameByteRoundTrip(f *testing.F) {
+	f.Add([]byte{})
+	f.Add([]byte{0x00, 0x20, 0x23, 0x2f, 0x5b, 0x7f, 0x80, 0xff})
+	f.Add([]byte("PostScript"))
+	f.Add([]byte{0xff, 0xfe, 0x00, 0x01, 0x7f, 0x80})
+
+	f.Fuzz(func(t *testing.T, data []byte) {
+		if len(data) > 4096 {
+			data = data[:4096]
+		}
+
+		var name strings.Builder
+		name.Grow(1 + len(data)*3)
+		name.WriteByte('/')
+		for _, b := range data {
+			fmt.Fprintf(&name, "#%02X", b)
+		}
+		encodedName := name.String()
+		source := "[" + encodedName + "]"
+
+		program, err := ParseSource([]byte(source))
+		if err != nil {
+			t.Fatalf("ParseSource(%q) error = %v", source, err)
+		}
+		if program == nil || len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode {
+			t.Fatalf("program = %#v, want one Array node", program)
+		}
+		array := program.Nodes[0]
+		if len(array.Children) != 1 {
+			t.Fatalf("array children = %#v, want one escaped name", array.Children)
+		}
+		node := array.Children[0]
+		if node.Token.Kind != lexer.LiteralName {
+			t.Fatalf("token kind = %v, want LiteralName", node.Token.Kind)
+		}
+		if got, ok := node.Token.Value.(string); !ok || got != string(data) {
+			t.Fatalf("decoded name = %#v (%T), want byte-exact %q", node.Token.Value, node.Token.Value, string(data))
+		}
+		if node.Token.Text != encodedName {
+			t.Fatalf("token text = %q, want original spelling %q", node.Token.Text, encodedName)
+		}
+		wantStart := lexer.Position{Offset: 1, Line: 1, Column: 2}
+		wantEnd := lexer.Position{Offset: 1 + len(encodedName), Line: 1, Column: 2 + len(encodedName)}
+		if node.Token.Start != wantStart || node.Token.End != wantEnd {
+			t.Fatalf("token span = [%+v, %+v), want [%+v, %+v)", node.Token.Start, node.Token.End, wantStart, wantEnd)
+		}
+		if source[node.Token.Start.Offset:node.Token.End.Offset] != node.Token.Text {
+			t.Fatalf("source slice = %q, token text = %q", source[node.Token.Start.Offset:node.Token.End.Offset], node.Token.Text)
+		}
+	})
+}
