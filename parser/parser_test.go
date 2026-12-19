@@ -32837,14 +32837,14 @@ func TestParseFirstOfConsecutiveExtraClosersWinsAfterValidRoots(t *testing.T) {
 		},
 		{
 			name:         "procedure before array and dictionary closers",
-			source:       "17 {} % comment before extra closers\r\n } ] >>",
+			source:       "17 {} % comment before extra closers\r} ] >>",
 			firstCloser:  lexer.ProcedureEnd,
 			firstOrdinal: 1,
 			wantError:    "unexpected closing delimiter }",
 		},
 		{
 			name:         "dictionary before array and procedure closers",
-			source:       "17 <<>> % comment before extra closers\r\n >> ] }",
+			source:       "17 <<>> % comment before extra closers\n >> ] }",
 			firstCloser:  lexer.DictionaryEnd,
 			firstOrdinal: 1,
 			wantError:    "unexpected closing delimiter >>",
