@@ -1792,3 +1792,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] CI result for the test and documentation commits remains to be reviewed independently.
 
 - Increment 738 CI follow-up: Go CI #2559/#2560 and Runner Diagnostic #2173/#2174 failed for the two Parser test commits. Job-step APIs returned empty lists and no log URLs; root cause remains unknown. Local formatting/tests/fuzzing are still unexecuted, so no test pass is claimed.
+
+
+## 2026-12-19 — Increment 739: reverse-order snapshot region lookup benchmark
+- [x] Added reverse-order-disjoint-byte-slices-512 benchmark under BenchmarkNewTokenSnapshot.
+- [x] Exercises snapshot cloning when token traversal order is opposite to sorted region order.
+- [x] Fixture construction remains outside the timed loop; allocations are reported.
+- [x] Reused parser/parser_test.go; no new test file and no production change.
+- [ ] gofmt, benchmark compilation, -benchmem, Parser/full tests, race, vet, and coverage not executed; no pass or performance claim is made.
+- [ ] CI result remains to be reviewed independently.
