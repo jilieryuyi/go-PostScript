@@ -3417,3 +3417,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Removed stale `asciiEnd` local in Parser test.
 - Commit: `d1701e2`.
 - Plan: `docs/plans/2026-12-19-parser-stale-span-variable-increment-951.md`.
+
+
+## 2026-12-19 — Increment 952
+
+- [x] Aligned BOS fuzz matrices with wrapper AST; deep-compared cloned payload metadata.
+- [x] Added nested reference Length metadata and fixed cycle EOF ordering.
+- [ ] CI pending for `df6fad2`.
+- Plan: `docs/plans/2026-12-19-bos-wrapper-metadata-cycle-fixtures-increment-952.md`.
