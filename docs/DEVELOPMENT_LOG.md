@@ -7900,3 +7900,8 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Historical run `50521698444` tested old commit `b59662d` and reported Parser 99.9%, with `(*SyntaxError).Error` at 66.7%. Its other failures are treated as stale historical evidence, not current-main failures.
 - Added a nil receiver test to the existing grouped Parser test file. Awaiting the current-main CI result before any coverage claim.
 
+## Increment 1169 — Hosted-runner backlog reassessment
+- Current-main Go CI is pending without an allocated job. The 131 queued workflow runs are old Runner Diagnostic jobs; no active runner execution was found.
+- Auxiliary diagnostics remain manual-only; canonical Go CI remains automatic. No-op pushes were avoided.
+- Neither local tests nor current-main CI validation could be performed in this environment. Coverage must be confirmed from a completed run artifact.
+
