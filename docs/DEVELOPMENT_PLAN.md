@@ -5233,3 +5233,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Local gofmt, focused Lexer tests, and full suite were not executed; no pass is claimed.
 - [x] CI lookup returned no push workflow runs or status checks.
 - Test commit: `df7392ce34833d749c9c8a623b2fc352aaa5214b`.
+
+
+### Increment 642 — standalone binary Real truncation and cursor boundaries
+
+- [ ] Cover payload lengths 0, 1, 2, and 3 for standalone Real token codes 138, 139, and 140.
+- [ ] Assert exact truncation diagnostics, error source positions, and cursor preservation after the introducer.
+- [ ] Extend existing `lexer/lexer_test.go`; no new test file.
+- [ ] Run gofmt, focused Lexer tests, and full suite when a Go runner is available; do not claim unrun checks passed.
+- [ ] Archive result and CI evidence.
