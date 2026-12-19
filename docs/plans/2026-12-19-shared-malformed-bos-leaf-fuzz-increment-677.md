@@ -23,3 +23,5 @@
 - Verifies stable SyntaxError message/position across both shared roots and retry, preservation of caller-owned true/false path marks, cleanup of introduced marks, and successful parsing of an independent valid root.
 - Test commit: `7ef893904a3e9570100ec47fa1b441a31d689c62`.
 - Local gofmt, focused/full tests, active fuzzing, race testing, and coverage have not been executed; no pass is claimed.
+
+- GitHub Actions for test commit `7ef893904a3e9570100ec47fa1b441a31d689c62`: Go CI run 50445913726 and Runner Diagnostic run 50445913745 failed; both job records expose empty step lists, cause unconfirmed. CI failure does not block independent development.
