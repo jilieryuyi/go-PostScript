@@ -1368,3 +1368,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Reused the existing parser test file; no production changes or extra test files.
 - [ ] Local gofmt, focused/full Go tests, active fuzzing, race tests, and coverage have not been executed; no pass is claimed.
 - Plan: `docs/plans/2026-12-19-composite-delimiter-boundary-matrix-increment-671.md`.
+
+
+### 2026-12-19 — Increment 672: Nested parser failure state consistency fuzzing
+- [x] Archived the incremental plan before implementation.
+- [x] Added bounded `FuzzParserNestedFailureStateConsistency` to `parser/parser_test.go`.
+- [x] Covers 1–4 mixed nested composite frames and four deepest-frame failure modes: illegal token, mismatched close, explicit EOF, and absent EOF.
+- [x] Verifies exact SyntaxError message/position, nil partial Program, rollback to the failed outer opener after a valid prefix, zero depth, and cached error identity.
+- [x] Reused the existing parser test file; no production changes or extra test files.
+- [ ] Local gofmt, focused/full Go tests, active fuzzing, race tests, and coverage have not been executed; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-nested-parser-failure-state-fuzz-increment-672.md`.
