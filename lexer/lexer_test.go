@@ -7786,6 +7786,131 @@ func TestLexBinaryObjectSequenceSemanticErrorCursorRecovery(t *testing.T) {
 	}
 }
 
+func TestLexBinaryObjectSequenceDeclaredSizeTokenBoundaries(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"big-endian", 128, false},
+		{"little-endian", 129, true},
+		{"big-endian-native-real", 130, false},
+		{"little-endian-native-real", 131, true},
+	}
+	for _, encoding := range encodings {
+		for _, extended := range []bool{false, true} {
+			headerSize := 4
+			headerName := "normal"
+			if extended {
+				headerSize = 8
+				headerName = "extended"
+			}
+			t.Run(encoding.name+"/"+headerName, func(t *testing.T) {
+				payload := bosObject(1, 0, 73, encoding.little)
+				totalSize := headerSize + len(payload)
+				var source []byte
+				if !extended {
+					source = bosNormal(encoding.tokenType, 1, payload, encoding.little)
+				} else {
+					source = []byte{encoding.tokenType, 0, 0, 1, 0, 0, 0, 0}
+					if encoding.little {
+						binary.LittleEndian.PutUint16(source[2:4], 1)
+						binary.LittleEndian.PutUint32(source[4:8], uint32(totalSize))
+					} else {
+						binary.BigEndian.PutUint16(source[2:4], 1)
+						binary.BigEndian.PutUint32(source[4:8], uint32(totalSize))
+					}
+					source = append(source, payload...)
+				}
+				if len(source) != totalSize {
+					t.Fatalf("fixture length = %d, declared size = %d", len(source), totalSize)
+				}
+				source = append(source, 'x')
+
+				l := New(source)
+				token, err := l.Next()
+				if err != nil {
+					t.Fatalf("Next() BOS: %v", err)
+				}
+				if token.Kind != BinaryObjectSequence {
+					t.Fatalf("first token kind = %v, want BinaryObjectSequence", token.Kind)
+				}
+				seq, ok := token.Value.(*BinaryObjectSequence)
+				if !ok || seq.TotalSize != totalSize || seq.TopLevelCount != 1 || len(seq.Objects) != 1 {
+					t.Fatalf("sequence = %#v, want total size %d and one object", token.Value, totalSize)
+				}
+				if l.off != totalSize || l.position().Offset != totalSize {
+					t.Fatalf("cursor after BOS = %d / %+v, want declared end %d", l.off, l.position(), totalSize)
+				}
+
+				next, err := l.Next()
+				if err != nil {
+					t.Fatalf("Next() trailing token: %v", err)
+				}
+				if next.Kind != Name || next.Value != "x" || next.Start.Offset != totalSize {
+					t.Fatalf("trailing token = %#v, want name x at offset %d", next, totalSize)
+				}
+				eof, err := l.Next()
+				if err != nil || eof.Kind != EOF || eof.Start.Offset != len(source) {
+					t.Fatalf("final Next() = %#v, %v; want EOF at %d", eof, err, len(source))
+				}
+			})
+		}
+	}
+}
+
+func TestLexBinaryObjectSequenceDeclaredSizeTruncatedPayloadCursor(t *testing.T) {
+	for _, encoding := range []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"big-endian", 128, false},
+		{"little-endian", 129, true},
+		{"big-endian-native-real", 130, false},
+		{"little-endian-native-real", 131, true},
+	} {
+		for _, extended := range []bool{false, true} {
+			headerSize := 4
+			headerName := "normal"
+			if extended {
+				headerSize = 8
+				headerName = "extended"
+			}
+			t.Run(encoding.name+"/"+headerName, func(t *testing.T) {
+				payload := bosObject(1, 0, 73, encoding.little)
+				totalSize := headerSize + len(payload)
+				var source []byte
+				if !extended {
+					source = bosNormal(encoding.tokenType, 1, payload, encoding.little)
+				} else {
+					source = []byte{encoding.tokenType, 0, 0, 1, 0, 0, 0, 0}
+					if encoding.little {
+						binary.LittleEndian.PutUint16(source[2:4], 1)
+						binary.LittleEndian.PutUint32(source[4:8], uint32(totalSize))
+					} else {
+						binary.BigEndian.PutUint16(source[2:4], 1)
+						binary.BigEndian.PutUint32(source[4:8], uint32(totalSize))
+					}
+				}
+				source = append(source, payload[:len(payload)-1]...)
+				l := New(source)
+				_, err := l.Next()
+				if err == nil || !strings.Contains(err.Error(), "truncated sequence payload") {
+					t.Fatalf("Next() error = %v, want truncated declared sequence payload", err)
+				}
+				lexErr, ok := err.(*LexError)
+				if !ok || lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+					t.Errorf("error = %#v, want LexError at BOS start", err)
+				}
+				if l.off != headerSize {
+					t.Errorf("cursor after truncation = %d, want complete header boundary %d", l.off, headerSize)
+				}
+			})
+		}
+	}
+}
+
 func TestLexStandaloneBinaryRealTruncatedPayloadCursor(t *testing.T) {
 	encodings := []struct {
 		name string
