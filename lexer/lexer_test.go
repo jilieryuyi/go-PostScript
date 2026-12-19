@@ -11062,10 +11062,10 @@ func TestLexBOSEmptyObjectSequenceHeaderBoundaries(t *testing.T) {
 func FuzzBOSReferenceFieldsDoNotPanic(f *testing.F) {
 	// Seeds cover valid references, empty values with ignored offsets,
 	// out-of-range character data, unaligned arrays, and record overlap.
-	f.Add([]byte{0, 1, 8, 0, 0, 0, 0})
-	f.Add([]byte{1, 0, 0xff, 0xff, 0xff, 0xff, 0})
-	f.Add([]byte{2, 1, 1, 0, 0, 0, 0})
-	f.Add([]byte{0, 8, 0, 0, 0, 0, 0})
+	f.Add([]byte{1, 1, 0, 0, 0, 8, 0})
+	f.Add([]byte{1, 1, 0xff, 0xff, 0xff, 0xff, 0})
+	f.Add([]byte{2, 1, 0, 0, 0, 0, 0})
+	f.Add([]byte{0, 0, 0, 0, 0, 1, 0})
 	f.Add([]byte{1, 0, 0, 0, 0, 0, 0})
 
 	f.Fuzz(func(t *testing.T, input []byte) {
