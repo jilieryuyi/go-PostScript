@@ -410,4 +410,7 @@
 - Inspected existing shared deep mixed-outcome and shared-cycle different-depth tests.
 - Confirmed the same-index miss-then-hit case across different nesting depths is not directly covered.
 - Archived the incremental plan before implementation: `docs/plans/2026-12-20-parser-shared-target-depth-miss-hit-increment-1105.md`.
-- Test implementation and CI validation remain pending.
+- Added `TestParseSharedBOSTargetDifferentDepthMissThenHit` to existing `parser/parser_test.go`. Two top-level roots reach the same encoded-name target through shallow and deeper paths; the first Resolver call misses with a non-empty candidate and the second succeeds.
+- Assertions cover callback order, first encoded literal preservation, second literal-name resolution, distinct root shapes, Parser cursor/depth, cached Program identity, and no repeated callbacks.
+- Test commit: `50a4671413c8b9350583b5c9449e4fb4d838d370`.
+- No production code change and no new test file; CI execution remains pending.
