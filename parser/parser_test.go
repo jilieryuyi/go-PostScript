@@ -196,6 +196,73 @@ func TestParseRejectsMalformedAtomPayloads(t *testing.T) {
 	}
 }
 
+
+func TestParseRejectsMalformedStructuralTokenPayloads(t *testing.T) {
+	position := lexer.Position{Offset: 17, Line: 3, Column: 5}
+	tests := []struct {
+		name string
+		tokens []lexer.Token
+		kind lexer.Kind
+	}{
+		{name: "EOF", kind: lexer.EOF, tokens: []lexer.Token{{Kind: lexer.EOF, Value: "unexpected", Start: position}}},
+		{name: "ArrayStart", kind: lexer.ArrayStart, tokens: []lexer.Token{{Kind: lexer.ArrayStart, Value: "unexpected", Start: position}, {Kind: lexer.ArrayEnd}, {Kind: lexer.EOF}}},
+		{name: "ArrayEnd", kind: lexer.ArrayEnd, tokens: []lexer.Token{{Kind: lexer.ArrayStart}, {Kind: lexer.ArrayEnd, Value: "unexpected", Start: position}, {Kind: lexer.EOF}}},
+		{name: "ProcedureStart", kind: lexer.ProcedureStart, tokens: []lexer.Token{{Kind: lexer.ProcedureStart, Value: "unexpected", Start: position}, {Kind: lexer.ProcedureEnd}, {Kind: lexer.EOF}}},
+		{name: "ProcedureEnd", kind: lexer.ProcedureEnd, tokens: []lexer.Token{{Kind: lexer.ProcedureStart}, {Kind: lexer.ProcedureEnd, Value: "unexpected", Start: position}, {Kind: lexer.EOF}}},
+		{name: "DictionaryStart", kind: lexer.DictionaryStart, tokens: []lexer.Token{{Kind: lexer.DictionaryStart, Value: "unexpected", Start: position}, {Kind: lexer.DictionaryEnd}, {Kind: lexer.EOF}}},
+		{name: "DictionaryEnd", kind: lexer.DictionaryEnd, tokens: []lexer.Token{{Kind: lexer.DictionaryStart}, {Kind: lexer.DictionaryEnd, Value: "unexpected", Start: position}, {Kind: lexer.EOF}}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			p := New(tt.tokens)
+			program, err := p.Parse()
+			if program != nil {
+				t.Fatalf("Parse() program = %#v, want nil", program)
+			}
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok {
+				t.Fatalf("Parse() error = %T (%v), want *SyntaxError", err, err)
+			}
+			wantMessage := fmt.Sprintf("invalid %s token payload: string", tt.kind)
+			if syntaxErr.Message != wantMessage {
+				t.Errorf("error message = %q, want %q", syntaxErr.Message, wantMessage)
+			}
+			if syntaxErr.Position != position {
+				t.Errorf("error position = %+v, want %+v", syntaxErr.Position, position)
+			}
+			if p.pos != 0 || p.depth != 0 {
+				t.Errorf("parser state after malformed %s = pos %d depth %d, want 0/0", tt.kind, p.pos, p.depth)
+			}
+			_, repeatedErr := p.Parse()
+			if repeatedErr != err {
+				t.Errorf("repeated Parse() error = %p, want cached error %p", repeatedErr, err)
+			}
+			if p.pos != 0 || p.depth != 0 {
+				t.Errorf("parser state after cached error = pos %d depth %d, want 0/0", p.pos, p.depth)
+			}
+		})
+	}
+}
+
+func TestParseAcceptsNilPayloadStructuralTokens(t *testing.T) {
+	tokens, err := lexer.New([]byte("[] {} <<>>")).All()
+	if err != nil {
+		t.Fatalf("lexer.All() error = %v", err)
+	}
+	program, err := New(tokens).Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	if program == nil || len(program.Nodes) != 3 {
+		t.Fatalf("Parse() program = %#v, want array, procedure, and dictionary", program)
+	}
+	if program.Nodes[0].Kind != ArrayNode || program.Nodes[1].Kind != ProcedureNode ||
+		program.Nodes[2].Kind != DictionaryNode {
+		t.Errorf("parsed node kinds = %v, %v, %v; want Array, Procedure, Dictionary",
+			program.Nodes[0].Kind, program.Nodes[1].Kind, program.Nodes[2].Kind)
+	}
+}
+
 func TestParseRejectsIllegalToken(t *testing.T) {
 	tokens := []lexer.Token{
 		{Kind: lexer.Illegal, Start: lexer.Position{Line: 1, Column: 1}},
