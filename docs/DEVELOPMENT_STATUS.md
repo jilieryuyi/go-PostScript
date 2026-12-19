@@ -6366,6 +6366,6 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Covered Repeat, Loop, and Stopped with a pre-existing execution sentinel and one slot less than required capacity.
 - [x] Verified all three return `ErrStackOverflow`, preserve all operands, preserve the pending sentinel and order, and do not write into the unused backing slot.
 - [ ] Local `gofmt`, `go test ./vm`, and `go test ./...` were not executed through this GitHub connection; no test pass is claimed.
-- [x] CI checked for test commit `59a3d58828be13f64ec95f51be7d024fa5a9c1fc`: Go CI run `50434143290` was queued at inspection; commit status pending with zero reported statuses.
+- [x] CI checked for test commit `59a3d58828be13f64ec95f51be7d024fa5a9c1fc`: Go CI run `50434143290` and Runner Diagnostic run `50434143331` both completed with failure. Job-level diagnostics are unavailable from the returned metadata; root cause remains unconfirmed. CI failure does not block subsequent development.
 - Plan archive: `docs/plans/2026-12-19-vm-preserve-pending-work-on-scope-overflow-increment-604.md`.
 - Test commit: `59a3d58828be13f64ec95f51be7d024fa5a9c1fc`.
