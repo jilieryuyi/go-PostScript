@@ -4789,3 +4789,13 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - Runner Diagnostic：run `50530923787`，validation job `155917025064` queued，尚无执行步骤或日志。
 - Increment 1105 对应 Go CI 因新提交被取代而取消，不代表测试失败。
 - [ ] 等待 Runner 实际启动；focused/full tests、race、fuzz、100% coverage、vet 均无执行证据，不标记通过。
+
+## Increment 1107 — 共享循环根节点同索引 miss 后 hit
+- **状态：计划已归档；回归测试待实现**
+- [x] 检查共享循环、循环闭合及同索引 Resolver 测试。
+- [x] 确认共享循环根节点跨根同索引 miss 后 hit 尚无直接覆盖。
+- [x] 计划先行归档：`docs/plans/2026-12-20-parser-shared-cyclic-roots-miss-hit-increment-1107.md`。
+- [ ] 在现有 `parser/parser_test.go` 增加回归测试。
+- [ ] 验证每个根节点的循环闭合、miss 保留、后续 hit、AST 独立性、Parser 状态及缓存 Parse。
+- [ ] 跟踪 CI 实际日志；无执行证据不标记通过。
+- 不新增测试文件；生产代码仅在发现实际缺陷时修改。
