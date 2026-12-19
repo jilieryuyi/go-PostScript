@@ -13730,7 +13730,7 @@ func FuzzBinaryObjectNodeSharedCycleDepthIsolation(f *testing.F) {
 			if node.Kind != ArrayNode || len(node.Children) != 1 ||
 				len(node.Children[0].Children) != 1 ||
 				len(node.Children[0].Children[0].Children) != 1 ||
-				len(node.Children[0].Children[0].Children[0].Children) != 0 {
+				len(node.Children[0].Children[0].Children[0].Children[0].Children) != 0 {
 				t.Fatalf("%s node = %#v, want deep finite shared-cycle expansion", label, node)
 			}
 		}
@@ -13738,7 +13738,7 @@ func FuzzBinaryObjectNodeSharedCycleDepthIsolation(f *testing.F) {
 			t.Helper()
 			if node.Kind != ArrayNode || len(node.Children) != 1 ||
 				len(node.Children[0].Children) != 1 ||
-				len(node.Children[0].Children[0].Children) != 0 {
+				len(node.Children[0].Children[0].Children[0].Children) != 0 {
 				t.Fatalf("%s node = %#v, want shallow finite shared-cycle expansion", label, node)
 			}
 		}
