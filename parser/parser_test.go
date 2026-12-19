@@ -27011,3 +27011,66 @@ func TestParseNumericTokenClassesInsideCompositeObjects(t *testing.T) {
 	assertAtom(dictionary, 1, lexer.Real, "6e1", float64(60), false)
 	assertAtom(dictionary, 2, lexer.Real, "7e2", float64(700), false)
 }
+
+
+func TestParseExponentOperandsPreserveCompositeDelimiterDiagnostics(t *testing.T) {
+	tests := []struct {
+		name       string
+		source     string
+		message    string
+		position  lexer.Position
+	}{
+		{
+			name: "unterminated-array",
+			source: "[1e2",
+			message: "unterminated composite; expected ]",
+			position: lexer.Position{Offset: 4, Line: 1, Column: 5},
+		},
+		{
+			name: "unterminated-procedure",
+			source: "{1e2",
+			message: "unterminated composite; expected }",
+			position: lexer.Position{Offset: 4, Line: 1, Column: 5},
+		},
+		{
+			name: "unterminated-dictionary",
+			source: "<< /x 1e2",
+			message: "unterminated dictionary; expected >>",
+			position: lexer.Position{Offset: 9, Line: 1, Column: 10},
+		},
+		{
+			name: "array-closed-by-procedure-delimiter",
+			source: "[1e2}",
+			message: "mismatched closing delimiter }",
+			position: lexer.Position{Offset: 4, Line: 1, Column: 5},
+		},
+		{
+			name: "procedure-closed-by-array-delimiter",
+			source: "{1e2]",
+			message: "mismatched closing delimiter ]",
+			position: lexer.Position{Offset: 4, Line: 1, Column: 5},
+		},
+		{
+			name: "dictionary-closed-by-array-delimiter",
+			source: "<< /x 1e2 ]",
+			message: "mismatched closing delimiter ]",
+			position: lexer.Position{Offset: 10, Line: 1, Column: 11},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := ParseSource([]byte(tt.source))
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok {
+				t.Fatalf("ParseSource(%q) error = %T (%v), want *SyntaxError", tt.source, err, err)
+			}
+			if syntaxErr.Message != tt.message {
+				t.Errorf("syntax error message = %q, want %q", syntaxErr.Message, tt.message)
+			}
+			if syntaxErr.Position != tt.position {
+				t.Errorf("syntax error position = %+v, want %+v", syntaxErr.Position, tt.position)
+			}
+		})
+	}
+}
