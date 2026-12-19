@@ -7336,3 +7336,8 @@ Fixed the VM test's invalid two-value assignment from a slice element and the Ob
 ## 2026-12-19 — Increment 939: Parser diagnostics and span fixtures
 
 Normalized the unknown-token-kind diagnostic in token-stream validation to the same wording used by the Parser's object-level branch. Corrected the mismatched-delimiter regression fixture to use valid monotonic source spans for opener, closer, and EOF; this ensures source-span validation does not mask the delimiter-specific error being tested. Changes are limited to existing Parser source/test files. CI #2874 is pending; broader Parser/BOS and Lexer behavior failures remain separate follow-up work. Local tests were not run.
+
+
+## 2026-12-19 — Increment 940: CI vet and Parser boundary panic repair
+
+CI #2876 exposed an out-of-scope `peekErr` identifier in an execution-stack test, causing vet failure, and a nil-receiver panic in Parser's `current()` boundary helper. Removed the invalid diagnostic reference, added nil guards to `current()` and `endPosition()`, and extended the existing Parser boundary test for nil endPosition. Changes remain in the existing module test file. Latest Go CI #2879 is queued. Other BOS fixture/metadata mismatches, EOF cursor assertions, delimiter diagnostic expectations, race/fuzz failures, and 100% coverage gaps remain follow-up work.
