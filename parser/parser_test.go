@@ -23569,3 +23569,170 @@ func FuzzParserFailureDoesNotPublishFollowingComposite(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserBinarySequenceMixedTopLevel verifies that materialized binary
+// arrays coexist with ordinary atoms and text composites without reordering.
+func FuzzParserBinarySequenceMixedTopLevel(f *testing.F) {
+	for _, seed := range [][]byte{{}, {1}, {2, 1}, {3, 2, 1}, {255, 0, 255}} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 16 {
+			input = input[:16]
+		}
+		byteAt := func(i int) byte {
+			if len(input) == 0 {
+				return 0
+			}
+			return input[i%len(input)]
+		}
+		pos := lexer.Position{Offset: 10, Line: 1, Column: 1}
+		binary := &lexer.BinaryObjectSequence{
+			TopLevelCount: 1,
+			Objects: []lexer.BinaryObject{
+				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+				{Type: 1, Value: int64(byteAt(0))},
+			},
+		}
+		tokens := []lexer.Token{
+			{Kind: lexer.Integer, Text: "7", Value: int64(7), Start: pos, End: pos},
+			{Kind: lexer.BinaryObjectSequence, Value: binary, Start: pos, End: pos},
+			{Kind: lexer.ArrayStart, Text: "[", Start: pos, End: pos},
+			{Kind: lexer.Name, Text: "x", Value: "x", Start: pos, End: pos},
+			{Kind: lexer.ArrayEnd, Text: "]", Start: pos, End: pos},
+			{Kind: lexer.EOF, Start: pos, End: pos},
+		}
+		program, err := New(tokens).Parse()
+		if err != nil {
+			t.Fatalf("Parse() rejected mixed binary/text sequence: %v", err)
+		}
+		if program == nil || len(program.Nodes) != 3 {
+			t.Fatalf("Parse() produced %#v, want three top-level nodes", program)
+		}
+		want := []NodeKind{AtomNode, ArrayNode, ArrayNode}
+		for i, kind := range want {
+			if program.Nodes[i].Kind != kind {
+				t.Fatalf("node %d kind = %v, want %v", i, program.Nodes[i].Kind, kind)
+			}
+		}
+		if len(program.Nodes[1].Children) != 1 || program.Nodes[1].Children[0].Token.Value != int64(byteAt(0)) {
+			t.Fatalf("binary array children = %#v, want one integer payload", program.Nodes[1].Children)
+		}
+		if len(program.Nodes[2].Children) != 1 || program.Nodes[2].Children[0].Token.Text != "x" {
+			t.Fatalf("text array children = %#v, want name x", program.Nodes[2].Children)
+		}
+	})
+}
+
+// FuzzParserBinarySequenceMalformedGraph exercises invalid binary object
+// records and array references while checking top-level rollback.
+func FuzzParserBinarySequenceMalformedGraph(f *testing.F) {
+	for _, seed := range [][]byte{{}, {1}, {2, 1}, {3, 2, 1}, {255, 0, 255}} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 16 {
+			input = input[:16]
+		}
+		byteAt := func(i int) byte {
+			if len(input) == 0 {
+				return 0
+			}
+			return input[i%len(input)]
+		}
+		choice := int(byteAt(0) % 5)
+		objects := []lexer.BinaryObject{{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}}, {Type: 1, Value: int64(1)}}
+		want := ""
+		switch choice {
+		case 0:
+			objects[0].Value = lexer.BinaryArrayReference{Offset: 3, Length: 1}
+			want = "binary array reference is outside sequence"
+		case 1:
+			objects[0].Value = lexer.BinaryArrayReference{Offset: -1, Length: 1}
+			want = "binary array reference has negative offset or length"
+		case 2:
+			objects[0].Length = 2
+			want = "binary array reference length metadata does not match payload"
+		case 3:
+			objects[1] = lexer.BinaryObject{Type: 99}
+			want = "unsupported binary object type 99"
+		case 4:
+			objects[1] = lexer.BinaryObject{Type: 1, Value: "not-an-integer"}
+			want = "binary integer object has invalid payload"
+		}
+		pos := lexer.Position{Offset: 70, Line: 7, Column: 3}
+		seq := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: objects}
+		p := New([]lexer.Token{
+			{Kind: lexer.Integer, Text: "8", Value: int64(8), Start: pos, End: pos},
+			{Kind: lexer.BinaryObjectSequence, Value: seq, Start: pos, End: pos},
+			{Kind: lexer.EOF, Start: pos, End: pos},
+		})
+		program, err := p.Parse()
+		if program != nil {
+			t.Fatalf("Parse() returned partial Program %#v", program)
+		}
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok || syntaxErr.Message != want || syntaxErr.Position != pos {
+			t.Fatalf("Parse() error = %#v, want %q at %+v", err, want, pos)
+		}
+		if p.pos != 1 || p.depth != 0 {
+			t.Fatalf("parser state = pos %d depth %d, want 1/0", p.pos, p.depth)
+		}
+	})
+}
+
+// FuzzParserBinarySequenceSharedAndCyclicReferences checks graph sharing,
+// cycle termination, and the depth guard on a cycle-closing array node.
+func FuzzParserBinarySequenceSharedAndCyclicReferences(f *testing.F) {
+	for _, seed := range [][]byte{{}, {1}, {2, 1}, {3, 2, 1}, {255, 0, 255}} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 16 {
+			input = input[:16]
+		}
+		byteAt := func(i int) byte {
+			if len(input) == 0 {
+				return 0
+			}
+			return input[i%len(input)]
+		}
+		pos := lexer.Position{Offset: 80, Line: 8, Column: 1}
+		shared := &lexer.BinaryObjectSequence{
+			TopLevelCount: 2,
+			Objects: []lexer.BinaryObject{
+				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+				{Type: 1, Value: int64(byteAt(0))},
+			},
+		}
+		program, err := New([]lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: shared, Start: pos, End: pos}, {Kind: lexer.EOF, Start: pos, End: pos}}).Parse()
+		if err != nil || program == nil || len(program.Nodes) != 2 {
+			t.Fatalf("shared-reference Parse() = (%#v, %v), want two arrays", program, err)
+		}
+		for i := range program.Nodes {
+			if len(program.Nodes[i].Children) != 1 || program.Nodes[i].Children[0].Token.Value != int64(byteAt(0)) {
+				t.Fatalf("shared node %d = %#v, want one referenced integer", i, program.Nodes[i])
+			}
+		}
+		cycle := &lexer.BinaryObjectSequence{
+			TopLevelCount: 1,
+			Objects: []lexer.BinaryObject{{Type: 9, Value: lexer.BinaryArrayReference{Offset: 0, Length: 1}}},
+		}
+		cycleToken := lexer.Token{Kind: lexer.BinaryObjectSequence, Value: cycle, Start: pos, End: pos}
+		maxDepth := 2 + int(byteAt(1)%3)
+		cycleProgram, cycleErr := NewWithMaxDepth([]lexer.Token{cycleToken, {Kind: lexer.EOF, Start: pos, End: pos}}, maxDepth).Parse()
+		if maxDepth == 2 {
+			if cycleProgram != nil {
+				t.Fatalf("cycle at maxDepth 2 returned Program %#v", cycleProgram)
+			}
+			syntaxErr, ok := cycleErr.(*SyntaxError)
+			if !ok || syntaxErr.Message != "binary object nesting depth exceeded" {
+				t.Fatalf("cycle depth error = %#v", cycleErr)
+			}
+		} else if cycleErr != nil || cycleProgram == nil || len(cycleProgram.Nodes) != 1 || len(cycleProgram.Nodes[0].Children) != 1 {
+			t.Fatalf("cycle at maxDepth %d = (%#v, %v), want finite cyclic materialization", maxDepth, cycleProgram, cycleErr)
+		}
+	})
+}
