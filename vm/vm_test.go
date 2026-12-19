@@ -20969,6 +20969,11 @@ func TestExecutionStackBatchOperationsAreAtomicAndReleaseReferences(t *testing.T
 	if err != nil || got.Value != int64(2) {
 		t.Fatalf("second execution item = %#v, %v", got, err)
 	}
+	for index, value := range stack.values[:cap(stack.values)] {
+		if value != (object.Object{}) {
+			t.Fatalf("backing slot %d retained popped reference: %#v", index, value)
+		}
+	}
 
 	procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{first, second}}
 	marker := &executionMarker{kind: markerLoop, procedure: procedure}
