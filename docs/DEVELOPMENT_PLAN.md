@@ -4841,3 +4841,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] CI final test commit runs 50419882499 (Go CI) and 50419882509 (Runner Diagnostic) both failed; jobs exposed empty step lists and root cause is unavailable.
 - Plan: docs/plans/2026-12-19-dictionary-put-capacity-atomicity-increment-534.md.
 - Test commit: ec878ded66dbcb1077a515ab747f7c2782e0b3f7.
+
+## Increment 582 — executable string snapshot isolation
+- [x] Added `TestInterpreterExecutableStringUsesDetachedExecutionSnapshot` to the existing `vm/vm_test.go`.
+- [x] The test executes a mutable PostScript string through `exec`; a registered operator mutates the original backing string after parsing.
+- [x] Verified the scheduled integer remains the original parsed value while the backing source string contains the updated value.
+- [x] Kept the regression in the existing VM test file; no new test file and no production changes.
+- [ ] Local gofmt, `go test ./vm`, `go test ./...`, and `go test -race ./vm` remain unexecuted; no test pass is claimed.
+- [ ] CI outcome pending.
+- Plan: `docs/plans/2026-12-19-vm-executable-string-snapshot-isolation-increment-582.md`.
+- Test commit: `ed5c8a1a00f7fcef594737d16b880775a1ff4f3a`.
