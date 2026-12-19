@@ -5876,3 +5876,13 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Lexer, Parser, and VM tests remain consolidated in `lexer/lexer_test.go`, `parser/parser_test.go`, and `vm/vm_test.go`.
 - [ ] Actual test, race, fuzz, vet, and Lexer/Parser 100.0% coverage results remain outstanding.
 - Status: static audit only; queued CI is not a pass.
+
+
+## Increment 1210 — VM execution-scope and marker lifecycle audit
+- [x] Plan archived at `docs/plans/2026-12-20-vm-execution-scope-marker-audit-increment-1210.md`.
+- [x] CI #3301 runner started; runner setup and diagnosis succeeded, checkout is in progress.
+- [x] Audited stack slot clearing, atomic batch scheduling, procedure scope reservation, marker snapshot, nearest marker removal, and Repeat/Loop/Stopped execution paths.
+- [x] VM regression tests remain in the single `vm/vm_test.go` file.
+- [x] No concrete defect established; no speculative code changes.
+- [ ] Formatting, full tests, Lexer/Parser 100.0% coverage, race, fuzz, and vet results await CI completion.
+- Status: static audit complete; CI in progress, not yet passing.
