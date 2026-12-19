@@ -8361,3 +8361,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Rerun result is not yet visible; the rerun belongs to the earlier BOS test commit, not the later source-span matrix commits, so it is not evidence for increment 982.
 - [ ] Runner Diagnostic #2624 (Run `50502548346`) remains queued with no step output.
 - [ ] Latest source-span matrix commits still have no returned push workflow run or combined status at inspection time; latest code validation remains pending.
+
+
+### Increment 983 — Parser payload preflight and resolver isolation
+
+- [x] Added regression subcases for an early valid EncodedName followed by a malformed later ArrayStart payload or malformed Integer payload.
+- [x] Moved structural-delimiter and ordinary atom payload validation into the non-mutating complete-token preflight.
+- [x] Verified by code inspection that token kind, byte span, and coordinate checks remain before payload validation, preserving existing ordering diagnostics.
+- [x] Kept tests in the existing resolver-preflight test in `parser/parser_test.go`; no new test file.
+- [ ] Audit homogeneous-number-array and BOS payloads for resolver isolation; defer complex BOS validation until depth-aware semantics are established.
+- [ ] Go CI #3016 / Runner Diagnostic #2630 are queued without step output at last inspection.
+- [ ] Focused/full tests, race, fuzz, Vet, formatting, and coverage remain unverified; no local Go command output is available.
+- Test commit: `be226dce25867c085860dfc349cc0b7a2a38a9ae`; implementation commit: `5757d12b522277435145a6c751eeae7bcc2f5905`.
+- Plan: `docs/plans/2026-12-19-parser-token-payload-preflight-increment-983.md`.
