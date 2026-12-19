@@ -39743,16 +39743,21 @@ func TestParserResolverMutationOfCallerOverlappingNestedPayloadViewsDoesNotChang
 	if &primaryFull[0] == &backing[0] || &secondaryFull[0] == &backing[2] {
 		t.Fatal("nested payload snapshot still aliases caller-owned backing")
 	}
-	if primarySnapshot[1] != primarySnapshot {
+	primaryCycle, ok := primarySnapshot[1].([]any)
+	if !ok || reflect.ValueOf(primaryCycle).Pointer() != reflect.ValueOf(primarySnapshot).Pointer() {
 		t.Fatal("primary nested payload snapshot lost its self-cycle")
 	}
 	if primarySnapshot[0] != nestedSnapshot || primarySnapshot[2] != nestedSnapshot {
 		t.Fatal("overlapping views do not retain the shared nested BOS snapshot")
 	}
-	if secondarySnapshot[0] != nestedSnapshot || secondarySnapshot[1] != primarySnapshot {
+	secondaryPrimary, ok := secondarySnapshot[1].([]any)
+	if secondarySnapshot[0] != nestedSnapshot || !ok ||
+		reflect.ValueOf(secondaryPrimary).Pointer() != reflect.ValueOf(primarySnapshot).Pointer() {
 		t.Fatal("secondary view lost shared BOS or primary-wrapper identity")
 	}
-	if peerPayload[0] != nestedSnapshot || peerPayload[1] != primarySnapshot {
+	peerPrimary, ok := peerPayload[1].([]any)
+	if peerPayload[0] != nestedSnapshot || !ok ||
+		reflect.ValueOf(peerPrimary).Pointer() != reflect.ValueOf(primarySnapshot).Pointer() {
 		t.Fatal("peer BOS root does not share the same cloned payload graph")
 	}
 
