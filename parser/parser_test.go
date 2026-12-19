@@ -15808,7 +15808,7 @@ func FuzzBinaryObjectNodeThreeWayCrossLinkedCycleRetryParity(f *testing.F) {
 			assertY(node.Children[0].Children[0], label+" Q.Y")
 		}
 		entries := []entryCase{
-			{index: 0, limit: 4, ok: 5, check: func(n Node, label string) {
+			{index: 0, limit: 5, ok: 6, check: func(n Node, label string) {
 				if n.Kind != ArrayNode || len(n.Children) != 3 { t.Fatalf("%s = %#v, want A/B/C", label, n) }
 				checkA(n.Children[0], label+" A")
 				checkB(n.Children[1], label+" B")
