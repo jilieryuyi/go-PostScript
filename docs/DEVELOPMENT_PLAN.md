@@ -5936,3 +5936,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Runtime gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage claim.
 - [x] Push workflow lookup for implementation commit `318c0b3f03e1e080665d520193f18ef7cbb17051` returned no workflow runs.
 
+### Increment 890 — ParseSource interleaving with cyclic multi-root BOS
+
+- [x] Archive `docs/plans/2026-12-19-parser-source-interleaved-cyclic-bos-increment-890.md` before implementation.
+- [x] Add `TestParseSourceInterleavesASCIIWithSharedCyclicBOSRoots` to `parser/parser_test.go`.
+- [x] Verify ASCII/BOS/ASCII source order and two mutually cyclic BOS roots materialize as finite AST paths.
+- [x] Verify binary-envelope start and trailing ASCII source spans.
+- [x] Keep tests grouped; no new test file.
+- [ ] Runtime gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage claim.
+- [x] Push workflow lookup for implementation commit `0dc51a575b83b8101860341ca8716dbbd8f88d49` returned no workflow runs.
+
