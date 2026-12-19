@@ -7130,3 +7130,10 @@ Archived the plan before implementation. Added `TestDictionaryEOFAfterNestedBOSR
 
 Runtime gofmt and Go tests were not executed because the GitHub editing connection does not expose a local Go runtime. Push workflow lookup for implementation commit `ac00583c2a80bb9ce00a16fe8cdb629ea5a8f276` returned no workflow runs. No test-pass or coverage claim is made.
 
+
+
+## 2026-12-19 — Increment 916: BOS cycle-closure budget accounting across roots
+
+Archived the increment plan before implementation. Added `TestBinaryObjectMaterializationBudgetCountsCycleClosuresAcrossRoots` to the existing `parser/parser_test.go`. The regression constructs two independent self-referential BOS array roots and materializes them using the same path map and node counter, mirroring the Parse traversal. Each root contributes its root node and one cycle-closing array node; the test asserts the aggregate count is four, each closure is finite, and the path map is empty between roots. No production code or new test file was added.
+
+Local gofmt and Go tests were not executed because this GitHub editing connection does not expose a local Go runtime. Go CI run #2806 and Runner Diagnostic run #2420 both failed with empty step summaries (`steps=null`) and no logs URL; the cause is unknown and no source-code failure is inferred. No test-pass or coverage claim is made. Test commit: `6efa5037a9b340dbf3a1a30dcdeb5667d17d8eb0`.
