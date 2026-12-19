@@ -17606,3 +17606,68 @@ func FuzzParserAtomicPayloadLateFailure(f *testing.F) {
 		}
 	})
 }
+
+
+// TestParseCompositeFailureAllowsExplicitCallerSkipAndRecovery verifies
+// that a caller can deliberately skip a failed composite after rollback and
+// continue parsing a later independent composite with the same Parser.
+func TestParseCompositeFailureAllowsExplicitCallerSkipAndRecovery(t *testing.T) {
+	openKinds := []lexer.Kind{lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart}
+	closeKinds := []lexer.Kind{lexer.ArrayEnd, lexer.ProcedureEnd, lexer.DictionaryEnd}
+	for outerIndex, outerOpen := range openKinds {
+		t.Run(outerOpen.String(), func(t *testing.T) {
+			outerClose := closeKinds[outerIndex]
+			tokens := []lexer.Token{
+				{Kind: lexer.Integer, Value: int64(17)}, // completed prefix
+				{Kind: outerOpen},
+				{Kind: lexer.DictionaryStart},
+				{Kind: lexer.Integer, Value: int64(23)},
+				{Kind: lexer.ProcedureEnd}, // mismatches the nested dictionary
+				{Kind: lexer.DictionaryEnd},
+				{Kind: outerClose},
+				{Kind: lexer.ArrayStart},
+				{Kind: lexer.Integer, Value: int64(91)},
+				{Kind: lexer.ArrayEnd},
+				{Kind: lexer.EOF},
+			}
+			p := New(tokens)
+
+			prefix, err := p.parseObject()
+			if err != nil || prefix.Kind != AtomNode || prefix.Token.Value != int64(17) || p.pos != 1 {
+				t.Fatalf("prefix parse = (%#v, %v), cursor %d; want integer 17 and cursor 1", prefix, err, p.pos)
+			}
+
+			failed, err := p.parseObject()
+			if err == nil {
+				t.Fatal("malformed composite parse error = nil, want mismatched closer")
+			}
+			if !reflect.DeepEqual(failed, Node{}) {
+				t.Fatalf("failed composite node = %#v, want zero Node", failed)
+			}
+			if p.pos != 1 || p.depth != 0 {
+				t.Fatalf("state after failure = cursor %d depth %d, want 1/0", p.pos, p.depth)
+			}
+			if current, ok := p.current(); !ok || current.Kind != outerOpen {
+				t.Fatalf("current token after rollback = %#v, %v; want failed outer opener", current, ok)
+			}
+
+			// Recovery is intentionally caller-directed: skip the malformed
+			// composite's known token range, then parse the independent array.
+			p.pos = 7
+			recovered, err := p.parseObject()
+			if err != nil {
+				t.Fatalf("parseObject() after explicit skip: %v", err)
+			}
+			if recovered.Kind != ArrayNode || len(recovered.Children) != 1 ||
+				recovered.Children[0].Kind != AtomNode || recovered.Children[0].Token.Value != int64(91) {
+				t.Fatalf("recovered node = %#v, want array containing integer 91", recovered)
+			}
+			if p.pos != 10 || p.depth != 0 {
+				t.Fatalf("state after recovery = cursor %d depth %d, want 10/0", p.pos, p.depth)
+			}
+			if current, ok := p.current(); !ok || current.Kind != lexer.EOF {
+				t.Fatalf("current token after recovery = %#v, %v; want EOF", current, ok)
+			}
+		})
+	}
+}
