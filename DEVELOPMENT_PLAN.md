@@ -1264,3 +1264,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Plan: `docs/plans/2026-12-19-parser-public-api-parity-fuzz-increment-662.md`.
 
 - GitHub Actions for test commit `c2fc444bb73ca28bf5c7f71e4aa7a027a6cc3ced`: Go CI (run 2464) and Runner Diagnostic (run 2078) failed; job logs returned 404, cause unconfirmed. No CI pass is claimed.
+
+
+### 2026-12-19 — Increment 663: Resolver-aware BOS end-to-end parity fuzzing
+- [x] Archived the incremental plan before implementation.
+- [x] Added bounded generated BOS streams mixing Type 3 and Type 6 system-name records.
+- [x] Covered executable attributes and unsigned resolver indices.
+- [x] Used deterministic success and unresolved-index resolver outcomes.
+- [x] Compared resolver call order, errors, public API/pipeline AST equality, and resolved node semantics.
+- [x] Reused `parser/parser_test.go`; no production changes or extra test files.
+- [ ] Local gofmt, focused/full Go tests, active fuzzing, and coverage have not been executed; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-resolver-bos-parity-fuzz-increment-663.md`.
