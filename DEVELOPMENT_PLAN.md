@@ -4628,3 +4628,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Increment 1119 Go CI run `50533804238` (#3226) completed as **cancelled** after the newer test commit superseded it; it produced no test result. Runner Diagnostic `50533804237` (#2840) remains queued; job `155926030406` has no steps/log URL. Attempting to fetch its log returned `BlobNotFound`.
 - Increment 1120 Go CI run `50533967604` (#3227) is pending with no jobs yet. Runner Diagnostic `50533967495` (#2841) remains queued; job `155926552744` has no steps/log URL.
 - These are runner/queue infrastructure states, not source test failures. No test pass is claimed; focused/full tests, race, fuzz, coverage, and vet remain unverified.
+
+
+### 2026-12-20 — Increment 1121: overlapping []byte token payload snapshot isolation
+- [x] Refresh main and inspect the byte-slice region merge/remapping path in `parser/parser.go`.
+- [x] Identify missing direct coverage for partially overlapping `[]byte` views supplied through separate tokens.
+- [x] Archive plan before implementation: `docs/plans/2026-12-20-parser-overlapping-byte-slice-views-increment-1121.md`.
+- [x] Add `TestNewPreservesOverlappingByteSliceViewsAcrossTokens` to existing `parser/parser_test.go`.
+- [x] Verify len/cap, overlap pointer identity, caller-storage detachment, caller mutation isolation, and shared snapshot mutation semantics.
+- [x] No production changes and no new test file; test commit `9fab21a1e8793362d95c3638e6e3c8bc455428b0`.
+- [ ] Run gofmt, `go test ./parser`, and `go test ./...`; no execution evidence yet, so no pass is claimed.
+- [ ] Inspect Go CI and Runner Diagnostic jobs/logs for this increment.
