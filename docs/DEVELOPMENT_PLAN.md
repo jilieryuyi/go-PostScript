@@ -6788,3 +6788,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Resolve remaining Parser BOS graph/depth, nested composite rollback, and source-position failures from CI logs.
 - [ ] Re-run complete suite, race, fuzz, and format checks.
 - Plan: `docs/plans/2026-12-19-parser-preflight-compatibility-increment-973.md`.
+
+## 2026-12-19 — Increment 974
+
+- [x] Repair targeted synthetic Parser token source spans without weakening malformed-span rejection.
+- [x] Align BOS preflight with the zero-means-omitted legacy reference-length metadata contract.
+- [x] Repair the missing-EOF dictionary fixture source span.
+- [ ] Use fresh CI output to isolate remaining BOS graph, depth, and nested composite rollback failures.
+- [ ] Re-run full suite, coverage, race, fuzz, and formatting checks.
+- Plan: `docs/plans/2026-12-19-parser-token-fixture-and-bos-graph-increment-974.md`.
