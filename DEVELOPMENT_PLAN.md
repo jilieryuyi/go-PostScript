@@ -4365,3 +4365,16 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Inspect CI logs and repair confirmed failures.
 - CI discovery after test push returned no workflow runs; Go CI #3200 had no jobs and Runner Diagnostic #2814 remained queued without logs.
 - No test pass is claimed.
+### 2026-12-20 — Increment 1096: Resolver callback mutation cannot alter BOS snapshot
+- [x] Inspect sync.Once single-flight semantics, BOS snapshot cloning, Resolver reentrancy, and shared Resolver concurrency coverage.
+- [x] Confirm same-Parser recursive Parse is explicitly unsupported; avoid a deadlock-prone regression test.
+- [x] Archive incremental plan before test changes.
+- [x] Add TestParserResolverMutationOfCallerBOSDoesNotChangeActiveSnapshot to parser/parser_test.go.
+- [x] Resolver callback mutates caller-owned second BOS record after preflight; assert final AST still contains original integer 41.
+- [x] Assert caller mutation occurred, first name resolved, and repeated Parse returns the identical cached Program without repeating callback.
+- [x] No production changes and no new test file.
+- Plan: docs/plans/2026-12-20-parser-bos-resolver-callback-snapshot-increment-1096.md.
+- Test commit: fd7a28ee218f424831ef963a13261ac7346f80e9.
+- [ ] Run focused and full tests when CI runner becomes available.
+- [ ] Inspect CI logs and repair confirmed failures.
+- CI discovery immediately after test push returned no workflow runs; no test execution logs or pass claim.
