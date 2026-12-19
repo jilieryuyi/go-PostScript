@@ -6527,3 +6527,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Identified concrete next work: Parser synthetic token source spans/cursor expectations, adjacent composite source positions, malformed BOS graph error precedence, arbitrary-token fuzz invariant, and a VM Vet format verb.
 - [ ] Validation of formatting repair awaits the next CI run.
 - Plan: `docs/plans/2026-12-19-ci-formatting-and-validation-triage-increment-955.md`.
+
+
+### Increment 956 — Parser arbitrary-token fuzz invariant and VM Vet repair
+
+- [x] Archived `docs/plans/2026-12-19-parser-arbitrary-token-fuzz-and-vet-increment-956.md` before implementation.
+- [ ] Correct the arbitrary-token fuzz helper's handling of non-final EOF rejected during token-stream prevalidation.
+- [ ] Correct the VM Vet format argument order in `vm/vm_test.go`.
+- [ ] Inspect Runner Diagnostic #2513 after the existing Increment 955 Parser fixture corrections.
+- Plan: `docs/plans/2026-12-19-parser-arbitrary-token-fuzz-and-vet-increment-956.md`.
