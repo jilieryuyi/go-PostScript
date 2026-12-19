@@ -17,8 +17,10 @@ Implement standard PostScript numeric operators `atan` and `exp` with stack-atom
 
 ## Validation
 - [x] Changes committed directly to `main`.
-- [x] Push-triggered Go CI run #3328 observed for the test commit `8f901bbf9e9ed32d0346714dee0196810211e4c4`.
-- [ ] Obtain run #3328 job allocation and verify gofmt/full tests.
+- [x] Push-triggered Go CI #3328 was created for test commit `8f901bbf9e9ed32d0346714dee0196810211e4c4`, then superseded/cancelled before execution by the formatting follow-up.
+- [x] Corrected the helper comment's leading whitespace in `vm/operator.go`.
+- [x] Current validation run #3329 targets `e86242b430d9b3c0ea5bf150be5bbd23b0b14a90`; job `155995704665` is queued with no executed steps.
+- [ ] Verify gofmt and full tests from CI #3329.
 - [ ] Verify exact 100.0% Lexer and Parser statement coverage, race, three fuzz targets, and vet.
 - [ ] Fix any reproducible failures without relaxing test or coverage gates.
 
