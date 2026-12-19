@@ -6506,3 +6506,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Obtain the exact formatting diagnostic; do not guess at changed files or lines.
 - [ ] Repair verified formatting issues in existing module files, then continue parser/lexer coverage work.
 - CI run IDs: Go CI `50491810081` (#2898), Runner Diagnostic `50491810101` (#2512).
+
+
+### Increment 955 — Parser token-stream fuzz fixture contracts
+
+- [x] Added valid zero-width End spans to nested-EOF and mismatched-closer initial integer tokens.
+- [x] Corrected adjacent-composite token columns and configured-depth closing-token offsets to match append order.
+- [x] Corrected failure-rollback EOF column and non-final EOF preflight cursor expectations.
+- [x] Aligned negative-offset fuzz diagnostic with current reference metadata/range validation order.
+- [ ] CI pending for code commit `87b7acd`.
+- Commit: `87b7acd`.
+- Plan: `docs/plans/2026-12-19-parser-token-stream-fuzz-contracts-increment-955.md`.
