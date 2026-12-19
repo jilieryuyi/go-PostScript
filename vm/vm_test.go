@@ -19570,3 +19570,60 @@ func TestOperatorRegistryConcurrentRegistrationAndReaders(t *testing.T) {
 		t.Fatalf("execute winner after rejected duplicate: %v", err)
 	}
 }
+
+
+func TestOperatorRegistryReentrantCallbackAndPanicSideEffects(t *testing.T) {
+	registry := NewOperatorRegistry()
+	context, err := NewExecutionContext(4, 2, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Register("reentrant_outer", func(c *ExecutionContext) error {
+		if !registry.Has("reentrant_outer") {
+			return errors.New("outer operator missing during callback")
+		}
+		names := registry.Names()
+		if !sort.StringsAreSorted(names) {
+			return fmt.Errorf("registry Names is not sorted during callback: %v", names)
+		}
+		if err := registry.Register("reentrant_inner", func(inner *ExecutionContext) error {
+			return inner.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(610)})
+		}); err != nil {
+			return err
+		}
+		if err := registry.Execute("reentrant_inner", c); err != nil {
+			return fmt.Errorf("nested registry Execute: %w", err)
+		}
+		panic("outer callback panic after nested registration")
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	err = registry.Execute("reentrant_outer", context)
+	if err == nil || err.Error() != `vm: operator "reentrant_outer" panicked: outer callback panic after nested registration` {
+		t.Fatalf("outer Execute error = %v, want recovered callback panic", err)
+	}
+	if context.Steps() != 2 {
+		t.Fatalf("steps after outer and nested execution = %d, want 2", context.Steps())
+	}
+	if !registry.Has("reentrant_inner") {
+		t.Fatal("operator registered before callback panic was rolled back")
+	}
+	got, err := context.OperandStack.Pop()
+	if err != nil || got.Kind != object.IntegerKind || got.Value != int64(610) {
+		t.Fatalf("nested operator result after outer panic = %#v, %v; want integer 610", got, err)
+	}
+
+	// The registry remains usable after a callback panic, and the registration
+	// performed before the panic remains available for later dispatch.
+	if err := registry.Execute("reentrant_inner", context); err != nil {
+		t.Fatalf("execute retained nested operator after panic: %v", err)
+	}
+	got, err = context.OperandStack.Pop()
+	if err != nil || got.Kind != object.IntegerKind || got.Value != int64(610) {
+		t.Fatalf("retained operator result = %#v, %v; want integer 610", got, err)
+	}
+	if context.Steps() != 3 {
+		t.Fatalf("steps after retained operator execution = %d, want 3", context.Steps())
+	}
+}
