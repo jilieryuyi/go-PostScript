@@ -1781,3 +1781,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] No production code changes and no new test file.
 - [ ] gofmt, compilation, focused test, go test ./parser, full tests, race, vet, and benchmarks not executed; no pass is claimed.
 - [ ] CI result for the resulting commit remains to be reviewed independently.
+
+
+## 2026-12-19 — Increment 738: fuzzed snapshot region interval unions
+- [x] Plan archived in docs/plans/2026-12-19-snapshot-region-interval-union-fuzz-increment-738.md.
+- [x] Added a grouped Parser fuzz target for arbitrary overlapping, nested, adjacent, and disjoint capacity views.
+- [x] Asserted exact sorted/merged relative interval boundaries for all three mutable slice payload types.
+- [x] Tests remain consolidated in parser/parser_test.go; no additional test file.
+- [ ] gofmt, fuzz seed execution, focused fuzzing, go test ./parser, full tests, race, vet, and coverage not executed in this environment; no pass is claimed.
+- [ ] CI result for the test and documentation commits remains to be reviewed independently.
