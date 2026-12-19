@@ -18,7 +18,7 @@ Verify that a shared BOS array record is checked against the depth of every refe
 - [x] Shallow-first shared subgraph is rejected when the later reference path exceeds maxDepth.
 - [x] The same graph succeeds at maxDepth 5, its exact deepest composite boundary.
 - [x] Rejection verifies Resolver is not called and parser cursor/depth remain unchanged.
-- [ ] Runtime validation and CI outcome recorded honestly.
+- [x] Runtime validation and CI outcome recorded honestly: local Go tools unavailable; Go CI `50481980037` and Runner Diagnostic `50481980091` failed with `steps=null`, so no test output is available.
 
 ## Completion
 - Production behavior: audit confirmed traversal rechecks each path because the active recursion-path set is unwound on return; no code change required.
