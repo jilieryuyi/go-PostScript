@@ -2192,3 +2192,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Plan: `docs/plans/2026-12-19-parser-top-level-root-order-atom-semantics-increment-760.md`.
 
 - CI result: Go CI #2586 and Runner Diagnostic #2200 failed; both jobs returned `steps=null` and `logs_url=null`, so no actionable diagnostic was exposed. CI failure does not block development.
+
+
+### Increment 761 — fuzzed top-level atomic root sequences
+- [x] Add bounded valid atomic-token stream fuzzing across all supported atom kinds.
+- [x] Vary payloads, token text, source spans, and encoded-name literal/executable metadata.
+- [x] Assert exact Program root order/count/token fidelity and executable semantics.
+- [x] Assert EOF is excluded from roots and final parser state is correct.
+- [x] Keep fuzz target in `parser/parser_test.go`; no new test file.
+- [ ] Execute gofmt, fuzz seeds/focused fuzz, parser/full tests, race, and vet; runtime verification pending.
+- Plan: `docs/plans/2026-12-19-parser-top-level-atomic-stream-fuzz-increment-761.md`.
