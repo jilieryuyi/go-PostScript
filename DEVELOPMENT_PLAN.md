@@ -1398,3 +1398,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Reused the existing parser test file; no production changes or extra test files.
 - [ ] Local gofmt, focused/full Go tests, active fuzzing, race tests, and coverage have not been executed; no pass is claimed.
 - Plan: `docs/plans/2026-12-19-cross-token-overlapping-view-fuzz-increment-674.md`.
+
+
+### 2026-12-19 — Increment 675: Cross-token mixed cyclic BOS graph fuzzing
+- [x] Archived the incremental plan before implementation.
+- [x] Added `FuzzParserSharedCyclicBOSRootsAcrossTokens` to `parser/parser_test.go`.
+- [x] Varies scalar payload, BOS metadata, source positions, and forward/reverse root order for shared cyclic BOS roots with a nested ordinary slice edge.
+- [x] Checks detached graph identity, nested byte-slice isolation, finite parse cycle shape, leaf/position preservation, independent ASTs, and cached Parse identity.
+- [x] Reused the parser test file; no production changes or extra test files.
+- [ ] Local gofmt, focused/full Go tests, active fuzzing, race tests, and coverage have not been executed; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-cross-token-mixed-cyclic-bos-fuzz-increment-675.md`.
