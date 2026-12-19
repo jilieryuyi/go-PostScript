@@ -3716,3 +3716,15 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - CI: no workflow run returned for test commit `5d674d9a27979c8c6a8aab295df51c10d82acbe8`. Go CI #3069 (`50510647193`) remains pending with zero jobs; Runner Diagnostic #2683 (`50510647179`) remains queued without logs/steps.
 - Plan: `docs/plans/2026-12-20-parser-zero-width-token-increment-1012.md`.
 - Test commit: `5d674d9a27979c8c6a8aab295df51c10d82acbe8`.
+
+
+
+## Increment 1013 — CRLF transitions around zero-width tokens and EOF
+- [x] Added a positive Parser/AST regression for a token ending before LF followed by two zero-width positioned Mark tokens and EOF at the post-CRLF coordinate.
+- [x] Verified AST ordering and exact spans; EOF remains excluded from AST nodes.
+- [x] Added a negative case rejecting EOF whose offset moves backward behind the last positioned zero-width token.
+- [x] No production code change and no new test file.
+- [ ] gofmt, focused/full tests, race, fuzz, Vet, and coverage remain unexecuted; no pass is claimed.
+- CI: no workflow run returned for test commit `cd7d0296b47c1f352668a78716ff7cffcd3cdb95`. Go CI #3069 (`50510647193`) remains pending with zero jobs; Runner Diagnostic #2683 (`50510647179`) remains queued without logs/steps.
+- Plan: `docs/plans/2026-12-20-parser-crlf-zero-width-eof-increment-1013.md`.
+- Test commit: `cd7d0296b47c1f352668a78716ff7cffcd3cdb95`.
