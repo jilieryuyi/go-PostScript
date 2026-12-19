@@ -2570,3 +2570,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] No push workflow runs returned for test commit `aeb785b`.
 - Implementation complete; runtime validation pending.
 
+
+
+## 2026-12-19 — Increment 831: escaped-name source positions
+- [x] Plan archived before implementation.
+- [x] Added grouped source-span and mixed-line-ending error-propagation tests to existing `parser/parser_test.go`.
+- [x] Validates byte offsets, line/column, original token spelling, decoded values, AST source spans, and exact LexError location.
+- [ ] Runtime tests, race, vet, and coverage remain unexecuted/unverified.
+- [x] No push workflow runs returned for test commit `2e463f7`.
+- Implementation complete; runtime validation pending.
+
