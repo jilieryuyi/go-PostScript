@@ -7914,3 +7914,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Go CI #2906 / Runner Diagnostic #2520 exposed a compile-time unused local (`failingRootIndex`) in the adjacent unknown-token fuzz helper. Removed in Increment 959, commit `298f917`.
 - [ ] Runner Diagnostic #2521 for commit `298f917` is still running the complete suite.
 - [ ] Go CI #2907 failed, but the job log endpoint returned BlobNotFound; do not infer or claim the test failure cause.
+
+
+## 2026-12-19 — Increment 960
+
+- [x] Archived BOS preflight/source-span fixture plan before code changes.
+- [ ] Correct direct-helper and Parse-level negative-reference diagnostic expectations.
+- [ ] Repair nested BOS and mixed-composite token source positions.
+- [ ] Repair ordinary-token/BOS interleaving coordinates.
+- [ ] VM suite failures and Race failure remain separate follow-up work.
