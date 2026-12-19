@@ -250,3 +250,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, `go test ./vm`, and `go test ./...`; execution is unavailable through the current GitHub connection and no pass is claimed.
 - [x] Record the new commit's CI outcome: Go CI Run `50420232699` and Runner Diagnostic Run `50420232658` failed with empty job-step lists; no test result or root cause was exposed.
 - Plan archive: `docs/plans/2026-12-19-vm-bitshift-missing-stack-safety-increment-535.md`.
+
+
+### 2026-12-19 — Increment 536: VM trigonometric large-angle reduction
+- [x] Reduce finite sin/cos degree inputs modulo 360 before radians conversion to avoid intermediate overflow.
+- [x] Add grouped extreme-angle regression coverage in `vm/vm_test.go` for positive/negative MaxFloat64 and 1e300.
+- [x] Assert finite numerical result and expected stack consumption.
+- [ ] Run gofmt, `go test ./vm`, and `go test ./...`; not executed through current GitHub connection.
+- [ ] Record CI outcome.
+- Plan archive: `docs/plans/2026-12-19-vm-trigonometric-large-angle-increment-536.md`.
