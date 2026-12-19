@@ -828,3 +828,12 @@
 - gofmt and Go test execution remain unverified; CI association/result is pending.
 
 - CI snapshot for test commit `a5ff8c88b2649db1dfe25b6da900bc4f750ab63e`: Go CI run `50539034351` is pending with no jobs allocated; Runner Diagnostic run `50539034314` is queued with job `155942440860` not yet started. Combined commit status currently has no reported checks. No gofmt or Go test result is available; do not mark validation passed.
+
+
+## 2026-12-20 — Increment 1144: Same-start []any views with different capacities
+- Archived the plan before coding at `docs/plans/2026-12-20-parser-same-start-any-views-different-capacities-increment-1144.md`.
+- Added `TestNewPreservesSameStartZeroLengthAnyViewsWithDifferentCapacitiesAcrossRootOrders` to the existing Parser test file. No new test file and no production changes.
+- Regression combines two zero-length views with the same start pointer but capacities 2 and 6, plus a third zero-length view overlapping the longer view. The first capacity-only element is a self-reference.
+- Three Token root orders verify tie-order independence. Assertions cover len/cap, shared backing identity, overlap, capacity-tail values, source detachment, and clone-only mutation propagation.
+- Test commit: `90be26423cdcfe4b444b70c502c8ba081adc9f09`.
+- gofmt and Go test execution remain unverified; CI result pending.
