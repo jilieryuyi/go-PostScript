@@ -4630,3 +4630,12 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] 增量计划：docs/plans/2026-12-20-parser-bos-deep-ast-isolation-increment-1097.md。
 - 测试提交：06aef645f9c6adc23244b9e64b92be3ccc16bc16。
 - [ ] 等待 CI 实际执行日志；当前不标记测试通过。
+## Increment 1098 — 共享 BOS 循环闭合节点的 AST 独立性
+- **状态：回归测试已提交；等待 CI 执行**
+- [x] 扩展 TestParseBOSRepeatedCyclicSiblingReferencesExpandIndependently，直接检查两个兄弟分支中的循环闭合 Node。
+- [x] 验证闭合节点对象不同；修改第一个闭合节点的 Kind/Token 并追加 Children，不影响第二个闭合节点。
+- [x] 第二个分支仍保持空的 ArrayNode 闭合节点；保留原有深层叶节点隔离断言。
+- [x] 测试仍集中于 parser/parser_test.go；无生产代码改动、无新增测试文件。
+- [x] 增量计划：docs/plans/2026-12-20-parser-bos-cycle-closure-ast-ownership-increment-1098.md。
+- 测试提交：fa781acea6fc8d95e4e2d82b32eb1e742cbebe88（此前初始提交 77862a4f）。
+- [ ] 等待 CI 实际执行日志；当前不标记测试通过。
