@@ -6800,3 +6800,6 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 
 - [x] Increment 974 follow-up: correct cycle-closure leaf depth, shared cyclic sibling structure, BOS wrapper traversal, and valid enclosing-depth fixture.
 - [ ] Await current Runner Diagnostic; triage remaining failures from the latest tested HEAD, not stale runs.
+
+- [x] Increment 974: preflight only reachable BOS records; correct nested reference-graph fixtures and EOF token contract.
+- [ ] Await current-HEAD CI to determine remaining real Lexer/Object/Parser failures and update plan with fresh evidence.
