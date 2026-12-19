@@ -1460,3 +1460,15 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] `gofmt`, `go test ./parser`, `go test ./...`, focused fuzzing, race tests, and coverage remain unexecuted; no pass is claimed.
 - [x] Initial test commit CI runs failed; job-step/log metadata unavailable, so cause unknown. Boundary correction commit had no workflow runs returned.
 - Plan: `docs/plans/2026-12-19-shared-node-dual-cycle-increment-697.md`.
+
+
+## Increment 698 — Homogeneous number-array payload validation
+- [x] Added malformed payload-container cases: nil and non-slice values.
+- [x] Added malformed element cases, including an invalid element after valid numeric elements.
+- [x] Added valid empty and mixed integer/real array checks, preserving child token kinds and source positions.
+- [x] Added max-depth rejection and verified no partial Program escapes on failure.
+- [x] Verified exact SyntaxError position and cached error identity on repeated Parse.
+- [x] Kept all cases in existing `parser/parser_test.go`; no production changes or extra test file.
+- [ ] gofmt, focused/full Go tests, fuzz, race, vet, and coverage are not executed; no pass is claimed.
+- [x] Plan archived at `docs/plans/2026-12-19-homogeneous-number-array-validation-increment-698.md`.
+- Test commit: `a92a144514390568b761b1400aa600ce39b2cc9e`.
