@@ -33591,3 +33591,46 @@ func TestValidateBinarySequenceMetadataHeaderAndRecordBoundaries(t *testing.T) {
 		})
 	}
 }
+
+
+func TestBinaryObjectNodeAcceptsZeroAsUnspecifiedLengthMetadata(t *testing.T) {
+	position := lexer.Position{Offset: 1, Line: 1, Column: 2}
+	tests := []struct {
+		name   string
+		object lexer.BinaryObject
+		want   lexer.Kind
+	}{
+		{name: "ordinary name string", object: lexer.BinaryObject{Type: 3, Value: "name", Executable: true}, want: lexer.Name},
+		{name: "encoded ordinary name", object: lexer.BinaryObject{Type: 3, Value: lexer.EncodedSystemName{Index: 7}}, want: lexer.EncodedName},
+		{name: "encoded immediately evaluated name", object: lexer.BinaryObject{Type: 6, Value: lexer.EncodedSystemName{Index: 8}}, want: lexer.ImmediatelyEvaluatedName},
+		{name: "string payload", object: lexer.BinaryObject{Type: 5, Value: "text"}, want: lexer.String},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			seq := &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{tt.object}}
+			node, err := binaryObjectNode(seq, 0, nil, 0, position, position, 8)
+			if err != nil {
+				t.Fatalf("binaryObjectNode() error = %v", err)
+			}
+			if node.Token.Kind != tt.want {
+				t.Fatalf("token kind = %s, want %s", node.Token.Kind, tt.want)
+			}
+		})
+	}
+
+	t.Run("array reference payload", func(t *testing.T) {
+		seq := &lexer.BinaryObjectSequenceData{
+			Objects: []lexer.BinaryObject{
+				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+				{Type: 1, Value: int64(42)},
+			},
+		}
+		node, err := binaryObjectNode(seq, 0, nil, 0, position, position, 8)
+		if err != nil {
+			t.Fatalf("binaryObjectNode() error = %v", err)
+		}
+		if node.Kind != ArrayNode || len(node.Children) != 1 || node.Children[0].Token.Value != int64(42) {
+			t.Fatalf("array node = %#v, want one integer child 42", node)
+		}
+	})
+}
