@@ -19,23 +19,23 @@
 ## Checklist
 
 - [x] Archive plan before implementation.
-- [x] Corrected Form Feed position accounting in ordinary and opaque advancement.
-- [x] Corrected pending-CR boundary state after opaque reads.
+- [x] Corrected Form Feed handling in ordinary and opaque advancement.
+- [x] Corrected the original assumption: pendingCR is set only when an opaque segment ends at CR and the next source byte is LF.
 - [ ] Run focused Lexer tests locally if repository execution is available; otherwise rely on fresh CI evidence.
 - [x] Updated plan, status, and development log incrementally.
 - [ ] Inspect fresh CI; keep unrelated Lexer/Parser/VM failures separate.
 
 ## Implementation
 
-- `lexer/lexer.go`: ordinary `advance` now treats Form Feed like LF for line/column tracking.
-- `lexer/binary.go`: opaque advancement also treats Form Feed as a line ending. A CR ending an opaque chunk sets `pendingCR` whenever more source remains; the next advance resolves LF versus non-LF.
+- `lexer/lexer.go`: ordinary `advance` keeps Form Feed on the current line; the comment scanner still treats it as a comment terminator.
+- `lexer/binary.go`: opaque advancement keeps Form Feed on the current line. A CR ending an opaque chunk sets `pendingCR` only when the next byte is LF.
 - Added an opaque Form Feed position assertion inside the existing `TestAdvanceAfterOpaqueCRDistinguishesFollowingBytes` in `lexer/lexer_test.go`. A follow-up review caught that the fixture initially encoded a literal backslash-plus-`f`; commit `cfa8350` corrects it to the actual Form Feed byte.
 - Commits: `5cf82df` (ordinary advancement), `59657fa` (opaque advancement), `9c61d68` (test).
 - CI for `9c61d68` completed with test-suite and coverage-gate failures. Commit `cfa8350` corrects the test fixture and has a fresh CI run pending; focused local test execution was not available through the connected GitHub editing workflow.
 
 ## Acceptance
 
-- Form Feed separates tokens and advances the source position to the next line, column 1.
+- Form Feed separates tokens, terminates comments, and remains on the same physical line.
 - Form Feed terminating a comment leaves the next token at the next line, column 1.
 - Opaque CR-at-boundary sets pending state even when the following byte is not LF; the next advance clears pending state and consumes the following byte exactly once.
 - CRLF remains one line break.
