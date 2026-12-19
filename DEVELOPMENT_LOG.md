@@ -443,3 +443,9 @@
 
 
 - Increment 1107 CI recheck: Go CI run `50531179144` is pending with no jobs; Runner Diagnostic run `50531179108` has validation job `155917812094` queued without steps/logs. The previous Go CI run was cancelled after the newer test commit superseded it. No focused/full test, race, fuzz, coverage, or vet pass is claimed.
+
+## 2026-12-20 — Increment 1108: Repeated cyclic BOS tokens miss-hit-miss
+- Refreshed `main` and Actions; latest observed Go CI run `50531179144` remained pending without jobs and Runner Diagnostic `50531179108` queued without steps/logs.
+- Inspected repeated-token cycle-reset and shared cyclic Resolver tests.
+- Confirmed the three-token same-index miss-hit-miss sequence over one reused cyclic payload was not directly covered.
+- Archived the incremental plan before implementation: `docs/plans/2026-12-20-parser-repeated-cyclic-bos-tokens-miss-hit-miss-increment-1108.md`.
