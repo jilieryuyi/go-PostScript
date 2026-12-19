@@ -9252,7 +9252,7 @@ func TestLexBinaryObjectSequenceRejectsInvalidObjectFields(t *testing.T) {
 	}
 }
 
-func TestLexBinaryObjectSequenceResolvesSystemNameReferences(t *testing.T) {
+func TestLexBinaryObjectSequenceResolvesSystemNameReferencesAcrossEncodings(t *testing.T) {
 	for _, encoding := range []struct {
 		name      string
 		tokenType byte
