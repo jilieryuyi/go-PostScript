@@ -52,3 +52,10 @@ If a run remains queued without job allocation, treat it as an Actions schedulin
 - Select follow-up code and tests from real failing output or `go tool cover -func` reports.
 - Keep tests grouped in their existing module test files (`lexer/lexer_test.go` and `parser/parser_test.go`) unless a distinct package boundary requires otherwise.
 - Do not create empty source commits or weaken CI gates merely to trigger another run.
+
+## Increment 1163 — current recovery boundary
+- The connected GitHub integration can inspect runs and rerun existing failed/cancelled jobs, but it does not expose `workflow_dispatch`.
+- Recent cancelled Go CI runs inspected in Increment 1163 returned zero jobs. There is no job identifier for a targeted rerun or log retrieval.
+- An authorized repository operator must manually dispatch `Go CI`, `Runner Diagnostic`, and, if needed, `Parser and Lexer Coverage` on `main`. After dispatch, capture run IDs, runner-startup steps, job logs, and coverage artifacts.
+- Do not weaken the 100.0% Lexer/Parser statement coverage gates to work around runner scheduling.
+
