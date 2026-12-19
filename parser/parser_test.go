@@ -22445,3 +22445,104 @@ func FuzzParserCompositeDepthBoundaries(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserDeepCompositeBOSLevels exercises BOS tokens at successive levels
+// of mixed composite nesting and checks the deepest allowed/forbidden level.
+func FuzzParserDeepCompositeBOSLevels(f *testing.F) {
+	for _, seed := range [][]byte{
+		{},
+		{1, 0, 0, 0},
+		{8, 1, 1, 1},
+		{4, 2, 0, 1},
+		{7, 0, 2, 2},
+		{255, 255, 255, 255},
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 32 {
+			input = input[:32]
+		}
+		byteAt := func(index int) byte {
+			if len(input) == 0 {
+				return 0
+			}
+			return input[index%len(input)]
+		}
+
+		maxDepth := int(byteAt(0)%8) + 1
+		overLimit := byteAt(1)&1 != 0
+		rotation := int(byteAt(2) % 3)
+		depth := maxDepth - 1
+		if overLimit {
+			depth = maxDepth
+		}
+		openKinds := []lexer.Kind{lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart}
+		closeKinds := []lexer.Kind{lexer.ArrayEnd, lexer.ProcedureEnd, lexer.DictionaryEnd}
+		openTexts := []string{"[", "{", "<<"}
+		closeTexts := []string{"]", "}", ">>"}
+		tokens := make([]lexer.Token, 0, depth*3+2)
+		bosPositions := make([]lexer.Position, depth)
+		for i := 0; i < depth; i++ {
+			kind := (rotation + i) % len(openKinds)
+			openPosition := lexer.Position{Offset: 100 + i*30, Line: 2 + i*3, Column: 1}
+			tokens = append(tokens, lexer.Token{Kind: openKinds[kind], Text: openTexts[kind], Start: openPosition, End: openPosition})
+			bosPosition := lexer.Position{Offset: 110 + i*30, Line: 2 + i*3, Column: 11}
+			bosPositions[i] = bosPosition
+			tokens = append(tokens, lexer.Token{
+				Kind: lexer.BinaryObjectSequence, Text: fmt.Sprintf("BOS-level-%d", i),
+				Value: &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: []lexer.BinaryObject{{Type: 0}}},
+				Start: bosPosition, End: lexer.Position{Offset: bosPosition.Offset + 5, Line: bosPosition.Line, Column: bosPosition.Column + 5},
+			})
+		}
+		var failingPosition lexer.Position
+		if overLimit {
+			failingPosition = lexer.Position{Offset: 800, Line: 40, Column: 9}
+			tokens = append(tokens, lexer.Token{
+				Kind: lexer.BinaryObjectSequence, Text: "BOS-over-limit",
+				Value: &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: []lexer.BinaryObject{{Type: 0}}},
+				Start: failingPosition, End: lexer.Position{Offset: 810, Line: 40, Column: 19},
+			})
+		}
+		for i := depth - 1; i >= 0; i-- {
+			kind := (rotation + i) % len(closeKinds)
+			position := lexer.Position{Offset: 900 + i*10, Line: 50 + i, Column: 2}
+			tokens = append(tokens, lexer.Token{Kind: closeKinds[kind], Text: closeTexts[kind], Start: position, End: position})
+		}
+		eof := lexer.Position{Offset: 1200, Line: 70, Column: 1}
+		tokens = append(tokens, lexer.Token{Kind: lexer.EOF, Start: eof, End: eof})
+
+		p := NewWithMaxDepth(tokens, maxDepth)
+		program, err := p.Parse()
+		if !overLimit {
+			if err != nil || program == nil {
+				t.Fatalf("Parse() = (%#v, %v), want successful nested BOS parse at maxDepth %d", program, err, maxDepth)
+			}
+			if p.pos != len(tokens) || p.depth != 0 {
+				t.Fatalf("parser state after nested BOS success = pos %d depth %d, want %d/0", p.pos, p.depth, len(tokens))
+			}
+			return
+		}
+		if program != nil {
+			t.Fatalf("Parse() returned partial Program %#v after over-depth BOS", program)
+		}
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok {
+			t.Fatalf("Parse() error = %#v, want *SyntaxError", err)
+		}
+		if syntaxErr.Message != "maximum composite nesting depth exceeded" || syntaxErr.Position != failingPosition {
+			t.Fatalf("Parse() error = %#v, want depth error at %+v", syntaxErr, failingPosition)
+		}
+		if p.pos != 0 || p.depth != 0 {
+			t.Fatalf("parser state after nested BOS overflow = pos %d depth %d, want 0/0", p.pos, p.depth)
+		}
+		again, repeatedErr := p.Parse()
+		if again != nil || repeatedErr != err {
+			t.Fatalf("repeated Parse() = (%#v, %v), want (nil, cached %v)", again, repeatedErr, err)
+		}
+		if p.pos != 0 || p.depth != 0 {
+			t.Fatalf("parser state after cached nested BOS overflow = pos %d depth %d, want 0/0", p.pos, p.depth)
+		}
+	})
+}
