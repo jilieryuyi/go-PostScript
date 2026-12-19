@@ -25,3 +25,6 @@ Keep all Parser tests in `parser/parser_test.go`; no new test file and no produc
 - Cleanup commit removing duplicate Increment 698 test block: `40561cf5e1d2b054ea5d183f438d821614943415`.
 - No production code changes and no additional test file.
 - [ ] gofmt, focused/full tests, fuzz execution, race, vet, and coverage remain unexecuted; no pass is claimed.
+
+## CI observation
+- Go CI run `50448970552` (#2516) and Runner Diagnostic run `50448970503` (#2130) completed with `failure`. Both Jobs API records expose empty `steps` arrays; no Go command output is available. Failure cause is unconfirmed; no test pass is claimed and CI failure does not block continued development.
