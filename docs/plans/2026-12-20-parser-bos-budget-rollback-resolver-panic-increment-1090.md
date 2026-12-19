@@ -1,0 +1,26 @@
+# Increment 1090 — BOS node-budget rollback on Resolver panic
+
+## Goal
+Verify that a caller-provided system-name Resolver panic cannot leak partially consumed BOS node budget or traversal-path marks when a root expansion fails.
+
+## Findings
+- Root expansion is transactional for the node counter; recursive path marks are restored with deferred cleanup.
+- Resolver panics are normalized to `*ResolverPanicError` by `resolveSystemName`.
+- Existing rollback tests cover malformed child payloads and node-budget exhaustion, but not a Resolver panic after an earlier sibling has already materialized.
+- A focused direct materialization test can assert the complete failure contract and then reuse the restored state for a valid root.
+
+## Incremental checklist
+- [x] Inspect Resolver panic normalization and BOS root-transaction behavior.
+- [x] Confirm missing case: Resolver panic after partial sibling expansion.
+- [x] Archive this incremental plan before source/test changes.
+- [ ] Add a grouped regression test adjacent to existing BOS budget rollback tests in `parser/parser_test.go`.
+- [ ] Assert `*ResolverPanicError`, original panic value, exact node-budget rollback, and caller-owned path mark preservation.
+- [ ] Retry an independent valid root with the restored budget/path and assert successful materialization.
+- [ ] Keep the change test-only; do not add another test file.
+- [ ] Inspect Actions jobs/logs for the latest Go CI and Runner Diagnostic; distinguish queued infrastructure from code failures.
+- [ ] Run focused Parser tests and `go test ./...` when a runner is available; record only observed results.
+
+## Validation state
+- Previous Go CI #3194 (run `50527630357`) was pending with no jobs at the last check.
+- Runner Diagnostic #2808 (run `50527630395`) remained queued with no logs.
+- This increment must not claim test success without an actual execution result.
