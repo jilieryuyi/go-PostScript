@@ -7558,3 +7558,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Plan: `docs/plans/2026-12-19-parser-mixed-composite-depth-limit-increment-928.md`.
 
 - [x] Go CI #2821 and Runner Diagnostic #2435 for Increment 928 both failed; job metadata exposed `steps=null` and `logs_url=null`, so the root cause is unknown. CI failure did not block development.
+
+
+## 2026-12-19 — Increment 929: mixed composite EOF diagnostic matrix
+
+- [x] Extended `TestParseNestedCompositeEOFDiagnostics` in `parser/parser_test.go` with six mixed nesting fixtures.
+- [x] Covered nested Array/Procedure/Dictionary combinations across LF and CRLF; expected innermost closer and EOF line/column were checked, while the existing harness asserts exact byte offset.
+- [x] No production-code change and no additional test file.
+- [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no passing-test or coverage claim is made.
+- [ ] CI status has not yet been verified for test commits `e282d30a06c1ce205c0b39806d879299dc254d7c` and `08079a0b6953115a963e3783db183ef24685b110`.
+- Plan: `docs/plans/2026-12-19-parser-mixed-composite-eof-diagnostics-increment-929.md`.
