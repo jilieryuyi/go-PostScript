@@ -1912,3 +1912,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] No production change and no new test file.
 - [ ] gofmt, focused test, go test ./parser, full tests, race, vet, and benchmarks not executed in this environment.
 - [ ] Review CI independently; runner failures do not block subsequent work.
+
+
+### 2026-12-19 — Increment 738: fuzzed snapshot region interval unions
+- [x] Derive deterministic fuzz inputs for overlapping, nested, adjacent, and disjoint slice-capacity views.
+- [x] Add FuzzPrepareTokenSliceCloneRegionsMatchIntervalUnion to the existing parser/parser_test.go.
+- [x] Compare exact relative region boundaries and merged capacities for []any, []byte, and []lexer.BinaryObject.
+- [x] Keep all Parser tests in the existing module test file; no new test file.
+- [ ] Run gofmt, fuzz seed execution, focused fuzzing, go test ./parser, full tests, race, vet, and coverage; runtime validation remains pending.
+- [ ] Review CI independently; runner failures do not block the next increment.
+- Commits: c4bac57 (fuzz target), 1e25a6a (exact boundary assertions).
