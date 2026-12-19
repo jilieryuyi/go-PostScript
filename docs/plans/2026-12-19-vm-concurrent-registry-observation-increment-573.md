@@ -7,5 +7,5 @@
 - [x] Added callback reentry coverage: an executing callback calls Has, Names, and Register to add a second operator.
 - [x] Kept all cases grouped in vm/vm_test.go.
 - [ ] Local gofmt, go test ./vm, go test ./..., and go test -race ./vm not executed through this GitHub connection; no pass claimed.
-- [ ] CI outcome pending.
+- [x] CI outcome: Go CI run `50429424542` and Runner Diagnostic run `50429424624` failed; both job records expose `steps=null` and `logs_url=null`, so no Go test output or actionable root cause is available. Local tests remain unexecuted; no pass is claimed.
 - Implementation commit: `2df84b39706d8b4727798c502182ddcecc60d7f7`.
