@@ -91,3 +91,9 @@ If a run remains queued without job allocation, treat it as an Actions schedulin
 - The connected GitHub integration can inspect runs and rerun existing failed/cancelled jobs, but cannot dispatch `workflow_dispatch`. An authorized repository operator must manually dispatch Go CI on `main`.
 - The execution container has Go 1.23.2 but no repository checkout; clone is blocked by `github.com` DNS resolution. No local test result is available.
 - GitHub Status showed no incident reported for Dec 19, while recent community reports describe other zero-job queued runs. This is context, not proof of this repository's root cause. See [GitHub Status](https://www.githubstatus.com/) and [community report #215805](https://github.com/orgs/community/discussions/215805).
+
+## Increment 1176 — isolate the canonical Go CI concurrency group
+- On `main`, changed only the canonical Go CI concurrency group from `go-postscript-ci-${{ github.ref }}` to `go-postscript-ci-v2-${{ github.ref }}` to test whether the stale group was holding up fresh runs.
+- The workflow-file push created Go CI run `50546517568` for commit `40e489e8bf5492648f78b8ed7a5dfb1199709846`. It has one `test` job (`155965810905`), unlike old run `50545815023`, which remains Pending with zero jobs.
+- The new run and job are still Queued; there are no started steps, logs, or artifacts. The group isolation generated a fresh job record but has not yet demonstrated runner allocation or validation.
+- Do not continue renaming groups without new evidence. Preserve all validation commands and the 100.0% Lexer/Parser coverage gates; inspect runner logs and coverage artifacts only after the job starts.
