@@ -11,8 +11,8 @@
 - [x] Verify the scheduled marker retains the intended shared procedure object/children backing storage.
 - [x] Keep all related cases in the existing `vm/vm_test.go`; no new test file.
 - [ ] Run `gofmt`, focused VM tests, and `go test ./...` when a runnable environment is available.
-- [x] Inspect CI for the code commit: no push workflow run or status entry was returned; the prior Go CI run `50548820325` remains pending with zero jobs.
-- [ ] Incrementally update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `DEVELOPMENT_LOG.md`.
+- [x] Inspect CI: Go CI Run `50549065721` (#3294) targets code commit `759f52976c1a04d9636e8473eb4f77d57ec4ab74`; it is Pending with zero jobs and no logs/test output.
+- [x] Incrementally update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `DEVELOPMENT_LOG.md`.
 
 ## Scope
 
@@ -24,6 +24,6 @@ The test suite distinguishes caller-owned marker metadata from the scheduled mar
 
 ## Delivery status
 
-- [ ] Test correction and regression coverage pending.
+- [x] Test correction and regression coverage completed in the existing `vm/vm_test.go`.
 - [ ] Local formatting and Go test execution pending; no pass is claimed.
-- [ ] CI validation pending.
+- [x] CI inspected; Run `50549065721` is Pending with zero jobs, so runtime validation remains unconfirmed.
