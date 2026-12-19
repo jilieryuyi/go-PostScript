@@ -13016,3 +13016,105 @@ func FuzzParserMixedCompositeNestingSuccess(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserTopLevelInvalidTokenIsolation checks malformed top-level tokens
+// after valid objects and verifies EOF-boundary failures remain cached.
+func FuzzParserTopLevelInvalidTokenIsolation(f *testing.F) {
+	for _, seed := range [][]byte{
+		{0, 0, 0},
+		{1, 1, 1},
+		{2, 2, 2},
+		{255, 255, 255},
+	} {
+		f.Add(seed)
+	}
+
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 3 {
+			input = input[:3]
+		}
+		var selectors [3]byte
+		copy(selectors[:], input)
+
+		openKinds := [...]lexer.Kind{lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart}
+		closeKinds := [...]lexer.Kind{lexer.ArrayEnd, lexer.ProcedureEnd, lexer.DictionaryEnd}
+		compositeKind := int(selectors[0] % 3)
+		failureMode := selectors[1] % 3
+		position := func(index int) lexer.Position {
+			return lexer.Position{Offset: index * 3, Line: 1, Column: index*3 + 1}
+		}
+		token := func(kind lexer.Kind, index int, value any) lexer.Token {
+			return lexer.Token{
+				Kind: kind, Text: fmt.Sprint(value), Value: value,
+				Start: position(index),
+				End: lexer.Position{Offset: index*3 + 2, Line: 1, Column: index*3 + 3},
+			}
+		}
+
+		tokens := []lexer.Token{
+			token(lexer.Integer, 0, int64(71)),
+			token(openKinds[compositeKind], 1, nil),
+			token(lexer.Integer, 2, int64(72)),
+			token(closeKinds[compositeKind], 3, nil),
+		}
+		wantMessage := ""
+		wantPosition := position(4)
+		wantCursor := 4
+		switch failureMode {
+		case 0:
+			tokens = append(tokens,
+				token(lexer.Illegal, 4, "@"),
+				token(lexer.EOF, 5, nil),
+			)
+			wantMessage = "illegal token"
+		case 1:
+			tokens = append(tokens,
+				token(lexer.Kind(255), 4, nil),
+				token(lexer.EOF, 5, nil),
+			)
+			wantMessage = "unknown token kind 255"
+		case 2:
+			tokens = append(tokens,
+				token(lexer.EOF, 4, nil),
+				token(lexer.Integer, 5, int64(73)),
+			)
+			wantMessage = "tokens found after EOF"
+			wantPosition = position(4)
+			wantCursor = 5
+		}
+
+		p := New(tokens)
+		program, err := p.Parse()
+		if program != nil {
+			t.Fatalf("Parse() returned partial program %#v after top-level failure", program)
+		}
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok {
+			t.Fatalf("Parse() error = %T (%v), want *SyntaxError", err, err)
+		}
+		if syntaxErr.Message != wantMessage {
+			t.Fatalf("error message = %q, want %q", syntaxErr.Message, wantMessage)
+		}
+		if syntaxErr.Position != wantPosition {
+			t.Fatalf("error position = %+v, want %+v", syntaxErr.Position, wantPosition)
+		}
+		if p.pos != wantCursor {
+			t.Fatalf("cursor after top-level failure = %d, want %d", p.pos, wantCursor)
+		}
+		if p.depth != 0 {
+			t.Fatalf("depth after top-level failure = %d, want 0", p.depth)
+		}
+
+		cachedProgram, cachedErr := p.Parse()
+		if cachedProgram != nil {
+			t.Fatalf("cached Parse() program = %#v, want nil", cachedProgram)
+		}
+		if cachedErr != err {
+			t.Fatalf("cached Parse() error = %p, want original error %p", cachedErr, err)
+		}
+		if p.pos != wantCursor || p.depth != 0 {
+			t.Fatalf("state after cached failure = (cursor %d, depth %d), want (%d, 0)", p.pos, p.depth, wantCursor)
+		}
+	})
+}
