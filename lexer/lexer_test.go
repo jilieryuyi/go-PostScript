@@ -11116,3 +11116,92 @@ func FuzzBOSReferenceFieldsDoNotPanic(f *testing.F) {
 		}
 	})
 }
+
+
+func FuzzBOSPublicAPIsHaveConsistentResults(f *testing.F) {
+	for _, seed := range [][]byte{
+		{},
+		{128},
+		{128, 1, 0},
+		{128, 1, 0, 12, 255, 0, 0, 0, 0, 0, 0, 0}, // undefined object type
+		{128, 1, 0, 12, 1, 0, 0, 0, 0, 0, 0, 42, 132, 0, 0, 0, 7},
+		{129, 0, 1, 0, 16, 0, 0, 0, 4, 0, 0, 0, 1, 0, 0, 0},
+		{130, 1, 0, 12, 4, 0, 0, 0, 1, 0, 0, 0},
+		{131, 0, 1, 0, 16, 0, 0, 0, 4, 0, 0, 0, 1, 0, 0, 0},
+		{'4', '2', ' ', ')'},
+		{'[', '1', ' ', '/', 'x', ']'},
+	} {
+		f.Add(seed)
+	}
+
+	// Valid one-record sequences across all BOS variants and both header forms.
+	for _, encoding := range []struct {
+		tokenType byte
+		little    bool
+	}{
+		{tokenType: 128},
+		{tokenType: 129, little: true},
+		{tokenType: 130},
+		{tokenType: 131, little: true},
+	} {
+		payload := bosObject(1, 0, 42, encoding.little)
+		f.Add(bosNormal(encoding.tokenType, 1, payload, encoding.little))
+		extended := make([]byte, 8)
+		extended[0] = encoding.tokenType
+		if encoding.little {
+			binary.LittleEndian.PutUint16(extended[2:4], 1)
+			binary.LittleEndian.PutUint32(extended[4:8], uint32(8+len(payload)))
+		} else {
+			binary.BigEndian.PutUint16(extended[2:4], 1)
+			binary.BigEndian.PutUint32(extended[4:8], uint32(8+len(payload)))
+		}
+		f.Add(append(extended, payload...))
+	}
+
+	f.Fuzz(func(t *testing.T, source []byte) {
+		// A hard cap keeps each fuzz iteration bounded, including pathological
+		// inputs that contain many tiny tokens or oversized declared lengths.
+		if len(source) > 512 {
+			source = source[:512]
+		}
+
+		allTokens, allErr := New(source).All()
+		nextLexer := New(source)
+		var nextTokens []Token
+		var nextErr error
+		for steps := 0; steps <= len(source)+1; steps++ {
+			var token Token
+			token, nextErr = nextLexer.Next()
+			if nextErr != nil {
+				break
+			}
+			nextTokens = append(nextTokens, token)
+			if token.Kind == EOF {
+				break
+			}
+		}
+		if nextErr == nil && (len(nextTokens) == 0 || nextTokens[len(nextTokens)-1].Kind != EOF) {
+			t.Fatalf("repeated Next() did not reach EOF within bounded steps for %d input bytes", len(source))
+		}
+
+		if allErr == nil {
+			if nextErr != nil {
+				t.Fatalf("All() succeeded but repeated Next() failed: %v", nextErr)
+			}
+			if !reflect.DeepEqual(nextTokens, allTokens) {
+				t.Fatalf("All()/Next() token streams differ:\nAll:  %#v\nNext: %#v", allTokens, nextTokens)
+			}
+			return
+		}
+		if nextErr == nil {
+			t.Fatalf("All() failed (%v) but repeated Next() succeeded", allErr)
+		}
+		var allLexErr, nextLexErr *LexError
+		if !errors.As(allErr, &allLexErr) || !errors.As(nextErr, &nextLexErr) {
+			t.Fatalf("errors are not LexError values: All()=%T %v, Next()=%T %v", allErr, allErr, nextErr, nextErr)
+		}
+		if allLexErr.Position != nextLexErr.Position || allLexErr.Message != nextLexErr.Message {
+			t.Fatalf("All()/Next() errors differ: All()=%+v, Next()=%+v", allLexErr, nextLexErr)
+		}
+	})
+}
