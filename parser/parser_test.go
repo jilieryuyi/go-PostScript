@@ -23902,3 +23902,150 @@ func FuzzParserBinaryNestedArrayDepthBoundary(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserBinaryExecutableFlagMatrix verifies that binary object executable
+// bits are interpreted according to each object's PLRM-specific semantics.
+func FuzzParserBinaryExecutableFlagMatrix(f *testing.F) {
+	for _, seed := range [][]byte{{}, {0}, {1}, {2}, {3}, {4}, {5}, {255}} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 16 {
+			input = input[:16]
+		}
+		byteAt := func(i int) byte {
+			if len(input) == 0 {
+				return 0
+			}
+			return input[i%len(input)]
+		}
+		nameExec := byteAt(0)&1 != 0
+		stringExec := byteAt(1)&1 != 0
+		immediateExec := byteAt(2)&1 != 0
+		arrayExec := byteAt(3)&1 != 0
+		objects := []lexer.BinaryObject{
+			{Type: 3, Executable: nameExec, Length: 4, Value: "name"},
+			{Type: 5, Executable: stringExec, Length: 4, Value: "text"},
+			{Type: 6, Executable: immediateExec, Length: 4, Value: "eval"},
+			{Type: 9, Executable: arrayExec, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}},
+			{Type: 1, Value: int64(byteAt(4))},
+		}
+		seq := &lexer.BinaryObjectSequence{TopLevelCount: 4, Objects: objects}
+		pos := lexer.Position{Offset: 140, Line: 14, Column: 1}
+		program, err := New([]lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: seq, Start: pos, End: pos}, {Kind: lexer.EOF, Start: pos, End: pos}}).Parse()
+		if err != nil || program == nil || len(program.Nodes) != 4 {
+			t.Fatalf("executable matrix Parse() = (%#v, %v)", program, err)
+		}
+		want := []bool{nameExec, stringExec, false, arrayExec}
+		for i, expected := range want {
+			if program.Nodes[i].Executable != expected {
+				t.Fatalf("node %d executable = %v, want %v", i, program.Nodes[i].Executable, expected)
+			}
+		}
+		if program.Nodes[0].Token.Kind != lexer.Name || program.Nodes[1].Token.Kind != lexer.String || program.Nodes[2].Token.Kind != lexer.ImmediatelyEvaluatedName || program.Nodes[3].Kind != ArrayNode {
+			t.Fatalf("unexpected node/token kinds: %#v", program.Nodes)
+		}
+		// An unresolved encoded system name stores literalness separately;
+		// its executable flag is derived from that encoded attribute.
+		encodedObjects := []lexer.BinaryObject{
+			{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: uint32(byteAt(5)), Literal: byteAt(6)&1 != 0}},
+			{Type: 6, Executable: true, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: uint32(byteAt(7)), Literal: true}},
+		}
+		encodedSeq := &lexer.BinaryObjectSequence{TopLevelCount: 2, Objects: encodedObjects}
+		encodedProgram, encodedErr := New([]lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: encodedSeq, Start: pos, End: pos}, {Kind: lexer.EOF, Start: pos, End: pos}}).Parse()
+		if encodedErr != nil || encodedProgram == nil {
+			t.Fatalf("encoded-name Parse() = (%#v, %v)", encodedProgram, encodedErr)
+		}
+		if encodedProgram.Nodes[0].Executable != !encodedObjects[0].Value.(lexer.EncodedSystemName).Literal || encodedProgram.Nodes[1].Executable {
+			t.Fatalf("encoded-name executable flags = %v/%v", encodedProgram.Nodes[0].Executable, encodedProgram.Nodes[1].Executable)
+		}
+	})
+}
+
+// FuzzParserBinaryOverlappingArrayReferences verifies overlapping ranges
+// materialize independent, correct subtrees without corrupting shared records.
+func FuzzParserBinaryOverlappingArrayReferences(f *testing.F) {
+	for _, seed := range [][]byte{{}, {1}, {2}, {3}, {4}, {255}} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 16 {
+			input = input[:16]
+		}
+		byteAt := func(i int) byte {
+			if len(input) == 0 {
+				return 0
+			}
+			return input[i%len(input)]
+		}
+		a, b, c := int64(byteAt(0)), int64(byteAt(1)), int64(byteAt(2))
+		objects := []lexer.BinaryObject{
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 2}, Length: 2},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 3, Length: 2}, Length: 2},
+			{Type: 1, Value: a},
+			{Type: 1, Value: b},
+			{Type: 1, Value: c},
+		}
+		seq := &lexer.BinaryObjectSequence{TopLevelCount: 2, Objects: objects}
+		pos := lexer.Position{Offset: 150, Line: 15, Column: 1}
+		program, err := New([]lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: seq, Start: pos, End: pos}, {Kind: lexer.EOF, Start: pos, End: pos}}).Parse()
+		if err != nil || program == nil || len(program.Nodes) != 2 {
+			t.Fatalf("overlapping references Parse() = (%#v, %v)", program, err)
+		}
+		want := [][]int64{{a, b}, {b, c}}
+		for i := range want {
+			if len(program.Nodes[i].Children) != 2 {
+				t.Fatalf("array %d children = %#v", i, program.Nodes[i].Children)
+			}
+			for j := range want[i] {
+				if program.Nodes[i].Children[j].Token.Value != want[i][j] {
+					t.Fatalf("array %d child %d = %#v, want %d", i, j, program.Nodes[i].Children[j], want[i][j])
+				}
+			}
+		}
+	})
+}
+
+// FuzzParserBinarySequenceEnvelopeMetadata preserves the decoded sequence
+// envelope as the source token payload while materializing its top-level nodes.
+func FuzzParserBinarySequenceEnvelopeMetadata(f *testing.F) {
+	for _, seed := range [][]byte{{}, {1}, {2}, {3}, {255}} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 16 {
+			input = input[:16]
+		}
+		byteAt := func(i int) byte {
+			if len(input) == 0 {
+				return 0
+			}
+			return input[i%len(input)]
+		}
+		tokenType := byte(128 + byteAt(0)%4)
+		tag := byteAt(1)
+		executable := byteAt(2)&1 != 0
+		totalSize := int(byteAt(3)) + 8
+		seq := &lexer.BinaryObjectSequence{
+			TokenType: tokenType, Tag: tag, TopLevelCount: 1,
+			Executable: executable, TotalSize: totalSize,
+			Objects: []lexer.BinaryObject{{Type: 9, Executable: executable, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}}, {Type: 1, Value: int64(byteAt(4))}},
+		}
+		pos := lexer.Position{Offset: 160, Line: 16, Column: 1}
+		program, err := New([]lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: seq, Start: pos, End: pos}, {Kind: lexer.EOF, Start: pos, End: pos}}).Parse()
+		if err != nil || program == nil || len(program.Nodes) != 1 {
+			t.Fatalf("metadata sequence Parse() = (%#v, %v)", program, err)
+		}
+		got, ok := program.Nodes[0].Token.Value.(*lexer.BinaryObjectSequence)
+		if !ok || got != seq {
+			t.Fatalf("binary token payload = %#v, want original sequence pointer", program.Nodes[0].Token.Value)
+		}
+		if got.TokenType != tokenType || got.Tag != tag || got.Executable != executable || got.TotalSize != totalSize {
+			t.Fatalf("sequence metadata changed: %#v", got)
+		}
+		if program.Nodes[0].Executable != executable || len(program.Nodes[0].Children) != 1 || program.Nodes[0].Children[0].Token.Value != seq.Objects[1].Value {
+			t.Fatalf("top-level binary array materialization = %#v", program.Nodes[0])
+		}
+	})
+}
