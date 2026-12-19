@@ -25930,9 +25930,8 @@ func TestNewPreservesCrossOverlappingBOSTablesAndAnyViews(t *testing.T) {
 
 	leftAny[0] = first
 	leftAny[1] = "shared-slot"
-	leftAny[2] = middle
-	rightAny[1] = last
-	tail := []any{"tail", last}
+	leftAny[2] = last
+	tail := []any{"tail", middle, last}
 	objectBacking[0] = lexer.BinaryObject{Type: 1, Value: leftAny}
 	objectBacking[1] = lexer.BinaryObject{Type: 1, Value: rightAny}
 	objectBacking[2] = lexer.BinaryObject{Type: 1, Value: tail}
@@ -25995,8 +25994,8 @@ func TestNewPreservesCrossOverlappingBOSTablesAndAnyViews(t *testing.T) {
 		}
 
 		tailClone, ok := c.Objects[0].Value.([]any)
-		if !ok || len(tailClone) != 2 || tailClone[0] != "tail" || tailClone[1] != c {
-			t.Fatalf("order %v tail graph = %#v, want tail plus cloned last BOS", order, c.Objects[0].Value)
+		if !ok || len(tailClone) != 3 || tailClone[0] != "tail" || tailClone[1] != b || tailClone[2] != c {
+			t.Fatalf("order %v tail graph = %#v, want tail plus cloned middle and last BOS", order, c.Objects[0].Value)
 		}
 		if c.Objects[1].Value != a {
 			t.Fatalf("order %v terminal BOS back-reference = %#v, want cloned first BOS", order, c.Objects[1].Value)
