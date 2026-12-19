@@ -16,7 +16,7 @@ Lock down the semantics of a successful Resolver hit whose canonical name is the
 ## Checklist
 - [x] Inspect existing ordinary-token and BOS resolver paths and prior miss/attribute coverage.
 - [x] Archive this plan before implementation.
-- [ ] Add grouped empty-name Resolver-hit regression tests to existing `parser/parser_test.go`.
-- [ ] Confirm ordinary and BOS Type 3 executable/literal attributes, plus Type 6 immediate-name semantics.
+- [x] Add grouped `("", true)` Resolver-hit regression subtests for ordinary EncodedName tokens and BOS Type 3/Type 6 objects to existing `parser/parser_test.go`; no new test file.
+- [x] Assert token kind, empty text/value, and AST Executable flag for ordinary executable/literal names, BOS Type 3 executable/literal names, and Type 6 immediately-evaluated names.
 - [ ] Run gofmt, focused/full tests, race, and vet when a Go runner is available.
-- [ ] Inspect CI jobs/logs and record actual status.
+- [x] Inspect CI for test commit `c21051d1d8027aa04af960dccf7af1c0cc0a7364`: Go CI #3124 (`50517486112`) is pending with zero jobs allocated; Runner Diagnostic #2738 (`50517486214`) has one validation job queued without steps/logs.
