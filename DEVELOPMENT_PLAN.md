@@ -2608,3 +2608,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Checked push workflow runs for test commit `d6c1cba`; no runs were returned. No CI failure is inferred.
 - Implementation complete; runtime validation pending.
 
+
+
+### Increment 819 — decimal exponent malformed-name and overflow diagnostics
+- [x] Archived the plan before implementation: `docs/plans/2026-12-19-parser-decimal-exponent-diagnostics-increment-819.md`.
+- [x] Added `TestParseDecimalExponentMalformedNamesAndOverflowDiagnostics` to existing `parser/parser_test.go`; no new test file.
+- [x] Verifies malformed exponent-like spellings remain executable Name atoms with original spelling/value through `ParseSource`.
+- [x] Verifies exponent overflow propagates the original `*lexer.LexError`, numeric-range message, and token-start position.
+- [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage not executed; no pass or coverage percentage claimed.
+- [x] Checked push workflow runs for test commit `9a73944`; no runs were returned. No CI failure is inferred.
+- Implementation complete; runtime validation pending.
+
