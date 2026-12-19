@@ -7466,3 +7466,8 @@ Updated the existing Parser test file only. Direct `binaryObjectNode` tests now 
 ## 2026-12-19 — Increment 959
 
 Corrected source-order fixtures for nested Array, Procedure, Dictionary and mixed BOS wrappers, made ordinary-token interleaving monotonically increasing, and separated deep nested BOS offsets from enclosing opener spans. Deep BOS overflow now asserts cursor 1 because the valid root BOS token precedes the failing nested composite. Updated direct-resolver vs sequence-preflight negative-offset diagnostic expectations. Commit: `9591c4d`; CI pending.
+
+
+## 2026-12-19 — Increment 961 implementation
+
+Updated only the existing Parser test file to normalize EOF fixtures and prevalidation expectations. The delimiter matrix, sequential composite failure isolation, mixed-composite nesting success, and top-level invalid-token fuzz helpers now use zero-width EOF spans. Missing/invalid EOF tests now expect the prevalidation cursor to remain zero and use the final token End/EOF Start for error positions. Commit: `1c099cd`. Go CI #2910 is pending and Runner Diagnostic #2524 is queued; the preceding #2908 baseline was Lexer 99.4% and Parser 97.6%. Plan: `docs/plans/2026-12-19-parser-eof-preflight-fuzz-contracts-increment-961.md`.
