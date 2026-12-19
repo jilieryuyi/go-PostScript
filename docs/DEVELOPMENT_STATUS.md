@@ -6100,3 +6100,18 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] No production change; tests remain in vm/vm_test.go.
 - [ ] Local gofmt, go test ./vm, and go test ./... remain unexecuted; no test pass is claimed.
 - [ ] CI result pending.
+
+
+## 2026-12-19 — Increment 525: ReadOnly 复合对象保留执行权限
+- [x] 修正 Array.CanExecute / String.CanExecute：ReadOnly 保留执行权限。
+- [x] 修正 accessCanRestrict：ReadWrite -> ReadOnly 合法，ReadOnly -> ExecuteOnly 可继续收紧。
+- [x] 修正既有切片访问测试中 ReadOnly 数组错误地拒绝读取的断言。
+- [x] 在 object/object_test.go 增加数组和字符串 r/w/x 权限矩阵、写入拒绝、单调权限收紧测试。
+- [x] 在 vm/vm_test.go 增加 ReadOnly 数组/字符串执行成功与 NoAccess 执行失败测试。
+- [x] 测试继续集中在已有模块测试文件，没有新增测试文件。
+- [ ] 本地 gofmt、go test ./object、go test ./vm、go test ./... 未执行；不标记通过。
+- [x] CI 已检查但未通过：Go CI Runs 50416890076、50416901998、50416914140、50416933996；Runner Diagnostic Runs 50416889924、50416901967、50416914180、50416933941 均失败。Job steps 为空，日志下载返回 BlobNotFound，根因未知；不阻塞后续开发。
+- 计划归档：docs/plans/2026-12-19-object-readonly-execution-permission-increment-525.md。
+- 代码提交：6221a8bb44f180f26a22d2a85f688e0a91e8f61d。
+- 对象测试提交：cfe50d7666135a7f10520d879840c0ef56412b63。
+- VM 测试提交：e7c2f43176c24db11d083fe13f829da7186c6825、81fadf5bd990b2423eb1a71ee126f3c323ad8206。
