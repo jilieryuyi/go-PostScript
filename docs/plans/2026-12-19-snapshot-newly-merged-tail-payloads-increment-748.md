@@ -16,3 +16,5 @@
 - Branch: `main`.
 
 - Test commit: `b3d4fae3de912ca2059bd4e831501b87d5d0e8f9`.
+
+- CI follow-up: Go CI run #2570 (`50455526862`) and Runner Diagnostic run #2184 (`50455526816`) both completed with failure for the test commit. Each job exposed `steps=null` and `logs_url=null`; no test output or root cause is available. These failures do not block the next increment.
