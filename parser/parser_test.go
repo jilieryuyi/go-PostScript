@@ -35191,3 +35191,66 @@ func TestParseFailureAfterValidRootsDistinguishesPreflightAndRuntimeCursor(t *te
 		})
 	}
 }
+
+
+// TestParserConcurrentParseResolverSingleFlight verifies that concurrent
+// callers share one Parse traversal and do not multiply Resolver side effects.
+func TestParserConcurrentParseResolverSingleFlight(t *testing.T) {
+	const callers = 64
+	var resolverCalls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		resolverCalls = append(resolverCalls, index)
+		return "add", true
+	})
+	tokens := []lexer.Token{
+		{Kind: lexer.EncodedName, Value: lexer.EncodedSystemName{Index: 7}},
+		{Kind: lexer.EncodedName, Value: lexer.EncodedSystemName{Index: 7, Literal: true}},
+		{Kind: lexer.EOF},
+	}
+	p := NewWithSystemNameResolver(tokens, resolver)
+
+	type result struct {
+		program *Program
+		err     error
+	}
+	results := make([]result, callers)
+	start := make(chan struct{})
+	var wg sync.WaitGroup
+	wg.Add(callers)
+	for i := 0; i < callers; i++ {
+		go func(index int) {
+			defer wg.Done()
+			<-start
+			results[index].program, results[index].err = p.Parse()
+		}(i)
+	}
+	close(start)
+	wg.Wait()
+
+	first := results[0]
+	if first.program == nil || first.err != nil {
+		t.Fatalf("first Parse() = (%p, %v), want successful Program", first.program, first.err)
+	}
+	for i, got := range results {
+		if got.program != first.program || got.err != nil {
+			t.Fatalf("caller %d received (%p, %v), want shared Program %p and nil error",
+				i, got.program, got.err, first.program)
+		}
+	}
+	if !reflect.DeepEqual(resolverCalls, []uint32{7, 7}) {
+		t.Fatalf("Resolver calls = %v, want one call per encoded-name occurrence in source order [7 7]", resolverCalls)
+	}
+	if len(first.program.Nodes) != 2 {
+		t.Fatalf("Program has %d nodes, want 2", len(first.program.Nodes))
+	}
+	executable, literal := first.program.Nodes[0], first.program.Nodes[1]
+	if executable.Token.Kind != lexer.Name || executable.Token.Value != "add" || !executable.Executable {
+		t.Errorf("first resolved node = %#v, want executable name add", executable)
+	}
+	if literal.Token.Kind != lexer.LiteralName || literal.Token.Value != "add" || literal.Executable {
+		t.Errorf("second resolved node = %#v, want literal name /add", literal)
+	}
+	if p.pos != len(tokens) || p.depth != 0 {
+		t.Errorf("final Parser state = pos %d depth %d, want %d/0", p.pos, p.depth, len(tokens))
+	}
+}
