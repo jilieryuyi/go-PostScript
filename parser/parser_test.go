@@ -31584,9 +31584,9 @@ func TestParseBinaryObjectSequenceChecksDeclaredSizeAgainstSourceSpan(t *testing
 		endOffset int
 		wantError bool
 	}{
-		{name: "span shorter than declared size", endOffset: 17, wantError: true},
-		{name: "span longer than declared size", endOffset: 19, wantError: true},
-		{name: "span includes introducer and declared body", endOffset: 18},
+		{name: "span shorter than declared size", endOffset: 16, wantError: true},
+		{name: "span longer than declared size", endOffset: 18, wantError: true},
+		{name: "span exactly matches declared size", endOffset: 17},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
