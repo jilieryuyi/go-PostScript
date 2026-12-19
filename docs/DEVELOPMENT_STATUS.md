@@ -7333,3 +7333,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Runtime validation and Lexer/Parser coverage measurements remain pending; no passing result or coverage percentage is claimed.
 - [x] Push workflow lookup returned no runs for implementation commit `c37bc01001cdd2f04bfbb91a3806ffa9dd1b5e6f`.
 - Plan: `docs/plans/2026-12-19-bos-undefined-object-types-increment-841.md`.
+
+ 
+## 2026-12-19 — Increment 842: BOS name/string reference boundary fuzzing
+
+- [x] Added `FuzzBOSNameAndStringReferenceBoundaries` to the existing Lexer test file.
+- [x] Covers name types 3/6 and string type 5, including empty strings and reserved name-length encoding.
+- [x] Covers system-name index encoding, shared/overlapping ranges, exact-end, unaligned, out-of-bounds, and overflow candidates.
+- [x] Successful ordinary references are checked against exact source bytes.
+- [ ] Runtime validation and Lexer/Parser coverage measurements remain pending; no passing result or coverage percentage is claimed.
+- [x] Push workflow lookup returned no runs for implementation commit `bc5aa5f5c6e7edc667dc400d1e6705f136898ea4`.
+- Plan: `docs/plans/2026-12-19-bos-name-string-boundaries-increment-842.md`.
