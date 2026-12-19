@@ -14659,15 +14659,23 @@ func TestDictionaryAccessMetadataAndLiveDictionaryStackRestrictions(t *testing.T
 		t.Fatalf("failed load changed operands: before=%#v after=%#v", beforeLoad, context.OperandStack.values)
 	}
 
-	// known must use the same readability gate and leave both operands intact.
-	if err := context.OperandStack.Push(dictObject); err != nil { t.Fatal(err) }
-	if err := context.OperandStack.Push(key); err != nil { t.Fatal(err) }
-	beforeKnown := append([]object.Object(nil), context.OperandStack.values...)
-	if err := registry.Execute("known", context); err == nil {
-		t.Fatal("known unexpectedly inspected NoAccess dictionary")
-	}
-	if !reflect.DeepEqual(context.OperandStack.values, beforeKnown) {
-		t.Fatalf("failed known changed operands: before=%#v after=%#v", beforeKnown, context.OperandStack.values)
+	// known must use the same readability gate for ExecuteOnly and NoAccess,
+	// leaving both operands intact on either failure.
+	knownDictionary, err := object.NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	if err := knownDictionary.Put(key, value); err != nil { t.Fatal(err) }
+	for _, access := range []object.Access{object.ExecuteOnly, object.NoAccess} {
+		if err := knownDictionary.SetAccess(access); err != nil { t.Fatal(err) }
+		if err := context.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: knownDictionary}); err != nil { t.Fatal(err) }
+		if err := context.OperandStack.Push(key); err != nil { t.Fatal(err) }
+		beforeKnown := append([]object.Object(nil), context.OperandStack.values...)
+		if err := registry.Execute("known", context); err == nil {
+			t.Fatalf("known unexpectedly inspected dictionary with access %d", access)
+		}
+		if !reflect.DeepEqual(context.OperandStack.values, beforeKnown) {
+			t.Fatalf("failed known at access %d changed operands: before=%#v after=%#v", access, beforeKnown, context.OperandStack.values)
+		}
+		context.OperandStack.Clear()
 	}
 
 	if err := readable.SetAccess(object.NoAccess); err != nil { t.Fatal(err) }
