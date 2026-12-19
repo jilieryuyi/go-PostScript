@@ -3058,3 +3058,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Runtime gofmt/tests remain unexecuted; no pass or coverage percentage is claimed.
 - CI startup failure does not block development; runner diagnostics are recorded separately.
 - Implementation complete; runtime validation pending.
+
+### 2026-12-19 — Increment 875: BOS in Procedure preserves sibling order
+- [x] Archived and completed plan: `docs/plans/2026-12-19-parser-bos-procedure-resolver-sibling-order-increment-875.md`.
+- [x] Added source-level Procedure coverage with ASCII literal-name and integer siblings around an embedded BOS array.
+- [x] Verified the BOS remains one ArrayNode child and surrounding Procedure operands retain source order.
+- [x] Verified Type 3 executable name and Type 6 immediately-evaluated name semantics.
+- [x] Verified Resolver callbacks are exactly `[71, 72]` and Procedure remains executable.
+- [x] Kept tests in `parser/parser_test.go`; no new test file.
+- [ ] Runtime gofmt/tests remain unexecuted; no pass or coverage percentage is claimed.
+- Implementation complete; runtime validation pending. CI startup failure does not block development.
