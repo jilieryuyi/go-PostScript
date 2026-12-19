@@ -1864,3 +1864,11 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] CI result remains to be reviewed independently.
 
 - Increment 745 CI: Go CI #2567 and Runner Diagnostic #2181 failed for test commit 42cd02d. Job steps/log URLs were null and log downloads returned BlobNotFound (404); root cause unknown. No local Go validation is claimed.
+
+## 2026-12-19 — Increment 746: overlapping []any suffix-view performance baseline
+- [x] Identified a likely repeated-scan cost: each distinct suffix view is traversed through its full capacity during pre-scan.
+- [x] Added 512- and 2048-element suffix-view cases to the existing BenchmarkNewTokenSnapshot benchmark group.
+- [x] Benchmark payloads are scalar values to isolate view discovery/snapshot cost.
+- [x] Reused parser/parser_test.go; no additional test file or production code change.
+- [ ] gofmt and benchmark execution not performed; no timing or allocation claims are made.
+- [ ] Review CI independently.
