@@ -17043,3 +17043,68 @@ func TestOperatorRegistryConcurrentObservationAndCallbackReentry(t *testing.T) {
 		t.Fatal("callback-registered operator is not visible")
 	}
 }
+
+func TestOperatorRegistryConcurrentDuplicateRegistrationAndZeroValue(t *testing.T) {
+	var zeroValueRegistry OperatorRegistry
+	const contenders = 64
+	start := make(chan struct{})
+	var workers sync.WaitGroup
+	var resultMu sync.Mutex
+	successes := 0
+	winner := -1
+
+	for contender := 0; contender < contenders; contender++ {
+		contender := contender
+		workers.Add(1)
+		go func() {
+			defer workers.Done()
+			<-start
+			err := zeroValueRegistry.Register("single-winner-574", func(context *ExecutionContext) error {
+				return context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(contender)})
+			})
+			resultMu.Lock()
+			defer resultMu.Unlock()
+			if err == nil {
+				successes++
+				winner = contender
+				return
+			}
+			if !strings.Contains(err.Error(), "already registered") {
+				t.Errorf("Register contender %d returned unexpected error: %v", contender, err)
+			}
+		}()
+	}
+
+	close(start)
+	workers.Wait()
+
+	if successes != 1 {
+		t.Fatalf("successful registrations = %d, want exactly one", successes)
+	}
+	if !zeroValueRegistry.Has("single-winner-574") {
+		t.Fatal("zero-value registry did not retain the winning registration")
+	}
+	names := zeroValueRegistry.Names()
+	if len(names) != 1 || names[0] != "single-winner-574" {
+		t.Fatalf("zero-value registry names = %v", names)
+	}
+
+	context, err := NewExecutionContext(1, 1, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := zeroValueRegistry.Execute("single-winner-574", context); err != nil {
+		t.Fatal(err)
+	}
+	got, err := context.OperandStack.Pop()
+	if err != nil || got.Kind != object.IntegerKind || got.Value != int64(winner) {
+		t.Fatalf("winning callback result = %#v, err = %v; winning contender = %d", got, err, winner)
+	}
+
+	if (*OperatorRegistry)(nil).Has("anything") {
+		t.Fatal("nil registry Has returned true")
+	}
+	if names := (*OperatorRegistry)(nil).Names(); names != nil {
+		t.Fatalf("nil registry Names = %v, want nil", names)
+	}
+}
