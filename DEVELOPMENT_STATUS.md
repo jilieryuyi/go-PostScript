@@ -4091,3 +4091,12 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - CI observation: Go CI #3132 (`50518636073`) is for the prior Increment 1046 test commit, not Increment 1047. Its formatter step failed, tests were skipped, coverage enforcement failed after the skipped tests, race detector failed, Parser source fuzz failed, arbitrary-token-stream fuzz failed, and go vet failed; Lexer grammar fuzz passed. Job log retrieval returned BlobNotFound, so exact diagnostics are unavailable. Latest Increment 1047 test commit `77ca018623dabff7fb21c393483693b683fbe0f6` triggered Go CI #3134 (`50518879146`, pending with one queued test job) and Runner Diagnostic #2748 (`50518879178`, queued with one validation job). No steps/logs or test results are available yet.
 - Plan: `docs/plans/2026-12-20-parser-concurrent-bos-panic-increment-1047.md`.
 - Test commits: `56cb968596f2ecfdd8131f2b84b2dab72de90a81`, `77ca018623dabff7fb21c393483693b683fbe0f6`.
+
+
+## Increment 1048 — CI compile and formatting recovery
+- [x] Archived plan: `docs/plans/2026-12-20-parser-ci-compile-recovery-increment-1048.md`.
+- [x] Applied the exact gofmt corrections reported by CI to `parser/parser_test.go` (commit `d0659d6082dc084c24b383851ab25232d3a0ebdf`).
+- [x] Removed the unused `failingRootIndex` declarations from `FuzzParserNestedCompositeInvalidAtomRollback` and `FuzzParserNestedCompositeAtomPayloadMatrix`; both cases still assert preflight rollback at position 0 (commit `9acb725b3d413c767c6b114c32d4fb3971648f32`).
+- [x] Normalized spacing before the concurrent BOS panic test (commit `b513707dbedfd0cbc1ce182d16ff27a531426bdf`).
+- [x] Retrieved the full Go CI #3132 job log. The two unused declarations caused Parser coverage compilation, race, Parser fuzz, and vet failures; the Lexer grammar fuzz ran successfully. Lexer coverage was 99.7%; ASCII85 scanning and validation functions remained below 100%.
+- [ ] Latest fix commit CI, gofmt, focused/full tests, race, fuzz, vet, and coverage are still pending; no pass is claimed.
