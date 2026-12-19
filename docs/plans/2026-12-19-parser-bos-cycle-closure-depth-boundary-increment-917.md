@@ -16,13 +16,13 @@ Specify and regression-test the maximum-depth boundary for a BOS array reference
 - No production change unless the regression exposes a mismatch with the intended depth semantics.
 
 ## Acceptance
-- [ ] Plan archived before implementation.
-- [ ] Exact depth boundary succeeds and materializes the cycle closure.
-- [ ] One level beyond the boundary fails with the exact depth error.
-- [ ] The recursion path is empty after both success and failure.
-- [ ] Shared node counter is exactly three in both cases (the cycle-closing node is charged before depth validation).
-- [ ] Test stays in `parser/parser_test.go`; no additional test file.
-- [ ] Record runtime validation and CI outcome honestly; CI failure does not block independent development.
+- [x] Plan archived before implementation.
+- [x] Exact depth boundary succeeds and materializes the cycle closure (regression assertions added).
+- [x] One level beyond the boundary fails with the exact depth error (regression assertions added).
+- [x] The recursion path is asserted empty after both success and failure.
+- [x] Shared node counter is asserted exactly three in both cases (the cycle-closing node is charged before depth validation).
+- [x] Test stays in `parser/parser_test.go`; no additional test file.
+- [x] Push workflow lookup for test commit returned no runs. Local runtime validation remains unavailable; no pass is claimed.
 
 ## Validation
 - Run gofmt, focused Parser test, `go test ./...`, race, vet, and coverage when a Go runtime is available.
