@@ -204,5 +204,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Added integer rounding identity, MinInt64 failure, large finite real, and non-finite input tests for unary operators.
 - [x] Failure cases verify the operand remains on the stack.
 - [ ] Local gofmt and Go tests have not been executed through this connection; no passing result is claimed.
-- CI outcome: pending inspection.
+- CI outcome: Go CI Run `50421302154` and Runner Diagnostic Run `50421302202` are pending/queued for test commit `82f6138`; both jobs have zero steps. No actual Go test output is available.
 - Plan: `docs/plans/2026-12-19-vm-unary-numeric-boundaries-increment-541.md`.
