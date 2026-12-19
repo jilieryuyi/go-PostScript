@@ -19188,3 +19188,58 @@ func FuzzPrepareTokenSliceCloneRegionsMatchIntervalUnion(f *testing.F) {
 		check("[]lexer.BinaryObject", objectIntervals)
 	})
 }
+
+// TestNewPreservesReverseOrderOverlappingBOSObjectSlicesAcrossTokens verifies
+// reverse-order discovery retains shared, detached object-table storage.
+func TestNewPreservesReverseOrderOverlappingBOSObjectSlicesAcrossTokens(t *testing.T) {
+	nested := []byte("nested")
+	backing := []lexer.BinaryObject{
+		{Type: 1, Value: int64(10)},
+		{Type: 5, Value: nested},
+		{Type: 1, Value: int64(30)},
+		{Type: 1, Value: int64(40)},
+	}
+	interior := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[1:2:4]}
+	wider := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[0:1:3]}
+	p := New([]lexer.Token{
+		{Kind: lexer.ArrayStart, Value: interior},
+		{Kind: lexer.ArrayStart, Value: wider},
+	})
+	interiorClone, ok := p.tokens[0].Value.(*lexer.BinaryObjectSequence)
+	if !ok || interiorClone == nil {
+		t.Fatalf("interior snapshot = %#v, want sequence", p.tokens[0].Value)
+	}
+	widerClone, ok := p.tokens[1].Value.(*lexer.BinaryObjectSequence)
+	if !ok || widerClone == nil {
+		t.Fatalf("wider snapshot = %#v, want sequence", p.tokens[1].Value)
+	}
+	if len(interiorClone.Objects) != 1 || cap(interiorClone.Objects) != 3 {
+		t.Fatalf("interior Objects len/cap = %d/%d, want 1/3", len(interiorClone.Objects), cap(interiorClone.Objects))
+	}
+	if len(widerClone.Objects) != 1 || cap(widerClone.Objects) != 3 {
+		t.Fatalf("wider Objects len/cap = %d/%d, want 1/3", len(widerClone.Objects), cap(widerClone.Objects))
+	}
+	interiorFull := interiorClone.Objects[:cap(interiorClone.Objects)]
+	widerFull := widerClone.Objects[:cap(widerClone.Objects)]
+	if &interiorFull[0] != &widerFull[1] || &interiorFull[1] != &widerFull[2] {
+		t.Fatal("reverse-order overlapping BOS views lost their shared cloned offsets")
+	}
+	clonedNested, ok := interiorFull[0].Value.([]byte)
+	if !ok || string(clonedNested) != "nested" {
+		t.Fatalf("nested snapshot payload = %#v, want []byte(nested)", interiorFull[0].Value)
+	}
+	clonedNested[0] = 'N'
+	if string(nested) != "nested" {
+		t.Fatalf("mutating nested snapshot changed source payload: %q", nested)
+	}
+	if got := widerFull[1].Value.([]byte)[0]; got != 'N' {
+		t.Fatalf("overlapping view does not observe shared cloned nested payload: %q", got)
+	}
+	interiorFull[1] = lexer.BinaryObject{Type: 2, Value: float64(99)}
+	if got := widerFull[2]; got.Type != 2 || got.Value != float64(99) {
+		t.Fatalf("overlapping object write not shared: %#v", got)
+	}
+	if backing[2].Type != 1 || backing[2].Value != int64(30) || string(nested) != "nested" {
+		t.Fatalf("snapshot mutation leaked into caller storage: %#v nested=%q", backing, nested)
+	}
+}
