@@ -5505,3 +5505,8 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 
 - Latest push-triggered Go CI run `50544361661` is pending with zero jobs; Runner Diagnostic `50544361663` has one queued job and no steps/logs. Workflow hardening is committed, but runtime validation remains blocked.
 
+## Increment 1166 — Vet artifact ordering
+- [x] Corrected CI step ordering so `vet.log` is generated before `go-ci-diagnostics` uploads its files.
+- [x] Existing test, race, fuzz, Vet, and 100.0% coverage gates remain unchanged.
+- [ ] Runtime CI and artifact verification still pending; queued/pending runs have not executed.
+
