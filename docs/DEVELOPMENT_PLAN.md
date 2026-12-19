@@ -7093,3 +7093,11 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Add regression coverage in existing `lexer/lexer_test.go`; no new test file.
 - [ ] Run formatting and focused/full validation where execution is available; inspect resulting automatic CI.
 - [ ] Archive actual results in status/log; no unsupported pass claims.
+
+## Increment 1173 — nil LexError receiver safety
+- [x] Archived the plan before implementation at `docs/plans/2026-12-20-nil-lexerror-receiver-increment-1173.md`.
+- [x] Added a nil receiver guard to `(*LexError).Error`, returning `lexer: <nil>` while preserving normal formatting.
+- [x] Added regression coverage in the existing `lexer/lexer_test.go`; no new test file.
+- [x] Confirmed Lexer and Parser tests remain in one file per module.
+- [ ] Run local formatting/tests or obtain actual GitHub CI execution; CI `50545815023` is Pending with zero jobs/artifacts.
+- [ ] Verify Race, Fuzz, Vet, and both 100.0% statement coverage gates from real logs/artifacts.
