@@ -1662,3 +1662,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Formatting, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet remain unexecuted; no pass is claimed.
 - Plan: `docs/plans/2026-12-19-parser-bos-materialized-token-metadata-increment-715.md`.
 - Test commit: `fa126f5af2c1d99fb6f9697ae908f9859472e9f4`.
+
+
+## Increment 716 — cross-token BOS AST metadata isolation
+- [x] Extended `FuzzParserSharedCyclicBOSRootsAcrossTokens` with distinct root Start/End positions and recursive descendant-span checks.
+- [x] Descendant Token.Text is checked against formatted Token.Value.
+- [x] Mutating one root's descendant Value/Text/Start must not contaminate the other root or the parser snapshot.
+- [x] Retained shared graph and cyclic expansion invariants; no production changes or new test file.
+- [ ] Formatting, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet remain unexecuted; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-parser-cross-token-bos-ast-metadata-isolation-increment-716.md`.
+- Test commit: `524e428ff9f125576d5242ba98f475419393a3fc`.
