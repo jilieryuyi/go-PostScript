@@ -12,10 +12,14 @@ Cover a mixed top-level parse in which an ASCII EncodedName resolves successfull
 - [x] Inspect parser materialization order and existing ASCII/BOS Resolver panic tests.
 - [x] Confirm mixed ASCII-then-BOS top-level ordering is not directly asserted by the existing regression tests.
 - [x] Archive this plan before changing tests.
-- [ ] Add one regression to existing `parser/parser_test.go`: ASCII EncodedName hit followed by a one-root BOS EncodedName panic.
-- [ ] Assert callback order/indices, nil Program, original panic payload, cursor at BOS token, zero depth, cached error identity, and no repeated callbacks.
-- [ ] Keep all tests in existing Parser test file; no production code and no new test file.
+- [x] Add one regression to existing `parser/parser_test.go`: ASCII EncodedName hit followed by a one-root BOS EncodedName panic.
+- [x] Assert callback order/indices, nil Program, original panic payload, cursor at BOS token, zero depth, cached error identity, and no repeated callbacks.
+- [x] Keep all tests in existing Parser test file; no production code and no new test file.
 - [ ] Recheck CI; inspect logs if Runner starts. Do not claim tests passed without execution evidence.
+
+## Implementation state
+- Test commit: `2be31f4c7724c732a9c41c07b4102b71292438a4`.
+- Added `TestParserMixedTopLevelASCIIBOSResolverPanicRollsBackProgram` to existing `parser/parser_test.go`; no production code or new test file.
 
 ## Validation state
 - Branch: `main`.
