@@ -416,3 +416,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt and Go tests; not executed through the current GitHub connection.
 - [x] Record CI outcome: Go CI `50426152986` and Runner Diagnostic `50426153026` both failed; job details expose no steps or log URLs. No test output or root cause is available, so no test pass/fail conclusion is inferred.
 - Plan archive: `docs/plans/2026-12-19-vm-permanent-dictionary-metadata-integrity-increment-554.md`.
+
+### 2026-12-19 — Increment 555: execution budget state integrity
+- [x] Snapshot and protect the execution budget during Execute.
+- [x] Detect budget inflation and step-counter rollback after operator callbacks; restore valid accounting and return an integrity error.
+- [x] Add grouped regression coverage for budget mutation, step preservation, cleanup, and interpreter reuse.
+- [ ] Run gofmt and Go tests; not executed through the current GitHub connection.
+- [ ] Record CI outcome.
+- Plan archive: `docs/plans/2026-12-19-vm-execution-budget-state-integrity-increment-555.md`.

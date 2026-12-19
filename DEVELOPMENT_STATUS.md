@@ -311,3 +311,11 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt and Go tests not executed; no pass claimed.
 - [x] CI failure recorded: Go CI `50426152986` and Runner Diagnostic `50426153026` failed without exposed steps/log URLs; no test output or root cause is available.
 - Plan: `docs/plans/2026-12-19-vm-permanent-dictionary-metadata-integrity-increment-554.md`.
+
+## Increment 555 — execution budget state integrity
+- [x] Execute snapshots and protects the configured budget and monotonic step accounting.
+- [x] Operator callbacks that inflate the budget or roll back accounted steps are rejected; valid accounting is restored.
+- [x] Added grouped regression coverage in vm/vm_test.go, including interpreter reuse.
+- [ ] Local gofmt and Go tests not executed; no pass claimed.
+- [ ] CI outcome pending.
+- Plan: `docs/plans/2026-12-19-vm-execution-budget-state-integrity-increment-555.md`.
