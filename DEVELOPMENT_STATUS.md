@@ -609,3 +609,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] CI checked after test commit: commit status `pending`, `total_count=0`; no workflow runs/status checks visible yet.
 - Plan: `docs/plans/2026-12-19-vm-repeat-error-cleanup-and-reuse-increment-586.md`.
 - Test commit: `b966e1214ea2ab2c9bd83f2b8c1f6aafa2acf314`.
+
+## Increment 587 — nested repeat exit scope isolation
+- [x] Reviewed existing nested Loop/Repeat/Stopped tests and added a distinct same-kind nested Repeat regression rather than duplicating existing cross-kind coverage.
+- [x] Added `TestNestedRepeatExitTargetsInnermostRepeatAndPreservesOuterIteration` to existing `vm/vm_test.go`.
+- [x] Verified `exit` discards the inner Repeat's remaining body and iterations, while the outer Repeat continues both its remaining body and next iteration; expected accumulator result is `2022`.
+- [x] Verified the execution stack is empty and the interpreter remains reusable after nested Repeat exit.
+- [x] No production changes and no additional test file.
+- [ ] Local gofmt and Go tests were not executed; no test pass is claimed.
+- [x] CI checked: Go CI run `50431610141` has a failed job with `steps=null` and `logs_url=null`; Runner Diagnostic run `50431610175` is queued and exposes no logs. Commit status reports `pending`, `total_count=0`. CI failure does not block development.
+- Plan: `docs/plans/2026-12-19-vm-nested-repeat-exit-scope-increment-587.md`.
+- Test commit: `c14d7d2de9be15f6091edb5caff870d894978d10`.
