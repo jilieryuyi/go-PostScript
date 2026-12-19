@@ -1227,3 +1227,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - Plan: `docs/plans/2026-12-19-sequential-composite-failure-fuzz-increment-667.md`.
 
 - CI runs 2471/2085 failed with no step metadata or job logs; cause is unconfirmed. No local gofmt, focused/full tests, fuzz, race, or coverage run is claimed.
+
+
+## Increment 668 — Sequential composite success continuation
+- [x] Added `FuzzParserSequentialCompositeSuccessContinuation` in `parser/parser_test.go`.
+- [x] Covers all Array/Procedure/Dictionary combinations in two sequential top-level composites, followed by an atom.
+- [x] Verifies AST structure and values, complete consumption, zero depth, and stable cached success.
+- [x] No production changes and no additional test file.
+- [ ] Local gofmt, focused/full tests, active fuzzing, race tests, and coverage have not been executed; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-sequential-composite-success-fuzz-increment-668.md`.
