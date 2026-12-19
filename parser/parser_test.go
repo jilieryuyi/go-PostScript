@@ -16463,3 +16463,101 @@ func FuzzBinaryObjectNodeSharedNodeDualCycleRetryParity(f *testing.F) {
 		}
 	})
 }
+
+
+func TestParseHomogeneousNumberArrayPayloadValidation(t *testing.T) {
+	start := lexer.Position{Offset: 41, Line: 3, Column: 7}
+	end := lexer.Position{Offset: 53, Line: 3, Column: 19}
+	eof := lexer.Token{Kind: lexer.EOF, Start: end, End: end}
+
+	tests := []struct {
+		name    string
+		value   any
+		wantErr string
+	}{
+		{name: "nil payload", value: nil, wantErr: "invalid homogeneous number array payload"},
+		{name: "wrong container", value: "1 2", wantErr: "invalid homogeneous number array payload"},
+		{name: "invalid first element", value: []any{"1"}, wantErr: "invalid homogeneous number array element"},
+		{name: "invalid element after valid prefix", value: []any{int64(1), float64(2), "3"}, wantErr: "invalid homogeneous number array element"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			parser := New([]lexer.Token{
+				{Kind: lexer.HomogeneousNumberArray, Value: tt.value, Start: start, End: end},
+				eof,
+			})
+			program, firstErr := parser.Parse()
+			if firstErr == nil || firstErr.Error() != "parser: "+tt.wantErr+" at 3:7" {
+				t.Fatalf("Parse() error = %v, want %q", firstErr, "parser: "+tt.wantErr+" at 3:7")
+			}
+			if program != nil {
+				t.Fatalf("Parse() returned partial Program %#v on failure", program)
+			}
+			if syntaxErr, ok := firstErr.(*SyntaxError); !ok || syntaxErr.Position != start {
+				t.Fatalf("Parse() error = %#v, want SyntaxError at %#v", firstErr, start)
+			}
+			secondProgram, secondErr := parser.Parse()
+			if secondProgram != nil || secondErr != firstErr {
+				t.Fatalf("repeated Parse() = (%#v, %v), want (nil, same error %v)", secondProgram, secondErr, firstErr)
+			}
+		})
+	}
+
+	t.Run("valid empty array", func(t *testing.T) {
+		parser := New([]lexer.Token{
+			{Kind: lexer.HomogeneousNumberArray, Value: []any{}, Start: start, End: end},
+			eof,
+		})
+		program, err := parser.Parse()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode || len(program.Nodes[0].Children) != 0 {
+			t.Fatalf("Parse() = %#v, want one empty array node", program)
+		}
+	})
+
+	t.Run("mixed integer and real values", func(t *testing.T) {
+		parser := New([]lexer.Token{
+			{Kind: lexer.HomogeneousNumberArray, Value: []any{int64(7), float64(2.5)}, Start: start, End: end},
+			eof,
+		})
+		program, err := parser.Parse()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(program.Nodes) != 1 {
+			t.Fatalf("top-level nodes = %d, want 1", len(program.Nodes))
+		}
+		children := program.Nodes[0].Children
+		if len(children) != 2 {
+			t.Fatalf("homogeneous array children = %d, want 2", len(children))
+		}
+		if children[0].Token.Kind != lexer.Integer || children[0].Token.Value != int64(7) {
+			t.Fatalf("first child = %#v, want integer 7", children[0])
+		}
+		if children[1].Token.Kind != lexer.Real || children[1].Token.Value != float64(2.5) {
+			t.Fatalf("second child = %#v, want real 2.5", children[1])
+		}
+		for i, child := range children {
+			if child.Token.Start != start || child.Token.End != end {
+				t.Fatalf("child %d positions = (%#v, %#v), want (%#v, %#v)", i, child.Token.Start, child.Token.End, start, end)
+			}
+		}
+	})
+
+	t.Run("maximum depth", func(t *testing.T) {
+		parser := NewWithMaxDepth([]lexer.Token{
+			{Kind: lexer.HomogeneousNumberArray, Value: []any{int64(1)}, Start: start, End: end},
+			eof,
+		}, 1)
+		program, err := parser.Parse()
+		if err == nil || err.Error() != "parser: maximum composite nesting depth exceeded at 3:7" {
+			t.Fatalf("Parse() error = %v, want maximum-depth SyntaxError", err)
+		}
+		if program != nil {
+			t.Fatalf("Parse() returned partial Program %#v on depth failure", program)
+		}
+	})
+}
