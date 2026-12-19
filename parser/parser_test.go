@@ -12761,6 +12761,65 @@ func TestParseSourceWithSystemNameResolverBOSByteOrderEquivalence(t *testing.T) 
 	}
 }
 
+// TestParseSourceBOSOpaquePayloadCRLFSplitAcrossTokenBoundary verifies that
+// a CR at the end of an opaque BOS payload and the following LF are treated
+// as one physical line ending by both Lexer and Parser.
+func TestParseSourceBOSOpaquePayloadCRLFSplitAcrossTokenBoundary(t *testing.T) {
+	record := bosParserObject(5, 1, 12, false) // inline String containing one CR byte
+	source := []byte("1 ")
+	source = append(source, 128, 1, 0, 13) // one BOS object, 13-byte envelope
+	source = append(source, record...)
+	source = append(source, '\r', '\n', '4', '2')
+
+	tokens, err := lexer.New(source).All()
+	if err != nil {
+		t.Fatalf("lexer.All() error = %v", err)
+	}
+	if len(tokens) != 4 {
+		t.Fatalf("tokens = %#v, want integer, BOS, integer, EOF", tokens)
+	}
+	wantSpans := [][2]lexer.Position{
+		{{Offset: 0, Line: 1, Column: 1}, {Offset: 1, Line: 1, Column: 2}},
+		{{Offset: 2, Line: 1, Column: 3}, {Offset: 15, Line: 2, Column: 1}},
+		{{Offset: 16, Line: 2, Column: 1}, {Offset: 18, Line: 2, Column: 3}},
+		{{Offset: 18, Line: 2, Column: 3}, {Offset: 18, Line: 2, Column: 3}},
+	}
+	for i, token := range tokens {
+		if token.Start != wantSpans[i][0] || token.End != wantSpans[i][1] {
+			t.Errorf("token %d (%s) span = %+v..%+v, want %+v..%+v",
+				i, token.Kind, token.Start, token.End, wantSpans[i][0], wantSpans[i][1])
+		}
+	}
+	if tokens[1].Kind != lexer.BinaryObjectSequence {
+		t.Fatalf("middle token kind = %s, want BinaryObjectSequence", tokens[1].Kind)
+	}
+
+	program, err := New(tokens).Parse()
+	if err != nil {
+		t.Fatalf("Parser rejected Lexer-produced CRLF boundary: %v", err)
+	}
+	if program == nil || len(program.Nodes) != 3 {
+		t.Fatalf("program = %#v, want three top-level nodes", program)
+	}
+	bos := program.Nodes[1]
+	if bos.Kind != ArrayNode || len(bos.Children) != 1 ||
+		bos.Children[0].Token.Kind != lexer.String || bos.Children[0].Token.Value != "\r" {
+		t.Fatalf("BOS node = %#v, want one inline string containing CR", bos)
+	}
+	if bos.Token.Start != wantSpans[1][0] || bos.Token.End != wantSpans[1][1] {
+		t.Errorf("BOS AST span = %+v..%+v, want %+v..%+v",
+			bos.Token.Start, bos.Token.End, wantSpans[1][0], wantSpans[1][1])
+	}
+	following := program.Nodes[2].Token
+	if following.Kind != lexer.Integer || following.Value != int64(42) {
+		t.Fatalf("following node token = %#v, want integer 42", following)
+	}
+	if following.Start != wantSpans[2][0] || following.End != wantSpans[2][1] {
+		t.Errorf("following AST span = %+v..%+v, want %+v..%+v",
+			following.Start, following.End, wantSpans[2][0], wantSpans[2][1])
+	}
+}
+
 // TestParseSourceBOSInlineUTF8PayloadMetadata verifies inline name and string
 // offsets/byte lengths survive binary decoding and AST construction.
 func TestParseSourceBOSInlineUTF8PayloadMetadata(t *testing.T) {
