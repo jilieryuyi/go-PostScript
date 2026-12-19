@@ -3874,7 +3874,7 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] Asserted exact token and EOF byte offsets/line/column positions, then verified AST root order, values, and source spans.
 - [x] No production change and no new test file; existing Lexer Form Feed tests remain grouped in `lexer/lexer_test.go`.
 - [ ] gofmt, focused/full tests, race, fuzz, Vet, and coverage remain unexecuted; no pass is claimed.
-- CI for test commit `536402e52c253fda527cfc67ca40db0477771693`: immediate workflow lookup returned no runs and combined status returned no entries. No executable test output is available; no pass is claimed.
+- CI for test commit `536402e52c253fda527cfc67ca40db0477771693`: Go CI #3093 (`50513827783`) is pending with zero jobs allocated; Runner Diagnostic #2707 (`50513827737`) is queued with one queued job (`Go validation on ubuntu-slim`) and no logs/steps. Combined status has no entries. No executable test output is available; no pass is claimed.
 - Previous Increment 1026 CI remains Go CI #3092 (`50513541992`) pending with zero jobs and Runner Diagnostic #2706 (`50513542111`) queued with one job and no logs/steps.
 - Plan: `docs/plans/2026-12-20-parser-formfeed-comment-integration-increment-1027.md`.
 - Test commit: `536402e52c253fda527cfc67ca40db0477771693`.
