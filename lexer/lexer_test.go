@@ -12094,3 +12094,84 @@ func FuzzBOSUndefinedObjectTypeCodes(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzBOSNameAndStringReferenceBoundaries exercises ordinary byte references,
+// empty strings, and the reserved system-name index encoding.
+func FuzzBOSNameAndStringReferenceBoundaries(f *testing.F) {
+	f.Add(byte(3), uint32(16), uint16(4), byte(5), uint32(16), uint16(4), []byte("same"))
+	f.Add(byte(6), uint32(16), uint16(5), byte(3), uint32(18), uint16(3), []byte("abcdef"))
+	f.Add(byte(5), uint32(16), uint16(0), byte(5), uint32(0xffffffff), uint16(0), []byte("empty"))
+	f.Add(byte(3), uint32(0x80000000), uint16(0xffff), byte(6), uint32(0xffffffff), uint16(0xffff), []byte("index"))
+	f.Add(byte(3), uint32(16), uint16(0), byte(5), uint32(16), uint16(1), []byte("x"))
+	f.Add(byte(5), uint32(15), uint16(2), byte(6), uint32(16), uint16(2), []byte("unaligned"))
+	f.Add(byte(3), uint32(0xfffffff0), uint16(0x7fff), byte(5), uint32(16), uint16(2), []byte("overflow"))
+	f.Add(byte(5), uint32(16), uint16(8), byte(3), uint32(16), uint16(8), []byte("12345678"))
+
+	f.Fuzz(func(t *testing.T, typeA byte, offsetA uint32, lengthA uint16, typeB byte, offsetB uint32, lengthB uint16, data []byte) {
+		if len(data) > 256 {
+			data = data[:256]
+		}
+		normalize := func(code byte) byte {
+			switch code % 3 {
+			case 0:
+				return 3
+			case 1:
+				return 5
+			default:
+				return 6
+			}
+		}
+		typeA, typeB = normalize(typeA), normalize(typeB)
+		payload := make([]byte, 16+len(data))
+		copy(payload[:8], bosObject(typeA, lengthA, offsetA, false))
+		copy(payload[8:16], bosObject(typeB, lengthB, offsetB, false))
+		copy(payload[16:], data)
+
+		sequence, err := decodeBinaryObjectSequence(128, 2, 4+len(payload), payload, false, nil)
+		if err != nil {
+			return
+		}
+		if sequence == nil || len(sequence.Objects) != 2 {
+			t.Fatalf("successful decode returned incomplete sequence: %#v", sequence)
+		}
+		check := func(index int, code byte, offset uint32, length uint16) {
+			t.Helper()
+			object := sequence.Objects[index]
+			if object.Type != code || object.Length != length {
+				t.Fatalf("object %d metadata = %+v, want type=%d length=%d", index, object, code, length)
+			}
+			switch code {
+			case 5:
+				if length == 0 {
+					if object.Value != "" {
+						t.Fatalf("empty string value = %#v", object.Value)
+					}
+					return
+				}
+			case 3, 6:
+				if int16(length) == -1 {
+					encoded, ok := object.Value.(EncodedSystemName)
+					if !ok || encoded.Index != offset || (encoded.Literal != (code == 3)) {
+						t.Fatalf("system-name value = %#v, want index=%d literal=%t", object.Value, offset, code == 3)
+					}
+					return
+				}
+				if length == 0 {
+					t.Fatalf("successful decode accepted reserved zero-length name")
+				}
+			}
+			if offset > uint32(len(payload)) || uint64(offset)+uint64(length) > uint64(len(payload)) {
+				t.Fatalf("successful decode accepted out-of-bounds reference: offset=%d length=%d payload=%d", offset, length, len(payload))
+			}
+			if int(offset) < 16 {
+				t.Fatalf("successful decode accepted reference into object records: offset=%d", offset)
+			}
+			if got, ok := object.Value.(string); !ok || got != string(payload[int(offset):int(offset)+int(length)]) {
+				t.Fatalf("object %d value = %#v, want exact referenced bytes", index, object.Value)
+			}
+		}
+		check(0, typeA, offsetA, lengthA)
+		check(1, typeB, offsetB, lengthB)
+	})
+}
