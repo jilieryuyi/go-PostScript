@@ -24,3 +24,6 @@ All cases stay in `parser/parser_test.go`; no new test file.
 - Test commit: `a92a144514390568b761b1400aa600ce39b2cc9e`.
 - No production code changes; no additional test file.
 - [ ] Formatting and Go test execution remain unverified; GitHub file operations cannot execute Go commands.
+
+## CI observation
+- Go CI run `50448749094` (#2513) and Runner Diagnostic run `50448749041` (#2127) both completed with `failure`; both Jobs API records contain an empty `steps` array. No Go command output or test result is available, so the failure cause is unconfirmed and no test pass is claimed.
