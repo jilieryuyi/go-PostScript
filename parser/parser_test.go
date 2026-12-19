@@ -13446,3 +13446,100 @@ func FuzzParserTokenHeaderSnapshotIsolation(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserCrossTokenOverlappingPayloadViews varies the geometry and root
+// order of overlapping mutable slices supplied by separate lexer tokens.
+func FuzzParserCrossTokenOverlappingPayloadViews(f *testing.F) {
+	for _, seed := range [][]byte{
+		{3, 0, 1, 0},
+		{7, 2, 5, 1},
+		{10, 4, 8, 0},
+		{255, 255, 255, 255},
+	} {
+		f.Add(seed)
+	}
+
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 4 {
+			input = input[:4]
+		}
+		var selectors [4]byte
+		copy(selectors[:], input)
+
+		backingLen := 3 + int(selectors[0]%8)
+		leftStart := int(selectors[1]) % (backingLen - 2)
+		overlap := leftStart + 1 + int(selectors[2])%(backingLen-leftStart-1)
+		rightEnd := overlap + 1 + int(selectors[3])%(backingLen-overlap)
+		anyBacking := make([]any, backingLen)
+		byteBacking := make([]byte, backingLen)
+		for i := 0; i < backingLen; i++ {
+			anyBacking[i] = int64(100 + i)
+			byteBacking[i] = byte(i + 20)
+		}
+
+		anyLeft := anyBacking[leftStart : overlap+1 : backingLen]
+		anyRight := anyBacking[overlap:rightEnd:backingLen]
+		byteLeft := byteBacking[leftStart : overlap+1 : backingLen]
+		byteRight := byteBacking[overlap:rightEnd:backingLen]
+		wantAnyOverlap := anyBacking[overlap]
+		wantByteOverlap := byteBacking[overlap]
+
+		forwardTokens := []lexer.Token{
+			{Kind: lexer.HomogeneousNumberArray, Value: anyLeft},
+			{Kind: lexer.HomogeneousNumberArray, Value: anyRight},
+			{Kind: lexer.HomogeneousNumberArray, Value: []any{byteLeft}},
+			{Kind: lexer.HomogeneousNumberArray, Value: []any{byteRight}},
+		}
+		reverseTokens := []lexer.Token{
+			forwardTokens[3], forwardTokens[2], forwardTokens[1], forwardTokens[0],
+		}
+		for _, testCase := range []struct {
+			name   string
+			tokens []lexer.Token
+			left   int
+			right  int
+			byteLeft int
+			byteRight int
+		}{
+			{name: "forward roots", tokens: forwardTokens, left: 0, right: 1, byteLeft: 2, byteRight: 3},
+			{name: "reverse roots", tokens: reverseTokens, left: 3, right: 2, byteLeft: 1, byteRight: 0},
+		} {
+			t.Run(testCase.name, func(t *testing.T) {
+				p := New(testCase.tokens)
+				clonedAnyLeft := p.tokens[testCase.left].Value.([]any)
+				clonedAnyRight := p.tokens[testCase.right].Value.([]any)
+				leftOverlap := overlap - leftStart
+				if len(clonedAnyLeft) != leftOverlap+1 || clonedAnyRight[0] != wantAnyOverlap {
+					t.Fatalf("cloned []any views = %#v / %#v, want overlap %#v", clonedAnyLeft, clonedAnyRight, wantAnyOverlap)
+				}
+				if &clonedAnyLeft[leftOverlap] != &clonedAnyRight[0] {
+					t.Fatal("overlapping []any token views lost shared snapshot backing")
+				}
+				clonedAnyLeft[leftOverlap] = int64(777)
+				if clonedAnyRight[0] != int64(777) {
+					t.Fatal("write through first []any view was not visible through second")
+				}
+				if anyBacking[overlap] != wantAnyOverlap {
+					t.Fatalf("snapshot []any write changed caller backing: %#v", anyBacking)
+				}
+
+				clonedByteLeft := p.tokens[testCase.byteLeft].Value.([]any)[0].([]byte)
+				clonedByteRight := p.tokens[testCase.byteRight].Value.([]any)[0].([]byte)
+				if len(clonedByteLeft) != leftOverlap+1 || clonedByteRight[0] != wantByteOverlap {
+					t.Fatalf("cloned []byte views = %v / %v, want overlap %d", clonedByteLeft, clonedByteRight, wantByteOverlap)
+				}
+				if &clonedByteLeft[leftOverlap] != &clonedByteRight[0] {
+					t.Fatal("overlapping []byte token views lost shared snapshot backing")
+				}
+				clonedByteLeft[leftOverlap] = 0
+				if clonedByteRight[0] != 0 {
+					t.Fatal("write through first []byte view was not visible through second")
+				}
+				if byteBacking[overlap] != wantByteOverlap {
+					t.Fatalf("snapshot []byte write changed caller backing: %v", byteBacking)
+				}
+			})
+		}
+	})
+}
