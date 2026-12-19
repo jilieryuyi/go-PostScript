@@ -3930,3 +3930,14 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - CI: no workflow run is currently returned for corrected test commit `3aa5a21fe22bbed7973675825cd2a2a1c9b65472`; this is not evidence of test success. Prior Runner Diagnostic queue remains an environment issue.
 - Plan: `docs/plans/2026-12-20-parser-formfeed-nested-mismatch-increment-1032.md`.
 - Test commits: `df130d120c6e3f7233c1a6d4613a58b9e3f9a48d` (initial fixture) and `3aa5a21fe22bbed7973675825cd2a2a1c9b65472` (actual Form Feed byte correction).
+
+
+## Increment 1033 — Source-based recovery after Form Feed nested-delimiter failure
+- [x] Added `TestParseCompositeFailureAllowsSourceBasedRecoveryAfterFormFeed` to existing `parser/parser_test.go`.
+- [x] Used a real source stream: valid top-level integer 17; malformed Array → Procedure → Dictionary containing an FF-terminated comment followed by a mismatched Array closer; then an independent valid Array containing integer 91.
+- [x] Asserted the actual Form Feed byte `0x0c`, token sequence, offending closer position, valid-prefix parse, failure diagnostic, rollback to the composite opener with depth zero, explicit caller skip of malformed token range, successful recovered Array AST, and EOF state.
+- [x] Corrected both Go source fixture and its Form Feed count assertion to use the actual Form Feed byte rather than the two-character sequence `\\f`.
+- [ ] gofmt and focused/full tests, race, fuzz, Vet, and coverage remain unexecuted; no pass is claimed.
+- CI for corrected test commit `2e093daa45cc3d18ade5bf5b813fa5b39c4c2b99`: no workflow run currently returned. Previous Go CI #3102 (`50514825579`) is pending with zero jobs; Runner Diagnostic #2716 (`50514825549`) is queued. No logs/test output available.
+- Plan: `docs/plans/2026-12-20-parser-formfeed-recovery-increment-1033.md`.
+- Test commits: `abd0e1e70ac83487428611fa3aab8d22c9341f8f` (initial regression), `8210bcced2fe4dfd08513353e41b89e1423c28e8` (source fixture correction), and `2e093daa45cc3d18ade5bf5b813fa5b39c4c2b99` (Form Feed assertion correction).
