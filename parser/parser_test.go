@@ -8962,6 +8962,75 @@ func TestBinaryObjectNodeValidatesSystemNameMetadataBeforeResolver(t *testing.T)
 		}
 	})
 
+	t.Run("later cycle closure depth failure suppresses resolver", func(t *testing.T) {
+		position := lexer.Position{Offset: 33, Line: 4, Column: 2}
+		makeParser := func(maxDepth int, calls *[]uint32) *Parser {
+			seq := &lexer.BinaryObjectSequence{
+				TopLevelCount: 2,
+				Objects: []lexer.BinaryObject{
+					{Type: 3, Length: ^uint16(0), Executable: true, Value: lexer.EncodedSystemName{Index: 7}},
+					{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+				},
+			}
+			tokens := []lexer.Token{
+				{Kind: lexer.BinaryObjectSequence, Value: seq, Start: position, End: position},
+				{Kind: lexer.EOF, Start: position, End: position},
+			}
+			resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+				*calls = append(*calls, index)
+				return fmt.Sprintf("resolved_%d", index), true
+			})
+			p := NewWithSystemNameResolver(tokens, resolver)
+			p.maxDepth = maxDepth
+			return p
+		}
+
+		t.Run("cycle closure exceeds limit", func(t *testing.T) {
+			var calls []uint32
+			p := makeParser(2, &calls)
+			program, err := p.Parse()
+			syntaxErr, ok := err.(*SyntaxError)
+			if program != nil || !ok || syntaxErr.Message != "binary object nesting depth exceeded" {
+				t.Fatalf("Parse() = (%#v, %v), want cycle-closure depth error", program, err)
+			}
+			if syntaxErr.Position != position {
+				t.Errorf("depth error position = %+v, want %+v", syntaxErr.Position, position)
+			}
+			if len(calls) != 0 {
+				t.Fatalf("resolver calls = %v, want none before later cycle-depth failure", calls)
+			}
+			if p.pos != 0 || p.depth != 0 {
+				t.Fatalf("Parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
+			}
+		})
+
+		t.Run("cycle closure at exact limit succeeds", func(t *testing.T) {
+			var calls []uint32
+			p := makeParser(3, &calls)
+			program, err := p.Parse()
+			if err != nil {
+				t.Fatalf("Parse() at exact cycle boundary: %v", err)
+			}
+			if !reflect.DeepEqual(calls, []uint32{7}) {
+				t.Fatalf("resolver calls = %v, want [7]", calls)
+			}
+			if program == nil || len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 2 {
+				t.Fatalf("program = %#v, want two BOS roots", program)
+			}
+			name, cycle := program.Nodes[0].Children[0], program.Nodes[0].Children[1]
+			if name.Token.Kind != lexer.Name || name.Token.Value != "resolved_7" || !name.Executable {
+				t.Errorf("resolved name = %#v", name)
+			}
+			if cycle.Kind != ArrayNode || len(cycle.Children) != 1 ||
+				cycle.Children[0].Kind != ArrayNode || len(cycle.Children[0].Children) != 0 {
+				t.Errorf("cycle root = %#v, want finite empty cycle-closure child", cycle)
+			}
+			if p.pos != 2 || p.depth != 0 {
+				t.Errorf("Parser state after success = pos %d depth %d, want 2/0", p.pos, p.depth)
+			}
+		})
+	})
+
 }
 
 func TestBinaryObjectNodeRejectsInvalidMetadata(t *testing.T) {
