@@ -11386,3 +11386,47 @@ func TestLexEveryLegalRadixDigitValue(t *testing.T) {
 		}
 	}
 }
+
+
+func TestLexPromotedDecimalIntegerFloat64RoundingBoundaries(t *testing.T) {
+	tests := []struct {
+		name     string
+		source   string
+		kind     Kind
+		wantInt  int64
+		wantBits uint64
+	}{
+		{name: "int64-maximum-remains-integer", source: "9223372036854775807", kind: Integer, wantInt: math.MaxInt64},
+		{name: "int64-minimum-remains-integer", source: "-9223372036854775808", kind: Integer, wantInt: math.MinInt64},
+		{name: "positive-first-promoted", source: "9223372036854775808", kind: Real, wantBits: 0x43e0000000000000},
+		{name: "positive-one-above-halfway-origin", source: "9223372036854775809", kind: Real, wantBits: 0x43e0000000000000},
+		{name: "positive-halfway-ties-to-even", source: "9223372036854776832", kind: Real, wantBits: 0x43e0000000000000},
+		{name: "positive-next-float", source: "9223372036854776833", kind: Real, wantBits: 0x43e0000000000001},
+		{name: "negative-first-promoted", source: "-9223372036854775809", kind: Real, wantBits: 0xc3e0000000000000},
+		{name: "negative-halfway-ties-to-even", source: "-9223372036854776832", kind: Real, wantBits: 0xc3e0000000000000},
+		{name: "negative-next-float", source: "-9223372036854776833", kind: Real, wantBits: 0xc3e0000000000001},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens, err := New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatalf("lex %q: %v", tt.source, err)
+			}
+			if len(tokens) != 2 || tokens[0].Kind != tt.kind {
+				t.Fatalf("tokens = %#v, want first kind %s and EOF", tokens, tt.kind)
+			}
+			switch tt.kind {
+			case Integer:
+				got, ok := tokens[0].Value.(int64)
+				if !ok || got != tt.wantInt {
+					t.Fatalf("integer value = %#v (%T), want int64(%d)", tokens[0].Value, tokens[0].Value, tt.wantInt)
+				}
+			case Real:
+				got, ok := tokens[0].Value.(float64)
+				if !ok || math.Float64bits(got) != tt.wantBits {
+					t.Fatalf("real value = %#v (%T), bits %#016x; want %#016x", tokens[0].Value, tokens[0].Value, math.Float64bits(got), tt.wantBits)
+				}
+			}
+		})
+	}
+}
