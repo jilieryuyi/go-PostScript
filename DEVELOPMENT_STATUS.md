@@ -1884,3 +1884,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Review CI independently.
 
 - Increment 747 CI: Go CI #2569 and Runner Diagnostic #2183 failed for production commit 56d25dd. Both jobs had null step lists/log URLs and log downloads returned BlobNotFound (404); root cause unknown. No local Go validation is claimed.
+
+
+## 2026-12-19 — Increment 748: nested payloads in newly merged snapshot tails
+- [x] Archived the incremental plan at `docs/plans/2026-12-19-snapshot-newly-merged-tail-payloads-increment-748.md`.
+- [x] Added `TestNewClonesNestedPayloadsInNewlyMergedAnySliceTail` to the existing `parser/parser_test.go`.
+- [x] Added `TestNewClonesNestedPayloadsInNewlyMergedObjectSliceTail` to the existing `parser/parser_test.go`.
+- [x] Both tests exercise prefix-first and overlap-first token-root order, verify the merged view offsets/capacities, ensure tail-only nested byte payloads share one detached clone, and confirm mutations do not affect caller storage.
+- [x] No new test file; no production-code change.
+- [ ] gofmt, focused tests, `go test ./parser`, `go test ./...`, race, vet, and snapshot benchmarks not executed; no pass is claimed.
+- [ ] CI result for the test commit remains to be reviewed independently.
+- Test commit: `b3d4fae3de912ca2059bd4e831501b87d5d0e8f9`.
