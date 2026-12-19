@@ -17708,3 +17708,55 @@ func TestInterpreterProcedureUsesDetachedExecutionSnapshot(t *testing.T) {
 		t.Fatalf("execution stack length = %d, want 0", interpreter.ExecutionStack.Len())
 	}
 }
+
+func TestRepeatResnapshotsMutableProcedureForEachIteration(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.OperatorKind, Value: "mutate-repeat-procedure"},
+		{Kind: object.IntegerKind, Value: int64(5851)},
+	}}
+	calls := 0
+	registry := NewStandardOperatorRegistry()
+	if err := registry.Register("mutate-repeat-procedure", func(*ExecutionContext) error {
+		calls++
+		if calls == 1 {
+			procedure.Children[1] = object.Object{Kind: object.IntegerKind, Value: int64(5852)}
+		}
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(2)},
+		procedure,
+		{Kind: object.NameKind, Value: "repeat", Executable: true},
+	}}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("execute mutable procedure with repeat: %v", err)
+	}
+	if calls != 2 {
+		t.Fatalf("procedure operator calls = %d, want 2", calls)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("operand stack length = %d, want 2", context.OperandStack.Len())
+	}
+	for depth, want := range []int64{5852, 5851} {
+		got, err := context.OperandStack.Peek(depth)
+		if err != nil || got.Kind != object.IntegerKind || got.Value != want {
+			t.Fatalf("repeat result at depth %d = %#v, %v; want %d", depth, got, err, want)
+		}
+	}
+	if got := procedure.Children[1]; got.Kind != object.IntegerKind || got.Value != int64(5852) {
+		t.Fatalf("mutated procedure source child = %#v; want 5852", got)
+	}
+	if interpreter.ExecutionStack.Len() != 0 {
+		t.Fatalf("execution stack length = %d, want 0", interpreter.ExecutionStack.Len())
+	}
+}
