@@ -5682,3 +5682,12 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 ## CI snapshot: 50548698508
 - Run `50548698508` for code commit `12455c8c6a2d12ff1b7813c73bc9b5dfd0f65ae2` is `pending` with zero jobs; no runner logs or test result are available.
 - Prior Run `50548561880` for Increment 1187 is `completed/cancelled`, also with zero jobs. No CI pass is claimed.
+
+## Increment 1189 — Execution stack capacity reuse after marker cleanup
+- Extended existing `vm/vm_test.go` stack batch/release test with repeated backing-array reuse: Clear, schedule/remove a composite procedure scope, then push/pop unrelated composite and scalar objects.
+- Asserted capacity remains stable, the later composite retains its own identity and children, and all backing slots are zero after cleanup.
+- No production code change; no new test file.
+- Code commit: `86e63671e8cec3f2261311c269b8d44a52366bff`.
+- Local `gofmt`, `go test ./vm`, and `go test ./...` have not been executed.
+- CI validation pending inspection; no pass is claimed.
+- Plan: `docs/plans/2026-12-20-execution-stack-capacity-reuse-increment-1189.md`.
