@@ -858,6 +858,6 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Verified `ErrExecutionLimit`, exact steps, zero remaining budget, and accumulator value 1 without a Stopped boolean or outer Repeat continuation.
 - [x] Verified private execution stack/backing slots are cleared, caller stack identity/sentinel are restored, and exhausted-context reuse is rejected without further side effects.
 - [ ] Local `gofmt`, `go test ./vm`, and `go test ./...` have not been executed through this GitHub connection; no test pass is claimed.
-- [ ] CI status pending verification.
+- [x] CI checked for test commit `7b790541f433424a8853a5a64750a7fcc1360024`: Go CI run `50433345414` failed and Runner Diagnostic run `50433345357` failed. Job-level diagnostics/logs have not been retrieved; root cause remains unknown. CI failure is recorded and does not block the next independent increment.
 - Plan archive: `docs/plans/2026-12-19-vm-mixed-repeat-stopped-loop-exhaustion-increment-599.md`.
 - Test commit: `7b790541f433424a8853a5a64750a7fcc1360024`.
