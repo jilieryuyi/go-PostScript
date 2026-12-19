@@ -19283,3 +19283,94 @@ func TestPanickingOperatorClearsPendingWorkAndAllowsInterpreterReuse(t *testing.
 		t.Fatalf("caller sentinel after recovery = %#v, %v; want %#v", got, peekErr, sentinel)
 	}
 }
+
+
+func TestExecuteRestoresOriginalDictionaryStackAfterCompoundPanicMutation(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 40)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry := NewStandardOperatorRegistry()
+	interpreter, err := NewInterpreter(context, registry, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	originalStack := context.DictionaryStack
+	originalEntries := append([]*object.Dictionary(nil), originalStack.values...)
+	originalExecutionStack := context.ExecutionStack
+	temporary, err := object.NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	replacementStack, err := NewDictionaryStack(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	replacementDictionary, err := object.NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := replacementStack.Push(replacementDictionary); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := registry.Register("increment-607-compound-dictionary-panic", func(active *ExecutionContext) error {
+		if active.DictionaryStack != originalStack {
+			return fmt.Errorf("callback received unexpected dictionary stack")
+		}
+		if _, err := originalStack.Pop(); err != nil {
+			return err
+		}
+		if err := originalStack.Push(temporary); err != nil {
+			return err
+		}
+		active.DictionaryStack = replacementStack
+		panic("increment-607-compound-mutation-panic")
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	executeErr := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "increment-607-compound-dictionary-panic"},
+	}})
+	if executeErr == nil || !strings.Contains(executeErr.Error(), "increment-607-compound-mutation-panic") {
+		t.Fatalf("Execute error = %v, want callback panic error", executeErr)
+	}
+	if context.DictionaryStack != originalStack {
+		t.Fatal("original dictionary stack pointer was not restored")
+	}
+	if context.ExecutionStack != originalExecutionStack {
+		t.Fatal("original context execution stack pointer was not restored")
+	}
+	if !reflect.DeepEqual(originalStack.values, originalEntries) {
+		t.Fatalf("original dictionary entries after rollback = %#v, want %#v", originalStack.values, originalEntries)
+	}
+	for index := len(originalStack.values); index < cap(originalStack.values); index++ {
+		if originalStack.values[:cap(originalStack.values)][index] != nil {
+			t.Fatalf("original dictionary backing slot %d retained a rolled-back reference: %p", index, originalStack.values[:cap(originalStack.values)][index])
+		}
+	}
+	for index, dictionary := range originalEntries {
+		if originalStack.values[index] != dictionary {
+			t.Fatalf("original dictionary entry %d = %p, want %p", index, originalStack.values[index], dictionary)
+		}
+	}
+	if interpreter.ExecutionStack.Len() != 0 {
+		t.Fatalf("private execution stack retained %d objects after panic", interpreter.ExecutionStack.Len())
+	}
+	if context.executionGuard.isActive() {
+		t.Fatal("execution guard remained active after panic")
+	}
+
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(607)},
+	}}); err != nil {
+		t.Fatalf("interpreter reuse after compound dictionary panic: %v", err)
+	}
+	if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(607) {
+		t.Fatalf("reused execution result = %#v, %v; want 607", got, err)
+	}
+	if context.DictionaryStack != originalStack || !reflect.DeepEqual(originalStack.values, originalEntries) {
+		t.Fatal("dictionary stack identity or contents changed during interpreter reuse")
+	}
+}
