@@ -7532,3 +7532,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Test commit: `dc0f31f48441b5936efac16c926f29aea65d57c1`.
 
 - [x] Go CI run #2819 and Runner Diagnostic run #2433 failed; both jobs reported `steps=null` and `logs_url=null`. The cause cannot be determined from available metadata; CI failure did not block development.
+
+
+## 2026-12-19 — Increment 927: mixed empty-composite source spans and nesting boundaries
+
+- [x] Added `TestParseMixedEmptyCompositeSourceSpansAcrossNesting` to `parser/parser_test.go`.
+- [x] Covered an Array containing empty Procedure/Dictionary children and a Procedure containing empty Array/Dictionary children, with integer siblings.
+- [x] Asserted AST composite preorder matches Lexer opening-delimiter preorder, exact token identity, source-slice/span consistency, composite kinds and executable flags, empty child lists, and parser cursor/depth.
+- [x] No production-code change and no additional test file.
+- [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no passing-test or coverage claim is made.
+- [ ] CI status has not yet been verified for test commit `2c0e6adbc4a132542a6fe661473c133f63bb8ce1`.
+- Plan: `docs/plans/2026-12-19-parser-mixed-empty-composite-source-spans-increment-927.md`.
