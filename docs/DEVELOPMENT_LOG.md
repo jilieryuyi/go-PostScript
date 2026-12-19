@@ -7007,3 +7007,9 @@ No new test file was added. Runtime gofmt and Go tests were not executed because
 Archived the incremental plan before editing. Added `TestParseSourceBOSAcrossNestedPathsPreservesDepthFirstResolverOrder` in the existing `parser/parser_test.go`. A single outer Array contains two distinct nesting paths: Procedure → Dictionary → BOS Type 3, followed by Dictionary → Array → Procedure → BOS Type 6. The regression checks the AST boundaries and source ordering throughout both paths, confirms Resolver callback order `[91, 92]`, and verifies executable Type 3 versus immediately-evaluated Type 6 semantics.
 
 No new test file was added. Runtime gofmt and Go tests were not executed because no local checkout is exposed through this GitHub editing connection; no passing result or coverage percentage is claimed. CI for this commit was pending when this log entry was written. CI failures do not block continued development.
+
+## 2026-12-19 — Increment 879: BOS preflight side effects and nesting depth
+
+Archived the incremental plan before implementation. Added two tests to the existing `parser/parser_test.go`: `TestBOSPreflightRejectsMalformedLaterObjectsBeforeResolverSideEffects` checks that a valid encoded name does not invoke the caller's Resolver when a later BOS record is malformed, and verifies the error message/position, cached error, and parser state. `TestBOSNestedArrayDepthBoundaryEnforcesConfiguredLimit` checks successful expansion at the configured depth boundary and rejection one level beyond it, including cursor/depth rollback.
+
+No new test file was created. Runtime gofmt and Go tests were not executed because this GitHub editing connection does not expose a local checkout; no passing result or coverage percentage is claimed. CI for this commit was pending when this entry was recorded. Runner failures do not block continued development.
