@@ -5668,3 +5668,13 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 
 ## CI snapshot: 50548561880
 - CI Run `50548561880` for the code commit is still `pending` with zero jobs; no runner logs or test result are available. Increment 1186 Run `50548442285` is now `completed/cancelled`, also with zero jobs. No CI pass is claimed.
+
+## Increment 1188 — Marker candidate precedence and malformed-marker skipping
+- Added test coverage for multi-kind candidate selection: the nearest matching stack marker wins, independent of candidate argument order.
+- Nil and unknown-kind marker payloads are skipped; the outer loop marker's composite procedure metadata is preserved.
+- Verified suffix and full-stack backing-slot cleanup.
+- No production code change; no new test file.
+- Code commit: `12455c8c6a2d12ff1b7813c73bc9b5dfd0f65ae2`.
+- Local `gofmt`, `go test ./vm`, and `go test ./...` have not been executed.
+- CI validation pending inspection; no pass is claimed.
+- Plan: `docs/plans/2026-12-20-marker-candidate-precedence-increment-1188.md`.
