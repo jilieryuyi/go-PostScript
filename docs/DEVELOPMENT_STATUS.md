@@ -6652,3 +6652,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] CI Runner Diagnostic #2052 and Go CI #2438 completed with failure; job steps were unavailable and log retrieval returned 404 BlobNotFound. Cause undetermined; CI failure does not block development.
 - Plan: `docs/plans/2026-12-19-standalone-real-truncation-increment-642.md`.
 - Test commit: `13d7a78883ee3d8117c1b71157f65511ad473693`.
+
+
+## Increment 643 — binary integer and fixed-point truncation matrix
+- [x] Added `TestLexBinaryIntegerTruncatedPayloadCursor` with 13 cases for token codes 132–136 and all incomplete signed integer payload lengths.
+- [x] Added `TestLexBinaryFixedPointTruncatedPayloadCursor` covering absent representation header, all incomplete payload lengths for big/little-endian 16-/32-bit formats, and invalid representation 48.
+- [x] Asserted exact diagnostic fragments, source position `0:1:1`, and cursor offsets after fully consumed fields (1 for Integer/header truncation, 2 for fixed-point payload/invalid representation).
+- [x] Tests remain in existing `lexer/lexer_test.go`; no production changes or additional test files.
+- [ ] Local gofmt, `go test ./lexer`, and `go test ./...` were not executed; no test pass is claimed.
+- [x] CI lookup for test commit `89717fd5ef83af5a5e91b97ca7eb598fc468f007` returned no push workflow runs or status checks.
+- Plan: `docs/plans/2026-12-19-binary-integer-fixed-truncation-increment-643.md`.
+- Test commit: `89717fd5ef83af5a5e91b97ca7eb598fc468f007`.
