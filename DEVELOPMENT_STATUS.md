@@ -2882,3 +2882,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Confirmed the Procedure node is executable; no test file proliferation.
 - [ ] Runtime gofmt/tests remain unverified; no pass or coverage claim.
 - Status: implementation complete; runtime validation pending.
+
+## 2026-12-19 — Increment 876: multiple BOS sequences inside one Procedure
+- [x] Archived the plan before implementation and marked source-level work complete.
+- [x] Extended the existing grouped Parser Procedure/BOS resolver test to cover two separate BOS sequences with a literal-name sibling between them.
+- [x] Resolver order asserted as `[71, 72, 73, 74]`; both BOS arrays remain separate Procedure children.
+- [x] Type 3 executable and Type 6 immediately-evaluated name semantics checked for both sequences.
+- [x] Kept tests in `parser/parser_test.go`; no test-file proliferation.
+- [ ] Runtime gofmt and Go tests not executed through this GitHub-only editing connection; no pass or coverage claim.
+- CI result pending; failures do not block the next increment.
+- Status: implementation complete; runtime validation pending.
