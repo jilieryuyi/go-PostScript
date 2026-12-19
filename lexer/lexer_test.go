@@ -11205,3 +11205,87 @@ func FuzzBOSPublicAPIsHaveConsistentResults(f *testing.F) {
 		}
 	})
 }
+
+
+func FuzzLexerForwardProgressAndCursorInvariants(f *testing.F) {
+	for _, seed := range [][]byte{
+		{},
+		[]byte("42 /name //immediate (string) <4142> <~z~>"),
+		[]byte(")tail"),
+		[]byte(">tail"),
+		[]byte("(unterminated"),
+		[]byte("<414"),
+		[]byte("<~unterminated"),
+		[]byte("% comment\r\n42"),
+		[]byte("% comment\r42"),
+		[]byte("% comment\n42"),
+		[]byte("(a\r\nb) 7"),
+		{128}, {128, 1}, {129, 0, 1}, {130, 1, 0}, {131, 0, 1},
+		{132}, {133}, {134}, {135}, {136}, {137}, {138}, {139}, {140},
+		{141}, {142}, {143}, {144}, {145}, {146}, {147}, {148}, {149},
+		{150}, {151}, {152}, {153}, {154}, {155}, {156}, {157}, {158}, {159},
+	} {
+		f.Add(seed)
+	}
+	for tokenType := byte(128); tokenType <= 159; tokenType++ {
+		f.Add([]byte{tokenType, 't', 'a', 'i', 'l'})
+	}
+
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 512 {
+			input = input[:512]
+		}
+		l := New(input)
+		var previousOffset int
+		previousPosition := l.position()
+		reachedEOF := false
+
+		// Every successful non-EOF token and every recoverable error must
+		// consume input. The bound turns a regression into a finite failure.
+		for step := 0; step <= len(input)+2; step++ {
+			beforeOffset := l.off
+			token, err := l.Next()
+			afterOffset := l.off
+			afterPosition := l.position()
+
+			if afterOffset < beforeOffset || afterOffset < previousOffset {
+				t.Fatalf("cursor offset regressed: before=%d after=%d previous=%d", beforeOffset, afterOffset, previousOffset)
+			}
+			if afterPosition.Offset != afterOffset {
+				t.Fatalf("position offset=%d disagrees with lexer offset=%d", afterPosition.Offset, afterOffset)
+			}
+			if afterPosition.Line < previousPosition.Line ||
+				(afterPosition.Line == previousPosition.Line && afterPosition.Column < previousPosition.Column) {
+				t.Fatalf("position regressed: previous=%+v current=%+v", previousPosition, afterPosition)
+			}
+
+			if err != nil {
+				var lexErr *LexError
+				if !errors.As(err, &lexErr) {
+					t.Fatalf("Next() error type = %T (%v), want *LexError", err, err)
+				}
+				if afterOffset == beforeOffset && beforeOffset < len(input) {
+					t.Fatalf("lexical error made no progress at offset %d for %d input bytes: %v", beforeOffset, len(input), err)
+				}
+			} else if token.Kind == EOF {
+				if afterOffset != len(input) {
+					t.Fatalf("EOF at offset %d, want input length %d", afterOffset, len(input))
+				}
+				repeated, repeatedErr := l.Next()
+				if repeatedErr != nil || repeated != token {
+					t.Fatalf("repeated EOF = %#v, %v; want stable %#v", repeated, repeatedErr, token)
+				}
+				reachedEOF = true
+				break
+			} else if afterOffset <= beforeOffset {
+				t.Fatalf("non-EOF token %s made no progress at offset %d", token.Kind, beforeOffset)
+			}
+
+			previousOffset = afterOffset
+			previousPosition = afterPosition
+		}
+		if !reachedEOF && l.off < len(input) {
+			t.Fatalf("lexer did not reach EOF within bounded calls: offset=%d input=%d", l.off, len(input))
+		}
+	})
+}
