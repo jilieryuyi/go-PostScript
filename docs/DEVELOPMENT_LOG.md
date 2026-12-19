@@ -5845,3 +5845,14 @@
 - [x] CI lookup returned no workflow runs for the test commit; no CI pass is claimed.
 - Plan: docs/plans/2026-12-19-bos-object-attribute-bit-increment-652.md.
 - Test commit: a8ed8a5f640065ce7af6d6b71e946ee2f7868f5c.
+
+## 2026-12-19 — BOS non-monotonic character-data offsets increment 653
+- [x] Added a four-encoding test matrix for BOS types 128–131.
+- [x] Verified backward/non-monotonic name and string offsets across records.
+- [x] Verified a later ordinary object remains in the record region and following PostScript input is parsed at exact offsets.
+- [x] Checked character data ending exactly at the payload boundary.
+- [x] No production changes or extra test files; test remains in lexer/lexer_test.go.
+- [ ] Local gofmt and Go tests were not run; no pass is claimed.
+- [x] CI lookup returned no workflow runs for the test commit; no CI pass is claimed.
+- Plan: docs/plans/2026-12-19-bos-nonmonotonic-data-offsets-increment-653.md.
+- Test commit: 5a7b7b9615cbb1c7a82b2d49741c4c3ca6780d1b.
