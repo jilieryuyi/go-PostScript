@@ -19570,3 +19570,131 @@ func TestNewMixedAnyBOSCycleIsIndependentOfTokenRootOrder(t *testing.T) {
 		t.Fatal("mutating reverse snapshot affected caller storage")
 	}
 }
+
+
+// TestNewClonesNestedPayloadsInNewlyMergedAnySliceTail ensures the tail-only
+// region merge still discovers and detaches mutable values reachable only
+// through the newly uncovered part of an overlapping []any view.
+func TestNewClonesNestedPayloadsInNewlyMergedAnySliceTail(t *testing.T) {
+	for _, reverse := range []bool{false, true} {
+		name := "prefix-first"
+		if reverse {
+			name = "overlap-first"
+		}
+		t.Run(name, func(t *testing.T) {
+			backing := make([]any, 4)
+			sharedBytes := []byte("newly-covered-tail")
+			backing[0], backing[1], backing[2], backing[3] = "head", "shared", sharedBytes, "tail"
+			prefix := backing[:2:2]
+			overlap := backing[1:4:3]
+
+			input := []lexer.Token{
+				{Kind: lexer.Null, Value: prefix},
+				{Kind: lexer.Null, Value: overlap},
+				{Kind: lexer.String, Value: sharedBytes},
+			}
+			if reverse {
+				input[0], input[1] = input[1], input[0]
+			}
+			snapshot := New(input)
+
+			clonedPrefix := snapshot.tokens[0].Value.([]any)
+			clonedOverlap := snapshot.tokens[1].Value.([]any)
+			clonedBytes := snapshot.tokens[2].Value.([]byte)
+			if reverse {
+				clonedPrefix, clonedOverlap = clonedOverlap, clonedPrefix
+			}
+			if len(clonedPrefix) != 2 || cap(clonedPrefix) != 2 ||
+				len(clonedOverlap) != 3 || cap(clonedOverlap) != 3 {
+				t.Fatalf("cloned views = len/cap %d/%d and %d/%d, want 2/2 and 3/3",
+					len(clonedPrefix), cap(clonedPrefix), len(clonedOverlap), cap(clonedOverlap))
+			}
+			elementSize := reflect.TypeOf((*any)(nil)).Elem().Size()
+			if got := reflect.ValueOf(clonedOverlap).Pointer() - reflect.ValueOf(clonedPrefix).Pointer(); got != elementSize {
+				t.Fatalf("overlap view starts %d bytes after prefix, want one element (%d bytes)", got, elementSize)
+			}
+			tailBytes, ok := clonedOverlap[1].([]byte)
+			if !ok || len(tailBytes) == 0 {
+				t.Fatalf("newly covered tail payload = %#v, want non-empty []byte", clonedOverlap[1])
+			}
+			if &tailBytes[0] != &clonedBytes[0] {
+				t.Fatal("tail payload and direct token root do not share the same cloned byte storage")
+			}
+			if &tailBytes[0] == &sharedBytes[0] {
+				t.Fatal("newly covered tail payload still aliases caller-owned bytes")
+			}
+			tailBytes[0] = 'N'
+			if clonedBytes[0] != 'N' {
+				t.Fatal("mutating the tail payload did not propagate through its shared snapshot alias")
+			}
+			if sharedBytes[0] != 'n' {
+				t.Fatal("mutating the snapshot changed caller-owned bytes")
+			}
+		})
+	}
+}
+
+// TestNewClonesNestedPayloadsInNewlyMergedObjectSliceTail exercises the same
+// tail-only merge invariant for BinaryObjectSequence.Objects views.
+func TestNewClonesNestedPayloadsInNewlyMergedObjectSliceTail(t *testing.T) {
+	for _, reverse := range []bool{false, true} {
+		name := "prefix-first"
+		if reverse {
+			name = "overlap-first"
+		}
+		t.Run(name, func(t *testing.T) {
+			sharedBytes := []byte("object-tail-payload")
+			backing := []lexer.BinaryObject{
+				{Type: 1, Value: int64(10)},
+				{Type: 5, Length: uint16(len(sharedBytes)), Value: sharedBytes},
+				{Type: 1, Value: int64(30)},
+				{Type: 1, Value: int64(40)},
+			}
+			prefix := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[:2:2]}
+			overlap := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[1:4:3]}
+			input := []lexer.Token{
+				{Kind: lexer.BinaryObjectSequence, Value: prefix},
+				{Kind: lexer.BinaryObjectSequence, Value: overlap},
+				{Kind: lexer.String, Value: sharedBytes},
+			}
+			if reverse {
+				input[0], input[1] = input[1], input[0]
+			}
+			snapshot := New(input)
+
+			clonedPrefix := snapshot.tokens[0].Value.(*lexer.BinaryObjectSequence)
+			clonedOverlap := snapshot.tokens[1].Value.(*lexer.BinaryObjectSequence)
+			clonedBytes := snapshot.tokens[2].Value.([]byte)
+			if reverse {
+				clonedPrefix, clonedOverlap = clonedOverlap, clonedPrefix
+			}
+			if len(clonedPrefix.Objects) != 2 || cap(clonedPrefix.Objects) != 2 ||
+				len(clonedOverlap.Objects) != 3 || cap(clonedOverlap.Objects) != 3 {
+				t.Fatalf("cloned object views = len/cap %d/%d and %d/%d, want 2/2 and 3/3",
+					len(clonedPrefix.Objects), cap(clonedPrefix.Objects),
+					len(clonedOverlap.Objects), cap(clonedOverlap.Objects))
+			}
+			objectSize := reflect.TypeOf(lexer.BinaryObject{}).Size()
+			if got := reflect.ValueOf(clonedOverlap.Objects).Pointer() - reflect.ValueOf(clonedPrefix.Objects).Pointer(); got != objectSize {
+				t.Fatalf("overlap object view starts %d bytes after prefix, want one object (%d bytes)", got, objectSize)
+			}
+			tailBytes, ok := clonedOverlap.Objects[0].Value.([]byte)
+			if !ok || len(tailBytes) == 0 {
+				t.Fatalf("newly covered object payload = %#v, want non-empty []byte", clonedOverlap.Objects[0].Value)
+			}
+			if &tailBytes[0] != &clonedBytes[0] {
+				t.Fatal("object tail payload and direct token root do not share cloned byte storage")
+			}
+			if &tailBytes[0] == &sharedBytes[0] {
+				t.Fatal("newly covered object tail still aliases caller-owned bytes")
+			}
+			tailBytes[0] = 'O'
+			if clonedBytes[0] != 'O' {
+				t.Fatal("mutating the object tail payload did not propagate through its shared snapshot alias")
+			}
+			if sharedBytes[0] != 'o' {
+				t.Fatal("mutating the object snapshot changed caller-owned bytes")
+			}
+		})
+	}
+}
