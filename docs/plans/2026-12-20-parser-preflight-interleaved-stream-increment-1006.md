@@ -23,7 +23,7 @@ Strengthen direct contract coverage for `validateTokenStreamSourceOrder` when sy
 - [x] Add two focused interleaved synthetic/positioned stream cases to the existing Parser test table in test commit `b7be6e77c560c89470c6861aaa4588e4f287b8b5`.
 - [x] Review expectations: the ordered sequence is accepted; an overlapping positioned span after an unpositioned synthetic token still reports the second positioned token's start position.
 - [x] Update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `DEVELOPMENT_LOG.md` with exact commits and actual CI state.
-- [ ] Inspect newly triggered workflows; report tests/coverage/race/fuzz/vet only when runner evidence exists.
+- [x] Inspect Go CI #3063 (`50509516544`, pending with no jobs) and Runner Diagnostic #2677 (`50509516418`, queued with one queued job but no logs/steps/artifacts); no runner evidence is available.
 
 ## Guardrails
 
