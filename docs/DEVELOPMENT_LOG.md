@@ -7910,3 +7910,9 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Confirmed no jobs/artifacts exist for current-main Go CI; did not report unexecuted tests as passing.
 - Further parser/lexer code edits are deferred until CI evidence identifies a concrete gap or failure.
 
+
+## Increment 1171 — Current-main runner evidence checkpoint
+- Archived the plan at `docs/plans/2026-12-20-current-main-runner-evidence-increment-1171.md`.
+- Rechecked main HEAD, workflow lookup, combined status, and Go CI run `50544920179`; no current-main workflow run/checks were returned and the known Go CI run has zero jobs.
+- Re-read Parser source/test and confirmed the nil-receiver regression is present. Tests remain grouped in `parser/parser_test.go` and `lexer/lexer_test.go`.
+- No source changes were made because no reproducible defect or coverage profile is available. Tests, race, fuzz, vet, and 100.0% Lexer/Parser coverage remain unverified.
