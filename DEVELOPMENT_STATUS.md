@@ -1895,3 +1895,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] gofmt, focused tests, `go test ./parser`, `go test ./...`, race, vet, and snapshot benchmarks not executed; no pass is claimed.
 - [ ] CI result for the test commit remains to be reviewed independently.
 - Test commit: `b3d4fae3de912ca2059bd4e831501b87d5d0e8f9`.
+
+- Increment 748 CI follow-up: Go CI #2570 and Runner Diagnostic #2184 failed for test commit `b3d4fae`; jobs exposed no steps or logs (`steps=null`, `logs_url=null`). Root cause is unknown. Runtime Go validation remains unexecuted.
