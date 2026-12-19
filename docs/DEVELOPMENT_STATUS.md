@@ -7923,3 +7923,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Repair nested BOS and mixed-composite token source positions.
 - [ ] Repair ordinary-token/BOS interleaving coordinates.
 - [ ] VM suite failures and Race failure remain separate follow-up work.
+
+
+## 2026-12-19 — Increment 960 implementation
+
+- [x] Corrected direct `binaryObjectNode` negative-offset expectations versus Parse-level BOS preflight's combined `binary array reference is outside sequence` diagnostic.
+- [x] Fixed nested Array/Procedure closer ordering and Dictionary opener overlap in BOS rollback fuzz fixtures.
+- [x] Fixed mixed-composite closer ordering and ordinary-token/BOS interleaving coordinates.
+- [x] Code commit: `f21ce23`.
+- [ ] Fresh CI for `f21ce23` not yet observed.
+- No production code changed; all changes remain in `parser/parser_test.go`.
