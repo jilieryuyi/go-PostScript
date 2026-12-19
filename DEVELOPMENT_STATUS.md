@@ -4843,3 +4843,12 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - Runner Diagnostic run `50531673326`（#2830）：queued；validation job `155919352227` 尚无 steps/logs。
 - 拉取 queued job 日志返回 `BlobNotFound`，当前没有可用于定位源码或测试错误的日志；不将其误判为代码失败。
 - [ ] 等待 Runner 实际执行；focused/full tests、race、fuzz、coverage、vet 尚无通过证据。
+
+## Increment 1110 — 共享循环 BOS Token Resolver miss-hit-panic 回滚
+- **状态：回归测试已提交；CI 执行验证待完成**
+- [x] 先归档增量计划：`docs/plans/2026-12-20-parser-shared-cyclic-bos-miss-hit-panic-increment-1110.md`。
+- [x] 在现有 `parser/parser_test.go` 增加 `TestParserSharedCyclicBOSTokensResolverMissHitPanicRollsBackProgram`。
+- [x] 三个 Token 根复用同一个 cyclic `BinaryObjectSequenceData` 指针，Resolver 对同一索引依次 miss、hit、panic。
+- [x] 断言原始 panic、nil Program、调用顺序、失败 Token 游标 2、depth 清理及错误缓存 identity。
+- [x] 无生产代码修改、无新增测试文件；测试提交 `eacc66f95f44665cabcc333c9436d6493f40e8f1`。
+- [ ] 获取实际 CI 执行日志；当前不宣称测试通过。
