@@ -8311,3 +8311,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Corrected shared dual-cycle root retry depth to 7.
 - [ ] Fresh Go CI and Runner Diagnostic on latest code pending.
 - Plan: `docs/plans/2026-12-19-parser-diagnostics-preflight-contract-increment-980.md`.
+
+
+### Increment 981 — BOS preflight audit progress
+
+- [x] Reviewed `Parser.parse`: preflight traverses only declared roots and reachable records, uses one shared node budget, and withholds the system-name resolver until structural validation completes.
+- [x] Confirmed reachable malformed later roots are rejected before resolver side effects by the existing consolidated regression.
+- [x] Added an unreachable unsupported object Type 99 tail case to the existing table-driven test in `parser/parser_test.go`.
+- [x] Kept Parser tests in the existing module test file; no new test file.
+- [ ] Source-span audit and test validation remain pending.
+- [ ] Current test commit `842cb79e812e9bd0f219d497c8a9ed0af2001e72`: push workflow query returned no run and combined status returned no checks at inspection time. Do not claim tests passed.
