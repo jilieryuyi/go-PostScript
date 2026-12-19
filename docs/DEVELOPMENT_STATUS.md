@@ -6958,3 +6958,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 
 - CI outcome for implementation commit `ea6f21c778753c61ff98eea0bb5394bb65bf9e2e`: Go CI failed (run `50458613708`); Runner Diagnostic failed (run `50458613793`). Both job responses omitted step details/logs, so root cause is not established. Development continues independently.
+
+
+## 2026-12-19 — Increment 770: Procedure BOS failure rollback fuzzing
+
+- [x] Added `FuzzParserNestedProcedureBOSErrorRollback` in the existing `parser/parser_test.go`.
+- [x] Generated one to four nested ordinary Procedures containing a BOS object table with multiple zero-length Type 9 references and one malformed reference.
+- [x] Varied failing BOS record index, negative/beyond-end offset, and optional valid scalar prefixes.
+- [x] Verified nil partial Program, exact BOS diagnostic position, cursor rollback to the outermost Procedure opener, depth restoration, and cached error identity.
+- [x] No production code changes and no new test file.
+- [ ] Local gofmt, focused fuzz, package/full tests, race, and vet not executed; no pass claimed.
+- [ ] CI for commit `62617c074430633667655cfeea389e3b9815a29e` pending.
+- Plan: `docs/plans/2026-12-19-parser-procedure-bos-failure-rollback-increment-770.md`.
