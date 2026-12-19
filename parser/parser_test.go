@@ -32854,3 +32854,97 @@ func TestParseEmptyProcedureTriviaPreservesDelimiterAndRootBoundaries(t *testing
 		})
 	}
 }
+
+
+func TestParseMixedEmptyCompositeSourceSpansAcrossNesting(t *testing.T) {
+	source := "5 [ {} << >> ] { [] << >> } 9"
+	tokens, err := lexer.New([]byte(source)).All()
+	if err != nil {
+		t.Fatalf("lexer.All() error = %v", err)
+	}
+
+	program, err := New(tokens).Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	if program == nil || len(program.Nodes) != 4 {
+		t.Fatalf("top-level nodes = %#v, want integer/array/procedure/integer", program)
+	}
+	if program.Nodes[0].Token.Kind != lexer.Integer || program.Nodes[0].Token.Value != int64(5) {
+		t.Errorf("first root = %#v, want integer 5", program.Nodes[0])
+	}
+	if program.Nodes[3].Token.Kind != lexer.Integer || program.Nodes[3].Token.Value != int64(9) {
+		t.Errorf("last root = %#v, want integer 9", program.Nodes[3])
+	}
+
+	array := program.Nodes[1]
+	if array.Kind != ArrayNode || array.Executable || len(array.Children) != 2 {
+		t.Fatalf("second root = %#v, want literal array with Procedure and Dictionary children", array)
+	}
+	if array.Children[0].Kind != ProcedureNode || !array.Children[0].Executable || len(array.Children[0].Children) != 0 {
+		t.Errorf("array child 0 = %#v, want empty executable ProcedureNode", array.Children[0])
+	}
+	if array.Children[1].Kind != DictionaryNode || array.Children[1].Executable || len(array.Children[1].Children) != 0 {
+		t.Errorf("array child 1 = %#v, want empty literal DictionaryNode", array.Children[1])
+	}
+
+	procedure := program.Nodes[2]
+	if procedure.Kind != ProcedureNode || !procedure.Executable || len(procedure.Children) != 2 {
+		t.Fatalf("third root = %#v, want executable Procedure with Array and Dictionary children", procedure)
+	}
+	if procedure.Children[0].Kind != ArrayNode || procedure.Children[0].Executable || len(procedure.Children[0].Children) != 0 {
+		t.Errorf("procedure child 0 = %#v, want empty literal ArrayNode", procedure.Children[0])
+	}
+	if procedure.Children[1].Kind != DictionaryNode || procedure.Children[1].Executable || len(procedure.Children[1].Children) != 0 {
+		t.Errorf("procedure child 1 = %#v, want empty literal DictionaryNode", procedure.Children[1])
+	}
+
+	var compositeNodes []Node
+	var collect func(Node)
+	collect = func(node Node) {
+		if node.Kind == ArrayNode || node.Kind == ProcedureNode || node.Kind == DictionaryNode {
+			compositeNodes = append(compositeNodes, node)
+		}
+		for _, child := range node.Children {
+			collect(child)
+		}
+	}
+	for _, node := range program.Nodes {
+		collect(node)
+	}
+
+	var openingTokens []lexer.Token
+	for _, tok := range tokens {
+		switch tok.Kind {
+		case lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart:
+			openingTokens = append(openingTokens, tok)
+		}
+	}
+	if len(compositeNodes) != len(openingTokens) {
+		t.Fatalf("composite AST nodes = %d, opening delimiter tokens = %d", len(compositeNodes), len(openingTokens))
+	}
+	for i, node := range compositeNodes {
+		if node.Token != openingTokens[i] {
+			t.Errorf("composite node %d token = %+v, want opening token %+v", i, node.Token, openingTokens[i])
+		}
+		if node.Token.Start.Offset < 0 || node.Token.End.Offset <= node.Token.Start.Offset {
+			t.Errorf("composite node %d has invalid opening span %+v..%+v", i, node.Token.Start, node.Token.End)
+		}
+		if node.Token.End.Offset-node.Token.Start.Offset != len(node.Token.Text) {
+			t.Errorf("composite node %d span width = %d, token text width = %d", i,
+				node.Token.End.Offset-node.Token.Start.Offset, len(node.Token.Text))
+		}
+		if node.Token.End.Offset > len(source) || source[node.Token.Start.Offset:node.Token.End.Offset] != node.Token.Text {
+			t.Errorf("composite node %d source slice does not match token text %q at %+v..%+v",
+				i, node.Token.Text, node.Token.Start, node.Token.End)
+		}
+	}
+
+	p := New(tokens)
+	if _, err := p.Parse(); err != nil {
+		t.Fatalf("second Parse() error = %v", err)
+	}
+	if p.pos != len(tokens) || p.depth != 0 {
+		t.Errorf("parser state after complete stream = cursor %d depth %d, want %d/0", p.pos, p.depth, len(tokens))
+	}
+}
