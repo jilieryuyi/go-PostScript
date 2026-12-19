@@ -64,3 +64,20 @@ Parser fixtures reach the behavior under test with valid source spans; deliberat
 
 - [ ] Runner Diagnostic #2587 and subsequent current-HEAD runs remain queued. The latest full-suite result, coverage, race, fuzz, and formatting checks are pending.
 - Previous #2570 result (421 top-level failures, despite 100% Lexer/Parser statement coverage) is baseline evidence only and predates the fixes in this increment.
+
+
+## Source-level BOS and error-boundary follow-up
+
+- `46d2fdba`: corrected the finite IEEE-754 test to inspect the atom beneath the BOS wrapper. Fixed-point matrix now starts at scale 1 because BOS Type 2 scale 0 denotes IEEE-754 binary32, not fixed-point integer.
+- `a74a7bcc`: interleaved multiple-BOS source test now expects one wrapper node per BOS token, with the scalar value beneath it.
+- `6d7237c6`: corrected inline UTF-8, out-of-order string offsets, shared inline payload, and nested-array source tests to traverse the BOS wrapper.
+- `cce8ae48`: byte-order equivalence compares semantic AST data while excluding the raw BOS envelope bytes, which necessarily differ across encodings.
+- `3227cc35`: source failure-atomicity uses an unmatched closing delimiter; `@` is a valid PostScript name and never produced an Illegal token.
+- `85451448` and `59dc3373`: malformed BOS bytes are asserted as lexer errors at the source boundary. Parser rollback/cache tests now use explicit synthetic token streams to exercise parser-side invalid-object errors after earlier roots.
+- `80e13247`: deep nested and top-level BOS failure/cache tests use well-formed token spans and manually constructed malformed object payloads, keeping lexical and parser error responsibilities separate.
+
+## Current CI evidence
+
+- Go CI #2986 on `80e132474cd23502ffae898cb12ef5c493ea7f3f`: Go formatting passed; full `go test` step failed; 100% Lexer/Parser coverage gate failed. Coverage reports uploaded. Race step was still running at last check.
+- Runner Diagnostic #2600 for the same SHA is queued. Job log retrieval currently returns a transient BlobNotFound/404, so exact failure names remain pending.
+- [ ] Triage current-HEAD test failures once Runner Diagnostic #2600 or Go CI logs become available.
