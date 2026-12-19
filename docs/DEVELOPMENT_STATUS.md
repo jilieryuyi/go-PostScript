@@ -6487,3 +6487,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] CI Go run `50437782831` and Runner Diagnostic run `50437782802` failed. Go job `steps=[]`; root cause remains unknown. CI failure does not block next increment.
 - Plan: `docs/plans/2026-12-19-bos-shared-character-data-ranges-increment-625.md`.
 - Test commit: `73b8c3a83ed08d2534a731145e273ced010cc2d2`.
+
+## Increment 626 — BOS extended-header encoding parity
+- [x] Added tests to the existing `lexer/lexer_test.go`; no additional test file.
+- [x] Valid extended eight-byte BOS headers tested across big/little endian and native-real variants.
+- [x] Verified extended 16-bit top-level count, 32-bit total size, integer payload, and subsequent ordinary-token alignment.
+- [x] Verified zero extended count and undersized extended total length are rejected.
+- [ ] Local `gofmt`, `go test ./lexer`, and `go test ./...` were not executed; no passing result is claimed.
+- [x] CI lookup for test commit `69dc1344cbe5981213e357916bcc040ad9e1c509` returned no workflow runs; no pass is claimed and this does not block the next increment.
+- Plan: `docs/plans/2026-12-19-bos-extended-header-parity-increment-626.md`.
+- Test commit: `69dc1344cbe5981213e357916bcc040ad9e1c509`.
