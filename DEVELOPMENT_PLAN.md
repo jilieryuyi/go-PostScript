@@ -5747,3 +5747,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Archived findings; no reproducible boundary defect found, so no speculative source change.
 - [ ] Run current-main tests and coverage when a hosted runner is available.
 - Status: static audit complete; runtime validation remains unavailable.
+
+
+### 2026-12-20 — Increment 1227: CI queue and main-head reconciliation
+- [x] Archive `docs/plans/2026-12-20-ci-queue-and-main-head-reconciliation-increment-1227.md`.
+- [x] Refresh current `main` HEAD: `800a3fe35bc724ac02da9bf3fe85f2a3eed78563`.
+- [x] Inspect latest visible Go CI #3326 (run `50555155724`): source SHA `a4516838dff463e1bc3b00c1c4806b2e35cf6c06`; its only job `155992811266` remains queued with zero steps and no runner allocation.
+- [x] Confirm CI gates: gofmt, full tests, 100.0% Lexer/Parser statement coverage, race, three fuzz targets, and vet.
+- [x] Confirm tests remain grouped by module; no new test files.
+- [ ] Obtain a CI run against current main HEAD and verify all validation gates.
+- [ ] Fix reproducible failures and measured coverage gaps; retain strict tests and coverage requirements.
+- Status: queue/source snapshot reconciled; current-main runtime validation remains unverified.
