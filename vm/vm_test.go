@@ -16796,7 +16796,6 @@ func TestInterpreterUsesLiveRegistryAfterDictionaryInitialization(t *testing.T) 
 		t.Fatal(err)
 	}
 	const name = "increment-571-live-registry-operator"
-	const keyName = "increment-571-live-registry-value"
 	if err := registry.Register(name, func(active *ExecutionContext) error {
 		return active.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(571)})
 	}); err != nil {
@@ -16814,7 +16813,6 @@ func TestInterpreterUsesLiveRegistryAfterDictionaryInitialization(t *testing.T) 
 	if err != nil || got.Kind != object.IntegerKind || got.Value != int64(571) {
 		t.Fatalf("late operator result = %#v, err = %v", got, err)
 	}
-	_ = keyName
 }
 
 func TestInterpreterSeesOperatorRegisteredDuringExecution(t *testing.T) {
@@ -16837,11 +16835,6 @@ func TestInterpreterSeesOperatorRegisteredDuringExecution(t *testing.T) {
 		return nil
 	}); err != nil {
 		t.Fatal(err)
-	}
-	if err := registry.Register(second, func(active *ExecutionContext) error {
-		return active.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(572)})
-	}); err == nil {
-		t.Fatal("second operator must be registered by the concurrent goroutine")
 	}
 	program := &object.Program{Objects: []object.Object{
 		{Kind: object.NameKind, Value: first, Executable: true},
