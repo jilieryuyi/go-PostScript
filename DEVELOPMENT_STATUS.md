@@ -3305,3 +3305,15 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 
 
 - Increment 909 CI observation: Go CI run `50481593397` and Runner Diagnostic run `50481593339` both failed; their jobs expose `steps=null` with no test output. This does not establish a code-level failure. Local Go validation remains unavailable; development continues.
+
+
+## 2026-12-19 — Increment 910: orphan BOS array-reference guards
+- [x] Archived plan before implementation: `docs/plans/2026-12-19-parser-bos-orphan-array-reference-guards-increment-910.md`.
+- [x] Expanded grouped table-driven tests for unreachable array records with wrong payload type, declared-length mismatch, negative offset, and out-of-range reference.
+- [x] Every malformed case verifies Resolver is not called and parser cursor/depth remain unchanged.
+- [x] Existing tests already cover valid shared/overlapping array ranges and cyclic references; this increment preserves those semantics without adding a duplicate test file.
+- [x] Tests remain grouped in `parser/parser_test.go`; no new test file.
+- [ ] `gofmt`, `go test ./parser`, `go test ./...`, and race tests not executed; no local Go runtime is exposed through the GitHub editing connection.
+- [ ] CI outcome pending; no test-pass claim.
+- Status: regression source committed; runtime validation pending. No production behavior change was needed.
+- Commit: `377e486` (orphan array-reference regressions).
