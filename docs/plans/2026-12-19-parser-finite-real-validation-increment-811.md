@@ -2,16 +2,16 @@
 
 - Date: 2026-12-19
 - Branch: main
-- Status: Planned
+- Status: Implemented; runtime validation pending
 - Module: parser
 - Finding: parser payload validation currently checks that Real values have Go type float64, but does not reject NaN or ±Inf. The same gap exists for binary object type 2 and homogeneous-number-array float elements. These values are not valid PostScript real numbers, and caller-supplied token streams can bypass the lexer.
 - Scope: enforce finite real values consistently at all three parser entry paths while preserving valid finite values, including zero and subnormal values.
 - Test placement: extend existing `parser/parser_test.go`; no new test file.
 - Acceptance criteria:
-  - [ ] Reject NaN, +Inf, and -Inf in ASCII Real tokens with a positioned SyntaxError.
-  - [ ] Reject NaN, +Inf, and -Inf in BOS binary real object payloads.
-  - [ ] Reject NaN, +Inf, and -Inf in homogeneous number arrays.
-  - [ ] Preserve valid finite float64 values.
-  - [ ] Update development plan/status and parser coverage records.
-  - [ ] Runtime validation is reported honestly; do not claim tests passed unless executed.
-  - [ ] Check CI; CI failures do not block development.
+  - [x] Reject NaN, +Inf, and -Inf in ASCII Real tokens with a positioned SyntaxError.
+  - [x] Reject NaN, +Inf, and -Inf in BOS binary real object payloads.
+  - [x] Reject NaN, +Inf, and -Inf in homogeneous number arrays.
+  - [x] Preserve zero, maximum finite, and positive/negative smallest-subnormal float64 values across ASCII, BOS, and homogeneous-array paths.
+  - [x] Updated development plan/status and parser coverage records.
+  - [ ] gofmt, focused parser tests, full tests, race, vet, and coverage not executed in this GitHub-only session; no pass claimed.
+  - [ ] CI check pending; CI failures do not block development.
