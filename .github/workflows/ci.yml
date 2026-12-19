@@ -135,15 +135,30 @@ jobs:
 
       - name: Fuzz lexer grammar
         if: always() && steps.checkout_source.outcome == 'success' && steps.setup_go.outcome == 'success'
-        run: go test ./lexer -run=^$ -fuzz=FuzzLexerNeverPanics -fuzztime=5s
+        run: |
+          set +e
+          go test ./lexer -run=^$ -fuzz=FuzzLexerNeverPanics -fuzztime=5s 2>&1 | tee lexer-fuzz.log
+          fuzz_status=${PIPESTATUS[0]}
+          echo "lexer fuzz exit code: ${fuzz_status}"
+          exit "${fuzz_status}"
 
       - name: Fuzz parser source grammar
         if: always() && steps.checkout_source.outcome == 'success' && steps.setup_go.outcome == 'success'
-        run: go test ./parser -run=^$ -fuzz=FuzzParserNeverPanics -fuzztime=5s
+        run: |
+          set +e
+          go test ./parser -run=^$ -fuzz=FuzzParserNeverPanics -fuzztime=5s 2>&1 | tee parser-fuzz.log
+          fuzz_status=${PIPESTATUS[0]}
+          echo "parser source fuzz exit code: ${fuzz_status}"
+          exit "${fuzz_status}"
 
       - name: Fuzz parser arbitrary token streams
         if: always() && steps.checkout_source.outcome == 'success' && steps.setup_go.outcome == 'success'
-        run: go test ./parser -run=^$ -fuzz=FuzzParserArbitraryTokenStreams -fuzztime=5s
+        run: |
+          set +e
+          go test ./parser -run=^$ -fuzz=FuzzParserArbitraryTokenStreams -fuzztime=5s 2>&1 | tee parser-token-fuzz.log
+          fuzz_status=${PIPESTATUS[0]}
+          echo "parser token fuzz exit code: ${fuzz_status}"
+          exit "${fuzz_status}"
 
       - name: Upload test and race diagnostics
         if: always()
@@ -154,9 +169,18 @@ jobs:
             go-test.log
             parser-coverage.log
             race-test.log
+            lexer-fuzz.log
+            parser-fuzz.log
+            parser-token-fuzz.log
+            vet.log
           if-no-files-found: warn
 
       - name: Run go vet
         if: always() && steps.checkout_source.outcome == 'success' && steps.setup_go.outcome == 'success'
-        run: go vet ./...
+        run: |
+          set +e
+          go vet ./... 2>&1 | tee vet.log
+          vet_status=${PIPESTATUS[0]}
+          echo "go vet exit code: ${vet_status}"
+          exit "${vet_status}"
 
