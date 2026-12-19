@@ -4729,4 +4729,4 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Run gofmt, go test ./object, go test ./vm, and go test ./...; not executed in this environment.
 - [x] Check CI; all related Go CI and Runner Diagnostic runs failed with empty job steps and BlobNotFound logs. Root cause unknown; does not block further work.
 - Plan: docs/plans/2026-12-19-object-readonly-execution-permission-increment-525.md.
-- Commits: 6221a8bb44f180f26a22d2a85f688e0a91e8f61d, cfe50d7666135a7f10520d879840c0ef56412b63, e7c2f43176c24db11d083fe13f829da7186c6825, 81fadf5bd990b2423eb1a71ee126f3c323ad8206.
+- Commits: 6221a8bb44f180f26a22d2a85f688e0a91e8f61d, cfe50d7666135a7f10520d879840c0ef56412b63, e7c2f43176c24db11d083fe13f829da7186c6825, 81fadf5bd990b2423eb1a71ee126f3c323ad8206, afea3ef083be31cc600397158e27efbc544faf93.
