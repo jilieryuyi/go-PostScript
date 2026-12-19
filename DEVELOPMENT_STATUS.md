@@ -706,6 +706,6 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Verified exactly two first-iteration values remain; no later iteration side effects occur.
 - [x] Verified execution stack and backing references are cleared, caller execution stack identity/sentinel are restored, and the interpreter's exhausted-budget reuse is clean.
 - [ ] Local `gofmt`, `go test ./vm`, and `go test ./...` have not been executed through this GitHub connection; no test pass is claimed.
-- [ ] CI status pending verification.
+- [x] CI checked for test commit `66002e8ef2b94885140c1761ca8eedcc6878accf`: Go CI run `50432814014` failed; Runner Diagnostic run `50432813917` also failed. Both jobs expose `steps=null`/`logs_url=null`, and fetching the Go job log returned BlobNotFound, so the root cause is unavailable. No combined status checks were reported. CI failure is recorded and does not block the next increment.
 - Plan archive: `docs/plans/2026-12-19-vm-repeat-marker-budget-exhaustion-increment-595.md`.
 - Test commit: `66002e8ef2b94885140c1761ca8eedcc6878accf`.
