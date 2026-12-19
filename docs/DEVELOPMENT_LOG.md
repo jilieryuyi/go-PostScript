@@ -7850,3 +7850,9 @@ Archived the plan before implementation. Added grouped tests to the existing `pa
 ## Increment 1015 — Same-offset coordinate consistency at EOF
 
 Archived the plan before implementation. Added grouped Parser tests in `parser/parser_test.go` proving that EOF cannot advance or move backward in line/column coordinates while retaining the preceding token's byte offset. A positive control confirms that EOF at the exact preceding end position remains valid. No production change was needed: the existing coordinate-order and offset/column-delta checks reject inconsistent positions. Test commit: `08e923c32ac9de90e35eda74233955f0f6e38c97`. Runtime validation remains pending; no test pass is claimed. No workflow run or combined-status entry was returned for the test commit; Runner Diagnostic #2683 (`50510647179`) remains queued without logs or steps.
+
+
+
+## Increment 1016 — Mixed-newline Parser integration
+
+Archived the plan before implementation. Added a Lexer-to-Parser integration regression in `parser/parser_test.go` using repeated LF, lone CR, and CRLF sequences. The test asserts exact Lexer token offsets and one-based coordinates, Parser acceptance, AST token/span preservation, and the stable EOF boundary. Added negative cases for within-token and inter-token line-coordinate jumps whose line delta exceeds the available byte-offset delta. No production correction was necessary because the existing validation rejects these impossible transitions. Test commit: `76b8aa8a02a4dfd49ecaa78c60b0d46a87abbcae`. Runtime validation remains pending; no test pass is claimed. No workflow run or combined-status entry was returned for the test commit.
