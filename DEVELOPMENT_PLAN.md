@@ -1923,3 +1923,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Review CI independently; runner failures do not block the next increment.
 - Commits: c4bac57 (fuzz target), 1e25a6a (exact boundary assertions).
 - CI follow-up: Go CI #2559 (commit c4bac57) and #2560 (commit 1e25a6a), plus Runner Diagnostic #2173/#2174, completed as failures. Jobs exposed empty step lists and no log URLs; failure cause is unknown. These failures do not block the next increment.
+
+
+### 2026-12-19 — Increment 739: reverse-order snapshot region lookup benchmark
+- [x] Audit existing snapshot benchmarks and confirm the many-disjoint-slice case visits region pointers in allocation order.
+- [x] Add reverse-order-disjoint-byte-slices-512 to BenchmarkNewTokenSnapshot.
+- [x] Keep all benchmark setup outside the timed loop and report allocations.
+- [x] Reuse parser/parser_test.go; no new test file and no production change.
+- [ ] Run gofmt, benchmark compilation, -benchmem, focused Parser tests, full tests, race, vet, and coverage; execution remains pending.
+- [ ] Review CI independently; runner failures do not block subsequent development.
+- Commit: b0e9403.
