@@ -338,5 +338,7 @@
 ## 2026-12-20 — Increment 1099: Resolver panic(nil) containment
 - Archived the incremental plan before implementation: `docs/plans/2026-12-20-parser-resolver-panic-nil-increment-1099.md`.
 - Source review confirmed the module targets Go 1.22 and existing tests cover ordinary panic values but not explicit `panic(nil)`.
-- Planned a single grouped regression in the existing `parser/parser_test.go` for ASCII and BOS Resolver paths; no production change or new test file is intended.
+- Added `TestParserResolverPanicNilIsCached` in the existing `parser/parser_test.go`, covering both ASCII EncodedName and BOS encoded-name Resolver callbacks.
+- The test asserts nil Program, non-nil `ResolverPanicError.Value`, cached error identity, one callback, and restored cursor/depth. No production code or new test file.
+- Test commit: `96c45aaecdc66deb21335b7f0c043e1944923fea`.
 - Validation remains pending: the latest Go CI run had no jobs and Runner Diagnostic had not started.
