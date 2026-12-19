@@ -34822,7 +34822,7 @@ func TestParseCompositeFailureAllowsSourceBasedRecoveryAfterFormFeed(t *testing.
 			t.Errorf("token %d kind = %s, want %s", i, tokens[i].Kind, kind)
 		}
 	}
-	if strings.Count(source, "\\f") != 1 {
+	if strings.Count(source, "\f") != 1 {
 		t.Fatalf("fixture must contain one Go Form Feed escape")
 	}
 	ffOffset := strings.Index(source, "% comment") + len("% comment")
