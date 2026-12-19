@@ -36138,7 +36138,7 @@ func TestParseBOSSourceSpanMismatchPreventsResolverSideEffects(t *testing.T) {
 	position := lexer.Position{Offset: 20, Line: 3, Column: 5}
 	sequence := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
-		TotalSize:     5,
+		TotalSize:     12,
 		Objects: []lexer.BinaryObject{{
 			Type: 3, Length: ^uint16(0), Executable: true,
 			Value: lexer.EncodedSystemName{Index: 1054},
@@ -36160,7 +36160,7 @@ func TestParseBOSSourceSpanMismatchPreventsResolverSideEffects(t *testing.T) {
 	if program != nil || !ok {
 		t.Fatalf("Parse() = (%#v, %T %v), want nil Program and *SyntaxError", program, err, err)
 	}
-	if !strings.Contains(syntaxErr.Message, "source span does not match declared total size 5") {
+	if !strings.Contains(syntaxErr.Message, "source span does not match declared total size 12") {
 		t.Fatalf("SyntaxError message = %q, want declared-size/source-span mismatch", syntaxErr.Message)
 	}
 	if syntaxErr.Position != position {
