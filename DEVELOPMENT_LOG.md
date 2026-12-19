@@ -646,3 +646,11 @@
 ## 2026-12-20 — Increment 1125 verification follow-up
 - Checked the new Go CI run `50534810269`: pending, no jobs yet. Runner Diagnostic run `50534810200`: queued, with no logs or steps available.
 - Tried to clone the public repository for local gofmt and Go test execution; the execution environment could not resolve `github.com`. No tests are claimed as passing.
+
+
+## 2026-12-20 — Increment 1126: Negative BOS array-reference validation precedence
+- Archived the plan before implementation at `docs/plans/2026-12-20-parser-negative-bos-range-precedence-increment-1126.md`.
+- Extended the existing negative-range precedence test with negative offset and negative length cases paired with conflicting non-zero BOS length metadata.
+- The shared assertions verify the negative-range diagnostic wins, the source position remains stable, and traversal path marks are not mutated.
+- No new test file and no production changes; test commit `b6cfa762662f1de9ee6b06f6d9c00c1daadaaed9`.
+- gofmt and Go test execution remain unverified; CI follow-up pending.
