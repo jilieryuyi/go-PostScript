@@ -9,5 +9,5 @@
 - [x] Verified callback panics are recovered and later operator execution remains possible.
 - [x] Kept all tests grouped in vm/vm_test.go.
 - [ ] Local gofmt, go test ./vm, go test ./..., and go test -race ./vm not executed through this GitHub connection; no pass claimed.
-- [ ] CI outcome pending.
+- [x] CI outcome: Go CI run `50429624829` and Runner Diagnostic run `50429624775` failed; both job records expose `steps=null` and `logs_url=null`, so no Go test output or actionable root cause is available. Local tests remain unexecuted; no pass is claimed.
 - Implementation commit: `1098c73305e65bc867c03fcb852b1b5d4ac7707b`.
