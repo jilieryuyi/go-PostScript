@@ -3929,3 +3929,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, focused/full tests, race, and vet when a Go runner is available.
 - [ ] Inspect CI jobs/logs and record actual status.
 - Plan archive commit: `e65bd6d02ada89cf17ee6587a8f3b55d3fa01c6e`.
+
+
+### 2026-12-20 — Increment 1041: empty Resolver results and name-attribute consistency
+- [x] Inspect ordinary encoded-name and BOS resolver paths plus existing miss/attribute tests.
+- [x] Archive `docs/plans/2026-12-20-parser-empty-resolver-name-attributes-increment-1041.md` before implementation.
+- [ ] Add grouped `("", true)` Resolver-hit regressions for ordinary executable/literal names and BOS Type 3 executable/literal plus Type 6 immediately-evaluated names in existing `parser/parser_test.go`.
+- [ ] Assert token kind, text, value, and AST executable attribute for each representation.
+- [ ] Run gofmt, focused/full tests, race, and vet when a Go runner is available.
+- [ ] Inspect CI jobs/logs and record actual status.
+- Plan archive commit: `65ffaa646b4aa293258bf0321a6dfd29995f83e0`.
