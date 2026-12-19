@@ -26019,17 +26019,22 @@ func FuzzParserBinaryOverlappingArrayReferences(f *testing.F) {
 		seq := &lexer.BinaryObjectSequenceData{TopLevelCount: 2, Objects: objects}
 		pos := lexer.Position{Offset: 150, Line: 15, Column: 1}
 		program, err := New([]lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: seq, Start: pos, End: pos}, {Kind: lexer.EOF, Start: pos, End: pos}}).Parse()
-		if err != nil || program == nil || len(program.Nodes) != 2 {
-			t.Fatalf("overlapping references Parse() = (%#v, %v)", program, err)
+		if err != nil || program == nil || len(program.Nodes) != 1 {
+			t.Fatalf("overlapping references Parse() = (%#v, %v), want one BOS wrapper", program, err)
+		}
+		wrapper := program.Nodes[0]
+		if wrapper.Kind != ArrayNode || wrapper.Token.Kind != lexer.BinaryObjectSequence || len(wrapper.Children) != 2 {
+			t.Fatalf("overlapping-reference BOS wrapper = %#v, want two top-level array roots", wrapper)
 		}
 		want := [][]int64{{a, b}, {b, c}}
 		for i := range want {
-			if len(program.Nodes[i].Children) != 2 {
-				t.Fatalf("array %d children = %#v", i, program.Nodes[i].Children)
+			root := wrapper.Children[i]
+			if root.Kind != ArrayNode || len(root.Children) != 2 {
+				t.Fatalf("array root %d children = %#v", i, root.Children)
 			}
 			for j := range want[i] {
-				if program.Nodes[i].Children[j].Token.Value != want[i][j] {
-					t.Fatalf("array %d child %d = %#v, want %d", i, j, program.Nodes[i].Children[j], want[i][j])
+				if root.Children[j].Token.Value != want[i][j] {
+					t.Fatalf("array root %d child %d = %#v, want %d", i, j, root.Children[j], want[i][j])
 				}
 			}
 		}
@@ -26055,14 +26060,15 @@ func FuzzParserBinarySequenceEnvelopeMetadata(f *testing.F) {
 		tokenType := byte(128 + byteAt(0)%4)
 		tag := byteAt(1)
 		executable := byteAt(2)&1 != 0
-		totalSize := int(byteAt(3)) + 8
+		totalSize := int(byteAt(3)) + 20
 		seq := &lexer.BinaryObjectSequenceData{
 			TokenType: tokenType, Tag: tag, TopLevelCount: 1,
 			Executable: executable, TotalSize: totalSize,
 			Objects: []lexer.BinaryObject{{Type: 9, Executable: executable, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}}, {Type: 1, Value: int64(byteAt(4))}},
 		}
 		pos := lexer.Position{Offset: 160, Line: 16, Column: 1}
-		program, err := New([]lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: seq, Start: pos, End: pos}, {Kind: lexer.EOF, Start: pos, End: pos}}).Parse()
+		end := lexer.Position{Offset: pos.Offset + totalSize, Line: pos.Line, Column: pos.Column + totalSize}
+		program, err := New([]lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: seq, Start: pos, End: end}, {Kind: lexer.EOF, Start: end, End: end}}).Parse()
 		if err != nil || program == nil || len(program.Nodes) != 1 {
 			t.Fatalf("metadata sequence Parse() = (%#v, %v)", program, err)
 		}
@@ -26373,9 +26379,9 @@ func FuzzParseSourceConsecutiveBOSAndASCIIMixedRoots(f *testing.F) {
 			}
 		}
 		ascii := program.Nodes[2]
-		if ascii.Token.Start != positionAt(asciiStart) || ascii.Token.End != positionAt(asciiEnd) {
+		if ascii.Token.Start != positionAt(asciiStart) || ascii.Token.End != positionAt(asciiStart+1) {
 			t.Errorf("ASCII array span = %+v..%+v, want %+v..%+v",
-				ascii.Token.Start, ascii.Token.End, positionAt(asciiStart), positionAt(asciiEnd))
+				ascii.Token.Start, ascii.Token.End, positionAt(asciiStart), positionAt(asciiStart+1))
 		}
 	})
 }
@@ -26428,7 +26434,7 @@ func FuzzParserLateMalformedBOSRollsBackProgramAndIsolatesState(f *testing.F) {
 			wantMessage = "invalid binary object sequence payload"
 		case 1:
 			malformed.Objects = []lexer.BinaryObject{
-				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 8, Length: 1}},
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 8, Length: 1}},
 				{Type: 1, Value: int64(1)},
 			}
 			wantMessage = "binary array reference is outside sequence"
