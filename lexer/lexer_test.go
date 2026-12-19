@@ -7706,6 +7706,86 @@ func TestLexHomogeneousNumberArrayInvalidRepresentationAndEmptyPayload(t *testin
 	})
 }
 
+func TestLexBinaryObjectSequenceSemanticErrorCursorRecovery(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"big-endian", 128, false},
+		{"little-endian", 129, true},
+		{"big-endian-native-real", 130, false},
+		{"little-endian-native-real", 131, true},
+	}
+
+	for _, encoding := range encodings {
+		for _, extended := range []bool{false, true} {
+			headerSize := 4
+			headerName := "normal"
+			if extended {
+				headerSize = 8
+				headerName = "extended"
+			}
+			t.Run(encoding.name+"/"+headerName, func(t *testing.T) {
+				// The complete header declares one object, but the payload
+				// begins with ordinary PostScript text rather than a valid
+				// object record. Semantic decoding must not consume it.
+				payload := []byte("42 xxxxx")
+				var source []byte
+				if !extended {
+					source = bosNormal(encoding.tokenType, 1, payload, encoding.little)
+				} else {
+					source = []byte{encoding.tokenType, 0, 0, 1, 0, 0, 0, 16}
+					if encoding.little {
+						binary.LittleEndian.PutUint16(source[2:4], 1)
+						binary.LittleEndian.PutUint32(source[4:8], 16)
+					} else {
+						binary.BigEndian.PutUint16(source[2:4], 1)
+						binary.BigEndian.PutUint32(source[4:8], 16)
+					}
+					source = append(source, payload...)
+				}
+
+				l := New(source)
+				_, err := l.Next()
+				lexErr, ok := err.(*LexError)
+				if !ok {
+					t.Fatalf("first Next() error = %T %v, want *LexError", err, err)
+				}
+				if !strings.Contains(lexErr.Message, "binary object sequence:") ||
+					!strings.Contains(lexErr.Message, "undefined type code") {
+					t.Fatalf("error message = %q, want BOS semantic decode failure", lexErr.Message)
+				}
+				if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+					t.Errorf("error position = %+v, want BOS token start", lexErr.Position)
+				}
+				if l.off != headerSize || l.position() != (Position{Offset: headerSize, Line: 1, Column: headerSize + 1}) {
+					t.Fatalf("cursor after semantic error = %d / %+v, want header boundary %d", l.off, l.position(), headerSize)
+				}
+
+				number, nextErr := l.Next()
+				if nextErr != nil {
+					t.Fatalf("Next() after semantic error: %v", nextErr)
+				}
+				if number.Kind != Integer || number.Value != int64(42) || number.Start.Offset != headerSize {
+					t.Fatalf("recovered number = %#v, want integer 42 at offset %d", number, headerSize)
+				}
+				name, nextErr := l.Next()
+				if nextErr != nil {
+					t.Fatalf("Next() after recovered number: %v", nextErr)
+				}
+				if name.Kind != Name || name.Value != "xxxxx" || name.Start.Offset != headerSize+3 {
+					t.Fatalf("recovered name = %#v, want name xxxxx at offset %d", name, headerSize+3)
+				}
+				eof, nextErr := l.Next()
+				if nextErr != nil || eof.Kind != EOF || eof.Start.Offset != len(source) {
+					t.Fatalf("final Next() = %#v, %v; want EOF at %d", eof, nextErr, len(source))
+				}
+			})
+		}
+	}
+}
+
 func TestLexStandaloneBinaryRealTruncatedPayloadCursor(t *testing.T) {
 	encodings := []struct {
 		name string
