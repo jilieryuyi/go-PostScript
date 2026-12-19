@@ -5030,3 +5030,15 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [ ] 执行 gofmt、`go test ./parser` 和 `go test ./...`；当前没有可用的实际执行结果，不宣称通过。
 - [ ] 检查 Go CI / Runner Diagnostic 的 job 与日志。
 - 测试提交：`2ea4b873f5ef314ad266da80f5547ff98ff24e49`。
+
+
+## Increment 1125 — Parser 复合结构与字典入口防御性校验
+- **状态：测试代码已提交；执行验证和 CI 待完成**
+- [x] 先归档增量计划：`docs/plans/2026-12-20-parser-defensive-preconditions-increment-1125.md`。
+- [x] 在现有复合结构入口测试中增加反向 source span 和 ArrayStart 非空 payload 场景。
+- [x] 在现有字典入口测试中增加反向 source span 和 DictionaryStart 非空 payload 场景。
+- [x] 复用既有断言，验证拒绝非法输入后 cursor 与 depth 均不发生变化。
+- [x] 测试仍集中在 `parser/parser_test.go`，没有新增测试文件，也没有修改生产代码。
+- [ ] 执行 gofmt、Parser 定向测试和全量 Go 测试；当前无执行证据，不标记通过。
+- [ ] 复查 Go CI / Runner Diagnostic 及日志。
+- 测试提交：`9ce533f78c00892c949827762eafa9be2295d1d5`。
