@@ -4316,3 +4316,12 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [ ] 取得新 CI 日志后检查真实失败并修复；复核 Parser 覆盖率及 ResolverPanicError nil-receiver 分支。
 - Go CI: https://github.com/jilieryuyi/go-PostScript/actions/runs/50524252988
 - Runner Diagnostic: https://github.com/jilieryuyi/go-PostScript/actions/runs/50524253107
+
+
+## Increment 1074 — Parser error nil-receiver coverage
+- **状态：回归测试已提交；执行与覆盖率验证待 CI Runner**
+- [x] 补充 `TestResolverPanicErrorNilReceiver`，验证 nil receiver 返回稳定错误文本 `parser: <nil resolver panic>`。
+- [x] 测试继续集中在既有 `parser/parser_test.go`，没有新增测试文件。
+- [x] 增量计划：`docs/plans/2026-12-20-parser-error-nil-receiver-coverage-increment-1074.md`，计划提交 `fc944f9fb0d1a3f3d4064fa9e0d04e6989358bb5`。
+- [ ] 尚未获得实际测试执行结果；不标记通过。
+- 代码提交：`667ee2e73ef29ed0e2837852df3328c666dc2a0c`。
