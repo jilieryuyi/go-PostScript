@@ -1335,3 +1335,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - Plan: `docs/plans/2026-12-19-shared-malformed-bos-leaf-fuzz-increment-677.md`.
 
 - Increment 677 CI: Go CI run 50445913726 and Runner Diagnostic run 50445913745 failed; both job records had empty steps, cause unconfirmed. Local gofmt/tests/fuzz/race/coverage remain unexecuted.
+
+
+## Increment 688 — Caller path-mark restoration across shared BOS traversal
+- [x] Added bounded `FuzzBinaryObjectNodeCallerPathMarkRestoration` to the existing `parser/parser_test.go`.
+- [x] Covered caller-owned false marks overlapping root and nested object indexes, unrelated true/false marks, depth-failure cleanup, retry success, direct nested traversal, AST values, and source positions.
+- [x] No production code changes and no additional test file.
+- [ ] `gofmt`, `go test ./parser`, `go test ./...`, focused fuzzing, race tests, and coverage remain unexecuted; no passing result is claimed.
+- [x] Push-workflow lookup for test commit `e402f01043d883cb216e63b6222700d7c226764b` returned no workflow runs; no CI pass is claimed.
+- Plan: `docs/plans/2026-12-19-caller-path-mark-restoration-increment-688.md`.
