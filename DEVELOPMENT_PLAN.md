@@ -372,3 +372,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, `go test ./vm`, and `go test ./...`; unavailable through this GitHub connection.
 - [ ] Record CI outcome.
 - Plan archive: `docs/plans/2026-12-19-vm-procedure-scope-single-batch-increment-548.md`.
+
+
+### 2026-12-19 — Increment 549: procedure scope single-allocation scheduling
+- [x] Retain whole-scope capacity preflight and commit marker/body in one execution-stack append.
+- [x] Remove the temporary pending slice and redundant copy; retain Increment 548's grouped tests.
+- [ ] Run gofmt, `go test ./vm`, and `go test ./...`; unavailable through this GitHub connection.
+- [ ] Record CI outcome.
+- Plan archive: `docs/plans/2026-12-19-vm-procedure-scope-single-allocation-increment-549.md`.

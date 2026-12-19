@@ -5234,3 +5234,10 @@
 - Added `TestPushProcedureScopeCommitsBodyAndMarkerAtomically` to the existing `vm/vm_test.go`; no new test file.
 - Local gofmt and Go tests were not executed through this GitHub connection; no pass is claimed. CI result pending.
 - Plan: `docs/plans/2026-12-19-vm-procedure-scope-single-batch-increment-548.md`.
+
+
+## 2026-12-19 — Increment 549: procedure scope single-allocation scheduling
+- Removed the temporary pending slice from procedure-scope scheduling. After complete capacity preflight, the execution stack is extended once and receives the marker followed by the reversed body, preserving source execution order.
+- Retained `TestPushProcedureScopeCommitsBodyAndMarkerAtomically` in `vm/vm_test.go`; no new test file.
+- Local gofmt and Go tests were not executed through this GitHub connection; no pass is claimed. CI result pending.
+- Plan: `docs/plans/2026-12-19-vm-procedure-scope-single-allocation-increment-549.md`.
