@@ -17399,3 +17399,66 @@ func TestInterpreterZeroCapacityExecutionStackBoundary(t *testing.T) {
 	if context.executionGuard.isActive() { t.Fatal("execution guard remained active after interpreter reuse") }
 	if interpreter.ExecutionStack.Len() != 0 { t.Fatalf("execution stack after reuse = %d, want 0", interpreter.ExecutionStack.Len()) }
 }
+
+func TestInterpreterExecutionStackExactCapacityAndNestedExpansion(t *testing.T) {
+	t.Run("procedure expansion exactly fills capacity", func(t *testing.T) {
+		context, err := NewExecutionContext(8, 4, 16)
+		if err != nil { t.Fatal(err) }
+		interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 2)
+		if err != nil { t.Fatal(err) }
+		procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+			{Kind: object.IntegerKind, Value: int64(5791)},
+			{Kind: object.IntegerKind, Value: int64(5792)},
+		}}
+		if err := interpreter.Execute(&object.Program{Objects: []object.Object{procedure}}); err != nil { t.Fatalf("Execute at exact procedure capacity: %v", err) }
+		for _, want := range []int64{5791, 5792} {
+			got, err := context.OperandStack.Pop()
+			if err != nil || got.Kind != object.IntegerKind || got.Value != want { t.Fatalf("execution result = %#v, %v; want %d", got, err, want) }
+		}
+		if interpreter.ExecutionStack.Len() != 0 { t.Fatalf("execution stack length = %d, want 0", interpreter.ExecutionStack.Len()) }
+	})
+
+	t.Run("nested expansion exactly fills remaining capacity", func(t *testing.T) {
+		context, err := NewExecutionContext(8, 4, 16)
+		if err != nil { t.Fatal(err) }
+		interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 3)
+		if err != nil { t.Fatal(err) }
+		nested := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+			{Kind: object.IntegerKind, Value: int64(5793)},
+			{Kind: object.IntegerKind, Value: int64(5794)},
+		}}
+		outer := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+			nested,
+			{Kind: object.IntegerKind, Value: int64(5795)},
+		}}
+		if err := interpreter.Execute(&object.Program{Objects: []object.Object{outer}}); err != nil { t.Fatalf("Execute with nested exact-capacity expansion: %v", err) }
+		for _, want := range []int64{5793, 5794, 5795} {
+			got, err := context.OperandStack.Pop()
+			if err != nil || got.Kind != object.IntegerKind || got.Value != want { t.Fatalf("execution result = %#v, %v; want %d", got, err, want) }
+		}
+		if interpreter.ExecutionStack.Len() != 0 { t.Fatalf("execution stack length = %d, want 0", interpreter.ExecutionStack.Len()) }
+	})
+
+	t.Run("nested expansion overflow clears pending siblings", func(t *testing.T) {
+		context, err := NewExecutionContext(8, 4, 16)
+		if err != nil { t.Fatal(err) }
+		interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 2)
+		if err != nil { t.Fatal(err) }
+		nested := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+			{Kind: object.IntegerKind, Value: int64(5796)},
+			{Kind: object.IntegerKind, Value: int64(5797)},
+		}}
+		outer := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+			nested,
+			{Kind: object.IntegerKind, Value: int64(5798)},
+		}}
+		err = interpreter.Execute(&object.Program{Objects: []object.Object{outer}})
+		if !errors.Is(err, ErrStackOverflow) { t.Fatalf("nested expansion error = %v, want ErrStackOverflow", err) }
+		if interpreter.ExecutionStack.Len() != 0 { t.Fatalf("execution stack after nested overflow = %d, want 0", interpreter.ExecutionStack.Len()) }
+		if context.OperandStack.Len() != 0 { t.Fatalf("operand stack after nested overflow = %d, want 0", context.OperandStack.Len()) }
+		if context.executionGuard.isActive() { t.Fatal("execution guard remained active after nested overflow") }
+		if context.Steps() != 0 { t.Fatalf("steps after pre-dispatch nested overflow = %d, want 0", context.Steps()) }
+		if err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.IntegerKind, Value: int64(5799)}}}); err != nil { t.Fatalf("interpreter reuse after nested overflow: %v", err) }
+		if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(5799) { t.Fatalf("reuse result = %#v, %v; want 5799", got, err) }
+	})
+}
