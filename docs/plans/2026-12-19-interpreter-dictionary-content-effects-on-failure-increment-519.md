@@ -11,7 +11,7 @@ Clarify the boundary between dictionary-stack rollback and mutations to dictiona
 - [x] Assert the new or replaced userdict value remains after failure.
 - [x] No production change and no new test file.
 - [ ] Run gofmt, `go test ./vm`, and `go test ./...`; not executed through the current GitHub connection.
-- [ ] Record CI outcome after the source commit.
+- [x] Record CI outcome after the source commit: Runner Diagnostic Run 50415518607 and Go CI Run 50415518719 failed; job records expose `steps=null`, and log retrieval returned `BlobNotFound`. Root cause unknown.
 
 ## Findings
 - `Interpreter.Execute` snapshots and restores the dictionary-stack slice (the active dictionary scopes).
@@ -23,4 +23,4 @@ Clarify the boundary between dictionary-stack rollback and mutations to dictiona
 - Added `TestExecuteDoesNotRollbackDictionaryContentsAfterLaterOperatorFailure` with subtests for insertion and replacement.
 - Source commit: `12b14bed9707c97bd31b9f10cd810c06431234be`.
 - Local formatting and Go tests: not executed; no passing result is claimed.
-- CI: pending.
+- CI: Runner Diagnostic Run 50415518607 and Go CI Run 50415518719 both failed; job steps were unavailable (`steps=null`) and logs returned `BlobNotFound`. Root cause unknown; CI failure does not block further development.
