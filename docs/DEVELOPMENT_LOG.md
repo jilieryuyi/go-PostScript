@@ -6984,3 +6984,11 @@ The test remains in `parser/parser_test.go`; no new test file was created. Runti
 Added `TestParseSourceBOSInsideProcedurePreservesSiblingOrder` next to the source-level BOS-in-Dictionary coverage. The source fixture places an ASCII literal name before a BOS array and another literal name plus integer after it, all inside a Procedure. The test verifies the Procedure remains one executable ProcedureNode, BOS remains one ArrayNode child, siblings retain source order, Type 3 remains an executable resolved name, Type 6 remains an immediately-evaluated resolved name, and Resolver callbacks occur in object order `[71, 72]`.
 
 All coverage remains in `parser/parser_test.go`; no new test file was added. Runtime gofmt/tests remain unexecuted, so no passing result or coverage percentage is claimed. Latest Go CI and Runner Diagnostic jobs for commit `0592fae` failed before runner startup (`runner_id=0`, empty runner name, no steps); no test command ran and root cause remains unconfirmed. CI startup failure does not block continued development.
+
+### 2026-12-19 — Increment 876: multiple BOS sequences inside one Procedure
+- Plan archived before implementation: `docs/plans/2026-12-19-parser-bos-multiple-procedure-sequences-increment-876.md`.
+- Extended the existing grouped Parser test in `parser/parser_test.go`; no new test file.
+- A single source Procedure now exercises two distinct BOS arrays separated by an ordinary literal-name operand.
+- Assertions cover Resolver call order `[71, 72, 73, 74]`, AST sibling order, distinct array nodes, and Type 3/Type 6 name semantics.
+- Runtime gofmt and tests were not executed through the GitHub-only editing connection; no passing result is claimed.
+- CI result pending. CI failures do not block independent development.
