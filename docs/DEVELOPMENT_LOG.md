@@ -6668,3 +6668,8 @@ Added `FuzzParserMixedCompositeBOSErrorRollback` to the existing Parser test fil
 ## 2026-12-19 — Increment 773: BOS and ordinary-token interleaving consistency fuzzing
 
 Added `FuzzParserBOSOrdinaryTokenInterleaving` to the existing Parser test file. Generated streams contain optional leading Integer operands, one to three valid BOS objects interleaved with ordinary executable Name operands, then a malformed BOS followed by an ordinary trailing Integer. The malformed BOS includes multiple null roots and one selected invalid zero-length Type 9 reference. Assertions verify successful prefix consumption, failure cursor preservation at the malformed BOS, exact source diagnostic, no partial Program, depth restoration, and cached error identity on retry. No production code or new test file was added. Runtime verification remains pending.
+
+
+## 2026-12-19 — Increment 774: Composite and BOS maximum-depth boundary fuzzing
+
+Added `FuzzParserCompositeDepthBoundaries` to the existing Parser test file. Generated heterogeneous Array, Procedure, and Dictionary nesting at the configured maximum depth and one level beyond it. A second mode places a valid BOS child immediately below or exactly at the depth limit. Assertions cover successful boundary parses, the exact maximum-depth diagnostic and rejected-token position, nil partial Program, rollback to the outermost opener, complete depth restoration, and cached error identity on repeated Parse. No production code or new test file was added. Runtime verification remains pending.
