@@ -1017,5 +1017,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Both bulk `All` tokenization and bounded incremental `Next` traversal are exercised.
 - [x] Per-input size and token-call bounds prevent an unbounded fuzz harness iteration.
 - [ ] Local gofmt, `go test ./lexer`, `go test ./...`, and fuzz execution were not run; no pass is claimed.
-- [ ] CI status pending at archive time; CI failures do not block the next increment.
+- [x] CI Go run `50441304575` and Runner Diagnostic run `50441304667` both failed; job records expose no steps or log URLs, so root cause is unconfirmed. No test pass is claimed; CI failure does not block the next increment.
 - Plan: `docs/plans/2026-12-19-lexer-arbitrary-byte-fuzz-increment-648.md`.
