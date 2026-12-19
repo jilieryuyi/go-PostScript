@@ -902,3 +902,14 @@ undefinedundefinedundefined
 - Test commit: `118506ac7bed1e4fc8f253bdcae1c89b14ff3108`.
 
 - CI follow-up: Go CI run `50541693367` is pending with no jobs; Runner Diagnostic run `50541693403` is queued with job `155950772917` not started and no steps/logs. Lexer/Parser coverage remains unmeasured; no pass or percentage is claimed.
+
+
+## Increment 1154 reconciliation
+- Removed the redundant `TestNewPreservesNilAndNonNilZeroCapacityPayloadSlices` regression after confirming broader existing tests already cover nil/non-nil empty slices and BOS tables. No coverage claim is based on the removed test.
+
+## Increment 1155 — Parser source-position helper boundary matrix
+- [x] Added `TestParserSourcePositionHelperBoundaryMatrix` to the existing `parser/parser_test.go`.
+- [x] Covers coordinate validity, offset/line delta rules, CRLF split boundary exception, coordinate completeness, and position ordering.
+- [ ] Runtime tests and statement coverage measurement remain pending; no pass or percentage is claimed.
+- Test commit: `e7f6f553ea837615cb1318a6ad8f489cc829684a`.
+- CI run `50541959233` pending; Runner Diagnostic `50541959264` queued.
