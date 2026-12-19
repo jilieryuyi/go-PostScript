@@ -6822,3 +6822,29 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Increment 974 follow-up: correct nested/shared BOS resolver AST traversal assertions.
 - [x] Increment 978 follow-up: cover invalid composite kind and closing-token defensive guards in the existing Parser test file.
 - [ ] Await current-HEAD CI to confirm Parser statement coverage and full-suite behavior.
+
+
+## Increment 979 — Parser BOS graph fuzz fixture repair
+
+- [x] Corrected top-level invalid-token cursor expectations and shared BOS root source spans.
+- [x] Corrected shared/cyclic sibling AST shape and Type 9 length metadata.
+- [x] Corrected cross-cycle branch graph traversal, mixed shared-DAG path-dependent expansion, and multi-node cycle graph references.
+- [x] Fixed the exact gofmt alignment identified by CI.
+- [ ] Fresh Go CI / Runner Diagnostic validation pending.
+
+## Increment 980 — Parser diagnostics and preflight contracts
+
+- [x] Aligned diagnostic expectations with PostScript delimiter glyphs.
+- [x] Aligned missing-EOF behavior with whole-stream preflight.
+- [x] Aligned unreachable BOS tail tests with reachable-root-only validation.
+- [x] Corrected shared cycle graph topology and retry depth boundaries.
+- [ ] Full tests and race verification pending.
+
+## Increment 983 — Parser token-stream and source-position fixture alignment
+
+- [x] Aligned success/failure cursor expectations with EOF consumption and preflight atomicity.
+- [x] Corrected illegal-token fixtures, synthetic EOF spans, delimiter token payloads, and negative BOS reference diagnostics.
+- [x] Corrected malformed BOS envelope source positions, resolver callback expectations, Type 3 byte order, and BOS envelope lengths.
+- [x] Corrected nested BOS AST traversal, shared object-table view semantics, and zero-length slice capacity.
+- [x] Corrected mixed composite/BOS leaf traversal and default depth diagnostic wording.
+- [ ] Mixed-newline position expectations and full suite/race/fuzz/Vet verification remain open.
