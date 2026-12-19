@@ -3969,5 +3969,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Add `TestParsersShareResolverConcurrently` to existing `parser/parser_test.go`; no new test file.
 - [x] Use a blocking Resolver to verify overlapping callbacks, independent AST values, and per-Parser result caching without assuming callback order.
 - [ ] Run gofmt, focused/full tests, race, and vet when a Go runner is available.
-- [ ] Inspect CI jobs/logs and record exact status.
+- [x] Inspect CI for test commit `ec5a2d44b75ebc3b5bf4559f7ded3fc7b0fa3468`: Go CI #3130 (`50518279653`) is pending with zero jobs allocated; Runner Diagnostic #2744 (`50518279604`) has one validation job queued without steps/logs.
 - Plan archive commit: `de993d2dce7ffbba91aec98ac3d864e809036880`.
