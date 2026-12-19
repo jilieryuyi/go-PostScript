@@ -7106,3 +7106,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 
 - CI outcome for increment 779 implementation commit `7bec868da708a53bd2635c82b34fa1e4579d1e07`: Go CI failed (run `50460155667`); Runner Diagnostic failed (run `50460155668`). Both job records have `steps: null` and no logs URL. Root cause is not established; development continues independently.
+
+
+## 2026-12-19 — Increment 780: Nested composite atom-payload type matrix
+
+- [x] Added `FuzzParserNestedCompositeAtomPayloadMatrix` to the existing `parser/parser_test.go`.
+- [x] Covered malformed payloads for Real, Name, LiteralName, ImmediatelyEvaluatedName, String, Boolean, EncodedName, Null, and Mark.
+- [x] Varied composite depth, composite-kind rotation, invalid atom kind, and valid prefix operands.
+- [x] Asserted exact diagnostic and position, nil partial Program, rollback to failing top-level opener, zero depth, and cached error identity.
+- [x] No production changes and no new test file.
+- [ ] Local gofmt, focused fuzz, package/full tests, race, and vet not executed; no pass claimed.
+- [ ] CI for implementation commit pending.
+- Plan: `docs/plans/2026-12-19-parser-nested-composite-atom-payload-matrix-increment-780.md`.
