@@ -3553,3 +3553,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Kept the test in the existing `parser/parser_test.go` module test file.
 - [ ] Run focused Parser test and fresh Go CI; pending.
 - Test-only commit: `c22ead69c520bc94e502b5fc860454013beafdbd`.
+
+
+### 2026-12-19 — Increment 1001: BOS self-cycle AST assertion correction
+- [x] Reviewed the historical Parser CI failure for `TestParseBinaryObjectSequenceSharedCyclicSubgraphAcrossRoots` against the current BOS object table and materializer.
+- [x] Confirmed the object graph has a shared parent array, a self-referential child array, and then a cycle-closing empty array node. The old assertion incorrectly expected the self-referential child itself to be empty.
+- [x] Updated the assertion to verify both levels: one child on the self-referential array, then zero children on its cycle-closing node.
+- [x] Kept the regression in `parser/parser_test.go`; no production code or new test files.
+- [ ] Focused Parser test and fresh Go CI validation pending.
+- Test-only commit: `6ada3db3fb4a052d1791ee7bceeffd3fafcbfa94`.
