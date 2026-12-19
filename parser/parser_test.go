@@ -20981,3 +20981,99 @@ func FuzzParserTopLevelAtomicStreamsPreserveRootOrder(f *testing.F) {
 		}
 	})
 }
+
+
+// TestParserDispatchesEveryLexerKind keeps the parser's token-kind switch
+// exhaustive as the lexer vocabulary evolves.
+func TestParserDispatchesEveryLexerKind(t *testing.T) {
+	type dispatchCase struct {
+		tokens       []lexer.Token
+		accepted     bool
+		nodeKind     NodeKind
+		executable   bool
+		childCount   int
+	}
+	cases := map[lexer.Kind]dispatchCase{
+		lexer.Illegal: {tokens: []lexer.Token{{Kind: lexer.Illegal}}},
+		lexer.EOF: {tokens: []lexer.Token{{Kind: lexer.EOF}}},
+		lexer.Integer: {tokens: []lexer.Token{{Kind: lexer.Integer, Text: "5", Value: int64(5)}}, accepted: true, nodeKind: AtomNode},
+		lexer.Real: {tokens: []lexer.Token{{Kind: lexer.Real, Text: "2.5", Value: float64(2.5)}}, accepted: true, nodeKind: AtomNode},
+		lexer.Name: {tokens: []lexer.Token{{Kind: lexer.Name, Text: "add", Value: "add"}}, accepted: true, nodeKind: AtomNode, executable: true},
+		lexer.LiteralName: {tokens: []lexer.Token{{Kind: lexer.LiteralName, Text: "/add", Value: "add"}}, accepted: true, nodeKind: AtomNode},
+		lexer.String: {tokens: []lexer.Token{{Kind: lexer.String, Text: "(text)", Value: "text"}}, accepted: true, nodeKind: AtomNode},
+		lexer.ArrayStart: {tokens: []lexer.Token{{Kind: lexer.ArrayStart}, {Kind: lexer.Integer, Value: int64(1)}, {Kind: lexer.ArrayEnd}}, accepted: true, nodeKind: ArrayNode, childCount: 1},
+		lexer.ArrayEnd: {tokens: []lexer.Token{{Kind: lexer.ArrayEnd}}},
+		lexer.ProcedureStart: {tokens: []lexer.Token{{Kind: lexer.ProcedureStart}, {Kind: lexer.Name, Value: "dup"}, {Kind: lexer.ProcedureEnd}}, accepted: true, nodeKind: ProcedureNode, executable: true, childCount: 1},
+		lexer.ProcedureEnd: {tokens: []lexer.Token{{Kind: lexer.ProcedureEnd}}},
+		lexer.DictionaryStart: {tokens: []lexer.Token{{Kind: lexer.DictionaryStart}, {Kind: lexer.LiteralName, Value: "key"}, {Kind: lexer.Integer, Value: int64(1)}, {Kind: lexer.DictionaryEnd}}, accepted: true, nodeKind: DictionaryNode, childCount: 2},
+		lexer.DictionaryEnd: {tokens: []lexer.Token{{Kind: lexer.DictionaryEnd}}},
+		lexer.ImmediatelyEvaluatedName: {tokens: []lexer.Token{{Kind: lexer.ImmediatelyEvaluatedName, Text: "//name", Value: "name"}}, accepted: true, nodeKind: AtomNode},
+		lexer.Boolean: {tokens: []lexer.Token{{Kind: lexer.Boolean, Text: "true", Value: true}}, accepted: true, nodeKind: AtomNode},
+		lexer.HomogeneousNumberArray: {tokens: []lexer.Token{{Kind: lexer.HomogeneousNumberArray, Value: []any{int64(3), float64(4.5)}}}, accepted: true, nodeKind: ArrayNode, childCount: 2},
+		lexer.EncodedName: {tokens: []lexer.Token{{Kind: lexer.EncodedName, Value: lexer.EncodedSystemName{Index: 9}}}, accepted: true, nodeKind: AtomNode, executable: true},
+		lexer.BinaryObjectSequence: {tokens: []lexer.Token{{
+			Kind: lexer.BinaryObjectSequence,
+			Value: &lexer.BinaryObjectSequence{
+				TopLevelCount: 1,
+				Objects: []lexer.BinaryObject{{Type: 1, Value: int64(11)}},
+			},
+		}}, accepted: true, nodeKind: ArrayNode, executable: true, childCount: 1},
+		lexer.Null: {tokens: []lexer.Token{{Kind: lexer.Null, Text: "null"}}, accepted: true, nodeKind: AtomNode},
+		lexer.Mark: {tokens: []lexer.Token{{Kind: lexer.Mark, Text: "mark"}}, accepted: true, nodeKind: AtomNode},
+	}
+
+	for kind := lexer.Illegal; kind <= lexer.Mark; kind++ {
+		tc, ok := cases[kind]
+		if !ok {
+			t.Errorf("lexer.Kind %d (%s) has no parser dispatch case", kind, kind)
+			continue
+		}
+		t.Run(kind.String(), func(t *testing.T) {
+			position := lexer.Position{Offset: 13, Line: 2, Column: 6}
+			tokens := append([]lexer.Token(nil), tc.tokens...)
+			for i := range tokens {
+				tokens[i].Start = position
+				tokens[i].End = lexer.Position{Offset: position.Offset + 1, Line: position.Line, Column: position.Column + 1}
+			}
+			p := New(tokens)
+			node, err := p.parseObject()
+			if !tc.accepted {
+				if err == nil || !reflect.DeepEqual(node, Node{}) {
+					t.Fatalf("parseObject() = (%#v, %v), want zero node and syntax error", node, err)
+				}
+				if _, ok := err.(*SyntaxError); !ok {
+					t.Fatalf("parseObject() error = %T, want *SyntaxError", err)
+				}
+				if p.pos != 0 || p.depth != 0 {
+					t.Fatalf("rejected token state = pos %d depth %d, want 0/0", p.pos, p.depth)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("parseObject() rejected lexer.Kind %s: %v", kind, err)
+			}
+			if node.Kind != tc.nodeKind || node.Executable != tc.executable {
+				t.Fatalf("node kind/executable = %v/%t, want %v/%t", node.Kind, node.Executable, tc.nodeKind, tc.executable)
+			}
+			if node.Token.Kind != kind || !reflect.DeepEqual(node.Token, tokens[0]) {
+				t.Fatalf("node token = %#v, want source token %#v", node.Token, tokens[0])
+			}
+			if len(node.Children) != tc.childCount {
+				t.Fatalf("node child count = %d, want %d", len(node.Children), tc.childCount)
+			}
+			if p.pos != len(tokens) || p.depth != 0 {
+				t.Fatalf("accepted token state = pos %d depth %d, want %d/0", p.pos, p.depth, len(tokens))
+			}
+		})
+	}
+	t.Run("unknown future kind fails closed", func(t *testing.T) {
+		p := New([]lexer.Token{{Kind: lexer.Kind(255)}})
+		node, err := p.parseObject()
+		if err == nil || !reflect.DeepEqual(node, Node{}) {
+			t.Fatalf("unknown kind result = (%#v, %v), want zero node and error", node, err)
+		}
+		if p.pos != 0 || p.depth != 0 {
+			t.Fatalf("unknown kind state = pos %d depth %d, want 0/0", p.pos, p.depth)
+		}
+	})
+}
