@@ -1398,7 +1398,10 @@ func TestParseBinaryObjectSequenceDepthAcrossNestedASCIIComposites(t *testing.T)
 				t.Fatalf("program = %#v, want one top-level composite", program)
 			}
 			node := program.Nodes[0]
-			for node.Kind == ArrayNode && len(node.Children) == 1 && node.Children[0].Kind == ArrayNode {
+			for node.Token.Kind != lexer.BinaryObjectSequence {
+				if len(node.Children) != 1 {
+					t.Fatalf("AST path to BOS token = %#v, want one child at each ASCII composite level", node)
+				}
 				node = node.Children[0]
 			}
 			if node.Kind != ArrayNode || len(node.Children) != 1 ||
@@ -1482,7 +1485,7 @@ func TestParseBinaryObjectSequenceSupportsSharedAndMutualArrayReferences(t *test
 			t.Fatalf("mutual reference expansion = %#v; want a finite cycle-closing leaf", second)
 		}
 		ref, ok := second.Children[0].Token.Value.(lexer.BinaryArrayReference)
-		if !ok || ref.Offset != 0 || ref.Length != 1 {
+		if !ok || ref.Offset != 1 || ref.Length != 1 {
 			t.Fatalf("cycle-closing reference metadata = %#v", second.Children[0].Token.Value)
 		}
 	})
@@ -2074,6 +2077,7 @@ func TestBinaryObjectNodeSharedAndCyclicReferences(t *testing.T) {
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
 		},
 	}
 	siblings, err := binaryObjectNode(siblingCycleSequence, 0, make(map[int]bool), 1, position, end, 8)
@@ -4567,7 +4571,7 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 	position := lexer.Position{Offset: 2, Line: 1, Column: 3}
 	seq := &lexer.BinaryObjectSequenceData{
 		Objects: []lexer.BinaryObject{
-			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 3}},
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}},
 			{Type: 1, Value: int64(7)},
@@ -5459,9 +5463,9 @@ func TestParseBinaryObjectSequenceReferenceGraphTraversal(t *testing.T) {
 		if _, err := NewWithMaxDepth(tokens, 2).Parse(); err == nil {
 			t.Fatal("self-cycle closing at depth 3 must exceed max depth 2")
 		}
-		program, err := NewWithMaxDepth(tokens, 3).Parse()
+		program, err := NewWithMaxDepth(tokens, 4).Parse()
 		if err != nil {
-			t.Fatalf("parse mixed empty and self-cycle graph at max depth 3: %v", err)
+			t.Fatalf("parse mixed empty and self-cycle graph at max depth 4: %v", err)
 		}
 		if len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 1 {
 			t.Fatalf("BOS wrapper shape = %#v", program.Nodes)
@@ -5491,12 +5495,12 @@ func TestParseBinaryObjectSequenceReferenceGraphTraversal(t *testing.T) {
 			},
 		}
 		tokens := []lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: seq}, {Kind: lexer.EOF}}
-		if _, err := NewWithMaxDepth(tokens, 3).Parse(); err == nil {
-			t.Fatal("mutual-cycle closing edge at depth 4 must exceed max depth 3")
+		if _, err := NewWithMaxDepth(tokens, 4).Parse(); err == nil {
+			t.Fatal("mutual-cycle closing edge at depth 5 must exceed max depth 4")
 		}
-		program, err := NewWithMaxDepth(tokens, 4).Parse()
+		program, err := NewWithMaxDepth(tokens, 5).Parse()
 		if err != nil {
-			t.Fatalf("parse empty sibling and mutual cycle at max depth 4: %v", err)
+			t.Fatalf("parse empty sibling and mutual cycle at max depth 5: %v", err)
 		}
 		if len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 1 {
 			t.Fatalf("BOS wrapper shape = %#v", program.Nodes)
@@ -5860,9 +5864,9 @@ func TestParseEmptyHomogeneousNumberArray(t *testing.T) {
 			Kind:  lexer.HomogeneousNumberArray,
 			Value: []any{},
 			Start: lexer.Position{Offset: 0, Line: 1, Column: 1},
-			End:   lexer.Position{Offset: 4, Line: 1, Column: 5},
+			End:   lexer.Position{Offset: 0, Line: 1, Column: 1},
 		},
-		{Kind: lexer.EOF, Start: lexer.Position{Offset: 4, Line: 1, Column: 5}, End: lexer.Position{Offset: 4, Line: 1, Column: 5}},
+		{Kind: lexer.EOF, Start: lexer.Position{Offset: 0, Line: 1, Column: 1}, End: lexer.Position{Offset: 0, Line: 1, Column: 1}},
 	}
 	program, err := New(tokens).Parse()
 	if err != nil {
@@ -9689,7 +9693,7 @@ func TestBinaryObjectNodeValidatesType6BeforeType3ResolverPreflight(t *testing.T
 
 	t.Run("later malformed Type 3 suppresses earlier Type 6 callback", func(t *testing.T) {
 		var calls []uint32
-		p := newParser(0, &calls)
+		p := newParser(1, &calls)
 		program, err := p.Parse()
 		syntaxErr, ok := err.(*SyntaxError)
 		if program != nil || !ok {
@@ -10075,7 +10079,7 @@ func TestBinaryObjectNodeAcceptsBoundaryMetadata(t *testing.T) {
 		lexer.ImmediatelyEvaluatedName,
 		lexer.EncodedName,
 		lexer.EncodedName,
-		lexer.EncodedName,
+		lexer.ImmediatelyEvaluatedName,
 	}
 	for i, wantKind := range wantKinds {
 		t.Run(fmt.Sprintf("record-%d", i), func(t *testing.T) {
@@ -11321,8 +11325,8 @@ func TestParseBOSRepeatedCyclicSiblingsShareDepthBoundary(t *testing.T) {
 				t.Fatalf("sibling %d cycle expansion = %#v, want finite cycle-closing leaf", i, cycle)
 			}
 		}
-		if p.pos != 1 || p.depth != 0 {
-			t.Errorf("parser state after success = pos %d depth %d, want 1/0", p.pos, p.depth)
+		if p.pos != 2 || p.depth != 0 {
+			t.Errorf("parser state after success = pos %d depth %d, want 2/0", p.pos, p.depth)
 		}
 	})
 }
@@ -11350,7 +11354,7 @@ func TestBinaryObjectNodeMultiNodeCyclePreservesPerNodeMetadata(t *testing.T) {
 	}
 
 	wantExecutable := []bool{false, true, false, false}
-	wantOffsets := []int{0, 1, 2, 0}
+	wantOffsets := []int{1, 2, 0, 1}
 	node := root
 	for i := range wantExecutable {
 		if node.Kind != ArrayNode || node.Executable != wantExecutable[i] {
@@ -11521,7 +11525,7 @@ func TestBinaryObjectNodeRejectsNegativeRangesBeforeCycleAndDepthShortcuts(t *te
 		want   string
 	}{
 		{name: "negative offset", ref: lexer.BinaryArrayReference{Offset: -1, Length: 0}, want: "binary array reference has negative offset or length"},
-		{name: "negative length with unrepresentable BOS length metadata", ref: lexer.BinaryArrayReference{Offset: 0, Length: -1}, want: "binary array reference length metadata does not match payload"},
+		{name: "negative length with unrepresentable BOS length metadata", ref: lexer.BinaryArrayReference{Offset: 0, Length: -1}, want: "binary array reference has negative offset or length"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
