@@ -1574,3 +1574,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] gofmt, `go test ./parser`, `go test ./...`, fuzz, race, vet, and coverage remain unexecuted; no pass or coverage claim is made.
 - Test commit: `a92a144514390568b761b1400aa600ce39b2cc9e`.
 - Plan: `docs/plans/2026-12-19-homogeneous-number-array-validation-increment-698.md`.
+
+- Increment 698 CI review: Go CI run `50448749094` (#2513) and Runner Diagnostic run `50448749041` (#2127) failed with empty job step arrays; cause is unconfirmed, no test pass is claimed, and CI failure does not block continued development.
