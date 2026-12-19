@@ -32948,3 +32948,85 @@ func TestParseMixedEmptyCompositeSourceSpansAcrossNesting(t *testing.T) {
 		t.Errorf("parser state after complete stream = cursor %d depth %d, want %d/0", p.pos, p.depth, len(tokens))
 	}
 }
+
+
+func TestParseMixedCompositeNestingLimitReportsDeepestOpeningAndRollsBack(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+		want   []lexer.Kind
+	}{
+		{
+			name:   "Array Procedure Dictionary",
+			source: "[ { << >> } ]",
+			want:   []lexer.Kind{lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart},
+		},
+		{
+			name:   "Dictionary Array Procedure",
+			source: "<< [ { } ] >>",
+			want:   []lexer.Kind{lexer.DictionaryStart, lexer.ArrayStart, lexer.ProcedureStart},
+		},
+		{
+			name:   "Procedure Dictionary Array",
+			source: "{ << [ ] >> }",
+			want:   []lexer.Kind{lexer.ProcedureStart, lexer.DictionaryStart, lexer.ArrayStart},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens, err := lexer.New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatalf("lexer.All() error = %v", err)
+			}
+			var openers []lexer.Token
+			for _, tok := range tokens {
+				switch tok.Kind {
+				case lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart:
+					openers = append(openers, tok)
+				}
+			}
+			if len(openers) != len(tt.want) {
+				t.Fatalf("opening delimiters = %d, want %d", len(openers), len(tt.want))
+			}
+			for i, kind := range tt.want {
+				if openers[i].Kind != kind {
+					t.Fatalf("opening delimiter %d = %s, want %s", i, openers[i].Kind, kind)
+				}
+			}
+
+			p := NewWithMaxDepth(tokens, 2)
+			program, err := p.Parse()
+			if program != nil {
+				t.Fatalf("Parse() program = %#v, want nil at depth limit", program)
+			}
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok {
+				t.Fatalf("Parse() error = %#v, want *SyntaxError", err)
+			}
+			if syntaxErr.Message != "maximum composite nesting depth exceeded" {
+				t.Errorf("error message = %q, want maximum composite nesting depth exceeded", syntaxErr.Message)
+			}
+			if syntaxErr.Position != openers[2].Start {
+				t.Errorf("error position = %+v, want third opener position %+v", syntaxErr.Position, openers[2].Start)
+			}
+			if p.pos != 0 || p.depth != 0 {
+				t.Errorf("parser state after nested depth failure = cursor %d depth %d, want 0/0", p.pos, p.depth)
+			}
+			_, repeatedErr := p.Parse()
+			if repeatedErr != err {
+				t.Errorf("repeated Parse() error = %p, want cached error %p", repeatedErr, err)
+			}
+			if p.pos != 0 || p.depth != 0 {
+				t.Errorf("parser state after cached depth failure = cursor %d depth %d, want 0/0", p.pos, p.depth)
+			}
+
+			accepted, acceptedErr := NewWithMaxDepth(tokens, 3).Parse()
+			if acceptedErr != nil {
+				t.Fatalf("Parse() with exact nesting limit 3 error = %v", acceptedErr)
+			}
+			if accepted == nil || len(accepted.Nodes) != 1 {
+				t.Fatalf("Parse() with exact nesting limit 3 program = %#v, want one root", accepted)
+			}
+		})
+	}
+}
