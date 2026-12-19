@@ -23144,3 +23144,106 @@ func FuzzParserEOFBoundaryRollback(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserDictionaryOperandParity confirms parsing preserves dictionary
+// operands without applying execution-time key/value pair validation.
+func FuzzParserDictionaryOperandParity(f *testing.F) {
+	for _, seed := range [][]byte{{}, {1}, {2}, {3, 4}, {255, 0, 1}} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 32 {
+			input = input[:32]
+		}
+		count := 0
+		if len(input) > 0 {
+			count = int(input[0] % 17)
+		}
+		start := lexer.Position{Offset: 10, Line: 1, Column: 11}
+		prefixPos := lexer.Position{Offset: 1, Line: 1, Column: 2}
+		tokens := []lexer.Token{
+			{Kind: lexer.Integer, Text: "7", Value: int64(7), Start: prefixPos, End: prefixPos},
+			{Kind: lexer.DictionaryStart, Text: "<<", Start: start, End: start},
+		}
+		for i := 0; i < count; i++ {
+			pos := lexer.Position{Offset: 20 + i, Line: 2, Column: i + 1}
+			tokens = append(tokens, lexer.Token{Kind: lexer.Integer, Text: fmt.Sprintf("%d", i), Value: int64(i), Start: pos, End: pos})
+		}
+		end := lexer.Position{Offset: 100, Line: 3, Column: 1}
+		tokens = append(tokens,
+			lexer.Token{Kind: lexer.DictionaryEnd, Text: ">>", Start: end, End: end},
+			lexer.Token{Kind: lexer.EOF, Start: end, End: end},
+		)
+		program, err := New(tokens).Parse()
+		if err != nil {
+			t.Fatalf("Parse() rejected dictionary with %d operands: %v", count, err)
+		}
+		if program == nil || len(program.Nodes) != 2 {
+			t.Fatalf("Parse() program = %#v, want two top-level nodes", program)
+		}
+		dictionary := program.Nodes[1]
+		if dictionary.Kind != DictionaryNode || len(dictionary.Children) != count {
+			t.Fatalf("dictionary = kind %v with %d children, want DictionaryNode with %d", dictionary.Kind, len(dictionary.Children), count)
+		}
+	})
+}
+
+// FuzzParserNestedEOFUnwindsCompositeFrames checks EOF in arbitrary mixed
+// nesting and verifies that every enclosing frame restores its entry cursor.
+func FuzzParserNestedEOFUnwindsCompositeFrames(f *testing.F) {
+	for _, seed := range [][]byte{{}, {1}, {2, 1}, {3, 2, 1}, {255, 254, 253, 252}} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 24 {
+			input = input[:24]
+		}
+		byteAt := func(index int) byte {
+			if len(input) == 0 {
+				return 0
+			}
+			return input[index%len(input)]
+		}
+		depth := int(byteAt(0)%8) + 1
+		kinds := []lexer.Kind{lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart}
+		texts := []string{"[", "{", "<<"}
+		closers := []string{"]", "}", ">>"}
+		tokens := []lexer.Token{
+			{Kind: lexer.Integer, Text: "99", Value: int64(99), Start: lexer.Position{Offset: 1, Line: 1, Column: 1}},
+		}
+		failingRootIndex := len(tokens)
+		var innermost lexer.Kind
+		for level := 0; level < depth; level++ {
+			kind := kinds[int(byteAt(level+1))%len(kinds)]
+			innermost = kind
+			pos := lexer.Position{Offset: 100 + level*10, Line: 10 + level, Column: 2}
+			tokens = append(tokens, lexer.Token{Kind: kind, Text: texts[int(kind-kinds[0])], Start: pos, End: pos})
+		}
+		eof := lexer.Position{Offset: 900, Line: 90, Column: 9}
+		tokens = append(tokens, lexer.Token{Kind: lexer.EOF, Start: eof, End: eof})
+		want := "unterminated composite; expected " + closers[int(innermost-kinds[0])]
+		if innermost == lexer.DictionaryStart {
+			want = "unterminated dictionary; expected >>"
+		}
+		p := New(tokens)
+		program, err := p.Parse()
+		if program != nil {
+			t.Fatalf("Parse() returned partial Program %#v for nested EOF", program)
+		}
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok {
+			t.Fatalf("Parse() error = %#v, want *SyntaxError", err)
+		}
+		if syntaxErr.Message != want || syntaxErr.Position != eof {
+			t.Fatalf("Parse() error = %#v, want %q at %+v", syntaxErr, want, eof)
+		}
+		if p.pos != failingRootIndex || p.depth != 0 {
+			t.Fatalf("parser state after nested EOF = pos %d depth %d, want %d/0", p.pos, p.depth, failingRootIndex)
+		}
+		again, repeatedErr := p.Parse()
+		if again != nil || repeatedErr != err {
+			t.Fatalf("repeated Parse() = (%#v, %v), want (nil, cached %v)", again, repeatedErr, err)
+		}
+	})
+}
