@@ -3635,3 +3635,10 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Kept the test grouped in `parser/parser_test.go`.
 - [ ] Focused Parser test and fresh Go CI validation pending; no test pass claimed.
 - Test commit: `c22ead69c520bc94e502b5fc860454013beafdbd`.
+
+
+## Increment 1001 — BOS self-cycle AST assertion correction
+- [x] Corrected the test to distinguish the self-referential array node from its empty cycle-closing child.
+- [x] Kept the change in the existing `parser/parser_test.go` module test file.
+- [ ] Focused Parser test and fresh Go CI validation pending; no pass claimed.
+- Test commit: `6ada3db3fb4a052d1791ee7bceeffd3fafcbfa94`.
