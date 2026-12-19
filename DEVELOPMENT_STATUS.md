@@ -2184,4 +2184,4 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Plan archived at `docs/plans/2026-12-19-parser-consecutive-bos-mixed-ascii-increment-790.md`.
 - [x] Added `FuzzParseSourceConsecutiveBOSAndASCIIMixedRoots` to existing `parser/parser_test.go`; no new test file.
 - [ ] Runtime validation pending; no tests claimed as run.
-- [ ] CI outcome pending.
+- [x] CI checked: Go CI #2625 and Runner Diagnostic #2239 failed; both job-step lists were empty and log retrieval returned BlobNotFound, so root cause is unknown.
