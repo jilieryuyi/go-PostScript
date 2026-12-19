@@ -3585,3 +3585,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] CI: Go CI #3066 (`50510100765`) pending with zero jobs; Runner Diagnostic #2680 (`50510100865`) queued with one queued job and no logs/steps. No test output or conclusion.
 - Test commit: `8fa8302c692a67c57ced26eeb73d877e02a98e56`.
 - Production commit: `4525cc18d6ca86ccc861e979c5f0a67866921de3`.
+
+
+
+### 2026-12-20 — Increment 1009: Parser byte-oriented source-position integration
+- [x] Archive plan before implementation: `docs/plans/2026-12-20-parser-byte-position-integration-increment-1009.md`.
+- [x] Add table-driven Lexer-to-Parser integration coverage in `parser/parser_test.go` for UTF-8 byte-based columns and LF, CR, CRLF source boundaries; assert exact token/EOF spans and AST span preservation.
+- [x] No production change: existing Lexer byte-oriented position updates and Parser validation accept the valid fixtures by inspection.
+- [ ] Execute gofmt, focused/full tests, race, fuzz, Vet, and coverage; no local Go execution output is available through the current GitHub connection.
+- [ ] CI: no workflow run associated with test commit `4ee00c4ac09011fd5842ff35b8e04640859a851b` at inspection. Previous Go CI #3066 (`50510100765`) still has zero jobs; Runner Diagnostic #2680 (`50510100865`) remains queued with one job and no logs/steps.
+- Test commit: `4ee00c4ac09011fd5842ff35b8e04640859a851b`.
