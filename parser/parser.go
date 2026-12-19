@@ -864,7 +864,7 @@ func binaryObjectNodeWithResolverBudget(seq *lexer.BinaryObjectSequence, index i
 	if *nodes >= maxBinaryMaterializedNodes {
 		return Node{}, syntaxError("binary object materialization node limit exceeded")
 	}
-	*nodes++
+	(*nodes)++
 	obj := seq.Objects[index]
 	kind := lexer.Null
 	var arrayReference lexer.BinaryArrayReference
