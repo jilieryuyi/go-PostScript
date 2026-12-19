@@ -686,3 +686,11 @@
 - Assertions verify that the caller wrapper changes while the Parser snapshot retains the cloned nested BOS identity shared with the later token; later AST materialization retains the original value.
 - No production changes and no new test file. Test commit: `0c59a057260606d2e66adb02aed63d7ca6e3de96`.
 - gofmt and Go test execution remain unverified; CI follow-up pending.
+
+
+## 2026-12-20 — Increment 1131: Resolver isolation for cyclic nested any payloads
+- Archived the plan before implementation at `docs/plans/2026-12-20-parser-resolver-cyclic-any-payload-increment-1131.md`.
+- Extended the existing nested-BOS Resolver test so its caller-owned `[]any` wrapper contains both the shared nested BOS pointer and a self-reference. The callback clears the caller wrapper and mutates the nested BOS scalar.
+- Assertions verify the Parser snapshot remains detached, preserves the self-cycle and shared BOS identity with the later Token, and materializes the original scalar.
+- No production change or new test file. Test commit: `b63d0723e60c890d8956aa4f78dd77d79076fea1`.
+- gofmt and Go test execution remain unverified; CI follow-up pending.
