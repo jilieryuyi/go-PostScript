@@ -6710,3 +6710,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 
 - [x] Corrected the first patch's overly broad text match: restored the unrelated earlier snapshot and applied the nil-preserving copy only inside `TestStandardOperatorRegistryCheckedConstructionAndBootstrapRejections`.
 - [x] Correction commit: `c3017af`; fresh CI pending.
+
+
+### Increment 965 — VM control-scope execution-step accounting
+
+- [x] Audited exact-budget tests against runtime accounting: every dispatched literal/operator and every control marker consumes one step.
+- [x] Corrected repeat(2), repeat(0), and empty stopped exact boundaries to 5, 3, and 3 steps respectively; updated stopped exact-budget completion to 3.
+- [x] Reworked stopped completion overflow fixture so its procedure body fills the operand stack and the failure occurs at completion, not during top-level operand setup.
+- [x] Reused `vm/vm_test.go`; no production code or new test file.
+- [x] Archived plan and updated status/log.
+- [ ] Fresh CI validation pending; no test pass claimed.
