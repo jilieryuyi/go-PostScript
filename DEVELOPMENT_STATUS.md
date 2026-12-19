@@ -5655,3 +5655,13 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - CI run for this commit has not yet been returned; previous run `50548304319` remains pending with zero jobs. No validation pass is claimed.
 - Plan: `docs/plans/2026-12-20-marker-lookup-and-repeated-cleanup-increment-1186.md`.
 - Status: implementation complete; runtime/CI validation pending.
+
+## Increment 1187 — Nearest same-kind marker selection
+- Added existing-file VM test coverage for nested `markerLoop` markers.
+- One `removeThroughMarker(markerLoop)` removes the innermost scope, preserving outer scope values and composite procedure metadata.
+- Verified suffix cleanup and complete backing-array cleanup after draining the outer scope.
+- No production code change; no new test file.
+- Code commit: `a0ce2743498193e2e3d2341f1d4a255fa3a7727f`.
+- Local `gofmt`, `go test ./vm`, and `go test ./...` have not been executed.
+- CI status pending inspection; no pass is claimed.
+- Plan: `docs/plans/2026-12-20-nearest-same-kind-marker-increment-1187.md`.
