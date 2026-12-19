@@ -7948,3 +7948,50 @@ func TestLexBinaryObjectSequenceOverlappingCharacterDataBoundaries(t *testing.T)
 		})
 	}
 }
+
+func TestLexBinaryObjectSequenceSharedArrayReferenceBoundary(t *testing.T) {
+	for _, encoding := range []struct {
+		name string
+		tokenType byte
+		little bool
+	}{
+		{"big-endian", 128, false},
+		{"little-endian", 129, true},
+		{"big-endian-native-real", 130, false},
+		{"little-endian-native-real", 131, true},
+	} {
+		t.Run(encoding.name, func(t *testing.T) {
+			// Both top-level arrays share the final two subsidiary records.
+			// Their [2,4) range ends exactly at the record-region boundary.
+			payload := bosObject(9, 2, 16, encoding.little)
+			payload = append(payload, bosObject(9, 2, 16, encoding.little)...)
+			payload = append(payload, bosObject(1, 0, 11, encoding.little)...)
+			payload = append(payload, bosObject(1, 0, 22, encoding.little)...)
+			source := append(bosNormal(encoding.tokenType, 2, payload, encoding.little), 'x')
+
+			tokens, err := New(source).All()
+			if err != nil {
+				t.Fatalf("decode shared array references: %v", err)
+			}
+			if len(tokens) != 3 || tokens[0].Kind != BinaryObjectSequence || tokens[1].Kind != Name || tokens[1].Value != "x" {
+				t.Fatalf("tokens = %#v, want BOS, name x, EOF", tokens)
+			}
+			seq, ok := tokens[0].Value.(*BinaryObjectSequence)
+			if !ok {
+				t.Fatalf("BOS value type = %T", tokens[0].Value)
+			}
+			if seq.TopLevelCount != 2 || len(seq.Objects) != 4 || seq.TotalSize != 36 {
+				t.Fatalf("sequence metadata = %#v", seq)
+			}
+			for i := 0; i < 2; i++ {
+				ref, ok := seq.Objects[i].Value.(BinaryArrayReference)
+				if !ok || ref.Offset != 2 || ref.Length != 2 {
+					t.Errorf("array reference %d = %#v, want offset 2 length 2", i, seq.Objects[i].Value)
+				}
+			}
+			if seq.Objects[2].Value != int64(11) || seq.Objects[3].Value != int64(22) {
+				t.Errorf("subsidiary values = %#v, want 11 and 22", seq.Objects[2:])
+			}
+		})
+	}
+}
