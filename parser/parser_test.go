@@ -13672,3 +13672,146 @@ func FuzzParserSharedCyclicBOSRootsAcrossTokens(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzBinaryObjectNodeSharedCycleDepthIsolation varies depth limits and root
+// traversal order for roots that converge on one cyclic BOS subgraph.
+func FuzzBinaryObjectNodeSharedCycleDepthIsolation(f *testing.F) {
+	for _, seed := range [][]byte{
+		{0, 0, 0},
+		{1, 1, 1},
+		{2, 255, 17},
+		{255, 0, 99},
+	} {
+		f.Add(seed)
+	}
+
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 3 {
+			input = input[:3]
+		}
+		var selectors [3]byte
+		copy(selectors[:], input)
+		maxDepth := 4 + int(selectors[0]%3)
+		start := lexer.Position{
+			Offset: int(selectors[1]) + 100,
+			Line:   int(selectors[2]) + 1,
+			Column: int(selectors[1]%17) + 1,
+		}
+		end := lexer.Position{Offset: start.Offset + 18, Line: start.Line, Column: start.Column + 18}
+		seq := &lexer.BinaryObjectSequence{
+			Objects: []lexer.BinaryObject{
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}},
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}},
+				{Type: 1, Value: int64(selectors[2])},
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 5, Length: 1}},
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}},
+			},
+		}
+		assertPath := func(path map[int]bool, label string) {
+			t.Helper()
+			if len(path) != 1 || !path[77] {
+				t.Fatalf("%s path = %#v, want only preserved caller mark 77", label, path)
+			}
+		}
+		assertDepthError := func(err error, label string) {
+			t.Helper()
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok || syntaxErr.Message != "binary object nesting depth exceeded" {
+				t.Fatalf("%s error = %#v, want binary object nesting depth SyntaxError", label, err)
+			}
+			if syntaxErr.Position != start {
+				t.Fatalf("%s error position = %+v, want %+v", label, syntaxErr.Position, start)
+			}
+		}
+		assertDeep := func(node Node, label string) {
+			t.Helper()
+			if node.Kind != ArrayNode || len(node.Children) != 1 ||
+				len(node.Children[0].Children) != 1 ||
+				len(node.Children[0].Children[0].Children) != 1 ||
+				len(node.Children[0].Children[0].Children[0].Children) != 0 {
+				t.Fatalf("%s node = %#v, want deep finite shared-cycle expansion", label, node)
+			}
+		}
+		assertShallow := func(node Node, label string) {
+			t.Helper()
+			if node.Kind != ArrayNode || len(node.Children) != 1 ||
+				len(node.Children[0].Children) != 1 ||
+				len(node.Children[0].Children[0].Children) != 0 {
+				t.Fatalf("%s node = %#v, want shallow finite shared-cycle expansion", label, node)
+			}
+		}
+
+		path := map[int]bool{77: true}
+		deepFirst := selectors[2]&1 == 0
+		if deepFirst {
+			deep, deepErr := binaryObjectNode(seq, 0, path, 1, start, end, maxDepth)
+			if maxDepth < 5 {
+				assertDepthError(deepErr, "deep-first root")
+				assertPath(path, "after deep-first failure")
+			} else {
+				if deepErr != nil {
+					t.Fatalf("deep-first root at depth %d: %v", maxDepth, deepErr)
+				}
+				assertDeep(deep, "deep-first root")
+				assertPath(path, "after deep-first success")
+			}
+
+			shallow, shallowErr := binaryObjectNode(seq, 1, path, 1, start, end, maxDepth)
+			if maxDepth < 4 {
+				assertDepthError(shallowErr, "shallow root after deep attempt")
+			} else {
+				if shallowErr != nil {
+					t.Fatalf("shallow root after deep attempt at depth %d: %v", maxDepth, shallowErr)
+				}
+				assertShallow(shallow, "shallow root after deep attempt")
+			}
+			assertPath(path, "after shallow root")
+
+			retry, retryErr := binaryObjectNode(seq, 0, path, 1, start, end, maxDepth)
+			if maxDepth < 5 {
+				assertDepthError(retryErr, "deep retry")
+			} else {
+				if retryErr != nil {
+					t.Fatalf("deep retry at depth %d: %v", maxDepth, retryErr)
+				}
+				assertDeep(retry, "deep retry")
+			}
+			assertPath(path, "after deep retry")
+		} else {
+			shallow, shallowErr := binaryObjectNode(seq, 1, path, 1, start, end, maxDepth)
+			if maxDepth < 4 {
+				assertDepthError(shallowErr, "shallow-first root")
+			} else {
+				if shallowErr != nil {
+					t.Fatalf("shallow-first root at depth %d: %v", maxDepth, shallowErr)
+				}
+				assertShallow(shallow, "shallow-first root")
+			}
+			assertPath(path, "after shallow-first attempt")
+
+			deep, deepErr := binaryObjectNode(seq, 0, path, 1, start, end, maxDepth)
+			if maxDepth < 5 {
+				assertDepthError(deepErr, "deep root after shallow attempt")
+			} else {
+				if deepErr != nil {
+					t.Fatalf("deep root after shallow attempt at depth %d: %v", maxDepth, deepErr)
+				}
+				assertDeep(deep, "deep root after shallow attempt")
+			}
+			assertPath(path, "after deep root")
+
+			shallowRetry, shallowRetryErr := binaryObjectNode(seq, 1, path, 1, start, end, maxDepth)
+			if maxDepth < 4 {
+				assertDepthError(shallowRetryErr, "shallow retry")
+			} else {
+				if shallowRetryErr != nil {
+					t.Fatalf("shallow retry at depth %d: %v", maxDepth, shallowRetryErr)
+				}
+				assertShallow(shallowRetry, "shallow retry")
+			}
+			assertPath(path, "after shallow retry")
+		}
+	})
+}
