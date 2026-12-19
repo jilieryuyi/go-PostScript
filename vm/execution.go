@@ -88,7 +88,11 @@ func (s *ExecutionStack) pushProcedureScope(marker *executionMarker) error {
 	if required > s.limit-s.Len() { return ErrStackOverflow }
 	start := len(s.values)
 	s.values = append(s.values, make([]object.Object, required)...)
-	s.values[start] = markerObject(marker)
+	// The execution stack owns the control metadata from scheduling time.
+	// Keep the procedure object itself shared: Repeat intentionally snapshots
+	// its current children for each subsequent iteration.
+	scheduledMarker := *marker
+	s.values[start] = markerObject(&scheduledMarker)
 	for n := range children {
 		s.values[start+1+n] = children[len(children)-1-n]
 	}
