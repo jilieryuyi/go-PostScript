@@ -6293,3 +6293,17 @@
 - gofmt、`go test ./parser`、`go test ./...`、fuzz、race、vet 和覆盖率尚未执行；不宣称测试通过或覆盖率达标。
 
 - CI 复核：Go CI Run `50448749094`（#2513）与 Runner Diagnostic Run `50448749041`（#2127）均为 failure，Jobs API 的 `steps` 均为空数组；没有 Go 命令输出，无法判断失败原因，也不能据此认定测试通过或失败。CI 故障不阻塞后续开发。
+
+
+## 2026-12-19 — Homogeneous-number-array payload fuzzing increment 699
+
+- 在既有 `parser/parser_test.go` 新增有界 Fuzz 测试 `FuzzParseHomogeneousNumberArrayPayloadKinds`，最多处理 16 个 fuzz 字节。
+- 覆盖 int64 / float64 有效元素及 string / nil / bool 非法元素的混合序列。
+- 有效路径检查 AST 结构、literal 属性、元素顺序、数值、Token.Kind 和源位置。
+- 非法路径检查 SyntaxError 类型/位置、nil Program，以及重复 Parse 的错误缓存身份。
+- 复用既有深度边界测试，不重复添加同类深度用例。
+- 审查发现 Increment 698 的表驱动测试与已有用例重复，已移除重复测试块；没有新增测试文件。
+- 无生产代码改动。
+- 计划：`docs/plans/2026-12-19-homogeneous-number-array-payload-fuzz-increment-699.md`。
+- Fuzz 测试提交：`798fbbd8cc10a1b3254a62c6ede530eaa3710337`；清理提交：`40561cf5e1d2b054ea5d183f438d821614943415`。
+- gofmt、Go tests、fuzz 执行、race、vet 和覆盖率尚未执行，不宣称通过。
