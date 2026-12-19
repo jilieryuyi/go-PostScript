@@ -544,3 +544,5 @@
 - Added `TestParseLaterBOSExpansionBudgetFailurePreventsEarlierResolverSideEffects` to existing `parser/parser_test.go`; verifies later budget error/position, zero Resolver callbacks, nil Program, rollback, and cached error identity.
 - Test commit: `4f8218f6af956eaa9fb5d32383b135348f68ba22`. No production changes and no new test file.
 - CI inspection pending.
+
+- CI follow-up: Go CI run `50533102928` (#3223) pending with no jobs. Runner Diagnostic `50533102934` (#2837) queued; job `155923853827` has no steps/log URL. No executable test output is available; focused/full tests, race, fuzz, coverage, and vet remain unverified.
