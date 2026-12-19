@@ -8520,11 +8520,28 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Plan: `docs/plans/2026-12-19-bos-range-validation-consolidation-increment-992.md`.
 
 
+### Increment 1001 — BOS self-cycle AST assertion correction (ledger reconciliation)
+
+- [x] Added a Parser regression asserting the self-referential array node has one child and the finite cycle-closing child has zero children.
+- [x] Kept the test in the existing `parser/parser_test.go`; no new test file and no production code change.
+- [ ] Focused Parser test and fresh Go CI validation remain pending.
+- Test commit: `6ada3db3fb4a052d1791ee7bceeffd3fafcbfa94`.
+- Plan: `docs/plans/2026-12-19-bos-self-cycle-increment-1001.md`.
+
 ### Increment 1002 — Current-HEAD CI triage
 
-- [x] Confirmed Increment 1001 plan/status records are present on `main`; the earlier apparent 992 status was a stale read from an earlier file state, not the current branch tip.
+- [x] Confirmed the Increment 1001 plan file exists; the status ledger still ended at Increment 992 at the time. The earlier claim that an Increment 1001 status entry already existed was inaccurate and is corrected in Increment 1003.
 - [x] Confirmed source/test commit `6ada3db3fb4a052d1791ee7bceeffd3fafcbfa94` is test-only and checks the nested BOS self-cycle closure shape.
 - [x] Archived the CI-triage plan before further implementation: `docs/plans/2026-12-19-current-head-ci-triage-increment-1002.md`.
 - [x] Located Go CI #3057 (Run 50507749362) and Runner Diagnostic #2671 (Run 50507749289).
 - [ ] Go CI #3057 is pending and has no jobs yet; Runner Diagnostic #2671 has one queued job. No current-HEAD test result is available.
 - [ ] Inspect fresh diagnostics/coverage, repair confirmed failures, and run full test/race/fuzz/Vet validation.
+
+
+### Increment 1003 — Development ledger reconciliation
+
+- [x] Corrected the inaccurate Increment 1002 statement: Increment 1001's plan file existed, but its status entry was missing.
+- [x] Added the missing Increment 1001 status summary with the exact test-only commit and pending validation state.
+- [x] Archived the reconciliation plan: `docs/plans/2026-12-19-ledger-reconciliation-increment-1003.md`.
+- [x] Confirmed Go CI #3057 still has no jobs and Runner Diagnostic #2671 still has one queued job; no test pass/fail result is available.
+- [ ] Obtain current-HEAD diagnostics and coverage; then continue evidence-based code fixes and full validation.
