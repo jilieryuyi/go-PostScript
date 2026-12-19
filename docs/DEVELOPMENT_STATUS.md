@@ -8089,3 +8089,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Added edge-path tests in existing `parser/parser_test.go`; no new test file.
 - [x] Test cases cover malformed array/procedure/dictionary boundaries, unterminated composites, binary metadata, nil materialization budget, resolver-time depth change, and adjacent source-coordinate deltas.
 - [ ] Fresh formatting, tests, and Parser coverage validation pending.
+
+## 2026-12-19 — Increment 970
+
+- [x] Parser EOF stream regression tests added to existing `parser/parser_test.go` (no new test file).
+- [ ] CI and Parser coverage validation pending; no test-pass or 100% coverage claim.
+- Next: inspect fresh Parser coverage artifact and continue uncovered branches; keep module tests grouped.
