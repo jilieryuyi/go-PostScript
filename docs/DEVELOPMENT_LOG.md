@@ -5090,3 +5090,16 @@
 - Go CI Runs 50417544318/50417567799 and Runner Diagnostic Runs 50417544333/50417567823 all failed. Job steps and logs were unavailable (steps=null, logs_url=null); root cause unknown. CI failure does not block the next increment.
 - Plan: docs/plans/2026-12-19-vm-aload-astore-copy-access-increment-527.md.
 - Test commits: e0445e4dbd0f8de6ee11958175d397e36c98a7b5, 115faf31ba2e8259af6c1a94347ef6127646c4c2.
+
+
+## 2026-12-19 — Increment 528: dictionary copy aliasing and merge boundaries
+- Added TestDictionaryCopyAliasAndExactCapacityMergeBoundaries to the existing vm/vm_test.go.
+- Self-copy case pushes two separate object wrappers referencing the same dictionary and verifies the VM returns one destination alias without changing entries or insertion order.
+- Exact-capacity replacement-only merge verifies source values replace matching destination values without consuming extra capacity and preserves destination insertion order.
+- Over-capacity merge with a new source key verifies error atomicity: operand references/order, destination entries/order, and pre-existing values remain unchanged.
+- Inspection confirmed Dictionary.CopyFrom already performs permission checks, self-copy handling, candidate construction, and capacity validation before commit; no production change was necessary.
+- No new test file; related dictionary copy tests remain grouped in vm/vm_test.go.
+- Local gofmt and Go tests were not executed through this environment; no pass is claimed.
+- Push workflow lookup for test commit d1c2216ac16dceeaca9f16608ea1ffdcced7fd57 returned no runs; CI status unavailable. This does not block further development.
+- Plan: docs/plans/2026-12-19-dictionary-copy-alias-merge-increment-528.md.
+- Test commit: d1c2216ac16dceeaca9f16608ea1ffdcced7fd57.
