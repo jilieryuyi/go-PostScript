@@ -17,7 +17,7 @@ Cover the combined case where two distinct BOS token payloads expose overlapping
 - [x] Add focused test to `parser/parser_test.go`.
 - [x] Verify first Resolver mutation cannot alter the second BOS snapshot or AST.
 - [x] Update plan index, status, and log with commit and CI observations.
-- [ ] Inspect CI jobs/logs; no tests may be marked passed without execution evidence.
+- [x] Inspect CI jobs/logs; no tests may be marked passed without execution evidence.
 
 ## Validation baseline
 - Branch: `main`.
@@ -32,3 +32,7 @@ Cover the combined case where two distinct BOS token payloads expose overlapping
 - Also verifies Resolver call count, AST shape, Parser completion state, and cached Program identity.
 - Test commit: `652c64c78a9afcb90627c5de59bdbcc69e1afa84`.
 - No production changes and no new test file.
+## CI observation
+- Go CI run `50533364826` (#3224): pending with an empty Jobs list.
+- Runner Diagnostic run `50533364842` (#2838): queued; validation job `155924661102` has no steps/log URL.
+- No executable test output is available. Focused/full tests, race, fuzz, coverage, and vet remain unverified; no pass is claimed.
