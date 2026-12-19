@@ -6922,3 +6922,9 @@ Formatting and tests remain unexecuted because the current GitHub connection doe
 Moved Parser-side Type 3/6 resolver invocation from the start of binary-object materialization to after the record metadata/payload validation switch. This prevents caller-controlled resolver side effects for malformed name records while retaining the prior per-expanded-occurrence behavior for valid shared Type 9 references. Added `TestBinaryObjectNodeValidatesSystemNameMetadataBeforeResolver` to the existing `parser/parser_test.go`, covering both Type 3 and Type 6 malformed metadata and asserting that the resolver is not called. No new test file was added.
 
 Formatting and tests remain unexecuted because the current GitHub connection does not provide a repository runtime. No passing result or coverage percentage is claimed; CI failure does not block continued development.
+
+## 2026-12-19 — Increment 866: malformed BOS name payloads skip resolver callbacks
+
+Expanded the existing Parser resolver-boundary regression in `parser/parser_test.go`. For both Type 3 and Type 6 BOS name records, the test now covers an invalid encoded-system-name sentinel and a payload with the wrong Go representation. Every malformed case asserts that structural validation fails and the caller-supplied resolver is never invoked. The test remains grouped in the existing Parser test file; no additional test file or production-code change was introduced.
+
+Runtime gofmt and tests remain unexecuted because the available GitHub connection does not provide a repository runtime. The latest observed Go CI and Runner Diagnostic jobs failed before reporting any steps (runner_id=0), so the cause is not attributed to the code. No passing result or coverage percentage is claimed; CI failure does not block continued development.
