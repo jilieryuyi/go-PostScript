@@ -7773,3 +7773,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Increment 949: aligned BOS metadata, reference-length, BOS wrapper AST, and ASCII opener-token span assertions with Parser contracts. Commit `29a4e5d`.
 - [ ] CI #2890 running; #2891 pending for latest code.
 - [ ] CI #2503 (previous source) still showed Parser tests failing and 97.0% statement coverage. Do not claim current changes passed until #2891 completes.
+
+
+## 2026-12-19 — Increment 950
+
+- [x] Parser fuzz helper formatting corrected.
+- [x] Malformed-atom test tokens now have valid zero-width source spans, allowing payload validation to run.
+- [x] Remaining VM Vet step-count type mismatch corrected.
+- [ ] CI #2892 running; #2893 queued for latest code.
+- [ ] CI #2505 for the prior commit failed on additional Lexer behavior/expectation tests and Parser BOS/coverage cases. These remain open and are not represented as fixed by Increment 950.
