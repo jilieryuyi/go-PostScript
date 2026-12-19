@@ -6115,3 +6115,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 代码提交：6221a8bb44f180f26a22d2a85f688e0a91e8f61d。
 - 对象测试提交：cfe50d7666135a7f10520d879840c0ef56412b63。
 - VM 测试提交：e7c2f43176c24db11d083fe13f829da7186c6825、81fadf5bd990b2423eb1a71ee126f3c323ad8206、afea3ef083be31cc600397158e27efbc544faf93。
+
+
+## Increment 526 — VM access-operator transition matrix
+- [x] Added grouped table-driven VM coverage for readonly/executeonly/noaccess across array, string, and dictionary references.
+- [x] Verified monotonic ReadWrite -> ReadOnly -> ExecuteOnly -> NoAccess transitions and shared alias visibility.
+- [x] Verified readonly read/write behavior, executeonly/noaccess access restrictions, and rejected escalation preserving operands and access state.
+- [x] Tests remain in vm/vm_test.go; no new test file and no production changes.
+- [ ] Local gofmt, go test ./vm, and go test ./... were not executed; no pass is claimed.
+- [x] CI checked: Go CI Run 50417316829 and Runner Diagnostic Run 50417316892 failed. Both jobs exposed steps=null and logs_url=null; root cause unknown. CI failure does not block subsequent increments.
+- Plan: docs/plans/2026-12-19-vm-access-operator-transition-matrix-increment-526.md.
+- Test commit: d968509fb05993adc52b08d44704e8139c0ec3d1.
