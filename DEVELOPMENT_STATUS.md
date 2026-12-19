@@ -6013,3 +6013,12 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] CI #3351 remains queued with zero steps; no tests or coverage claimed.
 - [ ] Run current-main CI and address measured coverage gaps or reproduced failures.
 - Status: no concrete numeric grammar defect identified.
+
+
+## Increment 1226 — Lexer token-boundary audit
+- [x] Reviewed whitespace/comment termination and CRLF/Form Feed handling.
+- [x] Reviewed delimiter and name token boundaries, including slash-prefixed names.
+- [x] Reviewed binary-token introducer boundaries and exhaustive byte-domain tests.
+- [x] CI #3351 remains queued with zero steps; no runtime test or coverage pass is claimed.
+- [ ] Obtain current-main test, race, fuzz, vet, and 100.0% coverage results.
+- Status: no concrete token-boundary defect identified.
