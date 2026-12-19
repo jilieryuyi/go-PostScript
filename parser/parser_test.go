@@ -28068,9 +28068,9 @@ func TestParseSourceTopLevelTriviaPreservesFailureAtomicity(t *testing.T) {
 		name   string
 		source string
 	}{
-		{name: "leading trivia", source: "% header\\r\\n\\t@"},
-		{name: "after atomic root", source: "% header\\r\\n17 % before error\\n@"},
-		{name: "after composite root", source: "% header\\r\\n[1] % before error\\r\\n@"},
+		{name: "leading trivia", source: "% header\r\n\t@"},
+		{name: "after atomic root", source: "% header\r\n17 % before error\n@"},
+		{name: "after composite root", source: "% header\r\n[1] % before error\r\n@"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
