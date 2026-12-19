@@ -916,3 +916,12 @@
 - gofmt and Go test execution remain unverified pending runner availability.
 
 - CI snapshot for Increment 1151 test commit `6e02fd2362408a0755582517f4a76d9b7617646f`: Go CI run `50540528598` is pending with no jobs allocated; Runner Diagnostic run `50540528627` is queued with job `155947132818` not started. Combined commit status reports no checks. Increment 1150 Go CI run `50540372420` has since been cancelled; its Runner Diagnostic run `50540372462` remains queued with job `155946620240` not started. No gofmt or Go test execution evidence is available; validation remains pending.
+
+
+## 2026-12-20 — Increment 1152: Resolver mutation of BOS headers and capacity-tail records
+- Archived the incremental plan before implementation at `docs/plans/2026-12-20-parser-resolver-bos-header-capacity-snapshot-increment-1152.md`.
+- Added `TestParserResolverMutationOfCallerBOSHeaderAndCapacityTailDoesNotChangeSnapshot` to the existing Parser test file; no new test file and no production changes.
+- The Resolver callback mutates the caller-owned nested BOS scalar metadata, clears its `Objects` slice header, and overwrites both a visible object record and a capacity-only record.
+- The test verifies the Parser snapshot retains original metadata, len/cap, visible/capacity-tail values, and that Parse materializes the original integer while resolving the outer encoded name exactly once.
+- Test commit: `43ca91803ebd9f82f7159c43d68d8b4e2dc99c5b`.
+- gofmt and Go test execution remain unverified pending runner availability.
