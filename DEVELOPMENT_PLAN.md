@@ -2840,3 +2840,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted through the available GitHub connection; no passing result is claimed.
 - CI push workflow status pending; CI failures do not block independent development.
 - Implementation complete; runtime validation pending.
+
+
+### 2026-12-19 — Increment 853: malformed BOS nested in array and dictionary
+- [x] Archived the plan before implementation: `docs/plans/2026-12-19-parser-array-dictionary-malformed-bos-increment-853.md`.
+- [x] Added `TestParseSourceArrayDictionaryNestedMalformedBOSRollsBackAllFrames` to existing `parser/parser_test.go`; no new test file.
+- [x] Source contains an earlier valid root, an ASCII array, a nested dictionary, and a malformed BOS dictionary value.
+- [x] Asserts the entire Program is withheld and the unsupported-record SyntaxError points to the inner BOS envelope at its expected source position.
+- [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted through the available GitHub connection; no passing result is claimed.
+- CI push workflow status pending; CI failures do not block independent development.
+- Implementation complete; runtime validation pending.
