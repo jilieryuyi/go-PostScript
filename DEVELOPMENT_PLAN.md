@@ -4454,6 +4454,7 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Add focused regression to existing `parser/parser_test.go` using two sibling references to one nested branch.
 - [x] Assert per-occurrence same-index callbacks, first miss preservation, second hit, AST independence, Parser state/cache.
 - [x] Keep the test in existing `parser/parser_test.go`; no production changes or new test file.
+- [x] Keep test in existing Parser test file; no production code change or new test file.
 - [ ] Recheck CI; no pass claims without execution logs.
 - Test commit: `0e1faa3f208e61886a21e3e73f612f63000f9c39`. CI baseline: Go CI #3210 pending without jobs; Runner Diagnostic #2824 queued without steps/logs. Execution remains unverified.
 
@@ -4481,7 +4482,7 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Refresh main/Actions and inspect shared-cycle plus same-index Resolver tests.
 - [x] Confirm no direct test combines shared cyclic roots with same-index miss-then-hit outcomes.
 - [x] Archive plan before implementation: `docs/plans/2026-12-20-parser-shared-cyclic-roots-miss-hit-increment-1107.md`.
-- [ ] Add regression to existing `parser/parser_test.go`.
-- [ ] Assert per-root cycle closure, miss preservation, later hit, AST independence, Parser state and cached Parse.
+- [x] Add regression to existing `parser/parser_test.go`.
+- [x] Assert per-root cycle closure, miss preservation, later hit, AST independence, Parser state and cached Parse.
 - [ ] Recheck CI; no pass claims without execution logs.
-- Baseline: Go CI run `50530923755` pending without jobs; Runner Diagnostic `50530923787` queued without steps/logs.
+- Test commit: `d2500490196e83f1dca24d7a20fe3a1f286d58d5`. Baseline: Go CI run `50530923755` pending without jobs; Runner Diagnostic `50530923787` queued without steps/logs. Test execution remains unverified.
