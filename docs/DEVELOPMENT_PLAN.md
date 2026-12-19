@@ -6252,3 +6252,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Go CI #2827: formatting step failed and tests were skipped; coverage gate, race, fuzz, and vet steps failed. Runner Diagnostic #2441: complete test suite and 100% lexer/parser coverage gate failed. Logs unavailable; exact causes undetermined.
 - [x] Follow-up formatting cleanup committed as `c1d4ce4aee3ceb58953be82eef2d90a0c30caddd`; no CI rerun was reported for this follow-up commit.
 - Test commit: `f2af246fc7c9888f2342afb5783d75a412ccf994`.
+
+
+### Increment 934 — lexer binary-sequence naming and escape fixes
+
+- [x] Archived `docs/plans/2026-12-19-lexer-binary-sequence-name-and-escape-fixes-increment-934.md` before changes.
+- [x] Renamed the decoded binary object sequence payload type to `BinaryObjectSequenceData`; kept the lexical token kind `BinaryObjectSequence` unchanged. Updated lexer decoder, lexer tests, parser production code, and parser tests.
+- [x] Fixed malformed tab/form-feed rune escapes and the hex-string expected-byte escape in the existing `lexer/lexer_test.go` whitespace matrix.
+- [x] Kept tests in existing module test files; no new test files.
+- [ ] Local gofmt, `go test ./...`, race, vet, fuzz, and coverage have not been executed locally; no pass/coverage claim is made.
+- [ ] CI result for the fixes has not yet been checked.
+- Relevant commits: `bc2276dee9aab37d9da252089bb06b4f7c5518c6`, `751c0d34e38ac98a940ae3ed5e2e9306d3872881`, `8a787291ba67ffcdd66cc979a9c834b83b1c5cd6`, `584d46ab22a5e842c4773c8f46a8b1c41a7d817e`, `34c49942e0697c2cdeaf071ce506368176ba0610`, `52e781d9ca741afe09d44e6de4a26c06198cbe04`.
