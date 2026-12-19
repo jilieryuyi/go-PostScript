@@ -8001,3 +8001,12 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 ## 2026-12-20 — Increment 1212: concrete CI test defects
 - Corrected Parser test full-capacity view comparisons and VM bottom-index expectation based on CI #3302 diagnostics.
 - No new test files; latest CI validation pending.
+
+
+## 2026-12-20 — Increment 1213: multi-module CI remediation
+- Plan archived in `docs/plans/2026-12-20-lexer-object-parser-vm-ci-remediation-increment-1213.md`.
+- Added textual Boolean token recognition and corrected Lexer recovery, UTF-8, ASCII85, and BOS test fixtures.
+- Fixed non-zero-sized Object identity and corrected access/alias expectations.
+- Corrected Parser clone helper, cycle AST, and precondition assertions.
+- Strengthened VM operator callback stack-integrity checks; corrected VM bind/alias/stopped test fixtures.
+- No new test files. CI #3319 is pending; no tests or coverage are claimed passing.
