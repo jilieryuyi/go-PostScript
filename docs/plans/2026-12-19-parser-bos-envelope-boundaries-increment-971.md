@@ -13,13 +13,23 @@ Increment 970 added malformed EOF stream regressions. Continue Parser coverage w
 - Record CI status separately; CI failure does not block further work.
 
 ## Checklist
-- [ ] Test normal header threshold at count 255.
-- [ ] Test extended header threshold at count 256.
-- [ ] Test total-size below header and exact header-only boundaries.
-- [ ] Test exact maximum record count and one-record overflow.
+- [x] Test normal header threshold at count 255.
+- [x] Test extended header threshold at count 256.
+- [x] Test total-size below header and exact header-only boundaries.
+- [x] Test exact maximum record count and one-record overflow.
 - [ ] Test source-span matching and mismatch with non-zero offsets.
 - [ ] Update development plan, status, and log.
 - [ ] Inspect CI evidence; do not claim tests ran unless logs show Go test output.
 
 ## Acceptance
 All matrix cases are grouped in `parser/parser_test.go`, diagnostics match current validator contracts, and changes are committed to `main`. Test execution and coverage remain unverified until supported by actual runner output.
+
+
+## Implementation record
+
+Added `TestValidateBinarySequenceMetadataHeaderAndRecordBoundaries` to the existing `parser/parser_test.go`. It covers the 255/256 top-level count header transition, too-small header sizes, exact header-only boundaries, and exact/overflow record capacity for both header formats. No production code changes and no additional Parser test file.
+
+## Verification boundary
+
+- [ ] Go test execution and coverage profile pending; no local Go command output is available.
+- CI for the test commit is queued/pending (Go CI #2948, Runner Diagnostic #2562). No test-pass claim.
