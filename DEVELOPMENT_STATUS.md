@@ -4470,7 +4470,8 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] 增量计划归档：`docs/plans/2026-12-20-parser-bos-overflow-metadata-precedence-increment-1085.md`。
 - 计划归档提交：`593610981b827565662eddc49dfe5ae3bffd3038`；计划索引提交：`66dfd44a05d6a2fb749accda1fde12df4b64afc2`。
 - 测试提交：`97d1aaf52662df55295a63f47bfd760ccb6542a5`。
-- [ ] 尚未取得实际 Go 测试执行日志；不标记测试通过。- Go CI #3188：https://github.com/jilieryuyi/go-PostScript/actions/runs/50526801560 （pending，查询时无 job）。
+- [ ] 尚未取得实际 Go 测试执行日志；不标记测试通过。
+- Go CI #3188：https://github.com/jilieryuyi/go-PostScript/actions/runs/50526801560 （pending，查询时无 job）。
 - Runner Diagnostic #2802：https://github.com/jilieryuyi/go-PostScript/actions/runs/50526801522 （queued，validation job `155904181510` 尚未分配 Runner）。
 - [ ] 尚无实际 Go 测试执行日志；本轮测试只完成代码审查与提交，不能标记通过。
 
@@ -4484,4 +4485,6 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - 回归测试提交：`57fe2a067315c9a8fb95679c4a597057a026088b`。
 - [ ] 尚未取得实际 Go 测试执行日志；不标记测试通过。- 递归代码缩进规范化提交：`d02f053a0e132b0996e98e9978c80505fe2b5619`。
 - Go CI #3189：https://github.com/jilieryuyi/go-PostScript/actions/runs/50526989058 （pending，查询时无 job）。
-- Runner Diagnostic #2803：https://github.com/jilieryuyi/go-PostScript/actions/runs/50526989049 （queued，尚未分配 Runner）。
+- Runner Diagnostic #2803：https://github.com/jilieryuyi/go-PostScript/actions/runs/50526989049 （queued，尚未分配 Runner）。- Go CI #3190：https://github.com/jilieryuyi/go-PostScript/actions/runs/50527043449 （pending，查询时无 job）。
+- Runner Diagnostic #2804：https://github.com/jilieryuyi/go-PostScript/actions/runs/50527043491 （queued，尚未分配 Runner）。
+- [ ] Increment 1086 仍未取得实际测试日志；不标记测试通过。
