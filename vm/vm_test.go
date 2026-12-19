@@ -35,7 +35,7 @@ func TestOperandStackBoundariesAndOrder(t *testing.T) {
 	if got := stack.values[len(stack.values)-1]; got.Value != int64(2) {
 		t.Fatalf("Peek top = %#v, %v", got, err)
 	}
-	if got, err := stack.At(1); err != nil || got.Value != int64(1) {
+	if got, err := stack.At(0); err != nil || got.Value != int64(1) {
 		t.Fatalf("At bottom index = %#v, %v", got, err)
 	}
 	if got := stack.values[len(stack.values)-1]; got.Value != int64(2) {
