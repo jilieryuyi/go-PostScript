@@ -30,3 +30,8 @@ No new test file was added. Existing parser tests exercise overlapping and trans
 
 ## Validation
 GitHub file operations do not execute Go commands. Formatting, compilation, tests, race, vet, and benchmark measurements have not been run in this session. No speedup or passing test result is claimed.
+
+## CI follow-up
+- Go CI #2569 and Runner Diagnostic #2183 failed on production commit 56d25dd.
+- Both jobs returned null step lists and null log URLs; log downloads returned BlobNotFound (404).
+- Root cause is unavailable. Local formatting, compilation, tests, and benchmarks remain unexecuted.
