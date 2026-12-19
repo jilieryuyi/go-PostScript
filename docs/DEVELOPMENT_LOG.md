@@ -7669,3 +7669,10 @@ Archived the next incremental plan at `docs/plans/2026-12-19-parser-source-span-
 Aligned Parser test expectations with the current public diagnostics (literal PostScript delimiters), the whole-stream EOF preflight contract, and the documented BOS reachable-root rule. Replaced a malformed multi-node cycle fixture with a contiguous-reference cycle entered from distinct roots, corrected mixed shared-DAG branch topology, and raised the dual-cycle root retry boundary to 7. All changes remain in `parser/parser_test.go`.
 
 Commits: `169c8ee`, `9dd4329`, `4c39b89`, `307a133`, `65aa70d`. Fresh CI pending.
+
+
+### Increment 981 — BOS preflight audit and regression extension
+
+Reviewed the Parser BOS preflight/materialization flow. Structural preflight traverses only declared roots and recursively reachable records, shares the node budget across roots, and does not invoke the system-name resolver. Existing tests already reject malformed reachable later roots before resolver side effects and ignore unreachable malformed payloads. Extended the existing `TestParseBinaryObjectSequenceIgnoresUnreachableRecordsDuringPreflight` table with an unreachable unsupported Type 99 tail record. The change stays in `parser/parser_test.go`; no new test file. Commit: `842cb79e812e9bd0f219d497c8a9ed0af2001e72`.
+
+The push-workflow query and combined-status query returned no checks for this commit at inspection time. No local Go execution is available here; test, formatting, race, fuzz, Vet, and coverage results remain unverified. Source-span audit remains open.
