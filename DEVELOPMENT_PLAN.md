@@ -2323,8 +2323,9 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 ### Increment 791 — Late malformed BOS rollback and parser state isolation
 - [x] Archive plan at `docs/plans/2026-12-19-parser-late-malformed-bos-rollback-increment-791.md`.
-- [ ] Add bounded fuzz coverage to existing `parser/parser_test.go`; no new test file.
-- [ ] Cover malformed BOS payload classes after valid BOS and ASCII roots.
-- [ ] Verify no partial Program, exact error position, cursor/depth rollback, stable repeated Parse, and fresh-parser isolation.
+- [x] Add bounded fuzz coverage to existing `parser/parser_test.go`; no new test file.
+- [x] Cover malformed BOS payload classes after valid BOS and ASCII roots.
+- [x] Verify no partial Program, exact error position, cursor/depth rollback, stable repeated Parse, and fresh-parser isolation.
 - [ ] Run gofmt, focused fuzzing, parser/full tests, race, and vet when available.
-- [ ] Record CI result; failures do not block development.
+- [x] Record CI result; failures do not block development.
+- CI: Go CI #2626 and Runner Diagnostic #2240 failed for implementation commit `c3d52e49febeb9c18babe4e43aea0fbbb428f76d`; both job-step lists were empty and logs returned BlobNotFound. Root cause unknown; CI failure does not block development. Runtime validation pending.
