@@ -5951,3 +5951,5 @@
 - [ ] Local gofmt, `go test ./lexer`, `go test ./...`, active fuzzing, and coverage have not been executed; no pass or coverage result is claimed.
 - Plan: `docs/plans/2026-12-19-lexer-forward-progress-fuzz-increment-661.md`.
 - Test commit: `124c2b9a3186ba5c8c2700d8ab5adbe696c47946`.
+
+- GitHub Actions for test commit `124c2b9a3186ba5c8c2700d8ab5adbe696c47946`: Go CI (run 2463) and Runner Diagnostic (run 2077) both failed; log retrieval returned 404, so the cause is unconfirmed. No CI pass is claimed.
