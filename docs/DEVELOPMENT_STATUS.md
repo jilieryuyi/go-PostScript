@@ -7796,3 +7796,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 - [ ] CI run #2508 and #2894 are currently in progress.
 - No test/coverage pass is claimed until both runs complete.
+
+
+## 2026-12-19 — Increment 952
+
+- [x] BOS scalar, top-level-count and executable-flag tests now inspect the BOS wrapper's Children rather than expecting flattened Program roots.
+- [x] Sequence metadata test validates deep-cloned payload content rather than original pointer identity.
+- [x] Nested binary-array fixtures now provide matching Length metadata.
+- [x] Shared-cycle fixture EOF is positioned after closing delimiters.
+- [ ] CI pending for `df6fad2`.
+- CI #2508 on prior commit `d1701e2` failed; remaining failures include these BOS wrapper/metadata contracts and Lexer test/coverage gaps.
