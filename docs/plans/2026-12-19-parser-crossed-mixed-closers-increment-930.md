@@ -15,7 +15,7 @@ Verify that crossed closing delimiters are diagnosed at the exact offending toke
 - [x] Added `TestParseCrossedMixedCompositeClosersReportExactTokenAndRollback` to `parser/parser_test.go`.
 - [x] Verified each fixture's intended nesting and selected the first mismatched closing token from Lexer output.
 - [ ] Update `docs/DEVELOPMENT_PLAN.md`, this plan, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
-- [ ] Check CI metadata and record results without blocking development.
+- [x] Checked push CI: Go CI #2824 and Runner Diagnostic #2438 failed; both jobs returned `steps=null` and `logs_url=null`, so root cause is unknown. CI failure did not block progress.
 - [ ] Run gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage when a Go runtime is available.
 
 ## Validation constraints
