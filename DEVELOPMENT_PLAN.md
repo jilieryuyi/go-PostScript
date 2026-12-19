@@ -1710,3 +1710,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] No production changes; tests remain grouped in `parser/parser_test.go`.
 - [x] Plan archived at `docs/plans/2026-12-19-parser-arbitrary-stream-failure-cursor-convergence-increment-718.md`.
 - [ ] gofmt, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet have not been executed; no pass is claimed.
+
+
+### Increment 719 — EOF-aware composite failure cursor invariant
+
+- [x] Corrected Increment 718's overstrict non-EOF failure cursor assertion.
+- [x] Added explicit unterminated array, procedure, dictionary, and nested-composite fuzz seeds.
+- [x] Failed Parse requires an available current token; EOF is accepted only at the final snapshot position.
+- [x] Reused `parser/parser_test.go`; no new test file or production change.
+- [x] Plan archived at `docs/plans/2026-12-19-eof-aware-composite-failure-cursor-increment-719.md`.
+- [ ] gofmt, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet have not been executed; no pass is claimed.

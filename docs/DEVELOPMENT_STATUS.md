@@ -6840,3 +6840,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Local formatting, focused fuzz, package/full tests, race, and vet remain unexecuted; no passing result is claimed.
 - CI outcome: pending; failures do not block independent development.
 - Plan: `docs/plans/2026-12-19-parser-arbitrary-stream-failure-cursor-convergence-increment-718.md`.
+
+
+## Increment 719 — EOF-aware composite failure cursor invariant
+- [x] Corrected the prior overstrict non-EOF assertion: EOF is valid for unterminated composites.
+- [x] Added unterminated array/procedure/dictionary and nested-composite seeds.
+- [x] Require a valid current token; current EOF must be the final parser snapshot token.
+- [x] No new test file or production change; parser tests remain grouped.
+- [ ] Formatting, focused fuzz, package/full tests, race, and vet are unexecuted; no pass claimed.
+- CI status pending; failures do not block development.
+- Plan: `docs/plans/2026-12-19-eof-aware-composite-failure-cursor-increment-719.md`.

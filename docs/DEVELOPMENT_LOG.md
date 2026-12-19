@@ -6542,3 +6542,13 @@
 - 无生产代码改动；测试继续集中在 `parser/parser_test.go`。
 - 计划：`docs/plans/2026-12-19-parser-arbitrary-stream-failure-cursor-convergence-increment-718.md`。
 - gofmt、focused fuzz、`go test ./parser`、`go test ./...`、race、vet 尚未执行，不声明通过。
+
+
+## 2026-12-19 — Increment 719: EOF-aware composite failure cursor invariant
+
+- 修正 Increment 718 对失败游标的过严断言：未闭合数组、过程、字典在 EOF 处失败时，EOF 是合法的当前 Token。
+- 任意 Token 流 Fuzz 增加数组、过程、字典及嵌套复合结构的未闭合种子。
+- 失败后要求 current Token 有效；若当前 Token 为 EOF，则必须是 Token 快照中的最后一个 Token。
+- 测试仍集中于 `parser/parser_test.go`，无新增测试文件、无生产代码修改。
+- 计划：`docs/plans/2026-12-19-eof-aware-composite-failure-cursor-increment-719.md`。
+- gofmt、focused fuzz、Go tests、race、vet 尚未执行，不声明通过。
