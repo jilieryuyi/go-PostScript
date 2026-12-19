@@ -17,12 +17,12 @@ Ensure a populated BOS TotalSize agrees with the positioned lexer token span, in
 
 ## Acceptance
 - [x] Plan archived before implementation.
-- [ ] Source-span consistency implemented with overflow-safe arithmetic.
-- [ ] Regressions grouped in parser/parser_test.go.
+- [x] Source-span consistency implemented with overflow-safe arithmetic; the span includes the one-byte BOS introducer.
+- [x] Regressions grouped in parser/parser_test.go for shorter, longer, and exact spans.
 - [ ] Go formatting/tests/race status recorded without claiming unavailable checks.
 - [ ] CI lookup recorded; CI infrastructure failures do not block progress.
 
 ## Completion
-- Production implementation: pending.
-- Regression source: pending.
+- Production implementation: committed (`3a096b8`).
+- Regression source: committed (`f4b92f5`).
 - Runtime validation: pending.
