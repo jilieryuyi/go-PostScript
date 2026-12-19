@@ -22,9 +22,9 @@ Go CI #2907 / Runner Diagnostic #2521 ran after the EOF and unused-local correct
 ## Checklist
 
 - [x] Archive this plan before implementation.
-- [ ] Correct direct-helper negative-offset expectation and Parse-level BOS preflight expectations.
-- [ ] Correct nested Array/Procedure/Dictionary closer ordering and overlapping Dictionary opener spans.
-- [ ] Correct mixed-composite closer ordering and BOS ordinary-token interleaving coordinates.
+- [x] Direct `binaryObjectNode` negative-offset assertions now expect its specific negative-offset diagnostic; Parse-level BOS fuzz assertions expect the combined preflight range diagnostic.
+- [x] Nested Array/Procedure/Dictionary closer spans now follow stream order; Dictionary opener spans no longer overlap.
+- [x] Mixed-composite closer spans now follow stream order; BOS ordinary-token interleaving uses monotonic offsets and consistent single-line columns.
 - [ ] Update plan/status/log and inspect next CI.
 - [ ] Track VM test and Race failures as a separate increment.
 
