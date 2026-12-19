@@ -3965,9 +3965,9 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 ### 2026-12-20 — Increment 1044: shared Resolver concurrency across Parser instances
 - [x] Inspect same-instance single-flight coverage and Resolver interface documentation.
 - [x] Archive `docs/plans/2026-12-20-parser-shared-resolver-concurrency-increment-1044.md` before implementation.
-- [ ] Document that Parser instances do not serialize calls to a Resolver shared across instances; shared implementations must be concurrency-safe or externally synchronized.
-- [ ] Add a grouped concurrent two-Parser shared-Resolver regression to existing `parser/parser_test.go`; no new test file.
-- [ ] Verify overlapping callbacks, independent AST values, and per-Parser result caching without assuming callback order.
+- [x] Document that Parser instances do not serialize calls to a Resolver shared across instances; shared implementations must be concurrency-safe or externally synchronized.
+- [x] Add `TestParsersShareResolverConcurrently` to existing `parser/parser_test.go`; no new test file.
+- [x] Use a blocking Resolver to verify overlapping callbacks, independent AST values, and per-Parser result caching without assuming callback order.
 - [ ] Run gofmt, focused/full tests, race, and vet when a Go runner is available.
 - [ ] Inspect CI jobs/logs and record exact status.
 - Plan archive commit: `de993d2dce7ffbba91aec98ac3d864e809036880`.
