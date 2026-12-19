@@ -24,3 +24,5 @@
 - The target bounds inputs to 512 bytes; checks offset/position monotonicity, forward progress on tokens/errors, bounded EOF reachability, and stable repeated EOF.
 - Test commit: `124c2b9a3186ba5c8c2700d8ab5adbe696c47946`.
 - Local gofmt, focused/full Go tests, active fuzzing, and coverage have not been executed; no pass is claimed.
+
+- GitHub Actions: Go CI (run 2463) and Runner Diagnostic (run 2077) both concluded failure for test commit `124c2b9a3186ba5c8c2700d8ab5adbe696c47946`. Both job-log downloads returned 404; cause is unconfirmed and no CI pass is claimed.
