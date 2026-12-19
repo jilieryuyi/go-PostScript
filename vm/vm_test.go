@@ -16897,3 +16897,53 @@ func TestOperatorRegistryRejectedRegistrationsDoNotChangeExistingEntry(t *testin
 		t.Fatalf("registry names after rejected registrations = %v", names)
 	}
 }
+
+func TestOperatorRegistryConcurrentRegisterAndExecute(t *testing.T) {
+	registry := NewOperatorRegistry()
+	const workers = 8
+	const operationsPerWorker = 32
+	start := make(chan struct{})
+	var wg sync.WaitGroup
+
+	for worker := 0; worker < workers; worker++ {
+		worker := worker
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			<-start
+			for index := 0; index < operationsPerWorker; index++ {
+				name := fmt.Sprintf("increment-572-%d-%d", worker, index)
+				want := int64(worker*operationsPerWorker + index)
+				if err := registry.Register(name, func(active *ExecutionContext) error {
+					return active.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: want})
+				}); err != nil {
+					t.Errorf("Register(%q): %v", name, err)
+					return
+				}
+
+				context, err := NewExecutionContext(2, 2, 4)
+				if err != nil {
+					t.Errorf("NewExecutionContext for %q: %v", name, err)
+					return
+				}
+				if err := registry.Execute(name, context); err != nil {
+					t.Errorf("Execute(%q): %v", name, err)
+					return
+				}
+				got, err := context.OperandStack.Pop()
+				if err != nil || got.Kind != object.IntegerKind || got.Value != want {
+					t.Errorf("Execute(%q) result = %#v, %v; want integer %d", name, got, err, want)
+					return
+				}
+			}
+		}()
+	}
+
+	close(start)
+	wg.Wait()
+
+	want := workers * operationsPerWorker
+	if got := len(registry.Names()); got != want {
+		t.Fatalf("registered operator count = %d, want %d", got, want)
+	}
+}
