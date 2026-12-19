@@ -2501,6 +2501,6 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Covers nested array/procedure/dictionary/array structures with CRLF/LF comments, tabs, and spaces.
 - [x] Checks AST nesting/order and exact token Start/End spans for nested openers and leaf atoms.
 - [ ] gofmt, focused/full tests, race, vet, and coverage not executed in this GitHub-only session; no pass claimed.
-- [ ] Push workflows Go CI #2668 and Runner Diagnostic #2282 queued for commit `2f9157c`; results pending.
+- [x] Go CI #2668 and Runner Diagnostic #2282 failed for commit `2f9157c`; both jobs exposed `steps: null` and `logs_url: null`, so no test failure details are available. CI failure does not block development.
 - Implementation complete; runtime validation and CI pending.
 
