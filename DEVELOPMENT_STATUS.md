@@ -4412,3 +4412,13 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - 本轮 Actions：Go CI run `50525748219` pending、暂无 jobs；Runner Diagnostic run `50525748241` 的 validation job `155900884937` queued、暂无日志。尚无实际测试结果。
 - Go CI: https://github.com/jilieryuyi/go-PostScript/actions/runs/50525748219
 - Runner Diagnostic: https://github.com/jilieryuyi/go-PostScript/actions/runs/50525748241
+
+
+## Increment 1081 — EOF 帧错误优先级
+- **状态：回归测试已提交；CI 执行结果待确认**
+- [x] 新增 `TestParseEOFFramingPrecedesTrailingTokenValidation`。
+- [x] 覆盖 EOF 后出现未知 Token Kind、非法 Integer Payload 两种情况，验证均优先返回 `tokens found after EOF`。
+- [x] 验证错误位置指向第一个 EOF、Resolver 调用为 0、Parser 状态不变、重复 Parse 返回缓存错误。
+- [x] 测试集中在 `parser/parser_test.go`，未新增测试文件、未修改生产代码。
+- 测试提交：`e515f7b5c3a1ff8701a3cadd90098b81542b0286`。
+- [ ] 尚未取得实际 Go 测试执行日志，不标记通过。
