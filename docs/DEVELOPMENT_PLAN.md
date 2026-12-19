@@ -5557,3 +5557,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Asserts no partial Program, exact BOS SyntaxError/source position, rollback to the outermost Dictionary opener, depth restoration, and cached error identity.
 - [ ] gofmt, focused fuzz, package/full tests, race, and vet remain unexecuted; no pass is claimed.
 - [ ] CI outcome pending; failures do not block the next increment.
+
+
+### Increment 772 — Mixed composite BOS failure rollback fuzzing
+
+- [x] Archived the increment plan before implementation.
+- [x] Added `FuzzParserMixedCompositeBOSErrorRollback` to the existing `parser/parser_test.go`; no new test file.
+- [x] Generates two to six nested wrappers cycling through Array, Procedure, and Dictionary, guaranteeing at least two distinct composite kinds.
+- [x] Varies zero to two valid scalar prefixes, BOS root count/index, and negative or beyond-end zero-length reference offsets.
+- [x] Asserts no partial Program, exact BOS SyntaxError/source position, rollback to the outermost composite opener, depth restoration, and cached error identity.
+- [ ] gofmt, focused fuzz, package/full tests, race, and vet remain unexecuted; no pass is claimed.
+- [ ] CI outcome pending; failures do not block the next increment.
