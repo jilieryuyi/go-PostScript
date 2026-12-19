@@ -17,3 +17,14 @@ Test-only changes in the existing `vm/vm_test.go`; no new test file. Production 
 
 ## Completion criteria
 With multiple requested kinds, removal chooses the topmost matching marker by stack position, not by order of the kinds slice. Invalid/nil marker payloads are ignored, and cleanup zeroes only the removed suffix.
+
+## Delivery status
+- [x] Added coverage in existing `vm/vm_test.go` where candidate kinds are passed as loop then repeat, but the repeat marker is closer to the stack top.
+- [x] Asserted the nearest repeat marker wins regardless of candidate-list order.
+- [x] Included nil and unknown-kind marker payloads above the valid candidate; both are skipped without blocking the valid match.
+- [x] Verified the outer loop marker and composite procedure metadata remain intact, then can be removed independently.
+- [x] Verified all discarded backing slots are zeroed after each cleanup.
+- [x] No production code change and no new test file.
+- [ ] Local formatting, focused VM tests, and full suite have not been executed.
+- [ ] CI run for code commit `12455c8c6a2d12ff1b7813c73bc9b5dfd0f65ae2` pending inspection.
+- Status: test implementation complete; runtime/CI validation pending.
