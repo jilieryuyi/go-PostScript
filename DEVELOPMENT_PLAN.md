@@ -805,8 +805,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 
 ### 2026-12-19 — Increment 595: Repeat continuation marker budget exhaustion
-- [ ] Add a focused regression to existing `vm/vm_test.go` for budget exhaustion at a Repeat marker.
-- [ ] Verify first-iteration-only side effects, exact budget, marker cleanup, caller stack restoration, and exhausted-context reuse behavior.
-- [ ] Run Go formatting and tests when available; record unexecuted validation honestly.
-- [ ] Record CI independently.
+- [x] Added `TestRepeatContinuationMarkerBudgetExhaustionDoesNotStartNextIteration` to existing `vm/vm_test.go`; no extra test file.
+- [x] A three-iteration Repeat consumes the exact five-step budget on setup and its first complete two-object body; exhaustion occurs when the continuation marker attempts to advance.
+- [x] Verified only first-iteration values remain, no second iteration begins, execution stack/backing references are cleared, and caller stack/sentinel are restored.
+- [x] Verified a subsequent Execute remains rejected without changing operands, steps, or pending execution work.
+- [ ] Run `gofmt`, `go test ./vm`, and `go test ./...`; not executable through the current GitHub connection, no pass claimed.
+- [ ] Record CI outcome separately.
 - Plan archive: `docs/plans/2026-12-19-vm-repeat-marker-budget-exhaustion-increment-595.md`.
+- Test commit: `66002e8ef2b94885140c1761ca8eedcc6878accf`.
