@@ -15,13 +15,13 @@ Verify end-to-end that lexer-produced EOF tokens are zero-width and located at t
 - Assert the last syntax token ends before EOF when trailing trivia exists and that Parse succeeds with the expected AST.
 
 ## Acceptance
-- [ ] Archive plan before implementation.
-- [ ] Keep tests in existing parser/parser_test.go.
-- [ ] Cover LF and CRLF trailing trivia.
-- [ ] Cover comment-only and mixed whitespace/comment suffixes.
-- [ ] Assert EOF zero-width span and exact end-of-source position.
-- [ ] Assert AST and final syntax-token span.
-- [ ] No production change or extra test file unless a defect is exposed.
+- [x] Archived plan before implementation.
+- [x] Tests remain in existing `parser/parser_test.go`.
+- [x] Covered trailing LF and CRLF.
+- [x] Covered a trailing PostScript comment and mixed tab/comment/CRLF/spaces suffix.
+- [x] Asserted zero-width EOF and exact byte offset, line, and column at source end.
+- [x] Asserted successful one-node AST and preserved final integer-token span before trailing trivia.
+- [x] No production change or additional test file.
 - [ ] Record CI/runtime validation accurately; CI failures do not block progress.
 
 ## Validation
