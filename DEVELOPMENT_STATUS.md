@@ -3245,3 +3245,15 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - Status: production preflight and regression source committed; runtime validation pending.
 
 - Increment 905 CI observation: Go CI run `50480866946` and Runner Diagnostic run `50480866977` both failed; their job records expose `steps=null` and no test output. This is not evidence of a code-level test failure. Runtime validation remains pending; development continues.
+
+
+## 2026-12-19 — Increment 906: unknown token-kind preflight
+- [x] Archived plan before implementation: `docs/plans/2026-12-19-parser-unknown-token-kind-increment-906.md`.
+- [x] Added token-kind validation to complete-stream preflight; values beyond the lexer's declared `Mark` kind are rejected before parsing or Resolver callbacks.
+- [x] Preserved the declared `Illegal` kind as a normal positioned syntax error.
+- [x] Added grouped regressions for the first unknown kind and maximum uint8 kind, including error position, parser rollback, cached error identity, and Resolver side-effect prevention.
+- [x] Kept all tests in `parser/parser_test.go`; no additional test file.
+- [ ] `gofmt`, `go test ./parser`, `go test ./...`, and race tests not executed; no local Go runtime is exposed through the GitHub editing connection.
+- [ ] CI outcome pending; no test-pass claim.
+- Status: production implementation and regression source committed; runtime validation pending.
+- Commits: `50fcdac` (preflight validation), `e740ce8` (grouped regression tests).
