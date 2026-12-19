@@ -15,6 +15,6 @@
   - [x] Assert caller-owned execution stack identity and sentinel are restored.
   - [x] Assert repeated Execute is rejected without changing operands or retaining Loop markers.
   - [ ] Run gofmt, `go test ./vm`, and `go test ./...`; not executed through current GitHub connection, no pass claimed.
-  - [ ] Record CI independently; CI failure/unavailability does not block the next increment.
+  - [x] CI checked for test commit `5a0a4d8a7ed080e4e757b29a2e1599c270b4a88b`: Go CI run `50432943583` failed and Runner Diagnostic run `50432943682` failed. Both jobs report `steps=null` and `logs_url=null`; no combined status checks were returned. Root cause is not observable from the available GitHub API. CI failure is recorded and does not block the next independent increment.
 
 - Test commit: `5a0a4d8a7ed080e4e757b29a2e1599c270b4a88b`.
