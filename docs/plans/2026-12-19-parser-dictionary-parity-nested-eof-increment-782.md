@@ -7,7 +7,7 @@
 - [x] Verify all enclosing composite frames roll back to the failing top-level opener, depth returns to zero, and repeated Parse returns the cached error.
 - [x] Kept production code unchanged; no reproducible parser defect was identified.
 - [ ] Run gofmt, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet only when execution is available; do not claim unexecuted checks passed.
-- [ ] Record CI results independently; CI failures do not block the next increment.
+- [x] Record CI results independently; CI failures do not block the next increment. Go CI (run `50460589210`) and Runner Diagnostic (run `50460589102`) both failed for implementation commit `da6cd3ea5e644fdb38969cf6a6853f10620fee53`; job records contain no steps or logs URL, so the cause remains unverified.
 
 ## Completion
 
