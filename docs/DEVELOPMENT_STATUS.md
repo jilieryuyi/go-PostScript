@@ -7865,3 +7865,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Archived a focused Parser prevalidation fixture plan.
 - [ ] Repair only the structural-payload, token-stream-boundary, and top-level illegal-token fixtures in `parser/parser_test.go`.
 - [ ] Preserve production prevalidation; do not relax source-span or EOF checks.
+
+
+## 2026-12-19 — Increment 956
+
+- [x] Added valid zero-width spans to the five nested-composite fuzz fixture opener/closer pairs.
+- [x] Corrected EOF boundary rollback cursor expectation for preflight rejection.
+- [ ] CI pending for `8cabe72`.
