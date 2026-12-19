@@ -7637,3 +7637,10 @@ Increment 978 follow-up: extended the consolidated Parser source-span guard test
 
 
 Increment 978 follow-up: corrected the placement of the invalid composite-kind and invalid closing-token subtests. The initial edit had left them outside the grouped test function; commit `c31689a0a26afb2b9cb524d1971c22a7cc9c6e38` moves them inside. The updated function was fetched back from `main` and structurally inspected. Local Go tests were not run; CI for the correction commit is not yet visible.
+
+
+## Increment 979 — Parser BOS fuzz fixture repair
+
+Repaired four independent Parser fuzz fixture issues in the existing `parser/parser_test.go`: invalid-token preflight now expects the cursor to remain at zero; two shared BOS token roots are assigned monotonic source spans after order permutation; the shared empty/cyclic sibling assertion now accounts for the intermediate back-edge array; and the shared-cycle depth fixture's Type 9 length metadata matches its three-record reference range.
+
+Commit: `212d3c28cd62298e99c605f917991e9226ccec3f`. Remaining cycle graph fixtures and fresh gofmt/test/race verification are pending.
