@@ -6819,3 +6819,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 本地 gofmt、`go test ./parser`、`go test ./...`、主动 fuzz、race、vet、coverage 未执行；不声明通过。
 - [ ] CI workflow 结果待查询；CI 不阻塞开发。
 - 测试提交：`ac8ef4194d44013901c861d05374075ef783ca62`。
+
+
+## 2026-12-19 — Increment 687: Shared-cycle branch failure and sibling isolation
+- [x] 在既有 `parser/parser_test.go` 新增 `FuzzBinaryObjectNodeSharedCycleBranchFailureSiblingIsolation`。
+- [x] 深层入口经 bridge 进入共享 A/循环分支；浅层入口直接进入 A；A 另有包含标量的嵌套兄弟分支。
+- [x] Fuzz maxDepth 3..5，验证深浅入口边界及两种遍历顺序。
+- [x] 验证循环深度错误、调用方 path 恢复、失败后独立解析兄弟分支和标量源位置。
+- [x] 静态检查对象索引后修正浅层入口边；无生产代码修改，无新增测试文件。
+- [x] 计划已归档：`docs/plans/2026-12-19-shared-cycle-branch-failure-sibling-isolation-fuzz-increment-687.md`。
+- [ ] 本地 gofmt、`go test ./parser`、`go test ./...`、主动 fuzz、race、vet、coverage 未执行；不声明通过。
+- [ ] CI 查询待完成；CI 失败不阻塞开发。
+- 最终测试提交：`0eba973ad9d36538fef73cbf8e96f553a1a3dd74`。
