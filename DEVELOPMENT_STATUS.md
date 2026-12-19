@@ -4071,3 +4071,12 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - CI for test commit `e14312f7f2b95631197adb7356d955d3ffb1e1de`: Go CI #3131 (`50518452187`) is pending with zero jobs allocated; Runner Diagnostic #2745 (`50518452161`) has one validation job queued without steps/logs.
 - Plan: `docs/plans/2026-12-20-parser-resolver-panic-isolation-increment-1045.md`.
 - Implementation commit: `e14312f7f2b95631197adb7356d955d3ffb1e1de`.
+
+
+## Increment 1046 — BOS mid-resolution panic and partial-AST isolation
+- [x] Added `TestParserBOSMidResolutionPanicDoesNotReturnPartialProgram` beside existing BOS Resolver panic tests in `parser/parser_test.go`; no new test file.
+- [x] The test uses a two-root BOS sequence: the first encoded name resolves, the second Resolver callback panics. It asserts callback order, original panic value, nil Program (no partial AST escape), cached error identity, no repeated Resolver calls, and restored nesting depth.
+- [ ] gofmt and executable tests (`go test ./parser`, `go test ./...`, race, vet) remain unexecuted because no Go execution runner is exposed by the current GitHub editing connection. No test pass is claimed.
+- CI for test commit `b93d13eb89b8dda01c95b3700bfd4d00e92121b4`: Go CI #3132 (`50518636073`) is pending; its `test` job is queued with no steps/logs yet.
+- Plan: `docs/plans/2026-12-20-parser-bos-mid-resolution-panic-increment-1046.md`.
+- Test commit: `b93d13eb89b8dda01c95b3700bfd4d00e92121b4`.
