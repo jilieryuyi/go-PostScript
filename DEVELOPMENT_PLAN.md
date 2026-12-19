@@ -2780,3 +2780,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted through the available GitHub connection; no passing result is claimed.
 - CI push workflow status pending; failures do not block independent development.
 - Implementation complete; runtime validation pending.
+
+
+### 2026-12-19 — Increment 848: trivia-aware top-level failure atomicity
+- [x] Archived the plan before implementation: `docs/plans/2026-12-19-parser-trivia-failure-atomicity-increment-848.md`.
+- [x] Added `TestParseSourceTopLevelTriviaPreservesFailureAtomicity` to existing `parser/parser_test.go`; no new test file.
+- [x] Covers malformed tokens after leading trivia, after an atomic root, and after a composite root; uses CRLF/LF and comments.
+- [x] Compares the public `ParseSource` error position with the offending lexer's `Illegal` token and asserts no partial Program is returned.
+- [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted through the available GitHub connection; no pass is claimed.
+- CI push workflow status pending; failures do not block independent development.
+- Implementation complete; runtime validation pending.
