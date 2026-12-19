@@ -3991,3 +3991,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, focused/full tests, race, and vet when a Go runner is available.
 - [x] Inspect CI for test commit `b93d13eb89b8dda01c95b3700bfd4d00e92121b4`: Go CI #3132 (`50518636073`) is pending; its `test` job is queued with no steps/logs yet.
 - Plan archive commit: `9d374d1b17900c51f4d68a22985dc1993faf3038`.
+
+
+### 2026-12-20 — Increment 1058: later-token payload preflight before Resolver callbacks
+- [x] Inspect existing EOF framing, unknown-kind, same-token malformed payload, BOS metadata preflight, and Resolver side-effect tests.
+- [x] Archive `docs/plans/2026-12-20-parser-later-token-payload-preflight-increment-1058.md` before implementation.
+- [ ] Add a table-driven regression to the existing `parser/parser_test.go` for malformed later integer, structural delimiter, and homogeneous-number-array payloads after an earlier encoded name.
+- [ ] Assert zero Resolver callbacks, exact SyntaxError diagnostics, unchanged cursor/depth, and cached failure identity.
+- [ ] Run gofmt, focused/full tests, race, fuzz, vet, and coverage when an execution runner is available; do not claim unexecuted checks passed.
+- [ ] Inspect CI run/job allocation and logs; distinguish runner queue failures from test failures.
+- Plan archive commit: 6365698241828811a05e1ccf5c8885aa6fd8fa53.
