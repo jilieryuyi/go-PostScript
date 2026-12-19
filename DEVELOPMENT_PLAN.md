@@ -4639,3 +4639,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] No production changes and no new test file; test commit `9fab21a1e8793362d95c3638e6e3c8bc455428b0`.
 - [ ] Run gofmt, `go test ./parser`, and `go test ./...`; no execution evidence yet, so no pass is claimed.
 - [ ] Inspect Go CI and Runner Diagnostic jobs/logs for this increment.
+
+
+### 2026-12-20 — Increment 1122: cross-root overlapping byte views across token and BOS payload paths
+- [x] Refresh parser snapshot clone implementation and existing mixed any/BOS/byte graph regressions.
+- [x] Identify missing direct case: partially overlapping `[]byte` views reached from a direct token root and a BOS object-table root.
+- [x] Archive plan before implementation: `docs/plans/2026-12-20-parser-cross-root-overlapping-byte-views-increment-1122.md`.
+- [x] Add `TestNewPreservesOverlappingByteViewsAcrossTokenAndBOSRoots` to existing `parser/parser_test.go`.
+- [x] Verify len/cap, shared overlap address, full-capacity data, caller-storage detachment, caller-mutation isolation, and cross-root snapshot mutation visibility.
+- [x] No production changes and no new test file; test commit `fb569125b3659d829d4f33f70ac83eb2b131c990`.
+- [ ] Run gofmt, `go test ./parser`, and `go test ./...`; no execution evidence yet, so no pass is claimed.
+- [ ] Inspect Go CI and Runner Diagnostic jobs/logs for this increment.
