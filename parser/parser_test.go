@@ -33375,7 +33375,7 @@ func TestParsePreservesSyntheticTokensBetweenPositionedTokens(t *testing.T) {
 		t.Fatalf("Parse() program = %#v, want four nodes", program)
 	}
 	want := []struct {
-		kind       lexer.TokenKind
+		kind       lexer.Kind
 		value      any
 		start, end lexer.Position
 	}{
