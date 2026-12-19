@@ -27,3 +27,10 @@ Cover a mixed top-level parse in which an ASCII EncodedName resolves successfull
 - Go CI #3207 (run `50529659735`) pending with no jobs.
 - Runner Diagnostic #2821 (run `50529659745`) has validation job `155913067329` queued without steps or logs.
 - Local Go execution is unavailable through the connected repository operations; all test execution remains unverified.
+
+
+## Post-commit CI observation
+- Go CI #3208: run `50529863730`, pending with an empty Jobs list.
+- Runner Diagnostic #2822: run `50529863732`, validation job `155913722826` queued without steps/logs.
+- Go CI #3207 was cancelled after this newer test commit superseded it.
+- Focused/full tests, race, fuzz, coverage, and vet remain unverified; no pass is claimed.
