@@ -5215,9 +5215,10 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 
 ### Increment 640 — float32 finite and subnormal boundary matrix
 
-- [ ] Extend existing BOS and homogeneous IEEE-754 tests with subnormal, normal-transition, adjacent-normal, and maximum-finite float32 values.
-- [ ] Exercise all four BOS encodings and all four homogeneous real representations.
-- [ ] Preserve existing zero, infinity, and NaN assertions.
-- [ ] No additional test file; update the existing `lexer/lexer_test.go` cases.
-- [ ] Run gofmt, focused Lexer tests, and full Go suite when a runner is available; do not claim unrun checks passed.
-- [ ] Archive result and CI evidence.
+- [x] Extended existing BOS and homogeneous IEEE-754 tests with subnormal, normal-transition, adjacent-normal, and maximum-finite float32 values.
+- [x] Exercised all four BOS encodings and all four homogeneous real representations.
+- [x] Preserved existing zero, infinity, and NaN assertions.
+- [x] Updated existing `lexer/lexer_test.go`; no additional test file or production change.
+- [ ] Local gofmt, focused Lexer tests, and full Go suite were not executed; no pass is claimed.
+- [x] CI lookup returned no push workflow runs or status checks.
+- Test commit: `500aaa02e45ba041160f3e31101b4fb4406e2220`.
