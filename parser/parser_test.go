@@ -20561,3 +20561,89 @@ func FuzzParserDictionaryOperandStreamsPreserveOrder(f *testing.F) {
 		}
 	})
 }
+
+
+// TestParserConcurrentParseSingleFlight verifies concurrent callers observe
+// one cached Program or one cached SyntaxError from the same Parser.
+func TestParserConcurrentParseSingleFlight(t *testing.T) {
+	const callers = 64
+	tests := []struct {
+		name      string
+		tokens    []lexer.Token
+		wantError bool
+		wantPos   int
+	}{
+		{
+			name: "success",
+			tokens: []lexer.Token{
+				{Kind: lexer.Integer, Value: int64(17)},
+				{Kind: lexer.ArrayStart},
+				{Kind: lexer.Name, Value: "add"},
+				{Kind: lexer.ArrayEnd},
+				{Kind: lexer.EOF},
+			},
+			wantPos: 5,
+		},
+		{
+			name: "cached failure",
+			tokens: []lexer.Token{
+				{Kind: lexer.Integer, Value: int64(17)},
+				{Kind: lexer.ArrayStart},
+				{Kind: lexer.Integer, Value: int64(23)},
+				{Kind: lexer.EOF},
+			},
+			wantError: true,
+			wantPos:   1,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			p := New(tc.tokens)
+			type result struct {
+				program *Program
+				err     error
+			}
+			results := make([]result, callers)
+			start := make(chan struct{})
+			var wg sync.WaitGroup
+			wg.Add(callers)
+			for i := 0; i < callers; i++ {
+				go func(index int) {
+					defer wg.Done()
+					<-start
+					results[index].program, results[index].err = p.Parse()
+				}(i)
+			}
+			close(start)
+			wg.Wait()
+
+			first := results[0]
+			if tc.wantError {
+				if first.program != nil {
+					t.Fatalf("failed Parse returned Program %#v", first.program)
+				}
+				if first.err == nil {
+					t.Fatal("failed Parse returned nil error")
+				}
+				for i, got := range results {
+					if got.program != nil || got.err != first.err {
+						t.Fatalf("caller %d received (%p, %p), want (nil, %p)", i, got.program, got.err, first.err)
+					}
+				}
+			} else {
+				if first.program == nil || first.err != nil {
+					t.Fatalf("successful Parse returned (%p, %v)", first.program, first.err)
+				}
+				for i, got := range results {
+					if got.program != first.program || got.err != nil {
+						t.Fatalf("caller %d received (%p, %v), want shared Program %p", i, got.program, got.err, first.program)
+					}
+				}
+			}
+			if p.pos != tc.wantPos || p.depth != 0 {
+				t.Fatalf("final parser state = pos %d depth %d, want %d/0", p.pos, p.depth, tc.wantPos)
+			}
+		})
+	}
+}
