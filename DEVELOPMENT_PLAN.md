@@ -3857,3 +3857,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Execute gofmt, focused/full tests, race, fuzz, Vet, and coverage; no local Go runner is exposed by current GitHub editing connection.
 - [x] Inspect CI for corrected commit `2e093daa45cc3d18ade5bf5b813fa5b39c4c2b99`: no new workflow run returned; prior Go CI #3102 (`50514825579`) remains pending without jobs and Runner Diagnostic #2716 (`50514825549`) remains queued. No pass is claimed.
 - Plan: `docs/plans/2026-12-20-parser-formfeed-recovery-increment-1033.md`.
+
+
+### 2026-12-20 — Increment 1034: Repeated source recovery across composite kinds
+- [x] Archive plan: `docs/plans/2026-12-20-parser-repeated-source-recovery-increment-1034.md`.
+- [x] Add repeated source-based recovery tests for malformed Array and Dictionary roots separated by valid Procedure/Array/Dictionary roots.
+- [x] Assert actual Form Feed bytes, mismatched closer positions, cached deterministic parseObject failures, rollback state, matching-opener stack-based caller skip, recovered ASTs, and EOF.
+- [x] Keep tests grouped in existing `parser/parser_test.go`; no production change.
+- [ ] Execute gofmt, focused/full tests, race, fuzz, Vet, and coverage; no local Go execution runner is exposed by current GitHub editing connection.
+- [x] Inspect CI for test commit `df2297fe8d215b68d44fc668a3fa3bbb0c0aa9aa`: no workflow run currently returned; no test output/pass is claimed.
+- Plan: `docs/plans/2026-12-20-parser-repeated-source-recovery-increment-1034.md`.
