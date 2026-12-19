@@ -11057,3 +11057,61 @@ func TestLexBOSEmptyObjectSequenceHeaderBoundaries(t *testing.T) {
 		})
 	}
 }
+
+
+func FuzzBOSReferenceFieldsDoNotPanic(f *testing.F) {
+	// Seeds cover valid references, empty values with ignored offsets,
+	// out-of-range character data, unaligned arrays, and record overlap.
+	f.Add([]byte{0, 1, 8, 0, 0, 0, 0})
+	f.Add([]byte{1, 0, 0xff, 0xff, 0xff, 0xff, 0})
+	f.Add([]byte{2, 1, 1, 0, 0, 0, 0})
+	f.Add([]byte{0, 8, 0, 0, 0, 0, 0})
+	f.Add([]byte{1, 0, 0, 0, 0, 0, 0})
+
+	f.Fuzz(func(t *testing.T, input []byte) {
+		// Keep the fuzz target cheap and prevent fuzz data from controlling
+		// allocation sizes. The BOS character-data area is fixed at 16 bytes.
+		var fields [7]byte
+		copy(fields[:], input)
+		kinds := [...]byte{3, 5, 9}
+		kind := kinds[int(fields[0])%len(kinds)]
+		length := uint16(fields[1])
+		offset := binary.BigEndian.Uint32(fields[2:6])
+		if fields[6]&1 != 0 {
+			length = 0
+		}
+		data := []byte("abcdefgh")
+		payload := bosObject(kind, length, offset, false)
+		payload = append(payload, data...)
+
+		for _, encoding := range []struct {
+			tokenType byte
+			little    bool
+		}{
+			{tokenType: 128},
+			{tokenType: 129, little: true},
+			{tokenType: 130},
+			{tokenType: 131, little: true},
+		} {
+			for _, extended := range []bool{false, true} {
+				var source []byte
+				if extended {
+					source = []byte{encoding.tokenType, 0, 0, 1, 0, 0, 0, 0}
+					if encoding.little {
+						binary.LittleEndian.PutUint32(source[4:8], uint32(8+len(payload)))
+					} else {
+						binary.BigEndian.PutUint32(source[4:8], uint32(8+len(payload)))
+					}
+					source = append(source, payload...)
+				} else {
+					source = bosNormal(encoding.tokenType, 1, payload, encoding.little)
+				}
+
+				// A panic in either public iteration API is a fuzz failure.
+				lexer := New(source)
+				_, _ = lexer.Next()
+				_, _ = New(source).All()
+			}
+		}
+	})
+}
