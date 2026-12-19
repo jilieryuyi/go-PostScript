@@ -899,6 +899,90 @@ func TestParserCopiesInputTokens(t *testing.T) {
 	}
 }
 
+func TestParserResolverMutationOfCallerOverlappingNumberArraysDoesNotChangeActiveSnapshot(t *testing.T) {
+	backing := []any{int64(1), int64(2), int64(3)}
+	firstView := backing[0:2:3]
+	secondView := backing[1:3:3]
+	resolverCalls := 0
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		resolverCalls++
+		if index != 813 {
+			t.Errorf("Resolver index = %d, want 813", index)
+		}
+		// The later homogeneous-number arrays overlap at backing[1].
+		backing[1] = int64(99)
+		return "resolved-name", true
+	})
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.EncodedName, Value: lexer.EncodedSystemName{Index: 813}},
+		{Kind: lexer.HomogeneousNumberArray, Value: firstView},
+		{Kind: lexer.HomogeneousNumberArray, Value: secondView},
+		{Kind: lexer.EOF},
+	}, resolver)
+
+	program, err := p.Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v, want isolated homogeneous-array snapshot", err)
+	}
+	if backing[1] != int64(99) {
+		t.Fatalf("Resolver did not mutate caller backing slot: %#v", backing)
+	}
+	if program == nil || len(program.Nodes) != 3 {
+		t.Fatalf("Program = %#v, want three top-level nodes", program)
+	}
+	if got := program.Nodes[0].Token.Value; got != "resolved-name" || program.Nodes[0].Token.Kind != lexer.Name {
+		t.Errorf("resolved first node = %#v, want resolved executable name", program.Nodes[0])
+	}
+
+	firstNode, secondNode := program.Nodes[1], program.Nodes[2]
+	if firstNode.Kind != ArrayNode || secondNode.Kind != ArrayNode {
+		t.Fatalf("homogeneous nodes kinds = %v and %v, want ArrayNode", firstNode.Kind, secondNode.Kind)
+	}
+	if len(firstNode.Children) != 2 || firstNode.Children[0].Token.Value != int64(1) ||
+		firstNode.Children[1].Token.Value != int64(2) {
+		t.Errorf("first homogeneous array children = %#v, want [1 2]", firstNode.Children)
+	}
+	if len(secondNode.Children) != 2 || secondNode.Children[0].Token.Value != int64(2) ||
+		secondNode.Children[1].Token.Value != int64(3) {
+		t.Errorf("second homogeneous array children = %#v, want [2 3]", secondNode.Children)
+	}
+
+	firstSnapshot, ok := firstNode.Token.Value.([]any)
+	if !ok {
+		t.Fatalf("first token payload = %#v (%T), want []any", firstNode.Token.Value, firstNode.Token.Value)
+	}
+	secondSnapshot, ok := secondNode.Token.Value.([]any)
+	if !ok {
+		t.Fatalf("second token payload = %#v (%T), want []any", secondNode.Token.Value, secondNode.Token.Value)
+	}
+	if len(firstSnapshot) != 2 || cap(firstSnapshot) != 3 ||
+		len(secondSnapshot) != 2 || cap(secondSnapshot) != 2 {
+		t.Fatalf("snapshot len/cap = %d/%d and %d/%d, want 2/3 and 2/2",
+			len(firstSnapshot), cap(firstSnapshot), len(secondSnapshot), cap(secondSnapshot))
+	}
+	if firstSnapshot[0] != int64(1) || firstSnapshot[1] != int64(2) ||
+		secondSnapshot[0] != int64(2) || secondSnapshot[1] != int64(3) {
+		t.Fatalf("snapshot payloads = %#v and %#v, want [1 2] and [2 3]", firstSnapshot, secondSnapshot)
+	}
+	if &firstSnapshot[1] != &secondSnapshot[0] {
+		t.Fatal("homogeneous-array payloads lost their shared overlapping backing slot")
+	}
+	if &firstSnapshot[0] == &backing[0] || &secondSnapshot[0] == &backing[1] {
+		t.Fatal("homogeneous-array payloads still alias caller-owned storage")
+	}
+	if resolverCalls != 1 {
+		t.Fatalf("Resolver calls = %d, want exactly one", resolverCalls)
+	}
+
+	cachedProgram, cachedErr := p.Parse()
+	if cachedErr != nil || cachedProgram != program {
+		t.Fatalf("repeated Parse() = (%p, %v), want cached Program %p", cachedProgram, cachedErr, program)
+	}
+	if resolverCalls != 1 {
+		t.Errorf("Resolver calls after cached Parse = %d, want unchanged 1", resolverCalls)
+	}
+}
+
 func TestParserResolverMutationOfCallerSharedBytePayloadDoesNotChangeActiveSnapshot(t *testing.T) {
 	backing := []byte("abcd")
 	firstView := backing[0:2:4]
