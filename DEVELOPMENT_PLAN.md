@@ -2955,3 +2955,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] gofmt and focused/full tests remain unexecuted; no passing result or coverage percentage is claimed.
 - CI push workflow status pending; CI failures do not block independent development.
 - Implementation complete; runtime validation pending.
+
+### 2026-12-19 — Increment 865: validate BOS name metadata before resolver callbacks
+- [x] Archived plan: `docs/plans/2026-12-19-parser-bos-resolver-validation-order-increment-865.md`.
+- [x] Moved Parser-side Type 3/6 resolver calls after object metadata and payload validation.
+- [x] Added `TestBinaryObjectNodeValidatesSystemNameMetadataBeforeResolver` to the existing parser test file; covers malformed Type 3 and Type 6 records and asserts zero resolver calls.
+- [x] Valid shared-reference resolution ordering remains in the prior regression test.
+- [ ] gofmt and focused/full tests remain unexecuted; no passing result or coverage percentage is claimed.
+- CI push workflow status pending; CI failures do not block independent development.
+- Implementation complete; runtime validation pending.
