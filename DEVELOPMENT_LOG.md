@@ -1223,6 +1223,9 @@
  
 ## Increment 1190 — Execution marker metadata snapshot ownership
 - Archived the plan before implementation: `docs/plans/2026-12-20-execution-marker-metadata-snapshot-increment-1190.md`.
-- Static inspection found a mismatch between `pushProcedureScope` (which copies marker metadata) and a test that still expects pointer identity with the original marker.
-- Next: correct the existing consolidated VM test and verify metadata snapshot isolation while preserving the documented shared procedure payload.
-- No runtime test result or CI pass is claimed at this planning stage.
+- Corrected the obsolete pointer-identity expectation in the existing VM scope-scheduling test.
+- Added checks that caller mutations cannot change scheduled marker metadata, while mutations to the original procedure's child slice remain visible through the scheduled marker as intended.
+- Kept all coverage in `vm/vm_test.go`; no new test file.
+- Code commit: `759f52976c1a04d9636e8473eb4f77d57ec4ab74`.
+- Local formatting and Go tests remain unexecuted; no passing result is claimed.
+- No workflow run/status was returned for the code commit. Prior Go CI Run `50548820325` remains pending with zero jobs and no logs; no CI pass is claimed.
