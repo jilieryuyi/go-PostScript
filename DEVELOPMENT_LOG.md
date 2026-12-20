@@ -2581,3 +2581,9 @@
 ### Increment 1362 validation closure
 - Closed the direct regression test for restoring `userDictionaryIdentity` after deferred execution-context corruption.
 - CI #50589152149 explicitly reports the VM package passing under both standard and Race test runs; overall workflow failure is isolated to Parser tests.
+
+
+## Increment 1364 — Unresolved BOS system-name fuzz corpus
+- Audit found the resolver parity fuzz test had an unresolved Type-3 executable seed, but no explicit unresolved Type-3 literal seed or unresolved Type-6 seed.
+- Plan is to add deterministic corpus entries for both missing branches without creating another test file.
+- CI #50589732929 / job #156100812311 remained queued at the start of this increment.
