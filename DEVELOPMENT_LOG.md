@@ -1851,3 +1851,8 @@
 - Separated BOS diagnostic-precedence questions from test corrections pending a spec-aligned decoder validation review.
 - Prioritized Parser shared-cycle expansion and VM control-scope, rounding, budget, and dictionary-key normalization investigations.
 - CI #3408 remains queued; no source commit was made to avoid cancelling its validation.
+
+
+### 2026-12-20 — CI #3408 interim coverage inspection
+- Downloaded the coverage artifact while CI #3408 was running. Parser remains at 100%; Lexer has one uncovered branch in pending-CR continuation handling.
+- The branch is unreachable with the current immutable-input lexer contract because pendingCR is set only when the next byte is LF. Plan to remove the redundant condition while retaining split-boundary CRLF handling after the current workflow completes.
