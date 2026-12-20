@@ -43,3 +43,10 @@ Use existing `parser/parser_test.go` and `FuzzParserNeverPanics`. Do not add a n
 - Tests remain consolidated in `parser/parser_test.go`; no production changes and no new test files.
 - Final source candidate: `bd1670a26ac389713cc7785e594aaa20addc6c8c`.
 - Hosted CI validation pending.
+
+ 
+## CI failure analysis and correction
+- The first hosted run identified a formatting-only failure in `parser/parser_test.go`: the insertion of the new hexadecimal Fuzz seeds left the existing first octal seed at column 1 instead of retaining the function-body tab indentation.
+- Full test execution, 100.0% Lexer/Parser statement coverage, Race Detector, all three Fuzz targets, and Vet passed on the first run; formatting remained the only failed step.
+- Corrected the indentation without changing test behavior in commit `05719bbe3e99b8ab903e35a09def388e3d84e3c3`.
+- The next CI run must complete all gates successfully before Increment 1464 can be marked COMPLETE.
