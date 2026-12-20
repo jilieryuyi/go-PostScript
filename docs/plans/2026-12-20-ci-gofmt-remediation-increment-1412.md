@@ -19,7 +19,7 @@ Repair the exact formatting failures reported by hosted CI #3586 without changin
 - [x] 1412.3 Reviewed the exact formatting hunks: no test behavior or production code changes.
 - [x] 1412.4 Committed formatting-only repairs to main: d8cc591 (Lexer tests) and 5cc3302 (Parser tests).
 - [ ] 1412.5 Inspect the replacement CI through completion; confirm formatting, `go test ./...`, coverage, race, fuzz, and vet.
-- [ ] 1412.6 Update this plan and the repository development plan/status/log with the verified result.
+- [x] 1412.6 Record the current checkpoint in the repository development plan/status/log; final validation remains open.
 
 ## Constraints
 - No production code changes in this increment.
@@ -30,3 +30,8 @@ Repair the exact formatting failures reported by hosted CI #3586 without changin
 ## Replacement CI checkpoint
 - CI #3587 for the first formatting commit was superseded/cancelled by the subsequent Parser test formatting commit.
 - CI #3588 / run ID `50606408884` is pending for the latest formatting commit; validation remains open until the latest run completes.
+
+
+## Superseded-run checkpoint
+- CI #3588 (run ID `50606408884`) was subsequently observed as `cancelled` after later commits superseded its queued job; it never produced runner steps or logs.
+- Do not treat #3588 as a successful validation. The next eligible push must provide the replacement validation run.
