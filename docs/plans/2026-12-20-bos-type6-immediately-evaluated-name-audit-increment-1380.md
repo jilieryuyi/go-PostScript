@@ -21,8 +21,8 @@ Normative scope: Adobe *PostScript Language Reference*, Third Edition, §3.14.3 
 | 1380.2 | Audit executable/literal attribute independence | [x] Complete — Type 6 ignores record executable and encoded-name literal flags |
 | 1380.3 | Audit resolver hit, miss, empty result, order and malformed-metadata preflight | [x] Complete — existing tests cover all listed cases |
 | 1380.4 | Map findings to consolidated parser regression tests; add only a missing assertion if a real gap is found | [x] Complete — existing tests already cover the matrix; no redundant test added |
-| 1380.5 | Archive findings and update cumulative plan/status/log/syntax support | [ ] Pending |
-| 1380.6 | Recheck CI #3540 and record exact SHA/result; do not claim unexecuted gates | [ ] Pending |
+| 1380.5 | Archive findings and update cumulative plan/status/log/syntax support | [x] Complete — all cumulative documents updated |
+| 1380.6 | Recheck CI #3540 and record exact SHA/result; do not claim unexecuted gates | [x] Complete — run remains queued with no runner steps |
 
 ## Evidence
 
