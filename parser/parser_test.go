@@ -49842,16 +49842,15 @@ func TestParseSourceRejectsMalformedStandaloneBinaryPrimitivesAcrossContexts(t *
 	}
 }
 
-
 func representativeEPSProgramSource() []byte {
-	return []byte("%!PS-Adobe-3.0 EPSF-3.0\\r\\n" +
-		"%%BoundingBox: 0 0 100 100\\r\\n" +
-		"%%Pages: 1\\r\\n" +
-		"%%Page: 1 1\\r\\n" +
-		"/DrawBox { gsave newpath 10 10 moveto 90 10 lineto 90 90 lineto closepath 0.2 setgray fill grestore } bind def\\r\\n" +
-		"/Metadata << /Title (A \\(small\\) EPS) /Scale 1.5 /Bounds [0 0 100 100] >> def\\r\\n" +
-		"DrawBox\\r\\n" +
-		"%%EOF\\r\\n")
+	return []byte("%!PS-Adobe-3.0 EPSF-3.0\r\n" +
+		"%%BoundingBox: 0 0 100 100\r\n" +
+		"%%Pages: 1\r\n" +
+		"%%Page: 1 1\r\n" +
+		"/DrawBox { gsave newpath 10 10 moveto 90 10 lineto 90 90 lineto closepath 0.2 setgray fill grestore } bind def\r\n" +
+		"/Metadata << /Title (A \\(small\\) EPS) /Scale 1.5 /Bounds [0 0 100 100] >> def\r\n" +
+		"DrawBox\r\n" +
+		"%%EOF\r\n")
 }
 
 // TestParseSourceRepresentativeEPSProgram checks a compact EPS program through
