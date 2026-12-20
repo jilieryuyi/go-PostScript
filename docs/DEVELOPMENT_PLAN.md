@@ -7306,3 +7306,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Restore monotonic transition semantics: ReadOnly may narrow to ExecuteOnly; ExecuteOnly cannot regain ReadOnly access.
 - [x] Restore ReadOnly in Array executable snapshot test cases.
 - [ ] Run and inspect fresh CI for the correction; do not count the earlier Increment 1244 CI as validation.
+
+
+### 2026-12-20 — Increment 1367: CI #3528 W-rooted BOS cycle validation
+- [x] Archive `docs/plans/2026-12-20-ci-3528-w-root-cycle-validation-increment-1367.md`.
+- [x] Inspect CI #3527 job logs: all four seed cases failed at the W-rooted retry graph-shape assertion in Parser normal and Race suites.
+- [x] Confirm #3527 Lexer and Parser statement coverage each reported 100.0%; format, all three fuzz jobs, and vet passed. Full tests and Race remain failed.
+- [x] Review source commit `3f835d465b4d2554d025c510df02049d4f6c154b`: W-rooted test now asserts X.Y closes at active X and X.Z closes directly at active W; no production semantics changed.
+- [ ] Inspect Go CI #3528 (`50591252299`) on `3f835d4` after the queued job starts and completes.
+- [ ] Continue only from concrete #3528 diagnostics; preserve 100.0% Lexer/Parser gates and consolidated module test files.
+- Status: prior failure diagnosed and test expectation corrected; latest source validation is queued, not passed.
