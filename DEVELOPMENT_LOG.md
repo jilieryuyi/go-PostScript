@@ -2012,3 +2012,6 @@
 - 获取完整 job log 后确认两项测试代码问题：opaque payload 测试结构体字段未按 gofmt 对齐；另有 `[]byte` 源码切片与 `string` Token.Text 直接比较导致编译失败。
 - 已在 `parser/parser_test.go` 修正字段对齐，并使用 `string(got)` 比较 Token.Text，提交 `889cea9db7f06beaa57e4477b0d9673f5c52b159`。
 - 未修改生产代码、未新增测试文件。CI #3808 不计为通过；等待修复后新 CI 完整验证。
+
+
+- CI #3810（run 50677862710，源码 SHA `4ab7a35cd6fa3a0c4851bf0a8d777ad33b1c9255`）已通过 gofmt 和完整 `go test ./...`；Lexer 覆盖率采集通过，Parser 覆盖率采集正在执行，其他质量门禁待完成。
