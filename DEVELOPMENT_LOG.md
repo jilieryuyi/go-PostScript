@@ -2636,3 +2636,12 @@
 - 提交：`8d1333dc9f5450f3dd0a7e11377b4008fdcfa06c`。
 - 计划归档：`docs/plans/2026-12-20-bos-cycle-active-w-closure-increment-1368.md`。
 - CI #50593050968 上次检查仍为 Queued；当前修订尚无执行结果，不能宣称测试通过。
+
+
+## 2026-12-20 — Increment 1369: Parser token dispatch and AST mapping audit
+- 对照 `lexer.Kind` 枚举与 Parser 分发逻辑，确认当前枚举范围为 `Illegal` 至 `Mark` 共 20 种。
+- 复核既有 `TestParseObjectCoversEveryLexerKind`：按完整枚举范围迭代，每个 kind 必须有显式测试项；同时校验接受/拒绝、AST 类型、Executable、子节点数量、Token 保留以及 pos/depth 状态，并覆盖未知未来 kind。
+- 进一步核对 malformed payload、BOS 对象类型、HomogeneousNumberArray 和 source position 测试，未发现可确认的缺失分支或生产缺陷；避免重复添加相同测试。
+- 本增量只归档审计与计划，未修改生产代码，也未新增测试文件；下一项转向寻找不重复的语法一致性边界用例。
+- CI #50593198339 仍为 pending/queued，Job 无步骤和日志；本轮没有测试执行结果，不宣称通过。
+- 计划归档：`docs/plans/2026-12-20-parser-token-dispatch-audit-increment-1369.md`。

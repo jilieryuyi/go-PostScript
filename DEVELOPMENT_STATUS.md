@@ -7700,3 +7700,12 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Updated `assertFromW` in existing `parser/parser_test.go`; no test-file proliferation or production parser change.
 - [x] Plan archived at `docs/plans/2026-12-20-bos-cycle-active-w-closure-increment-1368.md`.
 - [ ] Runtime validation pending. Previous CI #50593050968 remained queued at last check; do not claim tests or full CI passed.
+
+
+## Increment 1369 — Parser token dispatch and AST mapping audit
+- [x] Audited all 20 lexer token kinds against parser dispatch and the existing complete-kind table-driven test.
+- [x] Confirmed explicit accepted/rejected expectations and AST/cursor/depth assertions, including unknown future token kinds.
+- [x] Cross-checked malformed payload, BOS, homogeneous-number-array and source-position test coverage; no verified production gap found.
+- [x] Archived audit plan at `docs/plans/2026-12-20-parser-token-dispatch-audit-increment-1369.md`.
+- [ ] Find and implement a non-duplicative syntax-conformance regression in existing `parser/parser_test.go`.
+- [ ] Runtime validation pending. CI #50593198339 remained queued with no steps/logs; no tests or full CI pass are claimed.
