@@ -1123,3 +1123,10 @@
 - [x] CI #3693 (`50649053930`) passed every step, including full tests, 100% Lexer/Parser coverage gates, Race, all Fuzz targets, Vet, diagnostics upload, and cleanup.
 - Tested source commit: `a6be96149fd4ae7139b022aaa1a3a938aa0eb648`.
 - Detailed plan: `docs/plans/2026-12-20-plrm-ieee754-boundaries-public-parse-source-integration-increment-1468.md`.
+
+
+## Increment 1469 — Nested IEEE-754 values through public ParseSource
+- [ ] Cover exact binary64 boundary values nested in arrays, procedures, and dictionary values.
+- [ ] Assert composite structure, exact float64 bits (including negative zero), token metadata, and source spans.
+- [ ] Keep all tests in parser/parser_test.go; run full local and hosted CI validation.
+- Detailed plan archived: docs/plans/2026-12-20-plrm-nested-ieee754-public-parse-source-integration-increment-1469.md.
