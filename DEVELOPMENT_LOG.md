@@ -1176,3 +1176,10 @@
 - Scope is limited to EOF termination diagnostics, lexical-error parity, no-partial-Program behavior, source coordinates, and the existing public-source Fuzz corpus.
 - Test organization remains consolidated in parser/parser_test.go; no new test file is planned.
 - Current validation baseline: CI #3673 passed for the octal-string increment; Increment 1464's corrected CI is still running and must be reconciled separately.
+
+
+## 2026-12-20 — Increment 1465 implementation
+- Added public ParseSource coverage for unterminated ASCII85 strings at EOF, including empty/non-empty payloads, a valid preceding root, and CRLF-prefixed source.
+- Asserted no partial Program, exact lexical error parity with Lexer, and opening-delimiter coordinates; added FuzzParseSourcePublicAPIParity seeds.
+- Kept all tests in parser/parser_test.go. No production code or additional test files.
+- Hosted CI validation remains pending; Increment 1464 corrected CI also requires separate reconciliation.
