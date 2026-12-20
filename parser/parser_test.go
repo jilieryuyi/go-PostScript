@@ -32728,7 +32728,6 @@ func TestParseCachesMissingEOFAfterValidBOS(t *testing.T) {
 	}
 }
 
-
 func TestParseSourceWithSystemNameResolverSkipsCallbacksOnLateDecimalIntegerOverflow(t *testing.T) {
 	const resolverIndex = uint32(1488)
 	payload := append(
