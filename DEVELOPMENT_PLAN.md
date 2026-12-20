@@ -2333,3 +2333,10 @@
 - [ ] Verify identical local offsets in separate BOS sequences do not alias.
 - [ ] Verify same offset with different array lengths remains identity-distinct.
 - [ ] Hosted CI acceptance on final main SHA.
+
+### Increment 1533 — IMPLEMENTED / CI PENDING
+- [x] Plan recorded before implementation.
+- [x] Cross-sequence identity isolation test added to existing `vm/vm_test.go`.
+- [x] Same-start/different-length array identity test added to the same test file.
+- [ ] Hosted CI acceptance on final main SHA.
+- Plan: `docs/plans/2026-12-21-bos-identity-cache-isolation-increment-1533.md`.
