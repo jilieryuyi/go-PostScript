@@ -1908,3 +1908,10 @@
 - 为继续推进 PostScript 语言解析完整性，启动 Lexer 词法产生式审计，覆盖空白/注释、名称、数字、布尔/null、字符串、Hex、ASCII85、分隔符、BOS 及 ParseSource 源位置与 AST 集成。
 - 先映射已有正向、反向、边界测试，确认真实缺口后才补用例；不以语句覆盖率代替语法完整性，不新增零散测试文件。
 - 计划已归档：docs/plans/2026-12-21-postscript-lexical-grammar-completeness-increment-1515.md。
+
+
+## 2026-12-21 — Increment 1515 词法语法审计完成
+- 完成 PostScript 词法产生式到测试的映射：空白/注释、分隔符/名称、十进制与 radix 数字、literal string、Hex、ASCII85、BOS。
+- 每类已有正向、负向和边界测试；ParseSource 集成测试还验证值、可执行属性、原始文本、AST 结构及源码 span。
+- 未发现可复现的词法语法缺陷或非重复的缺失用例，因此本轮不改源码、不新增测试文件，避免重复堆积测试。
+- 计划与审计结果归档于 docs/plans/2026-12-21-postscript-lexical-grammar-completeness-increment-1515.md。
