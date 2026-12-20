@@ -864,3 +864,8 @@
 - [x] Nested numeric-form public-source integration regression and parity fuzz seed committed to `main`: `5b404b33bbad18c1ced218bf919057e522f1b190`.
 - [x] Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
 - [ ] Hosted CI validation pending; no green result claimed.
+
+### Increment 1453 CI correction — IN PROGRESS
+- [x] CI #3651 found a gofmt-only failure caused by extra blank lines around the appended Parser test; test execution was skipped.
+- [x] Corrected spacing in source commit `6e93bd12f76b97c6d1195b7a54175b2a8dd8ed28`.
+- [ ] Replacement CI validation pending.
