@@ -2166,3 +2166,12 @@
 - [x] Test asserts public ParseSource success, AST size, initial literal/executable attributes, procedure structure, final `restore` name, and source-slice fidelity.
 - [ ] CI #3825 must pass every gate on final source SHA ad214dc1380677ecbf1715a0ae7b178eadab6ad0. CI #3824 is the preceding SHA and failed gofmt due to a whitespace-only blank line; corrected in the final source commit.
 - Plan: docs/plans/2026-12-21-public-domain-postscript-corpus-integration-increment-1527.md.
+
+
+## Increment 1527 — Public-domain PostScript corpus integration — COMPLETED
+- [x] Added `testdata/postscript/doretree.ps` (137,290 bytes / 2,486 lines) with original author public-domain dedication preserved.
+- [x] Added source and rights provenance in `testdata/postscript/README.md`.
+- [x] Added `TestParseSourcePublicDomainDoreTreeCorpus` to existing parser/parser_test.go; AST, attributes, procedure, trailing token and source spans verified.
+- [x] CI #3825 / run 50681869574 passed all 17 steps on exact source SHA ad214dc1380677ecbf1715a0ae7b178eadab6ad0.
+- [x] CI #3824 was cancelled after its gofmt failure on the preceding SHA; the whitespace-only issue was corrected before #3825.
+- Plan: docs/plans/2026-12-21-public-domain-postscript-corpus-integration-increment-1527.md.
