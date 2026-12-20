@@ -5109,17 +5109,18 @@ func TestLexStringLineContinuationPreservesSourcePositions(t *testing.T) {
 
 func TestLexHexStringsAcceptEveryPostScriptWhitespaceByte(t *testing.T) {
 	tests := []struct {
-		name   string
-		source []byte
-		want   string
+		name    string
+		source  []byte
+		want    string
+		wantEnd Position
 	}{
-		{name: "nul", source: []byte{'<', '4', 0, '1', '>'}, want: "A"},
-		{name: "tab", source: []byte{'<', '4', '\t', '1', '>'}, want: "A"},
-		{name: "line-feed", source: []byte{'<', '4', '\n', '1', '>'}, want: "A"},
-		{name: "form-feed", source: []byte{'<', '4', '\f', '1', '>'}, want: "A"},
-		{name: "carriage-return", source: []byte{'<', '4', '\r', '1', '>'}, want: "A"},
-		{name: "space", source: []byte{'<', '4', ' ', '1', '>'}, want: "A"},
-		{name: "odd-nibble-across-whitespace", source: []byte{'<', 'A', '\r', '\n', '>'}, want: "\xa0"},
+		{name: "nul", source: []byte{'<', '4', 0, '1', '>'}, want: "A", wantEnd: Position{Offset: 5, Line: 1, Column: 6}},
+		{name: "tab", source: []byte{'<', '4', '\t', '1', '>'}, want: "A", wantEnd: Position{Offset: 5, Line: 1, Column: 6}},
+		{name: "line-feed", source: []byte{'<', '4', '\n', '1', '>'}, want: "A", wantEnd: Position{Offset: 5, Line: 2, Column: 3}},
+		{name: "form-feed", source: []byte{'<', '4', '\f', '1', '>'}, want: "A", wantEnd: Position{Offset: 5, Line: 1, Column: 6}},
+		{name: "carriage-return", source: []byte{'<', '4', '\r', '1', '>'}, want: "A", wantEnd: Position{Offset: 5, Line: 2, Column: 3}},
+		{name: "space", source: []byte{'<', '4', ' ', '1', '>'}, want: "A", wantEnd: Position{Offset: 5, Line: 1, Column: 6}},
+		{name: "odd-nibble-across-whitespace", source: []byte{'<', 'A', '\r', '\n', '>'}, want: "\xa0", wantEnd: Position{Offset: 5, Line: 2, Column: 2}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -5129,6 +5130,16 @@ func TestLexHexStringsAcceptEveryPostScriptWhitespaceByte(t *testing.T) {
 			}
 			if len(tokens) != 2 || tokens[0].Kind != String || tokens[0].Value != tt.want {
 				t.Fatalf("tokens = %#v, want one String with value % x", tokens, []byte(tt.want))
+			}
+			if tokens[0].Text != string(tt.source) {
+				t.Errorf("raw token text = % x, want original source % x", []byte(tokens[0].Text), tt.source)
+			}
+			wantStart := Position{Offset: 0, Line: 1, Column: 1}
+			if tokens[0].Start != wantStart || tokens[0].End != tt.wantEnd {
+				t.Errorf("token span = %+v..%+v, want %+v..%+v", tokens[0].Start, tokens[0].End, wantStart, tt.wantEnd)
+			}
+			if tokens[1].Kind != EOF || tokens[1].Start != tt.wantEnd || tokens[1].End != tt.wantEnd {
+				t.Errorf("EOF token = %#v, want stable position %+v", tokens[1], tt.wantEnd)
 			}
 		})
 	}
