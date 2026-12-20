@@ -159,3 +159,11 @@
 - [x] Hex strings, odd-nibble padding, name #xx escapes, six whitespace bytes, delimiters, and comment termination conform to the reviewed rules.
 - [x] Existing Lexer tests cover these behaviors; no additional source or test change justified. Tests remain grouped in `lexer/lexer_test.go`.
 - [ ] Full validation remains blocked by queued CI #3550.
+
+
+## Increment 1387 — Parser composite grammar and nesting audit
+- [x] PLRM Chapter 3 checked: bracket array and dictionary construction yield literal objects; brace-delimited procedures are executable arrays.
+- [x] Parser delimiter handling, mismatched closers, unterminated composites, dictionary source-order preservation, and terminal EOF validation reviewed.
+- [x] Depth accounting reviewed across ASCII composites, homogeneous number arrays, BOS arrays, sibling roots, and cyclic array references.
+- [x] Existing grouped Parser tests cover the reviewed cases; no source/test change justified.
+- [ ] CI #3550 remains queued; no runtime validation claim.
