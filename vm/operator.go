@@ -160,7 +160,7 @@ func NewStandardOperatorRegistryWithError() (*OperatorRegistry, error) {
 	if err := registry.Register("dictstack", operatorDictStack); err != nil {
 		return nil, fmt.Errorf("vm: register standard operator: %w", err)
 	}
-	if err := registry.Register("cleardictstack", operatorClearDictStack); err != nil {
+	if err := registry.registerScopeOperator("cleardictstack", operatorClearDictStack); err != nil {
 		return nil, fmt.Errorf("vm: register standard operator: %w", err)
 	}
 	if err := registry.Register("countexecstack", operatorCountExecStack); err != nil {

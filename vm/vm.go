@@ -240,6 +240,7 @@ type ExecutionContext struct {
 	ExecutionStack   *ExecutionStack
 	SystemDictionary *object.Dictionary
 	UserDictionary   *object.Dictionary
+	userDictionaryIdentity *object.Dictionary
 	budget           uint64
 	steps            uint64
 	randomState      uint32
@@ -293,11 +294,14 @@ func (c *ExecutionContext) permanentDictionaryDepth() (int, error) {
 	if c == nil || c.DictionaryStack == nil {
 		return 0, fmt.Errorf("vm: unavailable dictionary stack")
 	}
-	if c.SystemDictionary == nil && c.UserDictionary == nil {
+	if c.SystemDictionary == nil && c.UserDictionary == nil && c.userDictionaryIdentity == nil {
 		return 0, nil
 	}
-	if c.SystemDictionary == nil || c.UserDictionary == nil {
+	if c.SystemDictionary == nil || c.UserDictionary == nil || c.userDictionaryIdentity == nil {
 		return 0, fmt.Errorf("vm: incomplete permanent dictionary metadata")
+	}
+	if c.UserDictionary != c.userDictionaryIdentity {
+		return 0, fmt.Errorf("vm: permanent user dictionary metadata does not match initialized userdict")
 	}
 	if c.DictionaryStack.Len() < 1 {
 		return 0, fmt.Errorf("vm: permanent system dictionary stack is incomplete")
@@ -354,5 +358,6 @@ func (c *ExecutionContext) InitializeDictionaries(operators *OperatorRegistry) e
 		return err
 	}
 	c.SystemDictionary, c.UserDictionary = system, user
+	c.userDictionaryIdentity = user
 	return nil
 }
