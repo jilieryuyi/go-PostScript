@@ -6623,3 +6623,16 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Confirm CI execution and repair demonstrated failures.
 - Validation: committed; no local Go execution claimed.
 - Plan archive: docs/plans/2026-12-20-source-type6-resolver-outcomes-increment-1309.md.
+
+
+### Increment 1310 — Parser coverage execution and CI runner recovery
+- [x] Reconcile the current `main` HEAD and recent Parser Type 6 resolver coverage commits.
+- [x] Inspect existing Parser tests before selecting further work; Type 6 hit/miss, empty-string, source-order, malformed metadata, panic, and executable-attribute cases are already grouped in `parser/parser_test.go`.
+- [x] Confirm latest Go CI run `50579269657` (#3470) is still pending; its `test` job `156068555693` is queued with no steps or logs.
+- [x] Attempt local validation; the checkout is unavailable because outbound DNS/network access prevents cloning GitHub. Do not report tests as passed.
+- [ ] Restore a runnable CI/local source environment and obtain actual `go test ./...` plus `go test ./parser -coverprofile` evidence.
+- [ ] Use the coverage profile to select genuinely uncovered Parser/Lexer branches; add tests in existing module test files.
+- [ ] Run race, vet, fuzz, and full CI; fix only demonstrated failures and update this record with results.
+- Validation: investigation checkpoint only; no source change and no test pass claimed.
+- CI: Go CI #3470 pending/queued; no execution output available.
+- Plan archive: `docs/plans/2026-12-20-parser-coverage-ci-recovery-increment-1310.md`.
