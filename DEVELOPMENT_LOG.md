@@ -1810,3 +1810,8 @@
 - Recorded these as test defects pending careful correction; do not alter production semantics to satisfy invalid expectations.
 - ReadOnly/ExecuteOnly cases remain under PLRM review.
 - CI #3401 remains pending.
+
+
+### 2026-12-20 — CI #3401 interim and test-fixture audit
+- CI #3401 formatting passed, main tests failed, and 100% Lexer/Parser statement coverage enforcement passed. Remaining race/fuzz/vet and diagnostic jobs were still pending.
+- Confirmed five narrowly scoped test-only defects and recorded exact corrections in Increment 1268 plan. No production behavior changed based on these test inconsistencies.
