@@ -7044,3 +7044,5 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - Validation: committed, not executed locally; no pass claimed.
 - Test commit: `0ae1962a5c9bdaf7b4fc2f329377a8094d49f6a7`.
 - Plan: `docs/plans/2026-12-20-bos-valid-token-type-range-increment-1311.md`.
+
+- CI update: Go CI #3471 (`50579556956`) exists for the test commit; its `test` job (`156069442768`) remains queued with no steps/logs. Prior run #3470 is `cancelled`. Test execution is still unverified.
