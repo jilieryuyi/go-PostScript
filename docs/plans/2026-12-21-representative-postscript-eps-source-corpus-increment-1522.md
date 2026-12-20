@@ -46,3 +46,8 @@ This is a parser integration smoke test, not a claim of complete PLRM or DSC con
 - [x] CI #3819 was cancelled when a later main commit arrived; gofmt also reported one redundant blank line before the test comment.
 - [ ] Correct the exclusive end-column expectation and ensure exactly one blank line before the test comment; validate via replacement CI.
 - Status: IMPLEMENTED — ACCEPTANCE PENDING.
+
+
+### CI remediation update
+- [x] Corrected the final `DrawBox` token's exclusive end column from 7 to 8 in source commit `7a0ab559d86a38fbd8cdfe2a41c2bbc27133611d`.
+- [ ] CI #3821 must pass every gate on the corrected source SHA before acceptance.
