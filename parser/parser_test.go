@@ -37925,6 +37925,51 @@ func TestParserTopLevelASCIIMissDoesNotBlockLaterBOSHit(t *testing.T) {
 	}
 }
 
+func TestParseBOSResolvedEncodedNamePreservesLiteralFlag(t *testing.T) {
+	for _, test := range []struct {
+		name          string
+		literal       bool
+		wantKind      lexer.Kind
+		wantExecutable bool
+	}{
+		{name: "literal", literal: true, wantKind: lexer.LiteralName, wantExecutable: false},
+		{name: "executable", literal: false, wantKind: lexer.Name, wantExecutable: true},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			sequence := &lexer.BinaryObjectSequenceData{
+				TopLevelCount: 1,
+				Objects: []lexer.BinaryObject{{
+					Type: 3, Length: ^uint16(0), Executable: !test.literal,
+					Value: lexer.EncodedSystemName{Index: 951, Literal: test.literal},
+				}},
+			}
+			p := NewWithSystemNameResolver([]lexer.Token{
+				{Kind: lexer.BinaryObjectSequence, Value: sequence},
+				{Kind: lexer.EOF},
+			}, lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+				if index != 951 {
+					t.Errorf("Resolver index = %d, want 951", index)
+				}
+				return "resolved-name", true
+			}))
+			program, err := p.Parse()
+			if err != nil {
+				t.Fatalf("Parse() error = %v", err)
+			}
+			if program == nil || len(program.Nodes) != 1 ||
+				program.Nodes[0].Kind != ArrayNode || len(program.Nodes[0].Children) != 1 {
+				t.Fatalf("Parse() program = %#v, want one BOS root with one name", program)
+			}
+			name := program.Nodes[0].Children[0]
+			if name.Token.Kind != test.wantKind || name.Token.Value != "resolved-name" ||
+				name.Executable != test.wantExecutable {
+				t.Errorf("resolved name = %#v, want kind %s, value resolved-name, executable=%v",
+					name, test.wantKind, test.wantExecutable)
+			}
+		})
+	}
+}
+
 // TestParseSharedBOSRootsRepeatedIndexMissThenHit verifies Resolver outcomes
 // are evaluated independently for the same encoded index across token roots.
 func TestParseSharedBOSRootsRepeatedIndexMissThenHit(t *testing.T) {
