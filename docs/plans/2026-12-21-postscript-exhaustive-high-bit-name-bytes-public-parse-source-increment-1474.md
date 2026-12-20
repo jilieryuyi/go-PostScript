@@ -1,6 +1,6 @@
 # Increment 1474 — Exhaustive high-bit PostScript name bytes through public ParseSource
 
-Status: PLANNED
+Status: COMPLETE
 
 ## Goal
 Exercise every ordinary high-bit byte from 0xA0 through 0xFF through the public `ParseSource` API, in executable, literal, and immediately-evaluated names. This complements the representative raw-byte cases in Increment 1473 and the exhaustive Lexer-level byte grammar tests.
@@ -18,11 +18,11 @@ Exercise every ordinary high-bit byte from 0xA0 through 0xFF through the public 
 - [ ] Keep tests grouped in `parser/parser_test.go`; do not add a test file.
 
 ## Validation
-- [ ] Run gofmt and `go test ./...`.
-- [ ] Confirm Lexer and Parser statement coverage gates remain 100.0%.
-- [ ] Confirm Race Detector, all three configured Fuzz targets, and `go vet ./...`.
-- [ ] Inspect hosted CI for the exact final source SHA.
-- [ ] Mark COMPLETE only after the entire workflow succeeds.
+- [x] Run gofmt and `go test ./...`.
+- [x] Confirm Lexer and Parser statement coverage gates remain 100.0%.
+- [x] Confirm Race Detector, all three configured Fuzz targets, and `go vet ./...`.
+- [x] Inspect hosted CI #3708 for exact tested source SHA `53e88e2504494f54ffae60a7587d11f9661348ee`.
+- [x] Mark COMPLETE after every workflow step succeeds.
 
 ## Constraints
 - Development branch: `main`.
@@ -47,3 +47,8 @@ Exercise every ordinary high-bit byte from 0xA0 through 0xFF through the public 
 ## CI-driven fixture correction
 - CI #3706 showed that `make([]byte, n)` prefilled the payload with NUL bytes before the high-bit values were appended; NUL is PostScript whitespace. Corrected to `make([]byte, 0, n)` in commit `53e88e2504494f54ffae60a7587d11f9661348ee`.
 - Full hosted CI validation on the corrected source is pending.
+
+
+## CI closure
+- CI #3708 (`50653441919`) passed every workflow step on exact source SHA `53e88e2504494f54ffae60a7587d11f9661348ee`.
+- Formatting, full tests, both 100.0% coverage gates, Race, all three Fuzz targets, and Vet passed. Increment 1474 is COMPLETE.
