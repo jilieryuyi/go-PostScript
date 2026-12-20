@@ -8297,3 +8297,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Latest run list shows no newer run superseding #3528. This is a runner allocation wait; it is neither a test failure nor a successful validation.
 - No source commit was made, to avoid cancelling the only pending source validation.
 - Incremental plan: `docs/plans/2026-12-20-ci-runner-queue-and-parser-validation-increment-1368.md`. Next action is to recheck #3528, then repair concrete failures or continue Parser audit after a full pass.
+
+
+## Increment 1369 — 2026-12-20: runner allocation blocker
+- Rechecked Go CI #3528 (`50591252299`) and job `156105493117`: both remain queued, with no start time, steps, or logs. Source SHA remains `3f835d4`; no newer run superseded it.
+- Workflow is enabled on `ubuntu-24.04`, has a 20-minute timeout and same-ref `cancel-in-progress: true`. It defines `workflow_dispatch`, but this session's GitHub actions do not expose a dispatch operation; rerun-failed-job is not applicable to a queued job.
+- Test layout audit confirms module grouping: Lexer, Object, Parser, and VM tests are in their existing package test files. No test files added.
+- No source change was made while the pending CI could be cancelled by a new push. Runner allocation may require repository owner / GitHub Support intervention.
+- Incremental plan: `docs/plans/2026-12-20-runner-allocation-blocker-and-validation-gate-increment-1369.md`. No CI pass is claimed.
