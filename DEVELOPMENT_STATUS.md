@@ -424,5 +424,5 @@
 - [x] Removed the duplicate Go test symbol by renaming the later, distinct consumed-delimiter/repeated-EOF test; retained all assertions.
 - [x] Corrected the gofmt field alignment in the existing Lexer test file.
 - [x] No new test file; all Lexer tests remain grouped in `lexer/lexer_test.go`.
-- [ ] Replacement CI validation pending. The previous CI #3602 had a duplicate declaration compile error and a gofmt diff; Lexer coverage 0.0% was caused by package build failure, while Parser coverage was 100.0%. No passing result is claimed.
+- [ ] Replacement CI #3604 (run 50610455201) has started on the hosted runner; formatting, tests, coverage, Race, Fuzz and Vet results are not yet available. Previous CI #3602 had a duplicate declaration compile error and a gofmt diff; Lexer coverage 0.0% was caused by package build failure, while Parser coverage was 100.0%. No passing result is claimed.
 - Source commit: `98ac8df39ae17f775488863444d02b264c7dcb99`.
