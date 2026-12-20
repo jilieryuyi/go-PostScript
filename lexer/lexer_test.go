@@ -1392,6 +1392,67 @@ func TestLexBinaryTokenErrors(t *testing.T) {
 	}
 }
 
+func TestLexBinaryTokenErrorRecovery(t *testing.T) {
+	tests := []struct {
+		name        string
+		source      []byte
+		wantMessage string
+		wantOffset  int
+	}{
+		{
+			name:        "invalid-binary-boolean",
+			source:      []byte{141, 2, 'x'},
+			wantMessage: "invalid binary boolean value",
+			wantOffset:  2,
+		},
+		{
+			name:        "invalid-fixed-point-representation",
+			source:      []byte{137, 255, 'x'},
+			wantMessage: "invalid fixed-point representation",
+			wantOffset:  2,
+		},
+		{
+			name:        "invalid-homogeneous-array-representation",
+			source:      []byte{149, 50, 0, 0, 'x'},
+			wantMessage: "invalid homogeneous-array representation",
+			wantOffset:  4,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			lexer := New(tt.source)
+			_, err := lexer.Next()
+			lexErr, ok := err.(*LexError)
+			if !ok {
+				t.Fatalf("first Next() error = %T %v, want *LexError", err, err)
+			}
+			if !strings.HasPrefix(lexErr.Message, tt.wantMessage) {
+				t.Errorf("error message = %q, want prefix %q", lexErr.Message, tt.wantMessage)
+			}
+			if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+				t.Errorf("error position = %+v, want binary token start", lexErr.Position)
+			}
+
+			next, err := lexer.Next()
+			wantStart := Position{Offset: tt.wantOffset, Line: 1, Column: tt.wantOffset + 1}
+			wantEnd := Position{Offset: tt.wantOffset + 1, Line: 1, Column: tt.wantOffset + 2}
+			if err != nil || next.Kind != Name || next.Text != "x" || next.Value != "x" || next.Start != wantStart || next.End != wantEnd {
+				t.Fatalf("Next() after binary error = %#v, error = %v; want Name(x) at %+v..%+v", next, err, wantStart, wantEnd)
+			}
+
+			eof, err := lexer.Next()
+			wantEOF := wantEnd
+			if err != nil || eof.Kind != EOF || eof.Start != wantEOF || eof.End != wantEOF {
+				t.Errorf("EOF = %#v, error = %v; want EOF at %+v", eof, err, wantEOF)
+			}
+			repeated, err := lexer.Next()
+			if err != nil || repeated.Kind != EOF || repeated.Start != wantEOF || repeated.End != wantEOF {
+				t.Errorf("repeated EOF = %#v, error = %v; want stable EOF at %+v", repeated, err, wantEOF)
+			}
+		})
+	}
+}
+
 func TestLexHomogeneousNumberArray(t *testing.T) {
 	native := make([]byte, 8)
 	native[0], native[1], native[2], native[3] = 149, 49, 0, 1
