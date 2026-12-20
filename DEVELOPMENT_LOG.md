@@ -1402,3 +1402,14 @@
 - Added TestParseSourceEveryHighBitNameByteInNestedComposites to parser/parser_test.go. It verifies executable, literal, and immediately-evaluated procedure operands plus literal dictionary keys and executable dictionary values.
 - Asserted nested AST shape, exact token text/value bytes, execution attributes, and byte-oriented source spans. No production code changes or new test files.
 - Hosted CI validation pending; increment remains in progress until every workflow gate succeeds.
+
+
+## 2026-12-21 — Increment 1474 completed
+- Full hosted CI #3708 (run 50653441919) passed on source SHA `53e88e2504494f54ffae60a7587d11f9661348ee`.
+- All steps passed: gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage, Race Detector, all three Fuzz targets, `go vet ./...`, artifact upload, and cleanup.
+
+## 2026-12-21 — Increment 1475 CI correction and completion
+- CI #3710 exposed a test-fixture-only off-by-one source offset for the exhaustive high-bit dictionary key. The expected start had been recorded after the slash; the parser correctly included the slash in the token span.
+- Corrected the fixture to record the dictionary key start before appending the slash. No production code change was needed.
+- CI #3711 (run 50653965433) passed every workflow step on source SHA `7b04e8a770100ea69cb844d12e847705b98f89b9`: formatting, full tests, both 100.0% coverage gates, Race, all three Fuzz targets, Vet, artifact upload, and cleanup.
+- Increment 1475 is complete. Tests remain grouped in parser/parser_test.go; no new test file.
