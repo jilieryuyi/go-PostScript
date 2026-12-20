@@ -947,3 +947,6 @@
 
 - [x] CI #3661 Lexer/Parser 100.0% statement coverage reports and gates passed; Race detector passed.
 - [ ] Fuzz, Vet and final cleanup pending.
+
+- [x] CI #3661 Lexer grammar Fuzz and Parser source grammar Fuzz passed.
+- [ ] Parser arbitrary-token-stream Fuzz, Vet and final cleanup pending.
