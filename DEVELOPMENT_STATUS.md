@@ -306,3 +306,5 @@
 - Lexer 测试仍集中在 `lexer/lexer_test.go`，未新增测试文件。
 - CI：run 50602897361 曾针对中间提交 `7c4918972fb0cf3802c3bca877018e7a36ddf34a` 排队；最终 HEAD 后续又有测试清理提交，故该 run 不能代表最终 HEAD 的验证。尚无测试/gofmt/coverage/race/fuzz/vet 通过结论。
 - Plan: `docs/plans/2026-12-20-postscript-name-hash-semantics-fix-increment-1404.md`。
+
+- CI 跟进补充：run 50602921882 的 cancelled job 156141708104 已请求重跑，目前 run 回到 queued。该 run 的 SHA `2ea47bafccec79b4423eef27e87cdbf0b51ecd74` 包含本增量全部功能性源码和测试修改；main 后续的 `1ade61c2d5ef070171b90fd2be8d6eee1cabfa16` 只增加了说明性注释。仍未有测试通过结论。
