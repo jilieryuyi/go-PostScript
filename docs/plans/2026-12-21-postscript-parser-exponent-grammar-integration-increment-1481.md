@@ -14,7 +14,7 @@ Verify that the public Parser preserves the full decimal-exponent grammar matrix
 - [x] Add one table-driven integration test to existing parser/parser_test.go.
 - [x] Build one array source containing all 216 valid forms and 22 malformed numeric-like names.
 - [x] For each valid form, assert AtomNode, Real token, exact Text, non-executable array-literal attribute, and float64 value bits equal to the corresponding standalone Lexer token.
-- [x] For each malformed form, assert AtomNode, Name token, exact Text/Value, and non-executable attribute.
+- [x] For each malformed form, assert AtomNode, Name token, exact Text/Value, and executable-name attribute.
 - [x] Assert AST child count/order and exact byte offsets/line/column spans for every child.
 - [x] Keep Parser tests grouped in parser/parser_test.go; no new test file and no production changes unless a real integration defect is demonstrated.
 

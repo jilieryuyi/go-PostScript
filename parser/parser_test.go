@@ -30557,8 +30557,6 @@ func TestParsePromotedDecimalIntegerRoundingBoundaries(t *testing.T) {
 	}
 }
 
-// TestParseDecimalExponentSourceToAST verifies that ParseSource preserves
-// exponent-form real spellings, IEEE-754 values, and source spans end to end.
 // TestParseSourceRealExponentGrammarMatrix verifies the complete Lexer
 // exponent grammar matrix survives public ParseSource AST construction.
 func TestParseSourceRealExponentGrammarMatrix(t *testing.T) {
@@ -30684,6 +30682,8 @@ func TestParseSourceRealExponentGrammarMatrix(t *testing.T) {
 	}
 }
 
+// TestParseDecimalExponentSourceToAST verifies that ParseSource preserves
+// exponent-form real spellings, IEEE-754 values, and source spans end to end.
 func TestParseDecimalExponentSourceToAST(t *testing.T) {
 	source := "% decimal exponent integration\r\n" +
 		"1e2 -2.5E-1 .125e+2 4.9406564584124654e-324 -1e-324\n" +
