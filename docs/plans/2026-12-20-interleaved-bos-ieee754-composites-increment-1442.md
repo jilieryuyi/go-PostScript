@@ -29,3 +29,9 @@ Verify that independently encoded BOS IEEE-754 real arrays with mixed byte-order
 - Exact decoded float bits/sign and per-envelope byte spans are asserted.
 - The trailing ASCII integer value 7 remains after the final BOS payload with exact source span.
 - All hosted CI gates pass on the final source commit.
+
+
+- [x] Added `TestParseSourceInterleavedBOSIEEE754VariantsPreserveCompositeOrder` to `parser/parser_test.go`.
+- [x] Constructed four distinct adjacent BOS envelopes (128–131) inside one nested array, with positive one, negative zero, smallest positive subnormal, and negative one payloads.
+- [x] Asserted wrapper ordering, exact per-envelope source spans, float64 bit identity/sign, and the trailing ASCII integer's value and byte span.
+- Source test commit: `222052668fcc800c28b9ccfcbf30aea32518655b`; hosted CI validation pending.
