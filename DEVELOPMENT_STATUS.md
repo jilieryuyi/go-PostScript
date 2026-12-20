@@ -6237,3 +6237,14 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - CI: prior Go CI run #3385 remains queued; no status checks visible. This is not a successful validation.
 - Next focus: BOS binary real/fixed-point conversion and finite-value policy.
 - Plan archive: `docs/plans/2026-12-20-lexer-parser-token-contract-increment-1254.md`.
+
+
+## Increment 1255 — Binary real and fixed-point policy
+- [x] Audited standalone binary32, BOS Type 2, and homogeneous-array conversion paths.
+- [x] Verified native-real representations and fixed-point scale-zero distinctions against the implementation's existing representation matrix.
+- [x] Added source-to-AST regression across homogeneous IEEE/native representations 48/49/176/177, rejecting NaN and both infinities.
+- [x] Extended existing `parser/parser_test.go`; no extra test file.
+- [ ] Local Go tests, coverage, fuzz, race, and vet remain unexecuted.
+- CI: no workflow run returned for the code commit when checked; do not infer a pass.
+- Next: inspect the next unverified Lexer/Parser numeric boundary, including integer overflow promotion and binary fixed-point scale semantics.
+- Plan: `docs/plans/2026-12-20-binary-real-finite-policy-increment-1255.md`.
