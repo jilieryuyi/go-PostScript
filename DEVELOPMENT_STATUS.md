@@ -1703,3 +1703,12 @@
 
 - [x] Initial CI #3760 (run `50666787210`) found one extra blank line in `parser/parser_test.go`; formatting gate failed and tests were skipped. Fixed without changing test logic in commit `94dc97a6d923baaba8c42874d8e44ffe63f3cb49`.
 - [ ] Replacement CI for the formatting fix SHA is pending; Increment 1499 remains IN PROGRESS.
+
+
+## Increment 1499 — BOS signed-integer ParseSource composite-context matrix — COMPLETED
+- [x] Added Type 1 int32 minimum, -1, 0, and maximum cases through ParseSource for both BOS byte orders.
+- [x] Covered top-level, array, procedure, and dictionary-value contexts; verified signed int64 values, Integer atom metadata, ordering, and exact byte spans.
+- [x] Tests remain consolidated in `parser/parser_test.go`; no production changes and no new test files.
+- [x] Formatting issue from CI #3760 corrected in source commit `94dc97a6d923baaba8c42874d8e44ffe63f3cb49`.
+- [x] CI #3761 (run `50666861311`) concluded success on the exact final source SHA; all steps passed, including full tests, 100% Lexer/Parser statement coverage, Race, three Fuzz targets, Vet, artifact upload, and cleanup.
+- [x] Plan: `docs/plans/2026-12-21-postscript-bos-signed-integer-parse-source-increment-1499.md`.
