@@ -616,3 +616,11 @@
 - CI #3619 (run `50613646814`) completed successfully: gofmt, `go test ./...`, Lexer and Parser each at 100.0% statement coverage with coverage gate, Race, all three configured Fuzz targets, and Vet.
 - The twelve source-level combinations (BOS token types 128–131 × array/procedure/dictionary) passed both depth-2 rejection and exact depth-3 acceptance assertions.
 - CI #3617 formatting and dictionary AST test expectation failures were corrected; no production code changes were needed.
+
+
+## 2026-12-20 — Increment 1435: public-source BOS cyclic-reference byte-order matrix
+- Archived `docs/plans/2026-12-20-public-source-bos-cyclic-reference-endianness-increment-1435.md` before source changes.
+- Added a public `ParseSourceWithMaxDepth` test for a two-node Type 9 reference cycle across all four BOS token variants (128–131), with ASCII names before and after the binary sequence.
+- Each case asserts maxDepth 3 rejects the cycle-closing array, maxDepth 4 accepts it, and the AST closes the cycle as a finite leaf retaining the reference `(offset 0, length 1)`.
+- Source commit: `d373b0ef2668555027b196f2bae94e06f1a91e1e`; hosted CI run discovery/validation pending.
+- No production code changes and no new test files.
