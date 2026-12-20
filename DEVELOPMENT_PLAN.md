@@ -7285,3 +7285,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Added identity corruption and exact pointer restoration assertion to the existing deferred rollback VM test.
 - [x] CI #50589152149 confirms the VM package passes in both normal and Race test suites.
 - [x] Plan archive updated with completed implementation and VM-level validation; overall CI failure was isolated to Parser and is tracked in Increment 1363.
+
+
+## Increment 1364 — Unresolved BOS system-name fuzz corpus
+- [x] Audited the existing resolver parity fuzz seeds and unresolved-name assertions.
+- [ ] Add explicit unresolved Type-3 literal-name seed and Type-6 immediately-evaluated-name seed.
+- [ ] Commit changes in existing `parser/parser_test.go`.
+- [ ] Verify Parser normal/Race/Fuzz CI results.
+- Plan archive: `docs/plans/2026-12-20-bos-resolver-fuzz-seeds-increment-1364.md`.
