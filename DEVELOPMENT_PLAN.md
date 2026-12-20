@@ -6936,3 +6936,8 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Cleared intentionally preserved operands between independent failed-write subcases in the composite-access test.
 - [ ] Validate all changes on current-source CI #3493 / 50583969590; no test pass is claimed yet.
 - Test commit: `f21c375d55b8cfd362b845d85e93844c5b9fd5f1`.
+
+
+### Increment 1331 — composite fixture capacity
+- [x] Increased the focused nested-composite access test's operand-stack capacity from 8 to 16. The test intentionally preserves operands after failed writes; its purpose is access isolation, not stack-capacity exhaustion.
+- [ ] Verify the consolidated current-source CI #3494 / 50584118822; it is queued. Earlier #3493 was cancelled by this final fixture adjustment.
