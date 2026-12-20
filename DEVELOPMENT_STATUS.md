@@ -765,3 +765,9 @@
 - [x] Added all-four-variant BOS dictionary key/value CRLF regression in `parser/parser_test.go`.
 - [x] Asserted decoded operands, dictionary pairing/order, exact BOS wrapper positions, and trailing ASCII spans.
 - [ ] CI validation pending for source commit `568e1013a4fbdf230c3a4f080fa593dc063b2`.
+
+
+### Increment 1448 — CI correction
+- [x] CI #3641 exposed an extra blank line before the new Parser test; gofmt failed and the test step was skipped.
+- [x] Removed the extra blank line in source commit `ee46f2e3661807eac6e93d742540985f39c42181`.
+- [ ] Full hosted CI validation for the fix commit pending.
