@@ -38,3 +38,10 @@ PLANNED — source-position integration plan archived before implementation.
 - [x] Corrected both in commit 889cea9db7f06beaa57e4477b0d9673f5c52b159.
 - [ ] Full replacement CI must pass on the corrected source SHA.
 - Status: IMPLEMENTED — ACCEPTANCE PENDING CI.
+
+
+### Replacement CI #3810 progress
+- [x] Corrected source SHA 4ab7a35cd6fa3a0c4851bf0a8d777ad33b1c9255 passes gofmt.
+- [x] Full `go test ./...` passed, including all four opaque-payload CR/LF ParseSource cases.
+- [ ] Coverage gates, Race, Fuzz, Vet, and diagnostics remain pending.
+- Status: IMPLEMENTED — ACCEPTANCE PENDING CI.
