@@ -353,3 +353,5 @@
 - 测试仍集中于 `lexer/lexer_test.go`，未创建新测试文件。
 - CI workflow 使用 cancel-in-progress；此前中间提交的运行被后续 push 取消。run 50602897361 仅对应中间 SHA `7c4918972fb0cf3802c3bca877018e7a36ddf34a`，不覆盖最终 HEAD；当前不能宣称验证通过。未执行本地 Go 测试。
 - Plan: `docs/plans/2026-12-20-postscript-name-hash-semantics-fix-increment-1404.md`。
+
+- CI 跟进：通过 GitHub Actions job rerun 重启 run 50602921882 的 cancelled job 156141708104。该 run 现在 queued，目标 SHA `2ea47bafccec79b4423eef27e87cdbf0b51ecd74` 包含本轮所有功能性代码和测试修改；后续 main SHA `1ade61c2d5ef070171b90fd2be8d6eee1cabfa16` 仅添加说明注释。尚未执行测试步骤，不能报告通过。
