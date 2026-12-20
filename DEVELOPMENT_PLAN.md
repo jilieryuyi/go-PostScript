@@ -1457,4 +1457,4 @@
 - [x] Verified ParseSourceWithSystemNameResolver returns nil Program and positioned numeric-range LexError.
 - [x] Verified resolver callback count remains zero and diagnostic matches Lexer.All().
 - [x] Tests remain in parser/parser_test.go; no new test file or production change.
-- [ ] CI #3732 (run `50659925130`) final hosted validation pending.
+- [ ] CI #3733 (run `50660095862`) validates the corrected four-record BOS fixture; final result pending.
