@@ -7523,3 +7523,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Add boundary assertions to existing `vm/vm_test.go` once CI is no longer queued; do not create another test file.
 - [ ] Complete full test/coverage/race/fuzz/vet/gofmt gate.
 - Plan archive: `docs/plans/2026-12-20-peek-boundary-audit-increment-1355.md`.
+
+
+## Increment 1356 — VM OperandStack Peek boundary tests
+- [x] Plan archived: `docs/plans/2026-12-20-vm-peek-boundaries-increment-1356.md`.
+- [x] Prior CI #50587502137 remains queued; no logs are available.
+- [ ] Extend existing `vm/vm_test.go` only; keep same-module tests together.
+- [ ] Verify focused/full tests and new CI; no test pass is claimed yet.
+- [ ] Race, vet, formatting, fuzz and Lexer/Parser 100% coverage remain pending verification.
