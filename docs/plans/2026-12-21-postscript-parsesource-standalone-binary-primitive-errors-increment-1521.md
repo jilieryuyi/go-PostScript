@@ -36,3 +36,12 @@ PLANNED — archived before implementation.
 - Source commit: 381f2151b456cadc46ce007f6f2f099ce5fcb8f7.
 - [ ] Focused Parser tests and full hosted CI on the exact source SHA must pass.
 - Status: IMPLEMENTED — ACCEPTANCE PENDING CI.
+
+
+### CI #3815 initial findings
+- [ ] gofmt failed due redundant blank lines before the newly appended top-level test declaration; source correction is deferred until this run reaches terminal state.
+- [x] Lexer and Parser coverage collection and both 100.0% coverage gates passed.
+- [ ] Full `go test ./...` was skipped because gofmt failed.
+- [ ] Race detector reported failure; exact diagnostics must be retrieved and investigated after workflow completion.
+- [x] Lexer Fuzz passed; Parser source Fuzz is running, remaining Fuzz/Vet/diagnostics pending.
+- Status remains IMPLEMENTED — ACCEPTANCE PENDING.
