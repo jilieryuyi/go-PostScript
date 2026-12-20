@@ -516,3 +516,14 @@ The decoder validates offset/length pairs with subtraction-based unsigned bounds
 - The sample places hexadecimal and ASCII85 strings in nested array, procedure and dictionary structures, and verifies AST operands, decoded payloads, exact source slices, byte offsets, and line/column positions.
 - CI #3661 (`50641619893`, source SHA `07e76682081c4b3794471901f83127574de42adb`) passed gofmt, full tests, Lexer/Parser 100.0% Go statement coverage and gates, Race, all configured Fuzz targets, and Vet.
 - This is integration evidence for trivia handling, not a claim of complete PLRM conformance.
+
+
+
+## 2026-12-21 validation snapshot — CI #3821
+
+- Source SHA: `7a0ab559d86a38fbd8cdfe2a41c2bbc27133611d`.
+- CI run `50680784590` completed successfully: gofmt, `go test ./...`, Lexer/Parser 100.0% Go statement-coverage gates, Race, all three configured Fuzz targets, `go vet ./...`, and coverage/diagnostics artifact uploads passed.
+- Increment 1522 added an original EPS/DSC integration sample through public `ParseSource`; this demonstrates one representative mixed document structure only.
+- The successful Go CI and this sample do not establish 100% PLRM lexical/syntactic conformance. The unresolved checklist items below remain open until a specification-to-test audit is completed.
+- Next audit: PLRM Third Edition Section 3.2.2, archived as Increment 1523.
+
