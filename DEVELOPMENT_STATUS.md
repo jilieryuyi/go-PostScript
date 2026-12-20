@@ -6693,3 +6693,8 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 ## Increment 1278 — context stack integrity error priority
 - [x] Prioritize stack-identity replacement errors over secondary dictionary validation failures.
 - [ ] CI validation pending for runtime commit `8d0db1b`.
+
+
+## Increment 1279 — context stack replacement error expectation
+- [x] Align existing VM test error expectation with the distinct context-stack replacement integrity error.
+- [ ] CI validation pending for test commit `cc2d4b3`.
