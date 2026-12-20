@@ -8335,3 +8335,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Audited token dispatch, names/numbers, literal and hex strings, ASCII85 validation, comments/whitespace, source positions, binary scalar/array tokens and BOS framing/bounds.
 - Existing lexer tests remain grouped in `lexer/lexer_test.go`; no concrete defect was verified, so no speculative source/test changes were made.
 - Incremental plan: `docs/plans/2026-12-20-lexer-token-boundary-and-literal-audit-increment-1373.md`. Full CI validation remains blocked by runner allocation.
+
+
+## Increment 1374 — 2026-12-20: BOS dual-cycle retry assertion correction
+- CI #3528 completed: `go test ./...` and Race failed on the same four deterministic seeds; coverage gates remained 100.0%; lexer fuzz, parser source fuzz, arbitrary-token fuzz and vet passed.
+- Diagnostic artifact `go-ci-diagnostics` (ID `17352062768`) confirms the failure at `parser/parser_test.go:19103`.
+- Root cause is a test helper graph-path mistake: `W → X → Z → W`; the W-rooted assertion skipped the intermediate Z node. No parser implementation defect indicated.
+- Incremental plan `docs/plans/2026-12-20-bos-dual-cycle-retry-assertion-fix-increment-1374.md`; correction is limited to existing grouped Parser tests.
