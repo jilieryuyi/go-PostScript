@@ -1728,3 +1728,18 @@
 - [x] Fixture corrected in `a7188c74884ba42e5fa0cc39d1028bf07f57e504`; decoder semantics require sequence byte order for nonzero scales, with native byte order reserved for zero-scale IEEE-754 real payloads.
 - [ ] Await complete CI on the corrected source SHA; Increment 1500 remains in progress.
 \n- Follow-up CI #3763 on the first correction commit exposed an editing-scope regression: the bulk text replacement also removed the `native` fixture field from an existing IEEE-754 non-finite test, causing parser test compilation to fail. Restored that field without changing its native-real fixture behavior in commit `9a691f9635dbc80495acc473daceb13e0987b77f`. The corrected fixed-point test itself now encodes the mantissa by BOS sequence byte order. CI on this latest commit remains required.\n
+
+## Increment 1500 — BOS fixed-point ParseSource composite-context matrix — COMPLETED
+- [x] Added Type 2 fixed-point integration for scales 1 and 31, signed int32 extrema, BOS token types 128–131, and top-level/array/procedure/dictionary-value contexts.
+- [x] Diagnosed and corrected two CI fixture failures using hosted job logs; no production decoder defect was found.
+- [x] CI #3764 (run `50667736383`) passed every executed step on source SHA `9a691f9635dbc80495acc473daceb13e0987b77f`: gofmt, full tests, 100% Lexer/Parser coverage, Race, three Fuzz targets, and Vet.
+- [x] Tests remain consolidated in `parser/parser_test.go`; no new test file.
+- Plan: `docs/plans/2026-12-21-postscript-bos-fixed-point-parse-source-context-increment-1500.md`.
+
+## Increment 1501 — BOS fixed-point all-scale ParseSource integration matrix — IN PROGRESS
+- [x] Detailed plan archived before implementation.
+- [x] Expanded the existing consolidated ParseSource test from scales 1 and 31 to every nonzero scale 1–31.
+- [x] Retained signed int32 minimum/maximum, token types 128–131, four contexts, exact float64 bit checks, AST metadata and source spans.
+- [x] No production changes, no additional test function, and no new test file.
+- [ ] Full hosted CI validation pending for source SHA `b960c52f260cd37bee307910ee546ce8c4d45307`.
+- Plan: `docs/plans/2026-12-21-postscript-bos-fixed-point-all-scales-parse-source-increment-1501.md`.
