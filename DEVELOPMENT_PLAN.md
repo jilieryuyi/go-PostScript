@@ -7309,3 +7309,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Raise Z-rooted successful boundary to maxDepth 5 in the existing Parser fuzz regression.
 - [ ] Re-run and inspect CI.
 - Plan archive: `docs/plans/2026-12-20-bos-cycle-depth-boundary-increment-1365.md`.
+
+
+### Increment 1365 progress
+- [x] Corrected Z-rooted retry and alternate traversal maxDepth from 4 to 5 in existing `parser/parser_test.go`.
+- [x] Commit: `a6bb3f6c498d34287de4de3e7950937434519c29`.
+- [x] CI #50590992192 detected; queued.
+- [ ] Full validation pending.
+- Plan archive: `docs/plans/2026-12-20-bos-cycle-depth-boundary-increment-1365.md`.
