@@ -169,3 +169,11 @@
 - [x] Add grouped Lexer and Parser regression coverage in existing test files.
 - [ ] Validate final source SHA `5fb428f0372db5bc216d62552df40459a3207a5a`; CI #3561 run `50600691507` queued.
 - Plan archive: `docs/plans/2026-12-20-parser-bos-header-width-metadata-increment-1390.md`.
+
+
+## Increment 1391 — BOS decoder header/count consistency
+- [x] Audit scanner-to-decoder metadata flow; identify that the low-level decoder lacked the width-specific count ceiling.
+- [x] Enforce 4-byte count <=255 and 8-byte count <=65535 in `decodeBinaryObjectSequence`.
+- [x] Add regression cases in existing `lexer/lexer_test.go`; no new test file.
+- [ ] Verify targeted and full tests; CI #3562 run `50600884656` is pending for source SHA `8f25d3cb33057804f2cb1e70fbf0b08ea5e7f4dc`.
+- Plan archive: `docs/plans/2026-12-20-lexer-bos-decoder-header-count-consistency-increment-1391.md`.
