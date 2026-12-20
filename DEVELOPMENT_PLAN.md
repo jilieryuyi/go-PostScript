@@ -7102,3 +7102,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Confirmed VM and Parser tests remain grouped in their existing module test files.
 - [ ] Obtain #3513 runner logs and complete test/coverage/race/fuzz/vet validation.
 - Plan: docs/plans/2026-12-20-ci-queue-vm-followup-increment-1350.md
+
+
+## Increment 1351 — Parser historical-regression contract audit
+- [x] Audited current ParseSource lexical-error expectation against historical CI #3491 signature.
+- [x] Audited BOS overlapping-root cursor expectation and preflight/runtime cursor distinction.
+- [x] Audited later invalid BOS reference error, position, resolver side-effect suppression, and rollback assertions.
+- [x] Audited shared cyclic BOS depth preflight and nested snapshot mutation/cache contracts.
+- [x] Confirmed parser tests remain grouped in parser/parser_test.go.
+- [ ] Validate all audited contracts through current-revision CI execution; #3513 remains queued.
+- Plan: docs/plans/2026-12-20-parser-regression-contract-audit-increment-1351.md
