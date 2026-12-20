@@ -573,3 +573,11 @@
 - [x] Positive/negative infinity and NaN rejection now exercise public `ParseSource(source)`; syntax error message and BOS source position retained.
 - [ ] Hosted CI validation pending for source commit `645b20fe556edf6d8a103da875d7c75df7af89c7`.
 - Tests remain grouped in `parser/parser_test.go`; no production code changes or new test files.
+
+
+### Increment 1438 — COMPLETE
+- [x] Finite scale-zero BOS Type 2 IEEE-754 patterns validated through public `ParseSource(source)`; exact float bits and signed-zero assertions retained.
+- [x] Positive/negative infinity and NaN rejected through public `ParseSource(source)`; existing SyntaxError message and BOS source position retained.
+- [x] CI #3627 passed gofmt, full tests, 100% Lexer/Parser statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
+- Source test commit: `645b20fe556edf6d8a103da875d7c75df7af89c7`.
+- Tests remain consolidated in `parser/parser_test.go`; no production code changes or new test files.
