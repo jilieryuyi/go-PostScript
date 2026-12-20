@@ -30671,8 +30671,9 @@ func TestParseSourceRealExponentGrammarMatrix(t *testing.T) {
 			t.Errorf("child %d offsets = [%d,%d), want [%d,%d)",
 				i, node.Token.Start.Offset, node.Token.End.Offset, want.start, want.end)
 		}
-		wantStart := lexer.Position{Offset: want.start, Line: 2, Column: want.start - strings.Index(source, "[") }
-		wantEnd := lexer.Position{Offset: want.end, Line: 2, Column: want.end - strings.Index(source, "[") }
+		lineStart := strings.Index(source, "[")
+		wantStart := lexer.Position{Offset: want.start, Line: 2, Column: want.start - lineStart + 1}
+		wantEnd := lexer.Position{Offset: want.end, Line: 2, Column: want.end - lineStart + 1}
 		if node.Token.Start != wantStart || node.Token.End != wantEnd {
 			t.Errorf("child %d positions = [%+v,%+v), want [%+v,%+v)",
 				i, node.Token.Start, node.Token.End, wantStart, wantEnd)
