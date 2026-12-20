@@ -6999,3 +6999,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Corrected the peer wrapper diagnostic to inspect the actual capacity-tail record.
 - [ ] Validate focused Parser/fuzz tests and current-source CI.
 - Plan archive: docs/plans/2026-12-20-parser-bos-valid-root-and-resolver-parity-increment-1338.md
+
+
+## Increment 1339 — Binary cycle fuzz graph and mixed-byte alias assertions
+- [x] Fixed FuzzBinaryObjectNodeSharedNodeDualCycleRetryParity's object-table layout so X references contiguous Y/Z/scalar records; W is now a separate final record and indexes are consistent.
+- [x] Corrected mixed-byte alias test to validate A/B and B/bridge overlap edges independently.
+- [x] Verified the exact resolver parity fuzz pipeline passes its parser-stage Resolver.
+- [ ] Run focused fuzz seeds, Parser tests, and full CI on current source.
+- Plan archive: docs/plans/2026-12-20-parser-binary-cycle-fuzz-and-alias-increment-1339.md
