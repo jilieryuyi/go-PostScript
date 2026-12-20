@@ -2596,3 +2596,14 @@
 - [ ] Public ParseSource integration coverage added to existing parser/parser_test.go; no new test file.
 - [ ] Local full validation and hosted CI acceptance pending.
 - Plan: docs/plans/2026-12-21-native-mixed-encoding-postscript-corpus-increment-1529.md.
+
+
+## Increment 1529 — IN PROGRESS / SOURCE DISCOVERY BLOCKED
+- [x] Incremental plan archived before implementation.
+- [x] Normative binary-token specification and two candidate sources reviewed.
+- [x] Unverified textual examples rejected; no synthetic or escaped text promoted as a native corpus fixture.
+- [ ] Native external mixed-ASCII/binary PostScript/EPS source and redistribution rights verified.
+- [ ] Bounded fixture and provenance added under testdata/postscript/.
+- [ ] Public ParseSource integration coverage added to existing parser/parser_test.go; no new test file.
+- [ ] Local full validation and hosted CI acceptance pending.
+- Plan: docs/plans/2026-12-21-native-mixed-encoding-postscript-corpus-increment-1529.md.
