@@ -1045,3 +1045,9 @@
 - [x] Asserted nil Program, exact lexical error type/message, equality with Lexer output, and opening-delimiter position.
 - [x] Extended existing Parser Fuzz corpus; no production changes or new test files.
 - [ ] Hosted CI validation pending for source commit `bd1670a26ac389713cc7785e594aaa20addc6c8c`.
+
+ 
+### Increment 1464 CI correction
+- [x] Diagnosed formatting failure from hosted logs: one pre-existing Fuzz seed line was accidentally left unindented after insertion.
+- [x] Fixed the indentation in `parser/parser_test.go` without changing test behavior; correction commit `05719bbe3e99b8ab903e35a09def388e3d84e3c3`.
+- [ ] Await full CI success for the corrected source.
