@@ -2100,3 +2100,10 @@
 - [x] Covers malformed alignment/ranges/character-data overlap and exact-end empty-reference success across four encodings and four contexts.
 - [ ] CI #3803 full acceptance: gofmt, tests, 100% Lexer/Parser coverage, Race, three Fuzz targets, Vet.
 - Plan: docs/plans/2026-12-21-postscript-bos-array-reference-parsesource-increment-1514.md.
+
+
+### Increment 1514 — BOS array-reference validation through ParseSource — COMPLETED
+- [x] ParseSource malformed-reference matrix and exact-end empty-reference success case consolidated in parser/parser_test.go.
+- [x] No new test file and no production-code changes.
+- [x] CI #3804 / run 50676199042 passed all workflow steps on source SHA 24146d9b7e05fab3a9b685c6b9e67309886ca9ab.
+- Plan: docs/plans/2026-12-21-postscript-bos-array-reference-parsesource-increment-1514.md.
