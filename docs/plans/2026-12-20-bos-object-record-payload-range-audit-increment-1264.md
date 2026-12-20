@@ -8,14 +8,14 @@ Status: planned; audit not yet completed.
 Continue the parser-coverage work by auditing binary object sequence record boundaries, string/name payload ranges, subsidiary records, and array references across all four BOS encodings. Identify concrete malformed-input acceptance or rejection inconsistencies before changing runtime behavior.
 
 ## Checklist
-- [ ] Trace BOS header parsing and total-size arithmetic for standard and extended headers.
+- [x] Review standard (4-byte) and extended (8-byte) header parsing, declared-size checks, truncation handling, and cursor advancement; existing `TestLexBinaryObjectSequenceHeaderLengthAndCursorBoundaries` covers both header forms across all four token variants.
 - [x] Trace string/name payload offset+length arithmetic; replaced uint32-narrowing check with overflow-safe uint64 range validation. Shared/overlapping payload-region audit remains pending.
-- [ ] Verify every subsidiary record and array reference is constrained to the object-record region.
-- [ ] Compare big/little-endian and native/non-native real variants.
+- [x] Verify subsidiary records are parsed/validated and array references are aligned and bounded to the object-record region; existing module tests cover unreachable invalid records, shared/cyclic references, exact-end bounds, and character-data targets.
+- [x] Confirm the BOS record-boundary, shared/overlapping character-data, and array-reference regression matrices exercise token types 128–131 (BE, LE, BE-native-real, LE-native-real).
 - [x] Added focused wide-payload-length regression cases to existing `lexer/lexer_test.go`; no new test file.
 - [x] Fixed the demonstrated BOS payload range narrowing defect in `lexer/binary.go`.
 - [ ] Run gofmt, focused tests, `go test ./...`, 100% lexer/parser statement coverage, race, fuzz, and vet when an execution runner is available.
-- [ ] Recheck CI #3394 before any Go-source push; do not claim queued/cancelled runs as validation.
+- [x] Rechecked CI #3396 (run `50565121521`) for test commit `d2407bf`; its sole `test` job remains queued with no steps/logs. Preserve it; no further Go-source push until it starts/completes.
 
 ## Constraints
 - Keep development on `main`.
@@ -34,3 +34,12 @@ Go CI #3394 (run ID `50564722983`) targets source commit `f302b9712d9eef11cc63e6
 - [x] Added regression cases to the existing `lexer/lexer_test.go`, including payload lengths above `math.MaxUint32`.
 - [ ] Remaining: standard/extended header arithmetic, record-region alignment/overlap, subsidiary records, array reference bounds, and all encoding variants.
 - [ ] Tests and CI validation pending; no local Go execution runner is available in this session.
+
+
+## Progress update — follow-up audit
+- [x] Reviewed `scanBinaryObjectSequence` standard and extended header parsing, declared total-size checks, payload truncation checks, and cursor advancement.
+- [x] Reviewed `decodeBinaryObjectSequence` record-region discovery, including the earliest non-empty name/string offset and 8-byte alignment.
+- [x] Confirmed existing grouped Lexer tests cover shared/contained/partially overlapping character-data ranges, record/data overlap rejection, subsidiary records (including unreachable invalid records), shared/cyclic array references, and array targets crossing into character data.
+- [x] Confirmed these boundary matrices cover BOS token types 128–131, including BE/LE and native-real variants.
+- [ ] Execution validation remains pending: CI #3396 run `50565121521` is queued; job `156024275217` has no steps/logs. No test pass is claimed.
+- [ ] Remaining audit scope: verify PostScript PLRM semantics for BOS object flags/unused fields and identify any undocumented strictness before changing behavior.
