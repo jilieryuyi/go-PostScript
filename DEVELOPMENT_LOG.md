@@ -1863,3 +1863,8 @@
 - The extended-header CRLF split-boundary failure disappeared from the Lexer failure list.
 - Committed a grouped Object test correction and simplified pending-CR continuation logic: `1507144`.
 - CI #3409 run `50568382389` queued.
+
+
+### 2026-12-20 — Parser failure triage from CI #3408
+- Reviewed Parser failures: repeated BOS array references close cycles into finite array nodes; BOS top-level sequences retain an explicit wrapper array; mixed-newline expectations need to exclude binary metadata bytes; byte 0x01 is tokenized as a Name rather than Illegal.
+- Flagged resolver parity comparisons of separately cloned graph payloads, plus remaining depth, preflight, aliasing, metadata-precedence, and cycle-retry cases for spec/contract review.
