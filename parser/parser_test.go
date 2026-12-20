@@ -46043,10 +46043,17 @@ func TestParseSourcePreservesRawNonUTF8NameBytesAcrossNestedComposites(t *testin
 	nextSearchOffset := 0
 	assertToken := func(token lexer.Token, kind lexer.Kind, spelling, value []byte) {
 		t.Helper()
-		if token.Kind != kind || token.Text != string(spelling) || token.Value != string(value) {
-			t.Errorf("token = kind:%s text:% x value:% x; want kind:%s text:% x value:% x",
-				token.Kind, []byte(token.Text), []byte(token.Value.(string)), kind, spelling, value)
+		if token.Kind != kind || token.Text != string(spelling) {
+			t.Errorf("token = kind:%s text:% x; want kind:%s text:% x",
+				token.Kind, []byte(token.Text), kind, spelling)
 			return
+		}
+		if value == nil {
+			if token.Value != nil {
+				t.Errorf("token value = %#v, want nil", token.Value)
+			}
+		} else if got, ok := token.Value.(string); !ok || got != string(value) {
+			t.Errorf("token value = %#v, want raw bytes % x", token.Value, value)
 		}
 		relativeStart := strings.Index(string(source[nextSearchOffset:]), string(spelling))
 		if relativeStart < 0 {
