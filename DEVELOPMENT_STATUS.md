@@ -2677,3 +2677,10 @@
 - [ ] Production behavior assessment and implementation pending test evidence.
 - [ ] Hosted CI acceptance pending.
 - Plan: `docs/plans/2026-12-21-bos-shared-array-identity-increment-1531.md`.
+
+## Increment 1531 — IMPLEMENTED / CI PENDING
+- [x] Incremental plan recorded before implementation.
+- [x] Full parser/conversion/VM regression added to existing `vm/vm_test.go`: same BOS target `eq` true; distinct records with equal contents `eq` false.
+- [x] Fixed the identity loss in `object.Convert` using a sequence-scoped BOS array-reference cache and placeholder arrays for recursive graph closure.
+- [ ] Hosted CI acceptance pending on current main.
+- Plan: `docs/plans/2026-12-21-bos-shared-array-identity-increment-1531.md`.
