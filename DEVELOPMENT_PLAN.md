@@ -2060,3 +2060,8 @@
 - [x] Kept the test and fuzz seed in existing parser/parser_test.go; no new test file or production-code changes.
 - [ ] Hosted CI #3820 must pass all gates on source SHA a3f9255affc284ba8ae0ec06f129f83cf6a397a4.
 - Plan: docs/plans/2026-12-21-representative-postscript-eps-source-corpus-increment-1522.md.
+
+### Increment 1522 — CI remediation
+- [x] CI #3819 identified the exact CRLF position expectation defect: `DrawBox` spans columns 1–8 (exclusive end), not 1–7.
+- [x] Corrected the expected exclusive end column to 8 in source commit `7a0ab559d86a38fbd8cdfe2a41c2bbc27133611d`.
+- [ ] CI #3821 must pass all gates on the corrected source SHA; CI #3820 is for the preceding SHA and is not an acceptance run.
