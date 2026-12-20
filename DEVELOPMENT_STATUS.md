@@ -1721,3 +1721,9 @@
 - [ ] Cover top-level, array, procedure, and dictionary-value contexts in consolidated `parser/parser_test.go`.
 - [ ] Validate final source with full hosted CI.
 - Plan: `docs/plans/2026-12-21-postscript-bos-fixed-point-parse-source-context-increment-1500.md`.
+
+
+### Increment 1500 CI follow-up
+- [x] CI #3762 logs inspected. Root cause: the new test incorrectly used host-native byte order for nonzero-scale fixed-point mantissas in BOS token types 130/131.
+- [x] Fixture corrected in `a7188c74884ba42e5fa0cc39d1028bf07f57e504`; decoder semantics require sequence byte order for nonzero scales, with native byte order reserved for zero-scale IEEE-754 real payloads.
+- [ ] Await complete CI on the corrected source SHA; Increment 1500 remains in progress.
