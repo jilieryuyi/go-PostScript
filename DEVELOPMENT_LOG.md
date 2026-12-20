@@ -60,3 +60,12 @@
 - 没有新增测试文件。测试提交 `858443f693d2fab01e35f54be2ce3ea68a234ff0`。
 - Go CI #3540（run `50596409278`）对应上述源码 SHA，当前 queued；未声称测试通过或覆盖率通过。
 - 计划：`docs/plans/2026-12-20-homogeneous-number-array-literal-attribute-increment-1379.md`。
+
+
+## 2026-12-20 — Increment 1380 BOS Type 6 立即求值名称语义审计
+- 审计 Type 6 从 Lexer 解码到 Parser AST 的完整路径，确认始终保留 `ImmediatelyEvaluatedName` 类型。
+- Resolver 命中后替换名称值但不改变 Type 6 token kind；未命中保留原始 `EncodedSystemName`；空字符串命中与未命中区分正确。
+- Type 6 不受对象 executable 位或 EncodedSystemName literal 位影响，AST `Executable` 保持 false。
+- 现有 `parser/parser_test.go` 已覆盖解析成功/失败、空值、调用顺序、元数据预检及 API 路径一致性；未发现需要新增测试或修改生产代码的缺陷。
+- CI #3540 对应源码 SHA `858443f` 仍 queued，未声称测试通过。
+- 计划：`docs/plans/2026-12-20-bos-type6-immediately-evaluated-name-audit-increment-1380.md`。
