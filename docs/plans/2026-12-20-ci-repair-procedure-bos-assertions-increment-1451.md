@@ -25,3 +25,10 @@ Repair the compile errors introduced by Increment 1450's grouped Parser regressi
 ## Acceptance
 - Test package compiles.
 - gofmt, `go test ./...`, Lexer/Parser 100% statement coverage and gate, Race, all configured Fuzz targets, and Vet pass on the final source SHA.
+
+## Implementation progress
+- [x] Replaced nonexistent `lexer.TokenKind` with exported `lexer.Kind`.
+- [x] Changed assertion helper input from `*Node` to `Node`, matching Parser AST child storage.
+- [x] Kept the fix in existing `parser/parser_test.go`; no new test file and no production change.
+- Source commit: `b3d84cd314c72194eed5dcbbfd873414fc74acd7`.
+- [ ] Hosted CI validation pending.
