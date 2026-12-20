@@ -1030,3 +1030,12 @@
 - Added the byte sample to the existing Parser public API parity Fuzz corpus. Kept tests in parser/parser_test.go; no production code or new test file.
 - CI #3661 (`50641619893`) passed on source SHA `07e76682081c4b3794471901f83127574de42adb`: gofmt, full tests, Lexer/Parser 100.0% statement coverage and gates, Race, all three Fuzz targets, Vet, diagnostics upload and job completion.
 - Closed Increment 1456.
+
+
+## 2026-12-20 — Increment 1457: binary introducer bytes through public ParseSource
+- Audited the existing Lexer regression for bytes 0x80–0x9f in strings/comments and identified the missing public Parser integration assertion.
+- Added one table-driven ParseSource regression for all 32 bytes. It checks exact literal string byte/text preservation, comment termination, the following integer, and byte/line/column spans.
+- Added a representative high-byte source sample to the existing Parser arbitrary-source Fuzz corpus.
+- Tests remain consolidated in parser/parser_test.go; no production changes or new test files.
+- Detailed plan archived at docs/plans/2026-12-20-binary-introducer-context-public-source-integration-increment-1457.md.
+- Source validation and hosted CI are pending.
