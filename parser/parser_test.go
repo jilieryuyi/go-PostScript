@@ -48313,6 +48313,12 @@ func TestParseSourceBOSExtendedHeaderCountAcrossContexts(t *testing.T) {
 		{name: "dictionary-value", prefix: []byte{'<', '<', ' ', '/', 'k', ' '}, suffix: []byte{' ', '>', '>'}, rootKind: DictionaryNode, bosChild: 1},
 	}
 
+	valueForIndex := func(i int) uint32 {
+		high := uint32(0x20 + i/200)
+		middle := uint32(0x20 + i%200)
+		return high<<24 | middle<<16 | 0x4120
+	}
+
 	makeSource := func(encoding struct {
 		name      string
 		tokenType byte
@@ -48324,7 +48330,7 @@ func TestParseSourceBOSExtendedHeaderCountAcrossContexts(t *testing.T) {
 	}) []byte {
 		payload := make([]byte, 0, header.count*8)
 		for i := 0; i < header.count; i++ {
-			payload = append(payload, bosParserObject(1, 0, uint32(0x41410020+i), encoding.little)...)
+			payload = append(payload, bosParserObject(1, 0, valueForIndex(i), encoding.little)...)
 		}
 		totalSize := len(payload) + 4
 		var bos []byte
@@ -48393,8 +48399,8 @@ func TestParseSourceBOSExtendedHeaderCountAcrossContexts(t *testing.T) {
 						t.Fatalf("BOS child count = %d, want %d", len(bosNode.Children), header.count)
 					}
 					for i, child := range bosNode.Children {
-						if child.Kind != AtomNode || child.Token.Kind != lexer.Integer || child.Token.Value != int64(0x41410020+i) {
-							t.Errorf("BOS child %d = %#v, want literal Integer %d", i, child, 0x41410020+i)
+						if child.Kind != AtomNode || child.Token.Kind != lexer.Integer || child.Token.Value != int64(valueForIndex(i)) {
+							t.Errorf("BOS child %d = %#v, want literal Integer %d", i, child, valueForIndex(i))
 						}
 						if child.Token.Start != wantStart || child.Token.End != wantEnd {
 							t.Errorf("BOS child %d span = %+v..%+v, want %+v..%+v",
