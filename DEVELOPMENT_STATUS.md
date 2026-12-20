@@ -2286,3 +2286,11 @@
 - [x] 48 ParseSource reserved/unassigned binary-token error cases across four parser contexts.
 - [x] gofmt, full tests, 100% Lexer/Parser coverage, Race, all three Fuzz targets, Vet, and diagnostics upload passed in CI #3811 / run 50678259447 on source SHA 3d572e009aade33716bee9ec87ab0cf061a810ed.
 - Plan: docs/plans/2026-12-21-postscript-parsesource-reserved-token-contexts-increment-1519.md.
+
+
+## Increment 1520 — IMPLEMENTED, CI PENDING
+- [x] 64 ParseSource integration combinations for standalone binary primitive token types 132–146 across four parser contexts.
+- [x] Exact AST values/types, execution attributes, raw bytes, source positions, and following-token continuity asserted.
+- [x] No production code changes; test remains in parser/parser_test.go.
+- [ ] Await full hosted CI on source SHA 6173bc3518617473296e20aaf4e6b84e69ac87e3.
+- Plan: docs/plans/2026-12-21-postscript-parsesource-standalone-binary-primitives-increment-1520.md.
