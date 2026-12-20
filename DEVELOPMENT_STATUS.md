@@ -6118,6 +6118,8 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 ## Increment 1235 — invalid radix name fallback
 - [x] Archived plan: `docs/plans/2026-12-20-lexer-invalid-radix-name-fallback-increment-1235.md`.
 - [x] CI #3335 evidence isolates a lexer bug: invalid radix-looking names with valid `#xx` escapes were returned without PostScript name decoding, causing all radix boundary cases to fail.
-- [ ] Decode valid escapes on fallback and preserve raw spelling only when the escape itself is malformed.
-- [ ] Validate Lexer 100.0% coverage and all CI gates.
-- Status: plan archived; implementation pending.
+- [x] Decode valid `#xx` escapes in invalid radix-name fallback while retaining raw spelling for malformed escapes (`bd7d7de1af956496bdb8e516b55a7d467ae24a82`).
+- [x] Existing radix-boundary tests cover every base; no new test file.
+- [ ] Validate Lexer 100.0% coverage, Parser 100.0%, full tests, race, fuzz, and vet.
+- Status: implementation committed; current-source CI pending.
+
