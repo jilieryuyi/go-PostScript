@@ -2234,3 +2234,8 @@
 - [x] Root causes identified: gofmt field alignment and invalid comparison between []byte and string in the added opaque-payload source-position test.
 - [x] Both corrected in source commit 889cea9db7f06beaa57e4477b0d9673f5c52b159.
 - [ ] Await replacement CI full validation on corrected SHA; keep acceptance pending.
+
+
+### Increment 1518 — CI #3810 progress
+- [x] Corrected source SHA 4ab7a35cd6fa3a0c4851bf0a8d777ad33b1c9255 passes gofmt and full `go test ./...`.
+- [ ] Coverage, Race, three Fuzz targets, Vet, and diagnostics pending; not yet accepted.
