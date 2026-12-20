@@ -1132,3 +1132,9 @@
 - Verified decoded bytes, AST literal classification, raw spelling/source slices, exact token spans, and following `/after 9` positions.
 - Added one-digit and fourth-digit cases to the existing Parser Fuzz corpus. Tests remain in `parser/parser_test.go`; no production changes or new test files.
 - Source commit: `9b2d47be70aa769abe858eab0709f6b0ebffd245`. Hosted CI pending.
+
+ 
+## 2026-12-20 — Increment 1462 validation closure
+- CI #3673 (`50645356296`) completed successfully on source SHA `9b2d47be70aa769abe858eab0709f6b0ebffd245`.
+- Confirmed formatting, `go test ./...`, Lexer and Parser 100.0% statement coverage, Race, all three Fuzz targets, `go vet ./...`, diagnostics upload, and cleanup.
+- Closed Increment 1462. Tests remain in `parser/parser_test.go`; no production changes or new test files.
