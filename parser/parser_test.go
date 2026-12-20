@@ -1687,7 +1687,7 @@ func FuzzParserNeverPanics(f *testing.F) {
 	}
 	f.Add([]byte("[ (\\1"))
 	f.Add([]byte("[ (\\12"))
-	f.Add([]byte("% header\\r\\n[ (\\123"))
+	f.Add([]byte{'%', ' ', 'h', 'e', 'a', 'd', 'e', 'r', '\r', '\n', '[', ' ', '(', '\\', '1', '2', '3'})
 	f.Add([]byte("[ (\\1X) ] /after 9"))
 	f.Add([]byte("[ (\\1234) ] /after 9"))
 	f.Add([]byte("[ (a\\\nb) ] /after 9"))
@@ -45100,8 +45100,7 @@ func TestParseSourceTruncatedOctalLiteralStringReportsOpeningPosition(t *testing
 		{name: "one-octal-digit", source: `[ (\1`, wantOffset: 2, wantLine: 1, wantColumn: 3},
 		{name: "two-octal-digits", source: `[ (\12`, wantOffset: 2, wantLine: 1, wantColumn: 3},
 		{name: "three-octal-digits", source: `[ (\123`, wantOffset: 2, wantLine: 1, wantColumn: 3},
-		{name: "three-digits-after-crlf", source: `% header
-[ (\123`, wantOffset: 12, wantLine: 2, wantColumn: 3},
+		{name: "three-digits-after-crlf", source: "% header\r\n[ (\\123)", wantOffset: 12, wantLine: 2, wantColumn: 3},
 	}
 
 	for _, tt := range tests {
