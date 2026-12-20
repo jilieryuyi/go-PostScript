@@ -1654,3 +1654,11 @@
 - [x] Verified decoded int64 values, Integer/non-executable metadata, exact spelling, AST order, and byte/line/column spans.
 - [ ] CI #3752 failed the gofmt gate due one extra blank line; tests were skipped. Fixed in commit `b638d3a005cfeef9250f5d3e0cf4d645883df803`. Corrected the expected matrix count from 1,150 to 1,051 (3,153 operands) in commit `69bbcb8a2ade019441faa2fdb1c8b5c771308529`. Replacement CI #3754 (run `50665196948`) pending on corrected source SHA `69bbcb8a2ade019441faa2fdb1c8b5c771308529`.
 - Plan: `docs/plans/2026-12-21-postscript-radix-parse-source-context-increment-1496.md`.
+
+## Increment 1497 — Boolean and null-like atom ParseSource integration — IN PROGRESS
+- [x] Detailed plan archived before implementation.
+- [x] Confirmed Lexer maps exact ASCII words `true` and `false` to Boolean; suffixed lookalikes remain executable Names, and `/true` remains a LiteralName.
+- [x] Confirmed Parser validates Boolean payloads as bool; direct token-stream tests exist but a focused ParseSource context matrix is missing.
+- [ ] Add ASCII and binary Boolean ParseSource tests in arrays, procedures, and dictionary values; assert source spans and AST semantics.
+- [ ] Hosted CI pending implementation.
+- Plan: `docs/plans/2026-12-21-postscript-boolean-parse-source-increment-1497.md`.
