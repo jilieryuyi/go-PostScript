@@ -1167,3 +1167,9 @@
 - [x] Detailed plan archived before implementation.
 - [ ] Implement nested malformed numeric-lookalike ParseSource integration coverage.
 - [ ] Validate formatting, full tests, coverage gates, Race, Fuzz, Vet, and CI cleanup.
+
+
+### Increment 1470 implementation update
+- [x] Implemented nested malformed numeric-lookalike ParseSource coverage in parser/parser_test.go.
+- [x] Covered arrays, procedures, and dictionary key/value pairs; verified Name executable flags, valid numeric/literal-name classifications, exact spelling and source spans.
+- [ ] CI #3695 (50649900308) pending; do not mark complete until all gates pass.
