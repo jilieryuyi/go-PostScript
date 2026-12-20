@@ -84,11 +84,12 @@ func TestParserParseMemoizesSequentialSuccessAndFailure(t *testing.T) {
 
 func TestParseRepresentativePostScriptSourcePrograms(t *testing.T) {
 	tests := []struct {
-		name         string
-		source       string
-		wantRoots    int
-		compositeAt  map[int]NodeKind
-		nestedAtRoot map[int]map[int]NodeKind
+		name           string
+		source         string
+		wantRoots      int
+		compositeAt    map[int]NodeKind
+		nestedAtRoot   map[int]map[int]NodeKind
+		wantAtomValues map[int]any
 	}{
 		{
 			name: "level one page output",
@@ -103,6 +104,19 @@ func TestParseRepresentativePostScriptSourcePrograms(t *testing.T) {
 				"<< /PageSize [612 792] /ImagingBBox null >> setpagedevice\n",
 			wantRoots:   2,
 			compositeAt: map[int]NodeKind{0: DictionaryNode},
+		},
+		{
+			name: "EPS page with vector path and graphics state",
+			source: "%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
+				"%%Pages: 1\n%%Page: 1 1\n" +
+				"gsave newpath 10 10 moveto 90 10 lineto 90 90 lineto " +
+				"closepath 0.2 setgray fill grestore\n" +
+				"%%PageTrailer\n%%Trailer\n%%EOF\n",
+			wantRoots: 16,
+			wantAtomValues: map[int]any{
+				0: "gsave", 1: "newpath", 4: "moveto", 7: "lineto",
+				11: "closepath", 13: "setgray", 14: "fill", 15: "grestore",
+			},
 		},
 		{
 			name: "level three DeviceN color space",
@@ -133,6 +147,16 @@ func TestParseRepresentativePostScriptSourcePrograms(t *testing.T) {
 			for index, wantKind := range tt.compositeAt {
 				if got := program.Nodes[index].Kind; got != wantKind {
 					t.Errorf("root %d kind = %v, want %v", index, got, wantKind)
+				}
+			}
+			for index, wantValue := range tt.wantAtomValues {
+				node := program.Nodes[index]
+				if node.Kind != AtomNode {
+					t.Errorf("root %d kind = %v, want AtomNode for value %v", index, node.Kind, wantValue)
+					continue
+				}
+				if got := node.Token.Value; got != wantValue {
+					t.Errorf("root %d token value = %#v, want %#v", index, got, wantValue)
 				}
 			}
 			for rootIndex, children := range tt.nestedAtRoot {
