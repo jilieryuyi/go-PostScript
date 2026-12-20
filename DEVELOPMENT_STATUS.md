@@ -1884,7 +1884,7 @@
 - Plan: `docs/plans/2026-12-21-postscript-bos-extended-header-parse-source-context-increment-1507.md`.
 
 
-## Increment 1507 — BOS extended-header ParseSource context and count-boundary matrix — IN PROGRESS
+## Increment 1507 — BOS extended-header ParseSource context and count-boundary matrix — COMPLETED
 - [x] Detailed plan archived before source changes.
 - [x] Added normal count 1, extended small count 1, and extended count 256 through public ParseSource.
 - [x] Covered BOS token types 128–131 and top-level, array, procedure, and dictionary-value contexts.
@@ -1892,5 +1892,5 @@
 - [x] Added every strict prefix of the extended header plus undersized and overlong declared sequence lengths; asserted LexError, atomic failure, and exact introducer position.
 - [x] Kept tests grouped in `parser/parser_test.go`; no new test file or production changes.
 - [x] Corrected gofmt struct-field alignment and changed fixture integer byte patterns to avoid CR/LF so line-coordinate assertions respect opaque binary payload accounting.
-- [ ] CI #3783 (run `50671550706`) pending full completion on final source SHA `aab3272aad584eeb768d650939275840dfa0d1c7`; gofmt, full tests, and both 100% coverage gates have passed. Race, Fuzz, and Vet still running.
+- [x] CI #3783 (run `50671550706`) passed every workflow step on exact source SHA `aab3272aad584eeb768d650939275840dfa0d1c7`: gofmt, `go test ./...`, Lexer/Parser 100% statement coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
 - Plan: `docs/plans/2026-12-21-postscript-bos-extended-header-parse-source-context-increment-1507.md`.
