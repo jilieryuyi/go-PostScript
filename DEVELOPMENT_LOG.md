@@ -2078,3 +2078,5 @@
 - Test commit: `0ae1962a5c9bdaf7b4fc2f329377a8094d49f6a7`.
 - Validation: not run locally. Initial push-run lookup returned no workflow runs; follow-up CI check required.
 - Plan archive: `docs/plans/2026-12-20-bos-valid-token-type-range-increment-1311.md`.
+
+- Follow-up CI check found Go CI #3471 for the test commit; its only `test` job is queued and has no steps/logs. The prior #3470 run has transitioned from queued to cancelled. No test pass/failure evidence yet.
