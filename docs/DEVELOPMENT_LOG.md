@@ -8320,3 +8320,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Audited composite parsing (delimiter matching, EOF, depth, cursor rollback), dictionary operand preservation, BOS per-type payload/length validation, resolver callback ordering, reference bounds, path-local cycle handling, cycle-closing depth enforcement, and shared materialization budget.
 - No reproducible defect was found, so no speculative source changes or tests were introduced. Test organization remains grouped by module.
 - Incremental plan: `docs/plans/2026-12-20-parser-composite-bos-audit-increment-1371.md`. CI validation remains blocked by runner allocation.
+
+
+## Increment 1372 — 2026-12-20: Parser input snapshot audit
+- Rechecked CI #3528 / job `156105493117`: still queued without steps/logs; no newer run supersedes source SHA `3f835d4`.
+- Audited Parser constructor snapshots, recursive payload traversal, merged overlapping slice regions, shared identity/cycle preservation, capacity-tail handling, and resolver isolation.
+- Cross-checked extensive existing tests for caller mutation, overlapping views, cyclic payloads, shared BOS roots, and root-order independence. Tests remain grouped in `parser/parser_test.go`.
+- No verified defect emerged from static inspection; no speculative source/test changes were made.
+- Incremental plan: `docs/plans/2026-12-20-parser-input-snapshot-audit-increment-1372.md`. Full CI validation remains blocked by runner allocation.
