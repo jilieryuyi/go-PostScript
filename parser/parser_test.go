@@ -48765,7 +48765,7 @@ func TestParseSourceBOSDefinedTypesPreserveExecutableAttributeSemantics(t *testi
 		{code: 4, name: "boolean", value: 1, wantKind: AtomNode, wantToken: lexer.Boolean, wantValue: true},
 		{code: 5, name: "string", length: 3, value: 8, data: "bar", wantKind: AtomNode, wantToken: lexer.String, wantValue: "bar", executableFlag: true},
 		{code: 6, name: "immediately-evaluated-name", length: 3, value: 8, data: "baz", wantKind: AtomNode, wantToken: lexer.ImmediatelyEvaluatedName, wantValue: "baz"},
-		{code: 9, name: "array-reference", length: 1, value: 8, wantKind: ArrayNode, wantToken: lexer.ArrayStart, executableFlag: true},
+		{code: 9, name: "array-reference", length: 1, value: 8, wantKind: ArrayNode, wantToken: lexer.ArrayStart, wantValue: lexer.BinaryArrayReference{Offset: 1, Length: 1}, executableFlag: true},
 		{code: 10, name: "mark", wantKind: AtomNode, wantToken: lexer.Mark},
 	}
 
