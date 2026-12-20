@@ -1576,3 +1576,10 @@
 - Identified a public Lexer coverage gap: the existing range-error integration test checks radix overflow and decimal-real overflow, but not a syntactically valid decimal integer beyond finite float64.
 - Archived Increment 1486 before implementation. The plan adds positive/negative public classification cases and an after-CRLF recovery case with valid prefix and suffix, checking All()/Next() parity, exact diagnostic position, cursor boundary, and suffix token span.
 - Planned tests remain in `lexer/lexer_test.go`; no new test file and no production change unless a defect is demonstrated.
+
+
+## 2026-12-21 — Increment 1486 completed
+- Added `TestLexDecimalIntegerFloat64OverflowPreservesFollowingTokens` to lexer/lexer_test.go. It covers 401-digit positive and negative decimal integer overflow at input start, plus negative overflow after a valid integer prefix and CRLF.
+- Verified public Lexer classification returns the numeric-range `*LexError` (not an executable Name), with exact token-start position. `All()` returns nil partial tokens and leaves the cursor at the overflowing token end; both All() and incremental Next() recover the following Name token and EOF.
+- CI #3728 (run 50659032615) passed all 20 workflow steps on exact source SHA `9b4696deaef956adae475a37867be273cc4139a3`: gofmt, full tests, Lexer/Parser 100% statement coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
+- No production changes and no new test files. Tests remain grouped in lexer/lexer_test.go.
