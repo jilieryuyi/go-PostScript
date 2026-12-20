@@ -136,3 +136,12 @@
 - [x] No demonstrated gap; existing tests cover the reviewed behavior. No extra test file or speculative source change.
 - [ ] Reconcile full CI #3550; it remains queued for source SHA `9c36ddc9f64fd0ba62f718cd12f3444a65d68d1b`.
 - Plan archive: `docs/plans/2026-12-20-parser-composite-grammar-depth-audit-increment-1387.md`.
+
+
+## Increment 1388 — Parser atom and BOS attribute consistency
+- [x] Inventory atom payload validation and existing grouped atom/BOS tests.
+- [x] Audit scalar atom payload contracts and AST execution attributes.
+- [x] Verify BOS ordinary Name/String execution flags and encoded-name literal metadata.
+- [x] Add explicit coverage for BOS type-6 ImmediatelyEvaluatedName with both Executable flag values in existing `parser/parser_test.go`.
+- [ ] Validate final source SHA `096a25215bd813c52cf53f3c653d42136aeacedb`; workflow #3551 (run `50599676345`) is queued.
+- Plan archive: `docs/plans/2026-12-20-parser-atom-bos-attributes-audit-increment-1388.md`.
