@@ -8289,3 +8289,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - CI #3527 did report Lexer 100.0% and Parser 100.0% statement coverage; format, Lexer fuzz, Parser source fuzz, arbitrary-token fuzz, and `go vet ./...` passed. Full tests and Race did not pass.
 - CI #3528 (run `50591252299`) targets `3f835d4`; at this checkpoint it is queued with no steps started. Hold further source pushes until it completes.
 - Incremental plan: `docs/plans/2026-12-20-ci-3528-w-root-cycle-validation-increment-1367.md`. Tests remain grouped by module; no new test file.
+
+
+## Increment 1368 — 2026-12-20: CI runner queue checkpoint
+- Rechecked Go CI #3528 (`50591252299`) and job `156105493117`: run and job remain queued, with no start time, steps, or logs.
+- Confirmed workflow `.github/workflows/ci.yml` is active, uses `ubuntu-24.04`, and has same-ref `cancel-in-progress: true`.
+- Latest run list shows no newer run superseding #3528. This is a runner allocation wait; it is neither a test failure nor a successful validation.
+- No source commit was made, to avoid cancelling the only pending source validation.
+- Incremental plan: `docs/plans/2026-12-20-ci-runner-queue-and-parser-validation-increment-1368.md`. Next action is to recheck #3528, then repair concrete failures or continue Parser audit after a full pass.
