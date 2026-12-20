@@ -11,13 +11,19 @@ Verify that numeric exponent overflow inside arrays, procedures, dictionaries, a
 - Dedicated public ParseSource cases for overflow located inside each composite context and a nested composite were not found.
 
 ## Implementation
-- [ ] Add one table-driven regression to existing parser/parser_test.go.
-- [ ] Cover overflow inside an array, procedure, dictionary value, and nested composite.
-- [ ] Include positive, negative, and exponent-parser-range overflow spellings.
-- [ ] Assert ParseSource returns a nil Program and the original *lexer.LexError.
-- [ ] Compare ParseSource diagnostics with Lexer.All() for exact message and Position.
-- [ ] Independently compute expected byte offset, line, and column (including CRLF) for the overflow token.
-- [ ] Keep Parser tests in parser/parser_test.go; no new test file and no production changes unless a real defect is demonstrated.
+- [x] Add one table-driven regression to existing parser/parser_test.go.
+- [x] Cover overflow inside an array, procedure, dictionary value, and nested composite.
+- [x] Include positive, negative, and exponent-parser-range overflow spellings.
+- [x] Assert ParseSource returns a nil Program and the original *lexer.LexError.
+- [x] Compare ParseSource diagnostics with Lexer.All() for exact message and Position.
+- [x] Independently compute expected byte offset, line, and column (including CRLF) for the overflow token.
+- [x] Keep Parser tests in parser/parser_test.go; no new test file and no production changes unless a real defect is demonstrated.
+
+### Implementation result
+- Added `TestParseDecimalExponentOverflowInsideCompositeObjectsPreservesDiagnostics` to parser/parser_test.go.
+- Covered overflow in an array element, procedure operand, dictionary value, and nested composite dictionary value.
+- Verified ParseSource returns nil Program and the same positioned `*lexer.LexError` as Lexer.All(), including exact CRLF-aware byte/line/column location.
+- No production changes or new test files.
 
 ## Validation
 - [ ] gofmt and go test ./...

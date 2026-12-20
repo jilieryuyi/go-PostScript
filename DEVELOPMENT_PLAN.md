@@ -1415,7 +1415,7 @@
 
 ## Increment 1484 — Parser overflow diagnostics inside composite objects
 - [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-parser-overflow-inside-composites-increment-1484.md`.
-- [ ] Verify ParseSource propagates exponent overflow from array, procedure, dictionary, and nested composite contexts.
-- [ ] Assert nil partial Program, original LexError, and exact CRLF-aware source position.
+- [x] Verify ParseSource propagates exponent overflow from array, procedure, dictionary, and nested composite contexts.
+- [x] Assert nil partial Program, original LexError, and exact CRLF-aware source position.
 - [ ] Keep tests in parser/parser_test.go; no new test file.
 - [ ] Full hosted CI validation pending.

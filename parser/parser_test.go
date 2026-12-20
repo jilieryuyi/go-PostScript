@@ -31054,6 +31054,93 @@ func TestParseSourceDecimalRealIEEE754Boundaries(t *testing.T) {
 	}
 }
 
+func TestParseDecimalExponentOverflowInsideCompositeObjectsPreservesDiagnostics(t *testing.T) {
+	tests := []struct {
+		name     string
+		source   string
+		overflow string
+	}{
+		{
+			name:     "array-element",
+			source:   "% header\r\n[ 7 1e309 ]",
+			overflow: "1e309",
+		},
+		{
+			name:     "procedure-operand",
+			source:   "% header\r\n{ 1.5 -1E+309 }",
+			overflow: "-1E+309",
+		},
+		{
+			name:     "dictionary-value",
+			source:   "% header\r\n<< /value 9.99e999999999999999999999999999999999999 >>",
+			overflow: "9.99e999999999999999999999999999999999999",
+		},
+		{
+			name:     "nested-composite-dictionary-value",
+			source:   "% header\r\n[ { 2e2 << /value 1e309 >> } ]",
+			overflow: "1e309",
+		},
+	}
+
+	positionAt := func(source string, offset int) lexer.Position {
+		position := lexer.Position{Line: 1, Column: 1}
+		for i := 0; i < offset; i++ {
+			switch source[i] {
+			case '\r':
+				position.Line++
+				position.Column = 1
+				if i+1 < offset && source[i+1] == '\n' {
+					i++
+				}
+			case '\n':
+				position.Line++
+				position.Column = 1
+			default:
+				position.Column++
+			}
+		}
+		position.Offset = offset
+		return position
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			offset := strings.Index(tt.source, tt.overflow)
+			if offset < 0 {
+				t.Fatalf("overflow spelling %q not found in source", tt.overflow)
+			}
+			wantPosition := positionAt(tt.source, offset)
+			program, parseErr := ParseSource([]byte(tt.source))
+			if program != nil {
+				t.Fatalf("ParseSource() returned partial Program %#v, want nil on lexical overflow", program)
+			}
+			parseLexErr, ok := parseErr.(*lexer.LexError)
+			if !ok {
+				t.Fatalf("ParseSource() error = %T (%v), want original *lexer.LexError", parseErr, parseErr)
+			}
+			if parseLexErr.Message != "numeric value exceeds implementation range" {
+				t.Fatalf("ParseSource() message = %q, want numeric range diagnostic", parseLexErr.Message)
+			}
+			if parseLexErr.Position != wantPosition {
+				t.Errorf("ParseSource() position = %+v, want %+v", parseLexErr.Position, wantPosition)
+			}
+
+			tokens, lexErr := lexer.New([]byte(tt.source)).All()
+			if tokens != nil {
+				t.Errorf("Lexer.All() tokens = %#v, want nil on overflow", tokens)
+			}
+			lexerLexErr, ok := lexErr.(*lexer.LexError)
+			if !ok {
+				t.Fatalf("Lexer.All() error = %T (%v), want *lexer.LexError", lexErr, lexErr)
+			}
+			if lexerLexErr.Message != parseLexErr.Message || lexerLexErr.Position != parseLexErr.Position {
+				t.Errorf("ParseSource()/Lexer.All() diagnostics differ: ParseSource=%+v, Lexer=%+v",
+					parseLexErr, lexerLexErr)
+			}
+		})
+	}
+}
+
 func TestParseDecimalExponentMalformedNamesAndOverflowDiagnostics(t *testing.T) {
 	t.Run("malformed numeric-like spellings remain executable names", func(t *testing.T) {
 		for _, source := range []string{"1e", "1e+", "1e-", "1E++2", "1e2x"} {

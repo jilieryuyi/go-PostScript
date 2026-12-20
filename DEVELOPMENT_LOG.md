@@ -1554,3 +1554,10 @@
 - CI #3724 (run 50657798916) passed all 20 workflow steps on that exact source SHA: gofmt, full tests, both 100% coverage gates, Race, three Fuzz targets, Vet, diagnostics upload, and cleanup.
 - Marked Increment 1483 complete.
 - Planned Increment 1484 to verify public ParseSource overflow diagnostics inside array, procedure, dictionary, and nested composite contexts. Detailed plan archived before implementation.
+
+
+## 2026-12-21 — Increment 1484 implementation
+- Added `TestParseDecimalExponentOverflowInsideCompositeObjectsPreservesDiagnostics` to parser/parser_test.go.
+- Covered positive/negative exponent overflow and exponent-parser-range overflow inside array, procedure, dictionary, and nested composite contexts.
+- Verified ParseSource returns nil Program and the original *lexer.LexError matching Lexer.All() exactly; source offsets/line/columns are independently calculated with CRLF awareness.
+- No production changes or new test files. Full hosted CI validation pending.
