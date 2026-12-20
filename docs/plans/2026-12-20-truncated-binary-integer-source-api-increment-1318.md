@@ -24,3 +24,6 @@ No local Go execution is available; no test pass is claimed. Go CI #3477 (505804
 
 ## Acceptance
 The ParseSource public API explicitly preserves truncated binary-token errors and rejects partial programs across a CRLF/text-to-binary boundary.
+
+## Post-archive CI follow-up
+Go CI #3478 (run 50580556731) was subsequently associated with the test commit. Its test job is queued; no test result is available yet.
