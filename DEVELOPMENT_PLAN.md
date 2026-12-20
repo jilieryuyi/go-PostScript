@@ -207,3 +207,13 @@
 - [ ] Run targeted/full tests, race, fuzz, vet, gofmt and 100% Lexer/Parser statement coverage.
 - [x] Reconcile CI: run 50601335093 cancelled; replacement run 50601485994 queued, test job has no steps yet (not a pass).
 - Plan: `docs/plans/2026-12-20-bos-object-type-execution-attribute-audit-increment-1394.md`.
+
+
+## Increment 1395 — BOS array-reference graph and Parser materialization boundary audit
+- [x] Audit Lexer array-reference alignment, record-region bounds, character-data exclusion and empty-array semantics.
+- [x] Audit Parser descriptor validation and overflow-safe offset/length checks.
+- [x] Cross-reference existing Lexer coverage for self/mutual cycles, shared/overlapping ranges, all encodings and exact record boundaries.
+- [x] Cross-reference existing Parser coverage for independent expansion, cycle closure, path cleanup, depth and materialization budgets.
+- [x] No reproducible gap found; no redundant test or production change added.
+- [x] CI run 50601485994 remains queued (job 156137217178, no steps); no passing validation claim.
+- Plan: `docs/plans/2026-12-20-bos-array-reference-graph-parser-boundary-audit-increment-1395.md`.
