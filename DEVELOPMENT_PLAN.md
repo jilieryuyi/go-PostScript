@@ -1120,3 +1120,10 @@
 - [ ] Include CRLF/comment-prefixed position coverage; keep tests in parser/parser_test.go.
 - [ ] Run complete local and hosted CI validation; fix any failures before closure.
 - Detailed plan archived: docs/plans/2026-12-20-plrm-ieee754-boundaries-public-parse-source-integration-increment-1468.md.
+
+
+### Increment 1468 implementation update
+- [x] Added public ParseSource IEEE-754 boundary coverage for largest finite, smallest normal/subnormal, negative subnormal, signed underflow zero, and below/tie/above half-minimum-subnormal rounding.
+- [x] Tests compare exact float64 bit patterns and assert token kind/value/text/executable status and CRLF-prefixed source spans.
+- [x] All additions remain in parser/parser_test.go; no new test file or production changes.
+- [ ] Hosted CI validation pending for current source revision.
