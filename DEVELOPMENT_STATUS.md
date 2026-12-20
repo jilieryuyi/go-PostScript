@@ -167,3 +167,11 @@
 - [x] Depth accounting reviewed across ASCII composites, homogeneous number arrays, BOS arrays, sibling roots, and cyclic array references.
 - [x] Existing grouped Parser tests cover the reviewed cases; no source/test change justified.
 - [ ] CI #3550 remains queued; no runtime validation claim.
+
+
+## Increment 1388 — Parser atom and BOS attribute consistency
+- [x] Scalar atom payload type checks reviewed: Integer, finite Real, Name variants, String, Boolean, EncodedName, Null, and Mark.
+- [x] BOS Type 3 ordinary names preserve executable/literal attributes; Type 5 strings preserve their executable flag.
+- [x] Found missing explicit regression assertions for BOS Type 6 ImmediatelyEvaluatedName with both executable flag values.
+- [x] Added both cases to existing `TestParseBinaryObjectSequencePreservesExecutableAttributes` in `parser/parser_test.go`; no new test file or production code change.
+- [ ] CI #3551 run `50599676345` queued for source SHA `096a25215bd813c52cf53f3c653d42136aeacedb`; tests have not yet run.
