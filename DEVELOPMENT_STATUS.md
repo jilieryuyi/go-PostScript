@@ -7650,3 +7650,10 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Add both seeds to existing `parser/parser_test.go`.
 - [ ] CI validation pending.
 - Plan archive: `docs/plans/2026-12-20-bos-resolver-fuzz-seeds-increment-1364.md`.
+
+
+### Increment 1364 progress
+- [x] Parser fuzz corpus now deterministically covers unresolved Type-3 executable, Type-3 literal, and Type-6 immediately-evaluated BOS names.
+- [x] Commit: `143f80d134b5306148bf3a352c54db5d49025458`.
+- [x] CI #50590497335 is queued.
+- [ ] Parser normal/Race/Fuzz validation pending.
