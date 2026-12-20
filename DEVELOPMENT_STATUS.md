@@ -2701,3 +2701,11 @@
 - [ ] Shared-alias mutation and distinct-array isolation regressions pending.
 - [ ] Hosted CI acceptance pending.
 - Plan: `docs/plans/2026-12-21-bos-recursive-array-mutation-increment-1532.md`.
+
+## Increment 1532 — IMPLEMENTED / CI PENDING
+- [x] Plan archived before implementation.
+- [x] BOS self-reference `dup 0 get eq` regression added.
+- [x] Shared-reference mutation and distinct-array isolation controls added.
+- [x] All cases exercise parser, object conversion, and VM execution in existing `vm/vm_test.go`.
+- [ ] Hosted CI acceptance pending.
+- Plan: `docs/plans/2026-12-21-bos-recursive-array-mutation-increment-1532.md`.
