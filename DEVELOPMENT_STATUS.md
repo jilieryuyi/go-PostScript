@@ -581,3 +581,11 @@
 - [x] CI #3627 passed gofmt, full tests, 100% Lexer/Parser statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
 - Source test commit: `645b20fe556edf6d8a103da875d7c75df7af89c7`.
 - Tests remain consolidated in `parser/parser_test.go`; no production code changes or new test files.
+
+
+
+## Increment 1439 — IN PROGRESS
+- [x] Added nested procedure/dictionary/array integration coverage for BOS IEEE-754 real arrays, token variants 128–131.
+- [x] Asserted AST structure, exact float bits, signed-zero behavior, and BOS source offset/line/column.
+- [ ] Hosted CI validation pending for source commit `0e9d1a781dcddaf9c215aa5fe662aa6f236c6bfe`.
+- Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
