@@ -32729,6 +32729,104 @@ func TestParseSourceNestedBOSIEEE754RealsAcrossByteOrders(t *testing.T) {
 	}
 }
 
+// TestParseSourceInterleavedBOSIEEE754VariantsPreserveCompositeOrder verifies
+// mixed BOS byte-order envelopes remain ordered siblings in one nested array.
+func TestParseSourceInterleavedBOSIEEE754VariantsPreserveCompositeOrder(t *testing.T) {
+	formats := []struct {
+		name      string
+		tokenType byte
+		little    bool
+		native    bool
+		bits      uint32
+	}{
+		{name: "ieee-big-endian-positive-one", tokenType: 128, bits: 0x3f800000},
+		{name: "ieee-little-endian-negative-zero", tokenType: 129, little: true, bits: 0x80000000},
+		{name: "native-big-header-subnormal", tokenType: 130, native: true, bits: 0x00000001},
+		{name: "native-little-header-negative-one", tokenType: 131, little: true, native: true, bits: 0xbf800000},
+	}
+
+	prefix := []byte("{\n<< /mixed [\n")
+	source := append([]byte(nil), prefix...)
+	type sourceSpan struct {
+		start int
+		end   int
+	}
+	spans := make([]sourceSpan, 0, len(formats))
+	for _, format := range formats {
+		record := bosParserObject(2, 0, format.bits, format.little)
+		if format.native {
+			binary.NativeEndian.PutUint32(record[4:8], format.bits)
+		}
+		envelope := bosParserSource(format.tokenType, 1, record)
+		start := len(source)
+		source = append(source, envelope...)
+		spans = append(spans, sourceSpan{start: start, end: len(source)})
+	}
+	trailingStart := len(source)
+	source = append(source, '7')
+	source = append(source, []byte("\n] >>\n}")...)
+
+	program, err := ParseSource(source)
+	if err != nil {
+		t.Fatalf("ParseSource() error = %v", err)
+	}
+	if program == nil || len(program.Nodes) != 1 || program.Nodes[0].Kind != ProcedureNode {
+		t.Fatalf("program = %#v, want one procedure root", program)
+	}
+	procedure := program.Nodes[0]
+	if len(procedure.Children) != 1 || procedure.Children[0].Kind != DictionaryNode {
+		t.Fatalf("procedure children = %#v, want one dictionary", procedure.Children)
+	}
+	dictionary := procedure.Children[0]
+	if len(dictionary.Children) != 2 {
+		t.Fatalf("dictionary children = %#v, want one key/value pair", dictionary.Children)
+	}
+	key, value := dictionary.Children[0], dictionary.Children[1]
+	if key.Kind != AtomNode || key.Token.Kind != lexer.LiteralName || key.Token.Value != "mixed" {
+		t.Fatalf("dictionary key = %#v, want /mixed", key)
+	}
+	if value.Kind != ArrayNode || len(value.Children) != len(formats)+1 {
+		t.Fatalf("nested array = %#v, want %d BOS siblings and trailing integer",
+			value, len(formats)+1)
+	}
+
+	for i, format := range formats {
+		wrapper := value.Children[i]
+		if wrapper.Kind != ArrayNode || len(wrapper.Children) != 1 {
+			t.Fatalf("%s wrapper = %#v, want one-element BOS array", format.name, wrapper)
+		}
+		if wrapper.Token.Start.Offset != spans[i].start || wrapper.Token.End.Offset != spans[i].end {
+			t.Errorf("%s BOS span = [%d,%d), want [%d,%d)",
+				format.name, wrapper.Token.Start.Offset, wrapper.Token.End.Offset,
+				spans[i].start, spans[i].end)
+		}
+		real := wrapper.Children[0]
+		want := float64(math.Float32frombits(format.bits))
+		got, ok := real.Token.Value.(float64)
+		if real.Kind != AtomNode || real.Token.Kind != lexer.Real || !ok {
+			t.Errorf("%s child = %#v, want real AtomNode", format.name, real)
+			continue
+		}
+		if math.Float64bits(got) != math.Float64bits(want) {
+			t.Errorf("%s decoded bits = %#x, want %#x",
+				format.name, math.Float64bits(got), math.Float64bits(want))
+		}
+		if math.Signbit(got) != (format.bits&0x80000000 != 0) {
+			t.Errorf("%s signbit = %t, want %t",
+				format.name, math.Signbit(got), format.bits&0x80000000 != 0)
+		}
+	}
+
+	trailing := value.Children[len(formats)]
+	if trailing.Kind != AtomNode || trailing.Token.Kind != lexer.Integer || trailing.Token.Value != int64(7) {
+		t.Fatalf("trailing sibling = %#v, want ASCII integer 7", trailing)
+	}
+	if trailing.Token.Start.Offset != trailingStart || trailing.Token.End.Offset != trailingStart+1 {
+		t.Errorf("trailing integer span = [%d,%d), want [%d,%d)",
+			trailing.Token.Start.Offset, trailing.Token.End.Offset, trailingStart, trailingStart+1)
+	}
+}
+
 // TestParseSourceBOSInDictionaryKeyAndValuePositions verifies that distinct
 // binary envelopes are retained as ordered dictionary operands.
 func TestParseSourceBOSInDictionaryKeyAndValuePositions(t *testing.T) {
