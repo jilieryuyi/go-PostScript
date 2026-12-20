@@ -8755,3 +8755,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Parser coverage and 100.0% Lexer/Parser coverage gates remain outstanding.
 - [ ] VM nested-control-flow failures from CI #3347 remain to be investigated.
 - Status: implementation committed; not yet validated by fresh CI.
+
+
+## Increment 1239 — VM control-scope failure isolation
+- [x] Captured four nested Loop/Repeat/Stopped failures and one executable-array dispatch failure from the Race log.
+- [x] Audited marker push/completion and nearest-marker removal in VM execution code.
+- [x] Archived the root-cause isolation plan.
+- [ ] Runtime fixes pending: operand corruption, continuation depth, loop-budget count, executable-array `exec`.
+- [ ] CI #3350 remains queued; fresh validation pending.
+- Status: no assertions weakened and no unverified runtime fix claimed.
