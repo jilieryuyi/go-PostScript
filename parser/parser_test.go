@@ -45772,3 +45772,91 @@ func TestParseSourceNestedNumericLookalikesRemainExecutableNames(t *testing.T) {
 	assertAtom(dictionary, 4, lexer.LiteralName, "/valid", "valid", false)
 	assertAtom(dictionary, 5, lexer.Integer, "9", int64(9), false)
 }
+
+
+func TestParseSourceNestedHashSuffixedNamesRemainOrdinaryNameData(t *testing.T) {
+	source := "% hash-suffixed name integration\r\n[ # #0 #GG a# a#0 a#GG ]\r\n{ /# /a#0 /a#GG }\r\n<< /key# value#0 /key#GG #GG >>"
+	program, err := ParseSource([]byte(source))
+	if err != nil {
+		t.Fatalf("ParseSource() error = %v", err)
+	}
+	if program == nil || len(program.Nodes) != 3 {
+		t.Fatalf("ParseSource() roots = %#v, want array, procedure, and dictionary", program)
+	}
+
+	positionAt := func(offset int) lexer.Position {
+		position := lexer.Position{Offset: 0, Line: 1, Column: 1}
+		for i := 0; i < offset; i++ {
+			switch source[i] {
+			case '\r':
+				position.Line++
+				position.Column = 1
+				if i+1 < offset && source[i+1] == '\n' {
+					i++
+				}
+			case '\n':
+				position.Line++
+				position.Column = 1
+			default:
+				position.Column++
+			}
+		}
+		position.Offset = offset
+		return position
+	}
+
+	assertName := func(parent Node, index int, kind lexer.Kind, spelling, value string, executable bool) {
+		t.Helper()
+		if index >= len(parent.Children) {
+			t.Fatalf("%v child count = %d, missing child %d", parent.Kind, len(parent.Children), index)
+		}
+		node := parent.Children[index]
+		if node.Kind != AtomNode || node.Token.Kind != kind ||
+			node.Token.Text != spelling || node.Token.Value != value || node.Executable != executable {
+			t.Errorf("child %d = %#v; want atom kind=%s text=%q value=%q executable=%t",
+				index, node, kind, spelling, value, executable)
+			return
+		}
+		start := strings.Index(source, spelling)
+		if start < 0 {
+			t.Fatalf("source does not contain name spelling %q", spelling)
+		}
+		wantStart, wantEnd := positionAt(start), positionAt(start+len(spelling))
+		if node.Token.Start != wantStart || node.Token.End != wantEnd {
+			t.Errorf("name %q span = [%+v, %+v), want [%+v, %+v)",
+				spelling, node.Token.Start, node.Token.End, wantStart, wantEnd)
+		}
+		if got := string([]byte(source)[node.Token.Start.Offset:node.Token.End.Offset]); got != spelling {
+			t.Errorf("name %q source slice = %q, want exact spelling", spelling, got)
+		}
+	}
+
+	array := program.Nodes[0]
+	if array.Kind != ArrayNode || len(array.Children) != 6 {
+		t.Fatalf("array = %#v, want six executable names", array)
+	}
+	for i, spelling := range []string{"#", "#0", "#GG", "a#", "a#0", "a#GG"} {
+		assertName(array, i, lexer.Name, spelling, spelling, true)
+	}
+
+	procedure := program.Nodes[1]
+	if procedure.Kind != ProcedureNode || len(procedure.Children) != 3 {
+		t.Fatalf("procedure = %#v, want three literal names", procedure)
+	}
+	for i, tt := range []struct{ spelling, value string }{
+		{spelling: "/#", value: "#"},
+		{spelling: "/a#0", value: "a#0"},
+		{spelling: "/a#GG", value: "a#GG"},
+	} {
+		assertName(procedure, i, lexer.LiteralName, tt.spelling, tt.value, false)
+	}
+
+	dictionary := program.Nodes[2]
+	if dictionary.Kind != DictionaryNode || len(dictionary.Children) != 4 {
+		t.Fatalf("dictionary = %#v, want two key/value pairs", dictionary)
+	}
+	assertName(dictionary, 0, lexer.LiteralName, "/key#", "key#", false)
+	assertName(dictionary, 1, lexer.Name, "value#0", "value#0", true)
+	assertName(dictionary, 2, lexer.LiteralName, "/key#GG", "key#GG", false)
+	assertName(dictionary, 3, lexer.Name, "#GG", "#GG", true)
+}
