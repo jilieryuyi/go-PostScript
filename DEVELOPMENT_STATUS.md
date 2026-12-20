@@ -7716,3 +7716,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Preserved module test grouping in `parser/parser_test.go`; no production code change.
 - [x] Archived plan at `docs/plans/2026-12-20-parser-nested-dictionary-rollback-increment-1370.md`.
 - [x] CI #50593791693 for commit `021241c` passed: normal tests, gofmt, 100.0% Lexer/Parser statement coverage, Race, all three Fuzz jobs and Vet.
+
+
+## Increment 1371 — Resolver preflight atomicity audit
+- [x] Audited whole-stream resolver-free preflight across top-level, nested composite and BOS graph failure cases.
+- [x] Verified existing tests protect zero resolver calls, state rollback and cached failure behavior.
+- [x] No verified gap found; no redundant test file or production change.
+- [x] CI baseline #50593791693 passed normal tests, gofmt, 100.0% Lexer/Parser coverage, Race, three Fuzz jobs and Vet.
+- Plan archive: `docs/plans/2026-12-20-parser-resolver-preflight-audit-increment-1371.md`.

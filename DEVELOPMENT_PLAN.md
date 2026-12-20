@@ -7378,3 +7378,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Plan archive: `docs/plans/2026-12-20-parser-nested-dictionary-rollback-increment-1370.md`.
 - Prior CI #50593198339 is now confirmed successful; it validates the source baseline before this new test assertion.
 - Note: `.github/workflows/ci.yml` path filters mean documentation-only commits do not trigger CI.
+
+
+## Increment 1371 — Resolver preflight atomicity audit
+- [x] Traced resolver-free whole-stream preflight and verified existing coverage for later BOS roots, nested ASCII composites, malformed reachable records, reference bounds, aggregate expansion budget, EOF framing, and unknown token kinds.
+- [x] Confirmed failure cases assert zero resolver side effects plus cursor/depth rollback and cached-error stability.
+- [x] No concrete missing boundary or production defect found; no duplicate tests or production changes added.
+- [x] Reused successful CI #50593791693 for the unchanged source baseline: normal tests, gofmt, 100.0% Lexer/Parser coverage, Race, three Fuzz jobs and Vet.
+- Plan archive: `docs/plans/2026-12-20-parser-resolver-preflight-audit-increment-1371.md`.
