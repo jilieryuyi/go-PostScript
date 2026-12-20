@@ -1000,3 +1000,9 @@
 - [ ] Hosted CI validation pending for source commit `a7091997c0c70eb27b6e9a0a37c5df11c8ec8ec2`.
 
 - Formatting follow-up: CI #3670 identified gofmt alignment in the new table struct; corrected field alignment and retriggered CI for final candidate SHA `a7091997c0c70eb27b6e9a0a37c5df11c8ec8ec2`.
+
+ 
+## Increment 1461 validation closure
+- [x] Final tested source SHA: `a7091997c0c70eb27b6e9a0a37c5df11c8ec8ec2`.
+- [x] CI #3672 (`50645004043`) passed formatting, full tests, Lexer/Parser 100.0% statement coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
+- [x] Detailed plan marked COMPLETE: `docs/plans/2026-12-20-escaped-literal-string-line-continuation-public-source-integration-increment-1461.md`.
