@@ -23,12 +23,12 @@ Add one real-world PostScript source fixture to complement the original syntheti
 ## Acceptance checklist
 
 - [x] Archive plan before fixture/test implementation.
-- [ ] Add the public-domain fixture without modifying its contents.
-- [ ] Add fixture provenance and rights note beside it.
-- [ ] Add public ParseSource corpus regression to parser/parser_test.go.
-- [ ] Keep all Parser tests consolidated; no new test file.
-- [ ] Run gofmt, go test ./..., 100% Lexer/Parser statement coverage, Race, all three configured Fuzz targets, go vet ./..., and upload coverage/diagnostics.
-- [ ] Accept only after hosted CI passes on the exact final source SHA.
+- [x] Added the 137,290-byte public-domain fixture at `testdata/postscript/doretree.ps` without changing its source contents.
+- [x] Added `testdata/postscript/README.md` with source URL, author/date dedication, and independent Ghostscript documentation reference.
+- [x] Added `TestParseSourcePublicDomainDoreTreeCorpus` to `parser/parser_test.go`; it checks successful AST construction, literal/executable names, procedure structure, final object, and exact token source slices.
+- [x] Kept all Parser tests in `parser/parser_test.go`; no new test file.
+- [ ] Hosted CI #3825 must pass gofmt, full tests, 100% Lexer/Parser statement coverage, Race, all three Fuzz targets, Vet, and coverage/diagnostics uploads on source SHA `ad214dc1380677ecbf1715a0ae7b178eadab6ad0`.
+- [ ] Accept only after CI #3825 passes on the exact final source SHA `ad214dc1380677ecbf1715a0ae7b178eadab6ad0`.
 
 ## Dependencies and constraints
 
