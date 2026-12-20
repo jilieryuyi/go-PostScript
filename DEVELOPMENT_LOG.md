@@ -2042,3 +2042,12 @@
 - Kept all coverage in parser/parser_test.go.
 - Validation: not executed locally; pending GitHub Actions.
 - Plan archive: docs/plans/2026-12-20-bos-type6-attribute-invariance-increment-1307.md.
+
+
+### Increment 1308 — Type 6 Resolver outcome and token payload semantics
+- Extended TestParseBOSResolvedEncodedNamePreservesLiteralFlag with a successful empty-string resolution and a miss returning a rejected candidate.
+- Added combined assertions for Token.Kind, Token.Value, Token.Text, and AST Executable state.
+- The empty-string case explicitly has found=true; the miss preserves the original EncodedSystemName rather than accepting the candidate.
+- Kept all coverage in parser/parser_test.go.
+- Validation: not executed locally; pending GitHub Actions.
+- Plan archive: docs/plans/2026-12-20-type6-resolver-outcomes-increment-1308.md.

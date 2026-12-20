@@ -6597,3 +6597,16 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Confirm CI execution and repair demonstrated failures.
 - Validation: committed; no local Go execution claimed.
 - Plan archive: docs/plans/2026-12-20-bos-type6-attribute-invariance-increment-1307.md.
+
+
+### Increment 1308 — Type 6 Resolver outcome and token payload semantics
+- [x] Extend the existing BOS resolved-name table with Type 6 empty-string success.
+- [x] Add Type 6 miss returning a non-empty candidate with found=false.
+- [x] Assert Kind, Value, Text, and Executable together for both outcomes.
+- [x] Verify empty string with found=true is distinct from miss and does not get discarded.
+- [x] Keep cases in parser/parser_test.go; no additional test file.
+- [ ] Run gofmt and focused Parser tests.
+- [ ] Run full tests, race, vet, fuzz, and lexer/parser coverage.
+- [ ] Confirm CI execution and repair demonstrated failures.
+- Validation: committed; no local Go execution claimed.
+- Plan archive: docs/plans/2026-12-20-type6-resolver-outcomes-increment-1308.md.

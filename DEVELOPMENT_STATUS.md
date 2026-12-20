@@ -6997,3 +6997,14 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] CI confirmation and demonstrated failure repair.
 - Validation: pending; no test pass claimed.
 - Plan: docs/plans/2026-12-20-bos-type6-attribute-invariance-increment-1307.md.
+
+
+## Increment 1308 — Type 6 Resolver outcome and token payload semantics
+- [x] Add Type 6 empty-string success and explicit Resolver miss with a rejected candidate.
+- [x] Assert Token Kind, Value, Text, and AST Executable state in the same regression table.
+- [x] Keep related tests grouped in parser/parser_test.go.
+- [ ] gofmt and focused/full tests.
+- [ ] Race, vet, fuzz, and lexer/parser coverage verification.
+- [ ] CI confirmation and demonstrated failure repair.
+- Validation: pending; no test pass claimed.
+- Plan: docs/plans/2026-12-20-type6-resolver-outcomes-increment-1308.md.
