@@ -28,3 +28,8 @@ Extend the public-source BOS byte-order matrix from acyclic subsidiary arrays to
 - All four BOS token variants reject cycle closure at maxDepth 3 and accept at maxDepth 4.
 - The resulting AST represents the cycle as a finite leaf, with ASCII prefix/suffix roots intact.
 - Full hosted CI passes for the source revision.
+
+
+## CI correction record
+- CI #3620 (run `50614120842`, source SHA `d373b0ef2668555027b196f2bae94e06f1a91e1e`) passed gofmt, coverage gates, all three Fuzz targets and Vet, but full tests and Race failed because the test expected the cycle-closing node to carry offset 0. The AST correctly retains the repeated record's own Type 9 reference (offset 1, length 1).
+- Corrected the assertion to expect the original repeated record reference in commit `2a4470d3a1533499cee2bc168e5b4e9b9fdceaaf`. Final source CI run is pending discovery; do not close the increment before it passes.
