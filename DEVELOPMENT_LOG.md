@@ -2119,3 +2119,14 @@
 - CI: no workflow run associated with this commit at archive time. Go CI #3474 for the prior commit remains queued.
 - Validation: not run locally; no test pass claimed.
 - Plan archive: docs/plans/2026-12-20-standalone-binary-token-error-recovery-increment-1315.md.
+
+
+### Increment 1316 — Recovery after unsupported binary markers
+- Rechecked Go CI #3475 (`50580060609`); its test job (`156071008178`) remains queued without logs.
+- Extended the existing unsupported/unassigned binary introducer matrix in lexer/lexer_test.go for token type bytes 147 through 159. Each case now appends integer 42, confirms All() and Next() report the same initial LexError, then confirms a subsequent Next() returns the intact integer at offsets 1..3 and the next call returns EOF.
+- Type 149 remains correctly classified as a supported homogeneous-array marker with a truncated header in this short-input case; the test verifies that its incomplete header does not consume the trailing integer bytes.
+- No new test file was created.
+- Test commit: dcc1846517d1409de84e602c382461cc0c7c53a1.
+- CI: no workflow run associated with this commit at archive time. Go CI #3475 for the previous commit remains queued.
+- Validation: not run locally; no test pass claimed.
+- Plan archive: docs/plans/2026-12-20-unsupported-binary-marker-recovery-increment-1316.md.
