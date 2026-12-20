@@ -2102,3 +2102,6 @@
 
 
 - CI #3816：84 组修正后的 ParseSource 失败矩阵已通过 Race Detector，Lexer Fuzz 通过；标准 go test 因 gofmt 唯一剩余的 `malformedCase.message` 字段对齐问题被跳过。Parser Source Fuzz 正在执行。
+
+
+- CI #3816 已完成：gofmt 是唯一失败项，Race、三项 Fuzz、Vet 和诊断上传均通过。确认无测试断言失败、无数据竞争警告。将 `malformedCase.message` 字段对齐修正为 gofmt 格式，提交：`d1a86a4aaabeec4dc0d97b6bced9ff84f6db8b47`。
