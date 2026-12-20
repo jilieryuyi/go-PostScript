@@ -824,7 +824,7 @@
 ### Increment 1450 — CI correction
 - [x] CI #3645 gofmt failure traced to compact single-line conditionals in the new test.
 - [x] Fixed in source commit `351d5f4c6fecdb1c36fafea0466f3cd455207bbd`.
-- [ ] Full hosted CI validation pending.
+- [x] CI #3727 (run `50658404325`) passed all workflow steps on source SHA `60ac637c14f41b56029738e602470615b9bbd3aa`.
 
 ## Increment 1451 — IN PROGRESS
 - [x] Plan archived before code changes.
@@ -1485,7 +1485,7 @@
 - [x] CI #3727 (run `50658404325`) passed all workflow steps on source SHA `60ac637c14f41b56029738e602470615b9bbd3aa`.
 
 
-### Increment 1484 implementation update — IN PROGRESS
+### Increment 1484 implementation update — COMPLETED
 - [x] Added TestParseDecimalExponentOverflowInsideCompositeObjectsPreservesDiagnostics to parser/parser_test.go.
 - [x] Covered array, procedure, dictionary value, and nested composite overflow locations.
 - [x] Verified ParseSource returns nil Program and exact *lexer.LexError parity with Lexer.All().
