@@ -6746,3 +6746,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] No production behavior changed; no test file added.
 - [ ] CI validation pending; no local Go test result claimed.
 - Test commit: `36d03ff3c8205d4f5fd70eba713d4ae41874970c`.
+
+
+## Increment 1286 — Lexer formatting and BOS coverage
+- [x] Fixed the single gofmt issue reported for `lexer/lexer_test.go`.
+- [x] Added two regression cases covering CI's uncovered Lexer branches (staged CRLF boundary and unaligned name range ending beyond payload).
+- [x] Kept both tests in `lexer/lexer_test.go`; no new test file.
+- [ ] CI validation pending; the prior Lexer coverage was 99.7%, Parser coverage 100.0%.
+- [ ] Parser/VM and other Lexer failures from CI #3430 remain separate triage items.
