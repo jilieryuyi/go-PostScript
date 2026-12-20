@@ -34,3 +34,8 @@ Add a compact integration regression that exercises hexadecimal strings and ASCI
 - Each encoded token retains exact source identity and accurate byte/line/column positions.
 - Malformed encoded strings preserve lexical error identity and never publish a partial AST.
 - All configured hosted CI gates pass.
+
+## CI formatting correction
+- [x] Initial CI #3655 on source SHA `74bb9f8d982fd3da68368b409ec774e6a7c56431` reported a gofmt failure; the test step was skipped. Coverage collection/gates completed successfully but are not a substitute for test execution.
+- [x] Normalized the anonymous struct type spacing in the new test in source commit `010c1969ba0294bdfc90611eef43a9a6e868b5e3`.
+- [ ] Validate the corrected source through all hosted CI gates; do not close until full tests, Race, Fuzz and Vet pass.
