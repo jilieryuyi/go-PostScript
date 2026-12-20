@@ -1784,3 +1784,12 @@
 - [ ] Add the missing public ParseSource matrix for malformed Name/String character-data offsets, payload-crossing ranges, and overlap with object-record bytes.
 - [ ] Run full local/hosted quality gates and mark Increment 1513 complete only after the exact final source SHA passes.
 - Tests stay in parser/parser_test.go; no new test file.
+
+ 
+### Increment 1513 implementation update — CI pending
+- [x] Added `TestParseSourceBOSRejectsMalformedCharacterDataRangesAcrossContexts` in `parser/parser_test.go`.
+- [x] Covered Name (type 3), immediately evaluated Name (type 6), and String (type 5) payload offsets at uint32 max, beyond payload, ranges crossing payload end, and offsets aliasing object-record bytes.
+- [x] Covered BOS token variants 128–131 and top-level/array/procedure/dictionary-value contexts.
+- [x] Asserted positioned `*lexer.LexError`, non-empty diagnostic, and no partial Program.
+- [x] No new test file and no production-code changes.
+- [ ] Hosted CI pending on source SHA `b715715e4369cb6567b281c6ac7cf77da93ceff9`.
