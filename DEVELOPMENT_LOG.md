@@ -2383,3 +2383,10 @@
 - Added end-to-end tests for nested arrays containing a BOS name, preflight callback suppression, successful resolution at the configured depth, and lexical failure before callbacks.
 - CI #3506 was queued; validation remains pending and no test pass is claimed.
 - Plan archive: docs/plans/2026-12-20-parser-source-custom-depth-resolver-increment-1343.md.
+
+
+### 2026-12-20 — Increment 1344: source parser custom-depth convenience API
+- Added ParseSourceWithMaxDepth(source, maxDepth), allowing callers to configure nesting depth without supplying a Resolver. ParseSource retains the default depth 256.
+- Added source-level tests for rejection beyond the configured limit, acceptance at the boundary, and zero/negative fallback. Tests remain in parser/parser_test.go.
+- CI #3509 was queued at the start of this increment; validation of the final commit remains pending.
+- Plan archive: docs/plans/2026-12-20-parser-source-custom-depth-api-increment-1344.md.
