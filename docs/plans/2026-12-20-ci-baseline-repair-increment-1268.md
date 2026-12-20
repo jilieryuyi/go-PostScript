@@ -72,3 +72,9 @@ Restore a trustworthy green test baseline before adding Increment 1267's new str
 ## Blockers
 - No CI-green baseline is available yet.
 - Increment 1267's new source-execution feature is gated until this increment closes the existing failures.
+
+
+## First source repair — Lexer declared-size truncation diagnostic
+- [x] Updated `lexer/binary.go`: normal and extended BOS headers now report the same declared-sequence-size diagnostic when the declared payload is truncated.
+- [x] Commit: `fb1ddba1de4ac98fcfe567bbf838f03ab236d82b`.
+- [x] New CI #3400 run `50566370207` was created for this Go-source change; it is queued at the last check. No test result is claimed.
