@@ -7093,3 +7093,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Fixed both assertions in consolidated vm/vm_test.go (commit 79cb02931297d5a954613daac3827827d317a59d).
 - [x] Archived the incremental plan at docs/plans/2026-12-20-vm-test-compile-fix-increment-1349.md.
 - [ ] Inspect CI for the new source revision; full tests, coverage, race, fuzz, and vet remain pending.
+
+
+## Increment 1350 — CI queue and VM regression follow-up
+- [x] Rechecked CI #3513: run and test job remain queued; no logs/results available.
+- [x] Confirmed #3512 was cancelled by superseding source revision, not failed tests.
+- [x] Audited current vm/vm_test.go: Increment 1349's invalid two-result slice assignments are gone.
+- [x] Confirmed VM and Parser tests remain grouped in their existing module test files.
+- [ ] Obtain #3513 runner logs and complete test/coverage/race/fuzz/vet validation.
+- Plan: docs/plans/2026-12-20-ci-queue-vm-followup-increment-1350.md
