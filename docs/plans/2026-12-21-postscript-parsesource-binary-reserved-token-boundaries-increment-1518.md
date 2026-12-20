@@ -1,0 +1,31 @@
+# Increment 1518 — ParseSource binary reserved-token boundaries
+
+## Goal
+Make the public ParseSource contract explicitly distinguish Display PostScript-only encoded user-name tokens (147/148) from unassigned binary token types (150–159), and verify that neither class publishes a partial Program after valid leading roots.
+
+## Specification scope
+- PostScript LanguageLevel 2/3 binary token encoding assigns 147/148 to Display PostScript encoded user names; these are not part of the standard Level 2/3 name-table encoding supported by this runtime.
+- Binary token types 150–159 are unassigned and must be rejected as lexical syntax errors.
+- Keep the runtime's current explicit unsupported behavior for 147/148; do not add Display PostScript user-name tables or imply LanguageLevel 3 requires them.
+
+## Plan
+- [ ] Archive this plan before implementation.
+- [ ] Replace the misleading ParseSourceEndToEnd subtest name that currently calls type 147 "unassigned".
+- [ ] Add a table-driven public ParseSource matrix for 147, 148, and every unassigned type 150–159.
+- [ ] For each case, place a valid root before the invalid token and trailing bytes after it; assert nil Program, *lexer.LexError, exact message, and exact error start position.
+- [ ] Keep the test in existing parser/parser_test.go; do not add a new test file.
+- [ ] Run gofmt and focused Parser tests.
+- [ ] Run hosted CI and require full tests, 100% Lexer/Parser statement coverage, Race, all three Fuzz targets, and Vet to pass on the exact source SHA.
+
+## Constraints
+- Work only on main.
+- Preserve production behavior; this increment is a public API regression-test and classification correction.
+- Do not weaken existing assertions or split tests into additional files.
+
+## Baseline
+- Previous source SHA: 9770ef253c75f03dcfafa3b6df342f106430144f.
+- CI #3806 / run 50677091938 completed successfully on that exact source SHA.
+- Increments 1516 and 1517 are completed.
+
+## Status
+PLANNED — no implementation changes yet.
