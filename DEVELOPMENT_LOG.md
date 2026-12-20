@@ -2051,3 +2051,10 @@
 - CI #3811 / run 50678259447 已在源码 SHA `3d572e009aade33716bee9ec87ab0cf061a810ed` 上成功完成。
 - gofmt、`go test ./...`、Lexer/Parser 各 100.0% 语句覆盖率、Race、Lexer Grammar Fuzz、Parser Source Fuzz、Parser Token Fuzz、`go vet ./...`、覆盖率与诊断产物上传全部通过。
 - 48 个 ParseSource 二进制保留/未分配 token 错误上下文用例全部通过；Increment 1519 标记 COMPLETED。
+
+
+## 2026-12-21 — Increment 1520 实施记录
+- 新增独立二进制基础 Token 132–146 的 ParseSource 集成矩阵，覆盖 int32/int16/int8、fixed-point、big/little/native float32、boolean、短/长字符串、编码 literal/executable system name；boolean 同时覆盖 true/false，共 16 种数据用例。
+- 每种用例覆盖 top-level、array、procedure、dictionary-value 四种上下文，共 64 组合；检查 AST/token 类型、值、执行属性、原始字节、源码区间和后续 ASCII token 连续性。
+- 仅修改既有 `parser/parser_test.go`，无生产代码变更、无新增测试文件。
+- 源码提交：`6173bc3518617473296e20aaf4e6b84e69ac87e3`；等待完整 CI 验收。
