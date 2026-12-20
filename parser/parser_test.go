@@ -44580,7 +44580,6 @@ func TestParseNestedCompositeAtomKindsPreserveExecutionAndSourceSpans(t *testing
 	checkSpans(root)
 }
 
-
 func TestParseNestedNumericFormsPreserveValuesAndSourcePositions(t *testing.T) {
 	source := "% numeric integration\r\n[+17 9223372036854775808 34.5 1E6 -2.5e-1 16#FFFE]\r\n{ .125e+2 8#1777 }\r\n<< /radix 36#Z /exponent 1.0E-5 >>"
 	program, err := ParseSource([]byte(source))
@@ -44665,4 +44664,3 @@ func TestParseNestedNumericFormsPreserveValuesAndSourcePositions(t *testing.T) {
 	assertAtom(dictionary, 2, lexer.LiteralName, "/exponent", "exponent")
 	assertAtom(dictionary, 3, lexer.Real, "1.0E-5", float64(1e-5))
 }
-
