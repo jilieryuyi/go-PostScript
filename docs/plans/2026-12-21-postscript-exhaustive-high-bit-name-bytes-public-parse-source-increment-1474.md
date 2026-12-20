@@ -15,7 +15,7 @@ Exercise every ordinary high-bit byte from 0xA0 through 0xFF through the public 
 - [x] Built a name payload containing every byte from 0xA0 through 0xFF.
 - [x] Parsed that payload as executable, literal, and immediately-evaluated names in one public ParseSource input.
 - [x] Asserted exact token kind, text/value bytes, execution attributes, AST order, and byte-based source spans for all three forms.
-- [ ] Keep tests grouped in `parser/parser_test.go`; do not add a test file.
+- [x] Keep tests grouped in `parser/parser_test.go`; do not add a test file.
 
 ## Validation
 - [x] Run gofmt and `go test ./...`.
@@ -52,3 +52,8 @@ Exercise every ordinary high-bit byte from 0xA0 through 0xFF through the public 
 ## CI closure
 - CI #3708 (`50653441919`) passed every workflow step on exact source SHA `53e88e2504494f54ffae60a7587d11f9661348ee`.
 - Formatting, full tests, both 100.0% coverage gates, Race, all three Fuzz targets, and Vet passed. Increment 1474 is COMPLETE.
+
+
+## Completion record
+- CI #3708 (run 50653441919) passed every workflow step on source SHA `53e88e2504494f54ffae60a7587d11f9661348ee`.
+- Formatting, full tests, 100.0% Lexer/Parser statement coverage, Race, all three Fuzz targets, Vet, artifacts, and cleanup passed.
