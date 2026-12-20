@@ -466,4 +466,4 @@ The decoder validates offset/length pairs with subtraction-based unsigned bounds
 - Each case verifies the two sibling AST arrays independently expand to integer 42 and have distinct child storage.
 - ASCII prefix/suffix ordering is checked around the BOS root.
 - This covers a representative shared-reference DAG across four BOS byte-order variants, not every possible object-graph topology.
-- Final source commit: `431056590c24a5e8464b227757c84d47e8577133`; CI pending.
+- Final source commit: `431056590c24a5e8464b227757c84d47e8577133`; CI #3623 (run `50614650673`) passed gofmt, full tests, 100% Lexer/Parser statement coverage and gate, Race, all Fuzz targets, and Vet.
