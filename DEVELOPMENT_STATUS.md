@@ -771,3 +771,11 @@
 - [x] CI #3641 exposed an extra blank line before the new Parser test; gofmt failed and the test step was skipped.
 - [x] Removed the extra blank line in source commit `ee46f2e3661807eac6e93d742540985f39c42181`.
 - [ ] Full hosted CI validation for the fix commit pending.
+
+
+## Increment 1448 — COMPLETE
+- [x] Added public-source BOS dictionary key/value regression for variants 128–131 with CRLF comments.
+- [x] Verified operand pairing/order, values 17/29, BOS spans, and trailing ASCII spans.
+- [x] CI #3642 passed gofmt, full tests, Lexer/Parser 100.0% statement coverage and gate, Race, all three Fuzz targets, and Vet.
+- Final source commit: `ee46f2e3661807eac6e93d742540985f39c42181`.
+- Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
