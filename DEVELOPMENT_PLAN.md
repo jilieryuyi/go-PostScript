@@ -1510,12 +1510,7 @@
 - [x] Removed the extra blank line in `parser/parser_test.go` (format-only commit `3f286522614a82c21800a816eb1ed9fa25e5c60d`).
 - [ ] Replacement CI #3745 (run `50663403721`) must pass all steps before Increment 1493 is complete.
 
-### Increment 1493 test compile correction
-- [x] CI #3745 passed gofmt but failed Go test compilation and vet: the new failure diagnostic used `%s` for `NodeKind`.
-- [x] Corrected the format verb to `%v` in commit `8aa1982d508ec30a7bf244f4372609ddf29540a8`; Parser coverage/Race/Fuzz failures in #3745 were downstream of this compile error.
-- [ ] Replacement CI #3746 (run `50663632719`) pending; full validation remains open.
-
-## Increment 1494 — ParseSource exhaustive three-digit octal integration matrix — COMPLETED
+### Increment 1494 — ParseSource exhaustive three-digit octal integration matrix — COMPLETED
 - [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-parse-source-octal-exhaustive-increment-1494.md`.
 - [x] Extended existing exhaustive Lexer coverage for all 512 three-digit octal values (000–777) through public ParseSource in array, procedure, and dictionary value contexts (1,536 cases).
 - [x] Asserted decoded byte truncation, trailing sentinel preservation, raw Text/source slices, String/non-executable attributes, AST placement, and exact source spans.
@@ -1534,3 +1529,11 @@
 - [x] Removed the extra blank line in formatting-only commit `6ac674d8a996bd95ad00356b3c592202f2a53d83`.
 - [x] CI #3751 (run `50664578821`) passed every step on source SHA `6ac674d8a996bd95ad00356b3c592202f2a53d83`: gofmt, full tests, both 100% coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
 - Plan: `docs/plans/2026-12-21-postscript-hex-ascii85-parse-source-increment-1495.md`.
+
+## Increment 1496 — Radix integer ParseSource composite-context matrix — IN PROGRESS
+- [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-radix-parse-source-context-increment-1496.md`.
+- [x] Audited existing Lexer exhaustive radix digit coverage and standalone ParseSource radix-value coverage; identified missing full-matrix integration across composite contexts.
+- [ ] Add all bases 2–36, legal digit spellings (lowercase and uppercase where applicable), and one multi-digit value per base through array, procedure, and dictionary value contexts.
+- [ ] Assert Integer atom semantics, int64 values, raw token spellings, AST order, and exact source spans.
+- [ ] Run full hosted CI and archive its terminal result.
+- Plan: `docs/plans/2026-12-21-postscript-radix-parse-source-context-increment-1496.md`.
