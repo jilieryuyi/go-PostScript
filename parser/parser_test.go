@@ -30612,6 +30612,62 @@ func TestParseDecimalExponentSourceToAST(t *testing.T) {
 	}
 }
 
+func TestParseSourceDecimalRealIEEE754Boundaries(t *testing.T) {
+	const prefix = "% IEEE-754 boundaries\r\n"
+	tests := []struct {
+		name string
+		source string
+		want float64
+	}{
+		{name: "largest-finite", source: "1.7976931348623157e308", want: math.MaxFloat64},
+		{name: "smallest-normal", source: "2.2250738585072014e-308", want: math.SmallestNonzeroFloat64 * math.Exp2(52)},
+		{name: "smallest-subnormal", source: "4.9406564584124654e-324", want: math.SmallestNonzeroFloat64},
+		{name: "negative-smallest-subnormal", source: "-4.9406564584124654e-324", want: -math.SmallestNonzeroFloat64},
+		{name: "underflow-positive-zero", source: "1e-324", want: 0},
+		{name: "underflow-negative-zero", source: "-1e-324", want: math.Copysign(0, -1)},
+		{name: "below-half-minimum-subnormal", source: "2.4703282292062327208828439643411068e-324", want: 0},
+		{name: "exact-half-minimum-subnormal-ties-to-even", source: "2.4703282292062327208828439643411068618252990130716238221279284125033775363510437593264991818081799618989828234772285886546332835517796989819938739800539093906315035659515570226392290858392449105184435931802849936536152500319370457678249219365623669863658480757001585769269903706311928279558551332927834338409351978015531246597263579574622766465272827220056374006485499977096599470454020828166226237857393450736339007967761930577506740176324673600968951340535537458516661134223766678604162159680461914467291840300530057530849048765391711386591646239524912623653881879636239373280423891018672348497668235089863388587925628302755995657524455507255189313690836254779186948667994968324049705821028513185451396213837722826145437693412532098591327667236328125e-324", want: 0},
+		{name: "above-half-minimum-subnormal", source: "2.4703282292062327208828439643411069e-324", want: math.SmallestNonzeroFloat64},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			source := []byte(prefix + tt.source)
+			program, err := ParseSource(source)
+			if err != nil {
+				t.Fatalf("ParseSource() error = %v", err)
+			}
+			if program == nil || len(program.Nodes) != 1 {
+				t.Fatalf("ParseSource() program = %#v, want one real atom", program)
+			}
+			node := program.Nodes[0]
+			if node.Kind != AtomNode || node.Token.Kind != lexer.Real || node.Executable {
+				t.Fatalf("node = %#v, want non-executable Real atom", node)
+			}
+			if node.Token.Text != tt.source {
+				t.Errorf("token text = %q, want %q", node.Token.Text, tt.source)
+			}
+			got, ok := node.Token.Value.(float64)
+			if !ok {
+				t.Fatalf("token value type = %T, want float64", node.Token.Value)
+			}
+			if gotBits, wantBits := math.Float64bits(got), math.Float64bits(tt.want); gotBits != wantBits {
+				t.Errorf("float64 bits = %#016x, want %#016x (got %.17g, want %.17g)",
+					gotBits, wantBits, got, tt.want)
+			}
+			wantStart := lexer.Position{Offset: len(prefix), Line: 2, Column: 1}
+			wantEnd := lexer.Position{Offset: len(prefix) + len(tt.source), Line: 2, Column: len(tt.source) + 1}
+			if node.Token.Start != wantStart || node.Token.End != wantEnd {
+				t.Errorf("token span = [%+v, %+v), want [%+v, %+v)",
+					node.Token.Start, node.Token.End, wantStart, wantEnd)
+			}
+			if gotSource := string(source[node.Token.Start.Offset:node.Token.End.Offset]); gotSource != tt.source {
+				t.Errorf("source slice = %q, want %q", gotSource, tt.source)
+			}
+		})
+	}
+}
+
 func TestParseDecimalExponentMalformedNamesAndOverflowDiagnostics(t *testing.T) {
 	t.Run("malformed numeric-like spellings remain executable names", func(t *testing.T) {
 		for _, source := range []string{"1e", "1e+", "1e-", "1E++2", "1e2x"} {
