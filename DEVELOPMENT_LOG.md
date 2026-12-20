@@ -1758,3 +1758,12 @@
 - [x] Archived implementation scope and regression matrix in `docs/plans/2026-12-20-incremental-source-execution-immediate-names-increment-1267.md`.
 - [ ] Implement the new path in a subsequent source increment; no source files changed in this design-only increment.
 - [ ] CI #3396 remains pending/queued at last observation; no execution validation is claimed.
+
+
+### CI checkpoint — Go CI #3396 began executing
+- Run `50565121521` started on source commit `d2407bf18403d9420dc99f8a9bbe39e2a75dc5f2`.
+- Hosted runner allocation, checkout, and Go setup succeeded.
+- Go formatting check failed, so the main test step was skipped.
+- Lexer and Parser coverage collection and the 100% statement-coverage enforcement step succeeded.
+- Lexer grammar fuzz succeeded; race detector failed; Parser source fuzz was still running at the last observation.
+- The workflow job-log download returned 404, so neither the unformatted file nor race failure cause is known. No guess or green-CI claim is recorded.
