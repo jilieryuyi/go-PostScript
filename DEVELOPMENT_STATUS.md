@@ -1684,3 +1684,19 @@
 - [x] Fixed assertion to compare exact byte offsets only.
 - [ ] CI #3759 (run `50666470327`) running on `ba171a74e0c97f24f3e2edd02143d87f3ac9d766`; not yet complete.
 - Plan: `docs/plans/2026-12-21-postscript-bos-primitive-parse-source-contexts-increment-1498.md`.
+
+## Increment 1498 — BOS primitive atoms through ParseSource composite contexts — COMPLETED
+- [x] Added Type 4 Boolean, Type 0 Null, and Type 10 Mark ParseSource coverage for big- and little-endian BOS.
+- [x] Covered top-level, ASCII array, procedure, and dictionary value contexts in consolidated `parser/parser_test.go`.
+- [x] CI #3758's invalid line-number assumption was corrected; byte-offset checks remain exact.
+- [x] CI #3759 (run `50666470327`) passed every job step on source SHA `ba171a74e0c97f24f3e2edd02143d87f3ac9d766`: gofmt, tests, both 100% coverage gates, Race, three Fuzz jobs, Vet, artifact upload, and cleanup.
+- [x] Plan archived: `docs/plans/2026-12-21-postscript-bos-primitive-parse-source-contexts-increment-1498.md`.
+
+## Increment 1499 — BOS signed-integer ParseSource composite-context matrix — PLANNED
+- [x] Detailed plan archived before implementation.
+- [x] Audited existing Type 1 record coverage; signed integer materialization through public ParseSource is not asserted as a complete boundary/context matrix.
+- [ ] Add signed int32 boundary cases for big-/little-endian BOS in top-level, array, procedure, and dictionary-value contexts.
+- [ ] Assert Integer kind, int64 sign extension, literal attribute, child order, and exact byte spans.
+- [ ] Keep tests in `parser/parser_test.go`; no new test file.
+- [ ] Complete all hosted CI gates on the final source SHA.
+- Plan: `docs/plans/2026-12-21-postscript-bos-signed-integer-parse-source-increment-1499.md`.
