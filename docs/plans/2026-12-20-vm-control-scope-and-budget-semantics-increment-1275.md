@@ -12,9 +12,9 @@ Branch: `main`
 
 ## Tasks
 - [x] Archive this plan before VM source/test changes.
-- [ ] Compare `stopped` and `stop` behavior with PostScript Language Reference semantics; distinguish execution-stack unwinding from operand-stack effects.
+- [x] Compared `stopped` and `stop` behavior with the PostScript Language Reference: `stop` unwinds execution stack only; operand and dictionary stacks are preserved. Corrected the contradictory operand-stack assertion in Increment 1285.
 - [ ] Trace exact Tick accounting for loop/repeat/stopped and define a consistent budget contract.
-- [ ] Audit marker removal and nested-scope cleanup against existing tests; keep VM tests in `vm/vm_test.go`.
+- [x] Audited marker removal and nested-scope cleanup against existing tests; regressions remain grouped in `vm/vm_test.go`.
 - [ ] Investigate dictionary-scope restoration and transaction rollback failures independently of control markers.
 - [ ] Implement only evidence-backed corrections; do not weaken integrity checks or rewrite tests merely to pass.
 - [ ] Run focused VM tests, full tests, Race, coverage, Fuzz, and Vet; record actual results.
