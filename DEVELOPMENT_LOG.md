@@ -2229,3 +2229,12 @@
 - The remaining extension-corruption case revealed a runtime gap: a callback could mutate dictionary-stack entries in place while preserving the stack pointer. Added a per-callback snapshot and comparison; only built-in begin/end may change stack membership. This preserves normal PostScript scope operators while rejecting direct extension stack mutation.
 - No local Go execution is available; current-source CI #3483 is pending with zero jobs at the time of this increment. No test pass claimed.
 - Plan archive: docs/plans/2026-12-20-vm-callback-integrity-repair-increment-1326.md.
+
+
+### Increment 1327 — Prioritize latest-source CI runs
+- Rechecked current main at 9bff37ea79651f8af37ac3f72a48763da5684bb4. Latest run #3484 (run 50581814601) was pending with zero jobs; older run #3482 (run 50581484114) still had test job 156075412999 queued. The latest run was therefore waiting behind stale same-ref work under workflow-level concurrency.
+- Consulted GitHub Actions concurrency documentation. Default group behavior permits one running and one pending run; `cancel-in-progress: true` cancels the older in-progress/queued run when a new run for the same group arrives.
+- Changed `.github/workflows/ci.yml` to `cancel-in-progress: true` and retained the v3 group name. This makes current-source validation take precedence over obsolete runs.
+- Next: confirm a new run replaces stale work and receives a runner. If still queued, investigate runner labels/access and account/org concurrency rather than rotating group names.
+- No Go tests or coverage pass claimed in this increment.
+- Plan archive: docs/plans/2026-12-20-latest-source-ci-priority-increment-1327.md.

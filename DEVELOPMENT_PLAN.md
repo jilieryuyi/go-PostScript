@@ -6853,3 +6853,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Verify current-source gofmt, full suite, fuzz, vet, and Lexer/Parser coverage; run #3483 and later CI are still pending with no jobs at archive time.
 - Validation: changes are based on CI #3479 failure output and code-path review; no local Go execution or current-main pass is claimed.
 - Plan archive: docs/plans/2026-12-20-vm-callback-integrity-repair-increment-1326.md.
+
+
+## Increment 1327 — Prioritize latest-source CI runs
+- [x] Rechecked main HEAD and observed run #3484 (current HEAD) pending with zero jobs; run #3482 has a queued test job and is blocking later runs in the same v3 workflow concurrency group.
+- [x] Verified GitHub's documented concurrency semantics: by default a group permits one running and one pending run; with cancel-in-progress false, stale in-progress/queued work can hold the group while newer work waits.
+- [x] Changed the workflow concurrency policy to cancel-in-progress: true so a new main commit supersedes stale queued/running CI for the same ref and can validate the latest source.
+- [ ] Confirm the new run supersedes #3482/#3484 and obtains a runner.
+- [ ] Inspect latest CI logs for formatting, compilation, full tests, race, fuzz, vet, and Lexer/Parser coverage.
+- [ ] If the latest job remains queued even after stale run cancellation, inspect repository/organization runner access, labels, account concurrency, and GitHub Actions service state; do not rotate concurrency group names again.
+- Validation: CI configuration and plan records committed; no Go tests or coverage result claimed.
+- Plan archive: docs/plans/2026-12-20-latest-source-ci-priority-increment-1327.md.

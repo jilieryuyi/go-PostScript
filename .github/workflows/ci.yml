@@ -19,7 +19,8 @@ on:
 
 concurrency:
   group: go-postscript-ci-v3-${{ github.ref }}
-  cancel-in-progress: false
+  # Prefer validating the newest source revision over waiting on stale queued runs.
+  cancel-in-progress: true
 
 permissions:
   contents: read
