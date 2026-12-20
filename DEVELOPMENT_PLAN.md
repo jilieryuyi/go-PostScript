@@ -5992,3 +5992,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Record CI #3387 as queued (not passed) and hold source pushes to avoid cancelling the active validation run.
 - Status: audit plan archived; source/test work pending CI completion and coverage inspection.
 
+
+
+## Audit completion — Increment 1256
+- [x] Confirmed existing `TestLexPromotedDecimalIntegerFloat64RoundingBoundaries` covers MinInt64/MaxInt64, first promoted values, ties-to-even, and adjacent float64 values on both signs.
+- [x] Confirmed existing `TestLexDecimalExponentPaddingAndRangeBoundaries` covers MaxFloat64, smallest positive subnormal, and negative underflow to signed zero.
+- [x] Confirmed existing `TestLexDecimalExponentOverflowAndMalformedClassification` distinguishes numeric range overflow from malformed numeric-looking names and checks token-start diagnostics.
+- [x] Existing radix tests cover all supported bases/digits and invalid classifications; no additional test or source change is justified by this audit.
+- [x] Kept all coverage in the existing `lexer/lexer_test.go`; no new test file.
+- [x] Identified next focused audit: BOS Type 2 fixed-point scale and homogeneous integer-array conversion boundaries (Increment 1257).
+- [ ] CI execution remains pending: Go CI #3387 is queued with no steps; no test/coverage pass is claimed.
+- Status: numeric integer/float conversion audit complete by source/test inspection; no behavior change needed.
