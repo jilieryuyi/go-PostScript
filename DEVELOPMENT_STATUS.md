@@ -2128,3 +2128,10 @@
 - [x] Plan archived before implementation.
 - [ ] Add public ParseSource integration matrix and verify full quality gates.
 - Plan: docs/plans/2026-12-21-postscript-homogeneous-number-array-parsesource-increment-1516.md.
+
+
+### Increment 1516 — Homogeneous Number Array ParseSource integration — IN PROGRESS
+- [x] Public ParseSource matrix committed in parser/parser_test.go (source SHA a1b3be020fb69d84503526c3f50900fa623bf1ba).
+- [x] Twelve representative representations, four source contexts, empty-array success, and malformed/truncated/non-finite failure cases.
+- [ ] CI #3805 full acceptance: gofmt, tests, 100% Lexer/Parser coverage, Race, three Fuzz targets, Vet.
+- Plan: docs/plans/2026-12-21-postscript-homogeneous-number-array-parsesource-increment-1516.md.
