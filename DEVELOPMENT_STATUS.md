@@ -380,3 +380,10 @@
 - [x] Extended the existing Lexer hexadecimal whitespace test table to verify original raw spelling, exact token span, and EOF position as well as decoded bytes; no new test file and no production-code change.
 - [ ] Formatting and runtime validation remain pending. No tests are claimed to have passed.
 - New source commit: `d9dadff9e10709c3b45f0b3210401fc3af74062f`; hosted CI status must be checked separately.
+
+
+## Increment 1420 — Hex-string adjacent-token boundary matrix
+- [x] Incremental plan archived on `main`.
+- [x] Added table-driven adjacency regression coverage in the existing Lexer test file; no new test file and no production-code changes.
+- [ ] Runtime/format validation pending. The latest CI run must be checked; do not infer success from a queued run.
+- Source commit: `b32450070bfe562ed7a002b529f478bd7f26222d`.
