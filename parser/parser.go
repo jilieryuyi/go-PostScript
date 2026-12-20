@@ -444,7 +444,8 @@ func cloneTokenValueWithSeen(value any, sequences map[*lexer.BinaryObjectSequenc
 		if v == nil {
 			return []any(nil)
 		}
-		pointer := reflect.ValueOf(v).Pointer()
+		full := v[:cap(v)]
+		pointer := reflect.ValueOf(full).Pointer()
 		if pointer != 0 && slices != nil {
 			elementSize := reflect.TypeOf((*any)(nil)).Elem().Size()
 			index := sort.Search(len(*slices), func(i int) bool {
@@ -467,7 +468,7 @@ func cloneTokenValueWithSeen(value any, sequences map[*lexer.BinaryObjectSequenc
 			}
 		}
 		clone := make([]any, len(v), cap(v))
-		fullSource := v[:cap(v)]
+		fullSource := full
 		if pointer != 0 && slices != nil {
 			*slices = append(*slices, anySliceCloneRegion{
 				pointer: pointer, capacity: cap(v), clone: clone,
