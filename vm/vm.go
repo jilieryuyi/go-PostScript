@@ -237,9 +237,9 @@ func (g *executionGuard) isActive() bool {
 type ExecutionContext struct {
 	OperandStack     *OperandStack
 	DictionaryStack  *DictionaryStack
-	ExecutionStack   *ExecutionStack
-	SystemDictionary *object.Dictionary
-	UserDictionary   *object.Dictionary
+	ExecutionStack         *ExecutionStack
+	SystemDictionary       *object.Dictionary
+	UserDictionary         *object.Dictionary
 	userDictionaryIdentity *object.Dictionary
 	budget           uint64
 	steps            uint64
