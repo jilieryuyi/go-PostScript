@@ -946,3 +946,10 @@
 - [x] Final source SHA: `00c62278fd4096054a79b6933201ef647e73f07c` on `main`.
 - [x] CI #3666 (`50642996625`) completed with conclusion `success`: gofmt, full tests, Lexer/Parser 100.0% statement coverage reports and gates, Race, all three Fuzz targets, Vet, diagnostics uploads, and job cleanup.
 - [x] Closed Increment 1458; detailed plan: `docs/plans/2026-12-20-literal-string-escape-public-source-integration-increment-1458.md`.
+
+## Increment 1459 — Escaped delimiters and nested literal strings through public ParseSource
+- [ ] Inspect existing Lexer and Parser tests to confirm the public integration gap is real and non-duplicative.
+- [ ] Add a consolidated nested ParseSource regression for escaped parentheses, escaped backslash, and nested unescaped parentheses; assert decoded bytes, raw source spelling, AST attributes, source spans, and following operand.
+- [ ] Add a representative input to the existing Parser source Fuzz corpus; keep tests in `parser/parser_test.go`.
+- [ ] Run full hosted CI and repair all failures before closure.
+- Plan archived before implementation: `docs/plans/2026-12-20-escaped-delimiter-nested-literal-public-source-integration-increment-1459.md`.
