@@ -2117,3 +2117,9 @@
 
 
 - CI #3818 的 Race Detector 与 Lexer Grammar Fuzz 已通过；Parser Source Fuzz 正在执行，Parser Token Fuzz、Vet 和诊断上传待完成。
+
+
+## 2026-12-21 — Increment 1521 验收完成
+- CI #3818 / run 50680204569 已在源码 SHA `0533c69383ff72ebd4f0a3dbca29e6904ba62789` 上成功完成。
+- gofmt、完整 `go test ./...`、Lexer/Parser 各 100.0% 语句覆盖率、Race、Lexer Grammar Fuzz、Parser Source Fuzz、Parser Token Fuzz、`go vet ./...`、覆盖率与诊断产物上传全部通过。
+- 21 种独立二进制基础 Token 畸形输入在四种解析上下文中的 84 组 ParseSource 用例全部通过；无生产代码变更、无新增测试文件。
