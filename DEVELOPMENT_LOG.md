@@ -1583,3 +1583,10 @@
 - Verified public Lexer classification returns the numeric-range `*LexError` (not an executable Name), with exact token-start position. `All()` returns nil partial tokens and leaves the cursor at the overflowing token end; both All() and incremental Next() recover the following Name token and EOF.
 - CI #3728 (run 50659032615) passed all 20 workflow steps on exact source SHA `9b4696deaef956adae475a37867be273cc4139a3`: gofmt, full tests, Lexer/Parser 100% statement coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
 - No production changes and no new test files. Tests remain grouped in lexer/lexer_test.go.
+
+
+## 2026-12-21 — Increment 1487 planned
+- Increment 1486 established the public Lexer behavior for 401-digit positive and negative decimal integer overflow.
+- Parser tests already cover exponent overflow in composites and radix/decimal-real range diagnostics, but do not explicitly cover oversized decimal integer propagation through ParseSource.
+- Archived Increment 1487 before implementation to add positive/negative oversized decimal integer cases across arrays, procedures, dictionary values, and nested composites, asserting nil Program and exact CRLF-aware diagnostic parity with Lexer.All().
+- Tests remain in parser/parser_test.go; no new test file or production change is planned absent a reproduced defect.
