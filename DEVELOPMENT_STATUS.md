@@ -264,3 +264,11 @@
 - Eight cases cover four BOS encodings × normal/extended headers. The first `All()` must return a positioned decode error and nil partial tokens while leaving the payload untouched. A second `All()` resumes and returns Integer(42), Name("tail"), EOF; another call returns the same stable EOF.
 - This codifies the compositional behavior of `All()` over the already-tested `Next()` recovery contract; production code unchanged.
 - CI triggered by source commits; run status must be read from the latest Actions run. Local test execution is unavailable in this session, so no tests/coverage/race/fuzz/vet/gofmt pass is claimed.
+
+
+## Increment 1400 — CI queue and Lexer All() recovery audit
+- Static audit confirms Increment 1399's BOS All() recovery matrix is distinct from existing generic All() partial-result and Next() recovery tests.
+- Test organization remains consolidated in `lexer/lexer_test.go`; no new test file or source change was warranted.
+- Latest source-validation target: `fce6dc93ff06a8261cd721bf88f18bc9795ac796`; Go CI run 50602168481 is pending, with job 156139405877 queued and no executed steps.
+- Do not claim tests, formatting, coverage, race, fuzz or vet passed until a terminal CI result is available.
+- Plan: `docs/plans/2026-12-20-ci-queue-and-all-recovery-contract-audit-increment-1400.md`.
