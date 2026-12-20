@@ -7257,3 +7257,16 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Current-source Go CI #3490: gofmt passed; full test suite was still running at last check.
 - [ ] Confirm current-source Lexer/Parser coverage is 100.0%, and race/fuzz/vet all pass.
 - CI #3488 and #3487 target older commits; do not treat their failures as current-main failures. No current-source test pass is claimed until #3490 completes.
+
+
+## Increment 1330 — CI result
+- Current-source run #3487 / 50582411346: gofmt passed; Lexer and Parser coverage enforcement passed at the required 100.0%; all three fuzz jobs passed; vet passed.
+- Full `go test ./...` failed in Parser and VM. The race job failed on the same test failures and contained no `WARNING: DATA RACE` report. Lexer and Object packages passed.
+- Diagnostic artifact inspected; see Increment 1331 plan for failure clusters.
+
+## Increment 1331 — VM CI regression reconciliation
+- [x] Retrieved current-source CI diagnostics and grouped Parser/VM failures.
+- [x] Confirmed coverage, fuzz, vet, and formatting gates passed; full tests and race remain failing.
+- [x] Archived plan: `docs/plans/2026-12-20-vm-ci-regression-reconciliation-increment-1331.md`.
+- [ ] Correct invalid VM fixtures/assertion order and align tests with the documented systemdict-only base and callback-integrity contracts.
+- [ ] Re-run VM/full CI and fix remaining evidence-backed failures.
