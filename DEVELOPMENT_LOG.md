@@ -991,3 +991,5 @@
 ### Increment 1455 CI formatting correction
 - CI #3655 failed the gofmt step on the newly appended anonymous struct declaration, so the full test step was skipped. Coverage collection/gates still reported success, but no test-pass claim is made for this run.
 - Corrected the struct formatting in source commit `010c1969ba0294bdfc90611eef43a9a6e868b5e3`; replacement hosted CI pending.
+
+- CI #3656 confirmed the anonymous struct's canonical gofmt spelling is `[]struct{ text, value string }`; adjusted the type syntax in source commit `da1ab1e74fbbbeed750b73b659ae02637fc1dfa1`. Replacement validation pending.
