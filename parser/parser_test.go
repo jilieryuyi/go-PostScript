@@ -45690,7 +45690,6 @@ func TestParseSourceLiteralStringEscapesPreserveNestedValuesAndSourceSpans(t *te
 	}
 }
 
-
 func TestParseSourceNestedNumericLookalikesRemainExecutableNames(t *testing.T) {
 	source := "% nested numeric lookalikes\r\n[ 23A 7 ]\r\n{ 1e+ 8 }\r\n<< /bad 1.2.3 /radix 16#gg /valid 9 >>"
 	program, err := ParseSource([]byte(source))
