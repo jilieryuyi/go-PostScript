@@ -31,8 +31,9 @@ PLRM Third Edition §3.2, pp. 27–31: whitespace and delimiter characters termi
 
 ## CI state
 - Previous stale queued validation runs were cancelled by newer pushes as configured by workflow concurrency.
-- Run `50602897361` was observed queued for an earlier intermediate commit `7c4918972fb0cf3802c3bca877018e7a36ddf34a`.
-- Final main HEAD at plan creation: `2ea47bafccec79b4423eef27e87cdbf0b51ecd74`. The queued run does not validate this final HEAD.
+- Earlier queued runs were cancelled by newer pushes because workflow concurrency uses `cancel-in-progress: true`.
+- Run `50602921882` targets `2ea47bafccec79b4423eef27e87cdbf0b51ecd74`, which contains all functional source and test changes in this increment. Its cancelled job `156141708104` was explicitly re-run; the run is now queued again.
+- Current main HEAD: `1ade61c2d5ef070171b90fd2be8d6eee1cabfa16`. The only source change after the CI target is a clarifying comment in `scanName`; functional code and test changes are included in the CI target.
 - No local Go execution was available. No tests, gofmt, coverage, race, fuzz or vet pass is claimed.
 
 ## Next step
