@@ -521,3 +521,11 @@
 - CI #3617 diagnostics: gofmt field alignment and expected dictionary AST operands were wrong; updated test now accounts for dictionary key and value. No production code change. Final CI #3619 pending.
 
 - [x] Increment 1434 closed: CI #3619 passed gofmt, full tests, Lexer/Parser 100% statement coverage and gate, Race, all three Fuzz targets and Vet.
+
+
+## Increment 1435 — Public-source BOS cyclic-reference byte-order matrix
+- [x] Plan archived before implementation.
+- [x] Added four public-source cases for BOS token types 128–131 with a two-node Type 9 reference cycle and ASCII prefix/suffix.
+- [x] Each rejects at maxDepth 3 and accepts at maxDepth 4; finite AST cycle leaf and reference metadata are asserted.
+- [ ] Hosted CI for source commit `d373b0ef2668555027b196f2bae94e06f1a91e1e` pending run discovery and validation.
+- Source commit: `d373b0ef2668555027b196f2bae94e06f1a91e1e`; tests remain grouped in `parser/parser_test.go`.
