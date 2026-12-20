@@ -6236,3 +6236,9 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Add regression assertions to existing `vm/vm_test.go`.
 - [ ] Verify focused/full VM tests, Race, coverage, Fuzz, and Vet in CI.
 - Status: source and regression test committed; CI validation pending.
+
+
+## Increment 1277 — nested stopped result ordering
+- [x] Archive plan and correct the contradictory test expectation in existing `vm/vm_test.go`.
+- [ ] Validate with CI; inspect VM full-suite and Race results.
+- Status: test-only correction committed; CI pending.
