@@ -279,6 +279,8 @@ func (l *Lexer) scanName(start Position) (Token, error) {
 		l.advance() // second slash: immediately evaluated name
 		kind = ImmediatelyEvaluatedName
 	}
+	// PostScript names use regular bytes verbatim. In particular, '#xx'
+	// is not a PDF-style escape here; only the slash prefix is syntactic.
 	nameStart := l.off
 	for !l.eof() && !isDelimiterOrSpace(l.peek()) && !isBinaryTokenIntroducer(l.peek()) {
 		l.advance()
