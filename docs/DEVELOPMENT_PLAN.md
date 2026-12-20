@@ -7265,3 +7265,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 
 
 - [x] Follow-up trace: the nested Stopped observer's third pending entry is the original top-level integer continuation (42), not stale inner-scope work; corrected the observer's expected depth/order in `vm/vm_test.go`.
+
+
+### 2026-12-20 — Increment 1242: Parser preflight, slice snapshot, and cycle assertions
+- [x] Archive `docs/plans/2026-12-20-parser-preflight-diagnostic-fidelity-increment-1242.md`.
+- [x] Validate atom and homogeneous numeric-array payloads during token-stream preflight, before earlier valid tokens advance the parser cursor.
+- [x] Preserve the original offending token start position for invalid source spans, including negative offsets.
+- [x] Discover zero-length, positive-capacity `[]any`, `[]byte`, and BOS object-table backing pointers through full-capacity views.
+- [x] Fix overlapping-byte-view test writes to use full-capacity slices instead of indexing beyond slice length.
+- [x] Correct off-by-one cycle AST expectations for repeated self-reference and shared cyclic branches.
+- [ ] Recheck resolver mutation of nested overlapping payloads and BOS CRLF boundary spans.
+- [ ] Verify latest CI, Parser coverage profile, race, fuzz, and vet; target 100.0% Parser coverage.
