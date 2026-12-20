@@ -1981,3 +1981,11 @@
 - [x] Tests remain in parser/parser_test.go; no new test file and no production changes.
 - [x] CI #3810 passed all gates on source SHA 4ab7a35cd6fa3a0c4851bf0a8d777ad33b1c9255: gofmt, full tests, Lexer/Parser 100% coverage, Race, three Fuzz targets, Vet, diagnostics upload, cleanup.
 - Plan: docs/plans/2026-12-21-postscript-homogeneous-array-opaque-position-increment-1518.md.
+
+
+## Increment 1519 — ParseSource reserved binary-token errors across parser contexts — IMPLEMENTED, CI PENDING
+- [x] Extended the 147/148 and 150–159 rejection matrix across top-level, array, procedure, and dictionary-value contexts (48 cases).
+- [x] Asserted no partial Program, exact LexError message/type, and exact byte/line/column token-start position.
+- [x] Tests remain in parser/parser_test.go; no production code change and no new test file.
+- [ ] Full hosted CI on source SHA 3d572e009aade33716bee9ec87ab0cf061a810ed.
+- Plan: docs/plans/2026-12-21-postscript-parsesource-reserved-token-contexts-increment-1519.md.
