@@ -25,3 +25,12 @@ Pending CI: #50588836728 / job #156098016433 (queued)
 - Keep VM tests grouped in `vm/vm_test.go`.
 - Do not add redundant test files.
 - CI queued means unverified, not passed.
+
+
+## Progress update
+- [x] Extended existing `TestExecuteDeferredIntegrityFailureRollsBackDictionaryEntries` in `vm/vm_test.go`.
+- [x] The registered operator now deliberately sets `context.userDictionaryIdentity = nil` while replacing core stacks.
+- [x] The test asserts the exact original identity pointer is restored after deferred integrity failure.
+- [x] Test commit: `f223b15c32dd64466e9a4d96dd66c883be2d7a1e`.
+- [x] CI run #50589152149 detected; pending at last check. Previous queued run #50588836728 was cancelled by newer push.
+- [ ] Inspect runner output and validate focused/full test suites.
