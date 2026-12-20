@@ -6562,3 +6562,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Fixed the staged extended-header case: actual CRLF pairs spanning the normal/extended header reads are counted once; isolated CR-valued size bytes remain data.
 - [x] Source commit `eeea23f`.
 - [ ] CI #3408 run `50567842601` queued; validation pending.
+
+
+## Increment 1268 — CI #3407 deeper audit
+- [x] Reviewed full diagnostics artifact 17341802790: same failures in standard and Race logs, no explicit data-race warnings.
+- [x] Queued grouped Object test corrections: permission lattice, numeric key alias fixtures, CopyFrom graph expectation, cycle capacity, absent-key fixtures, ReadOnly executable snapshots.
+- [ ] BOS error precedence and extended-header boundary fixture require specification-aligned review before edits.
+- [ ] Parser shared-cycle expansion/procedure order and VM control scopes/round/budget/dictionary key handling remain open.
+- [ ] CI #3408 is queued; defer source pushes until it completes.
