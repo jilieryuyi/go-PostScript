@@ -59,3 +59,11 @@ PLANNED — archived before implementation.
 - [x] Inspected the exact file tail and reproduced gofmt locally: the appended top-level test had two redundant blank lines before its declaration.
 - [x] Removed the redundant blank lines in source commit ed768b0e9b9de03a006d49dfc751d4c0a35a5a72. The native-endian fixture is also now a simple prebuilt byte slice.
 - [ ] Replacement CI must pass gofmt and the full test suite plus all other gates.
+
+
+### CI #3814 progress
+- [x] CI #3814 checks out corrected source SHA ed768b0e9b9de03a006d49dfc751d4c0a35a5a72.
+- [x] gofmt passed.
+- [x] Full `go test ./...` passed.
+- [ ] Lexer/Parser coverage enforcement, Race, three Fuzz targets, Vet, and diagnostics are running/pending.
+- Status remains IMPLEMENTED — ACCEPTANCE PENDING.
