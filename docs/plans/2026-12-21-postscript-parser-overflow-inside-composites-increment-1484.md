@@ -26,13 +26,18 @@ Verify that numeric exponent overflow inside arrays, procedures, dictionaries, a
 - No production changes or new test files.
 
 ## Validation
-- [ ] gofmt and go test ./...
-- [ ] Lexer and Parser statement coverage gates remain 100%.
-- [ ] Race Detector, all configured Fuzz targets, and go vet pass.
-- [ ] Inspect hosted CI for exact source SHA.
-- [ ] Mark complete only after all workflow steps succeed.
+- [x] gofmt and go test ./...
+- [x] Lexer and Parser statement coverage gates remain 100%.
+- [x] Race Detector, all configured Fuzz targets, and go vet pass.
+- [x] Inspect hosted CI for exact source SHA.
+- [x] Mark complete only after all workflow steps succeed.
 
 ## Constraints
 - Work directly on main.
 - Preserve lexical diagnostic identity and parser no-partial-program behavior.
 - Keep same-module tests consolidated.
+
+
+## Completion
+- CI #3727 (run `50658404325`) passed every workflow step on source SHA `60ac637c14f41b56029738e602470615b9bbd3aa`: gofmt, full tests, both 100% coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
+- Increment 1484 is complete; tests remain in `parser/parser_test.go`, with no new test file or production change.
