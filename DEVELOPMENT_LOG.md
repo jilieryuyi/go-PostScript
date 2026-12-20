@@ -218,3 +218,13 @@
 - 在既有 `lexer/lexer_test.go` 增加两种头宽的溢出回归用例，没有新增测试文件。
 - CI #3562（run `50600884656`）对源码 SHA `8f25d3cb33057804f2cb1e70fbf0b08ea5e7f4dc` 仍为 pending，尚未执行测试步骤。
 - Plan: `docs/plans/2026-12-20-lexer-bos-decoder-header-count-consistency-increment-1391.md`。
+
+
+## 2026-12-20 — Increment 1392: BOS object-record and character-data boundary audit
+- 审查 `lexer/binary.go` 中最早非空 String/Name 偏移、八字节对象记录区边界和记录数量推导。
+- 核对 String/Name 使用字节偏移且允许非对齐；范围判断通过 `binaryPayloadRangeFits` 扩宽后计算，避免窄整数加法溢出。
+- 核对 Array 引用的八字节对齐、记录索引范围、字符数据区交叠检测，以及空 Array/String/Name 的不同语义。
+- 对照 `lexer/lexer_test.go` 已有混合记录/字符数据、非单调偏移、非对齐偏移、部分记录边界、越界引用、重叠区域和数组图 fuzz 测试；未发现明确缺口，不重复增加测试，也不新增测试文件。
+- 当前 GitHub CI #3564（run `50600884656`）仍 pending，唯一 test job queued 且无执行步骤。当前容器无法解析 github.com，未能本地 clone；因此不声称测试、Race、Fuzz、Vet、gofmt 或覆盖率通过。
+- 按计划继续静态审计，不因 CI 排队停止开发；避免不必要源码推送取消现有验证任务。
+- Plan: `docs/plans/2026-12-20-bos-object-record-character-data-boundary-audit-increment-1392.md`。
