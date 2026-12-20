@@ -2611,3 +2611,9 @@
 - CI #50590992192 normal/Race logs show the Z-rooted depth issue is gone; remaining failure is the W-rooted graph shape.
 - Starting at W makes W active, so X.Z -> W must close immediately. Existing `assertFromW` incorrectly calls `assertFullX`, which expands W again.
 - Plan is to make the W-rooted assertion path-aware without changing production behavior.
+
+
+### Increment 1366 progress
+- Corrected the W-rooted dual-cycle regression: because W is active, X.Z materializes an empty cycle closure at W rather than expanding another W->X path. The X.Y->X closure and scalar sibling are also asserted explicitly.
+- Commit: `3f835d465b4d2554d025c510df02049d4f6c154b`.
+- New CI #50591252299 queued.
