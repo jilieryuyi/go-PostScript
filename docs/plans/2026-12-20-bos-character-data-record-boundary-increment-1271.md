@@ -12,11 +12,11 @@ Branch: `main`
 
 ## Tasks
 - [x] Archive plan before source changes.
-- [ ] Superseded: the earlier attempt to accept unaligned character-data offsets (`d305fe0`, `4df5124`) conflicts with the established 8-byte alignment contract and is being replaced; do not treat it as correct.
-- [ ] Restore the established 8-byte record-boundary validation and preserve deterministic out-of-range diagnostics.
-- [ ] Classify array references that enter/cross character-data separately from references outside the entire sequence, while retaining compatibility in diagnostic wording.
+- [x] Superseded the earlier unaligned-offset experiment (`d305fe0`, `4df5124`); restored strict 8-byte record alignment in `6611f9a`.
+- [x] Restored the established 8-byte record-boundary validation and deterministic unaligned/out-of-range diagnostics (`6611f9a`).
+- [x] Classified array references entering/crossing character-data separately from out-of-sequence references; overlap diagnostic retains the legacy array-reference wording (`0e36511`).
 - [ ] Keep BOS regressions in existing `lexer/lexer_test.go`; do not create a new test file.
-- [ ] CI #3416 was cancelled by the follow-up push; CI #3417 (run `50570141382`) is still queued for the superseded implementation. A corrective source commit will replace it and start a fresh CI run. No validation pass is claimed.
+- [ ] CI #3416–#3418 were cancelled by corrective pushes. CI #3419 (run `50570377720`, commit `0e36511`) is queued for the corrected implementation. No validation pass is claimed.
 - [ ] Update plan/status/archive with completion state and CI evidence.
 
 ## Validation
