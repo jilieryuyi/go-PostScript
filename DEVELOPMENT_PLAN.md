@@ -418,3 +418,11 @@
 - [x] Added table-driven recovery tests for unexpected right parenthesis and isolated greater-than, asserting error prefixes, following integer spans, and EOF positions.
 - [ ] Formatting and runtime tests remain pending; no local Go execution is claimed.
 - Source commit: `55eb4fd959db547674c19c513e5082a56f54d2fb`; plan: `docs/plans/2026-12-20-delimiter-error-recovery-increment-1423.md`.
+
+
+## Increment 1424 — Binary-token error recovery boundaries
+- [x] Rechecked CI #3602: formatting check failed, tests were skipped, 100% lexer/parser coverage enforcement failed, and Race step failed; grammar fuzzing was still running at the latest inspection. Failure details need follow-up from the completed run.
+- [x] Audited `scanBinary` and identified missing incremental recovery assertions after malformed binary token headers/values.
+- [x] Added grouped recovery cases for invalid binary boolean, fixed-point representation, and homogeneous-array representation; asserted error position/message, following Name span, and stable EOF.
+- [ ] Formatting/runtime validation and CI failure triage remain pending; no pass is claimed.
+- Source commit: `8b5128691029f04d997b72368efb2e6c9ba309ae`; plan: `docs/plans/2026-12-20-binary-token-error-recovery-increment-1424.md`.
