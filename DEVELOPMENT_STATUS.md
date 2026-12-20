@@ -426,3 +426,12 @@
 - [x] No new test file; all Lexer tests remain grouped in `lexer/lexer_test.go`.
 - [ ] Replacement CI #3604 (run 50610455201) has started on the hosted runner; formatting, tests, coverage, Race, Fuzz and Vet results are not yet available. Previous CI #3602 had a duplicate declaration compile error and a gofmt diff; Lexer coverage 0.0% was caused by package build failure, while Parser coverage was 100.0%. No passing result is claimed.
 - Source commit: `98ac8df39ae17f775488863444d02b264c7dcb99`.
+
+
+## Increment 1426 — Form Feed recovery column correction
+- [x] Plan archived on `main`.
+- [x] CI #3604 confirmed the sole baseline/Race failure: `TestLexErrorRecoveryAcrossCommentsAndMixedLineEndings/comment-lf-form-feed` expected columns 6..8, while actual positions were 5..7.
+- [x] Traced positions: LF starts line 2 at column 1; Form Feed advances one column as whitespace but does not advance the line; malformed `<4G` consumes three columns. The lexer behavior is correct.
+- [x] Corrected only the expected start/end columns in the existing `lexer/lexer_test.go`; no production changes and no new test file.
+- [ ] Replacement CI validation pending. CI #3604 had gofmt pass, Lexer/Parser 100.0% coverage and coverage gate pass, all Fuzz targets pass, and Vet pass; ordinary tests and Race failed on this same assertion.
+- Source commit: `615f51702bb4a876f8722ddc2bb06a9b69fafa38`; plan: `docs/plans/2026-12-20-form-feed-recovery-column-correction-increment-1426.md`.
