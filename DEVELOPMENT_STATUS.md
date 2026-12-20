@@ -2362,3 +2362,9 @@
 - [x] Race log contained zero data-race warnings; the Race step failed because the Parser test assertions failed under race instrumentation.
 - [x] Corrected EOF/trailing-data design and removed redundant top-level blank lines in source commit b913c798de52b3b4e0218e749ef2d64f7616ed72.
 - [ ] Replacement full CI pending; acceptance remains open.
+
+
+### Increment 1521 — CI #3816 progress
+- [ ] One remaining gofmt alignment issue in malformedCase struct; standard test step skipped.
+- [x] Race detector passed (corrected Parser matrix passes under race instrumentation).
+- [x] Lexer Fuzz passed; remaining Fuzz/Vet/diagnostics pending.
