@@ -1697,7 +1697,7 @@
 - [x] Audited existing Type 1 record coverage; signed integer materialization through public ParseSource is not asserted as a complete boundary/context matrix.
 - [ ] Add signed int32 boundary cases for big-/little-endian BOS in top-level, array, procedure, and dictionary-value contexts.
 - [ ] Assert Integer kind, int64 sign extension, literal attribute, child order, and exact byte spans.
-- [ ] Keep tests in `parser/parser_test.go`; no new test file.
+- [x] Kept tests in `parser/parser_test.go`; no new test file.
 - [ ] Complete all hosted CI gates on the final source SHA.
 - Plan: `docs/plans/2026-12-21-postscript-bos-signed-integer-parse-source-increment-1499.md`.
 
@@ -1827,8 +1827,10 @@
 ## Increment 1505 — BOS IEEE-754 real ParseSource composite-context matrix — PLANNED
 - [x] Archived the incremental plan before implementation.
 - [x] Confirmed existing ParseSource coverage exercises nonzero fixed-point scales 1–31; scale-zero IEEE-754 coverage needs a separate public API context matrix.
-- [ ] Add representative binary32 values across BOS token types 128–131 and top-level/array/procedure/dictionary-value contexts.
-- [ ] Assert exact decoded values/bits where deterministic, signed-zero preservation, NaN classification, AST metadata, ordering, and source spans.
+- [x] Added representative binary32 values across BOS token types 128–131 and top-level/array/procedure/dictionary-value contexts.
+- [x] Asserted exact decoded values/bits where deterministic, signed-zero preservation, NaN classification, AST metadata, ordering, and source spans.
 - [ ] Keep tests in `parser/parser_test.go`; no new test file.
 - [ ] Complete all hosted CI gates on the final source SHA.
 - Plan: `docs/plans/2026-12-21-postscript-bos-ieee754-real-parse-source-context-increment-1505.md`.
+
+- [x] Source commit: `e7e49fc7bf5e35e072b0764a6a274af963a318fb`; hosted CI validation pending.
