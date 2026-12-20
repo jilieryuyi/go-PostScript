@@ -1354,3 +1354,9 @@
 - Added `TestParseSourcePreservesRawNonUTF8NameBytesAcrossNestedComposites` in parser/parser_test.go.
 - Verified raw high-bit bytes in executable, literal, immediately-evaluated, procedure, and dictionary key/value name positions; asserted exact Token.Text/Value bytes and byte-oriented source spans across CRLF.
 - Added a raw-byte seed to FuzzParseSourcePublicAPIParity. No production changes or new test files. Hosted CI validation pending.
+
+
+## 2026-12-21 — Increment 1473 CI-driven fixture correction
+- CI #3703 found an extra blank line and a bad test fixture: 0x80 is reserved as a binary token introducer, so the public parser correctly rejected it as an incomplete binary object sequence. This was a fixture error, not a parser defect.
+- Corrected the fixture to use 0xE9 and 0xA0 for the raw dictionary key and removed the extra blank line. Fix commit `a87a4145b3cd771fd68940f39b8f31fba75b47a5`.
+- Full CI validation on the corrected source is pending.
