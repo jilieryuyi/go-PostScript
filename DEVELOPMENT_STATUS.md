@@ -1620,7 +1620,10 @@
 - [x] Removed the extra blank line in `parser/parser_test.go` (format-only commit `3f286522614a82c21800a816eb1ed9fa25e5c60d`).
 - [ ] Replacement CI #3745 (run `50663403721`) must pass all steps before Increment 1493 is complete.
 
-### Increment 1493 test compile correction
-- [x] CI #3745 passed gofmt but failed Go test compilation and vet: the new failure diagnostic used `%s` for `NodeKind`.
-- [x] Corrected the format verb to `%v` in commit `8aa1982d508ec30a7bf244f4372609ddf29540a8`; Parser coverage/Race/Fuzz failures in #3745 were downstream of this compile error.
-- [ ] Replacement CI #3746 (run `50663632719`) pending; full validation remains open.
+## Increment 1493 — ParseSource escaped-byte integration matrix — COMPLETED
+- [x] Added 768 public ParseSource integration cases: every byte following a backslash in array, procedure, and dictionary value contexts.
+- [x] Verified decoded byte values, raw source spelling, String/non-executable attributes, AST placement, and exact source spans.
+- [x] Tests consolidated in parser/parser_test.go; no production changes and no new test files.
+- [x] Fixed initial gofmt issue and Go printf format mismatch; both CI failures were diagnosed from workflow logs and corrected.
+- [x] CI #3746 (run `50663632719`) passed all workflow steps on final source SHA `8aa1982d508ec30a7bf244f4372609ddf29540a8`, including all tests, both 100% coverage gates, Race, three Fuzz targets, and Vet.
+- Plan: `docs/plans/2026-12-21-postscript-parse-source-escaped-byte-matrix-increment-1493.md`.
