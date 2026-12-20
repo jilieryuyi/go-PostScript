@@ -23274,7 +23274,7 @@ func TestStoppedBudgetExhaustionBeforeStopDoesNotEmitResult(t *testing.T) {
 }
 
 func TestMixedRepeatStoppedLoopBudgetExhaustionClearsAllScopes(t *testing.T) {
-	context, err := NewExecutionContext(8, 4, 13)
+	context, err := NewExecutionContext(8, 4, 10)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -23314,11 +23314,11 @@ func TestMixedRepeatStoppedLoopBudgetExhaustionClearsAllScopes(t *testing.T) {
 		t.Fatalf("mixed Repeat/Stopped/Loop execution error = %v, want ErrExecutionLimit", err)
 	}
 
-	// Thirteen steps complete outer Repeat setup, enter Stopped and Loop,
-	// and execute exactly one integer-add body. The next Loop continuation
-	// marker cannot run, so neither the Stopped result nor outer Repeat resumes.
-	if got := context.Steps(); got != 13 {
-		t.Fatalf("steps after mixed-scope exhaustion = %d, want 13", got)
+	// Ten steps complete Repeat/Stopped/Loop setup and one integer-add body.
+	// The next iteration's integer literal cannot be dispatched, so the
+	// accumulator remains at exactly one completed iteration.
+	if got := context.Steps(); got != 10 {
+		t.Fatalf("steps after mixed-scope exhaustion = %d, want 10", got)
 	}
 	if got := context.RemainingBudget(); got != 0 {
 		t.Fatalf("remaining budget = %d, want 0", got)
