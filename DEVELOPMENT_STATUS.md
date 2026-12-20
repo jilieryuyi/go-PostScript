@@ -1971,3 +1971,6 @@
 
 - [x] CI #3788 gofmt found an extra blank line before the appended test; corrected in `9aab8e24ce3f04c802aa4a8d081ca53f9c59a64b`.
 - [ ] Replacement CI pending on corrected source SHA `9aab8e24ce3f04c802aa4a8d081ca53f9c59a64b`.
+
+- [x] CI #3788 showed the assertion was inspecting the outer BOS wrapper; changed the test to inspect its first decoded object child in `f2b31dd092145158093c41d9b2ab820124ec7989`.
+- [ ] Replacement CI pending on corrected source SHA `f2b31dd092145158093c41d9b2ab820124ec7989`.
