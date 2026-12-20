@@ -10854,9 +10854,10 @@ func TestLexBinaryTokenTruncationAndStreamContinuity(t *testing.T) {
 	t.Run("unsupported and unassigned introducers are explicit errors", func(t *testing.T) {
 		for typ := byte(147); typ <= 159; typ++ {
 			t.Run(fmt.Sprintf("type-%d", typ), func(t *testing.T) {
-				source := []byte{typ}
+				source := []byte{typ, '4', '2'}
 				_, allErr := New(source).All()
-				_, nextErr := New(source).Next()
+				lexer := New(source)
+				_, nextErr := lexer.Next()
 				if allErr == nil || nextErr == nil {
 					t.Fatalf("type %d: All() error = %v, Next() error = %v; want errors", typ, allErr, nextErr)
 				}
@@ -10875,7 +10876,7 @@ func TestLexBinaryTokenTruncationAndStreamContinuity(t *testing.T) {
 					}
 				case 149:
 					// Type 149 is the supported homogeneous-number-array token.
-					// A one-byte input is a truncated header, not an unassigned type.
+					// The following two bytes leave its three-byte header truncated.
 					if !strings.Contains(allLexErr.Message, "truncated") {
 						t.Fatalf("type %d: message = %q, want truncated-header marker", typ, allLexErr.Message)
 					}
@@ -10883,6 +10884,19 @@ func TestLexBinaryTokenTruncationAndStreamContinuity(t *testing.T) {
 					if !strings.Contains(allLexErr.Message, "unassigned") {
 						t.Fatalf("type %d: message = %q, want unassigned marker", typ, allLexErr.Message)
 					}
+				}
+
+				recovery, recoveryErr := lexer.Next()
+				if recoveryErr != nil {
+					t.Fatalf("type %d: Next() after error: %v", typ, recoveryErr)
+				}
+				if recovery.Kind != Integer || recovery.Value != int64(42) ||
+					recovery.Start.Offset != 1 || recovery.End.Offset != 3 {
+					t.Fatalf("type %d: recovery token = %#v, want integer 42 at offsets 1..3", typ, recovery)
+				}
+				eof, eofErr := lexer.Next()
+				if eofErr != nil || eof.Kind != EOF || eof.Start.Offset != len(source) {
+					t.Errorf("type %d: EOF = %#v, error = %v; want EOF at %d", typ, eof, eofErr, len(source))
 				}
 			})
 		}
