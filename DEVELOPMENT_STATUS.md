@@ -308,3 +308,13 @@
 - Plan: `docs/plans/2026-12-20-postscript-name-hash-semantics-fix-increment-1404.md`。
 
 - CI 跟进补充：run 50602921882 的 cancelled job 156141708104 已请求重跑，目前 run 回到 queued。该 run 的 SHA `2ea47bafccec79b4423eef27e87cdbf0b51ecd74` 包含本增量全部功能性源码和测试修改；main 后续的 `1ade61c2d5ef070171b90fd2be8d6eee1cabfa16` 只增加了说明性注释。仍未有测试通过结论。
+
+
+## Increment 1405 — PostScript whitespace, comment and delimiter audit
+- 已审计六类 PostScript 空白（NUL、HT、LF、FF、CR、SPACE），以及 VT、DEL、A0 等非空白边界字节。
+- 已核对注释在 CR、LF、CRLF、FF 和 EOF 的结束行为；已有测试覆盖相关 token 分隔与位置。
+- 已核对 CR/LF/CRLF 的行列、字节偏移，以及字符串、UTF-8、高位字节和不透明二进制 payload 的位置处理。
+- 已核对十个 ASCII 定界符的 scanner dispatch 与名称终止逻辑。发现一项集中式测试缺口：缺少一个统一表驱动用例，逐一证明十个定界符都会终止 Literal Name；暂未发现生产代码缺陷。
+- 下一增量 1406 在现有 `lexer/lexer_test.go` 中补齐该矩阵，不新增测试文件。
+- CI run 50602921882 目标 SHA `2ea47baf`，当前 pending，job 156141987828 queued，尚无执行步骤；没有宣称通过。
+- Plan: `docs/plans/2026-12-20-postscript-whitespace-delimiter-audit-increment-1405.md`。
