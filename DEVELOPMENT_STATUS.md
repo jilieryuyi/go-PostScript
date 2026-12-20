@@ -6879,3 +6879,12 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Local gofmt/tests/race/vet/fuzz/coverage not run; no pass is claimed.
 - [ ] CI #3453 remained queued at inspection; final commit CI validation pending.
 - Plan archive: docs/plans/2026-12-20-parser-token-traversal-nil-guard-increment-1297.md.
+
+
+## Increment 1298 — Consolidate Parser nil-receiver regressions
+- [x] Added parseTokens to the existing table-driven TestParserInternalEntryPointsRejectNilReceiver suite.
+- [x] Removed the standalone duplicate test to keep related internal Parser checks together.
+- [x] Confirmed current() and endPosition() already have nil-boundary coverage.
+- [ ] Local gofmt/tests/race/vet/fuzz/coverage not run; no pass is claimed.
+- [ ] CI #3455 remained queued at inspection; final commit CI validation pending.
+- Plan archive: docs/plans/2026-12-20-parser-nil-receiver-test-consolidation-increment-1298.md.
