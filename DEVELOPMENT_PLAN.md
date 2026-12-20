@@ -1222,3 +1222,9 @@
 - [x] Added raw-byte input to FuzzParseSourcePublicAPIParity.
 - [x] Kept tests consolidated in parser/parser_test.go; no production code changes or new test files.
 - [ ] Run formatting, full tests, coverage, Race, all Fuzz targets, Vet, and hosted CI.
+
+
+### Increment 1473 CI-driven fixture correction
+- [x] Removed the extra blank line reported by gofmt.
+- [x] Replaced byte 0x80 in the raw-name fixture: it is a binary-token introducer, not ordinary name data. The corrected raw key uses 0xE9 and 0xA0.
+- [ ] Validate the corrected source with full hosted CI.
