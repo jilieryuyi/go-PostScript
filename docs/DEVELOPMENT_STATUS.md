@@ -8902,3 +8902,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Audited `Next`, word/name scanners, parenthesized strings, comment skipping, and current mixed-encoding fixtures.
 - Existing tests cover representative binary introducers in strings/comments and exhaustive byte classifiers, but not all 32 introducer values as inert data in both contexts.
 - Planned the missing matrix in the existing `lexer/lexer_test.go`; source changes are intentionally deferred while CI #3529 is queued.
+
+
+## Increment 1377 — Syntax matrix status correction
+- Corrected outdated statements implying Lexer/Parser coverage had never been measured and tests had never run.
+- Current evidence: #3528 coverage gates 100.0%; fuzz/vet passed; ordinary/Race failed on one incorrect test expectation, corrected in `a58e0b3`; #3529 remains queued.
+- Language-level syntax conformance remains incomplete.
