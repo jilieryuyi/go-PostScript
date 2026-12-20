@@ -873,3 +873,7 @@
 ### Increment 1453 replacement CI progress
 - [x] CI #3652 (`50639603669`) started for source SHA `6e93bd12f76b97c6d1195b7a54175b2a8dd8ed28`; gofmt passed.
 - [ ] Full tests and remaining CI gates are in progress; increment remains open.
+
+- [x] CI #3652 gofmt and `go test ./...` passed.
+- [x] Lexer/Parser 100.0% statement coverage reports and both gates passed.
+- [ ] Race and remaining Fuzz/Vet/cleanup stages are not yet complete; increment remains open.
