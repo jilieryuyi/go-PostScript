@@ -1843,3 +1843,11 @@
 - The first BOS header change fixed normal-header payload-boundary CRLF accounting but revealed that a genuine CRLF pair can straddle the staged 3-byte and 4-byte extended-header reads.
 - Updated header scanning to count only actual CRLF pairs, carry the pending pair across staged reads, and treat isolated CR/LF-valued header fields as binary data.
 - Commit: `eeea23f`. CI #3408 run `50567842601` queued.
+
+
+### 2026-12-20 — Full CI #3407 failure-log audit
+- Inspected complete standard and Race test logs from artifact 17341802790. Both report the same failing test set and no explicit race-detector warnings.
+- Prepared a single Object test batch for confirmed test-fixture/expectation errors (access lattice, numeric aliases, CopyFrom cycle semantics, dictionary capacity, absent-key fixture, ReadOnly executable snapshots).
+- Separated BOS diagnostic-precedence questions from test corrections pending a spec-aligned decoder validation review.
+- Prioritized Parser shared-cycle expansion and VM control-scope, rounding, budget, and dictionary-key normalization investigations.
+- CI #3408 remains queued; no source commit was made to avoid cancelling its validation.
