@@ -1115,4 +1115,6 @@
 - Added table-driven public ParseSource coverage for escaped LF, escaped CR, and escaped CRLF continuations inside literal strings.
 - Verified continuation removal in decoded values, preservation of original source spelling and byte slices, exact byte/line/column positions, and following `/after 9` operands.
 - Added escaped LF and CR cases to the existing Parser source Fuzz corpus. All tests remain in `parser/parser_test.go`; no production changes or new test files.
-- Source commit: `ef20bb6ad5b80807d832518e217f6493afd76ed9`. Hosted CI pending.
+- Source commit: `a7091997c0c70eb27b6e9a0a37c5df11c8ec8ec2`. Hosted CI pending.
+
+- Formatting follow-up: CI #3670 identified gofmt alignment in the new table struct; corrected field alignment and retriggered CI for final candidate SHA `a7091997c0c70eb27b6e9a0a37c5df11c8ec8ec2`.
