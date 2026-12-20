@@ -360,3 +360,8 @@ The next audit will trace normal/extended headers, BOS token type number formats
 ## ASCII/Binary mixed-stream lexical audit (Increment 1378)
 
 PLRM Third Edition §3.2 and §3.14.1–§3.14.2 audit evidence is mapped to the existing consolidated tests: mixed ASCII/binary tokens, introducers inside comments and parenthesized strings, word/literal/immediately-evaluated name termination, escaped names, exhaustive high-byte name behavior, reserved introducers, proper-prefix truncation and stream continuity. No new conformance defect was established. No Go source or test file was changed. Local execution was unavailable because the container could not resolve github.com; hosted CI #3539 remains queued. See `docs/plans/2026-12-20-ascii-binary-mixed-stream-audit-increment-1378.md`.
+
+
+## Homogeneous Number Array (Token 149) — Increment 1379
+
+PLRM Third Edition §3.14 specifies that a homogeneous number array token produces a **literal array object**. Parser AST materialization already leaves `Node.Executable` false for `lexer.HomogeneousNumberArray`. The existing source-to-AST regression `TestParseBinaryBooleanAndHomogeneousArray` now explicitly asserts this attribute. Test remains grouped in `parser/parser_test.go`; no new test file or production-code change. CI #3540 for source SHA `858443f` is queued; see `docs/plans/2026-12-20-homogeneous-number-array-literal-attribute-increment-1379.md`.
