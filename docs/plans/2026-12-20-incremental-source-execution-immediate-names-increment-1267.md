@@ -65,3 +65,11 @@ Introduce an opt-in incremental source execution path that makes ASCII `//name` 
 - [x] Formatting repair commits: `27728173176daa19b190c5811e22a5dff7d87b51`, `642aff0cdb11f635a8f6570e242935df46ec0693`, `f28b6721d5f4cdd0986a559992c57ae2050fe940`.
 - [x] New Go CI #3399 (run `50565821426`) is running against the formatting repair commit; runner setup/checkout succeeded and Go setup was in progress at last check.
 - [x] CI #3396 final details: coverage enforcement succeeded; Lexer, Parser-source, and arbitrary-token fuzzing succeeded; go vet succeeded; the full test step was skipped after gofmt failure; race step failed with many test assertion failures and zero `WARNING: DATA RACE` reports in its log. The race failures are not yet diagnosed.
+
+
+## CI #3399 interim checkpoint
+- Run `50565821426` on source commit `f28b6721d5f4cdd0986a559992c57ae2050fe940`.
+- Go formatting now passes.
+- Main `go test ./...` completed with failure; the job diagnostic artifact is not yet available at this checkpoint, so failing package/test details remain unknown.
+- Lexer and Parser coverage collection and 100% coverage enforcement completed successfully.
+- Race detector is still running; fuzz and vet steps are pending.
