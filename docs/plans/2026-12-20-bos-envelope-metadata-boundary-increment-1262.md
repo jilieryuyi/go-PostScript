@@ -2,7 +2,7 @@
 
 Date: 2026-12-20
 Branch: `main`
-Status: plan archived; implementation pending.
+Status: test implementation committed; CI validation pending.
 
 ## Objective
 Extend direct unit coverage for `validateBinarySequenceMetadata` at the upper token-type boundary and the extended-header-size threshold.
@@ -25,10 +25,10 @@ Extend direct unit coverage for `validateBinarySequenceMetadata` at the upper to
 
 ## Checklist
 - [x] Archive plan before implementation.
-- [ ] Add direct boundary tests to existing Parser test file.
-- [ ] Verify exact diagnostics for token type and 8-byte header lower bound.
-- [ ] Update plan, status, and logs.
+- [x] Added `TestValidateBinarySequenceMetadataExtendedHeaderBoundaries` to existing `parser/parser_test.go`.
+- [x] Verified token type 132 rejection and 8-byte header boundaries for empty and one-record payloads.
+- [x] Updated plan, status, and development logs.
 - [ ] Inspect CI and repair actionable failures.
 
 ## Completion
-Pending.
+Test implementation committed in `f302b9712d9eef11cc63e65024674db38563b045`. CI validation pending.
