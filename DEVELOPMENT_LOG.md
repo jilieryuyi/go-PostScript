@@ -777,3 +777,12 @@
 - CI #3634 (run `50617388994`, final source SHA `222052668fcc800c28b9ccfcbf30aea32518655b`) passed gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
 - Closed Increment 1442; detailed plan: `docs/plans/2026-12-20-interleaved-bos-ieee754-composites-increment-1442.md`.
 - Confirmed mixed BOS byte-order envelopes retain source order and exact spans inside one composite array, followed by the ASCII sibling.
+
+
+
+## 2026-12-20 — Increment 1443 implementation
+- Archived `docs/plans/2026-12-20-ascii-bos-cross-nested-composites-increment-1443.md` before source changes.
+- Added `TestParseSourceASCIIBOSCrossNestedCompositesPreserveOrder` to `parser/parser_test.go`.
+- The test exercises an ASCII outer array containing a procedure/dictionary/inner array and a BOS IEEE-754 real array; it checks AST nesting/order, exact BOS offsets, decoded 1.5, and following ASCII siblings at inner, procedure, and outer levels.
+- Source test commit: `06166a187774d1fe69d30f204e7d0a25cf029e37`; hosted CI pending.
+- No production changes or new test files.
