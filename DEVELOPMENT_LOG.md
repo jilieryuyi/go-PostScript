@@ -678,3 +678,12 @@
 - CI #3626 (run `50615411595`) completed successfully: gofmt, `go test ./...`, Lexer and Parser each at 100.0% statement coverage with coverage gate, Race, all three configured Fuzz targets, and Vet.
 - Four BOS variants (128–131) passed the dictionary key/value public-source integration test, including integer values, operand order, source offsets, and trailing ASCII token span.
 - Increment 1437 closed. No production changes and no new test files.
+
+
+
+## 2026-12-20 — Increment 1438: public-source IEEE-754 BOS real integration
+- Archived `docs/plans/2026-12-20-public-source-bos-ieee754-api-increment-1438.md` before changing tests.
+- Updated the existing finite and non-finite scale-zero BOS Type 2 IEEE-754 tests to call public `ParseSource(source)` rather than only `New(tokens).Parse()`.
+- Retained lexer-level token/payload checks, exact finite float bit patterns (including signed zero/subnormals/extrema), and non-finite SyntaxError message/source-position checks.
+- Source test commit: `645b20fe556edf6d8a103da875d7c75df7af89c7`; hosted CI pending.
+- No production code changes or new test files; parser tests remain consolidated in `parser/parser_test.go`.
