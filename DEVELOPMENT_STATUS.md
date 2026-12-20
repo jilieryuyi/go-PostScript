@@ -1647,7 +1647,7 @@
 - [x] CI #3751 (run `50664578821`) passed every step on source SHA `6ac674d8a996bd95ad00356b3c592202f2a53d83`: gofmt, full tests, both 100% coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
 - Plan: `docs/plans/2026-12-21-postscript-hex-ascii85-parse-source-increment-1495.md`.
 
-## Increment 1496 — Radix integer ParseSource composite-context matrix — IN PROGRESS
+## Increment 1496 — Radix integer ParseSource composite-context matrix — COMPLETED
 - [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-radix-parse-source-context-increment-1496.md`.
 - [x] Audit confirms Lexer already tests all legal radix digits; Parser standalone coverage exists, but complete composite-context integration is missing.
 - [x] Added 1,051 distinct radix spellings across bases 2–36, including all legal lowercase digits, uppercase A–Z variants, and one multi-digit value per base, through arrays, procedures, and dictionary values (3,153 operands).
