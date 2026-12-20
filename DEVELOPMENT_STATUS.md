@@ -244,3 +244,9 @@
 - Added a four-encoding regression matrix in existing `lexer/lexer_test.go` for a Name containing invalid UTF-8 bytes and a multibyte UTF-8 String immediately following it.
 - Assertions compare exact byte sequences and byte lengths, ensuring BOS payloads are not decoded or measured as Unicode code points.
 - CI run 50601485994 was cancelled by the source push; replacement run 50601722932 is queued. Runtime validation remains pending.
+
+
+## Increment 1397 — BOS semantic-error CRLF cursor recovery
+- Added a regression matrix covering four BOS encodings and both normal/extended headers. Each malformed BOS payload begins with CRLF and is followed by valid integer/name tokens.
+- The test asserts semantic failure leaves the cursor at the header boundary, CRLF advances exactly one line, and recovered token/EOF byte offsets and line-column positions are exact.
+- CI run 50601722932 was cancelled by this source push; replacement run 50601857331 is queued. Runtime validation remains pending.
