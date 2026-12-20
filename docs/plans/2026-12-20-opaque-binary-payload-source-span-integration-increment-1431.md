@@ -14,8 +14,8 @@ Strengthen public `ParseSource` integration coverage for byte-accurate token spa
 - [x] 1431.5 Added binary integer End-offset assertion against the following ASCII token start.
 - [x] 1431.6 Added a binary string case with delimiters, comment marker, slash, CRLF and high-bit bytes; asserts exact payload, end offset/line/column, and following ASCII token start position.
 - [x] CI #3614 completed gofmt, full tests, and retained 100% Lexer/Parser statement coverage.
-- [ ] Verify the remaining hosted CI steps in run `50612537867`: Parser source Fuzz and Lexer Fuzz passed; arbitrary-token-stream Fuzz is running; Vet is pending.
-- [ ] 1431.9 Update syntax matrix and development records with evidence; mark completed only after hosted CI succeeds.
+- [x] CI #3614 (run `50612537867`, source SHA `a99bff45fda2e8c4b20f9fe2ba196273b8a3249c`) completed successfully: gofmt, full tests, 100% Lexer/Parser statement coverage and gate, Race, all three Fuzz targets, and Vet.
+- [x] Updated syntax matrix and development plan/status/log with CI #3614 evidence; increment closed.
 
 ## Constraints
 - Directly on `main`.
