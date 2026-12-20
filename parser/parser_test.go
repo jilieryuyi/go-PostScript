@@ -44155,3 +44155,113 @@ func TestNewCopiesTokenRecordsBeforeCallerMutation(t *testing.T) {
 		t.Fatalf("caller replacement of later token leaked into Parser snapshot: %#v", p.tokens[1])
 	}
 }
+
+
+// TestParseSourceBOSDictionaryOperandsAcrossCRLFCommentsPreservesPairs
+// verifies that comments between binary key/value operands preserve their
+// dictionary pairing and source positions for every BOS byte-order variant.
+func TestParseSourceBOSDictionaryOperandsAcrossCRLFCommentsPreservesPairs(t *testing.T) {
+	formats := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "ieee-big-endian", tokenType: 128},
+		{name: "ieee-little-endian", tokenType: 129, little: true},
+		{name: "native-big-header", tokenType: 130},
+		{name: "native-little-header", tokenType: 131, little: true},
+	}
+
+	for _, format := range formats {
+		t.Run(format.name, func(t *testing.T) {
+			makeIntegerBOS := func(value uint32) []byte {
+				record := bosParserObject(1, 0, value, format.little)
+				return bosParserSource(format.tokenType, 1, record)
+			}
+
+			source := []byte("<<\r\n")
+			keyStart := len(source)
+			source = append(source, makeIntegerBOS(17)...)
+			keyEnd := len(source)
+			source = append(source, []byte(" % key operand\r\n ")...)
+
+			valueStart := len(source)
+			source = append(source, makeIntegerBOS(29)...)
+			valueEnd := len(source)
+			source = append(source, []byte(" % value operand\r\n ")...)
+
+			afterKeyStart := len(source)
+			source = append(source, "/after"...)
+			afterKeyEnd := len(source)
+			source = append(source, ' ')
+			afterValueStart := len(source)
+			source = append(source, "31"...)
+			afterValueEnd := len(source)
+			source = append(source, []byte("\r\n>>")...)
+
+			positionAt := func(offset int) lexer.Position {
+				position := lexer.Position{Offset: offset, Line: 1, Column: 1}
+				for i := 0; i < offset; i++ {
+					switch source[i] {
+					case '\r':
+						position.Line++
+						position.Column = 1
+						if i+1 < offset && source[i+1] == '\n' {
+							i++
+						}
+					case '\n':
+						position.Line++
+						position.Column = 1
+					default:
+						position.Column++
+					}
+				}
+				return position
+			}
+
+			program, err := ParseSource(source)
+			if err != nil {
+				t.Fatalf("ParseSource() error = %v", err)
+			}
+			if program == nil || len(program.Nodes) != 1 ||
+				program.Nodes[0].Kind != DictionaryNode || len(program.Nodes[0].Children) != 4 {
+				t.Fatalf("program = %#v, want one dictionary with two key/value pairs", program)
+			}
+
+			dictionary := program.Nodes[0]
+			for i, want := range []int64{17, 29} {
+				operand := dictionary.Children[i]
+				if operand.Kind != ArrayNode || len(operand.Children) != 1 ||
+					operand.Children[0].Kind != AtomNode ||
+					operand.Children[0].Token.Kind != lexer.Integer ||
+					operand.Children[0].Token.Value != want {
+					t.Fatalf("BOS dictionary operand %d = %#v, want one-element integer wrapper %d", i, operand, want)
+				}
+			}
+			for i, span := range [][2]int{{keyStart, keyEnd}, {valueStart, valueEnd}} {
+				operand := dictionary.Children[i]
+				wantStart, wantEnd := positionAt(span[0]), positionAt(span[1])
+				if operand.Token.Start != wantStart || operand.Token.End != wantEnd {
+					t.Errorf("BOS operand %d span = %+v..%+v, want %+v..%+v",
+						i, operand.Token.Start, operand.Token.End, wantStart, wantEnd)
+				}
+			}
+
+			afterKey, afterValue := dictionary.Children[2], dictionary.Children[3]
+			if afterKey.Kind != AtomNode || afterKey.Token.Kind != lexer.LiteralName ||
+				afterKey.Token.Value != "after" ||
+				afterKey.Token.Start != positionAt(afterKeyStart) ||
+				afterKey.Token.End != positionAt(afterKeyEnd) {
+				t.Errorf("trailing dictionary key = %#v, want /after at %+v..%+v",
+					afterKey, positionAt(afterKeyStart), positionAt(afterKeyEnd))
+			}
+			if afterValue.Kind != AtomNode || afterValue.Token.Kind != lexer.Integer ||
+				afterValue.Token.Value != int64(31) ||
+				afterValue.Token.Start != positionAt(afterValueStart) ||
+				afterValue.Token.End != positionAt(afterValueEnd) {
+				t.Errorf("trailing dictionary value = %#v, want 31 at %+v..%+v",
+					afterValue, positionAt(afterValueStart), positionAt(afterValueEnd))
+			}
+		})
+	}
+}
