@@ -1881,3 +1881,12 @@
 - Confirmed `executeOperator` currently returns configuration/integrity failure before its wrapped operator error, masking the callback's original error in combined-failure cases.
 - Confirmed `operatorWhere` forwards `*object.String` keys to dictionary lookup without converting to the key representation accepted by object.Dictionary.
 - Deferred all VM source changes until CI #3410 completes to avoid cancelling the run; control marker/budget failures still need evidence-based triage.
+
+
+## 2026-12-20 — Increment 1292: deep isolation for shared cyclic BOS roots
+- [x] Inspect the latest BOS graph regression and retain the existing consolidated Parser test file.
+- [x] Strengthen `TestParseSharedCyclicBOSRootsPreserveResolverTraversalOrder` to mutate every corresponding resolved-name leaf in the first root and assert that the second root's AST storage and values remain isolated.
+- [x] Keep the change in `parser/parser_test.go`; no new test file and no production-code change.
+- Validation: local gofmt/tests/race/vet/fuzz/coverage have not been executed; no pass is claimed.
+- CI: final commit confirmation pending; latest observed Go CI Run #3447 was cancelled before steps were exposed.
+- Plan archive: `docs/plans/2026-12-20-parser-bos-deep-root-isolation-increment-1292.md`.
