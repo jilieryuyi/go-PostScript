@@ -9681,6 +9681,25 @@ func TestParseSourceEndToEnd(t *testing.T) {
 			t.Errorf("lexical error message = %q, want %q", lexErr.Message, "truncated binary token 132: need 4 payload bytes")
 		}
 	})
+	t.Run("truncated BOS header after CRLF and valid root preserves lexical failure", func(t *testing.T) {
+		source := append([]byte("% header\r\n17\n"), byte(128), byte(1))
+		program, err := ParseSource(source)
+		if program != nil {
+			t.Fatalf("program = %#v, want nil when a BOS header is truncated", program)
+		}
+		lexErr, ok := err.(*lexer.LexError)
+		if !ok {
+			t.Fatalf("error = %T (%v), want *lexer.LexError", err, err)
+		}
+		wantPosition := lexer.Position{Offset: 13, Line: 3, Column: 1}
+		if lexErr.Position != wantPosition {
+			t.Errorf("lexical error position = %+v, want %+v", lexErr.Position, wantPosition)
+		}
+		if !strings.Contains(lexErr.Message, "binary object sequence:") ||
+			!strings.Contains(lexErr.Message, "truncated header") {
+			t.Errorf("lexical error message = %q, want BOS truncated-header diagnostic", lexErr.Message)
+		}
+	})
 	t.Run("lexical error is preserved", func(t *testing.T) {
 		program, err := ParseSource([]byte("(unterminated"))
 		if program != nil {
