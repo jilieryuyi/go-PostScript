@@ -44,3 +44,11 @@ PLANNED — archived before implementation.
 - [x] Lexer grammar Fuzz passed.
 - [ ] Full tests were skipped because gofmt failed; Parser source Fuzz is running, remaining Fuzz/Vet/diagnostics pending.
 - Status remains IMPLEMENTED — ACCEPTANCE PENDING.
+
+
+### CI #3812 remediation
+- [x] CI #3812 reached terminal FAILURE; gofmt was the only failing gate and the test step was skipped.
+- [x] All remaining executed gates passed: Lexer/Parser 100.0% coverage, Race, all three Fuzz targets, Vet, and diagnostics upload.
+- [x] Replaced the inline native-endian float32 fixture closure with a prebuilt byte slice in source commit 9265e9e81aa5cf99cc59f324920f5c8488375a87.
+- [ ] Replacement full CI must pass on the corrected source SHA before acceptance.
+- Status: FIX APPLIED — REPLACEMENT CI PENDING.
