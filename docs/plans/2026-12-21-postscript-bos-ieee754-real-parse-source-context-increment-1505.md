@@ -4,12 +4,12 @@
 Complete the public `ParseSource` integration coverage for BOS Type 2 real objects whose scale field is zero. Verify the IEEE-754 binary32 decoding path independently from the already-covered nonzero fixed-point scales, including sequence-endian and native-real token variants.
 
 ## Planned work
-- [ ] Inspect existing scale-zero Lexer and Parser tests and preserve their established binary32-to-float64 conversion semantics.
-- [ ] Add a consolidated table-driven ParseSource test to `parser/parser_test.go` for representative IEEE-754 binary32 bit patterns: positive/negative zero, positive/negative finite values, subnormal values, largest finite values, and positive/negative infinity; include NaN classification without assuming payload preservation beyond the documented conversion.
-- [ ] Cover BOS token types 128–131 and top-level, array, procedure, and dictionary-value contexts.
-- [ ] Encode payload bytes using sequence byte order for token types 128/129 and native byte order for native-real token types 130/131; keep BOS header and record fields correctly encoded.
-- [ ] Assert Real atom kind, literal/executable metadata, exact decoded float64 bits where conversion is deterministic (including signed zero), NaN classification, child ordering, and BOS source spans.
-- [ ] Keep all tests grouped in existing `parser/parser_test.go`; no new test file and no production change unless a reproducible defect is found.
+- [x] Inspected existing scale-zero Lexer and Parser tests and preserve their established binary32-to-float64 conversion semantics.
+- [x] Added a consolidated table-driven ParseSource test to `parser/parser_test.go` for representative IEEE-754 binary32 bit patterns: positive/negative zero, positive/negative finite values, subnormal values, largest finite values, and positive/negative infinity; include NaN classification without assuming payload preservation beyond the documented conversion.
+- [x] Covered BOS token types 128–131 and top-level, array, procedure, and dictionary-value contexts.
+- [x] Encoded payload bytes using sequence byte order for token types 128/129 and native byte order for native-real token types 130/131; keep BOS header and record fields correctly encoded.
+- [x] Asserted Real atom kind, literal/executable metadata, exact decoded float64 bits where conversion is deterministic (including signed zero), NaN classification, child ordering, and BOS source spans.
+- [x] Kept all tests grouped in existing `parser/parser_test.go`; no new test file and no production change unless a reproducible defect is found.
 - [ ] Run focused tests and full hosted CI: gofmt, `go test ./...`, Lexer/Parser 100% coverage gates, Race, all three Fuzz targets, and Vet.
 
 ## Acceptance criteria
@@ -23,3 +23,12 @@ All representative scale-zero IEEE-754 values decode consistently through `Parse
 ## Baseline
 - Increment 1504 source SHA: `fa0b91b099fa5d38d0f01a3e14bbd0950b37739b`.
 - CI #3772 (run `50669689907`) passed all workflow steps on that exact SHA.
+
+
+## Implementation update — hosted CI pending
+- [x] Added `TestParseSourceBOSIEEE754RealAtomsAcrossCompositeContexts` to the existing `parser/parser_test.go`.
+- [x] Covered positive/negative zero, finite values, smallest positive/negative subnormals, largest finite, positive/negative infinity, and NaN classification.
+- [x] Covered all BOS Type 2 token variants and four ParseSource contexts; sequence/native byte-order payload encoding is explicit.
+- [x] Verified exact float64 conversion bits for non-NaN values, including signed zero; NaN is checked by classification only.
+- [x] No production-code changes and no new test files.
+- [ ] Focused and full hosted CI pending on source commit `e7e49fc7bf5e35e072b0764a6a274af963a318fb`.
