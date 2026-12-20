@@ -29,6 +29,7 @@
 - [x] Correct the identified VM test fixtures/assertion order in existing `vm/vm_test.go`: repeat count/procedure ordering, operand pop order, budget boundaries, marker-removal assertions, and custom-registry lookup keys.
 - [ ] Finish reconciling all tests that conflict with documented systemdict-only permanent-base semantics; the clear-dictionary tests and backing-slot case have been updated, while repeated-reference and mixed-scope cases remain.
 - [ ] Update callback-mutation tests to assert the established integrity error and rollback behavior.
+- [ ] Confirm gofmt and vet now pass on run #3492; #3491 exposed field alignment and an invalid `ExecutionStack.At` test call, both corrected in `24678690`.
 - [ ] Run focused VM tests and full CI; inspect the next diagnostic artifact.
 - [ ] Address remaining VM failures based on exact evidence; do not weaken runtime integrity checks.
 - [ ] Keep all VM tests in `vm/vm_test.go`; no one-test-per-file fragmentation.
