@@ -34,3 +34,8 @@ Exercise the non-finite Type 2 BOS real rejection path inside nested PostScript 
 - [x] Covered four BOS variants × positive infinity, negative infinity, and quiet NaN.
 - [x] Asserted embedded BOS token offset/line/column and matching `*SyntaxError` diagnostic through `ParseSource(source)`.
 - Source test commit: `792f451b9910f76da730b8482588c4c6ec128362`; hosted CI validation pending.
+
+
+## CI formatting correction
+- CI #3630 (run `50616432761`, source SHA `792f451b9910f76da730b8482588c4c6ec128362`) flagged one extra blank line before the new test comment, matching the gofmt-only issue from Increment 1439.
+- Removed the extra blank line in commit `b015cb924c340045ec30e1fe9948cecbab2474a7`; replacement CI pending.
