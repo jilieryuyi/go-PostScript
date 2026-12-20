@@ -430,10 +430,18 @@ func (l *Lexer) decodeASCII85Token(start Position, src []byte) (Token, error) {
 	// ordinary five-character/four-byte ASCII85 tuple. Reserve that additional
 	// capacity so long runs of "z" cannot exhaust the destination buffer.
 	zeroTuples := bytes.Count(src, []byte{'z'})
-	if err := validateASCII85DecodedCapacity(start, len(src), zeroTuples); err != nil {
-		return Token{}, err
+	return l.decodeASCII85TokenWithCapacity(start, src, len(src), zeroTuples)
+}
+
+// decodeASCII85TokenWithCapacity keeps the overflow guard testable without
+// constructing an input slice near the platform's maximum addressable size.
+// encodedLen and zeroTuples describe src in production; tests may supply
+// synthetic bounds to exercise rejection before any allocation occurs.
+func (l *Lexer) decodeASCII85TokenWithCapacity(start Position, src []byte, encodedLen, zeroTuples int) (Token, error) {
+	capacity, ok := ascii85DecodedCapacity(encodedLen, zeroTuples)
+	if !ok {
+		return Token{}, &LexError{Position: start, Message: "invalid ASCII85 string: decoded payload exceeds implementation capacity"}
 	}
-	capacity, _ := ascii85DecodedCapacity(len(src), zeroTuples)
 	decoded := make([]byte, capacity)
 	n, _, err := ascii85.Decode(decoded, src, true)
 	if err != nil {
@@ -451,21 +459,13 @@ func ascii85DecodedCapacity(encodedLen, zeroTuples int) (int, bool) {
 	maxInt := int(^uint(0) >> 1)
 	// Divide before multiplying so the ordinary 4/5 expansion cannot overflow.
 	ordinary := encodedLen/5*4 + encodedLen%5*4/5
-	if ordinary > maxInt-8 {
-		return 0, false
-	}
+	// For encodedLen <= MaxInt, ordinary is at most floor(4*MaxInt/5),
+	// so subtracting the fixed eight-byte slack cannot underflow.
 	remaining := maxInt - ordinary - 8
 	if zeroTuples > remaining/4 {
 		return 0, false
 	}
 	return ordinary + zeroTuples*4 + 8, true
-}
-
-func validateASCII85DecodedCapacity(start Position, encodedLen, zeroTuples int) error {
-	if _, ok := ascii85DecodedCapacity(encodedLen, zeroTuples); !ok {
-		return &LexError{Position: start, Message: "invalid ASCII85 string: decoded payload exceeds implementation capacity"}
-	}
-	return nil
 }
 
 // validateASCII85 enforces PostScript ASCII85 alphabet, tuple placement,
