@@ -1694,3 +1694,10 @@
 - 测试继续集中在 parser/parser_test.go，不新增测试文件；先计划后实施。
 - Increment 1490 已由 CI #3739 在源 SHA `6352323e8f68df42e1119e54949c7f8521f8bec6` 完整验证成功。
 - 计划：`docs/plans/2026-12-21-postscript-literal-string-parse-source-integration-increment-1491.md`。
+
+## 2026-12-21 — Increment 1491 实现记录
+- 审查 parser/parser_test.go：既有 `TestParseAllAtomKinds` 已覆盖普通字符串解码和原始拼写，本增量不重复该基础用例。
+- 在既有 parser/parser_test.go 新增 `TestParseSourceLiteralStringsPreserveEscapeValuesAndCompositeSpans`，覆盖数组中的 LF 续行、过程中的 CR 续行、字典值中的 CRLF 续行，以及数组中的普通 CRLF 归一化。
+- 验证 AST 容器/顺序、String token kind、非 executable 属性、解码 Value、原始 Text、源切片和精确字节偏移/行列起止位置。
+- 无生产代码修改，无新增测试文件。源码提交：`3058848f70efb0956174c170c0dea017f0c8fed3`。
+- 完整 CI 尚待最终 SHA 验收；未将本增量标记完成。
