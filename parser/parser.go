@@ -1117,7 +1117,7 @@ func validateTokenStreamSourceOrder(tokens []lexer.Token) error {
 			return &SyntaxError{Position: tok.Start, Message: err.Error()}
 		}
 		if err := validateTokenSourceSpan(tok); err != nil {
-			return &SyntaxError{Position: normalizeDiagnosticPosition(tok.Start), Message: err.Error()}
+			return &SyntaxError{Position: tok.Start, Message: err.Error()}
 		}
 		if err := validatePositionCoordinates(tok.Start); err != nil {
 			return &SyntaxError{Position: tok.Start, Message: err.Error()}
@@ -1129,6 +1129,15 @@ func validateTokenStreamSourceOrder(tokens []lexer.Token) error {
 			return &SyntaxError{Position: tok.Start, Message: "EOF token must have zero-width span"}
 		}
 		if err := validateStructuralTokenPayload(tok); err != nil {
+			return &SyntaxError{Position: tok.Start, Message: err.Error()}
+		}
+		// Validate every self-contained token payload before parseTokens can
+		// consume an earlier valid token. This keeps malformed external token
+		// streams transactional while avoiding resolver callback side effects.
+		if err := validateAtomPayload(tok); err != nil {
+			return &SyntaxError{Position: tok.Start, Message: err.Error()}
+		}
+		if err := validateHomogeneousNumberArrayPayload(tok); err != nil {
 			return &SyntaxError{Position: tok.Start, Message: err.Error()}
 		}
 		positioned := tok.Start != (lexer.Position{}) || tok.End != (lexer.Position{})
@@ -1175,13 +1184,6 @@ func validateTokenStreamSourceOrder(tokens []lexer.Token) error {
 
 // normalizeDiagnosticPosition prevents malformed negative offsets from
 // leaking into public syntax-error locations. It does not modify token data.
-func normalizeDiagnosticPosition(position lexer.Position) lexer.Position {
-	if position.Offset < 0 {
-		position.Offset = 0
-	}
-	return position
-}
-
 // validatePositionCoordinates accepts either unspecified (0, 0) metadata or
 // complete one-based line/column coordinates.
 func validatePositionCoordinates(position lexer.Position) error {
