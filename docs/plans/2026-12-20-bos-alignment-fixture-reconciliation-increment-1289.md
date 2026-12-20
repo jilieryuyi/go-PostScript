@@ -26,15 +26,15 @@ The current test suite contains stale assumptions:
 
 ## Tasks
 - [x] Archive this plan before edits.
-- [ ] Remove the invalid unaligned-name rejection case and add a positive unaligned-name offset assertion.
-- [ ] Convert unaligned-string rejection to a positive acceptance test.
-- [ ] Keep true partial-record rejection tests free of non-empty string references.
-- [ ] Fix cross-type shared payload top-level count.
-- [ ] Fix little-endian extended-header top-level count fixture.
-- [ ] Update unaligned character-data boundary test and fuzz invariant to use floor(offset/8) record count and accept valid padding.
-- [ ] Correct the dictionary mixed-newline synthetic Illegal position expectation from actual lexer prefix position.
-- [ ] Add a deterministic regression for the remaining Lexer coverage statement at `lexer/binary.go:390`; preserve a focused staged-read CRLF test.
-- [ ] Keep all tests in existing `lexer/lexer_test.go` and `parser/parser_test.go`; add no test files.
+- [x] Removed the invalid unaligned-name rejection case and added a positive unaligned-name offset assertion.
+- [x] Converted unaligned-string rejection to a positive acceptance test.
+- [x] Kept true partial-record rejection tests free of non-empty string references.
+- [x] Fixed cross-type shared payload top-level count.
+- [x] Fixed little-endian extended-header top-level count fixture.
+- [x] Updated unaligned character-data boundary test and fuzz invariant to use floor(offset/8) record count and accept valid padding.
+- [x] Corrected the dictionary mixed-newline synthetic Illegal position expectation from actual lexer prefix position.
+- [x] Added a deterministic direct regression for the Lexer `pendingCR` branch at `lexer/binary.go:390`; preserved a focused staged-read CRLF test.
+- [x] Kept all tests in existing `lexer/lexer_test.go` and `parser/parser_test.go`; added no test files.
 - [ ] Run CI and inspect all remaining Parser/VM failures separately.
 
 ## Validation
@@ -48,3 +48,10 @@ The current test suite contains stale assumptions:
 - Test fixtures encode top-level counts correctly for all byte orders.
 - Lexer coverage reaches 100.0%; Parser remains at 100.0%.
 - Full CI results are reported without treating test-induced Race failure as a data race.
+
+
+## Implementation checkpoint (2026-12-20)
+- [x] Lexer and Parser fixture changes committed in `1073734` and `7b580ac`.
+- [x] Run #3439 exposed these stale test assumptions; no production code was changed in this increment.
+- [ ] CI #3441 / run `50574696087` is queued against `7b580ac`; validation pending.
+- No local Go test execution is available.

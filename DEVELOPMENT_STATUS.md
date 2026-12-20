@@ -6780,3 +6780,14 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] No production code changed; no new test file added.
 - [ ] CI validation pending. The immediately preceding run was cancelled by a subsequent test commit; no tests are marked passed.
 - Test commits: `4700ddf`, `1b7b560`.
+
+
+## Increment 1289 — BOS alignment fixture reconciliation
+- [x] Reconciled legacy Lexer tests with PLRM-compliant unaligned string/name byte offsets.
+- [x] Preserved 8-byte alignment requirements for array references and genuine partial-record rejection.
+- [x] Fixed byte-order-specific extended BOS header fixture and cross-type shared payload top-level count.
+- [x] Updated BOS region fuzz invariant to permit valid unaligned string offsets.
+- [x] Added direct regression for staged-header CRLF pending state; corrected mixed CRLF Parser test position.
+- [x] All tests remain in `lexer/lexer_test.go` and `parser/parser_test.go`; no new test file.
+- [ ] CI #3441 pending; no tests or coverage marked passed yet.
+- Test commits: `1073734`, `7b580ac`.
