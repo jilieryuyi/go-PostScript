@@ -1890,3 +1890,13 @@
 - Validation: local gofmt/tests/race/vet/fuzz/coverage have not been executed; no pass is claimed.
 - CI: final commit confirmation pending; latest observed Go CI Run #3447 was cancelled before steps were exposed.
 - Plan archive: `docs/plans/2026-12-20-parser-bos-deep-root-isolation-increment-1292.md`.
+
+
+## 2026-12-20 — Increment 1293: recursive AST storage isolation for shared cyclic BOS roots
+- [x] Re-check Go CI #3449; run #50576267844 remains queued and its test job has not started.
+- [x] Extend the existing shared-cyclic-BOS Parser regression to recursively compare corresponding AST nodes and child-slice storage across token roots.
+- [x] Mutate every atom leaf in the first expansion and assert the corresponding second-root value is unchanged.
+- [x] Keep the regression in `parser/parser_test.go`; no new test file and no production-code change.
+- Validation: local gofmt/tests/race/vet/fuzz/coverage not executed; no pass is claimed.
+- CI: run #3449 remains queued; completion pending.
+- Plan archive: `docs/plans/2026-12-20-parser-recursive-ast-isolation-increment-1293.md`.
