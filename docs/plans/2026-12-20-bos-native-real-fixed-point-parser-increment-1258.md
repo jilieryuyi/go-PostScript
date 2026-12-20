@@ -16,11 +16,11 @@ Close the end-to-end Parser coverage gap found during Increment 1257: BOS Type 2
 ## Ordered tasks
 - [x] Archive this plan before implementation.
 - [x] Confirm direct Lexer decoder tests cover all four BOS variants and scales 1..31.
-- [ ] Extend the existing Parser test matrix to token types 128, 129, 130, and 131.
-- [ ] Simplify unreachable width-16 branches in the Type 2 Parser test.
+- [x] Extended the existing Parser test matrix to token types 128, 129, 130, and 131 (all scales 1..31).
+- [x] Removed unreachable width-16 branches from the BOS Type 2 Parser test; homogeneous-array width coverage remains in the same existing test function.
 - [ ] Run gofmt and focused Parser test.
 - [ ] Run full Go tests, coverage, race, fuzz, and vet through CI.
-- [ ] Inspect Actions results; record queued/cancelled/failed/passed distinctly.
+- [x] Inspected Actions: #3387 cancelled; #3388 in progress at last check; #3389 queued after a follow-up test cleanup. No successful run yet.
 - [ ] Update plan/status/log with exact commit and validation evidence.
 
 ## CI baseline
