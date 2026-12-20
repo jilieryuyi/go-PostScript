@@ -2189,3 +2189,15 @@
 - Archived `docs/plans/2026-12-21-plrm-3-2-2-ascii-scanner-conformance-audit-increment-1523.md` before beginning the next audit.
 - Scope is PLRM Third Edition Section 3.2.2 (pp. 26–33): whitespace, delimiters, regular characters, comments, numbers, literal/hex/ASCII85 strings, names, and composite delimiters.
 - Deliverable is a traceable PLRM-to-code-to-test matrix; only verified missing cases will become new tests, all within `lexer/lexer_test.go`.
+
+
+## 2026-12-21 — Increment 1523 ASCII scanner audit completed
+- Added a traceable PLRM Third Edition §3.2.2 (pp. 26–33) matrix to `docs/SYNTAX_SUPPORT.md`, mapping whitespace/newline handling, delimiters and regular characters, comments, numbers, literal strings/escapes, hex strings, ASCII85, names, and composite delimiters to implementation symbols and exact tests.
+- Verified test function names against the consolidated `lexer/lexer_test.go` and parser integration tests. No missing lexical production or proven implementation gap was found; no speculative code change was made.
+- The code SHA remains `7a0ab559d86a38fbd8cdfe2a41c2bbc27133611d`; CI #3821 / run 50680784590 passed all gates on that exact source.
+- Increment 1523 is complete as a traceability audit, not as a blanket claim of full PostScript conformance.
+
+## 2026-12-21 — Increment 1524 plan archived
+- Archived `docs/plans/2026-12-21-plrm-3-14-1-binary-token-encoding-conformance-audit-increment-1524.md` before audit/implementation.
+- Next scope: PLRM §3.14.1 and Table 3.25, standard binary token types 132–146 and 149, byte-order/number formats, booleans, strings, system names, homogeneous number arrays, malformed/truncated payloads, and ASCII continuity.
+- Display PostScript extensions 147/148 and unassigned token values will remain explicitly classified, not silently treated as standard LanguageLevel 3 syntax.
