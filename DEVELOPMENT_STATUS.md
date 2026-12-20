@@ -1527,26 +1527,20 @@
 - [x] CI #3733 (run `50660095862`) passed all 20 workflow steps on corrected source SHA `2a12f081fcbbdc15078080667a0af9484d692e77`.
 
 
-## Increment 1489 — Radix integer overflow and recovery conformance — PLANNED
-- [x] Increment 1488 final CI #3733 verified successful on source SHA `2a12f081fcbbdc15078080667a0af9484d692e77`.
-- [x] Increment 1489 detailed plan archived before implementation.
-- [ ] Add 35-radix `2^64-1` / `2^64` boundary matrix in existing `lexer/lexer_test.go`.
-- [ ] Verify All()/Next() parity, nil partial tokens, exact CRLF-aware error/cursor positions, suffix and EOF recovery.
-- [ ] Run gofmt, focused/full tests, 100% Lexer/Parser coverage gates, Race, all Fuzz targets, and Vet.
-- [ ] Inspect terminal CI result for the exact final source SHA.
+## Increment 1489 — Radix integer overflow and recovery conformance — COMPLETED
+- [x] Detailed plan archived before implementation.
+- [x] Added 35-radix unsigned 64-bit boundary/overflow matrix in lexer/lexer_test.go.
+- [x] Verified All()/Next() parity, nil partial tokens, CRLF positions, cursor boundary, suffix and EOF recovery.
+- [x] Tests consolidated; no new test file or production changes.
+- [x] Corrected extra gofmt blank line after CI #3734.
+- [x] CI #3735 (run `50661012574`) passed all 20 steps on source SHA `ae504a0f0fdfe13d36628a44ea6f73c83176391e`, including tests, both 100% coverage gates, Race, all Fuzz targets and Vet.
 - Plan: `docs/plans/2026-12-21-postscript-lexer-radix-integer-overflow-recovery-increment-1489.md`.
 
-
-### Increment 1489 implementation update — IN PROGRESS
-- [x] Added 35-radix `2^64-1` / `2^64` boundary coverage to existing `lexer/lexer_test.go`.
-- [x] Verified `numericSyntax` overflow classification, All()/Next() error parity, nil partial tokens, exact CRLF-aware error/cursor positions, suffix and EOF recovery in the test assertions.
-- [x] No production changes and no new test files.
-- [x] Source commit: `c36a95f7e1d23eda592b8b04e5697da21ea600b6`.
-- [ ] Hosted CI for this exact SHA has not yet appeared; all runtime validation remains pending.
-
-
-### Increment 1489 CI formatting correction
-- [x] CI #3734 gofmt failure isolated to one extra blank line before the new test comment.
-- [x] Formatting corrected in `ae504a0f0fdfe13d36628a44ea6f73c83176391e`.
-- [x] Recorded that coverage collection/gates passed but ordinary tests were skipped; no validation pass claimed.
-- [ ] Fresh CI for corrected source SHA pending.
+## Increment 1490 — Literal-string escape parity and source-span conformance — PLANNED
+- [x] Detailed plan archived before implementation.
+- [x] Existing literal-string escape semantics reviewed to avoid redundant tests.
+- [ ] Extend table-driven cases with Next()/All() parity for decoded value, original Text and token spans.
+- [ ] Verify CR/LF/CRLF continuation and ordinary-newline coordinates, following Name and EOF.
+- [ ] Keep tests in lexer/lexer_test.go; no new test file.
+- [ ] Full hosted CI validation required for final source SHA.
+- Plan: `docs/plans/2026-12-21-postscript-literal-string-escape-parity-increment-1490.md`.
