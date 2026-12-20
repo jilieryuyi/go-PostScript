@@ -36,3 +36,11 @@
 - 计划要求逐条映射规范条款与现有实现/测试，只修复可复现且有规范依据的缺陷；BOS 测试继续集中在 `lexer/lexer_test.go`。
 - CI #3539 仍 queued，工作流配置 `cancel-in-progress: true`；在其完成前不推送 Go 源码，避免取消 Increment 1374 验收。
 - 计划文件：`docs/plans/2026-12-20-plrm-binary-object-sequence-audit-increment-1377.md`。
+
+
+## 2026-12-20 — Increment 1377 BOS 规范审计记录
+- 对照 Adobe PLRM 第三版 §3.14.2–§3.14.4，复核 lexer/binary.go 与集中回归测试。
+- 已核对 BOS 四种 token 类型、普通/扩展头、长度边界、端序、tag 与 subsidiary 记录零字节约束；Table 3.27 全部定义对象类型及未定义类型拒绝；字符串/名称偏移、数组对齐与范围、空 composite、共享/循环引用；system-name 无符号索引与立即求值名称属性；IEEE/native/fixed-point 数值路径。
+- 本轮未确认新的规范缺陷，因此没有添加猜测性源码修改或冗余测试，继续将测试集中在 lexer/lexer_test.go。
+- Increment 1374 源码提交 a76429f 的 CI #3539 仍 queued；真实第三方 PS/EPS BOS 样本验证仍待补齐。
+- 计划：docs/plans/2026-12-20-plrm-binary-object-sequence-audit-increment-1377.md。
