@@ -2666,3 +2666,9 @@
 - 根据 CI #50593198339 的完整成功日志，回填 Increment 1367/1368 的最终验收：之前 W-rooted cycle 断言的失败已由 Increment 1368 修正，最终源代码提交 `8d1333d` 的普通测试、Race、Lexer/Parser 100.0% statement coverage、三组 Fuzz、gofmt 和 Vet 全部通过。
 - 将 Increment 1369 的语法一致性审计标为完成：已完成全 Token Kind 分发和现有测试矩阵核对，没有发现可确认且不重复的缺口。
 - 此次只修正历史计划/状态记录，未改动源码；Increment 1370 的独立 CI #50593791693 仍在运行，不受旧 CI 成功结果替代。
+
+
+## 2026-12-20 — Increment 1370 CI acceptance
+- CI #50593791693 / Job #156113240332 for source commit `021241c` completed with success.
+- Logs and job steps confirm formatting, normal tests, Lexer/Parser statement coverage at 100.0%, Race, Lexer Fuzz, Parser source Fuzz, Parser arbitrary-token Fuzz and `go vet ./...` all passed.
+- Increment 1370 is now fully validated; the nested Dictionary depth is zero after both the initial failure and cached repeated Parse.

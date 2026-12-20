@@ -7715,4 +7715,4 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Added depth-unwind assertions to the existing nested dictionary mismatch/cached-error test.
 - [x] Preserved module test grouping in `parser/parser_test.go`; no production code change.
 - [x] Archived plan at `docs/plans/2026-12-20-parser-nested-dictionary-rollback-increment-1370.md`.
-- [ ] CI #50593791693 pending for commit `021241c`: focused/full tests, Race, Fuzz, coverage, gofmt and Vet. The prior source baseline CI #50593198339 passed; no pass is yet claimed for Increment 1370.
+- [x] CI #50593791693 for commit `021241c` passed: normal tests, gofmt, 100.0% Lexer/Parser statement coverage, Race, all three Fuzz jobs and Vet.
