@@ -2274,3 +2274,11 @@
 - The test reads the public-domain Dore Tree fixture and replaces two operands in the unique `0.2 20 20 592 592 BDR` source segment with equivalent type-136 binary signed 8-bit integer tokens (`0x88 0x14`). The two-byte replacement preserves total source length and every later offset.
 - Parses original and mixed sources through public `ParseSource`; recursively compares AST node/token kinds, decoded values, executable attributes, child order and source positions; checks exact raw two-byte spans for both binary integers.
 - No new test file and no production-code change. CI #3827 is pending on final source SHA `28adea6ad4e7bcd40d19deef042e2987d2318387`; #3826 covers the immediately preceding pre-gofmt commit.
+
+
+## 2026-12-21 — Increment 1528 accepted
+- The public-domain Dore Tree source is now tested in two forms: the original ASCII file and an in-memory mixed-encoding variant replacing two unique ASCII integer operands with equivalent PLRM type-136 signed 8-bit binary tokens.
+- `TestParseSourcePublicDomainDoreTreeMixedBinaryTokens` asserts exact one-time replacement, unchanged total byte length, full recursive AST equivalence (node/token kinds, decoded values, execution attributes, child order and positions), and exact raw two-byte token spans.
+- CI #3827 / run 50682407384 passed all 17 steps on exact source SHA `28adea6ad4e7bcd40d19deef042e2987d2318387`: gofmt, full tests, 100% Lexer/Parser statement coverage, Race, all three Fuzz targets, Vet, coverage and diagnostics uploads.
+- CI #3826's gofmt-only failure on the pre-format commit was corrected before #3827; no other failure remained.
+- Increment 1528 is formally COMPLETED; no production code or new test file was needed.
