@@ -2228,3 +2228,9 @@
 - CI #3807's full test step was cancelled after a newer main commit; do not count it as validation.
 - Newer main source SHA 1de01fa8d1f3aaae5f26d245fa693d38a1198cb4 contains Increment 1518 plus an additional Parser source-position test; CI #3808 is queued.
 - Increment 1518 remains acceptance-pending until #3808 passes all gates on that exact SHA.
+
+
+### Increment 1518 — CI #3808 remediation
+- [x] Root causes identified: gofmt field alignment and invalid comparison between []byte and string in the added opaque-payload source-position test.
+- [x] Both corrected in source commit 889cea9db7f06beaa57e4477b0d9673f5c52b159.
+- [ ] Await replacement CI full validation on corrected SHA; keep acceptance pending.
