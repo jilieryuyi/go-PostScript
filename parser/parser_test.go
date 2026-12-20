@@ -30708,9 +30708,9 @@ func TestParseHashSequencesPreserveTokenIdentity(t *testing.T) {
 	}
 	children := program.Nodes[0].Children
 	want := []struct {
-		kind lexer.Kind
-		text string
-		value string
+		kind       lexer.Kind
+		text       string
+		value      string
 		executable bool
 	}{
 		{lexer.LiteralName, "/A#20B", "A#20B", false},
@@ -30747,7 +30747,10 @@ func TestParseHashSequencesInNestedValues(t *testing.T) {
 	if len(dictionary.Children) != 8 {
 		t.Fatalf("dictionary children = %d, want 8", len(dictionary.Children))
 	}
-	for _, expected := range []struct{ index int; text, value string }{
+	for _, expected := range []struct {
+		index       int
+		text, value string
+	}{
 		{0, "/A#20B", "A#20B"}, {1, "/value", "value"}, {2, "/#3C#3C", "#3C#3C"},
 		{3, "/#23", "#23"}, {4, "/nested", "nested"}, {6, "/proc", "proc"},
 	} {
@@ -30779,9 +30782,9 @@ func TestParseMultibyteAndMixedHashNameBytes(t *testing.T) {
 	}
 	children := program.Nodes[0].Children
 	want := []struct {
-		kind lexer.Kind
+		kind        lexer.Kind
 		text, value string
-		executable bool
+		executable  bool
 	}{
 		{lexer.LiteralName, "/café", "café", false},
 		{lexer.ImmediatelyEvaluatedName, "//café", "café", false},
@@ -30831,9 +30834,9 @@ func TestParseHashNameSourceSpansAcrossLineEndings(t *testing.T) {
 		t.Fatalf("lexer.All() error = %v", err)
 	}
 	want := []struct {
-		kind lexer.Kind
-		text string
-		value any
+		kind       lexer.Kind
+		text       string
+		value      any
 		start, end lexer.Position
 	}{
 		{lexer.LiteralName, "/a#20b", "a#20b",
