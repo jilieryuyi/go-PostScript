@@ -34,3 +34,8 @@ Verify that after decoding a BOS IEEE-754 real array embedded in a nested PostSc
 - [x] Extended `TestParseSourceNestedBOSIEEE754RealsAcrossByteOrders` with an ASCII integer immediately following the embedded BOS payload.
 - [x] Asserted the BOS array end offset, ordered following integer sibling, integer value 7, and exact one-byte source span for variants 128–131.
 - Source test commit: `162d128602d4996951bf66423ce28a13f2dbb75c`; hosted CI validation pending.
+
+
+## CI failure analysis and correction
+- CI #3632 (run `50616896276`, source SHA `162d128602d4996951bf66423ce28a13f2dbb75c`) failed formatting and skipped the full test step. Inspection showed the source-edit replacement had matched an earlier unrelated nested cyclic-BOS test instead of the intended IEEE-754 test, leaving mis-indented lines there and an undefined `bosEnd` in the intended test.
+- Restored the unrelated test and scoped the offset/sibling changes to `TestParseSourceNestedBOSIEEE754RealsAcrossByteOrders` in commit `501c73ecd9ee7c6290068b45b70b329941ce53e4`; replacement CI pending.
