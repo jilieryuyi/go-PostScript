@@ -47,3 +47,12 @@
 - [x] No evidence-backed normative defect found in this pass; no speculative source patch or redundant test added.
 - [ ] Full CI for source commit a76429f remains queued as #3539; real PS/EPS sample corpus validation remains open.
 - Plan: docs/plans/2026-12-20-plrm-binary-object-sequence-audit-increment-1377.md.
+
+
+## Increment 1378 — ASCII/binary mixed-stream lexical boundary audit
+- [x] Trace token dispatch and ASCII word/name termination at binary introducer bytes 128–159.
+- [x] Audit introducers inside comments and parenthesized strings, plus high-byte names and escaped-name boundaries.
+- [x] Audit opaque payloads, consecutive tokens, CRLF accounting, truncation, reserved introducers and stream continuity.
+- [x] No new conformance defect established; no speculative source change or redundant test added.
+- [ ] Execute tests/full CI. Local shallow clone was blocked by unavailable DNS; hosted CI #3539 is still queued.
+- Plan archive: `docs/plans/2026-12-20-ascii-binary-mixed-stream-audit-increment-1378.md`.
