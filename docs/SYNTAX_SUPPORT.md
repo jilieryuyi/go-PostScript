@@ -458,3 +458,12 @@ The decoder validates offset/length pairs with subtraction-based unsigned bounds
 - ASCII prefix and suffix names remain intact around the BOS sequence.
 - This is a focused cyclic-reference integration matrix, not a complete recursive object graph conformance claim.
 - Source commit: `d373b0ef2668555027b196f2bae94e06f1a91e1e`; CI #3620 found a test-only expected-reference-offset mismatch, corrected in `2a4470d3a1533499cee2bc168e5b4e9b9fdceaaf`. CI #3621 (run `50614314370`) passed gofmt, full tests, 100% Lexer/Parser statement coverage and gate, Race, all Fuzz targets, and Vet.
+
+
+## Public-source BOS shared-array byte-order matrix — Increment 1436
+
+- Added end-to-end cases for BOS token types 128–131 where two top-level Type 9 arrays share the same target record.
+- Each case verifies the two sibling AST arrays independently expand to integer 42 and have distinct child storage.
+- ASCII prefix/suffix ordering is checked around the BOS root.
+- This covers a representative shared-reference DAG across four BOS byte-order variants, not every possible object-graph topology.
+- Final source commit: `431056590c24a5e8464b227757c84d47e8577133`; CI pending.
