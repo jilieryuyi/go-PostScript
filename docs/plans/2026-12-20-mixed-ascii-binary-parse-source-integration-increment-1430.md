@@ -12,9 +12,9 @@ Add public-API integration regressions for mixed ASCII and binary PostScript sou
 - [x] 1430.3 Added a mixed ASCII + Binary Object Sequence + ASCII source case; asserts root ordering, one-element array structure, and decoded integer payload.
 - [x] 1430.4 Added a mixed ASCII + binary integer token + ASCII source case; asserts root ordering and decoded integer value.
 - [x] 1430.5 Asserted strictly increasing source byte offsets across the leading ASCII token, opaque binary token/sequence, and trailing ASCII token.
-- [ ] 1430.6 Run gofmt, full tests, and retain Lexer/Parser 100% statement coverage.
-- [ ] 1430.7 Verify hosted CI including Race, all Fuzz targets and Vet; fix evidence-backed regressions.
-- [ ] 1430.8 Update syntax matrix, plan/status/log; close the increment only with actual validation evidence.
+- [x] 1430.6 CI #3613 passed gofmt, full tests, and the 100% Lexer/Parser statement coverage gate.
+- [x] 1430.7 CI #3613 passed Race, all three configured Fuzz targets, and Vet; no regressions found.
+- [x] 1430.8 Updated syntax matrix and development plan/status/log with CI #3613 evidence; increment closed.
 
 ## Constraints
 - Directly on `main`.
