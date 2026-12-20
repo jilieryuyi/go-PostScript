@@ -1156,3 +1156,10 @@
 - CI #3675 (`50645995175`) succeeded on source SHA `318fa412c77557e9f41715ea8c95ffc77876f8a2`.
 - Confirmed formatting, `go test ./...`, Lexer/Parser 100.0% statement coverage, Race, all three Fuzz targets, `go vet ./...`, diagnostics upload, and cleanup.
 - Closed Increment 1463. Test additions remain in `parser/parser_test.go`; no production changes or new test files.
+
+ 
+## 2026-12-20 — Increment 1464 implementation
+- Added ParseSource integration coverage for unterminated hexadecimal strings: missing payload/terminator, one-nibble EOF, complete payload without terminator, and CRLF-prefixed input.
+- Asserted nil Program, exact `*lexer.LexError` equality with Lexer output, diagnostic, and opening-delimiter coordinates.
+- Extended `FuzzParserNeverPanics`; tests stay in `parser/parser_test.go`, with no production changes or new test files.
+- Source candidate: `bd1670a26ac389713cc7785e594aaa20addc6c8c`. CI pending.
