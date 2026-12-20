@@ -8217,3 +8217,19 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - No workflow-dispatch operation is available through the connected GitHub actions. Avoid further source pushes while the job remains unassigned; they would cancel the current run without validating code.
 - No gofmt/test/coverage/race/fuzz/vet result is claimed.
 
+### 2026-12-20 — Increment 1260: BOS Type 2 IEEE binary32 Parser integration
+- [x] Archived the focused plan before implementation.
+- [x] Added `TestParseBOSIEEE754FiniteRealSourceToAST` to the existing `parser/parser_test.go` for BOS token types 128, 129, 130, and 131.
+- [x] Covered +0, -0, positive/negative minimum subnormal, +1, -2.5, and positive/negative maximum finite binary32 values.
+- [x] Asserted each materialized child is a Real AtomNode and its float64 value preserves the decoded float32 bits, including signed zero.
+- [x] Kept the test in the existing Parser test file; no new test file and no production code change.
+- [ ] gofmt, focused/full tests, 100% coverage, race, fuzz, and vet await CI.
+- Source commit: `c62bf007643e770ea5a3fb82d272f1174f69c538`.
+- CI run for this source commit is being checked; no test result is claimed.
+
+
+## CI checkpoint — increment 1260
+- Previous run #3391 (ID `50563888513`) remained queued for source SHA `ce81c9aad642d7d5915a5bf130dce6ae23f7c65d`; it had no executed steps.
+- Increment 1260 source commit: `c62bf007643e770ea5a3fb82d272f1174f69c538`. The new push supersedes the prior same-ref run under the workflow's cancel-in-progress concurrency policy.
+- The new run must complete before any test/coverage/race/fuzz/vet success is claimed.
+
