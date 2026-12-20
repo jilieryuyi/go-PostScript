@@ -712,3 +712,14 @@
 ### Increment 1445 validation closure
 - [x] CI #3637 (run `50618307992`, final source SHA `ae7a28caa32c35a19e7895274613352b0da7a382`) passed gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
 - [x] Closed Increment 1445; detailed plan: `docs/plans/2026-12-20-bos-nested-composite-error-diagnostics-increment-1445.md`.
+
+
+## Increment 1446 — BOS continuation across CRLF comments
+- [x] Confirmed Increment 1445 CI #3637 passed all gates on source SHA `ae7a28caa32c35a19e7895274613352b0da7a382`.
+- [x] Archived the Increment 1446 plan before source changes.
+- [x] Added public-source coverage for a BOS dictionary value followed by a CRLF-terminated comment and another dictionary pair inside nested ASCII composites.
+- [x] Asserted BOS wrapper span, AST pair order, and exact post-comment key/value byte/line/column spans.
+- [ ] Validate gofmt, full tests, Lexer/Parser 100% statement coverage and gate, Race, all configured Fuzz targets, and Vet in hosted CI.
+- [ ] Record final CI evidence and close Increment 1446.
+- Source test commit: `7762930b57b7d33933aba024a01bbfba7ee725b2`; detailed plan: `docs/plans/2026-12-20-bos-crlf-comment-continuation-increment-1446.md`.
+- Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
