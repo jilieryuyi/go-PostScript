@@ -9,7 +9,7 @@ Close the narrow PLRM string-literal regression gap: escaped standalone CR is al
 ## Plan
 - [x] 1417.1 Inspect the current CI queue and confirm whether the latest source run has obtained a runner.
 - [x] 1417.2 Compare existing string escape/value tests with the detailed line-ending position matrix.
-- [ ] 1417.3 Add the escaped-CR case to the existing detailed Lexer position matrix in `lexer/lexer_test.go`.
+- [x] 1417.3 Add the escaped-CR case to the existing detailed Lexer position matrix in `lexer/lexer_test.go`.
 - [ ] 1417.4 Run formatting and focused/full tests where an execution environment is available; otherwise record hosted CI evidence without claiming local execution.
 - [ ] 1417.5 Reconcile the replacement CI run and update the development plan, status, and log.
 
