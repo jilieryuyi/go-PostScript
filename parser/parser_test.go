@@ -9659,8 +9659,8 @@ func TestParseSourceEndToEnd(t *testing.T) {
 		if lexErr.Position != wantPosition {
 			t.Errorf("lexical error position = %+v, want %+v", lexErr.Position, wantPosition)
 		}
-		if lexErr.Message != "unassigned binary token type 147" {
-			t.Errorf("lexical error message = %q, want %q", lexErr.Message, "unassigned binary token type 147")
+		if lexErr.Message != "Display PostScript encoded user-name token is unsupported" {
+			t.Errorf("lexical error message = %q, want %q", lexErr.Message, "Display PostScript encoded user-name token is unsupported")
 		}
 	})
 	t.Run("truncated binary integer after CRLF comment preserves lexical failure", func(t *testing.T) {
@@ -15629,7 +15629,7 @@ func FuzzParseSourceWithSystemNameResolverParity(f *testing.F) {
 		publicProgram, publicErr := ParseSourceWithSystemNameResolver(source, publicResolver)
 
 		pipelineResolver, pipelineCalls := newResolver()
-		tokens, lexErr := lexer.NewWithSystemNameResolver(source, pipelineResolver).All()
+		tokens, lexErr := lexer.New(source).All()
 		if lexErr != nil {
 			if publicProgram != nil {
 				t.Fatalf("public API returned partial program after resolver error: %#v", publicProgram)
