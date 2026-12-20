@@ -370,3 +370,8 @@ PLRM Third Edition §3.14 specifies that a homogeneous number array token produc
 ## BOS Type 6 immediately evaluated names — Increment 1380
 
 Type 6 records remain `ImmediatelyEvaluatedName` regardless of the encoded executable/literal flags. A configured system-name resolver may replace the encoded index with a canonical string, but it does not change the Type 6 token kind or make the AST node executable. Resolver misses retain the original `EncodedSystemName`; a successful empty-string resolution remains distinguishable from a miss. Existing regression coverage is consolidated in `parser/parser_test.go`. See `docs/plans/2026-12-20-bos-type6-immediately-evaluated-name-audit-increment-1380.md`. CI #3540 for source SHA `858443f` is still queued; this audit is not a test-run result.
+
+
+## BOS name signed-length lower boundary — Increment 1381
+
+PLRM Third Edition §3.14.2 defines the name-object length as a signed 16-bit integer: positive values encode inline name lengths, zero is reserved, and -1 selects a system-name index. The decoder interprets the field as `int16`. The consolidated lexer test `TestDecodeBinaryObjectSequenceRejectsInvalidSystemNameReferences` now explicitly covers `0x8000` (-32768) as the lower signed boundary, alongside `0xfffe` (-2). No production change or new test file was needed. CI #3541 for source SHA `3c27121` is queued; see `docs/plans/2026-12-20-bos-signed-name-length-lower-bound-increment-1381.md`.
