@@ -970,3 +970,8 @@
 - [x] Detailed development plan archived before implementation.
 - [x] Added nested ParseSource literal-string integration coverage and Fuzz seed in `parser/parser_test.go`, source commit `677cee15be8f461fb08c84eb17269b73112c3bb1`.
 - [ ] Hosted CI validation pending; do not mark complete before all gates pass.
+
+### Increment 1458 CI correction — IN PROGRESS
+- [x] CI #3663 (`50642615195`) passed gofmt but `go test ./...` exposed incorrect expected source positions in the newly added literal-string integration test.
+- [x] Recalculated byte offsets and CRLF-aware line/column positions and corrected the assertions in source commit `606c0fc1b758c82b858c3fcac7707cfb13450bdb`.
+- [ ] Replacement CI validation pending.
