@@ -13546,6 +13546,17 @@ func TestLexBinaryTokenIntroducersRemainDataInStringsAndComments(t *testing.T) {
 				t.Fatalf("string tokens for byte %d = %#v, want one-byte String and EOF", value, stringTokens)
 			}
 
+			commentAtEOF := []byte{'%', b}
+			eofTokens, err := New(commentAtEOF).All()
+			if err != nil {
+				t.Fatalf("lex comment containing byte %d through EOF: %v", value, err)
+			}
+			wantEOF := Position{Offset: len(commentAtEOF), Line: 1, Column: len(commentAtEOF) + 1}
+			if len(eofTokens) != 1 || eofTokens[0].Kind != EOF ||
+				eofTokens[0].Start != wantEOF || eofTokens[0].End != wantEOF {
+				t.Fatalf("comment-at-EOF tokens for byte %d = %#v, want EOF at %+v", value, eofTokens, wantEOF)
+			}
+
 			for _, ending := range []struct {
 				name string
 				text string
