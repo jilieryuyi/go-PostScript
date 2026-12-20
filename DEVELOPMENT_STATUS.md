@@ -6531,3 +6531,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Lexer/Parser coverage collection and 100% statement coverage enforcement passed.
 - [ ] Race/fuzz/vet/artifact steps are still pending; run remains in progress.
 - [ ] Correct confirmed test-only defects in the next combined source batch: wrong `shared` key expectation; detached snapshot should remain `Xc`; two dictionary fixtures need capacity 2 and 3 respectively; IEEE-754 signbit must track the actual sign bit.
+
+
+## Increment 1268 — CI #3401 diagnosis and test repair batch
+- [x] CI #3401 completed: formatting, Lexer/Parser 100% statement coverage, three fuzz steps, and vet passed.
+- [ ] CI #3401 main tests and Race failed with 104 top-level failing tests; race log has no explicit data-race warning.
+- [x] Corrected several test-only inconsistencies across Object, Parser, and VM tests; source commits: `7b5c61e`, `670887a`, `a388533`, `7339839`.
+- [ ] Latest source validation CI #3405 run `50567126773` is queued.
+- [ ] Remaining production/API defects in Lexer BOS validation, Parser BOS graph/positions, and VM execution rollback/control flow remain under investigation.
