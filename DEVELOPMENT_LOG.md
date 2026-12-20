@@ -1803,3 +1803,10 @@
 - The nested-alias regression test intended to force a backing-array reallocation but appended only two values to a length-2/capacity-4 slice. Added a third appended value so the test now exercises the intended reallocation boundary.
 - Commit: `7a7de64d5687cdee397c4d092dd3331b6b25583d`.
 - CI #3400 was cancelled by the next source push; CI #3401 is pending.
+
+
+### Increment 1268 — audit of test assertions and fixtures
+- Found multiple test-only inconsistencies during Object/Parser triage: mismatched expected dictionary key literal, mutated detached snapshot expected to revert, insufficient dictionary capacity in fixtures, and negative IEEE-754 values expected with signbit false.
+- Recorded these as test defects pending careful correction; do not alter production semantics to satisfy invalid expectations.
+- ReadOnly/ExecuteOnly cases remain under PLRM review.
+- CI #3401 remains pending.
