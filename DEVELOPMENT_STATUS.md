@@ -6554,3 +6554,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Confirmed additional test-only inconsistencies in CI #3405: ReadOnly→ExecuteOnly is a valid restriction; ReadOnly remains executable for empty composite snapshots; integer/real numeric aliases are equal; numeric Delete alias must find the existing key; CopyFrom does not merge later destination entries into the original source through a cycle; one three-node cycle fixture has insufficient capacity.
 - [ ] Apply the confirmed Object test corrections in one grouped update after CI #3407 finishes.
 - [ ] Keep production dictionary/access semantics unchanged unless a separate PLRM/API defect is demonstrated.
+
+
+## Increment 1268 — CI #3407 and staged BOS CRLF correction
+- [x] CI #3407 completed: formatting, 100% Lexer/Parser statement coverage, fuzz, and vet passed; standard tests and Race failed with 85 top-level failures and no explicit race warning.
+- [x] The original BOS CRLF split-boundary tests passed after isolating binary header bytes from payload line accounting.
+- [x] Fixed the staged extended-header case: actual CRLF pairs spanning the normal/extended header reads are counted once; isolated CR-valued size bytes remain data.
+- [x] Source commit `eeea23f`.
+- [ ] CI #3408 run `50567842601` queued; validation pending.
