@@ -1149,3 +1149,13 @@
 - [x] Verified executable Name classification for 23A, 1e+, 1.2.3, and 16#gg; valid integers and literal dictionary keys remain non-executable.
 - [x] Asserted exact token spelling/value and CRLF-aware byte/line/column spans.
 - [ ] Hosted CI #3695 (50649900308) pending on source SHA beaca9e069fb9dbfee2b16b898ffeb469813acf3.
+
+
+## Increment 1470 — COMPLETED
+- [x] Added nested malformed numeric-lookalike ParseSource coverage in array, procedure, and dictionary contexts.
+- [x] Verified `23A`, `1e+`, `1.2.3`, and `16#gg` remain executable `lexer.Name` atoms with exact string values and spellings.
+- [x] Verified adjacent valid integers and literal dictionary keys retain their token kinds and non-executable semantics.
+- [x] Asserted exact source slices and CRLF-aware byte/line/column spans.
+- [x] Corrected the gofmt-only issue from CI #3695; CI #3696 (`50650120093`) passed all workflow steps.
+- Tested source commit: `32fa992a91f00a206b2b54cdc531b9f7eb96a0c5`.
+- Detailed plan: `docs/plans/2026-12-20-plrm-nested-numeric-lookalike-public-parse-source-integration-increment-1470.md`.
