@@ -198,3 +198,12 @@
 - [ ] Run targeted/full tests, race, fuzz, vet, gofmt and 100% Lexer/Parser statement coverage.
 - [ ] Reconcile CI #3564; queued job is not a passing validation.
 - Plan: `docs/plans/2026-12-20-bos-numeric-object-ieee754-audit-increment-1393.md`.
+
+
+## Increment 1394 — BOS object type dispatch and execution attributes
+- [x] Audit supported object type codes 0, 1, 2, 3, 4, 5, 6, 9, 10 and rejection of undefined codes.
+- [x] Cross-reference mixed-object, malformed-field, name execution, and unsigned system-name resolver tests.
+- [x] Add executable-bit preservation coverage for every supported object type, both flag states, and BOS encodings 128–131 in existing `lexer/lexer_test.go`.
+- [ ] Run targeted/full tests, race, fuzz, vet, gofmt and 100% Lexer/Parser statement coverage.
+- [x] Reconcile CI: run 50601335093 cancelled; replacement run 50601485994 queued, test job has no steps yet (not a pass).
+- Plan: `docs/plans/2026-12-20-bos-object-type-execution-attribute-audit-increment-1394.md`.
