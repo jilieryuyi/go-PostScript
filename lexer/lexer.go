@@ -266,21 +266,10 @@ func (l *Lexer) scanWord(start Position) (Token, error) {
 	} else if numericSyntax(raw) {
 		return Token{}, &LexError{Position: start, Message: "numeric value exceeds implementation range"}
 	}
-	// A decimal-prefix word containing '#' is a numeric-looking radix
-	// candidate. If it is not a valid radix number, it is still a PostScript
-	// name: decode valid #xx escapes, but retain the raw spelling when the
-	// candidate contains a malformed name escape (for example 16#gg or 37#z).
-	if hasDecimalRadixPrefix(raw) {
-		if name, err := decodeName([]byte(raw)); err == nil {
-			return l.token(Name, start, name), nil
-		}
-		return l.token(Name, start, raw), nil
-	}
-	name, err := decodeName([]byte(raw))
-	if err != nil {
-		return Token{}, &LexError{Position: start, Message: err.Error()}
-	}
-	return l.token(Name, start, name), nil
+	// A word that is not a valid number is an executable name. In PostScript,
+	// '#' is an ordinary name character (unlike PDF name escaping); radix
+	// notation is recognized above only when the complete word is numeric.
+	return l.token(Name, start, raw), nil
 }
 
 func (l *Lexer) scanName(start Position) (Token, error) {
@@ -296,10 +285,7 @@ func (l *Lexer) scanName(start Position) (Token, error) {
 	}
 	// The PostScript syntax explicitly permits / as an empty literal name.
 	// The // prefix similarly represents an immediately evaluated empty name.
-	value, err := decodeName(l.src[nameStart:l.off])
-	if err != nil {
-		return Token{}, &LexError{Position: start, Message: err.Error()}
-	}
+	value := string(l.src[nameStart:l.off])
 	return l.token(kind, start, value), nil
 }
 
@@ -524,23 +510,6 @@ func (l *Lexer) skipSpaceAndComments() {
 		}
 		break
 	}
-}
-
-func decodeName(src []byte) (string, error) {
-	out := make([]byte, 0, len(src))
-	for i := 0; i < len(src); i++ {
-		if src[i] != '#' {
-			out = append(out, src[i])
-			continue
-		}
-		if len(src)-i < 3 || !isHex(src[i+1]) || !isHex(src[i+2]) {
-			return "", fmt.Errorf("invalid hexadecimal escape in name")
-		}
-		hi, lo := hexValue(src[i+1]), hexValue(src[i+2])
-		out = append(out, hi<<4|lo)
-		i += 2
-	}
-	return string(out), nil
 }
 
 func hexValue(b byte) byte {
