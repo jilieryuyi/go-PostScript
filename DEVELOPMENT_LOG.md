@@ -2151,3 +2151,10 @@
 
 - Increment 1522 已加入原创 EPS 样例，覆盖 DSC 注释、DrawBox 过程、Metadata 字典、嵌套数组、转义字符串、整数/实数及图形操作符；同一来源已加入 `FuzzParseSourcePublicAPIParity` 种子。
 - CI #3819 的解析结构和覆盖率检查确认样例可解析，唯一测试断言错误为最后一个 `DrawBox` token 的 exclusive end column 实际为 8，测试误写为 7；另有测试注释前多余空行。#3819 随后被较新 main 提交取消，需在替代 CI 中修复并验收。
+
+
+### Increment 1522 — CI #3819 diagnosis and correction
+- CI #3819 identified a formatting-only extra blank line, removed in `a3f9255affc284ba8ae0ec06f129f83cf6a397a4`.
+- The same run exposed an incorrect expected exclusive end column for the final `DrawBox` name: actual line-7 span is columns `[1,8)`, not `[1,7)`.
+- Corrected the expected end column to 8 in source commit `7a0ab559d86a38fbd8cdfe2a41c2bbc27133611d`; no production-code change.
+- CI #3821 must pass on the corrected source SHA before Increment 1522 is accepted.
