@@ -261,3 +261,12 @@
 - CI 50601335093 因后续源码 push 被取消；新 run 50601485994 处于 queued，job 156137217178 尚无执行步骤。
 - 尚未获得实际测试运行结果，不宣称测试、Race、Fuzz、Vet、gofmt 或覆盖率通过。
 - Plan: `docs/plans/2026-12-20-bos-object-type-execution-attribute-audit-increment-1394.md`。
+
+
+## 2026-12-20 — Increment 1395: BOS array-reference graph audit
+- 完成 Lexer 与 Parser 两层数组引用图静态审计。
+- 核对引用偏移对齐、对象记录区边界、字符数据区排除、空数组语义及减法式区间检查。
+- 复核已有测试覆盖自引用、互相循环、共享/重叠引用、四种编码、精确边界、路径清理、深度和节点预算。
+- 未发现可复现缺陷或新增覆盖缺口，因此没有增加重复测试，也没有修改生产代码。
+- CI 50601485994 仍 queued，job 156137217178 尚无执行步骤；本轮不声称运行测试通过。
+- Plan: `docs/plans/2026-12-20-bos-array-reference-graph-parser-boundary-audit-increment-1395.md`。
