@@ -1616,3 +1616,13 @@
 - [x] Corrected fixture encoding: native-real BOS variants use host-native payload order only for zero-scale IEEE-754 records; nonzero-scale fixed-point mantissas follow sequence byte order. Fix commit: `a7188c74884ba42e5fa0cc39d1028bf07f57e504`.
 - [ ] Validate corrected source with the complete CI workflow.
 \n- Follow-up CI #3763 on the first correction commit exposed an editing-scope regression: the bulk text replacement also removed the `native` fixture field from an existing IEEE-754 non-finite test, causing parser test compilation to fail. Restored that field without changing its native-real fixture behavior in commit `9a691f9635dbc80495acc473daceb13e0987b77f`. The corrected fixed-point test itself now encodes the mantissa by BOS sequence byte order. CI on this latest commit remains required.\n
+
+## Increment 1507 — BOS extended-header ParseSource context and count-boundary matrix — PLANNED
+- [x] Increment 1506 hosted CI #3778 (run `50670844725`) passed all 20 workflow steps on source SHA `80da3f6effb779d96df6a539c45b3a368065d39c`; all required gates succeeded.
+- [x] Audited existing extended-header coverage: a small-count extended-header test currently traverses Lexer plus Parser directly; public ParseSource coverage does not yet provide the same count/header matrix across enclosing source contexts.
+- [ ] Add a consolidated public ParseSource matrix for normal one-byte count, extended-header small count, and extended-header count above 255.
+- [ ] Exercise BOS token types 128–131 and top-level, array, procedure, and dictionary-value contexts.
+- [ ] Assert decoded root count, ordered primitive values, BOS source spans, and no partial Program for malformed extended-header boundaries.
+- [ ] Keep tests in `parser/parser_test.go`; no new test file and no production changes unless a reproducible defect is found.
+- [ ] Complete all hosted CI gates on the final source SHA.
+- Plan: `docs/plans/2026-12-21-postscript-bos-extended-header-parse-source-context-increment-1507.md`.
