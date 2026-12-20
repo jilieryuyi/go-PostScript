@@ -8827,3 +8827,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Lexer and Parser coverage were each reported as 100.0% by #3527; format, fuzz, and vet passed, but full and Race suites failed.
 - [ ] CI #3528 for source commit `3f835d4` is queued; await its full test, coverage, Race, fuzz, and vet results.
 - Status: assertion correction committed; validation pending. No CI-green claim.
+
+
+## Increment 1368 — CI runner queue checkpoint
+- [x] #3528 remains queued at the latest check; its only job has no steps or logs, so runner execution has not begun.
+- [x] Workflow is active; runner label is `ubuntu-24.04`; same-ref concurrency cancels in-progress runs.
+- [x] No newer run superseded the source validation.
+- [ ] Await #3528 start/completion; inspect all CI stages.
+- Status: runner allocation pending. No source validation pass claimed.
