@@ -347,3 +347,7 @@
 - 下一增量将在同一个测试中补齐原始 Text、Start/End byte offset、Line/Column 的断言；不新增测试函数或测试文件，不改生产代码，除非测试揭示真实缺陷。
 - 先检查 CI run 50603482976；目前仍 pending/queued。
 - Plan: `docs/plans/2026-12-20-postscript-binary-introducer-name-span-matrix-increment-1408.md`。
+
+- **Increment 1408 测试增强已提交 main**：扩展现有 `TestLexerEveryBinaryIntroducerTerminatesWordAndName`，对 0x80–0x9f 每个 introducer、三种名称类型补充原始 Text、Start/End byte offset 和 Line/Column 断言，并继续检查 lexer 停在 introducer 前。没有新增测试函数或文件。
+- CI run 50603482976 长时间排队且没有步骤，已被源码提交取消。新 run 50603764319 针对 SHA `a887d90f`，最新状态 queued；尚无测试通过结论。
+- Plan: `docs/plans/2026-12-20-postscript-binary-introducer-name-span-matrix-increment-1408.md`。
