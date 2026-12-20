@@ -877,3 +877,6 @@
 - [x] CI #3652 gofmt and `go test ./...` passed.
 - [x] Lexer/Parser 100.0% statement coverage reports and both gates passed.
 - [ ] Race and remaining Fuzz/Vet/cleanup stages are not yet complete; increment remains open.
+
+- [x] CI #3652 Race detector, Lexer grammar Fuzz, and Parser source grammar Fuzz passed.
+- [ ] Parser arbitrary-token-stream Fuzz, Vet, and final cleanup remain pending; increment remains open.
