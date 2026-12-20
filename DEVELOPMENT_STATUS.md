@@ -7474,3 +7474,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Corrected both assertions in-place; VM tests remain consolidated in vm/vm_test.go.
 - [ ] New revision CI and complete validation pending.
 - Plan archive: docs/plans/2026-12-20-vm-test-compile-fix-increment-1349.md
+
+
+## Increment 1350 — CI queue and VM regression follow-up
+- Current canonical CI #3513 remains queued with no runner logs; no success/failure claim is made.
+- Current VM test source no longer contains the invalid two-result slice element assignments fixed in Increment 1349.
+- VM tests remain consolidated in vm/vm_test.go; Parser tests remain in parser/parser_test.go.
+- Pending: actual #3513 execution and full suite, coverage, race, fuzz, vet verification.
+- Plan archive: docs/plans/2026-12-20-ci-queue-vm-followup-increment-1350.md
