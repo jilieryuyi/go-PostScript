@@ -1267,50 +1267,69 @@ func TestStringExecutableBytesAccessAndSnapshot(t *testing.T) {
 }
 
 func TestCompositeAccessCannotBeReenabled(t *testing.T) {
-	array := ArrayFrom([]Object{{Kind: NullKind}})
-	if !array.CanExecute() {
-		t.Fatal("new array should be executable")
-	}
-	if err := array.SetAccess(ReadOnly); err != nil {
-		t.Fatal(err)
-	}
-	if array.CanExecute() {
-		t.Fatal("read-only array unexpectedly executable")
-	}
-	if err := array.SetAccess(ReadWrite); err == nil {
-		t.Fatal("array access escalation succeeded")
-	}
-	if err := array.SetAccess(NoAccess); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := array.Get(0); err == nil {
-		t.Fatal("read from no-access array succeeded")
-	}
-	if array.CanExecute() {
-		t.Fatal("no-access array unexpectedly executable")
+	tests := []struct {
+		name        string
+		access      Access
+		wantRead    bool
+		wantWrite   bool
+		wantExecute bool
+	}{
+		{name: "read-write", access: ReadWrite, wantRead: true, wantWrite: true, wantExecute: true},
+		{name: "read-only", access: ReadOnly, wantRead: true, wantExecute: true},
+		{name: "execute-only", access: ExecuteOnly, wantExecute: true},
+		{name: "no-access", access: NoAccess},
 	}
 
-	value := NewString([]byte("x"))
-	if !value.CanExecute() {
-		t.Fatal("new string should be executable")
-	}
-	if err := value.SetAccess(ExecuteOnly); err != nil {
-		t.Fatal(err)
-	}
-	if !value.CanExecute() {
-		t.Fatal("execute-only string lost execute access")
-	}
-	if _, err := value.Get(0); err == nil {
-		t.Fatal("read from execute-only string succeeded")
-	}
-	if err := value.SetAccess(ReadWrite); err == nil {
-		t.Fatal("string access escalation succeeded")
-	}
-	if err := value.SetAccess(NoAccess); err != nil {
-		t.Fatal(err)
-	}
-	if value.CanExecute() {
-		t.Fatal("no-access string unexpectedly executable")
+	for _, test := range tests {
+		t.Run(test.name+"/array", func(t *testing.T) {
+			value := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(7)}})
+			if err := value.SetAccess(test.access); err != nil {
+				t.Fatal(err)
+			}
+			_, readErr := value.Get(0)
+			writeErr := value.Put(0, Object{Kind: IntegerKind, Value: int64(8)})
+			_, executeErr := value.ExecutableValues()
+			if (readErr == nil) != test.wantRead || (writeErr == nil) != test.wantWrite || (executeErr == nil) != test.wantExecute {
+				t.Fatalf("Array access %v: read=%v write=%v execute=%v; want %t/%t/%t",
+					test.access, readErr, writeErr, executeErr, test.wantRead, test.wantWrite, test.wantExecute)
+			}
+			if value.CanExecute() != test.wantExecute {
+				t.Fatalf("Array CanExecute = %t, want %t", value.CanExecute(), test.wantExecute)
+			}
+			if test.access != ReadWrite {
+				if err := value.SetAccess(ReadWrite); err == nil {
+					t.Fatal("Array access escalation succeeded")
+				}
+				if value.Access() != test.access {
+					t.Fatalf("failed access escalation changed mode to %v", value.Access())
+				}
+			}
+		})
+
+		t.Run(test.name+"/string", func(t *testing.T) {
+			value := NewString([]byte("x"))
+			if err := value.SetAccess(test.access); err != nil {
+				t.Fatal(err)
+			}
+			_, readErr := value.Get(0)
+			writeErr := value.Put(0, 'y')
+			_, executeErr := value.ExecutableBytes()
+			if (readErr == nil) != test.wantRead || (writeErr == nil) != test.wantWrite || (executeErr == nil) != test.wantExecute {
+				t.Fatalf("String access %v: read=%v write=%v execute=%v; want %t/%t/%t",
+					test.access, readErr, writeErr, executeErr, test.wantRead, test.wantWrite, test.wantExecute)
+			}
+			if value.CanExecute() != test.wantExecute {
+				t.Fatalf("String CanExecute = %t, want %t", value.CanExecute(), test.wantExecute)
+			}
+			if test.access != ReadWrite {
+				if err := value.SetAccess(ReadWrite); err == nil {
+					t.Fatal("String access escalation succeeded")
+				}
+				if value.Access() != test.access {
+					t.Fatalf("failed access escalation changed mode to %v", value.Access())
+				}
+			}
+		})
 	}
 }
 
