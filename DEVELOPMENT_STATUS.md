@@ -6225,3 +6225,15 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] gofmt, focused tests, full tests, coverage, fuzz, race, and vet not executed locally.
 - CI: workflow and status checks will be inspected for implementation and final documentation commits; absence of runs is not a pass.
 - Plan archive: `docs/plans/2026-12-20-lexer-resolver-panic-contract-increment-1253.md`.
+
+
+## Increment 1254 — Lexer/Parser token contract audit
+- [x] Reviewed Lexer token construction, exact byte-span preservation, EOF behavior, binary token decoding, and Parser payload/source validation.
+- [x] Reviewed BOS Type 3/6 semantics, resolver behavior, and AST executable/literal mapping.
+- [x] Existing fuzz and parser tests already cover exact source spans, token metadata, malformed payload kinds, and BOS name semantics.
+- [x] Form Feed and Type 6 behavior are intentional and already tested; no unnecessary semantic changes introduced.
+- [x] No concrete uncovered cross-module defect established in this audit.
+- [ ] Go tests, coverage, fuzz, race, and vet remain unexecuted locally.
+- CI: prior Go CI run #3385 remains queued; no status checks visible. This is not a successful validation.
+- Next focus: BOS binary real/fixed-point conversion and finite-value policy.
+- Plan archive: `docs/plans/2026-12-20-lexer-parser-token-contract-increment-1254.md`.
