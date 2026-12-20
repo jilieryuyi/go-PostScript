@@ -2203,3 +2203,12 @@
 - Available GitHub integration supports inspecting jobs/logs and rerunning failed jobs, but has no workflow_dispatch or runner administration action. A queued job is not eligible for the failed-job rerun operation.
 - No source changes, test execution, or coverage result in this increment. Next: wait for runner allocation; if still queued, inspect GitHub Settings > Actions > Runners / organization runner groups and Actions usage/concurrency limits. Then use real logs and profiles to drive repairs and 100% coverage work.
 - Plan archive: docs/plans/2026-12-20-ci-path-filter-queue-audit-increment-1323.md.
+
+
+### Increment 1324 — Bypass stalled CI concurrency group
+- Main HEAD before change: 4d082613ba7b9a9240346207a5e3bd1f939abc17.
+- Rechecked #3481: created 2026-12-20T04:31:03Z, pending, zero jobs, updated_at 04:31:04Z. Rechecked #3479: created 2026-12-20T04:26:18Z, queued; job 156073111758 queued. Both runs use the v2 concurrency group.
+- Recent public GitHub community reports describe similar queued/zero-job run records; these reports are supporting context only, not proof of the cause for this repository.
+- Changed .github/workflows/ci.yml concurrency group suffix from v2 to v3. This is a bounded recovery attempt to isolate the next push from stale group state; prior runs are not cancelled.
+- Awaiting a fresh CI run and runner execution. No Go tests or coverage result is claimed in this increment.
+- Plan archive: docs/plans/2026-12-20-ci-concurrency-group-v3-recovery-increment-1324.md.

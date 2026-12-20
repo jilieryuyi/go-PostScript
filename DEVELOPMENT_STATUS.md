@@ -7199,3 +7199,10 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Obtain runner execution and inspect actual logs/artifacts; then address demonstrated test/coverage failures.
 - [ ] If queue persists, inspect repository/org runner configuration and Actions usage/concurrency limits in GitHub Settings.
 - No test pass or coverage percentage is claimed.
+
+
+## Increment 1324 — CI concurrency group recovery
+- [x] Diagnosed #3481 pending with zero jobs and #3479 queued with its test job queued; both old runs use concurrency group v2.
+- [x] Updated CI concurrency group to v3 to give the next main push an independent queue slot.
+- [ ] Confirm new CI run starts and execute full validation/coverage gates.
+- No test pass or coverage percentage is claimed yet.
