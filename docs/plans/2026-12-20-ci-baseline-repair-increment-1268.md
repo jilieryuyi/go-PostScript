@@ -145,3 +145,13 @@ Restore a trustworthy green test baseline before adding Increment 1267's new str
 - [x] Commits: `79f188c956bdd0ecf71d1f2780dd19c891b224ff` (initial helper form), `6539998528ee1c11276847193313c61092086531` (inline hot-path form to avoid introducing untested Lexer statements).
 - [x] CI #3406 run `50567589711` was cancelled by the immediate follow-up refactor; current CI #3407 run `50567619535` targets `6539998` and is queued.
 - [ ] Confirm CRLF regression tests and full Lexer coverage gate in CI #3407; no pass claimed yet.
+
+
+## Follow-up audit from CI #3405 — confirmed semantic test defects
+- [x] `TestDictionaryAccessPermissionMatrixAndMonotonicity`: ReadOnly → ExecuteOnly is a valid further restriction in the current access lattice (read removed; execute retained); test currently incorrectly expects rejection.
+- [x] `TestEmptyCompositeSnapshotSemantics`: ReadOnly arrays/strings retain execute permission, so `ExecutableValues` / `ExecutableBytes` should succeed; only NoAccess should reject execution snapshots.
+- [x] `TestDictionaryIntegerAndRealKeysShareExactNumericIdentity`: integer 10 and real 10.0 compare numerically equal; a second Put replaces the existing value rather than increasing Len.
+- [x] `TestDictionaryDeleteNumericAliasesPreservesCapacityAndBackingStorage`: deleting a real key numerically equal to an existing integer key must find/delete that entry; the test incorrectly labels it absent.
+- [x] `TestDictionaryCopyFromPreservesCyclicReferenceGraph`: CopyFrom preserves existing source graph reference identity; destination additions are not retroactively inserted into the original source through a peer's back-reference. The final assertion conflicts with the preceding identity assertions.
+- [x] `TestDictionaryIndirectCycleAcrossThreeNodes`: the first dictionary is created with capacity 1 but later receives both the cycle edge and a state key; capacity must be 2.
+- [ ] Apply these test-only corrections in the next grouped Object batch after CI #3407 completes; no production semantics should be changed for these assertions.
