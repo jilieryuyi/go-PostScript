@@ -2261,3 +2261,11 @@
 - [x] CI #3810 / run 50677862710 passed all steps on source SHA 4ab7a35cd6fa3a0c4851bf0a8d777ad33b1c9255.
 - [x] Current main HEAD c0170b93ad0bad3c10cd7147e1edc55dfa3459aa differs from tested source only by documentation commits.
 - Plan: docs/plans/2026-12-21-postscript-homogeneous-array-opaque-position-increment-1518.md.
+
+
+## Increment 1519 — IMPLEMENTED, CI PENDING
+- [x] Added 48 ParseSource cases: 12 reserved/unassigned binary token types × four parser contexts.
+- [x] Exact error positions/messages and failure atomicity asserted.
+- [x] No production changes; tests consolidated in parser/parser_test.go.
+- [ ] Await complete hosted CI on source SHA 3d572e009aade33716bee9ec87ab0cf061a810ed.
+- Plan: docs/plans/2026-12-21-postscript-parsesource-reserved-token-contexts-increment-1519.md.
