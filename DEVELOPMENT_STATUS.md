@@ -441,6 +441,6 @@
 - [x] Plan archived on `main`.
 - [x] Added `TestParseRepresentativePostScriptSourcePrograms` in the existing `parser/parser_test.go`; three Level 1/2/3-style source snippets exercise the complete `ParseSource` Lexer → Parser path.
 - [x] Assertions cover top-level node counts and Dictionary/Array/Procedure AST kinds, including nested Level 3-style DeviceN structure.
-- [ ] Hosted CI and 100% coverage validation pending; do not claim the new test passes until the run completes.
+- [ ] Hosted CI validation pending. Initial CI #3606 identified a gofmt indentation issue in the new test failure-report block; fixed in commit `59df1a4c1e205676bd8e72627244cb5d572a1731`. Before superseded, #3606 passed the coverage gate and Race; baseline tests were skipped by formatting failure, and remaining Fuzz/Vet steps were not complete.
 - No production code changes and no new test file.
 - Source commit: `e84842ed240076774efe7317090a97a6d790f899`; plan: `docs/plans/2026-12-20-representative-postscript-source-integration-increment-1427.md`.
