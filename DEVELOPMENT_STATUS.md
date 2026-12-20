@@ -2003,3 +2003,20 @@
 
 - [x] CI #3793 gofmt identified one extra blank line before the tag tests; corrected in `def385674029d110078ca11f14f23bd0f9a397bc`.
 - [ ] Replacement CI pending on corrected source SHA `def385674029d110078ca11f14f23bd0f9a397bc`.
+
+
+## Increment 1511 — BOS tag metadata through public ParseSource — COMPLETED
+- [x] Added tag preservation matrix: seven representative byte values × four BOS encodings × four contexts.
+- [x] Verified token type, sequence tag, top-level count, decoded object value, and source span.
+- [x] Added rejection matrix for non-zero subsequent record tag bytes across four encodings and four contexts.
+- [x] Asserted LexError, exact diagnostic and BOS introducer position, and no partial Program.
+- [x] Tests consolidated in `parser/parser_test.go`; no new file or production changes.
+- [x] CI #3794 (run `50674254355`) passed all workflow steps on corrected source SHA `def385674029d110078ca11f14f23bd0f9a397bc`: gofmt, full tests, Lexer/Parser 100% coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
+
+## Increment 1512 — Exhaustive BOS tag-byte domain and opaque-position accounting — PLANNED
+- [x] Audited tag byte preservation and opaque payload position advancement.
+- [ ] Test all 256 tag-byte values through ParseSource across BOS token variants 128–131.
+- [ ] Verify following ASCII token positions for LF/CR-containing tag payloads.
+- [ ] Keep tests grouped in `parser/parser_test.go`; no new test file.
+- [ ] Complete CI on final source SHA.
+- Plan: `docs/plans/2026-12-21-postscript-bos-tag-byte-domain-increment-1512.md`.
