@@ -1169,3 +1169,10 @@
 - First hosted run's only failure was `gofmt`: one existing `FuzzParserNeverPanics` seed line had lost its tab indentation during insertion.
 - Full tests, Lexer/Parser 100.0% coverage, Race, all three Fuzz targets, and Vet passed in that run.
 - Fixed the indentation in `parser/parser_test.go`; correction commit `05719bbe3e99b8ab903e35a09def388e3d84e3c3`. Awaiting complete CI validation.
+
+
+## 2026-12-20 — Increment 1465 planned
+- Archived the detailed plan for public ParseSource handling of unterminated ASCII85 strings before implementation.
+- Scope is limited to EOF termination diagnostics, lexical-error parity, no-partial-Program behavior, source coordinates, and the existing public-source Fuzz corpus.
+- Test organization remains consolidated in parser/parser_test.go; no new test file is planned.
+- Current validation baseline: CI #3673 passed for the octal-string increment; Increment 1464's corrected CI is still running and must be reconciled separately.
