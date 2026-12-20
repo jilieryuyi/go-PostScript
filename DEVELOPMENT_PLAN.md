@@ -1232,3 +1232,11 @@
 
 ### Increment 1473 CI validation
 - [x] CI #3705 passed gofmt, `go test ./...`, Lexer/Parser 100.0% coverage gates, Race Detector, all three Fuzz targets, `go vet ./...`, artifact upload, and cleanup.
+
+
+## Increment 1474 — Exhaustive high-bit name bytes through public ParseSource
+- [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-exhaustive-high-bit-name-bytes-public-parse-source-increment-1474.md`.
+- [ ] Exercise every byte 0xA0–0xFF in executable, literal, and immediately-evaluated names through ParseSource.
+- [ ] Assert exact bytes, classifications, execution attributes, AST order, and byte-based spans.
+- [ ] Keep the regression in parser/parser_test.go; no new test file or production changes.
+- [ ] Validate all CI gates before closure.

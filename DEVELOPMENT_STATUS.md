@@ -1250,3 +1250,11 @@
 - [x] CI-driven correction excludes 0x80, which is a binary-token introducer; test fixture now uses 0xE9 and 0xA0.
 - [x] Tests consolidated in parser/parser_test.go; no production code or new test file.
 - [x] CI #3705 (`50652589737`) passed every workflow step on SHA `a87a4145b3cd771fd68940f39b8f31fba75b47a5`.
+
+
+## Increment 1474 — PLANNED
+- [x] Detailed plan archived before implementation.
+- [ ] Exhaustive public ParseSource coverage for high-bit name bytes 0xA0–0xFF.
+- [ ] Cover executable, literal, and immediately-evaluated names with exact byte and span assertions.
+- [ ] Keep tests consolidated in parser/parser_test.go; no new test file.
+- [ ] Full hosted CI validation required before completion.

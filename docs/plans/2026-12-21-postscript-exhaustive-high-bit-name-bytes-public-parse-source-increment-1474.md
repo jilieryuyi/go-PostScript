@@ -1,0 +1,32 @@
+# Increment 1474 — Exhaustive high-bit PostScript name bytes through public ParseSource
+
+Status: PLANNED
+
+## Goal
+Exercise every ordinary high-bit byte from 0xA0 through 0xFF through the public `ParseSource` API, in executable, literal, and immediately-evaluated names. This complements the representative raw-byte cases in Increment 1473 and the exhaustive Lexer-level byte grammar tests.
+
+## Audit
+- Lexer coverage includes `TestLexHighBytesOutsideBinaryTokenRangeRemainNameBytes` and `TestLexNamesPreserveNonASCIIBytesAndBytePositions`.
+- Increment 1473 verifies representative invalid-UTF-8 byte sequences through ParseSource, but not the full allowed high-bit range.
+- Bytes 0x80–0x9F are intentionally excluded because this implementation reserves that range for binary-token introducers; this test targets ordinary high-bit name bytes only.
+- Keep the test in `parser/parser_test.go`; no new file and no production change expected.
+
+## Implementation
+- [ ] Build a name payload containing every byte from 0xA0 through 0xFF.
+- [ ] Parse that payload as executable, literal, and immediately-evaluated names in one public ParseSource input.
+- [ ] Assert exact token kind, text/value bytes, execution attributes, AST order, and byte-based source spans for all three forms.
+- [ ] Keep tests grouped in `parser/parser_test.go`; do not add a test file.
+
+## Validation
+- [ ] Run gofmt and `go test ./...`.
+- [ ] Confirm Lexer and Parser statement coverage gates remain 100.0%.
+- [ ] Confirm Race Detector, all three configured Fuzz targets, and `go vet ./...`.
+- [ ] Inspect hosted CI for the exact final source SHA.
+- [ ] Mark COMPLETE only after the entire workflow succeeds.
+
+## Constraints
+- Development branch: `main`.
+- Preserve byte-oriented PostScript name semantics.
+- Do not treat binary-token introducer bytes 0x80–0x9F as ordinary name bytes.
+- Avoid speculative production changes.
+- Keep tests consolidated and CI failures must be corrected before closure.
