@@ -376,3 +376,10 @@
 - Increment 1406：在 `lexer/lexer_test.go` 添加 `TestLexEveryDelimiterTerminatesLiteralName`，覆盖 `()<>[]{}/%` 十个 ASCII 定界符，断言 LiteralName token、名称值、源文本、起止位置及扫描器停留在定界符前的字节偏移。没有新增测试文件。
 - 新 CI run 50603286286 对应源码 SHA `3c690212e7ba6dd7f7025a93b768b9a963b3fc16`，状态 pending。旧 run 50602921882 因 workflow 的 cancel-in-progress 策略被取消；本轮尚无测试通过结论。
 - Plan: `docs/plans/2026-12-20-postscript-all-delimiter-name-boundary-tests-increment-1406.md`。
+
+
+## 2026-12-20 — Increment 1407 planned
+- 现有用例已覆盖多种 executable/immediately-evaluated name 边界，但未形成对十个 ASCII 定界符的完整统一矩阵。
+- 下一增量计划在 `lexer/lexer_test.go` 对普通 Name 与 Immediately Evaluated Name 分别测试全部十个定界符，断言 token 语义和精确字节跨度；不新增测试文件。
+- 先检查 Increment 1406 CI run 50603286286 的启动和结果，再决定源码提交时机。
+- Plan: `docs/plans/2026-12-20-postscript-executable-name-delimiter-matrix-increment-1407.md`。
