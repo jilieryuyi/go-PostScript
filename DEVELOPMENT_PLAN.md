@@ -6207,7 +6207,7 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 ## Increment 1273 — BOS secondary character offsets and CI cleanup
 - [x] Archived `docs/plans/2026-12-20-bos-character-data-secondary-offsets-and-ci-cleanup-increment-1273.md`.
-- [ ] Align only the earliest character-data region boundary; allow later unaligned references within that region.
-- [ ] Normalize two legacy Parse() test expectations to the diagnostic-position contract and fix gofmt whitespace.
-- [ ] Re-run full CI, including Race, Lexer/Parser coverage, Fuzz, and Vet.
+- [x] Align only the earliest character-data region boundary; allow later unaligned references within that region (`df2e175`).
+- [x] Updated the two Parse() diagnostic-position expectations and fixed gofmt whitespace in existing test files.
+- [ ] CI #3422 (run `50571221778`) is queued; await full tests, Race, Lexer/Parser coverage, Fuzz, and Vet.
 - Status: plan archived; implementation pending.
