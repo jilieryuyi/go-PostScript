@@ -1118,3 +1118,10 @@
 - Source commit: `a7091997c0c70eb27b6e9a0a37c5df11c8ec8ec2`. Hosted CI pending.
 
 - Formatting follow-up: CI #3670 identified gofmt alignment in the new table struct; corrected field alignment and retriggered CI for final candidate SHA `a7091997c0c70eb27b6e9a0a37c5df11c8ec8ec2`.
+
+ 
+## 2026-12-20 — Increment 1461 validation closure
+- CI #3672 (`50645004043`) completed successfully on source SHA `a7091997c0c70eb27b6e9a0a37c5df11c8ec8ec2`.
+- Confirmed gofmt, `go test ./...`, Lexer and Parser 100.0% statement coverage, Race, all three Fuzz targets, `go vet ./...`, diagnostics upload, and cleanup.
+- The first candidate exposed a gofmt alignment failure; corrected field alignment in the final candidate and reran the complete workflow successfully.
+- Closed Increment 1461. Tests remain in `parser/parser_test.go`; no production changes or new test files.
