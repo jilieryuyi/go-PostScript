@@ -1421,3 +1421,13 @@
 - Added a bounded source seed exercising all ordinary high-bit bytes in executable, literal, and immediately-evaluated procedure names plus dictionary key/value names. The public ParseSource parity oracle and validation logic are unchanged.
 - Kept the change in parser/parser_test.go; no new test file or production code changes.
 - Hosted CI #3712 pending; increment remains in progress until all workflow gates pass.
+
+
+## 2026-12-21 — Increment 1476 completed
+- CI #3712 (run 50654407043) passed every workflow step on tested source SHA `2ee884a9ea381c2e5573fda59a0db67fba6f80be`: formatting, full tests, both 100.0% coverage gates, Race Detector, all three Fuzz targets, Vet, artifact upload, and cleanup.
+- Marked the nested high-bit ParseSource parity fuzz seed increment complete; no production changes or new test files.
+
+## 2026-12-21 — Increment 1477 plan
+- Audited existing name/delimiter tests and found binary-token introducer/name-boundary coverage uses only representative bytes (for example 0x88), while the full reserved range 0x80–0x9F is only exhaustively classified and tested in strings/comments.
+- Archived a focused regression plan to exercise all 32 introducer bytes after executable, literal, and immediately-evaluated names, checking exact name spans and that the following scan begins at the introducer.
+- Implementation will remain in lexer/lexer_test.go; no new test file or production change is planned.
