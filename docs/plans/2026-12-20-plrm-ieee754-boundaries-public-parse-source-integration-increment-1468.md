@@ -46,3 +46,9 @@ Add one test function beside TestParseSourcePLRMNumericGrammarPreservesValuesAnd
 - [x] Kept the test in parser/parser_test.go; no new test file and no production code changes.
 - Source commit: `9ef34fa03902c1a72b0d260d74d07480a9fd5403`.
 - [ ] Hosted CI validation pending.
+
+
+## CI formatting correction
+- [x] Initial CI run #3692 flagged gofmt formatting in the newly added test's anonymous struct field alignment.
+- [x] Aligned the fields in source commit `a6be96149fd4ae7139b022aaa1a3a938aa0eb648`; no test behavior or production code changed.
+- [ ] Re-run and complete hosted CI on the corrected source revision.
