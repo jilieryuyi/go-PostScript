@@ -31141,7 +31141,6 @@ func TestParseDecimalExponentOverflowInsideCompositeObjectsPreservesDiagnostics(
 	}
 }
 
-
 func TestParseDecimalIntegerOverflowInsideCompositeObjectsPreservesDiagnostics(t *testing.T) {
 	positive := "1" + strings.Repeat("0", 400)
 	negative := "-" + positive
