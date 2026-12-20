@@ -926,3 +926,9 @@
 - [x] Malformed hexadecimal lexical error propagation and no-partial-AST behavior validated.
 - [x] CI #3657 (`50640673721`) passed all configured gates on source SHA `da1ab1e74fbbbeed750b73b659ae02637fc1dfa1`.
 - [x] Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
+
+## Increment 1456 — IN PROGRESS
+- [x] Plan archived before source changes.
+- [x] Byte-oriented nested whitespace/comment integration test and parity Fuzz seed committed to `main`: `79ac6d976d5e5f2f2deb8d6a904b62bd4ecb4aaf`.
+- [x] Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
+- [ ] Hosted CI validation pending.
