@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"math/big"
 	"reflect"
 	"strings"
 	"testing"
@@ -14445,6 +14446,93 @@ func TestLexBinaryTokenIntroducersRemainDataInStringsAndComments(t *testing.T) {
 						t.Fatalf("comment tokens for byte %d with %s ending = %#v, want Name(tail) and EOF", value, ending.name, commentTokens)
 					}
 				})
+			}
+		})
+	}
+}
+
+
+// TestLexRadixIntegerOverflowIsAtomicAndMatchesNext checks the unsigned
+// 64-bit radix boundary for every PLRM-supported base and verifies that
+// overflow recovery is identical for All() and incremental Next().
+func TestLexRadixIntegerOverflowIsAtomicAndMatchesNext(t *testing.T) {
+	twoTo64 := new(big.Int).Lsh(big.NewInt(1), 64)
+	maxUint64 := new(big.Int).Sub(new(big.Int).Set(twoTo64), big.NewInt(1))
+
+	for base := 2; base <= 36; base++ {
+		base := base
+		t.Run(fmt.Sprintf("base-%02d", base), func(t *testing.T) {
+			valid := fmt.Sprintf("%d#%s", base, maxUint64.Text(base))
+			value, ok := parseNumber(valid)
+			if !ok || value != int64(-1) {
+				t.Fatalf("parseNumber(%q) = (%#v, %v), want int64(-1) bit pattern", valid, value, ok)
+			}
+			validTokens, err := New([]byte(valid)).All()
+			if err != nil || len(validTokens) != 2 || validTokens[0].Kind != Integer ||
+				validTokens[0].Value != int64(-1) || validTokens[1].Kind != EOF {
+				t.Fatalf("lex maximum radix value %q = (%#v, %v), want Integer(-1), EOF", valid, validTokens, err)
+			}
+
+			overflow := fmt.Sprintf("%d#%s", base, twoTo64.Text(base))
+			if !numericSyntax(overflow) {
+				t.Fatalf("numericSyntax(%q) = false, want numeric token classified before range check", overflow)
+			}
+			source := "7\r\n" + overflow + " suffix"
+			wantError := Position{Offset: 3, Line: 2, Column: 1}
+			wantCursor := Position{Offset: 3 + len(overflow), Line: 2, Column: len(overflow) + 1}
+			wantSuffixStart := Position{Offset: 4 + len(overflow), Line: 2, Column: len(overflow) + 2}
+			wantSuffixEnd := Position{Offset: 10 + len(overflow), Line: 2, Column: len(overflow) + 8}
+
+			allLexer := New([]byte(source))
+			allTokens, allErr := allLexer.All()
+			if allTokens != nil {
+				t.Fatalf("All() tokens = %#v, want nil partial result on radix overflow", allTokens)
+			}
+			var allLexErr *LexError
+			if !errors.As(allErr, &allLexErr) {
+				t.Fatalf("All() error = %T (%v), want *LexError", allErr, allErr)
+			}
+			if allLexErr.Message != "numeric value exceeds implementation range" {
+				t.Errorf("All() error message = %q, want numeric range diagnostic", allLexErr.Message)
+			}
+			if allLexErr.Position != wantError {
+				t.Errorf("All() error position = %+v, want %+v", allLexErr.Position, wantError)
+			}
+			if allLexer.position() != wantCursor {
+				t.Errorf("All() cursor = %+v, want offending token end %+v", allLexer.position(), wantCursor)
+			}
+
+			nextLexer := New([]byte(source))
+			prefix, err := nextLexer.Next()
+			if err != nil || prefix.Kind != Integer || prefix.Value != int64(7) {
+				t.Fatalf("first Next() = (%#v, %v), want Integer(7)", prefix, err)
+			}
+			_, nextErr := nextLexer.Next()
+			var nextLexErr *LexError
+			if !errors.As(nextErr, &nextLexErr) {
+				t.Fatalf("overflow Next() error = %T (%v), want *LexError", nextErr, nextErr)
+			}
+			if nextLexErr.Message != allLexErr.Message || nextLexErr.Position != allLexErr.Position {
+				t.Errorf("All()/Next() errors differ: All=%+v, Next=%+v", allLexErr, nextLexErr)
+			}
+			if nextLexer.position() != wantCursor {
+				t.Errorf("incremental Next() cursor = %+v, want %+v", nextLexer.position(), wantCursor)
+			}
+
+			for _, lexer := range []*Lexer{allLexer, nextLexer} {
+				suffix, suffixErr := lexer.Next()
+				if suffixErr != nil {
+					t.Fatalf("Next() after radix overflow: %v", suffixErr)
+				}
+				if suffix.Kind != Name || suffix.Text != "suffix" || suffix.Value != "suffix" ||
+					suffix.Start != wantSuffixStart || suffix.End != wantSuffixEnd {
+					t.Errorf("recovered suffix = %#v, want Name(suffix) span [%+v, %+v)",
+						suffix, wantSuffixStart, wantSuffixEnd)
+				}
+				eof, eofErr := lexer.Next()
+				if eofErr != nil || eof.Kind != EOF {
+					t.Errorf("Next() after recovered suffix = (%#v, %v), want EOF", eof, eofErr)
+				}
 			}
 		})
 	}
