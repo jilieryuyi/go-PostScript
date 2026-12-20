@@ -1482,3 +1482,11 @@
 - Marked Increment 1479 complete.
 - Planned Increment 1480 to add a PLRM-based cross-product matrix for real-number exponents, leading signs, decimal-point placement, exponent case/sign, and digit forms.
 - Archived the detailed plan before implementation at docs/plans/2026-12-21-postscript-real-exponent-grammar-matrix-increment-1480.md.
+
+
+### Increment 1480 implementation
+- Added `TestPostScriptRealExponentGrammarMatrix` to lexer/lexer_test.go.
+- Exercised 216 valid PLRM exponent spellings (4 mantissas × 3 leading signs × 2 exponent markers × 3 exponent signs × 3 digit forms).
+- Exercised 22 malformed exponent spellings, checking they remain ordinary names rather than numeric tokens.
+- Checked consistency across numericSyntax, parseNumber, and Lexer.Next(); no production changes or additional test files.
+- Full hosted CI validation pending.

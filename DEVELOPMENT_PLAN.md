@@ -1351,6 +1351,6 @@
 
 ## Increment 1480 — PostScript real-number exponent grammar matrix
 - [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-real-exponent-grammar-matrix-increment-1480.md`.
-- [ ] Add and run valid/invalid exponent grammar matrix.
-- [ ] Keep tests consolidated in lexer/lexer_test.go; no production changes unless a real defect is demonstrated.
+- [x] Add and run valid/invalid exponent grammar matrix (216 valid combinations and 22 malformed candidates).
+- [x] Keep tests consolidated in lexer/lexer_test.go; no production changes or new test files.
 - [ ] Full hosted CI validation pending.
