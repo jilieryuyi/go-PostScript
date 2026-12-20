@@ -7147,3 +7147,17 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - Plan: docs/plans/2026-12-20-truncated-binary-integer-source-api-increment-1318.md.
 
 - CI follow-up: Go CI #3478 (run 50580556731) now exists for test commit ed51f9b9551768838b0d43dedd83c60c624f23fc; test job is queued, not yet executed.
+
+
+## Increment 1319 — Truncated BOS header through ParseSource
+- [x] Rechecked Go CI #3478; the test job completed as cancelled without logs.
+- [x] Extended TestParseSourceEndToEnd in parser/parser_test.go with a truncated normal BOS header after a valid ASCII integer and CRLF comment.
+- [x] Asserted nil Program, preserved *lexer.LexError, BOS start at offset 13 / line 3 / column 1, and truncated-header diagnostic context.
+- [x] Kept the test in the existing Parser test file.
+- [ ] gofmt and focused Parser test execution.
+- [ ] Full tests, race, vet, fuzz, and Parser/Lexer coverage.
+- [ ] CI result confirmation and failure repair if required.
+- Validation: committed, not executed locally; no pass claimed.
+- Test commit: ac98697882aab970b282c04b036fe9529c7b2412.
+- CI: Go CI #3478 (50580556731) cancelled; no workflow run associated with this commit at archive time.
+- Plan: docs/plans/2026-12-20-truncated-bos-header-source-api-increment-1319.md.
