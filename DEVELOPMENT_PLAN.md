@@ -761,3 +761,9 @@
 - [ ] Assert operand pairing/order, decoded values, BOS wrapper spans, and trailing ASCII pair spans.
 - [ ] Run and reconcile all hosted CI gates on the final source SHA; fix any failures.
 - Status: planned/in progress.
+
+### Increment 1448 implementation update
+- [x] Added all-four-variant public-source BOS dictionary key/value CRLF regression to existing `parser/parser_test.go`.
+- [x] Asserted operand pairing/order, decoded values, BOS wrapper positions, and following ASCII key/value spans.
+- [x] No production changes or new test files; source commit `568e1013a4fbdf230c3a4f080840fa593dc063b2`.
+- [ ] Hosted CI validation pending; retain in-progress status until every required gate passes.
