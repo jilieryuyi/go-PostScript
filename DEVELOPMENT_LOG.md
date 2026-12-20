@@ -167,3 +167,13 @@
 - 现有集中测试已覆盖审计项，无真实缺口；不做无意义生产代码修改，也不增加测试文件。
 - 完整验证仍受 CI #3550 queued 状态阻塞。
 - Plan: `docs/plans/2026-12-20-plrm-string-delimiter-trivia-audit-increment-1386.md`。
+
+
+## 2026-12-20 — Increment 1387: Parser composite grammar/depth audit
+- 审计 parser 的 Array、Procedure、Dictionary 结构语法和 AST 属性，对照 PLRM 第三版 Chapter 3。
+- 确认 bracket array / dictionary 构造为 literal 对象，brace-delimited procedure 为 executable array；Parser 保留 Dictionary 操作数的原始顺序，不越界承担执行阶段的 key/value 配对语义。
+- 核对不同类型的闭合符错配、未闭合 EOF、顶层 EOF 位置预检、深度回滚和兄弟对象深度复用。
+- 核对 ASCII 复合对象、Homogeneous Number Array、BOS array、共享引用和循环引用的深度/节点预算。
+- 现有 `parser/parser_test.go` 已覆盖审计项，无明确缺口；不增加测试文件、不做猜测性源码修改。
+- CI #3550 仍 queued，尚未获得完整测试验证。
+- Plan: `docs/plans/2026-12-20-parser-composite-grammar-depth-audit-increment-1387.md`。
