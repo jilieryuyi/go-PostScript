@@ -5889,3 +5889,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, focused VM tests, full tests, race, and vet; execution is not available through this GitHub connection.
 - [x] Inspect CI: Go CI #3372 for source commit `cb9a618` was cancelled while queued; its test job had no steps. No workflow run is visible for final test commit `09f8c7a`.
 - Status: source and regression commits complete; test/CI validation pending.
+
+
+### 2026-12-20 — Increment 1248: VM execution-context stack identity rollback
+- [x] Archive the plan before test changes: `docs/plans/2026-12-20-vm-stack-identity-rollback-increment-1248.md`.
+- [x] Add a table-driven regression for operator replacement of OperandStack, DictionaryStack, and ExecutionStack in the existing `vm/vm_test.go` (`8fab845f0091ae149e241ce7ffe5180775e99e50`).
+- [x] Assert integrity rejection, restoration of all original stack pointers, execution-stack cleanup, guard release, and successful interpreter reuse.
+- [x] Keep all tests in the existing VM test file; no new test file.
+- [ ] Run gofmt, focused VM tests, full tests, race, and vet; no local execution environment is available through this connection.
+- [x] Inspect CI/status for test commit: no workflow run and no combined status checks are currently visible; test execution remains unverified.
+- Status: regression implementation committed; validation pending.
