@@ -1065,3 +1065,11 @@
 - [x] Fuzz corpus includes representative octal boundary seeds; tests remain consolidated in `parser/parser_test.go`.
 - [x] CI #3673 (`50645356296`) passed all gates on final source SHA `9b2d47be70aa769abe858eab0709f6b0ebffd245`.
 - [x] No production changes or new test files.
+
+ 
+## Increment 1463 — IN PROGRESS
+- [x] Detailed plan archived before implementation.
+- [x] Public ParseSource covers truncated one-, two-, and three-digit octal escapes.
+- [x] Exact error type, message, nil AST, and opening-delimiter offset/line/column asserted, including preceding CRLF.
+- [x] Fuzz corpus extended; tests remain consolidated in `parser/parser_test.go`.
+- [ ] Hosted CI validation pending for source commit `45ef4e2176f49e35b2c953f5a7af21a8ff6f8d83`.
