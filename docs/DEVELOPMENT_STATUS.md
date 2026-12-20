@@ -8794,3 +8794,7 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Corrected overlapping-byte-view test mutation to operate through full-capacity slices.
 - [x] Corrected shared-cycle AST assertions to match finite repeated-index cycle closure.
 - [ ] Resolver mutation of nested overlapping payloads and BOS CRLF boundary tests require fresh CI verification.
+
+
+- [x] Resolver-mutation test fixture corrected: overlapping synthetic payload is retained in an unreferenced BOS table tail, while the declared materialized root remains a valid integer.
+- [ ] CI #3365 is queued for the latest Parser fixture change; BOS CRLF boundary and coverage still require fresh validation.
