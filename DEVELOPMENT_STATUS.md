@@ -6290,3 +6290,23 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - Its `test` job (job ID `156018896168`) remains queued with zero steps executed.
 - Current repository HEAD is `355c6761a0f345507a1b6c589bb2ac3d1a35f273` (documentation follow-up). The source test change is included in its ancestry.
 - No Go tests, race tests, fuzz tests, coverage, or vet result is reported as passed.
+
+## Increment 1258 — BOS native-real fixed-point Parser integration
+- [x] Parser matrix expanded to BOS token types 128–131 and scale 1..31 in existing test file.
+- [x] No new test files or production changes.
+- [ ] gofmt/tests/coverage/race/fuzz/vet pending CI.
+- CI #3390 remains queued; no steps executed; no pass claimed.
+
+## Increment 1259 — Homogeneous IEEE/native finite-real Parser integration
+- [x] Plan archived before implementation.
+- [x] Existing rejection coverage confirmed for NaN and ±Inf across codes 48, 49, 176, 177.
+- [ ] Add positive finite values, signed-zero, subnormal, and max-finite source-to-AST cases in existing parser test file.
+- [ ] Validate AST values and trailing-token offsets; wait for #3390 before Go-source push.
+
+
+
+## CI checkpoint — 2026-12-20 (follow-up)
+- Go CI #3390 (run ID `50563416929`) remains queued and unchanged; job `test` (ID `156018896168`) has zero steps executed.
+- The run targets Parser test commit `4c06520cf5a0ffc7e5248261f0ee4ccb034c9cef`.
+- Documentation-only commits are excluded by the workflow's push path filters, so development plans and logs can be updated without cancelling #3390.
+- A local clone/test attempt could not reach github.com due DNS/network resolution failure; no local Go test result is available.
