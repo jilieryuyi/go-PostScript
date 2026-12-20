@@ -1116,3 +1116,11 @@
 - [x] Detailed plan archived before implementation.
 - [ ] Expand public ParseSource numeric overflow diagnostics and assert Lexer parity.
 - [ ] Full test and hosted CI validation pending.
+
+
+## Increment 1467 — IN PROGRESS
+- [x] Detailed plan archived before implementation.
+- [x] Expanded ParseSource overflow integration coverage for decimal exponent, radix integer, and decimal float overflow.
+- [x] Added post-CRLF/comment overflow after a valid root; nil Program, exact LexError and Lexer parity assertions.
+- [x] Kept all tests in parser/parser_test.go; no production changes or new test files.
+- [ ] Full hosted CI validation pending.
