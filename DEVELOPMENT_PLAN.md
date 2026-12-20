@@ -6636,3 +6636,16 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Validation: investigation checkpoint only; no source change and no test pass claimed.
 - CI: Go CI #3470 pending/queued; no execution output available.
 - Plan archive: `docs/plans/2026-12-20-parser-coverage-ci-recovery-increment-1310.md`.
+
+
+### Increment 1311 — BOS valid token-type range boundary coverage
+- [x] Inspect `validateBinarySequenceMetadata` and the existing consolidated Parser envelope-metadata tests.
+- [x] Extend the existing `TestValidateBinarySequenceMetadataExtendedHeaderBoundaries` table with valid token types 129, 130, and 131 at the exact extended-header boundary.
+- [x] Keep all cases in `parser/parser_test.go`; no new test file.
+- [x] Preserve existing rejection coverage for token types 127 and 132 and the existing valid type 128 boundary.
+- [ ] Run gofmt and focused Parser tests.
+- [ ] Run full `go test ./...`, race, vet, fuzz, and Parser/Lexer coverage.
+- [ ] Confirm GitHub Actions execution and repair demonstrated failures.
+- Validation: test cases committed; execution not verified in this environment.
+- CI: push run lookup for the test commit currently returns no workflow run; recheck after commit propagation.
+- Plan archive: `docs/plans/2026-12-20-bos-valid-token-type-range-increment-1311.md`.
