@@ -94,3 +94,12 @@
 - 新增 Increment 1383：PLRM §3.2.2–§3.2.3 数字与 radix 词法审计计划。测试继续集中在 `lexer/lexer_test.go`。
 - 在 #50596740286 完成前不推送 Go 源码，避免 `cancel-in-progress` 再次取消验收；本次仅归档文档。
 - 计划：`docs/plans/2026-12-20-plrm-numeric-radix-lexical-audit-increment-1383.md`。
+
+
+## 2026-12-20 — Increment 1384 下溢舍入边界计划归档
+- 检查现有 `lexer/lexer_test.go`，确认 `TestLexDecimalRealIEEE754Boundaries` 与 `TestLexDecimalExponentPaddingAndRangeBoundaries` 已覆盖最小正规数、最小非正规数、正负非正规数及正负下溢为零；本轮不重复添加这些用例。
+- 新增 Increment 1384，聚焦最小 binary64 非正规数一半处的 round-to-nearest-even 舍入，以及中点两侧和正负有符号零。精确十进制输入需先核验，不凭近似值臆造中点用例。
+- CI #3541（`50596740286`）失败原因已从日志确认：`lexer/lexer_test.go` 多余空行导致 gofmt 失败，Lexer 覆盖率 99.7% 未达 100%；Parser 覆盖率 100%。
+- 更新时 CI #3547（`50598311856`，源码 SHA `ec5a5cb17fc9169daf34c9970b19655186362285`）仍 pending 且尚无 jobs。考虑 workflow 的 cancel-in-progress，先等待该 run 结束并核对 SHA，再推送源码。
+- 本轮仅归档计划，没有声称执行任何测试或修复已通过。
+- 计划：`docs/plans/2026-12-20-ieee754-decimal-underflow-rounding-audit-increment-1384.md`。
