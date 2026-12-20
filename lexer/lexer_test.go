@@ -3680,17 +3680,20 @@ func TestLexerAdvanceNBoundaries(t *testing.T) {
 // selectors and invalid boolean payloads in standalone binary tokens.
 func TestLexBinaryRejectsReservedRepresentations(t *testing.T) {
 	tests := []struct {
-		name   string
-		source []byte
-		want   string
+		name           string
+		source         []byte
+		want            string
+		wantNextOffset int
 	}{
-		{name: "fixed point selector", source: []byte{137, 48}, want: "invalid fixed-point representation"},
-		{name: "boolean payload", source: []byte{141, 2}, want: "invalid binary boolean value"},
-		{name: "homogeneous array selector", source: []byte{149, 50, 0, 0}, want: "invalid homogeneous-array representation"},
+		{name: "fixed point selector", source: []byte{137, 48}, want: "invalid fixed-point representation", wantNextOffset: 2},
+		{name: "boolean payload", source: []byte{141, 2}, want: "invalid binary boolean value", wantNextOffset: 2},
+		{name: "homogeneous array selector", source: []byte{149, 50, 0, 0}, want: "invalid homogeneous-array representation", wantNextOffset: 4},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			_, err := New(tt.source).Next()
+			source := append(append([]byte(nil), tt.source...), '4', '2')
+			lexer := New(source)
+			_, err := lexer.Next()
 			if err == nil {
 				t.Fatal("Next() error = nil, want malformed binary token error")
 			}
@@ -3703,6 +3706,21 @@ func TestLexBinaryRejectsReservedRepresentations(t *testing.T) {
 			}
 			if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
 				t.Errorf("error position = %+v, want binary token start", lexErr.Position)
+			}
+
+			next, nextErr := lexer.Next()
+			if nextErr != nil {
+				t.Fatalf("Next() after malformed binary token: %v", nextErr)
+			}
+			if next.Kind != Integer || next.Value != int64(42) {
+				t.Fatalf("recovery token = %#v, want integer 42", next)
+			}
+			if next.Start.Offset != tt.wantNextOffset || next.End.Offset != tt.wantNextOffset+2 {
+				t.Errorf("recovery token span = %d..%d, want %d..%d", next.Start.Offset, next.End.Offset, tt.wantNextOffset, tt.wantNextOffset+2)
+			}
+			eof, eofErr := lexer.Next()
+			if eofErr != nil || eof.Kind != EOF || eof.Start.Offset != len(source) {
+				t.Errorf("EOF = %#v, error = %v; want EOF at %d", eof, eofErr, len(source))
 			}
 		})
 	}
