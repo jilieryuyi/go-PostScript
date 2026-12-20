@@ -5954,3 +5954,17 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, focused lexer/parser tests, full suite, coverage, fuzz, race, and vet. These were not run in this environment.
 - [x] Inspect Actions and combined status for the implementation and test commits; record final status after documentation commits.
 - Status: implementation and regression tests committed; execution validation unavailable.
+
+
+### 2026-12-20 — Increment 1254: Lexer/Parser token contract audit
+- [x] Archive the plan before recording conclusions: `docs/plans/2026-12-20-lexer-parser-token-contract-increment-1254.md`.
+- [x] Inspect lexer token construction and binary token source spans.
+- [x] Inspect parser token-kind, source-span, and payload validation.
+- [x] Audit BOS Type 3/6 name mapping, resolver behavior, and executable/literal attributes.
+- [x] Review exact-source-span fuzz coverage and parser token metadata regression tests.
+- [x] Confirm Form Feed and Type 6 semantics are intentional and already tested; no behavior changes made.
+- [x] No concrete uncovered cross-module token-contract defect established; no redundant tests added.
+- [ ] Run Go tests, coverage, fuzz, race, and vet when execution environment is available.
+- [x] Recheck prior Go CI #3385; it remains queued with no status checks and is not a pass.
+- [x] Record next focus: BOS binary real/fixed-point conversion and finite-value policy.
+- Status: audit archived; no code change warranted by inspected evidence.
