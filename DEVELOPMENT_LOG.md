@@ -1060,3 +1060,5 @@
 ### Increment 1458 CI correction
 - CI #3663 (`50642615195`) passed formatting but the test step failed on incorrect expected source positions in the new ParseSource integration case. Recalculated offsets using the source's actual CRLF byte sequence and corrected expected spans in commit `606c0fc1b758c82b858c3fcac7707cfb13450bdb`.
 - Replacement hosted CI validation pending.
+
+- CI #3663 logs confirmed the new test's remaining failures: expected decoded string was written as literal `\\x07` instead of byte `0x07`; the second string's end column should be 7, and the third string's end is offset 35 at line 3 column 3. Corrected these in commit `0cea002daf39e8f4f36fcf976b52a9b3df5805c3`. CI #3663 was superseded/cancelled after the correction; CI #3665 is the final validation candidate.
