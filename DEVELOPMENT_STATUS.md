@@ -744,3 +744,11 @@
 - [x] Asserted decoded values, BOS wrapper spans, key order, and trailing ASCII source positions.
 - [ ] Hosted CI validation pending for source commit `00454758f273f95b0489a4a455f88944c868ffd8`.
 - Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
+
+
+### Increment 1447 — COMPLETE
+- [x] Added public-source nested dictionary coverage for two BOS integer values separated by CRLF comments and ASCII dictionary pairs.
+- [x] Asserted decoded values, both BOS wrapper spans, dictionary key order, and trailing ASCII source positions.
+- [x] CI #3640 passed gofmt, full tests, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
+- Final source commit: `00454758f273f95b0489a4a455f88944c868ffd8`.
+- Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
