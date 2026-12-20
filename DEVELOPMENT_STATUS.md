@@ -6806,3 +6806,9 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] CI #3441: formatting passed; Parser coverage 100.0%; Lexer coverage 99.9% with one uncovered block at `binary.go:387-389`; test and Race jobs failed due to package failures; no race detector warning; three Fuzz targets and `go vet` passed.
 - [ ] CI #3443 validation pending; no Go tests locally executed.
 - Parser failures cluster around BOS shared/cyclic subgraph materialization, source positions, and resolver traversal. VM failures cluster around execution-stack markers, dictionary-stack invariants, rollback, and composite access. These remain open for separate evidence-based increments.
+
+
+## Increment 1291 — Parser BOS graph investigation
+- [x] Plan archived: `docs/plans/2026-12-20-parser-bos-shared-cycle-materialization-increment-1291.md`.
+- [x] Initial CI #3441 diagnostics inspected; parser shared/cyclic graph materialization is the next investigation target.
+- [ ] CI #3443 completion and exact failure matrix pending; no source changes made for this increment yet.

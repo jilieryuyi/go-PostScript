@@ -6383,3 +6383,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Kept all changes in existing module test files; no new test files.
 - [ ] Verify 100% Lexer/Parser coverage and full tests in CI #3443 (run `50575079539`), queued against source `9d460b0`.
 - CI #3441 confirmed Parser coverage 100.0%, Lexer 99.9%; the sole uncovered Lexer block was `lexer/binary.go:387-389`. Its diagnostics artifact `17344843085` had no `WARNING: DATA RACE`; Race failed because the same Parser/VM package tests failed.
+
+
+## Increment 1291 — Parser BOS shared/cyclic materialization investigation
+- [x] Archived the investigation plan before source edits.
+- [ ] Wait for CI #3443 to complete and record exact Parser/VM failure matrix.
+- [ ] Trace root-relative references through overlapping BOS slice views, cycle closure, resolver order, and rollback.
+- [ ] Apply only minimal production fixes or demonstrably correct stale fixtures; keep tests in `parser/parser_test.go`.
+- [ ] Re-run full CI, Race, Fuzz, Vet, and coverage gates.
