@@ -49380,11 +49380,11 @@ func TestParseSourceHomogeneousNumberArraysPreserveValuesAndSpans(t *testing.T) 
 		{name: "float32-native-endian-little-representation", source: encoded(177, putNative32(math.Float32bits(-3.25))), wantKind: lexer.Real, wantValues: []any{float64(-3.25)}},
 	}
 	contexts := []struct {
-		name      string
-		prefix    []byte
-		suffix    []byte
-		child     int
-		rootKind  NodeKind
+		name     string
+		prefix   []byte
+		suffix   []byte
+		child    int
+		rootKind NodeKind
 	}{
 		{name: "top-level", child: -1},
 		{name: "array", prefix: []byte{'['}, suffix: []byte{']'}, child: 0, rootKind: ArrayNode},
@@ -49465,10 +49465,10 @@ func TestParseSourceHomogeneousNumberArraysPreserveValuesAndSpans(t *testing.T) 
 	})
 
 	malformed := []struct {
-		name       string
-		source     []byte
-		wantType   string
-		wantError  string
+		name      string
+		source    []byte
+		wantType  string
+		wantError string
 	}{
 		{name: "invalid-representation", source: []byte{149, 50, 0, 1, 0, 0, 0, 0}, wantType: "lexer", wantError: "invalid homogeneous-array representation 50"},
 		{name: "truncated-float-payload", source: []byte{149, 48, 0, 1}, wantType: "lexer", wantError: "truncated homogeneous number array payload"},
