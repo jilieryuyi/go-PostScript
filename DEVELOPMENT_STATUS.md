@@ -6515,3 +6515,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Commit `7a7de64d5687cdee397c4d092dd3331b6b25583d`.
 - [x] CI #3400 was cancelled by the subsequent push due to configured concurrency cancellation.
 - [ ] CI #3401 run `50566448031` pending; await actual test results.
+
+
+## Increment 1268 — test-quality audit
+- [x] Identified the Array nested-view regression test's missing reallocation trigger and corrected it.
+- [x] Identified several likely test-only defects for follow-up: wrong key literal in read-only CopyFrom assertion, detached snapshot self-mutation expected to revert, undersized fixed-capacity dictionary fixtures, and negative IEEE-754 values expected to have a clear sign bit.
+- [ ] Verify ReadOnly/ExecuteOnly behavior against PLRM before changing tests or production code.
+- [ ] Correct only demonstrably invalid assertions/fixtures, then re-run CI.
+- [ ] CI #3401 remains pending/queued; no validation result yet.
