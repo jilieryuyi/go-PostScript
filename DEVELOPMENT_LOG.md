@@ -454,3 +454,11 @@
 - Tests remain grouped in `lexer/lexer_test.go`; no production changes or new test files. Local formatting and test execution were not available in this workflow.
 - Source commit: `febc349dd0bda02fcfaa9b0e23bb8471d06d3cd2`.
 - Plan: `docs/plans/2026-12-20-comment-mixed-line-ending-recovery-increment-1422.md`.
+
+
+## 2026-12-20 — Increment 1423: delimiter recovery and position correction
+- Corrected the prior Form Feed recovery assertion: Form Feed advances the column without advancing the line.
+- Added grouped Lexer tests verifying recovery after unexpected right-parenthesis and isolated greater-than errors, including exact next-token and EOF spans.
+- No production code changes and no new test files. Go formatting and tests have not been run in this workflow.
+- Source commit: `55eb4fd959db547674c19c513e5082a56f54d2fb`.
+- Plan: `docs/plans/2026-12-20-delimiter-error-recovery-increment-1423.md`.
