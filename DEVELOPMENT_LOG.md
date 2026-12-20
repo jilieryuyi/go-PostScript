@@ -2445,3 +2445,10 @@
 - Current test source now explicitly encodes updated lexical error, cursor semantics, preflight rollback, resolver side-effect and snapshot-isolation contracts.
 - No source patch justified by source-only evidence; CI #3513 remains queued and no test pass is claimed.
 - Archived Increment 1351: docs/plans/2026-12-20-parser-regression-contract-audit-increment-1351.md
+
+
+## Increment 1352 — VM execution-stack test/API audit
+- Rechecked current VM execution-stack implementation and the consolidated VM test file against CI #3513's source revision.
+- Confirmed the prior compile fix remains present and the inspected test API references match current method signatures.
+- No new source patch justified by static evidence; current-source CI remains queued without execution logs.
+- Archived Increment 1352: docs/plans/2026-12-20-vm-execution-stack-audit-increment-1352.md
