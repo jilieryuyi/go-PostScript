@@ -7514,3 +7514,12 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Wait for runner allocation and inspect actual logs. Preserve the queued run rather than making a competing source push that may cancel it.
 - [ ] Once the run advances, address only confirmed failures and complete tests, Lexer/Parser 100% coverage, race, fuzz, vet, and formatting gates.
 - Plan archive: `docs/plans/2026-12-20-ci-queue-and-peek-boundaries-increment-1354.md`.
+
+
+## Increment 1355 — Peek boundary coverage audit
+- [x] Current-source Go CI #50587502137 / test job #156093923829 rechecked; both remain queued, no logs or execution evidence.
+- [x] Static test audit found missing explicit Peek boundary assertions for negative depth, depth equal to stack length, and empty stack.
+- [x] No source changes made while the only source-validation run remains queued.
+- [ ] Add boundary assertions to existing `vm/vm_test.go` once CI is no longer queued; do not create another test file.
+- [ ] Complete full test/coverage/race/fuzz/vet/gofmt gate.
+- Plan archive: `docs/plans/2026-12-20-peek-boundary-audit-increment-1355.md`.
