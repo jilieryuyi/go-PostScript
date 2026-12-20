@@ -2357,3 +2357,9 @@
 - Verified resolver parity fuzz uses parser-stage Resolver. Changes remain in parser/parser_test.go; no new file.
 - CI validation pending; no tests claimed passing.
 - Plan archive: docs/plans/2026-12-20-parser-binary-cycle-fuzz-and-alias-increment-1339.md.
+
+
+### 2026-12-20 — Increment 1340: resolver parity lexer-error contract
+- Corrected the fuzz test's lexical-error branch. ParseSourceWithSystemNameResolver returns immediately when Lexer fails, before Parser construction; the test now asserts no Resolver callback rather than expecting callbacks for encoded names.
+- Changes remain in parser/parser_test.go; validation pending current-source CI.
+- Plan archive: docs/plans/2026-12-20-parser-resolver-lexer-error-contract-increment-1340.md.
