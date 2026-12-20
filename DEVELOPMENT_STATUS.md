@@ -1099,3 +1099,11 @@
 - [x] Root cause of first CI formatting failure identified from hosted logs: missing function-body indentation on an existing Fuzz seed line.
 - [x] Corrected in commit `05719bbe3e99b8ab903e35a09def388e3d84e3c3`.
 - [ ] Corrected commit's full hosted CI pending.
+
+
+## Increment 1465 — IN PROGRESS
+- [x] Detailed development plan archived before implementation.
+- [ ] Public ParseSource EOF coverage for unterminated ASCII85 strings.
+- [ ] Exact lexical error parity, nil Program, and source-coordinate assertions.
+- [ ] Fuzz corpus update; tests remain consolidated in parser/parser_test.go.
+- [ ] Full hosted CI validation pending.
