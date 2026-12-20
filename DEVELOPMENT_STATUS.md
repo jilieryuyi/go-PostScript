@@ -2513,3 +2513,19 @@
 - [x] CI identified double-escaped CRLF in the shared sample helper and one redundant blank line; the EPS header comment therefore swallowed the sample.
 - [x] Fixed Go CRLF escapes and formatting in source commit fb0a2abab9668e582a837afb1d67ada60374aed1.
 - [ ] Replacement CI pending; no production code changed.
+
+
+
+## Increment 1524 — COMPLETED
+- [x] PLRM §3.14.1 / Tables 3.25–3.26 token matrix added to docs/SYNTAX_SUPPORT.md.
+- [x] Verified assigned 132–146 and 149, reserved 147/148, unassigned 150–159, and mixed ASCII/binary token boundaries.
+- [x] All referenced tests exist in consolidated Lexer/Parser test files; no missing case or code change required.
+- [x] CI #3821 passed on unchanged source SHA 7a0ab559d86a38fbd8cdfe2a41c2bbc27133611d.
+- Plan: docs/plans/2026-12-21-plrm-3-14-1-binary-token-encoding-conformance-audit-increment-1524.md.
+
+## Increment 1525 — PLANNED
+- [x] PLRM §3.14.2 Binary Object Sequence audit plan archived.
+- [ ] Audit BOS headers, object records, character data, array references, tags, byte order, and malformed input recovery.
+- [ ] Add only proven missing tests in existing Lexer/Parser test files.
+- [ ] Hosted CI acceptance pending.
+- Plan: docs/plans/2026-12-21-plrm-3-14-2-binary-object-sequence-conformance-audit-increment-1525.md.
