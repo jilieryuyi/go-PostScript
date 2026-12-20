@@ -2551,3 +2551,9 @@
 - Updated VM regression tests to match established PostScript semantics and test setup: execstack bottom-to-top ordering, exit nested within repeat inside loop, stop preserving prior operands, typed nil marker, reentrant execution guard, cleardictstack preserving systemdict only, systemdict capacity sizing, and registered operator key spelling.
 - Latest source/test commit `d5f7869e6db0f573f010777ca588c62f21b8fcf6`; new CI #50588836728 / job #156098016433 is queued.
 - Validation remains pending.
+
+
+## Increment 1362 — Permanent dictionary identity rollback regression
+- The Increment 1361 production fix restores `userDictionaryIdentity`, but its existing deferred rollback test did not exercise that field directly.
+- Added an incremental plan to extend the same VM test and assert pointer identity restoration without adding a test file.
+- CI #50588836728 / job #156098016433 is still queued at the start of this increment.
