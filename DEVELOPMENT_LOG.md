@@ -2288,3 +2288,10 @@
 - The increment targets the remaining evidence gap: a natively authored external PostScript/EPS source whose original bytes contain mixed ASCII and binary token encodings. The existing Dore Tree mixed variant is a controlled mutation and is not represented as a native mixed-encoding source.
 - Scope is constrained to a bounded, rights-cleared fixture under testdata/postscript/ and regression coverage in the existing parser/parser_test.go; no new test file.
 - Status: PLANNED. No source fixture, implementation, or test/CI result is claimed yet.
+
+
+## 2026-12-21 — Increment 1529 source research checkpoint
+- Reviewed PLRM Third Edition §3.14.1/§3.14.2 as the normative reference for mixed ASCII/binary token encoding.
+- Audited the Code Golf Stack Exchange binary-token example and the linked luser-dr00g/G repository. The page contains explanatory byte placeholders/editor-entry notation rather than a verified byte-exact downloadable mixed-encoding source; the linked repository does not establish such a fixture or inspected redistribution license. Both were rejected as corpus sources.
+- Confirmed existing Dore Tree fixture remains ASCII-only; its controlled binary-token mutation is not native mixed-encoding provenance.
+- No fixture/test or production source change made. Increment 1529 remains IN PROGRESS / SOURCE DISCOVERY BLOCKED. Do not claim acceptance until a native byte-preserved, rights-cleared source is found and CI passes.
