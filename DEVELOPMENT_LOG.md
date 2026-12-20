@@ -945,3 +945,7 @@
 ### Increment 1452 CI formatting correction
 - CI #3648 caught an extra blank line before the new test declaration; gofmt failed and test execution was skipped.
 - Removed the extra blank line in source commit `41e5168fdcdc0e1f083073d0c41ea607a270a2e9`; replacement hosted CI pending.
+
+### Increment 1452 test expectation correction
+- CI #3649 showed the test still failed gofmt due to an extra final blank line. Parser coverage also confirmed ASCII `null` and `mark` are executable name tokens, not dedicated Null/Mark token kinds.
+- Updated the expected lexer kind/value/executable attributes and removed the trailing blank line. Correction commit: `d01f8ee2e917034b303c6abb4a3f7d8ca939c581`; hosted CI pending.
