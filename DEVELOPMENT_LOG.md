@@ -966,3 +966,5 @@
 
 ### Increment 1453 replacement CI progress
 - CI #3652 (`50639603669`) is validating source SHA `6e93bd12f76b97c6d1195b7a54175b2a8dd8ed28`. Gofmt passed; full tests and subsequent gates were still running at this checkpoint.
+
+- CI #3652 progress: gofmt, full tests, Lexer/Parser 100.0% statement coverage reports and both coverage gates passed. Race was still running; Fuzz, Vet, and final cleanup remained pending at this checkpoint.
