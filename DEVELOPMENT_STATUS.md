@@ -7102,3 +7102,18 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - Test commit: b8fc9cf6a418c4b7a2b125743d14c983773819a5.
 - CI: no workflow run associated with this commit; prior Go CI #3474 remains queued.
 - Plan: docs/plans/2026-12-20-standalone-binary-token-error-recovery-increment-1315.md.
+
+
+## Increment 1316 — Recovery after unsupported binary markers
+- [x] Rechecked Go CI #3475; its test job remains queued without logs.
+- [x] Extended the existing unsupported/unassigned binary introducer test matrix for types 147–159.
+- [x] Added recovery assertions for each marker: following integer 42 must remain intact at offsets 1..3, followed by EOF.
+- [x] Preserved All()/Next() first-error equality checks and exact error classification.
+- [x] Kept all coverage in lexer/lexer_test.go.
+- [ ] gofmt and focused Lexer test execution.
+- [ ] Full tests, race, vet, fuzz, and Parser/Lexer coverage.
+- [ ] CI result confirmation and failure repair if required.
+- Validation: committed, not executed locally; no pass claimed.
+- Test commit: dcc1846517d1409de84e602c382461cc0c7c53a1.
+- CI: no workflow run associated with this commit; prior Go CI #3475 remains queued.
+- Plan: docs/plans/2026-12-20-unsupported-binary-marker-recovery-increment-1316.md.
