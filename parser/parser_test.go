@@ -176,48 +176,60 @@ func TestParseRepresentativePostScriptSourcePrograms(t *testing.T) {
 }
 
 func TestParseSourceMixedASCIIAndBinaryPrograms(t *testing.T) {
-	t.Run("ASCII around binary object sequence", func(t *testing.T) {
-		source := []byte("/before 1 ")
-		source = append(source, 128, 1, 0, 12)
-		source = append(source, 1, 0, 0, 0, 0, 0, 0, 42)
-		source = append(source, []byte(" /after [2]")...)
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-endian-native-real", tokenType: 130},
+		{name: "little-endian-native-real", tokenType: 131, little: true},
+	}
+	for _, encoding := range encodings {
+		t.Run("ASCII around "+encoding.name+" BOS", func(t *testing.T) {
+			payload := bosParserObject(1, 0, 42, encoding.little)
+			source := []byte("/before 1 ")
+			source = append(source, bosParserSource(encoding.tokenType, 1, payload)...)
+			source = append(source, []byte(" /after [2]")...)
 
-		program, err := ParseSource(source)
-		if err != nil {
-			t.Fatalf("ParseSource() error = %v", err)
-		}
-		if program == nil || len(program.Nodes) != 5 {
-			t.Fatalf("ParseSource() program = %#v, want five top-level objects", program)
-		}
-		if got := program.Nodes[0].Token.Value; got != "before" {
-			t.Errorf("first ASCII name = %#v, want before", got)
-		}
-		if got := program.Nodes[1].Token.Value; got != int64(1) {
-			t.Errorf("second ASCII integer = %#v, want 1", got)
-		}
-		binaryArray := program.Nodes[2]
-		if binaryArray.Kind != ArrayNode || len(binaryArray.Children) != 1 {
-			t.Fatalf("binary sequence AST = %#v, want one-element array", binaryArray)
-		}
-		if got := binaryArray.Children[0].Token.Value; got != int64(42) {
-			t.Errorf("binary sequence integer = %#v, want 42", got)
-		}
-		if got := program.Nodes[3].Token.Value; got != "after" {
-			t.Errorf("trailing ASCII name = %#v, want after", got)
-		}
-		if program.Nodes[4].Kind != ArrayNode || len(program.Nodes[4].Children) != 1 ||
-			program.Nodes[4].Children[0].Token.Value != int64(2) {
-			t.Errorf("trailing ASCII array = %#v, want [2]", program.Nodes[4])
-		}
-		beforeEnd := program.Nodes[1].Token.End.Offset
-		binaryStart := program.Nodes[2].Token.Start.Offset
-		binaryEnd := program.Nodes[2].Token.End.Offset
-		afterStart := program.Nodes[3].Token.Start.Offset
-		if beforeEnd > binaryStart || binaryEnd > afterStart {
-			t.Errorf("source spans overlap around binary sequence: before end=%d, binary=[%d,%d), after start=%d",
-				beforeEnd, binaryStart, binaryEnd, afterStart)
-		}
-	})
+			program, err := ParseSource(source)
+			if err != nil {
+				t.Fatalf("ParseSource() error = %v", err)
+			}
+			if program == nil || len(program.Nodes) != 5 {
+				t.Fatalf("ParseSource() program = %#v, want five top-level objects", program)
+			}
+			if got := program.Nodes[0].Token.Value; got != "before" {
+				t.Errorf("first ASCII name = %#v, want before", got)
+			}
+			if got := program.Nodes[1].Token.Value; got != int64(1) {
+				t.Errorf("second ASCII integer = %#v, want 1", got)
+			}
+			binaryArray := program.Nodes[2]
+			if binaryArray.Kind != ArrayNode || len(binaryArray.Children) != 1 {
+				t.Fatalf("binary sequence AST = %#v, want one-element array", binaryArray)
+			}
+			if got := binaryArray.Children[0].Token.Value; got != int64(42) {
+				t.Errorf("binary sequence integer = %#v, want 42", got)
+			}
+			if got := program.Nodes[3].Token.Value; got != "after" {
+				t.Errorf("trailing ASCII name = %#v, want after", got)
+			}
+			if program.Nodes[4].Kind != ArrayNode || len(program.Nodes[4].Children) != 1 ||
+				program.Nodes[4].Children[0].Token.Value != int64(2) {
+				t.Errorf("trailing ASCII array = %#v, want [2]", program.Nodes[4])
+			}
+			beforeEnd := program.Nodes[1].Token.End.Offset
+			binaryStart := program.Nodes[2].Token.Start.Offset
+			binaryEnd := program.Nodes[2].Token.End.Offset
+			afterStart := program.Nodes[3].Token.Start.Offset
+			if beforeEnd > binaryStart || binaryEnd > afterStart {
+				t.Errorf("source spans overlap around %s BOS: before end=%d, binary=[%d,%d), after start=%d",
+					encoding.name, beforeEnd, binaryStart, binaryEnd, afterStart)
+			}
+		})
+	}
 
 	t.Run("binary string payload preserves delimiters and physical positions", func(t *testing.T) {
 		payload := []byte("[]{}<>%/\r\n")
