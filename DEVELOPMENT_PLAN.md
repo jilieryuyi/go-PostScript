@@ -1675,3 +1675,14 @@
 - [x] Corrected the gofmt blank-line issue identified by CI #3784.
 - [x] CI #3785 (run `50672030267`) passed all workflow steps on exact source SHA `948584e17cc48512ccbd1fdc3f9560a2305038a6`: gofmt, `go test ./...`, both 100% coverage gates, Race, all three Fuzz targets, Vet, artifact upload, and cleanup.
 - [x] Detailed plan archived and updated: `docs/plans/2026-12-21-postscript-bos-max-extended-count-parse-source-increment-1508.md`.
+
+
+## Increment 1509 — Reject every undefined BOS object type through ParseSource — PLANNED
+- [x] Audited the decoder object-type switch: valid codes are 0–6, 9, and 10; undefined codes are 7, 8, and 11–127.
+- [x] Existing public ParseSource malformed-record matrix tests code 7 only; a complete undefined-type namespace matrix is still missing.
+- [ ] Test all undefined codes 7, 8, and 11–127 with both executable-attribute states.
+- [ ] Cover BOS token types 128–131 and top-level/array/procedure/dictionary-value contexts.
+- [ ] Assert exact type-specific LexError, no partial Program, and exact BOS introducer position.
+- [ ] Keep tests in `parser/parser_test.go`; no new file and no production changes.
+- [ ] Complete all hosted CI gates on final source SHA.
+- Plan: `docs/plans/2026-12-21-postscript-bos-undefined-object-type-parse-source-increment-1509.md`.
