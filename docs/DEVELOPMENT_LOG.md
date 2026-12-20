@@ -8413,3 +8413,9 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Race detector passed; lexer fuzz, parser source fuzz, arbitrary parser token-stream fuzz, and go vet all passed.
 - Normal `go test ./...` was skipped due to formatting gate failure, so a fully green CI result is not yet established.
 - Formatting commits: d8cc5917776d70dcc335a8d683d9c073bf0cc96c and 5cc3302b112094016e1483a750b10b2e3a6edf4d. Replacement CI #3588 is pending.
+
+
+## Increment 1413 — 2026-12-20
+- Recorded the outstanding exhaustive 128–159 byte context matrix for parenthesized strings and comments.
+- Kept the regression in the existing `lexer/lexer_test.go`; no new test file or production change planned.
+- CI #3588 (50606408884) was cancelled before runner execution after subsequent pushes; its validation remains unresolved.
