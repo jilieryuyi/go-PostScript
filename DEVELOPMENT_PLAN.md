@@ -37,3 +37,13 @@
 - [ ] Validate final source with full CI; do not equate Go statement coverage with PLRM conformance.
 - Plan archive: `docs/plans/2026-12-20-plrm-binary-object-sequence-audit-increment-1377.md`.
 - Dependency: Increment 1374 CI #3539 remains queued; no source push until it completes.
+
+
+### Increment 1377 audit progress
+- [x] Mapped BOS framing, normal/extended headers, byte-order variants, record/tag handling to implementation and tests.
+- [x] Audited every PLRM Table 3.27 defined object type and required unused-field checks.
+- [x] Audited string/name offsets, array alignment/ranges, empty composites, shared/cyclic references, system-name indices and immediate-name attributes.
+- [x] Reviewed IEEE/native real and fixed-point paths across all four BOS token types.
+- [x] No evidence-backed normative defect found in this pass; no speculative source patch or redundant test added.
+- [ ] Full CI for source commit a76429f remains queued as #3539; real PS/EPS sample corpus validation remains open.
+- Plan: docs/plans/2026-12-20-plrm-binary-object-sequence-audit-increment-1377.md.
