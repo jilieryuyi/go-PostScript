@@ -968,5 +968,5 @@
 
 ## Increment 1458 — IN PROGRESS
 - [x] Detailed development plan archived before implementation.
-- [ ] Public ParseSource literal-string escape integration regression and Fuzz seed pending.
+- [x] Added nested ParseSource literal-string integration coverage and Fuzz seed in `parser/parser_test.go`, source commit `677cee15be8f461fb08c84eb17269b73112c3bb1`.
 - [ ] Hosted CI validation pending; do not mark complete before all gates pass.
