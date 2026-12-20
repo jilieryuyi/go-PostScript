@@ -327,3 +327,7 @@
 - [ ] Assert token kind, decoded/raw value, source spelling and byte span for each case.
 - [ ] Validate with GitHub Actions and fix any failures.
 - Plan: `docs/plans/2026-12-20-postscript-all-delimiter-name-boundary-tests-increment-1406.md`.
+
+- [x] Increment 1406: add table-driven coverage for all ten ASCII delimiters terminating Literal Name; assert token kind/value/Text/start/end byte positions. Test remains in `lexer/lexer_test.go`.
+- [ ] Increment 1406 CI validation: run 50603286286 targets source SHA `3c690212e7ba6dd7f7025a93b768b9a963b3fc16`; latest state pending.
+- Plan: `docs/plans/2026-12-20-postscript-all-delimiter-name-boundary-tests-increment-1406.md`.
