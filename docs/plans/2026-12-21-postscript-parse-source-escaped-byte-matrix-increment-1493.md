@@ -37,3 +37,9 @@ All 256 byte values following a backslash preserve the established Lexer semanti
 - Corrected the diagnostic verb to `%v` in commit `8aa1982d508ec30a7bf244f4372609ddf29540a8`.
 - The Parser coverage, Race, Parser Fuzz, and Vet failures in #3745 are downstream compile failures from this same issue; Lexer grammar Fuzz itself passed.
 - Replacement CI #3746 (run `50663632719`) is queued on the corrected source SHA; no completion claim until all workflow steps pass.
+
+## Final validation — COMPLETED
+- Corrected source SHA: `8aa1982d508ec30a7bf244f4372609ddf29540a8`.
+- CI #3746 (run `50663632719`) completed with conclusion `success`.
+- All 20 workflow steps passed: gofmt, full tests, Lexer/Parser 100% statement coverage gates, Race, all three Fuzz targets, Vet, diagnostic artifact upload, and cleanup.
+- The exhaustive 256-byte × 3-context ParseSource matrix passed as part of the full Parser test suite.
