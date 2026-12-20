@@ -1739,6 +1739,7 @@ func FuzzParserNeverPanics(f *testing.F) {
 	} {
 		f.Add(seed)
 	}
+	f.Add([]byte{'(', 0x80, ')', ' ', '%', 0x9f, '\n', '7'})
 	f.Fuzz(func(t *testing.T, source []byte) {
 		tokens, err := lexer.New(source).All()
 		if err != nil {
@@ -44918,4 +44919,42 @@ func TestParseSourcePostScriptWhitespaceAndCommentsPreserveNestedEncodedStrings(
 	}
 	assertString(dictionary, 1, "<43>", "C")
 	assertString(dictionary, 3, "<~!!!!!~>", string([]byte{0, 0, 0, 0}))
+}
+
+func TestParseSourceBinaryTokenIntroducerBytesRemainStringAndCommentData(t *testing.T) {
+	for value := 128; value <= 159; value++ {
+		t.Run(fmt.Sprintf("byte-%02x", value), func(t *testing.T) {
+			b := byte(value)
+			source := []byte{'(', b, ')', ' ', '%', b, '\n', '7'}
+			program, err := ParseSource(source)
+			if err != nil {
+				t.Fatalf("ParseSource() error = %v", err)
+			}
+			if program == nil || len(program.Nodes) != 2 {
+				t.Fatalf("program = %#v, want literal string and integer roots", program)
+			}
+
+			stringNode := program.Nodes[0]
+			if stringNode.Kind != AtomNode || stringNode.Token.Kind != lexer.String ||
+				stringNode.Token.Value != string([]byte{b}) ||
+				stringNode.Token.Text != string([]byte{'(', b, ')'}) ||
+				stringNode.Executable || len(stringNode.Children) != 0 {
+				t.Fatalf("string node = %#v, want the exact byte %02x preserved as literal data", stringNode, b)
+			}
+			if stringNode.Token.Start != (lexer.Position{Offset: 0, Line: 1, Column: 1}) ||
+				stringNode.Token.End != (lexer.Position{Offset: 3, Line: 1, Column: 4}) {
+				t.Errorf("string span = [%+v, %+v), want [1:1..1:4)", stringNode.Token.Start, stringNode.Token.End)
+			}
+
+			integerNode := program.Nodes[1]
+			if integerNode.Kind != AtomNode || integerNode.Token.Kind != lexer.Integer ||
+				integerNode.Token.Value != int64(7) || integerNode.Token.Text != "7" {
+				t.Fatalf("post-comment node = %#v, want integer 7 after comment containing %02x", integerNode, b)
+			}
+			if integerNode.Token.Start != (lexer.Position{Offset: 7, Line: 2, Column: 1}) ||
+				integerNode.Token.End != (lexer.Position{Offset: 8, Line: 2, Column: 2}) {
+				t.Errorf("post-comment integer span = [%+v, %+v), want [2:1..2:2)", integerNode.Token.Start, integerNode.Token.End)
+			}
+		})
+	}
 }
