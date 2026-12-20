@@ -38,4 +38,10 @@ Close the public API integration gap for Binary Object Sequence extended headers
 - [x] CI formatting feedback was addressed: removed the extra blank line and aligned the context struct fields to gofmt.
 - [x] Corrected the fixture so its binary integer bytes contain no CR/LF; this preserves the Lexer's physical line accounting and allows exact span assertions.
 - [x] Final-source CI #3783: gofmt, `go test ./...`, Lexer/Parser coverage collection and both 100% coverage gates passed.
-- [ ] Race detector, all three Fuzz targets, Vet, diagnostics upload, and cleanup must finish successfully before increment completion.
+- [x] CI #3783 (run `50671550706`) passed Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup on exact source SHA `aab3272aad584eeb768d650939275840dfa0d1c7`.
+
+
+## Completion
+- [x] CI #3783 completed successfully on `aab3272aad584eeb768d650939275840dfa0d1c7`.
+- [x] All planned positive and negative ParseSource matrices passed.
+- [x] No production-code changes were required.
