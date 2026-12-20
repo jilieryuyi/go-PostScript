@@ -2709,3 +2709,9 @@
 - [x] All cases exercise parser, object conversion, and VM execution in existing `vm/vm_test.go`.
 - [ ] Hosted CI acceptance pending.
 - Plan: `docs/plans/2026-12-21-bos-recursive-array-mutation-increment-1532.md`.
+
+### Increment 1532 — CI failure repaired / REVALIDATION PENDING
+- [x] CI #3869 failure traced to cycle-closing BOS array nodes being valid cached references with no expanded children.
+- [x] Conversion now checks the sequence-scoped identity cache before enforcing child-count consistency on new materializations.
+- [x] Test helper failures now target the active subtest.
+- [ ] Full hosted CI revalidation pending.
