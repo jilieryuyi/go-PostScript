@@ -1283,3 +1283,11 @@
 - [x] Fixed test fixture allocation to avoid leading NUL whitespace and removed gofmt extra blank line.
 - [x] Tests remain consolidated in parser/parser_test.go; no production code or new test files.
 - [x] CI #3708 (`50653441919`) passed every step on SHA `53e88e2504494f54ffae60a7587d11f9661348ee`.
+
+
+## Increment 1475 — IN PROGRESS
+- [x] Detailed plan archived before implementation.
+- [x] Added exhaustive high-bit name coverage through public ParseSource in nested procedure and dictionary contexts.
+- [x] Verified executable, literal, immediately-evaluated, dictionary-key, and dictionary-value semantics with exact byte spans.
+- [x] Kept tests consolidated in parser/parser_test.go; no production changes or new test files.
+- [ ] Full formatting, test, coverage, Race, Fuzz, Vet, and hosted CI validation pending.
