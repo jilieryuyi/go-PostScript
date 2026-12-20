@@ -977,3 +977,10 @@
 - [x] CI diagnostics pinpointed remaining issues: escaped-byte expectation and CRLF end columns; fixed in `0cea002daf39e8f4f36fcf976b52a9b3df5805c3`.
 - [x] CI #3664 uncovered a separate stale Form Feed comment test offset (expected byte 14, actual byte 15); corrected in `00c62278fd4096054a79b6933201ef647e73f07c`.
 - [ ] Final replacement CI validation pending.
+
+## Increment 1458 — COMPLETED
+- [x] Added nested public `ParseSource` coverage for three-digit/one-digit octal escapes, escaped CRLF continuation, raw CRLF normalization, exact token source text, and byte/line/column spans.
+- [x] Corrected the decoded BEL expectation and CRLF source positions; also corrected the Form Feed comment trailing integer start offset to byte 15 / column 16.
+- [x] CI #3666 (`50642996625`) passed all configured gates on final source SHA `00c62278fd4096054a79b6933201ef647e73f07c`: gofmt, `go test ./...`, Lexer/Parser 100.0% coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and job completion.
+- [x] Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
+- [x] Detailed plan marked COMPLETE.
