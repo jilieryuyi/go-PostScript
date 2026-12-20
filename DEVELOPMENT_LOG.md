@@ -1497,3 +1497,10 @@
 - Marked Increment 1480 complete.
 - Reviewed existing Parser exponent coverage: representative ParseSource cases exist, but the full Lexer cross-product was not carried end-to-end through a single public ParseSource composite.
 - Archived Increment 1481 to add a 216-valid / 22-malformed exponent integration matrix in parser/parser_test.go.
+
+
+## 2026-12-21 — Increment 1481 implementation
+- Added `TestParseSourceRealExponentGrammarMatrix` to parser/parser_test.go.
+- Built one array source with 216 valid exponent spellings and 22 malformed numeric-like names.
+- Compared every AST token with the corresponding standalone Lexer token; asserted AST kind, token kind/value/text, executable attribute, order, exact byte offsets, and CRLF-aware line/column spans.
+- No production changes and no new test files. Full hosted CI validation pending.
