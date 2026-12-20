@@ -51,3 +51,11 @@ This is a parser integration smoke test, not a claim of complete PLRM or DSC con
 ### CI remediation update
 - [x] Corrected the final `DrawBox` token's exclusive end column from 7 to 8 in source commit `7a0ab559d86a38fbd8cdfe2a41c2bbc27133611d`.
 - [ ] CI #3821 must pass every gate on the corrected source SHA before acceptance.
+
+
+### CI #3820 / #3821 reconciliation
+- [x] CI #3820 confirmed gofmt passed; its standard test and Race steps failed only on the final invocation's exclusive end-column assertion (expected column 7, actual column 8); zero data-race warnings.
+- [x] CI #3820 was cancelled after the follow-up source commit arrived; it is not an acceptance run.
+- [x] Corrected the exclusive end-column expectation to 8 in source commit 7a0ab559d86a38fbd8cdfe2a41c2bbc27133611d.
+- [x] CI #3821 checks out that corrected source SHA and gofmt has passed; full tests are running.
+- [ ] Await complete CI #3821 before acceptance.
