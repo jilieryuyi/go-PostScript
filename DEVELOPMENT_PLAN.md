@@ -402,3 +402,11 @@
 - [x] Strengthened all recovery cases to assert next-token End positions and exact, repeatable EOF positions.
 - [ ] gofmt, focused/full tests, coverage, Race, Fuzz, Vet, and hosted CI validation pending; no pass is claimed.
 - Source commit: `10c4f86c6d200571f720e736b6daf7c41003d209`; plan: `docs/plans/2026-12-20-multiline-lexical-error-recovery-increment-1421.md`.
+
+
+## Increment 1422 — Comment and mixed-line-ending recovery
+- [x] Rechecked `main`, CI #3600, and the Lexer whitespace/comment and `Next`/`All` paths.
+- [x] Added table-driven malformed-hex recovery cases after comments terminated by CR, LF+Form Feed, and mixed CRLF/LF sequences; asserted exact byte/line/column spans.
+- [x] Added coverage confirming `All()` returns nil tokens with the first lexical error, while incremental `Next()` can continue to the following valid integer.
+- [ ] gofmt and Go test execution remain pending; no local validation is claimed.
+- Source commit: `febc349dd0bda02fcfaa9b0e23bb8471d06d3cd2`; plan: `docs/plans/2026-12-20-comment-mixed-line-ending-recovery-increment-1422.md`.
