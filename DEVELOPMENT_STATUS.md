@@ -50,3 +50,11 @@
 - [x] No evidence-backed source defect found; no new test file or redundant test created.
 - [ ] Full hosted CI remains pending (#3539); local clone/test attempt could not start because github.com DNS resolution failed in the container.
 - Plan: `docs/plans/2026-12-20-ascii-binary-mixed-stream-audit-increment-1378.md`.
+
+
+## Increment 1379 — Homogeneous Number Array literal attribute
+- [x] Confirmed PLRM §3.14 Token 149 literal-array requirement and current parser's non-executable AST representation.
+- [x] Added explicit regression assertion to existing `parser/parser_test.go` test `TestParseBinaryBooleanAndHomogeneousArray`.
+- [x] Test grouping preserved; no production source change or new test file.
+- [ ] CI #3540 for source SHA `858443f` is queued; no test/coverage pass claimed yet.
+- Plan: `docs/plans/2026-12-20-homogeneous-number-array-literal-attribute-increment-1379.md`.
