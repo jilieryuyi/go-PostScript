@@ -7584,3 +7584,10 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Coverage gap identified: nil-receiver `Find` lacks a direct assertion.
 - [ ] Add assertion to existing `vm/vm_test.go`; no new test file.
 - [ ] Test and CI validation pending.
+
+
+### Increment 1360 progress update
+- [x] Added nil-receiver `Find` error/no-match assertion to existing VM test.
+- [x] Commit: `94430767a355c8c2f931667dbe056345907e0fc9`.
+- [ ] Test execution pending; no pass claimed.
+- [ ] Previous CI #50588178710 remains queued; no new run returned for latest commit.
