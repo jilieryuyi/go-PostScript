@@ -82,6 +82,75 @@ func TestParserParseMemoizesSequentialSuccessAndFailure(t *testing.T) {
 	}
 }
 
+func TestParseRepresentativePostScriptSourcePrograms(t *testing.T) {
+	tests := []struct {
+		name         string
+		source       string
+		wantRoots    int
+		compositeAt  map[int]NodeKind
+		nestedAtRoot map[int]map[int]NodeKind
+	}{
+		{
+			name: "level one page output",
+			source: "%!PS-Adobe-3.0\n%%BoundingBox: 0 0 300 200\n" +
+				"/Helvetica findfont 12 scalefont setfont\n" +
+				"72 720 moveto (Hello, PostScript!) show showpage\n%%EOF\n",
+			wantRoots: 11,
+		},
+		{
+			name: "level two page device dictionary",
+			source: "%!PS-Adobe-3.0\n%%LanguageLevel: 2\n" +
+				"<< /PageSize [612 792] /ImagingBBox null >> setpagedevice\n",
+			wantRoots:   2,
+			compositeAt: map[int]NodeKind{0: DictionaryNode},
+		},
+		{
+			name: "level three DeviceN color space",
+			source: "%!PS-Adobe-3.0\n%%LanguageLevel: 3\n" +
+				"[/DeviceN [/Cyan /Magenta /Yellow /Black] /DeviceCMYK " +
+				"{ pop pop pop pop 0 0 0 1 }] setcolorspace\n",
+			wantRoots:    2,
+			compositeAt:  map[int]NodeKind{0: ArrayNode},
+			nestedAtRoot: map[int]map[int]NodeKind{
+				0: {1: ArrayNode, 3: ProcedureNode},
+			},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			program, err := ParseSource([]byte(tt.source))
+			if err != nil {
+				t.Fatalf("ParseSource() error = %v", err)
+			}
+			if program == nil || len(program.Nodes) != tt.wantRoots {
+					got := 0
+					if program != nil {
+						got = len(program.Nodes)
+					}
+				t.Fatalf("ParseSource() root count = %d, want %d", got, tt.wantRoots)
+			}
+			for index, wantKind := range tt.compositeAt {
+				if got := program.Nodes[index].Kind; got != wantKind {
+					t.Errorf("root %d kind = %v, want %v", index, got, wantKind)
+				}
+			}
+			for rootIndex, children := range tt.nestedAtRoot {
+				root := program.Nodes[rootIndex]
+				for childIndex, wantKind := range children {
+					if childIndex >= len(root.Children) {
+						t.Errorf("root %d has %d children, cannot inspect child %d", rootIndex, len(root.Children), childIndex)
+						continue
+					}
+					if got := root.Children[childIndex].Kind; got != wantKind {
+						t.Errorf("root %d child %d kind = %v, want %v", rootIndex, childIndex, got, wantKind)
+					}
+				}
+			}
+		})
+	}
+}
+
 func TestParseTopLevelAndComposites(t *testing.T) {
 	program := parseSource(t, "10 /x [1 2] { add } << /a 1 /b [2] >>")
 	if len(program.Nodes) != 5 {
