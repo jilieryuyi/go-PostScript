@@ -1902,3 +1902,9 @@
 - 四种 BOS 编码 × 顶层、数组、过程、字典值四种上下文；检查 LexError、诊断、BOS 起始位置和无部分 Program。
 - 所有测试集中在 parser/parser_test.go，无新增测试文件、无生产代码改动。
 - CI #3804（run 50676199042）在源码 SHA 24146d9b7e05fab3a9b685c6b9e67309886ca9ab 全部通过：gofmt、全量测试、Lexer/Parser 100% 语句覆盖率、Race、三个 Fuzz、Vet、诊断上传及清理。
+
+
+## 2026-12-21 — Increment 1515 计划归档
+- 为继续推进 PostScript 语言解析完整性，启动 Lexer 词法产生式审计，覆盖空白/注释、名称、数字、布尔/null、字符串、Hex、ASCII85、分隔符、BOS 及 ParseSource 源位置与 AST 集成。
+- 先映射已有正向、反向、边界测试，确认真实缺口后才补用例；不以语句覆盖率代替语法完整性，不新增零散测试文件。
+- 计划已归档：docs/plans/2026-12-21-postscript-lexical-grammar-completeness-increment-1515.md。
