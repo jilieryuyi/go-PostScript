@@ -1604,3 +1604,13 @@
 - [x] Final source SHA: `8fdeafc78eb39f58924d8d820084029f2fd26cff`.
 - [x] CI #3743 (run `50662811158`) completed with conclusion `success`; gofmt, all tests, Lexer/Parser 100% coverage gates, Race, three Fuzz targets, Vet, diagnostics upload, and cleanup all passed.
 - [x] Detailed plan updated with final validation: `docs/plans/2026-12-21-postscript-literal-string-escape-parse-source-matrix-increment-1492.md`.
+
+
+## Increment 1493 — ParseSource escaped-byte integration matrix — IN PROGRESS
+- [x] Detailed plan archived before implementation.
+- [x] Audited existing exhaustive Lexer test and identified the remaining public ParseSource integration gap.
+- [x] Added all 256 escaped-byte cases in array, procedure, and dictionary value contexts to existing `parser/parser_test.go`.
+- [x] Verified assertions cover decoded bytes, raw Text/source slice, String/non-executable attributes, AST placement, and source spans.
+- [x] No production changes and no new test files.
+- [ ] Hosted CI #3744 (run `50663289368`) pending on source SHA `93918e27d182e04ff69df6ccbcdb5504c66aab8e`; do not mark complete until all steps pass.
+- Plan: `docs/plans/2026-12-21-postscript-parse-source-escaped-byte-matrix-increment-1493.md`.
