@@ -14,7 +14,7 @@ Scope: retain the actual BOS header width selected from source bytes, and valida
 - [x] 1390.2 Add `HeaderSize` to decoded BOS metadata; the Lexer records the actual 4- or 8-byte header selected from source bytes, while zero remains the legacy/manual-fixture sentinel.
 - [x] 1390.3 Validate explicit header sizes, enforce the 4-byte count maximum of 255 and 8-byte count maximum of 65535, and calculate declared-size capacity using the preserved header width.
 - [x] 1390.4 Extend `lexer/lexer_test.go` and `parser/parser_test.go` in place, including small-count extended-header metadata and malformed envelope boundaries; no new test files.
-- [ ] 1390.5 Run targeted and full tests where execution is available; inspect CI for final source SHA `5fb428f0372db5bc216d62552df40459a3207a5a`. CI #3561 (`50600691507`) is queued; no test result yet.
+- [ ] 1390.5 Run targeted and full tests where execution is available; inspect CI for latest combined source SHA `8f25d3cb33057804f2cb1e70fbf0b08ea5e7f4dc`. CI #3561 (`50600691507`) was cancelled by subsequent source updates before execution. The combined current candidate is CI #3562 (`50600884656`), pending; no test result yet.
 
 ## Compatibility policy
 - Lexer-produced BOS values always carry the actual 4- or 8-byte header width.
@@ -35,3 +35,7 @@ Scope: retain the actual BOS header width selected from source bytes, and valida
 - Parser now rejects explicit 8-byte metadata with `TopLevelCount > 65535`, matching the 16-bit extended-header field width.
 - Added table-driven coverage for the exact 65535 limit and 65536 overflow in the existing `parser/parser_test.go`.
 - CI #3560 was cancelled by subsequent source updates before execution. The current candidate is CI #3561 for the latest source SHA.
+
+## Verification follow-up
+- CI #3561 was cancelled by the next source update before its test job executed. CI #3562 is the current candidate for the combined changes and remains pending.
+- Increment 1391 adds the same width-specific count ceilings to the low-level decoder; see `docs/plans/2026-12-20-lexer-bos-decoder-header-count-consistency-increment-1391.md`.
