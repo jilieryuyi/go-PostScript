@@ -2204,3 +2204,18 @@
 
 - CI #3822 发现共享 EPS 样例 helper 中 CRLF 被双重转义，生成的是字面量反斜杠+r/n，导致首行 DSC 注释吞掉整个样例、解析结果为空；同时 helper 前多一个空行导致 gofmt 失败。
 - 已在 `fb0a2abab9668e582a837afb1d67ada60374aed1` 修正 Go 字符串 CRLF 转义并清理格式。无生产代码变更，确定性测试与 fuzz seed 共用同一份正确字节样例。
+
+
+
+## 2026-12-21 — Increment 1524 Binary Token Encoding audit completed
+- Added a PLRM Third Edition §3.14.1 / Tables 3.25–3.26 traceability matrix to `docs/SYNTAX_SUPPORT.md`.
+- Mapped standard token types 132–146 and 149 to `lexer/binary.go` and exact tests for signed integer variants, fixed-point selector ranges, IEEE/native reals, booleans, short/long strings, system-name references, homogeneous number arrays, opaque payloads and stream continuity.
+- Explicitly classified 147/148 as reserved Display PostScript extensions and 150–159 as unassigned; both groups are rejected rather than claimed as standard LanguageLevel 3 syntax.
+- Verified all test names referenced by the matrix. No missing standard token form or payload test gap was found; no source change was warranted.
+- CI #3821 / run 50680784590 remains the verified CI for unchanged source SHA `7a0ab559d86a38fbd8cdfe2a41c2bbc27133611d`; all gates passed.
+- Increment 1524 is complete as a traceability audit.
+
+## 2026-12-21 — Increment 1525 plan archived
+- Archived `docs/plans/2026-12-21-plrm-3-14-2-binary-object-sequence-conformance-audit-increment-1525.md` before starting the next audit.
+- Next scope is PLRM §3.14.2 (pp. 163–168): BOS normal/extended headers, byte order, object records, names/strings data regions, array references and cycles, tags, boundaries, and error recovery.
+- All tests remain consolidated by module; only specification-proven gaps will be patched.
