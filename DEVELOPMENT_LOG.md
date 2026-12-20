@@ -1836,3 +1836,10 @@
 - Audited remaining Object failures against the implemented access lattice and PostScript dictionary key semantics.
 - Confirmed the listed failures are test expectation/fixture defects: ReadOnly→ExecuteOnly restriction, ReadOnly executable snapshots, integer/real numeric key equality, numeric alias deletion, shallow CopyFrom graph identity, and an undersized cycle fixture.
 - Deferred the grouped test update until CI #3407 finishes to avoid cancelling its validation run.
+
+
+### 2026-12-20 — CI #3407 and staged BOS header CRLF follow-up
+- CI #3407 passed formatting, 100% Lexer/Parser statement coverage, all fuzz stages, and vet; standard tests and Race failed with 85 top-level failures, no explicit data-race warning.
+- The first BOS header change fixed normal-header payload-boundary CRLF accounting but revealed that a genuine CRLF pair can straddle the staged 3-byte and 4-byte extended-header reads.
+- Updated header scanning to count only actual CRLF pairs, carry the pending pair across staged reads, and treat isolated CR/LF-valued header fields as binary data.
+- Commit: `eeea23f`. CI #3408 run `50567842601` queued.
