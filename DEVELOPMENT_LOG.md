@@ -509,3 +509,11 @@
 - The same run passed the Lexer/Parser 100% statement coverage gate and Race. Fuzz and Vet were not yet complete when the run was superseded.
 - Corrected the indentation in the existing `parser/parser_test.go`; no production changes and no new test file.
 - Formatting repair commit: `59df1a4c1e205676bd8e72627244cb5d572a1731`. Replacement CI validation pending.
+
+
+## 2026-12-20 — Increment 1428: EPS page-description integration
+- Archived `docs/plans/2026-12-20-eps-page-description-integration-increment-1428.md` before implementation.
+- Extended the existing grouped Parser integration table with an authored EPS-style DSC page containing graphics-state and vector-path operators. The test asserts 16 root atoms and selected operator-name values.
+- Kept tests in `parser/parser_test.go`; no production code and no new test file.
+- Source commit: `65203bdcc17e68ed0a153b6afc23543b5a67859e`.
+- CI #3607 for prior source commit `59df1a4c1e205676bd8e72627244cb5d572a1731` reports gofmt failure, while coverage gates passed and Race remained in progress. Job logs are currently unavailable via the log endpoint; local clone/gofmt was blocked by DNS failure. CI #3608 for the EPS source revision is pending; validation remains open.
