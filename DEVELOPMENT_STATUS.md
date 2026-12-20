@@ -6176,3 +6176,12 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Local gofmt, focused VM tests, `go test ./...`, race, fuzz, and vet have not been executed; no pass is claimed.
 - CI: no workflow run and no combined status checks are visible for test commit `8fab845f0091ae149e241ce7ffe5180775e99e50`. Validation pending.
 - Plan archive: `docs/plans/2026-12-20-vm-stack-identity-rollback-increment-1248.md`.
+
+
+## Increment 1249 — VM execution guard ownership validation
+- [x] Added an entry-time check that the context still references the same execution guard captured by the interpreter.
+- [x] Added regression coverage proving a replaced guard is rejected before operator dispatch and the interpreter can be reused after restoring the original guard.
+- [x] Tests remain consolidated in `vm/vm_test.go`; no additional test file.
+- [ ] Local gofmt, focused VM tests, `go test ./...`, race, fuzz, and vet have not been executed; no pass is claimed.
+- CI: no workflow run and no combined status checks are visible for test commit `b5667a4a9a8a2dff3b29a7078189351c4f1529c3`. Validation pending.
+- Plan archive: `docs/plans/2026-12-20-vm-execution-guard-ownership-increment-1249.md`.
