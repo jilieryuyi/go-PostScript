@@ -1523,5 +1523,7 @@
 - [x] Added valid BOS + late oversized decimal integer integration case with a counting system-name resolver.
 - [x] Verified nil Program, exact CRLF-aware LexError, Lexer.All() parity, and zero resolver callbacks.
 - [x] Tests consolidated in parser/parser_test.go; no new test file or production change.
-- [x] CI #3731 gofmt failure was isolated to an extra blank line and fixed in commit `6ee514fdab21a9058ff5a5ddb782f742fed41fc6`.
-- [ ] CI #3732 full validation pending.
+- [x] CI #3731 identified both an extra blank line and a malformed BOS fixture whose array reference exceeded the sequence.
+- [x] Fixed formatting in `6ee514fdab21a9058ff5a5ddb782f742fed41fc6`; rebuilt the BOS fixture with four valid name records in `2a12f081fcbbdc15078080667a0af9484d692e77`.
+- [x] CI #3732 passed gofmt but failed tests/Race due to the malformed fixture; superseded by corrected source.
+- [ ] CI #3733 (run `50660095862`) final validation pending.
