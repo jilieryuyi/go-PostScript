@@ -494,7 +494,10 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 	var tag byte
 	minStringOffset := len(payload)
 	arrayRefs := make([]BinaryArrayReference, 0)
-	for i := 0; (i+1)*8 <= minStringOffset; i++ {
+	// Divide the byte boundary before iterating so the loop condition cannot
+	// overflow int when the payload length approaches MaxInt.
+	recordLimit := minStringOffset / 8
+	for i := 0; i < recordLimit; i++ {
 		recordStart := i * 8
 		record := payload[recordStart : recordStart+8]
 		if i == 0 {
