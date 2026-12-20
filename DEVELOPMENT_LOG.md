@@ -2516,3 +2516,10 @@
 - Reviewed `DictionaryStack.Pop`: current code clears the removed backing-array entry to nil before truncating.
 - Archived a regression-test plan; next change will assert this behavior in the existing VM test file.
 - Test execution remains pending; unavailable CI logs are not interpreted as test failures.
+
+
+### Increment 1359 progress update
+- Added a regression check proving the popped dictionary reference is cleared from the underlying stack array.
+- Kept all changes in the existing VM test file.
+- Commit: `cf3cc24b244e5142c4741fe7e564d804e9344e31`.
+- New CI #50588178710 / job #156096003242 is queued. Test execution is pending; the prior run #50588024305 was cancelled after the new push.
