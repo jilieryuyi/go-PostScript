@@ -11,10 +11,16 @@ Branch: `main`
 
 ## Tasks
 - [x] Archive this incremental plan before test edits.
-- [ ] Initialize exactly one dictionary-stack entry in the `dictstack` subtest.
-- [ ] Keep the regression in the existing `vm/vm_test.go`; do not add a test file.
+- [x] Initialize exactly one dictionary-stack entry in the `dictstack` subtest.
+- [x] Keep the regression in the existing `vm/vm_test.go`; no new test file.
 - [ ] Run focused VM test, full suite, Race, Lexer/Parser coverage, Fuzz, and Vet through CI.
-- [ ] Recheck the queued Increment 1280 run and record whether it started or was superseded.
+- [x] Rechecked CI #3429: it remained queued with no steps when the Increment 1281 source commit was pushed; the source push superseded that run under same-ref concurrency.
+
+## Implementation
+- Test commit: `c417ec5b5dcaefce40e0463e02b2f4a0c7a3f50c`.
+- Added one writable dictionary to the direct `dictstack` operator test fixture. The assertion still verifies that only the occupied prefix is written and the destination tail remains unchanged.
+- Production code is unchanged.
+- CI validation pending; no test pass is claimed.
 
 ## Acceptance
 - The focused `TestInspectionStackOperatorsUseValidatedBulkWrites/dictstack` test asserts that the existing one-entry stack is copied to array index 0 and the remaining destination tail is unchanged.
