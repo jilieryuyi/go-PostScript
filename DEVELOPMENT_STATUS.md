@@ -6754,3 +6754,12 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Kept both tests in `lexer/lexer_test.go`; no new test file.
 - [ ] CI validation pending; the prior Lexer coverage was 99.7%, Parser coverage 100.0%.
 - [ ] Parser/VM and other Lexer failures from CI #3430 remain separate triage items.
+
+
+## Increment 1287 — BOS string offsets and complete object records
+- [x] Applied PLRM §3.14.2 distinction: strings have no alignment requirement; array offsets must be multiples of 8.
+- [x] Updated record scanning to consume complete records only; reject partial record tails when no string data exists.
+- [x] Removed erroneous alignment-specific error paths for out-of-range string/name references.
+- [x] Updated regression tests and kept them grouped in `lexer/lexer_test.go`.
+- [ ] CI validation pending; no local Go test result claimed.
+- Source commits: `6588a90`, `6772d7b`, `66cb6d8`.

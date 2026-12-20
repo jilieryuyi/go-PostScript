@@ -6316,3 +6316,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Triage remaining current-head Parser/VM failures from CI #3430 against source/spec; no blanket expectation changes.
 - Test commit: `ea8b5ba1ccced77ba5fdc95106e28f669317c78b`.
 - Status: regression tests added; CI validation pending.
+
+
+## Increment 1287 — BOS string offset and record scanning semantics
+- [x] Archived the increment plan before code changes.
+- [x] Changed the BOS object-record scan to parse only complete 8-byte records up to the earliest string/name offset; unaligned string offsets no longer cause a partial record read.
+- [x] Removed incorrect 8-byte alignment diagnostics from string and name range failures; only array offsets require 8-byte alignment.
+- [x] Added a no-string-data tail check so an incomplete trailing object record is still rejected.
+- [x] Corrected BOS regression fixtures: out-of-range unaligned name/string ranges now assert bounds errors; string overlap asserts overlap; the partial-record parity test now uses a genuinely truncated no-string payload.
+- [x] Kept tests in existing `lexer/lexer_test.go`; no new test file.
+- [ ] CI validation of focused/full Lexer tests, 100% Lexer coverage, Parser/VM tests, Race, Fuzz and Vet.
+- Source commits: `6588a90`, `6772d7b`, `66cb6d8`.
+- Status: specification-driven implementation and regression updates committed; validation pending.
