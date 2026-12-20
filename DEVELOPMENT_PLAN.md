@@ -5834,3 +5834,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Verify Lexer 100.0% coverage, parser/full tests, race, fuzz, and vet.
 - Status: implementation committed; current-source CI pending.
 
+
+
+### 2026-12-20 — Increment 1236: parser Illegal-token atomicity fixture
+- [x] Archive `docs/plans/2026-12-20-parser-illegal-token-atomicity-fixture-increment-1236.md` before test modification.
+- [ ] Align expected diagnostic with the trailing `lexer.Illegal` token (`illegal token`).
+- [ ] Preserve cursor, depth, no-partial-program, and cached-error assertions.
+- [ ] Verify parser and all CI quality gates.
+- Status: plan archived; test update pending.
