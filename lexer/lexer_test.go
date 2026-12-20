@@ -12555,6 +12555,96 @@ func TestLexDecimalExponentOverflowAndMalformedClassification(t *testing.T) {
 	}
 }
 
+func TestLexAllDecimalExponentOverflowIsAtomicAndMatchesNext(t *testing.T) {
+	tests := []struct {
+		name          string
+		source        string
+		wantPosition  Position
+		wantPrefix    []Kind
+	}{
+		{
+			name:         "overflow-at-input-start",
+			source:       "1e309",
+			wantPosition: Position{Offset: 0, Line: 1, Column: 1},
+		},
+		{
+			name:         "positive-overflow-after-integer",
+			source:       "7 1E+309",
+			wantPosition: Position{Offset: 2, Line: 1, Column: 3},
+			wantPrefix:   []Kind{Integer},
+		},
+		{
+			name:         "negative-overflow-after-real-and-crlf",
+			source:       "1.5\r\n-1e309",
+			wantPosition: Position{Offset: 5, Line: 2, Column: 1},
+			wantPrefix:   []Kind{Real},
+		},
+		{
+			name:         "exponent-parser-range-after-integer",
+			source:       "8 9.99e999999999999999999999999999999999999",
+			wantPosition: Position{Offset: 2, Line: 1, Column: 3},
+			wantPrefix:   []Kind{Integer},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			allLexer := New([]byte(tt.source))
+			allTokens, allErr := allLexer.All()
+			if allTokens != nil {
+				t.Fatalf("All() tokens = %#v, want nil on numeric overflow", allTokens)
+			}
+			var allLexErr *LexError
+			if !errors.As(allErr, &allLexErr) {
+				t.Fatalf("All() error = %T (%v), want *LexError", allErr, allErr)
+			}
+			if allLexErr.Position != tt.wantPosition {
+				t.Errorf("All() error position = %+v, want %+v", allLexErr.Position, tt.wantPosition)
+			}
+			if allLexErr.Message != "numeric value exceeds implementation range" {
+				t.Errorf("All() error message = %q, want numeric range diagnostic", allLexErr.Message)
+			}
+
+			nextLexer := New([]byte(tt.source))
+			var prefix []Token
+			var nextErr error
+			for steps := 0; steps <= len(tt.source); steps++ {
+				var token Token
+				token, nextErr = nextLexer.Next()
+				if nextErr != nil {
+					break
+				}
+				if token.Kind == EOF {
+					t.Fatal("Next() reached EOF; want numeric overflow error")
+				}
+				prefix = append(prefix, token)
+			}
+			var nextLexErr *LexError
+			if !errors.As(nextErr, &nextLexErr) {
+				t.Fatalf("incremental Next() error = %T (%v), want *LexError", nextErr, nextErr)
+			}
+			if nextLexErr.Position != allLexErr.Position || nextLexErr.Message != allLexErr.Message {
+				t.Errorf("All()/Next() errors differ: All=%+v, Next=%+v", allLexErr, nextLexErr)
+			}
+			if len(prefix) != len(tt.wantPrefix) {
+				t.Fatalf("Next() prefix has %d tokens, want %d: %#v", len(prefix), len(tt.wantPrefix), prefix)
+			}
+			for i, wantKind := range tt.wantPrefix {
+				if prefix[i].Kind != wantKind {
+					t.Errorf("prefix token %d kind = %s, want %s", i, prefix[i].Kind, wantKind)
+				}
+			}
+			if allLexer.off != nextLexer.off || allLexer.position() != nextLexer.position() {
+				t.Errorf("All() cursor = %d / %+v, Next() cursor = %d / %+v",
+					allLexer.off, allLexer.position(), nextLexer.off, nextLexer.position())
+			}
+			if allLexer.off != len(tt.source) {
+				t.Errorf("cursor after overflow = %d, want consumed token end %d", allLexer.off, len(tt.source))
+			}
+		})
+	}
+}
+
 // TestLexDecimalExponentTokenSpansAcrossSeparators pins down source positions
 // for exponent-form reals separated by comments, tabs, CRLF, and LF.
 func TestLexDecimalExponentTokenSpansAcrossSeparators(t *testing.T) {

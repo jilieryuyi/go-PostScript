@@ -11,13 +11,19 @@ Verify that decimal exponent values with valid PostScript numeric spelling but v
 - A focused aggregate-API regression for decimal exponent overflow after zero or more valid prefix tokens was not found.
 
 ## Implementation
-- [ ] Add one table-driven test to existing lexer/lexer_test.go.
-- [ ] Cover positive/negative exponent overflow and an exponent too large for ParseFloat's exponent parser.
-- [ ] Test the overflow token at source offset zero and after valid integer/real prefix tokens, including CRLF-separated input.
-- [ ] Assert All() returns nil tokens and a *LexError at the exact overflow token start.
-- [ ] Assert incremental Next() yields the same preceding tokens and equivalent LexError, with deterministic cursor position.
-- [ ] Assert error message remains "numeric value exceeds implementation range".
-- [ ] Keep tests in lexer/lexer_test.go; no new test file and no production change unless a demonstrated defect is found.
+- [x] Add one table-driven test to existing lexer/lexer_test.go.
+- [x] Cover positive/negative exponent overflow and an exponent too large for ParseFloat's exponent parser.
+- [x] Test the overflow token at source offset zero and after valid integer/real prefix tokens, including CRLF-separated input.
+- [x] Assert All() returns nil tokens and a *LexError at the exact overflow token start.
+- [x] Assert incremental Next() yields the same preceding tokens and equivalent LexError, with deterministic cursor position.
+- [x] Assert error message remains "numeric value exceeds implementation range".
+- [x] Keep tests in lexer/lexer_test.go; no new test file and no production change unless a demonstrated defect is found.
+
+### Implementation result
+- Added `TestLexAllDecimalExponentOverflowIsAtomicAndMatchesNext` to lexer/lexer_test.go.
+- Covers overflow at offset zero, after an integer, after a CRLF-separated real, and an exponent string beyond ParseFloat's exponent parser range.
+- Verifies nil All() tokens, exact LexError position/message, preceding Next() tokens, and identical final cursor/position.
+- No production changes or new test files.
 
 ## Validation
 - [ ] gofmt and go test ./...

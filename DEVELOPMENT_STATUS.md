@@ -1450,3 +1450,11 @@
 - [ ] Add Lexer.All() overflow atomicity tests for decimal exponent values.
 - [ ] Verify exact errors and prefix-token behavior.
 - [ ] Full hosted CI validation pending.
+
+
+### Increment 1483 implementation update — IN PROGRESS
+- [x] Added TestLexAllDecimalExponentOverflowIsAtomicAndMatchesNext to lexer/lexer_test.go.
+- [x] Covered four overflow cases: at input start, after an integer, after a CRLF-separated real, and an exponent outside ParseFloat's exponent parser range.
+- [x] Verified All() returns nil partial tokens, exact *LexError origin/message, Next() prefix-token parity, and identical cursor position.
+- [x] No production changes and no new test files.
+- [ ] Full hosted CI validation pending.

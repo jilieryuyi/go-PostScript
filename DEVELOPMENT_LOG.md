@@ -1532,3 +1532,10 @@
 - CI #3722 (run 50657258371) passed all 20 workflow steps on source SHA `cbf4142d1e34722e23c5f5753c1ee11753031c98`: formatting, full tests, Lexer/Parser 100% statement coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
 - Marked Increment 1482 complete. The Parser exponent matrix now covers array elements, procedure operands, and dictionary values.
 - Planned Increment 1483 to add missing Lexer.All() atomicity checks for decimal exponent overflow at the beginning of input and after valid prefix tokens. Detailed plan archived before implementation.
+
+
+## 2026-12-21 — Increment 1483 implementation
+- Added `TestLexAllDecimalExponentOverflowIsAtomicAndMatchesNext` to lexer/lexer_test.go.
+- Covered overflow at input start, after an integer prefix, after a CRLF-separated real prefix, and a syntactically valid exponent too large for ParseFloat's exponent parser.
+- Verified All() returns nil tokens, *LexError position/message matches Next(), valid prefix tokens are preserved by incremental Next(), and both scanners stop at identical cursor/position.
+- No production changes or new test files. Full hosted CI validation pending.
