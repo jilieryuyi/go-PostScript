@@ -6734,3 +6734,18 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Test commit: 3b2dcde976ede43beb0d38ba2d8f7f58dc4a7ce3.
 - CI: Go CI #3476 (50580236033) was cancelled; no run is associated with this increment's test commit.
 - Plan archive: docs/plans/2026-12-20-parser-source-unassigned-binary-marker-increment-1317.md.
+
+
+### Increment 1318 — Truncated binary integer through ParseSource
+- [x] Recheck Go CI #3477; its test job completed as cancelled without logs, so it provides no test result.
+- [x] Review ParseSource end-to-end lexical failure assertions and binary integer token framing.
+- [x] Extend the existing TestParseSourceEndToEnd in parser/parser_test.go with a truncated type-132 binary integer after a valid ASCII integer and CRLF comment.
+- [x] Assert no partial Program is returned and the original *lexer.LexError reports offset 12, line 2, column 3 with the exact truncated-payload diagnostic.
+- [x] Keep coverage in the existing Parser test file; no new test file.
+- [ ] Run gofmt and focused Parser test.
+- [ ] Run full go test ./..., race, vet, fuzz, and Parser/Lexer coverage.
+- [ ] Confirm CI execution; no workflow run is associated with test commit ed51f9b9551768838b0d43dedd83c60c624f23fc at archive time.
+- Validation: regression assertion committed; execution not verified; no test pass claimed.
+- Test commit: ed51f9b9551768838b0d43dedd83c60c624f23fc.
+- CI: Go CI #3477 (50580435974) cancelled; no run is associated with this increment's test commit at archive time.
+- Plan archive: docs/plans/2026-12-20-truncated-binary-integer-source-api-increment-1318.md.
