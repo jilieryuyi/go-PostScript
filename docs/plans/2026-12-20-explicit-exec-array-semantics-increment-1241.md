@@ -25,4 +25,4 @@ Branch: `main`
 No local Go execution is available through the GitHub contents interface. CI is the validation authority for this increment. Do not report tests as passing until the matching commit's workflow completes.
 
 ## Status
-Plan archived. Explicit-exec implementation and test-fixture corrections committed. CI #3358 is queued for the latest test commit; validation is pending. Nested Stopped cleanup and complete parser coverage remain open.
+Plan archived. Explicit-exec implementation and test-fixture corrections committed. CI #3358 is queued for the latest test commit; validation is pending. Nested Stopped observer-depth fixture is corrected; CI validation and Parser coverage remain open.
