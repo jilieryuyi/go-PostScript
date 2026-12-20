@@ -2106,3 +2106,20 @@
 - [ ] Add only missing cases to lexer/lexer_test.go and parser/parser_test.go; no new test files.
 - [ ] Complete full hosted CI on the exact final code SHA.
 - Plan: docs/plans/2026-12-21-plrm-3-14-1-binary-token-encoding-conformance-audit-increment-1524.md.
+
+
+## Increment 1524 — PLRM 3.14.1 Binary Token Encoding conformance audit — COMPLETED
+- [x] Added the token-type traceability matrix to docs/SYNTAX_SUPPORT.md for 132–146 and 149, including payload representations, byte order, fixed-point selectors, IEEE/native reals, booleans, strings, system names, and homogeneous arrays.
+- [x] Verified reserved 147/148 Display PostScript extensions and unassigned 150–159 are explicitly rejected.
+- [x] Verified every referenced regression test name against current lexer/lexer_test.go and parser/parser_test.go.
+- [x] No missing standard token form was found; no speculative code/test change was made.
+- [x] CI #3821 / run 50680784590 passed all gates on unchanged code SHA 7a0ab559d86a38fbd8cdfe2a41c2bbc27133611d.
+- Plan: docs/plans/2026-12-21-plrm-3-14-1-binary-token-encoding-conformance-audit-increment-1524.md.
+
+## Increment 1525 — PLRM 3.14.2 Binary Object Sequence conformance audit — PLANNED
+- [x] Archived the plan before audit/implementation.
+- [ ] Build a BOS header/record/data/reference/tag traceability matrix in docs/SYNTAX_SUPPORT.md.
+- [ ] Verify normal/extended headers, all four token encodings, object record types/attributes, string/name data ranges, array-reference graphs, and malformed recovery.
+- [ ] Add only proven missing cases to existing lexer/parser test files; no new test files.
+- [ ] Run complete hosted CI on the exact final source SHA.
+- Plan: docs/plans/2026-12-21-plrm-3-14-2-binary-object-sequence-conformance-audit-increment-1525.md.
