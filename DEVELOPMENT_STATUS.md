@@ -901,3 +901,8 @@
 - [x] Nested ASCII85 ParseSource integration and malformed-input error propagation tests committed to `main`.
 - [x] CI #3654 (`50639957108`) passed all configured gates on source SHA `88af509f516e72078bfd30b93ff9e6e1c3f39322`.
 - [x] Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
+
+### Increment 1455 CI correction — IN PROGRESS
+- [x] CI #3655 reported gofmt failure on source SHA `74bb9f8d982fd3da68368b409ec774e6a7c56431`; tests were skipped.
+- [x] Corrected anonymous struct formatting in source commit `010c1969ba0294bdfc90611eef43a9a6e868b5e3`.
+- [ ] Replacement CI pending; increment remains open.
