@@ -6349,3 +6349,19 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Kept tests in `parser/parser_test.go`; no new test file and no production behavior changed.
 - [ ] Validate with CI; no local Go test execution or pass is claimed.
 - Test commits: `4700ddf`, `1b7b560`.
+
+
+## Increment 1289 — reconcile BOS alignment fixtures and coverage
+- [x] Archived the increment plan before edits.
+- [x] Removed the invalid malformed-name case for a valid unaligned byte offset; added positive unaligned Name coverage.
+- [x] Replaced the unaligned-string rejection test with positive unaligned String offset coverage.
+- [x] Converted direct partial-record rejection to a true no-string payload with two complete records plus one trailing byte.
+- [x] Converted the lexer partial-record/string-region test into positive unaligned character-data coverage; retained separate genuine no-string partial-record rejection.
+- [x] Fixed cross-type shared payload top-level count from one to two.
+- [x] Fixed little-endian extended-header top-level count encoding.
+- [x] Updated unaligned character-data boundary fixture and fuzz invariant to allow byte offsets not divisible by eight while retaining floor(offset/8) record count.
+- [x] Corrected dictionary mixed-CRLF parser position expectation.
+- [x] Added a direct staged-read CRLF regression targeting `pendingCR` in the BOS header reader.
+- [x] Kept tests in existing Lexer/Parser test files; no new test file.
+- [ ] Validate full tests, Race, Fuzz, Vet and 100% Lexer/Parser coverage in CI.
+- Test commits: `1073734`, `7b580ac`.

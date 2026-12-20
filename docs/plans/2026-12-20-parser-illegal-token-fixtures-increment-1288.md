@@ -15,6 +15,7 @@ The captured CI #3430 Parser failures include two tests that do not construct th
 - [x] Rewrote mixed-newline diagnostics test to use the helper; it now asserts the actual Illegal token position and parser error position.
 - [x] Rewrote partial-program rollback test to use the helper; the marker is not passed to the lexer as ordinary source.
 - [x] Kept all Parser tests in `parser/parser_test.go`; no new test file.
+- [x] Corrected the remaining dictionary mixed-newline expected position to the actual lexer-derived offset/line/column.
 - [ ] Wait for CI validation; do not claim tests pass without a new run.
 
 ## Validation
