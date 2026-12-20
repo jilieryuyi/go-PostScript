@@ -226,3 +226,12 @@
 - [ ] Run targeted/full tests, race, fuzz, vet, gofmt and Lexer/Parser 100% statement coverage.
 - [x] CI reconciliation: run 50601485994 cancelled by source push; replacement run 50601722932 queued, not a pass.
 - Plan: `docs/plans/2026-12-20-bos-character-payload-byte-semantics-increment-1396.md`.
+
+
+## Increment 1397 — BOS semantic-error CRLF cursor recovery
+- [x] Add four-encoding × normal/extended-header recovery matrix in existing `lexer/lexer_test.go`.
+- [x] Assert malformed BOS payload remains unconsumed and cursor stays at header boundary.
+- [x] Assert CRLF is counted as one line break and recovered Integer/Name/EOF positions are exact.
+- [ ] Run targeted/full tests, race, fuzz, vet, gofmt and Lexer/Parser 100% statement coverage.
+- [x] CI reconciliation: run 50601722932 cancelled by source push; replacement run 50601857331 queued, not a pass.
+- Plan: `docs/plans/2026-12-20-bos-semantic-error-crlf-recovery-increment-1397.md`.
