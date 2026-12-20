@@ -98,3 +98,17 @@ PLANNED — archived before implementation.
 - [x] Race detector passed.
 - [x] Lexer grammar Fuzz passed.
 - [ ] Parser source Fuzz, Parser arbitrary-token-stream Fuzz, Vet, and diagnostics remain pending.
+
+
+### Final acceptance — CI #3818
+- [x] CI #3818 / run 50680204569 completed SUCCESS on exact source SHA 0533c69383ff72ebd4f0a3dbca29e6904ba62789.
+- [x] gofmt passed.
+- [x] Full `go test ./...` passed, including all 84 malformed primitive ParseSource combinations.
+- [x] Lexer and Parser statement coverage enforcement passed at 100.0% each.
+- [x] Race detector passed.
+- [x] Lexer grammar Fuzz passed.
+- [x] Parser source grammar Fuzz passed.
+- [x] Parser arbitrary-token-stream Fuzz passed.
+- [x] `go vet ./...` passed.
+- [x] Coverage and test/race diagnostic artifacts uploaded successfully.
+- Status: COMPLETED.
