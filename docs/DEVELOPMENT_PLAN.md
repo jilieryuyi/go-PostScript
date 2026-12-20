@@ -7441,3 +7441,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Committed the BOS fixture correction to main as 3f9f04d.
 - [x] Archived Increment 1410 plan and reconciled code/documentation tasks.
 - [ ] CI #3586 remains queued with no runner steps/logs; full test/Race/coverage/Fuzz/Vet validation pending.
+
+
+### 2026-12-20 — Increment 1411: Parser token-dispatch compatibility audit
+- [ ] Enumerate all Lexer-emitted token kinds and compare them with Parser object dispatch and structural preflight.
+- [ ] Trace ambiguous kinds to their PostScript grammar roles; add grouped Parser tests only for proven gaps.
+- [ ] Preserve resolver, source-span, depth, and failure-cursor guarantees.
+- [ ] Validate with hosted CI, full tests, Race, Lexer/Parser 100% statement coverage, Fuzz, and Vet.
+- Plan: docs/plans/2026-12-20-parser-token-dispatch-compatibility-audit-increment-1411.md.
+- CI #3586 remains queued with no runner steps/logs; no passing result claimed.
