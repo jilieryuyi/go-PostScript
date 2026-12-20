@@ -449,3 +449,12 @@ The decoder validates offset/length pairs with subtraction-based unsigned bounds
 - Each combination verifies rejection at max depth 2 and acceptance at the exact max depth 3 boundary, including the nested array reference and integer payload.
 - This specifically cross-checks byte-order handling against shared ASCII/BOS composite-depth accounting; it is not a complete BOS conformance claim.
 - Source commit: `35773cafefbacaaaab7f10de71f2ea8ba615343e`. CI #3617 (run `50613409386`) exposed a test-only gofmt and dictionary-child assertion issue; corrected in commits `e4674b36e1eb4d25fbaf31ad2ea8eab27642c392` and `de01aa700014a7873123c7b357c416fee475f850`. CI #3619 (run `50613646814`, source SHA `de01aa700014a7873123c7b357c416fee475f850`) passed gofmt, full tests, 100% Lexer/Parser statement coverage and gate, Race, all Fuzz targets, and Vet.
+
+
+## Public-source BOS cyclic-reference byte-order matrix — Increment 1435
+
+- Added source-level two-node Type 9 cycle coverage for BOS token types 128–131 using `ParseSourceWithMaxDepth`.
+- All four cases verify cycle closure is rejected at maxDepth 3 and accepted at maxDepth 4; the AST terminates in a finite leaf retaining the original array-reference metadata.
+- ASCII prefix and suffix names remain intact around the BOS sequence.
+- This is a focused cyclic-reference integration matrix, not a complete recursive object graph conformance claim.
+- Source commit: `d373b0ef2668555027b196f2bae94e06f1a91e1e`; hosted CI validation pending.
