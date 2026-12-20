@@ -960,3 +960,15 @@
 - [x] Added decoded value, raw spelling/source-slice, literal/non-executable AST, source-span, and following `/after 9` assertions; added matching source to existing Parser Fuzz corpus.
 - Source commits: `6f5b38ba460657617b6971f6f7874339d2acfffa`, `400398f48fd0e87ce600b1c42519a0000583c761` (Fuzz seed spelling correction).
 - [ ] Hosted CI validation pending for final source SHA `400398f48fd0e87ce600b1c42519a0000583c761`.
+
+
+## Increment 1459 validation closure
+- [x] Final tested source SHA: `400398f48fd0e87ce600b1c42519a0000583c761` on `main`.
+- [x] CI #3667 (`50643505134`) completed successfully: formatting, full tests, Lexer/Parser 100.0% statement coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, and job cleanup.
+- [x] Closed Increment 1459; detailed plan: `docs/plans/2026-12-20-escaped-delimiter-nested-literal-public-source-integration-increment-1459.md`.
+
+## Increment 1460 — Literal-string line-ending normalization through public ParseSource
+- [x] Detailed plan archived before implementation: `docs/plans/2026-12-20-literal-string-line-ending-public-source-integration-increment-1460.md`.
+- [ ] Review existing tests and add only missing bare CR / bare LF / CRLF public ParseSource integration assertions.
+- [ ] Keep all Parser tests in `parser/parser_test.go`; no new test file.
+- [ ] Validate all hosted CI gates and repair failures before closure.
