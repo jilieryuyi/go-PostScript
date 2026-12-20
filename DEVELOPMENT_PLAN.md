@@ -1655,3 +1655,11 @@
 - [ ] Keep tests in `parser/parser_test.go`; no new test file and no production changes unless a reproducible defect is found.
 - [ ] Complete all hosted CI gates on the final source SHA.
 - Plan: `docs/plans/2026-12-21-postscript-bos-max-extended-count-parse-source-increment-1508.md`.
+
+
+### Increment 1508 implementation update — hosted CI pending
+- [x] Added `TestParseSourceBOSMaximumExtendedCount`: 65,535 Type 1 records through public ParseSource for all four BOS token variants; verifies all values, count, and source spans.
+- [x] Added `TestParseSourceBOSRejectsZeroExtendedCount`: zero extended count rejected across all four encodings and top-level/array/procedure/dictionary-value contexts.
+- [x] Binary integer fixture encodes all bytes outside CR/LF to preserve deterministic physical source positions.
+- [x] Kept tests in `parser/parser_test.go`; no production changes and no new test file.
+- [ ] Full hosted CI pending on source SHA `3bce141fb0d7a777c8666a5164ac7a317f5e4e98`.
