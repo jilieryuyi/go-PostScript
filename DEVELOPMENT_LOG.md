@@ -1590,3 +1590,11 @@
 - Parser tests already cover exponent overflow in composites and radix/decimal-real range diagnostics, but do not explicitly cover oversized decimal integer propagation through ParseSource.
 - Archived Increment 1487 before implementation to add positive/negative oversized decimal integer cases across arrays, procedures, dictionary values, and nested composites, asserting nil Program and exact CRLF-aware diagnostic parity with Lexer.All().
 - Tests remain in parser/parser_test.go; no new test file or production change is planned absent a reproduced defect.
+
+
+## 2026-12-21 — Increment 1487 implementation and CI correction
+- Added `TestParseDecimalIntegerOverflowInsideCompositeObjectsPreservesDiagnostics` to parser/parser_test.go, covering positive/negative 401-digit decimal integer overflow inside array, procedure, dictionary-value, and nested composite contexts.
+- Verified nil Program, original positioned `*lexer.LexError`, numeric-range message, independently calculated CRLF-aware positions, and exact diagnostic parity with Lexer.All().
+- CI #3729 (run 50659361240) identified one extra blank line before the test function; gofmt failed and the baseline test step was skipped. The exact gofmt diff was inspected from job logs.
+- Removed the extra blank line in commit `6a764e42a26cb4f33abf8a336631807bf93321aa`.
+- CI #3730 (run 50659485831) passed gofmt, full `go test ./...`, Lexer/Parser 100% statement coverage gates, and coverage report upload. Race is running; Fuzz/Vet and final workflow conclusion remain pending.
