@@ -1292,3 +1292,11 @@
 - Covered 23A in an array, 1e+ in a procedure, and 1.2.3 / 16#gg as dictionary values, alongside valid integers and literal dictionary keys.
 - Asserted AST composite structure, executable Name classification, exact spelling/value, and CRLF-aware byte/line/column source spans.
 - Source commit: beaca9e069fb9dbfee2b16b898ffeb469813acf3. CI #3695 is pending.
+
+
+## 2026-12-20 — Increment 1470 completed
+- Final tested source commit on main: `32fa992a91f00a206b2b54cdc531b9f7eb96a0c5`.
+- CI #3696 (`50650120093`) completed successfully. All workflow steps passed: gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage gates, Race Detector, Lexer grammar Fuzz, Parser source grammar Fuzz, Parser arbitrary-token-stream Fuzz, `go vet ./...`, diagnostics upload, runner cleanup, and job completion.
+- CI #3695 identified only one extra blank line before the added test; corrected in the final source commit and revalidated by the complete CI #3696 run.
+- Tests cover 23A, 1e+, 1.2.3, and 16#gg as executable Name atoms inside array/procedure/dictionary structures, while valid integers and literal dictionary keys retain their classifications. Source positions and exact source slices are asserted.
+- All test changes remain in parser/parser_test.go; no new test file or production code change.
