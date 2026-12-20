@@ -6157,3 +6157,13 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 
 - Increment 1246 follow-up: ReadOnly Array/String interval views are now explicitly asserted to retain execute access while remaining non-writable; final test commit: `b0c7f406414f77c1e145f8fffa12d5d94e728bde`.
 - CI follow-up: no workflow run is visible for the final test commit; prior Go CI #3369 was cancelled while queued, with no steps/logs. All runtime test and coverage results remain unverified.
+
+
+## Increment 1247 — VM execution-context identity guard ordering
+- [x] Moved mutable interpreter/context validation behind the shared execution-guard admission point to prevent a reentrant/concurrent Execute from inspecting context identity before active-execution rejection.
+- [x] Preserved identity-mismatch behavior when no execution is active; added `TestExecuteChecksContextIdentityAfterGuardAdmission` to existing `vm/vm_test.go`.
+- [x] Retained `TestExecuteRejectsWholeExecutionContextReplacement` to assert nested execution is rejected as already in progress.
+- [x] Kept VM tests grouped in `vm/vm_test.go`; no new test file.
+- [ ] Local gofmt, focused VM tests, `go test ./...`, race, fuzz, and vet have not been executed; no pass is claimed.
+- CI: Go CI #3372 for source commit `cb9a618f8f78627d592f45d94b66886571833502` was cancelled while queued; the job had no executed steps. No run is visible for final test commit `09f8c7a4e9fe27f8ff6d5e7d1b9c46789b02e5e5`. Validation pending.
+- Plan archive: `docs/plans/2026-12-20-vm-execution-identity-guard-order-increment-1247.md`.
