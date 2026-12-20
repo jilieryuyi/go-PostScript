@@ -42,3 +42,11 @@
 - [x] Existing consolidated lexer/lexer_test.go covers the reviewed edge classes; no test-file proliferation.
 - [x] No concrete normative defect confirmed; source patch intentionally not fabricated.
 - [ ] Final source CI #3539 is still queued; independently generated real PS/EPS sample validation remains pending.
+
+
+## Increment 1378 — ASCII/binary mixed-stream audit
+- [x] Reviewed PLRM §3.2 and §3.14.1–§3.14.2 mixed-stream lexical boundaries and existing consolidated tests.
+- [x] Verified byte range 128–159 dispatch, name termination, comments/strings, high-byte name data, opaque payload continuation and CRLF boundaries.
+- [x] No evidence-backed source defect found; no new test file or redundant test created.
+- [ ] Full hosted CI remains pending (#3539); local clone/test attempt could not start because github.com DNS resolution failed in the container.
+- Plan: `docs/plans/2026-12-20-ascii-binary-mixed-stream-audit-increment-1378.md`.
