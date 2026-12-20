@@ -1591,3 +1591,12 @@
 
 - [x] First CI attempt #3760 (run `50666787210`) identified one extra blank line at the new test boundary; gofmt failed and the test step was skipped. Removed the extra blank line in formatting-only commit `94dc97a6d923baaba8c42874d8e44ffe63f3cb49`.
 - [ ] Replacement CI on the formatting fix commit must pass all required gates before Increment 1499 is complete.
+
+
+## Increment 1499 — BOS signed-integer ParseSource composite-context matrix — COMPLETED
+- [x] Added Type 1 signed int32 boundary cases (minimum, -1, 0, maximum) through public ParseSource in big- and little-endian BOS encodings.
+- [x] Covered top-level BOS, ASCII array, procedure, and dictionary-value contexts; asserted Integer kind, int64 sign extension, literal attribute, child order, and exact byte spans.
+- [x] Kept tests consolidated in `parser/parser_test.go`; no production changes or new test files.
+- [x] Fixed the initial gofmt issue from CI #3760 in source commit `94dc97a6d923baaba8c42874d8e44ffe63f3cb49`.
+- [x] CI #3761 (run `50666861311`) passed all workflow steps on that exact source SHA: gofmt, full tests, both 100% statement-coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
+- [x] Detailed plan completed: `docs/plans/2026-12-21-postscript-bos-signed-integer-parse-source-increment-1499.md`.
