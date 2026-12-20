@@ -1660,3 +1660,17 @@
 - CI #3734（run `50660933679`）的 gofmt 步骤失败，原因是新测试函数注释前多出一个空行；普通测试步骤因此跳过。Lexer/Parser coverage 收集与 100% 门禁步骤成功，但不能替代测试执行。
 - 已在 `ae504a0f0fdfe13d36628a44ea6f73c83176391e` 删除多余空行，仅为格式修复。
 - #3734 不标记为成功；修正后源码仍需新的完整 CI 验收。
+
+
+## 2026-12-21 — Increment 1489 completed
+- CI #3735 (run 50661012574) concluded `success` on corrected source SHA `ae504a0f0fdfe13d36628a44ea6f73c83176391e`.
+- All 20 workflow steps passed: gofmt, full tests, Lexer/Parser 100% statement coverage gates, Race, Lexer grammar Fuzz, Parser source grammar Fuzz, arbitrary-token-stream Fuzz, Vet, diagnostics upload, and cleanup.
+- CI #3734 remains recorded as a failed formatting run; its single extra blank line was corrected before #3735.
+- Increment 1489 adds tests only to lexer/lexer_test.go; no production changes or additional test files.
+
+## 2026-12-21 — Increment 1490 计划归档
+- 复核现有字符串测试后，确认控制字符、括号/反斜杠、未知转义、八进制 1–3 位、CR/LF/CRLF 续行等解码语义已有覆盖；不重复添加同类断言。
+- 新计划聚焦尚未统一验证的公共 API 一致性：对边界样例比较 Next()/All() 的解码值、原始 Text、Token span，并验证后续 Name/EOF 的位置恢复。
+- 测试继续集中在 lexer/lexer_test.go；无可复现缺陷前不修改生产代码，不新增测试文件。
+- Increment 1489 已由 CI #3735 完整验证成功，源 SHA ae504a0f0fdfe13d36628a44ea6f73c83176391e。
+- 计划：docs/plans/2026-12-21-postscript-literal-string-escape-parity-increment-1490.md。
