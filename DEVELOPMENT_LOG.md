@@ -1082,3 +1082,13 @@
 - Added the matching source spelling to the existing `FuzzParserNeverPanics` corpus. Corrected the Fuzz seed to use the same one-backslash escaped parentheses as the regression.
 - Source commits: `6f5b38ba460657617b6971f6f7874339d2acfffa`, `400398f48fd0e87ce600b1c42519a0000583c761`. No production changes or new test files.
 - Hosted CI validation pending for final source SHA `400398f48fd0e87ce600b1c42519a0000583c761`.
+
+
+## 2026-12-20 — Increment 1459 validation closure
+- CI #3667 (`50643505134`) completed successfully on final tested source SHA `400398f48fd0e87ce600b1c42519a0000583c761`.
+- Confirmed formatting, `go test ./...`, Lexer and Parser 100.0% statement coverage reports/enforcement, Race, all three configured Fuzz targets, `go vet ./...`, diagnostics upload, and final job cleanup.
+- Closed Increment 1459. Tests remain consolidated in `parser/parser_test.go`; no production changes or new test files.
+
+## 2026-12-20 — Increment 1460 plan archived
+- Archived `docs/plans/2026-12-20-literal-string-line-ending-public-source-integration-increment-1460.md` on `main` before implementation.
+- Focus: cover bare CR and bare LF alongside existing CRLF literal-string normalization through public `ParseSource`, with byte-accurate source spans and following operands.
