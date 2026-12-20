@@ -16,15 +16,24 @@ Scope: PostScript Language Reference Manual Third Edition §3.2 lexical syntax f
 
 | Item | Work | Status |
 |---|---|---|
-| 1384.1 | Map string/comment productions and scanner transitions to PLRM | [ ] Pending |
-| 1384.2 | Inventory existing tests for nesting, escapes, octal limits, hex strings and comment boundaries | [ ] Pending |
-| 1384.3 | Identify uncovered edge cases using a compact boundary matrix | [ ] Pending |
-| 1384.4 | Implement only evidence-backed fixes and add regression cases to existing Lexer test file | [ ] Pending |
-| 1384.5 | Run Lexer/package tests, race, coverage, fuzz and vet; record exact CI result | [ ] Pending |
+| 1384.1 | Map string/comment productions and scanner transitions to PLRM | [x] Completed — reviewed `scanString`, `scanHexString`, `skipSpaceAndComments`, and shared byte/line advancement. |
+| 1384.2 | Inventory existing tests for nesting, escapes, octal limits, hex strings and comment boundaries | [x] Completed — existing tests cover nested strings, all 8-bit following-byte escape cases, all 512 octal values, one/two/three-digit limits, CR/LF/CRLF continuation, all PostScript whitespace in hex strings, odd-nibble padding, and comment terminators. |
+| 1384.3 | Identify uncovered edge cases using a compact boundary matrix | [x] Completed — cross-checked scanner branches against existing table-driven and exhaustive tests; no uncovered normative boundary was identified. |
+| 1384.4 | Implement only evidence-backed fixes and add regression cases to existing Lexer test file | [x] Completed — no reproducible defect or missing regression case was found; avoided speculative changes and duplicate tests. |
+| 1384.5 | Run Lexer/package tests, race, coverage, fuzz and vet; record exact CI result | [ ] Pending — source-validation run #3541 remains queued; do not mark complete until a terminal result is available. |
 
-## Initial evidence / likely existing coverage
+## Audit evidence
 
-The current consolidated `lexer/lexer_test.go` already contains focused coverage for nested strings, octal escapes, escaped line continuations, every byte following an escape, hexadecimal whitespace and error positions, Form Feed comment termination, CR/LF/CRLF positions, and ASCII85 boundaries. This is an inventory starting point, not a claim that the full audit has passed.
+Production review:
+- `lexer/lexer.go`: `scanString`, `scanHexString`, `skipSpaceAndComments`, `advance`, and `advanceOpaque`.
+
+Existing consolidated tests in `lexer/lexer_test.go`:
+- String syntax: `TestLexStrings`, `TestLexNestedStringAndLineContinuation`, `TestLexEveryStringEscape`, `TestLexStringOctalEscapesExhaustive`, `TestLexStringOctalEscapeConsumesAtMostThreeDigits`, `TestLexStringEscapesEveryFollowingByte`.
+- Hex strings: `TestLexHexStrings`, `TestLexHexStringsAcceptEveryPostScriptWhitespaceByte`, `TestLexHexErrorPositionAfterCRLF`.
+- Comments and positions: `TestLexFormFeedTerminatesComment`, `TestLexAllWhitespaceAndCommentLineEndings`, `TestLexCROnlyCommentAndPosition`, `TestLexCommentTerminatesAtFormFeedAfterDelimiters`, `TestLexCommentResumesScanningAfterFormFeed`, `TestLexerLineEndingPositionInvariants`.
+- Exhaustive position/fuzz coverage also exercises CRLF splits and opaque payload continuity.
+
+No new tests were added because the relevant edge cases are already covered in the existing module test file.
 
 ## CI dependency
 
