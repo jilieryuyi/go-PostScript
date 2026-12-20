@@ -5794,3 +5794,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Add mixed integer/real zero and stack-preservation tests in existing `vm/vm_test.go`.
 - [ ] Verify formatting, full tests, exact Lexer/Parser 100.0% coverage, race, fuzz, and vet.
 - Status: implementation committed; CI pending.
+
+
+### 2026-12-20 — Increment 1232: CI lexer/parser regression repair
+- [x] Archive `docs/plans/2026-12-20-ci-lexer-parser-regression-repair-increment-1232.md` before source modification.
+- [ ] Apply gofmt-only fixes to `lexer/lexer_test.go`.
+- [ ] Re-run full tests on current main and classify lexer/parser failures.
+- [ ] Fix real implementation/fixture defects; restore parser coverage to 100.0%.
+- [ ] Re-run race, fuzz, and vet without weakening gates.
+- Status: plan archived; implementation pending.
