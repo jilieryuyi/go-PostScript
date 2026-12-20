@@ -30,3 +30,11 @@ Preserve the exhaustive nested high-bit-name regression as a permanent seed in t
 - Exclude 0x80–0x9F because they are reserved binary-token introducers.
 - Tests for the parser remain consolidated in parser/parser_test.go.
 - CI failures must be investigated and corrected before closure.
+
+
+## Implementation update
+- [x] Built a deterministic nested source seed containing every ordinary high-bit byte 0xA0–0xFF in executable, literal, and immediately-evaluated procedure names plus dictionary key/value names.
+- [x] Added the seed to FuzzParseSourcePublicAPIParity without changing the fuzz oracle or existing assertions.
+- [x] Seed is bounded well below the 512-byte fuzz input cap.
+- [x] Kept the change in parser/parser_test.go; no production changes or new test file.
+- [ ] Full formatting, test, coverage, Race, Fuzz, Vet, and hosted CI validation pending.
