@@ -15,9 +15,9 @@ Branch: `main`
 - [x] Inspect EOF, source-span, delimiter, resolver, depth, BOS, and homogeneous-array coverage.
 - [x] Confirm tests remain grouped in the existing parser test file.
 - [x] Record that this audit did not identify a concrete uncovered parser defect; do not add redundant tests or claim 100% coverage.
-- [ ] Next increment: perform a token-contract audit across lexer output and parser consumption, focusing on lexical token kind/value/text/span consistency and PostScript byte-level edge cases.
+- [x] Record next increment: perform a token-contract audit across lexer output and parser consumption, focusing on lexical token kind/value/text/span consistency and PostScript byte-level edge cases.
 - [ ] Run parser and lexer tests, coverage, fuzz, race, and vet when an execution environment is available.
-- [ ] Inspect Actions and commit status; no CI result is inferred from missing workflow records.
+- [x] Inspect Actions and commit status for audit archive commit `adb4b0f7ed93de321df6108d5ddb6ff7badc4913`: no workflow run and no status checks are visible.
 
 ## Validation
 - Repository source and tests were inspected through GitHub.
