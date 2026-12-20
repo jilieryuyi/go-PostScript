@@ -41858,13 +41858,12 @@ func TestParseHomogeneousIEEE754NonFiniteSourceToAST(t *testing.T) {
 		name      string
 		code      byte
 		order     binary.ByteOrder
-		native    bool
 		littleHdr bool
 	}{
 		{name: "ieee-big-endian", code: 48, order: binary.BigEndian},
-		{name: "native-big-header", code: 49, order: binary.NativeEndian, native: true},
+		{name: "native-big-header", code: 49, order: binary.NativeEndian},
 		{name: "ieee-little-endian", code: 176, order: binary.LittleEndian, littleHdr: true},
-		{name: "native-little-header", code: 177, order: binary.NativeEndian, native: true, littleHdr: true},
+		{name: "native-little-header", code: 177, order: binary.NativeEndian, littleHdr: true},
 	}
 	patterns := []struct {
 		name string
