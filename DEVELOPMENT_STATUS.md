@@ -6406,3 +6406,14 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - Investigation plan: `docs/plans/2026-12-20-github-actions-runner-queue-investigation-increment-1263.md`.
 - No production source change in this increment.
 
+
+
+## Increment 1264 — BOS object-record and payload-range audit
+- [x] Archived the incremental plan before implementation: `docs/plans/2026-12-20-bos-object-record-payload-range-audit-increment-1264.md`.
+- [x] Rechecked Go CI #3394 (run ID `50564722983`): run remains queued; job `156023010160` is queued with no steps or logs.
+- [x] Kept the pending CI run intact; this increment changes planning/status documentation only.
+- [ ] Audit BOS header sizes, record-region boundaries, shared/overlapping string/name payloads, subsidiary records, and array-reference bounds.
+- [ ] Add demonstrated missing tests only to existing `lexer/lexer_test.go` / `parser/parser_test.go`; no new per-case test files.
+- [ ] Execute focused/full tests, coverage, race, fuzz, and vet when an execution runner is available. No test pass is claimed.
+- CI: #3394 remains infrastructure-queued, not passed or failed by test execution.
+
