@@ -1,25 +1,25 @@
-# Increment 1299 — Typed-nil Resolver panic containment
+# Increment 1299 — Typed-nil Resolver nil-function miss semantics
 
 - Date: 2026-12-20
 - Branch: main
 - Workstream: PS-002 — Resolver and BOS failure boundaries
-- Status: regression coverage committed; execution/CI verification pending
+- Status: regression test corrected; execution/CI verification pending
 
 ## Evidence
 - CI #3458 (run 50577177725) remained queued at inspection; it is not a test result.
 - Existing coverage verifies explicit panic(nil), ordinary Resolver panic, cache identity, failure rollback, and ASCII/BOS resolver paths.
-- A distinct edge case remained: an interface containing a nil `lexer.SystemNameResolverFunc` is non-nil, so the Parser enters the configured-resolver path and invoking the nil function panics. This must be contained identically for ASCII and BOS encoded names.
+- An interface containing a nil lexer.SystemNameResolverFunc is non-nil, but its ResolveSystemName method explicitly checks the nil function and returns a miss. The previous increment incorrectly expected a panic; that assertion was invalid.
 
 ## Tasks
 - [x] Re-check CI #3458; queued, no execution result.
-- [x] Add a table-driven regression for typed-nil resolver values on ASCII and BOS paths.
-- [x] Verify the panic becomes ResolverPanicError, no Program is published, the error is cached, and parser position/depth remain at the failure boundary.
+- [x] Correct the table-driven regression to assert unresolved encoded-name preservation for ASCII and BOS paths.
+- [x] Verify no panic occurs, encoded payloads remain intact, the successful Program is cached, and parser state reaches normal completion.
 - [x] Keep Resolver regression in parser/parser_test.go with related Parser tests.
 - [ ] Run gofmt and focused Parser tests.
 - [ ] Run full tests, race, vet, fuzz, and coverage.
 - [ ] Confirm final CI and repair demonstrated failures.
 
 ## Acceptance criteria
-- Typed-nil resolver interfaces do not escape as panics.
-- Both ASCII and BOS paths return cached ResolverPanicError and no partial Program.
+- Typed-nil SystemNameResolverFunc interfaces preserve unresolved encoded names on both ASCII and BOS paths.
+- Successful Parse returns and caches the same Program.
 - No local test pass is claimed without execution evidence.
