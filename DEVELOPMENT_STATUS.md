@@ -825,3 +825,10 @@
 - [x] CI #3645 gofmt failure traced to compact single-line conditionals in the new test.
 - [x] Fixed in source commit `351d5f4c6fecdb1c36fafea0466f3cd455207bbd`.
 - [ ] Full hosted CI validation pending.
+
+## Increment 1451 — IN PROGRESS
+- [x] Plan archived before code changes.
+- [x] CI #3646 compile failure diagnosed from job logs: `lexer.TokenKind` was undefined and AST children were passed as pointers instead of values.
+- [x] Corrected assertion helper to use `lexer.Kind` and `Node` in existing `parser/parser_test.go`.
+- [x] Source correction committed to `main`: `b3d84cd314c72194eed5dcbbfd873414fc74acd7`.
+- [ ] Hosted CI validation pending; no green result claimed.
