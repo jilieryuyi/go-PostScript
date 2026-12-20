@@ -1101,3 +1101,12 @@
 - [x] Corrected the formatting-only issue before final CI validation.
 - [x] CI #3689 (`50647851137`) passed gofmt, full tests, Lexer/Parser 100.0% coverage gates, Race, all Fuzz targets, Vet, diagnostics upload, and cleanup on tested main SHA `8f9e909359a9bfa8600da0fcf8b01de394824691`.
 - Detailed plan: `docs/plans/2026-12-20-plrm-numeric-grammar-public-parse-source-integration-increment-1466.md`.
+
+
+## Increment 1467 — Numeric overflow diagnostics through public ParseSource
+- [ ] Expand the existing ParseSource numeric overflow test with exponent, radix, and decimal-float overflow cases.
+- [ ] Add a CRLF/comment-prefixed case after an already valid root; assert no partial Program is returned.
+- [ ] Assert exact *lexer.LexError type, diagnostic text, byte/line/column, and parity with lexer.New(...).All().
+- [ ] Keep all cases in the existing parser/parser_test.go test function; no new test file.
+- [ ] Run full local/hosted validation; repair any CI failures before closure.
+- Detailed plan archived: docs/plans/2026-12-20-plrm-numeric-overflow-public-parse-source-diagnostics-increment-1467.md.
