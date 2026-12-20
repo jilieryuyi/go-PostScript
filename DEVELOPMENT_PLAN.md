@@ -7347,3 +7347,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Update coverage/acceptance status only after the new CI evidence is available.
 - Commits: `e628208509e5b5deda602821a198500cdf96734e` (initial nested closure assertion), `ec7b99458a5b6405c89f40ebe62d21277e1d33a5` (corrected explanatory path comment).
 - Prior CI #50591252299 failed normal and Race tests at the W-rooted assertion; gofmt, Lexer/Parser 100% coverage, all three fuzz jobs and `go vet ./...` passed. The full suite is not green yet.
+
+
+## Increment 1368 — Correct W-rooted active-cycle closure
+- [x] Re-evaluated the binary object graph and active path from W: W -> X -> Z -> W.
+- [x] Corrected the prior mistaken expectation: Z's child references already-active W, so the empty closure is directly at Z.Children[0]; W must not be expanded again.
+- [x] Updated only the existing `assertFromW` in `parser/parser_test.go`; no new test file or production code change.
+- [x] Archived plan: `docs/plans/2026-12-20-bos-cycle-active-w-closure-increment-1368.md`.
+- [ ] Run focused Parser tests and inspect the latest Go CI, including normal, Race, Fuzz, Lexer/Parser coverage, gofmt and Vet.
+- [ ] Mark the regression complete only after successful execution evidence.
+- Source commit: `8d1333dc9f5450f3dd0a7e11377b4008fdcfa06c`.
+- CI #50593050968 was still queued at the last check; no validation pass is claimed.
