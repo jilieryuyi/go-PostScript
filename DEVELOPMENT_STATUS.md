@@ -7131,3 +7131,17 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - Test commit: 3b2dcde976ede43beb0d38ba2d8f7f58dc4a7ce3.
 - CI: Go CI #3476 (50580236033) cancelled; no workflow run associated with this commit at archive time.
 - Plan: docs/plans/2026-12-20-parser-source-unassigned-binary-marker-increment-1317.md.
+
+
+## Increment 1318 — Truncated binary integer through ParseSource
+- [x] Rechecked Go CI #3477; the test job completed as cancelled without logs.
+- [x] Extended TestParseSourceEndToEnd in parser/parser_test.go with a truncated type-132 binary integer after a valid ASCII integer and CRLF comment.
+- [x] Asserted nil Program, preserved *lexer.LexError, exact offset/line/column, and exact truncated-payload diagnostic.
+- [x] Kept the test in the existing Parser test file.
+- [ ] gofmt and focused Parser test execution.
+- [ ] Full tests, race, vet, fuzz, and Parser/Lexer coverage.
+- [ ] CI result confirmation and failure repair if required.
+- Validation: committed, not executed locally; no pass claimed.
+- Test commit: ed51f9b9551768838b0d43dedd83c60c624f23fc.
+- CI: Go CI #3477 (50580435974) cancelled; no workflow run associated with this commit at archive time.
+- Plan: docs/plans/2026-12-20-truncated-binary-integer-source-api-increment-1318.md.
