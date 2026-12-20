@@ -1117,3 +1117,14 @@
 - [x] CI #3685 identified an extra blank line causing the gofmt gate to fail; test execution was skipped.
 - [x] Corrected the spacing in `parser/parser_test.go` in commit `86a944da5e1a0931994db77e9054ab5904110ddc`.
 - [ ] Replacement CI must pass formatting, tests, coverage, Race, Fuzz, Vet and cleanup before closure.
+
+
+## Increment 1464 — COMPLETED
+- [x] Corrected the Fuzz seed formatting issue and validated the complete source state in CI #3687.
+- [x] CI #3687 passed formatting, full tests, Lexer/Parser 100.0% statement coverage gates, Race, all Fuzz targets, Vet, diagnostics upload, and cleanup.
+
+## Increment 1465 — COMPLETED
+- [x] Public ParseSource EOF regression coverage for unterminated ASCII85 strings is implemented.
+- [x] Error parity, nil Program, exact source coordinates, and Fuzz seed coverage are verified.
+- [x] Tests remain consolidated in parser/parser_test.go; no new test file or production code changes.
+- [x] CI #3687 passed every configured gate on source SHA `86a944da5e1a0931994db77e9054ab5904110ddc`.
