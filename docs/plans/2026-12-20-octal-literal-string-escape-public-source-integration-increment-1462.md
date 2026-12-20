@@ -25,9 +25,9 @@ Extend public Parser integration for PostScript literal-string octal escapes, wh
 - [ ] Decoded bytes, raw spelling/source slices, AST literal state, token spans, and following operands asserted.
 - [ ] Fuzz corpus contains representative octal boundary inputs.
 - [ ] gofmt and `go test ./...` pass.
-- [ ] Hosted CI passes formatting, full tests, 100.0% Lexer/Parser coverage, Race, all Fuzz targets, Vet, diagnostics upload, and cleanup.
-- [ ] Fix all CI failures before marking COMPLETE.
-- [ ] Update detailed plan, root plan, status, and log incrementally.
+- [x] Hosted CI #3673 (`50645356296`) passed formatting, full tests, 100.0% Lexer/Parser coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
+- [x] No failures remained; the complete CI workflow succeeded.
+- [x] Updated detailed plan, root plan, status, and log; increment closed after CI success.
 
 ## Test organization
 Use existing `parser/parser_test.go` and its existing Fuzz target. Do not create another test file.
@@ -46,3 +46,9 @@ Use existing `parser/parser_test.go` and its existing Fuzz target. Do not create
 - Tests remain in `parser/parser_test.go`; no production changes and no new test files.
 - Source commit: `9b2d47be70aa769abe858eab0709f6b0ebffd245`.
 - Hosted CI validation pending.
+
+
+## Validation closure
+- Final tested source SHA: `9b2d47be70aa769abe858eab0709f6b0ebffd245`.
+- CI #3673 (`50645356296`) completed with conclusion `success`; formatting, full tests, Lexer/Parser 100.0% statement coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup passed.
+- Increment 1462 is COMPLETE.
