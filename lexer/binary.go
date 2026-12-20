@@ -288,7 +288,6 @@ func (l *Lexer) advanceOpaque(n int) {
 			l.off++
 			continue
 		}
-		}
 		l.off++
 		switch b {
 		case '\r':
