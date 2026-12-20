@@ -493,3 +493,11 @@
 - [ ] Validate gofmt, full tests, 100% Lexer/Parser statement coverage, Race, Fuzz and Vet in CI #3614 (run `50612537867`): gofmt, full tests, coverage collection and 100% coverage gate, Race, Lexer Fuzz and Parser Source Fuzz passed; arbitrary-token-stream Fuzz is running and Vet is pending.
 - No production code changes and no new test files. Source commit: `a99bff45fda2e8c4b20f9fe2ba196273b8a3249c`; plan: `docs/plans/2026-12-20-opaque-binary-payload-source-span-integration-increment-1431.md`.
 
+
+
+## Increment 1432 — Mixed ASCII/BOS endianness matrix
+- [x] Archived the dedicated plan before implementation.
+- [x] Extended the existing mixed ASCII/BOS public `ParseSource` test to cover token types 128, 129, 130 and 131 using the endian-aware fixtures.
+- [x] Each case asserts leading/trailing ASCII order, decoded BOS integer and non-overlapping source spans.
+- [ ] Validate gofmt, full tests, 100% Lexer/Parser statement coverage, Race, all Fuzz targets and Vet in CI #3615 (run `50612863517`); currently in progress.
+- No production changes or new test files. Source commit: `a1995520c39616bd7952313c348ee4e30b9157cd`; plan: `docs/plans/2026-12-20-mixed-ascii-bos-endianness-integration-increment-1432.md`.
