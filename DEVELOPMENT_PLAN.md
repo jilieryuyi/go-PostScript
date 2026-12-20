@@ -1013,3 +1013,9 @@
 - [x] Asserted decoded bytes, AST literal state, raw spelling/source slice, token spans, and following operands.
 - [x] Added octal boundary seeds to existing Parser Fuzz corpus; no production changes or new test files.
 - [ ] Hosted CI validation pending for source commit `9b2d47be70aa769abe858eab0709f6b0ebffd245`.
+
+ 
+## Increment 1462 validation closure
+- [x] Final tested source SHA: `9b2d47be70aa769abe858eab0709f6b0ebffd245`.
+- [x] CI #3673 (`50645356296`) passed formatting, full tests, Lexer/Parser 100.0% statement coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
+- [x] Detailed plan marked COMPLETE: `docs/plans/2026-12-20-octal-literal-string-escape-public-source-integration-increment-1462.md`.
