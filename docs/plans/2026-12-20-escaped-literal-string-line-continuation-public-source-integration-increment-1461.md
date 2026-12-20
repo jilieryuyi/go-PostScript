@@ -26,9 +26,9 @@ Complete the public Parser integration matrix for PostScript literal-string line
 - [ ] Decoded values, raw token spelling, source slices, exact byte/line/column spans, and following operands asserted.
 - [ ] Fuzz corpus includes distinct LF and CR continuation cases where useful.
 - [ ] gofmt and `go test ./...` pass.
-- [ ] Hosted CI passes formatting, full tests, 100.0% Lexer/Parser coverage, Race, all Fuzz targets, Vet, diagnostics upload, and cleanup.
-- [ ] Fix all CI failures before marking COMPLETE.
-- [ ] Update detailed plan, root plan, status, and log incrementally.
+- [x] Hosted CI #3672 (`50645004043`) passed formatting, full tests, 100.0% Lexer/Parser coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
+- [x] Fixed the initial gofmt failure; final candidate CI passed all gates.
+- [x] Updated detailed plan, root plan, status, and log; increment closed after final CI success.
 
 ## Test organization
 Use existing `parser/parser_test.go` and existing Fuzz target. Do not create a new test file.
@@ -48,3 +48,10 @@ Use existing `parser/parser_test.go` and existing Fuzz target. Do not create a n
 - Hosted CI validation pending.
 
 - Formatting correction: aligned the table's struct fields to gofmt output after CI #3670 reported a formatting failure. Final candidate source SHA: `a7091997c0c70eb27b6e9a0a37c5df11c8ec8ec2`.
+
+
+## Validation closure
+- Final tested source SHA: `a7091997c0c70eb27b6e9a0a37c5df11c8ec8ec2`.
+- CI #3672 (`50645004043`) completed with conclusion `success`; all steps passed, including formatting, full tests, 100.0% Lexer/Parser statement coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
+- An earlier candidate failed gofmt; field alignment was corrected in the final source commit and the final complete CI passed.
+- Increment 1461 is COMPLETE.
