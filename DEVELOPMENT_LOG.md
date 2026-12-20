@@ -1372,3 +1372,9 @@
 ## 2026-12-21 — Increment 1474 planned
 - Lexer already tests high-bit bytes outside the binary-token introducer range. Increment 1473 added representative raw-byte public ParseSource integration; Increment 1474 extends that check to every ordinary high-bit byte 0xA0–0xFF across all three name forms.
 - Archived the detailed plan before implementation. Test location remains parser/parser_test.go.
+
+
+## 2026-12-21 — Increment 1474 implementation
+- Added `TestParseSourceEveryHighBitNameByteRoundTrips` in parser/parser_test.go. The test constructs every byte 0xA0–0xFF and verifies executable, literal, and immediately-evaluated names through public ParseSource.
+- Asserts exact Token.Text/Token.Value bytes, name kind, execution attribute, AST ordering, and byte-oriented source spans.
+- No production changes or new test files. Hosted CI validation pending.
