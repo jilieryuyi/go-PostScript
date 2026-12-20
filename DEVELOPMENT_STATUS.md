@@ -1093,3 +1093,9 @@
 - [x] Error propagation, nil Program, diagnostic message, and exact opening-delimiter coordinates asserted.
 - [x] Existing Parser Fuzz corpus extended; tests remain in `parser/parser_test.go`.
 - [ ] Hosted CI validation pending for source commit `bd1670a26ac389713cc7785e594aaa20addc6c8c`.
+
+ 
+### Increment 1464 CI correction
+- [x] Root cause of first CI formatting failure identified from hosted logs: missing function-body indentation on an existing Fuzz seed line.
+- [x] Corrected in commit `05719bbe3e99b8ab903e35a09def388e3d84e3c3`.
+- [ ] Corrected commit's full hosted CI pending.
