@@ -851,6 +851,9 @@ func TestParseNestedDictionaryFailureRollsBackAndCachesError(t *testing.T) {
 	if p.pos != 0 {
 		t.Errorf("cursor after nested dictionary failure = %d, want outer dictionary start 0", p.pos)
 	}
+	if p.depth != 0 {
+		t.Errorf("depth after nested dictionary failure = %d, want 0", p.depth)
+	}
 	secondProgram, secondErr := p.Parse()
 	if secondProgram != nil {
 		t.Errorf("repeated Parse program = %#v, want nil", secondProgram)
@@ -860,6 +863,9 @@ func TestParseNestedDictionaryFailureRollsBackAndCachesError(t *testing.T) {
 	}
 	if p.pos != 0 {
 		t.Errorf("cursor after cached failure = %d, want 0", p.pos)
+	}
+	if p.depth != 0 {
+		t.Errorf("depth after cached nested dictionary failure = %d, want 0", p.depth)
 	}
 }
 
