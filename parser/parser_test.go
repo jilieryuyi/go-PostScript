@@ -32827,6 +32827,84 @@ func TestParseSourceInterleavedBOSIEEE754VariantsPreserveCompositeOrder(t *testi
 	}
 }
 
+// TestParseSourceASCIIBOSCrossNestedCompositesPreserveOrder verifies ASCII
+// arrays, procedures, dictionaries, and BOS arrays retain their nesting and
+// sibling order when binary payloads occur several composite levels deep.
+func TestParseSourceASCIIBOSCrossNestedCompositesPreserveOrder(t *testing.T) {
+	prefix := []byte("[ 11 {\n<< /payload [\n")
+	record := bosParserObject(2, 0, 0x3fc00000, false)
+	bos := bosParserSource(128, 1, record)
+	bosStart := len(prefix)
+	source := append(append([]byte(nil), prefix...), bos...)
+	bosEnd := len(source)
+	source = append(source, []byte(" 23 ] >>\n 22 } 33 ]")...)
+
+	program, err := ParseSource(source)
+	if err != nil {
+		t.Fatalf("ParseSource() error = %v", err)
+	}
+	if program == nil || len(program.Nodes) != 1 {
+		t.Fatalf("program = %#v, want one outer array", program)
+	}
+	outer := program.Nodes[0]
+	if outer.Kind != ArrayNode || len(outer.Children) != 3 {
+		t.Fatalf("outer array = %#v, want integer, procedure, integer", outer)
+	}
+	if first := outer.Children[0]; first.Kind != AtomNode ||
+		first.Token.Kind != lexer.Integer || first.Token.Value != int64(11) {
+		t.Fatalf("outer first child = %#v, want integer 11", first)
+	}
+	procedure := outer.Children[1]
+	if procedure.Kind != ProcedureNode || len(procedure.Children) != 2 {
+		t.Fatalf("procedure = %#v, want dictionary and integer sibling", procedure)
+	}
+	dictionary := procedure.Children[0]
+	if dictionary.Kind != DictionaryNode || len(dictionary.Children) != 2 {
+		t.Fatalf("procedure first child = %#v, want one dictionary pair", dictionary)
+	}
+	key, value := dictionary.Children[0], dictionary.Children[1]
+	if key.Kind != AtomNode || key.Token.Kind != lexer.LiteralName || key.Token.Value != "payload" {
+		t.Fatalf("dictionary key = %#v, want /payload", key)
+	}
+	if value.Kind != ArrayNode || len(value.Children) != 2 {
+		t.Fatalf("dictionary value = %#v, want BOS wrapper then ASCII integer", value)
+	}
+	wrapper := value.Children[0]
+	if wrapper.Kind != ArrayNode || len(wrapper.Children) != 1 {
+		t.Fatalf("BOS wrapper = %#v, want one real child", wrapper)
+	}
+	if wrapper.Token.Start.Offset != bosStart || wrapper.Token.End.Offset != bosEnd {
+		t.Errorf("BOS wrapper span = [%d,%d), want [%d,%d)",
+			wrapper.Token.Start.Offset, wrapper.Token.End.Offset, bosStart, bosEnd)
+	}
+	real := wrapper.Children[0]
+	got, ok := real.Token.Value.(float64)
+	want := float64(float32(1.5))
+	if real.Kind != AtomNode || real.Token.Kind != lexer.Real || !ok ||
+		math.Float64bits(got) != math.Float64bits(want) {
+		t.Errorf("BOS real = %#v (value %v), want real 1.5", real, got)
+	}
+	innerSibling := value.Children[1]
+	if innerSibling.Kind != AtomNode || innerSibling.Token.Kind != lexer.Integer ||
+		innerSibling.Token.Value != int64(23) {
+		t.Errorf("inner ASCII sibling = %#v, want integer 23", innerSibling)
+	}
+	if innerSibling.Token.Start.Offset != bosEnd+1 ||
+		innerSibling.Token.End.Offset != bosEnd+3 {
+		t.Errorf("inner sibling span = [%d,%d), want [%d,%d)",
+			innerSibling.Token.Start.Offset, innerSibling.Token.End.Offset, bosEnd+1, bosEnd+3)
+	}
+	procedureSibling := procedure.Children[1]
+	if procedureSibling.Kind != AtomNode || procedureSibling.Token.Kind != lexer.Integer ||
+		procedureSibling.Token.Value != int64(22) {
+		t.Errorf("procedure sibling = %#v, want integer 22", procedureSibling)
+	}
+	if last := outer.Children[2]; last.Kind != AtomNode ||
+		last.Token.Kind != lexer.Integer || last.Token.Value != int64(33) {
+		t.Errorf("outer final child = %#v, want integer 33", last)
+	}
+}
+
 // TestParseSourceBOSInDictionaryKeyAndValuePositions verifies that distinct
 // binary envelopes are retained as ordered dictionary operands.
 func TestParseSourceBOSInDictionaryKeyAndValuePositions(t *testing.T) {
