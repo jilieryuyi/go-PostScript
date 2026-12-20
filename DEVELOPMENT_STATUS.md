@@ -1173,3 +1173,10 @@
 - [x] Implemented nested malformed numeric-lookalike ParseSource coverage in parser/parser_test.go.
 - [x] Covered arrays, procedures, and dictionary key/value pairs; verified Name executable flags, valid numeric/literal-name classifications, exact spelling and source spans.
 - [ ] CI #3695 (50649900308) pending; do not mark complete until all gates pass.
+
+
+## Increment 1470 — COMPLETED
+- [x] Detailed plan archived before implementation.
+- [x] Added nested numeric-lookalike cases for arrays, procedures, and dictionary values; all tests remain in parser/parser_test.go.
+- [x] Verified executable Name classification, exact spelling/value, valid number and literal-name classifications, and CRLF-aware source spans.
+- [x] CI #3695 formatting-only finding corrected; CI #3696 (`50650120093`) passed all steps on source SHA `32fa992a91f00a206b2b54cdc531b9f7eb96a0c5`.
