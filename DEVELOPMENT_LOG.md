@@ -517,3 +517,11 @@
 - Kept tests in `parser/parser_test.go`; no production code and no new test file.
 - Source commit: `65203bdcc17e68ed0a153b6afc23543b5a67859e`.
 - CI #3607 for prior source commit `59df1a4c1e205676bd8e72627244cb5d572a1731` reports gofmt failure, while coverage gates passed and Race remained in progress. Job logs are currently unavailable via the log endpoint; local clone/gofmt was blocked by DNS failure. CI #3608 for the EPS source revision is pending; validation remains open.
+
+
+## 2026-12-20 — Parser integration fixture gofmt root-cause correction
+- Retrieved the full CI #3607 job log. It showed only `parser/parser_test.go` failed formatting: Go aligns keyed fields independently within each individual struct-literal element, not across the whole table.
+- The first attempted global alignment fix did not match gofmt; CI #3609 again reported formatting failure.
+- Corrected the per-element spacing for the Level 2, EPS and Level 3 entries in commit `97b981bdcaf4c7cb32c8ce012b43288870ba9645`.
+- Reproduced the table shape in a minimal local Go source file; `gofmt -d` now reports no formatting diff for that snippet. Full-file verification remains pending hosted CI.
+- CI #3610 (run `50611725639`) is pending for the latest source revision. No full validation claim is made.
