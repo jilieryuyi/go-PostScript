@@ -39,3 +39,9 @@ Every invalid scale is rejected through ParseSource for all four BOS variants an
 - [x] CI #3767 (run `50668735967`) detected a Go formatting failure; inspection of the authored diff identified the standard-library import ordering in `parser/parser_test.go`.
 - [x] Corrected import ordering in commit `b95bbac61b9644aeb38d203ee027c9edac596a09` without changing test behavior.
 - [ ] Full hosted CI on the formatting fix commit is required; Increment 1503 remains IN PROGRESS.
+
+
+## CI follow-up — second formatting correction
+- [x] CI #3768 (run `50668804049`) again reported a Go formatting failure. Inspection showed the previous correction had reversed the two standard-library imports; Go formatting requires `encoding/binary` before `errors`.
+- [x] Restored the correct standard import order in commit `4888a3f4278521e8f316759cbd85d47e052e0663`.
+- [ ] Full CI on this corrected commit is pending; Increment 1503 remains IN PROGRESS.
