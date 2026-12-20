@@ -25394,3 +25394,68 @@ func TestInterpreterExecutesBOSAtTopLevelAndDefersInsideProcedure(t *testing.T) 
 		assertResult(context)
 	})
 }
+
+func TestInterpreterPreservesBOSSharedArrayIdentity(t *testing.T) {
+	makeRecord := func(kind byte, length uint16, value uint32) []byte {
+		return []byte{
+			kind, 0,
+			byte(length >> 8), byte(length),
+			byte(value >> 24), byte(value >> 16), byte(value >> 8), byte(value),
+		}
+	}
+	makeSource := func(shared bool) []byte {
+		firstTarget, secondTarget := uint32(16), uint32(16)
+		records := makeRecord(9, 1, firstTarget)
+		records = append(records, makeRecord(9, 1, secondTarget)...)
+		records = append(records, makeRecord(1, 0, 42)...)
+		if !shared {
+			secondTarget = 24
+			records = makeRecord(9, 1, firstTarget)
+			records = append(records, makeRecord(9, 1, secondTarget)...)
+			records = append(records, makeRecord(1, 0, 42)...)
+			records = append(records, makeRecord(1, 0, 42)...)
+		}
+		totalSize := 4 + len(records)
+		source := []byte{128, 2, byte(totalSize >> 8), byte(totalSize)}
+		source = append(source, records...)
+		return append(source, []byte(" eq")...)
+	}
+
+	for _, test := range []struct {
+		name   string
+		shared bool
+		want   bool
+	}{
+		{name: "two references to one array object", shared: true, want: true},
+		{name: "two distinct arrays with equal contents", shared: false, want: false},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			parsed, err := parser.ParseSource(makeSource(test.shared))
+			if err != nil {
+				t.Fatalf("ParseSource() error = %v", err)
+			}
+			program, err := object.Convert(parsed)
+			if err != nil {
+				t.Fatalf("object.Convert() error = %v", err)
+			}
+			context, err := NewExecutionContext(8, 4, 100)
+			if err != nil {
+				t.Fatalf("NewExecutionContext() error = %v", err)
+			}
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
+			if err != nil {
+				t.Fatalf("NewInterpreter() error = %v", err)
+			}
+			if err := interpreter.Execute(program); err != nil {
+				t.Fatalf("Execute() error = %v", err)
+			}
+			if context.OperandStack.Len() != 1 {
+				t.Fatalf("operand stack depth = %d, want 1", context.OperandStack.Len())
+			}
+			got, err := context.OperandStack.Pop()
+			if err != nil || got.Kind != object.BooleanKind || got.Value != test.want {
+				t.Fatalf("BOS array identity eq result = %#v, %v; want boolean %t", got, err, test.want)
+			}
+		})
+	}
+}
