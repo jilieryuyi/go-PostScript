@@ -398,3 +398,11 @@
 - Increment 1408：增强既有 `TestLexerEveryBinaryIntroducerTerminatesWordAndName`，穷举 0x80–0x9f 与 executable/literal/immediately-evaluated 三类名称，补充 Token.Text、Start/End 位置、byte offset 与 cursor boundary 断言。未新增测试文件/函数。
 - 旧 CI run 50603482976 一直 queued 且无执行步骤，源码提交后被取消；替代 run 50603764319 对应 SHA `a887d90f69ac46ea8c24c2deb690fd1659913267`，目前 queued，未宣称测试通过。
 - Plan: `docs/plans/2026-12-20-postscript-binary-introducer-name-span-matrix-increment-1408.md`。
+
+
+## 2026-12-20 — Increment 1409: hash-name CI repair
+- 检查失败 run 50603764319 日志，确认旧 PDF 名称转义测试与 PostScript 语义冲突；非法 radix lookalike 测试也漏保留原始 `#`。
+- 更新 lexer/parser 测试与 fuzz oracle，保持名称原始 hash bytes；修正 BOS fixture 的 TopLevelCount（6 条记录）；对 lexer_test.go 进行格式整理。
+- Race Detector 没有报告数据竞争，日志中的 race 失败与相同测试断言失败一致。
+- 当前验证 run 50605572755 queued，未宣称通过。未在本环境执行本地 Go 测试。
+- Plan: `docs/plans/2026-12-20-postscript-hash-name-ci-regression-repair-increment-1409.md`。
