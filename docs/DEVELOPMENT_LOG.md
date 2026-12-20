@@ -8435,3 +8435,6 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Test-only commit: `db7a50727eea3baab6aeeb14cb993c5c4766c99b`.
 - CI #3591 was cancelled by concurrency after the new source push superseded its queued validation. Replacement run has not yet appeared; test outcome remains unverified.
 - Plan: `docs/plans/2026-12-20-lexer-binary-introducer-line-ending-cross-product-increment-1414.md`.
+
+### Increment 1414 CI update — 2026-12-20
+- New source CI #3592 (run `50607299674`, job `156155435478`) started after #3591 was cancelled. Runner setup and diagnostics passed; checkout is in progress. No formatting or test result is available yet.
