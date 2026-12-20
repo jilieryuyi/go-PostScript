@@ -224,3 +224,10 @@
 - Completed record-level signed integer boundary coverage (0, 1, MaxInt32, MinInt32, -1) and signed fixed-point extrema at scales 1 and 31 for BOS token types 128–131, grouped in the existing `lexer/lexer_test.go`.
 - Confirmed in decoder inspection that record metadata uses stream byte order while IEEE-754 payloads use Native Endian only for token types 130/131.
 - Runtime validation remains pending; CI #3564 (run 50600884656) was cancelled by the subsequent source push. Replacement run 50601335093 is pending; its test job 156136735818 remains queued with no steps. No runtime validation is confirmed.
+
+
+## Increment 1394 — BOS object type dispatch and execution attributes
+- Static audit complete for supported type codes 0, 1, 2, 3, 4, 5, 6, 9, 10 and undefined-code rejection.
+- Added grouped regression coverage in existing `lexer/lexer_test.go`: all nine supported object types, executable flag false/true, across BOS encodings 128–131.
+- Rechecked system-name sentinel `0xffff`, unsigned 32-bit indices, resolver success/failure, and Immediately Evaluated Name attribute semantics against existing tests.
+- Runtime validation remains pending. CI run 50601335093 was cancelled; replacement run 50601485994 is queued (job 156137217178, no steps).
