@@ -16306,6 +16306,7 @@ func FuzzParseSourcePublicAPIParity(f *testing.F) {
 		[]byte("%!PS-Adobe-3.0\n%%LanguageLevel: 2\n<< /PageSize [612 792] /ImagingBBox null >> setpagedevice\n"),
 		[]byte("%!PS-Adobe-3.0\n%%LanguageLevel: 3\n[/DeviceN [/Cyan /Magenta /Yellow /Black] /DeviceCMYK { pop pop pop pop 0 0 0 1 }] setcolorspace\n"),
 		[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n%%Pages: 1\n%%Page: 1 1\ngsave newpath 10 10 moveto 90 10 lineto 90 90 lineto closepath 0.2 setgray fill grestore\n%%PageTrailer\n%%Trailer\n%%EOF\n"),
+		[]byte("%!PS-Adobe-3.0 EPSF-3.0\r\n%%BoundingBox: 0 0 100 100\r\n%%Pages: 1\r\n%%Page: 1 1\r\n/DrawBox { gsave newpath 10 10 moveto 90 10 lineto 90 90 lineto closepath 0.2 setgray fill grestore } bind def\r\n/Metadata << /Title (A \\(small\\) EPS) /Scale 1.5 /Bounds [0 0 100 100] >> def\r\nDrawBox\r\n%%EOF\r\n"),
 		[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%Page: 1 1\n{ gsave newpath 10 10 moveto\n"),
 		[]byte("%!PS-Adobe-3.0 EPSF-3.0\n<< /PageSize [612 792 } setpagedevice\n"),
 		{132, 0, 0, 0, 42},
@@ -49838,5 +49839,105 @@ func TestParseSourceRejectsMalformedStandaloneBinaryPrimitivesAcrossContexts(t *
 				}
 			})
 		}
+	}
+}
+
+
+// TestParseSourceRepresentativeEPSProgram checks a compact EPS program through
+// the public source API. The deterministic assertions complement the fuzz
+// corpus seed by checking the expected AST and CRLF-aware source positions.
+func TestParseSourceRepresentativeEPSProgram(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\r\n" +
+		"%%BoundingBox: 0 0 100 100\r\n" +
+		"%%Pages: 1\r\n" +
+		"%%Page: 1 1\r\n" +
+		"/DrawBox { gsave newpath 10 10 moveto 90 10 lineto 90 90 lineto closepath 0.2 setgray fill grestore } bind def\r\n" +
+		"/Metadata << /Title (A \\(small\\) EPS) /Scale 1.5 /Bounds [0 0 100 100] >> def\r\n" +
+		"DrawBox\r\n" +
+		"%%EOF\r\n")
+
+	program, err := ParseSource(source)
+	if err != nil {
+		t.Fatalf("ParseSource() error = %v", err)
+	}
+	if program == nil || len(program.Nodes) != 8 {
+		t.Fatalf("Program roots = %#v, want eight PostScript objects", program)
+	}
+
+	assertAtom := func(index int, kind lexer.Kind, value any, executable bool) {
+		t.Helper()
+		node := program.Nodes[index]
+		if node.Kind != AtomNode || node.Token.Kind != kind ||
+			!reflect.DeepEqual(node.Token.Value, value) || node.Executable != executable {
+			t.Fatalf("root %d = %#v, want atom kind=%s value=%#v executable=%t",
+				index, node, kind, value, executable)
+		}
+	}
+	assertAtom(0, lexer.LiteralName, "DrawBox", false)
+	assertAtom(2, lexer.Name, "bind", true)
+	assertAtom(3, lexer.Name, "def", true)
+	assertAtom(4, lexer.LiteralName, "Metadata", false)
+	assertAtom(6, lexer.Name, "def", true)
+	assertAtom(7, lexer.Name, "DrawBox", true)
+
+	procedure := program.Nodes[1]
+	if procedure.Kind != ProcedureNode || !procedure.Executable || len(procedure.Children) != 16 {
+		t.Fatalf("DrawBox procedure = %#v, want executable procedure with 16 operands", procedure)
+	}
+	if procedure.Children[0].Token.Value != "gsave" || !procedure.Children[0].Executable ||
+		procedure.Children[12].Token.Kind != lexer.Real || procedure.Children[12].Token.Value != float64(0.2) ||
+		procedure.Children[15].Token.Value != "grestore" {
+		t.Fatalf("DrawBox procedure operands do not match the expected graphics sequence: %#v", procedure.Children)
+	}
+
+	dictionary := program.Nodes[5]
+	if dictionary.Kind != DictionaryNode || len(dictionary.Children) != 6 {
+		t.Fatalf("Metadata dictionary = %#v, want three key/value pairs", dictionary)
+	}
+	if dictionary.Children[0].Token.Kind != lexer.LiteralName ||
+		dictionary.Children[0].Token.Value != "Title" ||
+		dictionary.Children[1].Token.Kind != lexer.String ||
+		dictionary.Children[1].Token.Value != "A (small) EPS" ||
+		dictionary.Children[1].Token.Text != "(A \\(small\\) EPS)" {
+		t.Fatalf("Metadata title pair = %#v, want decoded escaped literal string", dictionary.Children[:2])
+	}
+	if dictionary.Children[2].Token.Value != "Scale" ||
+		dictionary.Children[3].Token.Kind != lexer.Real ||
+		dictionary.Children[3].Token.Value != float64(1.5) {
+		t.Fatalf("Metadata scale pair = %#v, want real 1.5", dictionary.Children[2:4])
+	}
+	bounds := dictionary.Children[5]
+	if bounds.Kind != ArrayNode || bounds.Executable || len(bounds.Children) != 4 ||
+		bounds.Children[0].Token.Value != int64(0) ||
+		bounds.Children[1].Token.Value != int64(0) ||
+		bounds.Children[2].Token.Value != int64(100) ||
+		bounds.Children[3].Token.Value != int64(100) {
+		t.Fatalf("Metadata bounds = %#v, want literal [0 0 100 100]", bounds)
+	}
+
+	assertSourceSpan := func(token lexer.Token, wantText string) {
+		t.Helper()
+		if token.Text != wantText {
+			t.Fatalf("token text = %q, want %q", token.Text, wantText)
+		}
+		start, end := token.Start.Offset, token.End.Offset
+		if start < 0 || end < start || end > len(source) ||
+			string(source[start:end]) != wantText {
+			t.Fatalf("token source span [%d,%d) does not reproduce %q", start, end, wantText)
+		}
+	}
+	assertSourceSpan(program.Nodes[0].Token, "/DrawBox")
+	assertSourceSpan(dictionary.Children[1].Token, "(A \\(small\\) EPS)")
+	assertSourceSpan(program.Nodes[7].Token, "DrawBox")
+
+	firstStart := strings.Index(string(source), "/DrawBox")
+	if program.Nodes[0].Token.Start != (lexer.Position{Offset: firstStart, Line: 5, Column: 1}) ||
+		program.Nodes[0].Token.End != (lexer.Position{Offset: firstStart + len("/DrawBox"), Line: 5, Column: 9}) {
+		t.Errorf("first definition name span = [%+v,%+v), want exact line 5 span", program.Nodes[0].Token.Start, program.Nodes[0].Token.End)
+	}
+	lastStart := strings.Index(string(source), "DrawBox\r\n%%EOF")
+	if program.Nodes[7].Token.Start != (lexer.Position{Offset: lastStart, Line: 7, Column: 1}) ||
+		program.Nodes[7].Token.End != (lexer.Position{Offset: lastStart + len("DrawBox"), Line: 7, Column: 7}) {
+		t.Errorf("final invocation span = [%+v,%+v), want exact line 7 span", program.Nodes[7].Token.Start, program.Nodes[7].Token.End)
 	}
 }
