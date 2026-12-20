@@ -1770,3 +1770,11 @@
 - 计划覆盖四种 BOS 编码和顶层、数组、过程、字典值四种上下文，验证类型专属 LexError、原子失败和 BOS 引入位置。
 - 测试继续集中在 `parser/parser_test.go`，不增加测试文件、不改生产代码。
 - 计划：`docs/plans/2026-12-21-postscript-bos-undefined-object-type-parse-source-increment-1509.md`。
+
+ 
+## 2026-12-21 — Increment 1509 实施完成，等待 CI
+- 在现有 `parser/parser_test.go` 新增完整未定义 BOS 对象类型矩阵：7、8、11–127 共 121 个类型码。
+- 每个类型码覆盖 executable 属性位开/关、四种 BOS 编码、顶层/数组/过程/字典值四种上下文。
+- 验证类型专属诊断、`*lexer.LexError`、不返回部分 Program、精确 BOS 引入位置。
+- 未新增测试文件，未修改生产代码。源码提交：`5f0054cdfe088697a77f4646461ac6eeada2269c`。
+- 等待该源码 SHA 的完整 CI 结果后再标记增量完成。
