@@ -754,3 +754,10 @@
 - CI #3632 (run `50616896276`) failed gofmt after a broad text replacement hit an unrelated nested cyclic-BOS test; the test step was skipped, so the coverage-gate failure was secondary.
 - Restored that unrelated test and scoped the BOS end offset / following ASCII sibling changes to the intended IEEE-754 nested test in commit `501c73ecd9ee7c6290068b45b70b329941ce53e4`.
 - Replacement CI pending; no production changes.
+
+
+
+## 2026-12-20 — Increment 1441 validation closure
+- CI #3633 (run `50617032921`, final source SHA `501c73ecd9ee7c6290068b45b70b329941ce53e4`) passed gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
+- Closed Increment 1441; detailed plan: `docs/plans/2026-12-20-public-source-nested-bos-following-ascii-increment-1441.md`.
+- The nested parser test now asserts the following ASCII sibling's AST order and exact source span after the binary payload.
