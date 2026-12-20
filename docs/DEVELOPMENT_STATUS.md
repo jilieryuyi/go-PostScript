@@ -8935,3 +8935,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Token-kind inventory and Parser dispatch comparison pending.
 - [ ] Any code/test changes pending evidence of a concrete grammar or coverage gap.
 - [ ] CI #3586 (50605572755) remains queued with no runner steps/logs.
+
+
+## Increment 1411 — Parser token-dispatch compatibility audit
+- [x] Lexer inventory: 20 declared token kinds.
+- [x] Parser dispatch: all kinds accounted for across object, composite, delimiter, EOF, and error branches.
+- [x] Existing tests cover the relevant behavior; no code change justified by this audit.
+- [ ] CI #3586 remains queued without runner steps/logs; tests/Race/coverage/Fuzz/Vet validation pending.
