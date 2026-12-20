@@ -37,3 +37,13 @@ Use parser/parser_test.go and FuzzParseSourcePublicAPIParity. Do not add a new t
 - A preceding valid root must not leak as a partial Program on lexical failure.
 - Keep the scope limited to EOF termination behavior; malformed-but-terminated payload validation is already covered.
 
+
+
+## Implementation update
+- [x] Confirmed the existing Parser test covered malformed terminated ASCII85 data but not an EOF-truncated `<~...` source through ParseSource.
+- [x] Added table-driven public ParseSource coverage for an empty payload, a non-empty payload, a valid preceding root, and a CRLF-prefixed unterminated ASCII85 string.
+- [x] Asserted nil Program, exact `*lexer.LexError` message, structural equality with `lexer.New(source).All()`, and exact opening-delimiter byte/line/column.
+- [x] Added the EOF boundary cases to the existing `FuzzParseSourcePublicAPIParity` seed corpus.
+- [x] Tests remain consolidated in `parser/parser_test.go`; no new test file and no production changes.
+- Source commits: `0e22fe5b04a490c122b9ac5a3b360183744d86f2` (test implementation), `21fd2c9dc7bc69e0cd4d5f711a694043ffdc1a24` (CRLF byte spelling), `7fa18fca7925499c01c7affb7d4d7207aef1a86e` (restore unrelated existing Fuzz seed spellings).
+- [ ] Hosted CI validation pending; do not close the increment until the final source and docs commits have successful CI.
