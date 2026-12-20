@@ -6826,3 +6826,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Parser top-level failure count reduced from 27 to 21 after the previous BOS wrapper/cycle expectation corrections.
 - [x] Further fixture corrections committed: `f51b628`, `238afb9`, `ba5e104`.
 - [ ] CI #3448 validation pending. Remaining Parser snapshot aliasing, token-position fuzz, and VM execution/dictionary-stack failures are still open.
+
+
+## Increment 1292 — Deep isolation for shared cyclic BOS roots
+- [x] Strengthened the existing Parser regression to mutate every corresponding resolved-name leaf in root 0 and verify root 1 remains unchanged.
+- [x] Kept the test in parser/parser_test.go; no new test file or production change.
+- [ ] Local gofmt, focused/full tests, race, vet, fuzz, and coverage remain unexecuted; no pass is claimed.
+- [ ] CI confirmation pending. Latest observed Go CI #3447 was cancelled before job steps were exposed.
+- Plan archive: docs/plans/2026-12-20-parser-bos-deep-root-isolation-increment-1292.md.
