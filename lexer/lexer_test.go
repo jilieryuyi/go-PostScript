@@ -13275,3 +13275,64 @@ func TestLexBinaryObjectSequenceNumericSignedBoundariesAcrossEncodings(t *testin
 		})
 	}
 }
+
+func TestLexBinaryObjectSequenceExecutableBitAcrossSupportedObjectTypes(t *testing.T) {
+	encodings := []struct {
+		name   string
+		typ    byte
+		little bool
+	}{
+		{name: "big-endian", typ: 128},
+		{name: "little-endian", typ: 129, little: true},
+		{name: "big-header-native-real", typ: 130},
+		{name: "little-header-native-real", typ: 131, little: true},
+	}
+	objects := []struct {
+		name string
+		code byte
+		length uint16
+		value uint32
+	}{
+		{name: "null", code: 0},
+		{name: "integer", code: 1, value: 42},
+		{name: "real", code: 2, value: 0x3fc00000},
+		{name: "name-system-index", code: 3, length: 0xffff, value: 7},
+		{name: "boolean", code: 4, value: 1},
+		{name: "empty-string", code: 5, value: 0xffffffff},
+		{name: "immediately-evaluated-name-system-index", code: 6, length: 0xffff, value: 7},
+		{name: "empty-array", code: 9, value: 0xffffffff},
+		{name: "mark", code: 10},
+	}
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			for _, object := range objects {
+				for _, executable := range []bool{false, true} {
+					name := object.name + "/literal"
+					code := object.code
+					if executable {
+						name = object.name + "/executable"
+						code |= 0x80
+					}
+					t.Run(name, func(t *testing.T) {
+						record := bosObject(code, object.length, object.value, encoding.little)
+						tokens, err := New(bosNormal(encoding.typ, 1, record, encoding.little)).All()
+						if err != nil {
+							t.Fatalf("decode object type %d executable=%v: %v", object.code, executable, err)
+						}
+						if len(tokens) != 2 || tokens[0].Kind != BinaryObjectSequence {
+							t.Fatalf("tokens = %#v, want BOS and EOF", tokens)
+						}
+						seq := tokens[0].Value.(*BinaryObjectSequenceData)
+						if len(seq.Objects) != 1 {
+							t.Fatalf("decoded object count = %d, want 1", len(seq.Objects))
+						}
+						got := seq.Objects[0]
+						if got.Type != object.code || got.Executable != executable {
+							t.Fatalf("decoded object = %#v, want type %d executable=%v", got, object.code, executable)
+						}
+					})
+				}
+			}
+		})
+	}
+}
