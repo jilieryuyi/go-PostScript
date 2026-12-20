@@ -6167,3 +6167,12 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Local gofmt, focused VM tests, `go test ./...`, race, fuzz, and vet have not been executed; no pass is claimed.
 - CI: Go CI #3372 for source commit `cb9a618f8f78627d592f45d94b66886571833502` was cancelled while queued; the job had no executed steps. No run is visible for final test commit `09f8c7a4e9fe27f8ff6d5e7d1b9c46789b02e5e5`. Validation pending.
 - Plan archive: `docs/plans/2026-12-20-vm-execution-identity-guard-order-increment-1247.md`.
+
+
+## Increment 1248 — VM execution-context stack identity rollback
+- [x] Added grouped table-driven coverage for OperandStack, DictionaryStack, and ExecutionStack pointer replacement by an operator callback.
+- [x] Verified expected integrity rejection, restoration of original stack identities, empty pending execution stack, released execution guard, and interpreter reuse.
+- [x] Tests remain consolidated in `vm/vm_test.go`; no test-file proliferation.
+- [ ] Local gofmt, focused VM tests, `go test ./...`, race, fuzz, and vet have not been executed; no pass is claimed.
+- CI: no workflow run and no combined status checks are visible for test commit `8fab845f0091ae149e241ce7ffe5180775e99e50`. Validation pending.
+- Plan archive: `docs/plans/2026-12-20-vm-stack-identity-rollback-increment-1248.md`.
