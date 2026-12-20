@@ -63,3 +63,12 @@
 - [x] Strengthened existing `TestParseBinaryBooleanAndHomogeneousArray` with an explicit non-executable assertion; no production behavior change and no new test file.
 - [ ] Run Parser tests and complete CI on source commit `858443f`; #3540 (`50596409278`) is queued.
 - Plan: `docs/plans/2026-12-20-homogeneous-number-array-literal-attribute-increment-1379.md`.
+
+
+## Increment 1380 — BOS Type 6 immediately evaluated-name semantics
+- [x] Audited Type 6 token decoding and AST kind preservation; successful resolution retains `ImmediatelyEvaluatedName`.
+- [x] Verified Type 6 ignores encoded executable/literal flags and remains non-executable in AST metadata.
+- [x] Verified existing tests cover resolver hit, miss, empty success, ordering, malformed metadata preflight and source/pre-tokenized paths; no missing assertion or production defect found.
+- [x] No redundant test or speculative source patch added; Parser tests remain consolidated.
+- [ ] CI #3540 for source SHA `858443f` remains queued; no runtime test/coverage claim.
+- Plan: `docs/plans/2026-12-20-bos-type6-immediately-evaluated-name-audit-increment-1380.md`.
