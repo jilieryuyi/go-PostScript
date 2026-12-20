@@ -2607,3 +2607,12 @@
 - [ ] Public ParseSource integration coverage added to existing parser/parser_test.go; no new test file.
 - [ ] Local full validation and hosted CI acceptance pending.
 - Plan: docs/plans/2026-12-21-native-mixed-encoding-postscript-corpus-increment-1529.md.
+
+
+### Increment 1529 — IN PROGRESS / SOURCE DISCOVERY BLOCKED
+- [x] Ghostscript binary-token implementation documentation located.
+- [x] Binary tokens distinguished from binary object sequences.
+- [x] Ambiguous Leptonica binary-PS lead recorded but not accepted as evidence.
+- [ ] Native mixed ASCII/binary source bytes and individual redistribution rights verified.
+- [ ] Fixture, Parser integration test, and exact-SHA CI acceptance pending.
+- Plan: docs/plans/2026-12-21-native-mixed-encoding-postscript-corpus-increment-1529.md.
