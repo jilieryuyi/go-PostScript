@@ -7504,3 +7504,13 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - The consolidated vm/vm_test.go now calls Peek(0) and validates both result and error.
 - Source commit: e095a4846faa18d2265f2965dac846d322b87d4a. Runtime validation is pending the new CI run; no test pass is claimed.
 - Plan archive: docs/plans/2026-12-20-operand-peek-test-fix-increment-1353.md
+
+
+## Increment 1354 — Current-source CI queue isolation
+- [x] Latest source-change commit under validation: `e095a4846faa18d2265f2965dac846d322b87d4a`; branch remains `main`.
+- [x] Go CI run `50587502137` and job `156093923829` both report `queued`; no job steps or logs are available.
+- [x] No test pass/failure is inferred. Older CI results are not substituted for current-source validation.
+- [x] VM test grouping remains `vm/vm_test.go`; Parser test grouping remains `parser/parser_test.go`.
+- [ ] Wait for runner allocation and inspect actual logs. Preserve the queued run rather than making a competing source push that may cancel it.
+- [ ] Once the run advances, address only confirmed failures and complete tests, Lexer/Parser 100% coverage, race, fuzz, vet, and formatting gates.
+- Plan archive: `docs/plans/2026-12-20-ci-queue-and-peek-boundaries-increment-1354.md`.
