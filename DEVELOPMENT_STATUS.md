@@ -1041,3 +1041,11 @@
 - [ ] Hosted CI validation pending for source commit `a7091997c0c70eb27b6e9a0a37c5df11c8ec8ec2`.
 
 - Formatting follow-up: CI #3670 identified gofmt alignment in the new table struct; corrected field alignment and retriggered CI for final candidate SHA `a7091997c0c70eb27b6e9a0a37c5df11c8ec8ec2`.
+
+ 
+## Increment 1461 — COMPLETED
+- [x] Public ParseSource integration covers escaped LF, escaped CR, and escaped CRLF literal-string continuation.
+- [x] Decoded values, raw spelling/source slices, exact byte/line/column spans, and following operands are asserted.
+- [x] Fuzz corpus includes escaped LF and escaped CR seeds; tests remain consolidated in `parser/parser_test.go`.
+- [x] CI #3672 (`50645004043`) passed every gate on final source SHA `a7091997c0c70eb27b6e9a0a37c5df11c8ec8ec2`.
+- [x] No production changes or new test files.
