@@ -25,9 +25,9 @@ Verify that the public ParseSource APIs propagate lexer failures for literal str
 - [ ] Error type, message, nil program, and exact opening-delimiter byte/line/column position asserted.
 - [ ] Fuzz corpus contains truncated octal source seeds.
 - [ ] gofmt and `go test ./...` pass.
-- [ ] Hosted CI passes formatting, full tests, 100.0% Lexer/Parser coverage, Race, all Fuzz targets, Vet, diagnostics upload, and cleanup.
-- [ ] Fix all CI failures before marking COMPLETE.
-- [ ] Update detailed plan, root plan, status, and log incrementally.
+- [x] Hosted CI #3675 (`50645995175`) passed formatting, full tests, 100.0% Lexer/Parser coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
+- [x] Corrected the malformed CRLF fixture; the subsequent complete CI run passed.
+- [x] Detailed plan and root development records updated with final CI evidence.
 
 ## Test organization
 Use existing `parser/parser_test.go` and its existing Parser Fuzz target. Do not create another test file.
@@ -53,3 +53,9 @@ Use existing `parser/parser_test.go` and its existing Parser Fuzz target. Do not
 - Corrected the fixture to end after the third octal digit while retaining the CRLF prefix. No production code changed.
 - Correction commit: `318fa412c77557e9f41715ea8c95ffc77876f8a2`.
 - The first run reported failures in `go test` and Race; coverage gates and both completed fuzz targets passed. Full run completion and detailed log review are pending.
+
+
+## Validation closure
+- Final tested source SHA: `318fa412c77557e9f41715ea8c95ffc77876f8a2`.
+- CI #3675 (`50645995175`) completed with conclusion `success`; formatting, full tests, Lexer/Parser 100.0% statement coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup passed.
+- Increment 1463 is COMPLETE.
