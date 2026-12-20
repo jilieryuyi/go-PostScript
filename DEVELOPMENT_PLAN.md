@@ -7165,3 +7165,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Source commit: `00c062cdbc36bdb03dcb38f9fd7055f4d3b94908`.
 - [ ] Focused and full tests not yet executed in this environment; no pass is claimed.
 - [ ] The prior Go CI run #50587502137 remains queued; no new push-triggered run is currently visible for the source commit. Continue CI investigation.
+
+
+## Increment 1357 — VM Peek regression CI tracking
+- [x] Previous CI run #50587502137 transitioned to cancelled (test job #156093923829).
+- [x] New Go CI run #50587802311 detected for source commit `00c062cdbc36bdb03dcb38f9fd7055f4d3b94908`.
+- [x] New test job #156094845817 inspected; it is queued, with no steps/logs yet.
+- [ ] Inspect runner steps and logs once started; repair confirmed failures.
+- [ ] Complete full tests, race, vet, gofmt, fuzz and Lexer/Parser coverage gates.
+- Plan archive: `docs/plans/2026-12-20-vm-peek-ci-increment-1357.md`.
