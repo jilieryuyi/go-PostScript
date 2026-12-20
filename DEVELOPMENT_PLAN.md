@@ -6410,3 +6410,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Inspected diagnostics artifact `17345388898`: 21 top-level Parser failures and 33 top-level VM failures. The previous increment's corrections reduced Parser failures from 27 to 21.
 - [x] Corrected additional Parser fixtures: overlapping root leaf paths, nested dictionary operand count and nested BOS root count, shared cyclic branch nesting, depth-boundary expectations, preflight cursor and Resolver side-effect expectations, token coordinate columns, negative/out-of-sequence diagnostics, and zero-length slice capacity views.
 - [ ] Validate latest source changes in CI #3448; no local Go tests executed.
+
+
+### 2026-12-20 — Increment 1292: deep isolation for shared cyclic BOS roots
+- [x] Inspect the latest BOS graph regression and retain the existing consolidated Parser test file.
+- [x] Strengthen `TestParseSharedCyclicBOSRootsPreserveResolverTraversalOrder` to mutate every corresponding resolved-name leaf in the first root and assert that the second root's AST storage and values remain isolated.
+- [x] Keep the change in `parser/parser_test.go`; no new test file and no production-code change.
+- [ ] Run `gofmt`, `go test ./parser`, `go test ./...`, race, vet, fuzz, and coverage locally; execution is not available through the current GitHub connector, so no pass is claimed.
+- [ ] Confirm CI for the final test commit; the latest observed Go CI Run #3447 was cancelled before steps were exposed.
+- Plan archive: `docs/plans/2026-12-20-parser-bos-deep-root-isolation-increment-1292.md`.
