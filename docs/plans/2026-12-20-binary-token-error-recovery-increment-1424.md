@@ -9,8 +9,8 @@ Extend malformed binary-token coverage beyond `All()` rejection. Verify that inc
 ## Plan
 - [x] 1424.1 Recheck `main` and inspect CI #3602 progress.
 - [x] 1424.2 Audit `scanBinary` and existing binary-token error tests; identify missing incremental recovery assertions.
-- [ ] 1424.3 Add table-driven recovery cases for invalid binary boolean values, invalid fixed-point representation bytes, and invalid homogeneous-array representation bytes.
-- [ ] 1424.4 Assert error type/message, exact following-name span, and stable EOF.
+- [x] 1424.3 Add table-driven recovery cases for invalid binary boolean values, invalid fixed-point representation bytes, and invalid homogeneous-array representation bytes.
+- [x] 1424.4 Assert error type/message, exact following-name span, and stable EOF.
 - [ ] 1424.5 Update plan/status/log and inspect hosted CI.
 
 ## Acceptance
