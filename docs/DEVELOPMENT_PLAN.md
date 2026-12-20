@@ -7485,3 +7485,10 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - CI #3591 (run ID `50606812314`, job `156153887957`) targets the Lexer matrix test commit and remains queued with no steps/logs.
 - CI #3588 was cancelled before runner execution; neither run establishes a green result.
 - Avoid additional source pushes until #3591 advances, so the validation run is not needlessly superseded.
+
+
+### Increment 1414 — Lexer comment terminator cross-product
+- [x] Added a single grouped regression matrix in `lexer/lexer_test.go` for all 32 binary introducer bytes across LF, CR, CRLF, and Form Feed.
+- [x] Test-only source commit `db7a50727eea3baab6aeeb14cb993c5c4766c99b`.
+- [ ] Actual test/CI validation pending.
+- Plan: `docs/plans/2026-12-20-lexer-binary-introducer-line-ending-cross-product-increment-1414.md`.
