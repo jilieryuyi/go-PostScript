@@ -103,3 +103,12 @@
 - 更新时 CI #3547（`50598311856`，源码 SHA `ec5a5cb17fc9169daf34c9970b19655186362285`）仍 pending 且尚无 jobs。考虑 workflow 的 cancel-in-progress，先等待该 run 结束并核对 SHA，再推送源码。
 - 本轮仅归档计划，没有声称执行任何测试或修复已通过。
 - 计划：`docs/plans/2026-12-20-ieee754-decimal-underflow-rounding-audit-increment-1384.md`。
+
+
+## 2026-12-20 — Increment 1384 signed IEEE 754 midpoint regressions
+- 在已有 `TestLexDecimalRealIEEE754Boundaries` 中集中补充精确最小非正规数一半 (2^{-1075})、中点下方/上方、正负输入及正负零的 Float64 位模式断言；没有新增测试文件。
+- 用高精度十进制运算验证长十进制输入与 (2^{-1075}) 完全相等，且短相邻十进制输入分处中点两侧。
+- 本次只增加测试，没有修改生产转换代码；实际 Go 运行结果尚待 CI。
+- 提交：`12e3f604ed834bff6beccf416b12a0f1ab2e8959`。CI #3548（run `50598702179`）针对该精确源码 SHA 排队中。
+- 不将 pending CI 或静态核算标记为测试通过。
+- 计划：`docs/plans/2026-12-20-ieee754-decimal-underflow-rounding-audit-increment-1384.md`。
