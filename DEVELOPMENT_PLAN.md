@@ -7214,3 +7214,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Add the missing assertion to existing `TestDictionaryStackLookupMissingAndNilReceiver` in `vm/vm_test.go`.
 - [ ] Run focused/full tests and record CI evidence.
 - Plan archive: `docs/plans/2026-12-20-dictionary-stack-find-increment-1360.md`.
+
+
+### Increment 1360 progress update
+- [x] Added nil-receiver `DictionaryStack.Find` regression assertion in existing `vm/vm_test.go`.
+- [x] Test commit: `94430767a355c8c2f931667dbe056345907e0fc9`.
+- [ ] Focused/full Go tests not yet executed; no pass is claimed.
+- [ ] No new push-triggered CI run returned for this SHA. Previous CI #50588178710 / job #156096003242 remains queued.
+- Plan archive: `docs/plans/2026-12-20-dictionary-stack-find-increment-1360.md`.
