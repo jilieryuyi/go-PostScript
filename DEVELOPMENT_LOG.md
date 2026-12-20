@@ -112,3 +112,11 @@
 - 提交：`12e3f604ed834bff6beccf416b12a0f1ab2e8959`。CI #3548（run `50598702179`）针对该精确源码 SHA 排队中。
 - 不将 pending CI 或静态核算标记为测试通过。
 - 计划：`docs/plans/2026-12-20-ieee754-decimal-underflow-rounding-audit-increment-1384.md`。
+
+
+## 2026-12-20 — Increment 1384 CI remediation
+- 回查历史 CI #3541 日志，确认 gofmt 失败来自 `lexer/lexer_test.go` 中多余空行，已在提交 `a71764dc494f4b56bf3d7315e6e827159a0b567e` 删除。
+- 历史日志还显示 Lexer 总覆盖率 99.7%，其中 ASCII85 解码辅助路径有未覆盖语句；在既有 `TestASCII85DecodedCapacityBoundaries` 中补充直接非法 payload 用例，检查解码错误仍返回带原始位置的 `LexError`。
+- 仍将相关测试集中在 `lexer/lexer_test.go`，未新增测试文件。
+- CI #3549（run `50598832059`）针对最新源码 SHA 排队中。旧 #3548 针对前一个提交，不能代表最新代码验证结果。
+- 不提前宣称覆盖率达标；等待最新 CI 的完整结果。
