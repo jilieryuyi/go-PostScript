@@ -8081,3 +8081,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 
 - Follow-up: the resolver-mutation test's peer BOS sequence had declared a Type 1 integer record whose value was the synthetic overlapping `[]any` view. That is an invalid PostScript binary integer payload and correctly caused Parser to reject it. Moved the snapshot-only view into an unreferenced object-table tail while keeping the declared top-level root a valid integer; snapshot graph cloning still covers the tail because `Parser.New` intentionally snapshots the complete table.
 - CI #3365 (run ID `50559809481`) targets the latest Parser fixture commit `67f6f18fb4324412969d0b7980cd2efc54d6ff90` and is pending. BOS CRLF boundary and final coverage validation remain open.
+
+
+## 2026-12-20 — Increment 1243: CI validation and Parser coverage closure
+- Archived `docs/plans/2026-12-20-ci-validation-and-parser-coverage-increment-1243.md`.
+- Checked the workflow definition: `concurrency.cancel-in-progress: true` cancels an earlier run when another source push enters the same branch concurrency group. Runs #3360–#3364 were cancelled after later source commits; #3365 is the current run against source commit `67f6f18`.
+- Latest repository HEAD `a167e40` contains documentation-only changes after the source commit and does not trigger the Go CI path filters. CI #3365 remains queued; the job has not started, so test/race/fuzz/vet/coverage outcomes are unavailable.
+- Audited existing CRLF tests: one-byte `advanceOpaque` segments cover CRLF split handling, and binary payload tests cover an opaque CR followed by LF. These remain grouped in `lexer/lexer_test.go`; Parser tests remain grouped in `parser/parser_test.go`.
+- No source edits were made in this increment to avoid cancelling the only current source-validation run. Parser 100.0% coverage remains unverified.
