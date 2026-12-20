@@ -13527,7 +13527,6 @@ func TestLexBOSAllRecoveryAfterDecodeErrorAcrossHeaders(t *testing.T) {
 	}
 }
 
-
 // TestLexBinaryTokenIntroducersRemainDataInStringsAndComments exhaustively
 // checks every byte reserved as a binary token introducer in the contexts where
 // PostScript treats it as ordinary source data.
