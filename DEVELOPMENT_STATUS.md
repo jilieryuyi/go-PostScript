@@ -19,3 +19,10 @@
 - [ ] Full CI required after final source change; language conformance cannot be inferred from 100.0% statement coverage.
 - Status: planned; source work is intentionally gated on CI #3539 for Increment 1374.
 - Plan: `docs/plans/2026-12-20-plrm-ascii-lexical-conventions-audit-increment-1376.md`.
+
+
+### Increment 1376 audit progress
+- [x] ASCII scanner code/test mapping recorded for whitespace/comments, numeric and radix syntax, names/escapes, strings, Hex/ASCII85, delimiters, positions and recovery.
+- [x] Existing consolidated Lexer tests were reused; no new test file or speculative source change.
+- [x] Syntax conformance remains distinct from Go statement coverage; complete PLRM audit and real PS/EPS mixed-encoding samples are still pending.
+- [ ] CI #3539 for latest Increment 1374 source is still queued; no final source validation claim.
