@@ -8125,3 +8125,23 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - All tests remain consolidated in `lexer/lexer_test.go`.
 - Archived next increment `docs/plans/2026-12-20-bos-fixed-point-scale-boundary-increment-1257.md` to inspect BOS Type 2 fixed-point scaling and homogeneous integer arrays.
 - Go CI #3387 remains queued with no executed steps; no test or coverage pass is claimed.
+
+
+### 2026-12-20 — Increment 1257: BOS fixed-point scale and homogeneous integer boundaries
+- [x] Inspected `lexer/binary.go`: standalone fixed-point token 137, homogeneous number array token 149, and BOS Type 2 real records.
+- [x] Confirmed existing Lexer tests cover 32/16-bit signed endpoints, every assigned fixed-point scale, BE/LE variants, and BOS Type 2 token types 128–131 at the decoder level.
+- [x] Confirmed existing Parser tests cover homogeneous integer/real element kinds and 16/32-bit array scales.
+- [x] Identified a specific end-to-end gap: `TestParseFixedPointSourceToASTScaleMatrix` covered BOS Type 2 token types 128/129 but omitted native-real variants 130/131.
+- [x] No runtime semantic defect established; production code unchanged.
+- [x] Archived follow-up Increment 1258 to extend the existing Parser matrix, rather than adding a new test file.
+- [x] CI #3387 began then was cancelled by a subsequent source push; #3388 was in progress and #3389 queued at the last check. No successful CI validation is claimed.
+- Status: audit complete; missing integration coverage transferred to Increment 1258.
+
+
+### 2026-12-20 — Increment 1258: BOS native-real fixed-point Parser integration coverage
+- [x] Extended the existing `TestParseFixedPointSourceToASTScaleMatrix` in `parser/parser_test.go` to cover token types 128, 129, 130, and 131 across all non-zero scales 1..31 and signed int32 endpoints.
+- [x] Removed unreachable 16-bit branches from the BOS Type 2 Parser test; 16-bit coverage remains in the homogeneous-array matrix below it.
+- [x] No production code changes; no new test files.
+- [ ] Execute focused Parser test, full suite, race, fuzz, coverage, and vet in CI.
+- [x] Reviewed workflow queue: #3387 and #3389 were cancelled by subsequent pushes; #3388 was in progress at the last observation. The latest test commit must receive its own completed CI result before validation can be claimed.
+- Status: source/test change committed; execution validation pending.
