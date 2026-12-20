@@ -50,3 +50,10 @@ Scope: Decimal real conversion at the binary64 subnormal/zero boundary.
 - Exact midpoint decimal was independently checked against (2^{-1075}) using high-precision decimal arithmetic; the shorter adjacent decimals were confirmed to lie on opposite sides.
 - Commit: `12e3f604ed834bff6beccf416b12a0f1ab2e8959`.
 - CI #3548 (run `50598702179`) was created for this exact source SHA and is pending; no test result is claimed yet.
+
+
+### Follow-up implementation — 2026-12-20
+- Historical CI #3541 log inspection isolated the previous formatting failure to one extra blank line in `lexer/lexer_test.go`; this has now been removed in commit `a71764dc494f4b56bf3d7315e6e827159a0b567e`.
+- Historical CI #3541 showed Lexer coverage at 99.7%; the untested function statements included the ASCII85 decode helper path. Added a direct malformed-input test to the existing `TestASCII85DecodedCapacityBoundaries` to exercise the decoder-error return path, preserving the helper's positioned `LexError` contract.
+- No new test file was created. The current source commit is `a71764dc494f4b56bf3d7315e6e827159a0b567e`; CI #3549 (run `50598832059`) is queued against this exact SHA.
+- The prior #3548 run targets the previous test commit and cannot validate the latest formatting/decoder-error fix. Wait for #3549 terminal result.
