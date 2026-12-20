@@ -106,3 +106,5 @@
 - [ ] Run complete test and CI gates against final source SHA.
 - Status: planned; source changes gated on CI #3547 (`50598311856`) because the workflow cancels in-progress runs.
 - Plan: `docs/plans/2026-12-20-ieee754-decimal-underflow-rounding-audit-increment-1384.md`.
+
+- Increment 1384.2 完成十进制中点常量的高精度比较：确认候选输入分别位于 (2^{-1075}) 两侧；具体候选值与预期舍入规则见计划归档。仍需在实际 Go 测试中验证 ParseFloat 行为。
