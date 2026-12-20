@@ -8405,3 +8405,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Every kind is accounted for: valid object/composite forms, structural closing delimiters, EOF, and Illegal.
 - Existing Parser tests already exercise these categories and important invariants (source positions, resolver side effects, depth, cursor rollback). No redundant tests or production changes were made.
 - CI #3586 remains queued with no runner steps/logs; validation is not complete.
+
+
+## 2026-12-20 — CI #3586 failure analysis and formatting repair
+- Retrieved completed job logs. The formatting gate reported only lexer/lexer_test.go and parser/parser_test.go; exact gofmt diffs were applied without changing test logic or production code.
+- Coverage artifact confirms Lexer 745/745 (100.0%) and Parser 712/712 (100.0%) statement coverage.
+- Race detector passed; lexer fuzz, parser source fuzz, arbitrary parser token-stream fuzz, and go vet all passed.
+- Normal `go test ./...` was skipped due to formatting gate failure, so a fully green CI result is not yet established.
+- Formatting commits: d8cc5917776d70dcc335a8d683d9c073bf0cc96c and 5cc3302b112094016e1483a750b10b2e3a6edf4d. Replacement CI #3588 is pending.
