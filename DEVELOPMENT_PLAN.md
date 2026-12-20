@@ -1445,7 +1445,7 @@
 
 ## Increment 1487 — Parser propagation of decimal integer float64 overflow
 - [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-parser-decimal-integer-overflow-propagation-increment-1487.md`.
-- [ ] Cover oversized positive/negative decimal integers inside arrays, procedures, dictionary values, and nested composites.
-- [ ] Verify nil Program, original positioned LexError, and exact parity with Lexer.All().
-- [ ] Keep tests in parser/parser_test.go; no new test file and no production change unless a defect is reproduced.
-- [ ] Full hosted CI validation required before completion.
+- [x] Added positive/negative 401-digit decimal integer cases in arrays, procedures, dictionary values, and nested composites.
+- [x] Verified nil Program, original positioned LexError, and exact parity with Lexer.All().
+- [x] Tests remain consolidated in parser/parser_test.go; no new test file or production change.
+- [ ] Final CI #3730 (run `50659485831`) is in progress; gofmt, tests, and both 100% coverage gates passed.
