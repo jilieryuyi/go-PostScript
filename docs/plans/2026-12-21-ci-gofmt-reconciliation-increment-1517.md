@@ -26,3 +26,9 @@ Resolve the gofmt gate failure reported by Go CI #3805 without weakening formatt
 
 ## Status
 PLANNED — implementation gated on CI #3805 reaching a terminal state and its diagnostic logs becoming available.
+
+
+### Replacement CI progress
+- [x] CI #3806 / run 50677091938 checked out exact source SHA 9770ef253c75f03dcfafa3b6df342f106430144f.
+- [x] The gofmt gate now passes.
+- [ ] Full tests are still running; all remaining quality gates must finish before acceptance.
