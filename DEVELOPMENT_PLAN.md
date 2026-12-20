@@ -1997,3 +1997,12 @@
 - [x] Kept tests in parser/parser_test.go; no production code or new test files.
 - [x] CI #3811 passed every gate on exact source SHA 3d572e009aade33716bee9ec87ab0cf061a810ed.
 - Plan: docs/plans/2026-12-21-postscript-parsesource-reserved-token-contexts-increment-1519.md.
+
+
+## Increment 1520 — ParseSource standalone binary primitive integration matrix — IMPLEMENTED, CI PENDING
+- [x] Added 16 standalone primitive cases spanning binary token types 132–146 (including both boolean values).
+- [x] Exercised all cases across top-level, array, procedure, and dictionary-value contexts (64 combinations).
+- [x] Asserted AST/token kinds, decoded values, executable attributes, raw bytes, exact source spans, and following ASCII-token continuity.
+- [x] Tests consolidated in parser/parser_test.go; no production changes or new test files.
+- [ ] Full hosted CI on source SHA 6173bc3518617473296e20aaf4e6b84e69ac87e3.
+- Plan: docs/plans/2026-12-21-postscript-parsesource-standalone-binary-primitives-increment-1520.md.
