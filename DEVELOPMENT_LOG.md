@@ -2158,3 +2158,7 @@
 - The same run exposed an incorrect expected exclusive end column for the final `DrawBox` name: actual line-7 span is columns `[1,8)`, not `[1,7)`.
 - Corrected the expected end column to 8 in source commit `7a0ab559d86a38fbd8cdfe2a41c2bbc27133611d`; no production-code change.
 - CI #3821 must pass on the corrected source SHA before Increment 1522 is accepted.
+
+
+- CI #3820 已确认 gofmt 通过，但普通测试和 Race 均因最后一个 `DrawBox` token 的 exclusive end column 误写为 7（实际为 8）失败；无数据竞争警告。#3820 因后续源码提交被取消，不作为验收。
+- 已在 `7a0ab559d86a38fbd8cdfe2a41c2bbc27133611d` 修正列号。CI #3821 已通过 gofmt，完整测试正在执行。
