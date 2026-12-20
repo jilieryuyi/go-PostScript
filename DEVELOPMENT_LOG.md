@@ -2357,3 +2357,10 @@
 - CI #3844 passed completely on exact `main` HEAD `52de1c06799affc69ff3a183d8c5c29f35ff0d8c`: gofmt, `go test ./...`, Lexer/Parser 100% coverage, Race, all three Fuzz targets, Vet, and diagnostic upload.
 - Audited existing BOS parser tests and object conversion: shared BOS array references are materialized as independent AST nodes, while `object.Object` provides an identity field currently assigned to procedures.
 - Recorded increment 1531 before implementation. It will test observable PostScript composite identity using `eq` through the full parser/conversion/VM pipeline, including a distinct-but-equal control case.
+
+## 2026-12-21 — Increment 1531 implementation checkpoint
+- Added an end-to-end BOS shared-array identity regression to existing `vm/vm_test.go`; no new test file.
+- Test uses PostScript `eq` after `ParseSource → object.Convert → VM Execute`: repeated references to one BOS array target must be equal, while distinct array records with equal contents must not.
+- The test identified a real conversion defect: expanded AST nodes lost shared target identity when independently converted and normalized.
+- Fixed `object.Convert` by caching BOS arrays per sequence and reference offset/length, installing placeholders before converting children to preserve recursive references.
+- Commits: `af54f3cee8cd1b2ab3d3348f87617fb70aba537f`, `3fbfbba4d8d6b3ebac3c1b2220431c5f164c2363`. Hosted CI pending; increment remains open.
