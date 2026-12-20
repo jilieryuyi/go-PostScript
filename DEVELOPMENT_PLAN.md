@@ -6113,3 +6113,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Investigation plan: `docs/plans/2026-12-20-github-actions-runner-queue-investigation-increment-1263.md`.
 - No production source change in this increment.
 
+
+
+### 2026-12-20 — Increment 1264: BOS object-record and payload-range audit
+- [x] Archive the incremental plan before further implementation: `docs/plans/2026-12-20-bos-object-record-payload-range-audit-increment-1264.md`.
+- [ ] Audit standard/extended BOS headers, record-region discovery, shared/overlapping string and name payloads, subsidiary records, and array-reference bounds.
+- [ ] Add only demonstrated missing regressions to existing Lexer/Parser module test files; no per-case test files.
+- [ ] Make production changes only when a concrete defect is established.
+- [ ] Run gofmt, focused/full tests, 100% Lexer/Parser statement coverage, race, fuzz, and vet when execution is available.
+- [x] Recheck CI #3394: run `50564722983` remains queued; job `156023010160` has no steps/logs. This is neither a pass nor a code failure.
+- [x] Preserve the queued run; only plan/status documentation is updated in this increment.
+- Status: plan archived; audit and implementation remain pending.
