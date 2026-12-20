@@ -25,3 +25,14 @@ Verify that malformed standalone binary primitive tokens (types 132–146) fail 
 
 ## Status
 PLANNED — archived before implementation.
+
+
+## Implementation update
+- [x] Audited existing integration coverage; malformed standalone primitive cases were largely verified at Lexer level, with limited public ParseSource failure-atomicity coverage.
+- [x] Added 21 malformed primitive cases spanning token types 132–146, including truncated headers/payloads and invalid fixed-point/boolean values.
+- [x] Exercised each malformed token in top-level, array, procedure, and dictionary-value contexts (84 combinations), with valid preceding content, CRLF before the token, and trailing source after it.
+- [x] Asserted nil Program, *lexer.LexError, exact diagnostic message, and exact byte offset/line/column at the binary token introducer.
+- [x] Kept all tests in parser/parser_test.go; no production code changes and no new test files.
+- Source commit: 381f2151b456cadc46ce007f6f2f099ce5fcb8f7.
+- [ ] Focused Parser tests and full hosted CI on the exact source SHA must pass.
+- Status: IMPLEMENTED — ACCEPTANCE PENDING CI.
