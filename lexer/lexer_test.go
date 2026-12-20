@@ -4599,7 +4599,6 @@ func TestLexBinaryTokenIntroducersTerminateASCIIWordsAndNames(t *testing.T) {
 	}
 }
 
-
 // TestLexEveryBinaryIntroducerTerminatesAllNameForms exhaustively verifies
 // that reserved binary-token bytes terminate each ordinary name form and are
 // scanned from their own byte offset rather than absorbed into the name.
