@@ -1509,11 +1509,10 @@
 - [x] CI #3728 (run `50659032615`) passed all 20 workflow steps on source SHA `9b4696deaef956adae475a37867be273cc4139a3`.
 
 
-## Increment 1487 — IN PROGRESS
+## Increment 1487 — COMPLETED
 - [x] Detailed plan archived before implementation.
 - [x] Added ParseSource decimal integer overflow cases in array, procedure, dictionary, and nested composite contexts.
 - [x] Verified nil Program and exact CRLF-aware LexError parity with Lexer.All().
 - [x] Tests consolidated in parser/parser_test.go; no new test file or production change.
 - [x] CI #3729 gofmt failure was isolated to an extra blank line and corrected in commit `6a764e42a26cb4f33abf8a336631807bf93321aa`.
-- [x] CI #3730 (run `50659485831`) gofmt, tests, and both 100% coverage gates passed.
-- [ ] Race, Fuzz, Vet, and final workflow completion pending.
+- [x] CI #3730 (run `50659485831`) passed all 20 workflow steps: gofmt, tests, both 100% coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
