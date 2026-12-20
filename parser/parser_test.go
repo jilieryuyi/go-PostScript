@@ -44507,8 +44507,8 @@ func TestParseNestedCompositeAtomKindsPreserveExecutionAndSourceSpans(t *testing
 		{1, lexer.Real, "1.5", float64(1.5), false},
 		{2, lexer.Boolean, "true", true, false},
 		{3, lexer.Boolean, "false", false, false},
-		{4, lexer.Null, "null", nil, false},
-		{5, lexer.Mark, "mark", nil, false},
+		{4, lexer.Name, "null", "null", true},
+		{5, lexer.Name, "mark", "mark", true},
 		{6, lexer.Name, "exec", "exec", true},
 		{7, lexer.LiteralName, "/lit", "lit", false},
 		{8, lexer.ImmediatelyEvaluatedName, "//imm", "imm", false},
@@ -44578,4 +44578,3 @@ func TestParseNestedCompositeAtomKindsPreserveExecutionAndSourceSpans(t *testing
 	}
 	checkSpans(root)
 }
-
