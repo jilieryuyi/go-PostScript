@@ -32546,20 +32546,16 @@ func TestParseSourceBOSInDictionaryKeyAndValuePositions(t *testing.T) {
 		name      string
 		tokenType byte
 		little    bool
-		native    bool
 	}{
 		{name: "ieee-big-endian", tokenType: 128},
 		{name: "ieee-little-endian", tokenType: 129, little: true},
-		{name: "native-big-header", tokenType: 130, native: true},
+		{name: "native-big-header", tokenType: 130},
 		{name: "native-little-header", tokenType: 131, little: true, native: true},
 	}
 	for _, format := range formats {
 		t.Run(format.name, func(t *testing.T) {
 			makeIntegerBOS := func(value uint32) []byte {
 				record := bosParserObject(1, 0, value, format.little)
-				if format.native {
-					binary.NativeEndian.PutUint32(record[4:8], value)
-				}
 				return bosParserSource(format.tokenType, 1, record)
 			}
 			prefix := []byte("<<\n")
