@@ -13,10 +13,10 @@ Scope: integer-safe iteration over the BOS object-record region.
 | Item | Work | Status |
 |---|---|---|
 | 1390.1 | Audit BOS record-region loop arithmetic and payload bounds | [x] Completed — identified multiplication in the loop condition as avoidable signed-int overflow at the theoretical maximum slice length. |
-| 1390.2 | Replace multiplication-based loop bound with division-based record count | [ ] Pending — iterate while `i < minStringOffset/8`; retain `recordStart := i*8` where the bound proves multiplication safe. |
-| 1390.3 | Keep BOS tests consolidated and verify boundary/graph/fuzz coverage | [ ] Pending — extend the existing `lexer/lexer_test.go` only if a meaningful regression case is available; do not allocate impractical near-MaxInt buffers. |
+| 1390.2 | Replace multiplication-based loop bound with division-based record count | [x] Completed — loop now computes `recordLimit := minStringOffset / 8` and iterates with `i < recordLimit`, avoiding overflow in the condition. |
+| 1390.3 | Keep BOS tests consolidated and verify boundary/graph/fuzz coverage | [x] Completed — reviewed existing normal/extended headers, all four encodings, graph/cycle/range boundaries, string-data overlaps, recovery tests, and BOS fuzz targets; no artificial MaxInt allocation or redundant test added. |
 | 1390.4 | Run gofmt, focused Lexer tests, full suite, race, fuzz, coverage, and vet | [ ] Pending — CI is authoritative; do not claim local execution. |
-| 1390.5 | Archive CI result and close the increment | [ ] Pending — current CI #3544 is queued for source SHA `101c52233665d446aae3cbf3fc5c9d38e5b9ec5b`. |
+| 1390.5 | Archive CI result and close the increment | [ ] Pending — source commit `fb276c6` triggered the next source CI run; follow its terminal result before closing. |
 
 ## Guardrails
 
@@ -31,3 +31,11 @@ Scope: integer-safe iteration over the BOS object-record region.
 - Current run #3544: https://github.com/jilieryuyi/go-PostScript/actions/runs/50598013912
 - Source SHA: `101c52233665d446aae3cbf3fc5c9d38e5b9ec5b`
 - Latest observed state before this increment: queued. A new source push may cancel it; the newer run must then be followed through to completion.
+
+## Implementation record
+
+- Source commit: `fb276c60431bd5f3c30a28ba33c16091a8107fbc` — `fix: avoid BOS record loop bound overflow`.
+- The record loop now uses a division-derived upper bound. The subsequent `i*8` is safe because `i < floor(minStringOffset/8)` and `minStringOffset <= len(payload) <= MaxInt`.
+- No test files were added; all BOS tests and fuzzers remain in `lexer/lexer_test.go`.
+- Latest Actions list: #3545 pending/no conclusion SHA fb276c6; #3544 in_progress/no conclusion SHA 101c522; #3543 completed/cancelled SHA 1220ac6; #3542 completed/cancelled SHA 6771d71.
+- CI remains unverified until the run for the new source SHA completes.
