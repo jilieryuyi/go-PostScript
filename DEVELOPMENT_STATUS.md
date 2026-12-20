@@ -837,3 +837,9 @@
 - [x] CI #3647 (`50638423174`) passed on final source SHA `b3d84cd314c72194eed5dcbbfd873414fc74acd7`.
 - [x] gofmt, full tests, Lexer/Parser 100.0% coverage and gate, Race, all three Fuzz targets, Vet, diagnostics upload, and job completion passed.
 - [x] Increment 1450 regression and Increment 1451 compile repair are closed.
+
+## Increment 1452 — IN PROGRESS
+- [x] Plan archived before source changes.
+- [x] Nested composite atom-kind/source-span regression and parity fuzz seed committed to `main`: `1b599c221587ea7556323eb1905f2ff19d7adaba`.
+- [x] Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
+- [ ] Hosted CI validation pending; no green result claimed.
