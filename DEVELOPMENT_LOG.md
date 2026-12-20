@@ -738,3 +738,12 @@
 - CI #3631 (run `50616536198`, final source SHA `b015cb924c340045ec30e1fe9948cecbab2474a7`) passed gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
 - Closed Increment 1440; detailed plan: `docs/plans/2026-12-20-public-source-nested-bos-ieee754-nonfinite-increment-1440.md`.
 - Source tests remain in `parser/parser_test.go`; no production code changes or new test files.
+
+
+
+## 2026-12-20 — Increment 1441 implementation
+- Archived `docs/plans/2026-12-20-public-source-nested-bos-following-ascii-increment-1441.md` before source changes.
+- Extended the nested public-source BOS IEEE-754 integration test to include an ASCII integer immediately after the binary payload.
+- Asserted AST sibling order, BOS end offset, integer value 7, and exact one-byte source span across variants 128–131.
+- Source test commit: `162d128602d4996951bf66423ce28a13f2dbb75c`; hosted CI pending.
+- No production changes or new test files; tests remain grouped in `parser/parser_test.go`.
