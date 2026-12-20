@@ -29,3 +29,8 @@ Verify that after decoding a BOS IEEE-754 real array embedded in a nested PostSc
 - The following integer has value 7 and occupies exactly one source byte.
 - All four BOS token variants retain correct continuation behavior.
 - All hosted CI gates pass on the final source commit.
+
+
+- [x] Extended `TestParseSourceNestedBOSIEEE754RealsAcrossByteOrders` with an ASCII integer immediately following the embedded BOS payload.
+- [x] Asserted the BOS array end offset, ordered following integer sibling, integer value 7, and exact one-byte source span for variants 128–131.
+- Source test commit: `162d128602d4996951bf66423ce28a13f2dbb75c`; hosted CI validation pending.
