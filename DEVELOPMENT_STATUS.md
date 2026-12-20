@@ -7247,3 +7247,13 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Added two regression cases to existing `vm/vm_test.go`; no new test file.
 - [ ] Run focused and full VM tests, then Race/Fuzz/Vet and parser/lexer coverage when CI starts.
 - CI #3486 targets the preceding commit and was queued at last check; latest commit validation remains pending.
+
+
+## Increment 1330 — Current-source CI validation and VM scope-guard audit
+- [x] Confirmed work remains on `main`; source HEAD at planning time: `ffb39d07d260fd9ef508246d99bc5d4ff64351b5`.
+- [x] Reviewed trusted `begin`/`end` registration. Public duplicate registrations are rejected; trusted metadata is private and mutex-protected.
+- [x] Verified custom reserved-name mutation tests and normal nested-scope tests are colocated in the existing `vm/vm_test.go`.
+- [x] Added incremental plan archive: `docs/plans/2026-12-20-current-ci-and-vm-scope-guard-increment-1330.md`.
+- [ ] Current-source Go CI #3490: gofmt passed; full test suite was still running at last check.
+- [ ] Confirm current-source Lexer/Parser coverage is 100.0%, and race/fuzz/vet all pass.
+- CI #3488 and #3487 target older commits; do not treat their failures as current-main failures. No current-source test pass is claimed until #3490 completes.
