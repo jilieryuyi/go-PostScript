@@ -176,3 +176,11 @@ Restore a trustworthy green test baseline before adding Increment 1267's new str
 - [ ] VM: prioritize control-scope marker cleanup, round tie semantics, stopped/loop step-budget accounting, and dictionary-key normalization for String objects.
 - [ ] VM execution-integrity failures: inspect transaction guard and error precedence together; preserve original operator/panic errors while restoring context, but report integrity violations when they are the only failure.
 - [ ] CI #3408 remains queued against eeea23f; wait for completion before source commits to avoid cancel-in-progress.
+
+
+## CI #3408 early coverage diagnosis
+- [x] Coverage artifact `17342172292` downloaded while the run was still executing.
+- [x] Parser remains at 100% statement coverage.
+- [ ] Lexer has one uncovered block: `lexer/binary.go` pending-CR continuation branch where a pending CR is followed by a non-LF byte.
+- [x] The pending-CR state is only established when the next source byte is already LF; under the Lexer’s immutable-input execution model, the non-LF branch is unreachable. Remove the redundant conditional branch while preserving CRLF split handling, rather than adding artificial test-only mutation.
+- [ ] CI #3408 Race/Fuzz/vet stages are still running; wait for final run result before next source push.
