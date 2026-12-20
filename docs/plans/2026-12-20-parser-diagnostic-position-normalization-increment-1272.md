@@ -11,10 +11,10 @@ Branch: `main`
 
 ## Tasks
 - [x] Archive this plan before source changes.
-- [ ] Implement `normalizeDiagnosticPosition` to clamp only negative byte offsets to zero; preserve line/column coordinates and error messages.
-- [ ] Apply normalization consistently to positions emitted by token-stream preflight validation, including EOF source-span errors.
-- [ ] Keep parser regressions in existing `parser/parser_test.go`; do not add a new test file.
-- [ ] Run focused validation-helper tests, full parser tests, full repository tests, Race, Parser/Lexer coverage, Fuzz, and Vet.
+- [x] Implemented `normalizeDiagnosticPosition` to clamp only negative byte offsets to zero; preserve line/column coordinates and error messages (`c75282c`).
+- [x] Applied normalization consistently to token-stream preflight positions, including EOF source-span errors.
+- [x] Added helper regressions to existing `parser/parser_test.go`; no new test file.
+- [ ] CI #3420 (run `50570567969`) failed before tests due repository compile/format blockers in VM and Lexer; fixed in `5f92e44`. CI #3421 (run `50570693999`) is queued to validate both increments. No pass is claimed.
 - [ ] Update plan/status with exact CI results; do not mark validation complete while CI is queued.
 
 ## Dependencies
