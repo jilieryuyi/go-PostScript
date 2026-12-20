@@ -645,3 +645,9 @@
 - Assertions verify both siblings independently expand to `[42]`, their child storage is distinct, and ASCII prefix/suffix remain in the expected top-level positions.
 - Final source commit: `431056590c24a5e8464b227757c84d47e8577133`; hosted CI run discovery/validation pending.
 - No production code changes and no new test files.
+
+
+## Increment 1436 validation closure
+- Final source commit: `431056590c24a5e8464b227757c84d47e8577133`.
+- CI #3623 (run `50614650673`) completed successfully: gofmt, `go test ./...`, Lexer and Parser each at 100.0% statement coverage with coverage gate, Race, all three configured Fuzz targets, and Vet.
+- All four BOS token variants passed the shared-array source integration case: two top-level Type 9 arrays independently expand to the same integer record, and ASCII prefix/suffix order is preserved.
