@@ -1068,3 +1068,9 @@
 - [x] Added lexical-error parity, nil Program, exact diagnostic and source-coordinate assertions; extended existing FuzzParseSourcePublicAPIParity seeds.
 - [x] Tests consolidated in parser/parser_test.go; no production changes or new test files.
 - [ ] Hosted CI validation pending.
+
+
+### Increment 1465 CI correction
+- [x] CI #3685 exposed a formatting-only issue: one extra blank line before the new ASCII85 test.
+- [x] Removed the extra blank line in source commit `86a944da5e1a0931994db77e9054ab5904110ddc`.
+- [ ] Full hosted CI validation pending for the corrected revision.
