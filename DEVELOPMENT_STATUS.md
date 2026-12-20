@@ -7497,3 +7497,10 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - Execution-stack cleanup tests cover backing-slot clearing; implementation clears removed slots before truncation.
 - VM tests remain consolidated in vm/vm_test.go. No speculative source changes made.
 - Plan archive: docs/plans/2026-12-20-vm-execution-stack-audit-increment-1352.md
+
+
+## Increment 1353 — Correct OperandStack Peek test coverage
+- Fixed a test-quality defect: the “Peek top” check previously read the backing slice directly instead of invoking OperandStack.Peek, and printed a stale error variable.
+- The consolidated vm/vm_test.go now calls Peek(0) and validates both result and error.
+- Source commit: e095a4846faa18d2265f2965dac846d322b87d4a. Runtime validation is pending the new CI run; no test pass is claimed.
+- Plan archive: docs/plans/2026-12-20-operand-peek-test-fix-increment-1353.md
