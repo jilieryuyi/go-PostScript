@@ -2308,3 +2308,8 @@
 - Audited ArtifexSoftware/ghostpdl's recursive source tree. It provides the binary-token implementation/support files and ordinary PostScript examples, but no obvious byte-preserved mixed-token interpreter regression fixture. TIFF-generated PostScript references are not assumed to contain binary tokens.
 - Revisited the Code Golf binary-token example. The author explicitly reports Ghostscript `undefined`/`syntaxerror` failures; the page uses notation/placeholders and includes a warning about UTF-8 high-bit byte corruption. Rejected as an unsuitable regression corpus.
 - No code or tests changed. Increment 1529 remains IN PROGRESS / SOURCE DISCOVERY BLOCKED; continue only with a source whose original bytes, parser behavior, provenance, and redistribution terms can be independently verified.
+
+
+## 2026-12-21 — CI trigger-path audit
+- Inspected `.github/workflows/ci.yml`: automatic push/PR CI is filtered to Go source, module files, and workflow changes. Documentation-only commits are intentionally outside the trigger set, explaining why current docs updates did not create a new run.
+- Latest observed success remains run #3827 on `28adea6ad4e7bcd40d19deef042e2987d2318387`; it must not be represented as validation of the current Markdown-only HEAD `fbd185966c8419b6390cc413a23ec3c72a636bbd`.
