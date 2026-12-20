@@ -1514,3 +1514,11 @@
 - [x] CI #3745 passed gofmt but failed Go test compilation and vet: the new failure diagnostic used `%s` for `NodeKind`.
 - [x] Corrected the format verb to `%v` in commit `8aa1982d508ec30a7bf244f4372609ddf29540a8`; Parser coverage/Race/Fuzz failures in #3745 were downstream of this compile error.
 - [ ] Replacement CI #3746 (run `50663632719`) pending; full validation remains open.
+
+## Increment 1494 — ParseSource exhaustive three-digit octal integration matrix — IN PROGRESS
+- [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-parse-source-octal-exhaustive-increment-1494.md`.
+- [x] Audited existing Lexer exhaustive test: all 512 octal values (000–777) are already tested; Parser had only selected examples.
+- [x] Added all 512 three-digit octal values to public ParseSource integration in array, procedure, and dictionary value contexts (1,536 cases) in existing `parser/parser_test.go`.
+- [x] Asserted decoded byte truncation, trailing sentinel preservation, raw Text/source slice, String/non-executable attributes, AST placement, and exact source spans.
+- [x] No production changes and no new test files; corrected extra blank-line formatting in a separate style commit.
+- [ ] Full hosted CI pending for final source SHA `0b1d007f1a4870df8ece08d29c821fc588451200`; latest CI #3748 (run `50663919298`) queued.
