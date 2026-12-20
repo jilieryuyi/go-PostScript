@@ -7657,3 +7657,10 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Commit: `143f80d134b5306148bf3a352c54db5d49025458`.
 - [x] CI #50590497335 is queued.
 - [ ] Parser normal/Race/Fuzz validation pending.
+
+
+## Increment 1365 — Z-rooted BOS cycle depth boundary
+- [x] Latest CI confirms all other gates listed in the plan pass; Parser normal/Race fail at one stale Z-rooted depth assertion.
+- [ ] Correct the minimum successful depth from 4 to 5 in existing `parser/parser_test.go`.
+- [ ] CI revalidation pending.
+- Plan archive: `docs/plans/2026-12-20-bos-cycle-depth-boundary-increment-1365.md`.
