@@ -37,3 +37,12 @@ This is a parser integration smoke test, not a claim of complete PLRM or DSC con
 - [x] CI #3819 identified the exact CRLF position expectation defect: `DrawBox` spans columns 1–8 (exclusive end), not 1–7.
 - [x] Corrected the expected exclusive end column to 8 in source commit `7a0ab559d86a38fbd8cdfe2a41c2bbc27133611d`.
 - [ ] CI #3821 must pass all gates on the corrected source SHA; CI #3820 is for the preceding SHA and is not an acceptance run.
+
+### Implementation and CI #3819 diagnosis
+- [x] Added an original EPS source regression through public ParseSource in parser/parser_test.go.
+- [x] Added the same sample to FuzzParseSourcePublicAPIParity as a seed.
+- [x] Hosted Parser test confirms the DSC header/comments are skipped and the source parses into the expected eight roots with nested procedure/dictionary/array, escaped string, integer/real values, and graphics operators.
+- [x] CI #3819 logs isolate the only test assertion failure: final DrawBox token ends at column 8 (exclusive end), while the test expected column 7.
+- [x] CI #3819 was cancelled when a later main commit arrived; gofmt also reported one redundant blank line before the test comment.
+- [ ] Correct the exclusive end-column expectation and ensure exactly one blank line before the test comment; validate via replacement CI.
+- Status: IMPLEMENTED — ACCEPTANCE PENDING.
