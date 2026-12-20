@@ -175,6 +175,69 @@ func TestParseRepresentativePostScriptSourcePrograms(t *testing.T) {
 	}
 }
 
+func TestParseSourceBOSByteOrdersShareCompositeDepthBudget(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-endian-native-real", tokenType: 130},
+		{name: "little-endian-native-real", tokenType: 131, little: true},
+	}
+	composites := []struct {
+		name       string
+		prefix     []byte
+		suffix     []byte
+		wantKind   NodeKind
+	}{
+		{name: "array", prefix: []byte("[ "), suffix: []byte(" ]"), wantKind: ArrayNode},
+		{name: "procedure", prefix: []byte("{ "), suffix: []byte(" }"), wantKind: ProcedureNode},
+		{name: "dictionary", prefix: []byte("<< /value "), suffix: []byte(" >>"), wantKind: DictionaryNode},
+	}
+
+	for _, encoding := range encodings {
+		for _, composite := range composites {
+			t.Run(encoding.name+"/"+composite.name, func(t *testing.T) {
+				payload := append(
+					bosParserObject(9, 1, 8, encoding.little),
+					bosParserObject(1, 0, 73, encoding.little)...,
+				)
+				source := append([]byte(nil), composite.prefix...)
+				source = append(source, bosParserSource(encoding.tokenType, 1, payload)...)
+				source = append(source, composite.suffix...)
+
+				program, err := ParseSourceWithMaxDepth(source, 2)
+				syntaxErr, ok := err.(*SyntaxError)
+				if program != nil || !ok || syntaxErr.Message != "binary object nesting depth exceeded" {
+					t.Fatalf("depth 2 ParseSourceWithMaxDepth() = (%#v, %v), want binary nesting-depth error",
+						program, err)
+				}
+
+				program, err = ParseSourceWithMaxDepth(source, 3)
+				if err != nil {
+					t.Fatalf("depth 3 ParseSourceWithMaxDepth() error = %v", err)
+				}
+				if program == nil || len(program.Nodes) != 1 {
+					t.Fatalf("depth 3 program = %#v, want one enclosing composite", program)
+				}
+				root := program.Nodes[0]
+				if root.Kind != composite.wantKind || len(root.Children) != 1 {
+					t.Fatalf("depth 3 root = %#v, want %v containing one BOS node", root, composite.wantKind)
+				}
+				bos := root.Children[0]
+				if bos.Kind != ArrayNode || len(bos.Children) != 1 ||
+					bos.Children[0].Kind != ArrayNode || len(bos.Children[0].Children) != 1 ||
+					bos.Children[0].Children[0].Token.Kind != lexer.Integer ||
+					bos.Children[0].Children[0].Token.Value != int64(73) {
+					t.Fatalf("depth 3 BOS AST = %#v, want subsidiary array containing integer 73", bos)
+				}
+			})
+		}
+	}
+}
+
 func TestParseSourceMixedASCIIAndBinaryPrograms(t *testing.T) {
 	encodings := []struct {
 		name      string
