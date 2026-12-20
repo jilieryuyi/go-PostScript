@@ -426,3 +426,12 @@
 - [x] Added grouped recovery cases for invalid binary boolean, fixed-point representation, and homogeneous-array representation; asserted error position/message, following Name span, and stable EOF.
 - [ ] Formatting/runtime validation and CI failure triage remain pending; no pass is claimed.
 - Source commit: `8b5128691029f04d997b72368efb2e6c9ba309ae`; plan: `docs/plans/2026-12-20-binary-token-error-recovery-increment-1424.md`.
+
+
+## Increment 1425 — Lexer test compile and formatting repair
+- [x] Inspected CI #3602 logs: found duplicate `TestLexUnexpectedClosingDelimiterRecovery` declarations at two locations; Lexer package failed compilation, making the reported 0.0% Lexer coverage a build artifact rather than a coverage regression.
+- [x] Confirmed the later test contains distinct consumed-delimiter and repeated-EOF assertions; retained it under the unique name `TestLexUnexpectedClosingDelimiterRecoveryConsumesDelimiter`.
+- [x] Applied the exact gofmt struct-field alignment correction in `TestLexHexStringAdjacentTokenBoundaries`.
+- [x] Kept all tests in the existing `lexer/lexer_test.go`; no new test file and no production code change.
+- [ ] Replacement CI validation (gofmt, Lexer tests, full tests, 100% Lexer/Parser coverage, Race, Fuzz, Vet) pending; no pass is claimed.
+- Source commit: `98ac8df39ae17f775488863444d02b264c7dcb99`; plan: `docs/plans/2026-12-20-lexer-test-compile-format-repair-increment-1425.md`.
