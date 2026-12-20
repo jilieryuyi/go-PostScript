@@ -1813,3 +1813,13 @@
 - [x] Corrected test diagnostic expectations and gofmt alignment.
 - [x] CI #3802 passed all steps on source SHA 72765f742d830fa6ee33cdd24e064b611276e199: gofmt, go test ./..., 100% Lexer/Parser statement coverage, Race, all three Fuzz targets, go vet, diagnostics upload, and cleanup.
 - Plan: docs/plans/2026-12-21-postscript-bos-truncated-frame-parse-source-increment-1513.md.
+
+
+### Increment 1514 — BOS array-reference validation through ParseSource — PLANNED
+- [x] Audit existing Lexer array-reference boundaries and Parser graph/reference tests.
+- [x] Archive plan before implementation.
+- [ ] Add only missing public ParseSource integration cases for invalid alignment, record-region bounds, and character-data overlap.
+- [ ] Verify zero-length exact-end reference behavior through ParseSource without duplicating existing low-level tests.
+- [ ] Complete gofmt, full tests, 100% Lexer/Parser coverage, Race, three Fuzz targets, Vet, and hosted CI on final source SHA.
+- Keep tests in parser/parser_test.go; no new test file.
+- Plan: docs/plans/2026-12-21-postscript-bos-array-reference-parsesource-increment-1514.md.
