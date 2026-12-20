@@ -1496,13 +1496,14 @@
 - Plan: `docs/plans/2026-12-21-postscript-literal-string-escape-parse-source-matrix-increment-1492.md`.
 
 
-## Increment 1493 — ParseSource escaped-byte integration matrix — IN PROGRESS
+## Increment 1493 — ParseSource escaped-byte integration matrix — COMPLETED
 - [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-parse-source-escaped-byte-matrix-increment-1493.md`.
-- [x] Audited existing Lexer exhaustive coverage: `TestLexStringEscapesEveryFollowingByte` covers all 256 bytes after a backslash; Parser coverage previously exercised only selected escape forms.
-- [x] Added exhaustive ParseSource integration coverage for all 256 escaped-byte values in array, procedure, and dictionary value contexts, in existing `parser/parser_test.go`.
-- [x] Assertions cover decoded byte values, String/non-executable metadata, raw source spelling, AST context/order, and byte/line/column spans.
-- [x] No production code changes and no new test files.
-- [ ] Full hosted CI validation pending for source SHA `93918e27d182e04ff69df6ccbcdb5504c66aab8e`; CI #3744 (run `50663289368`) is queued.
+- [x] Extended the existing exhaustive Lexer 256-byte escape matrix through public ParseSource in array, procedure, and dictionary value contexts (768 integration cases).
+- [x] Asserted decoded bytes, String/non-executable metadata, exact raw Text/source slices, AST placement/order, and byte/line/column spans.
+- [x] Tests remain consolidated in `parser/parser_test.go`; no production code changes and no new test files.
+- [x] CI #3746 (run `50663632719`) passed all workflow steps on final source SHA `8aa1982d508ec30a7bf244f4372609ddf29540a8`: gofmt, full tests, both 100% coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
+- [x] Earlier CI #3744/#3745 issues were diagnosed and corrected: extra blank line, then `%s`/`NodeKind` printf mismatch. Both fixes are recorded in the detailed plan.
+- Plan: `docs/plans/2026-12-21-postscript-parse-source-escaped-byte-matrix-increment-1493.md`.
 
 ### Increment 1493 CI correction
 - [x] CI #3744 failed at gofmt on the initial test commit; tests were skipped and coverage/race failures were downstream effects, not test results.
