@@ -41897,7 +41897,6 @@ func TestSyntaxErrorNilReceiverError(t *testing.T) {
 	}
 }
 
-
 // TestParseBOSIEEE754NonFiniteRealSourceToAST rejects exceptional scale-zero
 // Type 2 real values after the Lexer has decoded the BOS object sequence.
 func TestParseBOSIEEE754NonFiniteRealSourceToAST(t *testing.T) {
