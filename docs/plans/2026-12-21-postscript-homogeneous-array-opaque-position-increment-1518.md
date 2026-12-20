@@ -45,3 +45,9 @@ PLANNED — source-position integration plan archived before implementation.
 - [x] Full `go test ./...` passed, including all four opaque-payload CR/LF ParseSource cases.
 - [ ] Coverage gates, Race, Fuzz, Vet, and diagnostics remain pending.
 - Status: IMPLEMENTED — ACCEPTANCE PENDING CI.
+
+
+### CI #3810 additional gates
+- [x] Lexer and Parser coverage gates passed at 100.0% each.
+- [x] Race detector passed.
+- [ ] Three Fuzz targets, Vet, diagnostics, and workflow terminal success remain pending.
