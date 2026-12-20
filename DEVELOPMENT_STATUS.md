@@ -1016,4 +1016,4 @@
 - [x] Added nested ParseSource tests for bare CR, bare LF, and CRLF normalization, preserving raw token spelling and byte-accurate spans.
 - [x] Asserted following `/after 9` operands and positions; added bare CR/LF Fuzz seeds.
 - [x] Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
-- [ ] Hosted CI for final source SHA `286128accd56e84be3f2034583dadc1e2922ed54` pending.
+- [ ] Hosted CI for final source SHA `8e398f4c5a94debae521289f2c019bc8f9fa3d6e` pending.
