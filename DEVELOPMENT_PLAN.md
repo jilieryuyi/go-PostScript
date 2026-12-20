@@ -798,3 +798,8 @@
 - [x] CI #3643 exposed two extra blank lines before the new Parser test; gofmt failed and the test step was skipped.
 - [x] Removed the extra blank lines in commit `36458c693dae10eb866f27cffd8ac4fbdff878e3`.
 - [ ] Validate the formatting-fix commit with all hosted CI gates.
+
+
+### Increment 1449 validation closure
+- [x] CI #3644 (run `50637676405`, source SHA `36458c693dae10eb866f27cffd8ac4fbdff878e3`) passed gofmt, full tests, Lexer/Parser 100.0% statement coverage and gate, Race, all three Fuzz targets, Vet, diagnostics upload, and job completion.
+- [x] Closed Increment 1449; detailed plan: `docs/plans/2026-12-20-nested-bos-dictionary-crlf-key-value-increment-1449.md`.
