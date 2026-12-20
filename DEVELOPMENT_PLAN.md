@@ -5979,3 +5979,16 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Execute focused/full Go tests, coverage, fuzz, race, and vet when execution is available.
 - [x] Check Actions: test commit run #3386 was cancelled; subsequent style commit run #3387 remained queued. Neither is a pass.
 - Status: implementation/test regression committed; runtime behavior unchanged.
+
+
+
+### 2026-12-20 — Increment 1256: Decimal integer overflow and numeric conversion boundary audit
+- [x] Archive `docs/plans/2026-12-20-numeric-integer-boundary-audit-increment-1256.md` before implementation changes.
+- [ ] Inspect decimal/radix integer conversion and float64 promotion boundaries in the existing Lexer.
+- [ ] Compare existing Lexer and Parser consolidated tests against MinInt64/MaxInt64, out-of-range decimal values, radix bit patterns, finite float64 extrema, overflow, and underflow.
+- [ ] Add only missing regressions to existing module test files; do not create per-case test files.
+- [ ] Apply runtime changes only when a concrete semantic defect is established.
+- [ ] Run focused/full tests, coverage, race, fuzz, and vet through CI; local execution is unavailable through this GitHub connection.
+- [x] Record CI #3387 as queued (not passed) and hold source pushes to avoid cancelling the active validation run.
+- Status: audit plan archived; source/test work pending CI completion and coverage inspection.
+
