@@ -6974,3 +6974,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run focused parity fuzz seeds and Parser suite on this commit.
 - [ ] Investigate remaining BOS invalid-payload fixtures, zero-length alias behavior, binary source positions, and VM CI failures.
 - Plan archive: docs/plans/2026-12-20-parser-resolver-parity-pipeline-increment-1335.md
+
+
+## Increment 1336 — Parser BOS fixture validity
+- [x] Fixed tests that declared binary Integer records while storing BOS pointers or []any wrappers; valid integer roots are now used and graph edges remain in capacity-tail payloads.
+- [x] Set nonzero TopLevelCount for nested BOS tokens used as top-level parser inputs.
+- [x] Kept all changes in parser/parser_test.go; no new test file.
+- [ ] Run focused Parser tests and current-source CI.
+- [ ] Investigate the remaining zero-length byte-view overlap propagation failure as a possible clone implementation defect.
+- Plan archive: docs/plans/2026-12-20-parser-bos-fixture-validity-increment-1336.md
