@@ -8773,3 +8773,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Array dispatch and nested control-flow failures still need minimal reproductions.
 - [ ] CI #3350 remains queued; no fresh validation pass is available.
 - Status: source audit archived; no unverified runtime changes.
+
+
+## Increment 1241 — Explicit exec array semantics and VM fixture corrections
+- [x] `exec` now explicitly executes literal arrays as well as executable arrays; array execute-access is validated and contents are snapshotted before scheduling.
+- [x] Failed automatic executable-array expansion restores the rejected array to the operand stack when capacity permits.
+- [x] Corrected the custom-registry fixture (standard `exec` was absent), array result-order assertions (LIFO vs bottom-to-top), nested Stopped arithmetic setup, and mixed-scope budget boundary.
+- [x] Kept all VM regressions in `vm/vm_test.go`.
+- [ ] CI #3358 is queued for the latest test commit; verify all jobs before claiming success.
+- [ ] Nested Stopped cleanup depth discrepancy and Parser coverage remain open.
