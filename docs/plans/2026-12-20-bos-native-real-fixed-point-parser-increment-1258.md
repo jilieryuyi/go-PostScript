@@ -1,0 +1,34 @@
+# Increment 1258 — BOS native-real fixed-point Parser integration coverage
+
+Date: 2026-12-20
+Branch: `main`
+
+## Objective
+Close the end-to-end Parser coverage gap found during Increment 1257: BOS Type 2 non-zero fixed-point values are tested through the direct decoder across all four token byte-order/native-real variants, but the source-to-AST scale matrix currently exercises only token types 128 and 129.
+
+## Scope
+- Extend the existing `TestParseFixedPointSourceToASTScaleMatrix` in `parser/parser_test.go`.
+- Include BOS token types 130 and 131 (native-real variants) for all non-zero fixed-point scales 1..31.
+- Preserve BE/LE framing and verify the decoded signed mantissa and exact AST Real value.
+- Remove dead width-16 branches from this BOS Type 2 test: Type 2 records use a 32-bit signed mantissa; 16-bit fixed-point coverage belongs to homogeneous number arrays and is already present.
+- No production code changes unless the new end-to-end tests reveal a reproducible defect.
+
+## Ordered tasks
+- [x] Archive this plan before implementation.
+- [x] Confirm direct Lexer decoder tests cover all four BOS variants and scales 1..31.
+- [ ] Extend the existing Parser test matrix to token types 128, 129, 130, and 131.
+- [ ] Simplify unreachable width-16 branches in the Type 2 Parser test.
+- [ ] Run gofmt and focused Parser test.
+- [ ] Run full Go tests, coverage, race, fuzz, and vet through CI.
+- [ ] Inspect Actions results; record queued/cancelled/failed/passed distinctly.
+- [ ] Update plan/status/log with exact commit and validation evidence.
+
+## CI baseline
+- Go CI #3387 (run ID `50562947703`) remains queued for older source commit `aebaf01b7e94d40dcbede827738e40129925f37d`, with no executed steps.
+- The queue is not a pass. A new commit may cause concurrency cancellation; monitor the resulting run and do not claim validation before jobs complete.
+
+## Test organization
+Modify the existing `parser/parser_test.go`; do not add a new test file.
+
+## Status
+Plan archived. Implementation pending.
