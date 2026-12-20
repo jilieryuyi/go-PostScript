@@ -2000,3 +2000,6 @@
 - [x] Verified metadata, materialized object, span, LexError diagnostic/position, and no partial Program.
 - [x] Tests consolidated in `parser/parser_test.go`; no production change.
 - [ ] CI pending on source SHA `0c978f1ca6cfd3f25bcfba87ace9ad7f59ec693a`.
+
+- [x] CI #3793 gofmt identified one extra blank line before the tag tests; corrected in `def385674029d110078ca11f14f23bd0f9a397bc`.
+- [ ] Replacement CI pending on corrected source SHA `def385674029d110078ca11f14f23bd0f9a397bc`.
