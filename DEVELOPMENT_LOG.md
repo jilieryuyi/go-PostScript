@@ -747,3 +747,10 @@
 - Asserted AST sibling order, BOS end offset, integer value 7, and exact one-byte source span across variants 128–131.
 - Source test commit: `162d128602d4996951bf66423ce28a13f2dbb75c`; hosted CI pending.
 - No production changes or new test files; tests remain grouped in `parser/parser_test.go`.
+
+
+
+### Increment 1441 CI failure and correction
+- CI #3632 (run `50616896276`) failed gofmt after a broad text replacement hit an unrelated nested cyclic-BOS test; the test step was skipped, so the coverage-gate failure was secondary.
+- Restored that unrelated test and scoped the BOS end offset / following ASCII sibling changes to the intended IEEE-754 nested test in commit `501c73ecd9ee7c6290068b45b70b329941ce53e4`.
+- Replacement CI pending; no production changes.
