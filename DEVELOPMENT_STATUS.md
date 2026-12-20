@@ -195,3 +195,9 @@
 - [x] Parser validates explicit header width, envelope capacity, normal count <=255, and extended count <=65535; zero retains legacy compatibility.
 - [x] Added regression coverage in existing `lexer/lexer_test.go` and `parser/parser_test.go`.
 - [ ] CI #3561 run `50600691507` for source SHA `5fb428f0372db5bc216d62552df40459a3207a5a` is queued; tests not yet confirmed.
+
+
+## Increment 1391 — BOS decoder header/count consistency
+- [x] Decoder now rejects impossible header/count pairs: 4-byte header above 255 and 8-byte header above 65535.
+- [x] Regression cases added to existing `lexer/lexer_test.go`.
+- [ ] CI #3562 (`50600884656`) is pending; tests have not yet been confirmed.
