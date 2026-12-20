@@ -2,7 +2,7 @@
 
 Date: 2026-12-20
 Branch: `main`
-Status: plan archived; implementation pending.
+Status: implementation committed; CI validation pending.
 
 ## Objective
 Close the remaining source-to-AST integration gap for BOS Type 2 real objects with scale metadata zero. The existing Parser fixed-point matrix covers scales 1..31 across token types 128–131, while the Lexer has decoder-level coverage for IEEE/native real decoding. Add the Parser-level matrix to prove that the decoded finite binary32 values survive BOS materialization into Real AtomNodes for every byte-order/header variant.
@@ -22,10 +22,10 @@ Close the remaining source-to-AST integration gap for BOS Type 2 real objects wi
 
 ## Checklist
 - [x] Archive this incremental plan before implementation.
-- [ ] Add BOS Type 2 scale-zero finite IEEE/native source-to-AST matrix to existing Parser test file.
-- [ ] Check exact AST child kinds, decoded values, and signed zero.
+- [x] Added `TestParseBOSIEEE754FiniteRealSourceToAST` to existing `parser/parser_test.go` for token types 128–131.
+- [x] Asserted Real AtomNode kinds, exact decoded float64 bit patterns, and signed-zero sign bits across eight finite binary32 patterns.
 - [ ] Update status and development logs with commit and CI state.
 - [ ] Review CI outcome and repair any actionable failures.
 
 ## Completion
-Pending.
+Source/test implementation committed in `c62bf007643e770ea5a3fb82d272f1174f69c538`. No test result is claimed until CI completes.
