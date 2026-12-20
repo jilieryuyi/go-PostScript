@@ -2593,3 +2593,9 @@
 - Added deterministic unresolved BOS system-name resolver seeds for Type-3 executable names, Type-3 literal names, and Type-6 immediately-evaluated names, all using index 10 (the deterministic resolver's miss case).
 - Committed in `143f80d134b5306148bf3a352c54db5d49025458`.
 - CI #50590497335 was detected for the latest source commit and is queued; validation is pending.
+
+
+## Increment 1365 — Z-rooted BOS cycle depth boundary
+- CI #50590497335 diagnostics show the remaining normal and Race test failure at `FuzzBinaryObjectNodeSharedNodeDualCycleRetryParity`: Z-rooted traversal at maxDepth=4 reaches the active-X cycle-closing node at depth 5.
+- The correct minimum successful depth is 5; depth 3 remains the failure boundary. This is a stale test expectation, not a production parser defect.
+- Archived the fix plan and will update the existing fuzz test only.
