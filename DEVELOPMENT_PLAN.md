@@ -286,3 +286,14 @@
 - [ ] Add licensed real-world mixed-encoding PS/EPS fixtures with provenance.
 - [ ] Obtain terminal CI validation for source SHA `fce6dc93ff06a8261cd721bf88f18bc9795ac796` (run 50602168481 remains pending; job 156139405877 queued with no steps).
 - Plan: `docs/plans/2026-12-20-mixed-ascii-binary-scanner-coverage-audit-increment-1402.md`.
+
+
+## Increment 1403 — PostScript numeric lexical grammar and range audit
+- [x] Audit signed decimal integers, leading zeros and int64-to-real promotion.
+- [x] Audit real grammar, exponent forms, malformed numeric lookalikes and Go-only spellings.
+- [x] Audit radix base/digit validation, uint64 boundary and two's-complement interpretation.
+- [x] Audit IEEE-754 maximum/minimum, subnormal, signed zero, underflow rounding and overflow.
+- [x] Confirm numeric regression cases are already consolidated in `lexer/lexer_test.go`; no distinct gap or production defect found, so no duplicate tests/source edits.
+- [ ] Obtain terminal CI validation for source SHA `fce6dc93ff06a8261cd721bf88f18bc9795ac796` (run 50602168481 pending; job 156139405877 queued).
+- [ ] Continue PLRM §3.2 lexical conventions beyond numeric forms.
+- Plan: `docs/plans/2026-12-20-postscript-numeric-lexical-audit-increment-1403.md`.
