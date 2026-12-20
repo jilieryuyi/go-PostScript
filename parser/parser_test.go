@@ -32539,6 +32539,102 @@ func TestParseSourceNestedCompositesContainCyclicBOSRoots(t *testing.T) {
 	}
 }
 
+
+// TestParseSourceNestedBOSIEEE754RealsAcrossByteOrders verifies that finite
+// BOS real arrays retain their values and source location inside nested
+// procedure, dictionary, and array composites.
+func TestParseSourceNestedBOSIEEE754RealsAcrossByteOrders(t *testing.T) {
+	formats := []struct {
+		name      string
+		tokenType byte
+		little    bool
+		native    bool
+	}{
+		{name: "ieee-big-endian", tokenType: 128},
+		{name: "ieee-little-endian", tokenType: 129, little: true},
+		{name: "native-big-header", tokenType: 130, native: true},
+		{name: "native-little-header", tokenType: 131, little: true, native: true},
+	}
+	patterns := []struct {
+		name string
+		bits uint32
+	}{
+		{name: "positive-one", bits: 0x3f800000},
+		{name: "negative-zero", bits: 0x80000000},
+		{name: "smallest-positive-subnormal", bits: 0x00000001},
+	}
+
+	for _, format := range formats {
+		t.Run(format.name, func(t *testing.T) {
+			prefix := []byte("{\n<< /nested [\n")
+			header := []byte{format.tokenType, byte(len(patterns)), 0, 0}
+			totalSize := uint16(4 + len(patterns)*8)
+			if format.little {
+				binary.LittleEndian.PutUint16(header[2:4], totalSize)
+			} else {
+				binary.BigEndian.PutUint16(header[2:4], totalSize)
+			}
+			source := append(append([]byte(nil), prefix...), header...)
+			for _, pattern := range patterns {
+				record := bosParserObject(2, 0, pattern.bits, format.little)
+				if format.native {
+					binary.NativeEndian.PutUint32(record[4:8], pattern.bits)
+				}
+				source = append(source, record...)
+			}
+			source = append(source, []byte("\n] >>\n}")...)
+
+			program, err := ParseSource(source)
+			if err != nil {
+				t.Fatalf("ParseSource() error = %v", err)
+			}
+			if program == nil || len(program.Nodes) != 1 {
+				t.Fatalf("program = %#v, want one procedure root", program)
+			}
+			procedure := program.Nodes[0]
+			if procedure.Kind != ProcedureNode || len(procedure.Children) != 1 {
+				t.Fatalf("procedure = %#v, want one dictionary child", procedure)
+			}
+			dictionary := procedure.Children[0]
+			if dictionary.Kind != DictionaryNode || len(dictionary.Children) != 2 {
+				t.Fatalf("dictionary = %#v, want one key/value pair", dictionary)
+			}
+			key, value := dictionary.Children[0], dictionary.Children[1]
+			if key.Kind != AtomNode || key.Token.Kind != lexer.LiteralName || key.Token.Value != "nested" {
+				t.Fatalf("dictionary key = %#v, want /nested", key)
+			}
+			if value.Kind != ArrayNode || len(value.Children) != 1 {
+				t.Fatalf("dictionary value = %#v, want one nested BOS wrapper", value)
+			}
+			bosArray := value.Children[0]
+			if bosArray.Kind != ArrayNode || len(bosArray.Children) != len(patterns) {
+				t.Fatalf("BOS array = %#v, want %d real operands", bosArray, len(patterns))
+			}
+			wantStart := lexer.Position{Offset: len(prefix), Line: 3, Column: 1}
+			if bosArray.Token.Start != wantStart {
+				t.Errorf("BOS start = %+v, want %+v", bosArray.Token.Start, wantStart)
+			}
+			for i, pattern := range patterns {
+				real := bosArray.Children[i]
+				want := float64(math.Float32frombits(pattern.bits))
+				got, ok := real.Token.Value.(float64)
+				if real.Kind != AtomNode || real.Token.Kind != lexer.Real || !ok {
+					t.Errorf("%s: node = %#v, want real AtomNode", pattern.name, real)
+					continue
+				}
+				if math.Float64bits(got) != math.Float64bits(want) {
+					t.Errorf("%s: float64 bits = %#x, want %#x",
+						pattern.name, math.Float64bits(got), math.Float64bits(want))
+				}
+				if math.Signbit(got) != (pattern.bits&0x80000000 != 0) {
+					t.Errorf("%s: signbit = %t, want %t",
+						pattern.name, math.Signbit(got), pattern.bits&0x80000000 != 0)
+				}
+			}
+		})
+	}
+}
+
 // TestParseSourceBOSInDictionaryKeyAndValuePositions verifies that distinct
 // binary envelopes are retained as ordered dictionary operands.
 func TestParseSourceBOSInDictionaryKeyAndValuePositions(t *testing.T) {
