@@ -7317,3 +7317,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] CI #50590992192 detected; queued.
 - [ ] Full validation pending.
 - Plan archive: `docs/plans/2026-12-20-bos-cycle-depth-boundary-increment-1365.md`.
+
+
+## Increment 1366 — W-rooted BOS cycle shape
+- [x] CI #50590992192 diagnostics retrieved; the only Parser normal/Race failure is the W-rooted cycle assertion.
+- [x] Confirmed W -> X -> Z reaches already-active W and must materialize an empty closure node.
+- [ ] Replace the incorrect `assertFullX` reuse with W-root-aware X/Y/Z/scalar assertions.
+- [ ] Re-run and inspect complete CI.
+- Plan archive: `docs/plans/2026-12-20-bos-cycle-w-root-assertion-increment-1366.md`.
