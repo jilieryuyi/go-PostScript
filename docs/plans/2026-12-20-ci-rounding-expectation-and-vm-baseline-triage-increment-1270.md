@@ -12,10 +12,10 @@ Branch: `main`
 
 ## Tasks
 - [x] Archive the incremental plan before source/test edits.
-- [ ] Correct the negative-half rounding expectation from -3 to -2 in the existing grouped VM test file.
+- [x] Corrected the negative-half rounding expectation from -3 to -2 in the existing grouped VM test file (commit `45efa56`).
 - [ ] Review other CI #3410 VM failures for test-fixture errors versus runtime defects; make no speculative changes.
 - [ ] Keep all VM regressions in `vm/vm_test.go`; do not create per-test files.
-- [ ] Run CI after the correction and inspect actual test, Race, coverage, fuzz, and vet outcomes.
+- [ ] CI #3415 (run `50569844522`, commit `45efa56`) is pending/queued; inspect actual test, Race, coverage, fuzz, and vet outcomes when available.
 - [ ] Update development plan/status and this archive with commit and CI results.
 
 ## Validation
