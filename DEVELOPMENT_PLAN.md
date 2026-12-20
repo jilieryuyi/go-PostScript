@@ -936,6 +936,6 @@
 
 ## Increment 1458 — Literal-string escapes through public ParseSource
 - [x] Archived detailed plan before source changes: `docs/plans/2026-12-20-literal-string-escape-public-source-integration-increment-1458.md`.
-- [ ] Add nested public ParseSource coverage for octal escapes, escaped CRLF continuation, raw CRLF normalization, exact source text and positions; add a representative Fuzz seed.
-- [ ] Keep tests in `parser/parser_test.go`; no new test file.
-- [ ] Validate all local/hosted CI gates and close only after success.
+- [x] Added nested public ParseSource coverage for three-digit/one-digit octal escapes, escaped CRLF continuation, raw CRLF normalization, exact source text and positions; added a representative Fuzz seed.
+- [x] Tests remain in `parser/parser_test.go`; no new test file or production changes.
+- [ ] Validate all hosted CI gates; repair failures and close only after success.
