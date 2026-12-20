@@ -2273,3 +2273,12 @@
 ## 2026-12-20 — Increment 1331 plan
 - Archived a VM-focused remediation plan after grouping the current-source CI failures: `docs/plans/2026-12-20-vm-ci-regression-reconciliation-increment-1331.md`.
 - First target is to correct demonstrably invalid fixture ordering, stack-pop assertion order, and test expectations that contradict the already documented scope/base/callback contracts. Remaining failures require separate source-level review.
+
+
+## 2026-12-20 — Increment 1331 implementation
+- Added trusted `cleardictstack` scope transition validation: only a prefix-preserving shrink to a valid permanent depth is permitted.
+- Added a private initialized-userdict identity and validation to protect `UserDictionary` metadata after userdict is removed from the active stack.
+- Corrected several VM test fixture and expectation errors in `vm/vm_test.go`, including repeat operand order, lookup stack order, budget boundary expectations, marker-removal checks, and custom-registry lookup keys.
+- Updated clear-dictionary tests to preserve only systemdict, consistent with increment 1276.
+- CI for successive code commits has been superseded while queued; newest observed run #3491 is pending and has not yet executed. No current-source pass is claimed.
+- Plan progress: `docs/plans/2026-12-20-vm-ci-regression-reconciliation-increment-1331.md`.
