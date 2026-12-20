@@ -15,13 +15,13 @@ Audit fixed-point and integer conversion semantics in Binary Object Sequences (B
 
 ## Ordered tasks
 - [x] Archive this increment before implementation changes.
-- [ ] Map all BOS Type 2 and homogeneous integer-array decoding branches to their tests.
-- [ ] Verify signed minimum/maximum values and scale boundary values across BE/LE/native-real variants.
-- [ ] Check AST value type and exact numeric value for scale zero versus positive scale.
-- [ ] Add only missing regression cases to existing module test files.
-- [ ] Modify runtime behavior only after a minimal reproducible semantic defect is established.
+- [x] Mapped BOS Type 2 and homogeneous integer-array decoding branches to existing tests.
+- [x] Verified signed minimum/maximum values and scale boundary values across BE/LE/native-real variants.
+- [x] Verified scale-zero Integer versus positive-scale Real semantics in Lexer and Parser tests.
+- [x] Identified the missing Parser end-to-end coverage for BOS token types 130/131 and archived it as Increment 1258; no duplicate tests added to the Lexer.
+- [x] No runtime defect established; production code unchanged.
 - [ ] Run gofmt, focused Lexer/Parser tests, full suite, coverage, race, fuzz, and vet in CI.
-- [ ] Inspect Go CI #3387 before source pushes; avoid cancelling its queued run without a deliberate decision.
+- [x] Inspected CI #3387; it started and was subsequently cancelled by a newer source push. CI #3388 is in progress for the first Parser test change; #3389 is queued for a follow-up test cleanup. Neither is a pass.
 - [ ] Update plan/status/log with exact commits and validation outcomes.
 
 ## CI baseline
@@ -33,4 +33,4 @@ Audit fixed-point and integer conversion semantics in Binary Object Sequences (B
 Keep Lexer tests in `lexer/lexer_test.go` and Parser tests in `parser/parser_test.go`; do not create one-file-per-case tests.
 
 ## Status
-Plan archived; audit and implementation tasks pending. No local Go execution or successful CI result is claimed.
+Audit completed by source/test inspection. Existing Lexer coverage is exhaustive for the scoped numeric conversion matrix. The Parser end-to-end matrix gap for native-real BOS variants is addressed under Increment 1258. No runtime code change. CI execution remains pending; no test pass is claimed.
