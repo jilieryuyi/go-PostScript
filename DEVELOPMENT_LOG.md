@@ -725,3 +725,9 @@
 - Asserted stable SyntaxError diagnostic and exact embedded BOS token start offset/line/column.
 - Source test commit: `792f451b9910f76da730b8482588c4c6ec128362`; hosted CI pending.
 - No production changes or new test files; tests remain grouped in `parser/parser_test.go`.
+
+
+
+### Increment 1440 CI formatting correction
+- CI #3630 (run `50616432761`) flagged one extra blank line before the new test comment; fixed in commit `b015cb924c340045ec30e1fe9948cecbab2474a7`.
+- Replacement CI pending; no production change.
