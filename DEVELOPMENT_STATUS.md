@@ -7730,3 +7730,10 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Pending: add explicit signed-boundary radix tests to existing `lexer/lexer_test.go`.
 - [ ] Pending: run and inspect full CI for normal tests, gofmt, Lexer/Parser coverage, Race, Fuzz and Vet.
 - Plan archive: `docs/plans/2026-12-20-postscript-radix-twos-complement-increment-1372.md`.
+
+
+## Increment 1372 — PostScript radix integer two's-complement boundaries
+- [x] Added MaxInt64, MinInt64 and -2 radix cases to the existing lexer range and direct `parseNumber` tables.
+- [x] Kept test organization unchanged; no new test file.
+- [ ] CI #50594430513 pending (queued); no validation pass claimed yet.
+- Source commit: `db3c28d`.

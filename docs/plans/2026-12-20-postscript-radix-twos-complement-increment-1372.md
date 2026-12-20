@@ -15,10 +15,10 @@ integer object with the same two's-complement binary representation.
 | Item | Work | Status |
 |---|---|---|
 | 1372.1 | Compare current radix conversion and tests with PLRM §3.2 | [x] Complete |
-| 1372.2 | Add signed-boundary radix cases to existing lexer range table | [ ] Pending |
-| 1372.3 | Add direct parseNumber boundary cases to the existing conversion table | [ ] Pending |
+| 1372.2 | Add signed-boundary radix cases to existing lexer range table | [x] Complete |
+| 1372.3 | Add direct parseNumber boundary cases to the existing conversion table | [x] Complete |
 | 1372.4 | Keep all tests in existing `lexer/lexer_test.go` | [x] Complete |
-| 1372.5 | Run full CI: tests, formatting, coverage, Race, Fuzz and Vet | [ ] Pending |
+| 1372.5 | Run full CI: tests, formatting, coverage, Race, Fuzz and Vet | [ ] Pending — run #50594430513 queued |
 
 ## Expected cases
 
@@ -41,3 +41,15 @@ Adobe, *PostScript Language Reference*, 3rd ed., §3.2 “Numbers”:
 radix values are unsigned and converted to integer objects with the same
 two's-complement binary representation; values beyond implementation limits
 produce limitcheck.
+
+
+## Implementation update
+
+Source commit: `db3c28d11b2bf5cb822300392d953aabdb96cbfa`.
+The existing lexer boundary table and direct `parseNumber` table now include
+radix encodings for MaxInt64, MinInt64, and -2. The all-ones → -1 and
+uint64-overflow cases remain covered. No production code or test file layout
+change was needed.
+
+CI #50594430513 is queued; validation remains pending until its completed
+result and logs are inspected.
