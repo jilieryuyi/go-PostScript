@@ -1802,3 +1802,6 @@
 - [ ] Verify gofmt, go test ./..., Lexer/Parser 100% coverage, Race, three Fuzz targets, and Vet on the final source SHA.
 - [ ] Hosted CI must pass on the exact final source SHA before closing the increment.
 - Plan: docs/plans/2026-12-21-postscript-bos-truncated-frame-parse-source-increment-1513.md.
+
+- [x] CI #3800 exposed two test-maintenance issues: gofmt alignment in the local case table and an expected diagnostic mismatch for record-area aliases; corrected both in `72765f742d830fa6ee33cdd24e064b611276e199`.
+- [ ] Replacement CI pending on corrected source SHA `72765f742d830fa6ee33cdd24e064b611276e199`.
