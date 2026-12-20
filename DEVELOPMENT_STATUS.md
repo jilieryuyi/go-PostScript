@@ -1265,3 +1265,8 @@
 - [x] Exact token bytes, classifications, execution attributes, AST order, and byte-oriented spans are asserted.
 - [x] Tests remain consolidated in parser/parser_test.go; no new test file or production changes.
 - [ ] Full hosted CI validation pending.
+
+
+### Increment 1474 CI correction — IN PROGRESS
+- [x] Removed one extra blank line before TestParseSourceEveryHighBitNameByteRoundTrips (commit `cbcee1f64f3e8303cbfe24b0886a3ac959cb6a04`).
+- [ ] Revalidate gofmt, full tests, coverage, Race, Fuzz, Vet, and CI on corrected HEAD.
