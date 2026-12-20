@@ -181,3 +181,10 @@
 - [x] Audited BOS extended-header selection and existing Lexer tests: extended header counts 1, 255, 256, and 65535 are accepted.
 - [x] Added `TestParseBOSSmallCountExtendedHeaderEndToEnd` in existing `parser/parser_test.go`; covers raw extended-header bytes -> Lexer metadata -> Parser AST and source-span boundary.
 - [ ] CI #3555 run `50600160206` queued for source SHA `bfa92b15b7711e1c85301cca0d99fcb7e991a9b0`; tests not yet executed.
+
+
+## Increment 1390 — Preserve BOS header width metadata
+- [x] Lexer-produced `BinaryObjectSequenceData` now records `HeaderSize` (4 or 8).
+- [x] Parser validates explicit header width and envelope capacity; zero remains a compatibility path for legacy manually constructed metadata.
+- [x] Tests added to existing `lexer/lexer_test.go` and `parser/parser_test.go`.
+- [ ] CI #3560 run `50600426410` for source SHA `047b7c98a2c7c34c0874964eb58976bacaeebfa4` is pending; tests have not been confirmed.
