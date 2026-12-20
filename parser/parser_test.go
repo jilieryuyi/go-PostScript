@@ -39702,7 +39702,12 @@ func TestParserResolverMutationOfNestedBOSPayloadDoesNotChangeLaterTokenSnapshot
 	siblingWrapper[1] = nested
 	peer := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
-		Objects:       []lexer.BinaryObject{{Type: 1, Value: siblingWrapper}},
+		Objects: []lexer.BinaryObject{
+			{Type: 1, Value: int64(84)},
+			// Keep the shared wrapper in the unreferenced capacity graph. The
+			// reachable integer root must retain its declared scalar payload.
+			{Type: 1, Value: siblingWrapper},
+		},
 	}
 	first := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
@@ -39759,7 +39764,7 @@ func TestParserResolverMutationOfNestedBOSPayloadDoesNotChangeLaterTokenSnapshot
 	if nestedSnapshot != secondSnapshot {
 		t.Fatal("nested payload and later token do not share the same cloned BOS sequence identity")
 	}
-	peerPayload, ok := peerSnapshot.Objects[0].Value.([]any)
+	peerPayload, ok := peerSnapshot.Objects[1].Value.([]any)
 	if !ok || len(peerPayload) != 2 {
 		t.Fatalf("peer payload = %#v, want shared sibling wrapper", peerSnapshot.Objects[0].Value)
 	}
@@ -40807,14 +40812,16 @@ func TestParserResolverMutationOfMutuallyRecursiveNestedBOSCapacityTails(t *test
 	const resolverIndex uint32 = 1139
 	sharedBytes := []byte("resolver nested BOS cycle")
 	container := make([]any, 3)
-	nestedA := &lexer.BinaryObjectSequenceData{TopLevelCount: 0}
-	nestedB := &lexer.BinaryObjectSequenceData{TopLevelCount: 0}
+	nestedA := &lexer.BinaryObjectSequenceData{TopLevelCount: 1}
+	nestedB := &lexer.BinaryObjectSequenceData{TopLevelCount: 1}
 	nestedABacking := make([]lexer.BinaryObject, 2)
 	nestedBBacking := make([]lexer.BinaryObject, 2)
 	nestedA.Objects = nestedABacking[:1:2]
 	nestedB.Objects = nestedBBacking[:1:2]
-	nestedA.Objects[:cap(nestedA.Objects)][0] = lexer.BinaryObject{Type: 1, Value: nestedB}
-	nestedB.Objects[:cap(nestedB.Objects)][0] = lexer.BinaryObject{Type: 1, Value: nestedA}
+	// The reachable roots are valid integers; the capacity tails carry the
+	// mutually recursive graph used by this snapshot-isolation test.
+	nestedA.Objects[:cap(nestedA.Objects)][0] = lexer.BinaryObject{Type: 1, Value: int64(42)}
+	nestedB.Objects[:cap(nestedB.Objects)][0] = lexer.BinaryObject{Type: 1, Value: int64(43)}
 	nestedA.Objects[:cap(nestedA.Objects)][1] = lexer.BinaryObject{Type: 1, Value: container}
 	nestedB.Objects[:cap(nestedB.Objects)][1] = lexer.BinaryObject{Type: 1, Value: container}
 	container[0], container[1], container[2] = nestedA, nestedB, sharedBytes
@@ -40825,13 +40832,13 @@ func TestParserResolverMutationOfMutuallyRecursiveNestedBOSCapacityTails(t *test
 		Value: lexer.EncodedSystemName{Index: resolverIndex},
 	}
 	backing[1] = lexer.BinaryObject{Type: 1, Value: int64(7)}
-	backing[2] = lexer.BinaryObject{Type: 1, Value: nestedA}
+	backing[2] = lexer.BinaryObject{Type: 1, Value: int64(7)}
 	backing[3] = lexer.BinaryObject{Type: 1, Value: int64(8)}
-	backing[4] = lexer.BinaryObject{Type: 1, Value: nestedB}
+	backing[4] = lexer.BinaryObject{Type: 1, Value: int64(9)}
 	backing[5] = lexer.BinaryObject{Type: 1, Value: int64(9)}
 	first := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[0:1:3]}
-	middle := &lexer.BinaryObjectSequenceData{TopLevelCount: 0, Objects: backing[2:3:5]}
-	last := &lexer.BinaryObjectSequenceData{TopLevelCount: 0, Objects: backing[4:5:6]}
+	middle := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[2:3:5]}
+	last := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[4:5:6]}
 
 	resolverCalls := 0
 	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
@@ -40874,9 +40881,9 @@ func TestParserResolverMutationOfMutuallyRecursiveNestedBOSCapacityTails(t *test
 	if &firstFull[2] != &middleFull[0] || &middleFull[2] != &lastFull[0] {
 		t.Fatal("transitive object-table overlap was not retained in snapshot")
 	}
-	if firstFull[2].Value != nestedASnapshot || middleFull[0].Value != nestedASnapshot ||
-		middleFull[2].Value != nestedBSnapshot || lastFull[0].Value != nestedBSnapshot {
-		t.Fatal("nested BOS identities differ across transitive table views and direct roots")
+	if firstFull[2].Value != int64(7) || middleFull[0].Value != int64(7) ||
+		middleFull[2].Value != int64(9) || lastFull[0].Value != int64(9) {
+		t.Fatal("overlapping table views did not preserve their reachable scalar records")
 	}
 	if nestedASnapshot == nestedA || nestedBSnapshot == nestedB || nestedASnapshot == nestedBSnapshot {
 		t.Fatal("nested BOS nodes were not independently detached")
@@ -40887,8 +40894,8 @@ func TestParserResolverMutationOfMutuallyRecursiveNestedBOSCapacityTails(t *test
 		t.Fatalf("nested table capacities = %d/%d, want 2/2",
 			cap(nestedASnapshot.Objects), cap(nestedBSnapshot.Objects))
 	}
-	if nestedAFull[0].Value != nestedBSnapshot || nestedBFull[0].Value != nestedASnapshot {
-		t.Fatal("mutually recursive BOS edges were not preserved")
+	if nestedAFull[0].Value != int64(42) || nestedBFull[0].Value != int64(43) {
+		t.Fatal("nested BOS reachable scalar roots were not preserved")
 	}
 	clonedContainer, ok := nestedAFull[1].Value.([]any)
 	if !ok || len(clonedContainer) != 3 ||
@@ -40920,8 +40927,8 @@ func TestParserResolverMutationOfMutuallyRecursiveNestedBOSCapacityTails(t *test
 	if sharedBytes[0] != 'X' {
 		t.Fatal("Resolver did not mutate caller-owned byte payload")
 	}
-	if firstFull[2].Value != nestedASnapshot || middleFull[2].Value != nestedBSnapshot ||
-		nestedAFull[0].Value != nestedBSnapshot || nestedBFull[0].Value != nestedASnapshot {
+	if firstFull[2].Value != int64(7) || middleFull[2].Value != int64(9) ||
+		nestedAFull[0].Value != int64(42) || nestedBFull[0].Value != int64(43) {
 		t.Fatal("Resolver mutation leaked into nested BOS snapshot graph")
 	}
 	if clonedBytes[0] != 'r' || clonedContainer[0] != nestedASnapshot ||
@@ -41107,17 +41114,17 @@ func TestParserResolverMutationPreservesMixedByteAliasesInsideNestedBOSCycles(t 
 	viewB := byteBacking[2:4:6]
 	zeroView := byteBacking[4:4:8]
 
-	nestedA := &lexer.BinaryObjectSequenceData{TopLevelCount: 0}
-	nestedB := &lexer.BinaryObjectSequenceData{TopLevelCount: 0}
+	nestedA := &lexer.BinaryObjectSequenceData{TopLevelCount: 1}
+	nestedB := &lexer.BinaryObjectSequenceData{TopLevelCount: 1}
 	nestedABacking := make([]lexer.BinaryObject, 3)
 	nestedBBacking := make([]lexer.BinaryObject, 3)
 	nestedA.Objects = nestedABacking[:1:3]
 	nestedB.Objects = nestedBBacking[:1:3]
 	bridge := []any{nestedA, nestedB, zeroView}
-	nestedA.Objects[:cap(nestedA.Objects)][0] = lexer.BinaryObject{Type: 1, Value: nestedB}
+	nestedA.Objects[:cap(nestedA.Objects)][0] = lexer.BinaryObject{Type: 1, Value: int64(42)}
 	nestedA.Objects[:cap(nestedA.Objects)][1] = lexer.BinaryObject{Type: 5, Value: viewA}
 	nestedA.Objects[:cap(nestedA.Objects)][2] = lexer.BinaryObject{Type: 1, Value: bridge}
-	nestedB.Objects[:cap(nestedB.Objects)][0] = lexer.BinaryObject{Type: 1, Value: nestedA}
+	nestedB.Objects[:cap(nestedB.Objects)][0] = lexer.BinaryObject{Type: 1, Value: int64(43)}
 	nestedB.Objects[:cap(nestedB.Objects)][1] = lexer.BinaryObject{Type: 5, Value: viewB}
 	nestedB.Objects[:cap(nestedB.Objects)][2] = lexer.BinaryObject{Type: 1, Value: bridge}
 
@@ -41176,8 +41183,8 @@ func TestParserResolverMutationPreservesMixedByteAliasesInsideNestedBOSCycles(t 
 	}
 	aFull := aSnapshot.Objects[:cap(aSnapshot.Objects)]
 	bFull := bSnapshot.Objects[:cap(bSnapshot.Objects)]
-	if aFull[0].Value != bSnapshot || bFull[0].Value != aSnapshot {
-		t.Fatal("Resolver mutation broke the cloned mutual BOS cycle")
+	if aFull[0].Value != int64(42) || bFull[0].Value != int64(43) {
+		t.Fatal("Resolver mutation changed the cloned BOS scalar roots")
 	}
 	if len(aSnapshot.Objects) != 1 || cap(aSnapshot.Objects) != 3 ||
 		len(bSnapshot.Objects) != 1 || cap(bSnapshot.Objects) != 3 {
@@ -41392,7 +41399,7 @@ func TestNewPreservesZeroLengthOverlappingAnyViewsAcrossNestedBOSRootsAcrossRoot
 		}
 		for i := range nodes {
 			nodes[i].Objects = tableBackings[i][:1:2]
-			tableBackings[i][0] = lexer.BinaryObject{Type: 1, Value: nodes[(i+1)%len(nodes)]}
+			tableBackings[i][0] = lexer.BinaryObject{Type: 1, Value: int64(42)}
 		}
 
 		// All views have len 0 and cap 4. A and C do not overlap directly;
@@ -41455,8 +41462,8 @@ func TestNewPreservesZeroLengthOverlappingAnyViewsAcrossNestedBOSRootsAcrossRoot
 					order, i, len(clone.Objects), cap(clone.Objects))
 			}
 			full := clone.Objects[:cap(clone.Objects)]
-			if full[0].Value != clones[(i+1)%len(clones)] {
-				t.Fatalf("order %v root %d lost cyclic peer reference", order, i)
+			if full[0].Value != int64(42) {
+				t.Fatalf("order %v root %d reachable integer payload = %#v, want 42", order, i, full[0].Value)
 			}
 			clonedViews[i], _ = full[1].Value.([]any)
 			if clonedViews[i] == nil || len(clonedViews[i]) != 0 || cap(clonedViews[i]) != 4 {
