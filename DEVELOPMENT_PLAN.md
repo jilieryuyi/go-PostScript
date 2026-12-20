@@ -729,3 +729,9 @@
 - [x] Diagnosed CI #3638: new test referenced undeclared package `bytes`, preventing parser test compilation and causing dependent parser fuzz, Vet, Race and coverage gates to fail.
 - [x] Replaced the references with the existing `strings` import; fix commit `12e56a50cac0fa03027a128d09218005446885fd`.
 - [ ] Verify the corrected source revision through all hosted CI gates.
+
+
+### Increment 1446 validation closure
+- [x] CI #3639 (run `50618747948`, final source SHA `12e56a50cac0fa03027a128d09218005446885fd`) passed gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
+- [x] Diagnosed and fixed the initial CI #3638 missing-`bytes` test reference by reusing `strings`.
+- [x] Closed Increment 1446; detailed plan: `docs/plans/2026-12-20-bos-crlf-comment-continuation-increment-1446.md`.
