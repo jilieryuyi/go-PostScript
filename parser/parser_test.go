@@ -48722,3 +48722,120 @@ func TestParseSourceBOSRejectsEveryUndefinedObjectTypeAcrossContexts(t *testing.
 		})
 	}
 }
+
+
+// TestParseSourceBOSDefinedTypesPreserveExecutableAttributeSemantics checks
+// the executable bit for every defined BOS object type through ParseSource.
+func TestParseSourceBOSDefinedTypesPreserveExecutableAttributeSemantics(t *testing.T) {
+	formats := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-header-native-real", tokenType: 130},
+		{name: "little-header-native-real", tokenType: 131, little: true},
+	}
+	contexts := []struct {
+		name   string
+		prefix []byte
+		suffix []byte
+		root   NodeKind
+	}{
+		{name: "top-level", root: ArrayNode},
+		{name: "array", prefix: []byte{'['}, suffix: []byte{']'}, root: ArrayNode},
+		{name: "procedure", prefix: []byte{'{'}, suffix: []byte{'}'}, root: ProcedureNode},
+		{name: "dictionary-value", prefix: []byte("<< /k "), suffix: []byte(" >>"), root: DictionaryNode},
+	}
+	types := []struct {
+		code           byte
+		name           string
+		length         uint16
+		value          uint32
+		data           string
+		wantKind       NodeKind
+		wantToken      lexer.Kind
+		wantValue      any
+		executableFlag bool
+	}{
+		{code: 0, name: "null", wantKind: AtomNode, wantToken: lexer.Null},
+		{code: 1, name: "integer", value: 42, wantKind: AtomNode, wantToken: lexer.Integer, wantValue: int64(42)},
+		{code: 2, name: "fixed-real", length: 1, value: 3, wantKind: AtomNode, wantToken: lexer.Real, wantValue: float64(1.5)},
+		{code: 3, name: "name", length: 3, value: 8, data: "foo", wantKind: AtomNode, wantToken: lexer.LiteralName, wantValue: "foo"},
+		{code: 4, name: "boolean", value: 1, wantKind: AtomNode, wantToken: lexer.Boolean, wantValue: true},
+		{code: 5, name: "string", length: 3, value: 8, data: "bar", wantKind: AtomNode, wantToken: lexer.String, wantValue: "bar", executableFlag: true},
+		{code: 6, name: "immediately-evaluated-name", length: 3, value: 8, data: "baz", wantKind: AtomNode, wantToken: lexer.ImmediatelyEvaluatedName, wantValue: "baz"},
+		{code: 9, name: "array-reference", length: 1, value: 8, wantKind: ArrayNode, wantToken: lexer.ArrayStart, executableFlag: true},
+		{code: 10, name: "mark", wantKind: AtomNode, wantToken: lexer.Mark},
+	}
+
+	for _, format := range formats {
+		format := format
+		t.Run(format.name, func(t *testing.T) {
+			for _, objectType := range types {
+				objectType := objectType
+				for _, executable := range []bool{false, true} {
+					executable := executable
+					for _, context := range contexts {
+						context := context
+						name := fmt.Sprintf("%s/executable-%t/%s", objectType.name, executable, context.name)
+						t.Run(name, func(t *testing.T) {
+							record := bosParserObject(objectType.code, objectType.length, objectType.value, format.little)
+							if executable {
+								record[0] |= 0x80
+							}
+							payload := append([]byte(nil), record...)
+							if objectType.code == 9 {
+								payload = append(payload, bosParserObject(1, 0, 42, format.little)...)
+							}
+							payload = append(payload, []byte(objectType.data)...)
+							bos := bosParserSource(format.tokenType, 1, payload)
+
+							source := append([]byte(nil), context.prefix...)
+							source = append(source, bos...)
+							source = append(source, context.suffix...)
+							program, err := ParseSource(source)
+							if err != nil {
+								t.Fatalf("ParseSource() error = %v", err)
+							}
+							if program == nil || len(program.Nodes) != 1 || program.Nodes[0].Kind != context.root {
+								t.Fatalf("program = %#v, want one %v root", program, context.root)
+							}
+							root := program.Nodes[0]
+							var got Node
+							switch context.name {
+							case "top-level":
+								got = root
+							case "array", "procedure":
+								if len(root.Children) != 1 {
+									t.Fatalf("outer children = %d, want one BOS value", len(root.Children))
+								}
+								got = root.Children[0]
+							case "dictionary-value":
+								if len(root.Children) != 2 || root.Children[0].Token.Kind != lexer.LiteralName ||
+									root.Children[0].Token.Value != "k" {
+									t.Fatalf("dictionary operands = %#v, want /k and BOS value", root.Children)
+								}
+								got = root.Children[1]
+							}
+							wantExecutable := executable && objectType.executableFlag
+							if got.Kind != objectType.wantKind || got.Token.Kind != objectType.wantToken ||
+								!reflect.DeepEqual(got.Token.Value, objectType.wantValue) || got.Executable != wantExecutable {
+								t.Errorf("BOS object = kind:%v token:%v value:%#v executable:%t; want kind:%v token:%v value:%#v executable:%t",
+									got.Kind, got.Token.Kind, got.Token.Value, got.Executable,
+									objectType.wantKind, objectType.wantToken, objectType.wantValue, wantExecutable)
+							}
+							if objectType.code == 9 {
+								if len(got.Children) != 1 || got.Children[0].Token.Kind != lexer.Integer ||
+									got.Children[0].Token.Value != int64(42) || got.Children[0].Executable {
+									t.Errorf("array-reference children = %#v, want one non-executable Integer 42", got.Children)
+								}
+							}
+						})
+					}
+				}
+			}
+		})
+	}
+}
