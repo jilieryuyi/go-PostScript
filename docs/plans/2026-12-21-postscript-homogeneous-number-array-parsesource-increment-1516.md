@@ -14,53 +14,22 @@ Verify the public ParseSource path for LanguageLevel 2/3 homogeneous-number-arra
 
 ## Changes
 - Test-only change in parser/parser_test.go; no new test file and no production changes.
-- Source commit: a1b3be020fb69d84503526c3f50900fa623bf1ba.
+- Matrix commit: a1b3be020fb69d84503526c3f50900fa623bf1ba.
+- gofmt correction: 9770ef253c75f03dcfafa3b6df342f106430144f.
 - Matrix includes 12 representative numeric representations, four source contexts, empty payload, invalid representation, truncated payload, and non-finite float rejection.
 
 ## Acceptance criteria
 - [x] Public ParseSource homogeneous-array matrix added without duplicating low-level tests.
-- [ ] gofmt and go test ./... pass.
-- [ ] Lexer and Parser statement coverage each remain 100%.
-- [ ] go test -race ./..., all three configured fuzz targets, and go vet ./... pass.
-- [ ] Hosted CI passes on the exact final source SHA.
+- [x] gofmt and go test ./... pass.
+- [x] Lexer and Parser statement coverage each remain 100%.
+- [x] go test -race ./... passes.
+- [x] All three configured fuzz targets pass.
+- [x] go vet ./... passes.
+- [x] Hosted CI passes on the exact final source SHA.
 
-## Baseline and CI
-- Increment 1515 lexical grammar audit completed; no lexical coverage gap was found.
-- CI #3805 / run 50676888838 is running against source SHA a1b3be020fb69d84503526c3f50900fa623bf1ba.
+## CI acceptance
+- CI #3806, run 50677091938, passed all workflow steps on source SHA 9770ef253c75f03dcfafa3b6df342f106430144f: gofmt, full tests, Lexer/Parser 100% statement coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
+- The current main HEAD 93017fe090f7ea782c0e12731e9d9e927f31f42d is 15 documentation-only commits ahead of the tested source SHA; no source files changed after CI #3806.
 
 ## Status
-IN PROGRESS — public ParseSource homogeneous-array matrix committed; final quality gates pending.
-
-
-## Implementation update — CI reconciliation pending
-- [x] Added public ParseSource integration cases in the existing `parser/parser_test.go`.
-- [x] Covered 12 homogeneous-number representations (signed 16/32-bit integers, fixed-point, big/little/native-endian float32) across top-level, array, procedure, and dictionary-value contexts.
-- [x] Asserted token text, token/child source spans, literal AST shape, numeric kinds and values; added empty-array and malformed representation/truncation/non-finite failure-atomicity cases.
-- [x] No production code changes and no new test file.
-- [x] Hosted CI run 3805 started on exact source SHA `a1b3be020fb69d84503526c3f50900fa623bf1ba`; coverage collection and the 100.0% Lexer/Parser coverage enforcement step passed.
-- [ ] CI gofmt gate failed; full test step was skipped. Race/Fuzz/Vet steps are still running; workflow has not reached a terminal state at the time of this update.
-- [ ] Retrieve the completed run diagnostics, identify the exact unformatted file and diff, correct formatting on `main`, then rerun all quality gates on the corrected source SHA before marking this increment COMPLETED.
-- Status: IMPLEMENTED — ACCEPTANCE PENDING CI.
-
-
-### Replacement CI #3806 progress
-- [x] Corrected gofmt alignment committed in source SHA 9770ef253c75f03dcfafa3b6df342f106430144f.
-- [x] Replacement CI #3806 (run 50677091938) started against that exact source SHA; formatting gate passed.
-- [ ] Full `go test ./...` is in progress; remaining coverage, Race, Fuzz, and Vet gates are pending.
-- Status remains IMPLEMENTED — ACCEPTANCE PENDING.
-
-
-### CI #3806 further progress
-- [x] gofmt passed.
-- [x] `go test ./...` passed.
-- [x] Lexer and Parser coverage collection passed; both 100.0% coverage enforcement checks passed.
-- [ ] Race detector is running; three Fuzz targets and Vet remain pending.
-- Status remains IMPLEMENTED — ACCEPTANCE PENDING.
-
-
-### CI #3806 fuzz progress
-- [x] Race detector passed.
-- [x] Lexer grammar fuzz target passed.
-- [ ] Parser source grammar fuzz target is running.
-- [ ] Parser arbitrary-token-stream fuzz, Vet, and diagnostic artifact upload remain pending.
-- Status remains IMPLEMENTED — ACCEPTANCE PENDING.
+COMPLETED — homogeneous-number-array ParseSource integration is covered and all hosted quality gates pass.
