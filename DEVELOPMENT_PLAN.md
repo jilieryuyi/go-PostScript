@@ -343,3 +343,10 @@
 - [x] Increment 1407: add a compact table-driven matrix for executable Name and Immediately Evaluated Name across all ten ASCII delimiters; assert token kind/value/Text, start/end byte positions, and delimiter boundary.
 - [ ] Increment 1407 CI: run 50603482976 targets source SHA `9b4774a5b2d3aa5a39c851982d9b0c4db4c5a487`; latest observed status pending/queued. This run covers both Increment 1406 and 1407 tests.
 - Plan: `docs/plans/2026-12-20-postscript-executable-name-delimiter-matrix-increment-1407.md`.
+
+
+## Increment 1408 — Binary-token introducer name-span matrix
+- [ ] Recheck CI run 50603482976 before modifying source.
+- [ ] Extend the existing exhaustive 0x80–0x9f introducer test for executable, literal, and immediately-evaluated names to assert exact token Text and byte-based Start/End positions in addition to kind/value/cursor.
+- [ ] Keep the change inside the existing test function in `lexer/lexer_test.go`; validate with CI.
+- Plan: `docs/plans/2026-12-20-postscript-binary-introducer-name-span-matrix-increment-1408.md`.
