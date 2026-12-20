@@ -1842,3 +1842,12 @@
 - [x] Verified LexError diagnostics, BOS source positions, and failure atomicity.
 - [x] CI #3804 passed all steps on source SHA 24146d9b7e05fab3a9b685c6b9e67309886ca9ab: gofmt, full tests, Lexer/Parser 100% coverage, Race, three Fuzz targets, Vet, diagnostics upload, cleanup.
 - Plan: docs/plans/2026-12-21-postscript-bos-array-reference-parsesource-increment-1514.md.
+
+
+### Increment 1515 — PostScript lexical grammar completeness audit — PLANNED
+- [x] Archive the lexical grammar audit plan before implementation.
+- [ ] Map each lexical production to positive, negative, and boundary tests; avoid duplicate coverage.
+- [ ] Add confirmed missing cases to existing lexer/parser test files only.
+- [ ] Fix reproducible scanner/parser defects with regression tests.
+- [ ] Full tests, 100% Lexer/Parser coverage, Race, three Fuzz targets, Vet, and hosted CI on final source SHA.
+- Plan: docs/plans/2026-12-21-postscript-lexical-grammar-completeness-increment-1515.md.
