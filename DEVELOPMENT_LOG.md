@@ -1011,3 +1011,7 @@
 - Added a byte-built public ParseSource regression combining legal whitespace bytes NUL, HT, LF, FF, CR and SPACE with comments and mixed CR/LF/CRLF endings around nested hex and ASCII85 strings.
 - Asserted AST structure, decoded values, exact source slices, offsets and line/column positions. Added the source to the existing public API parity Fuzz corpus.
 - Kept tests in parser/parser_test.go; no production code or new test file. Source commit: `79ac6d976d5e5f2f2deb8d6a904b62bd4ecb4aaf`; hosted CI pending.
+
+### Increment 1456 CI correction
+- CI #3659 failed because the new assertion compared a `[]byte` source slice directly with a string spelling. This prevented Parser tests from compiling, caused Parser coverage to report 0.0%, and made dependent Race/Parser Fuzz/Vet checks fail for the same build error.
+- Converted the selected source slice to string in source commit `eafe1b88334b72e774406fed2dcea97eaebef422`; replacement hosted CI pending.
