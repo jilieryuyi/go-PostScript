@@ -175,6 +175,60 @@ func TestParseRepresentativePostScriptSourcePrograms(t *testing.T) {
 	}
 }
 
+func TestParseSourceBOSSharedArrayReferencesAcrossByteOrders(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-endian-native-real", tokenType: 130},
+		{name: "little-endian-native-real", tokenType: 131, little: true},
+	}
+
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			// Both top-level array records reference the same third object record.
+			payload := append(
+				bosParserObject(9, 1, 16, encoding.little),
+				bosParserObject(9, 1, 16, encoding.little)...,
+			)
+			payload = append(payload, bosParserObject(1, 0, 42, encoding.little)...)
+			source := []byte("/before ")
+			source = append(source, bosParserSource(encoding.tokenType, 2, payload)...)
+			source = append(source, []byte(" /after")...)
+
+			program, err := ParseSource(source)
+			if err != nil {
+				t.Fatalf("ParseSource() error = %v", err)
+			}
+			if program == nil || len(program.Nodes) != 3 {
+				t.Fatalf("program roots = %#v, want ASCII prefix, BOS root and suffix", program)
+			}
+			if got := program.Nodes[0].Token.Value; got != "before" {
+				t.Errorf("prefix name = %#v, want before", got)
+			}
+			if got := program.Nodes[2].Token.Value; got != "after" {
+				t.Errorf("suffix name = %#v, want after", got)
+			}
+			root := program.Nodes[1]
+			if root.Token.Kind != lexer.BinaryObjectSequence || root.Kind != ArrayNode || len(root.Children) != 2 {
+				t.Fatalf("BOS root = %#v, want wrapper with two sibling array references", root)
+			}
+			for i, child := range root.Children {
+				if child.Kind != ArrayNode || len(child.Children) != 1 ||
+					child.Children[0].Token.Kind != lexer.Integer || child.Children[0].Token.Value != int64(42) {
+					t.Errorf("shared sibling %d = %#v, want independently expanded [42] array", i, child)
+				}
+			}
+			if &root.Children[0] == &root.Children[1] {
+				t.Fatal("shared array references unexpectedly reuse the same AST node address")
+			}
+		})
+	}
+}
+
 func TestParseSourceBOSCyclicReferencesAcrossByteOrders(t *testing.T) {
 	encodings := []struct {
 		name      string
