@@ -1989,3 +1989,9 @@
 - 本轮仅修正测试命名并补齐公开 ParseSource 对 147、148、150–159 的错误位置与失败原子性矩阵，不实现 DPS 扩展、不改生产行为。
 - 测试仍集中于 parser/parser_test.go，不新增测试文件。
 - 计划：docs/plans/2026-12-21-postscript-parsesource-binary-reserved-token-boundaries-increment-1518.md。
+
+
+## 2026-12-21 — Increment 1518 计划归档
+- 发现 type 149 HomogeneousNumberArray 的 ParseSource 测试已验证表示和值和普通 span，但尚无专门用例验证 opaque 数值 payload 内部 CR/LF 对 token End 与后续 ASCII token Start 的影响。
+- 另需覆盖 payload 最后一个字节为 CR、紧随 token 的 ASCII LF 与之组成 CRLF 的跨边界状态。
+- 计划已归档至 docs/plans/2026-12-21-postscript-homogeneous-array-opaque-position-increment-1518.md；测试仍集中在 parser/parser_test.go。
