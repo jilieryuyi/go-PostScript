@@ -174,4 +174,4 @@
 - [x] BOS Type 3 ordinary names preserve executable/literal attributes; Type 5 strings preserve their executable flag.
 - [x] Found missing explicit regression assertions for BOS Type 6 ImmediatelyEvaluatedName with both executable flag values.
 - [x] Added both cases to existing `TestParseBinaryObjectSequencePreservesExecutableAttributes` in `parser/parser_test.go`; no new test file or production code change.
-- [ ] CI #3551 run `50599676345` queued for source SHA `096a25215bd813c52cf53f3c653d42136aeacedb`; tests have not yet run.
+- [ ] Final regression fixture corrected: Type-6 records are nested under the two top-level BOS arrays, with `TopLevelCount: 6` preserved. CI #3552 run `50599841726` for final source SHA `d0a6f8bcc18203865ef4b8954d5515042bb1ec07` is queued after rerun; tests have not yet run.
