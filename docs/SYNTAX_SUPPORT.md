@@ -475,3 +475,9 @@ The decoder validates offset/length pairs with subtraction-based unsigned bounds
 - The same valid source is included in `FuzzParseSourcePublicAPIParity` seeds.
 - This strengthens combined integration evidence; it does not replace the pending PLRM production-by-production review or licensed real-world PS/EPS corpus.
 - Source commit: `1b599c221587ea7556323eb1905f2ff19d7adaba`; hosted CI validation pending.
+
+## 2026-12-20 — Increment 1452 validation snapshot
+
+- CI #3650 (`50639089973`, source SHA `d01f8ee2e917034b303c6abb4a3f7d8ca939c581`) passed gofmt, full tests, Lexer/Parser 100.0% Go statement coverage and gate, Race, all configured Fuzz targets, and Vet.
+- The nested composite atom-kind regression and public API parity fuzz seed are validated. ASCII `null` and `mark` are asserted as executable names, consistent with scanner output.
+- This is an integration-test milestone only; PLRM lexical-production review and real-world PS/EPS corpus validation remain open. Do not claim 100% language-specification parsing coverage.
