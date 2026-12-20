@@ -48511,7 +48511,6 @@ func TestParseSourceBOSExtendedHeaderRejectsTruncationAndInvalidLengths(t *testi
 	}
 }
 
-
 // TestParseSourceBOSMaximumExtendedCount verifies that the maximum 16-bit
 // extended-header count is preserved through public ParseSource for all four
 // BOS byte-order/native-real token variants.
