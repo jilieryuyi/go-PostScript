@@ -47294,3 +47294,135 @@ func TestParseSourceEncodedStringsPreserveValuesAndSpans(t *testing.T) {
 		}
 	}
 }
+
+
+func TestParseSourceEveryRadixDigitAcrossCompositeContexts(t *testing.T) {
+	type radixValue struct {
+		spelling string
+		value    int64
+	}
+	values := make([]radixValue, 0, 1200)
+	digit := func(value int, uppercase bool) byte {
+		if value < 10 {
+			return byte('0' + value)
+		}
+		result := byte('a' + value - 10)
+		if uppercase {
+			result -= 'a' - 'A'
+		}
+		return result
+	}
+	for base := 2; base <= 36; base++ {
+		for value := 0; value < base; value++ {
+			values = append(values, radixValue{
+				spelling: fmt.Sprintf("%d#%c", base, digit(value, false)),
+				value:    int64(value),
+			})
+			if value >= 10 {
+				values = append(values, radixValue{
+					spelling: fmt.Sprintf("%d#%c", base, digit(value, true)),
+					value:    int64(value),
+				})
+			}
+		}
+		values = append(values, radixValue{
+			spelling: fmt.Sprintf("%d#%c0", base, digit(base-1, false)),
+			value:    int64((base - 1) * base),
+		})
+	}
+	if len(values) != 1150 {
+		t.Fatalf("radix matrix has %d values, want 1150", len(values))
+	}
+
+	buildSource := func(open, close string, dictionary bool) (string, [][2]int) {
+		var builder strings.Builder
+		builder.WriteString("% exhaustive radix ParseSource matrix\r\n")
+		builder.WriteString(open)
+		spans := make([][2]int, 0, len(values))
+		for i, value := range values {
+			builder.WriteByte(' ')
+			if dictionary {
+				builder.WriteString(fmt.Sprintf("/k%d ", i))
+			}
+			start := builder.Len()
+			builder.WriteString(value.spelling)
+			spans = append(spans, [2]int{start, builder.Len()})
+		}
+		builder.WriteString(close)
+		return builder.String(), spans
+	}
+	positionAt := func(source string, offset int) lexer.Position {
+		position := lexer.Position{Offset: offset, Line: 1, Column: 1}
+		for i := 0; i < offset; i++ {
+			switch source[i] {
+			case '\r':
+				position.Line++
+				position.Column = 1
+				if i+1 < offset && source[i+1] == '\n' {
+					i++
+				}
+			case '\n':
+				position.Line++
+				position.Column = 1
+			default:
+				position.Column++
+			}
+		}
+		return position
+	}
+	assertContext := func(name, open, close string, kind NodeKind, dictionary bool) {
+		t.Helper()
+		source, spans := buildSource(open, close, dictionary)
+		program, err := ParseSource([]byte(source))
+		if err != nil {
+			t.Fatalf("%s ParseSource() error = %v", name, err)
+		}
+		if program == nil || len(program.Nodes) != 1 || program.Nodes[0].Kind != kind {
+			t.Fatalf("%s program = %#v, want one %v root", name, program, kind)
+		}
+		root := program.Nodes[0]
+		wantChildren := len(values)
+		if dictionary {
+			wantChildren *= 2
+		}
+		if len(root.Children) != wantChildren {
+			t.Fatalf("%s child count = %d, want %d", name, len(root.Children), wantChildren)
+		}
+		for i, value := range values {
+			nodeIndex := i
+			if dictionary {
+				key := root.Children[i*2]
+				if key.Kind != AtomNode || key.Token.Kind != lexer.LiteralName ||
+					key.Token.Value != fmt.Sprintf("k%d", i) || key.Executable {
+					t.Fatalf("%s dictionary key %d = %#v, want literal /k%d", name, i, key, i)
+				}
+				nodeIndex = i*2 + 1
+			}
+			node := root.Children[nodeIndex]
+			if node.Kind != AtomNode || node.Token.Kind != lexer.Integer || node.Executable {
+				t.Errorf("%s value %d node = %#v, want non-executable Integer atom", name, i, node)
+				continue
+			}
+			if got, ok := node.Token.Value.(int64); !ok || got != value.value {
+				t.Errorf("%s value %d = %#v (%T), want int64(%d)",
+					name, i, node.Token.Value, node.Token.Value, value.value)
+			}
+			if node.Token.Text != value.spelling {
+				t.Errorf("%s value %d raw Text = %q, want %q", name, i, node.Token.Text, value.spelling)
+			}
+			start, end := spans[i][0], spans[i][1]
+			if node.Token.Start != positionAt(source, start) || node.Token.End != positionAt(source, end) {
+				t.Errorf("%s value %d span = [%+v,%+v), want [%+v,%+v)",
+					name, i, node.Token.Start, node.Token.End,
+					positionAt(source, start), positionAt(source, end))
+			}
+			if got := source[node.Token.Start.Offset:node.Token.End.Offset]; got != value.spelling {
+				t.Errorf("%s value %d source slice = %q, want %q", name, i, got, value.spelling)
+			}
+		}
+	}
+
+	assertContext("array", "[", "]", ArrayNode, false)
+	assertContext("procedure", "{", "}", ProcedureNode, false)
+	assertContext("dictionary", "<<", ">>", DictionaryNode, true)
+}
