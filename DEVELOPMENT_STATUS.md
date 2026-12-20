@@ -2355,3 +2355,10 @@
 - [ ] Full tests skipped due gofmt; Race reported failure and requires log inspection.
 - [x] Lexer Fuzz passed; remaining checks pending.
 - Increment remains acceptance-pending.
+
+
+### Increment 1521 — CI #3815 remediation
+- [x] 154 failures were due to test fixtures: following bytes completed fixed-width payloads/headers or made string lengths valid; no production defect identified.
+- [x] Race log contained zero data-race warnings; the Race step failed because the Parser test assertions failed under race instrumentation.
+- [x] Corrected EOF/trailing-data design and removed redundant top-level blank lines in source commit b913c798de52b3b4e0218e749ef2d64f7616ed72.
+- [ ] Replacement full CI pending; acceptance remains open.
