@@ -7190,3 +7190,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Source/test commit: `cd7cb716b7b1adf6c74d8853e48d1ad595690c8c`.
 - [ ] Focused/full tests remain unexecuted in this environment.
 - [ ] No new push-triggered CI run was returned for this commit. Existing run #50587802311 and job #156094845817 remain queued.
+
+
+## Increment 1359 — DictionaryStack Pop reference-release regression
+- [x] Inspected Go CI #50588024305 / test job #156095524800: queued, no steps; logs unavailable (BlobNotFound).
+- [x] Reviewed `DictionaryStack.Pop`: it nils the removed backing slot before shortening the slice.
+- [ ] Add a regression assertion to the existing `TestDictionaryStackPushPopAndShadowLookup` that the popped slot is nil.
+- [ ] Execute focused/full tests and inspect the next CI run; validation remains pending.
+- Plan archive: `docs/plans/2026-12-20-dictionary-stack-pop-increment-1359.md`.
