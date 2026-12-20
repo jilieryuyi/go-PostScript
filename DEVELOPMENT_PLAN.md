@@ -6779,3 +6779,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Continue coverage-driven Parser/Lexer work only from real coverage profiles; maintain 100.0% statement coverage as the target.
 - Validation: workflow configuration and documentation change only; no Go tests or coverage result is claimed.
 - Plan archive: `docs/plans/2026-12-20-ci-noncancel-queue-increment-1320.md`.
+
+
+## Increment 1321 — Repair Parser regression test compilation and formatting
+- [x] Re-opened the actual Go CI #3472 job logs. The previous summary incorrectly claimed the compile errors had been superseded; the same invalid constructs remained in current main.
+- [x] Replaced three non-comparable Node zero-value comparisons with reflect.DeepEqual (reflect is already imported).
+- [x] Removed nonexistent lexer.Token.Executable field usage from TestNewCopiesTokenRecordsBeforeCallerMutation; executable metadata is not part of lexer.Token.
+- [x] Removed redundant blank lines in parser/parser_test.go; kept all tests in the existing Parser module test file.
+- [ ] Verify gofmt, Parser compilation, full tests, race, fuzz, vet, and both 100.0% coverage gates in CI.
+- [ ] Use a successful Parser coverage profile to identify real uncovered statements. Historical #3472 showed Lexer 100.0%; Parser did not compile and had no usable profile.
+- Validation: source corrections based on CI compiler/formatter output; no local Go execution is claimed.
+- Plan archive: docs/plans/2026-12-20-parser-test-build-repair-increment-1321.md.

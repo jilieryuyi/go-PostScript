@@ -2173,3 +2173,13 @@
 - Go CI #3479 (run 50580739645, test commit ac98697882aab970b282c04b036fe9529c7b2412) remains queued with no runner steps or logs. It is not a pass.
 - No Go tests, race detector, fuzzers, vet, or coverage profile were executed in this increment; no pass or coverage percentage is claimed.
 - Plan archive: `docs/plans/2026-12-20-ci-noncancel-queue-increment-1320.md`.
+
+
+### Increment 1321 — Parser test build repair
+- Re-fetched Go CI #3472 logs and found that the previous assumption was incorrect: the same Parser test compile failures remained in current main.
+- Three `node != (Node{})` checks failed because Node contains []Node and is not comparable. Replaced them with `!reflect.DeepEqual(node, Node{})`; reflect was already imported.
+- TestNewCopiesTokenRecordsBeforeCallerMutation referenced nonexistent `lexer.Token.Executable` in a token literal, caller mutation, and snapshot assertion. Removed those references; executable state belongs to parser AST/binary metadata rather than lexer.Token.
+- Removed redundant blank lines in parser/parser_test.go. Kept all tests in the existing Parser test file.
+- Historical CI #3472 showed Lexer 100.0%. Parser test compilation failed, so parser.cover was unusable and the gate reported 0.0%; this is not a current-main coverage result.
+- Source corrections committed; no local Go execution is claimed. Await CI on this commit.
+- Plan archive: docs/plans/2026-12-20-parser-test-build-repair-increment-1321.md.
