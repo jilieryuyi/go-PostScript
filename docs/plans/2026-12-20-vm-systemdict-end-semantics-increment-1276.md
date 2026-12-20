@@ -11,9 +11,9 @@ Branch: `main`
 
 ## Tasks
 - [x] Archive this plan before source/test changes.
-- [ ] Change permanent dictionary depth validation to require the systemdict base entry and protect depth 1, while validating that systemdict/userdict metadata is complete.
-- [ ] Keep `userdict` as a valid dictionary object even when it is not currently on the dictionary stack.
-- [ ] Preserve rollback and context-identity checks in `Interpreter.Execute`.
+- [x] Change permanent dictionary depth validation to require the systemdict base entry and protect depth 1, while validating that systemdict/userdict metadata is complete.
+- [x] Keep `userdict` as a valid dictionary object even when it is not currently on the dictionary stack.
+- [x] Preserve rollback and context-identity checks in `Interpreter.Execute` (no changes to that transaction path).
 - [ ] Keep regression coverage in existing `vm/vm_test.go`; no new test file.
 - [ ] Run focused VM tests and full CI (Race, coverage, Fuzz, Vet); record exact results.
 
@@ -25,3 +25,11 @@ Branch: `main`
 ## Validation
 - Evidence: CI #3421 `race-test.log`, failure at `vm_test.go:6093`.
 - No local Go test execution claimed.
+
+
+## Implementation
+- Runtime commit: `37d743703bf5a50cc14b34a06fb232bf54db9f7d`.
+- Regression test commit: `52cc3d38449ef4d9962f4af20142aa360db4c138`.
+- `permanentDictionaryDepth` now protects only `systemdict`; the userdict pointer remains validated as initialized metadata and can be reintroduced via `userdict begin`.
+- Existing `vm/vm_test.go` now verifies removing userdict, reintroducing the same dictionary, removing it again, and rejecting removal of systemdict.
+- CI validation is pending; no local Go test run is claimed.
