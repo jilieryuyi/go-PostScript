@@ -43,3 +43,8 @@ PLANNED — plan archived before implementation.
 - [x] Lexer and Parser coverage gates passed at 100.0% each.
 - [ ] Race, three Fuzz targets, Vet, and diagnostics are pending.
 - Status remains IMPLEMENTED — ACCEPTANCE PENDING.
+
+
+### CI #3811 additional gates
+- [x] Race detector passed.
+- [ ] Lexer Fuzz, Parser source Fuzz, Parser token-stream Fuzz, Vet, and diagnostics remain pending.
