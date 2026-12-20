@@ -6712,3 +6712,13 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Focused/full VM tests, Race, Lexer/Parser coverage, Fuzz, and Vet await CI.
 - Test commit: `c417ec5b5dcaefce40e0463e02b2f4a0c7a3f50c`.
 - CI #3429 (run `50572525231`) was still queued with no steps and was superseded by the Increment 1281 push; no validation pass is claimed.
+
+
+## Increment 1282 — CI runner queue stabilization and plan reconciliation
+- [x] Archived the incremental plan and reconciled stale Increment 1269 implementation checkboxes.
+- [x] Current source confirms dictionary string-key normalization for VM `load`, `store`, and `where`.
+- [x] Historical BOS failure family from CI #3421 is not a current-head diagnosis; 51 later commits include the Lexer correction.
+- [ ] Go CI #3430 (run `50572763541`, job `156048273397`) remains pending/queued with no steps or logs. Preserve this run; no source push.
+- [ ] Validate formatting, full tests, 100% Lexer/Parser coverage, Race, fuzz, and Vet after runner allocation.
+- [ ] Only resume Increment 1267 streaming/immediate-name implementation after the baseline is green.
+- No test, coverage, Race, fuzz, or Vet success is claimed in this increment.
