@@ -350,3 +350,8 @@ PLRM 第三版 §3.14.1 表 3.26 将表示码 177 映射为 49（32-bit Native R
 Primary normative source: Adobe *PostScript Language Reference*, Third Edition, §3.14.2–§3.14.4 (printed pages 164–171), especially Figure 3.3 and Table 3.27. The official Adobe-hosted PDF is linked here: https://www.adobe.com/jp/print/postscript/pdfs/PLRM.pdf.
 
 The next audit will trace normal/extended headers, BOS token type number formats, 8-byte records and tag, defined object codes and reserved fields, character-data and array-reference ranges, empty composites, shared/cyclic arrays, system-name substitutions and immediately evaluated names. This tracking entry does not claim full conformance. See `docs/plans/2026-12-20-plrm-binary-object-sequence-audit-increment-1377.md`.
+
+
+## 2026-12-20 — Binary Object Sequence 规范审计进度（Increment 1377）
+
+对照 Adobe PostScript Language Reference, Third Edition, §3.14.2–§3.14.4（印刷页 164–171），复核 BOS framing、普通/扩展头、四种 token 数值格式、8 字节对象记录、top-level tag、Table 3.27 定义对象类型、保留字段、字符数据/数组引用边界、空 composite、共享/循环数组、system-name 与立即求值名称语义。现有 lexer/lexer_test.go 已覆盖本轮审阅的主要边界矩阵；本轮未确认需要修复的规范缺陷，故未修改源码或增加测试文件。完整 CI #3539 及独立真实 PS/EPS 样本验证仍未完成。
