@@ -2317,3 +2317,12 @@
 - [x] Reordered BOS conversion to reuse an existing target before checking materialized child count.
 - [x] Corrected test helpers to report failures to the active subtest.
 - [ ] Hosted CI revalidation on latest main SHA.
+
+
+### Increment 1532 — COMPLETED
+- [x] Self-referential BOS arrays resolve to the same runtime array through `get` and `eq`.
+- [x] Mutations through repeated references to one BOS target are visible through every alias.
+- [x] Distinct equal-content BOS arrays remain independently mutable.
+- [x] Tests remain in existing `vm/vm_test.go`; no new test file.
+- [x] CI #3875 passed on `95a46f83250f0f82a3323e264c98adfc028e997b`: formatting, full tests, Lexer/Parser 100% coverage, Race, three Fuzz targets, Vet, and diagnostics.
+- Plan: `docs/plans/2026-12-21-bos-recursive-array-mutation-increment-1532.md`.
