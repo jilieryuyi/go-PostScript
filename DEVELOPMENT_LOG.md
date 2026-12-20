@@ -480,3 +480,12 @@
 - CI #3602 also showed Parser source fuzz and arbitrary-token-stream fuzz passing; Lexer test, Race, Lexer fuzz and Vet were blocked by the duplicate declaration. Lexer coverage 0.0% was a consequence of package build failure; Parser coverage was 100.0%.
 - Repair commit: `98ac8df39ae17f775488863444d02b264c7dcb99`. Replacement CI validation is pending; no tests are claimed to pass until observed.
 - Plan: `docs/plans/2026-12-20-lexer-test-compile-format-repair-increment-1425.md`.
+
+
+## 2026-12-20 — Increment 1426: Form Feed recovery column correction
+- CI #3604 (run 50610455201) passed gofmt; Lexer and Parser coverage each measured 100.0% and the coverage gate passed; Lexer Fuzz, Parser source Fuzz, arbitrary-token-stream Fuzz, and Vet passed.
+- Standard tests and Race both identified the same single failing case: `TestLexErrorRecoveryAcrossCommentsAndMixedLineEndings/comment-lf-form-feed`. Actual recovered token span was offset 8..10, line 2, columns 5..7; expected values were columns 6..8.
+- Traced the state: LF resets to line 2 column 1; Form Feed is whitespace and advances the column once without changing the line; malformed `<4G` consumes three further columns. The implementation is correct and the expected test coordinates were one column too high.
+- Corrected only the existing table row in `lexer/lexer_test.go`; no production changes and no new test file.
+- Source commit: `615f51702bb4a876f8722ddc2bb06a9b69fafa38`. Replacement CI validation pending.
+- Plan: `docs/plans/2026-12-20-form-feed-recovery-column-correction-increment-1426.md`.
