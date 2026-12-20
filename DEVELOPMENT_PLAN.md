@@ -7222,3 +7222,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Focused/full Go tests not yet executed; no pass is claimed.
 - [ ] No new push-triggered CI run returned for this SHA. Previous CI #50588178710 / job #156096003242 remains queued.
 - Plan archive: `docs/plans/2026-12-20-dictionary-stack-find-increment-1360.md`.
+
+
+## Increment 1361 — Repair CI parser build and VM regression failures
+- [x] Archived CI failure evidence from run #50588369794 / job #156096588673.
+- [x] Identified Parser compile blocker: undefined `pipelineResolver` at `parser/parser_test.go:15680`.
+- [x] Identified VM test failures across control-flow execution stack and dictionary-stack integrity/capacity.
+- [ ] Fix Parser fuzz resolver reference.
+- [ ] Investigate and repair VM regressions and incorrect test assumptions.
+- [ ] Re-run CI and verify Parser coverage, race, fuzz and vet.
+- Plan archive: `docs/plans/2026-12-20-ci-repair-increment-1361.md`.
