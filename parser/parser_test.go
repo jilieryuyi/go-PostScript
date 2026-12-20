@@ -44667,7 +44667,6 @@ func TestParseNestedNumericFormsPreserveValuesAndSourcePositions(t *testing.T) {
 	assertAtom(dictionary, 3, lexer.Real, "1.0E-5", float64(1e-5))
 }
 
-
 func TestParseASCII85StringsPreserveNestedValuesAndSourceSpans(t *testing.T) {
 	source := "% ASCII85 integration\r\n[<~87cURD_*#TDfTZ)+T~> <~z~>] { <~!!~> } << /payload <~!!!!!~> >>"
 	program, err := ParseSource([]byte(source))
@@ -44742,4 +44741,3 @@ func TestParseSourceRejectsMalformedASCII85WithoutPartialProgram(t *testing.T) {
 		t.Errorf("ASCII85 lexical error position = %+v, want %+v", lexErr.Position, wantPosition)
 	}
 }
-
