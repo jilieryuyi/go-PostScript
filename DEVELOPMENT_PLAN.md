@@ -723,3 +723,9 @@
 - [ ] Record final CI evidence and close Increment 1446.
 - Source test commit: `7762930b57b7d33933aba024a01bbfba7ee725b2`; detailed plan: `docs/plans/2026-12-20-bos-crlf-comment-continuation-increment-1446.md`.
 - Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
+
+
+### Increment 1446 — CI correction
+- [x] Diagnosed CI #3638: new test referenced undeclared package `bytes`, preventing parser test compilation and causing dependent parser fuzz, Vet, Race and coverage gates to fail.
+- [x] Replaced the references with the existing `strings` import; fix commit `12e56a50cac0fa03027a128d09218005446885fd`.
+- [ ] Verify the corrected source revision through all hosted CI gates.
