@@ -2,6 +2,7 @@ package parser
 
 import (
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"math"
 	"reflect"
@@ -47834,3 +47835,69 @@ func TestParseSourceBOSFixedPointRealAtomsAcrossCompositeContexts(t *testing.T) 
 		})
 	}
 }
+
+func TestParseSourceBOSFixedPointRejectsInvalidScalesAcrossContexts(t *testing.T) {
+	formats := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-header-native-real", tokenType: 130},
+		{name: "little-header-native-real", tokenType: 131, little: true},
+	}
+	contexts := []struct {
+		name   string
+		prefix []byte
+		suffix []byte
+	}{
+		{name: "top-level"},
+		{name: "array", prefix: []byte{'['}, suffix: []byte{']'}},
+		{name: "procedure", prefix: []byte{'{'}, suffix: []byte{'}'}},
+		{name: "dictionary-value", prefix: []byte("<< /k "), suffix: []byte(" >>")},
+	}
+	scales := []uint16{32, 255, 256, 65535}
+
+	for _, format := range formats {
+		format := format
+		t.Run(format.name, func(t *testing.T) {
+			for _, scale := range scales {
+				scale := scale
+				t.Run(fmt.Sprintf("scale-%d", scale), func(t *testing.T) {
+					record := bosParserObject(2, scale, 1, format.little)
+					bos := bosParserSource(format.tokenType, 1, record)
+					for _, context := range contexts {
+						context := context
+						t.Run(context.name, func(t *testing.T) {
+							source := append([]byte(nil), context.prefix...)
+							bosStart := len(source)
+							source = append(source, bos...)
+							source = append(source, context.suffix...)
+
+							program, err := ParseSource(source)
+							if err == nil {
+								t.Fatalf("ParseSource() = %#v, want invalid fixed-point scale %d error", program, scale)
+							}
+							if program != nil {
+								t.Errorf("ParseSource() returned partial program %#v on malformed BOS input", program)
+							}
+							if !strings.Contains(err.Error(), fmt.Sprintf("invalid 32-bit fixed-point scale %d", scale)) {
+								t.Errorf("ParseSource() error = %q, want invalid scale %d diagnostic", err, scale)
+							}
+							var lexErr *lexer.LexError
+							if !errors.As(err, &lexErr) {
+								t.Fatalf("ParseSource() error type = %T, want *lexer.LexError", err)
+							}
+							if lexErr.Position.Offset != bosStart || lexErr.Position.Line != 1 || lexErr.Position.Column != bosStart+1 {
+								t.Errorf("error position = %+v, want BOS start offset=%d line=1 column=%d",
+									lexErr.Position, bosStart, bosStart+1)
+							}
+						})
+					}
+				})
+			}
+		})
+	}
+}
+
