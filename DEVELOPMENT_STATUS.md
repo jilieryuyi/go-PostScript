@@ -6215,3 +6215,13 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Parser/lexer tests, coverage, fuzz, race, and vet remain unexecuted locally.
 - CI: no workflow run and no combined status checks are visible for audit archive commit `adb4b0f7ed93de321df6108d5ddb6ff7badc4913`.
 - Plan archive: `docs/plans/2026-12-20-parser-coverage-audit-increment-1252.md`.
+
+
+## Increment 1253 — Lexer system-name resolver panic contract
+- [x] Audited lexer-to-parser token contracts and found inconsistent panic handling for caller-supplied `SystemNameResolver` callbacks: parser resolution contained panics, but both lexer binary resolution paths allowed them to escape.
+- [x] Added a shared safe resolver adapter and applied it to direct binary name tokens and BOS name-reference records.
+- [x] Added regression tests in the existing `lexer/lexer_test.go`; verified expected behavior by source review, not execution.
+- [x] Preserved resolver misses and successful empty names by retaining the existing `ok` semantics.
+- [ ] gofmt, focused tests, full tests, coverage, fuzz, race, and vet not executed locally.
+- CI: workflow and status checks will be inspected for implementation and final documentation commits; absence of runs is not a pass.
+- Plan archive: `docs/plans/2026-12-20-lexer-resolver-panic-contract-increment-1253.md`.
