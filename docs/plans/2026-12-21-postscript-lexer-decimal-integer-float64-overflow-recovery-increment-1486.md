@@ -31,11 +31,11 @@ Scope: Public Lexer behavior when a syntactically valid decimal integer exceeds 
 
 ## Checklist
 
-- [ ] Add public Lexer tests to existing `lexer/lexer_test.go`.
-- [ ] Run focused Lexer tests and full `go test ./...`.
-- [ ] Run gofmt, Lexer/Parser 100% statement coverage gates, Race, all three Fuzz targets, and Vet through hosted CI.
-- [ ] Inspect the exact CI run and logs; repair any formatting/test/coverage failures before marking complete.
-- [ ] Update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `DEVELOPMENT_LOG.md` with the final source SHA and CI result.
+- [x] Add public Lexer tests to existing `lexer/lexer_test.go`.
+- [x] Run focused Lexer tests and full `go test ./...`.
+- [x] Run gofmt, Lexer/Parser 100% statement coverage gates, Race, all three Fuzz targets, and Vet through hosted CI.
+- [x] Inspect the exact CI run and logs; repair any formatting/test/coverage failures before marking complete.
+- [x] Update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `DEVELOPMENT_LOG.md` with the final source SHA and CI result.
 
 ## Guardrails
 
@@ -44,3 +44,13 @@ Scope: Public Lexer behavior when a syntactically valid decimal integer exceeds 
 - No production changes absent a reproduced defect.
 - A queued, cancelled, or partially executed workflow is not a passing CI result.
 - Because workflow concurrency cancels older runs on a new push, avoid additional source pushes until the current source SHA reaches a terminal workflow result.
+
+
+## Completion
+- Added `TestLexDecimalIntegerFloat64OverflowPreservesFollowingTokens` to the existing `lexer/lexer_test.go`.
+- Covered 401-digit positive and negative decimal integer overflow at input start, plus negative overflow after a valid integer prefix and CRLF.
+- Verified `Next()` returns a positioned `*LexError` with the numeric-range diagnostic instead of misclassifying the token as an executable Name.
+- Verified `All()` returns nil partial tokens, stops at the overflowing integer's end, and resumes with the suffix through `Next()`.
+- Verified incremental scanning preserves the valid prefix and produces the same error/cursor and suffix token spans.
+- CI #3728 (run `50659032615`) passed all 20 workflow steps on exact source SHA `9b4696deaef956adae475a37867be273cc4139a3`: gofmt, `go test ./...`, Lexer/Parser 100% statement coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
+- No production code changes and no new test files.
