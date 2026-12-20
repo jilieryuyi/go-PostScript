@@ -149,14 +149,12 @@ func TestLexStrings(t *testing.T) {
 
 func TestLexRadixAndNames(t *testing.T) {
 	got, err := New([]byte("16#ff /a#20b")).All()
-	if err != nil {
-		t.Fatal(err)
+	if err != nil { t.Fatal(err) }
+	if got[0].Kind != Integer || got[0].Value != int64(255) {
+		t.Fatalf("radix token = %#v, want integer 255", got[0])
 	}
-	if got[0].Value.(int64) != 255 {
-		t.Fatalf("radix value = %v", got[0].Value)
-	}
-	if got[1].Value != "a b" {
-		t.Fatalf("name value = %v", got[1].Value)
+	if got[1].Kind != LiteralName || got[1].Value != "a#20b" {
+		t.Fatalf("literal name = %#v, want literal spelling a#20b", got[1])
 	}
 }
 
@@ -3032,7 +3030,7 @@ func TestLexBinaryTokenTerminatesPrefixedNames(t *testing.T) {
 	}
 }
 
-func TestLexEscapedNamesTerminateAtBinaryToken(t *testing.T) {
+func TestLexHashNamesTerminateAtBinaryToken(t *testing.T) {
 	binarySeven := []byte{132, 0, 0, 0, 7}
 	tests := []struct {
 		name   string
@@ -3040,16 +3038,16 @@ func TestLexEscapedNamesTerminateAtBinaryToken(t *testing.T) {
 		kind   Kind
 		value  string
 	}{
-		{name: "executable-name", prefix: []byte("a#2Fb"), kind: Name, value: "a/b"},
-		{name: "literal-name", prefix: []byte("/a#2Fb"), kind: LiteralName, value: "a/b"},
-		{name: "immediately-evaluated-name", prefix: []byte("//a#2Fb"), kind: ImmediatelyEvaluatedName, value: "a/b"},
+		{name: "executable-name", prefix: []byte("a#2Fb"), kind: Name, value: "a#2Fb"},
+		{name: "literal-name", prefix: []byte("/a#2Fb"), kind: LiteralName, value: "a#2Fb"},
+		{name: "immediately-evaluated-name", prefix: []byte("//a#2Fb"), kind: ImmediatelyEvaluatedName, value: "a#2Fb"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			source := append(append([]byte(nil), tt.prefix...), binarySeven...)
 			tokens, err := New(source).All()
 			if err != nil {
-				t.Fatalf("scan escaped name followed by binary token: %v", err)
+				t.Fatalf("scan hash name followed by binary token: %v", err)
 			}
 			if len(tokens) != 3 || tokens[0].Kind != tt.kind || tokens[0].Value != tt.value {
 				t.Fatalf("name token = %#v, want %s %q", tokens, tt.kind, tt.value)
@@ -3237,27 +3235,6 @@ func TestLexErrorFormatting(t *testing.T) {
 // predicates and decoders covered in one module-level test file. These helpers
 // define the exact boundary between PostScript tokens and malformed input.
 func TestLexerGrammarHelperBoundaries(t *testing.T) {
-	t.Run("name-decoding", func(t *testing.T) {
-		for _, tt := range []struct {
-			source string
-			want   string
-			ok     bool
-		}{
-			{"", "", true},
-			{"plain-name", "plain-name", true},
-			{"a#20b", "a b", true},
-			{"##", "", false},
-			{"name#", "", false},
-			{"name#0", "", false},
-			{"name#GG", "", false},
-		} {
-			got, err := decodeName([]byte(tt.source))
-			if (err == nil) != tt.ok || (err == nil && got != tt.want) {
-				t.Errorf("decodeName(%q) = (%q, %v), want (%q, ok=%v)", tt.source, got, err, tt.want, tt.ok)
-			}
-		}
-	})
-
 	t.Run("number-syntax", func(t *testing.T) {
 		for _, tt := range []struct {
 			source string
@@ -5153,30 +5130,6 @@ func TestLexErrorsLeaveDeterministicNextState(t *testing.T) {
 			wantNext:  Name,
 			wantText:  "tail",
 			wantStart: Position{Offset: 21, Line: 1, Column: 22},
-		},
-		{
-			name:      "invalid-executable-name-escape-then-name",
-			source:    "bad#G0 tail",
-			wantError: "invalid hexadecimal escape in name",
-			wantNext:  Name,
-			wantText:  "tail",
-			wantStart: Position{Offset: 7, Line: 1, Column: 8},
-		},
-		{
-			name:      "incomplete-literal-name-escape-then-name",
-			source:    "/bad#0 tail",
-			wantError: "invalid hexadecimal escape in name",
-			wantNext:  Name,
-			wantText:  "tail",
-			wantStart: Position{Offset: 7, Line: 1, Column: 8},
-		},
-		{
-			name:      "invalid-immediately-evaluated-name-escape-then-name",
-			source:    "//bad#GG tail",
-			wantError: "invalid hexadecimal escape in name",
-			wantNext:  Name,
-			wantText:  "tail",
-			wantStart: Position{Offset: 9, Line: 1, Column: 10},
 		},
 	}
 	for _, tt := range tests {
@@ -12945,36 +12898,6 @@ func TestLexerInternalInvariantEdges(t *testing.T) {
 	})
 }
 
-func TestHasDecimalRadixPrefixBoundaries(t *testing.T) {
-	tests := []struct {
-		name   string
-		source string
-		want   bool
-	}{
-		{name: "ordinary decimal prefix", source: "16#FF", want: true},
-		{name: "single digit prefix", source: "2#1", want: true},
-		{name: "leading zeroes", source: "0016#FF", want: true},
-		{name: "empty suffix", source: "16#", want: true},
-		{name: "invalid radix remains a candidate", source: "37#0", want: true},
-		{name: "invalid suffix remains a candidate", source: "16#GG", want: true},
-		{name: "multiple markers remain a candidate", source: "16##", want: true},
-		{name: "marker at beginning", source: "#1"},
-		{name: "missing marker", source: "16"},
-		{name: "non-decimal prefix", source: "A16#FF"},
-		{name: "signed prefix", source: "+16#FF"},
-		{name: "negative prefix", source: "-16#FF"},
-		{name: "fractional prefix", source: "1.6#FF"},
-		{name: "unicode digits are not ASCII decimal", source: "１２#FF"},
-		{name: "empty input", source: ""},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			if got := hasDecimalRadixPrefix(tt.source); got != tt.want {
-				t.Fatalf("hasDecimalRadixPrefix(%q) = %t, want %t", tt.source, got, tt.want)
-			}
-		})
-	}
-}
 
 func TestLexSystemNameResolverPanicsBecomeLexErrors(t *testing.T) {
 	tests := []struct {
