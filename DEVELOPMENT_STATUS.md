@@ -35,3 +35,10 @@
 - [ ] Full CI required after any source change; source inspection and coverage are not conformance proof.
 - Status: planned; source changes gated on CI #3539 to avoid cancel-in-progress.
 - Plan: `docs/plans/2026-12-20-plrm-binary-object-sequence-audit-increment-1377.md`.
+
+
+### Increment 1377 audit progress
+- [x] PLRM §3.14.2–§3.14.4 BOS framing, object types, fields, composite references, names and numeric representations reviewed against code/tests.
+- [x] Existing consolidated lexer/lexer_test.go covers the reviewed edge classes; no test-file proliferation.
+- [x] No concrete normative defect confirmed; source patch intentionally not fabricated.
+- [ ] Final source CI #3539 is still queued; independently generated real PS/EPS sample validation remains pending.
