@@ -10,7 +10,7 @@ Complete the public `ParseSource` integration coverage for BOS Type 2 real objec
 - [x] Encoded payload bytes using sequence byte order for token types 128/129 and native byte order for native-real token types 130/131; keep BOS header and record fields correctly encoded.
 - [x] Asserted Real atom kind, literal/executable metadata, exact decoded float64 bits where conversion is deterministic (including signed zero), NaN classification, child ordering, and BOS source spans.
 - [x] Kept all tests grouped in existing `parser/parser_test.go`; no new test file and no production change unless a reproducible defect is found.
-- [ ] Run focused tests and full hosted CI: gofmt, `go test ./...`, Lexer/Parser 100% coverage gates, Race, all three Fuzz targets, and Vet.
+- [x] Run focused tests and full hosted CI: gofmt, `go test ./...`, Lexer/Parser 100% coverage gates, Race, all three Fuzz targets, and Vet.
 
 ## Acceptance criteria
 All representative scale-zero IEEE-754 values decode consistently through `ParseSource` for all four BOS token variants and contexts. Existing fixed-point and IEEE-754 semantics remain unchanged. Full hosted CI passes on the final source SHA.
@@ -31,13 +31,13 @@ All representative scale-zero IEEE-754 values decode consistently through `Parse
 - [x] Covered all BOS Type 2 token variants and four ParseSource contexts; sequence/native byte-order payload encoding is explicit.
 - [x] Verified exact float64 conversion bits for non-NaN values, including signed zero; NaN is checked by classification only.
 - [x] No production-code changes and no new test files.
-- [ ] Focused and full hosted CI pending on source commit `e7e49fc7bf5e35e072b0764a6a274af963a318fb`.
+- [x] Focused and full hosted CI pending on source commit `e7e49fc7bf5e35e072b0764a6a274af963a318fb`.
 
 
 ## CI follow-up — EOF formatting correction
 - [x] CI #3773 (run `50670085886`) failed at the gofmt gate before `go test ./...`; the appended test left an extra blank line at EOF in `parser/parser_test.go`.
 - [x] Normalized the file to exactly one final newline in commit `e95dcc838f3cadb477221addca42947870e91645`.
-- [ ] Replacement hosted CI on the corrected source SHA is pending; no test/coverage result is claimed from #3773.
+- [x] Replacement hosted CI on the corrected source SHA is pending; no test/coverage result is claimed from #3773.
 
 
 ## CI failure analysis and correction
@@ -47,4 +47,12 @@ All representative scale-zero IEEE-754 values decode consistently through `Parse
 - [x] Added a separate negative ParseSource matrix proving positive infinity, negative infinity, and NaN are rejected in all four BOS formats and all four composite contexts.
 - [x] Kept tests in `parser/parser_test.go`; no production-code changes and no new test files.
 - [x] Normalized EOF to exactly one newline in commit `275971ac9c5fd82a91dcaffa099e4d4f111d7028`.
-- [ ] Re-run full CI on corrected source SHA; do not treat #3774 as passing.
+- [x] Re-run full CI on corrected source SHA; do not treat #3774 as passing.
+
+
+## Final validation — COMPLETED
+- [x] Corrected finite/non-finite expectations based on the Parser's explicit AST invariant.
+- [x] Final source SHA: `275971ac9c5fd82a91dcaffa099e4d4f111d7028`.
+- [x] CI #3776 (run `50670499594`) completed with conclusion `success` on the exact final source SHA.
+- [x] All workflow steps passed: gofmt, `go test ./...`, Lexer and Parser coverage collection, both 100% statement coverage gates, Race, Lexer Grammar Fuzz, Parser Source Fuzz, Parser Arbitrary Token Stream Fuzz, Vet, diagnostics upload, and cleanup.
+- [x] No production-code changes; all tests remain grouped in `parser/parser_test.go`; no additional test files.
