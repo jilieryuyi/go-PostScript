@@ -343,3 +343,10 @@ PLRM 第三版 §3.14.1 表 3.26 将表示码 177 映射为 49（32-bit Native R
 | 定界符、位置与恢复 | `Next`、`isDelimiterOrSpace`、`token`、`advance` | `TestLexDelimiterBoundariesInsideNames`、`TestLexTokenTextAndPositions`、`TestLexCRLFPositionAndOffsets`、`TestLexErrorsLeaveDeterministicNextState`、`TestLexerErrorRecoveryAndEOFState` |
 
 审计结论：当前复核没有发现足以支持新增源码补丁的具体 §3.2 缺陷；既有集中测试已覆盖上述主要边界，因此没有增加重复测试，也没有新增测试文件。仍未完成的规范逐项证明、真实 PS/EPS 样本语料及 ASCII/Binary 混合编码符合性继续保持未完成状态。源码审阅与 Go 语句覆盖率均不能替代完整规范符合性验证。
+
+
+## PLRM Binary Object Sequence audit tracking (Increment 1377)
+
+Primary normative source: Adobe *PostScript Language Reference*, Third Edition, §3.14.2–§3.14.4 (printed pages 164–171), especially Figure 3.3 and Table 3.27. The official Adobe-hosted PDF is linked here: https://www.adobe.com/jp/print/postscript/pdfs/PLRM.pdf.
+
+The next audit will trace normal/extended headers, BOS token type number formats, 8-byte records and tag, defined object codes and reserved fields, character-data and array-reference ranges, empty composites, shared/cyclic arrays, system-name substitutions and immediately evaluated names. This tracking entry does not claim full conformance. See `docs/plans/2026-12-20-plrm-binary-object-sequence-audit-increment-1377.md`.
