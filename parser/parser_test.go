@@ -10273,22 +10273,51 @@ func TestParseSourceEndToEnd(t *testing.T) {
 		}
 	})
 
-	t.Run("unassigned binary token after valid root preserves lexical failure", func(t *testing.T) {
-		source := []byte{'1', '7', 147, '4', '2'}
-		program, err := ParseSource(source)
-		if program != nil {
-			t.Fatalf("program = %#v, want nil when a later binary token is invalid", program)
+	t.Run("reserved and unassigned binary token types after valid root preserve lexical failure", func(t *testing.T) {
+		tests := []struct {
+			name      string
+			token     byte
+			userIndex bool
+			wantError string
+		}{
+			{name: "display-user-name-literal-147", token: 147, userIndex: true, wantError: "Display PostScript encoded user-name token is unsupported"},
+			{name: "display-user-name-executable-148", token: 148, userIndex: true, wantError: "Display PostScript encoded user-name token is unsupported"},
+			{name: "unassigned-150", token: 150, wantError: "unassigned binary token type 150"},
+			{name: "unassigned-151", token: 151, wantError: "unassigned binary token type 151"},
+			{name: "unassigned-152", token: 152, wantError: "unassigned binary token type 152"},
+			{name: "unassigned-153", token: 153, wantError: "unassigned binary token type 153"},
+			{name: "unassigned-154", token: 154, wantError: "unassigned binary token type 154"},
+			{name: "unassigned-155", token: 155, wantError: "unassigned binary token type 155"},
+			{name: "unassigned-156", token: 156, wantError: "unassigned binary token type 156"},
+			{name: "unassigned-157", token: 157, wantError: "unassigned binary token type 157"},
+			{name: "unassigned-158", token: 158, wantError: "unassigned binary token type 158"},
+			{name: "unassigned-159", token: 159, wantError: "unassigned binary token type 159"},
 		}
-		lexErr, ok := err.(*lexer.LexError)
-		if !ok {
-			t.Fatalf("error = %T (%v), want *lexer.LexError", err, err)
-		}
-		wantPosition := lexer.Position{Offset: 2, Line: 1, Column: 3}
-		if lexErr.Position != wantPosition {
-			t.Errorf("lexical error position = %+v, want %+v", lexErr.Position, wantPosition)
-		}
-		if lexErr.Message != "Display PostScript encoded user-name token is unsupported" {
-			t.Errorf("lexical error message = %q, want %q", lexErr.Message, "Display PostScript encoded user-name token is unsupported")
+		for _, tc := range tests {
+			tc := tc
+			t.Run(tc.name, func(t *testing.T) {
+				source := []byte{'1', '7', ' ', tc.token}
+				if tc.userIndex {
+					source = append(source, 7)
+				}
+				source = append(source, '4', '2')
+
+				program, err := ParseSource(source)
+				if program != nil {
+					t.Fatalf("program = %#v, want nil when a reserved/unassigned binary token follows a valid root", program)
+				}
+				var lexErr *lexer.LexError
+				if !errors.As(err, &lexErr) {
+					t.Fatalf("error = %T (%v), want *lexer.LexError", err, err)
+				}
+				wantPosition := lexer.Position{Offset: 3, Line: 1, Column: 4}
+				if lexErr.Position != wantPosition {
+					t.Errorf("lexical error position = %+v, want %+v", lexErr.Position, wantPosition)
+				}
+				if lexErr.Message != tc.wantError {
+					t.Errorf("lexical error message = %q, want %q", lexErr.Message, tc.wantError)
+				}
+			})
 		}
 	})
 	t.Run("truncated binary integer after CRLF comment preserves lexical failure", func(t *testing.T) {
