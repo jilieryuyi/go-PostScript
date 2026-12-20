@@ -1929,3 +1929,13 @@
 - 增加零元素数组成功、非法表示、截断 payload、非有限 float 拒绝和无部分 Program 断言。
 - 变更仅在 parser/parser_test.go，无新测试文件、无生产代码改动。源码 SHA：a1b3be020fb69d84503526c3f50900fa623bf1ba。
 - CI #3805 / run 50676888838 已启动，等待完整验收。
+
+
+## 2026-12-21 — Increment 1516 实施记录（等待 CI 验收）
+- 在现有 `parser/parser_test.go` 增加公开 ParseSource 的 homogeneous-number-array 集成矩阵，覆盖 12 种 signed integer、fixed-point、float32 与字节序表示。
+- 每种表示覆盖顶层、数组、过程、字典值四种上下文；验证 token 原始文本、source span、AST 节点类型、数值类型和值。
+- 增加空数组，以及非法表示、截断载荷、非有限实数的失败原子性检查。
+- 未新增测试文件，未修改生产代码；测试继续集中在 Parser 模块。
+- CI #3805（run 50676888838）针对源码 SHA `a1b3be020fb69d84503526c3f50900fa623bf1ba`：Lexer/Parser 覆盖率采集与 100.0% 覆盖率门禁通过；gofmt 门禁失败，普通测试被跳过。Race/Fuzz/Vet 尚未全部结束，当前 workflow 仍在运行。
+- 下一步：等待诊断日志可读取，定位 gofmt 的具体文件与差异，修复后重新运行完整 CI；在最终源码 SHA 全项通过前不标记增量完成。
+- 计划：`docs/plans/2026-12-21-postscript-homogeneous-number-array-parsesource-increment-1516.md`。
