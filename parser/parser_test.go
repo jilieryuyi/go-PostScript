@@ -48723,7 +48723,6 @@ func TestParseSourceBOSRejectsEveryUndefinedObjectTypeAcrossContexts(t *testing.
 	}
 }
 
-
 // TestParseSourceBOSDefinedTypesPreserveExecutableAttributeSemantics checks
 // the executable bit for every defined BOS object type through ParseSource.
 func TestParseSourceBOSDefinedTypesPreserveExecutableAttributeSemantics(t *testing.T) {
