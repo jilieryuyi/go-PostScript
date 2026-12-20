@@ -2253,3 +2253,11 @@
 - [x] Homogeneous-array opaque payload CRLF, bare CR, bare LF, and boundary CRLF source-position integration.
 - [x] CI #3810 / run 50677862710 SUCCESS on exact source SHA 4ab7a35cd6fa3a0c4851bf0a8d777ad33b1c9255.
 - [x] gofmt, full tests, 100% Lexer/Parser coverage, Race, all three Fuzz targets, Vet, and diagnostics upload passed.
+
+
+### Increment 1518 — Homogeneous-array opaque payload source positions — COMPLETED
+- [x] Four ParseSource opaque-payload CR/LF source-position cases added and verified.
+- [x] No new test file or production-code changes.
+- [x] CI #3810 / run 50677862710 passed all steps on source SHA 4ab7a35cd6fa3a0c4851bf0a8d777ad33b1c9255.
+- [x] Current main HEAD c0170b93ad0bad3c10cd7147e1edc55dfa3459aa differs from tested source only by documentation commits.
+- Plan: docs/plans/2026-12-21-postscript-homogeneous-array-opaque-position-increment-1518.md.
