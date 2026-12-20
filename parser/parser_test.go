@@ -47425,3 +47425,124 @@ func TestParseSourceEveryRadixDigitAcrossCompositeContexts(t *testing.T) {
 	assertContext("procedure", "{", "}", ProcedureNode, false)
 	assertContext("dictionary", "<<", ">>", DictionaryNode, true)
 }
+
+
+func TestParseSourceBooleanAndNullLikeAtomsAcrossCompositeContexts(t *testing.T) {
+	type atomCase struct {
+		name       string
+		raw        []byte
+		text       string
+		kind       lexer.Kind
+		value      any
+		executable bool
+	}
+	values := []atomCase{
+		{name: "ascii-true", raw: []byte("true"), text: "true", kind: lexer.Boolean, value: true},
+		{name: "ascii-false", raw: []byte("false"), text: "false", kind: lexer.Boolean, value: false},
+		{name: "true-suffix-name", raw: []byte("truex"), text: "truex", kind: lexer.Name, value: "truex", executable: true},
+		{name: "false-suffix-name", raw: []byte("falsehood"), text: "falsehood", kind: lexer.Name, value: "falsehood", executable: true},
+		{name: "literal-true-name", raw: []byte("/true"), text: "/true", kind: lexer.LiteralName, value: "true"},
+		{name: "null-word-remains-name", raw: []byte("null"), text: "null", kind: lexer.Name, value: "null", executable: true},
+		{name: "binary-false", raw: []byte{141, 0}, text: string([]byte{141, 0}), kind: lexer.Boolean, value: false},
+		{name: "binary-true", raw: []byte{141, 1}, text: string([]byte{141, 1}), kind: lexer.Boolean, value: true},
+	}
+	type context struct {
+		name       string
+		open       []byte
+		close      []byte
+		root       NodeKind
+		dictionary bool
+	}
+	contexts := []context{
+		{name: "array", open: []byte{'['}, close: []byte{']'}, root: ArrayNode},
+		{name: "procedure", open: []byte{'{'}, close: []byte{'}'}, root: ProcedureNode},
+		{name: "dictionary-values", open: []byte("<<"), close: []byte(">>"), root: DictionaryNode, dictionary: true},
+	}
+
+	for _, context := range contexts {
+		context := context
+		t.Run(context.name, func(t *testing.T) {
+			source := []byte("% boolean and null-like atoms\r\n")
+			source = append(source, context.open...)
+			spans := make([][2]int, 0, len(values))
+			for i, value := range values {
+				source = append(source, ' ')
+				if context.dictionary {
+					source = append(source, []byte(fmt.Sprintf("/k%d ", i))...)
+				}
+				start := len(source)
+				source = append(source, value.raw...)
+				spans = append(spans, [2]int{start, len(source)})
+			}
+			source = append(source, ' ')
+			source = append(source, context.close...)
+
+			program, err := ParseSource(source)
+			if err != nil {
+				t.Fatalf("ParseSource() error = %v", err)
+			}
+			if program == nil || len(program.Nodes) != 1 || program.Nodes[0].Kind != context.root {
+				t.Fatalf("program = %#v, want one %v root", program, context.root)
+			}
+			root := program.Nodes[0]
+			wantChildren := len(values)
+			if context.dictionary {
+				wantChildren *= 2
+			}
+			if len(root.Children) != wantChildren {
+				t.Fatalf("root child count = %d, want %d", len(root.Children), wantChildren)
+			}
+
+			positionAt := func(offset int) lexer.Position {
+				position := lexer.Position{Offset: offset, Line: 1, Column: 1}
+				for i := 0; i < offset; i++ {
+					switch source[i] {
+					case '\r':
+						position.Line++
+						position.Column = 1
+						if i+1 < offset && source[i+1] == '\n' {
+							i++
+						}
+					case '\n':
+						position.Line++
+						position.Column = 1
+					default:
+						position.Column++
+					}
+				}
+				return position
+			}
+			for i, value := range values {
+				nodeIndex := i
+				if context.dictionary {
+					key := root.Children[i*2]
+					if key.Kind != AtomNode || key.Token.Kind != lexer.LiteralName ||
+						key.Token.Value != fmt.Sprintf("k%d", i) || key.Executable {
+						t.Errorf("dictionary key %d = %#v, want literal /k%d", i, key, i)
+					}
+					nodeIndex = i*2 + 1
+				}
+				node := root.Children[nodeIndex]
+				if node.Kind != AtomNode || node.Token.Kind != value.kind ||
+					!reflect.DeepEqual(node.Token.Value, value.value) || node.Executable != value.executable {
+					t.Errorf("atom %d (%s) = %#v, want kind=%s value=%#v executable=%t",
+						i, value.name, node, value.kind, value.value, value.executable)
+					continue
+				}
+				if node.Token.Text != value.text {
+					t.Errorf("atom %d (%s) Text = % x, want % x",
+						i, value.name, []byte(node.Token.Text), value.raw)
+				}
+				start, end := spans[i][0], spans[i][1]
+				if node.Token.Start != positionAt(start) || node.Token.End != positionAt(end) {
+					t.Errorf("atom %d (%s) span = [%+v,%+v), want [%+v,%+v)",
+						i, value.name, node.Token.Start, node.Token.End,
+						positionAt(start), positionAt(end))
+				}
+				if got := source[node.Token.Start.Offset:node.Token.End.Offset]; !bytes.Equal(got, value.raw) {
+					t.Errorf("atom %d (%s) source bytes = % x, want % x", i, value.name, got, value.raw)
+				}
+			}
+		})
+	}
+}
