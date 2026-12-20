@@ -2459,3 +2459,11 @@
 - Kept test grouping unchanged in vm/vm_test.go; no additional test file.
 - Source commit: e095a4846faa18d2265f2965dac846d322b87d4a. Awaiting CI execution for runtime validation.
 - Archived Increment 1353: docs/plans/2026-12-20-operand-peek-test-fix-increment-1353.md
+
+
+## Increment 1354 — Current-source CI queue isolation
+- Verified the repository remains on `main`; latest source-change commit is `e095a484` (OperandStack.Peek test correction).
+- Push-triggered Go CI run `50587502137` and its `test` job `156093923829` are queued; there are no steps/logs to diagnose yet.
+- No source changes were pushed in this increment, to avoid superseding the only queued current-source validation run. No test pass or failure is claimed.
+- Existing test grouping is preserved: VM in `vm/vm_test.go`, Parser in `parser/parser_test.go`.
+- Plan archive: `docs/plans/2026-12-20-ci-queue-and-peek-boundaries-increment-1354.md`.
