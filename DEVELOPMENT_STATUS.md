@@ -7223,3 +7223,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Verify focused VM tests, full tests, and race CI on current main.
 - [ ] Verify current-source formatting, fuzz, vet, and 100.0% Lexer/Parser coverage.
 - No test pass is claimed yet.
+
+
+## Increment 1327 — Latest-source CI priority
+- [x] Identified stale queued run #3482 holding the v3 workflow concurrency group while #3484 for current HEAD remained pending with zero jobs.
+- [x] Set `cancel-in-progress: true` so the latest commit can supersede stale CI runs on the same ref.
+- [ ] Verify latest CI starts and validate all test/coverage gates.
+- If no runner is assigned after stale runs are superseded, investigate runner availability/permissions and concurrency quota; do not repeatedly change group names.
+- No test pass or coverage percentage is claimed.
