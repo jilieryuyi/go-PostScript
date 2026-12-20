@@ -6888,3 +6888,6 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Local gofmt/tests/race/vet/fuzz/coverage not run; no pass is claimed.
 - [ ] CI #3455 remained queued at inspection; final commit CI validation pending.
 - Plan archive: docs/plans/2026-12-20-parser-nil-receiver-test-consolidation-increment-1298.md.
+
+- [x] Review and correct the table-driven test adapter/closure after consolidation; final test source is committed as `1a6755d`.
+- [ ] Final CI #3458 (run 50577177725) is queued; execution and result pending.
