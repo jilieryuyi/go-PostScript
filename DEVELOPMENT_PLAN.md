@@ -1336,7 +1336,8 @@
 
 ## Increment 1479 — Lexer All() parity for high-bit name / binary-introducer boundaries
 - [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-lexer-all-high-bit-binary-boundary-parity-increment-1479.md`.
-- [ ] Exercise All() for all 9,216 combinations from Increment 1478.
-- [ ] Assert nil partial-token result, *LexError classification, exact introducer error offset, and cursor at one byte after the consumed introducer.
-- [ ] Keep tests consolidated in lexer/lexer_test.go; no production change or new test file.
+- [x] Exercise All() for all 9,216 combinations from Increment 1478.
+- [x] Assert nil partial-token result, *LexError classification, exact introducer error offset, and cursor at one byte after the consumed introducer.
+- [x] Keep tests consolidated in lexer/lexer_test.go; no production change or new test file.
+- [ ] Full hosted CI validation pending.
 - [ ] Full hosted CI validation required before completion.

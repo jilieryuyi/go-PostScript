@@ -1361,3 +1361,11 @@
 - [ ] Verify Lexer.All() error/partial-result/cursor parity across the full 9,216-case matrix; assert LexError at introducer and cursor one byte after it.
 - [ ] Keep regression in lexer/lexer_test.go; no new test file or production changes expected.
 - [ ] Full hosted CI validation pending.
+
+
+### Increment 1479 implementation update — IN PROGRESS
+- [x] Added TestLexAllEveryHighBitNameByteBeforeEveryBinaryIntroducer in lexer/lexer_test.go.
+- [x] Covered 96 high-bit name bytes × 32 reserved introducers × three name forms (9,216 cases).
+- [x] Asserted All() returns nil partial tokens, *LexError at exact introducer position, and cursor one byte after the consumed introducer.
+- [x] Tests remain consolidated; no production changes or new test files.
+- [ ] Full hosted CI validation pending.
