@@ -1956,7 +1956,7 @@ func TestLexBinaryObjectSequenceCrossTypeSharedPayload(t *testing.T) {
 			payload = append(payload, bosObject(5, 3, 16, encoding.little)...)
 			payload = append(payload, 'f', 'o', 'o')
 
-			source := bosNormal(encoding.tokenType, 2, payload, encoding.little)
+			source := bosNormal(encoding.tokenType, 1, payload, encoding.little)
 			tokens, err := New(source).All()
 			if err != nil {
 				t.Fatalf("decode cross-type shared payload: %v", err)
@@ -6559,7 +6559,7 @@ func TestLexBOSObjectRecordAndStringDataBoundaries(t *testing.T) {
 
 			t.Run("string-overlaps-partial-record-region", func(t *testing.T) {
 				record := bosObject(5, 1, 4, encoding.little)
-				decodeError(t, record, 16, "object-record region boundary is not 8-byte aligned")
+				decodeError(t, record, 16, "object-record region overlaps string or name data")
 			})
 
 			t.Run("string-offset-at-payload-end", func(t *testing.T) {
@@ -11202,11 +11202,11 @@ func TestLexBOSPartialRecordBoundaryAllNextParity(t *testing.T) {
 		{name: "little-endian-native-real", tokenType: 131, little: true},
 	} {
 		t.Run(encoding.name, func(t *testing.T) {
-			// Both non-empty references overlap in character data, but their
-			// earliest offset (17) splits the second 8-byte object record.
-			payload := bosObject(5, 2, 17, encoding.little)
-			payload = append(payload, bosObject(3, 1, 18, encoding.little)...)
-			payload = append(payload, 'x', 'y', 'z')
+			// No string data is referenced, so the entire payload is the
+			// object-record area. One trailing byte must not be accepted as a
+			// partial second record.
+			payload := bosObject(1, 0, 0, encoding.little)
+			payload = append(payload, 0)
 
 			for _, extended := range []bool{false, true} {
 				headerName := "normal-header"
@@ -11215,7 +11215,7 @@ func TestLexBOSPartialRecordBoundaryAllNextParity(t *testing.T) {
 				if extended {
 					headerName = "extended-header"
 					headerSize = 8
-					source = []byte{encoding.tokenType, 0, 0, 2, 0, 0, 0, 0}
+					source = []byte{encoding.tokenType, 0, 0, 1, 0, 0, 0, 0}
 					if encoding.little {
 						binary.LittleEndian.PutUint32(source[4:8], uint32(headerSize+len(payload)))
 					} else {
@@ -13063,7 +13063,7 @@ func TestLexBOSNameRangeRejectsUnalignedPayloadEnd(t *testing.T) {
 	payload = append(payload, bosObject(3, 8, 17, false)...)
 	payload = append(payload, []byte("abcdefgh")...)
 	_, err := New(bosNormal(128, 2, payload, false)).Next()
-	if err == nil || !strings.Contains(err.Error(), "object-record region boundary is not 8-byte aligned") {
-		t.Fatalf("Next() error = %v, want unaligned object-record boundary diagnostic", err)
+	if err == nil || !strings.Contains(err.Error(), "name offset is outside sequence bounds") {
+		t.Fatalf("Next() error = %v, want out-of-range unaligned name diagnostic", err)
 	}
 }
