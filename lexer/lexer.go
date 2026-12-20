@@ -430,10 +430,10 @@ func (l *Lexer) decodeASCII85Token(start Position, src []byte) (Token, error) {
 	// ordinary five-character/four-byte ASCII85 tuple. Reserve that additional
 	// capacity so long runs of "z" cannot exhaust the destination buffer.
 	zeroTuples := bytes.Count(src, []byte{'z'})
-	capacity, ok := ascii85DecodedCapacity(len(src), zeroTuples)
-	if !ok {
-		return Token{}, &LexError{Position: start, Message: "invalid ASCII85 string: decoded payload exceeds implementation capacity"}
+	if err := validateASCII85DecodedCapacity(start, len(src), zeroTuples); err != nil {
+		return Token{}, err
 	}
+	capacity, _ := ascii85DecodedCapacity(len(src), zeroTuples)
 	decoded := make([]byte, capacity)
 	n, _, err := ascii85.Decode(decoded, src, true)
 	if err != nil {
@@ -459,6 +459,13 @@ func ascii85DecodedCapacity(encodedLen, zeroTuples int) (int, bool) {
 		return 0, false
 	}
 	return ordinary + zeroTuples*4 + 8, true
+}
+
+func validateASCII85DecodedCapacity(start Position, encodedLen, zeroTuples int) error {
+	if _, ok := ascii85DecodedCapacity(encodedLen, zeroTuples); !ok {
+		return &LexError{Position: start, Message: "invalid ASCII85 string: decoded payload exceeds implementation capacity"}
+	}
+	return nil
 }
 
 // validateASCII85 enforces PostScript ASCII85 alphabet, tuple placement,
