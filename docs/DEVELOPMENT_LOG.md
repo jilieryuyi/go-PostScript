@@ -8089,3 +8089,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Latest repository HEAD `a167e40` contains documentation-only changes after the source commit and does not trigger the Go CI path filters. CI #3365 remains queued; the job has not started, so test/race/fuzz/vet/coverage outcomes are unavailable.
 - Audited existing CRLF tests: one-byte `advanceOpaque` segments cover CRLF split handling, and binary payload tests cover an opaque CR followed by LF. These remain grouped in `lexer/lexer_test.go`; Parser tests remain grouped in `parser/parser_test.go`.
 - No source edits were made in this increment to avoid cancelling the only current source-validation run. Parser 100.0% coverage remains unverified.
+
+
+## 2026-12-20 — Increment 1244: composite access permission matrix
+- Archived `docs/plans/2026-12-20-object-composite-access-matrix-increment-1244.md`.
+- Historical CI #3347 Race logs showed that the composite access implementation disagreed with the consolidated access matrix. `CanExecute` treated `ReadOnly` as executable, while `TestCompositeAccessEntryPointMatrix`, lifecycle tests, and nested empty-view tests require read-only to deny execution.
+- Updated `object/composite.go`: Array and String execution permission is now granted only for `ReadWrite` and `ExecuteOnly`; `accessCanRestrict` uses the same rule, so `ReadOnly -> ExecuteOnly` is correctly rejected as adding execute permission.
+- Updated the Array executable snapshot test fixture in `object/object_test.go` to match the consolidated matrix. The String counterpart already tested only `ReadWrite` and `ExecuteOnly`.
+- Tests remain grouped in `object/object_test.go`. A source push triggered fresh CI; results must be inspected before claiming success. No local Go tests were run in this environment.
