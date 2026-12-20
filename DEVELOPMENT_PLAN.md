@@ -6967,3 +6967,10 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Corrected the remaining EOF cursor assertion in TestParseTransitiveOverlappingBOSRootsMaterializeIndependently: three BOS roots plus EOF means final cursor 4.
 - [ ] Validate focused Parser tests and full CI on this exact source; pending CI is not a pass.
 - Plan archive: docs/plans/2026-12-20-parser-eof-cursor-assertion-followup-increment-1334.md
+
+
+## Increment 1335 — Parser resolver parity pipeline correction
+- [x] Kept Lexer tokenization resolver-free and passed the pipeline Resolver to `NewWithSystemNameResolver`, matching the public API's parser-stage resolution.
+- [ ] Run focused parity fuzz seeds and Parser suite on this commit.
+- [ ] Investigate remaining BOS invalid-payload fixtures, zero-length alias behavior, binary source positions, and VM CI failures.
+- Plan archive: docs/plans/2026-12-20-parser-resolver-parity-pipeline-increment-1335.md
