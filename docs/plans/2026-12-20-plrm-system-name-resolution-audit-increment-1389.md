@@ -21,8 +21,8 @@ Scope: Appendix F system-name index mapping, encoded name token semantics, custo
 | 1389.3 | Audit direct encoded-name and BOS system-name semantics | [x] Completed — tests cover literal/executable forms, preserved unresolved uint32 indices, high-bit indices, and all four BOS encodings. |
 | 1389.4 | Audit resolver callbacks, repeated calls, misses, and panic behavior | [x] Completed — tests cover nil function adapters, callback invocation, per-object resolution, stop-on-miss, and panic-to-LexError conversion. |
 | 1389.5 | Identify focused test gaps in resolver failure contract | [x] Completed — the nil-resolver regression only asserted that some error occurred; it did not assert `*LexError`, token position, or diagnostic. |
-| 1389.6 | Strengthen nil-resolver regression in the existing Lexer test file | [ ] Pending — assert exact error type, source position, and undefined-index diagnostic for both encoded-name forms. |
-| 1389.7 | Validate full source suite, coverage, race, fuzz, and vet through CI | [ ] Pending — recheck CI #3543; latest observation remains pending/queued for source SHA `1220ac69365a8f04fcf4ab7a7a3812375525c910`. |
+| 1389.6 | Strengthen nil-resolver regression in the existing Lexer test file | [x] Completed — both literal and executable encoded-name forms now assert `*LexError`, token-start position, and the exact undefined-index diagnostic in `lexer/lexer_test.go`. |
+| 1389.7 | Validate full source suite, coverage, race, fuzz, and vet through CI | [ ] Pending — run #3544 (ID `50598013912`) is queued for source SHA `101c52233665d446aae3cbf3fc5c9d38e5b9ec5b`; #3543 was cancelled by the newer source push. |
 
 ## Implementation constraints
 
@@ -35,6 +35,7 @@ Scope: Appendix F system-name index mapping, encoded name token semantics, custo
 
 ## CI dependency
 
-- Run #3543: https://github.com/jilieryuyi/go-PostScript/actions/runs/50597762032
-- Source SHA: `1220ac69365a8f04fcf4ab7a7a3812375525c910`
-- Latest observed status: pending; `test` job queued. No green result is claimed.
+- Superseded run #3543: https://github.com/jilieryuyi/go-PostScript/actions/runs/50597762032 — cancelled when the next source commit was pushed.
+- Current run #3544: https://github.com/jilieryuyi/go-PostScript/actions/runs/50598013912
+- Current source SHA: `101c52233665d446aae3cbf3fc5c9d38e5b9ec5b`
+- Latest observed status: queued. No green result is claimed.
