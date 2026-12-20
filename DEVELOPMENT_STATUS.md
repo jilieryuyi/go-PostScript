@@ -6154,3 +6154,6 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Local gofmt, `go test ./object`, `go test ./...`, race, fuzz, and vet have not been executed through this GitHub connection; no pass is claimed.
 - CI: Increment 1245 Go CI #3369 remained queued with no executed steps; no push run is visible for Increment 1246 test commit `2bbb6a3b6f65528f35c4a655e5cb18ede19e7565`. Validation remains pending.
 - Plan archive: `docs/plans/2026-12-20-composite-readonly-permission-matrix-increment-1246.md`.
+
+- Increment 1246 follow-up: ReadOnly Array/String interval views are now explicitly asserted to retain execute access while remaining non-writable; final test commit: `b0c7f406414f77c1e145f8fffa12d5d94e728bde`.
+- CI follow-up: no workflow run is visible for the final test commit; prior Go CI #3369 was cancelled while queued, with no steps/logs. All runtime test and coverage results remain unverified.
