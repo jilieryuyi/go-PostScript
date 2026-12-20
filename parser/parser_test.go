@@ -48645,3 +48645,81 @@ func TestParseSourceBOSRejectsZeroExtendedCount(t *testing.T) {
 		}
 	}
 }
+
+
+// TestParseSourceBOSRejectsEveryUndefinedObjectTypeAcrossContexts verifies
+// that the full reserved 7-bit BOS object-type namespace is rejected by the
+// public source API, independently of the executable attribute bit.
+func TestParseSourceBOSRejectsEveryUndefinedObjectTypeAcrossContexts(t *testing.T) {
+	formats := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-header-native-real", tokenType: 130},
+		{name: "little-header-native-real", tokenType: 131, little: true},
+	}
+	contexts := []struct {
+		name   string
+		prefix []byte
+		suffix []byte
+	}{
+		{name: "top-level"},
+		{name: "array", prefix: []byte{'['}, suffix: []byte{']'}},
+		{name: "procedure", prefix: []byte{'{'}, suffix: []byte{'}'}},
+		{name: "dictionary-value", prefix: []byte("<< /k "), suffix: []byte(" >>")},
+	}
+	undefinedTypes := make([]byte, 0, 121)
+	for code := byte(7); code <= 127; code++ {
+		if code == 9 || code == 10 {
+			continue
+		}
+		undefinedTypes = append(undefinedTypes, code)
+	}
+
+	for _, format := range formats {
+		format := format
+		t.Run(format.name, func(t *testing.T) {
+			for _, code := range undefinedTypes {
+				code := code
+				for _, executable := range []bool{false, true} {
+					executable := executable
+					for _, context := range contexts {
+						context := context
+						name := fmt.Sprintf("type-%d/executable-%t/%s", code, executable, context.name)
+						t.Run(name, func(t *testing.T) {
+							record := bosParserObject(code, 0, 0, format.little)
+							if executable {
+								record[0] |= 0x80
+							}
+							bos := bosParserSource(format.tokenType, 1, record)
+							source := append([]byte(nil), context.prefix...)
+							bosStart := len(source)
+							source = append(source, bos...)
+							source = append(source, context.suffix...)
+
+							program, err := ParseSource(source)
+							if program != nil {
+								t.Errorf("ParseSource() returned partial Program %#v", program)
+							}
+							lexErr, ok := err.(*lexer.LexError)
+							if !ok {
+								t.Fatalf("ParseSource() error = %T (%v), want *lexer.LexError", err, err)
+							}
+							wantMessage := fmt.Sprintf("object 0 has undefined type code %d", code)
+							if !strings.Contains(lexErr.Message, wantMessage) {
+								t.Errorf("LexError message = %q, want substring %q", lexErr.Message, wantMessage)
+							}
+							wantPosition := lexer.Position{Offset: bosStart, Line: 1, Column: bosStart + 1}
+							if lexErr.Position != wantPosition {
+								t.Errorf("LexError position = %+v, want BOS introducer %+v", lexErr.Position, wantPosition)
+							}
+						})
+					}
+				}
+			}
+		})
+	}
+}
