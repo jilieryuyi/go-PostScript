@@ -69,3 +69,11 @@
 - 现有 `parser/parser_test.go` 已覆盖解析成功/失败、空值、调用顺序、元数据预检及 API 路径一致性；未发现需要新增测试或修改生产代码的缺陷。
 - CI #3540 对应源码 SHA `858443f` 仍 queued，未声称测试通过。
 - 计划：`docs/plans/2026-12-20-bos-type6-immediately-evaluated-name-audit-increment-1380.md`。
+
+
+## 2026-12-20 — Increment 1381 BOS 名称长度有符号下界回归保护
+- 对照 PLRM 第三版 §3.14.2，确认 BOS name 的 Length 是有符号 16 位值：正数为内联名称长度、0 保留、-1 为系统名称索引。
+- 在现有 `lexer/lexer_test.go` 的 `TestDecodeBinaryObjectSequenceRejectsInvalidSystemNameReferences` 增加 `0x8000`（-32768）边界用例；原实现通过 `int16` 解析并正确拒绝，不需修改生产代码。
+- 未新增测试文件。源码提交 `3c271215d7bac0bf541776b97cf66fdc3c9ca315`。
+- CI #3541（run `50596740286`）对应该源码 SHA，当前 queued；未声称测试通过。
+- 计划：`docs/plans/2026-12-20-bos-signed-name-length-lower-bound-increment-1381.md`。
