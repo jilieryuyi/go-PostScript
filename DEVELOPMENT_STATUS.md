@@ -819,3 +819,9 @@
 - [x] Added nested procedure BOS CRLF regression for variants 128–131 in existing `parser/parser_test.go`.
 - [x] Asserted procedure nesting/order, decoded values, BOS spans, and inner/outer ASCII sibling spans.
 - [ ] Hosted CI validation pending for source commit `a4ad1fa3cdbe8640783f3eb37cc3a6168b77ce5a`.
+
+
+### Increment 1450 — CI correction
+- [x] CI #3645 gofmt failure traced to compact single-line conditionals in the new test.
+- [x] Fixed in source commit `351d5f4c6fecdb1c36fafea0466f3cd455207bbd`.
+- [ ] Full hosted CI validation pending.
