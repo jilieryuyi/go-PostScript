@@ -7389,3 +7389,9 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Run focused deterministic fuzz seeds and formatting.
 - [ ] Push the narrow test correction to main; inspect the new CI run and repair any additional evidence-backed failure.
 - Status: test-only assertion correction in progress; parser implementation unchanged.
+
+
+### Increment 1374 progress update
+- [x] Corrected `assertFromW` in the existing `parser/parser_test.go`: validate the intermediate Z array and then assert its W edge is the empty active-root closure.
+- [ ] Await CI for the corrected source; confirm baseline tests, Race, coverage, fuzz, and vet.
+- Status: test-only correction committed to main as `a58e0b3`; CI pending.
