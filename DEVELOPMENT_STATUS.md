@@ -1087,44 +1087,15 @@
 - [x] CI #3675 (`50645995175`) passed all gates on source SHA `318fa412c77557e9f41715ea8c95ffc77876f8a2`.
 
  
-## Increment 1464 — IN PROGRESS
-- [x] Detailed plan archived before implementation.
-- [x] Public ParseSource tests cover unterminated hex-string boundaries and CRLF-prefixed source.
-- [x] Error propagation, nil Program, diagnostic message, and exact opening-delimiter coordinates asserted.
-- [x] Existing Parser Fuzz corpus extended; tests remain in `parser/parser_test.go`.
-- [ ] Hosted CI validation pending for source commit `bd1670a26ac389713cc7785e594aaa20addc6c8c`.
-
- 
-### Increment 1464 CI correction
-- [x] Root cause of first CI formatting failure identified from hosted logs: missing function-body indentation on an existing Fuzz seed line.
-- [x] Corrected in commit `05719bbe3e99b8ab903e35a09def388e3d84e3c3`.
-- [ ] Corrected commit's full hosted CI pending.
-
-
-## Increment 1465 — IN PROGRESS
-- [x] Public ParseSource EOF cases implemented and added to the existing Fuzz corpus.
-- [x] Assertions cover lexical error parity, nil Program, and exact source coordinates.
-- [x] Test cases remain in parser/parser_test.go; no new test file or production change.
-- [ ] Hosted CI validation pending.
-- [x] Detailed development plan archived before implementation.
-- [ ] Public ParseSource EOF coverage for unterminated ASCII85 strings.
-- [ ] Exact lexical error parity, nil Program, and source-coordinate assertions.
-- [ ] Fuzz corpus update; tests remain consolidated in parser/parser_test.go.
-- [ ] Full hosted CI validation pending.
-
-
-### Increment 1465 CI correction — IN PROGRESS
-- [x] CI #3685 identified an extra blank line causing the gofmt gate to fail; test execution was skipped.
-- [x] Corrected the spacing in `parser/parser_test.go` in commit `86a944da5e1a0931994db77e9054ab5904110ddc`.
-- [ ] Replacement CI must pass formatting, tests, coverage, Race, Fuzz, Vet and cleanup before closure.
-
 
 ## Increment 1464 — COMPLETED
-- [x] Corrected the Fuzz seed formatting issue and validated the complete source state in CI #3687.
-- [x] CI #3687 passed formatting, full tests, Lexer/Parser 100.0% statement coverage gates, Race, all Fuzz targets, Vet, diagnostics upload, and cleanup.
+- [x] Public ParseSource covers unterminated hexadecimal string EOF boundaries, including CRLF-prefixed input.
+- [x] Verified nil Program, Lexer error parity, exact diagnostic, and source coordinates.
+- [x] Existing Parser Fuzz corpus extended; tests remain consolidated in parser/parser_test.go.
+- [x] Formatting correction validated by CI #3687.
 
 ## Increment 1465 — COMPLETED
-- [x] Public ParseSource EOF regression coverage for unterminated ASCII85 strings is implemented.
-- [x] Error parity, nil Program, exact source coordinates, and Fuzz seed coverage are verified.
-- [x] Tests remain consolidated in parser/parser_test.go; no new test file or production code changes.
-- [x] CI #3687 passed every configured gate on source SHA `86a944da5e1a0931994db77e9054ab5904110ddc`.
+- [x] Public ParseSource covers unterminated ASCII85 EOF boundaries: empty/non-empty payloads, preceding valid root, and CRLF prefix.
+- [x] Verified nil Program, exact lexical error parity, and opening-delimiter coordinates.
+- [x] Existing FuzzParseSourcePublicAPIParity corpus extended; no new test files or production changes.
+- [x] CI #3687 passed formatting, full tests, Lexer/Parser 100.0% coverage gates, Race, all Fuzz targets, Vet, diagnostics upload, and cleanup on source SHA `86a944da5e1a0931994db77e9054ab5904110ddc`.
