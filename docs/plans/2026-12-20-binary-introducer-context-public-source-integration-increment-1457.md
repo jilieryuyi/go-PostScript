@@ -2,7 +2,7 @@
 
 Date: 2026-12-20
 Branch: main
-Status: IN PROGRESS
+Status: COMPLETE
 
 ## Goal
 Close the remaining integration gap between the Lexer regression for reserved binary-token introducer bytes (0x80–0x9f) and the public Parser source API. Confirm that these bytes remain ordinary string/comment data and do not become binary tokens or corrupt the following source token.
@@ -15,12 +15,12 @@ Close the remaining integration gap between the Lexer regression for reserved bi
 - No production change unless the new integration test exposes a real defect.
 
 ## Acceptance
-- [ ] The regression covers every byte in [0x80, 0x9f].
-- [ ] Each case proves string payload preservation, comment skipping, and correct parsing of the following integer.
-- [ ] `gofmt` and `go test ./...` pass.
-- [ ] Hosted CI passes: Lexer/Parser statement coverage gates (100%), Race, all configured Fuzz targets, Vet, and job completion.
-- [ ] Any CI failure is diagnosed from its job log, corrected on `main`, and revalidated before closure.
-- [ ] Update root development plan, status, and log; mark this increment complete only after green hosted CI.
+- [x] The regression covers every byte in [0x80, 0x9f].
+- [x] Each case proves string payload preservation, comment skipping, and correct parsing of the following integer.
+- [x] `gofmt` and `go test ./...` pass.
+- [x] Hosted CI #3662 (`50642069331`) passes: Lexer/Parser statement coverage gates (100%), Race, all configured Fuzz targets, Vet, and job completion.
+- [x] No CI failure required repair in this increment.
+- [x] Root development plan, status, and log updated; increment closed after green hosted CI.
 
 ## Test organization
 Reuse `parser/parser_test.go`; no additional test files. Existing Lexer byte-context tests remain in `lexer/lexer_test.go`.
