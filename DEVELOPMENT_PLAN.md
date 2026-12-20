@@ -1793,3 +1793,12 @@
 - [x] Asserted positioned `*lexer.LexError`, non-empty diagnostic, and no partial Program.
 - [x] No new test file and no production-code changes.
 - [ ] Hosted CI pending on source SHA `b715715e4369cb6567b281c6ac7cf77da93ceff9`.
+
+
+### Increment 1513 — BOS character-data range validation — IN PROGRESS
+- [x] Audit existing ParseSource tests; malformed Name, immediately evaluated Name, and String offset/range failures are already covered across four encodings and four parser contexts.
+- [x] Remove duplicate character-data matrix; retain the existing diagnostic/position/failure-atomicity assertions in parser/parser_test.go.
+- [x] Add explicit exact-end-of-payload Name and String offset cases.
+- [ ] Verify gofmt, go test ./..., Lexer/Parser 100% coverage, Race, three Fuzz targets, and Vet on the final source SHA.
+- [ ] Hosted CI must pass on the exact final source SHA before closing the increment.
+- Plan: docs/plans/2026-12-21-postscript-bos-truncated-frame-parse-source-increment-1513.md.
