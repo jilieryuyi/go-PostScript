@@ -46817,3 +46817,88 @@ func TestParseSourceEveryHighBitNameByteInNestedComposites(t *testing.T) {
 	assertName(dictionary.Children[0], lexer.LiteralName, append([]byte{'/'}, nameBytes...), false, dictionaryKeyStart)
 	assertName(dictionary.Children[1], lexer.Name, nameBytes, true, dictionaryValueStart)
 }
+
+func TestParseSourceLiteralStringsPreserveEscapeValuesAndCompositeSpans(t *testing.T) {
+	source := "[(a\\\\\nb) {(c\\\\\rd)} << /k (e\\\\\r\\nf) >> (g\\r\\nh)]"
+	program, err := ParseSource([]byte(source))
+	if err != nil {
+		t.Fatalf("ParseSource() error = %v", err)
+	}
+	if program == nil || len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode {
+		t.Fatalf("program = %#v, want one top-level array", program)
+	}
+	root := program.Nodes[0]
+	if len(root.Children) != 4 {
+		t.Fatalf("array children = %d, want four", len(root.Children))
+	}
+	procedure := root.Children[1]
+	if procedure.Kind != ProcedureNode || len(procedure.Children) != 1 {
+		t.Fatalf("procedure = %#v, want one string operand", procedure)
+	}
+	dictionary := root.Children[2]
+	if dictionary.Kind != DictionaryNode || len(dictionary.Children) != 2 {
+		t.Fatalf("dictionary = %#v, want one key/value pair", dictionary)
+	}
+	if dictionary.Children[0].Token.Kind != lexer.LiteralName || dictionary.Children[0].Token.Value != "k" {
+		t.Fatalf("dictionary key = %#v, want literal name k", dictionary.Children[0])
+	}
+
+	type stringExpectation struct {
+		name  string
+		node  Node
+		raw   string
+		value string
+	}
+	cases := []stringExpectation{
+		{name: "array escaped LF continuation", node: root.Children[0], raw: "(a\\\\\nb)", value: "ab"},
+		{name: "procedure escaped CR continuation", node: procedure.Children[0], raw: "(c\\\\\rd)", value: "cd"},
+		{name: "dictionary escaped CRLF continuation", node: dictionary.Children[1], raw: "(e\\\\\r\\nf)", value: "ef"},
+		{name: "array ordinary CRLF normalization", node: root.Children[3], raw: "(g\\r\\nh)", value: "g\\nh"},
+	}
+	positionAt := func(offset int) lexer.Position {
+		position := lexer.Position{Offset: offset, Line: 1, Column: 1}
+		for i := 0; i < offset; i++ {
+			switch source[i] {
+			case '\\r':
+				position.Line++
+				position.Column = 1
+				if i+1 < offset && source[i+1] == '\\n' {
+					i++
+				}
+			case '\\n':
+				position.Line++
+				position.Column = 1
+			default:
+				position.Column++
+			}
+		}
+		return position
+	}
+	for _, tt := range cases {
+		t.Run(tt.name, func(t *testing.T) {
+			node := tt.node
+			if node.Kind != AtomNode || node.Token.Kind != lexer.String || node.Executable {
+				t.Fatalf("string node = %#v, want non-executable String atom", node)
+			}
+			if got, ok := node.Token.Value.(string); !ok || got != tt.value {
+				t.Errorf("decoded Value = %#v (%T), want %q", node.Token.Value, node.Token.Value, tt.value)
+			}
+			if node.Token.Text != tt.raw {
+				t.Errorf("raw Text = %q, want %q", node.Token.Text, tt.raw)
+			}
+			start := strings.Index(source, tt.raw)
+			if start < 0 {
+				t.Fatalf("raw string %q not found in source", tt.raw)
+			}
+			end := start + len(tt.raw)
+			if node.Token.Start != positionAt(start) || node.Token.End != positionAt(end) {
+				t.Errorf("token span = [%+v, %+v), want [%+v, %+v)",
+					node.Token.Start, node.Token.End, positionAt(start), positionAt(end))
+			}
+			if got := source[start:end]; got != node.Token.Text {
+				t.Errorf("source slice = %q, token Text = %q", got, node.Token.Text)
+			}
+		})
+	}
+}
+
