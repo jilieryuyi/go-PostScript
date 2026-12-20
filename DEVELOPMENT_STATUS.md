@@ -7322,3 +7322,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Validate focused Parser tests and full CI on current source; latest run #3495 remains queued with no runner.
 - [ ] Investigate remaining nested BOS clone/alias, payload validation, and binary source-position regressions before implementation changes.
 - Plan archive: docs/plans/2026-12-20-parser-preflight-contract-tests-increment-1333.md
+
+
+
+
+## Increment 1334 — Parser EOF cursor assertion follow-up
+- [x] Corrected the remaining EOF cursor assertion in TestParseTransitiveOverlappingBOSRootsMaterializeIndependently: three BOS roots plus EOF means final cursor 4.
+- [ ] Validate focused Parser tests and full CI on this exact source; pending CI is not a pass.
+- Plan archive: docs/plans/2026-12-20-parser-eof-cursor-assertion-followup-increment-1334.md
