@@ -1807,3 +1807,9 @@
 - [x] Inspected existing BOS framing helpers and lexer truncation coverage; implemented a consolidated ParseSource boundary matrix.
 - [ ] Validate focused tests and full hosted CI; pending source SHA `62e9e3f7649d55d5df030d675fd405556e0156d7`.
 - Plan: `docs/plans/2026-12-21-postscript-bos-fixed-point-truncated-record-parse-source-increment-1504.md`.
+
+
+### Increment 1504 CI follow-up — EOF formatting correction
+- [x] CI #3771 (run `50669611213`) failed gofmt because the appended test left an extra blank line at EOF; full tests were skipped.
+- [x] Removed the extra blank line and retained one final newline in source commit `fa0b91b099fa5d38d0f01a3e14bbd0950b37739b`.
+- [ ] Replacement CI pending.
