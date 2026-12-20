@@ -1598,3 +1598,11 @@
 - CI #3729 (run 50659361240) identified one extra blank line before the test function; gofmt failed and the baseline test step was skipped. The exact gofmt diff was inspected from job logs.
 - Removed the extra blank line in commit `6a764e42a26cb4f33abf8a336631807bf93321aa`.
 - CI #3730 (run 50659485831) passed gofmt, full `go test ./...`, Lexer/Parser 100% statement coverage gates, and coverage report upload. Race is running; Fuzz/Vet and final workflow conclusion remain pending.
+
+
+## 2026-12-21 — Increment 1487 completed
+- Added `TestParseDecimalIntegerOverflowInsideCompositeObjectsPreservesDiagnostics` to parser/parser_test.go. It covers positive/negative 401-digit decimal integer overflow in arrays, procedures, dictionary values, and nested composites.
+- Verified ParseSource returns nil Program and the original positioned `*lexer.LexError`, with numeric-range message and independently computed CRLF-aware source position matching Lexer.All().
+- CI #3729 (run 50659361240) found one extra blank line before the new function; fixed in source commit `6a764e42a26cb4f33abf8a336631807bf93321aa`. The initial run was cancelled after the correction push; its other executed steps do not count as a complete pass.
+- CI #3730 (run 50659485831) passed all 20 workflow steps on that exact source SHA: gofmt, full tests, both 100% statement coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
+- No production changes or new test files; Parser tests remain consolidated in parser/parser_test.go.
