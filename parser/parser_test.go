@@ -47751,7 +47751,10 @@ func TestParseSourceBOSFixedPointRealAtomsAcrossCompositeContexts(t *testing.T) 
 		{name: "procedure", prefix: []byte{'{'}, suffix: []byte{'}'}, root: ProcedureNode},
 		{name: "dictionary-value", prefix: []byte("<< /k "), suffix: []byte(" >>"), root: DictionaryNode},
 	}
-	scales := []uint16{1, 31}
+	scales := make([]uint16, 0, 31)
+	for scale := uint16(1); scale <= 31; scale++ {
+		scales = append(scales, scale)
+	}
 	mantissas := []int32{int32(-1 << 31), int32(1<<31 - 1)}
 
 	for _, format := range formats {
