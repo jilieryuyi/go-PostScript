@@ -454,3 +454,16 @@
 - [x] Fixed the gofmt indentation defect found by CI #3606 in commit `59df1a4c1e205676bd8e72627244cb5d572a1731`.
 - [ ] Replacement CI #3607 (run `50611246522`) is pending; full tests, 100% Lexer/Parser coverage, Race, Fuzz, Vet and hosted CI validation remain to be confirmed.
 - Source commit: `e84842ed240076774efe7317090a97a6d790f899`; plan: `docs/plans/2026-12-20-representative-postscript-source-integration-increment-1427.md`.
+
+
+## Increment 1428 — EPS page-description integration coverage
+- [x] Archived a dedicated plan before implementation.
+- [x] Added an EPS-style DSC page with graphics-state and vector-path operator names to the existing `TestParseRepresentativePostScriptSourcePrograms` table in `parser/parser_test.go`.
+- [x] Asserted 16 top-level nodes and selected operator names at stable positions; no production code or new test file.
+- [ ] Validate formatting, full tests, 100% Lexer/Parser coverage, Race, Fuzz and Vet in hosted CI.
+- Source commit: `65203bdcc17e68ed0a153b6afc23543b5a67859e`; plan: `docs/plans/2026-12-20-eps-page-description-integration-increment-1428.md`.
+
+## CI follow-up
+- CI #3607 (run `50611246522`, source SHA `59df1a4c1e205676bd8e72627244cb5d572a1731`) reports gofmt failure; baseline tests skipped. Lexer/Parser coverage gates passed; Race was still running and Fuzz/Vet had not completed at last inspection.
+- The exact gofmt diff is not yet available from the workflow job-log endpoint. Local clone/format validation could not run because this environment could not resolve github.com.
+- CI #3608 (run `50611468680`, source SHA `65203bdcc17e68ed0a153b6afc23543b5a67859e`) is pending; do not mark parser integration validated until it completes green.
