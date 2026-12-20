@@ -7206,3 +7206,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] New Go CI run #50588178710 detected; test job #156096003242 is queued.
 - [ ] Inspect runner steps/logs when available; execute focused/full tests and record evidence.
 - Plan archive: `docs/plans/2026-12-20-dictionary-stack-pop-increment-1359.md`.
+
+
+## Increment 1360 — DictionaryStack.Find nil-receiver contract
+- [x] Rechecked CI #50588178710 / job #156096003242: still queued with no execution steps.
+- [x] Audited existing VM tests: nil receiver Lookup is covered; nil receiver Find is not.
+- [ ] Add the missing assertion to existing `TestDictionaryStackLookupMissingAndNilReceiver` in `vm/vm_test.go`.
+- [ ] Run focused/full tests and record CI evidence.
+- Plan archive: `docs/plans/2026-12-20-dictionary-stack-find-increment-1360.md`.
