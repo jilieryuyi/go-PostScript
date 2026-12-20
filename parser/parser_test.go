@@ -47426,7 +47426,6 @@ func TestParseSourceEveryRadixDigitAcrossCompositeContexts(t *testing.T) {
 	assertContext("dictionary", "<<", ">>", DictionaryNode, true)
 }
 
-
 func TestParseSourceBooleanAndNullLikeAtomsAcrossCompositeContexts(t *testing.T) {
 	type atomCase struct {
 		name       string
