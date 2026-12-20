@@ -642,3 +642,12 @@
 - [x] Diagnosed CI #3632: source-edit replacement modified an unrelated nested cyclic-BOS test; gofmt failed and full tests were skipped.
 - [x] Restored the unrelated test and correctly scoped the new assertions in commit `501c73ecd9ee7c6290068b45b70b329941ce53e4`.
 - [ ] Replacement CI validation pending.
+
+
+
+### Increment 1441 — COMPLETE
+- [x] Nested BOS IEEE-754 real arrays now verify parsing resumes at a following ASCII integer in the same enclosing array.
+- [x] Asserted BOS end offset, sibling order, integer value 7, and exact one-byte source span for variants 128–131.
+- [x] CI #3633 passed gofmt, full tests, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
+- Final source commit: `501c73ecd9ee7c6290068b45b70b329941ce53e4`.
+- Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
