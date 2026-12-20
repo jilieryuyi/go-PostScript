@@ -1824,3 +1824,5 @@
 - 新增后续对象记录 tag 非零的拒绝测试：四种编码 × 四种上下文，验证 LexError、无部分 Program 和 BOS 起始位置。
 - 测试均集中在 `parser/parser_test.go`，无生产代码改动。源码 SHA：`0c978f1ca6cfd3f25bcfba87ace9ad7f59ec693a`。
 - 等待该 SHA 的完整 CI 结果后再标记完成。
+
+- CI #3793 的 gofmt 门禁发现新增 tag 测试前多一个空行，已在 `def385674029d110078ca11f14f23bd0f9a397bc` 修复。等待替代 CI。
