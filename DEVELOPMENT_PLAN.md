@@ -1051,3 +1051,13 @@
 - [x] Diagnosed formatting failure from hosted logs: one pre-existing Fuzz seed line was accidentally left unindented after insertion.
 - [x] Fixed the indentation in `parser/parser_test.go` without changing test behavior; correction commit `05719bbe3e99b8ab903e35a09def388e3d84e3c3`.
 - [ ] Await full CI success for the corrected source.
+
+
+## Increment 1465 — Unterminated ASCII85 strings through public ParseSource
+- [ ] Inspect current Parser EOF/error tests and confirm the public-source gap is not already covered.
+- [ ] Add table-driven unterminated ASCII85 cases (empty payload, non-empty payload, preceding valid root, and CRLF-prefixed source) to parser/parser_test.go.
+- [ ] Assert nil Program, exact *lexer.LexError, parity with Lexer output, and opening-delimiter byte/line/column.
+- [ ] Extend FuzzParseSourcePublicAPIParity; keep tests grouped in parser/parser_test.go.
+- [ ] Validate formatting, full tests, coverage gates, Race, all Fuzz targets, Vet, and hosted CI; repair failures before closure.
+- [ ] Mark complete only after the final main SHA has a successful hosted CI run.
+- Detailed plan archived before implementation: docs/plans/2026-12-20-unterminated-ascii85-public-source-integration-increment-1465.md.
