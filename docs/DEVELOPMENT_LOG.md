@@ -8064,3 +8064,6 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Corrected nested Stopped test programs to account for boolean results while performing arithmetic, and adjusted the mixed-scope execution-budget boundary based on the interpreter's per-object/operator/marker Tick behavior.
 - Tests remain consolidated in `vm/vm_test.go`.
 - CI #3358 (run ID `50559116110`) targets latest test commit `7014fe141b251635cf51a92b4b3cf2039ef85ddb` and is queued; no test pass is claimed. Nested Stopped cleanup depth discrepancy and Parser coverage remain unresolved.
+
+
+- Follow-up trace resolved the Nested Stopped observer depth report: the observer runs while the original top-level integer 42 remains pending beneath the outer Stopped marker and its integer-8 procedure continuation. The previous expected depth of 2 omitted that valid caller continuation. Updated the consolidated VM test to assert depth 3 and verify all three positions; no runtime change was needed for this symptom.
