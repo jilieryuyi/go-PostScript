@@ -37,3 +37,12 @@ Use existing `parser/parser_test.go` and existing Fuzz target. Do not create a n
 - A backslash followed by LF, CR, or CRLF is a line continuation and contributes no decoded newline.
 - CRLF occupies two source bytes but one logical line break; offsets and coordinates must follow Lexer semantics.
 - Preserve the existing source-token spelling and byte-oriented source positions.
+
+ 
+## Implementation update
+- Added adjacent table-driven public ParseSource coverage for escaped LF, escaped CR, and escaped CRLF continuations inside an array.
+- Assertions cover the continuation-free decoded value, exact raw token spelling/source slice, token start/end byte offsets and line/column coordinates, plus the following `/after 9` operands.
+- Added distinct escaped-LF and escaped-CR seeds to the existing `FuzzParserNeverPanics` corpus.
+- All tests remain grouped in `parser/parser_test.go`; no production changes and no new test files.
+- Source commit: `ef20bb6ad5b80807d832518e217f6493afd76ed9`.
+- Hosted CI validation pending.
