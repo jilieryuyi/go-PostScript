@@ -365,3 +365,10 @@
 - 本增量不改源码，避免在 1404 源码 CI 仍排队时触发新的源代码验证；下一增量 1406 将在 `lexer/lexer_test.go` 添加矩阵测试。
 - CI run 50602921882 针对 SHA `2ea47baf`，状态 pending、job 156141987828 queued，尚无执行步骤；当前不报告 CI 或本地测试通过。
 - Plan: `docs/plans/2026-12-20-postscript-whitespace-delimiter-audit-increment-1405.md`。
+
+
+## 2026-12-20 — Increment 1406 planned
+- 建立十个 PostScript ASCII 定界符终止 Literal Name 的统一表驱动回归测试计划。
+- 测试将放入现有 `lexer/lexer_test.go`，不新增测试文件；覆盖 token 类型、值、Text 和字节位置。
+- 源码修改前重新检查 CI run 50602921882 的排队状态及并发取消策略。
+- Plan: `docs/plans/2026-12-20-postscript-all-delimiter-name-boundary-tests-increment-1406.md`。
