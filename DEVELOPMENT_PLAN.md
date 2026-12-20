@@ -6306,3 +6306,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Kept the change test-only; no production code or new test file.
 - [ ] Validate focused VM test, full suite, Race, 100% Lexer/Parser coverage, Fuzz, and Vet in CI.
 - Status: specification-backed test correction committed; CI validation pending.
+
+
+## Increment 1286 — Lexer formatting and BOS coverage repair
+- [x] Archived plan before source/test changes.
+- [x] Removed the extra blank line identified by CI gofmt check in `lexer/lexer_test.go`.
+- [x] Added a staged-read CRLF boundary test and an unaligned BOS name-range boundary test in the existing Lexer test file.
+- [ ] Verify gofmt, all Lexer tests, and exactly 100.0% Lexer coverage in CI.
+- [ ] Triage remaining current-head Parser/VM failures from CI #3430 against source/spec; no blanket expectation changes.
+- Test commit: `ea8b5ba1ccced77ba5fdc95106e28f669317c78b`.
+- Status: regression tests added; CI validation pending.

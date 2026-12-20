@@ -15,9 +15,9 @@ Branch: `main`
 
 ## Tasks
 - [x] Archive this plan before edits.
-- [ ] Remove the extra blank line in existing `lexer/lexer_test.go`.
-- [ ] Add a staged-read CRLF regression that makes the normal header's final CR pair with the first payload LF; verify position accounting.
-- [ ] Add a BOS name-range regression for an unaligned offset within payload whose declared range crosses the payload end; assert the boundary diagnostic.
+- [x] Removed the extra blank line in existing `lexer/lexer_test.go` (`ea8b5ba`).
+- [x] Added a staged-read CRLF regression with the normal header's final CR pairing with the first payload LF; verifies the BOS end position.
+- [x] Added a BOS name-range regression for an unaligned in-payload offset whose declared range crosses the payload end; asserts the boundary diagnostic.
 - [ ] Keep all new tests in `lexer/lexer_test.go`; no new test file.
 - [ ] Run CI and confirm Lexer reaches 100.0% while all tests remain green.
 - [ ] Separately triage Parser/VM/BOS failures from CI #3430; do not bulk-change expectations without PLRM/API evidence.
