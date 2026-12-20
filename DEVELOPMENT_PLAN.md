@@ -5797,9 +5797,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 
 ### 2026-12-20 — Increment 1232: CI lexer/parser regression repair
-- [x] Archive `docs/plans/2026-12-20-ci-lexer-parser-regression-repair-increment-1232.md` before source modification.
-- [ ] Apply gofmt-only fixes to `lexer/lexer_test.go`.
-- [ ] Re-run full tests on current main and classify lexer/parser failures.
-- [ ] Fix real implementation/fixture defects; restore parser coverage to 100.0%.
-- [ ] Re-run race, fuzz, and vet without weakening gates.
-- Status: plan archived; implementation pending.
+- [x] Archive `docs/plans/2026-12-20-ci-lexer-parser-regression-repair-increment-1232.md` before source changes.
+- [x] Fix VM test gofmt violations (commit `61e696f7cefe4db296aedb2dcd461cc6a50da0d2`).
+- [x] Fix lexer test gofmt field alignment (commit `f88b333f4b4fca0336b78ae49097b74cc1543a18`).
+- [x] Correct UTF-8 byte-offset expectation and ASCII85 raw-token-text expectations.
+- [x] Correct mixed-newline parser test input to contain real CR/LF bytes.
+- [ ] Run current-main CI #3341; classify remaining lexer/parser failures and repair implementation/fixtures.
+- [ ] Restore exact Lexer/Parser 100.0% coverage and verify race/fuzz/vet.
+- Status: initial formatting and obvious fixture corrections committed; CI #3341 queued.
