@@ -2025,3 +2025,11 @@
 - Corrected the source BOS header's declared record count and total byte size for four records.
 - Corrected the Type 6 assertion to inspect the fourth AST child and updated the expected call-order diagnostic.
 - Validation remains pending; no test execution claimed.
+
+
+### Increment 1306 — ASCII/BOS Type 3 semantic parity
+- Added a source-level regression that parses equivalent literal and executable names through ASCII encoded-name and BOS Type 3 paths.
+- Compared AST node kind, token kind, resolved value, and executable state, with explicit expected semantics.
+- Kept coverage in parser/parser_test.go.
+- Validation: not executed locally; pending GitHub Actions.
+- Plan archive: docs/plans/2026-12-20-ascii-bos-type3-semantic-parity-increment-1306.md.
