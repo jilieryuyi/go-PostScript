@@ -8355,3 +8355,9 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Reconciled CI #3528: 100.0% Lexer and Parser statement coverage gates passed; lexer/parser fuzz suites and vet passed; ordinary/Race failures were the same W-rooted test-helper expectation error, corrected in `a58e0b3`.
 - CI #3529 for the correction remains queued with no Runner steps. Full test validation and PLRM language conformance remain unaccepted.
 - Incremental plan: `docs/plans/2026-12-20-syntax-matrix-validation-status-reconciliation-increment-1375.md`.
+
+
+## Increment 1376 — 2026-12-20: Mixed encoding context audit
+- Source/test review found no demonstrated production defect. Identified a bounded regression-test expansion: exhaustively exercise introducer bytes 128–159 as inert contents of parenthesized strings and comments.
+- No source changes made while CI #3529 remains queued under same-ref cancel-in-progress concurrency.
+- Plan: `docs/plans/2026-12-20-mixed-encoding-context-matrix-audit-increment-1376.md`.
