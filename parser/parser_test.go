@@ -47114,7 +47114,7 @@ func TestParseSourceLiteralStringEveryThreeDigitOctalEscape(t *testing.T) {
 	for value := 0; value < 8*8*8; value++ {
 		for _, context := range contexts {
 			t.Run(fmt.Sprintf("%s/octal-%03o", context.name, value), func(t *testing.T) {
-				raw := []byte(fmt.Sprintf("(\\\\%03oZ)", value))
+				raw := []byte(fmt.Sprintf("(\\%03oZ)", value))
 				want := string([]byte{byte(value), 'Z'})
 				source := make([]byte, 0, len(context.prefix)+len(raw)+len(context.suffix))
 				source = append(source, context.prefix...)
