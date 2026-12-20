@@ -813,3 +813,9 @@
 - [x] Plan archived: `docs/plans/2026-12-20-procedure-bos-crlf-sibling-spans-increment-1450.md`.
 - [ ] Add procedure-contained BOS CRLF regression for variants 128–131 in `parser/parser_test.go`.
 - [ ] Hosted CI validation pending.
+
+
+## Increment 1450 — IN PROGRESS
+- [x] Added nested procedure BOS CRLF regression for variants 128–131 in existing `parser/parser_test.go`.
+- [x] Asserted procedure nesting/order, decoded values, BOS spans, and inner/outer ASCII sibling spans.
+- [ ] Hosted CI validation pending for source commit `a4ad1fa3cdbe8640783f3eb37cc3a6168b77ce5a`.
