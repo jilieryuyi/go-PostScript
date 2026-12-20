@@ -30,3 +30,8 @@ All 512 three-digit octal values produce the same decoded bytes through ParseSou
 - CI #3747 (run `50663896829`) identified an extra blank line before the new test function; gofmt failed and the test step was skipped.
 - Removed the extra blank line in formatting-only commit `0b1d007f1a4870df8ece08d29c821fc588451200`.
 - Replacement CI #3748 (run `50663919298`) is pending for the corrected source SHA; final validation remains open.
+
+## Source fixture correction
+- A post-commit source review found the generated Go string literal contained two backslashes before the octal digits, which would test escaped-backslash behavior rather than a three-digit octal escape.
+- Corrected the fixture to emit exactly one PostScript backslash in commit `e14c5b42eb56379238f8aa435fc6564728d0e53a`.
+- CI #3749 (run `50664049978`) is queued for this corrected source SHA; #3748 refers to the prior fixture and is not accepted as final validation.
