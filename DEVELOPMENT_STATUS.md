@@ -1258,3 +1258,10 @@
 - [ ] Cover executable, literal, and immediately-evaluated names with exact byte and span assertions.
 - [ ] Keep tests consolidated in parser/parser_test.go; no new test file.
 - [ ] Full hosted CI validation required before completion.
+
+
+### Increment 1474 implementation update — IN PROGRESS
+- [x] Added TestParseSourceEveryHighBitNameByteRoundTrips covering every ordinary high-bit byte 0xA0–0xFF in all three name forms.
+- [x] Exact token bytes, classifications, execution attributes, AST order, and byte-oriented spans are asserted.
+- [x] Tests remain consolidated in parser/parser_test.go; no new test file or production changes.
+- [ ] Full hosted CI validation pending.
