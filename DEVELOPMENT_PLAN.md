@@ -442,5 +442,13 @@
 - [x] Confirmed actual token coordinates (offset 8..10, line 2, columns 5..7) from the runner output and verified the Form Feed/CR/LF position rules against `advance` and `skipSpaceAndComments`.
 - [x] Corrected the one-column-high expected start/end positions in the existing `lexer/lexer_test.go`; no production code changes and no new test file.
 - [x] Updated Increment 1425's plan with completed CI evidence: gofmt, 100% Lexer/Parser coverage, coverage gate, all fuzz targets and Vet passed; baseline and Race failed only on this assertion.
-- [ ] Verify replacement CI end-to-end, including `go test ./...`, Race, coverage, Fuzz and Vet.
+- [x] Replacement CI #3605 (run 50610800931) passed gofmt, `go test ./...`, Lexer/Parser 100% statement coverage and gate, Race, all three Fuzz targets and Vet.
 - Source commit: `615f51702bb4a876f8722ddc2bb06a9b69fafa38`; plan: `docs/plans/2026-12-20-form-feed-recovery-column-correction-increment-1426.md`.
+
+
+## Increment 1427 — Representative PostScript source integration fixtures
+- [x] Archived a dedicated incremental plan on `main`.
+- [x] Confirmed the prior source validation run #3605 completed green before making this new source change.
+- [x] Added one grouped table-driven integration test in `parser/parser_test.go` for Level 1-style page output, Level 2-style page-device dictionary setup, and Level 3-style DeviceN color-space syntax; asserts root counts and composite AST shape.
+- [ ] Update the syntax support matrix and validate gofmt, full tests, 100% Lexer/Parser coverage, Race, Fuzz, Vet and hosted CI.
+- Source commit: `e84842ed240076774efe7317090a97a6d790f899`; plan: `docs/plans/2026-12-20-representative-postscript-source-integration-increment-1427.md`.
