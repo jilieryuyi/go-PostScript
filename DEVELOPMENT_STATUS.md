@@ -6912,3 +6912,5 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Run gofmt, focused/full tests, race, vet, fuzz, and coverage; local execution is unavailable through the GitHub connector.
 - [ ] Confirm CI for final commit and repair demonstrated failures.
 - Plan archive: docs/plans/2026-12-20-correct-typed-nil-resolver-semantics-increment-1300.md.
+
+- CI follow-up: run #3460 (`50577616774`), Test Job `156063438506`, is `queued`; no test execution result is available. Run #3459 (`50577381702`) was cancelled after the correction commit, not passed.
