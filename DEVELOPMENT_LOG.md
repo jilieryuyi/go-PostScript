@@ -1475,3 +1475,10 @@
 - Verified All() returns nil partial tokens, errors.As resolves *LexError at the exact introducer position, and lexer.off is exactly one byte after the consumed introducer.
 - Inspection of scanBinary established the distinct expected positions: LexError.Position points to the introducer; the scanner cursor advances past that byte before payload validation.
 - No production changes or new test files. Full hosted CI validation pending.
+
+
+## 2026-12-21 — Increment 1479 completed; Increment 1480 planned
+- CI #3716 (run 50655650169) completed successfully on SHA `3a481e5dc8fe93efd856473553f5e90fec65a440`; all 20 workflow steps succeeded, including formatting, tests, 100% Lexer/Parser coverage, Race, three Fuzz targets, Vet, diagnostics upload, and cleanup.
+- Marked Increment 1479 complete.
+- Planned Increment 1480 to add a PLRM-based cross-product matrix for real-number exponents, leading signs, decimal-point placement, exponent case/sign, and digit forms.
+- Archived the detailed plan before implementation at docs/plans/2026-12-21-postscript-real-exponent-grammar-matrix-increment-1480.md.

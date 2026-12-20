@@ -1369,3 +1369,15 @@
 - [x] Asserted All() returns nil partial tokens, *LexError at exact introducer position, and cursor one byte after the consumed introducer.
 - [x] Tests remain consolidated; no production changes or new test files.
 - [ ] Full hosted CI validation pending.
+
+
+## Increment 1479 — COMPLETED
+- [x] Lexer.All() parity regression covers 9,216 combinations.
+- [x] Nil partial result, exact LexError position, and post-introducer cursor verified.
+- [x] CI #3716 passed all 20 workflow steps on SHA `3a481e5dc8fe93efd856473553f5e90fec65a440`.
+
+## Increment 1480 — IN PROGRESS
+- [x] PLRM-based detailed plan archived before implementation.
+- [ ] Add valid/invalid exponent syntax matrix and verify numericSyntax, parseNumber, and Lexer.Next() agreement.
+- [ ] Keep test in lexer/lexer_test.go; no new file.
+- [ ] Full hosted CI validation pending.
