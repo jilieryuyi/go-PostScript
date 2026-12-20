@@ -6280,5 +6280,13 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Extended existing `parser/parser_test.go` source-to-AST matrix to token types 128–131 and all non-zero scales 1..31.
 - [x] Removed unreachable 16-bit branches from the BOS Type 2 Parser test; no new test file.
 - [ ] Focused/full tests, race, fuzz, coverage, and vet pending CI.
-- CI must validate the latest source commit; earlier queued/cancelled runs are not passes.
+- CI #3390 (run ID `50563416929`) targets source commit `4c06520cf5a0ffc7e5248261f0ee4ccb034c9cef`; its only `test` job is queued with no steps. #3387–#3389 were cancelled. No successful validation is claimed.
 
+
+
+## CI checkpoint — 2026-12-20
+- Go CI #3387, #3388, and #3389 were cancelled after subsequent pushes; none provides validation.
+- Latest source-validation run #3390 (run ID `50563416929`) targets parser test commit `4c06520cf5a0ffc7e5248261f0ee4ccb034c9cef`.
+- Its `test` job (job ID `156018896168`) remains queued with zero steps executed.
+- Current repository HEAD is `355c6761a0f345507a1b6c589bb2ac3d1a35f273` (documentation follow-up). The source test change is included in its ancestry.
+- No Go tests, race tests, fuzz tests, coverage, or vet result is reported as passed.
