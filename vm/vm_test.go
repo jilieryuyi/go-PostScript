@@ -24857,3 +24857,107 @@ func TestExecuteRollsBackRandomStateOnFailureAndPreservesItOnSuccess(t *testing.
 		t.Fatalf("successful rand result = %#v, %v; want %d", got, err, expectedNext)
 	}
 }
+
+
+func TestExecuteRejectsExtensionCorruptionOfPermanentDictionaryBase(t *testing.T) {
+	tests := []struct {
+		name   string
+		mutate func(*ExecutionContext) error
+	}{
+		{
+			name: "pop permanent userdict",
+			mutate: func(context *ExecutionContext) error {
+				_, err := context.DictionaryStack.Pop()
+				return err
+			},
+		},
+		{
+			name: "replace permanent systemdict entry",
+			mutate: func(context *ExecutionContext) error {
+				context.DictionaryStack.values[0] = context.UserDictionary
+				return nil
+			},
+		},
+		{
+			name: "insert nil dictionary entry",
+			mutate: func(context *ExecutionContext) error {
+				context.DictionaryStack.values[1] = nil
+				return nil
+			},
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			context, err := NewExecutionContext(8, 4, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			registry := NewOperatorRegistry()
+			if err := registry.Register("increment-1251-corrupt-dictionary-base", func(active *ExecutionContext) error {
+				return test.mutate(active)
+			}); err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, registry, 8)
+			if err != nil {
+				t.Fatal(err)
+			}
+			permanent := []*object.Dictionary{context.SystemDictionary, context.UserDictionary}
+
+			err = interpreter.Execute(&object.Program{Objects: []object.Object{
+				{Kind: object.OperatorKind, Value: "increment-1251-corrupt-dictionary-base"},
+			}})
+			if err == nil || !strings.Contains(err.Error(), "operator modified") {
+				t.Fatalf("Execute error = %v, want dictionary-stack integrity error", err)
+			}
+			if context.DictionaryStack.Len() != 2 ||
+				context.DictionaryStack.values[0] != permanent[0] ||
+				context.DictionaryStack.values[1] != permanent[1] {
+				t.Fatalf("permanent dictionary base was not restored: %#v", context.DictionaryStack.values)
+			}
+			if context.executionGuard.isActive() {
+				t.Fatal("execution guard remained active after dictionary integrity failure")
+			}
+			if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+				{Kind: object.IntegerKind, Value: int64(1251)},
+			}}); err != nil {
+				t.Fatalf("interpreter reuse after dictionary integrity failure: %v", err)
+			}
+		})
+	}
+}
+
+func TestExecuteAllowsValidTemporaryDictionaryScopesInExtensionCallbacks(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry := NewOperatorRegistry()
+	if err := registry.Register("increment-1251-temporary-dictionary-scope", func(active *ExecutionContext) error {
+		dictionary, err := object.NewDictionary(1)
+		if err != nil {
+			return err
+		}
+		if err := active.DictionaryStack.Push(dictionary); err != nil {
+			return err
+		}
+		_, err = active.DictionaryStack.Pop()
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "increment-1251-temporary-dictionary-scope"},
+	}}); err != nil {
+		t.Fatalf("valid temporary dictionary scope was rejected: %v", err)
+	}
+	if context.DictionaryStack.Len() != 2 ||
+		context.DictionaryStack.values[0] != context.SystemDictionary ||
+		context.DictionaryStack.values[1] != context.UserDictionary {
+		t.Fatalf("permanent dictionary base changed: %#v", context.DictionaryStack.values)
+	}
+}
