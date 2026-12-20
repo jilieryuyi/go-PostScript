@@ -2251,3 +2251,11 @@
 - Confirmed dictionary operand count/key types are runtime construction semantics and remain unvalidated by the structural Parser; `//name` is preserved rather than fabricated as a resolved value.
 - No missing structural case was found. CI #3823 / run 50681466241 passed all gates on Parser implementation SHA `fb0a2abab9668e582a837afb1d67ada60374aed1`.
 - Increment 1526 is complete as a structural conformance audit, not VM/runtime conformance.
+
+
+## 2026-12-21 — Increment 1527 implementation update
+- Added the original 137,290-byte / 2,486-line `doretree.ps` source to `testdata/postscript/`. The file itself contains Jesse Don Hickson III's explicit public-domain dedication dated 23 February 2000; adjacent README records the source and corroborating Ghostscript documentation.
+- Added `TestParseSourcePublicDomainDoreTreeCorpus` in the existing `parser/parser_test.go`; it exercises the real source through public ParseSource and checks AST structure, object attributes, procedure construction, final token, and source slices.
+- CI #3824 on initial test commit `81795bfecc792ce8d43486461be53dd2a5d720e9` exposed one whitespace-only blank line (gofmt); removed in final source commit `ad214dc1380677ecbf1715a0ae7b178eadab6ad0`.
+- CI #3825 is pending on the corrected exact SHA; Increment 1527 remains open until it passes all gates.
+- This fixture is ASCII-only; the separate real-world mixed ASCII/binary sample requirement remains open.
