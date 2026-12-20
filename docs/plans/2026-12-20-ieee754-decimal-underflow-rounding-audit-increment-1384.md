@@ -17,7 +17,7 @@ Scope: Decimal real conversion at the binary64 subnormal/zero boundary.
 | Item | Work | Status |
 |---|---|---|
 | 1384.1 | Inventory current normal/subnormal/underflow coverage | [x] Completed — existing `TestLexDecimalRealIEEE754Boundaries` and `TestLexDecimalExponentPaddingAndRangeBoundaries` cover smallest normal, smallest subnormal, signed subnormal, and positive/negative underflow-to-zero. |
-| 1384.2 | Identify exact halfway and adjacent decimal cases | [ ] Pending — choose decimal strings whose exact values are demonstrably below, at, and above half the minimum subnormal; avoid relying on rounded decimal intuition. |
+| 1384.2 | Identify exact halfway and adjacent decimal cases | [x] Completed — high-precision decimal comparison verified exact midpoint and decimal candidates; see evidence below. |
 | 1384.3 | Add signed round-to-even regression cases to consolidated Lexer tests | [ ] Pending — only after exact decimal constants are independently verified. |
 | 1384.4 | Run targeted tests, full suite, race, coverage, fuzz, vet and CI | [ ] Pending — do not mark complete without results for the final source SHA. |
 | 1384.5 | Decide whether production conversion changes are warranted | [ ] Pending — preserve current implementation if Go's ParseFloat already meets the required behavior. |
@@ -35,3 +35,10 @@ Scope: Decimal real conversion at the binary64 subnormal/zero boundary.
 - Keep all Lexer regressions in `lexer/lexer_test.go`.
 - No speculative source changes or duplicate existing tests.
 - Distinguish binary64 rounding behavior from PLRM syntax/conformance claims.
+
+
+### Increment 1384.2 — exact midpoint candidates verified
+- The exact halfway value is (2^{-1075}) = 2.4703282292062327208828439643411068618252990130716238221279284125033775363510437593264991818081799618989828234772285886546332835517796989819938739800539093906315035659515570226392290858392449105184436e-324.
+- Decimal comparisons with high-precision arithmetic establish: `2.4703282292062327e-324` and `2.47032822920623272e-324` are below midpoint; `2.4703282292062328e-324` is above. A tighter pair, `2.4703282292062327208828439643411068e-324` and `2.4703282292062327208828439643411069e-324`, straddles it closely.
+- Expected IEEE 754 round-to-nearest-even: exact midpoint rounds to +0 (even significand); negative midpoint to -0; immediately below likewise zero; immediately above rounds to the minimum subnormal, with sign preserved.
+- These are candidate test strings; verify Go `strconv.ParseFloat` behavior in the actual package test before treating the test item as complete.
