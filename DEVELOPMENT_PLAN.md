@@ -6194,3 +6194,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Keep regression tests in `lexer/lexer_test.go`; no new test files.
 - [ ] Run focused/full CI, Race, 100% Lexer/Parser coverage, Fuzz, and Vet.
 - Status: plan archived; implementation pending.
+
+
+## Increment 1272 — Parser diagnostic position normalization
+- [x] Archive `docs/plans/2026-12-20-parser-diagnostic-position-normalization-increment-1272.md`.
+- [ ] Add the documented diagnostic-position normalization helper and apply it to preflight errors.
+- [ ] Keep tests in `parser/parser_test.go`; no new test file.
+- [ ] Run focused/full tests, Race, Parser/Lexer coverage, Fuzz, and Vet.
+- Status: planned; blocked from source edits until Increment 1271 CI #3419 completes.
