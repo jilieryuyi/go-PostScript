@@ -1386,14 +1386,14 @@
 ### Increment 1480 implementation update — IN PROGRESS
 - [x] Added TestPostScriptRealExponentGrammarMatrix in lexer/lexer_test.go.
 - [x] Covered 216 valid combinations across mantissa shape, leading sign, E/e, exponent sign, and exponent digit form.
-- [x] Covered 22 malformed exponent candidates; verified they remain ordinary Name tokens.
+- [x] Covered 23 malformed exponent candidates; verified they remain ordinary Name tokens.
 - [x] Verified numericSyntax, parseNumber, and Lexer.Next() agree for all cases.
 - [x] No production changes and no new test files.
 - [ ] Full hosted CI validation pending.
 
 
 ## Increment 1480 — COMPLETED
-- [x] 216 valid exponent spellings and 22 malformed candidates verified at Lexer helper and public API layers.
+- [x] 216 valid exponent spellings and 23 malformed candidates verified at Lexer helper and public API layers.
 - [x] CI #3717 (run 50655985973) passed all 20 steps on source SHA `98b4adfb75d63a9b796b7fc69ae5b75cfe7459a0`, including formatting, tests, 100% Lexer/Parser coverage, Race, three Fuzz targets, Vet, artifact upload, and cleanup.
 
 ## Increment 1481 — IN PROGRESS
@@ -1405,7 +1405,7 @@
 
 ### Increment 1481 implementation update — IN PROGRESS
 - [x] Added TestParseSourceRealExponentGrammarMatrix to parser/parser_test.go.
-- [x] Public ParseSource matrix covers 216 valid and 22 malformed exponent spellings in one array.
+- [x] Public ParseSource matrix covers 216 valid and 23 malformed exponent spellings in one array.
 - [x] Verified AST token kinds/values/text, execution attributes, order, and exact source positions.
 - [x] No production changes and no new test files.
 - [ ] Full hosted CI validation pending.

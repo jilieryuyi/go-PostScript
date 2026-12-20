@@ -6,13 +6,13 @@ Status: PLANNED
 Verify that the public Parser preserves the full decimal-exponent grammar matrix produced by the Lexer, including token kind, spelling, value bits, literal execution attribute, order, and source spans.
 
 ## Existing evidence and gap
-- Increment 1480 added a Lexer-level matrix for 216 valid exponent forms and 22 malformed candidates.
+- Increment 1480 added a Lexer-level matrix for 216 valid exponent forms and 23 malformed candidates.
 - Existing Parser tests cover representative exponent forms and numeric lookalikes, but do not carry the entire cross-product through public ParseSource in one nested composite.
 - This increment tests propagation and AST construction; it does not duplicate Lexer grammar assertions or change production code.
 
 ## Implementation
 - [x] Add one table-driven integration test to existing parser/parser_test.go.
-- [x] Build one array source containing all 216 valid forms and 22 malformed numeric-like names.
+- [x] Build one array source containing all 216 valid forms and 23 malformed numeric-like names.
 - [x] For each valid form, assert AtomNode, Real token, exact Text, non-executable array-literal attribute, and float64 value bits equal to the corresponding standalone Lexer token.
 - [x] For each malformed form, assert AtomNode, Name token, exact Text/Value, and executable-name attribute.
 - [x] Assert AST child count/order and exact byte offsets/line/column spans for every child.
@@ -20,7 +20,7 @@ Verify that the public Parser preserves the full decimal-exponent grammar matrix
 
 ### Implementation result
 - Added `TestParseSourceRealExponentGrammarMatrix` to parser/parser_test.go.
-- Public ParseSource receives one array containing 216 valid exponent spellings and 22 malformed numeric-like names.
+- Public ParseSource receives one array containing 216 valid exponent spellings and 23 malformed numeric-like names.
 - Verified every AST node against the standalone Lexer token, including kind, value, exact spelling, executable attribute, ordering, and byte/line/column spans.
 - No production changes or new test files.
 
