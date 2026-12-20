@@ -2422,3 +2422,9 @@
 - [ ] Add and validate the original public ParseSource integration sample.
 - [ ] Run complete hosted CI on the exact source SHA.
 - Plan: docs/plans/2026-12-21-representative-postscript-eps-source-corpus-increment-1522.md.
+
+## Increment 1522 — PLANNED
+- [x] Plan archived before implementation.
+- [ ] Add representative original EPS/DSC ParseSource smoke test and verify AST/source positions.
+- [ ] Full hosted CI pending.
+- Plan: docs/plans/2026-12-21-representative-postscript-eps-source-corpus-increment-1522.md.
