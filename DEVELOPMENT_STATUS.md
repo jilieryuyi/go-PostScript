@@ -329,3 +329,10 @@
 - **Increment 1406 源码测试已提交 main**：新增 `TestLexEveryDelimiterTerminatesLiteralName`，逐一覆盖十个 ASCII 定界符，并验证 LiteralName 类型、值、原始 Text、起止位置和 lexer 字节偏移。测试仍在 `lexer/lexer_test.go`，未新增文件。
 - CI run 50603286286 针对源码 SHA `3c690212e7ba6dd7f7025a93b768b9a963b3fc16`，最新状态 pending；旧 run 50602921882 已被新提交取消。尚未宣称测试通过。
 - Plan: `docs/plans/2026-12-20-postscript-all-delimiter-name-boundary-tests-increment-1406.md`。
+
+
+## Next: Increment 1407 — Executable and immediately-evaluated name delimiter matrix
+- 审阅现有测试后发现 Increment 1406 的 Literal Name 全定界符矩阵有对应的互补测试缺口：普通 executable Name 和 Immediately Evaluated Name 尚未用同样方式逐一覆盖十个 ASCII 定界符。
+- 已建立下一增量计划：在 `lexer/lexer_test.go` 使用一个紧凑表驱动测试，覆盖两类名称及十个定界符，验证 token kind/value/Text、起止字节位置和定界符未被吞掉。
+- 开始源码修改前先检查 Increment 1406 的 CI run 50603286286，避免在仍排队时取消有价值的验证。
+- Plan: `docs/plans/2026-12-20-postscript-executable-name-delimiter-matrix-increment-1407.md`。
