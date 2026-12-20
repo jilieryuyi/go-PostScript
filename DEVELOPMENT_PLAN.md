@@ -7301,3 +7301,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] CI #50590497335 created for latest source commit; queued.
 - [ ] CI validation pending.
 - Plan archive: `docs/plans/2026-12-20-bos-resolver-fuzz-seeds-increment-1364.md`.
+
+
+## Increment 1365 — Z-rooted BOS cycle depth boundary
+- [x] CI #50590497335 diagnostics retrieved: Parser normal and Race fail at Z-rooted retry maxDepth 4.
+- [x] Confirmed the materialized path is Z -> W -> X -> Y -> X; the closing X is still depth-checked.
+- [ ] Raise Z-rooted successful boundary to maxDepth 5 in the existing Parser fuzz regression.
+- [ ] Re-run and inspect CI.
+- Plan archive: `docs/plans/2026-12-20-bos-cycle-depth-boundary-increment-1365.md`.
