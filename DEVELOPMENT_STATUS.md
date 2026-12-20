@@ -472,3 +472,11 @@
 - [x] Fuzz target exercises public API vs explicit pipeline parity, stable errors/no partial AST, and recursive AST invariants.
 - [ ] CI #3611 (run `50611979298`) queued for the new source revision; formatting, full tests, 100% coverage, Race, Fuzz and Vet pending.
 - Kept all work in `parser/parser_test.go`; no production code changes and no new test files. Source commit: `3bcbfc0906cd3a0e8995b0ed03f28ebe95c61e25`.
+
+
+## Increment 1430 — Mixed ASCII/binary source integration
+- [x] Dedicated plan archived before implementation.
+- [x] Added two public `ParseSource` integration cases: ASCII + Binary Object Sequence + ASCII, and ASCII + binary integer token + ASCII.
+- [x] Asserted top-level object order, decoded binary values, composite AST shape and strictly increasing source byte offsets.
+- [ ] CI #3613 (run `50612265891`) is queued for source SHA `0f8ee188a7bc88ce4012c0f75a7a073d0eaa62e5`; validation pending.
+- Kept tests in `parser/parser_test.go`; no production code changes or new test files.
