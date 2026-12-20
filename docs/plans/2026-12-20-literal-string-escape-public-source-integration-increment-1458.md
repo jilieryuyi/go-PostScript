@@ -36,3 +36,5 @@ Reuse `parser/parser_test.go`; existing Lexer escape tests remain in `lexer/lexe
 
 - CI diagnostics refined the correction: the decoded octal byte expectation must be the BEL character (`\a` in the Go literal), the escaped-CRLF string ends at line 2 column 7, and the raw-CRLF string ends at line 3 column 3. Corrected in source commit `0cea002daf39e8f4f36fcf976b52a9b3df5805c3`.
 - CI #3663 was superseded; CI #3665 validates the corrected source.
+
+- CI #3664 revealed an additional pre-existing test expectation mismatch in `TestParsePreservesFormFeedCommentInsideComposite`: the trailing `3` begins at offset 15/column 16 after the closing bracket and space. Updated the expected start position in commit `00c62278fd4096054a79b6933201ef647e73f07c`.
