@@ -438,3 +438,11 @@
 - No production-code change and no new test file. Formatting and test execution remain unverified in this environment.
 - Source commit: `b32450070bfe562ed7a002b529f478bd7f26222d`.
 - Plan: `docs/plans/2026-12-20-hex-string-adjacent-token-boundaries-increment-1420.md`.
+
+
+## 2026-12-20 — Increment 1421: multiline lexical-error recovery boundaries
+- Added CRLF-prefixed malformed hexadecimal and ASCII85 input cases to the existing deterministic lexer recovery table.
+- Extended every case to check next-token start and end positions, then verify EOF at the exact source end and repeated EOF stability.
+- Kept tests grouped in `lexer/lexer_test.go`; no production changes or new test files. Formatting/test execution has not yet been verified.
+- Source commit: `10c4f86c6d200571f720e736b6daf7c41003d209`.
+- Plan: `docs/plans/2026-12-20-multiline-lexical-error-recovery-increment-1421.md`.
