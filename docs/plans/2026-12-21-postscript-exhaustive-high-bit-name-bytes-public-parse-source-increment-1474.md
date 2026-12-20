@@ -12,9 +12,9 @@ Exercise every ordinary high-bit byte from 0xA0 through 0xFF through the public 
 - Keep the test in `parser/parser_test.go`; no new file and no production change expected.
 
 ## Implementation
-- [ ] Build a name payload containing every byte from 0xA0 through 0xFF.
-- [ ] Parse that payload as executable, literal, and immediately-evaluated names in one public ParseSource input.
-- [ ] Assert exact token kind, text/value bytes, execution attributes, AST order, and byte-based source spans for all three forms.
+- [x] Built a name payload containing every byte from 0xA0 through 0xFF.
+- [x] Parsed that payload as executable, literal, and immediately-evaluated names in one public ParseSource input.
+- [x] Asserted exact token kind, text/value bytes, execution attributes, AST order, and byte-based source spans for all three forms.
 - [ ] Keep tests grouped in `parser/parser_test.go`; do not add a test file.
 
 ## Validation
@@ -30,3 +30,10 @@ Exercise every ordinary high-bit byte from 0xA0 through 0xFF through the public 
 - Do not treat binary-token introducer bytes 0x80–0x9F as ordinary name bytes.
 - Avoid speculative production changes.
 - Keep tests consolidated and CI failures must be corrected before closure.
+
+
+## Implementation update
+- Added `TestParseSourceEveryHighBitNameByteRoundTrips` in `parser/parser_test.go`.
+- Builds one name payload containing every byte from 0xA0 through 0xFF and parses it as executable, literal, and immediately-evaluated names through public ParseSource.
+- Asserts exact raw token spelling/value bytes, token kind, execution attribute, AST order, and byte-oriented source spans for each form.
+- No production change, no new test file, and no additional Fuzz seed required because Increment 1473 already seeds raw-byte inputs. Hosted CI validation pending.
