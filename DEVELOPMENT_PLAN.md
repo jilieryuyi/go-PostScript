@@ -1468,11 +1468,20 @@
 - [x] Corrected gofmt failure from CI #3734.
 - [x] CI #3735 (run `50661012574`) passed all 20 steps on source SHA `ae504a0f0fdfe13d36628a44ea6f73c83176391e`: gofmt, tests, both 100% coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, cleanup.
 
-## Increment 1490 — Literal-string escape parity and source-span conformance
-- [x] Detailed plan archived before implementation.
-- [ ] Extend existing table-driven tests to compare Next()/All() decoded values, raw Text and spans.
-- [ ] Verify CR/LF/CRLF continuation and ordinary-newline positions, following Name and EOF.
-- [ ] Keep tests in `lexer/lexer_test.go`; no new test file.
-- [ ] Run focused/full tests, 100% coverage gates, Race, all Fuzz targets and Vet.
-- [ ] Record exact source SHA and successful CI before completion.
+## Increment 1490 — Literal-string escape parity and source-span conformance — COMPLETED
+- [x] Detailed plan archived before implementation; existing decoding semantics reviewed to avoid redundant tests.
+- [x] Added eight table-driven boundary cases in existing `lexer/lexer_test.go`; compared Lexer.Next()/All() token kind, decoded value, raw Text, byte spans and line/column positions.
+- [x] Covered octal 1/2/3-digit and truncation behavior, escaped LF/CR/CRLF continuation, independent LF after continuation, ordinary CRLF normalization, following Name and EOF.
+- [x] No production changes and no new test file.
+- [x] Corrected gofmt issue caused by an unintended alignment change in existing `TestLexBinaryRejectsReservedRepresentations`; restored the original formatting.
+- [x] CI #3739 (run `50661978192`) passed all workflow steps on source SHA `6352323e8f68df42e1119e54949c7f8521f8bec6`: gofmt, full tests, both 100% coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload and cleanup.
 - Plan: `docs/plans/2026-12-21-postscript-literal-string-escape-parity-increment-1490.md`.
+
+## Increment 1491 — Literal-string ParseSource integration parity — PLANNED
+- [x] Detailed plan archived before implementation.
+- [ ] Inspect existing parser literal-string tests and identify only missing public ParseSource integration assertions.
+- [ ] Add a compact composite-context matrix to existing `parser/parser_test.go`.
+- [ ] Verify decoded values, raw Text, AST attributes/order and exact source spans across line-ending cases.
+- [ ] Keep tests consolidated; no new test file.
+- [ ] Full hosted CI validation required before completion.
+- Plan: `docs/plans/2026-12-21-postscript-literal-string-parse-source-integration-increment-1491.md`.
