@@ -324,3 +324,13 @@
 - 现有 Parser 回归用例已集中在 `parser/parser_test.go`，覆盖上述边界；本轮未发现有证据支持的生产缺陷或缺失测试，不增加重复测试、不拆分文件。
 - 最新源码验证目标仍为 `fce6dc93ff06a8261cd721bf88f18bc9795ac796`；CI run 50602168481 pending，job 156139405877 queued 且无执行步骤。未运行本地 Go 测试，不声称测试、gofmt、覆盖率、Race、Fuzz、Vet 通过。
 - Plan: `docs/plans/2026-12-20-parser-token-stream-conformance-audit-increment-1401.md`。
+
+
+## 2026-12-20 — Increment 1402: Mixed ASCII/Binary scanner coverage audit
+- 复核 Lexer 在普通扫描上下文中对 128–159 二进制 token introducer 的分派，以及 160–255 高位字节仍作为名称数据的规则。
+- 核对 executable/literal/immediately-evaluated/escaped name 与二进制 token 边界、注释/括号字符串上下文、opaque binary payload 的 CR/LF/CRLF 行列偏移。
+- 现有合成回归已覆盖上述边界，包括完整 introducer 范围、高位名称字节和负载跨段位置；测试仍集中在 `lexer/lexer_test.go`。
+- 检查仓库树，未发现已提交的 .ps/.eps 或 testdata/examples 真实样本语料。真实生产者混合编码文件回归仍是未完成项；合成测试不能替代真实样本符合性验证。
+- 本轮未发现有证据支持的 Lexer 缺陷，不做无意义源码修改、不新增测试文件。
+- CI 源码验证目标 `fce6dc93ff06a8261cd721bf88f18bc9795ac796` 的 run 50602168481 仍 pending，job 156139405877 queued 且无执行步骤。未声称测试、gofmt、覆盖率、Race、Fuzz、Vet 通过。
+- Plan: `docs/plans/2026-12-20-mixed-ascii-binary-scanner-coverage-audit-increment-1402.md`。
