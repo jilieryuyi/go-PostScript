@@ -520,3 +520,12 @@
 - No production changes or new test files. Source commit: `35773cafefbacaaaab7f10de71f2ea8ba615343e`; plan: `docs/plans/2026-12-20-public-source-bos-composite-depth-matrix-increment-1434.md`.
 
 - CI #3617 failure evidence: formatting check failed due to field alignment; parser tests/race failed only on dictionary key/value child count. Lexer/Parser coverage gates, all three Fuzz targets and Vet passed. Fixed in commits `e4674b36e1eb4d25fbaf31ad2ea8eab27642c392` and `de01aa700014a7873123c7b357c416fee475f850`.
+
+
+## Increment 1435 — Public-source BOS cyclic-reference byte-order matrix
+- [x] Verified CI #3619 (run `50613646814`, source SHA `de01aa700014a7873123c7b357c416fee475f850`) passed gofmt, full tests, 100% Lexer/Parser statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
+- [x] Archived a dedicated plan before implementation.
+- [x] Added public-source two-node Type 9 reference-cycle cases for BOS token variants 128–131, with ASCII prefix/suffix names.
+- [x] Every variant rejects cycle closure at maxDepth 3 and accepts at maxDepth 4; AST assertions verify finite cycle leaf and reference metadata.
+- [ ] Validate gofmt, full tests, 100% Lexer/Parser statement coverage, Race, all Fuzz targets and Vet in the CI run for source commit `d373b0ef2668555027b196f2bae94e06f1a91e1e`; run discovery pending.
+- No production changes or new test files. Tests remain in `parser/parser_test.go`; plan: `docs/plans/2026-12-20-public-source-bos-cyclic-reference-endianness-increment-1435.md`.
