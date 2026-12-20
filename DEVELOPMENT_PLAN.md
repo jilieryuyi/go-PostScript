@@ -1134,3 +1134,11 @@
 - [x] CI #3694 (`50649438589`) passed all steps: formatting, full tests, Lexer/Parser 100% coverage gates, Race, three Fuzz targets, Vet, diagnostics upload, and cleanup.
 - Tested source commit: `e96139340ffc91e26a5c659fc63337acfaad3608`.
 - Detailed plan: `docs/plans/2026-12-20-plrm-nested-ieee754-public-parse-source-integration-increment-1469.md`.
+
+
+## Increment 1470 — IN PROGRESS
+- [x] Audited top-level numeric-lookalike ParseSource coverage and nested valid-number coverage.
+- [x] Archived the detailed plan before implementation: `docs/plans/2026-12-20-plrm-nested-numeric-lookalike-public-parse-source-integration-increment-1470.md`.
+- [ ] Add nested malformed numeric-lookalike classification tests for arrays, procedures, and dictionary values.
+- [ ] Verify neighboring valid numeric and literal-name classifications plus exact CRLF-aware source spans.
+- [ ] Complete all hosted CI gates before marking the increment complete.
