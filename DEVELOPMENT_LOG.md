@@ -2509,3 +2509,10 @@
 - Kept the test in `vm/vm_test.go`; no extra test file and no production-code change were needed.
 - Committed as `cd7cb716b7b1adf6c74d8853e48d1ad595690c8c`.
 - CI check for this SHA returned no new workflow run. Existing run #50587802311 / job #156094845817 remains queued; tests have not been executed and are not marked passed.
+
+
+## Increment 1359 — DictionaryStack Pop reference-release regression
+- CI #50588024305 remains queued; job #156095524800 has no steps and its logs endpoint reports BlobNotFound.
+- Reviewed `DictionaryStack.Pop`: current code clears the removed backing-array entry to nil before truncating.
+- Archived a regression-test plan; next change will assert this behavior in the existing VM test file.
+- Test execution remains pending; unavailable CI logs are not interpreted as test failures.
