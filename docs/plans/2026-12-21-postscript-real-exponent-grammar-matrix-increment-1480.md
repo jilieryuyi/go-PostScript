@@ -26,11 +26,11 @@ Reference: https://www.adobe.com/jp/print/postscript/pdfs/PLRM.pdf
 - Helper and public Lexer.Next() results agree; no production changes or new test files.
 
 ## Validation
-- [ ] gofmt and go test ./...
-- [ ] Lexer and Parser statement coverage gates remain 100.0%.
-- [ ] Race Detector, all three configured Fuzz targets, and go vet ./... pass.
-- [ ] Inspect hosted CI for exact tested source SHA.
-- [ ] Mark COMPLETE only after all workflow steps pass.
+- [x] gofmt and go test ./... passed.
+- [x] Lexer and Parser statement coverage gates remained 100.0%.
+- [x] Race Detector, all three configured Fuzz targets, and go vet ./... passed.
+- [x] CI #3717 (run 50655985973) passed all workflow steps on source SHA `98b4adfb75d63a9b796b7fc69ae5b75cfe7459a0`.
+- [x] Marked COMPLETE.
 
 ## Constraints
 - Development branch: main.

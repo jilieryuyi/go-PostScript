@@ -1510,3 +1510,11 @@
 - CI #3718 (run 50656422337) reached the formatting gate and reported failure; full tests were skipped on that run. Coverage-report steps completed, but they do not substitute for a successful full workflow.
 - Corrected gofmt spacing in the expected source-position literals, moved the pre-existing TestParseDecimalExponentSourceToAST doc comment back above its function, and corrected the plan's malformed-name execution-attribute wording.
 - Latest source commit: 00b348938b32b9b93acae3be2b1e5a72a82c178f. Full hosted CI validation pending.
+
+
+## 2026-12-21 — Increment 1481 completed; Increment 1482 planned
+- CI #3720 (run 50656597099) exposed an incorrect expected matrix cardinality: the malformed exponent list contains 23 candidates, not 22. Both regular tests and Race reported the same assertion; no production defect was involved.
+- Corrected the matrix count to 239 total (216 valid + 23 malformed) and reconciled the counts in Increment 1480/1481 documentation.
+- CI #3721 (run 50656819990) passed all 20 workflow steps on source SHA `43ea77b0bd7de09ed99367834a5937a2be502c79`: gofmt, full tests, Lexer/Parser 100% coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
+- Marked Increment 1481 complete.
+- Planned Increment 1482 to carry the exponent matrix through procedure and dictionary-value contexts; detailed plan archived before implementation.

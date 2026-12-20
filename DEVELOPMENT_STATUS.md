@@ -1416,3 +1416,16 @@
 - [x] Corrected the generated test's Position struct literal formatting and restored the existing TestParseDecimalExponentSourceToAST doc comment to its own function.
 - [x] Clarified malformed numeric lookalikes remain executable Name nodes in the plan.
 - [ ] Final CI for the latest main SHA pending.
+
+
+## Increment 1481 — COMPLETED
+- [x] Public ParseSource integration matrix covers 216 valid and 23 malformed exponent spellings.
+- [x] Verified AST node kinds, token values/text, executable attributes, order, and exact byte/line/column positions.
+- [x] CI #3721 (run 50656819990) passed all 20 workflow steps on source SHA `43ea77b0bd7de09ed99367834a5937a2be502c79`: formatting, tests, both 100% coverage gates, Race, three Fuzz targets, Vet, artifact upload, and cleanup.
+- [x] Corrected the earlier cardinality assertion (actual malformed candidate count is 23, not 22); CI #3720 failure was fully diagnosed and resolved.
+
+## Increment 1482 — IN PROGRESS
+- [x] Detailed plan archived before implementation.
+- [ ] Extend exponent matrix integration to procedure bodies and dictionary values.
+- [ ] Verify AST structure, key/value ordering, attributes, values, and positions.
+- [ ] Full hosted CI validation pending.
