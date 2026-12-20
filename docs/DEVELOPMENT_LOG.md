@@ -8419,3 +8419,8 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Recorded the outstanding exhaustive 128–159 byte context matrix for parenthesized strings and comments.
 - Kept the regression in the existing `lexer/lexer_test.go`; no new test file or production change planned.
 - CI #3588 (50606408884) was cancelled before runner execution after subsequent pushes; its validation remains unresolved.
+
+## Increment 1413 implementation — 2026-12-20
+- Added one grouped Lexer regression test for all bytes 128–159 in parenthesized strings and comments, asserting the decoded string, exact source text, and comment termination behavior.
+- Committed test-only implementation to `main` as `fdda8592a19615e851a1199a5c0006522404cfe1`; no production code changed and no test file was added.
+- CI #3588 is cancelled before execution. The new test still needs a fresh hosted run and full validation.
