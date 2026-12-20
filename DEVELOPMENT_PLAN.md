@@ -991,3 +991,10 @@
 - [ ] Extend existing Parser public-source integration for escaped LF and escaped CR, alongside existing escaped CRLF.
 - [ ] Assert decoded values, raw spelling/source spans, and following operand positions; keep tests grouped in `parser/parser_test.go`.
 - [ ] Validate all hosted CI gates before closure.
+
+ 
+### Increment 1461 implementation update
+- [x] Extended existing Parser integration with escaped LF, escaped CR, and escaped CRLF continuation cases.
+- [x] Asserted decoded value, raw token spelling/source slice, exact source coordinates, and following operands.
+- [x] Added escaped LF and escaped CR to the existing Parser Fuzz corpus; no new test file or production change.
+- [ ] Hosted CI validation pending for source commit `ef20bb6ad5b80807d832518e217f6493afd76ed9`.
