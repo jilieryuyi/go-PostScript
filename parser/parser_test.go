@@ -15753,7 +15753,9 @@ func FuzzParseSourceWithSystemNameResolverParity(f *testing.F) {
 	f.Add([]byte{3, 1, 0, 0, 0, 1, 6, 1, 0, 0, 0, 2})
 	f.Add([]byte{3, 0, 0, 0, 0, 3, 6, 0, 0, 0, 0, 4})
 	// Index 10 is deliberately unresolved by the deterministic resolver.
-	f.Add([]byte{3, 1, 0, 0, 0, 10})
+	f.Add([]byte{3, 1, 0, 0, 0, 10}) // unresolved executable name
+	f.Add([]byte{3, 0, 0, 0, 0, 10}) // unresolved literal name
+	f.Add([]byte{6, 0, 0, 0, 0, 10}) // unresolved immediately evaluated name
 	f.Add([]byte{})
 	f.Add([]byte{6, 1, 0xff, 0xff, 0xff, 0xff})
 
