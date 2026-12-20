@@ -2188,3 +2188,15 @@
 - [x] CI #3806 / run 50677091938 passed all steps on source SHA 9770ef253c75f03dcfafa3b6df342f106430144f.
 - [x] Current main HEAD 93017fe090f7ea782c0e12731e9d9e927f31f42d is documentation-only commits ahead of the tested source.
 - Plan: docs/plans/2026-12-21-postscript-homogeneous-number-array-parsesource-increment-1516.md.
+
+
+## Increment 1516 — COMPLETED
+- [x] Public ParseSource homogeneous-number-array matrix added to parser/parser_test.go.
+- [x] 12 representations × four source contexts plus empty and malformed cases validated.
+- [x] CI #3806 passed all gates on exact source SHA 9770ef253c75f03dcfafa3b6df342f106430144f: gofmt, tests, 100% Lexer/Parser coverage, Race, three Fuzz targets, Vet, and diagnostics.
+- Plan: docs/plans/2026-12-21-postscript-homogeneous-number-array-parsesource-increment-1516.md.
+
+## Increment 1517 — COMPLETED
+- [x] Exact gofmt alignment failure corrected without modifying test behavior.
+- [x] Replacement CI #3806 passed all gates on the corrected source SHA.
+- Plan: docs/plans/2026-12-21-ci-gofmt-reconciliation-increment-1517.md.
