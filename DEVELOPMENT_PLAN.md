@@ -1549,3 +1549,18 @@
 - [x] CI #3756 (run `50665640894`) failed the gofmt gate due one extra blank line; tests were skipped. Fixed in commit `98a9d7e9a408a5dd62fa4e16b41cd8e1fb47b68b`.
 - [ ] Replacement CI #3757 (run `50665723399`) queued on corrected source SHA `98a9d7e9a408a5dd62fa4e16b41cd8e1fb47b68b`; all steps must pass.
 - Plan: `docs/plans/2026-12-21-postscript-boolean-parse-source-increment-1497.md`.
+
+## Increment 1498 — BOS primitive atoms through ParseSource composite contexts — IN PROGRESS
+- [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-bos-primitive-parse-source-contexts-increment-1498.md`.
+- [x] Audited existing BOS primitive Parser coverage and confirmed Increment 1497 only covered binary Boolean token 141, not BOS Type 4 records.
+- [x] Added a compact fixture for BOS Type 4 true/false, Type 0 Null, and Type 10 Mark in both big-endian and little-endian encodings.
+- [x] Added public ParseSource integration coverage for top-level BOS, nested ASCII array, procedure, and dictionary value contexts in existing `parser/parser_test.go`.
+- [x] Asserted BOS AST wrapper, primitive token kinds/values, executable attributes, child ordering, and exact BOS source byte/line spans.
+- [ ] Hosted CI #3758 (run `50666226401`) queued on source SHA `384f69734af285d3ff3fb746209fbdd61e6ae659`; all workflow steps must pass before completion.
+- Plan: `docs/plans/2026-12-21-postscript-bos-primitive-parse-source-contexts-increment-1498.md`.
+
+## Increment 1497 — Boolean and null-like atom ParseSource integration — COMPLETED
+- [x] Added 24 public ParseSource cases across array, procedure, and dictionary contexts for ASCII booleans, name lookalikes, literal names, null-like names, and binary Boolean tokens.
+- [x] Kept tests consolidated in `parser/parser_test.go`; no production changes or new test files.
+- [x] Fixed the gofmt issue identified by CI #3756; replacement CI #3757 (run `50665723399`) passed all 20 steps on SHA `98a9d7e9a408a5dd62fa4e16b41cd8e1fb47b68b`.
+- [x] Detailed plan archived: `docs/plans/2026-12-21-postscript-boolean-parse-source-increment-1497.md`.
