@@ -8785,3 +8785,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 
 - [x] Nested Stopped observer-depth discrepancy traced to the still-pending top-level continuation (integer 42); test now asserts the correct three-entry execution stack and exact continuation positions.
+
+
+## Increment 1242 — Parser preflight and snapshot remediation
+- [x] Token-stream preflight now rejects malformed atom and homogeneous numeric-array payloads before parser cursor advancement.
+- [x] Invalid source-span diagnostics retain the original token start, including negative offsets.
+- [x] Slice snapshot discovery now uses full-capacity views for byte, any, and BOS object slices, preserving zero-length slices with backing capacity and overlap.
+- [x] Corrected overlapping-byte-view test mutation to operate through full-capacity slices.
+- [x] Corrected shared-cycle AST assertions to match finite repeated-index cycle closure.
+- [ ] Resolver mutation of nested overlapping payloads and BOS CRLF boundary tests require fresh CI verification.
