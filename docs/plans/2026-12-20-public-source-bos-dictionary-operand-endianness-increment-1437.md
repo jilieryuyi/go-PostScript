@@ -10,7 +10,7 @@ Close the public-source integration gap for Binary Object Sequences used as both
 - [x] 1437.1 Verify Increment 1436 CI #3623 passed formatting, full tests, Lexer/Parser 100% statement coverage and gate, Race, all configured Fuzz targets, and Vet.
 - [x] 1437.2 Inspect the existing `TestParseSourceBOSInDictionaryKeyAndValuePositions` fixture and confirm its single-token-type coverage gap.
 - [x] 1437.3 Archive this incremental plan before changing source.
-- [ ] 1437.4 Extend the existing grouped parser test in `parser/parser_test.go` to token types 128, 129, 130 and 131; use native record byte order for token types 130/131.
+- [ ] 1437.4 Extend the existing grouped parser test in `parser/parser_test.go` to token types 128, 129, 130 and 131; use the integer record byte order associated with each token variant.
 - [ ] 1437.5 Assert both dictionary operands decode to their respective integer values, retain source offsets, and remain in key/value order.
 - [ ] 1437.6 Assert the trailing `/after` ASCII name and its source span remain correct for every variant.
 - [ ] 1437.7 Validate gofmt, `go test ./...`, Lexer/Parser 100% statement coverage, Race, all configured Fuzz targets, and Vet in hosted CI.
