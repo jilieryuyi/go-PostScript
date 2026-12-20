@@ -18,7 +18,7 @@ integer object with the same two's-complement binary representation.
 | 1372.2 | Add signed-boundary radix cases to existing lexer range table | [x] Complete |
 | 1372.3 | Add direct parseNumber boundary cases to the existing conversion table | [x] Complete |
 | 1372.4 | Keep all tests in existing `lexer/lexer_test.go` | [x] Complete |
-| 1372.5 | Run full CI: tests, formatting, coverage, Race, Fuzz and Vet | [ ] Pending — run #50594430513 superseded/cancelled; validate combined source in #50594714560 |
+| 1372.5 | Run full CI: tests, formatting, coverage, Race, Fuzz and Vet | [ ] Pending — #50594430513 cancelled before checkout; combined source validation in #50594714560 queued |
 
 ## Expected cases
 
