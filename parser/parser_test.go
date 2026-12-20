@@ -32539,7 +32539,6 @@ func TestParseSourceNestedCompositesContainCyclicBOSRoots(t *testing.T) {
 	}
 }
 
-
 // TestParseSourceNestedBOSIEEE754RealsAcrossByteOrders verifies that finite
 // BOS real arrays retain their values and source location inside nested
 // procedure, dictionary, and array composites.
