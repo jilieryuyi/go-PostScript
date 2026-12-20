@@ -694,3 +694,13 @@
 - CI #3627 (run `50615717416`) completed successfully: gofmt, `go test ./...`, Lexer and Parser each at 100.0% statement coverage with coverage gate, Race, Fuzz lexer grammar, Fuzz parser source grammar, Fuzz parser arbitrary token streams, and Vet.
 - Finite IEEE-754 patterns (including signed zero, subnormals and finite extrema) and non-finite rejection (positive/negative infinity and NaN) now pass through public `ParseSource(source)` for BOS variants 128–131.
 - Increment 1438 closed. No production changes and no new test files; tests remain grouped in `parser/parser_test.go`.
+
+
+
+## 2026-12-20 — Increment 1439: nested public-source BOS IEEE-754 integration
+- Archived `docs/plans/2026-12-20-public-source-nested-bos-ieee754-increment-1439.md` before source changes.
+- Added a table-driven public API integration test for BOS token variants 128–131 nested inside a procedure → dictionary → array → BOS real array.
+- Verified exact binary32-derived float64 bits for positive one, negative zero, and the smallest positive subnormal; retained sign-bit checks.
+- Verified BOS source start offset, line 3, column 1.
+- Source test commit: `0e9d1a781dcddaf9c215aa5fe662aa6f236c6bfe`; hosted CI pending.
+- No production changes or new test files; parser tests remain consolidated in `parser/parser_test.go`.
