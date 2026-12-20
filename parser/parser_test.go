@@ -45773,7 +45773,6 @@ func TestParseSourceNestedNumericLookalikesRemainExecutableNames(t *testing.T) {
 	assertAtom(dictionary, 5, lexer.Integer, "9", int64(9), false)
 }
 
-
 func TestParseSourceNestedHashSuffixedNamesRemainOrdinaryNameData(t *testing.T) {
 	source := "% hash-suffixed name integration\r\n[ # #0 #GG a# a#0 a#GG ]\r\n{ /# /a#0 /a#GG }\r\n<< /key# value#0 /key#GG #GG >>"
 	program, err := ParseSource([]byte(source))
