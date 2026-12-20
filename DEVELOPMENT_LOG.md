@@ -974,3 +974,9 @@
 ## 2026-12-20 — Increment 1453 validation closure
 - CI #3652 (`50639603669`) passed on source SHA `6e93bd12f76b97c6d1195b7a54175b2a8dd8ed28`: gofmt, full tests, Lexer/Parser 100.0% statement coverage and gates, Race, all three Fuzz targets, Vet, diagnostics upload, and job completion.
 - Closed Increment 1453. Numeric forms are integrated in one nested public-source test and the existing Parser parity Fuzz corpus; tests remain consolidated in `parser/parser_test.go`.
+
+## 2026-12-20 — Increment 1454: nested ASCII85 public-source integration
+- Audited Lexer ASCII85 tests and Parser integration inventory; decoding/partial tuple coverage existed in Lexer, but Parser had no dedicated ASCII85 ParseSource regression.
+- Added nested public-source coverage for ASCII85 text, zero shorthand, partial tuples and dictionary values, checking decoded bytes and exact source spans. Added malformed ASCII85 propagation/no-partial-AST coverage.
+- Added valid and invalid source seeds to existing Parser public API parity Fuzz target. No production code or new test file.
+- Source commit: `88af509f516e72078bfd30b93ff9e6e1c3f39322`; hosted CI pending.
