@@ -1070,3 +1070,8 @@
 - Confirmed gofmt, full `go test ./...`, Lexer and Parser 100.0% statement coverage reports/enforcement, Race, Lexer grammar Fuzz, Parser source grammar Fuzz, Parser arbitrary-token-stream Fuzz, `go vet ./...`, both diagnostics uploads, and final job cleanup all succeeded.
 - Closed Increment 1458 and marked its detailed plan COMPLETE. All Parser tests remain consolidated in `parser/parser_test.go`; no production source or additional test file was required.
 - CI: https://github.com/jilieryuyi/go-PostScript/actions/runs/50642996625
+
+## 2026-12-20 — Increment 1459 plan archived
+- Closed Increment 1458 after CI #3666 passed all configured gates on source SHA `00c62278fd4096054a79b6933201ef647e73f07c`.
+- Archived the Increment 1459 plan before implementation: `docs/plans/2026-12-20-escaped-delimiter-nested-literal-public-source-integration-increment-1459.md`.
+- Next focus: verify escaped parentheses/backslashes and nested unescaped parentheses through public `ParseSource`, retaining exact decoded values and source spans. First inspect existing consolidated Lexer/Parser tests to avoid duplication.
