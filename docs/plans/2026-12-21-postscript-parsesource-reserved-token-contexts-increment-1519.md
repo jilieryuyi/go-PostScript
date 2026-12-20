@@ -34,3 +34,12 @@ PLANNED — plan archived before implementation.
 - Source commit: 3d572e009aade33716bee9ec87ab0cf061a810ed.
 - [ ] Focused Parser tests and full hosted CI on exact final source SHA must pass.
 - Status: IMPLEMENTED — ACCEPTANCE PENDING CI.
+
+
+### CI #3811 progress
+- [x] CI #3811 / run 50678259447 checks out exact source SHA 3d572e009aade33716bee9ec87ab0cf061a810ed.
+- [x] gofmt passed.
+- [x] Full `go test ./...` passed.
+- [x] Lexer and Parser coverage gates passed at 100.0% each.
+- [ ] Race, three Fuzz targets, Vet, and diagnostics are pending.
+- Status remains IMPLEMENTED — ACCEPTANCE PENDING.
