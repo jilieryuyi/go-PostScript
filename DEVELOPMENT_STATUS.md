@@ -6185,3 +6185,13 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Local gofmt, focused VM tests, `go test ./...`, race, fuzz, and vet have not been executed; no pass is claimed.
 - CI: no workflow run and no combined status checks are visible for test commit `b5667a4a9a8a2dff3b29a7078189351c4f1529c3`. Validation pending.
 - Plan archive: `docs/plans/2026-12-20-vm-execution-guard-ownership-increment-1249.md`.
+
+
+## Increment 1250 — VM random-state integrity and failed-execution rollback
+- [x] Execute snapshots PRNG state and restores it after errors/panics; successful random operator effects remain persistent.
+- [x] Non-random extension callbacks cannot mutate PRNG state silently; mutation is rejected and the prior state restored.
+- [x] Added regression coverage for callback tampering, failure after `rand`, deterministic state rollback, and successful state persistence.
+- [x] Tests remain consolidated in `vm/vm_test.go`; no new test file.
+- [ ] Local gofmt, focused VM tests, `go test ./...`, race, fuzz, and vet have not been executed; no pass is claimed.
+- CI: no workflow run and no combined status checks are visible for test commit `3a306af91c5195cca84ee2aed0e96ddb450e9c6a`. Validation pending.
+- Plan archive: `docs/plans/2026-12-20-vm-random-state-integrity-increment-1250.md`.
