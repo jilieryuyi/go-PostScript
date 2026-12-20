@@ -1863,3 +1863,11 @@
 - 覆盖四种 BOS 编码和四种源码上下文，验证 LexError、精确引入位置、无部分 Program。
 - 无新增测试文件、无生产代码改动。源码 SHA：`b715715e4369cb6567b281c6ac7cf77da93ceff9`。
 - 等待完整 CI 后再标记 Increment 1513 完成。
+
+
+## 2026-12-21 — Increment 1513 audit correction and boundary completion
+- 复核发现 malformed Name/String 字符数据范围矩阵并非缺失：已有 `TestParseSourceBOSRejectsMalformedCharacterDataRangesAcrossContexts` 覆盖 Name、立即求值 Name、String 的越界、跨 payload 边界和对象记录区重叠；覆盖四种编码、四种上下文，并检查错误诊断、BOS 起始位置和失败原子性。
+- 删除重复的 `TestParseSourceBOSRejectsInvalidCharacterDataRangesAcrossContexts`，保留断言更精确的现有测试函数；测试仍集中于 `parser/parser_test.go`，未增加测试文件或修改生产代码。
+- 另增加 Name 与 String 的精确 payload-end 偏移用例，避免边界覆盖只依赖 uint32 极值或跨界长度。
+- CI #3797 在 gofmt、全量测试、Lexer/Parser 100% 覆盖、Race、Lexer Fuzz 和 Parser Source Fuzz 均通过后，于 Parser token-stream Fuzz 阶段被后续 push 取消；CI #3800 在格式检查报告失败，不能作为验收。
+- CI #3801 对应精确边界测试提交 SHA `0f3fa73277094a08cba184f4664f7185ef943837`，最终验收待其完整结果。Increment 1513 保持 IN PROGRESS。
