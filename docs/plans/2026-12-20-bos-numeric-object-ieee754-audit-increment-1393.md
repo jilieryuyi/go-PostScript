@@ -19,11 +19,11 @@ Scope: audit signed integer, fixed-point, IEEE-754 real, byte-order, and Native 
 - [x] 1393.4 Add missing BOS record-level signed integer extrema (0, 1, MaxInt32, MinInt32, -1) and fixed-point extrema at scales 1/31 across token types 128–131 in existing `lexer/lexer_test.go`.
 - [x] 1393.5 Verify stream metadata endian selection and Native Endian real payload selection remain separate in implementation; the new signed integer/fixed-point cases exercise all four token types.
 - [ ] 1393.6 Run targeted tests, full `go test ./...`, race, fuzz, vet, gofmt, and enforce Lexer/Parser 100% statement coverage.
-- [ ] 1393.7 Reconcile CI #3564 (run `50600884656`) and record actual runner/job outcome; queued is not a pass.
+- [x] 1393.7 Reconcile CI #3564: run `50600884656` was cancelled; replacement run `50601335093` is pending and its test job remains queued (not a pass).
 - [ ] 1393.8 Update this plan's completion marks and development status/log after evidence-backed validation.
 
 ## Validation constraints
-- Current CI #3564 has a queued test job with no steps; runtime validation is not confirmed.
+- CI #3564 (run 50600884656) was cancelled by a later source push. The new source commit 8b6fbc4d65bbb381686eff0340ff83de00477838 has replacement run 50601335093; its test job is queued with no steps. Runtime validation is not confirmed.
 - Do not claim test, race, fuzz, vet, formatting, or coverage success without an executed result.
 - Keep all related Lexer tests in `lexer/lexer_test.go`; do not create a new test file for this audit.
 - Continue review and planning despite CI queue delays; avoid needless source pushes that cancel the pending run.
