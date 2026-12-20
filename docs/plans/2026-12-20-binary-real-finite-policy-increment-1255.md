@@ -18,11 +18,15 @@ Audit IEEE-754 binary32 and fixed-point conversions across standalone binary tok
 - [x] Archive plan before implementation.
 - [x] Audit standalone Real, BOS Type 2, and homogeneous-number-array decoding paths.
 - [x] Reconcile byte-order/native-real handling and fixed-point scale-zero semantics.
-- [ ] Add parser-level source-to-AST regression for all homogeneous IEEE/native real representation codes (48, 49, 176, 177), rejecting NaN and both infinities.
-- [ ] Keep test in existing `parser/parser_test.go`; do not create a new test file.
+- [x] Add parser-level source-to-AST regression for homogeneous IEEE/native real representation codes (48, 49, 176, 177), rejecting NaN and both infinities.
+- [x] Keep the regression in existing `parser/parser_test.go`; no new test file created.
 - [ ] Run focused/full tests, coverage, fuzz, race, and vet when an execution environment is available.
-- [ ] Inspect CI for the code and documentation commits; record actual results.
+- [x] Inspect CI for code and documentation commits; no workflow runs were returned for the current commits.
 
 ## Validation constraints
 - Local Go execution availability is not established in this workflow; never report unexecuted tests as passing.
 - Previous Go CI run #3385 was queued at the last check and is not a pass.
+
+## Implementation
+- Added `TestParseHomogeneousIEEE754NonFiniteSourceToAST`, covering 4 representations × 3 exceptional patterns (positive infinity, negative infinity, quiet NaN). It lexes actual binary source bytes, then asserts Parser returns the expected `*SyntaxError` at the array token position.
+- No runtime behavior changed; the regression protects the existing finite-real policy at the Lexer/Parser boundary.
