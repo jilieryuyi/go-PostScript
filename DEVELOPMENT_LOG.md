@@ -2105,3 +2105,6 @@
 
 
 - CI #3816 已完成：gofmt 是唯一失败项，Race、三项 Fuzz、Vet 和诊断上传均通过。确认无测试断言失败、无数据竞争警告。将 `malformedCase.message` 字段对齐修正为 gofmt 格式，提交：`d1a86a4aaabeec4dc0d97b6bced9ff84f6db8b47`。
+
+
+- CI #3817 的 gofmt 仍是唯一失败项；本地复现确认 `malformedCase` 的 `name` 与 `raw` 字段各需增加一个对齐空格。Race、三项 Fuzz、Vet 和诊断上传均通过。已在 `0533c69383ff72ebd4f0a3dbca29e6904ba62789` 修正完整结构体字段对齐。
