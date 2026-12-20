@@ -373,3 +373,10 @@
 - [x] Added a regression row to the existing Lexer line-ending position table; no new test file and no production-code change.
 - Expected decoded string is `a\nb`; token end is offset 7 / line 3 / column 3; following integer begins at offset 8 / line 3 / column 4.
 - [ ] Runtime and hosted validation pending; no test pass is claimed.
+
+
+## Increment 1419 — Hex-string source spelling and span preservation
+- [x] Incremental plan archived on `main`.
+- [x] Extended the existing Lexer hexadecimal whitespace test table to verify original raw spelling, exact token span, and EOF position as well as decoded bytes; no new test file and no production-code change.
+- [ ] Formatting and runtime validation remain pending. No tests are claimed to have passed.
+- New source commit: `d9dadff9e10709c3b45f0b3210401fc3af74062f`; hosted CI status must be checked separately.
