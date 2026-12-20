@@ -1900,3 +1900,13 @@
 - Validation: local gofmt/tests/race/vet/fuzz/coverage not executed; no pass is claimed.
 - CI: run #3449 remains queued; completion pending.
 - Plan archive: `docs/plans/2026-12-20-parser-recursive-ast-isolation-increment-1293.md`.
+
+
+### 2026-12-20 — Increment 1294: detect offset-overlapping AST child slices
+- [x] Re-check CI #3450: run 50576460608 remains pending and its single test job remains queued; no result is available.
+- [x] Review increment 1293's recursive AST isolation helper and identify a gap: comparing only equal child indices can miss slices sharing backing storage with different starting offsets.
+- [x] Strengthen the existing recursive check to compare every left child slot against every right child slot, detecting any overlapping node storage regardless of offset.
+- [x] Keep the regression in `parser/parser_test.go`; no new test file and no production-code change.
+- Validation: gofmt, focused/full tests, race, vet, fuzz, and coverage not run locally; no pass is claimed.
+- CI: resulting run confirmation pending; repair any demonstrated failures.
+- Plan archive: `docs/plans/2026-12-20-parser-offset-overlap-isolation-increment-1294.md`.
