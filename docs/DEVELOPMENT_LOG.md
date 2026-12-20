@@ -8367,3 +8367,20 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Removed stale current-tense claims from `docs/SYNTAX_SUPPORT.md`, preserving them as historical baseline context and pointing to dated CI evidence.
 - No source changes and no test claims in this documentation-only increment.
 - Plan: `docs/plans/2026-12-20-syntax-matrix-stale-status-correction-increment-1377.md`.
+
+
+## Increment 1409 — 2026-12-20: Parser PostScript hash-name semantics
+- Audited Parser name fixtures after the Lexer semantic correction: # is ordinary PostScript name data, not PDF hexadecimal escaping.
+- Updated existing Parser tests for raw hash-byte preservation, nested structures, source spans, and fuzz round-tripping; no production Parser changes.
+- Updated Lexer test formatting in the existing module test file.
+- CI #3584/#3585 remained queued and were cancelled/superseded before runner execution; no green result claimed.
+- Plan: docs/plans/2026-12-20-postscript-parser-hash-name-semantics-audit-increment-1409.md.
+
+
+## Increment 1410 — 2026-12-20: BOS top-level count fixture correction
+- Static source audit found TestParseBinaryObjectSequencePreservesNameExecutionAttributes declared TopLevelCount: 8 while providing six BOS records and expecting six AST children.
+- Parser preflight rejects a root count larger than the object-record slice. Corrected the fixture count to six; no production code changes.
+- Test remains in parser/parser_test.go; no additional test file created.
+- Commit: 3f9f04d4696e1c2ea2d2a4f801133fd975627cdb.
+- CI #3586 (50605572755) is queued; execution and validation stages remain pending.
+- Plan: docs/plans/2026-12-20-bos-top-level-count-fixture-audit-increment-1410.md.
