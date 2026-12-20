@@ -2349,3 +2349,11 @@
 - Updated nested BOS snapshot test AST assertions to reflect valid integer roots introduced in increment 1336, and corrected the peer wrapper diagnostic slot.
 - No new test file; validation awaits current-source CI.
 - Plan archive: docs/plans/2026-12-20-parser-bos-valid-root-and-resolver-parity-increment-1338.md.
+
+
+### 2026-12-20 — Increment 1339: binary cycle fuzz graph and mixed-byte aliases
+- Corrected a malformed binary object graph in FuzzBinaryObjectNodeSharedNodeDualCycleRetryParity: the contiguous X reference range now contains Y, Z, and scalar; W moved to a separate final object with corresponding references/indexes.
+- Corrected mixed byte alias assertions to test the two distinct overlap offsets independently.
+- Verified resolver parity fuzz uses parser-stage Resolver. Changes remain in parser/parser_test.go; no new file.
+- CI validation pending; no tests claimed passing.
+- Plan archive: docs/plans/2026-12-20-parser-binary-cycle-fuzz-and-alias-increment-1339.md.
