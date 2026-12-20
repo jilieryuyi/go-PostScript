@@ -2060,3 +2060,12 @@
 - Kept the integration coverage in parser/parser_test.go.
 - Validation: not executed locally; pending GitHub Actions.
 - Plan archive: docs/plans/2026-12-20-source-type6-resolver-outcomes-increment-1309.md.
+
+
+### Increment 1310 — Parser coverage execution and CI runner recovery
+- Reconciled current `main` at `7d951a9` and reviewed the latest Type 6 Resolver tests; the relevant edge cases are already consolidated in `parser/parser_test.go`.
+- Checked Go CI run #3470 (`50579269657`): the `test` job is queued and exposes no steps or logs, so there is no test result to interpret or repair.
+- Attempted a local clone; outbound DNS resolution for `github.com` failed. No local test execution is claimed.
+- No source/test files changed in this checkpoint: without a coverage profile, adding speculative duplicate cases would not advance the 100% coverage objective reliably.
+- Next: recover a runnable runner, collect Parser/Lexer coverage, then add targeted uncovered-branch tests in the existing module test files.
+- Plan archive: `docs/plans/2026-12-20-parser-coverage-ci-recovery-increment-1310.md`.
