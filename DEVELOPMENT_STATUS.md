@@ -2572,3 +2572,11 @@
 - [x] CI #3825 / run 50681869574 SUCCESS on exact source SHA ad214dc1380677ecbf1715a0ae7b178eadab6ad0; all 17 steps passed.
 - [x] 100% Lexer/Parser statement coverage, Race, all three Fuzz targets, Vet, and diagnostics upload passed.
 - Plan: docs/plans/2026-12-21-public-domain-postscript-corpus-integration-increment-1527.md.
+
+
+## Increment 1528 — IMPLEMENTED, CI PENDING
+- [x] Added mixed ASCII/binary regression derived from the public-domain Dore Tree document.
+- [x] Replaced two ASCII integer tokens with equivalent signed 8-bit binary token type 136; asserted full AST equivalence and byte-span fidelity.
+- [x] Parser tests remain in parser/parser_test.go; no new test file or production code change.
+- [ ] CI #3827 pending on final source SHA 28adea6ad4e7bcd40d19deef042e2987d2318387.
+- Plan: docs/plans/2026-12-21-public-domain-postscript-mixed-binary-integration-increment-1528.md.
