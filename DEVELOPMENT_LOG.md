@@ -1746,3 +1746,11 @@
 - CI #3761 (run `50666861311`) passed with conclusion `success` on that exact source SHA. All steps passed: gofmt, full tests, Lexer/Parser 100% statement-coverage gates, coverage report upload, Race, Lexer grammar Fuzz, Parser source grammar Fuzz, arbitrary-token-stream Fuzz, Vet, diagnostics upload, and cleanup.
 - Increment 1499 is complete. No production changes or new test files; Parser tests remain consolidated in `parser/parser_test.go`.
 - Detailed plan: `docs/plans/2026-12-21-postscript-bos-signed-integer-parse-source-increment-1499.md`.
+
+
+## 2026-12-21 — Increment 1500 plan archived
+- Audited existing Type 2 fixed-point coverage: signed int32 extrema and scales 1–31 are covered through pre-tokenized Parser input; public ParseSource coverage is focused on zero-scale IEEE-754 BOS real records.
+- Archived Increment 1500 to exercise nonzero-scale fixed-point records at scales 1 and 31, both signed int32 extrema, all four BOS token types 128–131, and top-level/array/procedure/dictionary-value contexts.
+- Tests will remain in `parser/parser_test.go`; no new test file or production change is planned absent a reproduced defect.
+- Increment 1499 completed on source SHA `94dc97a6d923baaba8c42874d8e44ffe63f3cb49`; CI #3761 (run `50666861311`) passed all workflow steps.
+- Plan: `docs/plans/2026-12-21-postscript-bos-fixed-point-parse-source-context-increment-1500.md`.
