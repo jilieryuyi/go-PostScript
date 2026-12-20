@@ -1229,3 +1229,10 @@
 - Added decimal exponent overflow, radix uint64 overflow, decimal float overflow, and overflow after a valid root preceded by a CRLF-terminated comment.
 - Asserted no partial Program, original *lexer.LexError, exact range diagnostic and source coordinates, and parity with lexer.New(source).All().
 - Kept all changes in parser/parser_test.go; no production changes. Hosted CI is pending.
+
+
+## 2026-12-20 — Increment 1467 completed
+- Final tested source commit on `main`: `879ab6d5f5fa955d7a2f1e5d77f1bc0208191d4f`.
+- CI #3691 (`50648393568`) completed successfully. All steps passed: gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage gates, Race Detector, Lexer grammar Fuzz, Parser source grammar Fuzz, Parser arbitrary-token-stream Fuzz, `go vet ./...`, diagnostics upload, runner cleanup, and job completion.
+- The #3690 Race failure marker belonged to a run cancelled by the next source update; the final complete CI run #3691 passed Race.
+- Marked Increment 1467 complete in its detailed plan, DEVELOPMENT_PLAN.md, and DEVELOPMENT_STATUS.md. Test changes remain in parser/parser_test.go only.
