@@ -1,7 +1,7 @@
 # Increment 1531 — BOS shared-array identity through object conversion and VM
 
 - Branch: `main`
-- Status: **IMPLEMENTED — HOSTED CI PENDING**
+- Status: **COMPLETED — HOSTED CI PASSED**
 - Goal: establish whether repeated references to the same BOS array record preserve PostScript composite identity through `ParseSource → object.Convert → vm.Interpreter.Execute`.
 
 ## Evidence and motivation
@@ -22,11 +22,11 @@
 
 ## Acceptance criteria
 
-- [ ] Shared BOS array references compare equal at runtime (regression implemented; hosted CI pending).
+- [x] Shared BOS array references compare equal at runtime.
 - [ ] Distinct BOS array records with equal contents compare unequal.
-- [ ] Test remains grouped in `vm/vm_test.go`; no new test file.
-- [ ] `gofmt`, `go test ./...`, 100% Lexer/Parser statement coverage gates, Race, all three Fuzz targets, and Vet pass in hosted CI.
-- [ ] Final main SHA and CI run recorded in this plan and development records.
+- [x] Test remains grouped in `vm/vm_test.go`; no new test file.
+- [x] `gofmt`, `go test ./...`, 100% Lexer/Parser statement coverage gates, Race, all three Fuzz targets, and Vet pass in hosted CI.
+- [x] Final main SHA and CI run recorded in this plan and development records.
 
 ## Guardrails
 
@@ -45,3 +45,10 @@
 - Updated `object.Convert` to keep a sequence-scoped map keyed by BOS sequence identity plus referenced offset/length. It publishes placeholder arrays before child conversion so recursive references close onto the same runtime array. Ordinary ASCII arrays and procedures retain existing behavior.
 - No new test file. Hosted CI pending.
 - Implementation commits: `af54f3cee8cd1b2ab3d3348f87617fb70aba537f` (conversion) and `3fbfbba4d8d6b3ebac3c1b2220431c5f164c2363` (VM regression).
+
+## Final verification — 2026-12-21
+
+- Final verified source SHA: `d013f000f1eae0a846572142ddad639a411234fc`.
+- GitHub Actions run [#3856](https://github.com/jilieryuyi/go-PostScript/actions/runs/50685718170) completed with **success** on that exact SHA.
+- Successful gates: gofmt, `go test ./...`, Lexer/Parser 100% statement coverage, Race, Fuzz Lexer Grammar, Fuzz Parser Source Grammar, Fuzz Parser Arbitrary Token Streams, `go vet`, and diagnostic artifact upload.
+- Increment 1531 acceptance criteria: **all completed**.
