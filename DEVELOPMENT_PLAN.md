@@ -643,3 +643,15 @@
 ### Increment 1441 validation closure
 - [x] CI #3633 (run `50617032921`, final source SHA `501c73ecd9ee7c6290068b45b70b329941ce53e4`) passed gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
 - [x] Closed Increment 1441; detailed plan: `docs/plans/2026-12-20-public-source-nested-bos-following-ascii-increment-1441.md`.
+
+
+
+## Increment 1442 — Interleaved BOS IEEE-754 composites in one public source array
+- [x] Confirmed Increment 1441 CI #3633 passed all validation gates on final source SHA `501c73ecd9ee7c6290068b45b70b329941ce53e4`.
+- [x] Archived the Increment 1442 plan before source changes.
+- [x] Added mixed BOS byte-order variants 128–131 as four adjacent one-real envelopes inside a single nested PostScript array.
+- [x] Asserted AST sibling order, exact per-envelope source spans, positive-one/negative-zero/subnormal/negative-one float bits and sign, and following ASCII integer value/span.
+- [ ] Validate gofmt, full tests, Lexer/Parser 100% statement coverage and gate, Race, all configured Fuzz targets, and Vet in hosted CI.
+- [ ] Record final CI evidence and close Increment 1442.
+- Source test commit: `222052668fcc800c28b9ccfcbf30aea32518655b`; detailed plan: `docs/plans/2026-12-20-interleaved-bos-ieee754-composites-increment-1442.md`.
+- Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
