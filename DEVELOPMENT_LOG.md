@@ -2152,3 +2152,13 @@
 - Plan archive: docs/plans/2026-12-20-truncated-binary-integer-source-api-increment-1318.md.
 
 - Post-archive CI check: Go CI #3478 (50580556731) was created for the test commit; its test job is queued. No result is available yet.
+
+
+### Increment 1319 — Truncated BOS header through ParseSource
+- Go CI #3478 (50580556731) was rechecked; test job 156072545280 completed as cancelled without logs. This is neither a pass nor a test failure.
+- Reviewed the existing Lexer BOS truncated-header matrix and Parser integration tests. Added a case to the existing TestParseSourceEndToEnd in parser/parser_test.go: after a CRLF comment and valid ASCII integer, a BOS marker with an incomplete normal header must return nil Program and preserve *lexer.LexError at offset 13, line 3, column 1. The diagnostic must identify the binary object sequence and truncated header.
+- No new test file was created.
+- Test commit: ac98697882aab970b282c04b036fe9529c7b2412.
+- CI: no workflow run associated with this commit at archive time.
+- Validation: not run locally; no test pass claimed.
+- Plan archive: docs/plans/2026-12-20-truncated-bos-header-source-api-increment-1319.md.
