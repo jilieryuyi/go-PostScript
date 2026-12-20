@@ -802,3 +802,9 @@
 - The public-source test covers nested ASCII dictionary/array structures around a BOS IEEE-754 real array; it verifies dictionary key/value pairing, AST order, exact BOS offsets, decoded 2.5, and subsequent ASCII dictionary entries.
 - Source test commit: `327d4c479546b2e3a3d30a4d46b744dc195e8e85`; hosted CI pending.
 - No production changes or new test files.
+
+
+## 2026-12-20 — Increment 1444 validation closure
+- CI #3636 (run `50618006234`, final source SHA `327d4c479546b2e3a3d30a4d46b744dc195e8e85`) passed gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
+- Closed Increment 1444; detailed plan: `docs/plans/2026-12-20-bos-ascii-dictionary-cross-nesting-increment-1444.md`.
+- Confirmed nested ASCII dictionary key/value order and parsing continuity around a BOS real-array payload.
