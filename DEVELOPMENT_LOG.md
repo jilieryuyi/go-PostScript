@@ -2255,3 +2255,11 @@
 - Updated VM execution to consult this registry metadata. Expanded `TestExecuteRejectsMalformedBeginEndScopeMutations` in the existing `vm/vm_test.go` with custom one-entry begin/end cases, alongside replacement and multi-entry mutation cases.
 - CI #3486 (run 50582249912) was queued for the previous commit; the new commit is expected to supersede it. No Go tests or coverage pass claimed.
 - Plan archive: docs/plans/2026-12-20-trusted-scope-operator-registration-increment-1329.md.
+
+
+## 2026-12-20 — Increment 1330: current-source CI validation and VM scope-guard audit
+- Audited increment 1329's trusted scope-operator registration and verified that public duplicate registration cannot replace core `begin`/`end` callbacks.
+- Confirmed the reserved-name mutation regressions and normal nested-scope behavior remain in the existing `vm/vm_test.go`; no new test file was created.
+- Archived plan: `docs/plans/2026-12-20-current-ci-and-vm-scope-guard-increment-1330.md`.
+- Current-source run #3490 / 50582411346 has started on HEAD `ffb39d07`; gofmt passed and `go test ./...` was in progress at last check. Full suite, coverage, race, fuzz, and vet remain pending.
+- Older #3488 / 50581136614 failed gofmt and race on `86a963b2`; Lexer/Parser coverage passed there. This is not evidence of a current-source failure.
