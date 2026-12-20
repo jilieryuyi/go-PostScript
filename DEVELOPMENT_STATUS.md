@@ -843,3 +843,8 @@
 - [x] Nested composite atom-kind/source-span regression and parity fuzz seed committed to `main`: `1b599c221587ea7556323eb1905f2ff19d7adaba`.
 - [x] Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
 - [ ] Hosted CI validation pending; no green result claimed.
+
+### Increment 1452 CI correction — IN PROGRESS
+- [x] CI #3648 found a gofmt-only failure (extra blank line before the new Parser test); tests were skipped.
+- [x] Formatting corrected in source commit `41e5168fdcdc0e1f083073d0c41ea607a270a2e9`.
+- [ ] Replacement CI validation pending.
