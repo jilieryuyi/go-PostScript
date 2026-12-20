@@ -426,7 +426,11 @@ func (l *Lexer) scanASCII85(start Position) (Token, error) {
 // decodeASCII85Token decodes an already validated compact payload and preserves
 // the source position when the standard-library decoder reports an error.
 func (l *Lexer) decodeASCII85Token(start Position, src []byte) (Token, error) {
-	decoded := make([]byte, len(src)*4/5+8)
+	// Each zero shorthand byte expands to four decoded bytes, unlike the
+	// ordinary five-character/four-byte ASCII85 tuple. Reserve that additional
+	// capacity so long runs of "z" cannot exhaust the destination buffer.
+	zeroTuples := bytes.Count(src, []byte{'z'})
+	decoded := make([]byte, len(src)*4/5+zeroTuples*4+8)
 	n, _, err := ascii85.Decode(decoded, src, true)
 	if err != nil {
 		return Token{}, &LexError{Position: start, Message: "invalid ASCII85 string: " + err.Error()}

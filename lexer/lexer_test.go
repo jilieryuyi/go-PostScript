@@ -573,6 +573,8 @@ func TestLexASCII85PartialTupleBoundaries(t *testing.T) {
 		{"<~!!!!~>", "\x00\x00\x00"},
 		{"<~!!!!!~>", "\x00\x00\x00\x00"},
 		{"<~zz~>", "\x00\x00\x00\x00\x00\x00\x00\x00"},
+		{"<~zzz~>", strings.Repeat("\x00", 12)},
+		{"<~zzzzzzzzzz~>", strings.Repeat("\x00", 40)},
 	}
 	for _, tt := range valid {
 		tokens, err := New([]byte(tt.source)).All()
