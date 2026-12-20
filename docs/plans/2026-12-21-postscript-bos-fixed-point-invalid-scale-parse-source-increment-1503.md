@@ -14,7 +14,7 @@ Verify that malformed Type 2 fixed-point scale metadata is rejected consistently
 - [x] Exercise BOS token types 128–131 and top-level, ASCII array, procedure, and dictionary-value contexts.
 - [x] Assert deterministic rejection, useful scale-specific error text, and error location at the BOS introducer.
 - [x] Keep the test in parser/parser_test.go; no production changes unless a reproducible decoder defect is found.
-- [ ] Run focused tests and full hosted CI, including formatting, full tests, 100% Lexer/Parser coverage, Race, all Fuzz targets, and Vet.
+- [x] Run focused tests and full hosted CI, including formatting, full tests, 100% Lexer/Parser coverage, Race, all Fuzz targets, and Vet.
 
 ## Acceptance criteria
 Every invalid scale is rejected through ParseSource for all four BOS variants and all four contexts; errors identify the invalid fixed-point scale and point to the BOS token start. Full hosted CI succeeds on the final source SHA.
@@ -51,3 +51,13 @@ Every invalid scale is rejected through ParseSource for all four BOS variants an
 - [x] CI #3769 (run `50668961308`) exposed the exact gofmt diff: `parser/parser_test.go` had one extra blank line after the final closing brace; the import order was already correct.
 - [x] Removed the trailing blank line, preserving exactly one final newline, in commit `bc1c044369b83ebac33df46a151e1c204443f13d`.
 - [ ] Full hosted CI on this corrected commit is pending; Increment 1503 remains IN PROGRESS.
+
+
+## Final validation — COMPLETED
+- [x] CI #3770 (run `50669269806`) completed successfully on exact source SHA `bc1c044369b83ebac33df46a151e1c204443f13d`.
+- [x] gofmt passed; `go test ./...` passed.
+- [x] Lexer and Parser coverage collection passed; both 100% statement coverage gates passed.
+- [x] Race detector passed.
+- [x] Lexer Grammar Fuzz, Parser Source Fuzz, and Parser Arbitrary Token Stream Fuzz all passed.
+- [x] `go vet`, diagnostics upload, and job cleanup passed.
+- [x] Increment 1503 is COMPLETED.
