@@ -1239,7 +1239,7 @@
 - [ ] Exercise every byte 0xA0–0xFF in executable, literal, and immediately-evaluated names through ParseSource.
 - [ ] Assert exact bytes, classifications, execution attributes, AST order, and byte-based spans.
 - [ ] Keep the regression in parser/parser_test.go; no new test file or production changes.
-- [ ] Validate all CI gates before closure.
+- [x] CI #3708 (`50653441919`) passed every workflow step on tested source SHA `53e88e2504494f54ffae60a7587d11f9661348ee`.
 
 
 ### Increment 1474 implementation update
@@ -1257,3 +1257,7 @@
 ### Increment 1474 CI-driven test correction
 - [x] Corrected the high-bit payload allocation from `make([]byte, n)` to `make([]byte, 0, n)`. The former prefilled the payload with NUL whitespace before appending the 0xA0–0xFF range, invalidating the intended single-name fixture.
 - [ ] Validate corrected source through full hosted CI.
+
+
+### Increment 1474 CI validation
+- [x] CI #3708 passed gofmt, `go test ./...`, Lexer/Parser 100.0% coverage gates, Race Detector, all three Fuzz targets, `go vet ./...`, artifact upload, and cleanup.
