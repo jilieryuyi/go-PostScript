@@ -13,16 +13,16 @@ Branch: `main`
 ## Tasks
 - [x] Archive this incremental plan before source changes.
 - [x] Verify the custom registry fixture and LIFO assertion mismatch from current test source.
-- [ ] Add explicit-exec scheduling so `exec` executes arrays independent of their executable attribute while preserving access checks and detached snapshots.
-- [ ] Correct the snapshot test to use the standard registry plus its custom mutating operator.
-- [ ] Correct malformed/non-executable array tests to exercise explicit `exec` rather than implicit executable-array dispatch.
-- [ ] Correct mixed array/procedure assertion to inspect source order without LIFO inversion.
-- [ ] Keep all VM tests in `vm/vm_test.go`.
-- [ ] Trigger and inspect fresh CI on the new source commit; continue Loop/Repeat/Stopped root-cause investigation based on fresh logs.
+- [x] Add explicit-exec scheduling so `exec` executes arrays independent of their executable attribute while preserving access checks and detached snapshots.
+- [x] Correct the snapshot test to use the standard registry plus its custom mutating operator.
+- [x] Correct malformed/non-executable array tests to exercise explicit `exec` rather than implicit executable-array dispatch.
+- [x] Correct mixed array/procedure assertion to inspect source order without LIFO inversion.
+- [x] Keep all VM tests in `vm/vm_test.go`.
+- [ ] Inspect fresh CI #3358 on the current test-fixture commit; continue Loop/Repeat/Stopped root-cause investigation based on fresh logs on the new source commit; continue Loop/Repeat/Stopped root-cause investigation based on fresh logs.
 - [ ] Restore Parser coverage and target 100.0% Lexer/Parser coverage.
 
 ## Validation
 No local Go execution is available through the GitHub contents interface. CI is the validation authority for this increment. Do not report tests as passing until the matching commit's workflow completes.
 
 ## Status
-Plan archived. Source changes and CI validation pending.
+Plan archived. Explicit-exec implementation and test-fixture corrections committed. CI #3358 is queued for the latest test commit; validation is pending. Nested Stopped cleanup and complete parser coverage remain open.
