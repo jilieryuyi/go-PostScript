@@ -49007,3 +49007,60 @@ func TestParseSourceBOSRejectsNonzeroSubsequentRecordTagAcrossContexts(t *testin
 		})
 	}
 }
+
+
+// TestParseSourceBOSPreservesEveryTagByteAndFollowingSourcePosition verifies
+// the complete tag-byte domain and opaque-payload line accounting.
+func TestParseSourceBOSPreservesEveryTagByteAndFollowingSourcePosition(t *testing.T) {
+	formats := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-header-native-real", tokenType: 130},
+		{name: "little-header-native-real", tokenType: 131, little: true},
+	}
+	for _, format := range formats {
+		format := format
+		t.Run(format.name, func(t *testing.T) {
+			for value := 0; value <= 255; value++ {
+				tag := byte(value)
+				t.Run(fmt.Sprintf("tag-%d", value), func(t *testing.T) {
+					record := bosParserObject(1, 0, 42, format.little)
+					record[1] = tag
+					bos := bosParserSource(format.tokenType, 1, record)
+					source := append(append([]byte(nil), bos...), []byte(" 99")...)
+					bosEnd := len(bos)
+
+					program, err := ParseSource(source)
+					if err != nil {
+						t.Fatalf("ParseSource() error = %v", err)
+					}
+					if program == nil || len(program.Nodes) != 2 {
+						t.Fatalf("program nodes = %#v, want BOS array and following Integer", program)
+					}
+					bosNode := program.Nodes[0]
+					if bosNode.Kind != ArrayNode || bosNode.Token.Kind != lexer.BinaryObjectSequence {
+						t.Fatalf("first node = %#v, want BOS array", bosNode)
+					}
+					sequence, ok := bosNode.Token.Value.(*lexer.BinaryObjectSequenceData)
+					if !ok || sequence.Tag != tag || sequence.TokenType != format.tokenType {
+						t.Fatalf("BOS sequence = %#v, want tag=%d token type=%d", bosNode.Token.Value, tag, format.tokenType)
+					}
+					following := program.Nodes[1]
+					wantLine, wantColumn := 1, 14
+					if tag == '\r' || tag == '\n' {
+						wantLine, wantColumn = 2, 8
+					}
+					wantPosition := lexer.Position{Offset: bosEnd + 1, Line: wantLine, Column: wantColumn}
+					if following.Kind != AtomNode || following.Token.Kind != lexer.Integer ||
+						following.Token.Value != int64(99) || following.Token.Start != wantPosition {
+						t.Errorf("following node = %#v, want Integer(99) at %+v", following, wantPosition)
+					}
+				})
+			}
+		})
+	}
+}
