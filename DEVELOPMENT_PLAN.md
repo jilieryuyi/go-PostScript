@@ -378,3 +378,11 @@
 - [ ] Formatting, focused/full tests, coverage, Race, Fuzz, Vet, and CI validation remain pending.
 - CI #3596 was queued at the start of this increment; new source commit `1e65fd4d93a26ef2a11248da38faa946266be764` triggers a replacement run. No passing result is claimed.
 - Plan: `docs/plans/2026-12-20-lexer-escaped-cr-followed-by-cr-increment-1418.md`.
+
+
+## Increment 1419 — Hex-string source spelling and span preservation
+- [x] Reconciled CI #3597 queue state and audited existing hexadecimal-string coverage.
+- [x] Extended the existing `TestLexHexStringsAcceptEveryPostScriptWhitespaceByte` table in `lexer/lexer_test.go` to assert raw `Token.Text`, exact token Start/End positions, and stable EOF position while retaining decoded-value assertions.
+- [ ] gofmt, focused/full tests, coverage, Race, Fuzz, Vet, and hosted CI validation remain pending; no local Go execution is claimed.
+- Source commit `d9dadff9e10709c3b45f0b3210401fc3af74062f` triggers a replacement CI run. Previous run #3597 (50609533181) was still queued at inspection and is superseded/cancelled by the newer source push; neither is a pass.
+- Plan: `docs/plans/2026-12-20-hex-string-source-span-preservation-increment-1419.md`.
