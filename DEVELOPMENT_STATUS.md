@@ -1544,3 +1544,13 @@
 - [ ] Keep tests in lexer/lexer_test.go; no new test file.
 - [ ] Full hosted CI validation required for final source SHA.
 - Plan: `docs/plans/2026-12-21-postscript-literal-string-escape-parity-increment-1490.md`.
+
+
+### Increment 1490 implementation update — CI IN PROGRESS
+- [x] Reviewed existing literal-string decoding coverage; avoided duplicating already-covered escape semantics.
+- [x] Expanded the existing table-driven Lexer test with eight boundary cases.
+- [x] Asserted All()/Next() parity for decoded Value, original Text, token kind, exact source spans, following Name, and EOF.
+- [x] Covered escaped LF/CR/CRLF continuation, continuation followed by independent LF, and ordinary CRLF normalization.
+- [x] Tests remain in lexer/lexer_test.go; no new test file or production change.
+- [x] Source commit: `3775e4d8f28e576589cf827139a5d4c957d065b3`.
+- [ ] CI #3736 (run `50661510345`) full validation pending; no completion claim until all steps succeed.
