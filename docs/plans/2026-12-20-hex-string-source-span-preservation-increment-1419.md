@@ -9,7 +9,7 @@ Strengthen the existing hexadecimal-string whitespace matrix so it verifies both
 ## Plan
 - [x] 1419.1 Reconcile CI #3597 queue state and inspect current hex-string tests.
 - [x] 1419.2 Confirm decoding, whitespace, invalid-byte positions, and EOF are already covered.
-- [ ] 1419.3 Extend the existing `TestLexHexStringsAcceptEveryPostScriptWhitespaceByte` table with exact raw Text and token End positions.
+- [x] 1419.3 Extend the existing `TestLexHexStringsAcceptEveryPostScriptWhitespaceByte` table with exact raw Text and token End positions.
 - [ ] 1419.4 Keep tests in `lexer/lexer_test.go`; run formatting and tests only where execution is available.
 - [ ] 1419.5 Update plan/status/log and inspect the replacement CI result.
 
