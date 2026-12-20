@@ -9915,8 +9915,7 @@ func TestParseSourceEndToEnd(t *testing.T) {
 // the public source-to-AST entry point carries resolved binary system names
 // through lexical decoding without losing literal/executable semantics.
 func TestParseSourceWithMaxDepthAndSystemNameResolver(t *testing.T) {
-	position := lexer.Position{Offset: 0, Line: 1, Column: 1}
-	nameRecord := bosParserObject(3, 0xffff, 37, false)
+	nameRecord := bosParserObject(0x83, 0xffff, 37, false)
 	bos := []byte{128, 1, 0, byte(4 + len(nameRecord))}
 	bos = append(bos, nameRecord...)
 	source := append([]byte("[["), bos...)
@@ -9981,7 +9980,6 @@ func TestParseSourceWithMaxDepthAndSystemNameResolver(t *testing.T) {
 			t.Fatalf("Resolver calls = %d, want none after lexical failure", calls)
 		}
 	})
-	_ = position
 }
 
 func TestParseSourceWithSystemNameResolverPreservesNameAttributes(t *testing.T) {
