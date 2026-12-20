@@ -29208,7 +29208,6 @@ func TestParseFixedPointSourceToASTScaleMatrix(t *testing.T) {
 			}
 		})
 	}
-}
 
 	arrayFormats := []struct {
 		name       string
