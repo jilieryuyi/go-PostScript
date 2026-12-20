@@ -792,3 +792,9 @@
 - [x] Added nested BOS dictionary key/value CRLF regression for variants 128–131 in existing `parser/parser_test.go`.
 - [x] Asserted outer/inner pair order, decoded values, BOS spans, and following ASCII spans at both nesting levels.
 - [ ] Hosted CI validation pending for source commit `c7c399f2400e21fdeca7a608deaa2bcbce3b7a1e`.
+
+
+### Increment 1449 — CI correction
+- [x] CI #3643 gofmt failure traced to two extra blank lines before the new test.
+- [x] Fixed in source commit `36458c693dae10eb866f27cffd8ac4fbdff878e3`.
+- [ ] Full hosted CI validation pending.
