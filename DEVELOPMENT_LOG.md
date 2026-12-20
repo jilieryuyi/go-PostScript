@@ -228,3 +228,12 @@
 - 当前 GitHub CI #3564（run `50600884656`）仍 pending，唯一 test job queued 且无执行步骤。当前容器无法解析 github.com，未能本地 clone；因此不声称测试、Race、Fuzz、Vet、gofmt 或覆盖率通过。
 - 按计划继续静态审计，不因 CI 排队停止开发；避免不必要源码推送取消现有验证任务。
 - Plan: `docs/plans/2026-12-20-bos-object-record-character-data-boundary-audit-increment-1392.md`。
+
+
+## 2026-12-20 — Increment 1393: BOS numeric object and IEEE-754 compatibility audit
+- 开始审计 BOS 数值对象解码：有符号 32 位整数、IEEE-754 binary32、定点数缩放，以及 token type 128–131 的流字节序 / Native Endian 分工。
+- 已核对现有四种 BOS 编码下的 IEEE-754 测试，包含正负零、正负无穷、NaN、次正规数及有限值边界。
+- 已核对 Homogeneous Number Array 对大/小端、Native Endian 和有符号 16/32 位定点数极值的测试。
+- 当前重点转向 BOS 记录级整数/定点数边界与记录元数据字节序和数值负载字节序是否独立；仅在确认缺口后才向现有 `lexer/lexer_test.go` 添加测试，不新建文件。
+- CI #3564 的 test job 仍 queued、无执行步骤；未声称运行测试或覆盖率通过。
+- Plan: `docs/plans/2026-12-20-bos-numeric-object-ieee754-audit-increment-1393.md`。
