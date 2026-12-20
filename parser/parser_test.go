@@ -16167,6 +16167,8 @@ func FuzzParseSourcePublicAPIParity(f *testing.F) {
 		[]byte("[12 1.5 true false null mark exec /lit //imm (text) <4142> { add } << /key [7] >>]"),
 		[]byte("% numeric integration\\r\\n[+17 9223372036854775808 34.5 1E6 -2.5e-1 16#FFFE]\\r\\n{ .125e+2 8#1777 }\\r\\n<< /radix 36#Z /exponent 1.0E-5 >>"),
 		[]byte("% ASCII85 integration\\r\\n[<~87cURD_*#TDfTZ)+T~> <~z~>] { <~!!~> } << /payload <~!!!!!~> >>"),
+		[]byte("% mixed encoded strings\r\n[<4142> <~87cURD_*#TDfTZ)+T~> (literal\\n)]\r\n{ <4f4b> <~z~> }\r\n<< /hex <414243> /ascii <~!!~> >>"),
+		[]byte("[<4142> <41G0>]"),
 		[]byte("[<~!~>]"),
 		[]byte("%!PS-Adobe-3.0\n%%BoundingBox: 0 0 300 200\n/Helvetica findfont 12 scalefont setfont\n72 720 moveto (Hello, PostScript!) show showpage\n%%EOF\n"),
 		[]byte("%!PS-Adobe-3.0\n%%LanguageLevel: 2\n<< /PageSize [612 792] /ImagingBBox null >> setpagedevice\n"),
@@ -44739,5 +44741,88 @@ func TestParseSourceRejectsMalformedASCII85WithoutPartialProgram(t *testing.T) {
 	wantPosition := lexer.Position{Offset: 1, Line: 1, Column: 2}
 	if lexErr.Position != wantPosition {
 		t.Errorf("ASCII85 lexical error position = %+v, want %+v", lexErr.Position, wantPosition)
+	}
+}
+
+func TestParseMixedEncodedStringsPreserveNestedValuesAndSourceSpans(t *testing.T) {
+	source := "% mixed encoded strings\r\n[<4142> <~87cURD_*#TDfTZ)+T~> (literal\\n)]\r\n{ <4f4b> <~z~> }\r\n<< /hex <414243> /ascii <~!!~> >>"
+	program, err := ParseSource([]byte(source))
+	if err != nil {
+		t.Fatalf("ParseSource() error = %v", err)
+	}
+	if program == nil || len(program.Nodes) != 3 {
+		t.Fatalf("program = %#v, want array, procedure, dictionary roots", program)
+	}
+
+	assertString := func(parent Node, index int, spelling, value string) {
+		t.Helper()
+		if index >= len(parent.Children) {
+			t.Fatalf("%v child count = %d, missing child %d", parent.Kind, len(parent.Children), index)
+		}
+		node := parent.Children[index]
+		if node.Kind != AtomNode || node.Token.Kind != lexer.String ||
+			node.Token.Text != spelling || node.Token.Value != value || node.Executable {
+			t.Errorf("child %d = %#v; want decoded literal String %q from %q", index, node, value, spelling)
+			return
+		}
+		start := strings.Index(source, spelling)
+		if start < 0 {
+			t.Fatalf("source does not contain encoded spelling %q", spelling)
+		}
+		line := strings.Count(source[:start], "\n") + 1
+		lastNewline := strings.LastIndex(source[:start], "\n")
+		wantStart := lexer.Position{Offset: start, Line: line, Column: start - lastNewline}
+		wantEnd := lexer.Position{Offset: start + len(spelling), Line: line, Column: wantStart.Column + len(spelling)}
+		if node.Token.Start != wantStart || node.Token.End != wantEnd {
+			t.Errorf("encoded token %q span = [%+v, %+v), want [%+v, %+v)", spelling, node.Token.Start, node.Token.End, wantStart, wantEnd)
+		}
+		if got := source[node.Token.Start.Offset:node.Token.End.Offset]; got != spelling {
+			t.Errorf("encoded token source slice = %q, want %q", got, spelling)
+		}
+	}
+
+	array := program.Nodes[0]
+	if array.Kind != ArrayNode || len(array.Children) != 3 {
+		t.Fatalf("array = %#v, want two encoded strings and one literal string", array)
+	}
+	assertString(array, 0, "<4142>", "AB")
+	assertString(array, 1, "<~87cURD_*#TDfTZ)+T~>", "Hello, world!")
+	assertString(array, 2, "(literal\\n)", "literal\n")
+
+	procedure := program.Nodes[1]
+	if procedure.Kind != ProcedureNode || len(procedure.Children) != 2 {
+		t.Fatalf("procedure = %#v, want two encoded strings", procedure)
+	}
+	assertString(procedure, 0, "<4f4b>", "OK")
+	assertString(procedure, 1, "<~z~>", string([]byte{0, 0, 0, 0}))
+
+	dictionary := program.Nodes[2]
+	if dictionary.Kind != DictionaryNode || len(dictionary.Children) != 4 {
+		t.Fatalf("dictionary = %#v, want two key/value pairs", dictionary)
+	}
+	for i, want := range []struct{text, value string}{{"/hex", "hex"}, {"/ascii", "ascii"}} {
+		key := dictionary.Children[i*2]
+		if key.Kind != AtomNode || key.Token.Kind != lexer.LiteralName || key.Token.Text != want.text || key.Token.Value != want.value || key.Executable {
+			t.Errorf("dictionary key %d = %#v, want literal %s", i, key, want.text)
+		}
+	}
+	assertString(dictionary, 1, "<414243>", "ABC")
+	assertString(dictionary, 3, "<~!!~>", string([]byte{0}))
+}
+
+func TestParseSourceRejectsMalformedHexAfterValidEncodedStringWithoutPartialProgram(t *testing.T) {
+	source := []byte("[<4142> <41G0>]")
+	_, wantErr := lexer.New(source).All()
+	if wantErr == nil {
+		t.Fatal("lexer.All() error = nil, want malformed hexadecimal string error")
+	}
+	program, gotErr := ParseSource(source)
+	gotLexErr, ok := gotErr.(*lexer.LexError)
+	wantLexErr, wantOK := wantErr.(*lexer.LexError)
+	if program != nil || !ok || !wantOK {
+		t.Fatalf("ParseSource() = (%#v, %T %v), want nil program and *lexer.LexError", program, gotErr, gotErr)
+	}
+	if !reflect.DeepEqual(gotLexErr, wantLexErr) {
+		t.Errorf("ParseSource lexical error = %#v, lexer error = %#v", gotLexErr, wantLexErr)
 	}
 }
