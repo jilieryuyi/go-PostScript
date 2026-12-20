@@ -618,3 +618,12 @@
 - [x] Diagnosed gofmt failure: one extra blank line before the new test comment.
 - [x] Corrected formatting in commit `b015cb924c340045ec30e1fe9948cecbab2474a7`.
 - [ ] Replacement CI validation pending.
+
+
+
+### Increment 1440 — COMPLETE
+- [x] Nested non-finite BOS Type 2 real rejection tested for variants 128–131 and positive infinity, negative infinity, and quiet NaN.
+- [x] Stable SyntaxError message and exact embedded BOS offset/line/column asserted through public `ParseSource(source)`.
+- [x] CI #3631 passed gofmt, full tests, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
+- Final source commit: `b015cb924c340045ec30e1fe9948cecbab2474a7`.
+- Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
