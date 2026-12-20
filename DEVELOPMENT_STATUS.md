@@ -2400,3 +2400,11 @@
 - [x] Race detector passed.
 - [x] Lexer grammar Fuzz passed.
 - [ ] Parser source Fuzz, Parser token Fuzz, Vet, and diagnostics pending.
+
+
+## Increment 1521 — COMPLETED
+- [x] 84 ParseSource malformed-input combinations for standalone binary primitive token types 132–146.
+- [x] CI #3818 / run 50680204569 SUCCESS on source SHA 0533c69383ff72ebd4f0a3dbca29e6904ba62789.
+- [x] gofmt, full tests, 100% Lexer/Parser statement coverage, Race, all three Fuzz targets, Vet, and diagnostics upload passed.
+- [x] No production code changes; tests remain in parser/parser_test.go.
+- Plan: docs/plans/2026-12-21-postscript-parsesource-standalone-binary-primitive-errors-increment-1521.md.
