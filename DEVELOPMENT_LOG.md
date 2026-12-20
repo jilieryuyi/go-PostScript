@@ -1850,13 +1850,6 @@
 - 计划文件：docs/plans/2026-12-21-postscript-bos-truncated-frame-parse-source-increment-1513.md。
 
 
-## 2026-12-21 — Increment 1512 完成；Increment 1513 计划归档
-- Increment 1512 完成 256 个 tag 字节值 × 四种 BOS 编码，共 1,024 组测试。
-- 对 LF、CR tag 验证 BOS 后续 ASCII token 的 offset/line/column。
-- CI #3796（run `50674695836`）在源码 SHA `ab5837365df04e877cb5904633f5d1a5182d9bc1` 全项通过：gofmt、全量测试、Lexer/Parser 100% 覆盖率、Race、三个 Fuzz、Vet、诊断上传和清理。
-- Increment 1513 将验证 CR 位于 tag 字节、LF 位于下一长度字段字节的跨字段 CRLF 组合。
-
-
 ## 2026-12-21 — Increment 1513 audit refinement
 - CI #3796（run 50674695836）现已全部通过，测试 SHA 为 ab5837365df04e877cb5904633f5d1a5182d9bc1：gofmt、全量测试、Lexer/Parser 100% 语句覆盖率、Race、三个 Fuzz、Vet、诊断产物上传及清理全部成功。
 - 审计确认普通/扩展头部截断、记录截断、扩展长度/数量、标量字段非法值、未定义类型及后续记录 tag 已有覆盖。
