@@ -1,0 +1,74 @@
+# Increment 1268 — restore the CI baseline across Lexer, Object, Parser, and VM
+
+Date: 2026-12-20
+Branch: `main`
+Status: triage complete; package-level repairs pending.
+
+## Objective
+Restore a trustworthy green test baseline before adding Increment 1267's new streaming interpreter API. CI #3399 exposed 110 top-level failing tests across four packages. Do not hide failures by weakening assertions without a documented semantic/API justification.
+
+## CI evidence
+- Run: `50565821426` (#3399), source head `f28b6721d5f4cdd0986a559992c57ae2050fe940`.
+- Go formatting: passed.
+- Main `go test ./...`: failed.
+- Top-level failures: Lexer 15, Object 24, Parser 31, VM 40.
+- Race test: failed on the same assertion failures; zero `WARNING: DATA RACE` reports. Treat as failing tests, not a detected data race.
+- Lexer and Parser coverage reports collected; 100% statement coverage enforcement passed.
+- Lexer grammar fuzz, Parser source fuzz, arbitrary-token parser fuzz, and `go vet` passed.
+- Artifacts inspected: `go-ci-diagnostics` (ID `17341700130`) and `parser-coverage-reports` (ID `17340888036`).
+
+## Failure clusters
+
+### Lexer — 15 failing top-level tests
+- BOS object-record boundary error precedence and diagnostic contract.
+- Character-data / array-reference range validation boundaries.
+- Normal/extended declared-size truncation and cursor preservation.
+- CRLF accounting when opaque BOS payload ends between CR and LF.
+- Four byte-order/token variants must remain behaviorally equivalent.
+
+### Object — 24 failing top-level tests
+- Shallow-copy and nested composite alias behavior.
+- Access permission transition lattice and readable/executable snapshots.
+- Dictionary numeric key identity and deletion semantics.
+- Dictionary CopyFrom with cycles, shared references, capacity, and backing-storage aliases.
+- Composite/string snapshots, empty views, and view capacity preservation.
+
+### Parser — 31 failing top-level tests
+- BOS nested/shared/cyclic object graph materialization and rollback.
+- Resolver side-effect ordering and stable token-snapshot cloning.
+- CRLF source positions propagated through BOS.
+- Source metadata/error precedence and finite IEEE-754 real conversion.
+- Fuzz parity and declared-root/reference-tail isolation.
+
+### VM — 40 failing top-level tests
+- stop/loop/repeat marker cleanup and execution-budget rollback.
+- dictionary stack scope restoration, aliases, and operator integration.
+- transactional rollback after operator errors/panics and context/stack replacement.
+- object access restrictions and executable-array expansion limits.
+- stack atomicity and interpreter reuse after failure.
+
+## Plan and status
+- [x] Retrieve full CI #3399 diagnostic artifact and inspect per-package test failures.
+- [x] Confirm formatting repair is effective.
+- [x] Confirm 100% Lexer/Parser statement coverage enforcement passed.
+- [x] Confirm fuzz and vet steps passed.
+- [x] Confirm race failure contains no `WARNING: DATA RACE` report and duplicates ordinary test assertion failures.
+- [x] Count and group the 110 top-level failing tests.
+- [ ] Fix Lexer BOS boundary/error precedence and CRLF accounting; keep tests in `lexer/lexer_test.go`.
+- [ ] Fix Object composite alias/access/dictionary invariants; keep tests in existing `object/object_test.go` / `object/dictionary_test.go`.
+- [ ] Fix Parser BOS graph materialization, source positions, and resolver preflight; keep tests in `parser/parser_test.go`.
+- [ ] Fix VM control-scope cleanup, transaction rollback, and execution limits; keep tests in `vm/vm_test.go`.
+- [ ] Re-run package-level tests after each coherent repair batch through GitHub Actions.
+- [ ] Run full `go test ./...`, race, fuzz, vet, and coverage gates; require all relevant checks green.
+- [ ] Resume Increment 1267 streaming source execution only after baseline is green.
+
+## Repair policy
+- Do not change a test's expected semantics just to silence a failure. Validate the intended behavior against PLRM or the package's documented API first.
+- If an existing test conflicts with PLRM, record the citation/rationale and correct the test rather than changing correct production behavior.
+- If production code violates a documented contract, fix production code and preserve/add a focused regression.
+- No new test files unless the existing module test file becomes genuinely unmaintainable; prefer grouping by module as requested.
+- The current environment cannot run Go locally; use CI as the execution authority and report each result precisely.
+
+## Blockers
+- No CI-green baseline is available yet.
+- Increment 1267's new source-execution feature is gated until this increment closes the existing failures.
