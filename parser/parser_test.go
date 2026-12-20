@@ -48850,7 +48850,6 @@ func TestParseSourceBOSDefinedTypesPreserveExecutableAttributeSemantics(t *testi
 	}
 }
 
-
 // TestParseSourceBOSPreservesTagMetadataAcrossContexts verifies that the
 // first object record's tag survives the public ParseSource path.
 func TestParseSourceBOSPreservesTagMetadataAcrossContexts(t *testing.T) {
