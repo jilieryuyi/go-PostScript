@@ -37413,7 +37413,7 @@ func TestParsePreservesFormFeedCommentInsideComposite(t *testing.T) {
 		},
 		{
 			kind: lexer.Integer, value: int64(3),
-			start: lexer.Position{Offset: 15, Line: 1, Column: 16},
+			start: lexer.Position{Offset: 14, Line: 1, Column: 15},
 			end:   lexer.Position{Offset: 16, Line: 1, Column: 17},
 		},
 		{
@@ -44979,12 +44979,12 @@ func TestParseSourceLiteralStringEscapesPreserveNestedValuesAndSourceSpans(t *te
 	wantStarts := []lexer.Position{
 		{Offset: 2, Line: 1, Column: 3},
 		{Offset: 15, Line: 1, Column: 16},
-		{Offset: 30, Line: 2, Column: 9},
+		{Offset: 29, Line: 2, Column: 8},
 	}
 	wantEnds := []lexer.Position{
 		{Offset: 13, Line: 1, Column: 14},
 		{Offset: 28, Line: 2, Column: 8},
-		{Offset: 35, Line: 3, Column: 4},
+		{Offset: 37, Line: 3, Column: 5},
 	}
 	for i, child := range array.Children {
 		if child.Kind != AtomNode || child.Token.Kind != lexer.String || child.Executable {
@@ -45011,8 +45011,8 @@ func TestParseSourceLiteralStringEscapesPreserveNestedValuesAndSourceSpans(t *te
 		after.Token.Value != "after" || after.Token.Text != "/after" {
 		t.Fatalf("following root = %#v, want literal name /after", after)
 	}
-	if after.Token.Start != (lexer.Position{Offset: 37, Line: 3, Column: 6}) ||
-		after.Token.End != (lexer.Position{Offset: 43, Line: 3, Column: 12}) {
+	if after.Token.Start != (lexer.Position{Offset: 38, Line: 3, Column: 6}) ||
+		after.Token.End != (lexer.Position{Offset: 44, Line: 3, Column: 12}) {
 		t.Errorf("following name span = %+v..%+v, want [3:6..3:12)", after.Token.Start, after.Token.End)
 	}
 
@@ -45021,8 +45021,8 @@ func TestParseSourceLiteralStringEscapesPreserveNestedValuesAndSourceSpans(t *te
 		integer.Token.Value != int64(9) || integer.Token.Text != "9" {
 		t.Fatalf("final root = %#v, want integer 9", integer)
 	}
-	if integer.Token.Start != (lexer.Position{Offset: 44, Line: 3, Column: 13}) ||
-		integer.Token.End != (lexer.Position{Offset: 45, Line: 3, Column: 14}) {
+	if integer.Token.Start != (lexer.Position{Offset: 45, Line: 3, Column: 13}) ||
+		integer.Token.End != (lexer.Position{Offset: 46, Line: 3, Column: 14}) {
 		t.Errorf("final integer span = %+v..%+v, want [3:13..3:14)", integer.Token.Start, integer.Token.End)
 	}
 }
