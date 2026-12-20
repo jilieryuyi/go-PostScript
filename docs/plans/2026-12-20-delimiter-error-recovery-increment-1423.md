@@ -9,8 +9,8 @@ Correct the Form Feed column expectation in Increment 1422 based on the current 
 ## Plan
 - [x] 1423.1 Recheck main and hosted CI #3601.
 - [x] 1423.2 Audit the Form Feed case against `advance()`: Form Feed is whitespace but not a line break, so it increments the column.
-- [ ] 1423.3 Correct the existing mixed-line-ending recovery expected positions.
-- [ ] 1423.4 Add table-driven recovery tests for unexpected `)` and isolated `>`, including exact following-token positions.
+- [x] 1423.3 Correct the existing mixed-line-ending recovery expected positions.
+- [x] 1423.4 Add table-driven recovery tests for unexpected `)` and isolated `>`, including exact following-token positions.
 - [ ] 1423.5 Update plan/status/log and inspect hosted CI.
 
 ## Acceptance
