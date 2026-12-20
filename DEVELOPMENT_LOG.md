@@ -1265,3 +1265,9 @@
 ## 2026-12-20 — Increment 1469 planned
 - Confirmed Increment 1468 covers top-level decimal source boundaries and existing nested numeric tests cover only ordinary values.
 - Archived a focused plan to verify exact binary64 boundary values inside arrays, procedures, and dictionary values without creating additional test files.
+
+
+## 2026-12-20 — Increment 1469 implementation
+- Added nested public ParseSource IEEE-754 checks for largest finite value in an array, smallest subnormal in a procedure, and negative underflow zero as a dictionary value.
+- Asserted exact binary64 bits and token/source metadata including CRLF-aware positions.
+- Tests remain in parser/parser_test.go. Hosted CI pending.
