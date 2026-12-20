@@ -7020,3 +7020,15 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] CI confirmation and demonstrated failure repair.
 - Validation: pending; no test pass claimed.
 - Plan: docs/plans/2026-12-20-source-type6-resolver-outcomes-increment-1309.md.
+
+
+## Increment 1310 — Parser coverage execution and CI runner recovery
+- [x] Reconciled `main` HEAD `7d951a933a59db8df114872fc3b06c851c579879` and reviewed the latest Parser Type 6 resolver changes.
+- [x] Confirmed Type 6 resolver edge cases are already consolidated in `parser/parser_test.go`; avoid duplicate tests or extra files without coverage evidence.
+- [x] Checked Go CI run #3470 (`50579269657`): `test` job #156068555693 remains queued; no steps, logs, or conclusion are available.
+- [x] Attempted local checkout; GitHub hostname resolution is unavailable in this environment.
+- [ ] Obtain a runnable Go CI/local environment and actual Parser/Lexer coverage profile.
+- [ ] Add tests only for uncovered branches, keeping module tests consolidated.
+- [ ] Complete full tests, race, vet, fuzz, and CI verification; record actual results.
+- Validation: pending; no tests or coverage claimed as passed.
+- Plan: `docs/plans/2026-12-20-parser-coverage-ci-recovery-increment-1310.md`.
