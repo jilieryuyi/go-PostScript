@@ -46902,7 +46902,6 @@ func TestParseSourceLiteralStringsPreserveEscapeValuesAndCompositeSpans(t *testi
 	}
 }
 
-
 func TestParseSourceLiteralStringEscapeMatrixPreservesValuesAndSpans(t *testing.T) {
 	source := "[(a\\n\\r\\t\\b\\f\\(x\\)\\\\\\101\\12\\7) {(outer(inner (deep)) tail)} << /k (\\050\\051) >>]"
 	program, err := ParseSource([]byte(source))
