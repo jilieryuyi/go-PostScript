@@ -6675,3 +6675,17 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Confirm GitHub Actions execution; no workflow run is currently associated with this commit. Prior Go CI #3471 is cancelled.
 - Validation: regression test committed; execution not verified; no test pass claimed.
 - Plan archive: docs/plans/2026-12-20-lexer-all-partial-error-contract-increment-1313.md.
+
+
+### Increment 1314 — Consolidate Lexer.All error-contract coverage
+- [x] Reinspect current Lexer tests and compare Increment 1313 additions against existing tests.
+- [x] Identify and remove the duplicate TestLexerAllDiscardsPartialResultsOnLexicalError function introduced by the prior increment.
+- [x] Strengthen the original consolidated test in place: assert exact LexError diagnostic, failure offset, nil partial result, and final lexer cursor.
+- [x] Keep the coverage in lexer/lexer_test.go without creating another test file.
+- [x] Correct the Increment 1313 plan archive with an explicit post-archive correction.
+- [ ] Run gofmt and focused Lexer test.
+- [ ] Run full go test ./..., race, vet, fuzz, and Parser/Lexer coverage.
+- [ ] Confirm CI execution. Go CI #3473 (triggered by the prior Increment 1313 test commit) was cancelled; no workflow run is associated with this correction commit.
+- Validation: source cleanup and stronger assertions committed; execution not verified; no test pass claimed.
+- Test commit: 1f1cca9d864a94facd28dd76a79b7511eb1235d7.
+- Plan archive: docs/plans/2026-12-20-lexer-all-error-test-consolidation-increment-1314.md.
