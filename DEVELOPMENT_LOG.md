@@ -2019,3 +2019,9 @@
 - Kept coverage in parser/parser_test.go beside the other source Resolver cases.
 - Validation: not executed locally; pending GitHub Actions.
 - Plan archive: docs/plans/2026-12-20-resolved-literal-bos-type3-increment-1305.md.
+
+
+#### Increment 1305 follow-up correction
+- Corrected the source BOS header's declared record count and total byte size for four records.
+- Corrected the Type 6 assertion to inspect the fourth AST child and updated the expected call-order diagnostic.
+- Validation remains pending; no test execution claimed.

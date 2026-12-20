@@ -6563,3 +6563,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Confirm CI execution and repair demonstrated failures.
 - Validation: committed; no local test execution claimed.
 - Plan archive: docs/plans/2026-12-20-resolved-literal-bos-type3-increment-1305.md.
+
+
+### Increment 1305 follow-up correction
+- [x] Update the BOS top-level record count and total payload size to match the fourth record.
+- [x] Correct the Type 6 assertion to inspect child index 3 after inserting the literal Type 3 case.
+- [x] Align the expected Resolver call-order diagnostic with [7, 8, 10, 9].
+- [ ] Run gofmt and focused Parser tests.
+- [ ] Confirm CI and full validation.
+- Validation remains pending; no tests claimed as executed.
