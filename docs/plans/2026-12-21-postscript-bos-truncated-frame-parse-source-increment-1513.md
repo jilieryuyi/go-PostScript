@@ -1,41 +1,35 @@
-# Increment 1513 — BOS truncated-frame rejection through ParseSource
+# Increment 1513 — BOS character-data range validation through ParseSource
 
 ## Goal
-Audit and strengthen the public `ParseSource` contract for malformed/truncated Binary Object Sequence (BOS) frames. Malformed binary input must return a positioned `*lexer.LexError` and never expose a partial `Program`.
+Verify malformed BOS Name/String character-data references through the public `ParseSource` API. Failures must be positioned `*lexer.LexError` values and must not return a partial `Program`.
 
-## Audit results
+## Audit findings
 - [x] Normal and extended header truncation boundaries are already covered in Lexer and ParseSource tests.
-- [x] Fixed-size object-record truncation is covered across all four BOS encodings and enclosing contexts.
-- [x] Extended header invalid lengths and zero extended count are covered.
-- [x] Invalid object scalar fields, undefined types, and subsidiary record tags are covered.
-- [x] Added public ParseSource matrix for malformed Name/String character-data offsets, payload-crossing ranges, and object-record aliases in existing `parser/parser_test.go`.
-- [x] Full hosted CI pending on the final regression source SHA; do not mark complete until all gates pass.
+- [x] Fixed-size object-record truncation is covered across BOS encodings and parser contexts.
+- [x] Extended header lengths/counts, invalid scalar fields, undefined object types, and subsidiary record tags have existing tests.
+- [x] Existing `TestParseSourceBOSRejectsMalformedCharacterDataRangesAcrossContexts` covers Name, immediately evaluated Name, and String offsets outside payload bounds, ranges crossing payload end, and offsets aliasing the object-record region.
+- [x] The existing matrix checks all four BOS encodings, top-level/array/procedure/dictionary-value contexts, diagnostic text, BOS introducer position, and failure atomicity.
+- [x] Added exact end-of-payload offset cases for both Name and String to make the boundary explicit.
+- [x] Removed the redundant duplicate matrix; tests remain consolidated in `parser/parser_test.go`.
 
-## Scope
-- Exercise Name and String offsets outside the declared BOS payload, ranges crossing the payload boundary, and offsets aliasing object-record bytes.
-- Cover BOS token variants 128–131 and top-level, array, procedure, and dictionary-value contexts.
-- Assert positioned `*lexer.LexError`, non-empty diagnostic, and atomic ParseSource failure.
-- Reuse helpers and consolidate cases in `parser/parser_test.go`; no new test file.
-- Change production code only if a reproducible defect is found.
+## Changes
+- Test-only changes; no production implementation changes.
+- No new test files.
+- Source commit adding the existing malformed-range matrix: `348bef87a351af9a2c85147687f4903c27b6b1b1`.
+- Redundant matrix cleanup: `7a2daa8791b2a3143fe97ef5bff75e591b0b18cf`.
+- Exact payload-end boundary cases: `0f3fa73277094a08cba184f4664f7185ef943837`.
 
 ## Acceptance criteria
-- [x] Missing malformed character-data matrix added without duplicate cases.
-- [ ] `gofmt` clean and `go test ./...` passes.
-- [ ] Lexer and Parser statement coverage each remain 100.0%.
-- [ ] `go test -race ./...`, all three configured fuzz targets, and `go vet ./...` pass.
+- [x] Malformed Name/String range cases consolidated without duplicate test functions.
+- [ ] `gofmt` clean and `go test ./...` pass on the final source SHA.
+- [ ] Lexer and Parser statement coverage each remain 100.0% on final source SHA.
+- [ ] `go test -race ./...`, all three configured fuzz targets, and `go vet ./...` pass on final source SHA.
 - [ ] Hosted CI passes on the exact final source SHA.
 
-## CI baseline
-- CI #3796 passed all workflow steps on source SHA `ab5837365df04e877cb5904633f5d1a5182d9bc1`, including gofmt, full tests, 100% Lexer/Parser statement coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
-- The current main HEAD includes the plan/log archive commit `c866b73f330141927d0103df5305e359cca4e2cf`; no source change has been made since the CI-tested source SHA.
+## CI observations
+- CI #3797 reached and passed formatting, full tests, both 100% coverage gates, Race, Lexer Fuzz, and Parser Source Fuzz, then was cancelled during Parser arbitrary-token fuzz when later pushes arrived.
+- CI #3800 on the duplicate-cleanup SHA reported a formatting failure; it is not an acceptance run.
+- CI #3801 was triggered for the exact-end-boundary source SHA `0f3fa73277094a08cba184f4664f7185ef943837`; its final status must be checked before this increment is marked complete.
 
 ## Status
-IN PROGRESS — audit complete; add the missing ParseSource character-data boundary matrix next.
-
- 
-## Implementation
-- [x] Added `TestParseSourceBOSRejectsMalformedCharacterDataRangesAcrossContexts` in `parser/parser_test.go`.
-- [x] Covered type 3, type 6, and type 5 malformed offsets/ranges and object-record aliases.
-- [x] Covered all four BOS variants and all four enclosing source contexts.
-- [x] Asserted `*lexer.LexError`, diagnostic, BOS introducer position, and no partial Program.
-- [ ] CI pending on source SHA `b715715e4369cb6567b281c6ac7cf77da93ceff9`.
+IN PROGRESS — test matrix is consolidated and explicit end-boundary cases are committed; final CI acceptance remains open.
