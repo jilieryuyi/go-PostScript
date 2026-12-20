@@ -2339,3 +2339,11 @@
 - [x] gofmt, full tests, 100% Lexer/Parser statement coverage, Race, all three Fuzz targets, Vet, and diagnostics upload passed.
 - [x] No production code changes; all Parser tests remain consolidated in parser/parser_test.go.
 - Plan: docs/plans/2026-12-21-postscript-parsesource-standalone-binary-primitives-increment-1520.md.
+
+
+## Increment 1521 — IMPLEMENTED, CI PENDING
+- [x] 84 ParseSource malformed-input combinations cover 21 standalone binary primitive failures across four parser contexts.
+- [x] Validate no partial Program, lexical error type/message, and exact byte/line/column position after CRLF.
+- [x] Tests consolidated in parser/parser_test.go; no production code changes or new test files.
+- [ ] Await complete hosted CI on source SHA 381f2151b456cadc46ce007f6f2f099ce5fcb8f7.
+- Plan: docs/plans/2026-12-21-postscript-parsesource-standalone-binary-primitive-errors-increment-1521.md.
