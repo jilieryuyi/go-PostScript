@@ -7117,3 +7117,17 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - Test commit: dcc1846517d1409de84e602c382461cc0c7c53a1.
 - CI: no workflow run associated with this commit; prior Go CI #3475 remains queued.
 - Plan: docs/plans/2026-12-20-unsupported-binary-marker-recovery-increment-1316.md.
+
+
+## Increment 1317 — Parser source API and unassigned binary marker
+- [x] Rechecked Go CI #3476; the test job completed as cancelled without logs.
+- [x] Extended TestParseSourceEndToEnd in parser/parser_test.go with an unassigned binary marker following a valid top-level integer.
+- [x] Asserted nil Program, preserved *lexer.LexError, exact offset/line/column, and exact diagnostic.
+- [x] Kept the test in the existing Parser test file.
+- [ ] gofmt and focused Parser test execution.
+- [ ] Full tests, race, vet, fuzz, and Parser/Lexer coverage.
+- [ ] CI result confirmation and failure repair if required.
+- Validation: committed, not executed locally; no pass claimed.
+- Test commit: 3b2dcde976ede43beb0d38ba2d8f7f58dc4a7ce3.
+- CI: Go CI #3476 (50580236033) cancelled; no workflow run associated with this commit at archive time.
+- Plan: docs/plans/2026-12-20-parser-source-unassigned-binary-marker-increment-1317.md.
