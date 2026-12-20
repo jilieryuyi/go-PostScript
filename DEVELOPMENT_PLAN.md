@@ -997,4 +997,6 @@
 - [x] Extended existing Parser integration with escaped LF, escaped CR, and escaped CRLF continuation cases.
 - [x] Asserted decoded value, raw token spelling/source slice, exact source coordinates, and following operands.
 - [x] Added escaped LF and escaped CR to the existing Parser Fuzz corpus; no new test file or production change.
-- [ ] Hosted CI validation pending for source commit `ef20bb6ad5b80807d832518e217f6493afd76ed9`.
+- [ ] Hosted CI validation pending for source commit `a7091997c0c70eb27b6e9a0a37c5df11c8ec8ec2`.
+
+- Formatting follow-up: CI #3670 identified gofmt alignment in the new table struct; corrected field alignment and retriggered CI for final candidate SHA `a7091997c0c70eb27b6e9a0a37c5df11c8ec8ec2`.
