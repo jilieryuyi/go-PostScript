@@ -509,3 +509,11 @@
 - [x] Asserted root ordering/count and non-overlapping source spans across the entire top-level stream.
 - [ ] CI #3616 pending; full hosted validation not yet confirmed.
 - Source commit: `143b303e6aeb782efbc8a0f636b278d49e9a72ec`; tests remain consolidated in `parser/parser_test.go`.
+
+
+## Increment 1434 — Public-source BOS byte-order and composite-depth matrix
+- [x] Plan archived before implementation.
+- [x] Added 12 public `ParseSourceWithMaxDepth` cases: four BOS byte-order variants nested in array, procedure and dictionary composites.
+- [x] Every case rejects at depth 2 and accepts at depth 3; accepted AST checks preserve the nested integer payload.
+- [ ] CI #3617 (run `50613409386`) in progress; gofmt, tests, coverage, Race, Fuzz and Vet validation pending completion.
+- Source commit: `35773cafefbacaaaab7f10de71f2ea8ba615343e`; tests remain consolidated in `parser/parser_test.go`.
