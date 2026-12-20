@@ -2623,3 +2623,9 @@
 - [x] Code Golf binary-token sample rejected because its author reports Ghostscript execution errors and no byte-exact source is provided.
 - [ ] Verified native mixed-token sample and fixture-specific rights clearance.
 - [ ] Parser integration regression and current-HEAD CI acceptance.
+
+
+### CI note — 2026-12-21
+- Current docs-only HEAD: `fbd185966c8419b6390cc413a23ec3c72a636bbd`.
+- Canonical CI push workflow filters on Go source/module/workflow paths; Markdown-only plan/status/log updates do not trigger it.
+- Latest visible successful run #3827 validates `28adea6ad4e7bcd40d19deef042e2987d2318387`, not current HEAD. No current-HEAD CI result is claimed.
