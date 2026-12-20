@@ -515,7 +515,9 @@
 - [x] Plan archived before implementation.
 - [x] Added 12 public `ParseSourceWithMaxDepth` cases: four BOS byte-order variants nested in array, procedure and dictionary composites.
 - [x] Every case rejects at depth 2 and accepts at depth 3; accepted AST checks preserve the nested integer payload.
-- [ ] CI #3617 failed on gofmt alignment and dictionary AST assertion only. Both test-only issues are fixed; CI #3619 (run `50613646814`, final source SHA `de01aa700014a7873123c7b357c416fee475f850`) is pending.
+- [ ] CI #3617 failed on gofmt alignment and dictionary AST assertion only. Both test-only issues are fixed; CI #3619 (run `50613646814`, final source SHA `de01aa700014a7873123c7b357c416fee475f850`) passed all required checks.
 - Source commit: `35773cafefbacaaaab7f10de71f2ea8ba615343e`; tests remain consolidated in `parser/parser_test.go`.
 
 - CI #3617 diagnostics: gofmt field alignment and expected dictionary AST operands were wrong; updated test now accounts for dictionary key and value. No production code change. Final CI #3619 pending.
+
+- [x] Increment 1434 closed: CI #3619 passed gofmt, full tests, Lexer/Parser 100% statement coverage and gate, Race, all three Fuzz targets and Vet.
