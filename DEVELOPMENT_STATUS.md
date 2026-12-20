@@ -100,3 +100,5 @@
 - [ ] No source/test changes yet; avoid duplicating existing underflow tests.
 - [ ] CI #3547 (`50598311856`) pending with no jobs at last inspection; source validation is not yet established.
 - Plan: `docs/plans/2026-12-20-ieee754-decimal-underflow-rounding-audit-increment-1384.md`.
+
+- [x] Increment 1384.2: exact decimal candidates around half-minimum-subnormal verified with high-precision decimal comparison; Go runtime behavior still awaits package test.
