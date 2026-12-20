@@ -443,44 +443,34 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		stepsBefore := context.steps
 		randomStateBefore := context.randomState
 		callbackErr := operatorRegistry.Execute(name, context)
-		var integrityErr error
+
+		// Validate every protected field before selecting the returned error.
+		// A callback's own failure remains primary, but all mutations are still
+		// detected so the deferred transaction cleanup can restore the context.
 		randomStateChanged := context.randomState != randomStateBefore
 		if randomStateChanged && name != "rand" && name != "srand" {
 			context.randomState = randomStateBefore
-			integrityErr = fmt.Errorf("vm: operator modified random state")
-		}
-		integrityChanged := false
-		configurationChanged := i.Context != context || i.Operators != operatorRegistry || i.ExecutionStack != executionStack ||
-			i.executionGuard != guard || i.contextIdentity != identity ||
-			context.OperandStack != operandStack || context.DictionaryStack != dictionaryStack ||
-			context.ExecutionStack != executionStack || context.SystemDictionary != systemDictionary ||
-			context.UserDictionary != userDictionary
-		if configurationChanged {
-			integrityChanged = true
-			if integrityErr == nil {
-				integrityErr = fmt.Errorf("vm: operator modified interpreter configuration")
-			}
 		}
 		identityChanged := context.identity != identity
 		if identityChanged {
 			context.identity = identity
-			integrityChanged = true
-			if integrityErr == nil {
-				integrityErr = fmt.Errorf("vm: operator replaced execution context identity")
-			}
 		}
 		guardChanged := context.executionGuard != guard
 		if guardChanged {
 			context.executionGuard = guard
-			integrityChanged = true
-			if integrityErr == nil {
-				integrityErr = fmt.Errorf("vm: operator modified execution context guard")
-			}
 		}
-		if context.budget != executionBudget {
+
+		interpreterConfigurationChanged := i.Context != context || i.Operators != operatorRegistry ||
+			i.ExecutionStack != executionStack || i.executionGuard != guard || i.contextIdentity != identity
+		contextStackChanged := context.OperandStack != operandStack || context.DictionaryStack != dictionaryStack ||
+			context.ExecutionStack != executionStack
+		dictionaryMetadataChanged := context.SystemDictionary != systemDictionary || context.UserDictionary != userDictionary
+
+		budgetChanged := context.budget != executionBudget
+		if budgetChanged {
 			context.budget = executionBudget
-			integrityChanged = true
 		}
+		integrityChanged := budgetChanged
 		minimumSteps := stepsBefore
 		if stepsBefore < executionBudget {
 			minimumSteps++
@@ -493,25 +483,45 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 			context.steps = executionBudget
 			integrityChanged = true
 		}
-		// Extension callbacks may use the exported dictionary-stack operations,
-		// but they must not remove, reorder, or replace the permanent base
-		// dictionaries. Temporary begin/end scopes remain valid.
-		if err := dictionaryStack.validateEntries(); err != nil && integrityErr == nil {
-			integrityErr = fmt.Errorf("vm: operator modified dictionary stack: %w", err)
+
+		var dictionaryStackErr error
+		if err := dictionaryStack.validateEntries(); err != nil {
+			dictionaryStackErr = err
 		}
-		if _, err := context.permanentDictionaryDepth(); err != nil && integrityErr == nil {
-			integrityErr = fmt.Errorf("vm: operator modified permanent dictionary stack: %w", err)
+		var permanentDictionaryErr error
+		if _, err := context.permanentDictionaryDepth(); err != nil {
+			permanentDictionaryErr = err
 		}
-		if integrityChanged && integrityErr == nil {
-			integrityErr = fmt.Errorf("vm: operator modified execution budget state")
-		}
-		// A callback's own error is the most actionable failure. Integrity
-		// checks still run above so deferred cleanup can restore mutated state.
+
 		if callbackErr != nil {
 			return fmt.Errorf("vm: operator %s: %w", name, callbackErr)
 		}
-		if integrityErr != nil {
-			return integrityErr
+		if randomStateChanged && name != "rand" && name != "srand" {
+			return fmt.Errorf("vm: operator modified random state")
+		}
+		if identityChanged {
+			return fmt.Errorf("vm: operator replaced execution context identity")
+		}
+		if guardChanged {
+			return fmt.Errorf("vm: operator modified execution context guard")
+		}
+		if dictionaryStackErr != nil {
+			return fmt.Errorf("vm: operator modified dictionary stack: %w", dictionaryStackErr)
+		}
+		if permanentDictionaryErr != nil || dictionaryMetadataChanged {
+			if permanentDictionaryErr != nil {
+				return fmt.Errorf("vm: operator modified permanent dictionary stack: %w", permanentDictionaryErr)
+			}
+			return fmt.Errorf("vm: operator modified permanent dictionary stack")
+		}
+		if contextStackChanged {
+			return fmt.Errorf("vm: operator replaced an execution context stack")
+		}
+		if interpreterConfigurationChanged {
+			return fmt.Errorf("vm: operator modified interpreter configuration")
+		}
+		if integrityChanged {
+			return fmt.Errorf("vm: operator modified execution budget state")
 		}
 		return nil
 	}
