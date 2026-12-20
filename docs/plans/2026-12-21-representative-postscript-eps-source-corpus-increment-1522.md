@@ -20,9 +20,9 @@ This is a parser integration smoke test, not a claim of complete PLRM or DSC con
 
 - [x] Archive this plan before source implementation.
 - [x] Confirmed the sample is a valid structural PostScript/EPS source: DSC records are comments and the executable source contains procedure/dictionary definitions and graphics operators.
-- [ ] Add the representative source integration regression in the existing Parser test file.
+- [x] Add the representative source integration regression in the existing Parser test file.
 - [x] Asserted eight AST roots, procedure/dictionary structure, escaped string decoding, numeric values, literal/executable attributes, exact source slices, and CRLF-aware positions.
-- [ ] Keep all Parser tests grouped in `parser/parser_test.go`; no new test file.
+- [x] Keep all Parser tests grouped in `parser/parser_test.go`; no new test file.
 - [ ] Run gofmt, `go test ./...`, 100% Lexer/Parser statement coverage gates, Race, all three configured Fuzz targets, `go vet ./...`, and diagnostics upload through hosted CI on the exact final source SHA `7a0ab559d86a38fbd8cdfe2a41c2bbc27133611d`.
 
 ## Dependencies and workflow
@@ -79,3 +79,11 @@ This is a parser integration smoke test, not a claim of complete PLRM or DSC con
 - [x] Parser source grammar Fuzz passed.
 - [x] Parser arbitrary-token-stream Fuzz passed.
 - [ ] Vet and diagnostics upload remain pending.
+
+
+### Final implementation refinement
+- [x] Extracted the EPS bytes into one shared `representativeEPSProgramSource()` helper used by both the deterministic ParseSource regression and the public parity Fuzz seed, avoiding duplicate sample literals.
+- [x] Kept all changes in parser/parser_test.go; no new test file and no production code changes.
+- Source commit: 51fb5f278455963b2683252545a90bea018d68de.
+- [ ] Hosted CI must pass on the exact source SHA before completion.
+- Status: IMPLEMENTED — ACCEPTANCE PENDING CI.
