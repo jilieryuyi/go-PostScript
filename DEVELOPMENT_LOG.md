@@ -1394,3 +1394,11 @@
 - Removed the extra blank line in `cbcee1f` and corrected the allocation to `make([]byte, 0, n)` in `53e88e2504494f54ffae60a7587d11f9661348ee`.
 - CI #3708 (`50653441919`) passed all workflow steps on the exact corrected source SHA: gofmt, full tests, both 100.0% coverage gates, Race, all three Fuzz targets, Vet, artifact upload, and cleanup.
 - Increment 1474 is complete. Tests remain consolidated in parser/parser_test.go; no production changes or new test files.
+
+
+## 2026-12-21 — Increment 1475 planned and implemented
+- Audited increments 1473–1474 and identified the remaining integration gap: exhaustive 0xA0–0xFF bytes had not yet been exercised in nested public ParseSource procedure and dictionary contexts.
+- Archived the detailed plan before implementation at docs/plans/2026-12-21-postscript-exhaustive-high-bit-names-nested-composites-increment-1475.md.
+- Added TestParseSourceEveryHighBitNameByteInNestedComposites to parser/parser_test.go. It verifies executable, literal, and immediately-evaluated procedure operands plus literal dictionary keys and executable dictionary values.
+- Asserted nested AST shape, exact token text/value bytes, execution attributes, and byte-oriented source spans. No production code changes or new test files.
+- Hosted CI validation pending; increment remains in progress until every workflow gate succeeds.
