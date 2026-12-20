@@ -5920,3 +5920,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, focused VM tests, full tests, race, and vet; local execution is not available through this connection.
 - [x] Inspect Actions and commit status for the final test commit: no workflow run and no combined status checks are visible; test execution remains unverified.
 - Status: implementation and regressions committed; validation pending.
+
+
+### 2026-12-20 — Increment 1251: VM permanent dictionary-stack integrity
+- [x] Archive the plan before source/test changes: `docs/plans/2026-12-20-vm-permanent-dictionary-integrity-increment-1251.md`.
+- [x] Revalidate dictionary-stack entries and permanent base metadata after every operator callback.
+- [x] Reject corruption of permanent base entries and rely on Execute failure cleanup to restore the entry snapshot; valid temporary scopes remain permitted.
+- [x] Add grouped regressions in existing `vm/vm_test.go` for popping userdict, replacing systemdict, inserting a nil entry, restoring state, interpreter reuse, and valid temporary scope push/pop (`ccf32de981ff289f7a1eb52a0d747d90c296d7e0`).
+- [x] Keep tests in the existing VM test file; no new test file.
+- [ ] Run gofmt, focused VM tests, full tests, race, and vet; local execution is unavailable through this connection.
+- [x] Inspect Actions and combined status for the final test commit: no workflow run and no status checks are visible; test execution remains unverified.
+- Status: implementation and regression tests committed; validation pending.
