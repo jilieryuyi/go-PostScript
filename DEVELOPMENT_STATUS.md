@@ -470,7 +470,7 @@
 - [x] Plan archived before source change.
 - [x] Added four valid Level 1/2/3/EPS examples and two malformed near-neighbor examples to the existing `FuzzParseSourcePublicAPIParity` seed corpus.
 - [x] Fuzz target exercises public API vs explicit pipeline parity, stable errors/no partial AST, and recursive AST invariants.
-- [ ] CI #3611 (run `50611979298`) queued for the new source revision; formatting, full tests, 100% coverage, Race, Fuzz and Vet pending.
+- [x] CI #3611 (run `50611979298`) passed gofmt, full tests, 100% Lexer/Parser statement coverage and gate, Race, all three Fuzz targets, and Vet.
 - Kept all work in `parser/parser_test.go`; no production code changes and no new test files. Source commit: `3bcbfc0906cd3a0e8995b0ed03f28ebe95c61e25`.
 
 
@@ -478,5 +478,13 @@
 - [x] Dedicated plan archived before implementation.
 - [x] Added two public `ParseSource` integration cases: ASCII + Binary Object Sequence + ASCII, and ASCII + binary integer token + ASCII.
 - [x] Asserted top-level object order, decoded binary values, composite AST shape and strictly increasing source byte offsets.
-- [ ] CI #3613 (run `50612265891`) is queued for source SHA `0f8ee188a7bc88ce4012c0f75a7a073d0eaa62e5`; validation pending.
+- [x] CI #3613 (run `50612265891`) passed gofmt, full tests, 100% Lexer/Parser statement coverage and gate, Race, all three Fuzz targets, and Vet.
 - Kept tests in `parser/parser_test.go`; no production code changes or new test files.
+
+
+## Increment 1431 — Opaque binary payload source-span integration
+- [x] Plan archived before source change.
+- [x] Added non-overlapping source span assertions around BOS and binary integer tokens.
+- [x] Added binary string payload integration with delimiter/high-bit bytes and CRLF; asserts exact bytes and next token's line/column.
+- [ ] CI #3614 pending; full validation not yet confirmed.
+- Source commit: `a99bff45fda2e8c4b20f9fe2ba196273b8a3249c`; tests remain grouped in `parser/parser_test.go`.
