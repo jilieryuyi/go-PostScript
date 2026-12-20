@@ -1546,5 +1546,6 @@
 - [x] Added ASCII true/false, numeric-lookalike words, literal-name controls, and null-like name classification in array, procedure, and dictionary value contexts.
 - [x] Added binary Boolean primitive coverage through ParseSource in the same three contexts.
 - [x] Asserted token kinds/values, executable attributes, raw token spelling/bytes, AST order, and exact source spans.
-- [ ] Hosted CI #3756 (run `50665640894`) queued on final test source SHA `5cdd9da955c8216f0a354557d91492fde012eea6`; all steps must pass.
+- [x] CI #3756 (run `50665640894`) failed the gofmt gate due one extra blank line; tests were skipped. Fixed in commit `98a9d7e9a408a5dd62fa4e16b41cd8e1fb47b68b`.
+- [ ] Replacement CI #3757 (run `50665723399`) queued on corrected source SHA `98a9d7e9a408a5dd62fa4e16b41cd8e1fb47b68b`; all steps must pass.
 - Plan: `docs/plans/2026-12-21-postscript-boolean-parse-source-increment-1497.md`.
