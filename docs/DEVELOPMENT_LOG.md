@@ -8239,3 +8239,19 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Prior run #3391 was cancelled when the increment 1260 source commit was pushed; it had not started executing. This is not a code test failure and not a pass.
 - Do not claim gofmt, tests, 100% coverage, race, fuzz, or vet passed until #3392 completes.
 
+### 2026-12-20 — Increment 1261: BOS Type 2 non-finite real Parser rejection
+- [x] Archived the focused plan before implementation.
+- [x] Added `TestParseBOSIEEE754NonFiniteRealSourceToAST` to existing `parser/parser_test.go`.
+- [x] Covered positive infinity, negative infinity, and quiet NaN for BOS token types 128–131 (12 cases).
+- [x] Asserted Lexer produces a BOS token and Parser rejects materialization with `*SyntaxError`, exact diagnostic `binary real object has non-finite payload`, and the BOS token start position.
+- [x] No production source changes and no new test files.
+- [ ] gofmt, focused/full tests, 100% coverage, race, fuzz, and vet await CI.
+- Source commit: `d77d5a8d4f342efacbb79cbd71279fa1f3403b58`.
+- CI #3393 (run ID `50564435420`) targets this source commit and is queued; no validation result is claimed.
+
+
+## CI checkpoint — increment 1261
+- CI #3393 (ID `50564435420`) targets source commit `d77d5a8d4f342efacbb79cbd71279fa1f3403b58`; current run status is `queued`.
+- Prior run #3392 (ID `50564166129`) remains pending/queued and has no executed steps. The workflow uses same-ref concurrency cancellation; recheck run and job states before claiming any validation.
+- No test, coverage, race, fuzz, or vet result is available.
+
