@@ -6843,3 +6843,12 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Local gofmt/tests/race/vet/fuzz/coverage not executed; no pass is claimed.
 - [ ] Go CI #3449 remains queued; completion pending.
 - Plan archive: docs/plans/2026-12-20-parser-recursive-ast-isolation-increment-1293.md.
+
+
+## Increment 1294 — Detect offset-overlapping AST child slices
+- [x] Identified the shifted-slice blind spot in increment 1293's recursive AST isolation check.
+- [x] Added all-pairs child-slot address comparisons so partial/offset overlap is detected.
+- [x] Kept the regression in parser/parser_test.go; no new test file or production change.
+- [ ] Local gofmt/tests/race/vet/fuzz/coverage not run; no pass is claimed.
+- [ ] CI #3450 was still queued at inspection; final commit CI validation pending.
+- Plan archive: docs/plans/2026-12-20-parser-offset-overlap-isolation-increment-1294.md.
