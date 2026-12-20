@@ -1735,3 +1735,11 @@
 - [ ] Keep tests in `parser/parser_test.go`; no new test file and no production changes absent a demonstrated defect.
 - [ ] Complete all hosted CI gates on final source SHA.
 - Plan: `docs/plans/2026-12-21-postscript-bos-tag-parse-source-increment-1511.md`.
+
+ 
+### Increment 1511 implementation update — CI pending
+- [x] Added `TestParseSourceBOSPreservesTagMetadataAcrossContexts`: seven representative tag bytes × four BOS encodings × four contexts.
+- [x] Added `TestParseSourceBOSRejectsNonzeroSubsequentRecordTagAcrossContexts`: four BOS encodings × four contexts.
+- [x] Assertions cover sequence metadata, decoded object, source span, LexError, atomic failure, and exact BOS introducer position.
+- [x] Tests remain in `parser/parser_test.go`; no production changes.
+- [ ] Hosted CI pending on source SHA `0c978f1ca6cfd3f25bcfba87ace9ad7f59ec693a`.
