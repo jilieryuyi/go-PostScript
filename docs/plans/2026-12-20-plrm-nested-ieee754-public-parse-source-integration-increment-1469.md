@@ -32,3 +32,12 @@ Extend the bit-exact IEEE-754 public ParseSource checks from top-level atoms int
 - Dictionary children are represented as alternating key/value nodes; assert the numeric value at the correct child index.
 - Compare math.Float64bits so negative zero is not lost.
 - Avoid claiming comprehensive numeric conformance from a representative nested integration test.
+
+
+## Implementation update
+- [x] Added TestParseSourceNestedDecimalRealIEEE754Boundaries in parser/parser_test.go.
+- [x] Covered largest finite in an array, smallest positive subnormal in a procedure, and negative underflow-to-zero in a dictionary value.
+- [x] Asserted composite node kinds, exact float64 bits, Real atom metadata, source spelling, and CRLF-aware byte/line/column spans.
+- [x] No new test files or production changes.
+- Source commit: `e96139340ffc91e26a5c659fc63337acfaad3608`.
+- [ ] Hosted CI validation pending.
