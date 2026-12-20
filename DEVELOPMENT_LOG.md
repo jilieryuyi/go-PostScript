@@ -1062,3 +1062,5 @@
 - Replacement hosted CI validation pending.
 
 - CI #3663 logs confirmed the new test's remaining failures: expected decoded string was written as literal `\\x07` instead of byte `0x07`; the second string's end column should be 7, and the third string's end is offset 35 at line 3 column 3. Corrected these in commit `0cea002daf39e8f4f36fcf976b52a9b3df5805c3`. CI #3663 was superseded/cancelled after the correction; CI #3665 is the final validation candidate.
+
+- CI #3664 additionally found a stale expected start offset in `TestParsePreservesFormFeedCommentInsideComposite`: after the closing bracket and separator space, the trailing integer begins at byte offset 15 (column 16), not offset 14. Corrected the assertion in commit `00c62278fd4096054a79b6933201ef647e73f07c`; no production code change.
