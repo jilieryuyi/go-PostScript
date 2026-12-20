@@ -7174,3 +7174,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Inspect runner steps and logs once started; repair confirmed failures.
 - [ ] Complete full tests, race, vet, gofmt, fuzz and Lexer/Parser coverage gates.
 - Plan archive: `docs/plans/2026-12-20-vm-peek-ci-increment-1357.md`.
+
+
+## Increment 1358 — OperandStack Clear storage-release regression
+- [x] Reconfirmed CI #50587802311 and job #156094845817 remain queued without execution steps.
+- [x] Audited `OperandStack.Clear`: it already zeroes live slots before truncating; implementation is retained unchanged.
+- [ ] Extend existing `vm/vm_test.go` to assert every previously live backing-array slot becomes the zero `object.Object` after Clear.
+- [ ] Run focused/full tests and record actual CI evidence.
+- Plan archive: `docs/plans/2026-12-20-operand-stack-clear-increment-1358.md`.
