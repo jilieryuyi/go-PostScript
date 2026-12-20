@@ -1026,3 +1026,9 @@
 - [x] Added CRLF-prefix position coverage; asserted nil Program, lexer error type/message, and exact opening-delimiter position.
 - [x] Added truncated octal inputs to existing Parser Fuzz corpus; no production changes or new test files.
 - [ ] Hosted CI validation pending for source commit `45ef4e2176f49e35b2c953f5a7af21a8ff6f8d83`.
+
+ 
+### Increment 1463 CI correction
+- [x] Diagnosed the CRLF case fixture: it had an unintended closing parenthesis and therefore was not truncated.
+- [x] Removed that delimiter; correction commit `318fa412c77557e9f41715ea8c95ffc77876f8a2`.
+- [ ] Re-run and verify all hosted CI gates.
