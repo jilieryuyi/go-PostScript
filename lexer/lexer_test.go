@@ -3488,8 +3488,19 @@ func TestLexerEveryBinaryIntroducerTerminatesWordAndName(t *testing.T) {
 					if tok.Kind != tc.kind || tok.Value != "x" {
 						t.Fatalf("token = (%s, %#v), want (%s, %q)", tok.Kind, tok.Value, tc.kind, "x")
 					}
-					if l.off != len(tc.source)-1 {
-						t.Fatalf("lexer offset = %d, want introducer offset %d", l.off, len(tc.source)-1)
+					wantText := string(tc.source[:len(tc.source)-1])
+					if tok.Text != wantText {
+						t.Errorf("token text = % x, want % x", []byte(tok.Text), []byte(wantText))
+					}
+					wantEnd := len(wantText)
+					if tok.Start != (Position{Offset: 0, Line: 1, Column: 1}) {
+						t.Errorf("token start = %+v, want offset 0 at 1:1", tok.Start)
+					}
+					if tok.End != (Position{Offset: wantEnd, Line: 1, Column: wantEnd + 1}) {
+						t.Errorf("token end = %+v, want offset %d at 1:%d", tok.End, wantEnd, wantEnd+1)
+					}
+					if l.off != wantEnd {
+						t.Fatalf("lexer offset = %d, want introducer offset %d", l.off, wantEnd)
 					}
 				})
 			}
