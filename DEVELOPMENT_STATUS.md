@@ -6956,3 +6956,15 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] CI confirmation and demonstrated failure repair.
 - Validation: pending; no test pass claimed.
 - Plan: docs/plans/2026-12-20-typed-nil-pointer-public-api-increment-1304.md.
+
+
+## Increment 1305 — Resolved literal BOS Type 3 source semantics
+- [x] Add a resolved literal Type 3 BOS record to the existing mixed-outcome source API regression.
+- [x] Assert resolved literal value, LiteralName token kind, and non-executable AST state.
+- [x] Assert callback source order across four mixed records.
+- [x] Keep test in parser/parser_test.go.
+- [ ] gofmt and focused/full tests.
+- [ ] Race, vet, fuzz, and lexer/parser coverage verification.
+- [ ] CI confirmation and demonstrated failure repair.
+- Validation: pending; no test pass claimed.
+- Plan: docs/plans/2026-12-20-resolved-literal-bos-type3-increment-1305.md.
