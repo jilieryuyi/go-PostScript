@@ -6254,3 +6254,9 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Archive plan and correct the existing table-driven VM regression test without changing runtime behavior.
 - [ ] Validate VM suite and Race in CI.
 - Status: test-only correction committed; CI pending.
+
+
+## Increment 1280 — dictionary copy test fixtures
+- [x] Fix dictionary fixture capacities in the existing `vm/vm_test.go` tests.
+- [ ] Confirm VM suite and Race through CI.
+- Status: test fixture correction committed; CI pending.
