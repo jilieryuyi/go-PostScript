@@ -10,12 +10,12 @@ Go CI #3335 parser logs show:
 - `TestParserValidationHelperContracts/token_stream_preflight/negative_source_span` expects the diagnostic position to clamp a negative offset to zero rather than expose an invalid negative source offset.
 
 ## Tasks
-- [ ] Keep token kind, source span, coordinate, structural-payload, and source-order checks in preflight.
-- [ ] Move atom and homogeneous-number-array payload validation to normal parse traversal (the existing `parseObject` branches already validate these payloads).
-- [ ] Preserve resolver side-effect safety: resolver-enabled parsing still performs grammar/payload preflight before callbacks.
-- [ ] Normalize diagnostic positions for negative source offsets without changing the actual SyntaxError message.
+- [x] Kept token kind, source span, coordinate, structural-payload, and source-order checks in preflight.
+- [x] Removed atom and homogeneous-number-array payload validation from the global metadata preflight; existing parse branches now report malformed payloads at the correct runtime cursor.
+- [x] Resolver-enabled parsing still performs a full side-effect-free parse preflight before resolver callbacks.
+- [x] Clamp negative offsets in preflight diagnostic positions to zero without changing the SyntaxError message.
 - [ ] Add/retain focused tests in existing `parser/parser_test.go`; no new test file.
 - [ ] Verify parser tests, exact Parser 100.0% statement coverage, full tests, race, fuzz, and vet.
 
 ## Status
-Plan archived before source modification. Runtime validation pending.
+Implementation committed as `bcc0ce6406362bda9504b14e3c0b765f5777eef6`. CI validation pending.
