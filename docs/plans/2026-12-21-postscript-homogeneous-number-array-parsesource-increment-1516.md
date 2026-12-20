@@ -33,3 +33,16 @@ Verify the public ParseSource path for LanguageLevel 2/3 homogeneous-number-arra
 
 ## Status
 COMPLETED — homogeneous-number-array ParseSource integration is covered and all hosted quality gates pass.
+
+
+### Final acceptance — CI #3806
+- [x] gofmt passed on source SHA 9770ef253c75f03dcfafa3b6df342f106430144f.
+- [x] `go test ./...` passed.
+- [x] Lexer and Parser statement coverage each passed the 100.0% enforcement gate.
+- [x] `go test -race ./...` passed.
+- [x] Lexer grammar fuzz passed.
+- [x] Parser source grammar fuzz passed.
+- [x] Parser arbitrary-token-stream fuzz passed.
+- [x] `go vet ./...` passed.
+- [x] Hosted GitHub Actions CI #3806 / run 50677091938 completed with conclusion SUCCESS on the exact source SHA.
+- Status: COMPLETED — all acceptance gates passed.
