@@ -3755,6 +3755,12 @@ func TestDecodeBinaryObjectSequenceRejectsInvalidSystemNameReferences(t *testing
 			want:   "reserved negative name length",
 		},
 		{
+			name:   "minimum signed name length",
+			length: 0x8000,
+			value:  0,
+			want:   "reserved negative name length",
+		},
+		{
 			name:     "undefined resolved system name",
 			length:   0xffff,
 			value:    7,
