@@ -31530,9 +31530,23 @@ func TestParseSharedCyclicBOSRootsPreserveResolverTraversalOrder(t *testing.T) {
 	if &program.Nodes[0].Children[0] == &program.Nodes[1].Children[0] {
 		t.Fatal("different token roots unexpectedly share AST branch storage")
 	}
-	program.Nodes[0].Children[0].Children[0].Children[0].Token.Value = "mutated-first-root"
-	if program.Nodes[1].Children[0].Children[0].Children[0].Token.Value != "cycle-shared-a" {
-		t.Fatal("mutating first root changed the second root's shared-source expansion")
+	// Mutate every corresponding resolved-name leaf in the first token root.
+	// Each expansion must own independent AST storage even though both roots
+	// originate from the same cyclic BOS source graph.
+	for branchIndex := range program.Nodes[0].Children {
+		for nestedIndex := range program.Nodes[0].Children[branchIndex].Children {
+			first := &program.Nodes[0].Children[branchIndex].Children[nestedIndex].Children[0]
+			second := &program.Nodes[1].Children[branchIndex].Children[nestedIndex].Children[0]
+			if first == second {
+				t.Fatalf("branch %d nested %d unexpectedly shares AST leaf storage across roots", branchIndex, nestedIndex)
+			}
+			wantSecond := second.Token.Value
+			first.Token.Value = "mutated-first-root"
+			if second.Token.Value != wantSecond {
+				t.Fatalf("mutating root 0 branch %d nested %d changed root 1 value to %#v, want %#v",
+					branchIndex, nestedIndex, second.Token.Value, wantSecond)
+			}
+		}
 	}
 	if p.pos != 3 || p.depth != 0 {
 		t.Errorf("parser state = pos %d depth %d, want 3/0", p.pos, p.depth)
