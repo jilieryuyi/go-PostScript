@@ -6523,3 +6523,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Verify ReadOnly/ExecuteOnly behavior against PLRM before changing tests or production code.
 - [ ] Correct only demonstrably invalid assertions/fixtures, then re-run CI.
 - [ ] CI #3401 remains pending/queued; no validation result yet.
+
+
+## CI #3401 interim
+- [x] Formatting check passed.
+- [x] Main `go test ./...` failed.
+- [x] Lexer/Parser coverage collection and 100% statement coverage enforcement passed.
+- [ ] Race/fuzz/vet/artifact steps are still pending; run remains in progress.
+- [ ] Correct confirmed test-only defects in the next combined source batch: wrong `shared` key expectation; detached snapshot should remain `Xc`; two dictionary fixtures need capacity 2 and 3 respectively; IEEE-754 signbit must track the actual sign bit.
