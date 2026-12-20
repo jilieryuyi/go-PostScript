@@ -2111,3 +2111,6 @@
 
 
 - CI #3818 已通过 gofmt 和完整 `go test ./...`，新增 84 组畸形二进制基础 Token 的 ParseSource 失败原子性用例全部通过；覆盖率、Race、Fuzz、Vet 和诊断产物继续执行。
+
+
+- CI #3818 的 Lexer/Parser 覆盖率采集、100.0% 语句覆盖率门禁和覆盖率报告上传全部通过；Race、Fuzz、Vet 与诊断上传继续执行。
