@@ -370,3 +370,11 @@
 - [ ] Formatting, focused/full tests, coverage, Race, Fuzz, Vet, and hosted CI validation remain pending.
 - CI #3595 (run 50608181455) remained queued with no steps; source commit 91488027d94201cf38bd01d73f16aa6e3cb9a0ee triggered replacement CI #3596 (run 50609413158), which is also queued. Neither run is a pass.
 - Plan: `docs/plans/2026-12-20-lexer-escaped-cr-position-accounting-increment-1417.md`.
+
+
+## Increment 1418 — Escaped CR followed by independent CR
+- [x] Audited existing escaped-CR and CRLF continuation cases.
+- [x] Added adjacent-CR regression to the existing detailed line-ending position matrix in `lexer/lexer_test.go`: the escaped first CR is removed, while the following unescaped CR becomes a decoded newline.
+- [ ] Formatting, focused/full tests, coverage, Race, Fuzz, Vet, and CI validation remain pending.
+- CI #3596 was queued at the start of this increment; new source commit `1e65fd4d93a26ef2a11248da38faa946266be764` triggers a replacement run. No passing result is claimed.
+- Plan: `docs/plans/2026-12-20-lexer-escaped-cr-followed-by-cr-increment-1418.md`.
