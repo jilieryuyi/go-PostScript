@@ -2246,3 +2246,10 @@
 - [x] Lexer and Parser 100.0% statement coverage gates passed.
 - [x] Race detector passed.
 - [ ] Fuzz and Vet remain pending; acceptance still open.
+
+
+## Increment 1518 — COMPLETED
+- [x] ParseSource matrix for Display PostScript-only 147/148 and unassigned 150–159.
+- [x] Homogeneous-array opaque payload CRLF, bare CR, bare LF, and boundary CRLF source-position integration.
+- [x] CI #3810 / run 50677862710 SUCCESS on exact source SHA 4ab7a35cd6fa3a0c4851bf0a8d777ad33b1c9255.
+- [x] gofmt, full tests, 100% Lexer/Parser coverage, Race, all three Fuzz targets, Vet, and diagnostics upload passed.
