@@ -5878,3 +5878,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 - Increment 1246 follow-up: added explicit ReadOnly executable interval-view assertions for both Array and String in the same `object/object_test.go`; final test commit is `b0c7f406414f77c1e145f8fffa12d5d94e728bde`.
 - CI follow-up: no Go CI or Runner Diagnostic run is currently associated with the final Increment 1246 test commit. The prior Go CI #3369 for Increment 1245 was cancelled before steps executed; no passing or failing test result can be inferred.
+
+
+### 2026-12-20 — Increment 1247: VM execution-context identity guard ordering
+- [x] Archive plan before source changes: `docs/plans/2026-12-20-vm-execution-identity-guard-order-increment-1247.md`.
+- [x] Move interpreter completeness/configuration and context identity reads behind the shared execution-guard admission check (`cb9a618f8f78627d592f45d94b66886571833502`).
+- [x] Preserve inactive-execution identity mismatch behavior with a focused regression in existing `vm/vm_test.go` (`09f8c7a4e9fe27f8ff6d5e7d1b9c46789b02e5e5`).
+- [x] Retain the existing whole-context-replacement regression, which verifies reentrant Execute reports `execution already in progress` while the outer execution is active.
+- [x] Keep all VM tests in `vm/vm_test.go`; no new test file.
+- [ ] Run gofmt, focused VM tests, full tests, race, and vet; execution is not available through this GitHub connection.
+- [x] Inspect CI: Go CI #3372 for source commit `cb9a618` was cancelled while queued; its test job had no steps. No workflow run is visible for final test commit `09f8c7a`.
+- Status: source and regression commits complete; test/CI validation pending.
