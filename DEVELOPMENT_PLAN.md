@@ -7078,3 +7078,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Archived this incremental plan at docs/plans/2026-12-20-vm-formatting-ci-recovery-increment-1347.md.
 - [ ] Verify that the new source commit receives a CI run and inspect its logs/result.
 - [ ] Complete full tests, Lexer/Parser 100% statement coverage, race, fuzz, and go vet before marking validation complete.
+
+
+## Increment 1348 — CI historical diagnostics and current-run isolation
+- [x] Rechecked CI #3512: queued, no runner allocation or logs.
+- [x] Read full historical #3491 job logs and recorded exact old-revision failure categories without attributing them to current main.
+- [x] Confirmed historical Lexer coverage 100%, Parser coverage gate passed, and fuzz steps passed, while behavioral tests/race build/vet had failures on the old revision.
+- [x] Archived evidence and next actions in docs/plans/2026-12-20-ci-historical-diagnostics-increment-1348.md.
+- [ ] Inspect #3512 current-source logs when runner starts; no validation status is inferred while queued.
