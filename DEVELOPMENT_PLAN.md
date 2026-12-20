@@ -6766,3 +6766,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Test commit: ac98697882aab970b282c04b036fe9529c7b2412.
 - CI: Go CI #3478 (50580556731) cancelled; no run is associated with this increment's test commit at archive time.
 - Plan archive: docs/plans/2026-12-20-truncated-bos-header-source-api-increment-1319.md.
+
+- CI follow-up: Go CI #3479 (run 50580739645) was created for test commit ac98697882aab970b282c04b036fe9529c7b2412; test job 156073111758 is queued.
