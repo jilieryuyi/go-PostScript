@@ -39,3 +39,9 @@ For both selected fixed-point scales, signed int32 boundary mantissas decode to 
 - CI #3762's formatting and 100% coverage gates passed; all three Fuzz targets and `go vet` passed. The ordinary and race test steps failed due to the same fixture expectation error.
 - Correction committed on `main` as `a7188c74884ba42e5fa0cc39d1028bf07f57e504`; full CI for this corrected SHA is required before marking Increment 1500 complete.
 \n- Follow-up CI #3763 on the first correction commit exposed an editing-scope regression: the bulk text replacement also removed the `native` fixture field from an existing IEEE-754 non-finite test, causing parser test compilation to fail. Restored that field without changing its native-real fixture behavior in commit `9a691f9635dbc80495acc473daceb13e0987b77f`. The corrected fixed-point test itself now encodes the mantissa by BOS sequence byte order. CI on this latest commit remains required.\n
+
+## Completion
+- [x] Added Type 2 fixed-point ParseSource integration for scales 1 and 31, signed int32 minimum/maximum, token types 128–131, and top-level/array/procedure/dictionary-value contexts in consolidated `parser/parser_test.go`.
+- [x] CI #3762 and #3763 failures were diagnosed from job logs: wrong fixture byte order for nonzero scales, followed by a fixture-edit regression restoring the IEEE-754 `native` field.
+- [x] Final source SHA `9a691f9635dbc80495acc473daceb13e0987b77f` passed CI #3764 (run `50667736383`); all 20 executed steps succeeded, including gofmt, tests, 100% Lexer/Parser coverage gates, Race, three Fuzz targets, and Vet.
+- [x] Increment 1500 completed; tests remain consolidated with no new test file.
