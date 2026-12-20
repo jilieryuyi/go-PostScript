@@ -848,3 +848,8 @@
 - [x] CI #3648 reported gofmt failure on source commit `1b599c221587ea7556323eb1905f2ff19d7adaba`; root cause was one extra blank line before the appended test declaration.
 - [x] Removed the extra blank line in commit `41e5168fdcdc0e1f083073d0c41ea607a270a2e9`.
 - [ ] Validate the correction commit with all hosted CI gates; fix any further failures.
+
+### Increment 1452 semantic/formatting repair
+- [x] CI #3649 showed one trailing blank line still failed gofmt and parser tests exposed incorrect expectations for ASCII `null` and `mark`.
+- [x] Corrected both to executable `lexer.Name` tokens with string values, removed trailing blank lines, commit `d01f8ee2e917034b303c6abb4a3f7d8ca939c581`.
+- [ ] Validate this correction through all hosted CI gates.
