@@ -6674,5 +6674,6 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 
 ## Increment 1275 — VM control-scope and execution-budget semantics
 - [x] Archived the investigation plan before code changes.
-- [ ] Source/test work waits for CI #3422 (run `50571221778`) to finish.
+- [x] Object three-node cycle assertion corrected in `object/object_test.go`; source commit `156e8fe3a20d4c4b34b9870a49fc2859df8b021f`.
+- [ ] CI validation pending; run #3422 remained queued and is superseded by the new source commit.
 - [ ] Confirm PostScript stopped/stop semantics, Tick budget accounting, marker cleanup, and dictionary rollback from failing test evidence.
