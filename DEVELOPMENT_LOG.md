@@ -2406,3 +2406,9 @@
 - Increment 1532 final documentation commit passed CI #3879 on exact SHA `55d5761daab6ab464a99b7d5afdd5f327b818449`.
 - Recorded the next increment before implementation: verify that BOS identity-cache keys include sequence identity and the full offset/length range, not only local offsets.
 - Regressions will remain in existing `vm/vm_test.go`; no new test file planned.
+
+## 2026-12-21 — Increment 1533 implementation checkpoint
+- Added end-to-end regression for separate BOS tokens with identical local reference offsets/lengths; their array objects must remain distinct.
+- Added end-to-end regression for references sharing an object-table start but declaring different lengths; the resulting arrays must remain distinct.
+- Both cases exercise PostScript `eq` through parser, object conversion, and VM. No production changes and no new test file.
+- Test commit: `0ef8f56bc627b9ab708838d9968c31d5881818a4`. Hosted CI pending.
