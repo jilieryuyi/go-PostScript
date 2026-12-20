@@ -14,7 +14,7 @@ Audit the boundary between Lexer token kinds and Parser object dispatch against 
 - [x] 1411.5 Verified existing regression coverage includes source spans, resolver preflight/side effects, depth boundaries, and cursor rollback.
 - [ ] 1411.6 Run gofmt and review the exact diff; commit to `main` only.
 - [ ] 1411.7 Inspect hosted CI execution and logs, then run/confirm full tests, Race, Lexer/Parser statement coverage, Fuzz, and Vet. Never mark unexecuted stages complete.
-- [ ] 1411.8 Incrementally update this plan and repository development plan/status/log.
+- [x] 1411.8 Incrementally updated this plan and repository development plan/status/log.
 
 ## Constraints
 - Work on `main` only.
@@ -28,3 +28,9 @@ Audit the boundary between Lexer token kinds and Parser object dispatch against 
 - Lexer declares 20 token kinds; Parser dispatch accounts for all of them.
 - No production defect or missing token-dispatch test was established by this audit. No code change was justified.
 - CI #3586 remains queued; hosted validation is still pending.
+
+
+## Validation reconciliation — 2026-12-20
+- CI #3586 did execute and provided evidence: Lexer 745/745 statements (100.0%), Parser 712/712 statements (100.0%), `go test -race ./...` passed, all three configured fuzz targets passed, and `go vet ./...` passed.
+- The CI run failed only at the Go formatting gate; ordinary `go test ./...` was skipped. The exact formatting repair is tracked separately in Increment 1412.
+- Audit work is complete; 1411.6 is superseded by Increment 1412's formatting remediation. Hosted CI validation is not green until Increment 1412's replacement run passes.
