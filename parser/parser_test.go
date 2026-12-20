@@ -31503,30 +31503,35 @@ func TestParseSharedCyclicBOSRootsPreserveResolverTraversalOrder(t *testing.T) {
 			t.Fatalf("root %d = %#v, want two BOS roots at %+v..%+v", rootIndex, root, wantStart, wantEnd)
 		}
 		for branchIndex, branch := range root.Children {
-			wantValue := "cycle-shared-a"
-			if branchIndex == 1 {
-				wantValue = "cycle-shared-b"
-			}
 			if branch.Kind != ArrayNode || len(branch.Children) != 2 {
-				t.Fatalf("root %d branch %d = %#v, want name and cycle children", rootIndex, branchIndex, branch)
+				t.Fatalf("root %d branch %d = %#v, want nested branch pair", rootIndex, branchIndex, branch)
 			}
-			name := branch.Children[0]
-			if name.Kind != AtomNode || name.Token.Kind != lexer.Name ||
-				name.Token.Value != wantValue || !name.Executable {
-				t.Errorf("root %d branch %d name = %#v, want executable %q", rootIndex, branchIndex, name, wantValue)
-			}
-			closing := branch.Children[1]
-			if closing.Kind != ArrayNode || len(closing.Children) != 1 ||
-				closing.Children[0].Kind != ArrayNode || len(closing.Children[0].Children) != 0 {
-				t.Errorf("root %d branch %d cycle branch = %#v, want nested finite empty closure", rootIndex, branchIndex, closing)
+			for nestedIndex, nestedBranch := range branch.Children {
+				wantValue := "cycle-shared-a"
+				if nestedIndex == 1 {
+					wantValue = "cycle-shared-b"
+				}
+				if nestedBranch.Kind != ArrayNode || len(nestedBranch.Children) != 2 {
+					t.Fatalf("root %d branch %d nested %d = %#v, want name and cycle children", rootIndex, branchIndex, nestedIndex, nestedBranch)
+				}
+				name := nestedBranch.Children[0]
+				if name.Kind != AtomNode || name.Token.Kind != lexer.Name ||
+					name.Token.Value != wantValue || !name.Executable {
+					t.Errorf("root %d branch %d nested %d name = %#v, want executable %q", rootIndex, branchIndex, nestedIndex, name, wantValue)
+				}
+				closing := nestedBranch.Children[1]
+				if closing.Kind != ArrayNode || len(closing.Children) != 1 ||
+					closing.Children[0].Kind != ArrayNode || len(closing.Children[0].Children) != 0 {
+					t.Errorf("root %d branch %d nested %d cycle branch = %#v, want finite empty closure", rootIndex, branchIndex, nestedIndex, closing)
+				}
 			}
 		}
 	}
 	if &program.Nodes[0].Children[0] == &program.Nodes[1].Children[0] {
 		t.Fatal("different token roots unexpectedly share AST branch storage")
 	}
-	program.Nodes[0].Children[0].Children[0].Token.Value = "mutated-first-root"
-	if program.Nodes[1].Children[0].Children[0].Token.Value != "cycle-shared-a" {
+	program.Nodes[0].Children[0].Children[0].Children[0].Token.Value = "mutated-first-root"
+	if program.Nodes[1].Children[0].Children[0].Children[0].Token.Value != "cycle-shared-a" {
 		t.Fatal("mutating first root changed the second root's shared-source expansion")
 	}
 	if p.pos != 3 || p.depth != 0 {
