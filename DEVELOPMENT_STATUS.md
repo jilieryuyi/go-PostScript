@@ -6102,3 +6102,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Verify parser tests, exact Parser 100.0% coverage, full tests, race, fuzz, and vet.
 - Status: implementation committed; current-source CI pending.
 
+
+
+## Increment 1234 — parser preflight/payload separation
+- [x] Archived plan: `docs/plans/2026-12-20-parser-preflight-payload-validation-increment-1234.md`.
+- [x] Identified CI-backed parser behavior mismatch: atom payloads are validated globally before parsing, although runtime malformed-payload tests require earlier valid roots to be consumed; source metadata must still preflight globally.
+- [ ] Separate metadata preflight from atom payload validation and clamp negative source-offset diagnostics.
+- [ ] Validate parser coverage and all CI checks.
+- Status: plan archived; implementation pending.
