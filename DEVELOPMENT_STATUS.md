@@ -1241,4 +1241,12 @@
 ### Increment 1473 CI correction — IN PROGRESS
 - [x] CI #3703 identified one extra blank line before the test function; removed it.
 - [x] CI #3703 exposed the fixture's 0x80 byte as a binary-token introducer. Replaced it with 0xA0, which remains ordinary high-bit name data.
-- [ ] Confirm corrected fixture through gofmt, full tests, coverage, Race, Fuzz, Vet, and hosted CI.
+- [x] CI #3705 (`50652589737`) passed every workflow step on corrected source SHA `a87a4145b3cd771fd68940f39b8f31fba75b47a5`.
+
+
+## Increment 1473 — COMPLETED
+- [x] Raw non-UTF-8 name bytes preserved through public ParseSource for executable, literal, and immediately-evaluated names.
+- [x] Nested procedure and dictionary key/value cases preserve exact bytes and source positions.
+- [x] CI-driven correction excludes 0x80, which is a binary-token introducer; test fixture now uses 0xE9 and 0xA0.
+- [x] Tests consolidated in parser/parser_test.go; no production code or new test file.
+- [x] CI #3705 (`50652589737`) passed every workflow step on SHA `a87a4145b3cd771fd68940f39b8f31fba75b47a5`.
