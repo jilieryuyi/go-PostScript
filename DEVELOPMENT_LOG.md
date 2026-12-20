@@ -1732,3 +1732,8 @@
 - 已审查现有 Lexer 边界测试和 Parser Type 1 tag metadata 测试；现有 Parser 测试未断言完整的 Type 1 有符号值矩阵。
 - 测试继续集中在 `parser/parser_test.go`，不新增测试文件；先归档计划，再实施。
 - 计划：`docs/plans/2026-12-21-postscript-bos-signed-integer-parse-source-increment-1499.md`。
+
+## 2026-12-21 — Increment 1499 首轮 CI 格式问题修复
+- CI #3760（run `50666787210`）在 gofmt 门禁发现新测试函数前多一个空行，完整测试步骤因此跳过；覆盖率采集与门禁步骤本身通过，但不能替代测试验收。
+- 已删除多余空行，纯格式修复提交：`94dc97a6d923baaba8c42874d8e44ffe63f3cb49`，未改变测试逻辑。
+- 等待修复提交触发的替代 CI；Increment 1499 暂不标记完成。
