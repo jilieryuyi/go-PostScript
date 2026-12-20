@@ -2239,3 +2239,10 @@
 ### Increment 1518 — CI #3810 progress
 - [x] Corrected source SHA 4ab7a35cd6fa3a0c4851bf0a8d777ad33b1c9255 passes gofmt and full `go test ./...`.
 - [ ] Coverage, Race, three Fuzz targets, Vet, and diagnostics pending; not yet accepted.
+
+
+### Increment 1518 — CI #3810 update
+- [x] gofmt and full tests passed.
+- [x] Lexer and Parser 100.0% statement coverage gates passed.
+- [x] Race detector passed.
+- [ ] Fuzz and Vet remain pending; acceptance still open.
