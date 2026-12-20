@@ -12,8 +12,9 @@ Exercise repeated BOS envelopes as dictionary values in one nested public source
 - [x] Archive this plan before source changes.
 - [ ] Add a public `ParseSource` case with two distinct BOS values in one nested ASCII dictionary, separated by CRLF-terminated comments and ASCII key/value pairs.
 - [ ] Assert both BOS wrapper byte/line/column spans, decoded values, dictionary pair order, and the trailing ASCII sibling.
-- [ ] Validate gofmt, `go test ./...`, Lexer/Parser 100% statement coverage and gate, Race, all configured Fuzz targets, and Vet in hosted CI.
-- [ ] Record/correct any CI failures and close only after all gates pass on the final source revision.
+- [x] Hosted CI #3640 (run `50619021833`, final source SHA `00454758f273f95b0489a4a455f88944c868ffd8`) passed gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
+- [x] Confirmed the final workflow run and test job both completed successfully; no CI failures required correction.
+- [x] Closed Increment 1447 after all gates passed on the final source revision.
 
 ## Constraints
 - Direct development on `main`; no feature branches.
@@ -33,3 +34,9 @@ Exercise repeated BOS envelopes as dictionary values in one nested public source
 - [x] Covered two BOS integer values in one nested ASCII dictionary, each followed by a CRLF comment and then another dictionary entry.
 - [x] Asserted both decoded values, exact BOS wrapper spans, dictionary key order, and trailing `/tail 3` source positions.
 - Source test commit: `00454758f273f95b0489a4a455f88944c868ffd8`; hosted CI validation pending.
+
+
+## Validation closure
+- CI #3640: https://github.com/jilieryuyi/go-PostScript/actions/runs/50619021833
+- Final source commit: `00454758f273f95b0489a4a455f88944c868ffd8`.
+- All required hosted checks passed; Increment 1447 is complete.
