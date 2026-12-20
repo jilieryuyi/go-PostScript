@@ -6924,3 +6924,13 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Run gofmt and focused/full tests, race, vet, fuzz, and coverage.
 - [ ] Confirm CI and repair demonstrated failures.
 - Plan archive: docs/plans/2026-12-20-typed-nil-resolver-attribute-matrix-increment-1301.md.
+
+
+## Increment 1302 — Typed-nil Resolver source API integration
+- [x] Add public ParseSourceWithSystemNameResolver regression for typed-nil resolver interface over BOS Type 3/6 records.
+- [x] Keep tests consolidated in parser/parser_test.go.
+- [ ] gofmt and focused/full test execution.
+- [ ] Race, vet, fuzz, and 100% lexer/parser coverage verification.
+- [ ] CI result confirmation and repair of any demonstrated failures.
+- Validation: pending; no test pass claimed.
+- Plan: docs/plans/2026-12-20-parser-typed-nil-resolver-source-api-increment-1302.md.
