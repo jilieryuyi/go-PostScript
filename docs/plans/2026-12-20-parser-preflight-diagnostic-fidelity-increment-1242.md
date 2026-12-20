@@ -23,4 +23,4 @@ Branch: `main`
 - [ ] Run fresh CI and obtain a real Parser coverage profile; target 100.0% Parser coverage.
 
 ## Status
-CI diagnostics identify deterministic Parser preflight defects and separate unresolved BOS graph/snapshot defects. Preflight and slice-snapshot fixes plus cycle assertion corrections are committed. Resolver-mutation/BOS CRLF diagnostics and fresh CI validation remain open; no coverage pass is claimed.
+CI diagnostics identify deterministic Parser preflight defects and separate unresolved BOS graph/snapshot defects. Preflight and slice-snapshot fixes plus cycle assertion corrections are committed. BOS CRLF boundary validation and fresh CI verification remain open; no coverage pass is claimed.
