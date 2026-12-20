@@ -49545,3 +49545,85 @@ func TestParseSourceHomogeneousNumberArraysPreserveValuesAndSpans(t *testing.T) 
 		})
 	}
 }
+
+// TestParseSourceHomogeneousArrayOpaquePayloadPreservesFollowingSourcePositions
+// verifies CR/LF accounting inside type-149 opaque payloads and across its end.
+func TestParseSourceHomogeneousArrayOpaquePayloadPreservesFollowingSourcePositions(t *testing.T) {
+	cases := []struct {
+		name             string
+		payload          []byte
+		suffix           string
+		wantTokenEnd     lexer.Position
+		wantFollowingAt  lexer.Position
+	}{
+		{
+			name: "crlf-inside-payload", payload: []byte{0x0d, 0x0a, 0, 0}, suffix: " tail",
+			wantTokenEnd:    lexer.Position{Offset: 8, Line: 2, Column: 3},
+			wantFollowingAt: lexer.Position{Offset: 9, Line: 2, Column: 4},
+		},
+		{
+			name: "bare-cr-inside-payload", payload: []byte{0x0d, 0, 0, 0}, suffix: " tail",
+			wantTokenEnd:    lexer.Position{Offset: 8, Line: 2, Column: 4},
+			wantFollowingAt: lexer.Position{Offset: 9, Line: 2, Column: 5},
+		},
+		{
+			name: "bare-lf-inside-payload", payload: []byte{0, 0x0a, 0, 0}, suffix: " tail",
+			wantTokenEnd:    lexer.Position{Offset: 8, Line: 2, Column: 3},
+			wantFollowingAt: lexer.Position{Offset: 9, Line: 2, Column: 4},
+		},
+		{
+			name: "cr-at-payload-end-paired-with-ascii-lf", payload: []byte{0, 0, 0, 0x0d}, suffix: "\ntail",
+			wantTokenEnd:    lexer.Position{Offset: 8, Line: 2, Column: 1},
+			wantFollowingAt: lexer.Position{Offset: 9, Line: 2, Column: 1},
+		},
+	}
+
+	for _, tc := range cases {
+		tc := tc
+		t.Run(tc.name, func(t *testing.T) {
+			tokenSource := append([]byte{149, 48, 0, 1}, tc.payload...)
+			source := append(append([]byte(nil), tokenSource...), []byte(tc.suffix)...)
+			program, err := ParseSource(source)
+			if err != nil {
+				t.Fatalf("ParseSource() error = %v", err)
+			}
+			if program == nil || len(program.Nodes) != 2 {
+				t.Fatalf("ParseSource() program = %#v, want homogeneous array and following name", program)
+			}
+
+			array := program.Nodes[0]
+			if array.Kind != ArrayNode || array.Token.Kind != lexer.HomogeneousNumberArray {
+				t.Fatalf("first node = %#v, want HomogeneousNumberArray", array)
+			}
+			if array.Token.Text != string(tokenSource) {
+				t.Errorf("binary token text = % x, want exact source bytes % x", []byte(array.Token.Text), tokenSource)
+			}
+			if array.Token.Start != (lexer.Position{Offset: 0, Line: 1, Column: 1}) {
+				t.Errorf("binary token start = %+v, want source origin", array.Token.Start)
+			}
+			if array.Token.End != tc.wantTokenEnd {
+				t.Errorf("binary token end = %+v, want %+v", array.Token.End, tc.wantTokenEnd)
+			}
+			if got := source[array.Token.Start.Offset:array.Token.End.Offset]; got != array.Token.Text {
+				t.Errorf("binary token source slice = % x, token text = % x", []byte(got), []byte(array.Token.Text))
+			}
+
+			following := program.Nodes[1]
+			if following.Kind != AtomNode || following.Token.Kind != lexer.Name ||
+				following.Token.Value != "tail" || !following.Executable {
+				t.Fatalf("following node = %#v, want executable name tail", following)
+			}
+			if following.Token.Start != tc.wantFollowingAt {
+				t.Errorf("following token start = %+v, want %+v", following.Token.Start, tc.wantFollowingAt)
+			}
+			wantFollowingEnd := lexer.Position{
+				Offset: tc.wantFollowingAt.Offset + len("tail"),
+				Line:   tc.wantFollowingAt.Line,
+				Column: tc.wantFollowingAt.Column + len("tail"),
+			}
+			if following.Token.End != wantFollowingEnd {
+				t.Errorf("following token end = %+v, want %+v", following.Token.End, wantFollowingEnd)
+			}
+		})
+	}
+}
