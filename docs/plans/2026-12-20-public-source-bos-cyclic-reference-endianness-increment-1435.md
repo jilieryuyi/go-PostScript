@@ -13,9 +13,9 @@ Extend the public-source BOS byte-order matrix from acyclic subsidiary arrays to
 - [x] 1435.4 Added public-source cases for all four BOS token types (128–131), each with a two-node Type 9 cycle and ASCII prefix/suffix.
 - [x] 1435.5 Asserted maxDepth 3 rejects cycle closure and maxDepth 4 accepts it for all four variants.
 - [x] 1435.6 Asserted finite AST cycle leaf and reference metadata, top-level order, and prefix/suffix preservation.
-- [ ] 1435.7 Run gofmt, full tests, retain 100% Lexer/Parser statement coverage.
-- [ ] 1435.8 Verify hosted CI including Race, all Fuzz targets and Vet; repair evidence-backed failures.
-- [ ] 1435.9 Update syntax matrix and development records with exact evidence; close only after hosted CI succeeds.
+- [x] CI #3621 passed gofmt, full tests, and retained 100% Lexer/Parser statement coverage.
+- [x] CI #3621 passed Race, all three configured Fuzz targets, and Vet.
+- [x] Updated syntax matrix and development plan/status/log with CI #3621 evidence; increment closed.
 
 ## Constraints
 - Directly on `main`.
@@ -33,3 +33,9 @@ Extend the public-source BOS byte-order matrix from acyclic subsidiary arrays to
 ## CI correction record
 - CI #3620 (run `50614120842`, source SHA `d373b0ef2668555027b196f2bae94e06f1a91e1e`) passed gofmt, coverage gates, all three Fuzz targets and Vet, but full tests and Race failed because the test expected the cycle-closing node to carry offset 0. The AST correctly retains the repeated record's own Type 9 reference (offset 1, length 1).
 - Corrected the assertion to expect the original repeated record reference in commit `2a4470d3a1533499cee2bc168e5b4e9b9fdceaaf`. Final source CI run is pending discovery; do not close the increment before it passes.
+
+
+## Final validation
+- CI #3621 (run `50614314370`, source SHA `2a4470d3a1533499cee2bc168e5b4e9b9fdceaaf`) completed successfully.
+- gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet passed.
+- CI #3620 test expectation mismatch was corrected; no production code changes were required.
