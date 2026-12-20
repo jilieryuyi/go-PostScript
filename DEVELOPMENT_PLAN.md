@@ -1859,3 +1859,13 @@
 - [x] No reproducible grammar defect or non-duplicative test gap found; no source change or new test file was needed.
 - [x] Existing baseline CI #3804 passed all gates on source SHA 24146d9b7e05fab3a9b685c6b9e67309886ca9ab.
 - Plan: docs/plans/2026-12-21-postscript-lexical-grammar-completeness-increment-1515.md.
+
+
+### Increment 1516 — Homogeneous Number Array ParseSource integration — PLANNED
+- [x] Audit existing Lexer representation and Parser AST coverage; identify the missing explicit public ParseSource value/span matrix.
+- [x] Archive plan before implementation.
+- [ ] Add representative big-endian, little-endian, native-real, signed integer, fixed-point, and float32 ParseSource cases.
+- [ ] Cover top-level, array, procedure, dictionary-value contexts; include zero-length and malformed/truncated/non-finite cases.
+- [ ] Full tests, 100% Lexer/Parser coverage, Race, three Fuzz targets, Vet, and hosted CI on final source SHA.
+- Tests remain in parser/parser_test.go; no new test file.
+- Plan: docs/plans/2026-12-21-postscript-homogeneous-number-array-parsesource-increment-1516.md.
