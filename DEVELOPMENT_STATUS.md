@@ -2477,3 +2477,19 @@
 - [x] Shared helper now feeds both regression test and public parity Fuzz seed.
 - [x] No production code changes or new test files.
 - [ ] Await full hosted CI on source SHA 51fb5f278455963b2683252545a90bea018d68de.
+
+
+
+## Increment 1522 — COMPLETED
+- [x] Representative EPS/DSC public ParseSource integration test and richer fuzz seed added to parser/parser_test.go.
+- [x] AST shape, decoded escaped string, numeric values, execution attributes, exact source slices, and CRLF positions asserted.
+- [x] CI #3821 / run 50680784590 SUCCESS on exact source SHA 7a0ab559d86a38fbd8cdfe2a41c2bbc27133611d; all 17 steps passed, including 100% Lexer/Parser coverage, Race, three Fuzz targets, Vet, and artifact uploads.
+- [x] No production code changes and no new test file.
+- Plan: docs/plans/2026-12-21-representative-postscript-eps-source-corpus-increment-1522.md.
+
+## Increment 1523 — PLANNED
+- [x] PLRM 3.2.2 ASCII scanner conformance audit plan archived.
+- [ ] Complete traceable specification-to-implementation-to-test audit; patch only verified gaps.
+- [ ] Keep Lexer tests consolidated in lexer/lexer_test.go.
+- [ ] Hosted CI acceptance pending.
+- Plan: docs/plans/2026-12-21-plrm-3-2-2-ascii-scanner-conformance-audit-increment-1523.md.
