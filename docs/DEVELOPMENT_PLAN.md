@@ -7259,7 +7259,7 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Correct array/procedure result assertions to inspect bottom-to-top order rather than LIFO-pop in forward order.
 - [x] Correct nested Stopped arithmetic fixtures to preserve/consume the boolean result intentionally; align budget boundary with interpreter Tick accounting.
 - [x] Keep tests consolidated in `vm/vm_test.go`.
-- [ ] Inspect CI #3358 for the latest test commit; continue investigating nested Stopped cleanup and any remaining runtime failures.
+- [ ] Inspect CI #3359 for the latest test commit; continue investigating nested Stopped cleanup and any remaining runtime failures.
 - [ ] Restore Parser coverage and target 100.0% Lexer/Parser coverage.
 - Status: implementation and test corrections committed; fresh CI validation pending.
 
