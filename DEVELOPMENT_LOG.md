@@ -1674,3 +1674,10 @@
 - 测试继续集中在 lexer/lexer_test.go；无可复现缺陷前不修改生产代码，不新增测试文件。
 - Increment 1489 已由 CI #3735 完整验证成功，源 SHA ae504a0f0fdfe13d36628a44ea6f73c83176391e。
 - 计划：docs/plans/2026-12-21-postscript-literal-string-escape-parity-increment-1490.md。
+
+
+## 2026-12-21 — Increment 1490 实现记录
+- 在现有 lexer/lexer_test.go 的 TestLexStringOctalAndLineContinuationBoundaries 中扩展 8 组场景：八进制 1/2/3 位及三位截断、LF/CR/CRLF 转义续行、续行后独立 LF、普通 CRLF 归一化。
+- 对每组场景分别断言 Lexer.All() 和连续 Lexer.Next() 的完整 Token 结果：Kind、解码 Value、原始 Text、Start/End 字节偏移及行列坐标；并检查后续 Name(tail) 与 EOF 的准确位置。
+- 不新增测试文件，不修改生产代码。源码提交：3775e4d8f28e576589cf827139a5d4c957d065b3。
+- CI #3736（run 50661510345）已启动，尚未完成；暂不标记测试/覆盖率/Race/Fuzz/Vet 通过。
