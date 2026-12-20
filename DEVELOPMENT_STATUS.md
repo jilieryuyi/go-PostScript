@@ -2588,3 +2588,11 @@
 - [x] CI #3827 / run 50682407384 SUCCESS on exact source SHA 28adea6ad4e7bcd40d19deef042e2987d2318387; all 17 steps passed.
 - [x] 100% Lexer/Parser coverage, Race, three Fuzz targets, Vet, coverage and diagnostics uploads passed.
 - Plan: docs/plans/2026-12-21-public-domain-postscript-mixed-binary-integration-increment-1528.md.
+
+## Increment 1529 — PLANNED
+- [x] Incremental plan archived before implementation.
+- [ ] Native external mixed-ASCII/binary PostScript/EPS corpus source and redistribution rights verified.
+- [ ] Bounded fixture and provenance added under testdata/postscript/.
+- [ ] Public ParseSource integration coverage added to existing parser/parser_test.go; no new test file.
+- [ ] Local full validation and hosted CI acceptance pending.
+- Plan: docs/plans/2026-12-21-native-mixed-encoding-postscript-corpus-increment-1529.md.
