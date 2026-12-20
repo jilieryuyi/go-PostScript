@@ -2370,3 +2370,9 @@
 - Added tests for preflight side-effect suppression at a rejected depth and successful Resolver materialization at the configured boundary. Tests remain grouped in parser/parser_test.go.
 - CI #3503 remains queued; no local test execution is claimed.
 - Plan archive: docs/plans/2026-12-20-parser-configurable-depth-resolver-api-increment-1341.md.
+
+
+### 2026-12-20 — Increment 1342: combined constructor default contract
+- Added regression coverage proving zero and negative depth values passed to NewWithMaxDepthAndSystemNameResolver select the existing 256-level safe default. The 257-level source fixture verifies the effective limit.
+- Kept tests grouped in parser/parser_test.go. CI #3505 remained queued at the start of this increment; validation is pending.
+- Plan archive: docs/plans/2026-12-20-parser-combined-depth-default-contract-increment-1342.md.
