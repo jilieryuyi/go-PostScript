@@ -32539,6 +32539,89 @@ func TestParseSourceNestedCompositesContainCyclicBOSRoots(t *testing.T) {
 	}
 }
 
+
+// TestParseSourceNestedBOSIEEE754NonFiniteRealsRejectAtEmbeddedSource verifies
+// that non-finite BOS real payloads nested in composites report the BOS span.
+func TestParseSourceNestedBOSIEEE754NonFiniteRealsRejectAtEmbeddedSource(t *testing.T) {
+	formats := []struct {
+		name      string
+		tokenType byte
+		little    bool
+		native    bool
+	}{
+		{name: "ieee-big-endian", tokenType: 128},
+		{name: "ieee-little-endian", tokenType: 129, little: true},
+		{name: "native-big-header", tokenType: 130, native: true},
+		{name: "native-little-header", tokenType: 131, little: true, native: true},
+	}
+	patterns := []struct {
+		name string
+		bits uint32
+	}{
+		{name: "positive-infinity", bits: 0x7f800000},
+		{name: "negative-infinity", bits: 0xff800000},
+		{name: "quiet-nan", bits: 0x7fc12345},
+	}
+
+	for _, format := range formats {
+		t.Run(format.name, func(t *testing.T) {
+			for _, pattern := range patterns {
+				t.Run(pattern.name, func(t *testing.T) {
+					prefix := []byte("{\n<< /nested [\n")
+					header := []byte{format.tokenType, 1, 0, 12}
+					if format.little {
+						binary.LittleEndian.PutUint16(header[2:4], 12)
+					} else {
+						binary.BigEndian.PutUint16(header[2:4], 12)
+					}
+					record := bosParserObject(2, 0, pattern.bits, format.little)
+					if format.native {
+						binary.NativeEndian.PutUint32(record[4:8], pattern.bits)
+					}
+					source := append(append([]byte(nil), prefix...), header...)
+					source = append(source, record...)
+					source = append(source, []byte("\n] >>\n}")...)
+
+					tokens, err := lexer.New(source).All()
+					if err != nil {
+						t.Fatalf("lex nested non-finite BOS source: %v", err)
+					}
+					var bosToken *lexer.Token
+					for i := range tokens {
+						if tokens[i].Kind == lexer.BinaryObjectSequence {
+							bosToken = &tokens[i]
+							break
+						}
+					}
+					if bosToken == nil {
+						t.Fatalf("tokens = %#v, want embedded BOS token", tokens)
+					}
+					wantStart := lexer.Position{Offset: len(prefix), Line: 3, Column: 1}
+					if bosToken.Start != wantStart {
+						t.Fatalf("BOS token start = %+v, want %+v", bosToken.Start, wantStart)
+					}
+
+					program, err := ParseSource(source)
+					if program != nil {
+						t.Fatalf("program = %#v, want rejection of non-finite nested BOS real", program)
+					}
+					syntaxErr, ok := err.(*SyntaxError)
+					if !ok {
+						t.Fatalf("parse error = %T (%v), want *SyntaxError", err, err)
+					}
+					if syntaxErr.Message != "binary real object has non-finite payload" {
+						t.Fatalf("error message = %q, want non-finite BOS real diagnostic", syntaxErr.Message)
+					}
+					if syntaxErr.Position != wantStart {
+						t.Fatalf("error position = %+v, want embedded BOS start %+v",
+							syntaxErr.Position, wantStart)
+					}
+				})
+			}
+		})
+	}
+}
+
 // TestParseSourceNestedBOSIEEE754RealsAcrossByteOrders verifies that finite
 // BOS real arrays retain their values and source location inside nested
 // procedure, dictionary, and array composites.
