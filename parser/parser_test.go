@@ -46985,7 +46985,6 @@ func TestParseSourceLiteralStringEscapeMatrixPreservesValuesAndSpans(t *testing.
 	}
 }
 
-
 func TestParseSourceLiteralStringEscapesEveryFollowingByte(t *testing.T) {
 	type context struct {
 		name   string
