@@ -11,9 +11,9 @@ Correct a deterministic inconsistency in the existing Parser BOS name-attribute 
 - [x] 1410.2 Inspect the BOS validation guard and the grouped regression fixture; verify the mismatch directly from source.
 - [x] 1410.3 Corrected only fixture TopLevelCount from 8 to 6 in parser/parser_test.go; production code unchanged.
 - [x] 1410.4 Single-literal edit preserves gofmt formatting; resulting diff inspected.
-- [ ] 1410.5 Commit the narrow fix to `main`, then inspect the replacement CI run, all executed steps, and logs.
-- [ ] 1410.6 Update this plan, `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `DEVELOPMENT_LOG.md` with evidence-based completion markers.
-- [ ] 1410.7 Reconcile Increment 1409 status against current CI; do not mark its CI validation complete unless a run actually executes and passes.
+- [x] 1410.5 Committed the narrow fixture correction to main as 3f9f04d; replacement CI #3586 is confirmed queued but has no runner steps/logs yet.
+- [x] 1410.6 Updated this plan plus DEVELOPMENT_PLAN.md, DEVELOPMENT_STATUS.md, and DEVELOPMENT_LOG.md with evidence-based completion markers.
+- [x] 1410.7 Reconciled Increment 1409: code/test changes complete, CI validation still pending because #3584/#3585 did not execute.
 
 ## Constraints
 - Work on `main` only.
@@ -25,3 +25,8 @@ Correct a deterministic inconsistency in the existing Parser BOS name-attribute 
 ## Progress checkpoint
 - Source correction committed as 3f9f04d.
 - CI #3586 (50605572755) is queued; no test pass is claimed until its job executes.
+
+
+## Current CI checkpoint — 2026-12-20
+- Run #3586 / ID 50605572755 remains queued; its only job (156150005618) is queued with no steps or logs.
+- No test, race, coverage, fuzz, or vet result is available yet. CI validation item remains open pending runner execution.
