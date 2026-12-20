@@ -6548,3 +6548,9 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Fixed BOS header position accounting: binary metadata bytes no longer count CR/LF field values as physical line endings; payload accounting is unchanged.
 - [x] Source commits `79f188c` and `6539998`; CI #3406 was cancelled by the immediate follow-up refactor.
 - [ ] CI #3407 run `50567619535` is queued against `6539998`; awaiting actual validation.
+
+
+## Increment 1268 — follow-up Object test audit
+- [x] Confirmed additional test-only inconsistencies in CI #3405: ReadOnly→ExecuteOnly is a valid restriction; ReadOnly remains executable for empty composite snapshots; integer/real numeric aliases are equal; numeric Delete alias must find the existing key; CopyFrom does not merge later destination entries into the original source through a cycle; one three-node cycle fixture has insufficient capacity.
+- [ ] Apply the confirmed Object test corrections in one grouped update after CI #3407 finishes.
+- [ ] Keep production dictionary/access semantics unchanged unless a separate PLRM/API defect is demonstrated.
