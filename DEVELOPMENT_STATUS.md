@@ -6577,3 +6577,10 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Parser coverage is 100%; Lexer has exactly one uncovered pending-CR/non-LF branch at `lexer/binary.go`.
 - [ ] Simplify the unreachable branch: pendingCR is only set when the next source byte is LF, so preserve split CRLF behavior without a defensive impossible branch.
 - [ ] Await CI #3408 completion before source push; Race/Fuzz/vet still running.
+
+
+## Increment 1268 — CI #3408 and grouped Object/Lexer fixes
+- [x] CI #3408 completed: formatting, Parser coverage, fuzz, and vet passed; Lexer coverage gate failed by one unreachable pending-CR branch; tests and Race failed with 84 top-level failures and no explicit race warning.
+- [x] Extended BOS CRLF split-boundary regression is no longer in the Lexer failure list.
+- [x] Grouped Object test corrections and pending-CR branch simplification committed as `1507144`.
+- [ ] CI #3409 run `50568382389` queued against the new commit.
