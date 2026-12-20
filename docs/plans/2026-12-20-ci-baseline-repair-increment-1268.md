@@ -155,3 +155,13 @@ Restore a trustworthy green test baseline before adding Increment 1267's new str
 - [x] `TestDictionaryCopyFromPreservesCyclicReferenceGraph`: CopyFrom preserves existing source graph reference identity; destination additions are not retroactively inserted into the original source through a peer's back-reference. The final assertion conflicts with the preceding identity assertions.
 - [x] `TestDictionaryIndirectCycleAcrossThreeNodes`: the first dictionary is created with capacity 1 but later receives both the cycle edge and a state key; capacity must be 2.
 - [ ] Apply these test-only corrections in the next grouped Object batch after CI #3407 completes; no production semantics should be changed for these assertions.
+
+
+## CI #3407 completed and CRLF staged-header follow-up
+- [x] Run `50567619535` (#3407) completed with conclusion `failure`.
+- [x] Formatting, 100% Lexer/Parser statement coverage, all three fuzz stages, and `go vet` passed.
+- [ ] Standard tests and Race failed with 85 top-level failures; no explicit `WARNING: DATA RACE` marker.
+- [x] Previous CRLF boundary regressions passed after the first BOS header-accounting change.
+- [x] A new extended-header regression exposed the second half of the contract: a real CRLF pair may straddle the staged 3-byte and 4-byte header reads, while an isolated size byte 0x0d must remain binary metadata.
+- [x] Follow-up commit `eeea23fd9d5d7aeb56b833e9bc34128cffc2e82e` now counts only actual CRLF pairs in BOS headers, preserves split-pair state, and leaves isolated CR/LF-valued header bytes as data.
+- [ ] CI #3408 run `50567842601` is queued for `eeea23f`; confirm old and extended-header CRLF tests and 100% Lexer coverage.
