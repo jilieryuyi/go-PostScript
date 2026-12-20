@@ -1051,3 +1051,8 @@
 ## 2026-12-20 — Increment 1458 plan archived
 - Audited existing Lexer escape tests and Parser public-source integration inventory. Lexer already covers octal decoding, escaped CR/LF/CRLF continuation, and raw line-ending normalization; Parser lacked a combined nested public ParseSource assertion for these behaviors.
 - Archived `docs/plans/2026-12-20-literal-string-escape-public-source-integration-increment-1458.md` before source changes. Implementation and CI validation are pending.
+
+## 2026-12-20 — Increment 1458 implementation
+- Added `TestParseSourceLiteralStringEscapesPreserveNestedValuesAndSourceSpans` to the existing `parser/parser_test.go`. It combines three-digit and one-digit octal escapes, escaped CRLF continuation, and raw CRLF normalization in nested array strings, then verifies exact decoded values, source text, byte/line/column spans, and following `/after 9` operands.
+- Added the representative source to the existing `FuzzParserNeverPanics` corpus. No production code or new test file.
+- Source commit: `677cee15be8f461fb08c84eb17269b73112c3bb1`; hosted CI validation pending.
