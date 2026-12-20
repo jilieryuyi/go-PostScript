@@ -884,3 +884,7 @@
 - Source commit: `88af509f516e72078bfd30b93ff9e6e1c3f39322`.
 - [ ] Validate gofmt, full tests, Lexer/Parser 100% statement coverage and gate, Race, all Fuzz targets, and Vet; repair failures.
 - [ ] Close only after all hosted CI gates pass.
+
+## Increment 1454 validation closure
+- [x] CI #3654 (`50639957108`) passed on source SHA `88af509f516e72078bfd30b93ff9e6e1c3f39322`: gofmt, full tests, Lexer/Parser 100.0% statement coverage and gates, Race, all three Fuzz targets, Vet, diagnostics upload, and job completion.
+- [x] Closed Increment 1454; detailed plan: `docs/plans/2026-12-20-ascii85-nested-public-source-integration-increment-1454.md`.
