@@ -2234,3 +2234,5 @@
 - Archived `docs/plans/2026-12-21-plrm-3-2-2-parser-structure-semantic-boundary-audit-increment-1526.md` before the next audit.
 - Scope: PLRM §3.2.2 arrays/procedures/dictionaries, §3.3 literal/executable attributes, §3.12.2 immediately evaluated names, syntax diagnostics and nesting safety.
 - The Parser must remain structural; runtime operand-stack checks and operator execution stay outside this layer.
+
+- CI #3823 的 Race Detector 与 Lexer Grammar Fuzz 已通过；Parser Source Fuzz 正在执行，Parser Token Fuzz、Vet 和诊断上传待完成。
