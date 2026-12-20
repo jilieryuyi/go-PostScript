@@ -984,3 +984,10 @@
 - [x] CI #3666 (`50642996625`) passed all configured gates on final source SHA `00c62278fd4096054a79b6933201ef647e73f07c`: gofmt, `go test ./...`, Lexer/Parser 100.0% coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and job completion.
 - [x] Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
 - [x] Detailed plan marked COMPLETE.
+
+## Increment 1459 — PLANNED
+- [x] Detailed plan archived on `main` before source changes.
+- [ ] Confirm existing Lexer/Parser test coverage and the exact missing public integration case.
+- [ ] Add escaped-delimiter/nested-parenthesis public ParseSource regression and Fuzz seed only if not redundant.
+- [ ] Keep tests grouped in `parser/parser_test.go`; no new test file.
+- [ ] Validate full hosted CI before closure.
