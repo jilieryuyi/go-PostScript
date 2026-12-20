@@ -31,3 +31,10 @@ Close the public-source integration gap for Binary Object Sequences used as both
 
 - Replacement CI #3625 (run `50615300972`) caught a stale `native: true` struct-literal field left after removing the native flag. The parser package consequently failed to compile; this was a test-fixture compile error, not a production defect.
 - Removed the stale field in commit `0244a6e3402d90ac6d6238353be799eb4ec87624`; next CI run is the validation gate.
+
+
+## Final validation
+- Final source commit: `0244a6e3402d90ac6d6238353be799eb4ec87624`.
+- CI #3626 (run `50615411595`) completed successfully: gofmt, `go test ./...`, Lexer and Parser 100.0% statement coverage with coverage gate, Race, all three configured Fuzz targets, and Vet.
+- All four BOS variants passed the dictionary key/value public-source integration test; integer record byte order, AST operand order, source offsets, and trailing ASCII name assertions passed.
+- Increment 1437 is complete.
