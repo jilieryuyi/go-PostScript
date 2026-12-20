@@ -991,3 +991,9 @@
 - [ ] Add escaped-delimiter/nested-parenthesis public ParseSource regression and Fuzz seed only if not redundant.
 - [ ] Keep tests grouped in `parser/parser_test.go`; no new test file.
 - [ ] Validate full hosted CI before closure.
+
+## Increment 1459 — IN PROGRESS
+- [x] Existing Lexer/Parser test inventory checked; extended the existing Parser integration test rather than adding a duplicate or new file.
+- [x] Public ParseSource test now asserts escaped delimiters, escaped backslash, nested unescaped parentheses, decoded bytes, original spelling/source slice, AST literal attribute, exact source span, and following `/after 9` operands.
+- [x] Added matching source to existing `FuzzParserNeverPanics`; corrected the fuzz seed to exactly match the test's escape spelling.
+- [ ] Hosted CI for final source SHA `400398f48fd0e87ce600b1c42519a0000583c761` pending.
