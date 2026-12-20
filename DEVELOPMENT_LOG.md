@@ -2474,3 +2474,10 @@
 - Audited the consolidated VM test file: top Peek and nil receiver are covered; negative depth, depth equal to Len, and empty-stack boundary assertions remain to be added.
 - Preserved the queued validation run by making no source push. No pass/fail claim is made.
 - Plan archive: `docs/plans/2026-12-20-peek-boundary-audit-increment-1355.md`.
+
+
+## Increment 1356 — VM OperandStack Peek boundary tests
+- Recorded the previous source CI run #50587502137 as still queued without steps/logs.
+- Created the incremental plan `docs/plans/2026-12-20-vm-peek-boundaries-increment-1356.md`.
+- Next source change is limited to adding missing Peek boundary regressions to the existing `vm/vm_test.go`; no separate test file will be created.
+- Test execution and CI validation remain pending; no pass/fail claim is made.
