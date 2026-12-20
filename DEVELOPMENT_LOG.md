@@ -2363,3 +2363,10 @@
 - Corrected the fuzz test's lexical-error branch. ParseSourceWithSystemNameResolver returns immediately when Lexer fails, before Parser construction; the test now asserts no Resolver callback rather than expecting callbacks for encoded names.
 - Changes remain in parser/parser_test.go; validation pending current-source CI.
 - Plan archive: docs/plans/2026-12-20-parser-resolver-lexer-error-contract-increment-1340.md.
+
+
+### 2026-12-20 — Increment 1341: configurable depth with Resolver
+- Added a public constructor combining explicit composite depth and system-name Resolver; the existing Resolver constructor delegates with its unchanged default of 256.
+- Added tests for preflight side-effect suppression at a rejected depth and successful Resolver materialization at the configured boundary. Tests remain grouped in parser/parser_test.go.
+- CI #3503 remains queued; no local test execution is claimed.
+- Plan archive: docs/plans/2026-12-20-parser-configurable-depth-resolver-api-increment-1341.md.
