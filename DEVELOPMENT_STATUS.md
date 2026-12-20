@@ -1228,3 +1228,11 @@
 - [ ] Add public ParseSource Fuzz corpus seed.
 - [ ] Keep tests consolidated in parser/parser_test.go; no new test file.
 - [ ] Full hosted CI validation required before completion.
+
+
+### Increment 1473 implementation update — IN PROGRESS
+- [x] Added raw non-UTF-8 ParseSource integration matrix for executable, literal, and immediately-evaluated names.
+- [x] Added nested procedure/dictionary checks, exact raw byte assertions, and byte-based CRLF source spans.
+- [x] Added FuzzParseSourcePublicAPIParity raw-byte seed.
+- [x] Tests remain in parser/parser_test.go; no new test file or production changes.
+- [ ] Hosted CI validation pending; repair any failures before completion.
