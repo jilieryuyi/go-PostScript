@@ -26,3 +26,8 @@ The public ParseSource API preserves boolean values and non-executable semantics
 - Tests stay grouped in `parser/parser_test.go`.
 - No production changes unless a reproducible defect is found.
 - No invented Null syntax; assert only the behavior supported by the Lexer contract.
+
+## Formatting correction
+- CI #3756 (run `50665640894`) failed the gofmt gate because an extra blank line preceded the new test; the test step was skipped.
+- Removed the extra blank line in commit `98a9d7e9a408a5dd62fa4e16b41cd8e1fb47b68b`.
+- Replacement CI #3757 (run `50665723399`) is queued on the corrected source SHA; final validation remains pending.
