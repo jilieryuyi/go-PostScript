@@ -29,3 +29,13 @@ Make the public ParseSource contract explicitly distinguish Display PostScript-o
 
 ## Status
 PLANNED — no implementation changes yet.
+
+
+## Implementation update
+- [x] Replaced the misleading "unassigned binary token" test label for token 147 with a reserved/unassigned classification.
+- [x] Added table-driven ParseSource integration coverage for DPS-only tokens 147/148 and every unassigned token 150–159.
+- [x] Each case follows a valid integer root and includes trailing bytes; verifies nil Program, *lexer.LexError, exact diagnostic, and exact token-start position.
+- [x] Tests remain in parser/parser_test.go; no new test file and no production-code changes.
+- Source commit: 79f854f1f4950ac6b67f216ff6a18a4facc375a4.
+- [ ] Focused Parser tests and full hosted CI on exact final source SHA must pass.
+- Status: IMPLEMENTED — ACCEPTANCE PENDING CI.
