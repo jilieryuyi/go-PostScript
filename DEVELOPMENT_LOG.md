@@ -1604,3 +1604,11 @@
 - [ ] Execute focused Parser test, full suite, race, fuzz, coverage, and vet in CI.
 - [x] Reviewed workflow queue: #3387 and #3389 were cancelled by subsequent pushes; #3388 was in progress at the last observation. The latest test commit must receive its own completed CI result before validation can be claimed.
 - Status: source/test change committed; execution validation pending.
+
+
+## CI checkpoint — 2026-12-20
+- Go CI #3387, #3388, and #3389 were cancelled after subsequent pushes; none provides validation.
+- Latest source-validation run #3390 (run ID `50563416929`) targets parser test commit `4c06520cf5a0ffc7e5248261f0ee4ccb034c9cef`.
+- Its `test` job (job ID `156018896168`) remains queued with zero steps executed.
+- Current repository HEAD is `355c6761a0f345507a1b6c589bb2ac3d1a35f273` (documentation follow-up). The source test change is included in its ancestry.
+- No Go tests, race tests, fuzz tests, coverage, or vet result is reported as passed.
