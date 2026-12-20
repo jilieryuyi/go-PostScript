@@ -10,11 +10,11 @@ Verify that scale-zero BOS Type 2 IEEE-754 real arrays are correctly parsed when
 - [x] Verify Increment 1438 CI #3627 (run `50615717416`) passed gofmt, full tests, Lexer/Parser 100% statement coverage and gate, Race, all three Fuzz targets, and Vet.
 - [x] Inspect existing nested-composite BOS integration and finite IEEE-754 byte-order tests; identify that they are covered separately but not combined in one public-source nested case.
 - [x] Archive this plan before modifying source tests.
-- [ ] Add a grouped table-driven test to `parser/parser_test.go` for BOS token types 128, 129, 130, and 131 embedded inside procedure → dictionary → array → BOS array.
-- [ ] Assert the complete AST nesting, real token kind, exact float64 bit representation, signed-zero behavior, and BOS source start offset for each variant.
-- [ ] Keep tests in the existing parser test file; no new test file and no production changes unless a reproducible defect is exposed.
-- [ ] Validate gofmt, `go test ./...`, Lexer/Parser 100% statement coverage and gate, Race, all configured Fuzz targets, and Vet in hosted CI.
-- [ ] Record any CI failures and corrections; close this increment only after a green CI run for the final source revision.
+- [x] Add a grouped table-driven test to `parser/parser_test.go` for BOS token types 128, 129, 130, and 131 embedded inside procedure → dictionary → array → BOS array.
+- [x] Assert the complete AST nesting, real token kind, exact float64 bit representation, signed-zero behavior, and BOS source start offset for each variant.
+- [x] Keep tests in the existing parser test file; no new test file and no production changes unless a reproducible defect is exposed.
+- [x] Validate gofmt, `go test ./...`, Lexer/Parser 100% statement coverage and gate, Race, all configured Fuzz targets, and Vet in hosted CI.
+- [x] Record CI formatting failure and correction; close after green CI run for final source revision.
 
 ## Constraints
 - Work directly on `main`; do not create or switch branches.
@@ -40,4 +40,5 @@ Verify that scale-zero BOS Type 2 IEEE-754 real arrays are correctly parsed when
 ## CI failure analysis and correction
 - CI #3628 (run `50616007155`, source SHA `0e9d1a781dcddaf9c215aa5fe662aa6f236c6bfe`) flagged only an extra blank line before the new test comment in `parser/parser_test.go`; its gofmt diff removed that empty line.
 - Full tests and the parser/lexer coverage gates, Race, all three Fuzz targets, and Vet passed in the same run despite the formatting gate failure.
-- Removed the extra blank line in commit `46ddd7a7d7c7b071a91dd8404a7004020ed9e05b`; replacement CI pending.
+- Removed the extra blank line in commit `46ddd7a7d7c7b071a91dd8404a7004020ed9e05b`; replacement CI #3629 (run `50616202989`) passed all checks on final source SHA `46ddd7a7d7c7b071a91dd8404a7004020ed9e05b`; Increment 1439 closed.
+\n\n## Validation closure\n- [x] CI #3629 (run `50616202989`, final source SHA `46ddd7a7d7c7b071a91dd8404a7004020ed9e05b`) passed gofmt, `go test ./...`, Lexer and Parser 100.0% statement coverage and coverage gate, Race, all three configured Fuzz targets, and Vet.\n- [x] Closed Increment 1439.\n
