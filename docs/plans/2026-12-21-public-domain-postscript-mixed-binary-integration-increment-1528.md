@@ -26,7 +26,7 @@ Extend the public-domain `doretree.ps` real-world corpus test with a mixed-encod
 - [x] Added recursive AST equivalence checks for node/token kinds, values, execution attributes, child order and source positions; asserted both binary tokens' exact two-byte source spans.
 - [x] Kept all Parser tests in parser/parser_test.go; no new test file.
 - [ ] CI #3827 must pass all gates on final source SHA `28adea6ad4e7bcd40d19deef042e2987d2318387`.
-- [ ] Accept only after CI #3827 passes on exact final source SHA `28adea6ad4e7bcd40d19deef042e2987d2318387`.
+- [x] CI #3827 completed successfully on exact final source SHA `28adea6ad4e7bcd40d19deef042e2987d2318387`.
 
 ## Dependencies and constraints
 
@@ -34,3 +34,11 @@ Extend the public-domain `doretree.ps` real-world corpus test with a mixed-encod
 - The binary token encoding is PLRM §3.14.1; type 136 is a signed 8-bit integer whose payload byte is interpreted as signed.
 - Preserve the source fixture and its public-domain provenance. Do not infer license rights for other Ghostscript examples.
 - Continue on `main`; keep Parser tests consolidated.
+
+
+## Final acceptance — CI #3827
+- [x] Exact source SHA: `28adea6ad4e7bcd40d19deef042e2987d2318387`.
+- [x] CI run `50682407384` / #3827 completed `success`; all 17 configured steps succeeded.
+- [x] gofmt, full `go test ./...`, Lexer/Parser 100.0% statement-coverage gates, coverage uploads, Race, Lexer Grammar Fuzz, Parser Source Fuzz, Parser Arbitrary Token Streams Fuzz, Vet, and diagnostics uploads all passed.
+- [x] The real public-domain Dore Tree document parsed successfully both as ASCII and with two equivalent binary integer tokens interleaved; complete AST structure and source positions matched.
+- [x] Increment 1528 is COMPLETED.
