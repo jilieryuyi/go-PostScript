@@ -6179,7 +6179,8 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 ## Increment 1270 — CI rounding expectation correction and VM baseline triage
 - [x] Archive `docs/plans/2026-12-20-ci-rounding-expectation-and-vm-baseline-triage-increment-1270.md` before test/source changes.
-- [ ] Correct `round(-2.5)` test expectation to -2 in existing `vm/vm_test.go`; leave production rounding unchanged.
+- [x] Corrected `round(-2.5)` test expectation to -2 in existing `vm/vm_test.go` (commit `45efa56`); production rounding unchanged.
 - [ ] Triage remaining VM failures by evidence; distinguish invalid fixtures from implementation defects.
 - [ ] Re-run and inspect CI tests, Race, Lexer/Parser 100% coverage, fuzz, and vet.
-- Status: plan archived; correction pending.
+- [ ] CI #3415 (run `50569844522`) pending; validate complete suite before closing increment.
+- Status: test correction committed; CI validation pending.
