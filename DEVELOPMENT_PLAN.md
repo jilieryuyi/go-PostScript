@@ -843,3 +843,8 @@
 - [x] Source commit: `1b599c221587ea7556323eb1905f2ff19d7adaba`.
 - [ ] Validate gofmt, full tests, 100% Lexer/Parser statement coverage and gate, Race, all Fuzz targets, and Vet in hosted CI; repair any failures.
 - [ ] Close only after all hosted gates pass.
+
+### Increment 1452 CI correction
+- [x] CI #3648 reported gofmt failure on source commit `1b599c221587ea7556323eb1905f2ff19d7adaba`; root cause was one extra blank line before the appended test declaration.
+- [x] Removed the extra blank line in commit `41e5168fdcdc0e1f083073d0c41ea607a270a2e9`.
+- [ ] Validate the correction commit with all hosted CI gates; fix any further failures.
