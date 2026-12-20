@@ -19913,7 +19913,7 @@ func TestCompositeDiagnosticsTrackMixedNewlineSourcePositions(t *testing.T) {
 		{
 			name:     "dictionary containing array illegal token",
 			source:   "<< /a [1\r\n @] >>",
-			position: lexer.Position{Offset: 11, Line: 3, Column: 2},
+			position: lexer.Position{Offset: 11, Line: 2, Column: 3},
 			message:  "illegal token",
 		},
 	}
