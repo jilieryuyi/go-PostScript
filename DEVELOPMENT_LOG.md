@@ -2193,3 +2193,13 @@
 - Attempted a local shallow clone to run Go checks, but the environment could not resolve github.com. No local test results are claimed.
 - No source files changed in this increment. Next action is to obtain a runner for the exact source SHA, then use the actual test/coverage diagnostics to drive Parser coverage work. If the queue remains blocked with global status green, inspect repo/org runner concurrency and usage limits.
 - Plan archive: docs/plans/2026-12-20-ci-queue-diagnosis-increment-1322.md.
+
+
+### Increment 1323 — CI path-filter and queue-order audit
+- Rechecked main HEAD: fe8181c1ed251cc972a05b5c1ecb79eeaedb9049. This commit only appends development records; the Go source snapshot remains 86a963b.
+- Read .github/workflows/ci.yml. Push/PR filters include Go source, go.mod/go.sum, and workflow files; docs-only commits do not start redundant CI runs. Therefore Increment 1322's documentation commit correctly did not create a redundant CI run.
+- Rechecked run #3481 for 86a963b: still pending, zero jobs. Older #3479 remains queued with job 156073111758 queued. #3480 cancelled. The observed order is consistent with retained concurrency serialization, but the precise runner allocation cause is not visible through available APIs.
+- Latest public GitHub status snapshot reports Actions Operational; this does not exclude repository-specific runner capacity, usage, or concurrency limits.
+- Available GitHub integration supports inspecting jobs/logs and rerunning failed jobs, but has no workflow_dispatch or runner administration action. A queued job is not eligible for the failed-job rerun operation.
+- No source changes, test execution, or coverage result in this increment. Next: wait for runner allocation; if still queued, inspect GitHub Settings > Actions > Runners / organization runner groups and Actions usage/concurrency limits. Then use real logs and profiles to drive repairs and 100% coverage work.
+- Plan archive: docs/plans/2026-12-20-ci-path-filter-queue-audit-increment-1323.md.
