@@ -7394,3 +7394,7 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Keep changes in the existing lexer test module; do not create a new test file.
 - [ ] Validate the exact source commit through full CI.
 - Plan archive: `docs/plans/2026-12-20-postscript-radix-twos-complement-increment-1372.md`.
+
+- [x] Added radix signed-boundary lexer and direct conversion cases (MaxInt64, MinInt64, -2) in existing `lexer/lexer_test.go`.
+- [x] Preserved existing all-ones and uint64-overflow assertions; no production code or new test file.
+- [ ] CI #50594430513 is queued; complete validation only after all CI gates are inspected.

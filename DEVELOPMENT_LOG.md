@@ -2688,3 +2688,10 @@
 - 现有用例覆盖全 1 → -1，但未明确覆盖有符号边界切换。计划在既有 lexer 数值测试表中补充 MaxInt64、MinInt64、-2 边界，以及直接 parseNumber 转换检查。
 - 本增量不新增测试文件；先归档计划，再修改测试并跟踪完整 CI。
 - 计划文件：`docs/plans/2026-12-20-postscript-radix-twos-complement-increment-1372.md`。
+
+
+## 2026-12-20 — Increment 1372 implementation
+- 在既有 `lexer/lexer_test.go` 的 Lexer 数值边界表与直接 `parseNumber` 表中补充 `16#7FFFFFFFFFFFFFFF` → MaxInt64、`16#8000000000000000` → MinInt64、`16#FFFFFFFFFFFFFFFE` → -2。
+- 保留原有全 1 → -1 和超过 uint64 范围时报错用例；未修改生产代码、未增加测试文件。
+- 源码测试提交：`db3c28d11b2bf5cb822300392d953aabdb96cbfa`。
+- CI #50594430513 已创建但仍 queued；当前不宣称测试或完整 CI 已通过。
