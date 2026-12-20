@@ -2315,3 +2315,9 @@
 - Remaining nested BOS clone/alias and binary source-position failures are explicitly left pending for source-level investigation.
 - CI #3495 remains queued without a runner; no tests are claimed passing for this increment.
 - Plan archive: docs/plans/2026-12-20-parser-preflight-contract-tests-increment-1333.md.
+
+
+### 2026-12-20 — Increment 1334: EOF cursor assertion follow-up
+- Rechecked Increment 1333's exact test function and found one remaining expected cursor value was not updated. Corrected it to 4 for three top-level roots plus EOF consumption.
+- Existing parser/parser_test.go retained; no new test file. No Go test pass claimed pending CI.
+- Plan archive: docs/plans/2026-12-20-parser-eof-cursor-assertion-followup-increment-1334.md.
