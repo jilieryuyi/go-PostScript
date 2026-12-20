@@ -7548,3 +7548,10 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Await actual job execution and inspect logs.
 - [ ] Full validation remains pending; no pass is claimed.
 - Plan archive: `docs/plans/2026-12-20-vm-peek-ci-increment-1357.md`.
+
+
+## Increment 1358 — OperandStack Clear storage-release regression
+- [x] Plan archived at `docs/plans/2026-12-20-operand-stack-clear-increment-1358.md`.
+- [x] Clear implementation reviewed; it zeroes live backing slots before truncation.
+- [ ] Add regression assertion to existing `vm/vm_test.go`; no new test file.
+- [ ] Tests/CI verification pending; run #50587802311 remains queued.
