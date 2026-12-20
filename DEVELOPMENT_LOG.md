@@ -1974,3 +1974,10 @@
 - 增加空数组、非法表示、截断 payload、非有限浮点和失败原子性测试。所有测试集中在 parser/parser_test.go，无新增测试文件、无生产代码改动。
 - 修正 gofmt 字段对齐后，CI #3806（run 50677091938）在源码 SHA 9770ef253c75f03dcfafa3b6df342f106430144f 全部通过：格式、全量测试、Lexer/Parser 100% 覆盖、Race、三个 Fuzz、Vet、诊断上传和清理。
 - 当前 main HEAD 93017fe090f7ea782c0e12731e9d9e927f31f42d 相比已测试源码仅包含文档提交；Increment 1516 标记完成。
+
+
+## 2026-12-21 — Increment 1516/1517 验收完成
+- CI #3806 / run 50677091938 已完成，结论 SUCCESS，且验证的源码 SHA 与修复提交完全一致：`9770ef253c75f03dcfafa3b6df342f106430144f`。
+- gofmt、`go test ./...`、Lexer 100% 语句覆盖率、Parser 100% 语句覆盖率、Race、Lexer grammar Fuzz、Parser source grammar Fuzz、Parser arbitrary-token-stream Fuzz、Vet、诊断产物上传全部通过。
+- Increment 1516（homogeneous-number-array ParseSource 集成）与 Increment 1517（CI gofmt 修复）均标记 COMPLETED。
+- 测试继续集中在现有 `parser/parser_test.go`，没有新增测试文件。
