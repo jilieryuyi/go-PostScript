@@ -1765,3 +1765,14 @@
 - [x] Verified the tag is retained and the following ASCII Integer token has the expected offset/line/column, including LF and CR tag values.
 - [x] Tests remain in `parser/parser_test.go`; no production changes.
 - [ ] Hosted CI pending on source SHA `ab5837365df04e877cb5904633f5d1a5182d9bc1`.
+
+
+## Increment 1513 — BOS truncated-frame ParseSource audit — PLANNED
+- [x] Increment 1512 implementation is present; its latest source/style CI status has been checked.
+- [ ] Reconcile CI #3796 before source changes.
+- [ ] Audit truncated normal/extended headers, record-count underflow, character-data boundaries, and truncated name/string payloads through public ParseSource.
+- [ ] Add only missing regression cases to existing parser/parser_test.go / lexer/lexer_test.go; no new test files.
+- [ ] Assert positioned *lexer.LexError and no partial Program on failure.
+- [ ] Complete gofmt, full tests, 100% Lexer/Parser coverage, Race, three Fuzz targets, Vet, and hosted CI on final source SHA.
+- Plan: docs/plans/2026-12-21-postscript-bos-truncated-frame-parse-source-increment-1513.md.
+- Status: planned; implementation gated on CI #3796 terminal result.
