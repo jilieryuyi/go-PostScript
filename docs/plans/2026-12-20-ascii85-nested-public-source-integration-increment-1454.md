@@ -39,3 +39,9 @@ Close a focused public Lexer → Parser integration evidence gap for ASCII85 str
 - [x] Tests remain grouped in `parser/parser_test.go`; no production code or new test file.
 - Source commits: `9fa8a5f7b10344669bf18c3cf433e41e74ad441f`, formatting normalization `88af509f516e72078bfd30b93ff9e6e1c3f39322`.
 - [ ] Hosted CI validation pending.
+
+## CI progress
+- [x] CI #3654 gofmt passed.
+- [x] CI #3654 `go test ./...` passed.
+- [x] CI #3654 Lexer and Parser coverage reports and both 100.0% statement-coverage gates passed.
+- [ ] Race, all three Fuzz targets, Vet, diagnostics upload, and job completion are still pending/running.
