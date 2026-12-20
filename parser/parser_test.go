@@ -16168,7 +16168,7 @@ func FuzzParseSourcePublicAPIParity(f *testing.F) {
 		[]byte("% numeric integration\\r\\n[+17 9223372036854775808 34.5 1E6 -2.5e-1 16#FFFE]\\r\\n{ .125e+2 8#1777 }\\r\\n<< /radix 36#Z /exponent 1.0E-5 >>"),
 		[]byte("% ASCII85 integration\\r\\n[<~87cURD_*#TDfTZ)+T~> <~z~>] { <~!!~> } << /payload <~!!!!!~> >>"),
 		[]byte("% mixed encoded strings\r\n[<4142> <~87cURD_*#TDfTZ)+T~> (literal\\n)]\r\n{ <4f4b> <~z~> }\r\n<< /hex <414243> /ascii <~!!~> >>"),
-		[]byte("[1\\x00<41>\\t<~z~>\\f% array comment\\r\\n2] {<42>\\r<~!!~>} << /hex<43>\\n/ascii<~!!!!!~> >>"),
+		[]byte("[1\x00<41>\t<~z~>\f% array comment\r\n2] {<42>\r<~!!~>} << /hex<43>\n/ascii<~!!!!!~> >>"),
 		[]byte("[<4142> <41G0>]"),
 		[]byte("[<~!~>]"),
 		[]byte("%!PS-Adobe-3.0\n%%BoundingBox: 0 0 300 200\n/Helvetica findfont 12 scalefont setfont\n72 720 moveto (Hello, PostScript!) show showpage\n%%EOF\n"),
