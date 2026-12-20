@@ -7,27 +7,26 @@ Verify the public ParseSource path for LanguageLevel 2/3 homogeneous-number-arra
 - [x] Lexer tests cover representation classes, byte order, fixed-point scales, float32/native-real forms, count bounds, truncation, and empty payloads.
 - [x] Parser unit tests cover homogeneous-array AST construction, integer/real element kinds, malformed payloads, empty arrays, and composite depth.
 - [x] FuzzParseSourcePublicAPIParity contains one binary homogeneous-array seed, but it does not assert an explicit expected AST/value/source-span matrix.
-- [ ] Add a compact ParseSource matrix for representative big-endian, little-endian, native-real, signed integer, fixed-point, and float32 representations.
-- [ ] Exercise top-level, array, procedure, and dictionary-value contexts.
-- [ ] Assert token kind/text/span, ArrayNode shape, child numeric kinds/values, and no partial Program for malformed/truncated/non-finite inputs.
-- [ ] Cover zero-element homogeneous array through ParseSource.
+- [x] Added a focused ParseSource matrix for representative big-endian, little-endian, native-real, signed integer, fixed-point, and float32 representations.
+- [x] Exercised top-level, array, procedure, and dictionary-value contexts.
+- [x] Asserted token kind/text/span, ArrayNode shape, child numeric kinds/values, and no partial Program for malformed/truncated/non-finite inputs.
+- [x] Covered zero-element homogeneous array through ParseSource.
 
-## Constraints
-- Reuse existing Lexer encoding coverage; do not reproduce every binary decoder case in Parser tests.
-- Keep tests in parser/parser_test.go; no new test file.
-- No production change unless the public integration matrix exposes a reproducible defect.
+## Changes
+- Test-only change in parser/parser_test.go; no new test file and no production changes.
+- Source commit: a1b3be020fb69d84503526c3f50900fa623bf1ba.
+- Matrix includes 12 representative numeric representations, four source contexts, empty payload, invalid representation, truncated payload, and non-finite float rejection.
 
 ## Acceptance criteria
-- [ ] Public ParseSource homogeneous-array matrix added without duplicate low-level tests.
+- [x] Public ParseSource homogeneous-array matrix added without duplicating low-level tests.
 - [ ] gofmt and go test ./... pass.
 - [ ] Lexer and Parser statement coverage each remain 100%.
 - [ ] go test -race ./..., all three configured fuzz targets, and go vet ./... pass.
 - [ ] Hosted CI passes on the exact final source SHA.
 
-## Baseline
-- Increment 1515 lexical grammar audit completed with no additional source changes.
-- Increment 1514 CI #3804 / run 50676199042 passed all gates on source SHA 24146d9b7e05fab3a9b685c6b9e67309886ca9ab.
-- Main remains the development branch.
+## Baseline and CI
+- Increment 1515 lexical grammar audit completed; no lexical coverage gap was found.
+- CI #3805 / run 50676888838 is running against source SHA a1b3be020fb69d84503526c3f50900fa623bf1ba.
 
 ## Status
-PLANNED — plan archived before implementation.
+IN PROGRESS — public ParseSource homogeneous-array matrix committed; final quality gates pending.
