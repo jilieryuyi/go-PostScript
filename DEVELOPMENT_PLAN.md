@@ -1477,19 +1477,20 @@
 - [x] CI #3739 (run `50661978192`) passed all workflow steps on source SHA `6352323e8f68df42e1119e54949c7f8521f8bec6`: gofmt, full tests, both 100% coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload and cleanup.
 - Plan: `docs/plans/2026-12-21-postscript-literal-string-escape-parity-increment-1490.md`.
 
-## Increment 1491 — Literal-string ParseSource integration parity — PLANNED
+## Increment 1491 — Literal-string ParseSource integration parity — COMPLETED
 - [x] Detailed plan archived before implementation.
-- [ ] Inspect existing parser literal-string tests and identify only missing public ParseSource integration assertions.
-- [ ] Add a compact composite-context matrix to existing `parser/parser_test.go`.
-- [ ] Verify decoded values, raw Text, AST attributes/order and exact source spans across line-ending cases.
-- [ ] Keep tests consolidated; no new test file.
-- [ ] Full hosted CI validation required before completion.
+- [x] Audited existing `TestParseAllAtomKinds` basic string assertions; avoided duplicating atom-only coverage.
+- [x] Added four composite-context ParseSource cases in existing `parser/parser_test.go`: escaped LF/CR/CRLF continuations and ordinary CRLF normalization.
+- [x] Asserted AST ordering/context, String kind, non-executable attribute, decoded Value, raw Text, source slice, and exact byte/line/column spans.
+- [x] Tests remain consolidated; no production code changes and no new test files.
+- [x] CI #3741 (run `50662441218`) passed all 20 steps on source SHA `3058848f70efb0956174c170c0dea017f0c8fed3`, including gofmt, tests, both 100% coverage gates, Race, all three Fuzz targets, and Vet.
 - Plan: `docs/plans/2026-12-21-postscript-literal-string-parse-source-integration-increment-1491.md`.
 
-
-### Increment 1491 implementation update — CI PENDING
-- [x] Audited existing `TestParseAllAtomKinds` basic string assertions; avoided duplicating its coverage.
-- [x] Added composite-context ParseSource coverage to existing parser/parser_test.go for escaped LF/CR/CRLF continuations and ordinary CRLF normalization.
-- [x] Asserted AST ordering/context, String kind, non-executable attribute, decoded Value, raw Text, source slice, and exact byte/line/column spans.
-- [x] Tests remain consolidated; no production code changes or new test files.
-- [ ] Full hosted CI validation pending for source SHA `3058848f70efb0956174c170c0dea017f0c8fed3`.
+## Increment 1492 — Literal-string escape ParseSource integration matrix — IN PROGRESS
+- [x] Detailed plan archived before implementation.
+- [x] Added table-driven ParseSource coverage for common one-character escapes, escaped parentheses/backslash, one/two/three-digit octal escapes, and nested parentheses.
+- [x] Covered array, procedure, and dictionary contexts; asserted decoded values, raw Text/source slices, String/non-executable attributes, AST ordering, and exact source spans.
+- [x] Kept tests in existing `parser/parser_test.go`; no production code changes and no new test file.
+- [x] Reviewed diff and corrected the extra blank line before the new test.
+- [ ] Focused Parser tests and full hosted CI validation pending on final source SHA `8fdeafc78eb39f58924d8d820084029f2fd26cff`; run #3743 (`50662811158`) has been created but remains pending with no job allocated yet.
+- Plan: `docs/plans/2026-12-21-postscript-literal-string-escape-parse-source-matrix-increment-1492.md`.
