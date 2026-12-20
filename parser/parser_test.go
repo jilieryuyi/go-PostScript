@@ -48646,7 +48646,6 @@ func TestParseSourceBOSRejectsZeroExtendedCount(t *testing.T) {
 	}
 }
 
-
 // TestParseSourceBOSRejectsEveryUndefinedObjectTypeAcrossContexts verifies
 // that the full reserved 7-bit BOS object-type namespace is rejected by the
 // public source API, independently of the executable attribute bit.
