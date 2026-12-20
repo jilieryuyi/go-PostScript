@@ -1762,3 +1762,4 @@
 - Corrected the fixture by removing native-endian rewriting for nonzero-scale mantissas. No production changes.
 - Fix committed on `main`: `a7188c74884ba42e5fa0cc39d1028bf07f57e504`.
 - CI #3762 formatting and 100% Lexer/Parser coverage gates passed; all three Fuzz targets and Vet passed. Full CI on the corrected SHA is still required; Increment 1500 remains in progress.
+\n- Follow-up CI #3763 on the first correction commit exposed an editing-scope regression: the bulk text replacement also removed the `native` fixture field from an existing IEEE-754 non-finite test, causing parser test compilation to fail. Restored that field without changing its native-real fixture behavior in commit `9a691f9635dbc80495acc473daceb13e0987b77f`. The corrected fixed-point test itself now encodes the mantissa by BOS sequence byte order. CI on this latest commit remains required.\n
