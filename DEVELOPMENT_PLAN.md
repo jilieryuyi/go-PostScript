@@ -122,7 +122,7 @@
 
 ## Increment 1386 — PLRM string, delimiter, and trivia audit
 - [x] Inventory scanner entry points and existing consolidated Lexer test families; see `docs/plans/2026-12-20-plrm-string-delimiter-trivia-audit-increment-1386.md`.
-- [ ] Cross-check literal strings, escapes, octal sequences, nested parentheses and line continuations against PLRM.
-- [ ] Cross-check hex strings, name escapes, delimiters, whitespace, comments and token boundaries.
-- [ ] Add only demonstrated missing cases to `lexer/lexer_test.go`, or record a no-change audit.
-- [ ] Run full validation after CI #3550 reaches terminal state.
+- [x] Cross-check literal strings, escapes, octal sequences, nested parentheses and line continuations against PLRM.
+- [x] Cross-check hex strings, name escapes, delimiters, whitespace, comments and token boundaries.
+- [x] No specification gap found; existing tests cover the audited rules, so no speculative code/test additions.
+- [ ] Run full validation after CI #3550 reaches terminal state (blocked: #3550 still queued).
