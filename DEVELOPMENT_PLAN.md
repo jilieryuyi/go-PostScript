@@ -1252,3 +1252,8 @@
 ### Increment 1474 CI correction
 - [x] Removed the extra blank line before the new test function reported by gofmt (commit `cbcee1f64f3e8303cbfe24b0886a3ac959cb6a04`).
 - [ ] Validate the corrected source through the full hosted CI workflow.
+
+
+### Increment 1474 CI-driven test correction
+- [x] Corrected the high-bit payload allocation from `make([]byte, n)` to `make([]byte, 0, n)`. The former prefilled the payload with NUL whitespace before appending the 0xA0–0xFF range, invalidating the intended single-name fixture.
+- [ ] Validate corrected source through full hosted CI.
