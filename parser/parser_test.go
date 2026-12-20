@@ -43128,7 +43128,7 @@ func TestParseBOSIEEE754NonFiniteRealSourceToAST(t *testing.T) {
 						t.Fatalf("tokens = %#v, want BOS token and EOF", tokens)
 					}
 
-					program, err := New(tokens).Parse()
+					program, err := ParseSource(source)
 					if program != nil {
 						t.Fatalf("program = %#v, want rejection of non-finite BOS real", program)
 					}
@@ -43206,7 +43206,7 @@ func TestParseBOSIEEE754FiniteRealSourceToAST(t *testing.T) {
 					tokens[0].Value, format.tokenType, len(patterns))
 			}
 
-			program, err := New(tokens).Parse()
+			program, err := ParseSource(source)
 			if err != nil {
 				t.Fatalf("parse BOS Type 2 IEEE real source: %v", err)
 			}
