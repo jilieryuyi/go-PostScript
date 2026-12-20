@@ -6604,3 +6604,14 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Identified error-precedence defect in `executeOperator`: configuration/integrity errors mask a callback's own returned error. Preserve callback error when both occur; report integrity error when no callback error exists.
 - [x] Identified `where` string-key representation mismatch: `*object.String` reaches DictionaryStack.Find without normalization.
 - [ ] Control-scope and parser BOS failure triage pending CI #3410 diagnostics.
+
+
+## Increment 1269 — VM dictionary string keys and callback error precedence
+- [x] Plan archived before implementation: `docs/plans/2026-12-20-vm-dictionary-string-keys-and-callback-error-precedence-increment-1269.md`.
+- [x] Static evidence confirmed runtime `*object.String` keys are not converted to the textual literal-name form expected by dictionary APIs in VM `load`, `store`, and `where`.
+- [x] Static evidence confirmed callback-returned errors can be masked by simultaneous interpreter-integrity failures.
+- [x] Corrected the earlier negative-half `round` audit: Adobe PLRM Third Edition §8.2 says ties return the greater integer; the current implementation is correct.
+- [ ] Implement key normalization and callback-error precedence; add tests to existing `vm/vm_test.go` only.
+- [ ] Execute gofmt, focused/full tests, race, fuzz, vet, and inspect CI diagnostics. No validation pass is claimed yet.
+- CI #3410 (run `50568731872`): gofmt passed; `go test ./...` and race failed; Lexer fuzz passed; Parser source fuzz was running at last check; 100% coverage enforcement failed. Exact test diagnostics are pending artifact/log retrieval.
+- Status: plan recorded; source/test changes pending.
