@@ -27,8 +27,8 @@ Important distinction retained:
 |---|---|---|
 | 1375.1 | Recheck #3529 and current main/source revisions | [x] Complete |
 | 1375.2 | Compare syntax matrix's baseline claims with recent CI evidence | [x] Complete |
-| 1375.3 | Add a dated validation snapshot without erasing historical notes | [ ] In progress |
-| 1375.4 | Update cumulative plan/status/log | [ ] Pending |
+| 1375.3 | Add a dated validation snapshot without erasing historical notes | [x] Complete |
+| 1375.4 | Update cumulative plan/status/log | [x] Complete |
 | 1375.5 | Inspect #3529 and fix any reproducible remaining failure | [ ] Blocked |
 | 1375.6 | Complete PLRM grammar/encoding audit and real sample regression | [ ] Pending |
 
