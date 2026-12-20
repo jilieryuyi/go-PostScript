@@ -1740,6 +1740,7 @@ func FuzzParserNeverPanics(f *testing.F) {
 		f.Add(seed)
 	}
 	f.Add([]byte{'(', 0x80, ')', ' ', '%', 0x9f, '\n', '7'})
+	f.Add([]byte("[ (A\\101B\\7C) (left\\\r\nright) (x\r\ny) ] /after 9"))
 	f.Fuzz(func(t *testing.T, source []byte) {
 		tokens, err := lexer.New(source).All()
 		if err != nil {
@@ -44956,5 +44957,72 @@ func TestParseSourceBinaryTokenIntroducerBytesRemainStringAndCommentData(t *test
 				t.Errorf("post-comment integer span = [%+v, %+v), want [2:1..2:2)", integerNode.Token.Start, integerNode.Token.End)
 			}
 		})
+	}
+}
+
+func TestParseSourceLiteralStringEscapesPreserveNestedValuesAndSourceSpans(t *testing.T) {
+	source := []byte("[ (A\\101B\\7C) (left\\\r\nright) (x\r\ny) ] /after 9")
+	program, err := ParseSource(source)
+	if err != nil {
+		t.Fatalf("ParseSource() error = %v", err)
+	}
+	if program == nil || len(program.Nodes) != 3 {
+		t.Fatalf("program = %#v, want array, literal name, and integer roots", program)
+	}
+
+	array := program.Nodes[0]
+	if array.Kind != ArrayNode || len(array.Children) != 3 {
+		t.Fatalf("first root = %#v, want array with three literal strings", array)
+	}
+	wantValues := []string{"AAB\\x07C", "leftright", "x\ny"}
+	wantTexts := []string{"(A\\101B\\7C)", "(left\\\r\nright)", "(x\r\ny)"}
+	wantStarts := []lexer.Position{
+		{Offset: 2, Line: 1, Column: 3},
+		{Offset: 15, Line: 1, Column: 16},
+		{Offset: 30, Line: 2, Column: 9},
+	}
+	wantEnds := []lexer.Position{
+		{Offset: 13, Line: 1, Column: 14},
+		{Offset: 28, Line: 2, Column: 8},
+		{Offset: 35, Line: 3, Column: 4},
+	}
+	for i, child := range array.Children {
+		if child.Kind != AtomNode || child.Token.Kind != lexer.String || child.Executable {
+			t.Errorf("array child %d = %#v, want literal string atom", i, child)
+			continue
+		}
+		if child.Token.Value != wantValues[i] {
+			t.Errorf("array child %d decoded value = %q, want %q", i, child.Token.Value, wantValues[i])
+		}
+		if child.Token.Text != wantTexts[i] {
+			t.Errorf("array child %d source text = %q, want %q", i, child.Token.Text, wantTexts[i])
+		}
+		if child.Token.Start != wantStarts[i] || child.Token.End != wantEnds[i] {
+			t.Errorf("array child %d span = %+v..%+v, want %+v..%+v",
+				i, child.Token.Start, child.Token.End, wantStarts[i], wantEnds[i])
+		}
+		if got := string(source[child.Token.Start.Offset:child.Token.End.Offset]); got != wantTexts[i] {
+			t.Errorf("array child %d source slice = %q, want %q", i, got, wantTexts[i])
+		}
+	}
+
+	after := program.Nodes[1]
+	if after.Kind != AtomNode || after.Token.Kind != lexer.LiteralName ||
+		after.Token.Value != "after" || after.Token.Text != "/after" {
+		t.Fatalf("following root = %#v, want literal name /after", after)
+	}
+	if after.Token.Start != (lexer.Position{Offset: 37, Line: 3, Column: 6}) ||
+		after.Token.End != (lexer.Position{Offset: 43, Line: 3, Column: 12}) {
+		t.Errorf("following name span = %+v..%+v, want [3:6..3:12)", after.Token.Start, after.Token.End)
+	}
+
+	integer := program.Nodes[2]
+	if integer.Kind != AtomNode || integer.Token.Kind != lexer.Integer ||
+		integer.Token.Value != int64(9) || integer.Token.Text != "9" {
+		t.Fatalf("final root = %#v, want integer 9", integer)
+	}
+	if integer.Token.Start != (lexer.Position{Offset: 44, Line: 3, Column: 13}) ||
+		integer.Token.End != (lexer.Position{Offset: 45, Line: 3, Column: 14}) {
+		t.Errorf("final integer span = %+v..%+v, want [3:13..3:14)", integer.Token.Start, integer.Token.End)
 	}
 }
