@@ -624,3 +624,9 @@
 - Each case asserts maxDepth 3 rejects the cycle-closing array, maxDepth 4 accepts it, and the AST closes the cycle as a finite leaf retaining the reference `(offset 0, length 1)`.
 - Source commit: `d373b0ef2668555027b196f2bae94e06f1a91e1e`; hosted CI run discovery/validation pending.
 - No production code changes and no new test files.
+
+
+## Increment 1435 CI failure analysis and correction
+- CI #3620 (run `50614120842`, source SHA `d373b0ef2668555027b196f2bae94e06f1a91e1e`) passed gofmt, Lexer/Parser 100% coverage gates, all three Fuzz targets and Vet. Full tests and Race failed only because the test expected the cycle-closing node to carry reference offset 0.
+- The AST preserves the repeated object record's own Type 9 reference (offset 1, length 1), so the test expectation was corrected in `2a4470d3a1533499cee2bc168e5b4e9b9fdceaaf`.
+- No production code change. Final source CI validation pending.
