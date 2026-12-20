@@ -676,3 +676,12 @@
 - [x] Asserted composite hierarchy, source order, BOS 1.5 value and byte span, and following ASCII sibling values at three nesting levels.
 - [ ] Hosted CI validation pending for source commit `06166a187774d1fe69d30f204e7d0a25cf029e37`.
 - Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
+
+
+
+### Increment 1443 — COMPLETE
+- [x] Added public-source cross-nested ASCII/BOS integration coverage for outer array, procedure, dictionary, inner array, and BOS real array.
+- [x] Asserted composite hierarchy/order, BOS 1.5 value and exact byte span, and following ASCII siblings at inner, procedure, and outer levels.
+- [x] CI #3635 passed gofmt, full tests, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
+- Final source commit: `06166a187774d1fe69d30f204e7d0a25cf029e37`.
+- Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
