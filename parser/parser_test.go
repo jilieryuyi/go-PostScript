@@ -46819,7 +46819,7 @@ func TestParseSourceEveryHighBitNameByteInNestedComposites(t *testing.T) {
 }
 
 func TestParseSourceLiteralStringsPreserveEscapeValuesAndCompositeSpans(t *testing.T) {
-	source := "[(a\\\\\nb) {(c\\\\\rd)} << /k (e\\\\\r\\nf) >> (g\\r\\nh)]"
+	source := "[(a\\\nb) {(c\\\rd)} << /k (e\\\r\nf) >> (g\r\nh)]"
 	program, err := ParseSource([]byte(source))
 	if err != nil {
 		t.Fatalf("ParseSource() error = %v", err)
@@ -46850,22 +46850,22 @@ func TestParseSourceLiteralStringsPreserveEscapeValuesAndCompositeSpans(t *testi
 		value string
 	}
 	cases := []stringExpectation{
-		{name: "array escaped LF continuation", node: root.Children[0], raw: "(a\\\\\nb)", value: "ab"},
-		{name: "procedure escaped CR continuation", node: procedure.Children[0], raw: "(c\\\\\rd)", value: "cd"},
-		{name: "dictionary escaped CRLF continuation", node: dictionary.Children[1], raw: "(e\\\\\r\\nf)", value: "ef"},
-		{name: "array ordinary CRLF normalization", node: root.Children[3], raw: "(g\\r\\nh)", value: "g\\nh"},
+		{name: "array escaped LF continuation", node: root.Children[0], raw: "(a\\\nb)", value: "ab"},
+		{name: "procedure escaped CR continuation", node: procedure.Children[0], raw: "(c\\\rd)", value: "cd"},
+		{name: "dictionary escaped CRLF continuation", node: dictionary.Children[1], raw: "(e\\\r\nf)", value: "ef"},
+		{name: "array ordinary CRLF normalization", node: root.Children[3], raw: "(g\r\nh)", value: "g\nh"},
 	}
 	positionAt := func(offset int) lexer.Position {
 		position := lexer.Position{Offset: offset, Line: 1, Column: 1}
 		for i := 0; i < offset; i++ {
 			switch source[i] {
-			case '\\r':
+			case '\r':
 				position.Line++
 				position.Column = 1
-				if i+1 < offset && source[i+1] == '\\n' {
+				if i+1 < offset && source[i+1] == '\n' {
 					i++
 				}
-			case '\\n':
+			case '\n':
 				position.Line++
 				position.Column = 1
 			default:
@@ -46901,4 +46901,3 @@ func TestParseSourceLiteralStringsPreserveEscapeValuesAndCompositeSpans(t *testi
 		})
 	}
 }
-
