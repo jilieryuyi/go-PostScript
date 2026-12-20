@@ -252,10 +252,13 @@ func (l *Lexer) scanWord(start Position) (Token, error) {
 		return Token{}, &LexError{Position: start, Message: "numeric value exceeds implementation range"}
 	}
 	// A decimal-prefix word containing '#' is a numeric-looking radix
-	// candidate. If it is not a valid radix number, retain it as a name
-	// instead of interpreting the '#' as a malformed name escape. This
-	// keeps forms such as 16#gg and 37#z distinct from actual name escapes.
+	// candidate. If it is not a valid radix number, it is still a PostScript
+	// name: decode valid #xx escapes, but retain the raw spelling when the
+	// candidate contains a malformed name escape (for example 16#gg or 37#z).
 	if hasDecimalRadixPrefix(raw) {
+		if name, err := decodeName([]byte(raw)); err == nil {
+			return l.token(Name, start, name), nil
+		}
 		return l.token(Name, start, raw), nil
 	}
 	name, err := decodeName([]byte(raw))
