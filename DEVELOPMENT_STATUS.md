@@ -6461,3 +6461,14 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Implement streaming VM execution and scan-time substitution for ASCII `//name` and BOS Type 6.
 - [ ] Validate source-order visibility, early binding inside procedures, non-execution of substituted values, undefined lookup, rollback, and interpreter reuse.
 - [ ] CI #3396 remains pending/queued as last observed; no test pass is claimed.
+
+
+## CI checkpoint — Go CI #3396 (source `d2407bf18403d9420dc99f8a9bbe39e2a75dc5f2`)
+- [x] Runner started; checkout and Go setup succeeded.
+- [x] Lexer and Parser coverage collection completed; 100% statement coverage enforcement step succeeded.
+- [x] Lexer grammar fuzz completed successfully.
+- [ ] Go formatting check failed; exact file path is not yet available because the job-log endpoint returns 404.
+- [ ] Main `go test ./...` step was skipped after formatting failure.
+- [ ] Race detector failed; diagnostic log unavailable at last check.
+- [ ] Parser source fuzz was still running; arbitrary-token fuzz and vet had not yet completed.
+- Do not treat this run as green; investigate formatting and race failures when diagnostics become available.
