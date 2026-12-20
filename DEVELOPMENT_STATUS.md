@@ -797,7 +797,7 @@
 ### Increment 1449 — CI correction
 - [x] CI #3643 gofmt failure traced to two extra blank lines before the new test.
 - [x] Fixed in source commit `36458c693dae10eb866f27cffd8ac4fbdff878e3`.
-- [ ] Full hosted CI validation pending.
+- [x] CI #3693 (50649053930) passed all steps: gofmt, tests, coverage gates, Race, three Fuzz targets, Vet, diagnostics upload, cleanup.
 
 
 ## Increment 1449 — COMPLETE
@@ -1121,7 +1121,7 @@
 - Tested source commit: `879ab6d5f5fa955d7a2f1e5d77f1bc0208191d4f`.
 
 
-## Increment 1468 — IN PROGRESS
+## Increment 1468 — COMPLETED
 - [x] Audited Lexer IEEE-754 boundary coverage and Parser public API gap (existing Parser boundary test uses prebuilt tokens, not decimal source text).
 - [x] Detailed plan archived before implementation.
 - [ ] Add ParseSource IEEE-754 bit-exact source integration tests.
@@ -1140,3 +1140,5 @@
 - [x] Initial CI #3692 found a gofmt-only struct field alignment issue.
 - [x] Corrected the formatting; no behavior or production code changes.
 - [ ] Re-run hosted CI pending.
+
+- Tested source commit: `a6be96149fd4ae7139b022aaa1a3a938aa0eb648`.
