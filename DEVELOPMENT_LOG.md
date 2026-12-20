@@ -502,3 +502,10 @@
 - The test exercises the public `ParseSource` end-to-end path and asserts root counts plus key composite AST kinds.
 - No production code changes and no new test files. Formatting, tests, coverage, Race, Fuzz, Vet and hosted CI validation remain pending for this new source commit.
 - Source commit: `e84842ed240076774efe7317090a97a6d790f899`; plan: `docs/plans/2026-12-20-representative-postscript-source-integration-increment-1427.md`.
+
+
+## 2026-12-20 — Increment 1427 formatting follow-up
+- CI #3606 (run 50611142014, source SHA `e84842ed240076774efe7317090a97a6d790f899`) reported a gofmt failure in the newly added test's failure-report block; the baseline test step was skipped.
+- The same run passed the Lexer/Parser 100% statement coverage gate and Race. Fuzz and Vet were not yet complete when the run was superseded.
+- Corrected the indentation in the existing `parser/parser_test.go`; no production changes and no new test file.
+- Formatting repair commit: `59df1a4c1e205676bd8e72627244cb5d572a1731`. Replacement CI validation pending.
