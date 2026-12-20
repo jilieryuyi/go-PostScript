@@ -1494,3 +1494,12 @@
 - [x] Reviewed diff and corrected the extra blank line before the new test.
 - [x] CI #3743 (run `50662811158`) passed every workflow step on final source SHA `8fdeafc78eb39f58924d8d820084029f2fd26cff`: gofmt, all tests, both 100% coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
 - Plan: `docs/plans/2026-12-21-postscript-literal-string-escape-parse-source-matrix-increment-1492.md`.
+
+
+## Increment 1493 — ParseSource escaped-byte integration matrix — IN PROGRESS
+- [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-parse-source-escaped-byte-matrix-increment-1493.md`.
+- [x] Audited existing Lexer exhaustive coverage: `TestLexStringEscapesEveryFollowingByte` covers all 256 bytes after a backslash; Parser coverage previously exercised only selected escape forms.
+- [x] Added exhaustive ParseSource integration coverage for all 256 escaped-byte values in array, procedure, and dictionary value contexts, in existing `parser/parser_test.go`.
+- [x] Assertions cover decoded byte values, String/non-executable metadata, raw source spelling, AST context/order, and byte/line/column spans.
+- [x] No production code changes and no new test files.
+- [ ] Full hosted CI validation pending for source SHA `93918e27d182e04ff69df6ccbcdb5504c66aab8e`; CI #3744 (run `50663289368`) is queued.
