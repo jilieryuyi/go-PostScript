@@ -47188,3 +47188,110 @@ func TestParseSourceLiteralStringEveryThreeDigitOctalEscape(t *testing.T) {
 		}
 	}
 }
+
+
+func TestParseSourceEncodedStringsPreserveValuesAndSpans(t *testing.T) {
+	type encodedString struct {
+		name  string
+		raw   string
+		value string
+	}
+	tests := []encodedString{
+		{name: "hex/empty", raw: "<>", value: ""},
+		{name: "hex/even-nibbles", raw: "<4142>", value: "AB"},
+		{name: "hex/odd-nibble-padding", raw: "<4>", value: "@"},
+		{name: "hex/whitespace-between-nibbles", raw: "<4 1>", value: "A"},
+		{name: "hex/CRLF-inside-payload", raw: "<41\r\n42>", value: "AB"},
+		{name: "ascii85/empty", raw: "<~~>", value: ""},
+		{name: "ascii85/zero-tuple-abbreviation", raw: "<~z~>", value: "\x00\x00\x00\x00"},
+		{name: "ascii85/one-byte-partial-tuple", raw: "<~!!~>", value: "\x00"},
+		{name: "ascii85/full-zero-tuple", raw: "<~!!!!!~>", value: "\x00\x00\x00\x00"},
+		{name: "ascii85/readable-payload", raw: "<~87cURD_*#TDfTZ)+T~>", value: "Hello, world!"},
+		{name: "ascii85/whitespace-in-payload", raw: "<~87cURD_*#T\r\nDfTZ)+T~>", value: "Hello, world!"},
+	}
+	type context struct {
+		name   string
+		prefix string
+		suffix string
+		root   NodeKind
+	}
+	contexts := []context{
+		{name: "array", prefix: "[", suffix: "]", root: ArrayNode},
+		{name: "procedure", prefix: "{", suffix: "}", root: ProcedureNode},
+		{name: "dictionary-value", prefix: "<< /k ", suffix: " >>", root: DictionaryNode},
+	}
+
+	for _, tt := range tests {
+		tt := tt
+		for _, context := range contexts {
+			context := context
+			t.Run(tt.name+"/"+context.name, func(t *testing.T) {
+				source := context.prefix + tt.raw + context.suffix
+				start := len(context.prefix)
+				end := start + len(tt.raw)
+				program, err := ParseSource([]byte(source))
+				if err != nil {
+					t.Fatalf("ParseSource(%q) error = %v", source, err)
+				}
+				if program == nil || len(program.Nodes) != 1 || program.Nodes[0].Kind != context.root {
+					t.Fatalf("program = %#v, want one %v root", program, context.root)
+				}
+
+				root := program.Nodes[0]
+				var node Node
+				switch context.root {
+				case ArrayNode, ProcedureNode:
+					if len(root.Children) != 1 {
+						t.Fatalf("root children = %d, want one encoded string", len(root.Children))
+					}
+					node = root.Children[0]
+				case DictionaryNode:
+					if len(root.Children) != 2 {
+						t.Fatalf("dictionary operands = %d, want one key/value pair", len(root.Children))
+					}
+					if root.Children[0].Token.Kind != lexer.LiteralName || root.Children[0].Token.Value != "k" {
+						t.Fatalf("dictionary key = %#v, want literal name k", root.Children[0])
+					}
+					node = root.Children[1]
+				}
+
+				if node.Kind != AtomNode || node.Token.Kind != lexer.String || node.Executable {
+					t.Fatalf("encoded string node = %#v, want non-executable String atom", node)
+				}
+				if got, ok := node.Token.Value.(string); !ok || got != tt.value {
+					t.Errorf("decoded Value = % x (%T), want % x", []byte(got), node.Token.Value, []byte(tt.value))
+				}
+				if node.Token.Text != tt.raw {
+					t.Errorf("raw Text = %q, want %q", node.Token.Text, tt.raw)
+				}
+				if got := source[start:end]; got != node.Token.Text {
+					t.Errorf("source slice = %q, token Text = %q", got, node.Token.Text)
+				}
+
+				positionAt := func(offset int) lexer.Position {
+					position := lexer.Position{Offset: offset, Line: 1, Column: 1}
+					for i := 0; i < offset; i++ {
+						switch source[i] {
+						case '\r':
+							position.Line++
+							position.Column = 1
+							if i+1 < offset && source[i+1] == '\n' {
+								i++
+							}
+						case '\n':
+							position.Line++
+							position.Column = 1
+						default:
+							position.Column++
+						}
+					}
+					return position
+				}
+				if node.Token.Start != positionAt(start) || node.Token.End != positionAt(end) {
+					t.Errorf("source span = [%+v, %+v), want [%+v, %+v)",
+						node.Token.Start, node.Token.End, positionAt(start), positionAt(end))
+				}
+			})
+		}
+	}
+}
