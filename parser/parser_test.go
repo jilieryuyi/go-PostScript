@@ -30655,12 +30655,12 @@ func TestParseDecimalExponentMalformedNamesAndOverflowDiagnostics(t *testing.T) 
 			},
 			{
 				name:         "exponent-overflow-after-valid-root-and-crlf-comment",
-				source:       "% header\\r\\n[1] 1e309",
+				source:       "% header\r\n[1] 1e309",
 				wantPosition: lexer.Position{Offset: 14, Line: 2, Column: 5},
 			},
 			{
 				name:         "radix-overflow-after-valid-root-and-crlf-comment",
-				source:       "% header\\r\\n[1] 16#10000000000000000",
+				source:       "% header\r\n[1] 16#10000000000000000",
 				wantPosition: lexer.Position{Offset: 14, Line: 2, Column: 5},
 			},
 		}
