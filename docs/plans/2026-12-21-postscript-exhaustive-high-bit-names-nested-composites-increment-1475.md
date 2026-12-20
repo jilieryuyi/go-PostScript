@@ -1,0 +1,33 @@
+# Increment 1475 — Exhaustive high-bit names in nested ParseSource composites
+
+Status: PLANNED
+
+## Goal
+Extend exhaustive ordinary high-bit name-byte coverage (0xA0–0xFF) through the public ParseSource API into nested procedure and dictionary contexts. Increment 1474 proves the complete byte range in the three name forms at array level; this increment verifies the same bytes survive nested AST construction and dictionary key/value placement.
+
+## Audit
+- Increment 1473 covers representative raw non-UTF-8 names inside procedures and dictionary key/value positions, including CRLF-aware source spans.
+- Increment 1474 covers every ordinary high-bit byte 0xA0–0xFF for executable, literal, and immediately-evaluated names through ParseSource, but only at the outer array level.
+- The parser's public API must preserve byte-oriented token text/value and source coordinates independently of UTF-8 validity.
+- Keep all regression tests in parser/parser_test.go; do not create a new test file.
+
+## Implementation
+- [ ] Construct the complete 0xA0–0xFF payload once and place it in nested procedure and dictionary contexts.
+- [ ] Cover executable procedure operands, literal dictionary keys, and executable dictionary values; include an immediately-evaluated form where structurally valid.
+- [ ] Assert AST node kinds/order, token kinds, exact raw text/value bytes, executable flags, and byte-based source spans.
+- [ ] Keep the regression in parser/parser_test.go and reuse existing test helpers where practical; avoid duplicated test files.
+
+## Validation
+- [ ] Run gofmt and go test ./....
+- [ ] Confirm Lexer and Parser statement coverage gates remain 100.0%.
+- [ ] Confirm Race Detector, all three configured Fuzz targets, and go vet ./....
+- [ ] Inspect hosted CI for the exact final source SHA.
+- [ ] Mark COMPLETE only after the entire workflow succeeds.
+
+## Constraints
+- Development branch: main.
+- Preserve PostScript byte-oriented name semantics; do not reinterpret bytes as UTF-8.
+- Exclude 0x80–0x9F because these bytes are reserved for binary-token introducers in this implementation.
+- Do not make production changes unless a reproducible parser defect is demonstrated.
+- Keep tests grouped by module; no new test file.
+- CI failures must be investigated and corrected before closure.
