@@ -9,7 +9,7 @@ Extend literal-string line-ending regression coverage for the boundary where an 
 ## Plan
 - [x] 1418.1 Recheck latest main HEAD and CI #3596 state.
 - [x] 1418.2 Inspect existing escaped-CR, CRLF, and independent-line-ending matrices.
-- [ ] 1418.3 Add the adjacent-CR case to the existing detailed Lexer line-ending position table.
+- [x] 1418.3 Add the adjacent-CR case to the existing detailed Lexer line-ending position table.
 - [ ] 1418.4 Record expected decoded value, token end, and following-token start; run formatting/tests if execution is available.
 - [ ] 1418.5 Update plan/status/log and reconcile CI without claiming unobserved success.
 
