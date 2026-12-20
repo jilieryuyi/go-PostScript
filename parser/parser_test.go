@@ -49647,6 +49647,10 @@ func TestParseSourceHomogeneousArrayOpaquePayloadPreservesFollowingSourcePositio
 
 
 func TestParseSourceStandaloneBinaryPrimitivesAcrossContexts(t *testing.T) {
+	nativeReal := make([]byte, 5)
+	nativeReal[0] = 140
+	binary.NativeEndian.PutUint32(nativeReal[1:], math.Float32bits(3.5))
+
 	type primitiveCase struct {
 		name       string
 		raw        []byte
@@ -49663,7 +49667,7 @@ func TestParseSourceStandaloneBinaryPrimitivesAcrossContexts(t *testing.T) {
 		{name: "fixed-point-big-endian", raw: []byte{137, 1, 0, 0, 0, 6}, kind: lexer.Real, value: float64(3)},
 		{name: "float32-big-endian", raw: []byte{138, 0x3f, 0xc0, 0, 0}, kind: lexer.Real, value: float64(1.5)},
 		{name: "float32-little-endian", raw: []byte{139, 0, 0, 0x20, 0x40}, kind: lexer.Real, value: float64(2.5)},
-		{name: "float32-native-endian", raw: append([]byte{140}, func() []byte { b := make([]byte, 4); binary.NativeEndian.PutUint32(b, math.Float32bits(3.5)); return b }()...), kind: lexer.Real, value: float64(3.5)},
+		{name: "float32-native-endian", raw: nativeReal, kind: lexer.Real, value: float64(3.5)},
 		{name: "boolean-false", raw: []byte{141, 0}, kind: lexer.Boolean, value: false},
 		{name: "boolean-true", raw: []byte{141, 1}, kind: lexer.Boolean, value: true},
 		{name: "short-string", raw: []byte{142, 3, 'a', 'b', 'c'}, kind: lexer.String, value: "abc"},
