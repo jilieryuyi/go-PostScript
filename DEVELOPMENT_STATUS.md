@@ -7577,3 +7577,10 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Commit: `cf3cc24b244e5142c4741fe7e564d804e9344e31`.
 - [x] New CI #50588178710 / job #156096003242 detected; queued.
 - [ ] Test execution and CI outcome pending; no pass claimed.
+
+
+## Increment 1360 — DictionaryStack.Find nil receiver
+- [x] Plan archived at `docs/plans/2026-12-20-dictionary-stack-find-increment-1360.md`.
+- [x] Coverage gap identified: nil-receiver `Find` lacks a direct assertion.
+- [ ] Add assertion to existing `vm/vm_test.go`; no new test file.
+- [ ] Test and CI validation pending.
