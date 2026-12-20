@@ -45138,7 +45138,6 @@ func TestParseSourceUnterminatedHexStringsReportOpeningPosition(t *testing.T) {
 	}
 }
 
-
 func TestParseSourceUnterminatedASCII85StringsReportOpeningPosition(t *testing.T) {
 	tests := []struct {
 		name       string
