@@ -1348,3 +1348,9 @@
 ## 2026-12-21 — Increment 1473 planned
 - Lexer tests already preserve raw high-bit bytes 0xA0, 0xC3, and 0xFF for all three name kinds. Existing Parser tests cover valid UTF-8 and byte-oriented positions, but not the public ParseSource path with invalid UTF-8 name bytes.
 - Archived Increment 1473 before implementation. The regression will remain in parser/parser_test.go and exercise nested procedure and dictionary contexts without adding a test file.
+
+
+## 2026-12-21 — Increment 1473 implementation
+- Added `TestParseSourcePreservesRawNonUTF8NameBytesAcrossNestedComposites` in parser/parser_test.go.
+- Verified raw high-bit bytes in executable, literal, immediately-evaluated, procedure, and dictionary key/value name positions; asserted exact Token.Text/Value bytes and byte-oriented source spans across CRLF.
+- Added a raw-byte seed to FuzzParseSourcePublicAPIParity. No production changes or new test files. Hosted CI validation pending.
