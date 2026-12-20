@@ -1638,9 +1638,10 @@
 
 ## Increment 1495 — Hex and ASCII85 ParseSource integration matrix — IN PROGRESS
 - [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-hex-ascii85-parse-source-increment-1495.md`.
-- [x] Audited Lexer success/error coverage and existing Parser malformed-input propagation; added the missing successful ParseSource integration layer.
+- [x] Audited Lexer success/error coverage and Parser malformed-input propagation; added the missing successful ParseSource integration layer.
 - [x] Added 33 cases: 11 encoded payload forms in array, procedure, and dictionary value contexts.
 - [x] Verified decoded values, String/non-executable metadata, raw Text/source slices, AST placement, and exact source spans.
-- [x] Tests remain consolidated in parser/parser_test.go; no production changes and no new test files.
-- [ ] CI #3750 (run `50664484741`) pending on source SHA `cebd4b98cc447b81999fd2e6923d517df6e0344e`.
+- [x] Tests consolidated in parser/parser_test.go; no production changes and no new test files.
+- [x] CI #3750 (run `50664484741`) exposed one extra blank line; corrected in commit `6ac674d8a996bd95ad00356b3c592202f2a53d83`.
+- [ ] Replacement CI #3751 pending on corrected source SHA `6ac674d8a996bd95ad00356b3c592202f2a53d83`.
 - Plan: `docs/plans/2026-12-21-postscript-hex-ascii85-parse-source-increment-1495.md`.
