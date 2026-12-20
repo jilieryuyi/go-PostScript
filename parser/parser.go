@@ -123,7 +123,16 @@ func New(tokens []lexer.Token) *Parser {
 // instances do not serialize calls to a shared Resolver; implementations shared across concurrent
 // parses must be concurrency-safe, or callers must provide their own synchronization.
 func NewWithSystemNameResolver(tokens []lexer.Token, resolver lexer.SystemNameResolver) *Parser {
-	p := NewWithMaxDepth(tokens, 256)
+	return NewWithMaxDepthAndSystemNameResolver(tokens, 256, resolver)
+}
+
+// NewWithMaxDepthAndSystemNameResolver creates a parser with an explicit
+// composite nesting limit and an optional encoded system-name resolver.
+// Values less than one select the safe default of 256. Resolver callbacks are
+// invoked only after the complete token stream has passed side-effect-free
+// structural preflight.
+func NewWithMaxDepthAndSystemNameResolver(tokens []lexer.Token, maxDepth int, resolver lexer.SystemNameResolver) *Parser {
+	p := NewWithMaxDepth(tokens, maxDepth)
 	p.resolver = resolver
 	return p
 }
