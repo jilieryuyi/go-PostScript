@@ -32,3 +32,12 @@ Strengthen the public Lexer → Parser integration matrix by validating all prin
 - A single nested source program exercises all listed atom kinds through the public API.
 - AST kind/value/execution metadata and token source slices are asserted.
 - Hosted CI passes gofmt, `go test ./...`, Lexer/Parser 100% statement coverage and gate, Race, all configured Fuzz targets, and Vet.
+
+## Implementation progress
+- [x] Added `TestParseNestedCompositeAtomKindsPreserveExecutionAndSourceSpans` to the existing `parser/parser_test.go`.
+- [x] Covered integer, real, boolean, null, mark, executable name, literal name, immediately-evaluated name, literal string, hexadecimal string, nested procedure, and nested dictionary/array values through public `ParseSource`.
+- [x] Asserted AST shape, decoded values, name execution flags, and exact source slices for atom tokens.
+- [x] Added the same valid nested all-atom source as a seed to existing `FuzzParseSourcePublicAPIParity`.
+- [x] No production changes and no new test files.
+- Source commit: `1b599c221587ea7556323eb1905f2ff19d7adaba`.
+- [ ] Hosted CI validation pending.
