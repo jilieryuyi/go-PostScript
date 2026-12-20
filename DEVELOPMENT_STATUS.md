@@ -1049,3 +1049,11 @@
 - [x] Fuzz corpus includes escaped LF and escaped CR seeds; tests remain consolidated in `parser/parser_test.go`.
 - [x] CI #3672 (`50645004043`) passed every gate on final source SHA `a7091997c0c70eb27b6e9a0a37c5df11c8ec8ec2`.
 - [x] No production changes or new test files.
+
+ 
+## Increment 1462 — IN PROGRESS
+- [x] Detailed plan archived before implementation.
+- [x] Added public ParseSource cases for octal escape lengths 1/2/3, values above 255, and fourth-digit preservation.
+- [x] Added assertions for decoded bytes, AST literal state, raw source spelling/slice, byte/line/column spans, and following operands.
+- [x] Added representative octal-boundary seeds; all tests remain grouped in `parser/parser_test.go`.
+- [ ] Hosted CI validation pending for source commit `9b2d47be70aa769abe858eab0709f6b0ebffd245`.
