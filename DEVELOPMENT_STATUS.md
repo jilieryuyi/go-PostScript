@@ -1158,3 +1158,12 @@
 - [ ] CI pending.
 
 - Tested source commit: `e96139340ffc91e26a5c659fc63337acfaad3608`.
+
+
+## Increment 1469 final status reconciliation
+- [x] Supersedes earlier stale pending checkboxes for Increment 1469: CI #3694 (`50649438589`) completed successfully on tested source SHA `e96139340ffc91e26a5c659fc63337acfaad3608`; all workflow steps passed. Increment 1469 is COMPLETE.
+
+## Increment 1470 — IN PROGRESS
+- [x] Detailed plan archived before implementation.
+- [ ] Implement nested malformed numeric-lookalike ParseSource integration coverage.
+- [ ] Validate formatting, full tests, coverage gates, Race, Fuzz, Vet, and CI cleanup.
