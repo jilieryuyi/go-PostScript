@@ -21654,9 +21654,9 @@ func TestParseTransitiveOverlappingBOSRootsMaterializeIndependently(t *testing.T
 			t.Errorf("node %d span = %+v..%+v, want %+v..%+v", i, node.Token.Start, node.Token.End, spans[i][0], spans[i][1])
 		}
 	}
-	program.Nodes[0].Children[0].Token.Value = int64(999)
-	if program.Nodes[1].Children[0].Token.Value != int64(82) ||
-		program.Nodes[2].Children[0].Token.Value != int64(123) {
+	program.Nodes[0].Children[0].Children[0].Token.Value = int64(999)
+	if program.Nodes[1].Children[0].Children[0].Token.Value != int64(82) ||
+		program.Nodes[2].Children[0].Children[0].Token.Value != int64(123) {
 		t.Fatal("mutating one materialized AST leaf changed another token's AST")
 	}
 	if backing[1].Value != int64(41) || backing[3].Value != int64(82) || backing[5].Value != int64(123) {
@@ -23786,8 +23786,8 @@ func TestParseNestedDictionariesPreserveMultipleBOSOperands(t *testing.T) {
 		t.Errorf("nested key = %#v, want literal name second", nested.Children[0])
 	}
 	array := nested.Children[1]
-	if array.Kind != ArrayNode || len(array.Children) != 2 {
-		t.Fatalf("nested array = %#v, want BOS and trailing operand", array)
+	if array.Kind != ArrayNode || len(array.Children) != 3 {
+		t.Fatalf("nested array = %#v, want BOS and two trailing operands", array)
 	}
 	second := array.Children[0]
 	if second.Kind != ArrayNode || !second.Executable || !reflect.DeepEqual(second.Token, secondBOSToken) || len(second.Children) != 2 {
@@ -23801,6 +23801,9 @@ func TestParseNestedDictionariesPreserveMultipleBOSOperands(t *testing.T) {
 	}
 	if !reflect.DeepEqual(array.Children[1].Token, tailToken) {
 		t.Errorf("operand after nested BOS = %#v, want %#v", array.Children[1].Token, tailToken)
+	}
+	if array.Children[2].Token.Kind != lexer.Integer || array.Children[2].Token.Value != int64(42) {
+		t.Errorf("second operand after nested BOS = %#v, want integer 42", array.Children[2])
 	}
 	if !reflect.DeepEqual(outer.Children[3].Token, lastKey) || !reflect.DeepEqual(outer.Children[4].Token, lastValue) {
 		t.Errorf("outer trailing operands = (%#v, %#v), want (%#v, %#v)", outer.Children[4].Token, outer.Children[5].Token, lastKey, lastValue)
@@ -32587,7 +32590,7 @@ func TestParseBinaryObjectSequenceSharedSubgraphDepthUsesEveryPath(t *testing.T)
 		p := NewWithMaxDepth([]lexer.Token{
 			{Kind: lexer.BinaryObjectSequence, Value: newSequence(), Start: position, End: position},
 			{Kind: lexer.EOF, Start: position, End: position},
-		}, 5)
+		}, 4)
 		p.resolver = lexer.SystemNameResolverFunc(func(uint32) (string, bool) {
 			resolverCalls++
 			return "resolved", true
@@ -32612,7 +32615,7 @@ func TestParseBinaryObjectSequenceSharedSubgraphDepthUsesEveryPath(t *testing.T)
 		p := NewWithMaxDepth([]lexer.Token{
 			{Kind: lexer.BinaryObjectSequence, Value: newSequence(), Start: position, End: position},
 			{Kind: lexer.EOF, Start: position, End: position},
-		}, 6)
+		}, 5)
 		program, err := p.Parse()
 		if err != nil {
 			t.Fatalf("Parse() error = %v, want success at exact depth boundary", err)
@@ -36445,10 +36448,10 @@ func TestParseFailureAfterValidRootsDistinguishesPreflightAndRuntimeCursor(t *te
 			name:        "declared illegal token is runtime failure",
 			badKind:     lexer.Illegal,
 			wantMessage: "illegal token",
-			wantCursor:  4,
+			wantCursor:  0,
 		},
 		{
-			name:        "malformed atomic payload is runtime failure",
+			name:        "malformed atomic payload is preflight failure",
 			badKind:     lexer.Integer,
 			badValue:    "not-an-integer",
 			wantMessage: "invalid integer token payload: string",
@@ -38527,15 +38530,17 @@ func TestParseRepeatedCyclicBOSTokensResolverMissHitMiss(t *testing.T) {
 			t.Fatalf("token root %d = %#v, want one-child BOS array at %+v", rootIndex, root, positions[rootIndex])
 		}
 		shared := root.Children[0]
-		if shared.Kind != ArrayNode || len(shared.Children) != 2 {
-			t.Fatalf("token root %d shared array = %#v, want cycle and name children", rootIndex, shared)
+		if shared.Kind != ArrayNode || len(shared.Children) != 1 ||
+			shared.Children[0].Kind != ArrayNode || len(shared.Children[0].Children) != 2 {
+			t.Fatalf("token root %d shared array = %#v, want one nested array with cycle and name children", rootIndex, shared)
 		}
-		cycle := shared.Children[0]
+		nested := shared.Children[0]
+		cycle := nested.Children[0]
 		if cycle.Kind != ArrayNode || len(cycle.Children) != 1 ||
 			cycle.Children[0].Kind != ArrayNode || len(cycle.Children[0].Children) != 0 {
 			t.Fatalf("token root %d cycle = %#v, want finite cycle closure", rootIndex, cycle)
 		}
-		names[rootIndex] = shared.Children[1]
+		names[rootIndex] = nested.Children[1]
 	}
 	for _, rootIndex := range []int{0, 2} {
 		encoded, ok := names[rootIndex].Token.Value.(lexer.EncodedSystemName)
@@ -38736,7 +38741,7 @@ func TestParseReusedCyclicBOSPayloadAcrossEnclosingDepths(t *testing.T) {
 	tokens := []lexer.Token{
 		{Kind: lexer.ArrayStart, Start: lexer.Position{Offset: 600, Line: 41, Column: 1}, End: firstPosition},
 		{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: firstPosition, End: firstPosition},
-		{Kind: lexer.ArrayEnd, Start: lexer.Position{Offset: 620, Line: 41, Column: 22}, End: lexer.Position{Offset: 621, Line: 41, Column: 23}},
+		{Kind: lexer.ArrayEnd, Start: lexer.Position{Offset: 620, Line: 41, Column: 21}, End: lexer.Position{Offset: 621, Line: 41, Column: 22}},
 		{Kind: lexer.ArrayStart, Start: lexer.Position{Offset: 630, Line: 42, Column: 1}, End: lexer.Position{Offset: 630, Line: 42, Column: 1}},
 		{Kind: lexer.ArrayStart, Start: lexer.Position{Offset: 640, Line: 43, Column: 2}, End: secondPosition},
 		{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: secondPosition, End: secondPosition},
@@ -38766,8 +38771,8 @@ func TestParseReusedCyclicBOSPayloadAcrossEnclosingDepths(t *testing.T) {
 	if syntaxErr.Message != "binary object nesting depth exceeded" || syntaxErr.Position != secondPosition {
 		t.Fatalf("depth error = %#v, want nesting-depth error at second BOS token %+v", syntaxErr, secondPosition)
 	}
-	if want := []uint32{index}; !reflect.DeepEqual(calls, want) {
-		t.Fatalf("Resolver calls = %v, want only first exact-boundary occurrence %v", calls, want)
+	if len(calls) != 0 {
+		t.Fatalf("Resolver calls = %v, want no callbacks before whole-stream preflight succeeds", calls)
 	}
 	if p.pos != 0 || p.depth != 0 {
 		t.Fatalf("Parser state after deeper occurrence fails = pos %d depth %d, want rolled-back 0/0", p.pos, p.depth)
@@ -38890,7 +38895,7 @@ func TestParseLaterBOSReachableReferenceFailurePreventsEarlierResolverSideEffect
 		t.Fatalf("Parse() = (%#v, %T %v), want nil Program and *SyntaxError", program, err, err)
 	}
 	if syntaxErr.Message != "binary object reference is outside sequence" {
-		t.Fatalf("SyntaxError message = %q, want invalid reachable reference", syntaxErr.Message)
+		t.Fatalf("SyntaxError message = %q, want out-of-sequence array reference", syntaxErr.Message)
 	}
 	if syntaxErr.Position != laterStart {
 		t.Errorf("SyntaxError position = %+v, want later BOS token position %+v", syntaxErr.Position, laterStart)
@@ -38933,7 +38938,7 @@ func TestParseSharedCyclicBOSPayloadAcrossProcedureDictionaryDepths(t *testing.T
 	tokens := []lexer.Token{
 		{Kind: lexer.ProcedureStart, Start: lexer.Position{Offset: 700, Line: 51, Column: 1}, End: firstBOSPosition},
 		{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: firstBOSPosition, End: firstBOSPosition},
-		{Kind: lexer.ProcedureEnd, Start: lexer.Position{Offset: 720, Line: 51, Column: 22}, End: lexer.Position{Offset: 721, Line: 51, Column: 23}},
+		{Kind: lexer.ProcedureEnd, Start: lexer.Position{Offset: 720, Line: 51, Column: 21}, End: lexer.Position{Offset: 721, Line: 51, Column: 22}},
 		{Kind: lexer.DictionaryStart, Start: lexer.Position{Offset: 730, Line: 52, Column: 1}, End: lexer.Position{Offset: 730, Line: 52, Column: 1}},
 		{Kind: lexer.ProcedureStart, Start: lexer.Position{Offset: 740, Line: 53, Column: 2}, End: secondBOSPosition},
 		{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: secondBOSPosition, End: secondBOSPosition},
@@ -38964,8 +38969,8 @@ func TestParseSharedCyclicBOSPayloadAcrossProcedureDictionaryDepths(t *testing.T
 	if syntaxErr.Message != "binary object nesting depth exceeded" || syntaxErr.Position != secondBOSPosition {
 		t.Fatalf("depth error = %#v, want nesting-depth error at second BOS token %+v", syntaxErr, secondBOSPosition)
 	}
-	if want := []uint32{index}; !reflect.DeepEqual(calls, want) {
-		t.Fatalf("Resolver calls = %v, want only first procedure occurrence %v", calls, want)
+	if len(calls) != 0 {
+		t.Fatalf("Resolver calls = %v, want no callbacks before whole-stream preflight succeeds", calls)
 	}
 	if p.pos != 0 || p.depth != 0 {
 		t.Fatalf("Parser state after dictionary/procedure depth failure = pos %d depth %d, want rollback to 0/0", p.pos, p.depth)
@@ -39031,8 +39036,8 @@ func TestParseMultipleSharedCyclicBOSPayloadsWithinDictionaryDepths(t *testing.T
 	if syntaxErr.Message != "binary object nesting depth exceeded" || syntaxErr.Position != secondBOSPosition {
 		t.Fatalf("depth error = %#v, want nesting-depth error at second BOS token %+v", syntaxErr, secondBOSPosition)
 	}
-	if want := []uint32{index}; !reflect.DeepEqual(calls, want) {
-		t.Fatalf("Resolver calls = %v, want only direct dictionary occurrence %v", calls, want)
+	if len(calls) != 0 {
+		t.Fatalf("Resolver calls = %v, want no callbacks before whole-stream preflight succeeds", calls)
 	}
 	if p.pos != 0 || p.depth != 0 {
 		t.Fatalf("Parser state after nested dictionary BOS failure = pos %d depth %d, want rollback to 0/0", p.pos, p.depth)
@@ -39644,7 +39649,7 @@ func TestNewPreservesZeroLengthOverlappingBOSTablesInsideCycles(t *testing.T) {
 		TokenType: 129, TopLevelCount: 1, Objects: backing[0:0:3],
 	}
 	second := &lexer.BinaryObjectSequenceData{
-		TokenType: 129, TopLevelCount: 1, Objects: backing[1:1:2],
+		TokenType: 129, TopLevelCount: 1, Objects: backing[1:1:3],
 	}
 	backing[0] = lexer.BinaryObject{Type: 1, Value: first}
 	backing[1] = lexer.BinaryObject{Type: 1, Value: second}
@@ -41543,7 +41548,7 @@ func TestNewPreservesCrossLinkedZeroLengthBOSAndAnyCapacityViewsAcrossRootOrders
 		second.Objects = objectBacking[0:0:3]
 
 		viewA := anyBacking[0:0:3]
-		viewB := anyBacking[1:1:2]
+		viewB := anyBacking[1:1:3]
 		anyBacking[0], anyBacking[1], anyBacking[2] = first, second, first
 		objectBacking[0] = lexer.BinaryObject{Type: 5, Value: viewA}
 		objectBacking[1] = lexer.BinaryObject{Type: 5, Value: viewB}
