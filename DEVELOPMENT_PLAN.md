@@ -1927,3 +1927,11 @@
 - [x] Applied gofmt-equivalent field alignment only; no assertion weakening or new test files.
 - [x] CI #3806 passed every gate on corrected source SHA 9770ef253c75f03dcfafa3b6df342f106430144f.
 - Plan: docs/plans/2026-12-21-ci-gofmt-reconciliation-increment-1517.md.
+
+
+## Increment 1518 — ParseSource binary reserved-token boundaries — PLANNED
+- [ ] Correct the misleading classification of binary token 147 as unassigned; 147/148 are Display PostScript-only encoded user-name extensions.
+- [ ] Add a public ParseSource error matrix for 147/148 and all unassigned types 150–159, including partial-Program suppression and exact error positions.
+- [ ] Keep tests in parser/parser_test.go; no new test file or production behavior change.
+- [ ] Run complete hosted CI on the exact final source SHA.
+- Plan: docs/plans/2026-12-21-postscript-parsesource-binary-reserved-token-boundaries-increment-1518.md.
