@@ -32523,6 +32523,14 @@ func TestParseBinaryObjectSequenceValidatesOptionalEnvelopeMetadata(t *testing.T
 			},
 			want: "binary object sequence total size 11 cannot contain 1 object records and its 4-byte header",
 		},
+		{
+			name: "unspecified token type still validates total size",
+			seq: &lexer.BinaryObjectSequenceData{
+				TotalSize: 11, TopLevelCount: 1,
+				Objects: []lexer.BinaryObject{{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: 1}}},
+			},
+			want: "binary object sequence total size 11 cannot contain 1 object records and its 4-byte header",
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -32566,6 +32574,13 @@ func TestParseBinaryObjectSequenceAcceptsUnspecifiedAndValidEnvelopeMetadata(t *
 			seq: &lexer.BinaryObjectSequenceData{
 				TopLevelCount: 1,
 				Objects:       []lexer.BinaryObject{{Type: 1, Value: int64(7)}},
+			},
+		},
+		{
+			name: "unspecified token type with declared normal envelope",
+			seq: &lexer.BinaryObjectSequenceData{
+				TotalSize: 12, TopLevelCount: 1,
+				Objects: []lexer.BinaryObject{{Type: 1, Value: int64(7)}},
 			},
 		},
 		{
