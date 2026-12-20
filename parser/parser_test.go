@@ -9914,6 +9914,40 @@ func TestParseSourceEndToEnd(t *testing.T) {
 // TestParseSourceWithSystemNameResolverPreservesNameAttributes verifies that
 // the public source-to-AST entry point carries resolved binary system names
 // through lexical decoding without losing literal/executable semantics.
+func TestParseSourceWithMaxDepth(t *testing.T) {
+	t.Run("configured limit rejects nested source", func(t *testing.T) {
+		program, err := ParseSourceWithMaxDepth([]byte("[[1]]"), 1)
+		syntaxErr, ok := err.(*SyntaxError)
+		if program != nil || !ok || syntaxErr.Message != "maximum composite nesting depth exceeded" {
+			t.Fatalf("ParseSourceWithMaxDepth() = (%#v, %v), want nesting-depth SyntaxError", program, err)
+		}
+	})
+
+	t.Run("configured limit accepts boundary", func(t *testing.T) {
+		program, err := ParseSourceWithMaxDepth([]byte("[[1]]"), 2)
+		if err != nil {
+			t.Fatalf("ParseSourceWithMaxDepth() error = %v", err)
+		}
+		if program == nil || len(program.Nodes) != 1 ||
+			len(program.Nodes[0].Children) != 1 ||
+			len(program.Nodes[0].Children[0].Children) != 1 {
+			t.Fatalf("program = %#v, want two nested arrays containing one atom", program)
+		}
+	})
+
+	t.Run("non-positive limit selects default", func(t *testing.T) {
+		for _, maxDepth := range []int{0, -1} {
+			program, err := ParseSourceWithMaxDepth([]byte("[[1]]"), maxDepth)
+			if err != nil {
+				t.Errorf("ParseSourceWithMaxDepth(maxDepth=%d) error = %v", maxDepth, err)
+			}
+			if program == nil || len(program.Nodes) != 1 {
+				t.Errorf("ParseSourceWithMaxDepth(maxDepth=%d) program = %#v, want parsed program", maxDepth, program)
+			}
+		}
+	})
+}
+
 func TestParseSourceWithMaxDepthAndSystemNameResolver(t *testing.T) {
 	nameRecord := bosParserObject(0x83, 0xffff, 37, false)
 	bos := []byte{128, 1, 0, byte(4 + len(nameRecord))}
