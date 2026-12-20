@@ -2062,3 +2062,7 @@
 
 - CI #3812 首轮发现新增 native-endian float32 测试数据构造行不符合 gofmt；因 workflow 仍在执行 Fuzz，暂不提交源码修复以免触发并发取消。
 - Lexer/Parser 100.0% 覆盖率门禁、Race、Lexer Grammar Fuzz 已通过；完整 go test 因 gofmt 失败被跳过，Parser Source Fuzz 正在执行，其他门禁待完成。
+
+
+- CI #3812 已结束，唯一失败项为 gofmt，导致完整 go test 被跳过；Lexer/Parser 100.0% 覆盖率、Race、三项 Fuzz、Vet、诊断产物上传均通过。
+- 已将 native-endian float32 测试 fixture 改为预先构造字节切片，修复提交：`9265e9e81aa5cf99cc59f324920f5c8488375a87`。等待替代 CI 完整验收。
