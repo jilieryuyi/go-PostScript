@@ -29,3 +29,10 @@
 - 更新 `docs/SYNTAX_SUPPORT.md` 审计证据索引。完整 PLRM 逐项证明、真实 PS/EPS 样本及 ASCII/Binary 混合编码符合性仍未完成。
 - Increment 1374 的最终源码 CI #3539 仍排队；本轮未推送源码以避免取消验收运行。
 - 计划：`docs/plans/2026-12-20-plrm-ascii-lexical-conventions-audit-increment-1376.md`。
+
+
+## 2026-12-20 — Increment 1377 BOS 规范审计计划
+- 新建 PLRM 第三版 §3.14.2–§3.14.4 Binary Object Sequence 审计计划，覆盖普通/扩展头、四种字节序/实数格式、8 字节对象记录、tag、Table 3.27 对象类型、保留字段、字符串/数组引用、system name 和立即求值名称语义。
+- 计划要求逐条映射规范条款与现有实现/测试，只修复可复现且有规范依据的缺陷；BOS 测试继续集中在 `lexer/lexer_test.go`。
+- CI #3539 仍 queued，工作流配置 `cancel-in-progress: true`；在其完成前不推送 Go 源码，避免取消 Increment 1374 验收。
+- 计划文件：`docs/plans/2026-12-20-plrm-binary-object-sequence-audit-increment-1377.md`。
