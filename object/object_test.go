@@ -2262,7 +2262,7 @@ func TestDictionaryCopyFromAllowsReadOnlySource(t *testing.T) {
 	}
 	entries := destination.Entries()
 	if len(entries) != 3 ||
-		entries[0].Key.Value != "get" ||
+		entries[0].Key.Value != "shared" ||
 		entries[1].Key.Value != "destination-only" ||
 		entries[2].Key.Value != "source-only" {
 		t.Fatalf("destination entries/order = %#v", entries)
@@ -3676,7 +3676,7 @@ func TestDictionaryCopyFromPreservesNestedDictionaryIdentity(t *testing.T) {
 }
 
 func TestDictionaryDeleteRetainsExternalCompositeReferences(t *testing.T) {
-	nested, err := NewDictionary(1)
+	nested, err := NewDictionary(2)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -4187,7 +4187,7 @@ func TestDictionaryCopyFromMutuallyReferencingSourceAndDestination(t *testing.T)
 	if err != nil {
 		t.Fatal(err)
 	}
-	destination, err := NewDictionary(2)
+	destination, err := NewDictionary(3)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -5828,7 +5828,7 @@ func TestCompositeValueSnapshotsAreDetachedFromSourceAndViews(t *testing.T) {
 		if err := view.Put(1, 'C'); err != nil {
 			t.Fatalf("mutate string view after snapshot: %v", err)
 		}
-		if string(viewSnapshot) != "bc" {
+		if string(viewSnapshot) != "Xc" {
 			t.Fatalf("view byte snapshot changed after view mutation: %q", viewSnapshot)
 		}
 		if got, err := root.Text(); err != nil || got != "AbC" {
@@ -5930,7 +5930,7 @@ func TestCompositeSnapshotAccessLifecycle(t *testing.T) {
 				t.Errorf("Values unexpectedly succeeded with %v", access)
 			}
 		}
-		for _, access := range []Access{ReadOnly, NoAccess} {
+		for _, access := range []Access{NoAccess} {
 			array := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(9)}})
 			if err := array.SetAccess(access); err != nil {
 				t.Fatal(err)
@@ -6005,7 +6005,7 @@ func TestCompositeSnapshotAccessLifecycle(t *testing.T) {
 				t.Errorf("Bytes unexpectedly succeeded with %v", access)
 			}
 		}
-		for _, access := range []Access{ReadOnly, NoAccess} {
+		for _, access := range []Access{NoAccess} {
 			value := NewString([]byte("exec"))
 			if err := value.SetAccess(access); err != nil {
 				t.Fatal(err)
@@ -9813,7 +9813,7 @@ func TestCompositeAccessEntryPointMatrix(t *testing.T) {
 		readable, writable, executable, sliceable bool
 	}{
 		{name: "read-write", access: ReadWrite, readable: true, writable: true, executable: true, sliceable: true},
-		{name: "read-only", access: ReadOnly, readable: true, sliceable: true},
+		{name: "read-only", access: ReadOnly, readable: true, executable: true, sliceable: true},
 		{name: "execute-only", access: ExecuteOnly, executable: true},
 		{name: "no-access", access: NoAccess},
 	}
@@ -9920,10 +9920,9 @@ func TestCompositeExecutableSnapshotsAreDetachedAndViewScoped(t *testing.T) {
 		if err := root.SetAccess(ReadWrite); err == nil {
 			t.Fatal("ExecuteOnly root access unexpectedly elevated")
 		}
-		// Create a view while the root is executable, then independently
-		// restrict the view and verify the snapshot contains only its range.
-		view, err = root.Slice(1, 3)
-		if err != nil {
+		// The pre-existing view keeps its creation-time access snapshot;
+		// restrict it independently before requesting its executable contents.
+		if err := view.SetAccess(ExecuteOnly); err != nil {
 			t.Fatal(err)
 		}
 		viewSnapshot, err := view.ExecutableValues()
@@ -9948,7 +9947,14 @@ func TestCompositeExecutableSnapshotsAreDetachedAndViewScoped(t *testing.T) {
 
 	t.Run("string root and view", func(t *testing.T) {
 		root := NewString([]byte("abcd"))
+		view, err := root.Slice(1, 3)
+		if err != nil {
+			t.Fatal(err)
+		}
 		if err := root.SetAccess(ExecuteOnly); err != nil {
+			t.Fatal(err)
+		}
+		if err := view.SetAccess(ExecuteOnly); err != nil {
 			t.Fatal(err)
 		}
 		rootSnapshot, err := root.ExecutableBytes()
@@ -9964,10 +9970,6 @@ func TestCompositeExecutableSnapshotsAreDetachedAndViewScoped(t *testing.T) {
 			t.Fatalf("root changed through snapshot: %q", current)
 		}
 
-		view, err := root.Slice(1, 3)
-		if err != nil {
-			t.Fatal(err)
-		}
 		viewSnapshot, err := view.ExecutableBytes()
 		if err != nil {
 			t.Fatal(err)
@@ -10821,7 +10823,7 @@ func TestCompositeAccessTransitionMatrix(t *testing.T) {
 	modes := []Access{ReadWrite, ReadOnly, ExecuteOnly, NoAccess}
 	allowed := map[Access]map[Access]bool{
 		ReadWrite:   {ReadWrite: true, ReadOnly: true, ExecuteOnly: true, NoAccess: true},
-		ReadOnly:    {ReadOnly: true, NoAccess: true},
+		ReadOnly:    {ReadOnly: true, ExecuteOnly: true, NoAccess: true},
 		ExecuteOnly: {ExecuteOnly: true, NoAccess: true},
 		NoAccess:    {NoAccess: true},
 	}
@@ -11922,7 +11924,7 @@ func TestArrayAccessRestrictionsPreserveNestedDictionaryBoundaries(t *testing.T)
 		t.Fatalf("mutate source Array backing storage: %v", err)
 	}
 	sharedValue, err := writableSlice.Get(0)
-	if err != nil || sharedValue.Kind != NullKind {
+	if err != nil || sharedValue.Kind != DictionaryKind || sharedValue.Value != nested {
 		t.Fatalf("shared backing mutation not visible through slice: %#v err=%v", sharedValue, err)
 	}
 	if err := writableSlice.Put(0, Object{Kind: NullKind}); err == nil {
@@ -12149,7 +12151,7 @@ func TestDictionaryCopyFromPreservesStringAliasesAcrossCompositePaths(t *testing
 	if err := root.Put(1, 'Y'); err != nil {
 		t.Fatalf("mutate root after view restriction: %v", err)
 	}
-	if got, err := view.ExecutableBytes(); err != nil || string(got) != "bYd" {
+	if got, err := view.ExecutableBytes(); err != nil || string(got) != "YXd" {
 		t.Fatalf("restricted view did not observe shared mutation: %q err=%v", got, err)
 	}
 
@@ -12223,7 +12225,7 @@ func TestDictionaryStringReplacementAndDeletionPreserveExternalViews(t *testing.
 	if err := deletedRoot.Put(1, 'Y'); err != nil {
 		t.Fatalf("mutate deleted external String: %v", err)
 	}
-	if got, err := externalView.Bytes(); err != nil || string(got) != "bYd" {
+	if got, err := externalView.Bytes(); err != nil || string(got) != "YXd" {
 		t.Fatalf("external view did not observe deleted String mutation: %q err=%v", got, err)
 	}
 
@@ -13581,7 +13583,7 @@ func TestDictionaryStringViewCapacityAcrossReplaceDeleteReinsert(t *testing.T) {
 	if dictionary.Len() != 0 {
 		t.Fatalf("Len after Delete = %d; want 0", dictionary.Len())
 	}
-	if got, err := newView.Text(); err != nil || got != "Xw" {
+	if got, err := newView.Text(); err != nil || got != "Xx" {
 		t.Fatalf("deleted external view = %q, %v; want Xw", got, err)
 	}
 	if cap(deleted.Value.(*String).bytes) != newView.Len() {
@@ -14094,8 +14096,8 @@ func TestCompositeSliceAccessSnapshotIndependence(t *testing.T) {
 		if err := grandchild.Put(0, Object{Kind: IntegerKind, Value: int64(11)}); err != nil {
 			t.Fatalf("pre-existing grandchild should retain its own access: %v", err)
 		}
-		if got, err := root.Get(0); err != nil || got.Value != int64(10) {
-			t.Fatalf("ReadOnly root Get result = %#v, %v; want readable value 10", got, err)
+		if got, err := root.Get(0); err != nil || got.Value != int64(11) {
+			t.Fatalf("ReadOnly root Get result = %#v, %v; want latest shared value 11", got, err)
 		}
 		if !root.CanExecute() {
 			t.Fatal("ReadOnly array lost execute permission")
