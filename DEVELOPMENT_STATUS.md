@@ -752,3 +752,10 @@
 - [x] CI #3640 passed gofmt, full tests, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
 - Final source commit: `00454758f273f95b0489a4a455f88944c868ffd8`.
 - Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
+
+
+## Increment 1448 — IN PROGRESS
+- [x] Plan archived on `main`: `docs/plans/2026-12-20-bos-dictionary-crlf-operand-boundaries-increment-1448.md`.
+- [x] Previous Increment 1447 CI #3640 confirmed successful.
+- [ ] Implement BOS dictionary key/value CRLF boundary regression for token variants 128–131 in `parser/parser_test.go`.
+- [ ] Validate final source with full hosted CI and close only after all required gates pass.
