@@ -959,3 +959,7 @@
 - Added nested array/procedure/dictionary source combining signed decimal integer, decimal-integer overflow promotion, decimal real, exponent-only and decimal-exponent reals, and radix integers across bases 8/16/36, separated by CRLF and comment trivia.
 - Asserted AST values/kinds, literal-name metadata, exact source slices and byte/line/column positions; added the valid input to the existing public API parity fuzz corpus.
 - Source commit: `5b404b33bbad18c1ced218bf919057e522f1b190`; hosted CI pending.
+
+### Increment 1453 CI formatting correction
+- CI #3651 rejected the appended test's extra blank line before its declaration and extra trailing blank line at EOF; the test step was skipped.
+- Corrected both in source commit `6e93bd12f76b97c6d1195b7a54175b2a8dd8ed28`; replacement hosted CI pending.
