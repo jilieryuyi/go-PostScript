@@ -2428,3 +2428,12 @@
 - [ ] Add representative original EPS/DSC ParseSource smoke test and verify AST/source positions.
 - [ ] Full hosted CI pending.
 - Plan: docs/plans/2026-12-21-representative-postscript-eps-source-corpus-increment-1522.md.
+
+
+
+## Increment 1522 — IMPLEMENTED, CI PENDING
+- [x] Deterministic representative EPS ParseSource integration test added to parser/parser_test.go.
+- [x] Fuzz corpus enriched with a CRLF EPS sample; existing simpler EPS seed retained.
+- [x] AST shape, decoded values, execution attributes, raw token slices, and CRLF-aware positions asserted.
+- [ ] CI #3820 must pass all gates on source SHA a3f9255affc284ba8ae0ec06f129f83cf6a397a4.
+- Plan: docs/plans/2026-12-21-representative-postscript-eps-source-corpus-increment-1522.md.
