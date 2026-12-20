@@ -8953,7 +8953,7 @@ func TestClearDictStackPreservesPermanentDictionaries(t *testing.T) {
 	if err := context.InitializeDictionaries(registry); err != nil {
 		t.Fatalf("InitializeDictionaries: %v", err)
 	}
-	system, user := context.SystemDictionary, context.UserDictionary
+	system := context.SystemDictionary
 	for i := 0; i < 3; i++ {
 		dictionary, err := object.NewDictionary(1)
 		if err != nil {
@@ -9025,7 +9025,7 @@ func TestClearDictStackWithNoTemporaryScopesIsIdempotent(t *testing.T) {
 	if err := context.InitializeDictionaries(registry); err != nil {
 		t.Fatal(err)
 	}
-	system, user := context.SystemDictionary, context.UserDictionary
+	system := context.SystemDictionary
 	for i := 0; i < 2; i++ {
 		if err := registry.Execute("cleardictstack", context); err != nil {
 			t.Fatalf("cleardictstack call %d: %v", i+1, err)
