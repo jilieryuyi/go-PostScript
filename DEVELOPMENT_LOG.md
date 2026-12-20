@@ -314,3 +314,13 @@
 - 所有 Lexer 测试继续集中在 `lexer/lexer_test.go`；本轮没有发现可证明的生产缺陷或新增测试缺口，因此不做无意义源码修改、不增加测试文件。
 - 本轮仅完成静态审计；没有本地 Go 执行结果。最新源码 SHA 的测试、gofmt、Lexer/Parser 100% 覆盖率、Race、Fuzz、Vet 均等待 CI 终态，不能提前标记通过。
 - Plan: `docs/plans/2026-12-20-ci-queue-and-all-recovery-contract-audit-increment-1400.md`。
+
+
+## 2026-12-20 — Increment 1401: Parser token-stream and structural grammar conformance audit
+- 审计 Parser 的 Parse() 单次执行/错误缓存、构造时 Token 与可变 payload 图快照隔离。
+- 核对完整 Token 流预检：最终 EOF、Token kind、原子/结构载荷、source span、offset 与 line/column 单调性，以及重叠/乱序区间。
+- 核对 Array、Procedure、Dictionary 结构产生式、错误闭合符、EOF 诊断位置、深度限制和失败回滚。
+- 核对 BOS/homogeneous array 的嵌套深度、共享/循环引用、预算限制和 Resolver 副作用前置验证。
+- 现有 Parser 回归用例已集中在 `parser/parser_test.go`，覆盖上述边界；本轮未发现有证据支持的生产缺陷或缺失测试，不增加重复测试、不拆分文件。
+- 最新源码验证目标仍为 `fce6dc93ff06a8261cd721bf88f18bc9795ac796`；CI run 50602168481 pending，job 156139405877 queued 且无执行步骤。未运行本地 Go 测试，不声称测试、gofmt、覆盖率、Race、Fuzz、Vet 通过。
+- Plan: `docs/plans/2026-12-20-parser-token-stream-conformance-audit-increment-1401.md`。
