@@ -509,3 +509,10 @@ The decoder validates offset/length pairs with subtraction-based unsigned bounds
 - Added malformed hexadecimal input following a valid encoded string; verified that `ParseSource` returns the original `*lexer.LexError` and no partial Program. Added valid and malformed cases to the existing public API parity Fuzz seeds.
 - CI #3657 (`50640673721`, source SHA `da1ab1e74fbbbeed750b73b659ae02637fc1dfa1`) passed gofmt, full tests, Lexer/Parser 100.0% Go statement coverage and gates, Race, all configured Fuzz targets, and Vet.
 - This is focused integration validation, not a claim of complete PLRM conformance.
+
+## 2026-12-20 — Increment 1456 whitespace/comment integration validation
+
+- Added a byte-oriented public `ParseSource` integration regression combining all six legal PostScript whitespace bytes (NUL, HT, LF, FF, CR, SPACE) with comments and CR, LF, and CRLF line endings.
+- The sample places hexadecimal and ASCII85 strings in nested array, procedure and dictionary structures, and verifies AST operands, decoded payloads, exact source slices, byte offsets, and line/column positions.
+- CI #3661 (`50641619893`, source SHA `07e76682081c4b3794471901f83127574de42adb`) passed gofmt, full tests, Lexer/Parser 100.0% Go statement coverage and gates, Race, all configured Fuzz targets, and Vet.
+- This is integration evidence for trivia handling, not a claim of complete PLRM conformance.
