@@ -27,3 +27,13 @@
 - [x] No evidence-backed §3.2 code defect found in this pass; no speculative patch or redundant test was added.
 - [ ] Full source CI validation remains gated by Increment 1374 CI #3539.
 - Plan: `docs/plans/2026-12-20-plrm-ascii-lexical-conventions-audit-increment-1376.md`.
+
+
+## Increment 1377 — PLRM Binary Object Sequence conformance audit
+- [ ] Audit BOS framing, normal/extended headers, byte-order variants and top-level tag against PLRM §3.14.2.
+- [ ] Audit all Table 3.27 object codes, reserved fields, names/system-name references, strings and array references.
+- [ ] Audit IEEE/native real and fixed-point representation rules.
+- [ ] Add only evidence-backed regression cases to existing `lexer/lexer_test.go`; retain one consolidated Lexer test file.
+- [ ] Validate final source with full CI; do not equate Go statement coverage with PLRM conformance.
+- Plan archive: `docs/plans/2026-12-20-plrm-binary-object-sequence-audit-increment-1377.md`.
+- Dependency: Increment 1374 CI #3539 remains queued; no source push until it completes.
