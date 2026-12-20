@@ -32542,55 +32542,73 @@ func TestParseSourceNestedCompositesContainCyclicBOSRoots(t *testing.T) {
 // TestParseSourceBOSInDictionaryKeyAndValuePositions verifies that distinct
 // binary envelopes are retained as ordered dictionary operands.
 func TestParseSourceBOSInDictionaryKeyAndValuePositions(t *testing.T) {
-	makeIntegerBOS := func(value uint32) []byte {
-		source := []byte{128, 1, 0, 12}
-		return append(source, bosParserObject(1, 0, value, false)...)
-	}
-	prefix := []byte("<<\n")
-	keyBOS := makeIntegerBOS(17)
-	valueBOS := makeIntegerBOS(29)
-	source := append(append([]byte(nil), prefix...), keyBOS...)
-	valueStart := len(source)
-	source = append(source, valueBOS...)
-	source = append(source, []byte("\n>>\n/after")...)
-
-	program, err := ParseSource(source)
-	if err != nil {
-		t.Fatalf("ParseSource() error = %v", err)
-	}
-	if program == nil || len(program.Nodes) != 2 {
-		t.Fatalf("ParseSource() roots = %#v, want dictionary and trailing name", program)
-	}
-	dictionary := program.Nodes[0]
-	if dictionary.Kind != DictionaryNode || len(dictionary.Children) != 2 {
-		t.Fatalf("dictionary = %#v, want exactly one key/value operand pair", dictionary)
-	}
-	for i, tc := range []struct {
-		want  int64
-		start int
+	formats := []struct {
+		name      string
+		tokenType byte
+		little    bool
+		native    bool
 	}{
-		{want: 17, start: len(prefix)},
-		{want: 29, start: valueStart},
-	} {
-		operand := dictionary.Children[i]
-		if operand.Kind != ArrayNode || len(operand.Children) != 1 {
-			t.Fatalf("dictionary operand %d = %#v, want one-element BOS wrapper", i, operand)
-		}
-		integer := operand.Children[0]
-		if integer.Kind != AtomNode || integer.Token.Kind != lexer.Integer || integer.Token.Value != tc.want {
-			t.Errorf("dictionary operand %d child = %#v, want integer %d", i, integer, tc.want)
-		}
-		if operand.Token.Start.Offset != tc.start {
-			t.Errorf("dictionary operand %d BOS start = %d, want %d", i, operand.Token.Start.Offset, tc.start)
-		}
+		{name: "ieee-big-endian", tokenType: 128},
+		{name: "ieee-little-endian", tokenType: 129, little: true},
+		{name: "native-big-header", tokenType: 130, native: true},
+		{name: "native-little-header", tokenType: 131, little: true, native: true},
 	}
-	after := program.Nodes[1]
-	if after.Kind != AtomNode || after.Token.Kind != lexer.LiteralName || after.Token.Value != "after" {
-		t.Errorf("trailing sibling = %#v, want /after", after)
-	}
-	if after.Token.Start.Offset != len(source)-6 || after.Token.End.Offset != len(source) {
-		t.Errorf("trailing sibling span = [%d,%d), want [%d,%d)",
-			after.Token.Start.Offset, after.Token.End.Offset, len(source)-6, len(source))
+	for _, format := range formats {
+		t.Run(format.name, func(t *testing.T) {
+			makeIntegerBOS := func(value uint32) []byte {
+				record := bosParserObject(1, 0, value, format.little)
+				if format.native {
+					binary.NativeEndian.PutUint32(record[4:8], value)
+				}
+				return bosParserSource(format.tokenType, 1, record)
+			}
+			prefix := []byte("<<\n")
+			keyBOS := makeIntegerBOS(17)
+			valueBOS := makeIntegerBOS(29)
+			source := append(append([]byte(nil), prefix...), keyBOS...)
+			valueStart := len(source)
+			source = append(source, valueBOS...)
+			source = append(source, []byte("\n>>\n/after")...)
+
+			program, err := ParseSource(source)
+			if err != nil {
+				t.Fatalf("ParseSource() error = %v", err)
+			}
+			if program == nil || len(program.Nodes) != 2 {
+				t.Fatalf("ParseSource() roots = %#v, want dictionary and trailing name", program)
+			}
+			dictionary := program.Nodes[0]
+			if dictionary.Kind != DictionaryNode || len(dictionary.Children) != 2 {
+				t.Fatalf("dictionary = %#v, want exactly one key/value operand pair", dictionary)
+			}
+			for i, tc := range []struct {
+				want  int64
+				start int
+			}{
+				{want: 17, start: len(prefix)},
+				{want: 29, start: valueStart},
+			} {
+				operand := dictionary.Children[i]
+				if operand.Kind != ArrayNode || len(operand.Children) != 1 {
+					t.Fatalf("dictionary operand %d = %#v, want one-element BOS wrapper", i, operand)
+				}
+				integer := operand.Children[0]
+				if integer.Kind != AtomNode || integer.Token.Kind != lexer.Integer || integer.Token.Value != tc.want {
+					t.Errorf("dictionary operand %d child = %#v, want integer %d", i, integer, tc.want)
+				}
+				if operand.Token.Start.Offset != tc.start {
+					t.Errorf("dictionary operand %d BOS start = %d, want %d", i, operand.Token.Start.Offset, tc.start)
+				}
+			}
+			after := program.Nodes[1]
+			if after.Kind != AtomNode || after.Token.Kind != lexer.LiteralName || after.Token.Value != "after" {
+				t.Errorf("trailing sibling = %#v, want /after", after)
+			}
+			if after.Token.Start.Offset != len(source)-6 || after.Token.End.Offset != len(source) {
+				t.Errorf("trailing sibling span = [%d,%d), want [%d,%d)",
+					after.Token.Start.Offset, after.Token.End.Offset, len(source)-6, len(source))
+			}
+		})
 	}
 }
 
