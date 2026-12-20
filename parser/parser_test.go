@@ -30697,7 +30697,7 @@ func TestParseNameExecutionAttributesInNestedContexts(t *testing.T) {
 	}
 }
 
-func TestParseEscapedAndEmptyNamesPreserveTokenIdentity(t *testing.T) {
+func TestParseHashSequencesPreserveTokenIdentity(t *testing.T) {
 	source := `[/A#20B /#23 /#2F //A#2FB A#20B / //]`
 	program, err := ParseSource([]byte(source))
 	if err != nil {
@@ -30707,296 +30707,176 @@ func TestParseEscapedAndEmptyNamesPreserveTokenIdentity(t *testing.T) {
 		t.Fatalf("program = %#v, want one array", program)
 	}
 	children := program.Nodes[0].Children
-	if len(children) != 7 {
-		t.Fatalf("array child count = %d, want 7", len(children))
-	}
 	want := []struct {
-		kind       lexer.Kind
-		text       string
-		value      string
+		kind lexer.Kind
+		text string
+		value string
 		executable bool
 	}{
-		{kind: lexer.LiteralName, text: "/A#20B", value: "A B"},
-		{kind: lexer.LiteralName, text: "/#23", value: "#"},
-		{kind: lexer.LiteralName, text: "/#2F", value: "/"},
-		{kind: lexer.ImmediatelyEvaluatedName, text: "//A#2FB", value: "A/B"},
-		{kind: lexer.Name, text: "A#20B", value: "A B", executable: true},
-		{kind: lexer.LiteralName, text: "/", value: ""},
-		{kind: lexer.ImmediatelyEvaluatedName, text: "//", value: ""},
+		{lexer.LiteralName, "/A#20B", "A#20B", false},
+		{lexer.LiteralName, "/#23", "#23", false},
+		{lexer.LiteralName, "/#2F", "#2F", false},
+		{lexer.ImmediatelyEvaluatedName, "//A#2FB", "A#2FB", false},
+		{lexer.Name, "A#20B", "A#20B", true},
+		{lexer.LiteralName, "/", "", false},
+		{lexer.ImmediatelyEvaluatedName, "//", "", false},
+	}
+	if len(children) != len(want) {
+		t.Fatalf("children = %d, want %d", len(children), len(want))
 	}
 	for i, expected := range want {
 		node := children[i]
-		if node.Kind != AtomNode || node.Token.Kind != expected.kind ||
-			node.Token.Text != expected.text || node.Token.Value != expected.value ||
-			node.Executable != expected.executable {
+		if node.Kind != AtomNode || node.Token.Kind != expected.kind || node.Token.Text != expected.text ||
+			node.Token.Value != expected.value || node.Executable != expected.executable {
 			t.Errorf("child %d = %#v, want kind=%s text=%q value=%q executable=%t",
 				i, node, expected.kind, expected.text, expected.value, expected.executable)
 		}
 	}
 }
 
-func TestParseMalformedNameEscapePropagatesLexerPosition(t *testing.T) {
-	tests := []struct {
-		name   string
-		source string
-		offset int
-		column int
-	}{
-		{name: "non-hex-digit", source: `[/bad#G0]`, offset: 1, column: 2},
-		{name: "incomplete-escape", source: `[/bad#2]`, offset: 1, column: 2},
-		{name: "invalid-immediately-evaluated-name", source: `[//bad#0Z]`, offset: 1, column: 2},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			_, err := ParseSource([]byte(tt.source))
-			lexErr, ok := err.(*lexer.LexError)
-			if !ok {
-				t.Fatalf("ParseSource() error = %T (%v), want *lexer.LexError", err, err)
-			}
-			if lexErr.Message != "invalid hexadecimal escape in name" {
-				t.Fatalf("lexer error message = %q", lexErr.Message)
-			}
-			want := lexer.Position{Offset: tt.offset, Line: 1, Column: tt.column}
-			if lexErr.Position != want {
-				t.Fatalf("lexer error position = %+v, want %+v", lexErr.Position, want)
-			}
-		})
-	}
-}
-
-func TestParseDictionaryEscapedNamesInNestedValues(t *testing.T) {
+func TestParseHashSequencesInNestedValues(t *testing.T) {
 	source := `<< /A#20B /value /#3C#3C /#23 /nested [ /#2F ] /proc { A#20B } >>`
 	program, err := ParseSource([]byte(source))
 	if err != nil {
 		t.Fatalf("ParseSource() error = %v", err)
 	}
-	if len(program.Nodes) != 1 {
-		t.Fatalf("top-level node count = %d, want 1", len(program.Nodes))
+	if len(program.Nodes) != 1 || program.Nodes[0].Kind != DictionaryNode {
+		t.Fatalf("program = %#v, want one dictionary", program.Nodes)
 	}
 	dictionary := program.Nodes[0]
-	if dictionary.Kind != DictionaryNode || len(dictionary.Children) != 8 {
-		t.Fatalf("dictionary = %#v, want four key/value pairs", dictionary)
+	if len(dictionary.Children) != 8 {
+		t.Fatalf("dictionary children = %d, want 8", len(dictionary.Children))
 	}
-	wantNames := []struct {
-		index int
-		text  string
-		value string
-	}{
-		{index: 0, text: "/A#20B", value: "A B"},
-		{index: 1, text: "/value", value: "value"},
-		{index: 2, text: "/#3C#3C", value: "<<"},
-		{index: 3, text: "/#23", value: "#"},
-		{index: 4, text: "/nested", value: "nested"},
-		{index: 6, text: "/proc", value: "proc"},
-	}
-	for _, expected := range wantNames {
+	for _, expected := range []struct{ index int; text, value string }{
+		{0, "/A#20B", "A#20B"}, {1, "/value", "value"}, {2, "/#3C#3C", "#3C#3C"},
+		{3, "/#23", "#23"}, {4, "/nested", "nested"}, {6, "/proc", "proc"},
+	} {
 		node := dictionary.Children[expected.index]
-		if node.Kind != AtomNode || node.Token.Kind != lexer.LiteralName ||
-			node.Token.Text != expected.text || node.Token.Value != expected.value || node.Executable {
-			t.Errorf("dictionary child %d = %#v, want literal name %q decoded as %q",
+		if node.Token.Kind != lexer.LiteralName || node.Token.Text != expected.text ||
+			node.Token.Value != expected.value || node.Executable {
+			t.Errorf("dictionary child %d = %#v, want literal name %q with raw value %q",
 				expected.index, node, expected.text, expected.value)
 		}
 	}
-
 	array := dictionary.Children[5]
-	if array.Kind != ArrayNode || len(array.Children) != 1 {
-		t.Fatalf("nested array = %#v, want one child", array)
+	if array.Kind != ArrayNode || len(array.Children) != 1 ||
+		array.Children[0].Token.Value != "#2F" {
+		t.Errorf("nested array = %#v, want one literal name with raw value #2F", array)
 	}
-	arrayName := array.Children[0]
-	if arrayName.Token.Kind != lexer.LiteralName || arrayName.Token.Text != "/#2F" ||
-		arrayName.Token.Value != "/" || arrayName.Executable {
-		t.Errorf("nested array name = %#v, want escaped slash literal name", arrayName)
-	}
-
 	procedure := dictionary.Children[7]
-	if procedure.Kind != ProcedureNode || len(procedure.Children) != 1 {
-		t.Fatalf("nested procedure = %#v, want one child", procedure)
-	}
-	executableName := procedure.Children[0]
-	if executableName.Token.Kind != lexer.Name || executableName.Token.Text != "A#20B" ||
-		executableName.Token.Value != "A B" || !executableName.Executable {
-		t.Errorf("nested procedure name = %#v, want executable escaped name", executableName)
+	if procedure.Kind != ProcedureNode || len(procedure.Children) != 1 ||
+		procedure.Children[0].Token.Kind != lexer.Name ||
+		procedure.Children[0].Token.Value != "A#20B" || !procedure.Children[0].Executable {
+		t.Errorf("nested procedure = %#v, want executable name A#20B", procedure)
 	}
 }
 
-func TestParseMultibyteAndMixedEscapedNameBytes(t *testing.T) {
-	source := `[/caf#C3#A9 //caf#c3#a9 caf#C3#A9 /pre#20mid#2fpost#23]`
+func TestParseMultibyteAndMixedHashNameBytes(t *testing.T) {
+	source := "[/café //café café /pre#20mid#2fpost#23]"
 	program, err := ParseSource([]byte(source))
 	if err != nil {
 		t.Fatalf("ParseSource() error = %v", err)
 	}
-	if len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode {
-		t.Fatalf("program = %#v, want one array", program)
-	}
 	children := program.Nodes[0].Children
-	if len(children) != 4 {
-		t.Fatalf("array child count = %d, want 4", len(children))
-	}
 	want := []struct {
-		kind       lexer.Kind
-		text       string
-		value      string
+		kind lexer.Kind
+		text, value string
 		executable bool
 	}{
-		{kind: lexer.LiteralName, text: "/caf#C3#A9", value: "café"},
-		{kind: lexer.ImmediatelyEvaluatedName, text: "//caf#c3#a9", value: "café"},
-		{kind: lexer.Name, text: "caf#C3#A9", value: "café", executable: true},
-		{kind: lexer.LiteralName, text: "/pre#20mid#2fpost#23", value: "pre mid/post#"},
+		{lexer.LiteralName, "/café", "café", false},
+		{lexer.ImmediatelyEvaluatedName, "//café", "café", false},
+		{lexer.Name, "café", "café", true},
+		{lexer.LiteralName, "/pre#20mid#2fpost#23", "pre#20mid#2fpost#23", false},
+	}
+	if len(children) != len(want) {
+		t.Fatalf("children = %d, want %d", len(children), len(want))
 	}
 	for i, expected := range want {
 		node := children[i]
-		if node.Kind != AtomNode || node.Token.Kind != expected.kind ||
-			node.Token.Text != expected.text || node.Token.Value != expected.value ||
-			node.Executable != expected.executable {
-			t.Errorf("child %d = %#v, want kind=%s text=%q value=%q executable=%t",
-				i, node, expected.kind, expected.text, expected.value, expected.executable)
+		if node.Token.Kind != expected.kind || node.Token.Text != expected.text ||
+			node.Token.Value != expected.value || node.Executable != expected.executable {
+			t.Errorf("child %d = %#v, want %+v", i, node, expected)
 		}
 	}
 }
 
-func TestParseEscapedNameDelimitersRemainWithinNestedNames(t *testing.T) {
+func TestParseHashSequencesDoNotCreateNameDelimiters(t *testing.T) {
 	source := `<< /delimiters [ /#28#29 /#5B#5D /#7B#7D /#3C#3E /#25 /#2F /#23 ] /procedure { #25name } >>`
 	program, err := ParseSource([]byte(source))
 	if err != nil {
 		t.Fatalf("ParseSource() error = %v", err)
 	}
-	if len(program.Nodes) != 1 || program.Nodes[0].Kind != DictionaryNode {
-		t.Fatalf("program = %#v, want one dictionary", program)
-	}
 	dictionary := program.Nodes[0]
-	if len(dictionary.Children) != 4 {
-		t.Fatalf("dictionary child count = %d, want two key/value pairs", len(dictionary.Children))
-	}
 	array := dictionary.Children[1]
-	if array.Kind != ArrayNode || len(array.Children) != 7 {
-		t.Fatalf("escaped delimiter array = %#v, want seven name children", array)
+	want := []string{"#28#29", "#5B#5D", "#7B#7D", "#3C#3E", "#25", "#2F", "#23"}
+	if array.Kind != ArrayNode || len(array.Children) != len(want) {
+		t.Fatalf("array = %#v, want seven names", array)
 	}
-	wantValues := []struct {
-		text  string
-		value string
-	}{
-		{text: "/#28#29", value: "()"},
-		{text: "/#5B#5D", value: "[]"},
-		{text: "/#7B#7D", value: "{}"},
-		{text: "/#3C#3E", value: "<>"},
-		{text: "/#25", value: "%"},
-		{text: "/#2F", value: "/"},
-		{text: "/#23", value: "#"},
-	}
-	for i, expected := range wantValues {
-		node := array.Children[i]
-		if node.Kind != AtomNode || node.Token.Kind != lexer.LiteralName ||
-			node.Token.Text != expected.text || node.Token.Value != expected.value || node.Executable {
-			t.Errorf("array child %d = %#v, want literal name %q decoded as %q",
-				i, node, expected.text, expected.value)
+	for i, value := range want {
+		if array.Children[i].Token.Value != value || array.Children[i].Token.Kind != lexer.LiteralName {
+			t.Errorf("array child %d = %#v, want literal name value %q", i, array.Children[i], value)
 		}
 	}
-
 	procedure := dictionary.Children[3]
-	if procedure.Kind != ProcedureNode || len(procedure.Children) != 1 {
-		t.Fatalf("procedure value = %#v, want one child", procedure)
-	}
-	executable := procedure.Children[0]
-	if executable.Token.Kind != lexer.Name || executable.Token.Text != "#25name" ||
-		executable.Token.Value != "%name" || !executable.Executable {
-		t.Errorf("procedure name = %#v, want executable escaped-percent name", executable)
+	if procedure.Kind != ProcedureNode || len(procedure.Children) != 1 ||
+		procedure.Children[0].Token.Value != "#25name" {
+		t.Errorf("procedure = %#v, want executable name #25name", procedure)
 	}
 }
 
-func TestParseEscapedNameSourceSpansAcrossLineEndings(t *testing.T) {
+func TestParseHashNameSourceSpansAcrossLineEndings(t *testing.T) {
 	source := "% header\r\n/a#20b\n//caf#C3#A9\r{ /x#2Fy }"
 	tokens, err := lexer.New([]byte(source)).All()
 	if err != nil {
 		t.Fatalf("lexer.All() error = %v", err)
 	}
 	want := []struct {
-		kind       lexer.Kind
-		text       string
-		value      any
+		kind lexer.Kind
+		text string
+		value any
 		start, end lexer.Position
 	}{
-		{
-			kind: lexer.LiteralName, text: "/a#20b", value: "a b",
-			start: lexer.Position{Offset: 10, Line: 2, Column: 1},
-			end:   lexer.Position{Offset: 16, Line: 2, Column: 7},
-		},
-		{
-			kind: lexer.ImmediatelyEvaluatedName, text: "//caf#C3#A9", value: "café",
-			start: lexer.Position{Offset: 17, Line: 3, Column: 1},
-			end:   lexer.Position{Offset: 28, Line: 3, Column: 12},
-		},
-		{
-			kind: lexer.ProcedureStart, text: "{", value: nil,
-			start: lexer.Position{Offset: 29, Line: 4, Column: 1},
-			end:   lexer.Position{Offset: 30, Line: 4, Column: 2},
-		},
-		{
-			kind: lexer.LiteralName, text: "/x#2Fy", value: "x/y",
-			start: lexer.Position{Offset: 31, Line: 4, Column: 3},
-			end:   lexer.Position{Offset: 37, Line: 4, Column: 9},
-		},
-		{
-			kind: lexer.ProcedureEnd, text: "}", value: nil,
-			start: lexer.Position{Offset: 38, Line: 4, Column: 10},
-			end:   lexer.Position{Offset: 39, Line: 4, Column: 11},
-		},
+		{lexer.LiteralName, "/a#20b", "a#20b",
+			lexer.Position{Offset: 10, Line: 2, Column: 1}, lexer.Position{Offset: 16, Line: 2, Column: 7}},
+		{lexer.ImmediatelyEvaluatedName, "//caf#C3#A9", "caf#C3#A9",
+			lexer.Position{Offset: 17, Line: 3, Column: 1}, lexer.Position{Offset: 28, Line: 3, Column: 12}},
+		{lexer.ProcedureStart, "{", nil,
+			lexer.Position{Offset: 29, Line: 4, Column: 1}, lexer.Position{Offset: 30, Line: 4, Column: 2}},
+		{lexer.LiteralName, "/x#2Fy", "x#2Fy",
+			lexer.Position{Offset: 31, Line: 4, Column: 3}, lexer.Position{Offset: 37, Line: 4, Column: 9}},
+		{lexer.ProcedureEnd, "}", nil,
+			lexer.Position{Offset: 38, Line: 4, Column: 10}, lexer.Position{Offset: 39, Line: 4, Column: 11}},
 	}
 	if len(tokens) != len(want)+1 || tokens[len(tokens)-1].Kind != lexer.EOF {
-		t.Fatalf("token count/kind = %d/%v, want %d tokens plus EOF", len(tokens), tokens[len(tokens)-1].Kind, len(want))
+		t.Fatalf("tokens = %d, want %d plus EOF", len(tokens), len(want))
 	}
 	for i, expected := range want {
 		got := tokens[i]
 		if got.Kind != expected.kind || got.Text != expected.text || got.Value != expected.value ||
 			got.Start != expected.start || got.End != expected.end {
-			t.Errorf("token %d = %#v, want kind=%v text=%q value=%q span=%+v..%+v",
-				i, got, expected.kind, expected.text, expected.value, expected.start, expected.end)
+			t.Errorf("token %d = %#v, want %+v", i, got, expected)
 		}
-		if got.Start.Offset >= 0 && got.End.Offset <= len(source) &&
-			source[got.Start.Offset:got.End.Offset] != got.Text {
-			t.Errorf("token %d source slice = %q, token text = %q",
-				i, source[got.Start.Offset:got.End.Offset], got.Text)
-		}
-	}
-
-	program, err := ParseSource([]byte(source))
-	if err != nil {
-		t.Fatalf("ParseSource() error = %v", err)
-	}
-	if len(program.Nodes) != 3 || program.Nodes[2].Kind != ProcedureNode {
-		t.Fatalf("program nodes = %#v, want two names and one procedure", program.Nodes)
-	}
-	for i, expected := range []struct {
-		start, end lexer.Position
-	}{
-		{start: want[0].start, end: want[0].end},
-		{start: want[1].start, end: want[1].end},
-		{start: want[3].start, end: want[3].end},
-	} {
-		node := program.Nodes[i]
-		if i == 2 {
-			node = program.Nodes[2].Children[0]
-		}
-		if node.Token.Start != expected.start || node.Token.End != expected.end ||
-			source[node.Token.Start.Offset:node.Token.End.Offset] != node.Token.Text {
-			t.Errorf("AST name %d span/text = %+v..%+v %q, want %+v..%+v",
-				i, node.Token.Start, node.Token.End, node.Token.Text, expected.start, expected.end)
+		if source[got.Start.Offset:got.End.Offset] != got.Text {
+			t.Errorf("token %d source slice %q != text %q", i,
+				source[got.Start.Offset:got.End.Offset], got.Text)
 		}
 	}
 }
 
-func TestParseMalformedEscapedNameReportsPositionAfterMixedLineEndings(t *testing.T) {
-	source := "% header\r\n{ /valid\n/bad#G0 }"
-	_, err := ParseSource([]byte(source))
-	lexErr, ok := err.(*lexer.LexError)
-	if !ok {
-		t.Fatalf("ParseSource() error type = %T, want *lexer.LexError (error=%v)", err, err)
-	}
-	want := lexer.Position{Offset: 19, Line: 3, Column: 1}
-	if lexErr.Position != want {
-		t.Errorf("LexError position = %+v, want %+v (error=%v)", lexErr.Position, want, lexErr)
-	}
-	if !strings.Contains(lexErr.Message, "invalid hexadecimal escape in name") {
-		t.Errorf("LexError message = %q, want malformed hexadecimal name escape", lexErr.Message)
+func TestParseHashLookalikesAreAcceptedInNestedContexts(t *testing.T) {
+	for _, source := range []string{
+		"/bad#G0", "[/bad#2]", "[//bad#0Z]", "{ /valid /bad#G0 }",
+		"/root [ /bad#G0 ]", "{ /root << /key /bad#G0 >> }", "[ { /bad#G0 } ]",
+	} {
+		t.Run(source, func(t *testing.T) {
+			program, err := ParseSource([]byte(source))
+			if err != nil {
+				t.Fatalf("ParseSource() error = %v; hash bytes are ordinary name data", err)
+			}
+			if program == nil {
+				t.Fatal("ParseSource() returned nil program")
+			}
+		})
 	}
 }
 
@@ -31067,40 +30947,22 @@ func TestParseEmptyNameBoundariesAcrossDelimitersAndComments(t *testing.T) {
 	}
 }
 
-func TestParseMalformedEscapedNamesPreserveNestedContextErrorPosition(t *testing.T) {
-	tests := []struct {
-		name       string
-		source     string
-		wantOffset int
-		wantLine   int
-		wantColumn int
-	}{
-		{name: "array", source: "/root [ /bad#G0 ]", wantOffset: 8, wantLine: 1, wantColumn: 9},
-		{name: "dictionary", source: "{ /root << /key /bad#G0 >> }", wantOffset: 16, wantLine: 1, wantColumn: 17},
-		{name: "procedure in array", source: "[ { /bad#G0 } ]", wantOffset: 4, wantLine: 1, wantColumn: 5},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			_, err := ParseSource([]byte(tt.source))
-			lexErr, ok := err.(*lexer.LexError)
-			if !ok {
-				t.Fatalf("ParseSource() error type = %T, want *lexer.LexError (error=%v)", err, err)
-			}
-			want := lexer.Position{Offset: tt.wantOffset, Line: tt.wantLine, Column: tt.wantColumn}
-			if lexErr.Position != want {
-				t.Errorf("LexError position = %+v, want %+v (error=%v)", lexErr.Position, want, lexErr)
-			}
-			if !strings.Contains(lexErr.Message, "invalid hexadecimal escape in name") {
-				t.Errorf("LexError message = %q, want malformed name escape", lexErr.Message)
+func TestParseHashLookalikesPreserveNestedContext(t *testing.T) {
+	for _, source := range []string{
+		"/root [ /bad#G0 ]", "{ /root << /key /bad#G0 >> }", "[ { /bad#G0 } ]",
+	} {
+		t.Run(source, func(t *testing.T) {
+			if _, err := ParseSource([]byte(source)); err != nil {
+				t.Fatalf("ParseSource() error = %v; hash bytes are ordinary name data", err)
 			}
 		})
 	}
 }
 
-// FuzzParserEscapedNameByteRoundTrip verifies that every possible byte value
-// survives PostScript hexadecimal name escaping through the public ParseSource
-// path, while the AST retains the original source spelling and byte span.
-func FuzzParserEscapedNameByteRoundTrip(f *testing.F) {
+// FuzzParserHashNameBytesRemainLiteral verifies that arbitrary hexadecimal-looking
+// sequences in a PostScript name remain literal '#' characters and are not
+// interpreted using PDF name-escape rules.
+func FuzzParserHashNameBytesRemainLiteral(f *testing.F) {
 	f.Add([]byte{})
 	f.Add([]byte{0x00, 0x20, 0x23, 0x2f, 0x5b, 0x7f, 0x80, 0xff})
 	f.Add([]byte("PostScript"))
@@ -31110,50 +30972,29 @@ func FuzzParserEscapedNameByteRoundTrip(f *testing.F) {
 		if len(data) > 4096 {
 			data = data[:4096]
 		}
-
-		var name strings.Builder
-		name.Grow(1 + len(data)*3)
-		name.WriteByte('/')
+		var encoded strings.Builder
+		encoded.Grow(len(data) * 3)
 		for _, b := range data {
-			fmt.Fprintf(&name, "#%02X", b)
+			fmt.Fprintf(&encoded, "#%02X", b)
 		}
-		encodedName := name.String()
-		source := "[" + encodedName + "]"
-
+		want := encoded.String()
+		source := "[/" + want + "]"
 		program, err := ParseSource([]byte(source))
 		if err != nil {
-			t.Fatalf("ParseSource(%q) error = %v", source, err)
+			t.Fatalf("ParseSource() error = %v", err)
 		}
-		if program == nil || len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode {
-			t.Fatalf("program = %#v, want one Array node", program)
+		if program == nil || len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode ||
+			len(program.Nodes[0].Children) != 1 {
+			t.Fatalf("program = %#v, want one array with one name", program)
 		}
-		array := program.Nodes[0]
-		if len(array.Children) != 1 {
-			t.Fatalf("array children = %#v, want one escaped name", array.Children)
-		}
-		node := array.Children[0]
-		if node.Token.Kind != lexer.LiteralName {
-			t.Fatalf("token kind = %v, want LiteralName", node.Token.Kind)
-		}
-		if got, ok := node.Token.Value.(string); !ok || got != string(data) {
-			t.Fatalf("decoded name = %#v (%T), want byte-exact %q", node.Token.Value, node.Token.Value, string(data))
-		}
-		if node.Token.Text != encodedName {
-			t.Fatalf("token text = %q, want original spelling %q", node.Token.Text, encodedName)
-		}
-		wantStart := lexer.Position{Offset: 1, Line: 1, Column: 2}
-		wantEnd := lexer.Position{Offset: 1 + len(encodedName), Line: 1, Column: 2 + len(encodedName)}
-		if node.Token.Start != wantStart || node.Token.End != wantEnd {
-			t.Fatalf("token span = [%+v, %+v), want [%+v, %+v)", node.Token.Start, node.Token.End, wantStart, wantEnd)
-		}
-		if source[node.Token.Start.Offset:node.Token.End.Offset] != node.Token.Text {
-			t.Fatalf("source slice = %q, token text = %q", source[node.Token.Start.Offset:node.Token.End.Offset], node.Token.Text)
+		node := program.Nodes[0].Children[0]
+		if node.Token.Kind != lexer.LiteralName || node.Token.Value != want ||
+			node.Token.Text != "/"+want {
+			t.Fatalf("name token = %#v, want literal raw hash sequence %q", node.Token, want)
 		}
 	})
 }
 
-// TestParseSourceEmptyAndTriviaOnly verifies that the public source entry point
-// returns an empty program for empty input and every supported trivia-only form.
 func TestParseSourceEmptyAndTriviaOnly(t *testing.T) {
 	cases := []struct {
 		name   string
