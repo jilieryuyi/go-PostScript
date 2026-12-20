@@ -23,3 +23,8 @@ No local Go execution is available in this environment; no test pass is claimed.
 
 ## Acceptance
 All token types 128, 129, 130, and 131 must be accepted at the exact 8-byte extended-header boundary, while invalid values outside the supported range remain rejected. All related tests stay grouped in the Parser module test file.
+
+## CI follow-up
+- Go CI #3471 (`50579556956`) was created for the test commit; test job #156069442768 remains queued with no steps/logs.
+- Earlier Go CI #3470 (`50579269657`) is now cancelled, not failed.
+- Test results remain pending; no local test pass is claimed.
