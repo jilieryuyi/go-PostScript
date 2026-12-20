@@ -49996,7 +49996,6 @@ func TestParseSourcePublicDomainDoreTreeCorpus(t *testing.T) {
 	}
 }
 
- 
 // TestParseSourcePublicDomainDoreTreeMixedBinaryTokens verifies that binary
 // tokens can be interleaved into a real-world ASCII PostScript document without
 // changing its structural AST or source positions.
