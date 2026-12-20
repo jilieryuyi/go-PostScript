@@ -1833,3 +1833,12 @@
 - [ ] Full quality gates and hosted CI on final source SHA.
 - Tests remain in parser/parser_test.go; no new test file or production change.
 - Plan: docs/plans/2026-12-21-postscript-bos-array-reference-parsesource-increment-1514.md.
+
+
+### Increment 1514 — BOS array-reference validation through ParseSource — COMPLETED
+- [x] Audited existing Lexer/Parser reference bounds, shared/cyclic graphs, and empty-reference tests.
+- [x] Added public ParseSource malformed-reference cases for unaligned offsets, beyond-record ranges, character-data targets, and ranges crossing into character data.
+- [x] Added exact-end zero-length reference success case; four BOS encodings × four parser contexts.
+- [x] Verified LexError diagnostics, BOS source positions, and failure atomicity.
+- [x] CI #3804 passed all steps on source SHA 24146d9b7e05fab3a9b685c6b9e67309886ca9ab: gofmt, full tests, Lexer/Parser 100% coverage, Race, three Fuzz targets, Vet, diagnostics upload, cleanup.
+- Plan: docs/plans/2026-12-21-postscript-bos-array-reference-parsesource-increment-1514.md.
