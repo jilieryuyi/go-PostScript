@@ -11,10 +11,10 @@ The captured CI #3430 Parser failures include two tests that do not construct th
 
 ## Tasks
 - [x] Archive this plan before edits.
-- [ ] Add one test helper in existing `parser/parser_test.go` that lexes the valid source prefix and replaces EOF with a synthetic Illegal token at EOF's position, followed by EOF.
-- [ ] Rewrite mixed-newline diagnostics test to use the helper; assert the actual Illegal token position and parser error position.
-- [ ] Rewrite partial-program rollback test to use the helper and a marker byte that is not passed to the lexer as ordinary source.
-- [ ] Keep all Parser tests in `parser/parser_test.go`; no new test file.
+- [x] Added `tokensWithIllegalMarker` in existing `parser/parser_test.go`; it lexes the valid prefix and replaces EOF with a synthetic Illegal token at EOF's position, followed by EOF.
+- [x] Rewrote mixed-newline diagnostics test to use the helper; it now asserts the actual Illegal token position and parser error position.
+- [x] Rewrote partial-program rollback test to use the helper; the marker is not passed to the lexer as ordinary source.
+- [x] Kept all Parser tests in `parser/parser_test.go`; no new test file.
 - [ ] Wait for CI validation; do not claim tests pass without a new run.
 
 ## Validation
@@ -27,3 +27,9 @@ The captured CI #3430 Parser failures include two tests that do not construct th
 - The fixtures contain a real `lexer.Illegal` token after a valid composite prefix.
 - Positions are derived from the lexer EOF position at the marker, preserving mixed CRLF/LF accounting.
 - No test-only expectation changes are made to production behavior.
+
+
+## Implementation checkpoint
+- [x] Helper and both fixture corrections committed in `4700ddf` and `1b7b560`.
+- [ ] CI validation pending. Run `50574243385` was cancelled after the next source/test commit; inspect the new run for the latest test commit.
+- No local Go tests were run; validation remains incomplete.
