@@ -5824,3 +5824,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Verify parser/full tests and all CI quality gates.
 - Status: implementation committed; CI validation pending.
 
+
+
+### 2026-12-20 — Increment 1235: invalid radix name fallback
+- [x] Archive `docs/plans/2026-12-20-lexer-invalid-radix-name-fallback-increment-1235.md` before source modification.
+- [ ] Decode valid `#xx` name escapes when an invalid radix candidate falls back to Name.
+- [ ] Preserve raw fallback for malformed name escapes; retain source spelling.
+- [ ] Verify Lexer and full CI quality gates.
+- Status: plan archived; implementation pending.
