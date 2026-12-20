@@ -944,3 +944,6 @@
 ### Increment 1456 corrected CI progress
 - [x] CI #3661 gofmt and full `go test ./...` passed on source SHA `07e76682081c4b3794471901f83127574de42adb`.
 - [ ] Coverage, Race, Fuzz, Vet and final cleanup pending.
+
+- [x] CI #3661 Lexer/Parser 100.0% statement coverage reports and gates passed; Race detector passed.
+- [ ] Fuzz, Vet and final cleanup pending.
