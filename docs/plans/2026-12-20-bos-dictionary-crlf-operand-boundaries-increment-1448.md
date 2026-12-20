@@ -27,3 +27,12 @@ Exercise Binary Object Sequence envelopes in both dictionary key and value posit
 - CRLF comments do not consume, reorder, or merge adjacent BOS/ASCII operands.
 - BOS wrappers and following ASCII operands retain exact byte/line/column positions.
 - Final hosted CI passes gofmt, `go test ./...`, Lexer/Parser 100% statement coverage and gate, Race, all configured Fuzz targets, and Vet.
+
+
+## Implementation progress
+- [x] Added `TestParseSourceBOSDictionaryOperandsAcrossCRLFCommentsPreservesPairs` to the existing `parser/parser_test.go`.
+- [x] Covered BOS key/value operands for token variants 128–131 with CRLF-terminated comments between each binary operand and the following ASCII pair.
+- [x] Asserted integer values 17/29, dictionary operand order, exact BOS wrapper positions, and trailing `/after 31` positions.
+- [x] No production changes and no new test files.
+- Source commit: `568e1013a4fbdf230c3a4f080840fa593dc063b2`.
+- [ ] Hosted CI validation pending; do not mark complete until all gates pass.
