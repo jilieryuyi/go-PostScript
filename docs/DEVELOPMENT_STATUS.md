@@ -8860,3 +8860,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Archived audit plan; test files remain consolidated.
 - [ ] CI #3528 runner allocation and full validation remain pending.
 - Status: no reproducible defect found; no source changes.
+
+
+## Increment 1372 — Parser input snapshot audit
+- [x] Reviewed token snapshot cloning and preservation of overlapping/shared/cyclic payload graphs.
+- [x] Cross-checked existing regression tests for capacity tails and caller mutation.
+- [x] Archived incremental plan and log.
+- [ ] CI #3528 remains queued; full validation pending hosted-runner allocation.
+- Status: no reproducible defect identified; no source changes.
