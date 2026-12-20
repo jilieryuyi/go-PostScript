@@ -1393,6 +1393,9 @@ func TestCompositeSliceEmptyBoundariesAndAccess(t *testing.T) {
 	if arrayView.Access() != ReadOnly {
 		t.Fatalf("ReadOnly array slice access = %v", arrayView.Access())
 	}
+	if _, err := arrayView.ExecutableValues(); err != nil {
+		t.Fatalf("ReadOnly array slice lost execute permission: %v", err)
+	}
 	if err := arrayView.Put(0, Object{Kind: IntegerKind, Value: int64(9)}); err == nil {
 		t.Error("write through ReadOnly array slice succeeded")
 	}
@@ -1451,6 +1454,9 @@ func TestCompositeSliceEmptyBoundariesAndAccess(t *testing.T) {
 	}
 	if stringView.Access() != ReadOnly {
 		t.Fatalf("ReadOnly string slice access = %v", stringView.Access())
+	}
+	if _, err := stringView.ExecutableBytes(); err != nil {
+		t.Fatalf("ReadOnly string slice lost execute permission: %v", err)
 	}
 	if err := stringView.Put(0, 'y'); err == nil {
 		t.Error("write through ReadOnly string slice succeeded")
