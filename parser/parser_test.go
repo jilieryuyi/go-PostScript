@@ -50090,7 +50090,6 @@ func TestParseSourcePublicDomainDoreTreeMixedBinaryTokens(t *testing.T) {
 	}
 }
 
-
 // TestParseSourceNativeMixedBinaryTokenCorpus parses a byte-exact PostScript
 // sample published with a complete hexdump by Thomas W. on Code Golf Stack
 // Exchange. The sample interleaves ASCII source with executable system-name
