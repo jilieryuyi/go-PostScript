@@ -7591,3 +7591,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Commit: `94430767a355c8c2f931667dbe056345907e0fc9`.
 - [ ] Test execution pending; no pass claimed.
 - [ ] Previous CI #50588178710 remains queued; no new run returned for latest commit.
+
+
+## Increment 1361 — CI failure repair
+- [x] CI #50588369794 diagnostics inspected: formatting passed; Parser build failed due undefined `pipelineResolver`; VM tests failed in multiple execution/dictionary scenarios.
+- [ ] Parser test compile repair pending.
+- [ ] VM control-flow and dictionary stack failure repairs pending.
+- [ ] Full CI revalidation pending; no passing result claimed.
+- Plan archive: `docs/plans/2026-12-20-ci-repair-increment-1361.md`.
