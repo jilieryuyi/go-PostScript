@@ -25,11 +25,11 @@ Verify that the public Parser preserves the full decimal-exponent grammar matrix
 - No production changes or new test files.
 
 ## Validation
-- [ ] gofmt and go test ./...
-- [ ] Lexer and Parser statement coverage gates remain 100%.
-- [ ] Race Detector, all configured Fuzz targets, and go vet pass.
-- [ ] Inspect hosted CI against the exact source SHA.
-- [ ] Mark complete only after all workflow steps succeed.
+- [x] gofmt and go test ./... passed.
+- [x] Lexer and Parser statement coverage gates remained 100%.
+- [x] Race Detector, all three configured Fuzz targets, and go vet passed.
+- [x] CI #3721 (run 50656819990) passed all 20 workflow steps on source SHA `43ea77b0bd7de09ed99367834a5937a2be502c79`.
+- [x] Increment 1481 complete.
 
 ## Constraints
 - Work directly on main.
