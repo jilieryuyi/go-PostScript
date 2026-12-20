@@ -2394,3 +2394,9 @@
 - [x] Lexer and Parser statement coverage gates passed at 100.0% each.
 - [x] Coverage reports uploaded.
 - [ ] Race, three Fuzz targets, Vet, and diagnostics pending.
+
+
+### Increment 1521 — CI #3818 additional progress
+- [x] Race detector passed.
+- [x] Lexer grammar Fuzz passed.
+- [ ] Parser source Fuzz, Parser token Fuzz, Vet, and diagnostics pending.
