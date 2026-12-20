@@ -1,0 +1,31 @@
+# Increment 1436 — Public-source BOS shared-array byte-order matrix
+
+Date: 2026-12-20
+Branch: `main`
+
+## Goal
+Extend the public-source integration matrix to cover shared Type 9 array references across all four BOS token variants. Existing shared-array end-to-end coverage exercises type 128, while recent byte-order integration cases use a single acyclic reference or a cyclic graph. Verify sibling roots that point to the same object-table record are independently expanded with identical values for token types 128–131.
+
+## Planned work
+- [x] 1436.1 Verify CI #3621 passed gofmt, full tests, 100% Lexer/Parser statement coverage, Race, all Fuzz targets and Vet for Increment 1435.
+- [x] 1436.2 Inspect existing shared-reference tests and confirm the public-source four-byte-order gap.
+- [x] 1436.3 Archive this plan before implementation; add coverage to existing `parser/parser_test.go` only.
+- [ ] 1436.4 Build a public source case per BOS token type 128–131 with two top-level Type 9 arrays referencing the same third record, surrounded by ASCII names.
+- [ ] 1436.5 Assert both sibling arrays are materialized independently and each contains integer 42.
+- [ ] 1436.6 Assert top-level ASCII/BOS/ASCII ordering and expected BOS wrapper child count.
+- [ ] 1436.7 Run gofmt, full tests, retain 100% Lexer/Parser statement coverage.
+- [ ] 1436.8 Verify hosted CI including Race, all Fuzz targets and Vet; repair evidence-backed failures.
+- [ ] 1436.9 Update syntax matrix and development records with exact evidence; close only after hosted CI succeeds.
+
+## Constraints
+- Directly on `main`.
+- Reuse `bosParserSource` and `bosParserObject`.
+- No new test files; keep parser tests consolidated.
+- No production changes unless a reproducible defect is exposed.
+- Do not infer complete shared-reference graph conformance from this focused matrix.
+
+## Acceptance
+- All four BOS token variants preserve two sibling references to the same target record.
+- Each sibling expands to its own AST array containing integer 42.
+- ASCII prefix/suffix roots and BOS wrapper order remain correct.
+- Full hosted CI passes for the source revision.
