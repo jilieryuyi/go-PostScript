@@ -8,11 +8,11 @@ Close the previously identified Lexer test gap for bytes 128–159: prove every 
 
 ## Planned work
 - [x] 1413.1 Reconfirm the gap from the existing Lexer implementation and grouped tests; no production behavior change is indicated.
-- [ ] 1413.2 Add one table/matrix regression test to the existing `lexer/lexer_test.go`; do not create a new test file.
-- [ ] 1413.3 Assert string payload/source text and comment tokenization for every byte from 128 through 159.
+- [x] 1413.2 Added one table/matrix regression test to the existing `lexer/lexer_test.go`; no new test file.
+- [x] 1413.3 Added assertions for decoded string payload, exact string source text, and comment tokenization for every byte from 128 through 159.
 - [ ] 1413.4 Run gofmt, focused Lexer tests, and `go test ./...` where execution is available.
-- [ ] 1413.5 Commit the test-only change directly to `main`.
-- [ ] 1413.6 Reconcile this plan and `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `DEVELOPMENT_LOG.md`; continue monitoring CI #3588.
+- [x] 1413.5 Committed the test-only change directly to `main` (`fdda8592a19615e851a1199a5c0006522404cfe1`; intermediate test commits `066b740` and `5de8219` were corrected before finalizing the newline literal).
+- [x] 1413.6 Incremental plan and repository development documents updated; final test/CI reconciliation remains open.
 
 ## Constraints
 - Keep all Lexer tests grouped in `lexer/lexer_test.go`.
