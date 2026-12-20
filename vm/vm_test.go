@@ -8040,12 +8040,12 @@ func TestExecutionStackRemoveNearestMarkerClearsOnlyInnerScope(t *testing.T) {
 	if got := stack.Len(); got != 2 {
 		t.Fatalf("stack depth after inner-scope removal = %d, want 2", got)
 	}
-	if got, err := stack.At(0); err != nil || got.Kind != object.InvalidKind || got.Value != outer {
+	if got, err := stack.values[0]; err != nil || got.Kind != object.InvalidKind || got.Value != outer {
 		t.Fatalf("remaining outer marker = %#v, %v", got, err)
 	} else if gotMarker, ok := got.Value.(*executionMarker); !ok || gotMarker.procedure.Identity != outerProcedure.Identity || len(gotMarker.procedure.Children) != 1 || gotMarker.procedure.Children[0].Value != "outer scope remains" {
 		t.Fatalf("outer marker payload was not preserved: %#v", got)
 	}
-	if got, err := stack.At(1); err != nil || got.Kind != object.IntegerKind || got.Value != int64(1) {
+	if got, err := stack.values[1]; err != nil || got.Kind != object.IntegerKind || got.Value != int64(1) {
 		t.Fatalf("remaining outer-scope operand = %#v, %v; want 1", got, err)
 	}
 	for index, value := range stack.values[len(stack.values):cap(stack.values)] {
