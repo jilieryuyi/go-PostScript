@@ -5909,3 +5909,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, focused VM tests, full tests, race, and vet; local execution is not available through this connection.
 - [x] Inspect Actions and commit status for the final test commit: no workflow run and no combined status checks are visible; execution remains unverified.
 - Status: source fix and regression test committed; validation pending.
+
+
+### 2026-12-20 — Increment 1250: VM random-state integrity and failed-execution rollback
+- [x] Archive the plan before source/test changes: `docs/plans/2026-12-20-vm-random-state-integrity-increment-1250.md`.
+- [x] Snapshot random state at Execute entry and restore it on failed execution or panic.
+- [x] Detect extension callback mutation of random state; reject it and restore the pre-callback state. Preserve state transitions from the standard `rand` and `srand` operators.
+- [x] Add grouped regressions in existing `vm/vm_test.go` for callback tampering, rollback after a later undefined-name failure, and successful random-state persistence (`3a306af91c5195cca84ee2aed0e96ddb450e9c6a`).
+- [x] Keep VM tests grouped; no new test file.
+- [ ] Run gofmt, focused VM tests, full tests, race, and vet; local execution is not available through this connection.
+- [x] Inspect Actions and commit status for the final test commit: no workflow run and no combined status checks are visible; test execution remains unverified.
+- Status: implementation and regressions committed; validation pending.
