@@ -12,9 +12,9 @@ Exercise all four standard Binary Object Sequence token variants (128–131) thr
 - [x] 1432.3 Extend the existing `TestParseSourceMixedASCIIAndBinaryPrograms` in `parser/parser_test.go`; do not create a new test file or redundant helper.
 - [x] 1432.4 Converted the mixed BOS case into a table covering token types 128, 129, 130 and 131.
 - [x] 1432.5 Every variant asserts ASCII/BOS/ASCII ordering, decoded nested integer, and non-overlapping source spans.
-- [ ] 1432.6 Run gofmt, full tests, retain 100% Lexer/Parser statement coverage.
-- [ ] 1432.7 Verify hosted CI including Race, all Fuzz targets and Vet; repair evidence-backed failures.
-- [ ] 1432.8 Update syntax matrix and development records with exact evidence; close only after hosted CI succeeds.
+- [x] CI #3615 passed gofmt, full tests, and retained 100% Lexer/Parser statement coverage.
+- [x] CI #3615 passed Race, all three configured Fuzz targets, and Vet; no regressions found.
+- [x] Updated syntax matrix and development plan/status/log with CI #3615 evidence; increment closed.
 
 ## Constraints
 - Directly on `main`.
