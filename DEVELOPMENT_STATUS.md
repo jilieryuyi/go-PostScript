@@ -7310,3 +7310,15 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Investigate Parser cursor/preflight, BOS graph, resolver cache, snapshot aliasing, and binary source-position failures using current-source diagnostics.
 - [ ] Reconcile remaining VM failures from current-source CI while keeping tests grouped in vm/vm_test.go.
 - Plan archive: docs/plans/2026-12-20-parser-ci-regression-reconciliation-increment-1332.md
+
+
+
+
+## Increment 1333 — Parser preflight contract test reconciliation
+- [x] Corrected successful EOF cursor accounting (terminal EOF is consumed).
+- [x] Corrected cursor expectations for runtime Illegal-token failure versus immutable-stream preflight failures.
+- [x] Corrected cached Resolver expectations: a failed whole-stream preflight performs no Resolver callback, including repeated Parse calls.
+- [x] Aligned the BOS out-of-range reference diagnostic assertion with current parser wording.
+- [ ] Validate focused Parser tests and full CI on current source; latest run #3495 remains queued with no runner.
+- [ ] Investigate remaining nested BOS clone/alias, payload validation, and binary source-position regressions before implementation changes.
+- Plan archive: docs/plans/2026-12-20-parser-preflight-contract-tests-increment-1333.md
