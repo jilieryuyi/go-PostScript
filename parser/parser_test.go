@@ -37919,6 +37919,68 @@ func TestParserResolverPanicNilIsCached(t *testing.T) {
 	}
 }
 
+
+// TestParserTypedNilResolverPanicIsContainedAndCached verifies that an interface
+// holding a nil SystemNameResolverFunc is still treated as configured, and that
+// its invocation panic is converted and cached for both encoded-name paths.
+func TestParserTypedNilResolverPanicIsContainedAndCached(t *testing.T) {
+	tests := []struct {
+		name   string
+		tokens []lexer.Token
+	}{
+		{
+			name: "ASCII encoded name",
+			tokens: []lexer.Token{
+				{Kind: lexer.EncodedName, Value: lexer.EncodedSystemName{Index: 81}},
+				{Kind: lexer.EOF},
+			},
+		},
+		{
+			name: "BOS encoded name",
+			tokens: []lexer.Token{
+				{
+					Kind: lexer.BinaryObjectSequence,
+					Value: &lexer.BinaryObjectSequenceData{
+						TopLevelCount: 1,
+						Objects: []lexer.BinaryObject{{
+							Type: 3, Length: ^uint16(0), Executable: true,
+							Value: lexer.EncodedSystemName{Index: 82},
+						}},
+					},
+				},
+				{Kind: lexer.EOF},
+			},
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			var nilFunc lexer.SystemNameResolverFunc
+			var resolver lexer.SystemNameResolver = nilFunc
+			if resolver == nil {
+				t.Fatal("typed-nil resolver interface unexpectedly compares equal to nil")
+			}
+			p := NewWithSystemNameResolver(tc.tokens, resolver)
+
+			program, err := p.Parse()
+			panicErr, ok := err.(*ResolverPanicError)
+			if program != nil || !ok {
+				t.Fatalf("Parse() = (%#v, %T %v), want nil Program and *ResolverPanicError", program, err, err)
+			}
+			if panicErr.Value == nil {
+				t.Fatal("ResolverPanicError.Value = nil, want recovered nil-function invocation panic")
+			}
+			cachedProgram, cachedErr := p.Parse()
+			if cachedProgram != nil || cachedErr != err {
+				t.Fatalf("repeated Parse() = (%#v, %p), want nil and cached error %p", cachedProgram, cachedErr, err)
+			}
+			if p.pos != 0 || p.depth != 0 {
+				t.Fatalf("Parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
+			}
+		})
+	}
+}
+
 // TestParserResolverPanicOnLaterEncodedNamePreservesFailureBoundary verifies
 // a later top-level EncodedName panic never publishes earlier parsed nodes.
 func TestParserResolverPanicOnLaterEncodedNamePreservesFailureBoundary(t *testing.T) {
