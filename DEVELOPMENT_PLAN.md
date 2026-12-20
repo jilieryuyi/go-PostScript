@@ -1190,12 +1190,12 @@
 - Detailed plan: `docs/plans/2026-12-20-plrm-hash-suffixed-name-public-parse-source-integration-increment-1471.md`.
 
 
-## Increment 1472 — PostScript name delimiter boundaries through public ParseSource
+## Increment 1472 — COMPLETED
 - [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-name-delimiter-public-parse-source-integration-increment-1472.md`.
-- [ ] Add public ParseSource integration for names immediately adjacent to structural delimiters and comments.
-- [ ] Assert AST order, token classification/value/spelling, and exact byte/line/column spans.
-- [ ] Extend existing public-source Fuzz corpus only if the seed adds distinct coverage.
-- [ ] Validate formatting, full tests, coverage gates, Race, all Fuzz targets, Vet, and hosted CI before closure.
+- [x] Add public ParseSource integration for names immediately adjacent to structural delimiters and comments.
+- [x] Assert AST order, token classification/value/spelling, and exact byte/line/column spans.
+- [x] Extend existing public-source Fuzz corpus with a distinct delimiter-adjacency seed.
+- [x] CI #3702 (`50652010270`) passed every workflow step on tested source SHA `7fefc82942e89e97de14b149e8618e826cd5490c`.
 
 
 ### Increment 1472 implementation update
@@ -1203,4 +1203,5 @@
 - [x] Asserted nested AST structure, executable/literal attributes, exact token values/spellings, and CRLF-aware source positions.
 - [x] Added the representative source to the existing FuzzParseSourcePublicAPIParity corpus.
 - [x] Kept all changes in parser/parser_test.go; no production code change or new test file.
-- [ ] Hosted CI validation pending for this source revision.
+- [x] Fixed the CI formatting failure: removed one extra blank line before the new test function (commit `7fefc82942e89e97de14b149e8618e826cd5490c`).
+- [x] CI #3702 passed gofmt, `go test ./...`, Lexer/Parser 100.0% coverage gates, Race Detector, all three Fuzz targets, `go vet ./...`, artifact upload, and job completion.
