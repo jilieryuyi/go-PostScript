@@ -1930,3 +1930,13 @@
 - Validation: gofmt, focused/full tests, race, vet, fuzz, and coverage not run locally; no pass is claimed.
 - CI: final commit run confirmation pending; repair any demonstrated failures.
 - Plan archive: `docs/plans/2026-12-20-parser-token-record-snapshot-increment-1296.md`.
+
+
+### 2026-12-20 — Increment 1297: nil-safe Parser token traversal
+- [x] Re-check Go CI #3453 (run 50576805236): the test job remains queued; no execution result is available.
+- [x] Inspect Parser internal entry-point nil-receiver contracts and find that parseTokens dereferences its receiver without a guard, unlike Parse, parse, parseObject, parseComposite, and parseDictionary.
+- [x] Add a nil-receiver guard to parseTokens returning a consistent SyntaxError instead of panicking.
+- [x] Add a focused regression in parser/parser_test.go; keep tests consolidated and add no test file.
+- Validation: gofmt, focused/full tests, race, vet, fuzz, and coverage not run locally; no pass is claimed.
+- CI: final commit run confirmation pending; repair any demonstrated failures.
+- Plan archive: docs/plans/2026-12-20-parser-token-traversal-nil-guard-increment-1297.md.
