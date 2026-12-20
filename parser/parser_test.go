@@ -32905,6 +32905,78 @@ func TestParseSourceASCIIBOSCrossNestedCompositesPreserveOrder(t *testing.T) {
 	}
 }
 
+// TestParseSourceBOSAcrossNestedASCIIDictionariesPreservesPairOrder verifies
+// BOS operands inside nested ASCII dictionaries retain key/value pairing and
+// parsing resumes for subsequent dictionary entries.
+func TestParseSourceBOSAcrossNestedASCIIDictionariesPreservesPairOrder(t *testing.T) {
+	prefix := []byte("<<\n/outer [\n<< /before 3 /binary ")
+	record := bosParserObject(2, 0, 0x40200000, false)
+	bos := bosParserSource(128, 1, record)
+	bosStart := len(prefix)
+	source := append(append([]byte(nil), prefix...), bos...)
+	bosEnd := len(source)
+	source = append(source, []byte(" /after << /inside 5 >> >>\n] /tail 9\n>>")...)
+
+	program, err := ParseSource(source)
+	if err != nil {
+		t.Fatalf("ParseSource() error = %v", err)
+	}
+	if program == nil || len(program.Nodes) != 1 || program.Nodes[0].Kind != DictionaryNode {
+		t.Fatalf("program = %#v, want one outer dictionary", program)
+	}
+	outer := program.Nodes[0]
+	if len(outer.Children) != 4 {
+		t.Fatalf("outer dictionary children = %#v, want two key/value pairs", outer.Children)
+	}
+	if outer.Children[0].Token.Value != "outer" || outer.Children[0].Token.Kind != lexer.LiteralName {
+		t.Fatalf("outer first key = %#v, want /outer", outer.Children[0])
+	}
+	array := outer.Children[1]
+	if array.Kind != ArrayNode || len(array.Children) != 1 || array.Children[0].Kind != DictionaryNode {
+		t.Fatalf("outer value = %#v, want array containing inner dictionary", array)
+	}
+	inner := array.Children[0]
+	if len(inner.Children) != 6 {
+		t.Fatalf("inner dictionary children = %#v, want three key/value pairs", inner.Children)
+	}
+	if inner.Children[0].Token.Kind != lexer.LiteralName || inner.Children[0].Token.Value != "before" ||
+		inner.Children[1].Token.Kind != lexer.Integer || inner.Children[1].Token.Value != int64(3) {
+		t.Fatalf("inner first pair = %#v, want /before 3", inner.Children[:2])
+	}
+	binaryKey, binaryValue := inner.Children[2], inner.Children[3]
+	if binaryKey.Kind != AtomNode || binaryKey.Token.Kind != lexer.LiteralName || binaryKey.Token.Value != "binary" {
+		t.Fatalf("inner second key = %#v, want /binary", binaryKey)
+	}
+	if binaryValue.Kind != ArrayNode || len(binaryValue.Children) != 1 {
+		t.Fatalf("inner second value = %#v, want one-element BOS wrapper", binaryValue)
+	}
+	if binaryValue.Token.Start.Offset != bosStart || binaryValue.Token.End.Offset != bosEnd {
+		t.Errorf("BOS wrapper span = [%d,%d), want [%d,%d)",
+			binaryValue.Token.Start.Offset, binaryValue.Token.End.Offset, bosStart, bosEnd)
+	}
+	real := binaryValue.Children[0]
+	got, ok := real.Token.Value.(float64)
+	want := float64(float32(2.5))
+	if real.Kind != AtomNode || real.Token.Kind != lexer.Real || !ok ||
+		math.Float64bits(got) != math.Float64bits(want) {
+		t.Errorf("BOS real = %#v (value %v), want real 2.5", real, got)
+	}
+	afterKey, afterValue := inner.Children[4], inner.Children[5]
+	if afterKey.Token.Kind != lexer.LiteralName || afterKey.Token.Value != "after" ||
+		afterValue.Kind != DictionaryNode || len(afterValue.Children) != 2 {
+		t.Fatalf("inner third pair = %#v, want /after nested dictionary", inner.Children[4:])
+	}
+	nested := afterValue
+	if nested.Children[0].Token.Kind != lexer.LiteralName || nested.Children[0].Token.Value != "inside" ||
+		nested.Children[1].Token.Kind != lexer.Integer || nested.Children[1].Token.Value != int64(5) {
+		t.Errorf("nested dictionary pair = %#v, want /inside 5", nested.Children)
+	}
+	if outer.Children[2].Token.Kind != lexer.LiteralName || outer.Children[2].Token.Value != "tail" ||
+		outer.Children[3].Token.Kind != lexer.Integer || outer.Children[3].Token.Value != int64(9) {
+		t.Errorf("outer trailing pair = %#v, want /tail 9", outer.Children[2:])
+	}
+}
+
 // TestParseSourceBOSInDictionaryKeyAndValuePositions verifies that distinct
 // binary envelopes are retained as ordered dictionary operands.
 func TestParseSourceBOSInDictionaryKeyAndValuePositions(t *testing.T) {
