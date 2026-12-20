@@ -980,3 +980,6 @@
 - Added nested public-source coverage for ASCII85 text, zero shorthand, partial tuples and dictionary values, checking decoded bytes and exact source spans. Added malformed ASCII85 propagation/no-partial-AST coverage.
 - Added valid and invalid source seeds to existing Parser public API parity Fuzz target. No production code or new test file.
 - Source commit: `88af509f516e72078bfd30b93ff9e6e1c3f39322`; hosted CI pending.
+
+### Increment 1454 CI progress
+- CI #3654 progress: gofmt, full tests, Lexer/Parser 100.0% statement coverage reports and both gates passed. Race was still running; Fuzz, Vet, and final cleanup remained pending at this checkpoint.
