@@ -1794,3 +1794,9 @@
 - [x] CI #3768 (run `50668804049`) again failed the formatting gate; the prior import correction had reversed `encoding/binary` and `errors`.
 - [x] Restored `encoding/binary` before `errors` in commit `4888a3f4278521e8f316759cbd85d47e052e0663`.
 - [ ] Replacement CI pending; increment remains IN PROGRESS.
+
+
+### Increment 1503 CI follow-up — EOF formatting correction
+- [x] CI #3769 (run `50668961308`) log pinpointed the remaining gofmt diff: one extra blank line at EOF in `parser/parser_test.go`; import order was correct.
+- [x] Removed the extra trailing blank line (retained one final newline) in commit `bc1c044369b83ebac33df46a151e1c204443f13d`.
+- [ ] Replacement CI pending; increment remains IN PROGRESS.
