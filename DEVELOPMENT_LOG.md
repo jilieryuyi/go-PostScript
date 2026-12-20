@@ -2335,3 +2335,10 @@
 - Changes remain in parser/parser_test.go. No tests are claimed passing pending current-source CI.
 - Remaining zero-length byte-view overlap propagation failure is tracked separately as a possible implementation defect.
 - Plan archive: docs/plans/2026-12-20-parser-bos-fixture-validity-increment-1336.md.
+
+
+### 2026-12-20 — Increment 1337: BOS position oracle and zero-length byte alias assertions
+- Updated BOS position fuzz oracles to mirror the binary-header metadata rule: isolated CR/LF-valued header fields are data, while actual CRLF pairs count once even across a staged boundary.
+- Corrected the zero-length transitive byte alias test: A/B and B/bridge overlap edges have distinct shared offsets and are asserted separately.
+- All changes remain in parser/parser_test.go. CI validation pending; no pass claimed.
+- Plan archive: docs/plans/2026-12-20-parser-position-oracle-and-byte-alias-increment-1337.md.
