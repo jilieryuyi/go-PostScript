@@ -365,3 +365,8 @@ PLRM Third Edition §3.2 and §3.14.1–§3.14.2 audit evidence is mapped to the
 ## Homogeneous Number Array (Token 149) — Increment 1379
 
 PLRM Third Edition §3.14 specifies that a homogeneous number array token produces a **literal array object**. Parser AST materialization already leaves `Node.Executable` false for `lexer.HomogeneousNumberArray`. The existing source-to-AST regression `TestParseBinaryBooleanAndHomogeneousArray` now explicitly asserts this attribute. Test remains grouped in `parser/parser_test.go`; no new test file or production-code change. CI #3540 for source SHA `858443f` is queued; see `docs/plans/2026-12-20-homogeneous-number-array-literal-attribute-increment-1379.md`.
+
+
+## BOS Type 6 immediately evaluated names — Increment 1380
+
+Type 6 records remain `ImmediatelyEvaluatedName` regardless of the encoded executable/literal flags. A configured system-name resolver may replace the encoded index with a canonical string, but it does not change the Type 6 token kind or make the AST node executable. Resolver misses retain the original `EncodedSystemName`; a successful empty-string resolution remains distinguishable from a miss. Existing regression coverage is consolidated in `parser/parser_test.go`. See `docs/plans/2026-12-20-bos-type6-immediately-evaluated-name-audit-increment-1380.md`. CI #3540 for source SHA `858443f` is still queued; this audit is not a test-run result.
