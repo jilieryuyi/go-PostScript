@@ -1227,4 +1227,8 @@
 ### Increment 1473 CI-driven fixture correction
 - [x] Removed the extra blank line reported by gofmt.
 - [x] Replaced byte 0x80 in the raw-name fixture: it is a binary-token introducer, not ordinary name data. The corrected raw key uses 0xE9 and 0xA0.
-- [ ] Validate the corrected source with full hosted CI.
+- [x] CI #3705 (`50652589737`) passed every workflow step on tested source SHA `a87a4145b3cd771fd68940f39b8f31fba75b47a5`.
+
+
+### Increment 1473 CI validation
+- [x] CI #3705 passed gofmt, `go test ./...`, Lexer/Parser 100.0% coverage gates, Race Detector, all three Fuzz targets, `go vet ./...`, artifact upload, and cleanup.
