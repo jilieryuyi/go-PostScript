@@ -2051,3 +2051,12 @@
 - [ ] Assert AST structure, token values/attributes, source slices, and CRLF positions.
 - [ ] Run complete hosted CI on the exact source SHA.
 - Plan: docs/plans/2026-12-21-representative-postscript-eps-source-corpus-increment-1522.md.
+
+
+## Increment 1522 — Representative PostScript/EPS source corpus smoke test — IMPLEMENTED, CI PENDING
+- [x] Reused the existing fuzz corpus organization; added a richer CRLF EPS sample without duplicating the existing simpler EPS seed.
+- [x] Added deterministic AST assertions for eight roots, procedure and dictionary contents, escaped string decoding, numeric values, and executable/literal attributes.
+- [x] Added raw source-slice and CRLF-aware source-position assertions.
+- [x] Kept the test and fuzz seed in existing parser/parser_test.go; no new test file or production-code changes.
+- [ ] Hosted CI #3820 must pass all gates on source SHA a3f9255affc284ba8ae0ec06f129f83cf6a397a4.
+- Plan: docs/plans/2026-12-21-representative-postscript-eps-source-corpus-increment-1522.md.
