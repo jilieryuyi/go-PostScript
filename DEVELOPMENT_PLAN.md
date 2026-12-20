@@ -7258,3 +7258,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] CI #50589152149 detected (pending at last check); earlier queued run #50588836728 was cancelled after the newer push.
 - [ ] Focused/full test execution and CI result inspection pending.
 - Plan archive: `docs/plans/2026-12-20-user-dictionary-identity-increment-1362.md`.
+
+
+## Increment 1363 — Parser CI regression corrections
+- [x] Inspected CI #50589152149 diagnostics and coverage artifacts.
+- [x] Confirmed Lexer 750/750 and Parser 704/704 statement coverage (both 100.0%).
+- [x] Confirmed format, three fuzz jobs, VM tests/race, and go vet passed.
+- [x] Isolated five Parser test groups failing due to stale depth/AST/cursor/cycle/resolver expectations.
+- [ ] Correct Parser regression expectations in existing `parser/parser_test.go`.
+- [ ] Re-run complete CI and confirm Parser and race tests pass.
+- Plan archive: `docs/plans/2026-12-20-parser-ci-regressions-increment-1363.md`.
