@@ -7621,3 +7621,12 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Commit: `f223b15c32dd64466e9a4d96dd66c883be2d7a1e`.
 - [x] CI #50589152149 created; status pending at last inspection.
 - [ ] Validation pending; no pass claimed.
+
+
+## Increment 1363 — Parser CI regression corrections
+- [x] Lexer coverage 100.0% (750/750 statements).
+- [x] Parser coverage 100.0% (704/704 statements).
+- [x] Formatting, Lexer/Parser fuzz, arbitrary-token fuzz, VM tests/race, and go vet passed in CI #50589152149.
+- [ ] Parser package has five failing test groups caused by stale boundary/AST/cursor/cycle/resolver expectations; repair and rerun.
+- [ ] Overall CI remains failing until Parser tests and race pass.
+- Plan archive: `docs/plans/2026-12-20-parser-ci-regressions-increment-1363.md`.
