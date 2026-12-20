@@ -45179,7 +45179,6 @@ func TestParseSourceUnterminatedASCII85StringsReportOpeningPosition(t *testing.T
 		})
 	}
 }
-
 func TestParseSourceTruncatedOctalLiteralStringReportsOpeningPosition(t *testing.T) {
 	tests := []struct {
 		name       string
