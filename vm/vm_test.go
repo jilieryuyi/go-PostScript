@@ -150,8 +150,12 @@ func TestDictionaryStackPushPopAndShadowLookup(t *testing.T) {
 	if current, err := stack.Current(); err != nil || current != inner {
 		t.Fatalf("Current = %p, %v", current, err)
 	}
+	backing := stack.values
 	if popped, err := stack.Pop(); err != nil || popped != inner {
 		t.Fatalf("Pop = %p, %v", popped, err)
+	}
+	if backing[1] != nil {
+		t.Fatalf("Pop retained removed dictionary in backing slot: %p", backing[1])
 	}
 	if got, found, err := stack.Lookup(key); err != nil || !found || got.Value != int64(1) {
 		t.Fatalf("Lookup outer = %#v, %v, %v", got, found, err)
