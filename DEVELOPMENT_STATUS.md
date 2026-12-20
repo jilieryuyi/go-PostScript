@@ -853,3 +853,8 @@
 - [x] CI #3649 identified trailing blank line formatting failure and failing assertions: ASCII `null` and `mark` are executable names.
 - [x] Corrected test expectations and EOF whitespace in source commit `d01f8ee2e917034b303c6abb4a3f7d8ca939c581`.
 - [ ] Replacement CI pending.
+
+## Increment 1452 — COMPLETED
+- [x] Public nested composite atom-kind/source-span integration test and parity fuzz seed committed.
+- [x] CI #3650 (`50639089973`) passed on source SHA `d01f8ee2e917034b303c6abb4a3f7d8ca939c581` across all required gates.
+- [x] No production changes; tests remain grouped in `parser/parser_test.go`.
