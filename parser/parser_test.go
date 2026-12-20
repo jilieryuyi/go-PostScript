@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"os"
 	"reflect"
 	"sort"
 	"strings"
@@ -49942,5 +49943,55 @@ func TestParseSourceRepresentativeEPSProgram(t *testing.T) {
 	if program.Nodes[7].Token.Start != (lexer.Position{Offset: lastStart, Line: 7, Column: 1}) ||
 		program.Nodes[7].Token.End != (lexer.Position{Offset: lastStart + len("DrawBox"), Line: 7, Column: 8}) {
 		t.Errorf("final invocation span = [%+v,%+v), want exact line 7 span", program.Nodes[7].Token.Start, program.Nodes[7].Token.End)
+	}
+}
+
+ 
+// TestParseSourcePublicDomainDoreTreeCorpus parses a real-world PostScript
+// document whose author explicitly dedicated the source to the public domain.
+// It complements the small synthetic grammar fixtures with a larger Level 1
+// document containing thousands of ordinary source tokens and procedures.
+func TestParseSourcePublicDomainDoreTreeCorpus(t *testing.T) {
+	source, err := os.ReadFile("../testdata/postscript/doretree.ps")
+	if err != nil {
+		t.Fatalf("read public-domain PostScript corpus: %v", err)
+	}
+	program, err := ParseSource(source)
+	if err != nil {
+		t.Fatalf("ParseSource(doretree.ps) error = %v", err)
+	}
+	if program == nil || len(program.Nodes) < 100 {
+		got := 0
+		if program != nil {
+			got = len(program.Nodes)
+		}
+		t.Fatalf("ParseSource(doretree.ps) roots = %d, want at least 100", got)
+	}
+
+	first := program.Nodes[0]
+	if first.Kind != AtomNode || first.Token.Kind != lexer.LiteralName ||
+		first.Token.Value != "doretreesave" || first.Executable {
+		t.Fatalf("first object = %#v, want literal name /doretreesave", first)
+	}
+	if len(program.Nodes) <= 10 {
+		t.Fatalf("program has only %d roots, cannot inspect initial procedure", len(program.Nodes))
+	}
+	procedure := program.Nodes[10]
+	if procedure.Kind != ProcedureNode || !procedure.Executable || len(procedure.Children) == 0 {
+		t.Fatalf("Prgb procedure = %#v, want non-empty executable procedure", procedure)
+	}
+	last := program.Nodes[len(program.Nodes)-1]
+	if last.Kind != AtomNode || last.Token.Kind != lexer.Name ||
+		last.Token.Value != "restore" || !last.Executable {
+		t.Fatalf("last object = %#v, want executable name restore", last)
+	}
+
+	for _, token := range []lexer.Token{first.Token, procedure.Token, last.Token} {
+		start, end := token.Start.Offset, token.End.Offset
+		if start < 0 || end < start || end > len(source) ||
+			string(source[start:end]) != token.Text {
+			t.Errorf("token %q has invalid source span [%d,%d) for %d-byte fixture",
+				token.Text, start, end, len(source))
+		}
 	}
 }
