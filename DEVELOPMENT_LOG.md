@@ -1749,3 +1749,12 @@
 - [x] Identified the equivalent gap for BOS type-6 immediately evaluated names.
 - [ ] Design an object-valued, cycle-free scan-time lookup contract and source-order integration; implement and test in a subsequent source increment.
 - [ ] CI #3396 remains pending/queued; no execution validation is claimed.
+
+
+### 2026-12-20 — Increment 1267: incremental source execution design
+- [x] Re-examined the complete VM Execute lifecycle, dictionary stack lookup, Parser preflight, Lexer tokenization, and object conversion boundaries.
+- [x] Confirmed that a per-token resolver callback inside existing `Parser.Parse()` would violate its whole-stream side-effect-free preflight guarantee.
+- [x] Chose a separate streaming interpreter API: scan/parse/execute one top-level object before scanning the next, with a single guarded VM execution transaction.
+- [x] Archived implementation scope and regression matrix in `docs/plans/2026-12-20-incremental-source-execution-immediate-names-increment-1267.md`.
+- [ ] Implement the new path in a subsequent source increment; no source files changed in this design-only increment.
+- [ ] CI #3396 remains pending/queued at last observation; no execution validation is claimed.
