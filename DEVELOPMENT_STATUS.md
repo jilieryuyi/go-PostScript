@@ -298,3 +298,11 @@
 - CI 源码目标 SHA `fce6dc93ff06a8261cd721bf88f18bc9795ac796` 的 run 50602168481 仍 pending，job 156139405877 queued、无执行步骤。未声称测试、gofmt、覆盖率、Race、Fuzz、Vet 通过。
 - 下一步继续 PLRM §3.2 的名称语法/转义、定界符与空白交互核验。
 - Plan: `docs/plans/2026-12-20-postscript-numeric-lexical-audit-increment-1403.md`。
+
+
+## Increment 1404 — PostScript name hash semantics correction
+- **源码修复已提交 main**：PostScript 名称中的 `#` 按普通名称字节处理，不再应用 PDF `#xx` 解码；可识别的 Radix Number（如 `16#FF`）仍按数字解析。
+- 已替换原先错误的 PDF 名称转义测试，覆盖 executable/literal/immediately-evaluated names、#xx 外观字节、非法十六进制外观、定界符和 Binary Token 边界；Fuzz 改为验证名称字节原样保留。
+- Lexer 测试仍集中在 `lexer/lexer_test.go`，未新增测试文件。
+- CI：run 50602897361 曾针对中间提交 `7c4918972fb0cf3802c3bca877018e7a36ddf34a` 排队；最终 HEAD 后续又有测试清理提交，故该 run 不能代表最终 HEAD 的验证。尚无测试/gofmt/coverage/race/fuzz/vet 通过结论。
+- Plan: `docs/plans/2026-12-20-postscript-name-hash-semantics-fix-increment-1404.md`。
