@@ -7347,3 +7347,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Inspect completed #3528 output after hosted runner allocation.
 - [ ] Add/fix Parser tests only for reproducible gaps or CI failures; preserve 100.0% statement coverage.
 - Status: read-only audit found no verified defect; source validation remains blocked by runner allocation.
+
+
+### 2026-12-20 — Increment 1371: Parser composite/BOS audit
+- [x] Archive `docs/plans/2026-12-20-parser-composite-bos-audit-increment-1371.md`.
+- [x] Recheck #3528 and job `156105493117`: still queued, no steps/logs, no newer run.
+- [x] Audit composite/dictionary delimiter handling, rollback, depth checks, BOS payload validation, reference bounds, cycle handling, and materialization budget.
+- [x] Confirm no verified defect; no speculative source/test edits.
+- [ ] Resolve runner allocation and inspect completed CI.
+- [ ] Apply only evidence-backed fixes in the existing Parser test file; retain 100.0% coverage.
+- Status: source validation remains blocked by hosted-runner queue.
