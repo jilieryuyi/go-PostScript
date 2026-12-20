@@ -848,3 +848,8 @@
 - [x] CI #3648 found a gofmt-only failure (extra blank line before the new Parser test); tests were skipped.
 - [x] Formatting corrected in source commit `41e5168fdcdc0e1f083073d0c41ea607a270a2e9`.
 - [ ] Replacement CI validation pending.
+
+### Increment 1452 second correction — IN PROGRESS
+- [x] CI #3649 identified trailing blank line formatting failure and failing assertions: ASCII `null` and `mark` are executable names.
+- [x] Corrected test expectations and EOF whitespace in source commit `d01f8ee2e917034b303c6abb4a3f7d8ca939c581`.
+- [ ] Replacement CI pending.
