@@ -2072,3 +2072,6 @@
 
 
 - CI #3814 已通过 gofmt 和完整 `go test ./...`，新增的 64 组独立二进制基础 Token ParseSource 集成测试全部通过；覆盖率、Race、Fuzz、Vet 和诊断产物门禁继续执行。
+
+
+- CI #3814 的 Lexer/Parser 覆盖率采集和两项 100.0% 语句覆盖率门禁均已通过，覆盖率报告已上传；Race、Fuzz、Vet 和诊断上传继续执行。
