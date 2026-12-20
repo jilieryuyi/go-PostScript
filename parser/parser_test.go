@@ -34933,7 +34933,7 @@ func TestParseValidatesMixedCompleteAndUnspecifiedCoordinates(t *testing.T) {
 }
 
 func TestParsePreservesMixedNewlineLexerPositions(t *testing.T) {
-	source := []byte("1\\n\\n2\\r\\r3\\r\\n\\r\\n4")
+	source := []byte("1\n\n2\r\r3\r\n\r\n4")
 	tokens, err := lexer.New(source).All()
 	if err != nil {
 		t.Fatalf("Lexer.All() error = %v", err)
