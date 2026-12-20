@@ -875,3 +875,12 @@
 ## Increment 1453 validation closure
 - [x] CI #3652 (`50639603669`) passed on final source SHA `6e93bd12f76b97c6d1195b7a54175b2a8dd8ed28`: gofmt, full tests, Lexer/Parser 100.0% statement coverage and gates, Race, all three Fuzz targets, Vet, diagnostics upload, and job completion.
 - [x] Closed Increment 1453; detailed plan: `docs/plans/2026-12-20-numeric-forms-nested-public-source-integration-increment-1453.md`.
+
+## Increment 1454 — ASCII85 strings in nested public-source integration
+- [x] Archived detailed plan before source changes: `docs/plans/2026-12-20-ascii85-nested-public-source-integration-increment-1454.md`.
+- [x] Added nested public ParseSource integration for ASCII85 text payload, zero shorthand, partial tuple and nested dictionary value; asserts decoded bytes and source positions.
+- [x] Added malformed ASCII85 public-source error propagation test and valid/invalid parity fuzz seeds.
+- [x] Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
+- Source commit: `88af509f516e72078bfd30b93ff9e6e1c3f39322`.
+- [ ] Validate gofmt, full tests, Lexer/Parser 100% statement coverage and gate, Race, all Fuzz targets, and Vet; repair failures.
+- [ ] Close only after all hosted CI gates pass.
