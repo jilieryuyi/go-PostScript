@@ -126,3 +126,13 @@
 - [x] Cross-check hex strings, name escapes, delimiters, whitespace, comments and token boundaries.
 - [x] No specification gap found; existing tests cover the audited rules, so no speculative code/test additions.
 - [ ] Run full validation after CI #3550 reaches terminal state (blocked: #3550 still queued).
+
+
+## Increment 1387 — Parser composite grammar and nesting audit
+- [x] Inventory parser composite entry points and grouped tests in `parser/parser_test.go`.
+- [x] Cross-check array/procedure/dictionary construction and literal/executable attributes against PLRM Chapter 3.
+- [x] Audit mismatched closers, EOF termination, dictionary operand order, and token-stream EOF preflight.
+- [x] Audit depth limits across ASCII composites, homogeneous arrays, BOS arrays, siblings, and cycles.
+- [x] No demonstrated gap; existing tests cover the reviewed behavior. No extra test file or speculative source change.
+- [ ] Reconcile full CI #3550; it remains queued for source SHA `9c36ddc9f64fd0ba62f718cd12f3444a65d68d1b`.
+- Plan archive: `docs/plans/2026-12-20-parser-composite-grammar-depth-audit-increment-1387.md`.
