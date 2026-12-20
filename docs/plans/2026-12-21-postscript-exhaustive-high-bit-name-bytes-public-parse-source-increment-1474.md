@@ -42,3 +42,8 @@ Exercise every ordinary high-bit byte from 0xA0 through 0xFF through the public 
 ## CI-driven formatting correction
 - CI #3706 reported one extra blank line before `TestParseSourceEveryHighBitNameByteRoundTrips`. Removed it in commit `cbcee1f64f3e8303cbfe24b0886a3ac959cb6a04`.
 - Full hosted CI validation on the corrected source is pending.
+
+
+## CI-driven fixture correction
+- CI #3706 showed that `make([]byte, n)` prefilled the payload with NUL bytes before the high-bit values were appended; NUL is PostScript whitespace. Corrected to `make([]byte, 0, n)` in commit `53e88e2504494f54ffae60a7587d11f9661348ee`.
+- Full hosted CI validation on the corrected source is pending.
