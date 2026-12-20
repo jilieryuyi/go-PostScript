@@ -13387,3 +13387,86 @@ func TestLexBinaryObjectSequenceCharacterPayloadsPreserveRawBytes(t *testing.T) 
 		})
 	}
 }
+
+func TestLexBOSSemanticErrorCRLFPayloadRecoveryAcrossHeaders(t *testing.T) {
+	encodings := []struct {
+		name   string
+		typ    byte
+		little bool
+	}{
+		{name: "big-endian", typ: 128},
+		{name: "little-endian", typ: 129, little: true},
+		{name: "big-header-native-real", typ: 130},
+		{name: "little-header-native-real", typ: 131, little: true},
+	}
+
+	for _, encoding := range encodings {
+		for _, extended := range []bool{false, true} {
+			headerSize := 4
+			headerName := "normal"
+			payload := []byte("\r\n42 tail")
+			var source []byte
+			if !extended {
+				source = bosNormal(encoding.typ, 1, payload, encoding.little)
+			} else {
+				headerSize = 8
+				headerName = "extended"
+				source = []byte{encoding.typ, 0, 0, 1, 0, 0, 0, 0}
+				if encoding.little {
+					binary.LittleEndian.PutUint16(source[2:4], 1)
+					binary.LittleEndian.PutUint32(source[4:8], uint32(headerSize+len(payload)))
+				} else {
+					binary.BigEndian.PutUint16(source[2:4], 1)
+					binary.BigEndian.PutUint32(source[4:8], uint32(headerSize+len(payload)))
+				}
+				source = append(source, payload...)
+			}
+
+			t.Run(encoding.name+"/"+headerName, func(t *testing.T) {
+				lexer := New(source)
+				_, err := lexer.Next()
+				var lexErr *LexError
+				if !errors.As(err, &lexErr) {
+					t.Fatalf("first Next() error = %T %v, want *LexError", err, err)
+				}
+				if !strings.Contains(lexErr.Message, "undefined type code 13") {
+					t.Fatalf("error = %q, want malformed BOS record at CR", lexErr.Message)
+				}
+				if lexer.off != headerSize ||
+					lexer.position() != (Position{Offset: headerSize, Line: 1, Column: headerSize + 1}) {
+					t.Fatalf("cursor after BOS failure = %d / %+v, want header boundary %d",
+						lexer.off, lexer.position(), headerSize)
+				}
+
+				number, nextErr := lexer.Next()
+				if nextErr != nil {
+					t.Fatalf("Next() after BOS failure: %v", nextErr)
+				}
+				if number.Kind != Integer || number.Value != int64(42) ||
+					number.Start != (Position{Offset: headerSize + 2, Line: 2, Column: 1}) ||
+					number.End != (Position{Offset: headerSize + 4, Line: 2, Column: 3}) {
+					t.Fatalf("recovered integer = %#v, want 42 at %d (2:1)..%d (2:3)",
+						number, headerSize+2, headerSize+4)
+				}
+
+				name, nextErr := lexer.Next()
+				if nextErr != nil {
+					t.Fatalf("Next() after recovered integer: %v", nextErr)
+				}
+				if name.Kind != Name || name.Value != "tail" ||
+					name.Start != (Position{Offset: headerSize + 5, Line: 2, Column: 4}) ||
+					name.End != (Position{Offset: headerSize + 9, Line: 2, Column: 8}) {
+					t.Fatalf("recovered name = %#v, want tail at %d (2:4)..%d (2:8)",
+						name, headerSize+5, headerSize+9)
+				}
+
+				eof, nextErr := lexer.Next()
+				if nextErr != nil || eof.Kind != EOF ||
+					eof.Start != (Position{Offset: len(source), Line: 2, Column: 8}) {
+					t.Fatalf("final Next() = %#v, %v; want EOF at %d (2:8)",
+						eof, nextErr, len(source))
+				}
+			})
+		}
+	}
+}
