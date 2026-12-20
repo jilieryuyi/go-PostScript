@@ -1913,3 +1913,17 @@
 - [x] Tests consolidated in parser/parser_test.go; no new test file and no production changes.
 - [x] CI #3806 passed all gates on source SHA 9770ef253c75f03dcfafa3b6df342f106430144f: gofmt, full tests, Lexer/Parser 100% coverage, Race, three Fuzz targets, Vet, diagnostics upload, cleanup.
 - Plan: docs/plans/2026-12-21-postscript-homogeneous-number-array-parsesource-increment-1516.md.
+
+
+## Increment 1516 — Homogeneous Number Array ParseSource integration — COMPLETED
+- [x] Added 12 homogeneous-number representation cases across four public ParseSource contexts.
+- [x] Verified values, numeric kinds, token text, source spans, empty arrays, and malformed-input atomicity.
+- [x] Kept tests in existing parser/parser_test.go; no new test file.
+- [x] CI #3806 passed on exact source SHA 9770ef253c75f03dcfafa3b6df342f106430144f: gofmt, full tests, 100% Lexer/Parser coverage, Race, all three Fuzz targets, Vet, and diagnostics.
+- Plan: docs/plans/2026-12-21-postscript-homogeneous-number-array-parsesource-increment-1516.md.
+
+## Increment 1517 — CI gofmt reconciliation — COMPLETED
+- [x] Diagnosed exact formatting-only failure in parser/parser_test.go.
+- [x] Applied gofmt-equivalent field alignment only; no assertion weakening or new test files.
+- [x] CI #3806 passed every gate on corrected source SHA 9770ef253c75f03dcfafa3b6df342f106430144f.
+- Plan: docs/plans/2026-12-21-ci-gofmt-reconciliation-increment-1517.md.
