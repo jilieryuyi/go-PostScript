@@ -430,3 +430,11 @@
 - No production code or test-file count change. Formatting, focused/full tests, coverage, Race, Fuzz, Vet, and CI are not yet verified.
 - Source commit: `d9dadff9e10709c3b45f0b3210401fc3af74062f`.
 - Plan: `docs/plans/2026-12-20-hex-string-source-span-preservation-increment-1419.md`.
+
+
+## 2026-12-20 — Increment 1420: hex-string adjacent-token boundaries
+- Audited existing ASCII85 adjacency tests and found equivalent first-token coverage for hex strings was missing.
+- Added `TestLexHexStringAdjacentTokenBoundaries` to `lexer/lexer_test.go`, covering immediate literal and immediately-evaluated names, literal strings, another hex string, and array/procedure/dictionary delimiters. Assertions include kinds, raw text, exact spans, decoded value, and EOF.
+- No production-code change and no new test file. Formatting and test execution remain unverified in this environment.
+- Source commit: `b32450070bfe562ed7a002b529f478bd7f26222d`.
+- Plan: `docs/plans/2026-12-20-hex-string-adjacent-token-boundaries-increment-1420.md`.
