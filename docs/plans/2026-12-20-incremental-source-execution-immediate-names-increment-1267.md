@@ -57,3 +57,11 @@ Introduce an opt-in incremental source execution path that makes ASCII `//name` 
 - Race detector completed with failure; its diagnostic log is not currently retrievable.
 - Parser source fuzz is still running at the last check; arbitrary-token fuzz and vet have not yet run.
 - These results are not a green CI run. Do not infer the race failure cause or claim the full tests passed.
+
+
+## Follow-up — Increment 1266 CI repair
+- [x] Retrieved the completed CI #3396 job logs and identified the formatting-only failures: one redundant blank line in `parser/parser_test.go`, four in `vm/vm_test.go`, and one trailing blank line in `lexer/lexer_test.go`.
+- [x] Removed only those gofmt-reported blank lines; no test logic or production code was changed.
+- [x] Formatting repair commits: `27728173176daa19b190c5811e22a5dff7d87b51`, `642aff0cdb11f635a8f6570e242935df46ec0693`, `f28b6721d5f4cdd0986a559992c57ae2050fe940`.
+- [x] New Go CI #3399 (run `50565821426`) is running against the formatting repair commit; runner setup/checkout succeeded and Go setup was in progress at last check.
+- [x] CI #3396 final details: coverage enforcement succeeded; Lexer, Parser-source, and arbitrary-token fuzzing succeeded; go vet succeeded; the full test step was skipped after gofmt failure; race step failed with many test assertion failures and zero `WARNING: DATA RACE` reports in its log. The race failures are not yet diagnosed.
