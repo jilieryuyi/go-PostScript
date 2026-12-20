@@ -2304,3 +2304,10 @@
 - [ ] Verify shared BOS aliases observe mutations.
 - [ ] Verify distinct equal-content arrays remain independently mutable.
 - [ ] Hosted CI acceptance on final main SHA.
+
+### Increment 1532 — IMPLEMENTED / CI PENDING
+- [x] Plan recorded before implementation.
+- [x] Self-referential BOS array runtime identity regression added to existing `vm/vm_test.go`.
+- [x] Shared alias mutation visibility and distinct-array mutation isolation controls added to the same test file.
+- [ ] Hosted CI acceptance on final main SHA.
+- Plan: `docs/plans/2026-12-21-bos-recursive-array-mutation-increment-1532.md`.
