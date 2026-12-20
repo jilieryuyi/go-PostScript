@@ -151,3 +151,11 @@
 - [ ] PLRM rule-by-rule audit and gap decision pending.
 - [ ] Any regression tests remain consolidated in `lexer/lexer_test.go`.
 - [ ] CI validation deferred until #3550 is terminal.
+
+
+## Increment 1386 — PLRM string/delimiter/trivia audit result
+- [x] PLRM 3rd edition §3.2 (pp. 27–30) checked against scanner implementation.
+- [x] String escapes, nested parentheses, CR/LF/CRLF continuation, octal 1–3 digit handling, and line-ending normalization conform to the reviewed rules.
+- [x] Hex strings, odd-nibble padding, name #xx escapes, six whitespace bytes, delimiters, and comment termination conform to the reviewed rules.
+- [x] Existing Lexer tests cover these behaviors; no additional source or test change justified. Tests remain grouped in `lexer/lexer_test.go`.
+- [ ] Full validation remains blocked by queued CI #3550.
