@@ -11211,7 +11211,7 @@ func TestLexBOSPartialRecordBoundaryAllNextParity(t *testing.T) {
 			for _, extended := range []bool{false, true} {
 				headerName := "normal-header"
 				headerSize := 4
-				source := bosNormal(encoding.tokenType, 2, payload, encoding.little)
+				source := bosNormal(encoding.tokenType, 1, payload, encoding.little)
 				if extended {
 					headerName = "extended-header"
 					headerSize = 8
