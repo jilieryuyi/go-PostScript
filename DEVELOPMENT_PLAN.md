@@ -254,3 +254,13 @@
 - [x] Verify a subsequent `All()` resumes with Integer(42), Name("tail"), EOF, and repeated calls remain at stable EOF.
 - [x] Record CI trigger and validation limitation; no local test pass claimed.
 - Plan: `docs/plans/2026-12-20-bos-all-recovery-increment-1399.md`.
+
+
+## Increment 1400 — CI queue reconciliation and Lexer All() recovery contract audit
+- [x] Inspect current main head, source SHA and recent Actions history.
+- [x] Inspect CI run 50602168481 for source SHA `fce6dc93ff06a8261cd721bf88f18bc9795ac796`; job 156139405877 remains queued with no steps.
+- [x] Cross-check Increment 1399 against existing generic All() partial-result, Next() recovery and BOS All()/Next() parity tests.
+- [x] Confirm the BOS-specific All() matrix adds distinct header/payload rollback coverage; retain all Lexer tests in `lexer/lexer_test.go`.
+- [x] No demonstrated production defect or duplicate test; no unnecessary source/test change.
+- [ ] Obtain terminal CI validation for the latest source SHA: tests, gofmt, 100% Lexer/Parser statement coverage, race, fuzz and vet.
+- Plan: `docs/plans/2026-12-20-ci-queue-and-all-recovery-contract-audit-increment-1400.md`.
