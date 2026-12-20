@@ -16246,7 +16246,7 @@ func FuzzParseSourcePublicAPIParity(f *testing.F) {
 		[]byte("% header\r\n[1] <~z"),
 		[]byte("% comment\r\n[1 2]"),
 		[]byte("<< /a [1] /b {2} >>"),
-		[]byte("[alpha[1]beta{2}gamma(hi)delta<4142>epsilon<< /k 3 >>zeta/eta% comment\\r\\nomega]"),
+		[]byte("[alpha[1]beta{2}gamma(hi)delta<4142>epsilon<< /k 3 >>zeta/eta% comment\r\nomega]"),
 		[]byte("[12 1.5 true false null mark exec /lit //imm (text) <4142> { add } << /key [7] >>]"),
 		[]byte("% numeric integration\\r\\n[+17 9223372036854775808 34.5 1E6 -2.5e-1 16#FFFE]\\r\\n{ .125e+2 8#1777 }\\r\\n<< /radix 36#Z /exponent 1.0E-5 >>"),
 		[]byte("% ASCII85 integration\\r\\n[<~87cURD_*#TDfTZ)+T~> <~z~>] { <~!!~> } << /payload <~!!!!!~> >>"),
