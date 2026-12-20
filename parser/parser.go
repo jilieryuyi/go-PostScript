@@ -974,15 +974,22 @@ func binaryObjectNodeWithResolverBudgetDepthImpl(seq *lexer.BinaryObjectSequence
 		}
 		arrayReference = ref
 	}
-	if encoded, ok := obj.Value.(lexer.EncodedSystemName); ok && resolver != nil && (obj.Type == 3 || obj.Type == 6) {
-		// Do not expose malformed BOS records to caller-controlled resolver
-		// callbacks: the metadata/payload validation above must succeed first.
-		name, found, resolveErr := resolveSystemName(resolver, encoded.Index)
-		if resolveErr != nil {
-			return Node{}, resolveErr
+	if encoded, ok := obj.Value.(lexer.EncodedSystemName); ok {
+		if obj.Type == 3 {
+			// The encoded name's literal bit is authoritative even after a
+			// resolver replaces its payload with the canonical string.
+			obj.Executable = !encoded.Literal
 		}
-		if found {
-			obj.Value = name
+		if resolver != nil && (obj.Type == 3 || obj.Type == 6) {
+			// Do not expose malformed BOS records to caller-controlled resolver
+			// callbacks: the metadata/payload validation above must succeed first.
+			name, found, resolveErr := resolveSystemName(resolver, encoded.Index)
+			if resolveErr != nil {
+				return Node{}, resolveErr
+			}
+			if found {
+				obj.Value = name
+			}
 		}
 	}
 	switch obj.Type {
