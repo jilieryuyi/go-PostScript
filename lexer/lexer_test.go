@@ -5408,8 +5408,8 @@ func TestLexErrorRecoveryAcrossCommentsAndMixedLineEndings(t *testing.T) {
 		{
 			name:      "comment-lf-form-feed",
 			source:    "% c\n\f<4G42",
-			wantStart: Position{Offset: 8, Line: 2, Column: 6},
-			wantEnd:   Position{Offset: 10, Line: 2, Column: 8},
+			wantStart: Position{Offset: 8, Line: 2, Column: 5},
+			wantEnd:   Position{Offset: 10, Line: 2, Column: 7},
 		},
 		{
 			name:      "two-comments-crlf-and-lf",
