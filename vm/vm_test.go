@@ -14,6 +14,7 @@ import (
 
 	"github.com/jilieryuyi/go-PostScript/lexer"
 	"github.com/jilieryuyi/go-PostScript/object"
+	"github.com/jilieryuyi/go-PostScript/parser"
 )
 
 func TestOperandStackBoundariesAndOrder(t *testing.T) {
@@ -25308,4 +25309,89 @@ func TestExecutePreservesCallbackErrorWhenConfigurationIsMutated(t *testing.T) {
 	if context.executionGuard.isActive() {
 		t.Fatal("execution guard remained active after callback error")
 	}
+}
+
+
+// TestInterpreterExecutesBOSAtTopLevelAndDefersInsideProcedure exercises BOS
+// framing, parser materialization, object conversion, and VM scheduling together.
+// The 4-byte header declares three top-level records and a 31-byte total token:
+// 24 bytes of records followed by the three-byte executable name "add".
+func TestInterpreterExecutesBOSAtTopLevelAndDefersInsideProcedure(t *testing.T) {
+	bosSource := []byte{
+		128, 3, 0, 31,
+		// Literal integer 1.
+		0x01, 0, 0, 0, 0, 0, 0, 1,
+		// Literal integer 2.
+		0x01, 0, 0, 0, 0, 0, 0, 2,
+		// Executable name "add", whose bytes begin at payload offset 24.
+		0x83, 0, 0, 3, 0, 0, 0, 24,
+		'a', 'd', 'd',
+	}
+
+	parseAndConvert := func(source []byte) *object.Program {
+		t.Helper()
+		parsed, err := parser.ParseSource(source)
+		if err != nil {
+			t.Fatalf("ParseSource() error = %v", err)
+		}
+		program, err := object.Convert(parsed)
+		if err != nil {
+			t.Fatalf("object.Convert() error = %v", err)
+		}
+		return program
+	}
+	newInterpreter := func() (*Interpreter, *ExecutionContext) {
+		t.Helper()
+		context, err := NewExecutionContext(16, 8, 100)
+		if err != nil {
+			t.Fatalf("NewExecutionContext() error = %v", err)
+		}
+		interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+		if err != nil {
+			t.Fatalf("NewInterpreter() error = %v", err)
+		}
+		return interpreter, context
+	}
+	assertResult := func(context *ExecutionContext) {
+		t.Helper()
+		if context.OperandStack.Len() != 1 {
+			t.Fatalf("operand stack depth = %d, want 1", context.OperandStack.Len())
+		}
+		got, err := context.OperandStack.Pop()
+		if err != nil || got.Kind != object.IntegerKind || got.Value != int64(3) {
+			t.Fatalf("BOS execution result = %#v, %v; want integer 3", got, err)
+		}
+	}
+
+	t.Run("top-level sequence executes immediately", func(t *testing.T) {
+		interpreter, context := newInterpreter()
+		if err := interpreter.Execute(parseAndConvert(bosSource)); err != nil {
+			t.Fatalf("Execute(top-level BOS) error = %v", err)
+		}
+		assertResult(context)
+	})
+
+	t.Run("sequence inside procedure waits for procedure invocation", func(t *testing.T) {
+		source := make([]byte, 0, len(bosSource)+2)
+		source = append(source, '{')
+		source = append(source, bosSource...)
+		source = append(source, '}')
+		interpreter, context := newInterpreter()
+		if err := interpreter.Execute(parseAndConvert(source)); err != nil {
+			t.Fatalf("Execute(procedure literal) error = %v", err)
+		}
+		if context.OperandStack.Len() != 1 {
+			t.Fatalf("operand stack depth before exec = %d, want procedure literal", context.OperandStack.Len())
+		}
+		procedure, err := context.OperandStack.Peek(0)
+		if err != nil || procedure.Kind != object.ProcedureKind {
+			t.Fatalf("operand before exec = %#v, %v; want procedure", procedure, err)
+		}
+		if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.NameKind, Value: "exec", Executable: true},
+		}}); err != nil {
+			t.Fatalf("Execute(exec) error = %v", err)
+		}
+		assertResult(context)
+	})
 }
