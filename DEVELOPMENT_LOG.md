@@ -2165,3 +2165,6 @@
 
 
 - CI #3821 已通过 gofmt、完整 `go test ./...`，EPS smoke test 通过；Lexer/Parser 各 100.0% 语句覆盖率门禁通过，覆盖率报告已上传。Race、Fuzz、Vet 和诊断产物继续执行。
+
+
+- CI #3821 Race Detector 已通过；Lexer Grammar Fuzz 正在执行，Parser 两项 Fuzz、Vet 和诊断上传待完成。
