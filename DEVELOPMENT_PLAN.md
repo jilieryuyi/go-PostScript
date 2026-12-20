@@ -1508,3 +1508,8 @@
 - [x] CI #3744 failed at gofmt on the initial test commit; tests were skipped and coverage/race failures were downstream effects, not test results.
 - [x] Removed the extra blank line in `parser/parser_test.go` (format-only commit `3f286522614a82c21800a816eb1ed9fa25e5c60d`).
 - [ ] Replacement CI #3745 (run `50663403721`) must pass all steps before Increment 1493 is complete.
+
+### Increment 1493 test compile correction
+- [x] CI #3745 passed gofmt but failed Go test compilation and vet: the new failure diagnostic used `%s` for `NodeKind`.
+- [x] Corrected the format verb to `%v` in commit `8aa1982d508ec30a7bf244f4372609ddf29540a8`; Parser coverage/Race/Fuzz failures in #3745 were downstream of this compile error.
+- [ ] Replacement CI #3746 (run `50663632719`) pending; full validation remains open.
