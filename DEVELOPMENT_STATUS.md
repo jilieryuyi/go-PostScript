@@ -1227,7 +1227,7 @@
 - [ ] Assert executable/literal/immediately-evaluated classifications, nested AST ordering, exact byte values, and byte-based source spans.
 - [ ] Add public ParseSource Fuzz corpus seed.
 - [ ] Keep tests consolidated in parser/parser_test.go; no new test file.
-- [ ] Full hosted CI validation required before completion.
+- [x] CI #3708 (`50653441919`) passed every workflow step on corrected source SHA `53e88e2504494f54ffae60a7587d11f9661348ee`.
 
 
 ### Increment 1473 implementation update — IN PROGRESS
@@ -1275,3 +1275,11 @@
 ### Increment 1474 CI correction — IN PROGRESS
 - [x] Fixed high-bit fixture allocation: use zero length with capacity, not a prefilled length, so the tested name consists only of bytes 0xA0–0xFF.
 - [ ] Revalidate all CI gates on corrected HEAD.
+
+
+## Increment 1474 — COMPLETED
+- [x] Exhaustive 0xA0–0xFF name byte range parsed through public ParseSource in executable, literal, and immediately-evaluated forms.
+- [x] Exact raw bytes, token kinds, execution attributes, AST order, and byte-oriented spans asserted.
+- [x] Fixed test fixture allocation to avoid leading NUL whitespace and removed gofmt extra blank line.
+- [x] Tests remain consolidated in parser/parser_test.go; no production code or new test files.
+- [x] CI #3708 (`50653441919`) passed every step on SHA `53e88e2504494f54ffae60a7587d11f9661348ee`.
