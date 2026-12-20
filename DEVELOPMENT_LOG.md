@@ -671,3 +671,10 @@
 ## Increment 1437 follow-up: stale fixture field
 - CI #3625 failed compilation because the format table retained a `native: true` field after the native-specific flag was removed; this also caused the coverage and fuzz steps to fail from parser package build failure.
 - Removed the stale field in commit `0244a6e3402d90ac6d6238353be799eb4ec87624`. No production code change; next CI run pending.
+
+
+## Increment 1437 validation closure
+- Final source commit: `0244a6e3402d90ac6d6238353be799eb4ec87624`.
+- CI #3626 (run `50615411595`) completed successfully: gofmt, `go test ./...`, Lexer and Parser each at 100.0% statement coverage with coverage gate, Race, all three configured Fuzz targets, and Vet.
+- Four BOS variants (128–131) passed the dictionary key/value public-source integration test, including integer values, operand order, source offsets, and trailing ASCII token span.
+- Increment 1437 closed. No production changes and no new test files.
