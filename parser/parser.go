@@ -197,13 +197,13 @@ func prepareTokenSliceClones(values []any) ([]anySliceCloneRegion, []byteSliceCl
 			if v == nil || cap(v) == 0 {
 				return
 			}
-			pointer := reflect.ValueOf(v).Pointer()
+			full := v[:cap(v)]
+			pointer := reflect.ValueOf(full).Pointer()
 			key := [2]uintptr{pointer, uintptr(cap(v))}
 			if seenAny[key] {
 				return
 			}
 			seenAny[key] = true
-			full := v[:cap(v)]
 			anyViews = append(anyViews, anySliceCloneRegion{
 				pointer: pointer, capacity: cap(v), source: full,
 			})
@@ -214,7 +214,8 @@ func prepareTokenSliceClones(values []any) ([]anySliceCloneRegion, []byteSliceCl
 			if v == nil || cap(v) == 0 {
 				return
 			}
-			pointer := reflect.ValueOf(v).Pointer()
+			full := v[:cap(v)]
+			pointer := reflect.ValueOf(full).Pointer()
 			key := [2]uintptr{pointer, uintptr(cap(v))}
 			if !seenBytes[key] {
 				seenBytes[key] = true
@@ -228,13 +229,14 @@ func prepareTokenSliceClones(values []any) ([]anySliceCloneRegion, []byteSliceCl
 			}
 			seenSequences[v] = true
 			if v.Objects != nil && cap(v.Objects) > 0 {
-				pointer := reflect.ValueOf(v.Objects).Pointer()
+				fullObjects := v.Objects[:cap(v.Objects)]
+				pointer := reflect.ValueOf(fullObjects).Pointer()
 				key := [2]uintptr{pointer, uintptr(cap(v.Objects))}
 				if !seenObjects[key] {
 					seenObjects[key] = true
 					objectViews = append(objectViews, binaryObjectSliceCloneRegion{pointer: pointer, capacity: cap(v.Objects), source: v.Objects[:cap(v.Objects)]})
 				}
-				for _, object := range v.Objects[:cap(v.Objects)] {
+				for _, object := range fullObjects {
 					visit(object.Value)
 				}
 			}
@@ -402,7 +404,8 @@ func cloneTokenValueWithSeen(value any, sequences map[*lexer.BinaryObjectSequenc
 		if v.Objects == nil {
 			clone.Objects = nil
 		} else {
-			pointer := reflect.ValueOf(v.Objects).Pointer()
+			fullObjects := v.Objects[:cap(v.Objects)]
+			pointer := reflect.ValueOf(fullObjects).Pointer()
 			matched := false
 			if pointer != 0 && objectSlices != nil {
 				objectSize := reflect.TypeOf(lexer.BinaryObject{}).Size()
@@ -480,7 +483,8 @@ func cloneTokenValueWithSeen(value any, sequences map[*lexer.BinaryObjectSequenc
 		if v == nil {
 			return []byte(nil)
 		}
-		pointer := reflect.ValueOf(v).Pointer()
+		full := v[:cap(v)]
+		pointer := reflect.ValueOf(full).Pointer()
 		if pointer != 0 && byteSlices != nil {
 			index := sort.Search(len(*byteSlices), func(i int) bool {
 				return (*byteSlices)[i].pointer > pointer
@@ -497,7 +501,7 @@ func cloneTokenValueWithSeen(value any, sequences map[*lexer.BinaryObjectSequenc
 		if pointer != 0 && byteSlices != nil {
 			*byteSlices = append(*byteSlices, byteSliceCloneRegion{pointer: pointer, capacity: cap(v), clone: clone})
 		}
-		copy(clone[:cap(clone)], v[:cap(v)])
+		copy(clone[:cap(clone)], full)
 		return clone
 	default:
 		return value
