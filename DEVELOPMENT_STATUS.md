@@ -611,3 +611,10 @@
 - [x] Asserted SyntaxError message and exact embedded BOS source position through `ParseSource(source)`.
 - [ ] Hosted CI validation pending for source commit `792f451b9910f76da730b8482588c4c6ec128362`.
 - Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
+
+
+
+### Increment 1440 CI follow-up
+- [x] Diagnosed gofmt failure: one extra blank line before the new test comment.
+- [x] Corrected formatting in commit `b015cb924c340045ec30e1fe9948cecbab2474a7`.
+- [ ] Replacement CI validation pending.
