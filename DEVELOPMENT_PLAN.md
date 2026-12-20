@@ -2326,3 +2326,10 @@
 - [x] Tests remain in existing `vm/vm_test.go`; no new test file.
 - [x] CI #3875 passed on `95a46f83250f0f82a3323e264c98adfc028e997b`: formatting, full tests, Lexer/Parser 100% coverage, Race, three Fuzz targets, Vet, and diagnostics.
 - Plan: `docs/plans/2026-12-21-bos-recursive-array-mutation-increment-1532.md`.
+
+
+### Increment 1533 — PLANNED
+- [x] Plan recorded before implementation: `docs/plans/2026-12-21-bos-identity-cache-isolation-increment-1533.md`.
+- [ ] Verify identical local offsets in separate BOS sequences do not alias.
+- [ ] Verify same offset with different array lengths remains identity-distinct.
+- [ ] Hosted CI acceptance on final main SHA.
