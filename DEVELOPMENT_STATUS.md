@@ -1822,3 +1822,13 @@
 - [x] CI #3772 (run `50669689907`) passed every workflow step on exact source SHA `fa0b91b099fa5d38d0f01a3e14bbd0950b37739b`: gofmt, full tests, both 100% Lexer/Parser coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
 - [x] Test organization preserved in `parser/parser_test.go`; no new test file or production-code changes.
 - Plan: `docs/plans/2026-12-21-postscript-bos-fixed-point-truncated-record-parse-source-increment-1504.md`.
+
+
+## Increment 1505 — BOS IEEE-754 real ParseSource composite-context matrix — PLANNED
+- [x] Archived the incremental plan before implementation.
+- [x] Confirmed existing ParseSource coverage exercises nonzero fixed-point scales 1–31; scale-zero IEEE-754 coverage needs a separate public API context matrix.
+- [ ] Add representative binary32 values across BOS token types 128–131 and top-level/array/procedure/dictionary-value contexts.
+- [ ] Assert exact decoded values/bits where deterministic, signed-zero preservation, NaN classification, AST metadata, ordering, and source spans.
+- [ ] Keep tests in `parser/parser_test.go`; no new test file.
+- [ ] Complete all hosted CI gates on the final source SHA.
+- Plan: `docs/plans/2026-12-21-postscript-bos-ieee754-real-parse-source-context-increment-1505.md`.
