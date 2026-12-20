@@ -1022,3 +1022,5 @@
 - CI #3661 (`50641619893`) on source SHA `07e76682081c4b3794471901f83127574de42adb`: gofmt and full `go test ./...` passed. Coverage reports/gates and remaining Race/Fuzz/Vet stages were still running.
 
 - CI #3661 coverage and concurrency progress: Lexer and Parser 100.0% statement coverage reports/gates passed, and Race detector passed. Lexer Fuzz was running; Parser Fuzz and Vet remained pending.
+
+- CI #3661 additional progress: Lexer grammar Fuzz and Parser source grammar Fuzz passed. Parser arbitrary-token-stream Fuzz was running; Vet and cleanup remained pending.
