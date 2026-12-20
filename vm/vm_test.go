@@ -12112,7 +12112,7 @@ func TestBeginEndRepeatedPermanentDictionaryReferencesPreserveBase(t *testing.T)
 		context.DictionaryStack.values[1] != user ||
 		context.DictionaryStack.values[2] != system ||
 		context.DictionaryStack.values[3] != user {
-		t.Fatal("begin did not add repeated references above the permanent dictionary base")
+		t.Fatal("begin did not add repeated references above the initial dictionary stack")
 	}
 	if err := registry.Execute("end", context); err != nil {
 		t.Fatalf("end repeated userdict reference: %v", err)
@@ -12126,24 +12126,27 @@ func TestBeginEndRepeatedPermanentDictionaryReferencesPreserveBase(t *testing.T)
 	if context.DictionaryStack.Len() != 2 ||
 		context.DictionaryStack.values[0] != system ||
 		context.DictionaryStack.values[1] != user {
-		t.Fatal("ending repeated permanent references changed the protected base")
+		t.Fatal("ending repeated references changed the initial dictionary stack")
 	}
-	if current, err := context.DictionaryStack.Current(); err != nil || current != user {
-		t.Fatalf("current after repeated scopes = %p, %v; want permanent userdict %p", current, err, user)
+	if err := registry.Execute("end", context); err != nil {
+		t.Fatalf("end should remove userdict while preserving systemdict: %v", err)
+	}
+	if context.DictionaryStack.Len() != 1 || context.DictionaryStack.values[0] != system {
+		t.Fatal("end did not preserve exactly the protected systemdict base")
+	}
+	if current, err := context.DictionaryStack.Current(); err != nil || current != system {
+		t.Fatalf("current after removing userdict = %p, %v; want systemdict %p", current, err, system)
 	}
 	if err := registry.Execute("end", context); !errors.Is(err, ErrDictStackUnderflow) {
-		t.Fatalf("end at protected permanent base = %v, want ErrDictStackUnderflow", err)
+		t.Fatalf("end at protected systemdict base = %v, want ErrDictStackUnderflow", err)
 	}
-	if context.DictionaryStack.Len() != 2 ||
-		context.DictionaryStack.values[0] != system ||
-		context.DictionaryStack.values[1] != user {
-		t.Fatal("failed end at protected base changed permanent dictionary references")
+	if context.DictionaryStack.Len() != 1 || context.DictionaryStack.values[0] != system {
+		t.Fatal("failed end at protected systemdict base changed the stack")
 	}
 	if context.OperandStack.Len() != 0 {
 		t.Fatalf("operand stack depth = %d, want 0", context.OperandStack.Len())
 	}
 }
-
 func TestExecuteDictionaryStackRollbackKeepsCurrentFindLookupConsistent(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	context, err := NewExecutionContext(8, 8, 80)
@@ -12258,7 +12261,7 @@ func TestDictionaryStackMixedScopesAtCapacityReuseAndClearCycles(t *testing.T) {
 
 	key := object.Object{Kind: object.LiteralNameKind, Value: "increment_320_shadow"}
 	outerValue := object.Object{Kind: object.IntegerKind, Value: int64(320)}
-	if err := user.Put(key, outerValue); err != nil {
+	if err := system.Put(key, outerValue); err != nil {
 		t.Fatal(err)
 	}
 	makeDictionary := func(value int64) *object.Dictionary {
@@ -12355,24 +12358,24 @@ func TestDictionaryStackMixedScopesAtCapacityReuseAndClearCycles(t *testing.T) {
 	if err := registry.Execute("cleardictstack", context); err != nil {
 		t.Fatalf("cleardictstack first cycle: %v", err)
 	}
-	if stack.Len() != 2 || stack.values[0] != system || stack.values[1] != user {
-		t.Fatal("first clear did not restore exactly systemdict/userdict")
+	if stack.Len() != 1 || stack.values[0] != system {
+		t.Fatal("first clear did not restore exactly systemdict")
 	}
-	for index := 2; index < len(backing); index++ {
+	for index := 1; index < len(backing); index++ {
 		if backing[index] != nil {
 			t.Fatalf("first clear retained dictionary in backing slot %d", index)
 		}
 	}
-	checkTop("after first clear", user, user, outerValue)
+	checkTop("after first clear", system, system, outerValue)
 
 	// Refill to exact capacity using a different mixed sequence and clear
 	// again, proving the same backing storage can be safely reused.
-	for _, dictionary := range []*object.Dictionary{b, c, d, b} {
+	for _, dictionary := range []*object.Dictionary{b, c, d, b, a} {
 		if err := begin(dictionary); err != nil {
 			t.Fatalf("begin second scope cycle: %v", err)
 		}
 	}
-	want = []*object.Dictionary{system, user, b, c, d, b}
+	want = []*object.Dictionary{system, b, c, d, b, a}
 	if stack.Len() != len(want) {
 		t.Fatalf("second full dictionary depth = %d, want %d", stack.Len(), len(want))
 	}
@@ -12381,19 +12384,19 @@ func TestDictionaryStackMixedScopesAtCapacityReuseAndClearCycles(t *testing.T) {
 			t.Fatalf("second cycle stack entry %d = %p, want %p", index, stack.values[index], dictionary)
 		}
 	}
-	checkTop("second full cycle", b, b, object.Object{Kind: object.IntegerKind, Value: int64(322)})
+	checkTop("second full cycle", a, a, object.Object{Kind: object.IntegerKind, Value: int64(321)})
 	if err := registry.Execute("cleardictstack", context); err != nil {
 		t.Fatalf("cleardictstack second cycle: %v", err)
 	}
-	if stack.Len() != 2 || stack.values[0] != system || stack.values[1] != user {
-		t.Fatal("second clear did not restore exactly systemdict/userdict")
+	if stack.Len() != 1 || stack.values[0] != system {
+		t.Fatal("second clear did not restore exactly systemdict")
 	}
-	for index := 2; index < len(backing); index++ {
+	for index := 1; index < len(backing); index++ {
 		if backing[index] != nil {
 			t.Fatalf("second clear retained dictionary in backing slot %d", index)
 		}
 	}
-	checkTop("after second clear", user, user, outerValue)
+	checkTop("after second clear", system, system, outerValue)
 }
 
 func TestInterpreterDeepMixedScopesUndefRedefineAndRollback(t *testing.T) {
@@ -12739,18 +12742,18 @@ func TestInterpreterNestedScopesResolveCanonicalNameAliases(t *testing.T) {
 		var got object.Object
 		switch index {
 		case 0:
-			got, err = context.OperandStack.At(4)
-		case 1:
-			got, err = context.OperandStack.At(1)
-		case 2:
 			got, err = context.OperandStack.At(0)
+		case 1:
+			got, err = context.OperandStack.At(3)
+		case 2:
+			got, err = context.OperandStack.At(4)
 		}
 		if err != nil || got.Kind != object.IntegerKind || got.Value != want {
 			t.Fatalf("lookup result %d = %#v err=%v, want %d", index, got, err, want)
 		}
 	}
 	whereFound, _ := context.OperandStack.At(2)
-	whereDictionary, _ := context.OperandStack.At(3)
+	whereDictionary, _ := context.OperandStack.At(1)
 	if whereFound.Kind != object.BooleanKind || whereFound.Value != true ||
 		whereDictionary.Kind != object.DictionaryKind || whereDictionary.Value != inner {
 		t.Fatalf("where for inner alias = %#v, %#v; want inner and true", whereDictionary, whereFound)
@@ -13466,10 +13469,13 @@ func TestDictionaryKnownAndWhereResolveEncodedSystemNameAliases(t *testing.T) {
 	}
 
 	push(encoded(230, false))
-	execute("where")
-	if got, _ := context.OperandStack.Pop(); got.Kind != object.BooleanKind || got.Value != false {
-		t.Fatalf("where for unknown encoded index = %#v; want false", got)
+	if err := registry.Execute("where", context); err == nil || !strings.Contains(err.Error(), "not defined by the PostScript system-name table") {
+		t.Fatalf("where for unknown encoded index error = %v; want unknown-system-name error", err)
 	}
+	if context.OperandStack.Len() != 1 {
+		t.Fatalf("unknown encoded where changed operand depth to %d, want 1", context.OperandStack.Len())
+	}
+	context.OperandStack.Clear()
 }
 
 // TestDictionaryOperatorsShareEncodedNameIdentityAcrossLifecycle verifies
@@ -13681,8 +13687,11 @@ func TestDictionaryCopyPreservesNestedDictionaryReferenceIdentity(t *testing.T) 
 	if err := registry.Execute("put", context); err != nil {
 		t.Fatalf("put nested destination: %v", err)
 	}
-	if context.OperandStack.Len() != 0 {
-		t.Fatalf("nested put left %d operands", context.OperandStack.Len())
+	if context.OperandStack.Len() != 1 {
+		t.Fatalf("nested put left %d operands, want the destination result retained by copy", context.OperandStack.Len())
+	}
+	if got, err := context.OperandStack.Peek(0); err != nil || got.Kind != object.DictionaryKind || got.Value != destination {
+		t.Fatalf("copy result after nested put = %#v, %v; want destination", got, err)
 	}
 
 	for label, dictionary := range map[string]*object.Dictionary{"source": source, "destination": destination} {
@@ -19248,6 +19257,7 @@ func TestNestedCompositeAccessIsIndependentFromOwnerAccess(t *testing.T) {
 	if !reflect.DeepEqual(ctx.OperandStack.values, beforeStack) {
 		t.Fatalf("failed alias put changed operands: before=%#v after=%#v", beforeStack, ctx.OperandStack.values)
 	}
+	ctx.OperandStack.Clear()
 	if got, err := array.Get(0); err != nil || got.Value != int64(21) {
 		t.Fatalf("failed alias put changed nested array: %#v err=%v", got, err)
 	}
@@ -19371,8 +19381,11 @@ func TestExecuteOnlyCompositesExecuteWithoutAllowingContentReads(t *testing.T) {
 		if err := interpreter.Execute(program); err == nil {
 			t.Fatal("interpreter unexpectedly executed NoAccess array")
 		}
-		if interpreter.Context.OperandStack.Len() != 0 {
-			t.Fatalf("failed array execution left operands: %#v", interpreter.Context.OperandStack.values)
+		if interpreter.Context.OperandStack.Len() != 1 {
+			t.Fatalf("failed array execution left %d operands, want the rejected array retained", interpreter.Context.OperandStack.Len())
+		}
+		if got, err := interpreter.Context.OperandStack.Peek(0); err != nil || got.Kind != object.ArrayKind || got.Value != array {
+			t.Fatalf("failed array execution retained %#v, %v; want original array", got, err)
 		}
 	})
 
