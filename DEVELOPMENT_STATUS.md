@@ -6944,3 +6944,15 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] CI result confirmation and repair of demonstrated failures.
 - Validation: pending; no test pass claimed.
 - Plan: docs/plans/2026-12-20-typed-nil-pointer-resolver-containment-increment-1303.md.
+
+
+## Increment 1304 — Typed-nil pointer public API containment
+- [x] Correct Resolver contract test documentation placement for the typed-nil helper.
+- [x] Add ParseSourceWithSystemNameResolver regression for a typed-nil pointer resolver over valid BOS Type 3 input.
+- [x] Assert panic conversion to *ResolverPanicError and no partial Program.
+- [x] Keep tests grouped in parser/parser_test.go.
+- [ ] gofmt and focused/full test execution.
+- [ ] Race, vet, fuzz, and 100% lexer/parser coverage verification.
+- [ ] CI confirmation and demonstrated failure repair.
+- Validation: pending; no test pass claimed.
+- Plan: docs/plans/2026-12-20-typed-nil-pointer-public-api-increment-1304.md.

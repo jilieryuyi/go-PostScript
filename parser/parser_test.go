@@ -9979,6 +9979,27 @@ func TestParseSourceWithTypedNilSystemNameResolverPreservesBOSNames(t *testing.T
 	}
 }
 
+
+// TestParseSourceWithTypedNilPointerResolverContainsPanic verifies that the
+// public source API contains panics from interface-wrapped nil pointer resolvers.
+func TestParseSourceWithTypedNilPointerResolverContainsPanic(t *testing.T) {
+	record := []byte{0x83, 0, 0xff, 0xff, 0, 0, 0, 93}
+	source := append([]byte{128, 1, 0, 12}, record...)
+	var typedNil *typedNilPointerSystemNameResolver
+	var resolver lexer.SystemNameResolver = typedNil
+	if resolver == nil {
+		t.Fatal("typed-nil pointer resolver interface unexpectedly compares equal to nil")
+	}
+
+	program, err := ParseSourceWithSystemNameResolver(source, resolver)
+	if program != nil {
+		t.Fatalf("ParseSourceWithSystemNameResolver() program = %#v, want nil on resolver panic", program)
+	}
+	if _, ok := err.(*ResolverPanicError); !ok {
+		t.Fatalf("ParseSourceWithSystemNameResolver() error = %T (%v), want *ResolverPanicError", err, err)
+	}
+}
+
 // TestBinaryObjectNodeRejectsInvalidMetadata keeps each BOS record's
 // length/scale validation branch covered in the Parser module test file.
 // TestBinaryObjectNodeValidatesType6BeforeType3ResolverPreflight verifies
@@ -36995,8 +37016,6 @@ func TestParserConcurrentBOSMidResolutionPanicIsCached(t *testing.T) {
 	}
 }
 
-// TestResolveSystemNameContainmentContract verifies the resolver boundary's
-// direct return contract for hits, misses, callback panics, and nil resolvers.
 // typedNilPointerSystemNameResolver intentionally dereferences its receiver to
 // exercise panic containment for a non-function typed-nil Resolver implementation.
 type typedNilPointerSystemNameResolver struct {
@@ -37007,6 +37026,8 @@ func (r *typedNilPointerSystemNameResolver) ResolveSystemName(uint32) (string, b
 	return r.name, true
 }
 
+// TestResolveSystemNameContainmentContract verifies the resolver boundary's
+// direct return contract for hits, misses, callback panics, and nil resolvers.
 func TestResolveSystemNameContainmentContract(t *testing.T) {
 	panicValue := &struct{ message string }{message: "resolver boundary panic"}
 	tests := []struct {

@@ -2002,3 +2002,12 @@
 - Kept the test with the existing Resolver contract tests in parser/parser_test.go.
 - Validation: not executed locally; pending CI.
 - Plan archive: docs/plans/2026-12-20-typed-nil-pointer-resolver-containment-increment-1303.md.
+
+
+### Increment 1304 — Typed-nil pointer public API containment
+- Moved the typed-nil pointer Resolver helper before the Resolver test's doc comment so Go documentation remains correctly attached.
+- Added an end-to-end ParseSourceWithSystemNameResolver test using a valid BOS Type 3 record and an interface-wrapped nil pointer receiver.
+- Asserted that the public API returns no partial Program and converts the panic to *ResolverPanicError.
+- Kept the regression in parser/parser_test.go.
+- Validation: not executed locally; pending GitHub Actions.
+- Plan archive: docs/plans/2026-12-20-typed-nil-pointer-public-api-increment-1304.md.
