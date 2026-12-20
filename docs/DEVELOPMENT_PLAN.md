@@ -7280,3 +7280,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 
 - [x] Follow-up: corrected the resolver-mutation snapshot fixture by retaining the overlapping `[]any` payload in an unreferenced BOS object-table tail; the declared top-level record remains a valid integer and Parser no longer attempts to materialize the synthetic tail payload.
 - [ ] Verify this fixture and the slice/cycle changes in CI #3365; inspect remaining BOS CRLF boundary diagnostics.
+
+
+### 2026-12-20 — Increment 1243: CI validation and Parser coverage closure
+- [x] Archive `docs/plans/2026-12-20-ci-validation-and-parser-coverage-increment-1243.md`.
+- [x] Confirm CI #3365 (run ID `50559809481`) targets source commit `67f6f18`; the current `a167e40` HEAD adds documentation only.
+- [x] Identify `concurrency.cancel-in-progress: true` as the reason successive source pushes cancel earlier CI runs; hold further source changes until #3365 completes.
+- [x] Confirm opaque CRLF boundary coverage is already grouped in `lexer/lexer_test.go`, and Parser regressions remain in `parser/parser_test.go`.
+- [ ] Inspect #3365 test, coverage, race, fuzz, and vet results once available.
+- [ ] Fix remaining failures in one grouped source commit and obtain a non-cancelled validation run.
+- [ ] Complete Parser statement coverage to 100.0%.
