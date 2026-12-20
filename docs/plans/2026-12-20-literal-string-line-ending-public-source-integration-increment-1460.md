@@ -23,11 +23,11 @@ Close the public API integration gap for PostScript literal-string line-ending n
 - No production changes without failing evidence.
 
 ## Acceptance
-- [ ] Existing Lexer and Parser test inventory reviewed; no duplicate equivalent public integration test.
-- [ ] Public ParseSource tests cover CR, LF, and CRLF literal-string normalization.
-- [ ] Exact raw spelling, decoded value, source slices, byte offsets, line/column positions, and following operand validated.
-- [ ] Tests remain grouped in parser/parser_test.go; no new test file.
-- [ ] gofmt and go test ./... pass.
+- [x] Reviewed Lexer and Parser test inventory; existing Lexer tests cover all three line endings, while public ParseSource integration covered CRLF but not bare CR/LF.
+- [x] Added table-driven public ParseSource coverage for bare CR, bare LF, and CRLF literal-string normalization inside an array.
+- [x] Asserted decoded values, original raw spellings/source slices, exact byte/line/column spans, and following /after 9 name/integer positions.
+- [x] Tests and two representative Fuzz seeds remain in parser/parser_test.go; no new test file.
+- [ ] gofmt and go test ./... pass; hosted CI pending.
 - [ ] Hosted CI passes Lexer/Parser 100.0% statement coverage gates, Race, all configured Fuzz targets, Vet, diagnostics upload, and job completion.
 - [ ] Diagnose and fix every CI failure before marking COMPLETE.
 - [ ] Update root plan, status, and development log incrementally; close only after all CI gates pass.
@@ -39,3 +39,10 @@ Use parser/parser_test.go and existing Lexer tests in lexer/lexer_test.go. No ad
 - CRLF is one logical line ending but two source bytes; byte offsets and columns must follow the Lexer contract.
 - Bare CR and LF each normalize to a single newline in the decoded string.
 - Do not infer full PLRM conformance from this focused integration increment.
+
+
+## Implementation update
+- Extended Parser public-source integration with table-driven CR, LF, and CRLF cases. All three decode to the same newline-normalized string while retaining their distinct source byte lengths and correct following operand positions.
+- Added bare CR and bare LF inputs to the existing `FuzzParserNeverPanics` seed corpus; retained the existing CRLF coverage.
+- Source commits: `1e91e1f3767d3c67cfdced0aee36599baab86e18`, `286128accd56e84be3f2034583dadc1e2922ed54` (formatting correction). No production changes or new test files.
+- Hosted CI validation pending for final source SHA `286128accd56e84be3f2034583dadc1e2922ed54`.
