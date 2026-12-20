@@ -48277,7 +48277,6 @@ func TestParseSourceBOSRejectsInvalidObjectRecordFieldsAcrossContexts(t *testing
 	}
 }
 
-
 // TestParseSourceBOSExtendedHeaderCountAcrossContexts verifies that the BOS
 // header form, rather than the decoded count magnitude, selects the count width
 // and that public ParseSource preserves all roots in every enclosing context.
@@ -48395,7 +48394,7 @@ func TestParseSourceBOSExtendedHeaderCountAcrossContexts(t *testing.T) {
 					}
 					for i, child := range bosNode.Children {
 						if child.Kind != AtomNode || child.Token.Kind != lexer.Integer || child.Token.Value != int64(0x41410020+i) {
-							t.Errorf("BOS child %d = %#v, want literal Integer %d", i, child, i)
+							t.Errorf("BOS child %d = %#v, want literal Integer %d", i, child, 0x41410020+i)
 						}
 						if child.Token.Start != wantStart || child.Token.End != wantEnd {
 							t.Errorf("BOS child %d span = %+v..%+v, want %+v..%+v",
