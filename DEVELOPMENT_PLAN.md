@@ -499,5 +499,13 @@
 - [x] Archived the dedicated plan before implementation.
 - [x] Extended the existing mixed ASCII/BOS public `ParseSource` test to cover token types 128, 129, 130 and 131 using the endian-aware fixtures.
 - [x] Each case asserts leading/trailing ASCII order, decoded BOS integer and non-overlapping source spans.
-- [ ] Validate gofmt, full tests, 100% Lexer/Parser statement coverage, Race, all Fuzz targets and Vet in CI #3615 (run `50612863517`); currently in progress.
+- [x] CI #3615 (run `50612863517`, source SHA `a1995520c39616bd7952313c348ee4e30b9157cd`) completed successfully: gofmt, full tests, 100% Lexer/Parser statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
 - No production changes or new test files. Source commit: `a1995520c39616bd7952313c348ee4e30b9157cd`; plan: `docs/plans/2026-12-20-mixed-ascii-bos-endianness-integration-increment-1432.md`.
+
+
+## Increment 1433 — Sequential mixed BOS stream state isolation
+- [x] Archived a dedicated plan before source changes.
+- [x] Added a single public `ParseSource` fixture with an ASCII prefix, sequential BOS tokens 128–131 carrying distinct integer payloads, and an ASCII suffix.
+- [x] Asserted independent root decoding, exact top-level ordering/count, and non-overlapping source spans across all top-level objects.
+- [ ] Validate gofmt, full tests, 100% Lexer/Parser statement coverage, Race, all Fuzz targets and Vet in CI #3616; pending.
+- No production changes or new test files. Source commit: `143b303e6aeb782efbc8a0f636b278d49e9a72ec`; plan: `docs/plans/2026-12-20-sequential-mixed-bos-state-isolation-increment-1433.md`.
