@@ -541,3 +541,11 @@
 - Source commit: `431056590c24a5e8464b227757c84d47e8577133`; tests remain grouped in `parser/parser_test.go`.
 
 - [x] Increment 1436 closed: CI #3623 passed all required checks.
+
+
+## Increment 1437 — Public-source BOS dictionary operand byte-order matrix
+- [x] Archived the incremental plan before implementation.
+- [x] Extended the existing parser integration test to cover dictionary key and value BOS operands for token types 128, 129, 130 and 131.
+- [x] Asserted decoded values 17/29, key/value order, both BOS start offsets, and trailing ASCII `/after` span for each encoding.
+- [ ] Hosted CI validation pending for source commit `efdd7300b5000470ba094a5e3469603e5e2cfebc`.
+- Tests remain consolidated in `parser/parser_test.go`; no production code change or new test file.
