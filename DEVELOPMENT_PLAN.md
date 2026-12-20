@@ -6885,3 +6885,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Verify full suite, Race, Fuzz, Vet, formatting, and Lexer/Parser 100.0% coverage on current main.
 - CI run #3486 targets increment 1328 and remains queued; this commit will create a newer CI run. No test pass is claimed.
 - Plan archive: docs/plans/2026-12-20-trusted-scope-operator-registration-increment-1329.md.
+
+
+### 2026-12-20 — Increment 1330: current-source CI validation and VM scope-guard audit
+- [x] Confirmed `main` HEAD `ffb39d07d260fd9ef508246d99bc5d4ff64351b5` before the plan archive.
+- [x] Reviewed increment 1329 and audited the trusted scope-operator registration path. Public duplicate registration is rejected, so the standard `begin`/`end` callbacks cannot be replaced through the public API after trusted registration.
+- [x] Confirmed custom reserved-name mutation cases and normal nested-scope tests remain grouped in `vm/vm_test.go`; no extra test file was added.
+- [x] Archived the incremental plan at `docs/plans/2026-12-20-current-ci-and-vm-scope-guard-increment-1330.md` (commit `6ac0b42b804f8cbc0181f5cf81c6d8ffcb0e05fd`).
+- [ ] Complete current-source CI run #3490 / 50582411346: formatting has passed; `go test ./...` was running at last check.
+- [ ] Verify 100.0% Lexer/Parser coverage, race, fuzz, and vet on current source; no current-source pass is claimed yet.
+- CI #3488 / 50581136614 is stale (`86a963b2`), with a gofmt failure and race failure; its coverage gate passed. Do not attribute those results to current HEAD. Earlier #3487 is also stale and its detailed job-log download is unavailable.
+- [ ] Repair only failures reproduced or clearly attributable to current source. Continue independent implementation if CI stalls; do not rotate concurrency groups without new evidence.
