@@ -11,10 +11,10 @@ Verify the lexer's rule that `#` is ordinary PostScript name data through the pu
 - Keep tests in parser/parser_test.go; do not add a test file.
 
 ## Implementation
-- [ ] Add public ParseSource coverage for hash-bearing executable names in an array and procedure.
-- [ ] Add literal hash-bearing dictionary keys and executable hash-bearing dictionary values.
-- [ ] Include edge forms such as bare hash, invalid hex-looking suffix, and trailing hash; ensure no accidental hex escape decoding.
-- [ ] Assert exact token kind, decoded name value, executable flag, original source spelling, and CRLF-aware byte/line/column spans.
+- [x] Added public ParseSource coverage for hash-bearing executable names in an array and procedure.
+- [x] Added literal hash-bearing dictionary keys and executable hash-bearing dictionary values.
+- [x] Covered bare hash, invalid hex-looking suffix, and trailing hash; verified they remain ordinary name data.
+- [x] Asserted exact token kind/value, executable flag, original source spelling, and CRLF-aware byte/line/column spans.
 - [ ] Keep all tests in parser/parser_test.go; no new test files.
 
 ## Validation
