@@ -6911,3 +6911,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Archived the VM remediation plan at `docs/plans/2026-12-20-vm-ci-regression-reconciliation-increment-1331.md`.
 - [ ] Correct clear VM fixture/order mistakes and reconcile outdated assertions in existing `vm/vm_test.go`.
 - [ ] Re-run focused/full tests and address remaining failures from new diagnostic artifacts.
+
+
+### Increment 1331 — VM contract fixes committed
+- [x] Registered core `cleardictstack` as a trusted scope operator with a constrained prefix-shrink transition; extension callbacks still cannot mutate dictionary-stack membership.
+- [x] Added private initialized-userdict identity validation so replacing exported `UserDictionary` metadata is rejected even when userdict is absent from the active dictionary stack.
+- [x] Corrected identified VM test fixture errors in existing `vm/vm_test.go`: repeat operand order, lookup pop order, budget boundaries, marker-removal assertions, and custom-registry systemdict lookup keys.
+- [x] Updated initial clear-dictionary tests to reflect the documented systemdict-only protected base.
+- [ ] Finish remaining repeated-reference/mixed-scope expectations and callback-integrity error-precedence cases.
+- [ ] Run focused VM tests and current-source full CI; newest CI is pending/queued and no pass is claimed.
+- Commits: `a78de99` (runtime/initial tests), `0689a43` (gofmt), `0ba80e1` and `d7efde9` (VM test contract fixes).
