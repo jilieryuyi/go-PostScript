@@ -1006,3 +1006,10 @@
 - [x] Final tested source SHA: `a7091997c0c70eb27b6e9a0a37c5df11c8ec8ec2`.
 - [x] CI #3672 (`50645004043`) passed formatting, full tests, Lexer/Parser 100.0% statement coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
 - [x] Detailed plan marked COMPLETE: `docs/plans/2026-12-20-escaped-literal-string-line-continuation-public-source-integration-increment-1461.md`.
+
+ 
+### Increment 1462 implementation update
+- [x] Added public ParseSource octal literal-string integration for 1/2/3 digit escapes, byte truncation, and fourth-digit boundary.
+- [x] Asserted decoded bytes, AST literal state, raw spelling/source slice, token spans, and following operands.
+- [x] Added octal boundary seeds to existing Parser Fuzz corpus; no production changes or new test files.
+- [ ] Hosted CI validation pending for source commit `9b2d47be70aa769abe858eab0709f6b0ebffd245`.
