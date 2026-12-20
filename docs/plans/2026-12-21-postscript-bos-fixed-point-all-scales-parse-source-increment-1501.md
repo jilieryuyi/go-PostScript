@@ -40,3 +40,7 @@ All signed int32 boundary mantissas at every scale 1–31 decode to the exact ex
 - [x] Exact float64 bit-pattern assertions and AST/source-span checks remain active for every scale.
 - [x] No production changes, no new test function, and no new test file.
 - [ ] Hosted CI for source SHA `b960c52f260cd37bee307910ee546ce8c4d45307` must pass every required gate before this increment is complete.
+
+- [x] CI #3765: gofmt and `go test ./...` passed.
+- [x] CI #3765: Lexer and Parser coverage collection plus both 100% statement-coverage gates passed.
+- [ ] CI #3765 Race detector is still running; Fuzz and Vet have not started. Keep increment open until the workflow reaches a terminal successful conclusion.
