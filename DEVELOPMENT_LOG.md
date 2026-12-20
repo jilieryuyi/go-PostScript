@@ -2095,3 +2095,7 @@
 
 
 - CI #3815 首轮：gofmt 因新增测试函数前多余空行失败，完整 go test 被跳过；Lexer/Parser 100.0% 覆盖率门禁通过。Race Detector 同时报告失败，需在 workflow 结束后获取诊断确认根因。Lexer Fuzz 已通过，Parser Source Fuzz 仍在执行。
+
+
+- CI #3815 日志显示 154 项失败来自新增测试 fixture，而非生产代码：尾随 CRLF/文本被二进制 Token 当作缺失 payload/header，或补足了短字符串声明长度。Race 日志未发现任何 `WARNING: DATA RACE`，Race 步骤失败同样由 Parser 断言失败导致。
+- 已将固定长度截断场景改为 EOF；仅在非法表示/布尔值及声明长度 250/65535、尾随字节仍不足以补齐的字符串场景保留 suffix；同时删除测试函数前多余空行。修复提交：`b913c798de52b3b4e0218e749ef2d64f7616ed72`。
