@@ -47539,7 +47539,7 @@ func TestParseSourceBooleanAndNullLikeAtomsAcrossCompositeContexts(t *testing.T)
 						i, value.name, node.Token.Start, node.Token.End,
 						positionAt(start), positionAt(end))
 				}
-				if got := source[node.Token.Start.Offset:node.Token.End.Offset]; !bytes.Equal(got, value.raw) {
+				if got := source[node.Token.Start.Offset:node.Token.End.Offset]; string(got) != string(value.raw) {
 					t.Errorf("atom %d (%s) source bytes = % x, want % x", i, value.name, got, value.raw)
 				}
 			}
