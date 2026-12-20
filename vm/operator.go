@@ -862,6 +862,7 @@ func operatorStore(c *ExecutionContext) error {
 		return err
 	}
 	dictionary, found, err := c.DictionaryStack.Find(key)
+	if err != nil {
 		return err
 	}
 	if !found {
