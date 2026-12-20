@@ -2724,3 +2724,11 @@
 - [x] Tests grouped in existing `vm/vm_test.go`; no new test file.
 - [x] CI #3875 passed all required gates on exact verified SHA `95a46f83250f0f82a3323e264c98adfc028e997b`.
 - Plan: `docs/plans/2026-12-21-bos-recursive-array-mutation-increment-1532.md`.
+
+
+## Increment 1533 — PLANNED
+- [x] Incremental plan archived before implementation.
+- [ ] Cross-sequence BOS cache isolation regression pending.
+- [ ] Different-length BOS reference identity regression pending.
+- [ ] Hosted CI acceptance pending.
+- Plan: `docs/plans/2026-12-21-bos-identity-cache-isolation-increment-1533.md`.
