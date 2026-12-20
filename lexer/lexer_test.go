@@ -5278,7 +5278,7 @@ func TestLexUTF8PositionsUseByteOffsetsAndColumns(t *testing.T) {
 			wantText:       "(é)",
 			wantStart:      Position{Offset: 0, Line: 1, Column: 1},
 			wantEnd:        Position{Offset: 4, Line: 1, Column: 5},
-			wantNextOffset: 5,
+			wantNextOffset: 4,
 		},
 	}
 	for _, tt := range tests {
@@ -5475,15 +5475,16 @@ func TestLexASCII85EmptyAndFollowingTokenPositions(t *testing.T) {
 		name      string
 		source    string
 		wantValue string
+		wantText  string
 		wantStart Position
 	}{
-		{name: "empty-before-integer", source: "<~~>42", wantValue: "", wantStart: Position{Offset: 4, Line: 1, Column: 5}},
-		{name: "empty-before-CR-integer", source: "<~~>\r42", wantValue: "", wantStart: Position{Offset: 5, Line: 2, Column: 1}},
-		{name: "empty-before-LF-integer", source: "<~~>\n42", wantValue: "", wantStart: Position{Offset: 5, Line: 2, Column: 1}},
-		{name: "empty-before-CRLF-integer", source: "<~~>\r\n42", wantValue: "", wantStart: Position{Offset: 6, Line: 2, Column: 1}},
-		{name: "CR-inside-payload", source: "<~z\r~>42", wantValue: "\x00\x00\x00\x00", wantStart: Position{Offset: 6, Line: 2, Column: 3}},
-		{name: "LF-inside-payload", source: "<~z\n~>42", wantValue: "\x00\x00\x00\x00", wantStart: Position{Offset: 6, Line: 2, Column: 3}},
-		{name: "CRLF-inside-payload", source: "<~z\r\n~>42", wantValue: "\x00\x00\x00\x00", wantStart: Position{Offset: 7, Line: 2, Column: 3}},
+		{name: "empty-before-integer", source: "<~~>42", wantValue: "", wantText: "<~~>", wantStart: Position{Offset: 4, Line: 1, Column: 5}},
+		{name: "empty-before-CR-integer", source: "<~~>\r42", wantValue: "", wantText: "<~~>", wantStart: Position{Offset: 5, Line: 2, Column: 1}},
+		{name: "empty-before-LF-integer", source: "<~~>\n42", wantValue: "", wantText: "<~~>", wantStart: Position{Offset: 5, Line: 2, Column: 1}},
+		{name: "empty-before-CRLF-integer", source: "<~~>\r\n42", wantValue: "", wantText: "<~~>", wantStart: Position{Offset: 6, Line: 2, Column: 1}},
+		{name: "CR-inside-payload", source: "<~z\r~>42", wantValue: "\x00\x00\x00\x00", wantText: "<~z\r~>", wantStart: Position{Offset: 6, Line: 2, Column: 3}},
+		{name: "LF-inside-payload", source: "<~z\n~>42", wantValue: "\x00\x00\x00\x00", wantText: "<~z\n~>", wantStart: Position{Offset: 6, Line: 2, Column: 3}},
+		{name: "CRLF-inside-payload", source: "<~z\r\n~>42", wantValue: "\x00\x00\x00\x00", wantText: "<~z\r\n~>", wantStart: Position{Offset: 7, Line: 2, Column: 3}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -5497,8 +5498,8 @@ func TestLexASCII85EmptyAndFollowingTokenPositions(t *testing.T) {
 			if tokens[0].Kind != String || tokens[0].Value != tt.wantValue {
 				t.Errorf("ASCII85 token = %#v, want String value %q", tokens[0], tt.wantValue)
 			}
-			if tokens[0].Text != "<~~>" {
-				t.Errorf("ASCII85 text = %q, want exact token spelling %q", tokens[0].Text, "<~~>")
+			if tokens[0].Text != tt.wantText {
+				t.Errorf("ASCII85 text = %q, want exact token spelling %q", tokens[0].Text, tt.wantText)
 			}
 			if tokens[1].Kind != Integer || tokens[1].Value != int64(42) {
 				t.Errorf("following token = %#v, want Integer(42)", tokens[1])
