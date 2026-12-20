@@ -1017,3 +1017,6 @@
 - Converted the selected source slice to string in source commit `eafe1b88334b72e774406fed2dcea97eaebef422`; replacement hosted CI pending.
 
 - The first Increment 1456 correction fixed the mixed-string test helper, but the newly added whitespace test contained the same []byte/string comparison independently. CI #3660 pinpointed the second occurrence at line 44883; converted that slice to string in source commit `07e76682081c4b3794471901f83127574de42adb`. Replacement CI pending.
+
+### Increment 1456 corrected CI progress
+- CI #3661 (`50641619893`) on source SHA `07e76682081c4b3794471901f83127574de42adb`: gofmt and full `go test ./...` passed. Coverage reports/gates and remaining Race/Fuzz/Vet stages were still running.
