@@ -13001,3 +13001,30 @@ func TestLexSystemNameResolverPanicsBecomeLexErrors(t *testing.T) {
 		})
 	}
 }
+
+func TestBinaryPayloadRangeFitsUsesWidePayloadLength(t *testing.T) {
+	tests := []struct {
+		name          string
+		offset        uint32
+		length        uint16
+		payloadLength uint64
+		want          bool
+	}{
+		{name: "empty range at end", offset: 12, length: 0, payloadLength: 12, want: true},
+		{name: "range ending at payload boundary", offset: 10, length: 2, payloadLength: 12, want: true},
+		{name: "range extends past payload", offset: 10, length: 3, payloadLength: 12},
+		{name: "offset past payload", offset: 13, length: 0, payloadLength: 12},
+		{name: "payload larger than uint32", offset: ^uint32(0), length: 1, payloadLength: uint64(^uint32(0)) + 2, want: true},
+		{name: "wide payload still checks range end", offset: ^uint32(0), length: 2, payloadLength: uint64(^uint32(0)) + 1},
+		{name: "zero payload", offset: 0, length: 0, payloadLength: 0, want: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := binaryPayloadRangeFits(tt.offset, tt.length, tt.payloadLength); got != tt.want {
+				t.Fatalf("binaryPayloadRangeFits(%d, %d, %d) = %t, want %t",
+					tt.offset, tt.length, tt.payloadLength, got, tt.want)
+			}
+		})
+	}
+}
+
