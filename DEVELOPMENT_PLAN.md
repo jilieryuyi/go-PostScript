@@ -835,3 +835,11 @@
 ### Increment 1450/1451 validation closure
 - [x] CI #3647 (`50638423174`) passed on final source SHA `b3d84cd314c72194eed5dcbbfd873414fc74acd7`: gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage and gate, Race, all configured Fuzz targets, Vet, diagnostics upload, and job completion.
 - [x] Closed Increment 1450 and Increment 1451; detailed plans retain their implementation and CI correction history.
+
+## Increment 1452 — Nested composite atom-kind and source-span integration
+- [x] Archived detailed plan before source changes: `docs/plans/2026-12-20-nested-composite-atom-kind-integration-increment-1452.md`.
+- [x] Added public ParseSource integration test for all principal ASCII atom kinds nested in array/procedure/dictionary composites, with execution metadata and exact source-slice assertions.
+- [x] Added the valid source to the existing public API parity fuzz corpus; no new test file.
+- [x] Source commit: `1b599c221587ea7556323eb1905f2ff19d7adaba`.
+- [ ] Validate gofmt, full tests, 100% Lexer/Parser statement coverage and gate, Race, all Fuzz targets, and Vet in hosted CI; repair any failures.
+- [ ] Close only after all hosted gates pass.
