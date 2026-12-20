@@ -349,6 +349,7 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 	systemDictionary := context.SystemDictionary
 	userDictionary := context.UserDictionary
 	executionBudget := context.budget
+	randomStateAtEntry := context.randomState
 	stepsAtEntry := context.steps
 	dictionariesAtEntry := append([]*object.Dictionary(nil), dictionaryStack.values...)
 	defer func() {
@@ -417,6 +418,9 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 			context.steps = executionBudget
 			integrityChanged = true
 		}
+		if executeErr != nil || panicking {
+			context.randomState = randomStateAtEntry
+		}
 		// Treat integrity failures discovered during deferred cleanup exactly
 		// like errors returned by the execution loop: the dictionary stack must
 		// be restored before Execute returns.
@@ -437,7 +441,13 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 	context.ExecutionStack = executionStack
 	executeOperator := func(name string) error {
 		stepsBefore := context.steps
+		randomStateBefore := context.randomState
 		err := operatorRegistry.Execute(name, context)
+		randomStateChanged := context.randomState != randomStateBefore
+		if randomStateChanged && name != "rand" && name != "srand" {
+			context.randomState = randomStateBefore
+			return fmt.Errorf("vm: operator modified random state")
+		}
 		integrityChanged := false
 		configurationChanged := i.Context != context || i.Operators != operatorRegistry || i.ExecutionStack != executionStack ||
 			i.executionGuard != guard || i.contextIdentity != identity ||
