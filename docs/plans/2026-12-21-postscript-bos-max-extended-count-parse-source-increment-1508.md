@@ -10,12 +10,12 @@ Close the public ParseSource integration gap at both ends of the extended BOS to
 
 ## Planned work
 - [x] Inspect existing BOS count boundary and ParseSource integration tests to avoid duplicating lower-level Lexer/Parser coverage.
-- [ ] Add a table-driven public ParseSource test for extended top-level count 65,535 across token types 128, 129, 130, and 131.
-- [ ] Assert all 65,535 children are materialized in order as Integer atoms and verify the exact BOS source span.
-- [ ] Construct fixture integer bytes without CR/LF so binary payload line accounting remains deterministic.
-- [ ] Add public ParseSource rejection cases for extended count zero across all four token variants and top-level, array, procedure, and dictionary-value contexts.
-- [ ] Assert `*lexer.LexError`, no partial Program, and the exact BOS introducer position for every zero-count case.
-- [ ] Keep all tests in the existing `parser/parser_test.go`; do not add another parser test file.
+- [x] Added a table-driven public ParseSource test for extended top-level count 65,535 across token types 128, 129, 130, and 131.
+- [x] Asserted all 65,535 children are materialized in order as Integer atoms and verified the exact BOS source span.
+- [x] Constructed fixture integer bytes without CR/LF so binary payload line accounting remains deterministic.
+- [x] Added public ParseSource rejection cases for extended count zero across all four token variants and top-level, array, procedure, and dictionary-value contexts.
+- [x] Asserted `*lexer.LexError`, no partial Program, and the exact BOS introducer position for every zero-count case.
+- [x] Kept all tests in the existing `parser/parser_test.go`; no additional parser test file.
 - [ ] Run focused tests and full hosted CI: gofmt, `go test ./...`, Lexer/Parser 100% statement-coverage gates, Race, all three Fuzz targets, and Vet.
 
 ## Acceptance criteria
@@ -31,3 +31,9 @@ Close the public ParseSource integration gap at both ends of the extended BOS to
 - No new parser test file.
 - No production-code changes unless a reproducible defect is demonstrated.
 - CI failures must be diagnosed and fixed before marking Increment 1508 complete.
+
+
+## Implementation update — CI pending
+- [x] Added both planned tests to the existing parser test module; no production changes.
+- [x] Source commit: `3bce141fb0d7a777c8666a5164ac7a317f5e4e98`.
+- [ ] Full hosted CI must pass on this exact source SHA before completion.
