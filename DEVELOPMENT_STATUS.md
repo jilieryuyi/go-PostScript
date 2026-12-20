@@ -2135,3 +2135,14 @@
 - [x] Twelve representative representations, four source contexts, empty-array success, and malformed/truncated/non-finite failure cases.
 - [ ] CI #3805 full acceptance: gofmt, tests, 100% Lexer/Parser coverage, Race, three Fuzz targets, Vet.
 - Plan: docs/plans/2026-12-21-postscript-homogeneous-number-array-parsesource-increment-1516.md.
+
+
+## Increment 1516 — Homogeneous Number Array ParseSource integration — IMPLEMENTED, CI PENDING
+- [x] Added the public ParseSource homogeneous-array matrix to existing parser/parser_test.go.
+- [x] Covered 12 representation variants across four source contexts; checked token text, AST values/kinds, and source spans.
+- [x] Added empty-array and malformed/truncated/non-finite failure-atomicity cases.
+- [x] No new test file and no production-code change.
+- [x] CI #3805 collected Lexer and Parser coverage; the coverage enforcement step passed at 100.0% for both packages.
+- [ ] CI #3805 gofmt gate failed; ordinary tests were skipped. Race/Fuzz/Vet are not yet confirmed, and the run remains in progress.
+- [ ] Await diagnostic logs, fix the exact formatting issue, and rerun all gates on the corrected source SHA.
+- Plan: docs/plans/2026-12-21-postscript-homogeneous-number-array-parsesource-increment-1516.md.
