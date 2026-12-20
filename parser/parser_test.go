@@ -48156,3 +48156,124 @@ func TestParseSourceBOSIEEE754RejectsNonFiniteRealAtomsAcrossCompositeContexts(t
 		})
 	}
 }
+
+func TestParseSourceBOSRejectsInvalidObjectRecordFieldsAcrossContexts(t *testing.T) {
+	formats := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-header-native-real", tokenType: 130},
+		{name: "little-header-native-real", tokenType: 131, little: true},
+	}
+	contexts := []struct {
+		name   string
+		prefix []byte
+		suffix []byte
+	}{
+		{name: "top-level"},
+		{name: "array", prefix: []byte{'['}, suffix: []byte{']'}},
+		{name: "procedure", prefix: []byte{'{'}, suffix: []byte{'}'}},
+		{name: "dictionary-value", prefix: []byte("<< /k "), suffix: []byte(" >>")},
+	}
+	cases := []struct {
+		name    string
+		payload func(bool) []byte
+		message string
+	}{
+		{
+			name: "null-unused-fields",
+			payload: func(little bool) []byte {
+				return bosParserObject(0, 1, 1, little)
+			},
+			message: "non-zero unused null fields",
+		},
+		{
+			name: "integer-unused-length",
+			payload: func(little bool) []byte {
+				return bosParserObject(1, 1, 0, little)
+			},
+			message: "non-zero unused integer length",
+		},
+		{
+			name: "boolean-out-of-range",
+			payload: func(little bool) []byte {
+				return bosParserObject(4, 0, 2, little)
+			},
+			message: "invalid boolean fields",
+		},
+		{
+			name: "mark-unused-fields",
+			payload: func(little bool) []byte {
+				return bosParserObject(10, 0, 1, little)
+			},
+			message: "non-zero unused mark fields",
+		},
+		{
+			name: "undefined-object-type",
+			payload: func(little bool) []byte {
+				return bosParserObject(7, 0, 0, little)
+			},
+			message: "undefined type code 7",
+		},
+		{
+			name: "subsidiary-record-nonzero-tag",
+			payload: func(little bool) []byte {
+				first := bosParserObject(1, 0, 1, little)
+				second := bosParserObject(1, 0, 2, little)
+				second[1] = 1
+				return append(first, second...)
+			},
+			message: "non-zero unused tag byte",
+		},
+	}
+
+	for _, format := range formats {
+		format := format
+		t.Run(format.name, func(t *testing.T) {
+			for _, malformed := range cases {
+				malformed := malformed
+				t.Run(malformed.name, func(t *testing.T) {
+					payload := malformed.payload(format.little)
+					topCount := byte(1)
+					bos := bosParserSource(format.tokenType, topCount, payload)
+					for _, context := range contexts {
+						context := context
+						t.Run(context.name, func(t *testing.T) {
+							source := append([]byte(nil), context.prefix...)
+							bosStart := len(source)
+							source = append(source, bos...)
+							source = append(source, context.suffix...)
+
+							program, err := ParseSource(source)
+							if err == nil {
+								t.Fatalf("ParseSource() = %#v, want malformed BOS record error containing %q",
+									program, malformed.message)
+							}
+							if program != nil {
+								t.Errorf("ParseSource() returned partial program %#v for malformed BOS record", program)
+							}
+							var lexErr *lexer.LexError
+							if !errors.As(err, &lexErr) {
+								t.Fatalf("ParseSource() error type = %T (%v), want *lexer.LexError", err, err)
+							}
+							if !strings.Contains(lexErr.Message, malformed.message) {
+								t.Errorf("LexError message = %q, want substring %q", lexErr.Message, malformed.message)
+							}
+							if lexErr.Message == "" {
+								t.Error("LexError has empty diagnostic")
+							}
+							wantPosition := lexer.Position{Offset: bosStart, Line: 1, Column: bosStart + 1}
+							if lexErr.Position != wantPosition {
+								t.Errorf("LexError position = %+v, want BOS introducer %+v", lexErr.Position, wantPosition)
+							}
+						})
+					}
+				})
+			}
+		})
+	}
+}
+
