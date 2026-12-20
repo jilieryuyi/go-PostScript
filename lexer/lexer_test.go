@@ -5331,6 +5331,85 @@ func TestLexErrorsLeaveDeterministicNextState(t *testing.T) {
 	}
 }
 
+func TestLexErrorRecoveryAcrossCommentsAndMixedLineEndings(t *testing.T) {
+	tests := []struct {
+		name      string
+		source    string
+		wantStart Position
+		wantEnd   Position
+	}{
+		{
+			name:      "comment-cr",
+			source:    "% comment\r<4G42",
+			wantStart: Position{Offset: 13, Line: 2, Column: 4},
+			wantEnd:   Position{Offset: 15, Line: 2, Column: 6},
+		},
+		{
+			name:      "comment-lf-form-feed",
+			source:    "% c\n\f<4G42",
+			wantStart: Position{Offset: 8, Line: 2, Column: 5},
+			wantEnd:   Position{Offset: 10, Line: 2, Column: 7},
+		},
+		{
+			name:      "two-comments-crlf-and-lf",
+			source:    "% c\r\n% d\n<4G42",
+			wantStart: Position{Offset: 12, Line: 3, Column: 4},
+			wantEnd:   Position{Offset: 14, Line: 3, Column: 6},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			lexer := New([]byte(tt.source))
+			if _, err := lexer.Next(); err == nil {
+				t.Fatal("Next() on malformed hexadecimal string succeeded, want lexical error")
+			} else if _, ok := err.(*LexError); !ok {
+				t.Fatalf("Next() error = %T %v, want *LexError", err, err)
+			}
+			next, err := lexer.Next()
+			if err != nil {
+				t.Fatalf("Next() after malformed string: %v", err)
+			}
+			if next.Kind != Integer || next.Text != "42" || next.Start != tt.wantStart || next.End != tt.wantEnd {
+				t.Errorf("recovered token = %#v, want integer 42 at %+v..%+v", next, tt.wantStart, tt.wantEnd)
+			}
+			eof, err := lexer.Next()
+			wantEOF := Position{Offset: len(tt.source), Line: tt.wantEnd.Line, Column: tt.wantEnd.Column}
+			if err != nil || eof.Kind != EOF || eof.Start != wantEOF || eof.End != wantEOF {
+				t.Errorf("EOF = %#v, error = %v; want stable end position %+v", eof, err, wantEOF)
+			}
+		})
+	}
+}
+
+func TestLexAllStopsAtFirstErrorWhileNextCanRecover(t *testing.T) {
+	source := "1 % comment\r\n<4G42"
+
+	tokens, err := New([]byte(source)).All()
+	if _, ok := err.(*LexError); !ok {
+		t.Fatalf("All() error = %T %v, want *LexError", err, err)
+	}
+	if tokens != nil {
+		t.Errorf("All() tokens = %#v, want nil on lexical error", tokens)
+	}
+
+	lexer := New([]byte(source))
+	first, err := lexer.Next()
+	if err != nil || first.Kind != Integer || first.Value != int64(1) {
+		t.Fatalf("first Next() = %#v, error = %v; want integer 1", first, err)
+	}
+	if _, err := lexer.Next(); err == nil {
+		t.Fatal("second Next() succeeded, want malformed-hex lexical error")
+	} else if _, ok := err.(*LexError); !ok {
+		t.Fatalf("second Next() error = %T %v, want *LexError", err, err)
+	}
+	recovered, err := lexer.Next()
+	wantStart := Position{Offset: 16, Line: 2, Column: 4}
+	wantEnd := Position{Offset: 18, Line: 2, Column: 6}
+	if err != nil || recovered.Kind != Integer || recovered.Text != "42" || recovered.Start != wantStart || recovered.End != wantEnd {
+		t.Errorf("Next() after error = %#v, error = %v; want integer 42 at %+v..%+v", recovered, err, wantStart, wantEnd)
+	}
+}
+
 func TestLexBooleanLiterals(t *testing.T) {
 	tokens, err := New([]byte("true false truex falsehood /true")).All()
 	if err != nil {
