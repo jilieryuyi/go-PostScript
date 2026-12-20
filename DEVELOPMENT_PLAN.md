@@ -1112,3 +1112,11 @@
 - [x] CI #3691 (`50648393568`) passed all workflow steps, including formatting, full tests, 100% Lexer/Parser coverage gates, Race, all Fuzz targets, Vet, diagnostics upload, and cleanup.
 - Tested source commit: `879ab6d5f5fa955d7a2f1e5d77f1bc0208191d4f`.
 - Detailed plan: `docs/plans/2026-12-20-plrm-numeric-overflow-public-parse-source-diagnostics-increment-1467.md`.
+
+
+## Increment 1468 — IEEE-754 numeric boundaries through public ParseSource
+- [ ] Add source-level tests for finite extremes, subnormal values, signed zero, and underflow rounding boundaries.
+- [ ] Assert exact float64 bit patterns, Real token classification, original spelling, executable flag, and source spans.
+- [ ] Include CRLF/comment-prefixed position coverage; keep tests in parser/parser_test.go.
+- [ ] Run complete local and hosted CI validation; fix any failures before closure.
+- Detailed plan archived: docs/plans/2026-12-20-plrm-ieee754-boundaries-public-parse-source-integration-increment-1468.md.
