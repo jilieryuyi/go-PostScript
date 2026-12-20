@@ -266,6 +266,20 @@ func (l *Lexer) scanBinary(start Position) (Token, error) {
 	}
 }
 
+// advanceBinaryHeader consumes BOS header bytes as opaque metadata. Binary
+// header values must not be interpreted as CR/LF source line endings.
+func (l *Lexer) advanceBinaryHeader(n int) {
+	if l == nil || n <= 0 || l.off < 0 || l.off >= len(l.src) {
+		return
+	}
+	remaining := len(l.src) - l.off
+	if n > remaining {
+		n = remaining
+	}
+	l.off += n
+	l.col += n
+}
+
 // advanceOpaque consumes exactly n bytes while preserving physical line
 // accounting. Unlike advanceN, it never crosses the payload boundary.
 func (l *Lexer) advanceOpaque(n int) {
@@ -369,7 +383,10 @@ func (l *Lexer) scanBinaryObjectSequence(start Position, typ byte) (Token, error
 			return nil, fmt.Errorf("truncated header: need %d bytes", n)
 		}
 		p := l.src[l.off : l.off+n]
-		l.advanceOpaque(n)
+		// BOS header fields are binary metadata, not source text. In
+		// particular, a size byte equal to CR/LF must not alter physical
+		// source-line accounting. Payload bytes are accounted separately.
+		l.advanceBinaryHeader(n)
 		return p, nil
 	}
 	u16 := func(p []byte) uint16 {
