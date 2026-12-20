@@ -1,8 +1,8 @@
 package parser
 
 import (
-	"errors"
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"math"
 	"reflect"
