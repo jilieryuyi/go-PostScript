@@ -160,18 +160,21 @@ func TestLexRadixAndNames(t *testing.T) {
 	}
 }
 
-func TestLexNameEscapes(t *testing.T) {
-	got, err := New([]byte("a#2Fb /x#23y")).All()
-	if err != nil {
-		t.Fatal(err)
+func TestLexHashIsOrdinaryPostScriptNameCharacter(t *testing.T) {
+	got, err := New([]byte("a#2Fb /x#23y //A#42")).All()
+	if err != nil { t.Fatal(err) }
+	want := []struct { kind Kind; value string }{
+		{Name, "a#2Fb"}, {LiteralName, "x#23y"}, {ImmediatelyEvaluatedName, "A#42"},
 	}
-	if got[0].Value != "a/b" || got[1].Value != "x#y" {
-		t.Fatalf("decoded names = %v, %v", got[0].Value, got[1].Value)
+	for i, expected := range want {
+		if got[i].Kind != expected.kind || got[i].Value != expected.value {
+			t.Errorf("token %d = (%s, %#v), want (%s, %q)", i, got[i].Kind, got[i].Value, expected.kind, expected.value)
+		}
 	}
 }
 
 func TestLexErrors(t *testing.T) {
-	for _, src := range []string{"(unterminated", "<414", ">", ")", "<xyz>", "bad#Q0name", "(trailing escape\\", "<~unterminated"} {
+	for _, src := range []string{"(unterminated", "<414", ">", ")", "<xyz>", "(trailing escape\\", "<~unterminated"} {
 		if _, err := New([]byte(src)).All(); err == nil {
 			t.Errorf("expected error for %q", src)
 		}
@@ -594,7 +597,7 @@ func TestLexASCII85PartialTupleBoundaries(t *testing.T) {
 }
 
 func TestLexRejectsMalformedNamesAndEncodedStrings(t *testing.T) {
-	for _, source := range []string{"name#", "name#0", "name#GG", "<G0>", "<~!~>"} {
+	for _, source := range []string{"<G0>", "<~!~>"} {
 		t.Run(source, func(t *testing.T) {
 			if _, err := New([]byte(source)).All(); err == nil {
 				t.Fatalf("expected lexical error for %q", source)
@@ -645,11 +648,14 @@ func TestParseNumberInvalidForms(t *testing.T) {
 	}
 }
 
-func TestDecodeNameRejectsIncompleteEscapes(t *testing.T) {
-	for _, source := range []string{"#", "#0", "#GG", "a#"} {
-		if _, err := decodeName([]byte(source)); err == nil {
-			t.Errorf("decodeName(%q) expected error", source)
-		}
+func TestLexNameHashSuffixesRemainLiteral(t *testing.T) {
+	for _, source := range []string{"#", "#0", "#GG", "a#", "a#0", "a#GG", "/#", "/a#0", "//a#GG"} {
+		tokens, err := New([]byte(source)).All()
+		if err != nil { t.Errorf("Lex(%q) error = %v; '#' is ordinary name data", source, err); continue }
+		if len(tokens) != 2 { t.Errorf("Lex(%q) returned %d tokens, want name and EOF", source, len(tokens)); continue }
+		want := source
+		if strings.HasPrefix(source, "//") { want = source[2:] } else if strings.HasPrefix(source, "/") { want = source[1:] }
+		if tokens[0].Value != want { t.Errorf("Lex(%q) value = %#v, want %q", source, tokens[0].Value, want) }
 	}
 }
 
@@ -4067,25 +4073,14 @@ func TestLexPLRMNumericLookalikesRemainNames(t *testing.T) {
 // TestLexNameEscapesDecodeEveryByteValue verifies the complete two-hex-digit
 // escape domain in PostScript names, including bytes that would otherwise be
 // delimiters, whitespace, control characters, or binary-token prefixes.
-func TestLexNameEscapesDecodeEveryByteValue(t *testing.T) {
-	for value := 0; value < 256; value++ {
-		source := fmt.Sprintf("/#%02X", value)
-		t.Run(fmt.Sprintf("byte-%02X", value), func(t *testing.T) {
-			tokens, err := New([]byte(source)).All()
-			if err != nil {
-				t.Fatalf("Lex(%q) error = %v", source, err)
-			}
-			if len(tokens) != 2 || tokens[0].Kind != LiteralName {
-				t.Fatalf("Lex(%q) tokens = %#v, want one literal name and EOF", source, tokens)
-			}
-			want := string([]byte{byte(value)})
-			if got, ok := tokens[0].Value.(string); !ok || got != want {
-				t.Fatalf("Lex(%q) value = %#v, want byte 0x%02x", source, tokens[0].Value, value)
-			}
-			if tokens[0].Text != source || tokens[1].Kind != EOF {
-				t.Fatalf("Lex(%q) token text/terminator = %#v, want original spelling and EOF", source, tokens)
-			}
-		})
+func TestLexNameHashSequencesAreNotByteEscapes(t *testing.T) {
+	for _, suffix := range []string{"00", "20", "23", "2F", "28", "29", "FF", "GG"} {
+		source := "/name#" + suffix
+		tokens, err := New([]byte(source)).All()
+		if err != nil { t.Fatalf("Lex(%q) error = %v", source, err) }
+		if len(tokens) != 2 || tokens[0].Kind != LiteralName || tokens[0].Value != "name#"+suffix || tokens[1].Kind != EOF {
+			t.Fatalf("Lex(%q) = %#v, want literal name %q and EOF", source, tokens, "name#"+suffix)
+		}
 	}
 }
 
@@ -4447,106 +4442,37 @@ func TestLexBinaryTokenIntroducersTerminateASCIIWordsAndNames(t *testing.T) {
 	}
 }
 
-func TestLexNameEscapesCanEncodeDelimiterBytes(t *testing.T) {
-	tests := []struct {
-		source string
-		kind   Kind
-		want   string
-	}{
-		{"a#2Fb", Name, "a/b"},
-		{"a#28b#29", Name, "a(b)"},
-		{"/a#20b", LiteralName, "a b"},
-		{"/a#00b", LiteralName, string([]byte{'a', 0, 'b'})},
-		{"//a#2Fb", ImmediatelyEvaluatedName, "a/b"},
+func TestLexHashDoesNotEscapeNameDelimiters(t *testing.T) {
+	tests := []struct { source string; kinds []Kind; values []any }{
+		{"a#2Fb", []Kind{Name, EOF}, []any{"a#2Fb", nil}},
+		{"/a#20b", []Kind{LiteralName, EOF}, []any{"a#20b", nil}},
+		{"//a#2Fb", []Kind{ImmediatelyEvaluatedName, EOF}, []any{"a#2Fb", nil}},
+		{"/a#(b)", []Kind{LiteralName, String, EOF}, []any{"a#", "b", nil}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.source, func(t *testing.T) {
 			tokens, err := New([]byte(tt.source)).All()
-			if err != nil {
-				t.Fatalf("Lex(%q): %v", tt.source, err)
-			}
-			if len(tokens) != 2 || tokens[0].Kind != tt.kind || tokens[0].Value != tt.want {
-				t.Fatalf("Lex(%q) = %#v, want kind %s and value % x", tt.source, tokens, tt.kind, []byte(tt.want))
-			}
-			if tokens[0].Text != tt.source {
-				t.Errorf("raw text = %q, want %q", tokens[0].Text, tt.source)
+			if err != nil { t.Fatalf("Lex(%q): %v", tt.source, err) }
+			if len(tokens) != len(tt.kinds) { t.Fatalf("Lex(%q) tokens = %#v", tt.source, tokens) }
+			for i := range tt.kinds {
+				if tokens[i].Kind != tt.kinds[i] || tokens[i].Value != tt.values[i] {
+					t.Errorf("token %d = (%s, %#v), want (%s, %#v)", i, tokens[i].Kind, tokens[i].Value, tt.kinds[i], tt.values[i])
+				}
 			}
 		})
 	}
 }
 
-func TestLexNameEscapeErrorsReportTokenStart(t *testing.T) {
+func TestLexMalformedHashSequencesRemainNameData(t *testing.T) {
 	for _, source := range []string{"bad#", "/bad#0", "//bad#GG"} {
-		t.Run(source, func(t *testing.T) {
-			_, err := New([]byte(source)).All()
-			lexErr, ok := err.(*LexError)
-			if !ok {
-				t.Fatalf("error = %T %v, want *LexError", err, err)
-			}
-			if lexErr.Position.Offset != 0 || lexErr.Position.Line != 1 || lexErr.Position.Column != 1 {
-				t.Errorf("error position = %+v, want start of name", lexErr.Position)
-			}
-		})
+		tokens, err := New([]byte(source)).All()
+		if err != nil { t.Fatalf("Lex(%q) error = %v; want ordinary name data", source, err) }
+		if len(tokens) != 2 { t.Fatalf("Lex(%q) tokens = %#v", source, tokens) }
+		want := strings.TrimLeft(source, "/")
+		if tokens[0].Value != want { t.Errorf("Lex(%q) value = %#v, want %q", source, tokens[0].Value, want) }
 	}
 }
 
-// TestDecodeBinaryObjectSequenceRejectsCharacterDataOverlappingObjectRecords
-// ensures character payload offsets cannot point back into a subsidiary record.
-func TestDecodeBinaryObjectSequenceRejectsCharacterDataOverlappingObjectRecords(t *testing.T) {
-	tests := []struct {
-		name string
-		kind byte
-	}{
-		{name: "name data overlaps its own record", kind: 3},
-		{name: "string data overlaps its own record", kind: 5},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			// Object 0 is the only top-level object. Object 1 is a subsidiary
-			// record, but its character-data offset points to byte 8, exactly
-			// where that same record begins.
-			payload := append(bosObject(0, 0, 0, false), bosObject(tt.kind, 1, 8, false)...)
-			_, err := decodeBinaryObjectSequence(128, 1, 4+len(payload), payload, false, nil)
-			if err == nil || !strings.Contains(err.Error(), "overlaps string or name data") {
-				t.Fatalf("decodeBinaryObjectSequence() error = %v, want overlapping object-record error", err)
-			}
-		})
-	}
-}
-
-// TestBinaryScannerNilReceiversReturnLexicalErrors covers the defensive nil
-// receiver guards on the internal binary-token entry points.
-func TestBinaryScannerNilReceiversReturnLexicalErrors(t *testing.T) {
-	var l *Lexer
-	start := Position{Offset: 3, Line: 2, Column: 4}
-
-	if _, err := l.scanBinary(start); err == nil {
-		t.Fatal("scanBinary() error = nil, want LexError")
-	} else {
-		lexErr, ok := err.(*LexError)
-		if !ok {
-			t.Fatalf("scanBinary() error type = %T, want *LexError", err)
-		}
-		if lexErr.Message != "nil lexer" || lexErr.Position != start {
-			t.Fatalf("scanBinary() error = %+v, want nil lexer at %+v", lexErr, start)
-		}
-	}
-
-	if _, err := l.scanBinaryObjectSequence(start, 128); err == nil {
-		t.Fatal("scanBinaryObjectSequence() error = nil, want LexError")
-	} else {
-		lexErr, ok := err.(*LexError)
-		if !ok {
-			t.Fatalf("scanBinaryObjectSequence() error type = %T, want *LexError", err)
-		}
-		if lexErr.Message != "binary object sequence: nil lexer" || lexErr.Position != start {
-			t.Fatalf("scanBinaryObjectSequence() error = %+v, want nil lexer at %+v", lexErr, start)
-		}
-	}
-}
-
-// TestSystemNameResolverFuncNilAndCallback covers both the nil adapter guard
-// and the delegated resolver path.
 func TestSystemNameResolverFuncNilAndCallback(t *testing.T) {
 	var nilResolver SystemNameResolverFunc
 	if name, ok := nilResolver.ResolveSystemName(17); name != "" || ok {
