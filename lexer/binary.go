@@ -627,15 +627,16 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 	}
 	for i, ref := range arrayRefs {
 		end := uint64(ref.Offset) + uint64(ref.Length)
-		if end > uint64(len(payload)/8) {
-			if minStringOffset < len(payload) {
+		startByte := uint64(ref.Offset) * 8
+		crossesCharacterData := minStringOffset < len(payload) &&
+			((startByte >= uint64(minStringOffset) && startByte < uint64(len(payload))) ||
+				(uint64(ref.Offset) < uint64(recordCount) && end > uint64(recordCount)))
+		if end > uint64(recordCount) {
+			if crossesCharacterData {
 				return nil, fmt.Errorf("object-record region overlaps string or name data: array reference %d extends beyond the object-record region", i)
 			}
-			return nil, fmt.Errorf("object array range is outside sequence bounds")
-		}
-		if end > uint64(recordCount) {
-			if minStringOffset < len(payload) {
-				return nil, fmt.Errorf("object-record region overlaps string or name data: array reference %d extends beyond the object-record region", i)
+			if end > uint64(len(payload)/8) {
+				return nil, fmt.Errorf("object %d array range is outside sequence bounds", i)
 			}
 			return nil, fmt.Errorf("array reference %d extends beyond the object-record region", i)
 		}
