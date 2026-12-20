@@ -501,3 +501,11 @@ The decoder validates offset/length pairs with subtraction-based unsigned bounds
 - Added malformed ASCII85 public-source coverage verifying lexical error propagation and no partial AST publication.
 - CI #3654 (`50639957108`, source SHA `88af509f516e72078bfd30b93ff9e6e1c3f39322`) passed gofmt, full tests, Lexer/Parser 100.0% Go statement coverage and gates, Race, all configured Fuzz targets, and Vet.
 - This is focused integration evidence, not a declaration of complete ASCII85/PLRM conformance across all interpreter environments.
+
+## 2026-12-20 — Increment 1455 mixed encoded-string integration validation
+
+- Added one nested public `ParseSource` regression combining hexadecimal strings, ASCII85 strings, and an escaped literal string in array, procedure and dictionary contexts.
+- Assertions cover decoded byte values, string token kind and non-executable attributes, exact token spelling/source slices, and byte-offset/line/column spans.
+- Added malformed hexadecimal input following a valid encoded string; verified that `ParseSource` returns the original `*lexer.LexError` and no partial Program. Added valid and malformed cases to the existing public API parity Fuzz seeds.
+- CI #3657 (`50640673721`, source SHA `da1ab1e74fbbbeed750b73b659ae02637fc1dfa1`) passed gofmt, full tests, Lexer/Parser 100.0% Go statement coverage and gates, Race, all configured Fuzz targets, and Vet.
+- This is focused integration validation, not a claim of complete PLRM conformance.
