@@ -334,3 +334,13 @@
 - 本轮未发现有证据支持的 Lexer 缺陷，不做无意义源码修改、不新增测试文件。
 - CI 源码验证目标 `fce6dc93ff06a8261cd721bf88f18bc9795ac796` 的 run 50602168481 仍 pending，job 156139405877 queued 且无执行步骤。未声称测试、gofmt、覆盖率、Race、Fuzz、Vet 通过。
 - Plan: `docs/plans/2026-12-20-mixed-ascii-binary-scanner-coverage-audit-increment-1402.md`。
+
+
+## 2026-12-20 — Increment 1403: PostScript numeric lexical grammar and range audit
+- 检查十进制整数语法、可选正负号、前导零及超出 int64 后转为 float64 的路径。
+- 检查实数语法：小数点前/后省略数字、指数及其符号、畸形指数；NaN/Inf、Go 十六进制浮点和下划线数字保持普通名称，不误识别为 PostScript 数字。
+- 检查 radix base 2..36、无符号数字串、大小写、非法数字、uint64 边界和 int64 two's-complement 解释。
+- 复核 IEEE-754 最大有限值、最小 normal/subnormal、正负零下溢、半最小 subnormal ties-to-even、指数填充及溢出用例。
+- 上述回归已集中在 `lexer/lexer_test.go`，没有发现独立缺口或有证据支持的生产缺陷；本轮不增加重复测试、不改源码。
+- CI 目标源码 SHA `fce6dc93ff06a8261cd721bf88f18bc9795ac796` 的 run 50602168481 仍 pending，job 156139405877 queued 且无执行步骤。未执行本地 Go 测试，不声称测试、gofmt、覆盖率、Race、Fuzz、Vet 通过。
+- Plan: `docs/plans/2026-12-20-postscript-numeric-lexical-audit-increment-1403.md`。
