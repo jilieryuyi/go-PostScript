@@ -831,3 +831,7 @@
 - [x] Corrected the grouped test helper in `parser/parser_test.go` only; source commit `b3d84cd314c72194eed5dcbbfd873414fc74acd7`.
 - [ ] Validate gofmt, full tests, 100% Lexer/Parser statement coverage and gate, Race, all Fuzz targets, and Vet on the correction commit.
 - [ ] Close Increment 1450/1451 only after all hosted gates pass; repair any additional CI failures.
+
+### Increment 1450/1451 validation closure
+- [x] CI #3647 (`50638423174`) passed on final source SHA `b3d84cd314c72194eed5dcbbfd873414fc74acd7`: gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage and gate, Race, all configured Fuzz targets, Vet, diagnostics upload, and job completion.
+- [x] Closed Increment 1450 and Increment 1451; detailed plans retain their implementation and CI correction history.
