@@ -318,3 +318,11 @@ PLRM 第三版 §3.14.1 表 3.26 将表示码 177 映射为 49（32-bit Native R
 - CI #3529（源码 `a58e0b30`）目前仍为 Queued，尚无 Runner 步骤；修复尚未获得 CI 验证。
 - **100.0% Go 语句覆盖率不等于 PostScript 语言规范覆盖率。** PLRM 词法产生式、ASCII/Binary 混合编码真实样本及 LanguageLevel 2/3 全面符合性仍按清单逐项推进。
 - 因此当前状态为：语句覆盖率门禁已实证通过；完整测试、Race 和语言规范符合性尚未全部验收。不得宣称项目整体 CI 全绿或语言解析 100% 完成。
+
+
+## 2026-12-20 — CI 状态更正（增量 1375）
+
+- #3529 的 Runner 已实际执行；普通测试、gofmt、Lexer/Parser 100.0% 语句覆盖率门禁、Race、三个 Fuzz 任务和 Vet 的步骤结果均为 success。
+- 但 #3529 整个 workflow 的最终 conclusion 为 cancelled，因此不得把整个 workflow 描述为 CI success。此处仅说明各已执行步骤成功。
+- 当前源码提交 `a76429f` 的验收运行是 #3539，仍为 queued 且尚无 Runner/步骤。Increment 1374 仍未获得最终 CI 验收。
+- 语言规范逐项核验及真实 PS/EPS 混合编码样本仍未完成；Go 语句覆盖率不能替代规范符合性。
