@@ -2400,3 +2400,9 @@
 - CI #3875 passed on exact SHA `95a46f83250f0f82a3323e264c98adfc028e997b`: gofmt, `go test ./...`, Lexer/Parser 100% coverage, Race, all three Fuzz targets, Vet, and diagnostics.
 - All regression tests remain grouped in existing `vm/vm_test.go`; no new test file. Increment 1532 marked complete.
 - Final documentation closure will receive its own CI run.
+
+
+## 2026-12-21 — Increment 1533 plan recorded
+- Increment 1532 final documentation commit passed CI #3879 on exact SHA `55d5761daab6ab464a99b7d5afdd5f327b818449`.
+- Recorded the next increment before implementation: verify that BOS identity-cache keys include sequence identity and the full offset/length range, not only local offsets.
+- Regressions will remain in existing `vm/vm_test.go`; no new test file planned.
