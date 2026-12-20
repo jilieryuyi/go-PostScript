@@ -5809,7 +5809,9 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 ### 2026-12-20 — Increment 1233: BOS resolver literal semantics
 - [x] Archive `docs/plans/2026-12-20-parser-bos-resolver-literal-semantics-increment-1233.md` before source modification.
-- [ ] Preserve the encoded Type 3 literal bit after successful resolver lookup.
-- [ ] Add focused resolved-literal and resolved-executable tests in `parser/parser_test.go`.
+- [x] Preserve the encoded Type 3 literal bit after successful resolver lookup (`8322bc2d444e1926610c402319f17a0ea9182e43`).
+- [x] Add literal/executable resolver regression cases in existing `parser/parser_test.go` (`d099b7ae7efaa3dfde1a29bbe689f0c349665799`).
+- [x] Keep parser tests consolidated; no new test file.
 - [ ] Verify parser tests, exact 100.0% Parser coverage, full tests, race, fuzz, and vet.
-- Status: plan archived; implementation pending.
+- Status: implementation committed; current-HEAD CI validation pending.
+
