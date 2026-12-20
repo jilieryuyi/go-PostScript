@@ -27,3 +27,9 @@ Verify that a CRLF-terminated ASCII comment immediately following a BOS operand 
 - The following dictionary pair remains in source order.
 - BOS and following operand byte/line/column spans match their exact source positions.
 - All hosted CI gates pass on the final source commit.
+
+
+- [x] Added `TestParseSourceBOSCRLFCommentPreservesFollowingDictionarySpans` to `parser/parser_test.go`.
+- [x] Covered a BOS integer value in a nested ASCII dictionary, a CRLF-terminated comment, and the following `/after 11` pair.
+- [x] Asserted BOS wrapper span, dictionary pair order, and exact byte/line/column spans for the post-comment key and value.
+- Source test commit: `7762930b57b7d33933aba024a01bbfba7ee725b2`; hosted CI validation pending.
