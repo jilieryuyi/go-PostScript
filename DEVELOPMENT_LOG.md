@@ -2481,3 +2481,11 @@
 - Created the incremental plan `docs/plans/2026-12-20-vm-peek-boundaries-increment-1356.md`.
 - Next source change is limited to adding missing Peek boundary regressions to the existing `vm/vm_test.go`; no separate test file will be created.
 - Test execution and CI validation remain pending; no pass/fail claim is made.
+
+
+### Increment 1356 progress update
+- Extended the existing VM test file only; no new test file was created.
+- Added invalid-depth and empty-stack Peek regressions, including checks that failed reads do not mutate stack state.
+- Committed as `00c062cdbc36bdb03dcb38f9fd7055f4d3b94908`.
+- Checked push-triggered CI for the new source SHA: no workflow run was returned. The earlier run #50587502137 remains queued, with its test job also queued and no logs.
+- Test execution remains pending; no successful validation is claimed.
