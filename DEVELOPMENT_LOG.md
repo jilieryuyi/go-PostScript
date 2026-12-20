@@ -1713,3 +1713,9 @@
 - 断言 BOS AST 包装、原子 kind/value、executable 属性、子节点顺序和 BOS 原始源字节跨度；测试仍集中在 `parser/parser_test.go`，未新增测试文件。
 - 源码提交：`384f69734af285d3ff3fb746209fbdd61e6ae659`。CI #3758（run `50666226401`）已排队；待完整通过后再标记完成。
 - 详细计划：`docs/plans/2026-12-21-postscript-bos-primitive-parse-source-contexts-increment-1498.md`。
+
+## 2026-12-21 — Increment 1498 CI failure analysis and correction
+- CI #3758 (run `50666226401`) failed in the new integration test across all eight endian/context subtests. Logs showed actual BOS byte offsets matched exactly; only the asserted line number was wrong because the binary payload contains LF bytes, and the Lexer correctly counts them in source coordinates.
+- The same test failure caused both `go test ./...` and `go test -race ./...` to fail. gofmt, both 100% statement-coverage gates, all three fuzz targets, and `go vet ./...` succeeded.
+- Removed the incorrect fixed-line assumption; retained exact start/end byte-offset assertions. Fix commit: `ba171a74e0c97f24f3e2edd02143d87f3ac9d766`.
+- Replacement CI #3759 (run `50666470327`) started on the fix commit. Increment 1498 remains IN PROGRESS until this run passes all steps.
