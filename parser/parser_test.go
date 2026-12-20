@@ -30615,9 +30615,9 @@ func TestParseDecimalExponentSourceToAST(t *testing.T) {
 func TestParseSourceDecimalRealIEEE754Boundaries(t *testing.T) {
 	const prefix = "% IEEE-754 boundaries\r\n"
 	tests := []struct {
-		name string
+		name   string
 		source string
-		want float64
+		want   float64
 	}{
 		{name: "largest-finite", source: "1.7976931348623157e308", want: math.MaxFloat64},
 		{name: "smallest-normal", source: "2.2250738585072014e-308", want: math.SmallestNonzeroFloat64 * math.Exp2(52)},
