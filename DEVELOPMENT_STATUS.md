@@ -1341,3 +1341,10 @@
 - [ ] Exhaustive 0xA0–0xFF ordinary name byte × 0x80–0x9F reserved introducer matrix for all three name forms.
 - [ ] Keep regression in lexer/lexer_test.go; no new test file or production change.
 - [ ] Full hosted CI validation pending.
+
+
+### Increment 1478 implementation update — IN PROGRESS
+- [x] Added exhaustive high-bit name / reserved binary-introducer adjacency coverage (9,216 cases).
+- [x] Covered executable, literal, and immediately-evaluated names; asserted token metadata, byte spans, and exact binary error offsets.
+- [x] Tests remain consolidated in lexer/lexer_test.go; no production changes or new test files.
+- [ ] Full hosted CI validation pending.
