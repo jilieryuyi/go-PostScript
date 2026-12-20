@@ -1486,11 +1486,11 @@
 - [x] CI #3741 (run `50662441218`) passed all 20 steps on source SHA `3058848f70efb0956174c170c0dea017f0c8fed3`, including gofmt, tests, both 100% coverage gates, Race, all three Fuzz targets, and Vet.
 - Plan: `docs/plans/2026-12-21-postscript-literal-string-parse-source-integration-increment-1491.md`.
 
-## Increment 1492 — Literal-string escape ParseSource integration matrix — IN PROGRESS
+## Increment 1492 — Literal-string escape ParseSource integration matrix — COMPLETED
 - [x] Detailed plan archived before implementation.
 - [x] Added table-driven ParseSource coverage for common one-character escapes, escaped parentheses/backslash, one/two/three-digit octal escapes, and nested parentheses.
 - [x] Covered array, procedure, and dictionary contexts; asserted decoded values, raw Text/source slices, String/non-executable attributes, AST ordering, and exact source spans.
 - [x] Kept tests in existing `parser/parser_test.go`; no production code changes and no new test file.
 - [x] Reviewed diff and corrected the extra blank line before the new test.
-- [ ] Focused Parser tests and full hosted CI validation pending on final source SHA `8fdeafc78eb39f58924d8d820084029f2fd26cff`; run #3743 (`50662811158`) has been created but remains pending with no job allocated yet.
+- [x] CI #3743 (run `50662811158`) passed every workflow step on final source SHA `8fdeafc78eb39f58924d8d820084029f2fd26cff`: gofmt, all tests, both 100% coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
 - Plan: `docs/plans/2026-12-21-postscript-literal-string-escape-parse-source-matrix-increment-1492.md`.
