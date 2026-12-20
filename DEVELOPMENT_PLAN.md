@@ -6124,3 +6124,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Recheck CI #3394: run `50564722983` remains queued; job `156023010160` has no steps/logs. This is neither a pass nor a code failure.
 - [x] Preserve the queued run; only plan/status documentation is updated in this increment.
 - Status: plan archived; audit and implementation remain pending.
+
+
+## Increment 1265 — BOS object attributes and reserved-field PLRM conformance
+- [x] Archived the incremental plan before recording the audit: `docs/plans/2026-12-20-bos-object-attributes-plrm-conformance-increment-1265.md`.
+- [x] Compared the BOS record layout and type/length/value table with PLRM Third Edition §3.12.2.
+- [x] Verified first-record tag handling, zero subsidiary tag bytes, literal/executable attributes, per-type unused fields, real scale limits, name/system-name semantics, and empty composite offsets.
+- [x] Existing grouped Lexer tests cover all supported object types and both attribute values across token types 128–131, plus malformed unused fields and reserved type/length cases.
+- [x] No concrete PLRM mismatch established; no production change or additional test warranted.
+- [ ] gofmt, focused/full tests, 100% Lexer/Parser statement coverage, race, fuzz, and vet remain pending execution.
+- [ ] CI #3396 (run `50565121521`) remains queued; job `156024275217` has no steps/logs. No validation pass claimed.
