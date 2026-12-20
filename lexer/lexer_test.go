@@ -13552,9 +13552,9 @@ func TestLexBinaryTokenIntroducersRemainDataInStringsAndComments(t *testing.T) {
 				text string
 			}{
 				{name: "LF", text: "\n"},
-					{name: "CR", text: "\r"},
-					{name: "CRLF", text: "\r\n"},
-					{name: "FormFeed", text: "\f"},
+				{name: "CR", text: "\r"},
+				{name: "CRLF", text: "\r\n"},
+				{name: "FormFeed", text: "\f"},
 			} {
 				t.Run("comment/"+ending.name, func(t *testing.T) {
 					commentSource := append([]byte{'%', b}, []byte(ending.text+"tail")...)
