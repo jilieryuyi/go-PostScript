@@ -37,3 +37,12 @@ Add one test function beside TestParseSourcePLRMNumericGrammarPreservesValuesAnd
 - Compare Float64bits, not approximate float equality, so signed zero and subnormal rounding are checked exactly.
 - Use bounded representative long decimal strings from existing Lexer cases; avoid duplicating the entire lengthy halfway decimal matrix unnecessarily.
 - Do not label numeric conversion semantics as full PostScript conformance beyond the tested IEEE-754 implementation behavior.
+
+
+## Implementation update
+- [x] Added TestParseSourceDecimalRealIEEE754Boundaries adjacent to the existing public numeric integration tests.
+- [x] Added nine source-level cases: largest finite, smallest normal, positive/negative smallest subnormal, positive/negative signed underflow zero, below/exactly-at/above half-minimum-subnormal rounding.
+- [x] Asserted exact float64 bit patterns, Real atom classification, original source spelling, non-executable flag, CRLF-prefixed byte/line/column span, and source slice.
+- [x] Kept the test in parser/parser_test.go; no new test file and no production code changes.
+- Source commit: `9ef34fa03902c1a72b0d260d74d07480a9fd5403`.
+- [ ] Hosted CI validation pending.
