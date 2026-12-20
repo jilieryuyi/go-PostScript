@@ -1533,7 +1533,7 @@
 ## Increment 1496 — Radix integer ParseSource composite-context matrix — IN PROGRESS
 - [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-radix-parse-source-context-increment-1496.md`.
 - [x] Audited existing Lexer exhaustive radix digit coverage and standalone ParseSource radix-value coverage; identified missing full-matrix integration across composite contexts.
-- [ ] Add all bases 2–36, legal digit spellings (lowercase and uppercase where applicable), and one multi-digit value per base through array, procedure, and dictionary value contexts.
-- [ ] Assert Integer atom semantics, int64 values, raw token spellings, AST order, and exact source spans.
-- [ ] Run full hosted CI and archive its terminal result.
+- [x] Added all bases 2–36, legal digit spellings (lowercase and uppercase where applicable), and one multi-digit value per base through array, procedure, and dictionary value contexts (1,150 spellings × three contexts).
+- [x] Asserted Integer atom semantics, int64 values, raw token spellings, AST order, and exact source spans.
+- [ ] Full hosted CI #3752 (run `50665078414`) pending on source SHA `a05af662f53ffbfa0281c7c94b4eea2b23236397`.
 - Plan: `docs/plans/2026-12-21-postscript-radix-parse-source-context-increment-1496.md`.
