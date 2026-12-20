@@ -22,7 +22,7 @@
 
 ## Acceptance criteria
 
-- [x] Shared BOS array references compare equal at runtime (regression implemented; CI pending).
+- [ ] Shared BOS array references compare equal at runtime (regression implemented; hosted CI pending).
 - [ ] Distinct BOS array records with equal contents compare unequal.
 - [ ] Test remains grouped in `vm/vm_test.go`; no new test file.
 - [ ] `gofmt`, `go test ./...`, 100% Lexer/Parser statement coverage gates, Race, all three Fuzz targets, and Vet pass in hosted CI.
