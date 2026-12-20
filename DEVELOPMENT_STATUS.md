@@ -188,3 +188,10 @@
 - [x] Parser validates explicit header width and envelope capacity; zero remains a compatibility path for legacy manually constructed metadata.
 - [x] Tests added to existing `lexer/lexer_test.go` and `parser/parser_test.go`.
 - [ ] CI #3560 run `50600426410` for source SHA `047b7c98a2c7c34c0874964eb58976bacaeebfa4` is pending; tests have not been confirmed.
+
+
+## Increment 1390 — Preserve BOS header width metadata
+- [x] Lexer-produced `BinaryObjectSequenceData` records `HeaderSize` (4 or 8).
+- [x] Parser validates explicit header width, envelope capacity, normal count <=255, and extended count <=65535; zero retains legacy compatibility.
+- [x] Added regression coverage in existing `lexer/lexer_test.go` and `parser/parser_test.go`.
+- [ ] CI #3561 run `50600691507` for source SHA `5fb428f0372db5bc216d62552df40459a3207a5a` is queued; tests not yet confirmed.
