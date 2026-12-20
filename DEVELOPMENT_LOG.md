@@ -2398,3 +2398,11 @@
 - The current main HEAD is a documentation-only follow-up after the tested source commit. Parser tests remain consolidated in parser/parser_test.go; no test file was added.
 - Further API expansion is gated on actionable CI output. Next validate full tests, 100% Lexer/Parser coverage, race, fuzz, and vet; fix any confirmed regressions.
 - Plan archive: docs/plans/2026-12-20-parser-ci-stabilization-increment-1345.md.
+
+
+### 2026-12-20 — Increment 1346: historical CI regression triage
+- Inspected the failed historical run #3491. It reported vm/vm.go formatting drift, multiple Parser test failures (BOS cycles/aliases, resolver behavior, token cursor/preflight, binary line-ending positions), race-test failures, and a go vet error referencing ExecutionStack.At in that older revision.
+- Confirmed #3511 still targets the newer Parser custom-depth source revision and remains queued without logs. Historical failures are not assumed to reproduce on current main.
+- Preserved the queued run by avoiding a competing source commit under cancel-in-progress concurrency. Parser and VM tests remain grouped in their module test files.
+- Next: inspect #3511 after runner allocation, then make a single gofmt cleanup/validation commit and address only failures reproduced on current source.
+- Plan archive: docs/plans/2026-12-20-historical-ci-regression-triage-increment-1346.md.
