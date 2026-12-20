@@ -23709,7 +23709,7 @@ func TestParseNestedDictionariesPreserveMultipleBOSOperands(t *testing.T) {
 		},
 	}
 	secondBOS := &lexer.BinaryObjectSequenceData{
-		TopLevelCount: 1,
+		TopLevelCount: 2,
 		Objects: []lexer.BinaryObject{
 			{Type: 3, Length: 8, Executable: true, Value: "execName"},
 			{Type: 5, Length: 3, Executable: true, Value: "abc"},
@@ -23757,8 +23757,8 @@ func TestParseNestedDictionariesPreserveMultipleBOSOperands(t *testing.T) {
 		t.Fatalf("Program = %#v, want one root dictionary", program)
 	}
 	outer := program.Nodes[0]
-	if outer.Kind != DictionaryNode || len(outer.Children) != 5 {
-		t.Fatalf("outer dictionary = %#v, want five ordered operands", outer)
+	if outer.Kind != DictionaryNode || len(outer.Children) != 6 {
+		t.Fatalf("outer dictionary = %#v, want six ordered operands", outer)
 	}
 	if !reflect.DeepEqual(outer.Children[0].Token, firstKey) {
 		t.Errorf("first key token = %#v, want %#v", outer.Children[0].Token, firstKey)
@@ -23778,7 +23778,7 @@ func TestParseNestedDictionariesPreserveMultipleBOSOperands(t *testing.T) {
 		t.Errorf("first BOS referenced children = %#v, want [11 true]", referenced.Children)
 	}
 
-	nested := outer.Children[2]
+	nested := outer.Children[3]
 	if nested.Kind != DictionaryNode || len(nested.Children) != 2 {
 		t.Fatalf("nested dictionary = %#v, want two operands", nested)
 	}
@@ -23803,7 +23803,7 @@ func TestParseNestedDictionariesPreserveMultipleBOSOperands(t *testing.T) {
 		t.Errorf("operand after nested BOS = %#v, want %#v", array.Children[1].Token, tailToken)
 	}
 	if !reflect.DeepEqual(outer.Children[3].Token, lastKey) || !reflect.DeepEqual(outer.Children[4].Token, lastValue) {
-		t.Errorf("outer trailing operands = (%#v, %#v), want (%#v, %#v)", outer.Children[3].Token, outer.Children[4].Token, lastKey, lastValue)
+		t.Errorf("outer trailing operands = (%#v, %#v), want (%#v, %#v)", outer.Children[4].Token, outer.Children[5].Token, lastKey, lastValue)
 	}
 	if outer.Token.Start != tokens[0].Start || outer.Token.End != tokens[0].End {
 		t.Errorf("outer dictionary source span = %+v..%+v, want %+v..%+v", outer.Token.Start, outer.Token.End, tokens[0].Start, tokens[0].End)
@@ -32617,11 +32617,12 @@ func TestParseBinaryObjectSequenceSharedSubgraphDepthUsesEveryPath(t *testing.T)
 		if err != nil {
 			t.Fatalf("Parse() error = %v, want success at exact depth boundary", err)
 		}
-		if program == nil || len(program.Nodes) != 2 {
-			t.Fatalf("Parse() program = %#v, want two top-level roots", program)
+		if program == nil || len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode ||
+			len(program.Nodes[0].Children) != 2 {
+			t.Fatalf("Parse() program = %#v, want one BOS wrapper with two declared roots", program)
 		}
-		if len(program.Nodes[0].Children) != 1 || len(program.Nodes[1].Children) != 1 {
-			t.Fatalf("top-level roots = %#v, want one child per root", program.Nodes)
+		if len(program.Nodes[0].Children[0].Children) != 1 || len(program.Nodes[0].Children[1].Children) != 1 {
+			t.Fatalf("declared roots = %#v, want one child per referenced array root", program.Nodes[0].Children)
 		}
 		if p.pos != 2 || p.depth != 0 {
 			t.Errorf("parser state = pos %d depth %d, want 2/0", p.pos, p.depth)
