@@ -893,3 +893,11 @@
 - [x] CI #3655 found a gofmt formatting issue in the new mixed-string integration test; test execution was skipped.
 - [x] Corrected anonymous struct spacing in source commit `010c1969ba0294bdfc90611eef43a9a6e868b5e3`.
 - [ ] Replacement hosted CI validation pending.
+
+## Increment 1455 — Mixed encoded strings in nested public-source integration
+- [x] Archived detailed plan before implementation: `docs/plans/2026-12-20-mixed-encoded-string-nested-public-source-integration-increment-1455.md`.
+- [x] Added combined hex/ASCII85/literal-string integration coverage across nested array, procedure, and dictionary structures; asserted decoded values, token kinds, source slices and byte/line/column spans.
+- [x] Added malformed hexadecimal error propagation/no-partial-AST coverage and valid/invalid public API parity Fuzz seeds.
+- [x] Tests remain consolidated in `parser/parser_test.go`; no production changes or new test files.
+- [x] CI #3657 (`50640673721`) passed gofmt, full tests, Lexer/Parser 100.0% statement coverage and gates, Race, all three Fuzz targets, Vet, diagnostics upload and job completion on source SHA `da1ab1e74fbbbeed750b73b659ae02637fc1dfa1`.
+- [x] Closed Increment 1455. This is focused integration evidence, not a claim of complete PLRM conformance.
