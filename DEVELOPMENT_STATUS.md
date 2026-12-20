@@ -1977,3 +1977,18 @@
 
 - [x] Added explicit decoded array-reference metadata assertion in `5f77e2bf33fbb29fb760f5600485eb22f1bd40d5`.
 - [ ] Final replacement CI pending on source SHA `5f77e2bf33fbb29fb760f5600485eb22f1bd40d5`.
+
+
+## Increment 1510 — BOS defined-type executable-attribute semantics — COMPLETED
+- [x] Added public ParseSource matrix for all nine defined object types (0–6, 9, 10), with executable bit off/on.
+- [x] Covered four BOS encodings and four source contexts.
+- [x] Asserted AST/token kinds, values, effective executable state, and nested array reference semantics.
+- [x] Tests remain in `parser/parser_test.go`; no new test file or production change.
+- [x] CI #3792 (run `50673676534`) passed all steps on source SHA `5f77e2bf33fbb29fb760f5600485eb22f1bd40d5`: gofmt, full tests, both 100% coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
+
+## Increment 1511 — BOS tag metadata through public ParseSource — PLANNED
+- [x] Confirmed existing tag-preservation tests exercise Lexer + Parser directly, not the public ParseSource API.
+- [ ] Add tag-preservation and malformed subsidiary-tag ParseSource tests across encodings and contexts.
+- [ ] Keep tests in `parser/parser_test.go`; no new file.
+- [ ] Complete hosted CI on final source SHA.
+- Plan: `docs/plans/2026-12-21-postscript-bos-tag-parse-source-increment-1511.md`.
