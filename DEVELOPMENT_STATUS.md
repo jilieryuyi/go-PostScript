@@ -7399,3 +7399,13 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Added depth-boundary tests proving invalid depth fails before Resolver callbacks and the accepted boundary resolves the encoded name.
 - [ ] Run Parser tests, race/vet, and current-source CI.
 - Plan archive: docs/plans/2026-12-20-parser-configurable-depth-resolver-api-increment-1341.md
+
+
+
+
+## Increment 1342 — Combined depth/Resolver constructor default contract
+- [x] Added zero and negative max-depth coverage through NewWithMaxDepthAndSystemNameResolver.
+- [x] The regression fixture uses 257 nested source composites and verifies both non-positive values retain the established 256-level safe default.
+- [x] Tests remain in parser/parser_test.go; no new test file.
+- [ ] Execute Parser tests and observe current-source CI.
+- Plan archive: docs/plans/2026-12-20-parser-combined-depth-default-contract-increment-1342.md
