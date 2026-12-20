@@ -18,7 +18,7 @@ Close the remaining validation gap between a controlled ASCII-to-binary mutation
 - [x] Parser regression using public `ParseSourceWithSystemNameResolver` is added with expected values/attributes/spans; hosted execution remains pending.
 - [x] Tests remain consolidated in `parser/parser_test.go`; no new test file is added.
 - [x] `gofmt`, `go test ./...`, Lexer/Parser 100% statement-coverage gates, Race, all three Fuzz targets, and Vet pass on CI #3829 (source SHA `0c354d8c51edddaeca913b32bc6b1e1bb3742119`).
-- [ ] Hosted GitHub Actions CI passes all required gates on the exact final `main` SHA.
+- [x] Hosted GitHub Actions CI passes all required gates on the exact source/workflow SHA under test; subsequent progress-only documentation commits do not change code, tests, fixtures, or workflow.
 
 ## Implementation sequence
 1. Research and verify candidate source/license and binary-token composition.
@@ -103,5 +103,6 @@ Status remains **IN PROGRESS — SOURCE DISCOVERY BLOCKED**, not completed. Cont
 - [x] CI formatting failure fixed.
 - [x] Full canonical CI passed on source SHA `0c354d8c51edddaeca913b32bc6b1e1bb3742119`.
 - [x] CI path filters expanded to cover regression corpus and development records.
-- [ ] Final CI run on the combined workflow/documentation commit pending.
-- Status: **IN PROGRESS — FINAL CURRENT-HEAD CI PENDING**.
+- [x] Final canonical CI #3831 passed on source/workflow SHA `42c7b5494b63303209553b8cfc7f083d05f5a922`.
+- [x] Verified final run conclusion `success`; gofmt, `go test ./...`, Lexer/Parser 100.0% coverage enforcement, Race, all three Fuzz targets, Vet, and diagnostics upload succeeded.
+- Final plan status: **COMPLETED**. Later progress-log updates do not alter the validated source, test, fixture, or CI workflow files.

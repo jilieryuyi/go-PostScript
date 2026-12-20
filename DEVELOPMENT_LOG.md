@@ -2328,3 +2328,12 @@
 - Canonical CI #3829 passed on that exact source SHA: gofmt, `go test ./...`, both 100.0% coverage gates, Race, all three Fuzz targets, Vet, and diagnostics upload succeeded.
 - Expanded canonical push/PR path filters to run CI when PostScript fixtures, corpus provenance, development plans/status/logs, or README change. This closes the previous gap where docs-only and fixture-only updates could skip CI.
 - Increment 1529 remains open until the CI run on this combined documentation/workflow commit completes successfully.
+
+
+## 2026-12-21 — Increment 1529 completed
+- Added the 52-byte native mixed ASCII/binary-token sample reconstructed from Thomas W.'s complete published hexdump, with attribution and a fixture-specific CC BY-SA 3.0 notice.
+- Added parser AST/name-resolution/source-span regression in the existing `parser/parser_test.go`; no new test file.
+- CI #3828 found and exposed a gofmt blank-line issue; corrected in `0c354d8c51edddaeca913b32bc6b1e1bb3742119`.
+- CI #3829 passed all gates on that source SHA. Then expanded CI path filters to include corpus fixtures and development records.
+- Final CI #3831 passed on source/workflow SHA `42c7b5494b63303209553b8cfc7f083d05f5a922`: gofmt, `go test ./...`, 100.0% Lexer/Parser coverage gates, Race, all three Fuzz targets, Vet, and diagnostic upload succeeded.
+- Increment 1529 is complete. The original MediaFire binary could not be retrieved in this environment; the fixture is byte-for-byte reconstructed from the published complete hexdump, and this limitation remains documented.
