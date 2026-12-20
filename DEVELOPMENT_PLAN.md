@@ -1973,3 +1973,11 @@
 - [x] Fixed test formatting and byte/string comparison defects found by CI.
 - [x] CI #3810 passed all quality gates on source SHA 4ab7a35cd6fa3a0c4851bf0a8d777ad33b1c9255.
 - Plan: docs/plans/2026-12-21-postscript-homogeneous-array-opaque-position-increment-1518.md.
+
+
+### Increment 1518 — Homogeneous-array opaque payload source positions — COMPLETED
+- [x] Added ParseSource cases for CRLF inside type-149 payload, bare CR, bare LF, and CR at payload end paired with ASCII LF.
+- [x] Asserted raw bytes, token end and following-token start/end positions, and single-line CRLF accounting.
+- [x] Tests remain in parser/parser_test.go; no new test file and no production changes.
+- [x] CI #3810 passed all gates on source SHA 4ab7a35cd6fa3a0c4851bf0a8d777ad33b1c9255: gofmt, full tests, Lexer/Parser 100% coverage, Race, three Fuzz targets, Vet, diagnostics upload, cleanup.
+- Plan: docs/plans/2026-12-21-postscript-homogeneous-array-opaque-position-increment-1518.md.
