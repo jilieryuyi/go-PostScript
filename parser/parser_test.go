@@ -2814,7 +2814,7 @@ func TestParseBinaryArraySharedReferenceExpandsIndependently(t *testing.T) {
 
 func TestParseBinaryObjectSequencePreservesNameExecutionAttributes(t *testing.T) {
 	seq := &lexer.BinaryObjectSequenceData{
-		TopLevelCount: 8,
+		TopLevelCount: 6,
 		Objects: []lexer.BinaryObject{
 			{Type: 3, Executable: false, Length: 0xffff, Value: lexer.EncodedSystemName{Index: 1, Literal: true}},
 			{Type: 3, Executable: true, Length: 0xffff, Value: lexer.EncodedSystemName{Index: 2}},
