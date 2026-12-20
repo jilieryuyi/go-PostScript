@@ -22,12 +22,16 @@ type OperatorFunc func(*ExecutionContext) error
 // OperatorRegistry maps executable operator names to implementations.
 // Its methods are safe for concurrent registration, lookup, enumeration, and execution.
 type OperatorRegistry struct {
-	mu        sync.RWMutex
-	operators map[string]OperatorFunc
+	mu             sync.RWMutex
+	operators      map[string]OperatorFunc
+	scopeOperators map[string]struct{}
 }
 
 func NewOperatorRegistry() *OperatorRegistry {
-	return &OperatorRegistry{operators: make(map[string]OperatorFunc)}
+	return &OperatorRegistry{
+		operators:      make(map[string]OperatorFunc),
+		scopeOperators: make(map[string]struct{}),
+	}
 }
 
 func (r *OperatorRegistry) Register(name string, operator OperatorFunc) error {
@@ -50,6 +54,31 @@ func (r *OperatorRegistry) Register(name string, operator OperatorFunc) error {
 	}
 	r.operators[name] = operator
 	return nil
+}
+
+// registerScopeOperator registers a core operator whose implementation is
+// permitted to make the corresponding one-step dictionary-stack transition.
+func (r *OperatorRegistry) registerScopeOperator(name string, operator OperatorFunc) error {
+	if err := r.Register(name, operator); err != nil {
+		return err
+	}
+	r.mu.Lock()
+	if r.scopeOperators == nil {
+		r.scopeOperators = make(map[string]struct{})
+	}
+	r.scopeOperators[name] = struct{}{}
+	r.mu.Unlock()
+	return nil
+}
+
+func (r *OperatorRegistry) isScopeOperator(name string) bool {
+	if r == nil {
+		return false
+	}
+	r.mu.RLock()
+	_, ok := r.scopeOperators[name]
+	r.mu.RUnlock()
+	return ok
 }
 
 func (r *OperatorRegistry) Has(name string) bool {
@@ -164,10 +193,10 @@ func NewStandardOperatorRegistryWithError() (*OperatorRegistry, error) {
 	if err := registry.Register("def", operatorDef); err != nil {
 		return nil, fmt.Errorf("vm: register standard operator: %w", err)
 	}
-	if err := registry.Register("begin", operatorBegin); err != nil {
+	if err := registry.registerScopeOperator("begin", operatorBegin); err != nil {
 		return nil, fmt.Errorf("vm: register standard operator: %w", err)
 	}
-	if err := registry.Register("end", operatorEnd); err != nil {
+	if err := registry.registerScopeOperator("end", operatorEnd); err != nil {
 		return nil, fmt.Errorf("vm: register standard operator: %w", err)
 	}
 	if err := registry.Register("currentdict", operatorCurrentDict); err != nil {

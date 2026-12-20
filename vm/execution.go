@@ -467,42 +467,40 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 			context.ExecutionStack != executionStack
 		dictionaryMetadataChanged := context.SystemDictionary != systemDictionary || context.UserDictionary != userDictionary
 		dictionaryEntriesChanged := false
-		// begin/end are the only operators allowed to change dictionary-stack
-		// membership, and each may change it by exactly one valid scope step.
-		// Checking only the operator name would let an extension registered in
-		// a custom registry bypass this guard by using the same name.
-		switch name {
-		case "begin":
-			if len(dictionaryStack.values) == len(dictionaryEntriesBefore)+1 {
-				for index, dictionary := range dictionaryEntriesBefore {
-					if dictionaryStack.values[index] != dictionary {
-						dictionaryEntriesChanged = true
-						break
+		if operatorRegistry.isScopeOperator(name) {
+			// Only the actual core begin/end registrations are allowed to change
+			// dictionary-stack membership, and only by one valid scope step.
+			switch name {
+			case "begin":
+				if len(dictionaryStack.values) == len(dictionaryEntriesBefore)+1 {
+					for index, dictionary := range dictionaryEntriesBefore {
+						if dictionaryStack.values[index] != dictionary {
+							dictionaryEntriesChanged = true
+							break
+						}
 					}
+				} else if len(dictionaryStack.values) != len(dictionaryEntriesBefore) {
+					dictionaryEntriesChanged = true
 				}
-			} else if len(dictionaryStack.values) != len(dictionaryEntriesBefore) {
-				dictionaryEntriesChanged = true
-			}
-		case "end":
-			if len(dictionaryEntriesBefore) == len(dictionaryStack.values)+1 {
-				for index, dictionary := range dictionaryStack.values {
-					if dictionaryEntriesBefore[index] != dictionary {
-						dictionaryEntriesChanged = true
-						break
+			case "end":
+				if len(dictionaryEntriesBefore) == len(dictionaryStack.values)+1 {
+					for index, dictionary := range dictionaryStack.values {
+						if dictionaryEntriesBefore[index] != dictionary {
+							dictionaryEntriesChanged = true
+							break
+						}
 					}
+				} else if len(dictionaryStack.values) != len(dictionaryEntriesBefore) {
+					dictionaryEntriesChanged = true
 				}
-			} else if len(dictionaryStack.values) != len(dictionaryEntriesBefore) {
-				dictionaryEntriesChanged = true
 			}
-		default:
-			if len(dictionaryStack.values) != len(dictionaryEntriesBefore) {
-				dictionaryEntriesChanged = true
-			} else {
-				for index, dictionary := range dictionaryEntriesBefore {
-					if dictionaryStack.values[index] != dictionary {
-						dictionaryEntriesChanged = true
-						break
-					}
+		} else if len(dictionaryStack.values) != len(dictionaryEntriesBefore) {
+			dictionaryEntriesChanged = true
+		} else {
+			for index, dictionary := range dictionaryEntriesBefore {
+				if dictionaryStack.values[index] != dictionary {
+					dictionaryEntriesChanged = true
+					break
 				}
 			}
 		}

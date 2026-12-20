@@ -7239,3 +7239,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Added grouped regression coverage to existing `vm/vm_test.go`; no new test file.
 - [ ] Verify focused VM tests, full suite, race, fuzz, vet, formatting, and Lexer/Parser coverage when a runner executes.
 - CI #3485 remains queued; no test pass is claimed.
+
+
+## Increment 1329 — Trusted scope-operator registration
+- [x] Mark only the core `begin`/`end` registrations as trusted scope operators in `OperatorRegistry`.
+- [x] Reject all custom-registry callbacks using reserved names even when their stack change looks like one valid push/pop.
+- [x] Added two regression cases to existing `vm/vm_test.go`; no new test file.
+- [ ] Run focused and full VM tests, then Race/Fuzz/Vet and parser/lexer coverage when CI starts.
+- CI #3486 targets the preceding commit and was queued at last check; latest commit validation remains pending.
