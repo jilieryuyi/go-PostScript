@@ -10,10 +10,10 @@ Verify that malformed Type 2 fixed-point scale metadata is rejected consistently
 
 ## Planned work
 - [x] Archive this plan before source changes.
-- [ ] Add malformed scale boundary values 32, 255, 256, and 65535 to one consolidated ParseSource test.
-- [ ] Exercise BOS token types 128–131 and top-level, ASCII array, procedure, and dictionary-value contexts.
-- [ ] Assert deterministic rejection, useful scale-specific error text, and error location at the BOS introducer.
-- [ ] Keep the test in parser/parser_test.go; no production changes unless a reproducible decoder defect is found.
+- [x] Added malformed scale boundary values 32, 255, 256, and 65535 to one consolidated ParseSource test.
+- [x] Exercise BOS token types 128–131 and top-level, ASCII array, procedure, and dictionary-value contexts.
+- [x] Assert deterministic rejection, useful scale-specific error text, and error location at the BOS introducer.
+- [x] Keep the test in parser/parser_test.go; no production changes unless a reproducible decoder defect is found.
 - [ ] Run focused tests and full hosted CI, including formatting, full tests, 100% Lexer/Parser coverage, Race, all Fuzz targets, and Vet.
 
 ## Acceptance criteria
@@ -27,3 +27,9 @@ Every invalid scale is rejected through ParseSource for all four BOS variants an
 ## Baseline
 - Increment 1502 source SHA: 73ef1075b8173209a180b68a44d5ffe8b166a1b5.
 - CI #3766 (run 50668374662) passed all steps, including gofmt, full tests, 100% Lexer/Parser coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
+
+
+## Implementation update — CI pending
+- [x] Added one consolidated ParseSource integration test in `parser/parser_test.go`; no new test file or production change.
+- [x] Source commit: `679bd27d9f73f392775ea482e6ec8b0353af1b86`.
+- [ ] Focused and hosted CI validation pending; increment remains IN PROGRESS until all gates pass.
