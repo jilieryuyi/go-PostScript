@@ -28,3 +28,9 @@ Exercise the non-finite Type 2 BOS real rejection path inside nested PostScript 
 - Error type and message remain stable: `*SyntaxError` and `binary real object has non-finite payload`.
 - Error position exactly matches the embedded BOS token start after the ASCII prefix.
 - All hosted CI gates pass on the final source commit.
+
+
+- [x] Added `TestParseSourceNestedBOSIEEE754NonFiniteRealsRejectAtEmbeddedSource` in `parser/parser_test.go`.
+- [x] Covered four BOS variants × positive infinity, negative infinity, and quiet NaN.
+- [x] Asserted embedded BOS token offset/line/column and matching `*SyntaxError` diagnostic through `ParseSource(source)`.
+- Source test commit: `792f451b9910f76da730b8482588c4c6ec128362`; hosted CI validation pending.
