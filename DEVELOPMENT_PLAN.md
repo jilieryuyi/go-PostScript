@@ -1247,3 +1247,8 @@
 - [x] Asserted exact raw bytes, token kinds, execution attributes, AST order, and byte-based source spans.
 - [x] Kept test in parser/parser_test.go; no production changes or new test files.
 - [ ] Run formatting, full tests, coverage, Race, all Fuzz targets, Vet, and hosted CI.
+
+
+### Increment 1474 CI correction
+- [x] Removed the extra blank line before the new test function reported by gofmt (commit `cbcee1f64f3e8303cbfe24b0886a3ac959cb6a04`).
+- [ ] Validate the corrected source through the full hosted CI workflow.
