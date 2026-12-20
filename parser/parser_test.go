@@ -35138,8 +35138,8 @@ func TestParserValidationHelperContracts(t *testing.T) {
 			{
 				name:         "EOF source span precedes malformed payload",
 				tokens:       []lexer.Token{{Kind: lexer.EOF, Start: lexer.Position{Offset: -1}, End: lexer.Position{Offset: -1}, Value: int64(1)}},
-				wantMessage:  "invalid token source span",
-				wantPosition: lexer.Position{Offset: -1},
+				wantMessage:  "invalid token source span: start offset -1, end offset -1",
+				wantPosition: lexer.Position{Offset: 0},
 			},
 			{
 				name:         "EOF coordinates precede malformed payload",
@@ -35156,8 +35156,8 @@ func TestParserValidationHelperContracts(t *testing.T) {
 			{
 				name:         "negative zero-width EOF source span",
 				tokens:       []lexer.Token{{Kind: lexer.EOF, Start: lexer.Position{Offset: -1}, End: lexer.Position{Offset: -1}}},
-				wantMessage:  "invalid token source span",
-				wantPosition: lexer.Position{Offset: -1},
+				wantMessage:  "invalid token source span: start offset -1, end offset -1",
+				wantPosition: lexer.Position{Offset: 0},
 			},
 			{
 				name:         "partial EOF source coordinates",
@@ -35173,7 +35173,7 @@ func TestParserValidationHelperContracts(t *testing.T) {
 			{
 				name:        "negative source span",
 				tokens:      []lexer.Token{{Kind: lexer.Integer, Value: int64(1), Start: lexer.Position{Offset: -1}, End: lexer.Position{Offset: 0}}, eofAt(lexer.Position{})},
-				wantMessage: "invalid token source span",
+				wantMessage: "invalid token source span: start offset -1, end offset 0",
 			},
 			{
 				name:         "partial start coordinates",
@@ -37470,8 +37470,8 @@ func TestParseSourceMetadataErrorsPrecedeAtomPayloadErrors(t *testing.T) {
 			name:         "negative source span precedes malformed integer payload",
 			start:        lexer.Position{Offset: -1},
 			end:          lexer.Position{Offset: 0},
-			wantMessage:  "invalid token source span",
-			wantPosition: lexer.Position{Offset: -1},
+			wantMessage:  "invalid token source span: start offset -1, end offset 0",
+			wantPosition: lexer.Position{Offset: 0},
 		},
 		{
 			name:         "partial start coordinates precede malformed integer payload",
