@@ -348,6 +348,7 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 	previousExecutionStack := context.ExecutionStack
 	systemDictionary := context.SystemDictionary
 	userDictionary := context.UserDictionary
+	userDictionaryIdentity := context.userDictionaryIdentity
 	executionBudget := context.budget
 	randomStateAtEntry := context.randomState
 	stepsAtEntry := context.steps
@@ -394,6 +395,10 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		}
 		if context.UserDictionary != userDictionary {
 			context.UserDictionary = userDictionary
+			integrityChanged = true
+		}
+		if context.userDictionaryIdentity != userDictionaryIdentity {
+			context.userDictionaryIdentity = userDictionaryIdentity
 			integrityChanged = true
 		}
 		identityChanged := context.identity != identity
@@ -465,7 +470,8 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 			i.ExecutionStack != executionStack || i.executionGuard != guard || i.contextIdentity != identity
 		contextStackChanged := context.OperandStack != operandStack || context.DictionaryStack != dictionaryStack ||
 			context.ExecutionStack != executionStack
-		dictionaryMetadataChanged := context.SystemDictionary != systemDictionary || context.UserDictionary != userDictionary
+		dictionaryMetadataChanged := context.SystemDictionary != systemDictionary ||
+			context.UserDictionary != userDictionary || context.userDictionaryIdentity != userDictionaryIdentity
 		dictionaryEntriesChanged := false
 		if operatorRegistry.isScopeOperator(name) {
 			// Only the actual core begin/end registrations are allowed to change
