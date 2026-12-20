@@ -1438,3 +1438,8 @@
 - Covers every reserved binary introducer 0x80–0x9F after executable, literal, and immediately-evaluated names (96 cases total).
 - Verifies the first Next returns the exact name token and span; the next Next reports a LexError at the introducer offset for intentionally truncated binary data.
 - No production code changes and no new test file. Full CI validation pending.
+
+
+### Increment 1477 CI correction
+- CI #3713 reported gofmt failure for lexer/lexer_test.go. Inspection showed one extra blank line before the new test comment.
+- Removed only that extra blank line in commit `6c268480a6314a8df00ac4da2ec834a75add982d`; no implementation/assertion changes. Awaiting full CI on corrected source.
