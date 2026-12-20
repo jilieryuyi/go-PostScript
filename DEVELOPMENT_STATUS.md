@@ -6771,3 +6771,12 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Grouped regressions in `lexer/lexer_test.go`.
 - [ ] CI validation pending; no local test execution available.
 - Latest implementation commits: `6588a90`, `6772d7b`, `66cb6d8`, `ee77de7`, `472616a`.
+
+
+## Increment 1288 — Parser Illegal-token test fixtures
+- [x] Repaired two false-negative fixtures from the historical CI log: mixed-newline diagnostics and partial-program rollback.
+- [x] Parser tests now insert a synthetic `lexer.Illegal` token at the exact lexer-derived position after a valid source prefix.
+- [x] Removed incorrect assumptions that `@` or byte `0x01` is emitted by the lexer as an Illegal token.
+- [x] No production code changed; no new test file added.
+- [ ] CI validation pending. The immediately preceding run was cancelled by a subsequent test commit; no tests are marked passed.
+- Test commits: `4700ddf`, `1b7b560`.

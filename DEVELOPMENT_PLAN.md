@@ -6339,3 +6339,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] No new test file added.
 - [ ] CI validation pending; latest source run(s) are queued/running and no passing test result is claimed.
 - Source commits: `6588a90`, `6772d7b`, `66cb6d8`, `ee77de7`, `472616a`.
+
+
+## Increment 1288 — Parser illegal-token fixture correction
+- [x] Archived the increment plan before test edits.
+- [x] Added `tokensWithIllegalMarker` in the existing `parser/parser_test.go`; it lexes the valid prefix and inserts an explicit `lexer.Illegal` token at the marker's exact source position.
+- [x] Corrected mixed-newline diagnostic tests: they now inspect `lexer.Illegal` rather than `lexer.ArrayEnd`; the marker is not misrepresented as a lexer-generated illegal token.
+- [x] Corrected partial-program rollback fixtures: PostScript `@` is a valid name byte, so the test now constructs the parser's explicit Illegal token rather than assuming the lexer emits one.
+- [x] Kept tests in `parser/parser_test.go`; no new test file and no production behavior changed.
+- [ ] Validate with CI; no local Go test execution or pass is claimed.
+- Test commits: `4700ddf`, `1b7b560`.
