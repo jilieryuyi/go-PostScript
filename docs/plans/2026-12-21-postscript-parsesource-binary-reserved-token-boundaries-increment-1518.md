@@ -45,3 +45,12 @@ PLANNED — no implementation changes yet.
 - [x] CI #3807 / run 50677513664 started on the increment source commit 79f854f1f4950ac6b67f216ff6a18a4facc375a4; its full test step was cancelled after a newer main commit arrived, so it is not an acceptance result.
 - [x] Newer main commit 1de01fa8d1f3aaae5f26d245fa693d38a1198cb4 includes Increment 1518 and an additional homogeneous-array opaque-CRLF source-position test; its CI #3808 / run 50677537048 is queued.
 - [ ] Require CI #3808 to pass all gates on its exact source SHA before completing Increment 1518.
+
+
+### CI #3808 failure diagnosis and remediation
+- [x] Retrieved full hosted job logs for run 50677537048 on source SHA 1de01fa8d1f3aaae5f26d245fa693d38a1198cb4.
+- [x] Identified gofmt-only alignment drift in the newly added opaque-payload test struct.
+- [x] Identified a compile error in the same test: comparing []byte source slice directly with string token text.
+- [x] Corrected gofmt alignment and compared string(got) with array.Token.Text in commit 889cea9db7f06beaa57e4477b0d9673f5c52b159.
+- [ ] Replacement CI on corrected main source SHA must pass all gates before Increment 1518 is accepted.
+- Status: FIX APPLIED — REPLACEMENT CI PENDING.
