@@ -2384,3 +2384,9 @@
 - Added shared alias mutation test: mutation through one BOS reference must be visible through the other; distinct equal-content target records must remain isolated.
 - All tests are grouped in existing `vm/vm_test.go`; no new test file and no production code changes.
 - Test commit: `dcdbe5d11f9e8348e765f101023adebd6c6f4b22`. Hosted CI pending.
+
+## 2026-12-21 — Increment 1532 CI failure and repair
+- CI #3869 showed the self-referential array case failed in `object.Convert`: the parser's cycle-closing leaf preserves the original array reference but intentionally has zero expanded children; conversion rejected it before checking the identity cache.
+- Fixed by returning the cached runtime array for an existing reference before checking the node's expanded child count. New materializations still require exact child-count agreement.
+- Corrected test helper signatures so failures are reported on the corresponding subtest.
+- Fix commits: `9e080a10f3ef50e50a75fa518b9d4031ea6e7592`, `96aafb9585a3e1f67d37c1c94f84a5a6fd0910ee`. Hosted CI revalidation pending.
