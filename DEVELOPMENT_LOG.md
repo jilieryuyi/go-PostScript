@@ -2006,3 +2006,9 @@
 
 
 - Increment 1518 CI 跟进：#3807 的全量测试步骤在更新的 main 提交到达后被取消，不能作为验收结果。更新提交 `1de01fa8d1f3aaae5f26d245fa693d38a1198cb4` 包含本增量测试以及额外的 homogeneous-array opaque CRLF 源位置测试；CI #3808 排队中。以 #3808 对精确 SHA 的完整通过结果作为验收依据。
+
+
+## 2026-12-21 — CI #3808 问题定位与修复
+- 获取完整 job log 后确认两项测试代码问题：opaque payload 测试结构体字段未按 gofmt 对齐；另有 `[]byte` 源码切片与 `string` Token.Text 直接比较导致编译失败。
+- 已在 `parser/parser_test.go` 修正字段对齐，并使用 `string(got)` 比较 Token.Text，提交 `889cea9db7f06beaa57e4477b0d9673f5c52b159`。
+- 未修改生产代码、未新增测试文件。CI #3808 不计为通过；等待修复后新 CI 完整验证。
