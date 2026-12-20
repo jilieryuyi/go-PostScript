@@ -2222,3 +2222,9 @@
 - [x] No production code changes; tests consolidated in parser/parser_test.go.
 - [ ] Await full hosted CI on source SHA 79f854f1f4950ac6b67f216ff6a18a4facc375a4.
 - Plan: docs/plans/2026-12-21-postscript-parsesource-binary-reserved-token-boundaries-increment-1518.md.
+
+
+### Increment 1518 CI reconciliation
+- CI #3807's full test step was cancelled after a newer main commit; do not count it as validation.
+- Newer main source SHA 1de01fa8d1f3aaae5f26d245fa693d38a1198cb4 contains Increment 1518 plus an additional Parser source-position test; CI #3808 is queued.
+- Increment 1518 remains acceptance-pending until #3808 passes all gates on that exact SHA.
