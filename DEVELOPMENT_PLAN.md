@@ -6184,3 +6184,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Re-run and inspect CI tests, Race, Lexer/Parser 100% coverage, fuzz, and vet.
 - [ ] CI #3415 (run `50569844522`) pending; validate complete suite before closing increment.
 - Status: test correction committed; CI validation pending.
+
+
+## Increment 1271 — BOS character-data/object-record boundaries
+- [x] Archive `docs/plans/2026-12-20-bos-character-data-record-boundary-increment-1271.md` before implementation.
+- [ ] Correct record scanning so valid unaligned character-data starts do not create a fictitious partial record.
+- [ ] Preserve strict out-of-range and overlap rejection; align array-reference diagnostics with established boundary semantics.
+- [ ] Keep regression tests in `lexer/lexer_test.go`; no new test files.
+- [ ] Run focused/full CI, Race, 100% Lexer/Parser coverage, Fuzz, and Vet.
+- Status: plan archived; implementation pending.
