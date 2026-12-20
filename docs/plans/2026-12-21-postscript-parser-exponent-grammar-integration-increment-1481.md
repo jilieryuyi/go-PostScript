@@ -35,3 +35,9 @@ Verify that the public Parser preserves the full decimal-exponent grammar matrix
 - Work directly on main.
 - Preserve Lexer semantics; this is an integration-only regression.
 - Do not claim 100% language conformance from statement coverage.
+
+
+### CI correction record
+- CI #3718 failed at gofmt before full tests; no test failure was reported because the test step was skipped.
+- Corrected formatting, restored the preceding test's doc comment association, and made the malformed-name executable attribute explicit.
+- Final validation must target the latest source SHA, not the earlier failed/cancelled runs.
