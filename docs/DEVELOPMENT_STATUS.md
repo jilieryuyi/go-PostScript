@@ -8819,3 +8819,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Restored `ReadOnly -> ExecuteOnly` as a valid restriction while keeping `ExecuteOnly -> ReadOnly` rejected.
 - [x] Restored ReadOnly in the Array executable snapshot test cases.
 - [ ] Fresh CI verification pending. Increment 1244's implementation was corrected here and must not be reported as validated.
+
+
+## Increment 1367 — W-rooted BOS cycle CI follow-up
+- [x] CI #3527 diagnostics isolated the remaining Parser normal/Race failure to the W-rooted retry assertion (four seeds).
+- [x] Reviewed the correction in `parser/parser_test.go`: X.Y -> active X; X.Z -> active W; scalar sibling preserved.
+- [x] Lexer and Parser coverage were each reported as 100.0% by #3527; format, fuzz, and vet passed, but full and Race suites failed.
+- [ ] CI #3528 for source commit `3f835d4` is queued; await its full test, coverage, Race, fuzz, and vet results.
+- Status: assertion correction committed; validation pending. No CI-green claim.
