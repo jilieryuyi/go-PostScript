@@ -44481,7 +44481,6 @@ func TestParseSourceNestedProcedureBOSOperandsAcrossCRLFCommentsPreservesSpans(t
 	}
 }
 
-
 func TestParseNestedCompositeAtomKindsPreserveExecutionAndSourceSpans(t *testing.T) {
 	source := "[12 1.5 true false null mark exec /lit //imm (text) <4142> { add } << /key [7] >>]"
 	program, err := ParseSource([]byte(source))
