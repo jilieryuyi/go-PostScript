@@ -7574,11 +7574,11 @@ func TestLexBinaryObjectSequenceExtendedHeaderTopLevelCountBoundaries(t *testing
 					if !ok {
 						t.Fatalf("token value = %T, want *BinaryObjectSequenceData", tokens[0].Value)
 					}
-					if seq.TokenType != encoding.tokenType || seq.TopLevelCount != count ||
+					if seq.TokenType != encoding.tokenType || seq.HeaderSize != headerSize || seq.TopLevelCount != count ||
 						len(seq.Objects) != count || seq.TotalSize != totalSize {
-						t.Fatalf("metadata: type=%d top=%d objects=%d total=%d, want %d/%d/%d/%d",
-							seq.TokenType, seq.TopLevelCount, len(seq.Objects), seq.TotalSize,
-							encoding.tokenType, count, count, totalSize)
+						t.Fatalf("metadata: type=%d header=%d top=%d objects=%d total=%d, want %d/%d/%d/%d/%d",
+							seq.TokenType, seq.HeaderSize, seq.TopLevelCount, len(seq.Objects), seq.TotalSize,
+							encoding.tokenType, headerSize, count, count, totalSize)
 					}
 					if seq.Objects[0].Value != int64(0) || seq.Objects[count-1].Value != int64(count-1) {
 						t.Fatalf("boundary object values = first %#v, last %#v; want 0 and %d",
