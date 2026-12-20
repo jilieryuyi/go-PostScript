@@ -1103,18 +1103,12 @@
 - Detailed plan: `docs/plans/2026-12-20-plrm-numeric-grammar-public-parse-source-integration-increment-1466.md`.
 
 
-## Increment 1467 — Numeric overflow diagnostics through public ParseSource
-- [ ] Expand the existing ParseSource numeric overflow test with exponent, radix, and decimal-float overflow cases.
-- [ ] Add a CRLF/comment-prefixed case after an already valid root; assert no partial Program is returned.
-- [ ] Assert exact *lexer.LexError type, diagnostic text, byte/line/column, and parity with lexer.New(...).All().
-- [ ] Keep all cases in the existing parser/parser_test.go test function; no new test file.
-- [ ] Run full local/hosted validation; repair any CI failures before closure.
-- Detailed plan archived: docs/plans/2026-12-20-plrm-numeric-overflow-public-parse-source-diagnostics-increment-1467.md.
 
-
-### Increment 1467 implementation update
-- [x] Extended the existing ParseSource numeric overflow diagnostic test for exponent, radix integer, and decimal float overflow.
-- [x] Added CRLF/comment-prefixed overflow after a valid root; asserts nil Program to rule out partial AST leakage.
-- [x] Compares the ParseSource *lexer.LexError message/position against Lexer.All() and checks exact byte/line/column.
-- [x] Tests remain in parser/parser_test.go; no new test file and no production changes.
-- [ ] Hosted CI validation pending for current main source.
+## Increment 1467 — COMPLETED
+- [x] Audited Lexer and Parser numeric overflow coverage; identified missing public API diagnostic parity and post-CRLF no-partial-AST integration.
+- [x] Added exponent, radix integer, and decimal float overflow cases to the existing parser/parser_test.go test.
+- [x] Added overflow after a valid root and CRLF comment; verified nil Program, original LexError, exact position, and parity with Lexer.All().
+- [x] Tests remain consolidated; no production code changes or new test files.
+- [x] CI #3691 (`50648393568`) passed all workflow steps, including formatting, full tests, 100% Lexer/Parser coverage gates, Race, all Fuzz targets, Vet, diagnostics upload, and cleanup.
+- Tested source commit: `879ab6d5f5fa955d7a2f1e5d77f1bc0208191d4f`.
+- Detailed plan: `docs/plans/2026-12-20-plrm-numeric-overflow-public-parse-source-diagnostics-increment-1467.md`.
