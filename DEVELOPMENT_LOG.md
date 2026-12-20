@@ -2376,3 +2376,10 @@
 - Added regression coverage proving zero and negative depth values passed to NewWithMaxDepthAndSystemNameResolver select the existing 256-level safe default. The 257-level source fixture verifies the effective limit.
 - Kept tests grouped in parser/parser_test.go. CI #3505 remained queued at the start of this increment; validation is pending.
 - Plan archive: docs/plans/2026-12-20-parser-combined-depth-default-contract-increment-1342.md.
+
+
+### 2026-12-20 — Increment 1343: source API for custom depth and Resolver
+- Added ParseSourceWithMaxDepthAndSystemNameResolver so callers can combine source tokenization, a custom nesting limit, and encoded system-name resolution. Existing ParseSourceWithSystemNameResolver delegates with depth 256.
+- Added end-to-end tests for nested arrays containing a BOS name, preflight callback suppression, successful resolution at the configured depth, and lexical failure before callbacks.
+- CI #3506 was queued; validation remains pending and no test pass is claimed.
+- Plan archive: docs/plans/2026-12-20-parser-source-custom-depth-resolver-increment-1343.md.
