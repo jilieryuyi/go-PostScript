@@ -5819,7 +5819,8 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 ### 2026-12-20 — Increment 1234: parser preflight/payload separation
 - [x] Archive `docs/plans/2026-12-20-parser-preflight-payload-validation-increment-1234.md` before source modification.
-- [ ] Keep global source metadata preflight but validate atom payloads during parse traversal.
-- [ ] Preserve resolver side-effect preflight and normalize negative-offset diagnostic positions.
+- [x] Keep global source metadata preflight while validating atom/homogeneous payloads during parse traversal (`bcc0ce6406362bda9504b14e3c0b765f5777eef6`).
+- [x] Preserve resolver side-effect preflight and normalize negative-offset diagnostic positions.
 - [ ] Verify parser/full tests and all CI quality gates.
-- Status: plan archived; implementation pending.
+- Status: implementation committed; CI validation pending.
+
