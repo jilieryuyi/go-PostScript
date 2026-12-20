@@ -1360,3 +1360,10 @@
 - CI #3703 found an extra blank line and a bad test fixture: 0x80 is reserved as a binary token introducer, so the public parser correctly rejected it as an incomplete binary object sequence. This was a fixture error, not a parser defect.
 - Corrected the fixture to use 0xE9 and 0xA0 for the raw dictionary key and removed the extra blank line. Fix commit `a87a4145b3cd771fd68940f39b8f31fba75b47a5`.
 - Full CI validation on the corrected source is pending.
+
+
+## 2026-12-21 — Increment 1473 completed
+- CI #3703 exposed the fixture error: 0x80 is a binary token introducer, not ordinary name data; the Lexer correctly interpreted it as a binary object sequence. CI also identified an extra blank line before the appended test.
+- Corrected the raw dictionary key to bytes 0xE9 and 0xA0 and removed the extra blank line in commit `a87a4145b3cd771fd68940f39b8f31fba75b47a5`.
+- CI #3705 (`50652589737`) passed all steps on that exact source SHA: formatting, full tests, both 100.0% coverage gates, Race, all three Fuzz targets, Vet, artifact upload, and cleanup.
+- Increment 1473 is complete. Raw non-UTF-8 names are now covered end-to-end through public ParseSource. Tests remain consolidated in parser/parser_test.go; no production changes or new test files.
