@@ -1609,3 +1609,9 @@
 - [ ] Exercise BOS token types 128–131 in top-level, ASCII array, procedure, and dictionary-value contexts.
 - [ ] Assert decoded Real values, literal attributes, child order, and exact byte spans; keep tests in `parser/parser_test.go`.
 - [ ] Complete all hosted CI gates on the final source SHA.
+
+
+### Increment 1500 CI follow-up
+- [x] Retrieved CI #3762 job logs and isolated the failure to the test fixture's incorrect native-endian encoding for nonzero-scale Type 2 fixed-point records under token types 130/131.
+- [x] Corrected fixture encoding: native-real BOS variants use host-native payload order only for zero-scale IEEE-754 records; nonzero-scale fixed-point mantissas follow sequence byte order. Fix commit: `a7188c74884ba42e5fa0cc39d1028bf07f57e504`.
+- [ ] Validate corrected source with the complete CI workflow.
