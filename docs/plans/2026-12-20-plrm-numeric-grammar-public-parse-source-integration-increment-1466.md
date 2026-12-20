@@ -37,3 +37,13 @@ Use parser/parser_test.go and FuzzParseSourcePublicAPIParity. No new test file.
 - Avoid duplicating the full Lexer grammar matrix; Parser coverage verifies the public Lexer→Parser integration boundary.
 - Use exact source spelling and source-byte positions; do not infer spans from rune counts.
 - No production changes without a reproducible failing public API case.
+
+
+## Implementation update
+- [x] Confirmed the existing public ParseSource integration did not systematically assert numeric token values, original spelling, execution flags, and exact spans across the PLRM numeric categories.
+- [x] Added a table-driven public ParseSource test covering decimal/signed/radix integers, decimal/exponent reals, and invalid numeric-lookalike executable names.
+- [x] Asserted AST atom shape, token kind/value, executable classification, exact spelling/source slice, and byte/line/column start/end positions.
+- [x] Added a compact mixed numeric seed to FuzzParseSourcePublicAPIParity.
+- [x] Tests remain grouped in parser/parser_test.go; no production changes or new test files.
+- Source commit: `070a6ea7ba5e392e7cf1cc18510bd444e1d81135`.
+- [ ] Hosted CI validation pending.
