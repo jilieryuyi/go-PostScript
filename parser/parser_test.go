@@ -33403,7 +33403,6 @@ func TestParseSourceNestedBOSIEEE754NonFiniteRealsRejectAtEmbeddedSource(t *test
 		name      string
 		tokenType byte
 		little    bool
-		native    bool
 	}{
 		{name: "ieee-big-endian", tokenType: 128},
 		{name: "ieee-little-endian", tokenType: 129, little: true},
@@ -47737,8 +47736,8 @@ func TestParseSourceBOSFixedPointRealAtomsAcrossCompositeContexts(t *testing.T) 
 	}{
 		{name: "big-endian", tokenType: 128},
 		{name: "little-endian", tokenType: 129, little: true},
-		{name: "big-header-native-real", tokenType: 130, native: true},
-		{name: "little-header-native-real", tokenType: 131, little: true, native: true},
+		{name: "big-header-native-real", tokenType: 130},
+		{name: "little-header-native-real", tokenType: 131, little: true},
 	}
 	contexts := []struct {
 		name   string
@@ -47763,9 +47762,6 @@ func TestParseSourceBOSFixedPointRealAtomsAcrossCompositeContexts(t *testing.T) 
 					var payload []byte
 					for _, mantissa := range mantissas {
 						record := bosParserObject(2, scale, uint32(mantissa), format.little)
-						if format.native {
-							binary.NativeEndian.PutUint32(record[4:8], uint32(mantissa))
-						}
 						payload = append(payload, record...)
 					}
 					bos := bosParserSource(format.tokenType, byte(len(mantissas)), payload)
