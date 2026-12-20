@@ -25311,7 +25311,6 @@ func TestExecutePreservesCallbackErrorWhenConfigurationIsMutated(t *testing.T) {
 	}
 }
 
-
 // TestInterpreterExecutesBOSAtTopLevelAndDefersInsideProcedure exercises BOS
 // framing, parser materialization, object conversion, and VM scheduling together.
 // The 4-byte header declares three top-level records and a 31-byte total token:
