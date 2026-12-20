@@ -16181,12 +16181,12 @@ func FuzzParseSourcePublicAPIParity(f *testing.F) {
 		[]byte("<~"),
 		[]byte("<~87cURD_*#TDfTZ)+T"),
 		[]byte("[1] <~z"),
-		[]byte("% header\\r\\n[1] <~z"),
+		[]byte("% header\r\n[1] <~z"),
 		[]byte("% comment\r\n[1 2]"),
 		[]byte("<< /a [1] /b {2} >>"),
 		[]byte("[12 1.5 true false null mark exec /lit //imm (text) <4142> { add } << /key [7] >>]"),
-		[]byte("% numeric integration\\r\\n[+17 9223372036854775808 34.5 1E6 -2.5e-1 16#FFFE]\\r\\n{ .125e+2 8#1777 }\\r\\n<< /radix 36#Z /exponent 1.0E-5 >>"),
-		[]byte("% ASCII85 integration\\r\\n[<~87cURD_*#TDfTZ)+T~> <~z~>] { <~!!~> } << /payload <~!!!!!~> >>"),
+		[]byte("% numeric integration\r\n[+17 9223372036854775808 34.5 1E6 -2.5e-1 16#FFFE]\r\n{ .125e+2 8#1777 }\r\n<< /radix 36#Z /exponent 1.0E-5 >>"),
+		[]byte("% ASCII85 integration\r\n[<~87cURD_*#TDfTZ)+T~> <~z~>] { <~!!~> } << /payload <~!!!!!~> >>"),
 		[]byte("% mixed encoded strings\r\n[<4142> <~87cURD_*#TDfTZ)+T~> (literal\\n)]\r\n{ <4f4b> <~z~> }\r\n<< /hex <414243> /ascii <~!!~> >>"),
 		[]byte("[1\x00<41>\t<~z~>\f% array comment\r\n2] {<42>\r<~!!~>} << /hex<43>\n/ascii<~!!!!!~> >>"),
 		[]byte("[<4142> <41G0>]"),
@@ -45150,7 +45150,7 @@ func TestParseSourceUnterminatedASCII85StringsReportOpeningPosition(t *testing.T
 		{name: "empty-payload", source: []byte("<~"), wantOffset: 0, wantLine: 1, wantColumn: 1},
 		{name: "non-empty-payload", source: []byte("<~87cURD_*#TDfTZ)+T"), wantOffset: 0, wantLine: 1, wantColumn: 1},
 		{name: "valid-root-before-truncated-string", source: []byte("[1] <~z"), wantOffset: 4, wantLine: 1, wantColumn: 5},
-		{name: "crlf-prefix", source: []byte("% header\\r\\n[1] <~z"), wantOffset: 14, wantLine: 2, wantColumn: 5},
+		{name: "crlf-prefix", source: []byte("% header\r\n[1] <~z"), wantOffset: 14, wantLine: 2, wantColumn: 5},
 	}
 
 	for _, tt := range tests {
