@@ -630,3 +630,10 @@
 - CI #3620 (run `50614120842`, source SHA `d373b0ef2668555027b196f2bae94e06f1a91e1e`) passed gofmt, Lexer/Parser 100% coverage gates, all three Fuzz targets and Vet. Full tests and Race failed only because the test expected the cycle-closing node to carry reference offset 0.
 - The AST preserves the repeated object record's own Type 9 reference (offset 1, length 1), so the test expectation was corrected in `2a4470d3a1533499cee2bc168e5b4e9b9fdceaaf`.
 - No production code change. Final source CI validation pending.
+
+
+## Increment 1435 validation closure
+- Final source commit: `2a4470d3a1533499cee2bc168e5b4e9b9fdceaaf`.
+- CI #3621 (run `50614314370`) completed successfully: gofmt, `go test ./...`, Lexer and Parser each at 100.0% statement coverage with coverage gate, Race, all three configured Fuzz targets, and Vet.
+- All four BOS byte-order variants passed the two-node cyclic-reference integration case: maxDepth 3 rejects cycle closure; maxDepth 4 accepts the finite AST leaf and preserves its reference metadata.
+- CI #3620's expected reference-offset mismatch was corrected in test-only code; no production code change was required.
