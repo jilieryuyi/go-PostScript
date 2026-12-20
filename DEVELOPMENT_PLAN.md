@@ -1351,7 +1351,7 @@
 
 ## Increment 1480 — PostScript real-number exponent grammar matrix
 - [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-real-exponent-grammar-matrix-increment-1480.md`.
-- [x] Add and run valid/invalid exponent grammar matrix (216 valid combinations and 22 malformed candidates).
+- [x] Add and run valid/invalid exponent grammar matrix (216 valid combinations and 23 malformed candidates).
 - [x] Keep tests consolidated in lexer/lexer_test.go; no production changes or new test files.
 - [ ] Full hosted CI validation pending.
 
@@ -1362,14 +1362,14 @@
 - [x] CI #3716 (run 50655650169) passed all workflow steps on SHA `3a481e5dc8fe93efd856473553f5e90fec65a440`.
 
 ## Increment 1480 — COMPLETED
-- [x] Added 216 valid real-exponent grammar combinations and 22 malformed candidates to lexer/lexer_test.go.
+- [x] Added 216 valid real-exponent grammar combinations and 23 malformed candidates to lexer/lexer_test.go.
 - [x] Verified numericSyntax, parseNumber, and public Lexer.Next() agreement.
 - [x] No production changes or new test files.
 - [x] CI #3717 (run 50655985973) passed all 20 workflow steps on SHA `98b4adfb75d63a9b796b7fc69ae5b75cfe7459a0`: gofmt, full tests, both 100% coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
 
 ## Increment 1481 — Parser exponent grammar integration matrix
 - [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-parser-exponent-grammar-integration-increment-1481.md`.
-- [x] Add public ParseSource integration coverage for all 216 valid and 22 malformed exponent spellings.
+- [x] Add public ParseSource integration coverage for all 216 valid and 23 malformed exponent spellings.
 - [x] Assert AST attributes, values, ordering, and exact source spans.
 - [x] Keep tests in parser/parser_test.go; no new test file or production change.
 - [ ] Full hosted CI validation pending.

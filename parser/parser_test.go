@@ -30594,8 +30594,8 @@ func TestParseSourceRealExponentGrammarMatrix(t *testing.T) {
 	for _, spelling := range invalid {
 		cases = append(cases, spellingCase{text: spelling})
 	}
-	if len(cases) != 238 {
-		t.Fatalf("exponent integration matrix has %d cases, want 238", len(cases))
+	if len(cases) != 239 {
+		t.Fatalf("exponent integration matrix has %d cases, want 239", len(cases))
 	}
 
 	var sourceBuilder strings.Builder

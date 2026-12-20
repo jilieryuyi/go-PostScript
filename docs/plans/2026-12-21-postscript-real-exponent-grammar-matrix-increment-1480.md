@@ -22,7 +22,7 @@ Reference: https://www.adobe.com/jp/print/postscript/pdfs/PLRM.pdf
 ### Implementation result
 - Added `TestPostScriptRealExponentGrammarMatrix` in lexer/lexer_test.go.
 - Valid cross-product: 4 mantissa forms × 3 leading-sign forms × 2 exponent markers × 3 exponent-sign forms × 3 exponent digit forms = 216 valid spellings.
-- Added 22 malformed exponent candidates; verified they remain Name tokens and are rejected by numericSyntax/parseNumber.
+- Added 23 malformed exponent candidates; verified they remain Name tokens and are rejected by numericSyntax/parseNumber.
 - Helper and public Lexer.Next() results agree; no production changes or new test files.
 
 ## Validation
