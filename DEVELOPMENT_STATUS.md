@@ -6501,3 +6501,10 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Race test failed with the same assertion failures; race log has zero `WARNING: DATA RACE` reports.
 - [x] Diagnostic and coverage artifacts were downloaded and inspected.
 - [ ] Increment 1267 streaming implementation is gated on restoring the baseline; Increment 1268 owns the repairs.
+
+
+## Increment 1268 progress — Lexer diagnostic repair
+- [x] Unified the declared BOS payload truncation diagnostic for normal and extended headers in `lexer/binary.go`.
+- [x] Source commit `fb1ddba1de4ac98fcfe567bbf838f03ab236d82b` triggered CI #3400 run `50566370207`.
+- [ ] CI #3400 is queued; await test, coverage, race, fuzz, and vet results.
+- [ ] Remaining Lexer boundary/CRLF issues and Object/Parser/VM failures remain open.
