@@ -42,3 +42,8 @@ Strengthen the end-to-end Lexer → Parser public-source evidence by combining d
 - [x] Added the source to existing `FuzzParseSourcePublicAPIParity` seeds; no new test file or production change.
 - Source commit: `5b404b33bbad18c1ced218bf919057e522f1b190`.
 - [ ] Hosted CI validation pending.
+
+## CI formatting correction
+- [x] CI #3651 reported gofmt failure on source commit `5b404b33bbad18c1ced218bf919057e522f1b190`; the test step was skipped.
+- [x] Inspection of the appended test showed an extra blank line before its declaration and an extra trailing blank line at EOF; corrected both in source commit `6e93bd12f76b97c6d1195b7a54175b2a8dd8ed28`.
+- [ ] Validate the formatting-fix commit through every hosted CI gate.
