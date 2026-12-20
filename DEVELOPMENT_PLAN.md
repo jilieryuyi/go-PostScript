@@ -2204,3 +2204,15 @@
 - [ ] Run local formatting, full tests, coverage gates, Race, all three Fuzz targets, and Vet.
 - [ ] Require all hosted CI gates to pass on the exact final main SHA.
 - Plan: docs/plans/2026-12-21-native-mixed-encoding-postscript-corpus-increment-1529.md.
+
+
+## Increment 1529 — Native mixed-encoding PostScript/EPS corpus integration — IN PROGRESS
+- [x] Archived the incremental plan before implementation.
+- [x] Reviewed PLRM Third Edition §3.14.1/§3.14.2 as the normative binary-token reference.
+- [x] Audited a Code Golf binary-token example and its associated G library repository; rejected both as fixture sources because the inspected material does not provide a verified byte-exact, redistributable native mixed-encoding program.
+- [ ] Identify a redistributable/public-domain source whose original bytes genuinely mix ASCII and binary PostScript token encodings; verify provenance and rights.
+- [ ] Add a bounded fixture under testdata/postscript/ with adjacent provenance documentation.
+- [ ] Add public ParseSource integration assertions to parser/parser_test.go; no new test file.
+- [ ] Run local formatting, full tests, coverage gates, Race, all three Fuzz targets, and Vet.
+- [ ] Require all hosted CI gates to pass on the exact final main SHA.
+- Research checkpoint: docs/plans/2026-12-21-native-mixed-encoding-postscript-corpus-increment-1529.md.
