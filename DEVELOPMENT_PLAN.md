@@ -6704,3 +6704,18 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Test commit: b8fc9cf6a418c4b7a2b125743d14c983773819a5.
 - CI: Go CI #3474 (50579896311) for the prior correction commit remains queued; this increment's commit has no associated workflow run.
 - Plan archive: docs/plans/2026-12-20-standalone-binary-token-error-recovery-increment-1315.md.
+
+
+### Increment 1316 — Recovery after unsupported binary markers
+- [x] Recheck Go CI #3475; the job is still queued without logs or a conclusion.
+- [x] Review existing unsupported/unassigned binary introducer tests and confirm they only asserted diagnostics and All()/Next() error equality.
+- [x] Extend the existing unsupported/unassigned introducer matrix (types 147–159) with a trailing valid integer.
+- [x] Assert the first error remains identical between All() and Next(), then verify Next() resumes at offset 1, returns integer 42 at offsets 1..3, and reaches EOF.
+- [x] Keep coverage in lexer/lexer_test.go; no new test file.
+- [ ] Run gofmt and focused Lexer test.
+- [ ] Run full go test ./..., race, vet, fuzz, and Parser/Lexer coverage.
+- [ ] Confirm CI execution; no workflow run is associated with test commit dcc1846517d1409de84e602c382461cc0c7c53a1 at archive time.
+- Validation: regression assertions committed; execution not verified; no test pass claimed.
+- Test commit: dcc1846517d1409de84e602c382461cc0c7c53a1.
+- CI: Go CI #3475 (50580060609) remains queued; this increment's test commit has no associated workflow run.
+- Plan archive: docs/plans/2026-12-20-unsupported-binary-marker-recovery-increment-1316.md.
