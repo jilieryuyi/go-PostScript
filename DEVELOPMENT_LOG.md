@@ -1075,3 +1075,10 @@
 - Closed Increment 1458 after CI #3666 passed all configured gates on source SHA `00c62278fd4096054a79b6933201ef647e73f07c`.
 - Archived the Increment 1459 plan before implementation: `docs/plans/2026-12-20-escaped-delimiter-nested-literal-public-source-integration-increment-1459.md`.
 - Next focus: verify escaped parentheses/backslashes and nested unescaped parentheses through public `ParseSource`, retaining exact decoded values and source spans. First inspect existing consolidated Lexer/Parser tests to avoid duplication.
+
+## 2026-12-20 — Increment 1459 implementation
+- Inspected existing test inventory: Lexer already covers escaped delimiters and nested literal strings; Parser already checks that string payload delimiters do not affect composite structure, but lacked exact public token source-span and following-operand assertions.
+- Extended the existing `TestParseStringPayloadDelimitersDoNotAffectCompositeStructure` in `parser/parser_test.go`. The test now validates escaped parentheses, escaped backslash, nested unescaped parentheses, decoded value, raw token spelling/source slice, literal/non-executable AST attributes, exact source span, and following `/after 9` operands.
+- Added the matching source spelling to the existing `FuzzParserNeverPanics` corpus. Corrected the Fuzz seed to use the same one-backslash escaped parentheses as the regression.
+- Source commits: `6f5b38ba460657617b6971f6f7874339d2acfffa`, `400398f48fd0e87ce600b1c42519a0000583c761`. No production changes or new test files.
+- Hosted CI validation pending for final source SHA `400398f48fd0e87ce600b1c42519a0000583c761`.
