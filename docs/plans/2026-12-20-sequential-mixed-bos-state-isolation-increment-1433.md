@@ -10,8 +10,8 @@ Extend the mixed-source public API integration matrix from one BOS token per sou
 - [x] 1433.1 Verify CI #3615 passed gofmt, full tests, 100% Lexer/Parser statement coverage, Race, all Fuzz targets and Vet for Increment 1432.
 - [x] 1433.2 Inspect existing BOS fixture helpers and parser tests for interleaved/multiple BOS token coverage; identify the integration gap: no compact end-to-end fixture places all four BOS header variants consecutively in one public ParseSource input.
 - [x] 1433.3 Keep the new subtest inside existing `TestParseSourceMixedASCIIAndBinaryPrograms` in `parser/parser_test.go`.
-- [ ] 1433.4 Construct one source containing an ASCII prefix, four sequential BOS tokens (128–131) with distinct integer payloads, and an ASCII suffix.
-- [ ] 1433.5 Assert exact top-level node count/order, each independently decoded integer, and monotonic non-overlapping source spans across every BOS token.
+- [x] 1433.4 Added one public source fixture with an ASCII prefix, four sequential BOS tokens (128–131) carrying distinct integer payloads, and an ASCII suffix.
+- [x] 1433.5 Asserted top-level node count/order, each independently decoded integer, and non-overlapping source spans across all BOS tokens and surrounding ASCII nodes.
 - [ ] 1433.6 Run gofmt, full tests, retain 100% Lexer/Parser statement coverage.
 - [ ] 1433.7 Verify hosted CI including Race, all Fuzz targets and Vet; repair evidence-backed failures.
 - [ ] 1433.8 Update syntax matrix and development records with exact evidence; close only after hosted CI succeeds.
