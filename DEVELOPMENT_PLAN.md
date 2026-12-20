@@ -2260,3 +2260,10 @@
 - [x] CI #3831 passed all gates on final source/workflow SHA `42c7b5494b63303209553b8cfc7f083d05f5a922`: gofmt, full tests, both 100% coverage gates, Race, three Fuzz targets, Vet, and diagnostics.
 - [x] Canonical CI path filters now include PostScript corpus and provenance/development records.
 - Increment plan: `docs/plans/2026-12-21-native-mixed-encoding-postscript-corpus-increment-1529.md`.
+
+
+### Increment 1530 — BOS runtime execution-context integration
+- [x] Plan recorded before implementation: `docs/plans/2026-12-21-bos-runtime-execution-context-increment-1530.md`.
+- [x] Added a cross-package regression to existing `vm/vm_test.go` covering direct BOS execution and deferral within an ASCII procedure until `exec`.
+- [x] Test uses public Parser, object conversion, and VM APIs with an explicitly encoded 31-byte BOS sample; no external binary content copied.
+- [ ] Hosted CI full acceptance; repair any failures before completion.
