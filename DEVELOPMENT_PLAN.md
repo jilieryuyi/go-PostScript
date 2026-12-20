@@ -482,5 +482,13 @@
 - [x] Added a public `ParseSource` integration test for ASCII objects surrounding a Binary Object Sequence and trailing ASCII objects; asserted root order, nested array shape and integer payload.
 - [x] Added a second integration case for ASCII names surrounding a binary integer token; asserted root order and decoded value.
 - [x] Asserted strictly increasing source byte offsets across leading ASCII, binary and trailing ASCII objects.
-- [ ] Validate gofmt, full tests, 100% Lexer/Parser statement coverage, Race, Fuzz and Vet in CI #3613 (run `50612265891`), queued at last inspection.
+- [x] CI #3613 (run `50612265891`, source SHA `0f8ee188a7bc88ce4012c0f75a7a073d0eaa62e5`) completed successfully: gofmt, full tests, Lexer/Parser 100% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
 - No production code changes and no new test files. Source commit: `0f8ee188a7bc88ce4012c0f75a7a073d0eaa62e5`; plan: `docs/plans/2026-12-20-mixed-ascii-binary-parse-source-integration-increment-1430.md`.
+
+
+## Increment 1431 — Opaque binary payload source-span integration
+- [x] Archived a dedicated plan before implementation.
+- [x] Strengthened mixed ASCII/BOS and ASCII/binary-integer tests with non-overlapping token source-span assertions.
+- [x] Added a binary string containing PostScript delimiters, comment marker, slash, CRLF and high-bit bytes; asserted exact payload, token end offset/line/column, and following ASCII token position.
+- [ ] Validate gofmt, full tests, 100% Lexer/Parser statement coverage, Race, Fuzz and Vet in CI #3614; pending run discovery.
+- No production code changes and no new test files. Source commit: `a99bff45fda2e8c4b20f9fe2ba196273b8a3249c`; plan: `docs/plans/2026-12-20-opaque-binary-payload-source-span-integration-increment-1431.md`.
