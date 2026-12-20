@@ -6670,3 +6670,9 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Archived the plan before test edits.
 - [ ] Correct the assertion to read the mutated key through the third-to-first dictionary reference.
 - [ ] Wait for CI #3422 (run `50571221778`) to finish before editing, so the current BOS/parser validation run is not cancelled.
+
+
+## Increment 1275 — VM control-scope and execution-budget semantics
+- [x] Archived the investigation plan before code changes.
+- [ ] Source/test work waits for CI #3422 (run `50571221778`) to finish.
+- [ ] Confirm PostScript stopped/stop semantics, Tick budget accounting, marker cleanup, and dictionary rollback from failing test evidence.
