@@ -1482,3 +1482,12 @@
 - [ ] Add ParseSource overflow propagation cases inside composite objects.
 - [ ] Verify nil Program and exact diagnostic parity with Lexer.All().
 - [ ] Full hosted CI validation pending.
+
+
+### Increment 1484 implementation update — IN PROGRESS
+- [x] Added TestParseDecimalExponentOverflowInsideCompositeObjectsPreservesDiagnostics to parser/parser_test.go.
+- [x] Covered array, procedure, dictionary value, and nested composite overflow locations.
+- [x] Verified ParseSource returns nil Program and exact *lexer.LexError parity with Lexer.All().
+- [x] Independently checked byte offset, line, and column with CRLF handling.
+- [x] No production changes and no new test files.
+- [ ] Full hosted CI validation pending.
