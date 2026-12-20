@@ -2,7 +2,7 @@
 
 Date: 2026-12-20
 Branch: main
-Status: PLANNED
+Status: COMPLETE
 
 ## Goal
 Verify that public ParseSource preserves EOF-truncated ASCII85 lexical diagnostics and never returns a partial Program.
@@ -19,14 +19,14 @@ Verify that public ParseSource preserves EOF-truncated ASCII85 lexical diagnosti
 - No production changes unless tests expose a public API defect.
 
 ## Acceptance
-- [ ] Confirm no equivalent public ParseSource EOF regression already exists.
-- [ ] Public ParseSource covers all selected unterminated ASCII85 boundaries.
-- [ ] Lexical error parity, nil Program, exact diagnostic, and source coordinates asserted.
-- [ ] Existing FuzzParseSourcePublicAPIParity corpus extended.
-- [ ] Tests remain grouped in parser/parser_test.go; no new test file.
-- [ ] gofmt and go test ./... pass.
-- [ ] Hosted CI passes formatting, full tests, Lexer/Parser 100.0% coverage gates, Race, all Fuzz targets, Vet, diagnostics upload, and cleanup.
-- [ ] Fix any CI failures before marking COMPLETE.
+- [x] Confirmed no equivalent public ParseSource EOF regression existed.
+- [x] Public ParseSource covers all selected unterminated ASCII85 boundaries.
+- [x] Lexical error parity, nil Program, exact diagnostic, and source coordinates asserted.
+- [x] Existing FuzzParseSourcePublicAPIParity corpus extended.
+- [x] Tests remain grouped in parser/parser_test.go; no new test file.
+- [x] gofmt and go test ./... pass.
+- [x] CI #3687 passes formatting, full tests, Lexer/Parser 100.0% coverage gates, Race, all Fuzz targets, Vet, diagnostics upload, and cleanup.
+- [x] Fixed the CI formatting failure before marking COMPLETE.
 - [ ] Update root plan, status, and development log incrementally.
 
 ## Test organization
@@ -53,3 +53,9 @@ Use parser/parser_test.go and FuzzParseSourcePublicAPIParity. Do not add a new t
 - [x] CI #3685 reported a gofmt failure; inspection found one extra blank line between the preceding hexadecimal EOF test and the new ASCII85 test.
 - [x] Removed the extra blank line in source commit `86a944da5e1a0931994db77e9054ab5904110ddc`.
 - [ ] Re-run and verify every hosted CI gate on the corrected source revision.
+
+
+## Validation closure
+- [x] Final tested source SHA: `86a944da5e1a0931994db77e9054ab5904110ddc`.
+- [x] CI #3687 (`50647173550`) completed with conclusion `success`: gofmt, full `go test ./...`, Lexer/Parser 100.0% statement coverage reports and gates, Race, all three Fuzz targets, Vet, diagnostics upload, and job cleanup.
+- [x] Closed Increment 1465. The later documentation-only commits do not change the tested Go source.
