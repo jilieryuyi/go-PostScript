@@ -1451,10 +1451,10 @@
 - [x] CI #3730 (run `50659485831`) passed all 20 workflow steps on source SHA `6a764e42a26cb4f33abf8a336631807bf93321aa`: gofmt, full tests, both 100% coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
 
 
-## Increment 1488 — ParseSource resolver side-effect suppression on late decimal integer overflow
+## Increment 1488 — COMPLETED
 - [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-parser-resolver-suppression-late-integer-overflow-increment-1488.md`.
 - [x] Built valid resolver-bearing BOS source followed by CRLF/comment trivia and oversized decimal integer.
 - [x] Verified ParseSourceWithSystemNameResolver returns nil Program and positioned numeric-range LexError.
 - [x] Verified resolver callback count remains zero and diagnostic matches Lexer.All().
 - [x] Tests remain in parser/parser_test.go; no new test file or production change.
-- [ ] CI #3733 (run `50660095862`) validates the corrected four-record BOS fixture; final result pending.
+- [x] CI #3733 (run `50660095862`) passed all 20 workflow steps on source SHA `2a12f081fcbbdc15078080667a0af9484d692e77`: gofmt, full tests, both 100% coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
