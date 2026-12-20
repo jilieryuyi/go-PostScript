@@ -8868,3 +8868,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Archived incremental plan and log.
 - [ ] CI #3528 remains queued; full validation pending hosted-runner allocation.
 - Status: no reproducible defect identified; no source changes.
+
+
+## Increment 1373 — Lexer token-boundary and literal audit
+- [x] Reviewed token dispatch, delimiters, numeric/name handling, strings, hex, ASCII85, whitespace and positions.
+- [x] Reviewed binary token bounds, byte order, homogeneous arrays and BOS framing.
+- [x] Archived the incremental plan and confirmed lexer tests remain grouped.
+- [ ] CI #3528 is still queued; complete validation pending runner allocation.
+- Status: no reproducible defect found in static review; no source changes.
