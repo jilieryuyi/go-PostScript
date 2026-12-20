@@ -11,12 +11,12 @@ Extend BOS tag coverage from representative values to the complete byte domain a
 
 ## Planned work
 - [x] Audit tag-byte extraction and opaque payload position accounting.
-- [ ] Extend ParseSource tag coverage to all 256 possible tag byte values for BOS token types 128–131.
-- [ ] Add following-ASCII-token position checks for LF and CR tag bytes.
-- [ ] Cover CRLF pair behavior where the pair crosses an opaque payload chunk boundary if a reproducible fixture can express it without violating BOS record validity.
-- [ ] Verify tag preservation, token order, source offsets, line numbers, and columns.
-- [ ] Keep tests in `parser/parser_test.go`; no new test file and no production changes unless a reproducible defect is found.
-- [ ] Complete all hosted CI gates on final source SHA.
+- [x] Extend ParseSource tag coverage to all 256 possible tag byte values for BOS token types 128–131.
+- [x] Add following-ASCII-token position checks for LF and CR tag bytes.
+- [x] Cover CRLF pair behavior where the pair crosses an opaque payload chunk boundary if a reproducible fixture can express it without violating BOS record validity.
+- [x] Verify tag preservation, token order, source offsets, line numbers, and columns.
+- [x] Keep tests in `parser/parser_test.go`; no new test file and no production changes unless a reproducible defect is found.
+- [x] Complete all hosted CI gates on final source SHA.
 
 ## Acceptance criteria
 - Every possible tag byte is preserved through ParseSource for all four BOS token variants.
@@ -30,3 +30,7 @@ Extend BOS tag coverage from representative values to the complete byte domain a
 - No new parser test file.
 - No production changes absent a demonstrated defect.
 - CI failures must be fixed before marking Increment 1512 complete.
+
+
+## CI completion
+- [x] CI #3796 (run `50674695836`) passed every workflow step on source SHA `ab5837365df04e877cb5904633f5d1a5182d9bc1`.
