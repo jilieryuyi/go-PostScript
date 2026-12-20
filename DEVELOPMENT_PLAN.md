@@ -1633,4 +1633,14 @@
 - [x] Added `TestParseSourceBOSExtendedHeaderRejectsTruncationAndInvalidLengths`: every strict prefix of the extended header plus undersized and overlong declared sequence lengths across all four encodings and contexts.
 - [x] Kept all tests in `parser/parser_test.go`; no new test files and no production changes.
 - [x] CI #3779/#3781 identified gofmt issues and the first race run exposed physical-line accounting assertions for binary payload bytes; corrected the fixture data to contain no CR/LF bytes and normalized struct-field alignment.
-- [ ] CI #3783 (run `50671550706`) is validating final source SHA `aab3272aad584eeb768d650939275840dfa0d1c7`; gofmt and `go test ./...` have passed, as have both 100% coverage gates. Race, three Fuzz targets, and Vet remain in progress.
+- [x] CI #3783 (run `50671550706`) passed every workflow step on final source SHA `aab3272aad584eeb768d650939275840dfa0d1c7`: gofmt, `go test ./...`, Lexer/Parser 100% statement coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
+
+
+## Increment 1507 — BOS extended-header ParseSource context and count-boundary matrix — COMPLETED
+- [x] Added normal-header count 1, extended-header small count 1, and extended-header count 256 public ParseSource cases.
+- [x] Covered BOS token types 128–131 and top-level, array, procedure, and dictionary-value contexts.
+- [x] Added truncated extended-header and invalid declared-length rejection cases; verified atomic errors and exact introducer positions.
+- [x] Kept all tests in `parser/parser_test.go`; no new test file and no production changes.
+- [x] Corrected CI gofmt feedback and binary payload line-coordinate fixture assumptions.
+- [x] CI #3783 (run `50671550706`) passed all workflow steps on exact source SHA `aab3272aad584eeb768d650939275840dfa0d1c7`: formatting, full tests, Lexer/Parser 100% coverage gates, Race, all three Fuzz targets, Vet, artifact upload, and cleanup.
+- [x] Detailed plan archived and updated: `docs/plans/2026-12-21-postscript-bos-extended-header-parse-source-context-increment-1507.md`.
