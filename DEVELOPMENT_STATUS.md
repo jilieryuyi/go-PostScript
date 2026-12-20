@@ -2347,3 +2347,11 @@
 - [x] Tests consolidated in parser/parser_test.go; no production code changes or new test files.
 - [ ] Await complete hosted CI on source SHA 381f2151b456cadc46ce007f6f2f099ce5fcb8f7.
 - Plan: docs/plans/2026-12-21-postscript-parsesource-standalone-binary-primitive-errors-increment-1521.md.
+
+
+### Increment 1521 — CI #3815 initial findings
+- [ ] gofmt failed on redundant blank lines before the new top-level test; fix after run terminates.
+- [x] Lexer/Parser 100.0% coverage gates passed.
+- [ ] Full tests skipped due gofmt; Race reported failure and requires log inspection.
+- [x] Lexer Fuzz passed; remaining checks pending.
+- Increment remains acceptance-pending.
