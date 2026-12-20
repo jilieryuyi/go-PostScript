@@ -85,3 +85,12 @@
 - 未发现有证据支持的实现缺陷或测试缺口；不增加重复测试，不修改生产代码。
 - CI #3541（run `50596740286`）仍 queued，目标源码 SHA `3c271215d7bac0bf541776b97cf66fdc3c9ca315`，尚无 Runner 和执行步骤。
 - 计划：`docs/plans/2026-12-20-bos-shared-character-data-offset-audit-increment-1382.md`。
+
+
+## 2026-12-20 — Increment 1383 计划归档与 CI 失败复核
+- 复核 Go CI #50591252299、#50590992192、#50590497335 的日志：Parser 集中测试 `FuzzBinaryObjectNodeSharedNodeDualCycleRetryParity` 的循环闭合/深度重试断言曾导致普通测试与 race 失败；Lexer/Parser 语句覆盖门禁、Fuzz 和 Vet 步骤通过，但整体 workflow 仍为 failure。
+- 后续 run #50594714560 的全部步骤（go test、gofmt、Lexer/Parser 100.0% 语句覆盖、Race、三个 Fuzz、Vet）均成功，确认此前断言问题在后续提交中已修正。
+- 最新源代码 SHA `3c271215d7bac0bf541776b97cf66fdc3c9ca315` 对应 CI #50596740286 仍 queued；不能以旧 run 成功替代最新提交验收。
+- 新增 Increment 1383：PLRM §3.2.2–§3.2.3 数字与 radix 词法审计计划。测试继续集中在 `lexer/lexer_test.go`。
+- 在 #50596740286 完成前不推送 Go 源码，避免 `cancel-in-progress` 再次取消验收；本次仅归档文档。
+- 计划：`docs/plans/2026-12-20-plrm-numeric-radix-lexical-audit-increment-1383.md`。
