@@ -24,3 +24,13 @@ Extend the binary token 147/148 and 150–159 lexical-error contract from top-le
 
 ## Status
 PLANNED — plan archived before implementation.
+
+
+## Implementation update
+- [x] Audited existing coverage: the prior 12-token matrix exercised top-level input only.
+- [x] Expanded the same consolidated table-driven matrix to all 12 token types across top-level, array, procedure, and dictionary-value contexts (48 cases).
+- [x] Each case includes valid preceding context content and trailing bytes; asserts nil Program, *lexer.LexError, exact message, and exact byte/line/column position.
+- [x] Kept all tests in parser/parser_test.go; no new test file and no production code changes.
+- Source commit: 3d572e009aade33716bee9ec87ab0cf061a810ed.
+- [ ] Focused Parser tests and full hosted CI on exact final source SHA must pass.
+- Status: IMPLEMENTED — ACCEPTANCE PENDING CI.
