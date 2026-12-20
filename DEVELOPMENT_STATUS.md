@@ -1126,3 +1126,11 @@
 - [x] Detailed plan archived before implementation.
 - [ ] Add ParseSource IEEE-754 bit-exact source integration tests.
 - [ ] Full tests and hosted CI validation pending.
+
+
+## Increment 1468 — IN PROGRESS
+- [x] Detailed plan archived before implementation.
+- [x] Added nine public ParseSource IEEE-754 boundary cases, including exact halfway ties-to-even and signed zero.
+- [x] Asserted exact float64 bits, token classification/spelling, executable flag, CRLF coordinates, and source slice.
+- [x] Tests remain consolidated in parser/parser_test.go; no production changes or new test files.
+- [ ] Full hosted CI validation pending.
