@@ -8398,3 +8398,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Scope explicitly distinguishes valid PostScript objects from delimiters/sentinels; tests will be added only for proven gaps and remain grouped in parser/parser_test.go.
 - Plan commit: 3fecfbb0312c8a1a3151c6d3dddf860fedc06671.
 - CI #3586 remains queued with no runner steps/logs; validation is still pending.
+
+
+## Increment 1411 audit checkpoint — 2026-12-20
+- Enumerated the 20 Lexer Kind constants and compared them with Parser.parseObject dispatch.
+- Every kind is accounted for: valid object/composite forms, structural closing delimiters, EOF, and Illegal.
+- Existing Parser tests already exercise these categories and important invariants (source positions, resolver side effects, depth, cursor rollback). No redundant tests or production changes were made.
+- CI #3586 remains queued with no runner steps/logs; validation is not complete.
