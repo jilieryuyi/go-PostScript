@@ -44264,3 +44264,128 @@ func TestParseSourceBOSDictionaryOperandsAcrossCRLFCommentsPreservesPairs(t *tes
 		})
 	}
 }
+
+
+// TestParseSourceNestedBOSDictionaryOperandsAcrossCRLFCommentsPreservesPairs
+// verifies nested dictionary operand pairing, source order, and positions for
+// every BOS byte-order variant when CRLF comments separate binary operands.
+func TestParseSourceNestedBOSDictionaryOperandsAcrossCRLFCommentsPreservesPairs(t *testing.T) {
+	formats := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "ieee-big-endian", tokenType: 128},
+		{name: "ieee-little-endian", tokenType: 129, little: true},
+		{name: "native-big-header", tokenType: 130},
+		{name: "native-little-header", tokenType: 131, little: true},
+	}
+
+	for _, format := range formats {
+		t.Run(format.name, func(t *testing.T) {
+			makeIntegerBOS := func(value uint32) []byte {
+				record := bosParserObject(1, 0, value, format.little)
+				return bosParserSource(format.tokenType, 1, record)
+			}
+
+			source := []byte("<<\r\n/inner <<\r\n")
+			keyStart := len(source)
+			source = append(source, makeIntegerBOS(17)...)
+			keyEnd := len(source)
+			source = append(source, []byte(" % nested key\r\n ")...)
+
+			valueStart := len(source)
+			source = append(source, makeIntegerBOS(29)...)
+			valueEnd := len(source)
+			source = append(source, []byte(" % nested value\r\n /inside 41\r\n>>\r\n/outer 53\r\n>>")...)
+
+			positionAt := func(offset int) lexer.Position {
+				position := lexer.Position{Offset: offset, Line: 1, Column: 1}
+				for i := 0; i < offset; i++ {
+					switch source[i] {
+					case '\r':
+						position.Line++
+						position.Column = 1
+						if i+1 < offset && source[i+1] == '\n' {
+							i++
+						}
+					case '\n':
+						position.Line++
+						position.Column = 1
+					default:
+						position.Column++
+					}
+				}
+				return position
+			}
+
+			insideKeyStart := strings.Index(string(source), "/inside")
+			insideValueStart := insideKeyStart + len("/inside") + 1
+			outerKeyStart := strings.Index(string(source), "/outer")
+			outerValueStart := outerKeyStart + len("/outer") + 1
+			program, err := ParseSource(source)
+			if err != nil {
+				t.Fatalf("ParseSource() error = %v", err)
+			}
+			if program == nil || len(program.Nodes) != 1 ||
+				program.Nodes[0].Kind != DictionaryNode || len(program.Nodes[0].Children) != 4 {
+				t.Fatalf("program = %#v, want outer dictionary with two pairs", program)
+			}
+
+			outer := program.Nodes[0]
+			inner := outer.Children[1]
+			if outer.Children[0].Kind != AtomNode ||
+				outer.Children[0].Token.Kind != lexer.LiteralName ||
+				outer.Children[0].Token.Value != "inner" ||
+				inner.Kind != DictionaryNode || len(inner.Children) != 4 {
+				t.Fatalf("outer/inner dictionary structure = %#v, want /inner nested dictionary and two inner pairs", outer)
+			}
+
+			for i, want := range []int64{17, 29} {
+				operand := inner.Children[i]
+				if operand.Kind != ArrayNode || len(operand.Children) != 1 ||
+					operand.Children[0].Kind != AtomNode ||
+					operand.Children[0].Token.Kind != lexer.Integer ||
+					operand.Children[0].Token.Value != want {
+					t.Fatalf("nested BOS operand %d = %#v, want one-element integer wrapper %d", i, operand, want)
+				}
+			}
+			for i, span := range [][2]int{{keyStart, keyEnd}, {valueStart, valueEnd}} {
+				operand := inner.Children[i]
+				wantStart, wantEnd := positionAt(span[0]), positionAt(span[1])
+				if operand.Token.Start != wantStart || operand.Token.End != wantEnd {
+					t.Errorf("nested BOS operand %d span = %+v..%+v, want %+v..%+v",
+						i, operand.Token.Start, operand.Token.End, wantStart, wantEnd)
+				}
+			}
+
+			insideKey, insideValue := inner.Children[2], inner.Children[3]
+			if insideKey.Kind != AtomNode || insideKey.Token.Kind != lexer.LiteralName ||
+				insideKey.Token.Value != "inside" ||
+				insideKey.Token.Start != positionAt(insideKeyStart) ||
+				insideKey.Token.End != positionAt(insideKeyStart+len("/inside")) {
+				t.Errorf("inner trailing key = %#v, want /inside at expected source span", insideKey)
+			}
+			if insideValue.Kind != AtomNode || insideValue.Token.Kind != lexer.Integer ||
+				insideValue.Token.Value != int64(41) ||
+				insideValue.Token.Start != positionAt(insideValueStart) ||
+				insideValue.Token.End != positionAt(insideValueStart+2) {
+				t.Errorf("inner trailing value = %#v, want 41 at expected source span", insideValue)
+			}
+
+			outerKey, outerValue := outer.Children[2], outer.Children[3]
+			if outerKey.Kind != AtomNode || outerKey.Token.Kind != lexer.LiteralName ||
+				outerKey.Token.Value != "outer" ||
+				outerKey.Token.Start != positionAt(outerKeyStart) ||
+				outerKey.Token.End != positionAt(outerKeyStart+len("/outer")) {
+				t.Errorf("outer trailing key = %#v, want /outer at expected source span", outerKey)
+			}
+			if outerValue.Kind != AtomNode || outerValue.Token.Kind != lexer.Integer ||
+				outerValue.Token.Value != int64(53) ||
+				outerValue.Token.Start != positionAt(outerValueStart) ||
+				outerValue.Token.End != positionAt(outerValueStart+2) {
+				t.Errorf("outer trailing value = %#v, want 53 at expected source span", outerValue)
+			}
+		})
+	}
+}
