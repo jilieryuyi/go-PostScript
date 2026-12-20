@@ -13,8 +13,8 @@ The syntax support matrix records strong unit coverage for individual lexical fo
 - [x] 1427.1 Confirm CI #3605 (run 50610800931) completed successfully for source SHA `615f51702bb4a876f8722ddc2bb06a9b69fafa38`: gofmt, tests, 100% Lexer/Parser coverage, Race, all three Fuzz targets and Vet passed.
 - [x] 1427.2 Inspect existing Parser integration helpers and test inventory; confirm no `.ps` / `.eps` fixtures are currently tracked and keep new cases in `parser/parser_test.go`.
 - [x] 1427.3 Added `TestParseRepresentativePostScriptSourcePrograms` to the existing `parser/parser_test.go`; it runs three authored Level 1/2/3-style source fragments through `ParseSource` and asserts root counts plus dictionary/array/procedure AST shape.
-- [ ] 1427.4 Update the syntax support matrix to distinguish representative integration coverage from complete real-world PS/EPS corpus validation; do not claim language parsing 100%.
-- [ ] 1427.5 Run gofmt and full tests; preserve 100% Lexer/Parser statement coverage.
+- [x] 1427.4 Updated `docs/SYNTAX_SUPPORT.md` with the CI #3605 validation snapshot and explicitly distinguished authored representative integration snippets from a licensed real-world PS/EPS corpus.
+- [ ] 1427.5 Run gofmt and full tests; preserve 100% Lexer/Parser statement coverage. Initial CI #3606 identified a gofmt indentation issue in the new test's failure-report block; corrected in source commit `59df1a4c1e205676bd8e72627244cb5d572a1731`. CI #3606 had already passed the 100% coverage gate and Race before the formatting gate prevented baseline tests; its fuzz/vet steps were not yet complete when superseded.
 - [ ] 1427.6 Verify replacement hosted CI: tests, coverage gate, Race, Fuzz and Vet; fix any concrete regressions.
 - [ ] 1427.7 Update development plan, status and log with commit and actual CI evidence.
 
