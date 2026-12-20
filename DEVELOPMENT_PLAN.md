@@ -578,3 +578,15 @@
 ### Increment 1438 validation closure
 - [x] CI #3627 (run `50615717416`, source SHA `645b20fe556edf6d8a103da875d7c75df7af89c7`) passed gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
 - [x] Closed Increment 1438; detailed plan: `docs/plans/2026-12-20-public-source-bos-ieee754-api-increment-1438.md`.
+
+
+
+## Increment 1439 — Nested public-source BOS IEEE-754 integration
+- [x] Verified Increment 1438 CI #3627 passed all required validation gates.
+- [x] Archived a dedicated plan before source changes.
+- [x] Added nested procedure → dictionary → array → BOS real-array coverage for BOS token variants 128–131 in `parser/parser_test.go`.
+- [x] Asserted AST nesting, exact float64 bit patterns for positive one/negative zero/smallest positive subnormal, sign bits, and BOS source position.
+- [ ] Validate gofmt, full tests, Lexer/Parser 100% statement coverage and gate, Race, all configured Fuzz targets, and Vet in hosted CI.
+- [ ] Record final CI evidence and close Increment 1439.
+- Source commit: `0e9d1a781dcddaf9c215aa5fe662aa6f236c6bfe`; plan: `docs/plans/2026-12-20-public-source-nested-bos-ieee754-increment-1439.md`.
+- No production changes or new test files; tests remain grouped in `parser/parser_test.go`.
