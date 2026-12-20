@@ -21,7 +21,7 @@ the allocated capacity.
 | 1373.2 | Add three-`z` and ten-`z` regressions in existing Lexer test group | [x] Complete |
 | 1373.3 | Include the count of zero-shorthand tuples in output capacity | [x] Complete |
 | 1373.4 | Keep regression tests in `lexer/lexer_test.go`; no new test file | [x] Complete |
-| 1373.5 | Inspect full CI including radix boundary regressions | [ ] Pending — run #50594714560 queued |
+| 1373.5 | Inspect full CI including radix boundary regressions | [x] Complete — run #50594714560 passed all gates |
 
 ## Implementation
 
@@ -33,5 +33,6 @@ the allocated capacity.
 
 ## Validation
 
-CI #50594714560 was created for this source commit but is still queued.
-Do not claim tests, coverage, Race, Fuzz or Vet passed until the run completes.
+CI #50594714560 completed successfully for this source commit. Normal tests,
+gofmt, Lexer and Parser 100.0% statement coverage, Race, all three Fuzz jobs,
+and Vet all passed.
