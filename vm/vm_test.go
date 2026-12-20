@@ -196,6 +196,9 @@ func TestDictionaryStackLookupMissingAndNilReceiver(t *testing.T) {
 	if _, _, err := nilStack.Lookup(key); err == nil {
 		t.Fatal("nil Lookup succeeded")
 	}
+	if _, found, err := nilStack.Find(key); err == nil || found {
+		t.Fatalf("nil Find = found %v, err %v; want error and no match", found, err)
+	}
 }
 
 func TestExecutionContextBudget(t *testing.T) {
