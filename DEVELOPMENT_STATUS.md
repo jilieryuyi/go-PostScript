@@ -906,3 +906,6 @@
 - [x] CI #3655 reported gofmt failure on source SHA `74bb9f8d982fd3da68368b409ec774e6a7c56431`; tests were skipped.
 - [x] Corrected anonymous struct formatting in source commit `010c1969ba0294bdfc90611eef43a9a6e868b5e3`.
 - [ ] Replacement CI pending; increment remains open.
+
+- [x] CI #3656 caught the remaining anonymous-struct formatting discrepancy; corrected to `[]struct{ text, value string }` in source commit `da1ab1e74fbbbeed750b73b659ae02637fc1dfa1`.
+- [ ] Replacement CI pending.
