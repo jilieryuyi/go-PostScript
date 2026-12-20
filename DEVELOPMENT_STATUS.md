@@ -937,3 +937,6 @@
 - [x] CI #3659 found a compile-time type mismatch in the new test's source-slice assertion; Parser test build and dependent gates failed.
 - [x] Fixed by converting the byte slice to string in source commit `eafe1b88334b72e774406fed2dcea97eaebef422`.
 - [ ] Replacement CI pending.
+
+- [x] A second identical byte-slice/string mismatch remained in the whitespace integration helper; corrected in source commit `07e76682081c4b3794471901f83127574de42adb`.
+- [ ] Replacement CI pending.
