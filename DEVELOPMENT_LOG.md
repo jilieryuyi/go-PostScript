@@ -2148,3 +2148,6 @@
 - The test asserts eight top-level AST objects, executable procedure contents, dictionary keys/values, escaped literal-string decoding, numeric values, array literalness, source slices, and selected CRLF-aware source spans.
 - No production code changed and no new test file was created.
 - CI #3819 on initial source commit `8f5a30bf1e9e9ea2590d42dc6a4f5cc04781f3f9` exposed one extra blank line; corrected in `a3f9255affc284ba8ae0ec06f129f83cf6a397a4`. Replacement CI #3820 is pending; acceptance remains open.
+
+- Increment 1522 已加入原创 EPS 样例，覆盖 DSC 注释、DrawBox 过程、Metadata 字典、嵌套数组、转义字符串、整数/实数及图形操作符；同一来源已加入 `FuzzParseSourcePublicAPIParity` 种子。
+- CI #3819 的解析结构和覆盖率检查确认样例可解析，唯一测试断言错误为最后一个 `DrawBox` token 的 exclusive end column 实际为 8，测试误写为 7；另有测试注释前多余空行。#3819 随后被较新 main 提交取消，需在替代 CI 中修复并验收。
