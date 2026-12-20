@@ -2288,3 +2288,11 @@
 - [x] `object.Convert` now materializes sequence-scoped BOS array references once and reuses the same runtime array, including recursive references.
 - [ ] Hosted CI acceptance on final main SHA; fix any failures.
 - Plan: `docs/plans/2026-12-21-bos-shared-array-identity-increment-1531.md`.
+
+
+### Increment 1531 — COMPLETED
+- [x] Shared BOS array references preserve runtime identity through `object.Convert`; PostScript `eq` returns true.
+- [x] Distinct BOS array records with equal contents remain identity-distinct; `eq` returns false.
+- [x] End-to-end tests remain in existing `vm/vm_test.go`; no new test file.
+- [x] CI #3856 passed all gates on `d013f000f1eae0a846572142ddad639a411234fc`.
+- Plan: `docs/plans/2026-12-21-bos-shared-array-identity-increment-1531.md`.
