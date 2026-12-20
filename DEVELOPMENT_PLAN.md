@@ -1539,3 +1539,12 @@
 - [x] Corrected the radix matrix count from 1,150 to the exact 1,051 spellings (3,153 operands across three contexts) in commit `69bbcb8a2ade019441faa2fdb1c8b5c771308529`.
 - [x] CI #3754 (run `50665196948`) passed every workflow step on source SHA `69bbcb8a2ade019441faa2fdb1c8b5c771308529`: gofmt, full tests, both 100% coverage gates, Race, all three Fuzz targets, Vet, artifact uploads, and cleanup.
 - Plan: `docs/plans/2026-12-21-postscript-radix-parse-source-context-increment-1496.md`.
+
+## Increment 1497 — Boolean and null-like atom ParseSource integration — IN PROGRESS
+- [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-boolean-parse-source-increment-1497.md`.
+- [x] Audited Lexer boolean classification and Parser Boolean payload validation; identified no focused public ParseSource matrix for ASCII and binary Boolean primitives across all composite contexts.
+- [ ] Add ASCII true/false, numeric-lookalike words, and literal-name controls in array, procedure, and dictionary value contexts.
+- [ ] Add binary Boolean primitive coverage through ParseSource in the same three contexts.
+- [ ] Assert token kinds/values, executable attributes, raw token spelling, AST order, and source spans.
+- [ ] Run hosted CI and require every workflow step to pass.
+- Plan: `docs/plans/2026-12-21-postscript-boolean-parse-source-increment-1497.md`.
