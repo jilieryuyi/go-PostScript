@@ -28,10 +28,18 @@ Add one real-world PostScript source fixture to complement the original syntheti
 - [x] Added `TestParseSourcePublicDomainDoreTreeCorpus` to `parser/parser_test.go`; it checks successful AST construction, literal/executable names, procedure structure, final object, and exact token source slices.
 - [x] Kept all Parser tests in `parser/parser_test.go`; no new test file.
 - [ ] Hosted CI #3825 must pass gofmt, full tests, 100% Lexer/Parser statement coverage, Race, all three Fuzz targets, Vet, and coverage/diagnostics uploads on source SHA `ad214dc1380677ecbf1715a0ae7b178eadab6ad0`.
-- [ ] Accept only after CI #3825 passes on the exact final source SHA `ad214dc1380677ecbf1715a0ae7b178eadab6ad0`.
+- [x] CI #3825 completed successfully on exact final source SHA `ad214dc1380677ecbf1715a0ae7b178eadab6ad0`.
 
 ## Dependencies and constraints
 
 - Increment 1526 audits Parser structure and the syntax/runtime-semantics boundary.
 - Current latest successful source validation: CI #3823 / run 50681466241 on source SHA `fb0a2abab9668e582a837afb1d67ada60374aed1`; all 17 steps passed.
 - Continue on `main`; keep Parser tests in `parser/parser_test.go`; no production behavior changes are planned unless the real corpus exposes a specification-backed parser defect.
+
+
+## Final acceptance — CI #3825
+- [x] Exact source SHA: `ad214dc1380677ecbf1715a0ae7b178eadab6ad0`.
+- [x] CI run `50681869574` / #3825 completed `success`; all 17 configured steps succeeded.
+- [x] gofmt, full `go test ./...`, Lexer/Parser 100.0% statement-coverage gates, coverage uploads, Race, Lexer Grammar Fuzz, Parser Source Fuzz, Parser Arbitrary Token Streams Fuzz, Vet, and diagnostics upload all passed.
+- [x] The public-domain Dore Tree corpus parses successfully through public `ParseSource`; no production-code change or new test file was needed.
+- [x] Increment 1527 is COMPLETED.
