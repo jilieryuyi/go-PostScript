@@ -37478,7 +37478,6 @@ func TestParserInternalEntryPointsRejectNilReceiver(t *testing.T) {
 				}
 				return err
 			},
-			},
 		},
 	}
 
