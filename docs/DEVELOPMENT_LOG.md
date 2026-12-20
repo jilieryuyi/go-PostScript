@@ -8067,3 +8067,13 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 
 
 - Follow-up trace resolved the Nested Stopped observer depth report: the observer runs while the original top-level integer 42 remains pending beneath the outer Stopped marker and its integer-8 procedure continuation. The previous expected depth of 2 omitted that valid caller continuation. Updated the consolidated VM test to assert depth 3 and verify all three positions; no runtime change was needed for this symptom.
+
+
+## 2026-12-20 — Increment 1242: Parser preflight and snapshot remediation
+- Archived `docs/plans/2026-12-20-parser-preflight-diagnostic-fidelity-increment-1242.md`.
+- CI #3347 Parser diagnostics identified malformed atom payloads being discovered only after preceding tokens had advanced the cursor. `validateTokenStreamSourceOrder` now preflights atom and homogeneous numeric-array payloads before traversal, without invoking resolver callbacks.
+- Invalid negative source spans now report the original offending token start rather than normalizing negative offsets to zero.
+- Slice graph discovery and cloning now derive backing pointers from full-capacity views for `[]any`, `[]byte`, and BOS object tables. This preserves zero-length slices with positive capacity and allows overlapping regions to share one detached snapshot.
+- Updated the transitive overlapping-byte-view test to mutate the full-capacity slices instead of indexing beyond their visible lengths.
+- Corrected self-cycle and shared-cycle AST assertions that expected an extra expansion after a reference index had already repeated on the active recursion path.
+- Remaining: verify resolver-time mutations of overlapping nested payloads, BOS CRLF split-boundary spans, and obtain a fresh Parser coverage report. No coverage pass is claimed.
