@@ -536,5 +536,5 @@
 - [x] Archived a dedicated plan before implementation.
 - [x] Added four public-source cases for BOS token variants 128–131; each has two top-level Type 9 arrays referencing the same third object record, surrounded by ASCII names.
 - [x] Asserted both siblings independently materialize `[42]`, use distinct child storage, and preserve ASCII/BOS/ASCII root order.
-- [ ] Validate gofmt, full tests, 100% Lexer/Parser statement coverage, Race, all Fuzz targets and Vet in CI for final source commit `431056590c24a5e8464b227757c84d47e8577133`; pending run discovery.
+- [x] CI #3623 (run `50614650673`, source SHA `431056590c24a5e8464b227757c84d47e8577133`) passed gofmt, full tests, 100% Lexer/Parser statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
 - No production changes or new test files. Tests remain in `parser/parser_test.go`; plan: `docs/plans/2026-12-20-public-source-bos-shared-array-endianness-increment-1436.md`.
