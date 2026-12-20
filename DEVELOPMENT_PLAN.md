@@ -1778,16 +1778,6 @@
 - Status: planned; implementation gated on CI #3796 terminal result.
 
 
-## Increment 1513 — Verify CRLF crossing BOS record-field boundaries — PLANNED
-- [x] Increment 1512 completed; CI #3796 passed all workflow steps.
-- [x] Audited opaque payload advancement: a CR at the tag byte can be immediately followed by LF in the next object-record field when the valid string-length metadata is chosen accordingly.
-- [ ] Add valid big-endian and little-endian BOS string fixtures where tag CR and the first length byte LF form a CRLF pair across adjacent record fields.
-- [ ] Verify ParseSource preserves the tag and string payload, and computes the following ASCII token's exact line/column.
-- [ ] Cover all four BOS token variants and keep the test in `parser/parser_test.go`.
-- [ ] Complete all hosted CI gates on final source SHA.
-- Plan: `docs/plans/2026-12-21-postscript-bos-crlf-record-field-boundary-increment-1513.md`.
-
-
 ### Increment 1513 audit refinement — IN PROGRESS
 - [x] CI #3796 passed all workflow steps on tested source SHA ab5837365df04e877cb5904633f5d1a5182d9bc1: formatting, full tests, Lexer/Parser 100% statement coverage, Race, all three Fuzz targets, and Vet.
 - [x] Audited existing Lexer and ParseSource tests for header truncation, fixed record truncation, extended length/count, scalar fields, and subsidiary tags.
