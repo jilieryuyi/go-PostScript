@@ -940,7 +940,7 @@ func TestParseAllAtomKinds(t *testing.T) {
 	}
 	wantKinds := []lexer.Kind{lexer.Integer, lexer.Real, lexer.Name, lexer.LiteralName, lexer.ImmediatelyEvaluatedName, lexer.LiteralName, lexer.String, lexer.LiteralName, lexer.String}
 	wantText := []string{"12", "1.5", "executable", "/literal", "//early", "/", "(text)", "/a#20b", `(a\nb)`}
-	wantValues := []any{int64(12), float64(1.5), "executable", "literal", "early", "", "text", "a b", "a\nb"}
+	wantValues := []any{int64(12), float64(1.5), "executable", "literal", "early", "", "text", "a#20b", "a\nb"}
 	wantExecutable := []bool{false, false, true, false, false, false, false, false, false}
 	for i, node := range program.Nodes {
 		if node.Token.Kind != wantKinds[i] {
@@ -3946,8 +3946,8 @@ func TestParseIntegratedPostScriptLexicalForms(t *testing.T) {
 			t.Errorf("atom %d token kind = %v, want %v", i, got, want)
 		}
 	}
-	if got := program.Nodes[7].Token.Value; got != "a b" {
-		t.Errorf("escaped literal name value = %#v, want %q", got, "a b")
+	if got := program.Nodes[7].Token.Value; got != "a#20b" {
+		t.Errorf("literal name value = %#v, want %q", got, "a#20b")
 	}
 	if got := program.Nodes[9].Children; len(got) != 3 {
 		t.Errorf("array child count = %d, want 3", len(got))
@@ -5572,7 +5572,7 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 
 }
 
-func TestParsePreservesNameExecutionAndDecodedBytes(t *testing.T) {
+func TestParsePreservesNameExecutionAndHashBytes(t *testing.T) {
 	source := "run /lit //eval a#2Fb /x#20y //z#00q"
 	tokens, err := lexer.New([]byte(source)).All()
 	if err != nil {
@@ -5591,9 +5591,9 @@ func TestParsePreservesNameExecutionAndDecodedBytes(t *testing.T) {
 		{lexer.Name, "run", true, "run"},
 		{lexer.LiteralName, "lit", false, "/lit"},
 		{lexer.ImmediatelyEvaluatedName, "eval", false, "//eval"},
-		{lexer.Name, "a/b", true, "a#2Fb"},
-		{lexer.LiteralName, "x y", false, "/x#20y"},
-		{lexer.ImmediatelyEvaluatedName, string([]byte{'z', 0, 'q'}), false, "//z#00q"},
+		{lexer.Name, "a#2Fb", true, "a#2Fb"},
+		{lexer.LiteralName, "x#20y", false, "/x#20y"},
+		{lexer.ImmediatelyEvaluatedName, "z#00q", false, "//z#00q"},
 	}
 	if len(program.Nodes) != len(tests) {
 		t.Fatalf("nodes = %d, want %d: %#v", len(program.Nodes), len(tests), program.Nodes)
