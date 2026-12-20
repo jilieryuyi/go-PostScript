@@ -85,3 +85,13 @@ Restore a trustworthy green test baseline before adding Increment 1267's new str
 - [x] Commit: `7a7de64d5687cdee397c4d092dd3331b6b25583d`.
 - [x] CI #3400 run `50566370207` was cancelled by the next push because workflow concurrency uses `cancel-in-progress: true`.
 - [ ] CI #3401 run `50566448031` is pending for the combined Lexer and Object test changes.
+
+
+## Test-quality audit findings (not yet changed)
+- `TestDictionaryCopyFromAllowsReadOnlySource` expects the first key value `"get"` although the test inserts `"shared"`; likely an assertion typo.
+- `TestCompositeValueSnapshotsAreDetachedFromSourceAndViews` mutates its own snapshot byte to `'X'` and later expects the snapshot to revert to `"bc"`; this contradicts detached snapshot semantics.
+- `TestDictionaryDeleteRetainsExternalCompositeReferences` creates a nested dictionary with capacity 1, fills it, then attempts a second insertion; the fixture does not leave room for the operation under the documented fixed-capacity API.
+- `TestDictionaryCopyFromMutuallyReferencingSourceAndDestination` inserts a third destination key after constructing/copying two entries into a capacity-2 dictionary.
+- `TestParseBOSIEEE754FiniteRealSourceToAST` expects negative finite values to have a false sign bit; this contradicts IEEE-754 sign preservation.
+- These are test expectation/fixture defects, not grounds to weaken production behavior. Correct only after checking the complete surrounding contract; keep source changes isolated from test-only corrections.
+- Access-mode expectations around `ReadOnly` versus executable snapshots also need PLRM verification before changing either implementation or tests.
