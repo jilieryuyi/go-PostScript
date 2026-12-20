@@ -1167,3 +1167,10 @@
 - [ ] Add nested public ParseSource coverage for hash-bearing executable and literal names.
 - [ ] Verify exact values, flags, spelling, and CRLF-aware source spans; keep tests in parser/parser_test.go.
 - [ ] Complete all CI gates before marking complete.
+
+
+### Increment 1471 implementation update
+- [x] Added TestParseSourceNestedHashSuffixedNamesRemainOrdinaryNameData to parser/parser_test.go.
+- [x] Covered executable hash names in arrays, literal hash names in procedures, and mixed literal-key/executable-value dictionary entries.
+- [x] Covered bare #, #0, #GG, a#, a#0, a#GG, /#, /a#0, /a#GG, /key#, value#0, /key#GG, and #GG; asserted exact token values, flags, spelling, and CRLF-aware spans.
+- [ ] CI #3697 (50650518942) pending on source SHA 7907d02c0adedd449a5bc562abc0603397d577d4.
