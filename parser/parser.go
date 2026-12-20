@@ -1106,44 +1106,44 @@ func validateTokenStreamSourceOrder(tokens []lexer.Token) error {
 		}
 	}
 	if eofIndex >= 0 && eofIndex != len(tokens)-1 {
-		return &SyntaxError{Position: tokens[eofIndex].Start, Message: "tokens found after EOF"}
+		return &SyntaxError{Position: normalizeDiagnosticPosition(tokens[eofIndex].Start), Message: "tokens found after EOF"}
 	}
 	if eofIndex < 0 {
 		position := lexer.Position{}
 		if len(tokens) > 0 {
 			position = tokens[len(tokens)-1].End
 		}
-		return &SyntaxError{Position: position, Message: "token stream is missing EOF"}
+		return &SyntaxError{Position: normalizeDiagnosticPosition(position), Message: "token stream is missing EOF"}
 	}
 	var previousEnd lexer.Position
 	hasPrevious := false
 	for _, tok := range tokens {
 		if err := validateTokenKind(tok); err != nil {
-			return &SyntaxError{Position: tok.Start, Message: err.Error()}
+			return &SyntaxError{Position: normalizeDiagnosticPosition(tok.Start), Message: err.Error()}
 		}
 		if err := validateTokenSourceSpan(tok); err != nil {
-			return &SyntaxError{Position: tok.Start, Message: err.Error()}
+			return &SyntaxError{Position: normalizeDiagnosticPosition(tok.Start), Message: err.Error()}
 		}
 		if err := validatePositionCoordinates(tok.Start); err != nil {
-			return &SyntaxError{Position: tok.Start, Message: err.Error()}
+			return &SyntaxError{Position: normalizeDiagnosticPosition(tok.Start), Message: err.Error()}
 		}
 		if err := validatePositionCoordinates(tok.End); err != nil {
-			return &SyntaxError{Position: tok.End, Message: err.Error()}
+			return &SyntaxError{Position: normalizeDiagnosticPosition(tok.End), Message: err.Error()}
 		}
 		if tok.Kind == lexer.EOF && tok.Start != tok.End {
-			return &SyntaxError{Position: tok.Start, Message: "EOF token must have zero-width span"}
+			return &SyntaxError{Position: normalizeDiagnosticPosition(tok.Start), Message: "EOF token must have zero-width span"}
 		}
 		if err := validateStructuralTokenPayload(tok); err != nil {
-			return &SyntaxError{Position: tok.Start, Message: err.Error()}
+			return &SyntaxError{Position: normalizeDiagnosticPosition(tok.Start), Message: err.Error()}
 		}
 		// Validate every self-contained token payload before parseTokens can
 		// consume an earlier valid token. This keeps malformed external token
 		// streams transactional while avoiding resolver callback side effects.
 		if err := validateAtomPayload(tok); err != nil {
-			return &SyntaxError{Position: tok.Start, Message: err.Error()}
+			return &SyntaxError{Position: normalizeDiagnosticPosition(tok.Start), Message: err.Error()}
 		}
 		if err := validateHomogeneousNumberArrayPayload(tok); err != nil {
-			return &SyntaxError{Position: tok.Start, Message: err.Error()}
+			return &SyntaxError{Position: normalizeDiagnosticPosition(tok.Start), Message: err.Error()}
 		}
 		positioned := tok.Start != (lexer.Position{}) || tok.End != (lexer.Position{})
 		if !positioned {
@@ -1151,14 +1151,14 @@ func validateTokenStreamSourceOrder(tokens []lexer.Token) error {
 		}
 		if hasPrevious && tok.Start.Offset < previousEnd.Offset {
 			return &SyntaxError{
-				Position: tok.Start,
+				Position: normalizeDiagnosticPosition(tok.Start),
 				Message:  fmt.Sprintf("overlapping or out-of-order token source span: previous end offset %d, current start offset %d", previousEnd.Offset, tok.Start.Offset),
 			}
 		}
 		if hasSourceCoordinates(tok.Start) && hasSourceCoordinates(tok.End) &&
 			positionPrecedes(tok.End, tok.Start) {
 			return &SyntaxError{
-				Position: tok.End,
+				Position: normalizeDiagnosticPosition(tok.End),
 				Message: fmt.Sprintf("token source coordinates move backward: start %d:%d, end %d:%d",
 					tok.Start.Line, tok.Start.Column, tok.End.Line, tok.End.Column),
 			}
@@ -1166,19 +1166,19 @@ func validateTokenStreamSourceOrder(tokens []lexer.Token) error {
 		if hasPrevious && hasSourceCoordinates(previousEnd) && hasSourceCoordinates(tok.Start) &&
 			positionPrecedes(tok.Start, previousEnd) {
 			return &SyntaxError{
-				Position: tok.Start,
+				Position: normalizeDiagnosticPosition(tok.Start),
 				Message: fmt.Sprintf("token source coordinates move backward: previous end %d:%d, current start %d:%d",
 					previousEnd.Line, previousEnd.Column, tok.Start.Line, tok.Start.Column),
 			}
 		}
 		if hasSourceCoordinates(tok.Start) && hasSourceCoordinates(tok.End) {
 			if err := validateOffsetCoordinateDelta(tok.Start, tok.End, false); err != nil {
-				return &SyntaxError{Position: tok.End, Message: err.Error()}
+				return &SyntaxError{Position: normalizeDiagnosticPosition(tok.End), Message: err.Error()}
 			}
 		}
 		if hasPrevious && hasSourceCoordinates(previousEnd) && hasSourceCoordinates(tok.Start) {
 			if err := validateOffsetCoordinateDelta(previousEnd, tok.Start, true); err != nil {
-				return &SyntaxError{Position: tok.Start, Message: err.Error()}
+				return &SyntaxError{Position: normalizeDiagnosticPosition(tok.Start), Message: err.Error()}
 			}
 		}
 		previousEnd = tok.End
@@ -1189,6 +1189,13 @@ func validateTokenStreamSourceOrder(tokens []lexer.Token) error {
 
 // normalizeDiagnosticPosition prevents malformed negative offsets from
 // leaking into public syntax-error locations. It does not modify token data.
+func normalizeDiagnosticPosition(position lexer.Position) lexer.Position {
+	if position.Offset < 0 {
+		position.Offset = 0
+	}
+	return position
+}
+
 // validatePositionCoordinates accepts either unspecified (0, 0) metadata or
 // complete one-based line/column coordinates.
 func validatePositionCoordinates(position lexer.Position) error {

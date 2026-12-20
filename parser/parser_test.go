@@ -42227,3 +42227,35 @@ func TestParseHomogeneousIEEE754NonFiniteSourceToAST(t *testing.T) {
 		})
 	}
 }
+
+
+func TestNormalizeDiagnosticPosition(t *testing.T) {
+	tests := []struct {
+		name string
+		in   lexer.Position
+		want lexer.Position
+	}{
+		{
+			name: "negative offset is clamped",
+			in:   lexer.Position{Offset: -1},
+			want: lexer.Position{},
+		},
+		{
+			name: "negative offset preserves line and column",
+			in:   lexer.Position{Offset: -7, Line: 3, Column: 9},
+			want: lexer.Position{Offset: 0, Line: 3, Column: 9},
+		},
+		{
+			name: "non-negative offset is unchanged",
+			in:   lexer.Position{Offset: 12, Line: 2, Column: 4},
+			want: lexer.Position{Offset: 12, Line: 2, Column: 4},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := normalizeDiagnosticPosition(tt.in); got != tt.want {
+				t.Fatalf("normalizeDiagnosticPosition(%+v) = %+v, want %+v", tt.in, got, tt.want)
+			}
+		})
+	}
+}
