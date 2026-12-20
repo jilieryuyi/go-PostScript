@@ -148,9 +148,9 @@
 
 ## Increment 1386 — PLRM string, delimiter, and trivia audit
 - [x] Initial inventory completed: `lexer/lexer.go` scanner entry points reviewed; `lexer/lexer_test.go` already groups the extensive string/name/delimiter/trivia regression suite.
-- [ ] PLRM rule-by-rule audit and gap decision pending.
-- [ ] Any regression tests remain consolidated in `lexer/lexer_test.go`.
-- [ ] CI validation deferred until #3550 is terminal.
+- [x] PLRM rule-by-rule audit completed; no specification gap found.
+- [x] Existing regression tests already cover the audited cases and remain consolidated in `lexer/lexer_test.go`.
+- [ ] CI validation deferred until #3550 is terminal (queued; no runner steps yet).
 
 
 ## Increment 1386 — PLRM string/delimiter/trivia audit result
