@@ -2238,3 +2238,12 @@
 - Next: confirm a new run replaces stale work and receives a runner. If still queued, investigate runner labels/access and account/org concurrency rather than rotating group names.
 - No Go tests or coverage pass claimed in this increment.
 - Plan archive: docs/plans/2026-12-20-latest-source-ci-priority-increment-1327.md.
+
+
+### Increment 1328 — Exact begin/end scope transition guard
+- Code review of increment 1326 found that the integrity guard exempted callbacks solely by operator name. A custom `OperatorRegistry` can register a callback named `begin` or `end`, so the previous check allowed arbitrary in-place dictionary-stack mutation through that name-based exception.
+- Replaced the broad exemption with exact transition validation: `begin` can append one entry while preserving the entire prior prefix; `end` can remove one final entry while preserving the remaining prefix; all other operators must preserve the full stack membership.
+- Added three regression subtests in `vm/vm_test.go`: fake begin replaces an existing entry, fake begin pushes multiple entries, and fake end pops multiple entries. Each verifies the integrity error and transactional rollback.
+- CI #3485 (run 50581976915) has a queued test job but no steps/logs. No local Go execution or CI pass is claimed.
+- GitHub's current troubleshooting guidance documents out-of-sync queued runs with no jobs as an Actions scheduler issue that may require Support intervention. Avoid further concurrency-group rotation unless a new independent blocker is evidenced.
+- Plan archive: docs/plans/2026-12-20-begin-end-scope-transition-guard-increment-1328.md.

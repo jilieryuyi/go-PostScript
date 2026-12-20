@@ -24885,6 +24885,80 @@ func TestExecuteRollsBackRandomStateOnFailureAndPreservesItOnSuccess(t *testing.
 	}
 }
 
+// TestExecuteRejectsMalformedBeginEndScopeMutations verifies that custom
+// registries cannot bypass dictionary-stack integrity checks by reusing the
+// reserved begin/end operator names with invalid stack mutations.
+func TestExecuteRejectsMalformedBeginEndScopeMutations(t *testing.T) {
+	tests := []struct {
+		name   string
+		op     string
+		mutate func(*ExecutionContext) error
+	}{
+		{
+			name: "begin replaces an existing entry",
+			op:   "begin",
+			mutate: func(context *ExecutionContext) error {
+				context.DictionaryStack.values[0] = context.UserDictionary
+				return nil
+			},
+		},
+		{
+			name: "begin pushes multiple entries",
+			op:   "begin",
+			mutate: func(context *ExecutionContext) error {
+				dictionary, err := object.NewDictionary(1)
+				if err != nil {
+					return err
+				}
+				if err := context.DictionaryStack.Push(dictionary); err != nil {
+					return err
+				}
+				return context.DictionaryStack.Push(dictionary)
+			},
+		},
+		{
+			name: "end pops multiple entries",
+			op:   "end",
+			mutate: func(context *ExecutionContext) error {
+				if _, err := context.DictionaryStack.Pop(); err != nil {
+					return err
+				}
+				_, err := context.DictionaryStack.Pop()
+				return err
+			},
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			context, err := NewExecutionContext(8, 4, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			registry := NewOperatorRegistry()
+			if err := registry.Register(test.op, test.mutate); err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, registry, 8)
+			if err != nil {
+				t.Fatal(err)
+			}
+			permanent := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
+			err = interpreter.Execute(&object.Program{Objects: []object.Object{
+				{Kind: object.OperatorKind, Value: test.op},
+			}})
+			if err == nil || !strings.Contains(err.Error(), "operator modified dictionary stack entries") {
+				t.Fatalf("Execute error = %v, want malformed scope-transition error", err)
+			}
+			if !reflect.DeepEqual(context.DictionaryStack.values, permanent) {
+				t.Fatalf("dictionary stack after rejected mutation = %#v, want %#v", context.DictionaryStack.values, permanent)
+			}
+			if context.executionGuard.isActive() {
+				t.Fatal("execution guard remained active after rejected scope mutation")
+			}
+		})
+	}
+}
+
 func TestExecuteRejectsExtensionCorruptionOfPermanentDictionaryBase(t *testing.T) {
 	tests := []struct {
 		name   string

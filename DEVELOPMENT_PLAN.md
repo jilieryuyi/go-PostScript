@@ -6864,3 +6864,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] If the latest job remains queued even after stale run cancellation, inspect repository/organization runner access, labels, account concurrency, and GitHub Actions service state; do not rotate concurrency group names again.
 - Validation: CI configuration and plan records committed; no Go tests or coverage result claimed.
 - Plan archive: docs/plans/2026-12-20-latest-source-ci-priority-increment-1327.md.
+
+
+## Increment 1328 — Validate exact begin/end dictionary-stack transitions
+- [x] Reviewed the callback guard added in increment 1326 and found a bypass: it exempted any callback named `begin` or `end`, including a custom registry implementation with those names.
+- [x] Tightened the guard so `begin` may preserve all prior entries and append exactly one dictionary, while `end` may remove exactly the final entry and preserve the remaining prefix. Other operators must leave membership unchanged.
+- [x] Added regression subtests in the existing `vm/vm_test.go` for a fake `begin` replacing an existing entry, a fake `begin` pushing multiple entries, and a fake `end` popping multiple entries. Assertions cover error classification, rollback, and execution-guard cleanup.
+- [ ] Run focused VM tests and full suite; CI #3485 still has a queued job and no runner logs.
+- [ ] Verify Race, Fuzz, Vet, formatting, and Lexer/Parser 100.0% coverage on the current source.
+- Validation: code and regression tests committed; no test execution or pass claimed.
+- Plan archive: docs/plans/2026-12-20-begin-end-scope-transition-guard-increment-1328.md.

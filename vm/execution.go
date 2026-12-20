@@ -467,10 +467,34 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 			context.ExecutionStack != executionStack
 		dictionaryMetadataChanged := context.SystemDictionary != systemDictionary || context.UserDictionary != userDictionary
 		dictionaryEntriesChanged := false
-		// Only the built-in begin/end operators may alter dictionary-stack
-		// membership. Extension callbacks must not bypass the VM's scope rules
-		// by directly pushing, popping, or replacing stack entries.
-		if name != "begin" && name != "end" {
+		// begin/end are the only operators allowed to change dictionary-stack
+		// membership, and each may change it by exactly one valid scope step.
+		// Checking only the operator name would let an extension registered in
+		// a custom registry bypass this guard by using the same name.
+		switch name {
+		case "begin":
+			if len(dictionaryStack.values) == len(dictionaryEntriesBefore)+1 {
+				for index, dictionary := range dictionaryEntriesBefore {
+					if dictionaryStack.values[index] != dictionary {
+						dictionaryEntriesChanged = true
+						break
+					}
+				}
+			} else if len(dictionaryStack.values) != len(dictionaryEntriesBefore) {
+				dictionaryEntriesChanged = true
+			}
+		case "end":
+			if len(dictionaryEntriesBefore) == len(dictionaryStack.values)+1 {
+				for index, dictionary := range dictionaryStack.values {
+					if dictionaryEntriesBefore[index] != dictionary {
+						dictionaryEntriesChanged = true
+						break
+					}
+				}
+			} else if len(dictionaryStack.values) != len(dictionaryEntriesBefore) {
+				dictionaryEntriesChanged = true
+			}
+		default:
 			if len(dictionaryStack.values) != len(dictionaryEntriesBefore) {
 				dictionaryEntriesChanged = true
 			} else {

@@ -7231,3 +7231,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Verify latest CI starts and validate all test/coverage gates.
 - If no runner is assigned after stale runs are superseded, investigate runner availability/permissions and concurrency quota; do not repeatedly change group names.
 - No test pass or coverage percentage is claimed.
+
+
+## Increment 1328 — Exact begin/end scope transition guard
+- [x] Closed the custom-registry bypass where any callback named `begin` or `end` could previously mutate dictionary-stack membership without shape validation.
+- [x] Only a one-entry append for `begin` or one-entry pop for `end` is accepted; prior stack entries must retain identity.
+- [x] Added grouped regression coverage to existing `vm/vm_test.go`; no new test file.
+- [ ] Verify focused VM tests, full suite, race, fuzz, vet, formatting, and Lexer/Parser coverage when a runner executes.
+- CI #3485 remains queued; no test pass is claimed.
