@@ -21873,7 +21873,7 @@ func TestParseTransitiveOverlappingBOSRootsMaterializeIndependently(t *testing.T
 	if backing[1].Value != int64(41) || backing[3].Value != int64(82) || backing[5].Value != int64(123) {
 		t.Fatalf("AST mutation changed caller-owned object records: %#v", backing)
 	}
-	if p.pos != 3 || p.depth != 0 {
+	if p.pos != 4 || p.depth != 0 {
 		t.Fatalf("parser state after Parse() = pos %d depth %d, want 4/0", p.pos, p.depth)
 	}
 }
