@@ -12,8 +12,9 @@ Exercise public-source parser diagnostics when a valid BOS payload occurs inside
 - [x] Archive this plan before source changes.
 - [ ] Add focused public `ParseSource` cases with a BOS payload inside nested array/procedure/dictionary structures, then trigger EOF and a mismatched closer.
 - [ ] Assert SyntaxError messages and exact byte/line/column positions after the BOS payload.
-- [ ] Validate gofmt, `go test ./...`, Lexer/Parser 100% statement coverage and gate, Race, all configured Fuzz targets, and Vet in hosted CI.
-- [ ] Record/correct any CI failures and close only after all gates pass on the final source revision.
+- [x] Hosted CI #3637 (run `50618307992`, final source SHA `ae7a28caa32c35a19e7895274613352b0da7a382`) passed gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
+- [x] Confirmed the final workflow run and test job both completed successfully; no CI failures required correction.
+- [x] Closed Increment 1445 after all gates passed on the final source revision.
 
 ## Constraints
 - Direct development on `main`; no feature branches.
@@ -31,3 +32,9 @@ Exercise public-source parser diagnostics when a valid BOS payload occurs inside
 - [x] Added `TestParseSourceBOSNestedCompositeDiagnosticsUsePostPayloadPositions` to `parser/parser_test.go`.
 - [x] Added EOF-after-BOS and mismatched-closer-after-BOS cases; both assert exact byte/line/column diagnostics after the binary payload.
 - Source test commit: `ae7a28caa32c35a19e7895274613352b0da7a382`; hosted CI validation pending.
+
+
+## Validation closure
+- CI #3637: https://github.com/jilieryuyi/go-PostScript/actions/runs/50618307992
+- Final source commit: `ae7a28caa32c35a19e7895274613352b0da7a382`.
+- All required hosted checks passed; Increment 1445 is complete.
