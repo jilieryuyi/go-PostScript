@@ -11,9 +11,9 @@ Branch: `main`
 
 ## Tasks
 - [x] Archive this corrective plan before editing source.
-- [ ] Restore ReadOnly to Array and String `CanExecute`.
-- [ ] Restore ReadOnly in `accessCanRestrict` execute-permission calculation, allowing ReadOnly -> ExecuteOnly while still rejecting ExecuteOnly -> ReadOnly.
-- [ ] Restore ReadOnly in Array executable snapshot test cases.
+- [x] Restore ReadOnly to Array and String `CanExecute`.
+- [x] Restore ReadOnly in `accessCanRestrict` execute-permission calculation, allowing ReadOnly -> ExecuteOnly while still rejecting ExecuteOnly -> ReadOnly.
+- [x] Restore ReadOnly in Array executable snapshot test cases.
 - [ ] Run CI and inspect object tests, race tests, and full package results.
 - [ ] Amend Increment 1244 status/log to explicitly mark its implementation as corrected by this increment; do not claim Increment 1244 passed CI.
 
