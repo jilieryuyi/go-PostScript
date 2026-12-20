@@ -205,3 +205,11 @@ Restore a trustworthy green test baseline before adding Increment 1267's new str
 - [ ] Resolver parity fuzz tests compare cloned BOS graph payload pointers; adjust parity assertion to compare AST semantics while retaining identity assertions inside each individual parse.
 - [ ] BOS metadata precedence and negative array-reference/length mismatch need spec-aligned validation-order review.
 - [ ] Remaining Parser issues: depth accounting across shared roots, resolver side-effect preflight, token-snapshot aliasing/capacity-tail mutation, and cycle retry budget rollback.
+
+
+## CI #3409 correction and retry
+- [x] CI #3409 failed before test execution because the pending-CR simplification left an extra closing brace in `lexer/binary.go`; diagnostic artifact `17342690498` confirms syntax error at line 310 and explains skipped tests/fuzz/vet.
+- [x] Corrected the block structure and retained the intended invariant: pendingCR means the next source byte is LF, so it is consumed once without a redundant byte test.
+- [x] Corrected the numeric alias test's length expectation: when integer and real keys are equal, the second Put replaces the value and dictionary length remains 1.
+- [x] Follow-up commit `942024f2abacff19fa38058d1c7ec64c52987f29`.
+- [ ] CI #3410 validates syntax, formatting, Lexer/Parser coverage, and the actual Object/Parser/VM test set.
