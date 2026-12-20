@@ -2557,3 +2557,10 @@
 - [x] Runtime dictionary pair/key validation and operator execution correctly remain outside the structural Parser.
 - [x] No missing Parser case; CI #3823 passed all 17 gates on SHA fb0a2abab9668e582a837afb1d67ada60374aed1.
 - Plan: docs/plans/2026-12-21-plrm-3-2-2-parser-structure-semantic-boundary-audit-increment-1526.md.
+
+
+## Increment 1527 — IMPLEMENTED, CI PENDING
+- [x] Added public-domain `doretree.ps` fixture and rights/provenance README.
+- [x] Added public ParseSource corpus regression in parser/parser_test.go; tests remain consolidated.
+- [ ] CI #3825 pending on final source SHA ad214dc1380677ecbf1715a0ae7b178eadab6ad0. CI #3824 exposed only gofmt spacing, fixed in final commit.
+- Plan: docs/plans/2026-12-21-public-domain-postscript-corpus-integration-increment-1527.md.
