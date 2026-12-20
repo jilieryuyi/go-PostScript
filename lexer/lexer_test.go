@@ -13526,3 +13526,36 @@ func TestLexBOSAllRecoveryAfterDecodeErrorAcrossHeaders(t *testing.T) {
 		}
 	}
 }
+
+
+// TestLexBinaryTokenIntroducersRemainDataInStringsAndComments exhaustively
+// checks every byte reserved as a binary token introducer in the contexts where
+// PostScript treats it as ordinary source data.
+func TestLexBinaryTokenIntroducersRemainDataInStringsAndComments(t *testing.T) {
+	for value := 128; value <= 159; value++ {
+		b := byte(value)
+		t.Run(fmt.Sprintf("byte-"+strconv.Itoa(value)), func(t *testing.T) {
+			stringSource := []byte{'(', b, ')'}
+			stringTokens, err := New(stringSource).All()
+			if err != nil {
+				t.Fatalf("lex parenthesized string containing byte %d: %v", value, err)
+			}
+			if len(stringTokens) != 2 || stringTokens[0].Kind != String ||
+				stringTokens[0].Value != string([]byte{b}) ||
+				stringTokens[0].Text != string(stringSource) ||
+				stringTokens[1].Kind != EOF {
+				t.Fatalf("string tokens for byte %d = %#v, want one-byte String and EOF", value, stringTokens)
+			}
+
+			commentSource := append([]byte{'%', b, '\\n'}, []byte("tail")...)
+			commentTokens, err := New(commentSource).All()
+			if err != nil {
+				t.Fatalf("lex comment containing byte %d: %v", value, err)
+			}
+			if len(commentTokens) != 2 || commentTokens[0].Kind != Name ||
+				commentTokens[0].Value != "tail" || commentTokens[1].Kind != EOF {
+				t.Fatalf("comment tokens for byte %d = %#v, want Name(tail) and EOF", value, commentTokens)
+			}
+		})
+	}
+}
