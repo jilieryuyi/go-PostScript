@@ -13050,6 +13050,21 @@ func TestLexBOSHeaderCRLFAcrossStagedReads(t *testing.T) {
 	}
 }
 
+func TestLexBOSHeaderCRLFWithinStagedRead(t *testing.T) {
+	// The CRLF pair is wholly inside the initial three-byte header read.
+	// The header declares an impossible payload, but the pair must advance
+	// the source position exactly once before bounds validation fails.
+	source := []byte{128, '\r', '\n', 0, 0, 0}
+	l := &Lexer{src: source, off: 1, line: 1, col: 2}
+	_, err := l.scanBinaryObjectSequence(Position{Offset: 0, Line: 1, Column: 1}, 128)
+	if err == nil || !strings.Contains(err.Error(), "extended sequence length exceeds input size") {
+		t.Fatalf("scanBinaryObjectSequence() error = %v, want truncated-payload error", err)
+	}
+	if got := l.position(); got != (Position{Offset: 4, Line: 2, Column: 2}) {
+		t.Fatalf("position = %+v, want offset 4 line 2 column 2", got)
+	}
+}
+
 func TestLexBOSHeaderCRLFCrossesIntoPayload(t *testing.T) {
 	// Exercise the staged header reader with a CR at the end of its three-byte
 	// read and an LF as the first payload byte. The short declared payload then
