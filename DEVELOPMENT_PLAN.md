@@ -1503,3 +1503,8 @@
 - [x] Assertions cover decoded byte values, String/non-executable metadata, raw source spelling, AST context/order, and byte/line/column spans.
 - [x] No production code changes and no new test files.
 - [ ] Full hosted CI validation pending for source SHA `93918e27d182e04ff69df6ccbcdb5504c66aab8e`; CI #3744 (run `50663289368`) is queued.
+
+### Increment 1493 CI correction
+- [x] CI #3744 failed at gofmt on the initial test commit; tests were skipped and coverage/race failures were downstream effects, not test results.
+- [x] Removed the extra blank line in `parser/parser_test.go` (format-only commit `3f286522614a82c21800a816eb1ed9fa25e5c60d`).
+- [ ] Replacement CI #3745 (run `50663403721`) must pass all steps before Increment 1493 is complete.
