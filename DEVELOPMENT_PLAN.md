@@ -6170,12 +6170,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 ## Increment 1269 — VM dictionary string keys and callback error precedence
 - [x] Archived `docs/plans/2026-12-20-vm-dictionary-string-keys-and-callback-error-precedence-increment-1269.md` before implementation.
-- [ ] Normalize runtime `*object.String` keys for VM `load`, `store`, and `where`; preserve operands on unreadable/malformed keys.
-- [ ] Preserve extension callback errors when callback integrity mutations also occur; keep integrity errors when callbacks return nil.
-- [ ] Add regressions in existing `vm/vm_test.go`; no new test files.
+- [x] Normalize runtime `*object.String` keys for VM `load`, `store`, and `where`; current `vm/operator.go` contains `normalizeRuntimeDictionaryKey` and all three call sites.
+- [x] Preserve extension callback errors when callback integrity mutations also occur; retain integrity errors when callbacks return nil (implemented in the later VM execution/error-priority work; verify by CI).
+- [x] Add regressions in existing `vm/vm_test.go`; tests remain grouped in the module test file.
 - [ ] Run focused/full tests, gofmt, race, fuzz, vet, and inspect CI diagnostics; no validation result is claimed until observed.
 - [x] Confirmed the prior negative-half `round` concern is a false positive against Adobe PLRM Third Edition §8.2; existing greater-integer tie behavior is correct and must remain unchanged.
-- Status: plan archived; implementation pending.
+- Status: implementation is present; complete validation remains pending CI #3430.
 
 
 ## Increment 1270 — CI rounding expectation correction and VM baseline triage
@@ -6269,3 +6269,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Validate focused VM test, full suite, Race, Lexer/Parser coverage, Fuzz, and Vet through CI.
 - Source commit: `c417ec5b5dcaefce40e0463e02b2f4a0c7a3f50c`.
 - CI validation pending; no test pass claimed.
+
+
+## Increment 1282 — CI runner queue stabilization and plan reconciliation
+- [x] Archived `docs/plans/2026-12-20-ci-runner-queue-stabilization-and-plan-reconciliation-increment-1282.md`.
+- [x] Confirmed current source/test commit `c417ec5b5dcaefce40e0463e02b2f4a0c7a3f50c` is the target of Go CI #3430 (`50572763541`).
+- [x] Distinguished historical CI #3421 BOS errors from current main; subsequent Lexer fixes are present and must not be reverted.
+- [x] Reconciled Increment 1269 implementation status with current `vm/operator.go`; CI validation remains pending.
+- [ ] Preserve queued CI #3430 until runner allocation; inspect every validation step once it starts.
+- [ ] Resume Increment 1267 streaming/immediate-name work only after full tests, Race, 100% Lexer/Parser coverage, fuzz, and Vet pass.
+- Status: documentation reconciliation complete; hosted runner is still queued, so no validation pass is claimed.
