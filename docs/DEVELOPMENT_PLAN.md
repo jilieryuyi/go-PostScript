@@ -7290,3 +7290,11 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Inspect #3365 test, coverage, race, fuzz, and vet results once available.
 - [ ] Fix remaining failures in one grouped source commit and obtain a non-cancelled validation run.
 - [ ] Complete Parser statement coverage to 100.0%.
+
+
+### 2026-12-20 — Increment 1244: composite access permission matrix
+- [x] Archive `docs/plans/2026-12-20-object-composite-access-matrix-increment-1244.md`.
+- [x] Align Array/String execute access with the consolidated matrix: only `ReadWrite` and `ExecuteOnly` allow executable snapshots.
+- [x] Reject `ReadOnly -> ExecuteOnly` as an access escalation; read-only access does not include execute permission.
+- [x] Correct the stale Array executable-snapshot test to match the String test and consolidated access matrix.
+- [ ] Await CI verification of the object package and Race suite; continue with snapshot and dictionary failure clusters only after reviewing fresh logs.
