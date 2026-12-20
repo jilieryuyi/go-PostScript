@@ -60,3 +60,7 @@ Validate the Lexer → Parser public-source integration across the complete Post
 - [x] CI #3661 Lexer and Parser statement coverage reports completed; both 100.0% coverage gates passed.
 - [x] CI #3661 Race detector passed.
 - [ ] Lexer Fuzz, both Parser Fuzz targets, Vet and final cleanup remain in progress/pending.
+
+- [x] CI #3661 Lexer grammar Fuzz passed.
+- [x] CI #3661 Parser source grammar Fuzz passed.
+- [ ] Parser arbitrary-token-stream Fuzz, Vet, diagnostics upload and job completion remain in progress/pending.
