@@ -8951,3 +8951,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Parser coverage: 712/712 statements, 100.0%.
 - [x] Race detector, all three configured fuzz targets, and go vet passed on CI #3586.
 - [ ] Standard `go test ./...` did not run on #3586 because formatting failed; latest CI #3588 (50606408884) pending.
+
+
+## Increment 1413 — Lexer binary-introducer context matrix
+- [x] Plan created and archived incrementally on `main`.
+- [x] Reconfirmed all byte values 128–159 are the intended binary-token introducer range.
+- [ ] Regression matrix in `lexer/lexer_test.go` committed; local/hosted test validation pending.
+- [ ] Reconcile completion markers after CI.
+- CI #3588 (50606408884) was cancelled while still queued; no runner steps/logs and no passing claim.
