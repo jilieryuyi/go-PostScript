@@ -7,11 +7,11 @@ Close the remaining public Lexer regression gap around PLRM Third Edition §3.2.
 Adobe, *PostScript Language Reference*, Third Edition, §3.2.2 (Numbers): a radix token has the form `base#number`, with base 2–36; its digit sequence is unsigned; values are interpreted as an unsigned integer and converted to the implementation's integer representation. This repository currently models that representation as a 64-bit two's-complement bit pattern.
 
 ## Planned work
-- [ ] For every radix 2 through 36, verify the largest accepted unsigned 64-bit value (`2^64-1`) maps to the int64 bit pattern -1.
-- [ ] For every radix 2 through 36, verify `2^64` is classified as numeric syntax and produces the positioned numeric-range LexError rather than an executable Name.
-- [ ] Verify Lexer.All() returns no partial token slice on overflow and leaves the cursor at the end of the offending token.
-- [ ] Verify incremental Next() yields the same prefix and error as All(), including exact source position after CRLF.
-- [ ] Verify both paths can continue after the error and return the following valid Name and EOF with exact spans.
+- [x] For every radix 2 through 36, verify the largest accepted unsigned 64-bit value (`2^64-1`) maps to the int64 bit pattern -1.
+- [x] For every radix 2 through 36, verify `2^64` is classified as numeric syntax and produces the positioned numeric-range LexError rather than an executable Name.
+- [x] Verify Lexer.All() returns no partial token slice on overflow and leaves the cursor at the end of the offending token.
+- [x] Verify incremental Next() yields the same prefix and error as All(), including exact source position after CRLF.
+- [x] Verify both paths can continue after the error and return the following valid Name and EOF with exact spans.
 - [ ] Keep all cases in the existing `lexer/lexer_test.go`; do not create another test file.
 - [ ] Run gofmt, focused Lexer tests, full `go test ./...`, Lexer/Parser coverage gates, race, all configured fuzz targets, and vet through CI.
 - [ ] Record the exact source SHA and terminal CI conclusion before marking the increment complete.
@@ -21,3 +21,11 @@ All 35 radices pass the valid-boundary and overflow/recovery matrix; no producti
 
 ## Status
 Planned. Increment 1488 was validated by CI #3733 (run 50660095862); this plan is archived before the next source change.
+
+## Implementation checkpoint
+- Added `TestLexRadixIntegerOverflowIsAtomicAndMatchesNext` to the existing `lexer/lexer_test.go`.
+- The test covers all 35 bases, validates `2^64-1` as the `int64(-1)` bit pattern, and validates `2^64` as a numeric-range error.
+- Both `All()` and incremental `Next()` are checked for nil partial results, matching error positions, cursor position after CRLF, and suffix/EOF recovery.
+- No production code changes and no new test file.
+- Source commit: `c36a95f7e1d23eda592b8b04e5697da21ea600b6`.
+- [ ] Hosted CI for this exact source SHA remains pending; no test pass is claimed.
