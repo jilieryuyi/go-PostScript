@@ -1554,3 +1554,18 @@
 - [x] Tests remain in lexer/lexer_test.go; no new test file or production change.
 - [x] Source commit: `3775e4d8f28e576589cf827139a5d4c957d065b3`.
 - [ ] CI #3736 (run `50661510345`) full validation pending; no completion claim until all steps succeed.
+
+## Increment 1490 — Literal-string escape parity and source-span conformance — COMPLETED
+- [x] Eight boundary cases added to existing lexer test table; Lexer.Next()/All() parity verified for decoded value, raw spelling, token kind, byte spans and line/column positions.
+- [x] Octal length/truncation, escaped LF/CR/CRLF, ordinary CRLF, following Name and EOF verified.
+- [x] No production code changes and no new test files.
+- [x] CI #3739 (run 50661978192) passed every workflow step on SHA `6352323e8f68df42e1119e54949c7f8521f8bec6`, including gofmt, tests, both 100% coverage gates, Race, three Fuzz targets, Vet, diagnostics upload and cleanup.
+- Plan: `docs/plans/2026-12-21-postscript-literal-string-escape-parity-increment-1490.md`.
+
+## Increment 1491 — Literal-string ParseSource integration parity — PLANNED
+- [x] Detailed plan archived before implementation.
+- [ ] Audit existing parser string coverage and add only missing composite-context integration cases.
+- [ ] Verify decoded Value, raw Text, AST attributes/order and byte/line/column spans for continuation and CRLF normalization.
+- [ ] Keep tests consolidated in parser/parser_test.go; no new test file.
+- [ ] Full hosted CI validation pending.
+- Plan: `docs/plans/2026-12-21-postscript-literal-string-parse-source-integration-increment-1491.md`.
