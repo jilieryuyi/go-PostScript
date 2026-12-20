@@ -5977,5 +5977,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Add source-to-AST regression for homogeneous representations 48, 49, 176, and 177 with NaN and positive/negative infinity.
 - [x] Keep tests grouped in existing `parser/parser_test.go`; no new test file.
 - [ ] Execute focused/full Go tests, coverage, fuzz, race, and vet when execution is available.
-- [x] Check Actions for implementation commit; no workflow run was returned at time of inspection.
+- [x] Check Actions: test commit run #3386 was cancelled; subsequent style commit run #3387 remained queued. Neither is a pass.
 - Status: implementation/test regression committed; runtime behavior unchanged.
