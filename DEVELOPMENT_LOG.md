@@ -1881,3 +1881,9 @@
 - 未修改生产代码，未新增测试文件，所有相关测试集中在 parser/parser_test.go。
 - CI #3802（run 50675506307）在源码 SHA 72765f742d830fa6ee33cdd24e064b611276e199 全部通过：gofmt、go test ./...、Lexer/Parser 100% 语句覆盖率、Race、三个 Fuzz、go vet、诊断产物上传和清理。
 - 当前 main HEAD 2fd7dce1e31d5345d6189a88ef6f04d12d575a83 相比已测试源码仅有文档提交；Increment 1513 标记完成。
+
+
+## 2026-12-21 — Increment 1514 计划归档
+- 审计已有 Lexer 数组引用偏移、对象记录区边界、字符数据重叠、空数组引用测试，以及 Parser 共享/循环引用、深度限制和直接构造 Token 的引用验证。
+- 确认下一步聚焦 public ParseSource 的集成路径：错误类型/位置/无部分 Program、四种 BOS 编码和四种嵌套上下文；不重复低层 Lexer 测试。
+- 开发计划已先行归档至 docs/plans/2026-12-21-postscript-bos-array-reference-parsesource-increment-1514.md。测试继续集中在 parser/parser_test.go，不新增测试文件。
