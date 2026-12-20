@@ -38356,19 +38356,23 @@ func TestParserTopLevelASCIIMissDoesNotBlockLaterBOSHit(t *testing.T) {
 
 func TestParseBOSResolvedEncodedNamePreservesLiteralFlag(t *testing.T) {
 	for _, test := range []struct {
-		name           string
-		literal        bool
-		wantKind       lexer.Kind
-		wantExecutable bool
+		name             string
+		objectType       uint8
+		objectExecutable bool
+		literal          bool
+		wantKind         lexer.Kind
+		wantExecutable   bool
 	}{
-		{name: "literal", literal: true, wantKind: lexer.LiteralName, wantExecutable: false},
-		{name: "executable", literal: false, wantKind: lexer.Name, wantExecutable: true},
+		{name: "Type 3 literal", objectType: 3, literal: true, wantKind: lexer.LiteralName},
+		{name: "Type 3 executable", objectType: 3, objectExecutable: true, wantKind: lexer.Name, wantExecutable: true},
+		{name: "Type 6 ignores clear literal flag", objectType: 6, wantKind: lexer.ImmediatelyEvaluatedName},
+		{name: "Type 6 ignores set literal flag and executable bit", objectType: 6, objectExecutable: true, literal: true, wantKind: lexer.ImmediatelyEvaluatedName},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			sequence := &lexer.BinaryObjectSequenceData{
 				TopLevelCount: 1,
 				Objects: []lexer.BinaryObject{{
-					Type: 3, Length: ^uint16(0), Executable: !test.literal,
+					Type: test.objectType, Length: ^uint16(0), Executable: test.objectExecutable,
 					Value: lexer.EncodedSystemName{Index: 951, Literal: test.literal},
 				}},
 			}
