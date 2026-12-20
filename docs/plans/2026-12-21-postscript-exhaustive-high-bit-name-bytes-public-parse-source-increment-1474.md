@@ -37,3 +37,8 @@ Exercise every ordinary high-bit byte from 0xA0 through 0xFF through the public 
 - Builds one name payload containing every byte from 0xA0 through 0xFF and parses it as executable, literal, and immediately-evaluated names through public ParseSource.
 - Asserts exact raw token spelling/value bytes, token kind, execution attribute, AST order, and byte-oriented source spans for each form.
 - No production change, no new test file, and no additional Fuzz seed required because Increment 1473 already seeds raw-byte inputs. Hosted CI validation pending.
+
+
+## CI-driven formatting correction
+- CI #3706 reported one extra blank line before `TestParseSourceEveryHighBitNameByteRoundTrips`. Removed it in commit `cbcee1f64f3e8303cbfe24b0886a3ac959cb6a04`.
+- Full hosted CI validation on the corrected source is pending.
