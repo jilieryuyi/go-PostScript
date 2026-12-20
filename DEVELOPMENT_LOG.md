@@ -1015,3 +1015,5 @@
 ### Increment 1456 CI correction
 - CI #3659 failed because the new assertion compared a `[]byte` source slice directly with a string spelling. This prevented Parser tests from compiling, caused Parser coverage to report 0.0%, and made dependent Race/Parser Fuzz/Vet checks fail for the same build error.
 - Converted the selected source slice to string in source commit `eafe1b88334b72e774406fed2dcea97eaebef422`; replacement hosted CI pending.
+
+- The first Increment 1456 correction fixed the mixed-string test helper, but the newly added whitespace test contained the same []byte/string comparison independently. CI #3660 pinpointed the second occurrence at line 44883; converted that slice to string in source commit `07e76682081c4b3794471901f83127574de42adb`. Replacement CI pending.
