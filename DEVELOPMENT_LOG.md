@@ -2092,3 +2092,6 @@
 - 验证 ParseSource 返回 nil Program、原始 `*lexer.LexError`、精确错误消息及 token introducer 的 offset/line/column。
 - 仅修改既有 `parser/parser_test.go`，无生产代码变更、无新增测试文件。
 - 源码提交：`381f2151b456cadc46ce007f6f2f099ce5fcb8f7`；等待完整 CI 验收。
+
+
+- CI #3815 首轮：gofmt 因新增测试函数前多余空行失败，完整 go test 被跳过；Lexer/Parser 100.0% 覆盖率门禁通过。Race Detector 同时报告失败，需在 workflow 结束后获取诊断确认根因。Lexer Fuzz 已通过，Parser Source Fuzz 仍在执行。
