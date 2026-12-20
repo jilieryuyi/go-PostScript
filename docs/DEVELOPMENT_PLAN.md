@@ -7237,3 +7237,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Inspect CI #3350 after it runs; restore ordinary tests and Parser coverage.
 - [ ] Re-run Race, fuzz, and vet; target 100.0% Lexer/Parser coverage.
 - Status: investigation and plan archive committed; runtime fixes and CI validation pending.
+
+
+### 2026-12-20 — Increment 1240: executable-array and control-flow semantic trace
+- [x] Archive `docs/plans/2026-12-20-executable-array-and-control-flow-trace-increment-1240.md`.
+- [x] Recheck CI #3350 and current main HEAD.
+- [x] Re-extract VM Race failure messages; verify executable-array snapshot and standard `exec` registration.
+- [x] Audit marker completion, `stop`, and `exit` behavior.
+- [ ] Trace array operand/order failures and `exec` undefined-name to exact test setup.
+- [ ] Build minimal reproductions for nested Loop/Repeat/Stopped failures.
+- [ ] Apply evidence-based runtime fixes and add regressions in existing `vm/vm_test.go`.
+- [ ] Obtain fresh CI and restore Parser coverage; retain 100.0% Lexer/Parser goal.
+- Status: audit and plan archived; runtime fixes and CI verification remain open.
