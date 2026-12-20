@@ -13040,6 +13040,74 @@ func TestParseSourceNilResolverMatchesDefaultAPI(t *testing.T) {
 
 // TestParseSourceWithSystemNameResolverMixedOutcomes verifies resolved and
 // unresolved BOS name references coexist in one source-level parse.
+
+func TestParseSourceASCIIAndBOSType3NameSemanticEquivalence(t *testing.T) {
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		switch index {
+		case 0:
+			return "literal-add", true
+		case 1:
+			return "executable-currentfile", true
+		default:
+			return "", false
+		}
+	})
+
+	asciiProgram, err := ParseSourceWithSystemNameResolver([]byte{145, 0, 146, 1}, resolver)
+	if err != nil {
+		t.Fatalf("parse ASCII encoded names: %v", err)
+	}
+	record := func(objectType byte, executable bool, index byte) []byte {
+		first := objectType
+		if executable {
+			first |= 0x80
+		}
+		return []byte{first, 0, 0xff, 0xff, 0, 0, 0, index}
+	}
+	payload := append(record(3, false, 0), record(3, true, 1)...)
+	bosSource := append([]byte{128, 2, 0, 20}, payload...)
+	bosProgram, err := ParseSourceWithSystemNameResolver(bosSource, resolver)
+	if err != nil {
+		t.Fatalf("parse BOS Type 3 names: %v", err)
+	}
+	if asciiProgram == nil || len(asciiProgram.Nodes) != 2 {
+		t.Fatalf("ASCII program = %#v, want two top-level name nodes", asciiProgram)
+	}
+	if bosProgram == nil || len(bosProgram.Nodes) != 1 ||
+		bosProgram.Nodes[0].Kind != ArrayNode || len(bosProgram.Nodes[0].Children) != 2 {
+		t.Fatalf("BOS program = %#v, want one BOS root with two Type 3 children", bosProgram)
+	}
+
+	type nameSemantics struct {
+		nodeKind   NodeKind
+		tokenKind  lexer.Kind
+		value      any
+		executable bool
+	}
+	semantics := func(nodes []Node) []nameSemantics {
+		result := make([]nameSemantics, len(nodes))
+		for i, node := range nodes {
+			result[i] = nameSemantics{
+				nodeKind: node.Kind, tokenKind: node.Token.Kind,
+				value: node.Token.Value, executable: node.Executable,
+			}
+		}
+		return result
+	}
+	ascii := semantics(asciiProgram.Nodes)
+	bos := semantics(bosProgram.Nodes[0].Children)
+	if !reflect.DeepEqual(ascii, bos) {
+		t.Fatalf("ASCII name semantics = %#v, BOS Type 3 semantics = %#v; want identical AST name attributes", ascii, bos)
+	}
+	want := []nameSemantics{
+		{nodeKind: AtomNode, tokenKind: lexer.LiteralName, value: "literal-add", executable: false},
+		{nodeKind: AtomNode, tokenKind: lexer.Name, value: "executable-currentfile", executable: true},
+	}
+	if !reflect.DeepEqual(ascii, want) {
+		t.Fatalf("resolved ASCII/BOS semantics = %#v, want %#v", ascii, want)
+	}
+}
+
 func TestParseSourceWithSystemNameResolverMixedOutcomes(t *testing.T) {
 	record := func(objectType byte, executable bool, index byte) []byte {
 		first := objectType

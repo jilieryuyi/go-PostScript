@@ -6572,3 +6572,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt and focused Parser tests.
 - [ ] Confirm CI and full validation.
 - Validation remains pending; no tests claimed as executed.
+
+
+### Increment 1306 — ASCII/BOS Type 3 semantic parity
+- [x] Add a direct source-level comparison between ASCII encoded names and equivalent BOS Type 3 name records.
+- [x] Compare AST node kind, token kind, resolved value, and executable state.
+- [x] Assert both literal and executable name semantics are preserved identically.
+- [x] Keep the test beside existing Parser source/Resolver tests in parser/parser_test.go.
+- [ ] Run gofmt and focused Parser tests.
+- [ ] Run full tests, race, vet, fuzz, and lexer/parser coverage.
+- [ ] Confirm CI execution and repair demonstrated failures.
+- Validation: committed; no local Go execution claimed.
+- Plan archive: docs/plans/2026-12-20-ascii-bos-type3-semantic-parity-increment-1306.md.

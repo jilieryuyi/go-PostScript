@@ -6973,3 +6973,15 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 ### Increment 1305 follow-up correction
 - [x] Correct BOS record count/size and Type 6 child indexing after extending the mixed-outcome fixture.
 - [ ] Test and CI validation pending.
+
+
+## Increment 1306 — ASCII/BOS Type 3 semantic parity
+- [x] Add direct AST semantic parity test for ASCII encoded names and equivalent BOS Type 3 records.
+- [x] Compare node kind, token kind, resolved value, and executable flag.
+- [x] Cover both literal and executable names.
+- [x] Keep test in parser/parser_test.go.
+- [ ] gofmt and focused/full tests.
+- [ ] Race, vet, fuzz, and lexer/parser coverage verification.
+- [ ] CI confirmation and demonstrated failure repair.
+- Validation: pending; no test pass claimed.
+- Plan: docs/plans/2026-12-20-ascii-bos-type3-semantic-parity-increment-1306.md.
