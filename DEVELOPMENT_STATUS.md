@@ -7380,3 +7380,12 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Verified the exact resolver parity fuzz pipeline passes its parser-stage Resolver.
 - [ ] Run focused fuzz seeds, Parser tests, and full CI on current source.
 - Plan archive: docs/plans/2026-12-20-parser-binary-cycle-fuzz-and-alias-increment-1339.md
+
+
+
+
+## Increment 1340 — Resolver parity fuzz lexer-error contract
+- [x] Corrected FuzzParseSourceWithSystemNameResolverParity: lexer rejection occurs before Parser construction, so both paths must report zero Resolver callbacks.
+- [x] Removed the incorrect sequential-prefix callback expectation from the lexer-error branch.
+- [ ] Run focused fuzz seeds, Parser tests, and current-source CI.
+- Plan archive: docs/plans/2026-12-20-parser-resolver-lexer-error-contract-increment-1340.md
