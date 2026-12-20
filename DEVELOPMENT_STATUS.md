@@ -2121,3 +2121,10 @@
 - [x] Existing tests cover positive, negative, boundary, and ParseSource integration cases; no confirmed gap or production defect found.
 - [x] No source changes and no new test files; avoid duplicate tests.
 - Plan: docs/plans/2026-12-21-postscript-lexical-grammar-completeness-increment-1515.md.
+
+
+### Increment 1516 — Homogeneous Number Array ParseSource integration — PLANNED
+- [x] Existing Lexer/Parser homogeneous-array coverage audited; explicit ParseSource expected-value/source-span matrix identified as missing.
+- [x] Plan archived before implementation.
+- [ ] Add public ParseSource integration matrix and verify full quality gates.
+- Plan: docs/plans/2026-12-21-postscript-homogeneous-number-array-parsesource-increment-1516.md.
