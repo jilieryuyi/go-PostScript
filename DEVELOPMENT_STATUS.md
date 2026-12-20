@@ -1038,4 +1038,6 @@
 - [x] Added public ParseSource cases for escaped LF, escaped CR, and escaped CRLF literal-string continuation.
 - [x] Verified test assertions include decoded values, raw source spans, byte/line/column positions, and following operands.
 - [x] Added escaped LF and CR Fuzz seeds; tests remain consolidated in `parser/parser_test.go`.
-- [ ] Hosted CI validation pending for source commit `ef20bb6ad5b80807d832518e217f6493afd76ed9`.
+- [ ] Hosted CI validation pending for source commit `a7091997c0c70eb27b6e9a0a37c5df11c8ec8ec2`.
+
+- Formatting follow-up: CI #3670 identified gofmt alignment in the new table struct; corrected field alignment and retriggered CI for final candidate SHA `a7091997c0c70eb27b6e9a0a37c5df11c8ec8ec2`.
