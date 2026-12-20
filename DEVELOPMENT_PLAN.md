@@ -1699,7 +1699,7 @@
 - [x] CI #3787 (run `50672743180`) passed gofmt, full tests, Lexer/Parser 100% coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
 
  
-## Increment 1510 — Verify executable-attribute semantics for every defined BOS object type — PLANNED
+## Increment 1510 — Verify executable-attribute semantics for every defined BOS object type — COMPLETED
 - [x] Audited AST materialization: type 3 ordinary names and type 5 strings preserve executable state; type 9 arrays preserve it on the composite node; type 6 immediately evaluated names and primitive atom types ignore it.
 - [ ] Add complete defined-type × executable-bit ParseSource matrix for codes 0–6, 9, and 10.
 - [ ] Cover BOS encodings 128–131 and top-level/array/procedure/dictionary-value contexts.
@@ -1709,18 +1709,29 @@
 - Plan: `docs/plans/2026-12-21-postscript-bos-defined-type-executable-attribute-increment-1510.md`.
 
  
-### Increment 1510 implementation update — CI pending
+### Increment 1510 implementation update — CI passed
 - [x] Added `TestParseSourceBOSDefinedTypesPreserveExecutableAttributeSemantics` to `parser/parser_test.go`.
 - [x] Covered all nine defined object types (0–6, 9, 10), executable bit off/on, four BOS encodings, and four source contexts.
 - [x] Asserted AST/token kinds, values, effective executable state, and nested array child semantics.
 - [x] No new test file and no production-code changes.
-- [ ] Hosted CI pending on source SHA `0dfecf4a6757df37a378213b164cb7de601bf27e`.
+- [x] Hosted CI #3792 passed on final source SHA `5f77e2bf33fbb29fb760f5600485eb22f1bd40d5`.
 
 - [x] CI #3788 (run `50673259066`) identified one extra blank line before the new test; corrected in commit `9aab8e24ce3f04c802aa4a8d081ca53f9c59a64b`.
-- [ ] Replacement CI pending on corrected source SHA `9aab8e24ce3f04c802aa4a8d081ca53f9c59a64b`.
+- [x] CI #3792 passed gofmt, full tests, Lexer/Parser 100% coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
 
 - [x] CI #3788 revealed the test initially selected the BOS wrapper node instead of its first object child; corrected the AST traversal in `f2b31dd092145158093c41d9b2ab820124ec7989`.
 - [ ] Replacement CI pending on corrected source SHA `f2b31dd092145158093c41d9b2ab820124ec7989`.
 
 - [x] Tightened type-9 assertion to verify its decoded `BinaryArrayReference{Offset: 1, Length: 1}` metadata in `5f77e2bf33fbb29fb760f5600485eb22f1bd40d5`.
 - [ ] Final replacement CI pending on source SHA `5f77e2bf33fbb29fb760f5600485eb22f1bd40d5`.
+
+
+## Increment 1511 — Verify BOS tag metadata through public ParseSource — PLANNED
+- [x] Audited existing tag tests: current tag-preservation coverage uses Lexer + Parser directly; public ParseSource does not yet have an equivalent complete matrix.
+- [ ] Add a ParseSource table test verifying first-record tag metadata for BOS encodings 128–131 and representative byte values.
+- [ ] Cover top-level, array, procedure, and dictionary-value contexts; verify tag, token type, root span, and decoded object value.
+- [ ] Add malformed subsidiary-record tag rejection through ParseSource across all four encodings and contexts.
+- [ ] Assert LexError type, diagnostic, no partial Program, and exact BOS introducer position for malformed records.
+- [ ] Keep tests in `parser/parser_test.go`; no new test file and no production changes absent a demonstrated defect.
+- [ ] Complete all hosted CI gates on final source SHA.
+- Plan: `docs/plans/2026-12-21-postscript-bos-tag-parse-source-increment-1511.md`.
