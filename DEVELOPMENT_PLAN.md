@@ -6651,3 +6651,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Plan archive: `docs/plans/2026-12-20-bos-valid-token-type-range-increment-1311.md`.
 
 - CI follow-up: test commit `0ae1962a5c9bdaf7b4fc2f329377a8094d49f6a7` triggered Go CI #3471 (`50579556956`); test job `156069442768` is queued. Previous run #3470 (`50579269657`) has now completed as `cancelled`, not failed.
+
+
+### Increment 1312 — Optional BOS token type with declared-size validation
+- [x] Re-review existing envelope tests and identify the missing combination: TokenType=0 (legacy/unspecified) with non-zero TotalSize.
+- [x] Add a successful source-level Parser case for an unspecified token type with a valid 4-byte-header size envelope.
+- [x] Add a malformed source-level Parser case proving TotalSize/record-capacity validation still runs when TokenType is unspecified; assert failure occurs before Resolver side effects.
+- [x] Keep both cases in existing parser/parser_test.go test tables.
+- [ ] Run gofmt and focused Parser tests.
+- [ ] Run full go test ./..., race, vet, fuzz, and Parser/Lexer coverage.
+- [ ] Confirm CI execution; Go CI #3471 remains queued and this commit has no associated run yet.
+- Validation: committed test cases; execution not verified; no test pass claimed.
+- Plan archive: docs/plans/2026-12-20-bos-unspecified-token-size-validation-increment-1312.md.
