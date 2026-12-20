@@ -2654,3 +2654,10 @@
 - [x] CI #3829 passed on source SHA `0c354d8c51edddaeca913b32bc6b1e1bb3742119`.
 - [x] CI #3831 passed all required gates on source/workflow SHA `42c7b5494b63303209553b8cfc7f083d05f5a922`.
 - [x] No new test file added; test grouping preserved.
+
+
+### Increment 1530 — IN PROGRESS / CI PENDING
+- [x] Plan recorded and scope/acceptance criteria archived.
+- [x] End-to-end BOS regression added to existing `vm/vm_test.go`; no new test file.
+- [x] Covers top-level BOS execution and nested-procedure deferral until explicit invocation.
+- [ ] Hosted CI full acceptance on the latest test commit.
