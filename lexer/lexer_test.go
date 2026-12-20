@@ -4599,6 +4599,56 @@ func TestLexBinaryTokenIntroducersTerminateASCIIWordsAndNames(t *testing.T) {
 	}
 }
 
+
+// TestLexEveryBinaryIntroducerTerminatesAllNameForms exhaustively verifies
+// that reserved binary-token bytes terminate each ordinary name form and are
+// scanned from their own byte offset rather than absorbed into the name.
+func TestLexEveryBinaryIntroducerTerminatesAllNameForms(t *testing.T) {
+	nameForms := []struct {
+		name  string
+		src   []byte
+		kind  Kind
+		value string
+	}{
+		{name: "executable", src: []byte("alpha"), kind: Name, value: "alpha"},
+		{name: "literal", src: []byte("/beta"), kind: LiteralName, value: "beta"},
+		{name: "immediately-evaluated", src: []byte("//gamma"), kind: ImmediatelyEvaluatedName, value: "gamma"},
+	}
+
+	for _, form := range nameForms {
+		for value := 128; value <= 159; value++ {
+			form := form
+			value := value
+			t.Run(fmt.Sprintf("%s/0x%02x", form.name, value), func(t *testing.T) {
+				source := append(append([]byte(nil), form.src...), byte(value))
+				lexer := New(source)
+
+				token, err := lexer.Next()
+				if err != nil {
+					t.Fatalf("first Next() error = %v, want name token", err)
+				}
+				wantEnd := len(form.src)
+				if token.Kind != form.kind || token.Value != form.value || token.Text != string(form.src) {
+					t.Fatalf("name token = (%s, %#v, % x), want (%s, %q, % x)",
+						token.Kind, token.Value, []byte(token.Text), form.kind, form.value, form.src)
+				}
+				if token.Start.Offset != 0 || token.End.Offset != wantEnd {
+					t.Fatalf("name span = [%d,%d), want [0,%d)", token.Start.Offset, token.End.Offset, wantEnd)
+				}
+
+				_, err = lexer.Next()
+				lexErr, ok := err.(*LexError)
+				if !ok {
+					t.Fatalf("second Next() error = %T (%v), want *LexError for truncated binary token", err, err)
+				}
+				if lexErr.Position.Offset != wantEnd {
+					t.Errorf("binary-token error offset = %d, want introducer offset %d", lexErr.Position.Offset, wantEnd)
+				}
+			})
+		}
+	}
+}
+
 func TestLexHashDoesNotEscapeNameDelimiters(t *testing.T) {
 	tests := []struct {
 		source string
