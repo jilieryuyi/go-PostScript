@@ -516,7 +516,7 @@
 - [x] Archived a dedicated plan before implementation.
 - [x] Added twelve public-source cases covering BOS token types 128–131 nested in ASCII arrays, procedures and dictionaries.
 - [x] Each case rejects at maxDepth 2 and accepts at maxDepth 3; accepted ASTs assert the enclosing composite and nested integer 73.
-- [ ] Validate gofmt, full tests, 100% Lexer/Parser statement coverage, Race, all Fuzz targets and Vet in CI #3617 (run `50613409386`) exposed gofmt spacing and a dictionary AST expectation error; both test-only issues were corrected. Final revision CI #3619 (run `50613646814`, source SHA `de01aa700014a7873123c7b357c416fee475f850`) is pending.
+- [ ] Validate gofmt, full tests, 100% Lexer/Parser statement coverage, Race, all Fuzz targets and Vet in CI #3617 (run `50613409386`) exposed gofmt spacing and a dictionary AST expectation error; both test-only issues were corrected. Final revision CI #3619 (run `50613646814`, source SHA `de01aa700014a7873123c7b357c416fee475f850`) passed all required checks.
 - No production changes or new test files. Source commit: `35773cafefbacaaaab7f10de71f2ea8ba615343e`; plan: `docs/plans/2026-12-20-public-source-bos-composite-depth-matrix-increment-1434.md`.
 
 - CI #3617 failure evidence: formatting check failed due to field alignment; parser tests/race failed only on dictionary key/value child count. Lexer/Parser coverage gates, all three Fuzz targets and Vet passed. Fixed in commits `e4674b36e1eb4d25fbaf31ad2ea8eab27642c392` and `de01aa700014a7873123c7b357c416fee475f850`.
