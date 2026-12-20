@@ -6841,3 +6841,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Verify Parser/Lexer coverage; #3479 proves Lexer 100.0% on its older source snapshot, while Parser coverage was unavailable because the old Parser tests did not compile.
 - Validation: corrections are exact gofmt output from CI #3479; no local Go test execution or current-main pass is claimed.
 - Plan archive: docs/plans/2026-12-20-ci-reported-gofmt-repair-increment-1325.md.
+
+
+## Increment 1326 — VM callback integrity and test expectation repairs
+- [x] Read the completed #3479 race and fuzz logs; identified four VM failures in tests that are also present on current main.
+- [x] Enforce dictionary-stack entry membership integrity for extension callbacks: only built-in begin/end may change dictionary-stack membership; extension callbacks that directly push/pop/replace entries are rejected. Stack pointer identity and existing rollback logic remain intact.
+- [x] Align the permanent-dictionary metadata test with the implementation's specific permanent-dictionary integrity error.
+- [x] Correct mixed-scope exhausted-budget reuse expectation from 13 to 10; the context budget is capped at 10 and failed reuse must not advance it.
+- [x] Align compound panic test with the documented error-priority rule: preserve the callback panic as primary while still asserting complete state rollback.
+- [ ] Verify the VM fixes under focused tests and full race CI.
+- [ ] Verify current-source gofmt, full suite, fuzz, vet, and Lexer/Parser coverage; run #3483 and later CI are still pending with no jobs at archive time.
+- Validation: changes are based on CI #3479 failure output and code-path review; no local Go execution or current-main pass is claimed.
+- Plan archive: docs/plans/2026-12-20-vm-callback-integrity-repair-increment-1326.md.

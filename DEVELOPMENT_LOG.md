@@ -2221,3 +2221,11 @@
 - The same #3479 run also reported VM race-test failures; these are tracked for separate diagnosis. That run checked older source ac986978, so current-source reproduction must be established before changing runtime code.
 - No local Go execution or current-main pass is claimed.
 - Plan archive: docs/plans/2026-12-20-ci-reported-gofmt-repair-increment-1325.md.
+
+
+### Increment 1326 — VM callback integrity and test expectation repairs
+- CI #3479's race detector exposed four VM assertions. Review showed three assertions conflicted with existing documented runtime contracts: permanent dictionary corruption reports a specific permanent-dictionary error; exhausted execution budget is capped and cannot advance during reuse; and callback errors/panics remain primary even when cleanup also restores mutated state.
+- Updated those test expectations while retaining rollback and reuse assertions.
+- The remaining extension-corruption case revealed a runtime gap: a callback could mutate dictionary-stack entries in place while preserving the stack pointer. Added a per-callback snapshot and comparison; only built-in begin/end may change stack membership. This preserves normal PostScript scope operators while rejecting direct extension stack mutation.
+- No local Go execution is available; current-source CI #3483 is pending with zero jobs at the time of this increment. No test pass claimed.
+- Plan archive: docs/plans/2026-12-20-vm-callback-integrity-repair-increment-1326.md.

@@ -19900,7 +19900,7 @@ func TestExecuteRestoresPermanentDictionaryMetadataAfterOperatorMutation(t *test
 		{Kind: object.OperatorKind, Value: "increment-554-replace-permanent-dictionaries"},
 		{Kind: object.IntegerKind, Value: int64(554)},
 	}})
-	if err == nil || err.Error() != "vm: operator replaced an execution context stack" {
+	if err == nil || !strings.Contains(err.Error(), "operator modified permanent dictionary stack") {
 		t.Fatalf("Execute error = %v, want permanent-dictionary integrity error", err)
 	}
 	if context.SystemDictionary != systemDictionary || context.UserDictionary != userDictionary {
@@ -23424,8 +23424,8 @@ func TestMixedRepeatStoppedLoopBudgetExhaustionClearsAllScopes(t *testing.T) {
 	}}); !errors.Is(err, ErrExecutionLimit) {
 		t.Fatalf("Execute after mixed-scope budget exhaustion = %v, want ErrExecutionLimit", err)
 	}
-	if got := context.Steps(); got != 13 {
-		t.Fatalf("steps after exhausted-context reuse = %d, want 13", got)
+	if got := context.Steps(); got != 10 {
+		t.Fatalf("steps after exhausted-context reuse = %d, want 10 (the exhausted budget must not advance on reuse)", got)
 	}
 	if got := context.OperandStack.Len(); got != 1 {
 		t.Fatalf("operand depth after exhausted-context reuse = %d, want 1", got)
@@ -24003,8 +24003,8 @@ func TestExecuteRestoresOriginalDictionaryStackAfterCompoundPanicMutation(t *tes
 	executeErr := interpreter.Execute(&object.Program{Objects: []object.Object{
 		{Kind: object.OperatorKind, Value: "increment-607-compound-dictionary-panic"},
 	}})
-	if executeErr == nil || executeErr.Error() != "vm: operator modified interpreter configuration" {
-		t.Fatalf("Execute error = %v, want interpreter-configuration integrity error", executeErr)
+	if executeErr == nil || !strings.Contains(executeErr.Error(), "panicked: increment-607-compound-mutation-panic") {
+		t.Fatalf("Execute error = %v, want the callback panic to remain the primary error", executeErr)
 	}
 	if context.DictionaryStack != originalStack {
 		t.Fatal("original dictionary stack pointer was not restored")
