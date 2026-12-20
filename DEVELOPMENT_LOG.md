@@ -2302,3 +2302,9 @@
 - Rechecked PLRM Third Edition: ordinary binary token encodings and binary object sequences are distinct formats; test corpus classification must not conflate them.
 - Logged Leptonica's `ps2png-binary` helper as an unverified lead because "binary" is ambiguous without inspecting its actual input bytes.
 - No fixture/test or production source change made; no native mixed-encoding bytes or fixture-specific redistribution rights verified yet. Increment 1529 remains IN PROGRESS / SOURCE DISCOVERY BLOCKED.
+
+
+## 2026-12-21 — Increment 1529 research checkpoint 3
+- Audited ArtifexSoftware/ghostpdl's recursive source tree. It provides the binary-token implementation/support files and ordinary PostScript examples, but no obvious byte-preserved mixed-token interpreter regression fixture. TIFF-generated PostScript references are not assumed to contain binary tokens.
+- Revisited the Code Golf binary-token example. The author explicitly reports Ghostscript `undefined`/`syntaxerror` failures; the page uses notation/placeholders and includes a warning about UTF-8 high-bit byte corruption. Rejected as an unsuitable regression corpus.
+- No code or tests changed. Increment 1529 remains IN PROGRESS / SOURCE DISCOVERY BLOCKED; continue only with a source whose original bytes, parser behavior, provenance, and redistribution terms can be independently verified.
