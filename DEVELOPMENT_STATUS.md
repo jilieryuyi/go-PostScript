@@ -7286,3 +7286,10 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - Run #3491 failed gofmt and VM compilation: the test referenced nonexistent `ExecutionStack.At`; vet reported the same issue. Race failed because the VM package did not build and Parser tests still failed; no race warning appeared.
 - Fixed test access to use the package's existing stack backing slice and corrected field alignment in commit `24678690`.
 - Parser regressions remain pending. Latest CI #3492 is queued; no current-source pass is claimed.
+
+
+## Increment 1331 — additional VM test corrections
+- [x] Aligned repeated begin/end and mixed-scope tests with the protected systemdict-only base.
+- [x] Fixed canonical-name stack-index assertions, unknown encoded system-name handling, dictionary-copy operand retention, and noaccess-array error preservation.
+- [x] Reset intentionally retained operands between independent failed composite writes.
+- [ ] Current-source CI #3493 is queued; verify gofmt, vet, VM tests, and race before marking complete.
