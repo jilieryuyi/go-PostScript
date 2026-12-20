@@ -7358,3 +7358,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Mark the regression complete only after successful execution evidence.
 - Source commit: `8d1333dc9f5450f3dd0a7e11377b4008fdcfa06c`.
 - CI #50593050968 was still queued at the last check; no validation pass is claimed.
+
+
+## Increment 1369 — Parser token dispatch and AST mapping audit
+- [x] Compared the 20 lexer token kinds against Parser dispatch.
+- [x] Confirmed existing table-driven `TestParseObjectCoversEveryLexerKind` iterates the full declared enum and requires an explicit case for every kind.
+- [x] Verified accepted/rejected outcomes, AST kind, executable flag, child count, token preservation, cursor/depth behavior, and unknown future-kind rejection.
+- [x] Cross-checked existing malformed-payload, BOS object-kind, homogeneous-array and source-position coverage; no concrete missing dispatch arm found.
+- [ ] Identify and add a non-duplicative syntax-conformance regression in the existing Parser test file.
+- [ ] Run focused Parser tests and inspect normal/Race/Fuzz/coverage/gofmt/Vet CI results.
+- Plan archive: `docs/plans/2026-12-20-parser-token-dispatch-audit-increment-1369.md`.
+- Prior CI #50593198339 remained pending/queued with no steps or logs; no test pass is claimed.
