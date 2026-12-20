@@ -1757,3 +1757,11 @@
 - [ ] Keep tests in `parser/parser_test.go`; no new test file and no production changes unless a reproducible defect is found.
 - [ ] Complete all hosted CI gates on final source SHA.
 - Plan: `docs/plans/2026-12-21-postscript-bos-tag-byte-domain-increment-1512.md`.
+
+ 
+### Increment 1512 implementation update — CI pending
+- [x] Added `TestParseSourceBOSPreservesEveryTagByteAndFollowingSourcePosition`.
+- [x] Covered all 256 tag-byte values across BOS token types 128–131 (1,024 cases).
+- [x] Verified the tag is retained and the following ASCII Integer token has the expected offset/line/column, including LF and CR tag values.
+- [x] Tests remain in `parser/parser_test.go`; no production changes.
+- [ ] Hosted CI pending on source SHA `ab5837365df04e877cb5904633f5d1a5182d9bc1`.
