@@ -410,3 +410,11 @@
 - [x] Added coverage confirming `All()` returns nil tokens with the first lexical error, while incremental `Next()` can continue to the following valid integer.
 - [ ] gofmt and Go test execution remain pending; no local validation is claimed.
 - Source commit: `febc349dd0bda02fcfaa9b0e23bb8471d06d3cd2`; plan: `docs/plans/2026-12-20-comment-mixed-line-ending-recovery-increment-1422.md`.
+
+
+## Increment 1423 — Delimiter-error recovery and Form Feed position correction
+- [x] Rechecked `main` and CI #3601; the run remained queued with no executed steps.
+- [x] Corrected the Increment 1422 Form Feed case: Form Feed is whitespace but not a line break, so the column advances; the recovered token is at line 2, column 6.
+- [x] Added table-driven recovery tests for unexpected right parenthesis and isolated greater-than, asserting error prefixes, following integer spans, and EOF positions.
+- [ ] Formatting and runtime tests remain pending; no local Go execution is claimed.
+- Source commit: `55eb4fd959db547674c19c513e5082a56f54d2fb`; plan: `docs/plans/2026-12-20-delimiter-error-recovery-increment-1423.md`.
