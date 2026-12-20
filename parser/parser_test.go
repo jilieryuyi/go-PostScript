@@ -9645,6 +9645,24 @@ func TestParseSourceEndToEnd(t *testing.T) {
 		}
 	})
 
+	t.Run("unassigned binary token after valid root preserves lexical failure", func(t *testing.T) {
+		source := []byte{ '1', '7', 147, '4', '2' }
+		program, err := ParseSource(source)
+		if program != nil {
+			t.Fatalf("program = %#v, want nil when a later binary token is invalid", program)
+		}
+		lexErr, ok := err.(*lexer.LexError)
+		if !ok {
+			t.Fatalf("error = %T (%v), want *lexer.LexError", err, err)
+		}
+		wantPosition := lexer.Position{Offset: 2, Line: 1, Column: 3}
+		if lexErr.Position != wantPosition {
+			t.Errorf("lexical error position = %+v, want %+v", lexErr.Position, wantPosition)
+		}
+		if lexErr.Message != "unassigned binary token type 147" {
+			t.Errorf("lexical error message = %q, want %q", lexErr.Message, "unassigned binary token type 147")
+		}
+	})
 	t.Run("lexical error is preserved", func(t *testing.T) {
 		program, err := ParseSource([]byte("(unterminated"))
 		if program != nil {
