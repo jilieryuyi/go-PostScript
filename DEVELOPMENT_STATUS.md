@@ -920,3 +920,9 @@
 
 - [x] CI #3657 Race detector and Lexer grammar Fuzz passed.
 - [ ] Both Parser Fuzz targets, Vet and final cleanup pending.
+
+## Increment 1455 — COMPLETED
+- [x] Mixed hexadecimal, ASCII85, and escaped literal strings tested together in nested public ParseSource ASTs; exact decoded values and source spans asserted.
+- [x] Malformed hexadecimal lexical error propagation and no-partial-AST behavior validated.
+- [x] CI #3657 (`50640673721`) passed all configured gates on source SHA `da1ab1e74fbbbeed750b73b659ae02637fc1dfa1`.
+- [x] Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
