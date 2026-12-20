@@ -6763,3 +6763,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Updated regression tests and kept them grouped in `lexer/lexer_test.go`.
 - [ ] CI validation pending; no local Go test result claimed.
 - Source commits: `6588a90`, `6772d7b`, `66cb6d8`.
+
+
+## Increment 1287 — BOS string offset semantics
+- [x] Implemented PLRM-compliant unaligned string/name offsets while preserving array alignment validation.
+- [x] Fixed complete object-record scanning and no-string partial-tail rejection.
+- [x] Grouped regressions in `lexer/lexer_test.go`.
+- [ ] CI validation pending; no local test execution available.
+- Latest implementation commits: `6588a90`, `6772d7b`, `66cb6d8`, `ee77de7`, `472616a`.
