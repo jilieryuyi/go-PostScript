@@ -7046,3 +7046,17 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - Plan: `docs/plans/2026-12-20-bos-valid-token-type-range-increment-1311.md`.
 
 - CI update: Go CI #3471 (`50579556956`) exists for the test commit; its `test` job (`156069442768`) remains queued with no steps/logs. Prior run #3470 is `cancelled`. Test execution is still unverified.
+
+
+## Increment 1312 — Optional BOS token type with declared-size validation
+- [x] Added a valid Parser case for TokenType=0 with a declared, valid normal envelope (TotalSize=12, TopLevelCount=1).
+- [x] Added an invalid Parser case for TokenType=0 with insufficient TotalSize=11 and one object record.
+- [x] Existing assertion confirms malformed envelope metadata is rejected before Resolver callbacks.
+- [x] Kept changes in parser/parser_test.go; no new test file.
+- [ ] gofmt and focused Parser test execution.
+- [ ] Full tests, race, vet, fuzz, and Parser/Lexer coverage.
+- [ ] CI result confirmation and failure repair if required.
+- Validation: committed, not executed locally; no pass claimed.
+- Test commit: 54f43f57715e1a2030adc24bdec4357ca1212c2f.
+- CI: no run associated with this commit at time of archive; Go CI #3471 for increment 1311 remains queued.
+- Plan: docs/plans/2026-12-20-bos-unspecified-token-size-validation-increment-1312.md.
