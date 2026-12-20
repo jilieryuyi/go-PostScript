@@ -48849,3 +48849,162 @@ func TestParseSourceBOSDefinedTypesPreserveExecutableAttributeSemantics(t *testi
 		})
 	}
 }
+
+
+// TestParseSourceBOSPreservesTagMetadataAcrossContexts verifies that the
+// first object record's tag survives the public ParseSource path.
+func TestParseSourceBOSPreservesTagMetadataAcrossContexts(t *testing.T) {
+	formats := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-header-native-real", tokenType: 130},
+		{name: "little-header-native-real", tokenType: 131, little: true},
+	}
+	contexts := []struct {
+		name   string
+		prefix []byte
+		suffix []byte
+		root   NodeKind
+	}{
+		{name: "top-level", root: ArrayNode},
+		{name: "array", prefix: []byte{'['}, suffix: []byte{']'}, root: ArrayNode},
+		{name: "procedure", prefix: []byte{'{'}, suffix: []byte{'}'}, root: ProcedureNode},
+		{name: "dictionary-value", prefix: []byte("<< /k "), suffix: []byte(" >>"), root: DictionaryNode},
+	}
+	tags := []byte{0, 1, 9, 13, 127, 128, 255}
+
+	for _, format := range formats {
+		format := format
+		t.Run(format.name, func(t *testing.T) {
+			for _, tag := range tags {
+				tag := tag
+				for _, context := range contexts {
+					context := context
+					t.Run(fmt.Sprintf("tag-%d/%s", tag, context.name), func(t *testing.T) {
+						record := bosParserObject(1, 0, 42, format.little)
+						record[1] = tag
+						bos := bosParserSource(format.tokenType, 1, record)
+						source := append([]byte(nil), context.prefix...)
+						bosStart := len(source)
+						source = append(source, bos...)
+						bosEnd := len(source)
+						source = append(source, context.suffix...)
+
+						program, err := ParseSource(source)
+						if err != nil {
+							t.Fatalf("ParseSource() error = %v", err)
+						}
+						if program == nil || len(program.Nodes) != 1 || program.Nodes[0].Kind != context.root {
+							t.Fatalf("program = %#v, want one %v root", program, context.root)
+						}
+						root := program.Nodes[0]
+						var bosNode Node
+						switch context.name {
+						case "top-level":
+							bosNode = root
+						case "array", "procedure":
+							if len(root.Children) != 1 {
+								t.Fatalf("outer children = %d, want one BOS value", len(root.Children))
+							}
+							bosNode = root.Children[0]
+						case "dictionary-value":
+							if len(root.Children) != 2 || root.Children[0].Token.Kind != lexer.LiteralName ||
+								root.Children[0].Token.Value != "k" {
+								t.Fatalf("dictionary operands = %#v, want /k and BOS value", root.Children)
+							}
+							bosNode = root.Children[1]
+						}
+						if bosNode.Kind != ArrayNode || bosNode.Token.Kind != lexer.BinaryObjectSequence {
+							t.Fatalf("BOS wrapper = %#v, want BinaryObjectSequence array", bosNode)
+						}
+						if bosNode.Token.Start.Offset != bosStart || bosNode.Token.End.Offset != bosEnd {
+							t.Errorf("BOS source span = [%d,%d), want [%d,%d)",
+								bosNode.Token.Start.Offset, bosNode.Token.End.Offset, bosStart, bosEnd)
+						}
+						sequence, ok := bosNode.Token.Value.(*lexer.BinaryObjectSequenceData)
+						if !ok {
+							t.Fatalf("BOS token value = %T, want *BinaryObjectSequenceData", bosNode.Token.Value)
+						}
+						if sequence.Tag != tag || sequence.TokenType != format.tokenType ||
+							sequence.TopLevelCount != 1 || len(sequence.Objects) != 1 ||
+							sequence.Objects[0].Type != 1 || sequence.Objects[0].Value != int64(42) {
+							t.Errorf("BOS sequence metadata = %#v, want tag=%d token=%d one Integer(42)",
+								sequence, tag, format.tokenType)
+						}
+						if len(bosNode.Children) != 1 || bosNode.Children[0].Token.Kind != lexer.Integer ||
+							bosNode.Children[0].Token.Value != int64(42) {
+							t.Errorf("BOS materialized children = %#v, want one Integer(42)", bosNode.Children)
+						}
+					})
+				}
+			}
+		})
+	}
+}
+
+// TestParseSourceBOSRejectsNonzeroSubsequentRecordTagAcrossContexts verifies
+// that the tag byte is reserved after the first object record.
+func TestParseSourceBOSRejectsNonzeroSubsequentRecordTagAcrossContexts(t *testing.T) {
+	formats := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-header-native-real", tokenType: 130},
+		{name: "little-header-native-real", tokenType: 131, little: true},
+	}
+	contexts := []struct {
+		name   string
+		prefix []byte
+		suffix []byte
+	}{
+		{name: "top-level"},
+		{name: "array", prefix: []byte{'['}, suffix: []byte{']'}},
+		{name: "procedure", prefix: []byte{'{'}, suffix: []byte{'}'}},
+		{name: "dictionary-value", prefix: []byte("<< /k "), suffix: []byte(" >>")},
+	}
+
+	for _, format := range formats {
+		format := format
+		t.Run(format.name, func(t *testing.T) {
+			for _, context := range contexts {
+				context := context
+				t.Run(context.name, func(t *testing.T) {
+					first := bosParserObject(1, 0, 42, format.little)
+					first[1] = 7
+					second := bosParserObject(1, 0, 99, format.little)
+					second[1] = 0x7e
+					payload := append(append([]byte(nil), first...), second...)
+					bos := bosParserSource(format.tokenType, 1, payload)
+					source := append([]byte(nil), context.prefix...)
+					bosStart := len(source)
+					source = append(source, bos...)
+					source = append(source, context.suffix...)
+
+					program, err := ParseSource(source)
+					if program != nil {
+						t.Errorf("ParseSource() returned partial Program %#v", program)
+					}
+					lexErr, ok := err.(*lexer.LexError)
+					if !ok {
+						t.Fatalf("ParseSource() error = %T (%v), want *lexer.LexError", err, err)
+					}
+					wantMessage := "binary object sequence: object 1 has non-zero unused tag byte"
+					if lexErr.Message != wantMessage {
+						t.Errorf("LexError message = %q, want %q", lexErr.Message, wantMessage)
+					}
+					wantPosition := lexer.Position{Offset: bosStart, Line: 1, Column: bosStart + 1}
+					if lexErr.Position != wantPosition {
+						t.Errorf("LexError position = %+v, want BOS introducer %+v", lexErr.Position, wantPosition)
+					}
+				})
+			}
+		})
+	}
+}
