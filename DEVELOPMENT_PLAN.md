@@ -6134,3 +6134,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] No concrete PLRM mismatch established; no production change or additional test warranted.
 - [ ] gofmt, focused/full tests, 100% Lexer/Parser statement coverage, race, fuzz, and vet remain pending execution.
 - [ ] CI #3396 (run `50565121521`) remains queued; job `156024275217` has no steps/logs. No validation pass claimed.
+
+
+## Increment 1266 — immediately evaluated name scan-time substitution
+- [x] Archived the increment plan: `docs/plans/2026-12-20-immediately-evaluated-name-scan-time-substitution-increment-1266.md`.
+- [x] PLRM review confirms `//name` must be looked up at scanner encounter time, including inside deferred procedure bodies; substitute the value without executing it; missing names are undefined errors.
+- [x] Traced current path: Lexer emits `ImmediatelyEvaluatedName`; Parser preserves it; Object maps it to `ImmediateNameKind`; VM currently pushes that kind rather than performing scan-time dictionary substitution.
+- [x] Identified the same gap for BOS type 6: resolving the system-name index to a string is not the dictionary-stack substitution required for an immediately evaluated name.
+- [ ] Design a cycle-free resolver contract capable of returning arbitrary PostScript objects and decide incremental scan/execute integration boundary.
+- [ ] Implement scan-time source-order semantics for ASCII and BOS type 6; unresolved names must report undefined without executing substituted values.
+- [ ] Add grouped cross-layer regression tests and run full validation.
+- [ ] CI #3396 run `50565121521` remains pending/queued; job `156024275217` has no steps/logs. No test pass claimed.
