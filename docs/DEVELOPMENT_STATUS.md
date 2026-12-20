@@ -8985,3 +8985,7 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - CI #3592 exposed extra indentation on the CR, CRLF, and Form Feed matrix entries. The gofmt gate failed, so `go test ./...` was skipped.
 - Lexer/Parser coverage collection and 100% coverage enforcement passed; `go test -race ./...` passed. Fuzz and Vet were still pending at the last step check.
 - Corrected the three entries in test-only commit `236a0978586a73b8e63d4a909fb5312458623fce`; fresh CI validation is required.
+
+### Increment 1414 final gofmt diff correction
+- The completed #3592 job log also showed one extra blank line before the matrix test comment, in addition to the three indentation issues. Removed that blank line in `4e676a36257e442cddea133ec5db086b5abc9bf7`.
+- CI #3593 (`50607525967`) was cancelled before runner execution by this follow-up correction. Waiting for the replacement run.
