@@ -245,3 +245,12 @@
 - [x] No redundant source/test change; no concrete defect found.
 - [x] CI 50601857331 remains queued (job 156138410468, no steps); not a pass.
 - Plan: `docs/plans/2026-12-20-bos-header-crlf-state-machine-audit-increment-1398.md`.
+
+
+## Increment 1399 — BOS All() recovery after decode errors
+- [x] Add regression coverage in the existing `lexer/lexer_test.go`; no new test file.
+- [x] Cover all four BOS encodings and normal/extended headers.
+- [x] Verify failed `All()` returns a positioned `LexError`, no partial slice, and leaves payload at the recovery boundary.
+- [x] Verify a subsequent `All()` resumes with Integer(42), Name("tail"), EOF, and repeated calls remain at stable EOF.
+- [x] Record CI trigger and validation limitation; no local test pass claimed.
+- Plan: `docs/plans/2026-12-20-bos-all-recovery-increment-1399.md`.
