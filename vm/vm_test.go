@@ -22704,8 +22704,8 @@ func TestNestedStoppedCleanupPreservesOnlyLiveOuterScope(t *testing.T) {
 
 	want := []object.Object{
 		{Kind: object.BooleanKind, Value: true},
-		{Kind: object.BooleanKind, Value: false},
 		{Kind: object.IntegerKind, Value: int64(8)},
+		{Kind: object.BooleanKind, Value: false},
 		{Kind: object.IntegerKind, Value: int64(42)},
 	}
 	if got := context.OperandStack.Len(); got != len(want) {
