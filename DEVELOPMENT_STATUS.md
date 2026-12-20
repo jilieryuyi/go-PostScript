@@ -2077,3 +2077,11 @@
 
 - [x] CI #3800 showed gofmt alignment and expected diagnostic text needed correction; fixed in `72765f742d830fa6ee33cdd24e064b611276e199`.
 - [ ] Replacement CI pending on corrected source SHA `72765f742d830fa6ee33cdd24e064b611276e199`.
+
+
+### Increment 1513 — BOS character-data range validation — COMPLETED
+- [x] ParseSource malformed Name/String range matrix audited and consolidated; explicit exact-end offset cases added.
+- [x] No duplicate test function, no new test file, no production-code changes.
+- [x] CI #3802 / run 50675506307 passed all workflow steps on tested source SHA 72765f742d830fa6ee33cdd24e064b611276e199: formatting, full tests, Lexer/Parser 100% statement coverage, Race, three Fuzz targets, Vet, diagnostics upload, cleanup.
+- [x] Current main HEAD 2fd7dce1e31d5345d6189a88ef6f04d12d575a83 differs from tested source only by documentation commits.
+- Plan: docs/plans/2026-12-21-postscript-bos-truncated-frame-parse-source-increment-1513.md.
