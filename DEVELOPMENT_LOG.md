@@ -1822,3 +1822,11 @@
 - Corrected confirmed Object/Parser/VM test fixtures and expectations: ReadOnly retains execute permission; fixed dictionary capacity fixtures; detached snapshot value; IEEE-754 sign bit; shared backing-view values; nested slice reallocation setup; and executable nested-array overflow setup.
 - Commits: `7b5c61e`, `670887a`, `a388533`, `7339839`.
 - CI #3405 run `50567126773` queued for the latest source commit; results pending.
+
+
+### 2026-12-20 — CI #3405 diagnosis and BOS header source-position repair
+- CI #3405 completed with formatting, Lexer/Parser 100% statement coverage, all fuzz steps, and vet passing. Standard tests and Race failed with 84 top-level failures; no explicit `WARNING: DATA RACE` marker was found.
+- Downloaded and inspected diagnostic artifact `17341494035`.
+- Root cause of BOS CRLF position failures: the normal-header total-size byte `0x0d` passed through line-aware binary payload accounting and was treated as a physical carriage return. Payload CRLF accounting then advanced one additional line.
+- Changed BOS header cursor handling to advance byte offset and column without interpreting binary metadata bytes as line endings. Kept payload accounting unchanged.
+- Commits: `79f188c` then `6539998`; the first CI run was cancelled by the immediate helper-inlining refactor. CI #3407 run `50567619535` is queued.
