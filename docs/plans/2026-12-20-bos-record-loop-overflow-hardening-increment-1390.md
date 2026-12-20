@@ -13,10 +13,10 @@ Scope: integer-safe iteration over the BOS object-record region.
 | Item | Work | Status |
 |---|---|---|
 | 1390.1 | Audit BOS record-region loop arithmetic and payload bounds | [x] Completed — identified multiplication in the loop condition as avoidable signed-int overflow at the theoretical maximum slice length. |
-| 1390.2 | Replace multiplication-based loop bound with division-based record count | [x] Completed — loop now computes `recordLimit := minStringOffset / 8` and iterates with `i < recordLimit`, avoiding overflow in the condition. |
+| 1390.2 | Replace multiplication-based loop bound with division-based record count | [x] Completed — loop now reevaluates `i < minStringOffset/8` on each iteration, avoiding multiplication overflow while preserving the dynamically shrinking boundary as string/name offsets are discovered. |
 | 1390.3 | Keep BOS tests consolidated and verify boundary/graph/fuzz coverage | [x] Completed — reviewed existing normal/extended headers, all four encodings, graph/cycle/range boundaries, string-data overlaps, recovery tests, and BOS fuzz targets; no artificial MaxInt allocation or redundant test added. |
 | 1390.4 | Run gofmt, focused Lexer tests, full suite, race, fuzz, coverage, and vet | [ ] Pending — CI is authoritative; do not claim local execution. |
-| 1390.5 | Archive CI result and close the increment | [ ] Pending — source commit `fb276c6` triggered the next source CI run; follow its terminal result before closing. |
+| 1390.5 | Archive CI result and close the increment | [ ] Pending — source commits `fb276c6` and `e2247e5` refine the overflow-safe dynamic loop; the first run is superseded by the correction. Follow the newest run to completion before closing. |
 
 ## Guardrails
 
@@ -39,3 +39,9 @@ Scope: integer-safe iteration over the BOS object-record region.
 - No test files were added; all BOS tests and fuzzers remain in `lexer/lexer_test.go`.
 - Latest Actions list: #3545 pending/no conclusion SHA fb276c6; #3544 in_progress/no conclusion SHA 101c522; #3543 completed/cancelled SHA 1220ac6; #3542 completed/cancelled SHA 6771d71.
 - CI remains unverified until the run for the new source SHA completes.
+
+## Correction note
+
+- Initial implementation `fb276c6` captured the initial record limit before the decoder discovered earlier string/name offsets. That would have stopped honoring the existing dynamic boundary. It was immediately corrected in `e2247e54ce80417711db994bc5311324e74b6dfd` to divide the *current* `minStringOffset` in each condition evaluation.
+- The corrected expression avoids multiplication overflow and retains the original dynamic semantics. Existing string/name boundary tests exercise the shrinking boundary; no extra test file was added.
+- Latest CI runs: #3546 pending/pending e2247e5; #3545 completed/cancelled fb276c6; #3544 in_progress/pending 101c522.
