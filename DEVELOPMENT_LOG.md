@@ -2288,3 +2288,9 @@
 - CI #3491 / 50583410712: formatting failed; VM build failed on nonexistent `ExecutionStack.At`; vet caught the same issue. Race job failed from the build/parser test failures; no data-race warning was reported.
 - Corrected the stack test access and struct-field tab alignment in commit `246786907f47e0211e637b235e9d9e3cb8f19576`.
 - Parser failures persist; next current-source CI #3492 / 50583651161 is queued.
+
+
+## 2026-12-20 — Increment 1331 additional VM fixes
+- Updated repeated begin/end and mixed-scope tests for systemdict-only protection; corrected alias lookup stack indices and unknown encoded system-name behavior.
+- Corrected nested dictionary copy's retained destination result expectation and noaccess-array error preservation; cleared preserved operands between independent test scenarios.
+- Changes committed as `f21c375d55b8cfd362b845d85e93844c5b9fd5f1`. Current CI #3493 is queued; validation remains pending.
