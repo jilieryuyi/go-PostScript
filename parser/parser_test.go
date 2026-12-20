@@ -48276,3 +48276,232 @@ func TestParseSourceBOSRejectsInvalidObjectRecordFieldsAcrossContexts(t *testing
 		})
 	}
 }
+
+
+// TestParseSourceBOSExtendedHeaderCountAcrossContexts verifies that the BOS
+// header form, rather than the decoded count magnitude, selects the count width
+// and that public ParseSource preserves all roots in every enclosing context.
+func TestParseSourceBOSExtendedHeaderCountAcrossContexts(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-endian-native-real", tokenType: 130},
+		{name: "little-endian-native-real", tokenType: 131, little: true},
+	}
+	headers := []struct {
+		name     string
+		count    int
+		extended bool
+	}{
+		{name: "normal-count-one", count: 1},
+		{name: "extended-small-count-one", count: 1, extended: true},
+		{name: "extended-count-256", count: 256, extended: true},
+	}
+	contexts := []struct {
+		name         string
+		prefix       []byte
+		suffix       []byte
+		rootKind     NodeKind
+		bosChild     int
+	}{
+		{name: "top-level", rootKind: ArrayNode, bosChild: -1},
+		{name: "array", prefix: []byte{'['}, suffix: []byte{']'}, rootKind: ArrayNode, bosChild: 0},
+		{name: "procedure", prefix: []byte{'{'}, suffix: []byte{'}'}, rootKind: ProcedureNode, bosChild: 0},
+		{name: "dictionary-value", prefix: []byte{'<', '<', ' ', '/', 'k', ' '}, suffix: []byte{' ', '>', '>'}, rootKind: DictionaryNode, bosChild: 1},
+	}
+
+	makeSource := func(encoding struct {
+		name      string
+		tokenType byte
+		little    bool
+	}, header struct {
+		name     string
+		count    int
+		extended bool
+	}) []byte {
+		payload := make([]byte, 0, header.count*8)
+		for i := 0; i < header.count; i++ {
+			payload = append(payload, bosParserObject(1, 0, uint32(i), encoding.little)...)
+		}
+		totalSize := len(payload) + 4
+		var bos []byte
+		if header.extended {
+			totalSize = len(payload) + 8
+			bos = make([]byte, 8)
+			bos[0] = encoding.tokenType
+			if encoding.little {
+				binary.LittleEndian.PutUint16(bos[2:4], uint16(header.count))
+				binary.LittleEndian.PutUint32(bos[4:8], uint32(totalSize))
+			} else {
+				binary.BigEndian.PutUint16(bos[2:4], uint16(header.count))
+				binary.BigEndian.PutUint32(bos[4:8], uint32(totalSize))
+			}
+		} else {
+			bos = make([]byte, 4)
+			bos[0] = encoding.tokenType
+			bos[1] = byte(header.count)
+			if encoding.little {
+				binary.LittleEndian.PutUint16(bos[2:4], uint16(totalSize))
+			} else {
+				binary.BigEndian.PutUint16(bos[2:4], uint16(totalSize))
+			}
+		}
+		return append(bos, payload...)
+	}
+
+	for _, encoding := range encodings {
+		for _, header := range headers {
+			for _, context := range contexts {
+				t.Run(encoding.name+"/"+header.name+"/"+context.name, func(t *testing.T) {
+					bos := makeSource(encoding, header)
+					source := append([]byte(nil), context.prefix...)
+					bosStart := len(source)
+					source = append(source, bos...)
+					source = append(source, context.suffix...)
+
+					program, err := ParseSource(source)
+					if err != nil {
+						t.Fatalf("ParseSource() error = %v", err)
+					}
+					if program == nil || len(program.Nodes) != 1 {
+						t.Fatalf("ParseSource() program = %#v, want one root", program)
+					}
+					root := program.Nodes[0]
+					if root.Kind != context.rootKind {
+						t.Fatalf("root kind = %v, want %v", root.Kind, context.rootKind)
+					}
+					bosNode := root
+					if context.bosChild >= 0 {
+						if len(root.Children) <= context.bosChild {
+							t.Fatalf("root children = %d, need BOS child %d", len(root.Children), context.bosChild)
+						}
+						bosNode = root.Children[context.bosChild]
+					}
+					if bosNode.Kind != ArrayNode || bosNode.Token.Kind != lexer.BinaryObjectSequence {
+						t.Fatalf("BOS node = %#v, want BinaryObjectSequence array", bosNode)
+					}
+					wantStart := lexer.Position{Offset: bosStart, Line: 1, Column: bosStart + 1}
+					wantEnd := lexer.Position{Offset: bosStart + len(bos), Line: 1, Column: bosStart + len(bos) + 1}
+					if bosNode.Token.Start != wantStart || bosNode.Token.End != wantEnd {
+						t.Errorf("BOS span = %+v..%+v, want %+v..%+v",
+							bosNode.Token.Start, bosNode.Token.End, wantStart, wantEnd)
+					}
+					if len(bosNode.Children) != header.count {
+						t.Fatalf("BOS child count = %d, want %d", len(bosNode.Children), header.count)
+					}
+					for i, child := range bosNode.Children {
+						if child.Kind != AtomNode || child.Token.Kind != lexer.Integer || child.Token.Value != int64(i) {
+							t.Errorf("BOS child %d = %#v, want literal Integer %d", i, child, i)
+						}
+						if child.Token.Start != wantStart || child.Token.End != wantEnd {
+							t.Errorf("BOS child %d span = %+v..%+v, want %+v..%+v",
+								i, child.Token.Start, child.Token.End, wantStart, wantEnd)
+						}
+					}
+				})
+			}
+		}
+	}
+}
+
+// TestParseSourceBOSExtendedHeaderRejectsTruncationAndInvalidLengths verifies
+// that malformed extended headers fail atomically at the BOS introducer in all
+// supported enclosing source contexts.
+func TestParseSourceBOSExtendedHeaderRejectsTruncationAndInvalidLengths(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-endian-native-real", tokenType: 130},
+		{name: "little-endian-native-real", tokenType: 131, little: true},
+	}
+	contexts := []struct {
+		name   string
+		prefix []byte
+		suffix []byte
+	}{
+		{name: "top-level"},
+		{name: "array", prefix: []byte{'['}, suffix: []byte{']'}},
+		{name: "procedure", prefix: []byte{'{'}, suffix: []byte{'}'}},
+		{name: "dictionary-value", prefix: []byte{'<', '<', ' ', '/', 'k', ' '}, suffix: []byte{' ', '>', '>'}},
+	}
+	for _, encoding := range encodings {
+		for _, context := range contexts {
+			for prefixLength := 1; prefixLength < 8; prefixLength++ {
+				t.Run(context.name+"/"+encoding.name+"/truncated-header-"+string(rune('0'+prefixLength)), func(t *testing.T) {
+					header := make([]byte, 8)
+					header[0] = encoding.tokenType
+					if encoding.little {
+						binary.LittleEndian.PutUint16(header[2:4], 1)
+						binary.LittleEndian.PutUint32(header[4:8], 16)
+					} else {
+						binary.BigEndian.PutUint16(header[2:4], 1)
+						binary.BigEndian.PutUint32(header[4:8], 16)
+					}
+					source := append([]byte(nil), context.prefix...)
+					bosStart := len(source)
+					source = append(source, header[:prefixLength]...)
+					source = append(source, context.suffix...)
+
+					program, err := ParseSource(source)
+					if program != nil {
+						t.Errorf("ParseSource() returned partial Program %#v", program)
+					}
+					lexErr, ok := err.(*lexer.LexError)
+					if !ok {
+						t.Fatalf("ParseSource() error = %T (%v), want *lexer.LexError", err, err)
+					}
+					wantPosition := lexer.Position{Offset: bosStart, Line: 1, Column: bosStart + 1}
+					if lexErr.Position != wantPosition {
+						t.Errorf("LexError position = %+v, want %+v", lexErr.Position, wantPosition)
+					}
+				})
+			}
+
+			for _, invalidSize := range []struct {
+				name string
+				size uint32
+			}{
+				{name: "declared-size-smaller-than-record", size: 8},
+				{name: "declared-size-exceeds-input", size: 24},
+			} {
+				t.Run(context.name+"/"+encoding.name+"/"+invalidSize.name, func(t *testing.T) {
+					header := make([]byte, 8)
+					header[0] = encoding.tokenType
+					if encoding.little {
+						binary.LittleEndian.PutUint16(header[2:4], 1)
+						binary.LittleEndian.PutUint32(header[4:8], invalidSize.size)
+					} else {
+						binary.BigEndian.PutUint16(header[2:4], 1)
+						binary.BigEndian.PutUint32(header[4:8], invalidSize.size)
+					}
+					source := append([]byte(nil), context.prefix...)
+					bosStart := len(source)
+					source = append(source, header...)
+					source = append(source, bosParserObject(1, 0, 42, encoding.little)...)
+					source = append(source, context.suffix...)
+
+					program, err := ParseSource(source)
+					if program != nil {
+						t.Errorf("ParseSource() returned partial Program %#v", program)
+					}
+					lexErr, ok := err.(*lexer.LexError)
+					if !ok {
+						t.Fatalf("ParseSource() error = %T (%v), want *lexer.LexError", err, err)
+					}
+					wantPosition := lexer.Position{Offset: bosStart, Line: 1, Column: bosStart + 1}
+					if lexErr.Position != wantPosition {
+						t.Errorf("LexError position = %+v, want %+v", lexErr.Position, wantPosition)
+					}
+				})
+			}
+		}
+	}
+}
