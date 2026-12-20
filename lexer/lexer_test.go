@@ -13534,7 +13534,7 @@ func TestLexBOSAllRecoveryAfterDecodeErrorAcrossHeaders(t *testing.T) {
 func TestLexBinaryTokenIntroducersRemainDataInStringsAndComments(t *testing.T) {
 	for value := 128; value <= 159; value++ {
 		b := byte(value)
-		t.Run(fmt.Sprintf("byte-"+strconv.Itoa(value)), func(t *testing.T) {
+		t.Run(fmt.Sprintf("byte-%d", value), func(t *testing.T) {
 			stringSource := []byte{'(', b, ')'}
 			stringTokens, err := New(stringSource).All()
 			if err != nil {
