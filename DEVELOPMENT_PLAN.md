@@ -1092,19 +1092,12 @@
 - [x] CI #3687 (`50647173550`) passed gofmt, full tests, 100.0% Lexer/Parser coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup on tested source SHA `86a944da5e1a0931994db77e9054ab5904110ddc`.
 
 
-## Increment 1466 — PLRM numeric grammar through public ParseSource
-- [ ] Audit existing public Parser numeric coverage and confirm the integration assertion gap.
-- [ ] Add table-driven public ParseSource cases for decimal/radix integers, real/exponent forms, and numeric-lookalike executable names.
-- [ ] Assert AST token kind/value, original spelling/source slice, byte/line/column spans, and execution attributes.
-- [ ] Extend FuzzParseSourcePublicAPIParity with a compact mixed numeric seed.
-- [ ] Keep tests in parser/parser_test.go; no new test file.
-- [ ] Validate all hosted CI gates and repair failures before closure.
-- Detailed plan archived: docs/plans/2026-12-20-plrm-numeric-grammar-public-parse-source-integration-increment-1466.md.
 
-
-### Increment 1466 implementation update
-- [x] Audited PLRM Lexer numeric tests against the existing public Parser integration; found missing deterministic AST value/spelling/span assertions across numeric categories.
-- [x] Added ParseSource table cases for decimal/signed/radix integers, decimal/exponent reals, and malformed numeric-lookalike names.
-- [x] Asserted AST token kind/value, execution flag, raw spelling/source slice, and exact byte/line/column spans.
-- [x] Extended FuzzParseSourcePublicAPIParity; tests remain in parser/parser_test.go.
-- [ ] Hosted CI validation pending for source commit `070a6ea7ba5e392e7cf1cc18510bd444e1d81135`.
+## Increment 1466 — COMPLETED
+- [x] Audited existing public Parser numeric integration and confirmed the missing deterministic classification/value/spelling/span matrix.
+- [x] Added ParseSource table cases for decimal/signed/radix integers, decimal/exponent reals, and malformed numeric-lookalike executable names.
+- [x] Asserted AST token kind/value, executable flag, original spelling/source slice, and exact byte/line/column spans.
+- [x] Extended FuzzParseSourcePublicAPIParity; tests remain grouped in `parser/parser_test.go` with no new test file.
+- [x] Corrected the formatting-only issue before final CI validation.
+- [x] CI #3689 (`50647851137`) passed gofmt, full tests, Lexer/Parser 100.0% coverage gates, Race, all Fuzz targets, Vet, diagnostics upload, and cleanup on tested main SHA `8f9e909359a9bfa8600da0fcf8b01de394824691`.
+- Detailed plan: `docs/plans/2026-12-20-plrm-numeric-grammar-public-parse-source-integration-increment-1466.md`.
