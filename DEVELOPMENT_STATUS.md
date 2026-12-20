@@ -1111,16 +1111,11 @@
 - [x] CI #3689 (`50647851137`) passed gofmt, full tests, Lexer/Parser 100.0% coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup on main SHA `8f9e909359a9bfa8600da0fcf8b01de394824691`.
 
 
-## Increment 1467 — IN PROGRESS
-- [x] Audited existing Lexer overflow coverage and the single-origin ParseSource diagnostic test; identified missing radix/decimal-overflow and post-CRLF no-partial-AST integration cases.
+## Increment 1467 — COMPLETED
 - [x] Detailed plan archived before implementation.
-- [ ] Expand public ParseSource numeric overflow diagnostics and assert Lexer parity.
-- [ ] Full test and hosted CI validation pending.
-
-
-## Increment 1467 — IN PROGRESS
-- [x] Detailed plan archived before implementation.
-- [x] Expanded ParseSource overflow integration coverage for decimal exponent, radix integer, and decimal float overflow.
-- [x] Added post-CRLF/comment overflow after a valid root; nil Program, exact LexError and Lexer parity assertions.
-- [x] Kept all tests in parser/parser_test.go; no production changes or new test files.
-- [ ] Full hosted CI validation pending.
+- [x] Extended public ParseSource numeric overflow coverage for exponent, radix integer, and decimal float overflow.
+- [x] Added CRLF/comment-prefixed overflow after a valid root; asserts nil Program and no partial AST leakage.
+- [x] Asserted exact *lexer.LexError message and byte/line/column, with parity against lexer.New(source).All().
+- [x] All tests remain consolidated in parser/parser_test.go; no new test file and no production code changes.
+- [x] CI #3691 (`50648393568`) passed every step, including gofmt, full tests, Lexer/Parser 100.0% coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
+- Tested source commit: `879ab6d5f5fa955d7a2f1e5d77f1bc0208191d4f`.
