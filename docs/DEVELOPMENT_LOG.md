@@ -8384,3 +8384,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Commit: 3f9f04d4696e1c2ea2d2a4f801133fd975627cdb.
 - CI #3586 (50605572755) is queued; execution and validation stages remain pending.
 - Plan: docs/plans/2026-12-20-bos-top-level-count-fixture-audit-increment-1410.md.
+
+
+## Increment 1410 checkpoint — 2026-12-20
+- Committed the test-only BOS TopLevelCount correction as 3f9f04d.
+- Confirmed CI #3586 remains queued; its job has no runner steps or logs. Hosted validation is pending.
+- Confirmed Parser tests already cover declared root count distinct from object-table record count, including reachable and unreachable tail records; no duplicate test file or redundant fixture was added.
+- Increment 1410 plan items for source correction, commit, documentation, and status reconciliation are complete; CI validation remains open.
