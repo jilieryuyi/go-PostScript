@@ -26,3 +26,8 @@ Exercise public-source parser diagnostics when a valid BOS payload occurs inside
 - Valid BOS payload is parsed as one operand before the diagnostic condition.
 - Unterminated composite and mismatched-closer errors point to the exact expected source location.
 - All hosted CI gates pass on the final source commit.
+
+
+- [x] Added `TestParseSourceBOSNestedCompositeDiagnosticsUsePostPayloadPositions` to `parser/parser_test.go`.
+- [x] Added EOF-after-BOS and mismatched-closer-after-BOS cases; both assert exact byte/line/column diagnostics after the binary payload.
+- Source test commit: `ae7a28caa32c35a19e7895274613352b0da7a382`; hosted CI validation pending.
