@@ -2056,3 +2056,12 @@
 - [ ] Add missing ParseSource malformed Name/String character-data offset/range/record-overlap cases in parser/parser_test.go.
 - [ ] Full tests, 100% Lexer/Parser coverage, Race, three Fuzz targets, Vet, and hosted CI on final source SHA.
 - Plan: docs/plans/2026-12-21-postscript-bos-truncated-frame-parse-source-increment-1513.md.
+
+ 
+### Increment 1513 implementation — CI pending
+- [x] Added compact ParseSource matrix for malformed Name/String character-data ranges.
+- [x] Includes type 3/6/5, out-of-payload offsets, end-crossing ranges, and record-area aliases.
+- [x] Covers four BOS variants and four enclosing contexts.
+- [x] Verifies LexError, non-empty diagnostic, BOS introducer position, and atomic failure.
+- [x] Tests remain in `parser/parser_test.go`; no production changes.
+- [ ] CI pending on source SHA `b715715e4369cb6567b281c6ac7cf77da93ceff9`.
