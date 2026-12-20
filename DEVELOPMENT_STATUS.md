@@ -6584,3 +6584,9 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Extended BOS CRLF split-boundary regression is no longer in the Lexer failure list.
 - [x] Grouped Object test corrections and pending-CR branch simplification committed as `1507144`.
 - [ ] CI #3409 run `50568382389` queued against the new commit.
+
+
+## Increment 1268 — Parser CI #3408 triage
+- [x] Triaged shared-cycle AST closure, BOS top-level wrapper expectations, binary-header position expectations, and the false Illegal-token fixture (0x01 is currently a Name token).
+- [ ] Review resolver parity tests for graph-clone pointer comparisons and preserve semantic assertions.
+- [ ] Review BOS metadata validation precedence, depth accounting, resolver preflight, token snapshot aliasing, and cycle retry rollback.
