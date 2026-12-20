@@ -39714,7 +39714,14 @@ func TestParserResolverMutationOfCallerOverlappingNestedPayloadViewsDoesNotChang
 
 	peer := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
-		Objects:       []lexer.BinaryObject{{Type: 1, Value: secondary}},
+		// The first record is the only materialized root. Keep the
+		// overlapping secondary view in an unreferenced table-tail record
+		// so Parser can validate the sequence while New still snapshots the
+		// complete caller-owned object-table graph.
+		Objects: []lexer.BinaryObject{
+			{Type: 1, Value: int64(43)},
+			{Type: 1, Value: secondary},
+		},
 	}
 	first := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
@@ -39765,9 +39772,9 @@ func TestParserResolverMutationOfCallerOverlappingNestedPayloadViewsDoesNotChang
 	if !ok || len(secondarySnapshot) != 2 || cap(secondarySnapshot) != 2 {
 		t.Fatalf("secondary snapshot = %#v, want len/cap 2/2", firstSnapshot.Objects[2].Value)
 	}
-	peerPayload, ok := peerSnapshot.Objects[0].Value.([]any)
+	peerPayload, ok := peerSnapshot.Objects[1].Value.([]any)
 	if !ok || len(peerPayload) != 2 {
-		t.Fatalf("peer payload = %#v, want shared secondary view", peerSnapshot.Objects[0].Value)
+		t.Fatalf("peer payload = %#v, want shared secondary view in the unreferenced table tail", peerSnapshot.Objects[1].Value)
 	}
 	primaryFull := primarySnapshot[:cap(primarySnapshot)]
 	secondaryFull := secondarySnapshot[:cap(secondarySnapshot)]
