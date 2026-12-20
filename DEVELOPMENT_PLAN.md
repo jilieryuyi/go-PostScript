@@ -1130,3 +1130,10 @@
 - [ ] Assert composite structure, exact float64 bits (including negative zero), token metadata, and source spans.
 - [ ] Keep all tests in parser/parser_test.go; run full local and hosted CI validation.
 - Detailed plan archived: docs/plans/2026-12-20-plrm-nested-ieee754-public-parse-source-integration-increment-1469.md.
+
+
+### Increment 1469 implementation update
+- [x] Added nested IEEE-754 boundary assertions for array, procedure, and dictionary value contexts.
+- [x] Verified exact bits including negative zero, token metadata, and CRLF source spans.
+- [x] Tests remain consolidated in parser/parser_test.go; no production changes.
+- [ ] Hosted CI validation pending.
