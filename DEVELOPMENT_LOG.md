@@ -1097,5 +1097,5 @@
 ## 2026-12-20 — Increment 1460 implementation
 - Added table-driven `ParseSource` coverage for literal-string bare CR, bare LF, and CRLF normalization inside an array. Assertions include decoded content, original spelling, exact source slice, byte/line/column spans, and following `/after 9` operands.
 - Added bare CR and LF cases to the existing Parser source Fuzz seeds. All tests remain in `parser/parser_test.go`; no production changes or new test files.
-- Source commits: `1e91e1f3767d3c67cfdced0aee36599baab86e18`, `5dd29b6e5f526922ee046e2183be9d8b150093ee`.
-- Hosted CI validation pending for final source SHA `5dd29b6e5f526922ee046e2183be9d8b150093ee`.
+- Source commits: `1e91e1f3767d3c67cfdced0aee36599baab86e18`, `9a386b5cd2c3cd762947396b3849577b1ed17752`.
+- Hosted CI validation pending for final source SHA `9a386b5cd2c3cd762947396b3849577b1ed17752`.
