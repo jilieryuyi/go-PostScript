@@ -2672,3 +2672,12 @@
 - CI #50593791693 / Job #156113240332 for source commit `021241c` completed with success.
 - Logs and job steps confirm formatting, normal tests, Lexer/Parser statement coverage at 100.0%, Race, Lexer Fuzz, Parser source Fuzz, Parser arbitrary-token Fuzz and `go vet ./...` all passed.
 - Increment 1370 is now fully validated; the nested Dictionary depth is zero after both the initial failure and cached repeated Parse.
+
+
+## 2026-12-20 — Increment 1371: Resolver preflight atomicity audit
+- 审查 `Parser.parse` 在配置 SystemNameResolver 时的无副作用预检：完整 Token 流校验后，先用不带 Resolver 的独立 Parser 完成语法与 BOS 展开检查，再进入真实 AST 物化。
+- 核对已有测试对后续 BOS 根节点错误、嵌套 Array/Procedure/Dictionary、可达对象记录损坏、引用越界、展开预算超限、EOF framing 和未知 Token Kind 的覆盖。
+- 现有回归已检查预检失败时 Resolver 调用次数为零、cursor/depth 回滚，以及缓存错误再次调用不产生副作用。
+- 未发现可确认的新缺口，不重复添加测试，不修改生产代码；Parser 测试继续集中在 `parser/parser_test.go`。
+- 复用 CI #50593791693 的成功结果：普通测试、gofmt、Lexer/Parser 100.0% statement coverage、Race、三组 Fuzz 和 Vet 均通过。
+- 计划归档：`docs/plans/2026-12-20-parser-resolver-preflight-audit-increment-1371.md`。
