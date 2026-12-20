@@ -2814,7 +2814,7 @@ func TestParseBinaryArraySharedReferenceExpandsIndependently(t *testing.T) {
 
 func TestParseBinaryObjectSequencePreservesNameExecutionAttributes(t *testing.T) {
 	seq := &lexer.BinaryObjectSequenceData{
-		TopLevelCount: 6,
+		TopLevelCount: 8,
 		Objects: []lexer.BinaryObject{
 			{Type: 3, Executable: false, Length: 0xffff, Value: lexer.EncodedSystemName{Index: 1, Literal: true}},
 			{Type: 3, Executable: true, Length: 0xffff, Value: lexer.EncodedSystemName{Index: 2}},
@@ -3673,8 +3673,10 @@ func TestParseBinaryObjectSequencePreservesExecutableAttributes(t *testing.T) {
 			{Type: 5, Executable: false, Value: "literal"},
 			{Type: 3, Executable: true, Value: "executable-name"},
 			{Type: 3, Executable: false, Value: "literal-name"},
-			{Type: 9, Executable: false, Value: lexer.BinaryArrayReference{Offset: 8, Length: 1}},
-			{Type: 9, Executable: true, Value: lexer.BinaryArrayReference{Offset: 8, Length: 1}},
+			{Type: 6, Executable: true, Value: "immediately-evaluated-name-exec-flag"},
+			{Type: 6, Executable: false, Value: "immediately-evaluated-name-literal-flag"},
+			{Type: 9, Executable: false, Value: lexer.BinaryArrayReference{Offset: 10, Length: 1}},
+			{Type: 9, Executable: true, Value: lexer.BinaryArrayReference{Offset: 10, Length: 1}},
 			{Type: 1, Value: int64(1)},
 		},
 	}
@@ -3690,10 +3692,10 @@ func TestParseBinaryObjectSequencePreservesExecutableAttributes(t *testing.T) {
 	if !root.Executable {
 		t.Fatal("binary object sequence root must be executable")
 	}
-	if len(root.Children) != 6 {
-		t.Fatalf("root child count = %d, want 6", len(root.Children))
+	if len(root.Children) != 8 {
+		t.Fatalf("root child count = %d, want 8", len(root.Children))
 	}
-	for i, want := range []bool{true, false, true, false, true, false} {
+	for i, want := range []bool{true, false, true, false, false, false, true, false} {
 		if got := root.Children[i].Executable; got != want {
 			t.Errorf("child %d executable = %v, want %v", i, got, want)
 		}
@@ -3707,6 +3709,14 @@ func TestParseBinaryObjectSequencePreservesExecutableAttributes(t *testing.T) {
 	if root.Children[4].Token.Kind != lexer.Name || root.Children[5].Token.Kind != lexer.LiteralName {
 		t.Fatalf("name object token kinds = %v, %v; want Name and LiteralName",
 			root.Children[4].Token.Kind, root.Children[5].Token.Kind)
+	}
+	for i := 6; i < 8; i++ {
+		if root.Children[i].Token.Kind != lexer.ImmediatelyEvaluatedName {
+			t.Errorf("type-6 object %d token kind = %v, want ImmediatelyEvaluatedName", i-6, root.Children[i].Token.Kind)
+		}
+		if root.Children[i].Executable {
+			t.Errorf("type-6 object %d executable = true; immediately evaluated names must not inherit the BOS executable flag", i-6)
+		}
 	}
 	if len(root.Children[0].Children) != 1 || len(root.Children[1].Children) != 1 {
 		t.Fatalf("array object children = %d, %d; want one each",
