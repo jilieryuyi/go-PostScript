@@ -38,3 +38,8 @@ Verify that every reserved binary-token introducer byte (0x80–0x9F) terminates
 - The matrix covers 32 introducer bytes across executable, literal, and immediately-evaluated names (96 boundary cases).
 - Each case asserts exact name token kind/value/text and byte span, then confirms the following scan returns a LexError at the introducer offset because the binary token is intentionally truncated.
 - No production code changes and no new test file. Full validation pending.
+
+
+## CI-driven correction
+- CI #3713 identified one extra blank line before the new top-level test comment. Removed the extra blank line; no code or assertion change.
+- Revalidation is running on the corrected source revision. Increment remains IN PROGRESS until the complete workflow succeeds.
