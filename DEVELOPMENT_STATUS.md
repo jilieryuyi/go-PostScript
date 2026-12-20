@@ -7709,3 +7709,10 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Archived audit plan at `docs/plans/2026-12-20-parser-token-dispatch-audit-increment-1369.md`.
 - [ ] Find and implement a non-duplicative syntax-conformance regression in existing `parser/parser_test.go`.
 - [ ] Runtime validation pending. CI #50593198339 remained queued with no steps/logs; no tests or full CI pass are claimed.
+
+
+## Increment 1370 — Nested dictionary rollback state regression
+- [x] Added depth-unwind assertions to the existing nested dictionary mismatch/cached-error test.
+- [x] Preserved module test grouping in `parser/parser_test.go`; no production code change.
+- [x] Archived plan at `docs/plans/2026-12-20-parser-nested-dictionary-rollback-increment-1370.md`.
+- [ ] CI validation pending: focused/full tests, Race, Fuzz, coverage, gofmt and Vet. No pass claimed yet.

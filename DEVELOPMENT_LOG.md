@@ -2645,3 +2645,11 @@
 - 本增量只归档审计与计划，未修改生产代码，也未新增测试文件；下一项转向寻找不重复的语法一致性边界用例。
 - CI #50593198339 仍为 pending/queued，Job 无步骤和日志；本轮没有测试执行结果，不宣称通过。
 - 计划归档：`docs/plans/2026-12-20-parser-token-dispatch-audit-increment-1369.md`。
+
+
+## 2026-12-20 — Increment 1370: nested dictionary rollback state regression
+- 审查嵌套 Dictionary 发生错配闭合符时的失败回滚路径。既有测试已检查游标回到最外层 Dictionary 起始位置，但没有在该嵌套失败用例中直接断言深度也已完全释放。
+- 在既有 `TestParseNestedDictionaryFailureRollsBackAndCachesError` 中补充首次失败后及缓存错误再次调用后的 `p.depth == 0` 断言，并保留原有 cursor 断言。
+- 只修改 `parser/parser_test.go`，不修改生产代码、不新增测试文件。
+- 计划归档：`docs/plans/2026-12-20-parser-nested-dictionary-rollback-increment-1370.md`。
+- CI 配置 `.github/workflows/ci.yml` 的 push paths 过滤器不包含文档，因此本轮包含 Go 测试文件改动以触发新 CI。尚未获得运行结果，不宣称测试通过。
