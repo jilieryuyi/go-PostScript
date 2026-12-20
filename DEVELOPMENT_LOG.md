@@ -2563,3 +2563,10 @@
 - Added a direct identity rollback regression to the existing VM test: the registered operator deliberately clears `userDictionaryIdentity` while replacing the core stacks, and the deferred rollback must restore the exact pointer.
 - Committed as `f223b15c32dd64466e9a4d96dd66c883be2d7a1e`.
 - CI run #50589152149 was created; previous run #50588836728 was cancelled due to the newer push. Test execution result remains pending.
+
+
+## Increment 1363 — Parser CI regression corrections
+- Inspected complete diagnostics from CI #50589152149. Lexer and Parser statement coverage both enforce and reach 100.0% (750/750 and 704/704).
+- Formatting, Lexer Fuzz, Parser source Fuzz, arbitrary-token-stream Fuzz, VM tests, VM Race, and `go vet ./...` passed.
+- Parser ordinary and Race tests fail in five groups: BOS max-depth test off-by-one and wrapper-skipping AST assertions; repeated BOS cursor expectation; Type-6 deliberately unresolved resolver seed expectation; and cycle graph helper expanding an already-active Y node.
+- Archived repair plan at `docs/plans/2026-12-20-parser-ci-regressions-increment-1363.md`.
