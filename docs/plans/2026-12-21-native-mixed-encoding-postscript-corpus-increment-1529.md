@@ -63,3 +63,14 @@ Status remains **IN PROGRESS — SOURCE DISCOVERY BLOCKED**, not completed. Cont
 - [ ] No native mixed-encoding source file with verified bytes and rights has yet been identified.
 - [ ] No fixture, test, or production-code change made in this checkpoint.
 - Status remains **IN PROGRESS — SOURCE DISCOVERY BLOCKED**.
+
+
+### Research checkpoint 3 — upstream tree and community sample rejection
+- Audited the recursive tree of the upstream `ArtifexSoftware/ghostpdl` repository. The tree contains PostScript examples and the `Resource/Init/gs_btokn.ps` support file, plus scanner implementation under `psi/`; it does not expose a dedicated PostScript interpreter regression-fixture directory containing an obvious byte-preserved binary-token sample. The `tiff/test/refs/o-tiff2ps-*.ps` files are TIFF-to-PostScript reference outputs, not evidence of binary-token encoding.
+- Re-opened the Code Golf binary-token example. The answer's own author reports that the constructed sample fails in Ghostscript with `undefined` and `syntaxerror`; a comment also warns that UTF-8 editor handling can insert an extra 0xC2 before high-bit bytes. The answer displays editor keystroke notation and placeholders such as `<92>`, not a downloadable byte-exact source file. Reject it as a parser corpus candidate.
+- The upstream Ghostscript tree audit and community-example audit are discovery results only; neither supplies a verified, working, rights-cleared mixed ASCII/binary token fixture.
+- [x] Upstream source tree inspected for PostScript samples and binary-token implementation resources.
+- [x] Community example's execution caveat and byte-preservation risk verified.
+- [ ] Native mixed-encoding sample with exact bytes, working parse expectations, provenance, and redistribution terms found.
+- [ ] Add fixture and grouped Parser regression only after all acceptance conditions are met.
+- Status remains **IN PROGRESS — SOURCE DISCOVERY BLOCKED**.
