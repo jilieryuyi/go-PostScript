@@ -6902,3 +6902,13 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - Plan archive: docs/plans/2026-12-20-typed-nil-resolver-panic-increment-1299.md.
 
 - CI follow-up: run #3459 (`50577381702`), Test Job `156062694755`, remains `queued`; no test execution result is available. Earlier #3458 (`50577177725`) was cancelled by subsequent pushes, not passed.
+
+
+## Increment 1300 — Correct typed-nil Resolver semantics
+- [x] Inspect lexer.SystemNameResolverFunc.ResolveSystemName and establish that nil function values return a normal miss.
+- [x] Replace the invalid panic expectation with ASCII/BOS unresolved-name preservation assertions.
+- [x] Assert successful Parse result caching and normal parser completion state.
+- [x] Correct the increment 1299 archive to document the invalid prior assumption.
+- [ ] Run gofmt, focused/full tests, race, vet, fuzz, and coverage; local execution is unavailable through the GitHub connector.
+- [ ] Confirm CI for final commit and repair demonstrated failures.
+- Plan archive: docs/plans/2026-12-20-correct-typed-nil-resolver-semantics-increment-1300.md.
