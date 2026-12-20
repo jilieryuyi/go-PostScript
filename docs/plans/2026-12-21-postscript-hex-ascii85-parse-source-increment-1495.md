@@ -10,10 +10,10 @@ Close the successful-token integration gap for PostScript hexadecimal and ASCII8
 
 ## Planned work
 - [x] Archive this plan before implementation.
-- [ ] Add successful ParseSource integration cases for hexadecimal strings: empty payload, even nibble payload, odd nibble padding, and whitespace inside the payload.
-- [ ] Add successful ParseSource integration cases for ASCII85: empty payload, zero tuple abbreviation, partial tuple, a known readable payload, and embedded PostScript whitespace.
-- [ ] Exercise array, procedure, and dictionary value contexts without multiplying redundant cases unnecessarily.
-- [ ] Assert decoded Value, String token kind, non-executable AST atom, exact raw Text/source slice, AST placement/order, and byte/line/column spans.
+- [x] Added successful ParseSource integration cases for hexadecimal strings: empty payload, even nibble payload, odd nibble padding, and whitespace inside the payload.
+- [x] Added successful ParseSource integration cases for ASCII85: empty payload, zero tuple abbreviation, partial tuple, a known readable payload, and embedded PostScript whitespace.
+- [x] Exercised array, procedure, and dictionary value contexts (33 table-driven cases).
+- [x] Asserted decoded Value, String token kind, non-executable AST atom, exact raw Text/source slice, AST placement/order, and byte/line/column spans.
 - [ ] Preserve existing malformed-input tests; add no duplicate error cases unless the audit reveals a missing Parser-specific contract.
 - [ ] Run hosted CI and require gofmt, full tests, both 100% coverage gates, Race, all Fuzz targets, and Vet.
 - [ ] Correct stale Increment 1494 plan/status checkpoint text so each document has one consistent terminal state.
