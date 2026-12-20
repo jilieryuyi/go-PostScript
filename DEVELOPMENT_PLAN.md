@@ -6025,3 +6025,24 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Reviewed workflow queue: #3387 and #3389 were cancelled by subsequent pushes; #3388 was in progress at the last observation. The latest test commit must receive its own completed CI result before validation can be claimed.
 - Status: source/test change committed; execution validation pending.
 
+
+
+### 2026-12-20 — Increment 1258: BOS native-real fixed-point Parser integration coverage
+- [x] Extended `TestParseFixedPointSourceToASTScaleMatrix` in the existing `parser/parser_test.go` to cover BOS Type 2 token types 128, 129, 130, and 131 across all non-zero scales 1..31 and signed int32 endpoints.
+- [x] Removed unreachable width-16 branches from the BOS Type 2 test; homogeneous-array 16/32-bit coverage remains in the same consolidated test function.
+- [x] No production source changes and no new test files.
+- [ ] gofmt, focused Parser tests, full suite, coverage, race, fuzz, and vet remain pending CI.
+- [x] Verified workflow path filters mean documentation-only plan/status/log updates do not trigger or supersede the Go CI run.
+- CI #3390 (run ID `50563416929`) remains queued; its `test` job has zero steps. It targets source commit `4c06520cf5a0ffc7e5248261f0ee4ccb034c9cef`. No successful validation is claimed.
+- Status: source/test implementation complete; execution validation pending.
+
+
+### 2026-12-20 — Increment 1259: Homogeneous IEEE/native finite-real Parser integration
+- [x] Archived `docs/plans/2026-12-20-homogeneous-ieee-finite-parser-integration-increment-1259.md` before implementation.
+- [x] Confirmed existing Parser integration rejects NaN and both infinities for representations 48, 49, 176, and 177.
+- [x] Confirmed Lexer already has exhaustive representation decoding tests for IEEE/native and BE/LE forms.
+- [ ] Add positive finite source-to-AST cases to the existing `parser/parser_test.go`, including signed zero, subnormal and maximum finite values.
+- [ ] Verify exact AST values, sign bits, and following-token offsets.
+- [ ] Wait for CI #3390 to start/finish before another Go-source push, because the workflow concurrency group cancels in-progress runs.
+- Status: plan archived; implementation pending. No tests are claimed as run.
+
