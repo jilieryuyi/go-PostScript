@@ -1539,3 +1539,11 @@
 - Covered overflow at input start, after an integer prefix, after a CRLF-separated real prefix, and a syntactically valid exponent too large for ParseFloat's exponent parser.
 - Verified All() returns nil tokens, *LexError position/message matches Next(), valid prefix tokens are preserved by incremental Next(), and both scanners stop at identical cursor/position.
 - No production changes or new test files. Full hosted CI validation pending.
+
+
+## 2026-12-21 — Increment 1483 completed; Increment 1484 planned
+- CI #3723（run `50657671104`）定位到 lexer/lexer_test.go 新增表驱动测试的结构体字段空格对齐问题；该运行最终为 cancelled，gofmt failed，go test ./... skipped。其余已执行的覆盖率门禁、Race、Fuzz、Vet 步骤虽成功，但不作为完整 CI 通过证据。
+- 通过提交 `a3d5bdda1140ab4c618b55fb7ce81f4fb456f8f0` 修正 gofmt 对齐。
+- CI #3724（run `50657798916`）在修正后的源码 SHA 上通过全部步骤：gofmt、完整测试、Lexer/Parser 100% 语句覆盖率、Race、三个 Fuzz 目标、Vet、诊断产物上传及清理。
+- Increment 1483 标记完成；没有生产代码修改，没有新增测试文件。
+- 归档 Increment 1484：补充指数溢出后缀恢复测试，验证 All() 报错后 Lexer 游标停在溢出 token 末尾，后续 Next() 仍能正确读取后缀。计划文件：`docs/plans/2026-12-21-postscript-lexer-all-exponent-overflow-suffix-recovery-increment-1484.md`。
