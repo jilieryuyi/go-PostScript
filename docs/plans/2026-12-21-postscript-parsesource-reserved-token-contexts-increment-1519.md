@@ -1,0 +1,26 @@
+# Increment 1519 — ParseSource reserved binary-token errors across parser contexts
+
+## Goal
+Extend the binary token 147/148 and 150–159 lexical-error contract from top-level input to nested arrays, procedures, and dictionary parsing, ensuring parser context does not wrap or shift the original lexical diagnostic.
+
+## Plan
+- [ ] Archive this plan before implementation.
+- [ ] Audit existing ParseSource tests for nested-context coverage of Display PostScript-only tokens 147/148 and unassigned tokens 150–159.
+- [ ] Extend the existing consolidated parser/parser_test.go reserved-token matrix to top-level, array, procedure, and dictionary-value contexts without creating another test file.
+- [ ] For every token/context pair assert nil Program, *lexer.LexError, exact diagnostic, and exact token-start byte/line/column.
+- [ ] Retain a valid root/key before the invalid token and trailing bytes after it to test failure atomicity.
+- [ ] Run gofmt and focused Parser tests.
+- [ ] Run full hosted CI on the exact final source SHA: full tests, 100% Lexer/Parser statement coverage, Race, all three Fuzz targets, Vet, and diagnostics upload.
+
+## Constraints
+- Work only on main.
+- Test-only unless a reproducible parser defect is found.
+- Keep tests for the Parser module together in parser/parser_test.go.
+- Do not weaken existing assertions or create new test files.
+
+## Baseline
+- Increment 1518 accepted by CI #3810 / run 50677862710 on source SHA 4ab7a35cd6fa3a0c4851bf0a8d777ad33b1c9255.
+- CI #3810 passed gofmt, full tests, 100% Lexer/Parser coverage, Race, three Fuzz targets, Vet, and diagnostics upload.
+
+## Status
+PLANNED — plan archived before implementation.
