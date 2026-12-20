@@ -1125,3 +1125,10 @@
 - Confirmed gofmt, `go test ./...`, Lexer and Parser 100.0% statement coverage, Race, all three Fuzz targets, `go vet ./...`, diagnostics upload, and cleanup.
 - The first candidate exposed a gofmt alignment failure; corrected field alignment in the final candidate and reran the complete workflow successfully.
 - Closed Increment 1461. Tests remain in `parser/parser_test.go`; no production changes or new test files.
+
+ 
+## 2026-12-20 — Increment 1462 implementation
+- Added public ParseSource integration for octal literal-string escapes: one, two, and three digits; >255 byte truncation; and the fourth-digit non-consumption boundary.
+- Verified decoded bytes, AST literal classification, raw spelling/source slices, exact token spans, and following `/after 9` positions.
+- Added one-digit and fourth-digit cases to the existing Parser Fuzz corpus. Tests remain in `parser/parser_test.go`; no production changes or new test files.
+- Source commit: `9b2d47be70aa769abe858eab0709f6b0ebffd245`. Hosted CI pending.
