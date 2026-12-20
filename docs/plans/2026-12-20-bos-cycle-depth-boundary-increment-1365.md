@@ -42,3 +42,7 @@ Other CI results:
 - [x] Commit: `a6bb3f6c498d34287de4de3e7950937434519c29`.
 - [x] CI #50590992192 detected; queued at last check.
 - [ ] Inspect next full CI result.
+
+
+## Follow-up
+- The Z-rooted depth boundary change is implemented, but CI #50590992192 exposed a separate W-rooted cycle-shape assertion mismatch. Full CI closure is tracked by Increment 1366.
