@@ -15677,7 +15677,7 @@ func FuzzParseSourcePublicAPIParity(f *testing.F) {
 			return
 		}
 
-		pipelineProgram, pipelineErr := NewWithSystemNameResolver(tokens, pipelineResolver).Parse()
+		pipelineProgram, pipelineErr := NewWithSystemNameResolver(tokens, nil).Parse()
 		if pipelineErr != nil {
 			if publicProgram != nil {
 				t.Fatalf("ParseSource returned partial program %#v after parser error %v", publicProgram, pipelineErr)
