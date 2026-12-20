@@ -6248,3 +6248,14 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - CI: test commit run #3386 was cancelled; subsequent style commit run #3387 remained queued at last check. No successful CI result is available.
 - Next: inspect the next unverified Lexer/Parser numeric boundary, including integer overflow promotion and binary fixed-point scale semantics.
 - Plan: `docs/plans/2026-12-20-binary-real-finite-policy-increment-1255.md`.
+
+
+
+## Increment 1256 — Decimal integer overflow and numeric conversion boundary audit
+- [x] Archived the incremental plan before source changes.
+- [ ] Audit decimal and radix integer conversion, float64 promotion, overflow/underflow, and Parser finite-value boundaries.
+- [ ] Add missing tests only to existing `lexer/lexer_test.go` / `parser/parser_test.go`.
+- [ ] Runtime changes pending a demonstrated semantic defect.
+- [ ] Focused/full tests, coverage, race, fuzz, and vet pending CI.
+- CI: Go CI #3387 (run ID `50562947703`) is queued for source commit `aebaf01b7e94d40dcbede827738e40129925f37d`; no steps have run. This is not a pass. Source pushes are held to avoid cancelling it.
+
