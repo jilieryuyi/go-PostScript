@@ -930,5 +930,5 @@
 - [x] Added a table-driven `ParseSource` regression for every byte 0x80–0x9f, proving exact literal-string preservation, comment skipping, and correct following integer/source positions.
 - [x] Added a representative high-byte string/comment sample to the existing Parser arbitrary-source Fuzz corpus.
 - [x] Tests remain grouped in `parser/parser_test.go`; no new test file.
-- [ ] Validate gofmt, full tests, 100% Lexer/Parser coverage gates, Race, all Fuzz targets, Vet, and final CI completion; repair any failures.
-- [ ] Close only after all hosted CI gates pass.
+- [x] CI #3662 (`50642069331`) passed on source SHA `f727892bf12d2529d91780c59f8e0b66e3a9eaa6`: gofmt, full tests, Lexer/Parser 100.0% statement coverage and gates, Race, all three Fuzz targets, Vet, diagnostics upload, and job completion.
+- [x] Closed Increment 1457 after all hosted CI gates passed; detailed plan updated to COMPLETE.
