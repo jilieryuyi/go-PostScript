@@ -36,3 +36,9 @@ Exercise Binary Object Sequence envelopes in both dictionary key and value posit
 - [x] No production changes and no new test files.
 - Source commit: `568e1013a4fbdf230c3a4f080840fa593dc063b2`.
 - [ ] Hosted CI validation pending; do not mark complete until all gates pass.
+
+
+## CI formatting correction
+- [x] CI #3641 (run `50637128226`) identified a gofmt failure before the test step; the full test step was skipped. Coverage collection/gate and Race completed successfully, but this run is not accepted as a green validation.
+- [x] Traced the formatting issue to an extra blank line immediately before the newly appended test and removed it in commit `ee46f2e3661807eac6e93d742540985f39c42181`.
+- [ ] Run all hosted CI gates against the formatting-fix source commit before closing Increment 1448.
