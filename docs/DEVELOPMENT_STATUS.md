@@ -8992,3 +8992,8 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 ### Increment 1414 replacement CI
 - CI #3594 (`50607630955`), job `156156499976`, targets the final whitespace-corrected source commit `4e676a36257e442cddea133ec5db086b5abc9bf7` and is queued. No runner steps have started; validation remains open.
+
+### Increment 1414 verification recheck — 2026-12-20
+- Rechecked CI #3594 (`50607630955`), job `156156499976`: still queued, no runner steps or logs; commit status has no reported statuses.
+- #3592 did complete its diagnostic checks: Lexer/Parser coverage and 100% gates passed, Race passed, all three fuzz targets passed, and Vet passed; gofmt failed and `go test ./...` was skipped. Formatting was corrected in `236a097` and `4e676a3`.
+- Increment 1414 validation remains open pending a real run of the final source commit.
