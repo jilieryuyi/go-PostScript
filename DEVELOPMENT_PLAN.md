@@ -1076,13 +1076,17 @@
 - [ ] Full hosted CI validation pending for the corrected revision.
 
 
+
 ## Increment 1464 — COMPLETED
-- [x] Unterminated hexadecimal string EOF integration coverage committed to main.
-- [x] Corrected the formatting issue in the Fuzz seed indentation.
-- [x] CI #3687 (`50647173550`) passed all configured gates on final source SHA `86a944da5e1a0931994db77e9054ab5904110ddc`.
+- [x] Added public ParseSource EOF coverage for unterminated hexadecimal strings, including CRLF-prefixed input.
+- [x] Verified nil Program, exact lexical diagnostic parity with Lexer, and opening-delimiter byte/line/column.
+- [x] Extended the existing Parser Fuzz corpus; tests remain in parser/parser_test.go.
+- [x] Corrected the Fuzz seed formatting issue.
+- [x] CI #3687 (`50647173550`) passed all configured gates on tested source SHA `86a944da5e1a0931994db77e9054ab5904110ddc`.
 
 ## Increment 1465 — COMPLETED
-- [x] Unterminated ASCII85 public ParseSource integration covers empty/non-empty payloads, a preceding valid root, and CRLF-prefixed input.
-- [x] Asserted nil Program, exact `*lexer.LexError` parity with Lexer, diagnostic message, and opening-delimiter source coordinates.
+- [x] Added public ParseSource EOF coverage for unterminated ASCII85 strings: empty and non-empty payloads, a preceding valid root, and CRLF-prefixed input.
+- [x] Verified nil Program, exact `*lexer.LexError` parity with Lexer, diagnostic message, and opening-delimiter coordinates.
 - [x] Extended the existing FuzzParseSourcePublicAPIParity corpus; all tests remain in parser/parser_test.go.
-- [x] CI #3687 (`50647173550`) passed all configured gates on final source SHA `86a944da5e1a0931994db77e9054ab5904110ddc`.
+- [x] Corrected the gofmt issue before final validation.
+- [x] CI #3687 (`50647173550`) passed gofmt, full tests, 100.0% Lexer/Parser coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup on tested source SHA `86a944da5e1a0931994db77e9054ab5904110ddc`.
