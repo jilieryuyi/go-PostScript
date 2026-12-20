@@ -2080,3 +2080,13 @@
 - Plan archive: `docs/plans/2026-12-20-bos-valid-token-type-range-increment-1311.md`.
 
 - Follow-up CI check found Go CI #3471 for the test commit; its only `test` job is queued and has no steps/logs. The prior #3470 run has transitioned from queued to cancelled. No test pass/failure evidence yet.
+
+
+### Increment 1312 — Optional BOS token type with declared-size validation
+- Added a valid Parser integration case where TokenType is omitted (zero) but TotalSize/TopLevelCount describe a valid normal envelope.
+- Added the corresponding malformed case with one record but insufficient TotalSize, ensuring size validation remains active even when the optional token type is unspecified.
+- The malformed source-level test also checks that the Resolver is not called before metadata validation fails.
+- Kept both cases in the existing parser/parser_test.go tables.
+- Test commit: 54f43f57715e1a2030adc24bdec4357ca1212c2f.
+- Validation: not run locally; no test pass claimed. CI #3471 remains queued; no workflow run yet associated with this commit.
+- Plan archive: docs/plans/2026-12-20-bos-unspecified-token-size-validation-increment-1312.md.
