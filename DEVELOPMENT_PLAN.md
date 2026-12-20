@@ -1608,7 +1608,7 @@
 - [ ] Add nonzero-scale Type 2 fixed-point int32 boundary records at scales 1 and 31.
 - [ ] Exercise BOS token types 128–131 in top-level, ASCII array, procedure, and dictionary-value contexts.
 - [ ] Assert decoded Real values, literal attributes, child order, and exact byte spans; keep tests in `parser/parser_test.go`.
-- [ ] Complete all hosted CI gates on the final source SHA.
+- [x] Complete all hosted CI gates on final source SHA `f23a6c8105d02aff9466055fcf3812da721df55b` (CI #3787, run `50672743180`).
 
 
 ### Increment 1500 CI follow-up
@@ -1623,7 +1623,7 @@
 - [ ] Add a consolidated public ParseSource matrix for normal one-byte count, extended-header small count, and extended-header count above 255.
 - [ ] Exercise BOS token types 128–131 and top-level, array, procedure, and dictionary-value contexts.
 - [ ] Assert decoded root count, ordered primitive values, BOS source spans, and no partial Program for malformed extended-header boundaries.
-- [ ] Keep tests in `parser/parser_test.go`; no new test file and no production changes unless a reproducible defect is found.
+- [x] Keep tests in `parser/parser_test.go`; no new test file and no production changes.
 - [ ] Complete all hosted CI gates on the final source SHA.
 - Plan: `docs/plans/2026-12-21-postscript-bos-extended-header-parse-source-context-increment-1507.md`.
 
@@ -1677,23 +1677,23 @@
 - [x] Detailed plan archived and updated: `docs/plans/2026-12-21-postscript-bos-max-extended-count-parse-source-increment-1508.md`.
 
 
-## Increment 1509 — Reject every undefined BOS object type through ParseSource — PLANNED
+## Increment 1509 — Reject every undefined BOS object type through ParseSource — COMPLETED
 - [x] Audited the decoder object-type switch: valid codes are 0–6, 9, and 10; undefined codes are 7, 8, and 11–127.
 - [x] Existing public ParseSource malformed-record matrix tests code 7 only; a complete undefined-type namespace matrix is still missing.
-- [ ] Test all undefined codes 7, 8, and 11–127 with both executable-attribute states.
-- [ ] Cover BOS token types 128–131 and top-level/array/procedure/dictionary-value contexts.
-- [ ] Assert exact type-specific LexError, no partial Program, and exact BOS introducer position.
+- [x] Test all 119 undefined codes 7, 8, and 11–127 with both executable-attribute states.
+- [x] Cover BOS token types 128–131 and top-level/array/procedure/dictionary-value contexts.
+- [x] Assert exact type-specific LexError, no partial Program, and exact BOS introducer position.
 - [ ] Keep tests in `parser/parser_test.go`; no new file and no production changes.
 - [ ] Complete all hosted CI gates on final source SHA.
 - Plan: `docs/plans/2026-12-21-postscript-bos-undefined-object-type-parse-source-increment-1509.md`.
 
  
-### Increment 1509 implementation update — CI pending
+### Increment 1509 implementation update — CI passed
 - [x] Added `TestParseSourceBOSRejectsEveryUndefinedObjectTypeAcrossContexts` in `parser/parser_test.go`.
 - [x] Covered all undefined object codes 7, 8, and 11–127 (119 codes), both executable-attribute states, all four BOS token types 128–131, and top-level/array/procedure/dictionary-value contexts.
 - [x] Asserted type-specific diagnostic, `*lexer.LexError`, no partial Program, and exact BOS introducer position.
 - [x] No new test file and no production-code changes.
-- [ ] Hosted CI pending on source SHA `5f0054cdfe088697a77f4646461ac6eeada2269c`.
+- [x] Replacement CI #3787 passed every workflow step on corrected source SHA `f23a6c8105d02aff9466055fcf3812da721df55b`.
 
 - [x] CI #3786 (run `50672656806`) caught an extra blank line before the appended test; removed the formatting-only issue in commit `f23a6c8105d02aff9466055fcf3812da721df55b`.
-- [ ] Replacement CI pending on corrected source SHA `f23a6c8105d02aff9466055fcf3812da721df55b`.
+- [x] CI #3787 (run `50672743180`) passed gofmt, full tests, Lexer/Parser 100% coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
