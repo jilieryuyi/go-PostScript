@@ -153,13 +153,18 @@ func convertNode(node parser.Node, depth int, context *conversionContext, sequen
 		result.Kind = ArrayKind
 		if node.Token.Kind == lexer.ArrayStart && sequence != nil {
 			if reference, ok := node.Token.Value.(lexer.BinaryArrayReference); ok {
-				if reference.Offset < 0 || reference.Length < 0 || reference.Length != len(node.Children) {
+				if reference.Offset < 0 || reference.Length < 0 {
 					return Object{}, fmt.Errorf("binary array reference has inconsistent range metadata")
 				}
 				key := binaryArrayIdentity{sequence: sequence, offset: reference.Offset, length: reference.Length}
 				if existing, found := context.binaryArrays[key]; found {
+					// The parser represents a cycle-closing edge as a leaf node
+					// with the same reference but intentionally omits its children.
 					result.Value = existing
 					return result, nil
+				}
+				if reference.Length != len(node.Children) {
+					return Object{}, fmt.Errorf("binary array reference has inconsistent range metadata")
 				}
 				array, err := NewArray(reference.Length)
 				if err != nil {
