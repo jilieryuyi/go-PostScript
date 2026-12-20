@@ -10,7 +10,13 @@ Branch: `main`
 
 ## Tasks
 - [x] Archive plan before edits.
-- [ ] Allocate writable destination fixtures with capacity for their preserved entry.
-- [ ] Give the encoded-name source dictionary capacity for all four entries.
-- [ ] Keep tests grouped in `vm/vm_test.go`.
+- [x] Allocate writable destination fixtures with capacity for their preserved entry.
+- [x] Give the encoded-name source dictionary capacity for all four entries.
+- [x] Keep tests grouped in `vm/vm_test.go`.
 - [ ] Validate via CI; pending or cancelled runs are not passing.
+
+
+## Implementation
+- Test commit: `68094aa49f66d9b2254da87e0eade135b51dd8d0`.
+- Added a local fixture helper that constructs writable one-entry dictionaries for malformed/mixed operand cases, and increased the encoded-name source capacity to four. Production code is unchanged.
+- CI validation pending.
