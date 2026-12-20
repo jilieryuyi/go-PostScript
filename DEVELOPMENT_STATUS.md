@@ -1614,3 +1614,8 @@
 - [x] No production changes and no new test files.
 - [ ] Hosted CI #3744 (run `50663289368`) pending on source SHA `93918e27d182e04ff69df6ccbcdb5504c66aab8e`; do not mark complete until all steps pass.
 - Plan: `docs/plans/2026-12-21-postscript-parse-source-escaped-byte-matrix-increment-1493.md`.
+
+### Increment 1493 CI correction
+- [x] CI #3744 failed at gofmt on the initial test commit; tests were skipped and coverage/race failures were downstream effects, not test results.
+- [x] Removed the extra blank line in `parser/parser_test.go` (format-only commit `3f286522614a82c21800a816eb1ed9fa25e5c60d`).
+- [ ] Replacement CI #3745 (run `50663403721`) must pass all steps before Increment 1493 is complete.
