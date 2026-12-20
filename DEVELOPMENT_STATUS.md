@@ -1775,12 +1775,12 @@
 - Plan: `docs/plans/2026-12-21-postscript-bos-fixed-point-signed-mantissa-matrix-increment-1502.md`.
 
 
-## Increment 1503 — BOS fixed-point invalid-scale ParseSource boundary matrix — IN PROGRESS
+## Increment 1503 — BOS fixed-point invalid-scale ParseSource boundary matrix — COMPLETED
 - [x] Archived detailed plan before source changes.
 - [x] Added malformed Type 2 scale cases 32, 255, 256, and 65535 for BOS token types 128–131 and top-level/array/procedure/dictionary-value contexts.
 - [x] Asserted scale-specific diagnostics, no partial Program, and exact LexError position at the BOS introducer.
 - [x] Kept the test in `parser/parser_test.go`; no production code changes or new test files.
-- [ ] Focused tests and full hosted CI pending for source SHA `679bd27d9f73f392775ea482e6ec8b0353af1b86`.
+- [x] Full hosted CI #3770 (run `50669269806`) passed on final source SHA `bc1c044369b83ebac33df46a151e1c204443f13d`; all formatting, full tests, both 100% coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup succeeded.
 - Plan: `docs/plans/2026-12-21-postscript-bos-fixed-point-invalid-scale-parse-source-increment-1503.md`.
 
 
