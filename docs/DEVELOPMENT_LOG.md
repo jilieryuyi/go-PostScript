@@ -8195,3 +8195,18 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - The run's source SHA is `4c06520cf5a0ffc7e5248261f0ee4ccb034c9cef`; current main has documentation-only commits after it.
 - No test, coverage, race, fuzz, or vet result is available.
 
+### 2026-12-20 — Increment 1259 implementation
+- [x] Added a consolidated finite homogeneous binary32 source-to-AST matrix in `parser/parser_test.go` for representation codes 48, 49, 176, and 177.
+- [x] Covered +0, -0, positive/negative minimum subnormal, +1, -2.5, and positive/negative maximum finite binary32 patterns.
+- [x] Asserted each AST child is a Real AtomNode, exact float64 bit preservation of the decoded float32 value, signed-zero sign bit, and continuation into a trailing integer token with exact source offsets.
+- [x] Kept the existing non-finite rejection test and all tests in the existing module test file; no new test files or production changes.
+- [ ] gofmt, focused Parser tests, full suite, coverage, race, fuzz, and vet await CI.
+- Source commit: `ce81c9aad642d7d5915a5bf130dce6ae23f7c65d`.
+- CI #3391 (run ID `50563888513`) triggered for this source commit; currently queued. Previous CI #3390 remained queued with zero steps and is not a pass.
+
+
+## CI checkpoint — 2026-12-20 (increment 1259)
+- Run #3390 (ID `50563416929`) stayed queued with no job steps executed.
+- Parser source test commit `ce81c9aad642d7d5915a5bf130dce6ae23f7c65d` triggered run #3391 (ID `50563888513`), currently queued.
+- #3391 is the active validation target. No test, coverage, race, fuzz, or vet pass is claimed until its job reports completion.
+
