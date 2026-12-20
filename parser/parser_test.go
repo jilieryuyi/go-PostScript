@@ -32550,7 +32550,7 @@ func TestParseSourceBOSInDictionaryKeyAndValuePositions(t *testing.T) {
 		{name: "ieee-big-endian", tokenType: 128},
 		{name: "ieee-little-endian", tokenType: 129, little: true},
 		{name: "native-big-header", tokenType: 130},
-		{name: "native-little-header", tokenType: 131, little: true, native: true},
+		{name: "native-little-header", tokenType: 131, little: true},
 	}
 	for _, format := range formats {
 		t.Run(format.name, func(t *testing.T) {
