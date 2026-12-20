@@ -95,3 +95,19 @@ Restore a trustworthy green test baseline before adding Increment 1267's new str
 - `TestParseBOSIEEE754FiniteRealSourceToAST` expects negative finite values to have a false sign bit; this contradicts IEEE-754 sign preservation.
 - These are test expectation/fixture defects, not grounds to weaken production behavior. Correct only after checking the complete surrounding contract; keep source changes isolated from test-only corrections.
 - Access-mode expectations around `ReadOnly` versus executable snapshots also need PLRM verification before changing either implementation or tests.
+
+
+## CI #3401 interim result
+- [x] Formatting check passed.
+- [x] Main `go test ./...` step completed with failure (the run is still executing remaining diagnostic/coverage/race/fuzz/vet jobs).
+- [x] Lexer and Parser coverage collection completed; 100% statement coverage enforcement passed.
+- [ ] Race, fuzz, vet, and diagnostic artifact upload remain pending at the latest observation.
+- [ ] Do not treat CI #3401 as complete or green.
+
+## Confirmed test fixture/assertion corrections queued
+- `TestDictionaryCopyFromAllowsReadOnlySource`: first expected key must be `shared`, matching the inserted key; current `get` is a literal mismatch.
+- `TestCompositeValueSnapshotsAreDetachedFromSourceAndViews`: after explicitly assigning `viewSnapshot[0] = 'X'`, its detached bytes must remain `Xc` even after the underlying view is mutated. The source view should remain `bc` before the subsequent view write.
+- `TestDictionaryDeleteRetainsExternalCompositeReferences`: nested dictionary capacity must be 2 because the test inserts the original key and then `after_delete`.
+- `TestDictionaryCopyFromMutuallyReferencingSourceAndDestination`: destination capacity must be 3 because after the copy it contains two entries and the test inserts a third `state` key.
+- `TestParseBOSIEEE754FiniteRealSourceToAST`: signbit expectation must compare against `pattern.bits >> 31`, not only negative zero; exact bitwise equality already requires negative finite values to preserve their sign.
+- These are precise test-fixture/assertion repairs; no production semantics should be changed to accommodate them.
