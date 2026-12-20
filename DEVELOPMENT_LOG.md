@@ -2140,3 +2140,13 @@
 - CI: no workflow run associated with this commit at archive time.
 - Validation: not run locally; no test pass claimed.
 - Plan archive: docs/plans/2026-12-20-parser-source-unassigned-binary-marker-increment-1317.md.
+
+
+### Increment 1318 — Truncated binary integer through ParseSource
+- Go CI #3477 (50580435974) was rechecked; test job 156072173632 completed as cancelled without logs. This is neither a pass nor a test failure.
+- Reviewed ParseSource integration coverage and binary integer token framing. Added a case to the existing TestParseSourceEndToEnd in parser/parser_test.go: after a CRLF comment and valid ASCII integer, a type-132 binary integer with only two of four payload bytes must return nil Program and preserve *lexer.LexError at offset 12, line 2, column 3 with diagnostic \`truncated binary token 132: need 4 payload bytes\`.
+- No new test file was created.
+- Test commit: ed51f9b9551768838b0d43dedd83c60c624f23fc.
+- CI: no workflow run associated with this commit at archive time.
+- Validation: not run locally; no test pass claimed.
+- Plan archive: docs/plans/2026-12-20-truncated-binary-integer-source-api-increment-1318.md.
