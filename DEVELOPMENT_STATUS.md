@@ -6453,3 +6453,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Design and implement an object-valued, cycle-free scan-time lookup interface integrated with source-order execution.
 - [ ] Add grouped regression coverage for procedure early binding, redefinition after scanning, procedure-value non-execution, undefined lookup, and BOS type-6 parity.
 - [ ] CI #3396 remains pending/queued; no test/coverage/race/fuzz/vet pass claimed.
+
+
+## Increment 1267 — implementation plan
+- [x] Selected an incremental source execution design that preserves the existing Parser full-stream preflight contract.
+- [x] Archived the detailed plan and cross-layer regression matrix.
+- [ ] Implement streaming VM execution and scan-time substitution for ASCII `//name` and BOS Type 6.
+- [ ] Validate source-order visibility, early binding inside procedures, non-execution of substituted values, undefined lookup, rollback, and interpreter reuse.
+- [ ] CI #3396 remains pending/queued as last observed; no test pass is claimed.
