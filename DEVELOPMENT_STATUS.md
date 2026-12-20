@@ -6642,3 +6642,16 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Implement offset normalization for parser diagnostics and cover it in the existing parser test file.
 - [ ] Validation pending; source work intentionally waits for Increment 1271 CI #3419 so the BOS corrective run remains attributable.
 - CI evidence: #3410 reports negative source offsets leaking into SyntaxError.Position; the source contains an orphaned helper comment but no implementation.
+
+
+## Increment 1271 — BOS boundary correction and build follow-up
+- [x] Restored strict BOS record alignment and clarified array-reference overlap diagnostics.
+- [x] CI #3420 (run `50570567969`) identified build blockers before tests: malformed `operatorStore` error handling in `vm/operator.go` and an unused local in `lexer/binary.go`.
+- [x] Corrected both blockers in `5f92e44`.
+- [ ] CI #3421 (run `50570693999`) queued; no test/coverage/race/fuzz/vet pass claimed.
+
+## Increment 1272 — Parser diagnostic position normalization
+- [x] Implemented offset-only diagnostic normalization in `parser/parser.go`; negative byte offsets clamp to zero while line/column and messages are preserved.
+- [x] Added helper tests in existing `parser/parser_test.go`.
+- [x] Commit: `c75282c`.
+- [ ] Validation awaits CI #3421 after the follow-up build fixes.
