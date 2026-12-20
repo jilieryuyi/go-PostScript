@@ -8835,3 +8835,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] No newer run superseded the source validation.
 - [ ] Await #3528 start/completion; inspect all CI stages.
 - Status: runner allocation pending. No source validation pass claimed.
+
+
+## Increment 1369 — Runner allocation blocker
+- [x] Latest check confirms #3528 and its test job are still queued with no execution steps.
+- [x] Confirmed no newer run supersedes the pending source SHA.
+- [x] Current module tests remain consolidated; no new test files.
+- [ ] Runner allocation requires owner-side Actions queue/runner investigation if the queue remains stalled.
+- [ ] Full CI validation and subsequent Parser audit remain pending.
+- Status: infrastructure queue blocker; source validation not complete.
