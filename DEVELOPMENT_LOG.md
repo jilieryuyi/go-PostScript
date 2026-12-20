@@ -2018,3 +2018,10 @@
 
 
 - CI #3810 继续进展：Lexer、Parser 覆盖率采集及 100.0% 覆盖率门禁全部通过，Race Detector 通过；Lexer Fuzz 正在执行，Parser 两项 Fuzz、Vet 和最终 workflow 状态待完成。
+
+
+## 2026-12-21 — Increment 1518 验收完成
+- CI #3810 / run 50677862710 已以源码 SHA `4ab7a35cd6fa3a0c4851bf0a8d777ad33b1c9255` 成功结束。
+- gofmt、`go test ./...`、Lexer/Parser 各 100.0% 语句覆盖率、Race、Lexer Grammar Fuzz、Parser Source Fuzz、Parser Token Fuzz、`go vet ./...`、覆盖率和诊断产物上传全部通过。
+- ParseSource 二进制 token 147/148 与 150–159 分类矩阵、type-149 opaque payload 的 CRLF/bare CR/bare LF/跨 token CRLF 源位置测试均验收完成。
+- 测试全部留在现有 parser/parser_test.go，没有新增测试文件；生产代码无变更。
