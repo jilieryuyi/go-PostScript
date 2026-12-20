@@ -2281,3 +2281,10 @@
 - [ ] Verify distinct BOS arrays with equal contents remain identity-distinct.
 - [ ] Implement minimal fix only if an end-to-end regression proves a defect; keep tests in existing `vm/vm_test.go`.
 - [ ] Hosted CI acceptance on the final main SHA.
+
+### Increment 1531 — IMPLEMENTED / CI PENDING
+- [x] Plan recorded before implementation.
+- [x] End-to-end runtime `eq` regression added to existing `vm/vm_test.go` for shared BOS references and distinct equal-content arrays.
+- [x] `object.Convert` now materializes sequence-scoped BOS array references once and reuses the same runtime array, including recursive references.
+- [ ] Hosted CI acceptance on final main SHA; fix any failures.
+- Plan: `docs/plans/2026-12-21-bos-shared-array-identity-increment-1531.md`.
