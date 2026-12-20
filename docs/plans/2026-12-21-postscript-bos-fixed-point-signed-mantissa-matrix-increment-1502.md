@@ -10,7 +10,7 @@ Broaden public ParseSource coverage beyond int32 extrema to representative negat
 
 ## Planned work
 - [x] Archive this plan before implementation.
-- [ ] Add representative signed mantissas: int32 minimum, -65536, -1, 0, 1, 65536, and int32 maximum.
+- [x] Added representative signed mantissas: int32 minimum, -65536, -1, 0, 1, 65536, and int32 maximum.
 - [ ] Exercise every scale 1–31, BOS types 128–131, and top-level/array/procedure/dictionary-value contexts.
 - [ ] Preserve exact float64 bit-pattern assertions and existing AST/source-span checks.
 - [ ] Keep all cases in `parser/parser_test.go`; do not create additional test files.
@@ -27,3 +27,9 @@ All representative mantissas at every scale decode through ParseSource to the ex
 ## Baseline
 - Increment 1501 source SHA: `b960c52f260cd37bee307910ee546ce8c4d45307`.
 - CI #3765 (run `50668137682`) passed all 20 workflow steps, including gofmt, full tests, both 100% statement-coverage gates, Race, three Fuzz targets, Vet, artifact upload, and cleanup.
+
+
+## Implementation update — CI pending
+- [x] Expanded the existing consolidated ParseSource matrix in `parser/parser_test.go`; no new test file or test function.
+- [x] Source commit: `73ef1075b8173209a180b68a44d5ffe8b166a1b5`.
+- [ ] Focused and full hosted CI validation pending; do not mark increment complete until all required gates pass.
