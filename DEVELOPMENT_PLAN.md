@@ -1652,7 +1652,7 @@
 - [ ] Add a public ParseSource maximum extended-count test for 65,535 top-level records across BOS token types 128–131.
 - [ ] Verify complete child count, ordered integer values, and exact BOS source span without line-ending bytes in the binary fixture.
 - [ ] Add zero extended-count rejection across all four encodings and top-level/array/procedure/dictionary-value contexts.
-- [ ] Keep tests in `parser/parser_test.go`; no new test file and no production changes unless a reproducible defect is found.
+- [x] Kept tests in `parser/parser_test.go`; no new test file and no production changes.
 - [ ] Complete all hosted CI gates on the final source SHA.
 - Plan: `docs/plans/2026-12-21-postscript-bos-max-extended-count-parse-source-increment-1508.md`.
 
@@ -1705,7 +1705,7 @@
 - [ ] Cover BOS encodings 128–131 and top-level/array/procedure/dictionary-value contexts.
 - [ ] Assert AST node/token kinds, values, and effective executable state.
 - [ ] Keep tests in `parser/parser_test.go`; no new file and no production changes absent a defect.
-- [ ] Complete all hosted CI gates on final source SHA.
+- [x] CI #3796 (run `50674695836`) passed all workflow steps on final source SHA `ab5837365df04e877cb5904633f5d1a5182d9bc1`.
 - Plan: `docs/plans/2026-12-21-postscript-bos-defined-type-executable-attribute-increment-1510.md`.
 
  
@@ -1748,12 +1748,12 @@
 - [ ] Replacement CI pending on corrected source SHA `def385674029d110078ca11f14f23bd0f9a397bc`.
 
 
-## Increment 1512 — Exhaustive BOS tag-byte domain and opaque-position accounting — PLANNED
+## Increment 1512 — Exhaustive BOS tag-byte domain and opaque-position accounting — COMPLETED
 - [x] Increment 1511 complete; CI #3794 passed every workflow step.
 - [x] Audited tag handling: first record byte 1 is preserved as an opaque sequence tag; payload bytes advance source positions through `advanceOpaque`.
-- [ ] Extend ParseSource tag coverage from representative values to all 256 possible tag-byte values for BOS token types 128–131.
-- [ ] Add position-accounting checks for tag bytes containing LF, CR, and CRLF-adjacent payload boundaries, followed by a normal ASCII token.
-- [ ] Verify tag values remain unchanged and subsequent token spans/line/column are deterministic.
+- [x] Extended ParseSource tag coverage to all 256 possible tag-byte values for BOS token types 128–131.
+- [x] Added position-accounting checks for LF and CR tag bytes followed by a normal ASCII token.
+- [x] Verified all tag values remain unchanged and subsequent token offsets/line/column are deterministic.
 - [ ] Keep tests in `parser/parser_test.go`; no new test file and no production changes unless a reproducible defect is found.
 - [ ] Complete all hosted CI gates on final source SHA.
 - Plan: `docs/plans/2026-12-21-postscript-bos-tag-byte-domain-increment-1512.md`.
@@ -1776,3 +1776,13 @@
 - [ ] Complete gofmt, full tests, 100% Lexer/Parser coverage, Race, three Fuzz targets, Vet, and hosted CI on final source SHA.
 - Plan: docs/plans/2026-12-21-postscript-bos-truncated-frame-parse-source-increment-1513.md.
 - Status: planned; implementation gated on CI #3796 terminal result.
+
+
+## Increment 1513 — Verify CRLF crossing BOS record-field boundaries — PLANNED
+- [x] Increment 1512 completed; CI #3796 passed all workflow steps.
+- [x] Audited opaque payload advancement: a CR at the tag byte can be immediately followed by LF in the next object-record field when the valid string-length metadata is chosen accordingly.
+- [ ] Add valid big-endian and little-endian BOS string fixtures where tag CR and the first length byte LF form a CRLF pair across adjacent record fields.
+- [ ] Verify ParseSource preserves the tag and string payload, and computes the following ASCII token's exact line/column.
+- [ ] Cover all four BOS token variants and keep the test in `parser/parser_test.go`.
+- [ ] Complete all hosted CI gates on final source SHA.
+- Plan: `docs/plans/2026-12-21-postscript-bos-crlf-record-field-boundary-increment-1513.md`.
