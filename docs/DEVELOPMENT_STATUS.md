@@ -8908,3 +8908,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Corrected outdated statements implying Lexer/Parser coverage had never been measured and tests had never run.
 - Current evidence: #3528 coverage gates 100.0%; fuzz/vet passed; ordinary/Race failed on one incorrect test expectation, corrected in `a58e0b3`; #3529 remains queued.
 - Language-level syntax conformance remains incomplete.
+
+
+## Increment 1409 — Parser PostScript hash-name semantics
+- [x] Updated Parser regression fixtures and fuzz oracle to preserve raw # bytes as PostScript name data.
+- [x] Updated Lexer formatting and kept module tests consolidated.
+- [x] Plan archived and completion markers reconciled.
+- [ ] CI validation pending; #3584/#3585 did not execute before cancellation/supersession.
+
+
+## Increment 1410 — BOS top-level count fixture correction
+- [x] Verified Parser guard: TopLevelCount must be positive and no greater than len(Objects).
+- [x] Fixed the existing six-record/six-child BOS fixture to declare six top-level roots instead of eight.
+- [x] Test-only change committed as 3f9f04d; Parser production code unchanged.
+- [ ] CI #3586 (50605572755) is queued; baseline, Race, coverage, fuzz, and vet validation remain pending.
