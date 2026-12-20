@@ -635,3 +635,10 @@
 - [x] Asserted BOS end offset, sibling order, following integer value 7, and exact source span.
 - [ ] Hosted CI validation pending for source commit `162d128602d4996951bf66423ce28a13f2dbb75c`.
 - Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
+
+
+
+### Increment 1441 CI follow-up
+- [x] Diagnosed CI #3632: source-edit replacement modified an unrelated nested cyclic-BOS test; gofmt failed and full tests were skipped.
+- [x] Restored the unrelated test and correctly scoped the new assertions in commit `501c73ecd9ee7c6290068b45b70b329941ce53e4`.
+- [ ] Replacement CI validation pending.
