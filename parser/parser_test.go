@@ -1685,7 +1685,11 @@ func FuzzParserNeverPanics(f *testing.F) {
 	} {
 		f.Add([]byte(seed))
 	}
-	f.Add([]byte("[ (\\1"))
+	f.Add([]byte("[42 <"))
+	f.Add([]byte("[42 <4"))
+	f.Add([]byte("[42 <4142"))
+	f.Add([]byte("% header\\r\\n[42 <4142"))
+f.Add([]byte("[ (\\1"))
 	f.Add([]byte("[ (\\12"))
 	f.Add([]byte{'%', ' ', 'h', 'e', 'a', 'd', 'e', 'r', '\r', '\n', '[', ' ', '(', '\\', '1', '2', '3'})
 	f.Add([]byte("[ (\\1X) ] /after 9"))
@@ -45084,6 +45088,47 @@ func TestParseSourceLiteralStringNormalizesEveryLineEnding(t *testing.T) {
 			if integer.Token.Start != tt.wantInteger || integer.Token.End != tt.wantIntegerEnd {
 				t.Errorf("final integer span = %+v..%+v, want %+v..%+v",
 					integer.Token.Start, integer.Token.End, tt.wantInteger, tt.wantIntegerEnd)
+			}
+		})
+	}
+}
+
+func TestParseSourceUnterminatedHexStringsReportOpeningPosition(t *testing.T) {
+	tests := []struct {
+		name       string
+		source     []byte
+		wantOffset int
+		wantLine   int
+		wantColumn int
+	}{
+		{name: "missing-payload-and-terminator", source: []byte("[42 <"), wantOffset: 4, wantLine: 1, wantColumn: 5},
+		{name: "single-nibble-payload", source: []byte("[42 <4"), wantOffset: 4, wantLine: 1, wantColumn: 5},
+		{name: "complete-payload-missing-terminator", source: []byte("[42 <4142"), wantOffset: 4, wantLine: 1, wantColumn: 5},
+		{name: "crlf-prefix", source: []byte("% header\r\n[42 <4142"), wantOffset: 14, wantLine: 2, wantColumn: 5},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, wantErr := lexer.New(tt.source).All()
+			wantLexErr, ok := wantErr.(*lexer.LexError)
+			if !ok {
+				t.Fatalf("lexer.All() error = %T %v, want *lexer.LexError", wantErr, wantErr)
+			}
+
+			program, err := ParseSource(tt.source)
+			lexErr, ok := err.(*lexer.LexError)
+			if program != nil || !ok {
+				t.Fatalf("ParseSource() = (%#v, %T %v), want nil program and *lexer.LexError", program, err, err)
+			}
+			if !reflect.DeepEqual(lexErr, wantLexErr) {
+				t.Errorf("ParseSource lexical error = %#v, lexer error = %#v", lexErr, wantLexErr)
+			}
+			if lexErr.Message != "unterminated hexadecimal string" {
+				t.Errorf("error message = %q, want unterminated hexadecimal string", lexErr.Message)
+			}
+			wantPosition := lexer.Position{Offset: tt.wantOffset, Line: tt.wantLine, Column: tt.wantColumn}
+			if lexErr.Position != wantPosition {
+				t.Errorf("error position = %+v, want opening delimiter at %+v", lexErr.Position, wantPosition)
 			}
 		})
 	}
