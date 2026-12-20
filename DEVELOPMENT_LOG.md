@@ -1183,3 +1183,9 @@
 - Asserted no partial Program, exact lexical error parity with Lexer, and opening-delimiter coordinates; added FuzzParseSourcePublicAPIParity seeds.
 - Kept all tests in parser/parser_test.go. No production code or additional test files.
 - Hosted CI validation remains pending; Increment 1464 corrected CI also requires separate reconciliation.
+
+
+## 2026-12-20 — Increment 1465 formatting correction
+- CI #3685 found one extra blank line between the existing hexadecimal EOF test and the new ASCII85 EOF test; the formatting gate failed and skipped the normal test step.
+- Removed the extra blank line in `86a944da5e1a0931994db77e9054ab5904110ddc`; a replacement full CI run is pending.
+- No test logic changed in this correction. Increment 1465 remains open until hosted CI passes.
