@@ -2219,3 +2219,5 @@
 - Archived `docs/plans/2026-12-21-plrm-3-14-2-binary-object-sequence-conformance-audit-increment-1525.md` before starting the next audit.
 - Next scope is PLRM §3.14.2 (pp. 163–168): BOS normal/extended headers, byte order, object records, names/strings data regions, array references and cycles, tags, boundaries, and error recovery.
 - All tests remain consolidated by module; only specification-proven gaps will be patched.
+
+- CI #3823 已通过 gofmt、完整 `go test ./...`，EPS 回归测试与共享的 public ParseSource parity fuzz seed 均通过；Lexer/Parser 各 100.0% 覆盖率门禁通过，Race、Fuzz、Vet 和诊断产物继续执行。
