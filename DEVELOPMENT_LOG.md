@@ -44,3 +44,11 @@
 - 本轮未确认新的规范缺陷，因此没有添加猜测性源码修改或冗余测试，继续将测试集中在 lexer/lexer_test.go。
 - Increment 1374 源码提交 a76429f 的 CI #3539 仍 queued；真实第三方 PS/EPS BOS 样本验证仍待补齐。
 - 计划：docs/plans/2026-12-20-plrm-binary-object-sequence-audit-increment-1377.md。
+
+
+## 2026-12-20 — Increment 1378 ASCII/Binary 混合流审计
+- 对照 PLRM 第三版 §3.2、§3.14.1–§3.14.2，检查 Lexer 在 ASCII 语法与二进制 token 混合输入时的边界处理。
+- 核对 128–159 引导字节、普通/字面/立即求值名称终止、注释和字符串中的二进制字节、高位名称字节、名称 #xx 转义、opaque payload、连续二进制 token、CRLF 和截断输入。
+- 现有 `lexer/lexer_test.go` 已覆盖上述主要边界，本轮未确认新缺陷，不添加冗余测试或猜测性源码修改。
+- 本地浅克隆因容器无法解析 github.com 而未能启动；CI #3539 仍 queued，不能宣称本轮测试已通过。
+- 计划：`docs/plans/2026-12-20-ascii-binary-mixed-stream-audit-increment-1378.md`。
