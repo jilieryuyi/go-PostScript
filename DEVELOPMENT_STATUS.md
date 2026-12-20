@@ -257,3 +257,10 @@
 - Cross-checked against `advanceOpaque`: pendingCR is consumed consistently at chunk boundaries. Header metadata intentionally treats isolated CR/LF-valued bytes as binary data, while opaque payload scanning counts standalone CR and LF as line breaks.
 - Existing regression coverage already spans four BOS encodings, staged-read splits, normal/extended payload boundaries, exact positions and opaque CRLF split fuzzing. No source/test change was warranted.
 - CI run 50601857331 remains queued; job 156138410468 has no steps. Runtime validation remains pending.
+
+
+## Increment 1399 — BOS All() recovery after decode errors
+- Added `TestLexBOSAllRecoveryAfterDecodeErrorAcrossHeaders` to the existing lexer test suite.
+- Eight cases cover four BOS encodings × normal/extended headers. The first `All()` must return a positioned decode error and nil partial tokens while leaving the payload untouched. A second `All()` resumes and returns Integer(42), Name("tail"), EOF; another call returns the same stable EOF.
+- This codifies the compositional behavior of `All()` over the already-tested `Next()` recovery contract; production code unchanged.
+- CI triggered by source commits; run status must be read from the latest Actions run. Local test execution is unavailable in this session, so no tests/coverage/race/fuzz/vet/gofmt pass is claimed.
