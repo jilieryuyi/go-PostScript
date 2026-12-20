@@ -24617,7 +24617,6 @@ func TestInterpreterExecuteAtUint64BudgetBoundary(t *testing.T) {
 	}
 }
 
-
 func TestExecuteRestoresReplacedContextStackIdentities(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -24713,7 +24712,6 @@ func TestExecuteRestoresReplacedContextStackIdentities(t *testing.T) {
 	}
 }
 
-
 func TestExecuteRejectsContextExecutionGuardReplacementBeforeDispatch(t *testing.T) {
 	context, err := NewExecutionContext(8, 4, 16)
 	if err != nil {
@@ -24767,7 +24765,6 @@ func TestExecuteRejectsContextExecutionGuardReplacementBeforeDispatch(t *testing
 		t.Fatalf("operand after valid reuse = %#v, %v; want integer 1249", got, err)
 	}
 }
-
 
 func TestExecuteRejectsOperatorRandomStateMutation(t *testing.T) {
 	context, err := NewExecutionContext(8, 4, 32)
@@ -24857,7 +24854,6 @@ func TestExecuteRollsBackRandomStateOnFailureAndPreservesItOnSuccess(t *testing.
 		t.Fatalf("successful rand result = %#v, %v; want %d", got, err, expectedNext)
 	}
 }
-
 
 func TestExecuteRejectsExtensionCorruptionOfPermanentDictionaryBase(t *testing.T) {
 	tests := []struct {
