@@ -1343,3 +1343,8 @@
 - Removed the extra blank line in commit `7fefc82942e89e97de14b149e8618e826cd5490c`.
 - CI #3702 (`50652010270`) passed every workflow step on that exact source SHA: gofmt, full tests, both 100.0% coverage gates, Race, three Fuzz targets, Vet, artifact upload, and cleanup.
 - Increment 1472 is complete. Tests remain consolidated in parser/parser_test.go; no production code change and no new test file.
+
+
+## 2026-12-21 — Increment 1473 planned
+- Lexer tests already preserve raw high-bit bytes 0xA0, 0xC3, and 0xFF for all three name kinds. Existing Parser tests cover valid UTF-8 and byte-oriented positions, but not the public ParseSource path with invalid UTF-8 name bytes.
+- Archived Increment 1473 before implementation. The regression will remain in parser/parser_test.go and exercise nested procedure and dictionary contexts without adding a test file.
