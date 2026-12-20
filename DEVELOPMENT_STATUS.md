@@ -2180,3 +2180,11 @@
 - [x] gofmt, `go test ./...`, 100.0% Lexer/Parser statement coverage, Race, and Lexer grammar Fuzz passed.
 - [ ] Parser source grammar Fuzz is running; arbitrary-token-stream Fuzz, Vet, and diagnostics remain pending.
 - Increment 1516/1517 remain acceptance-pending until the workflow reaches success.
+
+
+### Increment 1516 — Homogeneous Number Array ParseSource integration — COMPLETED
+- [x] ParseSource matrix for 12 homogeneous-number representations and four contexts committed; includes empty and malformed cases.
+- [x] No new test file and no production-code changes.
+- [x] CI #3806 / run 50677091938 passed all steps on source SHA 9770ef253c75f03dcfafa3b6df342f106430144f.
+- [x] Current main HEAD 93017fe090f7ea782c0e12731e9d9e927f31f42d is documentation-only commits ahead of the tested source.
+- Plan: docs/plans/2026-12-21-postscript-homogeneous-number-array-parsesource-increment-1516.md.
