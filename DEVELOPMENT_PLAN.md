@@ -6328,3 +6328,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] CI validation of focused/full Lexer tests, 100% Lexer coverage, Parser/VM tests, Race, Fuzz and Vet.
 - Source commits: `6588a90`, `6772d7b`, `66cb6d8`.
 - Status: specification-driven implementation and regression updates committed; validation pending.
+
+
+## Increment 1287 — BOS string offsets and record-boundary correction
+- [x] PLRM §3.14.2 verified: string/name offsets are byte offsets and need not be 8-byte aligned; array offsets remain 8-byte aligned.
+- [x] Decoder now scans only complete 8-byte records before the earliest referenced string/name offset.
+- [x] Removed false alignment errors from out-of-range string/name offset handling.
+- [x] Added rejection for incomplete object-record tails when there is no non-empty string/name data region.
+- [x] Corrected overlap, unaligned range, and partial-record test fixtures in existing `lexer/lexer_test.go`.
+- [x] No new test file added.
+- [ ] CI validation pending; latest source run(s) are queued/running and no passing test result is claimed.
+- Source commits: `6588a90`, `6772d7b`, `66cb6d8`, `ee77de7`, `472616a`.

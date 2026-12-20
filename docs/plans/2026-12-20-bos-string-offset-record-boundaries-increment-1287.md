@@ -39,3 +39,10 @@ CI #3430 logs (run `50572763541`) showed four relevant Lexer failure groups:
 - A truncated object-record tail without string data is rejected.
 - Array offset alignment rules remain unchanged.
 - Test suite remains grouped in `lexer/lexer_test.go`.
+
+
+## Implementation checkpoint (2026-12-20)
+- [x] Corrected the name-range fixture so its first integer record has valid unused fields and execution reaches the intended name-offset range check (`ee77de7`).
+- [x] Corrected Go indentation in `lexer/binary.go` (`472616a`).
+- [x] All source/test changes are committed on `main`; no uncommitted workspace exists in this workflow.
+- [ ] CI validation remains pending. No local Go test execution is available and no test pass is claimed.
