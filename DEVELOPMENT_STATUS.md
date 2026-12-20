@@ -6055,7 +6055,7 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Archived plan: `docs/plans/2026-12-20-vm-random-operators-increment-1229.md`.
 - [x] Current Go CI #3332 targets test commit `6aad957c00879aa818bb8a689aa5837980692d62`.
 - [x] Fixed all 34 compact inline test conditionals flagged by source formatting audit in commit `61e696f7cefe4db296aedb2dcd461cc6a50da0d2`.
-- [ ] Verify current-source CI #3338: gofmt, full tests, exact Lexer/Parser 100.0% coverage, race, three fuzz targets, and vet.
+- [ ] Verify current-source CI #3341: gofmt, full tests, exact Lexer/Parser 100.0% coverage, race, three fuzz targets, and vet.
 - Status: formatting correction committed; current-source CI queued.
 
 
@@ -6084,7 +6084,10 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Archived plan: `docs/plans/2026-12-20-ci-lexer-parser-regression-repair-increment-1232.md`.
 - [x] Captured CI #3335 failure evidence: gofmt failures in VM and lexer tests, lexer test failures, parser test failures with 0.0% parser coverage, and race test failures.
 - [x] VM test formatting corrected in commit `61e696f7cefe4db296aedb2dcd461cc6a50da0d2`.
-- [ ] Fix gofmt alignment in `lexer/lexer_test.go`.
-- [ ] Re-run current-main full tests; triage and fix actual failures.
+- [x] Fix gofmt-only field alignment in `lexer/lexer_test.go` (commit `f88b333f4b4fca0336b78ae49097b74cc1543a18`).
+- [x] Correct UTF-8 byte-offset and ASCII85 raw-text expectations in lexer tests.
+- [x] Correct parser mixed-newline fixture to contain actual CR/LF bytes.
+- [x] Keep all tests in existing module test files; no new test files.
+- [ ] Run current-main CI #3341; triage remaining lexer/parser failures.
 - [ ] Restore exact Lexer/Parser 100.0% coverage and verify race/fuzz/vet.
-- Status: triage plan archived; repair in progress.
+- Status: formatting and obvious fixture repairs committed; CI #3341 queued.
