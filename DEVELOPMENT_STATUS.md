@@ -6245,6 +6245,6 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Added source-to-AST regression across homogeneous IEEE/native representations 48/49/176/177, rejecting NaN and both infinities.
 - [x] Extended existing `parser/parser_test.go`; no extra test file.
 - [ ] Local Go tests, coverage, fuzz, race, and vet remain unexecuted.
-- CI: no workflow run returned for the code commit when checked; do not infer a pass.
+- CI: test commit run #3386 was cancelled; subsequent style commit run #3387 remained queued at last check. No successful CI result is available.
 - Next: inspect the next unverified Lexer/Parser numeric boundary, including integer overflow promotion and binary fixed-point scale semantics.
 - Plan: `docs/plans/2026-12-20-binary-real-finite-policy-increment-1255.md`.
