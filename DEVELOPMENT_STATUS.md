@@ -1907,15 +1907,15 @@
 - Plan: `docs/plans/2026-12-21-postscript-bos-max-extended-count-parse-source-increment-1508.md`.
 
 
-## Increment 1508 — BOS maximum extended count and zero-count ParseSource boundaries — IN PROGRESS
+## Increment 1508 — BOS maximum extended count and zero-count ParseSource boundaries — COMPLETED
 - [x] Detailed plan archived before source modification.
 - [x] Added public ParseSource coverage for the maximum extended count 65,535 across BOS token types 128–131.
 - [x] Asserted all 65,535 Integer children in order and exact BOS source span; fixture bytes exclude CR/LF.
 - [x] Added zero extended-count rejection across all four encodings and top-level/array/procedure/dictionary-value contexts.
 - [x] Asserted LexError diagnostic, no partial Program, and exact BOS introducer position.
 - [x] Tests remain in `parser/parser_test.go`; no new test file and no production changes.
-- [ ] Hosted CI pending on final source SHA `3bce141fb0d7a777c8666a5164ac7a317f5e4e98`.
+- [x] CI #3785 (run `50672030267`) passed every workflow step on corrected source SHA `948584e17cc48512ccbd1fdc3f9560a2305038a6`: gofmt, `go test ./...`, both 100% coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
 - Plan: `docs/plans/2026-12-21-postscript-bos-max-extended-count-parse-source-increment-1508.md`.
 
 - [x] CI #3784 confirmed full tests, Lexer/Parser 100% coverage gates, Race, and Lexer Fuzz passed; gofmt found one extra blank line, corrected in `948584e17cc48512ccbd1fdc3f9560a2305038a6`.
-- [ ] Replacement CI #3785 (run `50672030267`) pending on corrected source SHA `948584e17cc48512ccbd1fdc3f9560a2305038a6`.
+- [x] Replacement CI #3785 (run `50672030267`) passed on corrected source SHA `948584e17cc48512ccbd1fdc3f9560a2305038a6`.
