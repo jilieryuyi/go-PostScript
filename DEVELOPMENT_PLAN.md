@@ -661,3 +661,15 @@
 ### Increment 1442 validation closure
 - [x] CI #3634 (run `50617388994`, final source SHA `222052668fcc800c28b9ccfcbf30aea32518655b`) passed gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
 - [x] Closed Increment 1442; detailed plan: `docs/plans/2026-12-20-interleaved-bos-ieee754-composites-increment-1442.md`.
+
+
+
+## Increment 1443 — ASCII/BOS cross-nested composite source coverage
+- [x] Confirmed Increment 1442 CI #3634 passed all gates on source SHA `222052668fcc800c28b9ccfcbf30aea32518655b`.
+- [x] Archived the Increment 1443 plan before source changes.
+- [x] Added a public-source integration test for ASCII outer array → procedure → dictionary → ASCII value array → BOS real array.
+- [x] Asserted AST hierarchy/order, BOS numeric value and exact byte span, plus ASCII siblings after the binary payload at inner, procedure, and outer levels.
+- [ ] Validate gofmt, full tests, Lexer/Parser 100% statement coverage and gate, Race, all configured Fuzz targets, and Vet in hosted CI.
+- [ ] Record final CI evidence and close Increment 1443.
+- Source test commit: `06166a187774d1fe69d30f204e7d0a25cf029e37`; detailed plan: `docs/plans/2026-12-20-ascii-bos-cross-nested-composites-increment-1443.md`.
+- Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
