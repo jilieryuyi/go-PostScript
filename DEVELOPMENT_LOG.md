@@ -2123,3 +2123,15 @@
 - CI #3818 / run 50680204569 已在源码 SHA `0533c69383ff72ebd4f0a3dbca29e6904ba62789` 上成功完成。
 - gofmt、完整 `go test ./...`、Lexer/Parser 各 100.0% 语句覆盖率、Race、Lexer Grammar Fuzz、Parser Source Fuzz、Parser Token Fuzz、`go vet ./...`、覆盖率与诊断产物上传全部通过。
 - 21 种独立二进制基础 Token 畸形输入在四种解析上下文中的 84 组 ParseSource 用例全部通过；无生产代码变更、无新增测试文件。
+
+
+
+## 2026-12-21 — Increment 1521 acceptance
+- CI #3818 / run 50680204569 completed successfully on corrected source SHA `0533c69383ff72ebd4f0a3dbca29e6904ba62789`.
+- gofmt, full `go test ./...`, Lexer/Parser 100.0% statement coverage gates, Race, Lexer Grammar Fuzz, Parser Source Fuzz, Parser Token Fuzz, `go vet ./...`, and diagnostics upload all passed.
+- Increment 1521 is accepted; all Parser regression tests remain in `parser/parser_test.go`.
+
+## 2026-12-21 — Increment 1522 plan archived
+- Archived `docs/plans/2026-12-21-representative-postscript-eps-source-corpus-increment-1522.md` before implementation.
+- Scope: one original compact EPS/PostScript source sample through public `ParseSource`, emphasizing combined DSC comments, nested constructs, source slices, and CRLF-aware positions.
+- No new Parser test file; hosted CI acceptance is required on the exact final source SHA.
