@@ -88,3 +88,12 @@
 - [x] No demonstrated gap; no production change or redundant test added.
 - [ ] CI #3541 remains queued for source SHA `3c271215d7bac0bf541776b97cf66fdc3c9ca315`; no tests executed yet.
 - Plan: `docs/plans/2026-12-20-bos-shared-character-data-offset-audit-increment-1382.md`.
+
+
+## Increment 1383 — PLRM numeric/radix lexical conformance
+- [ ] Audit PLRM Third Edition §3.2.2–§3.2.3 numeric productions: signed decimal integers/reals, exponents, radix prefixes and token termination.
+- [ ] Audit overflow, malformed input recovery, source positions and following-token preservation.
+- [ ] Keep any regression additions in existing `lexer/lexer_test.go`; no new test file.
+- [ ] Run full source CI after changes; do not infer conformance from statement coverage.
+- Status: planned. Source work is gated on CI #3541 for source SHA `3c271215d7bac0bf541776b97cf66fdc3c9ca315` because workflow concurrency cancels older runs.
+- Plan archive: `docs/plans/2026-12-20-plrm-numeric-radix-lexical-audit-increment-1383.md`.
