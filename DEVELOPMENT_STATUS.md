@@ -7145,3 +7145,5 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - Test commit: ed51f9b9551768838b0d43dedd83c60c624f23fc.
 - CI: Go CI #3477 (50580435974) cancelled; no workflow run associated with this commit at archive time.
 - Plan: docs/plans/2026-12-20-truncated-binary-integer-source-api-increment-1318.md.
+
+- CI follow-up: Go CI #3478 (run 50580556731) now exists for test commit ed51f9b9551768838b0d43dedd83c60c624f23fc; test job is queued, not yet executed.
