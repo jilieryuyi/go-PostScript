@@ -735,3 +735,14 @@
 - [x] CI #3639 (run `50618747948`, final source SHA `12e56a50cac0fa03027a128d09218005446885fd`) passed gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
 - [x] Diagnosed and fixed the initial CI #3638 missing-`bytes` test reference by reusing `strings`.
 - [x] Closed Increment 1446; detailed plan: `docs/plans/2026-12-20-bos-crlf-comment-continuation-increment-1446.md`.
+
+
+## Increment 1447 — Multiple BOS values separated by CRLF comments
+- [x] Confirmed Increment 1446 CI #3639 passed all gates on source SHA `12e56a50cac0fa03027a128d09218005446885fd`.
+- [x] Archived the Increment 1447 plan before source changes.
+- [x] Added two BOS integer values in one nested ASCII dictionary, with CRLF-terminated comments and ASCII entries between/after them.
+- [x] Asserted decoded values, both BOS wrapper spans, dictionary key order, and trailing ASCII source positions.
+- [ ] Validate gofmt, full tests, Lexer/Parser 100% statement coverage and gate, Race, all configured Fuzz targets, and Vet in hosted CI.
+- [ ] Record final CI evidence and close Increment 1447.
+- Source test commit: `00454758f273f95b0489a4a455f88944c868ffd8`; detailed plan: `docs/plans/2026-12-20-multiple-bos-values-crlf-comments-increment-1447.md`.
+- Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
