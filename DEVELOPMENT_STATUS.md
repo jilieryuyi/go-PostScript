@@ -499,5 +499,13 @@
 - [x] Plan archived before implementation.
 - [x] Expanded the existing mixed ASCII/BOS integration case to all four BOS token variants (128–131), using shared endian-aware fixture helpers.
 - [x] Every case asserts ASCII/BOS/ASCII ordering, integer decoding and non-overlapping token source spans.
-- [ ] CI #3615 (run `50612863517`) in progress; gofmt, tests, coverage, Race, Fuzz and Vet validation pending completion.
+- [x] CI #3615 (run `50612863517`) passed gofmt, full tests, 100% Lexer/Parser statement coverage and gate, Race, all three Fuzz targets and Vet.
 - Source commit: `a1995520c39616bd7952313c348ee4e30b9157cd`; tests remain in `parser/parser_test.go`.
+
+
+## Increment 1433 — Sequential mixed BOS stream state isolation
+- [x] Plan archived before implementation.
+- [x] Added a public API mixed stream containing ASCII prefix, all four sequential BOS token variants with distinct decoded integer roots, and ASCII suffix.
+- [x] Asserted root ordering/count and non-overlapping source spans across the entire top-level stream.
+- [ ] CI #3616 pending; full hosted validation not yet confirmed.
+- Source commit: `143b303e6aeb782efbc8a0f636b278d49e9a72ec`; tests remain consolidated in `parser/parser_test.go`.
