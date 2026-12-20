@@ -441,7 +441,7 @@
 - [x] Plan archived on `main`.
 - [x] Added `TestParseRepresentativePostScriptSourcePrograms` in the existing `parser/parser_test.go`; three Level 1/2/3-style source snippets exercise the complete `ParseSource` Lexer → Parser path.
 - [x] Assertions cover top-level node counts and Dictionary/Array/Procedure AST kinds, including nested Level 3-style DeviceN structure.
-- [ ] Hosted CI validation pending. Initial CI #3606 identified a gofmt indentation issue in the new test failure-report block; fixed in commit `59df1a4c1e205676bd8e72627244cb5d572a1731`. Before superseded, #3606 passed the coverage gate and Race; baseline tests were skipped by formatting failure, and remaining Fuzz/Vet steps were not complete.
+- [x] CI #3610 passed gofmt, `go test ./...`, Lexer/Parser 100% statement coverage and gate, Race, all three Fuzz targets, and Vet for the representative source integration tests. The run was cancelled during post-job cleanup after a later commit arrived; all required validation steps had succeeded.
 - No production code changes and no new test file.
 - Source commit: `e84842ed240076774efe7317090a97a6d790f899`; plan: `docs/plans/2026-12-20-representative-postscript-source-integration-increment-1427.md`.
 
@@ -450,7 +450,7 @@
 - [x] Dedicated plan archived before source changes.
 - [x] Added an EPS-style DSC/page/path sample to `TestParseRepresentativePostScriptSourcePrograms` in the existing `parser/parser_test.go`.
 - [x] Asserted the expected 16 root atoms and selected `gsave`, `newpath`, `moveto`, `lineto`, `closepath`, `setgray`, `fill`, and `grestore` operator names.
-- [ ] Hosted CI #3608 pending; formatting, tests, 100% coverage, Race, Fuzz and Vet are not yet confirmed for this source revision.
+- [x] CI #3610 passed formatting, full tests, 100% Lexer/Parser statement coverage and gate, Race, all Fuzz targets, and Vet for the source revision containing the EPS integration case.
 - No production code changes and no new test files. Source commit: `65203bdcc17e68ed0a153b6afc23543b5a67859e`.
 
 ## CI follow-up
@@ -464,3 +464,11 @@
 - [x] Corrected Level 2 / EPS / Level 3 composite literal field alignment in commit `97b981bdcaf4c7cb32c8ce012b43288870ba9645`.
 - [x] Verified an equivalent minimal snippet is gofmt-clean with local Go 1.23.2.
 - [ ] CI #3610 (run `50611725639`) pending; full-file formatting, complete tests, coverage, Race, Fuzz and Vet remain unconfirmed.
+
+
+## Increment 1429 — Representative source fuzz seeds
+- [x] Plan archived before source change.
+- [x] Added four valid Level 1/2/3/EPS examples and two malformed near-neighbor examples to the existing `FuzzParseSourcePublicAPIParity` seed corpus.
+- [x] Fuzz target exercises public API vs explicit pipeline parity, stable errors/no partial AST, and recursive AST invariants.
+- [ ] CI #3611 (run `50611979298`) queued for the new source revision; formatting, full tests, 100% coverage, Race, Fuzz and Vet pending.
+- Kept all work in `parser/parser_test.go`; no production code changes and no new test files. Source commit: `3bcbfc0906cd3a0e8995b0ed03f28ebe95c61e25`.
