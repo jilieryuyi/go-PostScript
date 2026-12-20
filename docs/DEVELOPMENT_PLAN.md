@@ -7226,3 +7226,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Obtain real Parser coverage and pass the 100.0% Lexer/Parser coverage gates.
 - [ ] Resolve VM nested Loop/Repeat/Stopped failures; re-run full tests, race, fuzz, and vet.
 - Status: source/test changes and plan archive committed; CI validation pending.
+ 
+
+### 2026-12-20 — Increment 1239: VM control-scope failure isolation
+- [x] Archive `docs/plans/2026-12-20-vm-control-scope-failure-isolation-increment-1239.md`.
+- [x] Recheck main HEAD and current CI #3350 queue.
+- [x] Extract concrete VM Race failures and audit marker scheduling/completion plus `exit`/`stop`.
+- [ ] Trace nested Loop/Repeat/Stopped operand and continuation failures to minimal reproductions; fix runtime semantics rather than weakening assertions.
+- [ ] Resolve executable-array `exec` dispatch regression.
+- [ ] Inspect CI #3350 after it runs; restore ordinary tests and Parser coverage.
+- [ ] Re-run Race, fuzz, and vet; target 100.0% Lexer/Parser coverage.
+- Status: investigation and plan archive committed; runtime fixes and CI validation pending.
