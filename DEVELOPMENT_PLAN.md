@@ -1125,15 +1125,12 @@
 - Detailed plan: `docs/plans/2026-12-20-plrm-ieee754-boundaries-public-parse-source-integration-increment-1468.md`.
 
 
-## Increment 1469 — Nested IEEE-754 values through public ParseSource
-- [ ] Cover exact binary64 boundary values nested in arrays, procedures, and dictionary values.
-- [ ] Assert composite structure, exact float64 bits (including negative zero), token metadata, and source spans.
-- [ ] Keep all tests in parser/parser_test.go; run full local and hosted CI validation.
-- Detailed plan archived: docs/plans/2026-12-20-plrm-nested-ieee754-public-parse-source-integration-increment-1469.md.
 
-
-### Increment 1469 implementation update
-- [x] Added nested IEEE-754 boundary assertions for array, procedure, and dictionary value contexts.
-- [x] Verified exact bits including negative zero, token metadata, and CRLF source spans.
-- [x] Tests remain consolidated in parser/parser_test.go; no production changes.
-- [ ] Hosted CI validation pending.
+## Increment 1469 — COMPLETED
+- [x] Audited top-level IEEE-754 ParseSource coverage against existing nested numeric integration tests.
+- [x] Added exact boundary-value cases for array (largest finite), procedure (smallest subnormal), and dictionary value (negative underflow zero).
+- [x] Asserted composite node structure, exact Float64bits, Real/non-executable metadata, original spelling, and CRLF-aware source positions.
+- [x] Kept tests in parser/parser_test.go; no new test file or production code changes.
+- [x] CI #3694 (`50649438589`) passed all steps: formatting, full tests, Lexer/Parser 100% coverage gates, Race, three Fuzz targets, Vet, diagnostics upload, and cleanup.
+- Tested source commit: `e96139340ffc91e26a5c659fc63337acfaad3608`.
+- Detailed plan: `docs/plans/2026-12-20-plrm-nested-ieee754-public-parse-source-integration-increment-1469.md`.
