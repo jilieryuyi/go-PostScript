@@ -13,13 +13,13 @@ Branch: `main`
 
 ## Tasks
 - [x] Archive this plan before source changes.
-- [ ] Remove per-reference string/name alignment rejection; validate alignment at the earliest character-data region boundary only.
-- [ ] Keep out-of-range offsets and partial object-record boundaries rejected with their established diagnostics.
-- [ ] Remove redundant/unreachable BOS validation branches only where tests and invariants prove they cannot execute; do not weaken bounds validation.
-- [ ] Update the two Parse() diagnostic-position expectations to offset zero while preserving line/column values.
-- [ ] Remove the two gofmt-only extra blank lines in existing `parser/parser_test.go` and `vm/vm_test.go`.
-- [ ] Keep all tests in existing module test files; do not create new test files.
-- [ ] Run full tests, Race, Lexer/Parser coverage, Fuzz, and Vet through CI; record exact results.
+- [x] Removed per-reference string/name alignment rejection; earliest character-data region boundary remains 8-byte aligned.
+- [x] Kept out-of-range offsets and partial object-record boundaries rejected with their established diagnostics.
+- [x] Removed redundant final alignment and array-range fallback branches after proving the preceding record scan and bounds classification cover those cases.
+- [x] Updated the two Parse() diagnostic-position expectations to offset zero while preserving line/column values.
+- [x] Removed the gofmt-only extra blank lines in existing `parser/parser_test.go` and `vm/vm_test.go`.
+- [x] Added the staged BOS-header CRLF regression to existing `lexer/lexer_test.go`; no new test files.
+- [ ] CI #3422 (run `50571221778`, commit `df2e175`) is queued; await full tests, Race, Lexer/Parser coverage, Fuzz, and Vet.
 
 ## CI history
 - #3420 (run `50570567969`): failed before tests due malformed `vm/operatorStore` syntax and unused local in `lexer/binary.go`.
