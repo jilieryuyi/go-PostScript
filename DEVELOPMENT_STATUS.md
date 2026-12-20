@@ -6143,3 +6143,14 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Verify Parser 100.0% coverage and all CI quality gates.
 - Status: test correction committed; CI validation pending.
 
+
+
+## Increment 1244–1246 — composite access permission reconciliation
+- [x] Corrected the erroneous ReadOnly execution interpretation in Increment 1245: ReadOnly composites are readable and executable, but not writable.
+- [x] Restored Array/String `CanExecute` and access-transition checks; preserved ExecuteOnly and NoAccess behavior.
+- [x] Increment 1246 replaced the stale ReadOnly-negative assertion with grouped Array/String permission-matrix tests in `object/object_test.go`.
+- [x] Covered ReadWrite, ReadOnly, ExecuteOnly, and NoAccess read/write/execute behavior plus failed access-escalation atomicity.
+- [x] No new test file; all tests remain consolidated in the Object module.
+- [ ] Local gofmt, `go test ./object`, `go test ./...`, race, fuzz, and vet have not been executed through this GitHub connection; no pass is claimed.
+- CI: Increment 1245 Go CI #3369 remained queued with no executed steps; no push run is visible for Increment 1246 test commit `2bbb6a3b6f65528f35c4a655e5cb18ede19e7565`. Validation remains pending.
+- Plan archive: `docs/plans/2026-12-20-composite-readonly-permission-matrix-increment-1246.md`.
