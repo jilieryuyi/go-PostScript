@@ -2006,3 +2006,12 @@
 - [x] Tests consolidated in parser/parser_test.go; no production changes or new test files.
 - [ ] Full hosted CI on source SHA 6173bc3518617473296e20aaf4e6b84e69ac87e3.
 - Plan: docs/plans/2026-12-21-postscript-parsesource-standalone-binary-primitives-increment-1520.md.
+
+
+## Increment 1520 — ParseSource standalone binary primitive integration matrix — COMPLETED
+- [x] Added 16 primitive cases for token types 132–146, including both boolean values.
+- [x] Verified top-level, array, procedure, and dictionary-value contexts (64 combinations).
+- [x] Checked AST/token kinds, decoded values, execution attributes, raw bytes, exact spans, and following ASCII token continuity.
+- [x] Tests consolidated in parser/parser_test.go; no production code changes and no new test files.
+- [x] CI #3814 passed every gate on exact source SHA ed768b0e9b9de03a006d49dfc751d4c0a35a5a72.
+- Plan: docs/plans/2026-12-21-postscript-parsesource-standalone-binary-primitives-increment-1520.md.
