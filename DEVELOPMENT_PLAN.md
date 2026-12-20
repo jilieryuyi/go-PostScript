@@ -1485,3 +1485,11 @@
 - [ ] Keep tests consolidated; no new test file.
 - [ ] Full hosted CI validation required before completion.
 - Plan: `docs/plans/2026-12-21-postscript-literal-string-parse-source-integration-increment-1491.md`.
+
+
+### Increment 1491 implementation update — CI PENDING
+- [x] Audited existing `TestParseAllAtomKinds` basic string assertions; avoided duplicating its coverage.
+- [x] Added composite-context ParseSource coverage to existing parser/parser_test.go for escaped LF/CR/CRLF continuations and ordinary CRLF normalization.
+- [x] Asserted AST ordering/context, String kind, non-executable attribute, decoded Value, raw Text, source slice, and exact byte/line/column spans.
+- [x] Tests remain consolidated; no production code changes or new test files.
+- [ ] Full hosted CI validation pending for source SHA `3058848f70efb0956174c170c0dea017f0c8fed3`.
