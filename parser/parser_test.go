@@ -16166,6 +16166,8 @@ func FuzzParseSourcePublicAPIParity(f *testing.F) {
 		[]byte("<< /a [1] /b {2} >>"),
 		[]byte("[12 1.5 true false null mark exec /lit //imm (text) <4142> { add } << /key [7] >>]"),
 		[]byte("% numeric integration\\r\\n[+17 9223372036854775808 34.5 1E6 -2.5e-1 16#FFFE]\\r\\n{ .125e+2 8#1777 }\\r\\n<< /radix 36#Z /exponent 1.0E-5 >>"),
+		[]byte("% ASCII85 integration\\r\\n[<~87cURD_*#TDfTZ)+T~> <~z~>] { <~!!~> } << /payload <~!!!!!~> >>"),
+		[]byte("[<~!~>]"),
 		[]byte("%!PS-Adobe-3.0\n%%BoundingBox: 0 0 300 200\n/Helvetica findfont 12 scalefont setfont\n72 720 moveto (Hello, PostScript!) show showpage\n%%EOF\n"),
 		[]byte("%!PS-Adobe-3.0\n%%LanguageLevel: 2\n<< /PageSize [612 792] /ImagingBBox null >> setpagedevice\n"),
 		[]byte("%!PS-Adobe-3.0\n%%LanguageLevel: 3\n[/DeviceN [/Cyan /Magenta /Yellow /Black] /DeviceCMYK { pop pop pop pop 0 0 0 1 }] setcolorspace\n"),
@@ -44664,3 +44666,80 @@ func TestParseNestedNumericFormsPreserveValuesAndSourcePositions(t *testing.T) {
 	assertAtom(dictionary, 2, lexer.LiteralName, "/exponent", "exponent")
 	assertAtom(dictionary, 3, lexer.Real, "1.0E-5", float64(1e-5))
 }
+
+
+func TestParseASCII85StringsPreserveNestedValuesAndSourceSpans(t *testing.T) {
+	source := "% ASCII85 integration\r\n[<~87cURD_*#TDfTZ)+T~> <~z~>] { <~!!~> } << /payload <~!!!!!~> >>"
+	program, err := ParseSource([]byte(source))
+	if err != nil {
+		t.Fatalf("ParseSource() error = %v", err)
+	}
+	if program == nil || len(program.Nodes) != 3 {
+		t.Fatalf("program = %#v, want array, procedure, dictionary roots", program)
+	}
+
+	assertString := func(parent Node, index int, spelling, value string) {
+		t.Helper()
+		if index >= len(parent.Children) {
+			t.Fatalf("%v child count = %d, missing child %d", parent.Kind, len(parent.Children), index)
+		}
+		node := parent.Children[index]
+		if node.Kind != AtomNode || node.Token.Kind != lexer.String ||
+			node.Token.Text != spelling || node.Token.Value != value || node.Executable {
+			t.Errorf("child %d = %#v; want decoded String %q from %q",
+				index, node, value, spelling)
+			return
+		}
+		start := strings.Index(source, spelling)
+		if start < 0 {
+			t.Fatalf("source does not contain ASCII85 spelling %q", spelling)
+		}
+		wantStart := lexer.Position{Offset: start, Line: 2, Column: start - strings.LastIndex(source[:start], "\n")}
+		wantEnd := lexer.Position{Offset: start + len(spelling), Line: wantStart.Line, Column: wantStart.Column + len(spelling)}
+		if node.Token.Start != wantStart || node.Token.End != wantEnd {
+			t.Errorf("ASCII85 token %q span = [%+v, %+v), want [%+v, %+v)",
+				spelling, node.Token.Start, node.Token.End, wantStart, wantEnd)
+		}
+		if got := source[node.Token.Start.Offset:node.Token.End.Offset]; got != spelling {
+			t.Errorf("ASCII85 token source slice = %q, want %q", got, spelling)
+		}
+	}
+
+	array := program.Nodes[0]
+	if array.Kind != ArrayNode || len(array.Children) != 2 {
+		t.Fatalf("array = %#v, want two ASCII85 strings", array)
+	}
+	assertString(array, 0, "<~87cURD_*#TDfTZ)+T~>", "Hello, world!")
+	assertString(array, 1, "<~z~>", "\x00\x00\x00\x00")
+
+	procedure := program.Nodes[1]
+	if procedure.Kind != ProcedureNode || len(procedure.Children) != 1 {
+		t.Fatalf("procedure = %#v, want one ASCII85 string", procedure)
+	}
+	assertString(procedure, 0, "<~!!~>", "\x00")
+
+	dictionary := program.Nodes[2]
+	if dictionary.Kind != DictionaryNode || len(dictionary.Children) != 2 {
+		t.Fatalf("dictionary = %#v, want one key/value pair", dictionary)
+	}
+	key := dictionary.Children[0]
+	if key.Kind != AtomNode || key.Token.Kind != lexer.LiteralName ||
+		key.Token.Text != "/payload" || key.Token.Value != "payload" || key.Executable {
+		t.Fatalf("dictionary key = %#v, want literal /payload", key)
+	}
+	assertString(dictionary, 1, "<~!!!!!~>", "\x00\x00\x00\x00")
+}
+
+func TestParseSourceRejectsMalformedASCII85WithoutPartialProgram(t *testing.T) {
+	source := []byte("[<~!~>]")
+	program, err := ParseSource(source)
+	lexErr, ok := err.(*lexer.LexError)
+	if program != nil || !ok {
+		t.Fatalf("ParseSource() = (%#v, %T %v), want nil program and *lexer.LexError", program, err, err)
+	}
+	wantPosition := lexer.Position{Offset: 1, Line: 1, Column: 2}
+	if lexErr.Position != wantPosition {
+		t.Errorf("ASCII85 lexical error position = %+v, want %+v", lexErr.Position, wantPosition)
+	}
+}
+
