@@ -8097,3 +8097,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Updated `object/composite.go`: Array and String execution permission is now granted only for `ReadWrite` and `ExecuteOnly`; `accessCanRestrict` uses the same rule, so `ReadOnly -> ExecuteOnly` is correctly rejected as adding execute permission.
 - Updated the Array executable snapshot test fixture in `object/object_test.go` to match the consolidated matrix. The String counterpart already tested only `ReadWrite` and `ExecuteOnly`.
 - Tests remain grouped in `object/object_test.go`. A source push triggered fresh CI; results must be inspected before claiming success. No local Go tests were run in this environment.
+
+
+## 2026-12-20 — Increment 1245: correct ReadOnly composite semantics
+- Archived `docs/plans/2026-12-20-composite-readonly-execution-correction-increment-1245.md`.
+- Re-reviewed the existing contract in `TestCompositeAccessModePermissionMatrix` and `TestCompositeSliceAccessSnapshotIndependence`: ReadOnly means read + execute, without write. The prior Increment 1244 change had incorrectly removed execute permission and conflicted with those tests.
+- Restored ReadOnly in Array/String `CanExecute` and in `accessCanRestrict`, preserving the valid ReadOnly -> ExecuteOnly restriction and rejecting ExecuteOnly -> ReadOnly.
+- Restored ReadOnly to `TestArrayExecutableValuesAccessAndSnapshot`.
+- This is a semantic correction, not a verified test pass. The previous CI #3367 targets the superseded implementation; fresh CI is required.
