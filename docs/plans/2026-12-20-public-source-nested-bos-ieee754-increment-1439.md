@@ -35,3 +35,9 @@ Verify that scale-zero BOS Type 2 IEEE-754 real arrays are correctly parsed when
 - [x] Retained exact binary32-to-float64 bit comparisons for positive one, negative zero, and smallest positive subnormal, including sign-bit checks.
 - [x] Asserted the BOS envelope starts at the exact source offset, line 3, column 1.
 - Source test commit: `0e9d1a781dcddaf9c215aa5fe662aa6f236c6bfe`; hosted CI validation pending.
+
+
+## CI failure analysis and correction
+- CI #3628 (run `50616007155`, source SHA `0e9d1a781dcddaf9c215aa5fe662aa6f236c6bfe`) flagged only an extra blank line before the new test comment in `parser/parser_test.go`; its gofmt diff removed that empty line.
+- Full tests and the parser/lexer coverage gates, Race, all three Fuzz targets, and Vet passed in the same run despite the formatting gate failure.
+- Removed the extra blank line in commit `46ddd7a7d7c7b071a91dd8404a7004020ed9e05b`; replacement CI pending.
