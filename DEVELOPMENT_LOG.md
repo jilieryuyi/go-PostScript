@@ -406,3 +406,11 @@
 - Race Detector 没有报告数据竞争，日志中的 race 失败与相同测试断言失败一致。
 - 当前验证 run 50605572755 queued，未宣称通过。未在本环境执行本地 Go 测试。
 - Plan: `docs/plans/2026-12-20-postscript-hash-name-ci-regression-repair-increment-1409.md`。
+
+
+## 2026-12-20 — Increment 1417: escaped CR string position accounting
+- Reconciled the string-literal tests: standalone escaped CR was already checked for decoded value, but was absent from the detailed line-ending table asserting token end and following-token start positions.
+- Added the standalone escaped-CR case to the existing detailed table in `lexer/lexer_test.go`. Expected decoded value is `ab`; string end is byte offset 6, line 2, column 3; following integer starts at byte offset 7, line 2, column 4.
+- No production code changed and no test file was added.
+- CI #3595 (run 50608181455) remained queued with no runner steps. Source commit `91488027d94201cf38bd01d73f16aa6e3cb9a0ee` triggered CI #3596 (run 50609413158), also queued at inspection. Neither establishes test success; formatting, full tests, coverage, Race, Fuzz, and Vet remain unverified.
+- Plan: `docs/plans/2026-12-20-lexer-escaped-cr-position-accounting-increment-1417.md`.
