@@ -333,6 +333,7 @@ type BinaryObjectSequenceData struct {
 	Tag           byte
 	TopLevelCount int
 	Executable    bool
+	HeaderSize    int // 4 for a normal header, 8 for an extended header; zero for legacy manually built values.
 	TotalSize     int
 	Objects       []BinaryObject
 }
@@ -633,5 +634,5 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 			return nil, fmt.Errorf("object %d array range is outside sequence bounds", i)
 		}
 	}
-	return &BinaryObjectSequenceData{TokenType: typ, Tag: tag, TopLevelCount: topCount, Executable: true, TotalSize: totalSize, Objects: objects}, nil
+	return &BinaryObjectSequenceData{TokenType: typ, Tag: tag, TopLevelCount: topCount, Executable: true, HeaderSize: headerSize, TotalSize: totalSize, Objects: objects}, nil
 }
