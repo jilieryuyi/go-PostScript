@@ -6870,3 +6870,12 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Local gofmt/tests/race/vet/fuzz/coverage not run; no pass is claimed.
 - [ ] CI #3452 remained queued at inspection; final commit CI validation pending.
 - Plan archive: docs/plans/2026-12-20-parser-token-record-snapshot-increment-1296.md.
+
+
+## Increment 1297 — Nil-safe Parser token traversal
+- [x] Added nil receiver guard to parseTokens; returns a consistent nil-parser SyntaxError instead of panicking.
+- [x] Added TestParseTokensRejectsNilReceiver in parser/parser_test.go; no new test file.
+- [x] Kept change scoped to Parser traversal and its focused regression.
+- [ ] Local gofmt/tests/race/vet/fuzz/coverage not run; no pass is claimed.
+- [ ] CI #3453 remained queued at inspection; final commit CI validation pending.
+- Plan archive: docs/plans/2026-12-20-parser-token-traversal-nil-guard-increment-1297.md.
