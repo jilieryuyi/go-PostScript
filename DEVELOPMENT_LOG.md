@@ -2681,3 +2681,10 @@
 - 未发现可确认的新缺口，不重复添加测试，不修改生产代码；Parser 测试继续集中在 `parser/parser_test.go`。
 - 复用 CI #50593791693 的成功结果：普通测试、gofmt、Lexer/Parser 100.0% statement coverage、Race、三组 Fuzz 和 Vet 均通过。
 - 计划归档：`docs/plans/2026-12-20-parser-resolver-preflight-audit-increment-1371.md`。
+
+
+## 2026-12-20 — Increment 1372 plan
+- 对照 Adobe PLRM 第三版 §3.2，确认 Radix 数字的规范语义：无符号数值转换为具有相同二进制补码表示的整数对象。
+- 现有用例覆盖全 1 → -1，但未明确覆盖有符号边界切换。计划在既有 lexer 数值测试表中补充 MaxInt64、MinInt64、-2 边界，以及直接 parseNumber 转换检查。
+- 本增量不新增测试文件；先归档计划，再修改测试并跟踪完整 CI。
+- 计划文件：`docs/plans/2026-12-20-postscript-radix-twos-complement-increment-1372.md`。
