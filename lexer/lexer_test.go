@@ -3520,6 +3520,8 @@ func TestDecodeBinaryObjectSequenceMetadataGuards(t *testing.T) {
 		{name: "negative top-level count", typ: 128, topCount: -1, totalSize: 12, payload: make([]byte, 8), want: "must be non-zero"},
 		{name: "total size smaller than payload", typ: 128, topCount: 1, totalSize: 7, payload: make([]byte, 8), want: "smaller than payload"},
 		{name: "invalid header size", typ: 128, topCount: 1, totalSize: 13, payload: make([]byte, 8), want: "invalid sequence header size"},
+		{name: "normal header count overflow", typ: 128, topCount: 256, totalSize: 4, want: "top-level object count 256 exceeds the 4-byte header limit 255"},
+		{name: "extended header count overflow", typ: 128, topCount: 65536, totalSize: 8, want: "top-level object count 65536 exceeds the 8-byte header limit 65535"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
