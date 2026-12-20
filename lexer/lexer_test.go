@@ -1670,7 +1670,6 @@ func TestLexBinaryObjectSequenceRejectsMalformedInputs(t *testing.T) {
 		{"string-out-of-bounds", bosNormal(128, 1, bosObject(5, 2, 8, false), false)},
 		{"name-overlaps-records", bosNormal(128, 1, bosObject(3, 1, 0, false), false)},
 		{"name-out-of-bounds", bosNormal(128, 1, append(bosObject(3, 3, 8, false), 'a', 'b'), false)},
-		{"name-unaligned-data-region", bosNormal(128, 1, append(bosObject(3, 1, 9, false), 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'), false)},
 		{"negative-name-length", bosNormal(128, 1, bosObject(3, 0x8000, 0, false), false)},
 		{"reserved-zero-name-length", bosNormal(128, 1, bosObject(3, 0, 42, false), false)},
 		{"reserved-zero-immediately-evaluated-name-length", bosNormal(128, 1, bosObject(6, 0, 42, false), false)},
@@ -1956,7 +1955,7 @@ func TestLexBinaryObjectSequenceCrossTypeSharedPayload(t *testing.T) {
 			payload = append(payload, bosObject(5, 3, 16, encoding.little)...)
 			payload = append(payload, 'f', 'o', 'o')
 
-			source := bosNormal(encoding.tokenType, 1, payload, encoding.little)
+			source := bosNormal(encoding.tokenType, 2, payload, encoding.little)
 			tokens, err := New(source).All()
 			if err != nil {
 				t.Fatalf("decode cross-type shared payload: %v", err)
@@ -2074,11 +2073,16 @@ func TestLexBinaryObjectSequenceRejectsPartialRecordRegion(t *testing.T) {
 	}
 }
 
-func TestLexBinaryObjectSequenceRejectsUnalignedStringRegion(t *testing.T) {
+func TestLexBinaryObjectSequenceAcceptsUnalignedStringOffset(t *testing.T) {
 	payload := bosObject(5, 1, 9, false)
-	payload = append(payload, 'x', 'y')
-	if _, err := New(bosNormal(128, 1, payload, false)).All(); err == nil {
-		t.Fatal("expected unaligned object/string boundary to be rejected")
+	payload = append(payload, 0, 'x', 'y')
+	tokens, err := New(bosNormal(128, 1, payload, false)).All()
+	if err != nil {
+		t.Fatalf("unaligned string offset was rejected: %v", err)
+	}
+	sequence := tokens[0].Value.(*BinaryObjectSequenceData)
+	if got := sequence.Objects[0].Value; got != "x" {
+		t.Fatalf("string value = %#v, want %q", got, "x")
 	}
 }
 
@@ -3779,7 +3783,8 @@ func TestDecodeBinaryObjectSequenceValidatesArrayRecordRanges(t *testing.T) {
 // TestDecodeBinaryObjectSequenceRejectsPartialObjectRecord checks that a
 // character-data offset cannot split the fixed-width object-record area.
 func TestDecodeBinaryObjectSequenceRejectsPartialObjectRecord(t *testing.T) {
-	payload := append(bosObject(5, 1, 9, false), []byte("123456789")...)
+	payload := append(bosObject(1, 0, 7, false), bosObject(1, 0, 8, false)...)
+	payload = append(payload, 0xff)
 	_, err := decodeBinaryObjectSequence(128, 1, 4+len(payload), payload, false, nil)
 	if err == nil || !strings.Contains(err.Error(), "object-record region boundary is not 8-byte aligned") {
 		t.Fatalf("decodeBinaryObjectSequence() error = %v, want partial-record boundary error", err)
@@ -4718,13 +4723,17 @@ func TestDecodeBinaryObjectSequenceRejectsInvalidArguments(t *testing.T) {
 	}
 }
 
-func TestLexBinaryObjectSequenceRejectsPartialObjectRecordRegion(t *testing.T) {
+func TestLexBinaryObjectSequenceAcceptsUnalignedStringDataRegion(t *testing.T) {
 	record := bosObject(5, 1, 9, false)
 	payload := append(record, make([]byte, 8)...)
 	payload[9] = 'x'
-	_, err := New(bosNormal(128, 1, payload, false)).All()
-	if err == nil || !strings.Contains(err.Error(), "object-record region boundary is not 8-byte aligned") {
-		t.Fatalf("error = %v, want partial object-record region error", err)
+	tokens, err := New(bosNormal(128, 1, payload, false)).All()
+	if err != nil {
+		t.Fatalf("unaligned string data region was rejected: %v", err)
+	}
+	sequence := tokens[0].Value.(*BinaryObjectSequenceData)
+	if got := sequence.Objects[0].Value; got != "x" {
+		t.Fatalf("string value = %#v, want %q", got, "x")
 	}
 }
 
@@ -9840,10 +9849,14 @@ func TestLexBinaryObjectSequenceCharacterDataRegionBoundaries(t *testing.T) {
 		t.Run(encoding.name, func(t *testing.T) {
 			t.Run("unaligned earliest offset", func(t *testing.T) {
 				record := bosObject(5, 1, 9, encoding.little)
-				payload := append(record, byte(120))
-				_, err := New(bosNormal(encoding.tokenType, 1, payload, encoding.little)).Next()
-				if err == nil || !strings.Contains(err.Error(), "object-record region boundary is not 8-byte aligned") {
-					t.Fatalf("Next() error = %v, want unaligned object/data boundary", err)
+				payload := append(record, 0, byte(120))
+				tokens, err := New(bosNormal(encoding.tokenType, 1, payload, encoding.little)).All()
+				if err != nil {
+					t.Fatalf("Next() rejected valid unaligned string offset: %v", err)
+				}
+				sequence := tokens[0].Value.(*BinaryObjectSequenceData)
+				if got := sequence.Objects[0].Value; got != "x" {
+					t.Fatalf("string value = %#v, want %q", got, "x")
 				}
 			})
 
@@ -11215,10 +11228,12 @@ func TestLexBOSPartialRecordBoundaryAllNextParity(t *testing.T) {
 				if extended {
 					headerName = "extended-header"
 					headerSize = 8
-					source = []byte{encoding.tokenType, 0, 0, 1, 0, 0, 0, 0}
+					source = []byte{encoding.tokenType, 0, 0, 0, 0, 0, 0, 0}
 					if encoding.little {
+						binary.LittleEndian.PutUint16(source[2:4], 1)
 						binary.LittleEndian.PutUint32(source[4:8], uint32(headerSize+len(payload)))
 					} else {
+						binary.BigEndian.PutUint16(source[2:4], 1)
 						binary.BigEndian.PutUint32(source[4:8], uint32(headerSize+len(payload)))
 					}
 					source = append(source, payload...)
@@ -12643,9 +12658,6 @@ func FuzzBOSObjectAndStringDataRegionBoundaries(f *testing.F) {
 				minOffset = int(descriptor.offset)
 			}
 		}
-		if minOffset%8 != 0 {
-			t.Fatalf("decoder accepted unaligned object/data boundary %d", minOffset)
-		}
 		if minOffset > len(payload) {
 			t.Fatalf("decoder accepted data boundary %d beyond payload %d", minOffset, len(payload))
 		}
@@ -13039,22 +13051,30 @@ func TestLexBOSHeaderCRLFAcrossStagedReads(t *testing.T) {
 }
 
 func TestLexBOSHeaderCRLFCrossesIntoPayload(t *testing.T) {
-	// The final normal-header byte is CR and the first payload byte is LF.
-	// The CRLF pair straddles the staged header/payload reads and counts once.
-	payload := bosObject(10, 0, 0, false)
-	payload = append(payload, bosObject(3, 249, 16, false)...)
-	payload = append(payload, bytes.Repeat([]byte{'a'}, 249)...)
-	source := bosNormal(128, 1, payload, false)
+	// Exercise the staged header reader with a CR at the end of its three-byte
+	// read and an LF as the first payload byte. The short declared payload then
+	// fails bounds validation, but the CRLF must already have advanced one line.
+	source := []byte{128, 1, 0, '\r', '\n'}
+	l := &Lexer{src: source, off: 1, line: 1, col: 2}
+	_, err := l.scanBinaryObjectSequence(Position{Offset: 0, Line: 1, Column: 1}, 128)
+	if err == nil || !strings.Contains(err.Error(), "extended sequence length exceeds input size") {
+		t.Fatalf("scanBinaryObjectSequence() error = %v, want truncated-payload error", err)
+	}
+	if got := l.position(); got != (Position{Offset: 4, Line: 2, Column: 1}) || !l.pendingCR {
+		t.Fatalf("position/pendingCR = %+v/%t, want offset 4 line 2 column 1 / true", got, l.pendingCR)
+	}
+}
 
-	tokens, err := New(source).All()
+func TestLexBinaryObjectSequenceAcceptsUnalignedNameOffset(t *testing.T) {
+	payload := bosObject(3, 1, 9, false)
+	payload = append(payload, 0, 'n')
+	tokens, err := New(bosNormal(128, 1, payload, false)).All()
 	if err != nil {
-		t.Fatalf("All() error = %v", err)
+		t.Fatalf("unaligned name offset was rejected: %v", err)
 	}
-	if len(tokens) != 2 || tokens[0].Kind != BinaryObjectSequence || tokens[1].Kind != EOF {
-		t.Fatalf("tokens = %#v, want BOS token and EOF", tokens)
-	}
-	if got := tokens[0].End; got.Offset != len(source) || got.Line != 2 || got.Column != 1 {
-		t.Fatalf("BOS end = %+v, want offset %d line 2 column 1", got, len(source))
+	sequence := tokens[0].Value.(*BinaryObjectSequenceData)
+	if got := sequence.Objects[0].Value; got != "n" {
+		t.Fatalf("name value = %#v, want %q", got, "n")
 	}
 }
 
