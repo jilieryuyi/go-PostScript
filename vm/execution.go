@@ -314,6 +314,9 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 	if identity == nil || context.identity != identity {
 		return fmt.Errorf("vm: interpreter execution context identity mismatch")
 	}
+	if context.executionGuard != guard {
+		return fmt.Errorf("vm: interpreter execution context guard mismatch")
+	}
 	// Read mutable stack pointers only after acquiring the shared guard. A
 	// competing Execute must not inspect them while an active callback changes
 	// the context's stack fields.
