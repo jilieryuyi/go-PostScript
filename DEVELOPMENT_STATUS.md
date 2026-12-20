@@ -537,5 +537,7 @@
 - [x] Plan archived before implementation.
 - [x] Added public-source tests for all four BOS byte-order variants with two sibling Type 9 references to the same integer record.
 - [x] Asserted independent AST child storage, integer values and surrounding ASCII root order.
-- [ ] Hosted CI for final source commit `431056590c24a5e8464b227757c84d47e8577133` pending discovery and validation.
+- [x] CI #3623 passed gofmt, full tests, 100% Lexer/Parser statement coverage and gate, Race, all three Fuzz targets and Vet.
 - Source commit: `431056590c24a5e8464b227757c84d47e8577133`; tests remain grouped in `parser/parser_test.go`.
+
+- [x] Increment 1436 closed: CI #3623 passed all required checks.
