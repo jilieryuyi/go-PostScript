@@ -7440,3 +7440,14 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Current-source validation remains pending: full tests, Lexer/Parser 100% coverage, race, fuzz, and vet.
 - [ ] Review #3511 diagnostics when available and fix any confirmed failures.
 - Plan archive: docs/plans/2026-12-20-parser-ci-stabilization-increment-1345.md
+
+
+## Increment 1346 — Historical CI regression triage
+- [x] Historical run #3491 inspected. It failed gofmt (vm/vm.go), Parser regression tests, race tests, and go vet on an earlier revision.
+- [x] Historical Parser failures grouped as BOS alias/cycle snapshots, resolver parity/transactionality, cursor/preflight behavior, and binary line-ending positions.
+- [x] Current source run #3511 remains pending with its test job queued; no current-source test result is available.
+- [x] No competing source push made, preserving #3511 from cancel-in-progress churn.
+- [ ] Wait for #3511 execution and inspect actual current-source diagnostics.
+- [ ] Follow with one gofmt cleanup/validation commit, then fix reproducible failures.
+- [ ] Validation gate remains: go test ./..., 100% Lexer/Parser statement coverage, race, fuzz, and go vet.
+- Plan archive: docs/plans/2026-12-20-historical-ci-regression-triage-increment-1346.md
