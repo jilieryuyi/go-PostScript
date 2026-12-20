@@ -51,7 +51,7 @@ func (a *Array) Access() Access {
 
 // CanExecute reports whether execute access is permitted.
 func (a *Array) CanExecute() bool {
-	return a != nil && (a.access == ReadWrite || a.access == ExecuteOnly)
+	return a != nil && (a.access == ReadWrite || a.access == ReadOnly || a.access == ExecuteOnly)
 }
 
 // SetAccess can only restrict permissions; access cannot be re-enabled.
@@ -178,7 +178,7 @@ func (s *String) Access() Access {
 
 // CanExecute reports whether execute access is permitted.
 func (s *String) CanExecute() bool {
-	return s != nil && (s.access == ReadWrite || s.access == ExecuteOnly)
+	return s != nil && (s.access == ReadWrite || s.access == ReadOnly || s.access == ExecuteOnly)
 }
 
 // SetAccess can only restrict permissions; access cannot be re-enabled.
@@ -286,7 +286,7 @@ func (s *String) Text() (string, error) {
 func accessCanRestrict(current, next Access) bool {
 	allowsRead := func(access Access) bool { return access == ReadWrite || access == ReadOnly }
 	allowsWrite := func(access Access) bool { return access == ReadWrite }
-	allowsExecute := func(access Access) bool { return access == ReadWrite || access == ExecuteOnly }
+	allowsExecute := func(access Access) bool { return access == ReadWrite || access == ReadOnly || access == ExecuteOnly }
 	return (!allowsRead(next) || allowsRead(current)) &&
 		(!allowsWrite(next) || allowsWrite(current)) &&
 		(!allowsExecute(next) || allowsExecute(current))
