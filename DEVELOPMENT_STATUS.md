@@ -1409,3 +1409,10 @@
 - [x] Verified AST token kinds/values/text, execution attributes, order, and exact source positions.
 - [x] No production changes and no new test files.
 - [ ] Full hosted CI validation pending.
+
+
+### Increment 1481 CI-driven formatting correction
+- [x] CI #3718 reported gofmt failure before running the full test suite.
+- [x] Corrected the generated test's Position struct literal formatting and restored the existing TestParseDecimalExponentSourceToAST doc comment to its own function.
+- [x] Clarified malformed numeric lookalikes remain executable Name nodes in the plan.
+- [ ] Final CI for the latest main SHA pending.

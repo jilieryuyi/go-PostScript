@@ -1371,5 +1371,5 @@
 - [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-parser-exponent-grammar-integration-increment-1481.md`.
 - [x] Add public ParseSource integration coverage for all 216 valid and 22 malformed exponent spellings.
 - [x] Assert AST attributes, values, ordering, and exact source spans.
-- [ ] Keep tests in parser/parser_test.go; no new test file or production change.
+- [x] Keep tests in parser/parser_test.go; no new test file or production change.
 - [ ] Full hosted CI validation pending.

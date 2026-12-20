@@ -1504,3 +1504,9 @@
 - Built one array source with 216 valid exponent spellings and 22 malformed numeric-like names.
 - Compared every AST token with the corresponding standalone Lexer token; asserted AST kind, token kind/value/text, executable attribute, order, exact byte offsets, and CRLF-aware line/column spans.
 - No production changes and no new test files. Full hosted CI validation pending.
+
+
+## 2026-12-21 — Increment 1481 CI-driven correction
+- CI #3718 (run 50656422337) reached the formatting gate and reported failure; full tests were skipped on that run. Coverage-report steps completed, but they do not substitute for a successful full workflow.
+- Corrected gofmt spacing in the expected source-position literals, moved the pre-existing TestParseDecimalExponentSourceToAST doc comment back above its function, and corrected the plan's malformed-name execution-attribute wording.
+- Latest source commit: 00b348938b32b9b93acae3be2b1e5a72a82c178f. Full hosted CI validation pending.
