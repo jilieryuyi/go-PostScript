@@ -561,3 +561,9 @@
 - Added a binary string integration case containing PostScript delimiters, comment marker, slash, CRLF and high-bit bytes; assertions verify exact payload preservation, end offset and physical line/column, and the following ASCII name position.
 - Source commit: `a99bff45fda2e8c4b20f9fe2ba196273b8a3249c`. CI #3614 pending; validation not yet claimed.
 - No production code changes and no new test files.
+
+
+## 2026-12-20 — Increment 1431 validation closure
+- CI #3614 (run `50612537867`, source SHA `a99bff45fda2e8c4b20f9fe2ba196273b8a3249c`) completed successfully: gofmt, full tests, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
+- This validates exact source-span assertions and opaque binary string payload preservation with CRLF/high-bit data through the public parser API.
+- No production changes were needed; tests remain consolidated in `parser/parser_test.go`.
