@@ -8438,3 +8438,8 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 
 ### Increment 1414 CI update — 2026-12-20
 - New source CI #3592 (run `50607299674`, job `156155435478`) started after #3591 was cancelled. Runner setup and diagnostics passed; checkout is in progress. No formatting or test result is available yet.
+
+### Increment 1414 formatting failure and correction — 2026-12-20
+- CI #3592 found extra indentation on the CR, CRLF, and Form Feed table entries in `lexer/lexer_test.go`. Formatting failed; baseline `go test ./...` was skipped.
+- Lexer and Parser coverage collection plus the 100% coverage gate passed, and the Race detector passed. Fuzz/Vet were still running/pending when inspected.
+- Corrected the indentation in commit `236a0978586a73b8e63d4a909fb5312458623fce`. Await a fresh run before closing validation.
