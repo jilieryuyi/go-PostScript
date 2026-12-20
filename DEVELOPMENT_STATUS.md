@@ -1197,3 +1197,10 @@
 ### Increment 1471 CI correction
 - [x] Corrected repeated `#GG` source-span matching in the test helper; the original test compared the second occurrence against the first occurrence's span.
 - [ ] CI #3699 pending on corrected source SHA `98cec1013b9bd0e387609045411f1d776578a390`.
+
+
+## Increment 1471 — COMPLETED
+- [x] Detailed plan archived before implementation.
+- [x] Added public ParseSource integration tests for hash-suffixed names in array, procedure, and dictionary contexts.
+- [x] Verified hash is ordinary name data, literal/executable semantics, exact source spellings and CRLF-aware spans.
+- [x] Corrected duplicate source-spelling offset handling; CI #3699 (`50650921705`) passed every step on SHA `98cec1013b9bd0e387609045411f1d776578a390`.
