@@ -35,3 +35,14 @@ CI evidence: run #50589152149 / job #156098994082 (completed failure)
 - Keep Parser tests in `parser/parser_test.go`; do not create a test file.
 - Change production code only if a corrected semantic test exposes a real implementation defect.
 - Do not claim CI green until the complete run finishes successfully.
+
+
+## Implementation progress
+- [x] Corrected `TestNewWithMaxDepthAndSystemNameResolver`: depth 1 rejects the BOS wrapper; depth 2 accepts it; assertions now include the BOS wrapper node and verify the resolved child.
+- [x] Corrected `TestParseSourceWithMaxDepthAndSystemNameResolver` to traverse outer array -> inner array -> BOS wrapper -> resolved name.
+- [x] Corrected repeated-BOS parser cursor expectation to position 3 (two BOS tokens plus EOF).
+- [x] Corrected resolver parity fuzz assertions for deliberately unresolved Type-6 and Type-3 names (retain `EncodedSystemName` and execution attributes).
+- [x] Corrected Y-rooted cyclic graph expectation: X->Y closes immediately because Y is already active on the traversal path.
+- [x] Test changes committed in `335dc98d9389003f7474dfd3349c6dc992bd181c`, `c89ea32f911b8b0d1bea4cd68ec4fc011c95c959`, and `3b8ccb63c029b6a024ffbaa610083cd88aa24acd`.
+- [x] New CI #50589732929 detected for latest commit; pending at last check. Earlier run #50589654421 was cancelled by a subsequent push.
+- [ ] Inspect full test/race/fuzz/vet results for the latest commit.
