@@ -30,3 +30,9 @@ All planned truncation boundaries are rejected deterministically by `ParseSource
 - [x] Kept the change in the existing parser test file; no new test files and no production changes.
 - [x] Source commit: `62e9e3f7649d55d5df030d675fd405556e0156d7`.
 - [ ] Focused and full hosted CI validation pending.
+
+
+## CI follow-up — EOF formatting correction
+- [x] CI #3771 (run `50669611213`) rejected formatting before running the full tests. The new test append operation had left one extra blank line at EOF in `parser/parser_test.go`.
+- [x] Normalized the file to exactly one final newline in commit `fa0b91b099fa5d38d0f01a3e14bbd0950b37739b`.
+- [ ] Full hosted CI on the corrected source SHA is pending.
