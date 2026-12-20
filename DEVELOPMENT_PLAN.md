@@ -2024,3 +2024,12 @@
 - [x] Tests remain in parser/parser_test.go; no production code or new test files.
 - [ ] Full hosted CI on source SHA 381f2151b456cadc46ce007f6f2f099ce5fcb8f7.
 - Plan: docs/plans/2026-12-21-postscript-parsesource-standalone-binary-primitive-errors-increment-1521.md.
+
+
+## Increment 1521 — ParseSource standalone binary primitive failure matrix — COMPLETED
+- [x] Added 21 malformed standalone binary primitive cases across types 132–146.
+- [x] Verified 84 combinations across top-level, array, procedure, and dictionary-value contexts, including valid prefixes, CRLF source positions, and trailing bytes where framing permits.
+- [x] Asserted nil Program, exact *lexer.LexError, exact message, and exact token-introducer position.
+- [x] Tests consolidated in parser/parser_test.go; no production code or new test files.
+- [x] CI #3818 passed every gate on exact source SHA 0533c69383ff72ebd4f0a3dbca29e6904ba62789.
+- Plan: docs/plans/2026-12-21-postscript-parsesource-standalone-binary-primitive-errors-increment-1521.md.
