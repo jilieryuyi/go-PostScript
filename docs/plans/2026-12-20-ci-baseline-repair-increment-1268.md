@@ -184,3 +184,14 @@ Restore a trustworthy green test baseline before adding Increment 1267's new str
 - [ ] Lexer has one uncovered block: `lexer/binary.go` pending-CR continuation branch where a pending CR is followed by a non-LF byte.
 - [x] The pending-CR state is only established when the next source byte is already LF; under the Lexer’s immutable-input execution model, the non-LF branch is unreachable. Remove the redundant conditional branch while preserving CRLF split handling, rather than adding artificial test-only mutation.
 - [ ] CI #3408 Race/Fuzz/vet stages are still running; wait for final run result before next source push.
+
+
+## CI #3408 completed and grouped repair
+- [x] Run `50567842601` (#3408) completed with failure.
+- [x] Formatting passed; Parser coverage passed; Lexer coverage gate failed due one unreachable pending-CR/non-LF branch; all fuzz stages and vet passed.
+- [x] Standard tests and Race failed with 84 top-level failures; no explicit `WARNING: DATA RACE` marker.
+- [x] Confirmed the extended BOS CRLF split-boundary regression no longer appears in the Lexer failures.
+- [x] Simplified the pending-CR continuation branch: state is only established when the next source byte is LF, so consume it directly without an unreachable conditional.
+- [x] Applied one grouped Object test correction: ReadOnly→ExecuteOnly is a valid restriction; equal integer/real numeric fixtures are marked equal; CopyFrom cycle test now checks destination-only mutation without assuming it propagates to source; first three-node dictionary capacity raised to 2; absent numeric aliases use distinct values; ReadOnly executable snapshots are accepted.
+- [x] Source commit: `1507144762dfcd05977d368d125991c5021d00f1`.
+- [ ] CI #3409 run `50568382389` queued; validate 100% Lexer/Parser coverage and grouped Object fixes.
