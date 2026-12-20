@@ -203,3 +203,10 @@
 - 在既有 `lexer/lexer_test.go`、`parser/parser_test.go` 增加头部宽度和非法元数据回归测试，没有新增测试文件。
 - 当前源码 SHA `047b7c98a2c7c34c0874964eb58976bacaeebfa4` 对应 CI #3560（run `50600426410`）状态 pending，尚未确认测试结果。
 - Plan: `docs/plans/2026-12-20-parser-bos-header-width-metadata-increment-1390.md`。
+
+
+## 2026-12-20 — Increment 1390 follow-up: extended count upper bound
+- 继续审计 Parser 对显式 BOS 头部元数据的验证，发现其尚未限制 8 字节扩展头的 16 位顶层对象数量上限。
+- 在 `validateBinarySequenceMetadata` 中增加 `TopLevelCount <= 65535` 校验；普通头继续限制为 255。
+- 在既有 `parser/parser_test.go` 增加 65535 合法边界和 65536 非法边界用例，没有新增测试文件。
+- 当前源码 SHA `5fb428f0372db5bc216d62552df40459a3207a5a` 对应 CI #3561（run `50600691507`）queued，尚无测试执行结果。
