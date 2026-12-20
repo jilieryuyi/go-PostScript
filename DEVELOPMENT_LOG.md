@@ -344,3 +344,12 @@
 - 上述回归已集中在 `lexer/lexer_test.go`，没有发现独立缺口或有证据支持的生产缺陷；本轮不增加重复测试、不改源码。
 - CI 目标源码 SHA `fce6dc93ff06a8261cd721bf88f18bc9795ac796` 的 run 50602168481 仍 pending，job 156139405877 queued 且无执行步骤。未执行本地 Go 测试，不声称测试、gofmt、覆盖率、Race、Fuzz、Vet 通过。
 - Plan: `docs/plans/2026-12-20-postscript-numeric-lexical-audit-increment-1403.md`。
+
+
+## 2026-12-20 — Increment 1404: PostScript name hash semantics correction
+- 对照 Adobe《PostScript Language Reference》第三版 §3.2 名称语法，确认 `#` 不属于 PostScript 定界符或空白，也不是 PostScript ASCII 名称的 `#xx` 转义符；此前实现错误套用了 PDF Name 编码规则。
+- 修复 `lexer/lexer.go`：普通名称、Literal Name、Immediately Evaluated Name 均保留原始 `#` 字节；删除 PDF 风格 `decodeName` 与不再需要的 `hasDecimalRadixPrefix`。合法 Radix Number 仍由数字语法处理。
+- 修订 `lexer/lexer_test.go`：删除 PDF 语义断言，覆盖 #xx 外观字节、无效十六进制外观、名称定界符和二进制 token 边界；将旧 PDF escape fuzz oracle 改为普通名称字节原样保留的 fuzz 属性。
+- 测试仍集中于 `lexer/lexer_test.go`，未创建新测试文件。
+- CI workflow 使用 cancel-in-progress；此前中间提交的运行被后续 push 取消。run 50602897361 仅对应中间 SHA `7c4918972fb0cf3802c3bca877018e7a36ddf34a`，不覆盖最终 HEAD；当前不能宣称验证通过。未执行本地 Go 测试。
+- Plan: `docs/plans/2026-12-20-postscript-name-hash-semantics-fix-increment-1404.md`。
