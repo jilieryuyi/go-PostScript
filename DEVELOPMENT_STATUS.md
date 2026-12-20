@@ -7482,3 +7482,10 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - VM tests remain consolidated in vm/vm_test.go; Parser tests remain in parser/parser_test.go.
 - Pending: actual #3513 execution and full suite, coverage, race, fuzz, vet verification.
 - Plan archive: docs/plans/2026-12-20-ci-queue-vm-followup-increment-1350.md
+
+
+## Increment 1351 — Parser historical-regression contract audit
+- Source audit confirms current Parser tests encode updated expectations for historical lexical error, BOS cursor, preflight/runtime cursor, out-of-sequence reference, resolver side effects, rollback, and nested snapshot isolation.
+- These are source-level assertions only; current-revision execution remains pending because CI #3513 is queued.
+- No speculative Parser source changes made. Parser tests remain consolidated in parser/parser_test.go.
+- Plan archive: docs/plans/2026-12-20-parser-regression-contract-audit-increment-1351.md
