@@ -7419,3 +7419,20 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Corrected stale initial-baseline wording in `docs/SYNTAX_SUPPORT.md`; historical context retained.
 - [x] Kept 100.0% Go statement coverage distinct from PLRM grammar conformance.
 - [ ] Resume exhaustive mixed-context tests after #3529 leaves queued state.
+
+
+### 2026-12-20 — Increment 1409: Parser PostScript hash-name semantics
+- [x] Audited and corrected Parser expectations: # is ordinary name data, not PDF #xx decoding.
+- [x] Updated nested name/source-span fixtures and the raw-name fuzz property in parser/parser_test.go.
+- [x] Updated Lexer hash-name test formatting in lexer/lexer_test.go.
+- [x] Archived Increment 1409 plan and reconciled completion markers.
+- [ ] CI validation remains pending: runs #3584/#3585 were queued and cancelled/superseded before execution.
+
+
+### 2026-12-20 — Increment 1410: BOS top-level count fixture correction
+- [x] Archived docs/plans/2026-12-20-bos-top-level-count-fixture-audit-increment-1410.md.
+- [x] Confirmed Parser rejects a declared root count greater than the BOS object-record count.
+- [x] Corrected the existing Parser test fixture from TopLevelCount: 8 to TopLevelCount: 6, matching its six records and six expected AST children.
+- [x] Kept the change test-only in parser/parser_test.go; no new test file.
+- [ ] Inspect CI #3586 and run full tests, Race, Lexer/Parser coverage, Fuzz, and Vet after runner allocation.
+- Status: deterministic fixture inconsistency corrected; validation pending.
