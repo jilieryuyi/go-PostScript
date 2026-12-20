@@ -5698,8 +5698,8 @@ func FuzzDecodeBinaryObjectSequenceRejectsMalformedPayloadsSafely(f *testing.F) 
 	})
 }
 
-// FuzzDecodeNameEscapesMatchesReference checks arbitrary PostScript name bytes
-// against a small independent implementation of the #xx escape grammar.
+// FuzzPostScriptNamePreservesHashBytes checks that arbitrary regular name bytes,
+// including '#xx'-looking sequences, are preserved without PDF-style decoding.
 func FuzzPostScriptNamePreservesHashBytes(f *testing.F) {
 	for _, seed := range []string{"plain-name", "#20", "a#2Fb", "##23", "#00#7f#FF", "#", "#0", "#GG", "name#2", "a#2g"} {
 		f.Add(seed)
