@@ -44388,3 +44388,89 @@ func TestParseSourceNestedBOSDictionaryOperandsAcrossCRLFCommentsPreservesPairs(
 		})
 	}
 }
+
+func TestParseSourceNestedProcedureBOSOperandsAcrossCRLFCommentsPreservesSpans(t *testing.T) {
+	formats := []struct {
+		name string
+		kind byte
+		little bool
+	}{
+		{"ieee-big-endian", 128, false},
+		{"ieee-little-endian", 129, true},
+		{"native-big-header", 130, false},
+		{"native-little-header", 131, true},
+	}
+	for _, format := range formats {
+		t.Run(format.name, func(t *testing.T) {
+			bos := func(value uint32) []byte {
+				return bosParserSource(format.kind, 1, bosParserObject(1, 0, value, format.little))
+			}
+			source := []byte("{\r\n{\r\n")
+			firstStart := len(source)
+			source = append(source, bos(17)...)
+			firstEnd := len(source)
+			source = append(source, []byte(" % first\r\n ")...)
+			secondStart := len(source)
+			source = append(source, bos(29)...)
+			secondEnd := len(source)
+			source = append(source, []byte(" % second\r\n /innerAfter 41\r\n}\r\n/outerAfter 53\r\n}")...)
+
+			pos := func(offset int) lexer.Position {
+				p := lexer.Position{Offset: offset, Line: 1, Column: 1}
+				for i := 0; i < offset; i++ {
+					switch source[i] {
+					case '\r':
+						p.Line++
+						p.Column = 1
+						if i+1 < offset && source[i+1] == '\n' { i++ }
+					case '\n':
+						p.Line++
+						p.Column = 1
+					default:
+						p.Column++
+					}
+				}
+				return p
+			}
+			innerKeyStart := strings.Index(string(source), "/innerAfter")
+			innerValueStart := innerKeyStart + len("/innerAfter") + 1
+			outerKeyStart := strings.Index(string(source), "/outerAfter")
+			outerValueStart := outerKeyStart + len("/outerAfter") + 1
+
+			program, err := ParseSource(source)
+			if err != nil { t.Fatalf("ParseSource() error = %v", err) }
+			if program == nil || len(program.Nodes) != 1 || program.Nodes[0].Kind != ProcedureNode || len(program.Nodes[0].Children) != 3 {
+				t.Fatalf("program = %#v, want outer procedure with nested procedure and trailing pair", program)
+			}
+			outer := program.Nodes[0]
+			inner := outer.Children[0]
+			if inner.Kind != ProcedureNode || !inner.Executable || len(inner.Children) != 4 {
+				t.Fatalf("nested procedure = %#v, want executable procedure with two BOS operands and trailing pair", inner)
+			}
+			for i, want := range []int64{17, 29} {
+				n := inner.Children[i]
+				if n.Kind != ArrayNode || len(n.Children) != 1 || n.Children[0].Kind != AtomNode ||
+					n.Children[0].Token.Kind != lexer.Integer || n.Children[0].Token.Value != want {
+					t.Fatalf("BOS operand %d = %#v, want integer %d", i, n, want)
+				}
+			}
+			for i, span := range [][2]int{{firstStart, firstEnd}, {secondStart, secondEnd}} {
+				n := inner.Children[i]
+				if n.Token.Start != pos(span[0]) || n.Token.End != pos(span[1]) {
+					t.Errorf("BOS span %d = %+v..%+v, want %+v..%+v", i, n.Token.Start, n.Token.End, pos(span[0]), pos(span[1]))
+				}
+			}
+			assertAtom := func(n *Node, kind lexer.TokenKind, value any, start, end int) {
+				t.Helper()
+				if n.Kind != AtomNode || n.Token.Kind != kind || n.Token.Value != value ||
+					n.Token.Start != pos(start) || n.Token.End != pos(end) {
+					t.Errorf("atom = %#v, want kind=%v value=%v span=%+v..%+v", n, kind, value, pos(start), pos(end))
+				}
+			}
+			assertAtom(inner.Children[2], lexer.LiteralName, "innerAfter", innerKeyStart, innerKeyStart+len("/innerAfter"))
+			assertAtom(inner.Children[3], lexer.Integer, int64(41), innerValueStart, innerValueStart+2)
+			assertAtom(outer.Children[1], lexer.LiteralName, "outerAfter", outerKeyStart, outerKeyStart+len("/outerAfter"))
+			assertAtom(outer.Children[2], lexer.Integer, int64(53), outerValueStart, outerValueStart+2)
+		})
+	}
+}
