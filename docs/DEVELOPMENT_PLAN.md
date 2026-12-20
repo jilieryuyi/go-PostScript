@@ -7395,3 +7395,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Corrected `assertFromW` in the existing `parser/parser_test.go`: validate the intermediate Z array and then assert its W edge is the empty active-root closure.
 - [ ] Await CI for the corrected source; confirm baseline tests, Race, coverage, fuzz, and vet.
 - Status: test-only correction committed to main as `a58e0b3`; CI pending.
+
+
+### 2026-12-20 — Increment 1375: syntax matrix validation reconciliation
+- [x] Rechecked CI #3529: queued, no job steps; source fix `a58e0b3` awaits validation.
+- [x] Reconciled syntax matrix baseline notes with CI #3528 evidence.
+- [x] Recorded that Lexer and Parser Go statement coverage gates passed at 100.0%, while full tests/Race failed only on the corrected W-rooted test expectation.
+- [x] Distinguished Go statement coverage from full PLRM language conformance; historical baseline notes remain preserved.
+- [ ] Inspect #3529 completion and resolve any reproducible remaining failures.
+- [ ] Finish PLRM lexical/binary production audit and real mixed-encoding samples.
