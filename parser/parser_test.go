@@ -19037,8 +19037,12 @@ func FuzzBinaryObjectNodeSharedNodeDualCycleRetryParity(f *testing.F) {
 				t.Fatalf("%s Y = %#v, want active X closure", label, y)
 			}
 			assertEmptyClosure(y.Children[0], label+" X.Y→active X")
-			// W is the active root, so X.Z closes directly at W.
-			assertEmptyClosure(x.Children[1], label+" X.Z→active W")
+			// X.Z is a distinct Z array that points back to the active W root.
+			z := x.Children[1]
+			if z.Kind != ArrayNode || len(z.Children) != 1 {
+				t.Fatalf("%s Z = %#v, want W cycle edge", label, z)
+			}
+			assertEmptyClosure(z.Children[0], label+" X.Z→active W")
 			assertScalar(x.Children[2], label+" scalar")
 		}
 		checkA := func(node Node, label string) {
