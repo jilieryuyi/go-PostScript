@@ -7171,3 +7171,12 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Current test-bearing commit validation remains pending: Go CI #3479 is queued with no steps/logs.
 - [ ] Current-main full tests, race, fuzz, vet, and 100.0% Parser/Lexer statement coverage are not yet verified.
 - No passing test result or coverage percentage is claimed.
+
+
+## Increment 1321 — Parser test build repair
+- [x] Fixed three non-comparable Node zero-value checks with reflect.DeepEqual.
+- [x] Removed invalid lexer.Token.Executable test field references.
+- [x] Cleaned redundant blank lines in parser/parser_test.go; no new test file.
+- [ ] CI verification pending for formatting, Parser compilation, full tests, race, fuzz, vet, and Parser/Lexer coverage.
+- Historical CI #3472: Lexer 100.0%; Parser test compilation failed, so no usable Parser coverage profile exists.
+- No current-main test pass or Parser coverage percentage is claimed.
