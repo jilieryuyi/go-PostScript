@@ -10,9 +10,9 @@ Extend the public-source integration matrix to cover shared Type 9 array referen
 - [x] 1436.1 Verify CI #3621 passed gofmt, full tests, 100% Lexer/Parser statement coverage, Race, all Fuzz targets and Vet for Increment 1435.
 - [x] 1436.2 Inspect existing shared-reference tests and confirm the public-source four-byte-order gap.
 - [x] 1436.3 Archive this plan before implementation; add coverage to existing `parser/parser_test.go` only.
-- [ ] 1436.4 Build a public source case per BOS token type 128–131 with two top-level Type 9 arrays referencing the same third record, surrounded by ASCII names.
-- [ ] 1436.5 Assert both sibling arrays are materialized independently and each contains integer 42.
-- [ ] 1436.6 Assert top-level ASCII/BOS/ASCII ordering and expected BOS wrapper child count.
+- [x] 1436.4 Added public-source cases for BOS token types 128–131 with two top-level Type 9 arrays referencing the same third record, surrounded by ASCII names.
+- [x] 1436.5 Asserted both sibling arrays are materialized independently with distinct child storage and each contains integer 42.
+- [x] 1436.6 Asserted top-level ASCII/BOS/ASCII ordering and two-child BOS wrapper structure.
 - [ ] 1436.7 Run gofmt, full tests, retain 100% Lexer/Parser statement coverage.
 - [ ] 1436.8 Verify hosted CI including Race, all Fuzz targets and Vet; repair evidence-backed failures.
 - [ ] 1436.9 Update syntax matrix and development records with exact evidence; close only after hosted CI succeeds.
