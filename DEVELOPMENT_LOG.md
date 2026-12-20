@@ -2489,3 +2489,10 @@
 - Committed as `00c062cdbc36bdb03dcb38f9fd7055f4d3b94908`.
 - Checked push-triggered CI for the new source SHA: no workflow run was returned. The earlier run #50587502137 remains queued, with its test job also queued and no logs.
 - Test execution remains pending; no successful validation is claimed.
+
+
+## Increment 1357 — VM Peek regression CI tracking
+- Previous Go CI run #50587502137 is now cancelled; its test job was cancelled.
+- New Go CI run #50587802311 is associated with source commit `00c062cdbc36bdb03dcb38f9fd7055f4d3b94908`; its test job #156094845817 is queued.
+- No execution steps/logs are available yet. No test pass/failure is claimed.
+- Plan archive: `docs/plans/2026-12-20-vm-peek-ci-increment-1357.md`.
