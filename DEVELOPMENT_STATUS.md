@@ -2564,3 +2564,11 @@
 - [x] Added public ParseSource corpus regression in parser/parser_test.go; tests remain consolidated.
 - [ ] CI #3825 pending on final source SHA ad214dc1380677ecbf1715a0ae7b178eadab6ad0. CI #3824 exposed only gofmt spacing, fixed in final commit.
 - Plan: docs/plans/2026-12-21-public-domain-postscript-corpus-integration-increment-1527.md.
+
+
+## Increment 1527 — COMPLETED
+- [x] Added public-domain Dore Tree PostScript source fixture and provenance README.
+- [x] Added ParseSource real-corpus regression in parser/parser_test.go; no new test file.
+- [x] CI #3825 / run 50681869574 SUCCESS on exact source SHA ad214dc1380677ecbf1715a0ae7b178eadab6ad0; all 17 steps passed.
+- [x] 100% Lexer/Parser statement coverage, Race, all three Fuzz targets, Vet, and diagnostics upload passed.
+- Plan: docs/plans/2026-12-21-public-domain-postscript-corpus-integration-increment-1527.md.
