@@ -1626,3 +1626,11 @@
 - [ ] Keep tests in `parser/parser_test.go`; no new test file and no production changes unless a reproducible defect is found.
 - [ ] Complete all hosted CI gates on the final source SHA.
 - Plan: `docs/plans/2026-12-21-postscript-bos-extended-header-parse-source-context-increment-1507.md`.
+
+
+### Increment 1507 implementation and CI follow-up
+- [x] Added `TestParseSourceBOSExtendedHeaderCountAcrossContexts`: normal count 1, extended small count 1, and extended count 256 across token types 128–131 and all four source contexts.
+- [x] Added `TestParseSourceBOSExtendedHeaderRejectsTruncationAndInvalidLengths`: every strict prefix of the extended header plus undersized and overlong declared sequence lengths across all four encodings and contexts.
+- [x] Kept all tests in `parser/parser_test.go`; no new test files and no production changes.
+- [x] CI #3779/#3781 identified gofmt issues and the first race run exposed physical-line accounting assertions for binary payload bytes; corrected the fixture data to contain no CR/LF bytes and normalized struct-field alignment.
+- [ ] CI #3783 (run `50671550706`) is validating final source SHA `aab3272aad584eeb768d650939275840dfa0d1c7`; gofmt and `go test ./...` have passed, as have both 100% coverage gates. Race, three Fuzz targets, and Vet remain in progress.
