@@ -1391,7 +1391,7 @@
 
 ## Increment 1483 — Lexer.All() decimal exponent overflow atomicity
 - [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-lexer-all-exponent-overflow-atomicity-increment-1483.md`.
-- [ ] Test valid numeric overflow through All() at offset zero and after valid prefix tokens.
-- [ ] Assert nil partial tokens, exact LexError origin, Next()/All() parity, and deterministic cursor state.
+- [x] Test valid numeric overflow through All() at offset zero and after valid prefix tokens.
+- [x] Assert nil partial tokens, exact LexError origin, Next()/All() parity, and deterministic cursor state.
 - [ ] Keep tests in lexer/lexer_test.go; no new test file.
 - [ ] Full hosted CI validation pending.
