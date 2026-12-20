@@ -1737,3 +1737,12 @@
 - CI #3760（run `50666787210`）在 gofmt 门禁发现新测试函数前多一个空行，完整测试步骤因此跳过；覆盖率采集与门禁步骤本身通过，但不能替代测试验收。
 - 已删除多余空行，纯格式修复提交：`94dc97a6d923baaba8c42874d8e44ffe63f3cb49`，未改变测试逻辑。
 - 等待修复提交触发的替代 CI；Increment 1499 暂不标记完成。
+
+
+## 2026-12-21 — Increment 1499 completed and CI accepted
+- Added `TestParseSourceBOSSignedIntegerAtomsAcrossCompositeContexts` to the existing `parser/parser_test.go`. It exercises Type 1 signed 32-bit minimum, -1, 0, and maximum values through public ParseSource in both big- and little-endian BOS encodings.
+- Covered top-level BOS, ASCII array, procedure, and dictionary-value contexts; asserted Integer atom kind, int64 sign extension, non-executable attribute, BOS child order, and exact source byte spans.
+- CI #3760 (run `50666787210`) caught one extra blank line before the test; the gofmt gate failed and the normal test step was skipped. Removed the blank line in formatting-only source commit `94dc97a6d923baaba8c42874d8e44ffe63f3cb49`.
+- CI #3761 (run `50666861311`) passed with conclusion `success` on that exact source SHA. All steps passed: gofmt, full tests, Lexer/Parser 100% statement-coverage gates, coverage report upload, Race, Lexer grammar Fuzz, Parser source grammar Fuzz, arbitrary-token-stream Fuzz, Vet, diagnostics upload, and cleanup.
+- Increment 1499 is complete. No production changes or new test files; Parser tests remain consolidated in `parser/parser_test.go`.
+- Detailed plan: `docs/plans/2026-12-21-postscript-bos-signed-integer-parse-source-increment-1499.md`.
