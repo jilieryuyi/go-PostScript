@@ -111,3 +111,20 @@ Restore a trustworthy green test baseline before adding Increment 1267's new str
 - `TestDictionaryCopyFromMutuallyReferencingSourceAndDestination`: destination capacity must be 3 because after the copy it contains two entries and the test inserts a third `state` key.
 - `TestParseBOSIEEE754FiniteRealSourceToAST`: signbit expectation must compare against `pattern.bits >> 31`, not only negative zero; exact bitwise equality already requires negative finite values to preserve their sign.
 - These are precise test-fixture/assertion repairs; no production semantics should be changed to accommodate them.
+
+
+## CI #3401 completed diagnosis
+- [x] Run `50566448031` (#3401) completed with conclusion `failure`.
+- [x] Formatting, 100% Lexer/Parser statement coverage, all three fuzz steps, and `go vet` passed.
+- [ ] `go test ./...` and Race failed with 104 top-level failing tests; race log contains no explicit `WARNING: DATA RACE` marker.
+- [x] Diagnostic artifact `17341029711` and coverage artifact `17341730866` downloaded and inspected.
+
+## Additional confirmed test-fixture and semantic-contract repairs
+- [x] ReadOnly retains execute permission (PostScript readonly removes write access; it does not remove execute access). Corrected permission matrices, snapshot lifecycle, nested empty views, and CopyFrom access expectations.
+- [x] Corrected pre-existing view tests: views must be created while their source is readable, then independently restricted to ExecuteOnly.
+- [x] Corrected shared-storage expectations: a view over root slice [1,4) observes root writes at index 1 as its first byte; a [2,4) view over `uvwxyz` remains `Xx` after root index 2 becomes X.
+- [x] Corrected a nested header growth test: append two values to an outer slice with capacity two to force reallocation.
+- [x] Corrected a shared mutation assertion to expect the Dictionary object actually inserted into the parent array.
+- [x] Corrected view snapshot expectation after direct snapshot mutation (`Xc`), dictionary key expectation (`shared`), fixed dictionary fixture capacities, and IEEE-754 sign-bit assertion.
+- [x] Corrected VM execution stack batch overflow setup to exceed available capacity and marked the nested array executable in the nested-expansion overflow case.
+- [ ] Verify these test-only repairs in CI #3405; no passing result claimed yet.
