@@ -6444,3 +6444,12 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] No additional source/test changes justified. No new test files.
 - [ ] Execution validation remains pending. CI #3396 run `50565121521`, job `156024275217`, is queued with no steps/logs. No tests, coverage, race, fuzz, or vet pass claimed.
 - [ ] Next: audit BOS name-object semantics and parser materialization boundary against PLRM §3.12.3 and §3.12.2, focusing on immediate evaluation and resolver miss/error propagation.
+
+
+## Increment 1266 — immediately evaluated name semantic gap
+- [x] Confirmed PLRM requires lookup/substitution at scanner encounter time, even inside deferred procedures, with no execution of the substituted object.
+- [x] Confirmed current pipeline retains `ImmediateNameKind` through parsing/object conversion and VM pushes it as an operand instead of substituting a dictionary value.
+- [x] Confirmed BOS type 6 has the same dictionary-lookup requirement after system-name-index decoding.
+- [ ] Design and implement an object-valued, cycle-free scan-time lookup interface integrated with source-order execution.
+- [ ] Add grouped regression coverage for procedure early binding, redefinition after scanning, procedure-value non-execution, undefined lookup, and BOS type-6 parity.
+- [ ] CI #3396 remains pending/queued; no test/coverage/race/fuzz/vet pass claimed.
