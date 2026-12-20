@@ -24958,7 +24958,6 @@ func TestExecuteAllowsValidTemporaryDictionaryScopesInExtensionCallbacks(t *test
 	}
 }
 
-
 func TestVMOperatorsNormalizeRuntimeStringDictionaryKeys(t *testing.T) {
 	context, err := NewExecutionContext(16, 4, 64)
 	if err != nil {

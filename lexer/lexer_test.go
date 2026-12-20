@@ -13027,3 +13027,14 @@ func TestBinaryPayloadRangeFitsUsesWidePayloadLength(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLexBOSHeaderCRLFAcrossStagedReads(t *testing.T) {
+	// The CR terminates the three-byte normal-header prefix; the LF is the
+	// first byte of the staged extended-size read and must count as one CRLF.
+	source := []byte{128, 0, 0, '\r', '\n', 0, 0, 0}
+	_, err := New(source).Next()
+	if err == nil || !strings.Contains(err.Error(), "extended sequence length exceeds input size") {
+		t.Fatalf("Next() error = %v, want extended-size bounds error after staged CRLF", err)
+	}
+}

@@ -558,10 +558,10 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 				if int16(obj.Length) < 0 {
 					return nil, fmt.Errorf("object %d has reserved negative name length %d", i, int16(obj.Length))
 				}
-				if uint64(rawValue) <= uint64(len(payload)) && rawValue%8 != 0 {
-					return nil, fmt.Errorf("object-record region boundary is not 8-byte aligned")
-				}
 				if !binaryPayloadRangeFits(rawValue, obj.Length, uint64(len(payload))) {
+					if uint64(rawValue) <= uint64(len(payload)) && rawValue%8 != 0 {
+						return nil, fmt.Errorf("object-record region boundary is not 8-byte aligned")
+					}
 					return nil, fmt.Errorf("object %d name offset is outside sequence bounds", i)
 				}
 				if int(rawValue) < minStringOffset {
@@ -576,10 +576,10 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 			obj.Value = rawValue == 1
 		case 5: // string
 			if obj.Length != 0 {
-				if uint64(rawValue) <= uint64(len(payload)) && rawValue%8 != 0 {
-					return nil, fmt.Errorf("object-record region boundary is not 8-byte aligned")
-				}
 				if !binaryPayloadRangeFits(rawValue, obj.Length, uint64(len(payload))) {
+					if uint64(rawValue) <= uint64(len(payload)) && rawValue%8 != 0 {
+						return nil, fmt.Errorf("object-record region boundary is not 8-byte aligned")
+					}
 					return nil, fmt.Errorf("object %d string offset is outside sequence bounds", i)
 				}
 				if int(rawValue) < minStringOffset {
@@ -614,9 +614,6 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 		objects = append(objects, obj)
 	}
 
-	if minStringOffset%8 != 0 {
-		return nil, fmt.Errorf("object-record region boundary is not 8-byte aligned")
-	}
 	recordCount := minStringOffset / 8
 	if recordCount != len(objects) {
 		return nil, fmt.Errorf("object-record region overlaps string or name data")
@@ -634,10 +631,7 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 			if crossesCharacterData {
 				return nil, fmt.Errorf("object-record region overlaps string or name data: array reference %d extends beyond the object-record region", i)
 			}
-			if end > uint64(len(payload)/8) {
-				return nil, fmt.Errorf("object %d array range is outside sequence bounds", i)
-			}
-			return nil, fmt.Errorf("array reference %d extends beyond the object-record region", i)
+			return nil, fmt.Errorf("object %d array range is outside sequence bounds", i)
 		}
 	}
 	return &BinaryObjectSequenceData{TokenType: typ, Tag: tag, TopLevelCount: topCount, Executable: true, TotalSize: totalSize, Objects: objects}, nil
