@@ -394,3 +394,7 @@
 - 下一增量只增强现有 `TestLexerEveryBinaryIntroducerTerminatesWordAndName`，检查完整源文本及 byte-based Start/End 坐标，不另建测试文件。
 - 修改前先复查 CI run 50603482976（当前 pending/queued）。
 - Plan: `docs/plans/2026-12-20-postscript-binary-introducer-name-span-matrix-increment-1408.md`。
+
+- Increment 1408：增强既有 `TestLexerEveryBinaryIntroducerTerminatesWordAndName`，穷举 0x80–0x9f 与 executable/literal/immediately-evaluated 三类名称，补充 Token.Text、Start/End 位置、byte offset 与 cursor boundary 断言。未新增测试文件/函数。
+- 旧 CI run 50603482976 一直 queued 且无执行步骤，源码提交后被取消；替代 run 50603764319 对应 SHA `a887d90f69ac46ea8c24c2deb690fd1659913267`，目前 queued，未宣称测试通过。
+- Plan: `docs/plans/2026-12-20-postscript-binary-introducer-name-span-matrix-increment-1408.md`。
