@@ -2233,3 +2233,11 @@
 - [ ] Find a working, byte-preserved mixed ASCII/binary-token file with verified provenance and redistribution terms.
 - [ ] Add the fixture and regression in the existing parser/parser_test.go only after source acceptance.
 - Plan: docs/plans/2026-12-21-native-mixed-encoding-postscript-corpus-increment-1529.md.
+
+
+### Increment 1529 — native mixed-token corpus integrated
+- [x] Accepted Thomas W.'s 52-byte Code Golf sample after checking the full hexdump, binary token indices, source answer, downloadable-file listing, and contribution license.
+- [x] Added byte-exact hexdump reconstruction at `testdata/postscript/lcd_binary.ps` and documented attribution, license, and the limitation that the original MediaFire binary could not be independently fetched.
+- [x] Added real-source Parser regression to existing `parser/parser_test.go`; same-module tests remain consolidated.
+- [ ] Hosted CI on the exact final SHA and any required fixes.
+- Plan: `docs/plans/2026-12-21-native-mixed-encoding-postscript-corpus-increment-1529.md`.

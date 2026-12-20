@@ -2313,3 +2313,11 @@
 ## 2026-12-21 — CI trigger-path audit
 - Inspected `.github/workflows/ci.yml`: automatic push/PR CI is filtered to Go source, module files, and workflow changes. Documentation-only commits are intentionally outside the trigger set, explaining why current docs updates did not create a new run.
 - Latest observed success remains run #3827 on `28adea6ad4e7bcd40d19deef042e2987d2318387`; it must not be represented as validation of the current Markdown-only HEAD `fbd185966c8419b6390cc413a23ec3c72a636bbd`.
+
+
+## 2026-12-21 — Increment 1529: native mixed-token sample integrated
+- Found Thomas W.'s PostScript 7-segment sample on Code Golf Stack Exchange. Its answer publishes a complete 52-byte hexdump and links a 52-byte `lcd_binary.ps` file. The file download could not be independently retrieved; the committed fixture is reconstructed exactly from the published hexdump, and this limitation is recorded in corpus provenance.
+- Confirmed eight `0x92` executable system-name tokens map through the project's PLRM table to `forall, not, and, setgray, moveto, lineto, stroke, forall`.
+- Added the 52-byte binary fixture and a source/license attribution note. The answer is credited to Thomas W.; Stack Exchange's licensing guidance identifies 2012 contributions as CC BY-SA 3.0. The fixture's license is scoped to this third-party asset only.
+- Added a Parser integration test to the existing `parser/parser_test.go`; no new test file created. The test checks the full AST shape, decoded names, executable flags, and exact two-byte source spans.
+- Hosted CI on the new source SHA is pending; do not mark the increment complete until all required gates pass.

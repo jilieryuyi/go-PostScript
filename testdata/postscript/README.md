@@ -9,3 +9,13 @@
 - The fixture is preserved as supplied; it is used only as a parser regression corpus, not as a rendering golden file.
 
 Do not infer the same rights for other Ghostscript examples. The broader Ghostscript distribution is separately licensed; each added fixture requires its own provenance and rights review.
+
+
+## lcd_binary.ps
+
+- Original source: Thomas W., “Emulate a 7-segment display”, PostScript answer on Code Golf Stack Exchange: https://codegolf.stackexchange.com/questions/9266/emulate-a-7-segment-display/9278
+- Original downloadable asset: https://www.mediafire.com/file/vs6te3yueiig2r1/lcd_binary.ps (the listing reports 52 bytes; uploaded 2012-12-27).
+- Byte provenance: the fixture is reconstructed byte-for-byte from the complete 52-byte `hexdump -C lcd_binary.ps` published in the answer. The external download could not be independently retrieved in this environment; matching file size is corroborating metadata, not a binary comparison.
+- Content: mixed ASCII PostScript and eight executable system-name binary tokens beginning with `0x92`; the PLRM indices resolve to `forall`, `not`, `and`, `setgray`, `moveto`, `lineto`, `stroke`, and `forall`.
+- Attribution/license: the Stack Exchange answer is user-contributed content. The Stack Exchange licensing help identifies contributions from 2011-04-08 through 2018-05-02 as CC BY-SA 3.0: https://stackapps.com/help/licensing. This fixture is included with that attribution and license notice; this does not assert that the rest of this repository is under CC BY-SA.
+- No modifications were made to the byte sequence represented by the published hexdump.

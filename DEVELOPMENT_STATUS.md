@@ -2629,3 +2629,11 @@
 - Current docs-only HEAD: `fbd185966c8419b6390cc413a23ec3c72a636bbd`.
 - Canonical CI push workflow filters on Go source/module/workflow paths; Markdown-only plan/status/log updates do not trigger it.
 - Latest visible successful run #3827 validates `28adea6ad4e7bcd40d19deef042e2987d2318387`, not current HEAD. No current-HEAD CI result is claimed.
+
+
+### Increment 1529 — IN PROGRESS / CI PENDING
+- [x] Identified and accepted a native mixed ASCII/binary-token sample with a complete 52-byte hexdump and attribution/license evidence.
+- [x] Added `testdata/postscript/lcd_binary.ps` (reconstructed from published hexdump) and provenance details.
+- [x] Added parser regression in existing `parser/parser_test.go`, including decoded system-name values and exact two-byte source spans.
+- [ ] Await hosted CI on current source SHA; fix failures before marking complete.
+- Note: original MediaFire binary retrieval failed in this environment; source hexdump is complete and listing reports matching 52-byte size.

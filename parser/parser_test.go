@@ -50089,3 +50089,100 @@ func TestParseSourcePublicDomainDoreTreeMixedBinaryTokens(t *testing.T) {
 		}
 	}
 }
+
+
+// TestParseSourceNativeMixedBinaryTokenCorpus parses a byte-exact PostScript
+// sample published with a complete hexdump by Thomas W. on Code Golf Stack
+// Exchange. The sample interleaves ASCII source with executable system-name
+// binary tokens (0x92 + PLRM system-name index).
+func TestParseSourceNativeMixedBinaryTokenCorpus(t *testing.T) {
+	source, err := os.ReadFile("../testdata/postscript/lcd_binary.ps")
+	if err != nil {
+		t.Fatalf("read native mixed-encoding PostScript corpus: %v", err)
+	}
+	if len(source) != 52 {
+		t.Fatalf("native mixed-encoding fixture size = %d, want 52 bytes", len(source))
+	}
+
+	program, err := ParseSourceWithSystemNameResolver(source, lexer.PLRMSystemNameTable{})
+	if err != nil {
+		t.Fatalf("ParseSourceWithSystemNameResolver(lcd_binary.ps) error = %v", err)
+	}
+	if program == nil || len(program.Nodes) != 6 {
+		got := 0
+		if program != nil {
+			got = len(program.Nodes)
+		}
+		t.Fatalf("program roots = %d, want 6", got)
+	}
+	if program.Nodes[0].Kind != AtomNode || program.Nodes[0].Token.Kind != lexer.String ||
+		program.Nodes[0].Token.Value != "4404080404000040404444484808" {
+		t.Fatalf("coordinate string = %#v, want original ASCII string", program.Nodes[0])
+	}
+	if program.Nodes[1].Kind != ProcedureNode || len(program.Nodes[1].Children) != 0 {
+		t.Fatalf("empty procedure = %#v, want {}", program.Nodes[1])
+	}
+	if program.Nodes[2].Token.Kind != lexer.Name || program.Nodes[2].Token.Value != "forall" ||
+		!program.Nodes[2].Executable {
+		t.Fatalf("first binary operator = %#v, want executable forall", program.Nodes[2])
+	}
+	if program.Nodes[3].Token.Kind != lexer.Name || program.Nodes[3].Token.Value != "n" ||
+		!program.Nodes[3].Executable {
+		t.Fatalf("input name = %#v, want executable n", program.Nodes[3])
+	}
+	body := program.Nodes[4]
+	if body.Kind != ProcedureNode || !body.Executable || len(body.Children) != 7 {
+		t.Fatalf("drawing procedure = %#v, want seven executable operands", body)
+	}
+	wantBody := []struct {
+		kind  lexer.Kind
+		value any
+	}{
+		{lexer.Name, "not"},
+		{lexer.Integer, int64(1)},
+		{lexer.Name, "and"},
+		{lexer.Name, "setgray"},
+		{lexer.Name, "moveto"},
+		{lexer.Name, "lineto"},
+		{lexer.Name, "stroke"},
+	}
+	for i, want := range wantBody {
+		got := body.Children[i]
+		if got.Kind != AtomNode || got.Token.Kind != want.kind ||
+			!reflect.DeepEqual(got.Token.Value, want.value) {
+			t.Errorf("drawing procedure operand %d = %#v, want %s(%v)", i, got, want.kind, want.value)
+		}
+		if want.kind == lexer.Name && !got.Executable {
+			t.Errorf("drawing procedure operand %d (%v) is not executable", i, want.value)
+		}
+	}
+	if program.Nodes[5].Token.Kind != lexer.Name || program.Nodes[5].Token.Value != "forall" ||
+		!program.Nodes[5].Executable {
+		t.Fatalf("final binary operator = %#v, want executable forall", program.Nodes[5])
+	}
+
+	wantBinaryNames := []string{"forall", "not", "and", "setgray", "moveto", "lineto", "stroke", "forall"}
+	var gotBinaryNames []string
+	var inspect func([]Node)
+	inspect = func(nodes []Node) {
+		for i := range nodes {
+			node := nodes[i]
+			offset := node.Token.Start.Offset
+			if offset >= 0 && offset < len(source) && source[offset] == 0x92 {
+				if node.Token.End.Offset != offset+2 ||
+					!bytes.Equal(source[offset:node.Token.End.Offset], []byte{0x92, source[offset+1]}) {
+					t.Errorf("binary name %q has invalid two-byte source span [%d,%d)", node.Token.Value, offset, node.Token.End.Offset)
+				}
+				if node.Token.Kind != lexer.Name || !node.Executable {
+					t.Errorf("binary token at offset %d = %#v, want executable resolved Name", offset, node)
+				}
+				gotBinaryNames = append(gotBinaryNames, fmt.Sprint(node.Token.Value))
+			}
+			inspect(node.Children)
+		}
+	}
+	inspect(program.Nodes)
+	if !reflect.DeepEqual(gotBinaryNames, wantBinaryNames) {
+		t.Fatalf("binary system names = %v, want %v", gotBinaryNames, wantBinaryNames)
+	}
+}
