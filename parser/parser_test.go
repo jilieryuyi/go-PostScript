@@ -31530,6 +31530,30 @@ func TestParseSharedCyclicBOSRootsPreserveResolverTraversalOrder(t *testing.T) {
 	if &program.Nodes[0].Children[0] == &program.Nodes[1].Children[0] {
 		t.Fatal("different token roots unexpectedly share AST branch storage")
 	}
+	// Check all Node slots across the complete trees, not just corresponding
+	// depths. A shifted slice could alias a node at a different tree level.
+	collectNodes := func(root *Node) []*Node {
+		var nodes []*Node
+		var walk func(*Node)
+		walk = func(node *Node) {
+			nodes = append(nodes, node)
+			for i := range node.Children {
+				walk(&node.Children[i])
+			}
+		}
+		walk(root)
+		return nodes
+	}
+	leftNodes := collectNodes(&program.Nodes[0])
+	rightNodes := collectNodes(&program.Nodes[1])
+	for leftIndex, leftNode := range leftNodes {
+		for rightIndex, rightNode := range rightNodes {
+			if leftNode == rightNode {
+				t.Fatalf("AST roots share Node storage across tree levels: left node %d aliases right node %d",
+					leftIndex, rightIndex)
+			}
+		}
+	}
 	// Compare every corresponding AST slice recursively. The two roots share
 	// one cyclic source graph, but no expanded composite may share child storage.
 	var verifyIndependent func(left, right *Node, path string)
