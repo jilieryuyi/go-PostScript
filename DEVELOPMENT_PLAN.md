@@ -1989,3 +1989,11 @@
 - [x] Tests remain in parser/parser_test.go; no production code change and no new test file.
 - [ ] Full hosted CI on source SHA 3d572e009aade33716bee9ec87ab0cf061a810ed.
 - Plan: docs/plans/2026-12-21-postscript-parsesource-reserved-token-contexts-increment-1519.md.
+
+
+## Increment 1519 — ParseSource reserved binary-token errors across parser contexts — COMPLETED
+- [x] Extended all 12 token classes (147/148 and 150–159) across top-level, array, procedure, and dictionary-value contexts (48 combinations).
+- [x] Verified nil Program, *lexer.LexError, exact diagnostics, and exact byte/line/column token-start positions.
+- [x] Kept tests in parser/parser_test.go; no production code or new test files.
+- [x] CI #3811 passed every gate on exact source SHA 3d572e009aade33716bee9ec87ab0cf061a810ed.
+- Plan: docs/plans/2026-12-21-postscript-parsesource-reserved-token-contexts-increment-1519.md.
