@@ -2382,3 +2382,9 @@
 - [x] Race, all three Fuzz targets, Vet, and diagnostics passed.
 - [x] Corrected struct alignment in source commit 0533c69383ff72ebd4f0a3dbca29e6904ba62789.
 - [ ] Replacement CI pending.
+
+
+### Increment 1521 — CI #3818 progress
+- [x] gofmt passed on source SHA 0533c69383ff72ebd4f0a3dbca29e6904ba62789.
+- [x] Full `go test ./...` passed, including all 84 malformed primitive ParseSource combinations.
+- [ ] Coverage enforcement, Race, three Fuzz targets, Vet, and diagnostics pending.
