@@ -36997,6 +36997,16 @@ func TestParserConcurrentBOSMidResolutionPanicIsCached(t *testing.T) {
 
 // TestResolveSystemNameContainmentContract verifies the resolver boundary's
 // direct return contract for hits, misses, callback panics, and nil resolvers.
+// typedNilPointerSystemNameResolver intentionally dereferences its receiver to
+// exercise panic containment for a non-function typed-nil Resolver implementation.
+type typedNilPointerSystemNameResolver struct {
+	name string
+}
+
+func (r *typedNilPointerSystemNameResolver) ResolveSystemName(uint32) (string, bool) {
+	return r.name, true
+}
+
 func TestResolveSystemNameContainmentContract(t *testing.T) {
 	panicValue := &struct{ message string }{message: "resolver boundary panic"}
 	tests := []struct {
@@ -37036,6 +37046,11 @@ func TestResolveSystemNameContainmentContract(t *testing.T) {
 		{
 			name:    "nil resolver panic is contained",
 			wantErr: true,
+		},
+		{
+			name:     "typed-nil pointer resolver panic is contained",
+			resolver: (*typedNilPointerSystemNameResolver)(nil),
+			wantErr:  true,
 		},
 	}
 	for _, tt := range tests {
