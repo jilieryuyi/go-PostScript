@@ -7563,3 +7563,10 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Commit: `cd7cb716b7b1adf6c74d8853e48d1ad595690c8c`.
 - [ ] Test execution pending; no pass is claimed.
 - [ ] Existing CI #50587802311 remains queued; no new run returned for the latest commit.
+
+
+## Increment 1359 — DictionaryStack Pop reference-release regression
+- [x] Plan archived at `docs/plans/2026-12-20-dictionary-stack-pop-increment-1359.md`.
+- [x] CI #50588024305 test job #156095524800 is queued; steps unavailable and logs return BlobNotFound.
+- [ ] Add Pop backing-slot release assertion in existing `vm/vm_test.go`.
+- [ ] Tests/CI validation pending; no pass/failure claim.
