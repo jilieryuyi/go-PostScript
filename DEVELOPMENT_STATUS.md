@@ -651,3 +651,11 @@
 - [x] CI #3633 passed gofmt, full tests, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
 - Final source commit: `501c73ecd9ee7c6290068b45b70b329941ce53e4`.
 - Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
+
+
+
+## Increment 1442 — IN PROGRESS
+- [x] Added a single nested array containing four interleaved BOS IEEE-754 envelopes using variants 128–131.
+- [x] Asserted wrapper order, exact envelope source spans, float bits/sign, and following ASCII integer value/span.
+- [ ] Hosted CI validation pending for source commit `222052668fcc800c28b9ccfcbf30aea32518655b`.
+- Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
