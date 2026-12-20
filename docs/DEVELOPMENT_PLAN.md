@@ -7214,3 +7214,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Correct final extended BOS helper byte offset.
 - [x] Confirm no remaining [1:3] slices in Lexer test file.
 - [ ] Verify CI #3324.
+
+
+### 2026-12-20 — Increment 1238: CI-driven Lexer BOS fixture and test-format remediation
+- [x] Archive `docs/plans/2026-12-20-ci-lexer-bos-fixture-and-format-remediation-increment-1238.md`.
+- [x] Correct malformed short normal-header recovery expectation and BOS validation-precedence assertions.
+- [x] Correct overlapping/contained BOS character-data offsets so all four object records fit before string data.
+- [x] Apply gofmt alignment fixes in the existing Parser and VM test files.
+- [x] Preserve one consolidated test file per Lexer/Parser/VM module; no new test files.
+- [ ] Inspect fresh CI #3350 and remediate remaining Lexer/Parser/VM failures.
+- [ ] Obtain real Parser coverage and pass the 100.0% Lexer/Parser coverage gates.
+- [ ] Resolve VM nested Loop/Repeat/Stopped failures; re-run full tests, race, fuzz, and vet.
+- Status: source/test changes and plan archive committed; CI validation pending.
