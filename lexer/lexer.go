@@ -567,13 +567,6 @@ func parseNumber(s string) (any, bool) {
 	return real, true
 }
 
-// hasDecimalRadixPrefix reports whether s begins with a decimal radix
-// prefix, even when the base or following digits make it a non-number.
-func hasDecimalRadixPrefix(s string) bool {
-	index := strings.IndexByte(s, '#')
-	return index > 0 && decimalDigits(s[:index])
-}
-
 // numericSyntax reports whether a token has PostScript numeric spelling,
 // independent of whether its value fits the implementation's numeric range.
 func numericSyntax(s string) bool {
