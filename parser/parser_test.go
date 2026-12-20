@@ -30612,6 +30612,84 @@ func TestParseDecimalExponentSourceToAST(t *testing.T) {
 	}
 }
 
+func TestParseSourceNestedDecimalRealIEEE754Boundaries(t *testing.T) {
+	source := "% nested IEEE-754 boundaries\r\n[1.7976931348623157e308]\r\n{ 4.9406564584124654e-324 }\r\n<< /underflow -1e-324 >>"
+	program, err := ParseSource([]byte(source))
+	if err != nil {
+		t.Fatalf("ParseSource() error = %v", err)
+	}
+	if program == nil || len(program.Nodes) != 3 {
+		t.Fatalf("ParseSource() roots = %#v, want array, procedure, and dictionary", program)
+	}
+
+	tests := []struct {
+		name       string
+		parent     int
+		parentKind NodeKind
+		child      int
+		spelling   string
+		want       float64
+	}{
+		{name: "array-largest-finite", parent: 0, parentKind: ArrayNode, child: 0, spelling: "1.7976931348623157e308", want: math.MaxFloat64},
+		{name: "procedure-smallest-subnormal", parent: 1, parentKind: ProcedureNode, child: 0, spelling: "4.9406564584124654e-324", want: math.SmallestNonzeroFloat64},
+		{name: "dictionary-negative-underflow-zero", parent: 2, parentKind: DictionaryNode, child: 1, spelling: "-1e-324", want: math.Copysign(0, -1)},
+	}
+
+	positionAt := func(offset int) lexer.Position {
+		position := lexer.Position{Offset: 0, Line: 1, Column: 1}
+		for i := 0; i < offset; i++ {
+			switch source[i] {
+			case '\r':
+				position.Line++
+				position.Column = 1
+				if i+1 < offset && source[i+1] == '\n' {
+					i++
+				}
+			case '\n':
+				position.Line++
+				position.Column = 1
+			default:
+				position.Column++
+			}
+		}
+		position.Offset = offset
+		return position
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			parent := program.Nodes[tt.parent]
+			if parent.Kind != tt.parentKind || tt.child >= len(parent.Children) {
+				t.Fatalf("parent = %#v, want %v with child %d", parent, tt.parentKind, tt.child)
+			}
+			node := parent.Children[tt.child]
+			if node.Kind != AtomNode || node.Token.Kind != lexer.Real || node.Executable ||
+				node.Token.Text != tt.spelling {
+				t.Fatalf("nested node = %#v, want non-executable Real atom %q", node, tt.spelling)
+			}
+			got, ok := node.Token.Value.(float64)
+			if !ok {
+				t.Fatalf("nested token value type = %T, want float64", node.Token.Value)
+			}
+			if gotBits, wantBits := math.Float64bits(got), math.Float64bits(tt.want); gotBits != wantBits {
+				t.Errorf("nested float64 bits = %#016x, want %#016x", gotBits, wantBits)
+			}
+			start := strings.Index(source, tt.spelling)
+			if start < 0 {
+				t.Fatalf("source does not contain %q", tt.spelling)
+			}
+			wantStart, wantEnd := positionAt(start), positionAt(start+len(tt.spelling))
+			if node.Token.Start != wantStart || node.Token.End != wantEnd {
+				t.Errorf("nested token span = [%+v, %+v), want [%+v, %+v)",
+					node.Token.Start, node.Token.End, wantStart, wantEnd)
+			}
+			if gotSource := source[node.Token.Start.Offset:node.Token.End.Offset]; gotSource != tt.spelling {
+				t.Errorf("nested source slice = %q, want %q", gotSource, tt.spelling)
+			}
+		})
+	}
+}
+
 func TestParseSourceDecimalRealIEEE754Boundaries(t *testing.T) {
 	const prefix = "% IEEE-754 boundaries\r\n"
 	tests := []struct {
