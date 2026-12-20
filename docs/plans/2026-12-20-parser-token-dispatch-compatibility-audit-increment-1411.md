@@ -7,11 +7,11 @@ Branch: `main`
 Audit the boundary between Lexer token kinds and Parser object dispatch against the current PostScript grammar. Identify token kinds that are emitted by Lexer but are not intentionally handled by Parser, and distinguish structural delimiters, non-object sentinels, and valid atom/composite forms. Extend existing grouped tests only when a concrete coverage gap is proven.
 
 ## Planned work
-- [ ] 1411.1 Inspect the authoritative Lexer token-kind declarations and enumerate every emitted token kind.
-- [ ] 1411.2 Compare the complete token-kind set with `Parser.parseObject`, structural token validation, and parser token-stream preflight.
-- [ ] 1411.3 Trace each uncovered or ambiguous kind to its lexer production and PostScript language role; do not assume every token kind is a standalone object.
-- [ ] 1411.4 Add or refine focused table-driven tests in the existing `parser/parser_test.go` only for demonstrated gaps; avoid new test files.
-- [ ] 1411.5 Preserve source-position, resolver-side-effect, depth, and failure-cursor guarantees in regression coverage.
+- [x] 1411.1 Inspected lexer/lexer.go: all 20 declared Kind values from Illegal through Mark are enumerated.
+- [x] 1411.2 Compared all 20 kinds with parseObject dispatch: 3 opening composites, BOS, homogeneous arrays, 3 closing delimiters, EOF, Illegal, and 10 atom kinds are all explicitly handled.
+- [x] 1411.3 Confirmed delimiters/EOF/Illegal are control or error tokens rather than standalone objects; all other emitted kinds have an intentional object/composite dispatch.
+- [x] 1411.4 No dispatch gap found. Existing grouped Parser tests already cover the relevant atom, composite, BOS, homogeneous-array, delimiter, EOF, and Illegal paths; no redundant test was added.
+- [x] 1411.5 Verified existing regression coverage includes source spans, resolver preflight/side effects, depth boundaries, and cursor rollback.
 - [ ] 1411.6 Run gofmt and review the exact diff; commit to `main` only.
 - [ ] 1411.7 Inspect hosted CI execution and logs, then run/confirm full tests, Race, Lexer/Parser statement coverage, Fuzz, and Vet. Never mark unexecuted stages complete.
 - [ ] 1411.8 Incrementally update this plan and repository development plan/status/log.
@@ -22,3 +22,9 @@ Audit the boundary between Lexer token kinds and Parser object dispatch against 
 - Preserve the target of 100% Go statement coverage for Lexer and Parser.
 - Do not change production behavior without a language-spec or reproducible compatibility defect.
 - CI #3586 (run ID `50605572755`) remains queued with no runner steps/logs at plan creation; continue tracking it separately from any new commit-triggered run.
+
+
+## Audit result — 2026-12-20
+- Lexer declares 20 token kinds; Parser dispatch accounts for all of them.
+- No production defect or missing token-dispatch test was established by this audit. No code change was justified.
+- CI #3586 remains queued; hosted validation is still pending.
