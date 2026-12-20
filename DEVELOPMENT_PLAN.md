@@ -538,3 +538,14 @@
 - [x] Asserted both siblings independently materialize `[42]`, use distinct child storage, and preserve ASCII/BOS/ASCII root order.
 - [x] CI #3623 (run `50614650673`, source SHA `431056590c24a5e8464b227757c84d47e8577133`) passed gofmt, full tests, 100% Lexer/Parser statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
 - No production changes or new test files. Tests remain in `parser/parser_test.go`; plan: `docs/plans/2026-12-20-public-source-bos-shared-array-endianness-increment-1436.md`.
+
+
+## Increment 1437 — Public-source BOS dictionary operand byte-order matrix
+- [x] Verified Increment 1436 CI #3623 passed all required checks.
+- [x] Archived the dedicated Increment 1437 plan before source changes.
+- [x] Expanded the existing `TestParseSourceBOSInDictionaryKeyAndValuePositions` in `parser/parser_test.go` to cover BOS token variants 128–131; native payload byte order is used for variants 130/131.
+- [x] Retained the key/value integer assertions, operand source offsets, and trailing `/after` token/span checks for every variant.
+- [ ] Validate gofmt, full tests, 100% Lexer/Parser statement coverage, Race, all configured Fuzz targets, and Vet in hosted CI.
+- [ ] Record final CI evidence and close Increment 1437.
+- Source commit: `efdd7300b5000470ba094a5e3469603e5e2cfebc`; plan: `docs/plans/2026-12-20-public-source-bos-dictionary-operand-endianness-increment-1437.md`.
+- No production changes or new test files; tests remain grouped in `parser/parser_test.go`.
