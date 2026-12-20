@@ -2296,3 +2296,11 @@
 - [x] End-to-end tests remain in existing `vm/vm_test.go`; no new test file.
 - [x] CI #3856 passed all gates on `d013f000f1eae0a846572142ddad639a411234fc`.
 - Plan: `docs/plans/2026-12-21-bos-shared-array-identity-increment-1531.md`.
+
+
+### Increment 1532 — PLANNED
+- [x] Plan recorded before implementation: `docs/plans/2026-12-21-bos-recursive-array-mutation-increment-1532.md`.
+- [ ] Verify recursive self-reference identity through runtime `get` and `eq`.
+- [ ] Verify shared BOS aliases observe mutations.
+- [ ] Verify distinct equal-content arrays remain independently mutable.
+- [ ] Hosted CI acceptance on final main SHA.
