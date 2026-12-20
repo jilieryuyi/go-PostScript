@@ -1620,3 +1620,11 @@
 - Verified nil Program, numeric-range `*lexer.LexError` at the expected byte offset/line/column, exact Lexer.All() diagnostic parity, and zero resolver callbacks.
 - CI #3731 (run 50659868642) identified an extra blank line before the new test; corrected in commit `6ee514fdab21a9058ff5a5ddb782f742fed41fc6`.
 - CI #3732 (run 50659925130) is pending; no full validation claim yet.
+
+
+### Increment 1488 fixture correction
+- CI #3731 (run 50659868642) found an extra blank line and, in the Race step, exposed that the BOS fixture's array reference pointed outside the object sequence. The late integer overflow assertion was not reached because the BOS token itself was malformed.
+- Removed the extra blank line in commit `6ee514fdab21a9058ff5a5ddb782f742fed41fc6`.
+- CI #3732 (run 50659925130) confirmed gofmt passes but the full test suite and Race fail on the malformed BOS fixture.
+- Rebuilt the BOS prefix with the same valid four-name record layout used by existing `TestParseSourceWithSystemNameResolverHandlesBOSHitAndMiss`, retaining a late oversized integer after CRLF/comment trivia. Corrected source commit: `2a12f081fcbbdc15078080667a0af9484d692e77`.
+- CI #3733 (run 50660095862) is validating the corrected source; no completion claim yet.
