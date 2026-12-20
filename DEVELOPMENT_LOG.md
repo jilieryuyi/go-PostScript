@@ -659,3 +659,10 @@
 - Each encoding verifies ordered dictionary operands decode to 17 and 29, both BOS source offsets remain correct, and the following `/after` name retains its byte span.
 - Source commit: `efdd7300b5000470ba094a5e3469603e5e2cfebc`; hosted CI validation pending.
 - No production code changes and no new test files; tests remain grouped in `parser/parser_test.go`.
+
+
+## Increment 1437 CI failure analysis and correction
+- CI #3624 (run `50615132513`) failed the parser test and Race run only in the new `native-big-header` case: Type 1 integer payloads were byte-swapped because the fixture incorrectly applied native byte order to integer records.
+- CI also confirmed gofmt, Lexer/Parser 100.0% statement coverage and gates, all three configured Fuzz targets, and Vet passed.
+- Corrected the fixture: Type 1 integer records use big-endian bytes for token variants 128/130 and little-endian bytes for 129/131. No production code change.
+- Corrected source commit: `4a493ac04f7283d41db5de0ac77a5853e917e276`; replacement CI pending.
