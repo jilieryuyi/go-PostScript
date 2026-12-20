@@ -48510,3 +48510,139 @@ func TestParseSourceBOSExtendedHeaderRejectsTruncationAndInvalidLengths(t *testi
 		}
 	}
 }
+
+
+// TestParseSourceBOSMaximumExtendedCount verifies that the maximum 16-bit
+// extended-header count is preserved through public ParseSource for all four
+// BOS byte-order/native-real token variants.
+func TestParseSourceBOSMaximumExtendedCount(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-endian-native-real", tokenType: 130},
+		{name: "little-endian-native-real", tokenType: 131, little: true},
+	}
+	const count = 65535
+	valueForIndex := func(i int) uint32 {
+		high := uint32(0x20 + i/40000)
+		middle := uint32(0x20 + (i/200)%200)
+		low := uint32(0x20 + i%200)
+		return high<<24 | middle<<16 | low<<8 | 0x41
+	}
+
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			payload := make([]byte, 0, count*8)
+			for i := 0; i < count; i++ {
+				payload = append(payload, bosParserObject(1, 0, valueForIndex(i), encoding.little)...)
+			}
+			totalSize := uint32(8 + len(payload))
+			header := make([]byte, 8)
+			header[0] = encoding.tokenType
+			if encoding.little {
+				binary.LittleEndian.PutUint16(header[2:4], count)
+				binary.LittleEndian.PutUint32(header[4:8], totalSize)
+			} else {
+				binary.BigEndian.PutUint16(header[2:4], count)
+				binary.BigEndian.PutUint32(header[4:8], totalSize)
+			}
+			source := append(header, payload...)
+
+			program, err := ParseSource(source)
+			if err != nil {
+				t.Fatalf("ParseSource() error = %v", err)
+			}
+			if program == nil || len(program.Nodes) != 1 {
+				t.Fatalf("ParseSource() program = %#v, want one BOS root", program)
+			}
+			root := program.Nodes[0]
+			if root.Kind != ArrayNode || root.Token.Kind != lexer.BinaryObjectSequence {
+				t.Fatalf("root = %#v, want BinaryObjectSequence array", root)
+			}
+			if len(root.Children) != count {
+				t.Fatalf("BOS child count = %d, want %d", len(root.Children), count)
+			}
+			wantStart := lexer.Position{Offset: 0, Line: 1, Column: 1}
+			wantEnd := lexer.Position{Offset: int(totalSize), Line: 1, Column: int(totalSize) + 1}
+			if root.Token.Start != wantStart || root.Token.End != wantEnd {
+				t.Errorf("BOS span = %+v..%+v, want %+v..%+v",
+					root.Token.Start, root.Token.End, wantStart, wantEnd)
+			}
+			for i, child := range root.Children {
+				if child.Kind != AtomNode || child.Token.Kind != lexer.Integer || child.Token.Value != int64(valueForIndex(i)) {
+					t.Fatalf("BOS child %d = %#v, want Integer %d", i, child, valueForIndex(i))
+				}
+			}
+			for _, index := range []int{0, count - 1} {
+				child := root.Children[index]
+				if child.Token.Start != wantStart || child.Token.End != wantEnd {
+					t.Errorf("BOS child %d span = %+v..%+v, want %+v..%+v",
+						index, child.Token.Start, child.Token.End, wantStart, wantEnd)
+				}
+			}
+		})
+	}
+}
+
+// TestParseSourceBOSRejectsZeroExtendedCount verifies that the zero count
+// sentinel is not accepted as a zero-element sequence after the extended count
+// field is read, in every supported enclosing source context.
+func TestParseSourceBOSRejectsZeroExtendedCount(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-endian-native-real", tokenType: 130},
+		{name: "little-endian-native-real", tokenType: 131, little: true},
+	}
+	contexts := []struct {
+		name   string
+		prefix []byte
+		suffix []byte
+	}{
+		{name: "top-level"},
+		{name: "array", prefix: []byte{'['}, suffix: []byte{']'}},
+		{name: "procedure", prefix: []byte{'{'}, suffix: []byte{'}'}},
+		{name: "dictionary-value", prefix: []byte{'<', '<', ' ', '/', 'k', ' '}, suffix: []byte{' ', '>', '>'}},
+	}
+	for _, encoding := range encodings {
+		for _, context := range contexts {
+			t.Run(encoding.name+"/"+context.name, func(t *testing.T) {
+				header := make([]byte, 8)
+				header[0] = encoding.tokenType
+				if encoding.little {
+					binary.LittleEndian.PutUint32(header[4:8], 8)
+				} else {
+					binary.BigEndian.PutUint32(header[4:8], 8)
+				}
+				source := append([]byte(nil), context.prefix...)
+				bosStart := len(source)
+				source = append(source, header...)
+				source = append(source, context.suffix...)
+
+				program, err := ParseSource(source)
+				if program != nil {
+					t.Errorf("ParseSource() returned partial Program %#v", program)
+				}
+				lexErr, ok := err.(*lexer.LexError)
+				if !ok {
+					t.Fatalf("ParseSource() error = %T (%v), want *lexer.LexError", err, err)
+				}
+				if lexErr.Message != "binary object sequence: top-level object count must be non-zero" {
+					t.Errorf("LexError message = %q, want zero-count diagnostic", lexErr.Message)
+				}
+				wantPosition := lexer.Position{Offset: bosStart, Line: 1, Column: bosStart + 1}
+				if lexErr.Position != wantPosition {
+					t.Errorf("LexError position = %+v, want %+v", lexErr.Position, wantPosition)
+				}
+			})
+		}
+	}
+}
