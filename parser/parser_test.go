@@ -37927,9 +37927,9 @@ func TestParserTopLevelASCIIMissDoesNotBlockLaterBOSHit(t *testing.T) {
 
 func TestParseBOSResolvedEncodedNamePreservesLiteralFlag(t *testing.T) {
 	for _, test := range []struct {
-		name          string
-		literal       bool
-		wantKind      lexer.Kind
+		name           string
+		literal        bool
+		wantKind       lexer.Kind
 		wantExecutable bool
 	}{
 		{name: "literal", literal: true, wantKind: lexer.LiteralName, wantExecutable: false},
