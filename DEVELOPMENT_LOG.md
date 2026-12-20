@@ -2171,3 +2171,8 @@
 
 
 - CI #3821 的 Lexer Grammar Fuzz、Parser Source Fuzz、Parser Token Fuzz 三项均已通过；Vet 和诊断产物上传待完成。
+
+
+- 将代表性 EPS 样例提取为 `representativeEPSProgramSource()`，确定性 ParseSource 回归测试与 `FuzzParseSourcePublicAPIParity` 共用同一字节样本，避免重复维护。
+- 样例通过 ParseSource 解析为预期 8 个根节点，覆盖 DSC 注释、过程、字典、数组、转义字符串、整数/实数、图形操作符及 CRLF 源位置。
+- 源码提交：`51fb5f278455963b2683252545a90bea018d68de`；等待完整 CI 验收。
