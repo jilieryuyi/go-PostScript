@@ -78,3 +78,10 @@ Restore a trustworthy green test baseline before adding Increment 1267's new str
 - [x] Updated `lexer/binary.go`: normal and extended BOS headers now report the same declared-sequence-size diagnostic when the declared payload is truncated.
 - [x] Commit: `fb1ddba1de4ac98fcfe567bbf838f03ab236d82b`.
 - [x] New CI #3400 run `50566370207` was created for this Go-source change; it is queued at the last check. No test result is claimed.
+
+
+## Second source/test repair — composite alias regression setup
+- [x] Corrected `TestArrayFromRepeatedShallowCopiesPreserveNestedAliases`: the test claimed to force reallocation but appended only two objects to a slice with length 2 and capacity 4, so no reallocation occurred. Append three objects to exceed capacity and actually test detachment.
+- [x] Commit: `7a7de64d5687cdee397c4d092dd3331b6b25583d`.
+- [x] CI #3400 run `50566370207` was cancelled by the next push because workflow concurrency uses `cancel-in-progress: true`.
+- [ ] CI #3401 run `50566448031` is pending for the combined Lexer and Object test changes.
