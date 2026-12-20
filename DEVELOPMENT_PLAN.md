@@ -6649,3 +6649,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Validation: test cases committed; execution not verified in this environment.
 - CI: push run lookup for the test commit currently returns no workflow run; recheck after commit propagation.
 - Plan archive: `docs/plans/2026-12-20-bos-valid-token-type-range-increment-1311.md`.
+
+- CI follow-up: test commit `0ae1962a5c9bdaf7b4fc2f329377a8094d49f6a7` triggered Go CI #3471 (`50579556956`); test job `156069442768` is queued. Previous run #3470 (`50579269657`) has now completed as `cancelled`, not failed.
