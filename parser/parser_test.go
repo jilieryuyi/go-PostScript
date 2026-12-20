@@ -15653,7 +15653,7 @@ func FuzzParseSourceWithSystemNameResolverParity(f *testing.F) {
 			return
 		}
 
-		pipelineProgram, pipelineErr := New(tokens).Parse()
+		pipelineProgram, pipelineErr := NewWithSystemNameResolver(tokens, pipelineResolver).Parse()
 		if !reflect.DeepEqual(publicErr, pipelineErr) {
 			t.Fatalf("public API error = %#v, explicit pipeline error = %#v", publicErr, pipelineErr)
 		}
@@ -39802,7 +39802,7 @@ func TestParserResolverMutationOfNestedBOSPayloadDoesNotChangeLaterTokenSnapshot
 	}
 	peerPayload, ok := peerSnapshot.Objects[1].Value.([]any)
 	if !ok || len(peerPayload) != 2 {
-		t.Fatalf("peer payload = %#v, want shared sibling wrapper", peerSnapshot.Objects[0].Value)
+		t.Fatalf("peer payload = %#v, want shared sibling wrapper", peerSnapshot.Objects[1].Value)
 	}
 	if nestedSnapshot == nested {
 		t.Fatal("nested BOS snapshot still aliases caller-owned sequence")
@@ -40979,8 +40979,9 @@ func TestParserResolverMutationOfMutuallyRecursiveNestedBOSCapacityTails(t *test
 		t.Fatalf("first BOS children = %#v, want one resolved executable name", got)
 	}
 	for i := 1; i < len(program.Nodes); i++ {
-		if program.Nodes[i].Kind != ArrayNode || len(program.Nodes[i].Children) != 0 {
-			t.Fatalf("empty BOS node %d = %#v, want empty ArrayNode", i, program.Nodes[i])
+		if program.Nodes[i].Kind != ArrayNode || len(program.Nodes[i].Children) != 1 ||
+			program.Nodes[i].Children[0].Token.Kind != lexer.Integer {
+			t.Fatalf("BOS node %d = %#v, want one valid integer root", i, program.Nodes[i])
 		}
 	}
 	if resolverCalls != 1 {
