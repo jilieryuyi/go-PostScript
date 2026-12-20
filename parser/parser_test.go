@@ -31537,15 +31537,19 @@ func TestParseSharedCyclicBOSRootsPreserveResolverTraversalOrder(t *testing.T) {
 		if left.Kind != right.Kind || len(left.Children) != len(right.Children) {
 			t.Fatalf("%s: corresponding nodes differ: left=%#v right=%#v", path, left, right)
 		}
+		// Compare every slot, not only matching indices: two child slices
+		// could overlap while starting at different offsets in one backing array.
+		for leftIndex := range left.Children {
+			for rightIndex := range right.Children {
+				if &left.Children[leftIndex] == &right.Children[rightIndex] {
+					t.Fatalf("%s: child storage overlaps at left index %d and right index %d",
+						path, leftIndex, rightIndex)
+				}
+			}
+		}
 		for i := range left.Children {
 			leftChild := &left.Children[i]
 			rightChild := &right.Children[i]
-			if leftChild == rightChild {
-				t.Fatalf("%s/%d: corresponding AST nodes share storage", path, i)
-			}
-			if len(left.Children) > 0 && i == 0 && &left.Children[0] == &right.Children[0] {
-				t.Fatalf("%s: composite child slices share backing storage", path)
-			}
 			if leftChild.Kind == AtomNode {
 				wantRight := rightChild.Token.Value
 				leftChild.Token.Value = "mutated-first-root"
