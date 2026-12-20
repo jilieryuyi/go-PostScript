@@ -1,0 +1,27 @@
+# Increment 1521 — ParseSource standalone binary primitive failure matrix
+
+## Goal
+Verify that malformed standalone binary primitive tokens (types 132–146) fail atomically through the public ParseSource API in all major parser contexts, preserving the original lexical diagnostic and exact token-introducer position.
+
+## Plan
+- [ ] Archive this plan before implementation.
+- [ ] Audit existing tests for ParseSource-level malformed standalone primitive coverage beyond lexer-only error tests.
+- [ ] Add a table-driven matrix to the existing parser/parser_test.go covering truncated integer/real/fixed-point/string/system-name payloads and invalid fixed-point/boolean values.
+- [ ] Exercise each malformed token after valid content in top-level, array, procedure, and dictionary-value contexts, with trailing valid source after the error.
+- [ ] Assert nil Program, *lexer.LexError, exact diagnostic message, and exact byte/line/column position at the binary token introducer.
+- [ ] Keep all tests in parser/parser_test.go; no new test file or production changes unless a defect is proven.
+- [ ] Run gofmt, focused Parser tests, full tests, and hosted CI on the exact source SHA.
+- [ ] Require 100% Lexer/Parser coverage, Race, all three Fuzz targets, Vet, and diagnostics upload.
+
+## Constraints
+- Work only on main.
+- Do not weaken existing assertions or coverage requirements.
+- Group Parser tests in parser/parser_test.go.
+
+## Baseline
+- Increment 1520 completed with CI #3814 / run 50679058856 successful on source SHA ed768b0e9b9de03a006d49dfc751d4c0a35a5a72.
+- CI #3814 passed gofmt, full tests, 100% Lexer/Parser statement coverage, Race, all three Fuzz targets, Vet, and diagnostics upload.
+- Current main HEAD at planning: 3939c8f63ad048b2e03a35e42368c3a9b459a451.
+
+## Status
+PLANNED — archived before implementation.
