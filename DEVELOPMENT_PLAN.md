@@ -6055,3 +6055,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Source commit: `ce81c9aad642d7d5915a5bf130dce6ae23f7c65d`.
 - CI #3391 (run ID `50563888513`) triggered for this source commit; currently queued. Previous CI #3390 remained queued with zero steps and is not a pass.
 
+### 2026-12-20 — Increment 1260: BOS Type 2 IEEE binary32 Parser integration
+- [x] Archived the focused plan before implementation.
+- [x] Added `TestParseBOSIEEE754FiniteRealSourceToAST` to the existing `parser/parser_test.go` for BOS token types 128, 129, 130, and 131.
+- [x] Covered +0, -0, positive/negative minimum subnormal, +1, -2.5, and positive/negative maximum finite binary32 values.
+- [x] Asserted each materialized child is a Real AtomNode and its float64 value preserves the decoded float32 bits, including signed zero.
+- [x] Kept the test in the existing Parser test file; no new test file and no production code change.
+- [ ] gofmt, focused/full tests, 100% coverage, race, fuzz, and vet await CI.
+- Source commit: `c62bf007643e770ea5a3fb82d272f1174f69c538`.
+- CI run for this source commit is being checked; no test result is claimed.
+
