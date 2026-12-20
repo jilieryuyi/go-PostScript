@@ -22,10 +22,10 @@ Scope: Ensure a late ASCII decimal integer lexical overflow prevents all earlier
 
 ## Checklist
 
-- [ ] Add the source-level resolver/late-overflow regression to parser/parser_test.go near existing ParseSource resolver tests.
-- [ ] Verify byte offset, CRLF-aware line/column, error identity/type/message, nil Program, and zero resolver side effects.
-- [ ] Run full tests and hosted CI including both 100% coverage gates, Race, all Fuzz targets, and Vet.
-- [ ] Record exact CI run and final source SHA in all development records.
+- [x] Add the source-level resolver/late-overflow regression to parser/parser_test.go near existing ParseSource resolver tests.
+- [x] Verify byte offset, CRLF-aware line/column, error type/message, nil Program, zero resolver side effects, and Lexer.All() diagnostic parity.
+- [ ] Complete hosted CI #3732 (run `50659925130`) including full tests, both 100% coverage gates, Race, all Fuzz targets, and Vet.
+- [ ] Record final CI run and source SHA in all development records.
 
 ## Guardrails
 
@@ -33,3 +33,11 @@ Scope: Ensure a late ASCII decimal integer lexical overflow prevents all earlier
 - Keep Parser tests grouped in parser/parser_test.go.
 - No production changes unless the regression reproduces a defect.
 - Do not claim completion until the full hosted workflow succeeds.
+
+
+### Implementation update
+- Added `TestParseSourceWithSystemNameResolverSkipsCallbacksOnLateDecimalIntegerOverflow` to `parser/parser_test.go`.
+- The source contains a valid BOS array with a resolvable Type 3 system name, followed by CRLF/comment trivia and a 401-digit decimal integer that overflows finite float64.
+- Verified ParseSourceWithSystemNameResolver returns nil Program, the exact positioned numeric-range `*lexer.LexError`, parity with Lexer.All(), and zero resolver callbacks.
+- CI #3731 (run `50659868642`) reported an extra blank line before the new test; corrected in commit `6ee514fdab21a9058ff5a5ddb782f742fed41fc6`.
+- CI #3732 (run `50659925130`) is queued/in progress; full validation pending.
