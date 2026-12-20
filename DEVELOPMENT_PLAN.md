@@ -6804,3 +6804,16 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] If jobs remain queued while GitHub Status is green, inspect repository/org Actions runner concurrency and billing/usage limits before changing workflow concurrency again.
 - Validation: no test pass or coverage percentage is claimed for 86a963b. This increment records a CI scheduling blocker, not a source-code completion.
 - Plan archive: docs/plans/2026-12-20-ci-queue-diagnosis-increment-1322.md.
+
+
+## Increment 1323 — CI path-filter and queue-order audit
+- [x] Rechecked main: HEAD is fe8181c1ed251cc972a05b5c1ecb79eeaedb9049. This is a documentation-only follow-up to source commit 86a963b; no Go source changed after the test-bearing commit.
+- [x] Audited .github/workflows/ci.yml: push and pull_request triggers include Go files, go.mod/go.sum, and workflow files only. Documentation-only commits intentionally do not start another CI run.
+- [x] Rechecked #3481: it targets source commit 86a963b and remains pending with zero jobs. #3479 remains queued with its single test job queued. #3480 is cancelled. This is consistent with the older retained run holding the concurrency group while no runner has started its job; the precise queue/runner cause is not exposed by available APIs.
+- [x] Confirmed the latest public GitHub status snapshot reports Actions Operational; that does not rule out repository-specific runner limits or allocation delays.
+- [x] Confirmed available GitHub integration exposes job fetch/log/rerun operations but no workflow_dispatch or runner administration action. Rerun-job is not applicable to a queued job.
+- [ ] Wait for #3479/#3481 to obtain a runner, then inspect logs and artifacts before changing source or coverage tests.
+- [ ] If the queue remains blocked, repository owner should inspect Settings > Actions > Runners / organization runner groups and Actions usage/concurrency limits; these settings cannot be read with the available integration.
+- [ ] Once current source validation completes, repair any demonstrated failures and verify both Lexer and Parser 100.0% statement coverage.
+- Validation: no test execution or coverage result is claimed. Documentation-only audit; no source change.
+- Plan archive: docs/plans/2026-12-20-ci-path-filter-queue-audit-increment-1323.md.
