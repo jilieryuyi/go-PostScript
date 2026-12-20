@@ -2130,3 +2130,13 @@
 - CI: no workflow run associated with this commit at archive time. Go CI #3475 for the previous commit remains queued.
 - Validation: not run locally; no test pass claimed.
 - Plan archive: docs/plans/2026-12-20-unsupported-binary-marker-recovery-increment-1316.md.
+
+
+### Increment 1317 — Parser source API and unassigned binary marker
+- Go CI #3476 (`50580236033`) was rechecked and its test job (`156071545703`) completed as cancelled without logs; this is not a test pass or test failure.
+- Reviewed the public ParseSource end-to-end test group and binary-token diagnostics. Added a focused subtest to the existing TestParseSourceEndToEnd in parser/parser_test.go: after a valid integer root, unassigned binary token type 147 must cause a nil Program and preserve the original *lexer.LexError with offset 2, line 1, column 3, and message `unassigned binary token type 147`.
+- No new test file was created.
+- Test commit: 3b2dcde976ede43beb0d38ba2d8f7f58dc4a7ce3.
+- CI: no workflow run associated with this commit at archive time.
+- Validation: not run locally; no test pass claimed.
+- Plan archive: docs/plans/2026-12-20-parser-source-unassigned-binary-marker-increment-1317.md.
