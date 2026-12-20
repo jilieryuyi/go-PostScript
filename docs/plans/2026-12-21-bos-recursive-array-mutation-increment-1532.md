@@ -39,3 +39,11 @@
 - Tests exercise `ParseSource → object.Convert → Interpreter.Execute`. No production changes in this increment; it validates the identity-preserving conversion introduced in increment 1531.
 - No new test file. Hosted CI pending.
 - Test commit: `dcdbe5d11f9e8348e765f101023adebd6c6f4b22`.
+
+## CI failure diagnosis and repair — 2026-12-21
+
+- CI #3869 exposed a conversion bug in the self-reference case: the parser intentionally emits a cycle-closing array-reference leaf without materialized children, but conversion checked `reference.Length == len(node.Children)` before checking whether the target array was already cached.
+- Fixed the ordering: validate nonnegative reference fields, reuse an existing cached array immediately (allowing the parser's bounded cycle-closing leaf), and validate child count only when materializing a new target.
+- Updated the test helpers to receive the active `*testing.T`, so `Fatalf` reports against the correct subtest rather than its parent.
+- Fix commits: `9e080a10f3ef50e50a75fa518b9d4031ea6e7592` and `96aafb9585a3e1f67d37c1c94f84a5a6fd0910ee`.
+- New hosted CI run pending; do not mark complete until it passes all gates.
