@@ -1,0 +1,29 @@
+# Increment 1448 — BOS dictionary operands across CRLF comments
+
+Date: 2026-12-20
+Branch: `main`
+
+## Goal
+Exercise Binary Object Sequence envelopes in both dictionary key and value positions in one public ASCII source, with CRLF-terminated comments between the operands. Verify that comments preserve dictionary operand pairing, source order, decoded values, and exact source spans for every BOS byte-order token variant (128–131).
+
+## Planned work
+- [x] Confirm Increment 1447 CI #3640 (run `50619021833`) passed on source SHA `00454758f273f95b0489a4a455f88944c868ffd8`.
+- [x] Inspect existing grouped Parser tests for BOS dictionary key/value positions and CRLF comment transitions.
+- [x] Archive this plan before changing source.
+- [ ] Add a public `ParseSource` regression in existing `parser/parser_test.go` covering BOS key and value operands separated by CRLF comments for variants 128–131.
+- [ ] Assert dictionary pair order, decoded integer values, exact BOS wrapper spans, and the following ASCII key/value pair.
+- [ ] Run hosted CI on the final source SHA; diagnose and fix any formatting, compile, test, coverage, Race, Fuzz, or Vet failure.
+- [ ] Update this plan and the development plan/status/log with final validation and completion state.
+
+## Constraints
+- Work directly on `main`; do not create feature branches.
+- Keep related Parser tests in `parser/parser_test.go`; do not add test files.
+- No production changes unless the regression demonstrates a real implementation defect.
+- Hosted CI is the validation source; do not claim local test execution.
+- CI failures do not block continued development, but must be diagnosed and corrected.
+
+## Acceptance
+- All four BOS variants preserve the same dictionary key/value pairing.
+- CRLF comments do not consume, reorder, or merge adjacent BOS/ASCII operands.
+- BOS wrappers and following ASCII operands retain exact byte/line/column positions.
+- Final hosted CI passes gofmt, `go test ./...`, Lexer/Parser 100% statement coverage and gate, Race, all configured Fuzz targets, and Vet.
