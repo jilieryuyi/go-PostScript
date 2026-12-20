@@ -1663,3 +1663,6 @@
 - [x] Binary integer fixture encodes all bytes outside CR/LF to preserve deterministic physical source positions.
 - [x] Kept tests in `parser/parser_test.go`; no production changes and no new test file.
 - [ ] Full hosted CI pending on source SHA `3bce141fb0d7a777c8666a5164ac7a317f5e4e98`.
+
+- [x] CI #3784 (run `50671930030`) confirmed full tests, both 100% coverage gates, Race, and Lexer Fuzz passed; gofmt reported one extra blank line before the appended test, removed in commit `948584e17cc48512ccbd1fdc3f9560a2305038a6`.
+- [ ] Replacement CI #3785 (run `50672030267`) must pass every step on corrected source SHA `948584e17cc48512ccbd1fdc3f9560a2305038a6`.
