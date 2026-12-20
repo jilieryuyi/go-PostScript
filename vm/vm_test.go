@@ -25548,3 +25548,74 @@ func TestInterpreterPreservesBOSRecursiveAndSharedArrayMutation(t *testing.T) {
 		}
 	})
 }
+
+func TestInterpreterScopesBOSArrayIdentityBySequenceAndRange(t *testing.T) {
+	makeRecord := func(kind byte, length uint16, value uint32) []byte {
+		return []byte{
+			kind, 0,
+			byte(length >> 8), byte(length),
+			byte(value >> 24), byte(value >> 16), byte(value >> 8), byte(value),
+		}
+	}
+	execute := func(t *testing.T, source []byte) object.Object {
+		t.Helper()
+		parsed, err := parser.ParseSource(source)
+		if err != nil {
+			t.Fatalf("ParseSource() error = %v", err)
+		}
+		program, err := object.Convert(parsed)
+		if err != nil {
+			t.Fatalf("object.Convert() error = %v", err)
+		}
+		context, err := NewExecutionContext(8, 4, 100)
+		if err != nil {
+			t.Fatalf("NewExecutionContext() error = %v", err)
+		}
+		interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
+		if err != nil {
+			t.Fatalf("NewInterpreter() error = %v", err)
+		}
+		if err := interpreter.Execute(program); err != nil {
+			t.Fatalf("Execute() error = %v", err)
+		}
+		if context.OperandStack.Len() != 1 {
+			t.Fatalf("operand stack depth = %d, want 1", context.OperandStack.Len())
+		}
+		result, err := context.OperandStack.Pop()
+		if err != nil {
+			t.Fatalf("Pop() error = %v", err)
+		}
+		return result
+	}
+	assertFalse := func(t *testing.T, got object.Object) {
+		t.Helper()
+		if got.Kind != object.BooleanKind || got.Value != false {
+			t.Fatalf("BOS array eq result = %#v, want false", got)
+		}
+	}
+
+	t.Run("same local coordinates in separate sequences do not alias", func(t *testing.T) {
+		makeSequence := func() []byte {
+			records := makeRecord(9, 1, 8)
+			records = append(records, makeRecord(1, 0, 42)...)
+			source := []byte{128, 1, 0, 20}
+			return append(source, records...)
+		}
+		source := makeSequence()
+		source = append(source, ' ')
+		source = append(source, makeSequence()...)
+		source = append(source, []byte(" eq")...)
+		assertFalse(t, execute(t, source))
+	})
+
+	t.Run("same start with different array lengths remains distinct", func(t *testing.T) {
+		records := makeRecord(9, 1, 16)
+		records = append(records, makeRecord(9, 2, 16)...)
+		records = append(records, makeRecord(1, 0, 42)...)
+		records = append(records, makeRecord(1, 0, 43)...)
+		source := []byte{128, 2, 0, byte(4 + len(records))}
+		source = append(source, records...)
+		source = append(source, []byte(" eq")...)
+		assertFalse(t, execute(t, source))
+	})
+}
