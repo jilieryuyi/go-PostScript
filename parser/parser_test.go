@@ -49842,7 +49842,6 @@ func TestParseSourceRejectsMalformedStandaloneBinaryPrimitivesAcrossContexts(t *
 	}
 }
 
-
 // TestParseSourceRepresentativeEPSProgram checks a compact EPS program through
 // the public source API. The deterministic assertions complement the fuzz
 // corpus seed by checking the expected AST and CRLF-aware source positions.
