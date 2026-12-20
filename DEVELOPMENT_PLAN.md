@@ -1786,3 +1786,11 @@
 - [ ] Cover all four BOS token variants and keep the test in `parser/parser_test.go`.
 - [ ] Complete all hosted CI gates on final source SHA.
 - Plan: `docs/plans/2026-12-21-postscript-bos-crlf-record-field-boundary-increment-1513.md`.
+
+
+### Increment 1513 audit refinement — IN PROGRESS
+- [x] CI #3796 passed all workflow steps on tested source SHA ab5837365df04e877cb5904633f5d1a5182d9bc1: formatting, full tests, Lexer/Parser 100% statement coverage, Race, all three Fuzz targets, and Vet.
+- [x] Audited existing Lexer and ParseSource tests for header truncation, fixed record truncation, extended length/count, scalar fields, and subsidiary tags.
+- [ ] Add the missing public ParseSource matrix for malformed Name/String character-data offsets, payload-crossing ranges, and overlap with object-record bytes.
+- [ ] Run full local/hosted quality gates and mark Increment 1513 complete only after the exact final source SHA passes.
+- Tests stay in parser/parser_test.go; no new test file.
