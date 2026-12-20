@@ -806,3 +806,10 @@
 - [x] Fixed CI #3643 formatting issue; CI #3644 passed all hosted gates including gofmt, full tests, Lexer/Parser 100.0% statement coverage, Race, three Fuzz targets, and Vet.
 - Final source commit: `36458c693dae10eb866f27cffd8ac4fbdff878e3`.
 - No production changes or new test files.
+
+
+## Increment 1450 — IN PROGRESS
+- [x] Increment 1449 closed; CI #3644 passed all required gates.
+- [x] Plan archived: `docs/plans/2026-12-20-procedure-bos-crlf-sibling-spans-increment-1450.md`.
+- [ ] Add procedure-contained BOS CRLF regression for variants 128–131 in `parser/parser_test.go`.
+- [ ] Hosted CI validation pending.
