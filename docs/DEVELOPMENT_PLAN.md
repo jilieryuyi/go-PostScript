@@ -7436,3 +7436,8 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Kept the change test-only in parser/parser_test.go; no new test file.
 - [ ] Inspect CI #3586 and run full tests, Race, Lexer/Parser coverage, Fuzz, and Vet after runner allocation.
 - Status: deterministic fixture inconsistency corrected; validation pending.
+
+
+- [x] Committed the BOS fixture correction to main as 3f9f04d.
+- [x] Archived Increment 1410 plan and reconciled code/documentation tasks.
+- [ ] CI #3586 remains queued with no runner steps/logs; full test/Race/coverage/Fuzz/Vet validation pending.
