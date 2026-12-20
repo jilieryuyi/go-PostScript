@@ -1780,3 +1780,11 @@
 - 等待该源码 SHA 的完整 CI 结果后再标记增量完成。
 
 - CI #3786 的 gofmt 门禁发现追加函数前多一个空行；已在 `f23a6c8105d02aff9466055fcf3812da721df55b` 做纯格式修复，未改测试逻辑。等待替代 CI。
+
+
+## 2026-12-21 — Increment 1509 完成归档
+- 补齐 119 个未定义 BOS 对象类型码的公共 ParseSource 拒绝矩阵，覆盖 executable 属性位开/关、四种 BOS 编码、四种源码上下文。
+- 验证错误类型、类型专属诊断、原子失败和 BOS 引入位置。
+- 测试集中在 `parser/parser_test.go`，无生产代码变更。
+- CI #3787（run `50672743180`）在源码 SHA `f23a6c8105d02aff9466055fcf3812da721df55b` 上全部通过，包括 gofmt、全量测试、Lexer/Parser 100% 覆盖率、Race、三个 Fuzz、Vet 和产物清理。
+- 计划归档：`docs/plans/2026-12-21-postscript-bos-undefined-object-type-parse-source-increment-1509.md`。
