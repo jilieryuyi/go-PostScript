@@ -38360,30 +38360,36 @@ func TestParseBOSResolvedEncodedNamePreservesLiteralFlag(t *testing.T) {
 		objectType       uint8
 		objectExecutable bool
 		literal          bool
+		resolverName     string
+		resolverFound    bool
 		wantKind         lexer.Kind
+		wantValue        any
+		wantText         string
 		wantExecutable   bool
 	}{
-		{name: "Type 3 literal", objectType: 3, literal: true, wantKind: lexer.LiteralName},
-		{name: "Type 3 executable", objectType: 3, objectExecutable: true, wantKind: lexer.Name, wantExecutable: true},
-		{name: "Type 6 ignores clear literal flag", objectType: 6, wantKind: lexer.ImmediatelyEvaluatedName},
-		{name: "Type 6 ignores set literal flag and executable bit", objectType: 6, objectExecutable: true, literal: true, wantKind: lexer.ImmediatelyEvaluatedName},
+		{name: "Type 3 literal", objectType: 3, literal: true, resolverName: "resolved-name", resolverFound: true, wantKind: lexer.LiteralName, wantValue: "resolved-name", wantText: "resolved-name"},
+		{name: "Type 3 executable", objectType: 3, objectExecutable: true, resolverName: "resolved-name", resolverFound: true, wantKind: lexer.Name, wantValue: "resolved-name", wantText: "resolved-name", wantExecutable: true},
+		{name: "Type 6 ignores clear literal flag", objectType: 6, resolverName: "resolved-name", resolverFound: true, wantKind: lexer.ImmediatelyEvaluatedName, wantValue: "resolved-name", wantText: "resolved-name"},
+		{name: "Type 6 ignores set literal flag and executable bit", objectType: 6, objectExecutable: true, literal: true, resolverName: "resolved-name", resolverFound: true, wantKind: lexer.ImmediatelyEvaluatedName, wantValue: "resolved-name", wantText: "resolved-name"},
+		{name: "Type 6 empty string is a successful resolution", objectType: 6, resolverFound: true, wantKind: lexer.ImmediatelyEvaluatedName, wantValue: "", wantText: ""},
+		{name: "Type 6 miss preserves encoded payload", objectType: 6, objectExecutable: true, literal: true, resolverName: "unaccepted-candidate", wantKind: lexer.ImmediatelyEvaluatedName, wantValue: lexer.EncodedSystemName{Index: 951, Literal: true}, wantText: fmt.Sprint(lexer.EncodedSystemName{Index: 951, Literal: true})},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			sequence := &lexer.BinaryObjectSequenceData{
-				TopLevelCount: 1,
-				Objects: []lexer.BinaryObject{{
-					Type: test.objectType, Length: ^uint16(0), Executable: test.objectExecutable,
-					Value: lexer.EncodedSystemName{Index: 951, Literal: test.literal},
-				}},
-			}
+			encoded := lexer.EncodedSystemName{Index: 951, Literal: test.literal}
 			p := NewWithSystemNameResolver([]lexer.Token{
-				{Kind: lexer.BinaryObjectSequence, Value: sequence},
+				{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequenceData{
+					TopLevelCount: 1,
+					Objects: []lexer.BinaryObject{{
+						Type: test.objectType, Length: ^uint16(0), Executable: test.objectExecutable,
+						Value: encoded,
+					}},
+				}},
 				{Kind: lexer.EOF},
 			}, lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
 				if index != 951 {
 					t.Errorf("Resolver index = %d, want 951", index)
 				}
-				return "resolved-name", true
+				return test.resolverName, test.resolverFound
 			}))
 			program, err := p.Parse()
 			if err != nil {
@@ -38394,10 +38400,10 @@ func TestParseBOSResolvedEncodedNamePreservesLiteralFlag(t *testing.T) {
 				t.Fatalf("Parse() program = %#v, want one BOS root with one name", program)
 			}
 			name := program.Nodes[0].Children[0]
-			if name.Token.Kind != test.wantKind || name.Token.Value != "resolved-name" ||
-				name.Executable != test.wantExecutable {
-				t.Errorf("resolved name = %#v, want kind %s, value resolved-name, executable=%v",
-					name, test.wantKind, test.wantExecutable)
+			if name.Token.Kind != test.wantKind || !reflect.DeepEqual(name.Token.Value, test.wantValue) ||
+				name.Token.Text != test.wantText || name.Executable != test.wantExecutable {
+				t.Errorf("resolved name = %#v, want kind %s, value %#v, text %q, executable=%v",
+					name, test.wantKind, test.wantValue, test.wantText, test.wantExecutable)
 			}
 		})
 	}
