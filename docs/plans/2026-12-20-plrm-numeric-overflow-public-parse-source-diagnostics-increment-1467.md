@@ -36,3 +36,12 @@ Extend the existing TestParseDecimalExponentMalformedNamesAndOverflowDiagnostics
 ## Risks / constraints
 - Distinguish malformed numeric lookalikes (which remain executable names) from valid numeric spellings that overflow implementation range (which must return LexError).
 - Do not return a partial AST when lexing fails after earlier valid tokens.
+
+
+## Implementation update
+- [x] Expanded the existing numeric overflow subtest with decimal exponent overflow, radix uint64 overflow, decimal float overflow, and overflow after a valid root plus CRLF comment.
+- [x] Asserted ParseSource returns nil Program and the original *lexer.LexError.
+- [x] Asserted exact diagnostic message and byte/line/column position, and compared ParseSource error fields against lexer.New(source).All().
+- [x] Kept changes in the existing TestParseDecimalExponentMalformedNamesAndOverflowDiagnostics test in parser/parser_test.go; no new test file or production changes.
+- Source commits: `db0a33535b3bb28b0ada2e930c60895512485a04`, `879ab6d5f5fa955d7a2f1e5d77f1bc0208191d4f` (CRLF fixture correction).
+- [ ] Hosted CI validation pending.
