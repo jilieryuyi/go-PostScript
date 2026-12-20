@@ -1467,3 +1467,11 @@
 - [ ] Run and inspect complete CI for the final source SHA before marking complete.
 - Plan archive: `docs/plans/2026-12-21-postscript-lexer-radix-integer-overflow-recovery-increment-1489.md`.
 - Status: planned; Increment 1488 CI #3733 passed all workflow steps.
+
+
+### Increment 1489 implementation update — CI PENDING
+- [x] Added `TestLexRadixIntegerOverflowIsAtomicAndMatchesNext` to existing `lexer/lexer_test.go`.
+- [x] Covered `2^64-1` acceptance and `2^64` overflow for all 35 radices (2–36).
+- [x] Verified `numericSyntax` classification, All()/Next() error parity, nil partial results, CRLF-aware cursor/error positions, and suffix/EOF recovery.
+- [x] No production changes and no new test files.
+- [ ] Hosted CI validation for source SHA `c36a95f7e1d23eda592b8b04e5697da21ea600b6` pending; do not claim tests passed until the workflow executes.
