@@ -14,10 +14,10 @@
 
 ## Acceptance criteria
 
-- [ ] Regression test added to existing `vm/vm_test.go`; no new test file.
-- [ ] The top-level BOS test verifies the result of executable contents.
-- [ ] The nested-procedure test verifies deferral until procedure invocation.
-- [ ] Test helper encodes BOS header and object records explicitly and documents offsets/lengths.
+- [x] Regression test added to existing `vm/vm_test.go`; no new test file.
+- [x] The top-level BOS test verifies the result of executable contents.
+- [x] The nested-procedure test verifies deferral until procedure invocation.
+- [x] Test helper encodes BOS header and object records explicitly and documents offsets/lengths.
 - [ ] `gofmt`, `go test ./...`, 100% Lexer/Parser statement coverage gates, Race, all three Fuzz targets, and Vet pass in hosted CI.
 - [ ] Development plan/status/log updated with exact validation SHA and CI run.
 - Status remains **IN PROGRESS** until the complete hosted CI run passes.
@@ -33,3 +33,14 @@ PLRM Third Edition §3.14.2 describes a BOS as an executable array whose executi
 - Do not change production code without a regression demonstrating a defect.
 - Do not treat a synthetic in-test byte sequence as external corpus evidence.
 - Monitor CI and repair any failure before completion.
+
+
+## Implementation checkpoint — 2026-12-21
+
+- Added `TestInterpreterExecutesBOSAtTopLevelAndDefersInsideProcedure` to the existing `vm/vm_test.go`.
+- Test drives public `parser.ParseSource`, `object.Convert`, and `vm.Interpreter.Execute` APIs with a minimal 31-byte BOS token.
+- Verifies the top-level BOS runs its two integer operands and executable `add` name, producing integer 3.
+- Verifies a BOS inside an ASCII procedure remains contained in the procedure literal until explicit `exec`, then produces integer 3.
+- No production code changed: the integration test currently targets behavior already represented by the parser's executable BOS node and VM's deferred procedure scheduling.
+- Commit: `58d487bc3b1a13941044353dac45d20df3c644a8`.
+- [ ] Hosted CI on the test commit and all required gates.
