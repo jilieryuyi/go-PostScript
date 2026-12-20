@@ -1449,3 +1449,12 @@
 - [x] Verified nil Program, original positioned LexError, and exact parity with Lexer.All().
 - [x] Tests remain consolidated in parser/parser_test.go; no new test file or production change.
 - [x] CI #3730 (run `50659485831`) passed all 20 workflow steps on source SHA `6a764e42a26cb4f33abf8a336631807bf93321aa`: gofmt, full tests, both 100% coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
+
+
+## Increment 1488 — ParseSource resolver side-effect suppression on late decimal integer overflow
+- [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-parser-resolver-suppression-late-integer-overflow-increment-1488.md`.
+- [ ] Build valid resolver-bearing BOS source followed by CRLF/comment trivia and oversized decimal integer.
+- [ ] Verify ParseSourceWithSystemNameResolver returns nil Program and positioned numeric-range LexError.
+- [ ] Verify resolver callback count remains zero and diagnostic matches Lexer.All().
+- [ ] Keep tests in parser/parser_test.go; no new test file or production change unless defect reproduced.
+- [ ] Full hosted CI validation required.
