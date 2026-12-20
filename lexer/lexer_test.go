@@ -657,13 +657,17 @@ func TestLexNameHashSuffixesRemainLiteral(t *testing.T) {
 	for _, source := range []string{"#", "#0", "#GG", "a#", "a#0", "a#GG", "/#", "/a#0", "//a#GG"} {
 		tokens, err := New([]byte(source)).All()
 		if err != nil {
-			t.Errorf("Lex(%q) error = %v; '#' is ordinary name data", source, err); continue
+			t.Errorf("Lex(%q) error = %v; '#' is ordinary name data", source, err)
+			continue
 		}
 		if len(tokens) != 2 {
-			t.Errorf("Lex(%q) returned %d tokens, want name and EOF", source, len(tokens)); continue
+			t.Errorf("Lex(%q) returned %d tokens, want name and EOF", source, len(tokens))
+			continue
 		}
 		want := source
-		if strings.HasPrefix(source, "//") { want = source[2:] } else if strings.HasPrefix(source, "/") {
+		if strings.HasPrefix(source, "//") {
+			want = source[2:]
+		} else if strings.HasPrefix(source, "/") {
 			want = source[1:]
 		}
 		if tokens[0].Value != want {
