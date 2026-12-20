@@ -1935,3 +1935,13 @@
 - [ ] Keep tests in parser/parser_test.go; no new test file or production behavior change.
 - [ ] Run complete hosted CI on the exact final source SHA.
 - Plan: docs/plans/2026-12-21-postscript-parsesource-binary-reserved-token-boundaries-increment-1518.md.
+
+
+### Increment 1518 — Homogeneous-array opaque payload source positions — PLANNED
+- [x] Audit found no dedicated ParseSource test combining type-149 opaque CR/LF payload bytes with a following ASCII token.
+- [x] Archive plan before implementation.
+- [ ] Cover CRLF inside payload, bare CR, bare LF, and CR at payload end paired with ASCII LF.
+- [ ] Assert token end/following-token start positions and exact raw binary spelling.
+- [ ] Full tests, 100% Lexer/Parser coverage, Race, three Fuzz targets, Vet, and hosted CI.
+- Tests remain in parser/parser_test.go; no new test file.
+- Plan: docs/plans/2026-12-21-postscript-homogeneous-array-opaque-position-increment-1518.md.
