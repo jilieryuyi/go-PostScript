@@ -1783,3 +1783,11 @@
 - Main `go test ./...` completed with failure; awaiting uploaded diagnostics to identify exact failing tests.
 - Lexer and Parser coverage enforcement completed successfully.
 - Race detector was still running; fuzz and vet were pending.
+
+
+### 2026-12-20 — Increment 1268: CI baseline triage
+- Downloaded and inspected CI #3399 diagnostics and coverage artifacts.
+- Grouped 110 top-level test failures: Lexer 15, Object 24, Parser 31, VM 40.
+- Formatting repair is confirmed effective; 100% Lexer/Parser coverage enforcement, three fuzz stages, and vet passed.
+- Race job failed on the same ordinary assertion failures; the race log contains no explicit data-race warning.
+- Created the package-by-package baseline repair plan. Increment 1267 streaming interpreter implementation is gated until the baseline is green.
