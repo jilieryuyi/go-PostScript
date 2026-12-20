@@ -1719,3 +1719,16 @@
 - The same test failure caused both `go test ./...` and `go test -race ./...` to fail. gofmt, both 100% statement-coverage gates, all three fuzz targets, and `go vet ./...` succeeded.
 - Removed the incorrect fixed-line assumption; retained exact start/end byte-offset assertions. Fix commit: `ba171a74e0c97f24f3e2edd02143d87f3ac9d766`.
 - Replacement CI #3759 (run `50666470327`) started on the fix commit. Increment 1498 remains IN PROGRESS until this run passes all steps.
+
+## 2026-12-21 — Increment 1498 完成与 CI 验收
+- Increment 1498 覆盖 BOS Type 4 Boolean、Type 0 Null、Type 10 Mark，在大端/小端编码及顶层、数组、过程、字典值上下文中经公共 ParseSource 进入 AST。
+- CI #3758 的失败原因是测试错误假设二进制 payload 不含换行字节；修复后只断言精确字节偏移，不再固定行号。
+- 最终源 SHA：`ba171a74e0c97f24f3e2edd02143d87f3ac9d766`；CI #3759（run `50666470327`）20 个步骤全部成功，包括 gofmt、完整测试、Lexer/Parser 100% 覆盖率门禁、Race、三个 Fuzz 和 Vet。
+- 测试继续集中在 `parser/parser_test.go`，无新增测试文件、无生产代码变更。
+
+## 2026-12-21 — Increment 1499 计划归档
+- 下一增量聚焦 BOS Type 1 有符号 32 位整数的 ParseSource 集成：int32 最小值、-1、0、最大值。
+- 在大端/小端 BOS 编码下覆盖顶层、ASCII 数组、过程、字典值四种上下文，检查 int64 符号扩展、Integer 原子属性、AST 顺序和精确字节跨度。
+- 已审查现有 Lexer 边界测试和 Parser Type 1 tag metadata 测试；现有 Parser 测试未断言完整的 Type 1 有符号值矩阵。
+- 测试继续集中在 `parser/parser_test.go`，不新增测试文件；先归档计划，再实施。
+- 计划：`docs/plans/2026-12-21-postscript-bos-signed-integer-parse-source-increment-1499.md`。
