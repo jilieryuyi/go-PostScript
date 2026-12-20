@@ -591,3 +591,15 @@
 - Assertions verify exact root count/order, each decoded integer remains attached to its own BOS root, and source spans do not overlap across the complete stream.
 - Source commit: `143b303e6aeb782efbc8a0f636b278d49e9a72ec`. CI #3616 pending; validation not yet claimed.
 - No production changes and no new test files.
+
+
+## 2026-12-20 — Increment 1433 validation closure
+- CI #3616 (run `50613108292`, source SHA `143b303e6aeb782efbc8a0f636b278d49e9a72ec`) completed successfully: gofmt, full tests, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
+- The sequential mixed-source test verifies four consecutive BOS variants retain independent roots, values and source spans.
+
+## 2026-12-20 — Increment 1434: public-source BOS byte-order and composite-depth matrix
+- Archived `docs/plans/2026-12-20-public-source-bos-composite-depth-matrix-increment-1434.md` before source changes.
+- Added twelve cases through `ParseSourceWithMaxDepth`: four BOS token variants (128–131) nested in each ASCII composite kind (array, procedure, dictionary).
+- All twelve reject the combined nesting at depth 2 and accept the exact depth-3 boundary; accepted ASTs assert the enclosing node kind and referenced integer 73.
+- Source commit: `35773cafefbacaaaab7f10de71f2ea8ba615343e`. CI #3617 (run `50613409386`) is in progress; validation not yet claimed.
+- No production code changes and no new test files.
