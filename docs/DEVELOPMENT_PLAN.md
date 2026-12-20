@@ -7367,3 +7367,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Obtain runner allocation and inspect completed CI output.
 - [ ] Fix only reproducible failures; preserve module test grouping and 100.0% Lexer/Parser coverage.
 - Status: static review found no verified defect; CI validation remains blocked.
+
+
+### 2026-12-20 — Increment 1373: Lexer token-boundary and literal audit
+- [x] Archive `docs/plans/2026-12-20-lexer-token-boundary-and-literal-audit-increment-1373.md`.
+- [x] Recheck CI #3528/job `156105493117`: still queued without steps or logs; no newer run.
+- [x] Audit word/name/numeric classification, delimiters, literal and hex strings, ASCII85 validation, comments/whitespace, and source positions.
+- [x] Audit binary scalar, homogeneous array, BOS framing, byte-order and payload-bound checks.
+- [x] Confirm lexer tests remain grouped in `lexer/lexer_test.go`; no speculative source changes.
+- [ ] Obtain hosted-runner allocation and inspect completed CI.
+- [ ] Apply evidence-backed fixes; preserve 100.0% Lexer/Parser statement coverage.
+- Status: static review found no verified defect; source validation remains blocked by hosted-runner allocation.
