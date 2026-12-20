@@ -5105,9 +5105,20 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 	}
 	for i := 0; i < 2; i++ {
 		branch := sharedCycleNode.Children[i]
-		if branch.Kind != ArrayNode || len(branch.Children) != 1 ||
-			branch.Children[0].Kind != ArrayNode || len(branch.Children[0].Children) != 0 {
-			t.Errorf("shared-cycle sibling %d did not independently expand and close at its repeated array index: %#v", i, branch)
+		if branch.Kind != ArrayNode || len(branch.Children) != 1 {
+			t.Errorf("shared-cycle sibling %d = %#v, want one referenced array", i, branch)
+			continue
+		}
+		descendant := branch.Children[0]
+		if i == 0 {
+			if descendant.Kind != ArrayNode || len(descendant.Children) != 0 {
+				t.Errorf("first shared-cycle sibling closure = %#v, want empty self-cycle closure", descendant)
+			}
+			continue
+		}
+		if descendant.Kind != ArrayNode || len(descendant.Children) != 1 ||
+			descendant.Children[0].Kind != ArrayNode || len(descendant.Children[0].Children) != 0 {
+			t.Errorf("second shared-cycle sibling path = %#v, want shared descendant followed by its empty cycle closure", descendant)
 		}
 	}
 	lastSibling := sharedCycleNode.Children[2]
@@ -13566,32 +13577,36 @@ func TestParseSourceBOSInsideProcedurePreservesSiblingOrder(t *testing.T) {
 		t.Errorf("first Procedure child = %#v, want literal name before", before)
 	}
 	firstBOS := procedure.Children[1]
-	if firstBOS.Kind != ArrayNode || len(firstBOS.Children) != 2 {
-		t.Fatalf("first BOS Procedure child = %#v, want array with two names", firstBOS)
+	if firstBOS.Kind != ArrayNode || len(firstBOS.Children) != 1 ||
+		firstBOS.Children[0].Kind != ArrayNode || len(firstBOS.Children[0].Children) != 2 {
+		t.Fatalf("first BOS Procedure child = %#v, want BOS wrapper containing one two-name array root", firstBOS)
 	}
-	if firstBOS.Children[0].Token.Kind != lexer.Name || firstBOS.Children[0].Token.Value != "procedure-71" ||
-		!firstBOS.Children[0].Executable {
-		t.Errorf("first Type 3 BOS name = %#v, want executable resolved name", firstBOS.Children[0])
+	firstRoot := firstBOS.Children[0]
+	if firstRoot.Children[0].Token.Kind != lexer.Name || firstRoot.Children[0].Token.Value != "procedure-71" ||
+		!firstRoot.Children[0].Executable {
+		t.Errorf("first Type 3 BOS name = %#v, want executable resolved name", firstRoot.Children[0])
 	}
-	if firstBOS.Children[1].Token.Kind != lexer.ImmediatelyEvaluatedName ||
-		firstBOS.Children[1].Token.Value != "procedure-72" || firstBOS.Children[1].Executable {
-		t.Errorf("first Type 6 BOS name = %#v, want immediately-evaluated resolved name", firstBOS.Children[1])
+	if firstRoot.Children[1].Token.Kind != lexer.ImmediatelyEvaluatedName ||
+		firstRoot.Children[1].Token.Value != "procedure-72" || firstRoot.Children[1].Executable {
+		t.Errorf("first Type 6 BOS name = %#v, want immediately-evaluated resolved name", firstRoot.Children[1])
 	}
 	middle := procedure.Children[2]
 	if middle.Token.Kind != lexer.LiteralName || middle.Token.Value != "middle" {
 		t.Errorf("third Procedure child = %#v, want literal name middle", middle)
 	}
 	secondBOS := procedure.Children[3]
-	if secondBOS.Kind != ArrayNode || len(secondBOS.Children) != 2 {
-		t.Fatalf("second BOS Procedure child = %#v, want a separate array with two names", secondBOS)
+	if secondBOS.Kind != ArrayNode || len(secondBOS.Children) != 1 ||
+		secondBOS.Children[0].Kind != ArrayNode || len(secondBOS.Children[0].Children) != 2 {
+		t.Fatalf("second BOS Procedure child = %#v, want a separate BOS wrapper containing a two-name array root", secondBOS)
 	}
-	if secondBOS.Children[0].Token.Kind != lexer.Name || secondBOS.Children[0].Token.Value != "procedure-73" ||
-		!secondBOS.Children[0].Executable {
-		t.Errorf("second Type 3 BOS name = %#v, want executable resolved name", secondBOS.Children[0])
+	secondRoot := secondBOS.Children[0]
+	if secondRoot.Children[0].Token.Kind != lexer.Name || secondRoot.Children[0].Token.Value != "procedure-73" ||
+		!secondRoot.Children[0].Executable {
+		t.Errorf("second Type 3 BOS name = %#v, want executable resolved name", secondRoot.Children[0])
 	}
-	if secondBOS.Children[1].Token.Kind != lexer.ImmediatelyEvaluatedName ||
-		secondBOS.Children[1].Token.Value != "procedure-74" || secondBOS.Children[1].Executable {
-		t.Errorf("second Type 6 BOS name = %#v, want immediately-evaluated resolved name", secondBOS.Children[1])
+	if secondRoot.Children[1].Token.Kind != lexer.ImmediatelyEvaluatedName ||
+		secondRoot.Children[1].Token.Value != "procedure-74" || secondRoot.Children[1].Executable {
+		t.Errorf("second Type 6 BOS name = %#v, want immediately-evaluated resolved name", secondRoot.Children[1])
 	}
 	after := procedure.Children[4]
 	if after.Token.Kind != lexer.LiteralName || after.Token.Value != "after" {
@@ -13687,14 +13702,16 @@ func TestParseSourceBOSInsideNestedDictionaryArrayProcedure(t *testing.T) {
 		t.Errorf("first Procedure child = %#v, want literal name before", procedure.Children[0])
 	}
 	bos := procedure.Children[1]
-	if bos.Kind != ArrayNode || len(bos.Children) != 2 {
-		t.Fatalf("nested BOS = %#v, want ArrayNode with two names", bos)
+	if bos.Kind != ArrayNode || len(bos.Children) != 1 ||
+		bos.Children[0].Kind != ArrayNode || len(bos.Children[0].Children) != 2 {
+		t.Fatalf("nested BOS = %#v, want BOS wrapper containing an ArrayNode with two names", bos)
 	}
-	if bos.Children[0].Token.Kind != lexer.Name || bos.Children[0].Token.Value != "nested-81" || !bos.Children[0].Executable {
-		t.Errorf("Type 3 BOS name = %#v, want executable resolved name nested-81", bos.Children[0])
+	bosRoot := bos.Children[0]
+	if bosRoot.Children[0].Token.Kind != lexer.Name || bosRoot.Children[0].Token.Value != "nested-81" || !bosRoot.Children[0].Executable {
+		t.Errorf("Type 3 BOS name = %#v, want executable resolved name nested-81", bosRoot.Children[0])
 	}
-	if bos.Children[1].Token.Kind != lexer.ImmediatelyEvaluatedName || bos.Children[1].Token.Value != "nested-82" || bos.Children[1].Executable {
-		t.Errorf("Type 6 BOS name = %#v, want immediately-evaluated resolved name nested-82", bos.Children[1])
+	if bosRoot.Children[1].Token.Kind != lexer.ImmediatelyEvaluatedName || bosRoot.Children[1].Token.Value != "nested-82" || bosRoot.Children[1].Executable {
+		t.Errorf("Type 6 BOS name = %#v, want immediately-evaluated resolved name nested-82", bosRoot.Children[1])
 	}
 	if procedure.Children[2].Token.Kind != lexer.LiteralName || procedure.Children[2].Token.Value != "after" {
 		t.Errorf("last Procedure child = %#v, want literal name after", procedure.Children[2])
@@ -14779,7 +14796,7 @@ func TestParseSharedNestedBOSRecordsFromDistinctTokenRoots(t *testing.T) {
 		second.Children[0].Kind != ArrayNode || len(second.Children[0].Children) != 1 {
 		t.Fatalf("second token AST = %#v, want shared -> integer", second)
 	}
-	firstLeaf := &first.Children[0].Children[0]
+	firstLeaf := &first.Children[0].Children[0].Children[0]
 	secondLeaf := &second.Children[0].Children[0]
 	if firstLeaf.Kind != ArrayNode || len(firstLeaf.Children) != 0 ||
 		secondLeaf.Kind != AtomNode || secondLeaf.Token.Kind != lexer.Integer || secondLeaf.Token.Value != int64(99) {
@@ -18850,7 +18867,7 @@ func FuzzParseBOSDeclaredRootReferencedTailIsolation(f *testing.F) {
 		case 4:
 			ref.Offset = 1
 			ref.Length = -1
-			wantError = "binary array reference length metadata does not match payload"
+			wantError = "binary array reference has negative offset or length"
 		}
 		root := lexer.BinaryObject{Type: 9, Length: uint16(ref.Length), Value: ref}
 		sequenceObjects := append([]lexer.BinaryObject{root}, objects...)
@@ -21625,10 +21642,11 @@ func TestParseTransitiveOverlappingBOSRootsMaterializeIndependently(t *testing.T
 	}
 	wantValues := []int64{41, 82, 123}
 	for i, node := range program.Nodes {
-		if node.Kind != ArrayNode || len(node.Children) != 1 {
-			t.Fatalf("node %d = %#v, want one-element array", i, node)
+		if node.Kind != ArrayNode || len(node.Children) != 1 ||
+			node.Children[0].Kind != ArrayNode || len(node.Children[0].Children) != 1 {
+			t.Fatalf("node %d = %#v, want BOS wrapper containing one one-element array root", i, node)
 		}
-		leaf := node.Children[0]
+		leaf := node.Children[0].Children[0]
 		if leaf.Kind != AtomNode || leaf.Token.Kind != lexer.Integer || leaf.Token.Value != wantValues[i] {
 			t.Fatalf("node %d leaf = %#v, want integer %d", i, leaf, wantValues[i])
 		}
@@ -32954,8 +32972,8 @@ func TestBinaryObjectCycleClosureDepthBoundaryAndRollback(t *testing.T) {
 		if !ok || syntaxErr.Message != "binary object nesting depth exceeded" || syntaxErr.Position != position {
 			t.Fatalf("materialization error = %#v, want nesting-depth SyntaxError at %+v", err, position)
 		}
-		if nodes != 3 {
-			t.Errorf("materialized node count = %d, want 3 including rejected cycle closure", nodes)
+		if nodes != 0 {
+			t.Errorf("materialized node count after failed transaction = %d, want rollback to entry value 0", nodes)
 		}
 		if len(path) != 0 {
 			t.Errorf("path after failed materialization = %v, want empty path after deferred rollback", path)
