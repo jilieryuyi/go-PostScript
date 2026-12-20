@@ -1834,3 +1834,8 @@
 - Plan: `docs/plans/2026-12-21-postscript-bos-ieee754-real-parse-source-context-increment-1505.md`.
 
 - [x] Source commit: `e7e49fc7bf5e35e072b0764a6a274af963a318fb`; hosted CI validation pending.
+
+### Increment 1505 CI follow-up — EOF formatting correction
+- [x] CI #3773 (run `50670085886`) failed gofmt because `parser/parser_test.go` had an extra blank line at EOF; `go test ./...` was skipped.
+- [x] Removed the extra blank line, retaining exactly one final newline, in commit `e95dcc838f3cadb477221addca42947870e91645`.
+- [ ] Replacement CI on the corrected source SHA pending.
