@@ -47641,3 +47641,90 @@ func TestParseSourceBOSPrimitiveAtomsAcrossCompositeContexts(t *testing.T) {
 		})
 	}
 }
+
+
+func TestParseSourceBOSSignedIntegerAtomsAcrossCompositeContexts(t *testing.T) {
+	type context struct {
+		name       string
+		prefix     []byte
+		suffix     []byte
+		root       NodeKind
+		dictionary bool
+	}
+	contexts := []context{
+		{name: "top-level", root: ArrayNode},
+		{name: "array", prefix: []byte{'['}, suffix: []byte{']'}, root: ArrayNode},
+		{name: "procedure", prefix: []byte{'{'}, suffix: []byte{'}'}, root: ProcedureNode},
+		{name: "dictionary-value", prefix: []byte("<< /k "), suffix: []byte(" >>"), root: DictionaryNode, dictionary: true},
+	}
+	values := []int32{int32(-1 << 31), -1, 0, int32(1<<31 - 1)}
+
+	for _, little := range []bool{false, true} {
+		endian := "big-endian"
+		tokenType := byte(128)
+		if little {
+			endian = "little-endian"
+			tokenType = 129
+		}
+		t.Run(endian, func(t *testing.T) {
+			var payload []byte
+			for _, value := range values {
+				payload = append(payload, bosParserObject(1, 0, uint32(value), little)...)
+			}
+			bos := bosParserSource(tokenType, byte(len(values)), payload)
+
+			for _, context := range contexts {
+				context := context
+				t.Run(context.name, func(t *testing.T) {
+					source := append([]byte(nil), context.prefix...)
+					bosStart := len(source)
+					source = append(source, bos...)
+					bosEnd := len(source)
+					source = append(source, context.suffix...)
+
+					program, err := ParseSource(source)
+					if err != nil {
+						t.Fatalf("ParseSource() error = %v", err)
+					}
+					if program == nil || len(program.Nodes) != 1 || program.Nodes[0].Kind != context.root {
+						t.Fatalf("program = %#v, want one %v root", program, context.root)
+					}
+					root := program.Nodes[0]
+					var bosNode Node
+					switch context.name {
+					case "top-level":
+						bosNode = root
+					case "array", "procedure":
+						if len(root.Children) != 1 {
+							t.Fatalf("outer children = %d, want one BOS array", len(root.Children))
+						}
+						bosNode = root.Children[0]
+					case "dictionary-value":
+						if len(root.Children) != 2 || root.Children[0].Token.Kind != lexer.LiteralName ||
+							root.Children[0].Token.Value != "k" {
+							t.Fatalf("dictionary operands = %#v, want /k and BOS value", root.Children)
+						}
+						bosNode = root.Children[1]
+					}
+					if bosNode.Token.Kind != lexer.BinaryObjectSequence || bosNode.Kind != ArrayNode {
+						t.Fatalf("BOS node = %#v, want BinaryObjectSequence array", bosNode)
+					}
+					if bosNode.Token.Start.Offset != bosStart || bosNode.Token.End.Offset != bosEnd {
+						t.Errorf("BOS source byte span = [%d,%d), want [%d,%d)",
+							bosNode.Token.Start.Offset, bosNode.Token.End.Offset, bosStart, bosEnd)
+					}
+					if len(bosNode.Children) != len(values) {
+						t.Fatalf("BOS children = %d, want %d signed integer atoms", len(bosNode.Children), len(values))
+					}
+					for i, value := range values {
+						got := bosNode.Children[i]
+						if got.Kind != AtomNode || got.Token.Kind != lexer.Integer ||
+							got.Token.Value != int64(value) || got.Executable {
+							t.Errorf("BOS integer %d = %#v, want literal Integer atom %d", i, got, value)
+						}
+					}
+				})
+			}
+		})
+	}
+}
