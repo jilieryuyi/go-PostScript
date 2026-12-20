@@ -41842,6 +41842,117 @@ func TestSyntaxErrorNilReceiverError(t *testing.T) {
 }
 
 
+// TestParseHomogeneousIEEE754FiniteSourceToAST preserves finite binary32 values
+// and continues parsing the source immediately after each opaque array payload.
+func TestParseHomogeneousIEEE754FiniteSourceToAST(t *testing.T) {
+	encodings := []struct {
+		name      string
+		code      byte
+		order     binary.ByteOrder
+		littleHdr bool
+	}{
+		{name: "ieee-big-endian", code: 48, order: binary.BigEndian},
+		{name: "native-big-header", code: 49, order: binary.NativeEndian},
+		{name: "ieee-little-endian", code: 176, order: binary.LittleEndian, littleHdr: true},
+		{name: "native-little-header", code: 177, order: binary.NativeEndian, littleHdr: true},
+	}
+	patterns := []struct {
+		name string
+		bits uint32
+	}{
+		{name: "positive-zero", bits: 0x00000000},
+		{name: "negative-zero", bits: 0x80000000},
+		{name: "smallest-positive-subnormal", bits: 0x00000001},
+		{name: "smallest-negative-subnormal", bits: 0x80000001},
+		{name: "positive-one", bits: 0x3f800000},
+		{name: "negative-two-point-five", bits: 0xc0200000},
+		{name: "maximum-positive-finite", bits: 0x7f7fffff},
+		{name: "maximum-negative-finite", bits: 0xff7fffff},
+	}
+
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			source := []byte{149, encoding.code, 0, byte(len(patterns))}
+			if encoding.littleHdr {
+				source[2], source[3] = byte(len(patterns)), 0
+			}
+			payloadStart := len(source)
+			for _, pattern := range patterns {
+				payload := make([]byte, 4)
+				encoding.order.PutUint32(payload, pattern.bits)
+				source = append(source, payload...)
+			}
+			payloadEnd := len(source)
+			source = append(source, '7')
+
+			tokens, err := lexer.New(source).All()
+			if err != nil {
+				t.Fatalf("lex homogeneous binary32 source: %v", err)
+			}
+			if len(tokens) != 3 || tokens[0].Kind != lexer.HomogeneousNumberArray ||
+				tokens[1].Kind != lexer.Integer || tokens[1].Value != int64(7) ||
+				tokens[2].Kind != lexer.EOF {
+				t.Fatalf("tokens = %#v, want homogeneous array, integer 7, and EOF", tokens)
+			}
+			if tokens[0].Start.Offset != 0 || tokens[0].End.Offset != payloadEnd ||
+				tokens[1].Start.Offset != payloadEnd || tokens[1].End.Offset != len(source) {
+				t.Fatalf("token spans = array [%d,%d), trailing [%d,%d); want [0,%d), [%d,%d)",
+					tokens[0].Start.Offset, tokens[0].End.Offset,
+					tokens[1].Start.Offset, tokens[1].End.Offset,
+					payloadEnd, payloadEnd, len(source))
+			}
+			if payloadStart != 4 {
+				t.Fatalf("payload start = %d, want 4-byte binary header", payloadStart)
+			}
+
+			program, err := New(tokens).Parse()
+			if err != nil {
+				t.Fatalf("parse finite homogeneous array source: %v", err)
+			}
+			if program == nil || len(program.Nodes) != 2 {
+				t.Fatalf("program = %#v, want array and trailing integer nodes", program)
+			}
+			arrayNode := program.Nodes[0]
+			if arrayNode.Kind != ArrayNode || len(arrayNode.Children) != len(patterns) {
+				t.Fatalf("array AST = %#v, want %d children", arrayNode, len(patterns))
+			}
+			if arrayNode.Token.Start.Offset != 0 || arrayNode.Token.End.Offset != payloadEnd {
+				t.Fatalf("array AST span = [%d,%d), want [0,%d)",
+					arrayNode.Token.Start.Offset, arrayNode.Token.End.Offset, payloadEnd)
+			}
+
+			for i, pattern := range patterns {
+				child := arrayNode.Children[i]
+				want := float64(math.Float32frombits(pattern.bits))
+				got, ok := child.Token.Value.(float64)
+				if child.Kind != AtomNode || child.Token.Kind != lexer.Real || !ok {
+					t.Errorf("%s: child = %#v, want Real AtomNode with float64 value", pattern.name, child)
+					continue
+				}
+				if math.Float64bits(got) != math.Float64bits(want) {
+					t.Errorf("%s: value bits = %#x, want %#x (value %g)",
+						pattern.name, math.Float64bits(got), math.Float64bits(want), want)
+				}
+				if pattern.bits == 0x80000000 && !math.Signbit(got) {
+					t.Errorf("%s: sign bit was lost", pattern.name)
+				}
+				if pattern.bits == 0x00000000 && math.Signbit(got) {
+					t.Errorf("%s: unexpected negative sign bit", pattern.name)
+				}
+			}
+
+			trailing := program.Nodes[1]
+			if trailing.Kind != AtomNode || trailing.Token.Kind != lexer.Integer ||
+				trailing.Token.Value != int64(7) ||
+				trailing.Token.Start.Offset != payloadEnd ||
+				trailing.Token.End.Offset != len(source) {
+				t.Fatalf("trailing AST node = %#v, want integer 7 at [%d,%d)",
+					trailing, payloadEnd, len(source))
+			}
+		})
+	}
+}
+
 // TestParseHomogeneousIEEE754NonFiniteSourceToAST rejects exceptional
 // binary32 values after decoding every IEEE/native and byte-order encoding.
 // This pins the Lexer-to-Parser validation boundary using actual source bytes.
