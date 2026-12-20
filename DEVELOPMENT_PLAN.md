@@ -793,3 +793,8 @@
 - [x] Asserted nested/outer dictionary structure, values 17/29, BOS wrapper spans, and following inner/outer ASCII key/value positions.
 - [x] No production changes or new test files; source commit `c7c399f2400e21fdeca7a608deaa2bcbce3b7a1e`.
 - [ ] Hosted CI validation pending.
+
+### Increment 1449 CI correction
+- [x] CI #3643 exposed two extra blank lines before the new Parser test; gofmt failed and the test step was skipped.
+- [x] Removed the extra blank lines in commit `36458c693dae10eb866f27cffd8ac4fbdff878e3`.
+- [ ] Validate the formatting-fix commit with all hosted CI gates.
