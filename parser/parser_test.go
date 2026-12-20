@@ -49206,10 +49206,10 @@ func TestParseSourceBOSArrayReferenceValidationAcrossContexts(t *testing.T) {
 		{name: "dictionary-value", prefix: []byte("<< /k "), suffix: []byte(" >>")},
 	}
 	cases := []struct {
-		name         string
-		offset       uint32
-		length       uint16
-		records      []struct {
+		name    string
+		offset  uint32
+		length  uint16
+		records []struct {
 			code   byte
 			length uint16
 			value  uint32
