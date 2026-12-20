@@ -326,3 +326,20 @@ PLRM 第三版 §3.14.1 表 3.26 将表示码 177 映射为 49（32-bit Native R
 - 但 #3529 整个 workflow 的最终 conclusion 为 cancelled，因此不得把整个 workflow 描述为 CI success。此处仅说明各已执行步骤成功。
 - 当前源码提交 `a76429f` 的验收运行是 #3539，仍为 queued 且尚无 Runner/步骤。Increment 1374 仍未获得最终 CI 验收。
 - 语言规范逐项核验及真实 PS/EPS 混合编码样本仍未完成；Go 语句覆盖率不能替代规范符合性。
+
+
+## 2026-12-20 — PLRM §3.2 ASCII 词法审计映射（Increment 1376）
+
+本轮检查 `lexer/lexer.go` 与集中测试 `lexer/lexer_test.go`，将现有实现和回归证据建立如下映射。此表是当前代码/测试证据索引，不代表已完成 PLRM 全部规范符合性认证。
+
+| 规范区域 | 实现入口 | 已有集中回归用例 |
+|---|---|---|
+| 空白与注释 | `isWhite`、`skipSpaceAndComments`、`advance` | `TestLexAllWhitespaceAndCommentLineEndings`、`TestLexFormFeedTerminatesComment`、`TestLexCROnlyCommentAndPosition`、`TestLexCommentSeparatesAdjacentTokens` |
+| 十进制与 radix 数值 | `scanWord`、`parseNumber`、`numericSyntax`、`realSyntax`、`radixDigits` | `TestLexPLRMNumberGrammarConformance`、`TestLexNumericRangeAndRadixBoundaries`、`TestLexEveryRadixDigitBoundary`、`TestLexEveryLegalRadixDigitValue`、`TestLexDecimalExponentOverflowAndMalformedClassification` |
+| 名称与转义字节 | `scanWord`、`scanName`、`decodeName` | `TestLexNameEscapes`、`TestLexEmptyAndImmediatelyEvaluatedNames`、`TestLexNameEscapesDecodeEveryByteValue`、`TestLexNameEscapesCanEncodeDelimiterBytes`、`TestLexNameDelimiterBoundaries` |
+| 嵌套字符串与转义 | `scanString`、`advance` | `TestLexNestedStringAndLineContinuation`、`TestLexEveryStringEscape`、`TestLexStringOctalEscapesExhaustive`、`TestLexStringLineContinuationPreservesSourcePositions`、`TestLexTruncatedOctalStringEscapesReachStableEOF` |
+| 十六进制字符串 | `scanHexString` | `TestLexHexStrings`、`TestLexHexStringsAcceptEveryPostScriptWhitespaceByte`、`TestLexHexErrorPointsAtInvalidByte`、`TestLexHexErrorPositionAfterCRLF` |
+| ASCII85 字符串 | `scanASCII85`、`validateASCII85`、`decodeASCII85Token` | `TestLexASCII85PartialTupleBoundaries`、`TestLexASCII85RejectsOutOfRangeDigitsAndOverflowingTuples`、`TestLexASCII85AcceptsEveryPostScriptWhitespaceByte`、`TestLexASCII85TerminatorAndEOFBoundaries` |
+| 定界符、位置与恢复 | `Next`、`isDelimiterOrSpace`、`token`、`advance` | `TestLexDelimiterBoundariesInsideNames`、`TestLexTokenTextAndPositions`、`TestLexCRLFPositionAndOffsets`、`TestLexErrorsLeaveDeterministicNextState`、`TestLexerErrorRecoveryAndEOFState` |
+
+审计结论：当前复核没有发现足以支持新增源码补丁的具体 §3.2 缺陷；既有集中测试已覆盖上述主要边界，因此没有增加重复测试，也没有新增测试文件。仍未完成的规范逐项证明、真实 PS/EPS 样本语料及 ASCII/Binary 混合编码符合性继续保持未完成状态。源码审阅与 Go 语句覆盖率均不能替代完整规范符合性验证。
