@@ -2236,3 +2236,9 @@
 - The Parser must remain structural; runtime operand-stack checks and operator execution stay outside this layer.
 
 - CI #3823 的 Race Detector 与 Lexer Grammar Fuzz 已通过；Parser Source Fuzz 正在执行，Parser Token Fuzz、Vet 和诊断上传待完成。
+
+
+## 2026-12-21 — Increment 1522 验收完成
+- CI #3823 / run 50681466241 已在源码 SHA `fb0a2abab9668e582a837afb1d67ada60374aed1` 上成功完成。
+- gofmt、完整 `go test ./...`、Lexer/Parser 各 100.0% 语句覆盖率、Race、Lexer Grammar Fuzz、Parser Source Fuzz、Parser Token Fuzz、`go vet ./...`、覆盖率与诊断产物上传全部通过。
+- 原创 EPS/DSC 样例通过公开 ParseSource 解析，验证八个根节点、嵌套过程/字典/数组、转义字符串、数值、图形操作符及 CRLF 源位置。确定性测试和 Fuzz seed 共用同一 helper；无生产代码变更、无新增测试文件。
