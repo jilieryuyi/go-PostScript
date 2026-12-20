@@ -1940,3 +1940,13 @@
 - Validation: gofmt, focused/full tests, race, vet, fuzz, and coverage not run locally; no pass is claimed.
 - CI: final commit run confirmation pending; repair any demonstrated failures.
 - Plan archive: docs/plans/2026-12-20-parser-token-traversal-nil-guard-increment-1297.md.
+
+
+### 2026-12-20 — Increment 1298: consolidate Parser nil-receiver regressions
+- [x] Re-check Go CI #3455 (run 50576976168): Test Job remains queued; no execution result is available.
+- [x] Audit all Parser pointer-receiver helpers; current() and endPosition() already handle nil and have boundary coverage.
+- [x] Consolidate parseTokens nil-receiver coverage into TestParserInternalEntryPointsRejectNilReceiver, alongside parseObject, parseComposite, and parseDictionary.
+- [x] Remove the now-redundant standalone nil parseTokens test; retain a single table-driven regression suite in parser/parser_test.go.
+- Validation: gofmt, focused/full tests, race, vet, fuzz, and coverage not run locally; no pass is claimed.
+- CI: final commit run confirmation pending; repair any demonstrated failures.
+- Plan archive: docs/plans/2026-12-20-parser-nil-receiver-test-consolidation-increment-1298.md.
