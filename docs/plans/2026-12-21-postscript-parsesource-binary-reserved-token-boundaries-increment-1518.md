@@ -54,3 +54,11 @@ PLANNED — no implementation changes yet.
 - [x] Corrected gofmt alignment and compared string(got) with array.Token.Text in commit 889cea9db7f06beaa57e4477b0d9673f5c52b159.
 - [ ] Replacement CI on corrected main source SHA must pass all gates before Increment 1518 is accepted.
 - Status: FIX APPLIED — REPLACEMENT CI PENDING.
+
+
+### Replacement CI #3810 progress
+- [x] CI #3810 / run 50677862710 checks out corrected source SHA 4ab7a35cd6fa3a0c4851bf0a8d777ad33b1c9255.
+- [x] gofmt passed.
+- [x] Full `go test ./...` passed.
+- [ ] Lexer/Parser coverage enforcement, Race, all three Fuzz targets, Vet, and diagnostics are still running/pending.
+- Status remains IMPLEMENTED — ACCEPTANCE PENDING.
