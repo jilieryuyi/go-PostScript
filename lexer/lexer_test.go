@@ -5700,40 +5700,22 @@ func FuzzDecodeBinaryObjectSequenceRejectsMalformedPayloadsSafely(f *testing.F) 
 
 // FuzzDecodeNameEscapesMatchesReference checks arbitrary PostScript name bytes
 // against a small independent implementation of the #xx escape grammar.
-func FuzzDecodeNameEscapesMatchesReference(f *testing.F) {
-	for _, seed := range [][]byte{
-		{}, []byte("plain-name"), []byte("#20"), []byte("a#2Fb"),
-		[]byte("##23"), []byte("#00#7f#FF"), []byte("#"), []byte("#0"),
-		[]byte("#GG"), []byte("name#2"), []byte("a#2g"), []byte("a#2G"),
-		[]byte{0, '#', '0', '0', 0xff}, []byte{'#', '2', 'f', '/', '#', '4', '1'},
-	} {
+func FuzzPostScriptNamePreservesHashBytes(f *testing.F) {
+	for _, seed := range []string{"plain-name", "#20", "a#2Fb", "##23", "#00#7f#FF", "#", "#0", "#GG", "name#2", "a#2g"} {
 		f.Add(seed)
 	}
-	f.Fuzz(func(t *testing.T, source []byte) {
-		want := make([]byte, 0, len(source))
-		valid := true
-		for i := 0; i < len(source); i++ {
-			if source[i] != '#' {
-				want = append(want, source[i])
-				continue
+	f.Fuzz(func(t *testing.T, suffix string) {
+		for i := 0; i < len(suffix); i++ {
+			b := suffix[i]
+			if isWhite(b) || isDelimiterOrSpace(b) || isBinaryTokenIntroducer(b) {
+				return
 			}
-			if i+2 >= len(source) || !isHex(source[i+1]) || !isHex(source[i+2]) {
-				valid = false
-				break
-			}
-			want = append(want, hexValue(source[i+1])<<4|hexValue(source[i+2]))
-			i += 2
 		}
-		got, err := decodeName(source)
-		if valid {
-			if err != nil {
-				t.Fatalf("decodeName(%q) unexpected error: %v", source, err)
-			}
-			if got != string(want) {
-				t.Fatalf("decodeName(%q) = %q, want %q", source, got, string(want))
-			}
-		} else if err == nil {
-			t.Fatalf("decodeName(%q) succeeded for malformed #xx escape: %q", source, got)
+		source := "x" + suffix
+		tokens, err := New([]byte(source)).All()
+		if err != nil { t.Fatalf("Lex(%q) error = %v", source, err) }
+		if len(tokens) != 2 || tokens[0].Kind != Name || tokens[0].Value != source || tokens[1].Kind != EOF {
+			t.Fatalf("Lex(%q) = %#v, want exact executable name and EOF", source, tokens)
 		}
 	})
 }
