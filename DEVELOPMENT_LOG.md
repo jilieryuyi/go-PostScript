@@ -2412,3 +2412,11 @@
 - Added end-to-end regression for references sharing an object-table start but declaring different lengths; the resulting arrays must remain distinct.
 - Both cases exercise PostScript `eq` through parser, object conversion, and VM. No production changes and no new test file.
 - Test commit: `0ef8f56bc627b9ab708838d9968c31d5881818a4`. Hosted CI pending.
+
+
+## 2026-12-21 — Increment 1533 completed
+- Added end-to-end regression proving two separate BOS sequences with identical local offsets/lengths do not share runtime array identity.
+- Added regression proving two references with the same object-table start but different lengths remain distinct PostScript arrays.
+- Both tests use `eq` through the parser/conversion/VM pipeline and remain grouped in existing `vm/vm_test.go`; no production change or new test file.
+- Hosted CI #3890 passed on exact SHA `91d4a978aa5bfddecd40e837093da3775cf4a156`: gofmt, `go test ./...`, 100% Lexer/Parser coverage, Race, all three Fuzz targets, Vet, and diagnostics upload.
+- Increment 1533 marked complete. Final documentation closure will receive its own CI run.
