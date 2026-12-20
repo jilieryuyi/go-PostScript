@@ -56,3 +56,11 @@ IN PROGRESS — public ParseSource homogeneous-array matrix committed; final qua
 - [x] Lexer and Parser coverage collection passed; both 100.0% coverage enforcement checks passed.
 - [ ] Race detector is running; three Fuzz targets and Vet remain pending.
 - Status remains IMPLEMENTED — ACCEPTANCE PENDING.
+
+
+### CI #3806 fuzz progress
+- [x] Race detector passed.
+- [x] Lexer grammar fuzz target passed.
+- [ ] Parser source grammar fuzz target is running.
+- [ ] Parser arbitrary-token-stream fuzz, Vet, and diagnostic artifact upload remain pending.
+- Status remains IMPLEMENTED — ACCEPTANCE PENDING.
