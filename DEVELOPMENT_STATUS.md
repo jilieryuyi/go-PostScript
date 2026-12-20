@@ -997,3 +997,15 @@
 - [x] Public ParseSource test now asserts escaped delimiters, escaped backslash, nested unescaped parentheses, decoded bytes, original spelling/source slice, AST literal attribute, exact source span, and following `/after 9` operands.
 - [x] Added matching source to existing `FuzzParserNeverPanics`; corrected the fuzz seed to exactly match the test's escape spelling.
 - [ ] Hosted CI for final source SHA `400398f48fd0e87ce600b1c42519a0000583c761` pending.
+
+
+## Increment 1459 — COMPLETED
+- [x] Public ParseSource escaped-delimiter/nested-string integration and matching Fuzz seed committed.
+- [x] CI #3667 (`50643505134`) passed all configured gates on final tested source SHA `400398f48fd0e87ce600b1c42519a0000583c761`: gofmt, full tests, Lexer/Parser 100.0% coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and job cleanup.
+- [x] No production changes or new test files.
+
+## Increment 1460 — PLANNED
+- [x] Detailed plan archived on `main` before implementation.
+- [ ] Public ParseSource integration for bare CR, bare LF, and CRLF literal-string normalization.
+- [ ] Exact decoded values, raw source spans, and following operand positions.
+- [ ] Full hosted CI validation pending.
