@@ -7343,10 +7343,10 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Correct `assertFromW` in existing `parser/parser_test.go` to assert Z -> W -> empty active-X closure.
 - [x] Clarify the path comment and failure label; no production parser changes and no new test file.
 - [x] Archive this increment in `docs/plans/2026-12-20-bos-cycle-nested-closure-increment-1367.md`.
-- [ ] Run focused Parser tests and inspect the new full Go CI run, including normal, Race, coverage, Fuzz, formatting and Vet.
-- [ ] Update coverage/acceptance status only after the new CI evidence is available.
-- Commits: `e628208509e5b5deda602821a198500cdf96734e` (initial nested closure assertion), `ec7b99458a5b6405c89f40ebe62d21277e1d33a5` (corrected explanatory path comment).
-- Prior CI #50591252299 failed normal and Race tests at the W-rooted assertion; gofmt, Lexer/Parser 100% coverage, all three fuzz jobs and `go vet ./...` passed. The full suite is not green yet.
+- [x] Follow-up Increment 1368 corrected the W-rooted closure expectation in the existing Parser test; no new test file or production change.
+- [x] Final source commit `8d1333d` passed CI #50593198339: normal tests, Race, 100.0% Lexer/Parser statement coverage, three Fuzz jobs, gofmt and Vet.
+- The earlier #50591252299 failure was superseded by the corrected assertion and successful final source validation.
+- Commits: `e628208509e5b5deda602821a198500cdf96734e`, `ec7b99458a5b6405c89f40ebe62d21277e1d33a5`, corrected in `8d1333dc9f5450f3dd0a7e11377b4008fdcfa06c`.
 
 
 ## Increment 1368 — Correct W-rooted active-cycle closure
@@ -7354,10 +7354,9 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Corrected the prior mistaken expectation: Z's child references already-active W, so the empty closure is directly at Z.Children[0]; W must not be expanded again.
 - [x] Updated only the existing `assertFromW` in `parser/parser_test.go`; no new test file or production code change.
 - [x] Archived plan: `docs/plans/2026-12-20-bos-cycle-active-w-closure-increment-1368.md`.
-- [ ] Run focused Parser tests and inspect the latest Go CI, including normal, Race, Fuzz, Lexer/Parser coverage, gofmt and Vet.
-- [ ] Mark the regression complete only after successful execution evidence.
+- [x] Full validation completed by CI #50593198339 for source commit `8d1333d`: normal tests, Race, 100.0% Lexer/Parser statement coverage, all three Fuzz jobs, gofmt and Vet passed.
+- [x] Regression remains consolidated in `parser/parser_test.go`; no production code or extra test file was needed.
 - Source commit: `8d1333dc9f5450f3dd0a7e11377b4008fdcfa06c`.
-- CI #50593050968 was still queued at the last check; no validation pass is claimed.
 
 
 ## Increment 1369 — Parser token dispatch and AST mapping audit
@@ -7365,7 +7364,7 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Confirmed existing table-driven `TestParseObjectCoversEveryLexerKind` iterates the full declared enum and requires an explicit case for every kind.
 - [x] Verified accepted/rejected outcomes, AST kind, executable flag, child count, token preservation, cursor/depth behavior, and unknown future-kind rejection.
 - [x] Cross-checked existing malformed-payload, BOS object-kind, homogeneous-array and source-position coverage; no concrete missing dispatch arm found.
-- [ ] Identify and add a non-duplicative syntax-conformance regression in the existing Parser test file.
+- [x] Completed syntax-conformance audit; no non-duplicative missing case or concrete defect was found, so no redundant test was added.
 - [x] Full CI #50593198339 for source commit `8d1333d` passed: normal tests, gofmt, 100.0% Lexer/Parser statement coverage, Race, three Fuzz jobs and Vet.
 - Plan archive: `docs/plans/2026-12-20-parser-token-dispatch-audit-increment-1369.md`.
 - No verified syntax-conformance gap was found in this audit; no redundant test was added.
