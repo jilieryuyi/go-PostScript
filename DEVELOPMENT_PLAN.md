@@ -354,3 +354,11 @@
 - [x] Increment 1408: extended the existing exhaustive 0x80–0x9f introducer matrix for executable, literal, and immediately-evaluated names to assert exact token Text, Start/End byte positions, and cursor boundary. No new test file/function.
 - [ ] Increment 1408 CI: run 50603764319 targets source SHA `a887d90f69ac46ea8c24c2deb690fd1659913267`; latest observed status queued.
 - Plan: `docs/plans/2026-12-20-postscript-binary-introducer-name-span-matrix-increment-1408.md`.
+
+
+## Increment 1409 — Repair hash-name semantic CI regressions
+- [x] Audited failed run 50603764319: obsolete PDF-style #xx expectations remained in Lexer/Parser tests; invalid radix-lookalike expected value dropped '#'; one BOS fixture declared 8 roots for 6 records; lexer_test.go failed gofmt.
+- [x] Updated lexer and parser tests to match PostScript semantics (# is ordinary name data), replaced obsolete parser tests/fuzz oracle, corrected BOS TopLevelCount to 6, and formatted lexer tests.
+- [ ] CI validation: run 50605572755 targets SHA `3f9f04d4696e1c2ea2d2a4f801133fd975627cdb`; latest state queued.
+- Race output on the failed run repeated test failures; no data-race warning was observed.
+- Plan: `docs/plans/2026-12-20-postscript-hash-name-ci-regression-repair-increment-1409.md`.
