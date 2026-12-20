@@ -1180,3 +1180,9 @@
 - [x] Added nested numeric-lookalike cases for arrays, procedures, and dictionary values; all tests remain in parser/parser_test.go.
 - [x] Verified executable Name classification, exact spelling/value, valid number and literal-name classifications, and CRLF-aware source spans.
 - [x] CI #3695 formatting-only finding corrected; CI #3696 (`50650120093`) passed all steps on source SHA `32fa992a91f00a206b2b54cdc531b9f7eb96a0c5`.
+
+
+## Increment 1471 — IN PROGRESS
+- [x] Detailed plan archived before implementation.
+- [ ] Add ParseSource tests for hash-suffixed names across array, procedure, and dictionary contexts.
+- [ ] Validate formatting, full tests, coverage, Race, Fuzz, Vet, and CI cleanup.
