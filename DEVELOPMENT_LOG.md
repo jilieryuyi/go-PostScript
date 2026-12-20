@@ -1564,3 +1564,13 @@
 - Audited whitespace, comments, CR/LF/CRLF/Form Feed, delimiter boundaries, slash-prefixed names, and binary-token introducers.
 - Confirmed existing grouped tests cover all binary introducer bytes, high-byte names, comments, delimiters, malformed escapes, and token offsets.
 - No reproducible defect justified a source change; CI has not executed tests or generated coverage.
+
+
+
+## 2026-12-20 — Increment 1256: Decimal integer overflow and numeric conversion boundary audit
+- Archived `docs/plans/2026-12-20-numeric-integer-boundary-audit-increment-1256.md` before implementation changes.
+- Selected the next numeric boundary after Increment 1255: decimal integer parsing at signed 64-bit limits, radix bit-pattern conversion, and float64 promotion/overflow/underflow behavior.
+- Existing implementation uses ParseInt for signed decimal integers, ParseUint for radix bit patterns, and ParseFloat for out-of-range decimal integer promotion. This requires a focused comparison against existing tests and the intended PostScript numeric contract before changing behavior.
+- Preserved test organization: Lexer and Parser cases remain in their existing module test files.
+- Go CI #3387 (run ID `50562947703`) remains queued with no executed steps; source changes are held to prevent concurrency cancellation. No test pass is claimed.
+
