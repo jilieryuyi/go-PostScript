@@ -1163,3 +1163,9 @@
 - Asserted nil Program, exact `*lexer.LexError` equality with Lexer output, diagnostic, and opening-delimiter coordinates.
 - Extended `FuzzParserNeverPanics`; tests stay in `parser/parser_test.go`, with no production changes or new test files.
 - Source candidate: `bd1670a26ac389713cc7785e594aaa20addc6c8c`. CI pending.
+
+ 
+### Increment 1464 — CI formatting correction
+- First hosted run's only failure was `gofmt`: one existing `FuzzParserNeverPanics` seed line had lost its tab indentation during insertion.
+- Full tests, Lexer/Parser 100.0% coverage, Race, all three Fuzz targets, and Vet passed in that run.
+- Fixed the indentation in `parser/parser_test.go`; correction commit `05719bbe3e99b8ab903e35a09def388e3d84e3c3`. Awaiting complete CI validation.
