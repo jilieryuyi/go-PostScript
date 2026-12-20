@@ -29,3 +29,8 @@ Planned. Increment 1488 was validated by CI #3733 (run 50660095862); this plan i
 - No production code changes and no new test file.
 - Source commit: `c36a95f7e1d23eda592b8b04e5697da21ea600b6`.
 - [ ] Hosted CI for this exact source SHA remains pending; no test pass is claimed.
+
+## CI formatting follow-up
+- CI #3734 (run `50660933679`) exposed one extra blank line before the new test comment; the gofmt gate failed and the normal test step was skipped. Coverage collection and its 100% gates succeeded, but this does not validate the new test.
+- Removed the extra blank line in style-only commit `ae504a0f0fdfe13d36628a44ea6f73c83176391e`.
+- [ ] Await a fresh complete CI run for the corrected source SHA; do not treat #3734 as successful.
