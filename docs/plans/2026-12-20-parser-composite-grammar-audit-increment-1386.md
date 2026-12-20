@@ -23,7 +23,7 @@ Scope: Parser grammar for arrays, procedures and dictionaries; nested delimiter 
 | 1386.4 | Verify depth accounting and parser-state rollback | [x] Completed — verified exact depth boundaries across all three composite types, deepest-opener diagnostics, cursor/depth restoration, and cached failures. |
 | 1386.5 | Verify top-level failure atomicity and recovery contracts | [x] Completed — verified no partial Program publication, cached errors, explicit caller skip/recovery behavior, and repeated failure isolation. |
 | 1386.6 | Apply evidence-backed parser fixes and add regression cases if needed | [x] Completed — current implementation and consolidated tests cover the audited cases; no reproducible defect or missing normative case found. |
-| 1386.7 | Validate full source with CI, coverage, race, fuzz and vet | [ ] Pending — run #3541 still needs a terminal result; no source-validation pass is claimed. |
+| 1386.7 | Validate full source with CI, coverage, race, fuzz and vet | [ ] Pending — rechecked after the audit: run #3541 and its `test` job remain queued; no source-validation pass is claimed. |
 
 ## Evidence
 
@@ -52,3 +52,9 @@ No new test file or duplicate test was created. Existing tests are already conce
 - Preserve the separation between syntactic structure and runtime dictionary semantics.
 - Do not alter correct parser behavior without a reproduced defect or specification gap.
 - Keep CI validation pending until a terminal, verifiable result exists.
+
+## Incremental archive update
+
+- Parser composite grammar, delimiter ownership, EOF diagnostics, depth accounting and failure atomicity review completed.
+- Existing tests cover the reviewed paths in `parser/parser_test.go`; no source change or additional test was justified.
+- CI #3541 rechecked: still queued. Validation remains open.
