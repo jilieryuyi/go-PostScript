@@ -446,3 +446,11 @@
 - Kept tests grouped in `lexer/lexer_test.go`; no production changes or new test files. Formatting/test execution has not yet been verified.
 - Source commit: `10c4f86c6d200571f720e736b6daf7c41003d209`.
 - Plan: `docs/plans/2026-12-20-multiline-lexical-error-recovery-increment-1421.md`.
+
+
+## 2026-12-20 — Increment 1422: comment and mixed-line-ending recovery
+- Added recovery cases for malformed hexadecimal strings after comments terminated with CR, LF plus Form Feed, and mixed CRLF/LF sequences.
+- Asserted exact following-token spans and checked that `All()` returns the first lexical error without partial tokens while incremental `Next()` remains recoverable.
+- Tests remain grouped in `lexer/lexer_test.go`; no production changes or new test files. Local formatting and test execution were not available in this workflow.
+- Source commit: `febc349dd0bda02fcfaa9b0e23bb8471d06d3cd2`.
+- Plan: `docs/plans/2026-12-20-comment-mixed-line-ending-recovery-increment-1422.md`.
