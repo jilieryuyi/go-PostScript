@@ -1851,3 +1851,11 @@
 - [ ] Fix reproducible scanner/parser defects with regression tests.
 - [ ] Full tests, 100% Lexer/Parser coverage, Race, three Fuzz targets, Vet, and hosted CI on final source SHA.
 - Plan: docs/plans/2026-12-21-postscript-lexical-grammar-completeness-increment-1515.md.
+
+
+### Increment 1515 — PostScript lexical grammar completeness audit — COMPLETED
+- [x] Mapped whitespace/comments, delimiters/names, numeric forms, literal strings, Hex, ASCII85, and BOS to existing positive/negative/boundary tests.
+- [x] Verified ParseSource integration for token values, executability, raw text, AST shape, and source spans.
+- [x] No reproducible grammar defect or non-duplicative test gap found; no source change or new test file was needed.
+- [x] Existing baseline CI #3804 passed all gates on source SHA 24146d9b7e05fab3a9b685c6b9e67309886ca9ab.
+- Plan: docs/plans/2026-12-21-postscript-lexical-grammar-completeness-increment-1515.md.
