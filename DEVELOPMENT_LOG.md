@@ -372,3 +372,7 @@
 - 测试将放入现有 `lexer/lexer_test.go`，不新增测试文件；覆盖 token 类型、值、Text 和字节位置。
 - 源码修改前重新检查 CI run 50602921882 的排队状态及并发取消策略。
 - Plan: `docs/plans/2026-12-20-postscript-all-delimiter-name-boundary-tests-increment-1406.md`。
+
+- Increment 1406：在 `lexer/lexer_test.go` 添加 `TestLexEveryDelimiterTerminatesLiteralName`，覆盖 `()<>[]{}/%` 十个 ASCII 定界符，断言 LiteralName token、名称值、源文本、起止位置及扫描器停留在定界符前的字节偏移。没有新增测试文件。
+- 新 CI run 50603286286 对应源码 SHA `3c690212e7ba6dd7f7025a93b768b9a963b3fc16`，状态 pending。旧 run 50602921882 因 workflow 的 cancel-in-progress 策略被取消；本轮尚无测试通过结论。
+- Plan: `docs/plans/2026-12-20-postscript-all-delimiter-name-boundary-tests-increment-1406.md`。
