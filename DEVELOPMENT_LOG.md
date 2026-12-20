@@ -1954,3 +1954,9 @@
 - 已按日志中的精确 diff 修复并提交至 main：`9770ef253c75f03dcfafa3b6df342f106430144f`；无新增测试文件。
 - 同一 CI 的 Lexer/Parser 覆盖率均为 100.0%，覆盖率门禁通过；Race、Lexer Fuzz、Parser Source Fuzz、Parser Token Fuzz、Vet 全部通过。普通 `go test ./...` 因 gofmt 失败而跳过，仍需替代 CI 验证。
 - Increment 1516 尚未验收完成；等待修复后精确源码 SHA 的完整 CI 结果。
+
+
+## 2026-12-21 — CI #3806 替代验证进度
+- 修复提交 `9770ef253c75f03dcfafa3b6df342f106430144f` 已触发 CI #3806（run 50677091938）。
+- 已确认 gofmt 门禁通过；全量 `go test ./...` 正在运行，覆盖率、Race、三个 Fuzz 和 Vet 步骤尚未完成。
+- 在所有步骤针对该精确源码 SHA 终态通过前，Increment 1516/1517 均不标记完成。
