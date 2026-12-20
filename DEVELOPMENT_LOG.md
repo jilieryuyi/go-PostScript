@@ -949,3 +949,7 @@
 ### Increment 1452 test expectation correction
 - CI #3649 showed the test still failed gofmt due to an extra final blank line. Parser coverage also confirmed ASCII `null` and `mark` are executable name tokens, not dedicated Null/Mark token kinds.
 - Updated the expected lexer kind/value/executable attributes and removed the trailing blank line. Correction commit: `d01f8ee2e917034b303c6abb4a3f7d8ca939c581`; hosted CI pending.
+
+## 2026-12-20 — Increment 1452 validation closure
+- CI #3650 (`50639089973`) passed on source SHA `d01f8ee2e917034b303c6abb4a3f7d8ca939c581`: gofmt, full tests, Lexer/Parser 100.0% coverage and gate, Race, all three Fuzz targets, Vet, diagnostics upload and job completion.
+- Closed Increment 1452. The regression remains in `parser/parser_test.go`; no production code or new test files were added.
