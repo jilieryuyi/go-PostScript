@@ -31,6 +31,8 @@ was strengthened. No production code changed and no test file was added.
 - Workflow `.github/workflows/ci.yml` runs on pushes to `main` only when Go
   source, `go.mod`, `go.sum`, or workflow files change; documentation-only
   commits do not trigger it.
-- The older source CI #50593198339 was still queued with no steps/logs at the
-  previous inspection. This source-test commit is intended to trigger fresh CI.
-- No test pass is claimed until the new run completes.
+- The older source CI #50593198339 has since completed successfully, including
+  normal tests, Race, 100.0% Lexer/Parser coverage, all three Fuzz jobs,
+  gofmt and Vet. That validates the pre-1370 source baseline.
+- New CI #50593791693 for commit `021241c` is currently queued (Job
+  #156113240332); no result is available yet for the new depth assertions.

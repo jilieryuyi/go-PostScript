@@ -7366,15 +7366,16 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Verified accepted/rejected outcomes, AST kind, executable flag, child count, token preservation, cursor/depth behavior, and unknown future-kind rejection.
 - [x] Cross-checked existing malformed-payload, BOS object-kind, homogeneous-array and source-position coverage; no concrete missing dispatch arm found.
 - [ ] Identify and add a non-duplicative syntax-conformance regression in the existing Parser test file.
-- [ ] Run focused Parser tests and inspect normal/Race/Fuzz/coverage/gofmt/Vet CI results.
+- [x] Full CI #50593198339 for source commit `8d1333d` passed: normal tests, gofmt, 100.0% Lexer/Parser statement coverage, Race, three Fuzz jobs and Vet.
 - Plan archive: `docs/plans/2026-12-20-parser-token-dispatch-audit-increment-1369.md`.
-- Prior CI #50593198339 remained pending/queued with no steps or logs; no test pass is claimed.
+- No verified syntax-conformance gap was found in this audit; no redundant test was added.
 
 
 ## Increment 1370 — Nested dictionary rollback state regression
 - [x] Reviewed the nested dictionary mismatch regression and existing direct depth-unwind coverage.
 - [x] Strengthened the existing `TestParseNestedDictionaryFailureRollsBackAndCachesError` to assert `depth == 0` after the first failure and after the cached second Parse call, alongside the existing cursor rollback assertions.
 - [x] Kept the change in `parser/parser_test.go`; no new test file and no production code changes.
-- [ ] Run focused Parser tests and inspect full CI: normal tests, Race, Fuzz, 100% Lexer/Parser statement coverage, gofmt and Vet.
+- [ ] Inspect CI #50593791693 for commit `021241c`: focused/full tests, Race, Fuzz, 100% Lexer/Parser statement coverage, gofmt and Vet.
 - Plan archive: `docs/plans/2026-12-20-parser-nested-dictionary-rollback-increment-1370.md`.
-- Note: `.github/workflows/ci.yml` path filters mean documentation-only commits do not trigger CI; this increment includes a Go test change to request fresh validation.
+- Prior CI #50593198339 is now confirmed successful; it validates the source baseline before this new test assertion.
+- Note: `.github/workflows/ci.yml` path filters mean documentation-only commits do not trigger CI.

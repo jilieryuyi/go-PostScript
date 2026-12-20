@@ -7699,7 +7699,7 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Static graph review corrected the active-path model: traversal W -> X -> Z sees W already active; Z's child is the empty W-cycle closure.
 - [x] Updated `assertFromW` in existing `parser/parser_test.go`; no test-file proliferation or production parser change.
 - [x] Plan archived at `docs/plans/2026-12-20-bos-cycle-active-w-closure-increment-1368.md`.
-- [ ] Runtime validation pending. Previous CI #50593050968 remained queued at last check; do not claim tests or full CI passed.
+- [x] Runtime validation completed by CI #50593198339 for source commit `8d1333d`: normal tests, Race, 100.0% Lexer/Parser coverage, three Fuzz jobs, gofmt and Vet passed.
 
 
 ## Increment 1369 — Parser token dispatch and AST mapping audit
@@ -7707,12 +7707,12 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Confirmed explicit accepted/rejected expectations and AST/cursor/depth assertions, including unknown future token kinds.
 - [x] Cross-checked malformed payload, BOS, homogeneous-number-array and source-position test coverage; no verified production gap found.
 - [x] Archived audit plan at `docs/plans/2026-12-20-parser-token-dispatch-audit-increment-1369.md`.
-- [ ] Find and implement a non-duplicative syntax-conformance regression in existing `parser/parser_test.go`.
-- [ ] Runtime validation pending. CI #50593198339 remained queued with no steps/logs; no tests or full CI pass are claimed.
+- [x] Completed token-kind conformance audit; no verified non-duplicative gap was found, so no duplicate regression was added.
+- [x] Reused successful CI #50593198339 for source baseline validation: normal tests, Race, 100.0% Lexer/Parser coverage, three Fuzz jobs, gofmt and Vet passed.
 
 
 ## Increment 1370 — Nested dictionary rollback state regression
 - [x] Added depth-unwind assertions to the existing nested dictionary mismatch/cached-error test.
 - [x] Preserved module test grouping in `parser/parser_test.go`; no production code change.
 - [x] Archived plan at `docs/plans/2026-12-20-parser-nested-dictionary-rollback-increment-1370.md`.
-- [ ] CI validation pending: focused/full tests, Race, Fuzz, coverage, gofmt and Vet. No pass claimed yet.
+- [ ] CI #50593791693 pending for commit `021241c`: focused/full tests, Race, Fuzz, coverage, gofmt and Vet. The prior source baseline CI #50593198339 passed; no pass is yet claimed for Increment 1370.
