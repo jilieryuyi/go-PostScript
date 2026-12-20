@@ -29,3 +29,9 @@ Exercise public `ParseSource` with ASCII arrays, BOS real arrays, dictionaries, 
 - BOS numeric value and exact source span are verified.
 - ASCII siblings immediately after BOS payloads at multiple nesting levels are retained with expected values and offsets.
 - All hosted CI gates pass on the final source commit.
+
+
+- [x] Added `TestParseSourceASCIIBOSCrossNestedCompositesPreserveOrder` to `parser/parser_test.go`.
+- [x] Covered an ASCII outer array containing a procedure and dictionary, with an ASCII value array containing a BOS IEEE-754 real array and following ASCII integer.
+- [x] Asserted composite hierarchy, source order, exact BOS wrapper offsets, decoded 1.5 value, and inner/procedure/outer ASCII siblings.
+- Source test commit: `06166a187774d1fe69d30f204e7d0a25cf029e37`; hosted CI validation pending.
