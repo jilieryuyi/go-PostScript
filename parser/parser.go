@@ -96,7 +96,14 @@ type Parser struct {
 // SyntaxError values by the parser. Encoded system-name references remain
 // explicit when no resolver is supplied.
 func ParseSource(source []byte) (*Program, error) {
-	return ParseSourceWithSystemNameResolver(source, nil)
+	return ParseSourceWithMaxDepth(source, 256)
+}
+
+// ParseSourceWithMaxDepth tokenizes and parses PostScript source with an
+// explicit composite nesting limit. Values less than one select the safe
+// default of 256.
+func ParseSourceWithMaxDepth(source []byte, maxDepth int) (*Program, error) {
+	return ParseSourceWithMaxDepthAndSystemNameResolver(source, maxDepth, nil)
 }
 
 // ParseSourceWithSystemNameResolver tokenizes and parses source while resolving
