@@ -2212,3 +2212,12 @@
 - Changed .github/workflows/ci.yml concurrency group suffix from v2 to v3. This is a bounded recovery attempt to isolate the next push from stale group state; prior runs are not cancelled.
 - Awaiting a fresh CI run and runner execution. No Go tests or coverage result is claimed in this increment.
 - Plan archive: docs/plans/2026-12-20-ci-concurrency-group-v3-recovery-increment-1324.md.
+
+
+### Increment 1325 — Apply CI-reported gofmt corrections
+- Read completed runner output from #3479. It identified parser/parser_test.go and lexer/lexer_test.go as unformatted.
+- Applied the precise reported formatting changes to current main: one Parser byte literal, three Parser BinaryObject field alignments, and one Lexer test table field alignment.
+- Kept all tests in existing parser/parser_test.go and lexer/lexer_test.go; no test files added.
+- The same #3479 run also reported VM race-test failures; these are tracked for separate diagnosis. That run checked older source ac986978, so current-source reproduction must be established before changing runtime code.
+- No local Go execution or current-main pass is claimed.
+- Plan archive: docs/plans/2026-12-20-ci-reported-gofmt-repair-increment-1325.md.

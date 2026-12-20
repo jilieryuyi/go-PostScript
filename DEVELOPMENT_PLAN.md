@@ -6830,3 +6830,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] If the new run also has no jobs, investigate GitHub Actions concurrency/usage settings and escalate the run IDs through GitHub's supported channels; do not keep rotating group names indefinitely.
 - Validation: workflow change committed; no Go tests or coverage result claimed until a new runner executes.
 - Plan archive: docs/plans/2026-12-20-ci-concurrency-group-v3-recovery-increment-1324.md.
+
+
+## Increment 1325 — Apply CI-reported gofmt corrections
+- [x] Retrieved the completed #3479 runner log and identified exact gofmt diffs in parser/parser_test.go and lexer/lexer_test.go.
+- [x] Applied the four remaining Parser formatting corrections (byte-slice spacing and three aligned BinaryObject fields) to the current main file, retaining all tests in parser/parser_test.go.
+- [x] Applied the Lexer test table field alignment correction in the existing lexer/lexer_test.go; no new test files.
+- [ ] Verify gofmt and full test compilation on the current source commit in a fresh CI run.
+- [ ] Investigate and repair VM failures exposed by #3479 race run; verify whether they reproduce on current source before modifying runtime behavior.
+- [ ] Verify Parser/Lexer coverage; #3479 proves Lexer 100.0% on its older source snapshot, while Parser coverage was unavailable because the old Parser tests did not compile.
+- Validation: corrections are exact gofmt output from CI #3479; no local Go test execution or current-main pass is claimed.
+- Plan archive: docs/plans/2026-12-20-ci-reported-gofmt-repair-increment-1325.md.

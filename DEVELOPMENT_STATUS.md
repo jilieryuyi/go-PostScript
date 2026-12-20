@@ -7206,3 +7206,12 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Updated CI concurrency group to v3 to give the next main push an independent queue slot.
 - [ ] Confirm new CI run starts and execute full validation/coverage gates.
 - No test pass or coverage percentage is claimed yet.
+
+
+## Increment 1325 — CI-reported formatting repair
+- [x] Fixed all four remaining gofmt diffs in parser/parser_test.go from #3479.
+- [x] Fixed the single gofmt field-alignment diff in lexer/lexer_test.go.
+- [x] Kept tests grouped in existing module test files.
+- [ ] Verify formatting and Parser build on current source through CI.
+- [ ] Diagnose the VM failures reported by the older #3479 race run.
+- No test pass or current coverage percentage is claimed.
