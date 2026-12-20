@@ -6472,3 +6472,14 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Race detector failed; diagnostic log unavailable at last check.
 - [ ] Parser source fuzz was still running; arbitrary-token fuzz and vet had not yet completed.
 - Do not treat this run as green; investigate formatting and race failures when diagnostics become available.
+
+
+## CI #3396 follow-up and formatting repair
+- [x] Retrieved job logs after the run completed.
+- [x] Exact gofmt-only failures: redundant blank lines in `parser/parser_test.go` (1), `vm/vm_test.go` (4), and a trailing blank line in `lexer/lexer_test.go` (1).
+- [x] Removed only the reported blank lines in three separate test-file commits; no test logic changed.
+- [x] Lexer and Parser 100% statement coverage enforcement succeeded.
+- [x] Lexer fuzz, Parser source fuzz, arbitrary-token fuzz, and `go vet` succeeded.
+- [ ] Main `go test ./...` was skipped because formatting check failed.
+- [ ] Race run failed with multiple test assertion failures across Lexer/Object/Parser/VM; its log contains zero `WARNING: DATA RACE` reports. Root cause remains open.
+- [ ] New CI #3399 run `50565821426` is running against formatting fix commit `f28b6721d5f4cdd0986a559992c57ae2050fe940`; await its full test result before assessing the race failure.
