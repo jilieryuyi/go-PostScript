@@ -1518,3 +1518,11 @@
 - CI #3721 (run 50656819990) passed all 20 workflow steps on source SHA `43ea77b0bd7de09ed99367834a5937a2be502c79`: gofmt, full tests, Lexer/Parser 100% coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
 - Marked Increment 1481 complete.
 - Planned Increment 1482 to carry the exponent matrix through procedure and dictionary-value contexts; detailed plan archived before implementation.
+
+
+## 2026-12-21 — Increment 1482 implementation
+- Added `TestParseSourceRealExponentGrammarMatrixAcrossCompositeContexts` to parser/parser_test.go.
+- Exercised all 216 valid and 23 malformed exponent candidates in procedure operands and dictionary values (478 exponent-bearing AST value nodes).
+- Added 239 distinct literal-name dictionary keys and asserted alternating key/value order.
+- Compared AST values with standalone Lexer tokens and checked token kinds/text, executable attributes, exact byte offsets, and CRLF-aware line/column spans.
+- No production changes or new test files. Full hosted CI validation pending.
