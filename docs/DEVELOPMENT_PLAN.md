@@ -7458,3 +7458,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Confirmed existing grouped tests cover object/composite, delimiter, EOF, Illegal, BOS, and homogeneous-array paths plus source spans, resolver preflight, depth, and cursor guarantees.
 - [x] No redundant tests or production changes added because no concrete gap was found.
 - [ ] Hosted CI #3586 remains queued; complete validation pending runner execution.
+
+
+### CI #3586 evidence and Increment 1412 remediation — 2026-12-20
+- CI #3586 identified gofmt issues in exactly two grouped test files: lexer/lexer_test.go and parser/parser_test.go.
+- Verified coverage artifacts: Lexer 745/745 statements (100.0%); Parser 712/712 statements (100.0%). The coverage enforcement step passed.
+- `go test -race ./...`, FuzzLexerNeverPanics, FuzzParserNeverPanics, FuzzParserArbitraryTokenStreams, and `go vet ./...` all passed.
+- The standard `go test ./...` step was skipped due to the formatting gate failure.
+- Applied only gofmt formatting changes in commits d8cc591 and 5cc3302; no production code or test semantics changed.
+- Replacement CI #3588 (run ID 50606408884) is pending; final validation is open.
+- Plan: docs/plans/2026-12-20-ci-gofmt-remediation-increment-1412.md.
