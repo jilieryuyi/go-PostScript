@@ -8,11 +8,17 @@ Complete the binary-introducer comment-context matrix with EOF-terminated commen
 
 ## Planned work
 - [x] 1415.1 Inspect the existing grouped Lexer matrix and confirm it does not cover comment-at-EOF for every byte.
-- [ ] 1415.2 Extend the same test in `lexer/lexer_test.go`; no new test file.
-- [ ] 1415.3 Assert a comment containing each byte yields only EOF at the exact source-end offset.
-- [ ] 1415.4 Commit the test-only change to `main`.
+- [x] 1415.2 Extended the same test in `lexer/lexer_test.go`; no new test file.
+- [x] 1415.3 Assert a comment containing each byte yields only EOF at the exact source-end offset.
+- [x] 1415.4 Committed the test-only change to `main`.
 - [ ] 1415.5 Run gofmt, focused Lexer tests, and `go test ./...` through hosted CI; inspect all remaining checks.
 - [ ] 1415.6 Incrementally update plan, development status, and log with actual CI evidence.
+
+## Implementation checkpoint
+- Added an EOF-terminated comment case inside the existing `TestLexBinaryTokenIntroducersRemainDataInStringsAndComments` loop. All 32 introducer bytes are checked; each must produce exactly one EOF token whose start and end positions equal the source-end position.
+- Test-only source commit: `c2fcae961685451e62ce7bc10a90dfba712bb8d4`.
+- No new test file or production change.
+- CI #3594 (`50607630955`, job `156156499976`) was still queued on recheck. The new source commit has not yet appeared in the push-run query; test execution is not verified.
 
 ## Constraints
 - Keep tests grouped in `lexer/lexer_test.go`.
