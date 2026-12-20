@@ -1863,3 +1863,22 @@
 
 - [x] Implementation committed in `905cbfc`; EOF normalized in `80da3f6effb779d96df6a539c45b3a368065d39c`.
 - [ ] Full CI pending.
+
+
+## Increment 1506 — BOS invalid object-record fields through ParseSource — COMPLETED
+- [x] Added malformed BOS record integration coverage for null, integer, boolean, mark, undefined object type, and nonzero subsidiary tag fields.
+- [x] Covered BOS token types 128–131 and top-level, array, procedure, and dictionary-value contexts in the existing `parser/parser_test.go`.
+- [x] Verified atomic failure, `*lexer.LexError`, field-specific diagnostics, and exact BOS introducer positions; no production-code changes or new test files.
+- [x] CI #3778 (run `50670844725`) passed on exact source SHA `80da3f6effb779d96df6a539c45b3a368065d39c`: gofmt, `go test ./...`, Lexer and Parser 100% statement-coverage gates, Race, all three Fuzz targets, `go vet`, artifact upload, and cleanup.
+- [x] Plan archived: `docs/plans/2026-12-21-postscript-bos-invalid-record-fields-parse-source-increment-1506.md`.
+
+## Increment 1507 — BOS extended-header ParseSource context and count-boundary matrix — PLANNED
+- [x] Archived the detailed plan before source modification.
+- [x] Confirmed existing direct Lexer+Parser coverage for a small-count extended header; public ParseSource context coverage is the remaining integration gap.
+- [ ] Add one consolidated table-driven ParseSource matrix for normal count 1, extended count 1, and extended count 256.
+- [ ] Cover token types 128–131 and top-level, array, procedure, and dictionary-value contexts.
+- [ ] Assert exact top-level child counts, ordered integer values, and BOS byte spans.
+- [ ] Add malformed extended-header truncation/declared-length cases with LexError position and no partial Program assertions.
+- [ ] Keep tests grouped in `parser/parser_test.go`; avoid new test files and production changes absent a demonstrated defect.
+- [ ] Complete hosted CI on the final source SHA before marking complete.
+- Plan: `docs/plans/2026-12-21-postscript-bos-extended-header-parse-source-context-increment-1507.md`.
