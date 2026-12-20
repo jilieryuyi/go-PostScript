@@ -63,3 +63,10 @@ PLANNED — archived before implementation.
 - [x] Race detector passed, confirming the corrected 84-case test matrix now passes under `-race`.
 - [x] Lexer grammar Fuzz passed.
 - [ ] Parser source Fuzz is running; Parser token Fuzz, Vet, and diagnostics pending.
+
+
+### CI #3816 final remediation
+- [x] CI #3816 completed with gofmt as its only failed gate; standard tests were skipped.
+- [x] Race detector passed, all three Fuzz targets passed, Vet passed, and diagnostics upload passed.
+- [x] Corrected the remaining gofmt field alignment (`message  string`) in source commit d1a86a4aaabeec4dc0d97b6bced9ff84f6db8b47.
+- [ ] Replacement CI must pass gofmt and the standard full test step on the corrected SHA.
