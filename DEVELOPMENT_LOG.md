@@ -1839,3 +1839,12 @@
 - 验证 tag 原值保留，并检查 BOS 后续 ASCII 整数 token 的 offset/line/column；特别覆盖 LF、CR tag。
 - 测试集中在 `parser/parser_test.go`，无生产代码改动。源码 SHA：`ab5837365df04e877cb5904633f5d1a5182d9bc1`。
 - 等待该 SHA 完整 CI 后再标记完成。
+
+
+## 2026-12-21 — Increment 1513 plan archive and CI gate
+- 检查 main 当前 HEAD：ab5837365df04e877cb5904633f5d1a5182d9bc1；最近源码提交为全域 BOS tag 测试，后续提交仅调整测试格式。
+- Increment 1512 的完整 256 字节 tag × 4 种 BOS token 类型测试已集中在现有 Parser 测试文件中；覆盖 tag 保留及后续 ASCII token 的偏移/行列位置，没有新增测试文件。
+- CI #3795 在 Go setup 步骤被取消，格式与普通测试步骤被跳过，不能作为验收；CI #3796 对当时 HEAD queued 且尚无 job。
+- 新增 Increment 1513 计划：通过公开 ParseSource 审计 BOS 截断头部、记录数/载荷边界、名称/字符串数据截断和失败原子性。仅在确认真实缺口后补测试或修复生产代码，测试继续集中在既有 Lexer/Parser 测试文件。
+- 遵守 cancel-in-progress：在 #3796 终态并完成 SHA/步骤核对前不推送源码。
+- 计划文件：docs/plans/2026-12-21-postscript-bos-truncated-frame-parse-source-increment-1513.md。
