@@ -2051,3 +2051,12 @@
 - Kept all coverage in parser/parser_test.go.
 - Validation: not executed locally; pending GitHub Actions.
 - Plan archive: docs/plans/2026-12-20-type6-resolver-outcomes-increment-1308.md.
+
+
+### Increment 1309 — Source-level Type 6 Resolver outcome parity
+- Extended TestParseSourceWithSystemNameResolverMixedOutcomes with Type 6 records for an empty-string successful resolution and a rejected non-empty candidate.
+- Expanded source-order callback assertions across the mixed Type 3/Type 6 sequence.
+- Asserted Type 6 Token Kind, Value, Text, and non-executable AST state for both successful and unsuccessful resolution.
+- Kept the integration coverage in parser/parser_test.go.
+- Validation: not executed locally; pending GitHub Actions.
+- Plan archive: docs/plans/2026-12-20-source-type6-resolver-outcomes-increment-1309.md.
