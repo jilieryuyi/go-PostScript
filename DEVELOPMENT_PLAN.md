@@ -97,3 +97,12 @@
 - [ ] Run full source CI after changes; do not infer conformance from statement coverage.
 - Status: planned. Source work is gated on CI #3541 for source SHA `3c271215d7bac0bf541776b97cf66fdc3c9ca315` because workflow concurrency cancels older runs.
 - Plan archive: `docs/plans/2026-12-20-plrm-numeric-radix-lexical-audit-increment-1383.md`.
+
+
+## Increment 1384 — IEEE 754 decimal underflow rounding audit
+- [ ] Audit exact halfway and adjacent decimal values at half the smallest binary64 subnormal.
+- [ ] Verify positive/negative round-to-nearest-even results and signed-zero bit patterns.
+- [ ] Add only missing assertions to existing `lexer/lexer_test.go`.
+- [ ] Run complete test and CI gates against final source SHA.
+- Status: planned; source changes gated on CI #3547 (`50598311856`) because the workflow cancels in-progress runs.
+- Plan: `docs/plans/2026-12-20-ieee754-decimal-underflow-rounding-audit-increment-1384.md`.
