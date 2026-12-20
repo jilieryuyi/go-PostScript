@@ -34,3 +34,11 @@ Validate the Lexer → Parser public-source integration across the complete Post
 - CR, LF, and CRLF comments do not alter AST structure or encoded-string payloads.
 - Encoded token text and source offsets remain exact after mixed trivia.
 - Hosted CI passes every configured gate.
+
+## Implementation progress
+- [x] Added `TestParseSourcePostScriptWhitespaceAndCommentsPreserveNestedEncodedStrings` to existing `parser/parser_test.go`.
+- [x] The byte-built source includes NUL, HT, LF, FF, CR, CRLF and SPACE trivia, plus comments, across array/procedure/dictionary contexts.
+- [x] Mixed hexadecimal and ASCII85 operands are checked for AST structure, decoded bytes, exact source slices, byte offsets, and CR/LF/CRLF-aware line/column positions.
+- [x] Added the control-byte source sample to existing `FuzzParseSourcePublicAPIParity`; no new test file or production changes.
+- Source commits: `5f3ca276b1eac8b006816f69c177192f11283a13`, corrected Fuzz seed escaping `79ac6d976d5e5f2f2deb8d6a904b62bd4ecb4aaf`.
+- [ ] Hosted CI validation pending.
