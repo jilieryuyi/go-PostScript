@@ -28,3 +28,10 @@ Verify the lexer's rule that `#` is ordinary PostScript name data through the pu
 - Development branch: main.
 - CI failures must be corrected; canceled runs are not source failures.
 - Statement coverage is not equivalent to complete PLRM grammar conformance.
+
+
+## CI correction record
+- [x] CI #3697 was superseded by a source update while running; it is not used as validation.
+- [x] CI #3698 exposed a test-helper ambiguity: `#GG` appears twice, and the helper initially matched the first spelling for both AST nodes.
+- [x] Updated the assertion helper to search monotonically through source order, preserving exact-span validation for repeated spellings.
+- [ ] Revalidate the corrected source with the complete hosted CI workflow.
