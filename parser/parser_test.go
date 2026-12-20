@@ -12297,6 +12297,48 @@ func TestBinaryObjectNodeRejectsReservedObjectTypes(t *testing.T) {
 // TestParseBOSDecodedPrimitiveObjectsEndToEnd verifies the complete binary
 // source -> lexer object table -> parser AST path for the primitive payload
 // representations shared by the BOS decoder and materializer.
+func TestParseBOSSmallCountExtendedHeaderEndToEnd(t *testing.T) {
+	// A zero one-byte count selects the eight-byte extended header. The
+	// following 16-bit count is allowed to be small; header form is not
+	// determined by whether the decoded count exceeds 255.
+	payload := bosParserObject(1, 0, 42, false)
+	source := []byte{128, 0, 0, 1, 0, 0, 0, 16}
+	source = append(source, payload...)
+
+	tokens, err := lexer.New(source).All()
+	if err != nil {
+		t.Fatalf("lexer.All() error = %v", err)
+	}
+	if len(tokens) != 2 || tokens[0].Kind != lexer.BinaryObjectSequence || tokens[1].Kind != lexer.EOF {
+		t.Fatalf("lexer tokens = %#v, want BOS and EOF", tokens)
+	}
+	seq, ok := tokens[0].Value.(*lexer.BinaryObjectSequenceData)
+	if !ok {
+		t.Fatalf("BOS payload type = %T, want *lexer.BinaryObjectSequenceData", tokens[0].Value)
+	}
+	if seq.TopLevelCount != 1 || seq.TotalSize != 16 || len(seq.Objects) != 1 {
+		t.Fatalf("BOS metadata = top %d, total %d, objects %d; want 1/16/1",
+			seq.TopLevelCount, seq.TotalSize, len(seq.Objects))
+	}
+	if tokens[0].End.Offset != 16 || tokens[1].Start.Offset != 16 {
+		t.Fatalf("BOS end / EOF start = %d / %d, want 16",
+			tokens[0].End.Offset, tokens[1].Start.Offset)
+	}
+
+	program, err := New(tokens).Parse()
+	if err != nil {
+		t.Fatalf("Parser.Parse() error = %v", err)
+	}
+	if len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode ||
+		len(program.Nodes[0].Children) != 1 {
+		t.Fatalf("parsed program = %#v, want one BOS array with one child", program)
+	}
+	child := program.Nodes[0].Children[0]
+	if child.Kind != AtomNode || child.Token.Kind != lexer.Integer || child.Token.Value != int64(42) {
+		t.Fatalf("parsed BOS child = %#v, want integer 42", child)
+	}
+}
+
 func TestParseBOSDecodedPrimitiveObjectsEndToEnd(t *testing.T) {
 	payload := []byte{
 		0, 0, 0, 0, 0, 0, 0, 0, // null
