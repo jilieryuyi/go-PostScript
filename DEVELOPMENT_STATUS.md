@@ -7735,7 +7735,7 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 ## Increment 1372 — PostScript radix integer two's-complement boundaries
 - [x] Added MaxInt64, MinInt64 and -2 radix cases to the existing lexer range and direct `parseNumber` tables.
 - [x] Kept test organization unchanged; no new test file.
-- [ ] CI #50594430513 pending (queued); no validation pass claimed yet.
+- [ ] CI #50594430513 was cancelled before checkout when the next source commit superseded it; combined validation is pending in #50594714560 (queued).
 - Source commit: `db3c28d`.
 
 
