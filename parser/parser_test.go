@@ -30633,17 +30633,66 @@ func TestParseDecimalExponentMalformedNamesAndOverflowDiagnostics(t *testing.T) 
 	})
 
 	t.Run("numeric overflow preserves lexical diagnostic", func(t *testing.T) {
-		_, err := ParseSource([]byte("1e309"))
-		lexErr, ok := err.(*lexer.LexError)
-		if !ok {
-			t.Fatalf("ParseSource() error = %T (%v), want original *lexer.LexError", err, err)
+		tests := []struct {
+			name         string
+			source       string
+			wantPosition lexer.Position
+		}{
+			{
+				name:         "decimal-exponent-overflow",
+				source:       "1e309",
+				wantPosition: lexer.Position{Offset: 0, Line: 1, Column: 1},
+			},
+			{
+				name:         "radix-integer-overflow",
+				source:       "16#10000000000000000",
+				wantPosition: lexer.Position{Offset: 0, Line: 1, Column: 1},
+			},
+			{
+				name:         "decimal-float-overflow",
+				source:       "1.7976931348623159e308",
+				wantPosition: lexer.Position{Offset: 0, Line: 1, Column: 1},
+			},
+			{
+				name:         "exponent-overflow-after-valid-root-and-crlf-comment",
+				source:       "% header\\r\\n[1] 1e309",
+				wantPosition: lexer.Position{Offset: 14, Line: 2, Column: 5},
+			},
+			{
+				name:         "radix-overflow-after-valid-root-and-crlf-comment",
+				source:       "% header\\r\\n[1] 16#10000000000000000",
+				wantPosition: lexer.Position{Offset: 14, Line: 2, Column: 5},
+			},
 		}
-		if lexErr.Message != "numeric value exceeds implementation range" {
-			t.Fatalf("lexical error message = %q, want numeric range diagnostic", lexErr.Message)
-		}
-		wantPosition := lexer.Position{Offset: 0, Line: 1, Column: 1}
-		if lexErr.Position != wantPosition {
-			t.Fatalf("lexical error position = %+v, want %+v", lexErr.Position, wantPosition)
+
+		for _, tt := range tests {
+			t.Run(tt.name, func(t *testing.T) {
+				source := []byte(tt.source)
+				program, parseErr := ParseSource(source)
+				if program != nil {
+					t.Fatalf("ParseSource() returned partial program %#v, want nil on lexical failure", program)
+				}
+				parseLexErr, ok := parseErr.(*lexer.LexError)
+				if !ok {
+					t.Fatalf("ParseSource() error = %T (%v), want original *lexer.LexError", parseErr, parseErr)
+				}
+
+				_, lexerErr := lexer.New(source).All()
+				lexerLexErr, ok := lexerErr.(*lexer.LexError)
+				if !ok {
+					t.Fatalf("Lexer.All() error = %T (%v), want *lexer.LexError", lexerErr, lexerErr)
+				}
+				if parseLexErr.Message != "numeric value exceeds implementation range" {
+					t.Fatalf("ParseSource() message = %q, want numeric range diagnostic", parseLexErr.Message)
+				}
+				if parseLexErr.Message != lexerLexErr.Message || parseLexErr.Position != lexerLexErr.Position {
+					t.Errorf("ParseSource() diagnostic (%q, %+v) differs from Lexer (%q, %+v)",
+						parseLexErr.Message, parseLexErr.Position, lexerLexErr.Message, lexerLexErr.Position)
+				}
+				if parseLexErr.Position != tt.wantPosition {
+					t.Errorf("ParseSource() position = %+v, want %+v", parseLexErr.Position, tt.wantPosition)
+				}
+			})
 		}
 	})
 }
