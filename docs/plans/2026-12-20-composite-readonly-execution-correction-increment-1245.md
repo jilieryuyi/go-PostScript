@@ -15,7 +15,7 @@ Branch: `main`
 - [x] Restore ReadOnly in `accessCanRestrict` execute-permission calculation, allowing ReadOnly -> ExecuteOnly while still rejecting ExecuteOnly -> ReadOnly.
 - [x] Restore ReadOnly in Array executable snapshot test cases.
 - [ ] Run CI and inspect object tests, race tests, and full package results.
-- [ ] Amend Increment 1244 status/log to explicitly mark its implementation as corrected by this increment; do not claim Increment 1244 passed CI.
+- [x] Amend the development plan, status, and log to explicitly record that Increment 1244's semantic change was corrected here; do not claim Increment 1244 passed CI.
 
 ## Validation
 - The current CI #3367 targets the incorrect Increment 1244 implementation and must not be treated as validation of the correction.
