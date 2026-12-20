@@ -46,3 +46,10 @@ Use existing `parser/parser_test.go` and its existing Parser Fuzz target. Do not
 - Tests remain in `parser/parser_test.go`; no production changes and no new test files.
 - Final candidate source commit: `45ef4e2176f49e35b2c953f5a7af21a8ff6f8d83`.
 - Hosted CI validation pending.
+
+ 
+## CI failure analysis and correction
+- The first CI candidate (`45ef4e2176f49e35b2c953f5a7af21a8ff6f8d83`) exposed an incorrect CRLF test fixture: its source string accidentally included a closing parenthesis, so the case was not actually truncated.
+- Corrected the fixture to end after the third octal digit while retaining the CRLF prefix. No production code changed.
+- Correction commit: `318fa412c77557e9f41715ea8c95ffc77876f8a2`.
+- The first run reported failures in `go test` and Race; coverage gates and both completed fuzz targets passed. Full run completion and detailed log review are pending.
