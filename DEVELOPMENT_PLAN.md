@@ -6165,3 +6165,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Repair Parser BOS graph materialization, resolver ordering, and source position behavior.
 - [ ] Repair VM scope cleanup, transaction rollback, and execution limit invariants.
 - [ ] Obtain green full tests and Race; only then resume Increment 1267 streaming source execution.
+
+
+## Increment 1269 — VM dictionary string keys and callback error precedence
+- [x] Archived `docs/plans/2026-12-20-vm-dictionary-string-keys-and-callback-error-precedence-increment-1269.md` before implementation.
+- [ ] Normalize runtime `*object.String` keys for VM `load`, `store`, and `where`; preserve operands on unreadable/malformed keys.
+- [ ] Preserve extension callback errors when callback integrity mutations also occur; keep integrity errors when callbacks return nil.
+- [ ] Add regressions in existing `vm/vm_test.go`; no new test files.
+- [ ] Run focused/full tests, gofmt, race, fuzz, vet, and inspect CI diagnostics; no validation result is claimed until observed.
+- [x] Confirmed the prior negative-half `round` concern is a false positive against Adobe PLRM Third Edition §8.2; existing greater-integer tie behavior is correct and must remain unchanged.
+- Status: plan archived; implementation pending.
