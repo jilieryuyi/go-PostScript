@@ -3682,7 +3682,7 @@ func TestLexBinaryRejectsReservedRepresentations(t *testing.T) {
 	tests := []struct {
 		name           string
 		source         []byte
-		want            string
+		want           string
 		wantNextOffset int
 	}{
 		{name: "fixed point selector", source: []byte{137, 48}, want: "invalid fixed-point representation", wantNextOffset: 2},

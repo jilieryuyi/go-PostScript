@@ -9646,7 +9646,7 @@ func TestParseSourceEndToEnd(t *testing.T) {
 	})
 
 	t.Run("unassigned binary token after valid root preserves lexical failure", func(t *testing.T) {
-		source := []byte{ '1', '7', 147, '4', '2' }
+		source := []byte{'1', '7', 147, '4', '2'}
 		program, err := ParseSource(source)
 		if program != nil {
 			t.Fatalf("program = %#v, want nil when a later binary token is invalid", program)
@@ -38205,7 +38205,7 @@ func TestParserTypedNilResolverPreservesEncodedNames(t *testing.T) {
 			tokens: []lexer.Token{
 				{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequenceData{
 					TopLevelCount: 1,
-					Objects: []lexer.BinaryObject{{Type: 3, Length: ^uint16(0), Executable: true, Value: lexer.EncodedSystemName{Index: 82}}},
+					Objects:       []lexer.BinaryObject{{Type: 3, Length: ^uint16(0), Executable: true, Value: lexer.EncodedSystemName{Index: 82}}},
 				}},
 				{Kind: lexer.EOF},
 			},
@@ -38216,7 +38216,7 @@ func TestParserTypedNilResolverPreservesEncodedNames(t *testing.T) {
 			tokens: []lexer.Token{
 				{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequenceData{
 					TopLevelCount: 1,
-					Objects: []lexer.BinaryObject{{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: 84, Literal: true}}},
+					Objects:       []lexer.BinaryObject{{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: 84, Literal: true}}},
 				}},
 				{Kind: lexer.EOF},
 			},
@@ -38227,7 +38227,7 @@ func TestParserTypedNilResolverPreservesEncodedNames(t *testing.T) {
 			tokens: []lexer.Token{
 				{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequenceData{
 					TopLevelCount: 1,
-					Objects: []lexer.BinaryObject{{Type: 6, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: 85}}},
+					Objects:       []lexer.BinaryObject{{Type: 6, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: 85}}},
 				}},
 				{Kind: lexer.EOF},
 			},
