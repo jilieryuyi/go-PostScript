@@ -8852,3 +8852,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Archived incremental plan and log.
 - [ ] CI #3528 runner allocation and full validation remain pending.
 - Status: no reproducible defect identified in this read-only audit; no source edits.
+
+
+## Increment 1371 — Parser composite/BOS audit
+- [x] Reviewed composite and dictionary rollback/delimiter/depth behavior.
+- [x] Reviewed BOS type metadata, resolver callback boundary, reference bounds, cycle handling, and shared materialization budget.
+- [x] Archived audit plan; test files remain consolidated.
+- [ ] CI #3528 runner allocation and full validation remain pending.
+- Status: no reproducible defect found; no source changes.
