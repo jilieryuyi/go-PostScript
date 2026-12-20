@@ -2605,3 +2605,9 @@
 - Fixed stale Z-rooted BOS cycle retry boundary in `FuzzBinaryObjectNodeSharedNodeDualCycleRetryParity`: `Z -> W -> X -> Y -> X` reaches the cycle-closing X at depth 5. Updated the retry and alternate traversal limits from 4 to 5 while retaining the depth-3 failure boundary.
 - Commit: `a6bb3f6c498d34287de4de3e7950937434519c29`.
 - CI #50590992192 queued; validation pending.
+
+
+## Increment 1366 — W-rooted BOS cycle shape
+- CI #50590992192 normal/Race logs show the Z-rooted depth issue is gone; remaining failure is the W-rooted graph shape.
+- Starting at W makes W active, so X.Z -> W must close immediately. Existing `assertFromW` incorrectly calls `assertFullX`, which expands W again.
+- Plan is to make the W-rooted assertion path-aware without changing production behavior.
