@@ -893,3 +893,9 @@
 - Verified inner dictionary BOS key/value decoding, CRLF comment transitions, dictionary structure/order, exact BOS spans, and following inner/outer ASCII pair positions.
 - Source commit: `c7c399f2400e21fdeca7a608deaa2bcbce3b7a1e`; hosted CI validation pending.
 - No production changes or new test files.
+
+
+## 2026-12-20 — Increment 1449 CI formatting correction
+- CI #3643 (run `50637605534`) failed gofmt because two extra blank lines preceded the new Parser test; test execution was skipped and the run is not treated as green.
+- Removed the extra blank lines in source commit `36458c693dae10eb866f27cffd8ac4fbdff878e3`.
+- Full hosted CI validation for the fix commit remains pending.
