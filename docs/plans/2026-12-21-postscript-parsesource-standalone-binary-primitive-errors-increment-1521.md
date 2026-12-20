@@ -77,3 +77,11 @@ PLANNED — archived before implementation.
 - [x] Exact local gofmt reproduction showed the `name` and `raw` fields each needed one additional alignment space; `message` was already aligned.
 - [x] Corrected the full struct alignment in source commit 0533c69383ff72ebd4f0a3dbca29e6904ba62789.
 - [ ] Replacement CI must pass gofmt and the standard full test step.
+
+
+### CI #3818 progress
+- [x] CI #3818 checks out corrected source SHA 0533c69383ff72ebd4f0a3dbca29e6904ba62789.
+- [x] gofmt passed.
+- [x] Full `go test ./...` passed; all 84 malformed primitive ParseSource cases pass.
+- [ ] Lexer/Parser coverage enforcement, Race, three Fuzz targets, Vet, and diagnostics are running/pending.
+- Status remains IMPLEMENTED — ACCEPTANCE PENDING.
