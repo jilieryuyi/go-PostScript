@@ -33104,8 +33104,8 @@ func TestParseSourceBOSCRLFCommentPreservesFollowingDictionarySpans(t *testing.T
 	}
 
 	secondKey, secondValue := dictionary.Children[2], dictionary.Children[3]
-	keyOffset := bytes.Index(source, []byte("/after"))
-	valueOffset := bytes.Index(source, []byte("11"))
+	keyOffset := strings.Index(string(source), "/after")
+	valueOffset := strings.Index(string(source), "11")
 	if keyOffset < 0 || valueOffset < 0 {
 		t.Fatal("source is missing the trailing dictionary pair")
 	}
