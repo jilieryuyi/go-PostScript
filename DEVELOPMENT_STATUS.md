@@ -798,3 +798,11 @@
 - [x] CI #3643 gofmt failure traced to two extra blank lines before the new test.
 - [x] Fixed in source commit `36458c693dae10eb866f27cffd8ac4fbdff878e3`.
 - [ ] Full hosted CI validation pending.
+
+
+## Increment 1449 — COMPLETE
+- [x] Added nested BOS dictionary key/value CRLF regression for variants 128–131 in existing `parser/parser_test.go`.
+- [x] Asserted outer/inner pair order, decoded values, BOS spans, and following ASCII spans at both nesting levels.
+- [x] Fixed CI #3643 formatting issue; CI #3644 passed all hosted gates including gofmt, full tests, Lexer/Parser 100.0% statement coverage, Race, three Fuzz targets, and Vet.
+- Final source commit: `36458c693dae10eb866f27cffd8ac4fbdff878e3`.
+- No production changes or new test files.
