@@ -2493,3 +2493,18 @@
 - [ ] Keep Lexer tests consolidated in lexer/lexer_test.go.
 - [ ] Hosted CI acceptance pending.
 - Plan: docs/plans/2026-12-21-plrm-3-2-2-ascii-scanner-conformance-audit-increment-1523.md.
+
+
+## Increment 1523 — COMPLETED
+- [x] PLRM Third Edition §3.2.2 (pp. 26–33) ASCII scanner traceability matrix added to docs/SYNTAX_SUPPORT.md.
+- [x] Whitespace, comments, delimiters, numbers, literal/hex/ASCII85 strings, names, and composites mapped to code and existing test names.
+- [x] No proven gaps; no production code or test changes required.
+- [x] Reused CI #3821 on unchanged code SHA 7a0ab559d86a38fbd8cdfe2a41c2bbc27133611d; all gates passed.
+- Plan: docs/plans/2026-12-21-plrm-3-2-2-ascii-scanner-conformance-audit-increment-1523.md.
+
+## Increment 1524 — PLANNED
+- [x] PLRM §3.14.1 Binary Token Encoding audit plan archived.
+- [ ] Audit standard token types 132–146 and 149 plus explicit 147/148 and unassigned classifications.
+- [ ] Add only proven missing tests in existing Lexer/Parser test files.
+- [ ] Hosted CI acceptance pending.
+- Plan: docs/plans/2026-12-21-plrm-3-14-1-binary-token-encoding-conformance-audit-increment-1524.md.
