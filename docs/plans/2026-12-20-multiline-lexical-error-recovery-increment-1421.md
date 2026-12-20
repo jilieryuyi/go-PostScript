@@ -9,8 +9,8 @@ Extend the existing deterministic post-error recovery matrix to cover malformed 
 ## Plan
 - [x] 1421.1 Recheck latest main and CI #3599.
 - [x] 1421.2 Inspect existing deterministic error-recovery and stable-EOF tests.
-- [ ] 1421.3 Add CRLF-prefixed malformed hex and ASCII85 cases to the existing recovery table in `lexer/lexer_test.go`.
-- [ ] 1421.4 Assert exact next-token start/end and stable repeated EOF positions.
+- [x] 1421.3 Add CRLF-prefixed malformed hex and ASCII85 cases to the existing recovery table in `lexer/lexer_test.go`.
+- [x] 1421.4 Assert exact next-token start/end and stable repeated EOF positions.
 - [ ] 1421.5 Update plan/status/log and inspect the latest CI.
 
 ## Acceptance
