@@ -8997,3 +8997,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Rechecked CI #3594 (`50607630955`), job `156156499976`: still queued, no runner steps or logs; commit status has no reported statuses.
 - #3592 did complete its diagnostic checks: Lexer/Parser coverage and 100% gates passed, Race passed, all three fuzz targets passed, and Vet passed; gofmt failed and `go test ./...` was skipped. Formatting was corrected in `236a097` and `4e676a3`.
 - Increment 1414 validation remains open pending a real run of the final source commit.
+
+
+## Increment 1415 — binary-introducer comments at EOF
+- [x] Added EOF-terminated comment coverage for all 32 introducer bytes in the existing `lexer/lexer_test.go` matrix. Each input must produce exactly one EOF token at the exact source-end position.
+- [x] Test-only commit: `c2fcae961685451e62ce7bc10a90dfba712bb8d4`.
+- [ ] Formatting, focused Lexer tests, `go test ./...`, and CI checks remain unverified.
+- CI #3594 (`50607630955`) was still queued when last checked; no replacement run for this source commit was visible yet.
