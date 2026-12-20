@@ -175,6 +175,73 @@ func TestParseRepresentativePostScriptSourcePrograms(t *testing.T) {
 	}
 }
 
+func TestParseSourceBOSCyclicReferencesAcrossByteOrders(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-endian-native-real", tokenType: 130},
+		{name: "little-endian-native-real", tokenType: 131, little: true},
+	}
+
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			// Record 0 points to record 1; record 1 points back to record 0.
+			payload := append(
+				bosParserObject(9, 1, 8, encoding.little),
+				bosParserObject(9, 1, 0, encoding.little)...,
+			)
+			source := []byte("/before ")
+			source = append(source, bosParserSource(encoding.tokenType, 1, payload)...)
+			source = append(source, []byte(" /after")...)
+
+			program, err := ParseSourceWithMaxDepth(source, 3)
+			syntaxErr, ok := err.(*SyntaxError)
+			if program != nil || !ok || syntaxErr.Message != "binary object nesting depth exceeded" {
+				t.Fatalf("max depth 3 parse = (%#v, %v), want cycle-closure depth error", program, err)
+			}
+
+			program, err = ParseSourceWithMaxDepth(source, 4)
+			if err != nil {
+				t.Fatalf("max depth 4 ParseSourceWithMaxDepth() error = %v", err)
+			}
+			if program == nil || len(program.Nodes) != 3 {
+				t.Fatalf("program roots = %#v, want prefix, BOS, suffix", program)
+			}
+			if got := program.Nodes[0].Token.Value; got != "before" {
+				t.Errorf("prefix name = %#v, want before", got)
+			}
+			if got := program.Nodes[2].Token.Value; got != "after" {
+				t.Errorf("suffix name = %#v, want after", got)
+			}
+			root := program.Nodes[1]
+			if root.Token.Kind != lexer.BinaryObjectSequence || root.Kind != ArrayNode ||
+				len(root.Children) != 1 {
+				t.Fatalf("BOS root = %#v, want one-child BOS wrapper", root)
+			}
+			first := root.Children[0]
+			if first.Kind != ArrayNode || len(first.Children) != 1 {
+				t.Fatalf("first referenced array = %#v, want one child", first)
+			}
+			second := first.Children[0]
+			if second.Kind != ArrayNode || len(second.Children) != 1 {
+				t.Fatalf("second referenced array = %#v, want cycle-closing child", second)
+			}
+			cycleLeaf := second.Children[0]
+			if cycleLeaf.Kind != ArrayNode || len(cycleLeaf.Children) != 0 {
+				t.Fatalf("cycle closure = %#v, want finite empty ArrayNode leaf", cycleLeaf)
+			}
+			ref, ok := cycleLeaf.Token.Value.(lexer.BinaryArrayReference)
+			if !ok || ref.Offset != 0 || ref.Length != 1 {
+				t.Errorf("cycle-closing reference = %#v, want record 0 length 1", cycleLeaf.Token.Value)
+			}
+		})
+	}
+}
+
 func TestParseSourceBOSByteOrdersShareCompositeDepthBudget(t *testing.T) {
 	encodings := []struct {
 		name      string
