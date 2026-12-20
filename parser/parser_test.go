@@ -1740,6 +1740,7 @@ func FuzzParserNeverPanics(f *testing.F) {
 		f.Add(seed)
 	}
 	f.Add([]byte{'(', 0x80, ')', ' ', '%', 0x9f, '\n', '7'})
+	f.Add([]byte(`[( [] {} << >> % not a comment (nested (inner)) \\(escaped\\) \\\\ tail )] /after 9`))
 	f.Add([]byte("[ (A\\101B\\7C) (left\\\r\nright) (x\r\ny) ] /after 9"))
 	f.Fuzz(func(t *testing.T, source []byte) {
 		tokens, err := lexer.New(source).All()
@@ -31045,13 +31046,13 @@ func TestParseNestedCompositeEOFDiagnostics(t *testing.T) {
 }
 
 func TestParseStringPayloadDelimitersDoNotAffectCompositeStructure(t *testing.T) {
-	source := `[( [] {} << >> % not a comment (nested (inner)) \(escaped\) \\ tail )]`
+	source := `[( [] {} << >> % not a comment (nested (inner)) \(escaped\) \\ tail )] /after 9`
 	program, err := ParseSource([]byte(source))
 	if err != nil {
 		t.Fatalf("ParseSource() error = %v", err)
 	}
-	if len(program.Nodes) != 1 {
-		t.Fatalf("top-level node count = %d, want 1", len(program.Nodes))
+	if len(program.Nodes) != 3 {
+		t.Fatalf("top-level node count = %d, want array, literal name, and integer", len(program.Nodes))
 	}
 	array := program.Nodes[0]
 	if array.Kind != ArrayNode || len(array.Children) != 1 {
@@ -31065,11 +31066,41 @@ func TestParseStringPayloadDelimitersDoNotAffectCompositeStructure(t *testing.T)
 	if stringNode.Token.Value != wantValue {
 		t.Fatalf("decoded string = %q, want %q", stringNode.Token.Value, wantValue)
 	}
-	if stringNode.Token.Text != `( [] {} << >> % not a comment (nested (inner)) \(escaped\) \\ tail )` {
-		t.Fatalf("string source spelling = %q", stringNode.Token.Text)
+	wantText := `( [] {} << >> % not a comment (nested (inner)) \(escaped\) \\ tail )`
+	if stringNode.Token.Text != wantText {
+		t.Fatalf("string source spelling = %q, want %q", stringNode.Token.Text, wantText)
 	}
 	if stringNode.Executable {
 		t.Fatal("literal string atom must not be executable")
+	}
+	stringStart := strings.Index(source, wantText)
+	if stringStart < 0 {
+		t.Fatal("source does not contain literal-string spelling")
+	}
+	wantStart := lexer.Position{Offset: stringStart, Line: 1, Column: stringStart + 1}
+	wantEnd := lexer.Position{Offset: stringStart + len(wantText), Line: 1, Column: stringStart + len(wantText) + 1}
+	if stringNode.Token.Start != wantStart || stringNode.Token.End != wantEnd {
+		t.Errorf("string source span = %+v..%+v, want %+v..%+v",
+			stringNode.Token.Start, stringNode.Token.End, wantStart, wantEnd)
+	}
+	if got := source[stringNode.Token.Start.Offset:stringNode.Token.End.Offset]; got != wantText {
+		t.Errorf("source slice = %q, want %q", got, wantText)
+	}
+
+	after := program.Nodes[1]
+	if after.Kind != AtomNode || after.Token.Kind != lexer.LiteralName || after.Token.Value != "after" {
+		t.Fatalf("following node = %#v, want literal name /after", after)
+	}
+	afterStart := strings.Index(source, "/after")
+	wantAfterStart := lexer.Position{Offset: afterStart, Line: 1, Column: afterStart + 1}
+	wantAfterEnd := lexer.Position{Offset: afterStart + len("/after"), Line: 1, Column: afterStart + len("/after") + 1}
+	if after.Token.Start != wantAfterStart || after.Token.End != wantAfterEnd {
+		t.Errorf("following name span = %+v..%+v, want %+v..%+v",
+			after.Token.Start, after.Token.End, wantAfterStart, wantAfterEnd)
+	}
+	integer := program.Nodes[2]
+	if integer.Kind != AtomNode || integer.Token.Kind != lexer.Integer || integer.Token.Value != int64(9) {
+		t.Errorf("final node = %#v, want integer 9", integer)
 	}
 }
 
