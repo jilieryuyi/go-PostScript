@@ -49318,3 +49318,201 @@ func TestParseSourceBOSArrayReferenceValidationAcrossContexts(t *testing.T) {
 		})
 	}
 }
+
+// TestParseSourceHomogeneousNumberArraysPreserveValuesAndSpans verifies
+// binary homogeneous-number-array decoding through the public source API.
+func TestParseSourceHomogeneousNumberArraysPreserveValuesAndSpans(t *testing.T) {
+	put32 := func(value uint32, little bool) []byte {
+		payload := make([]byte, 4)
+		if little {
+			binary.LittleEndian.PutUint32(payload, value)
+		} else {
+			binary.BigEndian.PutUint32(payload, value)
+		}
+		return payload
+	}
+	put16 := func(value uint16, little bool) []byte {
+		payload := make([]byte, 2)
+		if little {
+			binary.LittleEndian.PutUint16(payload, value)
+		} else {
+			binary.BigEndian.PutUint16(payload, value)
+		}
+		return payload
+	}
+	putNative32 := func(value uint32) []byte {
+		payload := make([]byte, 4)
+		binary.NativeEndian.PutUint32(payload, value)
+		return payload
+	}
+	join := func(parts ...[]byte) []byte {
+		var out []byte
+		for _, part := range parts {
+			out = append(out, part...)
+		}
+		return out
+	}
+	encoded := func(representation byte, payload []byte) []byte {
+		count := uint16(1)
+		header := []byte{149, representation, 0, byte(count)}
+		if representation >= 128 {
+			header[2], header[3] = byte(count), byte(count>>8)
+		}
+		return join(header, payload)
+	}
+	cases := []struct {
+		name       string
+		source     []byte
+		wantKind   lexer.Kind
+		wantValues []any
+	}{
+		{name: "signed-int32-big-endian", source: encoded(0, put32(0xfffffff9, false)), wantKind: lexer.Integer, wantValues: []any{int64(-7)}},
+		{name: "signed-int16-big-endian", source: encoded(32, put16(0xfff7, false)), wantKind: lexer.Integer, wantValues: []any{int64(-9)}},
+		{name: "signed-int32-fixed-point-big-endian", source: encoded(1, put32(0xfffffff9, false)), wantKind: lexer.Real, wantValues: []any{float64(-3.5)}},
+		{name: "signed-int16-fixed-point-big-endian", source: encoded(33, put16(0xfff7, false)), wantKind: lexer.Real, wantValues: []any{float64(-4.5)}},
+		{name: "float32-big-endian", source: encoded(48, put32(math.Float32bits(1.5), false)), wantKind: lexer.Real, wantValues: []any{float64(1.5)}},
+		{name: "float32-native-endian", source: encoded(49, putNative32(math.Float32bits(-2.25))), wantKind: lexer.Real, wantValues: []any{float64(-2.25)}},
+		{name: "signed-int32-little-endian", source: encoded(128, put32(0xfffffff5, true)), wantKind: lexer.Integer, wantValues: []any{int64(-11)}},
+		{name: "signed-int16-little-endian", source: encoded(160, put16(0xfff3, true)), wantKind: lexer.Integer, wantValues: []any{int64(-13)}},
+		{name: "signed-int32-fixed-point-little-endian", source: encoded(129, put32(0xfffffff5, true)), wantKind: lexer.Real, wantValues: []any{float64(-5.5)}},
+		{name: "signed-int16-fixed-point-little-endian", source: encoded(161, put16(0xfff3, true)), wantKind: lexer.Real, wantValues: []any{float64(-6.5)}},
+		{name: "float32-little-endian", source: encoded(176, put32(math.Float32bits(2.5), true)), wantKind: lexer.Real, wantValues: []any{float64(2.5)}},
+		{name: "float32-native-endian-little-representation", source: encoded(177, putNative32(math.Float32bits(-3.25))), wantKind: lexer.Real, wantValues: []any{float64(-3.25)}},
+	}
+	contexts := []struct {
+		name      string
+		prefix    []byte
+		suffix    []byte
+		child     int
+		rootKind  NodeKind
+	}{
+		{name: "top-level", child: -1},
+		{name: "array", prefix: []byte{'['}, suffix: []byte{']'}, child: 0, rootKind: ArrayNode},
+		{name: "procedure", prefix: []byte{'{'}, suffix: []byte{'}'}, child: 0, rootKind: ProcedureNode},
+		{name: "dictionary-value", prefix: []byte("<< /array "), suffix: []byte(" >>"), child: 1, rootKind: DictionaryNode},
+	}
+
+	for _, tc := range cases {
+		tc := tc
+		t.Run(tc.name, func(t *testing.T) {
+			for _, context := range contexts {
+				context := context
+				t.Run(context.name, func(t *testing.T) {
+					source := append([]byte(nil), context.prefix...)
+					start := len(source)
+					source = append(source, tc.source...)
+					source = append(source, context.suffix...)
+
+					program, err := ParseSource(source)
+					if err != nil {
+						t.Fatalf("ParseSource() error = %v", err)
+					}
+					if program == nil || len(program.Nodes) != 1 {
+						t.Fatalf("ParseSource() program = %#v, want one root", program)
+					}
+					node := program.Nodes[0]
+					if context.child >= 0 {
+						if node.Kind != context.rootKind || len(node.Children) <= context.child {
+							t.Fatalf("root = %#v, want %v with child %d", node, context.rootKind, context.child)
+						}
+						node = node.Children[context.child]
+					}
+					if node.Kind != ArrayNode || node.Token.Kind != lexer.HomogeneousNumberArray || node.Executable {
+						t.Fatalf("homogeneous node = %#v, want literal homogeneous ArrayNode", node)
+					}
+					if !reflect.DeepEqual(node.Token.Value, tc.wantValues) {
+						t.Errorf("token payload = %#v, want %#v", node.Token.Value, tc.wantValues)
+					}
+					if node.Token.Text != string(tc.source) {
+						t.Errorf("token text = % x, want source bytes % x", []byte(node.Token.Text), tc.source)
+					}
+					wantStart := lexer.Position{Offset: start, Line: 1, Column: start + 1}
+					wantEnd := lexer.Position{Offset: start + len(tc.source), Line: 1, Column: start + len(tc.source) + 1}
+					if node.Token.Start != wantStart || node.Token.End != wantEnd {
+						t.Errorf("token span = [%+v, %+v), want [%+v, %+v)", node.Token.Start, node.Token.End, wantStart, wantEnd)
+					}
+					if len(node.Children) != len(tc.wantValues) {
+						t.Fatalf("homogeneous children = %d, want %d", len(node.Children), len(tc.wantValues))
+					}
+					for i, child := range node.Children {
+						if child.Kind != AtomNode || child.Executable || child.Token.Kind != tc.wantKind {
+							t.Errorf("child %d = %#v, want literal numeric AtomNode of kind %s", i, child, tc.wantKind)
+						}
+						if !reflect.DeepEqual(child.Token.Value, tc.wantValues[i]) {
+							t.Errorf("child %d value = %#v, want %#v", i, child.Token.Value, tc.wantValues[i])
+						}
+						if child.Token.Start != wantStart || child.Token.End != wantEnd {
+							t.Errorf("child %d span = [%+v, %+v), want homogeneous token span", i, child.Token.Start, child.Token.End)
+						}
+					}
+				})
+			}
+		})
+	}
+
+	t.Run("empty-array-at-top-level", func(t *testing.T) {
+		source := []byte{149, 48, 0, 0}
+		program, err := ParseSource(source)
+		if err != nil {
+			t.Fatalf("ParseSource() error = %v", err)
+		}
+		if program == nil || len(program.Nodes) != 1 ||
+			program.Nodes[0].Kind != ArrayNode ||
+			program.Nodes[0].Token.Kind != lexer.HomogeneousNumberArray ||
+			program.Nodes[0].Children == nil || len(program.Nodes[0].Children) != 0 {
+			t.Fatalf("empty homogeneous array = %#v, want non-nil empty ArrayNode", program)
+		}
+	})
+
+	malformed := []struct {
+		name       string
+		source     []byte
+		wantType   string
+		wantError  string
+	}{
+		{name: "invalid-representation", source: []byte{149, 50, 0, 1, 0, 0, 0, 0}, wantType: "lexer", wantError: "invalid homogeneous-array representation 50"},
+		{name: "truncated-float-payload", source: []byte{149, 48, 0, 1}, wantType: "lexer", wantError: "truncated homogeneous number array payload"},
+		{name: "non-finite-float-payload", source: []byte{149, 48, 0, 1, 0x7f, 0x80, 0, 0}, wantType: "parser", wantError: "invalid homogeneous number array element: non-finite real"},
+	}
+	for _, tc := range malformed {
+		tc := tc
+		t.Run("malformed/"+tc.name, func(t *testing.T) {
+			for _, context := range contexts {
+				context := context
+				t.Run(context.name, func(t *testing.T) {
+					source := append([]byte(nil), context.prefix...)
+					start := len(source)
+					source = append(source, tc.source...)
+					source = append(source, context.suffix...)
+					program, err := ParseSource(source)
+					if program != nil {
+						t.Errorf("ParseSource() returned partial Program %#v", program)
+					}
+					if tc.wantType == "lexer" {
+						var lexErr *lexer.LexError
+						if !errors.As(err, &lexErr) {
+							t.Fatalf("ParseSource() error = %T (%v), want *lexer.LexError", err, err)
+						}
+						if !strings.Contains(lexErr.Message, tc.wantError) {
+							t.Errorf("LexError message = %q, want substring %q", lexErr.Message, tc.wantError)
+						}
+						if lexErr.Position != (lexer.Position{Offset: start, Line: 1, Column: start + 1}) {
+							t.Errorf("LexError position = %+v, want binary token start", lexErr.Position)
+						}
+						return
+					}
+					var syntaxErr *SyntaxError
+					if !errors.As(err, &syntaxErr) {
+						t.Fatalf("ParseSource() error = %T (%v), want *SyntaxError", err, err)
+					}
+					if !strings.Contains(syntaxErr.Message, tc.wantError) {
+						t.Errorf("SyntaxError message = %q, want substring %q", syntaxErr.Message, tc.wantError)
+					}
+					if syntaxErr.Position != (lexer.Position{Offset: start, Line: 1, Column: start + 1}) {
+						t.Errorf("SyntaxError position = %+v, want binary token start", syntaxErr.Position)
+					}
+				})
+			}
+		})
+	}
+}
