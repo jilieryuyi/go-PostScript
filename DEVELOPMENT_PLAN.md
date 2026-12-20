@@ -6203,3 +6203,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run focused/full tests, Race, Parser/Lexer coverage, Fuzz, and Vet.
 - [x] Implemented offset-only normalization and added tests in existing `parser/parser_test.go` (`c75282c`).
 - [ ] CI #3421 (run `50570693999`) is queued after follow-up build fixes; validation pending.
+
+
+## Increment 1273 — BOS secondary character offsets and CI cleanup
+- [x] Archived `docs/plans/2026-12-20-bos-character-data-secondary-offsets-and-ci-cleanup-increment-1273.md`.
+- [ ] Align only the earliest character-data region boundary; allow later unaligned references within that region.
+- [ ] Normalize two legacy Parse() test expectations to the diagnostic-position contract and fix gofmt whitespace.
+- [ ] Re-run full CI, including Race, Lexer/Parser coverage, Fuzz, and Vet.
+- Status: plan archived; implementation pending.
