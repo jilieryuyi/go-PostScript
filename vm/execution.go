@@ -493,6 +493,18 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 				} else if len(dictionaryStack.values) != len(dictionaryEntriesBefore) {
 					dictionaryEntriesChanged = true
 				}
+			case "cleardictstack":
+				permanentDepth, err := context.permanentDictionaryDepth()
+				if err != nil || len(dictionaryStack.values) < permanentDepth || len(dictionaryStack.values) > len(dictionaryEntriesBefore) {
+					dictionaryEntriesChanged = true
+				} else {
+					for index, dictionary := range dictionaryStack.values {
+						if dictionaryEntriesBefore[index] != dictionary {
+							dictionaryEntriesChanged = true
+							break
+						}
+					}
+				}
 			}
 		} else if len(dictionaryStack.values) != len(dictionaryEntriesBefore) {
 			dictionaryEntriesChanged = true

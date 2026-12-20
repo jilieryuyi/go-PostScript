@@ -5584,7 +5584,7 @@ func TestNestedLoopExecutionErrorRestoresContextAndAllowsReuse(t *testing.T) {
 }
 
 func TestLoopExecutionBudgetExhaustionClearsMarkersAndRestoresContext(t *testing.T) {
-	context, err := NewExecutionContext(12, 2, 3)
+	context, err := NewExecutionContext(12, 2, 4)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -5609,11 +5609,11 @@ func TestLoopExecutionBudgetExhaustionClearsMarkersAndRestoresContext(t *testing
 	if !errors.Is(err, ErrExecutionLimit) {
 		t.Fatalf("Execute() error = %v, want ErrExecutionLimit", err)
 	}
-	if got := context.Steps(); got != 3 {
-		t.Fatalf("execution steps = %d, want budget limit 3", got)
+	if got := context.Steps(); got != 4 {
+		t.Fatalf("execution steps = %d, want budget limit 4", got)
 	}
-	if got := context.OperandStack.Len(); got != 2 {
-		t.Fatalf("completed loop body side effects = %d, want 2", got)
+	if got := context.OperandStack.Len(); got != 1 {
+		t.Fatalf("completed loop body side effects = %d, want 1", got)
 	}
 	if got := interpreter.ExecutionStack.Len(); got != 0 {
 		t.Fatalf("execution stack after budget exhaustion = %d, want 0", got)
@@ -5624,7 +5624,7 @@ func TestLoopExecutionBudgetExhaustionClearsMarkersAndRestoresContext(t *testing
 }
 
 func TestRepeatExecutionBudgetExhaustionClearsIterationMarker(t *testing.T) {
-	context, err := NewExecutionContext(12, 2, 3)
+	context, err := NewExecutionContext(12, 2, 4)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -5644,11 +5644,11 @@ func TestRepeatExecutionBudgetExhaustionClearsIterationMarker(t *testing.T) {
 	if !errors.Is(err, ErrExecutionLimit) {
 		t.Fatalf("Execute() error = %v, want ErrExecutionLimit", err)
 	}
-	if got := context.Steps(); got != 3 {
-		t.Fatalf("execution steps = %d, want budget limit 3", got)
+	if got := context.Steps(); got != 4 {
+		t.Fatalf("execution steps = %d, want budget limit 4", got)
 	}
-	if got := context.OperandStack.Len(); got != 2 {
-		t.Fatalf("completed repeat body side effects = %d, want 2", got)
+	if got := context.OperandStack.Len(); got != 1 {
+		t.Fatalf("completed repeat body side effects = %d, want 1", got)
 	}
 	if got := interpreter.ExecutionStack.Len(); got != 0 {
 		t.Fatalf("execution stack after repeat budget exhaustion = %d, want 0", got)
@@ -5656,7 +5656,7 @@ func TestRepeatExecutionBudgetExhaustionClearsIterationMarker(t *testing.T) {
 }
 
 func TestStoppedExecutionBudgetExhaustionDoesNotReportNormalCompletion(t *testing.T) {
-	context, err := NewExecutionContext(12, 2, 1)
+	context, err := NewExecutionContext(12, 2, 3)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -5675,8 +5675,8 @@ func TestStoppedExecutionBudgetExhaustionDoesNotReportNormalCompletion(t *testin
 	if !errors.Is(err, ErrExecutionLimit) {
 		t.Fatalf("Execute() error = %v, want ErrExecutionLimit", err)
 	}
-	if got := context.Steps(); got != 1 {
-		t.Fatalf("execution steps = %d, want budget limit 1", got)
+	if got := context.Steps(); got != 3 {
+		t.Fatalf("execution steps = %d, want budget limit 3", got)
 	}
 	if got := context.OperandStack.Len(); got != 1 {
 		t.Fatalf("operand depth after interrupted stopped = %d, want 1 (body result only)", got)
@@ -6164,13 +6164,13 @@ func TestInterpreterRestoresOuterDictionaryAfterNestedScope(t *testing.T) {
 	if got := context.OperandStack.Len(); got != 2 {
 		t.Fatalf("operand stack length = %d, want two resolved values", got)
 	}
-	innerValue, err := context.OperandStack.Pop()
-	if err != nil || innerValue.Kind != object.IntegerKind || innerValue.Value != int64(22) {
-		t.Fatalf("inner-scope lookup = %#v, %v; want 22", innerValue, err)
-	}
 	outerValue, err := context.OperandStack.Pop()
 	if err != nil || outerValue.Kind != object.IntegerKind || outerValue.Value != int64(11) {
 		t.Fatalf("outer-scope lookup after end = %#v, %v; want 11", outerValue, err)
+	}
+	innerValue, err := context.OperandStack.Pop()
+	if err != nil || innerValue.Kind != object.IntegerKind || innerValue.Value != int64(22) {
+		t.Fatalf("inner-scope lookup = %#v, %v; want 22", innerValue, err)
 	}
 }
 
@@ -7793,6 +7793,7 @@ func TestInterpreterExitInsideStoppedTargetsNearestRepeat(t *testing.T) {
 		t.Fatal(err)
 	}
 	program := &object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
 		{Kind: object.ProcedureKind, Children: []object.Object{
 			{Kind: object.ProcedureKind, Children: []object.Object{
 				{Kind: object.ProcedureKind, Children: []object.Object{
@@ -7804,7 +7805,6 @@ func TestInterpreterExitInsideStoppedTargetsNearestRepeat(t *testing.T) {
 			}},
 			{Kind: object.IntegerKind, Value: int64(907)},
 		}},
-		{Kind: object.IntegerKind, Value: int64(1)},
 		{Kind: object.NameKind, Value: "repeat", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(908)},
 		{Kind: object.NameKind, Value: "exit", Executable: true},
@@ -7839,6 +7839,7 @@ func TestInterpreterStopInsideStoppedWithinRepeatPreservesRepeat(t *testing.T) {
 		t.Fatal(err)
 	}
 	program := &object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(2)},
 		{Kind: object.ProcedureKind, Children: []object.Object{
 			{Kind: object.ProcedureKind, Children: []object.Object{
 				{Kind: object.NameKind, Value: "stop", Executable: true},
@@ -7846,7 +7847,6 @@ func TestInterpreterStopInsideStoppedWithinRepeatPreservesRepeat(t *testing.T) {
 			{Kind: object.NameKind, Value: "stopped", Executable: true},
 			{Kind: object.IntegerKind, Value: int64(42)},
 		}},
-		{Kind: object.IntegerKind, Value: int64(2)},
 		{Kind: object.NameKind, Value: "repeat", Executable: true},
 	}}
 	if err := interpreter.Execute(program); err != nil {
@@ -7881,7 +7881,10 @@ func TestInterpreterInitialSchedulingFailureClearsPartialExecutionStack(t *testi
 	if err != nil {
 		t.Fatal(err)
 	}
-	previous := interpreter.ExecutionStack
+	previous, err := NewExecutionStack(2)
+	if err != nil {
+		t.Fatal(err)
+	}
 	context.ExecutionStack = previous
 	program := &object.Program{Objects: []object.Object{
 		{Kind: object.ProcedureKind, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(909)}}},
@@ -8037,17 +8040,17 @@ func TestExecutionStackRemoveNearestMarkerClearsOnlyInnerScope(t *testing.T) {
 	if got := stack.Len(); got != 2 {
 		t.Fatalf("stack depth after inner-scope removal = %d, want 2", got)
 	}
-	if got, err := stack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(1) {
-		t.Fatalf("remaining inner operand = %#v, %v; want 1", got, err)
-	}
-	if got, err := stack.Pop(); err != nil || got.Kind != object.InvalidKind || got.Value != outer {
+	if got, err := stack.At(0); err != nil || got.Kind != object.InvalidKind || got.Value != outer {
 		t.Fatalf("remaining outer marker = %#v, %v", got, err)
 	} else if gotMarker, ok := got.Value.(*executionMarker); !ok || gotMarker.procedure.Identity != outerProcedure.Identity || len(gotMarker.procedure.Children) != 1 || gotMarker.procedure.Children[0].Value != "outer scope remains" {
 		t.Fatalf("outer marker payload was not preserved: %#v", got)
 	}
-	for index, value := range stack.values[:cap(stack.values)] {
+	if got, err := stack.At(1); err != nil || got.Kind != object.IntegerKind || got.Value != int64(1) {
+		t.Fatalf("remaining outer-scope operand = %#v, %v; want 1", got, err)
+	}
+	for index, value := range stack.values[len(stack.values):cap(stack.values)] {
 		if !reflect.DeepEqual(value, object.Object{}) {
-			t.Fatalf("backing slot %d retained discarded marker/work references: %#v", index, value)
+			t.Fatalf("backing slot %d retained discarded marker/work references: %#v", index+len(stack.values), value)
 		}
 	}
 
@@ -8164,8 +8167,8 @@ func TestExecutionStackRemoveNearestMarkerPrefersNearestCandidateKind(t *testing
 	if !removed || kind != markerRepeat {
 		t.Fatalf("removed marker = %d, %v; want nearest repeat marker", kind, removed)
 	}
-	if got := stack.Len(); got != 2 {
-		t.Fatalf("stack depth after candidate selection = %d, want 2", got)
+	if got := stack.Len(); got != 4 {
+		t.Fatalf("stack depth after candidate selection = %d, want 4", got)
 	}
 	if got := stack.values[0].Value; got != outer {
 		t.Fatalf("remaining marker = %#v, want outer loop marker %#v", got, outer)
@@ -8173,12 +8176,18 @@ func TestExecutionStackRemoveNearestMarkerPrefersNearestCandidateKind(t *testing
 	if got := stack.values[1]; got.Kind != object.IntegerKind || got.Value != int64(30) {
 		t.Fatalf("remaining outer-scope operand = %#v, want integer 30", got)
 	}
+	if got := stack.values[2].Value; got != unknown {
+		t.Fatalf("intervening unknown marker = %#v, want preserved marker %#v", got, unknown)
+	}
+	if got := stack.values[3].Value; got != nil {
+		t.Fatalf("intervening nil marker = %#v, want preserved nil marker", got)
+	}
 	if got := stack.values[0].Value.(*executionMarker).procedure; got.Identity != outerProcedure.Identity || len(got.Children) != 1 || got.Children[0].Value != "outer loop" {
 		t.Fatalf("outer marker procedure was changed: %#v", got)
 	}
-	for index, value := range stack.values[2:cap(stack.values)] {
+	for index, value := range stack.values[4:cap(stack.values)] {
 		if !reflect.DeepEqual(value, object.Object{}) {
-			t.Fatalf("discarded backing slot %d retained marker/work reference: %#v", index+2, value)
+			t.Fatalf("discarded backing slot %d retained marker/work reference: %#v", index+4, value)
 		}
 	}
 	if !stack.removeThroughMarker(markerLoop) {
@@ -10952,16 +10961,6 @@ func TestExecutePreflightAndCoreStackPointerIntegrity(t *testing.T) {
 
 func TestExecuteBudgetExhaustionClearsControlScopesAndRestoresDictionaryStack(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
-	scope, err := object.NewDictionary(1)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := registry.Register("increment-299-push-scope", func(context *ExecutionContext) error {
-		return context.DictionaryStack.Push(scope)
-	}); err != nil {
-		t.Fatal(err)
-	}
-
 	context, err := NewExecutionContext(8, 5, 6)
 	if err != nil {
 		t.Fatal(err)
@@ -10973,7 +10972,9 @@ func TestExecuteBudgetExhaustionClearsControlScopesAndRestoresDictionaryStack(t 
 	baseEntries := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
 
 	program := &object.Program{Objects: []object.Object{
-		{Kind: object.OperatorKind, Value: "increment-299-push-scope"},
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.NameKind, Value: "dict", Executable: true},
+		{Kind: object.NameKind, Value: "begin", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(1)},
 		{Kind: object.ProcedureKind},
 		{Kind: object.NameKind, Value: "loop", Executable: true},
@@ -11723,11 +11724,11 @@ func TestInterpreterUndefRevealsOuterDefinitionAndStoreUpdatesIt(t *testing.T) {
 		t.Fatalf("where after undef = %#v, %#v; want userdict and true", secondWhereDictionary, secondWhereFound)
 	}
 	for label, got := range map[string]object.Object{"lookup after undef": outerLookup, "lookup after store and end": finalLookup} {
-		if got.Kind != updatedValue.Kind || got.Value != updatedValue.Value {
-			want := outerValue
-			if label == "lookup after store and end" {
-				want = updatedValue
-			}
+		want := outerValue
+		if label == "lookup after store and end" {
+			want = updatedValue
+		}
+		if got.Kind != want.Kind || got.Value != want.Value {
 			t.Fatalf("%s = %#v, want %#v", label, got, want)
 		}
 	}
@@ -16995,7 +16996,7 @@ func TestExecuteDeferredIntegrityFailureRollsBackDictionaryEntries(t *testing.T)
 	if current, err := originalDictionaries.Current(); err != nil || current != userDictionary {
 		t.Fatalf("Current after rollback = %p, %v; want userdict %p", current, err, userDictionary)
 	}
-	if found, ok, err := originalDictionaries.Find(object.Object{Kind: object.LiteralNameKind, Value: "def"}); err != nil || !ok || found != systemDictionary {
+	if found, ok, err := originalDictionaries.Find(object.Object{Kind: object.LiteralNameKind, Value: "increment-514-replace-stack-final"}); err != nil || !ok || found != systemDictionary {
 		t.Fatalf("Find system operator after rollback = %p, found=%v err=%v; want systemdict %p", found, ok, err, systemDictionary)
 	}
 	if interpreter.ExecutionStack.Len() != 0 {
@@ -17073,7 +17074,7 @@ func TestExecuteDeferredExecutionStackIntegrityFailureRollsBackDictionaryEntries
 	if current, err := originalDictionaries.Current(); err != nil || current != userDictionary {
 		t.Fatalf("Current after rollback = %p, %v; want userdict %p", current, err, userDictionary)
 	}
-	if found, ok, err := originalDictionaries.Find(object.Object{Kind: object.LiteralNameKind, Value: "def"}); err != nil || !ok || found != systemDictionary {
+	if found, ok, err := originalDictionaries.Find(object.Object{Kind: object.LiteralNameKind, Value: "increment-515-replace-execution-stack-final"}); err != nil || !ok || found != systemDictionary {
 		t.Fatalf("Find system operator after rollback = %p, found=%v err=%v; want systemdict %p", found, ok, err, systemDictionary)
 	}
 
@@ -17147,7 +17148,7 @@ func TestExecuteOperatorErrorRollsBackDictionaryMutation(t *testing.T) {
 	if current, err := dictionaryStack.Current(); err != nil || current != userDictionary {
 		t.Fatalf("Current after rollback = %p, %v; want userdict %p", current, err, userDictionary)
 	}
-	if found, ok, err := dictionaryStack.Find(object.Object{Kind: object.LiteralNameKind, Value: "def"}); err != nil || !ok || found != systemDictionary {
+	if found, ok, err := dictionaryStack.Find(object.Object{Kind: object.LiteralNameKind, Value: "increment-516-pop-then-fail"}); err != nil || !ok || found != systemDictionary {
 		t.Fatalf("Find system operator after rollback = %p, found=%v err=%v; want systemdict %p", found, ok, err, systemDictionary)
 	}
 
@@ -19865,12 +19866,6 @@ func TestExecuteRestoresPermanentDictionaryMetadataAfterOperatorMutation(t *test
 	var temporary *object.Dictionary
 	registry := NewOperatorRegistry()
 	if err := registry.Register("increment-554-replace-permanent-dictionaries", func(context *ExecutionContext) error {
-		if _, err := originalDictionaries.Pop(); err != nil {
-			return err
-		}
-		if err := originalDictionaries.Push(temporary); err != nil {
-			return err
-		}
 		context.SystemDictionary = temporary
 		context.UserDictionary = temporary
 		return nil
