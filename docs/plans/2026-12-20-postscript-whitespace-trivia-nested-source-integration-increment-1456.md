@@ -51,3 +51,8 @@ Validate the Lexer → Parser public-source integration across the complete Post
 - [x] Follow-up log inspection found the same byte-slice/string comparison pattern remained in the newly added whitespace integration helper at line 44883; the earlier fix addressed the mixed-encoding test but not this second helper.
 - [x] Corrected the whitespace helper's source-slice assertion with an explicit string conversion in source commit `07e76682081c4b3794471901f83127574de42adb`.
 - [ ] Validate the corrected source through all CI gates.
+
+## Corrected CI progress
+- [x] CI #3661 (`50641619893`) gofmt passed on source SHA `07e76682081c4b3794471901f83127574de42adb`.
+- [x] CI #3661 full `go test ./...` passed.
+- [ ] Lexer/Parser coverage reports and gates, Race, all Fuzz targets, Vet, diagnostics upload and job completion remain in progress/pending.
