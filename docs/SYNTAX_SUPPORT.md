@@ -606,3 +606,31 @@ Normative baseline: Adobe *PostScript Language Reference*, Third Edition, §3.14
 - The audit found no missing PLRM §3.14.2 rule that justifies a new test or production-code change in this increment; existing regression coverage is already extensive and remains grouped by module.
 - Implementation safety limits (maximum parser nesting and materialization budget) are explicit runtime safeguards; they do not alter the binary record grammar.
 - This audit does not claim complete PostScript LanguageLevel 3 conformance; operator execution, graphics, fonts, filters, and real-world document compatibility remain separate workstreams.
+
+
+
+## Increment 1526 — PLRM Parser structure and syntax/semantics boundary traceability
+
+Normative baseline: Adobe *PostScript Language Reference*, Third Edition, §3.2.2 (pp. 32–33), §3.3.2 (literal/executable attributes), and §3.12.2 (immediately evaluated names). The Parser constructs a structural AST; it does not execute operators.
+
+| PLRM rule / boundary | Implementation | Existing regression evidence | Audit result |
+|---|---|---|---|
+| Top-level scanned object sequence and empty/trivia-only source | `ParseSource`, `Parser.parse`, `parseTokens` in `parser/parser.go` | `TestParseSourceEndToEnd`, `TestParseSourceEmptyAndTriviaOnly`, `TestParseSourceTopLevelTriviaPreservesRootSpans`, `TestParseSourceTopLevelTriviaPreservesFailureAtomicity` | Covered |
+| `[ ]` array structure: ordered children, nesting, empty arrays, literal array attribute | `parseObject`, `parseComposite` in `parser/parser.go` | `TestParseTopLevelAndComposites`, `TestParseNestedComposites`, `TestParseEmptyNestedCompositeStructures`, `TestParseASCIICompositeExecutableAttributes`, `TestParseCompositeTokenSpansAcrossCRLF` | Covered |
+| `{ }` procedure scanning: ordered children, nesting, empty procedures, executable array attribute | `parseComposite` in `parser/parser.go` | `TestParseASCIICompositeExecutableAttributes`, `TestParseCompositeExecutableAttributesAreLocal`, `TestParseDeepMixedCompositeTreePreservesOrder`, `TestParseEmptyProcedureTriviaPreservesDelimiterAndRootBoundaries` | Covered |
+| `<< >>` dictionary structure: preserve operand order and nested values; dictionary object is literal | `parseDictionary` in `parser/parser.go` | `TestParseDictionaryOperandOrderAndNesting`, `TestParseDictionaryPreservesOperandSequence`, `TestParserDictionaryPreservesStructuralOperands`, `TestParseEmptyAndValidDictionaries` | Covered |
+| Dictionary operand parity and key types are runtime construction/operator semantics, not structural Parser syntax | `parseDictionary` deliberately appends operands without pair/type checks | `TestParseDictionaryPreservesOperandSequence` (odd count and non-name key), `TestParserDictionaryPreservesStructuralOperands` (empty, odd, mixed key types, nested values) | Correctly deferred to execution layer |
+| Executable names, literal names, and immediately evaluated names remain distinct; Parser does not perform dictionary lookup for `//name` | atom handling in `parseObject`; optional encoded system-name resolver path | `TestParsePreservesEmptyAndImmediatelyEvaluatedNameValues`, `TestParseSourceWithSystemNameResolverPreservesNameAttributes`, `TestParseSourceWithSystemNameResolverPreservesUnresolvedBOSNames`, `TestParseSourceASCIIAndBOSType3NameSemanticEquivalence` | Covered; name lookup/execution remains outside structural parsing |
+| Delimiter ownership, mismatch, unmatched closing tokens, and EOF diagnostics | `parseComposite`, `parseDictionary`, `parseObject` | `TestParseMismatchedAndUnterminatedDelimiters`, `TestParseUnexpectedClosingDelimiters`, `TestParseCompositeMismatchedClosersReportExactPosition`, `TestParseUnterminatedCompositeKindsReportTheirOwnBoundary`, `TestParseCrossedMixedCompositeClosersReportExactTokenAndRollback` | Covered |
+| Source positions and exact composite spans across CRLF/mixed newline trivia | `validateTokenSourceSpan`, `parseComposite`, `parseDictionary` | `TestParseCompositeTokenSpansAcrossCRLF`, `TestParseCompositeTokensPreserveExactSourceSpans`, `TestCompositeDiagnosticsTrackMixedNewlineSourcePositions`, `TestParseNestedCompositeTriviaPreservesSourceSpans` | Covered |
+| Configured nesting limit and parser state rollback on success/failure | `Parser.maxDepth`, `parseComposite`, `parseDictionary`, `Parse` preflight | `TestParseCompositeDepthBoundary`, `TestParseCompositeKindsHonorExactDepthBoundaries`, `TestCompositeDepthIsRestoredAfterEveryExit`, `TestCompositeParsersRollbackCursorOnFailure`, `TestNestedCompositeFailureRollsBackEveryEnclosingCursor` | Covered; limit is a documented safety constraint, not a grammar production |
+| BOS/homogeneous arrays integrate as scanner-produced object forms without bypassing enclosing composite depth/order | `parseObject`, BOS materializer and homogeneous-array branch in `parser/parser.go` | `TestParseBinaryObjectSequenceDepthAcrossNestedASCIIComposites`, `TestParseHomogeneousArrayHonorsEnclosingCompositeDepth`, `TestParseSourceBOSInsideNestedDictionaryArrayProcedure`, `TestParseSourceASCIIBOSCrossNestedCompositesPreserveOrder` | Covered |
+
+### Audit conclusion
+
+- The Parser preserves top-level order, composite nesting, token attributes, source spans, and deterministic structural diagnostics for all reviewed ASCII constructs.
+- Dictionary operand count and key types are intentionally not validated by the Parser. PLRM describes `<<` and `>>` as operators that construct a dictionary when executed; the AST therefore preserves the operand sequence for the future execution layer.
+- `//name` is preserved as an immediately evaluated-name token; lookup/substitution is a scanner/runtime-context operation and is not fabricated by the structural Parser.
+- Configured maximum depth and BOS materialization budgets are explicit safety limits. They do not redefine the lexical grammar.
+- All cited test names were verified in `parser/parser_test.go`. No missing structural Parser case was found; no speculative code/test change was made.
+- This closes the reviewed Parser syntax/semantics boundary, not VM operator semantics, full execution conformance, or graphics/document compatibility.
