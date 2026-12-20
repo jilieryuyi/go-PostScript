@@ -1800,3 +1800,10 @@
 - [x] CI #3769 (run `50668961308`) log pinpointed the remaining gofmt diff: one extra blank line at EOF in `parser/parser_test.go`; import order was correct.
 - [x] Removed the extra trailing blank line (retained one final newline) in commit `bc1c044369b83ebac33df46a151e1c204443f13d`.
 - [ ] Replacement CI pending; increment remains IN PROGRESS.
+
+
+## Increment 1504 — BOS fixed-point truncated-record ParseSource matrix — PLANNED
+- [x] Archived the incremental development plan before source changes.
+- [ ] Inspect existing framing/truncation contracts and implement a consolidated ParseSource boundary matrix.
+- [ ] Validate focused tests and full hosted CI.
+- Plan: `docs/plans/2026-12-21-postscript-bos-fixed-point-truncated-record-parse-source-increment-1504.md`.
