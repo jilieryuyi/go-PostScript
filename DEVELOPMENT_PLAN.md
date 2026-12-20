@@ -6228,3 +6228,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Triage dictionary-scope rollback independently.
 - [ ] Run focused/full VM and repository validation.
 - Status: analysis plan archived; source changes wait for CI #3422 (run `50571221778`) to finish.
+
+
+## Increment 1276 — VM systemdict and end semantics
+- [x] Archive the plan before source changes.
+- [x] Protect only the systemdict base entry; userdict remains addressable and may be reintroduced after `end`.
+- [x] Add regression assertions to existing `vm/vm_test.go`.
+- [ ] Verify focused/full VM tests, Race, coverage, Fuzz, and Vet in CI.
+- Status: source and regression test committed; CI validation pending.
