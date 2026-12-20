@@ -12316,9 +12316,9 @@ func TestParseBOSSmallCountExtendedHeaderEndToEnd(t *testing.T) {
 	if !ok {
 		t.Fatalf("BOS payload type = %T, want *lexer.BinaryObjectSequenceData", tokens[0].Value)
 	}
-	if seq.TopLevelCount != 1 || seq.TotalSize != 16 || len(seq.Objects) != 1 {
-		t.Fatalf("BOS metadata = top %d, total %d, objects %d; want 1/16/1",
-			seq.TopLevelCount, seq.TotalSize, len(seq.Objects))
+	if seq.TopLevelCount != 1 || seq.HeaderSize != 8 || seq.TotalSize != 16 || len(seq.Objects) != 1 {
+		t.Fatalf("BOS metadata = header %d, top %d, total %d, objects %d; want 8/1/16/1",
+			seq.HeaderSize, seq.TopLevelCount, seq.TotalSize, len(seq.Objects))
 	}
 	if tokens[0].End.Offset != 16 || tokens[1].Start.Offset != 16 {
 		t.Fatalf("BOS end / EOF start = %d / %d, want 16",
@@ -32839,6 +32839,35 @@ func TestValidateBinarySequenceMetadataExtendedHeaderBoundaries(t *testing.T) {
 				TokenType: 128, TotalSize: 16, TopLevelCount: 256,
 				Objects: []lexer.BinaryObject{{Type: 1, Value: int64(1)}},
 			},
+		},
+		{
+			name: "explicit extended header with small count",
+			seq: &lexer.BinaryObjectSequenceData{
+				TokenType: 128, HeaderSize: 8, TotalSize: 16, TopLevelCount: 1,
+				Objects: []lexer.BinaryObject{{Type: 1, Value: int64(1)}},
+			},
+		},
+		{
+			name: "explicit extended header small count requires eight bytes",
+			seq: &lexer.BinaryObjectSequenceData{
+				TokenType: 128, HeaderSize: 8, TotalSize: 15, TopLevelCount: 1,
+				Objects: []lexer.BinaryObject{{Type: 1, Value: int64(1)}},
+			},
+			want: "binary object sequence total size 15 cannot contain 1 object records and its 8-byte header",
+		},
+		{
+			name: "explicit normal header rejects extended count",
+			seq: &lexer.BinaryObjectSequenceData{
+				TokenType: 128, HeaderSize: 4, TotalSize: 2052, TopLevelCount: 256,
+			},
+			want: "binary object sequence top-level count 256 exceeds the 4-byte header limit 255",
+		},
+		{
+			name: "invalid explicit header size",
+			seq: &lexer.BinaryObjectSequenceData{
+				TokenType: 128, HeaderSize: 6, TotalSize: 16, TopLevelCount: 1,
+			},
+			want: "invalid binary object sequence header size 6",
 		},
 		{
 			name: "four-byte header upper count boundary",
