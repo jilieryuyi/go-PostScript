@@ -6677,3 +6677,9 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Object three-node cycle assertion corrected in `object/object_test.go`; source commit `156e8fe3a20d4c4b34b9870a49fc2859df8b021f`.
 - [ ] CI validation pending; run #3422 remained queued and is superseded by the new source commit.
 - [ ] Confirm PostScript stopped/stop semantics, Tick budget accounting, marker cleanup, and dictionary rollback from failing test evidence.
+
+
+## Increment 1276 — VM systemdict and end semantics
+- [x] Runtime change: protect systemdict only; allow `end` to remove userdict.
+- [x] Regression coverage added to existing `vm/vm_test.go` for userdict reintroduction and systemdict protection.
+- [ ] CI validation pending for source commits `37d7437` and `52cc3d3`.
