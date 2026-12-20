@@ -12645,7 +12645,6 @@ func TestLexAllDecimalExponentOverflowIsAtomicAndMatchesNext(t *testing.T) {
 	}
 }
 
-
 func TestLexAllDecimalExponentOverflowPreservesFollowingTokens(t *testing.T) {
 	tests := []struct {
 		name            string
