@@ -416,4 +416,12 @@ The decoder validates offset/length pairs with subtraction-based unsigned bounds
 - Added public `ParseSource` tests with ASCII objects before and after a Binary Object Sequence, and with ASCII names before and after a binary integer token.
 - Assertions verify top-level ordering, BOS array materialization, binary integer value, trailing ASCII token recovery, and strictly increasing byte offsets across opaque binary spans.
 - These are integration regressions for two representative mixed-stream patterns; they do not claim exhaustive mixed-encoding conformance.
-- Source commit: `0f8ee188a7bc88ce4012c0f75a7a073d0eaa62e5`. CI #3613 (run `50612265891`) queued; validation pending.
+- Source commit: `0f8ee188a7bc88ce4012c0f75a7a073d0eaa62e5`. CI #3613 (run `50612265891`) passed gofmt, full tests, 100% Lexer/Parser statement coverage and gate, Race, all Fuzz targets, and Vet.
+
+
+## Opaque binary payload source-span integration — Increment 1431
+
+- Mixed ASCII/BOS and ASCII/binary-integer public source tests now assert non-overlapping source spans using token Start/End offsets.
+- A binary string integration case includes delimiters `[]{}<>`, comment marker `%`, slash, CRLF and high-bit bytes `0x80/0x9f`. It asserts exact byte preservation and the next ASCII token's byte offset, line and column.
+- This checks scanner payload opacity and physical position accounting for one representative binary string; it does not replace the PLRM's full mixed-encoding conformance suite.
+- Source commit: `a99bff45fda2e8c4b20f9fe2ba196273b8a3249c`. CI #3614 pending; validation not yet confirmed.
