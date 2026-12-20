@@ -1855,3 +1855,10 @@
 - 对 LF、CR tag 验证 BOS 后续 ASCII token 的 offset/line/column。
 - CI #3796（run `50674695836`）在源码 SHA `ab5837365df04e877cb5904633f5d1a5182d9bc1` 全项通过：gofmt、全量测试、Lexer/Parser 100% 覆盖率、Race、三个 Fuzz、Vet、诊断上传和清理。
 - Increment 1513 将验证 CR 位于 tag 字节、LF 位于下一长度字段字节的跨字段 CRLF 组合。
+
+
+## 2026-12-21 — Increment 1513 audit refinement
+- CI #3796（run 50674695836）现已全部通过，测试 SHA 为 ab5837365df04e877cb5904633f5d1a5182d9bc1：gofmt、全量测试、Lexer/Parser 100% 语句覆盖率、Race、三个 Fuzz、Vet、诊断产物上传及清理全部成功。
+- 审计确认普通/扩展头部截断、记录截断、扩展长度/数量、标量字段非法值、未定义类型及后续记录 tag 已有覆盖。
+- 发现 public ParseSource 层面对 Name/String 字符数据 offset 越界、范围跨越 payload 边界以及指向对象记录区的原子失败矩阵仍缺少集中验证。
+- 已更新 Increment 1513 计划，下一步只在既有 parser/parser_test.go 增加一组表驱动回归矩阵，不新增测试文件；暂不修改生产代码。
