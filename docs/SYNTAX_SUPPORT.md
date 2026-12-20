@@ -448,4 +448,4 @@ The decoder validates offset/length pairs with subtraction-based unsigned bounds
 - Added twelve end-to-end cases through `ParseSourceWithMaxDepth`, covering BOS token variants 128–131 inside ASCII arrays, procedures and dictionaries.
 - Each combination verifies rejection at max depth 2 and acceptance at the exact max depth 3 boundary, including the nested array reference and integer payload.
 - This specifically cross-checks byte-order handling against shared ASCII/BOS composite-depth accounting; it is not a complete BOS conformance claim.
-- Source commit: `35773cafefbacaaaab7f10de71f2ea8ba615343e`. CI #3617 (run `50613409386`) in progress; validation pending.
+- Source commit: `35773cafefbacaaaab7f10de71f2ea8ba615343e`. CI #3617 (run `50613409386`) exposed a test-only gofmt and dictionary-child assertion issue; corrected in commits `e4674b36e1eb4d25fbaf31ad2ea8eab27642c392` and `de01aa700014a7873123c7b357c416fee475f850`. CI #3619 (run `50613646814`) pending.
