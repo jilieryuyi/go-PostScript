@@ -2135,3 +2135,8 @@
 - Archived `docs/plans/2026-12-21-representative-postscript-eps-source-corpus-increment-1522.md` before implementation.
 - Scope: one original compact EPS/PostScript source sample through public `ParseSource`, emphasizing combined DSC comments, nested constructs, source slices, and CRLF-aware positions.
 - No new Parser test file; hosted CI acceptance is required on the exact final source SHA.
+
+## 2026-12-21 — Increment 1522 计划归档
+- 已归档代表性 PostScript/EPS 源码集成 smoke test 计划：`docs/plans/2026-12-21-representative-postscript-eps-source-corpus-increment-1522.md`。
+- 目标是在公开 `ParseSource` API 上解析原创 EPS 样例，覆盖 DSC 注释、名字、过程、数组、字典、数字、转义字符串和图形/文本操作符，并验证 CRLF 源位置。
+- 按计划先验证语法与现有测试覆盖，再决定是否新增测试；不复制第三方受版权保护的 PS/EPS 文档。
