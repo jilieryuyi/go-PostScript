@@ -1773,3 +1773,12 @@
 - [x] Kept tests grouped in `parser/parser_test.go`; no new test function or test file and no production-code changes.
 - [x] CI #3766 (run `50668374662`) passed on exact source SHA `73ef1075b8173209a180b68a44d5ffe8b166a1b5`: gofmt, `go test ./...`, Lexer/Parser coverage collection and both 100% gates, Race, all three Fuzz targets, `go vet`, diagnostics upload, and cleanup.
 - Plan: `docs/plans/2026-12-21-postscript-bos-fixed-point-signed-mantissa-matrix-increment-1502.md`.
+
+
+## Increment 1503 — BOS fixed-point invalid-scale ParseSource boundary matrix — IN PROGRESS
+- [x] Archived detailed plan before source changes.
+- [x] Added malformed Type 2 scale cases 32, 255, 256, and 65535 for BOS token types 128–131 and top-level/array/procedure/dictionary-value contexts.
+- [x] Asserted scale-specific diagnostics, no partial Program, and exact LexError position at the BOS introducer.
+- [x] Kept the test in `parser/parser_test.go`; no production code changes or new test files.
+- [ ] Focused tests and full hosted CI pending for source SHA `679bd27d9f73f392775ea482e6ec8b0353af1b86`.
+- Plan: `docs/plans/2026-12-21-postscript-bos-fixed-point-invalid-scale-parse-source-increment-1503.md`.
