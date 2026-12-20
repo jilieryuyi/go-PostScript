@@ -1310,3 +1310,18 @@
 - [x] Asserted exact name token kind/value/text, byte spans, and subsequent binary LexError position.
 - [x] Kept tests in lexer/lexer_test.go; no production changes or new test files.
 - [ ] Full CI validation pending.
+
+
+## Increment 1477 — COMPLETED
+- [x] Exhaustively covered all 32 reserved binary-token introducers after executable, literal, and immediately-evaluated names (96 cases).
+- [x] Asserted exact token kind/value/text, byte spans, and subsequent LexError offset.
+- [x] Corrected the gofmt-only extra blank line in commit `6c268480a6314a8df00ac4da2ec834a75add982d`; no production change.
+- [x] CI #3714 (run 50654890576) passed the complete workflow on source SHA `6c268480a6314a8df00ac4da2ec834a75add982d`: gofmt, full tests, Lexer/Parser 100.0% coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
+
+## Increment 1478 — Exhaustive high-bit name / binary-introducer adjacency
+- [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-high-bit-name-binary-introducer-adjacency-increment-1478.md`.
+- [ ] Cross every ordinary high-bit name byte 0xA0–0xFF with every reserved introducer 0x80–0x9F.
+- [ ] Exercise executable, literal, and immediately-evaluated names (9,216 cases).
+- [ ] Assert exact token kind/value/text, byte span, and following binary LexError offset.
+- [ ] Keep tests in lexer/lexer_test.go; no production changes or new test files.
+- [ ] Full hosted CI validation required before completion.
