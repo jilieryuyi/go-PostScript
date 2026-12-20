@@ -932,3 +932,10 @@
 - [x] Tests remain grouped in `parser/parser_test.go`; no new test file.
 - [x] CI #3662 (`50642069331`) passed on source SHA `f727892bf12d2529d91780c59f8e0b66e3a9eaa6`: gofmt, full tests, Lexer/Parser 100.0% statement coverage and gates, Race, all three Fuzz targets, Vet, diagnostics upload, and job completion.
 - [x] Closed Increment 1457 after all hosted CI gates passed; detailed plan updated to COMPLETE.
+
+
+## Increment 1458 — Literal-string escapes through public ParseSource
+- [x] Archived detailed plan before source changes: `docs/plans/2026-12-20-literal-string-escape-public-source-integration-increment-1458.md`.
+- [ ] Add nested public ParseSource coverage for octal escapes, escaped CRLF continuation, raw CRLF normalization, exact source text and positions; add a representative Fuzz seed.
+- [ ] Keep tests in `parser/parser_test.go`; no new test file.
+- [ ] Validate all local/hosted CI gates and close only after success.
