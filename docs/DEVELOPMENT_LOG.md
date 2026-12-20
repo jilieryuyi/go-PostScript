@@ -8046,3 +8046,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Extracted Race failures: nested Loop/Repeat/Stopped arithmetic operand type errors; unexpected pending execution depth after nested stop; mixed-scope loop-budget iteration count mismatch; executable-array detached snapshot reports undefined `exec`.
 - Audited `vm/execution.go` marker scheduling/completion and `vm/operator.go` implementations of `exit` and `stop`.
 - No runtime code or expected test values changed in this increment: the log provides symptoms but not sufficient proof of the responsible layer. Next increment must build minimal reproductions and repair the actual semantic defect.
+
+
+## 2026-12-20 — Increment 1240: executable-array and control-flow semantic trace
+- Archived `docs/plans/2026-12-20-executable-array-and-control-flow-trace-increment-1240.md`.
+- CI #3350 remains queued at the time of inspection and still references code commit `63cc0286c9a0c0da7512925d938fed2140722703`; no newer CI run was visible for the later documentation commits.
+- Re-extracted VM Race failures: invalid-array operand consumption, array/procedure ordering mismatch, undefined `exec`, nested Loop/Repeat/Stopped numeric operand errors, unexpected pending execution depth, and mixed-scope execution-budget iteration mismatch.
+- Audited `scheduleObject` and `object.Array.ExecutableValues()`; verified the standard operator registry registers `exec`. Therefore the undefined-name report must be traced through the failing test's registry/dictionary setup before changing dispatch.
+- Audited marker push/completion and `stop`/`exit` removal semantics. No runtime changes were made without a minimal reproducer establishing the correct behavior.
