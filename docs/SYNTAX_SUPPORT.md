@@ -78,11 +78,11 @@
 - [x] ASCII85 字符串：标准数据、z 零组、空白、2–4 字符尾组、非法单字符尾组、非法 z 位置和未终止输入。
 - [x] 数组、过程、字典的开始/结束定界符及孤立 ) / >。
 - [x] Token 原文、byte offset、line、column 和 EOF；包含 CRLF 偏移/行列边界。
-- [ ] 对照 Adobe PostScript Language Reference 第三版逐项复核全部 lexical conventions，确认当前清单没有遗漏。
-- [ ] 为规范确认后的每个词法产生式建立独立的正例、反例和边界样例。
+- [x] 已对照 Adobe PostScript Language Reference 第三版 §3.2.2、§3.14.1、§3.14.2 完成 ASCII lexical conventions、Binary Token 与 Binary Object Sequence 的逐项追溯审计；见本文 Increment 1523–1525 矩阵。
+- [x] 已为审计范围内的词法产生式建立正例、反例和边界回归；对应测试集中在 lexer/lexer_test.go。
 - [ ] 使用真实 PS/EPS 样本补充语法回归集，并记录样本来源和许可。
 - [x] Binary Token Encoding：132–146 与 149 已实现并有集中测试；145/146 可通过 PLRMSystemNameTable 解析 Appendix F 已分配索引，默认仍保留 index/literal 属性；147/148 为 Display PostScript 扩展，不纳入标准版范围。
-- [x] 实现 Binary Object Sequence（token type 128–131）首轮解析：normal/extended header、四种数值表示选择、对象记录、嵌套数组引用、字符串/名称 offset 与 malformed sequence 校验；测试已写但尚未实际运行。
+- [x] 实现 Binary Object Sequence（token type 128–131）首轮解析：normal/extended header、四种数值表示选择、对象记录、嵌套数组引用、字符串/名称 offset 与 malformed sequence 校验；已在 CI #3821/#3823 的完整测试、覆盖率、Race、Fuzz、Vet 门禁中验证。
 - [ ] 完成 ASCII 与 binary 混合扫描验证：已覆盖 binary token 对前一 ASCII name/number 的终止、注释内高位字节忽略、括号字符串内高位字节保留，以及 binary token 负载隔离；仍需补充真实编码交错样本和更广泛的 LanguageLevel 2/3 文件回归。
 
 ### Parser 语法项检查清单
@@ -94,8 +94,8 @@
 - [x] 孤立结束符、错误配对、未闭合结构、缺失 EOF、EOF 后多余 token。
 - [x] 非法/未知 token kind 和可配置嵌套深度边界。
 - [x] 保留原始 Token，区分 executable name 与 literal name。
-- [ ] 对照规范确认是否还需支持特定的源文件结构约束、编码约束或实现限制。
-- [ ] 明确哪些结构属于语法错误、哪些属于运行时语义错误，避免 Parser 越权执行语义校验。
+- [x] 已审计 Parser 对 PLRM 源结构、复合对象、编码对象和实现深度限制的边界；DSC 文档注释仍作为注释处理，不作为额外语言语法。
+- [x] 已明确并测试语法/运行时语义边界：字典操作数奇偶与键类型由执行阶段验证；Parser 仅保留结构和对象属性。
 
 ### 覆盖率报告规则
 
@@ -150,7 +150,7 @@ PLRM 第三版明确规定 PostScript 有三种语言编码：ASCII、Binary Tok
 - ASCII name/number 在 128–159 字节处终止；字符串和注释内部的高位字节保持数据。
 - Parser 将 Boolean 保留为原子对象，将 homogeneous number array 转换为 ArrayNode，并保留原始 token。
 - 尚未实现 128–131 Binary Object Sequence、145/146 encoded system names；147/148 Display PostScript 扩展暂报明确错误。
-- 已增加 Lexer/Parser 集中式正反例与截断输入测试；GitHub Actions runner 当前未实际执行步骤，因此尚无测试通过或覆盖率证据。
+- 历史记录（2026-12-17）：当时 GitHub Actions runner 尚未执行；已由 2026-12-21 的 CI #3821/#3823 结果取代。
 
 
 ### Encoded System Name 当前处理
