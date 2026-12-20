@@ -55,3 +55,11 @@ PLANNED — archived before implementation.
 - [x] Removed redundant blank lines before the test declaration.
 - [x] Corrections committed in source SHA b913c798de52b3b4e0218e749ef2d64f7616ed72.
 - [ ] Replacement CI must pass full tests and all quality gates.
+
+
+### CI #3816 progress
+- [ ] gofmt still failed; exact remaining mismatch is the malformedCase struct field alignment (`message   string` should be gofmt-aligned with the other fields).
+- [ ] Standard `go test ./...` skipped due gofmt failure.
+- [x] Race detector passed, confirming the corrected 84-case test matrix now passes under `-race`.
+- [x] Lexer grammar Fuzz passed.
+- [ ] Parser source Fuzz is running; Parser token Fuzz, Vet, and diagnostics pending.
