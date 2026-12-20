@@ -165,3 +165,14 @@ Restore a trustworthy green test baseline before adding Increment 1267's new str
 - [x] A new extended-header regression exposed the second half of the contract: a real CRLF pair may straddle the staged 3-byte and 4-byte header reads, while an isolated size byte 0x0d must remain binary metadata.
 - [x] Follow-up commit `eeea23fd9d5d7aeb56b833e9bc34128cffc2e82e` now counts only actual CRLF pairs in BOS headers, preserves split-pair state, and leaves isolated CR/LF-valued header bytes as data.
 - [ ] CI #3408 run `50567842601` is queued for `eeea23f`; confirm old and extended-header CRLF tests and 100% Lexer coverage.
+
+
+## CI #3407 deeper failure-log audit — next grouped repair queue
+- [x] Extracted and reviewed go-test.log and race-test.log from artifact 17341802790; both contain the same failing test set, with no explicit race-detector warning.
+- [x] Lexer failures include inconsistent expected diagnostic precedence/wording for malformed BOS record ranges, plus an extended-header CRLF fixture whose expected line accounting contradicts the intended rule: binary CR/LF-valued fields are data unless they form an actual CRLF pair. Current lexer implementation deliberately treats staged isolated CR and LF bytes as binary metadata; revise the fixture to represent an actual CRLF pair across the header boundary, rather than expecting isolated binary values to advance line count.
+- [x] Confirmed Object test fixes to batch: allow ReadOnly→ExecuteOnly restriction; mark integer/real equal numeric fixtures; fix CopyFrom cycle assertion to test retained peer/source identity without assuming later destination writes are copied into source; increase first dictionary capacity in three-node cycle; replace absent aliases with genuinely distinct numeric values; ReadOnly empty composite execution snapshots succeed.
+- [ ] Audit BOS diagnostic precedence against decoder validation order and Adobe BOS framing before changing production code or expected error strings.
+- [ ] Parser: inspect shared-cycle sibling expansion and procedure child order; do not weaken cycle-path tracking.
+- [ ] VM: prioritize control-scope marker cleanup, round tie semantics, stopped/loop step-budget accounting, and dictionary-key normalization for String objects.
+- [ ] VM execution-integrity failures: inspect transaction guard and error precedence together; preserve original operator/panic errors while restoring context, but report integrity violations when they are the only failure.
+- [ ] CI #3408 remains queued against eeea23f; wait for completion before source commits to avoid cancel-in-progress.
