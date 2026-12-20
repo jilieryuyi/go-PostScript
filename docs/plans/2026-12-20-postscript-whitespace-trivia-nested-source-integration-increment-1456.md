@@ -64,3 +64,13 @@ Validate the Lexer → Parser public-source integration across the complete Post
 - [x] CI #3661 Lexer grammar Fuzz passed.
 - [x] CI #3661 Parser source grammar Fuzz passed.
 - [ ] Parser arbitrary-token-stream Fuzz, Vet, diagnostics upload and job completion remain in progress/pending.
+
+## Final validation closure
+- [x] CI #3661 (run `50641619893`) passed on final source SHA `07e76682081c4b3794471901f83127574de42adb`.
+- [x] gofmt and full `go test ./...` passed.
+- [x] Lexer and Parser statement coverage reports completed and both 100.0% gates passed.
+- [x] Race detector passed.
+- [x] Lexer grammar Fuzz, Parser source grammar Fuzz, and Parser arbitrary-token-stream Fuzz passed.
+- [x] Vet passed; diagnostics uploaded and job completed.
+- [x] Increment 1456 is closed.
+- CI run: https://github.com/jilieryuyi/go-PostScript/actions/runs/50641619893
