@@ -128,3 +128,20 @@ Restore a trustworthy green test baseline before adding Increment 1267's new str
 - [x] Corrected view snapshot expectation after direct snapshot mutation (`Xc`), dictionary key expectation (`shared`), fixed dictionary fixture capacities, and IEEE-754 sign-bit assertion.
 - [x] Corrected VM execution stack batch overflow setup to exceed available capacity and marked the nested array executable in the nested-expansion overflow case.
 - [ ] Verify these test-only repairs in CI #3405; no passing result claimed yet.
+
+
+## CI #3405 completed diagnosis
+- [x] Run `50567126773` (#3405) completed with conclusion `failure`.
+- [x] Go formatting passed.
+- [x] Lexer and Parser coverage collection plus the 100% statement-coverage gate passed.
+- [x] Lexer fuzz, Parser source fuzz, arbitrary-token fuzz, and `go vet` passed.
+- [ ] `go test ./...` and Race failed; diagnostics contain 84 top-level failing tests and zero explicit `WARNING: DATA RACE` markers.
+- [x] Diagnostic artifact `17341494035` downloaded and inspected.
+- [ ] Remaining failures span Lexer BOS validation/CRLF, Object dictionary/composite behavior, Parser BOS graph/materialization, and VM control/rollback behavior.
+
+## Increment 1268 — BOS header source-position repair
+- [x] Identified the CRLF offset: BOS normal-header total-size byte `0x0d` was being processed by line-aware opaque-payload accounting as if it were a physical CR. The token payload's trailing CRLF then appeared to advance two lines.
+- [x] Changed only BOS header cursor accounting: header bytes advance byte offset/column without interpreting binary field values as CR/LF. Payload accounting remains unchanged.
+- [x] Commits: `79f188c956bdd0ecf71d1f2780dd19c891b224ff` (initial helper form), `6539998528ee1c11276847193313c61092086531` (inline hot-path form to avoid introducing untested Lexer statements).
+- [x] CI #3406 run `50567589711` was cancelled by the immediate follow-up refactor; current CI #3407 run `50567619535` targets `6539998` and is queued.
+- [ ] Confirm CRLF regression tests and full Lexer coverage gate in CI #3407; no pass claimed yet.
