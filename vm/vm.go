@@ -235,17 +235,17 @@ func (g *executionGuard) isActive() bool {
 
 // ExecutionContext owns the mutable state of one interpreter execution.
 type ExecutionContext struct {
-	OperandStack     *OperandStack
-	DictionaryStack  *DictionaryStack
-	ExecutionStack		*ExecutionStack
-	SystemDictionary	*object.Dictionary
-	UserDictionary		*object.Dictionary
-	userDictionaryIdentity	*object.Dictionary
-	budget           uint64
-	steps            uint64
-	randomState      uint32
-	executionGuard   *executionGuard
-	identity         *executionContextIdentity
+	OperandStack           *OperandStack
+	DictionaryStack        *DictionaryStack
+	ExecutionStack         *ExecutionStack
+	SystemDictionary       *object.Dictionary
+	UserDictionary         *object.Dictionary
+	userDictionaryIdentity *object.Dictionary
+	budget                 uint64
+	steps                  uint64
+	randomState            uint32
+	executionGuard         *executionGuard
+	identity               *executionContextIdentity
 }
 
 func NewExecutionContext(operandLimit, dictionaryLimit int, budget uint64) (*ExecutionContext, error) {
