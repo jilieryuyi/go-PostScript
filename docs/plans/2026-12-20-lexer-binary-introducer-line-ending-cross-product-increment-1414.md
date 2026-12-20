@@ -15,7 +15,7 @@ Strengthen the Increment 1413 comment-context matrix by crossing every binary-to
 - [ ] 1414.6 Update this plan and the repository development documents with actual test and CI outcomes.
 
 ## Implementation checkpoint
-- Test-only change committed directly to `main`: `db7a50727eea3baab6aeeb14cb993c5c4766c99b`; gofmt correction committed as `236a0978586a73b8e63d4a909fb5312458623fce`.
+- Test-only change committed directly to `main`: `db7a50727eea3baab6aeeb14cb993c5c4766c99b`; gofmt corrections committed as `236a0978586a73b8e63d4a909fb5312458623fce` (matrix-entry indentation) and `4e676a36257e442cddea133ec5db086b5abc9bf7` (extra blank line).
 - The single existing matrix test now checks all 32 introducer bytes against LF, CR, CRLF, and Form Feed comment endings (128 byte/ending combinations). No new test file or production code change.
 - CI #3591 (`50606812314`) was cancelled after this source push superseded its queued run. The replacement push workflow has not appeared in the commit-run query yet; execution is not verified.
 
