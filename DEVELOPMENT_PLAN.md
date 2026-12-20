@@ -509,3 +509,12 @@
 - [x] Asserted independent root decoding, exact top-level ordering/count, and non-overlapping source spans across all top-level objects.
 - [ ] Validate gofmt, full tests, 100% Lexer/Parser statement coverage, Race, all Fuzz targets and Vet in CI #3616; pending.
 - No production changes or new test files. Source commit: `143b303e6aeb782efbc8a0f636b278d49e9a72ec`; plan: `docs/plans/2026-12-20-sequential-mixed-bos-state-isolation-increment-1433.md`.
+
+
+## Increment 1434 — Public-source BOS byte-order and composite-depth matrix
+- [x] Verified CI #3616 (run `50613108292`, source SHA `143b303e6aeb782efbc8a0f636b278d49e9a72ec`) passed gofmt, full tests, 100% Lexer/Parser statement coverage and gate, Race, all three Fuzz targets, and Vet.
+- [x] Archived a dedicated plan before implementation.
+- [x] Added twelve public-source cases covering BOS token types 128–131 nested in ASCII arrays, procedures and dictionaries.
+- [x] Each case rejects at maxDepth 2 and accepts at maxDepth 3; accepted ASTs assert the enclosing composite and nested integer 73.
+- [ ] Validate gofmt, full tests, 100% Lexer/Parser statement coverage, Race, all Fuzz targets and Vet in CI #3617 (run `50613409386`); currently in progress.
+- No production changes or new test files. Source commit: `35773cafefbacaaaab7f10de71f2ea8ba615343e`; plan: `docs/plans/2026-12-20-public-source-bos-composite-depth-matrix-increment-1434.md`.
