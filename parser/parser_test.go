@@ -44391,8 +44391,8 @@ func TestParseSourceNestedBOSDictionaryOperandsAcrossCRLFCommentsPreservesPairs(
 
 func TestParseSourceNestedProcedureBOSOperandsAcrossCRLFCommentsPreservesSpans(t *testing.T) {
 	formats := []struct {
-		name string
-		kind byte
+		name   string
+		kind   byte
 		little bool
 	}{
 		{"ieee-big-endian", 128, false},
@@ -44422,7 +44422,9 @@ func TestParseSourceNestedProcedureBOSOperandsAcrossCRLFCommentsPreservesSpans(t
 					case '\r':
 						p.Line++
 						p.Column = 1
-						if i+1 < offset && source[i+1] == '\n' { i++ }
+						if i+1 < offset && source[i+1] == '\n' {
+							i++
+						}
 					case '\n':
 						p.Line++
 						p.Column = 1
@@ -44438,8 +44440,11 @@ func TestParseSourceNestedProcedureBOSOperandsAcrossCRLFCommentsPreservesSpans(t
 			outerValueStart := outerKeyStart + len("/outerAfter") + 1
 
 			program, err := ParseSource(source)
-			if err != nil { t.Fatalf("ParseSource() error = %v", err) }
-			if program == nil || len(program.Nodes) != 1 || program.Nodes[0].Kind != ProcedureNode || len(program.Nodes[0].Children) != 3 {
+			if err != nil {
+				t.Fatalf("ParseSource() error = %v", err)
+			}
+			if program == nil || len(program.Nodes) != 1 ||
+				program.Nodes[0].Kind != ProcedureNode || len(program.Nodes[0].Children) != 3 {
 				t.Fatalf("program = %#v, want outer procedure with nested procedure and trailing pair", program)
 			}
 			outer := program.Nodes[0]
