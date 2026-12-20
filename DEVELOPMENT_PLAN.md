@@ -813,3 +813,9 @@
 - [ ] Assert nested procedure structure/order, decoded values, BOS wrapper spans, and following ASCII sibling spans.
 - [ ] Validate final source with all hosted CI gates and repair failures.
 - Status: planned/in progress.
+
+### Increment 1450 implementation update
+- [x] Added all-four-variant nested procedure BOS/CRLF public-source regression to `parser/parser_test.go`.
+- [x] Asserted nested/outer structure, values 17/29, BOS wrapper spans, and inner/outer ASCII sibling spans.
+- [x] No production changes or new test files; source commit `a4ad1fa3cdbe8640783f3eb37cc3a6168b77ce5a`.
+- [ ] Hosted CI validation pending.
