@@ -237,3 +237,11 @@
 - 当前重点转向 BOS 记录级整数/定点数边界与记录元数据字节序和数值负载字节序是否独立；仅在确认缺口后才向现有 `lexer/lexer_test.go` 添加测试，不新建文件。
 - CI #3564 的 test job 仍 queued、无执行步骤；未声称运行测试或覆盖率通过。
 - Plan: `docs/plans/2026-12-20-bos-numeric-object-ieee754-audit-increment-1393.md`。
+
+
+## 2026-12-20 — Increment 1393 numeric boundary test extension
+- 在 `lexer/lexer_test.go` 既有测试文件中增加 BOS 记录级数值边界测试，没有创建新的测试文件。
+- 新增整数原始位模式 0、1、0x7fffffff、0x80000000、0xffffffff，验证有符号 32 位解释。
+- 新增 32 位定点数 scale 1/31 与正负极值组合，并覆盖 BOS token type 128、129、130、131。
+- 复核解码器：记录元数据由流字节序读取；130/131 的 IEEE-754 payload 才切换到 Native Endian。
+- 尚未获得测试执行结果；不能据此宣称测试或覆盖率通过。
