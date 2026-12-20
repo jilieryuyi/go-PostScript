@@ -6211,3 +6211,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Updated the two Parse() diagnostic-position expectations and fixed gofmt whitespace in existing test files.
 - [ ] CI #3422 (run `50571221778`) is queued; await full tests, Race, Lexer/Parser coverage, Fuzz, and Vet.
 - Status: plan archived; implementation pending.
+
+
+## Increment 1274 — Object three-node dictionary cycle regression
+- [x] Archived `docs/plans/2026-12-20-object-three-node-dictionary-cycle-test-increment-1274.md`.
+- [ ] Correct the test to follow the third-to-first reference before reading the first dictionary's mutated key.
+- [ ] Keep test in existing `object/object_test.go`; no new test file.
+- [ ] Run focused/full CI and Race.
+- Status: planned; source/test edits wait for Increment 1273 CI #3422 to finish.
