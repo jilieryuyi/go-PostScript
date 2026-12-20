@@ -1106,3 +1106,11 @@
 - [ ] Public ParseSource numeric grammar/value/span coverage.
 - [ ] Fuzz corpus update; tests remain consolidated in parser/parser_test.go.
 - [ ] Full hosted CI validation pending.
+
+
+## Increment 1466 — IN PROGRESS
+- [x] Detailed plan archived before implementation.
+- [x] Public ParseSource numeric integration covers decimal/signed/radix integers, decimal/exponent reals, and numeric-lookalike executable names.
+- [x] Assertions cover AST value, token kind, executable flag, exact spelling/source slice, and byte/line/column spans.
+- [x] FuzzParseSourcePublicAPIParity seed corpus extended; tests remain consolidated in parser/parser_test.go.
+- [ ] Full hosted CI validation pending.
