@@ -1636,7 +1636,10 @@
 - [x] No production changes and no new test files; corrected extra blank-line formatting in a separate style commit.
 - [ ] Full hosted CI pending for final source SHA `0b1d007f1a4870df8ece08d29c821fc588451200`; latest CI #3748 (run `50663919298`) queued.
 
-### Increment 1494 fixture correction
-- [x] CI #3747 identified an extra blank line; removed it in commit `0b1d007f1a4870df8ece08d29c821fc588451200`.
-- [x] Source review caught and corrected the fixture's doubled backslash; commit `e14c5b42eb56379238f8aa435fc6564728d0e53a` now emits exactly one PostScript octal escape introducer.
-- [ ] CI #3749 (run `50664049978`) is queued for the corrected fixture; #3748 validates only the pre-correction source and will not be used as final acceptance.
+## Increment 1494 — ParseSource exhaustive three-digit octal integration matrix — COMPLETED
+- [x] Added 1,536 ParseSource integration cases: all 512 three-digit octal escapes in array, procedure, and dictionary value contexts.
+- [x] Verified byte truncation semantics, trailing sentinel, decoded Value, raw source, String/non-executable attributes, AST placement, and source spans.
+- [x] Tests consolidated in parser/parser_test.go; no production changes and no new test files.
+- [x] Corrected formatting and fixture spelling issues before final validation.
+- [x] CI #3749 (run `50664049978`) passed all workflow steps on source SHA `e14c5b42eb56379238f8aa435fc6564728d0e53a`, including tests, 100% Lexer/Parser coverage, Race, three Fuzz targets, and Vet.
+- Plan: `docs/plans/2026-12-21-postscript-parse-source-octal-exhaustive-increment-1494.md`.
