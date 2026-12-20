@@ -1,7 +1,7 @@
 # Increment 1533 — BOS identity cache isolation across sequences and ranges
 
 - Branch: `main`
-- Status: **PLANNED**
+- Status: **IMPLEMENTED — HOSTED CI PENDING**
 - Goal: prove the BOS array identity cache is scoped to the correct sequence and exact referenced range.
 
 ## Scope
@@ -26,3 +26,12 @@
 - Keep identity keyed by BOS sequence identity and full array reference range.
 - Preserve recursive/shared reference behavior verified by increments 1531 and 1532.
 - Monitor CI and repair failures before marking complete.
+
+## Implementation checkpoint — 2026-12-21
+
+- Added `TestInterpreterScopesBOSArrayIdentityBySequenceAndRange` to existing `vm/vm_test.go`.
+- Cross-sequence case concatenates two valid BOS tokens with identical local array-reference coordinates; PostScript `eq` must return false because each token owns a distinct object sequence.
+- Range case creates two references to the same object-table start with different lengths; `eq` must return false because these are distinct array objects.
+- Tests use `ParseSource → object.Convert → Interpreter.Execute` and standard `eq`; no production code changed.
+- No new test file. Hosted CI pending.
+- Test commit: `0ef8f56bc627b9ab708838d9968c31d5881818a4`.
