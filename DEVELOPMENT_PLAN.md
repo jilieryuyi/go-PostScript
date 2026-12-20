@@ -1805,3 +1805,11 @@
 
 - [x] CI #3800 exposed two test-maintenance issues: gofmt alignment in the local case table and an expected diagnostic mismatch for record-area aliases; corrected both in `72765f742d830fa6ee33cdd24e064b611276e199`.
 - [ ] Replacement CI pending on corrected source SHA `72765f742d830fa6ee33cdd24e064b611276e199`.
+
+
+### Increment 1513 — BOS character-data range validation — COMPLETED
+- [x] Audited existing ParseSource coverage for malformed Name, immediately evaluated Name, and String offsets/ranges, all four BOS encodings, and four parser contexts.
+- [x] Removed duplicate tests and added exact payload-end Name/String offset cases in parser/parser_test.go; no new test file and no production-code changes.
+- [x] Corrected test diagnostic expectations and gofmt alignment.
+- [x] CI #3802 passed all steps on source SHA 72765f742d830fa6ee33cdd24e064b611276e199: gofmt, go test ./..., 100% Lexer/Parser statement coverage, Race, all three Fuzz targets, go vet, diagnostics upload, and cleanup.
+- Plan: docs/plans/2026-12-21-postscript-bos-truncated-frame-parse-source-increment-1513.md.
