@@ -1186,3 +1186,9 @@
 - [x] Detailed plan archived before implementation.
 - [ ] Add ParseSource tests for hash-suffixed names across array, procedure, and dictionary contexts.
 - [ ] Validate formatting, full tests, coverage, Race, Fuzz, Vet, and CI cleanup.
+
+
+### Increment 1471 implementation update
+- [x] Implemented nested hash-suffixed name integration coverage in parser/parser_test.go.
+- [x] Verified # remains ordinary name data across executable names, literal names, and dictionary key/value positions; exact source metadata asserted.
+- [ ] CI #3697 (50650518942) pending; do not mark complete until all gates pass.
