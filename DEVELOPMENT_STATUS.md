@@ -565,3 +565,11 @@
 - [x] Decoded values, operand order, source offsets, and trailing `/after` span verified.
 - [x] CI #3626 passed gofmt, full tests, 100% Lexer/Parser statement coverage and gate, Race, all configured Fuzz targets, and Vet.
 - Final source commit: `0244a6e3402d90ac6d6238353be799eb4ec87624`.
+
+
+
+## Increment 1438 — IN PROGRESS
+- [x] Finite scale-zero BOS Type 2 IEEE-754 patterns now exercise public `ParseSource(source)`; exact float bits and signed-zero checks retained.
+- [x] Positive/negative infinity and NaN rejection now exercise public `ParseSource(source)`; syntax error message and BOS source position retained.
+- [ ] Hosted CI validation pending for source commit `645b20fe556edf6d8a103da875d7c75df7af89c7`.
+- Tests remain grouped in `parser/parser_test.go`; no production code changes or new test files.
