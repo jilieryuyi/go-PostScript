@@ -288,3 +288,12 @@
 - CI 50601722932 因源码 push 取消；替代 run 50601857331 queued，尚无运行结果。
 - 未声称 targeted/full tests、Race、Fuzz、Vet、gofmt 或 100% 覆盖率已通过。
 - Plan: `docs/plans/2026-12-20-bos-semantic-error-crlf-recovery-increment-1397.md`。
+
+
+## 2026-12-20 — Increment 1398: BOS header CRLF state-machine audit
+- 审查 `scanBinaryObjectSequence` 的分阶段 header read：返回的切片保留原始二进制字节，游标按读取字节数推进。
+- 核对 CRLF 跨 staged read 时的 pendingCR 设置/清除，与 `advanceOpaque` 的分段消费语义一致，不会重复计行。
+- 区分 header metadata 与 opaque payload：前者孤立 CR/LF 字节按二进制字段处理，后者孤立 CR/LF 按源码换行处理；这是明确的区域语义，不是状态不一致。
+- 现有四编码、普通/扩展头、header/payload 边界、token 精确位置和 opaque CRLF fuzz 测试已覆盖相关路径；未发现可复现缺陷，不添加重复测试。
+- CI 50601857331 仍 queued，job 156138410468 尚无 steps；本轮未声称测试、Race、Fuzz、Vet、gofmt 或覆盖率通过。
+- Plan: `docs/plans/2026-12-20-bos-header-crlf-state-machine-audit-increment-1398.md`。
