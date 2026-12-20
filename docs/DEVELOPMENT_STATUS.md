@@ -8798,3 +8798,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 - [x] Resolver-mutation test fixture corrected: overlapping synthetic payload is retained in an unreferenced BOS table tail, while the declared materialized root remains a valid integer.
 - [ ] CI #3365 is queued for the latest Parser fixture change; BOS CRLF boundary and coverage still require fresh validation.
+
+
+## Increment 1243 — CI validation hold
+- [x] Current source under validation is `67f6f18`; latest CI #3365 (run ID `50559809481`) remains queued.
+- [x] Confirmed the workflow cancels in-progress runs on each subsequent source push. Further source changes are intentionally held until this run completes.
+- [x] Lexer opaque-CRLF split-boundary tests and Parser regression tests remain consolidated in their module test files.
+- [ ] Fresh CI outcomes and Parser coverage are pending; no pass is claimed.
