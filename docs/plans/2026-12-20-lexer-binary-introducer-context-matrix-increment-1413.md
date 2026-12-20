@@ -18,3 +18,9 @@ Close the previously identified Lexer test gap for bytes 128–159: prove every 
 - Keep all Lexer tests grouped in `lexer/lexer_test.go`.
 - No production changes unless the new regression test exposes a concrete defect.
 - Do not claim hosted CI validation until the relevant run has completed.
+
+
+## Hosted CI checkpoint
+- CI #3591 / run ID `50606812314` targets the source-test commit and remains queued (job `156153887957`). It has no runner steps or logs yet; no test result can be inferred.
+- CI #3588 was cancelled before execution after subsequent pushes superseded it.
+- Continue checking #3591 before deciding whether a new source commit is necessary; avoid unnecessary pushes that cancel queued validation.
