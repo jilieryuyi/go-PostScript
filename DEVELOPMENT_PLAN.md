@@ -938,4 +938,5 @@
 - [x] Archived detailed plan before source changes: `docs/plans/2026-12-20-literal-string-escape-public-source-integration-increment-1458.md`.
 - [x] Added nested public ParseSource coverage for three-digit/one-digit octal escapes, escaped CRLF continuation, raw CRLF normalization, exact source text and positions; added a representative Fuzz seed.
 - [x] Tests remain in `parser/parser_test.go`; no new test file or production changes.
-- [ ] Validate all hosted CI gates; repair failures and close only after success.
+- [x] CI #3663 exposed incorrect expected source positions in the new regression; corrected all affected offsets/line-column expectations in commit `606c0fc1b758c82b858c3fcac7707cfb13450bdb`.
+- [ ] Validate the correction with all hosted CI gates; repair any further failures and close only after success.
