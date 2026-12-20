@@ -25,3 +25,13 @@ Close the end-to-end parser integration gap for standalone PostScript binary pri
 
 ## Status
 PLANNED — archived before implementation.
+
+
+## Implementation update
+- [x] Confirmed existing ParseSource integration had standalone binary int32 coverage but lacked a single matrix spanning primitive types 132–146.
+- [x] Added 16 standalone primitive cases (132–146, including both boolean values) across top-level, array, procedure, and dictionary-value contexts: 64 integration combinations.
+- [x] Asserted AST node kind, lexer token kind, decoded value, executable/literal attribute, exact raw Token.Text bytes, source slice, token start/end byte-line-column positions, and following ASCII integer continuity.
+- [x] Kept the test in existing parser/parser_test.go; no new test file and no production code changes.
+- Source commit: 6173bc3518617473296e20aaf4e6b84e69ac87e3.
+- [ ] Focused Parser test and full hosted CI on exact source SHA must pass.
+- Status: IMPLEMENTED — ACCEPTANCE PENDING CI.
