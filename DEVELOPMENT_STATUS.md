@@ -238,3 +238,9 @@
 - Existing consolidated tests already cover self/mutual cycles, shared/overlapping references, exact region boundaries, empty references, path cleanup, depth and node-budget limits.
 - No reproducible correctness gap found; no source change or duplicate test added.
 - CI run 50601485994 is still queued (job 156137217178, no steps). Runtime validation remains unconfirmed.
+
+
+## Increment 1396 — BOS character payload byte semantics
+- Added a four-encoding regression matrix in existing `lexer/lexer_test.go` for a Name containing invalid UTF-8 bytes and a multibyte UTF-8 String immediately following it.
+- Assertions compare exact byte sequences and byte lengths, ensuring BOS payloads are not decoded or measured as Unicode code points.
+- CI run 50601485994 was cancelled by the source push; replacement run 50601722932 is queued. Runtime validation remains pending.
