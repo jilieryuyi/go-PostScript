@@ -48,3 +48,11 @@ IN PROGRESS — public ParseSource homogeneous-array matrix committed; final qua
 - [x] Replacement CI #3806 (run 50677091938) started against that exact source SHA; formatting gate passed.
 - [ ] Full `go test ./...` is in progress; remaining coverage, Race, Fuzz, and Vet gates are pending.
 - Status remains IMPLEMENTED — ACCEPTANCE PENDING.
+
+
+### CI #3806 further progress
+- [x] gofmt passed.
+- [x] `go test ./...` passed.
+- [x] Lexer and Parser coverage collection passed; both 100.0% coverage enforcement checks passed.
+- [ ] Race detector is running; three Fuzz targets and Vet remain pending.
+- Status remains IMPLEMENTED — ACCEPTANCE PENDING.
