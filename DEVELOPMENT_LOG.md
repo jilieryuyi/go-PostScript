@@ -150,3 +150,11 @@
 - 检查 #3550（run `50598974099`）：状态 pending，唯一 test job queued，尚无 Runner/steps。
 - 已增量归档计划，并更新 DEVELOPMENT_PLAN.md、DEVELOPMENT_STATUS.md；源代码推送继续等待 #3550 终态，避免 cancel-in-progress 反复取消。
 - Plan: `docs/plans/2026-12-20-ci-queue-source-validation-reconciliation-increment-1385.md`。
+
+
+## 2026-12-20 — Increment 1386: lexical grammar audit preparation
+- 检查 Lexer 源文件及集中测试文件，确认已有字符串嵌套、转义、八进制转义、换行续接、十六进制字符串、名称转义、分隔符、注释、Form Feed、二进制 token 边界和字节分类测试。
+- 建立 PLRM 字符串/分隔符/trivia 逐项审计计划；目前仅完成测试与入口盘点，不提前宣称规范审计完成。
+- 后续测试继续放在 `lexer/lexer_test.go`，仅对真实规范缺口补测。
+- 源码 CI #3550 仍排队时不触发新的源代码工作流。
+- Plan: `docs/plans/2026-12-20-plrm-string-delimiter-trivia-audit-increment-1386.md`。
