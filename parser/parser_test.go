@@ -216,6 +216,24 @@ func TestNewWithMaxDepthAndSystemNameResolver(t *testing.T) {
 			t.Fatalf("Parse() program = %#v, want nested resolved executable name", program)
 		}
 	})
+	t.Run("nonpositive depth uses safe default", func(t *testing.T) {
+		deepTokens := make([]lexer.Token, 0, 515)
+		for i := 0; i < 257; i++ {
+			deepTokens = append(deepTokens, lexer.Token{Kind: lexer.ArrayStart, Start: position, End: position})
+		}
+		for i := 0; i < 257; i++ {
+			deepTokens = append(deepTokens, lexer.Token{Kind: lexer.ArrayEnd, Start: position, End: position})
+		}
+		deepTokens = append(deepTokens, lexer.Token{Kind: lexer.EOF, Start: position, End: position})
+		for _, depth := range []int{0, -1} {
+			program, err := NewWithMaxDepthAndSystemNameResolver(deepTokens, depth, nil).Parse()
+			syntaxErr, ok := err.(*SyntaxError)
+			if program != nil || !ok || syntaxErr.Message != "maximum composite nesting depth exceeded" {
+				t.Errorf("depth %d Parse() = (%#v, %v), want safe-default depth error", depth, program, err)
+			}
+		}
+	})
+
 }
 
 func TestParseNestingLimit(t *testing.T) {
