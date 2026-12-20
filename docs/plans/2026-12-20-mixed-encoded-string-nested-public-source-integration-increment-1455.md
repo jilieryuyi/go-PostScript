@@ -51,3 +51,7 @@ Add a compact integration regression that exercises hexadecimal strings and ASCI
 
 - [x] CI #3657 Lexer and Parser statement coverage reports completed; both 100.0% coverage gates passed.
 - [ ] Race detector and remaining Fuzz/Vet/cleanup stages are still running/pending.
+
+- [x] CI #3657 Race detector passed.
+- [x] CI #3657 Lexer grammar Fuzz passed.
+- [ ] Parser source grammar Fuzz, Parser arbitrary-token-stream Fuzz, Vet and final cleanup remain in progress/pending.
