@@ -2242,3 +2242,12 @@
 - CI #3823 / run 50681466241 已在源码 SHA `fb0a2abab9668e582a837afb1d67ada60374aed1` 上成功完成。
 - gofmt、完整 `go test ./...`、Lexer/Parser 各 100.0% 语句覆盖率、Race、Lexer Grammar Fuzz、Parser Source Fuzz、Parser Token Fuzz、`go vet ./...`、覆盖率与诊断产物上传全部通过。
 - 原创 EPS/DSC 样例通过公开 ParseSource 解析，验证八个根节点、嵌套过程/字典/数组、转义字符串、数值、图形操作符及 CRLF 源位置。确定性测试和 Fuzz seed 共用同一 helper；无生产代码变更、无新增测试文件。
+
+
+
+## 2026-12-21 — Increment 1526 Parser structure audit completed
+- Added a PLRM §3.2.2 / §3.3 / §3.12.2 traceability matrix in `docs/SYNTAX_SUPPORT.md`.
+- Verified top-level objects, arrays, procedures, dictionaries, literal/executable attributes, immediately evaluated names, delimiter ownership, source spans, nesting and BOS integration against current Parser code and exact tests.
+- Confirmed dictionary operand count/key types are runtime construction semantics and remain unvalidated by the structural Parser; `//name` is preserved rather than fabricated as a resolved value.
+- No missing structural case was found. CI #3823 / run 50681466241 passed all gates on Parser implementation SHA `fb0a2abab9668e582a837afb1d67ada60374aed1`.
+- Increment 1526 is complete as a structural conformance audit, not VM/runtime conformance.
