@@ -47900,4 +47900,3 @@ func TestParseSourceBOSFixedPointRejectsInvalidScalesAcrossContexts(t *testing.T
 		})
 	}
 }
-
