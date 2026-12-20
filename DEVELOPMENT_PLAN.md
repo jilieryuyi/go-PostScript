@@ -56,3 +56,10 @@
 - [x] No new conformance defect established; no speculative source change or redundant test added.
 - [ ] Execute tests/full CI. Local shallow clone was blocked by unavailable DNS; hosted CI #3539 is still queued.
 - Plan archive: `docs/plans/2026-12-20-ascii-binary-mixed-stream-audit-increment-1378.md`.
+
+
+## Increment 1379 — Homogeneous Number Array literal attribute
+- [x] PLRM §3.14 requires Token 149 to produce a literal array; current Parser correctly leaves `Node.Executable` false.
+- [x] Strengthened existing `TestParseBinaryBooleanAndHomogeneousArray` with an explicit non-executable assertion; no production behavior change and no new test file.
+- [ ] Run Parser tests and complete CI on source commit `858443f`; #3540 (`50596409278`) is queued.
+- Plan: `docs/plans/2026-12-20-homogeneous-number-array-literal-attribute-increment-1379.md`.
