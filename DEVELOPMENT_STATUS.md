@@ -209,3 +209,12 @@
 - Existing consolidated regression/fuzz coverage was found in `lexer/lexer_test.go`; no duplicate tests or new test file added.
 - CI #3564 (run `50600884656`) for source SHA `8f25d3cb33057804f2cb1e70fbf0b08ea5e7f4dc` remains pending; job `test` is queued and has no steps. No passing test/coverage claim.
 - Plan: `docs/plans/2026-12-20-bos-object-record-character-data-boundary-audit-increment-1392.md`.
+
+
+## Increment 1393 — BOS numeric object and IEEE-754 compatibility audit
+- Status: source-path and existing-test inventory completed; targeted gap analysis and runtime validation pending.
+- Reviewed signed integer, fixed-point, IEEE-754, stream-endian and Native Endian decode paths in `lexer/binary.go`.
+- Existing `lexer/lexer_test.go` covers all four BOS encodings, IEEE-754 special values and extrema, and homogeneous-array signed 16/32-bit fixed-point boundaries.
+- Remaining work: confirm BOS record-level integer/fixed-point extrema and mixed metadata/data endian cases; add only missing cases to the existing test file.
+- CI #3564 remains pending with its test job queued and no steps; no runtime validation claim.
+- Plan: `docs/plans/2026-12-20-bos-numeric-object-ieee754-audit-increment-1393.md`.
