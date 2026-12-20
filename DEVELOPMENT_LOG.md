@@ -21,3 +21,11 @@
 - 继续区分语言规范符合性与 Go 语句覆盖率；最终源码必须通过完整 CI 后才能标记 tested。
 - 为避免再次触发 `cancel-in-progress`，在 Increment 1374 对应 CI #3539 完成前不推送新的源码提交。
 - 计划文件：`docs/plans/2026-12-20-plrm-ascii-lexical-conventions-audit-increment-1376.md`。
+
+
+## 2026-12-20 — Increment 1376 ASCII 词法审计
+- 审阅 `lexer/lexer.go` 与 `lexer/lexer_test.go`，将空白/注释、数字/radix、名称转义、字符串、Hex/ASCII85、定界符、源位置及错误恢复映射到现有实现和测试用例。
+- 未发现有充分证据支持的 §3.2 源码缺陷；现有集中测试已覆盖本轮检查的主要边界，因此未做猜测性代码修改、未添加冗余测试、未增加测试文件。
+- 更新 `docs/SYNTAX_SUPPORT.md` 审计证据索引。完整 PLRM 逐项证明、真实 PS/EPS 样本及 ASCII/Binary 混合编码符合性仍未完成。
+- Increment 1374 的最终源码 CI #3539 仍排队；本轮未推送源码以避免取消验收运行。
+- 计划：`docs/plans/2026-12-20-plrm-ascii-lexical-conventions-audit-increment-1376.md`。
