@@ -6719,3 +6719,18 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Test commit: dcc1846517d1409de84e602c382461cc0c7c53a1.
 - CI: Go CI #3475 (50580060609) remains queued; this increment's test commit has no associated workflow run.
 - Plan archive: docs/plans/2026-12-20-unsupported-binary-marker-recovery-increment-1316.md.
+
+
+### Increment 1317 — Parser source API and unassigned binary marker
+- [x] Recheck Go CI #3476; its test job completed as cancelled without logs, so it provides no test result.
+- [x] Review Parser.ParseSource end-to-end cases and existing Lexer binary-marker coverage.
+- [x] Extend the existing TestParseSourceEndToEnd in parser/parser_test.go with a valid integer root followed by unassigned binary token type 147.
+- [x] Assert ParseSource returns no partial Program and preserves the original *lexer.LexError, exact source position (offset 2, line 1, column 3), and diagnostic.
+- [x] Keep coverage in the existing Parser test file; no new test file.
+- [ ] Run gofmt and focused Parser test.
+- [ ] Run full go test ./..., race, vet, fuzz, and Parser/Lexer coverage.
+- [ ] Confirm CI execution; no workflow run is associated with test commit 3b2dcde976ede43beb0d38ba2d8f7f58dc4a7ce3 at archive time.
+- Validation: regression assertion committed; execution not verified; no test pass claimed.
+- Test commit: 3b2dcde976ede43beb0d38ba2d8f7f58dc4a7ce3.
+- CI: Go CI #3476 (50580236033) was cancelled; no run is associated with this increment's test commit.
+- Plan archive: docs/plans/2026-12-20-parser-source-unassigned-binary-marker-increment-1317.md.
