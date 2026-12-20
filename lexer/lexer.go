@@ -119,7 +119,23 @@ type SystemNameResolver interface {
 }
 
 // SystemNameResolverFunc adapts a function to SystemNameResolver.
+
 type SystemNameResolverFunc func(index uint32) (name string, ok bool)
+
+// resolveSystemNameSafely contains panics from caller-provided resolver code.
+// Resolver implementations are extension points; a panic must not escape the
+// lexical scanner and bypass its ordinary error contract.
+func resolveSystemNameSafely(resolver SystemNameResolver, index uint32) (name string, ok bool, err error) {
+	defer func() {
+		if recovered := recover(); recovered != nil {
+			name = ""
+			ok = false
+			err = fmt.Errorf("system-name resolver panicked (value type %T)", recovered)
+		}
+	}()
+	name, ok = resolver.ResolveSystemName(index)
+	return name, ok, nil
+}
 
 func (f SystemNameResolverFunc) ResolveSystemName(index uint32) (string, bool) {
 	if f == nil {
