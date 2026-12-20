@@ -2342,3 +2342,10 @@
 - Corrected the zero-length transitive byte alias test: A/B and B/bridge overlap edges have distinct shared offsets and are asserted separately.
 - All changes remain in parser/parser_test.go. CI validation pending; no pass claimed.
 - Plan archive: docs/plans/2026-12-20-parser-position-oracle-and-byte-alias-increment-1337.md.
+
+
+### 2026-12-20 — Increment 1338: BOS root assertions and resolver parity
+- Fixed the exact fuzz parity call site (the prior update had changed another New(tokens).Parse occurrence rather than the intended function). Explicit pipeline now uses NewWithSystemNameResolver(tokens, pipelineResolver).
+- Updated nested BOS snapshot test AST assertions to reflect valid integer roots introduced in increment 1336, and corrected the peer wrapper diagnostic slot.
+- No new test file; validation awaits current-source CI.
+- Plan archive: docs/plans/2026-12-20-parser-bos-valid-root-and-resolver-parity-increment-1338.md.
