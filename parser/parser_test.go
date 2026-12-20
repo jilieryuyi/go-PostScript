@@ -44995,13 +44995,13 @@ func TestParseSourceBinaryTokenIntroducerBytesRemainStringAndCommentData(t *test
 
 func TestParseSourceLiteralStringNormalizesEveryLineEnding(t *testing.T) {
 	tests := []struct {
-		name            string
-		lineEnding      string
-		wantEnd         lexer.Position
-		wantName        lexer.Position
-		wantNameEnd     lexer.Position
-		wantInteger     lexer.Position
-		wantIntegerEnd  lexer.Position
+		name           string
+		lineEnding     string
+		wantEnd        lexer.Position
+		wantName       lexer.Position
+		wantNameEnd    lexer.Position
+		wantInteger    lexer.Position
+		wantIntegerEnd lexer.Position
 	}{
 		{
 			name: "LF", lineEnding: "\n",
