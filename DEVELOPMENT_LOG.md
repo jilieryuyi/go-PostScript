@@ -761,3 +761,12 @@
 - CI #3633 (run `50617032921`, final source SHA `501c73ecd9ee7c6290068b45b70b329941ce53e4`) passed gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
 - Closed Increment 1441; detailed plan: `docs/plans/2026-12-20-public-source-nested-bos-following-ascii-increment-1441.md`.
 - The nested parser test now asserts the following ASCII sibling's AST order and exact source span after the binary payload.
+
+
+
+## 2026-12-20 — Increment 1442 implementation
+- Archived `docs/plans/2026-12-20-interleaved-bos-ieee754-composites-increment-1442.md` before source changes.
+- Added public-source integration coverage for four adjacent BOS IEEE-754 envelopes (variants 128–131) interleaved in one nested array.
+- Asserted AST order, each BOS envelope's exact source span, float64 bit identity/sign for positive one, negative zero, smallest positive subnormal, and negative one, plus the trailing ASCII integer's value/span.
+- Source test commit: `222052668fcc800c28b9ccfcbf30aea32518655b`; hosted CI pending.
+- No production changes or new test files; tests remain grouped in `parser/parser_test.go`.
