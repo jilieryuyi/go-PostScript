@@ -1874,3 +1874,10 @@
 - CI #3409 failed before tests: `lexer/binary.go:310` had a syntax error from an extra closing brace; the diagnostic artifact confirms test/fuzz/vet steps could not compile.
 - Fixed the block structure and adjusted the equal integer/real key test to expect dictionary length 1 after replacement.
 - Commit: `942024f`; awaiting CI #3410.
+
+
+### 2026-12-20 — VM source audit while CI #3410 is queued
+- Confirmed the negative-half `round` boundary defect (`fraction < -0.5` should include exact half).
+- Confirmed `executeOperator` currently returns configuration/integrity failure before its wrapped operator error, masking the callback's original error in combined-failure cases.
+- Confirmed `operatorWhere` forwards `*object.String` keys to dictionary lookup without converting to the key representation accepted by object.Dictionary.
+- Deferred all VM source changes until CI #3410 completes to avoid cancelling the run; control marker/budget failures still need evidence-based triage.
