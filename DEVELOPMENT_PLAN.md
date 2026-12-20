@@ -1458,3 +1458,12 @@
 - [x] Verified resolver callback count remains zero and diagnostic matches Lexer.All().
 - [x] Tests remain in parser/parser_test.go; no new test file or production change.
 - [x] CI #3733 (run `50660095862`) passed all 20 workflow steps on source SHA `2a12f081fcbbdc15078080667a0af9484d692e77`: gofmt, full tests, both 100% coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
+
+
+## Increment 1489 — Radix integer overflow and recovery conformance
+- [ ] Verify the maximum unsigned 64-bit radix value and the first overflow value for every base 2–36.
+- [ ] Verify numeric-range LexError classification, All()/Next() parity, cursor atomicity, CRLF positions, and suffix/EOF recovery.
+- [ ] Keep all regression cases in existing `lexer/lexer_test.go`; no new test file.
+- [ ] Run and inspect complete CI for the final source SHA before marking complete.
+- Plan archive: `docs/plans/2026-12-21-postscript-lexer-radix-integer-overflow-recovery-increment-1489.md`.
+- Status: planned; Increment 1488 CI #3733 passed all workflow steps.
