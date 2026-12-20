@@ -4,12 +4,11 @@ Date: 2026-12-20
 Branch: `main`
 Current validation: CI #3529 / run `50592359068`, source `a58e0b30a997a4e2daa848c41d0e377149de91b2`
 
-## CI checkpoint
+## CI checkpoint (reconciled 2026-12-20)
 
-- #3529 remains queued; job `156108860869` has no execution steps yet.
-- The immediately preceding #3528 completed with failure on a single deterministic Parser test-helper assertion across four seeds and the same Race test. The failure was traced to a skipped intermediate Z node in the W-rooted expected graph.
-- In #3528, Lexer and Parser statement coverage gates both passed at 100.0%; lexer fuzz, parser-source fuzz, arbitrary-token fuzz, and vet passed. Full tests and Race failed due to that test assertion.
-- The correction is committed to `parser/parser_test.go` as `a58e0b30`; #3529 is the validation run for that fix.
+- #3529 (`a58e0b30`) did start a hosted Runner. Its test, gofmt, Lexer/Parser coverage gates (100.0%), Race, three Fuzz jobs and Vet steps all report success; the overall workflow run was later marked `cancelled`, so retain that distinction rather than calling the run fully successful.
+- The #3528 deterministic Parser helper assertion failure was traced to a skipped intermediate Z node in the W-rooted expected graph and corrected in `parser/parser_test.go` as `a58e0b30`. The #3529 step results show the correction passed each executed validation step.
+- Increment 1374's final source commit `a76429f` is being validated by #3539 (`50595456480`); as of this update its job is still `queued` with no Runner and no steps. This is the outstanding CI gate for the current source.
 
 ## Documentation reconciliation
 
@@ -29,12 +28,12 @@ Important distinction retained:
 | 1375.2 | Compare syntax matrix's baseline claims with recent CI evidence | [x] Complete |
 | 1375.3 | Add a dated validation snapshot without erasing historical notes | [x] Complete |
 | 1375.4 | Update cumulative plan/status/log | [x] Complete |
-| 1375.5 | Inspect #3529 and fix any reproducible remaining failure | [ ] Blocked |
+| 1375.5 | Inspect #3529 and fix any reproducible remaining failure | [x] Complete — all executed steps succeeded; overall run was cancelled |
 | 1375.6 | Complete PLRM grammar/encoding audit and real sample regression | [ ] Pending |
 
 ## Guardrails
 
-- Documentation-only update while #3529 is queued; do not push another source commit.
+- Documentation-only reconciliation while #3539 validates the latest source; do not push another source commit.
 - Keep syntax conformance distinct from Go statement coverage.
 - Keep tests grouped in `lexer/lexer_test.go` and `parser/parser_test.go`.
-- No claim of full validation until #3529 completes successfully.
+- Do not call #3529 a successful workflow run; record its successful steps and cancelled overall conclusion separately. Do not mark Increment 1374 tested until #3539 finishes successfully.
