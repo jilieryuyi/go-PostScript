@@ -2269,3 +2269,9 @@
 - [x] No production changes; tests consolidated in parser/parser_test.go.
 - [ ] Await complete hosted CI on source SHA 3d572e009aade33716bee9ec87ab0cf061a810ed.
 - Plan: docs/plans/2026-12-21-postscript-parsesource-reserved-token-contexts-increment-1519.md.
+
+
+### Increment 1519 — CI #3811 progress
+- [x] gofmt and full `go test ./...` passed on source SHA 3d572e009aade33716bee9ec87ab0cf061a810ed.
+- [x] Lexer and Parser statement coverage each passed 100.0% enforcement.
+- [ ] Race, three Fuzz targets, Vet, and diagnostics pending.
