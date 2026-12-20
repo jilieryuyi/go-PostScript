@@ -42045,9 +42045,9 @@ func TestParseBOSIEEE754FiniteRealSourceToAST(t *testing.T) {
 					t.Errorf("%s: value bits = %#x, want %#x", pattern.name,
 						math.Float64bits(got), math.Float64bits(want))
 				}
-				if (pattern.bits == 0x80000000) != math.Signbit(got) {
+				if (pattern.bits&0x80000000 != 0) != math.Signbit(got) {
 					t.Errorf("%s: signbit = %t, want %t", pattern.name,
-						math.Signbit(got), pattern.bits == 0x80000000)
+						math.Signbit(got), pattern.bits&0x80000000 != 0)
 				}
 			}
 		})
