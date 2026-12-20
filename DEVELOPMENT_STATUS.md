@@ -2114,3 +2114,10 @@
 - [ ] Complete lexical production-to-test gap matrix and address only confirmed gaps.
 - [ ] Full quality gates and hosted CI.
 - Plan: docs/plans/2026-12-21-postscript-lexical-grammar-completeness-increment-1515.md.
+
+
+### Increment 1515 — PostScript lexical grammar completeness audit — COMPLETED
+- [x] Lexical production-to-test matrix audited across whitespace/comments, names/delimiters, numeric grammar, literal strings, Hex, ASCII85, and BOS.
+- [x] Existing tests cover positive, negative, boundary, and ParseSource integration cases; no confirmed gap or production defect found.
+- [x] No source changes and no new test files; avoid duplicate tests.
+- Plan: docs/plans/2026-12-21-postscript-lexical-grammar-completeness-increment-1515.md.
