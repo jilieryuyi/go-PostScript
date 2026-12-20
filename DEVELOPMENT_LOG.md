@@ -2263,3 +2263,13 @@
 - Archived plan: `docs/plans/2026-12-20-current-ci-and-vm-scope-guard-increment-1330.md`.
 - Current-source run #3490 / 50582411346 has started on HEAD `ffb39d07`; gofmt passed and `go test ./...` was in progress at last check. Full suite, coverage, race, fuzz, and vet remain pending.
 - Older #3488 / 50581136614 failed gofmt and race on `86a963b2`; Lexer/Parser coverage passed there. This is not evidence of a current-source failure.
+
+
+## 2026-12-20 — Increment 1330 CI validation
+- Current-source Go CI #3487 / 50582411346: gofmt passed; Lexer and Parser coverage enforcement passed at 100.0%; lexer fuzz, parser source fuzz, parser token-stream fuzz, and vet passed.
+- Full tests failed in Parser and VM. The race step also failed due to the same test failures; no data-race warning appeared in the race log. Lexer and Object package tests passed.
+- Downloaded and inspected the diagnostic artifact; no local execution was possible because the container could not resolve github.com.
+
+## 2026-12-20 — Increment 1331 plan
+- Archived a VM-focused remediation plan after grouping the current-source CI failures: `docs/plans/2026-12-20-vm-ci-regression-reconciliation-increment-1331.md`.
+- First target is to correct demonstrably invalid fixture ordering, stack-pop assertion order, and test expectations that contradict the already documented scope/base/callback contracts. Remaining failures require separate source-level review.
