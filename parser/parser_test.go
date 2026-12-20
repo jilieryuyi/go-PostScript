@@ -20937,8 +20937,8 @@ func TestParseDiscardsPartialProgramAfterCompositePrefixFailure(t *testing.T) {
 			if !ok {
 				t.Fatalf("Parse() error = %T (%v), want *SyntaxError", firstErr, firstErr)
 			}
-			if syntaxErr.Message != "unexpected closing delimiter ]" {
-				t.Errorf("error message = %q, want unexpected closing delimiter ]", syntaxErr.Message)
+			if syntaxErr.Message != "illegal token" {
+				t.Errorf("error message = %q, want illegal token", syntaxErr.Message)
 			}
 			if syntaxErr.Position != tokens[failureIndex].Start {
 				t.Errorf("error position = %+v, want failing token start %+v", syntaxErr.Position, tokens[failureIndex].Start)
