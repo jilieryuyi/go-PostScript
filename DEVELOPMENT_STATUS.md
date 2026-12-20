@@ -2448,3 +2448,9 @@
 - [x] CI #3819 identified the exact off-by-one expected end column: the seven-byte `DrawBox` token ends at exclusive column 8.
 - [x] Corrected the expected column to 8 in source commit `7a0ab559d86a38fbd8cdfe2a41c2bbc27133611d`.
 - [ ] Await CI #3821 on the corrected source SHA; #3819/#3820 do not qualify as acceptance.
+
+
+### Increment 1522 — CI #3821 progress
+- [x] Corrected the final DrawBox token's exclusive end column from 7 to 8.
+- [x] CI #3821 gofmt passed on source SHA 7a0ab559d86a38fbd8cdfe2a41c2bbc27133611d.
+- [ ] Full tests and remaining gates pending.
