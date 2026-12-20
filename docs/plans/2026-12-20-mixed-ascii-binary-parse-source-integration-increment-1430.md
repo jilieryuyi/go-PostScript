@@ -9,9 +9,9 @@ Add public-API integration regressions for mixed ASCII and binary PostScript sou
 ## Planned work
 - [x] 1430.1 Inspect current Lexer/Parser binary coverage and identify the gap: binary records are well-tested in isolation, while representative public `ParseSource` mixed-stream integration is not explicit.
 - [x] 1430.2 Keep tests in the existing `parser/parser_test.go`; no new test file.
-- [ ] 1430.3 Add a mixed ASCII + Binary Object Sequence + ASCII source case and assert root ordering, array AST structure, and integer payload.
-- [ ] 1430.4 Add a mixed ASCII + binary integer token + ASCII source case and assert root ordering and decoded value.
-- [ ] 1430.5 Verify token/source position monotonicity around the opaque binary regions through AST token positions.
+- [x] 1430.3 Added a mixed ASCII + Binary Object Sequence + ASCII source case; asserts root ordering, one-element array structure, and decoded integer payload.
+- [x] 1430.4 Added a mixed ASCII + binary integer token + ASCII source case; asserts root ordering and decoded integer value.
+- [x] 1430.5 Asserted strictly increasing source byte offsets across the leading ASCII token, opaque binary token/sequence, and trailing ASCII token.
 - [ ] 1430.6 Run gofmt, full tests, and retain Lexer/Parser 100% statement coverage.
 - [ ] 1430.7 Verify hosted CI including Race, all Fuzz targets and Vet; fix evidence-backed regressions.
 - [ ] 1430.8 Update syntax matrix, plan/status/log; close the increment only with actual validation evidence.
