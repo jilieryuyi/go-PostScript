@@ -10273,8 +10273,8 @@ func TestParseSourceEndToEnd(t *testing.T) {
 		}
 	})
 
-	t.Run("reserved and unassigned binary token types after valid root preserve lexical failure", func(t *testing.T) {
-		tests := []struct {
+	t.Run("reserved and unassigned binary token types preserve lexical failure in every parser context", func(t *testing.T) {
+		tokens := []struct {
 			name      string
 			token     byte
 			userIndex bool
@@ -10293,31 +10293,48 @@ func TestParseSourceEndToEnd(t *testing.T) {
 			{name: "unassigned-158", token: 158, wantError: "unassigned binary token type 158"},
 			{name: "unassigned-159", token: 159, wantError: "unassigned binary token type 159"},
 		}
-		for _, tc := range tests {
+		contexts := []struct {
+			name   string
+			prefix string
+			suffix string
+		}{
+			{name: "top-level", prefix: "17 ", suffix: "42"},
+			{name: "array", prefix: "[ 17 ", suffix: " 42 ]"},
+			{name: "procedure", prefix: "{ 17 ", suffix: " 42 }"},
+			{name: "dictionary-value", prefix: "<< /k 17 /next ", suffix: "42 >>"},
+		}
+		for _, tc := range tokens {
 			tc := tc
-			t.Run(tc.name, func(t *testing.T) {
-				source := []byte{'1', '7', ' ', tc.token}
-				if tc.userIndex {
-					source = append(source, 7)
-				}
-				source = append(source, '4', '2')
+			for _, context := range contexts {
+				context := context
+				t.Run(tc.name+"/"+context.name, func(t *testing.T) {
+					source := append([]byte(context.prefix), tc.token)
+					if tc.userIndex {
+						source = append(source, 7)
+					}
+					source = append(source, context.suffix...)
 
-				program, err := ParseSource(source)
-				if program != nil {
-					t.Fatalf("program = %#v, want nil when a reserved/unassigned binary token follows a valid root", program)
-				}
-				var lexErr *lexer.LexError
-				if !errors.As(err, &lexErr) {
-					t.Fatalf("error = %T (%v), want *lexer.LexError", err, err)
-				}
-				wantPosition := lexer.Position{Offset: 3, Line: 1, Column: 4}
-				if lexErr.Position != wantPosition {
-					t.Errorf("lexical error position = %+v, want %+v", lexErr.Position, wantPosition)
-				}
-				if lexErr.Message != tc.wantError {
-					t.Errorf("lexical error message = %q, want %q", lexErr.Message, tc.wantError)
-				}
-			})
+					program, err := ParseSource(source)
+					if program != nil {
+						t.Fatalf("program = %#v, want nil when a reserved/unassigned binary token follows valid context content", program)
+					}
+					var lexErr *lexer.LexError
+					if !errors.As(err, &lexErr) {
+						t.Fatalf("error = %T (%v), want *lexer.LexError", err, err)
+					}
+					wantPosition := lexer.Position{
+						Offset: len(context.prefix),
+						Line:   1,
+						Column: len(context.prefix) + 1,
+					}
+					if lexErr.Position != wantPosition {
+						t.Errorf("lexical error position = %+v, want %+v", lexErr.Position, wantPosition)
+					}
+					if lexErr.Message != tc.wantError {
+						t.Errorf("lexical error message = %q, want %q", lexErr.Message, tc.wantError)
+					}
+				})
+			}
 		}
 	})
 	t.Run("truncated binary integer after CRLF comment preserves lexical failure", func(t *testing.T) {
