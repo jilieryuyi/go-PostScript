@@ -279,3 +279,12 @@
 - CI 50601485994 因源码 push 取消；替代 run 50601722932 queued，尚无测试结果。
 - 本轮未声称测试、Race、Fuzz、Vet、gofmt 或 100% 覆盖率已通过。
 - Plan: `docs/plans/2026-12-20-bos-character-payload-byte-semantics-increment-1396.md`。
+
+
+## 2026-12-20 — Increment 1397: BOS semantic-error CRLF cursor recovery
+- 审计确认 BOS 解码失败时 payload 不前移，成功时才通过 opaque advancement 消费 payload。
+- 在现有 `lexer/lexer_test.go` 增加四种编码 × 普通/扩展头矩阵，错误 payload 以 CRLF 开始，后接整数和 Name。
+- 验证错误游标停留在 header 边界；恢复扫描将 CRLF 计为一次换行，并精确断言整数、Name 和 EOF 的字节偏移及行列位置。
+- CI 50601722932 因源码 push 取消；替代 run 50601857331 queued，尚无运行结果。
+- 未声称 targeted/full tests、Race、Fuzz、Vet、gofmt 或 100% 覆盖率已通过。
+- Plan: `docs/plans/2026-12-20-bos-semantic-error-crlf-recovery-increment-1397.md`。
