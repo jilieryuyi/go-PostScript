@@ -1463,3 +1463,7 @@
 - Marked Increment 1478 complete.
 - Planned Increment 1479 to verify Lexer.All() aggregate error semantics across the same exhaustive 9,216 high-bit-name / binary-introducer combinations: no partial token leakage, exact *LexError offset, and cursor retained at the failing introducer.
 - Detailed plan archived before implementation at docs/plans/2026-12-21-postscript-lexer-all-high-bit-binary-boundary-parity-increment-1479.md.
+
+
+### Increment 1479 plan precision note
+- Inspection of scanBinary confirms the scanner consumes the introducer byte before validating the payload. Therefore the expected LexError.Position.Offset is the introducer offset, while lexer.off after a truncated token is one byte later. Tests will assert both distinct positions.
