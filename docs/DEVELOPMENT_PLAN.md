@@ -7404,3 +7404,11 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Distinguished Go statement coverage from full PLRM language conformance; historical baseline notes remain preserved.
 - [ ] Inspect #3529 completion and resolve any reproducible remaining failures.
 - [ ] Finish PLRM lexical/binary production audit and real mixed-encoding samples.
+
+
+### 2026-12-20 — Increment 1376: mixed ASCII/binary context audit
+- [x] Rechecked CI #3529: still queued for source `a58e0b3`; no Runner steps.
+- [x] Reviewed Lexer dispatch and existing mixed-encoding cases.
+- [x] Recorded a narrow test gap: all binary-token introducer bytes 128–159 are not yet exhaustively exercised as ordinary data inside parenthesized strings and comments.
+- [ ] Add exhaustive matrix to existing `lexer/lexer_test.go` after #3529 leaves the queue.
+- [ ] Run focused/full tests and monitor CI, Race, Fuzz, Vet.
