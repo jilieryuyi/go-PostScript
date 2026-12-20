@@ -47642,7 +47642,6 @@ func TestParseSourceBOSPrimitiveAtomsAcrossCompositeContexts(t *testing.T) {
 	}
 }
 
-
 func TestParseSourceBOSSignedIntegerAtomsAcrossCompositeContexts(t *testing.T) {
 	type context struct {
 		name       string
