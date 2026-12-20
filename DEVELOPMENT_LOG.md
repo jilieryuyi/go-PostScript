@@ -1064,3 +1064,9 @@
 - CI #3663 logs confirmed the new test's remaining failures: expected decoded string was written as literal `\\x07` instead of byte `0x07`; the second string's end column should be 7, and the third string's end is offset 35 at line 3 column 3. Corrected these in commit `0cea002daf39e8f4f36fcf976b52a9b3df5805c3`. CI #3663 was superseded/cancelled after the correction; CI #3665 is the final validation candidate.
 
 - CI #3664 additionally found a stale expected start offset in `TestParsePreservesFormFeedCommentInsideComposite`: after the closing bracket and separator space, the trailing integer begins at byte offset 15 (column 16), not offset 14. Corrected the assertion in commit `00c62278fd4096054a79b6933201ef647e73f07c`; no production code change.
+
+## 2026-12-20 — Increment 1458 validation closure
+- CI #3666 (`50642996625`) completed successfully on final source SHA `00c62278fd4096054a79b6933201ef647e73f07c`.
+- Confirmed gofmt, full `go test ./...`, Lexer and Parser 100.0% statement coverage reports/enforcement, Race, Lexer grammar Fuzz, Parser source grammar Fuzz, Parser arbitrary-token-stream Fuzz, `go vet ./...`, both diagnostics uploads, and final job cleanup all succeeded.
+- Closed Increment 1458 and marked its detailed plan COMPLETE. All Parser tests remain consolidated in `parser/parser_test.go`; no production source or additional test file was required.
+- CI: https://github.com/jilieryuyi/go-PostScript/actions/runs/50642996625
