@@ -1378,3 +1378,7 @@
 - Added `TestParseSourceEveryHighBitNameByteRoundTrips` in parser/parser_test.go. The test constructs every byte 0xA0–0xFF and verifies executable, literal, and immediately-evaluated names through public ParseSource.
 - Asserts exact Token.Text/Token.Value bytes, name kind, execution attribute, AST ordering, and byte-oriented source spans.
 - No production changes or new test files. Hosted CI validation pending.
+
+
+## 2026-12-21 — Increment 1474 CI correction
+- CI #3706 identified an extra blank line before the newly appended high-bit name test. Removed it in commit `cbcee1f64f3e8303cbfe24b0886a3ac959cb6a04`; full validation of corrected HEAD is pending.
