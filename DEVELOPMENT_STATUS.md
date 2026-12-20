@@ -1270,3 +1270,8 @@
 ### Increment 1474 CI correction — IN PROGRESS
 - [x] Removed one extra blank line before TestParseSourceEveryHighBitNameByteRoundTrips (commit `cbcee1f64f3e8303cbfe24b0886a3ac959cb6a04`).
 - [ ] Revalidate gofmt, full tests, coverage, Race, Fuzz, Vet, and CI on corrected HEAD.
+
+
+### Increment 1474 CI correction — IN PROGRESS
+- [x] Fixed high-bit fixture allocation: use zero length with capacity, not a prefilled length, so the tested name consists only of bytes 0xA0–0xFF.
+- [ ] Revalidate all CI gates on corrected HEAD.
