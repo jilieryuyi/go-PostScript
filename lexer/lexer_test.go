@@ -13547,7 +13547,7 @@ func TestLexBinaryTokenIntroducersRemainDataInStringsAndComments(t *testing.T) {
 				t.Fatalf("string tokens for byte %d = %#v, want one-byte String and EOF", value, stringTokens)
 			}
 
-			commentSource := append([]byte{'%', b, '\\n'}, []byte("tail")...)
+			commentSource := append([]byte{'%', b, '\n'}, []byte("tail")...)
 			commentTokens, err := New(commentSource).All()
 			if err != nil {
 				t.Fatalf("lex comment containing byte %d: %v", value, err)
