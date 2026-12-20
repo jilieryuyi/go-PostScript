@@ -5805,3 +5805,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run current-main CI #3341; classify remaining lexer/parser failures and repair implementation/fixtures.
 - [ ] Restore exact Lexer/Parser 100.0% coverage and verify race/fuzz/vet.
 - Status: initial formatting and obvious fixture corrections committed; CI #3341 queued.
+
+
+### 2026-12-20 — Increment 1233: BOS resolver literal semantics
+- [x] Archive `docs/plans/2026-12-20-parser-bos-resolver-literal-semantics-increment-1233.md` before source modification.
+- [ ] Preserve the encoded Type 3 literal bit after successful resolver lookup.
+- [ ] Add focused resolved-literal and resolved-executable tests in `parser/parser_test.go`.
+- [ ] Verify parser tests, exact 100.0% Parser coverage, full tests, race, fuzz, and vet.
+- Status: plan archived; implementation pending.
