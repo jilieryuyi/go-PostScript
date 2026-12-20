@@ -43,3 +43,8 @@ Add a compact integration regression that exercises hexadecimal strings and ASCI
 - [x] Replacement CI #3656 also rejected the anonymous struct spacing; inspection confirmed gofmt requires `[]struct{ text, value string }` (no space before the type brace, one after it).
 - [x] Corrected to the gofmt canonical form in source commit `da1ab1e74fbbbeed750b73b659ae02637fc1dfa1`.
 - [ ] Validate the canonical formatting and all remaining CI gates in the next run.
+
+## Corrected CI progress
+- [x] CI #3657 (`50640673721`) gofmt passed on source SHA `da1ab1e74fbbbeed750b73b659ae02637fc1dfa1`.
+- [x] CI #3657 full `go test ./...` passed.
+- [ ] Lexer/Parser coverage reports and gates, Race, all Fuzz targets, Vet, diagnostics upload and job completion remain in progress/pending.
