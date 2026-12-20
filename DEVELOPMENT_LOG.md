@@ -1797,3 +1797,9 @@
 - Unified the diagnostic for a BOS declared sequence payload that is truncated, independent of normal versus extended header width.
 - Commit: `fb1ddba1de4ac98fcfe567bbf838f03ab236d82b`.
 - CI #3400 run `50566370207` is queued; no validation result claimed.
+
+
+### 2026-12-20 — Increment 1268 Object test setup correction
+- The nested-alias regression test intended to force a backing-array reallocation but appended only two values to a length-2/capacity-4 slice. Added a third appended value so the test now exercises the intended reallocation boundary.
+- Commit: `7a7de64d5687cdee397c4d092dd3331b6b25583d`.
+- CI #3400 was cancelled by the next source push; CI #3401 is pending.
