@@ -7374,7 +7374,7 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Reviewed the nested dictionary mismatch regression and existing direct depth-unwind coverage.
 - [x] Strengthened the existing `TestParseNestedDictionaryFailureRollsBackAndCachesError` to assert `depth == 0` after the first failure and after the cached second Parse call, alongside the existing cursor rollback assertions.
 - [x] Kept the change in `parser/parser_test.go`; no new test file and no production code changes.
-- [ ] Inspect CI #50593791693 for commit `021241c`: focused/full tests, Race, Fuzz, 100% Lexer/Parser statement coverage, gofmt and Vet.
+- [x] CI #50593791693 for commit `021241c` completed successfully: normal tests, gofmt, 100.0% Lexer/Parser statement coverage, Race, three Fuzz jobs and Vet.
 - Plan archive: `docs/plans/2026-12-20-parser-nested-dictionary-rollback-increment-1370.md`.
 - Prior CI #50593198339 is now confirmed successful; it validates the source baseline before this new test assertion.
 - Note: `.github/workflows/ci.yml` path filters mean documentation-only commits do not trigger CI.
