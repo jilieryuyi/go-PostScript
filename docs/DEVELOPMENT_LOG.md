@@ -8424,3 +8424,7 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Added one grouped Lexer regression test for all bytes 128–159 in parenthesized strings and comments, asserting the decoded string, exact source text, and comment termination behavior.
 - Committed test-only implementation to `main` as `fdda8592a19615e851a1199a5c0006522404cfe1`; no production code changed and no test file was added.
 - CI #3588 is cancelled before execution. The new test still needs a fresh hosted run and full validation.
+
+## Increment 1413 CI checkpoint — 2026-12-20
+- Rechecked CI #3591 (run ID `50606812314`): still queued, no steps or downloadable logs. The job targets the new Lexer test commit.
+- CI #3588 had been cancelled before execution. No green CI claim is made; hold further source pushes until #3591 starts or completes.
