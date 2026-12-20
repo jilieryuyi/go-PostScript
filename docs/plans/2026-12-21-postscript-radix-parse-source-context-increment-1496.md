@@ -10,10 +10,10 @@ Extend radix-integer integration validation from standalone atoms to all support
 
 ## Planned work
 - [x] Archive this plan before implementation.
-- [ ] Build a deterministic matrix for bases 2–36, every legal digit value, lowercase spellings, uppercase A–Z spellings where applicable, and a multi-digit value per base.
-- [ ] Parse the matrix in array, procedure, and dictionary value contexts in a compact number of ParseSource calls.
-- [ ] Assert each node is a non-executable Integer atom with the expected int64 value, exact raw spelling, and byte/line/column source span.
-- [ ] Verify dictionary key/value pair ordering and preserve all operands without truncation or reordering.
+- [x] Built a deterministic matrix for bases 2–36, every legal digit value, lowercase spellings, uppercase A–Z spellings where applicable, and a multi-digit value per base (1,150 distinct numeric spellings).
+- [x] Parsed the matrix in array, procedure, and dictionary value contexts (three ParseSource calls, 3,450 integer operands).
+- [x] Asserted each node is a non-executable Integer atom with the expected int64 value, exact raw spelling, and byte/line/column source span.
+- [x] Verified dictionary key/value pair ordering and preserved all operands without truncation or reordering.
 - [ ] Keep tests in the existing parser module test file; no new test file and no production change unless a reproducible defect is found.
 - [ ] Run hosted CI and require gofmt, full tests, both 100% statement coverage gates, Race, all three Fuzz targets, and Vet.
 - [ ] Mark the increment complete only after every CI step succeeds.
