@@ -901,3 +901,12 @@
 - [x] Tests remain consolidated in `parser/parser_test.go`; no production changes or new test files.
 - [x] CI #3657 (`50640673721`) passed gofmt, full tests, Lexer/Parser 100.0% statement coverage and gates, Race, all three Fuzz targets, Vet, diagnostics upload and job completion on source SHA `da1ab1e74fbbbeed750b73b659ae02637fc1dfa1`.
 - [x] Closed Increment 1455. This is focused integration evidence, not a claim of complete PLRM conformance.
+
+## Increment 1456 — PostScript whitespace/comment trivia integration
+- [x] Archived detailed plan before implementation: `docs/plans/2026-12-20-postscript-whitespace-trivia-nested-source-integration-increment-1456.md`.
+- [x] Added a byte-oriented public ParseSource regression covering all legal PostScript whitespace bytes (NUL, HT, LF, FF, CR, SPACE), comments, and CR/LF/CRLF line endings around nested hex/ASCII85 strings.
+- [x] Asserted AST operand counts, decoded string values, exact token source slices, byte offsets and line/column positions; added the byte sample to the existing parity Fuzz corpus.
+- [x] Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
+- Source commit: `79ac6d976d5e5f2f2deb8d6a904b62bd4ecb4aaf`.
+- [ ] Validate gofmt, full tests, Lexer/Parser 100% statement coverage and gate, Race, all Fuzz targets, and Vet; repair failures.
+- [ ] Close only after all hosted CI gates pass.
