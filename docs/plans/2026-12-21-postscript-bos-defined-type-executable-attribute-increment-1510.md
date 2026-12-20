@@ -11,12 +11,12 @@ Verify that the BOS executable attribute is interpreted according to object type
 
 ## Planned work
 - [x] Audit parser materialization semantics for object types 0–6, 9, and 10.
-- [ ] Add one table-driven ParseSource test in `parser/parser_test.go` covering all nine defined object types with executable bit off/on.
-- [ ] Cover all four BOS encodings (128–131).
-- [ ] Cover top-level, array, procedure, and dictionary-value source contexts.
-- [ ] Assert token kind, AST node kind, token value, and effective `Node.Executable` semantics for each type.
-- [ ] Keep tests in the existing parser test file; no new test file and no production changes unless a reproducible defect is found.
-- [ ] Run focused tests and all hosted CI gates on the final source SHA.
+- [x] Add one table-driven ParseSource test in `parser/parser_test.go` covering all nine defined object types with executable bit off/on.
+- [x] Cover all four BOS encodings (128–131).
+- [x] Cover top-level, array, procedure, and dictionary-value source contexts.
+- [x] Assert token kind, AST node kind, token value, and effective `Node.Executable` semantics for each type.
+- [x] Keep tests in the existing parser test file; no new test file and no production changes unless a reproducible defect is found.
+- [x] Run focused tests and all hosted CI gates on the final source SHA.
 
 ## Acceptance criteria
 - All defined object types have an explicit executable-bit expectation in the test table.
@@ -30,3 +30,7 @@ Verify that the BOS executable attribute is interpreted according to object type
 - No new parser test file.
 - No production-code changes absent a demonstrated defect.
 - CI failures must be diagnosed and fixed before marking Increment 1510 complete.
+
+
+## CI completion
+- [x] CI #3792 (run `50673676534`) passed every workflow step on source SHA `5f77e2bf33fbb29fb760f5600485eb22f1bd40d5`.
