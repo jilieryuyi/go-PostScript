@@ -49145,3 +49145,114 @@ func TestParseSourceBOSRejectsInvalidCharacterDataRangesAcrossContexts(t *testin
 		})
 	}
 }
+
+
+// TestParseSourceBOSRejectsMalformedCharacterDataRangesAcrossContexts checks
+// Name and String payload bounds before ParseSource can publish a Program.
+func TestParseSourceBOSRejectsMalformedCharacterDataRangesAcrossContexts(t *testing.T) {
+	formats := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-header-native-real", tokenType: 130},
+		{name: "little-header-native-real", tokenType: 131, little: true},
+	}
+	contexts := []struct {
+		name   string
+		prefix []byte
+		suffix []byte
+	}{
+		{name: "top-level"},
+		{name: "array", prefix: []byte{'['}, suffix: []byte{']'}},
+		{name: "procedure", prefix: []byte{'{'}, suffix: []byte{'}'}},
+		{name: "dictionary-value", prefix: []byte("<< /k "), suffix: []byte(" >>")},
+	}
+	cases := []struct {
+		name       string
+		code       byte
+		length     uint16
+		offset     uint32
+		trailing   []byte
+		wantError  string
+	}{
+		{
+			name: "name-offset-uint32-max", code: 3, length: 1,
+			offset: ^uint32(0), wantError: "name offset is outside sequence bounds",
+		},
+		{
+			name: "immediately-evaluated-name-offset-outside-payload", code: 6, length: 1,
+			offset: 8, wantError: "name offset is outside sequence bounds",
+		},
+		{
+			name: "string-offset-uint32-max", code: 5, length: 1,
+			offset: ^uint32(0), wantError: "string offset is outside sequence bounds",
+		},
+		{
+			name: "name-range-crosses-payload-end", code: 3, length: 3,
+			offset: 8, trailing: []byte{'x', 'y'}, wantError: "name offset is outside sequence bounds",
+		},
+		{
+			name: "immediately-evaluated-name-range-crosses-payload-end", code: 6, length: 3,
+			offset: 8, trailing: []byte{'x', 'y'}, wantError: "name offset is outside sequence bounds",
+		},
+		{
+			name: "string-range-crosses-payload-end", code: 5, length: 3,
+			offset: 8, trailing: []byte{'x', 'y'}, wantError: "string offset is outside sequence bounds",
+		},
+		{
+			name: "name-offset-aliases-object-record", code: 3, length: 1,
+			offset: 4, wantError: "top-level object count exceeds object-record region",
+		},
+		{
+			name: "immediately-evaluated-name-aliases-object-record", code: 6, length: 1,
+			offset: 4, wantError: "top-level object count exceeds object-record region",
+		},
+		{
+			name: "string-offset-aliases-object-record", code: 5, length: 1,
+			offset: 4, wantError: "top-level object count exceeds object-record region",
+		},
+	}
+
+	for _, format := range formats {
+		format := format
+		t.Run(format.name, func(t *testing.T) {
+			for _, malformed := range cases {
+				malformed := malformed
+				t.Run(malformed.name, func(t *testing.T) {
+					record := bosParserObject(malformed.code, malformed.length, malformed.offset, format.little)
+					payload := append(append([]byte(nil), record...), malformed.trailing...)
+					bos := bosParserSource(format.tokenType, 1, payload)
+					for _, context := range contexts {
+						context := context
+						t.Run(context.name, func(t *testing.T) {
+							source := append([]byte(nil), context.prefix...)
+							bosStart := len(source)
+							source = append(source, bos...)
+							source = append(source, context.suffix...)
+
+							program, err := ParseSource(source)
+							if program != nil {
+								t.Errorf("ParseSource() returned partial Program %#v", program)
+							}
+							lexErr, ok := err.(*lexer.LexError)
+							if !ok {
+								t.Fatalf("ParseSource() error = %T (%v), want *lexer.LexError", err, err)
+							}
+							if lexErr.Message == "" || !strings.Contains(lexErr.Message, malformed.wantError) {
+								t.Errorf("LexError message = %q, want non-empty diagnostic containing %q",
+									lexErr.Message, malformed.wantError)
+							}
+							wantPosition := lexer.Position{Offset: bosStart, Line: 1, Column: bosStart + 1}
+							if lexErr.Position != wantPosition {
+								t.Errorf("LexError position = %+v, want BOS introducer %+v", lexErr.Position, wantPosition)
+							}
+						})
+					}
+				})
+			}
+		})
+	}
+}
