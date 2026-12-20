@@ -422,3 +422,11 @@
 - Asserted exact token end (offset 7, line 3, column 3) and following integer start (offset 8, line 3, column 4).
 - No production code or test-file count change. Runtime validation remains pending; do not infer test success from the source edit.
 - Plan: `docs/plans/2026-12-20-lexer-escaped-cr-followed-by-cr-increment-1418.md`.
+
+
+## 2026-12-20 — Increment 1419: hex-string source spelling and span preservation
+- Audited existing hex-string tests and confirmed decoded values, odd-nibble padding, all PostScript whitespace bytes, invalid-byte positions, and unterminated input were already represented.
+- Extended the existing `TestLexHexStringsAcceptEveryPostScriptWhitespaceByte` test table to assert that ignored whitespace remains present in `Token.Text`, and that token Start/End and EOF positions reflect the original source bytes and line endings.
+- No production code or test-file count change. Formatting, focused/full tests, coverage, Race, Fuzz, Vet, and CI are not yet verified.
+- Source commit: `d9dadff9e10709c3b45f0b3210401fc3af74062f`.
+- Plan: `docs/plans/2026-12-20-hex-string-source-span-preservation-increment-1419.md`.
