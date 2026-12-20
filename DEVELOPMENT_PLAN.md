@@ -1032,3 +1032,9 @@
 - [x] Diagnosed the CRLF case fixture: it had an unintended closing parenthesis and therefore was not truncated.
 - [x] Removed that delimiter; correction commit `318fa412c77557e9f41715ea8c95ffc77876f8a2`.
 - [ ] Re-run and verify all hosted CI gates.
+
+ 
+### Increment 1463 validation closure
+- [x] Final tested source SHA: `318fa412c77557e9f41715ea8c95ffc77876f8a2`.
+- [x] CI #3675 (`50645995175`) completed successfully: formatting, full tests, Lexer/Parser 100.0% statement coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
+- [x] Detailed plan marked COMPLETE: `docs/plans/2026-12-20-truncated-octal-literal-string-public-source-errors-increment-1463.md`.
