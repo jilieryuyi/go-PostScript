@@ -331,3 +331,11 @@
 - [x] Increment 1406: add table-driven coverage for all ten ASCII delimiters terminating Literal Name; assert token kind/value/Text/start/end byte positions. Test remains in `lexer/lexer_test.go`.
 - [ ] Increment 1406 CI validation: run 50603286286 targets source SHA `3c690212e7ba6dd7f7025a93b768b9a963b3fc16`; latest state pending.
 - Plan: `docs/plans/2026-12-20-postscript-all-delimiter-name-boundary-tests-increment-1406.md`.
+
+
+## Increment 1407 — Executable and immediately-evaluated name delimiter matrix
+- [ ] Recheck Increment 1406 CI run 50603286286.
+- [ ] Add one table-driven matrix for all ten ASCII delimiters after executable Name and Immediately Evaluated Name prefixes.
+- [ ] Assert token kind/value/Text, source byte span and delimiter remains unconsumed.
+- [ ] Keep tests in `lexer/lexer_test.go`; validate through CI and fix any failures.
+- Plan: `docs/plans/2026-12-20-postscript-executable-name-delimiter-matrix-increment-1407.md`.
