@@ -29,3 +29,12 @@ Complete the public-source parser boundary matrix for BOS operands inside execut
 - Nested procedure close and following outer ASCII sibling parse correctly.
 - BOS wrappers and ASCII siblings retain exact byte/line/column positions.
 - Final hosted CI passes gofmt, `go test ./...`, Lexer/Parser 100% statement coverage and gate, Race, all configured Fuzz targets, and Vet.
+
+
+## Implementation progress
+- [x] Added `TestParseSourceNestedProcedureBOSOperandsAcrossCRLFCommentsPreservesSpans` to existing `parser/parser_test.go`.
+- [x] Covered BOS variants 128–131 as siblings in a nested executable procedure, separated by CRLF comments.
+- [x] Asserted nested/outer procedure structure, integer values 17/29, exact BOS wrapper positions, and inner/outer ASCII sibling positions.
+- [x] No production changes and no new test files.
+- Source commit: `a4ad1fa3cdbe8640783f3eb37cc3a6168b77ce5a`.
+- [ ] Hosted CI validation pending; do not close until all gates pass.
