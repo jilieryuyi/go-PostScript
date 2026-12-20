@@ -1757,3 +1757,11 @@
 - [x] No production code changes and no new test files; tests remain grouped in `parser/parser_test.go`.
 - [x] CI #3765 (run `50668137682`) passed on exact source SHA `b960c52f260cd37bee307910ee546ce8c4d45307`; all workflow steps succeeded: gofmt, full tests, both 100% Lexer/Parser coverage gates, Race, three Fuzz targets, Vet, diagnostics upload, and cleanup.
 - Plan: `docs/plans/2026-12-21-postscript-bos-fixed-point-all-scales-parse-source-increment-1501.md`.
+
+
+## Increment 1502 — BOS fixed-point signed mantissa integration matrix — IN PROGRESS
+- [x] Archived the plan before source modification.
+- [x] Expanded the existing consolidated test to seven representative signed mantissas (int32 minimum, -65536, -1, 0, 1, 65536, int32 maximum) for all scales 1–31, BOS types 128–131, and four ParseSource contexts.
+- [x] Exact float64 bit-pattern, AST metadata, and byte-span assertions remain in place; no new test file or function.
+- [ ] Focused tests and full hosted CI pending for source SHA `73ef1075b8173209a180b68a44d5ffe8b166a1b5`.
+- Plan: `docs/plans/2026-12-21-postscript-bos-fixed-point-signed-mantissa-matrix-increment-1502.md`.
