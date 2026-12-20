@@ -252,3 +252,12 @@
 - Replacement Go CI run 50601335093 was created for source commit 8b6fbc4d65bbb381686eff0340ff83de00477838.
 - At inspection, test job 156136735818 was queued and had no steps; this is pending, not success.
 - Tests, race, fuzz, vet, gofmt and coverage remain unverified in an executing environment.
+
+
+## 2026-12-20 — Increment 1394: BOS object type and execution attribute audit
+- 审计了 BOS 已支持对象类型 0、1、2、3、4、5、6、9、10 的分派及未定义类型拒绝逻辑。
+- 在现有 `lexer/lexer_test.go` 新增执行位矩阵测试：九种对象类型、执行位关闭/开启、四种 BOS 编码 128–131。
+- 复核 Name / Immediately Evaluated Name 的 `0xffff` 系统名称索引标记、无符号 32 位索引、resolver 成功/失败，以及立即求值名称的属性语义。
+- CI 50601335093 因后续源码 push 被取消；新 run 50601485994 处于 queued，job 156137217178 尚无执行步骤。
+- 尚未获得实际测试运行结果，不宣称测试、Race、Fuzz、Vet、gofmt 或覆盖率通过。
+- Plan: `docs/plans/2026-12-20-bos-object-type-execution-attribute-audit-increment-1394.md`。
