@@ -558,3 +558,10 @@
 
 - [x] Removed stale `native: true` field reported by CI #3625; compile-fix commit `0244a6e3402d90ac6d6238353be799eb4ec87624`.
 - [ ] CI validation for the compile-fix revision pending.
+
+
+### Increment 1437 — COMPLETE
+- [x] Four BOS token variants 128–131 covered in dictionary key and value positions through public `ParseSource`.
+- [x] Decoded values, operand order, source offsets, and trailing `/after` span verified.
+- [x] CI #3626 passed gofmt, full tests, 100% Lexer/Parser statement coverage and gate, Race, all configured Fuzz targets, and Vet.
+- Final source commit: `0244a6e3402d90ac6d6238353be799eb4ec87624`.
