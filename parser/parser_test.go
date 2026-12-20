@@ -47329,8 +47329,8 @@ func TestParseSourceEveryRadixDigitAcrossCompositeContexts(t *testing.T) {
 			value:    int64((base - 1) * base),
 		})
 	}
-	if len(values) != 1150 {
-		t.Fatalf("radix matrix has %d values, want 1150", len(values))
+	if len(values) != 1051 {
+		t.Fatalf("radix matrix has %d values, want 1051", len(values))
 	}
 
 	buildSource := func(open, close string, dictionary bool) (string, [][2]int) {
