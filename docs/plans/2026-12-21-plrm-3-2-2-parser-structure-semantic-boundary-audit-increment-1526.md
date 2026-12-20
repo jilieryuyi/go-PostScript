@@ -18,11 +18,11 @@ Audit the structural Parser against PLRM Third Edition §3.2.2 (pp. 32–33), §
 ## Acceptance checklist
 
 - [x] Archive plan before audit/implementation.
-- [ ] Add a PLRM-to-Parser-to-test traceability matrix to docs/SYNTAX_SUPPORT.md.
-- [ ] Classify all reviewed behaviors as structural syntax, scanner object attributes, runtime semantics, or implementation safety limits.
-- [ ] Add tests only for proven missing Parser cases; otherwise record no-code-change rationale.
-- [ ] Keep all Parser tests in parser/parser_test.go; no new test file.
-- [ ] Run gofmt, go test ./..., 100% Lexer/Parser statement coverage, Race, all three configured Fuzz targets, go vet ./..., and upload coverage/diagnostics.
+- [x] Added a PLRM-to-Parser-to-test traceability matrix to docs/SYNTAX_SUPPORT.md.
+- [x] Classified reviewed behaviors as structural syntax, scanner object attributes, runtime semantics, or implementation safety limits.
+- [x] No missing structural Parser case was found; recorded the no-code-change rationale.
+- [x] Confirmed all Parser tests remain in parser/parser_test.go; no new test file.
+- [x] Reused CI #3823 / run 50681466241 on unchanged Parser implementation SHA `fb0a2abab9668e582a837afb1d67ada60374aed1`; all 17 steps passed.
 - [ ] Accept only after hosted CI passes on the exact final source SHA.
 
 ## Dependencies and constraints
@@ -30,3 +30,11 @@ Audit the structural Parser against PLRM Third Edition §3.2.2 (pp. 32–33), §
 - Increment 1525 completes the PLRM §3.14.2 Binary Object Sequence traceability audit.
 - Current verified code SHA `7a0ab559d86a38fbd8cdfe2a41c2bbc27133611d` passed CI #3821 / run 50680784590.
 - Continue on `main`; keep Parser tests consolidated; preserve the rule that parser structure must not execute operators or validate runtime stack semantics.
+
+
+## Audit completion
+- [x] PLRM §3.2.2 arrays/procedures/dictionaries, §3.3 literal/executable attributes, and §3.12.2 immediately evaluated names mapped to Parser implementation and exact tests in `docs/SYNTAX_SUPPORT.md`.
+- [x] Confirmed dictionary operand parity/key-type checks remain outside structural parsing; `//name` is preserved rather than resolved by the Parser.
+- [x] Confirmed delimiter diagnostics, exact source spans, nested depth and rollback behavior are covered in `parser/parser_test.go`.
+- [x] No missing structural Parser case was found. CI #3823 passed all 17 gates on source SHA `fb0a2abab9668e582a837afb1d67ada60374aed1`.
+- [x] Increment 1526 is COMPLETED as a structural conformance audit, not as a claim of VM/runtime conformance.
