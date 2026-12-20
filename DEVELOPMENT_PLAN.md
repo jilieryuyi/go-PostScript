@@ -978,4 +978,4 @@
 - [x] Confirmed Lexer unit coverage for LF, CR, and CRLF; identified missing bare CR/LF cases in public ParseSource integration.
 - [x] Added table-driven nested literal-string ParseSource coverage for all three line endings, exact source spans, and following operands.
 - [x] Added bare CR and bare LF to the existing Parser Fuzz corpus; tests remain in `parser/parser_test.go`.
-- [ ] Hosted CI validation pending for final source SHA `8e398f4c5a94debae521289f2c019bc8f9fa3d6e`.
+- [ ] Hosted CI validation pending for final source SHA `5dd29b6e5f526922ee046e2183be9d8b150093ee`.
