@@ -2216,3 +2216,12 @@
 - [ ] Run local formatting, full tests, coverage gates, Race, all three Fuzz targets, and Vet.
 - [ ] Require all hosted CI gates to pass on the exact final main SHA.
 - Research checkpoint: docs/plans/2026-12-21-native-mixed-encoding-postscript-corpus-increment-1529.md.
+
+
+### Increment 1529 — research checkpoint 2
+- [x] Located Ghostscript's documented optional `btoken` support file (`gs_btokn.ps`) and binary scanner implementation files (`psi/btoken.h`, `psi/ibnum.c`, `psi/inobtokn.c`, `psi/iscanbin.c`, `psi/iscanbin.h`).
+- [x] Distinguished binary token encoding (types 128–159) from binary object sequences; they require separate test coverage.
+- [x] Flagged Leptonica's `ps2png-binary` helper as an ambiguous lead only; its input restriction does not prove binary-token encoding.
+- [ ] Verify an actual byte-preserved mixed-encoding .ps asset and its individual redistribution terms.
+- [ ] Add a rights-cleared fixture and Parser regression; all test cases remain grouped in parser/parser_test.go.
+- Plan: docs/plans/2026-12-21-native-mixed-encoding-postscript-corpus-increment-1529.md.
