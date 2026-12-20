@@ -37,3 +37,9 @@ Extend Increment 1448's proven BOS key/value and CRLF-comment behavior into a ne
 - [x] No production changes and no new test files.
 - Source commit: `c7c399f2400e21fdeca7a608deaa2bcbce3b7a1e`.
 - [ ] Hosted CI validation pending; do not close until all gates pass.
+
+
+## CI formatting correction
+- [x] CI #3643 (run `50637605534`) identified two extra blank lines before the appended test comment; the test step was skipped, so this run is not accepted as green.
+- [x] Removed the extra blank lines in source commit `36458c693dae10eb866f27cffd8ac4fbdff878e3`.
+- [ ] Validate the formatting-fix source commit through every hosted CI gate.
