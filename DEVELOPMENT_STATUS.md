@@ -956,3 +956,10 @@
 - [x] Exact decoded values, token source slices, byte offsets, and line/column positions validated.
 - [x] CI #3661 (`50641619893`) passed all configured gates on source SHA `07e76682081c4b3794471901f83127574de42adb`.
 - [x] Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
+
+
+## Increment 1457 — IN PROGRESS
+- [x] Archived plan before implementation.
+- [x] Added public `ParseSource` coverage for all binary-token introducer bytes 0x80–0x9f inside literal strings and comments, including AST values and exact source positions.
+- [x] Added representative high-byte source to existing Parser Fuzz seeds; tests remain in `parser/parser_test.go`.
+- [ ] Hosted CI validation pending; do not claim completion until all required gates pass.
