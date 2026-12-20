@@ -39,3 +39,9 @@ PLANNED — no implementation changes yet.
 - Source commit: 79f854f1f4950ac6b67f216ff6a18a4facc375a4.
 - [ ] Focused Parser tests and full hosted CI on exact final source SHA must pass.
 - Status: IMPLEMENTED — ACCEPTANCE PENDING CI.
+
+
+### CI run reconciliation
+- [x] CI #3807 / run 50677513664 started on the increment source commit 79f854f1f4950ac6b67f216ff6a18a4facc375a4; its full test step was cancelled after a newer main commit arrived, so it is not an acceptance result.
+- [x] Newer main commit 1de01fa8d1f3aaae5f26d245fa693d38a1198cb4 includes Increment 1518 and an additional homogeneous-array opaque-CRLF source-position test; its CI #3808 / run 50677537048 is queued.
+- [ ] Require CI #3808 to pass all gates on its exact source SHA before completing Increment 1518.
