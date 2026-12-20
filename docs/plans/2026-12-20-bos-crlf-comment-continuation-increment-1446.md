@@ -12,8 +12,9 @@ Verify that a CRLF-terminated ASCII comment immediately following a BOS operand 
 - [x] Archive this plan before source changes.
 - [ ] Add a public `ParseSource` case with a BOS value inside nested ASCII composites, followed immediately by a CRLF-terminated comment and another dictionary key/value pair.
 - [ ] Assert BOS wrapper byte span, AST sibling/key-value order, and exact line/column/byte spans of the post-comment operands.
-- [ ] Validate gofmt, `go test ./...`, Lexer/Parser 100% statement coverage and gate, Race, all configured Fuzz targets, and Vet in hosted CI.
-- [ ] Record/correct any CI failures and close only after all gates pass on the final source revision.
+- [x] Hosted CI #3639 (run `50618747948`, final source SHA `12e56a50cac0fa03027a128d09218005446885fd`) passed gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
+- [x] Diagnosed and corrected the initial CI #3638 failure: the test used `bytes.Index` without importing `bytes`; reused the existing `strings` import instead.
+- [x] Confirmed the final workflow run and test job both completed successfully; closed Increment 1446.
 
 ## Constraints
 - Direct development on `main`; no feature branches.
@@ -39,3 +40,10 @@ Verify that a CRLF-terminated ASCII comment immediately following a BOS operand 
 - Initial CI #3638 (run `50618606952`) exposed an undeclared `bytes` package reference in the new test; parser tests, parser fuzz targets, Vet, and downstream race/coverage checks consequently failed to build.
 - Corrected the test to use the already imported `strings` package; no production changes or new imports were needed.
 - Fix commit: `12e56a50cac0fa03027a128d09218005446885fd`; rerun CI pending.
+
+
+## Validation closure
+- Initial CI #3638: https://github.com/jilieryuyi/go-PostScript/actions/runs/50618606952 (failed due to missing test import; corrected).
+- Final CI #3639: https://github.com/jilieryuyi/go-PostScript/actions/runs/50618747948
+- Final source commit: `12e56a50cac0fa03027a128d09218005446885fd`.
+- All required hosted checks passed; Increment 1446 is complete.
