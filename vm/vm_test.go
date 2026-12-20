@@ -17006,6 +17006,7 @@ func TestExecuteDeferredIntegrityFailureRollsBackDictionaryEntries(t *testing.T)
 		}
 		context.OperandStack = replacementOperands
 		context.DictionaryStack = replacementDictionaries
+		context.userDictionaryIdentity = nil
 		return nil
 	}); err != nil {
 		t.Fatal(err)
@@ -17024,6 +17025,7 @@ func TestExecuteDeferredIntegrityFailureRollsBackDictionaryEntries(t *testing.T)
 	originalExecution := context.ExecutionStack
 	entrySnapshot := append([]*object.Dictionary(nil), originalDictionaries.values...)
 	systemDictionary, userDictionary := context.SystemDictionary, context.UserDictionary
+	userDictionaryIdentity := context.userDictionaryIdentity
 
 	err = interpreter.Execute(&object.Program{Objects: []object.Object{
 		{Kind: object.OperatorKind, Value: "increment-514-pop-and-replace-final"},
@@ -17042,6 +17044,9 @@ func TestExecuteDeferredIntegrityFailureRollsBackDictionaryEntries(t *testing.T)
 	}
 	if context.SystemDictionary != systemDictionary || context.UserDictionary != userDictionary {
 		t.Fatal("permanent dictionary metadata changed")
+	}
+	if context.userDictionaryIdentity != userDictionaryIdentity {
+		t.Fatal("permanent user dictionary identity was not restored")
 	}
 	if current, err := originalDictionaries.Current(); err != nil || current != userDictionary {
 		t.Fatalf("Current after rollback = %p, %v; want userdict %p", current, err, userDictionary)
