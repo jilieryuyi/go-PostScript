@@ -5844,3 +5844,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Verify parser tests, exact 100.0% Parser coverage, full tests, race, fuzz, and vet.
 - Status: test correction committed; CI validation pending.
 
+
+
+### 2026-12-20 — Increment 1237: negative source-span diagnostic contract
+- [x] Archive `docs/plans/2026-12-20-parser-negative-span-diagnostic-contract-increment-1237.md` before test modification.
+- [ ] Align token-stream preflight assertions with detailed error messages and zero-clamped diagnostic offsets.
+- [ ] Preserve direct composite parser span behavior and keep tests in `parser/parser_test.go`.
+- [ ] Verify parser/full CI gates.
+- Status: plan archived; test correction pending.
