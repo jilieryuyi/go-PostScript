@@ -1490,3 +1490,10 @@
 - Exercised 22 malformed exponent spellings, checking they remain ordinary names rather than numeric tokens.
 - Checked consistency across numericSyntax, parseNumber, and Lexer.Next(); no production changes or additional test files.
 - Full hosted CI validation pending.
+
+
+## 2026-12-21 — Increment 1480 completed; Increment 1481 planned
+- CI #3717 (run 50655985973) completed successfully on exact source SHA `98b4adfb75d63a9b796b7fc69ae5b75cfe7459a0`; all 20 workflow steps passed, including gofmt, full tests, Lexer/Parser 100% statement coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
+- Marked Increment 1480 complete.
+- Reviewed existing Parser exponent coverage: representative ParseSource cases exist, but the full Lexer cross-product was not carried end-to-end through a single public ParseSource composite.
+- Archived Increment 1481 to add a 216-valid / 22-malformed exponent integration matrix in parser/parser_test.go.
