@@ -1458,3 +1458,15 @@
 - [x] Verified All() returns nil partial tokens, exact *LexError origin/message, Next() prefix-token parity, and identical cursor position.
 - [x] No production changes and no new test files.
 - [ ] Full hosted CI validation pending.
+
+
+## Increment 1483 — COMPLETED
+- [x] CI #3723 gofmt 异常已定位并通过 commit `a3d5bdda1140ab4c618b55fb7ce81f4fb456f8f0` 修复。
+- [x] CI #3724（run `50657798916`）完整通过：gofmt、测试、Lexer/Parser 100% 覆盖率、Race、三个 Fuzz、Vet、诊断产物上传和清理。
+- [x] Lexer 测试仍集中于 lexer/lexer_test.go，无生产代码修改、无新增测试文件。
+
+## Increment 1484 — PLANNED
+- [x] 详细开发计划已归档：`docs/plans/2026-12-21-postscript-lexer-all-exponent-overflow-suffix-recovery-increment-1484.md`。
+- [ ] 补充溢出 token 后存在有效后缀时的 All()/Next() 恢复测试。
+- [ ] 验证错误位置、游标边界、后缀 token 和源位置。
+- [ ] 完整 hosted CI 验证。
