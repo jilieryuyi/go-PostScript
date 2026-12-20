@@ -1261,3 +1261,11 @@
 
 ### Increment 1474 CI validation
 - [x] CI #3708 passed gofmt, `go test ./...`, Lexer/Parser 100.0% coverage gates, Race Detector, all three Fuzz targets, `go vet ./...`, artifact upload, and cleanup.
+
+
+## Increment 1475 — Exhaustive high-bit names in nested ParseSource composites
+- [x] Detailed plan archived before implementation: docs/plans/2026-12-21-postscript-exhaustive-high-bit-names-nested-composites-increment-1475.md.
+- [x] Added exhaustive 0xA0–0xFF coverage for executable/literal/immediately-evaluated names inside procedures and literal-key/executable-value dictionary positions.
+- [x] Asserted nested AST structure, exact raw bytes, name classification, execution attributes, and byte-oriented source spans.
+- [x] Tests consolidated in parser/parser_test.go; no new test file or production changes.
+- [ ] Validate formatting, full tests, 100.0% coverage gates, Race, all Fuzz targets, Vet, and hosted CI before completion.
