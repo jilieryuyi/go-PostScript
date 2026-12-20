@@ -1019,3 +1019,10 @@
 - [x] Final tested source SHA: `9b2d47be70aa769abe858eab0709f6b0ebffd245`.
 - [x] CI #3673 (`50645356296`) passed formatting, full tests, Lexer/Parser 100.0% statement coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
 - [x] Detailed plan marked COMPLETE: `docs/plans/2026-12-20-octal-literal-string-escape-public-source-integration-increment-1462.md`.
+
+ 
+### Increment 1463 implementation update
+- [x] Added public ParseSource tests for truncated octal escapes with 1/2/3 digits at EOF.
+- [x] Added CRLF-prefix position coverage; asserted nil Program, lexer error type/message, and exact opening-delimiter position.
+- [x] Added truncated octal inputs to existing Parser Fuzz corpus; no production changes or new test files.
+- [ ] Hosted CI validation pending for source commit `45ef4e2176f49e35b2c953f5a7af21a8ff6f8d83`.
