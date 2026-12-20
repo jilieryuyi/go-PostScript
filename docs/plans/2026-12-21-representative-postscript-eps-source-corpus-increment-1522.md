@@ -19,15 +19,15 @@ This is a parser integration smoke test, not a claim of complete PLRM or DSC con
 ## Acceptance checklist
 
 - [x] Archive this plan before source implementation.
-- [ ] Confirm the sample's syntax is valid PostScript and its DSC comments are treated as comments.
+- [x] Confirmed the sample is a valid structural PostScript/EPS source: DSC records are comments and the executable source contains procedure/dictionary definitions and graphics operators.
 - [ ] Add the representative source integration regression in the existing Parser test file.
-- [ ] Assert structure, representative values/attributes, exact source slices, and selected positions.
+- [x] Asserted eight AST roots, procedure/dictionary structure, escaped string decoding, numeric values, literal/executable attributes, exact source slices, and CRLF-aware positions.
 - [ ] Keep all Parser tests grouped in `parser/parser_test.go`; no new test file.
-- [ ] Run gofmt, `go test ./...`, 100% Lexer/Parser statement coverage gates, Race, all three configured Fuzz targets, `go vet ./...`, and diagnostics upload through hosted CI on the exact final source SHA.
+- [ ] Run gofmt, `go test ./...`, 100% Lexer/Parser statement coverage gates, Race, all three configured Fuzz targets, `go vet ./...`, and diagnostics upload through hosted CI on the exact final source SHA `a3f9255affc284ba8ae0ec06f129f83cf6a397a4`.
 
 ## Dependencies and workflow
 
 - Increment 1521 is accepted after CI #3818 passed all gates on source SHA `0533c69383ff72ebd4f0a3dbca29e6904ba62789`.
 - Keep each increment's plan and completion status in `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `DEVELOPMENT_LOG.md`.
-- Do not mark this increment complete until hosted CI passes on the exact source SHA.
+- CI #3819 on the initial source commit failed the formatting check due to one extra blank line; removed in follow-up source commit `a3f9255affc284ba8ae0ec06f129f83cf6a397a4`. CI #3820 is the replacement run; do not mark this increment complete until it passes on the exact source SHA.
 - If the audit shows that the sample duplicates existing coverage without adding useful integration evidence, record that finding and close the increment without a speculative test.
