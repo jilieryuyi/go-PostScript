@@ -24712,3 +24712,58 @@ func TestExecuteRestoresReplacedContextStackIdentities(t *testing.T) {
 		})
 	}
 }
+
+
+func TestExecuteRejectsContextExecutionGuardReplacementBeforeDispatch(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry := NewOperatorRegistry()
+	calls := 0
+	if err := registry.Register("increment-1249-guard-ownership", func(active *ExecutionContext) error {
+		calls++
+		return active.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1249)})
+	}); err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	originalGuard := context.executionGuard
+	replacementGuard := &executionGuard{}
+	context.executionGuard = replacementGuard
+
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "increment-1249-guard-ownership"},
+	}}
+	err = interpreter.Execute(program)
+	if err == nil || err.Error() != "vm: interpreter execution context guard mismatch" {
+		t.Fatalf("Execute error = %v, want execution-context guard mismatch", err)
+	}
+	if calls != 0 {
+		t.Fatalf("operator calls after guard mismatch = %d, want 0", calls)
+	}
+	if context.OperandStack.Len() != 0 {
+		t.Fatalf("operand stack depth after guard mismatch = %d, want 0", context.OperandStack.Len())
+	}
+	if originalGuard.isActive() {
+		t.Fatal("interpreter's captured guard remained active after rejection")
+	}
+	if replacementGuard.isActive() {
+		t.Fatal("replacement context guard was unexpectedly acquired")
+	}
+
+	context.executionGuard = originalGuard
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("Execute after restoring original guard: %v", err)
+	}
+	if calls != 1 {
+		t.Fatalf("operator calls after valid reuse = %d, want 1", calls)
+	}
+	got, err := context.OperandStack.Pop()
+	if err != nil || got.Kind != object.IntegerKind || got.Value != int64(1249) {
+		t.Fatalf("operand after valid reuse = %#v, %v; want integer 1249", got, err)
+	}
+}
