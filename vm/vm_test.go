@@ -25468,7 +25468,7 @@ func TestInterpreterPreservesBOSRecursiveAndSharedArrayMutation(t *testing.T) {
 			byte(value >> 24), byte(value >> 16), byte(value >> 8), byte(value),
 		}
 	}
-	makeProgram := func(source []byte) *object.Program {
+	makeProgram := func(t *testing.T, source []byte) *object.Program {
 		t.Helper()
 		parsed, err := parser.ParseSource(source)
 		if err != nil {
@@ -25480,7 +25480,7 @@ func TestInterpreterPreservesBOSRecursiveAndSharedArrayMutation(t *testing.T) {
 		}
 		return program
 	}
-	execute := func(source []byte) object.Object {
+	execute := func(t *testing.T, source []byte) object.Object {
 		t.Helper()
 		context, err := NewExecutionContext(12, 4, 100)
 		if err != nil {
@@ -25490,7 +25490,7 @@ func TestInterpreterPreservesBOSRecursiveAndSharedArrayMutation(t *testing.T) {
 		if err != nil {
 			t.Fatalf("NewInterpreter() error = %v", err)
 		}
-		if err := interpreter.Execute(makeProgram(source)); err != nil {
+		if err := interpreter.Execute(makeProgram(t, source)); err != nil {
 			t.Fatalf("Execute() error = %v", err)
 		}
 		if context.OperandStack.Len() != 1 {
@@ -25508,7 +25508,7 @@ func TestInterpreterPreservesBOSRecursiveAndSharedArrayMutation(t *testing.T) {
 		source := []byte{128, 1, 0, 12}
 		source = append(source, makeRecord(9, 1, 0)...)
 		source = append(source, []byte(" dup 0 get eq")...)
-		got := execute(source)
+		got := execute(t, source)
 		if got.Kind != object.BooleanKind || got.Value != true {
 			t.Fatalf("self-reference eq result = %#v, want true", got)
 		}
@@ -25540,7 +25540,7 @@ func TestInterpreterPreservesBOSRecursiveAndSharedArrayMutation(t *testing.T) {
 			{name: "distinct targets", shared: false, want: 42},
 		} {
 			t.Run(test.name, func(t *testing.T) {
-				got := execute(makeSource(test.shared))
+				got := execute(t, makeSource(test.shared))
 				if got.Kind != object.IntegerKind || got.Value != test.want {
 					t.Fatalf("value read through second array = %#v, want integer %d", got, test.want)
 				}
