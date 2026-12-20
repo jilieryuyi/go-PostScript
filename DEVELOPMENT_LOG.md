@@ -1921,3 +1921,11 @@
 - 审计发现 Lexer 和 Parser 直接 Token 测试已覆盖 HomogeneousNumberArray 表示类型、端序、定点/浮点值、截断和 AST 构造；Fuzz 种子也包含一个 type 149 样例。
 - 但缺少专门的 ParseSource 预期值/节点类型/源码跨度矩阵。Increment 1516 将补充代表性表示、四种嵌套上下文、空数组和错误原子性测试。
 - 计划已归档：docs/plans/2026-12-21-postscript-homogeneous-number-array-parsesource-increment-1516.md。测试仍放在 parser/parser_test.go。
+
+
+## 2026-12-21 — Increment 1516 实施，等待 CI
+- 新增 type 149 HomogeneousNumberArray 的 ParseSource 集成矩阵：12 种代表性表示，覆盖大端/小端/Native float32、signed int32/int16、fixed-point、float32。
+- 覆盖顶层、数组、过程、字典值上下文；验证 ArrayNode、元素 AtomNode 类型和值、原始二进制 token 文本和源码 span。
+- 增加零元素数组成功、非法表示、截断 payload、非有限 float 拒绝和无部分 Program 断言。
+- 变更仅在 parser/parser_test.go，无新测试文件、无生产代码改动。源码 SHA：a1b3be020fb69d84503526c3f50900fa623bf1ba。
+- CI #3805 / run 50676888838 已启动，等待完整验收。
