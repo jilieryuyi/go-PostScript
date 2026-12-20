@@ -1119,3 +1119,10 @@
 - [x] All tests remain consolidated in parser/parser_test.go; no new test file and no production code changes.
 - [x] CI #3691 (`50648393568`) passed every step, including gofmt, full tests, Lexer/Parser 100.0% coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
 - Tested source commit: `879ab6d5f5fa955d7a2f1e5d77f1bc0208191d4f`.
+
+
+## Increment 1468 — IN PROGRESS
+- [x] Audited Lexer IEEE-754 boundary coverage and Parser public API gap (existing Parser boundary test uses prebuilt tokens, not decimal source text).
+- [x] Detailed plan archived before implementation.
+- [ ] Add ParseSource IEEE-754 bit-exact source integration tests.
+- [ ] Full tests and hosted CI validation pending.
