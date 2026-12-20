@@ -28,3 +28,9 @@ Extend public `ParseSource` integration coverage for BOS operands embedded acros
 - BOS decoded value and exact byte span are verified.
 - ASCII dictionary entries surrounding the BOS payload are present with expected values.
 - All hosted CI gates pass on the final source commit.
+
+
+- [x] Added `TestParseSourceBOSAcrossNestedASCIIDictionariesPreservesPairOrder` to `parser/parser_test.go`.
+- [x] Covered an outer ASCII dictionary/array, an inner dictionary with a BOS real-array value, and a nested ASCII dictionary following the payload.
+- [x] Asserted dictionary key/value pairing, exact BOS wrapper offsets, decoded 2.5 value, and ASCII entries before and after the binary payload at nested levels.
+- Source test commit: `327d4c479546b2e3a3d30a4d46b744dc195e8e85`; hosted CI validation pending.
