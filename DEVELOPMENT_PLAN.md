@@ -888,3 +888,8 @@
 ## Increment 1454 validation closure
 - [x] CI #3654 (`50639957108`) passed on source SHA `88af509f516e72078bfd30b93ff9e6e1c3f39322`: gofmt, full tests, Lexer/Parser 100.0% statement coverage and gates, Race, all three Fuzz targets, Vet, diagnostics upload, and job completion.
 - [x] Closed Increment 1454; detailed plan: `docs/plans/2026-12-20-ascii85-nested-public-source-integration-increment-1454.md`.
+
+### Increment 1455 CI formatting correction
+- [x] CI #3655 found a gofmt formatting issue in the new mixed-string integration test; test execution was skipped.
+- [x] Corrected anonymous struct spacing in source commit `010c1969ba0294bdfc90611eef43a9a6e868b5e3`.
+- [ ] Replacement hosted CI validation pending.
