@@ -2162,3 +2162,6 @@
 
 - CI #3820 已确认 gofmt 通过，但普通测试和 Race 均因最后一个 `DrawBox` token 的 exclusive end column 误写为 7（实际为 8）失败；无数据竞争警告。#3820 因后续源码提交被取消，不作为验收。
 - 已在 `7a0ab559d86a38fbd8cdfe2a41c2bbc27133611d` 修正列号。CI #3821 已通过 gofmt，完整测试正在执行。
+
+
+- CI #3821 已通过 gofmt、完整 `go test ./...`，EPS smoke test 通过；Lexer/Parser 各 100.0% 语句覆盖率门禁通过，覆盖率报告已上传。Race、Fuzz、Vet 和诊断产物继续执行。
