@@ -430,12 +430,35 @@ func (l *Lexer) decodeASCII85Token(start Position, src []byte) (Token, error) {
 	// ordinary five-character/four-byte ASCII85 tuple. Reserve that additional
 	// capacity so long runs of "z" cannot exhaust the destination buffer.
 	zeroTuples := bytes.Count(src, []byte{'z'})
-	decoded := make([]byte, len(src)*4/5+zeroTuples*4+8)
+	capacity, ok := ascii85DecodedCapacity(len(src), zeroTuples)
+	if !ok {
+		return Token{}, &LexError{Position: start, Message: "invalid ASCII85 string: decoded payload exceeds implementation capacity"}
+	}
+	decoded := make([]byte, capacity)
 	n, _, err := ascii85.Decode(decoded, src, true)
 	if err != nil {
 		return Token{}, &LexError{Position: start, Message: "invalid ASCII85 string: " + err.Error()}
 	}
 	return l.token(String, start, string(decoded[:n])), nil
+}
+
+// ascii85DecodedCapacity computes a conservative destination capacity without
+// overflowing int on 32-bit or 64-bit architectures.
+func ascii85DecodedCapacity(encodedLen, zeroTuples int) (int, bool) {
+	if encodedLen < 0 || zeroTuples < 0 || zeroTuples > encodedLen {
+		return 0, false
+	}
+	maxInt := int(^uint(0) >> 1)
+	// Divide before multiplying so the ordinary 4/5 expansion cannot overflow.
+	ordinary := encodedLen/5*4 + encodedLen%5*4/5
+	if ordinary > maxInt-8 {
+		return 0, false
+	}
+	remaining := maxInt - ordinary - 8
+	if zeroTuples > remaining/4 {
+		return 0, false
+	}
+	return ordinary + zeroTuples*4 + 8, true
 }
 
 // validateASCII85 enforces PostScript ASCII85 alphabet, tuple placement,
