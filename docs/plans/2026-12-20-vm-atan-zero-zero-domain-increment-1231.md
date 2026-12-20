@@ -22,4 +22,4 @@ Make `atan` reject the undefined input pair `0 0`, matching Adobe PostScript Lan
 CI #3335 was superseded by subsequent commits before execution. Latest run is being reconciled against the current main source SHA; no runtime validation is inferred.
 
 ## Status
-Implementation and grouped regression tests are committed. CI #3338 is queued for current source; no test-pass claim is made.
+Implementation and grouped regression tests are committed. CI #3341 is queued for current source; no test-pass claim is made.
