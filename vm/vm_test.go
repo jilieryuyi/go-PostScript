@@ -24616,3 +24616,99 @@ func TestInterpreterExecuteAtUint64BudgetBoundary(t *testing.T) {
 		t.Fatalf("execution state after rejected Execute: pending=%d contextStack=%p; want empty/nil", interpreter.ExecutionStack.Len(), context.ExecutionStack)
 	}
 }
+
+
+func TestExecuteRestoresReplacedContextStackIdentities(t *testing.T) {
+	tests := []struct {
+		name    string
+		replace func(*ExecutionContext) error
+	}{
+		{
+			name: "operand stack",
+			replace: func(context *ExecutionContext) error {
+				replacement, err := NewOperandStack(8)
+				if err != nil {
+					return err
+				}
+				context.OperandStack = replacement
+				return nil
+			},
+		},
+		{
+			name: "dictionary stack",
+			replace: func(context *ExecutionContext) error {
+				replacement, err := NewDictionaryStack(8)
+				if err != nil {
+					return err
+				}
+				context.DictionaryStack = replacement
+				return nil
+			},
+		},
+		{
+			name: "execution stack",
+			replace: func(context *ExecutionContext) error {
+				replacement, err := NewExecutionStack(8)
+				if err != nil {
+					return err
+				}
+				context.ExecutionStack = replacement
+				return nil
+			},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			context, err := NewExecutionContext(8, 8, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			registry := NewOperatorRegistry()
+			interpreter, err := NewInterpreter(context, registry, 8)
+			if err != nil {
+				t.Fatal(err)
+			}
+			originalOperandStack := context.OperandStack
+			originalDictionaryStack := context.DictionaryStack
+			originalExecutionStack := context.ExecutionStack
+			if err := registry.Register("increment-1248-replace-context-stack", func(active *ExecutionContext) error {
+				return tt.replace(active)
+			}); err != nil {
+				t.Fatal(err)
+			}
+
+			err = interpreter.Execute(&object.Program{Objects: []object.Object{
+				{Kind: object.OperatorKind, Value: "increment-1248-replace-context-stack"},
+			}})
+			if err == nil || err.Error() != "vm: operator modified interpreter configuration" {
+				t.Fatalf("Execute error = %v, want interpreter-configuration integrity error", err)
+			}
+			if context.OperandStack != originalOperandStack {
+				t.Fatal("operand stack identity was not restored")
+			}
+			if context.DictionaryStack != originalDictionaryStack {
+				t.Fatal("dictionary stack identity was not restored")
+			}
+			if context.ExecutionStack != originalExecutionStack {
+				t.Fatal("execution stack identity was not restored")
+			}
+			if interpreter.ExecutionStack.Len() != 0 {
+				t.Fatalf("execution stack retained %d objects after rejection", interpreter.ExecutionStack.Len())
+			}
+			if context.executionGuard.isActive() {
+				t.Fatal("execution guard remained active after stack replacement")
+			}
+
+			if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+				{Kind: object.IntegerKind, Value: int64(1248)},
+			}}); err != nil {
+				t.Fatalf("interpreter reuse after stack restoration: %v", err)
+			}
+			got, err := context.OperandStack.Pop()
+			if err != nil || got.Kind != object.IntegerKind || got.Value != int64(1248) {
+				t.Fatalf("reused execution result = %#v, %v; want integer 1248", got, err)
+			}
+		})
+	}
+}
