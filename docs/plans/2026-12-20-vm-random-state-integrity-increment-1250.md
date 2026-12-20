@@ -11,13 +11,16 @@ Branch: `main`
 
 ## Tasks
 - [x] Archive the plan before source/test changes.
-- [ ] Snapshot the PRNG state at Execute entry.
-- [ ] Detect and reject callback mutation of PRNG state, restoring the entry state.
-- [ ] Restore the entry PRNG state when Execute fails or panics; preserve it on successful Execute.
-- [ ] Add grouped regressions in existing `vm/vm_test.go` for callback tampering, failed-execution rollback after rand, and successful rand persistence.
+- [x] Snapshot the PRNG state at Execute entry.
+- [x] Detect and reject callback mutation of PRNG state, restoring the pre-callback and entry state on failure.
+- [x] Restore the entry PRNG state when Execute fails or panics; preserve it on successful Execute.
+- [x] Add grouped regressions in existing `vm/vm_test.go` for callback tampering, failed-execution rollback after rand, and successful rand persistence.
 - [ ] Run gofmt, focused VM tests, full tests, race, and vet where execution is available.
-- [ ] Inspect Actions and commit status; distinguish no-run/cancelled from executed tests.
-- [ ] Incrementally update development plan, status, and this archive.
+- [x] Inspect Actions and commit status: no workflow run and no combined status checks are visible for test commit `3a306af91c5195cca84ee2aed0e96ddb450e9c6a`.
+- [x] Incrementally update development plan, status, and this archive.
 
 ## Validation
-- No local test execution result is assumed at planning time.
+- Source commit: `54177dcf4b819d69465166b5c78bbe7f54f82a10` (`fix(vm): protect random state across failed execution`).
+- Regression test commit: `3a306af91c5195cca84ee2aed0e96ddb450e9c6a` (`test(vm): cover random state rollback and integrity`).
+- No workflow run or combined status checks are visible for the final test commit.
+- Local gofmt, focused VM tests, full tests, race, fuzz, and vet remain unverified; no pass is claimed.
