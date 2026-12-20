@@ -1,0 +1,25 @@
+# Increment 1505 — BOS IEEE-754 real ParseSource composite-context matrix
+
+## Goal
+Complete the public `ParseSource` integration coverage for BOS Type 2 real objects whose scale field is zero. Verify the IEEE-754 binary32 decoding path independently from the already-covered nonzero fixed-point scales, including sequence-endian and native-real token variants.
+
+## Planned work
+- [ ] Inspect existing scale-zero Lexer and Parser tests and preserve their established binary32-to-float64 conversion semantics.
+- [ ] Add a consolidated table-driven ParseSource test to `parser/parser_test.go` for representative IEEE-754 binary32 bit patterns: positive/negative zero, positive/negative finite values, subnormal values, largest finite values, and positive/negative infinity; include NaN classification without assuming payload preservation beyond the documented conversion.
+- [ ] Cover BOS token types 128–131 and top-level, array, procedure, and dictionary-value contexts.
+- [ ] Encode payload bytes using sequence byte order for token types 128/129 and native byte order for native-real token types 130/131; keep BOS header and record fields correctly encoded.
+- [ ] Assert Real atom kind, literal/executable metadata, exact decoded float64 bits where conversion is deterministic (including signed zero), NaN classification, child ordering, and BOS source spans.
+- [ ] Keep all tests grouped in existing `parser/parser_test.go`; no new test file and no production change unless a reproducible defect is found.
+- [ ] Run focused tests and full hosted CI: gofmt, `go test ./...`, Lexer/Parser 100% coverage gates, Race, all three Fuzz targets, and Vet.
+
+## Acceptance criteria
+All representative scale-zero IEEE-754 values decode consistently through `ParseSource` for all four BOS token variants and contexts. Existing fixed-point and IEEE-754 semantics remain unchanged. Full hosted CI passes on the final source SHA.
+
+## Constraints
+- Branch: `main` only.
+- Tests consolidated in `parser/parser_test.go`; avoid test-file proliferation.
+- Do not claim full IEEE-754 payload preservation if Go's float32-to-float64 NaN conversion does not guarantee it.
+
+## Baseline
+- Increment 1504 source SHA: `fa0b91b099fa5d38d0f01a3e14bbd0950b37739b`.
+- CI #3772 (run `50669689907`) passed all workflow steps on that exact SHA.
