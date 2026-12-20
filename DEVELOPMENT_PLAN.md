@@ -7122,3 +7122,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Confirmed VM tests remain consolidated in vm/vm_test.go.
 - [ ] Obtain current-source CI logs and complete full validation.
 - Plan archive: docs/plans/2026-12-20-vm-execution-stack-audit-increment-1352.md
+
+
+## Increment 1353 — Correct OperandStack Peek test coverage
+- [x] Found the “Peek top” assertion bypassed the public Peek API and reported an unrelated stale error variable.
+- [x] Replaced it with an actual `stack.Peek(0)` call and checked both returned value and error (source commit e095a4846faa18d2265f2965dac846d322b87d4a).
+- [x] Kept VM tests consolidated in vm/vm_test.go.
+- [ ] Validate the new source revision through GitHub Actions; full tests, 100% Lexer/Parser coverage, race, fuzz and vet remain pending.
+- Plan: docs/plans/2026-12-20-operand-peek-test-fix-increment-1353.md
