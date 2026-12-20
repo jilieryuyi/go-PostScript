@@ -6683,3 +6683,8 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Runtime change: protect systemdict only; allow `end` to remove userdict.
 - [x] Regression coverage added to existing `vm/vm_test.go` for userdict reintroduction and systemdict protection.
 - [ ] CI validation pending for source commits `37d7437` and `52cc3d3`.
+
+
+## Increment 1277 — nested stopped result ordering
+- [x] Correct the existing VM test's bottom-to-top result order to `true, 8, false, 42`; no runtime logic changed.
+- [ ] CI validation pending for test commit `bd11d84`.
