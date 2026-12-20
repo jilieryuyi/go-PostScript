@@ -6749,3 +6749,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Test commit: ed51f9b9551768838b0d43dedd83c60c624f23fc.
 - CI: Go CI #3477 (50580435974) cancelled; no run is associated with this increment's test commit at archive time.
 - Plan archive: docs/plans/2026-12-20-truncated-binary-integer-source-api-increment-1318.md.
+
+- CI follow-up: Go CI #3478 (run 50580556731) was subsequently created for test commit ed51f9b9551768838b0d43dedd83c60c624f23fc; test job is queued.
