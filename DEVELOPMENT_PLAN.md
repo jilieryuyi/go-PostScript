@@ -2157,3 +2157,12 @@
 - [x] Verified all referenced test names in parser/parser_test.go; no missing structural case and no code/test change required.
 - [x] CI #3823 / run 50681466241 passed all 17 gates on Parser implementation SHA fb0a2abab9668e582a837afb1d67ada60374aed1.
 - Plan: docs/plans/2026-12-21-plrm-3-2-2-parser-structure-semantic-boundary-audit-increment-1526.md.
+
+
+## Increment 1527 — Public-domain PostScript corpus integration — IMPLEMENTED, CI PENDING
+- [x] Added `testdata/postscript/doretree.ps` (137,290 bytes, 2,486 lines), with the original public-domain dedication preserved.
+- [x] Added adjacent provenance/rights documentation in `testdata/postscript/README.md`.
+- [x] Added `TestParseSourcePublicDomainDoreTreeCorpus` to parser/parser_test.go; no new test file.
+- [x] Test asserts public ParseSource success, AST size, initial literal/executable attributes, procedure structure, final `restore` name, and source-slice fidelity.
+- [ ] CI #3825 must pass every gate on final source SHA ad214dc1380677ecbf1715a0ae7b178eadab6ad0. CI #3824 is the preceding SHA and failed gofmt due to a whitespace-only blank line; corrected in the final source commit.
+- Plan: docs/plans/2026-12-21-public-domain-postscript-corpus-integration-increment-1527.md.
