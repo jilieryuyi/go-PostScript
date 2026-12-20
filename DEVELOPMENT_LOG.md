@@ -2294,3 +2294,8 @@
 - Updated repeated begin/end and mixed-scope tests for systemdict-only protection; corrected alias lookup stack indices and unknown encoded system-name behavior.
 - Corrected nested dictionary copy's retained destination result expectation and noaccess-array error preservation; cleared preserved operands between independent test scenarios.
 - Changes committed as `f21c375d55b8cfd362b845d85e93844c5b9fd5f1`. Current CI #3493 is queued; validation remains pending.
+
+
+## 2026-12-20 — Increment 1331 composite fixture capacity
+- Increased the operand-stack capacity in the nested-composite access test to 16 because the test deliberately retains failed-operation operands and is not intended to test stack overflow.
+- Current-source CI #3494 / 50584118822 is queued; #3493 was cancelled by this update.
