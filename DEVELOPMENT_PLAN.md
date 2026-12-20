@@ -466,4 +466,4 @@
 ## CI follow-up
 - CI #3607 (run `50611246522`, source SHA `59df1a4c1e205676bd8e72627244cb5d572a1731`) reports gofmt failure; baseline tests skipped. Lexer/Parser coverage gates passed; Race was still running and Fuzz/Vet had not completed at last inspection.
 - The exact gofmt diff is not yet available from the workflow job-log endpoint. Local clone/format validation could not run because this environment could not resolve github.com.
-- CI #3608 (run `50611468680`, source SHA `65203bdcc17e68ed0a153b6afc23543b5a67859e`) is pending; do not mark parser integration validated until it completes green.
+- CI #3608/#3609 were superseded/cancelled during repeated gofmt remediation. CI #3610 (run `50611725639`, source SHA `97b981bdcaf4c7cb32c8ce012b43288870ba9645`) is pending; do not mark parser integration validated until it completes green.
