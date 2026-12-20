@@ -8233,3 +8233,9 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Increment 1260 source commit: `c62bf007643e770ea5a3fb82d272f1174f69c538`. The new push supersedes the prior same-ref run under the workflow's cancel-in-progress concurrency policy.
 - The new run must complete before any test/coverage/race/fuzz/vet success is claimed.
 
+## CI checkpoint — 2026-12-20 (increment 1260)
+- New Go CI run #3392 (ID `50564166129`) targets source commit `c62bf007643e770ea5a3fb82d272f1174f69c538`.
+- Workflow state: `pending`; sole `test` job (ID `156021266706`) is `queued`, with no steps or logs yet.
+- Prior run #3391 was cancelled when the increment 1260 source commit was pushed; it had not started executing. This is not a code test failure and not a pass.
+- Do not claim gofmt, tests, 100% coverage, race, fuzz, or vet passed until #3392 completes.
+
