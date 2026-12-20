@@ -4960,15 +4960,22 @@ func TestLexBinaryObjectSequenceFixedPointSignedBoundaries(t *testing.T) {
 
 func TestLexDecimalRealIEEE754Boundaries(t *testing.T) {
 	tests := []struct {
-		name   string
-		source string
-		want   float64
+		name     string
+		source   string
+		want     float64
+		wantBits uint64
 	}{
-		{name: "largest-finite", source: "1.7976931348623157e308", want: math.MaxFloat64},
-		{name: "smallest-normal", source: "2.2250738585072014e-308", want: math.SmallestNonzeroFloat64 * math.Exp2(52)},
-		{name: "smallest-subnormal", source: "4.9406564584124654e-324", want: math.SmallestNonzeroFloat64},
-		{name: "negative-smallest-subnormal", source: "-4.9406564584124654e-324", want: -math.SmallestNonzeroFloat64},
-		{name: "underflow-to-zero-boundary", source: "1e-324", want: 0},
+		{name: "largest-finite", source: "1.7976931348623157e308", want: math.MaxFloat64, wantBits: 0x7fefffffffffffff},
+		{name: "smallest-normal", source: "2.2250738585072014e-308", want: math.SmallestNonzeroFloat64 * math.Exp2(52), wantBits: 0x0010000000000000},
+		{name: "smallest-subnormal", source: "4.9406564584124654e-324", want: math.SmallestNonzeroFloat64, wantBits: 0x0000000000000001},
+		{name: "negative-smallest-subnormal", source: "-4.9406564584124654e-324", want: -math.SmallestNonzeroFloat64, wantBits: 0x8000000000000001},
+		{name: "underflow-to-positive-zero", source: "1e-324", want: 0, wantBits: 0x0000000000000000},
+		{name: "underflow-to-negative-zero", source: "-1e-324", want: 0, wantBits: 0x8000000000000000},
+		{name: "below-half-minimum-subnormal", source: "2.4703282292062327208828439643411068e-324", want: 0, wantBits: 0x0000000000000000},
+		{name: "exact-half-minimum-subnormal", source: "2.4703282292062327208828439643411068618252990130716238221279284125033775363510437593264991818081799618989828234772285886546332835517796989819938739800539093906315035659515570226392290858392449105184435931802849936536152500319370457678249219365623669863658480757001585769269903706311928279558551332927834338409351978015531246597263579574622766465272827220056374006485499977096599470454020828166226237857393450736339007967761930577506740176324673600968951340535537458516661134223766678604162159680461914e-324", want: 0, wantBits: 0x0000000000000000},
+		{name: "above-half-minimum-subnormal", source: "2.4703282292062327208828439643411069e-324", want: math.SmallestNonzeroFloat64, wantBits: 0x0000000000000001},
+		{name: "negative-exact-half-minimum-subnormal", source: "-2.4703282292062327208828439643411068618252990130716238221279284125033775363510437593264991818081799618989828234772285886546332835517796989819938739800539093906315035659515570226392290858392449105184435931802849936536152500319370457678249219365623669863658480757001585769269903706311928279558551332927834338409351978015531246597263579574622766465272827220056374006485499977096599470454020828166226237857393450736339007967761930577506740176324673600968951340535537458516661134223766678604162159680461914e-324", want: 0, wantBits: 0x8000000000000000},
+		{name: "negative-above-half-minimum-subnormal", source: "-2.4703282292062327208828439643411069e-324", want: -math.SmallestNonzeroFloat64, wantBits: 0x8000000000000001},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -4982,6 +4989,9 @@ func TestLexDecimalRealIEEE754Boundaries(t *testing.T) {
 			got, ok := tokens[0].Value.(float64)
 			if !ok || got != tt.want {
 				t.Fatalf("real value = %#v (%T), want %.17g", tokens[0].Value, tokens[0].Value, tt.want)
+			}
+			if gotBits := math.Float64bits(got); gotBits != tt.wantBits {
+				t.Fatalf("real bits = 0x%016x, want 0x%016x", gotBits, tt.wantBits)
 			}
 		})
 	}
