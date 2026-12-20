@@ -5828,7 +5828,9 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 ### 2026-12-20 — Increment 1235: invalid radix name fallback
 - [x] Archive `docs/plans/2026-12-20-lexer-invalid-radix-name-fallback-increment-1235.md` before source modification.
-- [ ] Decode valid `#xx` name escapes when an invalid radix candidate falls back to Name.
-- [ ] Preserve raw fallback for malformed name escapes; retain source spelling.
-- [ ] Verify Lexer and full CI quality gates.
-- Status: plan archived; implementation pending.
+- [x] Decode valid `#xx` escapes on invalid radix Name fallback (`bd7d7de1af956496bdb8e516b55a7d467ae24a82`).
+- [x] Preserve raw fallback for malformed escapes and keep token.Text as original source spelling.
+- [x] Existing `TestLexEveryRadixDigitBoundary` covers all bases and malformed-prefix compatibility; no new test file.
+- [ ] Verify Lexer 100.0% coverage, parser/full tests, race, fuzz, and vet.
+- Status: implementation committed; current-source CI pending.
+
