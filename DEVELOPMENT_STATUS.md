@@ -1507,3 +1507,11 @@
 - [x] Verified All()/Next() parity, cursor boundary, CRLF-aware error position, and suffix recovery.
 - [x] Tests consolidated in lexer/lexer_test.go; no new test file or production change.
 - [x] CI #3728 (run `50659032615`) passed all 20 workflow steps on source SHA `9b4696deaef956adae475a37867be273cc4139a3`.
+
+
+## Increment 1487 — PLANNED
+- [x] Detailed plan archived before implementation.
+- [ ] Add ParseSource decimal integer overflow cases in array, procedure, dictionary, and nested composite contexts.
+- [ ] Verify nil Program and exact CRLF-aware LexError parity with Lexer.All().
+- [ ] Keep tests consolidated in parser/parser_test.go; no new test file.
+- [ ] Full hosted CI validation pending.
