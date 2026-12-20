@@ -2408,3 +2408,17 @@
 - [x] gofmt, full tests, 100% Lexer/Parser statement coverage, Race, all three Fuzz targets, Vet, and diagnostics upload passed.
 - [x] No production code changes; tests remain in parser/parser_test.go.
 - Plan: docs/plans/2026-12-21-postscript-parsesource-standalone-binary-primitive-errors-increment-1521.md.
+
+
+
+## Increment 1521 — COMPLETED
+- [x] 84 malformed ParseSource combinations across 21 standalone binary primitive failures and four parser contexts.
+- [x] CI #3818 / run 50680204569 passed on corrected source SHA 0533c69383ff72ebd4f0a3dbca29e6904ba62789: gofmt, full tests, 100% Lexer/Parser coverage, Race, three Fuzz targets, Vet, and diagnostics upload.
+- [x] All Parser tests remain consolidated in parser/parser_test.go.
+- Plan: docs/plans/2026-12-21-postscript-parsesource-standalone-binary-primitive-errors-increment-1521.md.
+
+## Increment 1522 — PLANNED
+- [x] Archived the representative PostScript/EPS source corpus smoke-test plan.
+- [ ] Add and validate the original public ParseSource integration sample.
+- [ ] Run complete hosted CI on the exact source SHA.
+- Plan: docs/plans/2026-12-21-representative-postscript-eps-source-corpus-increment-1522.md.
