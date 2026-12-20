@@ -153,3 +153,11 @@
 - [x] Add a Parser end-to-end regression in `parser/parser_test.go` for an eight-byte extended header with one top-level integer record.
 - [ ] Validate source SHA `bfa92b15b7711e1c85301cca0d99fcb7e991a9b0`; CI #3555 run `50600160206` queued, no test steps have executed.
 - Plan archive: `docs/plans/2026-12-20-parser-bos-extended-header-integration-increment-1389.md`.
+
+
+## Increment 1390 — Preserve BOS header width metadata
+- [x] Add explicit `HeaderSize` metadata to decoded BOS sequences; retain actual 4/8-byte source header form.
+- [x] Validate explicit header width and use it for Parser envelope-size checks; reject 4-byte headers with counts above 255.
+- [x] Add grouped Lexer and Parser regression coverage in existing test files.
+- [ ] Validate final source SHA `047b7c98a2c7c34c0874964eb58976bacaeebfa4`; CI #3560 run `50600426410` pending.
+- Plan archive: `docs/plans/2026-12-20-parser-bos-header-width-metadata-increment-1390.md`.
