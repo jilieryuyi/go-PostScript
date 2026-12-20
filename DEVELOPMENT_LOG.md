@@ -1305,3 +1305,10 @@
 ## 2026-12-20 — Increment 1471 planned
 - Lexer already tests hash as ordinary name data, including invalid hex-looking suffixes and slash-prefixed forms. Audited Parser tests and identified a missing dedicated public ParseSource integration matrix for these names in nested composite structures.
 - Archived Increment 1471 before implementation. Tests remain grouped in parser/parser_test.go.
+
+
+## 2026-12-20 — Increment 1471 implementation
+- Added TestParseSourceNestedHashSuffixedNamesRemainOrdinaryNameData to parser/parser_test.go.
+- Covered bare hash, valid/invalid-looking hash suffixes, trailing hash, executable names, literal names, and dictionary key/value combinations inside arrays, procedures, and dictionaries.
+- Asserted exact token kind/value, executable flag, source spelling, and CRLF-aware byte/line/column spans.
+- Source commit: 7907d02c0adedd449a5bc562abc0603397d577d4. CI #3697 is pending.
