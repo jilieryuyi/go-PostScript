@@ -45864,7 +45864,6 @@ func TestParseSourceNestedHashSuffixedNamesRemainOrdinaryNameData(t *testing.T) 
 	assertName(dictionary, 3, lexer.Name, "#GG", "#GG", true)
 }
 
-
 func TestParseSourceNamesTerminateAtAdjacentStructuralDelimiters(t *testing.T) {
 	source := "[alpha[1]beta{2}gamma(hi)delta<4142>epsilon<< /k 3 >>zeta/eta% comment\r\nomega]"
 	program, err := ParseSource([]byte(source))
