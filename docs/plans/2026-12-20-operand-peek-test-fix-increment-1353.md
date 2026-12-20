@@ -11,8 +11,8 @@ A focused review of the consolidated VM test file found that the assertion label
 
 - [x] Confirm `OperandStack.Peek(depth)` exists and returns `(object.Object, error)` in `vm/vm.go`.
 - [x] Confirm the first stack boundary test currently bypasses Peek while claiming to test it.
-- [ ] Replace only that assertion with an actual `stack.Peek(0)` call and report its returned error.
-- [ ] Keep all VM tests consolidated in `vm/vm_test.go`; do not add a new test file.
+- [x] Replace only that assertion with an actual `stack.Peek(0)` call and report its returned error.
+- [x] Keep all VM tests consolidated in `vm/vm_test.go`; do not add a new test file.
 - [ ] Recheck the canonical CI run after the source commit.
 - [ ] If the runner starts, inspect logs and fix only failures reproduced on that revision; complete tests, coverage, race, fuzz and vet.
 
