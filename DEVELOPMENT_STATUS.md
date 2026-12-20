@@ -1329,3 +1329,15 @@
 - [x] Verified intended assertions are included: token identity, exact raw text, byte span, and binary error offset.
 - [x] Kept test in lexer/lexer_test.go; no production changes or new test files.
 - [ ] Full CI validation pending.
+
+
+## Increment 1477 — COMPLETED
+- [x] All 32 binary introducer bytes tested after each of the three ordinary name forms (96 cases).
+- [x] Exact name token metadata, source spans, and binary error offsets asserted.
+- [x] CI #3714 passed every workflow step on source SHA `6c268480a6314a8df00ac4da2ec834a75add982d`.
+
+## Increment 1478 — IN PROGRESS
+- [x] Detailed plan archived before implementation.
+- [ ] Exhaustive 0xA0–0xFF ordinary name byte × 0x80–0x9F reserved introducer matrix for all three name forms.
+- [ ] Keep regression in lexer/lexer_test.go; no new test file or production change.
+- [ ] Full hosted CI validation pending.

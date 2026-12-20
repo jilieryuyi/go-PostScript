@@ -1443,3 +1443,9 @@
 ### Increment 1477 CI correction
 - CI #3713 reported gofmt failure for lexer/lexer_test.go. Inspection showed one extra blank line before the new test comment.
 - Removed only that extra blank line in commit `6c268480a6314a8df00ac4da2ec834a75add982d`; no implementation/assertion changes. Awaiting full CI on corrected source.
+
+
+## 2026-12-21 — Increment 1477 completed; Increment 1478 planned
+- CI #3714 (run 50654890576) completed successfully on source SHA `6c268480a6314a8df00ac4da2ec834a75add982d`. Formatting, full tests, both 100.0% coverage gates, Race Detector, all three Fuzz targets, Vet, diagnostics upload, and cleanup all passed. Increment 1477 is complete.
+- Planned Increment 1478 to combine the exhaustive ordinary high-bit name range (0xA0–0xFF) with the complete reserved binary introducer range (0x80–0x9F), across executable, literal, and immediately-evaluated names. This closes the cross-product boundary not covered by the separate prior matrices.
+- Detailed plan archived at docs/plans/2026-12-21-postscript-high-bit-name-binary-introducer-adjacency-increment-1478.md before implementation. Tests remain consolidated in lexer/lexer_test.go.
