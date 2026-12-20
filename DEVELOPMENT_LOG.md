@@ -1796,3 +1796,11 @@
 - Increment 1510 将覆盖 0–6、9、10 九种定义类型，属性位开/关、四种 BOS 编码和四种源码上下文。
 - 测试继续集中在 `parser/parser_test.go`，除非证实缺陷否则不改生产代码。
 - 计划：`docs/plans/2026-12-21-postscript-bos-defined-type-executable-attribute-increment-1510.md`。
+
+ 
+## 2026-12-21 — Increment 1510 实施，等待 CI
+- 在 `parser/parser_test.go` 增加所有定义 BOS 对象类型的 executable 属性矩阵：0–6、9、10 共九类。
+- 覆盖属性位开/关、BOS 128–131 四种编码、顶层/数组/过程/字典值四种上下文。
+- 检查 AST/token 类型、值、有效 executable 状态，以及嵌套数组子对象。
+- 无新增测试文件、无生产代码改动。源码 SHA：`0dfecf4a6757df37a378213b164cb7de601bf27e`。
+- 等待该 SHA 完整 CI 结果后再标记完成。
