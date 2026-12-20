@@ -941,3 +941,8 @@
 - [x] CI #3663 exposed incorrect decoded-string and CRLF source-position expectations; corrected in `606c0fc1b758c82b858c3fcac7707cfb13450bdb` and `0cea002daf39e8f4f36fcf976b52a9b3df5805c3`.
 - [x] CI #3664 also exposed a pre-existing off-by-one expectation for the trailing integer after a Form Feed comment; corrected its expected start offset/column in `00c62278fd4096054a79b6933201ef647e73f07c`.
 - [ ] Validate the final source state with all hosted CI gates; repair any further failures and close only after success.
+
+## Increment 1458 validation closure
+- [x] Final source SHA: `00c62278fd4096054a79b6933201ef647e73f07c` on `main`.
+- [x] CI #3666 (`50642996625`) completed with conclusion `success`: gofmt, full tests, Lexer/Parser 100.0% statement coverage reports and gates, Race, all three Fuzz targets, Vet, diagnostics uploads, and job cleanup.
+- [x] Closed Increment 1458; detailed plan: `docs/plans/2026-12-20-literal-string-escape-public-source-integration-increment-1458.md`.
