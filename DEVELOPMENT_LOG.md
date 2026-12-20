@@ -2267,3 +2267,10 @@
 - CI #3825 / run 50681869574 passed all 17 steps on exact source SHA `ad214dc1380677ecbf1715a0ae7b178eadab6ad0`: gofmt, full tests, Lexer/Parser 100.0% statement coverage, Race, three Fuzz targets, Vet, coverage and diagnostics uploads.
 - CI #3824's gofmt-only failure on the preceding commit was fixed before the final accepted source commit.
 - Increment 1527 is formally COMPLETED. The fixture is ASCII-only; real-world mixed ASCII/binary source coverage remains open.
+
+
+## 2026-12-21 — Increment 1528 mixed-encoding test implemented
+- Added `TestParseSourcePublicDomainDoreTreeMixedBinaryTokens` to existing `parser/parser_test.go`.
+- The test reads the public-domain Dore Tree fixture and replaces two operands in the unique `0.2 20 20 592 592 BDR` source segment with equivalent type-136 binary signed 8-bit integer tokens (`0x88 0x14`). The two-byte replacement preserves total source length and every later offset.
+- Parses original and mixed sources through public `ParseSource`; recursively compares AST node/token kinds, decoded values, executable attributes, child order and source positions; checks exact raw two-byte spans for both binary integers.
+- No new test file and no production-code change. CI #3827 is pending on final source SHA `28adea6ad4e7bcd40d19deef042e2987d2318387`; #3826 covers the immediately preceding pre-gofmt commit.
