@@ -24,8 +24,8 @@ Scope: Ensure a late ASCII decimal integer lexical overflow prevents all earlier
 
 - [x] Add the source-level resolver/late-overflow regression to parser/parser_test.go near existing ParseSource resolver tests.
 - [x] Verify byte offset, CRLF-aware line/column, error type/message, nil Program, zero resolver side effects, and Lexer.All() diagnostic parity.
-- [ ] Complete hosted CI #3732 (run `50659925130`) including full tests, both 100% coverage gates, Race, all Fuzz targets, and Vet.
-- [ ] Record final CI run and source SHA in all development records.
+- [x] Complete hosted CI #3732 (run `50659925130`) including full tests, both 100% coverage gates, Race, all Fuzz targets, and Vet.
+- [x] Record final CI run and source SHA in all development records.
 
 ## Guardrails
 
@@ -49,3 +49,12 @@ Scope: Ensure a late ASCII decimal integer lexical overflow prevents all earlier
 - CI #3732 (run `50659925130`) passed gofmt but failed the full tests and Race on the same malformed fixture; the run is superseded by the corrected fixture commit.
 - Rebuilt the BOS prefix using the complete four-name valid fixture pattern from the existing passing `TestParseSourceWithSystemNameResolverHandlesBOSHitAndMiss` regression. Corrected source commit: `2a12f081fcbbdc15078080667a0af9484d692e77`.
 - CI #3733 (run `50660095862`) is the validation run for the corrected source; final result pending.
+
+
+## Completion
+- Added `TestParseSourceWithSystemNameResolverSkipsCallbacksOnLateDecimalIntegerOverflow` to `parser/parser_test.go`.
+- Constructed a valid BOS array with four name records, including resolver-addressable Type 3 names, followed by CRLF/comment trivia and a 401-digit decimal integer overflow.
+- Verified ParseSourceWithSystemNameResolver returns nil Program, exact positioned numeric-range `*lexer.LexError`, parity with Lexer.All(), and zero resolver callbacks.
+- CI #3731 identified formatting and an invalid initial BOS fixture; CI #3732 confirmed the malformed fixture failure. Both were diagnosed from hosted logs and corrected.
+- Final CI #3733 (run `50660095862`) passed all 20 workflow steps on exact source SHA `2a12f081fcbbdc15078080667a0af9484d692e77`: gofmt, full tests, Lexer/Parser 100% statement coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
+- No production code changes and no new test files.
