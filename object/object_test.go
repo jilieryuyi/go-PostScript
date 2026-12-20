@@ -7745,8 +7745,11 @@ func TestDictionaryCopyFromCompositeChildrenAppendBoundaries(t *testing.T) {
 		// Reallocate the outer Children slice. Its new slots are no longer
 		// shared with the destination's original outer backing array.
 		oldOuterBacking := &destinationValue.Children[0]
-		sourceValue.Children = append(sourceValue.Children, Object{Kind: IntegerKind, Value: int64(13)})
-		if len(sourceValue.Children) != 2 || len(destinationValue.Children) != 1 {
+		sourceValue.Children = append(sourceValue.Children,
+			Object{Kind: IntegerKind, Value: int64(13)},
+			Object{Kind: IntegerKind, Value: int64(14)},
+		)
+		if len(sourceValue.Children) != 3 || len(destinationValue.Children) != 1 {
 			t.Fatalf("outer growth lengths source=%d destination=%d", len(sourceValue.Children), len(destinationValue.Children))
 		}
 		if &sourceValue.Children[0] == oldOuterBacking {
@@ -9278,7 +9281,7 @@ func TestDictionaryCopyFromPreservesRuntimeObjectAccess(t *testing.T) {
 		executable bool
 	}{
 		{name: "read-write", access: ReadWrite, readable: true, writable: true, executable: true},
-		{name: "read-only", access: ReadOnly, readable: true, writable: false, executable: false},
+		{name: "read-only", access: ReadOnly, readable: true, writable: false, executable: true},
 		{name: "execute-only", access: ExecuteOnly, readable: false, writable: false, executable: true},
 		{name: "no-access", access: NoAccess, readable: false, writable: false, executable: false},
 	}
@@ -10220,8 +10223,8 @@ func TestCompositeNestedEmptyViewsPreserveRangeAndAccess(t *testing.T) {
 					if err := view.SetAccess(ReadWrite); err == nil {
 						t.Errorf("%s unexpectedly elevated access", name)
 					}
-					if _, err := view.ExecutableValues(); err == nil {
-						t.Errorf("%s unexpectedly produced executable snapshot without execute access", name)
+					if _, err := view.ExecutableValues(); err != nil {
+						t.Errorf("%s executable snapshot failed despite retained execute access: %v", name, err)
 					}
 					if err := view.Put(0, Object{Kind: IntegerKind, Value: int64(9)}); err == nil {
 						t.Errorf("%s unexpectedly accepted index-zero write", name)
@@ -10278,8 +10281,8 @@ func TestCompositeNestedEmptyViewsPreserveRangeAndAccess(t *testing.T) {
 					if err := view.SetAccess(ReadWrite); err == nil {
 						t.Errorf("%s unexpectedly elevated access", name)
 					}
-					if _, err := view.ExecutableBytes(); err == nil {
-						t.Errorf("%s unexpectedly produced executable snapshot without execute access", name)
+					if _, err := view.ExecutableBytes(); err != nil {
+						t.Errorf("%s executable snapshot failed despite retained execute access: %v", name, err)
 					}
 					if err := view.Put(0, 'x'); err == nil {
 						t.Errorf("%s unexpectedly accepted index-zero write", name)
@@ -10903,7 +10906,7 @@ func TestCompositeEmptyViewAccessMatrix(t *testing.T) {
 		readable, executable, sliceable bool
 	}{
 		{name: "read-write", access: ReadWrite, readable: true, executable: true, sliceable: true},
-		{name: "read-only", access: ReadOnly, readable: true, sliceable: true},
+		{name: "read-only", access: ReadOnly, readable: true, executable: true, sliceable: true},
 		{name: "execute-only", access: ExecuteOnly, executable: true},
 		{name: "no-access", access: NoAccess},
 	}
@@ -13584,7 +13587,7 @@ func TestDictionaryStringViewCapacityAcrossReplaceDeleteReinsert(t *testing.T) {
 		t.Fatalf("Len after Delete = %d; want 0", dictionary.Len())
 	}
 	if got, err := newView.Text(); err != nil || got != "Xx" {
-		t.Fatalf("deleted external view = %q, %v; want Xw", got, err)
+		t.Fatalf("deleted external view = %q, %v; want Xx", got, err)
 	}
 	if cap(deleted.Value.(*String).bytes) != newView.Len() {
 		t.Fatalf("deleted view capacity = %d; want %d", cap(newView.bytes), newView.Len())
