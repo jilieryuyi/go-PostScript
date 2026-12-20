@@ -2534,3 +2534,9 @@
 - [x] gofmt and full `go test ./...` passed on source SHA fb0a2abab9668e582a837afb1d67ada60374aed1.
 - [x] Lexer and Parser 100.0% statement coverage gates passed; coverage reports uploaded.
 - [ ] Race, three Fuzz targets, Vet, and diagnostics pending.
+
+
+### Increment 1522 — CI #3823 additional progress
+- [x] Race detector passed.
+- [x] Lexer grammar Fuzz passed.
+- [ ] Parser source Fuzz, Parser token Fuzz, Vet, and diagnostics pending.
