@@ -355,3 +355,8 @@ The next audit will trace normal/extended headers, BOS token type number formats
 ## 2026-12-20 — Binary Object Sequence 规范审计进度（Increment 1377）
 
 对照 Adobe PostScript Language Reference, Third Edition, §3.14.2–§3.14.4（印刷页 164–171），复核 BOS framing、普通/扩展头、四种 token 数值格式、8 字节对象记录、top-level tag、Table 3.27 定义对象类型、保留字段、字符数据/数组引用边界、空 composite、共享/循环数组、system-name 与立即求值名称语义。现有 lexer/lexer_test.go 已覆盖本轮审阅的主要边界矩阵；本轮未确认需要修复的规范缺陷，故未修改源码或增加测试文件。完整 CI #3539 及独立真实 PS/EPS 样本验证仍未完成。
+
+
+## ASCII/Binary mixed-stream lexical audit (Increment 1378)
+
+PLRM Third Edition §3.2 and §3.14.1–§3.14.2 audit evidence is mapped to the existing consolidated tests: mixed ASCII/binary tokens, introducers inside comments and parenthesized strings, word/literal/immediately-evaluated name termination, escaped names, exhaustive high-byte name behavior, reserved introducers, proper-prefix truncation and stream continuity. No new conformance defect was established. No Go source or test file was changed. Local execution was unavailable because the container could not resolve github.com; hosted CI #3539 remains queued. See `docs/plans/2026-12-20-ascii-binary-mixed-stream-audit-increment-1378.md`.
