@@ -38,3 +38,9 @@ Complete the public-source parser boundary matrix for BOS operands inside execut
 - [x] No production changes and no new test files.
 - Source commit: `a4ad1fa3cdbe8640783f3eb37cc3a6168b77ce5a`.
 - [ ] Hosted CI validation pending; do not close until all gates pass.
+
+
+## CI formatting correction
+- [x] CI #3645 identified non-gofmt single-line conditional formatting in the new test; test execution was skipped, so this run is not accepted as green.
+- [x] Reformatted the regression using standard multiline Go blocks in source commit `351d5f4c6fecdb1c36fafea0466f3cd455207bbd`.
+- [ ] Validate the formatting-fix source commit through every hosted CI gate.
