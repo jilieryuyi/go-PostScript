@@ -6597,3 +6597,10 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Fixed the brace and corrected numeric alias expected dictionary length to 1 for equal integer/real keys.
 - [x] Commit `942024f`.
 - [ ] CI #3410 pending; do not mark tests fixed until verified.
+
+
+## Increment 1268 — VM source audit
+- [x] Identified a deterministic negative-half rounding defect: `round` uses strict `fraction < -0.5`; exact -0.5 incorrectly returns the truncated integer. Planned correction is inclusive `<=`.
+- [x] Identified error-precedence defect in `executeOperator`: configuration/integrity errors mask a callback's own returned error. Preserve callback error when both occur; report integrity error when no callback error exists.
+- [x] Identified `where` string-key representation mismatch: `*object.String` reaches DictionaryStack.Find without normalization.
+- [ ] Control-scope and parser BOS failure triage pending CI #3410 diagnostics.
