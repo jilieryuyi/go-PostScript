@@ -173,7 +173,10 @@ func (l *Lexer) scanBinary(start Position) (Token, error) {
 		}
 		index := uint32(p[0])
 		if l.systemNames != nil {
-			name, ok := l.systemNames.ResolveSystemName(index)
+			name, ok, resolveErr := resolveSystemNameSafely(l.systemNames, index)
+			if resolveErr != nil {
+				return fail(resolveErr.Error())
+			}
 			if !ok {
 				return fail(fmt.Sprintf("undefined system name index %d", index))
 			}
@@ -505,7 +508,10 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 				// Do not interpret its high bit as an integer sign bit.
 				index := rawValue
 				if resolver != nil {
-					name, ok := resolver.ResolveSystemName(index)
+					name, ok, resolveErr := resolveSystemNameSafely(resolver, index)
+					if resolveErr != nil {
+						return nil, fmt.Errorf("object %d system-name resolution failed: %w", i, resolveErr)
+					}
 					if !ok {
 						return nil, fmt.Errorf("object %d references undefined system name index %d", i, index)
 					}
