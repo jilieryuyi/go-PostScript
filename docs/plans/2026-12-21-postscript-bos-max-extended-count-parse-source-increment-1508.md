@@ -37,3 +37,8 @@ Close the public ParseSource integration gap at both ends of the extended BOS to
 - [x] Added both planned tests to the existing parser test module; no production changes.
 - [x] Source commit: `3bce141fb0d7a777c8666a5164ac7a317f5e4e98`.
 - [ ] Full hosted CI must pass on this exact source SHA before completion.
+
+## CI follow-up
+- [x] CI #3784 confirmed the test suite, both 100% coverage gates, Race, and Lexer Fuzz passed.
+- [x] Corrected the gofmt failure caused by one extra blank line before the new test.
+- [ ] CI #3785 must pass all workflow steps on corrected source SHA `948584e17cc48512ccbd1fdc3f9560a2305038a6`.
