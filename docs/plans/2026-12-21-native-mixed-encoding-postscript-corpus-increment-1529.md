@@ -74,3 +74,9 @@ Status remains **IN PROGRESS — SOURCE DISCOVERY BLOCKED**, not completed. Cont
 - [ ] Native mixed-encoding sample with exact bytes, working parse expectations, provenance, and redistribution terms found.
 - [ ] Add fixture and grouped Parser regression only after all acceptance conditions are met.
 - Status remains **IN PROGRESS — SOURCE DISCOVERY BLOCKED**.
+
+
+### CI observation — latest documentation-only revision
+- Latest inspected `main` HEAD: `fbd185966c8419b6390cc413a23ec3c72a636bbd`.
+- The canonical `.github/workflows/ci.yml` push trigger is path-filtered to Go files, `go.mod`, `go.sum`, and workflow files. The current commits only update Markdown documentation, so the absence of a new CI run is expected from the configured path filter, not evidence of a failed build.
+- Latest successful canonical CI still visible is run #3827 on source SHA `28adea6ad4e7bcd40d19deef042e2987d2318387`; it is not a validation of the later docs-only HEAD. No code/test changes were made, so do not manufacture a Go source edit merely to force CI.
