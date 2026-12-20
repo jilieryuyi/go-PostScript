@@ -1685,6 +1685,8 @@ func FuzzParserNeverPanics(f *testing.F) {
 	} {
 		f.Add([]byte(seed))
 	}
+	f.Add([]byte("[ (\\1X) ] /after 9"))
+	f.Add([]byte("[ (\\1234) ] /after 9"))
 	f.Add([]byte("[ (a\\\nb) ] /after 9"))
 	f.Add([]byte("[ (a\\\rb) ] /after 9"))
 	f.Add([]byte{128, 1, 0, 12, 1, 0, 0, 0, 0, 0, 0, 42})
@@ -45079,6 +45081,82 @@ func TestParseSourceLiteralStringNormalizesEveryLineEnding(t *testing.T) {
 			if integer.Token.Start != tt.wantInteger || integer.Token.End != tt.wantIntegerEnd {
 				t.Errorf("final integer span = %+v..%+v, want %+v..%+v",
 					integer.Token.Start, integer.Token.End, tt.wantInteger, tt.wantIntegerEnd)
+			}
+		})
+	}
+}
+
+func TestParseSourceLiteralStringOctalEscapeBoundaries(t *testing.T) {
+	tests := []struct {
+		name    string
+		escaped string
+		want    string
+	}{
+		{name: "one-digit", escaped: `\1X`, want: string([]byte{1, 'X'})},
+		{name: "two-digits", escaped: `\12X`, want: string([]byte{10, 'X'})},
+		{name: "three-digits", escaped: `\123X`, want: string([]byte{83, 'X'})},
+		{name: "value-truncated-to-byte", escaped: `\777`, want: string([]byte{255})},
+		{name: "fourth-digit-remains-literal", escaped: `\1234`, want: string([]byte{83, '4'})},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			source := []byte("[ (" + tt.escaped + ") ] /after 9")
+			program, err := ParseSource(source)
+			if err != nil {
+				t.Fatalf("ParseSource() error = %v", err)
+			}
+			if program == nil || len(program.Nodes) != 3 {
+				t.Fatalf("program = %#v, want array, literal name, and integer roots", program)
+			}
+
+			array := program.Nodes[0]
+			if array.Kind != ArrayNode || len(array.Children) != 1 {
+				t.Fatalf("array = %#v, want one literal string child", array)
+			}
+			node := array.Children[0]
+			wantSpelling := "(" + tt.escaped + ")"
+			if node.Kind != AtomNode || node.Token.Kind != lexer.String ||
+				node.Token.Value != tt.want || node.Token.Text != wantSpelling || node.Executable {
+				t.Fatalf("literal node = %#v, want decoded bytes % x from %q",
+					node, []byte(tt.want), wantSpelling)
+			}
+
+			stringStart := strings.Index(string(source), wantSpelling)
+			wantStart := lexer.Position{Offset: stringStart, Line: 1, Column: stringStart + 1}
+			wantEnd := lexer.Position{
+				Offset: stringStart + len(wantSpelling),
+				Line:   1,
+				Column: stringStart + len(wantSpelling) + 1,
+			}
+			if node.Token.Start != wantStart || node.Token.End != wantEnd {
+				t.Errorf("literal span = %+v..%+v, want %+v..%+v",
+					node.Token.Start, node.Token.End, wantStart, wantEnd)
+			}
+			if got := string(source[node.Token.Start.Offset:node.Token.End.Offset]); got != wantSpelling {
+				t.Errorf("literal source slice = %q, want %q", got, wantSpelling)
+			}
+
+			name := program.Nodes[1]
+			nameStart := strings.Index(string(source), "/after")
+			wantNameStart := lexer.Position{Offset: nameStart, Line: 1, Column: nameStart + 1}
+			wantNameEnd := lexer.Position{Offset: nameStart + len("/after"), Line: 1, Column: nameStart + len("/after") + 1}
+			if name.Kind != AtomNode || name.Token.Kind != lexer.LiteralName ||
+				name.Token.Value != "after" || name.Token.Text != "/after" ||
+				name.Token.Start != wantNameStart || name.Token.End != wantNameEnd {
+				t.Errorf("following name = %#v, want /after at %+v..%+v",
+					name, wantNameStart, wantNameEnd)
+			}
+
+			integer := program.Nodes[2]
+			integerStart := strings.LastIndex(string(source), "9")
+			wantIntegerStart := lexer.Position{Offset: integerStart, Line: 1, Column: integerStart + 1}
+			wantIntegerEnd := lexer.Position{Offset: integerStart + 1, Line: 1, Column: integerStart + 2}
+			if integer.Kind != AtomNode || integer.Token.Kind != lexer.Integer ||
+				integer.Token.Value != int64(9) || integer.Token.Text != "9" ||
+				integer.Token.Start != wantIntegerStart || integer.Token.End != wantIntegerEnd {
+				t.Errorf("following integer = %#v, want 9 at %+v..%+v",
+					integer, wantIntegerStart, wantIntegerEnd)
 			}
 		})
 	}
