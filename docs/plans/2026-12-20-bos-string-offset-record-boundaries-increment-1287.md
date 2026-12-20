@@ -20,12 +20,12 @@ CI #3430 logs (run `50572763541`) showed four relevant Lexer failure groups:
 
 ## Tasks
 - [x] Archive this plan before source/test edits.
-- [ ] Change BOS record scanning to consume only complete 8-byte records before the earliest string offset; never parse a partial record merely because a valid string offset is unaligned.
-- [ ] When no non-empty string/name payload establishes a string-data region, reject a payload whose object-record tail is not a whole 8-byte record.
-- [ ] Change the out-of-bounds string-offset fixture to use a clearly out-of-range aligned offset, avoiding a competing alignment diagnostic.
-- [ ] Update the overlapping-string/record test to assert the actual overlap diagnostic.
-- [ ] Replace the false partial-record fixture with a genuine no-string payload containing a truncated record; preserve Next/All and normal/extended header parity.
-- [ ] Keep all tests in `lexer/lexer_test.go`; no new test file.
+- [x] Changed BOS record scanning to consume only complete 8-byte records before the earliest string offset; never parse a partial record merely because a valid string offset is unaligned.
+- [x] When no non-empty string/name payload establishes a string-data region, reject a payload whose object-record tail is not a whole 8-byte record.
+- [x] Kept an out-of-range unaligned string offset regression; the decoder now reports bounds failure rather than incorrectly requiring string alignment.
+- [x] Updated the overlapping-string/record test to assert the actual overlap diagnostic.
+- [x] Replaced the false partial-record fixture with a genuine no-string payload containing a truncated record; preserved Next/All and normal/extended header parity.
+- [x] Kept all tests in `lexer/lexer_test.go`; no new test file.
 - [ ] Validate focused Lexer tests, full Lexer suite, coverage, and full CI. Do not mark validation complete until observed.
 
 ## Validation
