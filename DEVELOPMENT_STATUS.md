@@ -6434,3 +6434,13 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Checked CI #3396 (run `50565121521`) for test commit `d2407bf`: sole job `156024275217` remains queued with no steps/logs. Preserved it; no new Go-source push.
 - [ ] Remaining audit: compare object flags and unused-field validation against the PLRM to avoid over-rejecting valid files.
 - [ ] Run tests, coverage, race, fuzz, and vet when CI runner becomes available. No test success claimed.
+
+
+## Increment 1265 — BOS object attribute / reserved-field conformance
+- [x] Audited object attributes, first-record tag vs subsidiary reserved byte, and type-specific unused fields against PLRM Third Edition §3.12.2.
+- [x] Verified grouped tests cover every supported BOS object type with both literal/executable attribute values across BE, LE, BE-native-real, and LE-native-real encodings.
+- [x] Verified malformed null/integer/boolean/mark fields, invalid real scale, reserved name lengths, undefined types, and name execution attributes are already covered.
+- [x] Reviewed empty string/array offset behavior; existing tests explicitly cover ignored value fields including `0xffffffff`.
+- [x] No additional source/test changes justified. No new test files.
+- [ ] Execution validation remains pending. CI #3396 run `50565121521`, job `156024275217`, is queued with no steps/logs. No tests, coverage, race, fuzz, or vet pass claimed.
+- [ ] Next: audit BOS name-object semantics and parser materialization boundary against PLRM §3.12.3 and §3.12.2, focusing on immediate evaluation and resolver miss/error propagation.
