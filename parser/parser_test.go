@@ -39907,16 +39907,16 @@ func TestNewPreservesTransitiveOverlappingByteViewsAcrossTokenAndBOSRoots(t *tes
 		t.Fatalf("caller mutation leaked into last snapshot: %q", got)
 	}
 
-	middleSnapshot[2] = 'X'
-	if firstSnapshot[2] != 'c' {
-		t.Fatalf("middle mutation changed non-overlapping first byte: %q", firstSnapshot[2])
+	middleFull[2] = 'X'
+	if firstFull[2] != 'c' {
+		t.Fatalf("middle mutation changed non-overlapping first byte: %q", firstFull[2])
 	}
 	if lastSnapshot[0] != 'X' {
 		t.Fatalf("middle mutation not visible through last overlap: %q", lastSnapshot[0])
 	}
 	middleSnapshot[0] = 'Q'
-	if firstSnapshot[2] != 'Q' {
-		t.Fatalf("middle mutation not visible through first overlap: %q", firstSnapshot[2])
+	if firstFull[2] != 'Q' {
+		t.Fatalf("middle mutation not visible through first overlap: %q", firstFull[2])
 	}
 	if backing[2] != 'Y' || backing[4] != '1' {
 		t.Fatalf("snapshot mutation escaped into caller backing: %q", backing)
