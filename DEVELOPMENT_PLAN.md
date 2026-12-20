@@ -319,3 +319,11 @@
 - [ ] Add one systematic table-driven test proving every delimiter terminates a literal name (Increment 1406).
 - [ ] Obtain completed CI validation; run 50602921882 is pending with job 156141987828 queued.
 - Plan: `docs/plans/2026-12-20-postscript-whitespace-delimiter-audit-increment-1405.md`.
+
+
+## Increment 1406 — Complete delimiter/name boundary tests
+- [ ] Recheck current CI queue before source modification.
+- [ ] Add one table-driven regression test for all ten PostScript delimiters terminating Literal Name, in `lexer/lexer_test.go`.
+- [ ] Assert token kind, decoded/raw value, source spelling and byte span for each case.
+- [ ] Validate with GitHub Actions and fix any failures.
+- Plan: `docs/plans/2026-12-20-postscript-all-delimiter-name-boundary-tests-increment-1406.md`.
