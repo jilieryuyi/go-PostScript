@@ -2011,3 +2011,11 @@
 - Kept the regression in parser/parser_test.go.
 - Validation: not executed locally; pending GitHub Actions.
 - Plan archive: docs/plans/2026-12-20-typed-nil-pointer-public-api-increment-1304.md.
+
+
+### Increment 1305 — Resolved literal BOS Type 3 source semantics
+- Extended the existing mixed-outcome source parsing test with a resolver hit for a literal Type 3 BOS name.
+- The assertion checks canonical resolved value, LiteralName token kind, and non-executable state; callback ordering now covers four records.
+- Kept coverage in parser/parser_test.go beside the other source Resolver cases.
+- Validation: not executed locally; pending GitHub Actions.
+- Plan archive: docs/plans/2026-12-20-resolved-literal-bos-type3-increment-1305.md.

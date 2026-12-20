@@ -6551,3 +6551,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Confirm CI execution and repair demonstrated failures.
 - Validation: committed; no test execution claimed.
 - Plan archive: docs/plans/2026-12-20-typed-nil-pointer-public-api-increment-1304.md.
+
+
+### Increment 1305 — Resolved literal BOS Type 3 source semantics
+- [x] Extend the existing source-level mixed Resolver outcome regression with a resolved literal Type 3 record.
+- [x] Assert the Resolver hit materializes as LiteralName with the canonical value and remains non-executable.
+- [x] Preserve source-order callback assertions across resolved executable, unresolved literal, resolved literal, and Type 6 records.
+- [x] Keep the expanded case in the existing parser/parser_test.go test; no new test file.
+- [ ] Run gofmt and focused Parser tests.
+- [ ] Run full tests, race, vet, fuzz, and lexer/parser coverage.
+- [ ] Confirm CI execution and repair demonstrated failures.
+- Validation: committed; no local test execution claimed.
+- Plan archive: docs/plans/2026-12-20-resolved-literal-bos-type3-increment-1305.md.
