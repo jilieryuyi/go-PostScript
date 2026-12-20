@@ -409,3 +409,11 @@ The decoder validates offset/length pairs with subtraction-based unsigned bounds
 - The existing fuzz oracle compares the public source API to the explicit Lexer → Parser pipeline, checks error parity/no partial AST on failure, and validates recursive AST invariants on success.
 - These seeds improve regression diversity but are not an Adobe-certified conformance suite or a substitute for a real-world PS/EPS corpus.
 - Source commit: `3bcbfc0906cd3a0e8995b0ed03f28ebe95c61e25`. CI #3611 (run `50611979298`) is queued; validation for this new revision is pending.
+
+
+## Mixed ASCII/binary public source integration — Increment 1430
+
+- Added public `ParseSource` tests with ASCII objects before and after a Binary Object Sequence, and with ASCII names before and after a binary integer token.
+- Assertions verify top-level ordering, BOS array materialization, binary integer value, trailing ASCII token recovery, and strictly increasing byte offsets across opaque binary spans.
+- These are integration regressions for two representative mixed-stream patterns; they do not claim exhaustive mixed-encoding conformance.
+- Source commit: `0f8ee188a7bc88ce4012c0f75a7a073d0eaa62e5`. CI #3613 (run `50612265891`) queued; validation pending.
