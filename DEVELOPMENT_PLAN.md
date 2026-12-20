@@ -6289,3 +6289,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Preserve #3430 until runner allocation; inspect current-source formatting and compilation before diagnosing downstream checks.
 - [ ] Continue fixing only reproducible current-head failures; keep tests grouped in existing module test files.
 - Status: historical compile error reconciled as fixed in source; current CI validation remains pending.
+
+
+## Increment 1284 — BOS payload and array-reference bounds audit
+- [x] Audited `binaryPayloadRangeFits`, name/string offset conversions, BOS array alignment, integer widening, and record-count bounds.
+- [x] Confirmed existing BOS boundary regression/fuzz coverage is consolidated in `lexer/lexer_test.go`; no new test file needed.
+- [x] No reproducible defect found; no speculative production change made.
+- [ ] CI #3430 remains queued; inspect all checks after runner allocation.
+- Validation: static review only; no local Go test, coverage, Race, fuzz, or Vet result claimed.

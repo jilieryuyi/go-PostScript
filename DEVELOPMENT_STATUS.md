@@ -6730,3 +6730,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Current BOS array-reference code no longer contains the unused declaration; later BOS validation fixes are present.
 - [ ] CI #3430 / run `50572763541` still pending; job `156048273397` queued with no steps. No test or coverage pass is claimed.
 - [ ] Once runner starts, inspect compile/format first, then full tests, 100% Lexer/Parser coverage, Race, fuzz, and Vet.
+
+
+## Increment 1284 — BOS bounds audit
+- [x] Reviewed BOS string/name range validation and array-reference arithmetic. Offsets/lengths are widened before bounds checks; array ends are checked against record count.
+- [x] Existing regression/fuzz cases are in `lexer/lexer_test.go`; no new test file created.
+- [x] No concrete bug reproduced from source inspection; no production edit made.
+- [ ] CI #3430 / run `50572763541` still pending; job `156048273397` queued with no steps/logs at last check.
+- Validation is static review only; no tests or coverage are claimed.
