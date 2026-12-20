@@ -704,3 +704,10 @@
 - Verified BOS source start offset, line 3, column 1.
 - Source test commit: `0e9d1a781dcddaf9c215aa5fe662aa6f236c6bfe`; hosted CI pending.
 - No production changes or new test files; parser tests remain consolidated in `parser/parser_test.go`.
+
+
+
+### Increment 1439 CI failure and correction
+- CI #3628 (run `50616007155`) failed only the gofmt gate: `parser/parser_test.go` had one extra blank line before `TestParseSourceNestedBOSIEEE754RealsAcrossByteOrders`.
+- The same run passed full tests and 100.0% Lexer/Parser coverage gates, Race, all three configured Fuzz targets, and Vet.
+- Removed the extra blank line in commit `46ddd7a7d7c7b071a91dd8404a7004020ed9e05b`; replacement CI pending.
