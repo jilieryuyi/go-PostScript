@@ -47,3 +47,9 @@ Use parser/parser_test.go and FuzzParseSourcePublicAPIParity. Do not add a new t
 - [x] Tests remain consolidated in `parser/parser_test.go`; no new test file and no production changes.
 - Source commits: `0e22fe5b04a490c122b9ac5a3b360183744d86f2` (test implementation), `21fd2c9dc7bc69e0cd4d5f711a694043ffdc1a24` (CRLF byte spelling), `7fa18fca7925499c01c7affb7d4d7207aef1a86e` (restore unrelated existing Fuzz seed spellings).
 - [ ] Hosted CI validation pending; do not close the increment until the final source and docs commits have successful CI.
+
+
+## CI formatting correction
+- [x] CI #3685 reported a gofmt failure; inspection found one extra blank line between the preceding hexadecimal EOF test and the new ASCII85 test.
+- [x] Removed the extra blank line in source commit `86a944da5e1a0931994db77e9054ab5904110ddc`.
+- [ ] Re-run and verify every hosted CI gate on the corrected source revision.
