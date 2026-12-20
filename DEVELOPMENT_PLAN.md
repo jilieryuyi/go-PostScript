@@ -7086,3 +7086,10 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Confirmed historical Lexer coverage 100%, Parser coverage gate passed, and fuzz steps passed, while behavioral tests/race build/vet had failures on the old revision.
 - [x] Archived evidence and next actions in docs/plans/2026-12-20-ci-historical-diagnostics-increment-1348.md.
 - [ ] Inspect #3512 current-source logs when runner starts; no validation status is inferred while queued.
+
+
+## Increment 1349 — Fix current VM test compile regression
+- [x] Inspected current vm/vm_test.go and found invalid two-value assignments from single stack.values slice elements.
+- [x] Fixed both assertions in consolidated vm/vm_test.go (commit 79cb02931297d5a954613daac3827827d317a59d).
+- [x] Archived the incremental plan at docs/plans/2026-12-20-vm-test-compile-fix-increment-1349.md.
+- [ ] Inspect CI for the new source revision; full tests, coverage, race, fuzz, and vet remain pending.
