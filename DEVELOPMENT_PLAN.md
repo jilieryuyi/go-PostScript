@@ -2139,3 +2139,12 @@
 - [ ] Add only proven missing tests to parser/parser_test.go; no new test file.
 - [ ] Run complete hosted CI on the exact final source SHA.
 - Plan: docs/plans/2026-12-21-plrm-3-2-2-parser-structure-semantic-boundary-audit-increment-1526.md.
+
+## Increment 1522 — Representative PostScript/EPS source corpus smoke test — COMPLETED
+- [x] Added an original EPS/DSC source sample to the public ParseSource integration suite.
+- [x] Confirmed DSC comments are skipped and the sample parses to the expected eight-root AST.
+- [x] Asserted procedure/dictionary/array structure, literal/executable names, escaped string, integer/real values, graphics operators, source slices, and CRLF-aware byte/line/column positions.
+- [x] Shared one `representativeEPSProgramSource()` helper between deterministic regression and public parity Fuzz seed; no duplicated sample literal.
+- [x] Tests remain in parser/parser_test.go; no production changes or new test files.
+- [x] CI #3823 passed every gate on exact source SHA fb0a2abab9668e582a837afb1d67ada60374aed1.
+- Plan: docs/plans/2026-12-21-representative-postscript-eps-source-corpus-increment-1522.md.
