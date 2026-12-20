@@ -264,3 +264,14 @@
 - [x] No demonstrated production defect or duplicate test; no unnecessary source/test change.
 - [ ] Obtain terminal CI validation for the latest source SHA: tests, gofmt, 100% Lexer/Parser statement coverage, race, fuzz and vet.
 - Plan: `docs/plans/2026-12-20-ci-queue-and-all-recovery-contract-audit-increment-1400.md`.
+
+
+## Increment 1401 — Parser token-stream and structural grammar conformance audit
+- [x] Inspect Parse() single-flight behavior and immutable token snapshot construction.
+- [x] Audit EOF framing, token kinds/payloads, source spans and coordinate monotonicity.
+- [x] Audit Array/Procedure/Dictionary productions, mismatched closers, EOF diagnostics and depth/cursor rollback.
+- [x] Audit BOS/homogeneous array integration, graph depth budgets and resolver preflight ordering.
+- [x] Cross-check consolidated parser tests; retain all tests in `parser/parser_test.go`.
+- [x] No evidence-backed parser defect or missing focused regression found; no speculative source/test edit.
+- [ ] Full CI validation for source SHA `fce6dc93ff06a8261cd721bf88f18bc9795ac796` remains pending: run 50602168481 / job 156139405877 queued with no steps.
+- Plan: `docs/plans/2026-12-20-parser-token-stream-conformance-audit-increment-1401.md`.
