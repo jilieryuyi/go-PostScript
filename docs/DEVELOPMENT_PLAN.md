@@ -7276,3 +7276,7 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Correct off-by-one cycle AST expectations for repeated self-reference and shared cyclic branches.
 - [ ] Recheck resolver mutation of nested overlapping payloads and BOS CRLF boundary spans.
 - [ ] Verify latest CI, Parser coverage profile, race, fuzz, and vet; target 100.0% Parser coverage.
+
+
+- [x] Follow-up: corrected the resolver-mutation snapshot fixture by retaining the overlapping `[]any` payload in an unreferenced BOS object-table tail; the declared top-level record remains a valid integer and Parser no longer attempts to materialize the synthetic tail payload.
+- [ ] Verify this fixture and the slice/cycle changes in CI #3365; inspect remaining BOS CRLF boundary diagnostics.
