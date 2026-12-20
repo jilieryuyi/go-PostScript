@@ -1174,3 +1174,9 @@
 - [x] Covered executable hash names in arrays, literal hash names in procedures, and mixed literal-key/executable-value dictionary entries.
 - [x] Covered bare #, #0, #GG, a#, a#0, a#GG, /#, /a#0, /a#GG, /key#, value#0, /key#GG, and #GG; asserted exact token values, flags, spelling, and CRLF-aware spans.
 - [ ] CI #3697 (50650518942) pending on source SHA 7907d02c0adedd449a5bc562abc0603397d577d4.
+
+
+### Increment 1471 CI correction
+- [x] CI #3698 exposed a duplicate-spelling source-offset issue in the test helper for `#GG`, not a Lexer/Parser implementation defect.
+- [x] Updated the helper to locate each spelling from the previous token's end offset in source order; fix commit `98cec1013b9bd0e387609045411f1d776578a390`.
+- [ ] Full CI revalidation pending (#3699).
