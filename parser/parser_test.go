@@ -4442,7 +4442,6 @@ func TestParseIntegratedPostScriptLexicalForms(t *testing.T) {
 	}
 }
 
-
 func TestParseSourcePLRMNumericGrammarPreservesValuesAndSpans(t *testing.T) {
 	tests := []struct {
 		name           string
