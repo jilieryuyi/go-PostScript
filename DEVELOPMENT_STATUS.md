@@ -1322,3 +1322,10 @@
 - [ ] Verify name values/spans and exact binary introducer error positions.
 - [ ] Keep tests in lexer/lexer_test.go; no production code changes or new test files.
 - [ ] Hosted CI validation pending.
+
+
+### Increment 1477 implementation update — IN PROGRESS
+- [x] Added exhaustive 32-byte × 3-name-form boundary coverage (96 cases).
+- [x] Verified intended assertions are included: token identity, exact raw text, byte span, and binary error offset.
+- [x] Kept test in lexer/lexer_test.go; no production changes or new test files.
+- [ ] Full CI validation pending.
