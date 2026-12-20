@@ -8450,3 +8450,8 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 
 ### Increment 1414 replacement CI — 2026-12-20
 - CI #3594 (run `50607630955`, job `156156499976`) targets the final source commit `4e676a36257e442cddea133ec5db086b5abc9bf7`; it is queued with no steps/logs yet.
+
+### Increment 1414 verification recheck — 2026-12-20
+- CI #3594 (`50607630955`, job `156156499976`) remains queued with no steps/logs; no final test conclusion.
+- Earlier #3592 logs: Lexer/Parser coverage and coverage enforcement passed, Race passed, Fuzz Lexer/Parser source/Parser token-stream targets passed, and Vet passed. The gofmt gate failed and `go test ./...` was skipped. Both formatting defects were corrected in commits `236a097` and `4e676a3`.
+- Source inspection confirms comment scanning terminates on CR/LF/Form Feed and the cross-product test checks post-comment tokenization for each. CI validation still pending.
