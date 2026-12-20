@@ -1134,3 +1134,9 @@
 - [x] Asserted exact float64 bits, token classification/spelling, executable flag, CRLF coordinates, and source slice.
 - [x] Tests remain consolidated in parser/parser_test.go; no production changes or new test files.
 - [ ] Full hosted CI validation pending.
+
+
+### Increment 1468 CI correction
+- [x] Initial CI #3692 found a gofmt-only struct field alignment issue.
+- [x] Corrected the formatting; no behavior or production code changes.
+- [ ] Re-run hosted CI pending.
