@@ -656,11 +656,19 @@ func TestParseNumberInvalidForms(t *testing.T) {
 func TestLexNameHashSuffixesRemainLiteral(t *testing.T) {
 	for _, source := range []string{"#", "#0", "#GG", "a#", "a#0", "a#GG", "/#", "/a#0", "//a#GG"} {
 		tokens, err := New([]byte(source)).All()
-		if err != nil { t.Errorf("Lex(%q) error = %v; '#' is ordinary name data", source, err); continue }
-		if len(tokens) != 2 { t.Errorf("Lex(%q) returned %d tokens, want name and EOF", source, len(tokens)); continue }
+		if err != nil {
+			t.Errorf("Lex(%q) error = %v; '#' is ordinary name data", source, err); continue
+		}
+		if len(tokens) != 2 {
+			t.Errorf("Lex(%q) returned %d tokens, want name and EOF", source, len(tokens)); continue
+		}
 		want := source
-		if strings.HasPrefix(source, "//") { want = source[2:] } else if strings.HasPrefix(source, "/") { want = source[1:] }
-		if tokens[0].Value != want { t.Errorf("Lex(%q) value = %#v, want %q", source, tokens[0].Value, want) }
+		if strings.HasPrefix(source, "//") { want = source[2:] } else if strings.HasPrefix(source, "/") {
+			want = source[1:]
+		}
+		if tokens[0].Value != want {
+			t.Errorf("Lex(%q) value = %#v, want %q", source, tokens[0].Value, want)
+		}
 	}
 }
 
@@ -3169,8 +3177,12 @@ func TestLexHashNameBoundariesBeforeBinaryToken(t *testing.T) {
 			t.Fatalf("tokens after prefix %q = %#v, want name, binary integer 7, EOF", prefix, tokens)
 		}
 		wantName := string(prefix)
-		if prefix[0] == '/' { wantName = string(prefix[1:]) }
-		if len(prefix) > 1 && prefix[0] == '/' && prefix[1] == '/' { wantName = string(prefix[2:]) }
+		if prefix[0] == '/' {
+			wantName = string(prefix[1:])
+		}
+		if len(prefix) > 1 && prefix[0] == '/' && prefix[1] == '/' {
+			wantName = string(prefix[2:])
+		}
 		if tokens[0].Value != wantName {
 			t.Errorf("name value = %#v, want %q", tokens[0].Value, wantName)
 		}
@@ -4155,7 +4167,9 @@ func TestLexNameHashSequencesAreNotByteEscapes(t *testing.T) {
 	for _, suffix := range []string{"00", "20", "23", "2F", "28", "29", "FF", "GG", "Q0"} {
 		source := "/name#" + suffix
 		tokens, err := New([]byte(source)).All()
-		if err != nil { t.Fatalf("Lex(%q) error = %v", source, err) }
+		if err != nil {
+			t.Fatalf("Lex(%q) error = %v", source, err)
+		}
 		if len(tokens) != 2 || tokens[0].Kind != LiteralName || tokens[0].Value != "name#"+suffix || tokens[1].Kind != EOF {
 			t.Fatalf("Lex(%q) = %#v, want literal name %q and EOF", source, tokens, "name#"+suffix)
 		}
@@ -4521,7 +4535,11 @@ func TestLexBinaryTokenIntroducersTerminateASCIIWordsAndNames(t *testing.T) {
 }
 
 func TestLexHashDoesNotEscapeNameDelimiters(t *testing.T) {
-	tests := []struct { source string; kinds []Kind; values []any }{
+	tests := []struct {
+		source string
+		kinds  []Kind
+		values []any
+	}{
 		{"a#2Fb", []Kind{Name, EOF}, []any{"a#2Fb", nil}},
 		{"/a#20b", []Kind{LiteralName, EOF}, []any{"a#20b", nil}},
 		{"//a#2Fb", []Kind{ImmediatelyEvaluatedName, EOF}, []any{"a#2Fb", nil}},
@@ -4530,8 +4548,12 @@ func TestLexHashDoesNotEscapeNameDelimiters(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.source, func(t *testing.T) {
 			tokens, err := New([]byte(tt.source)).All()
-			if err != nil { t.Fatalf("Lex(%q): %v", tt.source, err) }
-			if len(tokens) != len(tt.kinds) { t.Fatalf("Lex(%q) tokens = %#v", tt.source, tokens) }
+			if err != nil {
+				t.Fatalf("Lex(%q): %v", tt.source, err)
+			}
+			if len(tokens) != len(tt.kinds) {
+				t.Fatalf("Lex(%q) tokens = %#v", tt.source, tokens)
+			}
 			for i := range tt.kinds {
 				if tokens[i].Kind != tt.kinds[i] || tokens[i].Value != tt.values[i] {
 					t.Errorf("token %d = (%s, %#v), want (%s, %#v)", i, tokens[i].Kind, tokens[i].Value, tt.kinds[i], tt.values[i])
@@ -4542,12 +4564,18 @@ func TestLexHashDoesNotEscapeNameDelimiters(t *testing.T) {
 }
 
 func TestLexMalformedHashSequencesRemainNameData(t *testing.T) {
-	for _, source := range []string{"bad#", "/bad#0", "//bad#GG"} {
+	for _, source := range []string{"bad#", "/bad#0", "//bad#GG", "/bad#Q0"} {
 		tokens, err := New([]byte(source)).All()
-		if err != nil { t.Fatalf("Lex(%q) error = %v; want ordinary name data", source, err) }
-		if len(tokens) != 2 { t.Fatalf("Lex(%q) tokens = %#v", source, tokens) }
+		if err != nil {
+			t.Fatalf("Lex(%q) error = %v; want ordinary name data", source, err)
+		}
+		if len(tokens) != 2 {
+			t.Fatalf("Lex(%q) tokens = %#v", source, tokens)
+		}
 		want := strings.TrimLeft(source, "/")
-		if tokens[0].Value != want { t.Errorf("Lex(%q) value = %#v, want %q", source, tokens[0].Value, want) }
+		if tokens[0].Value != want {
+			t.Errorf("Lex(%q) value = %#v, want %q", source, tokens[0].Value, want)
+		}
 	}
 }
 
@@ -5812,7 +5840,9 @@ func FuzzPostScriptNamePreservesHashBytes(f *testing.F) {
 		}
 		source := "x" + suffix
 		tokens, err := New([]byte(source)).All()
-		if err != nil { t.Fatalf("Lex(%q) error = %v", source, err) }
+		if err != nil {
+			t.Fatalf("Lex(%q) error = %v", source, err)
+		}
 		if len(tokens) != 2 || tokens[0].Kind != Name || tokens[0].Value != source || tokens[1].Kind != EOF {
 			t.Fatalf("Lex(%q) = %#v, want exact executable name and EOF", source, tokens)
 		}
@@ -12979,7 +13009,6 @@ func TestLexerInternalInvariantEdges(t *testing.T) {
 	})
 }
 
-
 func TestLexSystemNameResolverPanicsBecomeLexErrors(t *testing.T) {
 	tests := []struct {
 		name       string
@@ -13220,10 +13249,10 @@ func TestLexBinaryObjectSequenceExecutableBitAcrossSupportedObjectTypes(t *testi
 		{name: "little-header-native-real", typ: 131, little: true},
 	}
 	objects := []struct {
-		name string
-		code byte
+		name   string
+		code   byte
 		length uint16
-		value uint32
+		value  uint32
 	}{
 		{name: "null", code: 0},
 		{name: "integer", code: 1, value: 42},
