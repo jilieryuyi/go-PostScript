@@ -1712,3 +1712,12 @@
 - [x] Formatting issue from CI #3760 corrected in source commit `94dc97a6d923baaba8c42874d8e44ffe63f3cb49`.
 - [x] CI #3761 (run `50666861311`) concluded success on the exact final source SHA; all steps passed, including full tests, 100% Lexer/Parser statement coverage, Race, three Fuzz targets, Vet, artifact upload, and cleanup.
 - [x] Plan: `docs/plans/2026-12-21-postscript-bos-signed-integer-parse-source-increment-1499.md`.
+
+
+## Increment 1500 — BOS fixed-point ParseSource composite-context matrix — PLANNED
+- [x] Archived detailed plan before source changes.
+- [x] Existing fixed-point tests cover scales 1–31 at Parser input level; existing ParseSource BOS real tests cover zero-scale IEEE-754, not nonzero-scale fixed-point.
+- [ ] Add Type 2 fixed-point boundary integration for scales 1 and 31 across token types 128–131.
+- [ ] Cover top-level, array, procedure, and dictionary-value contexts in consolidated `parser/parser_test.go`.
+- [ ] Validate final source with full hosted CI.
+- Plan: `docs/plans/2026-12-21-postscript-bos-fixed-point-parse-source-context-increment-1500.md`.
