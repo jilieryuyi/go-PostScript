@@ -37923,10 +37923,12 @@ func TestParserResolverPanicNilIsCached(t *testing.T) {
 // TestParserTypedNilResolverPanicIsContainedAndCached verifies that an interface
 // holding a nil SystemNameResolverFunc is still treated as configured, and that
 // its invocation panic is converted and cached for both encoded-name paths.
-func TestParserTypedNilResolverPanicIsContainedAndCached(t *testing.T) {
+func TestParserTypedNilResolverPreservesEncodedNames(t *testing.T) {
 	tests := []struct {
-		name   string
-		tokens []lexer.Token
+		name      string
+		tokens    []lexer.Token
+		bos       bool
+		wantIndex uint32
 	}{
 		{
 			name: "ASCII encoded name",
@@ -37934,6 +37936,7 @@ func TestParserTypedNilResolverPanicIsContainedAndCached(t *testing.T) {
 				{Kind: lexer.EncodedName, Value: lexer.EncodedSystemName{Index: 81}},
 				{Kind: lexer.EOF},
 			},
+			wantIndex: 81,
 		},
 		{
 			name: "BOS encoded name",
@@ -37950,6 +37953,8 @@ func TestParserTypedNilResolverPanicIsContainedAndCached(t *testing.T) {
 				},
 				{Kind: lexer.EOF},
 			},
+			bos: true,
+			wantIndex: 82,
 		},
 	}
 
@@ -37963,19 +37968,33 @@ func TestParserTypedNilResolverPanicIsContainedAndCached(t *testing.T) {
 			p := NewWithSystemNameResolver(tc.tokens, resolver)
 
 			program, err := p.Parse()
-			panicErr, ok := err.(*ResolverPanicError)
-			if program != nil || !ok {
-				t.Fatalf("Parse() = (%#v, %T %v), want nil Program and *ResolverPanicError", program, err, err)
+			if err != nil {
+				t.Fatalf("Parse() error = %v, want unresolved encoded name without panic", err)
 			}
-			if panicErr.Value == nil {
-				t.Fatal("ResolverPanicError.Value = nil, want recovered nil-function invocation panic")
+			if program == nil || len(program.Nodes) != 1 {
+				t.Fatalf("Parse() Program = %#v, want one top-level node", program)
 			}
+			node := program.Nodes[0]
+			if tc.bos {
+				if node.Kind != ArrayNode || len(node.Children) != 1 {
+					t.Fatalf("BOS node = %#v, want one encoded-name child", node)
+				}
+				node = node.Children[0]
+			}
+			encoded, ok := node.Token.Value.(lexer.EncodedSystemName)
+			if node.Token.Kind != lexer.EncodedName || !ok || encoded.Index != tc.wantIndex {
+				t.Fatalf("encoded node = %#v, want EncodedName index %d", node, tc.wantIndex)
+			}
+			if !node.Executable {
+				t.Errorf("encoded node executable = false, want true")
+			}
+
 			cachedProgram, cachedErr := p.Parse()
-			if cachedProgram != nil || cachedErr != err {
-				t.Fatalf("repeated Parse() = (%#v, %p), want nil and cached error %p", cachedProgram, cachedErr, err)
+			if cachedProgram != program || cachedErr != nil {
+				t.Fatalf("repeated Parse() = (%#v, %v), want cached Program %p and nil error", cachedProgram, cachedErr, program)
 			}
-			if p.pos != 0 || p.depth != 0 {
-				t.Fatalf("Parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
+			if p.depth != 0 || p.pos != len(tc.tokens) {
+				t.Fatalf("Parser state = pos %d depth %d, want pos %d depth 0", p.pos, p.depth, len(tc.tokens))
 			}
 		})
 	}
