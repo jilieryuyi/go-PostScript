@@ -1465,11 +1465,11 @@
 - [x] CI #3724（run `50657798916`）完整通过：gofmt、测试、Lexer/Parser 100% 覆盖率、Race、三个 Fuzz、Vet、诊断产物上传和清理。
 - [x] Lexer 测试仍集中于 lexer/lexer_test.go，无生产代码修改、无新增测试文件。
 
-## Increment 1484 — PLANNED
-- [x] 详细开发计划已归档：`docs/plans/2026-12-21-postscript-lexer-all-exponent-overflow-suffix-recovery-increment-1484.md`。
-- [ ] 补充溢出 token 后存在有效后缀时的 All()/Next() 恢复测试。
-- [ ] 验证错误位置、游标边界、后缀 token 和源位置。
-- [ ] 完整 hosted CI 验证。
+## Increment 1485 — COMPLETED
+- [x] 详细开发计划已归档：`docs/plans/2026-12-21-postscript-lexer-all-exponent-overflow-suffix-recovery-increment-1485.md`。
+- [x] 补充溢出 token 后存在有效后缀时的 All()/Next() 恢复测试。
+- [x] 验证错误位置、游标边界、后缀 token 和源位置。
+- [x] CI #3727（run `50658404325`）全部步骤通过。
 
 
 ## Increment 1483 — COMPLETED
@@ -1477,11 +1477,12 @@
 - [x] Verified nil partial tokens, exact *LexError message/position, Next() prefix-token behavior, and deterministic cursor parity.
 - [x] CI #3724 (run 50657798916) passed all 20 steps on source SHA `a3d5bdda1140ab4c618b55fb7ce81f4fb456f8f0`.
 
-## Increment 1484 — IN PROGRESS
+## Increment 1484 — COMPLETED
 - [x] Detailed plan archived before implementation.
-- [ ] Add ParseSource overflow propagation cases inside composite objects.
-- [ ] Verify nil Program and exact diagnostic parity with Lexer.All().
-- [ ] Full hosted CI validation pending.
+- [x] Added ParseSource overflow propagation cases inside array, procedure, dictionary, and nested composite contexts.
+- [x] Verified nil Program and exact diagnostic parity with Lexer.All(), including CRLF-aware source positions.
+- [x] Tests remain in parser/parser_test.go; no new test file or production change.
+- [x] CI #3727 (run `50658404325`) passed all workflow steps on source SHA `60ac637c14f41b56029738e602470615b9bbd3aa`.
 
 
 ### Increment 1484 implementation update — IN PROGRESS
@@ -1491,3 +1492,10 @@
 - [x] Independently checked byte offset, line, and column with CRLF handling.
 - [x] No production changes and no new test files.
 - [ ] Full hosted CI validation pending.
+
+
+## Increment 1485 — COMPLETED
+- [x] Added Lexer.All() overflow suffix-recovery cases for regular names, literal names, and Boolean tokens.
+- [x] Verified exact LexError, cursor at numeric token end, and successful suffix/EOF recovery using both All() and incremental Next().
+- [x] Tests remain consolidated in lexer/lexer_test.go; no production change or new test file.
+- [x] CI #3727 (run `50658404325`) passed all 20 workflow steps on source SHA `60ac637c14f41b56029738e602470615b9bbd3aa`.
