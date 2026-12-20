@@ -1628,3 +1628,13 @@
 - CI #3732 (run 50659925130) confirmed gofmt passes but the full test suite and Race fail on the malformed BOS fixture.
 - Rebuilt the BOS prefix with the same valid four-name record layout used by existing `TestParseSourceWithSystemNameResolverHandlesBOSHitAndMiss`, retaining a late oversized integer after CRLF/comment trivia. Corrected source commit: `2a12f081fcbbdc15078080667a0af9484d692e77`.
 - CI #3733 (run 50660095862) is validating the corrected source; no completion claim yet.
+
+
+## 2026-12-21 — Increment 1488 completed
+- Added `TestParseSourceWithSystemNameResolverSkipsCallbacksOnLateDecimalIntegerOverflow` to parser/parser_test.go. It builds a valid BOS array with four name records, including resolver-addressable Type 3 names, then appends CRLF/comment trivia and a 401-digit decimal integer overflow.
+- Verified ParseSourceWithSystemNameResolver returns nil Program, exact positioned numeric-range `*lexer.LexError`, parity with Lexer.All(), and zero resolver callbacks.
+- CI #3731 (run 50659868642) found an extra blank line and an invalid initial BOS fixture; the race log showed object 0's array range was outside the sequence.
+- Fixed formatting in `6ee514fdab21a9058ff5a5ddb782f742fed41fc6`; corrected the fixture to match the valid four-record BOS layout in `2a12f081fcbbdc15078080667a0af9484d692e77`.
+- CI #3732 (run 50659925130) passed gofmt but failed tests/Race due to the invalid fixture and was superseded.
+- Final CI #3733 (run 50660095862) passed all 20 workflow steps on the corrected exact source SHA: gofmt, full tests, both 100% statement coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
+- No production changes and no new test files; tests remain grouped in parser/parser_test.go.
