@@ -434,64 +434,64 @@ func TestLexStringOctalAndLineContinuationBoundaries(t *testing.T) {
 		name          string
 		source        []byte
 		want          string
-		wantEndLine    int
-		wantEndColumn  int
+		wantEndLine   int
+		wantEndColumn int
 	}{
 		{
 			name:          "octal-three-digit-wraps-to-byte",
 			source:        []byte{'(', '\\', '7', '7', '7', ')'},
 			want:          string([]byte{0xff}),
-			wantEndLine:    1,
-			wantEndColumn:  7,
+			wantEndLine:   1,
+			wantEndColumn: 7,
 		},
 		{
 			name:          "octal-consumes-at-most-three-digits",
 			source:        []byte{'(', '\\', '1', '2', '3', '4', ')'},
 			want:          "S4",
-			wantEndLine:    1,
-			wantEndColumn:  8,
+			wantEndLine:   1,
+			wantEndColumn: 8,
 		},
 		{
 			name:          "octal-one-two-and-three-digit-forms",
 			source:        []byte{'(', '\\', '7', '\\', '1', '2', '\\', '1', '2', '3', ')'},
 			want:          string([]byte{0x07, 0x0a, 'S'}),
-			wantEndLine:    1,
-			wantEndColumn:  12,
+			wantEndLine:   1,
+			wantEndColumn: 12,
 		},
 		{
 			name:          "escaped-lf-is-line-continuation",
 			source:        []byte{'(', 'a', '\\', '\n', 'b', ')'},
 			want:          "ab",
-			wantEndLine:    2,
-			wantEndColumn:  3,
+			wantEndLine:   2,
+			wantEndColumn: 3,
 		},
 		{
 			name:          "escaped-cr-is-line-continuation",
 			source:        []byte{'(', 'a', '\\', '\r', 'b', ')'},
 			want:          "ab",
-			wantEndLine:    2,
-			wantEndColumn:  3,
+			wantEndLine:   2,
+			wantEndColumn: 3,
 		},
 		{
 			name:          "escaped-crlf-is-line-continuation",
 			source:        []byte{'(', 'a', '\\', '\r', '\n', 'b', ')'},
 			want:          "ab",
-			wantEndLine:    2,
-			wantEndColumn:  3,
+			wantEndLine:   2,
+			wantEndColumn: 3,
 		},
 		{
 			name:          "escaped-crlf-then-independent-lf",
 			source:        []byte{'(', 'a', '\\', '\r', '\n', '\n', 'b', ')'},
 			want:          "a\nb",
-			wantEndLine:    3,
-			wantEndColumn:  3,
+			wantEndLine:   3,
+			wantEndColumn: 3,
 		},
 		{
 			name:          "ordinary-crlf-normalizes-to-one-newline",
 			source:        []byte{'(', 'a', '\r', '\n', 'b', ')'},
 			want:          "a\nb",
-			wantEndLine:    2,
-			wantEndColumn:  3,
+			wantEndLine:   2,
+			wantEndColumn: 3,
 		},
 	}
 	for _, tt := range tests {
