@@ -1871,3 +1871,5 @@
 - 另增加 Name 与 String 的精确 payload-end 偏移用例，避免边界覆盖只依赖 uint32 极值或跨界长度。
 - CI #3797 在 gofmt、全量测试、Lexer/Parser 100% 覆盖、Race、Lexer Fuzz 和 Parser Source Fuzz 均通过后，于 Parser token-stream Fuzz 阶段被后续 push 取消；CI #3800 在格式检查报告失败，不能作为验收。
 - CI #3801 对应精确边界测试提交 SHA `0f3fa73277094a08cba184f4664f7185ef943837`，最终验收待其完整结果。Increment 1513 保持 IN PROGRESS。
+
+- CI #3800 检出新增测试的结构体字段对齐问题，以及对象记录区 alias 场景的预期诊断文本与解码器实际错误不符；已在 `72765f742d830fa6ee33cdd24e064b611276e199` 修正两处测试，不涉及生产代码。
