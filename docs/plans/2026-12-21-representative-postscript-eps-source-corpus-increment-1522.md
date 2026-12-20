@@ -102,3 +102,11 @@ This is a parser integration smoke test, not a claim of complete PLRM or DSC con
 - [x] Corrected the helper to use actual Go CRLF escapes and removed the redundant blank line in source commit fb0a2abab9668e582a837afb1d67ada60374aed1.
 - [x] No production code changes; test and fuzz seed now share the same correctly encoded sample.
 - [ ] Replacement CI must pass all gates on the corrected source SHA.
+
+
+### CI #3823 progress
+- [x] CI #3823 checks out corrected source SHA fb0a2abab9668e582a837afb1d67ada60374aed1.
+- [x] gofmt passed.
+- [x] Full `go test ./...` passed, including EPS ParseSource regression and shared parity Fuzz seed.
+- [x] Lexer and Parser statement coverage gates passed at 100.0% each; coverage reports uploaded.
+- [ ] Race, three Fuzz targets, Vet, and diagnostics remain running/pending.
