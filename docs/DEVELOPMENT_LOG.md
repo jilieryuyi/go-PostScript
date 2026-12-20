@@ -8428,3 +8428,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 ## Increment 1413 CI checkpoint — 2026-12-20
 - Rechecked CI #3591 (run ID `50606812314`): still queued, no steps or downloadable logs. The job targets the new Lexer test commit.
 - CI #3588 had been cancelled before execution. No green CI claim is made; hold further source pushes until #3591 starts or completes.
+
+
+## Increment 1414 — 2026-12-20: binary introducer/comment terminator cross-product
+- Extended the existing `TestLexBinaryTokenIntroducersRemainDataInStringsAndComments` in `lexer/lexer_test.go` to cross all bytes 128–159 with LF, CR, CRLF, and Form Feed comment terminators (128 combinations). No extra test file or production code change.
+- Test-only commit: `db7a50727eea3baab6aeeb14cb993c5c4766c99b`.
+- CI #3591 was cancelled by concurrency after the new source push superseded its queued validation. Replacement run has not yet appeared; test outcome remains unverified.
+- Plan: `docs/plans/2026-12-20-lexer-binary-introducer-line-ending-cross-product-increment-1414.md`.
