@@ -786,3 +786,9 @@
 - [x] Plan archived: `docs/plans/2026-12-20-nested-bos-dictionary-crlf-key-value-increment-1449.md`.
 - [ ] Add nested BOS dictionary key/value CRLF regression for variants 128–131 in `parser/parser_test.go`.
 - [ ] Hosted CI validation pending.
+
+
+## Increment 1449 — IN PROGRESS
+- [x] Added nested BOS dictionary key/value CRLF regression for variants 128–131 in existing `parser/parser_test.go`.
+- [x] Asserted outer/inner pair order, decoded values, BOS spans, and following ASCII spans at both nesting levels.
+- [ ] Hosted CI validation pending for source commit `c7c399f2400e21fdeca7a608deaa2bcbce3b7a1e`.
