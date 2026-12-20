@@ -7316,3 +7316,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Inspect Go CI #3528 (`50591252299`) on `3f835d4` after the queued job starts and completes.
 - [ ] Continue only from concrete #3528 diagnostics; preserve 100.0% Lexer/Parser gates and consolidated module test files.
 - Status: prior failure diagnosed and test expectation corrected; latest source validation is queued, not passed.
+
+
+### 2026-12-20 — Increment 1368: CI runner queue checkpoint
+- [x] Archive `docs/plans/2026-12-20-ci-runner-queue-and-parser-validation-increment-1368.md`.
+- [x] Recheck Go CI #3528 (`50591252299`) and job `156105493117`: both remain queued; no start time, steps, or logs.
+- [x] Confirm workflow is active, targets `ubuntu-24.04`, and uses same-ref `cancel-in-progress: true`.
+- [x] Confirm no newer workflow run superseded #3528.
+- [ ] Await runner allocation and inspect #3528 full test, coverage, Race, fuzz, and vet results.
+- [ ] After validation, proceed to the next concrete Parser gap; keep module tests consolidated and preserve 100.0% Lexer/Parser statement coverage.
+- Status: source validation blocked on GitHub-hosted runner queue; no new source changes and no pass claimed.
