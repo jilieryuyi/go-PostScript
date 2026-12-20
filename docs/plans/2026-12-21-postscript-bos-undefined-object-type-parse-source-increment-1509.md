@@ -11,12 +11,12 @@ Complete the public ParseSource integration matrix for the BOS object-type names
 
 ## Planned work
 - [x] Audit the BOS decoder's complete object-type switch and existing ParseSource rejection coverage.
-- [ ] Add one consolidated table-driven test in `parser/parser_test.go` for all 119 undefined object type codes 7, 8, and 11–127.
-- [ ] Exercise both executable-attribute states (high bit clear/set) for each undefined 7-bit type code.
-- [ ] Cover all four BOS sequence encodings (128–131) and top-level, array, procedure, and dictionary-value contexts.
-- [ ] Assert `*lexer.LexError`, exact type-code diagnostic, no partial Program, and exact BOS introducer position.
-- [ ] Keep the tests in the existing parser test file; no new test file and no production changes unless a reproducible defect is found.
-- [ ] Run focused tests and all hosted CI gates on the final source SHA.
+- [x] Add one consolidated table-driven test in `parser/parser_test.go` for all 119 undefined object type codes 7, 8, and 11–127.
+- [x] Exercise both executable-attribute states (high bit clear/set) for each undefined 7-bit type code.
+- [x] Cover all four BOS sequence encodings (128–131) and top-level, array, procedure, and dictionary-value contexts.
+- [x] Assert `*lexer.LexError`, exact type-code diagnostic, no partial Program, and exact BOS introducer position.
+- [x] Keep the tests in the existing parser test file; no new test file and no production changes unless a reproducible defect is found.
+- [x] Run focused tests and all hosted CI gates on the final source SHA.
 
 ## Acceptance criteria
 - Every undefined object type code in the 7-bit namespace is rejected consistently through public ParseSource.
@@ -31,3 +31,7 @@ Complete the public ParseSource integration matrix for the BOS object-type names
 - No new parser test file.
 - No production-code changes absent a demonstrated defect.
 - CI failures must be diagnosed and fixed before marking Increment 1509 complete.
+
+ 
+## CI completion
+- [x] CI #3787 (run `50672743180`) passed every workflow step on corrected source SHA `f23a6c8105d02aff9466055fcf3812da721df55b`.
