@@ -7298,3 +7298,15 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 ## Increment 1331 — composite fixture capacity
 - [x] Raised the nested-composite access test operand capacity to avoid an incidental overflow while it intentionally preserves operands from failed operations.
 - [ ] Consolidated CI #3494 is queued; no validation pass claimed.
+
+
+
+
+## Increment 1332 — Parser CI regression reconciliation
+- [x] Inspected current main, recent CI runs, and #3487 diagnostics.
+- [x] Corrected the byte-147 lexical diagnostic assertion to match the Lexer’s explicit unsupported Display PostScript encoded user-name classification.
+- [x] Corrected the resolver parity test to tokenize without a Lexer-level resolver and resolve at the Parser stage.
+- [ ] Run focused Parser tests and full CI on the exact current source; no test pass is claimed before execution.
+- [ ] Investigate Parser cursor/preflight, BOS graph, resolver cache, snapshot aliasing, and binary source-position failures using current-source diagnostics.
+- [ ] Reconcile remaining VM failures from current-source CI while keeping tests grouped in vm/vm_test.go.
+- Plan archive: docs/plans/2026-12-20-parser-ci-regression-reconciliation-increment-1332.md
