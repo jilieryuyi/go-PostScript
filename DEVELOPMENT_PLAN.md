@@ -1543,8 +1543,8 @@
 ## Increment 1497 — Boolean and null-like atom ParseSource integration — IN PROGRESS
 - [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-boolean-parse-source-increment-1497.md`.
 - [x] Audited Lexer boolean classification and Parser Boolean payload validation; identified no focused public ParseSource matrix for ASCII and binary Boolean primitives across all composite contexts.
-- [ ] Add ASCII true/false, numeric-lookalike words, and literal-name controls in array, procedure, and dictionary value contexts.
-- [ ] Add binary Boolean primitive coverage through ParseSource in the same three contexts.
-- [ ] Assert token kinds/values, executable attributes, raw token spelling, AST order, and source spans.
-- [ ] Run hosted CI and require every workflow step to pass.
+- [x] Added ASCII true/false, numeric-lookalike words, literal-name controls, and null-like name classification in array, procedure, and dictionary value contexts.
+- [x] Added binary Boolean primitive coverage through ParseSource in the same three contexts.
+- [x] Asserted token kinds/values, executable attributes, raw token spelling/bytes, AST order, and exact source spans.
+- [ ] Hosted CI #3756 (run `50665640894`) queued on final test source SHA `5cdd9da955c8216f0a354557d91492fde012eea6`; all steps must pass.
 - Plan: `docs/plans/2026-12-21-postscript-boolean-parse-source-increment-1497.md`.
