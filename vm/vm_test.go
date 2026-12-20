@@ -1240,13 +1240,10 @@ func TestStoppedCatchesStopAndReturnsFalseOnNormalCompletion(t *testing.T) {
 		if result.Kind != object.BooleanKind || result.Value != want {
 			t.Fatalf("stopped result = %#v, want %v", result, want)
 		}
-		if stop && context.OperandStack.Len() != 0 {
-			t.Fatalf("stop did not discard remaining procedure work")
-		}
-		if !stop {
-			if got, _ := context.OperandStack.Pop(); got.Kind != object.IntegerKind || got.Value != int64(9) {
-				t.Fatalf("normal stopped body result = %#v", got)
-			}
+		// stop unwinds pending execution work, but PostScript explicitly
+		// preserves operand-stack values produced before the stop.
+		if got, _ := context.OperandStack.Pop(); got.Kind != object.IntegerKind || got.Value != int64(9) {
+			t.Fatalf("stopped body operand = %#v, want preserved integer 9", got)
 		}
 	}
 }
