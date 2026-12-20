@@ -387,3 +387,10 @@
 - [x] Added table-driven adjacency regression coverage in the existing Lexer test file; no new test file and no production-code changes.
 - [ ] Runtime/format validation pending. The latest CI run must be checked; do not infer success from a queued run.
 - Source commit: `b32450070bfe562ed7a002b529f478bd7f26222d`.
+
+
+## Increment 1421 — Multiline lexical-error recovery boundaries
+- [x] Incremental plan archived on `main`.
+- [x] Existing Lexer recovery test matrix now covers malformed hex/ASCII85 after CRLF and verifies exact next-token spans and stable repeated EOF positions.
+- [ ] Formatting and runtime validation remain pending; hosted CI state must be checked independently.
+- Source commit: `10c4f86c6d200571f720e736b6daf7c41003d209`.
