@@ -33,3 +33,9 @@ Every invalid scale is rejected through ParseSource for all four BOS variants an
 - [x] Added one consolidated ParseSource integration test in `parser/parser_test.go`; no new test file or production change.
 - [x] Source commit: `679bd27d9f73f392775ea482e6ec8b0353af1b86`.
 - [ ] Focused and hosted CI validation pending; increment remains IN PROGRESS until all gates pass.
+
+
+## CI follow-up
+- [x] CI #3767 (run `50668735967`) detected a Go formatting failure; inspection of the authored diff identified the standard-library import ordering in `parser/parser_test.go`.
+- [x] Corrected import ordering in commit `b95bbac61b9644aeb38d203ee027c9edac596a09` without changing test behavior.
+- [ ] Full hosted CI on the formatting fix commit is required; Increment 1503 remains IN PROGRESS.
