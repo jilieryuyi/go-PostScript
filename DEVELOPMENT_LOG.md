@@ -1569,3 +1569,10 @@
 - CI #3725 and #3726 did not pass: gofmt identified an extra blank line before the new Lexer test (the test step was skipped). Removed the extra blank line in commit `60ac637c14f41b56029738e602470615b9bbd3aa`.
 - CI #3727 (run `50658404325`) passed the complete workflow on that exact source SHA: gofmt, full tests, Lexer/Parser 100% statement coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
 - Both increments contain test-only changes; no production changes and no new test files. Same-module tests remain consolidated in lexer/lexer_test.go and parser/parser_test.go.
+
+
+## 2026-12-21 — Increment 1486 planned
+- Audited the decimal numeric conversion path and existing tests. `parseNumber` already rejects a 401-digit decimal integer when float64 conversion overflows, and a unit test covers that helper-level result.
+- Identified a public Lexer coverage gap: the existing range-error integration test checks radix overflow and decimal-real overflow, but not a syntactically valid decimal integer beyond finite float64.
+- Archived Increment 1486 before implementation. The plan adds positive/negative public classification cases and an after-CRLF recovery case with valid prefix and suffix, checking All()/Next() parity, exact diagnostic position, cursor boundary, and suffix token span.
+- Planned tests remain in `lexer/lexer_test.go`; no new test file and no production change unless a defect is demonstrated.
