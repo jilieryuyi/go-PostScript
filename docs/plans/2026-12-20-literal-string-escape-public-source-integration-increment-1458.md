@@ -29,3 +29,7 @@ Reuse `parser/parser_test.go`; existing Lexer escape tests remain in `lexer/lexe
 ## Risks / notes
 - This is integration coverage for already-supported lexical semantics, not a new escape-language feature.
 - Raw CRLF inside a literal string normalizes to a single LF in the decoded value; escaped CRLF is removed as a line continuation.
+
+## CI correction
+- CI #3663 (`50642615195`) rejected incorrect expected byte offsets and line/column positions in the new regression; formatting and coverage collection/gates passed, but the test failure prevents treating the run as valid.
+- Corrected the expected spans in source commit `606c0fc1b758c82b858c3fcac7707cfb13450bdb`. Replacement hosted CI must pass all gates before closure.
