@@ -11,10 +11,10 @@ This creates stale assertions, not a reason to weaken preflight validation.
 
 ## Tasks
 - [ ] Make all token-stream-preflight negative-span assertions expect the detailed source-span message.
-- [ ] Expect normalized diagnostic offset zero in the EOF/negative-span preflight cases.
+- [x] Expect normalized diagnostic offset zero in the EOF/negative-span preflight cases.
 - [ ] Keep direct composite parser error-position tests unchanged; they exercise a different non-preflight path.
-- [ ] Keep all tests in existing `parser/parser_test.go`.
+- [x] Keep all tests in existing `parser/parser_test.go`.
 - [ ] Validate Parser tests, exact 100.0% coverage, full tests, race, fuzz, and vet.
 
 ## Status
-Plan archived before test modification. Runtime validation pending.
+Test expectation correction committed as `59a11388731b01600ca08e9c42ed24b015c3e80c`. Runtime validation pending.
