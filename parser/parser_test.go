@@ -46115,3 +46115,70 @@ func TestParseSourcePreservesRawNonUTF8NameBytesAcrossNestedComposites(t *testin
 	}
 	assertToken(dictionary.Children[1].Token, lexer.Name, rawName, rawName)
 }
+
+
+func TestParseSourceEveryHighBitNameByteRoundTrips(t *testing.T) {
+	nameBytes := make([]byte, 0xFF-0xA0+1)
+	for value := 0xA0; value <= 0xFF; value++ {
+		nameBytes = append(nameBytes, byte(value))
+	}
+
+	source := []byte{'['}
+	executableStart := len(source)
+	source = append(source, nameBytes...)
+	source = append(source, ' ')
+
+	literalStart := len(source)
+	source = append(source, '/')
+	source = append(source, nameBytes...)
+	source = append(source, ' ')
+
+	immediateStart := len(source)
+	source = append(source, '/', '/')
+	source = append(source, nameBytes...)
+	source = append(source, ']')
+
+	program, err := ParseSource(source)
+	if err != nil {
+		t.Fatalf("ParseSource() rejected high-bit name bytes 0xA0–0xFF: %v", err)
+	}
+	if program == nil || len(program.Nodes) != 1 {
+		t.Fatalf("ParseSource() roots = %#v, want one array", program)
+	}
+	array := program.Nodes[0]
+	if array.Kind != ArrayNode || len(array.Children) != 3 {
+		t.Fatalf("array = %#v, want three name operands", array)
+	}
+	if array.Token.Kind != lexer.ArrayStart || array.Token.Start != (lexer.Position{Offset: 0, Line: 1, Column: 1}) ||
+		array.Token.End != (lexer.Position{Offset: 1, Line: 1, Column: 2}) {
+		t.Errorf("array opening token = %#v, want exact one-byte opening span", array.Token)
+	}
+
+	assertName := func(node Node, kind lexer.Kind, spelling []byte, executable bool, start int) {
+		t.Helper()
+		if node.Kind != AtomNode || node.Token.Kind != kind || node.Token.Text != string(spelling) ||
+			node.Executable != executable {
+			t.Errorf("name node = %#v, want kind=%s bytes=% x executable=%t",
+				node, kind, spelling, executable)
+			return
+		}
+		value, ok := node.Token.Value.(string)
+		if !ok || value != string(nameBytes) {
+			t.Errorf("name value bytes = % x, want all bytes 0xA0–0xFF", []byte(value))
+		}
+		wantStart := lexer.Position{Offset: start, Line: 1, Column: start + 1}
+		end := start + len(spelling)
+		wantEnd := lexer.Position{Offset: end, Line: 1, Column: end + 1}
+		if node.Token.Start != wantStart || node.Token.End != wantEnd {
+			t.Errorf("name %s span = [%+v, %+v), want [%+v, %+v)",
+				kind, node.Token.Start, node.Token.End, wantStart, wantEnd)
+		}
+		if start < 0 || end > len(source) || string(source[start:end]) != string(spelling) {
+			t.Errorf("source bytes do not match name spelling % x at offset %d", spelling, start)
+		}
+	}
+
+	assertName(array.Children[0], lexer.Name, nameBytes, true, executableStart)
+	assertName(array.Children[1], lexer.LiteralName, append([]byte{'/'}, nameBytes...), false, literalStart)
+	assertName(array.Children[2], lexer.ImmediatelyEvaluatedName, append([]byte{'/', '/'}, nameBytes...), false, immediateStart)
+}
