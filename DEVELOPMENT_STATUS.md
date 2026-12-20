@@ -2661,3 +2661,10 @@
 - [x] End-to-end BOS regression added to existing `vm/vm_test.go`; no new test file.
 - [x] Covers top-level BOS execution and nested-procedure deferral until explicit invocation.
 - [ ] Hosted CI full acceptance on the latest test commit.
+
+
+### Increment 1530 — COMPLETED
+- [x] Plan and implementation incrementally archived.
+- [x] BOS top-level immediate execution and procedure-context deferral regression added to existing `vm/vm_test.go`.
+- [x] Hosted CI #3840 passed on exact final SHA `06fd7b7084f1dffe45d1295de2b0c9a7275267c0`.
+- [x] gofmt, all package tests, Lexer/Parser 100% statement coverage, Race, three Fuzz targets, and Vet all passed.
