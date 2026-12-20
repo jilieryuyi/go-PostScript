@@ -41,3 +41,11 @@ Scope: Ensure a late ASCII decimal integer lexical overflow prevents all earlier
 - Verified ParseSourceWithSystemNameResolver returns nil Program, the exact positioned numeric-range `*lexer.LexError`, parity with Lexer.All(), and zero resolver callbacks.
 - CI #3731 (run `50659868642`) reported an extra blank line before the new test; corrected in commit `6ee514fdab21a9058ff5a5ddb782f742fed41fc6`.
 - CI #3732 (run `50659925130`) is queued/in progress; full validation pending.
+
+
+### CI-driven fixture correction
+- CI #3731 (run `50659868642`) showed the initial BOS fixture was malformed: its array descriptor referenced a range outside the sequence. The race test log exposed the exact error before reaching the late integer overflow.
+- CI #3731 also detected one extra blank line; both issues were addressed in subsequent source commits.
+- CI #3732 (run `50659925130`) passed gofmt but failed the full tests and Race on the same malformed fixture; the run is superseded by the corrected fixture commit.
+- Rebuilt the BOS prefix using the complete four-name valid fixture pattern from the existing passing `TestParseSourceWithSystemNameResolverHandlesBOSHitAndMiss` regression. Corrected source commit: `2a12f081fcbbdc15078080667a0af9484d692e77`.
+- CI #3733 (run `50660095862`) is the validation run for the corrected source; final result pending.
