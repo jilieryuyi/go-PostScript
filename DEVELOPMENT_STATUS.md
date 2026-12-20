@@ -6570,3 +6570,10 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] BOS error precedence and extended-header boundary fixture require specification-aligned review before edits.
 - [ ] Parser shared-cycle expansion/procedure order and VM control scopes/round/budget/dictionary key handling remain open.
 - [ ] CI #3408 is queued; defer source pushes until it completes.
+
+
+## Increment 1268 — CI #3408 coverage finding
+- [x] Downloaded coverage artifact `17342172292` during the active run.
+- [x] Parser coverage is 100%; Lexer has exactly one uncovered pending-CR/non-LF branch at `lexer/binary.go`.
+- [ ] Simplify the unreachable branch: pendingCR is only set when the next source byte is LF, so preserve split CRLF behavior without a defensive impossible branch.
+- [ ] Await CI #3408 completion before source push; Race/Fuzz/vet still running.
