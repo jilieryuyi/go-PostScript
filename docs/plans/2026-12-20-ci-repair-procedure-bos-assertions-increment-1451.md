@@ -32,3 +32,9 @@ Repair the compile errors introduced by Increment 1450's grouped Parser regressi
 - [x] Kept the fix in existing `parser/parser_test.go`; no new test file and no production change.
 - Source commit: `b3d84cd314c72194eed5dcbbfd873414fc74acd7`.
 - [ ] Hosted CI validation pending.
+
+## Final validation closure
+- [x] CI #3647 (run `50638423174`) passed on correction source SHA `b3d84cd314c72194eed5dcbbfd873414fc74acd7`.
+- [x] gofmt, full tests, Lexer/Parser 100.0% statement coverage and gate, Race, all three Fuzz targets, Vet, diagnostics upload, and job completion passed.
+- [x] Increment 1451 is closed.
+- CI run: https://github.com/jilieryuyi/go-PostScript/actions/runs/50638423174
