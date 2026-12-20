@@ -33,3 +33,6 @@ Reuse `parser/parser_test.go`; existing Lexer escape tests remain in `lexer/lexe
 ## CI correction
 - CI #3663 (`50642615195`) rejected incorrect expected byte offsets and line/column positions in the new regression; formatting and coverage collection/gates passed, but the test failure prevents treating the run as valid.
 - Corrected the expected spans in source commit `606c0fc1b758c82b858c3fcac7707cfb13450bdb`. Replacement hosted CI must pass all gates before closure.
+
+- CI diagnostics refined the correction: the decoded octal byte expectation must be the BEL character (`\a` in the Go literal), the escaped-CRLF string ends at line 2 column 7, and the raw-CRLF string ends at line 3 column 3. Corrected in source commit `0cea002daf39e8f4f36fcf976b52a9b3df5805c3`.
+- CI #3663 was superseded; CI #3665 validates the corrected source.
