@@ -16,7 +16,7 @@ Branch: `main`
 - [x] Restored the established 8-byte record-boundary validation and deterministic unaligned/out-of-range diagnostics (`6611f9a`).
 - [x] Classified array references entering/crossing character-data separately from out-of-sequence references; overlap diagnostic retains the legacy array-reference wording (`0e36511`).
 - [ ] Keep BOS regressions in existing `lexer/lexer_test.go`; do not create a new test file.
-- [ ] CI #3416–#3418 were cancelled by corrective pushes. CI #3419 (run `50570377720`, commit `0e36511`) is queued for the corrected implementation. No validation pass is claimed.
+- [ ] CI #3416–#3418 were cancelled by corrective pushes. CI #3419 (run `50570377720`) was superseded by the combined validation run #3420 (run `50570567969`, commit `c75282c`) after the Parser diagnostic fix was added. #3420 is in progress; no validation pass is claimed.
 - [ ] Update plan/status/archive with completion state and CI evidence.
 
 ## Validation
