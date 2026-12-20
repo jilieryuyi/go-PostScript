@@ -7555,3 +7555,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Clear implementation reviewed; it zeroes live backing slots before truncation.
 - [ ] Add regression assertion to existing `vm/vm_test.go`; no new test file.
 - [ ] Tests/CI verification pending; run #50587802311 remains queued.
+
+
+### Increment 1358 progress update
+- [x] Added Clear backing-slot zeroing regression coverage in existing `vm/vm_test.go`.
+- [x] Existing implementation retained; no unnecessary production-code change.
+- [x] Commit: `cd7cb716b7b1adf6c74d8853e48d1ad595690c8c`.
+- [ ] Test execution pending; no pass is claimed.
+- [ ] Existing CI #50587802311 remains queued; no new run returned for the latest commit.
