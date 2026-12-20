@@ -457,4 +457,4 @@ The decoder validates offset/length pairs with subtraction-based unsigned bounds
 - All four cases verify cycle closure is rejected at maxDepth 3 and accepted at maxDepth 4; the AST terminates in a finite leaf retaining the original array-reference metadata.
 - ASCII prefix and suffix names remain intact around the BOS sequence.
 - This is a focused cyclic-reference integration matrix, not a complete recursive object graph conformance claim.
-- Source commit: `d373b0ef2668555027b196f2bae94e06f1a91e1e`; CI #3620 found a test-only expected-reference-offset mismatch, corrected in `2a4470d3a1533499cee2bc168e5b4e9b9fdceaaf`. Final CI pending.
+- Source commit: `d373b0ef2668555027b196f2bae94e06f1a91e1e`; CI #3620 found a test-only expected-reference-offset mismatch, corrected in `2a4470d3a1533499cee2bc168e5b4e9b9fdceaaf`. CI #3621 (run `50614314370`) passed gofmt, full tests, 100% Lexer/Parser statement coverage and gate, Race, all Fuzz targets, and Vet.
