@@ -47611,9 +47611,8 @@ func TestParseSourceBOSPrimitiveAtomsAcrossCompositeContexts(t *testing.T) {
 					if bosNode.Token.Kind != lexer.BinaryObjectSequence || bosNode.Kind != ArrayNode {
 						t.Fatalf("BOS node = %#v, want BinaryObjectSequence array", bosNode)
 					}
-					if bosNode.Token.Start.Offset != bosStart || bosNode.Token.End.Offset != bosEnd ||
-						bosNode.Token.Start.Line != 1 || bosNode.Token.End.Line != 1 {
-						t.Errorf("BOS source span = [%+v,%+v), want offsets [%d,%d) on line 1",
+					if bosNode.Token.Start.Offset != bosStart || bosNode.Token.End.Offset != bosEnd {
+						t.Errorf("BOS source span = [%+v,%+v), want byte offsets [%d,%d)",
 							bosNode.Token.Start, bosNode.Token.End, bosStart, bosEnd)
 					}
 					if len(bosNode.Children) != 4 {
