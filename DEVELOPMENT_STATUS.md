@@ -116,3 +116,10 @@
 - [x] Remove the historical gofmt failure (extra blank line) from consolidated `lexer/lexer_test.go` — commit `a71764dc494f4b56bf3d7315e6e827159a0b567e`.
 - [x] Add a direct malformed ASCII85 payload test to cover the decoder error return path without bypassing production validation in normal scanning.
 - [ ] CI #3549 (`50598832059`) queued for exact source SHA `a71764dc494f4b56bf3d7315e6e827159a0b567e`; await full test, race, coverage, fuzz and vet results.
+
+
+## Increment 1384 — exact midpoint fixture correction
+- [x] Replace the truncated 500-digit pseudo-midpoint with the complete 752-significant-digit exact decimal representation of (2^{-1075}), for both positive and negative cases.
+- [x] Keep all cases in existing `lexer/lexer_test.go`; no additional test file or production code change.
+- [ ] CI #3550 (`50598974099`) pending against source SHA `9c36ddc9f64fd0ba62f718cd12f3444a65d68d1b`; await gofmt, tests, 100% Lexer/Parser coverage, Race, Fuzz and Vet.
+- [ ] Runtime ties-to-even assertion and Increment 1384 acceptance remain pending until the corrected CI completes.
