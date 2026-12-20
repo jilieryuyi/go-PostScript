@@ -822,3 +822,11 @@
 - CI #3637 (run `50618307992`, final source SHA `ae7a28caa32c35a19e7895274613352b0da7a382`) passed gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
 - Closed Increment 1445; detailed plan: `docs/plans/2026-12-20-bos-nested-composite-error-diagnostics-increment-1445.md`.
 - Confirmed post-BOS EOF and mismatched-closer diagnostics point to exact source positions.
+
+
+## 2026-12-20 — Increment 1446 implementation
+- Archived `docs/plans/2026-12-20-bos-crlf-comment-continuation-increment-1446.md` before source changes.
+- Added `TestParseSourceBOSCRLFCommentPreservesFollowingDictionarySpans` to `parser/parser_test.go`.
+- The test verifies a nested BOS dictionary value followed by a CRLF-terminated comment preserves subsequent ASCII key/value order and exact source spans.
+- Source test commit: `7762930b57b7d33933aba024a01bbfba7ee725b2`; hosted CI pending.
+- No production changes or new test files.
