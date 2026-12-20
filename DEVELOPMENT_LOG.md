@@ -2653,3 +2653,10 @@
 - 只修改 `parser/parser_test.go`，不修改生产代码、不新增测试文件。
 - 计划归档：`docs/plans/2026-12-20-parser-nested-dictionary-rollback-increment-1370.md`。
 - CI 配置 `.github/workflows/ci.yml` 的 push paths 过滤器不包含文档，因此本轮包含 Go 测试文件改动以触发新 CI。尚未获得运行结果，不宣称测试通过。
+
+
+## 2026-12-20 — CI reconciliation for Increments 1368–1370
+- 重新检查旧 CI #50593198339：状态已从 queued 更新为 completed/success。日志确认 gofmt、`go test ./...`、Lexer/Parser 100.0% statement coverage、`go test -race ./...`、Lexer Fuzz、Parser source Fuzz、Parser arbitrary-token Fuzz 和 `go vet ./...` 全部成功。
+- 因此将 Increment 1368 的运行验收及 Increment 1369 对应源代码基线的 CI 验证更新为完成。
+- Increment 1370 提交 `021241cbf7f61328dcdea313bf4dfde2d8ceca7a` 已触发 CI #50593791693，Job #156113240332 目前仍 queued；新增加的嵌套 Dictionary depth 断言尚未获得测试结果。
+- 计划和状态文档据此更新，不将旧 CI 成功误记为新提交已通过。
