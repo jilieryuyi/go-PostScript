@@ -7148,3 +7148,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] After the current run advances or terminates, add the missing boundary assertions to the existing VM test file and validate.
 - [ ] Full tests, Lexer/Parser 100% coverage, race, fuzz, vet, and gofmt must pass before validation is complete.
 - Plan archive: `docs/plans/2026-12-20-peek-boundary-audit-increment-1355.md`.
+
+
+## Increment 1356 — VM OperandStack Peek boundary regression tests
+- [x] Rechecked prior Go CI #50587502137: still queued with no job steps/logs.
+- [x] Archived the incremental plan at `docs/plans/2026-12-20-vm-peek-boundaries-increment-1356.md`.
+- [ ] Add negative depth, depth equal to stack length, and empty-stack Peek assertions to the existing `vm/vm_test.go`; verify failed reads do not mutate stack state.
+- [ ] Execute focused VM tests and `go test ./...`; inspect the newly triggered CI.
+- [ ] Complete race, vet, formatting, fuzz, and Lexer/Parser coverage gates with recorded evidence.
