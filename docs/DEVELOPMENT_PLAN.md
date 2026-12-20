@@ -7480,3 +7480,8 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Added a single exhaustive matrix test to `lexer/lexer_test.go` for bytes 128–159 inside parenthesized strings and comments.
 - [x] Committed test-only change `fdda8592a19615e851a1199a5c0006522404cfe1` to `main`.
 - [ ] Run focused Lexer tests, `go test ./...`, formatting, coverage, Race, Fuzz, and Vet; hosted validation is still outstanding.
+
+### Increment 1413 CI checkpoint
+- CI #3591 (run ID `50606812314`, job `156153887957`) targets the Lexer matrix test commit and remains queued with no steps/logs.
+- CI #3588 was cancelled before runner execution; neither run establishes a green result.
+- Avoid additional source pushes until #3591 advances, so the validation run is not needlessly superseded.
