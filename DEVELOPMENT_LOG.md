@@ -2704,3 +2704,11 @@
 - 源码提交：`4c765f1db5360958e6ffaef8ceffd45d3c68f146`。
 - Increment 1372 原 CI #50594430513 因后续源码提交触发 concurrency cancel-in-progress 而取消，测试步骤未执行；新的 CI #50594714560 将同时验证 radix 边界和本次修复，目前仍 queued。
 - 计划归档：`docs/plans/2026-12-20-ascii85-zero-shorthand-capacity-increment-1373.md`。
+
+
+## 2026-12-20 — Increment 1372/1373 combined CI result
+- CI #50594714560 completed successfully for source commit `4c765f1db5360958e6ffaef8ceffd45d3c68f146`.
+- All gates passed: `go test ./...`, gofmt, Lexer statement coverage 100.0%, Parser statement coverage 100.0%, `go test -race ./...`, FuzzLexerNeverPanics, FuzzParserNeverPanics, FuzzParserArbitraryTokenStreams and `go vet ./...`.
+- Increment 1372 Radix signed-boundary tests and Increment 1373 ASCII85 zero-shorthand capacity fix are now fully validated.
+- The docs-only status correction is committed separately; it does not alter the validated source commit.
+- CI: https://github.com/jilieryuyi/go-PostScript/actions/runs/50594714560

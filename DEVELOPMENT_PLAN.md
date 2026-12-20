@@ -7389,20 +7389,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 
 ## Increment 1372 — PostScript radix integer two's-complement boundaries
-- [x] Compared radix conversion with PLRM third-edition §3.2: unsigned lexical value maps to the same two's-complement integer-object bit pattern.
-- [ ] Add lexer and direct conversion regressions for MaxInt64, MinInt64 and the adjacent negative value.
-- [x] Keep changes in the existing lexer test module; do not create a new test file.
-- [ ] Validate the exact source commit through full CI.
+- [x] Compared radix conversion with PLRM third-edition §3.2.
+- [x] Added MaxInt64, MinInt64 and -2 lexer/direct conversion cases in existing `lexer/lexer_test.go`.
+- [x] Preserved all-ones → -1 and uint64-overflow coverage; no production change or new test file.
+- [x] Full CI #50594714560 passed: tests, gofmt, Lexer/Parser statement coverage 100.0%, Race, all three Fuzz jobs and Vet.
 - Plan archive: `docs/plans/2026-12-20-postscript-radix-twos-complement-increment-1372.md`.
 
-- [x] Added radix signed-boundary lexer and direct conversion cases (MaxInt64, MinInt64, -2) in existing `lexer/lexer_test.go`.
-- [x] Preserved existing all-ones and uint64-overflow assertions; no production code or new test file.
-- [ ] CI #50594430513 is queued; complete validation only after all CI gates are inspected.
-
-
 ## Increment 1373 — ASCII85 zero-shorthand output capacity
-- [x] Identified capacity mismatch: ASCII85 `z` expands one encoded byte to four decoded bytes, while prior allocation assumed regular tuple density.
-- [x] Fixed `decodeASCII85Token` by reserving four additional bytes per zero shorthand.
-- [x] Added `zzz` and ten-`z` regression cases to existing `lexer/lexer_test.go`; no new test file.
-- [ ] Full CI #50594714560 pending; it validates both Increment 1372 radix boundaries and this fix.
+- [x] Fixed decoder destination sizing by reserving four bytes per `z` shorthand.
+- [x] Added three-`z` and ten-`z` regression cases in existing `lexer/lexer_test.go`.
+- [x] Full CI #50594714560 passed: tests, gofmt, Lexer/Parser statement coverage 100.0%, Race, all three Fuzz jobs and Vet.
 - Source commit: `4c765f1d`; plan: `docs/plans/2026-12-20-ascii85-zero-shorthand-capacity-increment-1373.md`.

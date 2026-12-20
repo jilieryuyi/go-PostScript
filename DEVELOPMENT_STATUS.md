@@ -7740,11 +7740,13 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 
 
 ## Increment 1372 — PostScript radix integer two's-complement boundaries
-- [x] Added MaxInt64, MinInt64 and -2 radix cases in existing Lexer tests.
-- [ ] Original CI #50594430513 was cancelled by the next source push before tests executed. Combined validation is pending in #50594714560.
+- [x] Added MaxInt64, MinInt64 and -2 radix cases to existing lexer range and direct `parseNumber` tests.
+- [x] Kept tests grouped in `lexer/lexer_test.go`.
+- [x] Combined CI #50594714560 passed all gates: normal tests, gofmt, Lexer/Parser 100.0% statement coverage, Race, three Fuzz jobs and Vet.
+- Source commit: `db3c28d`.
 
 ## Increment 1373 — ASCII85 zero-shorthand output capacity
 - [x] Fixed output buffer sizing for ASCII85 `z` shorthand expansion.
 - [x] Added three-`z` and ten-`z` regression cases in `lexer/lexer_test.go`.
-- [ ] CI #50594714560 pending; no validation pass claimed.
+- [x] Combined CI #50594714560 passed all gates: normal tests, gofmt, Lexer/Parser 100.0% statement coverage, Race, three Fuzz jobs and Vet.
 - Source commit: `4c765f1d`.

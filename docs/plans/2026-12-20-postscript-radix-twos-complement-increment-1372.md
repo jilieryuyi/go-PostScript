@@ -51,8 +51,7 @@ radix encodings for MaxInt64, MinInt64, and -2. The all-ones → -1 and
 uint64-overflow cases remain covered. No production code or test file layout
 change was needed.
 
-CI #50594430513 is queued; validation remains pending until its completed
-result and logs are inspected.
+CI #50594430513 was cancelled before checkout when the next source push superseded it. The combined source validation in CI #50594714560 completed successfully.
 
 
 ## CI follow-up
@@ -62,3 +61,11 @@ was pushed, as configured by the workflow's `cancel-in-progress: true`
 concurrency group. Its test steps did not execute; its incomplete coverage
 step is not a source failure. The combined source including the radix tests
 is being validated by CI #50594714560, which also includes the ASCII85 fix.
+
+
+## Final validation
+
+CI #50594714560 completed successfully for source commit
+`4c765f1db5360958e6ffaef8ceffd45d3c68f146`. All gates passed: normal tests,
+gofmt, Lexer and Parser 100.0% statement coverage, Race, all three Fuzz jobs,
+and Vet. Increment 1372 is complete.
