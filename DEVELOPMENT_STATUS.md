@@ -852,7 +852,7 @@
 ### Increment 1452 second correction — IN PROGRESS
 - [x] CI #3649 identified trailing blank line formatting failure and failing assertions: ASCII `null` and `mark` are executable names.
 - [x] Corrected test expectations and EOF whitespace in source commit `d01f8ee2e917034b303c6abb4a3f7d8ca939c581`.
-- [ ] Replacement CI pending.
+- [x] Replacement CI #3776 (run `50670499594`) passed every workflow step on source SHA `275971ac9c5fd82a91dcaffa099e4d4f111d7028`.
 
 ## Increment 1452 — COMPLETED
 - [x] Public nested composite atom-kind/source-span integration test and parity fuzz seed committed.
@@ -1846,3 +1846,7 @@
 - [x] Tests remain consolidated in `parser/parser_test.go`; no production code changes.
 - [x] Final EOF normalized in source commit `275971ac9c5fd82a91dcaffa099e4d4f111d7028`.
 - [ ] Replacement CI pending.
+
+- [x] Increment 1505 completed: finite IEEE-754 values decode correctly through ParseSource; non-finite values are rejected across all four BOS encodings and all four contexts.
+- [x] CI #3776 passed gofmt, full tests, Lexer/Parser 100% coverage, Race, all three Fuzz targets, Vet, artifact upload, and cleanup.
+- [x] Source SHA: `275971ac9c5fd82a91dcaffa099e4d4f111d7028`; plan: `docs/plans/2026-12-21-postscript-bos-ieee754-real-parse-source-context-increment-1505.md`.
