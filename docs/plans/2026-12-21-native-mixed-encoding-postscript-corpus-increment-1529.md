@@ -47,3 +47,19 @@ PLANNED — no implementation or validation is claimed yet.
 - [ ] No fixture or test was added; no source-code behavior change was justified by this research checkpoint.
 
 Status remains **IN PROGRESS — SOURCE DISCOVERY BLOCKED**, not completed. Continue searching for a byte-preserved, rights-cleared source (for example, an explicitly licensed test corpus or a source archive that distributes binary PostScript files as binary assets). Do not convert escaped textual descriptions into a purported original fixture.
+
+
+### Research checkpoint 2 — Ghostscript binary-token implementation and test-resource leads
+- Current Ghostscript documentation explicitly lists `gs_btokn.ps` as the PostScript support file for the optional `btoken` feature. This confirms the feature is maintained/documented, but the documentation entry is not itself a binary-token fixture. Reference: https://ghostscript.readthedocs.io/en/latest/Psfiles.html
+- Ghostscript's developer documentation identifies the binary-token scanner implementation files (`psi/btoken.h`, `psi/ibnum.c`, `psi/ibnum.h`, `psi/inobtokn.c`, `psi/iscanbin.c`, `psi/iscanbin.h`). This is a strong lead for locating implementation-specific regression inputs, but the documentation page does not identify any byte-exact mixed ASCII/binary .ps test asset. Reference: https://ghostscript.readthedocs.io/_/downloads/en/latest/pdf/
+- The PostScript Language Reference Third Edition confirms the relevant distinction: binary token types occupy 128–159, the token's following bytes are interpreted according to that token's encoding, and a binary token can terminate a preceding ASCII name/number. Binary object sequences are a separate encoding and must not be conflated with ordinary binary tokens. References: https://printtechnologies.org/standards/files/postsciptlrm.pdf and https://printtechnologies.org/standards/files/postsciptlrm.pdf#page=177
+- A Leptonica helper named `ps2png-binary` documents an input restriction that its input PostScript file "must be binary"; however, the script does not establish whether "binary" means PostScript binary token encoding, binary data/image payload, or merely a binary-mode input file. It is not accepted as a fixture without inspecting the actual input bytes and provenance. Reference: https://fossies.org/linux/ghostscript/leptonica/prog/ps2png-binary
+- The Ghostscript source mirror is available at https://github.com/ArtifexSoftware/ghostpdl, but the current documentation/repository overview does not prove that any distributed .ps asset is both mixed-token encoded and separately redistributable under an identified license. Ghostscript source releases are distributed under AGPL according to its build documentation; do not import a fixture from that distribution without reviewing the specific file's license and compatibility with this repository's test-fixture policy. Reference: https://github.com/ArtifexSoftware/ghostpdl/blob/master/doc/src/Make.rst
+
+### Result of checkpoint 2
+- [x] Located authoritative Ghostscript binary-token implementation documentation and source-file names.
+- [x] Identified a possible binary-PostScript test lead, but its terminology is ambiguous and no actual sample bytes have been verified.
+- [x] Reconfirmed that binary token encoding and binary object sequence encoding are distinct.
+- [ ] No native mixed-encoding source file with verified bytes and rights has yet been identified.
+- [ ] No fixture, test, or production-code change made in this checkpoint.
+- Status remains **IN PROGRESS — SOURCE DISCOVERY BLOCKED**.
