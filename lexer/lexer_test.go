@@ -13182,4 +13182,11 @@ func TestASCII85DecodedCapacityBoundaries(t *testing.T) {
 	if _, ok := ascii85DecodedCapacity(maxInt, maxZeroTuples+1); ok {
 		t.Fatal("capacity beyond MaxInt must be rejected")
 	}
+
+	position := Position{Offset: 7, Line: 2, Column: 3}
+	err := validateASCII85DecodedCapacity(position, maxInt, maxZeroTuples+1)
+	lexErr, isLexError := err.(*LexError)
+	if !isLexError || lexErr.Position != position || lexErr.Message != "invalid ASCII85 string: decoded payload exceeds implementation capacity" {
+		t.Fatalf("capacity validation error = %#v, want positioned LexError", err)
+	}
 }
