@@ -1636,12 +1636,13 @@
 - [x] CI #3749 (run `50664049978`) passed all workflow steps on source SHA `e14c5b42eb56379238f8aa435fc6564728d0e53a`, including tests, 100% Lexer/Parser coverage, Race, three Fuzz targets, and Vet.
 - Plan: `docs/plans/2026-12-21-postscript-parse-source-octal-exhaustive-increment-1494.md`.
 
-## Increment 1495 — Hex and ASCII85 ParseSource integration matrix — IN PROGRESS
+## Increment 1495 — Hex and ASCII85 ParseSource integration matrix — COMPLETED
 - [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-hex-ascii85-parse-source-increment-1495.md`.
-- [x] Audited Lexer success/error coverage and Parser malformed-input propagation; added the missing successful ParseSource integration layer.
-- [x] Added 33 cases: 11 encoded payload forms in array, procedure, and dictionary value contexts.
-- [x] Verified decoded values, String/non-executable metadata, raw Text/source slices, AST placement, and exact source spans.
-- [x] Tests consolidated in parser/parser_test.go; no production changes and no new test files.
-- [x] CI #3750 (run `50664484741`) exposed one extra blank line; corrected in commit `6ac674d8a996bd95ad00356b3c592202f2a53d83`.
-- [ ] Replacement CI #3751 pending on corrected source SHA `6ac674d8a996bd95ad00356b3c592202f2a53d83`.
+- [x] Audited existing Lexer coverage and Parser malformed-input propagation tests; successful ParseSource value/AST/span coverage was the missing integration layer.
+- [x] Added 33 table-driven ParseSource cases in existing `parser/parser_test.go`: 11 Hex/ASCII85 payload forms × array, procedure, and dictionary value contexts.
+- [x] Asserted decoded values, String/non-executable metadata, raw Text/source slices, AST structure, and exact source spans.
+- [x] No production code changes and no new test files.
+- [x] CI #3750 (run `50664484741`) identified one extra blank line and failed the gofmt gate; tests were skipped, not functionally evaluated.
+- [x] Removed the extra blank line in formatting-only commit `6ac674d8a996bd95ad00356b3c592202f2a53d83`.
+- [x] CI #3751 (run `50664578821`) passed every step on source SHA `6ac674d8a996bd95ad00356b3c592202f2a53d83`: gofmt, full tests, both 100% coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
 - Plan: `docs/plans/2026-12-21-postscript-hex-ascii85-parse-source-increment-1495.md`.
