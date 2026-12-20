@@ -13,7 +13,7 @@ Scope: audit supported BOS object type dispatch (0–10), executable-bit preserv
 ## Incremental checklist
 - [x] 1394.1 Audit supported object type dispatch and undefined-code rejection.
 - [x] 1394.2 Cross-reference mixed-object, name-attribute, system-name, and malformed-field tests.
-- [ ] 1394.3 Add a table-driven executable-bit preservation test for every supported object type across encodings 128–131 in existing `lexer/lexer_test.go`.
+- [x] 1394.3 Add table-driven executable-bit preservation coverage for all nine supported object types (0, 1, 2, 3, 4, 5, 6, 9, 10), both executable states, and encodings 128–131 in existing `lexer/lexer_test.go`.
 - [ ] 1394.4 Review Name / Immediately Evaluated Name system-name index sentinel and resolver behavior for attribute preservation.
 - [ ] 1394.5 Run targeted/full tests, race, fuzz, vet, gofmt, and verify 100% Lexer/Parser statement coverage.
 - [ ] 1394.6 Reconcile current GitHub Actions runs; queued/cancelled runs are not passing validation.
