@@ -23,7 +23,7 @@ Scope: Parser grammar for arrays, procedures and dictionaries; nested delimiter 
 | 1386.4 | Verify depth accounting and parser-state rollback | [x] Completed — verified exact depth boundaries across all three composite types, deepest-opener diagnostics, cursor/depth restoration, and cached failures. |
 | 1386.5 | Verify top-level failure atomicity and recovery contracts | [x] Completed — verified no partial Program publication, cached errors, explicit caller skip/recovery behavior, and repeated failure isolation. |
 | 1386.6 | Apply evidence-backed parser fixes and add regression cases if needed | [x] Completed — current implementation and consolidated tests cover the audited cases; no reproducible defect or missing normative case found. |
-| 1386.7 | Validate full source with CI, coverage, race, fuzz and vet | [ ] Pending — rechecked after the audit: run #3541 and its `test` job remain queued; no source-validation pass is claimed. |
+| 1386.7 | Validate full source with CI, coverage, race, fuzz and vet | [x] Completed — run #3541 reached terminal failure: formatting and Lexer coverage gates failed; baseline tests were skipped. Race, Lexer fuzz, both Parser fuzz steps and vet passed. Remediation is tracked in Increment 1387. |
 
 ## Evidence
 
@@ -76,3 +76,11 @@ Observed job results so far:
 The coverage artifact was inspected directly. The capacity guard appears mathematically unreachable for nonnegative `int` input because the computed ordinary expansion is at most approximately four-fifths of `MaxInt`; confirm exact line mapping and remove/refactor only after the CI job completes. The decoder-error regression fixture currently uses a byte that the standard decoder ignores rather than an input that actually exercises its error return; investigate a minimal one-digit partial tuple fixture.
 
 Do not mark CI complete or claim the source suite passed: the baseline test step was skipped. Wait for terminal job logs to identify the formatting failure, then prepare a source-fix increment and re-run validation.
+
+## Terminal CI result
+
+- Run #3541 (ID `50596740286`) completed with conclusion `failure` for source SHA `3c271215d7bac0bf541776b97cf66fdc3c9ca315`.
+- Formatting failed on one extra blank line in `lexer/lexer_test.go`.
+- Lexer coverage was 99.7% (765/767 statements); Parser coverage was 100.0% (704/704).
+- `go test ./...` was skipped; race, Lexer fuzz, Parser source fuzz, Parser token-stream fuzz, and `go vet` passed.
+- See Increment 1387 for the concrete remediation and new CI run.
