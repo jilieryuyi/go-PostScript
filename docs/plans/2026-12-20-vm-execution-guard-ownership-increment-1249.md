@@ -11,12 +11,15 @@ Branch: `main`
 
 ## Tasks
 - [x] Archive the plan before source/test changes.
-- [ ] After guard admission, reject a context whose executionGuard is not the captured interpreter guard, before stack validation or program dispatch.
-- [ ] Add a focused regression proving no operator runs, no operand is pushed, the stale guard is released, and restoring the original guard permits reuse.
-- [ ] Keep tests in existing `vm/vm_test.go`.
+- [x] After guard admission, reject a context whose executionGuard is not the captured interpreter guard, before stack validation or program dispatch.
+- [x] Add a focused regression proving no operator runs, no operand is pushed, the stale guard is released, and restoring the original guard permits reuse.
+- [x] Keep tests in existing `vm/vm_test.go`; no new test file.
 - [ ] Run gofmt, focused VM tests, full tests, race, and vet where execution is available.
-- [ ] Inspect Actions and commit status, recording queued/cancelled/no-run distinctly from executed test results.
-- [ ] Incrementally update development plan, status, and this archive.
+- [x] Inspect Actions and commit status: no workflow run and no combined status checks are visible for final test commit `b5667a4a9a8a2dff3b29a7078189351c4f1529c3`.
+- [x] Incrementally update development plan, status, and this archive.
 
 ## Validation
-- No local test execution result is assumed at planning time.
+- Source commit: `05022c8ca8f5cee048c35fddfe5ae334244926b4` (`fix(vm): validate context guard ownership before execution`).
+- Regression test commit: `b5667a4a9a8a2dff3b29a7078189351c4f1529c3` (`test(vm): cover execution guard ownership admission`).
+- No workflow run or combined status checks are visible for the final test commit.
+- Local gofmt, focused VM tests, full tests, race, fuzz, and vet remain unverified; no pass is claimed.
