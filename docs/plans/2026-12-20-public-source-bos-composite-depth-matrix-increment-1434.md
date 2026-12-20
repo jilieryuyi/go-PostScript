@@ -28,3 +28,9 @@ Bridge the remaining integration gap between the four on-disk BOS byte-order var
 - All 12 byte-order/composite combinations reject at depth 2 and accept at depth 3.
 - Accepted ASTs preserve wrapper/composite structure and decode integer 73.
 - Full hosted CI passes for the source revision.
+
+
+## CI correction record
+- CI #3617 (run `50613409386`, source SHA `35773cafefbacaaaab7f10de71f2ea8ba615343e`) failed: the new struct field spacing needed gofmt, and the dictionary case incorrectly expected one AST child instead of its key/value pair. The implementation itself was not implicated.
+- Corrected gofmt alignment in commit `e4674b36e1eb4d25fbaf31ad2ea8eab27642c392`, then corrected dictionary operand indexing/count in commit `de01aa700014a7873123c7b357c416fee475f850`.
+- CI #3619 (run `50613646814`, final source SHA `de01aa700014a7873123c7b357c416fee475f850`) is pending. Do not close this increment until that run passes all required checks.
