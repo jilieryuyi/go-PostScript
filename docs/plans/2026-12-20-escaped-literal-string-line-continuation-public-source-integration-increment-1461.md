@@ -44,5 +44,7 @@ Use existing `parser/parser_test.go` and existing Fuzz target. Do not create a n
 - Assertions cover the continuation-free decoded value, exact raw token spelling/source slice, token start/end byte offsets and line/column coordinates, plus the following `/after 9` operands.
 - Added distinct escaped-LF and escaped-CR seeds to the existing `FuzzParserNeverPanics` corpus.
 - All tests remain grouped in `parser/parser_test.go`; no production changes and no new test files.
-- Source commit: `ef20bb6ad5b80807d832518e217f6493afd76ed9`.
+- Source commit: `a7091997c0c70eb27b6e9a0a37c5df11c8ec8ec2`.
 - Hosted CI validation pending.
+
+- Formatting correction: aligned the table's struct fields to gofmt output after CI #3670 reported a formatting failure. Final candidate source SHA: `a7091997c0c70eb27b6e9a0a37c5df11c8ec8ec2`.
