@@ -862,3 +862,10 @@
 - Confirmed CI #3640 passed for Increment 1447 source SHA `00454758f273f95b0489a4a455f88944c868ffd8`.
 - Inspected the consolidated Parser test file and identified a focused integration gap: BOS dictionary key/value operands with CRLF comments between them, across all four BOS token variants.
 - Archived `docs/plans/2026-12-20-bos-dictionary-crlf-operand-boundaries-increment-1448.md` before source changes; no source changes or test claims in this planning step.
+
+
+## 2026-12-20 — Increment 1448 implementation
+- Added `TestParseSourceBOSDictionaryOperandsAcrossCRLFCommentsPreservesPairs` to the existing `parser/parser_test.go` for BOS token variants 128–131.
+- The public-source regression verifies CRLF comment transitions between BOS dictionary key/value operands, decoded integers 17/29, dictionary ordering, exact BOS wrapper positions, and trailing ASCII `/after 31` spans.
+- Source commit: `568e1013a4fbdf230c3a4f080840fa593dc063b2`; hosted CI validation pending.
+- No production changes and no new test files.
