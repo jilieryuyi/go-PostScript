@@ -2148,3 +2148,12 @@
 - [x] Tests remain in parser/parser_test.go; no production changes or new test files.
 - [x] CI #3823 passed every gate on exact source SHA fb0a2abab9668e582a837afb1d67ada60374aed1.
 - Plan: docs/plans/2026-12-21-representative-postscript-eps-source-corpus-increment-1522.md.
+
+
+
+## Increment 1526 — PLRM Parser structure and syntax/semantics boundary audit — COMPLETED
+- [x] Added a traceability matrix in docs/SYNTAX_SUPPORT.md for top-level objects, arrays, procedures, dictionaries, name attributes, delimiter diagnostics, source spans, depth limits, and BOS integration.
+- [x] Verified dictionary odd operand counts and non-name keys remain structural operands for runtime validation; Parser does not execute operators or perform dictionary construction.
+- [x] Verified all referenced test names in parser/parser_test.go; no missing structural case and no code/test change required.
+- [x] CI #3823 / run 50681466241 passed all 17 gates on Parser implementation SHA fb0a2abab9668e582a837afb1d67ada60374aed1.
+- Plan: docs/plans/2026-12-21-plrm-3-2-2-parser-structure-semantic-boundary-audit-increment-1526.md.
