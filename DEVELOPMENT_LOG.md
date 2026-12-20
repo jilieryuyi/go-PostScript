@@ -2176,3 +2176,16 @@
 - 将代表性 EPS 样例提取为 `representativeEPSProgramSource()`，确定性 ParseSource 回归测试与 `FuzzParseSourcePublicAPIParity` 共用同一字节样本，避免重复维护。
 - 样例通过 ParseSource 解析为预期 8 个根节点，覆盖 DSC 注释、过程、字典、数组、转义字符串、整数/实数、图形操作符及 CRLF 源位置。
 - 源码提交：`51fb5f278455963b2683252545a90bea018d68de`；等待完整 CI 验收。
+
+
+
+## 2026-12-21 — Increment 1522 accepted
+- CI #3821 / run 50680784590 completed SUCCESS on exact source SHA `7a0ab559d86a38fbd8cdfe2a41c2bbc27133611d`.
+- All 17 CI steps passed: gofmt, full tests, Lexer/Parser 100.0% statement coverage gates, coverage artifacts, Race, Lexer Grammar Fuzz, Parser Source Fuzz, Parser Arbitrary Token Streams Fuzz, Vet, and diagnostics upload.
+- The EPS test and parity fuzz seed remain consolidated in `parser/parser_test.go`; no production code or new test file was added.
+- Increment 1522 is formally COMPLETED.
+
+## 2026-12-21 — Increment 1523 plan archived
+- Archived `docs/plans/2026-12-21-plrm-3-2-2-ascii-scanner-conformance-audit-increment-1523.md` before beginning the next audit.
+- Scope is PLRM Third Edition Section 3.2.2 (pp. 26–33): whitespace, delimiters, regular characters, comments, numbers, literal/hex/ASCII85 strings, names, and composite delimiters.
+- Deliverable is a traceable PLRM-to-code-to-test matrix; only verified missing cases will become new tests, all within `lexer/lexer_test.go`.
