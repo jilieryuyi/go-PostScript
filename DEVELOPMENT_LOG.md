@@ -195,3 +195,11 @@
 - 无生产代码变更；测试仍集中在同一 Parser 测试文件。
 - 最终源码 SHA `bfa92b15b7711e1c85301cca0d99fcb7e991a9b0` 对应 CI #3555（run `50600160206`）当前 queued，尚未执行测试步骤。
 - Plan: `docs/plans/2026-12-20-parser-bos-extended-header-integration-increment-1389.md`。
+
+
+## 2026-12-20 — Increment 1390: Preserve BOS header width metadata
+- 审计发现 Lexer 已按首个数量字节为 0 选择八字节扩展头，但解码后的 `BinaryObjectSequenceData` 未保存实际头部长度；Parser 因此错误地只按 `TopLevelCount > 255` 推断头部宽度。
+- 新增 `HeaderSize` 元数据，Lexer 解码时写入 4 或 8；Parser 优先使用显式值计算 envelope 容量，并拒绝显式 4 字节头承载超过 255 个顶层对象。零值保留给既有手工构造数据，继续沿用旧推断方式。
+- 在既有 `lexer/lexer_test.go`、`parser/parser_test.go` 增加头部宽度和非法元数据回归测试，没有新增测试文件。
+- 当前源码 SHA `047b7c98a2c7c34c0874964eb58976bacaeebfa4` 对应 CI #3560（run `50600426410`）状态 pending，尚未确认测试结果。
+- Plan: `docs/plans/2026-12-20-parser-bos-header-width-metadata-increment-1390.md`。
