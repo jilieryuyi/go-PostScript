@@ -1808,3 +1808,5 @@
 - CI #3788 的 gofmt 门禁发现新增测试前多一个空行，已在 `9aab8e24ce3f04c802aa4a8d081ca53f9c59a64b` 做格式修复；CI #3788 的 Race 步骤也曾报失败，需在替代 CI 中确认是否为独立问题。
 
 - CI #3788 的 gofmt 和测试失败已查明：新增测试前多一个空行，且断言误把 BOS wrapper 当成对象节点。已分别修复格式，并在 `f2b31dd092145158093c41d9b2ab820124ec7989` 修正 AST 遍历，改为检查 BOS wrapper 的第一个解码对象。Race 失败由同一组测试断言失败引起，替代 CI 需重新确认。
+
+- 进一步完善 type 9 数组引用断言，显式验证 `BinaryArrayReference{Offset: 1, Length: 1}`，避免只验证 AST 展开结果。最终待验收源码 SHA：`5f77e2bf33fbb29fb760f5600485eb22f1bd40d5`。
