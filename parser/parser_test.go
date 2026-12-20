@@ -1,6 +1,7 @@
 package parser
 
 import (
+	"bytes"
 	"encoding/binary"
 	"errors"
 	"fmt"
@@ -49991,6 +49992,101 @@ func TestParseSourcePublicDomainDoreTreeCorpus(t *testing.T) {
 			string(source[start:end]) != token.Text {
 			t.Errorf("token %q has invalid source span [%d,%d) for %d-byte fixture",
 				token.Text, start, end, len(source))
+		}
+	}
+}
+
+ 
+// TestParseSourcePublicDomainDoreTreeMixedBinaryTokens verifies that binary
+// tokens can be interleaved into a real-world ASCII PostScript document without
+// changing its structural AST or source positions.
+func TestParseSourcePublicDomainDoreTreeMixedBinaryTokens(t *testing.T) {
+	source, err := os.ReadFile("../testdata/postscript/doretree.ps")
+	if err != nil {
+		t.Fatalf("read public-domain PostScript corpus: %v", err)
+	}
+	original, err := ParseSource(source)
+	if err != nil {
+		t.Fatalf("ParseSource(original doretree.ps) error = %v", err)
+	}
+
+	pattern := []byte("0.2 20 20 592 592 BDR")
+	if count := bytes.Count(source, pattern); count != 1 {
+		t.Fatalf("mixed-encoding replacement pattern count = %d, want exactly one", count)
+	}
+	// Binary token type 136 carries a signed 8-bit integer in its next byte.
+	// 0x14 is +20; each two-byte token replaces the two-byte ASCII spelling.
+	replacement := []byte{
+		'0', '.', '2', ' ',
+		136, 20, ' ',
+		136, 20, ' ',
+		'5', '9', '2', ' ', '5', '9', '2', ' ', 'B', 'D', 'R',
+	}
+	mixed := bytes.Replace(source, pattern, replacement, 1)
+	if len(mixed) != len(source) {
+		t.Fatalf("mixed source length = %d, original length = %d; replacement must preserve offsets",
+			len(mixed), len(source))
+	}
+	parsed, err := ParseSource(mixed)
+	if err != nil {
+		t.Fatalf("ParseSource(mixed ASCII/binary doretree.ps) error = %v", err)
+	}
+	if parsed == nil || original == nil || len(parsed.Nodes) != len(original.Nodes) {
+		t.Fatalf("mixed/original root counts = %d/%d, want identical non-nil ASTs",
+			len(parsed.Nodes), len(original.Nodes))
+	}
+
+	var compareNodes func([]Node, []Node, string)
+	compareNodes = func(want, got []Node, path string) {
+		t.Helper()
+		if len(got) != len(want) {
+			t.Fatalf("%s child count = %d, want %d", path, len(got), len(want))
+		}
+		for i := range want {
+			w, g := want[i], got[i]
+			where := fmt.Sprintf("%s[%d]", path, i)
+			if g.Kind != w.Kind || g.Token.Kind != w.Token.Kind ||
+				!reflect.DeepEqual(g.Token.Value, w.Token.Value) ||
+				g.Executable != w.Executable ||
+				g.Token.Start != w.Token.Start || g.Token.End != w.Token.End {
+				t.Fatalf("%s differs after equivalent binary substitution: original=%#v mixed=%#v",
+					where, w, g)
+			}
+			compareNodes(w.Children, g.Children, where+".Children")
+		}
+	}
+	compareNodes(original.Nodes, parsed.Nodes, "Program.Nodes")
+
+	firstOffset := bytes.Index(mixed, []byte{136, 20})
+	if firstOffset < 0 {
+		t.Fatal("first binary integer token not found in mixed source")
+	}
+	secondRelative := bytes.Index(mixed[firstOffset+2:], []byte{136, 20})
+	if secondRelative < 0 {
+		t.Fatal("second binary integer token not found in mixed source")
+	}
+	secondOffset := firstOffset + 2 + secondRelative
+
+	var findAt func([]Node, int) *Node
+	findAt = func(nodes []Node, offset int) *Node {
+		for i := range nodes {
+			if nodes[i].Token.Start.Offset == offset {
+				return &nodes[i]
+			}
+			if found := findAt(nodes[i].Children, offset); found != nil {
+				return found
+			}
+		}
+		return nil
+	}
+	for _, offset := range []int{firstOffset, secondOffset} {
+		node := findAt(parsed.Nodes, offset)
+		if node == nil || node.Kind != AtomNode || node.Token.Kind != lexer.Integer ||
+			node.Token.Value != int64(20) || node.Token.Start.Offset != offset ||
+			node.Token.End.Offset != offset+2 ||
+			!bytes.Equal(mixed[node.Token.Start.Offset:node.Token.End.Offset], []byte{136, 20}) {
+			t.Errorf("binary integer at offset %d = %#v, want signed integer 20 with exact two-byte source span",
+				offset, node)
 		}
 	}
 }
