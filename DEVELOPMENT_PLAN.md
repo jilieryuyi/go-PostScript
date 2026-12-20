@@ -6201,4 +6201,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Add the documented diagnostic-position normalization helper and apply it to preflight errors.
 - [ ] Keep tests in `parser/parser_test.go`; no new test file.
 - [ ] Run focused/full tests, Race, Parser/Lexer coverage, Fuzz, and Vet.
-- Status: planned; blocked from source edits until Increment 1271 CI #3419 completes.
+- [x] Implemented offset-only normalization and added tests in existing `parser/parser_test.go` (`c75282c`).
+- [ ] CI #3421 (run `50570693999`) is queued after follow-up build fixes; validation pending.
