@@ -37437,34 +37437,47 @@ func TestParseMalformedEOFFramingSuppressesResolverSideEffects(t *testing.T) {
 func TestParserInternalEntryPointsRejectNilReceiver(t *testing.T) {
 	tests := []struct {
 		name   string
-		invoke func(*Parser) (Node, error)
+		invoke func(*Parser) error
 	}{
 		{
 			name: "parse object",
-			invoke: func(p *Parser) (Node, error) {
-				return p.parseObject()
+			invoke: func(p *Parser) error {
+				node, err := p.parseObject()
+				if node != (Node{}) {
+					return fmt.Errorf("unexpected Node %#v", node)
+				}
+				return err
 			},
 		},
 		{
 			name: "parse composite",
-			invoke: func(p *Parser) (Node, error) {
-				return p.parseComposite(ArrayNode, lexer.ArrayEnd)
+			invoke: func(p *Parser) error {
+				node, err := p.parseComposite(ArrayNode, lexer.ArrayEnd)
+				if node != (Node{}) {
+					return fmt.Errorf("unexpected Node %#v", node)
+				}
+				return err
 			},
 		},
 		{
 			name: "parse dictionary",
-			invoke: func(p *Parser) (Node, error) {
-				return p.parseDictionary()
+			invoke: func(p *Parser) error {
+				node, err := p.parseDictionary()
+				if node != (Node{}) {
+					return fmt.Errorf("unexpected Node %#v", node)
+				}
+				return err
 			},
 		},
 		{
 			name: "parse tokens",
-			invoke: func(p *Parser) (Node, error) {
+			invoke: func(p *Parser) error {
 				program, err := p.parseTokens()
-				if program == nil {
-					return Node{}, err
+				if program != nil {
+					return fmt.Errorf("unexpected Program %#v", program)
 				}
-				return Node{}, fmt.Errorf("unexpected Program %#v", program)
+				return err
+			},
 			},
 		},
 	}
@@ -37472,13 +37485,7 @@ func TestParserInternalEntryPointsRejectNilReceiver(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			var p *Parser
-			node, err := tt.invoke(p)
-			if node.Kind != AtomNode || node.Token.Kind != lexer.Illegal ||
-				node.Token.Text != "" || node.Token.Value != nil ||
-				node.Token.Start != (lexer.Position{}) || node.Token.End != (lexer.Position{}) ||
-				node.Executable || len(node.Children) != 0 {
-				t.Errorf("internal parser call node = %#v, want zero Node", node)
-			}
+			err := tt.invoke(p)
 			syntaxErr, ok := err.(*SyntaxError)
 			if !ok {
 				t.Fatalf("internal parser call error = %T (%v), want *SyntaxError", err, err)
