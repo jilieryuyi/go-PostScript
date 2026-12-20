@@ -13471,7 +13471,6 @@ func TestLexBOSSemanticErrorCRLFPayloadRecoveryAcrossHeaders(t *testing.T) {
 	}
 }
 
-
 func TestLexBOSAllRecoveryAfterDecodeErrorAcrossHeaders(t *testing.T) {
 	encodings := []struct {
 		name   string
