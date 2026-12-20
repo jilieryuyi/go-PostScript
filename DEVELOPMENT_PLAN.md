@@ -1573,3 +1573,18 @@
 - [x] Corrected assertion to verify exact byte offsets without assuming a fixed end line.
 - [ ] Replacement CI #3759 (run `50666470327`) is running on source SHA `ba171a74e0c97f24f3e2edd02143d87f3ac9d766`; completion pending.
 - Plan: `docs/plans/2026-12-21-postscript-bos-primitive-parse-source-contexts-increment-1498.md`.
+
+## Increment 1498 — BOS primitive atoms through ParseSource composite contexts — COMPLETED
+- [x] Added big-/little-endian BOS Type 4 Boolean, Type 0 Null, and Type 10 Mark records through public ParseSource.
+- [x] Covered top-level BOS, ASCII array, procedure, and dictionary value contexts in `parser/parser_test.go`; no new test file.
+- [x] Corrected the binary-payload line-coordinate assumption after CI #3758; exact byte-offset assertions retained.
+- [x] CI #3759 (run `50666470327`) passed all 20 steps on source SHA `ba171a74e0c97f24f3e2edd02143d87f3ac9d766`: gofmt, full tests, Lexer/Parser 100% statement coverage, Race, all three Fuzz targets, Vet, artifacts, and cleanup.
+- [x] Detailed plan: `docs/plans/2026-12-21-postscript-bos-primitive-parse-source-contexts-increment-1498.md`.
+
+## Increment 1499 — BOS signed-integer ParseSource composite-context matrix — PLANNED
+- [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-bos-signed-integer-parse-source-increment-1499.md`.
+- [x] Confirmed Lexer boundary coverage exists and the existing Type 1 Parser tag-metadata test does not assert signed integer AST materialization.
+- [ ] Add int32 minimum, -1, 0, and maximum through public ParseSource in both byte orders and all four contexts.
+- [ ] Keep tests consolidated in `parser/parser_test.go`; no production changes or new test files unless a reproducible defect requires them.
+- [ ] Full hosted CI validation required on the final source SHA.
+- Plan: `docs/plans/2026-12-21-postscript-bos-signed-integer-parse-source-increment-1499.md`.
