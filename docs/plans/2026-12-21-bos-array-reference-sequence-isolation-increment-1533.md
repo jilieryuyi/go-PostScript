@@ -1,7 +1,7 @@
 # Increment 1533 — BOS array-reference sequence isolation
 
 - Branch: `main`
-- Status: **PLANNED**
+- Status: **SUPERSEDED — final scope is recorded in the completed Increment 1533 plan**
 - Baseline: `55d5761daab6ab464a99b7d5afdd5f327b818449`
 - Previous increment: 1532 completed; CI #3879 passed on the baseline HEAD.
 
