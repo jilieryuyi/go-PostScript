@@ -7270,3 +7270,13 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Archived plan: `docs/plans/2026-12-20-vm-ci-regression-reconciliation-increment-1331.md`.
 - [ ] Correct invalid VM fixtures/assertion order and align tests with the documented systemdict-only base and callback-integrity contracts.
 - [ ] Re-run VM/full CI and fix remaining evidence-backed failures.
+
+
+## Increment 1331 — VM implementation progress
+- [x] Core `cleardictstack` now uses trusted scope-operator metadata and may only shrink the existing dictionary-stack prefix down to the protected systemdict base.
+- [x] Added private userdict identity tracking and validation to detect replaced public metadata.
+- [x] Corrected identified test fixture/order issues in the existing `vm/vm_test.go`; no new test file.
+- [x] Updated the first clear-dictionary tests for the systemdict-only permanent base.
+- [ ] Reconcile remaining repeated-reference and mixed-scope test expectations; verify callback rollback/error precedence.
+- [ ] Focused/full CI validation remains pending. Do not mark tests passed until the latest run executes.
+- Plan: `docs/plans/2026-12-20-vm-ci-regression-reconciliation-increment-1331.md`.
