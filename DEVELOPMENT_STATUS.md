@@ -1595,3 +1595,13 @@
 - [ ] Keep Parser tests consolidated; no new test file.
 - [ ] Run focused Parser tests and full hosted CI on the final source SHA.
 - Plan: `docs/plans/2026-12-21-postscript-literal-string-escape-parse-source-matrix-increment-1492.md`.
+
+### Increment 1492 implementation update — CI PENDING
+- [x] Archived detailed plan before implementation.
+- [x] Added common literal-string escapes, escaped delimiters/backslash, one/two/three-digit octal escapes, and nested-parenthesis integration cases.
+- [x] Verified intended assertions are present for decoded values, raw source text, String/non-executable attributes, composite ordering, and byte/line/column spans.
+- [x] Tests remain consolidated in parser/parser_test.go; no production changes and no new test file.
+- [x] Corrected the extra top-level blank line identified during diff review.
+- [x] Final source SHA for this increment: `8fdeafc78eb39f58924d8d820084029f2fd26cff`.
+- [ ] Focused Parser tests and hosted CI are not yet confirmed; do not mark complete until all workflow steps pass.
+- Plan: `docs/plans/2026-12-21-postscript-literal-string-escape-parse-source-matrix-increment-1492.md`.
