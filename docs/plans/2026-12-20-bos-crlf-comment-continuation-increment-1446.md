@@ -33,3 +33,9 @@ Verify that a CRLF-terminated ASCII comment immediately following a BOS operand 
 - [x] Covered a BOS integer value in a nested ASCII dictionary, a CRLF-terminated comment, and the following `/after 11` pair.
 - [x] Asserted BOS wrapper span, dictionary pair order, and exact byte/line/column spans for the post-comment key and value.
 - Source test commit: `7762930b57b7d33933aba024a01bbfba7ee725b2`; hosted CI validation pending.
+
+
+## CI failure and correction
+- Initial CI #3638 (run `50618606952`) exposed an undeclared `bytes` package reference in the new test; parser tests, parser fuzz targets, Vet, and downstream race/coverage checks consequently failed to build.
+- Corrected the test to use the already imported `strings` package; no production changes or new imports were needed.
+- Fix commit: `12e56a50cac0fa03027a128d09218005446885fd`; rerun CI pending.
