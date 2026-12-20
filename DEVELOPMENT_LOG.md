@@ -1222,3 +1222,10 @@
 - Reviewed Lexer numeric overflow coverage and the existing Parser public API test. Lexer covers exponent, radix, and decimal float overflow, while ParseSource only asserts a single exponent-overflow case at source origin.
 - Archived Increment 1467 before implementation. The increment will extend the existing Parser test to assert exact lexical diagnostic parity and nil Program, including an overflow after a CRLF comment and a preceding valid root.
 - Test grouping remains unchanged: parser/parser_test.go only.
+
+
+## 2026-12-20 — Increment 1467 implementation
+- Expanded the existing public ParseSource numeric overflow test rather than creating another test function/file.
+- Added decimal exponent overflow, radix uint64 overflow, decimal float overflow, and overflow after a valid root preceded by a CRLF-terminated comment.
+- Asserted no partial Program, original *lexer.LexError, exact range diagnostic and source coordinates, and parity with lexer.New(source).All().
+- Kept all changes in parser/parser_test.go; no production changes. Hosted CI is pending.
