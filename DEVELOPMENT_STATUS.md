@@ -2668,3 +2668,12 @@
 - [x] BOS top-level immediate execution and procedure-context deferral regression added to existing `vm/vm_test.go`.
 - [x] Hosted CI #3840 passed on exact final SHA `06fd7b7084f1dffe45d1295de2b0c9a7275267c0`.
 - [x] gofmt, all package tests, Lexer/Parser 100% statement coverage, Race, three Fuzz targets, and Vet all passed.
+
+
+## Increment 1531 — PLANNED
+- [x] Incremental plan archived before implementation.
+- [ ] End-to-end BOS shared-array identity test pending.
+- [ ] Distinct-but-equal BOS array identity control pending.
+- [ ] Production behavior assessment and implementation pending test evidence.
+- [ ] Hosted CI acceptance pending.
+- Plan: `docs/plans/2026-12-21-bos-shared-array-identity-increment-1531.md`.
