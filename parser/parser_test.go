@@ -46984,3 +46984,117 @@ func TestParseSourceLiteralStringEscapeMatrixPreservesValuesAndSpans(t *testing.
 		})
 	}
 }
+
+
+func TestParseSourceLiteralStringEscapesEveryFollowingByte(t *testing.T) {
+	type context struct {
+		name   string
+		prefix []byte
+		suffix []byte
+		root   NodeKind
+	}
+	contexts := []context{
+		{name: "array", prefix: []byte("["), suffix: []byte("]"), root: ArrayNode},
+		{name: "procedure", prefix: []byte("{"), suffix: []byte("}"), root: ProcedureNode},
+		{name: "dictionary value", prefix: []byte("<< /k "), suffix: []byte(" >>"), root: DictionaryNode},
+	}
+
+	for value := 0; value < 256; value++ {
+		escaped := byte(value)
+		want := []byte{escaped}
+		switch escaped {
+		case 'n':
+			want[0] = '\n'
+		case 'r':
+			want[0] = '\r'
+		case 't':
+			want[0] = '\t'
+		case 'b':
+			want[0] = '\b'
+		case 'f':
+			want[0] = '\f'
+		case '\n', '\r':
+			want = nil
+		default:
+			if escaped >= '0' && escaped <= '7' {
+				want[0] = escaped - '0'
+			}
+		}
+
+		for _, context := range contexts {
+			t.Run(fmt.Sprintf("%s/byte-%02x", context.name, value), func(t *testing.T) {
+				raw := []byte{'(', '\\', escaped, ')'}
+				source := make([]byte, 0, len(context.prefix)+len(raw)+len(context.suffix))
+				source = append(source, context.prefix...)
+				start := len(source)
+				source = append(source, raw...)
+				end := len(source)
+				source = append(source, context.suffix...)
+
+				program, err := ParseSource(source)
+				if err != nil {
+					t.Fatalf("ParseSource(% x) error = %v", source, err)
+				}
+				if program == nil || len(program.Nodes) != 1 || program.Nodes[0].Kind != context.root {
+					t.Fatalf("program = %#v, want one %s root", program, context.root)
+				}
+
+				root := program.Nodes[0]
+				var node Node
+				switch context.root {
+				case ArrayNode, ProcedureNode:
+					if len(root.Children) != 1 {
+						t.Fatalf("root children = %d, want one string", len(root.Children))
+					}
+					node = root.Children[0]
+				case DictionaryNode:
+					if len(root.Children) != 2 {
+						t.Fatalf("dictionary operands = %d, want one key/value pair", len(root.Children))
+					}
+					if root.Children[0].Token.Kind != lexer.LiteralName || root.Children[0].Token.Value != "k" {
+						t.Fatalf("dictionary key = %#v, want literal name k", root.Children[0])
+					}
+					node = root.Children[1]
+				}
+
+				if node.Kind != AtomNode || node.Token.Kind != lexer.String || node.Executable {
+					t.Fatalf("string node = %#v, want non-executable String atom", node)
+				}
+				got, ok := node.Token.Value.(string)
+				if !ok || got != string(want) {
+					t.Errorf("decoded Value = % x (%T), want % x", []byte(got), node.Token.Value, want)
+				}
+				if node.Token.Text != string(raw) {
+					t.Errorf("raw Text = % x, want % x", []byte(node.Token.Text), raw)
+				}
+				if string(source[start:end]) != node.Token.Text {
+					t.Errorf("source slice = % x, token Text = % x", source[start:end], []byte(node.Token.Text))
+				}
+
+				positionAt := func(offset int) lexer.Position {
+					position := lexer.Position{Offset: offset, Line: 1, Column: 1}
+					for i := 0; i < offset; i++ {
+						switch source[i] {
+						case '\r':
+							position.Line++
+							position.Column = 1
+							if i+1 < offset && source[i+1] == '\n' {
+								i++
+							}
+						case '\n':
+							position.Line++
+							position.Column = 1
+						default:
+							position.Column++
+						}
+					}
+					return position
+				}
+				if node.Token.Start != positionAt(start) || node.Token.End != positionAt(end) {
+					t.Errorf("source span = [%+v, %+v), want [%+v, %+v)",
+						node.Token.Start, node.Token.End, positionAt(start), positionAt(end))
+				}
+			})
+		}
+	}
+}
