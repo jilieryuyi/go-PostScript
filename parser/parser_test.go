@@ -47967,4 +47967,3 @@ func TestParseSourceBOSFixedPointRejectsEveryTruncatedRecordBoundary(t *testing.
 		})
 	}
 }
-
