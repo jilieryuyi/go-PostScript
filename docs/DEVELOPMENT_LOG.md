@@ -8281,3 +8281,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Investigation plan: `docs/plans/2026-12-20-github-actions-runner-queue-investigation-increment-1263.md`.
 - No production source change in this increment.
 
+
+
+## Increment 1367 — 2026-12-20: W-rooted BOS cycle CI follow-up
+- CI #3527 (run `50590992192`, job `156104680864`) completed with failure. Normal tests and Race both failed in `FuzzBinaryObjectNodeSharedNodeDualCycleRetryParity` across all four seeds at the W-rooted retry assertion.
+- Root cause was an incorrect test expectation: with W already active, X.Z must close at W immediately rather than expand through W to X. Commit `3f835d465b4d2554d025c510df02049d4f6c154b` updates only the assertion in the existing `parser/parser_test.go`.
+- CI #3527 did report Lexer 100.0% and Parser 100.0% statement coverage; format, Lexer fuzz, Parser source fuzz, arbitrary-token fuzz, and `go vet ./...` passed. Full tests and Race did not pass.
+- CI #3528 (run `50591252299`) targets `3f835d4`; at this checkpoint it is queued with no steps started. Hold further source pushes until it completes.
+- Incremental plan: `docs/plans/2026-12-20-ci-3528-w-root-cycle-validation-increment-1367.md`. Tests remain grouped by module; no new test file.
