@@ -32,3 +32,11 @@ All signed int32 boundary mantissas at every scale 1–31 decode to the exact ex
 - Increment 1500 source fix commit `9a691f9635dbc80495acc473daceb13e0987b77f`.
 - Hosted Go CI #3764 (run `50667736383`) completed successfully on that exact source SHA. All 20 executed workflow steps passed: formatting, tests, Lexer/Parser coverage collection and 100% gates, race detector, three fuzz targets, vet, diagnostics upload, and cleanup.
 - Latest `main` HEAD at planning time: `cf32abe28fafc12cd8a8c8921aefa25ab85f45ad` (documentation-only follow-up commits after the validated source SHA).
+
+
+## Implementation update — CI pending
+- [x] Expanded the existing consolidated ParseSource fixed-point test from endpoint scales `{1,31}` to every nonzero scale `1..31`.
+- [x] Retained both signed int32 mantissa extrema, all four BOS token types, and all four ParseSource contexts.
+- [x] Exact float64 bit-pattern assertions and AST/source-span checks remain active for every scale.
+- [x] No production changes, no new test function, and no new test file.
+- [ ] Hosted CI for source SHA `b960c52f260cd37bee307910ee546ce8c4d45307` must pass every required gate before this increment is complete.
