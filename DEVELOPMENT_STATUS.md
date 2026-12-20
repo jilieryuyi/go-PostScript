@@ -7451,3 +7451,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Follow with one gofmt cleanup/validation commit, then fix reproducible failures.
 - [ ] Validation gate remains: go test ./..., 100% Lexer/Parser statement coverage, race, fuzz, and go vet.
 - Plan archive: docs/plans/2026-12-20-historical-ci-regression-triage-increment-1346.md
+
+
+## Increment 1347 — VM formatting cleanup and CI queue recovery
+- [x] CI #3511 rechecked; still pending/queued with no execution logs.
+- [x] Current vm/vm.go ExecutionContext formatting defect confirmed and corrected in formatting-only commit 8519222d0bb212f272cf5dc6ee22c40db737402e.
+- [x] Parser and VM tests remain grouped by module; no test-file proliferation.
+- [ ] New source revision CI result and full validation remain pending.
+- Plan archive: docs/plans/2026-12-20-vm-formatting-ci-recovery-increment-1347.md
