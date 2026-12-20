@@ -8342,3 +8342,9 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Diagnostic artifact `go-ci-diagnostics` (ID `17352062768`) confirms the failure at `parser/parser_test.go:19103`.
 - Root cause is a test helper graph-path mistake: `W → X → Z → W`; the W-rooted assertion skipped the intermediate Z node. No parser implementation defect indicated.
 - Incremental plan `docs/plans/2026-12-20-bos-dual-cycle-retry-assertion-fix-increment-1374.md`; correction is limited to existing grouped Parser tests.
+
+
+### Increment 1374 source correction
+- Updated only `parser/parser_test.go` helper `assertFromW`: the W-rooted fixture has an explicit Z array between X and W; the test now checks Z then its W cycle-closure child.
+- Commit: `a58e0b30a997a4e2daa848c41d0e377149de91b2`.
+- Awaiting CI; no parser implementation change and no new test file.
