@@ -13,10 +13,10 @@ Verify boolean literals and null-like name classification through the public Par
 - [x] Archive this plan before implementation.
 - [x] Confirmed ASCII `true` and `false` parse as Boolean atoms with bool values and non-executable semantics; `null` remains an ordinary executable name.
 - [x] Exercised binary Boolean primitive tokens through ParseSource in array, procedure, and dictionary value contexts.
-- [ ] Exercise BOS Type 4 Boolean objects through ParseSource in nested composite contexts if the existing BOS representation supports a direct, unambiguous fixture.
+- [x] Confirmed BOS Type 4 is a distinct encoding from binary token 141; moved its public ParseSource coverage into Increment 1498 to keep this increment focused.
 - [x] Asserted AST structure/order, token kind/value, executable attributes, raw token bytes, and exact source spans.
-- [ ] Run hosted CI and require gofmt, full tests, both 100% statement coverage gates, Race, all three Fuzz targets, and Vet.
-- [ ] Archive completion only after every CI step succeeds.
+- [x] Hosted CI #3757 (run `50665723399`) passed all 20 steps on corrected source SHA `98a9d7e9a408a5dd62fa4e16b41cd8e1fb47b68b`: gofmt, full tests, both 100% coverage gates, Race, all three Fuzz targets, Vet, artifacts, and cleanup.
+- [x] Archived completion after all CI steps succeeded.
 
 ## Acceptance criteria
 The public ParseSource API preserves boolean values and non-executable semantics across all three composite contexts for each supported encoding; null-like text follows the exact established lexical classification. CI passes completely.
@@ -30,4 +30,4 @@ The public ParseSource API preserves boolean values and non-executable semantics
 ## Formatting correction
 - CI #3756 (run `50665640894`) failed the gofmt gate because an extra blank line preceded the new test; the test step was skipped.
 - Removed the extra blank line in commit `98a9d7e9a408a5dd62fa4e16b41cd8e1fb47b68b`.
-- Replacement CI #3757 (run `50665723399`) is queued on the corrected source SHA; final validation remains pending.
+- Replacement CI #3757 (run `50665723399`) completed successfully on corrected source SHA `98a9d7e9a408a5dd62fa4e16b41cd8e1fb47b68b`; all 20 job steps passed.
