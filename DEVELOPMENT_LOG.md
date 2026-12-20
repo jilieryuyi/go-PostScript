@@ -462,3 +462,12 @@
 - No production code changes and no new test files. Go formatting and tests have not been run in this workflow.
 - Source commit: `55eb4fd959db547674c19c513e5082a56f54d2fb`.
 - Plan: `docs/plans/2026-12-20-delimiter-error-recovery-increment-1423.md`.
+
+
+## 2026-12-20 — Increment 1424: binary-token error recovery boundaries
+- Added incremental recovery tests after malformed binary boolean values, invalid fixed-point representations, and invalid homogeneous-array representations.
+- Verified in test assertions the reported error starts at the binary token, the next ASCII name begins at the exact consumed offset, and EOF remains stable.
+- Tests remain in `lexer/lexer_test.go`; no production change or new test file.
+- CI #3602 had formatting, coverage-enforcement, and race-step failures at inspection time; fuzzing was still running. Follow-up diagnosis is required; no validation pass is claimed.
+- Source commit: `8b5128691029f04d997b72368efb2e6c9ba309ae`.
+- Plan: `docs/plans/2026-12-20-binary-token-error-recovery-increment-1424.md`.
