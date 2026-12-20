@@ -2321,3 +2321,10 @@
 - Rechecked Increment 1333's exact test function and found one remaining expected cursor value was not updated. Corrected it to 4 for three top-level roots plus EOF consumption.
 - Existing parser/parser_test.go retained; no new test file. No Go test pass claimed pending CI.
 - Plan archive: docs/plans/2026-12-20-parser-eof-cursor-assertion-followup-increment-1334.md.
+
+
+### 2026-12-20 — Increment 1335: Resolver parity pipeline
+- CI #3491 diagnostics showed the explicit fuzz parity pipeline omitted parser-stage Resolver configuration. Fixed it to use NewWithSystemNameResolver(tokens, pipelineResolver), consistent with ParseSourceWithSystemNameResolver.
+- Existing parser/parser_test.go retained; no additional test file.
+- Focused/full validation remains pending; no pass claimed.
+- Plan archive: docs/plans/2026-12-20-parser-resolver-parity-pipeline-increment-1335.md.
