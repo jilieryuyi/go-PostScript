@@ -245,3 +245,10 @@
 - 新增 32 位定点数 scale 1/31 与正负极值组合，并覆盖 BOS token type 128、129、130、131。
 - 复核解码器：记录元数据由流字节序读取；130/131 的 IEEE-754 payload 才切换到 Native Endian。
 - 尚未获得测试执行结果；不能据此宣称测试或覆盖率通过。
+
+
+## 2026-12-20 — Increment 1393 CI reconciliation
+- Previous run 50600884656 was cancelled after the numeric boundary test source push.
+- Replacement Go CI run 50601335093 was created for source commit 8b6fbc4d65bbb381686eff0340ff83de00477838.
+- At inspection, test job 156136735818 was queued and had no steps; this is pending, not success.
+- Tests, race, fuzz, vet, gofmt and coverage remain unverified in an executing environment.
