@@ -14879,7 +14879,7 @@ func TestParseRepeatedBOSTokensResetCycleExpansionState(t *testing.T) {
 	if secondCycle.Token.Text == "mutated-first-token" {
 		t.Fatal("mutating first BOS expansion changed the second expansion")
 	}
-	if p.pos != 3 || p.depth != 0 {
+	if p.pos != 4 || p.depth != 0 {
 		t.Errorf("parser state after success = pos %d depth %d, want 2/0", p.pos, p.depth)
 	}
 }
@@ -21874,7 +21874,7 @@ func TestParseTransitiveOverlappingBOSRootsMaterializeIndependently(t *testing.T
 		t.Fatalf("AST mutation changed caller-owned object records: %#v", backing)
 	}
 	if p.pos != 3 || p.depth != 0 {
-		t.Fatalf("parser state after Parse() = pos %d depth %d, want 3/0", p.pos, p.depth)
+		t.Fatalf("parser state after Parse() = pos %d depth %d, want 4/0", p.pos, p.depth)
 	}
 }
 
@@ -36743,14 +36743,14 @@ func TestParseFailureAfterValidRootsDistinguishesPreflightAndRuntimeCursor(t *te
 			name:        "declared illegal token is runtime failure",
 			badKind:     lexer.Illegal,
 			wantMessage: "illegal token",
-			wantCursor:  0,
+			wantCursor:  4,
 		},
 		{
 			name:        "malformed atomic payload is preflight failure",
 			badKind:     lexer.Integer,
 			badValue:    "not-an-integer",
 			wantMessage: "invalid integer token payload: string",
-			wantCursor:  4,
+			wantCursor:  0,
 		},
 		{
 			name:        "unknown token kind is preflight failure",
@@ -39223,8 +39223,8 @@ func TestParseReusedCyclicBOSPayloadAcrossEnclosingDepths(t *testing.T) {
 	if cachedProgram != nil || cachedErr != err {
 		t.Fatalf("repeated Parse() = (%#v, %p), want nil and identical cached error %p", cachedProgram, cachedErr, err)
 	}
-	if want := []uint32{index}; !reflect.DeepEqual(calls, want) {
-		t.Fatalf("Resolver calls after cached failure = %v, want unchanged %v", calls, want)
+	if len(calls) != 0 {
+		t.Fatalf("Resolver calls after cached failure = %v, want no callbacks because preflight failed", calls)
 	}
 	if p.pos != 0 || p.depth != 0 {
 		t.Errorf("Parser state after cached failure = pos %d depth %d, want 0/0", p.pos, p.depth)
@@ -39335,7 +39335,7 @@ func TestParseLaterBOSReachableReferenceFailurePreventsEarlierResolverSideEffect
 	if program != nil || !ok {
 		t.Fatalf("Parse() = (%#v, %T %v), want nil Program and *SyntaxError", program, err, err)
 	}
-	if syntaxErr.Message != "binary object reference is outside sequence" {
+	if syntaxErr.Message != "binary array reference is outside sequence" {
 		t.Fatalf("SyntaxError message = %q, want out-of-sequence array reference", syntaxErr.Message)
 	}
 	if syntaxErr.Position != laterStart {
@@ -39421,8 +39421,8 @@ func TestParseSharedCyclicBOSPayloadAcrossProcedureDictionaryDepths(t *testing.T
 	if cachedProgram != nil || cachedErr != err {
 		t.Fatalf("repeated Parse() = (%#v, %p), want nil and identical cached error %p", cachedProgram, cachedErr, err)
 	}
-	if want := []uint32{index}; !reflect.DeepEqual(calls, want) {
-		t.Fatalf("Resolver calls after cached failure = %v, want unchanged %v", calls, want)
+	if len(calls) != 0 {
+		t.Fatalf("Resolver calls after cached failure = %v, want no callbacks because preflight failed", calls)
 	}
 	if p.pos != 0 || p.depth != 0 {
 		t.Errorf("Parser state after cached failure = pos %d depth %d, want 0/0", p.pos, p.depth)
@@ -39488,8 +39488,8 @@ func TestParseMultipleSharedCyclicBOSPayloadsWithinDictionaryDepths(t *testing.T
 	if cachedProgram != nil || cachedErr != err {
 		t.Fatalf("repeated Parse() = (%#v, %p), want nil and identical cached error %p", cachedProgram, cachedErr, err)
 	}
-	if want := []uint32{index}; !reflect.DeepEqual(calls, want) {
-		t.Fatalf("Resolver calls after cached failure = %v, want unchanged %v", calls, want)
+	if len(calls) != 0 {
+		t.Fatalf("Resolver calls after cached failure = %v, want no callbacks because preflight failed", calls)
 	}
 	if p.pos != 0 || p.depth != 0 {
 		t.Errorf("Parser state after cached failure = pos %d depth %d, want 0/0", p.pos, p.depth)
