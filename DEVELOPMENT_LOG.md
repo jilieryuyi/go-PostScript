@@ -1981,3 +1981,11 @@
 - gofmt、`go test ./...`、Lexer 100% 语句覆盖率、Parser 100% 语句覆盖率、Race、Lexer grammar Fuzz、Parser source grammar Fuzz、Parser arbitrary-token-stream Fuzz、Vet、诊断产物上传全部通过。
 - Increment 1516（homogeneous-number-array ParseSource 集成）与 Increment 1517（CI gofmt 修复）均标记 COMPLETED。
 - 测试继续集中在现有 `parser/parser_test.go`，没有新增测试文件。
+
+
+## 2026-12-21 — Increment 1518 计划归档
+- 新增 ParseSource 二进制保留/未分配 token 边界矩阵计划。
+- 依据 PostScript Language Reference：147/148 是 Display PostScript 专用 encoded user-name 扩展；150–159 才是未分配 token。当前 parser/parser_test.go 将 147 称为 unassigned，分类不准确。
+- 本轮仅修正测试命名并补齐公开 ParseSource 对 147、148、150–159 的错误位置与失败原子性矩阵，不实现 DPS 扩展、不改生产行为。
+- 测试仍集中于 parser/parser_test.go，不新增测试文件。
+- 计划：docs/plans/2026-12-21-postscript-parsesource-binary-reserved-token-boundaries-increment-1518.md。
