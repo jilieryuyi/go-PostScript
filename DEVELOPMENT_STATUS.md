@@ -6417,3 +6417,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Execute focused/full tests, coverage, race, fuzz, and vet when an execution runner is available. No test pass is claimed.
 - CI: #3394 remains infrastructure-queued, not passed or failed by test execution.
 
+
+
+## Increment 1264 progress — BOS payload range fix
+- [x] Found and fixed uint32 narrowing in BOS string/name payload bounds checks (`uint32(len(payload))`).
+- [x] Added overflow-safe `binaryPayloadRangeFits` using uint64 subtraction checks; applied to both names and strings.
+- [x] Added boundary regressions to existing `lexer/lexer_test.go`, including payload sizes beyond uint32.
+- [ ] Continue header, record-region, subsidiary-record, and array-reference audit.
+- [ ] Run gofmt, focused/full tests, coverage, race, fuzz, and vet; not yet executed in this environment.
