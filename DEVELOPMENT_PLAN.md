@@ -6145,3 +6145,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Implement scan-time source-order semantics for ASCII and BOS type 6; unresolved names must report undefined without executing substituted values.
 - [ ] Add grouped cross-layer regression tests and run full validation.
 - [ ] CI #3396 run `50565121521` remains pending/queued; job `156024275217` has no steps/logs. No test pass claimed.
+
+
+## Increment 1267 — incremental source execution and immediate-name substitution
+- [x] Archived the implementation plan: `docs/plans/2026-12-20-incremental-source-execution-immediate-names-increment-1267.md`.
+- [x] Increment 1266 architecture decision: preserve full-stream Parser preflight; add an opt-in streaming interpreter path that executes each top-level object before scanning the next.
+- [ ] Factor VM execution admission/cleanup so the stream holds one guard and retains existing rollback guarantees.
+- [ ] Add neutral resolved-object token transport, one-root parser support, object conversion pass-through, and ASCII/BOS Type 6 lookup.
+- [ ] Add grouped regressions and run full validation.
