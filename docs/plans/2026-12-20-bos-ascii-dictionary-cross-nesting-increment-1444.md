@@ -10,8 +10,8 @@ Extend public `ParseSource` integration coverage for BOS operands embedded acros
 - [x] Confirm Increment 1443 CI #3635 (run `50617715507`) passed all gates on source SHA `06166a187774d1fe69d30f204e7d0a25cf029e37`.
 - [x] Inspect existing BOS dictionary key/value test and AST dictionary conventions; reuse the existing BOS source helpers.
 - [x] Archive this plan before source changes.
-- [ ] Add one focused test in `parser/parser_test.go` with an outer ASCII dictionary containing an array, an inner ASCII dictionary with a BOS array value, and a second nested ASCII dictionary following the BOS payload.
-- [ ] Assert dictionary key/value pairing at each level, exact BOS wrapper offsets, decoded numeric value, and source order of ASCII siblings before and after the payload.
+- [x] Add one focused test in `parser/parser_test.go` with an outer ASCII dictionary containing an array, an inner ASCII dictionary with a BOS array value, and a second nested ASCII dictionary following the BOS payload.
+- [x] Assert dictionary key/value pairing at each level, exact BOS wrapper offsets, decoded numeric value, and source order of ASCII siblings before and after the payload.
 - [ ] Validate gofmt, `go test ./...`, Lexer/Parser 100% statement coverage and gate, Race, all configured Fuzz targets, and Vet in hosted CI.
 - [ ] Record/correct any CI failures and close only after all gates pass on the final source revision.
 
@@ -33,4 +33,4 @@ Extend public `ParseSource` integration coverage for BOS operands embedded acros
 - [x] Added `TestParseSourceBOSAcrossNestedASCIIDictionariesPreservesPairOrder` to `parser/parser_test.go`.
 - [x] Covered an outer ASCII dictionary/array, an inner dictionary with a BOS real-array value, and a nested ASCII dictionary following the payload.
 - [x] Asserted dictionary key/value pairing, exact BOS wrapper offsets, decoded 2.5 value, and ASCII entries before and after the binary payload at nested levels.
-- Source test commit: `327d4c479546b2e3a3d30a4d46b744dc195e8e85`; hosted CI validation pending.
+- Source test commit: `327d4c479546b2e3a3d30a4d46b744dc195e8e85`; hosted CI #3636 passed.
