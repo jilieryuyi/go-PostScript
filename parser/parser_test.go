@@ -45100,7 +45100,7 @@ func TestParseSourceTruncatedOctalLiteralStringReportsOpeningPosition(t *testing
 		{name: "one-octal-digit", source: `[ (\1`, wantOffset: 2, wantLine: 1, wantColumn: 3},
 		{name: "two-octal-digits", source: `[ (\12`, wantOffset: 2, wantLine: 1, wantColumn: 3},
 		{name: "three-octal-digits", source: `[ (\123`, wantOffset: 2, wantLine: 1, wantColumn: 3},
-		{name: "three-digits-after-crlf", source: "% header\r\n[ (\\123)", wantOffset: 12, wantLine: 2, wantColumn: 3},
+		{name: "three-digits-after-crlf", source: "% header\r\n[ (\\123", wantOffset: 12, wantLine: 2, wantColumn: 3},
 	}
 
 	for _, tt := range tests {
