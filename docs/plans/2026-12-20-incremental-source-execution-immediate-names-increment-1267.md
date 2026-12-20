@@ -47,3 +47,13 @@ Introduce an opt-in incremental source execution path that makes ASCII `//name` 
 - CI #3396 (run `50565121521`) targets prior source commit `d2407bf18403d9420dc99f8a9bbe39e2a75dc5f2`; status was `pending`, test job `156024275217` queued without steps/logs at the start of this increment.
 - Documentation-only commits do not alter Go source. Recheck the run before implementation pushes.
 - No tests, formatting, coverage, race, fuzz, or vet passes are claimed.
+
+
+## CI checkpoint update — run #3396
+- Run `50565121521`, source head `d2407bf18403d9420dc99f8a9bbe39e2a75dc5f2`, has started.
+- `Check Go formatting`: failed; the test step was skipped. The job-log download endpoint currently returns 404, so the offending path is not yet known.
+- Lexer and Parser coverage collection completed; the 100% Lexer/Parser statement coverage enforcement step completed successfully.
+- Lexer grammar fuzz completed successfully.
+- Race detector completed with failure; its diagnostic log is not currently retrievable.
+- Parser source fuzz is still running at the last check; arbitrary-token fuzz and vet have not yet run.
+- These results are not a green CI run. Do not infer the race failure cause or claim the full tests passed.
