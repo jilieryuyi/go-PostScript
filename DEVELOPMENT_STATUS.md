@@ -6345,3 +6345,16 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - No workflow-dispatch operation is available through the connected GitHub actions. Avoid further source pushes while the job remains unassigned; they would cancel the current run without validating code.
 - No gofmt/test/coverage/race/fuzz/vet result is claimed.
 
+## Increment 1260 — BOS Type 2 IEEE binary32 Parser integration
+- [x] Added scale-zero Type 2 finite-real Parser integration for token types 128–131 to existing `parser/parser_test.go`.
+- [x] Covered signed zero, signed subnormals, ordinary finite values, signed maximum finite values, Real AtomNode kind, and exact value bits.
+- [x] No production changes or new test files.
+- [ ] Full CI validation pending.
+- Source commit: `c62bf007643e770ea5a3fb82d272f1174f69c538`.
+
+
+## CI checkpoint — increment 1260
+- Previous run #3391 (ID `50563888513`) remained queued for source SHA `ce81c9aad642d7d5915a5bf130dce6ae23f7c65d`; it had no executed steps.
+- Increment 1260 source commit: `c62bf007643e770ea5a3fb82d272f1174f69c538`. The new push supersedes the prior same-ref run under the workflow's cancel-in-progress concurrency policy.
+- The new run must complete before any test/coverage/race/fuzz/vet success is claimed.
+
