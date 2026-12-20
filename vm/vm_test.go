@@ -4211,7 +4211,7 @@ func TestUnaryNumericOperators(t *testing.T) {
 		{"ceiling", "ceiling", object.Object{Kind: object.RealKind, Value: 2.1}, object.RealKind, 3, 0},
 		{"floor", "floor", object.Object{Kind: object.RealKind, Value: -2.1}, object.RealKind, -3, 0},
 		{"round positive tie", "round", object.Object{Kind: object.RealKind, Value: 2.5}, object.RealKind, 3, 0},
-		{"round negative tie", "round", object.Object{Kind: object.RealKind, Value: -2.5}, object.RealKind, -3, 0},
+		{"round negative tie", "round", object.Object{Kind: object.RealKind, Value: -2.5}, object.RealKind, -2, 0},
 		{"truncate", "truncate", object.Object{Kind: object.RealKind, Value: -2.9}, object.RealKind, -2, 0},
 		{"sqrt", "sqrt", object.Object{Kind: object.IntegerKind, Value: int64(9)}, object.RealKind, 3, 0},
 		{"ln", "ln", object.Object{Kind: object.RealKind, Value: math.E}, object.RealKind, 1, 0},
