@@ -1449,3 +1449,10 @@
 - CI #3714 (run 50654890576) completed successfully on source SHA `6c268480a6314a8df00ac4da2ec834a75add982d`. Formatting, full tests, both 100.0% coverage gates, Race Detector, all three Fuzz targets, Vet, diagnostics upload, and cleanup all passed. Increment 1477 is complete.
 - Planned Increment 1478 to combine the exhaustive ordinary high-bit name range (0xA0–0xFF) with the complete reserved binary introducer range (0x80–0x9F), across executable, literal, and immediately-evaluated names. This closes the cross-product boundary not covered by the separate prior matrices.
 - Detailed plan archived at docs/plans/2026-12-21-postscript-high-bit-name-binary-introducer-adjacency-increment-1478.md before implementation. Tests remain consolidated in lexer/lexer_test.go.
+
+
+### Increment 1478 implementation
+- Added `TestLexEveryHighBitNameByteBeforeEveryBinaryIntroducer` in lexer/lexer_test.go.
+- Crossed all 96 ordinary high-bit bytes (0xA0–0xFF) with all 32 reserved binary introducers (0x80–0x9F) for executable, literal, and immediately-evaluated names: 9,216 cases.
+- Asserted exact name token kind/value/raw bytes, byte-oriented source span, and the following truncated-binary LexError at the introducer offset.
+- No production changes and no new test files. Full hosted CI validation pending.

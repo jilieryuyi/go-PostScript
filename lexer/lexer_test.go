@@ -4648,6 +4648,60 @@ func TestLexEveryBinaryIntroducerTerminatesAllNameForms(t *testing.T) {
 	}
 }
 
+// TestLexEveryHighBitNameByteBeforeEveryBinaryIntroducer verifies the full
+// boundary cross-product between ordinary high-bit name data and reserved
+// binary-token introducers for all three PostScript name forms.
+func TestLexEveryHighBitNameByteBeforeEveryBinaryIntroducer(t *testing.T) {
+	nameForms := []struct {
+		name   string
+		prefix []byte
+		kind   Kind
+	}{
+		{name: "executable", prefix: nil, kind: Name},
+		{name: "literal", prefix: []byte{'/'}, kind: LiteralName},
+		{name: "immediately-evaluated", prefix: []byte{'/', '/'}, kind: ImmediatelyEvaluatedName},
+	}
+
+	for _, form := range nameForms {
+		form := form
+		for highByte := 0xA0; highByte <= 0xFF; highByte++ {
+			highByte := byte(highByte)
+			for introducer := 0x80; introducer <= 0x9F; introducer++ {
+				introducer := byte(introducer)
+				t.Run(fmt.Sprintf("%s/0x%02x/0x%02x", form.name, highByte, introducer), func(t *testing.T) {
+					nameBytes := append(append([]byte(nil), form.prefix...), highByte)
+					source := append(append([]byte(nil), nameBytes...), introducer)
+					lexer := New(source)
+
+					token, err := lexer.Next()
+					if err != nil {
+						t.Fatalf("first Next() error = %v, want name token", err)
+					}
+					wantName := string([]byte{highByte})
+					wantEnd := len(nameBytes)
+					if token.Kind != form.kind || token.Value != wantName || token.Text != string(nameBytes) {
+						t.Fatalf("name token = (%s, % x, % x), want (%s, % x, % x)",
+							token.Kind, []byte(fmt.Sprint(token.Value)), []byte(token.Text),
+							form.kind, []byte(wantName), nameBytes)
+					}
+					if token.Start.Offset != 0 || token.End.Offset != wantEnd {
+						t.Fatalf("name span = [%d,%d), want [0,%d)", token.Start.Offset, token.End.Offset, wantEnd)
+					}
+
+					_, err = lexer.Next()
+					lexErr, ok := err.(*LexError)
+					if !ok {
+						t.Fatalf("second Next() error = %T (%v), want *LexError for truncated binary token", err, err)
+					}
+					if lexErr.Position.Offset != wantEnd {
+						t.Errorf("binary-token error offset = %d, want introducer offset %d", lexErr.Position.Offset, wantEnd)
+					}
+				})
+			}
+		}
+	}
+}
+
 func TestLexHashDoesNotEscapeNameDelimiters(t *testing.T) {
 	tests := []struct {
 		source string
