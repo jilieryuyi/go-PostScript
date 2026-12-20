@@ -6539,3 +6539,12 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Corrected several test-only inconsistencies across Object, Parser, and VM tests; source commits: `7b5c61e`, `670887a`, `a388533`, `7339839`.
 - [ ] Latest source validation CI #3405 run `50567126773` is queued.
 - [ ] Remaining production/API defects in Lexer BOS validation, Parser BOS graph/positions, and VM execution rollback/control flow remain under investigation.
+
+
+## Increment 1268 — CI #3405 and BOS source-position fix
+- [x] CI #3405 completed: formatting, 100% Lexer/Parser statement coverage, all three fuzz steps, and vet passed.
+- [ ] Standard tests and Race failed with 84 top-level test failures; Race log has zero explicit data-race warnings.
+- [x] Downloaded and inspected diagnostics artifact `17341494035`.
+- [x] Fixed BOS header position accounting: binary metadata bytes no longer count CR/LF field values as physical line endings; payload accounting is unchanged.
+- [x] Source commits `79f188c` and `6539998`; CI #3406 was cancelled by the immediate follow-up refactor.
+- [ ] CI #3407 run `50567619535` is queued against `6539998`; awaiting actual validation.
