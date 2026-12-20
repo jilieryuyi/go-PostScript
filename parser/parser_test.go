@@ -49645,7 +49645,6 @@ func TestParseSourceHomogeneousArrayOpaquePayloadPreservesFollowingSourcePositio
 	}
 }
 
-
 func TestParseSourceStandaloneBinaryPrimitivesAcrossContexts(t *testing.T) {
 	nativeReal := make([]byte, 5)
 	nativeReal[0] = 140
