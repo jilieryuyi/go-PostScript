@@ -6425,3 +6425,12 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Added boundary regressions to existing `lexer/lexer_test.go`, including payload sizes beyond uint32.
 - [ ] Continue header, record-region, subsidiary-record, and array-reference audit.
 - [ ] Run gofmt, focused/full tests, coverage, race, fuzz, and vet; not yet executed in this environment.
+
+
+## Increment 1264 — BOS record-boundary audit follow-up
+- [x] Reviewed standard/extended header sizes, total-size and truncation guards, and cursor advancement.
+- [x] Reviewed earliest string/name data offset, 8-byte object-record boundary, and shared/overlapping character-data handling.
+- [x] Verified existing grouped Lexer regression coverage for subsidiary records, unreachable invalid records, shared/cyclic array references, array targets crossing into character data, and all BOS token variants 128–131.
+- [x] Checked CI #3396 (run `50565121521`) for test commit `d2407bf`: sole job `156024275217` remains queued with no steps/logs. Preserved it; no new Go-source push.
+- [ ] Remaining audit: compare object flags and unused-field validation against the PLRM to avoid over-rejecting valid files.
+- [ ] Run tests, coverage, race, fuzz, and vet when CI runner becomes available. No test success claimed.
