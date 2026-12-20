@@ -457,3 +457,10 @@
 - CI #3607 reports gofmt failure, and baseline tests were skipped. Both package coverage gates passed; Race was still in progress; Fuzz/Vet had not completed at last inspection.
 - Exact gofmt diff is not currently retrievable from the job-log endpoint. Local git clone/gofmt was unavailable because github.com DNS resolution failed in the execution environment.
 - CI #3608 is pending for the newer EPS integration commit.
+
+
+## Increment 1428 formatting and CI follow-up
+- [x] Retrieved CI #3607 formatter diff and identified per-element struct-literal alignment as the issue.
+- [x] Corrected Level 2 / EPS / Level 3 composite literal field alignment in commit `97b981bdcaf4c7cb32c8ce012b43288870ba9645`.
+- [x] Verified an equivalent minimal snippet is gofmt-clean with local Go 1.23.2.
+- [ ] CI #3610 (run `50611725639`) pending; full-file formatting, complete tests, coverage, Race, Fuzz and Vet remain unconfirmed.
