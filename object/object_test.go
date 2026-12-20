@@ -961,6 +961,7 @@ func TestArrayFromRepeatedShallowCopiesPreserveNestedAliases(t *testing.T) {
 	firstNested.Children = append(firstNested.Children,
 		Object{Kind: IntegerKind, Value: int64(30)},
 		Object{Kind: IntegerKind, Value: int64(31)},
+		Object{Kind: IntegerKind, Value: int64(32)},
 	)
 	sharedChildren[0] = Object{Kind: IntegerKind, Value: int64(12)}
 	if got := secondNested.Children[0]; got.Value != int64(12) {
