@@ -75,3 +75,11 @@
 - [x] Existing decoder behavior is correct; no production change or new test file.
 - [ ] CI #3541 queued for source SHA `3c271215d7bac0bf541776b97cf66fdc3c9ca315`; no test-pass claim.
 - Plan: `docs/plans/2026-12-20-bos-signed-name-length-lower-bound-increment-1381.md`.
+
+## Increment 1382 — BOS shared character-data audit
+- [x] Offset arithmetic and earliest character-data boundary inspected.
+- [x] Existing consolidated lexer tests cover shared, contained, overlapping, adjacent, cross-type, reverse-ordered and unaligned character-data ranges for all four BOS encodings.
+- [x] Parser tests cover UTF-8 byte lengths and name/string AST semantics.
+- [x] No code/test change required; no speculative patch.
+- [ ] CI #3541 queued; exact source SHA `3c271215d7bac0bf541776b97cf66fdc3c9ca315`; no runner/steps yet.
+- Plan: `docs/plans/2026-12-20-bos-shared-character-data-offset-audit-increment-1382.md`.
