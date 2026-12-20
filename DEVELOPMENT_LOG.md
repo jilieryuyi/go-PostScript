@@ -1006,3 +1006,8 @@
 - Added malformed-hex error propagation/no-partial-AST test and valid/invalid public API parity Fuzz seeds.
 - CI #3657 (`50640673721`) passed on source SHA `da1ab1e74fbbbeed750b73b659ae02637fc1dfa1`: gofmt, full tests, Lexer/Parser 100.0% statement coverage and gates, Race, all three Fuzz targets, Vet, diagnostics upload and job completion.
 - Closed Increment 1455. Tests remain consolidated in `parser/parser_test.go`; no production code was changed.
+
+## 2026-12-20 — Increment 1456: PostScript whitespace/comment integration
+- Added a byte-built public ParseSource regression combining legal whitespace bytes NUL, HT, LF, FF, CR and SPACE with comments and mixed CR/LF/CRLF endings around nested hex and ASCII85 strings.
+- Asserted AST structure, decoded values, exact source slices, offsets and line/column positions. Added the source to the existing public API parity Fuzz corpus.
+- Kept tests in parser/parser_test.go; no production code or new test file. Source commit: `79ac6d976d5e5f2f2deb8d6a904b62bd4ecb4aaf`; hosted CI pending.
