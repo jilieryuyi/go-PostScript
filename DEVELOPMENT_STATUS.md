@@ -366,3 +366,10 @@
 - [x] Added the missing escaped standalone-CR case to the existing detailed literal-string line-ending position table in `lexer/lexer_test.go`; no new test file and no production-code change.
 - [ ] gofmt and runtime validation remain pending; no local Go execution is claimed.
 - CI #3595 (50608181455) was still queued without steps at the latest check. Replacement CI #3596 (50609413158) targets source commit `91488027d94201cf38bd01d73f16aa6e3cb9a0ee` and is queued; no passing result is claimed.
+
+
+## Increment 1418 — Escaped CR followed by independent CR
+- [x] Plan archived on `main`.
+- [x] Added a regression row to the existing Lexer line-ending position table; no new test file and no production-code change.
+- Expected decoded string is `a\nb`; token end is offset 7 / line 3 / column 3; following integer begins at offset 8 / line 3 / column 4.
+- [ ] Runtime and hosted validation pending; no test pass is claimed.
