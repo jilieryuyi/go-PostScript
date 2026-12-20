@@ -1,0 +1,35 @@
+# Increment 1427 — Representative PostScript source integration fixtures
+
+Date: 2026-12-20
+Branch: `main`
+
+## Goal
+Add a small, table-driven integration regression in the existing Parser test file using representative complete PostScript source fragments across common document/program patterns. Exercise the complete Lexer → Parser path, rather than another isolated helper or token fixture.
+
+## Rationale
+The syntax support matrix records strong unit coverage for individual lexical forms, composites, binary encodings and parser contracts, but the repository currently contains no checked-in `.ps` / `.eps` sample files. A compact set of authored representative sources can detect integration regressions across DSC comments, operator/name streams, literal strings, arrays, procedures and dictionaries without introducing a separate fixture directory or claiming full LanguageLevel conformance.
+
+## Planned work
+- [x] 1427.1 Confirm CI #3605 (run 50610800931) completed successfully for source SHA `615f51702bb4a876f8722ddc2bb06a9b69fafa38`: gofmt, tests, 100% Lexer/Parser coverage, Race, all three Fuzz targets and Vet passed.
+- [x] 1427.2 Inspect existing Parser integration helpers and test inventory; confirm no `.ps` / `.eps` fixtures are currently tracked and keep new cases in `parser/parser_test.go`.
+- [ ] 1427.3 Add one table-driven end-to-end test for representative Level 1-style page output, Level 2-style page-device dictionary setup, and nested procedure/array/dictionary source. Assert parse success, top-level node counts and key composite node kinds.
+- [ ] 1427.4 Update the syntax support matrix to distinguish representative integration coverage from complete real-world PS/EPS corpus validation; do not claim language parsing 100%.
+- [ ] 1427.5 Run gofmt and full tests; preserve 100% Lexer/Parser statement coverage.
+- [ ] 1427.6 Verify replacement hosted CI: tests, coverage gate, Race, Fuzz and Vet; fix any concrete regressions.
+- [ ] 1427.7 Update development plan, status and log with commit and actual CI evidence.
+
+## Constraints
+- Work directly on `main`.
+- Keep Parser tests consolidated in `parser/parser_test.go`; do not add a new test file or fixture directory.
+- Use original, compact PostScript source fragments; do not imply they are certified Adobe conformance fixtures.
+- Parser validates structural syntax only. Do not add runtime/operator semantic assertions.
+- Preserve 100% Lexer/Parser Go statement coverage and report language-spec coverage separately.
+
+## Acceptance
+- Three representative source forms pass through Lexer and Parser together.
+- The test asserts expected root counts and composite AST kinds.
+- No production behavior changes unless a reproducible defect is found.
+- Hosted CI completes successfully before validation is marked complete.
+
+## Validation
+Pending implementation and replacement CI.
