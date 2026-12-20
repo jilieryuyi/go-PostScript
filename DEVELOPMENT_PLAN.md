@@ -1159,3 +1159,11 @@
 - [x] Corrected the gofmt-only issue from CI #3695; CI #3696 (`50650120093`) passed all workflow steps.
 - Tested source commit: `32fa992a91f00a206b2b54cdc531b9f7eb96a0c5`.
 - Detailed plan: `docs/plans/2026-12-20-plrm-nested-numeric-lookalike-public-parse-source-integration-increment-1470.md`.
+
+
+## Increment 1471 — IN PROGRESS
+- [x] Audited existing Lexer hash-suffix classification tests and Parser public ParseSource coverage.
+- [x] Archived detailed plan before implementation: `docs/plans/2026-12-20-plrm-hash-suffixed-name-public-parse-source-integration-increment-1471.md`.
+- [ ] Add nested public ParseSource coverage for hash-bearing executable and literal names.
+- [ ] Verify exact values, flags, spelling, and CRLF-aware source spans; keep tests in parser/parser_test.go.
+- [ ] Complete all CI gates before marking complete.
