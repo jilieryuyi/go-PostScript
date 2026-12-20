@@ -1453,8 +1453,8 @@
 
 ## Increment 1488 — ParseSource resolver side-effect suppression on late decimal integer overflow
 - [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-parser-resolver-suppression-late-integer-overflow-increment-1488.md`.
-- [ ] Build valid resolver-bearing BOS source followed by CRLF/comment trivia and oversized decimal integer.
-- [ ] Verify ParseSourceWithSystemNameResolver returns nil Program and positioned numeric-range LexError.
-- [ ] Verify resolver callback count remains zero and diagnostic matches Lexer.All().
-- [ ] Keep tests in parser/parser_test.go; no new test file or production change unless defect reproduced.
-- [ ] Full hosted CI validation required.
+- [x] Built valid resolver-bearing BOS source followed by CRLF/comment trivia and oversized decimal integer.
+- [x] Verified ParseSourceWithSystemNameResolver returns nil Program and positioned numeric-range LexError.
+- [x] Verified resolver callback count remains zero and diagnostic matches Lexer.All().
+- [x] Tests remain in parser/parser_test.go; no new test file or production change.
+- [ ] CI #3732 (run `50659925130`) final hosted validation pending.
