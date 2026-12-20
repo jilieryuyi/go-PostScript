@@ -759,3 +759,9 @@
 - [x] Previous Increment 1447 CI #3640 confirmed successful.
 - [ ] Implement BOS dictionary key/value CRLF boundary regression for token variants 128–131 in `parser/parser_test.go`.
 - [ ] Validate final source with full hosted CI and close only after all required gates pass.
+
+
+## Increment 1448 — IN PROGRESS
+- [x] Added all-four-variant BOS dictionary key/value CRLF regression in `parser/parser_test.go`.
+- [x] Asserted decoded operands, dictionary pairing/order, exact BOS wrapper positions, and trailing ASCII spans.
+- [ ] CI validation pending for source commit `568e1013a4fbdf230c3a4f080fa593dc063b2`.
