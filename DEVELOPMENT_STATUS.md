@@ -2331,3 +2331,11 @@
 ### Increment 1520 — CI #3814 additional progress
 - [x] Race detector passed.
 - [ ] Three Fuzz targets, Vet, and diagnostics pending.
+
+
+## Increment 1520 — COMPLETED
+- [x] 64 ParseSource integration combinations cover standalone binary primitive types 132–146 in four parser contexts.
+- [x] CI #3814 / run 50679058856 SUCCESS on source SHA ed768b0e9b9de03a006d49dfc751d4c0a35a5a72.
+- [x] gofmt, full tests, 100% Lexer/Parser statement coverage, Race, all three Fuzz targets, Vet, and diagnostics upload passed.
+- [x] No production code changes; all Parser tests remain consolidated in parser/parser_test.go.
+- Plan: docs/plans/2026-12-21-postscript-parsesource-standalone-binary-primitives-increment-1520.md.
