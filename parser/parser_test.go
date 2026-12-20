@@ -41842,6 +41842,96 @@ func TestSyntaxErrorNilReceiverError(t *testing.T) {
 }
 
 
+// TestParseBOSIEEE754FiniteRealSourceToAST covers scale-zero Type 2 records
+// across all BOS byte-order and native-real token variants.
+func TestParseBOSIEEE754FiniteRealSourceToAST(t *testing.T) {
+	formats := []struct {
+		name      string
+		tokenType byte
+		little    bool
+		native    bool
+	}{
+		{name: "ieee-big-endian", tokenType: 128},
+		{name: "ieee-little-endian", tokenType: 129, little: true},
+		{name: "native-big-header", tokenType: 130, native: true},
+		{name: "native-little-header", tokenType: 131, little: true, native: true},
+	}
+	patterns := []struct {
+		name string
+		bits uint32
+	}{
+		{name: "positive-zero", bits: 0x00000000},
+		{name: "negative-zero", bits: 0x80000000},
+		{name: "smallest-positive-subnormal", bits: 0x00000001},
+		{name: "smallest-negative-subnormal", bits: 0x80000001},
+		{name: "positive-one", bits: 0x3f800000},
+		{name: "negative-two-point-five", bits: 0xc0200000},
+		{name: "maximum-positive-finite", bits: 0x7f7fffff},
+		{name: "maximum-negative-finite", bits: 0xff7fffff},
+	}
+
+	for _, format := range formats {
+		t.Run(format.name, func(t *testing.T) {
+			source := []byte{format.tokenType, byte(len(patterns)), 0, 0}
+			totalSize := 4 + len(patterns)*8
+			if format.little {
+				binary.LittleEndian.PutUint16(source[2:4], uint16(totalSize))
+			} else {
+				binary.BigEndian.PutUint16(source[2:4], uint16(totalSize))
+			}
+			for _, pattern := range patterns {
+				record := bosParserObject(2, 0, pattern.bits, format.little)
+				if format.native {
+					binary.NativeEndian.PutUint32(record[4:8], pattern.bits)
+				}
+				source = append(source, record...)
+			}
+
+			tokens, err := lexer.New(source).All()
+			if err != nil {
+				t.Fatalf("lex BOS Type 2 IEEE real source: %v", err)
+			}
+			if len(tokens) != 2 || tokens[0].Kind != lexer.BinaryObjectSequence || tokens[1].Kind != lexer.EOF {
+				t.Fatalf("tokens = %#v, want BOS token and EOF", tokens)
+			}
+			sequence, ok := tokens[0].Value.(*lexer.BinaryObjectSequenceData)
+			if !ok || sequence.TokenType != format.tokenType || len(sequence.Objects) != len(patterns) {
+				t.Fatalf("BOS payload = %#v, want token type %d and %d records",
+					tokens[0].Value, format.tokenType, len(patterns))
+			}
+
+			program, err := New(tokens).Parse()
+			if err != nil {
+				t.Fatalf("parse BOS Type 2 IEEE real source: %v", err)
+			}
+			if program == nil || len(program.Nodes) != 1 {
+				t.Fatalf("program = %#v, want one BOS array node", program)
+			}
+			arrayNode := program.Nodes[0]
+			if arrayNode.Kind != ArrayNode || len(arrayNode.Children) != len(patterns) {
+				t.Fatalf("BOS AST = %#v, want %d children", arrayNode, len(patterns))
+			}
+			for i, pattern := range patterns {
+				child := arrayNode.Children[i]
+				want := float64(math.Float32frombits(pattern.bits))
+				got, ok := child.Token.Value.(float64)
+				if child.Kind != AtomNode || child.Token.Kind != lexer.Real || !ok {
+					t.Errorf("%s: child = %#v, want Real AtomNode with float64 value", pattern.name, child)
+					continue
+				}
+				if math.Float64bits(got) != math.Float64bits(want) {
+					t.Errorf("%s: value bits = %#x, want %#x", pattern.name,
+						math.Float64bits(got), math.Float64bits(want))
+				}
+				if (pattern.bits == 0x80000000) != math.Signbit(got) {
+					t.Errorf("%s: signbit = %t, want %t", pattern.name,
+						math.Signbit(got), pattern.bits == 0x80000000)
+				}
+			}
+		})
+	}
+}
+
 // TestParseHomogeneousIEEE754FiniteSourceToAST preserves finite binary32 values
 // and continues parsing the source immediately after each opaque array payload.
 func TestParseHomogeneousIEEE754FiniteSourceToAST(t *testing.T) {
