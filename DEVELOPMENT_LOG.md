@@ -1000,3 +1000,9 @@
 - CI #3657 coverage progress: Lexer and Parser coverage reports completed and both 100.0% statement coverage gates passed. Race detector was running; Fuzz and Vet stages remained pending.
 
 - CI #3657 additional progress: Race detector and Lexer grammar Fuzz passed. Parser source grammar Fuzz was running; Parser arbitrary-token-stream Fuzz and Vet remained pending.
+
+## 2026-12-20 — Increment 1455 validation closure
+- Added mixed encoded-string public ParseSource integration coverage for hex, ASCII85, and escaped literal strings nested in arrays, procedures and dictionaries. Asserted decoded bytes, token metadata, exact source slices and source positions.
+- Added malformed-hex error propagation/no-partial-AST test and valid/invalid public API parity Fuzz seeds.
+- CI #3657 (`50640673721`) passed on source SHA `da1ab1e74fbbbeed750b73b659ae02637fc1dfa1`: gofmt, full tests, Lexer/Parser 100.0% statement coverage and gates, Race, all three Fuzz targets, Vet, diagnostics upload and job completion.
+- Closed Increment 1455. Tests remain consolidated in `parser/parser_test.go`; no production code was changed.
