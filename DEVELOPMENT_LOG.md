@@ -2378,3 +2378,9 @@
 - Increment 1531 and final documentation HEAD passed CI #3860 on exact SHA `cb8b9f0a8b775b3ae2f0ed95d6fb16589fc8c012`.
 - Recorded the next increment before implementation: validate BOS self-referential arrays and observable shared-alias mutation through the public parser/conversion/VM pipeline.
 - Tests will remain grouped in existing `vm/vm_test.go`; no new test file planned.
+
+## 2026-12-21 — Increment 1532 implementation checkpoint
+- Added self-referential BOS array identity test using `dup 0 get eq`.
+- Added shared alias mutation test: mutation through one BOS reference must be visible through the other; distinct equal-content target records must remain isolated.
+- All tests are grouped in existing `vm/vm_test.go`; no new test file and no production code changes.
+- Test commit: `dcdbe5d11f9e8348e765f101023adebd6c6f4b22`. Hosted CI pending.
