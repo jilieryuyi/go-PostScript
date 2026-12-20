@@ -7492,3 +7492,10 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Test-only source commit `db7a50727eea3baab6aeeb14cb993c5c4766c99b`.
 - [ ] Actual test/CI validation pending.
 - Plan: `docs/plans/2026-12-20-lexer-binary-introducer-line-ending-cross-product-increment-1414.md`.
+
+
+### Increment 1415 — Lexer binary-introducer comments at EOF
+- [x] Extended the existing grouped test in `lexer/lexer_test.go` to check all bytes 128–159 in comments that run directly to EOF, including exact EOF start/end coordinates.
+- [x] Test-only source commit: `c2fcae961685451e62ce7bc10a90dfba712bb8d4`.
+- [ ] gofmt, focused tests, and full-suite/CI validation pending.
+- Plan: `docs/plans/2026-12-20-lexer-binary-introducer-comment-eof-increment-1415.md`.
