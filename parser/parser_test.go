@@ -33403,6 +33403,7 @@ func TestParseSourceNestedBOSIEEE754NonFiniteRealsRejectAtEmbeddedSource(t *test
 		name      string
 		tokenType byte
 		little    bool
+		native    bool
 	}{
 		{name: "ieee-big-endian", tokenType: 128},
 		{name: "ieee-little-endian", tokenType: 129, little: true},
