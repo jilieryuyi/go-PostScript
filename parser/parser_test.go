@@ -44974,17 +44974,17 @@ func TestParseSourceLiteralStringEscapesPreserveNestedValuesAndSourceSpans(t *te
 	if array.Kind != ArrayNode || len(array.Children) != 3 {
 		t.Fatalf("first root = %#v, want array with three literal strings", array)
 	}
-	wantValues := []string{"AAB\\x07C", "leftright", "x\ny"}
+	wantValues := []string{"AAB\aC", "leftright", "x\ny"}
 	wantTexts := []string{"(A\\101B\\7C)", "(left\\\r\nright)", "(x\r\ny)"}
 	wantStarts := []lexer.Position{
 		{Offset: 2, Line: 1, Column: 3},
-		{Offset: 15, Line: 1, Column: 16},
+		{Offset: 14, Line: 1, Column: 15},
 		{Offset: 29, Line: 2, Column: 8},
 	}
 	wantEnds := []lexer.Position{
 		{Offset: 13, Line: 1, Column: 14},
-		{Offset: 28, Line: 2, Column: 8},
-		{Offset: 37, Line: 3, Column: 5},
+		{Offset: 28, Line: 2, Column: 7},
+		{Offset: 35, Line: 3, Column: 3},
 	}
 	for i, child := range array.Children {
 		if child.Kind != AtomNode || child.Token.Kind != lexer.String || child.Executable {
