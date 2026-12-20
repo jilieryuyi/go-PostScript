@@ -1382,3 +1382,8 @@
 
 ## 2026-12-21 — Increment 1474 CI correction
 - CI #3706 identified an extra blank line before the newly appended high-bit name test. Removed it in commit `cbcee1f64f3e8303cbfe24b0886a3ac959cb6a04`; full validation of corrected HEAD is pending.
+
+
+## 2026-12-21 — Increment 1474 test-fixture correction
+- CI #3706 revealed the exhaustive fixture mistakenly allocated a 96-byte zero-filled slice and then appended the 96 high-bit bytes. NUL is PostScript whitespace, so the intended name payload was malformed. Changed allocation to `make([]byte, 0, 0xFF-0xA0+1)` in commit `53e88e2504494f54ffae60a7587d11f9661348ee`.
+- Full CI validation on the corrected source is pending.
