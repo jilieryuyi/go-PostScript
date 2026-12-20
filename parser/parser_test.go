@@ -47295,7 +47295,6 @@ func TestParseSourceEncodedStringsPreserveValuesAndSpans(t *testing.T) {
 	}
 }
 
-
 func TestParseSourceEveryRadixDigitAcrossCompositeContexts(t *testing.T) {
 	type radixValue struct {
 		spelling string
