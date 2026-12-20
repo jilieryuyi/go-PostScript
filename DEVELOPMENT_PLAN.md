@@ -2241,3 +2241,12 @@
 - [x] Added real-source Parser regression to existing `parser/parser_test.go`; same-module tests remain consolidated.
 - [ ] Hosted CI on the exact final SHA and any required fixes.
 - Plan: `docs/plans/2026-12-21-native-mixed-encoding-postscript-corpus-increment-1529.md`.
+
+
+### Increment 1529 — native mixed-token fixture and CI hardening
+- [x] Added 52-byte native mixed-encoding fixture reconstructed from Thomas W.'s published complete hexdump; separate attribution and CC BY-SA 3.0 provenance recorded.
+- [x] Added Parser regression in existing `parser/parser_test.go`; no new test file.
+- [x] CI #3829 passed on source SHA `0c354d8c51edddaeca913b32bc6b1e1bb3742119`: gofmt, full tests, 100% Lexer/Parser coverage gates, Race, three Fuzz targets, Vet, and diagnostics.
+- [x] Expanded canonical CI path filters to include corpus fixtures and development documentation.
+- [ ] Final CI on the combined workflow/documentation commit.
+- Plan: `docs/plans/2026-12-21-native-mixed-encoding-postscript-corpus-increment-1529.md`.

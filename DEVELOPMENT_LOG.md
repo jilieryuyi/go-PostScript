@@ -2321,3 +2321,10 @@
 - Added the 52-byte binary fixture and a source/license attribution note. The answer is credited to Thomas W.; Stack Exchange's licensing guidance identifies 2012 contributions as CC BY-SA 3.0. The fixture's license is scoped to this third-party asset only.
 - Added a Parser integration test to the existing `parser/parser_test.go`; no new test file created. The test checks the full AST shape, decoded names, executable flags, and exact two-byte source spans.
 - Hosted CI on the new source SHA is pending; do not mark the increment complete until all required gates pass.
+
+
+## 2026-12-21 — Increment 1529 CI acceptance and trigger hardening
+- CI #3828 initially exposed one formatting issue (an extra blank line in the appended Parser test). Fixed in commit `0c354d8c51edddaeca913b32bc6b1e1bb3742119`.
+- Canonical CI #3829 passed on that exact source SHA: gofmt, `go test ./...`, both 100.0% coverage gates, Race, all three Fuzz targets, Vet, and diagnostics upload succeeded.
+- Expanded canonical push/PR path filters to run CI when PostScript fixtures, corpus provenance, development plans/status/logs, or README change. This closes the previous gap where docs-only and fixture-only updates could skip CI.
+- Increment 1529 remains open until the CI run on this combined documentation/workflow commit completes successfully.

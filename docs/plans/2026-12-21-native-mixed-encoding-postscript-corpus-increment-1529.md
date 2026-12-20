@@ -17,7 +17,7 @@ Close the remaining validation gap between a controlled ASCII-to-binary mutation
 - [x] The fixture is demonstrably natively mixed-encoding; no synthetic token substitution is used to claim native coverage.
 - [x] Parser regression using public `ParseSourceWithSystemNameResolver` is added with expected values/attributes/spans; hosted execution remains pending.
 - [x] Tests remain consolidated in `parser/parser_test.go`; no new test file is added.
-- [ ] `gofmt`, `go test ./...`, Lexer/Parser 100% statement-coverage gates, Race, all three Fuzz targets, and Vet pass.
+- [x] `gofmt`, `go test ./...`, Lexer/Parser 100% statement-coverage gates, Race, all three Fuzz targets, and Vet pass on CI #3829 (source SHA `0c354d8c51edddaeca913b32bc6b1e1bb3742119`).
 - [ ] Hosted GitHub Actions CI passes all required gates on the exact final `main` SHA.
 
 ## Implementation sequence
@@ -93,3 +93,15 @@ Status remains **IN PROGRESS — SOURCE DISCOVERY BLOCKED**, not completed. Cont
 - [x] Added the regression to existing `parser/parser_test.go`; no additional test file.
 - [ ] Run hosted CI on the exact final `main` SHA and repair any failures.
 - Status: **IN PROGRESS — FIXTURE AND TEST ADDED; CI PENDING**.
+
+
+### CI reconciliation and trigger hardening — 2026-12-21
+- CI #3828 on the first fixture commit was cancelled after the gofmt step failed because of an extra blank line. The parser coverage step, race detector, both completed Fuzz steps, and Vet reported success before the newer push cancelled the run. This run is not treated as a pass.
+- Removed the extra blank line and committed formatting correction as `0c354d8c51edddaeca913b32bc6b1e1bb3742119`.
+- CI #3829 completed with conclusion `success` on that exact source SHA. Gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage enforcement, Race, all three Fuzz targets, Vet, and diagnostic artifact upload all succeeded.
+- Hardened push and pull-request path filters to include PostScript corpus files, provenance/readme files, development plans/status/logs, and the root README. Previously, documentation-only or fixture-only changes could bypass the canonical CI trigger.
+- [x] CI formatting failure fixed.
+- [x] Full canonical CI passed on source SHA `0c354d8c51edddaeca913b32bc6b1e1bb3742119`.
+- [x] CI path filters expanded to cover regression corpus and development records.
+- [ ] Final CI run on the combined workflow/documentation commit pending.
+- Status: **IN PROGRESS — FINAL CURRENT-HEAD CI PENDING**.

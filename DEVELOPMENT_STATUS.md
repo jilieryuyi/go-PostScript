@@ -2637,3 +2637,11 @@
 - [x] Added parser regression in existing `parser/parser_test.go`, including decoded system-name values and exact two-byte source spans.
 - [ ] Await hosted CI on current source SHA; fix failures before marking complete.
 - Note: original MediaFire binary retrieval failed in this environment; source hexdump is complete and listing reports matching 52-byte size.
+
+
+### Increment 1529 — IN PROGRESS / FINAL CI PENDING
+- [x] Native mixed ASCII/binary-token fixture added with attribution and per-fixture licensing note.
+- [x] Parser regression added to existing module test file.
+- [x] CI #3829 success on source SHA `0c354d8c51edddaeca913b32bc6b1e1bb3742119`; all required gates passed.
+- [x] CI trigger filters expanded to cover corpus and development records.
+- [ ] Await CI on the combined final commit before marking increment complete.
