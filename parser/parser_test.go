@@ -32487,7 +32487,9 @@ func TestParseSourceNestedCompositesContainCyclicBOSRoots(t *testing.T) {
 	bos = append(bos, bosParserObject(9, 1, 0, false)...)
 	prefix := []byte("{\n<< /key [\n")
 	source := append(append([]byte(nil), prefix...), bos...)
-	source = append(source, []byte("\n] >>\n}")...)
+	bosEnd := len(source)
+			source = append(source, '7')
+			source = append(source, []byte("\n] >>\n}")...)
 
 	program, err := ParseSource(source)
 	if err != nil {
@@ -32684,8 +32686,8 @@ func TestParseSourceNestedBOSIEEE754RealsAcrossByteOrders(t *testing.T) {
 			if key.Kind != AtomNode || key.Token.Kind != lexer.LiteralName || key.Token.Value != "nested" {
 				t.Fatalf("dictionary key = %#v, want /nested", key)
 			}
-			if value.Kind != ArrayNode || len(value.Children) != 1 {
-				t.Fatalf("dictionary value = %#v, want one nested BOS wrapper", value)
+			if value.Kind != ArrayNode || len(value.Children) != 2 {
+				t.Fatalf("dictionary value = %#v, want BOS array and following ASCII sibling", value)
 			}
 			bosArray := value.Children[0]
 			if bosArray.Kind != ArrayNode || len(bosArray.Children) != len(patterns) {
@@ -32694,6 +32696,17 @@ func TestParseSourceNestedBOSIEEE754RealsAcrossByteOrders(t *testing.T) {
 			wantStart := lexer.Position{Offset: len(prefix), Line: 3, Column: 1}
 			if bosArray.Token.Start != wantStart {
 				t.Errorf("BOS start = %+v, want %+v", bosArray.Token.Start, wantStart)
+			}
+			if bosArray.Token.End.Offset != bosEnd {
+				t.Errorf("BOS end offset = %d, want %d", bosArray.Token.End.Offset, bosEnd)
+			}
+			trailing := value.Children[1]
+			if trailing.Kind != AtomNode || trailing.Token.Kind != lexer.Integer || trailing.Token.Value != int64(7) {
+				t.Fatalf("following sibling = %#v, want integer 7", trailing)
+			}
+			if trailing.Token.Start.Offset != bosEnd || trailing.Token.End.Offset != bosEnd+1 {
+				t.Errorf("following integer span = [%d,%d), want [%d,%d)",
+					trailing.Token.Start.Offset, trailing.Token.End.Offset, bosEnd, bosEnd+1)
 			}
 			for i, pattern := range patterns {
 				real := bosArray.Children[i]
