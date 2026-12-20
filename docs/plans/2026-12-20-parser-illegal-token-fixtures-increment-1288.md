@@ -1,0 +1,29 @@
+# Increment 1288 — correct Parser illegal-token test fixtures
+
+Date: 2026-12-20
+Branch: `main`
+
+## Evidence
+The captured CI #3430 Parser failures include two tests that do not construct the token they claim to test:
+- `TestCompositeDiagnosticsTrackMixedNewlineSourcePositions` scans for `lexer.ArrayEnd` while calling it an illegal token, and its source contains `@`. In PostScript, `@` is a valid name character; the lexer correctly returns a Name token rather than `lexer.Illegal`.
+- `TestParseDiscardsPartialProgramAfterCompositePrefixFailure` appends byte `0x01` and expects `lexer.Illegal`, but the lexer treats ordinary non-delimiter bytes as a name token. `Lexer.All` returns tokens plus EOF; lexical errors are returned as `LexError`, not materialized as `lexer.Illegal`.
+- These are test-fixture defects, not evidence of a production parser bug. Parser APIs accept explicit token slices, so parser handling of a synthetic `lexer.Illegal` token should be tested by constructing that token at the position where the marker appears.
+
+## Tasks
+- [x] Archive this plan before edits.
+- [ ] Add one test helper in existing `parser/parser_test.go` that lexes the valid source prefix and replaces EOF with a synthetic Illegal token at EOF's position, followed by EOF.
+- [ ] Rewrite mixed-newline diagnostics test to use the helper; assert the actual Illegal token position and parser error position.
+- [ ] Rewrite partial-program rollback test to use the helper and a marker byte that is not passed to the lexer as ordinary source.
+- [ ] Keep all Parser tests in `parser/parser_test.go`; no new test file.
+- [ ] Wait for CI validation; do not claim tests pass without a new run.
+
+## Validation
+- Evidence comes from CI #3430 run `50572763541`, job `156048273397`, source `c417ec5`.
+- The old CI also reported many unrelated Parser BOS materialization and VM failures. This increment does not modify production code or those tests.
+- CI #3437 run `50573980172` remains queued at plan creation; it validates the prior Lexer changes.
+- No local Go test execution is available.
+
+## Acceptance
+- The fixtures contain a real `lexer.Illegal` token after a valid composite prefix.
+- Positions are derived from the lexer EOF position at the marker, preserving mixed CRLF/LF accounting.
+- No test-only expectation changes are made to production behavior.
