@@ -12960,7 +12960,6 @@ func TestHasDecimalRadixPrefixBoundaries(t *testing.T) {
 	}
 }
 
-
 func TestLexSystemNameResolverPanicsBecomeLexErrors(t *testing.T) {
 	tests := []struct {
 		name       string
