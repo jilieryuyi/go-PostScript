@@ -32176,6 +32176,62 @@ func TestParseKeepsDeclaredIllegalKindAsSyntaxError(t *testing.T) {
 	}
 }
 
+func TestValidateBinarySequenceMetadataExtendedHeaderBoundaries(t *testing.T) {
+	tests := []struct {
+		name string
+		seq  *lexer.BinaryObjectSequenceData
+		want string
+	}{
+		{
+			name: "token type above supported range",
+			seq:  &lexer.BinaryObjectSequenceData{TokenType: 132},
+			want: "invalid binary object sequence token type 132",
+		},
+		{
+			name: "extended header exact empty boundary",
+			seq:  &lexer.BinaryObjectSequenceData{TokenType: 128, TotalSize: 8, TopLevelCount: 256},
+		},
+		{
+			name: "extended header one byte short",
+			seq:  &lexer.BinaryObjectSequenceData{TokenType: 128, TotalSize: 7, TopLevelCount: 256},
+			want: "binary object sequence total size 7 cannot contain 0 object records and its 8-byte header",
+		},
+		{
+			name: "extended header record capacity one byte short",
+			seq: &lexer.BinaryObjectSequenceData{
+				TokenType: 128, TotalSize: 15, TopLevelCount: 256,
+				Objects: []lexer.BinaryObject{{Type: 1, Value: int64(1)}},
+			},
+			want: "binary object sequence total size 15 cannot contain 1 object records and its 8-byte header",
+		},
+		{
+			name: "extended header exact one-record boundary",
+			seq: &lexer.BinaryObjectSequenceData{
+				TokenType: 128, TotalSize: 16, TopLevelCount: 256,
+				Objects: []lexer.BinaryObject{{Type: 1, Value: int64(1)}},
+			},
+		},
+		{
+			name: "four-byte header upper count boundary",
+			seq:  &lexer.BinaryObjectSequenceData{TokenType: 128, TotalSize: 4, TopLevelCount: 255},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := validateBinarySequenceMetadata(tt.seq, lexer.Position{}, lexer.Position{})
+			if tt.want == "" {
+				if err != nil {
+					t.Fatalf("validateBinarySequenceMetadata() error = %v, want nil", err)
+				}
+				return
+			}
+			if err == nil || err.Error() != tt.want {
+				t.Fatalf("validateBinarySequenceMetadata() error = %v, want %q", err, tt.want)
+			}
+		})
+	}
+}
+
 func TestParseBinaryObjectSequenceValidatesOptionalEnvelopeMetadata(t *testing.T) {
 	position := lexer.Position{Offset: 3, Line: 1, Column: 4}
 	tests := []struct {
