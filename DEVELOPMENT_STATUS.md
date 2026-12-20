@@ -7087,3 +7087,18 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - Test commit: 1f1cca9d864a94facd28dd76a79b7511eb1235d7.
 - CI: Increment 1313's prior test commit triggered Go CI #3473 (50579811729); its test job completed as cancelled with no logs. No run is associated with the correction commit.
 - Plan: docs/plans/2026-12-20-lexer-all-error-test-consolidation-increment-1314.md.
+
+
+## Increment 1315 — Standalone binary-token error recovery
+- [x] Rechecked Go CI #3474; its test job remains queued without logs.
+- [x] Extended the existing TestLexBinaryRejectsReservedRepresentations in lexer/lexer_test.go.
+- [x] Added assertions for recovery after invalid fixed-point representation, invalid binary boolean value, and invalid homogeneous-array representation.
+- [x] Asserted the exact recovery token (integer 42), expected byte offset/span, and EOF boundary.
+- [x] Kept the tests in the existing Lexer test file.
+- [ ] gofmt and focused Lexer test execution.
+- [ ] Full tests, race, vet, fuzz, and Parser/Lexer coverage.
+- [ ] CI result confirmation and failure repair if required.
+- Validation: committed, not executed locally; no pass claimed.
+- Test commit: b8fc9cf6a418c4b7a2b125743d14c983773819a5.
+- CI: no workflow run associated with this commit; prior Go CI #3474 remains queued.
+- Plan: docs/plans/2026-12-20-standalone-binary-token-error-recovery-increment-1315.md.
