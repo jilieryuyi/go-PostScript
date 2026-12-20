@@ -481,3 +481,10 @@ The decoder validates offset/length pairs with subtraction-based unsigned bounds
 - CI #3650 (`50639089973`, source SHA `d01f8ee2e917034b303c6abb4a3f7d8ca939c581`) passed gofmt, full tests, Lexer/Parser 100.0% Go statement coverage and gate, Race, all configured Fuzz targets, and Vet.
 - The nested composite atom-kind regression and public API parity fuzz seed are validated. ASCII `null` and `mark` are asserted as executable names, consistent with scanner output.
 - This is an integration-test milestone only; PLRM lexical-production review and real-world PS/EPS corpus validation remain open. Do not claim 100% language-specification parsing coverage.
+
+## 2026-12-20 — Nested numeric-form integration (Increment 1453)
+
+- Added a public `ParseSource` regression combining signed decimal integers, integer-to-real promotion, decimal reals, exponent-only and decimal-exponent reals, and radix integers in bases 8, 16, and 36.
+- The numeric operands are nested in an array, procedure, and dictionary, with comment/CRLF trivia between roots. Assertions cover AST kinds/values, literal-name metadata, exact token source slices, and byte-offset/line/column positions.
+- Added the valid source to `FuzzParseSourcePublicAPIParity` seeds. Existing tests remain consolidated in `parser/parser_test.go`; no production code was changed.
+- Source commit: `5b404b33bbad18c1ced218bf919057e522f1b190`; hosted CI validation pending. This is an integration milestone, not a claim of complete PLRM conformance.
