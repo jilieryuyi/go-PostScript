@@ -1196,3 +1196,11 @@
 - [ ] Assert AST order, token classification/value/spelling, and exact byte/line/column spans.
 - [ ] Extend existing public-source Fuzz corpus only if the seed adds distinct coverage.
 - [ ] Validate formatting, full tests, coverage gates, Race, all Fuzz targets, Vet, and hosted CI before closure.
+
+
+### Increment 1472 implementation update
+- [x] Added public ParseSource integration for names immediately adjacent to array, procedure, string, hex-string, dictionary, slash, comment, and closing delimiters.
+- [x] Asserted nested AST structure, executable/literal attributes, exact token values/spellings, and CRLF-aware source positions.
+- [x] Added the representative source to the existing FuzzParseSourcePublicAPIParity corpus.
+- [x] Kept all changes in parser/parser_test.go; no production code change or new test file.
+- [ ] Hosted CI validation pending for this source revision.

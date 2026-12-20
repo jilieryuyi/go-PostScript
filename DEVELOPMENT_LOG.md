@@ -1330,3 +1330,9 @@
 ## 2026-12-21 — Increment 1472 planned
 - Existing Lexer delimiter tests and Parser name tests are present, but a public ParseSource integration matrix for names directly adjacent to structural delimiters was not found.
 - Archived the detailed plan before implementation. Planned test location: parser/parser_test.go; no new test file.
+
+
+## 2026-12-21 — Increment 1472 implementation
+- Added `TestParseSourceNamesTerminateAtAdjacentStructuralDelimiters` in parser/parser_test.go, covering names directly adjacent to array/procedure/string/hex-string/dictionary/slash/comment delimiters.
+- Asserted AST ordering, literal/executable attributes, token spelling/value, and exact CRLF-aware source spans; added a representative FuzzParseSourcePublicAPIParity seed.
+- No production code change and no new test file. Hosted CI validation pending.

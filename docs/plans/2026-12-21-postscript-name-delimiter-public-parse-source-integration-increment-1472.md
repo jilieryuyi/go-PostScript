@@ -1,6 +1,6 @@
 # Increment 1472 — PostScript name delimiter boundaries through public ParseSource
 
-Status: PLANNED
+Status: IN PROGRESS
 
 ## Goal
 Verify that PostScript executable and literal names terminate correctly at every relevant delimiter when parsed through the public `ParseSource` API, including adjacent composite/string/hex-string/dictionary syntax and comment boundaries.
@@ -12,10 +12,10 @@ Verify that PostScript executable and literal names terminate correctly at every
 - Keep the regression in `parser/parser_test.go`; do not add a test file.
 
 ## Implementation
-- [ ] Add a compact nested ParseSource source stream with names adjacent to array, procedure, string, hex-string, dictionary, slash, comment, and closing delimiters.
-- [ ] Assert the complete AST shape and executable/literal attributes.
-- [ ] Assert exact token spelling/value and source spans using monotonic source-order matching (including repeated spellings if present).
-- [ ] Add the source as a seed to the existing `FuzzParseSourcePublicAPIParity` corpus if the seed is not redundant.
+- [x] Added a compact nested ParseSource source stream with names adjacent to array, procedure, string, hex-string, dictionary, slash, comment, and closing delimiters.
+- [x] Asserted the complete AST shape and executable/literal attributes.
+- [x] Asserted exact token spelling/value and source spans using monotonic source-order matching (including repeated spellings if present).
+- [x] Added the source as a seed to the existing `FuzzParseSourcePublicAPIParity` corpus if the seed is not redundant.
 - [ ] Keep all tests grouped in `parser/parser_test.go`; no new test file.
 
 ## Validation
@@ -30,3 +30,11 @@ Verify that PostScript executable and literal names terminate correctly at every
 - No speculative production change; this increment is a public-API conformance regression unless testing demonstrates a real implementation defect.
 - CI failures must be diagnosed and corrected before closure; cancelled runs are not validation.
 - Preserve the one-file-per-module test organization.
+
+
+## Implementation update
+- Added `TestParseSourceNamesTerminateAtAdjacentStructuralDelimiters` in `parser/parser_test.go`.
+- Covered executable names adjacent to `[`, `{`, `(`, `<`, `<<`, `/`, and `%` boundaries; literal names adjacent to comments and closing composite delimiters; nested array/procedure/dictionary and string/hex-string operands.
+- Asserted AST shape, token kinds/values, source spellings, executable attributes, and exact source-order byte/line/column spans.
+- Added the same representative stream to `FuzzParseSourcePublicAPIParity`.
+- No production code change and no new test file. Hosted CI validation pending.

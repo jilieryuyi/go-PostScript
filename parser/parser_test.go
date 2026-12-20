@@ -16246,6 +16246,7 @@ func FuzzParseSourcePublicAPIParity(f *testing.F) {
 		[]byte("% header\r\n[1] <~z"),
 		[]byte("% comment\r\n[1 2]"),
 		[]byte("<< /a [1] /b {2} >>"),
+		[]byte("[alpha[1]beta{2}gamma(hi)delta<4142>epsilon<< /k 3 >>zeta/eta% comment\\r\\nomega]"),
 		[]byte("[12 1.5 true false null mark exec /lit //imm (text) <4142> { add } << /key [7] >>]"),
 		[]byte("% numeric integration\\r\\n[+17 9223372036854775808 34.5 1E6 -2.5e-1 16#FFFE]\\r\\n{ .125e+2 8#1777 }\\r\\n<< /radix 36#Z /exponent 1.0E-5 >>"),
 		[]byte("% ASCII85 integration\\r\\n[<~87cURD_*#TDfTZ)+T~> <~z~>] { <~!!~> } << /payload <~!!!!!~> >>"),
@@ -45861,4 +45862,132 @@ func TestParseSourceNestedHashSuffixedNamesRemainOrdinaryNameData(t *testing.T) 
 	assertName(dictionary, 1, lexer.Name, "value#0", "value#0", true)
 	assertName(dictionary, 2, lexer.LiteralName, "/key#GG", "key#GG", false)
 	assertName(dictionary, 3, lexer.Name, "#GG", "#GG", true)
+}
+
+
+func TestParseSourceNamesTerminateAtAdjacentStructuralDelimiters(t *testing.T) {
+	source := "[alpha[1]beta{2}gamma(hi)delta<4142>epsilon<< /k 3 >>zeta/eta% comment\r\nomega]"
+	program, err := ParseSource([]byte(source))
+	if err != nil {
+		t.Fatalf("ParseSource() error = %v", err)
+	}
+	if program == nil || len(program.Nodes) != 1 {
+		t.Fatalf("ParseSource() roots = %#v, want one outer array", program)
+	}
+
+	positionAt := func(offset int) lexer.Position {
+		position := lexer.Position{Offset: 0, Line: 1, Column: 1}
+		for i := 0; i < offset; i++ {
+			switch source[i] {
+			case '\r':
+				position.Line++
+				position.Column = 1
+				if i+1 < offset && source[i+1] == '\n' {
+					i++
+				}
+			case '\n':
+				position.Line++
+				position.Column = 1
+			default:
+				position.Column++
+			}
+		}
+		position.Offset = offset
+		return position
+	}
+
+	nextSearchOffset := 0
+	assertToken := func(token lexer.Token, kind lexer.Kind, spelling string, value any) {
+		t.Helper()
+		if token.Kind != kind || token.Text != spelling || !reflect.DeepEqual(token.Value, value) {
+			t.Errorf("token = %#v; want kind=%s text=%q value=%#v", token, kind, spelling, value)
+			return
+		}
+		relativeStart := strings.Index(source[nextSearchOffset:], spelling)
+		if relativeStart < 0 {
+			t.Fatalf("source does not contain token spelling %q after byte %d", spelling, nextSearchOffset)
+		}
+		start := nextSearchOffset + relativeStart
+		nextSearchOffset = start + len(spelling)
+		wantStart, wantEnd := positionAt(start), positionAt(start+len(spelling))
+		if token.Start != wantStart || token.End != wantEnd {
+			t.Errorf("token %q span = [%+v, %+v), want [%+v, %+v)",
+				spelling, token.Start, token.End, wantStart, wantEnd)
+		}
+		if got := source[token.Start.Offset:token.End.Offset]; got != spelling {
+			t.Errorf("token %q source slice = %q, want exact spelling", spelling, got)
+		}
+	}
+
+	outer := program.Nodes[0]
+	if outer.Kind != ArrayNode || len(outer.Children) != 13 {
+		t.Fatalf("outer array = %#v, want 13 children", outer)
+	}
+	assertToken(outer.Token, lexer.ArrayStart, "[", nil)
+
+	children := outer.Children
+	assertToken(children[0].Token, lexer.Name, "alpha", "alpha")
+	if !children[0].Executable {
+		t.Errorf("alpha executable = false, want true")
+	}
+
+	nestedArray := children[1]
+	if nestedArray.Kind != ArrayNode || len(nestedArray.Children) != 1 {
+		t.Fatalf("nested array = %#v, want one integer child", nestedArray)
+	}
+	assertToken(nestedArray.Token, lexer.ArrayStart, "[", nil)
+	assertToken(nestedArray.Children[0].Token, lexer.Integer, "1", int64(1))
+
+	assertToken(children[2].Token, lexer.Name, "beta", "beta")
+	if !children[2].Executable {
+		t.Errorf("beta executable = false, want true")
+	}
+
+	procedure := children[3]
+	if procedure.Kind != ProcedureNode || len(procedure.Children) != 1 {
+		t.Fatalf("procedure = %#v, want one integer child", procedure)
+	}
+	assertToken(procedure.Token, lexer.ProcedureStart, "{", nil)
+	assertToken(procedure.Children[0].Token, lexer.Integer, "2", int64(2))
+
+	assertToken(children[4].Token, lexer.Name, "gamma", "gamma")
+	if !children[4].Executable {
+		t.Errorf("gamma executable = false, want true")
+	}
+	assertToken(children[5].Token, lexer.String, "(hi)", "hi")
+
+	assertToken(children[6].Token, lexer.Name, "delta", "delta")
+	if !children[6].Executable {
+		t.Errorf("delta executable = false, want true")
+	}
+	assertToken(children[7].Token, lexer.String, "<4142>", "AB")
+
+	assertToken(children[8].Token, lexer.Name, "epsilon", "epsilon")
+	if !children[8].Executable {
+		t.Errorf("epsilon executable = false, want true")
+	}
+
+	dictionary := children[9]
+	if dictionary.Kind != DictionaryNode || len(dictionary.Children) != 2 {
+		t.Fatalf("dictionary = %#v, want one key/value pair", dictionary)
+	}
+	assertToken(dictionary.Token, lexer.DictionaryStart, "<<", nil)
+	assertToken(dictionary.Children[0].Token, lexer.LiteralName, "/k", "k")
+	if dictionary.Children[0].Executable {
+		t.Errorf("dictionary literal key /k is executable")
+	}
+	assertToken(dictionary.Children[1].Token, lexer.Integer, "3", int64(3))
+
+	assertToken(children[10].Token, lexer.Name, "zeta", "zeta")
+	if !children[10].Executable {
+		t.Errorf("zeta executable = false, want true")
+	}
+	assertToken(children[11].Token, lexer.LiteralName, "/eta", "eta")
+	if children[11].Executable {
+		t.Errorf("literal name /eta is executable")
+	}
+	assertToken(children[12].Token, lexer.Name, "omega", "omega")
+	if !children[12].Executable {
+		t.Errorf("omega executable = false, want true")
+	}
 }
