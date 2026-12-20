@@ -158,3 +158,12 @@
 - 后续测试继续放在 `lexer/lexer_test.go`，仅对真实规范缺口补测。
 - 源码 CI #3550 仍排队时不触发新的源代码工作流。
 - Plan: `docs/plans/2026-12-20-plrm-string-delimiter-trivia-audit-increment-1386.md`。
+
+
+## 2026-12-20 — Increment 1386: PLRM lexical conformance audit completed
+- 对照 Adobe《PostScript Language Reference》第三版 §3.2（pp. 27–30）审计字符串、名称、十六进制字符串、空白、分隔符及注释规则。
+- 确认字符串嵌套、标准转义、未知转义忽略反斜杠、CR/LF/CRLF 续行、普通换行归一化、八进制最多三位及高位溢出忽略均符合规范。
+- 确认十六进制字符串忽略规范空白并对奇数末位补零；名称 #xx 转义、六种空白字节、注释在换行或 Form Feed 结束均符合规范。
+- 现有集中测试已覆盖审计项，无真实缺口；不做无意义生产代码修改，也不增加测试文件。
+- 完整验证仍受 CI #3550 queued 状态阻塞。
+- Plan: `docs/plans/2026-12-20-plrm-string-delimiter-trivia-audit-increment-1386.md`。
