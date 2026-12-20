@@ -2073,3 +2073,20 @@
 - [x] Tests remain in parser/parser_test.go; no production code changes or new test files.
 - [ ] Hosted CI on source SHA 51fb5f278455963b2683252545a90bea018d68de.
 - Plan: docs/plans/2026-12-21-representative-postscript-eps-source-corpus-increment-1522.md.
+
+
+
+## Increment 1522 — Representative PostScript/EPS source corpus smoke test — COMPLETED
+- [x] Added an original EPS/DSC source sample through public ParseSource; verified AST, nested procedure/dictionary/array values, escaped strings, numeric values, executable/literal attributes, source slices and CRLF positions.
+- [x] Added the richer CRLF sample to the existing ParseSource parity Fuzz corpus.
+- [x] Kept all Parser tests in parser/parser_test.go; no new test file and no production-code changes.
+- [x] CI #3821 / run 50680784590 passed every gate on exact source SHA 7a0ab559d86a38fbd8cdfe2a41c2bbc27133611d.
+- Plan: docs/plans/2026-12-21-representative-postscript-eps-source-corpus-increment-1522.md.
+
+## Increment 1523 — PLRM 3.2.2 ASCII scanner conformance audit — PLANNED
+- [x] Archived the plan before implementation/audit.
+- [ ] Build a PLRM-to-implementation-to-test traceability table in docs/SYNTAX_SUPPORT.md.
+- [ ] Verify each ASCII scanner lexical rule and classify evidence/gaps.
+- [ ] Add only missing focused cases to lexer/lexer_test.go; no new test file.
+- [ ] Run complete hosted CI and accept only the exact passing source SHA.
+- Plan: docs/plans/2026-12-21-plrm-3-2-2-ascii-scanner-conformance-audit-increment-1523.md.
