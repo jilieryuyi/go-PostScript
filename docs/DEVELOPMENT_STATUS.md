@@ -8780,7 +8780,7 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Failed automatic executable-array expansion restores the rejected array to the operand stack when capacity permits.
 - [x] Corrected the custom-registry fixture (standard `exec` was absent), array result-order assertions (LIFO vs bottom-to-top), nested Stopped arithmetic setup, and mixed-scope budget boundary.
 - [x] Kept all VM regressions in `vm/vm_test.go`.
-- [ ] CI #3358 is queued for the latest test commit; verify all jobs before claiming success.
+- [ ] CI #3359 is queued for the latest test commit; verify all jobs before claiming success.
 - [ ] Nested Stopped cleanup depth discrepancy and Parser coverage remain open.
 
 
