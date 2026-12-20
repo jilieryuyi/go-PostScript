@@ -711,3 +711,17 @@
 - CI #3628 (run `50616007155`) failed only the gofmt gate: `parser/parser_test.go` had one extra blank line before `TestParseSourceNestedBOSIEEE754RealsAcrossByteOrders`.
 - The same run passed full tests and 100.0% Lexer/Parser coverage gates, Race, all three configured Fuzz targets, and Vet.
 - Removed the extra blank line in commit `46ddd7a7d7c7b071a91dd8404a7004020ed9e05b`; replacement CI pending.
+
+
+
+## 2026-12-20 — Increment 1439 validation closure
+- CI #3629 (run `50616202989`, final source SHA `46ddd7a7d7c7b071a91dd8404a7004020ed9e05b`) passed gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
+- Closed Increment 1439; detailed plan: `docs/plans/2026-12-20-public-source-nested-bos-ieee754-increment-1439.md`.
+
+
+## 2026-12-20 — Increment 1440 implementation
+- Archived `docs/plans/2026-12-20-public-source-nested-bos-ieee754-nonfinite-increment-1440.md` before source changes.
+- Added nested public-source rejection coverage for positive infinity, negative infinity, and quiet NaN across BOS token variants 128–131.
+- Asserted stable SyntaxError diagnostic and exact embedded BOS token start offset/line/column.
+- Source test commit: `792f451b9910f76da730b8482588c4c6ec128362`; hosted CI pending.
+- No production changes or new test files; tests remain grouped in `parser/parser_test.go`.
