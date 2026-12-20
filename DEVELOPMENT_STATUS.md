@@ -1660,5 +1660,6 @@
 - [x] Confirmed Lexer maps exact ASCII words `true` and `false` to Boolean; suffixed lookalikes remain executable Names, and `/true` remains a LiteralName.
 - [x] Confirmed Parser validates Boolean payloads as bool; direct token-stream tests exist but a focused ParseSource context matrix is missing.
 - [x] Added 24 public ParseSource cases (8 ASCII/binary atom forms × array, procedure, and dictionary contexts); verified bool/name values, token kinds, executable attributes, dictionary order, raw source bytes, and exact spans.
-- [ ] CI #3756 (run `50665640894`) queued on source SHA `5cdd9da955c8216f0a354557d91492fde012eea6`; final validation pending.
+- [x] CI #3756 (run `50665640894`) failed gofmt because of one extra blank line; tests were skipped. Fixed in commit `98a9d7e9a408a5dd62fa4e16b41cd8e1fb47b68b`.
+- [ ] Replacement CI #3757 (run `50665723399`) queued on corrected source SHA `98a9d7e9a408a5dd62fa4e16b41cd8e1fb47b68b`; final validation pending.
 - Plan: `docs/plans/2026-12-21-postscript-boolean-parse-source-increment-1497.md`.
