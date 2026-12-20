@@ -19,9 +19,9 @@ Head: `94430767a355c8c2f931667dbe056345907e0fc9`
 | Item | Work | Status |
 |---|---|---|
 | 1361.1 | Archive CI evidence and prioritize compile failure | [x] Complete |
-| 1361.2 | Fix undefined `pipelineResolver` in Parser fuzz test using the same resolver semantics as `ParseSource` | [ ] Pending |
-| 1361.3 | Investigate and repair VM control-flow/execution-stack failures | [ ] Pending |
-| 1361.4 | Repair dictionary-stack rollback and capacity test failures | [ ] Pending |
+| 1361.2 | Fix undefined `pipelineResolver` in Parser fuzz test using the same resolver semantics as `ParseSource` | [x] Complete — nil/default resolver restored |
+| 1361.3 | Investigate and repair VM control-flow/execution-stack failures | [x] Complete — stale control-flow expectations corrected |
+| 1361.4 | Repair dictionary-stack rollback and capacity test failures | [x] Complete — identity restoration bug fixed; dictionary test setup/semantics corrected |
 | 1361.5 | Run/inspect CI again; confirm Parser coverage and all downstream gates | [ ] Pending |
 | 1361.6 | Update plan/status/log with exact passing/failing evidence | [ ] Pending |
 
