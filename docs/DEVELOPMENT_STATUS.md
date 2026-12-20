@@ -8889,3 +8889,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 ### Increment 1374 progress
 - [x] Corrected W-rooted test helper to follow `X → Z → W` and assert the closure at W.
 - [ ] CI validation pending for commit `a58e0b3`.
+
+
+## Increment 1375 — Syntax matrix validation reconciliation
+- [x] Updated `docs/SYNTAX_SUPPORT.md` with a dated current validation snapshot; retained historical baseline notes.
+- [x] Recorded #3528 evidence: Lexer/Parser statement coverage 100.0%, fuzz and vet pass; ordinary and Race failures traced to one corrected test assertion.
+- [ ] #3529 queued for validation of commit `a58e0b3`.
+- [ ] Full PLRM grammar/encoding conformance remains open and separate from Go statement coverage.
