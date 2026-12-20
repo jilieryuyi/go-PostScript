@@ -3067,7 +3067,7 @@ func TestLexEscapedNamesTerminateAtBinaryToken(t *testing.T) {
 	}
 }
 
-func TestLexMalformedNameEscapeBeforeBinaryToken(t *testing.T) {
+func TestLexHashNameBoundariesBeforeBinaryToken(t *testing.T) {
 	for _, prefix := range [][]byte{
 		[]byte("name#"),
 		[]byte("name#0"),
@@ -3075,16 +3075,18 @@ func TestLexMalformedNameEscapeBeforeBinaryToken(t *testing.T) {
 		[]byte("//name#0"),
 	} {
 		source := append(append([]byte(nil), prefix...), 132, 0, 0, 0, 7)
-		_, err := New(source).All()
-		if err == nil {
-			t.Fatalf("expected malformed name escape error for %q followed by binary token", prefix)
+		tokens, err := New(source).All()
+		if err != nil {
+			t.Fatalf("scan literal hash name %q followed by binary token: %v", prefix, err)
 		}
-		lexErr, ok := err.(*LexError)
-		if !ok {
-			t.Fatalf("error type = %T, want *LexError", err)
+		if len(tokens) != 3 || tokens[1].Kind != Integer || tokens[1].Value != int64(7) || tokens[2].Kind != EOF {
+			t.Fatalf("tokens after prefix %q = %#v, want name, binary integer 7, EOF", prefix, tokens)
 		}
-		if lexErr.Position.Offset != 0 || lexErr.Position.Line != 1 || lexErr.Position.Column != 1 {
-			t.Fatalf("error position = %+v, want source start 0 at 1:1", lexErr.Position)
+		wantName := string(prefix)
+		if prefix[0] == '/' { wantName = string(prefix[1:]) }
+		if len(prefix) > 1 && prefix[0] == '/' && prefix[1] == '/' { wantName = string(prefix[2:]) }
+		if tokens[0].Value != wantName {
+			t.Errorf("name value = %#v, want %q", tokens[0].Value, wantName)
 		}
 	}
 }
