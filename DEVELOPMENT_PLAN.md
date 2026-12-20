@@ -561,3 +561,15 @@
 ### Increment 1437 validation closure
 - [x] CI #3626 (run `50615411595`, final source SHA `0244a6e3402d90ac6d6238353be799eb4ec87624`) passed gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
 - [x] Closed Increment 1437; detailed plan: `docs/plans/2026-12-20-public-source-bos-dictionary-operand-endianness-increment-1437.md`.
+
+
+
+## Increment 1438 — Public-source IEEE-754 BOS real integration
+- [x] Verified Increment 1437 CI #3626 passed all required checks.
+- [x] Archived the dedicated plan before test changes.
+- [x] Routed the existing non-finite Type 2 IEEE-754 cases through public `ParseSource(source)`, retaining error message and source-position assertions.
+- [x] Routed the existing finite Type 2 IEEE-754 bit-pattern matrix through public `ParseSource(source)`, retaining bit-exact values and signed-zero assertions.
+- [ ] Validate gofmt, full tests, 100% Lexer/Parser statement coverage and gate, Race, all configured Fuzz targets, and Vet in hosted CI.
+- [ ] Record final CI evidence and close Increment 1438.
+- Source test commit: `645b20fe556edf6d8a103da875d7c75df7af89c7`; plan: `docs/plans/2026-12-20-public-source-bos-ieee754-api-increment-1438.md`.
+- No production changes or new test files; tests remain in `parser/parser_test.go`.
