@@ -6279,3 +6279,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Preserve queued CI #3430 until runner allocation; inspect every validation step once it starts.
 - [ ] Resume Increment 1267 streaming/immediate-name work only after full tests, Race, 100% Lexer/Parser coverage, fuzz, and Vet pass.
 - Status: documentation reconciliation complete; hosted runner is still queued, so no validation pass is claimed.
+
+
+## Increment 1283 — historical CI compile-failure audit
+- [x] Archived `docs/plans/2026-12-20-historical-ci-compile-failure-audit-increment-1283.md`.
+- [x] Retrieved CI #3420 logs and identified the primary failure: unused local `end` in `lexer/binary.go:603`; downstream package, coverage, fuzz, and vet failures cascaded from compilation failure.
+- [x] Verified current `main`'s BOS array-reference branch no longer declares that unused variable; subsequent BOS offset/boundary fixes are present.
+- [x] Confirmed CI #3430 targets source commit `c417ec5b5dcaefce40e0463e02b2f4a0c7a3f50c`, but remains pending/queued with no steps.
+- [ ] Preserve #3430 until runner allocation; inspect current-source formatting and compilation before diagnosing downstream checks.
+- [ ] Continue fixing only reproducible current-head failures; keep tests grouped in existing module test files.
+- Status: historical compile error reconciled as fixed in source; current CI validation remains pending.

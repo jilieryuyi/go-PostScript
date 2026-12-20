@@ -6722,3 +6722,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Validate formatting, full tests, 100% Lexer/Parser coverage, Race, fuzz, and Vet after runner allocation.
 - [ ] Only resume Increment 1267 streaming/immediate-name implementation after the baseline is green.
 - No test, coverage, Race, fuzz, or Vet success is claimed in this increment.
+
+
+## Increment 1283 — historical CI compile-failure audit
+- [x] Archived plan and inspected complete CI #3420 job log.
+- [x] Root cause: unused local variable `end` at `lexer/binary.go:603` on old source commit `c75282cf`; the test/coverage/fuzz/vet failures in that run were cascading build failures.
+- [x] Current BOS array-reference code no longer contains the unused declaration; later BOS validation fixes are present.
+- [ ] CI #3430 / run `50572763541` still pending; job `156048273397` queued with no steps. No test or coverage pass is claimed.
+- [ ] Once runner starts, inspect compile/format first, then full tests, 100% Lexer/Parser coverage, Race, fuzz, and Vet.
