@@ -1399,6 +1399,9 @@ func TestParseBinaryBooleanAndHomogeneousArray(t *testing.T) {
 	if array.Kind != ArrayNode || array.Token.Kind != lexer.HomogeneousNumberArray || len(array.Children) != 2 {
 		t.Fatalf("homogeneous array = %#v", array)
 	}
+	if array.Executable {
+		t.Fatal("homogeneous number array must be literal (non-executable)")
+	}
 	if array.Children[0].Token.Kind != lexer.Integer || array.Children[0].Token.Value != int64(3) ||
 		array.Children[1].Token.Kind != lexer.Integer || array.Children[1].Token.Value != int64(-2) {
 		t.Fatalf("array elements = %#v", array.Children)
