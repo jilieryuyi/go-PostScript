@@ -6688,3 +6688,8 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 ## Increment 1277 — nested stopped result ordering
 - [x] Correct the existing VM test's bottom-to-top result order to `true, 8, false, 42`; no runtime logic changed.
 - [ ] CI validation pending for test commit `bd11d84`.
+
+
+## Increment 1278 — context stack integrity error priority
+- [x] Prioritize stack-identity replacement errors over secondary dictionary validation failures.
+- [ ] CI validation pending for runtime commit `8d0db1b`.
