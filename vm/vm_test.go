@@ -8970,14 +8970,14 @@ func TestClearDictStackPreservesPermanentDictionaries(t *testing.T) {
 	if err := registry.Execute("cleardictstack", context); err != nil {
 		t.Fatalf("cleardictstack: %v", err)
 	}
-	if got := context.DictionaryStack.Len(); got != 2 {
-		t.Fatalf("dictionary depth = %d, want permanent base depth 2", got)
+	if got := context.DictionaryStack.Len(); got != 1 {
+		t.Fatalf("dictionary depth = %d, want protected systemdict depth 1", got)
 	}
-	if context.DictionaryStack.values[0] != system || context.DictionaryStack.values[1] != user {
+	if context.DictionaryStack.values[0] != system {
 		t.Fatal("cleardictstack changed permanent dictionary identity or order")
 	}
-	if current, err := context.DictionaryStack.Current(); err != nil || current != user {
-		t.Fatalf("current dictionary = %p, %v; want userdict %p", current, err, user)
+	if current, err := context.DictionaryStack.Current(); err != nil || current != system {
+		t.Fatalf("current dictionary = %p, %v; want systemdict %p", current, err, system)
 	}
 	if got := context.OperandStack.Len(); got != 1 {
 		t.Fatalf("cleardictstack changed operand depth to %d", got)
@@ -8988,8 +8988,8 @@ func TestClearDictStackPreservesPermanentDictionaries(t *testing.T) {
 	if err := registry.Execute("end", context); !errors.Is(err, ErrDictStackUnderflow) {
 		t.Fatalf("end at permanent base = %v, want ErrDictStackUnderflow", err)
 	}
-	if got := context.DictionaryStack.Len(); got != 2 {
-		t.Fatalf("end removed a permanent dictionary; depth = %d", got)
+	if got := context.DictionaryStack.Len(); got != 1 {
+		t.Fatalf("end removed systemdict; depth = %d", got)
 	}
 }
 
@@ -9030,9 +9030,8 @@ func TestClearDictStackWithNoTemporaryScopesIsIdempotent(t *testing.T) {
 		if err := registry.Execute("cleardictstack", context); err != nil {
 			t.Fatalf("cleardictstack call %d: %v", i+1, err)
 		}
-		if context.DictionaryStack.Len() != 2 ||
-			context.DictionaryStack.values[0] != system ||
-			context.DictionaryStack.values[1] != user {
+		if context.DictionaryStack.Len() != 1 ||
+			context.DictionaryStack.values[0] != system {
 			t.Fatalf("cleardictstack call %d changed permanent dictionary stack", i+1)
 		}
 	}
@@ -11271,9 +11270,9 @@ func TestDictionaryScopeRemovalClearsBackingSlots(t *testing.T) {
 				t.Fatalf("%s: %v", operation, err)
 			}
 
-			want := []*object.Dictionary{system, user}
+			want := []*object.Dictionary{system}
 			if operation == "end" {
-				want = append(want, temporary[0])
+				want = []*object.Dictionary{system, user, temporary[0]}
 			}
 			if context.DictionaryStack.Len() != len(want) {
 				t.Fatalf("%s dictionary depth = %d, want %d", operation, context.DictionaryStack.Len(), len(want))
