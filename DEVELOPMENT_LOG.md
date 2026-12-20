@@ -1248,3 +1248,8 @@
 - Added ParseSource source-level tests for finite binary64 limits, subnormal values, signed underflow zero, and below/exact/above half-minimum-subnormal rounding.
 - Used bit-exact assertions (math.Float64bits) rather than approximate comparisons; checked token metadata and CRLF source positions.
 - Tests remain in parser/parser_test.go; no production code changes. Hosted CI pending.
+
+
+## 2026-12-20 — Increment 1468 CI correction
+- CI #3692 identified a formatting-only gofmt issue in the new test table struct. Aligned its fields in commit `a6be96149fd4ae7139b022aaa1a3a938aa0eb648`.
+- The failed formatting step caused test execution to be skipped in that run; the run is not treated as validation. Corrected revision CI pending.
