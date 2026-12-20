@@ -7468,3 +7468,10 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - Applied only gofmt formatting changes in commits d8cc591 and 5cc3302; no production code or test semantics changed.
 - Replacement CI #3588 (run ID 50606408884) is pending; final validation is open.
 - Plan: docs/plans/2026-12-20-ci-gofmt-remediation-increment-1412.md.
+
+
+### 2026-12-20 — Increment 1413: binary-introducer lexical context matrix
+- [x] Reconfirmed the outstanding 128–159 byte matrix gap in parenthesized strings and comments.
+- [ ] Added exhaustive regression coverage to the existing `lexer/lexer_test.go`; final source commit and tests pending.
+- CI #3588 (run ID `50606408884`) is now cancelled/superseded without runner execution; no green result claimed.
+- Plan: `docs/plans/2026-12-20-lexer-binary-introducer-context-matrix-increment-1413.md`.
