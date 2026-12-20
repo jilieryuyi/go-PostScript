@@ -6852,3 +6852,12 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Local gofmt/tests/race/vet/fuzz/coverage not run; no pass is claimed.
 - [ ] CI #3450 was still queued at inspection; final commit CI validation pending.
 - Plan archive: docs/plans/2026-12-20-parser-offset-overlap-isolation-increment-1294.md.
+
+
+## Increment 1295 — Cross-level AST node storage isolation
+- [x] Identified cross-depth node aliasing as a gap not covered by corresponding-parent slice checks.
+- [x] Added whole-tree Node pointer collection and cross-root all-pairs alias detection.
+- [x] Kept regression in parser/parser_test.go; no new test file or production change.
+- [ ] Local gofmt/tests/race/vet/fuzz/coverage not run; no pass is claimed.
+- [ ] CI #3451 remained queued at inspection; final commit CI validation pending.
+- Plan archive: docs/plans/2026-12-20-parser-cross-level-ast-isolation-increment-1295.md.
