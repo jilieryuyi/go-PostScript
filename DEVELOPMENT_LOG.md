@@ -1336,3 +1336,10 @@
 - Added `TestParseSourceNamesTerminateAtAdjacentStructuralDelimiters` in parser/parser_test.go, covering names directly adjacent to array/procedure/string/hex-string/dictionary/slash/comment delimiters.
 - Asserted AST ordering, literal/executable attributes, token spelling/value, and exact CRLF-aware source spans; added a representative FuzzParseSourcePublicAPIParity seed.
 - No production code change and no new test file. Hosted CI validation pending.
+
+
+## 2026-12-21 — Increment 1472 completed
+- CI #3701 identified one formatting-only defect: an extra blank line before `TestParseSourceNamesTerminateAtAdjacentStructuralDelimiters`. The complete test suite, Lexer/Parser 100.0% coverage gates, Race Detector, all three Fuzz targets, and `go vet ./...` passed on that run; the formatting gate alone failed.
+- Removed the extra blank line in commit `7fefc82942e89e97de14b149e8618e826cd5490c`.
+- CI #3702 (`50652010270`) passed every workflow step on that exact source SHA: gofmt, full tests, both 100.0% coverage gates, Race, three Fuzz targets, Vet, artifact upload, and cleanup.
+- Increment 1472 is complete. Tests remain consolidated in parser/parser_test.go; no production code change and no new test file.
