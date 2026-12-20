@@ -22,9 +22,9 @@ Other CI results:
 | Item | Work | Status |
 |---|---|---|
 | 1365.1 | Retrieve and inspect CI diagnostics for #50590497335 | [x] Complete |
-| 1365.2 | Correct Z-rooted retry minimum depth from 4 to 5 | [ ] Pending |
-| 1365.3 | Correct alternate Z-rooted traversal depth from 4 to 5 | [ ] Pending |
-| 1365.4 | Keep the change in existing parser/parser_test.go and commit on main | [ ] Pending |
+| 1365.2 | Correct Z-rooted retry minimum depth from 4 to 5 | [x] Complete |
+| 1365.3 | Correct alternate Z-rooted traversal depth from 4 to 5 | [x] Complete |
+| 1365.4 | Keep the change in existing parser/parser_test.go and commit on main | [x] Complete — a6bb3f6 |
 | 1365.5 | Re-run CI; confirm Parser normal/Race, coverage, fuzz, vet | [ ] Pending |
 
 ## Guardrails
@@ -33,3 +33,12 @@ Other CI results:
 - No new test file.
 - Do not change production depth/cycle behavior; the CI failure is a stale test boundary.
 - Do not claim success until the next CI run finishes.
+
+
+## Progress update
+- [x] Updated Z-rooted retry boundary from maxDepth 4 to 5; depth 3 remains the failing boundary.
+- [x] Updated alternate Z-rooted traversal depth to 5.
+- [x] Existing `parser/parser_test.go` only; no new test file.
+- [x] Commit: `a6bb3f6c498d34287de4de3e7950937434519c29`.
+- [x] CI #50590992192 detected; queued at last check.
+- [ ] Inspect next full CI result.
