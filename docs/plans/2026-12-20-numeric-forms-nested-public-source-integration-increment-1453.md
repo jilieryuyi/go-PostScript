@@ -52,3 +52,8 @@ Strengthen the end-to-end Lexer → Parser public-source evidence by combining d
 - [x] Replacement run #3652 (`50639603669`) started for formatting-fix source SHA `6e93bd12f76b97c6d1195b7a54175b2a8dd8ed28`.
 - [x] Hosted gofmt check passed.
 - [ ] Full tests and remaining coverage/Race/Fuzz/Vet gates are still running; no final pass claimed.
+
+- [x] CI #3652 gofmt passed.
+- [x] CI #3652 `go test ./...` passed.
+- [x] CI #3652 Lexer and Parser statement coverage reports and both 100.0% coverage gates passed.
+- [ ] Race, all three Fuzz targets, Vet, diagnostics upload, and job completion remain in progress/pending.
