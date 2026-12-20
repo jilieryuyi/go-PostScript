@@ -1236,3 +1236,9 @@
 - [x] Added FuzzParseSourcePublicAPIParity raw-byte seed.
 - [x] Tests remain in parser/parser_test.go; no new test file or production changes.
 - [ ] Hosted CI validation pending; repair any failures before completion.
+
+
+### Increment 1473 CI correction — IN PROGRESS
+- [x] CI #3703 identified one extra blank line before the test function; removed it.
+- [x] CI #3703 exposed the fixture's 0x80 byte as a binary-token introducer. Replaced it with 0xA0, which remains ordinary high-bit name data.
+- [ ] Confirm corrected fixture through gofmt, full tests, coverage, Race, Fuzz, Vet, and hosted CI.
