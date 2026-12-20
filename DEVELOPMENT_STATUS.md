@@ -2214,3 +2214,11 @@
 - [x] Plan archived after confirming the gap in type-149 ParseSource CR/LF source-position integration.
 - [ ] Add CRLF, bare CR/LF, and cross-token CRLF cases; run all quality gates.
 - Plan: docs/plans/2026-12-21-postscript-homogeneous-array-opaque-position-increment-1518.md.
+
+
+## Increment 1518 — IMPLEMENTED, CI PENDING
+- [x] ParseSource matrix covers Display PostScript-only tokens 147/148 and unassigned token types 150–159.
+- [x] Confirms no partial Program, exact LexError messages, and token-start positions after a valid root.
+- [x] No production code changes; tests consolidated in parser/parser_test.go.
+- [ ] Await full hosted CI on source SHA 79f854f1f4950ac6b67f216ff6a18a4facc375a4.
+- Plan: docs/plans/2026-12-21-postscript-parsesource-binary-reserved-token-boundaries-increment-1518.md.
