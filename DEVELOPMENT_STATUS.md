@@ -7073,3 +7073,17 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - Test commit: a2fc6c2e8d9c80e0337df3d032feadaa07d8f69e.
 - CI: no workflow run associated with this commit at time of archive; prior Go CI #3471 is cancelled.
 - Plan: docs/plans/2026-12-20-lexer-all-partial-error-contract-increment-1313.md.
+
+
+## Increment 1314 — Consolidate Lexer.All error-contract coverage
+- [x] Removed the duplicate All-error test function that duplicated an already existing test.
+- [x] Strengthened the original lexer/lexer_test.go test to assert nil partial tokens, typed *LexError, exact diagnostic, error offset, and final cursor offset.
+- [x] Kept all coverage in the existing Lexer test file.
+- [x] Appended a correction note to the Increment 1313 archive explaining the duplicate and its resolution.
+- [ ] gofmt and focused Lexer test execution.
+- [ ] Full tests, race, vet, fuzz, and Parser/Lexer coverage.
+- [ ] CI result confirmation and failure repair if required.
+- Validation: committed, not executed locally; no pass claimed.
+- Test commit: 1f1cca9d864a94facd28dd76a79b7511eb1235d7.
+- CI: Increment 1313's prior test commit triggered Go CI #3473 (50579811729); its test job completed as cancelled with no logs. No run is associated with the correction commit.
+- Plan: docs/plans/2026-12-20-lexer-all-error-test-consolidation-increment-1314.md.
