@@ -45992,10 +45992,9 @@ func TestParseSourceNamesTerminateAtAdjacentStructuralDelimiters(t *testing.T) {
 	}
 }
 
-
 func TestParseSourcePreservesRawNonUTF8NameBytesAcrossNestedComposites(t *testing.T) {
 	rawName := []byte{0xA0, 0xC3, 0xFF}
-	rawKey := []byte{0xE9, 0x80}
+	rawKey := []byte{0xE9, 0xA0}
 	source := []byte{'['}
 	source = append(source, rawName...)
 	source = append(source, ' ', '/')
