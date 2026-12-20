@@ -7280,3 +7280,9 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Reconcile remaining repeated-reference and mixed-scope test expectations; verify callback rollback/error precedence.
 - [ ] Focused/full CI validation remains pending. Do not mark tests passed until the latest run executes.
 - Plan: `docs/plans/2026-12-20-vm-ci-regression-reconciliation-increment-1331.md`.
+
+
+## Increment 1331 — CI follow-up
+- Run #3491 failed gofmt and VM compilation: the test referenced nonexistent `ExecutionStack.At`; vet reported the same issue. Race failed because the VM package did not build and Parser tests still failed; no race warning appeared.
+- Fixed test access to use the package's existing stack backing slice and corrected field alignment in commit `24678690`.
+- Parser regressions remain pending. Latest CI #3492 is queued; no current-source pass is claimed.
