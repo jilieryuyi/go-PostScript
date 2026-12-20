@@ -6508,3 +6508,10 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Source commit `fb1ddba1de4ac98fcfe567bbf838f03ab236d82b` triggered CI #3400 run `50566370207`.
 - [ ] CI #3400 is queued; await test, coverage, race, fuzz, and vet results.
 - [ ] Remaining Lexer boundary/CRLF issues and Object/Parser/VM failures remain open.
+
+
+## Increment 1268 progress — Object alias regression setup
+- [x] Corrected the shallow-copy regression setup: append count now exceeds the original nested slice capacity and truly forces reallocation.
+- [x] Commit `7a7de64d5687cdee397c4d092dd3331b6b25583d`.
+- [x] CI #3400 was cancelled by the subsequent push due to configured concurrency cancellation.
+- [ ] CI #3401 run `50566448031` pending; await actual test results.
