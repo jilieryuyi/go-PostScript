@@ -964,3 +964,9 @@
 - [x] Added representative high-byte source to existing Parser Fuzz seeds; tests remain in `parser/parser_test.go`.
 - [x] CI #3662 (`50642069331`) passed all gates on source SHA `f727892bf12d2529d91780c59f8e0b66e3a9eaa6`: gofmt, full tests, Lexer/Parser 100.0% statement coverage, Race, all three Fuzz targets, Vet and job completion.
 - [x] No new test files or production changes.
+
+
+## Increment 1458 — IN PROGRESS
+- [x] Detailed development plan archived before implementation.
+- [ ] Public ParseSource literal-string escape integration regression and Fuzz seed pending.
+- [ ] Hosted CI validation pending; do not mark complete before all gates pass.
