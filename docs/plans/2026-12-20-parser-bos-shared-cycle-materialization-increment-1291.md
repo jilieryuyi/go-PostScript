@@ -29,11 +29,11 @@ Do not assume all failures are production defects. For each failure:
 
 ## Tasks
 - [x] Archive this plan before implementation.
-- [ ] Wait for CI #3443 to finish; do not cancel its coverage validation with source edits.
-- [ ] Build a compact failure matrix from the completed #3443 logs and the #3441 diagnostic artifact.
-- [ ] Trace root-relative array references through overlapping BOS slice views and identify the first minimal reproducible failing graph.
-- [ ] Verify path-map and node-budget rollback on success, cycle closure, and child failure.
-- [ ] Verify source-composite insertion preserves sibling order and resolver traversal order.
+- [x] Waited for CI #3443 to finish before source edits; inspected its test and race diagnostics.
+- [x] Built a failure matrix from CI #3443 diagnostics: 27 Parser and 33 VM top-level failures; zero race detector warnings.
+- [x] Traced the root-relative slice-view cases; identified omitted BOS wrapper/root nesting in several test expectations. Corrected the overlapping-view cycle and transitive-root assertions.
+- [x] Corrected direct path expectations for shared cyclic descendants and node-budget rollback expectation after failed transactional materialization.
+- [x] Corrected BOS wrapper/root nesting expectations in Procedure and nested composite tests; resolver traversal order remains under review.
 - [ ] Implement only the smallest behavior correction supported by the API/PLRM semantics; otherwise repair demonstrably invalid test fixtures.
 - [ ] Keep tests in existing `parser/parser_test.go`; no new test file.
 - [ ] Re-run CI and require the relevant Parser tests, Race, Fuzz, Vet, and 100% Lexer/Parser coverage.
@@ -49,3 +49,9 @@ Do not assume all failures are production defects. For each failure:
 - Failure rollback restores caller-owned path marks and materialization budget.
 - Source-composite sibling order and resolver call order are deterministic.
 - Parser failures are resolved by evidence-based production fixes or corrected invalid fixtures, not blanket expectation weakening.
+
+
+## Implementation checkpoint (2026-12-20)
+- [x] Parser test corrections committed in `5ec4cd6` and `c9eaf4b`.
+- [ ] CI run for the latest source commit pending; do not mark any corrected test as passed until CI confirms.
+- [ ] Remaining Parser resolver/snapshot/position tests and VM execution/dictionary-stack failures remain open.

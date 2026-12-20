@@ -26,8 +26,8 @@ Increment 1289's staged-read test covers the complementary cross-window case whe
 - [x] Asserted the header reader consumes the pair once and advances the source position exactly once before the intentionally truncated-payload error.
 - [x] Kept the regression in existing `lexer/lexer_test.go`; no new test file.
 - [x] Waited for CI #3441 to finish before source edits; its test and coverage diagnostics were inspected.
-- [ ] Re-run CI and verify Lexer/Parser statement coverage at 100.0%.
-- [ ] Separately classify remaining Parser/VM test failures and any actual race warnings.
+- [x] CI #3443 enforced 100.0% Lexer and Parser statement coverage successfully.
+- [x] CI #3443 diagnostics classified: Parser and VM tests failed; no race detector warnings.
 
 ## Validation
 - CI #3441 run `50574696087`, job `156054328791`, source `7b580ac`.

@@ -6391,3 +6391,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Trace root-relative references through overlapping BOS slice views, cycle closure, resolver order, and rollback.
 - [ ] Apply only minimal production fixes or demonstrably correct stale fixtures; keep tests in `parser/parser_test.go`.
 - [ ] Re-run full CI, Race, Fuzz, Vet, and coverage gates.
+
+
+## Increment 1291 — Parser BOS root/cycle fixture reconciliation
+- [x] CI #3443 completed: Lexer and Parser 100.0% coverage gates passed; Go formatting passed; all three Fuzz targets and Vet passed; package tests and Race failed.
+- [x] Downloaded and inspected diagnostics artifact `17344669468`: 27 top-level Parser failures and 33 top-level VM failures; no `WARNING: DATA RACE`.
+- [x] Confirmed Parser AST shape: one BOS token becomes one wrapper ArrayNode containing the declared top-level object roots; an array object root remains a nested ArrayNode. Corrected tests that had omitted one or both levels.
+- [x] Corrected shared-cycle sibling expectations to follow each reference edge and close only at the repeated index.
+- [x] Corrected transitive overlapping view assertions and shared-subgraph top-level wrapper assertions.
+- [x] Corrected a direct materialization test to expect node-budget rollback to the entry value after failure.
+- [x] Corrected negative array-length diagnostic precedence to match validation order.
+- [x] Corrected nested BOS fixture top-level count and outer dictionary operand count/indexes.
+- [ ] Validate the corrections in the next CI run; no local Go tests executed.
