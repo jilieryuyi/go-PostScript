@@ -35,3 +35,10 @@ All 512 three-digit octal values produce the same decoded bytes through ParseSou
 - A post-commit source review found the generated Go string literal contained two backslashes before the octal digits, which would test escaped-backslash behavior rather than a three-digit octal escape.
 - Corrected the fixture to emit exactly one PostScript backslash in commit `e14c5b42eb56379238f8aa435fc6564728d0e53a`.
 - CI #3749 (run `50664049978`) is queued for this corrected source SHA; #3748 refers to the prior fixture and is not accepted as final validation.
+
+## Final validation — COMPLETED
+- Final source SHA: `e14c5b42eb56379238f8aa435fc6564728d0e53a`.
+- CI #3749 (run `50664049978`) completed with conclusion `success`.
+- All workflow steps passed: gofmt, full tests, Lexer/Parser 100% statement coverage gates, Race, Lexer grammar Fuzz, Parser source grammar Fuzz, arbitrary token-stream Fuzz, Vet, diagnostic artifact upload, and cleanup.
+- The exhaustive 512-value × 3-context ParseSource octal matrix passed as part of the full Parser test suite.
+- CI #3747 and #3748 were superseded/cancelled; #3747's formatting failure was corrected, and #3748 targeted the pre-correction fixture. Only #3749 is accepted as final validation.
