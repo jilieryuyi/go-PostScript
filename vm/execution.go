@@ -505,6 +505,12 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		if guardChanged {
 			return fmt.Errorf("vm: operator modified execution context guard")
 		}
+		// A replaced stack identity is the primary integrity violation. The
+		// permanent-dictionary checks below may also fail as a consequence of
+		// inspecting the replacement, so report identity corruption first.
+		if contextStackChanged {
+			return fmt.Errorf("vm: operator replaced an execution context stack")
+		}
 		if dictionaryStackErr != nil {
 			return fmt.Errorf("vm: operator modified dictionary stack: %w", dictionaryStackErr)
 		}
@@ -513,9 +519,6 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 				return fmt.Errorf("vm: operator modified permanent dictionary stack: %w", permanentDictionaryErr)
 			}
 			return fmt.Errorf("vm: operator modified permanent dictionary stack")
-		}
-		if contextStackChanged {
-			return fmt.Errorf("vm: operator replaced an execution context stack")
 		}
 		if interpreterConfigurationChanged {
 			return fmt.Errorf("vm: operator modified interpreter configuration")
