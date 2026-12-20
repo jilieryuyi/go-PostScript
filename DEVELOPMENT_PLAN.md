@@ -6584,3 +6584,16 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Confirm CI execution and repair demonstrated failures.
 - Validation: committed; no local Go execution claimed.
 - Plan archive: docs/plans/2026-12-20-ascii-bos-type3-semantic-parity-increment-1306.md.
+
+
+### Increment 1307 — BOS Type 6 attribute invariance
+- [x] Extend the existing resolved BOS encoded-name test table with Type 6 Resolver-hit cases.
+- [x] Cover Type 6 with Literal metadata clear and set.
+- [x] Cover Type 6 with the object Executable flag clear and set.
+- [x] Assert Type 6 always materializes as ImmediatelyEvaluatedName and remains non-executable.
+- [x] Keep related cases in the existing parser/parser_test.go test function.
+- [ ] Run gofmt and focused Parser tests.
+- [ ] Run full tests, race, vet, fuzz, and lexer/parser coverage.
+- [ ] Confirm CI execution and repair demonstrated failures.
+- Validation: committed; no local Go execution claimed.
+- Plan archive: docs/plans/2026-12-20-bos-type6-attribute-invariance-increment-1307.md.

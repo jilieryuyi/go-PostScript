@@ -6985,3 +6985,15 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] CI confirmation and demonstrated failure repair.
 - Validation: pending; no test pass claimed.
 - Plan: docs/plans/2026-12-20-ascii-bos-type3-semantic-parity-increment-1306.md.
+
+
+## Increment 1307 — BOS Type 6 attribute invariance
+- [x] Extend the existing Type 3 resolved-name table with Type 6 Resolver-hit variants.
+- [x] Cover Literal metadata and object Executable flag combinations.
+- [x] Assert Type 6 always remains ImmediatelyEvaluatedName and non-executable.
+- [x] Keep tests grouped in parser/parser_test.go.
+- [ ] gofmt and focused/full tests.
+- [ ] Race, vet, fuzz, and lexer/parser coverage verification.
+- [ ] CI confirmation and demonstrated failure repair.
+- Validation: pending; no test pass claimed.
+- Plan: docs/plans/2026-12-20-bos-type6-attribute-invariance-increment-1307.md.

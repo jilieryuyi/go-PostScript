@@ -2033,3 +2033,12 @@
 - Kept coverage in parser/parser_test.go.
 - Validation: not executed locally; pending GitHub Actions.
 - Plan archive: docs/plans/2026-12-20-ascii-bos-type3-semantic-parity-increment-1306.md.
+
+
+### Increment 1307 — BOS Type 6 attribute invariance
+- Extended TestParseBOSResolvedEncodedNamePreservesLiteralFlag with Type 6 Resolver-hit cases.
+- Added combinations where EncodedSystemName.Literal and BinaryObject.Executable are independently clear/set.
+- Asserted Type 6 retains ImmediatelyEvaluatedName and non-executable AST semantics regardless of those Type 3-style attributes.
+- Kept all coverage in parser/parser_test.go.
+- Validation: not executed locally; pending GitHub Actions.
+- Plan archive: docs/plans/2026-12-20-bos-type6-attribute-invariance-increment-1307.md.
