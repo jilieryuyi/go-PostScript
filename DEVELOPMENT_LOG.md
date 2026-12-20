@@ -1039,3 +1039,10 @@
 - Tests remain consolidated in parser/parser_test.go; no production changes or new test files.
 - Detailed plan archived at docs/plans/2026-12-20-binary-introducer-context-public-source-integration-increment-1457.md.
 - Source validation and hosted CI are pending.
+
+
+## 2026-12-20 — Increment 1457 validation closure
+- CI #3662 (`50642069331`) passed on source SHA `f727892bf12d2529d91780c59f8e0b66e3a9eaa6`: gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage and gates, Race, all three configured Fuzz targets, Vet, diagnostics upload and job completion.
+- Closed Increment 1457. The public `ParseSource` regression covers all 32 bytes 0x80–0x9f in string/comment contexts and verifies the following integer and source positions.
+- Tests remain consolidated in `parser/parser_test.go`; no new test file or production code was added.
+- CI: https://github.com/jilieryuyi/go-PostScript/actions/runs/50642069331
