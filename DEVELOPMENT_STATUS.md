@@ -6900,3 +6900,5 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Run gofmt, focused/full tests, race, vet, fuzz, and coverage; local execution is unavailable through the GitHub connector.
 - [ ] Confirm CI for final commit and repair demonstrated failures.
 - Plan archive: docs/plans/2026-12-20-typed-nil-resolver-panic-increment-1299.md.
+
+- CI follow-up: run #3459 (`50577381702`), Test Job `156062694755`, remains `queued`; no test execution result is available. Earlier #3458 (`50577177725`) was cancelled by subsequent pushes, not passed.
