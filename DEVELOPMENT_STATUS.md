@@ -144,3 +144,10 @@
 - [ ] Final CI result and any remediation pending; do not claim source validation.
 - [ ] No further source push until #3550 reaches a terminal state.
 - Plan: `docs/plans/2026-12-20-ci-queue-source-validation-reconciliation-increment-1385.md`.
+
+
+## Increment 1386 — PLRM string, delimiter, and trivia audit
+- [x] Initial inventory completed: `lexer/lexer.go` scanner entry points reviewed; `lexer/lexer_test.go` already groups the extensive string/name/delimiter/trivia regression suite.
+- [ ] PLRM rule-by-rule audit and gap decision pending.
+- [ ] Any regression tests remain consolidated in `lexer/lexer_test.go`.
+- [ ] CI validation deferred until #3550 is terminal.
