@@ -666,3 +666,8 @@
 - CI also confirmed gofmt, Lexer/Parser 100.0% statement coverage and gates, all three configured Fuzz targets, and Vet passed.
 - Corrected the fixture: Type 1 integer records use big-endian bytes for token variants 128/130 and little-endian bytes for 129/131. No production code change.
 - Corrected source commit: `4a493ac04f7283d41db5de0ac77a5853e917e276`; replacement CI pending.
+
+
+## Increment 1437 follow-up: stale fixture field
+- CI #3625 failed compilation because the format table retained a `native: true` field after the native-specific flag was removed; this also caused the coverage and fuzz steps to fail from parser package build failure.
+- Removed the stale field in commit `0244a6e3402d90ac6d6238353be799eb4ec87624`. No production code change; next CI run pending.
