@@ -1499,3 +1499,11 @@
 - [x] Verified exact LexError, cursor at numeric token end, and successful suffix/EOF recovery using both All() and incremental Next().
 - [x] Tests remain consolidated in lexer/lexer_test.go; no production change or new test file.
 - [x] CI #3727 (run `50658404325`) passed all 20 workflow steps on source SHA `60ac637c14f41b56029738e602470615b9bbd3aa`.
+
+
+## Increment 1486 — PLANNED
+- [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-lexer-decimal-integer-float64-overflow-recovery-increment-1486.md`.
+- [ ] Add public Lexer range-classification cases for positive/negative decimal integer overflow.
+- [ ] Verify All()/Next() parity, cursor boundary, CRLF-aware error position, and suffix recovery.
+- [ ] Keep tests consolidated in lexer/lexer_test.go; no new test file.
+- [ ] Full hosted CI validation pending.
