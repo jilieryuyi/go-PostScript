@@ -35,3 +35,12 @@ PLANNED — archived before implementation.
 - Source commit: 6173bc3518617473296e20aaf4e6b84e69ac87e3.
 - [ ] Focused Parser test and full hosted CI on exact source SHA must pass.
 - Status: IMPLEMENTED — ACCEPTANCE PENDING CI.
+
+
+### CI #3812 initial results
+- [ ] gofmt failed: the newly added inline native-endian float32 byte builder is not formatted by gofmt; fix after this run reaches terminal state to avoid cancelling its remaining checks.
+- [x] Lexer and Parser coverage collection and 100.0% enforcement passed.
+- [x] Race detector passed.
+- [x] Lexer grammar Fuzz passed.
+- [ ] Full tests were skipped because gofmt failed; Parser source Fuzz is running, remaining Fuzz/Vet/diagnostics pending.
+- Status remains IMPLEMENTED — ACCEPTANCE PENDING.
