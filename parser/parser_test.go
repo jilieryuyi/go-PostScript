@@ -32448,6 +32448,18 @@ func TestValidateBinarySequenceMetadataExtendedHeaderBoundaries(t *testing.T) {
 			seq:  &lexer.BinaryObjectSequenceData{TokenType: 128, TotalSize: 8, TopLevelCount: 256},
 		},
 		{
+			name: "extended token type 129 accepted",
+			seq:  &lexer.BinaryObjectSequenceData{TokenType: 129, TotalSize: 8, TopLevelCount: 256},
+		},
+		{
+			name: "extended token type 130 accepted",
+			seq:  &lexer.BinaryObjectSequenceData{TokenType: 130, TotalSize: 8, TopLevelCount: 256},
+		},
+		{
+			name: "extended token type 131 accepted",
+			seq:  &lexer.BinaryObjectSequenceData{TokenType: 131, TotalSize: 8, TopLevelCount: 256},
+		},
+		{
 			name: "extended header one byte short",
 			seq:  &lexer.BinaryObjectSequenceData{TokenType: 128, TotalSize: 7, TopLevelCount: 256},
 			want: "binary object sequence total size 7 cannot contain 0 object records and its 8-byte header",
