@@ -108,3 +108,13 @@
 - Plan: `docs/plans/2026-12-20-ieee754-decimal-underflow-rounding-audit-increment-1384.md`.
 
 - Increment 1384.2 完成十进制中点常量的高精度比较：确认候选输入分别位于 (2^{-1075}) 两侧；具体候选值与预期舍入规则见计划归档。仍需在实际 Go 测试中验证 ParseFloat 行为。
+
+
+## Increment 1385 — CI queue and source-validation reconciliation
+- [x] Inspected failed CI #3541 and identified the gofmt failure plus Lexer coverage at 99.7%; Parser coverage was 100%.
+- [x] Verified follow-up formatting and ASCII85 decoder-error-path changes, and the corrected exact IEEE 754 midpoint source fixture.
+- [x] Confirmed latest main HEAD `e50e0a0` contains documentation-only commits; source SHA under validation remains `9c36ddc9f64fd0ba62f718cd12f3444a65d68d1b`.
+- [x] Inspected #3550: job `test` is queued and no runner steps have executed.
+- [ ] Await #3550 terminal result; then inspect exact failed steps/logs and repair any remaining failures.
+- [ ] Resume source development only after #3550 completes to avoid cancel-in-progress churn.
+- Plan archive: `docs/plans/2026-12-20-ci-queue-source-validation-reconciliation-increment-1385.md`.
