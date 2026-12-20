@@ -435,3 +435,12 @@
 - [x] Kept all tests in the existing `lexer/lexer_test.go`; no new test file and no production code change.
 - [ ] Replacement CI validation (gofmt, Lexer tests, full tests, 100% Lexer/Parser coverage, Race, Fuzz, Vet) pending; no pass is claimed.
 - Source commit: `98ac8df39ae17f775488863444d02b264c7dcb99`; plan: `docs/plans/2026-12-20-lexer-test-compile-format-repair-increment-1425.md`.
+
+
+## Increment 1426 — Form Feed recovery column correction
+- [x] Archived the incremental plan and traced the exact CI #3604 failure from job logs.
+- [x] Confirmed actual token coordinates (offset 8..10, line 2, columns 5..7) from the runner output and verified the Form Feed/CR/LF position rules against `advance` and `skipSpaceAndComments`.
+- [x] Corrected the one-column-high expected start/end positions in the existing `lexer/lexer_test.go`; no production code changes and no new test file.
+- [x] Updated Increment 1425's plan with completed CI evidence: gofmt, 100% Lexer/Parser coverage, coverage gate, all fuzz targets and Vet passed; baseline and Race failed only on this assertion.
+- [ ] Verify replacement CI end-to-end, including `go test ./...`, Race, coverage, Fuzz and Vet.
+- Source commit: `615f51702bb4a876f8722ddc2bb06a9b69fafa38`; plan: `docs/plans/2026-12-20-form-feed-recovery-column-correction-increment-1426.md`.
