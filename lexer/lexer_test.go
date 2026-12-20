@@ -867,6 +867,85 @@ func TestLexPreservesMalformedRadixCandidatesAsNames(t *testing.T) {
 	}
 }
 
+// TestPostScriptRealExponentGrammarMatrix checks the PLRM real-number
+// grammar across signs, decimal-point placement, exponent case/sign, and
+// exponent digit forms. It verifies helper and public scanner agreement.
+func TestPostScriptRealExponentGrammarMatrix(t *testing.T) {
+	mantissas := []string{"1", "1.", "1.0", ".1"}
+	leadingSigns := []string{"", "+", "-"}
+	exponentMarkers := []string{"e", "E"}
+	exponentSigns := []string{"", "+", "-"}
+	exponentDigits := []string{"0", "7", "09"}
+
+	validCount := 0
+	for _, mantissa := range mantissas {
+		for _, leadingSign := range leadingSigns {
+			for _, marker := range exponentMarkers {
+				for _, exponentSign := range exponentSigns {
+					for _, digits := range exponentDigits {
+						spelling := leadingSign + mantissa + marker + exponentSign + digits
+						t.Run(spelling, func(t *testing.T) {
+							if !numericSyntax(spelling) {
+								t.Fatalf("numericSyntax(%q) = false, want true", spelling)
+							}
+							want, ok := parseNumber(spelling)
+							if !ok {
+								t.Fatalf("parseNumber(%q) rejected valid PLRM real", spelling)
+							}
+							if _, ok := want.(float64); !ok {
+								t.Fatalf("parseNumber(%q) returned %T, want float64", spelling, want)
+							}
+
+							lexer := New([]byte(spelling))
+							token, err := lexer.Next()
+							if err != nil {
+								t.Fatalf("Next() for %q: %v", spelling, err)
+							}
+							if token.Kind != Real || token.Text != spelling ||
+								!reflect.DeepEqual(token.Value, want) {
+								t.Fatalf("token = %#v, want Real %q with value %#v", token, spelling, want)
+							}
+							eof, err := lexer.Next()
+							if err != nil || eof.Kind != EOF {
+								t.Fatalf("Next() after %q = %#v, error = %v; want EOF", spelling, eof, err)
+							}
+						})
+						validCount++
+					}
+				}
+			}
+		}
+	}
+	if validCount != 216 {
+		t.Fatalf("valid exponent matrix contains %d cases, want 216", validCount)
+	}
+
+	invalid := []string{
+		"e7", "E+7", ".e7", "+.e7", "-.E-7",
+		"1e", "1E", "1e+", "1e-", "1E+", "1E-",
+		"1e++7", "1e--7", "1e+-7", "1e-+7",
+		"1ee7", "1e7e2", "1e7.0", "1.e+", ".1E-",
+		"--1e2", "++1E2", "+-1e2",
+	}
+	for _, spelling := range invalid {
+		t.Run("invalid/"+spelling, func(t *testing.T) {
+			if numericSyntax(spelling) {
+				t.Fatalf("numericSyntax(%q) = true, want false", spelling)
+			}
+			if value, ok := parseNumber(spelling); ok {
+				t.Fatalf("parseNumber(%q) = %#v, want rejection", spelling, value)
+			}
+			token, err := New([]byte(spelling)).Next()
+			if err != nil {
+				t.Fatalf("Next() for malformed numeric candidate %q: %v", spelling, err)
+			}
+			if token.Kind != Name || token.Value != spelling || token.Text != spelling {
+				t.Fatalf("token = %#v, want ordinary Name %q", token, spelling)
+			}
+		})
+	}
+}
+
 func TestParseNumberStrictPostScriptForms(t *testing.T) {
 	valid := []string{
 		"0", "+0", "-0", "123", "+123", "-123",

@@ -1381,3 +1381,12 @@
 - [ ] Add valid/invalid exponent syntax matrix and verify numericSyntax, parseNumber, and Lexer.Next() agreement.
 - [ ] Keep test in lexer/lexer_test.go; no new file.
 - [ ] Full hosted CI validation pending.
+
+
+### Increment 1480 implementation update — IN PROGRESS
+- [x] Added TestPostScriptRealExponentGrammarMatrix in lexer/lexer_test.go.
+- [x] Covered 216 valid combinations across mantissa shape, leading sign, E/e, exponent sign, and exponent digit form.
+- [x] Covered 22 malformed exponent candidates; verified they remain ordinary Name tokens.
+- [x] Verified numericSyntax, parseNumber, and Lexer.Next() agree for all cases.
+- [x] No production changes and no new test files.
+- [ ] Full hosted CI validation pending.

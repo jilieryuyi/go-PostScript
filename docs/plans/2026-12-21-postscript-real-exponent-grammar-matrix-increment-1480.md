@@ -10,14 +10,20 @@ Adobe PostScript Language Reference, Third Edition, Chapter 3, "Numbers": a real
 Reference: https://www.adobe.com/jp/print/postscript/pdfs/PLRM.pdf
 
 ## Implementation
-- [ ] Add a table-driven grammar matrix adjacent to existing numeric grammar tests in lexer/lexer_test.go.
-- [ ] Cover optional leading sign (+, -, absent).
-- [ ] Cover integer mantissas, trailing decimal point, fractional mantissas, and leading decimal point.
-- [ ] Cross exponent marker E/e with absent, positive, and negative exponent signs.
-- [ ] Cross exponent digits including zero, single-digit, and leading-zero multi-digit forms.
-- [ ] For every valid spelling, assert numericSyntax, parseNumber, and public Lexer.Next() agree and produce a Real token.
-- [ ] For malformed exponent spellings, assert they remain ordinary Name tokens rather than being misclassified as numbers.
-- [ ] Keep all lexer tests in lexer/lexer_test.go; no new test file. Avoid production changes unless a demonstrated conformance defect is found.
+- [x] Add a table-driven grammar matrix adjacent to existing numeric grammar tests in lexer/lexer_test.go.
+- [x] Cover optional leading sign (+, -, absent).
+- [x] Cover integer mantissas, trailing decimal point, fractional mantissas, and leading decimal point.
+- [x] Cross exponent marker E/e with absent, positive, and negative exponent signs.
+- [x] Cross exponent digits including zero, single-digit, and leading-zero multi-digit forms.
+- [x] For every valid spelling, assert numericSyntax, parseNumber, and public Lexer.Next() agree and produce a Real token.
+- [x] For malformed exponent spellings, assert they remain ordinary Name tokens rather than being misclassified as numbers.
+- [x] Keep all lexer tests in lexer/lexer_test.go; no new test file. Avoid production changes unless a demonstrated conformance defect is found.
+
+### Implementation result
+- Added `TestPostScriptRealExponentGrammarMatrix` in lexer/lexer_test.go.
+- Valid cross-product: 4 mantissa forms × 3 leading-sign forms × 2 exponent markers × 3 exponent-sign forms × 3 exponent digit forms = 216 valid spellings.
+- Added 22 malformed exponent candidates; verified they remain Name tokens and are rejected by numericSyntax/parseNumber.
+- Helper and public Lexer.Next() results agree; no production changes or new test files.
 
 ## Validation
 - [ ] gofmt and go test ./...
