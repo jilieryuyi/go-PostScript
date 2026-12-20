@@ -278,20 +278,16 @@ func NewInterpreter(context *ExecutionContext, operators *OperatorRegistry, exec
 // markers implement bounded loops and stopped scopes; file and graphics
 // operators are intentionally outside this VM increment.
 func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
-	if i == nil || i.Context == nil || i.Operators == nil || i.ExecutionStack == nil {
+	if i == nil {
 		return fmt.Errorf("vm: incomplete interpreter")
 	}
 	if program == nil {
 		return fmt.Errorf("vm: nil object program")
 	}
-	context := i.Context
-	operatorRegistry := i.Operators
-	executionStack := i.ExecutionStack
+	// The interpreter's guard is the stable admission point. Do not inspect
+	// mutable context or interpreter configuration until this guard is held:
+	// an active operator callback may be changing those fields.
 	guard := i.executionGuard
-	identity := i.contextIdentity
-	if identity == nil || context.identity != identity {
-		return fmt.Errorf("vm: interpreter execution context identity mismatch")
-	}
 	if guard == nil {
 		return fmt.Errorf("vm: execution context has no execution guard")
 	}
@@ -307,6 +303,17 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		guard.active = false
 		guard.mu.Unlock()
 	}()
+
+	if i.Context == nil || i.Operators == nil || i.ExecutionStack == nil {
+		return fmt.Errorf("vm: incomplete interpreter")
+	}
+	context := i.Context
+	operatorRegistry := i.Operators
+	executionStack := i.ExecutionStack
+	identity := i.contextIdentity
+	if identity == nil || context.identity != identity {
+		return fmt.Errorf("vm: interpreter execution context identity mismatch")
+	}
 	// Read mutable stack pointers only after acquiring the shared guard. A
 	// competing Execute must not inspect them while an active callback changes
 	// the context's stack fields.
