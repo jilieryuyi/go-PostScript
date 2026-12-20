@@ -32,3 +32,9 @@ All representative scale-zero IEEE-754 values decode consistently through `Parse
 - [x] Verified exact float64 conversion bits for non-NaN values, including signed zero; NaN is checked by classification only.
 - [x] No production-code changes and no new test files.
 - [ ] Focused and full hosted CI pending on source commit `e7e49fc7bf5e35e072b0764a6a274af963a318fb`.
+
+
+## CI follow-up — EOF formatting correction
+- [x] CI #3773 (run `50670085886`) failed at the gofmt gate before `go test ./...`; the appended test left an extra blank line at EOF in `parser/parser_test.go`.
+- [x] Normalized the file to exactly one final newline in commit `e95dcc838f3cadb477221addca42947870e91645`.
+- [ ] Replacement hosted CI on the corrected source SHA is pending; no test/coverage result is claimed from #3773.
