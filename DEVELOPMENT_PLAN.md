@@ -1945,3 +1945,11 @@
 - [ ] Full tests, 100% Lexer/Parser coverage, Race, three Fuzz targets, Vet, and hosted CI.
 - Tests remain in parser/parser_test.go; no new test file.
 - Plan: docs/plans/2026-12-21-postscript-homogeneous-array-opaque-position-increment-1518.md.
+
+
+### Increment 1518 implementation update
+- [x] Corrected type 147 classification and added ParseSource matrix for 147/148 and 150–159.
+- [x] Asserted failure atomicity, lexical error type/message, and exact error position after a valid root.
+- [x] Kept changes in existing parser/parser_test.go; no production code or new test files.
+- [ ] Full CI must pass on source commit 79f854f1f4950ac6b67f216ff6a18a4facc375a4.
+- Status: IMPLEMENTED — ACCEPTANCE PENDING CI.
