@@ -2502,3 +2502,10 @@
 - Reviewed the current Clear implementation and confirmed it already zeroes each live object slot before reducing the slice length.
 - Added an incremental plan to guard this memory-retention behavior with a regression test in the existing VM test file.
 - CI #50587802311 and test job #156094845817 are still queued; no logs or test results are available.
+
+
+### Increment 1358 progress update
+- Added a test that verifies `OperandStack.Clear` zeroes all previously live backing-array entries, protecting against stale object references being retained after clear.
+- Kept the test in `vm/vm_test.go`; no extra test file and no production-code change were needed.
+- Committed as `cd7cb716b7b1adf6c74d8853e48d1ad595690c8c`.
+- CI check for this SHA returned no new workflow run. Existing run #50587802311 / job #156094845817 remains queued; tests have not been executed and are not marked passed.
