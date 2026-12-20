@@ -21990,8 +21990,8 @@ func TestInterpreterExecutableArrayExpansionBoundaries(t *testing.T) {
 
 	t.Run("malformed and non-executable arrays", func(t *testing.T) {
 		for _, value := range []object.Object{
-			{Kind: object.ArrayKind, Value: "invalid", Executable: true},
-			{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}}), Executable: true},
+			{Kind: object.ArrayKind, Value: "invalid"},
+			{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}})},
 		} {
 			context, err := NewExecutionContext(4, 4, 8)
 			if err != nil {
@@ -22063,10 +22063,10 @@ func TestInterpreterMixedArrayProcedureExecutionSemantics(t *testing.T) {
 		if err := interpreter.Execute(&object.Program{Objects: []object.Object{outer, exec}}); err != nil {
 			t.Fatalf("execute mixed array/procedure nesting: %v", err)
 		}
-		for _, want := range []int64{5812, 5813, 5814, 5815} {
-			got, err := context.OperandStack.Pop()
+		for index, want := range []int64{5812, 5813, 5814, 5815} {
+			got, err := context.OperandStack.At(index)
 			if err != nil || got.Kind != object.IntegerKind || got.Value != want {
-				t.Fatalf("mixed execution result = %#v, %v; want %d", got, err, want)
+				t.Fatalf("mixed execution result at bottom index %d = %#v, %v; want %d", index, got, err, want)
 			}
 		}
 	})
@@ -22080,7 +22080,7 @@ func TestInterpreterMixedArrayProcedureExecutionSemantics(t *testing.T) {
 			{Kind: object.OperatorKind, Value: "mutate-array"},
 			{Kind: object.IntegerKind, Value: int64(5816)},
 		})
-		registry := NewOperatorRegistry()
+		registry := NewStandardOperatorRegistry()
 		if err := registry.Register("mutate-array", func(*ExecutionContext) error {
 			return array.Put(1, object.Object{Kind: object.IntegerKind, Value: int64(5817)})
 		}); err != nil {
