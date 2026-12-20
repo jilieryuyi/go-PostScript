@@ -7630,3 +7630,10 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Parser package has five failing test groups caused by stale boundary/AST/cursor/cycle/resolver expectations; repair and rerun.
 - [ ] Overall CI remains failing until Parser tests and race pass.
 - Plan archive: `docs/plans/2026-12-20-parser-ci-regressions-increment-1363.md`.
+
+
+### Increment 1363 implementation progress
+- [x] Parser tests updated for BOS composite depth, BOS wrapper AST shape, EOF cursor position, unresolved Type-3/Type-6 resolver values, and cycle closure from an already-active Y root.
+- [x] Latest source/test commit: `3b8ccb63c029b6a024ffbaa610083cd88aa24acd`.
+- [x] CI #50589732929 pending; previous run cancelled by latest push.
+- [ ] Recheck Parser package and Race results; no green CI claimed yet.
