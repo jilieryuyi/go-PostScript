@@ -2695,3 +2695,12 @@
 - 保留原有全 1 → -1 和超过 uint64 范围时报错用例；未修改生产代码、未增加测试文件。
 - 源码测试提交：`db3c28d11b2bf5cb822300392d953aabdb96cbfa`。
 - CI #50594430513 已创建但仍 queued；当前不宣称测试或完整 CI 已通过。
+
+
+## 2026-12-20 — Increment 1373: ASCII85 zero-shorthand capacity fix
+- 核对发现 ASCII85 的 `z` 缩写每个输入字符展开为 4 个零字节，而旧缓冲区容量只按普通五字符元组的 4/5 比率估算；既有双 `z` 用例因额外预留空间未暴露问题，连续更长的 `z` 序列可能触发目标缓冲区不足。
+- 修复 `decodeASCII85Token`：统计 `z` 数量，每个额外预留 4 字节。
+- 在既有 `lexer/lexer_test.go` 中增加三连 `z` 和十连 `z` 回归，不新增测试文件。
+- 源码提交：`4c765f1db5360958e6ffaef8ceffd45d3c68f146`。
+- Increment 1372 原 CI #50594430513 因后续源码提交触发 concurrency cancel-in-progress 而取消，测试步骤未执行；新的 CI #50594714560 将同时验证 radix 边界和本次修复，目前仍 queued。
+- 计划归档：`docs/plans/2026-12-20-ascii85-zero-shorthand-capacity-increment-1373.md`。
