@@ -525,3 +525,16 @@
 - Corrected the per-element spacing for the Level 2, EPS and Level 3 entries in commit `97b981bdcaf4c7cb32c8ce012b43288870ba9645`.
 - Reproduced the table shape in a minimal local Go source file; `gofmt -d` now reports no formatting diff for that snippet. Full-file verification remains pending hosted CI.
 - CI #3610 (run `50611725639`) is pending for the latest source revision. No full validation claim is made.
+
+
+## 2026-12-20 — Increment 1427/1428 validation closure
+- CI #3610 (run `50611725639`, source SHA `97b981bdcaf4c7cb32c8ce012b43288870ba9645`) completed all substantive steps successfully: gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
+- The workflow run was cancelled during post-job cleanup after the next commit arrived; cancellation occurred after all required validation steps had succeeded. The Level 1/2/3 and EPS parser integration tests are validated for that source revision.
+- This confirms structural parsing and automated checks only; it does not establish operator semantics or complete PS/EPS corpus conformance.
+
+## 2026-12-20 — Increment 1429: representative source fuzz seeds
+- Archived `docs/plans/2026-12-20-representative-source-fuzz-seeds-increment-1429.md` before implementation.
+- Added four valid representative Level 1/2/3/EPS source snippets plus two malformed near-neighbor snippets to `FuzzParseSourcePublicAPIParity` in the existing `parser/parser_test.go`.
+- The parity fuzz target compares the public `ParseSource` API with the explicit Lexer → Parser pipeline, checks error parity and absence of partial ASTs, and recursively validates AST node invariants.
+- Source commit: `3bcbfc0906cd3a0e8995b0ed03f28ebe95c61e25`. CI #3611 (run `50611979298`) is queued; all validation for this new seed revision remains pending.
+- No production code changes and no new test files.
