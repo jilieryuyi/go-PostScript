@@ -6630,8 +6630,8 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 
 ## Increment 1271 — BOS character-data/object-record boundaries
 - [x] Archived plan before implementation: `docs/plans/2026-12-20-bos-character-data-record-boundary-increment-1271.md`.
-- [x] Updated BOS decoder to scan only complete 8-byte records before the earliest non-empty string/name payload offset; valid unaligned character-data offsets no longer trigger a false partial-record error.
-- [x] Preserved out-of-range string/name rejection and overlap detection; array references entering character data now report the established overlap diagnostic.
-- [x] Source change committed as `d305fe0`; follow-up preserves far-out-of-range offset diagnostics (`4df5124`); no new test file added.
-- [ ] CI #3416 (run `50570079130`) and #3417 (run `50570141382`) are queued; tests, Race, coverage, Fuzz and Vet are not yet validated.
+- [x] Restored strict 8-byte object-record boundary validation; partial records and unaligned character-data offsets return the established alignment error (`6611f9a`).
+- [x] Preserved out-of-range string/name rejection; array references entering/crossing character data are distinguished from references outside the sequence, with compatibility diagnostic wording (`0e36511`).
+- [x] Corrective source commits: `6611f9a`, `0e36511`; no new test file added. The earlier unaligned-offset experiment (`d305fe0`, `4df5124`) was superseded.
+- [ ] CI #3419 (run `50570377720`) is queued; tests, Race, coverage, Fuzz and Vet are not yet validated.
 - Earlier CI #3410 diagnostic evidence: Lexer BOS boundary failure family; Parser shared/cyclic BOS and source-position failures; Object three-node indirect cycle; VM execution/control/dictionary rollback failures. Fuzz and Vet passed, full tests and Race failed.
