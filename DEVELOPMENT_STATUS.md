@@ -444,3 +444,16 @@
 - [ ] Hosted CI validation pending. Initial CI #3606 identified a gofmt indentation issue in the new test failure-report block; fixed in commit `59df1a4c1e205676bd8e72627244cb5d572a1731`. Before superseded, #3606 passed the coverage gate and Race; baseline tests were skipped by formatting failure, and remaining Fuzz/Vet steps were not complete.
 - No production code changes and no new test file.
 - Source commit: `e84842ed240076774efe7317090a97a6d790f899`; plan: `docs/plans/2026-12-20-representative-postscript-source-integration-increment-1427.md`.
+
+
+## Increment 1428 — EPS page-description integration coverage
+- [x] Dedicated plan archived before source changes.
+- [x] Added an EPS-style DSC/page/path sample to `TestParseRepresentativePostScriptSourcePrograms` in the existing `parser/parser_test.go`.
+- [x] Asserted the expected 16 root atoms and selected `gsave`, `newpath`, `moveto`, `lineto`, `closepath`, `setgray`, `fill`, and `grestore` operator names.
+- [ ] Hosted CI #3608 pending; formatting, tests, 100% coverage, Race, Fuzz and Vet are not yet confirmed for this source revision.
+- No production code changes and no new test files. Source commit: `65203bdcc17e68ed0a153b6afc23543b5a67859e`.
+
+## CI follow-up
+- CI #3607 reports gofmt failure, and baseline tests were skipped. Both package coverage gates passed; Race was still in progress; Fuzz/Vet had not completed at last inspection.
+- Exact gofmt diff is not currently retrievable from the job-log endpoint. Local git clone/gofmt was unavailable because github.com DNS resolution failed in the execution environment.
+- CI #3608 is pending for the newer EPS integration commit.
