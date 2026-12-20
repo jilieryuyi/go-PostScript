@@ -14236,3 +14236,88 @@ func TestCompositeAccessModePermissionMatrix(t *testing.T) {
 		}
 	})
 }
+
+// TestConvertScopesBOSArrayIdentityCacheToOwningSequence verifies that array
+// references are shared within one BOS sequence but never across sequences
+// with coincidentally identical offset/length metadata.
+func TestConvertScopesBOSArrayIdentityCacheToOwningSequence(t *testing.T) {
+	makeReference := func(value int64) parser.Node {
+		return parser.Node{
+			Kind: parser.ArrayNode,
+			Token: lexer.Token{
+				Kind:  lexer.ArrayStart,
+				Value: lexer.BinaryArrayReference{Offset: 0, Length: 1},
+			},
+			Children: []parser.Node{{
+				Kind:  parser.AtomNode,
+				Token: lexer.Token{Kind: lexer.Integer, Value: value},
+			}},
+		}
+	}
+	makeSequenceRoot := func(sequence *lexer.BinaryObjectSequenceData, children ...parser.Node) parser.Node {
+		return parser.Node{
+			Kind: parser.ArrayNode,
+			Token: lexer.Token{
+				Kind:  lexer.BinaryObjectSequence,
+				Value: sequence,
+			},
+			Children: children,
+		}
+	}
+
+	firstSequence := &lexer.BinaryObjectSequenceData{TokenType: 128}
+	secondSequence := &lexer.BinaryObjectSequenceData{TokenType: 128}
+	parsed := &parser.Program{Nodes: []parser.Node{
+		makeSequenceRoot(firstSequence, makeReference(11), makeReference(11)),
+		makeSequenceRoot(secondSequence, makeReference(22)),
+	}}
+
+	program, err := Convert(parsed)
+	if err != nil {
+		t.Fatalf("Convert(two BOS sequences): %v", err)
+	}
+	if len(program.Objects) != 2 {
+		t.Fatalf("converted top-level objects = %d, want 2", len(program.Objects))
+	}
+	firstRoot := program.Objects[0]
+	secondRoot := program.Objects[1]
+	if len(firstRoot.Children) != 2 || len(secondRoot.Children) != 1 {
+		t.Fatalf("converted BOS child counts = %d and %d, want 2 and 1",
+			len(firstRoot.Children), len(secondRoot.Children))
+	}
+
+	firstArray, ok := firstRoot.Children[0].Value.(*Array)
+	if !ok || firstArray == nil {
+		t.Fatalf("first sequence array value = %#v, want *Array", firstRoot.Children[0].Value)
+	}
+	firstAlias, ok := firstRoot.Children[1].Value.(*Array)
+	if !ok || firstAlias == nil {
+		t.Fatalf("same-sequence alias value = %#v, want *Array", firstRoot.Children[1].Value)
+	}
+	secondArray, ok := secondRoot.Children[0].Value.(*Array)
+	if !ok || secondArray == nil {
+		t.Fatalf("second sequence array value = %#v, want *Array", secondRoot.Children[0].Value)
+	}
+	if firstArray != firstAlias {
+		t.Fatal("repeated references in one BOS sequence did not preserve array identity")
+	}
+	if firstArray == secondArray {
+		t.Fatal("different BOS sequences with equal reference metadata shared one runtime array")
+	}
+
+	if got, err := firstArray.Get(0); err != nil || got.Value != int64(11) {
+		t.Fatalf("first sequence initial value = %#v, %v; want 11", got, err)
+	}
+	if got, err := secondArray.Get(0); err != nil || got.Value != int64(22) {
+		t.Fatalf("second sequence initial value = %#v, %v; want 22", got, err)
+	}
+	if err := firstArray.Put(0, Object{Kind: IntegerKind, Value: int64(99)}); err != nil {
+		t.Fatalf("mutate first sequence array: %v", err)
+	}
+	if got, err := firstAlias.Get(0); err != nil || got.Value != int64(99) {
+		t.Fatalf("same-sequence alias after mutation = %#v, %v; want 99", got, err)
+	}
+	if got, err := secondArray.Get(0); err != nil || got.Value != int64(22) {
+		t.Fatalf("second sequence value after first sequence mutation = %#v, %v; want unchanged 22", got, err)
+	}
+}
