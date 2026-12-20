@@ -8884,3 +8884,8 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Coverage gates passed at 100.0% for Lexer and Parser; fuzz suites and vet passed.
 - [x] Failure evidence/root cause archived.
 - [ ] Correct the assertion in existing `parser/parser_test.go` and validate.
+
+
+### Increment 1374 progress
+- [x] Corrected W-rooted test helper to follow `X → Z → W` and assert the closure at W.
+- [ ] CI validation pending for commit `a58e0b3`.
