@@ -33,3 +33,12 @@ Strengthen the end-to-end Lexer → Parser public-source evidence by combining d
 - One nested public-source input exercises all listed numeric classes in a mixed comment/CRLF stream.
 - AST types/values and exact source positions are verified.
 - All configured hosted CI gates pass on the final source SHA.
+
+## Implementation progress
+- [x] Added `TestParseNestedNumericFormsPreserveValuesAndSourcePositions` to existing `parser/parser_test.go`.
+- [x] The public `ParseSource` input combines signed decimal integer, decimal-integer overflow promotion, decimal real, exponent-only real, signed exponent real, leading-dot exponent real, and radix integers in bases 8/16/36.
+- [x] Exercised nested array, procedure, and dictionary operands with CRLF-separated source lines and a leading comment.
+- [x] Asserted AST structure, token kinds/decoded values, literal-name attributes, exact token source slices, and byte-offset/line/column positions.
+- [x] Added the source to existing `FuzzParseSourcePublicAPIParity` seeds; no new test file or production change.
+- Source commit: `5b404b33bbad18c1ced218bf919057e522f1b190`.
+- [ ] Hosted CI validation pending.
