@@ -2557,3 +2557,9 @@
 - The Increment 1361 production fix restores `userDictionaryIdentity`, but its existing deferred rollback test did not exercise that field directly.
 - Added an incremental plan to extend the same VM test and assert pointer identity restoration without adding a test file.
 - CI #50588836728 / job #156098016433 is still queued at the start of this increment.
+
+
+### Increment 1362 progress update
+- Added a direct identity rollback regression to the existing VM test: the registered operator deliberately clears `userDictionaryIdentity` while replacing the core stacks, and the deferred rollback must restore the exact pointer.
+- Committed as `f223b15c32dd64466e9a4d96dd66c883be2d7a1e`.
+- CI run #50589152149 was created; previous run #50588836728 was cancelled due to the newer push. Test execution result remains pending.
