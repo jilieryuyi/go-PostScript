@@ -394,3 +394,10 @@ The decoder validates offset/length pairs with subtraction-based unsigned bounds
 - The grouped parser integration test now includes an authored EPS-style page description with DSC header/bounding box/page/trailer comments and a vector path / graphics-state operator sequence (`gsave`, `newpath`, `moveto`, `lineto`, `closepath`, `setgray`, `fill`, `grestore`).
 - This verifies only lexical/structural acceptance and AST atom positions through `ParseSource`; it does not validate graphics semantics, rendering behavior, or complete EPS interoperability.
 - Source commit: `65203bdcc17e68ed0a153b6afc23543b5a67859e`. Hosted CI #3608 is pending. CI #3607 for the prior revision reported a formatting failure, so no green validation claim is made for these integration additions.
+
+
+## Parser integration fixture formatting follow-up
+
+- CI #3607/#3609 identified a gofmt-only failure in the table-driven integration test; Lexer and Parser statement coverage gates both passed in those runs, but baseline tests were skipped due to formatting.
+- Root cause: gofmt aligns keyed fields within each individual struct-literal element, not globally across the test table. The final per-element alignment correction is commit `97b981bdcaf4c7cb32c8ce012b43288870ba9645`.
+- A minimal equivalent snippet passes local Go 1.23.2 gofmt. Full-file and full-workflow confirmation is pending CI #3610 (run `50611725639`).
