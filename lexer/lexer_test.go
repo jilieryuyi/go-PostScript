@@ -12904,6 +12904,26 @@ func FuzzBOSOpaquePayloadLineEndingContinuity(f *testing.F) {
 	})
 }
 
+// TestLexerAllDiscardsPartialResultsOnLexicalError verifies All is atomic:
+// callers never receive a seemingly complete token slice when scanning fails.
+func TestLexerAllDiscardsPartialResultsOnLexicalError(t *testing.T) {
+	lexer := New([]byte("1 )"))
+	tokens, err := lexer.All()
+	if tokens != nil {
+		t.Fatalf("All() tokens = %#v, want nil when scanning fails", tokens)
+	}
+	var lexErr *LexError
+	if !errors.As(err, &lexErr) {
+		t.Fatalf("All() error = %T (%v), want *LexError", err, err)
+	}
+	if lexErr.Message != "unexpected ')'" {
+		t.Fatalf("All() error message = %q, want unexpected ')'", lexErr.Message)
+	}
+	if lexer.off != 3 {
+		t.Fatalf("lexer offset after All() error = %d, want 3", lexer.off)
+	}
+}
+
 func TestLexerInternalInvariantEdges(t *testing.T) {
 	t.Run("hex scanner decodes valid payload", func(t *testing.T) {
 		tok, err := New([]byte("<aF10>")).Next()
