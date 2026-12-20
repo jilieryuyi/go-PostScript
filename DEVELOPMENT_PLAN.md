@@ -5931,3 +5931,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, focused VM tests, full tests, race, and vet; local execution is unavailable through this connection.
 - [x] Inspect Actions and combined status for the final test commit: no workflow run and no status checks are visible; test execution remains unverified.
 - Status: implementation and regression tests committed; validation pending.
+
+
+### 2026-12-20 — Increment 1252: Parser coverage audit baseline
+- [x] Archive the audit plan before further repository changes: `docs/plans/2026-12-20-parser-coverage-audit-increment-1252.md`.
+- [x] Review parser dispatch, composite/dictionary grammar, EOF and source-span validation, resolver preflight, nesting limits, homogeneous arrays, and BOS materialization.
+- [x] Audit the consolidated parser test suite: approximately 640 test functions and 90 fuzz targets are present; the inspected boundaries already have extensive coverage.
+- [x] Avoid redundant test additions; no concrete uncovered parser defect was established in this audit.
+- [x] Record the next focus: lexer-to-parser token contract, including token kind/value/text/source-span consistency and byte-level PostScript edge cases.
+- [ ] Execute parser/lexer tests, coverage, fuzz, race, and vet when a code execution environment is available; no local execution was performed.
+- [x] Inspect Actions and combined status for audit archive commit `adb4b0f7ed93de321df6108d5ddb6ff7badc4913`: no workflow run and no status checks are visible.
+- Status: audit baseline archived; parser coverage percentage remains unmeasured.
