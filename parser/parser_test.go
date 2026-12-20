@@ -46182,7 +46182,6 @@ func TestParseSourceEveryHighBitNameByteRoundTrips(t *testing.T) {
 	assertName(array.Children[2], lexer.ImmediatelyEvaluatedName, append([]byte{'/', '/'}, nameBytes...), false, immediateStart)
 }
 
-
 func TestParseSourceEveryHighBitNameByteInNestedComposites(t *testing.T) {
 	nameBytes := make([]byte, 0, 0xFF-0xA0+1)
 	for value := 0xA0; value <= 0xFF; value++ {
