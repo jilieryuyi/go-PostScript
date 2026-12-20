@@ -2123,3 +2123,19 @@
 - [ ] Add only proven missing cases to existing lexer/parser test files; no new test files.
 - [ ] Run complete hosted CI on the exact final source SHA.
 - Plan: docs/plans/2026-12-21-plrm-3-14-2-binary-object-sequence-conformance-audit-increment-1525.md.
+
+
+## Increment 1525 — PLRM 3.14.2 Binary Object Sequence conformance audit — COMPLETED
+- [x] Added a BOS traceability matrix in docs/SYNTAX_SUPPORT.md for headers, all four encodings, object records, numbers, character-data ranges, array references, tags, and recovery.
+- [x] Verified all cited test names against lexer/lexer_test.go and parser/parser_test.go.
+- [x] No missing PLRM rule was identified; no production/test change was warranted.
+- [x] CI #3821 / run 50680784590 passed all gates on unchanged code SHA 7a0ab559d86a38fbd8cdfe2a41c2bbc27133611d.
+- Plan: docs/plans/2026-12-21-plrm-3-14-2-binary-object-sequence-conformance-audit-increment-1525.md.
+
+## Increment 1526 — PLRM Parser structure and syntax/semantics boundary audit — PLANNED
+- [x] Archived the plan before audit/implementation.
+- [ ] Map top-level objects, arrays, procedures, dictionaries, attributes, nesting, diagnostics and depth limits to Parser code/tests.
+- [ ] Verify dictionary and operator semantics remain outside structural parsing.
+- [ ] Add only proven missing tests to parser/parser_test.go; no new test file.
+- [ ] Run complete hosted CI on the exact final source SHA.
+- Plan: docs/plans/2026-12-21-plrm-3-2-2-parser-structure-semantic-boundary-audit-increment-1526.md.
