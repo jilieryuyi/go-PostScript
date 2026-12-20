@@ -2066,3 +2066,6 @@
 
 - CI #3812 已结束，唯一失败项为 gofmt，导致完整 go test 被跳过；Lexer/Parser 100.0% 覆盖率、Race、三项 Fuzz、Vet、诊断产物上传均通过。
 - 已将 native-endian float32 测试 fixture 改为预先构造字节切片，修复提交：`9265e9e81aa5cf99cc59f324920f5c8488375a87`。等待替代 CI 完整验收。
+
+
+- CI #3813 再次唯一失败于 gofmt。复核文件尾部并在本地用 gofmt 复现后，确认是新测试函数声明前多出的两个空行；已在 `ed768b0e9b9de03a006d49dfc751d4c0a35a5a72` 删除冗余空行。其他已执行的覆盖率、Race、三项 Fuzz、Vet 和诊断上传均通过。
