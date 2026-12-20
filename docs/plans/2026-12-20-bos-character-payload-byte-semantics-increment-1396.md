@@ -17,7 +17,7 @@ Scope: verify that BOS Name/String offsets and lengths are interpreted as byte r
 - [x] 1396.4 Assert exact byte-for-byte Name/String values and byte lengths for all four encodings.
 - [ ] 1396.5 Run targeted/full tests, race, fuzz, vet, gofmt and Lexer/Parser 100% statement coverage.
 - [x] 1396.6 Reconcile CI: run 50601485994 was cancelled by the source push; replacement run 50601722932 is queued (not a pass).
-- [ ] 1396.7 Update plan, development plan, status and log with evidence-backed results.
+- [x] 1396.7 Update plan, development plan, status and log with evidence-backed results.
 
 ## Validation limitations
 - CI run 50601485994 was cancelled by the source push. Replacement run 50601722932 is queued; no test result is available yet.
