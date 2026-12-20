@@ -1291,3 +1291,14 @@
 - [x] Verified executable, literal, immediately-evaluated, dictionary-key, and dictionary-value semantics with exact byte spans.
 - [x] Kept tests consolidated in parser/parser_test.go; no production changes or new test files.
 - [ ] Full formatting, test, coverage, Race, Fuzz, Vet, and hosted CI validation pending.
+
+
+## Increment 1474 — COMPLETED
+- [x] Exhaustive ordinary high-bit bytes 0xA0–0xFF round-trip through public ParseSource in executable, literal, and immediately-evaluated names.
+- [x] CI #3708 passed every workflow step on SHA `53e88e2504494f54ffae60a7587d11f9661348ee`, including 100.0% Lexer/Parser coverage, Race, Fuzz, and Vet.
+
+## Increment 1475 — COMPLETED
+- [x] Exhaustive high-bit names verified in nested procedure and dictionary key/value contexts through public ParseSource.
+- [x] Corrected the dictionary-key test fixture's slash-inclusive source offset after CI #3710 failure; no production parser defect.
+- [x] Tests consolidated in parser/parser_test.go; no new test file or production changes.
+- [x] CI #3711 passed every workflow step on SHA `7b04e8a770100ea69cb844d12e847705b98f89b9`.
