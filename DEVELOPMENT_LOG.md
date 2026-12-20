@@ -1300,3 +1300,8 @@
 - CI #3695 identified only one extra blank line before the added test; corrected in the final source commit and revalidated by the complete CI #3696 run.
 - Tests cover 23A, 1e+, 1.2.3, and 16#gg as executable Name atoms inside array/procedure/dictionary structures, while valid integers and literal dictionary keys retain their classifications. Source positions and exact source slices are asserted.
 - All test changes remain in parser/parser_test.go; no new test file or production code change.
+
+
+## 2026-12-20 — Increment 1471 planned
+- Lexer already tests hash as ordinary name data, including invalid hex-looking suffixes and slash-prefixed forms. Audited Parser tests and identified a missing dedicated public ParseSource integration matrix for these names in nested composite structures.
+- Archived Increment 1471 before implementation. Tests remain grouped in parser/parser_test.go.
