@@ -1684,7 +1684,7 @@
 - [x] Cover BOS token types 128–131 and top-level/array/procedure/dictionary-value contexts.
 - [x] Assert exact type-specific LexError, no partial Program, and exact BOS introducer position.
 - [ ] Keep tests in `parser/parser_test.go`; no new file and no production changes.
-- [ ] Complete all hosted CI gates on final source SHA.
+- [x] CI #3794 (run `50674254355`) passed all workflow steps on final source SHA `def385674029d110078ca11f14f23bd0f9a397bc`.
 - Plan: `docs/plans/2026-12-21-postscript-bos-undefined-object-type-parse-source-increment-1509.md`.
 
  
@@ -1726,23 +1726,34 @@
 - [ ] Final replacement CI pending on source SHA `5f77e2bf33fbb29fb760f5600485eb22f1bd40d5`.
 
 
-## Increment 1511 — Verify BOS tag metadata through public ParseSource — PLANNED
+## Increment 1511 — Verify BOS tag metadata through public ParseSource — COMPLETED
 - [x] Audited existing tag tests: current tag-preservation coverage uses Lexer + Parser directly; public ParseSource does not yet have an equivalent complete matrix.
-- [ ] Add a ParseSource table test verifying first-record tag metadata for BOS encodings 128–131 and representative byte values.
-- [ ] Cover top-level, array, procedure, and dictionary-value contexts; verify tag, token type, root span, and decoded object value.
-- [ ] Add malformed subsidiary-record tag rejection through ParseSource across all four encodings and contexts.
-- [ ] Assert LexError type, diagnostic, no partial Program, and exact BOS introducer position for malformed records.
-- [ ] Keep tests in `parser/parser_test.go`; no new test file and no production changes absent a demonstrated defect.
+- [x] Added ParseSource table test verifying first-record tag metadata for BOS encodings 128–131 and seven representative byte values.
+- [x] Covered top-level, array, procedure, and dictionary-value contexts; verified tag, token type, root span, and decoded object value.
+- [x] Added malformed subsidiary-record tag rejection through ParseSource across all four encodings and contexts.
+- [x] Asserted LexError type, diagnostic, no partial Program, and exact BOS introducer position for malformed records.
+- [x] Kept tests in `parser/parser_test.go`; no new test file and no production changes.
 - [ ] Complete all hosted CI gates on final source SHA.
 - Plan: `docs/plans/2026-12-21-postscript-bos-tag-parse-source-increment-1511.md`.
 
  
-### Increment 1511 implementation update — CI pending
+### Increment 1511 implementation update — CI passed
 - [x] Added `TestParseSourceBOSPreservesTagMetadataAcrossContexts`: seven representative tag bytes × four BOS encodings × four contexts.
 - [x] Added `TestParseSourceBOSRejectsNonzeroSubsequentRecordTagAcrossContexts`: four BOS encodings × four contexts.
 - [x] Assertions cover sequence metadata, decoded object, source span, LexError, atomic failure, and exact BOS introducer position.
 - [x] Tests remain in `parser/parser_test.go`; no production changes.
-- [ ] Hosted CI pending on source SHA `0c978f1ca6cfd3f25bcfba87ace9ad7f59ec693a`.
+- [x] CI #3794 passed every workflow step on corrected source SHA `def385674029d110078ca11f14f23bd0f9a397bc`.
 
 - [x] CI #3793 identified one extra blank line before the appended tag tests; corrected in `def385674029d110078ca11f14f23bd0f9a397bc`.
 - [ ] Replacement CI pending on corrected source SHA `def385674029d110078ca11f14f23bd0f9a397bc`.
+
+
+## Increment 1512 — Exhaustive BOS tag-byte domain and opaque-position accounting — PLANNED
+- [x] Increment 1511 complete; CI #3794 passed every workflow step.
+- [x] Audited tag handling: first record byte 1 is preserved as an opaque sequence tag; payload bytes advance source positions through `advanceOpaque`.
+- [ ] Extend ParseSource tag coverage from representative values to all 256 possible tag-byte values for BOS token types 128–131.
+- [ ] Add position-accounting checks for tag bytes containing LF, CR, and CRLF-adjacent payload boundaries, followed by a normal ASCII token.
+- [ ] Verify tag values remain unchanged and subsequent token spans/line/column are deterministic.
+- [ ] Keep tests in `parser/parser_test.go`; no new test file and no production changes unless a reproducible defect is found.
+- [ ] Complete all hosted CI gates on final source SHA.
+- Plan: `docs/plans/2026-12-21-postscript-bos-tag-byte-domain-increment-1512.md`.
