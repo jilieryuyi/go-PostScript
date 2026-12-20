@@ -7,26 +7,25 @@ Strengthen the public ParseSource contract for malformed BOS array references. L
 - [x] Lexer tests cover unaligned array offsets, exact record-boundary references, ranges beyond record bounds, character-data overlap, and empty-array offsets.
 - [x] Parser unit tests cover negative/out-of-range BinaryArrayReference values, empty references, shared references, cycles, and depth boundaries.
 - [x] ParseSource tests cover successful shared and cyclic references across all four BOS encodings.
-- [ ] Add one focused ParseSource malformed-reference matrix for the integration gaps: unaligned offset, beyond-record range, target in character data, and range crossing into character data.
-- [ ] Add a ParseSource success case for zero-length reference at the exact record-region end, if not already represented by an existing source-level test.
-- [ ] Verify diagnostic, BOS source position, and no partial Program across top-level, array, procedure, and dictionary-value contexts.
+- [x] Added a focused ParseSource malformed-reference matrix for unaligned offset, beyond-record range, target in character data, and range crossing into character data.
+- [x] Added a ParseSource success case for a zero-length reference at the exact record-region end.
+- [x] The matrix covers all four encodings and top-level, array, procedure, and dictionary-value contexts; asserts LexError type/message, BOS source position, and no partial Program.
 
-## Scope and constraints
-- Reuse bosParserObject and bosParserSource.
-- Keep tests in parser/parser_test.go; do not add a new test file.
-- Do not duplicate low-level Lexer tests; exercise the public ParseSource integration path.
-- No production change unless a reproducible parser/lexer defect is found.
+## Changes
+- Test-only change in parser/parser_test.go; no new test file and no production changes.
+- Source commit: 687606f140572667758c2bf2b7569ff8e0188fee.
+- Cases exercise public ParseSource integration without duplicating the lower-level Lexer test suite.
 
 ## Acceptance criteria
-- [ ] Table-driven ParseSource integration matrix added without duplicate scenarios.
+- [x] Table-driven ParseSource integration matrix added without duplicate scenarios.
 - [ ] gofmt and go test ./... pass.
 - [ ] Lexer and Parser statement coverage each remain 100%.
 - [ ] go test -race ./..., all three configured fuzz targets, and go vet ./... pass.
 - [ ] Hosted CI passes on the exact final source SHA.
 
-## Baseline
+## Baseline and CI
 - Increment 1513 completed with CI #3802 / run 50675506307 passing all gates on source SHA 72765f742d830fa6ee33cdd24e064b611276e199.
-- Main HEAD at planning time: 15e470150e9b4195b400c76ab0d079027d4059f5 (documentation-only commits after the tested source).
+- CI #3803 / run 50676015119 is running against the new source SHA 687606f140572667758c2bf2b7569ff8e0188fee.
 
 ## Status
-PLANNED — audit baseline recorded; implementation begins after plan archival.
+IN PROGRESS — public ParseSource matrix committed; final quality gates pending.
