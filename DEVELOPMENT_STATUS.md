@@ -6738,3 +6738,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] No concrete bug reproduced from source inspection; no production edit made.
 - [ ] CI #3430 / run `50572763541` still pending; job `156048273397` queued with no steps/logs at last check.
 - Validation is static review only; no tests or coverage are claimed.
+
+
+## Increment 1285 — stop preserves operand stack
+- [x] Adobe PLRM confirms `stop` removes pending execution work but does not alter operand/dictionary stacks.
+- [x] Fixed contradictory assertion in existing `vm/vm_test.go`; integer 9 is now expected to remain after caught stop as well as normal completion.
+- [x] No production behavior changed; no test file added.
+- [ ] CI validation pending; no local Go test result claimed.
+- Test commit: `36d03ff3c8205d4f5fd70eba713d4ae41874970c`.

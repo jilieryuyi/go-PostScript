@@ -6297,3 +6297,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] No reproducible defect found; no speculative production change made.
 - [ ] CI #3430 remains queued; inspect all checks after runner allocation.
 - Validation: static review only; no local Go test, coverage, Race, fuzz, or Vet result claimed.
+
+
+## Increment 1285 — preserve operand stack across stop
+- [x] Archived `docs/plans/2026-12-20-stop-preserves-operand-stack-increment-1285.md` before test changes.
+- [x] Verified Adobe PLRM semantics: `stop` unwinds the execution stack only; operand and dictionary stack contents remain.
+- [x] Corrected `TestStoppedCatchesStopAndReturnsFalseOnNormalCompletion` in existing `vm/vm_test.go` to assert integer 9 remains after both normal and interrupted execution.
+- [x] Kept the change test-only; no production code or new test file.
+- [ ] Validate focused VM test, full suite, Race, 100% Lexer/Parser coverage, Fuzz, and Vet in CI.
+- Status: specification-backed test correction committed; CI validation pending.

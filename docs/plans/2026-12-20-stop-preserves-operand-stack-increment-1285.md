@@ -10,9 +10,9 @@ Branch: `main`
 
 ## Tasks
 - [x] Archive this plan before editing source/tests.
-- [ ] Update the existing test to assert integer `9` remains after both normal completion and caught stop.
+- [x] Updated the existing test to assert integer `9` remains after both normal completion and caught stop (`36d03ff`).
 - [ ] Keep the regression in `vm/vm_test.go`; do not create a new test file.
-- [ ] Reconcile Increment 1275's stopped/stop operand-stack question with the PLRM.
+- [x] Reconciled Increment 1275's stopped/stop operand-stack question with the PLRM: existing runtime behavior is correct; the old test expectation was wrong.
 - [ ] Validate the focused test and full suite through CI; inspect Race and remaining checks.
 - [ ] Do not mark runtime or test validation complete until actual CI results are available.
 
