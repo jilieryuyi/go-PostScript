@@ -1877,3 +1877,14 @@
 - [x] Source commit a1b3be020fb69d84503526c3f50900fa623bf1ba; tests remain in parser/parser_test.go.
 - [ ] Full quality gates and hosted CI on final source SHA.
 - Plan: docs/plans/2026-12-21-postscript-homogeneous-number-array-parsesource-increment-1516.md.
+
+
+## Increment 1516 — Homogeneous Number Array ParseSource integration
+- [x] Archive plan before implementation.
+- [x] Add public ParseSource matrix for representative big-endian, little-endian, native-real, signed integer, fixed-point, and float32 representations.
+- [x] Cover top-level, array, procedure, and dictionary-value contexts; assert AST values/kinds and source spans.
+- [x] Add zero-element and malformed/truncated/non-finite failure-atomicity cases.
+- [x] Keep all tests in existing parser/parser_test.go; no new test file and no production-code change.
+- [ ] Fix CI gofmt failure and obtain a successful full hosted CI run on the exact final source SHA.
+- Plan: docs/plans/2026-12-21-postscript-homogeneous-number-array-parsesource-increment-1516.md.
+- Status: IMPLEMENTED — ACCEPTANCE PENDING CI #3805 (run 50676888838; source SHA a1b3be020fb69d84503526c3f50900fa623bf1ba).
