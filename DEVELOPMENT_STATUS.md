@@ -950,3 +950,9 @@
 
 - [x] CI #3661 Lexer grammar Fuzz and Parser source grammar Fuzz passed.
 - [ ] Parser arbitrary-token-stream Fuzz, Vet and final cleanup pending.
+
+## Increment 1456 — COMPLETED
+- [x] Byte-oriented public ParseSource integration test covers all legal PostScript whitespace bytes, comments, and CR/LF/CRLF line endings around nested encoded strings.
+- [x] Exact decoded values, token source slices, byte offsets, and line/column positions validated.
+- [x] CI #3661 (`50641619893`) passed all configured gates on source SHA `07e76682081c4b3794471901f83127574de42adb`.
+- [x] Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
