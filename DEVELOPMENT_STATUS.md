@@ -1109,3 +1109,10 @@
 - [x] Extended FuzzParseSourcePublicAPIParity; tests remain consolidated in `parser/parser_test.go`; no new test file or production changes.
 - [x] Corrected the extra blank line detected by the first CI attempt.
 - [x] CI #3689 (`50647851137`) passed gofmt, full tests, Lexer/Parser 100.0% coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup on main SHA `8f9e909359a9bfa8600da0fcf8b01de394824691`.
+
+
+## Increment 1467 — IN PROGRESS
+- [x] Audited existing Lexer overflow coverage and the single-origin ParseSource diagnostic test; identified missing radix/decimal-overflow and post-CRLF no-partial-AST integration cases.
+- [x] Detailed plan archived before implementation.
+- [ ] Expand public ParseSource numeric overflow diagnostics and assert Lexer parity.
+- [ ] Full test and hosted CI validation pending.
