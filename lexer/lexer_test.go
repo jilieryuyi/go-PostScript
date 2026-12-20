@@ -2289,9 +2289,20 @@ func TestLexBinaryObjectSequenceRejectsUnknownResolvedSystemName(t *testing.T) {
 
 func TestLexNilSystemNameResolverFailsWithoutPanic(t *testing.T) {
 	var resolver SystemNameResolverFunc
-	_, err := NewWithSystemNameResolver([]byte{146, 0}, resolver).All()
-	if err == nil {
-		t.Fatal("expected unresolved system-name error")
+	for _, tokenType := range []byte{145, 146} {
+		t.Run(fmt.Sprintf("token-%d", tokenType), func(t *testing.T) {
+			_, err := NewWithSystemNameResolver([]byte{tokenType, 0}, resolver).All()
+			var lexErr *LexError
+			if !errors.As(err, &lexErr) {
+				t.Fatalf("All() error = %T (%v), want *LexError", err, err)
+			}
+			if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+				t.Errorf("error position = %+v, want encoded-name start", lexErr.Position)
+			}
+			if lexErr.Message != "undefined system name index 0" {
+				t.Errorf("error message = %q, want undefined system name index 0", lexErr.Message)
+			}
+		})
 	}
 }
 
