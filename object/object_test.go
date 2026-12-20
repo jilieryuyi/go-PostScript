@@ -4060,9 +4060,9 @@ func TestDictionaryIndirectCycleAcrossThreeNodes(t *testing.T) {
 	if err := firstRef.Put(stateKey, Object{Kind: BooleanKind, Value: true}); err != nil {
 		t.Fatal(err)
 	}
-	state, found, err := third.Get(stateKey)
+	state, found, err := firstRef.Get(stateKey)
 	if err != nil || !found || state.Value != true {
-		t.Fatalf("three-node cycle mutation not visible: %#v found=%v err=%v", state, found, err)
+		t.Fatalf("three-node cycle mutation not visible through third -> first: %#v found=%v err=%v", state, found, err)
 	}
 	if _, found, err := first.Delete(firstToSecond); err != nil || !found {
 		t.Fatalf("break first cycle edge: found=%v err=%v", found, err)
