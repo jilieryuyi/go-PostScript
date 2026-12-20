@@ -10,9 +10,9 @@ Bridge the remaining integration gap between the four on-disk BOS byte-order var
 - [x] 1434.1 Verify CI #3616 passed gofmt, full tests, 100% Lexer/Parser statement coverage, Race, all Fuzz targets and Vet for Increment 1433.
 - [x] 1434.2 Inspect existing depth-boundary tests and end-to-end source fixtures; confirm coverage gap is specifically the four byte-order variants nested in ASCII arrays, procedures and dictionaries via `ParseSourceWithMaxDepth`.
 - [x] 1434.3 Add one focused test to existing `parser/parser_test.go`; no new test files or production changes planned.
-- [ ] 1434.4 Build twelve source cases (four BOS token variants × three ASCII composite kinds) with a referenced subsidiary array.
-- [ ] 1434.5 Assert maxDepth 2 rejects the combined nesting and maxDepth 3 accepts the exact boundary for every case.
-- [ ] 1434.6 On accepted parses, assert the enclosing composite kind and BOS nested integer value; on rejected parses, assert nil program and a depth SyntaxError.
+- [x] 1434.4 Built twelve source cases (four BOS token variants × three ASCII composite kinds) with a referenced subsidiary array.
+- [x] 1434.5 Asserted maxDepth 2 rejects the combined nesting and maxDepth 3 accepts the exact boundary for every case.
+- [x] 1434.6 Accepted cases assert enclosing composite kind and nested integer 73; rejected cases assert nil program and the expected depth SyntaxError.
 - [ ] 1434.7 Run gofmt, full tests, retain 100% Lexer/Parser statement coverage.
 - [ ] 1434.8 Verify hosted CI including Race, all Fuzz targets and Vet; repair evidence-backed failures.
 - [ ] 1434.9 Update syntax matrix and development records with exact evidence; close only after hosted CI succeeds.
