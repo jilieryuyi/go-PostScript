@@ -2599,3 +2599,9 @@
 - CI #50590497335 diagnostics show the remaining normal and Race test failure at `FuzzBinaryObjectNodeSharedNodeDualCycleRetryParity`: Z-rooted traversal at maxDepth=4 reaches the active-X cycle-closing node at depth 5.
 - The correct minimum successful depth is 5; depth 3 remains the failure boundary. This is a stale test expectation, not a production parser defect.
 - Archived the fix plan and will update the existing fuzz test only.
+
+
+### Increment 1365 progress
+- Fixed stale Z-rooted BOS cycle retry boundary in `FuzzBinaryObjectNodeSharedNodeDualCycleRetryParity`: `Z -> W -> X -> Y -> X` reaches the cycle-closing X at depth 5. Updated the retry and alternate traversal limits from 4 to 5 while retaining the depth-3 failure boundary.
+- Commit: `a6bb3f6c498d34287de4de3e7950937434519c29`.
+- CI #50590992192 queued; validation pending.
