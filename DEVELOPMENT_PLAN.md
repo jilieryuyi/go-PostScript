@@ -6817,3 +6817,16 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Once current source validation completes, repair any demonstrated failures and verify both Lexer and Parser 100.0% statement coverage.
 - Validation: no test execution or coverage result is claimed. Documentation-only audit; no source change.
 - Plan archive: docs/plans/2026-12-20-ci-path-filter-queue-audit-increment-1323.md.
+
+
+## Increment 1324 — Bypass stalled CI concurrency group
+- [x] Rechecked main HEAD before change: 4d082613ba7b9a9240346207a5e3bd1f939abc17.
+- [x] Confirmed CI #3481 (run 50581136614) was created 2026-12-20T04:31:03Z, remains pending, has zero jobs, and has not updated since 04:31:04Z.
+- [x] Confirmed CI #3479 (run 50580739645) was created 2026-12-20T04:26:18Z, remains queued, and its test job 156073111758 is also queued.
+- [x] Confirmed both runs target the same main ref and workflow concurrency group v2. Public GitHub discussions report similar stuck queued/zero-job run records, but this does not prove the same backend cause here.
+- [x] Changed the concurrency group version from go-postscript-ci-v2 to go-postscript-ci-v3. This isolates the next main push from the old group and provides a fresh scheduling attempt without cancelling prior runs.
+- [ ] Verify a new CI run is created for this commit and receives a job.
+- [ ] Inspect real runner logs; validate gofmt, go test ./..., race, all fuzz targets, go vet, and Lexer/Parser 100.0% statement coverage.
+- [ ] If the new run also has no jobs, investigate GitHub Actions concurrency/usage settings and escalate the run IDs through GitHub's supported channels; do not keep rotating group names indefinitely.
+- Validation: workflow change committed; no Go tests or coverage result claimed until a new runner executes.
+- Plan archive: docs/plans/2026-12-20-ci-concurrency-group-v3-recovery-increment-1324.md.
