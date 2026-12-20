@@ -1873,3 +1873,11 @@
 - CI #3801 对应精确边界测试提交 SHA `0f3fa73277094a08cba184f4664f7185ef943837`，最终验收待其完整结果。Increment 1513 保持 IN PROGRESS。
 
 - CI #3800 检出新增测试的结构体字段对齐问题，以及对象记录区 alias 场景的预期诊断文本与解码器实际错误不符；已在 `72765f742d830fa6ee33cdd24e064b611276e199` 修正两处测试，不涉及生产代码。
+
+
+## 2026-12-21 — Increment 1513 完成
+- 通过审计确认现有 ParseSource 测试已覆盖 Name、立即求值 Name、String 的越界 offset、跨 payload 尾部范围、对象记录区重叠；覆盖四种 BOS 编码与顶层、数组、过程、字典值四种上下文。
+- 删除重复测试矩阵，补充 Name/String 精确位于 payload 末尾的偏移用例；修正 gofmt 字段对齐及对象记录区重叠场景的错误文本断言。
+- 未修改生产代码，未新增测试文件，所有相关测试集中在 parser/parser_test.go。
+- CI #3802（run 50675506307）在源码 SHA 72765f742d830fa6ee33cdd24e064b611276e199 全部通过：gofmt、go test ./...、Lexer/Parser 100% 语句覆盖率、Race、三个 Fuzz、go vet、诊断产物上传和清理。
+- 当前 main HEAD 2fd7dce1e31d5345d6189a88ef6f04d12d575a83 相比已测试源码仅有文档提交；Increment 1513 标记完成。
