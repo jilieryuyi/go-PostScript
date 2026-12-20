@@ -973,5 +973,6 @@
 
 ### Increment 1458 CI correction — IN PROGRESS
 - [x] CI #3663 (`50642615195`) passed gofmt but `go test ./...` exposed incorrect expected source positions in the newly added literal-string integration test.
-- [x] Recalculated byte offsets and CRLF-aware line/column positions and corrected the assertions in source commit `606c0fc1b758c82b858c3fcac7707cfb13450bdb`.
-- [ ] Replacement CI validation pending.
+- [x] Initial source-position correction committed as `606c0fc1b758c82b858c3fcac7707cfb13450bdb`.
+- [x] CI diagnostics pinpointed remaining issues: Go expected string used literal backslash-x instead of BEL, and CRLF end columns were one too high; fixed in `0cea002daf39e8f4f36fcf976b52a9b3df5805c3`.
+- [ ] Final replacement CI validation pending.
