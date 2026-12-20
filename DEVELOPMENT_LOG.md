@@ -2496,3 +2496,9 @@
 - New Go CI run #50587802311 is associated with source commit `00c062cdbc36bdb03dcb38f9fd7055f4d3b94908`; its test job #156094845817 is queued.
 - No execution steps/logs are available yet. No test pass/failure is claimed.
 - Plan archive: `docs/plans/2026-12-20-vm-peek-ci-increment-1357.md`.
+
+
+## Increment 1358 — OperandStack Clear storage-release regression
+- Reviewed the current Clear implementation and confirmed it already zeroes each live object slot before reducing the slice length.
+- Added an incremental plan to guard this memory-retention behavior with a regression test in the existing VM test file.
+- CI #50587802311 and test job #156094845817 are still queued; no logs or test results are available.
