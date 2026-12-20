@@ -394,3 +394,11 @@
 - [x] Asserted token kinds, raw token text, exact spans, decoded first-string value, and EOF position.
 - [ ] Formatting, focused/full tests, coverage, Race, Fuzz, Vet, and hosted CI validation pending; no test pass is claimed.
 - Source commit: `b32450070bfe562ed7a002b529f478bd7f26222d`; plan: `docs/plans/2026-12-20-hex-string-adjacent-token-boundaries-increment-1420.md`.
+
+
+## Increment 1421 — Multiline lexical-error recovery boundaries
+- [x] Rechecked CI #3599 and audited the existing deterministic post-error recovery table.
+- [x] Added CRLF-prefixed malformed hex and ASCII85 cases to `TestLexErrorsLeaveDeterministicNextState` in the existing `lexer/lexer_test.go`.
+- [x] Strengthened all recovery cases to assert next-token End positions and exact, repeatable EOF positions.
+- [ ] gofmt, focused/full tests, coverage, Race, Fuzz, Vet, and hosted CI validation pending; no pass is claimed.
+- Source commit: `10c4f86c6d200571f720e736b6daf7c41003d209`; plan: `docs/plans/2026-12-20-multiline-lexical-error-recovery-increment-1421.md`.
