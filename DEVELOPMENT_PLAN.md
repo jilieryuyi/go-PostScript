@@ -6219,3 +6219,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Keep test in existing `object/object_test.go`; no new test file.
 - [ ] Run focused/full CI and Race.
 - Status: planned; source/test edits wait for Increment 1273 CI #3422 to finish.
+
+
+## Increment 1275 — VM control-scope and execution-budget semantics
+- [x] Archived `docs/plans/2026-12-20-vm-control-scope-and-budget-semantics-increment-1275.md`.
+- [ ] Verify PostScript stopped/stop operand-stack semantics and execution-stack unwinding.
+- [ ] Reconcile loop/repeat/stopped Tick accounting and marker cleanup.
+- [ ] Triage dictionary-scope rollback independently.
+- [ ] Run focused/full VM and repository validation.
+- Status: analysis plan archived; source changes wait for CI #3422 (run `50571221778`) to finish.
