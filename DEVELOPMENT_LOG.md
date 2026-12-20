@@ -2162,3 +2162,5 @@
 - CI: no workflow run associated with this commit at archive time.
 - Validation: not run locally; no test pass claimed.
 - Plan archive: docs/plans/2026-12-20-truncated-bos-header-source-api-increment-1319.md.
+
+- Post-archive CI check: Go CI #3479 (50580739645) was associated with the test commit; its test job 156073111758 is queued, no logs/results yet.
