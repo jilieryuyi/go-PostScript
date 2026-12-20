@@ -2273,3 +2273,11 @@
 - [x] Plan recorded before implementation: `docs/plans/2026-12-21-bos-runtime-execution-context-increment-1530.md`.
 - [x] Added end-to-end BOS regression to existing `vm/vm_test.go` for top-level execution and deferral inside ASCII procedure until `exec`.
 - [x] Full CI #3840 passed on `06fd7b7084f1dffe45d1295de2b0c9a7275267c0`: gofmt, `go test ./...`, Lexer/Parser 100% coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload.
+
+
+### Increment 1531 — PLANNED
+- [x] Plan recorded before implementation: `docs/plans/2026-12-21-bos-shared-array-identity-increment-1531.md`.
+- [ ] Verify runtime `eq` semantics for repeated references to one BOS subsidiary array.
+- [ ] Verify distinct BOS arrays with equal contents remain identity-distinct.
+- [ ] Implement minimal fix only if an end-to-end regression proves a defect; keep tests in existing `vm/vm_test.go`.
+- [ ] Hosted CI acceptance on the final main SHA.
