@@ -231,6 +231,64 @@ func TestParseSourceMixedASCIIAndBinaryPrograms(t *testing.T) {
 		})
 	}
 
+	t.Run("sequential BOS encodings preserve independent roots", func(t *testing.T) {
+		encodings := []struct {
+			tokenType byte
+			little    bool
+		}{
+			{tokenType: 128},
+			{tokenType: 129, little: true},
+			{tokenType: 130},
+			{tokenType: 131, little: true},
+		}
+		source := []byte("/start ")
+		for i, encoding := range encodings {
+			value := uint32(40 + i)
+			payload := bosParserObject(1, 0, value, encoding.little)
+			source = append(source, bosParserSource(encoding.tokenType, 1, payload)...)
+		}
+		source = append(source, []byte(" /end")...)
+
+		program, err := ParseSource(source)
+		if err != nil {
+			t.Fatalf("ParseSource() error = %v", err)
+		}
+		if program == nil || len(program.Nodes) != len(encodings)+2 {
+			t.Fatalf("ParseSource() produced %d nodes, want %d", len(program.Nodes), len(encodings)+2)
+		}
+		if got := program.Nodes[0].Token.Value; got != "start" {
+			t.Errorf("prefix name = %#v, want start", got)
+		}
+		for i := range encodings {
+			node := program.Nodes[i+1]
+			if node.Kind != ArrayNode || len(node.Children) != 1 {
+				t.Fatalf("BOS node %d = %#v, want one-element array", i, node)
+			}
+			if got, want := node.Children[0].Token.Value, int64(40+i); got != want {
+				t.Errorf("BOS node %d integer = %#v, want %d", i, got, want)
+			}
+			if i > 0 {
+				previousEnd := program.Nodes[i].Token.End.Offset
+				currentStart := node.Token.Start.Offset
+				if previousEnd > currentStart {
+					t.Errorf("source spans overlap before BOS node %d: previous end=%d, current start=%d",
+						i, previousEnd, currentStart)
+				}
+			}
+		}
+		if got := program.Nodes[len(program.Nodes)-1].Token.Value; got != "end" {
+			t.Errorf("suffix name = %#v, want end", got)
+		}
+		for i := 1; i < len(program.Nodes); i++ {
+			previousEnd := program.Nodes[i-1].Token.End.Offset
+			currentStart := program.Nodes[i].Token.Start.Offset
+			if previousEnd > currentStart {
+				t.Errorf("top-level source spans overlap between nodes %d and %d: %d > %d",
+					i-1, i, previousEnd, currentStart)
+			}
+		}
+	})
+
 	t.Run("binary string payload preserves delimiters and physical positions", func(t *testing.T) {
 		payload := []byte("[]{}<>%/\r\n")
 		payload = append(payload, 0x80, 0x9f)
