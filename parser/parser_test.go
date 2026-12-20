@@ -49946,7 +49946,6 @@ func TestParseSourceRepresentativeEPSProgram(t *testing.T) {
 	}
 }
 
- 
 // TestParseSourcePublicDomainDoreTreeCorpus parses a real-world PostScript
 // document whose author explicitly dedicated the source to the public domain.
 // It complements the small synthetic grammar fixtures with a larger Level 1
