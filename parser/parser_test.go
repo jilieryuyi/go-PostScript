@@ -47967,3 +47967,124 @@ func TestParseSourceBOSFixedPointRejectsEveryTruncatedRecordBoundary(t *testing.
 		})
 	}
 }
+
+func TestParseSourceBOSIEEE754RealAtomsAcrossCompositeContexts(t *testing.T) {
+	formats := []struct {
+		name      string
+		tokenType byte
+		little    bool
+		native    bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-header-native-real", tokenType: 130, native: true},
+		{name: "little-header-native-real", tokenType: 131, little: true, native: true},
+	}
+	contexts := []struct {
+		name   string
+		prefix []byte
+		suffix []byte
+		root   NodeKind
+	}{
+		{name: "top-level", root: ArrayNode},
+		{name: "array", prefix: []byte{'['}, suffix: []byte{']'}, root: ArrayNode},
+		{name: "procedure", prefix: []byte{'{'}, suffix: []byte{'}'}, root: ProcedureNode},
+		{name: "dictionary-value", prefix: []byte("<< /k "), suffix: []byte(" >>"), root: DictionaryNode},
+	}
+	values := []struct {
+		name string
+		bits uint32
+	}{
+		{name: "positive-zero", bits: 0x00000000},
+		{name: "negative-zero", bits: 0x80000000},
+		{name: "positive-finite", bits: 0x3fc00000},
+		{name: "negative-finite", bits: 0xc0100000},
+		{name: "smallest-positive-subnormal", bits: 0x00000001},
+		{name: "smallest-negative-subnormal", bits: 0x80000001},
+		{name: "largest-finite", bits: 0x7f7fffff},
+		{name: "positive-infinity", bits: 0x7f800000},
+		{name: "negative-infinity", bits: 0xff800000},
+		{name: "nan", bits: 0x7fc00001},
+	}
+
+	for _, format := range formats {
+		format := format
+		t.Run(format.name, func(t *testing.T) {
+			var payload []byte
+			for _, value := range values {
+				record := bosParserObject(2, 0, value.bits, format.little)
+				if format.native {
+					binary.NativeEndian.PutUint32(record[4:8], value.bits)
+				}
+				payload = append(payload, record...)
+			}
+			bos := bosParserSource(format.tokenType, byte(len(values)), payload)
+
+			for _, context := range contexts {
+				context := context
+				t.Run(context.name, func(t *testing.T) {
+					source := append([]byte(nil), context.prefix...)
+					bosStart := len(source)
+					source = append(source, bos...)
+					bosEnd := len(source)
+					source = append(source, context.suffix...)
+
+					program, err := ParseSource(source)
+					if err != nil {
+						t.Fatalf("ParseSource() error = %v", err)
+					}
+					if program == nil || len(program.Nodes) != 1 || program.Nodes[0].Kind != context.root {
+						t.Fatalf("program = %#v, want one %v root", program, context.root)
+					}
+					root := program.Nodes[0]
+					var bosNode Node
+					switch context.name {
+					case "top-level":
+						bosNode = root
+					case "array", "procedure":
+						if len(root.Children) != 1 {
+							t.Fatalf("outer children = %d, want one BOS array", len(root.Children))
+						}
+						bosNode = root.Children[0]
+					case "dictionary-value":
+						if len(root.Children) != 2 || root.Children[0].Token.Kind != lexer.LiteralName ||
+							root.Children[0].Token.Value != "k" {
+							t.Fatalf("dictionary operands = %#v, want /k and BOS value", root.Children)
+						}
+						bosNode = root.Children[1]
+					}
+					if bosNode.Token.Kind != lexer.BinaryObjectSequence || bosNode.Kind != ArrayNode {
+						t.Fatalf("BOS node = %#v, want BinaryObjectSequence array", bosNode)
+					}
+					if bosNode.Token.Start.Offset != bosStart || bosNode.Token.End.Offset != bosEnd {
+						t.Errorf("BOS source byte span = [%d,%d), want [%d,%d)",
+							bosNode.Token.Start.Offset, bosNode.Token.End.Offset, bosStart, bosEnd)
+					}
+					if len(bosNode.Children) != len(values) {
+						t.Fatalf("BOS children = %d, want %d IEEE-754 real atoms", len(bosNode.Children), len(values))
+					}
+					for i, expected := range values {
+						got := bosNode.Children[i]
+						value, ok := got.Token.Value.(float64)
+						if got.Kind != AtomNode || got.Token.Kind != lexer.Real || !ok || got.Executable {
+							t.Errorf("BOS IEEE-754 value %q = %#v, want literal Real atom", expected.name, got)
+							continue
+						}
+						want := float64(math.Float32frombits(expected.bits))
+						if math.IsNaN(want) {
+							if !math.IsNaN(value) {
+								t.Errorf("BOS IEEE-754 value %q = %v, want NaN", expected.name, value)
+							}
+							continue
+						}
+						if math.Float64bits(value) != math.Float64bits(want) {
+							t.Errorf("BOS IEEE-754 value %q = %.17g (bits %#x), want %.17g (bits %#x)",
+								expected.name, value, math.Float64bits(value), want, math.Float64bits(want))
+						}
+					}
+				})
+			}
+		})
+	}
+}
+
