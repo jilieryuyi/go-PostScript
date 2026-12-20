@@ -13,8 +13,8 @@ Exercise finite and non-finite scale-zero BOS Type 2 IEEE-754 real records throu
 - [ ] Update the existing grouped non-finite IEEE-754 BOS test to assert rejection through `ParseSource(source)`, retaining lexer payload and diagnostic assertions.
 - [ ] Update the existing finite IEEE-754 BOS test to assert AST values through `ParseSource(source)`, retaining bit-exact value and signed-zero assertions.
 - [ ] Keep the cases in `parser/parser_test.go`; do not add test files or change production code unless a reproducible API defect is exposed.
-- [ ] Validate gofmt, `go test ./...`, Lexer/Parser 100% statement coverage and gate, Race, all configured Fuzz targets, and Vet in hosted CI.
-- [ ] Record any CI failures and corrections; close the increment only after a green run for the final source revision.
+- [x] CI #3627 (run `50615717416`, source SHA `645b20fe556edf6d8a103da875d7c75df7af89c7`) passed gofmt, `go test ./...`, Lexer and Parser each at 100.0% statement coverage and coverage gate, Race, all three configured Fuzz targets, and Vet.
+- [x] Recorded final CI evidence and closed Increment 1438.
 
 ## Constraints
 - Work directly on `main`; do not create a branch.
@@ -30,3 +30,10 @@ Exercise finite and non-finite scale-zero BOS Type 2 IEEE-754 real records throu
 - [x] Updated the non-finite IEEE-754 BOS test to exercise rejection through `ParseSource(source)`, retaining the three exceptional bit patterns and exact syntax-error message/position assertions.
 - [x] Updated the finite IEEE-754 BOS test to exercise AST construction through `ParseSource(source)`, retaining all eight bit patterns and bit-exact/signed-zero assertions.
 - Source test commit: `645b20fe556edf6d8a103da875d7c75df7af89c7`; hosted CI validation pending.
+
+
+## Final validation
+- Source test commit: `645b20fe556edf6d8a103da875d7c75df7af89c7`.
+- CI #3627 (run `50615717416`) completed successfully: gofmt, `go test ./...`, Lexer and Parser each at 100.0% statement coverage and coverage gate, Race, Fuzz lexer grammar, Fuzz parser source grammar, Fuzz parser arbitrary token streams, and Vet.
+- Both finite and non-finite scale-zero Type 2 IEEE-754 cases now use the public `ParseSource(source)` entry point. All four BOS variants and existing value/error-position assertions passed.
+- Increment 1438 is complete. No production code changes and no new test files.
