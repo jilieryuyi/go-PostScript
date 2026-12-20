@@ -2390,3 +2390,13 @@
 - Fixed by returning the cached runtime array for an existing reference before checking the node's expanded child count. New materializations still require exact child-count agreement.
 - Corrected test helper signatures so failures are reported on the corresponding subtest.
 - Fix commits: `9e080a10f3ef50e50a75fa518b9d4031ea6e7592`, `96aafb9585a3e1f67d37c1c94f84a5a6fd0910ee`. Hosted CI revalidation pending.
+
+
+## 2026-12-21 — Increment 1532 completed
+- Added and passed end-to-end self-referential BOS array test: `dup 0 get eq` confirms a recursive reference resolves to the same runtime array.
+- Added and passed shared-alias mutation test: writing through one reference is visible through another; distinct equal-content array records remain isolated.
+- CI #3869 found a conversion bug: cycle-closing AST leaves intentionally have no expanded children. Fixed conversion to reuse an existing cached target before checking child count; fresh target materialization still validates exact child count.
+- Fixed test helper error reporting to bind each failure to the active subtest.
+- CI #3875 passed on exact SHA `95a46f83250f0f82a3323e264c98adfc028e997b`: gofmt, `go test ./...`, Lexer/Parser 100% coverage, Race, all three Fuzz targets, Vet, and diagnostics.
+- All regression tests remain grouped in existing `vm/vm_test.go`; no new test file. Increment 1532 marked complete.
+- Final documentation closure will receive its own CI run.
