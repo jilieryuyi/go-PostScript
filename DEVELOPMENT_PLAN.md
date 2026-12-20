@@ -5838,7 +5838,9 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 ### 2026-12-20 — Increment 1236: parser Illegal-token atomicity fixture
 - [x] Archive `docs/plans/2026-12-20-parser-illegal-token-atomicity-fixture-increment-1236.md` before test modification.
-- [ ] Align expected diagnostic with the trailing `lexer.Illegal` token (`illegal token`).
-- [ ] Preserve cursor, depth, no-partial-program, and cached-error assertions.
-- [ ] Verify parser and all CI quality gates.
-- Status: plan archived; test update pending.
+- [x] Align expected diagnostic with the trailing `lexer.Illegal` token (`illegal token`) (`cdf6a147f10005555d9f531ea3f0673f5e8bb950`).
+- [x] Preserve cursor, depth, no-partial-program, and cached-error assertions.
+- [x] Keep tests grouped in `parser/parser_test.go`.
+- [ ] Verify parser tests, exact 100.0% Parser coverage, full tests, race, fuzz, and vet.
+- Status: test correction committed; CI validation pending.
+
