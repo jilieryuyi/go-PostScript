@@ -7048,3 +7048,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Tests remain grouped in parser/parser_test.go.
 - [ ] Wait for CI runner execution and inspect result.
 - Plan archive: docs/plans/2026-12-20-parser-source-custom-depth-api-increment-1344.md
+
+
+## Increment 1345 — Parser CI stabilization and regression gate
+- [x] Confirmed latest main HEAD and the newest Parser API CI run (#3511).
+- [x] Confirmed #3511 is pending with its test job queued; no execution logs/results exist yet.
+- [x] Classified #3504–#3510 as superseded/cancelled by workflow concurrency, not as passing tests or test failures.
+- [x] Kept Parser tests grouped in parser/parser_test.go; no new test file.
+- [ ] Inspect #3511 once runner starts; fix any reproducible source/test regressions.
+- [ ] Require full CI success (tests, 100% Lexer/Parser coverage, race, fuzz, vet) before marking validation complete.
+- Plan archive: docs/plans/2026-12-20-parser-ci-stabilization-increment-1345.md
