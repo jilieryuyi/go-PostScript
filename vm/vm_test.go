@@ -24957,3 +24957,179 @@ func TestExecuteAllowsValidTemporaryDictionaryScopesInExtensionCallbacks(t *test
 		t.Fatalf("permanent dictionary base changed: %#v", context.DictionaryStack.values)
 	}
 }
+
+
+func TestVMOperatorsNormalizeRuntimeStringDictionaryKeys(t *testing.T) {
+	context, err := NewExecutionContext(16, 4, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry := NewStandardOperatorRegistry()
+	if _, err := NewInterpreter(context, registry, 16); err != nil {
+		t.Fatal(err)
+	}
+	dictionary := context.UserDictionary
+	literalKey := object.Object{Kind: object.LiteralNameKind, Value: "runtime-string-key"}
+	initialValue := object.Object{Kind: object.IntegerKind, Value: int64(11)}
+	if err := dictionary.Put(literalKey, initialValue); err != nil {
+		t.Fatal(err)
+	}
+	newRuntimeKey := func() object.Object {
+		return object.Object{Kind: object.StringKind, Value: object.StringFromText("runtime-string-key")}
+	}
+	push := func(values ...object.Object) {
+		t.Helper()
+		for _, value := range values {
+			if err := context.OperandStack.Push(value); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	assertStored := func(want int64) {
+		t.Helper()
+		got, found, err := dictionary.Get(literalKey)
+		if err != nil || !found || got.Kind != object.IntegerKind || got.Value != want {
+			t.Fatalf("dictionary value = %#v, found=%v, err=%v; want integer %d", got, found, err, want)
+		}
+	}
+
+	t.Run("load", func(t *testing.T) {
+		context.OperandStack.Clear()
+		push(newRuntimeKey())
+		if err := operatorLoad(context); err != nil {
+			t.Fatalf("load runtime string key: %v", err)
+		}
+		got, err := context.OperandStack.Pop()
+		if err != nil || got.Kind != object.IntegerKind || got.Value != int64(11) {
+			t.Fatalf("load result = %#v, %v; want integer 11", got, err)
+		}
+	})
+	t.Run("where", func(t *testing.T) {
+		context.OperandStack.Clear()
+		push(newRuntimeKey())
+		if err := operatorWhere(context); err != nil {
+			t.Fatalf("where runtime string key: %v", err)
+		}
+		found, err := context.OperandStack.Peek(0)
+		if err != nil || found.Kind != object.BooleanKind || found.Value != true {
+			t.Fatalf("where result = %#v, %v; want true", found, err)
+		}
+		dictObject, err := context.OperandStack.Peek(1)
+		if err != nil || dictObject.Kind != object.DictionaryKind || dictObject.Value != dictionary {
+			t.Fatalf("where dictionary = %#v, %v; want user dictionary", dictObject, err)
+		}
+	})
+	t.Run("store", func(t *testing.T) {
+		context.OperandStack.Clear()
+		push(newRuntimeKey(), object.Object{Kind: object.IntegerKind, Value: int64(22)})
+		if err := operatorStore(context); err != nil {
+			t.Fatalf("store runtime string key: %v", err)
+		}
+		assertStored(22)
+	})
+	t.Run("get", func(t *testing.T) {
+		context.OperandStack.Clear()
+		push(object.Object{Kind: object.DictionaryKind, Value: dictionary}, newRuntimeKey())
+		if err := operatorGet(context); err != nil {
+			t.Fatalf("get runtime string key: %v", err)
+		}
+		got, err := context.OperandStack.Pop()
+		if err != nil || got.Kind != object.IntegerKind || got.Value != int64(22) {
+			t.Fatalf("get result = %#v, %v; want integer 22", got, err)
+		}
+	})
+	t.Run("known", func(t *testing.T) {
+		context.OperandStack.Clear()
+		push(object.Object{Kind: object.DictionaryKind, Value: dictionary}, newRuntimeKey())
+		if err := operatorKnown(context); err != nil {
+			t.Fatalf("known runtime string key: %v", err)
+		}
+		got, err := context.OperandStack.Pop()
+		if err != nil || got.Kind != object.BooleanKind || got.Value != true {
+			t.Fatalf("known result = %#v, %v; want true", got, err)
+		}
+	})
+	t.Run("put", func(t *testing.T) {
+		context.OperandStack.Clear()
+		push(object.Object{Kind: object.DictionaryKind, Value: dictionary}, newRuntimeKey(),
+			object.Object{Kind: object.IntegerKind, Value: int64(33)})
+		if err := operatorPut(context); err != nil {
+			t.Fatalf("put runtime string key: %v", err)
+		}
+		assertStored(33)
+	})
+	t.Run("undef", func(t *testing.T) {
+		context.OperandStack.Clear()
+		push(object.Object{Kind: object.DictionaryKind, Value: dictionary}, newRuntimeKey())
+		if err := operatorUndef(context); err != nil {
+			t.Fatalf("undef runtime string key: %v", err)
+		}
+		if _, found, err := dictionary.Get(literalKey); err != nil || found {
+			t.Fatalf("key after undef: found=%v, err=%v; want absent", found, err)
+		}
+	})
+}
+
+func TestVMWhereRejectsUnreadableRuntimeStringKeyAtomically(t *testing.T) {
+	context, err := NewExecutionContext(4, 4, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8); err != nil {
+		t.Fatal(err)
+	}
+	keyString := object.StringFromText("blocked-key")
+	if err := keyString.SetAccess(object.ExecuteOnly); err != nil {
+		t.Fatal(err)
+	}
+	key := object.Object{Kind: object.StringKind, Value: keyString}
+	if err := context.OperandStack.Push(key); err != nil {
+		t.Fatal(err)
+	}
+	if err := operatorWhere(context); err == nil {
+		t.Fatal("where accepted an execute-only string as a dictionary key")
+	}
+	if context.OperandStack.Len() != 1 {
+		t.Fatalf("operand stack depth after rejected key = %d, want 1", context.OperandStack.Len())
+	}
+	got, err := context.OperandStack.Peek(0)
+	if err != nil || got.Kind != key.Kind || got.Value != keyString {
+		t.Fatalf("operand after rejected key = %#v, %v; want original string key", got, err)
+	}
+}
+
+func TestExecutePreservesCallbackErrorWhenConfigurationIsMutated(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	originalOperandStack := context.OperandStack
+	replacementOperandStack, err := NewOperandStack(8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	callbackErr := errors.New("extension callback failed")
+	registry := NewOperatorRegistry()
+	if err := registry.Register("increment-1269-error-with-configuration-mutation", func(active *ExecutionContext) error {
+		active.OperandStack = replacementOperandStack
+		return callbackErr
+	}); err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "increment-1269-error-with-configuration-mutation"},
+	}})
+	if !errors.Is(err, callbackErr) {
+		t.Fatalf("Execute error = %v, want wrapped callback error %v", err, callbackErr)
+	}
+	if context.OperandStack != originalOperandStack {
+		t.Fatal("original operand stack pointer was not restored")
+	}
+	if context.executionGuard.isActive() {
+		t.Fatal("execution guard remained active after callback error")
+	}
+}
