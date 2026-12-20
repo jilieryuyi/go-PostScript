@@ -556,3 +556,8 @@
 - Corrected the test fixture in commit `4a493ac04f7283d41db5de0ac77a5853e917e276`; no production change. Replacement CI pending.
 
 - Replacement CI #3625 exposed one stale `native: true` field in the format table after the fixture's native flag was removed. Removed it in `0244a6e3402d90ac6d6238353be799eb4ec87624`; replacement CI pending.
+
+
+### Increment 1437 validation closure
+- [x] CI #3626 (run `50615411595`, final source SHA `0244a6e3402d90ac6d6238353be799eb4ec87624`) passed gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
+- [x] Closed Increment 1437; detailed plan: `docs/plans/2026-12-20-public-source-bos-dictionary-operand-endianness-increment-1437.md`.
