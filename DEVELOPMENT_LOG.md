@@ -1855,3 +1855,11 @@
 - 审计确认普通/扩展头部截断、记录截断、扩展长度/数量、标量字段非法值、未定义类型及后续记录 tag 已有覆盖。
 - 发现 public ParseSource 层面对 Name/String 字符数据 offset 越界、范围跨越 payload 边界以及指向对象记录区的原子失败矩阵仍缺少集中验证。
 - 已更新 Increment 1513 计划，下一步只在既有 parser/parser_test.go 增加一组表驱动回归矩阵，不新增测试文件；暂不修改生产代码。
+
+ 
+## 2026-12-21 — Increment 1513 实施，等待 CI
+- 在 `parser/parser_test.go` 新增 Name(type 3/6) 与 String(type 5) 字符数据 offset/range 异常矩阵。
+- 覆盖 uint32 最大 offset、超出 payload、范围跨越 payload 尾部、offset 指向对象记录区。
+- 覆盖四种 BOS 编码和四种源码上下文，验证 LexError、精确引入位置、无部分 Program。
+- 无新增测试文件、无生产代码改动。源码 SHA：`b715715e4369cb6567b281c6ac7cf77da93ceff9`。
+- 等待完整 CI 后再标记 Increment 1513 完成。
