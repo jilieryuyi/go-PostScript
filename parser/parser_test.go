@@ -16273,6 +16273,32 @@ func FuzzParseSourcePublicAPIParity(f *testing.F) {
 		f.Add(seed)
 	}
 
+	// Keep the full ordinary high-bit name range in the public API parity corpus.
+	// This seed exercises byte-preserving names across nested procedure and
+	// dictionary contexts on every hosted fuzz run.
+	nestedHighBitNames := []byte{'[', '{'}
+	for value := 0xA0; value <= 0xFF; value++ {
+		nestedHighBitNames = append(nestedHighBitNames, byte(value))
+	}
+	nestedHighBitNames = append(nestedHighBitNames, ' ', '/')
+	for value := 0xA0; value <= 0xFF; value++ {
+		nestedHighBitNames = append(nestedHighBitNames, byte(value))
+	}
+	nestedHighBitNames = append(nestedHighBitNames, ' ', '/', '/')
+	for value := 0xA0; value <= 0xFF; value++ {
+		nestedHighBitNames = append(nestedHighBitNames, byte(value))
+	}
+	nestedHighBitNames = append(nestedHighBitNames, '}', ' ', '<', '<', ' ', '/')
+	for value := 0xA0; value <= 0xFF; value++ {
+		nestedHighBitNames = append(nestedHighBitNames, byte(value))
+	}
+	nestedHighBitNames = append(nestedHighBitNames, ' ')
+	for value := 0xA0; value <= 0xFF; value++ {
+		nestedHighBitNames = append(nestedHighBitNames, byte(value))
+	}
+	nestedHighBitNames = append(nestedHighBitNames, ' ', '>', '>', ']')
+	f.Add(nestedHighBitNames)
+
 	f.Fuzz(func(t *testing.T, source []byte) {
 		if len(source) > 512 {
 			source = source[:512]
