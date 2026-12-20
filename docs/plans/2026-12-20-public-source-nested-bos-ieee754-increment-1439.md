@@ -29,3 +29,9 @@ Verify that scale-zero BOS Type 2 IEEE-754 real arrays are correctly parsed when
 - Real values match their binary32-derived float64 representation bit-for-bit, including negative zero.
 - The BOS token starts at the exact source offset/line/column after the ASCII prefix.
 - All required hosted CI gates pass on the final source commit.
+
+- [x] Added `TestParseSourceNestedBOSIEEE754RealsAcrossByteOrders` to the existing `parser/parser_test.go`; no new test file.
+- [x] Added nested procedure → dictionary → array → BOS real-array assertions for token variants 128–131.
+- [x] Retained exact binary32-to-float64 bit comparisons for positive one, negative zero, and smallest positive subnormal, including sign-bit checks.
+- [x] Asserted the BOS envelope starts at the exact source offset, line 3, column 1.
+- Source test commit: `0e9d1a781dcddaf9c215aa5fe662aa6f236c6bfe`; hosted CI validation pending.
