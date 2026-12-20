@@ -5254,30 +5254,30 @@ func TestLexUnterminatedErrorsReachStableEOF(t *testing.T) {
 
 func TestLexUTF8PositionsUseByteOffsetsAndColumns(t *testing.T) {
 	tests := []struct {
-		name      string
-		source    string
-		wantKind  Kind
-		wantText  string
-		wantStart Position
-		wantEnd   Position
+		name           string
+		source         string
+		wantKind       Kind
+		wantText       string
+		wantStart      Position
+		wantEnd        Position
 		wantNextOffset int
 	}{
 		{
-			name:      "literal-name",
-			source:    "/é 1",
-			wantKind:  LiteralName,
-			wantText:  "/é",
-			wantStart: Position{Offset: 0, Line: 1, Column: 1},
-			wantEnd:   Position{Offset: 3, Line: 1, Column: 4},
+			name:           "literal-name",
+			source:         "/é 1",
+			wantKind:       LiteralName,
+			wantText:       "/é",
+			wantStart:      Position{Offset: 0, Line: 1, Column: 1},
+			wantEnd:        Position{Offset: 3, Line: 1, Column: 4},
 			wantNextOffset: 4,
 		},
 		{
-			name:      "parenthesized-string",
-			source:    "(é)42",
-			wantKind:  String,
-			wantText:  "(é)",
-			wantStart: Position{Offset: 0, Line: 1, Column: 1},
-			wantEnd:   Position{Offset: 4, Line: 1, Column: 5},
+			name:           "parenthesized-string",
+			source:         "(é)42",
+			wantKind:       String,
+			wantText:       "(é)",
+			wantStart:      Position{Offset: 0, Line: 1, Column: 1},
+			wantEnd:        Position{Offset: 4, Line: 1, Column: 5},
 			wantNextOffset: 5,
 		},
 	}
@@ -6072,8 +6072,8 @@ func TestLexBOSTruncationErrorsPreserveNextPosition(t *testing.T) {
 		wantEnds   []Position
 	}{
 		{
-			name:       "normal-header-short",
-			source:     []byte{128, '1', ' ', 't'},
+			name:   "normal-header-short",
+			source: []byte{128, '1', ' ', 't'},
 
 			wantKinds:  []Kind{Integer, Name, EOF},
 			wantTexts:  []string{"1", "t", ""},
