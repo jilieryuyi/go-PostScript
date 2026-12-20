@@ -2154,3 +2154,9 @@
 - [ ] Correct only the reported formatting differences on main; no new test files.
 - [ ] Re-run all hosted CI gates on the corrected source SHA.
 - Plan: docs/plans/2026-12-21-ci-gofmt-reconciliation-increment-1517.md.
+
+
+### Increment 1517 — gofmt remediation update
+- [x] CI #3805 terminal result: failure solely at gofmt gate; exact diff limited to field alignment in parser/parser_test.go.
+- [x] Corrected both anonymous struct field groups in commit 9770ef253c75f03dcfafa3b6df342f106430144f.
+- [ ] Replacement full CI on the corrected source SHA is required; Increment 1516 remains acceptance-pending.
