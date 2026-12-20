@@ -19,3 +19,11 @@
 - [ ] Preserve distinction between language conformance and Go statement coverage; validate final source through full CI.
 - Plan archive: `docs/plans/2026-12-20-plrm-ascii-lexical-conventions-audit-increment-1376.md`.
 - Dependency: wait for Increment 1374 CI #3539 before next source push.
+
+
+### Increment 1376 audit progress
+- [x] Reviewed current ASCII scanner implementation and mapped whitespace/comments, numbers/radix, names/escapes, strings, Hex/ASCII85, delimiters, positions and recovery to existing consolidated tests.
+- [x] Reconciled `docs/SYNTAX_SUPPORT.md`; no contradictory conformance claim was found. The outstanding PLRM audit and real mixed-encoding sample items correctly remain open.
+- [x] No evidence-backed §3.2 code defect found in this pass; no speculative patch or redundant test was added.
+- [ ] Full source CI validation remains gated by Increment 1374 CI #3539.
+- Plan: `docs/plans/2026-12-20-plrm-ascii-lexical-conventions-audit-increment-1376.md`.
