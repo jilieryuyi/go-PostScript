@@ -18,7 +18,7 @@ Verify that when BOS object decoding fails semantically, the payload remains unc
 - [x] 1397.3 Assert recovered token byte offsets and line/column positions, including single CRLF line advancement.
 - [ ] 1397.4 Run targeted/full tests, race, fuzz, vet, gofmt and Lexer/Parser 100% statement coverage.
 - [x] 1397.5 Reconcile CI: run 50601722932 cancelled by source push; replacement run 50601857331 queued (not a pass).
-- [ ] 1397.6 Update this plan, DEVELOPMENT_PLAN.md, DEVELOPMENT_STATUS.md and DEVELOPMENT_LOG.md.
+- [x] 1397.6 Update this plan, DEVELOPMENT_PLAN.md, DEVELOPMENT_STATUS.md and DEVELOPMENT_LOG.md.
 
 ## Validation limits
 CI run 50601857331 is queued; its test job has not started. No runtime result is claimed until local execution or a completed successful CI run provides evidence. Tests remain consolidated in `lexer/lexer_test.go`.
