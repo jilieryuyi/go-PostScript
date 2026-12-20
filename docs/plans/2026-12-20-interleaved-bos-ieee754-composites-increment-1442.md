@@ -10,11 +10,11 @@ Verify that independently encoded BOS IEEE-754 real arrays with mixed byte-order
 - [x] Confirm Increment 1441 CI #3633 (run `50617032921`) passed all required checks on final source SHA `501c73ecd9ee7c6290068b45b70b329941ce53e4`.
 - [x] Inspect existing BOS source/object helpers and nested IEEE-754 AST assertions; reuse `bosParserSource` and `bosParserObject`.
 - [x] Archive this plan before source changes.
-- [ ] Add one grouped test to `parser/parser_test.go` constructing four adjacent one-real BOS envelopes (variants 128, 129, 130, 131) inside a single nested PostScript array, with distinct finite IEEE-754 bit patterns and an ASCII integer following the last payload.
-- [ ] Assert all four BOS envelopes remain ordered array children, each decoded float matches its exact float64 representation and sign bit, and each wrapper's start/end offsets match its byte range.
-- [ ] Assert the following ASCII integer remains the final sibling and occupies its exact one-byte source span.
-- [ ] Validate gofmt, `go test ./...`, Lexer/Parser 100% statement coverage and gate, Race, all configured Fuzz targets, and Vet in hosted CI.
-- [ ] Record and correct any CI failures; close only after green CI on the final source revision.
+- [x] Add one grouped test to `parser/parser_test.go` constructing four adjacent one-real BOS envelopes (variants 128, 129, 130, 131) inside a single nested PostScript array, with distinct finite IEEE-754 bit patterns and an ASCII integer following the last payload.
+- [x] Assert all four BOS envelopes remain ordered array children, each decoded float matches its exact float64 representation and sign bit, and each wrapper's start/end offsets match its byte range.
+- [x] Assert the following ASCII integer remains the final sibling and occupies its exact one-byte source span.
+- [x] Validate gofmt, `go test ./...`, Lexer/Parser 100% statement coverage and gate, Race, all configured Fuzz targets, and Vet in hosted CI.
+- [x] Confirm all CI gates passed on the final source revision; no CI corrections were required.
 
 ## Constraints
 - Work directly on `main`; do not create feature branches.
@@ -35,3 +35,8 @@ Verify that independently encoded BOS IEEE-754 real arrays with mixed byte-order
 - [x] Constructed four distinct adjacent BOS envelopes (128–131) inside one nested array, with positive one, negative zero, smallest positive subnormal, and negative one payloads.
 - [x] Asserted wrapper ordering, exact per-envelope source spans, float64 bit identity/sign, and the trailing ASCII integer's value and byte span.
 - Source test commit: `222052668fcc800c28b9ccfcbf30aea32518655b`; hosted CI validation pending.
+
+
+## Validation closure
+- [x] CI #3634 (run `50617388994`, final source SHA `222052668fcc800c28b9ccfcbf30aea32518655b`) passed gofmt, `go test ./...`, Lexer and Parser 100.0% statement coverage and coverage gate, Race, all three configured Fuzz targets, and Vet.
+- [x] Closed Increment 1442.
