@@ -16233,6 +16233,7 @@ func FuzzParseSourcePublicAPIParity(f *testing.F) {
 	for _, seed := range [][]byte{
 		{},
 		[]byte("1 /name (text) [2 { add } << /key true >>]"),
+		[]byte{'[', 0xA0, 0xC3, 0xFF, ' ', '/', 0xA0, 0xC3, 0xFF, ' ', '/', '/', 0xA0, 0xC3, 0xFF, ']'},
 		[]byte("123 -98 +17 16#FFFE 36#Z -.002 123.6e10 1.0E-5 1e+ 1.2.3 16#gg"),
 		[]byte("[[[]]] { << /nested [1 2] >> }"),
 		[]byte("[1 }"),
@@ -45989,4 +45990,122 @@ func TestParseSourceNamesTerminateAtAdjacentStructuralDelimiters(t *testing.T) {
 	if !children[12].Executable {
 		t.Errorf("omega executable = false, want true")
 	}
+}
+
+
+func TestParseSourcePreservesRawNonUTF8NameBytesAcrossNestedComposites(t *testing.T) {
+	rawName := []byte{0xA0, 0xC3, 0xFF}
+	rawKey := []byte{0xE9, 0x80}
+	source := []byte{'['}
+	source = append(source, rawName...)
+	source = append(source, ' ', '/')
+	source = append(source, rawName...)
+	source = append(source, ' ', '/', '/')
+	source = append(source, rawName...)
+	source = append(source, ' ', '{')
+	source = append(source, rawName...)
+	source = append(source, '}')
+	source = append(source, ' ', '<', '<', ' ', '/')
+	source = append(source, rawKey...)
+	source = append(source, ' ')
+	source = append(source, rawName...)
+	source = append(source, ' ', '>', '>', ' ', '%', ' ', 'r', 'a', 'w', ' ', 'n', 'a', 'm', 'e', '\r', '\n', ']')
+
+	program, err := ParseSource(source)
+	if err != nil {
+		t.Fatalf("ParseSource() rejected raw name bytes % x: %v", source, err)
+	}
+	if program == nil || len(program.Nodes) != 1 {
+		t.Fatalf("ParseSource() roots = %#v, want one outer array", program)
+	}
+
+	positionAt := func(offset int) lexer.Position {
+		position := lexer.Position{Offset: 0, Line: 1, Column: 1}
+		for i := 0; i < offset; i++ {
+			switch source[i] {
+			case '\r':
+				position.Line++
+				position.Column = 1
+				if i+1 < offset && source[i+1] == '\n' {
+					i++
+				}
+			case '\n':
+				position.Line++
+				position.Column = 1
+			default:
+				position.Column++
+			}
+		}
+		position.Offset = offset
+		return position
+	}
+
+	nextSearchOffset := 0
+	assertToken := func(token lexer.Token, kind lexer.Kind, spelling, value []byte) {
+		t.Helper()
+		if token.Kind != kind || token.Text != string(spelling) || token.Value != string(value) {
+			t.Errorf("token = kind:%s text:% x value:% x; want kind:%s text:% x value:% x",
+				token.Kind, []byte(token.Text), []byte(token.Value.(string)), kind, spelling, value)
+			return
+		}
+		relativeStart := strings.Index(string(source[nextSearchOffset:]), string(spelling))
+		if relativeStart < 0 {
+			t.Fatalf("source does not contain token spelling % x after byte %d", spelling, nextSearchOffset)
+		}
+		start := nextSearchOffset + relativeStart
+		nextSearchOffset = start + len(spelling)
+		wantStart, wantEnd := positionAt(start), positionAt(start+len(spelling))
+		if token.Start != wantStart || token.End != wantEnd {
+			t.Errorf("token % x span = [%+v, %+v), want [%+v, %+v)",
+				spelling, token.Start, token.End, wantStart, wantEnd)
+		}
+		if start < 0 || start+len(spelling) > len(source) || string(source[start:start+len(spelling)]) != string(spelling) {
+			t.Errorf("source bytes at token span do not preserve spelling % x", spelling)
+		}
+	}
+
+	outer := program.Nodes[0]
+	if outer.Kind != ArrayNode || len(outer.Children) != 5 {
+		t.Fatalf("outer array = %#v, want five children", outer)
+	}
+	assertToken(outer.Token, lexer.ArrayStart, []byte{'['}, nil)
+
+	executable := outer.Children[0]
+	if executable.Kind != AtomNode || !executable.Executable {
+		t.Fatalf("executable raw name = %#v, want executable atom", executable)
+	}
+	assertToken(executable.Token, lexer.Name, rawName, rawName)
+
+	literal := outer.Children[1]
+	if literal.Kind != AtomNode || literal.Executable {
+		t.Fatalf("literal raw name = %#v, want non-executable atom", literal)
+	}
+	assertToken(literal.Token, lexer.LiteralName, append([]byte{'/'}, rawName...), rawName)
+
+	immediate := outer.Children[2]
+	if immediate.Kind != AtomNode || immediate.Executable {
+		t.Fatalf("immediately-evaluated raw name = %#v, want non-executable atom", immediate)
+	}
+	assertToken(immediate.Token, lexer.ImmediatelyEvaluatedName, append([]byte{'/', '/'}, rawName...), rawName)
+
+	procedure := outer.Children[3]
+	if procedure.Kind != ProcedureNode || len(procedure.Children) != 1 || !procedure.Children[0].Executable {
+		t.Fatalf("procedure = %#v, want one executable raw name", procedure)
+	}
+	assertToken(procedure.Token, lexer.ProcedureStart, []byte{'{'}, nil)
+	assertToken(procedure.Children[0].Token, lexer.Name, rawName, rawName)
+
+	dictionary := outer.Children[4]
+	if dictionary.Kind != DictionaryNode || len(dictionary.Children) != 2 {
+		t.Fatalf("dictionary = %#v, want one raw-byte key/value pair", dictionary)
+	}
+	assertToken(dictionary.Token, lexer.DictionaryStart, []byte{'<', '<'}, nil)
+	if dictionary.Children[0].Executable {
+		t.Errorf("raw-byte dictionary key is executable")
+	}
+	assertToken(dictionary.Children[0].Token, lexer.LiteralName, append([]byte{'/'}, rawKey...), rawKey)
+	if !dictionary.Children[1].Executable {
+		t.Errorf("raw-byte dictionary value is not executable")
+	}
+	assertToken(dictionary.Children[1].Token, lexer.Name, rawName, rawName)
 }
