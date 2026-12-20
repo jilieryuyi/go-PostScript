@@ -27,3 +27,9 @@ Exercise repeated BOS envelopes as dictionary values in one nested public source
 - CRLF comments do not reorder or swallow adjacent ASCII dictionary pairs.
 - Each BOS wrapper and subsequent ASCII token span matches the exact source position.
 - All hosted CI gates pass on the final source commit.
+
+
+- [x] Added `TestParseSourceMultipleBOSValuesAcrossCRLFCommentsPreservesOrder` to `parser/parser_test.go`.
+- [x] Covered two BOS integer values in one nested ASCII dictionary, each followed by a CRLF comment and then another dictionary entry.
+- [x] Asserted both decoded values, exact BOS wrapper spans, dictionary key order, and trailing `/tail 3` source positions.
+- Source test commit: `00454758f273f95b0489a4a455f88944c868ffd8`; hosted CI validation pending.
