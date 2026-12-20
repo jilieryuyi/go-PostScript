@@ -1667,5 +1667,12 @@
 ## CI checkpoint — 2026-12-20 (increment 1259)
 - Run #3390 (ID `50563416929`) stayed queued with no job steps executed.
 - Parser source test commit `ce81c9aad642d7d5915a5bf130dce6ae23f7c65d` triggered run #3391 (ID `50563888513`), currently queued.
-- #3391 is the active validation target. No test, coverage, race, fuzz, or vet pass is claimed until its job reports completion.
+- #3391 is the active validation target. No test, coverage, race, fuzz, or vet pass is claimed until its job reports completion.### CI queue follow-up — 2026-12-20
+
+
+### CI queue diagnosis — increment 1259
+- #3391 (`50563888513`) is still queued; its sole `test` job is queued with no steps/logs. Target SHA: `ce81c9aad642d7d5915a5bf130dce6ae23f7c65d`.
+- #3390 was cancelled after the newer same-ref run due to `cancel-in-progress: true`; cancelled is not a pass.
+- No workflow-dispatch operation is available through the connected GitHub actions. Avoid further source pushes while the job remains unassigned; they would cancel the current run without validating code.
+- No gofmt/test/coverage/race/fuzz/vet result is claimed.
 
