@@ -1,0 +1,51 @@
+# Increment 1291 — investigate Parser BOS shared/cyclic materialization
+
+Date: 2026-12-20
+Branch: `main`
+
+## Evidence
+CI #3441 run `50574696087` (source `7b580ac`) reported Parser failures in:
+- shared/cyclic reference expansion and path restoration;
+- BOS nodes embedded in source Procedures, Dictionaries, and nested composites;
+- resolver traversal order and repeated-token snapshot isolation;
+- source position reconciliation and failure cursor semantics.
+
+The diagnostics artifact `17344843085` contains no `WARNING: DATA RACE`; the Race step failed because package tests failed. Lexer/Parser coverage results for #3441 were Lexer 99.9% and Parser 100.0%. Increment 1290 adds the missing Lexer branch regression and fixes the mixed-CRLF expected column; CI #3443 is validating those changes.
+
+## Investigation scope
+Start with `binaryObjectNodeWithResolverBudgetDepthImpl` and existing Parser tests:
+- `TestBinaryObjectNodeRestoresReferencePathAfterChildFailure`
+- `TestParseSharedNestedBOSRecordsFromDistinctTokenRoots`
+- `TestParseSourceBOSInsideProcedurePreservesSiblingOrder`
+- `TestParseSourceBOSInsideNestedDictionaryArrayProcedure`
+- `TestParseSharedCyclicBOSRootsPreserveResolverTraversalOrder`
+
+Do not assume all failures are production defects. For each failure:
+1. Reconstruct the exact record graph and root-relative object view.
+2. Check whether offsets are relative to the current BOS sequence view or the underlying shared backing array.
+3. Check the intended cycle rule and whether shared descendants should be expanded independently.
+4. Check whether the test expects a particular resolver callback order that is actually required by the parser API.
+5. Distinguish stale fixture metadata from materializer defects before changing assertions or production code.
+
+## Tasks
+- [x] Archive this plan before implementation.
+- [ ] Wait for CI #3443 to finish; do not cancel its coverage validation with source edits.
+- [ ] Build a compact failure matrix from the completed #3443 logs and the #3441 diagnostic artifact.
+- [ ] Trace root-relative array references through overlapping BOS slice views and identify the first minimal reproducible failing graph.
+- [ ] Verify path-map and node-budget rollback on success, cycle closure, and child failure.
+- [ ] Verify source-composite insertion preserves sibling order and resolver traversal order.
+- [ ] Implement only the smallest behavior correction supported by the API/PLRM semantics; otherwise repair demonstrably invalid test fixtures.
+- [ ] Keep tests in existing `parser/parser_test.go`; no new test file.
+- [ ] Re-run CI and require the relevant Parser tests, Race, Fuzz, Vet, and 100% Lexer/Parser coverage.
+
+## Validation
+- CI #3441 completed with test and Race failure; diagnostics artifact `17344843085` contains 86 top-level failed test entries across Parser and VM, and zero race detector warnings.
+- CI #3443 run `50575079539` is validating source `9d460b0`; at plan creation its arbitrary-token parser fuzz stage is in progress.
+- No local Go test execution is available.
+
+## Acceptance
+- Root-relative references resolve against the correct BOS view.
+- Shared descendants expand independently per root while cycle closures terminate deterministically.
+- Failure rollback restores caller-owned path marks and materialization budget.
+- Source-composite sibling order and resolver call order are deterministic.
+- Parser failures are resolved by evidence-based production fixes or corrected invalid fixtures, not blanket expectation weakening.
