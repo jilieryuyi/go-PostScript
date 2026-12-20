@@ -1916,3 +1916,6 @@
 - [x] Tests remain in `parser/parser_test.go`; no new test file and no production changes.
 - [ ] Hosted CI pending on final source SHA `3bce141fb0d7a777c8666a5164ac7a317f5e4e98`.
 - Plan: `docs/plans/2026-12-21-postscript-bos-max-extended-count-parse-source-increment-1508.md`.
+
+- [x] CI #3784 confirmed full tests, Lexer/Parser 100% coverage gates, Race, and Lexer Fuzz passed; gofmt found one extra blank line, corrected in `948584e17cc48512ccbd1fdc3f9560a2305038a6`.
+- [ ] Replacement CI #3785 (run `50672030267`) pending on corrected source SHA `948584e17cc48512ccbd1fdc3f9560a2305038a6`.
