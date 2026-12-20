@@ -7670,3 +7670,10 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Fixed the sole remaining failure reported by CI #50590497335: Z-rooted cycle traversal requires depth 5 because the active-X closing node is checked at depth 5.
 - [x] Source/test commit: `a6bb3f6c498d34287de4de3e7950937434519c29`.
 - [x] New CI #50590992192 queued; no pass claimed yet.
+
+
+## Increment 1366 — W-rooted BOS cycle shape
+- [x] Z-rooted depth boundary correction is effective; next CI exposes a distinct W-rooted cycle-shape assertion error.
+- [ ] Correct W-rooted assertion in existing `parser/parser_test.go`; no production change expected.
+- [ ] Full CI revalidation pending.
+- Plan archive: `docs/plans/2026-12-20-bos-cycle-w-root-assertion-increment-1366.md`.
