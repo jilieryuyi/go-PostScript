@@ -2025,3 +2025,10 @@
 - gofmt、`go test ./...`、Lexer/Parser 各 100.0% 语句覆盖率、Race、Lexer Grammar Fuzz、Parser Source Fuzz、Parser Token Fuzz、`go vet ./...`、覆盖率和诊断产物上传全部通过。
 - ParseSource 二进制 token 147/148 与 150–159 分类矩阵、type-149 opaque payload 的 CRLF/bare CR/bare LF/跨 token CRLF 源位置测试均验收完成。
 - 测试全部留在现有 parser/parser_test.go，没有新增测试文件；生产代码无变更。
+
+
+## 2026-12-21 — Increment 1518 完成
+- 在 parser/parser_test.go 增加 type-149 HomogeneousNumberArray 的 ParseSource 源位置回归测试：CRLF 在 payload 内、单独 CR、单独 LF、payload 尾部 CR 与后续 ASCII LF 跨 token 配对。
+- 验证原始二进制 token 文本、token End、后续名称 token Start/End，以及 CRLF 只推进一行。
+- 期间 CI #3808 暴露 gofmt 对齐和 []byte/string 比较错误，已修复；修复后的 CI #3810（run 50677862710）在源码 SHA 4ab7a35cd6fa3a0c4851bf0a8d777ad33b1c9255 全部通过：格式、全量测试、Lexer/Parser 100% 覆盖、Race、三个 Fuzz、Vet、诊断上传和清理。
+- 未修改生产代码、未新增测试文件；Increment 1518 标记完成。
