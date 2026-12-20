@@ -1318,3 +1318,10 @@
 - CI #3698 passed formatting and all Fuzz/Vet checks, but `go test ./...` and Race failed on the test's source-span assertion for the second occurrence of `#GG`. The parser output correctly identified the token at byte 104; the helper mistakenly used strings.Index and reused the first occurrence at byte 41.
 - Updated the test helper to search monotonically from the previous token end, fixing duplicate spelling disambiguation. Corrected source commit: 98cec1013b9bd0e387609045411f1d776578a390.
 - Full CI #3699 is pending.
+
+
+## 2026-12-20 — Increment 1471 completed
+- Final tested source commit on main: `98cec1013b9bd0e387609045411f1d776578a390`.
+- CI #3699 (`50650921705`) completed successfully. All steps passed: gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage gates, Race Detector, all three Fuzz targets, `go vet ./...`, diagnostics upload, runner cleanup, and job completion.
+- CI #3698 failed because the test helper reused the first occurrence offset for repeated spelling `#GG`; corrected helper now searches forward in source order. The corrected commit was fully validated.
+- Coverage tests include hash names in array/procedure/dictionary contexts, preserving ordinary-name classification and exact source metadata. All tests remain in parser/parser_test.go; no production changes or new test files.
