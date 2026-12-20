@@ -8959,3 +8959,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Regression matrix in `lexer/lexer_test.go` committed; local/hosted test validation pending.
 - [ ] Reconcile completion markers after CI.
 - CI #3588 (50606408884) was cancelled while still queued; no runner steps/logs and no passing claim.
+
+## Increment 1413 — implementation checkpoint
+- [x] Regression matrix covers all 32 binary-token introducer bytes in parenthesized strings and comments.
+- [x] Exact string payload and source spelling are asserted; comment bytes must not become binary tokens and the following `tail` name must remain visible.
+- [x] Test-only change committed to `main`: `fdda8592a19615e851a1199a5c0006522404cfe1`.
+- [ ] Local/hosted test execution and CI verification pending; no pass claim.
