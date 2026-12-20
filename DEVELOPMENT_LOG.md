@@ -603,3 +603,9 @@
 - All twelve reject the combined nesting at depth 2 and accept the exact depth-3 boundary; accepted ASTs assert the enclosing node kind and referenced integer 73.
 - Source commit: `35773cafefbacaaaab7f10de71f2ea8ba615343e`. CI #3617 (run `50613409386`) is in progress; validation not yet claimed.
 - No production code changes and no new test files.
+
+
+## Increment 1434 CI failure analysis and correction
+- CI #3617 (run `50613409386`, source SHA `35773cafefbacaaaab7f10de71f2ea8ba615343e`) failed gofmt due to struct field alignment. Its parser test and Race steps also identified that the dictionary AST contains both key and value operands, while the new test expected one child.
+- Corrected field alignment in `e4674b36e1eb4d25fbaf31ad2ea8eab27642c392`; corrected dictionary AST child count and BOS child index in `de01aa700014a7873123c7b357c416fee475f850`.
+- The failure was confined to test formatting/expectations; no production changes were made. CI #3619 (run `50613646814`) validates the final source revision and is pending.
