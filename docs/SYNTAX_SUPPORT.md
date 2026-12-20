@@ -83,7 +83,8 @@
 - [x] 使用真实 PostScript 样本补充语法回归集，并记录样本来源和许可：testdata/postscript/doretree.ps，作者于 2000-02-23 明确声明公有领域；见 testdata/postscript/README.md。
 - [x] Binary Token Encoding：132–146 与 149 已实现并有集中测试；145/146 可通过 PLRMSystemNameTable 解析 Appendix F 已分配索引，默认仍保留 index/literal 属性；147/148 为 Display PostScript 扩展，不纳入标准版范围。
 - [x] 实现 Binary Object Sequence（token type 128–131）首轮解析：normal/extended header、四种数值表示选择、对象记录、嵌套数组引用、字符串/名称 offset 与 malformed sequence 校验；已在 CI #3821/#3823/#3825 的完整测试、覆盖率、Race、Fuzz、Vet 门禁中验证。
-- [ ] 完成 ASCII 与 binary 混合扫描验证：已覆盖 binary token 对前一 ASCII name/number 的终止、注释内高位字节忽略、括号字符串内高位字节保留，以及 binary token 负载隔离；仍需补充真实编码交错样本和更广泛的 LanguageLevel 2/3 文件回归。
+- [x] 已完成 ASCII 与 binary 混合扫描基础验证：binary token 对前一 ASCII name/number 的终止、注释/字符串内高位字节行为、opaque payload 隔离，以及基于公有领域 Dore Tree 真实文档的混合编码变体（两个 ASCII 整数替换为 type-136 binary token，完整 AST 与源码位置一致）。
+- [ ] 仍需补充原生即包含 binary token 的外部真实 LanguageLevel 2/3 文件回归；当前 Dore Tree 混合样例是从公开领域 ASCII 文档派生的受控变体。
 
 ### Parser 语法项检查清单
 
@@ -642,3 +643,11 @@ Normative baseline: Adobe *PostScript Language Reference*, Third Edition, §3.2.
 - CI run `50681869574` completed successfully with all 17 steps: gofmt, full tests, 100.0% Lexer/Parser statement coverage gates, Race, three Fuzz targets, Vet, and coverage/diagnostics uploads.
 - The public-domain `doretree.ps` fixture was parsed through public `ParseSource`; the regression is in `parser/parser_test.go`.
 - The real-world fixture is ASCII-only. Real-world mixed ASCII/binary corpus validation remains open.
+
+
+## 2026-12-21 validation snapshot — CI #3827
+
+- Source SHA: `28adea6ad4e7bcd40d19deef042e2987d2318387`.
+- CI run `50682407384` completed successfully with all 17 steps: gofmt, full tests, 100.0% Lexer/Parser statement-coverage gates, Race, all three Fuzz targets, Vet, and coverage/diagnostics uploads.
+- The public-domain Dore Tree source and its mixed ASCII/binary variant both pass public `ParseSource`; the mixed test confirms two binary type-136 operands preserve the original AST and source positions.
+- A natively authored external Level 2/3 mixed-encoding PS/EPS corpus remains an open follow-up; the controlled Dore Tree variant does not claim to replace it.
