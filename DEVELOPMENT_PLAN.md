@@ -1718,3 +1718,6 @@
 
 - [x] CI #3788 (run `50673259066`) identified one extra blank line before the new test; corrected in commit `9aab8e24ce3f04c802aa4a8d081ca53f9c59a64b`.
 - [ ] Replacement CI pending on corrected source SHA `9aab8e24ce3f04c802aa4a8d081ca53f9c59a64b`.
+
+- [x] CI #3788 revealed the test initially selected the BOS wrapper node instead of its first object child; corrected the AST traversal in `f2b31dd092145158093c41d9b2ab820124ec7989`.
+- [ ] Replacement CI pending on corrected source SHA `f2b31dd092145158093c41d9b2ab820124ec7989`.
