@@ -1644,3 +1644,14 @@
 - [x] Corrected CI gofmt feedback and binary payload line-coordinate fixture assumptions.
 - [x] CI #3783 (run `50671550706`) passed all workflow steps on exact source SHA `aab3272aad584eeb768d650939275840dfa0d1c7`: formatting, full tests, Lexer/Parser 100% coverage gates, Race, all three Fuzz targets, Vet, artifact upload, and cleanup.
 - [x] Detailed plan archived and updated: `docs/plans/2026-12-21-postscript-bos-extended-header-parse-source-context-increment-1507.md`.
+
+ 
+## Increment 1508 — BOS maximum extended count and zero-count ParseSource boundaries — PLANNED
+- [x] Increment 1507 CI #3783 (run `50671550706`) passed all workflow steps on exact source SHA `aab3272aad584eeb768d650939275840dfa0d1c7`.
+- [x] Audited existing BOS count tests: small and 256-object extended headers now traverse public ParseSource; the 65,535 maximum and zero extended-count rejection remain candidates for explicit public API boundary coverage.
+- [ ] Add a public ParseSource maximum extended-count test for 65,535 top-level records across BOS token types 128–131.
+- [ ] Verify complete child count, ordered integer values, and exact BOS source span without line-ending bytes in the binary fixture.
+- [ ] Add zero extended-count rejection across all four encodings and top-level/array/procedure/dictionary-value contexts.
+- [ ] Keep tests in `parser/parser_test.go`; no new test file and no production changes unless a reproducible defect is found.
+- [ ] Complete all hosted CI gates on the final source SHA.
+- Plan: `docs/plans/2026-12-21-postscript-bos-max-extended-count-parse-source-increment-1508.md`.
