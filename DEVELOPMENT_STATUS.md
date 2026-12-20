@@ -7032,3 +7032,15 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Complete full tests, race, vet, fuzz, and CI verification; record actual results.
 - Validation: pending; no tests or coverage claimed as passed.
 - Plan: `docs/plans/2026-12-20-parser-coverage-ci-recovery-increment-1310.md`.
+
+
+## Increment 1311 — BOS valid token-type range boundary coverage
+- [x] Extend the existing Parser extended-header metadata test table for valid BOS token types 129, 130, and 131.
+- [x] Preserve adjacent coverage for valid type 128 and invalid types 127/132.
+- [x] Keep related tests grouped in `parser/parser_test.go`.
+- [ ] gofmt and focused Parser test execution.
+- [ ] Full tests, race, vet, fuzz, and Parser/Lexer coverage.
+- [ ] CI result confirmation and failure repair if required.
+- Validation: committed, not executed locally; no pass claimed.
+- Test commit: `0ae1962a5c9bdaf7b4fc2f329377a8094d49f6a7`.
+- Plan: `docs/plans/2026-12-20-bos-valid-token-type-range-increment-1311.md`.
