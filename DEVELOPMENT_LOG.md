@@ -918,3 +918,9 @@
 - Verified nested executable procedure structure, operand order, decoded integers, CRLF comment transitions, BOS wrapper spans, and exact inner/outer ASCII sibling positions.
 - Source commit: `a4ad1fa3cdbe8640783f3eb37cc3a6168b77ce5a`; hosted CI validation pending.
 - No production changes or new test files.
+
+
+## 2026-12-20 — Increment 1450 CI formatting correction
+- CI #3645 failed gofmt because the new Parser test used compact single-line conditionals; the test step was skipped and the run is not treated as green.
+- Reformatted the test in source commit `351d5f4c6fecdb1c36fafea0466f3cd455207bbd`.
+- Full hosted CI validation for the fix commit remains pending.
