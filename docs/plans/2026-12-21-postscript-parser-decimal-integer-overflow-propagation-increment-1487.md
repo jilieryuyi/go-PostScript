@@ -34,9 +34,9 @@ Scope: Public Parser / ParseSource handling of syntactically valid decimal integ
 
 - [x] Add the parser regression to existing `parser/parser_test.go`.
 - [x] Hosted CI #3730 completed formatting and full `go test ./...`; coverage gates passed. Race/Fuzz/Vet remain in progress. `go test ./...`.
-- [ ] Finish Race, all three Fuzz targets, and Vet in hosted CI #3730.
+- [x] Finish Race, all three Fuzz targets, and Vet in hosted CI #3730.
 - [x] CI #3729 identified an extra blank line; fixed in commit `6a764e42a26cb4f33abf8a336631807bf93321aa`. CI #3730 gofmt passes.
-- [ ] Update development records with the final source SHA and terminal CI result.
+- [x] Update development records with the final source SHA and terminal CI result.
 
 ## Guardrails
 
@@ -52,3 +52,12 @@ Scope: Public Parser / ParseSource handling of syntactically valid decimal integ
 - Verified nil Program, original `*lexer.LexError`, exact numeric-range diagnostic, CRLF-aware source position, and diagnostic parity with Lexer.All().
 - CI #3729 (run `50659361240`) reported one extra blank line before the new function; fixed in source commit `6a764e42a26cb4f33abf8a336631807bf93321aa`.
 - CI #3730 (run `50659485831`) has passed gofmt, full tests, both 100% coverage gates; Race is currently running. Full completion remains pending.
+
+
+## Completion
+- Added `TestParseDecimalIntegerOverflowInsideCompositeObjectsPreservesDiagnostics` to `parser/parser_test.go`.
+- Covered positive/negative 401-digit decimal integers in array, procedure, dictionary-value, and nested composite contexts.
+- Verified nil Program, original `*lexer.LexError`, exact numeric-range diagnostic, CRLF-aware source positions, and diagnostic parity with Lexer.All().
+- CI #3729 (run `50659361240`) exposed an extra blank line before the new test; corrected in commit `6a764e42a26cb4f33abf8a336631807bf93321aa`.
+- CI #3730 (run `50659485831`) passed all 20 workflow steps on exact source SHA `6a764e42a26cb4f33abf8a336631807bf93321aa`: gofmt, full tests, Lexer/Parser 100% statement coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
+- No production code changes and no new test files.
