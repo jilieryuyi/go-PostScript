@@ -1381,3 +1381,17 @@
 - [x] Assert dictionary key/value ordering, execution attributes, values, and source spans.
 - [ ] Keep tests in parser/parser_test.go; no new test file.
 - [ ] Full hosted CI validation pending.
+
+
+## Increment 1482 — COMPLETED
+- [x] Added ParseSource integration matrix for 216 valid and 23 malformed exponent forms in procedure operands and dictionary values.
+- [x] Verified 239 literal-name dictionary keys, alternating key/value order, AST token values/text, executable attributes, and exact byte/line/column spans.
+- [x] CI #3722 (run 50657258371) passed all 20 workflow steps on source SHA `cbf4142d1e34722e23c5f5753c1ee11753031c98`: gofmt, tests, both 100% coverage gates, Race, three Fuzz targets, Vet, artifact upload, and cleanup.
+- [x] No production changes or new test files.
+
+## Increment 1483 — Lexer.All() decimal exponent overflow atomicity
+- [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-lexer-all-exponent-overflow-atomicity-increment-1483.md`.
+- [ ] Test valid numeric overflow through All() at offset zero and after valid prefix tokens.
+- [ ] Assert nil partial tokens, exact LexError origin, Next()/All() parity, and deterministic cursor state.
+- [ ] Keep tests in lexer/lexer_test.go; no new test file.
+- [ ] Full hosted CI validation pending.

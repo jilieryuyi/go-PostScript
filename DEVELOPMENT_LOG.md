@@ -1526,3 +1526,9 @@
 - Added 239 distinct literal-name dictionary keys and asserted alternating key/value order.
 - Compared AST values with standalone Lexer tokens and checked token kinds/text, executable attributes, exact byte offsets, and CRLF-aware line/column spans.
 - No production changes or new test files. Full hosted CI validation pending.
+
+
+## 2026-12-21 — Increment 1482 completed; Increment 1483 planned
+- CI #3722 (run 50657258371) passed all 20 workflow steps on source SHA `cbf4142d1e34722e23c5f5753c1ee11753031c98`: formatting, full tests, Lexer/Parser 100% statement coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
+- Marked Increment 1482 complete. The Parser exponent matrix now covers array elements, procedure operands, and dictionary values.
+- Planned Increment 1483 to add missing Lexer.All() atomicity checks for decimal exponent overflow at the beginning of input and after valid prefix tokens. Detailed plan archived before implementation.
