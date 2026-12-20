@@ -16168,6 +16168,7 @@ func FuzzParseSourcePublicAPIParity(f *testing.F) {
 		[]byte("% numeric integration\\r\\n[+17 9223372036854775808 34.5 1E6 -2.5e-1 16#FFFE]\\r\\n{ .125e+2 8#1777 }\\r\\n<< /radix 36#Z /exponent 1.0E-5 >>"),
 		[]byte("% ASCII85 integration\\r\\n[<~87cURD_*#TDfTZ)+T~> <~z~>] { <~!!~> } << /payload <~!!!!!~> >>"),
 		[]byte("% mixed encoded strings\r\n[<4142> <~87cURD_*#TDfTZ)+T~> (literal\\n)]\r\n{ <4f4b> <~z~> }\r\n<< /hex <414243> /ascii <~!!~> >>"),
+		[]byte("[1\\x00<41>\\t<~z~>\\f% array comment\\r\\n2] {<42>\\r<~!!~>} << /hex<43>\\n/ascii<~!!!!!~> >>"),
 		[]byte("[<4142> <41G0>]"),
 		[]byte("[<~!~>]"),
 		[]byte("%!PS-Adobe-3.0\n%%BoundingBox: 0 0 300 200\n/Helvetica findfont 12 scalefont setfont\n72 720 moveto (Hello, PostScript!) show showpage\n%%EOF\n"),
@@ -44825,4 +44826,96 @@ func TestParseSourceRejectsMalformedHexAfterValidEncodedStringWithoutPartialProg
 	if !reflect.DeepEqual(gotLexErr, wantLexErr) {
 		t.Errorf("ParseSource lexical error = %#v, lexer error = %#v", gotLexErr, wantLexErr)
 	}
+}
+
+func TestParseSourcePostScriptWhitespaceAndCommentsPreserveNestedEncodedStrings(t *testing.T) {
+	source := []byte{'[', '1', 0, '<', '4', '1', '>', '\t', '<', '~', 'z', '~', '>', '\f', '%'}
+	source = append(source, []byte(" array comment\r\n2] {<42>\r<~!!~>} << /hex<43>\n/ascii<~!!!!!~> >>")...)
+	program, err := ParseSource(source)
+	if err != nil {
+		t.Fatalf("ParseSource() error = %v", err)
+	}
+	if program == nil || len(program.Nodes) != 3 {
+		t.Fatalf("program = %#v, want array, procedure, dictionary roots", program)
+	}
+
+	sourceText := string(source)
+	assertString := func(parent Node, index int, spelling, value string) {
+		t.Helper()
+		if index >= len(parent.Children) {
+			t.Fatalf("%v child count = %d, missing child %d", parent.Kind, len(parent.Children), index)
+		}
+		node := parent.Children[index]
+		if node.Kind != AtomNode || node.Token.Kind != lexer.String ||
+			node.Token.Text != spelling || node.Token.Value != value || node.Executable {
+			t.Errorf("child %d = %#v; want literal String %q from %q", index, node, value, spelling)
+			return
+		}
+		start := strings.Index(sourceText, spelling)
+		if start < 0 {
+			t.Fatalf("source does not contain encoded spelling %q", spelling)
+		}
+		line, column := 1, 1
+		for i := 0; i < start; i++ {
+			switch source[i] {
+			case '\r':
+				line++
+				column = 1
+				if i+1 < start && source[i+1] == '\n' {
+					i++
+				}
+			case '\n':
+				line++
+				column = 1
+			default:
+				column++
+			}
+		}
+		wantStart := lexer.Position{Offset: start, Line: line, Column: column}
+		end := start + len(spelling)
+		wantEnd := wantStart
+		wantEnd.Offset = end
+		wantEnd.Column += len(spelling)
+		if node.Token.Start != wantStart || node.Token.End != wantEnd {
+			t.Errorf("encoded token %q span = [%+v, %+v), want [%+v, %+v)",
+				spelling, node.Token.Start, node.Token.End, wantStart, wantEnd)
+		}
+		if got := source[node.Token.Start.Offset:node.Token.End.Offset]; got != spelling {
+			t.Errorf("encoded token source slice = %q, want %q", got, spelling)
+		}
+	}
+
+	array := program.Nodes[0]
+	if array.Kind != ArrayNode || len(array.Children) != 4 {
+		t.Fatalf("array = %#v, want integer, hex string, ASCII85 string, integer", array)
+	}
+	if array.Children[0].Token.Kind != lexer.Integer || array.Children[0].Token.Value != int64(1) {
+		t.Errorf("array first child = %#v, want integer 1", array.Children[0])
+	}
+	assertString(array, 1, "<41>", "A")
+	assertString(array, 2, "<~z~>", string([]byte{0, 0, 0, 0}))
+	if array.Children[3].Token.Kind != lexer.Integer || array.Children[3].Token.Value != int64(2) {
+		t.Errorf("array last child = %#v, want integer 2", array.Children[3])
+	}
+
+	procedure := program.Nodes[1]
+	if procedure.Kind != ProcedureNode || len(procedure.Children) != 2 {
+		t.Fatalf("procedure = %#v, want two encoded strings", procedure)
+	}
+	assertString(procedure, 0, "<42>", "B")
+	assertString(procedure, 1, "<~!!~>", string([]byte{0}))
+
+	dictionary := program.Nodes[2]
+	if dictionary.Kind != DictionaryNode || len(dictionary.Children) != 4 {
+		t.Fatalf("dictionary = %#v, want two key/value pairs", dictionary)
+	}
+	for i, want := range []struct{ text, value string }{{"/hex", "hex"}, {"/ascii", "ascii"}} {
+		key := dictionary.Children[i*2]
+		if key.Kind != AtomNode || key.Token.Kind != lexer.LiteralName ||
+			key.Token.Text != want.text || key.Token.Value != want.value || key.Executable {
+			t.Errorf("dictionary key %d = %#v, want literal %s", i, key, want.text)
+		}
+	}
+	assertString(dictionary, 1, "<43>", "C")
+	assertString(dictionary, 3, "<~!!!!!~>", string([]byte{0, 0, 0, 0}))
 }
