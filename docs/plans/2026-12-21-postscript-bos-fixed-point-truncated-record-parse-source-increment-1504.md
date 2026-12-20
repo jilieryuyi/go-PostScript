@@ -22,3 +22,11 @@ All planned truncation boundaries are rejected deterministically by `ParseSource
 ## Baseline
 - Increment 1503 source SHA: `bc1c044369b83ebac33df46a151e1c204443f13d`.
 - CI #3770 (run `50669269806`) passed all steps: gofmt, full tests, Lexer/Parser coverage collection and both 100% gates, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
+
+
+## Implementation update — CI pending
+- [x] Added a consolidated ParseSource integration matrix to `parser/parser_test.go` covering every strict prefix of a complete 12-byte Type 2 fixed-point BOS object (incomplete header and each truncated record boundary), all token types 128–131, and top-level/array/procedure/dictionary-value contexts.
+- [x] Asserted lexical error type, no partial Program, non-empty diagnostic, and exact BOS introducer position.
+- [x] Kept the change in the existing parser test file; no new test files and no production changes.
+- [x] Source commit: `62e9e3f7649d55d5df030d675fd405556e0156d7`.
+- [ ] Focused and full hosted CI validation pending.
