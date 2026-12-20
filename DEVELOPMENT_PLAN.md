@@ -1953,3 +1953,10 @@
 - [x] Kept changes in existing parser/parser_test.go; no production code or new test files.
 - [ ] Full CI must pass on source commit 79f854f1f4950ac6b67f216ff6a18a4facc375a4.
 - Status: IMPLEMENTED — ACCEPTANCE PENDING CI.
+
+
+### Increment 1518 CI #3808 remediation
+- [x] Full job logs inspected; gofmt found one field-alignment issue in parser/parser_test.go.
+- [x] Parser coverage compile uncovered []byte/string comparison in the same new test.
+- [x] Both issues fixed in commit 889cea9db7f06beaa57e4477b0d9673f5c52b159; no production code changed, no new test files.
+- [ ] Replacement CI must pass all gates on the corrected SHA.
