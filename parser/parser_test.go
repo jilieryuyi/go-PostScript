@@ -29158,8 +29158,8 @@ func TestParseFixedPointSourceToASTScaleMatrix(t *testing.T) {
 	for _, format := range formats {
 		t.Run(format.name, func(t *testing.T) {
 			const maxScale = 31
-			minimum := int64(math.MinInt32)
-			maximum := int64(math.MaxInt32)
+			minimum := int64(-1 << 31)
+			maximum := int64(1<<31 - 1)
 			// A zero scale selects IEEE-754 binary32 in BOS Type 2 records;
 			// this matrix covers the distinct fixed-point encodings only.
 			for scale := 1; scale <= maxScale; scale++ {
