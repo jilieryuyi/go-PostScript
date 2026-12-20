@@ -2388,3 +2388,9 @@
 - [x] gofmt passed on source SHA 0533c69383ff72ebd4f0a3dbca29e6904ba62789.
 - [x] Full `go test ./...` passed, including all 84 malformed primitive ParseSource combinations.
 - [ ] Coverage enforcement, Race, three Fuzz targets, Vet, and diagnostics pending.
+
+
+### Increment 1521 — CI #3818 additional progress
+- [x] Lexer and Parser statement coverage gates passed at 100.0% each.
+- [x] Coverage reports uploaded.
+- [ ] Race, three Fuzz targets, Vet, and diagnostics pending.
