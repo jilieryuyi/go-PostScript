@@ -47035,7 +47035,7 @@ func TestParseSourceLiteralStringEscapesEveryFollowingByte(t *testing.T) {
 					t.Fatalf("ParseSource(% x) error = %v", source, err)
 				}
 				if program == nil || len(program.Nodes) != 1 || program.Nodes[0].Kind != context.root {
-					t.Fatalf("program = %#v, want one %s root", program, context.root)
+					t.Fatalf("program = %#v, want one %v root", program, context.root)
 				}
 
 				root := program.Nodes[0]
