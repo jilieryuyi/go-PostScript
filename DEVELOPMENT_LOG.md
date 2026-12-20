@@ -1915,3 +1915,9 @@
 - 每类已有正向、负向和边界测试；ParseSource 集成测试还验证值、可执行属性、原始文本、AST 结构及源码 span。
 - 未发现可复现的词法语法缺陷或非重复的缺失用例，因此本轮不改源码、不新增测试文件，避免重复堆积测试。
 - 计划与审计结果归档于 docs/plans/2026-12-21-postscript-lexical-grammar-completeness-increment-1515.md。
+
+
+## 2026-12-21 — Increment 1516 计划归档
+- 审计发现 Lexer 和 Parser 直接 Token 测试已覆盖 HomogeneousNumberArray 表示类型、端序、定点/浮点值、截断和 AST 构造；Fuzz 种子也包含一个 type 149 样例。
+- 但缺少专门的 ParseSource 预期值/节点类型/源码跨度矩阵。Increment 1516 将补充代表性表示、四种嵌套上下文、空数组和错误原子性测试。
+- 计划已归档：docs/plans/2026-12-21-postscript-homogeneous-number-array-parsesource-increment-1516.md。测试仍放在 parser/parser_test.go。
