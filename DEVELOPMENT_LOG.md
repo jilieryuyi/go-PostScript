@@ -1145,3 +1145,8 @@
 - Verified nil Program, `*lexer.LexError`, diagnostic message, and exact opening delimiter location; included a CRLF-prefixed source case.
 - Added truncated octal source seeds to the existing Parser Fuzz corpus. Tests remain in `parser/parser_test.go`; no production changes or new test files.
 - Source commit: `45ef4e2176f49e35b2c953f5a7af21a8ff6f8d83`. Hosted CI pending.
+
+ 
+### Increment 1463 — CI fixture correction
+- Initial hosted run reported failures in `go test` and Race. Review of the source fixture identified an unintended closing parenthesis in the CRLF-prefixed truncated-string case.
+- Removed the closing delimiter; correction commit `318fa412c77557e9f41715ea8c95ffc77876f8a2`. Awaiting full CI validation.
