@@ -1939,3 +1939,10 @@
 - CI #3805（run 50676888838）针对源码 SHA `a1b3be020fb69d84503526c3f50900fa623bf1ba`：Lexer/Parser 覆盖率采集与 100.0% 覆盖率门禁通过；gofmt 门禁失败，普通测试被跳过。Race/Fuzz/Vet 尚未全部结束，当前 workflow 仍在运行。
 - 下一步：等待诊断日志可读取，定位 gofmt 的具体文件与差异，修复后重新运行完整 CI；在最终源码 SHA 全项通过前不标记增量完成。
 - 计划：`docs/plans/2026-12-21-postscript-homogeneous-number-array-parsesource-increment-1516.md`。
+
+
+## 2026-12-21 — Increment 1517 计划归档
+- CI #3805 的 Lexer/Parser 覆盖率门禁已通过，但 gofmt 门禁失败，普通测试被跳过；Race/Fuzz/Vet 尚待终态结果。
+- 新增 Increment 1517，先等待当前 workflow 终态并取得完整诊断，再按 gofmt 实际 diff 做最小修复，随后对修复后的精确源码 SHA 运行完整 CI。
+- 不降低格式门禁，不削弱测试断言，不增加测试文件；继续只在 main 开发，并将 Parser 测试集中在 parser/parser_test.go。
+- 计划：docs/plans/2026-12-21-ci-gofmt-reconciliation-increment-1517.md。
