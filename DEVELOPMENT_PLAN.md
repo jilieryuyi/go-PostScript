@@ -953,3 +953,10 @@
 - [ ] Add a representative input to the existing Parser source Fuzz corpus; keep tests in `parser/parser_test.go`.
 - [ ] Run full hosted CI and repair all failures before closure.
 - Plan archived before implementation: `docs/plans/2026-12-20-escaped-delimiter-nested-literal-public-source-integration-increment-1459.md`.
+
+### Increment 1459 implementation update
+- [x] Confirmed existing Lexer tests already cover escaped delimiters/nesting and Parser has a basic delimiter-in-string integration case; the missing assertion was exact public source spans and following-operand positioning.
+- [x] Extended the existing `TestParseStringPayloadDelimitersDoNotAffectCompositeStructure` in `parser/parser_test.go`; no new test file.
+- [x] Added decoded value, raw spelling/source-slice, literal/non-executable AST, source-span, and following `/after 9` assertions; added matching source to existing Parser Fuzz corpus.
+- Source commits: `6f5b38ba460657617b6971f6f7874339d2acfffa`, `400398f48fd0e87ce600b1c42519a0000583c761` (Fuzz seed spelling correction).
+- [ ] Hosted CI validation pending for final source SHA `400398f48fd0e87ce600b1c42519a0000583c761`.
