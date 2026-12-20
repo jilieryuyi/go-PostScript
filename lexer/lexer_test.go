@@ -12767,6 +12767,119 @@ func TestLexAllDecimalExponentOverflowPreservesFollowingTokens(t *testing.T) {
 
 // TestLexDecimalExponentTokenSpansAcrossSeparators pins down source positions
 // for exponent-form reals separated by comments, tabs, CRLF, and LF.
+
+func TestLexDecimalIntegerFloat64OverflowPreservesFollowingTokens(t *testing.T) {
+	positive := "1" + strings.Repeat("0", 400)
+	negative := "-" + positive
+	tests := []struct {
+		name            string
+		source          string
+		wantError       Position
+		wantCursor      Position
+		wantPrefix      []Kind
+		wantSuffixStart Position
+		wantSuffixEnd   Position
+	}{
+		{
+			name:            "positive-overflow-at-input-start",
+			source:          positive + " suffix",
+			wantError:       Position{Offset: 0, Line: 1, Column: 1},
+			wantCursor:      Position{Offset: len(positive), Line: 1, Column: len(positive) + 1},
+			wantSuffixStart: Position{Offset: len(positive) + 1, Line: 1, Column: len(positive) + 2},
+			wantSuffixEnd:   Position{Offset: len(positive) + 7, Line: 1, Column: len(positive) + 8},
+		},
+		{
+			name:            "negative-overflow-at-input-start",
+			source:          negative + " suffix",
+			wantError:       Position{Offset: 0, Line: 1, Column: 1},
+			wantCursor:      Position{Offset: len(negative), Line: 1, Column: len(negative) + 1},
+			wantSuffixStart: Position{Offset: len(negative) + 1, Line: 1, Column: len(negative) + 2},
+			wantSuffixEnd:   Position{Offset: len(negative) + 7, Line: 1, Column: len(negative) + 8},
+		},
+		{
+			name:            "negative-overflow-after-prefix-and-crlf",
+			source:          "7\r\n" + negative + " suffix",
+			wantError:       Position{Offset: 3, Line: 2, Column: 1},
+			wantCursor:      Position{Offset: 3 + len(negative), Line: 2, Column: len(negative) + 1},
+			wantPrefix:      []Kind{Integer},
+			wantSuffixStart: Position{Offset: 4 + len(negative), Line: 2, Column: len(negative) + 2},
+			wantSuffixEnd:   Position{Offset: 10 + len(negative), Line: 2, Column: len(negative) + 8},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			allLexer := New([]byte(tt.source))
+			allTokens, allErr := allLexer.All()
+			if allTokens != nil {
+				t.Fatalf("All() tokens = %#v, want nil on decimal integer overflow", allTokens)
+			}
+			var allLexErr *LexError
+			if !errors.As(allErr, &allLexErr) {
+				t.Fatalf("All() error = %T (%v), want *LexError", allErr, allErr)
+			}
+			if allLexErr.Message != "numeric value exceeds implementation range" {
+				t.Errorf("All() error message = %q, want numeric range diagnostic", allLexErr.Message)
+			}
+			if allLexErr.Position != tt.wantError {
+				t.Errorf("All() error position = %+v, want %+v", allLexErr.Position, tt.wantError)
+			}
+			if allLexer.position() != tt.wantCursor {
+				t.Errorf("All() cursor = %+v, want overflow token end %+v", allLexer.position(), tt.wantCursor)
+			}
+
+			nextLexer := New([]byte(tt.source))
+			var prefix []Token
+			var nextErr error
+			for steps := 0; steps <= len(tt.source); steps++ {
+				var token Token
+				token, nextErr = nextLexer.Next()
+				if nextErr != nil {
+					break
+				}
+				if token.Kind == EOF {
+					t.Fatal("incremental Next() reached EOF; want decimal integer overflow")
+				}
+				prefix = append(prefix, token)
+			}
+			var nextLexErr *LexError
+			if !errors.As(nextErr, &nextLexErr) {
+				t.Fatalf("incremental Next() error = %T (%v), want *LexError", nextErr, nextErr)
+			}
+			if nextLexErr.Message != allLexErr.Message || nextLexErr.Position != allLexErr.Position {
+				t.Errorf("All()/Next() errors differ: All=%+v, Next=%+v", allLexErr, nextLexErr)
+			}
+			if len(prefix) != len(tt.wantPrefix) {
+				t.Fatalf("Next() prefix has %d tokens, want %d: %#v", len(prefix), len(tt.wantPrefix), prefix)
+			}
+			for i, wantKind := range tt.wantPrefix {
+				if prefix[i].Kind != wantKind {
+					t.Errorf("prefix token %d kind = %s, want %s", i, prefix[i].Kind, wantKind)
+				}
+			}
+			if nextLexer.position() != tt.wantCursor {
+				t.Errorf("Next() cursor = %+v, want overflow token end %+v", nextLexer.position(), tt.wantCursor)
+			}
+
+			for _, lexer := range []*Lexer{allLexer, nextLexer} {
+				suffix, err := lexer.Next()
+				if err != nil {
+					t.Fatalf("Next() after decimal integer overflow: %v", err)
+				}
+				if suffix.Kind != Name || suffix.Text != "suffix" || suffix.Value != "suffix" ||
+					suffix.Start != tt.wantSuffixStart || suffix.End != tt.wantSuffixEnd {
+					t.Errorf("recovered suffix = %#v, want Name(suffix) span [%+v, %+v)",
+						suffix, tt.wantSuffixStart, tt.wantSuffixEnd)
+				}
+				eof, err := lexer.Next()
+				if err != nil || eof.Kind != EOF {
+					t.Errorf("Next() after recovered suffix = %#v, %v; want EOF", eof, err)
+				}
+			}
+		})
+	}
+}
+
 func TestLexDecimalExponentTokenSpansAcrossSeparators(t *testing.T) {
 	source := "% header\r\n1.25e+2\t-3E-2\n.5e1"
 	tests := []struct {
