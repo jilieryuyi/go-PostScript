@@ -74,3 +74,8 @@ PLANNED — archived before implementation.
 - [x] Both 100.0% statement coverage enforcement gates passed.
 - [x] Coverage reports uploaded.
 - [ ] Race, three Fuzz targets, Vet, and diagnostics remain pending.
+
+
+### CI #3814 additional gates
+- [x] Race detector passed.
+- [ ] Lexer grammar Fuzz, Parser source Fuzz, Parser arbitrary-token-stream Fuzz, Vet, and diagnostics remain pending.
