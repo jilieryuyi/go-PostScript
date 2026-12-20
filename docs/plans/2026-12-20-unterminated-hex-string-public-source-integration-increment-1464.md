@@ -19,14 +19,14 @@ Lock down public ParseSource propagation of malformed and EOF-truncated hexadeci
 - No production changes unless a public API defect is exposed.
 
 ## Acceptance
-- [ ] Existing lexer and parser encoded-string tests reviewed; no duplicate test file.
-- [ ] Public ParseSource covers each selected unterminated hexadecimal-string boundary.
-- [ ] Program is nil on failure; lexical error details match Lexer output and expected source position.
-- [ ] Fuzz corpus includes malformed hex-string EOF seeds.
-- [ ] gofmt and `go test ./...` pass.
-- [ ] Hosted CI passes formatting, full tests, 100.0% Lexer/Parser coverage, Race, all Fuzz targets, Vet, diagnostics upload, and cleanup.
-- [ ] Fix all CI failures before marking COMPLETE.
-- [ ] Update detailed plan, root plan, status, and log incrementally.
+- [x] Existing lexer and parser encoded-string tests reviewed; no duplicate test file.
+- [x] Public ParseSource covers each selected unterminated hexadecimal-string boundary.
+- [x] Program is nil on failure; lexical error details match Lexer output and expected source position.
+- [x] Fuzz corpus includes malformed hex-string EOF seeds.
+- [x] gofmt and `go test ./...` pass.
+- [x] Hosted CI passes formatting, full tests, 100.0% Lexer/Parser coverage, Race, all Fuzz targets, Vet, diagnostics upload, and cleanup.
+- [x] Fix all CI failures before marking COMPLETE.
+- [x] Update detailed plan, root plan, status, and log incrementally.
 
 ## Test organization
 Use existing `parser/parser_test.go` and `FuzzParserNeverPanics`. Do not add a new test file.
