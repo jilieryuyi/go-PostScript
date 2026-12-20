@@ -932,3 +932,8 @@
 - [x] Byte-oriented nested whitespace/comment integration test and parity Fuzz seed committed to `main`: `79ac6d976d5e5f2f2deb8d6a904b62bd4ecb4aaf`.
 - [x] Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
 - [ ] Hosted CI validation pending.
+
+### Increment 1456 CI correction — IN PROGRESS
+- [x] CI #3659 found a compile-time type mismatch in the new test's source-slice assertion; Parser test build and dependent gates failed.
+- [x] Fixed by converting the byte slice to string in source commit `eafe1b88334b72e774406fed2dcea97eaebef422`.
+- [ ] Replacement CI pending.
