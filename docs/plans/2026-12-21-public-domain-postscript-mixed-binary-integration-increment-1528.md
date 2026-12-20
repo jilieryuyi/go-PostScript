@@ -22,11 +22,11 @@ Extend the public-domain `doretree.ps` real-world corpus test with a mixed-encod
 ## Acceptance checklist
 
 - [x] Archive plan before implementation.
-- [ ] Add a mixed-encoding transformation regression using the public-domain corpus.
-- [ ] Assert full AST equivalence and exact binary token source spans.
-- [ ] Keep all Parser tests in parser/parser_test.go; no new test file.
-- [ ] Run gofmt, go test ./..., 100% Lexer/Parser statement coverage, Race, all three configured Fuzz targets, go vet ./..., and upload coverage/diagnostics.
-- [ ] Accept only after hosted CI passes on the exact final source SHA.
+- [x] Added `TestParseSourcePublicDomainDoreTreeMixedBinaryTokens`; it derives a mixed source from the original public-domain fixture by replacing two ASCII integer operands with equivalent type-136 binary integer tokens.
+- [x] Added recursive AST equivalence checks for node/token kinds, values, execution attributes, child order and source positions; asserted both binary tokens' exact two-byte source spans.
+- [x] Kept all Parser tests in parser/parser_test.go; no new test file.
+- [ ] CI #3827 must pass all gates on final source SHA `28adea6ad4e7bcd40d19deef042e2987d2318387`.
+- [ ] Accept only after CI #3827 passes on exact final source SHA `28adea6ad4e7bcd40d19deef042e2987d2318387`.
 
 ## Dependencies and constraints
 
