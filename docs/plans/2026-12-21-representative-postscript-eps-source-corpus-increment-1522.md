@@ -94,3 +94,11 @@ This is a parser integration smoke test, not a claim of complete PLRM or DSC con
 - [x] CI run `50680784590` / #3821: job completed with `success`; all 17 configured steps succeeded.
 - [x] gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage gates, coverage artifacts, `go test -race ./...`, Lexer Grammar Fuzz, Parser Source Fuzz, Parser Arbitrary Token Streams Fuzz, `go vet ./...`, and diagnostics artifacts all passed.
 - [x] Increment 1522 is COMPLETED. The test and fuzz seed remain in `parser/parser_test.go`; no production code or new test file was added.
+
+
+### CI #3822 diagnosis and remediation
+- [x] CI #3822 identified two test-only issues: one redundant blank line before the shared helper and double-escaped CRLF sequences in the helper's Go string literals.
+- [x] The latter caused the helper to return literal backslash-r/backslash-n bytes, so the EPS header comment consumed the entire sample and the parser returned zero roots.
+- [x] Corrected the helper to use actual Go CRLF escapes and removed the redundant blank line in source commit fb0a2abab9668e582a837afb1d67ada60374aed1.
+- [x] No production code changes; test and fuzz seed now share the same correctly encoded sample.
+- [ ] Replacement CI must pass all gates on the corrected source SHA.
