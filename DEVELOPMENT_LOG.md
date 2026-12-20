@@ -911,3 +911,10 @@
 - Closed Increment 1449 after CI #3644 passed all hosted gates.
 - Audited procedure-related Parser coverage and identified a focused gap: BOS procedure siblings separated by CRLF comments, nested procedure closure, exact source spans, and continuation to an outer ASCII sibling for all four BOS variants in one public-source regression.
 - Archived `docs/plans/2026-12-20-procedure-bos-crlf-sibling-spans-increment-1450.md` before source changes.
+
+
+## 2026-12-20 — Increment 1450 implementation
+- Added `TestParseSourceNestedProcedureBOSOperandsAcrossCRLFCommentsPreservesSpans` to the consolidated Parser test file for BOS variants 128–131.
+- Verified nested executable procedure structure, operand order, decoded integers, CRLF comment transitions, BOS wrapper spans, and exact inner/outer ASCII sibling positions.
+- Source commit: `a4ad1fa3cdbe8640783f3eb37cc3a6168b77ce5a`; hosted CI validation pending.
+- No production changes or new test files.
