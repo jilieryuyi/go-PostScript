@@ -2320,3 +2320,9 @@
 - [x] gofmt passed on source SHA ed768b0e9b9de03a006d49dfc751d4c0a35a5a72.
 - [x] Full `go test ./...` passed, including all 64 standalone binary primitive ParseSource combinations.
 - [ ] Coverage enforcement, Race, three Fuzz targets, Vet, and diagnostics pending.
+
+
+### Increment 1520 — CI #3814 additional progress
+- [x] Lexer and Parser statement coverage gates passed at 100.0% each.
+- [x] Coverage reports uploaded.
+- [ ] Race, three Fuzz targets, Vet, and diagnostics pending.
