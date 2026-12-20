@@ -6539,3 +6539,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Confirm CI execution and fix demonstrated failures.
 - Validation: implementation committed; tests not yet executed.
 - Plan archive: docs/plans/2026-12-20-typed-nil-pointer-resolver-containment-increment-1303.md.
+
+
+### Increment 1304 — Typed-nil pointer public API containment
+- [x] Correct the typed-nil pointer helper placement so the Resolver contract test's doc comment documents the test function rather than the helper type.
+- [x] Exercise a nil concrete pointer through the public ParseSourceWithSystemNameResolver API and a valid BOS Type 3 source record.
+- [x] Assert the public API returns nil Program and *ResolverPanicError instead of leaking the method panic.
+- [x] Keep both cases in parser/parser_test.go with existing Resolver/source API tests.
+- [ ] Run gofmt and focused Parser tests.
+- [ ] Run full tests, race, vet, fuzz, and lexer/parser coverage.
+- [ ] Confirm CI execution and repair demonstrated failures.
+- Validation: committed; no test execution claimed.
+- Plan archive: docs/plans/2026-12-20-typed-nil-pointer-public-api-increment-1304.md.
