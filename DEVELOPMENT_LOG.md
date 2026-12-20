@@ -1994,3 +1994,11 @@
 - Kept the test in parser/parser_test.go to avoid fragmenting module tests.
 - Validation: not executed locally; CI must confirm formatting, focused/full tests, race, vet, fuzz, and coverage.
 - Plan archive: docs/plans/2026-12-20-parser-typed-nil-resolver-source-api-increment-1302.md.
+
+
+### Increment 1303 — Typed-nil pointer Resolver containment
+- Added a typed-nil pointer implementation of lexer.SystemNameResolver whose method dereferences the receiver.
+- Added it to the existing resolveSystemName containment table to assert that interface-wrapped nil pointers cannot leak a panic through Parser's resolver boundary.
+- Kept the test with the existing Resolver contract tests in parser/parser_test.go.
+- Validation: not executed locally; pending CI.
+- Plan archive: docs/plans/2026-12-20-typed-nil-pointer-resolver-containment-increment-1303.md.
