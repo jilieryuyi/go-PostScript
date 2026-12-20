@@ -1826,3 +1826,9 @@
 - 等待该 SHA 的完整 CI 结果后再标记完成。
 
 - CI #3793 的 gofmt 门禁发现新增 tag 测试前多一个空行，已在 `def385674029d110078ca11f14f23bd0f9a397bc` 修复。等待替代 CI。
+
+
+## 2026-12-21 — Increment 1511 完成；Increment 1512 计划归档
+- Increment 1511 新增 ParseSource BOS tag 保留矩阵及后续记录 tag 非零拒绝矩阵，覆盖四种编码和四种上下文。
+- CI #3794（run `50674254355`）在源码 SHA `def385674029d110078ca11f14f23bd0f9a397bc` 全部通过：gofmt、全量测试、Lexer/Parser 100% 覆盖率、Race、三个 Fuzz、Vet、诊断上传和清理。
+- Increment 1512 将扩展至 tag 字节 0–255 全域，并检查 LF/CR 对后续 token 行列位置的影响。
