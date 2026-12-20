@@ -13215,4 +13215,12 @@ func TestASCII85DecodedCapacityBoundaries(t *testing.T) {
 	if !isLexError || lexErr.Position != position || lexErr.Message != "invalid ASCII85 string: decoded payload exceeds implementation capacity" {
 		t.Fatalf("capacity validation error = %#v, want positioned LexError", err)
 	}
+
+	// Exercise the decoder-error path directly; production scanning validates
+	// the alphabet first, but this helper must still preserve its error contract.
+	_, err = New(nil).decodeASCII85TokenWithCapacity(position, []byte("!"), 1, 0)
+	lexErr, isLexError = err.(*LexError)
+	if !isLexError || lexErr.Position != position || !strings.HasPrefix(lexErr.Message, "invalid ASCII85 string: ") {
+		t.Fatalf("decoder error = %#v, want positioned ASCII85 LexError", err)
+	}
 }
