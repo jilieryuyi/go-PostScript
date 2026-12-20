@@ -11,11 +11,11 @@ Verify that malformed numeric-looking spellings remain executable PostScript nam
 - Keep the test suite consolidated in parser/parser_test.go; do not add a test file.
 
 ## Implementation
-- [ ] Add a focused table-driven public ParseSource integration test with array, procedure, and dictionary contexts.
-- [ ] Include malformed lookalikes `23A`, `1e+`, `1.2.3`, and `16#gg`, distributed across the three composite forms.
-- [ ] Assert each lookalike is an executable `lexer.Name` AtomNode with its exact string value and original spelling.
-- [ ] Assert neighboring valid numeric atoms and literal-name dictionary keys retain their existing token kinds, values, and non-executable semantics.
-- [ ] Assert exact source byte/line/column spans and source slices, including a CRLF comment prefix.
+- [x] Added a focused public ParseSource integration test with array, procedure, and dictionary contexts.
+- [x] Covered malformed lookalikes `23A`, `1e+`, `1.2.3`, and `16#gg` across the three composite forms.
+- [x] Asserted each lookalike is an executable `lexer.Name` AtomNode with its exact string value and original spelling.
+- [x] Asserted neighboring valid numeric atoms and literal-name dictionary keys retain their token kinds, values, and non-executable semantics.
+- [x] Asserted exact source byte/line/column spans and source slices, including a CRLF comment prefix.
 - [ ] Extend an existing parser fuzz seed only if it adds distinct value without duplicating the deterministic matrix.
 - [ ] Keep all tests in parser/parser_test.go; no new test files.
 
