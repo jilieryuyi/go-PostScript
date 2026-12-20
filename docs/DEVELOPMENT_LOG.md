@@ -8077,3 +8077,7 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Updated the transitive overlapping-byte-view test to mutate the full-capacity slices instead of indexing beyond their visible lengths.
 - Corrected self-cycle and shared-cycle AST assertions that expected an extra expansion after a reference index had already repeated on the active recursion path.
 - Remaining: verify resolver-time mutations of overlapping nested payloads, BOS CRLF split-boundary spans, and obtain a fresh Parser coverage report. No coverage pass is claimed.
+
+
+- Follow-up: the resolver-mutation test's peer BOS sequence had declared a Type 1 integer record whose value was the synthetic overlapping `[]any` view. That is an invalid PostScript binary integer payload and correctly caused Parser to reject it. Moved the snapshot-only view into an unreferenced object-table tail while keeping the declared top-level root a valid integer; snapshot graph cloning still covers the tail because `Parser.New` intentionally snapshots the complete table.
+- CI #3365 (run ID `50559809481`) targets the latest Parser fixture commit `67f6f18fb4324412969d0b7980cd2efc54d6ff90` and is pending. BOS CRLF boundary and final coverage validation remain open.
