@@ -1085,3 +1085,11 @@
 - [x] Verified nil Program, `*lexer.LexError`, diagnostic message, and exact opening-parenthesis byte/line/column, including CRLF prefix.
 - [x] Fuzz corpus extended; tests consolidated in `parser/parser_test.go`; no production changes or new test files.
 - [x] CI #3675 (`50645995175`) passed all gates on source SHA `318fa412c77557e9f41715ea8c95ffc77876f8a2`.
+
+ 
+## Increment 1464 — IN PROGRESS
+- [x] Detailed plan archived before implementation.
+- [x] Public ParseSource tests cover unterminated hex-string boundaries and CRLF-prefixed source.
+- [x] Error propagation, nil Program, diagnostic message, and exact opening-delimiter coordinates asserted.
+- [x] Existing Parser Fuzz corpus extended; tests remain in `parser/parser_test.go`.
+- [ ] Hosted CI validation pending for source commit `bd1670a26ac389713cc7785e594aaa20addc6c8c`.
