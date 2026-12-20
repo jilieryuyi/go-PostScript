@@ -37413,7 +37413,7 @@ func TestParsePreservesFormFeedCommentInsideComposite(t *testing.T) {
 		},
 		{
 			kind: lexer.Integer, value: int64(3),
-			start: lexer.Position{Offset: 14, Line: 1, Column: 15},
+			start: lexer.Position{Offset: 15, Line: 1, Column: 16},
 			end:   lexer.Position{Offset: 16, Line: 1, Column: 17},
 		},
 		{
