@@ -350,3 +350,7 @@
 - [ ] Extend the existing exhaustive 0x80–0x9f introducer test for executable, literal, and immediately-evaluated names to assert exact token Text and byte-based Start/End positions in addition to kind/value/cursor.
 - [ ] Keep the change inside the existing test function in `lexer/lexer_test.go`; validate with CI.
 - Plan: `docs/plans/2026-12-20-postscript-binary-introducer-name-span-matrix-increment-1408.md`.
+
+- [x] Increment 1408: extended the existing exhaustive 0x80–0x9f introducer matrix for executable, literal, and immediately-evaluated names to assert exact token Text, Start/End byte positions, and cursor boundary. No new test file/function.
+- [ ] Increment 1408 CI: run 50603764319 targets source SHA `a887d90f69ac46ea8c24c2deb690fd1659913267`; latest observed status queued.
+- Plan: `docs/plans/2026-12-20-postscript-binary-introducer-name-span-matrix-increment-1408.md`.
