@@ -49936,7 +49936,7 @@ func TestParseSourceRepresentativeEPSProgram(t *testing.T) {
 	}
 	lastStart := strings.Index(string(source), "DrawBox\r\n%%EOF")
 	if program.Nodes[7].Token.Start != (lexer.Position{Offset: lastStart, Line: 7, Column: 1}) ||
-		program.Nodes[7].Token.End != (lexer.Position{Offset: lastStart + len("DrawBox"), Line: 7, Column: 7}) {
+		program.Nodes[7].Token.End != (lexer.Position{Offset: lastStart + len("DrawBox"), Line: 7, Column: 8}) {
 		t.Errorf("final invocation span = [%+v,%+v), want exact line 7 span", program.Nodes[7].Token.Start, program.Nodes[7].Token.End)
 	}
 }
