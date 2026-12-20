@@ -6310,3 +6310,18 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - The run targets Parser test commit `4c06520cf5a0ffc7e5248261f0ee4ccb034c9cef`.
 - Documentation-only commits are excluded by the workflow's push path filters, so development plans and logs can be updated without cancelling #3390.
 - A local clone/test attempt could not reach github.com due DNS/network resolution failure; no local Go test result is available.
+
+## Increment 1259 — implementation design review
+- [x] Confirmed Parser homogeneous-array AST conversion emits Real AtomNodes preserving decoded float64 values.
+- [x] Specified finite binary32 matrix for four representations: signed zeros, signed subnormals, ±1/−2.5, and signed max-finite values.
+- [x] Confirmed test should append a regular integer token after the binary payload and assert two ordered top-level AST nodes.
+- [ ] Source implementation and execution remain pending; CI #3390 is still queued with zero steps.
+- Avoid Go-source pushes until #3390 starts or finishes because workflow concurrency cancels in-progress runs.
+
+
+## CI checkpoint — 2026-12-20 (continued review)
+- Run #3390 (ID `50563416929`) remains queued, sole job `test` (ID `156018896168`) has no steps.
+- CI workflow includes `workflow_dispatch`, but no available repository action in this session can dispatch it; do not claim it was manually started.
+- The run's source SHA is `4c06520cf5a0ffc7e5248261f0ee4ccb034c9cef`; current main has documentation-only commits after it.
+- No test, coverage, race, fuzz, or vet result is available.
+
