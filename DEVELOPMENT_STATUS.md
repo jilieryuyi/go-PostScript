@@ -6123,3 +6123,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Validate Lexer 100.0% coverage, Parser 100.0%, full tests, race, fuzz, and vet.
 - Status: implementation committed; current-source CI pending.
 
+
+
+## Increment 1236 — parser Illegal-token atomicity fixture
+- [x] Archived plan: `docs/plans/2026-12-20-parser-illegal-token-atomicity-fixture-increment-1236.md`.
+- [x] Confirmed fixture emits a real `lexer.Illegal` after a fully closed composite; the stale assertion expects an unrelated closing-delimiter error.
+- [ ] Correct only the expected diagnostic while preserving the test's atomicity/cursor/depth/cache assertions.
+- [ ] Verify Parser and CI quality gates.
+- Status: plan archived; test update pending.
