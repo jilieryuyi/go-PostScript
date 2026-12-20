@@ -1212,3 +1212,9 @@
 - [ ] Exact AST, source spelling, and byte/line/column span assertions.
 - [ ] Tests remain consolidated in parser/parser_test.go; no new test file.
 - [ ] Full hosted CI validation required before completion.
+
+
+### Increment 1472 implementation update — IN PROGRESS
+- [x] Added delimiter-adjacency public ParseSource matrix and FuzzParseSourcePublicAPIParity seed.
+- [x] Tests remain consolidated in parser/parser_test.go; no production changes or new test files.
+- [ ] Run gofmt, full tests, coverage, Race, Fuzz, Vet, and hosted CI; correct any failures before closure.
