@@ -2058,3 +2058,14 @@
 - [ ] Keep tests in `parser/parser_test.go`; no new test file.
 - [ ] Complete hosted CI on final source SHA.
 - Plan: `docs/plans/2026-12-21-postscript-bos-crlf-record-field-boundary-increment-1513.md`.
+
+
+### Increment 1512 — CI acceptance
+- [x] CI #3796 (run 50674695836) passed every step on tested source SHA ab5837365df04e877cb5904633f5d1a5182d9bc1: gofmt, go test ./..., Lexer and Parser 100% statement coverage, race detector, all three Fuzz targets, go vet, diagnostics upload, and cleanup.
+- [x] Increment 1512 accepted; no production changes or extra test files.
+
+### Increment 1513 — BOS truncated-frame ParseSource audit — IN PROGRESS
+- [x] Existing header truncation, fixed-record truncation, extended length/count, invalid scalar fields, undefined types, and subsidiary-tag tests audited.
+- [ ] Add missing ParseSource malformed Name/String character-data offset/range/record-overlap cases in parser/parser_test.go.
+- [ ] Full tests, 100% Lexer/Parser coverage, Race, three Fuzz targets, Vet, and hosted CI on final source SHA.
+- Plan: docs/plans/2026-12-21-postscript-bos-truncated-frame-parse-source-increment-1513.md.
