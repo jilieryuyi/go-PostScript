@@ -473,5 +473,14 @@
 - [x] Archived a dedicated plan before implementation.
 - [x] Added four valid Level 1/2/3/EPS representative PostScript sources and two malformed near-neighbor sources as seeds to the existing `FuzzParseSourcePublicAPIParity` in `parser/parser_test.go`.
 - [x] The existing fuzz harness compares `ParseSource` against the explicit Lexer → Parser pipeline, checks error equivalence/no partial AST, and validates recursive AST invariants.
-- [ ] Validate formatting, ordinary tests, 100% Lexer/Parser coverage, Race, Fuzz and Vet for the new seed revision in CI #3611 (run `50611979298`); currently queued.
+- [x] CI #3611 (run `50611979298`, source SHA `3bcbfc0906cd3a0e8995b0ed03f28ebe95c61e25`) completed successfully: gofmt, full tests, Lexer/Parser 100% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
 - No production code changes and no new test files. Source commit: `3bcbfc0906cd3a0e8995b0ed03f28ebe95c61e25`; plan: `docs/plans/2026-12-20-representative-source-fuzz-seeds-increment-1429.md`.
+
+
+## Increment 1430 — Mixed ASCII/binary ParseSource integration
+- [x] Archived a dedicated incremental plan before implementation.
+- [x] Added a public `ParseSource` integration test for ASCII objects surrounding a Binary Object Sequence and trailing ASCII objects; asserted root order, nested array shape and integer payload.
+- [x] Added a second integration case for ASCII names surrounding a binary integer token; asserted root order and decoded value.
+- [x] Asserted strictly increasing source byte offsets across leading ASCII, binary and trailing ASCII objects.
+- [ ] Validate gofmt, full tests, 100% Lexer/Parser statement coverage, Race, Fuzz and Vet in CI #3613 (run `50612265891`), queued at last inspection.
+- No production code changes and no new test files. Source commit: `0f8ee188a7bc88ce4012c0f75a7a073d0eaa62e5`; plan: `docs/plans/2026-12-20-mixed-ascii-binary-parse-source-integration-increment-1430.md`.
