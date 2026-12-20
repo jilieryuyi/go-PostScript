@@ -1092,3 +1092,10 @@
 ## 2026-12-20 — Increment 1460 plan archived
 - Archived `docs/plans/2026-12-20-literal-string-line-ending-public-source-integration-increment-1460.md` on `main` before implementation.
 - Focus: cover bare CR and bare LF alongside existing CRLF literal-string normalization through public `ParseSource`, with byte-accurate source spans and following operands.
+
+
+## 2026-12-20 — Increment 1460 implementation
+- Added table-driven `ParseSource` coverage for literal-string bare CR, bare LF, and CRLF normalization inside an array. Assertions include decoded content, original spelling, exact source slice, byte/line/column spans, and following `/after 9` operands.
+- Added bare CR and LF cases to the existing Parser source Fuzz seeds. All tests remain in `parser/parser_test.go`; no production changes or new test files.
+- Source commits: `1e91e1f3767d3c67cfdced0aee36599baab86e18`, `286128accd56e84be3f2034583dadc1e2922ed54`.
+- Hosted CI validation pending for final source SHA `286128accd56e84be3f2034583dadc1e2922ed54`.
