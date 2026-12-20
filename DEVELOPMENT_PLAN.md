@@ -1038,3 +1038,10 @@
 - [x] Final tested source SHA: `318fa412c77557e9f41715ea8c95ffc77876f8a2`.
 - [x] CI #3675 (`50645995175`) completed successfully: formatting, full tests, Lexer/Parser 100.0% statement coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
 - [x] Detailed plan marked COMPLETE: `docs/plans/2026-12-20-truncated-octal-literal-string-public-source-errors-increment-1463.md`.
+
+ 
+### Increment 1464 implementation update
+- [x] Added public ParseSource EOF-boundary coverage for unterminated hexadecimal strings, including CRLF coordinates.
+- [x] Asserted nil Program, exact lexical error type/message, equality with Lexer output, and opening-delimiter position.
+- [x] Extended existing Parser Fuzz corpus; no production changes or new test files.
+- [ ] Hosted CI validation pending for source commit `bd1670a26ac389713cc7785e594aaa20addc6c8c`.
