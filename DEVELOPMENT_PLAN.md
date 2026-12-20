@@ -529,3 +529,12 @@
 - [x] Every variant rejects cycle closure at maxDepth 3 and accepts at maxDepth 4; AST assertions verify finite cycle leaf and reference metadata.
 - [ ] Validate gofmt, full tests, 100% Lexer/Parser statement coverage, Race, all Fuzz targets and Vet in the CI run for source commit `d373b0ef2668555027b196f2bae94e06f1a91e1e`; CI #3620 (run `50614120842`) exposed only an incorrect test expectation for the cycle-closing node's preserved reference offset; corrected in commit `2a4470d3a1533499cee2bc168e5b4e9b9fdceaaf`. Final revision CI #3621 (run `50614314370`, source SHA `2a4470d3a1533499cee2bc168e5b4e9b9fdceaaf`) passed all required checks.
 - No production changes or new test files. Tests remain in `parser/parser_test.go`; plan: `docs/plans/2026-12-20-public-source-bos-cyclic-reference-endianness-increment-1435.md`.
+
+
+## Increment 1436 — Public-source BOS shared-array byte-order matrix
+- [x] Verified CI #3621 (run `50614314370`, source SHA `2a4470d3a1533499cee2bc168e5b4e9b9fdceaaf`) passed gofmt, full tests, 100% Lexer/Parser statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
+- [x] Archived a dedicated plan before implementation.
+- [x] Added four public-source cases for BOS token variants 128–131; each has two top-level Type 9 arrays referencing the same third object record, surrounded by ASCII names.
+- [x] Asserted both siblings independently materialize `[42]`, use distinct child storage, and preserve ASCII/BOS/ASCII root order.
+- [ ] Validate gofmt, full tests, 100% Lexer/Parser statement coverage, Race, all Fuzz targets and Vet in CI for final source commit `431056590c24a5e8464b227757c84d47e8577133`; pending run discovery.
+- No production changes or new test files. Tests remain in `parser/parser_test.go`; plan: `docs/plans/2026-12-20-public-source-bos-shared-array-endianness-increment-1436.md`.
