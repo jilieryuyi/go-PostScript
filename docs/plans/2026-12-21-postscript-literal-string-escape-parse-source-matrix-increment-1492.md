@@ -8,14 +8,22 @@ Adobe, *PostScript Language Reference*, Third Edition, §3.2.3 (文字串). The 
 
 ## Planned work
 - [x] Archive this plan before implementation.
-- [ ] Inspect existing parser string atom and composite tests; exclude already asserted cases.
-- [ ] Add a compact table-driven ParseSource integration matrix to existing `parser/parser_test.go`.
-- [ ] Cover any missing documented escapes: common one-character escapes, escaped parentheses/backslash, one/two/three-digit octal escapes and nested literal parentheses.
-- [ ] Include strings in more than one composite context and verify surrounding AST ordering.
-- [ ] Assert decoded Value, exact raw Text/source slice, String token kind, non-executable attribute, and byte/line/column spans.
-- [ ] Keep all Parser tests consolidated in `parser/parser_test.go`; do not create a new test file.
+- [x] Inspected the existing ParseSource string integration coverage and kept the new cases focused on escape forms not asserted by Increment 1491.
+- [x] Added a compact table-driven ParseSource integration matrix to existing `parser/parser_test.go`.
+- [x] Covered common one-character escapes, escaped parentheses/backslash, one/two/three-digit octal escapes, and nested literal parentheses.
+- [x] Included array, procedure, and dictionary contexts and verified the composite AST ordering.
+- [x] Asserted decoded Value, exact raw Text/source slice, String token kind, non-executable attribute, and byte/line/column spans.
+- [x] Kept Parser tests consolidated in `parser/parser_test.go`; no new test file.
 - [ ] Run focused Parser tests and full hosted CI: gofmt, all tests, Lexer/Parser 100% statement-coverage gates, Race, all configured Fuzz targets, and Vet.
 - [ ] Record final source SHA and terminal CI result before marking complete.
+
+## Implementation checkpoint — IN PROGRESS
+- Added `TestParseSourceLiteralStringEscapeMatrixPreservesValuesAndSpans` to the existing parser test file.
+- The matrix checks common escapes, escaped delimiters/backslash, octal escapes of varying lengths, nested parentheses, and array/procedure/dictionary AST placement.
+- Tests assert decoded values, exact source spelling, token metadata, and source positions.
+- No production code changes; no new test file.
+- Source commits: `2906843f605811e6b9dd8d77ac2ba0eab1c3f97a` (test addition), `8fdeafc78eb39f58924d8d820084029f2fd26cff` (formatting cleanup).
+- [ ] Focused tests and full hosted CI remain pending for final source SHA `8fdeafc78eb39f58924d8d820084029f2fd26cff`.
 
 ## Acceptance criteria
 The public ParseSource API retains literal-string decoding and source metadata for the selected escape forms; composite children remain correctly ordered; focused tests and every hosted CI step pass on the final source SHA.
