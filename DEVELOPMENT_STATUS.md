@@ -7489,3 +7489,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - These are source-level assertions only; current-revision execution remains pending because CI #3513 is queued.
 - No speculative Parser source changes made. Parser tests remain consolidated in parser/parser_test.go.
 - Plan archive: docs/plans/2026-12-20-parser-regression-contract-audit-increment-1351.md
+
+
+## Increment 1352 — VM execution-stack test/API audit
+- CI #3513 remains queued without a runner, job steps, or logs; no test result is claimed.
+- Static review confirms VM test API usage matches current execution-stack methods and Increment 1349's invalid slice assignments remain corrected.
+- Execution-stack cleanup tests cover backing-slot clearing; implementation clears removed slots before truncation.
+- VM tests remain consolidated in vm/vm_test.go. No speculative source changes made.
+- Plan archive: docs/plans/2026-12-20-vm-execution-stack-audit-increment-1352.md
