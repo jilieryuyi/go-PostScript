@@ -659,3 +659,12 @@
 - [x] Asserted wrapper order, exact envelope source spans, float bits/sign, and following ASCII integer value/span.
 - [ ] Hosted CI validation pending for source commit `222052668fcc800c28b9ccfcbf30aea32518655b`.
 - Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
+
+
+
+### Increment 1442 — COMPLETE
+- [x] One nested array contains four adjacent BOS IEEE-754 envelopes using byte-order variants 128–131.
+- [x] Asserted AST order, exact per-envelope source spans, float64 bit identity/sign for positive one, negative zero, smallest positive subnormal, and negative one, plus following ASCII integer value/span.
+- [x] CI #3634 passed gofmt, full tests, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
+- Final source commit: `222052668fcc800c28b9ccfcbf30aea32518655b`.
+- Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
