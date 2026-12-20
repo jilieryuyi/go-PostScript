@@ -8054,3 +8054,13 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Re-extracted VM Race failures: invalid-array operand consumption, array/procedure ordering mismatch, undefined `exec`, nested Loop/Repeat/Stopped numeric operand errors, unexpected pending execution depth, and mixed-scope execution-budget iteration mismatch.
 - Audited `scheduleObject` and `object.Array.ExecutableValues()`; verified the standard operator registry registers `exec`. Therefore the undefined-name report must be traced through the failing test's registry/dictionary setup before changing dispatch.
 - Audited marker push/completion and `stop`/`exit` removal semantics. No runtime changes were made without a minimal reproducer establishing the correct behavior.
+
+
+## 2026-12-20 — Increment 1241: explicit exec array semantics and VM fixture corrections
+- Archived and incrementally updated `docs/plans/2026-12-20-explicit-exec-array-semantics-increment-1241.md`.
+- Implemented `scheduleExecObject`: explicit `exec` invokes literal arrays regardless of their executable attribute, validates execute access, and schedules detached array contents. Ordinary automatic dispatch remains governed by the executable attribute.
+- When automatic executable-array expansion fails validation/capacity, the interpreter restores the array operand when possible instead of silently losing the failing object.
+- Fixed VM test setup: the detached-snapshot case now uses the standard registry plus its custom mutator; malformed/inaccessible arrays are passed as literal operands and invoked via `exec`; array/procedure order checks use bottom-based stack positions.
+- Corrected nested Stopped test programs to account for boolean results while performing arithmetic, and adjusted the mixed-scope execution-budget boundary based on the interpreter's per-object/operator/marker Tick behavior.
+- Tests remain consolidated in `vm/vm_test.go`.
+- CI #3358 (run ID `50559116110`) targets latest test commit `7014fe141b251635cf51a92b4b3cf2039ef85ddb` and is queued; no test pass is claimed. Nested Stopped cleanup depth discrepancy and Parser coverage remain unresolved.
