@@ -432,4 +432,12 @@ The decoder validates offset/length pairs with subtraction-based unsigned bounds
 - The public mixed-source `ParseSource` integration test now covers all four BOS token variants: 128 (big-endian), 129 (little-endian), 130 (big-endian native-real format), and 131 (little-endian native-real format).
 - Each case verifies ASCII objects before and after the BOS token, decoded object value, and non-overlapping source byte spans.
 - This extends integration coverage across all four BOS header/record byte-order variants; it is not a complete BOS object-type conformance suite.
-- Source commit: `a1995520c39616bd7952313c348ee4e30b9157cd`. CI #3615 (run `50612863517`) in progress; validation pending.
+- Source commit: `a1995520c39616bd7952313c348ee4e30b9157cd`. CI #3615 (run `50612863517`) passed gofmt, full tests, 100% Lexer/Parser statement coverage and gate, Race, all Fuzz targets, and Vet.
+
+
+## Sequential mixed BOS stream state isolation — Increment 1433
+
+- A single public `ParseSource` input now places four BOS sequences (token types 128–131) consecutively between ASCII prefix/suffix names.
+- Each BOS carries a distinct integer payload; the integration test checks independent AST roots, source ordering, and non-overlapping byte spans across all top-level nodes.
+- This tests sequential token-state isolation for the four header variants; it does not imply complete BOS conformance.
+- Source commit: `143b303e6aeb782efbc8a0f636b278d49e9a72ec`. CI #3616 pending; validation not yet confirmed.
