@@ -2337,3 +2337,10 @@
 - CI #3829 passed all gates on that source SHA. Then expanded CI path filters to include corpus fixtures and development records.
 - Final CI #3831 passed on source/workflow SHA `42c7b5494b63303209553b8cfc7f083d05f5a922`: gofmt, `go test ./...`, 100.0% Lexer/Parser coverage gates, Race, all three Fuzz targets, Vet, and diagnostic upload succeeded.
 - Increment 1529 is complete. The original MediaFire binary could not be retrieved in this environment; the fixture is byte-for-byte reconstructed from the published complete hexdump, and this limitation remains documented.
+
+
+## 2026-12-21 — Increment 1530 implementation checkpoint
+- Recorded the BOS runtime execution-context plan before changing tests.
+- Added a minimal 31-byte BOS integration regression to existing `vm/vm_test.go`; it exercises `parser.ParseSource → object.Convert → vm.Interpreter.Execute`.
+- Top-level BOS executes `1 2 add` and leaves integer 3. The same BOS nested in an ASCII procedure does not run while the procedure literal is initially placed on the operand stack; explicit `exec` then runs it and leaves integer 3.
+- No production code changed and no new test file was created. Hosted CI remains pending.
