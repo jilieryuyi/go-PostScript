@@ -1216,3 +1216,9 @@
 - CI #3689 (`50647851137`) completed successfully. Verified every job step: gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage gates, Race Detector, Lexer grammar Fuzz, Parser source grammar Fuzz, Parser arbitrary-token-stream Fuzz, `go vet ./...`, diagnostics upload, and cleanup.
 - Marked Increment 1466 complete in its detailed plan, `DEVELOPMENT_PLAN.md`, and `DEVELOPMENT_STATUS.md`.
 - Test organization preserved: all new tests remain in `parser/parser_test.go`; no new test file and no production code changes.
+
+
+## 2026-12-20 — Increment 1467 planned
+- Reviewed Lexer numeric overflow coverage and the existing Parser public API test. Lexer covers exponent, radix, and decimal float overflow, while ParseSource only asserts a single exponent-overflow case at source origin.
+- Archived Increment 1467 before implementation. The increment will extend the existing Parser test to assert exact lexical diagnostic parity and nil Program, including an overflow after a CRLF comment and a preceding valid root.
+- Test grouping remains unchanged: parser/parser_test.go only.
