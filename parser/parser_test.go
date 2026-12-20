@@ -47098,7 +47098,6 @@ func TestParseSourceLiteralStringEscapesEveryFollowingByte(t *testing.T) {
 	}
 }
 
-
 func TestParseSourceLiteralStringEveryThreeDigitOctalEscape(t *testing.T) {
 	type context struct {
 		name   string
