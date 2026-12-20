@@ -18,9 +18,9 @@ Branch: `main`
 - [x] Review existing exact-span fuzz and parser metadata regression tests.
 - [x] Record intentional Form Feed and Type 6 semantics; do not change behavior without specification evidence.
 - [x] No concrete cross-module token-contract defect was established in this audit; avoid redundant tests and behavior changes.
-- [ ] Next increment: audit BOS binary real/fixed-point conversion and finite-value policy end-to-end, reconciling lexer decoder behavior with parser validation and documenting the intended boundary before any change.
+- [x] Record next increment: audit BOS binary real/fixed-point conversion and finite-value policy end-to-end, reconciling lexer decoder behavior with parser validation and documenting the intended boundary before any change.
 - [ ] Run focused/full tests, coverage, fuzz, race, and vet when an execution environment is available.
-- [ ] Inspect CI state and record its actual result.
+- [x] Inspect prior Go CI #3385: still queued with no status checks; not a pass.
 
 ## Validation
 - Source and test suite were inspected through GitHub.
