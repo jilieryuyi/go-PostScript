@@ -2175,3 +2175,13 @@
 - [x] CI #3825 / run 50681869574 passed all 17 steps on exact source SHA ad214dc1380677ecbf1715a0ae7b178eadab6ad0.
 - [x] CI #3824 was cancelled after its gofmt failure on the preceding SHA; the whitespace-only issue was corrected before #3825.
 - Plan: docs/plans/2026-12-21-public-domain-postscript-corpus-integration-increment-1527.md.
+
+
+## Increment 1528 — Public-domain mixed ASCII/binary corpus — IMPLEMENTED, CI PENDING
+- [x] Added `TestParseSourcePublicDomainDoreTreeMixedBinaryTokens` to parser/parser_test.go.
+- [x] Derived a mixed stream from the real public-domain Dore Tree source by replacing two unique ASCII `20` operands with equivalent type-136 `[0x88, 0x14]` signed 8-bit integer tokens; total source length and offsets remain unchanged.
+- [x] Compared complete AST structure, values, execution attributes, child order and source positions between original and mixed source.
+- [x] Verified both binary integer tokens decode to 20 and retain exact two-byte raw source spans.
+- [x] No new test file or production code changes.
+- [ ] CI #3827 must pass all gates on final source SHA 28adea6ad4e7bcd40d19deef042e2987d2318387. CI #3826 targets the preceding pre-gofmt SHA.
+- Plan: docs/plans/2026-12-21-public-domain-postscript-mixed-binary-integration-increment-1528.md.
