@@ -1099,3 +1099,13 @@
 - Added bare CR and LF cases to the existing Parser source Fuzz seeds. All tests remain in `parser/parser_test.go`; no production changes or new test files.
 - Source commits: `1e91e1f3767d3c67cfdced0aee36599baab86e18`, `9a386b5cd2c3cd762947396b3849577b1ed17752`.
 - Hosted CI validation pending for final source SHA `9a386b5cd2c3cd762947396b3849577b1ed17752`.
+
+
+## 2026-12-20 — Increment 1460 validation closure
+- CI #3669 (`50644413683`) completed successfully on final tested source SHA `9a386b5cd2c3cd762947396b3849577b1ed17752`.
+- Confirmed formatting, `go test ./...`, Lexer and Parser 100.0% statement coverage reports/enforcement, Race, all three Fuzz targets, `go vet ./...`, diagnostics upload, and job cleanup.
+- Closed Increment 1460. Tests remain in `parser/parser_test.go`; no production changes or new test files.
+
+## 2026-12-20 — Increment 1461 plan archived
+- Archived `docs/plans/2026-12-20-escaped-literal-string-line-continuation-public-source-integration-increment-1461.md` on `main` before source changes.
+- Focus: close public ParseSource integration gap for escaped LF and escaped CR continuation; existing Parser integration already covers escaped CRLF and Lexer unit tests cover all three.
