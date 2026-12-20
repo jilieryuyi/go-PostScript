@@ -1897,3 +1897,10 @@
 - [ ] Close Increment 1516 only after exact-SHA hosted CI passes.
 - Plan: docs/plans/2026-12-21-ci-gofmt-reconciliation-increment-1517.md.
 - Status: PLANNED; source edits gated on CI #3805 terminal state.
+
+
+### Increment 1517 implementation update
+- [x] CI #3805 reached terminal failure; complete logs identified gofmt-only alignment differences in two anonymous structs in parser/parser_test.go.
+- [x] Applied only the exact field-alignment changes in source commit 9770ef253c75f03dcfafa3b6df342f106430144f.
+- [ ] Replacement CI must pass all gates on the exact corrected source SHA before Increment 1516 is marked complete.
+- Status: FIX APPLIED — HOSTED CI PENDING.
