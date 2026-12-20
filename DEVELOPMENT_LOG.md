@@ -1312,3 +1312,9 @@
 - Covered bare hash, valid/invalid-looking hash suffixes, trailing hash, executable names, literal names, and dictionary key/value combinations inside arrays, procedures, and dictionaries.
 - Asserted exact token kind/value, executable flag, source spelling, and CRLF-aware byte/line/column spans.
 - Source commit: 7907d02c0adedd449a5bc562abc0603397d577d4. CI #3697 is pending.
+
+
+## 2026-12-20 — Increment 1471 CI correction
+- CI #3698 passed formatting and all Fuzz/Vet checks, but `go test ./...` and Race failed on the test's source-span assertion for the second occurrence of `#GG`. The parser output correctly identified the token at byte 104; the helper mistakenly used strings.Index and reused the first occurrence at byte 41.
+- Updated the test helper to search monotonically from the previous token end, fixing duplicate spelling disambiguation. Corrected source commit: 98cec1013b9bd0e387609045411f1d776578a390.
+- Full CI #3699 is pending.
