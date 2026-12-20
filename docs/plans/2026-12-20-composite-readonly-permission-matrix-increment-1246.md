@@ -11,13 +11,15 @@ Branch: `main`
 
 ## Tasks
 - [x] Archive this incremental plan before changing tests.
-- [ ] Correct the stale ReadOnly execution assertion for both Array and String in `object/object_test.go`.
-- [ ] Add a compact table-driven permission matrix asserting read/write/execute behavior for ReadWrite, ReadOnly, ExecuteOnly, and NoAccess composites.
-- [ ] Keep all tests in `object/object_test.go`; do not create a new test file.
+- [x] Correct the stale ReadOnly execution assertion for both Array and String in `object/object_test.go`.
+- [x] Add a compact table-driven permission matrix asserting read/write/execute behavior for ReadWrite, ReadOnly, ExecuteOnly, and NoAccess composites.
+- [x] Keep all tests in `object/object_test.go`; no new test file created.
 - [ ] Run Object tests, full Go tests, race tests, and formatting; do not claim local execution if unavailable.
 - [ ] Inspect the new GitHub Actions run and record job-level result/log evidence.
-- [ ] Incrementally update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and this archive with completion status.
+- [x] Incrementally update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and this archive with implementation completion status.
 
 ## Validation
-- The prior Go CI run #3369 was pending for the Increment 1245 test commit at planning time.
-- Increment 1245's production correction is committed; this increment validates the full permission matrix and reconciles stale regression expectations.
+- Test commit: `2bbb6a3b6f65528f35c4a655e5cb18ede19e7565` (`test(object): align composite permission matrix`).
+- The prior Go CI run #3369 was pending for the Increment 1245 test commit; its only job remained queued with no steps.
+- No push workflow run is currently visible for the Increment 1246 test commit.
+- Local Go execution is unavailable through this GitHub connection; gofmt, `go test ./object`, `go test ./...`, race, fuzz, and vet remain unverified.
