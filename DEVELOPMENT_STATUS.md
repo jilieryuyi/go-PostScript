@@ -2146,3 +2146,11 @@
 - [ ] CI #3805 gofmt gate failed; ordinary tests were skipped. Race/Fuzz/Vet are not yet confirmed, and the run remains in progress.
 - [ ] Await diagnostic logs, fix the exact formatting issue, and rerun all gates on the corrected source SHA.
 - Plan: docs/plans/2026-12-21-postscript-homogeneous-number-array-parsesource-increment-1516.md.
+
+
+## Increment 1517 — CI gofmt reconciliation — PLANNED
+- [x] Remediation plan archived before source changes.
+- [ ] Await CI #3805 terminal state and obtain full diagnostic logs.
+- [ ] Correct only the reported formatting differences on main; no new test files.
+- [ ] Re-run all hosted CI gates on the corrected source SHA.
+- Plan: docs/plans/2026-12-21-ci-gofmt-reconciliation-increment-1517.md.
