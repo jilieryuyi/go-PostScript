@@ -394,3 +394,11 @@
 - [x] Existing Lexer recovery test matrix now covers malformed hex/ASCII85 after CRLF and verifies exact next-token spans and stable repeated EOF positions.
 - [ ] Formatting and runtime validation remain pending; hosted CI state must be checked independently.
 - Source commit: `10c4f86c6d200571f720e736b6daf7c41003d209`.
+
+
+## Increment 1422 — Comment and mixed-line-ending recovery
+- [x] Incremental plan archived on `main`.
+- [x] Existing Lexer test file now checks error recovery after comment/whitespace prefixes with CR, LF, CRLF, and Form Feed; exact token spans are asserted.
+- [x] `All()` first-error behavior and incremental `Next()` recovery are explicitly covered.
+- [ ] Formatting/runtime validation and hosted CI are pending.
+- Source commit: `febc349dd0bda02fcfaa9b0e23bb8471d06d3cd2`.
