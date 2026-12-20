@@ -6921,3 +6921,9 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Finish remaining repeated-reference/mixed-scope expectations and callback-integrity error-precedence cases.
 - [ ] Run focused VM tests and current-source full CI; newest CI is pending/queued and no pass is claimed.
 - Commits: `a78de99` (runtime/initial tests), `0689a43` (gofmt), `0ba80e1` and `d7efde9` (VM test contract fixes).
+
+
+### Increment 1331 — CI follow-up
+- Go CI #3491 / 50583410712 completed: gofmt failed; VM test build failed because `ExecutionStack.At` does not exist; race failed from VM build/parser test failures; vet reported the same undefined method. No data-race warning was present.
+- Fixed the VM test to inspect the existing package-private backing slice and corrected struct field alignment in commit `246786907f47e0211e637b235e9d9e3cb8f19576`.
+- Parser failures remain unchanged from #3487 and are still pending remediation. New CI #3492 / 50583651161 is queued for the corrective source.
