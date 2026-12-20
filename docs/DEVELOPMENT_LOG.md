@@ -8313,3 +8313,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Confirmed parser regression coverage is consolidated in `parser/parser_test.go`; no test files added. The current parser test file has 560 Test functions and two fuzz targets.
 - No verified defect emerged from this read-only pass; avoid speculative source changes while the pending CI may be cancelled by a new same-ref push.
 - Incremental plan: `docs/plans/2026-12-20-parser-dispatch-and-preflight-audit-increment-1370.md`. Full validation remains pending runner allocation.
+
+
+## Increment 1371 — 2026-12-20: Parser composite/BOS audit
+- Rechecked CI #3528 and job `156105493117`: still queued, no steps/logs, no newer run supersedes source SHA `3f835d4`.
+- Audited composite parsing (delimiter matching, EOF, depth, cursor rollback), dictionary operand preservation, BOS per-type payload/length validation, resolver callback ordering, reference bounds, path-local cycle handling, cycle-closing depth enforcement, and shared materialization budget.
+- No reproducible defect was found, so no speculative source changes or tests were introduced. Test organization remains grouped by module.
+- Incremental plan: `docs/plans/2026-12-20-parser-composite-bos-audit-increment-1371.md`. CI validation remains blocked by runner allocation.
