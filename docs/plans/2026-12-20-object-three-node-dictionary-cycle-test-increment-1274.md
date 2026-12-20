@@ -11,14 +11,15 @@ Branch: `main`
 
 ## Tasks
 - [x] Archive this plan before test changes.
-- [ ] Re-read the third-to-first dictionary edge after mutation and assert it resolves to the original first dictionary.
-- [ ] Read the mutated key from that reached dictionary and assert the new value is visible.
+- [x] Confirm the existing test already follows first -> second -> third -> first and verifies pointer identity at each edge.
+- [ ] Change the final lookup from `third.Get(stateKey)` to `firstRef.Get(stateKey)`; `firstRef` is the dictionary reached through the third-to-first edge.
+- [ ] Assert the reached first dictionary contains the updated `true` value.
 - [ ] Keep the regression in existing `object/object_test.go`; do not create a new test file.
 - [ ] Run focused Object tests and full CI, including Race, coverage, Fuzz, and Vet.
 - [ ] Record exact CI results; do not mark complete on a queued run.
 
 ## Dependency
-- CI #3422 (run `50571221778`, commit `df2e175`) is queued to validate Increment 1273. This increment is planned only until that run finishes, to avoid cancelling the BOS/parser validation run.
+- CI #3422 (run `50571221778`, commit `df2e175`) is queued to validate Increment 1273. This increment remains planned only until that run finishes, to avoid cancelling the BOS/parser validation run.
 
 ## Validation
 - CI #3421 log: `TestDictionaryIndirectCycleAcrossThreeNodes` fails because the mutation is performed on the first dictionary but the assertion reads the third dictionary's separate `stateKey`.
