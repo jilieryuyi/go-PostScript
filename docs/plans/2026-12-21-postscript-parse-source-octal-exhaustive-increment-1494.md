@@ -25,3 +25,8 @@ All 512 three-digit octal values produce the same decoded bytes through ParseSou
 - Keep tests in `parser/parser_test.go`; do not create a new test file.
 - No production change unless a reproducible Parser defect is found.
 - 100% Go statement coverage is a separate metric from language conformance.
+
+## Formatting checkpoint
+- CI #3747 (run `50663896829`) identified an extra blank line before the new test function; gofmt failed and the test step was skipped.
+- Removed the extra blank line in formatting-only commit `0b1d007f1a4870df8ece08d29c821fc588451200`.
+- Replacement CI #3748 (run `50663919298`) is pending for the corrected source SHA; final validation remains open.
