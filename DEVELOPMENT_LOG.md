@@ -1788,3 +1788,11 @@
 - 测试集中在 `parser/parser_test.go`，无生产代码变更。
 - CI #3787（run `50672743180`）在源码 SHA `f23a6c8105d02aff9466055fcf3812da721df55b` 上全部通过，包括 gofmt、全量测试、Lexer/Parser 100% 覆盖率、Race、三个 Fuzz、Vet 和产物清理。
 - 计划归档：`docs/plans/2026-12-21-postscript-bos-undefined-object-type-parse-source-increment-1509.md`。
+
+ 
+## 2026-12-21 — Increment 1509 完成；Increment 1510 计划归档
+- CI #3787（run `50672743180`）在源码 SHA `f23a6c8105d02aff9466055fcf3812da721df55b` 上全项通过；Increment 1509 已标记 COMPLETED。
+- 新一轮审计发现已定义 BOS 类型的 executable 属性位语义尚缺少统一的 ParseSource 交叉矩阵。
+- Increment 1510 将覆盖 0–6、9、10 九种定义类型，属性位开/关、四种 BOS 编码和四种源码上下文。
+- 测试继续集中在 `parser/parser_test.go`，除非证实缺陷否则不改生产代码。
+- 计划：`docs/plans/2026-12-21-postscript-bos-defined-type-executable-attribute-increment-1510.md`。
