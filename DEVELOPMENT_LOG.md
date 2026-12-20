@@ -2150,3 +2150,5 @@
 - CI: no workflow run associated with this commit at archive time.
 - Validation: not run locally; no test pass claimed.
 - Plan archive: docs/plans/2026-12-20-truncated-binary-integer-source-api-increment-1318.md.
+
+- Post-archive CI check: Go CI #3478 (50580556731) was created for the test commit; its test job is queued. No result is available yet.
