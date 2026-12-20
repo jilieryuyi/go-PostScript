@@ -6791,3 +6791,10 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] All tests remain in `lexer/lexer_test.go` and `parser/parser_test.go`; no new test file.
 - [ ] CI #3441 pending; no tests or coverage marked passed yet.
 - Test commits: `1073734`, `7b580ac`.
+
+
+## Increment 1290 — BOS header CRLF coverage
+- [x] Inspected CI #3441 coverage artifact `17345256703`.
+- [x] Confirmed Parser coverage has no uncovered blocks; Lexer has one uncovered block at `lexer/binary.go:387-389`.
+- [x] Archived a focused plan for the in-window CRLF branch.
+- [ ] Implementation and CI validation pending; CI #3441 remains active and must not be cancelled by a source commit.

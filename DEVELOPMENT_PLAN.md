@@ -6365,3 +6365,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Kept tests in existing Lexer/Parser test files; no new test file.
 - [ ] Validate full tests, Race, Fuzz, Vet and 100% Lexer/Parser coverage in CI.
 - Test commits: `1073734`, `7b580ac`.
+
+
+## Increment 1290 — in-read BOS header CRLF coverage
+- [x] Archived the increment plan after inspecting CI #3441 coverage artifact.
+- [ ] Add deterministic coverage for the CRLF pair wholly contained in the initial three-byte header read; preserve the cross-window case from Increment 1289.
+- [ ] Re-run CI and confirm Lexer and Parser statement coverage at 100%.
+- [ ] Classify remaining Parser/VM failures and race diagnostics after CI completes.
+- CI #3441 run `50574696087` is still executing against source `7b580ac`; source edits are deliberately deferred until it finishes.
