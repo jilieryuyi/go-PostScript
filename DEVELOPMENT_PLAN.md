@@ -1686,3 +1686,11 @@
 - [ ] Keep tests in `parser/parser_test.go`; no new file and no production changes.
 - [ ] Complete all hosted CI gates on final source SHA.
 - Plan: `docs/plans/2026-12-21-postscript-bos-undefined-object-type-parse-source-increment-1509.md`.
+
+ 
+### Increment 1509 implementation update — CI pending
+- [x] Added `TestParseSourceBOSRejectsEveryUndefinedObjectTypeAcrossContexts` in `parser/parser_test.go`.
+- [x] Covered all undefined object codes 7, 8, and 11–127 (121 codes), both executable-attribute states, all four BOS token types 128–131, and top-level/array/procedure/dictionary-value contexts.
+- [x] Asserted type-specific diagnostic, `*lexer.LexError`, no partial Program, and exact BOS introducer position.
+- [x] No new test file and no production-code changes.
+- [ ] Hosted CI pending on source SHA `5f0054cdfe088697a77f4646461ac6eeada2269c`.
