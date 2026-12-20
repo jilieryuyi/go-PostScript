@@ -72,3 +72,11 @@
 - [x] No redundant test or speculative source patch added; Parser tests remain consolidated.
 - [ ] CI #3540 for source SHA `858443f` remains queued; no runtime test/coverage claim.
 - Plan: `docs/plans/2026-12-20-bos-type6-immediately-evaluated-name-audit-increment-1380.md`.
+
+
+## Increment 1381 — BOS signed name-length lower-bound regression
+- [x] Verified PLRM §3.14.2 signed 16-bit name-length semantics; decoder uses `int16` correctly.
+- [x] Added `0x8000` (-32768) boundary rejection case to existing lexer test `TestDecodeBinaryObjectSequenceRejectsInvalidSystemNameReferences`.
+- [x] No production source change and no additional test file.
+- [ ] CI #3541 for source SHA `3c27121` queued; tests and quality gates remain unverified.
+- Plan: `docs/plans/2026-12-20-bos-signed-name-length-lower-bound-increment-1381.md`.
