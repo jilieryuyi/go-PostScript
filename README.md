@@ -4,7 +4,7 @@
 
 go-PostScript aims to provide a modular, embeddable PostScript language interpreter and graphics runtime implemented primarily in Go. The long-term compatibility target is **PostScript LanguageLevel 3**, including parsing, execution, graphics, fonts, image processing, and output devices.
 
-> **Project status:** Early implementation; not production-ready and not LanguageLevel-conformant. GitHub Actions has now executed the test suite on `main`, including `go test ./...`, 100.0% Go statement-coverage gates for Lexer and Parser, Race Detector, three bounded Fuzz targets, `go vet ./...`, and diagnostic artifact uploads (latest accepted run: CI #3821, source `7a0ab559`). These are implementation-quality checks, not proof of complete PostScript syntax or semantic conformance. Feature support is promoted only after reproducible tests and specification checks.
+> **Project status:** Early implementation; not production-ready and not LanguageLevel-conformant. GitHub Actions has executed the test suite on `main`, including `go test ./...`, 100.0% Go statement-coverage gates for Lexer and Parser, Race Detector, three bounded Fuzz targets, `go vet ./...`, and diagnostic artifact uploads (latest accepted run: CI #3825, source `ad214dc`). The suite also parses a public-domain real-world PostScript corpus. These checks and corpus evidence are not proof of complete PostScript syntax or semantic conformance. Feature support is promoted only after reproducible tests and specification checks.
 
 [English](#english) | [中文](#中文)
 
