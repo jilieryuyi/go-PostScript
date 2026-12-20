@@ -953,3 +953,9 @@
 ## 2026-12-20 — Increment 1452 validation closure
 - CI #3650 (`50639089973`) passed on source SHA `d01f8ee2e917034b303c6abb4a3f7d8ca939c581`: gofmt, full tests, Lexer/Parser 100.0% coverage and gate, Race, all three Fuzz targets, Vet, diagnostics upload and job completion.
 - Closed Increment 1452. The regression remains in `parser/parser_test.go`; no production code or new test files were added.
+
+## 2026-12-20 — Increment 1453: nested numeric-form public-source integration
+- Audited existing numeric Lexer grammar/range tests and Parser exponent, radix, and composite tests. Existing isolated coverage was broad; added one combined public-source integration case rather than duplicating individual unit cases.
+- Added nested array/procedure/dictionary source combining signed decimal integer, decimal-integer overflow promotion, decimal real, exponent-only and decimal-exponent reals, and radix integers across bases 8/16/36, separated by CRLF and comment trivia.
+- Asserted AST values/kinds, literal-name metadata, exact source slices and byte/line/column positions; added the valid input to the existing public API parity fuzz corpus.
+- Source commit: `5b404b33bbad18c1ced218bf919057e522f1b190`; hosted CI pending.
