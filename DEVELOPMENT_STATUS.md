@@ -1968,3 +1968,6 @@
 - [x] Checks include name token-kind transition, string/array executable propagation, immediate-name behavior, and primitive attribute ignoring.
 - [x] No production-code changes or new test files.
 - [ ] CI pending on source SHA `0dfecf4a6757df37a378213b164cb7de601bf27e`.
+
+- [x] CI #3788 gofmt found an extra blank line before the appended test; corrected in `9aab8e24ce3f04c802aa4a8d081ca53f9c59a64b`.
+- [ ] Replacement CI pending on corrected source SHA `9aab8e24ce3f04c802aa4a8d081ca53f9c59a64b`.
