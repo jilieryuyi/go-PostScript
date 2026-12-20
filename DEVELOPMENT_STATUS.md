@@ -627,3 +627,11 @@
 - [x] CI #3631 passed gofmt, full tests, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
 - Final source commit: `b015cb924c340045ec30e1fe9948cecbab2474a7`.
 - Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
+
+
+
+## Increment 1441 — IN PROGRESS
+- [x] Added nested BOS-to-ASCII continuation coverage for token variants 128–131.
+- [x] Asserted BOS end offset, sibling order, following integer value 7, and exact source span.
+- [ ] Hosted CI validation pending for source commit `162d128602d4996951bf66423ce28a13f2dbb75c`.
+- Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
