@@ -177,3 +177,13 @@
 - [x] Add regression cases in existing `lexer/lexer_test.go`; no new test file.
 - [ ] Verify targeted and full tests; CI #3562 run `50600884656` is pending for source SHA `8f25d3cb33057804f2cb1e70fbf0b08ea5e7f4dc`.
 - Plan archive: `docs/plans/2026-12-20-lexer-bos-decoder-header-count-consistency-increment-1391.md`.
+
+
+## Increment 1392 — BOS object-record and character-data boundary audit
+- [x] Audit the earliest non-empty String/Name offset and complete eight-byte object-record boundary.
+- [x] Audit unaligned String/Name byte offsets and overflow-safe payload range validation.
+- [x] Audit Array reference alignment, record-index bounds, character-data overlap, and empty-value semantics.
+- [x] Cross-reference existing consolidated Lexer regression/fuzz families; no demonstrated coverage gap and no new test file needed.
+- [ ] Run targeted/full tests, race, fuzz, vet, gofmt, and 100% Lexer/Parser statement coverage.
+- [ ] Reconcile CI #3564 for source SHA `8f25d3cb33057804f2cb1e70fbf0b08ea5e7f4dc`; test job remains queued with no executed steps.
+- Plan: `docs/plans/2026-12-20-bos-object-record-character-data-boundary-audit-increment-1392.md`.
