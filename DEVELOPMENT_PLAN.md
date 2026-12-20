@@ -1694,3 +1694,6 @@
 - [x] Asserted type-specific diagnostic, `*lexer.LexError`, no partial Program, and exact BOS introducer position.
 - [x] No new test file and no production-code changes.
 - [ ] Hosted CI pending on source SHA `5f0054cdfe088697a77f4646461ac6eeada2269c`.
+
+- [x] CI #3786 (run `50672656806`) caught an extra blank line before the appended test; removed the formatting-only issue in commit `f23a6c8105d02aff9466055fcf3812da721df55b`.
+- [ ] Replacement CI pending on corrected source SHA `f23a6c8105d02aff9466055fcf3812da721df55b`.
