@@ -67,3 +67,10 @@ PLANNED — archived before implementation.
 - [x] Full `go test ./...` passed.
 - [ ] Lexer/Parser coverage enforcement, Race, three Fuzz targets, Vet, and diagnostics are running/pending.
 - Status remains IMPLEMENTED — ACCEPTANCE PENDING.
+
+
+### CI #3814 additional gates
+- [x] Lexer and Parser coverage collection completed.
+- [x] Both 100.0% statement coverage enforcement gates passed.
+- [x] Coverage reports uploaded.
+- [ ] Race, three Fuzz targets, Vet, and diagnostics remain pending.
