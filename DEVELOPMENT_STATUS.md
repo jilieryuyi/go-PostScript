@@ -2200,3 +2200,11 @@
 - [x] Exact gofmt alignment failure corrected without modifying test behavior.
 - [x] Replacement CI #3806 passed all gates on the corrected source SHA.
 - Plan: docs/plans/2026-12-21-ci-gofmt-reconciliation-increment-1517.md.
+
+
+## Increment 1518 — PLANNED
+- [x] Plan archived before implementation.
+- [ ] ParseSource integration matrix for Display PostScript-only token types 147/148 and unassigned token types 150–159.
+- [ ] Correct the existing misleading test label for type 147.
+- [ ] Full hosted CI pending.
+- Plan: docs/plans/2026-12-21-postscript-parsesource-binary-reserved-token-boundaries-increment-1518.md.
