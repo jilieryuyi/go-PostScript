@@ -16165,6 +16165,7 @@ func FuzzParseSourcePublicAPIParity(f *testing.F) {
 		[]byte("% comment\r\n[1 2]"),
 		[]byte("<< /a [1] /b {2} >>"),
 		[]byte("[12 1.5 true false null mark exec /lit //imm (text) <4142> { add } << /key [7] >>]"),
+		[]byte("% numeric integration\\r\\n[+17 9223372036854775808 34.5 1E6 -2.5e-1 16#FFFE]\\r\\n{ .125e+2 8#1777 }\\r\\n<< /radix 36#Z /exponent 1.0E-5 >>"),
 		[]byte("%!PS-Adobe-3.0\n%%BoundingBox: 0 0 300 200\n/Helvetica findfont 12 scalefont setfont\n72 720 moveto (Hello, PostScript!) show showpage\n%%EOF\n"),
 		[]byte("%!PS-Adobe-3.0\n%%LanguageLevel: 2\n<< /PageSize [612 792] /ImagingBBox null >> setpagedevice\n"),
 		[]byte("%!PS-Adobe-3.0\n%%LanguageLevel: 3\n[/DeviceN [/Cyan /Magenta /Yellow /Black] /DeviceCMYK { pop pop pop pop 0 0 0 1 }] setcolorspace\n"),
@@ -44578,3 +44579,90 @@ func TestParseNestedCompositeAtomKindsPreserveExecutionAndSourceSpans(t *testing
 	}
 	checkSpans(root)
 }
+
+
+func TestParseNestedNumericFormsPreserveValuesAndSourcePositions(t *testing.T) {
+	source := "% numeric integration\r\n[+17 9223372036854775808 34.5 1E6 -2.5e-1 16#FFFE]\r\n{ .125e+2 8#1777 }\r\n<< /radix 36#Z /exponent 1.0E-5 >>"
+	program, err := ParseSource([]byte(source))
+	if err != nil {
+		t.Fatalf("ParseSource() error = %v", err)
+	}
+	if program == nil || len(program.Nodes) != 3 {
+		t.Fatalf("program = %#v, want array, procedure, dictionary roots", program)
+	}
+
+	positionAt := func(offset int) lexer.Position {
+		position := lexer.Position{Offset: 0, Line: 1, Column: 1}
+		for i := 0; i < offset; i++ {
+			switch source[i] {
+			case '\r':
+				position.Line++
+				position.Column = 1
+				if i+1 < offset && source[i+1] == '\n' {
+					i++
+				}
+			case '\n':
+				position.Line++
+				position.Column = 1
+			default:
+				position.Column++
+			}
+		}
+		position.Offset = offset
+		return position
+	}
+
+	assertAtom := func(parent Node, index int, kind lexer.Kind, spelling string, value any) {
+		t.Helper()
+		if index >= len(parent.Children) {
+			t.Fatalf("%v child count = %d, missing child %d", parent.Kind, len(parent.Children), index)
+		}
+		node := parent.Children[index]
+		if node.Kind != AtomNode || node.Token.Kind != kind ||
+			node.Token.Text != spelling || node.Token.Value != value || node.Executable {
+			t.Errorf("child %d = %#v; want atom kind=%s text=%q value=%#v executable=false",
+				index, node, kind, spelling, value)
+			return
+		}
+		start := strings.Index(source, spelling)
+		if start < 0 {
+			t.Fatalf("source does not contain token spelling %q", spelling)
+		}
+		wantStart, wantEnd := positionAt(start), positionAt(start+len(spelling))
+		if node.Token.Start != wantStart || node.Token.End != wantEnd {
+			t.Errorf("token %q span = [%+v, %+v), want [%+v, %+v)",
+				spelling, node.Token.Start, node.Token.End, wantStart, wantEnd)
+		}
+		if got := source[node.Token.Start.Offset:node.Token.End.Offset]; got != spelling {
+			t.Errorf("token %q source slice = %q, want exact spelling", spelling, got)
+		}
+	}
+
+	array := program.Nodes[0]
+	if array.Kind != ArrayNode || len(array.Children) != 6 {
+		t.Fatalf("array = %#v, want six numeric children", array)
+	}
+	assertAtom(array, 0, lexer.Integer, "+17", int64(17))
+	assertAtom(array, 1, lexer.Real, "9223372036854775808", float64(9223372036854775808))
+	assertAtom(array, 2, lexer.Real, "34.5", float64(34.5))
+	assertAtom(array, 3, lexer.Real, "1E6", float64(1e6))
+	assertAtom(array, 4, lexer.Real, "-2.5e-1", float64(-0.25))
+	assertAtom(array, 5, lexer.Integer, "16#FFFE", int64(65534))
+
+	procedure := program.Nodes[1]
+	if procedure.Kind != ProcedureNode || len(procedure.Children) != 2 {
+		t.Fatalf("procedure = %#v, want two numeric children", procedure)
+	}
+	assertAtom(procedure, 0, lexer.Real, ".125e+2", float64(12.5))
+	assertAtom(procedure, 1, lexer.Integer, "8#1777", int64(1023))
+
+	dictionary := program.Nodes[2]
+	if dictionary.Kind != DictionaryNode || len(dictionary.Children) != 4 {
+		t.Fatalf("dictionary = %#v, want two key/value pairs", dictionary)
+	}
+	assertAtom(dictionary, 0, lexer.LiteralName, "/radix", "radix")
+	assertAtom(dictionary, 1, lexer.Integer, "36#Z", int64(35))
+	assertAtom(dictionary, 2, lexer.LiteralName, "/exponent", "exponent")
+	assertAtom(dictionary, 3, lexer.Real, "1.0E-5", float64(1e-5))
+}
+
