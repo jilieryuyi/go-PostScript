@@ -1638,3 +1638,11 @@
 - CI #3732 (run 50659925130) passed gofmt but failed tests/Race due to the invalid fixture and was superseded.
 - Final CI #3733 (run 50660095862) passed all 20 workflow steps on the corrected exact source SHA: gofmt, full tests, both 100% statement coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
 - No production changes and no new test files; tests remain grouped in parser/parser_test.go.
+
+
+## 2026-12-21 — Increment 1489 计划归档
+- 依据 PLRM 第三版 §3.2.2，规划 radix 2–36 的无符号整数边界回归：每个进制验证 `2^64-1` 的二进制补码映射，以及 `2^64` 的范围错误。
+- 补齐 Lexer.All()/Next() 对 radix 溢出的错误一致性、CRLF 源位置、游标边界和后续 token 恢复验证。
+- 测试继续集中在 `lexer/lexer_test.go`，不新增测试文件；若无可复现生产缺陷，不修改生产代码。
+- Increment 1488 的最终源码 SHA `2a12f081fcbbdc15078080667a0af9484d692e77` 已由 CI #3733（run `50660095862`）完整验证成功。
+- 计划：`docs/plans/2026-12-21-postscript-lexer-radix-integer-overflow-recovery-increment-1489.md`。
