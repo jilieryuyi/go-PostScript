@@ -6664,3 +6664,9 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Updated two parser tests to expect offset-only diagnostic normalization and removed extra blank lines in `parser/parser_test.go` and `vm/vm_test.go`.
 - [x] Source/test commit: `df2e175`.
 - [ ] CI #3422 (run `50571221778`) queued; no validation pass claimed.
+
+
+## Increment 1274 — Object three-node dictionary cycle regression
+- [x] Archived the plan before test edits.
+- [ ] Correct the assertion to read the mutated key through the third-to-first dictionary reference.
+- [ ] Wait for CI #3422 (run `50571221778`) to finish before editing, so the current BOS/parser validation run is not cancelled.
