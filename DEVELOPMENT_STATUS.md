@@ -2294,3 +2294,10 @@
 - [x] No production code changes; test remains in parser/parser_test.go.
 - [ ] Await full hosted CI on source SHA 6173bc3518617473296e20aaf4e6b84e69ac87e3.
 - Plan: docs/plans/2026-12-21-postscript-parsesource-standalone-binary-primitives-increment-1520.md.
+
+
+### Increment 1520 — CI #3812 initial results
+- [ ] gofmt failed on formatting in the new native-endian float32 test fixture; defer source fix until run terminates.
+- [x] Lexer/Parser 100.0% coverage gates, Race, and Lexer Fuzz passed.
+- [ ] Full tests skipped; Parser Source Fuzz running, remaining gates pending.
+- Increment remains acceptance-pending.
