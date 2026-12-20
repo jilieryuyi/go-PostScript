@@ -6195,3 +6195,13 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Local gofmt, focused VM tests, `go test ./...`, race, fuzz, and vet have not been executed; no pass is claimed.
 - CI: no workflow run and no combined status checks are visible for test commit `3a306af91c5195cca84ee2aed0e96ddb450e9c6a`. Validation pending.
 - Plan archive: `docs/plans/2026-12-20-vm-random-state-integrity-increment-1250.md`.
+
+
+## Increment 1251 — VM permanent dictionary-stack integrity
+- [x] Operator callback boundaries now validate dictionary-stack entries and the permanent systemdict/userdict base.
+- [x] Permanent dictionary removal, reordering/replacement, or nil entries are rejected; failed execution restores the entry dictionary-stack snapshot.
+- [x] Valid temporary dictionary scopes remain supported.
+- [x] Added grouped regression tests in `vm/vm_test.go`; no new test file.
+- [ ] Local gofmt, focused VM tests, `go test ./...`, race, fuzz, and vet have not been executed; no pass is claimed.
+- CI: no workflow run and no combined status checks are visible for test commit `ccf32de981ff289f7a1eb52a0d747d90c296d7e0`. Validation pending.
+- Plan archive: `docs/plans/2026-12-20-vm-permanent-dictionary-integrity-increment-1251.md`.
