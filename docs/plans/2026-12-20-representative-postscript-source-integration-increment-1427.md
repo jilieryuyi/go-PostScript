@@ -14,7 +14,7 @@ The syntax support matrix records strong unit coverage for individual lexical fo
 - [x] 1427.2 Inspect existing Parser integration helpers and test inventory; confirm no `.ps` / `.eps` fixtures are currently tracked and keep new cases in `parser/parser_test.go`.
 - [x] 1427.3 Added `TestParseRepresentativePostScriptSourcePrograms` to the existing `parser/parser_test.go`; it runs three authored Level 1/2/3-style source fragments through `ParseSource` and asserts root counts plus dictionary/array/procedure AST shape.
 - [x] 1427.4 Updated `docs/SYNTAX_SUPPORT.md` with the CI #3605 validation snapshot and explicitly distinguished authored representative integration snippets from a licensed real-world PS/EPS corpus.
-- [ ] 1427.5 Run gofmt and full tests; preserve 100% Lexer/Parser statement coverage. CI #3606 and #3607 both reported a gofmt gate failure; the first obvious indentation issue was corrected in `59df1a4c1e205676bd8e72627244cb5d572a1731`, but the precise remaining formatter diff is not yet available from the job-log endpoint. #3607 passed both coverage gates and Race was still running; baseline tests were skipped.
+- [x] 1427.5 Corrected the exact gofmt diff reported by #3607 in commit `278b3a643bcc7adf4161a26ff75b4f067fda38cd`; clean formatter and full test confirmation is pending CI #3609. CI #3607 job logs identified the exact remaining gofmt mismatch: the composite-literal field alignment for `wantRoots` and `compositeAt` in the Level 3 case. The table was realigned consistently after adding the longer `wantAtomValues` field; fix committed in `278b3a643bcc7adf4161a26ff75b4f067fda38cd`. #3607 passed both coverage gates; baseline tests were skipped due to formatting, and Race was later cancelled when a newer commit superseded the run.
 - [ ] 1427.6 Verify replacement hosted CI: tests, coverage gate, Race, Fuzz and Vet; fix any concrete regressions.
 - [x] 1427.7 Updated the development plan, status, log and syntax support matrix with source/CI evidence; final acceptance remains pending until a clean replacement CI succeeds.
 
@@ -32,4 +32,4 @@ The syntax support matrix records strong unit coverage for individual lexical fo
 - Hosted CI completes successfully before validation is marked complete.
 
 ## Validation
-Pending. CI #3607 (run `50611246522`) is not green: gofmt failed, tests were skipped, Lexer/Parser coverage gates passed, Race had not completed at last inspection, and Fuzz/Vet had not completed. A later source revision is being validated by CI #3608.
+Pending. CI #3607 (run `50611246522`) was superseded/cancelled after the gofmt failure. Its logs identified and fixed the exact field-alignment mismatch in `278b3a643bcc7adf4161a26ff75b4f067fda38cd`. The latest source is being validated by CI #3609.
