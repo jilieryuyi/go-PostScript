@@ -18,14 +18,14 @@ Complete the positive-path source-to-AST coverage for homogeneous IEEE-754/nativ
 - [x] Archive this plan before source changes.
 - [x] Inspect Lexer representation mapping and existing exhaustive Lexer tests.
 - [x] Confirm Parser currently has end-to-end exceptional-value rejection for all four encodings.
-- [ ] Add positive finite source-to-AST cases to the existing `parser/parser_test.go`.
-- [ ] Verify signed zero, subnormal values, maximum finite values, and next-token offsets.
+- [x] Added `TestParseHomogeneousIEEE754FiniteSourceToAST` to the existing `parser/parser_test.go`; no new test file.
+- [x] Added assertions for signed zero, positive/negative minimum subnormals, positive/negative maximum finite values, AST Real type/value bit patterns, and trailing-token source offsets.
 - [ ] Run gofmt, focused Parser tests, full test suite, coverage, race, fuzz, and vet in CI.
 - [ ] Record the exact CI job status and diagnostics; queued/cancelled runs are not passes.
 - [ ] Update plan/status/log with commit IDs and validation evidence.
 
 ## CI baseline
-- Go CI #3390 (run ID `50563416929`) validates source commit `4c06520cf5a0ffc7e5248261f0ee4ccb034c9cef`.
+- Go CI #3390 (run ID `50563416929`) remained queued for hours with zero steps. The new source commit `ce81c9aad642d7d5915a5bf130dce6ae23f7c65d` triggered CI #3391 (run ID `50563888513`), which is the current validation run.
 - Its sole `test` job remains queued with no steps executed as of plan creation.
 - Workflow concurrency group is `go-postscript-ci-v2-${{ github.ref }}` with `cancel-in-progress: true`; avoid another Go-source push until #3390 starts or finishes.
 - Documentation-only changes do not match the workflow's push path filters (`**.go`, `go.mod`, `go.sum`, `.github/workflows/**`), so plan/status/log updates will not trigger or supersede the Go CI run.
@@ -34,4 +34,4 @@ Complete the positive-path source-to-AST coverage for homogeneous IEEE-754/nativ
 Use the existing `parser/parser_test.go`. Keep Lexer coverage in `lexer/lexer_test.go`; do not add one-file-per-case tests.
 
 ## Status
-Plan archived; source/test implementation pending. No test result is claimed.
+Source/test implementation committed in `ce81c9aad642d7d5915a5bf130dce6ae23f7c65d`; CI #3391 is queued and validation remains pending. No test result is claimed.
