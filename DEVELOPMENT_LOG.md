@@ -2628,3 +2628,11 @@
 - 代码提交：`e628208509e5b5deda602821a198500cdf96734e`；注释修订：`ec7b99458a5b6405c89f40ebe62d21277e1d33a5`。
 - 增量计划：`docs/plans/2026-12-20-bos-cycle-nested-closure-increment-1367.md`。
 - 前一轮 CI #50591252299：格式检查、Lexer/Parser 100% 语句覆盖率、三组 Fuzz 和 Vet 通过；普通测试与 Race 因该断言失败。修订后的完整 CI 尚待执行，不提前宣称通过。
+
+
+## 2026-12-20 — Increment 1368: correct W-rooted active-cycle closure
+- 重新按 DFS 活动路径审查对象表。以 W 为入口时，活动路径为 W -> X -> Z；Z 的子对象引用 W，而 W 已在活动路径中，因此必须在 Z.Children[0] 直接生成空闭合节点，不能再次展开 W。
+- 修正 Increment 1367 中仍然错误的深层展开预期，更新既有 `assertFromW`。只改 `parser/parser_test.go`，不新增测试文件，不修改生产代码。
+- 提交：`8d1333dc9f5450f3dd0a7e11377b4008fdcfa06c`。
+- 计划归档：`docs/plans/2026-12-20-bos-cycle-active-w-closure-increment-1368.md`。
+- CI #50593050968 上次检查仍为 Queued；当前修订尚无执行结果，不能宣称测试通过。
