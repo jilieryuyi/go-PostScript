@@ -41842,6 +41842,73 @@ func TestSyntaxErrorNilReceiverError(t *testing.T) {
 }
 
 
+// TestParseBOSIEEE754NonFiniteRealSourceToAST rejects exceptional scale-zero
+// Type 2 real values after the Lexer has decoded the BOS object sequence.
+func TestParseBOSIEEE754NonFiniteRealSourceToAST(t *testing.T) {
+	formats := []struct {
+		name      string
+		tokenType byte
+		little    bool
+		native    bool
+	}{
+		{name: "ieee-big-endian", tokenType: 128},
+		{name: "ieee-little-endian", tokenType: 129, little: true},
+		{name: "native-big-header", tokenType: 130, native: true},
+		{name: "native-little-header", tokenType: 131, little: true, native: true},
+	}
+	patterns := []struct {
+		name string
+		bits uint32
+	}{
+		{name: "positive-infinity", bits: 0x7f800000},
+		{name: "negative-infinity", bits: 0xff800000},
+		{name: "quiet-nan", bits: 0x7fc12345},
+	}
+
+	for _, format := range formats {
+		t.Run(format.name, func(t *testing.T) {
+			for _, pattern := range patterns {
+				t.Run(pattern.name, func(t *testing.T) {
+					source := []byte{format.tokenType, 1, 0, 12}
+					if format.little {
+						binary.LittleEndian.PutUint16(source[2:4], 12)
+					} else {
+						binary.BigEndian.PutUint16(source[2:4], 12)
+					}
+					record := bosParserObject(2, 0, pattern.bits, format.little)
+					if format.native {
+						binary.NativeEndian.PutUint32(record[4:8], pattern.bits)
+					}
+					source = append(source, record...)
+
+					tokens, err := lexer.New(source).All()
+					if err != nil {
+						t.Fatalf("lex BOS Type 2 non-finite real source: %v", err)
+					}
+					if len(tokens) != 2 || tokens[0].Kind != lexer.BinaryObjectSequence || tokens[1].Kind != lexer.EOF {
+						t.Fatalf("tokens = %#v, want BOS token and EOF", tokens)
+					}
+
+					program, err := New(tokens).Parse()
+					if program != nil {
+						t.Fatalf("program = %#v, want rejection of non-finite BOS real", program)
+					}
+					syntaxErr, ok := err.(*SyntaxError)
+					if !ok {
+						t.Fatalf("parse error = %T (%v), want *SyntaxError", err, err)
+					}
+					if syntaxErr.Message != "binary real object has non-finite payload" {
+						t.Fatalf("error message = %q, want non-finite BOS real diagnostic", syntaxErr.Message)
+					}
+					if syntaxErr.Position != tokens[0].Start {
+						t.Fatalf("error position = %+v, want BOS start %+v", syntaxErr.Position, tokens[0].Start)
+					}
+				})
+			}
+		})
+	}
+}
+
 // TestParseBOSIEEE754FiniteRealSourceToAST covers scale-zero Type 2 records
 // across all BOS byte-order and native-real token variants.
 func TestParseBOSIEEE754FiniteRealSourceToAST(t *testing.T) {
