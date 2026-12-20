@@ -1218,3 +1218,8 @@
 - [x] Added delimiter-adjacency public ParseSource matrix and FuzzParseSourcePublicAPIParity seed.
 - [x] Tests remain consolidated in parser/parser_test.go; no production changes or new test files.
 - [ ] Run gofmt, full tests, coverage, Race, Fuzz, Vet, and hosted CI; correct any failures before closure.
+
+
+### Increment 1472 CI follow-up
+- [x] Corrected the FuzzParseSourcePublicAPIParity seed to encode an actual CRLF sequence (rather than literal backslash characters).
+- [ ] CI #3700 is still running against the preceding source commit; validate the corrected main HEAD separately and record the final successful run.
