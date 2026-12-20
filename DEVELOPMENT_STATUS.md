@@ -2093,3 +2093,10 @@
 - [ ] Public ParseSource malformed-reference matrix and exact-end empty-reference integration check.
 - [ ] Full quality gates and hosted CI on final source SHA.
 - Plan: docs/plans/2026-12-21-postscript-bos-array-reference-parsesource-increment-1514.md.
+
+
+### Increment 1514 — BOS array-reference validation through ParseSource — IN PROGRESS
+- [x] ParseSource integration matrix committed in parser/parser_test.go (source SHA 687606f140572667758c2bf2b7569ff8e0188fee).
+- [x] Covers malformed alignment/ranges/character-data overlap and exact-end empty-reference success across four encodings and four contexts.
+- [ ] CI #3803 full acceptance: gofmt, tests, 100% Lexer/Parser coverage, Race, three Fuzz targets, Vet.
+- Plan: docs/plans/2026-12-21-postscript-bos-array-reference-parsesource-increment-1514.md.
