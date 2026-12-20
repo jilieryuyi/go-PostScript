@@ -2295,3 +2295,10 @@
 - Audited the Code Golf Stack Exchange binary-token example and the linked luser-dr00g/G repository. The page contains explanatory byte placeholders/editor-entry notation rather than a verified byte-exact downloadable mixed-encoding source; the linked repository does not establish such a fixture or inspected redistribution license. Both were rejected as corpus sources.
 - Confirmed existing Dore Tree fixture remains ASCII-only; its controlled binary-token mutation is not native mixed-encoding provenance.
 - No fixture/test or production source change made. Increment 1529 remains IN PROGRESS / SOURCE DISCOVERY BLOCKED. Do not claim acceptance until a native byte-preserved, rights-cleared source is found and CI passes.
+
+
+## 2026-12-21 — Increment 1529 research checkpoint 2
+- Located Ghostscript documentation for optional `btoken` support and the binary-token scanner implementation source files. These are authoritative implementation leads, not fixture evidence.
+- Rechecked PLRM Third Edition: ordinary binary token encodings and binary object sequences are distinct formats; test corpus classification must not conflate them.
+- Logged Leptonica's `ps2png-binary` helper as an unverified lead because "binary" is ambiguous without inspecting its actual input bytes.
+- No fixture/test or production source change made; no native mixed-encoding bytes or fixture-specific redistribution rights verified yet. Increment 1529 remains IN PROGRESS / SOURCE DISCOVERY BLOCKED.
