@@ -52,3 +52,11 @@
 - 现有 `lexer/lexer_test.go` 已覆盖上述主要边界，本轮未确认新缺陷，不添加冗余测试或猜测性源码修改。
 - 本地浅克隆因容器无法解析 github.com 而未能启动；CI #3539 仍 queued，不能宣称本轮测试已通过。
 - 计划：`docs/plans/2026-12-20-ascii-binary-mixed-stream-audit-increment-1378.md`。
+
+
+## 2026-12-20 — Increment 1379 Token 149 字面数组属性回归保护
+- 对照 PLRM 第三版 §3.14，确认 Homogeneous Number Array（Token 149）必须生成 literal array object。
+- 在现有 `parser/parser_test.go` 的 `TestParseBinaryBooleanAndHomogeneousArray` 中增加 `Node.Executable == false` 断言；当前生产实现已经符合规范，因此本次只强化回归保护，没有修改生产逻辑。
+- 没有新增测试文件。测试提交 `858443f693d2fab01e35f54be2ce3ea68a234ff0`。
+- Go CI #3540（run `50596409278`）对应上述源码 SHA，当前 queued；未声称测试通过或覆盖率通过。
+- 计划：`docs/plans/2026-12-20-homogeneous-number-array-literal-attribute-increment-1379.md`。
