@@ -15859,12 +15859,20 @@ func FuzzParseSourceWithSystemNameResolverParity(f *testing.F) {
 			wantValue := fmt.Sprintf("sys_%08x", indices[i])
 			switch kinds[i] {
 			case 3:
-				wantKind := lexer.LiteralName
-				if executable[i] {
-					wantKind = lexer.Name
-				}
-				if child.Token.Kind != wantKind || child.Token.Value != wantValue || child.Executable != executable[i] {
-					t.Fatalf("Type 3 child %d = %#v executable=%t, want %s %q executable=%t", i, child.Token, child.Executable, wantKind, wantValue, executable[i])
+				if indices[i]%11 == 10 {
+					encoded, ok := child.Token.Value.(lexer.EncodedSystemName)
+					if child.Token.Kind != lexer.EncodedName || !ok || encoded.Index != indices[i] ||
+						encoded.Literal == executable[i] || child.Executable != executable[i] {
+						t.Fatalf("unresolved Type 3 child %d = %#v executable=%t, want encoded index %d literal=%t executable=%t", i, child.Token, child.Executable, indices[i], !executable[i], executable[i])
+					}
+				} else {
+					wantKind := lexer.LiteralName
+					if executable[i] {
+						wantKind = lexer.Name
+					}
+					if child.Token.Kind != wantKind || child.Token.Value != wantValue || child.Executable != executable[i] {
+						t.Fatalf("Type 3 child %d = %#v executable=%t, want %s %q executable=%t", i, child.Token, child.Executable, wantKind, wantValue, executable[i])
+					}
 				}
 			case 6:
 				if child.Token.Kind != lexer.ImmediatelyEvaluatedName || child.Executable {
