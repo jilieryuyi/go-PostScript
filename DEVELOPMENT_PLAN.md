@@ -923,3 +923,12 @@
 - [x] Kept tests grouped in `parser/parser_test.go`; no production changes or new test files.
 - [x] CI #3661 (`50641619893`) passed gofmt, full tests, Lexer/Parser 100.0% statement coverage and gates, Race, all three Fuzz targets, Vet, diagnostics upload and job completion on source SHA `07e76682081c4b3794471901f83127574de42adb`.
 - [x] Closed Increment 1456. This is focused integration evidence, not a claim of complete PLRM conformance.
+
+
+## Increment 1457 — Binary token introducer bytes in public-source string/comment contexts
+- [x] Archived the detailed plan before implementation: `docs/plans/2026-12-20-binary-introducer-context-public-source-integration-increment-1457.md`.
+- [x] Added a table-driven `ParseSource` regression for every byte 0x80–0x9f, proving exact literal-string preservation, comment skipping, and correct following integer/source positions.
+- [x] Added a representative high-byte string/comment sample to the existing Parser arbitrary-source Fuzz corpus.
+- [x] Tests remain grouped in `parser/parser_test.go`; no new test file.
+- [ ] Validate gofmt, full tests, 100% Lexer/Parser coverage gates, Race, all Fuzz targets, Vet, and final CI completion; repair any failures.
+- [ ] Close only after all hosted CI gates pass.
