@@ -2540,3 +2540,11 @@
 - [x] Race detector passed.
 - [x] Lexer grammar Fuzz passed.
 - [ ] Parser source Fuzz, Parser token Fuzz, Vet, and diagnostics pending.
+
+
+## Increment 1522 — COMPLETED
+- [x] Representative original EPS/DSC ParseSource smoke test and shared public parity Fuzz seed.
+- [x] CI #3823 / run 50681466241 SUCCESS on source SHA fb0a2abab9668e582a837afb1d67ada60374aed1.
+- [x] gofmt, full tests, 100% Lexer/Parser statement coverage, Race, all three Fuzz targets, Vet, and diagnostics upload passed.
+- [x] No production code changes; all Parser tests remain in parser/parser_test.go.
+- Plan: docs/plans/2026-12-21-representative-postscript-eps-source-corpus-increment-1522.md.
