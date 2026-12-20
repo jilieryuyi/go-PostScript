@@ -1090,3 +1090,13 @@
 - [x] Extended the existing FuzzParseSourcePublicAPIParity corpus; all tests remain in parser/parser_test.go.
 - [x] Corrected the gofmt issue before final validation.
 - [x] CI #3687 (`50647173550`) passed gofmt, full tests, 100.0% Lexer/Parser coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup on tested source SHA `86a944da5e1a0931994db77e9054ab5904110ddc`.
+
+
+## Increment 1466 — PLRM numeric grammar through public ParseSource
+- [ ] Audit existing public Parser numeric coverage and confirm the integration assertion gap.
+- [ ] Add table-driven public ParseSource cases for decimal/radix integers, real/exponent forms, and numeric-lookalike executable names.
+- [ ] Assert AST token kind/value, original spelling/source slice, byte/line/column spans, and execution attributes.
+- [ ] Extend FuzzParseSourcePublicAPIParity with a compact mixed numeric seed.
+- [ ] Keep tests in parser/parser_test.go; no new test file.
+- [ ] Validate all hosted CI gates and repair failures before closure.
+- Detailed plan archived: docs/plans/2026-12-20-plrm-numeric-grammar-public-parse-source-integration-increment-1466.md.
