@@ -2108,3 +2108,6 @@
 
 
 - CI #3817 的 gofmt 仍是唯一失败项；本地复现确认 `malformedCase` 的 `name` 与 `raw` 字段各需增加一个对齐空格。Race、三项 Fuzz、Vet 和诊断上传均通过。已在 `0533c69383ff72ebd4f0a3dbca29e6904ba62789` 修正完整结构体字段对齐。
+
+
+- CI #3818 已通过 gofmt 和完整 `go test ./...`，新增 84 组畸形二进制基础 Token 的 ParseSource 失败原子性用例全部通过；覆盖率、Race、Fuzz、Vet 和诊断产物继续执行。
