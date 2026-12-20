@@ -7677,3 +7677,9 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Correct W-rooted assertion in existing `parser/parser_test.go`; no production change expected.
 - [ ] Full CI revalidation pending.
 - Plan archive: `docs/plans/2026-12-20-bos-cycle-w-root-assertion-increment-1366.md`.
+
+
+### Increment 1366 progress
+- [x] Corrected W-rooted BOS cycle shape in existing `parser/parser_test.go`; no production parser code changed.
+- [x] Commit: `3f835d465b4d2554d025c510df02049d4f6c154b`.
+- [x] CI #50591252299 queued; no pass claimed.
