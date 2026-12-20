@@ -16,7 +16,7 @@ Close the public ParseSource integration gap at both ends of the extended BOS to
 - [x] Added public ParseSource rejection cases for extended count zero across all four token variants and top-level, array, procedure, and dictionary-value contexts.
 - [x] Asserted `*lexer.LexError`, no partial Program, and the exact BOS introducer position for every zero-count case.
 - [x] Kept all tests in the existing `parser/parser_test.go`; no additional parser test file.
-- [ ] Run focused tests and full hosted CI: gofmt, `go test ./...`, Lexer/Parser 100% statement-coverage gates, Race, all three Fuzz targets, and Vet.
+- [x] Ran focused tests and full hosted CI: gofmt, `go test ./...`, Lexer/Parser 100% statement-coverage gates, Race, all three Fuzz targets, and Vet.
 
 ## Acceptance criteria
 - Extended count 65,535 is accepted and all top-level objects are materialized in original order.
@@ -41,4 +41,11 @@ Close the public ParseSource integration gap at both ends of the extended BOS to
 ## CI follow-up
 - [x] CI #3784 confirmed the test suite, both 100% coverage gates, Race, and Lexer Fuzz passed.
 - [x] Corrected the gofmt failure caused by one extra blank line before the new test.
-- [ ] CI #3785 must pass all workflow steps on corrected source SHA `948584e17cc48512ccbd1fdc3f9560a2305038a6`.
+- [x] CI #3785 (run `50672030267`) passed every workflow step on corrected source SHA `948584e17cc48512ccbd1fdc3f9560a2305038a6`.
+
+
+## Completion
+- [x] CI #3785 completed successfully on `948584e17cc48512ccbd1fdc3f9560a2305038a6`.
+- [x] Maximum extended count 65,535 accepted and fully materialized for all four BOS encodings.
+- [x] Extended zero count rejected atomically across all four encodings and four source contexts.
+- [x] No production-code changes were necessary.
