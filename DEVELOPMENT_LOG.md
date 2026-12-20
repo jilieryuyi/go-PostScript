@@ -1817,3 +1817,10 @@
 - CI #3792（run `50673676534`）在源码 SHA `5f77e2bf33fbb29fb760f5600485eb22f1bd40d5` 全部通过：格式、全量测试、Lexer/Parser 100% 覆盖率、Race、三个 Fuzz、Vet、产物上传和清理。
 - Increment 1511 转向 public ParseSource 的 BOS tag 元数据保留与非法后续记录 tag 拒绝测试。
 - 继续将测试集中在 `parser/parser_test.go`。
+
+ 
+## 2026-12-21 — Increment 1511 实施，等待 CI
+- 新增 ParseSource BOS tag 保留测试：7 个代表性 tag 值 × 四种编码 × 四种上下文。
+- 新增后续对象记录 tag 非零的拒绝测试：四种编码 × 四种上下文，验证 LexError、无部分 Program 和 BOS 起始位置。
+- 测试均集中在 `parser/parser_test.go`，无生产代码改动。源码 SHA：`0c978f1ca6cfd3f25bcfba87ace9ad7f59ec693a`。
+- 等待该 SHA 的完整 CI 结果后再标记完成。
