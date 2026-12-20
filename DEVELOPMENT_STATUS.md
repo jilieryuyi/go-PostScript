@@ -940,3 +940,7 @@
 
 - [x] A second identical byte-slice/string mismatch remained in the whitespace integration helper; corrected in source commit `07e76682081c4b3794471901f83127574de42adb`.
 - [ ] Replacement CI pending.
+
+### Increment 1456 corrected CI progress
+- [x] CI #3661 gofmt and full `go test ./...` passed on source SHA `07e76682081c4b3794471901f83127574de42adb`.
+- [ ] Coverage, Race, Fuzz, Vet and final cleanup pending.
