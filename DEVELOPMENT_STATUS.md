@@ -6798,3 +6798,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Confirmed Parser coverage has no uncovered blocks; Lexer has one uncovered block at `lexer/binary.go:387-389`.
 - [x] Archived a focused plan for the in-window CRLF branch.
 - [ ] Implementation and CI validation pending; CI #3441 remains active and must not be cancelled by a source commit.
+
+
+## Increment 1290 — BOS header CRLF coverage checkpoint
+- [x] Added in-window CRLF branch regression; retained the cross-window pending-CR case.
+- [x] Corrected Parser mixed-newline expected column (offset 11, line 2, column 2).
+- [x] CI #3441: formatting passed; Parser coverage 100.0%; Lexer coverage 99.9% with one uncovered block at `binary.go:387-389`; test and Race jobs failed due to package failures; no race detector warning; three Fuzz targets and `go vet` passed.
+- [ ] CI #3443 validation pending; no Go tests locally executed.
+- Parser failures cluster around BOS shared/cyclic subgraph materialization, source positions, and resolver traversal. VM failures cluster around execution-stack markers, dictionary-stack invariants, rollback, and composite access. These remain open for separate evidence-based increments.
