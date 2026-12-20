@@ -858,3 +858,9 @@
 - [x] Public nested composite atom-kind/source-span integration test and parity fuzz seed committed.
 - [x] CI #3650 (`50639089973`) passed on source SHA `d01f8ee2e917034b303c6abb4a3f7d8ca939c581` across all required gates.
 - [x] No production changes; tests remain grouped in `parser/parser_test.go`.
+
+## Increment 1453 — IN PROGRESS
+- [x] Plan archived before source changes.
+- [x] Nested numeric-form public-source integration regression and parity fuzz seed committed to `main`: `5b404b33bbad18c1ced218bf919057e522f1b190`.
+- [x] Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
+- [ ] Hosted CI validation pending; no green result claimed.
