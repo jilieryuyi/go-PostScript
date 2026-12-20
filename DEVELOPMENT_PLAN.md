@@ -1823,3 +1823,13 @@
 - [ ] Complete gofmt, full tests, 100% Lexer/Parser coverage, Race, three Fuzz targets, Vet, and hosted CI on final source SHA.
 - Keep tests in parser/parser_test.go; no new test file.
 - Plan: docs/plans/2026-12-21-postscript-bos-array-reference-parsesource-increment-1514.md.
+
+
+### Increment 1514 — BOS array-reference validation through ParseSource — IN PROGRESS
+- [x] Existing Lexer/Parser array-reference boundary and graph tests audited.
+- [x] Added ParseSource matrix for unaligned offsets, ranges beyond record region, targets in character data, and ranges crossing into character data.
+- [x] Added exact-end zero-length array-reference ParseSource success case.
+- [x] Covered four BOS encodings and top-level/array/procedure/dictionary-value contexts; asserted LexError, source position, and failure atomicity.
+- [ ] Full quality gates and hosted CI on final source SHA.
+- Tests remain in parser/parser_test.go; no new test file or production change.
+- Plan: docs/plans/2026-12-21-postscript-bos-array-reference-parsesource-increment-1514.md.
