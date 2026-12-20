@@ -1204,3 +1204,11 @@
 - [x] Added public ParseSource integration tests for hash-suffixed names in array, procedure, and dictionary contexts.
 - [x] Verified hash is ordinary name data, literal/executable semantics, exact source spellings and CRLF-aware spans.
 - [x] Corrected duplicate source-spelling offset handling; CI #3699 (`50650921705`) passed every step on SHA `98cec1013b9bd0e387609045411f1d776578a390`.
+
+
+## Increment 1472 — PLANNED
+- [x] Detailed plan archived before implementation.
+- [ ] Public ParseSource delimiter-adjacency matrix for executable and literal names.
+- [ ] Exact AST, source spelling, and byte/line/column span assertions.
+- [ ] Tests remain consolidated in parser/parser_test.go; no new test file.
+- [ ] Full hosted CI validation required before completion.

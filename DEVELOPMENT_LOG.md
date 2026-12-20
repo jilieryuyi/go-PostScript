@@ -1325,3 +1325,8 @@
 - CI #3699 (`50650921705`) completed successfully. All steps passed: gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage gates, Race Detector, all three Fuzz targets, `go vet ./...`, diagnostics upload, runner cleanup, and job completion.
 - CI #3698 failed because the test helper reused the first occurrence offset for repeated spelling `#GG`; corrected helper now searches forward in source order. The corrected commit was fully validated.
 - Coverage tests include hash names in array/procedure/dictionary contexts, preserving ordinary-name classification and exact source metadata. All tests remain in parser/parser_test.go; no production changes or new test files.
+
+
+## 2026-12-21 — Increment 1472 planned
+- Existing Lexer delimiter tests and Parser name tests are present, but a public ParseSource integration matrix for names directly adjacent to structural delimiters was not found.
+- Archived the detailed plan before implementation. Planned test location: parser/parser_test.go; no new test file.
