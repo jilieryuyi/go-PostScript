@@ -1302,3 +1302,11 @@
 - [x] Corrected the dictionary-key test fixture's slash-inclusive source offset after CI #3710 failure; no production parser defect.
 - [x] Tests consolidated in parser/parser_test.go; no new test file or production changes.
 - [x] CI #3711 passed every workflow step on SHA `7b04e8a770100ea69cb844d12e847705b98f89b9`.
+
+
+## Increment 1476 — IN PROGRESS
+- [x] Detailed plan archived before implementation.
+- [x] Added exhaustive nested high-bit name corpus seed to FuzzParseSourcePublicAPIParity.
+- [x] Seed is below the 512-byte input cap and preserves the existing parity oracle.
+- [x] Test remains consolidated in parser/parser_test.go; no production changes or new test files.
+- [ ] CI #3712 and all validation gates pending.
