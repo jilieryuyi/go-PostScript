@@ -213,3 +213,11 @@ Restore a trustworthy green test baseline before adding Increment 1267's new str
 - [x] Corrected the numeric alias test's length expectation: when integer and real keys are equal, the second Put replaces the value and dictionary length remains 1.
 - [x] Follow-up commit `942024f2abacff19fa38058d1c7ec64c52987f29`.
 - [ ] CI #3410 validates syntax, formatting, Lexer/Parser coverage, and the actual Object/Parser/VM test set.
+
+
+## VM production-fix candidates confirmed by source inspection
+- [x] `round` implementation currently uses `fraction < -0.5`; exact negative half ties therefore round toward zero, contradicting the existing test expectation and PostScript round semantics. Change to `fraction <= -0.5` and retain toward-greater behavior for positive half ties.
+- [x] `Execute.executeOperator` returns configuration/integrity errors before considering an operator's own returned error. This masks the original operator failure when a callback both mutates context and returns an error; defer integrity error selection until after preserving the wrapped callback error, while still reporting integrity errors when callback returned nil.
+- [x] `operatorWhere` currently passes a String object with `*object.String` payload directly to DictionaryStack.Find; the dictionary layer rejects that representation. Normalize String key payload to byte/text form before lookup, without changing the caller's operand object.
+- [ ] Confirm control-scope failures (stop/stopped, loop/repeat, marker cleanup and budget accounting) with CI #3410 logs before changing marker algorithm.
+- [ ] Confirm parser BOS AST wrapper/cycle failures and lexer diagnostic precedence from CI #3410 before source changes.
