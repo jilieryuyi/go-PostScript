@@ -2225,3 +2225,11 @@
 - [ ] Verify an actual byte-preserved mixed-encoding .ps asset and its individual redistribution terms.
 - [ ] Add a rights-cleared fixture and Parser regression; all test cases remain grouped in parser/parser_test.go.
 - Plan: docs/plans/2026-12-21-native-mixed-encoding-postscript-corpus-increment-1529.md.
+
+
+### Increment 1529 — research checkpoint 3
+- [x] Audited the upstream Ghostscript source tree: located implementation/support resources and ordinary examples, but no obvious byte-preserved mixed-token interpreter fixture in the tracked tree.
+- [x] Rejected the Code Golf sample as a regression corpus: its author reports Ghostscript errors, and the page shows editor notation/placeholders rather than a byte-exact downloadable file; UTF-8 byte corruption is explicitly discussed.
+- [ ] Find a working, byte-preserved mixed ASCII/binary-token file with verified provenance and redistribution terms.
+- [ ] Add the fixture and regression in the existing parser/parser_test.go only after source acceptance.
+- Plan: docs/plans/2026-12-21-native-mixed-encoding-postscript-corpus-increment-1529.md.
