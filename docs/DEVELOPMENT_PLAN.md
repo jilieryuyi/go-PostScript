@@ -7249,3 +7249,16 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Apply evidence-based runtime fixes and add regressions in existing `vm/vm_test.go`.
 - [ ] Obtain fresh CI and restore Parser coverage; retain 100.0% Lexer/Parser goal.
 - Status: audit and plan archived; runtime fixes and CI verification remain open.
+
+
+### 2026-12-20 — Increment 1241: explicit exec array semantics and VM fixture corrections
+- [x] Archive `docs/plans/2026-12-20-explicit-exec-array-semantics-increment-1241.md`.
+- [x] Implement explicit `exec` array invocation independent of the array's executable flag, enforcing execute access and scheduling a detached snapshot.
+- [x] Preserve executable-array operands when automatic expansion fails validation or capacity checks.
+- [x] Correct custom registry setup so the detached-snapshot test actually registers standard `exec`.
+- [x] Correct array/procedure result assertions to inspect bottom-to-top order rather than LIFO-pop in forward order.
+- [x] Correct nested Stopped arithmetic fixtures to preserve/consume the boolean result intentionally; align budget boundary with interpreter Tick accounting.
+- [x] Keep tests consolidated in `vm/vm_test.go`.
+- [ ] Inspect CI #3358 for the latest test commit; continue investigating nested Stopped cleanup and any remaining runtime failures.
+- [ ] Restore Parser coverage and target 100.0% Lexer/Parser coverage.
+- Status: implementation and test corrections committed; fresh CI validation pending.
