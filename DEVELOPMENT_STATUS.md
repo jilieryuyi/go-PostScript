@@ -7350,3 +7350,13 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Run focused Parser tests and current-source CI.
 - [ ] Investigate the remaining zero-length byte-view overlap propagation failure as a possible clone implementation defect.
 - Plan archive: docs/plans/2026-12-20-parser-bos-fixture-validity-increment-1336.md
+
+
+
+
+## Increment 1337 — Parser position oracle and byte alias assertions
+- [x] Corrected both BOS position fuzz oracles: isolated CR/LF-valued normal-header metadata bytes are data; actual CRLF pairs count once across chunk boundaries.
+- [x] Corrected zero-length byte-view overlap assertions to verify A/B and B/bridge intersections separately; no triple intersection is assumed.
+- [ ] Run focused fuzz seeds and Parser tests on current source.
+- [ ] Investigate remaining binary-node source-position fuzz failures and VM regressions.
+- Plan archive: docs/plans/2026-12-20-parser-position-oracle-and-byte-alias-increment-1337.md
