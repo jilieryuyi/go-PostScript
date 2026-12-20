@@ -1995,3 +1995,11 @@
 - 发现 type 149 HomogeneousNumberArray 的 ParseSource 测试已验证表示和值和普通 span，但尚无专门用例验证 opaque 数值 payload 内部 CR/LF 对 token End 与后续 ASCII token Start 的影响。
 - 另需覆盖 payload 最后一个字节为 CR、紧随 token 的 ASCII LF 与之组成 CRLF 的跨边界状态。
 - 计划已归档至 docs/plans/2026-12-21-postscript-homogeneous-array-opaque-position-increment-1518.md；测试仍集中在 parser/parser_test.go。
+
+
+## 2026-12-21 — Increment 1518 实施记录（等待 CI）
+- 修正原 ParseSourceEndToEnd 中把 token 147 称为 unassigned 的不准确子测试名。
+- 增加 147/148（Display PostScript 专用 encoded user-name）及 150–159（未分配 token）的公开 ParseSource 表驱动测试。
+- 每个场景均在有效整数根节点后出现目标 token，并带有后续字节；断言 Program 为 nil、错误为 *lexer.LexError、错误消息精确匹配、位置指向 token 起点。
+- 仅修改现有 parser/parser_test.go 测试，无生产代码变更、无新增测试文件。
+- 源码提交：`79f854f1f4950ac6b67f216ff6a18a4facc375a4`；等待完整 CI 验收。
