@@ -6380,3 +6380,18 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - Prior run #3392 (ID `50564166129`) remains pending/queued and has no executed steps. The workflow uses same-ref concurrency cancellation; recheck run and job states before claiming any validation.
 - No test, coverage, race, fuzz, or vet result is available.
 
+### 2026-12-20 — Increment 1262: BOS envelope metadata boundary coverage
+- [x] Archived the focused plan before implementation.
+- [x] Added `TestValidateBinarySequenceMetadataExtendedHeaderBoundaries` to existing `parser/parser_test.go`.
+- [x] Covered token type 132 rejection, TopLevelCount 255/256 header threshold, 8-byte header exact lower bound, undersized header, one-record capacity boundary, and exact valid one-record size.
+- [x] Kept all tests grouped in the existing Parser test file; no production code changes and no new test files.
+- [ ] gofmt, focused/full tests, 100% coverage, race, fuzz, and vet await CI.
+- Source commit: `f302b9712d9eef11cc63e65024674db38563b045`.
+- CI validation is pending; no test result is claimed.
+
+
+## CI checkpoint — increment 1262
+- Source commit `f302b9712d9eef11cc63e65024674db38563b045` triggers a new main-branch Go CI run.
+- Previous run #3393 was still queued with no steps when this source push superseded it under the same-ref cancel-in-progress policy.
+- Do not claim gofmt, tests, coverage, race, fuzz, or vet until the new run completes.
+
