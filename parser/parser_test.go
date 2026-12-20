@@ -102,8 +102,8 @@ func TestParseRepresentativePostScriptSourcePrograms(t *testing.T) {
 			name: "level two page device dictionary",
 			source: "%!PS-Adobe-3.0\n%%LanguageLevel: 2\n" +
 				"<< /PageSize [612 792] /ImagingBBox null >> setpagedevice\n",
-			wantRoots:      2,
-			compositeAt:    map[int]NodeKind{0: DictionaryNode},
+			wantRoots:   2,
+			compositeAt: map[int]NodeKind{0: DictionaryNode},
 		},
 		{
 			name: "EPS page with vector path and graphics state",
@@ -112,7 +112,7 @@ func TestParseRepresentativePostScriptSourcePrograms(t *testing.T) {
 				"gsave newpath 10 10 moveto 90 10 lineto 90 90 lineto " +
 				"closepath 0.2 setgray fill grestore\n" +
 				"%%PageTrailer\n%%Trailer\n%%EOF\n",
-			wantRoots:      16,
+			wantRoots: 16,
 			wantAtomValues: map[int]any{
 				0: "gsave", 1: "newpath", 4: "moveto", 7: "lineto",
 				11: "closepath", 13: "setgray", 14: "fill", 15: "grestore",
@@ -123,9 +123,9 @@ func TestParseRepresentativePostScriptSourcePrograms(t *testing.T) {
 			source: "%!PS-Adobe-3.0\n%%LanguageLevel: 3\n" +
 				"[/DeviceN [/Cyan /Magenta /Yellow /Black] /DeviceCMYK " +
 				"{ pop pop pop pop 0 0 0 1 }] setcolorspace\n",
-			wantRoots:      2,
-			compositeAt:    map[int]NodeKind{0: ArrayNode},
-			nestedAtRoot:   map[int]map[int]NodeKind{
+			wantRoots:   2,
+			compositeAt: map[int]NodeKind{0: ArrayNode},
+			nestedAtRoot: map[int]map[int]NodeKind{
 				0: {1: ArrayNode, 3: ProcedureNode},
 			},
 		},
