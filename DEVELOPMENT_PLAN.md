@@ -1074,3 +1074,15 @@
 - [x] CI #3685 exposed a formatting-only issue: one extra blank line before the new ASCII85 test.
 - [x] Removed the extra blank line in source commit `86a944da5e1a0931994db77e9054ab5904110ddc`.
 - [ ] Full hosted CI validation pending for the corrected revision.
+
+
+## Increment 1464 — COMPLETED
+- [x] Unterminated hexadecimal string EOF integration coverage committed to main.
+- [x] Corrected the formatting issue in the Fuzz seed indentation.
+- [x] CI #3687 (`50647173550`) passed all configured gates on final source SHA `86a944da5e1a0931994db77e9054ab5904110ddc`.
+
+## Increment 1465 — COMPLETED
+- [x] Unterminated ASCII85 public ParseSource integration covers empty/non-empty payloads, a preceding valid root, and CRLF-prefixed input.
+- [x] Asserted nil Program, exact `*lexer.LexError` parity with Lexer, diagnostic message, and opening-delimiter source coordinates.
+- [x] Extended the existing FuzzParseSourcePublicAPIParity corpus; all tests remain in parser/parser_test.go.
+- [x] CI #3687 (`50647173550`) passed all configured gates on final source SHA `86a944da5e1a0931994db77e9054ab5904110ddc`.
