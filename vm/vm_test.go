@@ -25459,3 +25459,92 @@ func TestInterpreterPreservesBOSSharedArrayIdentity(t *testing.T) {
 		})
 	}
 }
+
+func TestInterpreterPreservesBOSRecursiveAndSharedArrayMutation(t *testing.T) {
+	makeRecord := func(kind byte, length uint16, value uint32) []byte {
+		return []byte{
+			kind, 0,
+			byte(length >> 8), byte(length),
+			byte(value >> 24), byte(value >> 16), byte(value >> 8), byte(value),
+		}
+	}
+	makeProgram := func(source []byte) *object.Program {
+		t.Helper()
+		parsed, err := parser.ParseSource(source)
+		if err != nil {
+			t.Fatalf("ParseSource() error = %v", err)
+		}
+		program, err := object.Convert(parsed)
+		if err != nil {
+			t.Fatalf("object.Convert() error = %v", err)
+		}
+		return program
+	}
+	execute := func(source []byte) object.Object {
+		t.Helper()
+		context, err := NewExecutionContext(12, 4, 100)
+		if err != nil {
+			t.Fatalf("NewExecutionContext() error = %v", err)
+		}
+		interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 24)
+		if err != nil {
+			t.Fatalf("NewInterpreter() error = %v", err)
+		}
+		if err := interpreter.Execute(makeProgram(source)); err != nil {
+			t.Fatalf("Execute() error = %v", err)
+		}
+		if context.OperandStack.Len() != 1 {
+			t.Fatalf("operand stack depth = %d, want 1", context.OperandStack.Len())
+		}
+		result, err := context.OperandStack.Pop()
+		if err != nil {
+			t.Fatalf("Pop() error = %v", err)
+		}
+		return result
+	}
+
+	t.Run("self-reference resolves to the same runtime array", func(t *testing.T) {
+		// One array record references itself at object-table offset zero.
+		source := []byte{128, 1, 0, 12}
+		source = append(source, makeRecord(9, 1, 0)...)
+		source = append(source, []byte(" dup 0 get eq")...)
+		got := execute(source)
+		if got.Kind != object.BooleanKind || got.Value != true {
+			t.Fatalf("self-reference eq result = %#v, want true", got)
+		}
+	})
+
+	t.Run("mutation through one shared alias is visible through the other", func(t *testing.T) {
+		makeSource := func(shared bool) []byte {
+			secondTarget := uint32(16)
+			records := makeRecord(9, 1, 16)
+			if !shared {
+				secondTarget = 24
+			}
+			records = append(records, makeRecord(9, 1, secondTarget)...)
+			records = append(records, makeRecord(1, 0, 42)...)
+			if !shared {
+				records = append(records, makeRecord(1, 0, 42)...)
+			}
+			totalSize := 4 + len(records)
+			source := []byte{128, 2, byte(totalSize >> 8), byte(totalSize)}
+			source = append(source, records...)
+			return append(source, []byte(" exch 0 99 put 0 get")...)
+		}
+		for _, test := range []struct {
+			name   string
+			shared bool
+			want   int64
+		}{
+			{name: "shared target", shared: true, want: 99},
+			{name: "distinct targets", shared: false, want: 42},
+		} {
+			t.Run(test.name, func(t *testing.T) {
+				got := execute(makeSource(test.shared))
+				if got.Kind != object.IntegerKind || got.Value != test.want {
+					t.Fatalf("value read through second array = %#v, want integer %d", got, test.want)
+				}
+			})
+		}
+	})
+}
