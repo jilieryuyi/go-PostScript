@@ -1856,3 +1856,10 @@
 ### 2026-12-20 — CI #3408 interim coverage inspection
 - Downloaded the coverage artifact while CI #3408 was running. Parser remains at 100%; Lexer has one uncovered branch in pending-CR continuation handling.
 - The branch is unreachable with the current immutable-input lexer contract because pendingCR is set only when the next byte is LF. Plan to remove the redundant condition while retaining split-boundary CRLF handling after the current workflow completes.
+
+
+### 2026-12-20 — CI #3408 and grouped Object/Lexer corrections
+- CI #3408 completed. Formatting, Parser coverage, fuzz, and vet passed; Lexer coverage failed on one unreachable pending-CR branch. Standard tests and Race failed with 84 top-level failures; no explicit data-race warning.
+- The extended-header CRLF split-boundary failure disappeared from the Lexer failure list.
+- Committed a grouped Object test correction and simplified pending-CR continuation logic: `1507144`.
+- CI #3409 run `50568382389` queued.
