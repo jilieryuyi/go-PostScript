@@ -32487,9 +32487,7 @@ func TestParseSourceNestedCompositesContainCyclicBOSRoots(t *testing.T) {
 	bos = append(bos, bosParserObject(9, 1, 0, false)...)
 	prefix := []byte("{\n<< /key [\n")
 	source := append(append([]byte(nil), prefix...), bos...)
-	bosEnd := len(source)
-			source = append(source, '7')
-			source = append(source, []byte("\n] >>\n}")...)
+	source = append(source, []byte("\n] >>\n}")...)
 
 	program, err := ParseSource(source)
 	if err != nil {
@@ -32665,6 +32663,8 @@ func TestParseSourceNestedBOSIEEE754RealsAcrossByteOrders(t *testing.T) {
 				}
 				source = append(source, record...)
 			}
+			bosEnd := len(source)
+			source = append(source, '7')
 			source = append(source, []byte("\n] >>\n}")...)
 
 			program, err := ParseSource(source)
