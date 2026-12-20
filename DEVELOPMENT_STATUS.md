@@ -1700,3 +1700,6 @@
 - [ ] Keep tests in `parser/parser_test.go`; no new test file.
 - [ ] Complete all hosted CI gates on the final source SHA.
 - Plan: `docs/plans/2026-12-21-postscript-bos-signed-integer-parse-source-increment-1499.md`.
+
+- [x] Initial CI #3760 (run `50666787210`) found one extra blank line in `parser/parser_test.go`; formatting gate failed and tests were skipped. Fixed without changing test logic in commit `94dc97a6d923baaba8c42874d8e44ffe63f3cb49`.
+- [ ] Replacement CI for the formatting fix SHA is pending; Increment 1499 remains IN PROGRESS.
