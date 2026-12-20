@@ -8805,3 +8805,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Confirmed the workflow cancels in-progress runs on each subsequent source push. Further source changes are intentionally held until this run completes.
 - [x] Lexer opaque-CRLF split-boundary tests and Parser regression tests remain consolidated in their module test files.
 - [ ] Fresh CI outcomes and Parser coverage are pending; no pass is claimed.
+
+
+## Increment 1244 — Composite access matrix
+- [x] `object/composite.go`: Array and String `CanExecute` now allow only `ReadWrite` and `ExecuteOnly`.
+- [x] Access monotonicity now rejects transitions that add execute permission, including `ReadOnly -> ExecuteOnly`.
+- [x] `object/object_test.go`: executable snapshot test cases no longer incorrectly expect `ReadOnly` to be executable.
+- [ ] Fresh CI verification pending. No local Go test execution is available in this environment.
