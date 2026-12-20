@@ -1919,3 +1919,14 @@
 
 - [x] CI #3784 confirmed full tests, Lexer/Parser 100% coverage gates, Race, and Lexer Fuzz passed; gofmt found one extra blank line, corrected in `948584e17cc48512ccbd1fdc3f9560a2305038a6`.
 - [x] Replacement CI #3785 (run `50672030267`) passed on corrected source SHA `948584e17cc48512ccbd1fdc3f9560a2305038a6`.
+
+ 
+## Increment 1509 — Reject every undefined BOS object type through ParseSource — PLANNED
+- [x] Detailed plan archived before implementation.
+- [x] Confirmed valid BOS object codes are 0–6, 9, and 10; undefined codes are 7, 8, and 11–127.
+- [ ] Add the complete undefined-type matrix for both executable flag states.
+- [ ] Cover four BOS encodings and four enclosing source contexts.
+- [ ] Assert exact LexError diagnostic and position, plus atomic failure.
+- [ ] Keep tests in `parser/parser_test.go`; no new test file.
+- [ ] Complete hosted CI on the final source SHA.
+- Plan: `docs/plans/2026-12-21-postscript-bos-undefined-object-type-parse-source-increment-1509.md`.
