@@ -52,3 +52,10 @@ PLANNED — archived before implementation.
 - [x] Replaced the inline native-endian float32 fixture closure with a prebuilt byte slice in source commit 9265e9e81aa5cf99cc59f324920f5c8488375a87.
 - [ ] Replacement full CI must pass on the corrected source SHA before acceptance.
 - Status: FIX APPLIED — REPLACEMENT CI PENDING.
+
+
+### CI #3813 remediation
+- [x] CI #3813 confirmed gofmt remained the only failing gate; all other executed gates passed (coverage, Race, three Fuzz targets, Vet, diagnostics).
+- [x] Inspected the exact file tail and reproduced gofmt locally: the appended top-level test had two redundant blank lines before its declaration.
+- [x] Removed the redundant blank lines in source commit ed768b0e9b9de03a006d49dfc751d4c0a35a5a72. The native-endian fixture is also now a simple prebuilt byte slice.
+- [ ] Replacement CI must pass gofmt and the full test suite plus all other gates.
