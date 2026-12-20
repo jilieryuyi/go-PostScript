@@ -431,55 +431,114 @@ func TestLexAllWhitespaceAndCommentLineEndings(t *testing.T) {
 
 func TestLexStringOctalAndLineContinuationBoundaries(t *testing.T) {
 	tests := []struct {
-		name   string
-		source []byte
-		want   string
+		name          string
+		source        []byte
+		want           string
+		wantEndLine    int
+		wantEndColumn  int
 	}{
 		{
-			name:   "octal-three-digit-wraps-to-byte",
-			source: []byte{'(', '\\', '7', '7', '7', ')'},
-			want:   string([]byte{0xff}),
+			name:          "octal-three-digit-wraps-to-byte",
+			source:        []byte{'(', '\\', '7', '7', '7', ')'},
+			want:           string([]byte{0xff}),
+			wantEndLine:    1,
+			wantEndColumn:  7,
 		},
 		{
-			name:   "octal-consumes-at-most-three-digits",
-			source: []byte{'(', '\\', '1', '2', '3', '4', ')'},
-			want:   "S4",
+			name:          "octal-consumes-at-most-three-digits",
+			source:        []byte{'(', '\\', '1', '2', '3', '4', ')'},
+			want:           "S4",
+			wantEndLine:    1,
+			wantEndColumn:  8,
 		},
 		{
-			name:   "octal-one-two-and-three-digit-forms",
-			source: []byte{'(', '\\', '7', '\\', '1', '2', '\\', '1', '2', '3', ')'},
-			want:   string([]byte{0x07, 0x0a, 'S'}),
+			name:          "octal-one-two-and-three-digit-forms",
+			source:        []byte{'(', '\\', '7', '\\', '1', '2', '\\', '1', '2', '3', ')'},
+			want:           string([]byte{0x07, 0x0a, 'S'}),
+			wantEndLine:    1,
+			wantEndColumn:  12,
 		},
 		{
-			name:   "escaped-crlf-is-line-continuation",
-			source: []byte{'(', 'a', '\\', '\r', '\n', 'b', ')'},
-			want:   "ab",
+			name:          "escaped-lf-is-line-continuation",
+			source:        []byte{'(', 'a', '\\', '\n', 'b', ')'},
+			want:           "ab",
+			wantEndLine:    2,
+			wantEndColumn:  3,
 		},
 		{
-			name:   "escaped-crlf-then-independent-lf",
-			source: []byte{'(', 'a', '\\', '\r', '\n', '\n', 'b', ')'},
-			want:   "a\nb",
+			name:          "escaped-cr-is-line-continuation",
+			source:        []byte{'(', 'a', '\\', '\r', 'b', ')'},
+			want:           "ab",
+			wantEndLine:    2,
+			wantEndColumn:  3,
+		},
+		{
+			name:          "escaped-crlf-is-line-continuation",
+			source:        []byte{'(', 'a', '\\', '\r', '\n', 'b', ')'},
+			want:           "ab",
+			wantEndLine:    2,
+			wantEndColumn:  3,
+		},
+		{
+			name:          "escaped-crlf-then-independent-lf",
+			source:        []byte{'(', 'a', '\\', '\r', '\n', '\n', 'b', ')'},
+			want:           "a\nb",
+			wantEndLine:    3,
+			wantEndColumn:  3,
+		},
+		{
+			name:          "ordinary-crlf-normalizes-to-one-newline",
+			source:        []byte{'(', 'a', '\r', '\n', 'b', ')'},
+			want:           "a\nb",
+			wantEndLine:    2,
+			wantEndColumn:  3,
 		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			lexer := New(tt.source)
-			token, err := lexer.Next()
+			source := append(append([]byte(nil), tt.source...), []byte(" tail")...)
+			wantString := Token{
+				Kind:  String,
+				Text:  string(tt.source),
+				Value: tt.want,
+				Start: Position{Offset: 0, Line: 1, Column: 1},
+				End:   Position{Offset: len(tt.source), Line: tt.wantEndLine, Column: tt.wantEndColumn},
+			}
+			wantName := Token{
+				Kind:  Name,
+				Text:  "tail",
+				Value: "tail",
+				Start: Position{Offset: len(tt.source) + 1, Line: tt.wantEndLine, Column: tt.wantEndColumn + 1},
+				End:   Position{Offset: len(tt.source) + 5, Line: tt.wantEndLine, Column: tt.wantEndColumn + 5},
+			}
+			wantEOF := Token{
+				Kind:  EOF,
+				Start: wantName.End,
+				End:   wantName.End,
+			}
+
+			allLexer := New(source)
+			allTokens, err := allLexer.All()
 			if err != nil {
-				t.Fatalf("Next() error = %v", err)
+				t.Fatalf("All() error = %v", err)
 			}
-			if token.Kind != String || token.Value != tt.want {
-				t.Fatalf("token = (%s, %q), want String %q", token.Kind, token.Value, tt.want)
+			wantTokens := []Token{wantString, wantName, wantEOF}
+			if !reflect.DeepEqual(allTokens, wantTokens) {
+				t.Fatalf("All() tokens = %#v, want %#v", allTokens, wantTokens)
 			}
-			if token.End.Offset != len(tt.source) {
-				t.Errorf("token end offset = %d, want %d", token.End.Offset, len(tt.source))
+
+			nextLexer := New(source)
+			for index, want := range wantTokens {
+				got, err := nextLexer.Next()
+				if err != nil {
+					t.Fatalf("Next() token %d error = %v", index, err)
+				}
+				if !reflect.DeepEqual(got, want) {
+					t.Errorf("Next() token %d = %#v, want %#v", index, got, want)
+				}
 			}
-			wantLine := 2
-			if tt.name == "escaped-crlf-then-independent-lf" {
-				wantLine = 3
-			}
-			if bytes.Contains(tt.source, []byte{'\r', '\n'}) && token.End.Line != wantLine {
-				t.Errorf("token end line = %d, want %d", token.End.Line, wantLine)
+			if got := nextLexer.position(); got != wantEOF.End {
+				t.Errorf("incremental lexer cursor = %+v, want EOF position %+v", got, wantEOF.End)
 			}
 		})
 	}
