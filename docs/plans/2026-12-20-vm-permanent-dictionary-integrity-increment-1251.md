@@ -11,12 +11,15 @@ Branch: `main`
 
 ## Tasks
 - [x] Archive the plan before source/test changes.
-- [ ] Revalidate dictionary-stack entries and permanent base metadata after every operator callback.
-- [ ] Reject and restore callback damage to the permanent dictionary base without rejecting valid temporary scopes.
-- [ ] Add grouped tests in `vm/vm_test.go` for removal/replacement of permanent base entries and valid temporary begin/end behavior.
+- [x] Revalidate dictionary-stack entries and permanent base metadata after every operator callback.
+- [x] Reject callback damage to the permanent dictionary base; Execute failure cleanup restores the entry snapshot without rejecting valid temporary scopes.
+- [x] Add grouped tests in `vm/vm_test.go` for removal/replacement of permanent base entries, nil entries, recovery, interpreter reuse, and valid temporary scope push/pop.
 - [ ] Run gofmt, focused VM tests, full tests, race, and vet where execution is available.
-- [ ] Inspect Actions and commit status; distinguish no-run from executed tests.
-- [ ] Incrementally update development plan, status, and this archive.
+- [x] Inspect Actions and commit status: no workflow run and no combined status checks are visible for test commit `ccf32de981ff289f7a1eb52a0d747d90c296d7e0`.
+- [x] Incrementally update development plan, status, and this archive.
 
 ## Validation
-- No local test execution result is assumed at planning time.
+- Source commit: `b42c901ef5501d7c8c0d58dd22aab3ec61b248dd` (`fix(vm): validate permanent dictionaries after callbacks`).
+- Regression test commit: `ccf32de981ff289f7a1eb52a0d747d90c296d7e0` (`test(vm): cover permanent dictionary callback integrity`).
+- No workflow run or combined status checks are visible for the final test commit.
+- Local gofmt, focused VM tests, full tests, race, fuzz, and vet remain unverified; no pass is claimed.
