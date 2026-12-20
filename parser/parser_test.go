@@ -47755,7 +47755,7 @@ func TestParseSourceBOSFixedPointRealAtomsAcrossCompositeContexts(t *testing.T) 
 	for scale := uint16(1); scale <= 31; scale++ {
 		scales = append(scales, scale)
 	}
-	mantissas := []int32{int32(-1 << 31), int32(1<<31 - 1)}
+	mantissas := []int32{int32(-1 << 31), -65536, -1, 0, 1, 65536, int32(1<<31 - 1)}
 
 	for _, format := range formats {
 		format := format
