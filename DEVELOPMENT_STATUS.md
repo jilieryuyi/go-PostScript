@@ -2470,3 +2470,10 @@
 ### Increment 1522 — CI #3821 additional progress
 - [x] All three configured Fuzz targets passed.
 - [ ] Vet and diagnostics upload pending.
+
+
+### Increment 1522 — IMPLEMENTED, CI PENDING
+- [x] Original EPS/DSC smoke test parses through ParseSource and asserts eight-root AST, nested procedure/dictionary/array, values, attributes, source slices, and CRLF positions.
+- [x] Shared helper now feeds both regression test and public parity Fuzz seed.
+- [x] No production code changes or new test files.
+- [ ] Await full hosted CI on source SHA 51fb5f278455963b2683252545a90bea018d68de.
