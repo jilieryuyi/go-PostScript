@@ -7531,3 +7531,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Extend existing `vm/vm_test.go` only; keep same-module tests together.
 - [ ] Verify focused/full tests and new CI; no test pass is claimed yet.
 - [ ] Race, vet, formatting, fuzz and Lexer/Parser 100% coverage remain pending verification.
+
+
+### Increment 1356 progress update
+- [x] Peek negative-depth and depth-equal-to-length cases added to existing `vm/vm_test.go`.
+- [x] Empty-stack Peek depths 0 and -1 added; invalid reads are checked for non-mutation.
+- [x] Source commit: `00c062cdbc36bdb03dcb38f9fd7055f4d3b94908`.
+- [ ] Tests not executed; do not treat as passed.
+- [ ] Previous Go CI #50587502137 still queued; no run currently returned for the new source SHA.
