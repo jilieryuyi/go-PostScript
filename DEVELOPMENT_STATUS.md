@@ -6812,3 +6812,10 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Plan archived: `docs/plans/2026-12-20-parser-bos-shared-cycle-materialization-increment-1291.md`.
 - [x] Initial CI #3441 diagnostics inspected; parser shared/cyclic graph materialization is the next investigation target.
 - [ ] CI #3443 completion and exact failure matrix pending; no source changes made for this increment yet.
+
+
+## Increment 1291 — Parser BOS root/cycle test corrections
+- [x] CI #3443 confirms both Lexer and Parser coverage gates at 100.0%; formatting, Fuzz, and Vet passed.
+- [x] CI #3443 test suite still failed: 27 top-level Parser tests and 33 top-level VM tests; Race step failed because package tests failed, with zero race-detector warnings.
+- [x] Corrected BOS wrapper/root nesting expectations, shared-cycle path depth, node-budget rollback, negative-reference diagnostic precedence, and a nested BOS top-level-count fixture in `parser/parser_test.go`.
+- [ ] CI validation pending for source commits `5ec4cd6` and `c9eaf4b`.
