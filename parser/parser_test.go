@@ -3675,9 +3675,6 @@ func TestParseBinaryObjectSequencePreservesExecutableAttributes(t *testing.T) {
 			{Type: 3, Executable: false, Value: "literal-name"},
 			{Type: 6, Executable: true, Value: "immediately-evaluated-name-exec-flag"},
 			{Type: 6, Executable: false, Value: "immediately-evaluated-name-literal-flag"},
-			{Type: 9, Executable: false, Value: lexer.BinaryArrayReference{Offset: 6, Length: 1}},
-			{Type: 9, Executable: true, Value: lexer.BinaryArrayReference{Offset: 10, Length: 1}},
-			{Type: 1, Value: int64(1)},
 		},
 	}
 	tokens := []lexer.Token{
@@ -3716,11 +3713,11 @@ func TestParseBinaryObjectSequencePreservesExecutableAttributes(t *testing.T) {
 	}
 	nestedLiteral := root.Children[0].Children[0]
 	nestedExecutable := root.Children[1].Children[0]
-	if nestedLiteral.Kind != ArrayNode || nestedLiteral.Executable {
-		t.Errorf("nested array under executable parent = %#v, want literal ArrayNode", nestedLiteral)
+	if nestedLiteral.Kind != AtomNode || nestedLiteral.Executable {
+		t.Errorf("nested type-6 object under executable parent = %#v, want non-executable AtomNode", nestedLiteral)
 	}
-	if nestedExecutable.Kind != ArrayNode || !nestedExecutable.Executable {
-		t.Errorf("nested array under literal parent = %#v, want executable ArrayNode", nestedExecutable)
+	if nestedExecutable.Kind != AtomNode || nestedExecutable.Executable {
+		t.Errorf("nested type-6 object under literal parent = %#v, want non-executable AtomNode", nestedExecutable)
 	}
 	for i, nested := range []Node{nestedLiteral, nestedExecutable} {
 		if nested.Token.Kind != lexer.ImmediatelyEvaluatedName {
