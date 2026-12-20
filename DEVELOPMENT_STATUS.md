@@ -1518,9 +1518,10 @@
 - [x] CI #3730 (run `50659485831`) passed all 20 workflow steps: gofmt, tests, both 100% coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
 
 
-## Increment 1488 — PLANNED
+## Increment 1488 — IN PROGRESS
 - [x] Detailed plan archived before implementation.
-- [ ] Add valid BOS + late oversized decimal integer integration case with a counting system-name resolver.
-- [ ] Verify nil Program, exact CRLF-aware LexError, Lexer.All() parity, and zero resolver callbacks.
-- [ ] Keep tests consolidated in parser/parser_test.go; no new test file.
-- [ ] Full hosted CI validation pending.
+- [x] Added valid BOS + late oversized decimal integer integration case with a counting system-name resolver.
+- [x] Verified nil Program, exact CRLF-aware LexError, Lexer.All() parity, and zero resolver callbacks.
+- [x] Tests consolidated in parser/parser_test.go; no new test file or production change.
+- [x] CI #3731 gofmt failure was isolated to an extra blank line and fixed in commit `6ee514fdab21a9058ff5a5ddb782f742fed41fc6`.
+- [ ] CI #3732 full validation pending.
