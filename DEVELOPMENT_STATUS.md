@@ -6325,3 +6325,17 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - The run's source SHA is `4c06520cf5a0ffc7e5248261f0ee4ccb034c9cef`; current main has documentation-only commits after it.
 - No test, coverage, race, fuzz, or vet result is available.
 
+## Increment 1259 — Homogeneous IEEE/native finite-real Parser integration
+- [x] Added finite binary32 source-to-AST matrix for all four representation codes in existing parser test file.
+- [x] Covered signed zeros, signed subnormals, ordinary finite values, signed max finite values, AST types/value bits, and trailing token offsets.
+- [x] No production code changes and no new test files.
+- [ ] gofmt/tests/coverage/race/fuzz/vet pending CI.
+- Source commit: `ce81c9aad642d7d5915a5bf130dce6ae23f7c65d`.
+- CI #3391 (ID `50563888513`) queued; no test result claimed.
+
+
+## CI checkpoint — 2026-12-20 (increment 1259)
+- Run #3390 (ID `50563416929`) stayed queued with no job steps executed.
+- Parser source test commit `ce81c9aad642d7d5915a5bf130dce6ae23f7c65d` triggered run #3391 (ID `50563888513`), currently queued.
+- #3391 is the active validation target. No test, coverage, race, fuzz, or vet pass is claimed until its job reports completion.
+
