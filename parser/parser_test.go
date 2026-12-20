@@ -222,8 +222,8 @@ func TestParseSourceBOSSharedArrayReferencesAcrossByteOrders(t *testing.T) {
 					t.Errorf("shared sibling %d = %#v, want independently expanded [42] array", i, child)
 				}
 			}
-			if &root.Children[0] == &root.Children[1] {
-				t.Fatal("shared array references unexpectedly reuse the same AST node address")
+			if &root.Children[0].Children[0] == &root.Children[1].Children[0] {
+				t.Fatal("shared array references unexpectedly reuse the same child storage")
 			}
 		})
 	}
