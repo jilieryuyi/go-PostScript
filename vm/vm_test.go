@@ -24903,6 +24903,17 @@ func TestExecuteRejectsMalformedBeginEndScopeMutations(t *testing.T) {
 			},
 		},
 		{
+			name: "custom begin pushes one entry",
+			op:   "begin",
+			mutate: func(context *ExecutionContext) error {
+				dictionary, err := object.NewDictionary(1)
+				if err != nil {
+					return err
+				}
+				return context.DictionaryStack.Push(dictionary)
+			},
+		},
+		{
 			name: "begin pushes multiple entries",
 			op:   "begin",
 			mutate: func(context *ExecutionContext) error {
@@ -24914,6 +24925,14 @@ func TestExecuteRejectsMalformedBeginEndScopeMutations(t *testing.T) {
 					return err
 				}
 				return context.DictionaryStack.Push(dictionary)
+			},
+		},
+		{
+			name: "custom end pops one entry",
+			op:   "end",
+			mutate: func(context *ExecutionContext) error {
+				_, err := context.DictionaryStack.Pop()
+				return err
 			},
 		},
 		{

@@ -2247,3 +2247,11 @@
 - CI #3485 (run 50581976915) has a queued test job but no steps/logs. No local Go execution or CI pass is claimed.
 - GitHub's current troubleshooting guidance documents out-of-sync queued runs with no jobs as an Actions scheduler issue that may require Support intervention. Avoid further concurrency-group rotation unless a new independent blocker is evidenced.
 - Plan archive: docs/plans/2026-12-20-begin-end-scope-transition-guard-increment-1328.md.
+
+
+### Increment 1329 — Trusted scope-operator registration
+- A second review found that shape-only validation still allowed a custom registry callback named `begin` or `end` to perform exactly one append/pop. The stack shape was valid, but the callback was not the core PostScript scope operator.
+- Added explicit `scopeOperators` metadata to `OperatorRegistry`. The standard registry marks its actual `operatorBegin` and `operatorEnd` registrations as trusted; a user-created registry registering the same names does not receive the privilege.
+- Updated VM execution to consult this registry metadata. Expanded `TestExecuteRejectsMalformedBeginEndScopeMutations` in the existing `vm/vm_test.go` with custom one-entry begin/end cases, alongside replacement and multi-entry mutation cases.
+- CI #3486 (run 50582249912) was queued for the previous commit; the new commit is expected to supersede it. No Go tests or coverage pass claimed.
+- Plan archive: docs/plans/2026-12-20-trusted-scope-operator-registration-increment-1329.md.

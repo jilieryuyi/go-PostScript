@@ -6874,3 +6874,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Verify Race, Fuzz, Vet, formatting, and Lexer/Parser 100.0% coverage on the current source.
 - Validation: code and regression tests committed; no test execution or pass claimed.
 - Plan archive: docs/plans/2026-12-20-begin-end-scope-transition-guard-increment-1328.md.
+
+
+## Increment 1329 — Track trusted scope operators explicitly
+- [x] Found a remaining bypass in increment 1328: a custom registry callback named `begin` or `end` could still perform a structurally valid one-entry push/pop and pass the transition-shape check.
+- [x] Added explicit scope-operator registration metadata to `OperatorRegistry`; only the core registry's actual `operatorBegin` and `operatorEnd` registrations receive this privilege.
+- [x] Updated execution integrity checks to use trusted registration metadata rather than operator-name strings.
+- [x] Expanded the existing VM regression test with custom callbacks that perform a seemingly valid single push/pop under reserved names; these must still be rejected. Tests remain in `vm/vm_test.go`.
+- [ ] Verify standard begin/end behavior and the custom-registry regression cases with focused VM tests.
+- [ ] Verify full suite, Race, Fuzz, Vet, formatting, and Lexer/Parser 100.0% coverage on current main.
+- CI run #3486 targets increment 1328 and remains queued; this commit will create a newer CI run. No test pass is claimed.
+- Plan archive: docs/plans/2026-12-20-trusted-scope-operator-registration-increment-1329.md.
