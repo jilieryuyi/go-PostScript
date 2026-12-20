@@ -1,0 +1,31 @@
+# Increment 1481 — Parser integration matrix for decimal exponent forms
+
+Status: PLANNED
+
+## Goal
+Verify that the public Parser preserves the full decimal-exponent grammar matrix produced by the Lexer, including token kind, spelling, value bits, literal execution attribute, order, and source spans.
+
+## Existing evidence and gap
+- Increment 1480 added a Lexer-level matrix for 216 valid exponent forms and 22 malformed candidates.
+- Existing Parser tests cover representative exponent forms and numeric lookalikes, but do not carry the entire cross-product through public ParseSource in one nested composite.
+- This increment tests propagation and AST construction; it does not duplicate Lexer grammar assertions or change production code.
+
+## Implementation
+- [ ] Add one table-driven integration test to existing parser/parser_test.go.
+- [ ] Build one array source containing all 216 valid forms and 22 malformed numeric-like names.
+- [ ] For each valid form, assert AtomNode, Real token, exact Text, non-executable array-literal attribute, and float64 value bits equal to the corresponding standalone Lexer token.
+- [ ] For each malformed form, assert AtomNode, Name token, exact Text/Value, and non-executable attribute.
+- [ ] Assert AST child count/order and exact byte offsets/line/column spans for every child.
+- [ ] Keep Parser tests grouped in parser/parser_test.go; no new test file and no production changes unless a real integration defect is demonstrated.
+
+## Validation
+- [ ] gofmt and go test ./...
+- [ ] Lexer and Parser statement coverage gates remain 100%.
+- [ ] Race Detector, all configured Fuzz targets, and go vet pass.
+- [ ] Inspect hosted CI against the exact source SHA.
+- [ ] Mark complete only after all workflow steps succeed.
+
+## Constraints
+- Work directly on main.
+- Preserve Lexer semantics; this is an integration-only regression.
+- Do not claim 100% language conformance from statement coverage.
