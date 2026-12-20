@@ -2414,3 +2414,11 @@
 - No tests were added or split; module test aggregation remains intact.
 - Archived the incremental plan and recorded that the new source revision must be observed before validation can be marked complete.
 - Plan archive: docs/plans/2026-12-20-vm-formatting-ci-recovery-increment-1347.md.
+
+
+## Increment 1348 — CI historical diagnostics and current-run isolation
+- Rechecked #3512: test job remains queued without runner logs; no pass/fail claim is made.
+- Read complete logs from historical #3491 and separated old-revision Parser/VM/race/vet failures from current-source evidence.
+- Historical run showed Lexer 100% and Parser coverage gate passing, but this does not override failed Parser tests.
+- No test files were added or split; module-level test grouping is preserved.
+- Archived plan: docs/plans/2026-12-20-ci-historical-diagnostics-increment-1348.md.
