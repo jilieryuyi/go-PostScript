@@ -1,0 +1,27 @@
+# Increment 1493 — ParseSource escaped-byte integration matrix
+
+## Goal
+Carry the existing exhaustive Lexer coverage for every byte following a backslash through the public ParseSource API, verifying that decoded literal-string bytes and raw source metadata survive AST construction in each composite context.
+
+## Audit evidence
+- Existing Lexer test `TestLexStringEscapesEveryFollowingByte` exercises all 256 possible bytes after a backslash and checks decoded bytes, raw token text, and source positions.
+- Increment 1492 covers selected common escapes, escaped delimiters/backslash, octal lengths, and nested parentheses through ParseSource, but does not provide the exhaustive 256-byte parser integration matrix.
+- Existing Parser tests are consolidated in `parser/parser_test.go`; no new test file is needed.
+- The new matrix will extend integration coverage only; no production change is planned unless it exposes a reproducible Parser defect.
+
+## Planned work
+- [x] Archive this plan before implementation.
+- [ ] Add a table-driven/exhaustive ParseSource regression for all 256 escaped-byte values.
+- [ ] Exercise array, procedure, and dictionary value contexts without splitting tests into new files.
+- [ ] Assert decoded byte values, String kind, non-executable attribute, raw Text/source slice, AST placement/order, and exact byte/line/column spans.
+- [ ] Run full hosted CI on the final source SHA: gofmt, all tests, both 100% coverage gates, Race, all configured Fuzz targets, and Vet.
+- [ ] Record the terminal CI result and update DEVELOPMENT_PLAN.md and DEVELOPMENT_STATUS.md before marking complete.
+
+## Acceptance criteria
+All 256 byte values following a backslash preserve the established Lexer semantics through ParseSource in all three composite contexts. Every AST node must retain the exact source spelling and byte-oriented span; all CI workflow steps must pass.
+
+## Constraints
+- Branch: `main` only.
+- Keep Parser tests in `parser/parser_test.go`; do not add a new test file.
+- Do not change production behavior without a demonstrated defect.
+- Keep the distinction between 100% Go statement coverage and full PostScript language conformance explicit.
