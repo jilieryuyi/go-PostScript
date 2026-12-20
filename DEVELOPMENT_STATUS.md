@@ -1937,3 +1937,6 @@
 - [x] Verified assertions cover exact type-specific LexError, no partial Program, and exact introducer offset/line/column.
 - [x] Tests remain in `parser/parser_test.go`; no new test file or production change.
 - [ ] CI pending on source SHA `5f0054cdfe088697a77f4646461ac6eeada2269c`.
+
+- [x] CI #3786 found one extra blank line before the appended test; corrected without changing test logic in `f23a6c8105d02aff9466055fcf3812da721df55b`.
+- [ ] Replacement CI pending on corrected source SHA `f23a6c8105d02aff9466055fcf3812da721df55b`.
