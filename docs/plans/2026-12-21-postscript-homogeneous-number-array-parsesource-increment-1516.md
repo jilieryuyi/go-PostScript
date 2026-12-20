@@ -41,3 +41,10 @@ IN PROGRESS — public ParseSource homogeneous-array matrix committed; final qua
 - [ ] CI gofmt gate failed; full test step was skipped. Race/Fuzz/Vet steps are still running; workflow has not reached a terminal state at the time of this update.
 - [ ] Retrieve the completed run diagnostics, identify the exact unformatted file and diff, correct formatting on `main`, then rerun all quality gates on the corrected source SHA before marking this increment COMPLETED.
 - Status: IMPLEMENTED — ACCEPTANCE PENDING CI.
+
+
+### Replacement CI #3806 progress
+- [x] Corrected gofmt alignment committed in source SHA 9770ef253c75f03dcfafa3b6df342f106430144f.
+- [x] Replacement CI #3806 (run 50677091938) started against that exact source SHA; formatting gate passed.
+- [ ] Full `go test ./...` is in progress; remaining coverage, Race, Fuzz, and Vet gates are pending.
+- Status remains IMPLEMENTED — ACCEPTANCE PENDING.
