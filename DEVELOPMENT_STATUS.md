@@ -1628,14 +1628,6 @@
 - [x] CI #3746 (run `50663632719`) passed all workflow steps on final source SHA `8aa1982d508ec30a7bf244f4372609ddf29540a8`, including all tests, both 100% coverage gates, Race, three Fuzz targets, and Vet.
 - Plan: `docs/plans/2026-12-21-postscript-parse-source-escaped-byte-matrix-increment-1493.md`.
 
-## Increment 1494 — ParseSource exhaustive three-digit octal integration matrix — IN PROGRESS
-- [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-parse-source-octal-exhaustive-increment-1494.md`.
-- [x] Audited existing Lexer exhaustive test: all 512 octal values (000–777) are already tested; Parser had only selected examples.
-- [x] Added all 512 three-digit octal values to public ParseSource integration in array, procedure, and dictionary value contexts (1,536 cases) in existing `parser/parser_test.go`.
-- [x] Asserted decoded byte truncation, trailing sentinel preservation, raw Text/source slice, String/non-executable attributes, AST placement, and exact source spans.
-- [x] No production changes and no new test files; corrected extra blank-line formatting in a separate style commit.
-- [ ] Full hosted CI pending for final source SHA `0b1d007f1a4870df8ece08d29c821fc588451200`; latest CI #3748 (run `50663919298`) queued.
-
 ## Increment 1494 — ParseSource exhaustive three-digit octal integration matrix — COMPLETED
 - [x] Added 1,536 ParseSource integration cases: all 512 three-digit octal escapes in array, procedure, and dictionary value contexts.
 - [x] Verified byte truncation semantics, trailing sentinel, decoded Value, raw source, String/non-executable attributes, AST placement, and source spans.
@@ -1643,3 +1635,12 @@
 - [x] Corrected formatting and fixture spelling issues before final validation.
 - [x] CI #3749 (run `50664049978`) passed all workflow steps on source SHA `e14c5b42eb56379238f8aa435fc6564728d0e53a`, including tests, 100% Lexer/Parser coverage, Race, three Fuzz targets, and Vet.
 - Plan: `docs/plans/2026-12-21-postscript-parse-source-octal-exhaustive-increment-1494.md`.
+
+## Increment 1495 — Hex and ASCII85 ParseSource integration matrix — IN PROGRESS
+- [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-hex-ascii85-parse-source-increment-1495.md`.
+- [x] Audited Lexer success/error coverage and existing Parser malformed-input propagation; added the missing successful ParseSource integration layer.
+- [x] Added 33 cases: 11 encoded payload forms in array, procedure, and dictionary value contexts.
+- [x] Verified decoded values, String/non-executable metadata, raw Text/source slices, AST placement, and exact source spans.
+- [x] Tests remain consolidated in parser/parser_test.go; no production changes and no new test files.
+- [ ] CI #3750 (run `50664484741`) pending on source SHA `cebd4b98cc447b81999fd2e6923d517df6e0344e`.
+- Plan: `docs/plans/2026-12-21-postscript-hex-ascii85-parse-source-increment-1495.md`.
