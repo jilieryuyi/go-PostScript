@@ -1180,3 +1180,11 @@
 - [x] CI #3698 exposed a duplicate-spelling source-offset issue in the test helper for `#GG`, not a Lexer/Parser implementation defect.
 - [x] Updated the helper to locate each spelling from the previous token's end offset in source order; fix commit `98cec1013b9bd0e387609045411f1d776578a390`.
 - [ ] Full CI revalidation pending (#3699).
+
+
+## Increment 1471 — COMPLETED
+- [x] Added nested ParseSource coverage for hash-bearing executable names, literal names, and dictionary keys/values.
+- [x] Verified bare hash, trailing hash, valid/invalid-looking suffixes remain ordinary name data, with exact token kind/value, executable flag, spelling, and CRLF-aware spans.
+- [x] Fixed repeated `#GG` source-span matching in the test helper.
+- [x] CI #3699 (`50650921705`) passed all workflow steps on tested source SHA `98cec1013b9bd0e387609045411f1d776578a390`.
+- Detailed plan: `docs/plans/2026-12-20-plrm-hash-suffixed-name-public-parse-source-integration-increment-1471.md`.
