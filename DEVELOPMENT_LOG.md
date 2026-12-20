@@ -2430,3 +2430,11 @@
 - No test files added or split.
 - Archived Increment 1349; CI validation for the new source revision remains pending.
 - Plan archive: docs/plans/2026-12-20-vm-test-compile-fix-increment-1349.md.
+
+
+## Increment 1350 — CI queue and VM regression follow-up
+- Rechecked canonical run #3513 (source 79cb029): still queued, test job queued, no runner logs.
+- #3512 is cancelled due to the newer source commit; this is not a test failure.
+- Re-audited vm/vm_test.go and confirmed Increment 1349 compile fix is present; test grouping unchanged.
+- No additional source edits made without current-run evidence. Archived follow-up plan.
+- Plan: docs/plans/2026-12-20-ci-queue-vm-followup-increment-1350.md
