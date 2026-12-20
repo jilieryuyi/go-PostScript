@@ -13547,14 +13547,26 @@ func TestLexBinaryTokenIntroducersRemainDataInStringsAndComments(t *testing.T) {
 				t.Fatalf("string tokens for byte %d = %#v, want one-byte String and EOF", value, stringTokens)
 			}
 
-			commentSource := append([]byte{'%', b, '\n'}, []byte("tail")...)
-			commentTokens, err := New(commentSource).All()
-			if err != nil {
-				t.Fatalf("lex comment containing byte %d: %v", value, err)
-			}
-			if len(commentTokens) != 2 || commentTokens[0].Kind != Name ||
-				commentTokens[0].Value != "tail" || commentTokens[1].Kind != EOF {
-				t.Fatalf("comment tokens for byte %d = %#v, want Name(tail) and EOF", value, commentTokens)
+			for _, ending := range []struct {
+				name string
+				text string
+			}{
+				{name: "LF", text: "\n"},
+					{name: "CR", text: "\r"},
+					{name: "CRLF", text: "\r\n"},
+					{name: "FormFeed", text: "\f"},
+			} {
+				t.Run("comment/"+ending.name, func(t *testing.T) {
+					commentSource := append([]byte{'%', b}, []byte(ending.text+"tail")...)
+					commentTokens, err := New(commentSource).All()
+					if err != nil {
+						t.Fatalf("lex comment containing byte %d with %s ending: %v", value, ending.name, err)
+					}
+					if len(commentTokens) != 2 || commentTokens[0].Kind != Name ||
+						commentTokens[0].Value != "tail" || commentTokens[1].Kind != EOF {
+						t.Fatalf("comment tokens for byte %d with %s ending = %#v, want Name(tail) and EOF", value, ending.name, commentTokens)
+					}
+				})
 			}
 		})
 	}
