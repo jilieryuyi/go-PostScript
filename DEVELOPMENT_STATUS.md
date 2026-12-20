@@ -7539,3 +7539,12 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Source commit: `00c062cdbc36bdb03dcb38f9fd7055f4d3b94908`.
 - [ ] Tests not executed; do not treat as passed.
 - [ ] Previous Go CI #50587502137 still queued; no run currently returned for the new source SHA.
+
+
+## Increment 1357 — VM Peek regression CI tracking
+- [x] Previous run #50587502137 is cancelled.
+- [x] New Go CI run #50587802311 found for the Peek regression source commit.
+- [x] Test job #156094845817 is queued; no execution logs available.
+- [ ] Await actual job execution and inspect logs.
+- [ ] Full validation remains pending; no pass is claimed.
+- Plan archive: `docs/plans/2026-12-20-vm-peek-ci-increment-1357.md`.
