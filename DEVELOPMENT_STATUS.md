@@ -281,3 +281,11 @@
 - Tests remain grouped in `parser/parser_test.go`; no redundant tests or new files added.
 - No Go source changed. CI 50602168481 remains pending; job 156139405877 queued with no steps. No test, formatting, coverage, race, fuzz or vet pass is claimed.
 - Plan: `docs/plans/2026-12-20-parser-token-stream-conformance-audit-increment-1401.md`.
+
+
+## Increment 1402 — Mixed ASCII/Binary scanner coverage audit
+- Synthetic regression coverage exists for 128–159 binary token boundaries, 160–255 name bytes, escaped/executable/literal/immediately evaluated names, comments, parenthesized strings and CR/LF/CRLF opaque payload accounting.
+- No checked-in PS/EPS real-world fixtures were found. Real-producer corpus validation remains incomplete; synthetic tests do not prove full mixed-encoding conformance.
+- No demonstrated scanner defect; no source/test changes or new test files added. Lexer tests remain consolidated in `lexer/lexer_test.go`.
+- CI run 50602168481 remains pending; job 156139405877 queued with no executed steps. No tests/gofmt/coverage/race/fuzz/vet pass is claimed.
+- Plan: `docs/plans/2026-12-20-mixed-ascii-binary-scanner-coverage-audit-increment-1402.md`.
