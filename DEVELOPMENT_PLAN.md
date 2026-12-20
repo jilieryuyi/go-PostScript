@@ -2065,3 +2065,11 @@
 - [x] CI #3819 identified the exact CRLF position expectation defect: `DrawBox` spans columns 1–8 (exclusive end), not 1–7.
 - [x] Corrected the expected exclusive end column to 8 in source commit `7a0ab559d86a38fbd8cdfe2a41c2bbc27133611d`.
 - [ ] CI #3821 must pass all gates on the corrected source SHA; CI #3820 is for the preceding SHA and is not an acceptance run.
+
+## Increment 1522 — Representative PostScript/EPS source corpus smoke test — IMPLEMENTED, CI PENDING
+- [x] Added original EPS/DSC source sample through public ParseSource; verified comments are skipped and expected eight-root AST parses.
+- [x] Asserted procedure/dictionary/array structure, literal/executable names, escaped string, numeric values, graphics operators, source slices, and CRLF-aware positions.
+- [x] Reused one `representativeEPSProgramSource()` helper for both deterministic regression and FuzzParseSourcePublicAPIParity seed; no duplicated sample literal.
+- [x] Tests remain in parser/parser_test.go; no production code changes or new test files.
+- [ ] Hosted CI on source SHA 51fb5f278455963b2683252545a90bea018d68de.
+- Plan: docs/plans/2026-12-21-representative-postscript-eps-source-corpus-increment-1522.md.
