@@ -25,9 +25,10 @@ Scope: Decimal real conversion at the binary64 subnormal/zero boundary.
 ## CI dependency and known findings
 
 - Main HEAD before test addition: `1100740331fdd3b062d9a08b2c0a3bf947e1e802`; test commit: `12e3f604ed834bff6beccf416b12a0f1ab2e8959`.
-- CI run #3541 (`50596740286`, source SHA `3c271215d7bac0bf541776b97cf66fdc3c9ca315`) failed: gofmt found an extra blank line in `lexer/lexer_test.go`; Lexer statement coverage was 99.7% against the 100% gate. Parser coverage was 100%. The log showed the test packages themselves passing, but the overall gate failed.
-- Newer CI run #3547 (`50598311856`, source SHA `ec5a5cb17fc9169daf34c9970b19655186362285`) was pending and had no jobs yet at archive time. Wait for its terminal result before pushing Go source because workflow concurrency cancels in-progress runs.
-- Do not claim that #3547 validates current HEAD until its SHA is reconciled with the current branch head and its jobs/logs are available.
+- CI #3541 (`50596740286`, source SHA `3c271215d7bac0bf541776b97cf66fdc3c9ca315`) failed: gofmt found an extra blank line in `lexer/lexer_test.go`; Lexer statement coverage was 99.7%; Parser coverage was 100%. The package tests, Race, both parser/lexer fuzz targets, and Vet completed successfully, but the coverage/format gates failed.
+- CI #3549 (`50598832059`, source SHA `a71764dc494f4b56bf3d7315e6e827159a0b567e`) was cancelled by the next source push before a runner started.
+- Review found the previous 500-significant-digit value labelled as exact midpoint was truncated and therefore slightly below the true midpoint. Both positive and negative midpoint literals have now been replaced with the complete 752-significant-digit terminating decimal for 2^-1075.
+- CI #3550 (`50598974099`) targets the corrected exact-midpoint source SHA `9c36ddc9f64fd0ba62f718cd12f3444a65d68d1b` and is pending. Do not mark runtime rounding behavior verified until this run executes the tests.
 
 ## Guardrails
 
@@ -38,7 +39,7 @@ Scope: Decimal real conversion at the binary64 subnormal/zero boundary.
 
 
 ### Increment 1384.2 — exact midpoint candidates verified
-- The exact halfway value is (2^{-1075}) = 2.4703282292062327208828439643411068618252990130716238221279284125033775363510437593264991818081799618989828234772285886546332835517796989819938739800539093906315035659515570226392290858392449105184436e-324.
+- The exact halfway value is (2^{-1075}) = `2.4703282292062327208828439643411068618252990130716238221279284125033775363510437593264991818081799618989828234772285886546332835517796989819938739800539093906315035659515570226392290858392449105184435931802849936536152500319370457678249219365623669863658480757001585769269903706311928279558551332927834338409351978015531246597263579574622766465272827220056374006485499977096599470454020828166226237857393450736339007967761930577506740176324673600968951340535537458516661134223766678604162159680461914467291840300530057530849048765391711386591646239524912623653881879636239373280423891018672348497668235089863388587925628302755995657524455507255189313690836254779186948667994968324049705821028513185451396213837722826145437693412532098591327667236328125e-324` (752 significant decimal digits).
 - Decimal comparisons with high-precision arithmetic establish: `2.4703282292062327e-324` and `2.47032822920623272e-324` are below midpoint; `2.4703282292062328e-324` is above. A tighter pair, `2.4703282292062327208828439643411068e-324` and `2.4703282292062327208828439643411069e-324`, straddles it closely.
 - Expected IEEE 754 round-to-nearest-even: exact midpoint rounds to +0 (even significand); negative midpoint to -0; immediately below likewise zero; immediately above rounds to the minimum subnormal, with sign preserved.
 - These are candidate test strings; verify Go `strconv.ParseFloat` behavior in the actual package test before treating the test item as complete.
@@ -57,3 +58,11 @@ Scope: Decimal real conversion at the binary64 subnormal/zero boundary.
 - Historical CI #3541 showed Lexer coverage at 99.7%; the untested function statements included the ASCII85 decode helper path. Added a direct malformed-input test to the existing `TestASCII85DecodedCapacityBoundaries` to exercise the decoder-error return path, preserving the helper's positioned `LexError` contract.
 - No new test file was created. The current source commit is `a71764dc494f4b56bf3d7315e6e827159a0b567e`; CI #3549 (run `50598832059`) is queued against this exact SHA.
 - The prior #3548 run targets the previous test commit and cannot validate the latest formatting/decoder-error fix. Wait for #3549 terminal result.
+
+
+### Exact-midpoint correction — 2026-12-20
+- Corrected the earlier midpoint fixture: its 500 significant digits were a truncated decimal approximation, not the exact value. The positive and negative exact-midpoint test inputs now use the full 752-significant-digit terminating decimal representation of (2^{-1075}).
+- Verified the literal by generating (5^{1075} \times 10^{-1075}) at 1100-digit Decimal precision; the complete scientific notation has 752 significant digits and ends in `...8591327667236328125e-324`.
+- Source commit: `9c36ddc9f64fd0ba62f718cd12f3444a65d68d1b`.
+- CI #3549 was cancelled by this source push while queued; replacement CI #3550 (`50598974099`) is pending against the corrected SHA.
+- This correction fixes test validity, not production conversion behavior. Go's actual tie-to-even result remains unverified until CI executes.
