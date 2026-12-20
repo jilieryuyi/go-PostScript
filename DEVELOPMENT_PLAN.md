@@ -1522,3 +1522,8 @@
 - [x] Asserted decoded byte truncation, trailing sentinel preservation, raw Text/source slice, String/non-executable attributes, AST placement, and exact source spans.
 - [x] No production changes and no new test files; corrected extra blank-line formatting in a separate style commit.
 - [ ] Full hosted CI pending for final source SHA `0b1d007f1a4870df8ece08d29c821fc588451200`; latest CI #3748 (run `50663919298`) queued.
+
+### Increment 1494 fixture correction
+- [x] CI #3747 identified an extra blank line; removed it in commit `0b1d007f1a4870df8ece08d29c821fc588451200`.
+- [x] Source review caught and corrected the fixture's doubled backslash; commit `e14c5b42eb56379238f8aa435fc6564728d0e53a` now emits exactly one PostScript octal escape introducer.
+- [ ] CI #3749 (run `50664049978`) is queued for the corrected fixture; #3748 validates only the pre-correction source and will not be used as final acceptance.
