@@ -6044,7 +6044,7 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Add positive finite source-to-AST cases to the existing `parser/parser_test.go`, including signed zero, subnormal and maximum finite values.
 - [ ] Verify exact AST values, sign bits, and following-token offsets.
 - [ ] Wait for CI #3390 to start/finish before another Go-source push, because the workflow concurrency group cancels in-progress runs.
-- [ ] CI #3419 (run `50570377720`, commit `0e36511`) is queued; await results before marking validation complete.
+- [ ] Combined CI #3420 (run `50570567969`, commit `c75282c`) is in progress and includes the BOS corrective changes; await results before marking validation complete.
 - Status: implementation committed; CI validation pending. No tests are claimed as run.
 
 ### 2026-12-20 — Increment 1259 implementation
