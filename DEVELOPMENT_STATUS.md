@@ -359,3 +359,10 @@
 - Race Detector 输出重复了上述测试失败，没有发现 `WARNING: DATA RACE`，暂不把它归类为并发缺陷。
 - 最新 run 50605572755 针对 SHA `3f9f04d4`，目前 queued，尚未验证通过。
 - Plan: `docs/plans/2026-12-20-postscript-hash-name-ci-regression-repair-increment-1409.md`。
+
+
+## Increment 1417 — Escaped CR string position accounting
+- [x] Incremental plan archived on `main`.
+- [x] Added the missing escaped standalone-CR case to the existing detailed literal-string line-ending position table in `lexer/lexer_test.go`; no new test file and no production-code change.
+- [ ] gofmt and runtime validation remain pending; no local Go execution is claimed.
+- CI #3595 (50608181455) was still queued without steps at the latest check. Replacement CI #3596 (50609413158) targets source commit `91488027d94201cf38bd01d73f16aa6e3cb9a0ee` and is queued; no passing result is claimed.
