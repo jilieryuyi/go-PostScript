@@ -2090,3 +2090,12 @@
 - Test commit: 54f43f57715e1a2030adc24bdec4357ca1212c2f.
 - Validation: not run locally; no test pass claimed. CI #3471 remains queued; no workflow run yet associated with this commit.
 - Plan archive: docs/plans/2026-12-20-bos-unspecified-token-size-validation-increment-1312.md.
+
+
+### Increment 1313 — Lexer.All partial-result error contract
+- Reviewed Lexer.All and existing Lexer API tests. Added a regression for a stream containing a valid integer followed by an unexpected closing delimiter.
+- Asserted All returns a nil token slice rather than partial success, retains the typed *LexError and expected diagnostic, and leaves the scanner cursor at the offending byte boundary.
+- Kept the test in lexer/lexer_test.go.
+- Test commit: a2fc6c2e8d9c80e0337df3d032feadaa07d8f69e.
+- Validation: not run locally; no test pass claimed. No CI run was returned for this commit; prior Go CI #3471 is cancelled.
+- Plan archive: docs/plans/2026-12-20-lexer-all-partial-error-contract-increment-1313.md.
