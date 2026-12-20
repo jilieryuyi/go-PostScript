@@ -8361,3 +8361,9 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Source/test review found no demonstrated production defect. Identified a bounded regression-test expansion: exhaustively exercise introducer bytes 128–159 as inert contents of parenthesized strings and comments.
 - No source changes made while CI #3529 remains queued under same-ref cancel-in-progress concurrency.
 - Plan: `docs/plans/2026-12-20-mixed-encoding-context-matrix-audit-increment-1376.md`.
+
+
+## Increment 1377 — 2026-12-20: Syntax matrix status correction
+- Removed stale current-tense claims from `docs/SYNTAX_SUPPORT.md`, preserving them as historical baseline context and pointing to dated CI evidence.
+- No source changes and no test claims in this documentation-only increment.
+- Plan: `docs/plans/2026-12-20-syntax-matrix-stale-status-correction-increment-1377.md`.
