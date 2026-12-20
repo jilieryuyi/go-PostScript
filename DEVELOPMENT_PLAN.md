@@ -6260,3 +6260,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Fix dictionary fixture capacities in the existing `vm/vm_test.go` tests.
 - [ ] Confirm VM suite and Race through CI.
 - Status: test fixture correction committed; CI pending.
+
+
+## Increment 1281 — dictstack test fixture initialization
+- [x] Archived the focused plan before edits: `docs/plans/2026-12-20-dictstack-test-fixture-initialization-increment-1281.md`.
+- [x] Corrected the existing `vm/vm_test.go` fixture to provide exactly one source dictionary for its one-dictionary assertion.
+- [x] Kept tests grouped in `vm/vm_test.go`; no new test file and no production change.
+- [ ] Validate focused VM test, full suite, Race, Lexer/Parser coverage, Fuzz, and Vet through CI.
+- Source commit: `c417ec5b5dcaefce40e0463e02b2f4a0c7a3f50c`.
+- CI validation pending; no test pass claimed.

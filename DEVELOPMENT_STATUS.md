@@ -6703,3 +6703,12 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 ## Increment 1280 — dictionary copy test fixtures
 - [x] Correct zero-capacity dictionary fixtures in the existing VM tests; production code unchanged.
 - Test commit: `68094aa`; CI validation pending.
+
+
+## Increment 1281 — dictstack test fixture initialization
+- [x] CI #3421 identified that the direct `dictstack` test expected one dictionary but supplied an empty dictionary stack.
+- [x] Added exactly one writable dictionary to the existing `vm/vm_test.go` fixture; production semantics unchanged.
+- [x] Plan archived and incrementally updated.
+- [ ] Focused/full VM tests, Race, Lexer/Parser coverage, Fuzz, and Vet await CI.
+- Test commit: `c417ec5b5dcaefce40e0463e02b2f4a0c7a3f50c`.
+- CI #3429 (run `50572525231`) was still queued with no steps and was superseded by the Increment 1281 push; no validation pass is claimed.
