@@ -49771,7 +49771,7 @@ func TestParseSourceRejectsMalformedStandaloneBinaryPrimitivesAcrossContexts(t *
 	type malformedCase struct {
 		name    string
 		raw     []byte
-		message   string
+		message  string
 		keepTail bool
 	}
 	cases := []malformedCase{
