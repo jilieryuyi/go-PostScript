@@ -1,7 +1,7 @@
 # Increment 1533 — BOS identity cache isolation across sequences and ranges
 
 - Branch: `main`
-- Status: **IMPLEMENTED — HOSTED CI PENDING**
+- Status: **COMPLETED — HOSTED CI PASSED**
 - Goal: prove the BOS array identity cache is scoped to the correct sequence and exact referenced range.
 
 ## Scope
@@ -14,11 +14,11 @@
 
 ## Acceptance criteria
 
-- [ ] Separate BOS sequences with identical local reference coordinates produce distinct runtime arrays.
-- [ ] Same-sequence references with different lengths remain distinct.
-- [ ] Tests remain grouped in existing `vm/vm_test.go`; no new test file.
-- [ ] `gofmt`, `go test ./...`, Lexer/Parser 100% statement coverage gates, Race, all three Fuzz targets, and Vet pass in hosted CI.
-- [ ] Final main SHA and CI run recorded in this plan and development records.
+- [x] Separate BOS sequences with identical local reference coordinates produce distinct runtime arrays.
+- [x] Same-sequence references with different lengths remain distinct.
+- [x] Tests remain grouped in existing `vm/vm_test.go`; no new test file.
+- [x] `gofmt`, `go test ./...`, Lexer/Parser 100% statement coverage gates, Race, all three Fuzz targets, and Vet pass in hosted CI.
+- [x] Final main SHA and CI run recorded in this plan and development records.
 
 ## Guardrails
 
@@ -35,3 +35,10 @@
 - Tests use `ParseSource → object.Convert → Interpreter.Execute` and standard `eq`; no production code changed.
 - No new test file. Hosted CI pending.
 - Test commit: `0ef8f56bc627b9ab708838d9968c31d5881818a4`.
+
+## Final verification — 2026-12-21
+
+- Verified source SHA: `91d4a978aa5bfddecd40e837093da3775cf4a156`.
+- GitHub Actions run [#3890](https://github.com/jilieryuyi/go-PostScript/actions/runs/50687258288) completed with **success** on that exact SHA.
+- Successful gates: gofmt, `go test ./...`, Lexer/Parser 100% statement coverage, Race, all three Fuzz targets, `go vet`, and diagnostic artifact upload.
+- Increment 1533 acceptance criteria: **all completed**.
