@@ -2185,3 +2185,12 @@
 - [x] No new test file or production code changes.
 - [ ] CI #3827 must pass all gates on final source SHA 28adea6ad4e7bcd40d19deef042e2987d2318387. CI #3826 targets the preceding pre-gofmt SHA.
 - Plan: docs/plans/2026-12-21-public-domain-postscript-mixed-binary-integration-increment-1528.md.
+
+
+## Increment 1528 — Public-domain mixed ASCII/binary corpus — COMPLETED
+- [x] Derived a mixed-encoding source from the public-domain Dore Tree fixture by replacing two ASCII `20` operands with type-136 signed 8-bit binary integer tokens.
+- [x] Verified source byte length remains unchanged; compared complete AST shape, values, execution attributes, child order and source positions.
+- [x] Verified both binary integer raw source spans and decoded values.
+- [x] All tests remain in parser/parser_test.go; no production code or new test file.
+- [x] CI #3827 / run 50682407384 passed all 17 gates on exact source SHA 28adea6ad4e7bcd40d19deef042e2987d2318387.
+- Plan: docs/plans/2026-12-21-public-domain-postscript-mixed-binary-integration-increment-1528.md.
