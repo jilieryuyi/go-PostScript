@@ -651,3 +651,11 @@
 - Final source commit: `431056590c24a5e8464b227757c84d47e8577133`.
 - CI #3623 (run `50614650673`) completed successfully: gofmt, `go test ./...`, Lexer and Parser each at 100.0% statement coverage with coverage gate, Race, all three configured Fuzz targets, and Vet.
 - All four BOS token variants passed the shared-array source integration case: two top-level Type 9 arrays independently expand to the same integer record, and ASCII prefix/suffix order is preserved.
+
+
+## 2026-12-20 — Increment 1437: public-source BOS dictionary operand byte-order matrix
+- Archived `docs/plans/2026-12-20-public-source-bos-dictionary-operand-endianness-increment-1437.md` before source changes.
+- Expanded the existing public `ParseSource` dictionary-key/value integration test across BOS token types 128–131, including native record byte order for variants 130/131.
+- Each encoding verifies ordered dictionary operands decode to 17 and 29, both BOS source offsets remain correct, and the following `/after` name retains its byte span.
+- Source commit: `efdd7300b5000470ba094a5e3469603e5e2cfebc`; hosted CI validation pending.
+- No production code changes and no new test files; tests remain grouped in `parser/parser_test.go`.
