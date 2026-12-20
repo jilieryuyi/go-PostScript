@@ -2406,3 +2406,11 @@
 - Preserved the queued run by avoiding a competing source commit under cancel-in-progress concurrency. Parser and VM tests remain grouped in their module test files.
 - Next: inspect #3511 after runner allocation, then make a single gofmt cleanup/validation commit and address only failures reproduced on current source.
 - Plan archive: docs/plans/2026-12-20-historical-ci-regression-triage-increment-1346.md.
+
+
+## Increment 1347 — VM formatting cleanup and CI queue recovery
+- Rechecked #3511 and confirmed it remained queued without runner allocation or logs; no result was inferred.
+- Confirmed inconsistent ExecutionContext field alignment in current vm/vm.go and corrected formatting only on main (8519222d0bb212f272cf5dc6ee22c40db737402e).
+- No tests were added or split; module test aggregation remains intact.
+- Archived the incremental plan and recorded that the new source revision must be observed before validation can be marked complete.
+- Plan archive: docs/plans/2026-12-20-vm-formatting-ci-recovery-increment-1347.md.
