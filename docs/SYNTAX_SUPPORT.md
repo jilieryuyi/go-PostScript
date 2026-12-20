@@ -488,3 +488,9 @@ The decoder validates offset/length pairs with subtraction-based unsigned bounds
 - The numeric operands are nested in an array, procedure, and dictionary, with comment/CRLF trivia between roots. Assertions cover AST kinds/values, literal-name metadata, exact token source slices, and byte-offset/line/column positions.
 - Added the valid source to `FuzzParseSourcePublicAPIParity` seeds. Existing tests remain consolidated in `parser/parser_test.go`; no production code was changed.
 - Source commit: `5b404b33bbad18c1ced218bf919057e522f1b190`; hosted CI validation pending. This is an integration milestone, not a claim of complete PLRM conformance.
+
+## 2026-12-20 — Increment 1453 validation snapshot
+
+- CI #3652 (`50639603669`, source SHA `6e93bd12f76b97c6d1195b7a54175b2a8dd8ed28`) passed gofmt, full tests, Lexer/Parser 100.0% Go statement coverage and gates, Race, all configured Fuzz targets, and Vet.
+- The nested public-source numeric matrix covers signed decimal integer, decimal integer promotion to real, decimal real, exponent-only and decimal-exponent real forms, and radix integers across bases 8/16/36 with CRLF/comment trivia and exact source-position assertions.
+- This is an integration-test milestone, not a claim of complete PLRM conformance or exhaustive real-world PS/EPS corpus validation.
