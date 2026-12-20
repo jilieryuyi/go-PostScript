@@ -6819,3 +6819,10 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] CI #3443 test suite still failed: 27 top-level Parser tests and 33 top-level VM tests; Race step failed because package tests failed, with zero race-detector warnings.
 - [x] Corrected BOS wrapper/root nesting expectations, shared-cycle path depth, node-budget rollback, negative-reference diagnostic precedence, and a nested BOS top-level-count fixture in `parser/parser_test.go`.
 - [ ] CI validation pending for source commits `5ec4cd6` and `c9eaf4b`.
+
+
+## Increment 1291 — Parser BOS fixture follow-up
+- [x] CI #3445: Lexer/Parser coverage 100.0%, formatting/Fuzz/Vet passed; package tests and Race failed, zero race warnings.
+- [x] Parser top-level failure count reduced from 27 to 21 after the previous BOS wrapper/cycle expectation corrections.
+- [x] Further fixture corrections committed: `f51b628`, `238afb9`, `ba5e104`.
+- [ ] CI #3448 validation pending. Remaining Parser snapshot aliasing, token-position fuzz, and VM execution/dictionary-stack failures are still open.
