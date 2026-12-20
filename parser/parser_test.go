@@ -44637,7 +44637,7 @@ func TestParseNestedNumericFormsPreserveValuesAndSourcePositions(t *testing.T) {
 			t.Errorf("token %q span = [%+v, %+v), want [%+v, %+v)",
 				spelling, node.Token.Start, node.Token.End, wantStart, wantEnd)
 		}
-		if got := source[node.Token.Start.Offset:node.Token.End.Offset]; got != spelling {
+		if got := string(source[node.Token.Start.Offset:node.Token.End.Offset]); got != spelling {
 			t.Errorf("token %q source slice = %q, want exact spelling", spelling, got)
 		}
 	}
