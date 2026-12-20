@@ -915,3 +915,11 @@
 - [x] CI #3659 found a compile-time byte-slice/string comparison error in the new source-span assertion; Parser build failed and Parser coverage therefore reported 0.0%.
 - [x] Corrected the comparison in source commit `eafe1b88334b72e774406fed2dcea97eaebef422`.
 - [ ] Replacement CI validation pending.
+
+## Increment 1456 — PostScript whitespace/comment trivia integration
+- [x] Archived detailed plan: `docs/plans/2026-12-20-postscript-whitespace-trivia-nested-source-integration-increment-1456.md`.
+- [x] Added byte-oriented nested ParseSource integration for legal whitespace bytes NUL, HT, LF, FF, CR and SPACE, plus comments and CR/LF/CRLF line endings around hex/ASCII85 operands.
+- [x] Asserted AST shape, decoded values, exact source slices, byte offsets and line/column positions; added source to parity Fuzz corpus.
+- [x] Kept tests grouped in `parser/parser_test.go`; no production changes or new test files.
+- [x] CI #3661 (`50641619893`) passed gofmt, full tests, Lexer/Parser 100.0% statement coverage and gates, Race, all three Fuzz targets, Vet, diagnostics upload and job completion on source SHA `07e76682081c4b3794471901f83127574de42adb`.
+- [x] Closed Increment 1456. This is focused integration evidence, not a claim of complete PLRM conformance.
