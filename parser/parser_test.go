@@ -49146,7 +49146,6 @@ func TestParseSourceBOSRejectsInvalidCharacterDataRangesAcrossContexts(t *testin
 	}
 }
 
-
 // TestParseSourceBOSRejectsMalformedCharacterDataRangesAcrossContexts checks
 // Name and String payload bounds before ParseSource can publish a Program.
 func TestParseSourceBOSRejectsMalformedCharacterDataRangesAcrossContexts(t *testing.T) {
