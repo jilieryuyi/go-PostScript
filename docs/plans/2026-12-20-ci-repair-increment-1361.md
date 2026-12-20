@@ -30,3 +30,11 @@ Head: `94430767a355c8c2f931667dbe056345907e0fc9`
 - Keep Parser tests in `parser/parser_test.go` and VM tests in `vm/vm_test.go`.
 - Fix production behavior where the implementation is wrong; correct tests only when their assumptions conflict with the actual documented/runtime contract.
 - Do not mark any gate passed until CI provides evidence.
+
+
+## Repair progress
+- [x] Fixed Parser fuzz API parity test to use a nil/default resolver, matching `ParseSource` semantics. Commit: `483511511544aae51903523eb079bb01c5aafe5b`.
+- [x] Fixed an actual VM rollback defect: `Execute` now snapshots, validates, and restores `userDictionaryIdentity` when an operator replaces the entire execution context. Commit: `85e11477143338d79f4b0913bab56338313a1ce0`.
+- [x] Corrected VM test assumptions and setup: execstack bottom-to-top ordering; nearest-repeat test scope nesting; typed-nil marker comparison; stop preserves prior operands; reentrant Execute uses shared-guard error; cleardictstack retains systemdict only; systemdict capacity includes registered test operator; deferred rollback checks the registered operator name. Commit: `d5f7869e6db0f573f010777ca588c62f21b8fcf6`.
+- [x] New CI run #50588836728 detected for latest test commit; job #156098016433 is queued.
+- [ ] Inspect next CI result and repair any remaining failures.
