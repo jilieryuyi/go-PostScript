@@ -37,3 +37,9 @@ Verify that public `ParseSource` preserves arbitrary high-bit name bytes without
 - Covers raw bytes 0xA0, 0xC3, 0xFF in executable, literal, and immediately-evaluated names; a raw 0xE9, 0x80 dictionary key; nested procedure and dictionary operands; and CRLF after a trailing comment.
 - Asserts AST shape/order, exact raw Token.Text/Token.Value bytes, name kind, executable flag, and byte-based offset/line/column spans.
 - Added a raw-byte seed to `FuzzParseSourcePublicAPIParity`; no production changes or new test files. CI validation pending.
+
+
+## CI-driven fixture correction
+- CI #3703 exposed two issues before the final correction: one extra blank line before the new test (gofmt), and raw byte 0x80 in the dictionary key fixture. Byte 0x80 is a binary-token introducer in this lexer, so it correctly begins a binary object sequence rather than remaining part of a name.
+- Replaced the dictionary-key bytes with 0xE9, 0xA0, both outside the binary-token introducer range, and removed the extra blank line. Fix commit: `a87a4145b3cd771fd68940f39b8f31fba75b47a5`.
+- Full CI validation on the corrected source is pending.
