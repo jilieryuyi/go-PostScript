@@ -11,12 +11,12 @@ Verify public ParseSource preserves the sequence-level BOS tag from the first ob
 
 ## Planned work
 - [x] Audit existing tag tests and decoder behavior.
-- [ ] Add a ParseSource table test verifying first-record tag metadata for BOS encodings 128–131 and representative byte values.
-- [ ] Cover top-level, array, procedure, and dictionary-value contexts; verify tag, token type, root span, and decoded object value.
-- [ ] Add malformed subsidiary-record tag rejection through ParseSource across all four encodings and contexts.
-- [ ] Assert LexError type, diagnostic, no partial Program, and exact BOS introducer position for malformed records.
-- [ ] Keep tests in `parser/parser_test.go`; no new test file and no production changes absent a demonstrated defect.
-- [ ] Complete all hosted CI gates on final source SHA.
+- [x] Add a ParseSource table test verifying first-record tag metadata for BOS encodings 128–131 and representative byte values.
+- [x] Cover top-level, array, procedure, and dictionary-value contexts; verify tag, token type, root span, and decoded object value.
+- [x] Add malformed subsidiary-record tag rejection through ParseSource across all four encodings and contexts.
+- [x] Assert LexError type, diagnostic, no partial Program, and exact BOS introducer position for malformed records.
+- [x] Keep tests in `parser/parser_test.go`; no new test file and no production changes absent a demonstrated defect.
+- [x] Complete all hosted CI gates on final source SHA.
 
 ## Acceptance criteria
 - Public ParseSource retains the first record's tag for every BOS token variant.
@@ -30,3 +30,7 @@ Verify public ParseSource preserves the sequence-level BOS tag from the first ob
 - No new parser test file.
 - No production changes absent a reproducible defect.
 - CI failures must be diagnosed and fixed before marking Increment 1511 complete.
+
+
+## CI completion
+- [x] CI #3794 (run `50674254355`) passed every workflow step on corrected source SHA `def385674029d110078ca11f14f23bd0f9a397bc`.
