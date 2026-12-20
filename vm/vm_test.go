@@ -19125,7 +19125,7 @@ func TestNestedCompositeAccessIsIndependentFromOwnerAccess(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	ctx, err := NewExecutionContext(8, 2, 50)
+	ctx, err := NewExecutionContext(16, 2, 50)
 	if err != nil {
 		t.Fatal(err)
 	}
