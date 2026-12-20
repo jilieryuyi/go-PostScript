@@ -983,3 +983,7 @@
 
 ### Increment 1454 CI progress
 - CI #3654 progress: gofmt, full tests, Lexer/Parser 100.0% statement coverage reports and both gates passed. Race was still running; Fuzz, Vet, and final cleanup remained pending at this checkpoint.
+
+## 2026-12-20 — Increment 1454 validation closure
+- CI #3654 (`50639957108`) passed on source SHA `88af509f516e72078bfd30b93ff9e6e1c3f39322`: gofmt, full tests, Lexer/Parser 100.0% statement coverage and gates, Race, all three Fuzz targets, Vet, diagnostics upload, and job completion.
+- Closed Increment 1454. ASCII85 nested-source integration and malformed lexical-error propagation are validated; tests remain consolidated in `parser/parser_test.go`.
