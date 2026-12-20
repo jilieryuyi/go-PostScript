@@ -1127,3 +1127,9 @@
 - [x] Tests compare exact float64 bit patterns and assert token kind/value/text/executable status and CRLF-prefixed source spans.
 - [x] All additions remain in parser/parser_test.go; no new test file or production changes.
 - [ ] Hosted CI validation pending for current source revision.
+
+
+### Increment 1468 CI correction
+- [x] CI #3692 identified a gofmt-only anonymous struct field alignment issue.
+- [x] Corrected the formatting in source commit `a6be96149fd4ae7139b022aaa1a3a938aa0eb648`.
+- [ ] Full hosted CI validation pending for corrected source.
