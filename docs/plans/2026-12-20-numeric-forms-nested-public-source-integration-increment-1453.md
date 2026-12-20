@@ -57,3 +57,8 @@ Strengthen the end-to-end Lexer → Parser public-source evidence by combining d
 - [x] CI #3652 `go test ./...` passed.
 - [x] CI #3652 Lexer and Parser statement coverage reports and both 100.0% coverage gates passed.
 - [ ] Race, all three Fuzz targets, Vet, diagnostics upload, and job completion remain in progress/pending.
+
+- [x] CI #3652 Race detector passed.
+- [x] CI #3652 Lexer grammar Fuzz passed.
+- [x] CI #3652 Parser source grammar Fuzz passed.
+- [ ] Parser arbitrary-token-stream Fuzz, Vet, diagnostics upload, and job completion remain in progress/pending.
