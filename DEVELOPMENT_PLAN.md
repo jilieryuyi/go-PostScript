@@ -490,5 +490,5 @@
 - [x] Archived a dedicated plan before implementation.
 - [x] Strengthened mixed ASCII/BOS and ASCII/binary-integer tests with non-overlapping token source-span assertions.
 - [x] Added a binary string containing PostScript delimiters, comment marker, slash, CRLF and high-bit bytes; asserted exact payload, token end offset/line/column, and following ASCII token position.
-- [ ] Validate gofmt, full tests, 100% Lexer/Parser statement coverage, Race, Fuzz and Vet in CI #3614; pending run discovery.
+- [ ] Validate gofmt, full tests, 100% Lexer/Parser statement coverage, Race, Fuzz and Vet in CI #3614 (run `50612537867`): gofmt, full tests, coverage collection and 100% coverage gate, Race, Lexer Fuzz and Parser Source Fuzz passed; arbitrary-token-stream Fuzz is running and Vet is pending.
 - No production code changes and no new test files. Source commit: `a99bff45fda2e8c4b20f9fe2ba196273b8a3249c`; plan: `docs/plans/2026-12-20-opaque-binary-payload-source-span-integration-increment-1431.md`.
