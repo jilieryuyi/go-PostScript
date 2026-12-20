@@ -24,4 +24,4 @@ Correct `round` for real operands to match Adobe PostScript Language Reference: 
 Go CI #3332 (run `50556292873`) was cancelled before execution. Subsequent runs #3333 and #3334 were also cancelled before steps ran. Latest Go CI #3335 (run `50556459351`) is queued with job `155996855758`; no validation result is inferred.
 
 ## Status
-Implementation and grouped tests are committed. CI #3335 exposed formatting failures in newly added compact test statements; these have been corrected. Current-source CI #3338 is queued; runtime validation remains pending.
+Implementation and grouped tests are committed. CI #3335 exposed formatting failures in newly added compact test statements; these have been corrected. Current-source CI #3341 is queued; runtime validation remains pending.
