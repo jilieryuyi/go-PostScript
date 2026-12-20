@@ -21,7 +21,7 @@ Scope: PLRM §3.2 name objects, literal/immediately-evaluated name prefixes, #xx
 | 1385.3 | Verify escape-byte and malformed-escape coverage | [x] Completed — existing tests exhaust all 256 encoded byte values, delimiter encodings, incomplete escapes, malformed escapes and token-start error positions. |
 | 1385.4 | Verify token boundary and recovery coverage | [x] Completed — existing tests cover every delimiter boundary, binary introducers, high bytes outside the introducer range, malformed name escapes before binary tokens, and malformed numeric-looking words. |
 | 1385.5 | Apply evidence-backed fixes and add regression tests if required | [x] Completed — no uncovered grammar boundary or reproducible defect identified; no duplicate tests or speculative source edits. |
-| 1385.6 | Validate source with CI, race, coverage, fuzz and vet | [ ] Pending — run #3541 remains queued; latest exact status must be checked before closure. |
+| 1385.6 | Validate source with CI, race, coverage, fuzz and vet | [ ] Pending — rechecked during this increment: run #3541 remains queued and its `test` job remains queued. |
 
 ## Evidence
 
@@ -49,3 +49,9 @@ The test inventory shows these normative and boundary cases are already represen
 - Keep Lexer tests together in `lexer/lexer_test.go`.
 - No speculative changes; preserve explicit error recovery and token boundary behavior.
 - Mark CI complete only with a verifiable run URL and conclusion.
+
+## Incremental archive update
+
+- Audit checklist items 1385.1–1385.5 completed from source/test inspection.
+- No source changes were warranted; all related Lexer tests remain in `lexer/lexer_test.go`.
+- CI #3541 was rechecked and is still queued. This is an outstanding validation dependency, not a pass.
