@@ -308,3 +308,14 @@
 - [x] Keep tests consolidated in `lexer/lexer_test.go`.
 - [ ] Obtain CI validation against final HEAD; intermediate queued runs do not validate the final commit.
 - Plan: `docs/plans/2026-12-20-postscript-name-hash-semantics-fix-increment-1404.md`.
+
+
+## Increment 1405 — PostScript whitespace, comment and delimiter audit
+- [x] Audit all six PostScript whitespace bytes (NUL, HT, LF, FF, CR, SPACE) and explicit non-whitespace near-misses (VT, DEL, A0).
+- [x] Audit comment termination at CR, LF, CRLF, FF and EOF.
+- [x] Audit line/byte positions across CR/LF/CRLF, strings, comments, UTF-8 and opaque binary payloads.
+- [x] Audit all ten ASCII delimiters against scanner dispatch and name termination logic.
+- [x] Avoid duplicate tests; keep Lexer tests consolidated in `lexer/lexer_test.go`.
+- [ ] Add one systematic table-driven test proving every delimiter terminates a literal name (Increment 1406).
+- [ ] Obtain completed CI validation; run 50602921882 is pending with job 156141987828 queued.
+- Plan: `docs/plans/2026-12-20-postscript-whitespace-delimiter-audit-increment-1405.md`.
