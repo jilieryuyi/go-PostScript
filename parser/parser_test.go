@@ -49181,3 +49181,140 @@ func TestParseSourceBOSRejectsMalformedCharacterDataRangesAcrossContexts(t *test
 		})
 	}
 }
+
+// TestParseSourceBOSArrayReferenceValidationAcrossContexts verifies array
+// reference bounds through the public source parser, not only the Lexer API.
+func TestParseSourceBOSArrayReferenceValidationAcrossContexts(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-endian-native-real", tokenType: 130},
+		{name: "little-endian-native-real", tokenType: 131, little: true},
+	}
+	contexts := []struct {
+		name   string
+		prefix []byte
+		suffix []byte
+	}{
+		{name: "top-level"},
+		{name: "array", prefix: []byte{'['}, suffix: []byte{']'}},
+		{name: "procedure", prefix: []byte{'{'}, suffix: []byte{'}'}},
+		{name: "dictionary-value", prefix: []byte("<< /k "), suffix: []byte(" >>")},
+	}
+	cases := []struct {
+		name         string
+		offset       uint32
+		length       uint16
+		records      []struct {
+			code   byte
+			length uint16
+			value  uint32
+		}
+		characterData []byte
+		wantError     string
+	}{
+		{
+			name: "unaligned-offset", offset: 1, length: 1,
+			records: []struct {
+				code   byte
+				length uint16
+				value  uint32
+			}{{code: 1, value: 7}},
+			wantError: "array offset is not 8-byte aligned",
+		},
+		{
+			name: "range-beyond-record-region", offset: 16, length: 1,
+			records: []struct {
+				code   byte
+				length uint16
+				value  uint32
+			}{{code: 1, value: 7}},
+			wantError: "array range is outside sequence bounds",
+		},
+		{
+			name: "target-starts-in-character-data", offset: 16, length: 1,
+			records: []struct {
+				code   byte
+				length uint16
+				value  uint32
+			}{{code: 5, length: 8, value: 16}},
+			characterData: []byte("data1234"),
+			wantError:     "object-record region overlaps string or name data",
+		},
+		{
+			name: "range-crosses-into-character-data", offset: 8, length: 3,
+			records: []struct {
+				code   byte
+				length uint16
+				value  uint32
+			}{{code: 1, value: 7}, {code: 5, length: 8, value: 24}},
+			characterData: []byte("data1234"),
+			wantError:     "object-record region overlaps string or name data",
+		},
+	}
+
+	for _, encoding := range encodings {
+		encoding := encoding
+		t.Run(encoding.name, func(t *testing.T) {
+			for _, malformed := range cases {
+				malformed := malformed
+				t.Run(malformed.name, func(t *testing.T) {
+					payload := bosParserObject(9, malformed.length, malformed.offset, encoding.little)
+					for _, record := range malformed.records {
+						payload = append(payload, bosParserObject(record.code, record.length, record.value, encoding.little)...)
+					}
+					payload = append(payload, malformed.characterData...)
+					bos := bosParserSource(encoding.tokenType, 1, payload)
+
+					for _, context := range contexts {
+						context := context
+						t.Run(context.name, func(t *testing.T) {
+							source := append([]byte(nil), context.prefix...)
+							bosStart := len(source)
+							source = append(source, bos...)
+							source = append(source, context.suffix...)
+
+							program, err := ParseSource(source)
+							if program != nil {
+								t.Errorf("ParseSource() returned partial Program %#v", program)
+							}
+							var lexErr *lexer.LexError
+							if !errors.As(err, &lexErr) {
+								t.Fatalf("ParseSource() error = %T (%v), want *lexer.LexError", err, err)
+							}
+							if !strings.Contains(lexErr.Message, malformed.wantError) {
+								t.Errorf("LexError message = %q, want substring %q", lexErr.Message, malformed.wantError)
+							}
+							wantPosition := lexer.Position{Offset: bosStart, Line: 1, Column: bosStart + 1}
+							if lexErr.Position != wantPosition {
+								t.Errorf("LexError position = %+v, want BOS introducer %+v", lexErr.Position, wantPosition)
+							}
+						})
+					}
+				})
+			}
+
+			t.Run("empty-reference-at-exact-record-end", func(t *testing.T) {
+				payload := bosParserObject(9, 0, 8, encoding.little)
+				source := bosParserSource(encoding.tokenType, 1, payload)
+				program, err := ParseSource(source)
+				if err != nil {
+					t.Fatalf("ParseSource() error = %v", err)
+				}
+				if program == nil || len(program.Nodes) != 1 {
+					t.Fatalf("ParseSource() program = %#v, want one BOS root", program)
+				}
+				root := program.Nodes[0]
+				if root.Token.Kind != lexer.BinaryObjectSequence || root.Kind != ArrayNode ||
+					len(root.Children) != 1 || root.Children[0].Kind != ArrayNode ||
+					len(root.Children[0].Children) != 0 {
+					t.Fatalf("ParseSource() BOS root = %#v, want one empty referenced array", root)
+				}
+			})
+		})
+	}
+}
