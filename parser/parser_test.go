@@ -49604,7 +49604,7 @@ func TestParseSourceHomogeneousArrayOpaquePayloadPreservesFollowingSourcePositio
 			if array.Token.End != tc.wantTokenEnd {
 				t.Errorf("binary token end = %+v, want %+v", array.Token.End, tc.wantTokenEnd)
 			}
-			if got := source[array.Token.Start.Offset:array.Token.End.Offset]; got != array.Token.Text {
+			if got := source[array.Token.Start.Offset:array.Token.End.Offset]; string(got) != array.Token.Text {
 				t.Errorf("binary token source slice = % x, token text = % x", []byte(got), []byte(array.Token.Text))
 			}
 
