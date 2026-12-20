@@ -2311,3 +2311,9 @@
 - [x] Shared alias mutation visibility and distinct-array mutation isolation controls added to the same test file.
 - [ ] Hosted CI acceptance on final main SHA.
 - Plan: `docs/plans/2026-12-21-bos-recursive-array-mutation-increment-1532.md`.
+
+### Increment 1532 — CI failure repaired / REVALIDATION PENDING
+- [x] Diagnosed the cycle-closure conversion failure: cached self-reference nodes intentionally have no expanded children.
+- [x] Reordered BOS conversion to reuse an existing target before checking materialized child count.
+- [x] Corrected test helpers to report failures to the active subtest.
+- [ ] Hosted CI revalidation on latest main SHA.
