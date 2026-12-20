@@ -1236,3 +1236,9 @@
 - CI #3691 (`50648393568`) completed successfully. All steps passed: gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage gates, Race Detector, Lexer grammar Fuzz, Parser source grammar Fuzz, Parser arbitrary-token-stream Fuzz, `go vet ./...`, diagnostics upload, runner cleanup, and job completion.
 - The #3690 Race failure marker belonged to a run cancelled by the next source update; the final complete CI run #3691 passed Race.
 - Marked Increment 1467 complete in its detailed plan, DEVELOPMENT_PLAN.md, and DEVELOPMENT_STATUS.md. Test changes remain in parser/parser_test.go only.
+
+
+## 2026-12-20 — Increment 1468 planned
+- Audited TestLexDecimalRealIEEE754Boundaries against Parser tests. Lexer already covers finite extremes, subnormals, signed zero, and half-minimum-subnormal rounding; Parser's existing finite-boundary test exercises prebuilt token payloads only.
+- Archived Increment 1468 before implementation to close the missing public ParseSource decimal-source integration layer.
+- Tests will remain consolidated in parser/parser_test.go.
