@@ -187,10 +187,10 @@ func TestParseSourceBOSByteOrdersShareCompositeDepthBudget(t *testing.T) {
 		{name: "little-endian-native-real", tokenType: 131, little: true},
 	}
 	composites := []struct {
-		name       string
-		prefix     []byte
-		suffix     []byte
-		wantKind   NodeKind
+		name     string
+		prefix   []byte
+		suffix   []byte
+		wantKind NodeKind
 	}{
 		{name: "array", prefix: []byte("[ "), suffix: []byte(" ]"), wantKind: ArrayNode},
 		{name: "procedure", prefix: []byte("{ "), suffix: []byte(" }"), wantKind: ProcedureNode},
