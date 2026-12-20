@@ -450,5 +450,7 @@
 - [x] Archived a dedicated incremental plan on `main`.
 - [x] Confirmed the prior source validation run #3605 completed green before making this new source change.
 - [x] Added one grouped table-driven integration test in `parser/parser_test.go` for Level 1-style page output, Level 2-style page-device dictionary setup, and Level 3-style DeviceN color-space syntax; asserts root counts and composite AST shape.
-- [ ] Update the syntax support matrix and validate gofmt, full tests, 100% Lexer/Parser coverage, Race, Fuzz, Vet and hosted CI.
+- [x] Updated the syntax support matrix and separated authored integration examples from real-world corpus conformance.
+- [x] Fixed the gofmt indentation defect found by CI #3606 in commit `59df1a4c1e205676bd8e72627244cb5d572a1731`.
+- [ ] Replacement CI #3607 (run `50611246522`) is pending; full tests, 100% Lexer/Parser coverage, Race, Fuzz, Vet and hosted CI validation remain to be confirmed.
 - Source commit: `e84842ed240076774efe7317090a97a6d790f899`; plan: `docs/plans/2026-12-20-representative-postscript-source-integration-increment-1427.md`.
