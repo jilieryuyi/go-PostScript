@@ -486,6 +486,15 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		if configurationChanged {
 			return fmt.Errorf("vm: operator modified interpreter configuration")
 		}
+		// Extension callbacks may use the exported dictionary-stack operations,
+		// but they must not remove, reorder, or replace the permanent base
+		// dictionaries. Temporary begin/end scopes remain valid.
+		if err := dictionaryStack.validateEntries(); err != nil {
+			return fmt.Errorf("vm: operator modified dictionary stack: %w", err)
+		}
+		if _, err := context.permanentDictionaryDepth(); err != nil {
+			return fmt.Errorf("vm: operator modified permanent dictionary stack: %w", err)
+		}
 		if guardChanged {
 			return fmt.Errorf("vm: operator modified execution context guard")
 		}
