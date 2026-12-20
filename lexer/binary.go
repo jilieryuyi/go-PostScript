@@ -493,12 +493,10 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 	objects := make([]BinaryObject, 0, len(payload)/8)
 	var tag byte
 	minStringOffset := len(payload)
+	hasCharacterData := false
 	arrayRefs := make([]BinaryArrayReference, 0)
-	for i := 0; i*8 < minStringOffset; i++ {
+	for i := 0; i*8+8 <= minStringOffset; i++ {
 		recordStart := i * 8
-		if recordStart+8 > minStringOffset {
-			return nil, fmt.Errorf("object-record region ends in a partial record")
-		}
 		record := payload[recordStart : recordStart+8]
 		if i == 0 {
 			// The second byte of the first top-level object is the BOS tag.
@@ -558,7 +556,11 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 				if int16(obj.Length) < 0 {
 					return nil, fmt.Errorf("object %d has reserved negative name length %d", i, int16(obj.Length))
 				}
+				hasCharacterData = true
 				if !binaryPayloadRangeFits(rawValue, obj.Length, uint64(len(payload))) {
+					if rawValue%8 != 0 {
+						return nil, fmt.Errorf("object-record region boundary is not 8-byte aligned")
+					}
 					return nil, fmt.Errorf("object %d name offset is outside sequence bounds", i)
 				}
 				if int(rawValue) < minStringOffset {
@@ -573,7 +575,11 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 			obj.Value = rawValue == 1
 		case 5: // string
 			if obj.Length != 0 {
+				hasCharacterData = true
 				if !binaryPayloadRangeFits(rawValue, obj.Length, uint64(len(payload))) {
+					if rawValue%8 != 0 {
+						return nil, fmt.Errorf("object-record region boundary is not 8-byte aligned")
+					}
 					return nil, fmt.Errorf("object %d string offset is outside sequence bounds", i)
 				}
 				if int(rawValue) < minStringOffset {
@@ -612,19 +618,16 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 		objects = append(objects, obj)
 	}
 
-	if minStringOffset%8 != 0 {
-		return nil, fmt.Errorf("object-record region boundary is not 8-byte aligned")
+	if !hasCharacterData && len(payload)%8 != 0 {
+		return nil, fmt.Errorf("object-record region ends in a partial record")
 	}
 	recordCount := minStringOffset / 8
-	if recordCount != len(objects) {
+	if recordCount != len(objects) || recordCount < topCount {
 		return nil, fmt.Errorf("object-record region overlaps string or name data")
 	}
-	if topCount > recordCount {
-		return nil, fmt.Errorf("top-level object count exceeds object-record region")
-	}
-	for i, ref := range arrayRefs {
+	for _, ref := range arrayRefs {
 		if ref.Offset+ref.Length > recordCount {
-			return nil, fmt.Errorf("array reference %d extends beyond the object-record region", i)
+			return nil, fmt.Errorf("object-record region overlaps string or name data")
 		}
 	}
 	return &BinaryObjectSequenceData{TokenType: typ, Tag: tag, TopLevelCount: topCount, Executable: true, TotalSize: totalSize, Objects: objects}, nil
