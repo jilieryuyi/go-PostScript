@@ -13336,3 +13336,54 @@ func TestLexBinaryObjectSequenceExecutableBitAcrossSupportedObjectTypes(t *testi
 		})
 	}
 }
+
+func TestLexBinaryObjectSequenceCharacterPayloadsPreserveRawBytes(t *testing.T) {
+	encodings := []struct {
+		name   string
+		typ    byte
+		little bool
+	}{
+		{name: "big-endian", typ: 128},
+		{name: "little-endian", typ: 129, little: true},
+		{name: "big-header-native-real", typ: 130},
+		{name: "little-header-native-real", typ: 131, little: true},
+	}
+	// PostScript character data is byte-oriented: the Name deliberately
+	// contains invalid UTF-8, while the String contains a three-byte rune.
+	nameBytes := []byte{0xff, 0xc3, 0xa9}
+	stringBytes := []byte{0xe2, 0x82, 0xac}
+	wantName, wantString := string(nameBytes), string(stringBytes)
+
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			payload := bosObject(3, uint16(len(nameBytes)), 16, encoding.little)
+			payload = append(payload, bosObject(5, uint16(len(stringBytes)), 19, encoding.little)...)
+			payload = append(payload, nameBytes...)
+			payload = append(payload, stringBytes...)
+
+			tokens, err := New(bosNormal(encoding.typ, 2, payload, encoding.little)).All()
+			if err != nil {
+				t.Fatalf("decode raw character bytes: %v", err)
+			}
+			if len(tokens) != 2 || tokens[0].Kind != BinaryObjectSequence || tokens[1].Kind != EOF {
+				t.Fatalf("tokens = %#v, want BOS and EOF", tokens)
+			}
+			seq, ok := tokens[0].Value.(*BinaryObjectSequenceData)
+			if !ok || len(seq.Objects) != 2 {
+				t.Fatalf("decoded sequence = %#v, want two objects", tokens[0].Value)
+			}
+			if got := seq.Objects[0].Value; got != wantName {
+				t.Errorf("Name bytes = % x, want % x", []byte(got.(string)), nameBytes)
+			}
+			if got := seq.Objects[1].Value; got != wantString {
+				t.Errorf("String bytes = % x, want % x", []byte(got.(string)), stringBytes)
+			}
+			if got := len(seq.Objects[0].Value.(string)); got != len(nameBytes) {
+				t.Errorf("Name byte length = %d, want %d", got, len(nameBytes))
+			}
+			if got := len(seq.Objects[1].Value.(string)); got != len(stringBytes) {
+				t.Errorf("String byte length = %d, want %d", got, len(stringBytes))
+			}
+		})
+	}
+}
