@@ -1192,3 +1192,8 @@
 - [x] Implemented nested hash-suffixed name integration coverage in parser/parser_test.go.
 - [x] Verified # remains ordinary name data across executable names, literal names, and dictionary key/value positions; exact source metadata asserted.
 - [ ] CI #3697 (50650518942) pending; do not mark complete until all gates pass.
+
+
+### Increment 1471 CI correction
+- [x] Corrected repeated `#GG` source-span matching in the test helper; the original test compared the second occurrence against the first occurrence's span.
+- [ ] CI #3699 pending on corrected source SHA `98cec1013b9bd0e387609045411f1d776578a390`.
