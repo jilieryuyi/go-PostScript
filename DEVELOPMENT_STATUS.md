@@ -6698,3 +6698,8 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 ## Increment 1279 — context stack replacement error expectation
 - [x] Align existing VM test error expectation with the distinct context-stack replacement integrity error.
 - [ ] CI validation pending for test commit `cc2d4b3`.
+
+
+## Increment 1280 — dictionary copy test fixtures
+- [x] Correct zero-capacity dictionary fixtures in the existing VM tests; production code unchanged.
+- Test commit: `68094aa`; CI validation pending.
