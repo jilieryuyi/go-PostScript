@@ -6689,3 +6689,18 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Validation: source cleanup and stronger assertions committed; execution not verified; no test pass claimed.
 - Test commit: 1f1cca9d864a94facd28dd76a79b7511eb1235d7.
 - Plan archive: docs/plans/2026-12-20-lexer-all-error-test-consolidation-increment-1314.md.
+
+
+### Increment 1315 — Standalone binary-token error recovery
+- [x] Recheck the outstanding Go CI #3474 job; it remains queued without logs or a conclusion.
+- [x] Review existing malformed standalone binary-token tests and identify missing recovery assertions.
+- [x] Extend the existing TestLexBinaryRejectsReservedRepresentations table for fixed-point selector, binary boolean payload, and homogeneous-array selector errors.
+- [x] Verify in the regression assertions that each malformed token reports its diagnostic and token-start position, then resumes at the exact next source offset and scans the following integer and EOF.
+- [x] Keep the coverage in lexer/lexer_test.go; no new test file.
+- [ ] Run gofmt and focused Lexer test.
+- [ ] Run full go test ./..., race, vet, fuzz, and Parser/Lexer coverage.
+- [ ] Confirm CI execution; no workflow run is associated with test commit b8fc9cf6a418c4b7a2b125743d14c983773819a5.
+- Validation: regression assertions committed; execution not verified; no test pass claimed.
+- Test commit: b8fc9cf6a418c4b7a2b125743d14c983773819a5.
+- CI: Go CI #3474 (50579896311) for the prior correction commit remains queued; this increment's commit has no associated workflow run.
+- Plan archive: docs/plans/2026-12-20-standalone-binary-token-error-recovery-increment-1315.md.
