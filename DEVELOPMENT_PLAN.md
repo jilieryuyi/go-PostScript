@@ -7182,3 +7182,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Extend existing `vm/vm_test.go` to assert every previously live backing-array slot becomes the zero `object.Object` after Clear.
 - [ ] Run focused/full tests and record actual CI evidence.
 - Plan archive: `docs/plans/2026-12-20-operand-stack-clear-increment-1358.md`.
+
+
+### Increment 1358 progress update
+- [x] Added a regression assertion to `TestOperandStackBoundariesAndOrder` in the existing `vm/vm_test.go`: after repopulating and clearing the stack, every previously live backing-array slot must equal zero `object.Object{}`.
+- [x] No implementation change was needed; `OperandStack.Clear` already zeroes the slots.
+- [x] Source/test commit: `cd7cb716b7b1adf6c74d8853e48d1ad595690c8c`.
+- [ ] Focused/full tests remain unexecuted in this environment.
+- [ ] No new push-triggered CI run was returned for this commit. Existing run #50587802311 and job #156094845817 remain queued.
