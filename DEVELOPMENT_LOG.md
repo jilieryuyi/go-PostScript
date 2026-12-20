@@ -1763,3 +1763,10 @@
 - Fix committed on `main`: `a7188c74884ba42e5fa0cc39d1028bf07f57e504`.
 - CI #3762 formatting and 100% Lexer/Parser coverage gates passed; all three Fuzz targets and Vet passed. Full CI on the corrected SHA is still required; Increment 1500 remains in progress.
 \n- Follow-up CI #3763 on the first correction commit exposed an editing-scope regression: the bulk text replacement also removed the `native` fixture field from an existing IEEE-754 non-finite test, causing parser test compilation to fail. Restored that field without changing its native-real fixture behavior in commit `9a691f9635dbc80495acc473daceb13e0987b77f`. The corrected fixed-point test itself now encodes the mantissa by BOS sequence byte order. CI on this latest commit remains required.\n
+ 
+## 2026-12-21 — Increment 1509 计划归档
+- 审查 BOS 解码器对象类型分派：有效类型码为 0–6、9、10；未定义的 7-bit 类型码为 7、8、11–127。
+- 现有公共 ParseSource 异常矩阵只覆盖了未定义类型码 7；本增量补齐完整未定义类型命名空间，并同时覆盖 executable 属性位开/关。
+- 计划覆盖四种 BOS 编码和顶层、数组、过程、字典值四种上下文，验证类型专属 LexError、原子失败和 BOS 引入位置。
+- 测试继续集中在 `parser/parser_test.go`，不增加测试文件、不改生产代码。
+- 计划：`docs/plans/2026-12-21-postscript-bos-undefined-object-type-parse-source-increment-1509.md`。
