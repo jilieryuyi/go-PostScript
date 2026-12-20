@@ -24699,8 +24699,8 @@ func TestExecuteRestoresReplacedContextStackIdentities(t *testing.T) {
 			err = interpreter.Execute(&object.Program{Objects: []object.Object{
 				{Kind: object.OperatorKind, Value: "increment-1248-replace-context-stack"},
 			}})
-			if err == nil || err.Error() != "vm: operator modified interpreter configuration" {
-				t.Fatalf("Execute error = %v, want interpreter-configuration integrity error", err)
+			if err == nil || err.Error() != "vm: operator replaced an execution context stack" {
+				t.Fatalf("Execute error = %v, want context-stack replacement integrity error", err)
 			}
 			if context.OperandStack != originalOperandStack {
 				t.Fatal("operand stack identity was not restored")
