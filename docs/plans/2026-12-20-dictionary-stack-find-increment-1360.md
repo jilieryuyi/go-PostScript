@@ -24,3 +24,11 @@ Branch: `main`
 - Do not create a new test file.
 - Do not change production code unless the regression test exposes a defect.
 - Never report tests as passed unless executed.
+
+
+## Progress update
+- [x] Added a nil-receiver `Find` assertion to the existing `TestDictionaryStackLookupMissingAndNilReceiver` in `vm/vm_test.go`.
+- [x] Assertion requires an error and `found == false`, ensuring the call does not silently report a match.
+- [x] Test commit: `94430767a355c8c2f931667dbe056345907e0fc9`.
+- [ ] Focused/full tests remain unexecuted.
+- [ ] No new workflow run returned for this SHA; previous run #50588178710 / job #156096003242 remains queued.
