@@ -2647,7 +2647,7 @@
 - [ ] Await CI on the combined final commit before marking increment complete.
 
 
-### Increment 1529 — <badge>COMPLETED</badge>
+### Increment 1529 — COMPLETED
 - [x] Native mixed ASCII/binary-token sample integrated with attribution and per-fixture CC BY-SA 3.0 provenance.
 - [x] Parser regression integrated in existing module test file.
 - [x] Initial CI gofmt failure fixed.
