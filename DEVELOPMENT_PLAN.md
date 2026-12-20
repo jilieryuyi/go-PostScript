@@ -2340,3 +2340,11 @@
 - [x] Same-start/different-length array identity test added to the same test file.
 - [ ] Hosted CI acceptance on final main SHA.
 - Plan: `docs/plans/2026-12-21-bos-identity-cache-isolation-increment-1533.md`.
+
+
+### Increment 1533 — COMPLETED
+- [x] Separate BOS sequences with identical local reference coordinates produce distinct arrays under PostScript `eq`.
+- [x] Same-sequence references sharing an offset but using different lengths remain distinct arrays.
+- [x] Tests grouped in existing `vm/vm_test.go`; no new test file.
+- [x] CI #3890 passed all gates on `91d4a978aa5bfddecd40e837093da3775cf4a156`.
+- Plan: `docs/plans/2026-12-21-bos-identity-cache-isolation-increment-1533.md`.
