@@ -6927,3 +6927,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Go CI #3491 / 50583410712 completed: gofmt failed; VM test build failed because `ExecutionStack.At` does not exist; race failed from VM build/parser test failures; vet reported the same undefined method. No data-race warning was present.
 - Fixed the VM test to inspect the existing package-private backing slice and corrected struct field alignment in commit `246786907f47e0211e637b235e9d9e3cb8f19576`.
 - Parser failures remain unchanged from #3487 and are still pending remediation. New CI #3492 / 50583651161 is queued for the corrective source.
+
+
+### Increment 1331 — additional VM regression corrections
+- [x] Updated repeated begin/end tests to preserve only systemdict as the protected base; userdict remains a context object but can be removed from the active stack.
+- [x] Updated mixed-scope capacity/reuse tests for systemdict-only clearing and moved the retained lookup fixture into systemdict.
+- [x] Corrected canonical-name operand-stack index expectations, unknown encoded system-name `where` behavior, nested dictionary copy's retained destination operand, and noaccess-array failure preservation.
+- [x] Cleared intentionally preserved operands between independent failed-write subcases in the composite-access test.
+- [ ] Validate all changes on current-source CI #3493 / 50583969590; no test pass is claimed yet.
+- Test commit: `f21c375d55b8cfd362b845d85e93844c5b9fd5f1`.
