@@ -554,3 +554,5 @@
 ### Increment 1437 CI correction
 - CI #3624 (run `50615132513`) exposed a fixture encoding error in the native-big-header case: Type 1 integer records must follow the BOS token variant's byte order; native floating-point payload handling is not applicable.
 - Corrected the test fixture in commit `4a493ac04f7283d41db5de0ac77a5853e917e276`; no production change. Replacement CI pending.
+
+- Replacement CI #3625 exposed one stale `native: true` field in the format table after the fixture's native flag was removed. Removed it in `0244a6e3402d90ac6d6238353be799eb4ec87624`; replacement CI pending.
