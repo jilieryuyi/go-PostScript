@@ -7664,3 +7664,9 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Correct the minimum successful depth from 4 to 5 in existing `parser/parser_test.go`.
 - [ ] CI revalidation pending.
 - Plan archive: `docs/plans/2026-12-20-bos-cycle-depth-boundary-increment-1365.md`.
+
+
+### Increment 1365 progress
+- [x] Fixed the sole remaining failure reported by CI #50590497335: Z-rooted cycle traversal requires depth 5 because the active-X closing node is checked at depth 5.
+- [x] Source/test commit: `a6bb3f6c498d34287de4de3e7950937434519c29`.
+- [x] New CI #50590992192 queued; no pass claimed yet.
