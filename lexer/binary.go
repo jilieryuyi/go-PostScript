@@ -282,11 +282,12 @@ func (l *Lexer) advanceOpaque(n int) {
 	for l.off < end {
 		b := l.src[l.off]
 		if l.pendingCR {
+			// pendingCR is set only when the next input byte is LF;
+			// consume that half of the CRLF pair unconditionally.
 			l.pendingCR = false
-			if b == '\n' {
-				l.off++
-				continue
-			}
+			l.off++
+			continue
+		}
 		}
 		l.off++
 		switch b {

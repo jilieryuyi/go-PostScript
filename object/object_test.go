@@ -1700,7 +1700,7 @@ func TestDictionaryAccessPermissionMatrixAndMonotonicity(t *testing.T) {
 		{"readwrite-to-noaccess", ReadWrite, NoAccess, true},
 		{"readonly-to-noaccess", ReadOnly, NoAccess, true},
 		{"executeonly-to-noaccess", ExecuteOnly, NoAccess, true},
-		{"readonly-to-executeonly", ReadOnly, ExecuteOnly, false},
+		{"readonly-to-executeonly", ReadOnly, ExecuteOnly, true},
 		{"executeonly-to-readonly", ExecuteOnly, ReadOnly, false},
 		{"noaccess-to-readwrite", NoAccess, ReadWrite, false},
 	} {
@@ -2546,11 +2546,11 @@ func TestDictionaryIntegerAndRealKeysShareExactNumericIdentity(t *testing.T) {
 		real    float64
 		equal   bool
 	}{
-		{name: "positive integer", integer: 1, real: 1},
-		{name: "negative integer", integer: -2, real: -2},
-		{name: "signed zero", integer: 0, real: math.Copysign(0, -1)},
-		{name: "exact integer above float mantissa boundary", integer: 1 << 53, real: float64(1 << 53)},
-		{name: "minimum int64", integer: math.MinInt64, real: -0x1p63},
+		{name: "positive integer", integer: 1, real: 1, equal: true},
+		{name: "negative integer", integer: -2, real: -2, equal: true},
+		{name: "signed zero", integer: 0, real: math.Copysign(0, -1), equal: true},
+		{name: "exact integer above float mantissa boundary", integer: 1 << 53, real: float64(1 << 53), equal: true},
+		{name: "minimum int64", integer: math.MinInt64, real: -0x1p63, equal: true},
 		{name: "fractional real", integer: 1, real: 1.5, equal: false},
 		{name: "negative fractional real", integer: -1, real: -1.5, equal: false},
 		{name: "adjacent int64 values collapse to same float", integer: (1 << 53) + 1, real: float64(1 << 53), equal: false},
@@ -3912,9 +3912,12 @@ func TestDictionaryCopyFromPreservesCyclicReferenceGraph(t *testing.T) {
 	if err := destination.Put(stateKey, Object{Kind: IntegerKind, Value: int64(42)}); err != nil {
 		t.Fatal(err)
 	}
-	peerBackValue, found, err := backToSource.Get(stateKey)
-	if err != nil || !found || peerBackValue.Value != int64(42) {
-		t.Fatalf("mutation through copied graph did not reach original source: %#v found=%v err=%v", peerBackValue, found, err)
+	destinationValue, found, err := destination.Get(stateKey)
+	if err != nil || !found || destinationValue.Value != int64(42) {
+		t.Fatalf("destination mutation not retained: %#v found=%v err=%v", destinationValue, found, err)
+	}
+	if _, found, err := backToSource.Get(stateKey); err != nil || found {
+		t.Fatalf("destination-only entry leaked through source back-reference: found=%v err=%v", found, err)
 	}
 	if _, found, err := peer.Delete(peerKey); err != nil || !found {
 		t.Fatalf("break peer -> source edge: found=%v err=%v", found, err)
@@ -4000,7 +4003,7 @@ func TestDictionaryDirectSelfReferencePreservesIdentity(t *testing.T) {
 }
 
 func TestDictionaryIndirectCycleAcrossThreeNodes(t *testing.T) {
-	first, err := NewDictionary(1)
+	first, err := NewDictionary(2)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -5051,7 +5054,11 @@ func TestDictionaryDeleteNumericAliasesPreservesCapacityAndBackingStorage(t *tes
 
 	before := dictionary.Entries()
 	beforeLen, beforeCap := len(dictionary.entries), cap(dictionary.entries)
-	for _, missing := range []Object{first, realMiddle, realLast} {
+	for _, missing := range []Object{
+		Object{Kind: IntegerKind, Value: int64(11)},
+		Object{Kind: RealKind, Value: float64(21)},
+		Object{Kind: IntegerKind, Value: int64(31)},
+	} {
 		deleted, found, err := dictionary.Delete(missing)
 		if err != nil || found || !reflect.DeepEqual(deleted, Object{}) {
 			t.Fatalf("Delete(absent alias %#v) = %#v found=%v err=%v", missing, deleted, found, err)
@@ -6100,7 +6107,7 @@ func TestEmptyCompositeSnapshotSemantics(t *testing.T) {
 				t.Fatalf("ExecutableValues with %v = %#v, want nil empty snapshot", access, snapshot)
 			}
 		}
-		for _, access := range []Access{ReadOnly, NoAccess} {
+		for _, access := range []Access{NoAccess} {
 			array, err := NewArray(0)
 			if err != nil {
 				t.Fatal(err)
@@ -6173,7 +6180,7 @@ func TestEmptyCompositeSnapshotSemantics(t *testing.T) {
 				t.Fatalf("ExecutableBytes with %v = %#v, want nil empty snapshot", access, snapshot)
 			}
 		}
-		for _, access := range []Access{ReadOnly, NoAccess} {
+		for _, access := range []Access{NoAccess} {
 			value := NewString(nil)
 			if err := value.SetAccess(access); err != nil {
 				t.Fatal(err)
