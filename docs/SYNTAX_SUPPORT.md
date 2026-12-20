@@ -494,3 +494,10 @@ The decoder validates offset/length pairs with subtraction-based unsigned bounds
 - CI #3652 (`50639603669`, source SHA `6e93bd12f76b97c6d1195b7a54175b2a8dd8ed28`) passed gofmt, full tests, Lexer/Parser 100.0% Go statement coverage and gates, Race, all configured Fuzz targets, and Vet.
 - The nested public-source numeric matrix covers signed decimal integer, decimal integer promotion to real, decimal real, exponent-only and decimal-exponent real forms, and radix integers across bases 8/16/36 with CRLF/comment trivia and exact source-position assertions.
 - This is an integration-test milestone, not a claim of complete PLRM conformance or exhaustive real-world PS/EPS corpus validation.
+
+## 2026-12-20 — Increment 1454 ASCII85 integration validation
+
+- Added public `ParseSource` integration coverage for ASCII85 text payloads, zero shorthand, partial tuples, and nested array/procedure/dictionary positions; decoded byte values and token source spans are asserted.
+- Added malformed ASCII85 public-source coverage verifying lexical error propagation and no partial AST publication.
+- CI #3654 (`50639957108`, source SHA `88af509f516e72078bfd30b93ff9e6e1c3f39322`) passed gofmt, full tests, Lexer/Parser 100.0% Go statement coverage and gates, Race, all configured Fuzz targets, and Vet.
+- This is focused integration evidence, not a declaration of complete ASCII85/PLRM conformance across all interpreter environments.
