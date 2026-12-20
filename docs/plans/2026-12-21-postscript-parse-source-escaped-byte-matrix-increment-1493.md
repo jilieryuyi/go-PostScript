@@ -25,3 +25,9 @@ All 256 byte values following a backslash preserve the established Lexer semanti
 - Keep Parser tests in `parser/parser_test.go`; do not add a new test file.
 - Do not change production behavior without a demonstrated defect.
 - Keep the distinction between 100% Go statement coverage and full PostScript language conformance explicit.
+
+## CI correction checkpoint
+- CI #3744 (run `50663289368`) on source SHA `93918e27d182e04ff69df6ccbcdb5504c66aab8e` failed at the gofmt check; the test step was skipped and dependent coverage/race checks therefore do not validate the new test.
+- Diff review found one extra blank line before the newly appended test function in `parser/parser_test.go`.
+- Removed the extra blank line in formatting-only commit `3f286522614a82c21800a816eb1ed9fa25e5c60d`.
+- Replacement CI #3745 (run `50663403721`) is queued for the corrected source SHA; full validation remains pending.
