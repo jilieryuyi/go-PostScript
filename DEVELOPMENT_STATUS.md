@@ -596,3 +596,18 @@
 - [x] Diagnosed CI #3628 formatting failure: one extra blank line before the new test comment.
 - [x] Corrected formatting in commit `46ddd7a7d7c7b071a91dd8404a7004020ed9e05b`.
 - [ ] Replacement CI validation pending.
+
+
+
+## Increment 1439 — COMPLETE
+- [x] Nested public-source BOS IEEE-754 real arrays tested inside procedure → dictionary → array for variants 128–131.
+- [x] Exact float bits, negative zero, and BOS source position asserted.
+- [x] CI #3629 passed gofmt, full tests, Lexer/Parser 100.0% statement coverage and gate, Race, all three Fuzz targets, and Vet.
+- Final source commit: `46ddd7a7d7c7b071a91dd8404a7004020ed9e05b`.
+
+
+## Increment 1440 — IN PROGRESS
+- [x] Added nested non-finite BOS IEEE-754 rejection tests for all four variants and three non-finite patterns.
+- [x] Asserted SyntaxError message and exact embedded BOS source position through `ParseSource(source)`.
+- [ ] Hosted CI validation pending for source commit `792f451b9910f76da730b8482588c4c6ec128362`.
+- Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
