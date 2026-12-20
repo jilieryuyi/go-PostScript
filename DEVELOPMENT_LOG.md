@@ -210,3 +210,11 @@
 - 在 `validateBinarySequenceMetadata` 中增加 `TopLevelCount <= 65535` 校验；普通头继续限制为 255。
 - 在既有 `parser/parser_test.go` 增加 65535 合法边界和 65536 非法边界用例，没有新增测试文件。
 - 当前源码 SHA `5fb428f0372db5bc216d62552df40459a3207a5a` 对应 CI #3561（run `50600691507`）queued，尚无测试执行结果。
+
+
+## 2026-12-20 — Increment 1391: BOS decoder header/count consistency
+- 审计发现低层 `decodeBinaryObjectSequence` 虽然从总长度推导头宽，但没有独立校验顶层对象数量是否能由该头宽表示；正常扫描路径已受源字段宽度约束，直接内部调用仍可构造矛盾参数。
+- 解码器现在拒绝普通头数量超过 255、扩展头数量超过 65535 的输入，保持与 Parser 元数据校验一致。
+- 在既有 `lexer/lexer_test.go` 增加两种头宽的溢出回归用例，没有新增测试文件。
+- CI #3562（run `50600884656`）对源码 SHA `8f25d3cb33057804f2cb1e70fbf0b08ea5e7f4dc` 仍为 pending，尚未执行测试步骤。
+- Plan: `docs/plans/2026-12-20-lexer-bos-decoder-header-count-consistency-increment-1391.md`。
