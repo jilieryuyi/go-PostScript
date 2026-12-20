@@ -1547,3 +1547,10 @@
 - CI #3724（run `50657798916`）在修正后的源码 SHA 上通过全部步骤：gofmt、完整测试、Lexer/Parser 100% 语句覆盖率、Race、三个 Fuzz 目标、Vet、诊断产物上传及清理。
 - Increment 1483 标记完成；没有生产代码修改，没有新增测试文件。
 - 归档 Increment 1484：补充指数溢出后缀恢复测试，验证 All() 报错后 Lexer 游标停在溢出 token 末尾，后续 Next() 仍能正确读取后缀。计划文件：`docs/plans/2026-12-21-postscript-lexer-all-exponent-overflow-suffix-recovery-increment-1484.md`。
+
+
+## 2026-12-21 — Increment 1483 completed; Increment 1484 planned
+- CI #3723 exposed a gofmt alignment issue in the new test's local fixture struct; formatting was corrected in source commit `a3d5bdda1140ab4c618b55fb7ce81f4fb456f8f0`.
+- CI #3724 (run 50657798916) passed all 20 workflow steps on that exact source SHA: gofmt, full tests, both 100% coverage gates, Race, three Fuzz targets, Vet, diagnostics upload, and cleanup.
+- Marked Increment 1483 complete.
+- Planned Increment 1484 to verify public ParseSource overflow diagnostics inside array, procedure, dictionary, and nested composite contexts. Detailed plan archived before implementation.

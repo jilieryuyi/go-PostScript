@@ -36,3 +36,9 @@ Verify that decimal exponent values with valid PostScript numeric spelling but v
 - Work directly on main.
 - Preserve current numeric classification and error-position semantics.
 - Keep same-module tests consolidated.
+
+
+## Completion
+- CI #3724 (run 50657798916) passed all 20 workflow steps on source SHA `a3d5bdda1140ab4c618b55fb7ce81f4fb456f8f0`.
+- The test verifies All() atomicity for exponent overflow at offset zero and after valid integer/real prefixes, including CRLF.
+- No production changes or new test files; Increment 1483 complete.
