@@ -779,3 +779,10 @@
 - [x] CI #3642 passed gofmt, full tests, Lexer/Parser 100.0% statement coverage and gate, Race, all three Fuzz targets, and Vet.
 - Final source commit: `ee46f2e3661807eac6e93d742540985f39c42181`.
 - Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
+
+
+## Increment 1449 — IN PROGRESS
+- [x] Increment 1448 closed; CI #3642 passed all required gates.
+- [x] Plan archived: `docs/plans/2026-12-20-nested-bos-dictionary-crlf-key-value-increment-1449.md`.
+- [ ] Add nested BOS dictionary key/value CRLF regression for variants 128–131 in `parser/parser_test.go`.
+- [ ] Hosted CI validation pending.
