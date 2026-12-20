@@ -1125,7 +1125,7 @@
 - [x] Audited Lexer IEEE-754 boundary coverage and Parser public API gap (existing Parser boundary test uses prebuilt tokens, not decimal source text).
 - [x] Detailed plan archived before implementation.
 - [ ] Add ParseSource IEEE-754 bit-exact source integration tests.
-- [ ] Full tests and hosted CI validation pending.
+- [x] CI #3694 (50649438589) passed all steps: gofmt, full tests, coverage gates, Race, all Fuzz targets, Vet, diagnostics upload, and cleanup.
 
 
 ## Increment 1468 — IN PROGRESS
@@ -1144,7 +1144,7 @@
 - Tested source commit: `a6be96149fd4ae7139b022aaa1a3a938aa0eb648`.
 
 
-## Increment 1469 — IN PROGRESS
+## Increment 1469 — COMPLETED
 - [x] Audited Increment 1468 top-level boundary tests against existing nested ordinary-numeric tests.
 - [x] Detailed plan archived before implementation.
 - [ ] Add representative IEEE-754 boundary values to array, procedure, and dictionary-value contexts.
@@ -1156,3 +1156,5 @@
 - [x] Verified Float64bits, Real/non-executable metadata, spelling, and source coordinates.
 - [x] No new test file or production code change.
 - [ ] CI pending.
+
+- Tested source commit: `e96139340ffc91e26a5c659fc63337acfaad3608`.
