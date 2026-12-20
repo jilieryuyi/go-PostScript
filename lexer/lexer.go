@@ -119,7 +119,6 @@ type SystemNameResolver interface {
 }
 
 // SystemNameResolverFunc adapts a function to SystemNameResolver.
-
 type SystemNameResolverFunc func(index uint32) (name string, ok bool)
 
 // resolveSystemNameSafely contains panics from caller-provided resolver code.
