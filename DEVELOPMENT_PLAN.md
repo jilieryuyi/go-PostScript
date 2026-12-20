@@ -1240,3 +1240,10 @@
 - [ ] Assert exact bytes, classifications, execution attributes, AST order, and byte-based spans.
 - [ ] Keep the regression in parser/parser_test.go; no new test file or production changes.
 - [ ] Validate all CI gates before closure.
+
+
+### Increment 1474 implementation update
+- [x] Added exhaustive 0xA0–0xFF byte payload coverage for executable, literal, and immediately-evaluated names through ParseSource.
+- [x] Asserted exact raw bytes, token kinds, execution attributes, AST order, and byte-based source spans.
+- [x] Kept test in parser/parser_test.go; no production changes or new test files.
+- [ ] Run formatting, full tests, coverage, Race, all Fuzz targets, Vet, and hosted CI.
