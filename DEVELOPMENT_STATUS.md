@@ -1525,3 +1525,13 @@
 - [x] Tests consolidated in parser/parser_test.go; no new test file or production change.
 - [x] CI #3731 identified an extra blank line and malformed BOS fixture; both were fixed and recorded.
 - [x] CI #3733 (run `50660095862`) passed all 20 workflow steps on corrected source SHA `2a12f081fcbbdc15078080667a0af9484d692e77`.
+
+
+## Increment 1489 — Radix integer overflow and recovery conformance — PLANNED
+- [x] Increment 1488 final CI #3733 verified successful on source SHA `2a12f081fcbbdc15078080667a0af9484d692e77`.
+- [x] Increment 1489 detailed plan archived before implementation.
+- [ ] Add 35-radix `2^64-1` / `2^64` boundary matrix in existing `lexer/lexer_test.go`.
+- [ ] Verify All()/Next() parity, nil partial tokens, exact CRLF-aware error/cursor positions, suffix and EOF recovery.
+- [ ] Run gofmt, focused/full tests, 100% Lexer/Parser coverage gates, Race, all Fuzz targets, and Vet.
+- [ ] Inspect terminal CI result for the exact final source SHA.
+- Plan: `docs/plans/2026-12-21-postscript-lexer-radix-integer-overflow-recovery-increment-1489.md`.
