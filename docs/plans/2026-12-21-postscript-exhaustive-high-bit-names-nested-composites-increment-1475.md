@@ -1,6 +1,6 @@
 # Increment 1475 — Exhaustive high-bit names in nested ParseSource composites
 
-Status: PLANNED
+Status: COMPLETE
 
 ## Goal
 Extend exhaustive ordinary high-bit name-byte coverage (0xA0–0xFF) through the public ParseSource API into nested procedure and dictionary contexts. Increment 1474 proves the complete byte range in the three name forms at array level; this increment verifies the same bytes survive nested AST construction and dictionary key/value placement.
@@ -12,16 +12,16 @@ Extend exhaustive ordinary high-bit name-byte coverage (0xA0–0xFF) through the
 - Keep all regression tests in parser/parser_test.go; do not create a new test file.
 
 ## Implementation
-- [ ] Construct the complete 0xA0–0xFF payload once and place it in nested procedure and dictionary contexts.
-- [ ] Cover executable procedure operands, literal dictionary keys, and executable dictionary values; include an immediately-evaluated form where structurally valid.
-- [ ] Assert AST node kinds/order, token kinds, exact raw text/value bytes, executable flags, and byte-based source spans.
-- [ ] Keep the regression in parser/parser_test.go and reuse existing test helpers where practical; avoid duplicated test files.
+- [x] Construct the complete 0xA0–0xFF payload once and place it in nested procedure and dictionary contexts.
+- [x] Cover executable procedure operands, literal dictionary keys, and executable dictionary values; include an immediately-evaluated form where structurally valid.
+- [x] Assert AST node kinds/order, token kinds, exact raw text/value bytes, executable flags, and byte-based source spans.
+- [x] Keep the regression in parser/parser_test.go and reuse existing test helpers where practical; avoid duplicated test files.
 
 ## Validation
-- [ ] Run gofmt and go test ./....
-- [ ] Confirm Lexer and Parser statement coverage gates remain 100.0%.
-- [ ] Confirm Race Detector, all three configured Fuzz targets, and go vet ./....
-- [ ] Inspect hosted CI for the exact final source SHA.
+- [x] Run gofmt and go test ./....
+- [x] Confirm Lexer and Parser statement coverage gates remain 100.0%.
+- [x] Confirm Race Detector, all three configured Fuzz targets, and go vet ./....
+- [x] Inspect hosted CI for the exact final source SHA.
 - [ ] Mark COMPLETE only after the entire workflow succeeds.
 
 ## Constraints
@@ -39,3 +39,12 @@ Extend exhaustive ordinary high-bit name-byte coverage (0xA0–0xFF) through the
 - [x] Asserted AST shape/order, exact token kinds/text/value bytes, executable attributes, and byte-oriented source spans.
 - [x] Kept the regression in parser/parser_test.go; no new test file and no production changes.
 - [ ] Full local and hosted CI validation pending.
+
+
+## CI-driven correction
+- Initial CI #3710 identified an off-by-one fixture offset for the dictionary literal key: the expected source start was recorded after the slash although the token span includes it.
+- Corrected the fixture to record the key start before appending the slash. No parser implementation defect was found.
+
+## Completion record
+- CI #3711 (run 50653965433) passed every workflow step on source SHA `7b04e8a770100ea69cb844d12e847705b98f89b9`.
+- Formatting, full tests, 100.0% Lexer/Parser statement coverage, Race, all three Fuzz targets, Vet, artifacts, and cleanup passed.
