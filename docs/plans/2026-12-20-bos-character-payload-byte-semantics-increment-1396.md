@@ -13,13 +13,13 @@ Scope: verify that BOS Name/String offsets and lengths are interpreted as byte r
 ## Checklist
 - [x] 1396.1 Audit Name/String offset and length decoding and confirm ranges are byte-based.
 - [x] 1396.2 Cross-reference existing character-data overlap, sharing and exact-end tests.
-- [ ] 1396.3 Add regression coverage for invalid-UTF-8 Name bytes and multibyte UTF-8 String bytes across encodings 128–131.
-- [ ] 1396.4 Verify decoded Go string byte sequences exactly match the source payload and object lengths.
+- [x] 1396.3 Add regression coverage for invalid-UTF-8 Name bytes and multibyte UTF-8 String bytes across encodings 128–131 in existing `lexer/lexer_test.go`.
+- [x] 1396.4 Assert exact byte-for-byte Name/String values and byte lengths for all four encodings.
 - [ ] 1396.5 Run targeted/full tests, race, fuzz, vet, gofmt and Lexer/Parser 100% statement coverage.
-- [ ] 1396.6 Reconcile GitHub Actions status; do not count queued/cancelled as pass.
+- [x] 1396.6 Reconcile CI: run 50601485994 was cancelled by the source push; replacement run 50601722932 is queued (not a pass).
 - [ ] 1396.7 Update plan, development plan, status and log with evidence-backed results.
 
 ## Validation limitations
-- CI run 50601485994 is queued; test job 156137217178 has not started.
+- CI run 50601485994 was cancelled by the source push. Replacement run 50601722932 is queued; no test result is available yet.
 - Local Go execution has not been available in this session; no runtime validation is claimed until evidence is obtained.
 - Keep regression tests consolidated in `lexer/lexer_test.go`.
