@@ -48,3 +48,6 @@ Add a compact integration regression that exercises hexadecimal strings and ASCI
 - [x] CI #3657 (`50640673721`) gofmt passed on source SHA `da1ab1e74fbbbeed750b73b659ae02637fc1dfa1`.
 - [x] CI #3657 full `go test ./...` passed.
 - [ ] Lexer/Parser coverage reports and gates, Race, all Fuzz targets, Vet, diagnostics upload and job completion remain in progress/pending.
+
+- [x] CI #3657 Lexer and Parser statement coverage reports completed; both 100.0% coverage gates passed.
+- [ ] Race detector and remaining Fuzz/Vet/cleanup stages are still running/pending.
