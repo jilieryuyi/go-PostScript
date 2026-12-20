@@ -8977,3 +8977,6 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt, focused Lexer tests, `go test ./...`, coverage, Race, Fuzz, and Vet remain unverified pending CI execution.
 - CI #3591 (`50606812314`) was cancelled/superseded by the source push; no replacement run is confirmed yet.
 - Plan: `docs/plans/2026-12-20-lexer-binary-introducer-line-ending-cross-product-increment-1414.md`.
+
+### Increment 1414 CI update
+- Replacement CI #3592 (`50607299674`), job `156155435478`, is now in progress. Runner setup and diagnostic passed; checkout is in progress. Formatting and tests have not run yet.
