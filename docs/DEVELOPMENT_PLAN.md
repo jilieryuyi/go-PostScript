@@ -7262,3 +7262,6 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Inspect CI #3358 for the latest test commit; continue investigating nested Stopped cleanup and any remaining runtime failures.
 - [ ] Restore Parser coverage and target 100.0% Lexer/Parser coverage.
 - Status: implementation and test corrections committed; fresh CI validation pending.
+
+
+- [x] Follow-up trace: the nested Stopped observer's third pending entry is the original top-level integer continuation (42), not stale inner-scope work; corrected the observer's expected depth/order in `vm/vm_test.go`.
