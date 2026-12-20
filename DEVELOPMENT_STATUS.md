@@ -737,3 +737,10 @@
 - [x] Corrected the initial missing-`bytes` test reference by using existing `strings` import.
 - Final source commit: `12e56a50cac0fa03027a128d09218005446885fd`.
 - Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
+
+
+## Increment 1447 — IN PROGRESS
+- [x] Added public-source nested dictionary coverage for two BOS integer values separated by CRLF comments and ASCII dictionary pairs.
+- [x] Asserted decoded values, BOS wrapper spans, key order, and trailing ASCII source positions.
+- [ ] Hosted CI validation pending for source commit `00454758f273f95b0489a4a455f88944c868ffd8`.
+- Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
