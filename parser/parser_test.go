@@ -32729,11 +32729,17 @@ func TestParseCachesMissingEOFAfterValidBOS(t *testing.T) {
 }
 
 func TestParseSourceWithSystemNameResolverSkipsCallbacksOnLateDecimalIntegerOverflow(t *testing.T) {
-	const resolverIndex = uint32(1488)
+	executableIndex := uint32(77)
+	literalIndex := uint32(79)
+	unresolvedIndex := uint32(88)
+	resolvedImmediateIndex := uint32(91)
 	payload := append(
 		bosParserObject(9, 4, 8, false),
-		bosParserObject(0x83, ^uint16(0), resolverIndex, false)...,
+		bosParserObject(0x83, ^uint16(0), executableIndex, false)...,
 	)
+	payload = append(payload, bosParserObject(3, ^uint16(0), literalIndex, false)...)
+	payload = append(payload, bosParserObject(0x86, ^uint16(0), unresolvedIndex, false)...)
+	payload = append(payload, bosParserObject(0x86, ^uint16(0), resolvedImmediateIndex, false)...)
 	totalLength := 4 + len(payload)
 	source := []byte{128, 1, byte(totalLength >> 8), byte(totalLength)}
 	source = append(source, payload...)
@@ -32745,7 +32751,16 @@ func TestParseSourceWithSystemNameResolverSkipsCallbacksOnLateDecimalIntegerOver
 	var calls []uint32
 	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
 		calls = append(calls, index)
-		return fmt.Sprintf("resolved-%d", index), true
+		switch index {
+		case executableIndex:
+			return "system-add", true
+		case literalIndex:
+			return "literal-system-name", true
+		case resolvedImmediateIndex:
+			return "immediate-system-name", true
+		default:
+			return "", false
+		}
 	})
 
 	program, parseErr := ParseSourceWithSystemNameResolver(source, resolver)
