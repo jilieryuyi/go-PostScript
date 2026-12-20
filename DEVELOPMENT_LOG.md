@@ -842,3 +842,11 @@
 - CI #3639 (run `50618747948`, final source SHA `12e56a50cac0fa03027a128d09218005446885fd`) passed gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
 - Initial CI #3638 exposed undefined `bytes` references in the new test; fixed by using existing `strings.Index`. Final rerun passed all gates.
 - Closed Increment 1446; detailed plan: `docs/plans/2026-12-20-bos-crlf-comment-continuation-increment-1446.md`.
+
+
+## 2026-12-20 — Increment 1447 implementation
+- Archived `docs/plans/2026-12-20-multiple-bos-values-crlf-comments-increment-1447.md` before source changes.
+- Added `TestParseSourceMultipleBOSValuesAcrossCRLFCommentsPreservesOrder` to `parser/parser_test.go`.
+- The test verifies two BOS dictionary values, CRLF comment transitions, decoded integers, wrapper source spans, key order, and trailing ASCII source positions.
+- Source test commit: `00454758f273f95b0489a4a455f88944c868ffd8`; hosted CI pending.
+- No production changes or new test files.
