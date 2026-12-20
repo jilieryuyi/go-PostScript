@@ -1707,3 +1707,11 @@
 - [ ] Keep tests in `parser/parser_test.go`; no new file and no production changes absent a defect.
 - [ ] Complete all hosted CI gates on final source SHA.
 - Plan: `docs/plans/2026-12-21-postscript-bos-defined-type-executable-attribute-increment-1510.md`.
+
+ 
+### Increment 1510 implementation update — CI pending
+- [x] Added `TestParseSourceBOSDefinedTypesPreserveExecutableAttributeSemantics` to `parser/parser_test.go`.
+- [x] Covered all nine defined object types (0–6, 9, 10), executable bit off/on, four BOS encodings, and four source contexts.
+- [x] Asserted AST/token kinds, values, effective executable state, and nested array child semantics.
+- [x] No new test file and no production-code changes.
+- [ ] Hosted CI pending on source SHA `0dfecf4a6757df37a378213b164cb7de601bf27e`.
