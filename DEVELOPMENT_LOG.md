@@ -1868,3 +1868,9 @@
 ### 2026-12-20 — Parser failure triage from CI #3408
 - Reviewed Parser failures: repeated BOS array references close cycles into finite array nodes; BOS top-level sequences retain an explicit wrapper array; mixed-newline expectations need to exclude binary metadata bytes; byte 0x01 is tokenized as a Name rather than Illegal.
 - Flagged resolver parity comparisons of separately cloned graph payloads, plus remaining depth, preflight, aliasing, metadata-precedence, and cycle-retry cases for spec/contract review.
+
+
+### 2026-12-20 — CI #3409 corrective follow-up
+- CI #3409 failed before tests: `lexer/binary.go:310` had a syntax error from an extra closing brace; the diagnostic artifact confirms test/fuzz/vet steps could not compile.
+- Fixed the block structure and adjusted the equal integer/real key test to expect dictionary length 1 after replacement.
+- Commit: `942024f`; awaiting CI #3410.
