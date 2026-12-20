@@ -1285,3 +1285,10 @@
 - Archived the detailed Increment 1470 plan before implementation.
 - Test organization remains parser/parser_test.go; no new test file planned.
 - Reconciled Increment 1469 status: CI #3694 completed successfully on tested source SHA e96139340ffc91e26a5c659fc63337acfaad3608; all configured workflow steps passed.
+
+
+## 2026-12-20 — Increment 1470 implementation
+- Added TestParseSourceNestedNumericLookalikesRemainExecutableNames to parser/parser_test.go.
+- Covered 23A in an array, 1e+ in a procedure, and 1.2.3 / 16#gg as dictionary values, alongside valid integers and literal dictionary keys.
+- Asserted AST composite structure, executable Name classification, exact spelling/value, and CRLF-aware byte/line/column source spans.
+- Source commit: beaca9e069fb9dbfee2b16b898ffeb469813acf3. CI #3695 is pending.
