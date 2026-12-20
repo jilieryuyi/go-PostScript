@@ -11,7 +11,7 @@ Add one compact, table-driven regression test proving that every PostScript ASCI
 - [x] 1406.2 Add a single table-driven test to `lexer/lexer_test.go` for the ten delimiters: `(`, `)`, `<`, `>`, `[`, `]`, `{`, `}`, `/`, `%`.
 - [x] 1406.3 For each case, feed a source beginning with `/left` followed by the delimiter and assert the first token is exactly LiteralName(`left`), with raw Text `/left` and the expected byte span. Stop after the first token so delimiters that begin comments, strings, or composite tokens need not be parsed as independent complete programs.
 - [x] 1406.4 Ensure the table is deterministic, uses byte offsets, and does not duplicate existing CR/LF, comment, or composite-token tests.
-- [ ] 1406.5 Run/inspect Go CI for the source commit; fix any failures and do not claim tests pass until execution evidence exists. Run `50603286286` targets source SHA `3c690212e7ba6dd7f7025a93b768b9a963b3fc16`; latest observed status pending.
+- [ ] 1406.5 Run/inspect Go CI for the source commit; fix any failures and do not claim tests pass until execution evidence exists. Run `50603286286` targeting source SHA `3c690212e7ba6dd7f7025a93b768b9a963b3fc16` remained queued without executing steps and was cancelled by the next source push. Replacement run `50603482976` includes this increment's tests together with Increment 1407 tests; latest observed status pending/queued.
 - [x] 1406.6 Update this plan's completion markers and append the development plan/status/log.
 
 ## Constraints
