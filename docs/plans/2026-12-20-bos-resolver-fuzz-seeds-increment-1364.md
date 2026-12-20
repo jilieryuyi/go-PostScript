@@ -13,9 +13,9 @@ Increment 1363 corrected resolver-parity assertions for unresolved Type-3 and Ty
 | Item | Work | Status |
 |---|---|---|
 | 1364.1 | Audit existing resolver fuzz corpus and unresolved-name assertions | [x] Complete |
-| 1364.2 | Add Type-3 unresolved literal-name seed (executable=false) | [ ] Pending |
-| 1364.3 | Add Type-6 unresolved immediately-evaluated-name seed | [ ] Pending |
-| 1364.4 | Keep changes in existing parser/parser_test.go; commit on main | [ ] Pending |
+| 1364.2 | Add Type-3 unresolved literal-name seed (executable=false) | [x] Complete |
+| 1364.3 | Add Type-6 unresolved immediately-evaluated-name seed | [x] Complete |
+| 1364.4 | Keep changes in existing parser/parser_test.go; commit on main | [x] Complete — 143f80d |
 | 1364.5 | Recheck CI and confirm parser normal/race/fuzz results | [ ] Pending |
 
 ## Guardrails
@@ -24,3 +24,13 @@ Increment 1363 corrected resolver-parity assertions for unresolved Type-3 and Ty
 - No new test file.
 - Do not claim tests pass until CI or an actual test runner confirms them.
 - A queued CI run is unverified and does not block continuing development.
+
+
+## Progress update
+- [x] Added an explicit unresolved Type-3 executable seed (index 10).
+- [x] Added an explicit unresolved Type-3 literal seed (index 10).
+- [x] Added an explicit unresolved Type-6 immediately-evaluated seed (index 10).
+- [x] Kept all fuzz corpus entries in the existing `parser/parser_test.go`.
+- [x] Commit: `143f80d134b5306148bf3a352c54db5d49025458`.
+- [x] New CI #50590497335 detected for the latest source commit; test job is queued.
+- [ ] Inspect full CI including Parser normal/Race and Fuzz results.
