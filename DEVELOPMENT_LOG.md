@@ -2032,3 +2032,10 @@
 - 验证原始二进制 token 文本、token End、后续名称 token Start/End，以及 CRLF 只推进一行。
 - 期间 CI #3808 暴露 gofmt 对齐和 []byte/string 比较错误，已修复；修复后的 CI #3810（run 50677862710）在源码 SHA 4ab7a35cd6fa3a0c4851bf0a8d777ad33b1c9255 全部通过：格式、全量测试、Lexer/Parser 100% 覆盖、Race、三个 Fuzz、Vet、诊断上传和清理。
 - 未修改生产代码、未新增测试文件；Increment 1518 标记完成。
+
+
+## 2026-12-21 — Increment 1519 实施记录
+- 将已有 147/148 与 150–159 二进制 token 拒绝矩阵从 top-level 扩展到 top-level、array、procedure、dictionary-value 四种上下文，共 48 个组合。
+- 每个组合验证 nil Program、`*lexer.LexError`、精确错误消息、精确 token 起始 offset/line/column；无效 token 前有合法内容，后有尾随字节。
+- 仅修改既有 `parser/parser_test.go`，无生产代码改动、无新增测试文件。
+- 源码提交：`3d572e009aade33716bee9ec87ab0cf061a810ed`；等待完整 CI 验收。
