@@ -28,3 +28,12 @@ Extend Increment 1448's proven BOS key/value and CRLF-comment behavior into a ne
 - Inner dictionary close and following outer ASCII pair parse correctly.
 - BOS wrappers and inner/outer ASCII operands retain exact byte/line/column positions.
 - Final hosted CI passes gofmt, `go test ./...`, Lexer/Parser 100% statement coverage and gate, Race, all configured Fuzz targets, and Vet.
+
+
+## Implementation progress
+- [x] Added `TestParseSourceNestedBOSDictionaryOperandsAcrossCRLFCommentsPreservesPairs` to existing `parser/parser_test.go`.
+- [x] Covered BOS key/value operands in a nested dictionary for variants 128–131, with CRLF comments between the binary operands.
+- [x] Asserted outer/inner dictionary structure, values 17/29, BOS wrapper positions, and following `/inside 41` and `/outer 53` source positions.
+- [x] No production changes and no new test files.
+- Source commit: `c7c399f2400e21fdeca7a608deaa2bcbce3b7a1e`.
+- [ ] Hosted CI validation pending; do not close until all gates pass.
