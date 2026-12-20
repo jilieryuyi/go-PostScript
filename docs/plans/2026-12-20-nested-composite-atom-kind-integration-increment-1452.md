@@ -52,3 +52,9 @@ Strengthen the public Lexer → Parser integration matrix by validating all prin
 - [x] Parser coverage execution also exposed an incorrect test assumption: ASCII `null` and `mark` scan as executable Name tokens (their words are not dedicated ASCII token kinds). Updated expected kind/value/executable metadata accordingly.
 - [x] Both corrections committed to `main` in `d01f8ee2e917034b303c6abb4a3f7d8ca939c581`.
 - [ ] Hosted CI validation pending.
+
+## Final validation closure
+- [x] CI #3650 (run `50639089973`) passed on final source SHA `d01f8ee2e917034b303c6abb4a3f7d8ca939c581`.
+- [x] gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage and gate, Race, Lexer Fuzz, Parser Source Fuzz, arbitrary-token-stream Fuzz, Vet, diagnostics upload, and job completion all passed.
+- [x] Increment 1452 is closed.
+- CI run: https://github.com/jilieryuyi/go-PostScript/actions/runs/50639089973
