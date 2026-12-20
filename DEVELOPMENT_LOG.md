@@ -2570,3 +2570,9 @@
 - Formatting, Lexer Fuzz, Parser source Fuzz, arbitrary-token-stream Fuzz, VM tests, VM Race, and `go vet ./...` passed.
 - Parser ordinary and Race tests fail in five groups: BOS max-depth test off-by-one and wrapper-skipping AST assertions; repeated BOS cursor expectation; Type-6 deliberately unresolved resolver seed expectation; and cycle graph helper expanding an already-active Y node.
 - Archived repair plan at `docs/plans/2026-12-20-parser-ci-regressions-increment-1363.md`.
+
+
+### Increment 1363 implementation progress
+- Corrected Parser regression assertions in the existing `parser/parser_test.go`: BOS wrapper composite depth is counted correctly; AST traversal includes the BOS wrapper; two BOS tokens plus EOF leave cursor at 3; unresolved Type-3/Type-6 names retain encoded payloads; Y-rooted cycles close at the already-active Y node.
+- Commits: `335dc98d9389003f7474dfd3349c6dc992bd181c`, `c89ea32f911b8b0d1bea4cd68ec4fc011c95c959`, `3b8ccb63c029b6a024ffbaa610083cd88aa24acd`.
+- Latest CI #50589732929 pending; no test success claimed for this latest revision yet.
