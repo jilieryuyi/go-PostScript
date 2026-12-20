@@ -23805,7 +23805,7 @@ func TestParseNestedDictionariesPreserveMultipleBOSOperands(t *testing.T) {
 	if array.Children[2].Token.Kind != lexer.Integer || array.Children[2].Token.Value != int64(42) {
 		t.Errorf("second operand after nested BOS = %#v, want integer 42", array.Children[2])
 	}
-	if !reflect.DeepEqual(outer.Children[3].Token, lastKey) || !reflect.DeepEqual(outer.Children[4].Token, lastValue) {
+	if !reflect.DeepEqual(outer.Children[4].Token, lastKey) || !reflect.DeepEqual(outer.Children[5].Token, lastValue) {
 		t.Errorf("outer trailing operands = (%#v, %#v), want (%#v, %#v)", outer.Children[4].Token, outer.Children[5].Token, lastKey, lastValue)
 	}
 	if outer.Token.Start != tokens[0].Start || outer.Token.End != tokens[0].End {
