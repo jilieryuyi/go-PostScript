@@ -1524,7 +1524,11 @@
 - [x] CI #3749 (run `50664049978`) passed every workflow step on final source SHA `e14c5b42eb56379238f8aa435fc6564728d0e53a`: gofmt, all tests, both 100% coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
 - Plan: `docs/plans/2026-12-21-postscript-parse-source-octal-exhaustive-increment-1494.md`.
 
-### Increment 1494 fixture correction
-- [x] CI #3747 identified an extra blank line; removed it in commit `0b1d007f1a4870df8ece08d29c821fc588451200`.
-- [x] Source review caught and corrected the fixture's doubled backslash; commit `e14c5b42eb56379238f8aa435fc6564728d0e53a` now emits exactly one PostScript octal escape introducer.
-- [ ] CI #3749 (run `50664049978`) is queued for the corrected fixture; #3748 validates only the pre-correction source and will not be used as final acceptance.
+## Increment 1495 — Hex and ASCII85 ParseSource integration matrix — IN PROGRESS
+- [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-hex-ascii85-parse-source-increment-1495.md`.
+- [x] Audited existing Lexer coverage and Parser malformed-input propagation tests; successful ParseSource value/AST/span coverage was the missing integration layer.
+- [x] Added 33 table-driven ParseSource cases in existing `parser/parser_test.go`: 11 Hex/ASCII85 payload forms × array, procedure, and dictionary value contexts.
+- [x] Asserted decoded values, String/non-executable metadata, raw Text/source slices, AST structure, and exact source spans.
+- [x] No production code changes and no new test files.
+- [ ] CI #3750 (run `50664484741`) pending on source SHA `cebd4b98cc447b81999fd2e6923d517df6e0344e`; final validation remains open.
+- Plan: `docs/plans/2026-12-21-postscript-hex-ascii85-parse-source-increment-1495.md`.
