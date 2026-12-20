@@ -1379,8 +1379,8 @@
 - [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-parser-exponent-matrix-procedure-dictionary-increment-1482.md`.
 - [x] Extend all 216 valid and 23 malformed exponent candidates through procedure and dictionary-value contexts.
 - [x] Assert dictionary key/value ordering, execution attributes, values, and source spans.
-- [ ] Keep tests in parser/parser_test.go; no new test file.
-- [ ] Full hosted CI validation pending.
+- [x] Keep tests in parser/parser_test.go; no new test file.
+- [x] CI #3727 (run `50658404325`) passed all workflow steps on source SHA `60ac637c14f41b56029738e602470615b9bbd3aa`: gofmt, tests, both 100% coverage gates, Race, all Fuzz targets, Vet, diagnostics upload, and cleanup.
 
 
 ## Increment 1482 — COMPLETED
@@ -1404,13 +1404,13 @@
 - [x] CI #3724 (run `50657798916`) passed all workflow steps on the corrected source SHA: formatting, full tests, both 100% coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
 - [x] Tests remain consolidated in `lexer/lexer_test.go`; no production change or new test file.
 
-## Increment 1484 — Lexer.All() decimal exponent overflow suffix recovery
-- [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-lexer-all-exponent-overflow-suffix-recovery-increment-1484.md`.
-- [ ] Add overflow cases with valid source suffixes, including after a valid prefix and CRLF.
-- [ ] Assert All() error position, nil partial tokens, and cursor at the overflow token end.
-- [ ] Resume with Next() and verify suffix token values/kinds/source positions.
-- [ ] Keep tests consolidated in `lexer/lexer_test.go`; no production change unless a defect is demonstrated.
-- [ ] Full hosted CI validation required before completion.
+## Increment 1485 — Lexer.All() decimal exponent overflow suffix recovery
+- [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-lexer-all-exponent-overflow-suffix-recovery-increment-1485.md`.
+- [x] Added overflow cases with valid source suffixes, including after a valid prefix and CRLF.
+- [x] Asserted All() error position, nil partial tokens, and cursor at the overflow token end.
+- [x] Resumed with Next() and verified suffix token values/kinds/source positions for both All() and incremental scanners.
+- [x] Tests remain consolidated in `lexer/lexer_test.go`; no production change or new test file.
+- [x] CI #3727 (run `50658404325`) passed all workflow steps on source SHA `60ac637c14f41b56029738e602470615b9bbd3aa`: gofmt, tests, both 100% coverage gates, Race, all Fuzz targets, Vet, diagnostics upload, and cleanup.
 
 
 ## Increment 1484 — Parser overflow diagnostics inside composite objects
@@ -1419,3 +1419,16 @@
 - [x] Assert nil partial Program, original LexError, and exact CRLF-aware source position.
 - [ ] Keep tests in parser/parser_test.go; no new test file.
 - [ ] Full hosted CI validation pending.
+
+
+## Increment 1484 — COMPLETED
+- [x] Added ParseSource exponent-overflow propagation tests for array, procedure, dictionary-value, and nested composite contexts.
+- [x] Verified nil Program, original positioned `*lexer.LexError`, exact Lexer.All() diagnostic parity, and independently calculated CRLF-aware source positions.
+- [x] Tests remain consolidated in `parser/parser_test.go`; no production change or new test file.
+- [x] CI #3727 (run `50658404325`) passed all workflow steps on source SHA `60ac637c14f41b56029738e602470615b9bbd3aa`.
+
+## Increment 1485 — COMPLETED
+- [x] Added Lexer.All() exponent-overflow suffix-recovery coverage for three contexts.
+- [x] Verified cursor boundary, error position, suffix token attributes, and EOF recovery through both All() and Next() scanners.
+- [x] Tests remain consolidated in `lexer/lexer_test.go`; no production change or new test file.
+- [x] CI #3727 (run `50658404325`) passed all workflow steps on source SHA `60ac637c14f41b56029738e602470615b9bbd3aa`.
