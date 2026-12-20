@@ -979,3 +979,15 @@
 - [x] Added table-driven nested literal-string ParseSource coverage for all three line endings, exact source spans, and following operands.
 - [x] Added bare CR and bare LF to the existing Parser Fuzz corpus; tests remain in `parser/parser_test.go`.
 - [ ] Hosted CI validation pending for final source SHA `9a386b5cd2c3cd762947396b3849577b1ed17752`.
+
+
+## Increment 1460 validation closure
+- [x] Final tested source SHA: `9a386b5cd2c3cd762947396b3849577b1ed17752`.
+- [x] CI #3669 (`50644413683`) passed every step: formatting, full tests, Lexer/Parser 100.0% statement coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
+- [x] Detailed plan marked COMPLETE: `docs/plans/2026-12-20-literal-string-line-ending-public-source-integration-increment-1460.md`.
+
+## Increment 1461 — Escaped literal-string line continuation through public ParseSource
+- [x] Detailed plan archived before implementation: `docs/plans/2026-12-20-escaped-literal-string-line-continuation-public-source-integration-increment-1461.md`.
+- [ ] Extend existing Parser public-source integration for escaped LF and escaped CR, alongside existing escaped CRLF.
+- [ ] Assert decoded values, raw spelling/source spans, and following operand positions; keep tests grouped in `parser/parser_test.go`.
+- [ ] Validate all hosted CI gates before closure.
