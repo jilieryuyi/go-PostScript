@@ -8038,3 +8038,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Applied gofmt field alignment in `parser/parser_test.go` and `vm/vm_test.go`.
 - Kept all tests in the existing module test files; no new test files.
 - Fresh CI #3350 queued for commit `63cc0286c9a0c0da7512925d938fed2140722703`; no validation pass is claimed yet.
+
+
+## 2026-12-20 — Increment 1239: VM control-scope failure isolation
+- Archived `docs/plans/2026-12-20-vm-control-scope-failure-isolation-increment-1239.md`.
+- Rechecked `main` and CI #3350. The run remains queued and targets code commit `63cc0286c9a0c0da7512925d938fed2140722703`.
+- Extracted Race failures: nested Loop/Repeat/Stopped arithmetic operand type errors; unexpected pending execution depth after nested stop; mixed-scope loop-budget iteration count mismatch; executable-array detached snapshot reports undefined `exec`.
+- Audited `vm/execution.go` marker scheduling/completion and `vm/operator.go` implementations of `exit` and `stop`.
+- No runtime code or expected test values changed in this increment: the log provides symptoms but not sufficient proof of the responsible layer. Next increment must build minimal reproductions and repair the actual semantic defect.
