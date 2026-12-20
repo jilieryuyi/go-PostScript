@@ -11,7 +11,7 @@ Complete the public ParseSource integration matrix for the BOS object-type names
 
 ## Planned work
 - [x] Audit the BOS decoder's complete object-type switch and existing ParseSource rejection coverage.
-- [ ] Add one consolidated table-driven test in `parser/parser_test.go` for all undefined object type codes 7, 8, and 11–127.
+- [ ] Add one consolidated table-driven test in `parser/parser_test.go` for all 119 undefined object type codes 7, 8, and 11–127.
 - [ ] Exercise both executable-attribute states (high bit clear/set) for each undefined 7-bit type code.
 - [ ] Cover all four BOS sequence encodings (128–131) and top-level, array, procedure, and dictionary-value contexts.
 - [ ] Assert `*lexer.LexError`, exact type-code diagnostic, no partial Program, and exact BOS introducer position.
