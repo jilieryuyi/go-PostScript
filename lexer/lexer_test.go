@@ -13226,3 +13226,52 @@ func TestASCII85DecodedCapacityBoundaries(t *testing.T) {
 		t.Fatalf("decoder error = %#v, want positioned ASCII85 LexError", err)
 	}
 }
+
+func TestLexBinaryObjectSequenceNumericSignedBoundariesAcrossEncodings(t *testing.T) {
+	encodings := []struct {
+		name   string
+		typ    byte
+		little bool
+	}{
+		{name: "big-endian", typ: 128},
+		{name: "little-endian", typ: 129, little: true},
+		{name: "big-header-native-real", typ: 130},
+		{name: "little-header-native-real", typ: 131, little: true},
+	}
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			for _, raw := range []uint32{0, 1, 0x7fffffff, 0x80000000, 0xffffffff} {
+				t.Run(fmt.Sprintf("integer-%08x", raw), func(t *testing.T) {
+					record := bosObject(1, 0, raw, encoding.little)
+					tokens, err := New(bosNormal(encoding.typ, 1, record, encoding.little)).All()
+					if err != nil {
+						t.Fatalf("decode integer %#08x: %v", raw, err)
+					}
+					seq := tokens[0].Value.(*BinaryObjectSequenceData)
+					got, ok := seq.Objects[0].Value.(int64)
+					want := int64(int32(raw))
+					if !ok || got != want {
+						t.Fatalf("integer %#08x = %#v (%T), want %d", raw, seq.Objects[0].Value, seq.Objects[0].Value, want)
+					}
+				})
+			}
+
+			for _, scale := range []uint16{1, 31} {
+				for _, raw := range []uint32{0x7fffffff, 0x80000000} {
+					t.Run(fmt.Sprintf("fixed-scale-%d-%08x", scale, raw), func(t *testing.T) {
+						record := bosObject(2, scale, raw, encoding.little)
+						tokens, err := New(bosNormal(encoding.typ, 1, record, encoding.little)).All()
+						if err != nil {
+							t.Fatalf("decode fixed-point %#08x at scale %d: %v", raw, scale, err)
+						}
+						got, ok := tokens[0].Value.(*BinaryObjectSequenceData).Objects[0].Value.(float64)
+						want := math.Ldexp(float64(int32(raw)), -int(scale))
+						if !ok || got != want {
+							t.Fatalf("fixed-point %#08x at scale %d = %#v, want %.17g", raw, scale, got, want)
+						}
+					})
+				}
+			}
+		})
+	}
+}
