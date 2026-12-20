@@ -1992,3 +1992,11 @@
 - [ ] Keep tests in `parser/parser_test.go`; no new file.
 - [ ] Complete hosted CI on final source SHA.
 - Plan: `docs/plans/2026-12-21-postscript-bos-tag-parse-source-increment-1511.md`.
+
+ 
+### Increment 1511 implementation — CI pending
+- [x] Added public ParseSource tag preservation test: 7 representative tag values × 4 encodings × 4 contexts.
+- [x] Added public ParseSource rejection test for non-zero subsidiary-record tag byte across 4 encodings × 4 contexts.
+- [x] Verified metadata, materialized object, span, LexError diagnostic/position, and no partial Program.
+- [x] Tests consolidated in `parser/parser_test.go`; no production change.
+- [ ] CI pending on source SHA `0c978f1ca6cfd3f25bcfba87ace9ad7f59ec693a`.
