@@ -824,3 +824,10 @@
 - [x] CI #3645 found non-gofmt single-line conditional formatting; the test step was skipped.
 - [x] Reformatted the test in source commit `351d5f4c6fecdb1c36fafea0466f3cd455207bbd`.
 - [ ] Validate the formatting-fix commit with all hosted CI gates.
+
+## Increment 1451 — Repair procedure BOS regression CI compile errors
+- [x] Archived detailed plan before source changes: `docs/plans/2026-12-20-ci-repair-procedure-bos-assertions-increment-1451.md`.
+- [x] Diagnosed CI #3646 compile failures from the hosted job log: wrong Lexer type name and pointer/value mismatch for Parser AST children.
+- [x] Corrected the grouped test helper in `parser/parser_test.go` only; source commit `b3d84cd314c72194eed5dcbbfd873414fc74acd7`.
+- [ ] Validate gofmt, full tests, 100% Lexer/Parser statement coverage and gate, Race, all Fuzz targets, and Vet on the correction commit.
+- [ ] Close Increment 1450/1451 only after all hosted gates pass; repair any additional CI failures.
