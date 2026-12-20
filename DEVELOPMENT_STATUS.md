@@ -67,3 +67,11 @@
 - [x] No code churn or new test file.
 - [ ] CI #3540 remains queued for source SHA `858443f693d2fab01e35f54be2ce3ea68a234ff0`.
 - Plan: `docs/plans/2026-12-20-bos-type6-immediately-evaluated-name-audit-increment-1380.md`.
+
+
+## Increment 1381 — BOS signed name-length boundary
+- [x] Confirmed the name length field is signed 16-bit per PLRM §3.14.2.
+- [x] Strengthened the consolidated lexer malformed-name test with the minimum signed value `0x8000`.
+- [x] Existing decoder behavior is correct; no production change or new test file.
+- [ ] CI #3541 queued for source SHA `3c271215d7bac0bf541776b97cf66fdc3c9ca315`; no test-pass claim.
+- Plan: `docs/plans/2026-12-20-bos-signed-name-length-lower-bound-increment-1381.md`.
