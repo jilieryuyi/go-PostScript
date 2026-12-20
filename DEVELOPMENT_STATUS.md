@@ -1358,6 +1358,6 @@
 
 ## Increment 1479 — IN PROGRESS
 - [x] Detailed plan archived before implementation.
-- [ ] Verify Lexer.All() error/partial-result/cursor parity across the full 9,216-case matrix.
+- [ ] Verify Lexer.All() error/partial-result/cursor parity across the full 9,216-case matrix; assert LexError at introducer and cursor one byte after it.
 - [ ] Keep regression in lexer/lexer_test.go; no new test file or production changes expected.
 - [ ] Full hosted CI validation pending.
