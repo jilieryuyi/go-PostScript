@@ -379,3 +379,11 @@ PLRM Third Edition §3.14.2 defines the name-object length as a signed 16-bit in
 ## BOS shared character-data offsets — Increment 1382
 
 The decoder validates offset/length pairs with subtraction-based unsigned bounds checks and tracks the earliest non-empty name/string payload offset to establish the fixed-width object-record region independently of record traversal order. Existing lexer tests cover identical, contained, partially overlapping, adjacent, cross-type Name/String, Type 3/Type 6 shared-name, reverse-ordered and unaligned ranges, empty-string ignored offsets, and exact payload-end boundaries across BOS encodings 128–131. Parser tests cover UTF-8 byte-length metadata, empty/resolved/unresolved names and Type 3/6 token attributes. No uncovered defect was established; no source patch or duplicate test was added. CI #3541 for source SHA `3c27121` remains queued with no steps executed. Plan: `docs/plans/2026-12-20-bos-shared-character-data-offset-audit-increment-1382.md`.
+
+
+## 2026-12-20 validation snapshot — Increment 1426 / CI #3605
+
+- CI #3605 (run `50610800931`, source SHA `615f51702bb4a876f8722ddc2bb06a9b69fafa38`) completed successfully: formatting, full tests, Lexer/Parser 100.0% Go statement coverage, coverage gate, Race, Lexer Fuzz, Parser source Fuzz, arbitrary-token-stream Fuzz, and Vet all passed.
+- This confirms the current implementation's automated Go validation gates; it does not by itself establish 100% PostScript language-specification coverage.
+- Increment 1427 adds representative end-to-end `ParseSource` cases for Level 1-style page output, Level 2-style page-device dictionary setup and Level 3-style DeviceN color-space syntax. These are authored integration examples, not a licensed real-world PS/EPS corpus or certified PLRM conformance suite.
+- Real-world PS/EPS corpus validation and a complete PLRM production-by-production audit remain open. Do not promote the overall language parsing status to 100% until those criteria are satisfied.
