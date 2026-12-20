@@ -7325,3 +7325,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Replace the incorrect `assertFullX` reuse with W-root-aware X/Y/Z/scalar assertions.
 - [ ] Re-run and inspect complete CI.
 - Plan archive: `docs/plans/2026-12-20-bos-cycle-w-root-assertion-increment-1366.md`.
+
+
+### Increment 1366 progress
+- [x] Corrected W-rooted cycle graph assertion: X.Y closes at active X, X.Z closes immediately at active W, and scalar sibling remains.
+- [x] W-rooted depth boundary remains failure at 3 and success at 4.
+- [x] Commit: `3f835d465b4d2554d025c510df02049d4f6c154b`.
+- [x] CI #50591252299 detected; queued.
+- [ ] Full validation pending.
+- Plan archive: `docs/plans/2026-12-20-bos-cycle-w-root-assertion-increment-1366.md`.
