@@ -7431,3 +7431,12 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Tests remain grouped in parser/parser_test.go.
 - [ ] Wait for CI runner execution and inspect result.
 - Plan archive: docs/plans/2026-12-20-parser-source-custom-depth-api-increment-1344.md
+
+
+## Increment 1345 — Parser CI stabilization and regression gate
+- [x] Latest tested source commit: 99b76c0c28984ad7785d55076cdc74884296b3eb; workflow run #3511 is pending and job is queued.
+- [x] Superseded runs #3504–#3510 are cancelled by concurrency; none is counted as a test pass.
+- [x] Parser tests remain grouped in parser/parser_test.go.
+- [ ] Current-source validation remains pending: full tests, Lexer/Parser 100% coverage, race, fuzz, and vet.
+- [ ] Review #3511 diagnostics when available and fix any confirmed failures.
+- Plan archive: docs/plans/2026-12-20-parser-ci-stabilization-increment-1345.md
