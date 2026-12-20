@@ -8969,3 +8969,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 ### Increment 1413 hosted validation
 - CI #3591 / `50606812314` remains queued; job `156153887957` has no runner steps or logs.
 - The test implementation is committed, but gofmt, focused/full tests, coverage, Race, Fuzz, and Vet remain unverified by this run.
+
+
+## Increment 1414 — Lexer binary introducer/comment ending cross-product
+- [x] Extended the existing matrix test in `lexer/lexer_test.go` across all 32 bytes 128–159 and four comment terminators: LF, CR, CRLF, Form Feed (128 combinations).
+- [x] Test-only source commit: `db7a50727eea3baab6aeeb14cb993c5c4766c99b`.
+- [ ] gofmt, focused Lexer tests, `go test ./...`, coverage, Race, Fuzz, and Vet remain unverified pending CI execution.
+- CI #3591 (`50606812314`) was cancelled/superseded by the source push; no replacement run is confirmed yet.
+- Plan: `docs/plans/2026-12-20-lexer-binary-introducer-line-ending-cross-product-increment-1414.md`.
