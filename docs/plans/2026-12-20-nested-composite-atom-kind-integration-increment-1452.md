@@ -46,3 +46,9 @@ Strengthen the public Lexer → Parser integration matrix by validating all prin
 - [x] CI #3648 identified a gofmt failure before tests ran; the source edit had one extra blank line before the appended test declaration.
 - [x] Removed the extra blank line in source commit `41e5168fdcdc0e1f083073d0c41ea607a270a2e9`.
 - [ ] Validate the formatting-fix commit through every hosted CI gate.
+
+## CI semantic and formatting correction
+- [x] CI #3649 confirmed the remaining gofmt difference was one extra blank line at end of `parser/parser_test.go`; removed it.
+- [x] Parser coverage execution also exposed an incorrect test assumption: ASCII `null` and `mark` scan as executable Name tokens (their words are not dedicated ASCII token kinds). Updated expected kind/value/executable metadata accordingly.
+- [x] Both corrections committed to `main` in `d01f8ee2e917034b303c6abb4a3f7d8ca939c581`.
+- [ ] Hosted CI validation pending.
