@@ -26,12 +26,19 @@
 - [x] Confirm all three fuzz jobs and vet passed on the current source.
 - [x] Confirm race job failed from test failures; no race warning was present.
 - [x] Archive this plan before making VM changes.
-- [ ] Correct the clearly invalid VM test fixtures/assertion order in existing `vm/vm_test.go`.
-- [ ] Reconcile tests that conflict with documented systemdict-only permanent-base semantics.
+- [x] Correct the identified VM test fixtures/assertion order in existing `vm/vm_test.go`: repeat count/procedure ordering, operand pop order, budget boundaries, marker-removal assertions, and custom-registry lookup keys.
+- [ ] Finish reconciling all tests that conflict with documented systemdict-only permanent-base semantics; the clear-dictionary tests and backing-slot case have been updated, while repeated-reference and mixed-scope cases remain.
 - [ ] Update callback-mutation tests to assert the established integrity error and rollback behavior.
 - [ ] Run focused VM tests and full CI; inspect the next diagnostic artifact.
 - [ ] Address remaining VM failures based on exact evidence; do not weaken runtime integrity checks.
 - [ ] Keep all VM tests in `vm/vm_test.go`; no one-test-per-file fragmentation.
 
+## Implementation update
+- Registered core `cleardictstack` as a trusted scope operator and added a strict transition rule: it may only shrink the dictionary stack to a valid permanent depth while preserving the exact retained prefix.
+- Added a private initialized-userdict identity to `ExecutionContext`; `permanentDictionaryDepth` now detects replacement of the exported `UserDictionary` metadata even after userdict has been popped from the dictionary stack.
+- Corrected VM test fixtures for PostScript repeat operand order, operand-stack result order, execution-budget boundaries, marker-removal expectations, and systemdict lookup in tests using custom registries.
+- Updated clear-dictionary expectations to preserve systemdict only, consistent with increment 1276. Related tests remain in `vm/vm_test.go`.
+- Source commit: `a78de995fcf84824084731f8b6d00fa75d0c0bd3`; formatting follow-up: `0689a43d0f76036ca0e356044db6dd3fc4fdde08`; test-contract updates: `0ba80e16f6978156eb6793464831fe60df38aa01`, `d7efde91d828744fc39d8fec749dce989d2a538d`.
+
 ## Validation
-Current-source gofmt, Lexer/Parser 100.0% statement coverage, three fuzz jobs, and vet passed in run #3487. Full tests and race job failed because tests failed. No full-suite or race pass is claimed.
+Current-source gofmt, Lexer/Parser 100.0% statement coverage, three fuzz jobs, and vet passed in run #3487. Full tests and race job failed because tests failed. New code commits have triggered subsequent CI runs, but the newest run #3491 is pending/queued with no executed validation result yet. No full-suite or race pass is claimed.
