@@ -1,7 +1,7 @@
 # Increment 1531 — BOS shared-array identity through object conversion and VM
 
 - Branch: `main`
-- Status: **PLANNED**
+- Status: **IMPLEMENTED — HOSTED CI PENDING**
 - Goal: establish whether repeated references to the same BOS array record preserve PostScript composite identity through `ParseSource → object.Convert → vm.Interpreter.Execute`.
 
 ## Evidence and motivation
@@ -22,7 +22,7 @@
 
 ## Acceptance criteria
 
-- [ ] Shared BOS array references compare equal at runtime.
+- [x] Shared BOS array references compare equal at runtime (regression implemented; CI pending).
 - [ ] Distinct BOS array records with equal contents compare unequal.
 - [ ] Test remains grouped in `vm/vm_test.go`; no new test file.
 - [ ] `gofmt`, `go test ./...`, 100% Lexer/Parser statement coverage gates, Race, all three Fuzz targets, and Vet pass in hosted CI.
@@ -35,3 +35,13 @@
 - Do not infer successful identity preservation from AST equality; assert runtime PostScript `eq` semantics.
 - No production change unless the regression demonstrates a concrete defect.
 - Continue monitoring CI and fix failures before marking this increment complete.
+
+## Implementation checkpoint — 2026-12-21
+
+- Added `TestInterpreterPreservesBOSSharedArrayIdentity` to the existing `vm/vm_test.go`.
+- The test exercises the public `parser.ParseSource → object.Convert → vm.Interpreter.Execute` pipeline and PostScript `eq`.
+- Cases: two BOS references to the same array record must compare true; two separate array records with identical contents must compare false.
+- The test exposed an identity loss: parser AST expansion preserves the BOS reference offset in each array token, but object conversion previously converted each expanded node into an independent inline array, and VM normalization then materialized distinct runtime references.
+- Updated `object.Convert` to keep a sequence-scoped map keyed by BOS sequence identity plus referenced offset/length. It publishes placeholder arrays before child conversion so recursive references close onto the same runtime array. Ordinary ASCII arrays and procedures retain existing behavior.
+- No new test file. Hosted CI pending.
+- Implementation commits: `af54f3cee8cd1b2ab3d3348f87617fb70aba537f` (conversion) and `3fbfbba4d8d6b3ebac3c1b2220431c5f164c2363` (VM regression).
