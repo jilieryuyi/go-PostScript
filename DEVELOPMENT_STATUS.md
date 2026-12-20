@@ -1470,3 +1470,15 @@
 - [ ] 补充溢出 token 后存在有效后缀时的 All()/Next() 恢复测试。
 - [ ] 验证错误位置、游标边界、后缀 token 和源位置。
 - [ ] 完整 hosted CI 验证。
+
+
+## Increment 1483 — COMPLETED
+- [x] Added four Lexer.All() overflow cases: at input start, after integer, after CRLF-separated real, and exponent-parser-range overflow.
+- [x] Verified nil partial tokens, exact *LexError message/position, Next() prefix-token behavior, and deterministic cursor parity.
+- [x] CI #3724 (run 50657798916) passed all 20 steps on source SHA `a3d5bdda1140ab4c618b55fb7ce81f4fb456f8f0`.
+
+## Increment 1484 — IN PROGRESS
+- [x] Detailed plan archived before implementation.
+- [ ] Add ParseSource overflow propagation cases inside composite objects.
+- [ ] Verify nil Program and exact diagnostic parity with Lexer.All().
+- [ ] Full hosted CI validation pending.
