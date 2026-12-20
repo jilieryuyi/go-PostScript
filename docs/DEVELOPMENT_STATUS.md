@@ -8764,3 +8764,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Runtime fixes pending: operand corruption, continuation depth, loop-budget count, executable-array `exec`.
 - [ ] CI #3350 remains queued; fresh validation pending.
 - Status: no assertions weakened and no unverified runtime fix claimed.
+
+
+## Increment 1240 — Executable-array and control-flow semantic trace
+- [x] Verified executable-array scheduling reads a detached `ExecutableValues()` snapshot.
+- [x] Verified standard operator registry includes `exec`.
+- [x] Rechecked marker scheduling/completion and `stop`/`exit` cleanup paths.
+- [ ] Array dispatch and nested control-flow failures still need minimal reproductions.
+- [ ] CI #3350 remains queued; no fresh validation pass is available.
+- Status: source audit archived; no unverified runtime changes.
