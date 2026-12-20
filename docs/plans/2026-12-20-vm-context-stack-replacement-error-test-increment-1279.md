@@ -10,6 +10,12 @@ Branch: `main`
 
 ## Tasks
 - [x] Archive plan before test edit.
-- [ ] Update the existing table-driven VM test to expect the context-stack replacement error.
-- [ ] Preserve assertions that all original stack identities are restored and interpreter reuse succeeds.
+- [x] Update the existing table-driven VM test to expect the context-stack replacement error.
+- [x] Preserve assertions that all original stack identities are restored and interpreter reuse succeeds.
 - [ ] Validate via CI; queued/cancelled runs do not count as passing.
+
+
+## Implementation
+- Test commit: `cc2d4b3b0b7ac016e2a9564a8e391c30d3875a6e`.
+- Only the existing `TestExecuteRestoresReplacedContextStackIdentities` expected error text was corrected; identity restoration and reuse assertions remain intact.
+- CI validation pending.
