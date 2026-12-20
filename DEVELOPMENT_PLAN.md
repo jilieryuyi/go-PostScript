@@ -7130,3 +7130,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Kept VM tests consolidated in vm/vm_test.go.
 - [ ] Validate the new source revision through GitHub Actions; full tests, 100% Lexer/Parser coverage, race, fuzz and vet remain pending.
 - Plan: docs/plans/2026-12-20-operand-peek-test-fix-increment-1353.md
+
+
+## Increment 1354 — Current-source CI queue isolation and VM Peek boundary plan
+- [x] Confirmed branch is `main`; latest source-change commit under validation is `e095a4846faa18d2265f2965dac846d322b87d4a`.
+- [x] Queried push-triggered Go CI: run `50587502137` is queued and its only `test` job (`156093923829`) is queued; no steps/logs exist.
+- [x] Archived this incremental plan at `docs/plans/2026-12-20-ci-queue-and-peek-boundaries-increment-1354.md`.
+- [ ] Preserve and inspect the queued run once a runner starts; no validation pass/fail is claimed while queued.
+- [ ] After the run advances, add missing Peek boundary regressions (negative depth, depth equal to length, empty stack) to the existing `vm/vm_test.go`, if confirmed absent, then run the full quality gate.
+- [ ] Required gate: `go test ./...`, 100% Lexer/Parser coverage, race, fuzz, vet, and gofmt; only mark complete with actual successful CI evidence.
