@@ -6099,6 +6099,25 @@ func TestEndProtectsInitializedSystemDictionary(t *testing.T) {
 	if err != nil || current != context.SystemDictionary {
 		t.Fatalf("remaining dictionary = %p, %v; want base systemdict %p", current, err, context.SystemDictionary)
 	}
+	if err := interpreter.Operators.Execute("userdict", context); err != nil {
+		t.Fatalf("userdict should remain addressable after end: %v", err)
+	}
+	if err := interpreter.Operators.Execute("begin", context); err != nil {
+		t.Fatalf("begin should reintroduce userdict: %v", err)
+	}
+	if context.DictionaryStack.Len() != 2 {
+		t.Fatalf("dictionary depth after userdict begin = %d, want 2", context.DictionaryStack.Len())
+	}
+	current, err = context.DictionaryStack.Current()
+	if err != nil || current != context.UserDictionary {
+		t.Fatalf("reintroduced dictionary = %p, %v; want userdict %p", current, err, context.UserDictionary)
+	}
+	if err := interpreter.Operators.Execute("end", context); err != nil {
+		t.Fatalf("end should remove reintroduced userdict: %v", err)
+	}
+	if context.DictionaryStack.Len() != 1 {
+		t.Fatalf("dictionary depth after removing reintroduced userdict = %d, want 1", context.DictionaryStack.Len())
+	}
 	if err := interpreter.Operators.Execute("end", context); !errors.Is(err, ErrDictStackUnderflow) {
 		t.Fatalf("end with only systemdict = %v, want ErrDictStackUnderflow", err)
 	}
