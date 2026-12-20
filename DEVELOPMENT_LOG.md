@@ -1832,3 +1832,10 @@
 - Increment 1511 新增 ParseSource BOS tag 保留矩阵及后续记录 tag 非零拒绝矩阵，覆盖四种编码和四种上下文。
 - CI #3794（run `50674254355`）在源码 SHA `def385674029d110078ca11f14f23bd0f9a397bc` 全部通过：gofmt、全量测试、Lexer/Parser 100% 覆盖率、Race、三个 Fuzz、Vet、诊断上传和清理。
 - Increment 1512 将扩展至 tag 字节 0–255 全域，并检查 LF/CR 对后续 token 行列位置的影响。
+
+ 
+## 2026-12-21 — Increment 1512 实施，等待 CI
+- 新增全域 tag 字节测试，覆盖 0–255 共 256 个值、四种 BOS 编码，共 1,024 组。
+- 验证 tag 原值保留，并检查 BOS 后续 ASCII 整数 token 的 offset/line/column；特别覆盖 LF、CR tag。
+- 测试集中在 `parser/parser_test.go`，无生产代码改动。源码 SHA：`ab5837365df04e877cb5904633f5d1a5182d9bc1`。
+- 等待该 SHA 完整 CI 后再标记完成。
