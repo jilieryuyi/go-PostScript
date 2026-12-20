@@ -1665,4 +1665,13 @@
 - [ ] Full hosted CI pending on source SHA `3bce141fb0d7a777c8666a5164ac7a317f5e4e98`.
 
 - [x] CI #3784 (run `50671930030`) confirmed full tests, both 100% coverage gates, Race, and Lexer Fuzz passed; gofmt reported one extra blank line before the appended test, removed in commit `948584e17cc48512ccbd1fdc3f9560a2305038a6`.
-- [ ] Replacement CI #3785 (run `50672030267`) must pass every step on corrected source SHA `948584e17cc48512ccbd1fdc3f9560a2305038a6`.
+- [x] Replacement CI #3785 (run `50672030267`) passed every workflow step on corrected source SHA `948584e17cc48512ccbd1fdc3f9560a2305038a6`: gofmt, full tests, Lexer/Parser 100% coverage, Race, all three Fuzz targets, Vet, artifacts, and cleanup.
+
+
+## Increment 1508 — BOS maximum extended count and zero-count ParseSource boundaries — COMPLETED
+- [x] Verified the maximum 65,535 extended-header count through public ParseSource for all four BOS token variants.
+- [x] Verified zero extended count is rejected through public ParseSource across four encodings and four enclosing contexts.
+- [x] Kept tests consolidated in `parser/parser_test.go`; no new test file and no production changes.
+- [x] Corrected the gofmt blank-line issue identified by CI #3784.
+- [x] CI #3785 (run `50672030267`) passed all workflow steps on exact source SHA `948584e17cc48512ccbd1fdc3f9560a2305038a6`: gofmt, `go test ./...`, both 100% coverage gates, Race, all three Fuzz targets, Vet, artifact upload, and cleanup.
+- [x] Detailed plan archived and updated: `docs/plans/2026-12-21-postscript-bos-max-extended-count-parse-source-increment-1508.md`.
