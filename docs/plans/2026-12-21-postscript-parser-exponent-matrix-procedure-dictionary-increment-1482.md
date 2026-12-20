@@ -40,3 +40,9 @@ Extend the public ParseSource exponent matrix beyond array elements and verify t
 - Preserve existing AST execution-attribute semantics.
 - Keep same-module tests consolidated.
 - Do not infer complete PostScript conformance from statement coverage.
+
+
+## Completion
+- CI #3722 (run 50657258371) passed all 20 workflow steps on source SHA `cbf4142d1e34722e23c5f5753c1ee11753031c98`.
+- All 216 valid and 23 malformed exponent forms were checked through procedure and dictionary-value contexts.
+- Increment 1482 is complete; no production changes or new test files.

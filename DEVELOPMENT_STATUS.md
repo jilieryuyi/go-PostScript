@@ -1438,3 +1438,15 @@
 - [x] Verified 478 exponent-bearing AST value nodes against standalone Lexer values, token kinds/text, execution attributes, and exact source positions.
 - [x] No production changes and no new test files.
 - [ ] Full hosted CI validation pending.
+
+
+## Increment 1482 — COMPLETED
+- [x] Procedure and dictionary exponent integration matrix covers 216 valid and 23 malformed candidates.
+- [x] Verified 478 exponent-bearing value nodes, 239 literal dictionary keys, dictionary ordering, AST attributes, values, and source positions.
+- [x] CI #3722 (run 50657258371) passed all 20 steps on SHA `cbf4142d1e34722e23c5f5753c1ee11753031c98`.
+
+## Increment 1483 — IN PROGRESS
+- [x] Detailed plan archived before implementation.
+- [ ] Add Lexer.All() overflow atomicity tests for decimal exponent values.
+- [ ] Verify exact errors and prefix-token behavior.
+- [ ] Full hosted CI validation pending.
