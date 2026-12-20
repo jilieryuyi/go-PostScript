@@ -44880,7 +44880,7 @@ func TestParseSourcePostScriptWhitespaceAndCommentsPreserveNestedEncodedStrings(
 			t.Errorf("encoded token %q span = [%+v, %+v), want [%+v, %+v)",
 				spelling, node.Token.Start, node.Token.End, wantStart, wantEnd)
 		}
-		if got := source[node.Token.Start.Offset:node.Token.End.Offset]; got != spelling {
+		if got := string(source[node.Token.Start.Offset:node.Token.End.Offset]); got != spelling {
 			t.Errorf("encoded token source slice = %q, want %q", got, spelling)
 		}
 	}
