@@ -1101,16 +1101,11 @@
 - [x] CI #3687 passed formatting, full tests, Lexer/Parser 100.0% coverage gates, Race, all Fuzz targets, Vet, diagnostics upload, and cleanup on source SHA `86a944da5e1a0931994db77e9054ab5904110ddc`.
 
 
-## Increment 1466 — IN PROGRESS
-- [x] Detailed development plan archived before implementation.
-- [ ] Public ParseSource numeric grammar/value/span coverage.
-- [ ] Fuzz corpus update; tests remain consolidated in parser/parser_test.go.
-- [ ] Full hosted CI validation pending.
 
-
-## Increment 1466 — IN PROGRESS
-- [x] Detailed plan archived before implementation.
-- [x] Public ParseSource numeric integration covers decimal/signed/radix integers, decimal/exponent reals, and numeric-lookalike executable names.
-- [x] Assertions cover AST value, token kind, executable flag, exact spelling/source slice, and byte/line/column spans.
-- [x] FuzzParseSourcePublicAPIParity seed corpus extended; tests remain consolidated in parser/parser_test.go.
-- [ ] Full hosted CI validation pending.
+## Increment 1466 — COMPLETED
+- [x] Audited existing Lexer numeric conformance tests and identified missing deterministic public ParseSource integration assertions.
+- [x] Added table-driven coverage for decimal/signed/radix integers, decimal/exponent reals, and numeric-lookalike executable names.
+- [x] Asserted AST atom shape, token kind/value, executable flag, original spelling/source slice, and exact byte/line/column spans.
+- [x] Extended FuzzParseSourcePublicAPIParity; tests remain consolidated in `parser/parser_test.go`; no new test file or production changes.
+- [x] Corrected the extra blank line detected by the first CI attempt.
+- [x] CI #3689 (`50647851137`) passed gofmt, full tests, Lexer/Parser 100.0% coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup on main SHA `8f9e909359a9bfa8600da0fcf8b01de394824691`.
