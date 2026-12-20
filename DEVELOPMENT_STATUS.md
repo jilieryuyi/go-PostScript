@@ -2548,3 +2548,12 @@
 - [x] gofmt, full tests, 100% Lexer/Parser statement coverage, Race, all three Fuzz targets, Vet, and diagnostics upload passed.
 - [x] No production code changes; all Parser tests remain in parser/parser_test.go.
 - Plan: docs/plans/2026-12-21-representative-postscript-eps-source-corpus-increment-1522.md.
+
+
+
+## Increment 1526 — COMPLETED
+- [x] PLRM §3.2.2 / §3.3 / §3.12.2 Parser traceability matrix added to docs/SYNTAX_SUPPORT.md.
+- [x] Arrays, procedures, dictionaries, attributes, name forms, errors, spans, nesting and BOS integration mapped to implementation and tests.
+- [x] Runtime dictionary pair/key validation and operator execution correctly remain outside the structural Parser.
+- [x] No missing Parser case; CI #3823 passed all 17 gates on SHA fb0a2abab9668e582a837afb1d67ada60374aed1.
+- Plan: docs/plans/2026-12-21-plrm-3-2-2-parser-structure-semantic-boundary-audit-increment-1526.md.
