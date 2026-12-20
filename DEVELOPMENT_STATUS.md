@@ -123,3 +123,8 @@
 - [x] Keep all cases in existing `lexer/lexer_test.go`; no additional test file or production code change.
 - [ ] CI #3550 (`50598974099`) pending against source SHA `9c36ddc9f64fd0ba62f718cd12f3444a65d68d1b`; await gofmt, tests, 100% Lexer/Parser coverage, Race, Fuzz and Vet.
 - [ ] Runtime ties-to-even assertion and Increment 1384 acceptance remain pending until the corrected CI completes.
+
+
+## Increment 1384 — local midpoint runtime check
+- [x] Standalone Go 1.23.2 `strconv.ParseFloat` check confirms exact positive/negative midpoint rounds to signed zero; adjacent below/above values round to +0/minimum subnormal.
+- [ ] Repository package tests and CI #3550 (`50598974099`, Go 1.22.x) still pending; do not mark Increment 1384 accepted yet.
