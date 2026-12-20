@@ -6483,3 +6483,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Main `go test ./...` was skipped because formatting check failed.
 - [ ] Race run failed with multiple test assertion failures across Lexer/Object/Parser/VM; its log contains zero `WARNING: DATA RACE` reports. Root cause remains open.
 - [ ] New CI #3399 run `50565821426` is running against formatting fix commit `f28b6721d5f4cdd0986a559992c57ae2050fe940`; await its full test result before assessing the race failure.
+
+
+## CI #3399 interim checkpoint
+- [x] Formatting check passes after the three test-file whitespace fixes.
+- [x] Lexer and Parser coverage collection and 100% statement-coverage enforcement succeeded.
+- [ ] Main `go test ./...` failed; diagnostic artifact is not yet available, so exact failing tests are unknown.
+- [ ] Race detector remains in progress; fuzz and vet are pending.
+- Do not claim the CI run is green.
