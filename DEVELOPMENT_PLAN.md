@@ -679,3 +679,15 @@
 ### Increment 1443 validation closure
 - [x] CI #3635 (run `50617715507`, final source SHA `06166a187774d1fe69d30f204e7d0a25cf029e37`) passed gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
 - [x] Closed Increment 1443; detailed plan: `docs/plans/2026-12-20-ascii-bos-cross-nested-composites-increment-1443.md`.
+
+
+
+## Increment 1444 — BOS payloads across nested ASCII dictionaries
+- [x] Confirmed Increment 1443 CI #3635 passed all gates on source SHA `06166a187774d1fe69d30f204e7d0a25cf029e37`.
+- [x] Archived the Increment 1444 plan before source changes.
+- [x] Added public-source coverage for an outer ASCII dictionary/array, inner dictionary with BOS real-array value, and nested ASCII dictionary after the payload.
+- [x] Asserted key/value pairing, composite order, exact BOS span, decoded 2.5 value, and surrounding ASCII entries.
+- [ ] Validate gofmt, full tests, Lexer/Parser 100% statement coverage and gate, Race, all configured Fuzz targets, and Vet in hosted CI.
+- [ ] Record final CI evidence and close Increment 1444.
+- Source test commit: `327d4c479546b2e3a3d30a4d46b744dc195e8e85`; detailed plan: `docs/plans/2026-12-20-bos-ascii-dictionary-cross-nesting-increment-1444.md`.
+- Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
