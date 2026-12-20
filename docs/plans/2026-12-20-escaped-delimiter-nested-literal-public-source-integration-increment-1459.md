@@ -2,7 +2,7 @@
 
 Date: 2026-12-20
 Branch: main
-Status: PLANNED
+Status: IN PROGRESS
 
 ## Goal
 Verify that escaped parentheses and backslashes remain literal string data while unescaped nested parentheses control literal-string nesting through the public `ParseSource` API. Preserve exact raw source slices and byte/line/column spans inside composite objects.
@@ -24,13 +24,14 @@ Verify that escaped parentheses and backslashes remain literal string data while
 - Do not change Lexer/Parser production code without evidence.
 
 ## Acceptance
-- [ ] Existing test inventory checked; no redundant duplicate integration case.
-- [ ] Public `ParseSource` test validates escaped delimiters, escaped backslash, and nested unescaped parentheses together.
-- [ ] Decoded values, exact raw token spelling/source slice, AST attributes, and source positions are asserted.
-- [ ] Representative source added to existing Parser source Fuzz corpus.
+- [x] Existing test inventory checked: Lexer already tests escaped delimiters/nesting; Parser already checks delimiter payloads but did not assert public token source spans or a following top-level operand.
+- [x] Extended the existing `TestParseStringPayloadDelimitersDoNotAffectCompositeStructure` rather than adding a duplicate test. It validates escaped delimiters, escaped backslash, nested unescaped parentheses, and a following `/after 9` sequence through `ParseSource`.
+- [x] Asserted decoded value, raw token spelling/source slice, literal String/non-executable attributes, string byte/line/column span, and following name span.
+- [x] Added the exact matching source spelling as a seed to existing `FuzzParserNeverPanics`; corrected the seed to match the one-backslash escaped delimiters in the regression.
 - [ ] `gofmt` and `go test ./...` pass.
 - [ ] Hosted CI passes Lexer/Parser 100.0% statement coverage gates, Race, all configured Fuzz targets, Vet, diagnostics upload, and job completion.
 - [ ] Diagnose and fix every CI failure before marking COMPLETE.
+- [ ] Hosted CI for final source SHA `400398f48fd0e87ce600b1c42519a0000583c761` must pass before closure.
 - [ ] Update root plan, status, and log incrementally; close only after green CI.
 
 ## Test organization
