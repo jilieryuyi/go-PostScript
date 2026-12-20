@@ -6128,6 +6128,8 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 ## Increment 1236 — parser Illegal-token atomicity fixture
 - [x] Archived plan: `docs/plans/2026-12-20-parser-illegal-token-atomicity-fixture-increment-1236.md`.
 - [x] Confirmed fixture emits a real `lexer.Illegal` after a fully closed composite; the stale assertion expects an unrelated closing-delimiter error.
-- [ ] Correct only the expected diagnostic while preserving the test's atomicity/cursor/depth/cache assertions.
-- [ ] Verify Parser and CI quality gates.
-- Status: plan archived; test update pending.
+- [x] Corrected only the expected diagnostic to `illegal token`; retained atomicity, cursor, depth, and cached-error assertions (`cdf6a147f10005555d9f531ea3f0673f5e8bb950`).
+- [x] Kept regression in existing `parser/parser_test.go`; no new test file.
+- [ ] Verify Parser 100.0% coverage and all CI quality gates.
+- Status: test correction committed; CI validation pending.
+
