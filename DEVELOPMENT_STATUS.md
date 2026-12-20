@@ -2645,3 +2645,12 @@
 - [x] CI #3829 success on source SHA `0c354d8c51edddaeca913b32bc6b1e1bb3742119`; all required gates passed.
 - [x] CI trigger filters expanded to cover corpus and development records.
 - [ ] Await CI on the combined final commit before marking increment complete.
+
+
+### Increment 1529 — <badge>COMPLETED</badge>
+- [x] Native mixed ASCII/binary-token sample integrated with attribution and per-fixture CC BY-SA 3.0 provenance.
+- [x] Parser regression integrated in existing module test file.
+- [x] Initial CI gofmt failure fixed.
+- [x] CI #3829 passed on source SHA `0c354d8c51edddaeca913b32bc6b1e1bb3742119`.
+- [x] CI #3831 passed all required gates on source/workflow SHA `42c7b5494b63303209553b8cfc7f083d05f5a922`.
+- [x] No new test file added; test grouping preserved.

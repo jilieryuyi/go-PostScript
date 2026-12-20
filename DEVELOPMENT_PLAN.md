@@ -2250,3 +2250,13 @@
 - [x] Expanded canonical CI path filters to include corpus fixtures and development documentation.
 - [ ] Final CI on the combined workflow/documentation commit.
 - Plan: `docs/plans/2026-12-21-native-mixed-encoding-postscript-corpus-increment-1529.md`.
+
+
+### Increment 1529 — COMPLETED
+- [x] Native mixed ASCII/binary-token fixture and provenance/licensing note added.
+- [x] Parser integration regression added to existing `parser/parser_test.go`; no new test file.
+- [x] Corrected the initial gofmt issue found by CI #3828.
+- [x] CI #3829 passed all gates on source SHA `0c354d8c51edddaeca913b32bc6b1e1bb3742119`.
+- [x] CI #3831 passed all gates on final source/workflow SHA `42c7b5494b63303209553b8cfc7f083d05f5a922`: gofmt, full tests, both 100% coverage gates, Race, three Fuzz targets, Vet, and diagnostics.
+- [x] Canonical CI path filters now include PostScript corpus and provenance/development records.
+- Increment plan: `docs/plans/2026-12-21-native-mixed-encoding-postscript-corpus-increment-1529.md`.
