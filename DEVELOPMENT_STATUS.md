@@ -1078,3 +1078,10 @@
 ### Increment 1463 CI correction
 - Initial CI candidate reported `go test` and Race failures. The CRLF-prefixed fixture was incorrectly terminated by a closing parenthesis.
 - Corrected the fixture in commit `318fa412c77557e9f41715ea8c95ffc77876f8a2`; awaiting full CI.
+
+ 
+## Increment 1463 — COMPLETED
+- [x] Public ParseSource covers truncated one-, two-, and three-digit octal literal-string escapes at EOF.
+- [x] Verified nil Program, `*lexer.LexError`, diagnostic message, and exact opening-parenthesis byte/line/column, including CRLF prefix.
+- [x] Fuzz corpus extended; tests consolidated in `parser/parser_test.go`; no production changes or new test files.
+- [x] CI #3675 (`50645995175`) passed all gates on source SHA `318fa412c77557e9f41715ea8c95ffc77876f8a2`.
