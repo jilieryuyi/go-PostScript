@@ -35,3 +35,11 @@ Use the existing `parser/parser_test.go`. Keep Lexer coverage in `lexer/lexer_te
 
 ## Status
 Source/test implementation committed in `ce81c9aad642d7d5915a5bf130dce6ae23f7c65d`; CI #3391 is queued and validation remains pending. No test result is claimed.
+
+## CI queue follow-up — 2026-12-20
+- Rechecked run #3391 (ID `50563888513`): workflow and its `test` job remain `queued`; job has no execution steps and no logs URL. The run targets source SHA `ce81c9aad642d7d5915a5bf130dce6ae23f7c65d`.
+- Earlier run #3390 is now `cancelled`, consistent with the workflow's same-ref `concurrency.cancel-in-progress: true` policy after #3391 was created. This is not a test failure or pass.
+- Workflow file exposes `workflow_dispatch`, but the connected GitHub actions do not provide a workflow-dispatch operation; do not claim manual dispatch was attempted or succeeded.
+- The GitHub connection supports repository reads and file commits, but does not provide a supported self-service action to assign a hosted runner to the queued job. Avoid repeated source pushes: each new push cancels the prior same-ref run without proving runner recovery.
+- Next validation action: keep monitoring #3391; if it starts, inspect all steps and fix any failures. If it remains queued with no steps, escalate the run ID to GitHub Support / use repository-owner Actions UI to investigate runner allocation, rather than manufacturing further commits.
+
