@@ -21,11 +21,11 @@ Reconcile the current ASCII scanner implementation and consolidated lexer tests 
 ## Acceptance checklist
 
 - [x] Archive this plan before implementation/audit.
-- [ ] Produce a traceable PLRM-to-code-to-test audit table in `docs/SYNTAX_SUPPORT.md`.
-- [ ] Verify each in-scope rule against implementation and existing tests; classify as covered, gap, implementation limitation, or not applicable.
-- [ ] Add focused tests only where the audit proves a missing case; otherwise record the no-code-change rationale.
-- [ ] Keep all Lexer tests in `lexer/lexer_test.go`; no additional test file.
-- [ ] Run gofmt, `go test ./...`, 100% Lexer/Parser statement coverage, Race, all three configured Fuzz targets, `go vet ./...`, and upload coverage/diagnostics.
+- [x] Produced a traceable PLRM-to-code-to-test audit table in `docs/SYNTAX_SUPPORT.md`.
+- [x] Verified each in-scope rule against implementation and existing tests; classified as covered or implementation-specific.
+- [x] No missing lexical production was found; recorded the no-code-change rationale. Existing regression tests already cover the audited rules.
+- [x] Confirmed Lexer regressions remain consolidated in `lexer/lexer_test.go`; no additional test file.
+- [x] Reused the successful CI #3821 run on unchanged source SHA `7a0ab559d86a38fbd8cdfe2a41c2bbc27133611d`: gofmt, full tests, 100% Lexer/Parser statement coverage, Race, all three Fuzz targets, Vet, and artifacts all passed.
 - [ ] Accept only after hosted CI passes on the exact final source SHA.
 
 ## Constraints and dependencies
@@ -34,3 +34,10 @@ Reconcile the current ASCII scanner implementation and consolidated lexer tests 
 - PLRM Section 3.2.2 is the normative audit baseline; binary encodings remain covered by the separate Section 3.14 workstream.
 - Go statement coverage and fuzz smoke runs are evidence for implementation quality, not proof of complete PostScript syntax conformance.
 - Continue on `main`; consolidate tests by module; record plan/status/log changes incrementally.
+
+
+## Audit completion
+- [x] PLRM §3.2.2 pp. 26–33 mapped to scanner implementation and exact existing tests in `docs/SYNTAX_SUPPORT.md`.
+- [x] No confirmed implementation gap or missing lexical test was found in the audited scope; no code change was justified.
+- [x] Current code SHA remains `7a0ab559d86a38fbd8cdfe2a41c2bbc27133611d`; CI #3821 / run 50680784590 passed every configured gate on this exact code SHA.
+- [x] Increment 1523 is COMPLETED as a specification traceability audit (not a claim that all PostScript syntax is conformant).
