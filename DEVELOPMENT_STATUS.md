@@ -1310,3 +1310,15 @@
 - [x] Seed is below the 512-byte input cap and preserves the existing parity oracle.
 - [x] Test remains consolidated in parser/parser_test.go; no production changes or new test files.
 - [ ] CI #3712 and all validation gates pending.
+
+
+## Increment 1476 — COMPLETED
+- [x] Exhaustive nested high-bit-name seed added to ParseSource public API parity fuzzing.
+- [x] CI #3712 passed all workflow steps on tested SHA `2ee884a9ea381c2e5573fda59a0db67fba6f80be`.
+
+## Increment 1477 — IN PROGRESS
+- [x] Detailed plan archived before implementation.
+- [ ] Exhaustively test all 32 binary-token introducers at executable, literal, and immediately-evaluated name boundaries.
+- [ ] Verify name values/spans and exact binary introducer error positions.
+- [ ] Keep tests in lexer/lexer_test.go; no production code changes or new test files.
+- [ ] Hosted CI validation pending.
