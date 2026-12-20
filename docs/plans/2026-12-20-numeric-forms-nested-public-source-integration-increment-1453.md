@@ -1,0 +1,35 @@
+# Increment 1453 — Numeric forms in nested public-source integration
+
+Date: 2026-12-20
+Branch: `main`
+Prerequisite: Increment 1452 source CI #3650 passed all configured gates.
+
+## Goal
+Strengthen the end-to-end Lexer → Parser public-source evidence by combining decimal integers, integer-to-real promotion, decimal reals, exponent-only and decimal-exponent reals, and radix integers inside nested composites separated by PostScript comments/CRLF.
+
+## Audit findings
+- Lexer grammar tests already cover exponent notation, numeric range boundaries, radix digits, and malformed numeric-like names.
+- Parser tests already cover exponent-to-AST conversion, malformed names/overflow diagnostics, radix digits across bases, and numeric token classes in separate composites.
+- The remaining useful integration case is a single nested mixed-source program asserting all numeric representations together with decoded AST values and exact source positions.
+- Keep the test and fuzz seed in the existing `parser/parser_test.go`; no new test file and no production change unless a reproducible defect appears.
+
+## Planned work
+- [x] Inspect existing Lexer numeric grammar/range tests and Parser exponent/radix/composite tests to avoid duplicating isolated coverage.
+- [x] Archive this incremental plan before source changes.
+- [ ] Add one public `ParseSource` integration test covering signed decimal integer, decimal-integer overflow promotion, decimal real, exponent-only real, signed exponent real, leading-dot exponent real, radix integers in multiple bases, nested array/procedure/dictionary nodes, and CRLF comment separation.
+- [ ] Assert AST node shape, token kinds, decoded values, literal-name metadata, exact token text/source byte slices, and line/column/offset positions.
+- [ ] Add the valid source as a seed to existing `FuzzParseSourcePublicAPIParity`.
+- [ ] Run hosted CI on the final source SHA; repair formatting, test, coverage, fuzz, Race, or Vet failures and rerun.
+- [ ] Update syntax matrix and cumulative plan/status/log; close only after every hosted CI gate passes.
+
+## Constraints
+- Work directly on `main`; no feature branch.
+- Keep Parser tests/fuzz seeds grouped in `parser/parser_test.go`.
+- Preserve 100% Lexer/Parser Go statement coverage.
+- No speculative production changes.
+- Do not conflate Go statement coverage with complete PLRM conformance.
+
+## Acceptance
+- One nested public-source input exercises all listed numeric classes in a mixed comment/CRLF stream.
+- AST types/values and exact source positions are verified.
+- All configured hosted CI gates pass on the final source SHA.
