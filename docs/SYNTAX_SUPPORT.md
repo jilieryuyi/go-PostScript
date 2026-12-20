@@ -441,3 +441,11 @@ The decoder validates offset/length pairs with subtraction-based unsigned bounds
 - Each BOS carries a distinct integer payload; the integration test checks independent AST roots, source ordering, and non-overlapping byte spans across all top-level nodes.
 - This tests sequential token-state isolation for the four header variants; it does not imply complete BOS conformance.
 - Source commit: `143b303e6aeb782efbc8a0f636b278d49e9a72ec`. CI #3616 pending; validation not yet confirmed.
+
+
+## Public-source BOS byte-order and composite-depth matrix — Increment 1434
+
+- Added twelve end-to-end cases through `ParseSourceWithMaxDepth`, covering BOS token variants 128–131 inside ASCII arrays, procedures and dictionaries.
+- Each combination verifies rejection at max depth 2 and acceptance at the exact max depth 3 boundary, including the nested array reference and integer payload.
+- This specifically cross-checks byte-order handling against shared ASCII/BOS composite-depth accounting; it is not a complete BOS conformance claim.
+- Source commit: `35773cafefbacaaaab7f10de71f2ea8ba615343e`. CI #3617 (run `50613409386`) in progress; validation pending.
