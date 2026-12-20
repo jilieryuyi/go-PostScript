@@ -8391,3 +8391,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Confirmed CI #3586 remains queued; its job has no runner steps or logs. Hosted validation is pending.
 - Confirmed Parser tests already cover declared root count distinct from object-table record count, including reachable and unreachable tail records; no duplicate test file or redundant fixture was added.
 - Increment 1410 plan items for source correction, commit, documentation, and status reconciliation are complete; CI validation remains open.
+
+
+## Increment 1411 — 2026-12-20: Parser token-dispatch compatibility audit
+- Created an incremental plan to compare every Lexer-emitted token kind with Parser object dispatch and structural token preflight.
+- Scope explicitly distinguishes valid PostScript objects from delimiters/sentinels; tests will be added only for proven gaps and remain grouped in parser/parser_test.go.
+- Plan commit: 3fecfbb0312c8a1a3151c6d3dddf860fedc06671.
+- CI #3586 remains queued with no runner steps/logs; validation is still pending.
