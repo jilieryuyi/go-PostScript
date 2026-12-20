@@ -1940,3 +1940,12 @@
 
 - [x] CI #3786 found one extra blank line before the appended test; corrected without changing test logic in `f23a6c8105d02aff9466055fcf3812da721df55b`.
 - [ ] Replacement CI pending on corrected source SHA `f23a6c8105d02aff9466055fcf3812da721df55b`.
+
+
+## Increment 1509 — Reject every undefined BOS object type through ParseSource — COMPLETED
+- [x] Added complete ParseSource rejection matrix for all 119 undefined 7-bit BOS object type codes (7, 8, 11–127), both executable-attribute states.
+- [x] Covered BOS token types 128–131 and top-level, array, procedure, and dictionary-value contexts.
+- [x] Asserted type-specific `*lexer.LexError`, no partial Program, and exact BOS introducer offset/line/column.
+- [x] Tests remain grouped in `parser/parser_test.go`; no new test file and no production change.
+- [x] CI #3787 (run `50672743180`) passed every step on source SHA `f23a6c8105d02aff9466055fcf3812da721df55b`: gofmt, `go test ./...`, Lexer/Parser 100% coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
+- Plan: `docs/plans/2026-12-21-postscript-bos-undefined-object-type-parse-source-increment-1509.md`.
