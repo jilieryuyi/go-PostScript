@@ -2074,3 +2074,6 @@
 - [ ] Final SHA gofmt, full tests, 100% Lexer/Parser coverage, Race, three Fuzz targets, and Vet.
 - [ ] Hosted CI success on exact final source SHA.
 - Plan: docs/plans/2026-12-21-postscript-bos-truncated-frame-parse-source-increment-1513.md.
+
+- [x] CI #3800 showed gofmt alignment and expected diagnostic text needed correction; fixed in `72765f742d830fa6ee33cdd24e064b611276e199`.
+- [ ] Replacement CI pending on corrected source SHA `72765f742d830fa6ee33cdd24e064b611276e199`.
