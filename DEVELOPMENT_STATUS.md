@@ -1142,3 +1142,10 @@
 - [ ] Re-run hosted CI pending.
 
 - Tested source commit: `a6be96149fd4ae7139b022aaa1a3a938aa0eb648`.
+
+
+## Increment 1469 — IN PROGRESS
+- [x] Audited Increment 1468 top-level boundary tests against existing nested ordinary-numeric tests.
+- [x] Detailed plan archived before implementation.
+- [ ] Add representative IEEE-754 boundary values to array, procedure, and dictionary-value contexts.
+- [ ] Full tests and hosted CI validation pending.
