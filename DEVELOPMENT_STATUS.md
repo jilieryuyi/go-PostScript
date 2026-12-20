@@ -685,3 +685,11 @@
 - [x] CI #3635 passed gofmt, full tests, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
 - Final source commit: `06166a187774d1fe69d30f204e7d0a25cf029e37`.
 - Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
+
+
+
+## Increment 1444 — IN PROGRESS
+- [x] Added nested ASCII dictionary/array integration coverage with a BOS real-array value and a further nested ASCII dictionary after the binary payload.
+- [x] Asserted dictionary pair order, BOS 2.5 value and exact byte span, and surrounding ASCII entries.
+- [ ] Hosted CI validation pending for source commit `327d4c479546b2e3a3d30a4d46b744dc195e8e85`.
+- Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
