@@ -573,3 +573,8 @@
 - [ ] Record final CI evidence and close Increment 1438.
 - Source test commit: `645b20fe556edf6d8a103da875d7c75df7af89c7`; plan: `docs/plans/2026-12-20-public-source-bos-ieee754-api-increment-1438.md`.
 - No production changes or new test files; tests remain in `parser/parser_test.go`.
+
+
+### Increment 1438 validation closure
+- [x] CI #3627 (run `50615717416`, source SHA `645b20fe556edf6d8a103da875d7c75df7af89c7`) passed gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
+- [x] Closed Increment 1438; detailed plan: `docs/plans/2026-12-20-public-source-bos-ieee754-api-increment-1438.md`.
