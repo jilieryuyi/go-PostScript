@@ -2351,3 +2351,9 @@
 - Hosted GitHub Actions run #3840 completed successfully on exact `main` HEAD `06fd7b7084f1dffe45d1295de2b0c9a7275267c0`.
 - Verified successful: `gofmt`, `go test ./...`, Lexer and Parser 100% statement coverage gates, Race, Fuzz Lexer Grammar, Fuzz Parser Source Grammar, Fuzz Parser Arbitrary Token Streams, `go vet`, and diagnostic artifact upload.
 - Marked increment 1530 complete. No production code changes; no new test file; integration test remains grouped in `vm/vm_test.go`.
+
+
+## 2026-12-21 — Increment 1531 plan recorded
+- CI #3844 passed completely on exact `main` HEAD `52de1c06799affc69ff3a183d8c5c29f35ff0d8c`: gofmt, `go test ./...`, Lexer/Parser 100% coverage, Race, all three Fuzz targets, Vet, and diagnostic upload.
+- Audited existing BOS parser tests and object conversion: shared BOS array references are materialized as independent AST nodes, while `object.Object` provides an identity field currently assigned to procedures.
+- Recorded increment 1531 before implementation. It will test observable PostScript composite identity using `eq` through the full parser/conversion/VM pipeline, including a distinct-but-equal control case.
