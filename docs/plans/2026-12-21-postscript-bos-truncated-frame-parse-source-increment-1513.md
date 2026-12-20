@@ -8,8 +8,8 @@ Audit and strengthen the public `ParseSource` contract for malformed/truncated B
 - [x] Fixed-size object-record truncation is covered across all four BOS encodings and enclosing contexts.
 - [x] Extended header invalid lengths and zero extended count are covered.
 - [x] Invalid object scalar fields, undefined types, and subsidiary record tags are covered.
-- [ ] Public ParseSource coverage for malformed Name/String character-data ranges and overlap with object-record bytes is still missing; add one compact table-driven matrix to existing `parser/parser_test.go`.
-- [ ] Re-run full quality gates after the regression matrix is added.
+- [x] Added public ParseSource matrix for malformed Name/String character-data offsets, payload-crossing ranges, and object-record aliases in existing `parser/parser_test.go`.
+- [x] Full hosted CI pending on the final regression source SHA; do not mark complete until all gates pass.
 
 ## Scope
 - Exercise Name and String offsets outside the declared BOS payload, ranges crossing the payload boundary, and offsets aliasing object-record bytes.
@@ -19,7 +19,7 @@ Audit and strengthen the public `ParseSource` contract for malformed/truncated B
 - Change production code only if a reproducible defect is found.
 
 ## Acceptance criteria
-- [ ] Missing malformed character-data matrix added without duplicate cases.
+- [x] Missing malformed character-data matrix added without duplicate cases.
 - [ ] `gofmt` clean and `go test ./...` passes.
 - [ ] Lexer and Parser statement coverage each remain 100.0%.
 - [ ] `go test -race ./...`, all three configured fuzz targets, and `go vet ./...` pass.
@@ -31,3 +31,11 @@ Audit and strengthen the public `ParseSource` contract for malformed/truncated B
 
 ## Status
 IN PROGRESS — audit complete; add the missing ParseSource character-data boundary matrix next.
+
+ 
+## Implementation
+- [x] Added `TestParseSourceBOSRejectsMalformedCharacterDataRangesAcrossContexts` in `parser/parser_test.go`.
+- [x] Covered type 3, type 6, and type 5 malformed offsets/ranges and object-record aliases.
+- [x] Covered all four BOS variants and all four enclosing source contexts.
+- [x] Asserted `*lexer.LexError`, diagnostic, BOS introducer position, and no partial Program.
+- [ ] CI pending on source SHA `b715715e4369cb6567b281c6ac7cf77da93ceff9`.
