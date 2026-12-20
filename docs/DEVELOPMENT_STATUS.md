@@ -8876,3 +8876,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Archived the incremental plan and confirmed lexer tests remain grouped.
 - [ ] CI #3528 is still queued; complete validation pending runner allocation.
 - Status: no reproducible defect found in static review; no source changes.
+
+
+## Increment 1374 — BOS dual-cycle retry assertion correction
+- CI #3528 failed baseline and Race tests on the same four deterministic seeds in `FuzzBinaryObjectNodeSharedNodeDualCycleRetryParity`.
+- Root cause: W-rooted graph is `W → X → Z → W`; helper skipped the Z node and asserted closure one level too early.
+- Coverage gates passed at 100.0% for Lexer and Parser; fuzz suites and vet passed.
+- [x] Failure evidence/root cause archived.
+- [ ] Correct the assertion in existing `parser/parser_test.go` and validate.
