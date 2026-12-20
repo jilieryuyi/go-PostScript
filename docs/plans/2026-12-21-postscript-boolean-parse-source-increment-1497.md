@@ -11,10 +11,10 @@ Verify boolean literals and null-like name classification through the public Par
 
 ## Planned work
 - [x] Archive this plan before implementation.
-- [ ] Confirm ASCII `true` and `false` are parsed as Boolean atoms with bool values and non-executable semantics; confirm `null` remains an ordinary executable name if that is the established Lexer contract.
-- [ ] Exercise binary Boolean primitive tokens through ParseSource in array, procedure, and dictionary value contexts.
+- [x] Confirmed ASCII `true` and `false` parse as Boolean atoms with bool values and non-executable semantics; `null` remains an ordinary executable name.
+- [x] Exercised binary Boolean primitive tokens through ParseSource in array, procedure, and dictionary value contexts.
 - [ ] Exercise BOS Type 4 Boolean objects through ParseSource in nested composite contexts if the existing BOS representation supports a direct, unambiguous fixture.
-- [ ] Assert AST structure/order, token kind/value, executable attributes, raw ASCII token spelling where applicable, and source spans.
+- [x] Asserted AST structure/order, token kind/value, executable attributes, raw token bytes, and exact source spans.
 - [ ] Run hosted CI and require gofmt, full tests, both 100% statement coverage gates, Race, all three Fuzz targets, and Vet.
 - [ ] Archive completion only after every CI step succeeds.
 
