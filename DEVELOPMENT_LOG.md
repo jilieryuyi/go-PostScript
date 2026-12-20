@@ -880,3 +880,9 @@
 ## 2026-12-20 — Increment 1448 validation closure
 - CI #3642 (run `50637269780`) passed all required hosted gates on source SHA `ee46f2e3661807eac6e93d742540985f39c42181`: gofmt, full tests, Lexer/Parser 100.0% statement coverage and gate, Race, all three Fuzz targets, and Vet.
 - Closed Increment 1448. Detailed plan: `docs/plans/2026-12-20-bos-dictionary-crlf-operand-boundaries-increment-1448.md`.
+
+
+## 2026-12-20 — Increment 1449 plan archived
+- Closed Increment 1448 after CI #3642 passed all hosted gates.
+- Audited Parser tests and identified a focused combination gap: BOS dictionary keys and values separated by CRLF comments inside a nested dictionary, followed by ASCII operands at both inner and outer levels.
+- Archived `docs/plans/2026-12-20-nested-bos-dictionary-crlf-key-value-increment-1449.md` before source changes.
