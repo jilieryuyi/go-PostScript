@@ -1910,3 +1910,13 @@
 - Validation: gofmt, focused/full tests, race, vet, fuzz, and coverage not run locally; no pass is claimed.
 - CI: resulting run confirmation pending; repair any demonstrated failures.
 - Plan archive: `docs/plans/2026-12-20-parser-offset-overlap-isolation-increment-1294.md`.
+
+
+### 2026-12-20 — Increment 1295: cross-level AST node storage isolation
+- [x] Re-check Go CI #3451 (run 50576573675): the test job is still queued; no execution result is available.
+- [x] Review the recursive AST isolation regression and identify a cross-depth blind spot: same-parent slice comparisons do not detect a node slot shared by different tree levels.
+- [x] Collect every Node slot in both expanded roots and compare all cross-root pointers, detecting aliases regardless of depth or slice offset.
+- [x] Keep the regression in `parser/parser_test.go`; no new test file and no production-code change.
+- Validation: gofmt, focused/full tests, race, vet, fuzz, and coverage not run locally; no pass is claimed.
+- CI: final commit run confirmation pending; fix any demonstrated failures.
+- Plan archive: `docs/plans/2026-12-20-parser-cross-level-ast-isolation-increment-1295.md`.
