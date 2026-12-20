@@ -1188,3 +1188,11 @@
 - [x] Fixed repeated `#GG` source-span matching in the test helper.
 - [x] CI #3699 (`50650921705`) passed all workflow steps on tested source SHA `98cec1013b9bd0e387609045411f1d776578a390`.
 - Detailed plan: `docs/plans/2026-12-20-plrm-hash-suffixed-name-public-parse-source-integration-increment-1471.md`.
+
+
+## Increment 1472 — PostScript name delimiter boundaries through public ParseSource
+- [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-name-delimiter-public-parse-source-integration-increment-1472.md`.
+- [ ] Add public ParseSource integration for names immediately adjacent to structural delimiters and comments.
+- [ ] Assert AST order, token classification/value/spelling, and exact byte/line/column spans.
+- [ ] Extend existing public-source Fuzz corpus only if the seed adds distinct coverage.
+- [ ] Validate formatting, full tests, coverage gates, Race, all Fuzz targets, Vet, and hosted CI before closure.
