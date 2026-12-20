@@ -2535,3 +2535,11 @@
 - Added nil receiver coverage for `DictionaryStack.Find` to the existing nil-receiver test in `vm/vm_test.go`.
 - Committed as `94430767a355c8c2f931667dbe056345907e0fc9`.
 - Push-triggered CI lookup returned no new run; previous run #50588178710 / job #156096003242 remains queued. Tests have not been executed.
+
+
+## Increment 1361 — CI failure repair
+- Inspected the downloaded GitHub Actions diagnostics artifact for run #50588369794.
+- Parser test package fails to compile because `pipelineResolver` is undefined at parser/parser_test.go:15680; Parser coverage report is empty as a consequence.
+- VM tests fail in execstack/exit/stopped behavior, execution guard expectations, dictionary-stack rollback, and dictionary capacity.
+- Lexer Fuzz passed; formatting passed. Parser Fuzz, race, and vet are blocked/failing due the above issues and require rerun.
+- Archived repair plan at `docs/plans/2026-12-20-ci-repair-increment-1361.md`.
