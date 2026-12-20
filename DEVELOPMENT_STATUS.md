@@ -2508,3 +2508,8 @@
 - [ ] Add only proven missing tests in existing Lexer/Parser test files.
 - [ ] Hosted CI acceptance pending.
 - Plan: docs/plans/2026-12-21-plrm-3-14-1-binary-token-encoding-conformance-audit-increment-1524.md.
+
+### Increment 1522 — CI #3822 remediation
+- [x] CI identified double-escaped CRLF in the shared sample helper and one redundant blank line; the EPS header comment therefore swallowed the sample.
+- [x] Fixed Go CRLF escapes and formatting in source commit fb0a2abab9668e582a837afb1d67ada60374aed1.
+- [ ] Replacement CI pending; no production code changed.
