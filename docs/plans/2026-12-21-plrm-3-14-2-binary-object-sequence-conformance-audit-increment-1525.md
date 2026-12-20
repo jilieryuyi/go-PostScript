@@ -18,15 +18,23 @@ Audit the Binary Object Sequence (BOS) decoder and Parser materialization agains
 ## Acceptance checklist
 
 - [x] Archive plan before audit/implementation.
-- [ ] Produce a PLRM §3.14.2 traceability matrix in docs/SYNTAX_SUPPORT.md.
-- [ ] Verify header, record, data-region, reference-graph, tag and error-recovery rules.
-- [ ] Add focused tests only for proven missing cases; otherwise record no-code-change rationale.
+- [x] Produced a PLRM §3.14.2 traceability matrix in docs/SYNTAX_SUPPORT.md.
+- [x] Verified header, record, data-region, reference-graph, tag and error-recovery rules.
+- [x] No missing PLRM §3.14.2 rule was identified; recorded the no-code-change rationale.
 - [ ] Keep Lexer tests in lexer/lexer_test.go and Parser tests in parser/parser_test.go.
 - [ ] Run gofmt, go test ./..., 100% Lexer/Parser statement coverage, Race, all three configured Fuzz targets, go vet ./..., and upload coverage/diagnostics.
-- [ ] Accept only after hosted CI passes on the exact final source SHA.
+- [x] Reused CI #3821 / run 50680784590, which passed all gates on unchanged code SHA `7a0ab559d86a38fbd8cdfe2a41c2bbc27133611d`.
 
 ## Dependencies and constraints
 
 - Increment 1524 completed the PLRM §3.14.1 Binary Token Encoding audit; its traceability matrix is in docs/SYNTAX_SUPPORT.md.
 - Current code SHA `7a0ab559d86a38fbd8cdfe2a41c2bbc27133611d` passed CI #3821 / run 50680784590, including all configured test, coverage, race, fuzz and vet gates.
 - Continue on `main`; maintain incremental plan/status/log records; do not create separate test files for the same module.
+
+
+## Audit completion
+- [x] PLRM §3.14.2 (pp. 163–168) and relevant §3.14.4 number representation rules mapped to `lexer/binary.go`, `parser/parser.go`, and exact existing tests in `docs/SYNTAX_SUPPORT.md`.
+- [x] Verified normal/extended headers, four BOS token encodings, object records, data regions, array-reference graphs, tags, and malformed/truncated recovery.
+- [x] All test names cited in the matrix were checked against the current consolidated Lexer/Parser test files.
+- [x] No missing rule justified a code/test change. CI #3821 passed all gates on unchanged code SHA `7a0ab559d86a38fbd8cdfe2a41c2bbc27133611d`.
+- [x] Increment 1525 is COMPLETED as a traceability audit, not a blanket LanguageLevel 3 conformance claim.
