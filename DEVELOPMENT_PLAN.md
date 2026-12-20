@@ -608,3 +608,8 @@
 - [ ] Record final CI evidence and close Increment 1440.
 - Source test commit: `792f451b9910f76da730b8482588c4c6ec128362`; plan: `docs/plans/2026-12-20-public-source-nested-bos-ieee754-nonfinite-increment-1440.md`.
 - Tests remain consolidated in `parser/parser_test.go`; no production changes or new test files.
+
+
+
+### Increment 1440 CI correction
+- CI #3630 (run `50616432761`) identified one extra blank line before the new test comment; corrected in commit `b015cb924c340045ec30e1fe9948cecbab2474a7`. Replacement CI pending.
