@@ -2058,3 +2058,7 @@
 - 每种用例覆盖 top-level、array、procedure、dictionary-value 四种上下文，共 64 组合；检查 AST/token 类型、值、执行属性、原始字节、源码区间和后续 ASCII token 连续性。
 - 仅修改既有 `parser/parser_test.go`，无生产代码变更、无新增测试文件。
 - 源码提交：`6173bc3518617473296e20aaf4e6b84e69ac87e3`；等待完整 CI 验收。
+
+
+- CI #3812 首轮发现新增 native-endian float32 测试数据构造行不符合 gofmt；因 workflow 仍在执行 Fuzz，暂不提交源码修复以免触发并发取消。
+- Lexer/Parser 100.0% 覆盖率门禁、Race、Lexer Grammar Fuzz 已通过；完整 go test 因 gofmt 失败被跳过，Parser Source Fuzz 正在执行，其他门禁待完成。
