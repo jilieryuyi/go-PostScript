@@ -49008,7 +49008,6 @@ func TestParseSourceBOSRejectsNonzeroSubsequentRecordTagAcrossContexts(t *testin
 	}
 }
 
-
 // TestParseSourceBOSPreservesEveryTagByteAndFollowingSourcePosition verifies
 // the complete tag-byte domain and opaque-payload line accounting.
 func TestParseSourceBOSPreservesEveryTagByteAndFollowingSourcePosition(t *testing.T) {
