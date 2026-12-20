@@ -305,3 +305,16 @@ PLRM 第三版明确规定 PostScript 有三种语言编码：ASCII、Binary Tok
 ### 2026-12-18 — Homogeneous Number Array Native Real 字节序
 
 PLRM 第三版 §3.14.1 表 3.26 将表示码 177 映射为 49（32-bit Native Real）；§3.14.4 规定 Native Real 使用宿主机原生实数格式，字节序选择与该格式无关。因此表示码 49 和 177 的实数负载均按 `binary.NativeEndian` 解码。表示码 177 的低位优先规则用于相应的 header/count 及适用的整数/定点负载，不能套用到 Native Real 负载。集中回归用例在 `lexer/lexer_test.go` 的 `TestLexHomogeneousNumberArray` 中构造 177 header，并以 NativeEndian 编码其实数负载。
+
+
+---
+
+## 2026-12-20 — 当前验证状态快照（增量 1375）
+
+本节为当前状态快照，优先于本文前面的首轮开发基线及历史性“尚未执行”描述；历史记录保留用于追溯，不再代表当前 CI 状态。
+
+- CI #3528（源码 `3f835d4`）已实际执行：Lexer 与 Parser Go 语句覆盖率门禁均通过，均为 **100.0%**；Lexer Fuzz、Parser source Fuzz、Parser arbitrary-token Fuzz 和 `go vet` 均通过。
+- #3528 的普通测试和 Race 测试因 `FuzzBinaryObjectNodeSharedNodeDualCycleRetryParity` 中 W-rooted 断言跳过中间 Z 节点而失败。该问题已在现有 `parser/parser_test.go` 修正，提交 `a58e0b30`。
+- CI #3529（源码 `a58e0b30`）目前仍为 Queued，尚无 Runner 步骤；修复尚未获得 CI 验证。
+- **100.0% Go 语句覆盖率不等于 PostScript 语言规范覆盖率。** PLRM 词法产生式、ASCII/Binary 混合编码真实样本及 LanguageLevel 2/3 全面符合性仍按清单逐项推进。
+- 因此当前状态为：语句覆盖率门禁已实证通过；完整测试、Race 和语言规范符合性尚未全部验收。不得宣称项目整体 CI 全绿或语言解析 100% 完成。
