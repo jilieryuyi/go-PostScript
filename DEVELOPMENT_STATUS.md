@@ -1743,3 +1743,9 @@
 - [x] No production changes, no additional test function, and no new test file.
 - [ ] Full hosted CI validation pending for source SHA `b960c52f260cd37bee307910ee546ce8c4d45307`.
 - Plan: `docs/plans/2026-12-21-postscript-bos-fixed-point-all-scales-parse-source-increment-1501.md`.
+
+
+### Increment 1501 CI follow-up
+- [x] Go CI #3765 (run `50668137682`) started for source SHA `b960c52f260cd37bee307910ee546ce8c4d45307`.
+- [x] Hosted runner setup and Go formatting gate passed.
+- [ ] `go test ./...` is still running; coverage, Race, Fuzz, and Vet steps have not started. Increment 1501 remains IN PROGRESS; no full validation claim.
