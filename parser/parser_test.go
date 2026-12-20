@@ -175,6 +175,76 @@ func TestParseRepresentativePostScriptSourcePrograms(t *testing.T) {
 	}
 }
 
+func TestParseSourceMixedASCIIAndBinaryPrograms(t *testing.T) {
+	t.Run("ASCII around binary object sequence", func(t *testing.T) {
+		source := []byte("/before 1 ")
+		source = append(source, 128, 1, 0, 12)
+		source = append(source, 1, 0, 0, 0, 0, 0, 0, 42)
+		source = append(source, []byte(" /after [2]")...)
+
+		program, err := ParseSource(source)
+		if err != nil {
+			t.Fatalf("ParseSource() error = %v", err)
+		}
+		if program == nil || len(program.Nodes) != 5 {
+			t.Fatalf("ParseSource() program = %#v, want five top-level objects", program)
+		}
+		if got := program.Nodes[0].Token.Value; got != "before" {
+			t.Errorf("first ASCII name = %#v, want before", got)
+		}
+		if got := program.Nodes[1].Token.Value; got != int64(1) {
+			t.Errorf("second ASCII integer = %#v, want 1", got)
+		}
+		binaryArray := program.Nodes[2]
+		if binaryArray.Kind != ArrayNode || len(binaryArray.Children) != 1 {
+			t.Fatalf("binary sequence AST = %#v, want one-element array", binaryArray)
+		}
+		if got := binaryArray.Children[0].Token.Value; got != int64(42) {
+			t.Errorf("binary sequence integer = %#v, want 42", got)
+		}
+		if got := program.Nodes[3].Token.Value; got != "after" {
+			t.Errorf("trailing ASCII name = %#v, want after", got)
+		}
+		if program.Nodes[4].Kind != ArrayNode || len(program.Nodes[4].Children) != 1 ||
+			program.Nodes[4].Children[0].Token.Value != int64(2) {
+			t.Errorf("trailing ASCII array = %#v, want [2]", program.Nodes[4])
+		}
+		if !program.Nodes[0].Token.Start.Less(program.Nodes[2].Token.Start) ||
+			!program.Nodes[2].Token.Start.Less(program.Nodes[3].Token.Start) {
+			t.Errorf("source positions are not monotonic across binary sequence: before=%+v binary=%+v after=%+v",
+				program.Nodes[0].Token.Start, program.Nodes[2].Token.Start, program.Nodes[3].Token.Start)
+		}
+	})
+
+	t.Run("ASCII around binary integer token", func(t *testing.T) {
+		source := []byte("/before ")
+		source = append(source, 132, 0, 0, 0, 42)
+		source = append(source, []byte(" /after")...)
+
+		program, err := ParseSource(source)
+		if err != nil {
+			t.Fatalf("ParseSource() error = %v", err)
+		}
+		if program == nil || len(program.Nodes) != 3 {
+			t.Fatalf("ParseSource() program = %#v, want three top-level objects", program)
+		}
+		if got := program.Nodes[0].Token.Value; got != "before" {
+			t.Errorf("leading ASCII name = %#v, want before", got)
+		}
+		if got := program.Nodes[1].Token.Value; got != int64(42) {
+			t.Errorf("binary integer = %#v, want 42", got)
+		}
+		if got := program.Nodes[2].Token.Value; got != "after" {
+			t.Errorf("trailing ASCII name = %#v, want after", got)
+		}
+		if !program.Nodes[0].Token.Start.Less(program.Nodes[1].Token.Start) ||
+			!program.Nodes[1].Token.Start.Less(program.Nodes[2].Token.Start) {
+			t.Errorf("source positions are not monotonic across binary integer: before=%+v binary=%+v after=%+v",
+				program.Nodes[0].Token.Start, program.Nodes[1].Token.Start, program.Nodes[2].Token.Start)
+		}
+	})
+}
+
 func TestParseTopLevelAndComposites(t *testing.T) {
 	program := parseSource(t, "10 /x [1 2] { add } << /a 1 /b [2] >>")
 	if len(program.Nodes) != 5 {
