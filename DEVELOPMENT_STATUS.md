@@ -7459,3 +7459,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Parser and VM tests remain grouped by module; no test-file proliferation.
 - [ ] New source revision CI result and full validation remain pending.
 - Plan archive: docs/plans/2026-12-20-vm-formatting-ci-recovery-increment-1347.md
+
+
+## Increment 1348 — CI historical diagnostics and current-run isolation
+- [x] CI #3512 still queued; no current-source logs/results available.
+- [x] Historical #3491 logs reviewed; its gofmt, Parser behavioral, VM test build/race, and vet failures belong to older source d7efde9 and must be rechecked, not presumed current.
+- [x] Increment 1347's gofmt correction is on main.
+- [ ] Current-source tests, coverage, race, fuzz, and vet remain unverified pending #3512.
+- Plan archive: docs/plans/2026-12-20-ci-historical-diagnostics-increment-1348.md
