@@ -6615,3 +6615,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Execute gofmt, focused/full tests, race, fuzz, vet, and inspect CI diagnostics. No validation pass is claimed yet.
 - CI #3410 (run `50568731872`): gofmt passed; `go test ./...` and race failed; Lexer fuzz passed; Parser source fuzz was running at last check; 100% coverage enforcement failed. Exact test diagnostics are pending artifact/log retrieval.
 - Status: plan recorded; source/test changes pending.
+
+
+## Increment 1270 — CI rounding expectation correction and VM baseline triage
+- [x] Archived plan before edits: `docs/plans/2026-12-20-ci-rounding-expectation-and-vm-baseline-triage-increment-1270.md`.
+- [x] Confirmed `TestUnaryNumericOperators` expects `round(-2.5) == -3`, contradicting PLRM Third Edition §8.2 (ties toward greater integer); correct expected result is -2.
+- [ ] Correct grouped VM test expectation; do not alter production round implementation.
+- [ ] Triage remaining VM failures and CI validation results.
+- CI #3414 run `50569632998` is queued at superseded HEAD `34dc38a`; no validation pass claimed.
