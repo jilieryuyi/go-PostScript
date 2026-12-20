@@ -1749,3 +1749,11 @@
 - [x] Go CI #3765 (run `50668137682`) started for source SHA `b960c52f260cd37bee307910ee546ce8c4d45307`.
 - [x] Hosted runner setup and Go formatting gate passed.
 - [ ] `go test ./...` is still running; coverage, Race, Fuzz, and Vet steps have not started. Increment 1501 remains IN PROGRESS; no full validation claim.
+
+
+## Increment 1501 — BOS fixed-point all-scale ParseSource integration matrix — COMPLETED
+- [x] Expanded the consolidated ParseSource test to every nonzero scale 1–31.
+- [x] Retained signed int32 extrema, BOS types 128–131, four composite contexts, exact float64 bit patterns, AST metadata, and byte spans.
+- [x] No production code changes and no new test files; tests remain grouped in `parser/parser_test.go`.
+- [x] CI #3765 (run `50668137682`) passed on exact source SHA `b960c52f260cd37bee307910ee546ce8c4d45307`; all workflow steps succeeded: gofmt, full tests, both 100% Lexer/Parser coverage gates, Race, three Fuzz targets, Vet, diagnostics upload, and cleanup.
+- Plan: `docs/plans/2026-12-21-postscript-bos-fixed-point-all-scales-parse-source-increment-1501.md`.
