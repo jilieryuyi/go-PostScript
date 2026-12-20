@@ -6751,3 +6751,18 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Plan archive: docs/plans/2026-12-20-truncated-binary-integer-source-api-increment-1318.md.
 
 - CI follow-up: Go CI #3478 (run 50580556731) was subsequently created for test commit ed51f9b9551768838b0d43dedd83c60c624f23fc; test job is queued.
+
+
+### Increment 1319 — Truncated BOS header through ParseSource
+- [x] Recheck Go CI #3478; its test job completed as cancelled without logs, so it provides no test result.
+- [x] Review existing Lexer BOS truncated-header matrix and Parser source-to-program integration tests.
+- [x] Extend the existing TestParseSourceEndToEnd in parser/parser_test.go with a truncated normal BOS header after a valid ASCII integer and CRLF comment.
+- [x] Assert no partial Program is returned, the error remains *lexer.LexError, and the BOS start is reported at offset 13, line 3, column 1 with BOS/truncated-header diagnostic context.
+- [x] Keep coverage in the existing Parser test file; no new test file.
+- [ ] Run gofmt and focused Parser test.
+- [ ] Run full go test ./..., race, vet, fuzz, and Parser/Lexer coverage.
+- [ ] Confirm CI execution; no workflow run is associated with test commit ac98697882aab970b282c04b036fe9529c7b2412 at archive time.
+- Validation: regression assertion committed; execution not verified; no test pass claimed.
+- Test commit: ac98697882aab970b282c04b036fe9529c7b2412.
+- CI: Go CI #3478 (50580556731) cancelled; no run is associated with this increment's test commit at archive time.
+- Plan archive: docs/plans/2026-12-20-truncated-bos-header-source-api-increment-1319.md.
