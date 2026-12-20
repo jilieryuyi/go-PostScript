@@ -6269,3 +6269,16 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Next focus archived as Increment 1257: BOS Type 2 fixed-point scale and homogeneous integer-array boundaries.
 - [ ] CI #3387 (run ID `50562947703`) remains queued with no steps; tests, race, fuzz, vet, and coverage are unverified.
 - Plan: `docs/plans/2026-12-20-bos-fixed-point-scale-boundary-increment-1257.md`.
+
+## Increment 1257 — BOS fixed-point scale and homogeneous integer boundaries (audit complete)
+- [x] Confirmed existing Lexer and Parser coverage for signed endpoints, scale matrices, 16/32-bit homogeneous arrays, and BE/LE encodings.
+- [x] Found missing Parser source-to-AST coverage for BOS Type 2 native-real token variants 130/131.
+- [x] No production code defect established; follow-up test added under Increment 1258.
+- CI #3387 cancelled; #3388 was in progress and #3389 queued at last check. No successful test result claimed.
+
+## Increment 1258 — BOS native-real fixed-point Parser integration coverage
+- [x] Extended existing `parser/parser_test.go` source-to-AST matrix to token types 128–131 and all non-zero scales 1..31.
+- [x] Removed unreachable 16-bit branches from the BOS Type 2 Parser test; no new test file.
+- [ ] Focused/full tests, race, fuzz, coverage, and vet pending CI.
+- CI must validate the latest source commit; earlier queued/cancelled runs are not passes.
+
