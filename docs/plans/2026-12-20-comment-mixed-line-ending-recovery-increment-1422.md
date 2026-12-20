@@ -11,7 +11,7 @@ Audit comment/whitespace skipping around malformed tokens and mixed CR, LF, CRLF
 - [x] 1422.2 Inspect `Next`, `All`, and `skipSpaceAndComments` behavior and existing coverage.
 - [x] 1422.3 Add a compact table for comment/whitespace prefixes with mixed line endings before a malformed token and a following valid token.
 - [x] 1422.4 Add a regression test that confirms `All()` returns an error rather than silently returning a partial token stream, while a separately driven `Next()` sequence remains recoverable.
-- [ ] 1422.5 Update plan/status/log and inspect the latest CI.
+- [x] 1422.5 Update plan/status/log and inspect the latest CI.
 
 ## Acceptance
 - Exact byte offsets, line, and column are asserted across CR, LF, CRLF, and Form Feed.
