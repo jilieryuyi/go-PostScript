@@ -554,6 +554,9 @@ func (p *Parser) parse() (*Program, error) {
 // It is used once as a side-effect-free preflight and once for final AST
 // materialization with the configured Resolver.
 func (p *Parser) parseTokens() (*Program, error) {
+	if p == nil {
+		return nil, &SyntaxError{Message: "nil parser"}
+	}
 	program := &Program{}
 	for p.pos < len(p.tokens)-1 {
 		node, err := p.parseObject()
