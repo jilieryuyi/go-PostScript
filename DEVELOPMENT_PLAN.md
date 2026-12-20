@@ -972,3 +972,10 @@
 - [ ] Review existing tests and add only missing bare CR / bare LF / CRLF public ParseSource integration assertions.
 - [ ] Keep all Parser tests in `parser/parser_test.go`; no new test file.
 - [ ] Validate all hosted CI gates and repair failures before closure.
+
+
+### Increment 1460 implementation update
+- [x] Confirmed Lexer unit coverage for LF, CR, and CRLF; identified missing bare CR/LF cases in public ParseSource integration.
+- [x] Added table-driven nested literal-string ParseSource coverage for all three line endings, exact source spans, and following operands.
+- [x] Added bare CR and bare LF to the existing Parser Fuzz corpus; tests remain in `parser/parser_test.go`.
+- [ ] Hosted CI validation pending for final source SHA `286128accd56e84be3f2034583dadc1e2922ed54`.
