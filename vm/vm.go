@@ -299,16 +299,16 @@ func (c *ExecutionContext) permanentDictionaryDepth() (int, error) {
 	if c.SystemDictionary == nil || c.UserDictionary == nil {
 		return 0, fmt.Errorf("vm: incomplete permanent dictionary metadata")
 	}
-	if c.DictionaryStack.Len() < 2 {
-		return 0, fmt.Errorf("vm: permanent dictionary stack is incomplete")
+	if c.DictionaryStack.Len() < 1 {
+		return 0, fmt.Errorf("vm: permanent system dictionary stack is incomplete")
 	}
 	if c.DictionaryStack.values[0] != c.SystemDictionary {
 		return 0, fmt.Errorf("vm: permanent systemdict entry does not match execution context")
 	}
-	if c.DictionaryStack.values[1] != c.UserDictionary {
-		return 0, fmt.Errorf("vm: permanent userdict entry does not match execution context")
-	}
-	return 2, nil
+	// systemdict is the protected base of the dictionary stack. userdict is
+	// retained as context metadata but, like any other non-system dictionary,
+	// may be removed with end and later reintroduced through the userdict operator.
+	return 1, nil
 }
 
 // InitializeDictionaries creates the standard systemdict/userdict pair and
