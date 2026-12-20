@@ -433,5 +433,14 @@
 - [x] CI #3604 confirmed the sole baseline/Race failure: `TestLexErrorRecoveryAcrossCommentsAndMixedLineEndings/comment-lf-form-feed` expected columns 6..8, while actual positions were 5..7.
 - [x] Traced positions: LF starts line 2 at column 1; Form Feed advances one column as whitespace but does not advance the line; malformed `<4G` consumes three columns. The lexer behavior is correct.
 - [x] Corrected only the expected start/end columns in the existing `lexer/lexer_test.go`; no production changes and no new test file.
-- [ ] Replacement CI validation pending. CI #3604 had gofmt pass, Lexer/Parser 100.0% coverage and coverage gate pass, all Fuzz targets pass, and Vet pass; ordinary tests and Race failed on this same assertion.
+- [x] Replacement CI #3605 (run 50610800931) passed gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage and gate, Race, all three Fuzz targets and Vet.
 - Source commit: `615f51702bb4a876f8722ddc2bb06a9b69fafa38`; plan: `docs/plans/2026-12-20-form-feed-recovery-column-correction-increment-1426.md`.
+
+
+## Increment 1427 — Representative PostScript source integration fixtures
+- [x] Plan archived on `main`.
+- [x] Added `TestParseRepresentativePostScriptSourcePrograms` in the existing `parser/parser_test.go`; three Level 1/2/3-style source snippets exercise the complete `ParseSource` Lexer → Parser path.
+- [x] Assertions cover top-level node counts and Dictionary/Array/Procedure AST kinds, including nested Level 3-style DeviceN structure.
+- [ ] Hosted CI and 100% coverage validation pending; do not claim the new test passes until the run completes.
+- No production code changes and no new test file.
+- Source commit: `e84842ed240076774efe7317090a97a6d790f899`; plan: `docs/plans/2026-12-20-representative-postscript-source-integration-increment-1427.md`.
