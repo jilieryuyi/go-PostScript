@@ -2660,3 +2660,9 @@
 - 因此将 Increment 1368 的运行验收及 Increment 1369 对应源代码基线的 CI 验证更新为完成。
 - Increment 1370 提交 `021241cbf7f61328dcdea313bf4dfde2d8ceca7a` 已触发 CI #50593791693，Job #156113240332 目前仍 queued；新增加的嵌套 Dictionary depth 断言尚未获得测试结果。
 - 计划和状态文档据此更新，不将旧 CI 成功误记为新提交已通过。
+
+
+## 2026-12-20 — Historical plan reconciliation for Increments 1367–1369
+- 根据 CI #50593198339 的完整成功日志，回填 Increment 1367/1368 的最终验收：之前 W-rooted cycle 断言的失败已由 Increment 1368 修正，最终源代码提交 `8d1333d` 的普通测试、Race、Lexer/Parser 100.0% statement coverage、三组 Fuzz、gofmt 和 Vet 全部通过。
+- 将 Increment 1369 的语法一致性审计标为完成：已完成全 Token Kind 分发和现有测试矩阵核对，没有发现可确认且不重复的缺口。
+- 此次只修正历史计划/状态记录，未改动源码；Increment 1370 的独立 CI #50593791693 仍在运行，不受旧 CI 成功结果替代。
