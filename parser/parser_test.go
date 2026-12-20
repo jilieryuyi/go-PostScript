@@ -48762,7 +48762,7 @@ func TestParseSourceBOSDefinedTypesPreserveExecutableAttributeSemantics(t *testi
 		{code: 0, name: "null", wantKind: AtomNode, wantToken: lexer.Null},
 		{code: 1, name: "integer", value: 42, wantKind: AtomNode, wantToken: lexer.Integer, wantValue: int64(42)},
 		{code: 2, name: "fixed-real", length: 1, value: 3, wantKind: AtomNode, wantToken: lexer.Real, wantValue: float64(1.5)},
-		{code: 3, name: "name", length: 3, value: 8, data: "foo", wantKind: AtomNode, wantToken: lexer.LiteralName, wantValue: "foo"},
+		{code: 3, name: "name", length: 3, value: 8, data: "foo", wantKind: AtomNode, wantToken: lexer.LiteralName, wantValue: "foo", executableFlag: true},
 		{code: 4, name: "boolean", value: 1, wantKind: AtomNode, wantToken: lexer.Boolean, wantValue: true},
 		{code: 5, name: "string", length: 3, value: 8, data: "bar", wantKind: AtomNode, wantToken: lexer.String, wantValue: "bar", executableFlag: true},
 		{code: 6, name: "immediately-evaluated-name", length: 3, value: 8, data: "baz", wantKind: AtomNode, wantToken: lexer.ImmediatelyEvaluatedName, wantValue: "baz"},
@@ -48820,11 +48820,15 @@ func TestParseSourceBOSDefinedTypesPreserveExecutableAttributeSemantics(t *testi
 								got = root.Children[1]
 							}
 							wantExecutable := executable && objectType.executableFlag
-							if got.Kind != objectType.wantKind || got.Token.Kind != objectType.wantToken ||
+							wantToken := objectType.wantToken
+							if objectType.code == 3 && executable {
+								wantToken = lexer.Name
+							}
+							if got.Kind != objectType.wantKind || got.Token.Kind != wantToken ||
 								!reflect.DeepEqual(got.Token.Value, objectType.wantValue) || got.Executable != wantExecutable {
 								t.Errorf("BOS object = kind:%v token:%v value:%#v executable:%t; want kind:%v token:%v value:%#v executable:%t",
 									got.Kind, got.Token.Kind, got.Token.Value, got.Executable,
-									objectType.wantKind, objectType.wantToken, objectType.wantValue, wantExecutable)
+									objectType.wantKind, wantToken, objectType.wantValue, wantExecutable)
 							}
 							if objectType.code == 9 {
 								if len(got.Children) != 1 || got.Children[0].Token.Kind != lexer.Integer ||
