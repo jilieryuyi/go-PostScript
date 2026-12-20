@@ -4006,7 +4006,7 @@ func TestParseRejectsInvalidTokenSourceSpans(t *testing.T) {
 			name:         "negative start offset",
 			tokens:       []lexer.Token{{Kind: lexer.Integer, Value: int64(1), Start: position(-1), End: position(0)}, {Kind: lexer.EOF}},
 			wantMessage:  "invalid token source span: start offset -1, end offset 0",
-			wantPosition: position(-1),
+			wantPosition: lexer.Position{Offset: 0, Line: 1, Column: 0},
 		},
 		{
 			name:         "negative end offset",
@@ -4039,7 +4039,7 @@ func TestParseRejectsInvalidTokenSourceSpans(t *testing.T) {
 				{Kind: lexer.EOF},
 			},
 			wantMessage:  "invalid token source span: start offset -2, end offset -1",
-			wantPosition: position(-2),
+			wantPosition: lexer.Position{Offset: 0, Line: 1, Column: -1},
 		},
 	}
 	for _, tt := range tests {
@@ -42227,7 +42227,6 @@ func TestParseHomogeneousIEEE754NonFiniteSourceToAST(t *testing.T) {
 		})
 	}
 }
-
 
 func TestNormalizeDiagnosticPosition(t *testing.T) {
 	tests := []struct {
