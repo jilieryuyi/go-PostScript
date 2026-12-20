@@ -201,3 +201,11 @@
 - [x] Decoder now rejects impossible header/count pairs: 4-byte header above 255 and 8-byte header above 65535.
 - [x] Regression cases added to existing `lexer/lexer_test.go`.
 - [ ] CI #3562 (`50600884656`) is pending; tests have not yet been confirmed.
+
+
+## Increment 1392 — BOS object-record/character-data boundary audit
+- Status: static code/test audit completed; runtime validation pending.
+- Reviewed `lexer/binary.go`: minimum non-empty character-data offset, record-count derivation, byte-range validation, array-reference alignment/range checks, and overlap detection.
+- Existing consolidated regression/fuzz coverage was found in `lexer/lexer_test.go`; no duplicate tests or new test file added.
+- CI #3564 (run `50600884656`) for source SHA `8f25d3cb33057804f2cb1e70fbf0b08ea5e7f4dc` remains pending; job `test` is queued and has no steps. No passing test/coverage claim.
+- Plan: `docs/plans/2026-12-20-bos-object-record-character-data-boundary-audit-increment-1392.md`.
