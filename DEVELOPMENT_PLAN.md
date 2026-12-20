@@ -7139,3 +7139,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Preserve and inspect the queued run once a runner starts; no validation pass/fail is claimed while queued.
 - [ ] After the run advances, add missing Peek boundary regressions (negative depth, depth equal to length, empty stack) to the existing `vm/vm_test.go`, if confirmed absent, then run the full quality gate.
 - [ ] Required gate: `go test ./...`, 100% Lexer/Parser coverage, race, fuzz, vet, and gofmt; only mark complete with actual successful CI evidence.
+
+
+## Increment 1355 — Peek boundary coverage audit and queued CI recheck
+- [x] Rechecked Go CI run `50587502137` and job `156093923829`; both remain queued without steps/logs.
+- [x] Audited existing OperandStack tests in `vm/vm_test.go`: top Peek and nil receiver are covered, but negative depth, depth equal to length, and empty-stack boundaries are missing from the focused test.
+- [x] Kept VM tests consolidated in `vm/vm_test.go`; Parser tests remain in `parser/parser_test.go`.
+- [ ] After the current run advances or terminates, add the missing boundary assertions to the existing VM test file and validate.
+- [ ] Full tests, Lexer/Parser 100% coverage, race, fuzz, vet, and gofmt must pass before validation is complete.
+- Plan archive: `docs/plans/2026-12-20-peek-boundary-audit-increment-1355.md`.
