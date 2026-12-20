@@ -45086,13 +45086,13 @@ func TestParseSourceLiteralStringNormalizesEveryLineEnding(t *testing.T) {
 
 func TestParseSourceLiteralStringLineContinuationPreservesEveryLineEnding(t *testing.T) {
 	tests := []struct {
-		name            string
-		lineEnding      string
-		wantStringEnd   lexer.Position
-		wantNameStart   lexer.Position
-		wantNameEnd     lexer.Position
+		name             string
+		lineEnding       string
+		wantStringEnd    lexer.Position
+		wantNameStart    lexer.Position
+		wantNameEnd      lexer.Position
 		wantIntegerStart lexer.Position
-		wantIntegerEnd  lexer.Position
+		wantIntegerEnd   lexer.Position
 	}{
 		{
 			name: "escaped-LF", lineEnding: "\n",
