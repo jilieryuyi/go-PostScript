@@ -2084,3 +2084,11 @@
 - CI #3814 / run 50679058856 已在源码 SHA `ed768b0e9b9de03a006d49dfc751d4c0a35a5a72` 上成功完成。
 - gofmt、完整 `go test ./...`、Lexer/Parser 各 100.0% 语句覆盖率、Race、Lexer Grammar Fuzz、Parser Source Fuzz、Parser Token Fuzz、`go vet ./...`、覆盖率与诊断产物上传全部通过。
 - 独立二进制基础 Token 132–146 的 64 组 ParseSource 集成用例全部通过；测试仍集中在 `parser/parser_test.go`，无生产代码改动、无新增测试文件。
+
+
+## 2026-12-21 — Increment 1521 实施记录
+- 新增 21 种独立二进制基础 Token 132–146 的畸形输入，包括整数/实数/定点数/字符串/系统名称的截断头部或负载，以及非法定点表示和布尔值。
+- 每种输入覆盖 top-level、array、procedure、dictionary-value 四种上下文，共 84 组；错误前有合法内容和 CRLF，错误后保留尾随源文本。
+- 验证 ParseSource 返回 nil Program、原始 `*lexer.LexError`、精确错误消息及 token introducer 的 offset/line/column。
+- 仅修改既有 `parser/parser_test.go`，无生产代码变更、无新增测试文件。
+- 源码提交：`381f2151b456cadc46ce007f6f2f099ce5fcb8f7`；等待完整 CI 验收。
