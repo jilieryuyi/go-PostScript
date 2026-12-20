@@ -2069,3 +2069,12 @@
 - No source/test files changed in this checkpoint: without a coverage profile, adding speculative duplicate cases would not advance the 100% coverage objective reliably.
 - Next: recover a runnable runner, collect Parser/Lexer coverage, then add targeted uncovered-branch tests in the existing module test files.
 - Plan archive: `docs/plans/2026-12-20-parser-coverage-ci-recovery-increment-1310.md`.
+
+
+### Increment 1311 — BOS valid token-type range boundary coverage
+- Extended the existing `TestValidateBinarySequenceMetadataExtendedHeaderBoundaries` table with valid token types 129, 130, and 131, each using the exact 8-byte extended header boundary.
+- Retained the existing valid type 128 and invalid type 127/132 cases to document both ends of the supported range.
+- Kept the additions in `parser/parser_test.go`; no test file was added.
+- Test commit: `0ae1962a5c9bdaf7b4fc2f329377a8094d49f6a7`.
+- Validation: not run locally. Initial push-run lookup returned no workflow runs; follow-up CI check required.
+- Plan archive: `docs/plans/2026-12-20-bos-valid-token-type-range-increment-1311.md`.
