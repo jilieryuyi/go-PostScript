@@ -12,11 +12,11 @@ Branch: `main`
 
 ## Tasks
 - [x] Archive plan before source changes.
-- [ ] Parse only complete 8-byte records before the earliest character-data offset; allow the trailing bytes between the last complete record and an in-range unaligned character-data start.
-- [ ] Preserve deterministic rejection for out-of-range character-data offsets and record/data overlap.
-- [ ] Normalize array-reference-to-character-data rejection to the existing Lexer boundary error contract.
+- [x] Updated record scanning to stop at complete 8-byte records before the earliest character-data offset; valid in-range unaligned character-data starts no longer create a fictitious partial record (commit `d305fe0`).
+- [x] Preserved out-of-range rejection (unaligned invalid offsets report boundary alignment) and record/data overlap checks.
+- [x] Array references that cross into character-data now use the established object-record/string-data overlap diagnostic.
 - [ ] Keep BOS regressions in existing `lexer/lexer_test.go`; do not create a new test file.
-- [ ] Run gofmt, focused BOS tests, full suite, Race, Lexer/Parser coverage, Fuzz, and Vet through CI; record exact results.
+- [ ] CI #3416 (run `50570079130`, commit `d305fe0`) is queued; await focused/full test, Race, coverage, Fuzz, and Vet results. No validation pass is claimed.
 - [ ] Update plan/status/archive with completion state and CI evidence.
 
 ## Validation
