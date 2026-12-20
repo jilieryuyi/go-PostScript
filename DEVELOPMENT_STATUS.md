@@ -417,3 +417,12 @@
 - [ ] CI #3602 reported formatting, coverage-gate, and race-step failures; investigate the completed diagnostics and repair before treating validation as healthy.
 - [ ] New source commit formatting and tests pending hosted CI.
 - Source commit: `8b5128691029f04d997b72368efb2e6c9ba309ae`.
+
+
+## Increment 1425 — Lexer test compile and formatting repair
+- [x] Plan archived on `main`.
+- [x] Removed the duplicate Go test symbol by renaming the later, distinct consumed-delimiter/repeated-EOF test; retained all assertions.
+- [x] Corrected the gofmt field alignment in the existing Lexer test file.
+- [x] No new test file; all Lexer tests remain grouped in `lexer/lexer_test.go`.
+- [ ] Replacement CI validation pending. The previous CI #3602 had a duplicate declaration compile error and a gofmt diff; Lexer coverage 0.0% was caused by package build failure, while Parser coverage was 100.0%. No passing result is claimed.
+- Source commit: `98ac8df39ae17f775488863444d02b264c7dcb99`.
