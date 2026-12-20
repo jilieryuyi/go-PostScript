@@ -2,7 +2,7 @@
 
 Date: 2026-12-20
 Branch: main
-Status: PLANNED
+Status: COMPLETE
 
 ## Goal
 Lock down public ParseSource propagation of malformed and EOF-truncated hexadecimal string diagnostics, including cases where a valid earlier object must not leak as a partial Program.
@@ -50,3 +50,9 @@ Use existing `parser/parser_test.go` and `FuzzParserNeverPanics`. Do not add a n
 - Full test execution, 100.0% Lexer/Parser statement coverage, Race Detector, all three Fuzz targets, and Vet passed on the first run; formatting remained the only failed step.
 - Corrected the indentation without changing test behavior in commit `05719bbe3e99b8ab903e35a09def388e3d84e3c3`.
 - The next CI run must complete all gates successfully before Increment 1464 can be marked COMPLETE.
+
+
+## Validation closure
+- [x] The corrected Increment 1464 source is included in the final tested source SHA `86a944da5e1a0931994db77e9054ab5904110ddc`.
+- [x] CI #3687 (`50647173550`) passed formatting, full tests, 100.0% Lexer/Parser coverage gates, Race, all Fuzz targets, Vet, diagnostics upload, and cleanup.
+- [x] Closed Increment 1464.
