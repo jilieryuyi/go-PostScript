@@ -16178,6 +16178,10 @@ func FuzzParseSourcePublicAPIParity(f *testing.F) {
 		[]byte("(unterminated"),
 		[]byte("<414"),
 		[]byte("<~unterminated"),
+		[]byte("<~"),
+		[]byte("<~87cURD_*#TDfTZ)+T"),
+		[]byte("[1] <~z"),
+		[]byte("% header\\r\\n[1] <~z"),
 		[]byte("% comment\r\n[1 2]"),
 		[]byte("<< /a [1] /b {2} >>"),
 		[]byte("[12 1.5 true false null mark exec /lit //imm (text) <4142> { add } << /key [7] >>]"),
@@ -45125,6 +45129,48 @@ func TestParseSourceUnterminatedHexStringsReportOpeningPosition(t *testing.T) {
 			}
 			if lexErr.Message != "unterminated hexadecimal string" {
 				t.Errorf("error message = %q, want unterminated hexadecimal string", lexErr.Message)
+			}
+			wantPosition := lexer.Position{Offset: tt.wantOffset, Line: tt.wantLine, Column: tt.wantColumn}
+			if lexErr.Position != wantPosition {
+				t.Errorf("error position = %+v, want opening delimiter at %+v", lexErr.Position, wantPosition)
+			}
+		})
+	}
+}
+
+
+func TestParseSourceUnterminatedASCII85StringsReportOpeningPosition(t *testing.T) {
+	tests := []struct {
+		name       string
+		source     []byte
+		wantOffset int
+		wantLine   int
+		wantColumn int
+	}{
+		{name: "empty-payload", source: []byte("<~"), wantOffset: 0, wantLine: 1, wantColumn: 1},
+		{name: "non-empty-payload", source: []byte("<~87cURD_*#TDfTZ)+T"), wantOffset: 0, wantLine: 1, wantColumn: 1},
+		{name: "valid-root-before-truncated-string", source: []byte("[1] <~z"), wantOffset: 4, wantLine: 1, wantColumn: 5},
+		{name: "crlf-prefix", source: []byte("% header\\r\\n[1] <~z"), wantOffset: 14, wantLine: 2, wantColumn: 5},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, wantErr := lexer.New(tt.source).All()
+			wantLexErr, ok := wantErr.(*lexer.LexError)
+			if !ok {
+				t.Fatalf("lexer.All() error = %T %v, want *lexer.LexError", wantErr, wantErr)
+			}
+
+			program, err := ParseSource(tt.source)
+			lexErr, ok := err.(*lexer.LexError)
+			if program != nil || !ok {
+				t.Fatalf("ParseSource() = (%#v, %T %v), want nil program and *lexer.LexError", program, err, err)
+			}
+			if !reflect.DeepEqual(lexErr, wantLexErr) {
+				t.Errorf("ParseSource lexical error = %#v, lexer error = %#v", lexErr, wantLexErr)
+			}
+			if lexErr.Message != "unterminated ASCII85 string" {
+				t.Errorf("error message = %q, want unterminated ASCII85 string", lexErr.Message)
 			}
 			wantPosition := lexer.Position{Offset: tt.wantOffset, Line: tt.wantLine, Column: tt.wantColumn}
 			if lexErr.Position != wantPosition {
