@@ -579,3 +579,15 @@
 - Reused `bosParserSource` and `bosParserObject`; each case checks object ordering, nested integer decoding and non-overlapping source spans.
 - Source commit: `a1995520c39616bd7952313c348ee4e30b9157cd`. CI #3615 (run `50612863517`) is in progress; validation pending.
 - No production code changes and no new test files.
+
+
+## 2026-12-20 — Increment 1432 validation closure
+- CI #3615 (run `50612863517`, source SHA `a1995520c39616bd7952313c348ee4e30b9157cd`) completed successfully: gofmt, full tests, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
+- The mixed-source integration matrix covers all four BOS token variants (128–131) with ASCII prefix/suffix and independent integer decoding.
+
+## 2026-12-20 — Increment 1433: sequential mixed BOS stream state isolation
+- Archived `docs/plans/2026-12-20-sequential-mixed-bos-state-isolation-increment-1433.md` before source changes.
+- Added a public `ParseSource` integration fixture containing an ASCII prefix, four consecutive BOS tokens (128–131) with distinct integer payloads, and an ASCII suffix.
+- Assertions verify exact root count/order, each decoded integer remains attached to its own BOS root, and source spans do not overlap across the complete stream.
+- Source commit: `143b303e6aeb782efbc8a0f636b278d49e9a72ec`. CI #3616 pending; validation not yet claimed.
+- No production changes and no new test files.
