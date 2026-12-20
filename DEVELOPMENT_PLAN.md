@@ -7014,3 +7014,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Removed the incorrect sequential-prefix callback expectation from the lexer-error branch.
 - [ ] Run focused fuzz seeds, Parser tests, and current-source CI.
 - Plan archive: docs/plans/2026-12-20-parser-resolver-lexer-error-contract-increment-1340.md
+
+
+## Increment 1341 — Configurable Parser depth with system-name Resolver
+- [x] Added NewWithMaxDepthAndSystemNameResolver(tokens, maxDepth, resolver), combining the existing depth and Resolver configuration paths.
+- [x] Preserved NewWithSystemNameResolver's default depth (256) by delegating to the new constructor.
+- [x] Added depth-boundary tests proving invalid depth fails before Resolver callbacks and the accepted boundary resolves the encoded name.
+- [ ] Run Parser tests, race/vet, and current-source CI.
+- Plan archive: docs/plans/2026-12-20-parser-configurable-depth-resolver-api-increment-1341.md
