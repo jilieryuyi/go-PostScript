@@ -1535,3 +1535,11 @@
 - [ ] Run gofmt, focused/full tests, 100% Lexer/Parser coverage gates, Race, all Fuzz targets, and Vet.
 - [ ] Inspect terminal CI result for the exact final source SHA.
 - Plan: `docs/plans/2026-12-21-postscript-lexer-radix-integer-overflow-recovery-increment-1489.md`.
+
+
+### Increment 1489 implementation update — IN PROGRESS
+- [x] Added 35-radix `2^64-1` / `2^64` boundary coverage to existing `lexer/lexer_test.go`.
+- [x] Verified `numericSyntax` overflow classification, All()/Next() error parity, nil partial tokens, exact CRLF-aware error/cursor positions, suffix and EOF recovery in the test assertions.
+- [x] No production changes and no new test files.
+- [x] Source commit: `c36a95f7e1d23eda592b8b04e5697da21ea600b6`.
+- [ ] Hosted CI for this exact SHA has not yet appeared; all runtime validation remains pending.
