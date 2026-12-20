@@ -1099,3 +1099,10 @@
 - [x] Verified nil Program, exact lexical error parity, and opening-delimiter coordinates.
 - [x] Existing FuzzParseSourcePublicAPIParity corpus extended; no new test files or production changes.
 - [x] CI #3687 passed formatting, full tests, Lexer/Parser 100.0% coverage gates, Race, all Fuzz targets, Vet, diagnostics upload, and cleanup on source SHA `86a944da5e1a0931994db77e9054ab5904110ddc`.
+
+
+## Increment 1466 — IN PROGRESS
+- [x] Detailed development plan archived before implementation.
+- [ ] Public ParseSource numeric grammar/value/span coverage.
+- [ ] Fuzz corpus update; tests remain consolidated in parser/parser_test.go.
+- [ ] Full hosted CI validation pending.
