@@ -7112,3 +7112,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Confirmed parser tests remain grouped in parser/parser_test.go.
 - [ ] Validate all audited contracts through current-revision CI execution; #3513 remains queued.
 - Plan: docs/plans/2026-12-20-parser-regression-contract-audit-increment-1351.md
+
+
+## Increment 1352 — VM execution-stack test/API audit
+- [x] Rechecked CI #3513: run 50587078538 and its only test job remain queued; no steps or logs exist.
+- [x] Compared VM execution-stack test usage with current execution.go APIs.
+- [x] Confirmed Increment 1349's invalid slice multi-value assignments remain fixed.
+- [x] Reviewed execution-stack marker cleanup tests against backing-slot clearing implementation.
+- [x] Confirmed VM tests remain consolidated in vm/vm_test.go.
+- [ ] Obtain current-source CI logs and complete full validation.
+- Plan archive: docs/plans/2026-12-20-vm-execution-stack-audit-increment-1352.md
