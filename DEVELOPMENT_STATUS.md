@@ -134,3 +134,13 @@
 - [x] Cross-check radix grammar against Adobe PLRM Third Edition, Chapter 3 “Numbers”: radix payload is unsigned and consists only of digits valid for base 2–36.
 - [x] Confirm implementation uses unsigned digit validation and ParseUint/two's-complement bit reinterpretation; existing tests reject signed radix payloads and retain malformed candidates as names.
 - [ ] Full CI acceptance remains pending with run #3550 (`50598974099`) against source SHA `9c36ddc9f64fd0ba62f718cd12f3444a65d68d1b`.
+
+
+## Increment 1385 — CI queue and source-validation reconciliation
+- [x] CI #3541 failure cause identified: gofmt gate failed and Lexer statement coverage was 99.7%; Parser coverage was 100%.
+- [x] Follow-up formatting and ASCII85 decoder-error-path changes are present in the source history; the corrected exact midpoint fixture is on source SHA `9c36ddc9f64fd0ba62f718cd12f3444a65d68d1b`.
+- [x] Latest `main` HEAD `e50e0a0` is documentation-only; validation target remains the source SHA above.
+- [x] #3550 inspected: workflow is pending, its `test` job is queued, and no steps have executed.
+- [ ] Final CI result and any remediation pending; do not claim source validation.
+- [ ] No further source push until #3550 reaches a terminal state.
+- Plan: `docs/plans/2026-12-20-ci-queue-source-validation-reconciliation-increment-1385.md`.
