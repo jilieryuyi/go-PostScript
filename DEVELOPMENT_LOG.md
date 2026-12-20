@@ -1574,3 +1574,13 @@
 - Preserved test organization: Lexer and Parser cases remain in their existing module test files.
 - Go CI #3387 (run ID `50562947703`) remains queued with no executed steps; source changes are held to prevent concurrency cancellation. No test pass is claimed.
 
+
+
+## 2026-12-20 — Increment 1256: Decimal integer overflow and numeric conversion boundary audit
+- Completed source/test inspection of the decimal integer and float conversion boundary.
+- Existing `TestLexPromotedDecimalIntegerFloat64RoundingBoundaries` already verifies MinInt64/MaxInt64, the first promoted integers, ties-to-even, and neighboring float64 values for both signs.
+- Existing exponent boundary tests cover MaxFloat64, the smallest subnormal, signed underflow-to-zero, overflow diagnostics, malformed numeric-looking names, and source positions.
+- Existing radix tests cover the complete supported base/digit matrix. No uncovered behavior defect was established, so no duplicate tests or runtime changes were introduced.
+- All tests remain consolidated in `lexer/lexer_test.go`.
+- Archived next increment `docs/plans/2026-12-20-bos-fixed-point-scale-boundary-increment-1257.md` to inspect BOS Type 2 fixed-point scaling and homogeneous integer arrays.
+- Go CI #3387 remains queued with no executed steps; no test or coverage pass is claimed.
