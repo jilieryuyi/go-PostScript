@@ -668,3 +668,11 @@
 - [x] CI #3634 passed gofmt, full tests, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
 - Final source commit: `222052668fcc800c28b9ccfcbf30aea32518655b`.
 - Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
+
+
+
+## Increment 1443 — IN PROGRESS
+- [x] Added a cross-nested ASCII/BOS public-source parser test covering outer array, procedure, dictionary, inner array, and BOS real array.
+- [x] Asserted composite hierarchy, source order, BOS 1.5 value and byte span, and following ASCII sibling values at three nesting levels.
+- [ ] Hosted CI validation pending for source commit `06166a187774d1fe69d30f204e7d0a25cf029e37`.
+- Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
