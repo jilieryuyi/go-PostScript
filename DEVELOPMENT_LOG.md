@@ -687,3 +687,10 @@
 - Retained lexer-level token/payload checks, exact finite float bit patterns (including signed zero/subnormals/extrema), and non-finite SyntaxError message/source-position checks.
 - Source test commit: `645b20fe556edf6d8a103da875d7c75df7af89c7`; hosted CI pending.
 - No production code changes or new test files; parser tests remain consolidated in `parser/parser_test.go`.
+
+
+## Increment 1438 validation closure
+- Source test commit: `645b20fe556edf6d8a103da875d7c75df7af89c7`.
+- CI #3627 (run `50615717416`) completed successfully: gofmt, `go test ./...`, Lexer and Parser each at 100.0% statement coverage with coverage gate, Race, Fuzz lexer grammar, Fuzz parser source grammar, Fuzz parser arbitrary token streams, and Vet.
+- Finite IEEE-754 patterns (including signed zero, subnormals and finite extrema) and non-finite rejection (positive/negative infinity and NaN) now pass through public `ParseSource(source)` for BOS variants 128–131.
+- Increment 1438 closed. No production changes and no new test files; tests remain grouped in `parser/parser_test.go`.
