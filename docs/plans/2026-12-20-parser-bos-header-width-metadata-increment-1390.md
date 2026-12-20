@@ -11,10 +11,10 @@ Scope: retain the actual BOS header width selected from source bytes, and valida
 
 ## Incremental checklist
 - [x] 1390.1 Confirm Lexer header selection and locate the metadata loss at the Lexer-to-Parser boundary.
-- [ ] 1390.2 Add explicit decoded header-width metadata while preserving zero-value compatibility for manually constructed legacy fixtures.
-- [ ] 1390.3 Validate explicit 4-byte/8-byte header constraints and declared-size capacity in Parser.
-- [ ] 1390.4 Extend existing Lexer/Parser tests in their current module test files; do not create test files.
-- [ ] 1390.5 Run targeted and full tests where execution is available; inspect CI for the final source SHA and repair failures.
+- [x] 1390.2 Add `HeaderSize` to decoded BOS metadata; the Lexer records the actual 4- or 8-byte header selected from source bytes, while zero remains the legacy/manual-fixture sentinel.
+- [x] 1390.3 Validate explicit header sizes, reject a 4-byte header with more than 255 top-level objects, and calculate declared-size capacity using the preserved header width.
+- [x] 1390.4 Extend `lexer/lexer_test.go` and `parser/parser_test.go` in place, including small-count extended-header metadata and malformed envelope boundaries; no new test files.
+- [ ] 1390.5 Run targeted and full tests where execution is available; inspect CI for final source SHA `047b7c98a2c7c34c0874964eb58976bacaeebfa4`. CI #3560 (`50600426410`) is pending; no test result yet.
 
 ## Compatibility policy
 - Lexer-produced BOS values always carry the actual 4- or 8-byte header width.
@@ -25,3 +25,8 @@ Scope: retain the actual BOS header width selected from source bytes, and valida
 - Main branch only.
 - Keep all Lexer BOS tests in `lexer/lexer_test.go` and Parser BOS tests in `parser/parser_test.go`.
 - Do not report tests passing until a real test run completes.
+
+## Implementation notes
+- Added `BinaryObjectSequenceData.HeaderSize`; `decodeBinaryObjectSequence` fills it from the header form selected by `scanBinaryObjectSequence`.
+- Parser uses explicit metadata when present and retains count-based inference only for zero-value legacy fixtures.
+- Added tests for explicit 8-byte/small-count acceptance, insufficient 8-byte envelope capacity, invalid header widths, and 4-byte/count overflow.
