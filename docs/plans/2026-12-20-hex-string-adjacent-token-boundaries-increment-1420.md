@@ -9,8 +9,8 @@ Mirror the established ASCII85 adjacency coverage for hexadecimal strings, verif
 ## Plan
 - [x] 1420.1 Recheck CI #3598 and inspect existing ASCII85/hex adjacency tests.
 - [x] 1420.2 Confirm ASCII85 already has adjacency coverage; identify missing equivalent matrix for a hex string as the first token.
-- [ ] 1420.3 Add table-driven adjacency cases to the existing Lexer test file for names, literal strings, hex strings, arrays, procedures, dictionaries, and comments.
-- [ ] 1420.4 Assert token kinds, values, raw text, and exact source spans.
+- [x] 1420.3 Add table-driven adjacency cases to the existing Lexer test file for names, literal strings, hex strings, arrays, procedures, dictionaries, and comments.
+- [x] 1420.4 Assert token kinds, values, raw text, and exact source spans.
 - [ ] 1420.5 Update plan/status/log and inspect CI after the source commit.
 
 ## Acceptance
