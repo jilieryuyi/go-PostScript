@@ -970,3 +970,7 @@
 - CI #3652 progress: gofmt, full tests, Lexer/Parser 100.0% statement coverage reports and both coverage gates passed. Race was still running; Fuzz, Vet, and final cleanup remained pending at this checkpoint.
 
 - CI #3652 additional progress: Race, Lexer grammar Fuzz, and Parser source grammar Fuzz passed. Parser arbitrary-token-stream Fuzz was running; Vet and cleanup remained pending.
+
+## 2026-12-20 — Increment 1453 validation closure
+- CI #3652 (`50639603669`) passed on source SHA `6e93bd12f76b97c6d1195b7a54175b2a8dd8ed28`: gofmt, full tests, Lexer/Parser 100.0% statement coverage and gates, Race, all three Fuzz targets, Vet, diagnostics upload, and job completion.
+- Closed Increment 1453. Numeric forms are integrated in one nested public-source test and the existing Parser parity Fuzz corpus; tests remain consolidated in `parser/parser_test.go`.
