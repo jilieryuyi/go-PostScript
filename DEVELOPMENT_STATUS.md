@@ -351,3 +351,11 @@
 - **Increment 1408 测试增强已提交 main**：扩展现有 `TestLexerEveryBinaryIntroducerTerminatesWordAndName`，对 0x80–0x9f 每个 introducer、三种名称类型补充原始 Text、Start/End byte offset 和 Line/Column 断言，并继续检查 lexer 停在 introducer 前。没有新增测试函数或文件。
 - CI run 50603482976 长时间排队且没有步骤，已被源码提交取消。新 run 50603764319 针对 SHA `a887d90f`，最新状态 queued；尚无测试通过结论。
 - Plan: `docs/plans/2026-12-20-postscript-binary-introducer-name-span-matrix-increment-1408.md`。
+
+
+## Increment 1409 — CI regression repair in progress
+- 已定位 run 50603764319 的失败：PostScript 名称中的 `#` 已按 PLRM 作为普通名称字节处理，但旧 Lexer/Parser 测试仍按 PDF `#xx` 解码规则断言；此外，非法 radix lookalike 断言错误地移除了 `#`。
+- 已更新 Lexer 与 Parser 测试，重写旧 PDF 转义语义用例与 fuzz oracle，补充嵌套结构/UTF-8/位置/分隔符/异常后缀覆盖；修复 BOS 测试夹具声明 8 个 root 但只有 6 条记录的问题；整理 gofmt。
+- Race Detector 输出重复了上述测试失败，没有发现 `WARNING: DATA RACE`，暂不把它归类为并发缺陷。
+- 最新 run 50605572755 针对 SHA `3f9f04d4`，目前 queued，尚未验证通过。
+- Plan: `docs/plans/2026-12-20-postscript-hash-name-ci-regression-repair-increment-1409.md`。
