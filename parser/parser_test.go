@@ -44800,7 +44800,7 @@ func TestParseMixedEncodedStringsPreserveNestedValuesAndSourceSpans(t *testing.T
 	if dictionary.Kind != DictionaryNode || len(dictionary.Children) != 4 {
 		t.Fatalf("dictionary = %#v, want two key/value pairs", dictionary)
 	}
-	for i, want := range []struct{text, value string}{{"/hex", "hex"}, {"/ascii", "ascii"}} {
+	for i, want := range []struct { text, value string }{{"/hex", "hex"}, {"/ascii", "ascii"}} {
 		key := dictionary.Children[i*2]
 		if key.Kind != AtomNode || key.Token.Kind != lexer.LiteralName || key.Token.Text != want.text || key.Token.Value != want.value || key.Executable {
 			t.Errorf("dictionary key %d = %#v, want literal %s", i, key, want.text)
