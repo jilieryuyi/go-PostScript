@@ -2160,3 +2160,9 @@
 - [x] CI #3805 terminal result: failure solely at gofmt gate; exact diff limited to field alignment in parser/parser_test.go.
 - [x] Corrected both anonymous struct field groups in commit 9770ef253c75f03dcfafa3b6df342f106430144f.
 - [ ] Replacement full CI on the corrected source SHA is required; Increment 1516 remains acceptance-pending.
+
+
+### Increment 1516/1517 — replacement CI #3806
+- [x] Formatting gate passed on source SHA 9770ef253c75f03dcfafa3b6df342f106430144f.
+- [ ] Full test suite is in progress; coverage, Race, Fuzz, and Vet have not yet been confirmed for this corrected SHA.
+- Status: awaiting terminal hosted CI result.
