@@ -6632,6 +6632,6 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Archived plan before implementation: `docs/plans/2026-12-20-bos-character-data-record-boundary-increment-1271.md`.
 - [x] Updated BOS decoder to scan only complete 8-byte records before the earliest non-empty string/name payload offset; valid unaligned character-data offsets no longer trigger a false partial-record error.
 - [x] Preserved out-of-range string/name rejection and overlap detection; array references entering character data now report the established overlap diagnostic.
-- [x] Source change committed as `d305fe0`; no new test file added.
-- [ ] CI #3416 (run `50570079130`) is queued; tests, Race, coverage, Fuzz and Vet are not yet validated.
+- [x] Source change committed as `d305fe0`; follow-up preserves far-out-of-range offset diagnostics (`4df5124`); no new test file added.
+- [ ] CI #3416 (run `50570079130`) and #3417 (run `50570141382`) are queued; tests, Race, coverage, Fuzz and Vet are not yet validated.
 - Earlier CI #3410 diagnostic evidence: Lexer BOS boundary failure family; Parser shared/cyclic BOS and source-position failures; Object three-node indirect cycle; VM execution/control/dictionary rollback failures. Fuzz and Vet passed, full tests and Race failed.
