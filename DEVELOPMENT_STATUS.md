@@ -917,3 +917,6 @@
 
 - [x] CI #3657 Lexer and Parser 100.0% statement coverage reports and both enforcement gates passed.
 - [ ] Race, Fuzz, Vet and final cleanup pending.
+
+- [x] CI #3657 Race detector and Lexer grammar Fuzz passed.
+- [ ] Both Parser Fuzz targets, Vet and final cleanup pending.
