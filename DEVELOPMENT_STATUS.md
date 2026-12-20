@@ -1650,7 +1650,7 @@
 ## Increment 1496 — Radix integer ParseSource composite-context matrix — IN PROGRESS
 - [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-radix-parse-source-context-increment-1496.md`.
 - [x] Audit confirms Lexer already tests all legal radix digits; Parser standalone coverage exists, but complete composite-context integration is missing.
-- [x] Added 1,150 distinct radix spellings across bases 2–36, including all legal lowercase digits, uppercase A–Z variants, and one multi-digit value per base, through arrays, procedures, and dictionary values (3,450 operands).
+- [x] Added 1,051 distinct radix spellings across bases 2–36, including all legal lowercase digits, uppercase A–Z variants, and one multi-digit value per base, through arrays, procedures, and dictionary values (3,153 operands).
 - [x] Verified decoded int64 values, Integer/non-executable metadata, exact spelling, AST order, and byte/line/column spans.
-- [ ] CI #3752 (run `50665078414`) queued on source SHA `a05af662f53ffbfa0281c7c94b4eea2b23236397`; completion requires all workflow steps passing.
+- [ ] CI #3752 failed the gofmt gate due one extra blank line; tests were skipped. Fixed in commit `b638d3a005cfeef9250f5d3e0cf4d645883df803`. Corrected the expected matrix count from 1,150 to 1,051 (3,153 operands) in commit `69bbcb8a2ade019441faa2fdb1c8b5c771308529`. Replacement CI #3754 (run `50665196948`) pending on corrected source SHA `69bbcb8a2ade019441faa2fdb1c8b5c771308529`.
 - Plan: `docs/plans/2026-12-21-postscript-radix-parse-source-context-increment-1496.md`.
