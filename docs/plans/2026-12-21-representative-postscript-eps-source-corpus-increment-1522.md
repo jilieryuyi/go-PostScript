@@ -59,3 +59,11 @@ This is a parser integration smoke test, not a claim of complete PLRM or DSC con
 - [x] Corrected the exclusive end-column expectation to 8 in source commit 7a0ab559d86a38fbd8cdfe2a41c2bbc27133611d.
 - [x] CI #3821 checks out that corrected source SHA and gofmt has passed; full tests are running.
 - [ ] Await complete CI #3821 before acceptance.
+
+
+### CI #3821 progress
+- [x] CI #3821 checks out source SHA 7a0ab559d86a38fbd8cdfe2a41c2bbc27133611d.
+- [x] gofmt passed.
+- [x] Full `go test ./...` passed, including the representative EPS regression.
+- [x] Lexer and Parser statement coverage gates passed at 100.0% each; coverage reports uploaded.
+- [ ] Race, three Fuzz targets, Vet, and diagnostics remain running/pending.
