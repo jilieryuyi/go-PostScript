@@ -2307,3 +2307,11 @@
 - Kept all Parser tests in parser/parser_test.go; no new test file was added.
 - Archived plan: docs/plans/2026-12-20-parser-ci-regression-reconciliation-increment-1332.md.
 - Next: validate on current main, then fix only failures reproduced by the latest CI run; preserve completed/pending markers in plan and status.
+
+
+### 2026-12-20 — Increment 1333: Parser preflight contract tests
+- Reviewed #3491 diagnostic artifact and current parser implementation. It confirmed stale assertions around EOF consumption, preflight cursor rollback, resolver side-effect suppression, and BOS reference error wording.
+- Updated those assertions in the existing parser/parser_test.go only; no test file added.
+- Remaining nested BOS clone/alias and binary source-position failures are explicitly left pending for source-level investigation.
+- CI #3495 remains queued without a runner; no tests are claimed passing for this increment.
+- Plan archive: docs/plans/2026-12-20-parser-preflight-contract-tests-increment-1333.md.
