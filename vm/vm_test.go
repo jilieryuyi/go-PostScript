@@ -78,9 +78,21 @@ func TestOperandStackBoundariesAndOrder(t *testing.T) {
 			t.Fatalf("Peek empty stack at depth %d changed length to %d", depth, stack.Len())
 		}
 	}
+	if err := stack.Push(first); err != nil {
+		t.Fatal(err)
+	}
+	if err := stack.Push(second); err != nil {
+		t.Fatal(err)
+	}
+	backing := stack.values
 	stack.Clear()
 	if stack.Len() != 0 {
 		t.Fatalf("Clear Len = %d", stack.Len())
+	}
+	for i, value := range backing {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Errorf("Clear retained backing slot %d: %#v", i, value)
+		}
 	}
 }
 
