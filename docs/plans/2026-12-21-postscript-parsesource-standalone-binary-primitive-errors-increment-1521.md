@@ -70,3 +70,10 @@ PLANNED — archived before implementation.
 - [x] Race detector passed, all three Fuzz targets passed, Vet passed, and diagnostics upload passed.
 - [x] Corrected the remaining gofmt field alignment (`message  string`) in source commit d1a86a4aaabeec4dc0d97b6bced9ff84f6db8b47.
 - [ ] Replacement CI must pass gofmt and the standard full test step on the corrected SHA.
+
+
+### CI #3817 final formatting diagnosis
+- [x] CI #3817 again had gofmt as the only failing gate; Race, all three Fuzz targets, Vet, and diagnostics upload passed.
+- [x] Exact local gofmt reproduction showed the `name` and `raw` fields each needed one additional alignment space; `message` was already aligned.
+- [x] Corrected the full struct alignment in source commit 0533c69383ff72ebd4f0a3dbca29e6904ba62789.
+- [ ] Replacement CI must pass gofmt and the standard full test step.
