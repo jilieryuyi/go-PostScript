@@ -425,3 +425,11 @@ The decoder validates offset/length pairs with subtraction-based unsigned bounds
 - A binary string integration case includes delimiters `[]{}<>`, comment marker `%`, slash, CRLF and high-bit bytes `0x80/0x9f`. It asserts exact byte preservation and the next ASCII token's byte offset, line and column.
 - This checks scanner payload opacity and physical position accounting for one representative binary string; it does not replace the PLRM's full mixed-encoding conformance suite.
 - Source commit: `a99bff45fda2e8c4b20f9fe2ba196273b8a3249c`. CI #3614 (run `50612537867`) passed gofmt, full tests, 100% Lexer/Parser statement coverage and gate, Race, all Fuzz targets, and Vet.
+
+
+## Mixed ASCII/BOS endianness matrix — Increment 1432
+
+- The public mixed-source `ParseSource` integration test now covers all four BOS token variants: 128 (big-endian), 129 (little-endian), 130 (big-endian native-real format), and 131 (little-endian native-real format).
+- Each case verifies ASCII objects before and after the BOS token, decoded object value, and non-overlapping source byte spans.
+- This extends integration coverage across all four BOS header/record byte-order variants; it is not a complete BOS object-type conformance suite.
+- Source commit: `a1995520c39616bd7952313c348ee4e30b9157cd`. CI #3615 (run `50612863517`) in progress; validation pending.
