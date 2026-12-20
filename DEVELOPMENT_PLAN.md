@@ -6046,3 +6046,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Wait for CI #3390 to start/finish before another Go-source push, because the workflow concurrency group cancels in-progress runs.
 - Status: plan archived; implementation pending. No tests are claimed as run.
 
+### 2026-12-20 — Increment 1259 implementation
+- [x] Added a consolidated finite homogeneous binary32 source-to-AST matrix in `parser/parser_test.go` for representation codes 48, 49, 176, and 177.
+- [x] Covered +0, -0, positive/negative minimum subnormal, +1, -2.5, and positive/negative maximum finite binary32 patterns.
+- [x] Asserted each AST child is a Real AtomNode, exact float64 bit preservation of the decoded float32 value, signed-zero sign bit, and continuation into a trailing integer token with exact source offsets.
+- [x] Kept the existing non-finite rejection test and all tests in the existing module test file; no new test files or production changes.
+- [ ] gofmt, focused Parser tests, full suite, coverage, race, fuzz, and vet await CI.
+- Source commit: `ce81c9aad642d7d5915a5bf130dce6ae23f7c65d`.
+- CI #3391 (run ID `50563888513`) triggered for this source commit; currently queued. Previous CI #3390 remained queued with zero steps and is not a pass.
+
