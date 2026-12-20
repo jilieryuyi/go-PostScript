@@ -199,3 +199,5 @@ jobs:
             vet.log
           if-no-files-found: warn
 
+
+# Keep this workflow path-filtered so changes to parser corpora and their provenance are validated.
