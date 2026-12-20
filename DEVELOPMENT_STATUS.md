@@ -6623,3 +6623,6 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Correct grouped VM test expectation; do not alter production round implementation.
 - [ ] Triage remaining VM failures and CI validation results.
 - CI #3414 run `50569632998` is queued at superseded HEAD `34dc38a`; no validation pass claimed.
+
+- [x] Corrected `round(-2.5)` expected value to -2 in existing `vm/vm_test.go`; commit `45efa56`. No production rounding change.
+- [x] CI #3415 created for corrected commit `45efa56`; run `50569844522` currently pending/queued. Validation not yet complete.
