@@ -231,3 +231,10 @@
 - Added grouped regression coverage in existing `lexer/lexer_test.go`: all nine supported object types, executable flag false/true, across BOS encodings 128–131.
 - Rechecked system-name sentinel `0xffff`, unsigned 32-bit indices, resolver success/failure, and Immediately Evaluated Name attribute semantics against existing tests.
 - Runtime validation remains pending. CI run 50601335093 was cancelled; replacement run 50601485994 is queued (job 156137217178, no steps).
+
+
+## Increment 1395 — BOS array-reference graph audit
+- Completed cross-layer static audit of Lexer record descriptors and Parser AST materialization.
+- Existing consolidated tests already cover self/mutual cycles, shared/overlapping references, exact region boundaries, empty references, path cleanup, depth and node-budget limits.
+- No reproducible correctness gap found; no source change or duplicate test added.
+- CI run 50601485994 is still queued (job 156137217178, no steps). Runtime validation remains unconfirmed.
