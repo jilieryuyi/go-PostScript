@@ -1689,7 +1689,7 @@ func FuzzParserNeverPanics(f *testing.F) {
 	f.Add([]byte("[42 <4"))
 	f.Add([]byte("[42 <4142"))
 	f.Add([]byte{'%', ' ', 'h', 'e', 'a', 'd', 'e', 'r', '\r', '\n', '[', '4', '2', ' ', '<', '4', '1', '4', '2'})
-f.Add([]byte("[ (\\1"))
+	f.Add([]byte("[ (\\1"))
 	f.Add([]byte("[ (\\12"))
 	f.Add([]byte{'%', ' ', 'h', 'e', 'a', 'd', 'e', 'r', '\r', '\n', '[', ' ', '(', '\\', '1', '2', '3'})
 	f.Add([]byte("[ (\\1X) ] /after 9"))
