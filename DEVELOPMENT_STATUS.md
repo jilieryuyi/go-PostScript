@@ -716,3 +716,10 @@
 - [x] CI #3637 passed gofmt, full tests, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
 - Final source commit: `ae7a28caa32c35a19e7895274613352b0da7a382`.
 - Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
+
+
+## Increment 1446 — IN PROGRESS
+- [x] Added public-source coverage for a nested BOS dictionary value followed by a CRLF comment and a subsequent ASCII dictionary pair.
+- [x] Asserted BOS wrapper and post-comment key/value source spans and AST order.
+- [ ] Hosted CI validation pending for source commit `7762930b57b7d33933aba024a01bbfba7ee725b2`.
+- Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
