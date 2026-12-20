@@ -7467,3 +7467,10 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Increment 1347's gofmt correction is on main.
 - [ ] Current-source tests, coverage, race, fuzz, and vet remain unverified pending #3512.
 - Plan archive: docs/plans/2026-12-20-ci-historical-diagnostics-increment-1348.md
+
+
+## Increment 1349 — Fix current VM test compile regression
+- [x] Confirmed current-source compile defect in vm/vm_test.go: two declarations attempted to bind a slice element to value and error.
+- [x] Corrected both assertions in-place; VM tests remain consolidated in vm/vm_test.go.
+- [ ] New revision CI and complete validation pending.
+- Plan archive: docs/plans/2026-12-20-vm-test-compile-fix-increment-1349.md
