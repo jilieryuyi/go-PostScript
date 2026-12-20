@@ -1904,3 +1904,12 @@
 - [x] Applied only the exact field-alignment changes in source commit 9770ef253c75f03dcfafa3b6df342f106430144f.
 - [ ] Replacement CI must pass all gates on the exact corrected source SHA before Increment 1516 is marked complete.
 - Status: FIX APPLIED — HOSTED CI PENDING.
+
+
+### Increment 1516 — Homogeneous Number Array ParseSource integration — COMPLETED
+- [x] Added 12 representative homogeneous-number-array representations through public ParseSource: signed 16/32-bit integers, fixed-point, big/little/native-endian float32.
+- [x] Covered top-level, array, procedure, and dictionary-value contexts; token bytes/spans, ArrayNode, child numeric kinds/values.
+- [x] Added zero-element success, invalid representation, truncated payload, non-finite value rejection, and failure-atomicity assertions.
+- [x] Tests consolidated in parser/parser_test.go; no new test file and no production changes.
+- [x] CI #3806 passed all gates on source SHA 9770ef253c75f03dcfafa3b6df342f106430144f: gofmt, full tests, Lexer/Parser 100% coverage, Race, three Fuzz targets, Vet, diagnostics upload, cleanup.
+- Plan: docs/plans/2026-12-21-postscript-homogeneous-number-array-parsesource-increment-1516.md.
