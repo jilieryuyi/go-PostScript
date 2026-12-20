@@ -7326,3 +7326,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Await runner allocation and inspect #3528 full test, coverage, Race, fuzz, and vet results.
 - [ ] After validation, proceed to the next concrete Parser gap; keep module tests consolidated and preserve 100.0% Lexer/Parser statement coverage.
 - Status: source validation blocked on GitHub-hosted runner queue; no new source changes and no pass claimed.
+
+
+### 2026-12-20 — Increment 1369: runner allocation blocker
+- [x] Archive `docs/plans/2026-12-20-runner-allocation-blocker-and-validation-gate-increment-1369.md`.
+- [x] Recheck #3528 and job `156105493117`: both remain queued, no steps/logs, source SHA unchanged, no newer run superseding it.
+- [x] Verify current tests remain grouped by module in `lexer/lexer_test.go`, `object/dictionary_test.go`, `object/object_test.go`, `parser/parser_test.go`, and `vm/vm_test.go`.
+- [x] Confirm the workflow has a `workflow_dispatch` trigger, but no dispatch action is available in this connected GitHub toolset; failed-job rerun is not applicable to a queued job.
+- [ ] Resolve hosted-runner allocation through repository owner / GitHub Actions support if queue persists.
+- [ ] Inspect full test, coverage, Race, fuzz, and vet results on source SHA `3f835d4`.
+- [ ] Resume Parser grammar/boundary audit only after validation; preserve 100.0% Lexer/Parser statement coverage.
+- Status: runner allocation is blocking source validation; no source changes and no green CI claim.
