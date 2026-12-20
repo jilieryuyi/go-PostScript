@@ -11,12 +11,14 @@ Branch: `main`
 
 ## Tasks
 - [x] Archive the incremental plan before source/test changes.
-- [ ] Add a table-driven regression for OperandStack, DictionaryStack, and ExecutionStack pointer replacement by an operator callback.
-- [ ] Assert Execute rejects each replacement, restores all original stack pointers, clears pending execution work, and allows a subsequent valid Execute.
-- [ ] Keep the regression in existing `vm/vm_test.go`.
+- [x] Add a table-driven regression for OperandStack, DictionaryStack, and ExecutionStack pointer replacement by an operator callback.
+- [x] Assert Execute rejects each replacement, restores all original stack pointers, clears pending execution work, releases the guard, and allows a subsequent valid Execute.
+- [x] Keep the regression in existing `vm/vm_test.go`; no new test file.
 - [ ] Run gofmt, focused VM tests, full Go tests, race, and vet where execution is available.
-- [ ] Inspect Actions runs and job-level results; distinguish queued/cancelled from executed tests.
-- [ ] Incrementally update development plan, status, and this archive.
+- [x] Inspect Actions and commit status: no workflow run or combined status checks are visible for the test commit.
+- [x] Incrementally update development plan, status, and this archive.
 
 ## Validation
-- No local test execution result is assumed at planning time.
+- Test commit: `8fab845f0091ae149e241ce7ffe5180775e99e50` (`test(vm): verify context stack identity rollback`).
+- No workflow run or combined status checks are visible for this commit.
+- Local gofmt, focused VM tests, full tests, race, fuzz, and vet remain unverified; no pass is claimed.
