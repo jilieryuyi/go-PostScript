@@ -41848,3 +41848,68 @@ func TestSyntaxErrorNilReceiverError(t *testing.T) {
 		t.Fatalf("nil SyntaxError.Error() = %q, want %q", got, want)
 	}
 }
+
+
+// TestParseHomogeneousIEEE754NonFiniteSourceToAST rejects exceptional
+// binary32 values after decoding every IEEE/native and byte-order encoding.
+// This pins the Lexer-to-Parser validation boundary using actual source bytes.
+func TestParseHomogeneousIEEE754NonFiniteSourceToAST(t *testing.T) {
+	encodings := []struct {
+		name      string
+		code      byte
+		order     binary.ByteOrder
+		native    bool
+		littleHdr bool
+	}{
+		{name: "ieee-big-endian", code: 48, order: binary.BigEndian},
+		{name: "native-big-header", code: 49, order: binary.NativeEndian, native: true},
+		{name: "ieee-little-endian", code: 176, order: binary.LittleEndian, littleHdr: true},
+		{name: "native-little-header", code: 177, order: binary.NativeEndian, native: true, littleHdr: true},
+	}
+	patterns := []struct {
+		name string
+		bits uint32
+	}{
+		{name: "positive-infinity", bits: 0x7f800000},
+		{name: "negative-infinity", bits: 0xff800000},
+		{name: "quiet-nan", bits: 0x7fc12345},
+	}
+
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			for _, pattern := range patterns {
+				t.Run(pattern.name, func(t *testing.T) {
+					source := []byte{149, encoding.code, 0, 1}
+					if encoding.littleHdr {
+						source[2], source[3] = 1, 0
+					}
+					payload := make([]byte, 4)
+					encoding.order.PutUint32(payload, pattern.bits)
+					source = append(source, payload...)
+
+					tokens, err := lexer.New(source).All()
+					if err != nil {
+						t.Fatalf("lex homogeneous binary32 source: %v", err)
+					}
+					if len(tokens) != 2 || tokens[0].Kind != lexer.HomogeneousNumberArray || tokens[1].Kind != lexer.EOF {
+						t.Fatalf("tokens = %#v, want homogeneous array and EOF", tokens)
+					}
+					program, err := New(tokens).Parse()
+					if program != nil {
+						t.Fatalf("program = %#v, want rejection of non-finite element", program)
+					}
+					syntaxErr, ok := err.(*SyntaxError)
+					if !ok {
+						t.Fatalf("parse error = %T (%v), want *SyntaxError", err, err)
+					}
+					if syntaxErr.Message != "invalid homogeneous number array element: non-finite real" {
+						t.Fatalf("error message = %q, want non-finite homogeneous element diagnostic", syntaxErr.Message)
+					}
+					if syntaxErr.Position != tokens[0].Start {
+						t.Fatalf("error position = %+v, want array start %+v", syntaxErr.Position, tokens[0].Start)
+					}
+				})
+			}
+		})
+	}
+}
