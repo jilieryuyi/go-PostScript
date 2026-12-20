@@ -1102,6 +1102,10 @@
 
 
 ## Increment 1465 — IN PROGRESS
+- [x] Public ParseSource EOF cases implemented and added to the existing Fuzz corpus.
+- [x] Assertions cover lexical error parity, nil Program, and exact source coordinates.
+- [x] Test cases remain in parser/parser_test.go; no new test file or production change.
+- [ ] Hosted CI validation pending.
 - [x] Detailed development plan archived before implementation.
 - [ ] Public ParseSource EOF coverage for unterminated ASCII85 strings.
 - [ ] Exact lexical error parity, nil Program, and source-coordinate assertions.
