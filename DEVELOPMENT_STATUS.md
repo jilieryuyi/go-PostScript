@@ -880,3 +880,8 @@
 
 - [x] CI #3652 Race detector, Lexer grammar Fuzz, and Parser source grammar Fuzz passed.
 - [ ] Parser arbitrary-token-stream Fuzz, Vet, and final cleanup remain pending; increment remains open.
+
+## Increment 1453 — COMPLETED
+- [x] Public nested numeric-form ParseSource integration regression and parity Fuzz seed committed to `main`.
+- [x] CI #3652 (`50639603669`) passed all configured gates on source SHA `6e93bd12f76b97c6d1195b7a54175b2a8dd8ed28`.
+- [x] Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
