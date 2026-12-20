@@ -1606,3 +1606,10 @@
 - CI #3729 (run 50659361240) found one extra blank line before the new function; fixed in source commit `6a764e42a26cb4f33abf8a336631807bf93321aa`. The initial run was cancelled after the correction push; its other executed steps do not count as a complete pass.
 - CI #3730 (run 50659485831) passed all 20 workflow steps on that exact source SHA: gofmt, full tests, both 100% statement coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
 - No production changes or new test files; Parser tests remain consolidated in parser/parser_test.go.
+
+
+## 2026-12-21 — Increment 1488 planned
+- Audited the public resolver pipeline: ParseSource lexes the complete source before constructing the Parser and invoking any resolver.
+- Existing tests cover resolver suppression for Parser/BOS preflight failures; Increment 1487 covers oversized decimal integer overflow through ParseSource without a resolver.
+- Identified a missing cross-boundary regression: a valid BOS root with a resolvable system name precedes a late oversized ASCII decimal integer. The lexical failure must suppress even the earlier root's resolver side effect.
+- Archived Increment 1488 before implementation. Test remains in parser/parser_test.go; no new file or production change planned absent a reproduced defect.
