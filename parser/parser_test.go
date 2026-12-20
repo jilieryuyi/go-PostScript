@@ -46117,7 +46117,7 @@ func TestParseSourcePreservesRawNonUTF8NameBytesAcrossNestedComposites(t *testin
 }
 
 func TestParseSourceEveryHighBitNameByteRoundTrips(t *testing.T) {
-	nameBytes := make([]byte, 0xFF-0xA0+1)
+	nameBytes := make([]byte, 0, 0xFF-0xA0+1)
 	for value := 0xA0; value <= 0xFF; value++ {
 		nameBytes = append(nameBytes, byte(value))
 	}
