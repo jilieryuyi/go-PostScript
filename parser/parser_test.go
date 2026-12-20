@@ -45804,6 +45804,7 @@ func TestParseSourceNestedHashSuffixedNamesRemainOrdinaryNameData(t *testing.T) 
 		return position
 	}
 
+	nextSearchOffset := 0
 	assertName := func(parent Node, index int, kind lexer.Kind, spelling, value string, executable bool) {
 		t.Helper()
 		if index >= len(parent.Children) {
@@ -45816,10 +45817,12 @@ func TestParseSourceNestedHashSuffixedNamesRemainOrdinaryNameData(t *testing.T) 
 				index, node, kind, spelling, value, executable)
 			return
 		}
-		start := strings.Index(source, spelling)
-		if start < 0 {
-			t.Fatalf("source does not contain name spelling %q", spelling)
+		relativeStart := strings.Index(source[nextSearchOffset:], spelling)
+		if relativeStart < 0 {
+			t.Fatalf("source does not contain name spelling %q after byte %d", spelling, nextSearchOffset)
 		}
+		start := nextSearchOffset + relativeStart
+		nextSearchOffset = start + len(spelling)
 		wantStart, wantEnd := positionAt(start), positionAt(start+len(spelling))
 		if node.Token.Start != wantStart || node.Token.End != wantEnd {
 			t.Errorf("name %q span = [%+v, %+v), want [%+v, %+v)",
