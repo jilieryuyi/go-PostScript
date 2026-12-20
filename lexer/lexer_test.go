@@ -13028,7 +13028,6 @@ func TestBinaryPayloadRangeFitsUsesWidePayloadLength(t *testing.T) {
 	}
 }
 
-
 func TestLexBOSHeaderCRLFAcrossStagedReads(t *testing.T) {
 	// The CR terminates the three-byte normal-header prefix; the LF is the
 	// first byte of the staged extended-size read and must count as one CRLF.
@@ -13036,5 +13035,35 @@ func TestLexBOSHeaderCRLFAcrossStagedReads(t *testing.T) {
 	_, err := New(source).Next()
 	if err == nil || !strings.Contains(err.Error(), "extended sequence length exceeds input size") {
 		t.Fatalf("Next() error = %v, want extended-size bounds error after staged CRLF", err)
+	}
+}
+
+func TestLexBOSHeaderCRLFCrossesIntoPayload(t *testing.T) {
+	// The final normal-header byte is CR and the first payload byte is LF.
+	// The CRLF pair straddles the staged header/payload reads and counts once.
+	payload := bosObject(10, 0, 0, false)
+	payload = append(payload, bosObject(3, 249, 16, false)...)
+	payload = append(payload, bytes.Repeat([]byte{'a'}, 249)...)
+	source := bosNormal(128, 1, payload, false)
+
+	tokens, err := New(source).All()
+	if err != nil {
+		t.Fatalf("All() error = %v", err)
+	}
+	if len(tokens) != 2 || tokens[0].Kind != BinaryObjectSequence || tokens[1].Kind != EOF {
+		t.Fatalf("tokens = %#v, want BOS token and EOF", tokens)
+	}
+	if got := tokens[0].End; got.Offset != len(source) || got.Line != 2 || got.Column != 1 {
+		t.Fatalf("BOS end = %+v, want offset %d line 2 column 1", got, len(source))
+	}
+}
+
+func TestLexBOSNameRangeRejectsUnalignedPayloadEnd(t *testing.T) {
+	payload := bosObject(1, 0, 7, false)
+	payload = append(payload, bosObject(3, 8, 17, false)...)
+	payload = append(payload, []byte("abcdefgh")...)
+	_, err := New(bosNormal(128, 2, payload, false)).Next()
+	if err == nil || !strings.Contains(err.Error(), "object-record region boundary is not 8-byte aligned") {
+		t.Fatalf("Next() error = %v, want unaligned object-record boundary diagnostic", err)
 	}
 }
