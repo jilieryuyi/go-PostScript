@@ -22,9 +22,9 @@ Other CI:
 | Item | Work | Status |
 |---|---|---|
 | 1366.1 | Retrieve and inspect CI #50590992192 diagnostics | [x] Complete |
-| 1366.2 | Replace W-rooted assertion with path-aware X/Y/Z/scalar shape checks | [ ] Pending |
-| 1366.3 | Preserve W-rooted maxDepth boundary (fail 3, pass 4) | [ ] Pending |
-| 1366.4 | Commit in existing parser/parser_test.go on main | [ ] Pending |
+| 1366.2 | Replace W-rooted assertion with path-aware X/Y/Z/scalar shape checks | [x] Complete |
+| 1366.3 | Preserve W-rooted maxDepth boundary (fail 3, pass 4) | [x] Complete — unchanged |
+| 1366.4 | Commit in existing parser/parser_test.go on main | [x] Complete — 3f835d4 |
 | 1366.5 | Re-run normal/Race, coverage, fuzz, vet and inspect CI | [ ] Pending |
 
 ## Guardrails
@@ -32,3 +32,11 @@ Other CI:
 - Keep Parser tests in `parser/parser_test.go`.
 - Do not modify production parser cycle semantics for a test-only shape mismatch.
 - Do not claim CI green until full workflow success.
+
+
+## Progress update
+- [x] Replaced `assertFromW` delegation with explicit path-aware assertions: X.Y closes at active X; X.Z closes at active W; scalar sibling is retained.
+- [x] W-rooted depth boundary remains fail=3/pass=4.
+- [x] Test commit: `3f835d465b4d2554d025c510df02049d4f6c154b`.
+- [x] New CI #50591252299 detected; queued at last check.
+- [ ] Inspect full CI result.
