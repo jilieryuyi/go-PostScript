@@ -1930,3 +1930,10 @@
 - [ ] Keep tests in `parser/parser_test.go`; no new test file.
 - [ ] Complete hosted CI on the final source SHA.
 - Plan: `docs/plans/2026-12-21-postscript-bos-undefined-object-type-parse-source-increment-1509.md`.
+
+ 
+### Increment 1509 implementation — CI pending
+- [x] Added complete undefined BOS type-code ParseSource matrix (121 codes × 2 executable flags × 4 encodings × 4 contexts).
+- [x] Verified assertions cover exact type-specific LexError, no partial Program, and exact introducer offset/line/column.
+- [x] Tests remain in `parser/parser_test.go`; no new test file or production change.
+- [ ] CI pending on source SHA `5f0054cdfe088697a77f4646461ac6eeada2269c`.
