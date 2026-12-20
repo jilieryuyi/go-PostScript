@@ -10,12 +10,12 @@ Strengthen the Increment 1413 comment-context matrix by crossing every binary-to
 - [x] 1414.1 Inspect existing grouped Lexer tests and confirm the missing cross-product.
 - [x] 1414.2 Extended the existing `TestLexBinaryTokenIntroducersRemainDataInStringsAndComments` in `lexer/lexer_test.go`; do not add a new test file.
 - [x] 1414.3 Assert the post-comment `tail` name is emitted for each byte/terminator pair.
-- [ ] 1414.4 Run gofmt, focused Lexer tests, and `go test ./...` where execution is available.
+- [ ] 1414.4 Re-run gofmt, focused Lexer tests, and `go test ./...` after the formatting correction; prior CI #3592 failed its gofmt gate, while package coverage and coverage enforcement passed and Race passed.
 - [x] 1414.5 Committed the test-only change directly to `main`.
 - [ ] 1414.6 Update this plan and the repository development documents with actual test and CI outcomes.
 
 ## Implementation checkpoint
-- Test-only change committed directly to `main`: `db7a50727eea3baab6aeeb14cb993c5c4766c99b`.
+- Test-only change committed directly to `main`: `db7a50727eea3baab6aeeb14cb993c5c4766c99b`; gofmt correction committed as `236a0978586a73b8e63d4a909fb5312458623fce`.
 - The single existing matrix test now checks all 32 introducer bytes against LF, CR, CRLF, and Form Feed comment endings (128 byte/ending combinations). No new test file or production code change.
 - CI #3591 (`50606812314`) was cancelled after this source push superseded its queued run. The replacement push workflow has not appeared in the commit-run query yet; execution is not verified.
 
