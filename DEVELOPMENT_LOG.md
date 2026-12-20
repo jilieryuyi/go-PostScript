@@ -2282,3 +2282,9 @@
 - CI #3827 / run 50682407384 passed all 17 steps on exact source SHA `28adea6ad4e7bcd40d19deef042e2987d2318387`: gofmt, full tests, 100% Lexer/Parser statement coverage, Race, all three Fuzz targets, Vet, coverage and diagnostics uploads.
 - CI #3826's gofmt-only failure on the pre-format commit was corrected before #3827; no other failure remained.
 - Increment 1528 is formally COMPLETED; no production code or new test file was needed.
+
+## 2026-12-21 — Increment 1529 plan archived
+- Created docs/plans/2026-12-21-native-mixed-encoding-postscript-corpus-increment-1529.md before implementation.
+- The increment targets the remaining evidence gap: a natively authored external PostScript/EPS source whose original bytes contain mixed ASCII and binary token encodings. The existing Dore Tree mixed variant is a controlled mutation and is not represented as a native mixed-encoding source.
+- Scope is constrained to a bounded, rights-cleared fixture under testdata/postscript/ and regression coverage in the existing parser/parser_test.go; no new test file.
+- Status: PLANNED. No source fixture, implementation, or test/CI result is claimed yet.
