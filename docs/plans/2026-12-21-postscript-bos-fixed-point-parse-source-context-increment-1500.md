@@ -29,3 +29,12 @@ For both selected fixed-point scales, signed int32 boundary mantissas decode to 
 
 ## Dependency / baseline
 - Increment 1499 source SHA `94dc97a6d923baaba8c42874d8e44ffe63f3cb49` passed CI #3761 (run `50666861311`), including all workflow steps.
+
+
+## CI #3762 diagnosis and correction
+- Initial source SHA: `0193837f36336740e3deafb27eb88d2fb8a12bef`; workflow run `50667344360` failed in both `go test ./...` and `go test -race ./...`.
+- Retrieved the completed job log. The failures were limited to token types 130/131 at scales 1 and 31. The fixture incorrectly wrote nonzero-scale fixed-point mantissas in host-native byte order.
+- Token types 130/131 select native byte order only for IEEE-754 real payloads (BOS Type 2 with Length 0). For nonzero fixed-point scales, mantissas continue to use the BOS sequence byte order. This is confirmed by the decoder branch: the native-real flag is consulted only in the zero-scale IEEE-754 case.
+- Corrected the test fixture to encode fixed-point mantissas using the sequence byte order for all token types 128–131. No production code change is indicated.
+- CI #3762's formatting and 100% coverage gates passed; all three Fuzz targets and `go vet` passed. The ordinary and race test steps failed due to the same fixture expectation error.
+- Correction committed on `main` as `a7188c74884ba42e5fa0cc39d1028bf07f57e504`; full CI for this corrected SHA is required before marking Increment 1500 complete.
