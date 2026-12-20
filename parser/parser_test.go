@@ -5106,10 +5106,8 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 	for i := 0; i < 2; i++ {
 		branch := sharedCycleNode.Children[i]
 		if branch.Kind != ArrayNode || len(branch.Children) != 1 ||
-			branch.Children[0].Kind != ArrayNode || len(branch.Children[0].Children) != 1 ||
-			branch.Children[0].Children[0].Kind != ArrayNode ||
-			len(branch.Children[0].Children[0].Children) != 0 {
-			t.Errorf("shared-cycle sibling %d did not independently expand and close: %#v", i, branch)
+			branch.Children[0].Kind != ArrayNode || len(branch.Children[0].Children) != 0 {
+			t.Errorf("shared-cycle sibling %d did not independently expand and close at its repeated array index: %#v", i, branch)
 		}
 	}
 	lastSibling := sharedCycleNode.Children[2]
@@ -5244,8 +5242,10 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 		if node.Kind != ArrayNode || len(node.Children) != 1 ||
 			node.Children[0].Kind != ArrayNode || len(node.Children[0].Children) != 1 ||
 			node.Children[0].Children[0].Kind != ArrayNode ||
-			len(node.Children[0].Children[0].Children) != 0 {
-			t.Errorf("%s = %#v, want two wrappers ending in a finite cycle leaf", label, node)
+			len(node.Children[0].Children[0].Children) != 1 ||
+			node.Children[0].Children[0].Children[0].Kind != ArrayNode ||
+			len(node.Children[0].Children[0].Children[0].Children) != 0 {
+			t.Errorf("%s = %#v, want two wrappers plus the shared self-cycle and its finite closing leaf", label, node)
 		}
 	}
 	assertCycleLeaf("first multi-wrapper sibling", multiWrapperNode.Children[0])
@@ -5459,10 +5459,14 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 	if secondSharedCycleEntry.Kind != ArrayNode || len(secondSharedCycleEntry.Children) != 2 {
 		t.Errorf("second shared-cycle entry = %#v, want B with two cycle-closing children", secondSharedCycleEntry)
 	} else {
-		for i, child := range secondSharedCycleEntry.Children {
-			if child.Kind != ArrayNode || len(child.Children) != 0 {
-				t.Errorf("second shared-cycle entry child %d = %#v, want finite cycle leaf", i, child)
-			}
+		firstBranch := secondSharedCycleEntry.Children[0]
+		if firstBranch.Kind != ArrayNode || len(firstBranch.Children) != 1 ||
+			firstBranch.Children[0].Kind != ArrayNode || len(firstBranch.Children[0].Children) != 0 {
+			t.Errorf("second shared-cycle entry first branch = %#v, want one wrapper ending in a finite cycle leaf", firstBranch)
+		}
+		secondBranch := secondSharedCycleEntry.Children[1]
+		if secondBranch.Kind != ArrayNode || len(secondBranch.Children) != 0 {
+			t.Errorf("second shared-cycle entry second branch = %#v, want finite cycle leaf", secondBranch)
 		}
 	}
 	repairedMixedSibling := mixedEmptyCycleNode.Children[3]
