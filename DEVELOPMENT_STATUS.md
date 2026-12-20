@@ -2616,3 +2616,10 @@
 - [ ] Native mixed ASCII/binary source bytes and individual redistribution rights verified.
 - [ ] Fixture, Parser integration test, and exact-SHA CI acceptance pending.
 - Plan: docs/plans/2026-12-21-native-mixed-encoding-postscript-corpus-increment-1529.md.
+
+
+### Increment 1529 — IN PROGRESS / SOURCE DISCOVERY BLOCKED
+- [x] Ghostscript upstream tree audited; no obvious qualifying interpreter fixture found.
+- [x] Code Golf binary-token sample rejected because its author reports Ghostscript execution errors and no byte-exact source is provided.
+- [ ] Verified native mixed-token sample and fixture-specific rights clearance.
+- [ ] Parser integration regression and current-HEAD CI acceptance.
