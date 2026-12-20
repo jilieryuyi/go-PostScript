@@ -2267,3 +2267,9 @@
 - [x] Added a cross-package regression to existing `vm/vm_test.go` covering direct BOS execution and deferral within an ASCII procedure until `exec`.
 - [x] Test uses public Parser, object conversion, and VM APIs with an explicitly encoded 31-byte BOS sample; no external binary content copied.
 - [ ] Hosted CI full acceptance; repair any failures before completion.
+
+
+### Increment 1530 — COMPLETED
+- [x] Plan recorded before implementation: `docs/plans/2026-12-21-bos-runtime-execution-context-increment-1530.md`.
+- [x] Added end-to-end BOS regression to existing `vm/vm_test.go` for top-level execution and deferral inside ASCII procedure until `exec`.
+- [x] Full CI #3840 passed on `06fd7b7084f1dffe45d1295de2b0c9a7275267c0`: gofmt, `go test ./...`, Lexer/Parser 100% coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload.
