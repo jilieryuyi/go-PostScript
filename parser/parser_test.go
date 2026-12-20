@@ -186,8 +186,8 @@ func TestNewWithMaxDepthAndSystemNameResolver(t *testing.T) {
 		})
 		program, err := NewWithMaxDepthAndSystemNameResolver(tokens, 1, resolver).Parse()
 		syntaxErr, ok := err.(*SyntaxError)
-		if program != nil || !ok || syntaxErr.Message != "binary object nesting depth exceeded" {
-			t.Fatalf("Parse() = (%#v, %v), want binary nesting-depth SyntaxError", program, err)
+		if program != nil || !ok || syntaxErr.Message != "maximum composite nesting depth exceeded" {
+			t.Fatalf("Parse() = (%#v, %v), want composite-depth SyntaxError", program, err)
 		}
 		if calls != 0 {
 			t.Fatalf("Resolver calls = %d, want none before depth preflight succeeds", calls)
