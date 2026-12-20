@@ -1393,5 +1393,21 @@
 - [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-lexer-all-exponent-overflow-atomicity-increment-1483.md`.
 - [x] Test valid numeric overflow through All() at offset zero and after valid prefix tokens.
 - [x] Assert nil partial tokens, exact LexError origin, Next()/All() parity, and deterministic cursor state.
-- [ ] Keep tests in lexer/lexer_test.go; no new test file.
-- [ ] Full hosted CI validation pending.
+- [x] Keep tests in lexer/lexer_test.go; no new test file.
+- [x] CI #3724 (run `50657798916`) passed the complete workflow on corrected source SHA `a3d5bdda1140ab4c618b55fb7ce81f4fb456f8f0`: gofmt, full tests, Lexer/Parser 100% coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
+
+
+## Increment 1483 — COMPLETED
+- [x] Added Lexer.All() decimal exponent overflow atomicity coverage for four cases: input start, after an integer, after a CRLF-separated real, and exponent-parser-range overflow.
+- [x] Verified nil partial tokens, exact *LexError position/message, Next()/All() parity, and deterministic cursor state.
+- [x] CI #3723 exposed a gofmt alignment error; corrected the four struct-field alignments in commit `a3d5bdda1140ab4c618b55fb7ce81f4fb456f8f0`.
+- [x] CI #3724 (run `50657798916`) passed all workflow steps on the corrected source SHA: formatting, full tests, both 100% coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
+- [x] Tests remain consolidated in `lexer/lexer_test.go`; no production change or new test file.
+
+## Increment 1484 — Lexer.All() decimal exponent overflow suffix recovery
+- [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-lexer-all-exponent-overflow-suffix-recovery-increment-1484.md`.
+- [ ] Add overflow cases with valid source suffixes, including after a valid prefix and CRLF.
+- [ ] Assert All() error position, nil partial tokens, and cursor at the overflow token end.
+- [ ] Resume with Next() and verify suffix token values/kinds/source positions.
+- [ ] Keep tests consolidated in `lexer/lexer_test.go`; no production change unless a defect is demonstrated.
+- [ ] Full hosted CI validation required before completion.
