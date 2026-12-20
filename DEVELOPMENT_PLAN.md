@@ -386,3 +386,11 @@
 - [ ] gofmt, focused/full tests, coverage, Race, Fuzz, Vet, and hosted CI validation remain pending; no local Go execution is claimed.
 - Source commit `d9dadff9e10709c3b45f0b3210401fc3af74062f` triggers a replacement CI run. Previous run #3597 (50609533181) was still queued at inspection and is superseded/cancelled by the newer source push; neither is a pass.
 - Plan: `docs/plans/2026-12-20-hex-string-source-span-preservation-increment-1419.md`.
+
+
+## Increment 1420 — Hex-string adjacent-token boundary matrix
+- [x] Rechecked CI #3598 and confirmed ASCII85 adjacency already had broad coverage.
+- [x] Added `TestLexHexStringAdjacentTokenBoundaries` to the existing `lexer/lexer_test.go` for literal/immediately-evaluated names, literal strings, another hex string, and composite delimiters immediately after a hex string.
+- [x] Asserted token kinds, raw token text, exact spans, decoded first-string value, and EOF position.
+- [ ] Formatting, focused/full tests, coverage, Race, Fuzz, Vet, and hosted CI validation pending; no test pass is claimed.
+- Source commit: `b32450070bfe562ed7a002b529f478bd7f26222d`; plan: `docs/plans/2026-12-20-hex-string-adjacent-token-boundaries-increment-1420.md`.
