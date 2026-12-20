@@ -47,3 +47,8 @@ Strengthen the end-to-end Lexer → Parser public-source evidence by combining d
 - [x] CI #3651 reported gofmt failure on source commit `5b404b33bbad18c1ced218bf919057e522f1b190`; the test step was skipped.
 - [x] Inspection of the appended test showed an extra blank line before its declaration and an extra trailing blank line at EOF; corrected both in source commit `6e93bd12f76b97c6d1195b7a54175b2a8dd8ed28`.
 - [ ] Validate the formatting-fix commit through every hosted CI gate.
+
+## Replacement CI progress
+- [x] Replacement run #3652 (`50639603669`) started for formatting-fix source SHA `6e93bd12f76b97c6d1195b7a54175b2a8dd8ed28`.
+- [x] Hosted gofmt check passed.
+- [ ] Full tests and remaining coverage/Race/Fuzz/Vet gates are still running; no final pass claimed.
