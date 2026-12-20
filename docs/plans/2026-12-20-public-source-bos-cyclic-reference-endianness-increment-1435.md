@@ -10,9 +10,9 @@ Extend the public-source BOS byte-order matrix from acyclic subsidiary arrays to
 - [x] 1435.1 Verify CI #3619 passed gofmt, full tests, 100% Lexer/Parser statement coverage, Race, all Fuzz targets and Vet for Increment 1434.
 - [x] 1435.2 Inspect `TestParseBOSArrayReferenceGraphsEndToEnd` and existing source integration tests; identify gap: two-node cycles are exercised through manually tokenized input only for BOS type 128, not the four public-source byte-order variants.
 - [x] 1435.3 Archive this plan before implementation; extend existing `parser/parser_test.go` only.
-- [ ] 1435.4 Build a public source case per BOS token type 128–131 with a two-node Type 9 reference cycle and ASCII names before/after.
-- [ ] 1435.5 Assert maxDepth 3 rejects cycle closure and maxDepth 4 accepts it for all four variants.
-- [ ] 1435.6 Assert finite AST cycle leaf, expected top-level order, and prefix/suffix preservation.
+- [x] 1435.4 Added public-source cases for all four BOS token types (128–131), each with a two-node Type 9 cycle and ASCII prefix/suffix.
+- [x] 1435.5 Asserted maxDepth 3 rejects cycle closure and maxDepth 4 accepts it for all four variants.
+- [x] 1435.6 Asserted finite AST cycle leaf and reference metadata, top-level order, and prefix/suffix preservation.
 - [ ] 1435.7 Run gofmt, full tests, retain 100% Lexer/Parser statement coverage.
 - [ ] 1435.8 Verify hosted CI including Race, all Fuzz targets and Vet; repair evidence-backed failures.
 - [ ] 1435.9 Update syntax matrix and development records with exact evidence; close only after hosted CI succeeds.
