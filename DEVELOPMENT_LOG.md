@@ -141,3 +141,12 @@
 - 当前 `radixDigits`、`parseNumber` 的无符号校验和 ParseUint/位模式转换与规范一致。现有测试覆盖带符号 radix 形式拒绝及错误候选回退为 Name；不需要新增重复用例或生产改动。
 - 规范来源：https://www.adobe.com/jp/print/postscript/pdfs/PLRM.pdf
 - Increment 1383 的 CI 验收仍等待 #3550（`50598974099`），不能因规范审查完成而标记整体完成。
+
+
+## 2026-12-20 — Increment 1385: CI queue reconciliation
+- 检查 main 最新 HEAD、最近提交和 Actions 最近 20 次运行；当前 HEAD 为文档提交，实际源代码验证目标为 `9c36ddc9f64fd0ba62f718cd12f3444a65d68d1b`。
+- 检查 CI #3541 的 job steps：gofmt 因额外空行失败，Lexer 语句覆盖率为 99.7%，Parser 为 100%；测试步骤因格式门禁失败而跳过。Race、三个 Fuzz 任务和 Vet 已完成。
+- 核对后续格式修复、ASCII85 decoder 错误路径覆盖及精确 IEEE 754 midpoint fixture 修正；没有据此提前宣称最新源代码通过。
+- 检查 #3550（run `50598974099`）：状态 pending，唯一 test job queued，尚无 Runner/steps。
+- 已增量归档计划，并更新 DEVELOPMENT_PLAN.md、DEVELOPMENT_STATUS.md；源代码推送继续等待 #3550 终态，避免 cancel-in-progress 反复取消。
+- Plan: `docs/plans/2026-12-20-ci-queue-source-validation-reconciliation-increment-1385.md`。
