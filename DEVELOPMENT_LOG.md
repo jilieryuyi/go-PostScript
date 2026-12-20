@@ -2099,3 +2099,13 @@
 - Test commit: a2fc6c2e8d9c80e0337df3d032feadaa07d8f69e.
 - Validation: not run locally; no test pass claimed. No CI run was returned for this commit; prior Go CI #3471 is cancelled.
 - Plan archive: docs/plans/2026-12-20-lexer-all-partial-error-contract-increment-1313.md.
+
+
+### Increment 1314 — Consolidate Lexer.All error-contract coverage
+- Re-reviewed the repository's existing Lexer API tests and found that Increment 1313 had introduced a duplicate test function instead of extending the existing consolidated test. This was corrected rather than retaining duplicate coverage.
+- Removed the duplicate function and strengthened the original TestLexerAllDiscardsPartialTokensOnLexicalError in lexer/lexer_test.go with exact diagnostic and final cursor assertions.
+- Appended a correction note to the Increment 1313 archive to preserve an accurate audit trail.
+- Test commit: 1f1cca9d864a94facd28dd76a79b7511eb1235d7.
+- CI: prior Increment 1313 test commit triggered Go CI #3473 (50579811729), but its test job was cancelled without logs. The correction commit has no associated run at archive time.
+- Validation: not run locally; no test pass claimed.
+- Plan archive: docs/plans/2026-12-20-lexer-all-error-test-consolidation-increment-1314.md.
