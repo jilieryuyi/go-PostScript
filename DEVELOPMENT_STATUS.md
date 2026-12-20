@@ -2740,3 +2740,11 @@
 - [x] Full pipeline tests grouped in existing `vm/vm_test.go`; no new test file.
 - [ ] Hosted CI acceptance pending.
 - Plan: `docs/plans/2026-12-21-bos-identity-cache-isolation-increment-1533.md`.
+
+
+## Increment 1533 — COMPLETED
+- [x] Cross-sequence BOS identity isolation verified through PostScript `eq`.
+- [x] Same-start/different-length BOS references remain distinct.
+- [x] Full pipeline tests grouped in existing `vm/vm_test.go`; no new test file.
+- [x] CI #3890 passed on exact verified SHA `91d4a978aa5bfddecd40e837093da3775cf4a156`, including format, full tests, 100% Lexer/Parser coverage, Race, three Fuzz targets, Vet, and diagnostics.
+- Plan: `docs/plans/2026-12-21-bos-identity-cache-isolation-increment-1533.md`.
