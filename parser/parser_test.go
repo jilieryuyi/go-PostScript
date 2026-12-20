@@ -32539,7 +32539,6 @@ func TestParseSourceNestedCompositesContainCyclicBOSRoots(t *testing.T) {
 	}
 }
 
-
 // TestParseSourceNestedBOSIEEE754NonFiniteRealsRejectAtEmbeddedSource verifies
 // that non-finite BOS real payloads nested in composites report the BOS span.
 func TestParseSourceNestedBOSIEEE754NonFiniteRealsRejectAtEmbeddedSource(t *testing.T) {
