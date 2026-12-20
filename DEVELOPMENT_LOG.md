@@ -731,3 +731,10 @@
 ### Increment 1440 CI formatting correction
 - CI #3630 (run `50616432761`) flagged one extra blank line before the new test comment; fixed in commit `b015cb924c340045ec30e1fe9948cecbab2474a7`.
 - Replacement CI pending; no production change.
+
+
+
+## 2026-12-20 — Increment 1440 validation closure
+- CI #3631 (run `50616536198`, final source SHA `b015cb924c340045ec30e1fe9948cecbab2474a7`) passed gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
+- Closed Increment 1440; detailed plan: `docs/plans/2026-12-20-public-source-nested-bos-ieee754-nonfinite-increment-1440.md`.
+- Source tests remain in `parser/parser_test.go`; no production code changes or new test files.
