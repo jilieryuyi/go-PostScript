@@ -412,7 +412,10 @@ func (l *Lexer) scanBinaryObjectSequence(start Position, typ byte) (Token, error
 	}
 	payloadSize := totalSize - headerSize
 	if payloadSize > len(l.src)-l.off {
-		return fail("truncated sequence payload")
+		// Both normal and extended headers declare the total sequence size.
+		// Keep one diagnostic for a declared sequence whose payload is not
+		// fully present, regardless of which header width carried the length.
+		return fail("extended sequence length exceeds input size")
 	}
 	payload := l.src[l.off : l.off+payloadSize]
 	seq, decodeErr := decodeBinaryObjectSequence(typ, topCount, totalSize, payload, little, l.systemNames)
