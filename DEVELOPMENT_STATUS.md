@@ -1949,3 +1949,14 @@
 - [x] Tests remain grouped in `parser/parser_test.go`; no new test file and no production change.
 - [x] CI #3787 (run `50672743180`) passed every step on source SHA `f23a6c8105d02aff9466055fcf3812da721df55b`: gofmt, `go test ./...`, Lexer/Parser 100% coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
 - Plan: `docs/plans/2026-12-21-postscript-bos-undefined-object-type-parse-source-increment-1509.md`.
+
+ 
+## Increment 1510 — BOS defined-type executable-attribute semantics — PLANNED
+- [x] Increment 1509 CI #3787 passed completely; previous increment archived as COMPLETED.
+- [x] Audited the per-type executable semantics in parser materialization.
+- [ ] Add consolidated defined-type × attribute-bit matrix through public ParseSource.
+- [ ] Cover four BOS encodings and four enclosing source contexts.
+- [ ] Assert effective executable state and AST/token semantics.
+- [ ] Keep tests in `parser/parser_test.go`; no new test file.
+- [ ] Complete hosted CI on final source SHA.
+- Plan: `docs/plans/2026-12-21-postscript-bos-defined-type-executable-attribute-increment-1510.md`.
