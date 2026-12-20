@@ -24,10 +24,10 @@ CI evidence: run #50589152149 / job #156098994082 (completed failure)
 | Item | Work | Status |
 |---|---|---|
 | 1363.1 | Archive CI evidence and verify failure locations | [x] Complete |
-| 1363.2 | Correct BOS depth boundary and wrapper-aware AST assertions | [ ] Pending |
-| 1363.3 | Correct repeated-BOS cursor expectation | [ ] Pending |
-| 1363.4 | Correct unresolved Type-6 fuzz parity assertion | [ ] Pending |
-| 1363.5 | Correct cycle graph assertion for Y-rooted traversals | [ ] Pending |
+| 1363.2 | Correct BOS depth boundary and wrapper-aware AST assertions | [x] Complete |
+| 1363.3 | Correct repeated-BOS cursor expectation | [x] Complete |
+| 1363.4 | Correct unresolved Type-6 fuzz parity assertion | [x] Complete — Type-3 and Type-6 misses covered |
+| 1363.5 | Correct cycle graph assertion for Y-rooted traversals | [x] Complete |
 | 1363.6 | Re-run CI; verify Parser tests/race while preserving 100% coverage | [ ] Pending |
 
 ## Guardrails
