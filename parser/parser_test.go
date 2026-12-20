@@ -33125,6 +33125,97 @@ func TestParseSourceBOSCRLFCommentPreservesFollowingDictionarySpans(t *testing.T
 	}
 }
 
+// TestParseSourceMultipleBOSValuesAcrossCRLFCommentsPreservesOrder verifies
+// repeated BOS dictionary values separated by CRLF comments retain exact
+// wrapper spans and surrounding ASCII key/value order.
+func TestParseSourceMultipleBOSValuesAcrossCRLFCommentsPreservesOrder(t *testing.T) {
+	prefix := []byte("[{<< /first ")
+	firstRecord := bosParserObject(1, 0, 1, false)
+	firstBOS := bosParserSource(128, 1, firstRecord)
+	firstStart := len(prefix)
+	source := append(append([]byte(nil), prefix...), firstBOS...)
+	firstEnd := len(source)
+
+	source = append(source, []byte(" % first payload\r\n /second ")...)
+	secondRecord := bosParserObject(1, 0, 2, false)
+	secondBOS := bosParserSource(128, 1, secondRecord)
+	secondStart := len(source)
+	source = append(source, secondBOS...)
+	secondEnd := len(source)
+	source = append(source, []byte(" % second payload\r\n /tail 3 >>}]")...)
+
+	positionAt := func(offset int) lexer.Position {
+		position := lexer.Position{Offset: offset, Line: 1, Column: 1}
+		for i := 0; i < offset; i++ {
+			switch source[i] {
+			case '\r':
+				position.Line++
+				position.Column = 1
+				if i+1 < offset && source[i+1] == '\n' {
+					i++
+				}
+			case '\n':
+				position.Line++
+				position.Column = 1
+			default:
+				position.Column++
+			}
+		}
+		return position
+	}
+
+	program, err := ParseSource(source)
+	if err != nil {
+		t.Fatalf("ParseSource() error = %v", err)
+	}
+	if program == nil || len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode ||
+		len(program.Nodes[0].Children) != 1 || program.Nodes[0].Children[0].Kind != ProcedureNode ||
+		len(program.Nodes[0].Children[0].Children) != 1 || program.Nodes[0].Children[0].Children[0].Kind != DictionaryNode {
+		t.Fatalf("program = %#v, want array/procedure/dictionary nesting", program)
+	}
+	dictionary := program.Nodes[0].Children[0].Children[0]
+	if len(dictionary.Children) != 6 {
+		t.Fatalf("dictionary children = %#v, want three key/value pairs", dictionary.Children)
+	}
+	wantKeys := []string{"first", "second", "tail"}
+	for i, want := range wantKeys {
+		key := dictionary.Children[i*2]
+		if key.Kind != AtomNode || key.Token.Kind != lexer.LiteralName || key.Token.Value != want {
+			t.Fatalf("dictionary key %d = %#v, want /%s", i, key, want)
+		}
+	}
+
+	for i, span := range [][2]int{{firstStart, firstEnd}, {secondStart, secondEnd}} {
+		value := dictionary.Children[i*2+1]
+		wantNumber := int64(i + 1)
+		if value.Kind != ArrayNode || len(value.Children) != 1 ||
+			value.Children[0].Token.Kind != lexer.Integer || value.Children[0].Token.Value != wantNumber {
+			t.Fatalf("BOS dictionary value %d = %#v, want BOS integer %d", i, value, wantNumber)
+		}
+		wantStart, wantEnd := positionAt(span[0]), positionAt(span[1])
+		if value.Token.Start != wantStart || value.Token.End != wantEnd {
+			t.Errorf("BOS wrapper %d span = %+v..%+v, want %+v..%+v",
+				i, value.Token.Start, value.Token.End, wantStart, wantEnd)
+		}
+	}
+
+	sourceText := string(source)
+	tailKeyOffset := strings.Index(sourceText, "/tail")
+	tailValueOffset := strings.LastIndex(sourceText, "3")
+	tailKey, tailValue := dictionary.Children[4], dictionary.Children[5]
+	if tailKey.Token.Start != positionAt(tailKeyOffset) ||
+		tailKey.Token.End != positionAt(tailKeyOffset+len("/tail")) {
+		t.Errorf("tail key span = %+v..%+v, want %+v..%+v",
+			tailKey.Token.Start, tailKey.Token.End, positionAt(tailKeyOffset), positionAt(tailKeyOffset+len("/tail")))
+	}
+	if tailValue.Token.Kind != lexer.Integer || tailValue.Token.Value != int64(3) ||
+		tailValue.Token.Start != positionAt(tailValueOffset) ||
+		tailValue.Token.End != positionAt(tailValueOffset+1) {
+		t.Errorf("tail value = %#v, want integer 3 at %+v..%+v",
+			tailValue, positionAt(tailValueOffset), positionAt(tailValueOffset+1))
+	}
+}
+
 // TestParseSourceBOSInDictionaryKeyAndValuePositions verifies that distinct
 // binary envelopes are retained as ordered dictionary operands.
 func TestParseSourceBOSInDictionaryKeyAndValuePositions(t *testing.T) {
