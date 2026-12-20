@@ -1189,3 +1189,10 @@
 - CI #3685 found one extra blank line between the existing hexadecimal EOF test and the new ASCII85 EOF test; the formatting gate failed and skipped the normal test step.
 - Removed the extra blank line in `86a944da5e1a0931994db77e9054ab5904110ddc`; a replacement full CI run is pending.
 - No test logic changed in this correction. Increment 1465 remains open until hosted CI passes.
+
+
+## 2026-12-20 — Increment 1464/1465 CI closure
+- CI #3687 (`50647173550`) completed successfully on source SHA `86a944da5e1a0931994db77e9054ab5904110ddc`.
+- Passed: gofmt, full `go test ./...`, Lexer and Parser 100.0% statement coverage reports and gates, Race Detector, Lexer grammar Fuzz, Parser source grammar Fuzz, Parser arbitrary-token-stream Fuzz, `go vet ./...`, diagnostics upload, and cleanup.
+- This final successful run validates both the corrected Increment 1464 hexadecimal EOF tests and Increment 1465 ASCII85 EOF tests.
+- Increment 1464 and Increment 1465 are both marked COMPLETE; test files remain grouped by module.
