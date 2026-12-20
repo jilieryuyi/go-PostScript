@@ -193,8 +193,8 @@
 - [x] Trace signed integer, fixed-point, IEEE-754, stream-endian and Native Endian decode paths.
 - [x] Cross-reference existing four-encoding IEEE-754 special-value and boundary tests.
 - [x] Cross-reference homogeneous-array signed 16/32-bit fixed-point boundary tests.
-- [ ] Add only proven missing BOS record-level numeric boundary tests to existing `lexer/lexer_test.go`.
-- [ ] Verify numeric payload byte order independently from record metadata byte order for token types 128–131.
+- [x] Add BOS record-level signed integer extrema and fixed-point extrema at scales 1/31 across token types 128–131 in existing `lexer/lexer_test.go`.
+- [x] Verify decode path separates stream-endian record metadata from Native Endian IEEE-754 payload interpretation for token types 130/131; retain existing four-variant IEEE-754 coverage.
 - [ ] Run targeted/full tests, race, fuzz, vet, gofmt and 100% Lexer/Parser statement coverage.
 - [ ] Reconcile CI #3564; queued job is not a passing validation.
 - Plan: `docs/plans/2026-12-20-bos-numeric-object-ieee754-audit-increment-1393.md`.
