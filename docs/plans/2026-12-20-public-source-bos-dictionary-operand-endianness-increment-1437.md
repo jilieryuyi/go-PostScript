@@ -28,3 +28,6 @@ Close the public-source integration gap for Binary Object Sequences used as both
 - The dictionary contains exactly the expected ordered operands (17, 29).
 - The following `/after` token retains its expected value and byte span.
 - Hosted CI passes all required validation steps for the final source revision.
+
+- Replacement CI #3625 (run `50615300972`) caught a stale `native: true` struct-literal field left after removing the native flag. The parser package consequently failed to compile; this was a test-fixture compile error, not a production defect.
+- Removed the stale field in commit `0244a6e3402d90ac6d6238353be799eb4ec87624`; next CI run is the validation gate.
