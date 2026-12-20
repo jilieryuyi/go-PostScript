@@ -850,3 +850,9 @@
 - The test verifies two BOS dictionary values, CRLF comment transitions, decoded integers, wrapper source spans, key order, and trailing ASCII source positions.
 - Source test commit: `00454758f273f95b0489a4a455f88944c868ffd8`; hosted CI pending.
 - No production changes or new test files.
+
+
+## 2026-12-20 — Increment 1447 validation closure
+- CI #3640 (run `50619021833`, final source SHA `00454758f273f95b0489a4a455f88944c868ffd8`) passed gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
+- Closed Increment 1447; detailed plan: `docs/plans/2026-12-20-multiple-bos-values-crlf-comments-increment-1447.md`.
+- Confirmed two BOS dictionary values preserve order and exact source spans across CRLF comment boundaries.
