@@ -6861,3 +6861,12 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Local gofmt/tests/race/vet/fuzz/coverage not run; no pass is claimed.
 - [ ] CI #3451 remained queued at inspection; final commit CI validation pending.
 - Plan archive: docs/plans/2026-12-20-parser-cross-level-ast-isolation-increment-1295.md.
+
+
+## Increment 1296 — Caller token-record mutation isolation
+- [x] Added a regression for caller mutation of token metadata and replacement of token slots after Parser construction.
+- [x] Verified intended snapshot fields: Kind, Text, Value, Start, End, Executable, and subsequent token record.
+- [x] Kept test in parser/parser_test.go; no new test file or production change.
+- [ ] Local gofmt/tests/race/vet/fuzz/coverage not run; no pass is claimed.
+- [ ] CI #3452 remained queued at inspection; final commit CI validation pending.
+- Plan archive: docs/plans/2026-12-20-parser-token-record-snapshot-increment-1296.md.
