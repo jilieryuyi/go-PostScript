@@ -12959,3 +12959,46 @@ func TestHasDecimalRadixPrefixBoundaries(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLexSystemNameResolverPanicsBecomeLexErrors(t *testing.T) {
+	tests := []struct {
+		name       string
+		source     []byte
+		wantOffset int
+	}{
+		{
+			name:       "direct binary system-name token",
+			source:     []byte{145, 17},
+			wantOffset: 2,
+		},
+		{
+			name:       "BOS system-name object",
+			source:     bosNormal(128, 1, bosObject(3, 0xffff, 17, false), false),
+			wantOffset: 4,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			resolver := SystemNameResolverFunc(func(uint32) (string, bool) {
+				panic("resolver failure")
+			})
+			l := NewWithSystemNameResolver(tt.source, resolver)
+			token, err := l.Next()
+			var lexErr *LexError
+			if !errors.As(err, &lexErr) {
+				t.Fatalf("Next() = (%#v, %T %v), want *LexError", token, err, err)
+			}
+			if !strings.Contains(lexErr.Message, "system-name resolver panicked (value type string)") {
+				t.Errorf("LexError message = %q, want contained resolver panic type", lexErr.Message)
+			}
+			if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+				t.Errorf("LexError position = %+v, want token start", lexErr.Position)
+			}
+			if l.off != tt.wantOffset {
+				t.Errorf("lexer offset after resolver panic = %d, want %d", l.off, tt.wantOffset)
+			}
+		})
+	}
+}
