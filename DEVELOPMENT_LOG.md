@@ -1791,3 +1791,9 @@
 - Formatting repair is confirmed effective; 100% Lexer/Parser coverage enforcement, three fuzz stages, and vet passed.
 - Race job failed on the same ordinary assertion failures; the race log contains no explicit data-race warning.
 - Created the package-by-package baseline repair plan. Increment 1267 streaming interpreter implementation is gated until the baseline is green.
+
+
+### 2026-12-20 — Increment 1268 first Lexer repair
+- Unified the diagnostic for a BOS declared sequence payload that is truncated, independent of normal versus extended header width.
+- Commit: `fb1ddba1de4ac98fcfe567bbf838f03ab236d82b`.
+- CI #3400 run `50566370207` is queued; no validation result claimed.
