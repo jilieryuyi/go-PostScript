@@ -2028,3 +2028,18 @@
 - [x] 1,024 table cases; tests remain in `parser/parser_test.go`.
 - [x] No production-code changes.
 - [ ] CI pending on source SHA `ab5837365df04e877cb5904633f5d1a5182d9bc1`.
+
+
+## Increment 1512 — Exhaustive BOS tag-byte domain and opaque-position accounting
+- [x] Added ParseSource coverage for all 256 tag-byte values across BOS token types 128–131 (1,024 cases).
+- [x] Verified opaque tag retention and following ASCII Integer offset/line/column, including CR and LF tag bytes.
+- [x] Kept tests in existing parser/parser_test.go; no production change or new test file.
+- [ ] CI acceptance pending: run #3796 targets style-only HEAD and is queued with no job yet; run #3795 was interrupted at Go setup, with test/format steps skipped. Do not mark Increment 1512 completed until a full replacement run passes all gates.
+
+## Increment 1513 — BOS truncated-frame ParseSource audit — PLANNED
+- [x] Incremental plan archived before implementation.
+- [ ] Reconcile CI #3796 before source changes.
+- [ ] Audit truncated normal/extended headers, record-count and payload boundaries through ParseSource.
+- [ ] Add only missing cases to existing Lexer/Parser test files; no new test file.
+- [ ] Verify positioned LexError, no partial Program, full tests, 100% package coverage, Race, Fuzz, Vet, and final hosted CI.
+- Plan: docs/plans/2026-12-21-postscript-bos-truncated-frame-parse-source-increment-1513.md.
