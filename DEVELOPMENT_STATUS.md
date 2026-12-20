@@ -2043,3 +2043,18 @@
 - [ ] Add only missing cases to existing Lexer/Parser test files; no new test file.
 - [ ] Verify positioned LexError, no partial Program, full tests, 100% package coverage, Race, Fuzz, Vet, and final hosted CI.
 - Plan: docs/plans/2026-12-21-postscript-bos-truncated-frame-parse-source-increment-1513.md.
+
+
+## Increment 1512 — Exhaustive BOS tag-byte domain and opaque-position accounting — COMPLETED
+- [x] Covered all 256 tag byte values through ParseSource across BOS token types 128–131 (1,024 cases).
+- [x] Verified tag preservation and following ASCII Integer token source position, including LF and CR tag values.
+- [x] Tests consolidated in `parser/parser_test.go`; no new file and no production changes.
+- [x] CI #3796 (run `50674695836`) passed every step on source SHA `ab5837365df04e877cb5904633f5d1a5182d9bc1`: gofmt, full tests, Lexer/Parser 100% coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
+
+## Increment 1513 — CRLF across BOS record-field boundaries — PLANNED
+- [x] Confirmed a valid type-5 string fixture can place CR in the tag byte and LF in the next length byte.
+- [ ] Test big/little-endian BOS encodings and all four token variants.
+- [ ] Assert tag/string preservation and following token line/column.
+- [ ] Keep tests in `parser/parser_test.go`; no new test file.
+- [ ] Complete hosted CI on final source SHA.
+- Plan: `docs/plans/2026-12-21-postscript-bos-crlf-record-field-boundary-increment-1513.md`.
