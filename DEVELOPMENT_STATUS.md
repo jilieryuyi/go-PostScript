@@ -7293,3 +7293,8 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Fixed canonical-name stack-index assertions, unknown encoded system-name handling, dictionary-copy operand retention, and noaccess-array error preservation.
 - [x] Reset intentionally retained operands between independent failed composite writes.
 - [ ] Current-source CI #3493 is queued; verify gofmt, vet, VM tests, and race before marking complete.
+
+
+## Increment 1331 — composite fixture capacity
+- [x] Raised the nested-composite access test operand capacity to avoid an incidental overflow while it intentionally preserves operands from failed operations.
+- [ ] Consolidated CI #3494 is queued; no validation pass claimed.
