@@ -7334,3 +7334,16 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] CI #50591252299 detected; queued.
 - [ ] Full validation pending.
 - Plan archive: `docs/plans/2026-12-20-bos-cycle-w-root-assertion-increment-1366.md`.
+
+
+
+## Increment 1367 — Nested W-rooted cycle closure
+- [x] Retrieve Go CI #50591252299 normal and Race logs; isolate the same W-rooted AST assertion failure.
+- [x] Trace the actual graph: W -> X -> Z -> W -> X. Z and W are materialized; W.X is the empty closure for active X.
+- [x] Correct `assertFromW` in existing `parser/parser_test.go` to assert Z -> W -> empty active-X closure.
+- [x] Clarify the path comment and failure label; no production parser changes and no new test file.
+- [x] Archive this increment in `docs/plans/2026-12-20-bos-cycle-nested-closure-increment-1367.md`.
+- [ ] Run focused Parser tests and inspect the new full Go CI run, including normal, Race, coverage, Fuzz, formatting and Vet.
+- [ ] Update coverage/acceptance status only after the new CI evidence is available.
+- Commits: `e628208509e5b5deda602821a198500cdf96734e` (initial nested closure assertion), `ec7b99458a5b6405c89f40ebe62d21277e1d33a5` (corrected explanatory path comment).
+- Prior CI #50591252299 failed normal and Race tests at the W-rooted assertion; gofmt, Lexer/Parser 100% coverage, all three fuzz jobs and `go vet ./...` passed. The full suite is not green yet.
