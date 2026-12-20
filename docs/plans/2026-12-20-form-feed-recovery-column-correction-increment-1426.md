@@ -17,7 +17,7 @@ Correct the one failing recovery assertion identified by CI #3604, preserving th
 - [x] 1426.2 Trace byte offsets and line/column updates through `skipSpaceAndComments`, `advance`, and malformed hex recovery.
 - [x] 1426.3 Correct the existing table row in `lexer/lexer_test.go` to expect token span column 5..7; keep EOF derived from the corrected end position.
 - [x] 1426.4 Update Increment 1425/1426 plan, status and development log with CI evidence and the correction.
-- [ ] 1426.5 Trigger replacement CI and verify standard tests, Race, coverage, Fuzz and Vet; repair any further evidence-backed failures.
+- [x] 1426.5 Replacement CI #3605 (run 50610800931) passed all required checks: gofmt, `go test ./...`, Lexer/Parser 100% statement coverage, Race, Lexer Fuzz, Parser source Fuzz, arbitrary-token-stream Fuzz and Vet.
 
 ## Acceptance
 - Only the incorrect expected positions change; lexer production behavior is unchanged.
@@ -25,4 +25,4 @@ Correct the one failing recovery assertion identified by CI #3604, preserving th
 - Replacement CI passes gofmt, `go test ./...`, 100% Lexer/Parser statement coverage, Race, all configured Fuzz targets, and Vet.
 
 ## Validation
-CI #3604: gofmt passed; Lexer and Parser coverage each measured 100.0% and the gate passed; Lexer Fuzz, Parser source Fuzz, Parser arbitrary-token-stream Fuzz, and Vet passed. Standard tests and Race failed only at the Form Feed case described above. No full green CI result is claimed.
+CI #3605 (run 50610800931) completed successfully for source SHA `615f51702bb4a876f8722ddc2bb06a9b69fafa38`: gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and `go vet ./...` passed.
