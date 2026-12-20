@@ -1740,7 +1740,7 @@ func FuzzParserNeverPanics(f *testing.F) {
 		f.Add(seed)
 	}
 	f.Add([]byte{'(', 0x80, ')', ' ', '%', 0x9f, '\n', '7'})
-	f.Add([]byte(`[( [] {} << >> % not a comment (nested (inner)) \\(escaped\\) \\\\ tail )] /after 9`))
+	f.Add([]byte(`[( [] {} << >> % not a comment (nested (inner)) \(escaped\) \\ tail )] /after 9`))
 	f.Add([]byte("[ (A\\101B\\7C) (left\\\r\nright) (x\r\ny) ] /after 9"))
 	f.Fuzz(func(t *testing.T, source []byte) {
 		tokens, err := lexer.New(source).All()
