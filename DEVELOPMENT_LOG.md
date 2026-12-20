@@ -1196,3 +1196,9 @@
 - Passed: gofmt, full `go test ./...`, Lexer and Parser 100.0% statement coverage reports and gates, Race Detector, Lexer grammar Fuzz, Parser source grammar Fuzz, Parser arbitrary-token-stream Fuzz, `go vet ./...`, diagnostics upload, and cleanup.
 - This final successful run validates both the corrected Increment 1464 hexadecimal EOF tests and Increment 1465 ASCII85 EOF tests.
 - Increment 1464 and Increment 1465 are both marked COMPLETE; test files remain grouped by module.
+
+
+## 2026-12-20 — Increment 1466 planned
+- Audited the existing PLRM Lexer numeric grammar corpus and Parser integration coverage. Lexer cases are broad, while the public ParseSource integration test samples numeric forms without checking each decoded AST value and exact source span.
+- Archived Increment 1466 before implementation. Scope is test-only: exercise decimal/radix integers, real/exponent forms, and numeric-lookalike executable names through the public API.
+- Tests will remain in parser/parser_test.go; no additional test file is planned.
