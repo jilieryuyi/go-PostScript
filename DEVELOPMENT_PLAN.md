@@ -6153,3 +6153,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Factor VM execution admission/cleanup so the stream holds one guard and retains existing rollback guarantees.
 - [ ] Add neutral resolved-object token transport, one-root parser support, object conversion pass-through, and ASCII/BOS Type 6 lookup.
 - [ ] Add grouped regressions and run full validation.
+
+
+## Increment 1268 — restore the CI baseline before new runtime features
+- [x] Archived `docs/plans/2026-12-20-ci-baseline-repair-increment-1268.md`.
+- [x] Inspected CI #3399 diagnostics and grouped 110 top-level failures: Lexer 15, Object 24, Parser 31, VM 40.
+- [x] Confirmed gofmt, 100% Lexer/Parser statement coverage enforcement, all three fuzz steps, and vet passed.
+- [x] Confirmed Race step fails on the same test assertions and contains zero explicit `WARNING: DATA RACE` reports.
+- [ ] Repair Lexer BOS record/character-data boundaries, error precedence, and CRLF accounting.
+- [ ] Repair Object composite aliasing, access matrix, dictionary key identity, and snapshot invariants.
+- [ ] Repair Parser BOS graph materialization, resolver ordering, and source position behavior.
+- [ ] Repair VM scope cleanup, transaction rollback, and execution limit invariants.
+- [ ] Obtain green full tests and Race; only then resume Increment 1267 streaming source execution.
