@@ -958,8 +958,9 @@
 - [x] Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
 
 
-## Increment 1457 — IN PROGRESS
+## Increment 1457 — COMPLETED
 - [x] Archived plan before implementation.
 - [x] Added public `ParseSource` coverage for all binary-token introducer bytes 0x80–0x9f inside literal strings and comments, including AST values and exact source positions.
 - [x] Added representative high-byte source to existing Parser Fuzz seeds; tests remain in `parser/parser_test.go`.
-- [ ] Hosted CI validation pending; do not claim completion until all required gates pass.
+- [x] CI #3662 (`50642069331`) passed all gates on source SHA `f727892bf12d2529d91780c59f8e0b66e3a9eaa6`: gofmt, full tests, Lexer/Parser 100.0% statement coverage, Race, all three Fuzz targets, Vet and job completion.
+- [x] No new test files or production changes.
