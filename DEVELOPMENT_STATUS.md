@@ -26,3 +26,12 @@
 - [x] Existing consolidated Lexer tests were reused; no new test file or speculative source change.
 - [x] Syntax conformance remains distinct from Go statement coverage; complete PLRM audit and real PS/EPS mixed-encoding samples are still pending.
 - [ ] CI #3539 for latest Increment 1374 source is still queued; no final source validation claim.
+
+
+## Increment 1377 — PLRM Binary Object Sequence audit
+- [ ] PLRM §3.14.2–§3.14.4 audit of BOS headers, records, tag, all defined/undefined object types, ranges, references, system names and number formats.
+- [ ] Map normative clauses to implementation and existing tests; fix only demonstrated gaps.
+- [ ] Keep all BOS regression tests in `lexer/lexer_test.go`.
+- [ ] Full CI required after any source change; source inspection and coverage are not conformance proof.
+- Status: planned; source changes gated on CI #3539 to avoid cancel-in-progress.
+- Plan: `docs/plans/2026-12-20-plrm-binary-object-sequence-audit-increment-1377.md`.
