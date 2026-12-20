@@ -1184,7 +1184,7 @@ func TestStringEmptyAndNilReceiver(t *testing.T) {
 }
 
 func TestArrayExecutableValuesAccessAndSnapshot(t *testing.T) {
-	for _, access := range []Access{ReadWrite, ExecuteOnly} {
+	for _, access := range []Access{ReadWrite, ReadOnly, ExecuteOnly} {
 		array := ArrayFrom([]Object{
 			{Kind: IntegerKind, Value: int64(11)},
 			{Kind: StringKind, Value: "payload"},
