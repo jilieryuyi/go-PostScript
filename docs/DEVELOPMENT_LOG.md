@@ -8328,3 +8328,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Cross-checked extensive existing tests for caller mutation, overlapping views, cyclic payloads, shared BOS roots, and root-order independence. Tests remain grouped in `parser/parser_test.go`.
 - No verified defect emerged from static inspection; no speculative source/test changes were made.
 - Incremental plan: `docs/plans/2026-12-20-parser-input-snapshot-audit-increment-1372.md`. Full CI validation remains blocked by runner allocation.
+
+
+## Increment 1373 — 2026-12-20: Lexer token-boundary and literal audit
+- Rechecked CI #3528/job `156105493117`; still queued with no steps/logs, no newer run.
+- Audited token dispatch, names/numbers, literal and hex strings, ASCII85 validation, comments/whitespace, source positions, binary scalar/array tokens and BOS framing/bounds.
+- Existing lexer tests remain grouped in `lexer/lexer_test.go`; no concrete defect was verified, so no speculative source/test changes were made.
+- Incremental plan: `docs/plans/2026-12-20-lexer-token-boundary-and-literal-audit-increment-1373.md`. Full CI validation remains blocked by runner allocation.
