@@ -124,10 +124,10 @@ func TestParseRepresentativePostScriptSourcePrograms(t *testing.T) {
 				t.Fatalf("ParseSource() error = %v", err)
 			}
 			if program == nil || len(program.Nodes) != tt.wantRoots {
-					got := 0
-					if program != nil {
-						got = len(program.Nodes)
-					}
+				got := 0
+				if program != nil {
+					got = len(program.Nodes)
+				}
 				t.Fatalf("ParseSource() root count = %d, want %d", got, tt.wantRoots)
 			}
 			for index, wantKind := range tt.compositeAt {
