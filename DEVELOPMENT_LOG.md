@@ -935,3 +935,9 @@
 - CI #3647 (`50638423174`) passed on source SHA `b3d84cd314c72194eed5dcbbfd873414fc74acd7`.
 - Verified gofmt, full test suite, Lexer/Parser 100.0% statement coverage and gate, Race, Lexer Fuzz, Parser Source Fuzz, arbitrary token-stream Fuzz, Vet, diagnostics upload, and complete job teardown.
 - Closed Increment 1450 and Increment 1451. CI: https://github.com/jilieryuyi/go-PostScript/actions/runs/50638423174
+
+## 2026-12-20 — Increment 1452: nested composite atom integration
+- Audited existing flat all-atom, nested name-attribute, and representative PostScript integration coverage; identified that the combined nested all-atom/source-span assertion was missing.
+- Added a public ParseSource regression covering integer, real, boolean, null, mark, executable/literal/immediately-evaluated names, literal and hex strings, nested procedure, and nested dictionary/array; exact atom source slices and execution attributes are checked.
+- Added the valid source to the existing public API parity fuzz seeds. Tests remain consolidated in parser/parser_test.go.
+- Source commit: `1b599c221587ea7556323eb1905f2ff19d7adaba`; hosted CI pending.
