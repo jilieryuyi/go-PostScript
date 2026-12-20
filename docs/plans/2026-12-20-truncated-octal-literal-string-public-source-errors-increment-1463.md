@@ -36,3 +36,13 @@ Use existing `parser/parser_test.go` and its existing Parser Fuzz target. Do not
 - Truncated octal escape digits are consumed as part of the unterminated literal string; EOF must not turn them into a valid token.
 - Error location is the opening parenthesis of the literal string, not the EOF position.
 - Byte offsets and line/column values must account for preceding CRLF bytes.
+
+ 
+## Implementation update
+- Added table-driven public ParseSource tests for truncated one-, two-, and three-digit octal literal-string escapes.
+- Added a CRLF-prefixed source case to verify the lexer error reports the opening delimiter using the correct byte offset and line/column.
+- Assertions require a nil Program, `*lexer.LexError`, the `unterminated string` message, and exact opening-parenthesis position.
+- Added representative truncated-octal seeds to the existing `FuzzParserNeverPanics` corpus.
+- Tests remain in `parser/parser_test.go`; no production changes and no new test files.
+- Final candidate source commit: `45ef4e2176f49e35b2c953f5a7af21a8ff6f8d83`.
+- Hosted CI validation pending.
