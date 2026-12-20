@@ -486,5 +486,5 @@
 - [x] Plan archived before source change.
 - [x] Added non-overlapping source span assertions around BOS and binary integer tokens.
 - [x] Added binary string payload integration with delimiter/high-bit bytes and CRLF; asserts exact bytes and next token's line/column.
-- [ ] CI #3614 pending; full validation not yet confirmed.
+- [ ] CI #3614 (run `50612537867`): gofmt, full tests, 100% Lexer/Parser coverage gate, Race, Lexer Fuzz and Parser Source Fuzz passed; arbitrary-token-stream Fuzz is running and Vet is pending.
 - Source commit: `a99bff45fda2e8c4b20f9fe2ba196273b8a3249c`; tests remain grouped in `parser/parser_test.go`.
