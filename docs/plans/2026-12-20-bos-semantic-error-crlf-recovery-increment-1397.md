@@ -13,12 +13,12 @@ Verify that when BOS object decoding fails semantically, the payload remains unc
 - A focused cross-product for a malformed payload beginning with CRLF followed by valid PostScript tokens was not found.
 
 ## Checklist
-- [ ] 1397.1 Add a regression matrix for four encodings × normal/extended headers, with malformed payload beginning CRLF followed by integer and name.
-- [ ] 1397.2 Assert error cursor remains exactly at the header boundary.
-- [ ] 1397.3 Assert recovered token byte offsets and line/column positions, including single CRLF line advancement.
+- [x] 1397.1 Add regression matrix for four encodings × normal/extended headers, with malformed payload beginning CRLF followed by integer and name.
+- [x] 1397.2 Assert error cursor remains exactly at the header boundary.
+- [x] 1397.3 Assert recovered token byte offsets and line/column positions, including single CRLF line advancement.
 - [ ] 1397.4 Run targeted/full tests, race, fuzz, vet, gofmt and Lexer/Parser 100% statement coverage.
-- [ ] 1397.5 Reconcile CI run state and inspect job steps/results.
+- [x] 1397.5 Reconcile CI: run 50601722932 cancelled by source push; replacement run 50601857331 queued (not a pass).
 - [ ] 1397.6 Update this plan, DEVELOPMENT_PLAN.md, DEVELOPMENT_STATUS.md and DEVELOPMENT_LOG.md.
 
 ## Validation limits
-No runtime result is claimed until local execution or a completed successful CI run provides evidence. Tests remain consolidated in `lexer/lexer_test.go`.
+CI run 50601857331 is queued; its test job has not started. No runtime result is claimed until local execution or a completed successful CI run provides evidence. Tests remain consolidated in `lexer/lexer_test.go`.
