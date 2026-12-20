@@ -5848,7 +5848,8 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 ### 2026-12-20 — Increment 1237: negative source-span diagnostic contract
 - [x] Archive `docs/plans/2026-12-20-parser-negative-span-diagnostic-contract-increment-1237.md` before test modification.
-- [ ] Align token-stream preflight assertions with detailed error messages and zero-clamped diagnostic offsets.
-- [ ] Preserve direct composite parser span behavior and keep tests in `parser/parser_test.go`.
-- [ ] Verify parser/full CI gates.
-- Status: plan archived; test correction pending.
+- [x] Align token-stream preflight assertions with detailed error messages and zero-clamped diagnostic offsets (`59a11388731b01600ca08e9c42ed24b015c3e80c`).
+- [x] Preserve direct composite parser span behavior and keep tests in `parser/parser_test.go`.
+- [ ] Verify Parser 100.0% coverage, full tests, race, fuzz, and vet.
+- Status: test correction committed; CI validation pending.
+
