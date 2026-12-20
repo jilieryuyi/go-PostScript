@@ -20473,6 +20473,42 @@ func TestExecuteGuardMutationCannotBypassAdmissionThroughAnotherInterpreter(t *t
 	}
 }
 
+func TestExecuteChecksContextIdentityAfterGuardAdmission(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	originalIdentity := context.identity
+	context.identity = &executionContextIdentity{}
+
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(5639)},
+	}})
+	if err == nil || err.Error() != "vm: interpreter execution context identity mismatch" {
+		t.Fatalf("Execute error = %v, want context-identity mismatch", err)
+	}
+	if context.executionGuard.isActive() {
+		t.Fatal("execution guard remained active after identity mismatch")
+	}
+	if context.OperandStack.Len() != 0 {
+		t.Fatalf("identity-mismatch Execute changed operand stack: depth %d", context.OperandStack.Len())
+	}
+
+	context.identity = originalIdentity
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(5640)},
+	}}); err != nil {
+		t.Fatalf("Execute after restoring context identity: %v", err)
+	}
+	if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(5640) {
+		t.Fatalf("reused execution result = %#v, %v; want 5640", got, err)
+	}
+}
+
 func TestExecuteRejectsWholeExecutionContextReplacement(t *testing.T) {
 	context, err := NewExecutionContext(8, 4, 32)
 	if err != nil {
