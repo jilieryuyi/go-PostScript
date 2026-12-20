@@ -6373,3 +6373,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Re-run CI and confirm Lexer and Parser statement coverage at 100%.
 - [ ] Classify remaining Parser/VM failures and race diagnostics after CI completes.
 - CI #3441 run `50574696087` is still executing against source `7b580ac`; source edits are deliberately deferred until it finishes.
+
+
+## Increment 1290 — in-read BOS header CRLF coverage
+- [x] Archived the plan before implementation.
+- [x] Added a deterministic regression for CRLF wholly inside the initial three-byte BOS header read in `lexer/lexer_test.go`.
+- [x] Preserved the cross-window CRLF regression.
+- [x] Corrected the dictionary mixed-CRLF Parser diagnostic column to the actual lexer-derived column 2.
+- [x] Kept all changes in existing module test files; no new test files.
+- [ ] Verify 100% Lexer/Parser coverage and full tests in CI #3443 (run `50575079539`), queued against source `9d460b0`.
+- CI #3441 confirmed Parser coverage 100.0%, Lexer 99.9%; the sole uncovered Lexer block was `lexer/binary.go:387-389`. Its diagnostics artifact `17344843085` had no `WARNING: DATA RACE`; Race failed because the same Parser/VM package tests failed.

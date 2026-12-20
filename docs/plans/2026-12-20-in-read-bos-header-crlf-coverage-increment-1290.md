@@ -22,10 +22,10 @@ Increment 1289's staged-read test covers the complementary cross-window case whe
 
 ## Tasks
 - [x] Archive this plan before edits.
-- [ ] Add a deterministic Lexer regression that places CRLF wholly inside the initial three-byte BOS header read.
-- [ ] Assert the header reader consumes the pair once and advances the source position exactly once before the intentionally truncated-header/payload error.
-- [ ] Keep the regression in existing `lexer/lexer_test.go`; no new test file.
-- [ ] Wait for CI #3441 to finish before source edits, so its logs remain available and the run is not cancelled.
+- [x] Added a deterministic Lexer regression that places CRLF wholly inside the initial three-byte BOS header read.
+- [x] Asserted the header reader consumes the pair once and advances the source position exactly once before the intentionally truncated-payload error.
+- [x] Kept the regression in existing `lexer/lexer_test.go`; no new test file.
+- [x] Waited for CI #3441 to finish before source edits; its test and coverage diagnostics were inspected.
 - [ ] Re-run CI and verify Lexer/Parser statement coverage at 100.0%.
 - [ ] Separately classify remaining Parser/VM test failures and any actual race warnings.
 
@@ -39,3 +39,10 @@ Increment 1289's staged-read test covers the complementary cross-window case whe
 - The cross-window CRLF regression remains intact.
 - Lexer and Parser coverage enforcement both pass at 100%.
 - CI test, race, fuzz, and Vet outcomes are reported independently.
+
+
+## Implementation checkpoint
+- [x] Lexer in-window CRLF regression committed as `5fccd4a`.
+- [x] Parser mixed-newline column correction committed as `9d460b0`.
+- [x] CI #3441 completed: Lexer 99.9%, Parser 100.0%; tests and Race failed; no race warning; Fuzz and Vet passed.
+- [ ] CI #3443 run `50575079539` queued against source `9d460b0`; coverage and tests pending.
