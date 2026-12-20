@@ -1443,9 +1443,9 @@
 - [x] CI #3728 (run `50659032615`) passed all 20 workflow steps on source SHA `9b4696deaef956adae475a37867be273cc4139a3`: gofmt, full tests, both 100% coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
 
 
-## Increment 1487 — Parser propagation of decimal integer float64 overflow
+## Increment 1487 — COMPLETED
 - [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-parser-decimal-integer-overflow-propagation-increment-1487.md`.
 - [x] Added positive/negative 401-digit decimal integer cases in arrays, procedures, dictionary values, and nested composites.
 - [x] Verified nil Program, original positioned LexError, and exact parity with Lexer.All().
 - [x] Tests remain consolidated in parser/parser_test.go; no new test file or production change.
-- [ ] Final CI #3730 (run `50659485831`) is in progress; gofmt, tests, and both 100% coverage gates passed.
+- [x] CI #3730 (run `50659485831`) passed all 20 workflow steps on source SHA `6a764e42a26cb4f33abf8a336631807bf93321aa`: gofmt, full tests, both 100% coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
