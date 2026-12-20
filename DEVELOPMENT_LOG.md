@@ -1202,3 +1202,10 @@
 - Audited the existing PLRM Lexer numeric grammar corpus and Parser integration coverage. Lexer cases are broad, while the public ParseSource integration test samples numeric forms without checking each decoded AST value and exact source span.
 - Archived Increment 1466 before implementation. Scope is test-only: exercise decimal/radix integers, real/exponent forms, and numeric-lookalike executable names through the public API.
 - Tests will remain in parser/parser_test.go; no additional test file is planned.
+
+
+## 2026-12-20 — Increment 1466 implementation
+- Added deterministic public ParseSource coverage for PLRM decimal/signed/radix integer forms, decimal and exponent reals, and invalid numeric-lookalike names that must remain executable names.
+- Verified AST atom shape, token kinds and decoded values, execution attributes, original token spelling/source slice, and exact source coordinates.
+- Added a mixed numeric case to the existing FuzzParseSourcePublicAPIParity corpus. Kept tests in parser/parser_test.go with no new test file or production change.
+- Hosted CI validation is pending for source commit `070a6ea7ba5e392e7cf1cc18510bd444e1d81135`.
