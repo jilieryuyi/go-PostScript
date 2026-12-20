@@ -272,3 +272,12 @@
 - Latest source-validation target: `fce6dc93ff06a8261cd721bf88f18bc9795ac796`; Go CI run 50602168481 is pending, with job 156139405877 queued and no executed steps.
 - Do not claim tests, formatting, coverage, race, fuzz or vet passed until a terminal CI result is available.
 - Plan: `docs/plans/2026-12-20-ci-queue-and-all-recovery-contract-audit-increment-1400.md`.
+
+
+## Increment 1401 — Parser token-stream and structural grammar audit
+- Static review confirms token-stream preflight checks final EOF framing, valid token kinds, atom/structural payload consistency, source span and coordinate ordering before parse traversal.
+- Structural grammar covers top-level objects, arrays, procedures and dictionaries; dictionary key/value count/type is intentionally deferred to execution semantics.
+- Composite cursor/depth rollback, BOS graph depth accounting, and resolver side-effect preflight are covered by existing consolidated tests.
+- Tests remain grouped in `parser/parser_test.go`; no redundant tests or new files added.
+- No Go source changed. CI 50602168481 remains pending; job 156139405877 queued with no steps. No test, formatting, coverage, race, fuzz or vet pass is claimed.
+- Plan: `docs/plans/2026-12-20-parser-token-stream-conformance-audit-increment-1401.md`.
