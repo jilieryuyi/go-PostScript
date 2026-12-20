@@ -195,3 +195,13 @@ Restore a trustworthy green test baseline before adding Increment 1267's new str
 - [x] Applied one grouped Object test correction: ReadOnly→ExecuteOnly is a valid restriction; equal integer/real numeric fixtures are marked equal; CopyFrom cycle test now checks destination-only mutation without assuming it propagates to source; first three-node dictionary capacity raised to 2; absent numeric aliases use distinct values; ReadOnly executable snapshots are accepted.
 - [x] Source commit: `1507144762dfcd05977d368d125991c5021d00f1`.
 - [ ] CI #3409 run `50568382389` queued; validate 100% Lexer/Parser coverage and grouped Object fixes.
+
+
+## Parser failure triage from CI #3408
+- [x] Shared BOS array cycles terminate at a repeated record index; the failing AST shows the cycle-closing array node with no children, which is the intended finite closure. Verify whether the assertion expects an extra level before changing traversal.
+- [x] BOS tokens inside procedures/dictionaries materialize as one executable top-level sequence array whose children are declared top-level records; several failing assertions appear to skip this wrapper level. Inspect each fixture's top-level count and record types before changing AST shape.
+- [x] Mixed-newline position failures include binary header CR/LF-valued bytes. Expected coordinates must distinguish binary header metadata from physical CRLF payload/source bytes.
+- [x] Composite-prefix tests use byte 0x01 as an “illegal” token, but Lexer currently tokenizes it as a Name; replace with a genuinely invalid lexical input only after confirming scanner contract.
+- [ ] Resolver parity fuzz tests compare cloned BOS graph payload pointers; adjust parity assertion to compare AST semantics while retaining identity assertions inside each individual parse.
+- [ ] BOS metadata precedence and negative array-reference/length mismatch need spec-aligned validation-order review.
+- [ ] Remaining Parser issues: depth accounting across shared roots, resolver side-effect preflight, token-snapshot aliasing/capacity-tail mutation, and cycle retry budget rollback.
