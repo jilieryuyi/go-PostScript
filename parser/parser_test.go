@@ -13119,7 +13119,9 @@ func TestParseSourceWithSystemNameResolverMixedOutcomes(t *testing.T) {
 	payload := append(record(3, true, 7), record(3, false, 8)...)
 	payload = append(payload, record(3, false, 10)...)
 	payload = append(payload, record(6, true, 9)...)
-	source := append([]byte{128, 4, 0, 36}, payload...)
+	payload = append(payload, record(6, false, 11)...)
+	payload = append(payload, record(6, true, 12)...)
+	source := append([]byte{128, 6, 0, 52}, payload...)
 	var calls []uint32
 	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
 		calls = append(calls, index)
@@ -13130,6 +13132,10 @@ func TestParseSourceWithSystemNameResolverMixedOutcomes(t *testing.T) {
 			return "immediate", true
 		case 10:
 			return "literal-known", true
+		case 11:
+			return "", true
+		case 12:
+			return "unaccepted-candidate", false
 		default:
 			return "", false
 		}
@@ -13139,11 +13145,11 @@ func TestParseSourceWithSystemNameResolverMixedOutcomes(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ParseSourceWithSystemNameResolver() error = %v", err)
 	}
-	if !reflect.DeepEqual(calls, []uint32{7, 8, 10, 9}) {
-		t.Fatalf("resolver calls = %v, want [7 8 10 9] in source order", calls)
+	if !reflect.DeepEqual(calls, []uint32{7, 8, 10, 9, 11, 12}) {
+		t.Fatalf("resolver calls = %v, want [7 8 10 9 11 12] in source order", calls)
 	}
-	if program == nil || len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 4 {
-		t.Fatalf("program = %#v, want one BOS array with four children", program)
+	if program == nil || len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 6 {
+		t.Fatalf("program = %#v, want one BOS array with six children", program)
 	}
 	children := program.Nodes[0].Children
 	if children[0].Token.Kind != lexer.Name || children[0].Token.Value != "known" || !children[0].Executable {
@@ -13159,8 +13165,19 @@ func TestParseSourceWithSystemNameResolverMixedOutcomes(t *testing.T) {
 	if children[2].Token.Kind != lexer.LiteralName || children[2].Token.Value != "literal-known" || children[2].Executable {
 		t.Errorf("resolved literal Type 3 name = %#v, want non-executable literal /literal-known", children[2])
 	}
-	if children[3].Token.Kind != lexer.ImmediatelyEvaluatedName || children[3].Token.Value != "immediate" || children[3].Executable {
+	if children[3].Token.Kind != lexer.ImmediatelyEvaluatedName || children[3].Token.Value != "immediate" ||
+		children[3].Token.Text != "immediate" || children[3].Executable {
 		t.Errorf("resolved Type 6 name = %#v, want non-executable immediately evaluated name", children[3])
+	}
+	if children[4].Token.Kind != lexer.ImmediatelyEvaluatedName || children[4].Token.Value != "" ||
+		children[4].Token.Text != "" || children[4].Executable {
+		t.Errorf("resolved empty Type 6 name = %#v, want empty non-executable immediately evaluated name", children[4])
+	}
+	unresolvedType6 := lexer.EncodedSystemName{Index: 12}
+	if children[5].Token.Kind != lexer.ImmediatelyEvaluatedName ||
+		children[5].Token.Value != unresolvedType6 ||
+		children[5].Token.Text != fmt.Sprint(unresolvedType6) || children[5].Executable {
+		t.Errorf("unresolved Type 6 name = %#v, want original payload %#v and non-executable semantics", children[5], unresolvedType6)
 	}
 }
 

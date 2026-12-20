@@ -7008,3 +7008,15 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] CI confirmation and demonstrated failure repair.
 - Validation: pending; no test pass claimed.
 - Plan: docs/plans/2026-12-20-type6-resolver-outcomes-increment-1308.md.
+
+
+## Increment 1309 — Source-level Type 6 Resolver outcome parity
+- [x] Add Type 6 empty-string success and rejected-candidate miss to the source-level mixed outcome test.
+- [x] Verify resolver callback order across six mixed Type 3/Type 6 records.
+- [x] Assert Type 6 token kind, value, text, and AST executable state for both outcomes.
+- [x] Keep tests grouped in parser/parser_test.go.
+- [ ] gofmt and focused/full tests.
+- [ ] Race, vet, fuzz, and lexer/parser coverage verification.
+- [ ] CI confirmation and demonstrated failure repair.
+- Validation: pending; no test pass claimed.
+- Plan: docs/plans/2026-12-20-source-type6-resolver-outcomes-increment-1309.md.

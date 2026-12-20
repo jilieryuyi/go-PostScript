@@ -6610,3 +6610,16 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Confirm CI execution and repair demonstrated failures.
 - Validation: committed; no local Go execution claimed.
 - Plan archive: docs/plans/2026-12-20-type6-resolver-outcomes-increment-1308.md.
+
+
+### Increment 1309 — Source-level Type 6 Resolver outcome parity
+- [x] Extend the existing mixed-outcome source parser test with a Type 6 empty-string hit.
+- [x] Add a Type 6 miss with a non-empty rejected Resolver candidate.
+- [x] Assert source-order Resolver calls across Type 3 and Type 6 records.
+- [x] Assert Type 6 Kind, Value, Text, and non-executable AST semantics for hit and miss.
+- [x] Keep source integration cases in parser/parser_test.go.
+- [ ] Run gofmt and focused Parser tests.
+- [ ] Run full tests, race, vet, fuzz, and lexer/parser coverage.
+- [ ] Confirm CI execution and repair demonstrated failures.
+- Validation: committed; no local Go execution claimed.
+- Plan archive: docs/plans/2026-12-20-source-type6-resolver-outcomes-increment-1309.md.
