@@ -1278,3 +1278,10 @@
 - CI #3694 (`50649438589`) completed successfully. All workflow steps passed: gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage gates, Race Detector, Lexer grammar Fuzz, Parser source grammar Fuzz, Parser arbitrary-token-stream Fuzz, `go vet ./...`, diagnostics upload, runner cleanup, and job completion.
 - Nested IEEE-754 tests cover largest finite in array, smallest subnormal in procedure, and negative underflow zero in dictionary value. All remain in parser/parser_test.go.
 - No production code changes or new test files. Increment 1469 marked complete in all development records.
+
+
+## 2026-12-20 — Increment 1470 planned
+- Audited top-level malformed numeric-lookalike tests from Increment 1466 and nested valid numeric tests. The missing integration is classification of malformed numeric-looking spellings inside array, procedure, and dictionary structures.
+- Archived the detailed Increment 1470 plan before implementation.
+- Test organization remains parser/parser_test.go; no new test file planned.
+- Reconciled Increment 1469 status: CI #3694 completed successfully on tested source SHA e96139340ffc91e26a5c659fc63337acfaad3608; all configured workflow steps passed.
