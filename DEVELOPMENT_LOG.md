@@ -1561,3 +1561,11 @@
 - Covered positive/negative exponent overflow and exponent-parser-range overflow inside array, procedure, dictionary, and nested composite contexts.
 - Verified ParseSource returns nil Program and the original *lexer.LexError matching Lexer.All() exactly; source offsets/line/columns are independently calculated with CRLF awareness.
 - No production changes or new test files. Full hosted CI validation pending.
+
+
+## 2026-12-21 — Increment 1484 Parser / Increment 1485 Lexer completed
+- Increment 1484 added `TestParseDecimalExponentOverflowInsideCompositeObjectsPreservesDiagnostics` to parser/parser_test.go. It covers overflow in arrays, procedures, dictionary values, and nested composites; verifies nil Program, original positioned *lexer.LexError parity with Lexer.All(), and independently computed CRLF-aware byte/line/column positions.
+- Increment 1485 added `TestLexAllDecimalExponentOverflowPreservesFollowingTokens` to lexer/lexer_test.go. It verifies recovery after overflow before a regular name, literal name, or Boolean, including valid prefix and CRLF cases; checks nil partial All() output, cursor boundary, suffix tokens, and EOF through both scanner paths.
+- CI #3725 and #3726 did not pass: gofmt identified an extra blank line before the new Lexer test (the test step was skipped). Removed the extra blank line in commit `60ac637c14f41b56029738e602470615b9bbd3aa`.
+- CI #3727 (run `50658404325`) passed the complete workflow on that exact source SHA: gofmt, full tests, Lexer/Parser 100% statement coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
+- Both increments contain test-only changes; no production changes and no new test files. Same-module tests remain consolidated in lexer/lexer_test.go and parser/parser_test.go.
