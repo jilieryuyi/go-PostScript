@@ -38,3 +38,10 @@ PLANNED — implementation gated on CI #3805 reaching a terminal state and its d
 - [x] gofmt, full tests, 100% Lexer/Parser coverage, Race, and Lexer grammar fuzz passed on source SHA 9770ef253c75f03dcfafa3b6df342f106430144f.
 - [ ] Parser source fuzz is running; parser token-stream fuzz, Vet, and diagnostic artifact upload are pending.
 - Status: remediation validated so far; awaiting full workflow completion.
+
+
+### Final acceptance — CI #3806
+- [x] Exact gofmt-only fix committed to main as 9770ef253c75f03dcfafa3b6df342f106430144f.
+- [x] Replacement CI #3806 / run 50677091938 completed successfully on that exact source SHA.
+- [x] Full tests, 100% Lexer/Parser coverage, Race, all three Fuzz targets, Vet, and diagnostic upload passed.
+- Status: COMPLETED.
