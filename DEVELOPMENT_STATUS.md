@@ -1839,3 +1839,10 @@
 - [x] CI #3773 (run `50670085886`) failed gofmt because `parser/parser_test.go` had an extra blank line at EOF; `go test ./...` was skipped.
 - [x] Removed the extra blank line, retaining exactly one final newline, in commit `e95dcc838f3cadb477221addca42947870e91645`.
 - [ ] Replacement CI on the corrected source SHA pending.
+
+### Increment 1505 — IEEE-754 finite-value contract correction
+- [x] CI #3774 failed full tests and Race because ParseSource correctly rejects non-finite binary real values; positive tests had incorrectly included infinities and NaN.
+- [x] Positive matrix now tests finite values; a separate negative matrix verifies infinity/NaN rejection across BOS encodings and composite contexts.
+- [x] Tests remain consolidated in `parser/parser_test.go`; no production code changes.
+- [x] Final EOF normalized in source commit `275971ac9c5fd82a91dcaffa099e4d4f111d7028`.
+- [ ] Replacement CI pending.
