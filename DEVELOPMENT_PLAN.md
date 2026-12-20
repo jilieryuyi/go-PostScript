@@ -6449,3 +6449,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run `gofmt`, focused/full tests, race, vet, fuzz, and coverage; local execution is not available through the GitHub connector.
 - [ ] Confirm the final CI run and fix any demonstrated failures.
 - Plan archive: `docs/plans/2026-12-20-parser-cross-level-ast-isolation-increment-1295.md`.
+
+
+### 2026-12-20 — Increment 1296: caller token-record mutation isolation
+- [x] Re-check Go CI #3452 (run 50576665953): the test job remains queued; no execution result is available.
+- [x] Review existing payload snapshot tests and distinguish mutable payload-graph coverage from the token-record slice copy guarantee.
+- [x] Add a focused regression proving caller mutation/replacement of token kind, text, value, positions, executable flag, and later token records cannot change the Parser's captured token records.
+- [x] Keep the test in `parser/parser_test.go`; no new test file and no production-code change.
+- [ ] Run `gofmt`, focused/full tests, race, vet, fuzz, and coverage; local execution is unavailable through the GitHub connector.
+- [ ] Confirm CI for the final commit and repair any demonstrated failures.
+- Plan archive: `docs/plans/2026-12-20-parser-token-record-snapshot-increment-1296.md`.
