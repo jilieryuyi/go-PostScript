@@ -872,6 +872,9 @@ func validateBinarySequenceMetadata(seq *lexer.BinaryObjectSequenceData, start, 
 	if headerSize == 4 && seq.TopLevelCount > 255 {
 		return fmt.Errorf("binary object sequence top-level count %d exceeds the 4-byte header limit 255", seq.TopLevelCount)
 	}
+	if headerSize == 8 && seq.TopLevelCount > 65535 {
+		return fmt.Errorf("binary object sequence top-level count %d exceeds the 8-byte header limit 65535", seq.TopLevelCount)
+	}
 	if seq.TotalSize != 0 {
 		if seq.TotalSize < headerSize || len(seq.Objects) > (seq.TotalSize-headerSize)/8 {
 			return fmt.Errorf("binary object sequence total size %d cannot contain %d object records and its %d-byte header", seq.TotalSize, len(seq.Objects), headerSize)
