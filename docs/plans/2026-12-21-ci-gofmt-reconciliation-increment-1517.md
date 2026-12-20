@@ -4,9 +4,9 @@
 Resolve the gofmt gate failure reported by Go CI #3805 without weakening formatting checks or changing unrelated code.
 
 ## Plan
-- [ ] Wait for run 50676888838 to reach a terminal state; do not push Go source while its cancel-in-progress workflow is active.
-- [ ] Retrieve the completed job logs/diagnostic artifact and identify the exact unformatted Go file and gofmt diff.
-- [ ] Apply only the formatter-produced changes on main; preserve the consolidated module test layout and do not add test files.
+- [x] Waited for run 50676888838 to reach terminal state (failure) before pushing source.
+- [x] Retrieved the completed job logs; exact gofmt diff identified two anonymous struct field-alignment groups in parser/parser_test.go.
+- [x] Applied only those formatter-produced alignment changes on main in commit 9770ef253c75f03dcfafa3b6df342f106430144f; no test files added and no assertions or production code changed.
 - [ ] Run gofmt locally if a working Go environment is available; otherwise use the hosted CI formatting gate as the authoritative check and clearly record any local limitation.
 - [ ] Start a replacement full CI run on the exact corrected source SHA.
 - [ ] Confirm gofmt, go test ./..., 100% Lexer/Parser statement coverage, Race, all three Fuzz targets, and go vet pass before closing Increment 1516/1517.
