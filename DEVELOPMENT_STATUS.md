@@ -2308,3 +2308,9 @@
 - [x] Coverage gates, Race, three Fuzz targets, Vet, and diagnostics passed.
 - [x] Corrected the native-endian float32 fixture formatting in source commit 9265e9e81aa5cf99cc59f324920f5c8488375a87.
 - [ ] Await replacement full CI; acceptance remains pending.
+
+
+### Increment 1520 — CI #3813 remediation
+- [x] Root cause confirmed: two redundant blank lines before the appended top-level test declaration caused gofmt failure.
+- [x] Removed them in source commit ed768b0e9b9de03a006d49dfc751d4c0a35a5a72.
+- [ ] Replacement CI full acceptance pending.
