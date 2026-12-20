@@ -14451,7 +14451,6 @@ func TestLexBinaryTokenIntroducersRemainDataInStringsAndComments(t *testing.T) {
 	}
 }
 
-
 // TestLexRadixIntegerOverflowIsAtomicAndMatchesNext checks the unsigned
 // 64-bit radix boundary for every PLRM-supported base and verifies that
 // overflow recovery is identical for All() and incremental Next().
