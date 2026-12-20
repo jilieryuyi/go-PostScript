@@ -383,3 +383,7 @@
 - 下一增量计划在 `lexer/lexer_test.go` 对普通 Name 与 Immediately Evaluated Name 分别测试全部十个定界符，断言 token 语义和精确字节跨度；不新增测试文件。
 - 先检查 Increment 1406 CI run 50603286286 的启动和结果，再决定源码提交时机。
 - Plan: `docs/plans/2026-12-20-postscript-executable-name-delimiter-matrix-increment-1407.md`。
+
+- Increment 1407：新增 `TestLexExecutableNameKindsStopAtEveryDelimiter`，分别覆盖 executable Name 与 ImmediatelyEvaluatedName 对十个 ASCII 定界符的边界；断言 token kind/value/Text、字节位置及 lexer 停留在 delimiter 前。测试仍在 `lexer/lexer_test.go`，未新增文件。
+- Increment 1406 对应 CI run 50603286286 持续排队且无执行步骤，已被新源码提交取消。替代 run 50603482976 对应源码 SHA `9b4774a5b2d3aa5a39c851982d9b0c4db4c5a487`，同时覆盖 1406 和 1407；最新状态 pending/queued，未宣称通过。
+- Plan: `docs/plans/2026-12-20-postscript-executable-name-delimiter-matrix-increment-1407.md`。
