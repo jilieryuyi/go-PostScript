@@ -217,3 +217,12 @@
 - [x] No reproducible gap found; no redundant test or production change added.
 - [x] CI run 50601485994 remains queued (job 156137217178, no steps); no passing validation claim.
 - Plan: `docs/plans/2026-12-20-bos-array-reference-graph-parser-boundary-audit-increment-1395.md`.
+
+
+## Increment 1396 — BOS character payload byte semantics
+- [x] Confirm Name/String offsets and lengths are byte-based.
+- [x] Add invalid-UTF-8 Name and multibyte UTF-8 String byte-preservation regression matrix across encodings 128–131 in existing `lexer/lexer_test.go`.
+- [x] Assert exact raw byte values and byte lengths.
+- [ ] Run targeted/full tests, race, fuzz, vet, gofmt and Lexer/Parser 100% statement coverage.
+- [x] CI reconciliation: run 50601485994 cancelled by source push; replacement run 50601722932 queued, not a pass.
+- Plan: `docs/plans/2026-12-20-bos-character-payload-byte-semantics-increment-1396.md`.
