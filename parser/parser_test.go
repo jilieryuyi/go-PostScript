@@ -3665,7 +3665,7 @@ func FuzzParserArbitraryTokenStreams(f *testing.F) {
 
 func TestParseBinaryObjectSequencePreservesExecutableAttributes(t *testing.T) {
 	seq := &lexer.BinaryObjectSequenceData{
-		TopLevelCount: 6,
+		TopLevelCount: 8,
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Executable: true, Value: lexer.BinaryArrayReference{Offset: 6, Length: 1}},
 			{Type: 9, Executable: false, Value: lexer.BinaryArrayReference{Offset: 7, Length: 1}},
