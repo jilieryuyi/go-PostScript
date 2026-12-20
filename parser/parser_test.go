@@ -42360,3 +42360,41 @@ func TestNormalizeDiagnosticPosition(t *testing.T) {
 		})
 	}
 }
+
+
+// TestNewCopiesTokenRecordsBeforeCallerMutation verifies that Parser owns a
+// stable copy of token metadata as well as detached mutable token payloads.
+func TestNewCopiesTokenRecordsBeforeCallerMutation(t *testing.T) {
+	start := lexer.Position{Offset: 11, Line: 2, Column: 3}
+	end := lexer.Position{Offset: 16, Line: 2, Column: 8}
+	tokens := []lexer.Token{
+		{Kind: lexer.Integer, Text: "12345", Value: int64(12345), Start: start, End: end, Executable: true},
+		{Kind: lexer.EOF, Start: end, End: end},
+	}
+	p := New(tokens)
+	if len(p.tokens) != len(tokens) {
+		t.Fatalf("snapshot token count = %d, want %d", len(p.tokens), len(tokens))
+	}
+	if &p.tokens[0] == &tokens[0] {
+		t.Fatal("Parser token records still alias caller-owned token slice")
+	}
+
+	// Mutate every exported field in the source record after construction.
+	tokens[0].Kind = lexer.Name
+	tokens[0].Text = "changed"
+	tokens[0].Value = "changed"
+	tokens[0].Start = lexer.Position{Offset: 99, Line: 9, Column: 9}
+	tokens[0].End = tokens[0].Start
+	tokens[0].Executable = false
+	tokens[1] = lexer.Token{Kind: lexer.Integer, Text: "9", Value: int64(9)}
+
+	snapshot := p.tokens[0]
+	if snapshot.Kind != lexer.Integer || snapshot.Text != "12345" ||
+		snapshot.Value != int64(12345) || snapshot.Start != start ||
+		snapshot.End != end || !snapshot.Executable {
+		t.Fatalf("caller token mutation leaked into Parser snapshot: %#v", snapshot)
+	}
+	if p.tokens[1].Kind != lexer.EOF || p.tokens[1].Start != end || p.tokens[1].End != end {
+		t.Fatalf("caller replacement of later token leaked into Parser snapshot: %#v", p.tokens[1])
+	}
+}
