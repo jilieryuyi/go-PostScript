@@ -1740,3 +1740,12 @@
 - Investigation plan: `docs/plans/2026-12-20-github-actions-runner-queue-investigation-increment-1263.md`.
 - No production source change in this increment.
 
+
+
+### 2026-12-20 — Increment 1266: immediately evaluated name scan-time substitution
+- [x] Archived a focused implementation plan before changing source: `docs/plans/2026-12-20-immediately-evaluated-name-scan-time-substitution-increment-1266.md`.
+- [x] Audited the PLRM semantics and current Lexer → Parser → Object → VM path.
+- [x] Identified a concrete semantic gap: `//name` is retained as `ImmediateNameKind` and pushed by VM rather than substituted from the current dictionary stack at scanner encounter time.
+- [x] Identified the equivalent gap for BOS type-6 immediately evaluated names.
+- [ ] Design an object-valued, cycle-free scan-time lookup contract and source-order integration; implement and test in a subsequent source increment.
+- [ ] CI #3396 remains pending/queued; no execution validation is claimed.
