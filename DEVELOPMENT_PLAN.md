@@ -7268,3 +7268,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Correct Parser regression expectations in existing `parser/parser_test.go`.
 - [ ] Re-run complete CI and confirm Parser and race tests pass.
 - Plan archive: `docs/plans/2026-12-20-parser-ci-regressions-increment-1363.md`.
+
+
+### Increment 1363 implementation progress
+- [x] Corrected BOS depth boundary and wrapper-aware AST assertions.
+- [x] Corrected repeated BOS cursor expectation.
+- [x] Corrected Type-3 and Type-6 unresolved resolver fuzz expectations.
+- [x] Corrected Y-rooted cycle traversal expectation for an already-active Y node.
+- [x] Changes committed in `335dc98d9389003f7474dfd3349c6dc992bd181c`, `c89ea32f911b8b0d1bea4cd68ec4fc011c95c959`, and `3b8ccb63c029b6a024ffbaa610083cd88aa24acd`.
+- [x] Latest CI #50589732929 detected; pending.
+- [ ] Full validation pending.
+- Plan archive: `docs/plans/2026-12-20-parser-ci-regressions-increment-1363.md`.
