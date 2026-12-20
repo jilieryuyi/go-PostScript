@@ -1894,3 +1894,14 @@
 - [x] Corrected gofmt struct-field alignment and changed fixture integer byte patterns to avoid CR/LF so line-coordinate assertions respect opaque binary payload accounting.
 - [x] CI #3783 (run `50671550706`) passed every workflow step on exact source SHA `aab3272aad584eeb768d650939275840dfa0d1c7`: gofmt, `go test ./...`, Lexer/Parser 100% statement coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
 - Plan: `docs/plans/2026-12-21-postscript-bos-extended-header-parse-source-context-increment-1507.md`.
+
+ 
+## Increment 1508 — BOS maximum extended count and zero-count ParseSource boundaries — PLANNED
+- [x] Detailed plan archived before source modification.
+- [x] Confirmed Increment 1507 covers normal count 1, extended count 1, and extended count 256 through public ParseSource.
+- [ ] Add public ParseSource coverage for the maximum extended count 65,535 for BOS token types 128–131.
+- [ ] Add zero extended-count rejection across all four encodings and four enclosing source contexts.
+- [ ] Assert exact object ordering/count, source spans, LexError type/position, and no partial Program.
+- [ ] Keep tests grouped in `parser/parser_test.go`; no new test file.
+- [ ] Complete hosted CI on the final source SHA.
+- Plan: `docs/plans/2026-12-21-postscript-bos-max-extended-count-parse-source-increment-1508.md`.
