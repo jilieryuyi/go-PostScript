@@ -2529,3 +2529,8 @@
 - [ ] Add only proven missing tests in existing Lexer/Parser test files.
 - [ ] Hosted CI acceptance pending.
 - Plan: docs/plans/2026-12-21-plrm-3-14-2-binary-object-sequence-conformance-audit-increment-1525.md.
+
+### Increment 1522 — CI #3823 progress
+- [x] gofmt and full `go test ./...` passed on source SHA fb0a2abab9668e582a837afb1d67ada60374aed1.
+- [x] Lexer and Parser 100.0% statement coverage gates passed; coverage reports uploaded.
+- [ ] Race, three Fuzz targets, Vet, and diagnostics pending.
