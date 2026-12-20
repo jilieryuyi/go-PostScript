@@ -787,3 +787,9 @@
 - [ ] Assert inner/outer structure, BOS values and spans, and following ASCII pairs at both levels.
 - [ ] Validate final source with all hosted CI gates and repair failures.
 - Status: planned/in progress.
+
+### Increment 1449 implementation update
+- [x] Added all-four-variant nested dictionary BOS key/value CRLF regression in `parser/parser_test.go`.
+- [x] Asserted nested/outer dictionary structure, values 17/29, BOS wrapper spans, and following inner/outer ASCII key/value positions.
+- [x] No production changes or new test files; source commit `c7c399f2400e21fdeca7a608deaa2bcbce3b7a1e`.
+- [ ] Hosted CI validation pending.
