@@ -13059,7 +13059,7 @@ func TestLexBOSHeaderCRLFCrossesIntoPayload(t *testing.T) {
 }
 
 func TestLexBOSNameRangeRejectsUnalignedPayloadEnd(t *testing.T) {
-	payload := bosObject(1, 0, 7, false)
+	payload := bosObject(1, 0, 0, false)
 	payload = append(payload, bosObject(3, 8, 17, false)...)
 	payload = append(payload, []byte("abcdefgh")...)
 	_, err := New(bosNormal(128, 2, payload, false)).Next()
