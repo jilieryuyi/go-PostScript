@@ -8443,3 +8443,7 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - CI #3592 found extra indentation on the CR, CRLF, and Form Feed table entries in `lexer/lexer_test.go`. Formatting failed; baseline `go test ./...` was skipped.
 - Lexer and Parser coverage collection plus the 100% coverage gate passed, and the Race detector passed. Fuzz/Vet were still running/pending when inspected.
 - Corrected the indentation in commit `236a0978586a73b8e63d4a909fb5312458623fce`. Await a fresh run before closing validation.
+
+### Increment 1414 final gofmt diff correction — 2026-12-20
+- Full #3592 logs confirmed the remaining gofmt difference was one extra blank line before the new matrix test comment; removed it in `4e676a36257e442cddea133ec5db086b5abc9bf7`.
+- CI #3593 (`50607525967`) was cancelled before runner execution by the final whitespace fix. Replacement CI is pending.
