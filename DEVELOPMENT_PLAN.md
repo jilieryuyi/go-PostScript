@@ -362,3 +362,11 @@
 - [ ] CI validation: run 50605572755 targets SHA `3f9f04d4696e1c2ea2d2a4f801133fd975627cdb`; latest state queued.
 - Race output on the failed run repeated test failures; no data-race warning was observed.
 - Plan: `docs/plans/2026-12-20-postscript-hash-name-ci-regression-repair-increment-1409.md`.
+
+
+## Increment 1417 — Escaped CR string position accounting
+- [x] Audited existing string continuation value tests and the detailed token-position matrix.
+- [x] Added standalone escaped-CR continuation to the existing position matrix in `lexer/lexer_test.go`; expected string end is offset 6 / line 2 / column 3, and following integer start is offset 7 / line 2 / column 4.
+- [ ] Formatting, focused/full tests, coverage, Race, Fuzz, Vet, and hosted CI validation remain pending.
+- CI #3595 (run 50608181455) remained queued with no steps; source commit 91488027d94201cf38bd01d73f16aa6e3cb9a0ee triggered replacement CI #3596 (run 50609413158), which is also queued. Neither run is a pass.
+- Plan: `docs/plans/2026-12-20-lexer-escaped-cr-position-accounting-increment-1417.md`.
