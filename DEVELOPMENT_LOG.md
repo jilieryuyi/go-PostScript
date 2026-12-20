@@ -567,3 +567,15 @@
 - CI #3614 (run `50612537867`, source SHA `a99bff45fda2e8c4b20f9fe2ba196273b8a3249c`) completed successfully: gofmt, full tests, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
 - This validates exact source-span assertions and opaque binary string payload preservation with CRLF/high-bit data through the public parser API.
 - No production changes were needed; tests remain consolidated in `parser/parser_test.go`.
+
+
+## 2026-12-20 — Increment 1431 validation closure
+- CI #3614 (run `50612537867`, source SHA `a99bff45fda2e8c4b20f9fe2ba196273b8a3249c`) completed successfully: gofmt, full tests, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
+- This validates exact source-span assertions and opaque binary string payload preservation with CRLF/high-bit data through the public parser API.
+
+## 2026-12-20 — Increment 1432: mixed ASCII/BOS endianness matrix
+- Archived `docs/plans/2026-12-20-mixed-ascii-bos-endianness-integration-increment-1432.md` before implementation.
+- Extended the existing `TestParseSourceMixedASCIIAndBinaryPrograms` case to cover all four BOS token variants (128–131) with ASCII objects before and after each sequence.
+- Reused `bosParserSource` and `bosParserObject`; each case checks object ordering, nested integer decoding and non-overlapping source spans.
+- Source commit: `a1995520c39616bd7952313c348ee4e30b9157cd`. CI #3615 (run `50612863517`) is in progress; validation pending.
+- No production code changes and no new test files.
