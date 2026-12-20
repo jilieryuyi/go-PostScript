@@ -297,3 +297,14 @@
 - [ ] Obtain terminal CI validation for source SHA `fce6dc93ff06a8261cd721bf88f18bc9795ac796` (run 50602168481 pending; job 156139405877 queued).
 - [ ] Continue PLRM §3.2 lexical conventions beyond numeric forms.
 - Plan: `docs/plans/2026-12-20-postscript-numeric-lexical-audit-increment-1403.md`.
+
+
+## Increment 1404 — PostScript name hash semantics correction
+- [x] Compare ASCII name grammar with PLRM Third Edition §3.2.
+- [x] Remove PDF-style `#xx` decoding from executable, literal and immediately-evaluated PostScript names.
+- [x] Preserve raw hash bytes in names; retain radix-number parsing for valid forms such as `16#FF`.
+- [x] Replace tests that asserted PDF semantics; cover literal `#00/#20/#23/#2F/#FF/#GG`, delimiter and binary-token boundaries.
+- [x] Replace PDF escape fuzz oracle with exact regular-name byte preservation fuzzing.
+- [x] Keep tests consolidated in `lexer/lexer_test.go`.
+- [ ] Obtain CI validation against final HEAD; intermediate queued runs do not validate the final commit.
+- Plan: `docs/plans/2026-12-20-postscript-name-hash-semantics-fix-increment-1404.md`.
