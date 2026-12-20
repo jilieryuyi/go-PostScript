@@ -6242,3 +6242,9 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Archive plan and correct the contradictory test expectation in existing `vm/vm_test.go`.
 - [ ] Validate with CI; inspect VM full-suite and Race results.
 - Status: test-only correction committed; CI pending.
+
+
+## Increment 1278 — context stack integrity error priority
+- [x] Archive investigation and reorder context stack identity validation before secondary dictionary validation errors.
+- [ ] Validate focused/full VM tests and Race in CI.
+- Status: runtime change committed; CI pending.
