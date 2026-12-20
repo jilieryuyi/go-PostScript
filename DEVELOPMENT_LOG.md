@@ -1681,3 +1681,16 @@
 - 对每组场景分别断言 Lexer.All() 和连续 Lexer.Next() 的完整 Token 结果：Kind、解码 Value、原始 Text、Start/End 字节偏移及行列坐标；并检查后续 Name(tail) 与 EOF 的准确位置。
 - 不新增测试文件，不修改生产代码。源码提交：3775e4d8f28e576589cf827139a5d4c957d065b3。
 - CI #3736（run 50661510345）已启动，尚未完成；暂不标记测试/覆盖率/Race/Fuzz/Vet 通过。
+
+## 2026-12-21 — Increment 1490 完成与 CI 验收
+- 修正 CI #3736/#3738 的 gofmt 失败：宽泛字段对齐替换误改了既有 `TestLexBinaryRejectsReservedRepresentations` 的字段间距；已恢复该测试原有格式，没有生产逻辑变更。
+- 最终源码 SHA：`6352323e8f68df42e1119e54949c7f8521f8bec6`。
+- CI #3739（run `50661978192`）最终结论为 `success`，全部工作流步骤通过：gofmt、完整测试、Lexer/Parser 100% 语句覆盖率门禁、Race、Lexer grammar Fuzz、Parser source grammar Fuzz、arbitrary token-stream Fuzz、Vet、诊断产物上传和清理。
+- Increment 1490 完成；测试集中在 lexer/lexer_test.go，无新增测试文件、无生产代码修改。
+
+## 2026-12-21 — Increment 1491 计划归档
+- 下一增量聚焦 Lexer 字符串行为经公共 ParseSource API 进入数组、过程和字典时的集成一致性。
+- 先盘点 parser/parser_test.go 现有字符串覆盖，避免重复；只补缺失的解码值、原始 Text、AST 属性/顺序和精确源位置断言。
+- 测试继续集中在 parser/parser_test.go，不新增测试文件；先计划后实施。
+- Increment 1490 已由 CI #3739 在源 SHA `6352323e8f68df42e1119e54949c7f8521f8bec6` 完整验证成功。
+- 计划：`docs/plans/2026-12-21-postscript-literal-string-parse-source-integration-increment-1491.md`。
