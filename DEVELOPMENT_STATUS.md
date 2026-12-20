@@ -885,3 +885,9 @@
 - [x] Public nested numeric-form ParseSource integration regression and parity Fuzz seed committed to `main`.
 - [x] CI #3652 (`50639603669`) passed all configured gates on source SHA `6e93bd12f76b97c6d1195b7a54175b2a8dd8ed28`.
 - [x] Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
+
+## Increment 1454 — IN PROGRESS
+- [x] Plan archived before source changes.
+- [x] Nested ASCII85 decoding/AST/source-span tests, malformed-input propagation test, and parity fuzz seeds committed to `main`: `88af509f516e72078bfd30b93ff9e6e1c3f39322`.
+- [x] Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
+- [ ] Hosted CI validation pending; no green result claimed.
