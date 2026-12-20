@@ -7412,3 +7412,10 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Recorded a narrow test gap: all binary-token introducer bytes 128–159 are not yet exhaustively exercised as ordinary data inside parenthesized strings and comments.
 - [ ] Add exhaustive matrix to existing `lexer/lexer_test.go` after #3529 leaves the queue.
 - [ ] Run focused/full tests and monitor CI, Race, Fuzz, Vet.
+
+
+### 2026-12-20 — Increment 1377: syntax matrix stale-status correction
+- [x] Reconciled CI #3528/#3529 evidence.
+- [x] Corrected stale initial-baseline wording in `docs/SYNTAX_SUPPORT.md`; historical context retained.
+- [x] Kept 100.0% Go statement coverage distinct from PLRM grammar conformance.
+- [ ] Resume exhaustive mixed-context tests after #3529 leaves queued state.
