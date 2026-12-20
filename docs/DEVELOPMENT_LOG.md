@@ -8028,3 +8028,13 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Corrected the last extended BOS test helper to use count bytes [2:4].
 - Confirmed no remaining [1:3] slices in the Lexer test file.
 - Plan archived at `docs/plans/2026-12-20-final-bos-header-fixture-increment-1216.md`; CI #3324 pending.
+
+
+## 2026-12-20 — Increment 1238: CI-driven Lexer BOS fixture and test-format remediation
+- Archived plan: `docs/plans/2026-12-20-ci-lexer-bos-fixture-and-format-remediation-increment-1238.md`.
+- Inspected Go CI #3347: formatting failed in the consolidated Parser and VM tests; Lexer coverage was 100.0%; Parser coverage reported 0.0%; ordinary tests were skipped. The race job exposed Lexer and VM behavioral test failures. All three fuzz targets and `go vet ./...` passed.
+- Corrected the short normal BOS header test: its four-byte input is consumed as an incomplete header, so recovery is EOF rather than ordinary text tokens.
+- Corrected BOS test expectations to match validation precedence and moved overlapping/contained string offsets beyond the four-record region.
+- Applied gofmt field alignment in `parser/parser_test.go` and `vm/vm_test.go`.
+- Kept all tests in the existing module test files; no new test files.
+- Fresh CI #3350 queued for commit `63cc0286c9a0c0da7512925d938fed2140722703`; no validation pass is claimed yet.
