@@ -7249,3 +7249,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Extend the existing VM test (no new file) to mutate the identity in the malicious operator and verify exact pointer restoration.
 - [ ] Inspect CI and validate when runner is available.
 - Plan archive: `docs/plans/2026-12-20-user-dictionary-identity-increment-1362.md`.
+
+
+### Increment 1362 progress update
+- [x] Added a direct regression check for `userDictionaryIdentity` restoration to the existing deferred integrity rollback test in `vm/vm_test.go`.
+- [x] The test callback corrupts the identity pointer to nil; after Execute rollback the exact original pointer must be restored.
+- [x] Commit: `f223b15c32dd64466e9a4d96dd66c883be2d7a1e`.
+- [x] CI #50589152149 detected (pending at last check); earlier queued run #50588836728 was cancelled after the newer push.
+- [ ] Focused/full test execution and CI result inspection pending.
+- Plan archive: `docs/plans/2026-12-20-user-dictionary-identity-increment-1362.md`.
