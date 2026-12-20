@@ -470,6 +470,12 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 	if headerSize != 4 && headerSize != 8 {
 		return nil, fmt.Errorf("invalid sequence header size %d", headerSize)
 	}
+	if headerSize == 4 && topCount > 255 {
+		return nil, fmt.Errorf("top-level object count %d exceeds the 4-byte header limit 255", topCount)
+	}
+	if headerSize == 8 && topCount > 65535 {
+		return nil, fmt.Errorf("top-level object count %d exceeds the 8-byte header limit 65535", topCount)
+	}
 	nativeReal := typ == 130 || typ == 131
 	u16 := func(p []byte) uint16 {
 		if little {
