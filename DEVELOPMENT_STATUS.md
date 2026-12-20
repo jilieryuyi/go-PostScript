@@ -6914,3 +6914,13 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - Plan archive: docs/plans/2026-12-20-correct-typed-nil-resolver-semantics-increment-1300.md.
 
 - CI follow-up: run #3460 (`50577616774`), Test Job `156063438506`, is `queued`; no test execution result is available. Run #3459 (`50577381702`) was cancelled after the correction commit, not passed.
+
+
+## Increment 1301 — Typed-nil Resolver attribute matrix
+- [x] Re-audit ASCII EncodedName and BOS Type 3/6 Resolver dispatch semantics.
+- [x] Expand typed-nil resolver coverage to executable/literal Type 3 and immediately-evaluated Type 6 cases across applicable ASCII/BOS paths.
+- [x] Fix stale panic-oriented test comment from increment 1299.
+- [x] Keep all cases in parser/parser_test.go.
+- [ ] Run gofmt and focused/full tests, race, vet, fuzz, and coverage.
+- [ ] Confirm CI and repair demonstrated failures.
+- Plan archive: docs/plans/2026-12-20-typed-nil-resolver-attribute-matrix-increment-1301.md.
