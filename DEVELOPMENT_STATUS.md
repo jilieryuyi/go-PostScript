@@ -2732,3 +2732,11 @@
 - [ ] Different-length BOS reference identity regression pending.
 - [ ] Hosted CI acceptance pending.
 - Plan: `docs/plans/2026-12-21-bos-identity-cache-isolation-increment-1533.md`.
+
+## Increment 1533 — IMPLEMENTED / CI PENDING
+- [x] Plan archived before implementation.
+- [x] Separate BOS sequences with identical local reference coordinates must remain distinct under `eq`.
+- [x] Same BOS sequence offset with different reference lengths must remain distinct under `eq`.
+- [x] Full pipeline tests grouped in existing `vm/vm_test.go`; no new test file.
+- [ ] Hosted CI acceptance pending.
+- Plan: `docs/plans/2026-12-21-bos-identity-cache-isolation-increment-1533.md`.
