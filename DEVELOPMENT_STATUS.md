@@ -1813,3 +1813,12 @@
 - [x] CI #3771 (run `50669611213`) failed gofmt because the appended test left an extra blank line at EOF; full tests were skipped.
 - [x] Removed the extra blank line and retained one final newline in source commit `fa0b91b099fa5d38d0f01a3e14bbd0950b37739b`.
 - [ ] Replacement CI pending.
+
+
+## Increment 1504 — BOS fixed-point truncated-record ParseSource matrix — COMPLETED
+- [x] Added a consolidated ParseSource truncation matrix for BOS Type 2 fixed-point records, covering every strict prefix of the BOS header and fixed-point object record, token types 128–131, and top-level/array/procedure/dictionary-value contexts.
+- [x] Asserted LexError type, no partial Program, non-empty diagnostics, and exact BOS introducer source position.
+- [x] CI #3771's gofmt failure was traced to one extra blank line at EOF and corrected in source commit `fa0b91b099fa5d38d0f01a3e14bbd0950b37739b`.
+- [x] CI #3772 (run `50669689907`) passed every workflow step on exact source SHA `fa0b91b099fa5d38d0f01a3e14bbd0950b37739b`: gofmt, full tests, both 100% Lexer/Parser coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
+- [x] Test organization preserved in `parser/parser_test.go`; no new test file or production-code changes.
+- Plan: `docs/plans/2026-12-21-postscript-bos-fixed-point-truncated-record-parse-source-increment-1504.md`.
