@@ -67,3 +67,8 @@ This is a parser integration smoke test, not a claim of complete PLRM or DSC con
 - [x] Full `go test ./...` passed, including the representative EPS regression.
 - [x] Lexer and Parser statement coverage gates passed at 100.0% each; coverage reports uploaded.
 - [ ] Race, three Fuzz targets, Vet, and diagnostics remain running/pending.
+
+
+### CI #3821 additional gates
+- [x] Race detector passed.
+- [ ] Lexer grammar Fuzz, Parser source Fuzz, Parser arbitrary-token-stream Fuzz, Vet, and diagnostics remain pending.
