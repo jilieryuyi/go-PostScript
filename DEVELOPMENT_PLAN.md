@@ -6403,3 +6403,10 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Corrected negative array-length diagnostic precedence to match validation order.
 - [x] Corrected nested BOS fixture top-level count and outer dictionary operand count/indexes.
 - [ ] Validate the corrections in the next CI run; no local Go tests executed.
+
+
+## Increment 1291 — Parser BOS root/cycle and preflight fixture follow-up
+- [x] CI #3445 completed: formatting passed; Lexer and Parser 100.0% coverage gates passed; Race failed after package tests with no `WARNING: DATA RACE`; all three Fuzz targets and Vet passed.
+- [x] Inspected diagnostics artifact `17345388898`: 21 top-level Parser failures and 33 top-level VM failures. The previous increment's corrections reduced Parser failures from 27 to 21.
+- [x] Corrected additional Parser fixtures: overlapping root leaf paths, nested dictionary operand count and nested BOS root count, shared cyclic branch nesting, depth-boundary expectations, preflight cursor and Resolver side-effect expectations, token coordinate columns, negative/out-of-sequence diagnostics, and zero-length slice capacity views.
+- [ ] Validate latest source changes in CI #3448; no local Go tests executed.

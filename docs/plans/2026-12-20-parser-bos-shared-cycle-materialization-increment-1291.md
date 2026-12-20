@@ -55,3 +55,10 @@ Do not assume all failures are production defects. For each failure:
 - [x] Parser test corrections committed in `5ec4cd6` and `c9eaf4b`.
 - [ ] CI run for the latest source commit pending; do not mark any corrected test as passed until CI confirms.
 - [ ] Remaining Parser resolver/snapshot/position tests and VM execution/dictionary-stack failures remain open.
+
+
+## CI #3445 checkpoint and follow-up changes
+- [x] CI #3445 run `50575626390`, source `c9eaf4b`: format passed; both Lexer and Parser coverage gates passed at 100.0%; all three Fuzz targets and Vet passed; tests and Race failed, zero race warnings.
+- [x] Diagnostics artifact `17345388898` shows 21 Parser and 33 VM top-level failures.
+- [x] Follow-up Parser fixture changes committed in `f51b628`, `238afb9`, and `ba5e104`.
+- [ ] CI #3448 validation pending; no local test execution is available.
