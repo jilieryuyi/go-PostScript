@@ -1242,3 +1242,9 @@
 - Audited TestLexDecimalRealIEEE754Boundaries against Parser tests. Lexer already covers finite extremes, subnormals, signed zero, and half-minimum-subnormal rounding; Parser's existing finite-boundary test exercises prebuilt token payloads only.
 - Archived Increment 1468 before implementation to close the missing public ParseSource decimal-source integration layer.
 - Tests will remain consolidated in parser/parser_test.go.
+
+
+## 2026-12-20 — Increment 1468 implementation
+- Added ParseSource source-level tests for finite binary64 limits, subnormal values, signed underflow zero, and below/exact/above half-minimum-subnormal rounding.
+- Used bit-exact assertions (math.Float64bits) rather than approximate comparisons; checked token metadata and CRLF source positions.
+- Tests remain in parser/parser_test.go; no production code changes. Hosted CI pending.
