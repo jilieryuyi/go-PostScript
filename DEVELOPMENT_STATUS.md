@@ -2437,3 +2437,8 @@
 - [x] AST shape, decoded values, execution attributes, raw token slices, and CRLF-aware positions asserted.
 - [ ] CI #3820 must pass all gates on source SHA a3f9255affc284ba8ae0ec06f129f83cf6a397a4.
 - Plan: docs/plans/2026-12-21-representative-postscript-eps-source-corpus-increment-1522.md.
+
+### Increment 1522 — IMPLEMENTED, CI PENDING
+- [x] Original EPS/DSC ParseSource smoke test and public parity fuzz seed added to parser/parser_test.go.
+- [x] Parser confirms expected eight roots and nested structure; DSC comments are treated as comments.
+- [ ] Fix one exclusive end-column expectation (actual line 7 column 8, not 7) and redundant blank line; full CI pending.
