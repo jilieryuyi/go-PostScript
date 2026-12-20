@@ -1073,3 +1073,8 @@
 - [x] Exact error type, message, nil AST, and opening-delimiter offset/line/column asserted, including preceding CRLF.
 - [x] Fuzz corpus extended; tests remain consolidated in `parser/parser_test.go`.
 - [ ] Hosted CI validation pending for source commit `45ef4e2176f49e35b2c953f5a7af21a8ff6f8d83`.
+
+ 
+### Increment 1463 CI correction
+- Initial CI candidate reported `go test` and Race failures. The CRLF-prefixed fixture was incorrectly terminated by a closing parenthesis.
+- Corrected the fixture in commit `318fa412c77557e9f41715ea8c95ffc77876f8a2`; awaiting full CI.
