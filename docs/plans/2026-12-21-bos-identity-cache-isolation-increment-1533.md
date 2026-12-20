@@ -42,3 +42,10 @@
 - GitHub Actions run [#3890](https://github.com/jilieryuyi/go-PostScript/actions/runs/50687258288) completed with **success** on that exact SHA.
 - Successful gates: gofmt, `go test ./...`, Lexer/Parser 100% statement coverage, Race, all three Fuzz targets, `go vet`, and diagnostic artifact upload.
 - Increment 1533 acceptance criteria: **all completed**.
+
+## Final verification — 2026-12-21
+
+- Verified source SHA: `91d4a978aa5bfddecd40e837093da3775cf4a156`.
+- GitHub Actions run [#3890](https://github.com/jilieryuyi/go-PostScript/actions/runs/50687258288) completed with **success** on that exact SHA.
+- Successful gates: gofmt, `go test ./...`, Lexer/Parser 100% statement coverage, Race, all three Fuzz targets, `go vet`, and diagnostic artifact upload.
+- Increment 1533 acceptance criteria: **all completed**.
