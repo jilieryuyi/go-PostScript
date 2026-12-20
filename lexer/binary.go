@@ -343,6 +343,13 @@ func binarySequenceLengthFits(totalSize uint32, inputLength uint64) bool {
 	return uint64(totalSize) <= inputLength
 }
 
+// binaryPayloadRangeFits validates an on-disk offset/length pair without
+// narrowing the host payload length or overflowing offset+length arithmetic.
+func binaryPayloadRangeFits(offset uint32, length uint16, payloadLength uint64) bool {
+	start := uint64(offset)
+	return start <= payloadLength && uint64(length) <= payloadLength-start
+}
+
 func (l *Lexer) scanBinaryObjectSequence(start Position, typ byte) (Token, error) {
 	fail := func(message string) (Token, error) {
 		return Token{}, &LexError{Position: start, Message: "binary object sequence: " + message}
@@ -523,7 +530,7 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 				if int16(obj.Length) < 0 {
 					return nil, fmt.Errorf("object %d has reserved negative name length %d", i, int16(obj.Length))
 				}
-				if rawValue > uint32(len(payload)) || uint64(rawValue)+uint64(obj.Length) > uint64(len(payload)) {
+				if !binaryPayloadRangeFits(rawValue, obj.Length, uint64(len(payload))) {
 					return nil, fmt.Errorf("object %d name offset is outside sequence bounds", i)
 				}
 				if int(rawValue) < minStringOffset {
@@ -538,7 +545,7 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 			obj.Value = rawValue == 1
 		case 5: // string
 			if obj.Length != 0 {
-				if rawValue > uint32(len(payload)) || uint64(rawValue)+uint64(obj.Length) > uint64(len(payload)) {
+				if !binaryPayloadRangeFits(rawValue, obj.Length, uint64(len(payload))) {
 					return nil, fmt.Errorf("object %d string offset is outside sequence bounds", i)
 				}
 				if int(rawValue) < minStringOffset {
