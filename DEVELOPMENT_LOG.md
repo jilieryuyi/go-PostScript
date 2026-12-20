@@ -177,3 +177,12 @@
 - 现有 `parser/parser_test.go` 已覆盖审计项，无明确缺口；不增加测试文件、不做猜测性源码修改。
 - CI #3550 仍 queued，尚未获得完整测试验证。
 - Plan: `docs/plans/2026-12-20-parser-composite-grammar-depth-audit-increment-1387.md`。
+
+
+## 2026-12-20 — Increment 1388: Parser atom/BOS attribute consistency
+- 检查原子 Token 的 Kind/Value 合约，以及 Integer、有限 Real、Name、LiteralName、ImmediatelyEvaluatedName、String、Boolean、EncodedName、Null、Mark 的 AST 表示。
+- 核对 BOS Type 3 Name 与 Type 5 String 的执行属性保留规则。
+- 发现现有测试没有明确验证 BOS Type 6 ImmediatelyEvaluatedName 在 Executable=true/false 两种输入下均保持非 executable 的回归边界；实现本身已有正确处理。
+- 已将两种情况加入现有 `TestParseBinaryObjectSequencePreservesExecutableAttributes`，保持 Parser 测试集中，不新增测试文件、不改生产代码。
+- 源代码提交 `096a25215bd813c52cf53f3c653d42136aeacedb` 对应 CI #3551（run `50599676345`）仍 queued，等待实际测试结果。
+- Plan: `docs/plans/2026-12-20-parser-atom-bos-attributes-audit-increment-1388.md`。
