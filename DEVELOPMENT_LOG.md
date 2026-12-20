@@ -2003,3 +2003,6 @@
 - 每个场景均在有效整数根节点后出现目标 token，并带有后续字节；断言 Program 为 nil、错误为 *lexer.LexError、错误消息精确匹配、位置指向 token 起点。
 - 仅修改现有 parser/parser_test.go 测试，无生产代码变更、无新增测试文件。
 - 源码提交：`79f854f1f4950ac6b67f216ff6a18a4facc375a4`；等待完整 CI 验收。
+
+
+- Increment 1518 CI 跟进：#3807 的全量测试步骤在更新的 main 提交到达后被取消，不能作为验收结果。更新提交 `1de01fa8d1f3aaae5f26d245fa693d38a1198cb4` 包含本增量测试以及额外的 homogeneous-array opaque CRLF 源位置测试；CI #3808 排队中。以 #3808 对精确 SHA 的完整通过结果作为验收依据。
