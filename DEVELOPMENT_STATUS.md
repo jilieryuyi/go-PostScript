@@ -58,3 +58,12 @@
 - [x] Test grouping preserved; no production source change or new test file.
 - [ ] CI #3540 for source SHA `858443f` is queued; no test/coverage pass claimed yet.
 - Plan: `docs/plans/2026-12-20-homogeneous-number-array-literal-attribute-increment-1379.md`.
+
+
+## Increment 1380 — BOS Type 6 immediately evaluated-name audit
+- [x] Confirmed Type 6 always maps to `ImmediatelyEvaluatedName`, even after resolver success.
+- [x] Confirmed executable/literal bits do not leak into Type 6 AST semantics.
+- [x] Existing consolidated tests cover resolver hit/miss/empty-name, order, metadata validation and API parity; no concrete gap found.
+- [x] No code churn or new test file.
+- [ ] CI #3540 remains queued for source SHA `858443f693d2fab01e35f54be2ce3ea68a234ff0`.
+- Plan: `docs/plans/2026-12-20-bos-type6-immediately-evaluated-name-audit-increment-1380.md`.
