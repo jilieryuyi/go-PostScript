@@ -5240,6 +5240,7 @@ func TestLexErrorsLeaveDeterministicNextState(t *testing.T) {
 		wantNext  Kind
 		wantText  string
 		wantStart Position
+		wantEnd   Position
 	}{
 		{
 			name:      "invalid-hex-then-integer",
@@ -5248,6 +5249,16 @@ func TestLexErrorsLeaveDeterministicNextState(t *testing.T) {
 			wantNext:  Integer,
 			wantText:  "42",
 			wantStart: Position{Offset: 3, Line: 1, Column: 4},
+			wantEnd:   Position{Offset: 5, Line: 1, Column: 6},
+		},
+		{
+			name:      "invalid-hex-after-CRLF-then-integer",
+			source:    "\r\n<4G42",
+			wantError: "invalid byte in hexadecimal string",
+			wantNext:  Integer,
+			wantText:  "42",
+			wantStart: Position{Offset: 5, Line: 2, Column: 4},
+			wantEnd:   Position{Offset: 7, Line: 2, Column: 6},
 		},
 		{
 			name:      "invalid-ascii85-then-integer",
@@ -5256,6 +5267,16 @@ func TestLexErrorsLeaveDeterministicNextState(t *testing.T) {
 			wantNext:  Integer,
 			wantText:  "42",
 			wantStart: Position{Offset: 7, Line: 1, Column: 8},
+			wantEnd:   Position{Offset: 9, Line: 1, Column: 10},
+		},
+		{
+			name:      "invalid-ascii85-after-CRLF-then-integer",
+			source:    "\r\n<~!!~~>42",
+			wantError: "invalid ASCII85 string:",
+			wantNext:  Integer,
+			wantText:  "42",
+			wantStart: Position{Offset: 9, Line: 2, Column: 8},
+			wantEnd:   Position{Offset: 11, Line: 2, Column: 10},
 		},
 		{
 			name:      "out-of-range-real-then-name",
@@ -5264,6 +5285,7 @@ func TestLexErrorsLeaveDeterministicNextState(t *testing.T) {
 			wantNext:  Name,
 			wantText:  "tail",
 			wantStart: Position{Offset: 7, Line: 1, Column: 8},
+			wantEnd:   Position{Offset: 11, Line: 1, Column: 12},
 		},
 		{
 			name:      "out-of-range-radix-integer-then-name",
@@ -5272,6 +5294,7 @@ func TestLexErrorsLeaveDeterministicNextState(t *testing.T) {
 			wantNext:  Name,
 			wantText:  "tail",
 			wantStart: Position{Offset: 21, Line: 1, Column: 22},
+			wantEnd:   Position{Offset: 25, Line: 1, Column: 26},
 		},
 	}
 	for _, tt := range tests {
@@ -5289,12 +5312,20 @@ func TestLexErrorsLeaveDeterministicNextState(t *testing.T) {
 			if err != nil {
 				t.Fatalf("Next() after lexical error: %v", err)
 			}
-			if next.Kind != tt.wantNext || next.Text != tt.wantText || next.Start != tt.wantStart {
-				t.Errorf("Next() after error = %#v, want kind %s text %q at %+v", next, tt.wantNext, tt.wantText, tt.wantStart)
+			if next.Kind != tt.wantNext || next.Text != tt.wantText || next.Start != tt.wantStart || next.End != tt.wantEnd {
+				t.Errorf("Next() after error = %#v, want kind %s text %q at %+v..%+v", next, tt.wantNext, tt.wantText, tt.wantStart, tt.wantEnd)
 			}
 			eof, err := lexer.Next()
 			if err != nil || eof.Kind != EOF {
-				t.Errorf("Next() after recovered token = %#v, error = %v; want EOF", eof, err)
+				t.Fatalf("Next() after recovered token = %#v, error = %v; want EOF", eof, err)
+			}
+			wantEOF := Position{Offset: len(tt.source), Line: tt.wantEnd.Line, Column: tt.wantEnd.Column}
+			if eof.Start != wantEOF || eof.End != wantEOF {
+				t.Errorf("EOF span = %+v..%+v, want %+v", eof.Start, eof.End, wantEOF)
+			}
+			repeatedEOF, err := lexer.Next()
+			if err != nil || repeatedEOF.Kind != EOF || repeatedEOF.Start != eof.Start || repeatedEOF.End != eof.End {
+				t.Errorf("repeated EOF = %#v, error = %v; want stable EOF at %+v", repeatedEOF, err, wantEOF)
 			}
 		})
 	}
