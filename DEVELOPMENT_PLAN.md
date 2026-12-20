@@ -819,3 +819,8 @@
 - [x] Asserted nested/outer structure, values 17/29, BOS wrapper spans, and inner/outer ASCII sibling spans.
 - [x] No production changes or new test files; source commit `a4ad1fa3cdbe8640783f3eb37cc3a6168b77ce5a`.
 - [ ] Hosted CI validation pending.
+
+### Increment 1450 CI correction
+- [x] CI #3645 found non-gofmt single-line conditional formatting; the test step was skipped.
+- [x] Reformatted the test in source commit `351d5f4c6fecdb1c36fafea0466f3cd455207bbd`.
+- [ ] Validate the formatting-fix commit with all hosted CI gates.
