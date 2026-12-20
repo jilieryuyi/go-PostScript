@@ -18,13 +18,13 @@ Scope: Decimal real conversion at the binary64 subnormal/zero boundary.
 |---|---|---|
 | 1384.1 | Inventory current normal/subnormal/underflow coverage | [x] Completed — existing `TestLexDecimalRealIEEE754Boundaries` and `TestLexDecimalExponentPaddingAndRangeBoundaries` cover smallest normal, smallest subnormal, signed subnormal, and positive/negative underflow-to-zero. |
 | 1384.2 | Identify exact halfway and adjacent decimal cases | [x] Completed — high-precision decimal comparison verified exact midpoint and decimal candidates; see evidence below. |
-| 1384.3 | Add signed round-to-even regression cases to consolidated Lexer tests | [ ] Pending — only after exact decimal constants are independently verified. |
+| 1384.3 | Add signed round-to-even regression cases to consolidated Lexer tests | [x] Added to existing `lexer/lexer_test.go`: exact midpoint, immediately-below/above values, positive/negative inputs, and explicit binary64 bit assertions for signed zero and minimum subnormal. Awaiting CI execution. |
 | 1384.4 | Run targeted tests, full suite, race, coverage, fuzz, vet and CI | [ ] Pending — do not mark complete without results for the final source SHA. |
 | 1384.5 | Decide whether production conversion changes are warranted | [ ] Pending — preserve current implementation if Go's ParseFloat already meets the required behavior. |
 
 ## CI dependency and known findings
 
-- Main HEAD at archive time: `916b84339bd3ae741edb926539c75c9d527edd65`.
+- Main HEAD before test addition: `1100740331fdd3b062d9a08b2c0a3bf947e1e802`; test commit: `12e3f604ed834bff6beccf416b12a0f1ab2e8959`.
 - CI run #3541 (`50596740286`, source SHA `3c271215d7bac0bf541776b97cf66fdc3c9ca315`) failed: gofmt found an extra blank line in `lexer/lexer_test.go`; Lexer statement coverage was 99.7% against the 100% gate. Parser coverage was 100%. The log showed the test packages themselves passing, but the overall gate failed.
 - Newer CI run #3547 (`50598311856`, source SHA `ec5a5cb17fc9169daf34c9970b19655186362285`) was pending and had no jobs yet at archive time. Wait for its terminal result before pushing Go source because workflow concurrency cancels in-progress runs.
 - Do not claim that #3547 validates current HEAD until its SHA is reconciled with the current branch head and its jobs/logs are available.
@@ -42,3 +42,11 @@ Scope: Decimal real conversion at the binary64 subnormal/zero boundary.
 - Decimal comparisons with high-precision arithmetic establish: `2.4703282292062327e-324` and `2.47032822920623272e-324` are below midpoint; `2.4703282292062328e-324` is above. A tighter pair, `2.4703282292062327208828439643411068e-324` and `2.4703282292062327208828439643411069e-324`, straddles it closely.
 - Expected IEEE 754 round-to-nearest-even: exact midpoint rounds to +0 (even significand); negative midpoint to -0; immediately below likewise zero; immediately above rounds to the minimum subnormal, with sign preserved.
 - These are candidate test strings; verify Go `strconv.ParseFloat` behavior in the actual package test before treating the test item as complete.
+
+
+## Implementation update — 2026-12-20
+- Added signed IEEE 754 midpoint regression cases to the existing consolidated `lexer/lexer_test.go`; no new test file and no production implementation change.
+- Cases include exact (2^{-1075}), values immediately below and above it, positive and negative signs, and explicit `math.Float64bits` assertions to distinguish +0 from -0.
+- Exact midpoint decimal was independently checked against (2^{-1075}) using high-precision decimal arithmetic; the shorter adjacent decimals were confirmed to lie on opposite sides.
+- Commit: `12e3f604ed834bff6beccf416b12a0f1ab2e8959`.
+- CI #3548 (run `50598702179`) was created for this exact source SHA and is pending; no test result is claimed yet.
