@@ -7475,3 +7475,8 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Added exhaustive regression coverage to the existing `lexer/lexer_test.go`; final source commit and tests pending.
 - CI #3588 (run ID `50606408884`) is now cancelled/superseded without runner execution; no green result claimed.
 - Plan: `docs/plans/2026-12-20-lexer-binary-introducer-context-matrix-increment-1413.md`.
+
+### Increment 1413 implementation checkpoint
+- [x] Added a single exhaustive matrix test to `lexer/lexer_test.go` for bytes 128–159 inside parenthesized strings and comments.
+- [x] Committed test-only change `fdda8592a19615e851a1199a5c0006522404cfe1` to `main`.
+- [ ] Run focused Lexer tests, `go test ./...`, formatting, coverage, Race, Fuzz, and Vet; hosted validation is still outstanding.
