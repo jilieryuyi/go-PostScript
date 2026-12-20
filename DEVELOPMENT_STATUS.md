@@ -1569,3 +1569,11 @@
 - [ ] Keep tests consolidated in parser/parser_test.go; no new test file.
 - [ ] Full hosted CI validation pending.
 - Plan: `docs/plans/2026-12-21-postscript-literal-string-parse-source-integration-increment-1491.md`.
+
+## Increment 1491 — Literal-string ParseSource integration parity — IN PROGRESS
+- [x] Existing basic ParseSource string decoding coverage reviewed; no duplicate atom-only test added.
+- [x] Added four integration cases to parser/parser_test.go: escaped LF, CR, CRLF continuations in array/procedure/dictionary contexts, plus ordinary CRLF normalization.
+- [x] Verified AST structure/order, String token kind, non-executable attribute, decoded values, raw Text, source slices, and exact byte/line/column spans.
+- [x] No production code changes and no new test files.
+- [ ] Full hosted CI validation pending for source SHA `3058848f70efb0956174c170c0dea017f0c8fed3`.
+- Plan: `docs/plans/2026-12-21-postscript-literal-string-parse-source-integration-increment-1491.md`.
