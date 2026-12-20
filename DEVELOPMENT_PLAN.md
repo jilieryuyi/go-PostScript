@@ -5942,3 +5942,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Execute parser/lexer tests, coverage, fuzz, race, and vet when a code execution environment is available; no local execution was performed.
 - [x] Inspect Actions and combined status for audit archive commit `adb4b0f7ed93de321df6108d5ddb6ff7badc4913`: no workflow run and no status checks are visible.
 - Status: audit baseline archived; parser coverage percentage remains unmeasured.
+
+
+### 2026-12-20 — Increment 1253: Lexer system-name resolver panic contract
+- [x] Archive the plan before implementation.
+- [x] Add shared `resolveSystemNameSafely` adapter to contain caller resolver panics and return descriptive errors.
+- [x] Apply it to direct binary system-name tokens (145/146) and BOS name-reference records.
+- [x] Preserve unresolved-index errors and successful empty-name resolution semantics.
+- [x] Add focused regression coverage to existing `lexer/lexer_test.go` for both callback paths, checking `*LexError`, token-start diagnostics, and cursor boundaries.
+- [x] Keep tests consolidated; no new test file.
+- [ ] Run gofmt, focused lexer/parser tests, full suite, coverage, fuzz, race, and vet. These were not run in this environment.
+- [x] Inspect Actions and combined status for the implementation and test commits; record final status after documentation commits.
+- Status: implementation and regression tests committed; execution validation unavailable.
