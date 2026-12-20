@@ -549,3 +549,8 @@
 - [ ] Record final CI evidence and close Increment 1437.
 - Source commit: `efdd7300b5000470ba094a5e3469603e5e2cfebc`; plan: `docs/plans/2026-12-20-public-source-bos-dictionary-operand-endianness-increment-1437.md`.
 - No production changes or new test files; tests remain grouped in `parser/parser_test.go`.
+
+
+### Increment 1437 CI correction
+- CI #3624 (run `50615132513`) exposed a fixture encoding error in the native-big-header case: Type 1 integer records must follow the BOS token variant's byte order; native floating-point payload handling is not applicable.
+- Corrected the test fixture in commit `4a493ac04f7283d41db5de0ac77a5853e917e276`; no production change. Replacement CI pending.
