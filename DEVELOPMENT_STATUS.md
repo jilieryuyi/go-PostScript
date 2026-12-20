@@ -83,3 +83,12 @@
 - [x] No code/test change required; no speculative patch.
 - [ ] CI #3541 queued; exact source SHA `3c271215d7bac0bf541776b97cf66fdc3c9ca315`; no runner/steps yet.
 - Plan: `docs/plans/2026-12-20-bos-shared-character-data-offset-audit-increment-1382.md`.
+
+
+## Increment 1383 — PLRM numeric/radix lexical conformance
+- [ ] Map decimal, exponent and radix productions to scanner implementation.
+- [ ] Inventory existing overflow/malformed-number and recovery coverage.
+- [ ] Add only evidence-backed regressions to existing `lexer/lexer_test.go`.
+- [ ] Complete full CI on final source SHA.
+- Status: planned; waiting for CI #3541 (source SHA `3c271215d7bac0bf541776b97cf66fdc3c9ca315`) before source changes.
+- Plan: `docs/plans/2026-12-20-plrm-numeric-radix-lexical-audit-increment-1383.md`.
