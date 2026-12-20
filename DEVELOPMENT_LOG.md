@@ -77,3 +77,11 @@
 - 未新增测试文件。源码提交 `3c271215d7bac0bf541776b97cf66fdc3c9ca315`。
 - CI #3541（run `50596740286`）对应该源码 SHA，当前 queued；未声称测试通过。
 - 计划：`docs/plans/2026-12-20-bos-signed-name-length-lower-bound-increment-1381.md`。
+
+## 2026-12-20 — Increment 1382 BOS 共享字符数据偏移审计
+- 审查 `binaryPayloadRangeFits` 的减法式范围校验、最早非空字符数据偏移跟踪，以及对象记录区对齐/范围校验。
+- 现有 `lexer/lexer_test.go` 已覆盖相同、包含、部分重叠、相邻、跨 Name/String 类型共享、Type 3/Type 6 名称共享、偏移逆序、非对齐偏移、空字符串忽略偏移和数据末尾边界；上述主要场景覆盖 BOS 编码 128–131。
+- 现有 `parser/parser_test.go` 覆盖 UTF-8 字节长度、空/已解析/未解析名称以及 Type 3/6 的 AST 属性。
+- 未发现有证据支持的实现缺陷或测试缺口；不增加重复测试，不修改生产代码。
+- CI #3541（run `50596740286`）仍 queued，目标源码 SHA `3c271215d7bac0bf541776b97cf66fdc3c9ca315`，尚无 Runner 和执行步骤。
+- 计划：`docs/plans/2026-12-20-bos-shared-character-data-offset-audit-increment-1382.md`。
