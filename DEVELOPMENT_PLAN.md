@@ -6663,3 +6663,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Confirm CI execution; Go CI #3471 remains queued and this commit has no associated run yet.
 - Validation: committed test cases; execution not verified; no test pass claimed.
 - Plan archive: docs/plans/2026-12-20-bos-unspecified-token-size-validation-increment-1312.md.
+
+
+### Increment 1313 — Lexer.All partial-result error contract
+- [x] Inspect the public Lexer.All implementation and existing consolidated Lexer tests.
+- [x] Add a regression case with one valid token followed by an unexpected closing delimiter.
+- [x] Assert All returns a nil token slice on lexical failure, preserves the typed LexError/diagnostic, and leaves the cursor at the failure boundary.
+- [x] Keep the test in existing lexer/lexer_test.go; no new test file.
+- [ ] Run gofmt and focused Lexer test.
+- [ ] Run full go test ./..., race, vet, fuzz, and Parser/Lexer coverage.
+- [ ] Confirm GitHub Actions execution; no workflow run is currently associated with this commit. Prior Go CI #3471 is cancelled.
+- Validation: regression test committed; execution not verified; no test pass claimed.
+- Plan archive: docs/plans/2026-12-20-lexer-all-partial-error-contract-increment-1313.md.
