@@ -289,3 +289,12 @@
 - No demonstrated scanner defect; no source/test changes or new test files added. Lexer tests remain consolidated in `lexer/lexer_test.go`.
 - CI run 50602168481 remains pending; job 156139405877 queued with no executed steps. No tests/gofmt/coverage/race/fuzz/vet pass is claimed.
 - Plan: `docs/plans/2026-12-20-mixed-ascii-binary-scanner-coverage-audit-increment-1402.md`.
+
+
+## Increment 1403 — PostScript numeric lexical grammar and range audit
+- 已核对十进制整数、实数、小数点/指数、非法数字外观、2–36 进制 radix、uint64/two's-complement、int64 到 float64 提升及 IEEE-754 边界。
+- 现有集中测试已覆盖最大有限值、最小 normal/subnormal、正负零下溢、half-subnormal ties-to-even、溢出和 malformed numeric lookalikes；均位于 `lexer/lexer_test.go`。
+- 未发现可证明的生产缺陷或独立测试缺口；不增加重复测试，不改源码。
+- CI 源码目标 SHA `fce6dc93ff06a8261cd721bf88f18bc9795ac796` 的 run 50602168481 仍 pending，job 156139405877 queued、无执行步骤。未声称测试、gofmt、覆盖率、Race、Fuzz、Vet 通过。
+- 下一步继续 PLRM §3.2 的名称语法/转义、定界符与空白交互核验。
+- Plan: `docs/plans/2026-12-20-postscript-numeric-lexical-audit-increment-1403.md`。
