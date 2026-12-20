@@ -830,3 +830,9 @@
 - The test verifies a nested BOS dictionary value followed by a CRLF-terminated comment preserves subsequent ASCII key/value order and exact source spans.
 - Source test commit: `7762930b57b7d33933aba024a01bbfba7ee725b2`; hosted CI pending.
 - No production changes or new test files.
+
+
+## 2026-12-20 — Increment 1446 CI failure and correction
+- CI #3638 failed because the new test referenced `bytes.Index` without importing `bytes`; parser tests did not compile, so parser Fuzz, Race, Vet and the coverage gate also failed downstream.
+- Replaced the two lookups with `strings.Index(string(source), ...)`, reusing the existing import and keeping production code unchanged.
+- Fix commit: `12e56a50cac0fa03027a128d09218005446885fd`; hosted rerun pending.
