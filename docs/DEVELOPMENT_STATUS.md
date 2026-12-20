@@ -8980,3 +8980,8 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 ### Increment 1414 CI update
 - Replacement CI #3592 (`50607299674`), job `156155435478`, is now in progress. Runner setup and diagnostic passed; checkout is in progress. Formatting and tests have not run yet.
+
+### Increment 1414 gofmt remediation
+- CI #3592 exposed extra indentation on the CR, CRLF, and Form Feed matrix entries. The gofmt gate failed, so `go test ./...` was skipped.
+- Lexer/Parser coverage collection and 100% coverage enforcement passed; `go test -race ./...` passed. Fuzz and Vet were still pending at the last step check.
+- Corrected the three entries in test-only commit `236a0978586a73b8e63d4a909fb5312458623fce`; fresh CI validation is required.
