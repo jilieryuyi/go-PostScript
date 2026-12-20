@@ -49088,12 +49088,12 @@ func TestParseSourceBOSRejectsMalformedCharacterDataRangesAcrossContexts(t *test
 		{name: "dictionary-value", prefix: []byte("<< /k "), suffix: []byte(" >>")},
 	}
 	cases := []struct {
-		name       string
-		code       byte
-		length     uint16
-		offset     uint32
-		trailing   []byte
-		wantError  string
+		name      string
+		code      byte
+		length    uint16
+		offset    uint32
+		trailing  []byte
+		wantError string
 	}{
 		{
 			name: "name-offset-uint32-max", code: 3, length: 1,
@@ -49129,15 +49129,15 @@ func TestParseSourceBOSRejectsMalformedCharacterDataRangesAcrossContexts(t *test
 		},
 		{
 			name: "name-offset-aliases-object-record", code: 3, length: 1,
-			offset: 4, wantError: "top-level object count exceeds object-record region",
+			offset: 4, wantError: "object-record region overlaps string or name data",
 		},
 		{
 			name: "immediately-evaluated-name-aliases-object-record", code: 6, length: 1,
-			offset: 4, wantError: "top-level object count exceeds object-record region",
+			offset: 4, wantError: "object-record region overlaps string or name data",
 		},
 		{
 			name: "string-offset-aliases-object-record", code: 5, length: 1,
-			offset: 4, wantError: "top-level object count exceeds object-record region",
+			offset: 4, wantError: "object-record region overlaps string or name data",
 		},
 	}
 
