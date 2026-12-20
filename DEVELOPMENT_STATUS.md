@@ -1804,6 +1804,6 @@
 
 ## Increment 1504 — BOS fixed-point truncated-record ParseSource matrix — PLANNED
 - [x] Archived the incremental development plan before source changes.
-- [ ] Inspect existing framing/truncation contracts and implement a consolidated ParseSource boundary matrix.
-- [ ] Validate focused tests and full hosted CI.
+- [x] Inspected existing BOS framing helpers and lexer truncation coverage; implemented a consolidated ParseSource boundary matrix.
+- [ ] Validate focused tests and full hosted CI; pending source SHA `62e9e3f7649d55d5df030d675fd405556e0156d7`.
 - Plan: `docs/plans/2026-12-21-postscript-bos-fixed-point-truncated-record-parse-source-increment-1504.md`.
