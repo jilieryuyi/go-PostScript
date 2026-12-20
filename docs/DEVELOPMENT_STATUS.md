@@ -8744,3 +8744,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Last header count offset corrected.
 - [x] No remaining [1:3] slices in Lexer test file.
 - [ ] CI #3324 pending.
+
+
+## Increment 1238 — CI-driven Lexer BOS fixture and test-format remediation
+- [x] Corrected malformed short normal-header recovery fixture.
+- [x] Corrected BOS validation-precedence expectations and overlapping character-data offsets.
+- [x] Applied gofmt alignment fixes in existing Parser and VM test files.
+- [x] Kept tests grouped in existing module test files; no new test files.
+- [ ] Fresh CI #3350 validation pending.
+- [ ] Parser coverage and 100.0% Lexer/Parser coverage gates remain outstanding.
+- [ ] VM nested-control-flow failures from CI #3347 remain to be investigated.
+- Status: implementation committed; not yet validated by fresh CI.
