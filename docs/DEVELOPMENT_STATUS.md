@@ -8965,3 +8965,7 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Exact string payload and source spelling are asserted; comment bytes must not become binary tokens and the following `tail` name must remain visible.
 - [x] Test-only change committed to `main`: `fdda8592a19615e851a1199a5c0006522404cfe1`.
 - [ ] Local/hosted test execution and CI verification pending; no pass claim.
+
+### Increment 1413 hosted validation
+- CI #3591 / `50606812314` remains queued; job `156153887957` has no runner steps or logs.
+- The test implementation is committed, but gofmt, focused/full tests, coverage, Race, Fuzz, and Vet remain unverified by this run.
