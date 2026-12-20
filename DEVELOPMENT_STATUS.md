@@ -223,4 +223,4 @@
 ## Increment 1393 update
 - Completed record-level signed integer boundary coverage (0, 1, MaxInt32, MinInt32, -1) and signed fixed-point extrema at scales 1 and 31 for BOS token types 128–131, grouped in the existing `lexer/lexer_test.go`.
 - Confirmed in decoder inspection that record metadata uses stream byte order while IEEE-754 payloads use Native Endian only for token types 130/131.
-- Runtime validation remains pending; CI #3564 was queued at last inspection. The new source commit may cause GitHub Actions to schedule a replacement run under workflow concurrency.
+- Runtime validation remains pending; CI #3564 (run 50600884656) was cancelled by the subsequent source push. Replacement run 50601335093 is pending; its test job 156136735818 remains queued with no steps. No runtime validation is confirmed.
