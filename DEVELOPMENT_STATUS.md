@@ -2454,3 +2454,9 @@
 - [x] Corrected the final DrawBox token's exclusive end column from 7 to 8.
 - [x] CI #3821 gofmt passed on source SHA 7a0ab559d86a38fbd8cdfe2a41c2bbc27133611d.
 - [ ] Full tests and remaining gates pending.
+
+
+### Increment 1522 — CI #3821 progress
+- [x] gofmt and full `go test ./...` passed on source SHA 7a0ab559d86a38fbd8cdfe2a41c2bbc27133611d.
+- [x] Lexer and Parser 100.0% statement coverage gates passed; coverage reports uploaded.
+- [ ] Race, three Fuzz targets, Vet, and diagnostics pending.
