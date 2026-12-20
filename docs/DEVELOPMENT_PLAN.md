@@ -7450,3 +7450,11 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Validate with hosted CI, full tests, Race, Lexer/Parser 100% statement coverage, Fuzz, and Vet.
 - Plan: docs/plans/2026-12-20-parser-token-dispatch-compatibility-audit-increment-1411.md.
 - CI #3586 remains queued with no runner steps/logs; no passing result claimed.
+
+
+### Increment 1411 audit checkpoint
+- [x] Enumerated all 20 Lexer token kinds in lexer/lexer.go.
+- [x] Mapped each kind to an intentional Parser dispatch category; no kind is unhandled.
+- [x] Confirmed existing grouped tests cover object/composite, delimiter, EOF, Illegal, BOS, and homogeneous-array paths plus source spans, resolver preflight, depth, and cursor guarantees.
+- [x] No redundant tests or production changes added because no concrete gap was found.
+- [ ] Hosted CI #3586 remains queued; complete validation pending runner execution.
