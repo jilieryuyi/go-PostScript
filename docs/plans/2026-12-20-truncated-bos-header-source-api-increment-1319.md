@@ -24,3 +24,6 @@ No local Go execution is available; no test pass is claimed. Go CI #3478 (505805
 
 ## Acceptance
 The public ParseSource API rejects a truncated BOS envelope after earlier valid source and preserves the correct BOS-start diagnostic position across CRLF.
+
+## Post-archive CI follow-up
+Go CI #3479 (run 50580739645), test job 156073111758, is queued for the test commit; no result is available yet.
