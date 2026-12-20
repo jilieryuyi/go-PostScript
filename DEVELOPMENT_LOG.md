@@ -538,3 +538,15 @@
 - The parity fuzz target compares the public `ParseSource` API with the explicit Lexer → Parser pipeline, checks error parity and absence of partial ASTs, and recursively validates AST node invariants.
 - Source commit: `3bcbfc0906cd3a0e8995b0ed03f28ebe95c61e25`. CI #3611 (run `50611979298`) is queued; all validation for this new seed revision remains pending.
 - No production code changes and no new test files.
+
+
+## 2026-12-20 — Increment 1429 validation
+- CI #3611 (run `50611979298`, source SHA `3bcbfc0906cd3a0e8995b0ed03f28ebe95c61e25`) completed successfully: gofmt, full tests, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets and Vet.
+- This validates the six additional representative PS/EPS seeds in the public ParseSource parity fuzz target.
+
+## 2026-12-20 — Increment 1430: mixed ASCII/binary ParseSource integration
+- Archived `docs/plans/2026-12-20-mixed-ascii-binary-parse-source-integration-increment-1430.md` before source changes.
+- Added two cases in the existing `parser/parser_test.go`: ASCII objects surrounding a Binary Object Sequence, and ASCII names surrounding a binary integer token.
+- Assertions cover root ordering, BOS nested array/integer materialization, binary integer decoding, trailing ASCII recovery and monotonic source byte offsets.
+- Source commit: `0f8ee188a7bc88ce4012c0f75a7a073d0eaa62e5`. CI #3613 (run `50612265891`) queued; validation pending.
+- No production code changes or new test files.
