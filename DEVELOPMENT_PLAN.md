@@ -767,3 +767,8 @@
 - [x] Asserted operand pairing/order, decoded values, BOS wrapper positions, and following ASCII key/value spans.
 - [x] No production changes or new test files; source commit `568e1013a4fbdf230c3a4f080840fa593dc063b2`.
 - [ ] Hosted CI validation pending; retain in-progress status until every required gate passes.
+
+### Increment 1448 CI correction
+- [x] Diagnosed CI #3641: gofmt rejected one extra blank line before the new Parser test; the test step was skipped, so this run is not green.
+- [x] Removed the extra blank line in commit `ee46f2e3661807eac6e93d742540985f39c42181`.
+- [ ] Validate the formatting-fix source commit with every hosted CI gate.
