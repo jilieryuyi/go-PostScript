@@ -49550,11 +49550,11 @@ func TestParseSourceHomogeneousNumberArraysPreserveValuesAndSpans(t *testing.T) 
 // verifies CR/LF accounting inside type-149 opaque payloads and across its end.
 func TestParseSourceHomogeneousArrayOpaquePayloadPreservesFollowingSourcePositions(t *testing.T) {
 	cases := []struct {
-		name             string
-		payload          []byte
-		suffix           string
-		wantTokenEnd     lexer.Position
-		wantFollowingAt  lexer.Position
+		name            string
+		payload         []byte
+		suffix          string
+		wantTokenEnd    lexer.Position
+		wantFollowingAt lexer.Position
 	}{
 		{
 			name: "crlf-inside-payload", payload: []byte{0x0d, 0x0a, 0, 0}, suffix: " tail",
