@@ -92,3 +92,11 @@
 - [ ] Complete full CI on final source SHA.
 - Status: planned; waiting for CI #3541 (source SHA `3c271215d7bac0bf541776b97cf66fdc3c9ca315`) before source changes.
 - Plan: `docs/plans/2026-12-20-plrm-numeric-radix-lexical-audit-increment-1383.md`.
+
+
+## Increment 1384 — IEEE 754 decimal underflow rounding audit
+- [x] Existing suite coverage inventoried: smallest normal/subnormal, positive/negative subnormal, and positive/negative underflow-to-zero are already present.
+- [ ] Exact midpoint/adjacent decimal rounding audit remains open.
+- [ ] No source/test changes yet; avoid duplicating existing underflow tests.
+- [ ] CI #3547 (`50598311856`) pending with no jobs at last inspection; source validation is not yet established.
+- Plan: `docs/plans/2026-12-20-ieee754-decimal-underflow-rounding-audit-increment-1384.md`.
