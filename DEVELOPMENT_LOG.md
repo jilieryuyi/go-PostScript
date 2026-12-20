@@ -836,3 +836,9 @@
 - CI #3638 failed because the new test referenced `bytes.Index` without importing `bytes`; parser tests did not compile, so parser Fuzz, Race, Vet and the coverage gate also failed downstream.
 - Replaced the two lookups with `strings.Index(string(source), ...)`, reusing the existing import and keeping production code unchanged.
 - Fix commit: `12e56a50cac0fa03027a128d09218005446885fd`; hosted rerun pending.
+
+
+## 2026-12-20 — Increment 1446 validation closure
+- CI #3639 (run `50618747948`, final source SHA `12e56a50cac0fa03027a128d09218005446885fd`) passed gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
+- Initial CI #3638 exposed undefined `bytes` references in the new test; fixed by using existing `strings.Index`. Final rerun passed all gates.
+- Closed Increment 1446; detailed plan: `docs/plans/2026-12-20-bos-crlf-comment-continuation-increment-1446.md`.
