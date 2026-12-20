@@ -6482,3 +6482,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 - [x] Review and correct the table-driven test adapter/closure after consolidation; final test source is committed as `1a6755d`.
 - [ ] Final CI #3458 (run 50577177725) is queued; execution and result pending.
+
+
+### Increment 1299 — Typed-nil Resolver panic containment
+- [x] Confirm CI #3458 was still queued; no execution result available.
+- [x] Add typed-nil `SystemNameResolverFunc` regression coverage for ASCII and BOS encoded-name paths.
+- [x] Assert panic conversion, no partial Program, cached error identity, and stable failure cursor/depth.
+- [ ] Run gofmt, focused/full tests, race, vet, fuzz, and coverage; local execution is unavailable through the GitHub connector.
+- [ ] Confirm CI for final commit and repair demonstrated failures.
+- Plan archive: docs/plans/2026-12-20-typed-nil-resolver-panic-increment-1299.md.
