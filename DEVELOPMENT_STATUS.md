@@ -6968,3 +6968,8 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] CI confirmation and demonstrated failure repair.
 - Validation: pending; no test pass claimed.
 - Plan: docs/plans/2026-12-20-resolved-literal-bos-type3-increment-1305.md.
+
+
+### Increment 1305 follow-up correction
+- [x] Correct BOS record count/size and Type 6 child indexing after extending the mixed-outcome fixture.
+- [ ] Test and CI validation pending.
