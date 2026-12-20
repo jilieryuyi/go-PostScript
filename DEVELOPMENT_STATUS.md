@@ -2280,3 +2280,9 @@
 ### Increment 1519 — CI #3811 additional progress
 - [x] Race detector passed.
 - [ ] Three Fuzz targets, Vet, and diagnostics pending.
+
+
+## Increment 1519 — COMPLETED
+- [x] 48 ParseSource reserved/unassigned binary-token error cases across four parser contexts.
+- [x] gofmt, full tests, 100% Lexer/Parser coverage, Race, all three Fuzz targets, Vet, and diagnostics upload passed in CI #3811 / run 50678259447 on source SHA 3d572e009aade33716bee9ec87ab0cf061a810ed.
+- Plan: docs/plans/2026-12-21-postscript-parsesource-reserved-token-contexts-increment-1519.md.
