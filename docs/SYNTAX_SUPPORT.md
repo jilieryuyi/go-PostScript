@@ -527,3 +527,28 @@ The decoder validates offset/length pairs with subtraction-based unsigned bounds
 - The successful Go CI and this sample do not establish 100% PLRM lexical/syntactic conformance. The unresolved checklist items below remain open until a specification-to-test audit is completed.
 - Next audit: PLRM Third Edition Section 3.2.2, archived as Increment 1523.
 
+
+
+## Increment 1523 — PLRM 3.2.2 ASCII scanner traceability audit
+
+Normative baseline: Adobe *PostScript Language Reference*, Third Edition, §3.2.2, pp. 26–33. This table maps each lexical area to implementation and existing regression evidence. The listed tests are consolidated in `lexer/lexer_test.go`; no separate test files are required.
+
+| PLRM rule | Implementation | Existing regression evidence | Audit result |
+|---|---|---|---|
+| Whitespace bytes NUL, HT, LF, FF, CR, SP; CRLF is one newline (§3.2.2, pp. 26–27) | `isWhite`, `advance`, `advanceOpaque` in `lexer/lexer.go` | `TestLexAllWhitespaceAndCommentLineEndings`, `TestLexCRLFPositionAndOffsets`, `TestLexCROnlyCommentAndPosition`, `TestAdvanceOpaquePreservesCRLFAcrossSegments` | Covered |
+| Ten delimiters and regular-character rule (§3.2.2, p. 27) | `isDelimiterOrSpace`, `scanWord`, `scanName` in `lexer/lexer.go` | `TestLexHashDoesNotEscapeNameDelimiters`, `TestLexHighBytesOutsideBinaryTokenRangeRemainNameBytes`, `TestLexNamesPreserveNonASCIIBytesAndBytePositions`, `TestLexEveryHighBitNameByteBeforeEveryBinaryIntroducer` | Covered; binary introducers 128–159 are dispatched by the mixed-encoding scanner |
+| Comments end at CR/LF/CRLF/FF and separate adjacent tokens (§3.2.2, p. 27) | `skipSpaceAndComments` in `lexer/lexer.go` | `TestLexFormFeedTerminatesComment`, `TestLexCommentSeparatesAdjacentTokens`, `TestLexCROnlyCommentAndPosition`, `TestLexCommentResumesScanningAfterFormFeed` | Covered |
+| Signed integer, real, radix 2–36 grammar and numeric lookalikes (§3.2.2, p. 28) | `parseNumber`, `numericSyntax`, `realSyntax`, `radixDigits` in `lexer/lexer.go` | `TestLexPLRMNumberGrammarConformance`, `TestLexPLRMNumericLookalikesRemainNames`, `TestPostScriptRealExponentGrammarMatrix`, `TestLexEveryRadixDigitBoundary`, `TestLexEveryLegalRadixDigitValue`, `TestLexNumericValuesOutsideImplementationRange` | Covered for grammar and documented implementation-range policy |
+| Literal strings, nested parentheses, escapes, unknown escapes, raw newline and CR/LF/CRLF continuation, octal overflow (§3.2.2, pp. 29–30) | `scanString` in `lexer/lexer.go` | `TestLexEveryStringEscape`, `TestLexStringOctalEscapesExhaustive`, `TestLexStringOctalEscapeConsumesAtMostThreeDigits`, `TestLexStringLineContinuationPreservesSourcePositions`, `TestLexStringEscapesEveryFollowingByte`, `TestLexNestedStringAndLineContinuation` | Covered |
+| Hex strings: hex alphabet, all legal whitespace, odd final nibble, malformed and unterminated input (§3.2.2, p. 31) | `scanHexString` in `lexer/lexer.go` | `TestLexHexStringsAcceptEveryPostScriptWhitespaceByte`, `TestLexHexStringAdjacentTokenBoundaries`, `TestLexHexErrorPositionAfterCRLF`, `TestLexHexStrings` | Covered |
+| ASCII base-85 strings (LanguageLevel 2), malformed tuple/trailing groups and whitespace (§3.2.2, p. 31) | `scanASCII85`, `validateASCII85`, `decodeASCII85Token` in `lexer/lexer.go` | `TestLexASCII85AcceptsEveryPostScriptWhitespaceByte`, `TestLexASCII85RejectsVerticalTabAsWhitespace`, `TestLexASCII85RejectsOutOfRangeDigitsAndOverflowingTuples`, `TestLexASCII85TerminatorAndEOFBoundaries`, `TestLexASCII85PartialTupleBoundaries` | Covered for scanner grammar and decoder validation |
+| Executable, literal and immediately evaluated names; empty `/`; name punctuation and numeric-looking names (§3.2.2, p. 32) | `scanWord`, `scanName` in `lexer/lexer.go` | `TestLexRadixAndNames`, `TestLexNameHashSequencesAreNotByteEscapes`, `TestLexHashDoesNotEscapeNameDelimiters`, `TestLexNamesPreserveNonASCIIBytesAndBytePositions`, `TestLexEveryNameForm` | Covered |
+| Array, procedure and dictionary delimiters and their distinct construction behavior (§3.2.2, pp. 32–33) | `Next` in `lexer/lexer.go`; structural assembly in `parser/parser.go` | `TestLexStrings`, `TestParseRepresentativePostScriptSourcePrograms`, `TestParseSourceEndToEnd`, `TestParseSourceRepresentativeEPSProgram` | Covered as lexical/structural syntax; execution semantics are intentionally out of scope for Lexer/Parser |
+
+### Audit conclusion
+
+- The in-scope PLRM §3.2.2 lexical categories are represented in implementation and consolidated regression tests. The test names above were checked against the current `lexer/lexer_test.go` / `parser/parser_test.go` sources.
+- No confirmed missing lexical production was found in this pass; therefore no speculative test or production-code change was made in Increment 1523.
+- Implementation-specific name length limits are not imposed by the scanner; PLRM treats name length as an implementation limit (see Appendix B), so this is not a missing lexical grammar production.
+- The binary token introducer range is audited separately under PLRM §3.14; Display PostScript token types 147/148 remain explicitly unsupported extensions, not standard PLRM LanguageLevel 3 syntax.
+- This audit closes the §3.2.2 traceability pass, but does not claim all of PostScript parsing is 100% conformant. The §3.14 binary encoding audit and remaining Parser-level conformance checks remain open.
