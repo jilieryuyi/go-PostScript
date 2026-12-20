@@ -2314,3 +2314,9 @@
 - [x] Root cause confirmed: two redundant blank lines before the appended top-level test declaration caused gofmt failure.
 - [x] Removed them in source commit ed768b0e9b9de03a006d49dfc751d4c0a35a5a72.
 - [ ] Replacement CI full acceptance pending.
+
+
+### Increment 1520 — CI #3814 progress
+- [x] gofmt passed on source SHA ed768b0e9b9de03a006d49dfc751d4c0a35a5a72.
+- [x] Full `go test ./...` passed, including all 64 standalone binary primitive ParseSource combinations.
+- [ ] Coverage enforcement, Race, three Fuzz targets, Vet, and diagnostics pending.
