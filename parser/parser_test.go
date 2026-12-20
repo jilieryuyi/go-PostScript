@@ -44465,7 +44465,7 @@ func TestParseSourceNestedProcedureBOSOperandsAcrossCRLFCommentsPreservesSpans(t
 					t.Errorf("BOS span %d = %+v..%+v, want %+v..%+v", i, n.Token.Start, n.Token.End, pos(span[0]), pos(span[1]))
 				}
 			}
-			assertAtom := func(n *Node, kind lexer.TokenKind, value any, start, end int) {
+			assertAtom := func(n Node, kind lexer.Kind, value any, start, end int) {
 				t.Helper()
 				if n.Kind != AtomNode || n.Token.Kind != kind || n.Token.Value != value ||
 					n.Token.Start != pos(start) || n.Token.End != pos(end) {
