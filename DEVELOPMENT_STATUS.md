@@ -7599,3 +7599,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] VM control-flow and dictionary stack failure repairs pending.
 - [ ] Full CI revalidation pending; no passing result claimed.
 - Plan archive: `docs/plans/2026-12-20-ci-repair-increment-1361.md`.
+
+
+### Increment 1361 repair progress
+- [x] Parser undefined resolver reference fixed.
+- [x] VM context rollback now restores `userDictionaryIdentity`.
+- [x] Corrected stale/inconsistent VM test expectations and setup in existing `vm/vm_test.go`.
+- [x] New CI #50588836728 / test job #156098016433 queued.
+- [ ] Validation pending; no passing result claimed.
