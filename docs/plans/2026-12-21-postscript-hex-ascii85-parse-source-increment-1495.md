@@ -26,3 +26,9 @@ All selected valid Hex and ASCII85 samples parse through ParseSource with the sa
 - Tests stay in `parser/parser_test.go`.
 - No production changes unless a reproducible ParseSource defect is found.
 - Do not mark completion before the final CI run succeeds.
+
+## Formatting correction
+- CI #3750 (run `50664484741`) failed at the gofmt check; the test step was skipped, so it did not validate the new integration cases.
+- Review located one extra blank line before `TestParseSourceEncodedStringsPreserveValuesAndSpans` in `parser/parser_test.go`.
+- Removed the extra blank line in formatting-only commit `6ac674d8a996bd95ad00356b3c592202f2a53d83`.
+- Replacement CI #3751 (run `50664578821`) targets the corrected source SHA `6ac674d8a996bd95ad00356b3c592202f2a53d83`; final acceptance remains pending.
