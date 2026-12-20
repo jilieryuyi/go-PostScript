@@ -22613,11 +22613,17 @@ func TestNestedStoppedCleanupPreservesOnlyLiveOuterScope(t *testing.T) {
 		if markerCount != 1 {
 			return fmt.Errorf("active execution marker count = %d, want exactly one outer Stopped marker", markerCount)
 		}
-		if c.ExecutionStack.Len() != 2 {
-			return fmt.Errorf("pending execution depth at observer = %d, want outer marker and one outer continuation", c.ExecutionStack.Len())
+		// The top-level integer 42 is already pending below the outer
+		// Stopped scope. The observer therefore sees that continuation,
+		// the outer marker, and the procedure's integer-8 continuation.
+		if c.ExecutionStack.Len() != 3 {
+			return fmt.Errorf("pending execution depth at observer = %d, want top-level continuation, outer marker, and one outer procedure continuation", c.ExecutionStack.Len())
 		}
-		if c.ExecutionStack.values[1].Kind != object.IntegerKind || c.ExecutionStack.values[1].Value != int64(8) {
-			return fmt.Errorf("outer continuation = %#v, want integer 8", c.ExecutionStack.values[1])
+		if c.ExecutionStack.values[0].Kind != object.IntegerKind || c.ExecutionStack.values[0].Value != int64(42) {
+			return fmt.Errorf("top-level continuation = %#v, want integer 42", c.ExecutionStack.values[0])
+		}
+		if c.ExecutionStack.values[2].Kind != object.IntegerKind || c.ExecutionStack.values[2].Value != int64(8) {
+			return fmt.Errorf("outer procedure continuation = %#v, want integer 8", c.ExecutionStack.values[2])
 		}
 		observed = true
 		return nil
