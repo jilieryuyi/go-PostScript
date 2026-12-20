@@ -17,8 +17,10 @@ Branch: `main`
 - [ ] CI #3420 (run `50570567969`) failed before tests due repository compile/format blockers in VM and Lexer; fixed in `5f92e44`. CI #3421 (run `50570693999`) is queued to validate both increments. No pass is claimed.
 - [ ] Update plan/status with exact CI results; do not mark validation complete while CI is queued.
 
-## Dependencies
-- Increment 1271 BOS corrective CI #3419 (run `50570377720`) is queued. This increment is planned only; do not start parser source edits until the BOS CI result is available, to keep diagnosis and CI runs attributable.
+## Dependencies and current validation
+- CI #3419 (run `50570377720`) remained queued and was superseded by combined run #3420 (run `50570567969`) after parser source work was included.
+- CI #3420 failed before tests because of the malformed VM `operatorStore` block and an unused Lexer local. Both build blockers were fixed in `5f92e44`.
+- CI #3421 (run `50570693999`, commit `5f92e44`) is queued to validate both Increment 1271 and 1272. No pass is claimed.
 
 ## Validation
 - CI #3410 log reports negative source-span diagnostics at parser test lines 35323 and 37573 with actual offset -1 where tests expect offset 0.
