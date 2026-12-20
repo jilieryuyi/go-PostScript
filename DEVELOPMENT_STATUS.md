@@ -2085,3 +2085,11 @@
 - [x] CI #3802 / run 50675506307 passed all workflow steps on tested source SHA 72765f742d830fa6ee33cdd24e064b611276e199: formatting, full tests, Lexer/Parser 100% statement coverage, Race, three Fuzz targets, Vet, diagnostics upload, cleanup.
 - [x] Current main HEAD 2fd7dce1e31d5345d6189a88ef6f04d12d575a83 differs from tested source only by documentation commits.
 - Plan: docs/plans/2026-12-21-postscript-bos-truncated-frame-parse-source-increment-1513.md.
+
+
+### Increment 1514 — BOS array-reference validation through ParseSource — PLANNED
+- [x] Existing Lexer and Parser array-reference coverage audited.
+- [x] Incremental plan archived before implementation.
+- [ ] Public ParseSource malformed-reference matrix and exact-end empty-reference integration check.
+- [ ] Full quality gates and hosted CI on final source SHA.
+- Plan: docs/plans/2026-12-21-postscript-bos-array-reference-parsesource-increment-1514.md.
