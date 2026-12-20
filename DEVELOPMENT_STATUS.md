@@ -7693,3 +7693,10 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Plan archived: `docs/plans/2026-12-20-bos-cycle-nested-closure-increment-1367.md`.
 - [ ] New CI validation pending. Do not claim the full suite, Race tests, or coverage gate passed for the corrected commit until the workflow confirms it.
 - Prior confirmed gates from #50591252299: gofmt, Lexer/Parser 100% statement coverage, all three Fuzz jobs, and `go vet ./...` passed; normal and Race failed on this assertion.
+
+
+## Increment 1368 — Correct W-rooted active-cycle closure
+- [x] Static graph review corrected the active-path model: traversal W -> X -> Z sees W already active; Z's child is the empty W-cycle closure.
+- [x] Updated `assertFromW` in existing `parser/parser_test.go`; no test-file proliferation or production parser change.
+- [x] Plan archived at `docs/plans/2026-12-20-bos-cycle-active-w-closure-increment-1368.md`.
+- [ ] Runtime validation pending. Previous CI #50593050968 remained queued at last check; do not claim tests or full CI passed.
