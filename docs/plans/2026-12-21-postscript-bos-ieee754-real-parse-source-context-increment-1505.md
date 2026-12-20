@@ -38,3 +38,13 @@ All representative scale-zero IEEE-754 values decode consistently through `Parse
 - [x] CI #3773 (run `50670085886`) failed at the gofmt gate before `go test ./...`; the appended test left an extra blank line at EOF in `parser/parser_test.go`.
 - [x] Normalized the file to exactly one final newline in commit `e95dcc838f3cadb477221addca42947870e91645`.
 - [ ] Replacement hosted CI on the corrected source SHA is pending; no test/coverage result is claimed from #3773.
+
+
+## CI failure analysis and correction
+- [x] CI #3774 (run `50670161657`) passed gofmt, both 100% statement coverage gates, all three Fuzz targets, and Vet.
+- [x] Full tests and Race failed because the Parser intentionally rejects non-finite real payloads (`binary real object has non-finite payload`); the initial positive matrix incorrectly expected infinity and NaN to produce AST Real atoms.
+- [x] Corrected the positive matrix to cover finite IEEE-754 values only, retaining positive/negative zero, finite positive/negative values, subnormals, and largest finite.
+- [x] Added a separate negative ParseSource matrix proving positive infinity, negative infinity, and NaN are rejected in all four BOS formats and all four composite contexts.
+- [x] Kept tests in `parser/parser_test.go`; no production-code changes and no new test files.
+- [x] Normalized EOF to exactly one newline in commit `275971ac9c5fd82a91dcaffa099e4d4f111d7028`.
+- [ ] Re-run full CI on corrected source SHA; do not treat #3774 as passing.
