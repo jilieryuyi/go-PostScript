@@ -16306,7 +16306,7 @@ func FuzzParseSourcePublicAPIParity(f *testing.F) {
 		[]byte("%!PS-Adobe-3.0\n%%LanguageLevel: 2\n<< /PageSize [612 792] /ImagingBBox null >> setpagedevice\n"),
 		[]byte("%!PS-Adobe-3.0\n%%LanguageLevel: 3\n[/DeviceN [/Cyan /Magenta /Yellow /Black] /DeviceCMYK { pop pop pop pop 0 0 0 1 }] setcolorspace\n"),
 		[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n%%Pages: 1\n%%Page: 1 1\ngsave newpath 10 10 moveto 90 10 lineto 90 90 lineto closepath 0.2 setgray fill grestore\n%%PageTrailer\n%%Trailer\n%%EOF\n"),
-		[]byte("%!PS-Adobe-3.0 EPSF-3.0\r\n%%BoundingBox: 0 0 100 100\r\n%%Pages: 1\r\n%%Page: 1 1\r\n/DrawBox { gsave newpath 10 10 moveto 90 10 lineto 90 90 lineto closepath 0.2 setgray fill grestore } bind def\r\n/Metadata << /Title (A \\(small\\) EPS) /Scale 1.5 /Bounds [0 0 100 100] >> def\r\nDrawBox\r\n%%EOF\r\n"),
+		representativeEPSProgramSource(),
 		[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%Page: 1 1\n{ gsave newpath 10 10 moveto\n"),
 		[]byte("%!PS-Adobe-3.0 EPSF-3.0\n<< /PageSize [612 792 } setpagedevice\n"),
 		{132, 0, 0, 0, 42},
@@ -49842,18 +49842,23 @@ func TestParseSourceRejectsMalformedStandaloneBinaryPrimitivesAcrossContexts(t *
 	}
 }
 
+
+func representativeEPSProgramSource() []byte {
+	return []byte("%!PS-Adobe-3.0 EPSF-3.0\\r\\n" +
+		"%%BoundingBox: 0 0 100 100\\r\\n" +
+		"%%Pages: 1\\r\\n" +
+		"%%Page: 1 1\\r\\n" +
+		"/DrawBox { gsave newpath 10 10 moveto 90 10 lineto 90 90 lineto closepath 0.2 setgray fill grestore } bind def\\r\\n" +
+		"/Metadata << /Title (A \\(small\\) EPS) /Scale 1.5 /Bounds [0 0 100 100] >> def\\r\\n" +
+		"DrawBox\\r\\n" +
+		"%%EOF\\r\\n")
+}
+
 // TestParseSourceRepresentativeEPSProgram checks a compact EPS program through
 // the public source API. The deterministic assertions complement the fuzz
 // corpus seed by checking the expected AST and CRLF-aware source positions.
 func TestParseSourceRepresentativeEPSProgram(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\r\n" +
-		"%%BoundingBox: 0 0 100 100\r\n" +
-		"%%Pages: 1\r\n" +
-		"%%Page: 1 1\r\n" +
-		"/DrawBox { gsave newpath 10 10 moveto 90 10 lineto 90 90 lineto closepath 0.2 setgray fill grestore } bind def\r\n" +
-		"/Metadata << /Title (A \\(small\\) EPS) /Scale 1.5 /Bounds [0 0 100 100] >> def\r\n" +
-		"DrawBox\r\n" +
-		"%%EOF\r\n")
+	source := representativeEPSProgramSource()
 
 	program, err := ParseSource(source)
 	if err != nil {
