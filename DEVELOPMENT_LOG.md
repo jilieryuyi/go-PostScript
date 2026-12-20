@@ -2109,3 +2109,13 @@
 - CI: prior Increment 1313 test commit triggered Go CI #3473 (50579811729), but its test job was cancelled without logs. The correction commit has no associated run at archive time.
 - Validation: not run locally; no test pass claimed.
 - Plan archive: docs/plans/2026-12-20-lexer-all-error-test-consolidation-increment-1314.md.
+
+
+### Increment 1315 — Standalone binary-token error recovery
+- Rechecked Go CI #3474 (`50579896311`); its test job (`156070489274`) remains queued and has no logs.
+- Extended the existing TestLexBinaryRejectsReservedRepresentations table in lexer/lexer_test.go. The malformed fixed-point selector, invalid binary boolean, and invalid homogeneous-array selector cases now append a valid integer and assert deterministic recovery at the exact byte offset, followed by EOF.
+- No new test file was created.
+- Test commit: b8fc9cf6a418c4b7a2b125743d14c983773819a5.
+- CI: no workflow run associated with this commit at archive time. Go CI #3474 for the prior commit remains queued.
+- Validation: not run locally; no test pass claimed.
+- Plan archive: docs/plans/2026-12-20-standalone-binary-token-error-recovery-increment-1315.md.
