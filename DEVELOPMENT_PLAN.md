@@ -80,3 +80,11 @@
 - [x] No production source change and no additional test file.
 - [ ] CI #3541 for source SHA `3c27121` queued; tests and quality gates remain unverified.
 - Plan: `docs/plans/2026-12-20-bos-signed-name-length-lower-bound-increment-1381.md`.
+
+## Increment 1382 — BOS shared character-data offsets
+- [x] Audited decoder range checks, earliest character-data boundary, and object-record region validation.
+- [x] Confirmed existing lexer tests cover identical, contained, overlapping, adjacent, cross-type, reverse-order and unaligned ranges across BOS encodings 128–131.
+- [x] Confirmed Parser tests cover UTF-8 byte-length metadata, empty/resolved names and Type 3/6 attributes.
+- [x] No demonstrated gap; no production change or redundant test added.
+- [ ] CI #3541 remains queued for source SHA `3c271215d7bac0bf541776b97cf66fdc3c9ca315`; no tests executed yet.
+- Plan: `docs/plans/2026-12-20-bos-shared-character-data-offset-audit-increment-1382.md`.
