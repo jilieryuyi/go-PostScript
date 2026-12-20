@@ -467,3 +467,11 @@ The decoder validates offset/length pairs with subtraction-based unsigned bounds
 - ASCII prefix/suffix ordering is checked around the BOS root.
 - This covers a representative shared-reference DAG across four BOS byte-order variants, not every possible object-graph topology.
 - Final source commit: `431056590c24a5e8464b227757c84d47e8577133`; CI #3623 (run `50614650673`) passed gofmt, full tests, 100% Lexer/Parser statement coverage and gate, Race, all Fuzz targets, and Vet.
+
+## 2026-12-20 — Nested composite atom integration (Increment 1452)
+
+- Added a public `ParseSource` regression combining the principal ASCII atom kinds (integer, real, boolean, null, mark, executable/literal/immediately-evaluated names, literal string, hexadecimal string) within a nested array, procedure and dictionary/array value.
+- The test asserts decoded token kinds/values, executable-name metadata, composite AST shape and source-slice identity for atom tokens.
+- The same valid source is included in `FuzzParseSourcePublicAPIParity` seeds.
+- This strengthens combined integration evidence; it does not replace the pending PLRM production-by-production review or licensed real-world PS/EPS corpus.
+- Source commit: `1b599c221587ea7556323eb1905f2ff19d7adaba`; hosted CI validation pending.
