@@ -66,3 +66,9 @@ Scope: Decimal real conversion at the binary64 subnormal/zero boundary.
 - Source commit: `9c36ddc9f64fd0ba62f718cd12f3444a65d68d1b`.
 - CI #3549 was cancelled by this source push while queued; replacement CI #3550 (`50598974099`) is pending against the corrected SHA.
 - This correction fixes test validity, not production conversion behavior. Go's actual tie-to-even result remains unverified until CI executes.
+
+
+### Local runtime cross-check — 2026-12-20
+- Executed a standalone Go `strconv.ParseFloat` check with the corrected 752-digit midpoint and adjacent values using local Go 1.23.2.
+- Observed binary64 bit patterns: exact positive midpoint → `0x0000000000000000`; exact negative midpoint → `0x8000000000000000`; below midpoint → +0; above midpoint → minimum positive subnormal (`0x0000000000000001`). This confirms ties-to-even and sign preservation on the local runtime.
+- CI #3550 uses Go 1.22.x and remains queued; local Go 1.23.2 evidence does not replace the repository's CI or the actual package tests.
