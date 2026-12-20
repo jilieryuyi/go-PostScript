@@ -1,0 +1,32 @@
+# Increment 1361 — Repair CI parser build and VM regression failures
+
+Date: 2026-12-20
+Branch: `main`
+Failing CI: #50588369794
+Test job: #156096588673
+Head: `94430767a355c8c2f931667dbe056345907e0fc9`
+
+## Evidence from CI diagnostics
+- Go formatting step passed.
+- Parser test build fails at `parser/parser_test.go:15680`: undefined identifier `pipelineResolver`.
+- Parser coverage report contains only `mode: set`; Parser coverage cannot be measured until the test package builds.
+- VM test suite reports failures in execution-stack/control-scope behavior, dictionary-stack rollback, and dictionary capacity.
+- Lexer Fuzz passed; Parser fuzz and `go vet` cannot build Parser tests.
+- Race and other downstream checks fail after test/build failures; they must be rerun after repairs.
+
+## Plan
+
+| Item | Work | Status |
+|---|---|---|
+| 1361.1 | Archive CI evidence and prioritize compile failure | [x] Complete |
+| 1361.2 | Fix undefined `pipelineResolver` in Parser fuzz test using the same resolver semantics as `ParseSource` | [ ] Pending |
+| 1361.3 | Investigate and repair VM control-flow/execution-stack failures | [ ] Pending |
+| 1361.4 | Repair dictionary-stack rollback and capacity test failures | [ ] Pending |
+| 1361.5 | Run/inspect CI again; confirm Parser coverage and all downstream gates | [ ] Pending |
+| 1361.6 | Update plan/status/log with exact passing/failing evidence | [ ] Pending |
+
+## Guardrails
+- Stay on `main`.
+- Keep Parser tests in `parser/parser_test.go` and VM tests in `vm/vm_test.go`.
+- Fix production behavior where the implementation is wrong; correct tests only when their assumptions conflict with the actual documented/runtime contract.
+- Do not mark any gate passed until CI provides evidence.
