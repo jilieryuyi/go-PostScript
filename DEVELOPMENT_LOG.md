@@ -1830,3 +1830,9 @@
 - Root cause of BOS CRLF position failures: the normal-header total-size byte `0x0d` passed through line-aware binary payload accounting and was treated as a physical carriage return. Payload CRLF accounting then advanced one additional line.
 - Changed BOS header cursor handling to advance byte offset and column without interpreting binary metadata bytes as line endings. Kept payload accounting unchanged.
 - Commits: `79f188c` then `6539998`; the first CI run was cancelled by the immediate helper-inlining refactor. CI #3407 run `50567619535` is queued.
+
+
+### 2026-12-20 — Object semantic test audit after CI #3405
+- Audited remaining Object failures against the implemented access lattice and PostScript dictionary key semantics.
+- Confirmed the listed failures are test expectation/fixture defects: ReadOnly→ExecuteOnly restriction, ReadOnly executable snapshots, integer/real numeric key equality, numeric alias deletion, shallow CopyFrom graph identity, and an undersized cycle fixture.
+- Deferred the grouped test update until CI #3407 finishes to avoid cancelling its validation run.
