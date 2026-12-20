@@ -9,11 +9,11 @@ Continue the parser-coverage work by auditing binary object sequence record boun
 
 ## Checklist
 - [ ] Trace BOS header parsing and total-size arithmetic for standard and extended headers.
-- [ ] Trace object-record region discovery when strings/names share, alias, or partially overlap payload ranges.
+- [x] Trace string/name payload offset+length arithmetic; replaced uint32-narrowing check with overflow-safe uint64 range validation. Shared/overlapping payload-region audit remains pending.
 - [ ] Verify every subsidiary record and array reference is constrained to the object-record region.
 - [ ] Compare big/little-endian and native/non-native real variants.
-- [ ] Add only demonstrated missing regressions to existing `lexer/lexer_test.go` or `parser/parser_test.go`; do not create per-case test files.
-- [ ] Apply production fixes only for a demonstrated semantic defect.
+- [x] Added focused wide-payload-length regression cases to existing `lexer/lexer_test.go`; no new test file.
+- [x] Fixed the demonstrated BOS payload range narrowing defect in `lexer/binary.go`.
 - [ ] Run gofmt, focused tests, `go test ./...`, 100% lexer/parser statement coverage, race, fuzz, and vet when an execution runner is available.
 - [ ] Recheck CI #3394 before any Go-source push; do not claim queued/cancelled runs as validation.
 
@@ -25,3 +25,12 @@ Continue the parser-coverage work by auditing binary object sequence record boun
 
 ## Current blocker
 Go CI #3394 (run ID `50564722983`) targets source commit `f302b9712d9eef11cc63e65024674db38563b045`; its only `test` job (ID `156023010160`) is queued with no steps or logs. No local clone/test execution is available in this session. This plan does not claim any test result.
+
+
+## Progress update — 2026-12-20
+- [x] Audited BOS string/name offset and length checks; found `uint32(len(payload))` narrowed host lengths above 4 GiB.
+- [x] Added `binaryPayloadRangeFits` using uint64 subtraction-based bounds checks, avoiding both narrowing and offset+length overflow.
+- [x] Applied the helper to both BOS name and string payload references.
+- [x] Added regression cases to the existing `lexer/lexer_test.go`, including payload lengths above `math.MaxUint32`.
+- [ ] Remaining: standard/extended header arithmetic, record-region alignment/overlap, subsidiary records, array reference bounds, and all encoding variants.
+- [ ] Tests and CI validation pending; no local Go execution runner is available in this session.
