@@ -6633,7 +6633,7 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Restored strict 8-byte object-record boundary validation; partial records and unaligned character-data offsets return the established alignment error (`6611f9a`).
 - [x] Preserved out-of-range string/name rejection; array references entering/crossing character data are distinguished from references outside the sequence, with compatibility diagnostic wording (`0e36511`).
 - [x] Corrective source commits: `6611f9a`, `0e36511`; no new test file added. The earlier unaligned-offset experiment (`d305fe0`, `4df5124`) was superseded.
-- [ ] CI #3419 (run `50570377720`) is queued; tests, Race, coverage, Fuzz and Vet are not yet validated.
+- [ ] Combined CI #3420 (run `50570567969`, commit `c75282c`) is in progress and includes BOS corrections; tests, Race, coverage, Fuzz and Vet are not yet validated.
 - Earlier CI #3410 diagnostic evidence: Lexer BOS boundary failure family; Parser shared/cyclic BOS and source-position failures; Object three-node indirect cycle; VM execution/control/dictionary rollback failures. Fuzz and Vet passed, full tests and Race failed.
 
 
