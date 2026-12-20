@@ -2164,3 +2164,12 @@
 - Plan archive: docs/plans/2026-12-20-truncated-bos-header-source-api-increment-1319.md.
 
 - Post-archive CI check: Go CI #3479 (50580739645) was associated with the test commit; its test job 156073111758 is queued, no logs/results yet.
+
+
+### Increment 1320 — CI run retention
+- Audited recent Go CI runs. #3472 failed on an earlier source snapshot: gofmt rejected parser/parser_test.go, and Parser test compilation reported invalid Node comparisons and an obsolete Token struct field. This failure is historical for that commit; later commits changed the affected test source, so current main must be judged by its own CI run.
+- Runs #3473–#3478 were cancelled as later pushes arrived. The workflow's `cancel-in-progress: true` concurrency policy was contributing to the absence of completed validation.
+- Changed the concurrency policy to `cancel-in-progress: false`; subsequent runs will be retained rather than automatically cancelled. Development batches should be consolidated to keep the queue manageable.
+- Go CI #3479 (run 50580739645, test commit ac98697882aab970b282c04b036fe9529c7b2412) remains queued with no runner steps or logs. It is not a pass.
+- No Go tests, race detector, fuzzers, vet, or coverage profile were executed in this increment; no pass or coverage percentage is claimed.
+- Plan archive: `docs/plans/2026-12-20-ci-noncancel-queue-increment-1320.md`.

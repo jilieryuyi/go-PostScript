@@ -7163,3 +7163,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - Plan: docs/plans/2026-12-20-truncated-bos-header-source-api-increment-1319.md.
 
 - CI follow-up: Go CI #3479 (50580739645), test job 156073111758, is queued for this test commit; no result yet.
+
+
+## Increment 1320 — CI run retention
+- [x] Changed Go CI concurrency to `cancel-in-progress: false` so rapid pushes no longer cancel the active validation run.
+- [x] Recorded that Go CI #3472 was a real failure on an earlier commit (gofmt and Parser test compilation); subsequent commits superseded that source snapshot.
+- [ ] Current test-bearing commit validation remains pending: Go CI #3479 is queued with no steps/logs.
+- [ ] Current-main full tests, race, fuzz, vet, and 100.0% Parser/Lexer statement coverage are not yet verified.
+- No passing test result or coverage percentage is claimed.

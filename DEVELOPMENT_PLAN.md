@@ -6768,3 +6768,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Plan archive: docs/plans/2026-12-20-truncated-bos-header-source-api-increment-1319.md.
 
 - CI follow-up: Go CI #3479 (run 50580739645) was created for test commit ac98697882aab970b282c04b036fe9529c7b2412; test job 156073111758 is queued.
+
+
+## Increment 1320 — Preserve CI runs during rapid development pushes
+- [x] Confirmed Go CI #3472 failed on an earlier snapshot: Parser test file was not gofmt-clean and contained compile errors; later commits superseded that snapshot, so its failure is not assumed to describe current main.
+- [x] Confirmed Go CI #3473–#3478 were cancelled by subsequent pushes before producing validation results; CI concurrency used `cancel-in-progress: true`.
+- [x] Change the Go CI concurrency policy to retain in-progress runs rather than cancelling them on each push. Future development should use larger, coherent batches to avoid building an unnecessary queue.
+- [ ] Confirm queued Go CI #3479 against the latest test-bearing commit; it is still queued and has no steps/logs.
+- [ ] Confirm the new CI policy run and repair any current-main formatting, compilation, test, race, fuzz, vet, or coverage failures demonstrated by logs.
+- [ ] Continue coverage-driven Parser/Lexer work only from real coverage profiles; maintain 100.0% statement coverage as the target.
+- Validation: workflow configuration and documentation change only; no Go tests or coverage result is claimed.
+- Plan archive: `docs/plans/2026-12-20-ci-noncancel-queue-increment-1320.md`.
