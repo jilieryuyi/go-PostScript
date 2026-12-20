@@ -48325,7 +48325,7 @@ func TestParseSourceBOSExtendedHeaderCountAcrossContexts(t *testing.T) {
 	}) []byte {
 		payload := make([]byte, 0, header.count*8)
 		for i := 0; i < header.count; i++ {
-			payload = append(payload, bosParserObject(1, 0, uint32(i), encoding.little)...)
+			payload = append(payload, bosParserObject(1, 0, uint32(0x41410020+i), encoding.little)...)
 		}
 		totalSize := len(payload) + 4
 		var bos []byte
@@ -48394,7 +48394,7 @@ func TestParseSourceBOSExtendedHeaderCountAcrossContexts(t *testing.T) {
 						t.Fatalf("BOS child count = %d, want %d", len(bosNode.Children), header.count)
 					}
 					for i, child := range bosNode.Children {
-						if child.Kind != AtomNode || child.Token.Kind != lexer.Integer || child.Token.Value != int64(i) {
+						if child.Kind != AtomNode || child.Token.Kind != lexer.Integer || child.Token.Value != int64(0x41410020+i) {
 							t.Errorf("BOS child %d = %#v, want literal Integer %d", i, child, i)
 						}
 						if child.Token.Start != wantStart || child.Token.End != wantEnd {
