@@ -8447,3 +8447,6 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 ### Increment 1414 final gofmt diff correction — 2026-12-20
 - Full #3592 logs confirmed the remaining gofmt difference was one extra blank line before the new matrix test comment; removed it in `4e676a36257e442cddea133ec5db086b5abc9bf7`.
 - CI #3593 (`50607525967`) was cancelled before runner execution by the final whitespace fix. Replacement CI is pending.
+
+### Increment 1414 replacement CI — 2026-12-20
+- CI #3594 (run `50607630955`, job `156156499976`) targets the final source commit `4e676a36257e442cddea133ec5db086b5abc9bf7`; it is queued with no steps/logs yet.
