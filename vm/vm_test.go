@@ -21588,7 +21588,7 @@ func TestExecutionStackBatchOperationsAreAtomicAndReleaseReferences(t *testing.T
 	if err := stack.Push(first); err != nil {
 		t.Fatal(err)
 	}
-	if err := pushExecutionObjects(stack, []object.Object{second, first}); !errors.Is(err, ErrStackOverflow) {
+	if err := pushExecutionObjects(stack, []object.Object{second, first, second}); !errors.Is(err, ErrStackOverflow) {
 		t.Fatalf("batch push error = %v, want %v", err, ErrStackOverflow)
 	}
 	if stack.Len() != 1 {
@@ -21996,7 +21996,7 @@ func TestInterpreterExecutableArrayExpansionBoundaries(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		nested := object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
+		nested := object.Object{Kind: object.ArrayKind, Executable: true, Value: object.ArrayFrom([]object.Object{
 			{Kind: object.IntegerKind, Value: int64(5803)},
 			{Kind: object.IntegerKind, Value: int64(5804)},
 			{Kind: object.IntegerKind, Value: int64(5805)},
