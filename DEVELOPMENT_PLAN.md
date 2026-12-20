@@ -6790,3 +6790,17 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Use a successful Parser coverage profile to identify real uncovered statements. Historical #3472 showed Lexer 100.0%; Parser did not compile and had no usable profile.
 - Validation: source corrections based on CI compiler/formatter output; no local Go execution is claimed.
 - Plan archive: docs/plans/2026-12-20-parser-test-build-repair-increment-1321.md.
+
+
+## Increment 1322 — CI queue diagnosis and validation hold
+- [x] Rechecked main and confirmed source HEAD remains 86a963b2a33c9dfae14ba384348bf51dacf695fe.
+- [x] Rechecked CI #3481 for that exact SHA: run status is pending, Jobs API reports zero jobs, and no check runs have been created. This is a pre-job scheduling state; there are no test logs or coverage artifacts to inspect yet.
+- [x] Confirmed older CI #3479 remains queued with its test job queued. #3480 was cancelled. The workflow's cancel-in-progress=false setting remains in place.
+- [x] Checked the public GitHub Status page: Actions currently reports Operational and Dec 20 has no incident listed. Therefore, do not attribute this repository-specific queue to a confirmed GitHub-wide outage. Repository/org runner concurrency or runner allocation remains unverified.
+- [x] Tried a local shallow clone to run Go checks independently; the execution environment cannot resolve github.com, so local tests could not be run.
+- [ ] Obtain a runner/job for #3481 or an equivalent run on the exact current source SHA.
+- [ ] Verify gofmt, go test ./..., race, all three fuzz targets, go vet, and Lexer/Parser statement coverage.
+- [ ] If Parser compiles, inspect parser.cover and add tests only for demonstrated uncovered statements, keeping tests consolidated in parser/parser_test.go.
+- [ ] If jobs remain queued while GitHub Status is green, inspect repository/org Actions runner concurrency and billing/usage limits before changing workflow concurrency again.
+- Validation: no test pass or coverage percentage is claimed for 86a963b. This increment records a CI scheduling blocker, not a source-code completion.
+- Plan archive: docs/plans/2026-12-20-ci-queue-diagnosis-increment-1322.md.
