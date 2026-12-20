@@ -26,3 +26,7 @@ Exercise finite and non-finite scale-zero BOS Type 2 IEEE-754 real records throu
 - Finite binary32 patterns (including positive/negative zero, subnormal, normal, and extrema) survive public `ParseSource` as bit-exact float64 representations.
 - Positive infinity, negative infinity, and NaN remain rejected through public `ParseSource` with the existing `SyntaxError` message and BOS source position.
 - All required CI gates pass on the final source commit.
+
+- [x] Updated the non-finite IEEE-754 BOS test to exercise rejection through `ParseSource(source)`, retaining the three exceptional bit patterns and exact syntax-error message/position assertions.
+- [x] Updated the finite IEEE-754 BOS test to exercise AST construction through `ParseSource(source)`, retaining all eight bit patterns and bit-exact/signed-zero assertions.
+- Source test commit: `645b20fe556edf6d8a103da875d7c75df7af89c7`; hosted CI validation pending.
