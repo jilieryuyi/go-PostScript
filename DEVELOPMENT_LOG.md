@@ -2438,3 +2438,10 @@
 - Re-audited vm/vm_test.go and confirmed Increment 1349 compile fix is present; test grouping unchanged.
 - No additional source edits made without current-run evidence. Archived follow-up plan.
 - Plan: docs/plans/2026-12-20-ci-queue-vm-followup-increment-1350.md
+
+
+## Increment 1351 — Parser historical-regression contract audit
+- Reviewed current Parser source and regression tests against old CI #3491 failure signatures.
+- Current test source now explicitly encodes updated lexical error, cursor semantics, preflight rollback, resolver side-effect and snapshot-isolation contracts.
+- No source patch justified by source-only evidence; CI #3513 remains queued and no test pass is claimed.
+- Archived Increment 1351: docs/plans/2026-12-20-parser-regression-contract-audit-increment-1351.md
