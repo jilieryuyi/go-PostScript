@@ -1460,24 +1460,19 @@
 - [x] CI #3733 (run `50660095862`) passed all 20 workflow steps on source SHA `2a12f081fcbbdc15078080667a0af9484d692e77`: gofmt, full tests, both 100% coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
 
 
-## Increment 1489 — Radix integer overflow and recovery conformance
-- [ ] Verify the maximum unsigned 64-bit radix value and the first overflow value for every base 2–36.
-- [ ] Verify numeric-range LexError classification, All()/Next() parity, cursor atomicity, CRLF positions, and suffix/EOF recovery.
-- [ ] Keep all regression cases in existing `lexer/lexer_test.go`; no new test file.
-- [ ] Run and inspect complete CI for the final source SHA before marking complete.
-- Plan archive: `docs/plans/2026-12-21-postscript-lexer-radix-integer-overflow-recovery-increment-1489.md`.
-- Status: planned; Increment 1488 CI #3733 passed all workflow steps.
-
-
-### Increment 1489 implementation update — CI PENDING
-- [x] Added `TestLexRadixIntegerOverflowIsAtomicAndMatchesNext` to existing `lexer/lexer_test.go`.
-- [x] Covered `2^64-1` acceptance and `2^64` overflow for all 35 radices (2–36).
-- [x] Verified `numericSyntax` classification, All()/Next() error parity, nil partial results, CRLF-aware cursor/error positions, and suffix/EOF recovery.
+## Increment 1489 — Radix integer overflow and recovery conformance — COMPLETED
+- [x] Archived detailed plan before implementation.
+- [x] Added 35-radix `2^64-1` / `2^64` boundary matrix to existing `lexer/lexer_test.go`.
+- [x] Verified numeric-range LexError, All()/Next() parity, nil partial results, CRLF positions, cursor boundary, suffix and EOF recovery.
 - [x] No production changes and no new test files.
-- [ ] Hosted CI validation for source SHA `c36a95f7e1d23eda592b8b04e5697da21ea600b6` pending; do not claim tests passed until the workflow executes.
+- [x] Corrected gofmt failure from CI #3734.
+- [x] CI #3735 (run `50661012574`) passed all 20 steps on source SHA `ae504a0f0fdfe13d36628a44ea6f73c83176391e`: gofmt, tests, both 100% coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, cleanup.
 
-
-### Increment 1489 CI formatting follow-up
-- [x] CI #3734 identified one extra blank line before the new test comment; gofmt failed and the ordinary test step was skipped.
-- [x] Removed the blank line in style-only commit `ae504a0f0fdfe13d36628a44ea6f73c83176391e`.
-- [ ] Fresh full CI for the corrected source SHA is pending; #3734 is not a passing run.
+## Increment 1490 — Literal-string escape parity and source-span conformance
+- [x] Detailed plan archived before implementation.
+- [ ] Extend existing table-driven tests to compare Next()/All() decoded values, raw Text and spans.
+- [ ] Verify CR/LF/CRLF continuation and ordinary-newline positions, following Name and EOF.
+- [ ] Keep tests in `lexer/lexer_test.go`; no new test file.
+- [ ] Run focused/full tests, 100% coverage gates, Race, all Fuzz targets and Vet.
+- [ ] Record exact source SHA and successful CI before completion.
+- Plan: `docs/plans/2026-12-21-postscript-literal-string-escape-parity-increment-1490.md`.
