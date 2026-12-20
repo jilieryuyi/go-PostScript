@@ -1501,9 +1501,9 @@
 - [x] CI #3727 (run `50658404325`) passed all 20 workflow steps on source SHA `60ac637c14f41b56029738e602470615b9bbd3aa`.
 
 
-## Increment 1486 — PLANNED
-- [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-lexer-decimal-integer-float64-overflow-recovery-increment-1486.md`.
-- [ ] Add public Lexer range-classification cases for positive/negative decimal integer overflow.
-- [ ] Verify All()/Next() parity, cursor boundary, CRLF-aware error position, and suffix recovery.
-- [ ] Keep tests consolidated in lexer/lexer_test.go; no new test file.
-- [ ] Full hosted CI validation pending.
+## Increment 1486 — COMPLETED
+- [x] Detailed plan archived before implementation.
+- [x] Added public Lexer range-classification tests for 401-digit positive and negative decimal integer overflow.
+- [x] Verified All()/Next() parity, cursor boundary, CRLF-aware error position, and suffix recovery.
+- [x] Tests consolidated in lexer/lexer_test.go; no new test file or production change.
+- [x] CI #3728 (run `50659032615`) passed all 20 workflow steps on source SHA `9b4696deaef956adae475a37867be273cc4139a3`.
