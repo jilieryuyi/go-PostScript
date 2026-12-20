@@ -18594,6 +18594,13 @@ func TestInspectionStackOperatorsUseValidatedBulkWrites(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		dictionary, err := object.NewDictionary(1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := context.DictionaryStack.Push(dictionary); err != nil {
+			t.Fatal(err)
+		}
 		array := object.ArrayFrom([]object.Object{
 			{Kind: object.IntegerKind, Value: int64(7)},
 			{Kind: object.IntegerKind, Value: int64(8)},
