@@ -161,3 +161,11 @@
 - [x] Add grouped Lexer and Parser regression coverage in existing test files.
 - [ ] Validate final source SHA `047b7c98a2c7c34c0874964eb58976bacaeebfa4`; CI #3560 run `50600426410` pending.
 - Plan archive: `docs/plans/2026-12-20-parser-bos-header-width-metadata-increment-1390.md`.
+
+
+## Increment 1390 — Preserve BOS header width metadata
+- [x] Add explicit `HeaderSize` metadata to decoded BOS sequences; retain actual 4/8-byte source header form.
+- [x] Validate explicit header width and use it for Parser envelope-size checks; enforce normal count <=255 and extended count <=65535.
+- [x] Add grouped Lexer and Parser regression coverage in existing test files.
+- [ ] Validate final source SHA `5fb428f0372db5bc216d62552df40459a3207a5a`; CI #3561 run `50600691507` queued.
+- Plan archive: `docs/plans/2026-12-20-parser-bos-header-width-metadata-increment-1390.md`.
