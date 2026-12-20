@@ -48301,11 +48301,11 @@ func TestParseSourceBOSExtendedHeaderCountAcrossContexts(t *testing.T) {
 		{name: "extended-count-256", count: 256, extended: true},
 	}
 	contexts := []struct {
-		name         string
-		prefix       []byte
-		suffix       []byte
-		rootKind     NodeKind
-		bosChild     int
+		name     string
+		prefix   []byte
+		suffix   []byte
+		rootKind NodeKind
+		bosChild int
 	}{
 		{name: "top-level", rootKind: ArrayNode, bosChild: -1},
 		{name: "array", prefix: []byte{'['}, suffix: []byte{']'}, rootKind: ArrayNode, bosChild: 0},
