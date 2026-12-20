@@ -1205,3 +1205,11 @@
 - [x] Kept all changes in parser/parser_test.go; no production code change or new test file.
 - [x] Fixed the CI formatting failure: removed one extra blank line before the new test function (commit `7fefc82942e89e97de14b149e8618e826cd5490c`).
 - [x] CI #3702 passed gofmt, `go test ./...`, Lexer/Parser 100.0% coverage gates, Race Detector, all three Fuzz targets, `go vet ./...`, artifact upload, and job completion.
+
+
+## Increment 1473 — Raw non-UTF-8 name bytes through public ParseSource
+- [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-raw-name-bytes-public-parse-source-integration-increment-1473.md`.
+- [ ] Add public ParseSource coverage for raw high-bit bytes in executable, literal, and immediately-evaluated names.
+- [ ] Cover nested procedure and dictionary key/value contexts; assert AST, raw bytes, flags, and byte-oriented spans.
+- [ ] Add a distinct seed to FuzzParseSourcePublicAPIParity.
+- [ ] Validate gofmt, tests, 100.0% coverage gates, Race, Fuzz, Vet, and hosted CI before closure.

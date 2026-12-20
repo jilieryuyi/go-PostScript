@@ -1219,3 +1219,12 @@
 ### Increment 1472 CI follow-up
 - [x] CI #3701 exposed exactly one gofmt issue: an extra blank line before the new test function. `go test ./...`, both 100.0% coverage gates, Race, all Fuzz targets, and Vet passed on that run; only formatting failed.
 - [x] Removed the extra blank line; CI #3702 passed all workflow steps.
+
+
+## Increment 1473 — PLANNED
+- [x] Detailed plan archived before implementation.
+- [ ] Add public ParseSource regression for raw high-bit/non-UTF-8 name bytes.
+- [ ] Assert executable/literal/immediately-evaluated classifications, nested AST ordering, exact byte values, and byte-based source spans.
+- [ ] Add public ParseSource Fuzz corpus seed.
+- [ ] Keep tests consolidated in parser/parser_test.go; no new test file.
+- [ ] Full hosted CI validation required before completion.
