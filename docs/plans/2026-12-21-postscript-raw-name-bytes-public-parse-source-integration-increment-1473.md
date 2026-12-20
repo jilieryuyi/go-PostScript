@@ -11,10 +11,10 @@ Verify that public `ParseSource` preserves arbitrary high-bit name bytes without
 - This increment closes the Lexer-to-public-Parser integration gap; it should not change production code unless the test reveals a real defect.
 
 ## Implementation
-- [ ] Add a compact byte-slice ParseSource source containing raw high-bit bytes in executable, literal, and immediately-evaluated names.
-- [ ] Include nested procedure and dictionary key/value positions to verify classification and order in composites.
-- [ ] Assert exact raw byte preservation in Token.Text and Token.Value, executable flags, AST shape, and byte-based line/column spans.
-- [ ] Add a distinct raw-byte seed to the existing `FuzzParseSourcePublicAPIParity` corpus.
+- [x] Added a compact byte-slice ParseSource source containing raw high-bit bytes in executable, literal, and immediately-evaluated names.
+- [x] Included nested procedure and dictionary key/value positions to verify classification and order in composites.
+- [x] Asserted exact raw byte preservation in Token.Text and Token.Value, executable flags, AST shape, and byte-based line/column spans.
+- [x] Added a distinct raw-byte seed to the existing `FuzzParseSourcePublicAPIParity` corpus.
 - [ ] Keep tests in `parser/parser_test.go`; do not add a test file.
 
 ## Validation
@@ -30,3 +30,10 @@ Verify that public `ParseSource` preserves arbitrary high-bit name bytes without
 - Avoid production changes unless tests demonstrate an implementation defect.
 - Keep module tests consolidated and avoid new test files.
 - CI failures must be corrected before closure; cancelled runs do not count as validation.
+
+
+## Implementation update
+- Added `TestParseSourcePreservesRawNonUTF8NameBytesAcrossNestedComposites` to `parser/parser_test.go`.
+- Covers raw bytes 0xA0, 0xC3, 0xFF in executable, literal, and immediately-evaluated names; a raw 0xE9, 0x80 dictionary key; nested procedure and dictionary operands; and CRLF after a trailing comment.
+- Asserts AST shape/order, exact raw Token.Text/Token.Value bytes, name kind, executable flag, and byte-based offset/line/column spans.
+- Added a raw-byte seed to `FuzzParseSourcePublicAPIParity`; no production changes or new test files. CI validation pending.
