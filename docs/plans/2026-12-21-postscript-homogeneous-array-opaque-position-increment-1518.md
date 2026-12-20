@@ -51,3 +51,10 @@ PLANNED — source-position integration plan archived before implementation.
 - [x] Lexer and Parser coverage gates passed at 100.0% each.
 - [x] Race detector passed.
 - [ ] Three Fuzz targets, Vet, diagnostics, and workflow terminal success remain pending.
+
+
+### Final acceptance — CI #3810
+- [x] CRLF inside payload, bare CR, bare LF, and CR-at-payload-end paired with following ASCII LF verified through ParseSource.
+- [x] Raw token bytes, token end positions, following token start/end positions verified.
+- [x] CI #3810 / run 50677862710 passed on exact source SHA 4ab7a35cd6fa3a0c4851bf0a8d777ad33b1c9255: gofmt, full tests, 100% Lexer/Parser coverage, Race, all three Fuzz targets, Vet, and diagnostics upload.
+- Status: COMPLETED.
