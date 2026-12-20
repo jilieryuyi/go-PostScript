@@ -2715,3 +2715,12 @@
 - [x] Conversion now checks the sequence-scoped identity cache before enforcing child-count consistency on new materializations.
 - [x] Test helper failures now target the active subtest.
 - [ ] Full hosted CI revalidation pending.
+
+
+## Increment 1532 — COMPLETED
+- [x] BOS self-reference identity preserved through conversion and runtime `get`/`eq`.
+- [x] Shared BOS array aliases observe mutations made through any alias.
+- [x] Distinct equal-content arrays remain isolated.
+- [x] Tests grouped in existing `vm/vm_test.go`; no new test file.
+- [x] CI #3875 passed all required gates on exact verified SHA `95a46f83250f0f82a3323e264c98adfc028e997b`.
+- Plan: `docs/plans/2026-12-21-bos-recursive-array-mutation-increment-1532.md`.
