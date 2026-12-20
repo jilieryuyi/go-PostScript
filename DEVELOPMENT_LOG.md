@@ -1815,3 +1815,10 @@
 ### 2026-12-20 — CI #3401 interim and test-fixture audit
 - CI #3401 formatting passed, main tests failed, and 100% Lexer/Parser statement coverage enforcement passed. Remaining race/fuzz/vet and diagnostic jobs were still pending.
 - Confirmed five narrowly scoped test-only defects and recorded exact corrections in Increment 1268 plan. No production behavior changed based on these test inconsistencies.
+
+
+### 2026-12-20 — Increment 1268 CI #3401 diagnosis and test repair batch
+- Inspected complete test/race/fuzz/vet diagnostics. CI #3401: format, 100% Lexer/Parser statement coverage, all fuzz stages, and vet passed; test and Race failed with 104 top-level failing tests. No explicit data-race warning was found.
+- Corrected confirmed Object/Parser/VM test fixtures and expectations: ReadOnly retains execute permission; fixed dictionary capacity fixtures; detached snapshot value; IEEE-754 sign bit; shared backing-view values; nested slice reallocation setup; and executable nested-array overflow setup.
+- Commits: `7b5c61e`, `670887a`, `a388533`, `7339839`.
+- CI #3405 run `50567126773` queued for the latest source commit; results pending.
