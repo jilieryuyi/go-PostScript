@@ -116,3 +116,17 @@ This is a parser integration smoke test, not a claim of complete PLRM or DSC con
 - [x] Race detector passed.
 - [x] Lexer grammar Fuzz passed.
 - [ ] Parser source Fuzz, Parser arbitrary-token-stream Fuzz, Vet, and diagnostics remain pending.
+
+
+### Final acceptance — CI #3823
+- [x] CI #3823 / run 50681466241 completed SUCCESS on exact source SHA fb0a2abab9668e582a837afb1d67ada60374aed1.
+- [x] gofmt passed.
+- [x] Full `go test ./...` passed, including the representative EPS regression.
+- [x] Lexer and Parser statement coverage enforcement passed at 100.0% each.
+- [x] Race detector passed.
+- [x] Lexer grammar Fuzz passed.
+- [x] Parser source grammar Fuzz passed.
+- [x] Parser arbitrary-token-stream Fuzz passed.
+- [x] `go vet ./...` passed.
+- [x] Coverage and test/race diagnostic artifacts uploaded successfully.
+- Status: COMPLETED.
