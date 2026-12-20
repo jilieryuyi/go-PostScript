@@ -1729,3 +1729,14 @@
 - Previous run #3393 was still queued with no steps when this source push superseded it under the same-ref cancel-in-progress policy.
 - Do not claim gofmt, tests, coverage, race, fuzz, or vet until the new run completes.
 
+### 2026-12-20 — Increment 1263: GitHub Actions runner queue investigation
+- [x] Archived the investigation plan before recording findings.
+- [x] Confirmed workflow `.github/workflows/ci.yml` is active.
+- [x] Rechecked CI #3394 (run `50564722983`) and job `156023010160`: both remain queued with no steps or logs.
+- [x] Reviewed runner label (`ubuntu-24.04`), 20-minute timeout, and same-ref cancel-in-progress concurrency policy.
+- [x] Avoided another source push that would cancel the pending validation run.
+- [ ] Hosted-runner allocation requires repository/organization owner or GitHub Support intervention; then observe the run and repair any reported test failures.
+- [ ] No local clone or test execution was possible because this environment could not resolve `github.com`; no test/coverage/race/fuzz/vet success is claimed.
+- Investigation plan: `docs/plans/2026-12-20-github-actions-runner-queue-investigation-increment-1263.md`.
+- No production source change in this increment.
+
