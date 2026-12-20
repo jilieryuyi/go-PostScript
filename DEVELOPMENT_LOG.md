@@ -886,3 +886,10 @@
 - Closed Increment 1448 after CI #3642 passed all hosted gates.
 - Audited Parser tests and identified a focused combination gap: BOS dictionary keys and values separated by CRLF comments inside a nested dictionary, followed by ASCII operands at both inner and outer levels.
 - Archived `docs/plans/2026-12-20-nested-bos-dictionary-crlf-key-value-increment-1449.md` before source changes.
+
+
+## 2026-12-20 — Increment 1449 implementation
+- Added `TestParseSourceNestedBOSDictionaryOperandsAcrossCRLFCommentsPreservesPairs` to the consolidated Parser test file for BOS variants 128–131.
+- Verified inner dictionary BOS key/value decoding, CRLF comment transitions, dictionary structure/order, exact BOS spans, and following inner/outer ASCII pair positions.
+- Source commit: `c7c399f2400e21fdeca7a608deaa2bcbce3b7a1e`; hosted CI validation pending.
+- No production changes or new test files.
