@@ -16,7 +16,7 @@ The Parser currently materializes `lexer.HomogeneousNumberArray` as an `ArrayNod
 | 1379.2 | Identify existing consolidated source-to-AST regression test | [x] Complete — `TestParseBinaryBooleanAndHomogeneousArray` in `parser/parser_test.go` |
 | 1379.3 | Add explicit non-executable assertion to the existing test; no new test file | [x] Complete — added to TestParseBinaryBooleanAndHomogeneousArray in parser/parser_test.go, commit 858443f |
 | 1379.4 | Run Parser tests and full CI for the exact resulting source commit; inspect test, gofmt, 100% coverage, Race, Fuzz and Vet outcomes | [ ] Pending |
-| 1379.5 | Update syntax support and cumulative development plan/status/log with source commit and validation state | [ ] Pending |
+| 1379.5 | Update syntax support and cumulative development plan/status/log with source commit and validation state | [x] Complete — all four cumulative documents updated; CI #3540 status recorded as queued |
 
 ## Guardrails
 
