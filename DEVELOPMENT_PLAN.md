@@ -2043,3 +2043,11 @@
 - [ ] Keep Parser tests consolidated; no new test file.
 - [ ] Pass all hosted CI gates on the exact final source SHA.
 - Plan: docs/plans/2026-12-21-representative-postscript-eps-source-corpus-increment-1522.md.
+
+## Increment 1522 — Representative PostScript/EPS source corpus smoke test — PLANNED
+- [x] Archive an original-source ParseSource integration plan before implementation.
+- [ ] Confirm DSC comment handling and valid PostScript source syntax.
+- [ ] Add one compact EPS sample covering DSC metadata, names, procedure, array, dictionary, numeric/string forms, and graphics/text operators.
+- [ ] Assert AST structure, token values/attributes, source slices, and CRLF positions.
+- [ ] Run complete hosted CI on the exact source SHA.
+- Plan: docs/plans/2026-12-21-representative-postscript-eps-source-corpus-increment-1522.md.
