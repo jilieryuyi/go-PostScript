@@ -6091,3 +6091,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Run current-main CI #3341; triage remaining lexer/parser failures.
 - [ ] Restore exact Lexer/Parser 100.0% coverage and verify race/fuzz/vet.
 - Status: formatting and obvious fixture repairs committed; CI #3341 queued.
+
+
+## Increment 1233 — BOS resolver literal semantics
+- [x] Archived plan: `docs/plans/2026-12-20-parser-bos-resolver-literal-semantics-increment-1233.md`.
+- [x] Identified a concrete CI-backed defect: resolving an encoded Type 3 literal name converts it into an executable `Name` because the literal bit is discarded before AST classification.
+- [ ] Preserve encoded literal/executable semantics when the resolver returns a canonical name.
+- [ ] Add regression tests in the existing parser test file and validate through CI.
+- Status: plan archived; implementation pending.
