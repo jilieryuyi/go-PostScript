@@ -25,3 +25,11 @@ Branch: `main`
 - Do not split VM tests into another file.
 - Preserve current Pop behavior unless a test demonstrates a defect.
 - Do not mark unexecuted tests as passed.
+
+
+## Progress update
+- [x] Added the backing-slot release assertion to `TestDictionaryStackPushPopAndShadowLookup` in the existing `vm/vm_test.go`.
+- [x] Source/test commit: `cf3cc24b244e5142c4741fe7e564d804e9344e31`.
+- [x] New CI run #50588178710 detected; test job #156096003242 is queued.
+- [ ] Inspect actual job steps/logs after the runner starts.
+- [ ] Execute focused/full Go tests and record results; not yet run.
