@@ -11,6 +11,12 @@ Branch: `main`
 
 ## Tasks
 - [x] Archive plan before test edit.
-- [ ] Correct expected operand order in existing `vm/vm_test.go`.
-- [ ] Recheck the adjacent assertions and ensure no new test file is created.
+- [x] Correct expected operand order in existing `vm/vm_test.go`.
+- [x] Recheck adjacent assertions; only the expected bottom-to-top sequence changed, and no new test file was created.
 - [ ] Wait for/inspect CI after the source test commit; do not treat queued or cancelled runs as passing.
+
+
+## Implementation
+- Test commit: `bd11d841bb1516817846e8e932a433c7b99026e1`.
+- Correct expected bottom-to-top operand order to `true, 8, false, 42`: the outer procedure's pending integer is executed before the `Stopped` marker emits its normal-completion boolean.
+- No production code changed. CI validation pending.
