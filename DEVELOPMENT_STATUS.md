@@ -549,3 +549,9 @@
 - [x] Asserted decoded values 17/29, key/value order, both BOS start offsets, and trailing ASCII `/after` span for each encoding.
 - [ ] Hosted CI validation pending for source commit `efdd7300b5000470ba094a5e3469603e5e2cfebc`.
 - Tests remain consolidated in `parser/parser_test.go`; no production code change or new test file.
+
+
+### Increment 1437 CI follow-up
+- [x] Diagnosed CI #3624: only the new native-big-header integer fixture encoded Type 1 payload bytes in the wrong order; gofmt, 100% Lexer/Parser coverage gates, all three Fuzz targets and Vet passed.
+- [x] Corrected Type 1 integer fixture byte order for token types 128–131 in commit `4a493ac04f7283d41db5de0ac77a5853e917e276`.
+- [ ] Replacement hosted CI validation pending.
