@@ -2140,3 +2140,11 @@
 - 已归档代表性 PostScript/EPS 源码集成 smoke test 计划：`docs/plans/2026-12-21-representative-postscript-eps-source-corpus-increment-1522.md`。
 - 目标是在公开 `ParseSource` API 上解析原创 EPS 样例，覆盖 DSC 注释、名字、过程、数组、字典、数字、转义字符串和图形/文本操作符，并验证 CRLF 源位置。
 - 按计划先验证语法与现有测试覆盖，再决定是否新增测试；不复制第三方受版权保护的 PS/EPS 文档。
+
+
+
+## 2026-12-21 — Increment 1522 implementation update
+- Added `TestParseSourceRepresentativeEPSProgram` and a richer CRLF EPS seed to the existing `parser/parser_test.go` and `FuzzParseSourcePublicAPIParity` corpus.
+- The test asserts eight top-level AST objects, executable procedure contents, dictionary keys/values, escaped literal-string decoding, numeric values, array literalness, source slices, and selected CRLF-aware source spans.
+- No production code changed and no new test file was created.
+- CI #3819 on initial source commit `8f5a30bf1e9e9ea2590d42dc6a4f5cc04781f3f9` exposed one extra blank line; corrected in `a3f9255affc284ba8ae0ec06f129f83cf6a397a4`. Replacement CI #3820 is pending; acceptance remains open.
