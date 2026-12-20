@@ -13,10 +13,10 @@ Close the remaining validation gap between a controlled ASCII-to-binary mutation
 - Keep corpus size bounded; prefer a minimal extracted sample only when extraction preserves valid framing and license/provenance.
 
 ## Acceptance criteria
-- [ ] Source provenance and redistribution rights are explicit and reviewable.
-- [ ] The fixture is demonstrably natively mixed-encoding; no synthetic token substitution is used to claim native coverage.
-- [ ] Public `ParseSource` parses the fixture successfully and expected token values/attributes/spans are asserted.
-- [ ] Tests remain consolidated in `parser/parser_test.go`; no new test file is added.
+- [x] Source provenance and redistribution rights are explicit and reviewable.
+- [x] The fixture is demonstrably natively mixed-encoding; no synthetic token substitution is used to claim native coverage.
+- [x] Parser regression using public `ParseSourceWithSystemNameResolver` is added with expected values/attributes/spans; hosted execution remains pending.
+- [x] Tests remain consolidated in `parser/parser_test.go`; no new test file is added.
 - [ ] `gofmt`, `go test ./...`, Lexer/Parser 100% statement-coverage gates, Race, all three Fuzz targets, and Vet pass.
 - [ ] Hosted GitHub Actions CI passes all required gates on the exact final `main` SHA.
 
@@ -29,7 +29,7 @@ Close the remaining validation gap between a controlled ASCII-to-binary mutation
 6. Update the plan, `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `DEVELOPMENT_LOG.md` with completion evidence.
 
 ## Status
-PLANNED — no implementation or validation is claimed yet.
+IN PROGRESS — source accepted, fixture and regression added; hosted validation pending.
 
 ## Research checkpoint — 2026-12-21
 
@@ -80,3 +80,16 @@ Status remains **IN PROGRESS — SOURCE DISCOVERY BLOCKED**, not completed. Cont
 - Latest inspected `main` HEAD: `fbd185966c8419b6390cc413a23ec3c72a636bbd`.
 - The canonical `.github/workflows/ci.yml` push trigger is path-filtered to Go files, `go.mod`, `go.sum`, and workflow files. The current commits only update Markdown documentation, so the absence of a new CI run is expected from the configured path filter, not evidence of a failed build.
 - Latest successful canonical CI still visible is run #3827 on source SHA `28adea6ad4e7bcd40d19deef042e2987d2318387`; it is not a validation of the later docs-only HEAD. No code/test changes were made, so do not manufacture a Go source edit merely to force CI.
+
+
+### Research checkpoint 4 — native binary-token sample accepted
+- Candidate: Thomas W., Code Golf Stack Exchange answer “Emulate a 7-segment display”, PostScript entry, https://codegolf.stackexchange.com/questions/9266/emulate-a-7-segment-display/9278 (answer published 2012-12-25). The answer provides a complete 52-byte hexdump and a direct `lcd_binary.ps` download link; the MediaFire listing reports a 52-byte file uploaded 2012-12-27. The original downloadable asset could not be retrieved by the automation environment, so the fixture is reconstructed byte-for-byte from the answer's complete hexdump; the displayed file size corroborates the length, not a separately downloaded binary comparison.
+- The 52-byte hexdump contains ordinary ASCII text/procedure delimiters and eight `0x92 <index>` executable system-name binary tokens. The indices resolve through this repository's PLRM table to `forall, not, and, setgray, moveto, lineto, stroke, forall`. This is a native example published as binary-token PostScript, not an ASCII file modified by this project.
+- Attribution: Thomas W.; source answer above. Stack Exchange's licensing help lists contributions from 2011-04-08 through 2018-05-02 as CC BY-SA 3.0: https://stackapps.com/help/licensing. The fixture is kept as a separate third-party asset with attribution and the original source link; do not imply the rest of the repository is licensed under that asset license.
+- [x] Complete source hexdump and matching 52-byte download listing located.
+- [x] Confirmed binary-token indices against the existing PLRM system-name table.
+- [x] Added `testdata/postscript/lcd_binary.ps` as the exact byte sequence represented by the published hexdump.
+- [x] Added attribution/provenance/licensing note to `testdata/postscript/README.md`.
+- [x] Added the regression to existing `parser/parser_test.go`; no additional test file.
+- [ ] Run hosted CI on the exact final `main` SHA and repair any failures.
+- Status: **IN PROGRESS — FIXTURE AND TEST ADDED; CI PENDING**.
