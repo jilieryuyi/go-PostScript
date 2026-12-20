@@ -48,3 +48,16 @@ PLANNED — plan archived before implementation.
 ### CI #3811 additional gates
 - [x] Race detector passed.
 - [ ] Lexer Fuzz, Parser source Fuzz, Parser token-stream Fuzz, Vet, and diagnostics remain pending.
+
+
+### Final acceptance — CI #3811
+- [x] CI #3811 / run 50678259447 completed SUCCESS on exact source SHA 3d572e009aade33716bee9ec87ab0cf061a810ed.
+- [x] gofmt and full `go test ./...` passed.
+- [x] Lexer and Parser statement coverage enforcement passed at 100.0% each.
+- [x] Race detector passed.
+- [x] Lexer grammar Fuzz passed.
+- [x] Parser source grammar Fuzz passed.
+- [x] Parser arbitrary-token-stream Fuzz passed.
+- [x] `go vet ./...` passed.
+- [x] Coverage and test/race diagnostic artifacts uploaded successfully.
+- Status: COMPLETED.
