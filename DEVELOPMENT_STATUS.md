@@ -708,3 +708,11 @@
 - [x] Asserted exact post-payload byte/line/column positions and SyntaxError messages.
 - [ ] Hosted CI validation pending for source commit `ae7a28caa32c35a19e7895274613352b0da7a382`.
 - Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
+
+
+### Increment 1445 — COMPLETE
+- [x] Added public-source EOF and mismatched-closer diagnostics after a nested BOS payload.
+- [x] Asserted exact post-payload byte/line/column positions and SyntaxError messages.
+- [x] CI #3637 passed gofmt, full tests, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
+- Final source commit: `ae7a28caa32c35a19e7895274613352b0da7a382`.
+- Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
