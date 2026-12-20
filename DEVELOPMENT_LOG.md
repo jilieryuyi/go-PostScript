@@ -987,3 +987,7 @@
 ## 2026-12-20 — Increment 1454 validation closure
 - CI #3654 (`50639957108`) passed on source SHA `88af509f516e72078bfd30b93ff9e6e1c3f39322`: gofmt, full tests, Lexer/Parser 100.0% statement coverage and gates, Race, all three Fuzz targets, Vet, diagnostics upload, and job completion.
 - Closed Increment 1454. ASCII85 nested-source integration and malformed lexical-error propagation are validated; tests remain consolidated in `parser/parser_test.go`.
+
+### Increment 1455 CI formatting correction
+- CI #3655 failed the gofmt step on the newly appended anonymous struct declaration, so the full test step was skipped. Coverage collection/gates still reported success, but no test-pass claim is made for this run.
+- Corrected the struct formatting in source commit `010c1969ba0294bdfc90611eef43a9a6e868b5e3`; replacement hosted CI pending.
