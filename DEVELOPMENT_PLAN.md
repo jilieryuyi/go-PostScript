@@ -1588,3 +1588,6 @@
 - [ ] Keep tests consolidated in `parser/parser_test.go`; no production changes or new test files unless a reproducible defect requires them.
 - [ ] Full hosted CI validation required on the final source SHA.
 - Plan: `docs/plans/2026-12-21-postscript-bos-signed-integer-parse-source-increment-1499.md`.
+
+- [x] First CI attempt #3760 (run `50666787210`) identified one extra blank line at the new test boundary; gofmt failed and the test step was skipped. Removed the extra blank line in formatting-only commit `94dc97a6d923baaba8c42874d8e44ffe63f3cb49`.
+- [ ] Replacement CI on the formatting fix commit must pass all required gates before Increment 1499 is complete.
