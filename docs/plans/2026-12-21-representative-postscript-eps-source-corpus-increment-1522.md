@@ -23,11 +23,17 @@ This is a parser integration smoke test, not a claim of complete PLRM or DSC con
 - [ ] Add the representative source integration regression in the existing Parser test file.
 - [x] Asserted eight AST roots, procedure/dictionary structure, escaped string decoding, numeric values, literal/executable attributes, exact source slices, and CRLF-aware positions.
 - [ ] Keep all Parser tests grouped in `parser/parser_test.go`; no new test file.
-- [ ] Run gofmt, `go test ./...`, 100% Lexer/Parser statement coverage gates, Race, all three configured Fuzz targets, `go vet ./...`, and diagnostics upload through hosted CI on the exact final source SHA `a3f9255affc284ba8ae0ec06f129f83cf6a397a4`.
+- [ ] Run gofmt, `go test ./...`, 100% Lexer/Parser statement coverage gates, Race, all three configured Fuzz targets, `go vet ./...`, and diagnostics upload through hosted CI on the exact final source SHA `7a0ab559d86a38fbd8cdfe2a41c2bbc27133611d`.
 
 ## Dependencies and workflow
 
 - Increment 1521 is accepted after CI #3818 passed all gates on source SHA `0533c69383ff72ebd4f0a3dbca29e6904ba62789`.
 - Keep each increment's plan and completion status in `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `DEVELOPMENT_LOG.md`.
-- CI #3819 on the initial source commit failed the formatting check due to one extra blank line; removed in follow-up source commit `a3f9255affc284ba8ae0ec06f129f83cf6a397a4`. CI #3820 is the replacement run; do not mark this increment complete until it passes on the exact source SHA.
+- CI #3819 on the initial source commit failed gofmt and the Parser test exposed an incorrect expected end column (actual exclusive column 8). The extra blank line was removed in `a3f9255affc284ba8ae0ec06f129f83cf6a397a4`; the end-column assertion was corrected in `7a0ab559d86a38fbd8cdfe2a41c2bbc27133611d`. CI #3820 validates the prior SHA and is expected to reproduce the assertion failure; CI #3821 must pass on the corrected SHA before acceptance.
 - If the audit shows that the sample duplicates existing coverage without adding useful integration evidence, record that finding and close the increment without a speculative test.
+
+
+### Increment 1522 — CI remediation
+- [x] CI #3819 identified the exact CRLF position expectation defect: `DrawBox` spans columns 1–8 (exclusive end), not 1–7.
+- [x] Corrected the expected exclusive end column to 8 in source commit `7a0ab559d86a38fbd8cdfe2a41c2bbc27133611d`.
+- [ ] CI #3821 must pass all gates on the corrected source SHA; CI #3820 is for the preceding SHA and is not an acceptance run.
