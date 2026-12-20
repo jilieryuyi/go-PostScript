@@ -5875,3 +5875,6 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Execute `go test ./object`, `go test ./...`, race tests, gofmt, and CI validation; no local execution result is available through this connection.
 - CI observation: Increment 1245 Go CI #3369 was still queued with no steps; no push workflow run is currently visible for test commit `2bbb6a3b6f65528f35c4a655e5cb18ede19e7565`.
 - Status: test correction committed; validation pending.
+
+- Increment 1246 follow-up: added explicit ReadOnly executable interval-view assertions for both Array and String in the same `object/object_test.go`; final test commit is `b0c7f406414f77c1e145f8fffa12d5d94e728bde`.
+- CI follow-up: no Go CI or Runner Diagnostic run is currently associated with the final Increment 1246 test commit. The prior Go CI #3369 for Increment 1245 was cancelled before steps executed; no passing or failing test result can be inferred.
