@@ -1111,3 +1111,9 @@
 - [ ] Exact lexical error parity, nil Program, and source-coordinate assertions.
 - [ ] Fuzz corpus update; tests remain consolidated in parser/parser_test.go.
 - [ ] Full hosted CI validation pending.
+
+
+### Increment 1465 CI correction — IN PROGRESS
+- [x] CI #3685 identified an extra blank line causing the gofmt gate to fail; test execution was skipped.
+- [x] Corrected the spacing in `parser/parser_test.go` in commit `86a944da5e1a0931994db77e9054ab5904110ddc`.
+- [ ] Replacement CI must pass formatting, tests, coverage, Race, Fuzz, Vet and cleanup before closure.
