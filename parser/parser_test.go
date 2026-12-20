@@ -46181,3 +46181,86 @@ func TestParseSourceEveryHighBitNameByteRoundTrips(t *testing.T) {
 	assertName(array.Children[1], lexer.LiteralName, append([]byte{'/'}, nameBytes...), false, literalStart)
 	assertName(array.Children[2], lexer.ImmediatelyEvaluatedName, append([]byte{'/', '/'}, nameBytes...), false, immediateStart)
 }
+
+
+func TestParseSourceEveryHighBitNameByteInNestedComposites(t *testing.T) {
+	nameBytes := make([]byte, 0, 0xFF-0xA0+1)
+	for value := 0xA0; value <= 0xFF; value++ {
+		nameBytes = append(nameBytes, byte(value))
+	}
+
+	source := []byte{'[', '{'}
+	procedureExecutableStart := len(source)
+	source = append(source, nameBytes...)
+	source = append(source, ' ')
+
+	procedureLiteralStart := len(source)
+	source = append(source, '/')
+	source = append(source, nameBytes...)
+	source = append(source, ' ')
+
+	procedureImmediateStart := len(source)
+	source = append(source, '/', '/')
+	source = append(source, nameBytes...)
+	source = append(source, '}', ' ')
+
+	source = append(source, '<', '<', ' ', '/')
+	dictionaryKeyStart := len(source)
+	source = append(source, nameBytes...)
+	source = append(source, ' ')
+
+	dictionaryValueStart := len(source)
+	source = append(source, nameBytes...)
+	source = append(source, ' ', '>', '>', ']')
+
+	program, err := ParseSource(source)
+	if err != nil {
+		t.Fatalf("ParseSource() rejected nested high-bit name bytes 0xA0–0xFF: %v", err)
+	}
+	if program == nil || len(program.Nodes) != 1 {
+		t.Fatalf("ParseSource() roots = %#v, want one array", program)
+	}
+	outer := program.Nodes[0]
+	if outer.Kind != ArrayNode || len(outer.Children) != 2 {
+		t.Fatalf("outer array = %#v, want procedure and dictionary", outer)
+	}
+
+	assertName := func(node Node, kind lexer.Kind, spelling []byte, executable bool, start int) {
+		t.Helper()
+		if node.Kind != AtomNode || node.Token.Kind != kind || node.Token.Text != string(spelling) ||
+			node.Executable != executable {
+			t.Errorf("name node = %#v, want kind=%s bytes=% x executable=%t",
+				node, kind, spelling, executable)
+			return
+		}
+		value, ok := node.Token.Value.(string)
+		if !ok || value != string(nameBytes) {
+			t.Errorf("name value bytes = % x, want all bytes 0xA0–0xFF", []byte(value))
+		}
+		end := start + len(spelling)
+		wantStart := lexer.Position{Offset: start, Line: 1, Column: start + 1}
+		wantEnd := lexer.Position{Offset: end, Line: 1, Column: end + 1}
+		if node.Token.Start != wantStart || node.Token.End != wantEnd {
+			t.Errorf("name %s span = [%+v, %+v), want [%+v, %+v)",
+				kind, node.Token.Start, node.Token.End, wantStart, wantEnd)
+		}
+		if start < 0 || end > len(source) || string(source[start:end]) != string(spelling) {
+			t.Errorf("source bytes do not match name spelling % x at offset %d", spelling, start)
+		}
+	}
+
+	procedure := outer.Children[0]
+	if procedure.Kind != ProcedureNode || len(procedure.Children) != 3 {
+		t.Fatalf("procedure = %#v, want three name operands", procedure)
+	}
+	assertName(procedure.Children[0], lexer.Name, nameBytes, true, procedureExecutableStart)
+	assertName(procedure.Children[1], lexer.LiteralName, append([]byte{'/'}, nameBytes...), false, procedureLiteralStart)
+	assertName(procedure.Children[2], lexer.ImmediatelyEvaluatedName, append([]byte{'/', '/'}, nameBytes...), false, procedureImmediateStart)
+
+	dictionary := outer.Children[1]
+	if dictionary.Kind != DictionaryNode || len(dictionary.Children) != 2 {
+		t.Fatalf("dictionary = %#v, want one key/value pair", dictionary)
+	}
+	assertName(dictionary.Children[0], lexer.LiteralName, append([]byte{'/'}, nameBytes...), false, dictionaryKeyStart)
+	assertName(dictionary.Children[1], lexer.Name, nameBytes, true, dictionaryValueStart)
+}
