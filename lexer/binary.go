@@ -602,7 +602,7 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 		default:
 			return nil, fmt.Errorf("object %d has undefined type code %d", i, code)
 		}
-			objects = append(objects, obj)
+		objects = append(objects, obj)
 	}
 
 	// With no non-empty string/name payload, every payload byte belongs to
