@@ -2452,3 +2452,10 @@
 - Confirmed the prior compile fix remains present and the inspected test API references match current method signatures.
 - No new source patch justified by static evidence; current-source CI remains queued without execution logs.
 - Archived Increment 1352: docs/plans/2026-12-20-vm-execution-stack-audit-increment-1352.md
+
+
+## Increment 1353 — Correct OperandStack Peek test coverage
+- Static audit found the top-of-stack test label did not actually call OperandStack.Peek; replaced the direct backing-slice read with Peek(0), asserting returned value and error.
+- Kept test grouping unchanged in vm/vm_test.go; no additional test file.
+- Source commit: e095a4846faa18d2265f2965dac846d322b87d4a. Awaiting CI execution for runtime validation.
+- Archived Increment 1353: docs/plans/2026-12-20-operand-peek-test-fix-increment-1353.md
