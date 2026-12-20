@@ -493,3 +493,11 @@
 ## Increment 1431 validation closure
 - [x] CI #3614 completed successfully for source SHA `a99bff45fda2e8c4b20f9fe2ba196273b8a3249c`.
 - [x] gofmt, `go test ./...`, Lexer/Parser 100% statement coverage and gate, Race, all three configured Fuzz targets, and Vet passed.
+
+
+## Increment 1432 — Mixed ASCII/BOS endianness matrix
+- [x] Plan archived before implementation.
+- [x] Expanded the existing mixed ASCII/BOS integration case to all four BOS token variants (128–131), using shared endian-aware fixture helpers.
+- [x] Every case asserts ASCII/BOS/ASCII ordering, integer decoding and non-overlapping token source spans.
+- [ ] CI #3615 (run `50612863517`) in progress; gofmt, tests, coverage, Race, Fuzz and Vet validation pending completion.
+- Source commit: `a1995520c39616bd7952313c348ee4e30b9157cd`; tests remain in `parser/parser_test.go`.
