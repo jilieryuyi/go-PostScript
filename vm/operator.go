@@ -956,7 +956,7 @@ func operatorExec(c *ExecutionContext) error {
 		_, _ = c.OperandStack.Pop()
 		return nil
 	}
-	if err := scheduleObject(c.ExecutionStack, value); err != nil {
+	if err := scheduleExecObject(c.ExecutionStack, value); err != nil {
 		return err
 	}
 	_, _ = c.OperandStack.Pop()
