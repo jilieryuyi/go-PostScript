@@ -7232,3 +7232,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Investigate and repair VM regressions and incorrect test assumptions.
 - [ ] Re-run CI and verify Parser coverage, race, fuzz and vet.
 - Plan archive: `docs/plans/2026-12-20-ci-repair-increment-1361.md`.
+
+
+### Increment 1361 repair progress
+- [x] Parser fuzz build blocker fixed: use nil/default resolver in API parity test. Commit `483511511544aae51903523eb079bb01c5aafe5b`.
+- [x] VM production defect fixed: preserve/restore `userDictionaryIdentity` across whole-context replacement. Commit `85e11477143338d79f4b0913bab56338313a1ce0`.
+- [x] Corrected VM tests whose assumptions contradicted runtime semantics or setup (execstack order, typed-nil marker, stop operand preservation, loop nesting, reentrant guard error, cleardictstack systemdict-only base, systemdict test capacity, operator key typo). Commit `d5f7869e6db0f573f010777ca588c62f21b8fcf6`.
+- [x] New CI #50588836728 / job #156098016433 detected; queued.
+- [ ] Await and inspect full test, coverage, race, fuzz and vet results.
+- Plan archive: `docs/plans/2026-12-20-ci-repair-increment-1361.md`.
