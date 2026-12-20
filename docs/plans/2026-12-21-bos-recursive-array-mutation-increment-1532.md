@@ -1,7 +1,7 @@
 # Increment 1532 — BOS recursive and shared-array mutation semantics
 
 - Branch: `main`
-- Status: **PLANNED**
+- Status: **IMPLEMENTED — HOSTED CI PENDING**
 - Goal: verify that the BOS array identity preserved by increment 1531 remains correct for recursive graphs and observable mutation, not only `eq`.
 
 ## Scope
@@ -29,3 +29,13 @@
 - Test observable PostScript behavior rather than relying only on internal pointer inspection.
 - No production changes without a failing regression.
 - Monitor CI and repair failures before marking the increment complete.
+
+## Implementation checkpoint — 2026-12-21
+
+- Added `TestInterpreterPreservesBOSRecursiveAndSharedArrayMutation` to existing `vm/vm_test.go`.
+- The self-reference case builds a BOS array whose only element points back to the same array record, then evaluates `dup 0 get eq`; expected result is true.
+- The alias mutation case creates two top-level references to one array target, mutates the first via `exch 0 99 put`, and reads through the second; expected value is 99.
+- A distinct-target control uses equal initial contents and expects the second array to retain 42 after mutating the first.
+- Tests exercise `ParseSource → object.Convert → Interpreter.Execute`. No production changes in this increment; it validates the identity-preserving conversion introduced in increment 1531.
+- No new test file. Hosted CI pending.
+- Test commit: `dcdbe5d11f9e8348e765f101023adebd6c6f4b22`.
