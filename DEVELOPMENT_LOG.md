@@ -2587,3 +2587,9 @@
 - Audit found the resolver parity fuzz test had an unresolved Type-3 executable seed, but no explicit unresolved Type-3 literal seed or unresolved Type-6 seed.
 - Plan is to add deterministic corpus entries for both missing branches without creating another test file.
 - CI #50589732929 / job #156100812311 remained queued at the start of this increment.
+
+
+### Increment 1364 progress
+- Added deterministic unresolved BOS system-name resolver seeds for Type-3 executable names, Type-3 literal names, and Type-6 immediately-evaluated names, all using index 10 (the deterministic resolver's miss case).
+- Committed in `143f80d134b5306148bf3a352c54db5d49025458`.
+- CI #50590497335 was detected for the latest source commit and is queued; validation is pending.
