@@ -1110,3 +1110,11 @@
 - [ ] Keep all cases in the existing parser/parser_test.go test function; no new test file.
 - [ ] Run full local/hosted validation; repair any CI failures before closure.
 - Detailed plan archived: docs/plans/2026-12-20-plrm-numeric-overflow-public-parse-source-diagnostics-increment-1467.md.
+
+
+### Increment 1467 implementation update
+- [x] Extended the existing ParseSource numeric overflow diagnostic test for exponent, radix integer, and decimal float overflow.
+- [x] Added CRLF/comment-prefixed overflow after a valid root; asserts nil Program to rule out partial AST leakage.
+- [x] Compares the ParseSource *lexer.LexError message/position against Lexer.All() and checks exact byte/line/column.
+- [x] Tests remain in parser/parser_test.go; no new test file and no production changes.
+- [ ] Hosted CI validation pending for current main source.
