@@ -175,3 +175,9 @@
 - [x] Found missing explicit regression assertions for BOS Type 6 ImmediatelyEvaluatedName with both executable flag values.
 - [x] Added both cases to existing `TestParseBinaryObjectSequencePreservesExecutableAttributes` in `parser/parser_test.go`; no new test file or production code change.
 - [ ] Final regression fixture corrected: Type-6 records are nested under the two top-level BOS arrays, with `TopLevelCount: 6` preserved. CI #3552 run `50599841726` for final source SHA `d0a6f8bcc18203865ef4b8954d5515042bb1ec07` is queued after rerun; tests have not yet run.
+
+
+## Increment 1389 — Parser BOS extended-header integration boundary
+- [x] Audited BOS extended-header selection and existing Lexer tests: extended header counts 1, 255, 256, and 65535 are accepted.
+- [x] Added `TestParseBOSSmallCountExtendedHeaderEndToEnd` in existing `parser/parser_test.go`; covers raw extended-header bytes -> Lexer metadata -> Parser AST and source-span boundary.
+- [ ] CI #3555 run `50600160206` queued for source SHA `bfa92b15b7711e1c85301cca0d99fcb7e991a9b0`; tests not yet executed.
