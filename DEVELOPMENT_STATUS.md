@@ -6590,3 +6590,10 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Triaged shared-cycle AST closure, BOS top-level wrapper expectations, binary-header position expectations, and the false Illegal-token fixture (0x01 is currently a Name token).
 - [ ] Review resolver parity tests for graph-clone pointer comparisons and preserve semantic assertions.
 - [ ] Review BOS metadata validation precedence, depth accounting, resolver preflight, token snapshot aliasing, and cycle retry rollback.
+
+
+## Increment 1268 — CI #3409 corrective commit
+- [x] CI #3409 failed at compile/format stage due one extra closing brace in the Lexer pending-CR simplification; diagnostic artifact `17342690498` confirmed tests were skipped.
+- [x] Fixed the brace and corrected numeric alias expected dictionary length to 1 for equal integer/real keys.
+- [x] Commit `942024f`.
+- [ ] CI #3410 pending; do not mark tests fixed until verified.
