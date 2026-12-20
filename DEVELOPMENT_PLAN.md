@@ -1417,8 +1417,8 @@
 - [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-parser-overflow-inside-composites-increment-1484.md`.
 - [x] Verify ParseSource propagates exponent overflow from array, procedure, dictionary, and nested composite contexts.
 - [x] Assert nil partial Program, original LexError, and exact CRLF-aware source position.
-- [ ] Keep tests in parser/parser_test.go; no new test file.
-- [ ] Full hosted CI validation pending.
+- [x] Keep tests in parser/parser_test.go; no new test file.
+- [x] CI #3727 (run `50658404325`) passed the complete workflow on source SHA `60ac637c14f41b56029738e602470615b9bbd3aa`.
 
 
 ## Increment 1484 — COMPLETED
