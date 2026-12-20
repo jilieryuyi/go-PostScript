@@ -1960,3 +1960,16 @@
 - [x] Parser coverage compile uncovered []byte/string comparison in the same new test.
 - [x] Both issues fixed in commit 889cea9db7f06beaa57e4477b0d9673f5c52b159; no production code changed, no new test files.
 - [ ] Replacement CI must pass all gates on the corrected SHA.
+
+
+## Increment 1518 — ParseSource reserved/unassigned binary token boundaries — COMPLETED
+- [x] Correctly distinguished Display PostScript-only token types 147/148 from unassigned types 150–159.
+- [x] Added ParseSource table-driven lexical failure and no-partial-Program assertions.
+- [x] CI #3810 passed all quality gates on source SHA 4ab7a35cd6fa3a0c4851bf0a8d777ad33b1c9255.
+- Plan: docs/plans/2026-12-21-postscript-parsesource-binary-reserved-token-boundaries-increment-1518.md.
+
+## Increment 1518 — Homogeneous-array opaque payload source positions — COMPLETED
+- [x] Added four ParseSource CR/LF boundary cases for type-149 opaque payloads and following ASCII token positions.
+- [x] Fixed test formatting and byte/string comparison defects found by CI.
+- [x] CI #3810 passed all quality gates on source SHA 4ab7a35cd6fa3a0c4851bf0a8d777ad33b1c9255.
+- Plan: docs/plans/2026-12-21-postscript-homogeneous-array-opaque-position-increment-1518.md.
