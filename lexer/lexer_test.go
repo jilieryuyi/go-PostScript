@@ -5617,10 +5617,10 @@ func TestLexUTF8PositionsUseByteOffsetsAndColumns(t *testing.T) {
 
 func TestLexHexStringAdjacentTokenBoundaries(t *testing.T) {
 	tests := []struct {
-		name       string
-		source     string
-		wantKinds  []Kind
-		wantTexts  []string
+		name      string
+		source    string
+		wantKinds []Kind
+		wantTexts []string
 	}{
 		{
 			name:      "literal-name",
@@ -7511,7 +7511,7 @@ func TestDecodeBinaryObjectSequenceFixedPointScaleMatrix(t *testing.T) {
 	}
 }
 
-func TestLexUnexpectedClosingDelimiterRecovery(t *testing.T) {
+func TestLexUnexpectedClosingDelimiterRecoveryConsumesDelimiter(t *testing.T) {
 	tests := []struct {
 		name   string
 		source string
