@@ -13156,7 +13156,6 @@ func TestLexBOSNameRangeRejectsUnalignedPayloadEnd(t *testing.T) {
 	}
 }
 
-
 func TestASCII85DecodedCapacityBoundaries(t *testing.T) {
 	if _, ok := ascii85DecodedCapacity(-1, 0); ok {
 		t.Fatal("negative encoded length must be rejected")
@@ -13190,7 +13189,7 @@ func TestASCII85DecodedCapacityBoundaries(t *testing.T) {
 	}
 
 	position := Position{Offset: 7, Line: 2, Column: 3}
-	err := validateASCII85DecodedCapacity(position, maxInt, maxZeroTuples+1)
+	_, err := New(nil).decodeASCII85TokenWithCapacity(position, nil, maxInt, maxZeroTuples+1)
 	lexErr, isLexError := err.(*LexError)
 	if !isLexError || lexErr.Position != position || lexErr.Message != "invalid ASCII85 string: decoded payload exceeds implementation capacity" {
 		t.Fatalf("capacity validation error = %#v, want positioned LexError", err)
