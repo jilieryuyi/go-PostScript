@@ -558,7 +558,7 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 				}
 				hasCharacterData = true
 				if !binaryPayloadRangeFits(rawValue, obj.Length, uint64(len(payload))) {
-					if rawValue%8 != 0 {
+					if uint64(rawValue) <= uint64(len(payload)) && rawValue%8 != 0 {
 						return nil, fmt.Errorf("object-record region boundary is not 8-byte aligned")
 					}
 					return nil, fmt.Errorf("object %d name offset is outside sequence bounds", i)
@@ -577,7 +577,7 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 			if obj.Length != 0 {
 				hasCharacterData = true
 				if !binaryPayloadRangeFits(rawValue, obj.Length, uint64(len(payload))) {
-					if rawValue%8 != 0 {
+					if uint64(rawValue) <= uint64(len(payload)) && rawValue%8 != 0 {
 						return nil, fmt.Errorf("object-record region boundary is not 8-byte aligned")
 					}
 					return nil, fmt.Errorf("object %d string offset is outside sequence bounds", i)
