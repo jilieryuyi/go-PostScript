@@ -72,3 +72,10 @@ This is a parser integration smoke test, not a claim of complete PLRM or DSC con
 ### CI #3821 additional gates
 - [x] Race detector passed.
 - [ ] Lexer grammar Fuzz, Parser source Fuzz, Parser arbitrary-token-stream Fuzz, Vet, and diagnostics remain pending.
+
+
+### CI #3821 additional gates
+- [x] Lexer grammar Fuzz passed.
+- [x] Parser source grammar Fuzz passed.
+- [x] Parser arbitrary-token-stream Fuzz passed.
+- [ ] Vet and diagnostics upload remain pending.
