@@ -1,0 +1,27 @@
+# Increment 1520 — ParseSource standalone binary primitive integration matrix
+
+## Goal
+Close the end-to-end parser integration gap for standalone PostScript binary primitive token types 132–146. Verify that decoded primitive tokens become the correct AST atoms in top-level and nested source contexts without losing raw token bytes or source spans.
+
+## Plan
+- [ ] Archive this plan before implementation.
+- [ ] Audit existing tests and confirm standalone binary primitive ParseSource coverage beyond int32 is not represented as a complete matrix.
+- [ ] Add one table-driven integration test to the existing parser/parser_test.go for token types 132–146: signed integers, fixed-point, big/little/native float32, boolean, short/long strings, and encoded literal/executable system names.
+- [ ] Exercise every case at top-level, array, procedure, and dictionary-value contexts.
+- [ ] Assert AST node kind, lexer token kind, exact decoded value, executable attribute, raw Token.Text bytes, exact source slice, and token byte offsets; append a following ASCII integer to verify parser continuation and root ordering.
+- [ ] Run gofmt, focused Parser tests, full tests, and hosted CI on the exact final source SHA.
+- [ ] Require 100% Lexer/Parser statement coverage, Race, all three Fuzz targets, Vet, and diagnostics upload before completion.
+
+## Constraints
+- Work only on main.
+- Test-only unless a reproducible production defect is found.
+- Keep Parser tests consolidated in parser/parser_test.go; do not add a new test file.
+- Do not weaken existing assertions or coverage gates.
+
+## Baseline
+- Increment 1519 completed with CI #3811 / run 50678259447 successful on source SHA 3d572e009aade33716bee9ec87ab0cf061a810ed.
+- Current main HEAD at planning: cf5d5be46acd6469e8c0a7c626a12b384d066d99.
+- CI baseline: gofmt, full tests, Lexer/Parser 100% statement coverage, Race, three Fuzz targets, Vet, and diagnostics all passed.
+
+## Status
+PLANNED — archived before implementation.
