@@ -1475,3 +1475,9 @@
 - [x] Verified `numericSyntax` classification, All()/Next() error parity, nil partial results, CRLF-aware cursor/error positions, and suffix/EOF recovery.
 - [x] No production changes and no new test files.
 - [ ] Hosted CI validation for source SHA `c36a95f7e1d23eda592b8b04e5697da21ea600b6` pending; do not claim tests passed until the workflow executes.
+
+
+### Increment 1489 CI formatting follow-up
+- [x] CI #3734 identified one extra blank line before the new test comment; gofmt failed and the ordinary test step was skipped.
+- [x] Removed the blank line in style-only commit `ae504a0f0fdfe13d36628a44ea6f73c83176391e`.
+- [ ] Fresh full CI for the corrected source SHA is pending; #3734 is not a passing run.
