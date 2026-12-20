@@ -1017,3 +1017,17 @@
 - [x] Asserted following `/after 9` operands and positions; added bare CR/LF Fuzz seeds.
 - [x] Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
 - [ ] Hosted CI for final source SHA `9a386b5cd2c3cd762947396b3849577b1ed17752` pending.
+
+
+## Increment 1460 — COMPLETED
+- [x] Public ParseSource tests cover bare LF, bare CR, and CRLF literal-string normalization inside nested arrays.
+- [x] Exact decoded values, raw spelling, source slices, byte/line/column spans, and following `/after 9` operands validated.
+- [x] Fuzz corpus includes bare CR and bare LF inputs; tests remain in `parser/parser_test.go`.
+- [x] CI #3669 (`50644413683`) passed formatting, full tests, Lexer/Parser 100.0% coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup on final source SHA `9a386b5cd2c3cd762947396b3849577b1ed17752`.
+- [x] No production changes or new test files.
+
+## Increment 1461 — PLANNED
+- [x] Detailed plan archived before implementation.
+- [ ] Add public ParseSource integration for escaped LF and escaped CR continuation; retain existing escaped CRLF case.
+- [ ] Assert decoded continuation behavior, raw source spelling/spans, and subsequent operands.
+- [ ] Full hosted CI validation pending.
