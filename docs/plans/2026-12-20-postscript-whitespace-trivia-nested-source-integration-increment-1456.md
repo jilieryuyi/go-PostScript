@@ -56,3 +56,7 @@ Validate the Lexer → Parser public-source integration across the complete Post
 - [x] CI #3661 (`50641619893`) gofmt passed on source SHA `07e76682081c4b3794471901f83127574de42adb`.
 - [x] CI #3661 full `go test ./...` passed.
 - [ ] Lexer/Parser coverage reports and gates, Race, all Fuzz targets, Vet, diagnostics upload and job completion remain in progress/pending.
+
+- [x] CI #3661 Lexer and Parser statement coverage reports completed; both 100.0% coverage gates passed.
+- [x] CI #3661 Race detector passed.
+- [ ] Lexer Fuzz, both Parser Fuzz targets, Vet and final cleanup remain in progress/pending.
