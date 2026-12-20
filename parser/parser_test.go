@@ -209,8 +209,8 @@ func TestParseSourceMixedASCIIAndBinaryPrograms(t *testing.T) {
 			program.Nodes[4].Children[0].Token.Value != int64(2) {
 			t.Errorf("trailing ASCII array = %#v, want [2]", program.Nodes[4])
 		}
-		if !program.Nodes[0].Token.Start.Less(program.Nodes[2].Token.Start) ||
-			!program.Nodes[2].Token.Start.Less(program.Nodes[3].Token.Start) {
+		if program.Nodes[0].Token.Start.Offset >= program.Nodes[2].Token.Start.Offset ||
+			program.Nodes[2].Token.Start.Offset >= program.Nodes[3].Token.Start.Offset {
 			t.Errorf("source positions are not monotonic across binary sequence: before=%+v binary=%+v after=%+v",
 				program.Nodes[0].Token.Start, program.Nodes[2].Token.Start, program.Nodes[3].Token.Start)
 		}
@@ -237,8 +237,8 @@ func TestParseSourceMixedASCIIAndBinaryPrograms(t *testing.T) {
 		if got := program.Nodes[2].Token.Value; got != "after" {
 			t.Errorf("trailing ASCII name = %#v, want after", got)
 		}
-		if !program.Nodes[0].Token.Start.Less(program.Nodes[1].Token.Start) ||
-			!program.Nodes[1].Token.Start.Less(program.Nodes[2].Token.Start) {
+		if program.Nodes[0].Token.Start.Offset >= program.Nodes[1].Token.Start.Offset ||
+			program.Nodes[1].Token.Start.Offset >= program.Nodes[2].Token.Start.Offset {
 			t.Errorf("source positions are not monotonic across binary integer: before=%+v binary=%+v after=%+v",
 				program.Nodes[0].Token.Start, program.Nodes[1].Token.Start, program.Nodes[2].Token.Start)
 		}
