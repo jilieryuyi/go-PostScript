@@ -494,11 +494,8 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 	var tag byte
 	minStringOffset := len(payload)
 	arrayRefs := make([]BinaryArrayReference, 0)
-	for i := 0; i*8 < minStringOffset; i++ {
+	for i := 0; (i+1)*8 <= minStringOffset; i++ {
 		recordStart := i * 8
-		if recordStart+8 > minStringOffset {
-			return nil, fmt.Errorf("object-record region boundary is not 8-byte aligned")
-		}
 		record := payload[recordStart : recordStart+8]
 		if i == 0 {
 			// The second byte of the first top-level object is the BOS tag.
@@ -559,9 +556,6 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 					return nil, fmt.Errorf("object %d has reserved negative name length %d", i, int16(obj.Length))
 				}
 				if !binaryPayloadRangeFits(rawValue, obj.Length, uint64(len(payload))) {
-					if uint64(rawValue) <= uint64(len(payload)) && rawValue%8 != 0 {
-						return nil, fmt.Errorf("object-record region boundary is not 8-byte aligned")
-					}
 					return nil, fmt.Errorf("object %d name offset is outside sequence bounds", i)
 				}
 				if int(rawValue) < minStringOffset {
@@ -577,9 +571,6 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 		case 5: // string
 			if obj.Length != 0 {
 				if !binaryPayloadRangeFits(rawValue, obj.Length, uint64(len(payload))) {
-					if uint64(rawValue) <= uint64(len(payload)) && rawValue%8 != 0 {
-						return nil, fmt.Errorf("object-record region boundary is not 8-byte aligned")
-					}
 					return nil, fmt.Errorf("object %d string offset is outside sequence bounds", i)
 				}
 				if int(rawValue) < minStringOffset {
@@ -611,7 +602,13 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 		default:
 			return nil, fmt.Errorf("object %d has undefined type code %d", i, code)
 		}
-		objects = append(objects, obj)
+			objects = append(objects, obj)
+	}
+
+	// With no non-empty string/name payload, every payload byte belongs to
+	// the uninterrupted object-record area and must complete an 8-byte record.
+	if minStringOffset == len(payload) && len(payload)%8 != 0 {
+		return nil, fmt.Errorf("object-record region boundary is not 8-byte aligned")
 	}
 
 	recordCount := minStringOffset / 8
