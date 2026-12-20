@@ -10,7 +10,13 @@ Branch: `main`
 
 ## Tasks
 - [x] Archive plan before source changes.
-- [ ] Move context-stack identity failure ahead of dictionary-stack and permanent-dictionary validation errors.
+- [x] Move context-stack identity failure ahead of dictionary-stack and permanent-dictionary validation errors.
 - [ ] Keep dictionary-entry and permanent metadata validation for unchanged stack identities.
 - [ ] Add/adjust regression coverage in existing `vm/vm_test.go` only if required.
 - [ ] Validate focused and full VM suites through CI, including Race.
+
+
+## Implementation
+- Runtime commit: `8d0db1bb9d1b277d9fdc8e3a088b7470e00e3c89`.
+- `executeOperator` now reports a replaced context stack before secondary dictionary-stack/permanent-metadata validation errors. Dictionary and permanent metadata checks remain active when stack identities are unchanged.
+- No new test file added. CI validation pending.
