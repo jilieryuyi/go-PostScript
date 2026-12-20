@@ -4645,9 +4645,9 @@ func TestUnaryRealRoundingAtLargeFiniteBoundaries(t *testing.T) {
 func TestPostScriptRoundTiesTowardGreaterInteger(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	tests := []struct {
-		name string
+		name  string
 		input float64
-		want float64
+		want  float64
 	}{
 		{name: "positive half", input: 6.5, want: 7},
 		{name: "negative half", input: -6.5, want: -6},
