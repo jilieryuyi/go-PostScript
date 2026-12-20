@@ -5899,3 +5899,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, focused VM tests, full tests, race, and vet; no local execution environment is available through this connection.
 - [x] Inspect CI/status for test commit: no workflow run and no combined status checks are currently visible; test execution remains unverified.
 - Status: regression implementation committed; validation pending.
+
+
+### 2026-12-20 — Increment 1249: VM execution guard ownership validation
+- [x] Archive the plan before source/test changes: `docs/plans/2026-12-20-vm-execution-guard-ownership-increment-1249.md`.
+- [x] Reject a mismatch between `ExecutionContext.executionGuard` and the interpreter's captured guard immediately after guard admission and identity validation (`05022c8ca8f5cee048c35fddfe5ae334244926b4`).
+- [x] Add `TestExecuteRejectsContextExecutionGuardReplacementBeforeDispatch` in existing `vm/vm_test.go`; verify callback suppression, unchanged operand stack, guard release, and successful reuse after restoring the original guard (`b5667a4a9a8a2dff3b29a7078189351c4f1529c3`).
+- [x] Keep VM tests grouped in the existing test file; no new test file.
+- [ ] Run gofmt, focused VM tests, full tests, race, and vet; local execution is not available through this connection.
+- [x] Inspect Actions and commit status for the final test commit: no workflow run and no combined status checks are visible; execution remains unverified.
+- Status: source fix and regression test committed; validation pending.
