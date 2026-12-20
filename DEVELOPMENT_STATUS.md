@@ -1829,7 +1829,7 @@
 - [x] Confirmed existing ParseSource coverage exercises nonzero fixed-point scales 1–31; scale-zero IEEE-754 coverage needs a separate public API context matrix.
 - [x] Added representative binary32 values across BOS token types 128–131 and top-level/array/procedure/dictionary-value contexts.
 - [x] Asserted exact decoded values/bits where deterministic, signed-zero preservation, NaN classification, AST metadata, ordering, and source spans.
-- [ ] Keep tests in `parser/parser_test.go`; no new test file.
+- [x] Kept tests in `parser/parser_test.go`; no new test file.
 - [ ] Complete all hosted CI gates on the final source SHA.
 - Plan: `docs/plans/2026-12-21-postscript-bos-ieee754-real-parse-source-context-increment-1505.md`.
 
@@ -1854,9 +1854,12 @@
 
 ## Increment 1506 — BOS invalid object-record fields through ParseSource — PLANNED
 - [x] Archived the incremental plan before implementation.
-- [ ] Add consolidated malformed-record integration cases for null, integer, boolean, mark, undefined type, and subsidiary tag metadata.
-- [ ] Cover BOS token types 128–131 and top-level/array/procedure/dictionary-value contexts.
-- [ ] Assert atomic failure, LexError diagnostics, and exact BOS introducer positions.
+- [x] Added consolidated malformed-record integration cases for null, integer, boolean, mark, undefined type, and subsidiary tag metadata.
+- [x] Covered BOS token types 128–131 and top-level/array/procedure/dictionary-value contexts.
+- [x] Asserted atomic failure, LexError diagnostics, and exact BOS introducer positions.
 - [ ] Keep tests in `parser/parser_test.go`; no new test file.
 - [ ] Complete all hosted CI gates on the final source SHA.
 - Plan: `docs/plans/2026-12-21-postscript-bos-invalid-record-fields-parse-source-increment-1506.md`.
+
+- [x] Implementation committed in `905cbfc`; EOF normalized in `80da3f6effb779d96df6a539c45b3a368065d39c`.
+- [ ] Full CI pending.
