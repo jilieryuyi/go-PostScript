@@ -590,3 +590,9 @@
 - [ ] Record final CI evidence and close Increment 1439.
 - Source commit: `0e9d1a781dcddaf9c215aa5fe662aa6f236c6bfe`; plan: `docs/plans/2026-12-20-public-source-nested-bos-ieee754-increment-1439.md`.
 - No production changes or new test files; tests remain grouped in `parser/parser_test.go`.
+
+
+
+### Increment 1439 CI correction
+- CI #3628 (run `50616007155`) identified one extra blank line before the new parser test comment; no code or test assertion failure. Full tests, 100% Lexer/Parser coverage gates, Race, all three Fuzz targets, and Vet passed.
+- Removed the extra blank line in commit `46ddd7a7d7c7b071a91dd8404a7004020ed9e05b`; replacement CI pending.
