@@ -6078,3 +6078,13 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Fixed gofmt violations in newly added test statements in commit `61e696f7cefe4db296aedb2dcd461cc6a50da0d2`.
 - [ ] Verify current-source CI #3338: gofmt, full tests, exact Lexer/Parser 100.0% coverage, race, three fuzz targets, and vet.
 - Status: formatting correction committed; current-source CI queued.
+
+
+## Increment 1232 — CI lexer/parser regression repair
+- [x] Archived plan: `docs/plans/2026-12-20-ci-lexer-parser-regression-repair-increment-1232.md`.
+- [x] Captured CI #3335 failure evidence: gofmt failures in VM and lexer tests, lexer test failures, parser test failures with 0.0% parser coverage, and race test failures.
+- [x] VM test formatting corrected in commit `61e696f7cefe4db296aedb2dcd461cc6a50da0d2`.
+- [ ] Fix gofmt alignment in `lexer/lexer_test.go`.
+- [ ] Re-run current-main full tests; triage and fix actual failures.
+- [ ] Restore exact Lexer/Parser 100.0% coverage and verify race/fuzz/vet.
+- Status: triage plan archived; repair in progress.
