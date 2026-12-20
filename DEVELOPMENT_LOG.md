@@ -471,3 +471,12 @@
 - CI #3602 had formatting, coverage-enforcement, and race-step failures at inspection time; fuzzing was still running. Follow-up diagnosis is required; no validation pass is claimed.
 - Source commit: `8b5128691029f04d997b72368efb2e6c9ba309ae`.
 - Plan: `docs/plans/2026-12-20-binary-token-error-recovery-increment-1424.md`.
+
+
+## 2026-12-20 — Increment 1425: Lexer test compile and formatting repair
+- Inspected CI #3602 job logs and identified two concrete blockers in `lexer/lexer_test.go`: a duplicate `TestLexUnexpectedClosingDelimiterRecovery` declaration, and gofmt field alignment in `TestLexHexStringAdjacentTokenBoundaries`.
+- Preserved both distinct recovery test bodies by renaming the later one to `TestLexUnexpectedClosingDelimiterRecoveryConsumesDelimiter`; corrected the exact struct alignment reported by gofmt.
+- No production source changes and no new test files. Related Lexer tests remain consolidated in `lexer/lexer_test.go`.
+- CI #3602 also showed Parser source fuzz and arbitrary-token-stream fuzz passing; Lexer test, Race, Lexer fuzz and Vet were blocked by the duplicate declaration. Lexer coverage 0.0% was a consequence of package build failure; Parser coverage was 100.0%.
+- Repair commit: `98ac8df39ae17f775488863444d02b264c7dcb99`. Replacement CI validation is pending; no tests are claimed to pass until observed.
+- Plan: `docs/plans/2026-12-20-lexer-test-compile-format-repair-increment-1425.md`.
