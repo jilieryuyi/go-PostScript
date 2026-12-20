@@ -2301,3 +2301,10 @@
 - [x] Lexer/Parser 100.0% coverage gates, Race, and Lexer Fuzz passed.
 - [ ] Full tests skipped; Parser Source Fuzz running, remaining gates pending.
 - Increment remains acceptance-pending.
+
+
+### Increment 1520 — CI #3812 remediation
+- [x] CI #3812 terminal failure was isolated to gofmt; test execution was skipped.
+- [x] Coverage gates, Race, three Fuzz targets, Vet, and diagnostics passed.
+- [x] Corrected the native-endian float32 fixture formatting in source commit 9265e9e81aa5cf99cc59f324920f5c8488375a87.
+- [ ] Await replacement full CI; acceptance remains pending.
