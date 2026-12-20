@@ -47900,3 +47900,71 @@ func TestParseSourceBOSFixedPointRejectsInvalidScalesAcrossContexts(t *testing.T
 		})
 	}
 }
+
+// TestParseSourceBOSFixedPointRejectsEveryTruncatedRecordBoundary verifies that
+// incomplete BOS headers and Type 2 fixed-point records fail atomically through
+// the public source parser for every byte-order/native-real token variant.
+func TestParseSourceBOSFixedPointRejectsEveryTruncatedRecordBoundary(t *testing.T) {
+	formats := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-header-native-real", tokenType: 130},
+		{name: "little-header-native-real", tokenType: 131, little: true},
+	}
+	contexts := []struct {
+		name   string
+		prefix []byte
+	}{
+		{name: "top-level"},
+		{name: "array", prefix: []byte{'['}},
+		{name: "procedure", prefix: []byte{'{'}},
+		{name: "dictionary-value", prefix: []byte("<< /k ")},
+	}
+
+	for _, format := range formats {
+		format := format
+		t.Run(format.name, func(t *testing.T) {
+			record := bosParserObject(2, 7, 0x81234567, format.little)
+			valid := bosParserSource(format.tokenType, 1, record)
+			// Every strict prefix is malformed: the four-byte BOS header may
+			// be incomplete, or its declared eight-byte object record may be.
+			for truncatedLength := 1; truncatedLength < len(valid); truncatedLength++ {
+				truncatedLength := truncatedLength
+				t.Run(fmt.Sprintf("bytes-%02d-of-%02d", truncatedLength, len(valid)), func(t *testing.T) {
+					for _, context := range contexts {
+						context := context
+						t.Run(context.name, func(t *testing.T) {
+							source := append([]byte(nil), context.prefix...)
+							bosStart := len(source)
+							source = append(source, valid[:truncatedLength]...)
+
+							program, err := ParseSource(source)
+							if err == nil {
+								t.Fatalf("ParseSource() = %#v, want truncated BOS error at byte %d", program, truncatedLength)
+							}
+							if program != nil {
+								t.Errorf("ParseSource() returned partial program %#v for truncated BOS input", program)
+							}
+							var lexErr *lexer.LexError
+							if !errors.As(err, &lexErr) {
+								t.Fatalf("ParseSource() error type = %T (%v), want *lexer.LexError", err, err)
+							}
+							wantPosition := lexer.Position{Offset: bosStart, Line: 1, Column: bosStart + 1}
+							if lexErr.Position != wantPosition {
+								t.Errorf("truncated BOS error position = %+v, want BOS introducer %+v", lexErr.Position, wantPosition)
+							}
+							if lexErr.Message == "" {
+								t.Error("truncated BOS error has empty diagnostic")
+							}
+						})
+					}
+				})
+			}
+		})
+	}
+}
+
