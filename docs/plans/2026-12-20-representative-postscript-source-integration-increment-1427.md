@@ -12,7 +12,7 @@ The syntax support matrix records strong unit coverage for individual lexical fo
 ## Planned work
 - [x] 1427.1 Confirm CI #3605 (run 50610800931) completed successfully for source SHA `615f51702bb4a876f8722ddc2bb06a9b69fafa38`: gofmt, tests, 100% Lexer/Parser coverage, Race, all three Fuzz targets and Vet passed.
 - [x] 1427.2 Inspect existing Parser integration helpers and test inventory; confirm no `.ps` / `.eps` fixtures are currently tracked and keep new cases in `parser/parser_test.go`.
-- [ ] 1427.3 Add one table-driven end-to-end test for representative Level 1-style page output, Level 2-style page-device dictionary setup, and nested procedure/array/dictionary source. Assert parse success, top-level node counts and key composite node kinds.
+- [x] 1427.3 Added `TestParseRepresentativePostScriptSourcePrograms` to the existing `parser/parser_test.go`; it runs three authored Level 1/2/3-style source fragments through `ParseSource` and asserts root counts plus dictionary/array/procedure AST shape.
 - [ ] 1427.4 Update the syntax support matrix to distinguish representative integration coverage from complete real-world PS/EPS corpus validation; do not claim language parsing 100%.
 - [ ] 1427.5 Run gofmt and full tests; preserve 100% Lexer/Parser statement coverage.
 - [ ] 1427.6 Verify replacement hosted CI: tests, coverage gate, Race, Fuzz and Vet; fix any concrete regressions.
