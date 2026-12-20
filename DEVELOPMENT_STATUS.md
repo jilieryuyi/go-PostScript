@@ -555,3 +555,6 @@
 - [x] Diagnosed CI #3624: only the new native-big-header integer fixture encoded Type 1 payload bytes in the wrong order; gofmt, 100% Lexer/Parser coverage gates, all three Fuzz targets and Vet passed.
 - [x] Corrected Type 1 integer fixture byte order for token types 128–131 in commit `4a493ac04f7283d41db5de0ac77a5853e917e276`.
 - [ ] Replacement hosted CI validation pending.
+
+- [x] Removed stale `native: true` field reported by CI #3625; compile-fix commit `0244a6e3402d90ac6d6238353be799eb4ec87624`.
+- [ ] CI validation for the compile-fix revision pending.
