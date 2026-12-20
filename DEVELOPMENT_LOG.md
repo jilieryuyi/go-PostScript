@@ -924,3 +924,9 @@
 - CI #3645 failed gofmt because the new Parser test used compact single-line conditionals; the test step was skipped and the run is not treated as green.
 - Reformatted the test in source commit `351d5f4c6fecdb1c36fafea0466f3cd455207bbd`.
 - Full hosted CI validation for the fix commit remains pending.
+
+## 2026-12-20 — Increment 1451: repair procedure BOS test compile errors
+- Inspected CI #3646 job logs and isolated the Parser test compilation errors to an incorrect token-kind type name and AST child pointer/value mismatch.
+- Confirmed the correct public type is `lexer.Kind` and Parser child elements are `Node` values.
+- Archived the plan before modifying source; corrected the assertion helper in the existing `parser/parser_test.go`.
+- Source commit: `b3d84cd314c72194eed5dcbbfd873414fc74acd7`; hosted CI validation pending.
