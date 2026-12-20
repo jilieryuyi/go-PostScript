@@ -914,3 +914,6 @@
 - [x] CI #3657 gofmt passed.
 - [x] CI #3657 full `go test ./...` passed.
 - [ ] Coverage, Race, Fuzz, Vet and final job completion pending; increment remains open.
+
+- [x] CI #3657 Lexer and Parser 100.0% statement coverage reports and both enforcement gates passed.
+- [ ] Race, Fuzz, Vet and final cleanup pending.
