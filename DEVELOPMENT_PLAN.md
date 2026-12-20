@@ -7156,3 +7156,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Add negative depth, depth equal to stack length, and empty-stack Peek assertions to the existing `vm/vm_test.go`; verify failed reads do not mutate stack state.
 - [ ] Execute focused VM tests and `go test ./...`; inspect the newly triggered CI.
 - [ ] Complete race, vet, formatting, fuzz, and Lexer/Parser coverage gates with recorded evidence.
+
+
+### Increment 1356 progress update
+- [x] Added explicit `Peek(-1)` and `Peek(stack.Len())` underflow assertions to the existing `TestOperandStackBoundariesAndOrder` in `vm/vm_test.go`.
+- [x] Verified each invalid Peek preserves stack length and top value.
+- [x] Added empty-stack `Peek(0)` and `Peek(-1)` underflow assertions and checked stack length remains zero.
+- [x] Source commit: `00c062cdbc36bdb03dcb38f9fd7055f4d3b94908`.
+- [ ] Focused and full tests not yet executed in this environment; no pass is claimed.
+- [ ] The prior Go CI run #50587502137 remains queued; no new push-triggered run is currently visible for the source commit. Continue CI investigation.
