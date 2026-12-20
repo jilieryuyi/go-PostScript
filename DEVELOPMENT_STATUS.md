@@ -250,3 +250,10 @@
 - Added a regression matrix covering four BOS encodings and both normal/extended headers. Each malformed BOS payload begins with CRLF and is followed by valid integer/name tokens.
 - The test asserts semantic failure leaves the cursor at the header boundary, CRLF advances exactly one line, and recovered token/EOF byte offsets and line-column positions are exact.
 - CI run 50601722932 was cancelled by this source push; replacement run 50601857331 is queued. Runtime validation remains pending.
+
+
+## Increment 1398 — BOS header CRLF state-machine audit
+- Static audit confirms staged header reads consume exactly their raw byte count while retaining raw header slices for endian decoding. A CRLF split across staged reads is handled through pendingCR without double-counting.
+- Cross-checked against `advanceOpaque`: pendingCR is consumed consistently at chunk boundaries. Header metadata intentionally treats isolated CR/LF-valued bytes as binary data, while opaque payload scanning counts standalone CR and LF as line breaks.
+- Existing regression coverage already spans four BOS encodings, staged-read splits, normal/extended payload boundaries, exact positions and opaque CRLF split fuzzing. No source/test change was warranted.
+- CI run 50601857331 remains queued; job 156138410468 has no steps. Runtime validation remains pending.
