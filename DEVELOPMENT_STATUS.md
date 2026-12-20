@@ -6259,3 +6259,13 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Focused/full tests, coverage, race, fuzz, and vet pending CI.
 - CI: Go CI #3387 (run ID `50562947703`) is queued for source commit `aebaf01b7e94d40dcbede827738e40129925f37d`; no steps have run. This is not a pass. Source pushes are held to avoid cancelling it.
 
+
+
+## Increment 1256 — Decimal integer overflow and numeric conversion boundary audit (completed by inspection)
+- [x] Verified the existing consolidated Lexer suite covers signed int64 endpoints and promoted float64 rounding boundaries, including ties-to-even and adjacent representable values.
+- [x] Verified exponent tests cover MaxFloat64, smallest subnormal, signed underflow-to-zero, overflow errors, malformed-number classification, and token-start diagnostics.
+- [x] Existing radix tests exhaust the legal digit/base matrix; no uncovered defect or redundant test was identified.
+- [x] No source change or extra test file was warranted; all cases remain in `lexer/lexer_test.go`.
+- [x] Next focus archived as Increment 1257: BOS Type 2 fixed-point scale and homogeneous integer-array boundaries.
+- [ ] CI #3387 (run ID `50562947703`) remains queued with no steps; tests, race, fuzz, vet, and coverage are unverified.
+- Plan: `docs/plans/2026-12-20-bos-fixed-point-scale-boundary-increment-1257.md`.
