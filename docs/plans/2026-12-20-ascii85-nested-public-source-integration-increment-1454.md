@@ -29,3 +29,13 @@ Close a focused public Lexer → Parser integration evidence gap for ASCII85 str
 - Valid ASCII85 values decode correctly through public `ParseSource` and nested AST nodes.
 - Invalid ASCII85 preserves lexical error type/position and does not publish a partial AST.
 - Hosted CI passes every configured gate.
+
+## Implementation progress
+- [x] Added `TestParseASCII85StringsPreserveNestedValuesAndSourceSpans` to existing `parser/parser_test.go`.
+- [x] Covered a standard ASCII85 text payload decoding to `Hello, world!`, zero shorthand `z`, a two-digit partial tuple, and a four-digit tuple.
+- [x] Exercised ASCII85 strings in array, procedure, and dictionary AST positions; asserted decoded bytes, exact token spelling, source slices, and positions.
+- [x] Added `TestParseSourceRejectsMalformedASCII85WithoutPartialProgram` to verify the public API returns the original lexical error and no partial AST.
+- [x] Added valid and malformed ASCII85 cases to existing `FuzzParseSourcePublicAPIParity` seeds.
+- [x] Tests remain grouped in `parser/parser_test.go`; no production code or new test file.
+- Source commits: `9fa8a5f7b10344669bf18c3cf433e41e74ad441f`, formatting normalization `88af509f516e72078bfd30b93ff9e6e1c3f39322`.
+- [ ] Hosted CI validation pending.
