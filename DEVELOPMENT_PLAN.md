@@ -145,3 +145,11 @@
 - [x] Add explicit coverage for BOS type-6 ImmediatelyEvaluatedName with both Executable flag values in existing `parser/parser_test.go`.
 - [ ] Validate final source SHA `096a25215bd813c52cf53f3c653d42136aeacedb`; workflow #3551 (run `50599676345`) is queued.
 - Plan archive: `docs/plans/2026-12-20-parser-atom-bos-attributes-audit-increment-1388.md`.
+
+
+## Increment 1389 — Parser BOS extended-header integration boundary
+- [x] Confirm BOS extended-header form is selected by a zero first count byte; the following 16-bit count can be 1..255.
+- [x] Confirm Lexer boundary tests cover counts 1, 255, 256, and 65535 across all four BOS encodings.
+- [x] Add a Parser end-to-end regression in `parser/parser_test.go` for an eight-byte extended header with one top-level integer record.
+- [ ] Validate source SHA `bfa92b15b7711e1c85301cca0d99fcb7e991a9b0`; CI #3555 run `50600160206` queued, no test steps have executed.
+- Plan archive: `docs/plans/2026-12-20-parser-bos-extended-header-integration-increment-1389.md`.
