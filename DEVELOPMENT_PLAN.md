@@ -7058,3 +7058,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Inspect #3511 once runner starts; fix any reproducible source/test regressions.
 - [ ] Require full CI success (tests, 100% Lexer/Parser coverage, race, fuzz, vet) before marking validation complete.
 - Plan archive: docs/plans/2026-12-20-parser-ci-stabilization-increment-1345.md
+
+
+## Increment 1346 — Historical CI regression triage and current-run gate
+- [x] Inspected failed historical run #3491 logs: vm/vm.go gofmt, Parser regression tests, race tests, and go vet all reported failures on that earlier revision.
+- [x] Recorded the main Parser failure clusters: BOS cycles/alias snapshots, resolver parity/transactionality, token cursor/preflight semantics, and binary payload line-ending positions.
+- [x] Confirmed #3511 for source SHA 99b76c0c28984ad7785d55076cdc74884296b3eb is still pending/queued; no current-run test output exists.
+- [x] Avoided pushing source changes that would cancel the only queued validation run.
+- [ ] Inspect #3511 once execution starts; do not infer its outcome from older run #3491.
+- [ ] Apply gofmt to vm/vm.go after the queued run advances, then validate current source in one CI-triggering commit.
+- [ ] Fix only reproducible current-source failures; require tests, coverage, race, fuzz, and vet all to pass.
+- Plan archive: docs/plans/2026-12-20-historical-ci-regression-triage-increment-1346.md
