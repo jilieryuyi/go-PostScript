@@ -7614,3 +7614,10 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Missing direct regression assertion identified in existing deferred-integrity test.
 - [ ] Add pointer mutation/restoration assertion to `vm/vm_test.go`.
 - [ ] CI/test validation pending.
+
+
+### Increment 1362 progress update
+- [x] Existing VM rollback test now verifies exact restoration of `userDictionaryIdentity` after callback corruption.
+- [x] Commit: `f223b15c32dd64466e9a4d96dd66c883be2d7a1e`.
+- [x] CI #50589152149 created; status pending at last inspection.
+- [ ] Validation pending; no pass claimed.
