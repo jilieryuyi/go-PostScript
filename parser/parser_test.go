@@ -48802,22 +48802,29 @@ func TestParseSourceBOSDefinedTypesPreserveExecutableAttributeSemantics(t *testi
 								t.Fatalf("program = %#v, want one %v root", program, context.root)
 							}
 							root := program.Nodes[0]
-							var got Node
+							var bosNode Node
 							switch context.name {
 							case "top-level":
-								got = root
+								bosNode = root
 							case "array", "procedure":
 								if len(root.Children) != 1 {
 									t.Fatalf("outer children = %d, want one BOS value", len(root.Children))
 								}
-								got = root.Children[0]
+								bosNode = root.Children[0]
 							case "dictionary-value":
 								if len(root.Children) != 2 || root.Children[0].Token.Kind != lexer.LiteralName ||
 									root.Children[0].Token.Value != "k" {
 									t.Fatalf("dictionary operands = %#v, want /k and BOS value", root.Children)
 								}
-								got = root.Children[1]
+								bosNode = root.Children[1]
 							}
+							if bosNode.Kind != ArrayNode || bosNode.Token.Kind != lexer.BinaryObjectSequence {
+								t.Fatalf("BOS wrapper = %#v, want BinaryObjectSequence array", bosNode)
+							}
+							if len(bosNode.Children) != 1 {
+								t.Fatalf("BOS top-level children = %d, want one object", len(bosNode.Children))
+							}
+							got := bosNode.Children[0]
 							wantExecutable := executable && objectType.executableFlag
 							wantToken := objectType.wantToken
 							if objectType.code == 3 && executable {
