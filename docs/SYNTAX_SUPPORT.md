@@ -387,3 +387,10 @@ The decoder validates offset/length pairs with subtraction-based unsigned bounds
 - This confirms the current implementation's automated Go validation gates; it does not by itself establish 100% PostScript language-specification coverage.
 - Increment 1427 adds representative end-to-end `ParseSource` cases for Level 1-style page output, Level 2-style page-device dictionary setup and Level 3-style DeviceN color-space syntax. These are authored integration examples, not a licensed real-world PS/EPS corpus or certified PLRM conformance suite.
 - Real-world PS/EPS corpus validation and a complete PLRM production-by-production audit remain open. Do not promote the overall language parsing status to 100% until those criteria are satisfied.
+
+
+## EPS / DSC source integration examples — Increment 1428
+
+- The grouped parser integration test now includes an authored EPS-style page description with DSC header/bounding box/page/trailer comments and a vector path / graphics-state operator sequence (`gsave`, `newpath`, `moveto`, `lineto`, `closepath`, `setgray`, `fill`, `grestore`).
+- This verifies only lexical/structural acceptance and AST atom positions through `ParseSource`; it does not validate graphics semantics, rendering behavior, or complete EPS interoperability.
+- Source commit: `65203bdcc17e68ed0a153b6afc23543b5a67859e`. Hosted CI #3608 is pending. CI #3607 for the prior revision reported a formatting failure, so no green validation claim is made for these integration additions.
