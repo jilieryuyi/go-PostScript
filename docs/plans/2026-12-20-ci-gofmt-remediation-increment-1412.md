@@ -15,9 +15,9 @@ Repair the exact formatting failures reported by hosted CI #3586 without changin
 
 ## Planned work
 - [x] 1412.1 Retrieve and inspect the completed CI #3586 job logs and exact gofmt diffs.
-- [ ] 1412.2 Apply only the reported gofmt changes to the two existing grouped test files.
-- [ ] 1412.3 Review the exact diff to confirm no test behavior or production code changes.
-- [ ] 1412.4 Commit the formatting-only repair to `main`.
+- [x] 1412.2 Applied only the reported gofmt changes to lexer/lexer_test.go and parser/parser_test.go.
+- [x] 1412.3 Reviewed the exact formatting hunks: no test behavior or production code changes.
+- [x] 1412.4 Committed formatting-only repairs to main: d8cc591 (Lexer tests) and 5cc3302 (Parser tests).
 - [ ] 1412.5 Inspect the replacement CI through completion; confirm formatting, `go test ./...`, coverage, race, fuzz, and vet.
 - [ ] 1412.6 Update this plan and the repository development plan/status/log with the verified result.
 
@@ -25,3 +25,8 @@ Repair the exact formatting failures reported by hosted CI #3586 without changin
 - No production code changes in this increment.
 - Keep tests grouped in `lexer/lexer_test.go` and `parser/parser_test.go`.
 - Do not claim success for skipped or unexecuted CI stages.
+
+
+## Replacement CI checkpoint
+- CI #3587 for the first formatting commit was superseded/cancelled by the subsequent Parser test formatting commit.
+- CI #3588 / run ID `50606408884` is pending for the latest formatting commit; validation remains open until the latest run completes.
