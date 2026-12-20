@@ -149,7 +149,9 @@ func TestLexStrings(t *testing.T) {
 
 func TestLexRadixAndNames(t *testing.T) {
 	got, err := New([]byte("16#ff /a#20b")).All()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if got[0].Kind != Integer || got[0].Value != int64(255) {
 		t.Fatalf("radix token = %#v, want integer 255", got[0])
 	}
@@ -160,8 +162,13 @@ func TestLexRadixAndNames(t *testing.T) {
 
 func TestLexHashIsOrdinaryPostScriptNameCharacter(t *testing.T) {
 	got, err := New([]byte("a#2Fb /x#23y //A#42")).All()
-	if err != nil { t.Fatal(err) }
-	want := []struct { kind Kind; value string }{
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []struct {
+		kind  Kind
+		value string
+	}{
 		{Name, "a#2Fb"}, {LiteralName, "x#23y"}, {ImmediatelyEvaluatedName, "A#42"},
 	}
 	for i, expected := range want {
@@ -4145,7 +4152,7 @@ func TestLexPLRMNumericLookalikesRemainNames(t *testing.T) {
 // escape domain in PostScript names, including bytes that would otherwise be
 // delimiters, whitespace, control characters, or binary-token prefixes.
 func TestLexNameHashSequencesAreNotByteEscapes(t *testing.T) {
-	for _, suffix := range []string{"00", "20", "23", "2F", "28", "29", "FF", "GG"} {
+	for _, suffix := range []string{"00", "20", "23", "2F", "28", "29", "FF", "GG", "Q0"} {
 		source := "/name#" + suffix
 		tokens, err := New([]byte(source)).All()
 		if err != nil { t.Fatalf("Lex(%q) error = %v", source, err) }
@@ -10612,7 +10619,7 @@ func TestLexerErrorRecoveryAndEOFState(t *testing.T) {
 	})
 
 	t.Run("All and Next report the same first error", func(t *testing.T) {
-		for _, source := range []string{") 1", "> 2", "/bad#Q0", "<G>", "(unterminated", "<~87cURD"} {
+		for _, source := range []string{") 1", "> 2", "<G>", "(unterminated", "<~87cURD"} {
 			t.Run(source, func(t *testing.T) {
 				_, allErr := New([]byte(source)).All()
 				_, nextErr := New([]byte(source)).Next()
@@ -11810,7 +11817,7 @@ func TestLexEveryRadixDigitBoundary(t *testing.T) {
 				invalidDigit = digit(base)
 			}
 			invalid := fmt.Sprintf("%d#%02x%c", base, invalidDigit, invalidDigit)
-			wantName := fmt.Sprintf("%d%c%c", base, invalidDigit, invalidDigit)
+			wantName := invalid
 			if numericSyntax(invalid) {
 				t.Fatalf("numericSyntax(%q) = true, want false", invalid)
 			}
