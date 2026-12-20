@@ -13149,3 +13149,37 @@ func TestLexBOSNameRangeRejectsUnalignedPayloadEnd(t *testing.T) {
 		t.Fatalf("Next() error = %v, want out-of-range unaligned name diagnostic", err)
 	}
 }
+
+
+func TestASCII85DecodedCapacityBoundaries(t *testing.T) {
+	if _, ok := ascii85DecodedCapacity(-1, 0); ok {
+		t.Fatal("negative encoded length must be rejected")
+	}
+	if _, ok := ascii85DecodedCapacity(1, -1); ok {
+		t.Fatal("negative zero shorthand count must be rejected")
+	}
+	if _, ok := ascii85DecodedCapacity(1, 2); ok {
+		t.Fatal("zero shorthand count greater than encoded length must be rejected")
+	}
+
+	ordinary, ok := ascii85DecodedCapacity(5, 0)
+	if !ok || ordinary != 12 {
+		t.Fatalf("ordinary capacity = (%d, %v), want (12, true)", ordinary, ok)
+	}
+	withShorthand, ok := ascii85DecodedCapacity(3, 3)
+	if !ok || withShorthand != 22 {
+		t.Fatalf("shorthand capacity = (%d, %v), want (22, true)", withShorthand, ok)
+	}
+
+	maxInt := int(^uint(0) >> 1)
+	ordinaryAtLimit := maxInt/5*4 + maxInt%5*4/5
+	maxZeroTuples := (maxInt - ordinaryAtLimit - 8) / 4
+	want := ordinaryAtLimit + maxZeroTuples*4 + 8
+	got, ok := ascii85DecodedCapacity(maxInt, maxZeroTuples)
+	if !ok || got != want {
+		t.Fatalf("largest representable capacity = (%d, %v), want (%d, true)", got, ok, want)
+	}
+	if _, ok := ascii85DecodedCapacity(maxInt, maxZeroTuples+1); ok {
+		t.Fatal("capacity beyond MaxInt must be rejected")
+	}
+}
