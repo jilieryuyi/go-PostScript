@@ -1142,3 +1142,10 @@
 - [ ] Add nested malformed numeric-lookalike classification tests for arrays, procedures, and dictionary values.
 - [ ] Verify neighboring valid numeric and literal-name classifications plus exact CRLF-aware source spans.
 - [ ] Complete all hosted CI gates before marking the increment complete.
+
+
+### Increment 1470 implementation update
+- [x] Added nested numeric-lookalike cases to parser/parser_test.go for array, procedure, and dictionary contexts.
+- [x] Verified executable Name classification for 23A, 1e+, 1.2.3, and 16#gg; valid integers and literal dictionary keys remain non-executable.
+- [x] Asserted exact token spelling/value and CRLF-aware byte/line/column spans.
+- [ ] Hosted CI #3695 (50649900308) pending on source SHA beaca9e069fb9dbfee2b16b898ffeb469813acf3.
