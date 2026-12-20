@@ -102,3 +102,11 @@
 - Plan: `docs/plans/2026-12-20-ieee754-decimal-underflow-rounding-audit-increment-1384.md`.
 
 - [x] Increment 1384.2: exact decimal candidates around half-minimum-subnormal verified with high-precision decimal comparison; Go runtime behavior still awaits package test.
+
+
+## Increment 1384 — IEEE 754 decimal underflow rounding audit
+- [x] Added exact midpoint, immediately-below/above, positive/negative underflow and signed-zero bit-pattern cases to existing `lexer/lexer_test.go`.
+- [x] Kept test organization consolidated; no additional test file.
+- [ ] Targeted/full Go tests, gofmt, Race, 100% Lexer/Parser coverage, Fuzz and Vet pending CI #3548 (`50598702179`), source SHA `12e3f604ed834bff6beccf416b12a0f1ab2e8959`.
+- [ ] Production change decision pending test results; no demonstrated defect so far.
+- Plan: `docs/plans/2026-12-20-ieee754-decimal-underflow-rounding-audit-increment-1384.md`.
