@@ -45,3 +45,13 @@ PLANNED — archived before implementation.
 - [ ] Race detector reported failure; exact diagnostics must be retrieved and investigated after workflow completion.
 - [x] Lexer Fuzz passed; Parser source Fuzz is running, remaining Fuzz/Vet/diagnostics pending.
 - Status remains IMPLEMENTED — ACCEPTANCE PENDING.
+
+
+### CI #3815 diagnosis and remediation
+- [x] Retrieved full hosted job logs: 154 test failures were caused by test fixture construction, not production code.
+- [x] Confirmed zero `WARNING: DATA RACE` diagnostics; Race step failed because the same failing Parser tests ran under `-race`.
+- [x] Identified that appended CRLF/trailing text was consumed as missing binary payload/header bytes for fixed-width primitives; short declared string lengths were also accidentally satisfied by the suffix.
+- [x] Updated truncated fixed-width cases to end at EOF; retained suffix only for invalid representations/values or declared string lengths (250/65535) that remain incomplete after suffix bytes.
+- [x] Removed redundant blank lines before the test declaration.
+- [x] Corrections committed in source SHA b913c798de52b3b4e0218e749ef2d64f7616ed72.
+- [ ] Replacement CI must pass full tests and all quality gates.
