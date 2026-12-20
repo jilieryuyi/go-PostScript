@@ -1401,3 +1401,11 @@
 - [ ] Add full ParseSource integration matrix for valid and malformed exponent spellings.
 - [ ] Verify AST token values, attributes, ordering, and source positions.
 - [ ] Full CI validation pending.
+
+
+### Increment 1481 implementation update — IN PROGRESS
+- [x] Added TestParseSourceRealExponentGrammarMatrix to parser/parser_test.go.
+- [x] Public ParseSource matrix covers 216 valid and 22 malformed exponent spellings in one array.
+- [x] Verified AST token kinds/values/text, execution attributes, order, and exact source positions.
+- [x] No production changes and no new test files.
+- [ ] Full hosted CI validation pending.

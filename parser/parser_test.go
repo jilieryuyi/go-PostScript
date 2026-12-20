@@ -30559,6 +30559,130 @@ func TestParsePromotedDecimalIntegerRoundingBoundaries(t *testing.T) {
 
 // TestParseDecimalExponentSourceToAST verifies that ParseSource preserves
 // exponent-form real spellings, IEEE-754 values, and source spans end to end.
+// TestParseSourceRealExponentGrammarMatrix verifies the complete Lexer
+// exponent grammar matrix survives public ParseSource AST construction.
+func TestParseSourceRealExponentGrammarMatrix(t *testing.T) {
+	type spellingCase struct {
+		text  string
+		valid bool
+	}
+	cases := make([]spellingCase, 0, 238)
+	mantissas := []string{"1", "1.", "1.0", ".1"}
+	leadingSigns := []string{"", "+", "-"}
+	exponentMarkers := []string{"e", "E"}
+	exponentSigns := []string{"", "+", "-"}
+	exponentDigits := []string{"0", "7", "09"}
+	for _, mantissa := range mantissas {
+		for _, leadingSign := range leadingSigns {
+			for _, marker := range exponentMarkers {
+				for _, exponentSign := range exponentSigns {
+					for _, digits := range exponentDigits {
+						cases = append(cases, spellingCase{
+							text:  leadingSign + mantissa + marker + exponentSign + digits,
+							valid: true,
+						})
+					}
+				}
+			}
+		}
+	}
+	invalid := []string{
+		"e7", "E+7", ".e7", "+.e7", "-.E-7",
+		"1e", "1E", "1e+", "1e-", "1E+", "1E-",
+		"1e++7", "1e--7", "1e+-7", "1e-+7",
+		"1ee7", "1e7e2", "1e7.0", "1.e+", ".1E-",
+		"--1e2", "++1E2", "+-1e2",
+	}
+	for _, spelling := range invalid {
+		cases = append(cases, spellingCase{text: spelling})
+	}
+	if len(cases) != 238 {
+		t.Fatalf("exponent integration matrix has %d cases, want 238", len(cases))
+	}
+
+	var sourceBuilder strings.Builder
+	sourceBuilder.WriteString("% exponent matrix ParseSource integration\r\n[")
+	type expectedNode struct {
+		spellingCase
+		start int
+		end   int
+		token lexer.Token
+	}
+	expected := make([]expectedNode, 0, len(cases))
+	for _, testCase := range cases {
+		sourceBuilder.WriteByte(' ')
+		start := sourceBuilder.Len()
+		sourceBuilder.WriteString(testCase.text)
+		end := sourceBuilder.Len()
+
+		token, err := lexer.New([]byte(testCase.text)).Next()
+		if err != nil {
+			t.Fatalf("standalone Lexer.Next() for %q: %v", testCase.text, err)
+		}
+		wantKind := lexer.Name
+		if testCase.valid {
+			wantKind = lexer.Real
+		}
+		if token.Kind != wantKind || token.Text != testCase.text {
+			t.Fatalf("standalone token for %q = %#v, want %s", testCase.text, token, wantKind)
+		}
+		expected = append(expected, expectedNode{
+			spellingCase: testCase,
+			start:        start,
+			end:          end,
+			token:        token,
+		})
+	}
+	sourceBuilder.WriteString(" ]")
+	source := sourceBuilder.String()
+
+	program, err := ParseSource([]byte(source))
+	if err != nil {
+		t.Fatalf("ParseSource() error = %v", err)
+	}
+	if program == nil || len(program.Nodes) != 1 {
+		t.Fatalf("ParseSource() roots = %#v, want one array", program)
+	}
+	array := program.Nodes[0]
+	if array.Kind != ArrayNode || len(array.Children) != len(expected) {
+		t.Fatalf("array = kind %v with %d children, want ArrayNode with %d children",
+			array.Kind, len(array.Children), len(expected))
+	}
+
+	for i, want := range expected {
+		node := array.Children[i]
+		wantKind := lexer.Name
+		wantExecutable := true
+		if want.valid {
+			wantKind = lexer.Real
+			wantExecutable = false
+		}
+		if node.Kind != AtomNode || node.Token.Kind != wantKind ||
+			node.Token.Text != want.text || node.Executable != wantExecutable {
+			t.Errorf("child %d = %#v; want AtomNode %s %q executable=%t",
+				i, node, wantKind, want.text, wantExecutable)
+			continue
+		}
+		if !reflect.DeepEqual(node.Token.Value, want.token.Value) {
+			t.Errorf("child %d value = %#v (%T), want Lexer value %#v (%T)",
+				i, node.Token.Value, node.Token.Value, want.token.Value, want.token.Value)
+		}
+		if node.Token.Start.Offset != want.start || node.Token.End.Offset != want.end {
+			t.Errorf("child %d offsets = [%d,%d), want [%d,%d)",
+				i, node.Token.Start.Offset, node.Token.End.Offset, want.start, want.end)
+		}
+		wantStart := lexer.Position{Offset: want.start, Line: 2, Column: want.start - strings.Index(source, "[") }
+		wantEnd := lexer.Position{Offset: want.end, Line: 2, Column: want.end - strings.Index(source, "[") }
+		if node.Token.Start != wantStart || node.Token.End != wantEnd {
+			t.Errorf("child %d positions = [%+v,%+v), want [%+v,%+v)",
+				i, node.Token.Start, node.Token.End, wantStart, wantEnd)
+		}
+		if got := source[want.start:want.end]; got != want.text {
+			t.Errorf("child %d source slice = %q, want %q", i, got, want.text)
+		}
+	}
+}
+
 func TestParseDecimalExponentSourceToAST(t *testing.T) {
 	source := "% decimal exponent integration\r\n" +
 		"1e2 -2.5E-1 .125e+2 4.9406564584124654e-324 -1e-324\n" +

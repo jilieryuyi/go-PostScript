@@ -1369,7 +1369,7 @@
 
 ## Increment 1481 — Parser exponent grammar integration matrix
 - [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-parser-exponent-grammar-integration-increment-1481.md`.
-- [ ] Add public ParseSource integration coverage for all 216 valid and 22 malformed exponent spellings.
-- [ ] Assert AST attributes, values, ordering, and exact source spans.
+- [x] Add public ParseSource integration coverage for all 216 valid and 22 malformed exponent spellings.
+- [x] Assert AST attributes, values, ordering, and exact source spans.
 - [ ] Keep tests in parser/parser_test.go; no new test file or production change.
 - [ ] Full hosted CI validation pending.
