@@ -7643,3 +7643,10 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Identity rollback regression added and committed.
 - [x] VM package normal tests and Race tests passed in CI #50589152149.
 - Note: overall workflow remained red due Parser failures, now tracked separately in Increment 1363.
+
+
+## Increment 1364 — Unresolved BOS system-name fuzz corpus
+- [x] Identified missing deterministic fuzz seeds for unresolved Type-3 literal and Type-6 immediately-evaluated names.
+- [ ] Add both seeds to existing `parser/parser_test.go`.
+- [ ] CI validation pending.
+- Plan archive: `docs/plans/2026-12-20-bos-resolver-fuzz-seeds-increment-1364.md`.
