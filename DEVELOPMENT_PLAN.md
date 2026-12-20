@@ -853,3 +853,7 @@
 - [x] CI #3649 showed one trailing blank line still failed gofmt and parser tests exposed incorrect expectations for ASCII `null` and `mark`.
 - [x] Corrected both to executable `lexer.Name` tokens with string values, removed trailing blank lines, commit `d01f8ee2e917034b303c6abb4a3f7d8ca939c581`.
 - [ ] Validate this correction through all hosted CI gates.
+
+### Increment 1452 validation closure
+- [x] CI #3650 (`50639089973`) passed on final source SHA `d01f8ee2e917034b303c6abb4a3f7d8ca939c581`: gofmt, full tests, Lexer/Parser 100.0% statement coverage and gate, Race, all three Fuzz targets, Vet, diagnostics upload, and job completion.
+- [x] Closed Increment 1452 after correcting the test's ASCII `null`/`mark` name semantics and gofmt whitespace.
