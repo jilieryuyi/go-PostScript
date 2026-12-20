@@ -7161,3 +7161,5 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - Test commit: ac98697882aab970b282c04b036fe9529c7b2412.
 - CI: Go CI #3478 (50580556731) cancelled; no workflow run associated with this commit at archive time.
 - Plan: docs/plans/2026-12-20-truncated-bos-header-source-api-increment-1319.md.
+
+- CI follow-up: Go CI #3479 (50580739645), test job 156073111758, is queued for this test commit; no result yet.
