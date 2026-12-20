@@ -533,7 +533,7 @@ func decodeName(src []byte) (string, error) {
 			out = append(out, src[i])
 			continue
 		}
-		if i+2 >= len(src) || !isHex(src[i+1]) || !isHex(src[i+2]) {
+		if len(src)-i < 3 || !isHex(src[i+1]) || !isHex(src[i+2]) {
 			return "", fmt.Errorf("invalid hexadecimal escape in name")
 		}
 		hi, lo := hexValue(src[i+1]), hexValue(src[i+2])
