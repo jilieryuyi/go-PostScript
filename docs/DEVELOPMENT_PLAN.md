@@ -7378,3 +7378,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Obtain hosted-runner allocation and inspect completed CI.
 - [ ] Apply evidence-backed fixes; preserve 100.0% Lexer/Parser statement coverage.
 - Status: static review found no verified defect; source validation remains blocked by hosted-runner allocation.
+
+
+### 2026-12-20 — Increment 1374: BOS dual-cycle retry assertion correction
+- [x] Inspect CI #3528 diagnostics: baseline tests and Race fail only on four seeds of `FuzzBinaryObjectNodeSharedNodeDualCycleRetryParity`.
+- [x] Confirm Lexer/Parser statement coverage gates both pass at 100.0%; lexer fuzz, parser source fuzz, arbitrary-token fuzz, and vet pass.
+- [x] Trace W-rooted fixture: graph is `W → X → Z → W`; helper incorrectly skipped the Z node when asserting the cycle closure.
+- [x] Archive the root cause and incremental repair plan in `docs/plans/2026-12-20-bos-dual-cycle-retry-assertion-fix-increment-1374.md`.
+- [ ] Correct `assertFromW` in the existing `parser/parser_test.go`.
+- [ ] Run focused deterministic fuzz seeds and formatting.
+- [ ] Push the narrow test correction to main; inspect the new CI run and repair any additional evidence-backed failure.
+- Status: test-only assertion correction in progress; parser implementation unchanged.
