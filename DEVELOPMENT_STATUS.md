@@ -2208,3 +2208,9 @@
 - [ ] Correct the existing misleading test label for type 147.
 - [ ] Full hosted CI pending.
 - Plan: docs/plans/2026-12-21-postscript-parsesource-binary-reserved-token-boundaries-increment-1518.md.
+
+
+### Increment 1518 — Homogeneous-array opaque payload source positions — PLANNED
+- [x] Plan archived after confirming the gap in type-149 ParseSource CR/LF source-position integration.
+- [ ] Add CRLF, bare CR/LF, and cross-token CRLF cases; run all quality gates.
+- Plan: docs/plans/2026-12-21-postscript-homogeneous-array-opaque-position-increment-1518.md.
