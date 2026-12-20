@@ -29,3 +29,12 @@ Verify that binary homogeneous-number-array tokens (type 149) preserve source po
 
 ## Status
 PLANNED — source-position integration plan archived before implementation.
+
+
+### Implementation and CI remediation
+- [x] Added four ParseSource cases: CRLF inside opaque payload, bare CR, bare LF, and CR at payload end paired with following ASCII LF.
+- [x] Assertions cover raw bytes, token end, following token start/end, and CRLF accounting.
+- [x] CI #3808 found two test-only defects before acceptance: gofmt field alignment and []byte/string comparison.
+- [x] Corrected both in commit 889cea9db7f06beaa57e4477b0d9673f5c52b159.
+- [ ] Full replacement CI must pass on the corrected source SHA.
+- Status: IMPLEMENTED — ACCEPTANCE PENDING CI.
