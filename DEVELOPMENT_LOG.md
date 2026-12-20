@@ -1920,3 +1920,13 @@
 - Validation: gofmt, focused/full tests, race, vet, fuzz, and coverage not run locally; no pass is claimed.
 - CI: final commit run confirmation pending; fix any demonstrated failures.
 - Plan archive: `docs/plans/2026-12-20-parser-cross-level-ast-isolation-increment-1295.md`.
+
+
+### 2026-12-20 — Increment 1296: caller token-record mutation isolation
+- [x] Re-check Go CI #3452 (run 50576665953): the test job remains queued; no execution result is available.
+- [x] Review existing payload snapshot tests and distinguish mutable payload-graph coverage from the token-record slice copy guarantee.
+- [x] Add a focused regression proving caller mutation/replacement of token kind, text, value, positions, executable flag, and later token records cannot change the Parser's captured token records.
+- [x] Keep the test in `parser/parser_test.go`; no new test file and no production-code change.
+- Validation: gofmt, focused/full tests, race, vet, fuzz, and coverage not run locally; no pass is claimed.
+- CI: final commit run confirmation pending; repair any demonstrated failures.
+- Plan archive: `docs/plans/2026-12-20-parser-token-record-snapshot-increment-1296.md`.
