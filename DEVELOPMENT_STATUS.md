@@ -6635,3 +6635,10 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Corrective source commits: `6611f9a`, `0e36511`; no new test file added. The earlier unaligned-offset experiment (`d305fe0`, `4df5124`) was superseded.
 - [ ] CI #3419 (run `50570377720`) is queued; tests, Race, coverage, Fuzz and Vet are not yet validated.
 - Earlier CI #3410 diagnostic evidence: Lexer BOS boundary failure family; Parser shared/cyclic BOS and source-position failures; Object three-node indirect cycle; VM execution/control/dictionary rollback failures. Fuzz and Vet passed, full tests and Race failed.
+
+
+## Increment 1272 — Parser diagnostic position normalization
+- [x] Archived the incremental plan before source changes.
+- [ ] Implement offset normalization for parser diagnostics and cover it in the existing parser test file.
+- [ ] Validation pending; source work intentionally waits for Increment 1271 CI #3419 so the BOS corrective run remains attributable.
+- CI evidence: #3410 reports negative source offsets leaking into SyntaxError.Position; the source contains an orphaned helper comment but no implementation.
