@@ -1776,3 +1776,10 @@
 - CI #3396 coverage enforcement passed; Lexer, Parser source, and arbitrary-token fuzz runs passed; go vet passed.
 - Main `go test ./...` was skipped because gofmt failed. Race run failed with multiple test assertion failures across packages, but the log contains zero explicit `WARNING: DATA RACE` reports. Root cause is open.
 - New CI #3399 run `50565821426` is validating the formatting fix; no green result is claimed yet.
+
+
+### CI #3399 interim checkpoint
+- Formatting check passed after removing the reported redundant blank lines.
+- Main `go test ./...` completed with failure; awaiting uploaded diagnostics to identify exact failing tests.
+- Lexer and Parser coverage enforcement completed successfully.
+- Race detector was still running; fuzz and vet were pending.
