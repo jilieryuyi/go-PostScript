@@ -11,15 +11,22 @@ Extend the public ParseSource exponent matrix beyond array elements and verify t
 - This increment checks composite-context consistency and dictionary key/value ordering without changing Lexer or Parser production behavior.
 
 ## Implementation
-- [ ] Add one focused integration test to existing parser/parser_test.go.
-- [ ] Reuse the 216 valid and 23 malformed spellings from the established exponent grammar matrix.
-- [ ] Place the matrix in a procedure body and as dictionary values; pair each dictionary value with a unique literal-name key.
-- [ ] Assert procedure AST shape and dictionary alternating key/value order.
-- [ ] For every numeric value, assert Real kind, exact spelling, float64 value parity with standalone Lexer, and non-executable numeric attribute.
-- [ ] For every malformed candidate, assert executable Name kind and exact source spelling/value.
-- [ ] Assert dictionary keys remain LiteralName and non-executable.
-- [ ] Assert exact source byte offsets and CRLF-aware line/column spans for all tested values and dictionary keys.
-- [ ] Keep all Parser tests in parser/parser_test.go; no new test file and no production change unless a real defect is demonstrated.
+- [x] Add one focused integration test to existing parser/parser_test.go.
+- [x] Reuse the 216 valid and 23 malformed spellings from the established exponent grammar matrix.
+- [x] Place the matrix in a procedure body and as dictionary values; pair each dictionary value with a unique literal-name key.
+- [x] Assert procedure AST shape and dictionary alternating key/value order.
+- [x] For every numeric value, assert Real kind, exact spelling, float64 value parity with standalone Lexer, and non-executable numeric attribute.
+- [x] For every malformed candidate, assert executable Name kind and exact source spelling/value.
+- [x] Assert dictionary keys remain LiteralName and non-executable.
+- [x] Assert exact source byte offsets and CRLF-aware line/column spans for all tested values and dictionary keys.
+- [x] Keep all Parser tests in parser/parser_test.go; no new test file and no production change unless a real defect is demonstrated.
+
+### Implementation result
+- Added `TestParseSourceRealExponentGrammarMatrixAcrossCompositeContexts` to parser/parser_test.go.
+- Reused all 216 valid and 23 malformed exponent spellings in a procedure body and as dictionary values (478 exponent-bearing AST value nodes total).
+- Paired dictionary values with 239 unique literal-name keys and verified alternating key/value order.
+- Asserted token kind/value/text, executable attributes, exact source byte offsets, and CRLF-aware line/column spans for procedure values, dictionary keys, and dictionary values.
+- No production changes or new test files.
 
 ## Validation
 - [ ] gofmt and go test ./...

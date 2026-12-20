@@ -1429,3 +1429,12 @@
 - [ ] Extend exponent matrix integration to procedure bodies and dictionary values.
 - [ ] Verify AST structure, key/value ordering, attributes, values, and positions.
 - [ ] Full hosted CI validation pending.
+
+
+### Increment 1482 implementation update — IN PROGRESS
+- [x] Added TestParseSourceRealExponentGrammarMatrixAcrossCompositeContexts to parser/parser_test.go.
+- [x] Reused 216 valid and 23 malformed exponent candidates in procedure operands and dictionary values.
+- [x] Verified 239 dictionary literal-name keys and alternating key/value order.
+- [x] Verified 478 exponent-bearing AST value nodes against standalone Lexer values, token kinds/text, execution attributes, and exact source positions.
+- [x] No production changes and no new test files.
+- [ ] Full hosted CI validation pending.

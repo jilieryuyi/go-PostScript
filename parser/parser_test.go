@@ -30559,6 +30559,161 @@ func TestParsePromotedDecimalIntegerRoundingBoundaries(t *testing.T) {
 
 // TestParseSourceRealExponentGrammarMatrix verifies the complete Lexer
 // exponent grammar matrix survives public ParseSource AST construction.
+// TestParseSourceRealExponentGrammarMatrixAcrossCompositeContexts verifies
+// exponent token semantics in procedure operands and dictionary values.
+func TestParseSourceRealExponentGrammarMatrixAcrossCompositeContexts(t *testing.T) {
+	type spellingCase struct {
+		text  string
+		valid bool
+	}
+	cases := make([]spellingCase, 0, 239)
+	mantissas := []string{"1", "1.", "1.0", ".1"}
+	leadingSigns := []string{"", "+", "-"}
+	exponentMarkers := []string{"e", "E"}
+	exponentSigns := []string{"", "+", "-"}
+	exponentDigits := []string{"0", "7", "09"}
+	for _, mantissa := range mantissas {
+		for _, leadingSign := range leadingSigns {
+			for _, marker := range exponentMarkers {
+				for _, exponentSign := range exponentSigns {
+					for _, digits := range exponentDigits {
+						cases = append(cases, spellingCase{
+							text:  leadingSign + mantissa + marker + exponentSign + digits,
+							valid: true,
+						})
+					}
+				}
+			}
+		}
+	}
+	invalid := []string{
+		"e7", "E+7", ".e7", "+.e7", "-.E-7",
+		"1e", "1E", "1e+", "1e-", "1E+", "1E-",
+		"1e++7", "1e--7", "1e+-7", "1e-+7",
+		"1ee7", "1e7e2", "1e7.0", "1.e+", ".1E-",
+		"--1e2", "++1E2", "+-1e2",
+	}
+	for _, spelling := range invalid {
+		cases = append(cases, spellingCase{text: spelling})
+	}
+	if len(cases) != 239 {
+		t.Fatalf("composite exponent matrix has %d cases, want 239", len(cases))
+	}
+
+	type expectedValue struct {
+		spellingCase
+		token lexer.Token
+	}
+	values := make([]expectedValue, 0, len(cases))
+	for _, testCase := range cases {
+		token, err := lexer.New([]byte(testCase.text)).Next()
+		if err != nil {
+			t.Fatalf("standalone Lexer.Next() for %q: %v", testCase.text, err)
+		}
+		wantKind := lexer.Name
+		if testCase.valid {
+			wantKind = lexer.Real
+		}
+		if token.Kind != wantKind || token.Text != testCase.text {
+			t.Fatalf("standalone token for %q = %#v, want %s", testCase.text, token, wantKind)
+		}
+		values = append(values, expectedValue{spellingCase: testCase, token: token})
+	}
+
+	var sourceBuilder strings.Builder
+	sourceBuilder.WriteString("% composite exponent matrix\r\n{")
+	procedureSpans := make([][2]int, 0, len(values))
+	for _, value := range values {
+		sourceBuilder.WriteByte(' ')
+		start := sourceBuilder.Len()
+		sourceBuilder.WriteString(value.text)
+		procedureSpans = append(procedureSpans, [2]int{start, sourceBuilder.Len()})
+	}
+	sourceBuilder.WriteString("} <<")
+	dictionaryKeySpans := make([][2]int, 0, len(values))
+	dictionaryValueSpans := make([][2]int, 0, len(values))
+	for i, value := range values {
+		sourceBuilder.WriteByte(' ')
+		keyStart := sourceBuilder.Len()
+		sourceBuilder.WriteString(fmt.Sprintf("/k%d", i))
+		dictionaryKeySpans = append(dictionaryKeySpans, [2]int{keyStart, sourceBuilder.Len()})
+		sourceBuilder.WriteByte(' ')
+		valueStart := sourceBuilder.Len()
+		sourceBuilder.WriteString(value.text)
+		dictionaryValueSpans = append(dictionaryValueSpans, [2]int{valueStart, sourceBuilder.Len()})
+	}
+	sourceBuilder.WriteString(" >>")
+	source := sourceBuilder.String()
+	lineStart := strings.Index(source, "\r\n") + 2
+
+	program, err := ParseSource([]byte(source))
+	if err != nil {
+		t.Fatalf("ParseSource() error = %v", err)
+	}
+	if program == nil || len(program.Nodes) != 2 {
+		t.Fatalf("ParseSource() roots = %#v, want procedure and dictionary", program)
+	}
+	procedure := program.Nodes[0]
+	if procedure.Kind != ProcedureNode || len(procedure.Children) != len(values) {
+		t.Fatalf("procedure = kind %v with %d children, want %d",
+			procedure.Kind, len(procedure.Children), len(values))
+	}
+	dictionary := program.Nodes[1]
+	if dictionary.Kind != DictionaryNode || len(dictionary.Children) != len(values)*2 {
+		t.Fatalf("dictionary = kind %v with %d children, want %d",
+			dictionary.Kind, len(dictionary.Children), len(values)*2)
+	}
+
+	assertValue := func(context string, node Node, value expectedValue, span [2]int) {
+		t.Helper()
+		wantKind := lexer.Name
+		wantExecutable := true
+		if value.valid {
+			wantKind = lexer.Real
+			wantExecutable = false
+		}
+		if node.Kind != AtomNode || node.Token.Kind != wantKind ||
+			node.Token.Text != value.text || node.Executable != wantExecutable {
+			t.Errorf("%s node = %#v; want AtomNode %s %q executable=%t",
+				context, node, wantKind, value.text, wantExecutable)
+			return
+		}
+		if !reflect.DeepEqual(node.Token.Value, value.token.Value) {
+			t.Errorf("%s value = %#v, want standalone Lexer value %#v",
+				context, node.Token.Value, value.token.Value)
+		}
+		wantStart := lexer.Position{Offset: span[0], Line: 2, Column: span[0] - lineStart + 1}
+		wantEnd := lexer.Position{Offset: span[1], Line: 2, Column: span[1] - lineStart + 1}
+		if node.Token.Start != wantStart || node.Token.End != wantEnd {
+			t.Errorf("%s span = [%+v,%+v), want [%+v,%+v)",
+				context, node.Token.Start, node.Token.End, wantStart, wantEnd)
+		}
+		if got := source[span[0]:span[1]]; got != value.text {
+			t.Errorf("%s source slice = %q, want %q", context, got, value.text)
+		}
+	}
+
+	for i, value := range values {
+		assertValue(fmt.Sprintf("procedure child %d", i), procedure.Children[i], value, procedureSpans[i])
+
+		key := dictionary.Children[i*2]
+		keyText := fmt.Sprintf("/k%d", i)
+		keyValue := strings.TrimPrefix(keyText, "/")
+		keySpan := dictionaryKeySpans[i]
+		if key.Kind != AtomNode || key.Token.Kind != lexer.LiteralName ||
+			key.Token.Text != keyText || key.Token.Value != keyValue || key.Executable {
+			t.Errorf("dictionary key %d = %#v; want literal name %q", i, key, keyText)
+		}
+		wantKeyStart := lexer.Position{Offset: keySpan[0], Line: 2, Column: keySpan[0] - lineStart + 1}
+		wantKeyEnd := lexer.Position{Offset: keySpan[1], Line: 2, Column: keySpan[1] - lineStart + 1}
+		if key.Token.Start != wantKeyStart || key.Token.End != wantKeyEnd {
+			t.Errorf("dictionary key %d span = [%+v,%+v), want [%+v,%+v)",
+				i, key.Token.Start, key.Token.End, wantKeyStart, wantKeyEnd)
+		}
+		assertValue(fmt.Sprintf("dictionary value %d", i), dictionary.Children[i*2+1], value, dictionaryValueSpans[i])
+	}
+}
+
 func TestParseSourceRealExponentGrammarMatrix(t *testing.T) {
 	type spellingCase struct {
 		text  string

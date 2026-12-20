@@ -1377,7 +1377,7 @@
 
 ## Increment 1482 — Parser exponent matrix across procedures and dictionaries
 - [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-parser-exponent-matrix-procedure-dictionary-increment-1482.md`.
-- [ ] Extend all 216 valid and 23 malformed exponent candidates through procedure and dictionary-value contexts.
-- [ ] Assert dictionary key/value ordering, execution attributes, values, and source spans.
+- [x] Extend all 216 valid and 23 malformed exponent candidates through procedure and dictionary-value contexts.
+- [x] Assert dictionary key/value ordering, execution attributes, values, and source spans.
 - [ ] Keep tests in parser/parser_test.go; no new test file.
 - [ ] Full hosted CI validation pending.
