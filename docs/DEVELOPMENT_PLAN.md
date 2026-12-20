@@ -7298,3 +7298,11 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Reject `ReadOnly -> ExecuteOnly` as an access escalation; read-only access does not include execute permission.
 - [x] Correct the stale Array executable-snapshot test to match the String test and consolidated access matrix.
 - [ ] Await CI verification of the object package and Race suite; continue with snapshot and dictionary failure clusters only after reviewing fresh logs.
+
+
+### 2026-12-20 — Increment 1245: restore ReadOnly execute semantics
+- [x] Archive `docs/plans/2026-12-20-composite-readonly-execution-correction-increment-1245.md`.
+- [x] Restore ReadOnly execution permission for Array and String composites.
+- [x] Restore monotonic transition semantics: ReadOnly may narrow to ExecuteOnly; ExecuteOnly cannot regain ReadOnly access.
+- [x] Restore ReadOnly in Array executable snapshot test cases.
+- [ ] Run and inspect fresh CI for the correction; do not count the earlier Increment 1244 CI as validation.
