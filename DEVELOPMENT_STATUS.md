@@ -7607,3 +7607,10 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Corrected stale/inconsistent VM test expectations and setup in existing `vm/vm_test.go`.
 - [x] New CI #50588836728 / test job #156098016433 queued.
 - [ ] Validation pending; no passing result claimed.
+
+
+## Increment 1362 — Permanent dictionary identity rollback regression
+- [x] Plan archived.
+- [x] Missing direct regression assertion identified in existing deferred-integrity test.
+- [ ] Add pointer mutation/restoration assertion to `vm/vm_test.go`.
+- [ ] CI/test validation pending.
