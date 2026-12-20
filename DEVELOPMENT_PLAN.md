@@ -1289,3 +1289,17 @@
 - [x] Added seed to FuzzParseSourcePublicAPIParity; oracle unchanged.
 - [x] Tests remain in parser/parser_test.go; no new test file or production changes.
 - [ ] Full CI #3712 validation pending; do not mark complete until every gate passes.
+
+
+## Increment 1476 — COMPLETED
+- [x] Added a bounded exhaustive nested 0xA0–0xFF seed to FuzzParseSourcePublicAPIParity; parity oracle unchanged.
+- [x] Tests remain in parser/parser_test.go; no production changes or new test files.
+- [x] CI #3712 (50654407043) passed all workflow gates on tested SHA `2ee884a9ea381c2e5573fda59a0db67fba6f80be`: gofmt, full tests, 100.0% Lexer/Parser coverage, Race, all three Fuzz targets, Vet, artifacts, and cleanup.
+
+## Increment 1477 — Exhaustive binary-token introducer boundaries after names
+- [x] Archived detailed plan before implementation at docs/plans/2026-12-21-postscript-exhaustive-binary-introducer-name-boundaries-increment-1477.md.
+- [ ] Verify every reserved introducer byte 0x80–0x9F terminates executable, literal, and immediately-evaluated names without being absorbed into name data.
+- [ ] Assert exact first-token kind/value/text and byte-based source span for each name form.
+- [ ] Assert the next scan enters the binary-token path at the exact introducer offset, including incomplete-token errors.
+- [ ] Keep tests consolidated in lexer/lexer_test.go; no production changes or new test files.
+- [ ] Full CI validation required before marking complete.
