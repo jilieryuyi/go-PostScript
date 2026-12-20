@@ -318,3 +318,10 @@
 - 下一增量 1406 在现有 `lexer/lexer_test.go` 中补齐该矩阵，不新增测试文件。
 - CI run 50602921882 目标 SHA `2ea47baf`，当前 pending，job 156141987828 queued，尚无执行步骤；没有宣称通过。
 - Plan: `docs/plans/2026-12-20-postscript-whitespace-delimiter-audit-increment-1405.md`。
+
+
+## Next: Increment 1406 — Complete delimiter/name boundary tests
+- 已建立增量计划，尚未修改源码。
+- 计划在 `lexer/lexer_test.go` 增加单个表驱动测试，覆盖十个 ASCII PostScript 定界符终止 Literal Name 的行为，并验证 token 类型、值、原始文本及字节跨度。
+- 开始源码修改前先复查 CI run 50602921882；其仍排队时，记录新源码提交会触发旧运行取消的影响。
+- Plan: `docs/plans/2026-12-20-postscript-all-delimiter-name-boundary-tests-increment-1406.md`。
