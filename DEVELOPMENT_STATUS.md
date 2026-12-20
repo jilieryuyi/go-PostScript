@@ -6491,3 +6491,13 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Main `go test ./...` failed; diagnostic artifact is not yet available, so exact failing tests are unknown.
 - [ ] Race detector remains in progress; fuzz and vet are pending.
 - Do not claim the CI run is green.
+
+
+## CI #3399 final status — baseline blocked
+- [x] Run `50565821426` completed; Go formatting passed.
+- [x] 100% Lexer/Parser statement coverage enforcement passed.
+- [x] Lexer grammar fuzz, Parser source fuzz, arbitrary-token parser fuzz, and `go vet` passed.
+- [ ] `go test ./...` failed with 110 top-level test failures: Lexer 15, Object 24, Parser 31, VM 40.
+- [ ] Race test failed with the same assertion failures; race log has zero `WARNING: DATA RACE` reports.
+- [x] Diagnostic and coverage artifacts were downloaded and inspected.
+- [ ] Increment 1267 streaming implementation is gated on restoring the baseline; Increment 1268 owns the repairs.
