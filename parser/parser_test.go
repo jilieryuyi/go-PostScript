@@ -49766,3 +49766,75 @@ func TestParseSourceStandaloneBinaryPrimitivesAcrossContexts(t *testing.T) {
 		}
 	}
 }
+
+
+func TestParseSourceRejectsMalformedStandaloneBinaryPrimitivesAcrossContexts(t *testing.T) {
+	type malformedCase struct {
+		name    string
+		raw     []byte
+		message string
+	}
+	cases := []malformedCase{
+		{name: "int32-big-endian-truncated", raw: []byte{132, 0, 0, 0}, message: "truncated binary token 132: need 4 payload bytes"},
+		{name: "int32-little-endian-truncated", raw: []byte{133, 0, 0, 0}, message: "truncated binary token 133: need 4 payload bytes"},
+		{name: "int16-big-endian-truncated", raw: []byte{134, 0}, message: "truncated binary token 134: need 2 payload bytes"},
+		{name: "int16-little-endian-truncated", raw: []byte{135, 0}, message: "truncated binary token 135: need 2 payload bytes"},
+		{name: "int8-truncated", raw: []byte{136}, message: "truncated binary token 136: need 1 payload bytes"},
+		{name: "fixed-point-header-truncated", raw: []byte{137}, message: "truncated binary token 137: need 1 payload bytes"},
+		{name: "fixed-point-invalid-representation", raw: []byte{137, 48}, message: "invalid fixed-point representation 48"},
+		{name: "fixed-point-payload-truncated", raw: []byte{137, 1, 0, 0}, message: "truncated binary token 137: need 4 payload bytes"},
+		{name: "float32-big-endian-truncated", raw: []byte{138, 0, 0}, message: "truncated binary token 138: need 4 payload bytes"},
+		{name: "float32-little-endian-truncated", raw: []byte{139, 0, 0}, message: "truncated binary token 139: need 4 payload bytes"},
+		{name: "float32-native-endian-truncated", raw: []byte{140, 0, 0}, message: "truncated binary token 140: need 4 payload bytes"},
+		{name: "boolean-payload-truncated", raw: []byte{141}, message: "truncated binary token 141: need 1 payload bytes"},
+		{name: "boolean-value-invalid", raw: []byte{141, 2}, message: "invalid binary boolean value 2"},
+		{name: "short-string-header-truncated", raw: []byte{142}, message: "truncated binary token 142: need 1 payload bytes"},
+		{name: "short-string-payload-truncated", raw: []byte{142, 3, 'a'}, message: "truncated binary token 142: need 3 payload bytes"},
+		{name: "long-string-big-endian-header-truncated", raw: []byte{143, 0}, message: "truncated binary token 143: need 2 payload bytes"},
+		{name: "long-string-big-endian-payload-truncated", raw: []byte{143, 0, 2, 'x'}, message: "truncated binary token 143: need 2 payload bytes"},
+		{name: "long-string-little-endian-header-truncated", raw: []byte{144, 2}, message: "truncated binary token 144: need 2 payload bytes"},
+		{name: "long-string-little-endian-payload-truncated", raw: []byte{144, 2, 0, 'x'}, message: "truncated binary token 144: need 2 payload bytes"},
+		{name: "encoded-literal-system-name-truncated", raw: []byte{145}, message: "truncated binary token 145: need 1 payload bytes"},
+		{name: "encoded-executable-system-name-truncated", raw: []byte{146}, message: "truncated binary token 146: need 1 payload bytes"},
+	}
+	contexts := []struct {
+		name   string
+		prefix string
+	}{
+		{name: "top-level", prefix: "17\r\n"},
+		{name: "array", prefix: "[ 17\r\n"},
+		{name: "procedure", prefix: "{ 17\r\n"},
+		{name: "dictionary-value", prefix: "<< /k 17\r\n"},
+	}
+
+	for _, malformed := range cases {
+		malformed := malformed
+		for _, context := range contexts {
+			context := context
+			t.Run(malformed.name+"/"+context.name, func(t *testing.T) {
+				source := append([]byte(context.prefix), malformed.raw...)
+				source = append(source, []byte("\r\n 99")...)
+				wantPosition := lexer.Position{
+					Offset: len(context.prefix),
+					Line:   2,
+					Column: 1,
+				}
+
+				program, err := ParseSource(source)
+				if program != nil {
+					t.Fatalf("ParseSource() program = %#v, want nil on malformed binary primitive", program)
+				}
+				var lexErr *lexer.LexError
+				if !errors.As(err, &lexErr) {
+					t.Fatalf("ParseSource() error = %T (%v), want *lexer.LexError", err, err)
+				}
+				if lexErr.Message != malformed.message {
+					t.Errorf("lexical error message = %q, want %q", lexErr.Message, malformed.message)
+				}
+				if lexErr.Position != wantPosition {
+					t.Errorf("lexical error position = %+v, want %+v", lexErr.Position, wantPosition)
+				}
+			})
+		}
+	}
+}
