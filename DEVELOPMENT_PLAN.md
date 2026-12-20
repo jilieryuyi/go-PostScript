@@ -857,3 +857,12 @@
 ### Increment 1452 validation closure
 - [x] CI #3650 (`50639089973`) passed on final source SHA `d01f8ee2e917034b303c6abb4a3f7d8ca939c581`: gofmt, full tests, Lexer/Parser 100.0% statement coverage and gate, Race, all three Fuzz targets, Vet, diagnostics upload, and job completion.
 - [x] Closed Increment 1452 after correcting the test's ASCII `null`/`mark` name semantics and gofmt whitespace.
+
+## Increment 1453 — Numeric forms in nested public-source integration
+- [x] Archived detailed plan before source changes: `docs/plans/2026-12-20-numeric-forms-nested-public-source-integration-increment-1453.md`.
+- [x] Added one public ParseSource integration regression covering signed decimal, integer overflow promotion, decimal real, exponent-only/signed/leading-dot exponent reals, and radix integers in nested array/procedure/dictionary composites with CRLF comments.
+- [x] Asserted AST kinds/values, literal-name attributes, exact token source slices, and byte/line/column spans; added the case to existing public API parity fuzz seeds.
+- [x] Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
+- Source commit: `5b404b33bbad18c1ced218bf919057e522f1b190`.
+- [ ] Validate gofmt, full tests, Lexer/Parser 100% statement coverage and gate, Race, all Fuzz targets, and Vet in hosted CI; repair failures.
+- [ ] Close only after all hosted CI gates pass.
