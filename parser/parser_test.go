@@ -31530,24 +31530,34 @@ func TestParseSharedCyclicBOSRootsPreserveResolverTraversalOrder(t *testing.T) {
 	if &program.Nodes[0].Children[0] == &program.Nodes[1].Children[0] {
 		t.Fatal("different token roots unexpectedly share AST branch storage")
 	}
-	// Mutate every corresponding resolved-name leaf in the first token root.
-	// Each expansion must own independent AST storage even though both roots
-	// originate from the same cyclic BOS source graph.
-	for branchIndex := range program.Nodes[0].Children {
-		for nestedIndex := range program.Nodes[0].Children[branchIndex].Children {
-			first := &program.Nodes[0].Children[branchIndex].Children[nestedIndex].Children[0]
-			second := &program.Nodes[1].Children[branchIndex].Children[nestedIndex].Children[0]
-			if first == second {
-				t.Fatalf("branch %d nested %d unexpectedly shares AST leaf storage across roots", branchIndex, nestedIndex)
+	// Compare every corresponding AST slice recursively. The two roots share
+	// one cyclic source graph, but no expanded composite may share child storage.
+	var verifyIndependent func(left, right *Node, path string)
+	verifyIndependent = func(left, right *Node, path string) {
+		if left.Kind != right.Kind || len(left.Children) != len(right.Children) {
+			t.Fatalf("%s: corresponding nodes differ: left=%#v right=%#v", path, left, right)
+		}
+		for i := range left.Children {
+			leftChild := &left.Children[i]
+			rightChild := &right.Children[i]
+			if leftChild == rightChild {
+				t.Fatalf("%s/%d: corresponding AST nodes share storage", path, i)
 			}
-			wantSecond := second.Token.Value
-			first.Token.Value = "mutated-first-root"
-			if second.Token.Value != wantSecond {
-				t.Fatalf("mutating root 0 branch %d nested %d changed root 1 value to %#v, want %#v",
-					branchIndex, nestedIndex, second.Token.Value, wantSecond)
+			if len(left.Children) > 0 && i == 0 && &left.Children[0] == &right.Children[0] {
+				t.Fatalf("%s: composite child slices share backing storage", path)
 			}
+			if leftChild.Kind == AtomNode {
+				wantRight := rightChild.Token.Value
+				leftChild.Token.Value = "mutated-first-root"
+				if rightChild.Token.Value != wantRight {
+					t.Fatalf("%s/%d: mutating root 0 changed root 1 value to %#v, want %#v",
+						path, i, rightChild.Token.Value, wantRight)
+				}
+			}
+			verifyIndependent(leftChild, rightChild, fmt.Sprintf("%s/%d", path, i))
 		}
 	}
+	verifyIndependent(&program.Nodes[0], &program.Nodes[1], "roots")
 	if p.pos != 3 || p.depth != 0 {
 		t.Errorf("parser state = pos %d depth %d, want 3/0", p.pos, p.depth)
 	}
