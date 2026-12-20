@@ -339,3 +339,7 @@
 - [ ] Assert token kind/value/Text, source byte span and delimiter remains unconsumed.
 - [ ] Keep tests in `lexer/lexer_test.go`; validate through CI and fix any failures.
 - Plan: `docs/plans/2026-12-20-postscript-executable-name-delimiter-matrix-increment-1407.md`.
+
+- [x] Increment 1407: add a compact table-driven matrix for executable Name and Immediately Evaluated Name across all ten ASCII delimiters; assert token kind/value/Text, start/end byte positions, and delimiter boundary.
+- [ ] Increment 1407 CI: run 50603482976 targets source SHA `9b4774a5b2d3aa5a39c851982d9b0c4db4c5a487`; latest observed status pending/queued. This run covers both Increment 1406 and 1407 tests.
+- Plan: `docs/plans/2026-12-20-postscript-executable-name-delimiter-matrix-increment-1407.md`.
