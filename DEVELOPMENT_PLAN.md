@@ -10,3 +10,12 @@
 - [x] Recorded that the overall #3529 workflow conclusion is nevertheless `cancelled`; do not label it a successful workflow run.
 - [ ] Increment 1374 source commit `a76429f` awaits #3539; its job remains queued with no Runner steps.
 - [ ] PLRM production-by-production audit and real mixed-encoding sample validation remain open.
+
+
+## Increment 1376 — PLRM ASCII lexical-conventions audit
+- [ ] Map each PLRM Third Edition §3.2 lexical production/convention to implementation and existing regression tests.
+- [ ] Identify real conformance gaps or stale syntax-matrix claims; do not add redundant code/tests where evidence is already sufficient.
+- [ ] Implement any confirmed gap and extend existing `lexer/lexer_test.go` only.
+- [ ] Preserve distinction between language conformance and Go statement coverage; validate final source through full CI.
+- Plan archive: `docs/plans/2026-12-20-plrm-ascii-lexical-conventions-audit-increment-1376.md`.
+- Dependency: wait for Increment 1374 CI #3539 before next source push.
