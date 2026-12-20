@@ -6834,3 +6834,12 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Local gofmt, focused/full tests, race, vet, fuzz, and coverage remain unexecuted; no pass is claimed.
 - [ ] CI confirmation pending. Latest observed Go CI #3447 was cancelled before job steps were exposed.
 - Plan archive: docs/plans/2026-12-20-parser-bos-deep-root-isolation-increment-1292.md.
+
+
+## Increment 1293 — Recursive AST storage isolation for shared cyclic BOS roots
+- [x] Added recursive corresponding-node and child-slice storage checks to the existing Parser regression.
+- [x] Mutates each atom leaf in root 0 and verifies root 1 remains unchanged.
+- [x] Kept the test in parser/parser_test.go; no new test file or production change.
+- [ ] Local gofmt/tests/race/vet/fuzz/coverage not executed; no pass is claimed.
+- [ ] Go CI #3449 remains queued; completion pending.
+- Plan archive: docs/plans/2026-12-20-parser-recursive-ast-isolation-increment-1293.md.
