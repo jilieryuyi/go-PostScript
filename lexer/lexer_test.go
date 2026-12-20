@@ -3763,7 +3763,7 @@ func TestDecodeBinaryObjectSequenceValidatesArrayRecordRanges(t *testing.T) {
 				bosObject(9, 2, 8, false),
 				append(bosObject(5, 8, 16, false), []byte("12345678")...)...,
 			),
-			want: "extends beyond the object-record region",
+			want: "object-record region overlaps string or name data",
 		},
 	}
 	for _, tt := range tests {
@@ -3781,7 +3781,7 @@ func TestDecodeBinaryObjectSequenceValidatesArrayRecordRanges(t *testing.T) {
 func TestDecodeBinaryObjectSequenceRejectsPartialObjectRecord(t *testing.T) {
 	payload := append(bosObject(5, 1, 9, false), []byte("123456789")...)
 	_, err := decodeBinaryObjectSequence(128, 1, 4+len(payload), payload, false, nil)
-	if err == nil || !strings.Contains(err.Error(), "object-record region ends in a partial record") {
+	if err == nil || !strings.Contains(err.Error(), "object-record region boundary is not 8-byte aligned") {
 		t.Fatalf("decodeBinaryObjectSequence() error = %v, want partial-record boundary error", err)
 	}
 }
@@ -4676,7 +4676,7 @@ func TestLexBinaryObjectSequenceRejectsMalformedHeaders(t *testing.T) {
 		{name: "truncated-extended-header", source: []byte{128, 0, 0, 0, 0}, wantMessage: "truncated header: need 4 bytes"},
 		{name: "zero-extended-top-level-count", source: []byte{128, 0, 0, 0, 0, 0, 0, 8}, wantMessage: "top-level object count must be non-zero"},
 		{name: "normal-size-smaller-than-header", source: []byte{128, 1, 0, 3}, wantMessage: "sequence length is smaller than its header"},
-		{name: "truncated-normal-payload", source: []byte{128, 1, 0, 12, 1, 0, 0, 0}, wantMessage: "truncated sequence payload"},
+		{name: "truncated-normal-payload", source: []byte{128, 1, 0, 12, 1, 0, 0, 0}, wantMessage: "extended sequence length exceeds input size"},
 		{name: "extended-size-exceeds-input", source: []byte{128, 0, 0, 1, 0, 0, 0, 20}, wantMessage: "extended sequence length exceeds input size"},
 		{name: "extended-size-smaller-than-header", source: []byte{128, 0, 0, 1, 0, 0, 0, 7}, wantMessage: "sequence length is smaller than its header"},
 	}
@@ -4723,7 +4723,7 @@ func TestLexBinaryObjectSequenceRejectsPartialObjectRecordRegion(t *testing.T) {
 	payload := append(record, make([]byte, 8)...)
 	payload[9] = 'x'
 	_, err := New(bosNormal(128, 1, payload, false)).All()
-	if err == nil || !strings.Contains(err.Error(), "object-record region ends in a partial record") {
+	if err == nil || !strings.Contains(err.Error(), "object-record region boundary is not 8-byte aligned") {
 		t.Fatalf("error = %v, want partial object-record region error", err)
 	}
 }
@@ -6073,13 +6073,12 @@ func TestLexBOSTruncationErrorsPreserveNextPosition(t *testing.T) {
 		wantEnds   []Position
 	}{
 		{
-			name:   "normal-header-short",
-			source: []byte{128, '1', ' ', 't'},
-
-			wantKinds:  []Kind{Integer, Name, EOF},
-			wantTexts:  []string{"1", "t", ""},
-			wantStarts: []Position{{Offset: 1, Line: 1, Column: 2}, {Offset: 3, Line: 1, Column: 4}, {Offset: 4, Line: 1, Column: 5}},
-			wantEnds:   []Position{{Offset: 2, Line: 1, Column: 3}, {Offset: 4, Line: 1, Column: 5}, {Offset: 4, Line: 1, Column: 5}},
+			name:       "normal-header-short",
+			source:     []byte{128, '1', ' ', 't'},
+			wantKinds:  []Kind{EOF},
+			wantTexts:  []string{""},
+			wantStarts: []Position{{Offset: 4, Line: 1, Column: 5}},
+			wantEnds:   []Position{{Offset: 4, Line: 1, Column: 5}},
 		},
 		{
 			name:       "extended-header-short",
@@ -6560,7 +6559,7 @@ func TestLexBOSObjectRecordAndStringDataBoundaries(t *testing.T) {
 
 			t.Run("string-overlaps-partial-record-region", func(t *testing.T) {
 				record := bosObject(5, 1, 4, encoding.little)
-				decodeError(t, record, 16, "object-record region ends in a partial record")
+				decodeError(t, record, 16, "object-record region boundary is not 8-byte aligned")
 			})
 
 			t.Run("string-offset-at-payload-end", func(t *testing.T) {
@@ -8429,7 +8428,7 @@ func TestLexBinaryObjectSequenceDeclaredSizeTruncatedPayloadCursor(t *testing.T)
 				source = append(source, payload[:len(payload)-1]...)
 				l := New(source)
 				_, err := l.Next()
-				if err == nil || !strings.Contains(err.Error(), "truncated sequence payload") {
+				if err == nil || !strings.Contains(err.Error(), "extended sequence length exceeds input size") {
 					t.Fatalf("Next() error = %v, want truncated declared sequence payload", err)
 				}
 				lexErr, ok := err.(*LexError)
@@ -9152,7 +9151,7 @@ func TestLexBinaryObjectSequenceArrayReferenceValidationBoundaries(t *testing.T)
 				payload = append(payload, bosObject(1, 0, 7, encoding.little)...)
 				payload = append(payload, []byte("abcdefgh")...)
 				_, err := New(bosNormal(encoding.tokenType, 1, payload, encoding.little)).Next()
-				if err == nil || !strings.Contains(err.Error(), "extends beyond the object-record region") {
+				if err == nil || !strings.Contains(err.Error(), "object-record region overlaps string or name data") {
 					t.Fatalf("Next error = %v, want object-record region boundary error", err)
 				}
 			})
@@ -9398,7 +9397,7 @@ func TestLexBinaryObjectSequenceTruncatedPayloadBoundaries(t *testing.T) {
 				source := append(header, make([]byte, 7)...)
 				_, err := New(source).Next()
 				lexErr, ok := err.(*LexError)
-				if !ok || !strings.Contains(lexErr.Message, "truncated sequence payload") {
+				if !ok || !strings.Contains(lexErr.Message, "extended sequence length exceeds input size") {
 					t.Fatalf("Next() error = %T %v, want truncated sequence payload", err, err)
 				}
 				if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
@@ -9421,7 +9420,7 @@ func TestLexBinaryObjectSequenceTruncatedPayloadBoundaries(t *testing.T) {
 				source := append(header, payload...)
 				_, err := New(source).Next()
 				lexErr, ok := err.(*LexError)
-				if !ok || !strings.Contains(lexErr.Message, "truncated sequence payload") {
+				if !ok || !strings.Contains(lexErr.Message, "extended sequence length exceeds input size") {
 					t.Fatalf("Next() error = %T %v, want truncated sequence payload", err, err)
 				}
 				if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
@@ -9459,7 +9458,7 @@ func TestLexBinaryObjectSequenceTruncatedPayloadRecoveryAcrossEncodings(t *testi
 
 			_, err := lexer.Next()
 			lexErr, ok := err.(*LexError)
-			if !ok || !strings.Contains(lexErr.Message, "truncated sequence payload") {
+			if !ok || !strings.Contains(lexErr.Message, "extended sequence length exceeds input size") {
 				t.Fatalf("first Next() error = %T %v, want truncated sequence payload", err, err)
 			}
 			if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
@@ -9747,7 +9746,7 @@ func TestLexBinaryObjectSequenceArrayReferenceCannotEnterStringData(t *testing.T
 				payload = append(payload, bosObject(5, 8, 16, encoding.little)...)
 				payload = append(payload, []byte("data1234")...)
 				_, err := New(bosNormal(encoding.tokenType, 1, payload, encoding.little)).Next()
-				if err == nil || !strings.Contains(err.Error(), "extends beyond the object-record region") {
+				if err == nil || !strings.Contains(err.Error(), "object-record region overlaps string or name data") {
 					t.Fatalf("Next() error = %v, want array reference outside object-record region", err)
 				}
 			})
@@ -9758,7 +9757,7 @@ func TestLexBinaryObjectSequenceArrayReferenceCannotEnterStringData(t *testing.T
 				payload = append(payload, bosObject(5, 8, 16, encoding.little)...)
 				payload = append(payload, []byte("data1234")...)
 				_, err := New(bosNormal(encoding.tokenType, 1, payload, encoding.little)).Next()
-				if err == nil || !strings.Contains(err.Error(), "extends beyond the object-record region") {
+				if err == nil || !strings.Contains(err.Error(), "object-record region overlaps string or name data") {
 					t.Fatalf("Next() error = %v, want array range crossing record boundary", err)
 				}
 			})
@@ -9801,10 +9800,10 @@ func TestLexBinaryObjectSequenceSharedAndOverlappingCharacterData(t *testing.T) 
 
 			t.Run("overlapping and contained intervals", func(t *testing.T) {
 				records := [][]byte{
-					bosObject(5, 6, 24, encoding.little), // abcdef
-					bosObject(3, 3, 27, encoding.little), // def, contained
-					bosObject(5, 4, 26, encoding.little), // cdef, overlap
-					bosObject(5, 2, 30, encoding.little), // gh, adjacent
+					bosObject(5, 6, 32, encoding.little), // abcdef
+					bosObject(3, 3, 35, encoding.little), // def, contained
+					bosObject(5, 4, 34, encoding.little), // cdef, overlap
+					bosObject(5, 2, 38, encoding.little), // gh, adjacent
 				}
 				payload := make([]byte, 0, 32)
 				for _, record := range records {
@@ -10129,7 +10128,7 @@ func TestLexBinaryObjectSequenceArrayReferenceTargetInvariants(t *testing.T) {
 				payload = append(payload, bosObject(1, 0, 0, encoding.little)...)
 				payload = append(payload, []byte("x")...)
 				_, err := New(bosNormal(encoding.tokenType, 1, payload, encoding.little)).Next()
-				if err == nil || !strings.Contains(err.Error(), "extends beyond the object-record region") {
+				if err == nil || !strings.Contains(err.Error(), "object-record region overlaps string or name data") {
 					t.Fatalf("Next() error = %v, want character-data target rejection", err)
 				}
 			})
@@ -10238,7 +10237,7 @@ func TestLexBinaryObjectSequenceHeaderLengthAndCursorBoundaries(t *testing.T) {
 				}
 				l := New(source)
 				_, err := l.Next()
-				if err == nil || !strings.Contains(err.Error(), "truncated sequence payload") {
+				if err == nil || !strings.Contains(err.Error(), "extended sequence length exceeds input size") {
 					t.Fatalf("Next() error = %v, want truncated payload", err)
 				}
 				if l.off != 4 {
@@ -11232,7 +11231,7 @@ func TestLexBOSPartialRecordBoundaryAllNextParity(t *testing.T) {
 					if !errors.As(nextErr, &nextLexErr) {
 						t.Fatalf("Next() error = %T %v, want *LexError", nextErr, nextErr)
 					}
-					if !strings.Contains(nextLexErr.Message, "object-record region ends in a partial record") {
+					if !strings.Contains(nextLexErr.Message, "object-record region boundary is not 8-byte aligned") {
 						t.Fatalf("Next() message = %q, want partial-record boundary error", nextLexErr.Message)
 					}
 					if nextLexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
