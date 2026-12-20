@@ -11,7 +11,7 @@ Complete the complementary half of the name delimiter boundary matrix. Increment
 - [x] 1407.2 Add a table-driven test in `lexer/lexer_test.go` covering the ten ASCII delimiters after a plain executable name (e.g. `left(`) and after an immediately-evaluated name (e.g. `//left(`).
 - [x] 1407.3 Assert token kind, exact name value, raw source Text, start/end byte positions, and that the delimiter remains unconsumed.
 - [x] 1407.4 Reuse one compact table and subtests; do not add another test file or duplicate the Literal Name matrix.
-- [ ] 1407.5 Validate through GitHub Actions; inspect and fix any failures. No test pass claim without an executed result. Run `50603482976` targets source SHA `9b4774a5b2d3aa5a39c851982d9b0c4db4c5a487`; latest observed state pending/queued.
+- [ ] 1407.5 Validate through GitHub Actions; inspect and fix any failures. No test pass claim without an executed result. Run `50603482976` targeting source SHA `9b4774a5b2d3aa5a39c851982d9b0c4db4c5a487` remained queued and was cancelled by Increment 1408 source push. Replacement run `50603764319` includes the 1406–1408 lexer tests and is currently queued; no test result is yet available.
 - [x] 1407.6 Update plan/status/log and mark only evidenced items complete.
 
 ## Constraints
