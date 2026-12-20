@@ -2194,3 +2194,13 @@
 - [x] All tests remain in parser/parser_test.go; no production code or new test file.
 - [x] CI #3827 / run 50682407384 passed all 17 gates on exact source SHA 28adea6ad4e7bcd40d19deef042e2987d2318387.
 - Plan: docs/plans/2026-12-21-public-domain-postscript-mixed-binary-integration-increment-1528.md.
+
+## Increment 1529 — Native mixed-encoding PostScript/EPS corpus integration — PLANNED
+- [x] Archived the incremental plan before implementation.
+- [ ] Identify a redistributable/public-domain source whose original bytes genuinely mix ASCII and binary PostScript token encodings; verify provenance and rights.
+- [ ] Add a bounded fixture under the existing testdata/postscript corpus with adjacent provenance documentation.
+- [ ] Add public ParseSource integration assertions to parser/parser_test.go; no new test file.
+- [ ] Verify AST/value/attribute/source-span fidelity for representative ASCII and binary objects.
+- [ ] Run local formatting, full tests, coverage gates, Race, all three Fuzz targets, and Vet.
+- [ ] Require all hosted CI gates to pass on the exact final main SHA.
+- Plan: docs/plans/2026-12-21-native-mixed-encoding-postscript-corpus-increment-1529.md.
