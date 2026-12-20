@@ -1946,3 +1946,11 @@
 - 新增 Increment 1517，先等待当前 workflow 终态并取得完整诊断，再按 gofmt 实际 diff 做最小修复，随后对修复后的精确源码 SHA 运行完整 CI。
 - 不降低格式门禁，不削弱测试断言，不增加测试文件；继续只在 main 开发，并将 Parser 测试集中在 parser/parser_test.go。
 - 计划：docs/plans/2026-12-21-ci-gofmt-reconciliation-increment-1517.md。
+
+
+## 2026-12-21 — Increment 1517 gofmt 问题定位与修复
+- CI #3805（run 50676888838）已终态失败。完整 job log 明确指出唯一失败步骤为 gofmt，文件为 `parser/parser_test.go`。
+- gofmt diff 仅涉及新增长测函数中的两个匿名结构体字段空格对齐：`contexts` 五个字段、`malformed` 四个字段。没有生产代码或测试逻辑问题。
+- 已按日志中的精确 diff 修复并提交至 main：`9770ef253c75f03dcfafa3b6df342f106430144f`；无新增测试文件。
+- 同一 CI 的 Lexer/Parser 覆盖率均为 100.0%，覆盖率门禁通过；Race、Lexer Fuzz、Parser Source Fuzz、Parser Token Fuzz、Vet 全部通过。普通 `go test ./...` 因 gofmt 失败而跳过，仍需替代 CI 验证。
+- Increment 1516 尚未验收完成；等待修复后精确源码 SHA 的完整 CI 结果。
