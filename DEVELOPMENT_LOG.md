@@ -1754,3 +1754,11 @@
 - Tests will remain in `parser/parser_test.go`; no new test file or production change is planned absent a reproduced defect.
 - Increment 1499 completed on source SHA `94dc97a6d923baaba8c42874d8e44ffe63f3cb49`; CI #3761 (run `50666861311`) passed all workflow steps.
 - Plan: `docs/plans/2026-12-21-postscript-bos-fixed-point-parse-source-context-increment-1500.md`.
+
+
+## 2026-12-21 — Increment 1500 CI #3762 failure diagnosed and fixture corrected
+- CI #3762 (run `50667344360`, source SHA `0193837f36336740e3deafb27eb88d2fb8a12bef`) failed in normal and race tests. Retrieved the complete workflow job log and traced every failure to Type 2 fixed-point expectations for token types 130/131.
+- Root cause was test-fixture construction, not a parser defect: token types 130/131 signal native byte order for IEEE-754 real payloads only when Type 2 Length is zero. Nonzero-scale fixed-point mantissas still use the BOS sequence byte order.
+- Corrected the fixture by removing native-endian rewriting for nonzero-scale mantissas. No production changes.
+- Fix committed on `main`: `a7188c74884ba42e5fa0cc39d1028bf07f57e504`.
+- CI #3762 formatting and 100% Lexer/Parser coverage gates passed; all three Fuzz targets and Vet passed. Full CI on the corrected SHA is still required; Increment 1500 remains in progress.
