@@ -26950,8 +26950,26 @@ func FuzzParseSourceBOSOpaquePayloadLineEndingPositions(f *testing.F) {
 
 		positionAt := func(offset int) lexer.Position {
 			position := lexer.Position{Line: 1, Column: 1}
+			binaryHeaderStart := len(prefix) + 1 // exclude the binary token introducer
+			binaryHeaderEnd := len(prefix) + 4
 			for i := 0; i < offset; i++ {
-				switch source[i] {
+				b := source[i]
+				if i >= binaryHeaderStart && i < binaryHeaderEnd {
+					// Isolated CR/LF-valued normal-header bytes are metadata,
+					// but an actual CRLF pair still counts once across the boundary.
+					if b == '\r' && i+1 < len(source) && source[i+1] == '\n' {
+						position.Line++
+						position.Column = 1
+						if i+1 < offset {
+							i++
+						}
+					} else {
+						position.Column++
+					}
+					position.Offset = i + 1
+					continue
+				}
+				switch b {
 				case '\r':
 					if i+1 < offset && source[i+1] == '\n' {
 						i++
@@ -27049,8 +27067,26 @@ func FuzzParseSourceAdjacentBinaryTokensPreservePositions(f *testing.F) {
 
 		positionAt := func(offset int) lexer.Position {
 			position := lexer.Position{Line: 1, Column: 1}
+			binaryHeaderStart := len(prefix) + 1 // exclude the binary token introducer
+			binaryHeaderEnd := len(prefix) + 4
 			for i := 0; i < offset; i++ {
-				switch source[i] {
+				b := source[i]
+				if i >= binaryHeaderStart && i < binaryHeaderEnd {
+					// Isolated CR/LF-valued normal-header bytes are metadata,
+					// but an actual CRLF pair still counts once across the boundary.
+					if b == '\r' && i+1 < len(source) && source[i+1] == '\n' {
+						position.Line++
+						position.Column = 1
+						if i+1 < offset {
+							i++
+						}
+					} else {
+						position.Column++
+					}
+					position.Offset = i + 1
+					continue
+				}
+				switch b {
 				case '\r':
 					if i+1 < offset && source[i+1] == '\n' {
 						i++
@@ -41361,16 +41397,23 @@ func TestNewPreservesZeroLengthByteViewOverlapInsideNestedBOSCyclesAcrossRootOrd
 				order, aBytes, bBytes, bridgeBytes)
 		}
 
+		// The first overlap edge is at backing offset 2 (A/B); the
+		// second is at offset 4 (B/bridge). Verify each edge separately:
+		// the three views have no single byte common to all of them.
+		bBytes[0] = 'C'
+		if aBytes[2] != 'C' || bridgeBytes[0] != 'e' {
+			t.Fatalf("order %v A/B overlap mutation did not propagate independently", order)
+		}
 		bBytes[2] = 'E'
-		if aBytes[2] != 'E' || bridgeBytes[0] != 'E' {
-			t.Fatalf("order %v overlap mutation did not propagate through all three views", order)
+		if aBytes[2] != 'C' || bridgeBytes[0] != 'E' {
+			t.Fatalf("order %v B/bridge overlap mutation did not propagate independently", order)
 		}
 		aBytes[0] = 'A'
-		if bBytes[0] != 'c' || bridgeBytes[0] != 'E' {
+		if bBytes[0] != 'C' || bridgeBytes[0] != 'E' {
 			t.Fatalf("order %v non-overlapping byte mutation crossed view boundaries", order)
 		}
 		copy(byteBacking, "UVWXYZ12")
-		if string(aBytes) != "AbEd" || string(bBytes) != "cdEf" || string(bridgeBytes) != "Efgh" {
+		if string(aBytes) != "AbCd" || string(bBytes) != "CdEf" || string(bridgeBytes) != "Efgh" {
 			t.Fatalf("order %v caller mutation leaked into snapshot: %q/%q/%q",
 				order, aBytes, bBytes, bridgeBytes)
 		}
