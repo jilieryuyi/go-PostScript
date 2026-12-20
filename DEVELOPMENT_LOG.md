@@ -1109,3 +1109,10 @@
 ## 2026-12-20 — Increment 1461 plan archived
 - Archived `docs/plans/2026-12-20-escaped-literal-string-line-continuation-public-source-integration-increment-1461.md` on `main` before source changes.
 - Focus: close public ParseSource integration gap for escaped LF and escaped CR continuation; existing Parser integration already covers escaped CRLF and Lexer unit tests cover all three.
+
+ 
+## 2026-12-20 — Increment 1461 implementation
+- Added table-driven public ParseSource coverage for escaped LF, escaped CR, and escaped CRLF continuations inside literal strings.
+- Verified continuation removal in decoded values, preservation of original source spelling and byte slices, exact byte/line/column positions, and following `/after 9` operands.
+- Added escaped LF and CR cases to the existing Parser source Fuzz corpus. All tests remain in `parser/parser_test.go`; no production changes or new test files.
+- Source commit: `ef20bb6ad5b80807d832518e217f6493afd76ed9`. Hosted CI pending.
