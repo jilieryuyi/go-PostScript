@@ -1213,3 +1213,12 @@
 - [ ] Cover nested procedure and dictionary key/value contexts; assert AST, raw bytes, flags, and byte-oriented spans.
 - [ ] Add a distinct seed to FuzzParseSourcePublicAPIParity.
 - [ ] Validate gofmt, tests, 100.0% coverage gates, Race, Fuzz, Vet, and hosted CI before closure.
+
+
+### Increment 1473 implementation update
+- [x] Added public ParseSource coverage for raw non-UTF-8 name bytes in executable, literal, and immediately-evaluated forms.
+- [x] Covered raw-byte procedure operands and dictionary key/value positions, including CRLF source positions.
+- [x] Asserted exact byte preservation, AST ordering, token kinds, executable flags, and byte-based spans.
+- [x] Added raw-byte input to FuzzParseSourcePublicAPIParity.
+- [x] Kept tests consolidated in parser/parser_test.go; no production code changes or new test files.
+- [ ] Run formatting, full tests, coverage, Race, all Fuzz targets, Vet, and hosted CI.
