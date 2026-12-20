@@ -1564,3 +1564,12 @@
 - [x] Kept tests consolidated in `parser/parser_test.go`; no production changes or new test files.
 - [x] Fixed the gofmt issue identified by CI #3756; replacement CI #3757 (run `50665723399`) passed all 20 steps on SHA `98a9d7e9a408a5dd62fa4e16b41cd8e1fb47b68b`.
 - [x] Detailed plan archived: `docs/plans/2026-12-21-postscript-boolean-parse-source-increment-1497.md`.
+
+## Increment 1498 — BOS primitive atoms through ParseSource composite contexts — IN PROGRESS
+- [x] Detailed plan archived before implementation.
+- [x] Added big-/little-endian BOS primitive fixture: Type 4 true/false, Type 0 Null, Type 10 Mark.
+- [x] Added ParseSource cases for top-level BOS, ASCII array, procedure, and dictionary value; all remain in `parser/parser_test.go`.
+- [x] CI #3758 (run `50666226401`) exposed eight assertion failures: binary payload contained LF bytes, so Lexer end line correctly advanced to line 2. Byte offsets were correct. Coverage gates (Lexer and Parser 100%), gofmt, all three fuzz targets, and vet passed; test and race steps failed on the same assertion.
+- [x] Corrected assertion to verify exact byte offsets without assuming a fixed end line.
+- [ ] Replacement CI #3759 (run `50666470327`) is running on source SHA `ba171a74e0c97f24f3e2edd02143d87f3ac9d766`; completion pending.
+- Plan: `docs/plans/2026-12-21-postscript-bos-primitive-parse-source-contexts-increment-1498.md`.
