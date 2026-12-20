@@ -576,6 +576,12 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		}
 		if current.Kind == object.ArrayKind && current.Executable {
 			if err := scheduleObject(executionStack, current); err != nil {
+				// Expansion is atomic: if access validation or capacity checks
+				// reject the array, retain the object on the operand stack so
+				// callers can inspect it or retry after handling the error.
+				if restoreErr := context.OperandStack.Push(current); restoreErr != nil {
+					return fmt.Errorf("%w (could not restore executable array: %v)", err, restoreErr)
+				}
 				return err
 			}
 			continue
