@@ -1663,3 +1663,16 @@
 - [x] CI #3756 (run `50665640894`) failed gofmt because of one extra blank line; tests were skipped. Fixed in commit `98a9d7e9a408a5dd62fa4e16b41cd8e1fb47b68b`.
 - [ ] Replacement CI #3757 (run `50665723399`) queued on corrected source SHA `98a9d7e9a408a5dd62fa4e16b41cd8e1fb47b68b`; final validation pending.
 - Plan: `docs/plans/2026-12-21-postscript-boolean-parse-source-increment-1497.md`.
+
+## Increment 1497 — Boolean and null-like atom ParseSource integration — COMPLETED
+- [x] Added 24 public ParseSource cases across array, procedure, and dictionary contexts for ASCII booleans, name lookalikes, literal names, null-like names, and binary Boolean tokens.
+- [x] Tests consolidated in `parser/parser_test.go`; no production changes or new test files.
+- [x] CI #3756 gofmt failure was corrected; replacement CI #3757 passed all 20 steps on SHA `98a9d7e9a408a5dd62fa4e16b41cd8e1fb47b68b`.
+- Plan: `docs/plans/2026-12-21-postscript-boolean-parse-source-increment-1497.md`.
+
+## Increment 1498 — BOS primitive atoms through ParseSource composite contexts — IN PROGRESS
+- [x] Detailed plan archived before implementation.
+- [x] Added big-/little-endian BOS primitive matrix (Type 4 true/false, Type 0 Null, Type 10 Mark) across top-level, ASCII array, procedure, and dictionary value contexts.
+- [x] Tests consolidated in `parser/parser_test.go`; no new test file.
+- [ ] CI #3758 queued on SHA `384f69734af285d3ff3fb746209fbdd61e6ae659`; validation pending.
+- Plan: `docs/plans/2026-12-21-postscript-bos-primitive-parse-source-contexts-increment-1498.md`.
