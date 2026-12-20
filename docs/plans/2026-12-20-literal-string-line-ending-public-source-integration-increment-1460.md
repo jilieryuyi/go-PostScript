@@ -44,5 +44,5 @@ Use parser/parser_test.go and existing Lexer tests in lexer/lexer_test.go. No ad
 ## Implementation update
 - Extended Parser public-source integration with table-driven CR, LF, and CRLF cases. All three decode to the same newline-normalized string while retaining their distinct source byte lengths and correct following operand positions.
 - Added bare CR and bare LF inputs to the existing `FuzzParserNeverPanics` seed corpus; retained the existing CRLF coverage.
-- Source commits: `1e91e1f3767d3c67cfdced0aee36599baab86e18`, `286128accd56e84be3f2034583dadc1e2922ed54` (formatting correction). No production changes or new test files.
-- Hosted CI validation pending for final source SHA `286128accd56e84be3f2034583dadc1e2922ed54`.
+- Source commits: `1e91e1f3767d3c67cfdced0aee36599baab86e18`, `8e398f4c5a94debae521289f2c019bc8f9fa3d6e` (formatting correction). No production changes or new test files.
+- Hosted CI validation pending for final source SHA `8e398f4c5a94debae521289f2c019bc8f9fa3d6e`.
