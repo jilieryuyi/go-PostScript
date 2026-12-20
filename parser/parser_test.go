@@ -223,10 +223,17 @@ func TestParseSourceBOSByteOrdersShareCompositeDepthBudget(t *testing.T) {
 					t.Fatalf("depth 3 program = %#v, want one enclosing composite", program)
 				}
 				root := program.Nodes[0]
-				if root.Kind != composite.wantKind || len(root.Children) != 1 {
-					t.Fatalf("depth 3 root = %#v, want %v containing one BOS node", root, composite.wantKind)
+				bosIndex := 0
+				wantChildren := 1
+				if composite.wantKind == DictionaryNode {
+					// Dictionary AST children preserve both the key and value operands.
+					bosIndex = 1
+					wantChildren = 2
 				}
-				bos := root.Children[0]
+				if root.Kind != composite.wantKind || len(root.Children) != wantChildren {
+					t.Fatalf("depth 3 root = %#v, want %v with %d operands", root, composite.wantKind, wantChildren)
+				}
+				bos := root.Children[bosIndex]
 				if bos.Kind != ArrayNode || len(bos.Children) != 1 ||
 					bos.Children[0].Kind != ArrayNode || len(bos.Children[0].Children) != 1 ||
 					bos.Children[0].Children[0].Token.Kind != lexer.Integer ||
