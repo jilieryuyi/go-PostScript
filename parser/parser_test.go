@@ -20933,10 +20933,10 @@ func TestParseDiscardsPartialProgramAfterCompositePrefixFailure(t *testing.T) {
 		name   string
 		source string
 	}{
-		{name: "array prefix", source: "[1 2] \x01"},
-		{name: "procedure prefix", source: "{ 1 2 } \x01"},
-		{name: "dictionary prefix", source: "<< /key [1] >> \x01"},
-		{name: "mixed composite prefix", source: "[{<< /key 1 >>}] 23 \x01"},
+		{name: "array prefix", source: "[1 2] @"},
+		{name: "procedure prefix", source: "{ 1 2 } @"},
+		{name: "dictionary prefix", source: "<< /key [1] >> @"},
+		{name: "mixed composite prefix", source: "[{<< /key 1 >>}] 23 @"},
 	}
 
 	for _, tt := range tests {
