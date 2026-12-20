@@ -2422,3 +2422,11 @@
 - Historical run showed Lexer 100% and Parser coverage gate passing, but this does not override failed Parser tests.
 - No test files were added or split; module-level test grouping is preserved.
 - Archived plan: docs/plans/2026-12-20-ci-historical-diagnostics-increment-1348.md.
+
+
+## Increment 1349 — Fix current VM test compile regression
+- Current main inspection found invalid two-result assignment from stack.values[0] and stack.values[1] in vm/vm_test.go.
+- Fixed assertions to use the single object value, preserving marker and operand checks (79cb029).
+- No test files added or split.
+- Archived Increment 1349; CI validation for the new source revision remains pending.
+- Plan archive: docs/plans/2026-12-20-vm-test-compile-fix-increment-1349.md.
