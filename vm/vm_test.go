@@ -13237,17 +13237,24 @@ func TestDictionaryCopyOperatorCapacityAliasMergeAndOverflowAreAtomic(t *testing
 
 func TestDictionaryCopyOperatorMalformedAndMixedOperandsAreAtomic(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
+	newWritableDictionary := func() *object.Dictionary {
+		dictionary, err := object.NewDictionary(1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return dictionary
+	}
 	for _, tc := range []struct {
 		name        string
 		source      object.Object
 		destination object.Object
 	}{
-		{"malformed source payload", object.Object{Kind: object.DictionaryKind, Value: "not a dictionary"}, object.Object{Kind: object.DictionaryKind, Value: &object.Dictionary{}}},
-		{"nil source dictionary payload", object.Object{Kind: object.DictionaryKind, Value: (*object.Dictionary)(nil)}, object.Object{Kind: object.DictionaryKind, Value: &object.Dictionary{}}},
-		{"nil destination dictionary payload", object.Object{Kind: object.DictionaryKind, Value: &object.Dictionary{}}, object.Object{Kind: object.DictionaryKind, Value: (*object.Dictionary)(nil)}},
-		{"malformed destination payload", object.Object{Kind: object.DictionaryKind, Value: &object.Dictionary{}}, object.Object{Kind: object.DictionaryKind, Value: "not a dictionary"}},
-		{"dictionary source with array destination", object.Object{Kind: object.DictionaryKind, Value: &object.Dictionary{}}, object.Object{Kind: object.ArrayKind}},
-		{"array source with dictionary destination", object.Object{Kind: object.ArrayKind}, object.Object{Kind: object.DictionaryKind, Value: &object.Dictionary{}}},
+		{"malformed source payload", object.Object{Kind: object.DictionaryKind, Value: "not a dictionary"}, object.Object{Kind: object.DictionaryKind, Value: newWritableDictionary()}},
+		{"nil source dictionary payload", object.Object{Kind: object.DictionaryKind, Value: (*object.Dictionary)(nil)}, object.Object{Kind: object.DictionaryKind, Value: newWritableDictionary()}},
+		{"nil destination dictionary payload", object.Object{Kind: object.DictionaryKind, Value: newWritableDictionary()}, object.Object{Kind: object.DictionaryKind, Value: (*object.Dictionary)(nil)}},
+		{"malformed destination payload", object.Object{Kind: object.DictionaryKind, Value: newWritableDictionary()}, object.Object{Kind: object.DictionaryKind, Value: "not a dictionary"}},
+		{"dictionary source with array destination", object.Object{Kind: object.DictionaryKind, Value: newWritableDictionary()}, object.Object{Kind: object.ArrayKind}},
+		{"array source with dictionary destination", object.Object{Kind: object.ArrayKind}, object.Object{Kind: object.DictionaryKind, Value: newWritableDictionary()}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			context, err := NewExecutionContext(4, 4, 40)
@@ -13293,7 +13300,7 @@ func TestDictionaryCopyOperatorEncodedNameIdentityIntegration(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	source, err := object.NewDictionary(0)
+	source, err := object.NewDictionary(4)
 	if err != nil {
 		t.Fatal(err)
 	}
