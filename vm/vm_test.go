@@ -22473,7 +22473,11 @@ func TestExitCrossesRepeatAndStoppedToNearestInnerLoop(t *testing.T) {
 		stoppedBody,
 		{Kind: object.NameKind, Value: "stopped", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(1000)},
+		{Kind: object.IntegerKind, Value: int64(3)},
+		{Kind: object.IntegerKind, Value: int64(-1)},
+		{Kind: object.NameKind, Value: "roll", Executable: true},
 		{Kind: object.NameKind, Value: "add", Executable: true},
+		{Kind: object.NameKind, Value: "exch", Executable: true},
 		{Kind: object.NameKind, Value: "exit", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(9999)}, // Discarded by the outer loop exit.
 	}}
@@ -22681,6 +22685,8 @@ func TestNestedStoppedScopesIndependentlyCatchSuccessiveStops(t *testing.T) {
 		{Kind: object.IntegerKind, Value: int64(1)},
 		innerStoppedBody,
 		{Kind: object.NameKind, Value: "stopped", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(2)},
+		{Kind: object.NameKind, Value: "index", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(10)},
 		{Kind: object.NameKind, Value: "add", Executable: true},
 		{Kind: object.NameKind, Value: "stop", Executable: true},
