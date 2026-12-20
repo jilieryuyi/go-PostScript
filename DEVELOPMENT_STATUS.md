@@ -7180,3 +7180,12 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] CI verification pending for formatting, Parser compilation, full tests, race, fuzz, vet, and Parser/Lexer coverage.
 - Historical CI #3472: Lexer 100.0%; Parser test compilation failed, so no usable Parser coverage profile exists.
 - No current-main test pass or Parser coverage percentage is claimed.
+
+
+## Increment 1322 — CI queue diagnosis
+- [x] Confirmed #3481 is for current source SHA 86a963b; run pending with zero jobs/check runs.
+- [x] Confirmed #3479's job remains queued and #3480 is cancelled.
+- [x] GitHub public status reports Actions Operational; no Dec 20 incident listed. No GitHub-wide outage is asserted.
+- [x] Local clone/test attempt blocked because the execution environment cannot resolve github.com.
+- [ ] Obtain current-SHA runner execution and verify formatting, tests, race, fuzz, vet, and Parser/Lexer 100.0% coverage.
+- No test pass or current coverage result is claimed.

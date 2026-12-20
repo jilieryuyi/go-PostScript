@@ -2183,3 +2183,13 @@
 - Historical CI #3472 showed Lexer 100.0%. Parser test compilation failed, so parser.cover was unusable and the gate reported 0.0%; this is not a current-main coverage result.
 - Source corrections committed; no local Go execution is claimed. Await CI on this commit.
 - Plan archive: docs/plans/2026-12-20-parser-test-build-repair-increment-1321.md.
+
+
+### Increment 1322 — CI queue diagnosis and validation hold
+- Checked branch main: HEAD remains 86a963b2a33c9dfae14ba384348bf51dacf695fe.
+- CI #3481 (run 50581136614) targets this exact SHA but is pending with zero jobs and zero check runs; there are no runner logs or coverage artifacts. Earlier #3479 remains queued and #3480 is cancelled.
+- Confirmed workflow concurrency remains cancel-in-progress=false.
+- Checked GitHub Status: Actions is Operational and Dec 20 has no incident listed. This does not establish why this repository's job is waiting; runner concurrency/quota or allocation has not been verified.
+- Attempted a local shallow clone to run Go checks, but the environment could not resolve github.com. No local test results are claimed.
+- No source files changed in this increment. Next action is to obtain a runner for the exact source SHA, then use the actual test/coverage diagnostics to drive Parser coverage work. If the queue remains blocked with global status green, inspect repo/org runner concurrency and usage limits.
+- Plan archive: docs/plans/2026-12-20-ci-queue-diagnosis-increment-1322.md.
