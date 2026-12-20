@@ -15632,23 +15632,16 @@ func FuzzParseSourceWithSystemNameResolverParity(f *testing.F) {
 		tokens, lexErr := lexer.New(source).All()
 		if lexErr != nil {
 			if publicProgram != nil {
-				t.Fatalf("public API returned partial program after resolver error: %#v", publicProgram)
+				t.Fatalf("public API returned partial program after lexer error: %#v", publicProgram)
 			}
 			if !reflect.DeepEqual(publicErr, lexErr) {
-				t.Fatalf("public API resolver error = %#v, lexer error = %#v", publicErr, lexErr)
+				t.Fatalf("public API lexer error = %#v, lexer error = %#v", publicErr, lexErr)
 			}
 			if !reflect.DeepEqual(*publicCalls, *pipelineCalls) {
 				t.Fatalf("resolver calls differ: public=%v pipeline=%v", *publicCalls, *pipelineCalls)
 			}
-			wantCalls := make([]uint32, 0, len(indices))
-			for _, index := range indices {
-				wantCalls = append(wantCalls, index)
-				if index%11 == 10 {
-					break
-				}
-			}
-			if !reflect.DeepEqual(*publicCalls, wantCalls) {
-				t.Fatalf("resolver calls = %v, want sequential prefix %v", *publicCalls, wantCalls)
+			if len(*publicCalls) != 0 {
+				t.Fatalf("Resolver was called %v despite lexer rejecting the source", *publicCalls)
 			}
 			return
 		}
