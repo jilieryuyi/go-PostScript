@@ -905,3 +905,9 @@
 - CI #3644 (run `50637676405`) completed successfully on source SHA `36458c693dae10eb866f27cffd8ac4fbdff878e3`.
 - All gates passed: gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, Vet, diagnostics upload, and job completion.
 - Closed Increment 1449. Detailed plan: `docs/plans/2026-12-20-nested-bos-dictionary-crlf-key-value-increment-1449.md`.
+
+
+## 2026-12-20 — Increment 1450 plan archived
+- Closed Increment 1449 after CI #3644 passed all hosted gates.
+- Audited procedure-related Parser coverage and identified a focused gap: BOS procedure siblings separated by CRLF comments, nested procedure closure, exact source spans, and continuation to an outer ASCII sibling for all four BOS variants in one public-source regression.
+- Archived `docs/plans/2026-12-20-procedure-bos-crlf-sibling-spans-increment-1450.md` before source changes.
