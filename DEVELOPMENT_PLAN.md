@@ -871,3 +871,7 @@
 - [x] CI #3651 reported gofmt failure on source commit `5b404b33bbad18c1ced218bf919057e522f1b190`; tests were skipped.
 - [x] Removed extra blank lines before the new Parser test and at EOF in commit `6e93bd12f76b97c6d1195b7a54175b2a8dd8ed28`.
 - [ ] Validate the formatting-fix commit through all hosted CI gates.
+
+## Increment 1453 validation closure
+- [x] CI #3652 (`50639603669`) passed on final source SHA `6e93bd12f76b97c6d1195b7a54175b2a8dd8ed28`: gofmt, full tests, Lexer/Parser 100.0% statement coverage and gates, Race, all three Fuzz targets, Vet, diagnostics upload, and job completion.
+- [x] Closed Increment 1453; detailed plan: `docs/plans/2026-12-20-numeric-forms-nested-public-source-integration-increment-1453.md`.
