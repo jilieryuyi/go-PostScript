@@ -37920,41 +37920,66 @@ func TestParserResolverPanicNilIsCached(t *testing.T) {
 }
 
 
-// TestParserTypedNilResolverPanicIsContainedAndCached verifies that an interface
-// holding a nil SystemNameResolverFunc is still treated as configured, and that
-// its invocation panic is converted and cached for both encoded-name paths.
+// TestParserTypedNilResolverPreservesEncodedNames verifies that a typed-nil
+// SystemNameResolverFunc is treated as a configured resolver whose method returns
+// a normal miss, preserving encoded payloads and name attributes across ASCII/BOS paths.
 func TestParserTypedNilResolverPreservesEncodedNames(t *testing.T) {
 	tests := []struct {
-		name      string
-		tokens    []lexer.Token
-		bos       bool
-		wantIndex uint32
+		name           string
+		tokens         []lexer.Token
+		bos            bool
+		wantIndex      uint32
+		wantKind       lexer.Kind
+		wantExecutable bool
 	}{
 		{
-			name: "ASCII encoded name",
+			name: "ASCII executable encoded name",
 			tokens: []lexer.Token{
 				{Kind: lexer.EncodedName, Value: lexer.EncodedSystemName{Index: 81}},
 				{Kind: lexer.EOF},
 			},
-			wantIndex: 81,
+			wantIndex: 81, wantKind: lexer.EncodedName, wantExecutable: true,
 		},
 		{
-			name: "BOS encoded name",
+			name: "ASCII literal encoded name",
 			tokens: []lexer.Token{
-				{
-					Kind: lexer.BinaryObjectSequence,
-					Value: &lexer.BinaryObjectSequenceData{
-						TopLevelCount: 1,
-						Objects: []lexer.BinaryObject{{
-							Type: 3, Length: ^uint16(0), Executable: true,
-							Value: lexer.EncodedSystemName{Index: 82},
-						}},
-					},
-				},
+				{Kind: lexer.EncodedName, Value: lexer.EncodedSystemName{Index: 83, Literal: true}},
 				{Kind: lexer.EOF},
 			},
-			bos: true,
-			wantIndex: 82,
+			wantIndex: 83, wantKind: lexer.EncodedName, wantExecutable: false,
+		},
+		{
+			name: "BOS executable Type 3 name",
+			tokens: []lexer.Token{
+				{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequenceData{
+					TopLevelCount: 1,
+					Objects: []lexer.BinaryObject{{Type: 3, Length: ^uint16(0), Executable: true, Value: lexer.EncodedSystemName{Index: 82}}},
+				}},
+				{Kind: lexer.EOF},
+			},
+			bos: true, wantIndex: 82, wantKind: lexer.EncodedName, wantExecutable: true,
+		},
+		{
+			name: "BOS literal Type 3 name",
+			tokens: []lexer.Token{
+				{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequenceData{
+					TopLevelCount: 1,
+					Objects: []lexer.BinaryObject{{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: 84, Literal: true}}},
+				}},
+				{Kind: lexer.EOF},
+			},
+			bos: true, wantIndex: 84, wantKind: lexer.EncodedName, wantExecutable: false,
+		},
+		{
+			name: "BOS immediately evaluated Type 6 name",
+			tokens: []lexer.Token{
+				{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequenceData{
+					TopLevelCount: 1,
+					Objects: []lexer.BinaryObject{{Type: 6, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: 85}}},
+				}},
+				{Kind: lexer.EOF},
+			},
+			bos: true, wantIndex: 85, wantKind: lexer.ImmediatelyEvaluatedName, wantExecutable: false,
 		},
 	}
 
@@ -37982,11 +38007,11 @@ func TestParserTypedNilResolverPreservesEncodedNames(t *testing.T) {
 				node = node.Children[0]
 			}
 			encoded, ok := node.Token.Value.(lexer.EncodedSystemName)
-			if node.Token.Kind != lexer.EncodedName || !ok || encoded.Index != tc.wantIndex {
-				t.Fatalf("encoded node = %#v, want EncodedName index %d", node, tc.wantIndex)
+			if node.Token.Kind != tc.wantKind || !ok || encoded.Index != tc.wantIndex {
+				t.Fatalf("encoded node = %#v, want %s index %d", node, tc.wantKind, tc.wantIndex)
 			}
-			if !node.Executable {
-				t.Errorf("encoded node executable = false, want true")
+			if node.Executable != tc.wantExecutable {
+				t.Errorf("encoded node executable = %t, want %t", node.Executable, tc.wantExecutable)
 			}
 
 			cachedProgram, cachedErr := p.Parse()
