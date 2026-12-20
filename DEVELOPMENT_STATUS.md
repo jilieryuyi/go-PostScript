@@ -2107,3 +2107,10 @@
 - [x] No new test file and no production-code changes.
 - [x] CI #3804 / run 50676199042 passed all workflow steps on source SHA 24146d9b7e05fab3a9b685c6b9e67309886ca9ab.
 - Plan: docs/plans/2026-12-21-postscript-bos-array-reference-parsesource-increment-1514.md.
+
+
+### Increment 1515 — PostScript lexical grammar completeness audit — PLANNED
+- [x] Plan archived before implementation.
+- [ ] Complete lexical production-to-test gap matrix and address only confirmed gaps.
+- [ ] Full quality gates and hosted CI.
+- Plan: docs/plans/2026-12-21-postscript-lexical-grammar-completeness-increment-1515.md.
