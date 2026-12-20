@@ -1850,3 +1850,13 @@
 - [x] Increment 1505 completed: finite IEEE-754 values decode correctly through ParseSource; non-finite values are rejected across all four BOS encodings and all four contexts.
 - [x] CI #3776 passed gofmt, full tests, Lexer/Parser 100% coverage, Race, all three Fuzz targets, Vet, artifact upload, and cleanup.
 - [x] Source SHA: `275971ac9c5fd82a91dcaffa099e4d4f111d7028`; plan: `docs/plans/2026-12-21-postscript-bos-ieee754-real-parse-source-context-increment-1505.md`.
+
+
+## Increment 1506 — BOS invalid object-record fields through ParseSource — PLANNED
+- [x] Archived the incremental plan before implementation.
+- [ ] Add consolidated malformed-record integration cases for null, integer, boolean, mark, undefined type, and subsidiary tag metadata.
+- [ ] Cover BOS token types 128–131 and top-level/array/procedure/dictionary-value contexts.
+- [ ] Assert atomic failure, LexError diagnostics, and exact BOS introducer positions.
+- [ ] Keep tests in `parser/parser_test.go`; no new test file.
+- [ ] Complete all hosted CI gates on the final source SHA.
+- Plan: `docs/plans/2026-12-21-postscript-bos-invalid-record-fields-parse-source-increment-1506.md`.
