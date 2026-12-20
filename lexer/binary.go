@@ -369,11 +369,32 @@ func (l *Lexer) scanBinaryObjectSequence(start Position, typ byte) (Token, error
 			return nil, fmt.Errorf("truncated header: need %d bytes", n)
 		}
 		p := l.src[l.off : l.off+n]
-		// BOS header fields are binary metadata, not source text. In
-		// particular, a size byte equal to CR/LF must not alter physical
-		// source-line accounting. Payload bytes are accounted separately.
-		l.off += n
-		l.col += n
+		// BOS header fields are binary metadata, but an actual CRLF pair
+		// may straddle the staged normal/extended header reads. Count that
+		// pair once while treating isolated CR/LF-valued fields as data.
+		end := l.off + n
+		for l.off < end {
+			b := l.src[l.off]
+			if l.pendingCR {
+				l.pendingCR = false
+				if b == '\n' {
+					l.off++
+					continue
+				}
+			}
+			l.off++
+			if b == '\r' && l.off < len(l.src) && l.src[l.off] == '\n' {
+				if l.off < end {
+					l.off++
+				} else {
+					l.pendingCR = true
+				}
+				l.line++
+				l.col = 1
+			} else {
+				l.col++
+			}
+		}
 		return p, nil
 	}
 	u16 := func(p []byte) uint16 {
