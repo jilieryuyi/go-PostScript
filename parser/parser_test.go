@@ -32977,6 +32977,68 @@ func TestParseSourceBOSAcrossNestedASCIIDictionariesPreservesPairOrder(t *testin
 	}
 }
 
+// TestParseSourceBOSNestedCompositeDiagnosticsUsePostPayloadPositions verifies
+// nested composite errors are located after a valid BOS payload, not inside
+// the binary envelope.
+func TestParseSourceBOSNestedCompositeDiagnosticsUsePostPayloadPositions(t *testing.T) {
+	prefix := []byte("[{\n<< /k ")
+	record := bosParserObject(1, 0, 7, false)
+	bos := bosParserSource(128, 1, record)
+	base := append(append([]byte(nil), prefix...), bos...)
+
+	positionAt := func(source []byte, offset int) lexer.Position {
+		position := lexer.Position{Offset: offset, Line: 1, Column: 1}
+		for i := 0; i < offset; i++ {
+			switch source[i] {
+			case '\r':
+				position.Line++
+				position.Column = 1
+				if i+1 < offset && source[i+1] == '\n' {
+					i++
+				}
+			case '\n':
+				position.Line++
+				position.Column = 1
+			default:
+				position.Column++
+			}
+		}
+		return position
+	}
+
+	t.Run("eof-after-bos-points-to-unclosed-dictionary", func(t *testing.T) {
+		source := append([]byte(nil), base...)
+		_, err := ParseSource(source)
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok {
+			t.Fatalf("ParseSource() error = %T (%v), want *SyntaxError", err, err)
+		}
+		if syntaxErr.Message != "unterminated dictionary; expected >>" {
+			t.Fatalf("SyntaxError message = %q, want unterminated dictionary", syntaxErr.Message)
+		}
+		want := positionAt(source, len(source))
+		if syntaxErr.Position != want {
+			t.Errorf("EOF SyntaxError position = %+v, want %+v after BOS payload", syntaxErr.Position, want)
+		}
+	})
+
+	t.Run("mismatched-closer-after-bos-points-to-closer", func(t *testing.T) {
+		source := append(append([]byte(nil), base...), '}')
+		_, err := ParseSource(source)
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok {
+			t.Fatalf("ParseSource() error = %T (%v), want *SyntaxError", err, err)
+		}
+		if syntaxErr.Message != "mismatched closing delimiter }" {
+			t.Fatalf("SyntaxError message = %q, want mismatched closing delimiter", syntaxErr.Message)
+		}
+		want := positionAt(source, len(source)-1)
+		if syntaxErr.Position != want {
+			t.Errorf("mismatched-closer SyntaxError position = %+v, want %+v", syntaxErr.Position, want)
+		}
+	})
+}
+
 // TestParseSourceBOSInDictionaryKeyAndValuePositions verifies that distinct
 // binary envelopes are retained as ordered dictionary operands.
 func TestParseSourceBOSInDictionaryKeyAndValuePositions(t *testing.T) {
