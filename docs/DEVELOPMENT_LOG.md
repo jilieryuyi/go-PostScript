@@ -8455,3 +8455,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - CI #3594 (`50607630955`, job `156156499976`) remains queued with no steps/logs; no final test conclusion.
 - Earlier #3592 logs: Lexer/Parser coverage and coverage enforcement passed, Race passed, Fuzz Lexer/Parser source/Parser token-stream targets passed, and Vet passed. The gofmt gate failed and `go test ./...` was skipped. Both formatting defects were corrected in commits `236a097` and `4e676a3`.
 - Source inspection confirms comment scanning terminates on CR/LF/Form Feed and the cross-product test checks post-comment tokenization for each. CI validation still pending.
+
+
+## Increment 1415 — 2026-12-20: binary-introducer comment-at-EOF matrix
+- Extended `TestLexBinaryTokenIntroducersRemainDataInStringsAndComments` in the existing `lexer/lexer_test.go`. All 32 bytes 128–159 are now checked in comments that run to EOF; assertions require a single EOF token with exact start/end source-end coordinates.
+- Test-only commit: `c2fcae961685451e62ce7bc10a90dfba712bb8d4`.
+- No production changes or additional test files. Formatting and execution remain unverified pending CI.
+- Prior CI #3594 remained queued; replacement run was not visible at the last check.
