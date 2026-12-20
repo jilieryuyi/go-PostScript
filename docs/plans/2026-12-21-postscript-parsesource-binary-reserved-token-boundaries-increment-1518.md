@@ -69,3 +69,16 @@ PLANNED — no implementation changes yet.
 - [x] Both 100.0% statement coverage enforcement checks passed.
 - [x] Race detector passed.
 - [ ] Three Fuzz targets, Vet, diagnostics, and workflow terminal success remain pending.
+
+
+### Final acceptance — CI #3810
+- [x] CI #3810 / run 50677862710 completed SUCCESS on source SHA 4ab7a35cd6fa3a0c4851bf0a8d777ad33b1c9255.
+- [x] gofmt and `go test ./...` passed.
+- [x] Lexer and Parser statement coverage enforcement passed at 100.0% each.
+- [x] Race detector passed.
+- [x] Lexer grammar Fuzz passed.
+- [x] Parser source grammar Fuzz passed.
+- [x] Parser arbitrary-token-stream Fuzz passed.
+- [x] `go vet ./...` passed.
+- [x] Test/race diagnostics and coverage reports uploaded successfully.
+- Status: COMPLETED.
