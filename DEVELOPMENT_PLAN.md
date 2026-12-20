@@ -1100,3 +1100,11 @@
 - [ ] Keep tests in parser/parser_test.go; no new test file.
 - [ ] Validate all hosted CI gates and repair failures before closure.
 - Detailed plan archived: docs/plans/2026-12-20-plrm-numeric-grammar-public-parse-source-integration-increment-1466.md.
+
+
+### Increment 1466 implementation update
+- [x] Audited PLRM Lexer numeric tests against the existing public Parser integration; found missing deterministic AST value/spelling/span assertions across numeric categories.
+- [x] Added ParseSource table cases for decimal/signed/radix integers, decimal/exponent reals, and malformed numeric-lookalike names.
+- [x] Asserted AST token kind/value, execution flag, raw spelling/source slice, and exact byte/line/column spans.
+- [x] Extended FuzzParseSourcePublicAPIParity; tests remain in parser/parser_test.go.
+- [ ] Hosted CI validation pending for source commit `070a6ea7ba5e392e7cf1cc18510bd444e1d81135`.
