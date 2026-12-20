@@ -41,3 +41,8 @@ Strengthen the public Lexer → Parser integration matrix by validating all prin
 - [x] No production changes and no new test files.
 - Source commit: `1b599c221587ea7556323eb1905f2ff19d7adaba`.
 - [ ] Hosted CI validation pending.
+
+## CI formatting correction
+- [x] CI #3648 identified a gofmt failure before tests ran; the source edit had one extra blank line before the appended test declaration.
+- [x] Removed the extra blank line in source commit `41e5168fdcdc0e1f083073d0c41ea607a270a2e9`.
+- [ ] Validate the formatting-fix commit through every hosted CI gate.
