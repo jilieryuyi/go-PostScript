@@ -2617,3 +2617,14 @@
 - Corrected the W-rooted dual-cycle regression: because W is active, X.Z materializes an empty cycle closure at W rather than expanding another W->X path. The X.Y->X closure and scalar sibling are also asserted explicitly.
 - Commit: `3f835d465b4d2554d025c510df02049d4f6c154b`.
 - New CI #50591252299 queued.
+
+
+
+## 2026-12-20 — Increment 1367: nested W-rooted cycle closure
+- 检查 Go CI #50591252299 的普通测试和 Race 日志，确认失败仍集中于 `FuzzBinaryObjectNodeSharedNodeDualCycleRetryParity` 的 W-rooted AST 断言。
+- 按对象图追踪：`W -> X -> Z -> W -> X`。从 W 开始遍历时，W 与 X 均已处于活动路径；X 的 Z 子节点和其 W 子节点仍需物化，最终由 W.X 生成指向活动 X 的空闭合节点。
+- 修正既有 `assertFromW`：检查 Z 节点、W 子节点以及 W.X 空闭合节点；同步澄清注释和失败标签。
+- 只修改 `parser/parser_test.go` 既有测试，不新增测试文件，不修改生产解析器语义。
+- 代码提交：`e628208509e5b5deda602821a198500cdf96734e`；注释修订：`ec7b99458a5b6405c89f40ebe62d21277e1d33a5`。
+- 增量计划：`docs/plans/2026-12-20-bos-cycle-nested-closure-increment-1367.md`。
+- 前一轮 CI #50591252299：格式检查、Lexer/Parser 100% 语句覆盖率、三组 Fuzz 和 Vet 通过；普通测试与 Race 因该断言失败。修订后的完整 CI 尚待执行，不提前宣称通过。
