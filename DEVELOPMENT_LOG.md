@@ -2299,3 +2299,11 @@
 ## 2026-12-20 — Increment 1331 composite fixture capacity
 - Increased the operand-stack capacity in the nested-composite access test to 16 because the test deliberately retains failed-operation operands and is not intended to test stack overflow.
 - Current-source CI #3494 / 50584118822 is queued; #3493 was cancelled by this update.
+
+
+### 2026-12-20 — Increment 1332: Parser CI regression reconciliation
+- Inspected #3487 diagnostics. Formatting, Lexer/Parser 100.0% coverage, fuzz, and vet passed on its older source; full tests failed in Parser and VM. Newer #3493 was pending with no runner output, so no current-source pass is claimed.
+- Corrected two stale Parser test assumptions in the existing parser/parser_test.go: byte-147 lexical diagnostic and resolver parity pipeline (parser-stage resolution).
+- Kept all Parser tests in parser/parser_test.go; no new test file was added.
+- Archived plan: docs/plans/2026-12-20-parser-ci-regression-reconciliation-increment-1332.md.
+- Next: validate on current main, then fix only failures reproduced by the latest CI run; preserve completed/pending markers in plan and status.
