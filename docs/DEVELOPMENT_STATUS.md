@@ -8922,3 +8922,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Fixed the existing six-record/six-child BOS fixture to declare six top-level roots instead of eight.
 - [x] Test-only change committed as 3f9f04d; Parser production code unchanged.
 - [ ] CI #3586 (50605572755) is queued; baseline, Race, coverage, fuzz, and vet validation remain pending.
+
+
+## Increment 1410 checkpoint
+- [x] BOS fixture count corrected (8 to 6) in parser/parser_test.go; production code unchanged.
+- [x] Plan, status, and log records incrementally archived.
+- [ ] CI #3586 (50605572755), job 156150005618, remains queued without steps/logs. No green result claimed.
