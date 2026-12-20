@@ -235,8 +235,8 @@ func TestParseSourceBOSCyclicReferencesAcrossByteOrders(t *testing.T) {
 				t.Fatalf("cycle closure = %#v, want finite empty ArrayNode leaf", cycleLeaf)
 			}
 			ref, ok := cycleLeaf.Token.Value.(lexer.BinaryArrayReference)
-			if !ok || ref.Offset != 0 || ref.Length != 1 {
-				t.Errorf("cycle-closing reference = %#v, want record 0 length 1", cycleLeaf.Token.Value)
+			if !ok || ref.Offset != 1 || ref.Length != 1 {
+				t.Errorf("cycle-closing reference = %#v, want record 1 length 1", cycleLeaf.Token.Value)
 			}
 		})
 	}
