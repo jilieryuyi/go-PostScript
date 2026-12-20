@@ -1788,3 +1788,9 @@
 - [x] CI #3767 (run `50668735967`) identified a Go formatting failure; the standard-library imports in `parser/parser_test.go` were reordered.
 - [x] Formatting-only correction committed as `b95bbac61b9644aeb38d203ee027c9edac596a09`.
 - [ ] Replacement CI validation pending; increment remains IN PROGRESS.
+
+
+### Increment 1503 CI follow-up — second formatting correction
+- [x] CI #3768 (run `50668804049`) again failed the formatting gate; the prior import correction had reversed `encoding/binary` and `errors`.
+- [x] Restored `encoding/binary` before `errors` in commit `4888a3f4278521e8f316759cbd85d47e052e0663`.
+- [ ] Replacement CI pending; increment remains IN PROGRESS.
