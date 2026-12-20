@@ -6044,7 +6044,7 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Add positive finite source-to-AST cases to the existing `parser/parser_test.go`, including signed zero, subnormal and maximum finite values.
 - [ ] Verify exact AST values, sign bits, and following-token offsets.
 - [ ] Wait for CI #3390 to start/finish before another Go-source push, because the workflow concurrency group cancels in-progress runs.
-- [ ] CI #3416 (run `50570079130`) is queued; await results before marking validation complete.
+- [ ] CI #3419 (run `50570377720`, commit `0e36511`) is queued; await results before marking validation complete.
 - Status: implementation committed; CI validation pending. No tests are claimed as run.
 
 ### 2026-12-20 — Increment 1259 implementation
@@ -6189,8 +6189,8 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 ## Increment 1271 — BOS character-data/object-record boundaries
 - [x] Archive `docs/plans/2026-12-20-bos-character-data-record-boundary-increment-1271.md` before implementation.
-- [x] Corrected record scanning so valid unaligned character-data starts do not create a fictitious partial record (`d305fe0`).
-- [x] Preserved strict out-of-range and overlap rejection; array-reference diagnostics now use the established boundary message.
+- [x] Restored strict 8-byte record-boundary validation; unaligned character-data offsets remain invalid (`6611f9a`).
+- [x] Kept out-of-sequence array references distinct from references that enter/cross character data; overlap diagnostics retain legacy wording (`0e36511`).
 - [ ] Keep regression tests in `lexer/lexer_test.go`; no new test files.
 - [ ] Run focused/full CI, Race, 100% Lexer/Parser coverage, Fuzz, and Vet.
 - Status: plan archived; implementation pending.
