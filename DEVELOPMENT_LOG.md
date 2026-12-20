@@ -609,3 +609,10 @@
 - CI #3617 (run `50613409386`, source SHA `35773cafefbacaaaab7f10de71f2ea8ba615343e`) failed gofmt due to struct field alignment. Its parser test and Race steps also identified that the dictionary AST contains both key and value operands, while the new test expected one child.
 - Corrected field alignment in `e4674b36e1eb4d25fbaf31ad2ea8eab27642c392`; corrected dictionary AST child count and BOS child index in `de01aa700014a7873123c7b357c416fee475f850`.
 - The failure was confined to test formatting/expectations; no production changes were made. CI #3619 (run `50613646814`) validates the final source revision and is pending.
+
+
+## Increment 1434 validation closure
+- Final source commit: `de01aa700014a7873123c7b357c416fee475f850`.
+- CI #3619 (run `50613646814`) completed successfully: gofmt, `go test ./...`, Lexer and Parser each at 100.0% statement coverage with coverage gate, Race, all three configured Fuzz targets, and Vet.
+- The twelve source-level combinations (BOS token types 128–131 × array/procedure/dictionary) passed both depth-2 rejection and exact depth-3 acceptance assertions.
+- CI #3617 formatting and dictionary AST test expectation failures were corrected; no production code changes were needed.
