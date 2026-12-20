@@ -6175,3 +6175,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run focused/full tests, gofmt, race, fuzz, vet, and inspect CI diagnostics; no validation result is claimed until observed.
 - [x] Confirmed the prior negative-half `round` concern is a false positive against Adobe PLRM Third Edition §8.2; existing greater-integer tie behavior is correct and must remain unchanged.
 - Status: plan archived; implementation pending.
+
+
+## Increment 1270 — CI rounding expectation correction and VM baseline triage
+- [x] Archive `docs/plans/2026-12-20-ci-rounding-expectation-and-vm-baseline-triage-increment-1270.md` before test/source changes.
+- [ ] Correct `round(-2.5)` test expectation to -2 in existing `vm/vm_test.go`; leave production rounding unchanged.
+- [ ] Triage remaining VM failures by evidence; distinguish invalid fixtures from implementation defects.
+- [ ] Re-run and inspect CI tests, Race, Lexer/Parser 100% coverage, fuzz, and vet.
+- Status: plan archived; correction pending.
