@@ -34,3 +34,12 @@ Use existing `parser/parser_test.go` and `FuzzParserNeverPanics`. Do not add a n
 ## Risks / constraints
 - Hex-string EOF diagnostics may point to the opening delimiter; use the Lexer contract as the source of truth and assert exact byte/line/column.
 - A valid root before the malformed string must not be exposed as a partial Program.
+
+ 
+## Implementation update
+- Added a table-driven public ParseSource test for missing hex payload/terminator, a one-nibble payload at EOF, an even-length payload missing its terminator, and a CRLF-prefixed EOF case.
+- The test compares the public API's `*lexer.LexError` with `lexer.New(source).All()`, asserts nil Program, the exact unterminated-hex diagnostic, and exact opening-delimiter byte/line/column.
+- Added representative malformed hex-string seeds to existing `FuzzParserNeverPanics`; CRLF seed uses explicit source bytes.
+- Tests remain consolidated in `parser/parser_test.go`; no production changes and no new test files.
+- Final source candidate: `bd1670a26ac389713cc7785e594aaa20addc6c8c`.
+- Hosted CI validation pending.
