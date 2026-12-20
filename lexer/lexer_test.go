@@ -1751,6 +1751,41 @@ func TestLexNamesPreserveNonASCIIBytesAndBytePositions(t *testing.T) {
 	}
 }
 
+// TestLexEveryDelimiterTerminatesLiteralName verifies the complete PLRM
+// delimiter set at the boundary of a literal name, including delimiters that
+// begin compound tokens or comments. Only the name token is requested so the
+// delimiter itself need not form a complete program.
+func TestLexEveryDelimiterTerminatesLiteralName(t *testing.T) {
+	for _, delimiter := range []byte{'(', ')', '<', '>', '[', ']', '{', '}', '/', '%'} {
+		t.Run(fmt.Sprintf("0x%02x", delimiter), func(t *testing.T) {
+			source := append([]byte("/left"), delimiter)
+			lexer := New(source)
+			token, err := lexer.Next()
+			if err != nil {
+				t.Fatalf("Next() error = %v", err)
+			}
+			if token.Kind != LiteralName {
+				t.Errorf("token kind = %s, want %s", token.Kind, LiteralName)
+			}
+			if token.Value != "left" {
+				t.Errorf("token value = %#v, want %q", token.Value, "left")
+			}
+			if token.Text != "/left" {
+				t.Errorf("token text = %q, want %q", token.Text, "/left")
+			}
+			if token.Start != (Position{Offset: 0, Line: 1, Column: 1}) {
+				t.Errorf("token start = %+v, want offset 0 at 1:1", token.Start)
+			}
+			if token.End != (Position{Offset: 5, Line: 1, Column: 6}) {
+				t.Errorf("token end = %+v, want offset 5 at 1:6", token.End)
+			}
+			if lexer.off != 5 {
+				t.Errorf("lexer offset after name = %d, want delimiter boundary 5", lexer.off)
+			}
+		})
+	}
+}
+
 func TestLexNameDelimiterBoundaries(t *testing.T) {
 	tests := []struct {
 		source string
