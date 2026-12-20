@@ -8896,3 +8896,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Recorded #3528 evidence: Lexer/Parser statement coverage 100.0%, fuzz and vet pass; ordinary and Race failures traced to one corrected test assertion.
 - [ ] #3529 queued for validation of commit `a58e0b3`.
 - [ ] Full PLRM grammar/encoding conformance remains open and separate from Go statement coverage.
+
+
+## Increment 1376 — Mixed ASCII/binary lexical context audit
+- Audited `Next`, word/name scanners, parenthesized strings, comment skipping, and current mixed-encoding fixtures.
+- Existing tests cover representative binary introducers in strings/comments and exhaustive byte classifiers, but not all 32 introducer values as inert data in both contexts.
+- Planned the missing matrix in the existing `lexer/lexer_test.go`; source changes are intentionally deferred while CI #3529 is queued.
