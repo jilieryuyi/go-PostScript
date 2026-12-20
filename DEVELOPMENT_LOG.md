@@ -387,3 +387,10 @@
 - Increment 1407：新增 `TestLexExecutableNameKindsStopAtEveryDelimiter`，分别覆盖 executable Name 与 ImmediatelyEvaluatedName 对十个 ASCII 定界符的边界；断言 token kind/value/Text、字节位置及 lexer 停留在 delimiter 前。测试仍在 `lexer/lexer_test.go`，未新增文件。
 - Increment 1406 对应 CI run 50603286286 持续排队且无执行步骤，已被新源码提交取消。替代 run 50603482976 对应源码 SHA `9b4774a5b2d3aa5a39c851982d9b0c4db4c5a487`，同时覆盖 1406 和 1407；最新状态 pending/queued，未宣称通过。
 - Plan: `docs/plans/2026-12-20-postscript-executable-name-delimiter-matrix-increment-1407.md`。
+
+
+## 2026-12-20 — Increment 1408 planned
+- 已审查 0x80–0x9f 全部二进制 token introducer 的现有名称边界用例：覆盖 executable、literal、immediately-evaluated 三类名称，但尚未逐项断言 Token.Text 与起止位置。
+- 下一增量只增强现有 `TestLexerEveryBinaryIntroducerTerminatesWordAndName`，检查完整源文本及 byte-based Start/End 坐标，不另建测试文件。
+- 修改前先复查 CI run 50603482976（当前 pending/queued）。
+- Plan: `docs/plans/2026-12-20-postscript-binary-introducer-name-span-matrix-increment-1408.md`。
