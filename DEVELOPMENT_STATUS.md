@@ -2375,3 +2375,10 @@
 - [x] Race, all three Fuzz targets, Vet, and diagnostics passed.
 - [x] Fixed field alignment in source commit d1a86a4aaabeec4dc0d97b6bced9ff84f6db8b47.
 - [ ] Replacement full CI pending.
+
+
+### Increment 1521 — CI #3817 final formatting diagnosis
+- [x] Remaining gofmt diff was isolated to name/raw field alignment in malformedCase.
+- [x] Race, all three Fuzz targets, Vet, and diagnostics passed.
+- [x] Corrected struct alignment in source commit 0533c69383ff72ebd4f0a3dbca29e6904ba62789.
+- [ ] Replacement CI pending.
