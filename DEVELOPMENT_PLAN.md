@@ -6896,3 +6896,18 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Verify 100.0% Lexer/Parser coverage, race, fuzz, and vet on current source; no current-source pass is claimed yet.
 - CI #3488 / 50581136614 is stale (`86a963b2`), with a gofmt failure and race failure; its coverage gate passed. Do not attribute those results to current HEAD. Earlier #3487 is also stale and its detailed job-log download is unavailable.
 - [ ] Repair only failures reproduced or clearly attributable to current source. Continue independent implementation if CI stalls; do not rotate concurrency groups without new evidence.
+
+
+### Increment 1330 — CI result update
+- Current-source Go CI #3487 / 50582411346 completed on source `ffb39d07`: gofmt passed; Lexer and Parser coverage jobs succeeded and the 100.0% enforcement gate passed; all three fuzz jobs and `go vet` passed.
+- `go test ./...` failed in Parser and VM. The race-suite invocation also failed on the same test failures; its log contains no `WARNING: DATA RACE` report. Lexer and Object packages passed.
+- Downloaded and inspected `go-ci-diagnostics-3487.zip`; grouped failures are archived in Increment 1331. Do not mark full tests or race as passed.
+- Increment 1330 plan archive remains: `docs/plans/2026-12-20-current-ci-and-vm-scope-guard-increment-1330.md`.
+
+### 2026-12-20 — Increment 1331: VM CI regression reconciliation
+- [x] Retrieved the current-source CI diagnostics artifact and extracted the failing test groups.
+- [x] Confirmed gofmt, 100.0% Lexer/Parser coverage, all three fuzz jobs, and vet passed on the tested source.
+- [x] Confirmed full tests and race failed due to test failures; no data-race warning was reported.
+- [x] Archived the VM remediation plan at `docs/plans/2026-12-20-vm-ci-regression-reconciliation-increment-1331.md`.
+- [ ] Correct clear VM fixture/order mistakes and reconcile outdated assertions in existing `vm/vm_test.go`.
+- [ ] Re-run focused/full tests and address remaining failures from new diagnostic artifacts.
