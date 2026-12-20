@@ -184,7 +184,7 @@ func TestNewWithMaxDepthAndSystemNameResolver(t *testing.T) {
 			calls++
 			return "resolved", true
 		})
-		program, err := NewWithMaxDepthAndSystemNameResolver(tokens, 2, resolver).Parse()
+		program, err := NewWithMaxDepthAndSystemNameResolver(tokens, 1, resolver).Parse()
 		syntaxErr, ok := err.(*SyntaxError)
 		if program != nil || !ok || syntaxErr.Message != "binary object nesting depth exceeded" {
 			t.Fatalf("Parse() = (%#v, %v), want binary nesting-depth SyntaxError", program, err)
@@ -203,7 +203,7 @@ func TestNewWithMaxDepthAndSystemNameResolver(t *testing.T) {
 			}
 			return "resolved", true
 		})
-		program, err := NewWithMaxDepthAndSystemNameResolver(tokens, 3, resolver).Parse()
+		program, err := NewWithMaxDepthAndSystemNameResolver(tokens, 2, resolver).Parse()
 		if err != nil {
 			t.Fatalf("Parse() error = %v", err)
 		}
@@ -211,9 +211,13 @@ func TestNewWithMaxDepthAndSystemNameResolver(t *testing.T) {
 			t.Fatalf("Resolver calls = %d, want exactly one", calls)
 		}
 		if program == nil || len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 1 ||
-			program.Nodes[0].Children[0].Token.Kind != lexer.Name ||
-			program.Nodes[0].Children[0].Token.Value != "resolved" {
-			t.Fatalf("Parse() program = %#v, want nested resolved executable name", program)
+			program.Nodes[0].Children[0].Token.Kind != lexer.BinaryObjectSequence ||
+			len(program.Nodes[0].Children[0].Children) != 1 {
+			t.Fatalf("Parse() program = %#v, want array containing one BOS wrapper", program)
+		}
+		resolved := program.Nodes[0].Children[0].Children[0]
+		if resolved.Token.Kind != lexer.Name || resolved.Token.Value != "resolved" || !resolved.Executable {
+			t.Fatalf("resolved BOS child = %#v, want executable resolved name", resolved)
 		}
 	})
 	t.Run("nonpositive depth uses safe default", func(t *testing.T) {
@@ -9988,10 +9992,11 @@ func TestParseSourceWithMaxDepthAndSystemNameResolver(t *testing.T) {
 			t.Fatalf("Resolver calls = %d, want exactly one", calls)
 		}
 		if program == nil || len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 1 ||
-			len(program.Nodes[0].Children[0].Children) != 1 {
-			t.Fatalf("program = %#v, want two nested arrays containing one BOS name", program)
+			len(program.Nodes[0].Children[0].Children) != 1 ||
+			len(program.Nodes[0].Children[0].Children[0].Children) != 1 {
+			t.Fatalf("program = %#v, want two arrays, a BOS wrapper, and one name", program)
 		}
-		got := program.Nodes[0].Children[0].Children[0]
+		got := program.Nodes[0].Children[0].Children[0].Children[0]
 		if got.Token.Kind != lexer.Name || got.Token.Value != "resolved" || !got.Executable {
 			t.Fatalf("BOS name = %#v, want resolved executable name", got)
 		}
@@ -15054,8 +15059,8 @@ func TestParseRepeatedBOSTokensResetCycleExpansionState(t *testing.T) {
 	if secondCycle.Token.Text == "mutated-first-token" {
 		t.Fatal("mutating first BOS expansion changed the second expansion")
 	}
-	if p.pos != 4 || p.depth != 0 {
-		t.Errorf("parser state after success = pos %d depth %d, want 2/0", p.pos, p.depth)
+	if p.pos != 3 || p.depth != 0 {
+		t.Errorf("parser state after success = pos %d depth %d, want 3/0", p.pos, p.depth)
 	}
 }
 
@@ -15862,8 +15867,15 @@ func FuzzParseSourceWithSystemNameResolverParity(f *testing.F) {
 					t.Fatalf("Type 3 child %d = %#v executable=%t, want %s %q executable=%t", i, child.Token, child.Executable, wantKind, wantValue, executable[i])
 				}
 			case 6:
-				if child.Token.Kind != lexer.ImmediatelyEvaluatedName || child.Token.Value != wantValue || child.Executable {
-					t.Fatalf("Type 6 child %d = %#v executable=%t, want immediately evaluated %q", i, child.Token, child.Executable, wantValue)
+				if child.Token.Kind != lexer.ImmediatelyEvaluatedName || child.Executable {
+					t.Fatalf("Type 6 child %d = %#v executable=%t, want non-executable immediately evaluated name", i, child.Token, child.Executable)
+				}
+				if indices[i]%11 == 10 {
+					if encoded, ok := child.Token.Value.(lexer.EncodedSystemName); !ok || encoded.Index != indices[i] {
+						t.Fatalf("unresolved Type 6 child %d = %#v, want encoded index %d", i, child.Token, indices[i])
+					}
+				} else if child.Token.Value != wantValue {
+					t.Fatalf("resolved Type 6 child %d = %#v, want %q", i, child.Token, wantValue)
 				}
 			default:
 				t.Fatalf("unexpected generated BOS object kind %d", kinds[i])
@@ -18962,7 +18974,23 @@ func FuzzBinaryObjectNodeSharedNodeDualCycleRetryParity(f *testing.F) {
 			if node.Kind != ArrayNode || len(node.Children) != 1 {
 				t.Fatalf("%s Y = %#v, want X child", label, node)
 			}
-			assertFullX(node.Children[0], label+" X")
+			// Y is the active root on this traversal path, so X's Y edge
+			// closes immediately instead of materializing another Y node.
+			x := node.Children[0]
+			if x.Kind != ArrayNode || len(x.Children) != 3 {
+				t.Fatalf("%s X = %#v, want Y/Z/scalar", label, x)
+			}
+			assertEmptyClosure(x.Children[0], label+" X.Y→active Y")
+			z := x.Children[1]
+			if z.Kind != ArrayNode || len(z.Children) != 1 {
+				t.Fatalf("%s Z = %#v, want W child", label, z)
+			}
+			w := z.Children[0]
+			if w.Kind != ArrayNode || len(w.Children) != 1 {
+				t.Fatalf("%s W = %#v, want active X closure", label, w)
+			}
+			assertEmptyClosure(w.Children[0], label+" W→active X")
+			assertScalar(x.Children[2], label+" scalar")
 		}
 		assertFromZ := func(node Node, label string) {
 			t.Helper()
