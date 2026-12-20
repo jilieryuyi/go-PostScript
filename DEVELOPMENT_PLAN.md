@@ -6248,3 +6248,9 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Archive investigation and reorder context stack identity validation before secondary dictionary validation errors.
 - [ ] Validate focused/full VM tests and Race in CI.
 - Status: runtime change committed; CI pending.
+
+
+## Increment 1279 — context stack replacement error expectation
+- [x] Archive plan and correct the existing table-driven VM regression test without changing runtime behavior.
+- [ ] Validate VM suite and Race in CI.
+- Status: test-only correction committed; CI pending.
