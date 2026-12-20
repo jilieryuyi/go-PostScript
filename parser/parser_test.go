@@ -19865,6 +19865,32 @@ func TestNestedCompositeErrorPositionIsIndependentOfRollbackCursor(t *testing.T)
 // TestCompositeDiagnosticsTrackMixedNewlineSourcePositions checks that
 // nested failures and unterminated composites report lexer positions exactly
 // across CRLF and LF line endings.
+// tokensWithIllegalMarker lexes the valid source prefix and inserts an explicit
+// Illegal token at the marker's source position. The lexer reports malformed
+// lexical input as an error; it does not synthesize lexer.Illegal tokens.
+func tokensWithIllegalMarker(t *testing.T, source string, marker byte) []lexer.Token {
+	t.Helper()
+	index := strings.IndexByte(source, marker)
+	if index < 0 {
+		t.Fatalf("source %q does not contain marker %q", source, marker)
+	}
+	tokens, err := lexer.New([]byte(source[:index])).All()
+	if err != nil {
+		t.Fatalf("lex valid source prefix: %v", err)
+	}
+	if len(tokens) == 0 || tokens[len(tokens)-1].Kind != lexer.EOF {
+		t.Fatalf("valid prefix tokens do not end in EOF: %#v", tokens)
+	}
+	position := tokens[len(tokens)-1].Start
+	tokens = tokens[:len(tokens)-1]
+	end := lexer.Position{Offset: position.Offset + 1, Line: position.Line, Column: position.Column + 1}
+	tokens = append(tokens,
+		lexer.Token{Kind: lexer.Illegal, Text: string([]byte{marker}), Start: position, End: end},
+		lexer.Token{Kind: lexer.EOF, Start: end, End: end},
+	)
+	return tokens
+}
+
 func TestCompositeDiagnosticsTrackMixedNewlineSourcePositions(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -19893,23 +19919,21 @@ func TestCompositeDiagnosticsTrackMixedNewlineSourcePositions(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			tokens, err := lexer.New([]byte(tt.source)).All()
-			if err != nil {
-				t.Fatalf("lex source: %v", err)
-			}
+			tokens := tokensWithIllegalMarker(t, tt.source, '@')
 			var illegal *lexer.Token
 			for i := range tokens {
-				if tokens[i].Kind == lexer.ArrayEnd {
+				if tokens[i].Kind == lexer.Illegal {
 					illegal = &tokens[i]
+					break
 				}
 			}
 			if illegal == nil {
-				t.Fatal("lexer produced no Illegal token")
+				t.Fatal("fixture produced no Illegal token")
 			}
 			if illegal.Start != tt.position {
-				t.Fatalf("lexer illegal-token position = %+v, want %+v", illegal.Start, tt.position)
+				t.Errorf("illegal-token position = %+v, want %+v", illegal.Start, tt.position)
 			}
-			_, err = New(tokens).Parse()
+			_, err := New(tokens).Parse()
 			syntaxErr, ok := err.(*SyntaxError)
 			if !ok {
 				t.Fatalf("Parse() error = %T (%v), want *SyntaxError", err, err)
@@ -20917,10 +20941,7 @@ func TestParseDiscardsPartialProgramAfterCompositePrefixFailure(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			tokens, err := lexer.New([]byte(tt.source)).All()
-			if err != nil {
-				t.Fatalf("lex source: %v", err)
-			}
+			tokens := tokensWithIllegalMarker(t, tt.source, '@')
 			failureIndex := -1
 			for i, tok := range tokens {
 				if tok.Kind == lexer.Illegal {
