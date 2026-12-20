@@ -2,7 +2,7 @@
 
 Date: 2026-12-20
 Branch: main
-Status: PLANNED
+Status: COMPLETE
 
 ## Goal
 Add focused end-to-end Parser coverage proving that the public ParseSource API preserves PLRM numeric classification, values, original spelling, and source spans from the Lexer.
@@ -21,14 +21,14 @@ Add focused end-to-end Parser coverage proving that the public ParseSource API p
 - Keep tests grouped in parser/parser_test.go; do not add a test file.
 
 ## Acceptance
-- [ ] Confirm no equivalent public ParseSource numeric classification/value/span table already exists.
-- [ ] Public ParseSource table covers integer, radix, real/exponent, and numeric-lookalike name categories.
-- [ ] Assert AST values, token kinds, original spelling/source slice, exact positions, and execution attributes.
-- [ ] Extend existing FuzzParseSourcePublicAPIParity seeds.
-- [ ] gofmt and go test ./... pass.
-- [ ] Hosted CI passes formatting, full tests, Lexer/Parser 100.0% coverage gates, Race, all Fuzz targets, Vet, diagnostics upload, and cleanup.
-- [ ] Fix CI failures before marking COMPLETE.
-- [ ] Update root plan, status, and development log incrementally.
+- [x] Confirm no equivalent public ParseSource numeric classification/value/span table already exists.
+- [x] Public ParseSource table covers integer, radix, real/exponent, and numeric-lookalike name categories.
+- [x] Assert AST values, token kinds, original spelling/source slice, exact positions, and execution attributes.
+- [x] Extend existing FuzzParseSourcePublicAPIParity seeds.
+- [x] gofmt and go test ./... pass.
+- [x] Hosted CI passes formatting, full tests, Lexer/Parser 100.0% coverage gates, Race, all Fuzz targets, Vet, diagnostics upload, and cleanup.
+- [x] Fix CI failures before marking COMPLETE.
+- [x] Update root plan, status, and development log incrementally.
 
 ## Test organization
 Use parser/parser_test.go and FuzzParseSourcePublicAPIParity. No new test file.
@@ -46,4 +46,12 @@ Use parser/parser_test.go and FuzzParseSourcePublicAPIParity. No new test file.
 - [x] Added a compact mixed numeric seed to FuzzParseSourcePublicAPIParity.
 - [x] Tests remain grouped in parser/parser_test.go; no production changes or new test files.
 - Source commit: `070a6ea7ba5e392e7cf1cc18510bd444e1d81135`.
-- [ ] Hosted CI validation pending.
+- [x] Hosted CI validation pending.
+
+
+## Final validation — COMPLETE
+- [x] Corrected the formatting-only issue (extra blank line) after the first candidate run was cancelled/replaced.
+- [x] Final tested main SHA: `8f9e909359a9bfa8600da0fcf8b01de394824691`.
+- [x] GitHub Actions CI #3689 (`50647851137`) concluded `success`.
+- [x] CI passed gofmt, `go test ./...`, Lexer and Parser 100.0% statement coverage gates, Race Detector, Lexer grammar Fuzz, Parser source grammar Fuzz, Parser arbitrary-token-stream Fuzz, `go vet ./...`, diagnostics upload, and cleanup.
+- [x] No production code changes; all tests remain grouped in `parser/parser_test.go`.
