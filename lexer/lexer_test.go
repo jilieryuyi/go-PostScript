@@ -4702,6 +4702,57 @@ func TestLexEveryHighBitNameByteBeforeEveryBinaryIntroducer(t *testing.T) {
 	}
 }
 
+// TestLexAllEveryHighBitNameByteBeforeEveryBinaryIntroducer verifies that
+// All() preserves the same lexical error, partial-result, and cursor contract
+// as repeated Next() calls for the complete high-bit name boundary matrix.
+func TestLexAllEveryHighBitNameByteBeforeEveryBinaryIntroducer(t *testing.T) {
+	nameForms := []struct {
+		name   string
+		prefix []byte
+	}{
+		{name: "executable", prefix: nil},
+		{name: "literal", prefix: []byte{'/'}},
+		{name: "immediately-evaluated", prefix: []byte{'/', '/'}},
+	}
+
+	for _, form := range nameForms {
+		form := form
+		for highByte := 0xA0; highByte <= 0xFF; highByte++ {
+			highByte := byte(highByte)
+			for introducer := 0x80; introducer <= 0x9F; introducer++ {
+				introducer := byte(introducer)
+				t.Run(fmt.Sprintf("%s/0x%02x/0x%02x", form.name, highByte, introducer), func(t *testing.T) {
+					nameBytes := append(append([]byte(nil), form.prefix...), highByte)
+					source := append(append([]byte(nil), nameBytes...), introducer)
+					lexer := New(source)
+
+					tokens, err := lexer.All()
+					if err == nil {
+						t.Fatalf("All() tokens = %#v, want truncated binary-token error", tokens)
+					}
+					if tokens != nil {
+						t.Fatalf("All() returned partial tokens %#v, want nil on lexical failure", tokens)
+					}
+					var lexErr *LexError
+					if !errors.As(err, &lexErr) {
+						t.Fatalf("All() error = %T (%v), want *LexError", err, err)
+					}
+
+					introducerOffset := len(nameBytes)
+					wantPosition := Position{Offset: introducerOffset, Line: 1, Column: introducerOffset + 1}
+					if lexErr.Position != wantPosition {
+						t.Errorf("All() LexError position = %+v, want introducer position %+v", lexErr.Position, wantPosition)
+					}
+					if lexer.off != introducerOffset+1 {
+						t.Errorf("cursor after All() error = %d, want %d (introducer consumed, payload absent)",
+							lexer.off, introducerOffset+1)
+					}
+				})
+			}
+		}
+	}
+}
+
 func TestLexHashDoesNotEscapeNameDelimiters(t *testing.T) {
 	tests := []struct {
 		source string

@@ -1467,3 +1467,11 @@
 
 ### Increment 1479 plan precision note
 - Inspection of scanBinary confirms the scanner consumes the introducer byte before validating the payload. Therefore the expected LexError.Position.Offset is the introducer offset, while lexer.off after a truncated token is one byte later. Tests will assert both distinct positions.
+
+
+### Increment 1479 implementation
+- Added `TestLexAllEveryHighBitNameByteBeforeEveryBinaryIntroducer` to lexer/lexer_test.go.
+- Reused the 0xA0–0xFF × 0x80–0x9F matrix for executable, literal, and immediately-evaluated names (9,216 cases).
+- Verified All() returns nil partial tokens, errors.As resolves *LexError at the exact introducer position, and lexer.off is exactly one byte after the consumed introducer.
+- Inspection of scanBinary established the distinct expected positions: LexError.Position points to the introducer; the scanner cursor advances past that byte before payload validation.
+- No production changes or new test files. Full hosted CI validation pending.
