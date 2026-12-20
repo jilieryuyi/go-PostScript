@@ -21816,10 +21816,10 @@ func TestInterpreterExecutionStackExactCapacityAndNestedExpansion(t *testing.T) 
 		if err := interpreter.Execute(&object.Program{Objects: []object.Object{procedure, exec}}); err != nil {
 			t.Fatalf("Execute at exact procedure capacity: %v", err)
 		}
-		for _, want := range []int64{5791, 5792} {
-			got, err := context.OperandStack.Pop()
+		for index, want := range []int64{5791, 5792} {
+			got, err := context.OperandStack.At(index)
 			if err != nil || got.Kind != object.IntegerKind || got.Value != want {
-				t.Fatalf("execution result = %#v, %v; want %d", got, err, want)
+				t.Fatalf("execution result at bottom index %d = %#v, %v; want %d", index, got, err, want)
 			}
 		}
 		if interpreter.ExecutionStack.Len() != 0 {
@@ -21848,10 +21848,10 @@ func TestInterpreterExecutionStackExactCapacityAndNestedExpansion(t *testing.T) 
 		if err := interpreter.Execute(&object.Program{Objects: []object.Object{outer, exec}}); err != nil {
 			t.Fatalf("Execute with nested exact-capacity expansion: %v", err)
 		}
-		for _, want := range []int64{5793, 5794, 5795} {
-			got, err := context.OperandStack.Pop()
+		for index, want := range []int64{5793, 5794, 5795} {
+			got, err := context.OperandStack.At(index)
 			if err != nil || got.Kind != object.IntegerKind || got.Value != want {
-				t.Fatalf("execution result = %#v, %v; want %d", got, err, want)
+				t.Fatalf("execution result at bottom index %d = %#v, %v; want %d", index, got, err, want)
 			}
 		}
 		if interpreter.ExecutionStack.Len() != 0 {
@@ -21922,10 +21922,10 @@ func TestInterpreterExecutableArrayExpansionBoundaries(t *testing.T) {
 		if err := interpreter.Execute(&object.Program{Objects: []object.Object{executable, exec}}); err != nil {
 			t.Fatalf("execute exact-capacity array: %v", err)
 		}
-		for _, want := range []int64{5801, 5802} {
-			got, err := context.OperandStack.Pop()
+		for index, want := range []int64{5801, 5802} {
+			got, err := context.OperandStack.At(index)
 			if err != nil || got.Kind != object.IntegerKind || got.Value != want {
-				t.Fatalf("array result = %#v, %v; want %d", got, err, want)
+				t.Fatalf("array result at bottom index %d = %#v, %v; want %d", index, got, err, want)
 			}
 		}
 		if interpreter.ExecutionStack.Len() != 0 {
