@@ -1046,3 +1046,8 @@
 - Closed Increment 1457. The public `ParseSource` regression covers all 32 bytes 0x80–0x9f in string/comment contexts and verifies the following integer and source positions.
 - Tests remain consolidated in `parser/parser_test.go`; no new test file or production code was added.
 - CI: https://github.com/jilieryuyi/go-PostScript/actions/runs/50642069331
+
+
+## 2026-12-20 — Increment 1458 plan archived
+- Audited existing Lexer escape tests and Parser public-source integration inventory. Lexer already covers octal decoding, escaped CR/LF/CRLF continuation, and raw line-ending normalization; Parser lacked a combined nested public ParseSource assertion for these behaviors.
+- Archived `docs/plans/2026-12-20-literal-string-escape-public-source-integration-increment-1458.md` before source changes. Implementation and CI validation are pending.
