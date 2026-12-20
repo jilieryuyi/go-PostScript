@@ -8812,3 +8812,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Access monotonicity now rejects transitions that add execute permission, including `ReadOnly -> ExecuteOnly`.
 - [x] `object/object_test.go`: executable snapshot test cases no longer incorrectly expect `ReadOnly` to be executable.
 - [ ] Fresh CI verification pending. No local Go test execution is available in this environment.
+
+
+## Increment 1245 — ReadOnly execution semantics correction
+- [x] Corrected `object/composite.go`: ReadOnly arrays and strings remain executable, consistent with PostScript access semantics and existing permission-matrix tests.
+- [x] Restored `ReadOnly -> ExecuteOnly` as a valid restriction while keeping `ExecuteOnly -> ReadOnly` rejected.
+- [x] Restored ReadOnly in the Array executable snapshot test cases.
+- [ ] Fresh CI verification pending. Increment 1244's implementation was corrected here and must not be reported as validated.
