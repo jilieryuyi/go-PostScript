@@ -2,7 +2,7 @@
 
 Date: 2026-12-20
 Branch: `main`
-Status: design/audit phase; implementation pending.
+Status: architecture decision completed; streaming implementation is the next increment.
 
 ## Objective
 Complete PostScript immediately evaluated name (`//name`) semantics across scanner, parser, object model, and VM. Match PLRM Third Edition §§3.11.2, 3.12.2, and 3.14.3: lookup happens in the dictionary-stack environment at scan time, including inside deferred executable procedures; the looked-up object is substituted, not executed; an unresolved name raises undefined at scan time.
@@ -19,8 +19,8 @@ Complete PostScript immediately evaluated name (`//name`) semantics across scann
 - [x] Trace ASCII `//name` through Lexer, Parser, Object conversion, and VM execution.
 - [x] Trace BOS type-6 name materialization and separate system-name-table decoding from dictionary lookup.
 - [x] Confirm existing VM does not currently resolve `ImmediateNameKind` via ordinary executable-name lookup.
-- [ ] Define a cycle-free cross-layer contract for scan-time name lookup that can return any valid PostScript object, not only a string/name.
-- [ ] Decide the integration boundary: incremental scanner/interpreter pipeline vs explicit parser callback bound to an execution context; preserve source-order visibility of definitions.
+- [x] Establish that the resolver result must carry an arbitrary PostScript object, not only a string/name; keep lexer/parser independent of the object package by transporting the resolved payload through a neutral token value.
+- [x] Choose a new incremental interpreter source-execution path rather than adding side-effecting callbacks to the existing whole-stream Parser preflight. Scan/parse/execute one complete top-level object at a time so earlier definitions are visible to later scans.
 - [ ] Ensure lookup occurs when the scanner encounters the token, including inside procedure bodies, and that the resolved value is substituted without execution.
 - [ ] Ensure missing names produce an undefined-name error at scan time; resolver errors/panics are contained consistently.
 - [ ] Apply the same semantics to ASCII `//name` and BOS type 6, while preserving BOS system-name index decoding.
@@ -41,3 +41,12 @@ Complete PostScript immediately evaluated name (`//name`) semantics across scann
 - CI #3396 (run `50565121521`) currently has status `pending`; job `156024275217` is `queued` with no steps/logs.
 - Workflow concurrency uses `cancel-in-progress: true` for the main ref. Avoid another Go-source push until this run starts/completes, unless a critical fix requires it.
 - No test, coverage, race, fuzz, or vet success is claimed.
+
+
+## Architecture decision — 2026-12-20 follow-up
+- Existing `Parser.Parse()` deliberately validates the complete immutable token stream before parsing/materialization. Caller-controlled resolver callbacks are deferred until after side-effect-free grammar preflight. Do not weaken this contract to implement immediate names.
+- Implement a separate streaming interpreter API. It should lex and parse one top-level object at a time, execute that object, then resume scanning against the now-current dictionary stack.
+- For ASCII `//name`, perform dictionary lookup immediately after the scanner emits that token. The resolved payload must represent an arbitrary `object.Object`; it must not be scheduled/executed during substitution.
+- For BOS Type 6, preserve the independent system-name-index-to-canonical-name stage, then perform the same object-valued dictionary lookup at the point the BOS record is materialized in the stream.
+- Keep existing batch `ParseSource` and `Interpreter.Execute(*object.Program)` behavior stable. Do not add an object-package dependency to lexer/parser.
+- The next increment owns implementation and grouped tests; this increment records the confirmed defect and selected architecture.
