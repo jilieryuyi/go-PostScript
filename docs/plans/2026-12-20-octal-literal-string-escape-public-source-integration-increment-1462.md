@@ -37,3 +37,12 @@ Use existing `parser/parser_test.go` and its existing Fuzz target. Do not create
 - The decoded value is a single byte; values above 255 are reduced to the low eight bits.
 - A fourth octal digit is not consumed by the escape and remains part of the string.
 - Source spans are byte-based and must preserve the original escape spelling.
+
+ 
+## Implementation update
+- Added table-driven public ParseSource coverage for one-, two-, and three-digit octal escapes, byte truncation for `\777`, and preservation of the fourth octal digit after `\123`.
+- Assertions cover decoded bytes, AST literal classification, exact raw spelling/source slice, token byte/line/column spans, and following `/after 9` operand spans.
+- Added representative one-digit and fourth-digit boundary seeds to `FuzzParserNeverPanics`.
+- Tests remain in `parser/parser_test.go`; no production changes and no new test files.
+- Source commit: `9b2d47be70aa769abe858eab0709f6b0ebffd245`.
+- Hosted CI validation pending.
