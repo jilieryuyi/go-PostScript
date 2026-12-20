@@ -869,3 +869,9 @@
 - The public-source regression verifies CRLF comment transitions between BOS dictionary key/value operands, decoded integers 17/29, dictionary ordering, exact BOS wrapper positions, and trailing ASCII `/after 31` spans.
 - Source commit: `568e1013a4fbdf230c3a4f080840fa593dc063b2`; hosted CI validation pending.
 - No production changes and no new test files.
+
+
+## 2026-12-20 — Increment 1448 CI formatting correction
+- CI #3641 (run `50637128226`) reported a gofmt failure before the test step; coverage collection/gate and Race passed, but the run is not treated as successful validation.
+- Diagnosed the issue as one extra blank line immediately before the appended Parser test; removed it in commit `ee46f2e3661807eac6e93d742540985f39c42181`.
+- Full hosted CI validation for the formatting-fix source commit remains pending.
