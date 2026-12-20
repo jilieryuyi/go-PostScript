@@ -44,3 +44,11 @@ Complete the public-source parser boundary matrix for BOS operands inside execut
 - [x] CI #3645 identified non-gofmt single-line conditional formatting in the new test; test execution was skipped, so this run is not accepted as green.
 - [x] Reformatted the regression using standard multiline Go blocks in source commit `351d5f4c6fecdb1c36fafea0466f3cd455207bbd`.
 - [ ] Validate the formatting-fix source commit through every hosted CI gate.
+
+## CI compile correction
+- [x] CI #3646 exposed a compile-time mismatch in the new assertion helper: `lexer.TokenKind` does not exist (the exported type is `lexer.Kind`), and Parser `Children` are `Node` values rather than `*Node` pointers.
+- [x] Confirmed the failure from hosted job logs; gofmt passed, but tests, coverage gate, Race, Parser Fuzz, and Vet failed or could not compile.
+- [x] Archived Increment 1451 before applying the correction.
+- [x] Corrected the helper signature in existing `parser/parser_test.go` only; no new test file or production change.
+- Source correction commit: `b3d84cd314c72194eed5dcbbfd873414fc74acd7`.
+- [ ] Hosted CI validation for the correction commit pending.
