@@ -24,7 +24,7 @@ Scope: PLRM binary token encodings 132–149 and reserved/unassigned introducers
 | 1388.4 | Verify homogeneous-array representation/count/truncation guards | [x] Completed — tests cover every assigned representation, reserved representations, empty arrays, count bounds, truncated headers/payloads, and IEEE patterns. |
 | 1388.5 | Verify opaque payload positions and recovery after malformed binary tokens | [x] Completed — tests cover CRLF accounting, token boundaries, deterministic next-token state, every proper prefix, and fuzzed truncation/bounds. |
 | 1388.6 | Apply evidence-backed fixes and add regression tests if required | [x] Completed — no reproducible decoder defect or uncovered normative branch identified; no speculative code changes. |
-| 1388.7 | Validate source with CI, full tests, coverage, race, fuzz and vet | [ ] Pending — run #3543 is still pending/queued for source SHA `1220ac69365a8f04fcf4ab7a7a3812375525c910`. |
+| 1388.7 | Validate source with CI, full tests, coverage, race, fuzz and vet | [ ] Pending — latest recheck: run #3543 status `pending`, conclusion `null`; job state `queued`. |
 
 ## Evidence
 
@@ -52,3 +52,9 @@ No additional test file was created. The existing Lexer suite already centralize
 - Keep Lexer tests in `lexer/lexer_test.go`.
 - Preserve all 100% statement-coverage gates.
 - Do not change well-covered binary semantics without a reproduced defect or specification gap.
+
+## Incremental audit archive
+
+- The scalar binary token and homogeneous numeric array audit is complete; all identified cases are represented in the consolidated Lexer test suite.
+- No production code or test changes were justified by this audit.
+- CI #3543 latest observed state: run `pending`, conclusion `null`, job `queued`. Validation remains open.
