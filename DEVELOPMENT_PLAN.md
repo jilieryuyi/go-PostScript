@@ -235,3 +235,13 @@
 - [ ] Run targeted/full tests, race, fuzz, vet, gofmt and Lexer/Parser 100% statement coverage.
 - [x] CI reconciliation: run 50601722932 cancelled by source push; replacement run 50601857331 queued, not a pass.
 - Plan: `docs/plans/2026-12-20-bos-semantic-error-crlf-recovery-increment-1397.md`.
+
+
+## Increment 1398 — BOS header CRLF state-machine audit
+- [x] Audit staged header reads, raw byte slices and exact cursor advancement.
+- [x] Cross-check pendingCR transitions against opaque payload advancement.
+- [x] Verify existing four-encoding tests cover staged read splits, header/payload boundaries and exact positions.
+- [x] Confirm header metadata's isolated CR/LF handling is intentionally distinct from opaque payload line accounting.
+- [x] No redundant source/test change; no concrete defect found.
+- [x] CI 50601857331 remains queued (job 156138410468, no steps); not a pass.
+- Plan: `docs/plans/2026-12-20-bos-header-crlf-state-machine-audit-increment-1398.md`.
