@@ -8305,3 +8305,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Test layout audit confirms module grouping: Lexer, Object, Parser, and VM tests are in their existing package test files. No test files added.
 - No source change was made while the pending CI could be cancelled by a new push. Runner allocation may require repository owner / GitHub Support intervention.
 - Incremental plan: `docs/plans/2026-12-20-runner-allocation-blocker-and-validation-gate-increment-1369.md`. No CI pass is claimed.
+
+
+## Increment 1370 — 2026-12-20: Parser dispatch/preflight audit
+- Rechecked #3528 / job `156105493117`: still queued with no steps/logs; no newer run supersedes source SHA `3f835d4`.
+- Audited parser token dispatch, BOS resolver-free preflight and subsequent materialization, and token-stream source/payload validation. The code explicitly handles supported composite and atom kinds plus malformed/unknown token paths.
+- Confirmed parser regression coverage is consolidated in `parser/parser_test.go`; no test files added. The current parser test file has 560 Test functions and two fuzz targets.
+- No verified defect emerged from this read-only pass; avoid speculative source changes while the pending CI may be cancelled by a new same-ref push.
+- Incremental plan: `docs/plans/2026-12-20-parser-dispatch-and-preflight-audit-increment-1370.md`. Full validation remains pending runner allocation.
