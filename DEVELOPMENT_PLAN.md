@@ -596,3 +596,15 @@
 ### Increment 1439 CI correction
 - CI #3628 (run `50616007155`) identified one extra blank line before the new parser test comment; no code or test assertion failure. Full tests, 100% Lexer/Parser coverage gates, Race, all three Fuzz targets, and Vet passed.
 - Removed the extra blank line in commit `46ddd7a7d7c7b071a91dd8404a7004020ed9e05b`; replacement CI pending.
+
+
+
+## Increment 1440 — Nested public-source BOS IEEE-754 non-finite rejection
+- [x] Closed Increment 1439 after CI #3629 passed all validation gates on source SHA `46ddd7a7d7c7b071a91dd8404a7004020ed9e05b`.
+- [x] Archived a dedicated Increment 1440 plan before source changes.
+- [x] Added nested procedure → dictionary → array non-finite BOS Type 2 rejection cases for variants 128–131 and positive infinity, negative infinity, and quiet NaN.
+- [x] Asserted the exact embedded BOS token offset/line/column and stable SyntaxError diagnostic through public `ParseSource(source)`.
+- [ ] Validate gofmt, full tests, Lexer/Parser 100% statement coverage and gate, Race, all configured Fuzz targets, and Vet in hosted CI.
+- [ ] Record final CI evidence and close Increment 1440.
+- Source test commit: `792f451b9910f76da730b8482588c4c6ec128362`; plan: `docs/plans/2026-12-20-public-source-nested-bos-ieee754-nonfinite-increment-1440.md`.
+- Tests remain consolidated in `parser/parser_test.go`; no production changes or new test files.
