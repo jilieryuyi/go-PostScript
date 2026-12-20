@@ -1767,3 +1767,12 @@
 - Lexer and Parser coverage collection and the 100% statement-coverage enforcement step succeeded.
 - Lexer grammar fuzz succeeded; race detector failed; Parser source fuzz was still running at the last observation.
 - The workflow job-log download returned 404, so neither the unformatted file nor race failure cause is known. No guess or green-CI claim is recorded.
+
+
+### 2026-12-20 — CI #3396 diagnosis and gofmt repair
+- Retrieved the full workflow job logs after the run completed.
+- The formatting check failed only because of redundant blank lines: one in `parser/parser_test.go`, four in `vm/vm_test.go`, and one trailing blank line in `lexer/lexer_test.go`.
+- Removed the reported blank lines without changing test logic. Commits: `27728173176daa19b190c5811e22a5dff7d87b51`, `642aff0cdb11f635a8f6570e242935df46ec0693`, `f28b6721d5f4cdd0986a559992c57ae2050fe940`.
+- CI #3396 coverage enforcement passed; Lexer, Parser source, and arbitrary-token fuzz runs passed; go vet passed.
+- Main `go test ./...` was skipped because gofmt failed. Race run failed with multiple test assertion failures across packages, but the log contains zero explicit `WARNING: DATA RACE` reports. Root cause is open.
+- New CI #3399 run `50565821426` is validating the formatting fix; no green result is claimed yet.
