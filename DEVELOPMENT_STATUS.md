@@ -2684,3 +2684,12 @@
 - [x] Fixed the identity loss in `object.Convert` using a sequence-scoped BOS array-reference cache and placeholder arrays for recursive graph closure.
 - [ ] Hosted CI acceptance pending on current main.
 - Plan: `docs/plans/2026-12-21-bos-shared-array-identity-increment-1531.md`.
+
+
+## Increment 1531 — COMPLETED
+- [x] Shared BOS array references compare equal at runtime.
+- [x] Distinct equal-content BOS array records remain identity-distinct.
+- [x] Conversion uses a sequence-scoped reference cache and prepublished placeholders for recursive array graphs.
+- [x] Tests grouped in existing `vm/vm_test.go`; no new test file.
+- [x] Hosted CI #3856 passed on exact verified SHA `d013f000f1eae0a846572142ddad639a411234fc`, including formatting, full tests, 100% Lexer/Parser coverage, Race, three Fuzz targets, Vet, and diagnostics.
+- Plan: `docs/plans/2026-12-21-bos-shared-array-identity-increment-1531.md`.
