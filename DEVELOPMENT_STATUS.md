@@ -1206,20 +1206,16 @@
 - [x] Corrected duplicate source-spelling offset handling; CI #3699 (`50650921705`) passed every step on SHA `98cec1013b9bd0e387609045411f1d776578a390`.
 
 
-## Increment 1472 — PLANNED
+## Increment 1472 — COMPLETED
 - [x] Detailed plan archived before implementation.
-- [ ] Public ParseSource delimiter-adjacency matrix for executable and literal names.
-- [ ] Exact AST, source spelling, and byte/line/column span assertions.
-- [ ] Tests remain consolidated in parser/parser_test.go; no new test file.
-- [ ] Full hosted CI validation required before completion.
-
-
-### Increment 1472 implementation update — IN PROGRESS
-- [x] Added delimiter-adjacency public ParseSource matrix and FuzzParseSourcePublicAPIParity seed.
-- [x] Tests remain consolidated in parser/parser_test.go; no production changes or new test files.
-- [ ] Run gofmt, full tests, coverage, Race, Fuzz, Vet, and hosted CI; correct any failures before closure.
+- [x] Public ParseSource delimiter-adjacency matrix for executable and literal names.
+- [x] Exact AST, source spelling, executable/literal flags, and byte/line/column span assertions.
+- [x] Representative source added to FuzzParseSourcePublicAPIParity.
+- [x] Tests consolidated in parser/parser_test.go; no production changes or new test files.
+- [x] Fixed the extra blank line reported by gofmt (commit `7fefc82942e89e97de14b149e8618e826cd5490c`).
+- [x] CI #3702 (`50652010270`) passed every step on tested source SHA `7fefc82942e89e97de14b149e8618e826cd5490c`.
 
 
 ### Increment 1472 CI follow-up
-- [x] Corrected the FuzzParseSourcePublicAPIParity seed to encode an actual CRLF sequence (rather than literal backslash characters).
-- [ ] CI #3700 is still running against the preceding source commit; validate the corrected main HEAD separately and record the final successful run.
+- [x] CI #3701 exposed exactly one gofmt issue: an extra blank line before the new test function. `go test ./...`, both 100.0% coverage gates, Race, all Fuzz targets, and Vet passed on that run; only formatting failed.
+- [x] Removed the extra blank line; CI #3702 passed all workflow steps.
