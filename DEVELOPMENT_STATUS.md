@@ -409,3 +409,11 @@
 - [x] Fixed the Form Feed expected column in Increment 1422 and added recovery coverage for unexpected `)` and isolated `>`.
 - [ ] Local formatting/tests and hosted CI validation pending.
 - Source commit: `55eb4fd959db547674c19c513e5082a56f54d2fb`.
+
+
+## Increment 1424 — Binary-token error recovery boundaries
+- [x] Incremental plan archived on `main`.
+- [x] Existing Lexer test file now checks incremental recovery after malformed binary boolean, fixed-point, and homogeneous-array tokens, including exact token/EOF spans.
+- [ ] CI #3602 reported formatting, coverage-gate, and race-step failures; investigate the completed diagnostics and repair before treating validation as healthy.
+- [ ] New source commit formatting and tests pending hosted CI.
+- Source commit: `8b5128691029f04d997b72368efb2e6c9ba309ae`.
