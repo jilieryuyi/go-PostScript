@@ -2090,3 +2090,19 @@
 - [ ] Add only missing focused cases to lexer/lexer_test.go; no new test file.
 - [ ] Run complete hosted CI and accept only the exact passing source SHA.
 - Plan: docs/plans/2026-12-21-plrm-3-2-2-ascii-scanner-conformance-audit-increment-1523.md.
+
+
+## Increment 1523 — PLRM 3.2.2 ASCII scanner conformance audit — COMPLETED
+- [x] Mapped whitespace/newlines, delimiters/regular characters, comments, numeric forms, literal/hex/ASCII85 strings, names, and composite delimiters to implementation symbols and exact regression tests in docs/SYNTAX_SUPPORT.md.
+- [x] Verified the listed test function names against lexer/lexer_test.go and Parser integration tests against parser/parser_test.go.
+- [x] No missing lexical production or proven implementation gap was found; no speculative code/test change was made.
+- [x] CI #3821 / run 50680784590 passed on unchanged code SHA 7a0ab559d86a38fbd8cdfe2a41c2bbc27133611d; all required gates passed.
+- Plan: docs/plans/2026-12-21-plrm-3-2-2-ascii-scanner-conformance-audit-increment-1523.md.
+
+## Increment 1524 — PLRM 3.14.1 Binary Token Encoding conformance audit — PLANNED
+- [x] Archived the plan before implementation/audit.
+- [ ] Build a token-type-by-token-type PLRM-to-code-to-test matrix in docs/SYNTAX_SUPPORT.md.
+- [ ] Verify assigned, reserved, and Display PostScript extension token classifications, payload semantics, boundaries and following-token continuity.
+- [ ] Add only missing cases to lexer/lexer_test.go and parser/parser_test.go; no new test files.
+- [ ] Complete full hosted CI on the exact final code SHA.
+- Plan: docs/plans/2026-12-21-plrm-3-14-1-binary-token-encoding-conformance-audit-increment-1524.md.
