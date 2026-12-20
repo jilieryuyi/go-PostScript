@@ -1061,3 +1061,10 @@
 - [ ] Validate formatting, full tests, coverage gates, Race, all Fuzz targets, Vet, and hosted CI; repair failures before closure.
 - [ ] Mark complete only after the final main SHA has a successful hosted CI run.
 - Detailed plan archived before implementation: docs/plans/2026-12-20-unterminated-ascii85-public-source-integration-increment-1465.md.
+
+
+### Increment 1465 implementation update
+- [x] Added unterminated ASCII85 public ParseSource tests for empty/non-empty payloads, preceding valid root, and CRLF prefix.
+- [x] Added lexical-error parity, nil Program, exact diagnostic and source-coordinate assertions; extended existing FuzzParseSourcePublicAPIParity seeds.
+- [x] Tests consolidated in parser/parser_test.go; no production changes or new test files.
+- [ ] Hosted CI validation pending.
