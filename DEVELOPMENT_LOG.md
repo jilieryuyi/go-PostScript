@@ -270,3 +270,12 @@
 - 未发现可复现缺陷或新增覆盖缺口，因此没有增加重复测试，也没有修改生产代码。
 - CI 50601485994 仍 queued，job 156137217178 尚无执行步骤；本轮不声称运行测试通过。
 - Plan: `docs/plans/2026-12-20-bos-array-reference-graph-parser-boundary-audit-increment-1395.md`。
+
+
+## 2026-12-20 — Increment 1396: BOS character payload byte semantics
+- 核对 BOS Name/String 的偏移和长度均按字节解释，已有实现直接按字节切片并转换为 Go string。
+- 在现有 `lexer/lexer_test.go` 增加四种编码矩阵：Name 使用包含非法 UTF-8 的原始字节，紧邻 String 使用三字节 UTF-8 序列。
+- 逐字节比较解码结果，并验证 Name/String 长度为字节数，不按 Unicode 码点计数。
+- CI 50601485994 因源码 push 取消；替代 run 50601722932 queued，尚无测试结果。
+- 本轮未声称测试、Race、Fuzz、Vet、gofmt 或 100% 覆盖率已通过。
+- Plan: `docs/plans/2026-12-20-bos-character-payload-byte-semantics-increment-1396.md`。
