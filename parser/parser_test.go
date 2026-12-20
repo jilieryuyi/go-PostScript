@@ -49108,6 +49108,14 @@ func TestParseSourceBOSRejectsMalformedCharacterDataRangesAcrossContexts(t *test
 			offset: ^uint32(0), wantError: "string offset is outside sequence bounds",
 		},
 		{
+			name: "name-offset-at-payload-end", code: 3, length: 1,
+			offset: 8, wantError: "name offset is outside sequence bounds",
+		},
+		{
+			name: "string-offset-at-payload-end", code: 5, length: 1,
+			offset: 8, wantError: "string offset is outside sequence bounds",
+		},
+		{
 			name: "name-range-crosses-payload-end", code: 3, length: 3,
 			offset: 8, trailing: []byte{'x', 'y'}, wantError: "name offset is outside sequence bounds",
 		},
