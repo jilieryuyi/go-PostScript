@@ -47189,7 +47189,6 @@ func TestParseSourceLiteralStringEveryThreeDigitOctalEscape(t *testing.T) {
 	}
 }
 
-
 func TestParseSourceEncodedStringsPreserveValuesAndSpans(t *testing.T) {
 	type encodedString struct {
 		name  string
