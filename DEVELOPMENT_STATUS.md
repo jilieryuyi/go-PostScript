@@ -723,3 +723,8 @@
 - [x] Asserted BOS wrapper and post-comment key/value source spans and AST order.
 - [ ] Hosted CI validation pending for source commit `7762930b57b7d33933aba024a01bbfba7ee725b2`.
 - Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
+
+
+### Increment 1446 — CI correction in progress
+- [x] CI #3638 identified undefined `bytes` references in the added test; replaced them with `strings.Index` using an existing import.
+- [ ] Re-run all hosted CI gates on fix commit `12e56a50cac0fa03027a128d09218005446885fd`.
