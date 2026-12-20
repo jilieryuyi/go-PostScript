@@ -637,3 +637,11 @@
 - CI #3621 (run `50614314370`) completed successfully: gofmt, `go test ./...`, Lexer and Parser each at 100.0% statement coverage with coverage gate, Race, all three configured Fuzz targets, and Vet.
 - All four BOS byte-order variants passed the two-node cyclic-reference integration case: maxDepth 3 rejects cycle closure; maxDepth 4 accepts the finite AST leaf and preserves its reference metadata.
 - CI #3620's expected reference-offset mismatch was corrected in test-only code; no production code change was required.
+
+
+## 2026-12-20 — Increment 1436: public-source BOS shared-array byte-order matrix
+- Archived `docs/plans/2026-12-20-public-source-bos-shared-array-endianness-increment-1436.md` before source changes.
+- Added a public `ParseSource` matrix for BOS token types 128–131 with two top-level Type 9 array records sharing the same third integer record.
+- Assertions verify both siblings independently expand to `[42]`, their child storage is distinct, and ASCII prefix/suffix remain in the expected top-level positions.
+- Final source commit: `431056590c24a5e8464b227757c84d47e8577133`; hosted CI run discovery/validation pending.
+- No production code changes and no new test files.
