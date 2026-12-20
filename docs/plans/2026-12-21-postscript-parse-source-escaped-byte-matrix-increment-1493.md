@@ -31,3 +31,9 @@ All 256 byte values following a backslash preserve the established Lexer semanti
 - Diff review found one extra blank line before the newly appended test function in `parser/parser_test.go`.
 - Removed the extra blank line in formatting-only commit `3f286522614a82c21800a816eb1ed9fa25e5c60d`.
 - Replacement CI #3745 (run `50663403721`) is queued for the corrected source SHA; full validation remains pending.
+
+## Test compile correction
+- CI #3745 (run `50663403721`) confirmed gofmt passed, but `go test ./...` failed because a new diagnostic used `%s` with `NodeKind`; Go vet's printf analyzer reported the same type mismatch.
+- Corrected the diagnostic verb to `%v` in commit `8aa1982d508ec30a7bf244f4372609ddf29540a8`.
+- The Parser coverage, Race, Parser Fuzz, and Vet failures in #3745 are downstream compile failures from this same issue; Lexer grammar Fuzz itself passed.
+- Replacement CI #3746 (run `50663632719`) is queued on the corrected source SHA; no completion claim until all workflow steps pass.
