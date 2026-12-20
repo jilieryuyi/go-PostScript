@@ -7241,3 +7241,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] New CI #50588836728 / job #156098016433 detected; queued.
 - [ ] Await and inspect full test, coverage, race, fuzz and vet results.
 - Plan archive: `docs/plans/2026-12-20-ci-repair-increment-1361.md`.
+
+
+## Increment 1362 — Permanent dictionary identity rollback regression
+- [x] Confirmed production fix snapshots/restores `userDictionaryIdentity`.
+- [x] Found the existing deferred integrity rollback test did not directly mutate/assert that identity pointer.
+- [ ] Extend the existing VM test (no new file) to mutate the identity in the malicious operator and verify exact pointer restoration.
+- [ ] Inspect CI and validate when runner is available.
+- Plan archive: `docs/plans/2026-12-20-user-dictionary-identity-increment-1362.md`.
