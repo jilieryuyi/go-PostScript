@@ -102,8 +102,9 @@ func Convert(source *parser.Program) (*Program, error) {
 		return nil, fmt.Errorf("object: nil parser program")
 	}
 	result := &Program{Objects: make([]Object, 0, len(source.Nodes))}
+	context := &conversionContext{binaryArrays: make(map[binaryArrayIdentity]*Array)}
 	for i, node := range source.Nodes {
-		converted, err := convertNode(node, 0)
+		converted, err := convertNode(node, 0, context)
 		if err != nil {
 			return nil, fmt.Errorf("object: top-level node %d: %w", i, err)
 		}
@@ -112,9 +113,29 @@ func Convert(source *parser.Program) (*Program, error) {
 	return result, nil
 }
 
-func convertNode(node parser.Node, depth int) (Object, error) {
+type binaryArrayIdentity struct {
+	sequence *lexer.BinaryObjectSequenceData
+	offset   int
+	length   int
+}
+
+type conversionContext struct {
+	binaryArrays map[binaryArrayIdentity]*Array
+}
+
+func convertNode(node parser.Node, depth int, context *conversionContext) (Object, error) {
 	if depth > maxConversionDepth {
 		return Object{}, fmt.Errorf("maximum object conversion depth %d exceeded", maxConversionDepth)
+	}
+	if context == nil {
+		context = &conversionContext{binaryArrays: make(map[binaryArrayIdentity]*Array)}
+	}
+	if context.binaryArrays == nil {
+		context.binaryArrays = make(map[binaryArrayIdentity]*Array)
+	}
+	sequence := (*lexer.BinaryObjectSequenceData)(nil)
+	if node.Token.Kind == lexer.BinaryObjectSequence {
+		sequence, _ = node.Token.Value.(*lexer.BinaryObjectSequenceData)
 	}
 	result := Object{
 		Executable: node.Executable,
@@ -130,6 +151,41 @@ func convertNode(node parser.Node, depth int) (Object, error) {
 			return Object{}, fmt.Errorf("array node has incompatible token kind %s", node.Token.Kind)
 		}
 		result.Kind = ArrayKind
+		if node.Token.Kind == lexer.ArrayStart && sequence != nil {
+			if reference, ok := node.Token.Value.(lexer.BinaryArrayReference); ok {
+				if reference.Offset < 0 || reference.Length < 0 || reference.Length != len(node.Children) {
+					return Object{}, fmt.Errorf("binary array reference has inconsistent range metadata")
+				}
+				key := binaryArrayIdentity{sequence: sequence, offset: reference.Offset, length: reference.Length}
+				if existing, found := context.binaryArrays[key]; found {
+					result.Value = existing
+					return result, nil
+				}
+				array, err := NewArray(reference.Length)
+				if err != nil {
+					return Object{}, err
+				}
+				// Publish the placeholder before converting children so recursive
+				// BOS references close onto the same runtime array identity.
+				context.binaryArrays[key] = array
+				children := make([]Object, 0, len(node.Children))
+				for i, child := range node.Children {
+					converted, err := convertNode(child, depth+1, context)
+					if err != nil {
+						return Object{}, fmt.Errorf("array child %d: %w", i, err)
+					}
+					children = append(children, converted)
+				}
+				if err := array.PutRange(0, children); err != nil {
+					return Object{}, err
+				}
+				return resultWithArray(result, array), nil
+			}
+		}
+		if node.Token.Kind == lexer.BinaryObjectSequence {
+			// Descendants of this root share the sequence-scoped identity map.
+			// The sequence is passed explicitly below rather than stored globally.
+		}
 	case parser.ProcedureNode:
 		if node.Token.Kind != lexer.ProcedureStart {
 			return Object{}, fmt.Errorf("procedure node has incompatible token kind %s", node.Token.Kind)
@@ -154,13 +210,56 @@ func convertNode(node parser.Node, depth int) (Object, error) {
 
 	result.Children = make([]Object, 0, len(node.Children))
 	for i, child := range node.Children {
-		converted, err := convertNode(child, depth+1)
+		converted, err := convertNodeWithSequence(child, depth+1, context, sequence)
 		if err != nil {
 			return Object{}, fmt.Errorf("%s child %d: %w", result.Kind, i, err)
 		}
 		result.Children = append(result.Children, converted)
 	}
 	return result, nil
+}
+
+func convertNodeWithSequence(node parser.Node, depth int, context *conversionContext, sequence *lexer.BinaryObjectSequenceData) (Object, error) {
+	if node.Token.Kind == lexer.BinaryObjectSequence {
+		if current, ok := node.Token.Value.(*lexer.BinaryObjectSequenceData); ok {
+			sequence = current
+		}
+	}
+	if node.Kind == parser.ArrayNode && node.Token.Kind == lexer.ArrayStart && sequence != nil {
+		if reference, ok := node.Token.Value.(lexer.BinaryArrayReference); ok {
+			if reference.Offset < 0 || reference.Length < 0 || reference.Length != len(node.Children) {
+				return Object{}, fmt.Errorf("binary array reference has inconsistent range metadata")
+			}
+			if context == nil {
+				context = &conversionContext{binaryArrays: make(map[binaryArrayIdentity]*Array)}
+			}
+			if context.binaryArrays == nil {
+				context.binaryArrays = make(map[binaryArrayIdentity]*Array)
+			}
+			key := binaryArrayIdentity{sequence: sequence, offset: reference.Offset, length: reference.Length}
+			if existing, found := context.binaryArrays[key]; found {
+				return Object{Kind: ArrayKind, Value: existing, Executable: node.Executable, Start: node.Token.Start, End: node.Token.End}, nil
+			}
+			array, err := NewArray(reference.Length)
+			if err != nil {
+				return Object{}, err
+			}
+			context.binaryArrays[key] = array
+			children := make([]Object, 0, len(node.Children))
+			for i, child := range node.Children {
+				converted, err := convertNodeWithSequence(child, depth+1, context, sequence)
+				if err != nil {
+					return Object{}, fmt.Errorf("array child %d: %w", i, err)
+				}
+				children = append(children, converted)
+			}
+			if err := array.PutRange(0, children); err != nil {
+				return Object{}, err
+			}
+			return Object{Kind: ArrayKind, Value: array, Executable: node.Executable, Start: node.Token.Start, End: node.Token.End}, nil
+		}
+	}
+	return convertNode(node, depth, context)
 }
 
 func atomKind(token lexer.Token) (Kind, error) {
