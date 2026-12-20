@@ -134,3 +134,10 @@
 - 使用本地 Go 1.23.2 独立运行 `strconv.ParseFloat`，检查完整 752 位精确中点及其相邻十进制输入。
 - 正中点结果位模式为 `0x0000000000000000`，负中点为 `0x8000000000000000`；中点下方舍入为正零，上方舍入为最小正非正规数 `0x0000000000000001`。
 - 这验证了本地 Go 1.23.2 的 ties-to-even 行为，但不能替代项目测试或 CI 中 Go 1.22.x 的验证；CI #3550 仍在排队。
+
+
+## 2026-12-20 — Increment 1383 PLRM radix grammar source check
+- 对照 Adobe 官方《PostScript Language Reference, Third Edition》Chapter 3 “Numbers”核验 radix 语法：`base#number` 的 base 为 2–36，number 是该进制有效数字组成的无符号整数；结果按相同的 64 位二进制补码位模式解释为 PostScript integer。
+- 当前 `radixDigits`、`parseNumber` 的无符号校验和 ParseUint/位模式转换与规范一致。现有测试覆盖带符号 radix 形式拒绝及错误候选回退为 Name；不需要新增重复用例或生产改动。
+- 规范来源：https://www.adobe.com/jp/print/postscript/pdfs/PLRM.pdf
+- Increment 1383 的 CI 验收仍等待 #3550（`50598974099`），不能因规范审查完成而标记整体完成。
