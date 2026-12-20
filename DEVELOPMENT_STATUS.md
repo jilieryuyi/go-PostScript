@@ -1031,3 +1031,11 @@
 - [ ] Add public ParseSource integration for escaped LF and escaped CR continuation; retain existing escaped CRLF case.
 - [ ] Assert decoded continuation behavior, raw source spelling/spans, and subsequent operands.
 - [ ] Full hosted CI validation pending.
+
+ 
+## Increment 1461 — IN PROGRESS
+- [x] Detailed plan archived before source changes.
+- [x] Added public ParseSource cases for escaped LF, escaped CR, and escaped CRLF literal-string continuation.
+- [x] Verified test assertions include decoded values, raw source spans, byte/line/column positions, and following operands.
+- [x] Added escaped LF and CR Fuzz seeds; tests remain consolidated in `parser/parser_test.go`.
+- [ ] Hosted CI validation pending for source commit `ef20bb6ad5b80807d832518e217f6493afd76ed9`.
