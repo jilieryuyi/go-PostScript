@@ -7360,3 +7360,13 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Run focused fuzz seeds and Parser tests on current source.
 - [ ] Investigate remaining binary-node source-position fuzz failures and VM regressions.
 - Plan archive: docs/plans/2026-12-20-parser-position-oracle-and-byte-alias-increment-1337.md
+
+
+
+
+## Increment 1338 — BOS valid-root assertions and resolver parity follow-up
+- [x] Corrected the exact FuzzParseSourceWithSystemNameResolverParity pipeline to configure parser-stage Resolver via NewWithSystemNameResolver.
+- [x] Updated the nested BOS capacity-tail test to expect its valid integer roots in the AST.
+- [x] Corrected the peer wrapper diagnostic to inspect the actual capacity-tail record.
+- [ ] Validate focused Parser/fuzz tests and current-source CI.
+- Plan archive: docs/plans/2026-12-20-parser-bos-valid-root-and-resolver-parity-increment-1338.md
