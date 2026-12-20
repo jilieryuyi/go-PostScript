@@ -9663,6 +9663,24 @@ func TestParseSourceEndToEnd(t *testing.T) {
 			t.Errorf("lexical error message = %q, want %q", lexErr.Message, "unassigned binary token type 147")
 		}
 	})
+	t.Run("truncated binary integer after CRLF comment preserves lexical failure", func(t *testing.T) {
+		source := []byte{'%', ' ', 'h', 'e', 'a', 'd', 'e', 'r', '\r', '\n', '1', '7', 132, 0, 0}
+		program, err := ParseSource(source)
+		if program != nil {
+			t.Fatalf("program = %#v, want nil when a binary payload is truncated", program)
+		}
+		lexErr, ok := err.(*lexer.LexError)
+		if !ok {
+			t.Fatalf("error = %T (%v), want *lexer.LexError", err, err)
+		}
+		wantPosition := lexer.Position{Offset: 12, Line: 2, Column: 3}
+		if lexErr.Position != wantPosition {
+			t.Errorf("lexical error position = %+v, want %+v", lexErr.Position, wantPosition)
+		}
+		if lexErr.Message != "truncated binary token 132: need 4 payload bytes" {
+			t.Errorf("lexical error message = %q, want %q", lexErr.Message, "truncated binary token 132: need 4 payload bytes")
+		}
+	})
 	t.Run("lexical error is preserved", func(t *testing.T) {
 		program, err := ParseSource([]byte("(unterminated"))
 		if program != nil {
