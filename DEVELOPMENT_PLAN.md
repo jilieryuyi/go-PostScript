@@ -1888,3 +1888,12 @@
 - [ ] Fix CI gofmt failure and obtain a successful full hosted CI run on the exact final source SHA.
 - Plan: docs/plans/2026-12-21-postscript-homogeneous-number-array-parsesource-increment-1516.md.
 - Status: IMPLEMENTED — ACCEPTANCE PENDING CI #3805 (run 50676888838; source SHA a1b3be020fb69d84503526c3f50900fa623bf1ba).
+
+
+## Increment 1517 — CI gofmt reconciliation — PLANNED
+- [ ] Wait for CI #3805 to reach a terminal state and retrieve its diagnostic logs.
+- [ ] Identify and apply only the exact gofmt diff; keep Parser tests grouped in parser/parser_test.go.
+- [ ] Run replacement full CI on the corrected source SHA; require gofmt, full tests, 100% Lexer/Parser coverage, Race, three Fuzz targets, and Vet.
+- [ ] Close Increment 1516 only after exact-SHA hosted CI passes.
+- Plan: docs/plans/2026-12-21-ci-gofmt-reconciliation-increment-1517.md.
+- Status: PLANNED; source edits gated on CI #3805 terminal state.
