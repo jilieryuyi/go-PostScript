@@ -1,8 +1,6 @@
 
-
-## Increment 1374 — ASCII85 decoded-capacity integer overflow guard
-- [x] Identified unchecked integer arithmetic in the ASCII85 output capacity estimate after the zero-shorthand capacity fix.
-- [ ] Implement overflow-safe capacity calculation and return LexError for unrepresentable output size.
-- [ ] Add synthetic boundary regressions in the existing Lexer test module; no new test file.
-- [ ] Hosted CI validation pending; do not claim test or coverage success until all gates complete.
-- Plan: `docs/plans/2026-12-20-ascii85-capacity-overflow-guard-increment-1374.md`.
+### Increment 1374 implementation update
+- [x] Checked capacity helper and positioned LexError handling implemented.
+- [x] Synthetic overflow boundary and error-position tests added to existing Lexer test module.
+- [x] Test organization preserved; no new test file.
+- [ ] Full CI for the final source commit pending; do not claim validation until run completion.
