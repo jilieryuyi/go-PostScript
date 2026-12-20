@@ -47,3 +47,7 @@ Validate the Lexer → Parser public-source integration across the complete Post
 - [x] CI #3659 reported a compile-time type mismatch in the source-slice assertion (`[]byte` compared directly with `string`); Parser tests could not build, so Parser coverage was reported as 0.0% and downstream Parser checks failed as a consequence.
 - [x] Corrected the assertion by converting the selected source byte slice to string before comparison in source commit `eafe1b88334b72e774406fed2dcea97eaebef422`.
 - [ ] Re-run hosted CI and verify all checks independently pass.
+
+- [x] Follow-up log inspection found the same byte-slice/string comparison pattern remained in the newly added whitespace integration helper at line 44883; the earlier fix addressed the mixed-encoding test but not this second helper.
+- [x] Corrected the whitespace helper's source-slice assertion with an explicit string conversion in source commit `07e76682081c4b3794471901f83127574de42adb`.
+- [ ] Validate the corrected source through all CI gates.
