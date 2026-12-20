@@ -32728,6 +32728,63 @@ func TestParseCachesMissingEOFAfterValidBOS(t *testing.T) {
 	}
 }
 
+
+func TestParseSourceWithSystemNameResolverSkipsCallbacksOnLateDecimalIntegerOverflow(t *testing.T) {
+	const resolverIndex = uint32(1488)
+	payload := append(
+		bosParserObject(9, 4, 8, false),
+		bosParserObject(0x83, ^uint16(0), resolverIndex, false)...,
+	)
+	totalLength := 4 + len(payload)
+	source := []byte{128, 1, byte(totalLength >> 8), byte(totalLength)}
+	source = append(source, payload...)
+	source = append(source, []byte("\r\n% late integer overflow\r\n")...)
+	overflow := "1" + strings.Repeat("0", 400)
+	overflowOffset := len(source)
+	source = append(source, overflow...)
+
+	var calls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		calls = append(calls, index)
+		return fmt.Sprintf("resolved-%d", index), true
+	})
+
+	program, parseErr := ParseSourceWithSystemNameResolver(source, resolver)
+	if program != nil {
+		t.Fatalf("ParseSourceWithSystemNameResolver() returned partial Program %#v, want nil on late lexical overflow", program)
+	}
+	parseLexErr, ok := parseErr.(*lexer.LexError)
+	if !ok {
+		t.Fatalf("ParseSourceWithSystemNameResolver() error = %T (%v), want *lexer.LexError", parseErr, parseErr)
+	}
+	wantPosition := lexer.Position{Offset: overflowOffset, Line: 3, Column: 1}
+	if parseLexErr.Message != "numeric value exceeds implementation range" {
+		t.Errorf("ParseSourceWithSystemNameResolver() message = %q, want numeric range diagnostic", parseLexErr.Message)
+	}
+	if parseLexErr.Position != wantPosition {
+		t.Errorf("ParseSourceWithSystemNameResolver() position = %+v, want %+v", parseLexErr.Position, wantPosition)
+	}
+	if len(calls) != 0 {
+		t.Errorf("resolver calls = %v, want none because the complete source failed lexing", calls)
+	}
+
+	tokens, lexErr := lexer.New(source).All()
+	if tokens != nil {
+		t.Errorf("Lexer.All() tokens = %#v, want nil on late integer overflow", tokens)
+	}
+	lexerLexErr, ok := lexErr.(*lexer.LexError)
+	if !ok {
+		t.Fatalf("Lexer.All() error = %T (%v), want *lexer.LexError", lexErr, lexErr)
+	}
+	if lexerLexErr.Message != parseLexErr.Message || lexerLexErr.Position != parseLexErr.Position {
+		t.Errorf("ParseSource()/Lexer.All() diagnostics differ: ParseSource=%+v, Lexer=%+v",
+			parseLexErr, lexerLexErr)
+	}
+	if len(calls) != 0 {
+		t.Errorf("resolver calls after diagnostic comparison = %v, want none", calls)
+	}
+}
+
 // TestParseSourceWithSystemNameResolverHandlesBOSHitAndMiss verifies the
 // public resolver pipeline for both resolved and unresolved BOS name records.
 func TestParseSourceWithSystemNameResolverHandlesBOSHitAndMiss(t *testing.T) {
