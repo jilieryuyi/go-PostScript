@@ -1,0 +1,49 @@
+# Increment 1267 — incremental source execution and immediate-name substitution
+
+Date: 2026-12-20
+Branch: `main`
+Status: planned; source implementation pending.
+
+## Goal
+Introduce an opt-in incremental source execution path that makes ASCII `//name` and BOS Type 6 perform dictionary-stack lookup at scan/materialization time, without weakening the existing batch Parser preflight contract.
+
+## Architecture
+- Keep `lexer`, `parser`, and `object` package dependencies acyclic.
+- Use a neutral lexer token payload wrapper for an already-resolved arbitrary runtime object; object conversion recognizes the wrapper and returns the contained object directly while preserving source positions.
+- Add an incremental parser entry point or a bounded token-slice adapter that parses exactly one complete top-level object at a time. Existing `Parser.Parse()` whole-stream validation and memoization remain unchanged.
+- Add `Interpreter.ExecuteSource([]byte)` (or a comparably explicit API) that holds one execution admission guard for the whole source stream, scans one top-level object, applies immediate-name resolution using the current `DictionaryStack`, converts it, executes it, then continues scanning.
+- Do not call public `Execute` recursively per object if it would reopen the execution guard or change failure rollback semantics. Factor a guarded internal execution loop that can consume successive top-level objects under one admission/cleanup transaction.
+- ASCII `//name`: resolve nearest dictionary binding at the scanner encounter point; substitute the value, never execute it; missing binding returns `ErrUndefinedName`.
+- BOS Type 6: first resolve system-name index to canonical name, then perform the same dictionary lookup at stream materialization time. Preserve the separate BOS Type 3 literal/executable attribute rules.
+- Existing batch APIs retain explicit unresolved `ImmediateNameKind` behavior for tooling that lacks a live execution context.
+
+## Required regression coverage (append to existing module test files)
+- `lexer/lexer_test.go`: neutral resolved-object token wrapper invariants if the wrapper is introduced at the lexer boundary.
+- `parser/parser_test.go`: bounded one-root parsing, delimiter handling, malformed trailing token isolation, and preservation of existing whole-stream preflight guarantees.
+- `object/object_test.go`: resolved runtime object payload is returned unchanged (identity, composite children, access attributes, and source span).
+- `vm/vm_test.go`: source-order `def` then `//name`; procedure-body early binding; later redefinition does not change the substituted value; procedure value is substituted but not executed; missing name errors during scan; BOS Type 6 parity; execution guard/rollback and state reuse.
+- Keep each module's tests in its existing test file; no new test files.
+
+## Plan
+- [ ] Inspect and factor the existing Execute guard, cleanup, scheduling, and object execution loop without changing Execute behavior.
+- [ ] Add a neutral resolved-object token payload and validate malformed wrapper values.
+- [ ] Add parser support for one-root incremental parsing without weakening Parse() preflight.
+- [ ] Add object conversion pass-through for resolved arbitrary runtime objects.
+- [ ] Add source scanner orchestration and ASCII immediate-name lookup.
+- [ ] Add BOS Type 6 canonical-name plus dictionary-value substitution.
+- [ ] Add grouped cross-layer and end-to-end regressions.
+- [ ] Run gofmt, focused tests, full `go test ./...`, race, fuzz, vet, and Lexer/Parser coverage checks.
+- [ ] Inspect CI result after source push; if runner remains queued/fails without logs, continue independent development and report validation honestly.
+
+## Risks / acceptance criteria
+- No source token after the immediate name may be scanned before lookup has happened.
+- Definitions from already executed top-level objects must be visible to later immediate names.
+- Definitions inside an unexecuted procedure must not run during scan; any `//name` inside it resolves against the current outer dictionary stack.
+- Substituted procedures, arrays, dictionaries, strings, names, and operators are values; do not execute a substituted procedure or operator as part of substitution.
+- A failure must not leave a non-empty execution stack, corrupt dictionary stack identities, or make the interpreter unusable for a later execution.
+- Existing Parser preflight tests and existing Execute behavior must remain intact.
+
+## CI baseline
+- CI #3396 (run `50565121521`) targets prior source commit `d2407bf18403d9420dc99f8a9bbe39e2a75dc5f2`; status was `pending`, test job `156024275217` queued without steps/logs at the start of this increment.
+- Documentation-only commits do not alter Go source. Recheck the run before implementation pushes.
+- No tests, formatting, coverage, race, fuzz, or vet passes are claimed.
