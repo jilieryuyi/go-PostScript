@@ -1742,6 +1742,8 @@ func FuzzParserNeverPanics(f *testing.F) {
 	f.Add([]byte{'(', 0x80, ')', ' ', '%', 0x9f, '\n', '7'})
 	f.Add([]byte(`[( [] {} << >> % not a comment (nested (inner)) \(escaped\) \\ tail )] /after 9`))
 	f.Add([]byte("[ (A\\101B\\7C) (left\\\r\nright) (x\r\ny) ] /after 9"))
+	f.Add([]byte("[ (a\\rb) ] /after 9"))
+	f.Add([]byte("[ (a\\nb) ] /after 9"))
 	f.Fuzz(func(t *testing.T, source []byte) {
 		tokens, err := lexer.New(source).All()
 		if err != nil {
@@ -44986,6 +44988,95 @@ func TestParseSourceBinaryTokenIntroducerBytesRemainStringAndCommentData(t *test
 			if integerNode.Token.Start != (lexer.Position{Offset: 7, Line: 2, Column: 1}) ||
 				integerNode.Token.End != (lexer.Position{Offset: 8, Line: 2, Column: 2}) {
 				t.Errorf("post-comment integer span = [%+v, %+v), want [2:1..2:2)", integerNode.Token.Start, integerNode.Token.End)
+			}
+		})
+	}
+}
+
+func TestParseSourceLiteralStringNormalizesEveryLineEnding(t *testing.T) {
+	tests := []struct {
+		name       string
+		lineEnding string
+		wantEnd    lexer.Position
+		wantName   lexer.Position
+		wantNameEnd lexer.Position
+		wantInteger lexer.Position
+		wantIntegerEnd lexer.Position
+	}{
+		{
+			name: "LF", lineEnding: "\n",
+			wantEnd: lexer.Position{Offset: 7, Line: 2, Column: 3},
+			wantName: lexer.Position{Offset: 10, Line: 2, Column: 6},
+			wantNameEnd: lexer.Position{Offset: 16, Line: 2, Column: 12},
+			wantInteger: lexer.Position{Offset: 17, Line: 2, Column: 13},
+			wantIntegerEnd: lexer.Position{Offset: 18, Line: 2, Column: 14},
+		},
+		{
+			name: "CR", lineEnding: "\r",
+			wantEnd: lexer.Position{Offset: 7, Line: 2, Column: 3},
+			wantName: lexer.Position{Offset: 10, Line: 2, Column: 6},
+			wantNameEnd: lexer.Position{Offset: 16, Line: 2, Column: 12},
+			wantInteger: lexer.Position{Offset: 17, Line: 2, Column: 13},
+			wantIntegerEnd: lexer.Position{Offset: 18, Line: 2, Column: 14},
+		},
+		{
+			name: "CRLF", lineEnding: "\r\n",
+			wantEnd: lexer.Position{Offset: 8, Line: 2, Column: 3},
+			wantName: lexer.Position{Offset: 11, Line: 2, Column: 6},
+			wantNameEnd: lexer.Position{Offset: 17, Line: 2, Column: 12},
+			wantInteger: lexer.Position{Offset: 18, Line: 2, Column: 13},
+			wantIntegerEnd: lexer.Position{Offset: 19, Line: 2, Column: 14},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			source := []byte("[ (a" + tt.lineEnding + "b) ] /after 9")
+			program, err := ParseSource(source)
+			if err != nil {
+				t.Fatalf("ParseSource() error = %v", err)
+			}
+			if program == nil || len(program.Nodes) != 3 {
+				t.Fatalf("program = %#v, want array, literal name, and integer roots", program)
+			}
+
+			array := program.Nodes[0]
+			if array.Kind != ArrayNode || len(array.Children) != 1 {
+				t.Fatalf("array = %#v, want one literal string child", array)
+			}
+			stringNode := array.Children[0]
+			wantText := "(a" + tt.lineEnding + "b)"
+			if stringNode.Kind != AtomNode || stringNode.Token.Kind != lexer.String ||
+				stringNode.Token.Value != "a\nb" || stringNode.Token.Text != wantText || stringNode.Executable {
+				t.Fatalf("string node = %#v, want literal string %q from %q", stringNode, "a\nb", wantText)
+			}
+			wantStart := lexer.Position{Offset: 2, Line: 1, Column: 3}
+			if stringNode.Token.Start != wantStart || stringNode.Token.End != tt.wantEnd {
+				t.Errorf("string span = %+v..%+v, want %+v..%+v",
+					stringNode.Token.Start, stringNode.Token.End, wantStart, tt.wantEnd)
+			}
+			if got := string(source[stringNode.Token.Start.Offset:stringNode.Token.End.Offset]); got != wantText {
+				t.Errorf("string source slice = %q, want %q", got, wantText)
+			}
+
+			after := program.Nodes[1]
+			if after.Kind != AtomNode || after.Token.Kind != lexer.LiteralName ||
+				after.Token.Value != "after" || after.Token.Text != "/after" {
+				t.Fatalf("following root = %#v, want literal name /after", after)
+			}
+			if after.Token.Start != tt.wantName || after.Token.End != tt.wantNameEnd {
+				t.Errorf("following name span = %+v..%+v, want %+v..%+v",
+					after.Token.Start, after.Token.End, tt.wantName, tt.wantNameEnd)
+			}
+
+			integer := program.Nodes[2]
+			if integer.Kind != AtomNode || integer.Token.Kind != lexer.Integer ||
+				integer.Token.Value != int64(9) || integer.Token.Text != "9" {
+				t.Fatalf("final root = %#v, want integer 9", integer)
+			}
+			if integer.Token.Start != tt.wantInteger || integer.Token.End != tt.wantIntegerEnd {
+				t.Errorf("final integer span = %+v..%+v, want %+v..%+v",
+					integer.Token.Start, integer.Token.End, tt.wantInteger, tt.wantIntegerEnd)
 			}
 		})
 	}
