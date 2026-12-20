@@ -1303,3 +1303,10 @@
 - [ ] Assert the next scan enters the binary-token path at the exact introducer offset, including incomplete-token errors.
 - [ ] Keep tests consolidated in lexer/lexer_test.go; no production changes or new test files.
 - [ ] Full CI validation required before marking complete.
+
+
+### Increment 1477 implementation update
+- [x] Added a 96-case matrix covering each 0x80–0x9F binary introducer after executable, literal, and immediately-evaluated names.
+- [x] Asserted exact name token kind/value/text, byte spans, and subsequent binary LexError position.
+- [x] Kept tests in lexer/lexer_test.go; no production changes or new test files.
+- [ ] Full CI validation pending.
