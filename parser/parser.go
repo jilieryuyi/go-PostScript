@@ -101,13 +101,22 @@ func ParseSource(source []byte) (*Program, error) {
 
 // ParseSourceWithSystemNameResolver tokenizes and parses source while resolving
 // encoded PostScript system-name references through resolver. If resolution is
-// unavailable (or resolver is nil), encoded references remain explicit.
+// unavailable (or resolver is nil), encoded references remain explicit. The
+// default composite nesting limit is 256.
 func ParseSourceWithSystemNameResolver(source []byte, resolver lexer.SystemNameResolver) (*Program, error) {
+	return ParseSourceWithMaxDepthAndSystemNameResolver(source, 256, resolver)
+}
+
+// ParseSourceWithMaxDepthAndSystemNameResolver tokenizes and parses source with
+// an explicit composite nesting limit and an optional encoded system-name
+// resolver. Values less than one select the safe default of 256. Resolver
+// callbacks are not invoked if lexing or parser preflight fails.
+func ParseSourceWithMaxDepthAndSystemNameResolver(source []byte, maxDepth int, resolver lexer.SystemNameResolver) (*Program, error) {
 	tokens, err := lexer.New(source).All()
 	if err != nil {
 		return nil, err
 	}
-	return NewWithSystemNameResolver(tokens, resolver).Parse()
+	return NewWithMaxDepthAndSystemNameResolver(tokens, maxDepth, resolver).Parse()
 }
 
 // New creates a parser from lexer tokens. The token slice is copied so callers
