@@ -275,3 +275,14 @@
 - [x] No evidence-backed parser defect or missing focused regression found; no speculative source/test edit.
 - [ ] Full CI validation for source SHA `fce6dc93ff06a8261cd721bf88f18bc9795ac796` remains pending: run 50602168481 / job 156139405877 queued with no steps.
 - Plan: `docs/plans/2026-12-20-parser-token-stream-conformance-audit-increment-1401.md`.
+
+
+## Increment 1402 — Mixed ASCII/Binary scanner coverage audit
+- [x] Inspect scanner dispatch for 128–159 introducers versus 160–255 name bytes.
+- [x] Audit executable/literal/immediately-evaluated and escaped name boundaries around binary tokens.
+- [x] Audit comment/string contexts and opaque payload CR/LF/CRLF source-position accounting.
+- [x] Confirm all related tests remain consolidated in `lexer/lexer_test.go`.
+- [x] Search repository tree for PS/EPS fixtures; no checked-in real-world corpus is present.
+- [ ] Add licensed real-world mixed-encoding PS/EPS fixtures with provenance.
+- [ ] Obtain terminal CI validation for source SHA `fce6dc93ff06a8261cd721bf88f18bc9795ac796` (run 50602168481 remains pending; job 156139405877 queued with no steps).
+- Plan: `docs/plans/2026-12-20-mixed-ascii-binary-scanner-coverage-audit-increment-1402.md`.
