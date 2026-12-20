@@ -12,11 +12,11 @@ Verify that every reserved binary-token introducer byte (0x80–0x9F) terminates
 - Keep all lexer tests consolidated in lexer/lexer_test.go; do not add a test file.
 
 ## Implementation
-- [ ] Iterate every byte 0x80–0x9F for executable, literal, and immediately-evaluated names.
-- [ ] Call Next once and assert the name token kind, exact value, raw text, and byte-oriented start/end positions.
-- [ ] Call Next again and assert the binary scanner reports a LexError located at the introducer byte for the deliberately truncated binary token.
-- [ ] Ensure test cases use independent Lexer instances and subtest names that identify the name form and byte.
-- [ ] Keep the change in lexer/lexer_test.go; no production changes and no new test file.
+- [x] Iterate every byte 0x80–0x9F for executable, literal, and immediately-evaluated names.
+- [x] Call Next once and assert the name token kind, exact value, raw text, and byte-oriented start/end positions.
+- [x] Call Next again and assert the binary scanner reports a LexError located at the introducer byte for the deliberately truncated binary token.
+- [x] Ensure test cases use independent Lexer instances and subtest names that identify the name form and byte.
+- [x] Keep the change in lexer/lexer_test.go; no production changes and no new test file.
 
 ## Validation
 - [ ] Run gofmt and go test ./....
@@ -31,3 +31,10 @@ Verify that every reserved binary-token introducer byte (0x80–0x9F) terminates
 - Do not treat introducer bytes as whitespace or ordinary name data.
 - Tests for the lexer remain consolidated in lexer/lexer_test.go.
 - CI failures must be investigated and corrected before closure.
+
+
+## Implementation update
+- Added `TestLexEveryBinaryIntroducerTerminatesAllNameForms` in lexer/lexer_test.go.
+- The matrix covers 32 introducer bytes across executable, literal, and immediately-evaluated names (96 boundary cases).
+- Each case asserts exact name token kind/value/text and byte span, then confirms the following scan returns a LexError at the introducer offset because the binary token is intentionally truncated.
+- No production code changes and no new test file. Full validation pending.
