@@ -1986,3 +1986,11 @@
 - Validation: Go formatting and tests not run locally; CI result pending.
 - [ ] Confirm CI and repair demonstrated failures.
 - Plan archive: docs/plans/2026-12-20-typed-nil-resolver-attribute-matrix-increment-1301.md.
+
+
+### Increment 1302 — Typed-nil Resolver source API integration
+- Added an end-to-end source parsing regression for a typed-nil SystemNameResolver interface.
+- The BOS fixture covers ordinary executable Type 3 and immediately-evaluated Type 6 names and checks encoded index and executable state preservation.
+- Kept the test in parser/parser_test.go to avoid fragmenting module tests.
+- Validation: not executed locally; CI must confirm formatting, focused/full tests, race, vet, fuzz, and coverage.
+- Plan archive: docs/plans/2026-12-20-parser-typed-nil-resolver-source-api-increment-1302.md.

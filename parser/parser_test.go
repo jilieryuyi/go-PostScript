@@ -9934,6 +9934,51 @@ func TestParseSourceWithSystemNameResolverPreservesUnresolvedBOSNames(t *testing
 	}
 }
 
+// TestParseSourceWithTypedNilSystemNameResolverPreservesBOSNames verifies
+// the public source-parsing entry point preserves encoded names when given a
+// typed-nil resolver interface, including the distinct Type 3/Type 6 semantics.
+func TestParseSourceWithTypedNilSystemNameResolverPreservesBOSNames(t *testing.T) {
+	record := func(objectType byte, executable bool, index byte) []byte {
+		first := objectType
+		if executable {
+			first |= 0x80
+		}
+		return []byte{first, 0, 0xff, 0xff, 0, 0, 0, index}
+	}
+	payload := append(record(3, true, 91), record(6, true, 92)...)
+	source := append([]byte{128, 2, 0, 20}, payload...)
+
+	var nilFunc lexer.SystemNameResolverFunc
+	var resolver lexer.SystemNameResolver = nilFunc
+	if resolver == nil {
+		t.Fatal("typed-nil resolver interface unexpectedly compares equal to nil")
+	}
+
+	program, err := ParseSourceWithSystemNameResolver(source, resolver)
+	if err != nil {
+		t.Fatalf("ParseSourceWithSystemNameResolver() error = %v, want unresolved encoded names", err)
+	}
+	if program == nil || len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 2 {
+		t.Fatalf("program = %#v, want one BOS array with two encoded-name children", program)
+	}
+
+	ordinary := program.Nodes[0].Children[0]
+	ordinaryEncoded, ok := ordinary.Token.Value.(lexer.EncodedSystemName)
+	if !ok || ordinary.Token.Kind != lexer.EncodedName ||
+		ordinaryEncoded.Index != 91 || ordinaryEncoded.Literal || !ordinary.Executable {
+		t.Errorf("Type 3 node = %#v, payload=%#v; want executable unresolved index 91",
+			ordinary, ordinary.Token.Value)
+	}
+
+	immediate := program.Nodes[0].Children[1]
+	immediateEncoded, ok := immediate.Token.Value.(lexer.EncodedSystemName)
+	if !ok || immediate.Token.Kind != lexer.ImmediatelyEvaluatedName ||
+		immediateEncoded.Index != 92 || immediate.Executable {
+		t.Errorf("Type 6 node = %#v, payload=%#v; want non-executable unresolved immediate index 92",
+			immediate, immediate.Token.Value)
+	}
+}
+
 // TestBinaryObjectNodeRejectsInvalidMetadata keeps each BOS record's
 // length/scale validation branch covered in the Parser module test file.
 // TestBinaryObjectNodeValidatesType6BeforeType3ResolverPreflight verifies

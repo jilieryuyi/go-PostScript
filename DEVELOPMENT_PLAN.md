@@ -6515,3 +6515,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt and focused/full tests, race, vet, fuzz, and coverage.
 - [ ] Confirm CI and repair demonstrated failures.
 - Plan archive: docs/plans/2026-12-20-typed-nil-resolver-attribute-matrix-increment-1301.md.
+
+
+### Increment 1302 — Typed-nil Resolver source API integration
+- [x] Review existing direct-Parser typed-nil matrix and source-level non-resolver miss coverage.
+- [x] Add a source-entrypoint regression using a typed-nil SystemNameResolver interface over a BOS stream containing Type 3 and Type 6 names.
+- [x] Assert the public source API preserves encoded indices and executable semantics without treating the typed-nil interface as a nil interface.
+- [x] Keep the regression in parser/parser_test.go; no additional test file.
+- [ ] Run gofmt and focused Parser tests.
+- [ ] Run full tests, race, vet, fuzz, and parser/lexer coverage.
+- [ ] Confirm GitHub Actions execution and repair demonstrated failures.
+- Validation: source changes are committed; tests have not been executed locally or by CI yet.
+- Plan archive: docs/plans/2026-12-20-parser-typed-nil-resolver-source-api-increment-1302.md.
