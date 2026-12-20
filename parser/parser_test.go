@@ -209,10 +209,49 @@ func TestParseSourceMixedASCIIAndBinaryPrograms(t *testing.T) {
 			program.Nodes[4].Children[0].Token.Value != int64(2) {
 			t.Errorf("trailing ASCII array = %#v, want [2]", program.Nodes[4])
 		}
-		if program.Nodes[0].Token.Start.Offset >= program.Nodes[2].Token.Start.Offset ||
-			program.Nodes[2].Token.Start.Offset >= program.Nodes[3].Token.Start.Offset {
-			t.Errorf("source positions are not monotonic across binary sequence: before=%+v binary=%+v after=%+v",
-				program.Nodes[0].Token.Start, program.Nodes[2].Token.Start, program.Nodes[3].Token.Start)
+		beforeEnd := program.Nodes[1].Token.End.Offset
+		binaryStart := program.Nodes[2].Token.Start.Offset
+		binaryEnd := program.Nodes[2].Token.End.Offset
+		afterStart := program.Nodes[3].Token.Start.Offset
+		if beforeEnd > binaryStart || binaryEnd > afterStart {
+			t.Errorf("source spans overlap around binary sequence: before end=%d, binary=[%d,%d), after start=%d",
+				beforeEnd, binaryStart, binaryEnd, afterStart)
+		}
+	})
+
+	t.Run("binary string payload preserves delimiters and physical positions", func(t *testing.T) {
+		payload := []byte("[]{}<>%/\r\n")
+		payload = append(payload, 0x80, 0x9f)
+		source := []byte("/before ")
+		source = append(source, 142, byte(len(payload)))
+		source = append(source, payload...)
+		source = append(source, []byte(" /after")...)
+
+		program, err := ParseSource(source)
+		if err != nil {
+			t.Fatalf("ParseSource() error = %v", err)
+		}
+		if program == nil || len(program.Nodes) != 3 {
+			t.Fatalf("ParseSource() program = %#v, want three top-level objects", program)
+		}
+		binaryString := program.Nodes[1].Token
+		if binaryString.Kind != lexer.String || binaryString.Value != string(payload) {
+			t.Errorf("binary string = %v/%q, want exact payload %q", binaryString.Kind, binaryString.Value, payload)
+		}
+		if binaryString.End.Offset != 8+2+len(payload) {
+			t.Errorf("binary string end offset = %d, want %d", binaryString.End.Offset, 8+2+len(payload))
+		}
+		if binaryString.End.Line != 2 || binaryString.End.Column != 3 {
+			t.Errorf("binary string end position = %d:%d, want 2:3", binaryString.End.Line, binaryString.End.Column)
+		}
+		after := program.Nodes[2].Token
+		if after.Kind != lexer.LiteralName || after.Value != "after" {
+			t.Errorf("trailing token = %v/%#v, want literal name after", after.Kind, after.Value)
+		}
+		if after.Start.Offset != binaryString.End.Offset+1 ||
+			after.Start.Line != 2 || after.Start.Column != 4 {
+			t.Errorf("trailing token start = %+v, want offset %d at 2:4",
+				after.Start, binaryString.End.Offset+1)
 		}
 	})
 
@@ -237,10 +276,13 @@ func TestParseSourceMixedASCIIAndBinaryPrograms(t *testing.T) {
 		if got := program.Nodes[2].Token.Value; got != "after" {
 			t.Errorf("trailing ASCII name = %#v, want after", got)
 		}
-		if program.Nodes[0].Token.Start.Offset >= program.Nodes[1].Token.Start.Offset ||
-			program.Nodes[1].Token.Start.Offset >= program.Nodes[2].Token.Start.Offset {
-			t.Errorf("source positions are not monotonic across binary integer: before=%+v binary=%+v after=%+v",
-				program.Nodes[0].Token.Start, program.Nodes[1].Token.Start, program.Nodes[2].Token.Start)
+		beforeEnd := program.Nodes[0].Token.End.Offset
+		binaryStart := program.Nodes[1].Token.Start.Offset
+		binaryEnd := program.Nodes[1].Token.End.Offset
+		afterStart := program.Nodes[2].Token.Start.Offset
+		if beforeEnd > binaryStart || binaryEnd > afterStart {
+			t.Errorf("source spans overlap around binary integer: before end=%d, binary=[%d,%d), after start=%d",
+				beforeEnd, binaryStart, binaryEnd, afterStart)
 		}
 	})
 }
