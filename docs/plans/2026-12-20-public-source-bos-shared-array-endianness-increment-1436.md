@@ -13,9 +13,9 @@ Extend the public-source integration matrix to cover shared Type 9 array referen
 - [x] 1436.4 Added public-source cases for BOS token types 128–131 with two top-level Type 9 arrays referencing the same third record, surrounded by ASCII names.
 - [x] 1436.5 Asserted both sibling arrays are materialized independently with distinct child storage and each contains integer 42.
 - [x] 1436.6 Asserted top-level ASCII/BOS/ASCII ordering and two-child BOS wrapper structure.
-- [ ] 1436.7 Run gofmt, full tests, retain 100% Lexer/Parser statement coverage.
-- [ ] 1436.8 Verify hosted CI including Race, all Fuzz targets and Vet; repair evidence-backed failures.
-- [ ] 1436.9 Update syntax matrix and development records with exact evidence; close only after hosted CI succeeds.
+- [x] CI #3623 passed gofmt, full tests, and retained 100% Lexer/Parser statement coverage.
+- [x] CI #3623 passed Race, all three configured Fuzz targets, and Vet.
+- [x] Updated syntax matrix and development plan/status/log with CI #3623 evidence; increment closed.
 
 ## Constraints
 - Directly on `main`.
@@ -29,3 +29,8 @@ Extend the public-source integration matrix to cover shared Type 9 array referen
 - Each sibling expands to its own AST array containing integer 42.
 - ASCII prefix/suffix roots and BOS wrapper order remain correct.
 - Full hosted CI passes for the source revision.
+
+
+## Final validation
+- CI #3623 (run `50614650673`, source SHA `431056590c24a5e8464b227757c84d47e8577133`) completed successfully.
+- gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet passed.
