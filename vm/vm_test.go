@@ -21918,7 +21918,7 @@ func TestInterpreterExecutableArrayExpansionBoundaries(t *testing.T) {
 			{Kind: object.IntegerKind, Value: int64(5801)},
 			{Kind: object.IntegerKind, Value: int64(5802)},
 		})
-		executable := object.Object{Kind: object.ArrayKind, Value: array, Executable: true}
+		executable := object.Object{Kind: object.ArrayKind, Value: array}
 		if err := interpreter.Execute(&object.Program{Objects: []object.Object{executable, exec}}); err != nil {
 			t.Fatalf("execute exact-capacity array: %v", err)
 		}
@@ -21942,7 +21942,7 @@ func TestInterpreterExecutableArrayExpansionBoundaries(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		executable := object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom(nil), Executable: true}
+		executable := object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom(nil)}
 		if err := interpreter.Execute(&object.Program{Objects: []object.Object{executable, exec}}); err != nil {
 			t.Fatalf("execute empty array: %v", err)
 		}
@@ -21964,12 +21964,12 @@ func TestInterpreterExecutableArrayExpansionBoundaries(t *testing.T) {
 			{Kind: object.IntegerKind, Value: int64(5803)},
 			{Kind: object.IntegerKind, Value: int64(5804)},
 			{Kind: object.IntegerKind, Value: int64(5805)},
-		}), Executable: true}
+		})}
 		outer := object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
 			nested,
 			exec,
 			{Kind: object.IntegerKind, Value: int64(5806)},
-		}), Executable: true}
+		})}
 		err = interpreter.Execute(&object.Program{Objects: []object.Object{outer, exec}})
 		if !errors.Is(err, ErrStackOverflow) {
 			t.Fatalf("nested executable-array overflow = %v, want ErrStackOverflow", err)
@@ -22037,7 +22037,7 @@ func TestInterpreterMixedArrayProcedureExecutionSemantics(t *testing.T) {
 		if err := array.SetAccess(object.ExecuteOnly); err != nil {
 			t.Fatal(err)
 		}
-		value := object.Object{Kind: object.ArrayKind, Value: array, Executable: true}
+		value := object.Object{Kind: object.ArrayKind, Value: array}
 		exec := object.Object{Kind: object.NameKind, Value: "exec", Executable: true}
 		if err := interpreter.Execute(&object.Program{Objects: []object.Object{value, exec}}); err != nil {
 			t.Fatalf("execute execute-only array: %v", err)
@@ -22059,7 +22059,7 @@ func TestInterpreterMixedArrayProcedureExecutionSemantics(t *testing.T) {
 		exec := object.Object{Kind: object.NameKind, Value: "exec", Executable: true}
 		procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(5812)}, {Kind: object.IntegerKind, Value: int64(5813)}}}
 		nestedArray := object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(5814)}}), Executable: true}
-		outer := object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{procedure, exec, nestedArray, exec, {Kind: object.IntegerKind, Value: int64(5815)}}), Executable: true}
+		outer := object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{procedure, exec, nestedArray, exec, {Kind: object.IntegerKind, Value: int64(5815)}})}
 		if err := interpreter.Execute(&object.Program{Objects: []object.Object{outer, exec}}); err != nil {
 			t.Fatalf("execute mixed array/procedure nesting: %v", err)
 		}
@@ -22090,7 +22090,7 @@ func TestInterpreterMixedArrayProcedureExecutionSemantics(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		value := object.Object{Kind: object.ArrayKind, Value: array, Executable: true}
+		value := object.Object{Kind: object.ArrayKind, Value: array}
 		exec := object.Object{Kind: object.NameKind, Value: "exec", Executable: true}
 		if err := interpreter.Execute(&object.Program{Objects: []object.Object{value, exec}}); err != nil {
 			t.Fatalf("execute snapshotted array: %v", err)
