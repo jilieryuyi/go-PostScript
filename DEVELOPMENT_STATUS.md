@@ -2368,3 +2368,10 @@
 - [ ] One remaining gofmt alignment issue in malformedCase struct; standard test step skipped.
 - [x] Race detector passed (corrected Parser matrix passes under race instrumentation).
 - [x] Lexer Fuzz passed; remaining Fuzz/Vet/diagnostics pending.
+
+
+### Increment 1521 — CI #3816 final remediation
+- [x] Only remaining failure was gofmt alignment of malformedCase.message; no test assertion failures or data-race warnings.
+- [x] Race, all three Fuzz targets, Vet, and diagnostics passed.
+- [x] Fixed field alignment in source commit d1a86a4aaabeec4dc0d97b6bced9ff84f6db8b47.
+- [ ] Replacement full CI pending.
