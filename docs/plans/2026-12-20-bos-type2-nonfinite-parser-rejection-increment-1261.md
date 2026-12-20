@@ -2,7 +2,7 @@
 
 Date: 2026-12-20
 Branch: `main`
-Status: plan archived; implementation pending.
+Status: implementation committed; CI validation pending.
 
 ## Evidence and rationale
 - `binaryObjectNodeWithResolverBudgetDepthImpl` validates BOS Type 2 real payloads as finite before materializing Real AtomNodes.
@@ -23,10 +23,10 @@ Status: plan archived; implementation pending.
 
 ## Checklist
 - [x] Archive this plan before implementation.
-- [ ] Add the BOS Type 2 non-finite source-to-AST rejection matrix to existing Parser tests.
-- [ ] Verify exact error type, diagnostic, and source position.
-- [ ] Update plan/status/log with source commit and CI state.
+- [x] Added `TestParseBOSIEEE754NonFiniteRealSourceToAST` to existing `parser/parser_test.go`.
+- [x] Verified `*SyntaxError`, exact diagnostic, and BOS source position for all 12 encoding/pattern combinations.
+- [x] Updated plan, status, and development logs with the source commit and current CI state.
 - [ ] Inspect CI execution and repair any actionable failures.
 
 ## Completion
-Pending.
+Source/test implementation committed in `d77d5a8d4f342efacbb79cbd71279fa1f3403b58`. CI #3393 is queued; execution validation remains pending.
