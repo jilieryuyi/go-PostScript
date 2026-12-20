@@ -1887,3 +1887,11 @@
 - 审计已有 Lexer 数组引用偏移、对象记录区边界、字符数据重叠、空数组引用测试，以及 Parser 共享/循环引用、深度限制和直接构造 Token 的引用验证。
 - 确认下一步聚焦 public ParseSource 的集成路径：错误类型/位置/无部分 Program、四种 BOS 编码和四种嵌套上下文；不重复低层 Lexer 测试。
 - 开发计划已先行归档至 docs/plans/2026-12-21-postscript-bos-array-reference-parsesource-increment-1514.md。测试继续集中在 parser/parser_test.go，不新增测试文件。
+
+
+## 2026-12-21 — Increment 1514 实施，等待 CI
+- 新增 public ParseSource BOS 数组引用矩阵：非对齐偏移、超出对象记录区、目标落入字符数据区、引用范围跨入字符数据区。
+- 四种 BOS 编码 × 顶层/数组/过程/字典值四种上下文；检查 *lexer.LexError、具体诊断、BOS 引入位置及失败原子性。
+- 增加精确记录区末尾的零长度数组引用成功用例。
+- 变更仅在 parser/parser_test.go；未新增测试文件，未修改生产代码。源码 SHA：687606f140572667758c2bf2b7569ff8e0188fee。
+- CI #3803 / run 50676015119 已启动，等待完整质量门禁结果。
