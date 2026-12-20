@@ -58,3 +58,21 @@ No new test file or duplicate test was created. Existing tests are already conce
 - Parser composite grammar, delimiter ownership, EOF diagnostics, depth accounting and failure atomicity review completed.
 - Existing tests cover the reviewed paths in `parser/parser_test.go`; no source change or additional test was justified.
 - CI #3541 rechecked: still queued. Validation remains open.
+
+## CI follow-up (run #3541, live observation)
+
+The previously queued run has started. The current source SHA is `3c271215d7bac0bf541776b97cf66fdc3c9ca315`.
+
+Observed job results so far:
+- Go formatting check: **failed**; `go test ./...` was skipped as a consequence.
+- Lexer coverage: 765/767 statements (99.7392%); two uncovered blocks are in `decodeASCII85Token`'s defensive decoder-error branch and `ascii85DecodedCapacity`'s `ordinary > maxInt-8` guard.
+- Parser coverage: 704/704 statements (100.0%).
+- Coverage gate: failed because Lexer is below 100%.
+- Race detector: passed.
+- Lexer fuzz: passed.
+- Parser source fuzz: passed.
+- Parser arbitrary-token fuzz: still running at the latest poll; `go vet` has not started yet.
+
+The coverage artifact was inspected directly. The capacity guard appears mathematically unreachable for nonnegative `int` input because the computed ordinary expansion is at most approximately four-fifths of `MaxInt`; confirm exact line mapping and remove/refactor only after the CI job completes. The decoder-error regression fixture currently uses a byte that the standard decoder ignores rather than an input that actually exercises its error return; investigate a minimal one-digit partial tuple fixture.
+
+Do not mark CI complete or claim the source suite passed: the baseline test step was skipped. Wait for terminal job logs to identify the formatting failure, then prepare a source-fix increment and re-run validation.
