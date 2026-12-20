@@ -7357,3 +7357,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Resolve runner allocation and inspect completed CI.
 - [ ] Apply only evidence-backed fixes in the existing Parser test file; retain 100.0% coverage.
 - Status: source validation remains blocked by hosted-runner queue.
+
+
+### 2026-12-20 — Increment 1372: Parser input snapshot audit
+- [x] Archive `docs/plans/2026-12-20-parser-input-snapshot-audit-increment-1372.md`.
+- [x] Recheck #3528: still queued, no steps/logs, no updated run or replacement source validation.
+- [x] Audit token snapshot cloning, alias-region merging, shared/cyclic payload identity, capacity-tail traversal, and resolver isolation.
+- [x] Cross-check existing Parser regression tests for caller mutation, overlapping views, cyclic graphs, root-order independence, and BOS payload sharing.
+- [ ] Obtain runner allocation and inspect completed CI output.
+- [ ] Fix only reproducible failures; preserve module test grouping and 100.0% Lexer/Parser coverage.
+- Status: static review found no verified defect; CI validation remains blocked.
