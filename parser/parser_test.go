@@ -4442,6 +4442,68 @@ func TestParseIntegratedPostScriptLexicalForms(t *testing.T) {
 	}
 }
 
+
+func TestParseSourcePLRMNumericGrammarPreservesValuesAndSpans(t *testing.T) {
+	tests := []struct {
+		name           string
+		source         string
+		wantKind       lexer.Kind
+		wantValue      any
+		wantExecutable bool
+	}{
+		{name: "decimal-integer", source: "123", wantKind: lexer.Integer, wantValue: int64(123)},
+		{name: "negative-integer", source: "-98", wantKind: lexer.Integer, wantValue: int64(-98)},
+		{name: "explicit-positive-integer", source: "+17", wantKind: lexer.Integer, wantValue: int64(17)},
+		{name: "radix-integer", source: "16#FFFE", wantKind: lexer.Integer, wantValue: int64(65534)},
+		{name: "maximum-radix-digit", source: "36#Z", wantKind: lexer.Integer, wantValue: int64(35)},
+		{name: "leading-decimal-point", source: "-.002", wantKind: lexer.Real, wantValue: float64(-0.002)},
+		{name: "exponent-real", source: "123.6e10", wantKind: lexer.Real, wantValue: float64(123.6e10)},
+		{name: "uppercase-exponent", source: "1.0E-5", wantKind: lexer.Real, wantValue: float64(1.0e-5)},
+		{name: "numeric-lookalike-alpha-suffix", source: "23A", wantKind: lexer.Name, wantValue: "23A", wantExecutable: true},
+		{name: "numeric-lookalike-incomplete-exponent", source: "1e+", wantKind: lexer.Name, wantValue: "1e+", wantExecutable: true},
+		{name: "numeric-lookalike-multiple-decimal-points", source: "1.2.3", wantKind: lexer.Name, wantValue: "1.2.3", wantExecutable: true},
+		{name: "numeric-lookalike-invalid-radix-digit", source: "16#gg", wantKind: lexer.Name, wantValue: "16#gg", wantExecutable: true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			program, err := ParseSource([]byte(tt.source))
+			if err != nil {
+				t.Fatalf("ParseSource(%q) error = %v", tt.source, err)
+			}
+			if program == nil || len(program.Nodes) != 1 {
+				t.Fatalf("ParseSource(%q) program = %#v, want one atom", tt.source, program)
+			}
+			node := program.Nodes[0]
+			if node.Kind != AtomNode {
+				t.Fatalf("node kind = %v, want AtomNode", node.Kind)
+			}
+			if node.Token.Kind != tt.wantKind {
+				t.Errorf("token kind = %v, want %v", node.Token.Kind, tt.wantKind)
+			}
+			if !reflect.DeepEqual(node.Token.Value, tt.wantValue) {
+				t.Errorf("token value = %#v, want %#v", node.Token.Value, tt.wantValue)
+			}
+			if node.Executable != tt.wantExecutable {
+				t.Errorf("node executable = %t, want %t", node.Executable, tt.wantExecutable)
+			}
+			if node.Token.Text != tt.source {
+				t.Errorf("token text = %q, want original spelling %q", node.Token.Text, tt.source)
+			}
+			if node.Token.Start != (lexer.Position{Offset: 0, Line: 1, Column: 1}) {
+				t.Errorf("token start = %+v, want source origin", node.Token.Start)
+			}
+			wantEnd := lexer.Position{Offset: len(tt.source), Line: 1, Column: len(tt.source) + 1}
+			if node.Token.End != wantEnd {
+				t.Errorf("token end = %+v, want %+v", node.Token.End, wantEnd)
+			}
+			if got := string([]byte(tt.source)[node.Token.Start.Offset:node.Token.End.Offset]); got != tt.source {
+				t.Errorf("source slice = %q, want %q", got, tt.source)
+			}
+		})
+	}
+}
+
 func TestParseBinaryEncodedSystemNameUsesLiteralAttribute(t *testing.T) {
 	seq := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 4,
@@ -16172,6 +16234,7 @@ func FuzzParseSourcePublicAPIParity(f *testing.F) {
 	for _, seed := range [][]byte{
 		{},
 		[]byte("1 /name (text) [2 { add } << /key true >>]"),
+		[]byte("123 -98 +17 16#FFFE 36#Z -.002 123.6e10 1.0E-5 1e+ 1.2.3 16#gg"),
 		[]byte("[[[]]] { << /nested [1 2] >> }"),
 		[]byte("[1 }"),
 		[]byte("<< /key >>"),
