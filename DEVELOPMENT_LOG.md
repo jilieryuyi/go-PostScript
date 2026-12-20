@@ -2282,3 +2282,9 @@
 - Updated clear-dictionary tests to preserve only systemdict, consistent with increment 1276.
 - CI for successive code commits has been superseded while queued; newest observed run #3491 is pending and has not yet executed. No current-source pass is claimed.
 - Plan progress: `docs/plans/2026-12-20-vm-ci-regression-reconciliation-increment-1331.md`.
+
+
+## 2026-12-20 — Increment 1331 CI follow-up
+- CI #3491 / 50583410712: formatting failed; VM build failed on nonexistent `ExecutionStack.At`; vet caught the same issue. Race job failed from the build/parser test failures; no data-race warning was reported.
+- Corrected the stack test access and struct-field tab alignment in commit `246786907f47e0211e637b235e9d9e3cb8f19576`.
+- Parser failures persist; next current-source CI #3492 / 50583651161 is queued.
