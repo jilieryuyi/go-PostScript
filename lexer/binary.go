@@ -600,7 +600,6 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 				return nil, fmt.Errorf("object %d array offset is not 8-byte aligned", i)
 			}
 			start := uint64(rawValue / 8)
-			end := start + uint64(obj.Length)
 			ref := BinaryArrayReference{Offset: int(start), Length: int(obj.Length)}
 			arrayRefs = append(arrayRefs, ref)
 			obj.Value = ref
