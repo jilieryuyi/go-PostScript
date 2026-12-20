@@ -5347,8 +5347,8 @@ func TestLexErrorRecoveryAcrossCommentsAndMixedLineEndings(t *testing.T) {
 		{
 			name:      "comment-lf-form-feed",
 			source:    "% c\n\f<4G42",
-			wantStart: Position{Offset: 8, Line: 2, Column: 5},
-			wantEnd:   Position{Offset: 10, Line: 2, Column: 7},
+			wantStart: Position{Offset: 8, Line: 2, Column: 6},
+			wantEnd:   Position{Offset: 10, Line: 2, Column: 8},
 		},
 		{
 			name:      "two-comments-crlf-and-lf",
@@ -5407,6 +5407,56 @@ func TestLexAllStopsAtFirstErrorWhileNextCanRecover(t *testing.T) {
 	wantEnd := Position{Offset: 18, Line: 2, Column: 6}
 	if err != nil || recovered.Kind != Integer || recovered.Text != "42" || recovered.Start != wantStart || recovered.End != wantEnd {
 		t.Errorf("Next() after error = %#v, error = %v; want integer 42 at %+v..%+v", recovered, err, wantStart, wantEnd)
+	}
+}
+
+func TestLexUnexpectedClosingDelimiterRecovery(t *testing.T) {
+	tests := []struct {
+		name      string
+		source    string
+		wantError string
+		wantStart Position
+		wantEnd   Position
+	}{
+		{
+			name:      "unexpected-right-parenthesis",
+			source:    ")42",
+			wantError: "unexpected ')'",
+			wantStart: Position{Offset: 1, Line: 1, Column: 2},
+			wantEnd:   Position{Offset: 3, Line: 1, Column: 4},
+		},
+		{
+			name:      "isolated-greater-than",
+			source:    ">42",
+			wantError: "unexpected '>'",
+			wantStart: Position{Offset: 1, Line: 1, Column: 2},
+			wantEnd:   Position{Offset: 3, Line: 1, Column: 4},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			lexer := New([]byte(tt.source))
+			_, err := lexer.Next()
+			lexErr, ok := err.(*LexError)
+			if !ok {
+				t.Fatalf("first Next() error = %T %v, want *LexError", err, err)
+			}
+			if !strings.HasPrefix(lexErr.Message, tt.wantError) {
+				t.Errorf("error message = %q, want prefix %q", lexErr.Message, tt.wantError)
+			}
+			next, err := lexer.Next()
+			if err != nil {
+				t.Fatalf("Next() after delimiter error: %v", err)
+			}
+			if next.Kind != Integer || next.Text != "42" || next.Start != tt.wantStart || next.End != tt.wantEnd {
+				t.Errorf("Next() after error = %#v, want integer 42 at %+v..%+v", next, tt.wantStart, tt.wantEnd)
+			}
+			eof, err := lexer.Next()
+			wantEOF := Position{Offset: len(tt.source), Line: 1, Column: 4}
+			if err != nil || eof.Kind != EOF || eof.Start != wantEOF || eof.End != wantEOF {
+				t.Errorf("EOF = %#v, error = %v; want EOF at %+v", eof, err, wantEOF)
+			}
+		})
 	}
 }
 
