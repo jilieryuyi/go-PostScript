@@ -2467,3 +2467,10 @@
 - No source changes were pushed in this increment, to avoid superseding the only queued current-source validation run. No test pass or failure is claimed.
 - Existing test grouping is preserved: VM in `vm/vm_test.go`, Parser in `parser/parser_test.go`.
 - Plan archive: `docs/plans/2026-12-20-ci-queue-and-peek-boundaries-increment-1354.md`.
+
+
+## Increment 1355 — Peek boundary coverage audit
+- Rechecked Go CI #50587502137 and its only test job #156093923829; both remain queued without steps or logs.
+- Audited the consolidated VM test file: top Peek and nil receiver are covered; negative depth, depth equal to Len, and empty-stack boundary assertions remain to be added.
+- Preserved the queued validation run by making no source push. No pass/fail claim is made.
+- Plan archive: `docs/plans/2026-12-20-peek-boundary-audit-increment-1355.md`.
