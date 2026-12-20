@@ -2543,3 +2543,11 @@
 - VM tests fail in execstack/exit/stopped behavior, execution guard expectations, dictionary-stack rollback, and dictionary capacity.
 - Lexer Fuzz passed; formatting passed. Parser Fuzz, race, and vet are blocked/failing due the above issues and require rerun.
 - Archived repair plan at `docs/plans/2026-12-20-ci-repair-increment-1361.md`.
+
+
+### Increment 1361 repair progress
+- Fixed Parser test compile failure by passing the default nil resolver to the explicit pipeline, matching the public ParseSource API.
+- Fixed production VM integrity rollback: snapshot and restore `userDictionaryIdentity`, and include it in dictionary metadata integrity checks.
+- Updated VM regression tests to match established PostScript semantics and test setup: execstack bottom-to-top ordering, exit nested within repeat inside loop, stop preserving prior operands, typed nil marker, reentrant execution guard, cleardictstack preserving systemdict only, systemdict capacity sizing, and registered operator key spelling.
+- Latest source/test commit `d5f7869e6db0f573f010777ca588c62f21b8fcf6`; new CI #50588836728 / job #156098016433 is queued.
+- Validation remains pending.
