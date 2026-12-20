@@ -7398,3 +7398,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Added radix signed-boundary lexer and direct conversion cases (MaxInt64, MinInt64, -2) in existing `lexer/lexer_test.go`.
 - [x] Preserved existing all-ones and uint64-overflow assertions; no production code or new test file.
 - [ ] CI #50594430513 is queued; complete validation only after all CI gates are inspected.
+
+
+## Increment 1373 — ASCII85 zero-shorthand output capacity
+- [x] Identified capacity mismatch: ASCII85 `z` expands one encoded byte to four decoded bytes, while prior allocation assumed regular tuple density.
+- [x] Fixed `decodeASCII85Token` by reserving four additional bytes per zero shorthand.
+- [x] Added `zzz` and ten-`z` regression cases to existing `lexer/lexer_test.go`; no new test file.
+- [ ] Full CI #50594714560 pending; it validates both Increment 1372 radix boundaries and this fix.
+- Source commit: `4c765f1d`; plan: `docs/plans/2026-12-20-ascii85-zero-shorthand-capacity-increment-1373.md`.

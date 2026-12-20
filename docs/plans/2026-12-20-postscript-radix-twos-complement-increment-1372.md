@@ -18,7 +18,7 @@ integer object with the same two's-complement binary representation.
 | 1372.2 | Add signed-boundary radix cases to existing lexer range table | [x] Complete |
 | 1372.3 | Add direct parseNumber boundary cases to the existing conversion table | [x] Complete |
 | 1372.4 | Keep all tests in existing `lexer/lexer_test.go` | [x] Complete |
-| 1372.5 | Run full CI: tests, formatting, coverage, Race, Fuzz and Vet | [ ] Pending — run #50594430513 queued |
+| 1372.5 | Run full CI: tests, formatting, coverage, Race, Fuzz and Vet | [ ] Pending — run #50594430513 superseded/cancelled; validate combined source in #50594714560 |
 
 ## Expected cases
 
@@ -53,3 +53,12 @@ change was needed.
 
 CI #50594430513 is queued; validation remains pending until its completed
 result and logs are inspected.
+
+
+## CI follow-up
+
+The original run #50594430513 was cancelled when the next source revision
+was pushed, as configured by the workflow's `cancel-in-progress: true`
+concurrency group. Its test steps did not execute; its incomplete coverage
+step is not a source failure. The combined source including the radix tests
+is being validated by CI #50594714560, which also includes the ASCII85 fix.
