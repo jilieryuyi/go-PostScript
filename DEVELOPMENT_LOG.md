@@ -355,3 +355,13 @@
 - Plan: `docs/plans/2026-12-20-postscript-name-hash-semantics-fix-increment-1404.md`。
 
 - CI 跟进：通过 GitHub Actions job rerun 重启 run 50602921882 的 cancelled job 156141708104。该 run 现在 queued，目标 SHA `2ea47bafccec79b4423eef27e87cdbf0b51ecd74` 包含本轮所有功能性代码和测试修改；后续 main SHA `1ade61c2d5ef070171b90fd2be8d6eee1cabfa16` 仅添加说明注释。尚未执行测试步骤，不能报告通过。
+
+
+## 2026-12-20 — Increment 1405: PostScript whitespace, comment and delimiter audit
+- 审计 `isWhite` 的六类空白字节：NUL、HT、LF、FF、CR、SPACE；已有测试逐一验证分隔相邻 token，并显式验证 VT、DEL、A0 不属于空白。
+- 审计注释终止规则：CR、LF、CRLF、Form Feed 和 EOF；已有测试覆盖 FF 结束注释后恢复扫描、注释分隔 token、CRLF 位置。
+- 审计位置记账：独立 CR/LF/CRLF、注释结束、字符串行结束/续行、UTF-8 字节偏移、binary payload CRLF 边界均有覆盖。
+- 核对十个 ASCII 定界符 `()<>[]{}/%`。实现分派已覆盖；测试虽覆盖多个边界，但缺少逐个验证每个定界符终止 Literal Name 的统一矩阵。未发现可证明的生产缺陷。
+- 本增量不改源码，避免在 1404 源码 CI 仍排队时触发新的源代码验证；下一增量 1406 将在 `lexer/lexer_test.go` 添加矩阵测试。
+- CI run 50602921882 针对 SHA `2ea47baf`，状态 pending、job 156141987828 queued，尚无执行步骤；当前不报告 CI 或本地测试通过。
+- Plan: `docs/plans/2026-12-20-postscript-whitespace-delimiter-audit-increment-1405.md`。
