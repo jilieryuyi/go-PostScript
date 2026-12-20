@@ -325,3 +325,7 @@
 - 计划在 `lexer/lexer_test.go` 增加单个表驱动测试，覆盖十个 ASCII PostScript 定界符终止 Literal Name 的行为，并验证 token 类型、值、原始文本及字节跨度。
 - 开始源码修改前先复查 CI run 50602921882；其仍排队时，记录新源码提交会触发旧运行取消的影响。
 - Plan: `docs/plans/2026-12-20-postscript-all-delimiter-name-boundary-tests-increment-1406.md`。
+
+- **Increment 1406 源码测试已提交 main**：新增 `TestLexEveryDelimiterTerminatesLiteralName`，逐一覆盖十个 ASCII 定界符，并验证 LiteralName 类型、值、原始 Text、起止位置和 lexer 字节偏移。测试仍在 `lexer/lexer_test.go`，未新增文件。
+- CI run 50603286286 针对源码 SHA `3c690212e7ba6dd7f7025a93b768b9a963b3fc16`，最新状态 pending；旧 run 50602921882 已被新提交取消。尚未宣称测试通过。
+- Plan: `docs/plans/2026-12-20-postscript-all-delimiter-name-boundary-tests-increment-1406.md`。
