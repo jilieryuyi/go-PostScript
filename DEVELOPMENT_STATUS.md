@@ -531,3 +531,11 @@
 - Source commit: `d373b0ef2668555027b196f2bae94e06f1a91e1e`; tests remain grouped in `parser/parser_test.go`.
 
 - [x] Increment 1435 closed: CI #3621 passed gofmt, full tests, Lexer/Parser 100% statement coverage and gate, Race, all three Fuzz targets and Vet.
+
+
+## Increment 1436 — Public-source BOS shared-array byte-order matrix
+- [x] Plan archived before implementation.
+- [x] Added public-source tests for all four BOS byte-order variants with two sibling Type 9 references to the same integer record.
+- [x] Asserted independent AST child storage, integer values and surrounding ASCII root order.
+- [ ] Hosted CI for final source commit `431056590c24a5e8464b227757c84d47e8577133` pending discovery and validation.
+- Source commit: `431056590c24a5e8464b227757c84d47e8577133`; tests remain grouped in `parser/parser_test.go`.
