@@ -1613,3 +1613,10 @@
 - Existing tests cover resolver suppression for Parser/BOS preflight failures; Increment 1487 covers oversized decimal integer overflow through ParseSource without a resolver.
 - Identified a missing cross-boundary regression: a valid BOS root with a resolvable system name precedes a late oversized ASCII decimal integer. The lexical failure must suppress even the earlier root's resolver side effect.
 - Archived Increment 1488 before implementation. Test remains in parser/parser_test.go; no new file or production change planned absent a reproduced defect.
+
+
+## 2026-12-21 — Increment 1488 implementation and CI correction
+- Added `TestParseSourceWithSystemNameResolverSkipsCallbacksOnLateDecimalIntegerOverflow` to parser/parser_test.go. It constructs a valid BOS root with a resolvable Type 3 name, then appends CRLF/comment trivia and a 401-digit decimal integer overflow.
+- Verified nil Program, numeric-range `*lexer.LexError` at the expected byte offset/line/column, exact Lexer.All() diagnostic parity, and zero resolver callbacks.
+- CI #3731 (run 50659868642) identified an extra blank line before the new test; corrected in commit `6ee514fdab21a9058ff5a5ddb782f742fed41fc6`.
+- CI #3732 (run 50659925130) is pending; no full validation claim yet.
