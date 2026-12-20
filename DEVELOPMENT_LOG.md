@@ -489,3 +489,16 @@
 - Corrected only the existing table row in `lexer/lexer_test.go`; no production changes and no new test file.
 - Source commit: `615f51702bb4a876f8722ddc2bb06a9b69fafa38`. Replacement CI validation pending.
 - Plan: `docs/plans/2026-12-20-form-feed-recovery-column-correction-increment-1426.md`.
+
+
+## 2026-12-20 — Increment 1426 validation closure
+- Replacement CI #3605 (run 50610800931) completed successfully for source SHA `615f51702bb4a876f8722ddc2bb06a9b69fafa38`.
+- Confirmed gofmt, `go test ./...`, Lexer and Parser 100.0% statement coverage and coverage gate, `go test -race ./...`, Lexer Fuzz, Parser source Fuzz, arbitrary-token-stream Fuzz, and `go vet ./...` all passed.
+- Increment 1426 is complete; no production behavior change was needed for the Form Feed coordinate correction.
+
+## 2026-12-20 — Increment 1427: representative PostScript source integration
+- Added `TestParseRepresentativePostScriptSourcePrograms` to the existing `parser/parser_test.go`.
+- The table covers Level 1-style DSC/page output, Level 2-style page-device dictionary setup, and Level 3-style DeviceN color-space syntax, using original representative snippets rather than claiming certified conformance fixtures.
+- The test exercises the public `ParseSource` end-to-end path and asserts root counts plus key composite AST kinds.
+- No production code changes and no new test files. Formatting, tests, coverage, Race, Fuzz, Vet and hosted CI validation remain pending for this new source commit.
+- Source commit: `e84842ed240076774efe7317090a97a6d790f899`; plan: `docs/plans/2026-12-20-representative-postscript-source-integration-increment-1427.md`.
