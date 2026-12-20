@@ -1341,3 +1341,16 @@
 - [x] Keep tests consolidated in lexer/lexer_test.go; no production change or new test file.
 - [ ] Full hosted CI validation pending.
 - [ ] Full hosted CI validation required before completion.
+
+
+## Increment 1479 — COMPLETED
+- [x] Added Lexer.All() aggregate-API regression across all 9,216 high-bit-name / binary-introducer combinations.
+- [x] Verified nil partial-token result, *LexError at exact introducer position, and cursor one byte after consumed introducer.
+- [x] Kept tests in lexer/lexer_test.go; no production changes or new test files.
+- [x] CI #3716 (run 50655650169) passed all 20 workflow steps on source SHA `3a481e5dc8fe93efd856473553f5e90fec65a440`: formatting, full tests, both 100% coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
+
+## Increment 1480 — PostScript real-number exponent grammar matrix
+- [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-real-exponent-grammar-matrix-increment-1480.md`.
+- [ ] Add and run valid/invalid exponent grammar matrix.
+- [ ] Keep tests consolidated in lexer/lexer_test.go; no production changes unless a real defect is demonstrated.
+- [ ] Full hosted CI validation pending.

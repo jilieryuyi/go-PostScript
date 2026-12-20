@@ -1,0 +1,33 @@
+# Increment 1480 — PostScript real-number exponent grammar matrix
+
+Status: PLANNED
+
+## Goal
+Strengthen conformance coverage for the PLRM real-number grammar, specifically exponent forms and their interaction with optional signs and decimal-point placement.
+
+## Specification basis
+Adobe PostScript Language Reference, Third Edition, Chapter 3, "Numbers": a real consists of an optional sign and one or more decimal digits, with an embedded period, a trailing exponent, or both. An exponent is E/e, optionally followed by a sign, then one or more decimal digits. Examples include 1E6, 1.0E6, and 1.0E-6.
+Reference: https://www.adobe.com/jp/print/postscript/pdfs/PLRM.pdf
+
+## Implementation
+- [ ] Add a table-driven grammar matrix adjacent to existing numeric grammar tests in lexer/lexer_test.go.
+- [ ] Cover optional leading sign (+, -, absent).
+- [ ] Cover integer mantissas, trailing decimal point, fractional mantissas, and leading decimal point.
+- [ ] Cross exponent marker E/e with absent, positive, and negative exponent signs.
+- [ ] Cross exponent digits including zero, single-digit, and leading-zero multi-digit forms.
+- [ ] For every valid spelling, assert numericSyntax, parseNumber, and public Lexer.Next() agree and produce a Real token.
+- [ ] For malformed exponent spellings, assert they remain ordinary Name tokens rather than being misclassified as numbers.
+- [ ] Keep all lexer tests in lexer/lexer_test.go; no new test file. Avoid production changes unless a demonstrated conformance defect is found.
+
+## Validation
+- [ ] gofmt and go test ./...
+- [ ] Lexer and Parser statement coverage gates remain 100.0%.
+- [ ] Race Detector, all three configured Fuzz targets, and go vet ./... pass.
+- [ ] Inspect hosted CI for exact tested source SHA.
+- [ ] Mark COMPLETE only after all workflow steps pass.
+
+## Constraints
+- Development branch: main.
+- Preserve byte-oriented source positions and existing error contracts.
+- Keep same-module tests together.
+- Increment plan/status/log documents on every development step.
