@@ -891,3 +891,8 @@
 - [x] Nested ASCII85 decoding/AST/source-span tests, malformed-input propagation test, and parity fuzz seeds committed to `main`: `88af509f516e72078bfd30b93ff9e6e1c3f39322`.
 - [x] Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
 - [ ] Hosted CI validation pending; no green result claimed.
+
+### Increment 1454 CI progress
+- [x] CI #3654 gofmt and full tests passed.
+- [x] Lexer/Parser 100.0% statement coverage reports and gates passed.
+- [ ] Race and remaining Fuzz/Vet/cleanup stages pending; increment remains open.
