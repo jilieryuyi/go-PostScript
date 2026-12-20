@@ -7060,3 +7060,16 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - Test commit: 54f43f57715e1a2030adc24bdec4357ca1212c2f.
 - CI: no run associated with this commit at time of archive; Go CI #3471 for increment 1311 remains queued.
 - Plan: docs/plans/2026-12-20-bos-unspecified-token-size-validation-increment-1312.md.
+
+
+## Increment 1313 — Lexer.All partial-result error contract
+- [x] Added TestLexerAllDiscardsPartialResultsOnLexicalError to lexer/lexer_test.go.
+- [x] The case scans a valid integer followed by an unexpected ')' and verifies All returns nil tokens, a *LexError with the expected message, and the cursor at the failing byte boundary.
+- [x] Kept the test in the existing Lexer test file.
+- [ ] gofmt and focused Lexer test execution.
+- [ ] Full tests, race, vet, fuzz, and Parser/Lexer coverage.
+- [ ] CI result confirmation and failure repair if required.
+- Validation: committed, not executed locally; no pass claimed.
+- Test commit: a2fc6c2e8d9c80e0337df3d032feadaa07d8f69e.
+- CI: no workflow run associated with this commit at time of archive; prior Go CI #3471 is cancelled.
+- Plan: docs/plans/2026-12-20-lexer-all-partial-error-contract-increment-1313.md.
