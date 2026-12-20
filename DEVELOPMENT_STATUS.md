@@ -6205,3 +6205,13 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Local gofmt, focused VM tests, `go test ./...`, race, fuzz, and vet have not been executed; no pass is claimed.
 - CI: no workflow run and no combined status checks are visible for test commit `ccf32de981ff289f7a1eb52a0d747d90c296d7e0`. Validation pending.
 - Plan archive: `docs/plans/2026-12-20-vm-permanent-dictionary-integrity-increment-1251.md`.
+
+
+## Increment 1252 — Parser coverage audit baseline
+- [x] Audited parser entry points, grammar dispatch, composite/dictionary parsing, EOF/source spans, resolver preflight, depth limits, homogeneous arrays, and BOS materialization.
+- [x] Existing `parser/parser_test.go` already has approximately 640 test functions and 90 fuzz targets. Inspected areas are extensively covered; no redundant tests were added.
+- [x] No concrete uncovered parser defect was established in this audit. This is not a claim of 100% statement/branch coverage.
+- [x] Next focus: lexer-to-parser token contract and byte-level source/token consistency.
+- [ ] Parser/lexer tests, coverage, fuzz, race, and vet remain unexecuted locally.
+- CI: no workflow run and no combined status checks are visible for audit archive commit `adb4b0f7ed93de321df6108d5ddb6ff7badc4913`.
+- Plan archive: `docs/plans/2026-12-20-parser-coverage-audit-increment-1252.md`.
