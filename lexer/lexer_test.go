@@ -5394,6 +5394,84 @@ func TestLexUTF8PositionsUseByteOffsetsAndColumns(t *testing.T) {
 	}
 }
 
+func TestLexHexStringAdjacentTokenBoundaries(t *testing.T) {
+	tests := []struct {
+		name       string
+		source     string
+		wantKinds  []Kind
+		wantTexts  []string
+	}{
+		{
+			name:      "literal-name",
+			source:    "<4142>/name",
+			wantKinds: []Kind{String, LiteralName, EOF},
+			wantTexts: []string{"<4142>", "/name"},
+		},
+		{
+			name:      "immediately-evaluated-name",
+			source:    "<4142>//name",
+			wantKinds: []Kind{String, ImmediatelyEvaluatedName, EOF},
+			wantTexts: []string{"<4142>", "//name"},
+		},
+		{
+			name:      "literal-string",
+			source:    "<4142>(x)",
+			wantKinds: []Kind{String, String, EOF},
+			wantTexts: []string{"<4142>", "(x)"},
+		},
+		{
+			name:      "another-hex-string",
+			source:    "<4142><43>",
+			wantKinds: []Kind{String, String, EOF},
+			wantTexts: []string{"<4142>", "<43>"},
+		},
+		{
+			name:      "composite-delimiters",
+			source:    "<4142>[]{}<<>>",
+			wantKinds: []Kind{String, ArrayStart, ArrayEnd, ProcedureStart, ProcedureEnd, DictionaryStart, DictionaryEnd, EOF},
+			wantTexts: []string{"<4142>", "[", "]", "{", "}", "<<", ">>"},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens, err := New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatalf("Lex(%q): %v", tt.source, err)
+			}
+			if len(tokens) != len(tt.wantKinds) {
+				t.Fatalf("token count = %d, want %d: %#v", len(tokens), len(tt.wantKinds), tokens)
+			}
+			offset := 0
+			for i, wantKind := range tt.wantKinds {
+				token := tokens[i]
+				if token.Kind != wantKind {
+					t.Errorf("token %d kind = %s, want %s", i, token.Kind, wantKind)
+				}
+				if i < len(tt.wantTexts) {
+					wantText := tt.wantTexts[i]
+					if token.Text != wantText {
+						t.Errorf("token %d text = %q, want %q", i, token.Text, wantText)
+					}
+					wantStart := Position{Offset: offset, Line: 1, Column: offset + 1}
+					offset += len(wantText)
+					wantEnd := Position{Offset: offset, Line: 1, Column: offset + 1}
+					if token.Start != wantStart || token.End != wantEnd {
+						t.Errorf("token %d span = %+v..%+v, want %+v..%+v", i, token.Start, token.End, wantStart, wantEnd)
+					}
+				} else {
+					wantEOF := Position{Offset: len(tt.source), Line: 1, Column: len(tt.source) + 1}
+					if token.Start != wantEOF || token.End != wantEOF {
+						t.Errorf("EOF span = %+v..%+v, want %+v", token.Start, token.End, wantEOF)
+					}
+				}
+			}
+			if tokens[0].Value != "AB" {
+				t.Errorf("first hexadecimal string value = %q, want AB", tokens[0].Value)
+			}
+		})
+	}
+}
+
 func TestLexASCII85AdjacentNamesAndStringForms(t *testing.T) {
 	tests := []struct {
 		name      string
