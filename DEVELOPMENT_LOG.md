@@ -297,3 +297,11 @@
 - 现有四编码、普通/扩展头、header/payload 边界、token 精确位置和 opaque CRLF fuzz 测试已覆盖相关路径；未发现可复现缺陷，不添加重复测试。
 - CI 50601857331 仍 queued，job 156138410468 尚无 steps；本轮未声称测试、Race、Fuzz、Vet、gofmt 或覆盖率通过。
 - Plan: `docs/plans/2026-12-20-bos-header-crlf-state-machine-audit-increment-1398.md`。
+
+
+## 2026-12-20 — Increment 1399: BOS All() recovery after decode errors
+- 在既有 `lexer/lexer_test.go` 增加 `TestLexBOSAllRecoveryAfterDecodeErrorAcrossHeaders`，未新增测试文件。
+- 覆盖四种 BOS 编码 × 普通/扩展头共 8 组：首次 `All()` 返回定位明确的解码错误且不返回部分 token；游标停留在 payload 起点；再次 `All()` 从 payload 恢复并得到 Integer(42)、Name("tail")、EOF；重复调用仍返回稳定 EOF。
+- 这是对现有 `Next()` 错误恢复契约在 `All()` 包装层的补充验证，未改生产代码。
+- CI 由源码提交触发；本轮未能在本地执行 Go 测试，不能声称测试或覆盖率通过。
+- Plan: `docs/plans/2026-12-20-bos-all-recovery-increment-1399.md`。
