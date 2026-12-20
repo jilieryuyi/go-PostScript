@@ -49644,3 +49644,122 @@ func TestParseSourceHomogeneousArrayOpaquePayloadPreservesFollowingSourcePositio
 		})
 	}
 }
+
+
+func TestParseSourceStandaloneBinaryPrimitivesAcrossContexts(t *testing.T) {
+	type primitiveCase struct {
+		name       string
+		raw        []byte
+		kind       lexer.Kind
+		value      any
+		executable bool
+	}
+	cases := []primitiveCase{
+		{name: "int32-big-endian-negative", raw: []byte{132, 0xff, 0xff, 0xff, 0xd6}, kind: lexer.Integer, value: int64(-42)},
+		{name: "int32-little-endian-positive", raw: []byte{133, 42, 0, 0, 0}, kind: lexer.Integer, value: int64(42)},
+		{name: "int16-big-endian-negative", raw: []byte{134, 0xfb, 0x2e}, kind: lexer.Integer, value: int64(-1234)},
+		{name: "int16-little-endian-positive", raw: []byte{135, 0xd2, 0x04}, kind: lexer.Integer, value: int64(1234)},
+		{name: "int8-negative", raw: []byte{136, 0xf9}, kind: lexer.Integer, value: int64(-7)},
+		{name: "fixed-point-big-endian", raw: []byte{137, 1, 0, 0, 0, 6}, kind: lexer.Real, value: float64(3)},
+		{name: "float32-big-endian", raw: []byte{138, 0x3f, 0xc0, 0, 0}, kind: lexer.Real, value: float64(1.5)},
+		{name: "float32-little-endian", raw: []byte{139, 0, 0, 0x20, 0x40}, kind: lexer.Real, value: float64(2.5)},
+		{name: "float32-native-endian", raw: append([]byte{140}, func() []byte { b := make([]byte, 4); binary.NativeEndian.PutUint32(b, math.Float32bits(3.5)); return b }()...), kind: lexer.Real, value: float64(3.5)},
+		{name: "boolean-false", raw: []byte{141, 0}, kind: lexer.Boolean, value: false},
+		{name: "boolean-true", raw: []byte{141, 1}, kind: lexer.Boolean, value: true},
+		{name: "short-string", raw: []byte{142, 3, 'a', 'b', 'c'}, kind: lexer.String, value: "abc"},
+		{name: "long-string-big-endian", raw: []byte{143, 0, 2, 'x', 'y'}, kind: lexer.String, value: "xy"},
+		{name: "long-string-little-endian", raw: []byte{144, 2, 0, 'u', 'v'}, kind: lexer.String, value: "uv"},
+		{name: "encoded-literal-system-name", raw: []byte{145, 7}, kind: lexer.EncodedName, value: lexer.EncodedSystemName{Index: 7, Literal: true}},
+		{name: "encoded-executable-system-name", raw: []byte{146, 9}, kind: lexer.EncodedName, value: lexer.EncodedSystemName{Index: 9}},
+	}
+	contexts := []struct {
+		name   string
+		prefix string
+		suffix string
+		root   NodeKind
+	}{
+		{name: "top-level", root: AtomNode},
+		{name: "array", prefix: "[ ", suffix: " ]", root: ArrayNode},
+		{name: "procedure", prefix: "{ ", suffix: " }", root: ProcedureNode},
+		{name: "dictionary-value", prefix: "<< /k ", suffix: " >>", root: DictionaryNode},
+	}
+
+	for _, primitive := range cases {
+		primitive := primitive
+		for _, context := range contexts {
+			context := context
+			t.Run(primitive.name+"/"+context.name, func(t *testing.T) {
+				source := append([]byte(context.prefix), primitive.raw...)
+				atomStart := len(context.prefix)
+				source = append(source, context.suffix...)
+				source = append(source, []byte(" 99")...)
+
+				program, err := ParseSource(source)
+				if err != nil {
+					t.Fatalf("ParseSource() error = %v", err)
+				}
+				if program == nil || len(program.Nodes) != 2 {
+					t.Fatalf("ParseSource() program = %#v, want context root followed by ASCII integer", program)
+				}
+
+				root := program.Nodes[0]
+				if root.Kind != context.root {
+					t.Fatalf("first root kind = %v, want %v", root.Kind, context.root)
+				}
+				var atom Node
+				switch context.name {
+				case "top-level":
+					atom = root
+				case "array", "procedure":
+					if len(root.Children) != 1 {
+						t.Fatalf("composite children = %d, want one binary primitive", len(root.Children))
+					}
+					atom = root.Children[0]
+				case "dictionary-value":
+					if len(root.Children) != 2 {
+						t.Fatalf("dictionary operands = %d, want key/value pair", len(root.Children))
+					}
+					key := root.Children[0]
+					if key.Token.Kind != lexer.LiteralName || key.Token.Value != "k" || key.Executable {
+						t.Fatalf("dictionary key = %#v, want literal /k", key)
+					}
+					atom = root.Children[1]
+				}
+
+				wantExecutable := primitive.executable
+				if primitive.kind == lexer.EncodedName {
+					wantExecutable = !primitive.value.(lexer.EncodedSystemName).Literal
+				}
+				if atom.Kind != AtomNode || atom.Token.Kind != primitive.kind ||
+					!reflect.DeepEqual(atom.Token.Value, primitive.value) || atom.Executable != wantExecutable {
+					t.Fatalf("binary primitive AST = %#v, want token kind=%s value=%#v executable=%t",
+						atom, primitive.kind, primitive.value, wantExecutable)
+				}
+				if atom.Token.Text != string(primitive.raw) {
+					t.Errorf("raw token Text = % x, want % x", []byte(atom.Token.Text), primitive.raw)
+				}
+				wantStart := lexer.Position{Offset: atomStart, Line: 1, Column: atomStart + 1}
+				wantEndOffset := atomStart + len(primitive.raw)
+				wantEnd := lexer.Position{Offset: wantEndOffset, Line: 1, Column: wantEndOffset + 1}
+				if atom.Token.Start != wantStart || atom.Token.End != wantEnd {
+					t.Errorf("token span = [%+v,%+v), want [%+v,%+v)",
+						atom.Token.Start, atom.Token.End, wantStart, wantEnd)
+				}
+				if got := source[atom.Token.Start.Offset:atom.Token.End.Offset]; !reflect.DeepEqual(got, primitive.raw) {
+					t.Errorf("source token bytes = % x, want % x", got, primitive.raw)
+				}
+
+				following := program.Nodes[1]
+				if following.Kind != AtomNode || following.Token.Kind != lexer.Integer || following.Token.Value != int64(99) {
+					t.Fatalf("following root = %#v, want ASCII integer 99", following)
+				}
+				followingStart := len(source) - 2
+				if following.Token.Start.Offset != followingStart ||
+					following.Token.End.Offset != len(source) {
+					t.Errorf("following ASCII token span = [%d,%d), want [%d,%d)",
+						following.Token.Start.Offset, following.Token.End.Offset, followingStart, len(source))
+				}
+			})
+		}
+	}
+}
