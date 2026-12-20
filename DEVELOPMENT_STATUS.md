@@ -896,3 +896,8 @@
 - [x] CI #3654 gofmt and full tests passed.
 - [x] Lexer/Parser 100.0% statement coverage reports and gates passed.
 - [ ] Race and remaining Fuzz/Vet/cleanup stages pending; increment remains open.
+
+## Increment 1454 — COMPLETED
+- [x] Nested ASCII85 ParseSource integration and malformed-input error propagation tests committed to `main`.
+- [x] CI #3654 (`50639957108`) passed all configured gates on source SHA `88af509f516e72078bfd30b93ff9e6e1c3f39322`.
+- [x] Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
