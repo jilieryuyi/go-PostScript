@@ -42,3 +42,8 @@ Validate the Lexer → Parser public-source integration across the complete Post
 - [x] Added the control-byte source sample to existing `FuzzParseSourcePublicAPIParity`; no new test file or production changes.
 - Source commits: `5f3ca276b1eac8b006816f69c177192f11283a13`, corrected Fuzz seed escaping `79ac6d976d5e5f2f2deb8d6a904b62bd4ecb4aaf`.
 - [ ] Hosted CI validation pending.
+
+## CI correction
+- [x] CI #3659 reported a compile-time type mismatch in the source-slice assertion (`[]byte` compared directly with `string`); Parser tests could not build, so Parser coverage was reported as 0.0% and downstream Parser checks failed as a consequence.
+- [x] Corrected the assertion by converting the selected source byte slice to string before comparison in source commit `eafe1b88334b72e774406fed2dcea97eaebef422`.
+- [ ] Re-run hosted CI and verify all checks independently pass.
