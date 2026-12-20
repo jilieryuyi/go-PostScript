@@ -7039,3 +7039,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Tests remain in parser/parser_test.go.
 - [ ] Run Parser tests and inspect current-source CI.
 - Plan archive: docs/plans/2026-12-20-parser-source-custom-depth-resolver-increment-1343.md
+
+
+## Increment 1344 — Source parser custom-depth convenience API
+- [x] Added ParseSourceWithMaxDepth(source, maxDepth), delegating to the combined source API with a nil Resolver.
+- [x] Preserved ParseSource's default nesting limit of 256 through delegation.
+- [x] Added tests for custom-depth rejection, exact boundary acceptance, and zero/negative fallback.
+- [x] Tests remain grouped in parser/parser_test.go.
+- [ ] Wait for CI runner execution and inspect result.
+- Plan archive: docs/plans/2026-12-20-parser-source-custom-depth-api-increment-1344.md
