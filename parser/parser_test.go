@@ -42398,3 +42398,19 @@ func TestNewCopiesTokenRecordsBeforeCallerMutation(t *testing.T) {
 		t.Fatalf("caller replacement of later token leaked into Parser snapshot: %#v", p.tokens[1])
 	}
 }
+
+
+func TestParseTokensRejectsNilReceiver(t *testing.T) {
+	var p *Parser
+	program, err := p.parseTokens()
+	if program != nil {
+		t.Fatalf("parseTokens() program = %#v, want nil", program)
+	}
+	syntaxErr, ok := err.(*SyntaxError)
+	if !ok {
+		t.Fatalf("parseTokens() error = %T (%v), want *SyntaxError", err, err)
+	}
+	if syntaxErr.Message != "nil parser" || syntaxErr.Position != (lexer.Position{}) {
+		t.Fatalf("parseTokens() error = %#v, want nil-parser error at zero position", syntaxErr)
+	}
+}
