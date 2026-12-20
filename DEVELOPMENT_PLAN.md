@@ -1434,10 +1434,10 @@
 - [x] CI #3727 (run `50658404325`) passed all workflow steps on source SHA `60ac637c14f41b56029738e602470615b9bbd3aa`.
 
 
-## Increment 1486 — Decimal integer overflow classification and recovery
+## Increment 1486 — COMPLETED
 - [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-lexer-decimal-integer-float64-overflow-recovery-increment-1486.md`.
-- [ ] Exercise positive and negative decimal integer spellings beyond finite float64 through public Lexer.Next().
-- [ ] Verify range diagnostic, exact token-start position, and no misclassification as executable Name.
-- [ ] Verify All() atomicity, cursor boundary, incremental prefix parity, and valid suffix recovery after CRLF.
-- [ ] Keep tests in lexer/lexer_test.go; no new test file and no production change unless a defect is reproduced.
-- [ ] Full hosted CI validation required before completion.
+- [x] Exercised 401-digit positive and negative decimal integer spellings beyond finite float64 through public Lexer.Next().
+- [x] Verified the numeric-range LexError and exact token-start positions; overflowing numeric words are not misclassified as executable Names.
+- [x] Verified All() atomicity, cursor boundary, incremental prefix parity, and valid suffix recovery after CRLF.
+- [x] Tests remain in lexer/lexer_test.go; no new test file and no production change.
+- [x] CI #3728 (run `50659032615`) passed all 20 workflow steps on source SHA `9b4696deaef956adae475a37867be273cc4139a3`: gofmt, full tests, both 100% coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
