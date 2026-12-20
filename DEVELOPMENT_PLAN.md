@@ -1441,3 +1441,11 @@
 - [x] Verified All() atomicity, cursor boundary, incremental prefix parity, and valid suffix recovery after CRLF.
 - [x] Tests remain in lexer/lexer_test.go; no new test file and no production change.
 - [x] CI #3728 (run `50659032615`) passed all 20 workflow steps on source SHA `9b4696deaef956adae475a37867be273cc4139a3`: gofmt, full tests, both 100% coverage gates, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
+
+
+## Increment 1487 — Parser propagation of decimal integer float64 overflow
+- [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-parser-decimal-integer-overflow-propagation-increment-1487.md`.
+- [ ] Cover oversized positive/negative decimal integers inside arrays, procedures, dictionary values, and nested composites.
+- [ ] Verify nil Program, original positioned LexError, and exact parity with Lexer.All().
+- [ ] Keep tests in parser/parser_test.go; no new test file and no production change unless a defect is reproduced.
+- [ ] Full hosted CI validation required before completion.
