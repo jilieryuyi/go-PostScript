@@ -1869,3 +1869,11 @@
 - [ ] Full tests, 100% Lexer/Parser coverage, Race, three Fuzz targets, Vet, and hosted CI on final source SHA.
 - Tests remain in parser/parser_test.go; no new test file.
 - Plan: docs/plans/2026-12-21-postscript-homogeneous-number-array-parsesource-increment-1516.md.
+
+
+### Increment 1516 — Homogeneous Number Array ParseSource integration — IN PROGRESS
+- [x] Audited Lexer representation and Parser AST coverage; found missing explicit ParseSource expected-value/source-span matrix.
+- [x] Added representative signed integer, fixed-point, big/little/native float32 cases, four source contexts, empty array, invalid representation, truncated payload, and non-finite value rejection.
+- [x] Source commit a1b3be020fb69d84503526c3f50900fa623bf1ba; tests remain in parser/parser_test.go.
+- [ ] Full quality gates and hosted CI on final source SHA.
+- Plan: docs/plans/2026-12-21-postscript-homogeneous-number-array-parsesource-increment-1516.md.
