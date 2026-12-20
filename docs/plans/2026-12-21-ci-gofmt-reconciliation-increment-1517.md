@@ -32,3 +32,9 @@ PLANNED — implementation gated on CI #3805 reaching a terminal state and its d
 - [x] CI #3806 / run 50677091938 checked out exact source SHA 9770ef253c75f03dcfafa3b6df342f106430144f.
 - [x] The gofmt gate now passes.
 - [ ] Full tests are still running; all remaining quality gates must finish before acceptance.
+
+
+### CI #3806 latest gates
+- [x] gofmt, full tests, 100% Lexer/Parser coverage, Race, and Lexer grammar fuzz passed on source SHA 9770ef253c75f03dcfafa3b6df342f106430144f.
+- [ ] Parser source fuzz is running; parser token-stream fuzz, Vet, and diagnostic artifact upload are pending.
+- Status: remediation validated so far; awaiting full workflow completion.
