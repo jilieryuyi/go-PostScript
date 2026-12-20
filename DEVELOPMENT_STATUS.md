@@ -7409,3 +7409,14 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Tests remain in parser/parser_test.go; no new test file.
 - [ ] Execute Parser tests and observe current-source CI.
 - Plan archive: docs/plans/2026-12-20-parser-combined-depth-default-contract-increment-1342.md
+
+
+
+
+## Increment 1343 — Source parsing with custom depth and Resolver
+- [x] Added ParseSourceWithMaxDepthAndSystemNameResolver(source, maxDepth, resolver).
+- [x] Kept ParseSourceWithSystemNameResolver backward-compatible by delegating with default depth 256.
+- [x] Added source-level tests for rejected-depth callback suppression, successful resolution at the configured boundary, and lexical-error callback suppression.
+- [x] Tests remain in parser/parser_test.go.
+- [ ] Run Parser tests and inspect current-source CI.
+- Plan archive: docs/plans/2026-12-20-parser-source-custom-depth-resolver-increment-1343.md
