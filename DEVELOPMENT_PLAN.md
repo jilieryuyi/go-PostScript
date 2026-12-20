@@ -777,3 +777,13 @@
 ### Increment 1448 validation closure
 - [x] CI #3642 (run `50637269780`, final source SHA `ee46f2e3661807eac6e93d742540985f39c42181`) passed gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
 - [x] Closed Increment 1448; detailed plan: `docs/plans/2026-12-20-bos-dictionary-crlf-operand-boundaries-increment-1448.md`.
+
+
+## Increment 1449 — Nested BOS dictionary operands across CRLF comments
+- [x] Closed Increment 1448 after CI #3642 passed all gates.
+- [x] Archived plan before source changes: `docs/plans/2026-12-20-nested-bos-dictionary-crlf-key-value-increment-1449.md`.
+- [x] Audited existing grouped Parser coverage; nested BOS dictionary parsing and CRLF continuation were covered separately, but not together for both key and value positions.
+- [ ] Add all-four-variant nested-dictionary public-source regression in existing `parser/parser_test.go`.
+- [ ] Assert inner/outer structure, BOS values and spans, and following ASCII pairs at both levels.
+- [ ] Validate final source with all hosted CI gates and repair failures.
+- Status: planned/in progress.
