@@ -46116,7 +46116,6 @@ func TestParseSourcePreservesRawNonUTF8NameBytesAcrossNestedComposites(t *testin
 	assertToken(dictionary.Children[1].Token, lexer.Name, rawName, rawName)
 }
 
-
 func TestParseSourceEveryHighBitNameByteRoundTrips(t *testing.T) {
 	nameBytes := make([]byte, 0xFF-0xA0+1)
 	for value := 0xA0; value <= 0xFF; value++ {
