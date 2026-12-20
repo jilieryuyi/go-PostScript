@@ -8844,3 +8844,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Runner allocation requires owner-side Actions queue/runner investigation if the queue remains stalled.
 - [ ] Full CI validation and subsequent Parser audit remain pending.
 - Status: infrastructure queue blocker; source validation not complete.
+
+
+## Increment 1370 — Parser dispatch/preflight audit
+- [x] Audited Parser token dispatch, BOS preflight/materialization, and token-stream validation.
+- [x] Confirmed parser tests remain consolidated in `parser/parser_test.go`.
+- [x] Archived incremental plan and log.
+- [ ] CI #3528 runner allocation and full validation remain pending.
+- Status: no reproducible defect identified in this read-only audit; no source edits.
