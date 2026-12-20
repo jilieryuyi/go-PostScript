@@ -527,5 +527,5 @@
 - [x] Plan archived before implementation.
 - [x] Added four public-source cases for BOS token types 128–131 with a two-node Type 9 reference cycle and ASCII prefix/suffix.
 - [x] Each rejects at maxDepth 3 and accepts at maxDepth 4; finite AST cycle leaf and reference metadata are asserted.
-- [ ] Hosted CI for source commit `d373b0ef2668555027b196f2bae94e06f1a91e1e` pending run discovery and validation.
+- [ ] CI #3620 failed only on the expected cycle-closure reference offset; corrected to preserve offset 1 in commit `2a4470d3a1533499cee2bc168e5b4e9b9fdceaaf`. Final revision CI pending.
 - Source commit: `d373b0ef2668555027b196f2bae94e06f1a91e1e`; tests remain grouped in `parser/parser_test.go`.
