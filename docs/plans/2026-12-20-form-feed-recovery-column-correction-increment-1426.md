@@ -15,7 +15,7 @@ Correct the one failing recovery assertion identified by CI #3604, preserving th
 ## Plan
 - [x] 1426.1 Inspect completed CI #3604 job logs and isolate the exact failing test and assertions.
 - [x] 1426.2 Trace byte offsets and line/column updates through `skipSpaceAndComments`, `advance`, and malformed hex recovery.
-- [ ] 1426.3 Correct the existing table row in `lexer/lexer_test.go` to expect token span column 5..7; keep EOF derived from the corrected end position.
+- [x] 1426.3 Correct the existing table row in `lexer/lexer_test.go` to expect token span column 5..7; keep EOF derived from the corrected end position.
 - [ ] 1426.4 Update Increment 1425/1426 plan, status and development log with CI evidence and the correction.
 - [ ] 1426.5 Trigger replacement CI and verify standard tests, Race, coverage, Fuzz and Vet; repair any further evidence-backed failures.
 
