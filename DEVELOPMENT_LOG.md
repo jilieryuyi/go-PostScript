@@ -2328,3 +2328,10 @@
 - Existing parser/parser_test.go retained; no additional test file.
 - Focused/full validation remains pending; no pass claimed.
 - Plan archive: docs/plans/2026-12-20-parser-resolver-parity-pipeline-increment-1335.md.
+
+
+### 2026-12-20 — Increment 1336: BOS fixture validity
+- Corrected malformed Parser test fixtures reported by CI: Type 1 binary Integer records now carry integer payloads, while cyclic BOS references and wrapper graphs remain in capacity-tail records. Top-level BOS fixtures now declare at least one valid root.
+- Changes remain in parser/parser_test.go. No tests are claimed passing pending current-source CI.
+- Remaining zero-length byte-view overlap propagation failure is tracked separately as a possible implementation defect.
+- Plan archive: docs/plans/2026-12-20-parser-bos-fixture-validity-increment-1336.md.
