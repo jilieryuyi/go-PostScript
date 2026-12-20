@@ -1612,3 +1612,30 @@
 - Its `test` job (job ID `156018896168`) remains queued with zero steps executed.
 - Current repository HEAD is `355c6761a0f345507a1b6c589bb2ac3d1a35f273` (documentation follow-up). The source test change is included in its ancestry.
 - No Go tests, race tests, fuzz tests, coverage, or vet result is reported as passed.
+
+
+### 2026-12-20 — Increment 1258: BOS native-real fixed-point Parser integration coverage
+- [x] Extended `TestParseFixedPointSourceToASTScaleMatrix` in the existing `parser/parser_test.go` to cover BOS Type 2 token types 128, 129, 130, and 131 across all non-zero scales 1..31 and signed int32 endpoints.
+- [x] Removed unreachable width-16 branches from the BOS Type 2 test; homogeneous-array 16/32-bit coverage remains in the same consolidated test function.
+- [x] No production source changes and no new test files.
+- [ ] gofmt, focused Parser tests, full suite, coverage, race, fuzz, and vet remain pending CI.
+- [x] Verified workflow path filters mean documentation-only plan/status/log updates do not trigger or supersede the Go CI run.
+- CI #3390 (run ID `50563416929`) remains queued; its `test` job has zero steps. It targets source commit `4c06520cf5a0ffc7e5248261f0ee4ccb034c9cef`. No successful validation is claimed.
+- Status: source/test implementation complete; execution validation pending.
+
+
+### 2026-12-20 — Increment 1259: Homogeneous IEEE/native finite-real Parser integration
+- [x] Archived `docs/plans/2026-12-20-homogeneous-ieee-finite-parser-integration-increment-1259.md` before implementation.
+- [x] Confirmed existing Parser integration rejects NaN and both infinities for representations 48, 49, 176, and 177.
+- [x] Confirmed Lexer already has exhaustive representation decoding tests for IEEE/native and BE/LE forms.
+- [ ] Add positive finite source-to-AST cases to the existing `parser/parser_test.go`, including signed zero, subnormal and maximum finite values.
+- [ ] Verify exact AST values, sign bits, and following-token offsets.
+- [ ] Wait for CI #3390 to start/finish before another Go-source push, because the workflow concurrency group cancels in-progress runs.
+- Status: plan archived; implementation pending. No tests are claimed as run.
+
+
+## CI checkpoint — 2026-12-20 (follow-up)
+- Go CI #3390 (run ID `50563416929`) remains queued and unchanged; job `test` (ID `156018896168`) has zero steps executed.
+- The run targets Parser test commit `4c06520cf5a0ffc7e5248261f0ee4ccb034c9cef`.
+- Documentation-only commits are excluded by the workflow's push path filters, so development plans and logs can be updated without cancelling #3390.
+- A local clone/test attempt could not reach github.com due DNS/network resolution failure; no local Go test result is available.
