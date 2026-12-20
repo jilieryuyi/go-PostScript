@@ -7069,3 +7069,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Apply gofmt to vm/vm.go after the queued run advances, then validate current source in one CI-triggering commit.
 - [ ] Fix only reproducible current-source failures; require tests, coverage, race, fuzz, and vet all to pass.
 - Plan archive: docs/plans/2026-12-20-historical-ci-regression-triage-increment-1346.md
+
+
+## Increment 1347 — VM formatting cleanup and CI queue recovery
+- [x] Re-checked CI #3511; it remained pending with the test job queued and no runner logs.
+- [x] Confirmed inconsistent current-source field alignment in vm/vm.go ExecutionContext.
+- [x] Applied a formatting-only correction on main (commit 8519222d0bb212f272cf5dc6ee22c40db737402e).
+- [x] Archived this incremental plan at docs/plans/2026-12-20-vm-formatting-ci-recovery-increment-1347.md.
+- [ ] Verify that the new source commit receives a CI run and inspect its logs/result.
+- [ ] Complete full tests, Lexer/Parser 100% statement coverage, race, fuzz, and go vet before marking validation complete.
