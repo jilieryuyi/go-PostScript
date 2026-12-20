@@ -414,3 +414,11 @@
 - No production code changed and no test file was added.
 - CI #3595 (run 50608181455) remained queued with no runner steps. Source commit `91488027d94201cf38bd01d73f16aa6e3cb9a0ee` triggered CI #3596 (run 50609413158), also queued at inspection. Neither establishes test success; formatting, full tests, coverage, Race, Fuzz, and Vet remain unverified.
 - Plan: `docs/plans/2026-12-20-lexer-escaped-cr-position-accounting-increment-1417.md`.
+
+
+## 2026-12-20 — Increment 1418: escaped CR followed by independent CR
+- Added an adjacent-CR case to the existing detailed literal-string line-ending matrix in `lexer/lexer_test.go`.
+- The first CR is escaped and therefore continues the line without adding data; the immediately following unescaped CR is preserved as a normalized newline. Expected value: `a\nb`.
+- Asserted exact token end (offset 7, line 3, column 3) and following integer start (offset 8, line 3, column 4).
+- No production code or test-file count change. Runtime validation remains pending; do not infer test success from the source edit.
+- Plan: `docs/plans/2026-12-20-lexer-escaped-cr-followed-by-cr-increment-1418.md`.
