@@ -46203,8 +46203,9 @@ func TestParseSourceEveryHighBitNameByteInNestedComposites(t *testing.T) {
 	source = append(source, nameBytes...)
 	source = append(source, '}', ' ')
 
-	source = append(source, '<', '<', ' ', '/')
+	source = append(source, '<', '<', ' ')
 	dictionaryKeyStart := len(source)
+	source = append(source, '/')
 	source = append(source, nameBytes...)
 	source = append(source, ' ')
 
