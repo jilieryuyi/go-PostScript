@@ -2442,3 +2442,9 @@
 - [x] Original EPS/DSC ParseSource smoke test and public parity fuzz seed added to parser/parser_test.go.
 - [x] Parser confirms expected eight roots and nested structure; DSC comments are treated as comments.
 - [ ] Fix one exclusive end-column expectation (actual line 7 column 8, not 7) and redundant blank line; full CI pending.
+
+
+### Increment 1522 — CI remediation
+- [x] CI #3819 identified the exact off-by-one expected end column: the seven-byte `DrawBox` token ends at exclusive column 8.
+- [x] Corrected the expected column to 8 in source commit `7a0ab559d86a38fbd8cdfe2a41c2bbc27133611d`.
+- [ ] Await CI #3821 on the corrected source SHA; #3819/#3820 do not qualify as acceptance.
