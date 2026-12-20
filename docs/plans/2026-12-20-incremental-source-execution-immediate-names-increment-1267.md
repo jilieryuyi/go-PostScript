@@ -73,3 +73,20 @@ Introduce an opt-in incremental source execution path that makes ASCII `//name` 
 - Main `go test ./...` completed with failure; the job diagnostic artifact is not yet available at this checkpoint, so failing package/test details remain unknown.
 - Lexer and Parser coverage collection and 100% coverage enforcement completed successfully.
 - Race detector is still running; fuzz and vet steps are pending.
+
+
+## CI #3399 final diagnosis
+- Run `50565821426` completed with conclusion `failure` on source commit `f28b6721d5f4cdd0986a559992c57ae2050fe940`.
+- `Check Go formatting`: passed after the whitespace-only repair.
+- `go test ./...`: failed. Top-level failing tests: Lexer 15, Object 24, Parser 31, VM 40 (110 total).
+- Race test: failed on the same package/test assertion failures; the race log contains zero `WARNING: DATA RACE` reports. It is not evidence of a detected data race.
+- Lexer/Parser coverage collection and 100% statement coverage enforcement passed.
+- Lexer grammar fuzz, Parser source fuzz, arbitrary-token parser fuzz, and `go vet` passed.
+- Downloaded and inspected `go-ci-diagnostics` artifact `17341700130`; downloaded and inspected `parser-coverage-reports` artifact `17340888036`.
+- CI run is not green. No local Go test execution is claimed.
+- Increment 1267 streaming implementation is explicitly gated on restoring a trustworthy green baseline; do not layer new runtime changes on top of 110 unresolved failures.
+
+
+## Dependency gate
+- [ ] Do not start the source implementation for Increment 1267 until the existing Lexer/Object/Parser/VM baseline is green, or until any deliberately superseded tests are corrected with documented PLRM/API rationale.
+- [ ] Prioritize CI stabilization under Increment 1268 and rebase this feature plan only after a clean baseline.
