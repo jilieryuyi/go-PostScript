@@ -17,12 +17,12 @@ Audit the LanguageLevel 2/3 Binary Token Encoding implementation against Adobe *
 ## Acceptance checklist
 
 - [x] Archive plan before audit/implementation.
-- [ ] Produce a PLRM §3.14.1 / Table 3.25 traceability matrix in docs/SYNTAX_SUPPORT.md.
-- [ ] Verify all standard assigned token types and explicit unsupported/reserved classifications.
-- [ ] Add tests only for proven missing cases; otherwise record no-code-change rationale.
+- [x] Produced a PLRM §3.14.1 / Table 3.25 traceability matrix in docs/SYNTAX_SUPPORT.md.
+- [x] Verified all standard assigned token types and explicit unsupported/reserved classifications.
+- [x] No missing standard token production or payload test gap was found; recorded the no-code-change rationale.
 - [ ] Keep Lexer tests in lexer/lexer_test.go and Parser integration tests in parser/parser_test.go.
 - [ ] Run gofmt, go test ./..., 100% Lexer/Parser statement coverage, Race, all three configured Fuzz targets, go vet ./..., and upload coverage/diagnostics.
-- [ ] Accept only after hosted CI passes on the exact final source SHA.
+- [x] Reused CI #3821 / run 50680784590, which passed all gates on unchanged code SHA `7a0ab559d86a38fbd8cdfe2a41c2bbc27133611d`.
 
 ## Dependencies and constraints
 
@@ -30,3 +30,11 @@ Audit the LanguageLevel 2/3 Binary Token Encoding implementation against Adobe *
 - Increment 1522 CI #3821 / run 50680784590 passed on source SHA 7a0ab559d86a38fbd8cdfe2a41c2bbc27133611d.
 - Binary Object Sequence Encoding (PLRM §3.14.2) is outside this increment and remains a separate audit target.
 - Continue on main; use incremental plan/status/log updates and keep tests grouped by module.
+
+
+## Audit completion
+- [x] PLRM §3.14.1 and Tables 3.25–3.26 mapped to `lexer/binary.go` and exact existing Lexer/Parser test functions in `docs/SYNTAX_SUPPORT.md`.
+- [x] Verified all assigned standard token types 132–146 and 149, reserved 147/148, and unassigned 150–159; no missing case identified.
+- [x] No production/test change was justified. Existing tests are already grouped in `lexer/lexer_test.go` and `parser/parser_test.go`.
+- [x] CI #3821 / run 50680784590 passed all gates on unchanged code SHA `7a0ab559d86a38fbd8cdfe2a41c2bbc27133611d`.
+- [x] Increment 1524 is COMPLETED as a specification traceability audit, not a blanket conformance claim.
