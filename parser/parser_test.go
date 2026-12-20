@@ -1685,6 +1685,9 @@ func FuzzParserNeverPanics(f *testing.F) {
 	} {
 		f.Add([]byte(seed))
 	}
+	f.Add([]byte("[ (\\1"))
+	f.Add([]byte("[ (\\12"))
+	f.Add([]byte("% header\\r\\n[ (\\123"))
 	f.Add([]byte("[ (\\1X) ] /after 9"))
 	f.Add([]byte("[ (\\1234) ] /after 9"))
 	f.Add([]byte("[ (a\\\nb) ] /after 9"))
@@ -45081,6 +45084,42 @@ func TestParseSourceLiteralStringNormalizesEveryLineEnding(t *testing.T) {
 			if integer.Token.Start != tt.wantInteger || integer.Token.End != tt.wantIntegerEnd {
 				t.Errorf("final integer span = %+v..%+v, want %+v..%+v",
 					integer.Token.Start, integer.Token.End, tt.wantInteger, tt.wantIntegerEnd)
+			}
+		})
+	}
+}
+
+func TestParseSourceTruncatedOctalLiteralStringReportsOpeningPosition(t *testing.T) {
+	tests := []struct {
+		name       string
+		source     string
+		wantOffset int
+		wantLine   int
+		wantColumn int
+	}{
+		{name: "one-octal-digit", source: `[ (\1`, wantOffset: 2, wantLine: 1, wantColumn: 3},
+		{name: "two-octal-digits", source: `[ (\12`, wantOffset: 2, wantLine: 1, wantColumn: 3},
+		{name: "three-octal-digits", source: `[ (\123`, wantOffset: 2, wantLine: 1, wantColumn: 3},
+		{name: "three-digits-after-crlf", source: `% header
+[ (\123`, wantOffset: 12, wantLine: 2, wantColumn: 3},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			program, err := ParseSource([]byte(tt.source))
+			if program != nil {
+				t.Errorf("ParseSource() program = %#v, want nil for truncated literal string", program)
+			}
+			lexErr, ok := err.(*lexer.LexError)
+			if !ok {
+				t.Fatalf("ParseSource() error = %T %v, want *lexer.LexError", err, err)
+			}
+			if lexErr.Message != "unterminated string" {
+				t.Errorf("error message = %q, want unterminated string", lexErr.Message)
+			}
+			wantPosition := lexer.Position{Offset: tt.wantOffset, Line: tt.wantLine, Column: tt.wantColumn}
+			if lexErr.Position != wantPosition {
+				t.Errorf("error position = %+v, want opening delimiter at %+v", lexErr.Position, wantPosition)
 			}
 		})
 	}
