@@ -8928,3 +8928,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] BOS fixture count corrected (8 to 6) in parser/parser_test.go; production code unchanged.
 - [x] Plan, status, and log records incrementally archived.
 - [ ] CI #3586 (50605572755), job 156150005618, remains queued without steps/logs. No green result claimed.
+
+
+## Increment 1411 — Parser token-dispatch compatibility audit
+- [x] Incremental plan created and committed as 3fecfbb.
+- [ ] Token-kind inventory and Parser dispatch comparison pending.
+- [ ] Any code/test changes pending evidence of a concrete grammar or coverage gap.
+- [ ] CI #3586 (50605572755) remains queued with no runner steps/logs.
