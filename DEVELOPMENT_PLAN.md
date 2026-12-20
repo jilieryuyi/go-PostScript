@@ -2033,3 +2033,13 @@
 - [x] Tests consolidated in parser/parser_test.go; no production code or new test files.
 - [x] CI #3818 passed every gate on exact source SHA 0533c69383ff72ebd4f0a3dbca29e6904ba62789.
 - Plan: docs/plans/2026-12-21-postscript-parsesource-standalone-binary-primitive-errors-increment-1521.md.
+
+
+## Increment 1522 — Representative PostScript/EPS source corpus smoke test — PLANNED
+- [x] Archive plan before implementation.
+- [ ] Confirm an original compact EPS sample exercises DSC comments and representative PostScript constructs.
+- [ ] Add one public ParseSource integration test to existing parser/parser_test.go.
+- [ ] Assert AST structure, selected token values/attributes, source slices, and CRLF-aware positions.
+- [ ] Keep Parser tests consolidated; no new test file.
+- [ ] Pass all hosted CI gates on the exact final source SHA.
+- Plan: docs/plans/2026-12-21-representative-postscript-eps-source-corpus-increment-1522.md.
