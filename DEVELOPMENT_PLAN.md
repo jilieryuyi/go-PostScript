@@ -1697,3 +1697,13 @@
 
 - [x] CI #3786 (run `50672656806`) caught an extra blank line before the appended test; removed the formatting-only issue in commit `f23a6c8105d02aff9466055fcf3812da721df55b`.
 - [x] CI #3787 (run `50672743180`) passed gofmt, full tests, Lexer/Parser 100% coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
+
+ 
+## Increment 1510 — Verify executable-attribute semantics for every defined BOS object type — PLANNED
+- [x] Audited AST materialization: type 3 ordinary names and type 5 strings preserve executable state; type 9 arrays preserve it on the composite node; type 6 immediately evaluated names and primitive atom types ignore it.
+- [ ] Add complete defined-type × executable-bit ParseSource matrix for codes 0–6, 9, and 10.
+- [ ] Cover BOS encodings 128–131 and top-level/array/procedure/dictionary-value contexts.
+- [ ] Assert AST node/token kinds, values, and effective executable state.
+- [ ] Keep tests in `parser/parser_test.go`; no new file and no production changes absent a defect.
+- [ ] Complete all hosted CI gates on final source SHA.
+- Plan: `docs/plans/2026-12-21-postscript-bos-defined-type-executable-attribute-increment-1510.md`.
