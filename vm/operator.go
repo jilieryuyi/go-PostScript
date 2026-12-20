@@ -825,8 +825,10 @@ func operatorLoad(c *ExecutionContext) error {
 	if err != nil {
 		return err
 	}
-	// Dictionary keys are scalar objects, not names only. Let Lookup delegate
-	// key validation and access checks to Dictionary.Get just like where/store.
+	key, err = normalizeRuntimeDictionaryKey(key)
+	if err != nil {
+		return err
+	}
 	value, found, err := c.DictionaryStack.Lookup(key)
 	if err != nil {
 		return err
@@ -855,8 +857,11 @@ func operatorStore(c *ExecutionContext) error {
 	if err != nil {
 		return err
 	}
-	dictionary, found, err := c.DictionaryStack.Find(key)
+	key, err = normalizeRuntimeDictionaryKey(key)
 	if err != nil {
+		return err
+	}
+	dictionary, found, err := c.DictionaryStack.Find(key)
 		return err
 	}
 	if !found {
@@ -882,6 +887,10 @@ func operatorWhere(c *ExecutionContext) error {
 		return err
 	}
 	key, err := c.OperandStack.Peek(0)
+	if err != nil {
+		return err
+	}
+	key, err = normalizeRuntimeDictionaryKey(key)
 	if err != nil {
 		return err
 	}
@@ -1513,6 +1522,10 @@ func operatorKnown(c *ExecutionContext) error {
 	if !ok || dictionary == nil {
 		return fmt.Errorf("vm: known has malformed dictionary payload %T", container.Value)
 	}
+	key, err = normalizeRuntimeDictionaryKey(key)
+	if err != nil {
+		return err
+	}
 	_, found, err := dictionary.Get(key)
 	if err != nil {
 		return err
@@ -1541,12 +1554,40 @@ func operatorUndef(c *ExecutionContext) error {
 	if !ok || dictionary == nil {
 		return fmt.Errorf("vm: undef has malformed dictionary payload %T", container.Value)
 	}
+	key, err = normalizeRuntimeDictionaryKey(key)
+	if err != nil {
+		return err
+	}
 	if _, _, err := dictionary.Delete(key); err != nil {
 		return err
 	}
 	_, _ = c.OperandStack.Pop()
 	_, _ = c.OperandStack.Pop()
 	return nil
+}
+
+// normalizeRuntimeDictionaryKey converts a PostScript string object into the
+// literal-name key representation used by Dictionary. String keys are names
+// by value; reading the bytes enforces the string's access attributes.
+func normalizeRuntimeDictionaryKey(key object.Object) (object.Object, error) {
+	if key.Kind != object.StringKind {
+		return key, nil
+	}
+	switch value := key.Value.(type) {
+	case *object.String:
+		if value == nil {
+			return key, fmt.Errorf("vm: dictionary string key has nil payload")
+		}
+		text, err := value.Text()
+		if err != nil {
+			return key, fmt.Errorf("vm: dictionary string key: %w", err)
+		}
+		return object.Object{Kind: object.LiteralNameKind, Value: text}, nil
+	case string:
+		return object.Object{Kind: object.LiteralNameKind, Value: value}, nil
+	default:
+		return key, nil
+	}
 }
 
 func operatorGet(c *ExecutionContext) error {
@@ -1564,6 +1605,10 @@ func operatorGet(c *ExecutionContext) error {
 		dictionary, ok := container.Value.(*object.Dictionary)
 		if !ok || dictionary == nil {
 			return fmt.Errorf("vm: get has malformed dictionary payload %T", container.Value)
+		}
+		key, err = normalizeRuntimeDictionaryKey(key)
+		if err != nil {
+			return err
 		}
 		var found bool
 		result, found, err = dictionary.Get(key)
@@ -1634,6 +1679,10 @@ func operatorPut(c *ExecutionContext) error {
 		dictionary, ok := container.Value.(*object.Dictionary)
 		if !ok || dictionary == nil {
 			return fmt.Errorf("vm: put has malformed dictionary payload %T", container.Value)
+		}
+		key, err = normalizeRuntimeDictionaryKey(key)
+		if err != nil {
+			return err
 		}
 		if err := dictionary.Put(key, value); err != nil {
 			return err
