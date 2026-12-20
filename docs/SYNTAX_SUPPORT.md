@@ -552,3 +552,31 @@ Normative baseline: Adobe *PostScript Language Reference*, Third Edition, §3.2.
 - Implementation-specific name length limits are not imposed by the scanner; PLRM treats name length as an implementation limit (see Appendix B), so this is not a missing lexical grammar production.
 - The binary token introducer range is audited separately under PLRM §3.14; Display PostScript token types 147/148 remain explicitly unsupported extensions, not standard PLRM LanguageLevel 3 syntax.
 - This audit closes the §3.2.2 traceability pass, but does not claim all of PostScript parsing is 100% conformant. The §3.14 binary encoding audit and remaining Parser-level conformance checks remain open.
+
+
+
+## Increment 1524 — PLRM 3.14.1 Binary Token Encoding traceability audit
+
+Normative baseline: Adobe *PostScript Language Reference*, Third Edition, §3.14.1 and Table 3.25 (pp. 158–161), with Table 3.26 for homogeneous number-array representation (pp. 162–163). Binary Object Sequence token types 128–131 are tracked separately under §3.14.2.
+
+| Token type(s) / rule | Implementation | Existing regression evidence | Audit result |
+|---|---|---|---|
+| 132/133: signed 32-bit integer, big/little endian | `scanBinary` in `lexer/binary.go` | `TestLexBinaryTokenPrimitives`, `TestLexBinaryIntegerSignedBoundaries`, `TestLexBinaryObjectSequenceNumericSignedBoundariesAcrossEncodings`, `TestLexBinaryIntegerTruncatedPayloadCursor` | Covered |
+| 134/135: signed 16-bit integer, big/little endian; 136: signed 8-bit integer | `scanBinary` in `lexer/binary.go` | `TestLexBinaryTokenPrimitives`, `TestLexBinaryIntegerSignedBoundaries`, `TestLexBinaryPrimitiveTokensRejectEveryTruncatedHeaderAndPayload` | Covered |
+| 137: fixed-point selector, signed payload, scale-zero integer conversion, 16/32-bit and endian variants | `scanBinary` in `lexer/binary.go` | `TestLexFixedPointRepresentationCodesExhaustive`, `TestLexBinaryFixedPointRepresentationBoundaries`, `TestLexBinaryFixedPointRejectsReservedRepresentations`, `TestLexBinaryFixedPointTruncatedPayloadCursor`, `TestLexBinaryObjectSequenceFixedPointSignedBoundaries` | Covered |
+| 138/139: IEEE-754 binary32 big/little endian; 140: native real | `scanBinary` in `lexer/binary.go` | `TestLexStandaloneBinaryRealIEEE754Boundaries`, `TestLexStandaloneBinaryRealTruncatedPayloadCursor`, `TestLexBinaryTokenPrimitives` | Covered |
+| 141: boolean payload 0/1 only | `scanBinary` in `lexer/binary.go` | `TestLexBinaryTokenPrimitives`, `TestParseBinaryBooleanAndHomogeneousArray` | Covered |
+| 142: one-byte length string; 143/144: two-byte big/little-endian length strings; payload is opaque data | `scanBinary` and `advanceOpaque` in `lexer/binary.go` | `TestLexBinaryTokenPrimitives`, `TestLexBinaryPrimitiveTokensRejectEveryTruncatedHeaderAndPayload`, `TestLexBinaryPayloadPreservesExactOffsetsAndLineEndings`, `TestLexBinaryTokenIntroducersRemainDataInStringsAndComments` | Covered |
+| 145/146: literal/executable encoded system-name index (0–255) | `scanBinary`, `SystemNameResolver` and `PLRMSystemNameTable` in `lexer` | `TestLexBinaryTokensResolvePLRMSystemNames`, `TestPLRMSystemNameTableExhaustiveAssignedRanges`, `TestBinaryTokenSystemNameResolutionAndOpaqueLineAccounting`, `TestParseBinaryEncodedSystemNameUsesLiteralAttribute` | Covered; unresolved references remain explicit without a resolver, by API design |
+| 147/148: reserved Display PostScript extension values | `scanBinary` in `lexer/binary.go` | `TestLexReservedAndUnassignedBinaryTokenErrors`, `TestParseSourceRejectsMalformedStandaloneBinaryPrimitivesAcrossContexts` | Correctly rejected as unsupported non-standard extensions |
+| 149: homogeneous number array; 4-byte header, count, all assigned fixed/IEEE/native representations and payload bounds | `scanBinary` in `lexer/binary.go`; AST materialization in `parser/parser.go` | `TestLexHomogeneousNumberArrayAssignedRepresentationsExhaustive`, `TestLexHomogeneousNumberArrayRepresentationBoundaries`, `TestLexHomogeneousNumberArraySignedIntegerRepresentationBoundaries`, `TestLexHomogeneousNumberArrayRealIEEE754BitPatterns`, `TestParseHomogeneousArrayPreservesIntegerAndRealElementKinds`, `TestParseSourceHomogeneousNumberArraysPreserveValuesAndSpans` | Covered |
+| 150–159: unassigned token types | `scanBinary` default branch in `lexer/binary.go` | `TestLexReservedAndUnassignedBinaryTokenErrors`, `TestParseSourceRejectsMalformedStandaloneBinaryPrimitivesAcrossContexts` | Correctly rejected |
+| Binary token payloads are consumed opaquely; introducers 128–159 terminate a preceding ASCII word/name but remain data inside string/comment/payload contexts | `Next`, `scanWord`, `scanName`, `scanBinary`, `advanceOpaque` in `lexer` | `TestLexEveryBinaryIntroducerTerminatesAllNameForms`, `TestLexEveryHighBitNameByteBeforeEveryBinaryIntroducer`, `TestLexBinaryTokenIntroducersRemainDataInStringsAndComments`, `TestLexBinaryTokenTruncationAndStreamContinuity`, `TestParseSourceMixedASCIIAndBinaryPrograms` | Covered |
+
+### Audit conclusion
+
+- All standard assigned binary token forms in §3.14.1 (132–146 and 149) have implementation and regression-test evidence in the current consolidated Lexer/Parser test files.
+- Reserved 147/148 Display PostScript extensions and unassigned 150–159 are explicitly rejected rather than misrepresented as standard LanguageLevel 3 support.
+- No missing standard token production or untested payload class was identified in this audit; no speculative source/test change was made.
+- Binary Object Sequence 128–131 is not included in this audit; it remains the next separate §3.14.2 target.
+- This audit is a traceability result, not a claim that the entire PostScript LanguageLevel 3 parser or runtime is conformant.
