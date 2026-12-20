@@ -24767,3 +24767,93 @@ func TestExecuteRejectsContextExecutionGuardReplacementBeforeDispatch(t *testing
 		t.Fatalf("operand after valid reuse = %#v, %v; want integer 1249", got, err)
 	}
 }
+
+
+func TestExecuteRejectsOperatorRandomStateMutation(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	initialState := context.randomState
+	registry := NewOperatorRegistry()
+	mutate := true
+	if err := registry.Register("increment-1250-tamper-random-state", func(active *ExecutionContext) error {
+		if mutate {
+			active.randomState = 987654321
+		}
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "increment-1250-tamper-random-state"},
+	}}
+	err = interpreter.Execute(program)
+	if err == nil || err.Error() != "vm: operator modified random state" {
+		t.Fatalf("Execute error = %v, want random-state integrity error", err)
+	}
+	if context.randomState != initialState {
+		t.Fatalf("random state after rejected mutation = %d, want %d", context.randomState, initialState)
+	}
+	if context.OperandStack.Len() != 0 {
+		t.Fatalf("operand stack depth after rejected mutation = %d, want 0", context.OperandStack.Len())
+	}
+	if context.executionGuard.isActive() {
+		t.Fatal("execution guard remained active after random-state integrity failure")
+	}
+
+	mutate = false
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("interpreter reuse after random-state integrity failure: %v", err)
+	}
+	if context.randomState != initialState {
+		t.Fatalf("random state after valid reuse = %d, want %d", context.randomState, initialState)
+	}
+}
+
+func TestExecuteRollsBackRandomStateOnFailureAndPreservesItOnSuccess(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry := NewStandardOperatorRegistry()
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	initialState := context.randomState
+	expectedNext := uint32((1103515245*uint64(initialState) + 12345) & randomStateMask)
+
+	failedProgram := &object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "rand"},
+		{Kind: object.NameKind, Value: "increment-1250-undefined-after-rand", Executable: true},
+	}}
+	err = interpreter.Execute(failedProgram)
+	if !errors.Is(err, ErrUndefinedName) {
+		t.Fatalf("Execute error = %v, want ErrUndefinedName", err)
+	}
+	if context.randomState != initialState {
+		t.Fatalf("random state after failed Execute = %d, want rollback to %d", context.randomState, initialState)
+	}
+
+	// The failed execution may leave its already-produced operand available for
+	// inspection; clear it before checking the next deterministic rand result.
+	context.OperandStack.Clear()
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "rand"},
+	}}); err != nil {
+		t.Fatalf("successful rand Execute: %v", err)
+	}
+	if context.randomState != expectedNext {
+		t.Fatalf("random state after successful Execute = %d, want %d", context.randomState, expectedNext)
+	}
+	got, err := context.OperandStack.Pop()
+	if err != nil || got.Kind != object.IntegerKind || got.Value != int64(expectedNext) {
+		t.Fatalf("successful rand result = %#v, %v; want %d", got, err, expectedNext)
+	}
+}
