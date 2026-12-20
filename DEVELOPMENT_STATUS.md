@@ -1057,3 +1057,11 @@
 - [x] Added assertions for decoded bytes, AST literal state, raw source spelling/slice, byte/line/column spans, and following operands.
 - [x] Added representative octal-boundary seeds; all tests remain grouped in `parser/parser_test.go`.
 - [ ] Hosted CI validation pending for source commit `9b2d47be70aa769abe858eab0709f6b0ebffd245`.
+
+ 
+## Increment 1462 — COMPLETED
+- [x] Public ParseSource integration covers one-, two-, and three-digit octal escapes, values above 255 (byte truncation), and fourth-digit preservation.
+- [x] Decoded bytes, AST literal state, raw spelling/source slices, token spans, and following operands are asserted.
+- [x] Fuzz corpus includes representative octal boundary seeds; tests remain consolidated in `parser/parser_test.go`.
+- [x] CI #3673 (`50645356296`) passed all gates on final source SHA `9b2d47be70aa769abe858eab0709f6b0ebffd245`.
+- [x] No production changes or new test files.
