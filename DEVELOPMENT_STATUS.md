@@ -402,3 +402,10 @@
 - [x] `All()` first-error behavior and incremental `Next()` recovery are explicitly covered.
 - [ ] Formatting/runtime validation and hosted CI are pending.
 - Source commit: `febc349dd0bda02fcfaa9b0e23bb8471d06d3cd2`.
+
+
+## Increment 1423 — Delimiter-error recovery and position correction
+- [x] Incremental plan archived on `main`.
+- [x] Fixed the Form Feed expected column in Increment 1422 and added recovery coverage for unexpected `)` and isolated `>`.
+- [ ] Local formatting/tests and hosted CI validation pending.
+- Source commit: `55eb4fd959db547674c19c513e5082a56f54d2fb`.
