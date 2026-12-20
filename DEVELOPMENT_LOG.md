@@ -1387,3 +1387,10 @@
 ## 2026-12-21 — Increment 1474 test-fixture correction
 - CI #3706 revealed the exhaustive fixture mistakenly allocated a 96-byte zero-filled slice and then appended the 96 high-bit bytes. NUL is PostScript whitespace, so the intended name payload was malformed. Changed allocation to `make([]byte, 0, 0xFF-0xA0+1)` in commit `53e88e2504494f54ffae60a7587d11f9661348ee`.
 - Full CI validation on the corrected source is pending.
+
+
+## 2026-12-21 — Increment 1474 completed
+- CI #3706 found an extra blank line before the new test and then exposed a fixture allocation mistake: `make([]byte, n)` prefilled the name buffer with NUL bytes before the high-bit bytes were appended. NUL is PostScript whitespace.
+- Removed the extra blank line in `cbcee1f` and corrected the allocation to `make([]byte, 0, n)` in `53e88e2504494f54ffae60a7587d11f9661348ee`.
+- CI #3708 (`50653441919`) passed all workflow steps on the exact corrected source SHA: gofmt, full tests, both 100.0% coverage gates, Race, all three Fuzz targets, Vet, artifact upload, and cleanup.
+- Increment 1474 is complete. Tests remain consolidated in parser/parser_test.go; no production changes or new test files.
