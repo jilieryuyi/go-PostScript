@@ -963,3 +963,6 @@
 ### Increment 1453 CI formatting correction
 - CI #3651 rejected the appended test's extra blank line before its declaration and extra trailing blank line at EOF; the test step was skipped.
 - Corrected both in source commit `6e93bd12f76b97c6d1195b7a54175b2a8dd8ed28`; replacement hosted CI pending.
+
+### Increment 1453 replacement CI progress
+- CI #3652 (`50639603669`) is validating source SHA `6e93bd12f76b97c6d1195b7a54175b2a8dd8ed28`. Gofmt passed; full tests and subsequent gates were still running at this checkpoint.
