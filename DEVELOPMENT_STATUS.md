@@ -1782,3 +1782,9 @@
 - [x] Kept the test in `parser/parser_test.go`; no production code changes or new test files.
 - [ ] Focused tests and full hosted CI pending for source SHA `679bd27d9f73f392775ea482e6ec8b0353af1b86`.
 - Plan: `docs/plans/2026-12-21-postscript-bos-fixed-point-invalid-scale-parse-source-increment-1503.md`.
+
+
+### Increment 1503 CI follow-up
+- [x] CI #3767 (run `50668735967`) identified a Go formatting failure; the standard-library imports in `parser/parser_test.go` were reordered.
+- [x] Formatting-only correction committed as `b95bbac61b9644aeb38d203ee027c9edac596a09`.
+- [ ] Replacement CI validation pending; increment remains IN PROGRESS.
