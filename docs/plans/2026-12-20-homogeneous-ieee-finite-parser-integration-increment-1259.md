@@ -34,7 +34,7 @@ Complete the positive-path source-to-AST coverage for homogeneous IEEE-754/nativ
 Use the existing `parser/parser_test.go`. Keep Lexer coverage in `lexer/lexer_test.go`; do not add one-file-per-case tests.
 
 ## Status
-Source/test implementation committed in `ce81c9aad642d7d5915a5bf130dce6ae23f7c65d`; CI #3391 is queued and validation remains pending. No test result is claimed.
+Source/test implementation committed in `ce81c9aad642d7d5915a5bf130dce6ae23f7c65d`; CI #3391 was cancelled before executing. No test result is claimed.
 
 ## CI queue follow-up — 2026-12-20
 - Rechecked run #3391 (ID `50563888513`): workflow and its `test` job remain `queued`; job has no execution steps and no logs URL. The run targets source SHA `ce81c9aad642d7d5915a5bf130dce6ae23f7c65d`.
