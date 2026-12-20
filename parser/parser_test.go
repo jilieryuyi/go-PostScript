@@ -48002,9 +48002,6 @@ func TestParseSourceBOSIEEE754RealAtomsAcrossCompositeContexts(t *testing.T) {
 		{name: "smallest-positive-subnormal", bits: 0x00000001},
 		{name: "smallest-negative-subnormal", bits: 0x80000001},
 		{name: "largest-finite", bits: 0x7f7fffff},
-		{name: "positive-infinity", bits: 0x7f800000},
-		{name: "negative-infinity", bits: 0xff800000},
-		{name: "nan", bits: 0x7fc00001},
 	}
 
 	for _, format := range formats {
@@ -48087,3 +48084,76 @@ func TestParseSourceBOSIEEE754RealAtomsAcrossCompositeContexts(t *testing.T) {
 		})
 	}
 }
+
+// TestParseSourceBOSIEEE754RejectsNonFiniteRealAtomsAcrossCompositeContexts
+// keeps the Parser's finite-Real AST invariant explicit for binary IEEE-754
+// payloads. The lexer can decode these bit patterns, but ParseSource must reject
+// them before constructing an AST node.
+func TestParseSourceBOSIEEE754RejectsNonFiniteRealAtomsAcrossCompositeContexts(t *testing.T) {
+	formats := []struct {
+		name      string
+		tokenType byte
+		little    bool
+		native    bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-header-native-real", tokenType: 130, native: true},
+		{name: "little-header-native-real", tokenType: 131, little: true, native: true},
+	}
+	contexts := []struct {
+		name   string
+		prefix []byte
+		suffix []byte
+	}{
+		{name: "top-level"},
+		{name: "array", prefix: []byte{'['}, suffix: []byte{']'}},
+		{name: "procedure", prefix: []byte{'{'}, suffix: []byte{'}'}},
+		{name: "dictionary-value", prefix: []byte("<< /k "), suffix: []byte(" >>")},
+	}
+	values := []struct {
+		name string
+		bits uint32
+	}{
+		{name: "positive-infinity", bits: 0x7f800000},
+		{name: "negative-infinity", bits: 0xff800000},
+		{name: "nan", bits: 0x7fc00001},
+	}
+
+	for _, format := range formats {
+		format := format
+		t.Run(format.name, func(t *testing.T) {
+			for _, expected := range values {
+				expected := expected
+				t.Run(expected.name, func(t *testing.T) {
+					record := bosParserObject(2, 0, expected.bits, format.little)
+					if format.native {
+						binary.NativeEndian.PutUint32(record[4:8], expected.bits)
+					}
+					bos := bosParserSource(format.tokenType, 1, record)
+					for _, context := range contexts {
+						context := context
+						t.Run(context.name, func(t *testing.T) {
+							source := append([]byte(nil), context.prefix...)
+							source = append(source, bos...)
+							source = append(source, context.suffix...)
+
+							program, err := ParseSource(source)
+							if err == nil {
+								t.Fatalf("ParseSource() = %#v, want rejection of non-finite IEEE-754 value %q",
+									program, expected.name)
+							}
+							if program != nil {
+								t.Errorf("ParseSource() returned partial program %#v for non-finite real", program)
+							}
+							if !strings.Contains(err.Error(), "non-finite") {
+								t.Errorf("ParseSource() error = %q, want non-finite real diagnostic", err)
+							}
+						})
+					}
+				})
+			}
+		})
+	}
+}
+
