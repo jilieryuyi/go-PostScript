@@ -12557,10 +12557,10 @@ func TestLexDecimalExponentOverflowAndMalformedClassification(t *testing.T) {
 
 func TestLexAllDecimalExponentOverflowIsAtomicAndMatchesNext(t *testing.T) {
 	tests := []struct {
-		name          string
-		source        string
-		wantPosition  Position
-		wantPrefix    []Kind
+		name         string
+		source       string
+		wantPosition Position
+		wantPrefix   []Kind
 	}{
 		{
 			name:         "overflow-at-input-start",
