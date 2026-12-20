@@ -305,3 +305,12 @@
 - 这是对现有 `Next()` 错误恢复契约在 `All()` 包装层的补充验证，未改生产代码。
 - CI 由源码提交触发；本轮未能在本地执行 Go 测试，不能声称测试或覆盖率通过。
 - Plan: `docs/plans/2026-12-20-bos-all-recovery-increment-1399.md`。
+
+
+## 2026-12-20 — Increment 1400: CI queue reconciliation and Lexer All() recovery contract audit
+- 检查 main 最新 HEAD、源码提交和 Actions 最近运行。当前 HEAD 为文档提交 `ee2f56ee88ac99bc022253c4f102991b26514397`，最新源码验证目标为 `fce6dc93ff06a8261cd721bf88f18bc9795ac796`。
+- 检查 Go CI #3566（run `50602168481`）：状态 pending，job `156139405877` queued，尚无执行步骤；前一源码提交的 run `50602144196` 已取消，均不能记为通过。
+- 对照现有 `TestLexerAllDiscardsPartialTokensOnLexicalError`、`TestLexErrorsLeaveDeterministicNextState` 和 `TestLexBOSPartialRecordBoundaryAllNextParity`，确认 Increment 1399 新增的 BOS 四编码 × 普通/扩展头恢复矩阵覆盖了不同的 header/payload rollback 语义，不是重复测试。
+- 所有 Lexer 测试继续集中在 `lexer/lexer_test.go`；本轮没有发现可证明的生产缺陷或新增测试缺口，因此不做无意义源码修改、不增加测试文件。
+- 本轮仅完成静态审计；没有本地 Go 执行结果。最新源码 SHA 的测试、gofmt、Lexer/Parser 100% 覆盖率、Race、Fuzz、Vet 均等待 CI 终态，不能提前标记通过。
+- Plan: `docs/plans/2026-12-20-ci-queue-and-all-recovery-contract-audit-increment-1400.md`。
