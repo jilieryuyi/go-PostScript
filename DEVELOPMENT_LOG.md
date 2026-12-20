@@ -2390,3 +2390,11 @@
 - Added source-level tests for rejection beyond the configured limit, acceptance at the boundary, and zero/negative fallback. Tests remain in parser/parser_test.go.
 - CI #3509 was queued at the start of this increment; validation of the final commit remains pending.
 - Plan archive: docs/plans/2026-12-20-parser-source-custom-depth-api-increment-1344.md.
+
+
+### 2026-12-20 — Increment 1345: Parser CI stabilization and regression gate
+- Confirmed the newest Parser custom-depth source test is associated with CI run #3511 (head 99b76c0c28984ad7785d55076cdc74884296b3eb). The run is pending and its job is queued; no tests are claimed passing.
+- Runs #3504–#3510 were cancelled by the workflow's cancel-in-progress policy as newer commits arrived. They are superseded runs, not failures and not passes.
+- The current main HEAD is a documentation-only follow-up after the tested source commit. Parser tests remain consolidated in parser/parser_test.go; no test file was added.
+- Further API expansion is gated on actionable CI output. Next validate full tests, 100% Lexer/Parser coverage, race, fuzz, and vet; fix any confirmed regressions.
+- Plan archive: docs/plans/2026-12-20-parser-ci-stabilization-increment-1345.md.
