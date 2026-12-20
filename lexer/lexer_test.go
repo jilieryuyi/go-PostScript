@@ -1786,6 +1786,52 @@ func TestLexEveryDelimiterTerminatesLiteralName(t *testing.T) {
 	}
 }
 
+// TestLexExecutableNameKindsStopAtEveryDelimiter complements the literal
+// name matrix with executable and immediately-evaluated names.
+func TestLexExecutableNameKindsStopAtEveryDelimiter(t *testing.T) {
+	prefixes := []struct {
+		name  string
+		text  string
+		kind  Kind
+		value string
+	}{
+		{name: "executable", text: "left", kind: Name, value: "left"},
+		{name: "immediately-evaluated", text: "//left", kind: ImmediatelyEvaluatedName, value: "left"},
+	}
+	delimiters := []byte{'(', ')', '<', '>', '[', ']', '{', '}', '/', '%'}
+	for _, prefix := range prefixes {
+		for _, delimiter := range delimiters {
+			t.Run(fmt.Sprintf("%s/0x%02x", prefix.name, delimiter), func(t *testing.T) {
+				source := append([]byte(prefix.text), delimiter)
+				lexer := New(source)
+				token, err := lexer.Next()
+				if err != nil {
+					t.Fatalf("Next() error = %v", err)
+				}
+				if token.Kind != prefix.kind {
+					t.Errorf("token kind = %s, want %s", token.Kind, prefix.kind)
+				}
+				if token.Value != prefix.value {
+					t.Errorf("token value = %#v, want %q", token.Value, prefix.value)
+				}
+				if token.Text != prefix.text {
+					t.Errorf("token text = %q, want %q", token.Text, prefix.text)
+				}
+				wantEnd := len(prefix.text)
+				if token.Start != (Position{Offset: 0, Line: 1, Column: 1}) {
+					t.Errorf("token start = %+v, want offset 0 at 1:1", token.Start)
+				}
+				if token.End != (Position{Offset: wantEnd, Line: 1, Column: wantEnd + 1}) {
+					t.Errorf("token end = %+v, want offset %d at 1:%d", token.End, wantEnd, wantEnd+1)
+				}
+				if lexer.off != wantEnd {
+					t.Errorf("lexer offset after name = %d, want delimiter boundary %d", lexer.off, wantEnd)
+				}
+			})
+		}
+	}
+}
+
 func TestLexNameDelimiterBoundaries(t *testing.T) {
 	tests := []struct {
 		source string
