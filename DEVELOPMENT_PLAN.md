@@ -5853,3 +5853,25 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Verify Parser 100.0% coverage, full tests, race, fuzz, and vet.
 - Status: test correction committed; CI validation pending.
 
+
+
+### 2026-12-20 — Increment 1244: composite access semantics (corrected by Increment 1245)
+- [x] Initial access-mode implementation was committed, but its ReadOnly execute-permission interpretation was incorrect.
+- [x] Increment 1245 corrected Array/String execution permissions and the monotonic access transition predicate.
+- [ ] CI validation for the corrected implementation remains pending; do not mark semantic validation complete until tests run.
+
+### 2026-12-20 — Increment 1245: ReadOnly composite execution correction
+- [x] Restore ReadOnly as readable and executable, but not writable, for runtime Arrays and Strings.
+- [x] Restore ReadOnly in the execute-permission restriction predicate and executable Array snapshot test.
+- [x] Archive: `docs/plans/2026-12-20-composite-readonly-execution-correction-increment-1245.md`.
+- [ ] Run Object tests, full tests, race, and inspect CI; the correction is implemented but not yet validated.
+
+### 2026-12-20 — Increment 1246: composite permission matrix reconciliation
+- [x] Archive the plan before editing tests: `docs/plans/2026-12-20-composite-readonly-permission-matrix-increment-1246.md`.
+- [x] Correct the stale assertion that incorrectly expected ReadOnly Arrays to be non-executable.
+- [x] Consolidate Array and String ReadWrite/ReadOnly/ExecuteOnly/NoAccess read/write/execute checks in the existing `object/object_test.go`.
+- [x] Verify failed access escalation leaves the access mode unchanged.
+- [x] Keep all tests in the existing Object module test file; no test-file proliferation.
+- [ ] Execute `go test ./object`, `go test ./...`, race tests, gofmt, and CI validation; no local execution result is available through this connection.
+- CI observation: Increment 1245 Go CI #3369 was still queued with no steps; no push workflow run is currently visible for test commit `2bbb6a3b6f65528f35c4a655e5cb18ede19e7565`.
+- Status: test correction committed; validation pending.
