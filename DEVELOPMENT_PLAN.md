@@ -910,3 +910,8 @@
 - Source commit: `79ac6d976d5e5f2f2deb8d6a904b62bd4ecb4aaf`.
 - [ ] Validate gofmt, full tests, Lexer/Parser 100% statement coverage and gate, Race, all Fuzz targets, and Vet; repair failures.
 - [ ] Close only after all hosted CI gates pass.
+
+### Increment 1456 CI correction
+- [x] CI #3659 found a compile-time byte-slice/string comparison error in the new source-span assertion; Parser build failed and Parser coverage therefore reported 0.0%.
+- [x] Corrected the comparison in source commit `eafe1b88334b72e774406fed2dcea97eaebef422`.
+- [ ] Replacement CI validation pending.
