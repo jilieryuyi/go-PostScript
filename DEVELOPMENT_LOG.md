@@ -2364,3 +2364,11 @@
 - The test identified a real conversion defect: expanded AST nodes lost shared target identity when independently converted and normalized.
 - Fixed `object.Convert` by caching BOS arrays per sequence and reference offset/length, installing placeholders before converting children to preserve recursive references.
 - Commits: `af54f3cee8cd1b2ab3d3348f87617fb70aba537f`, `3fbfbba4d8d6b3ebac3c1b2220431c5f164c2363`. Hosted CI pending; increment remains open.
+
+
+## 2026-12-21 — Increment 1531 completed
+- End-to-end regression confirmed repeated references to the same BOS array target preserve runtime identity under PostScript `eq`; distinct target records with equal contents remain unequal.
+- Fixed the object-conversion identity loss with a per-BOS-sequence cache keyed by array-reference offset and length. Placeholder arrays are published before child conversion, allowing cyclic references to point back to the same runtime object.
+- Regression remains in existing `vm/vm_test.go`; no new test file.
+- Hosted CI #3856 passed on exact SHA `d013f000f1eae0a846572142ddad639a411234fc`: gofmt, `go test ./...`, Lexer/Parser 100% coverage, Race, all three Fuzz targets, `go vet`, and diagnostic upload.
+- Increment 1531 marked complete. Final documentation-only closure will receive its own CI verification.
