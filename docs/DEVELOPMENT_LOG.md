@@ -8348,3 +8348,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Updated only `parser/parser_test.go` helper `assertFromW`: the W-rooted fixture has an explicit Z array between X and W; the test now checks Z then its W cycle-closure child.
 - Commit: `a58e0b30a997a4e2daa848c41d0e377149de91b2`.
 - Awaiting CI; no parser implementation change and no new test file.
+
+
+## Increment 1375 — 2026-12-20: Syntax matrix validation reconciliation
+- Added a dated current-state section to `docs/SYNTAX_SUPPORT.md`, explicitly superseding stale initial-baseline statements while preserving historical records.
+- Reconciled CI #3528: 100.0% Lexer and Parser statement coverage gates passed; lexer/parser fuzz suites and vet passed; ordinary/Race failures were the same W-rooted test-helper expectation error, corrected in `a58e0b3`.
+- CI #3529 for the correction remains queued with no Runner steps. Full test validation and PLRM language conformance remain unaccepted.
+- Incremental plan: `docs/plans/2026-12-20-syntax-matrix-validation-status-reconciliation-increment-1375.md`.
