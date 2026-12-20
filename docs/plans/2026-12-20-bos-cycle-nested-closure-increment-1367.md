@@ -42,3 +42,12 @@ This is a test-shape correction only. No production parser semantics change.
 - Prior CI: Go CI #50591252299 failed only at this W-rooted AST assertion in
   normal and Race test runs; all three fuzz jobs, gofmt, coverage gates, and
   `go vet ./...` passed.
+
+
+## CI tracking update
+
+- Source correction commit: `ec7b99458a5b6405c89f40ebe62d21277e1d33a5`.
+- Go CI run #50593050968 / job #156111060739 was created for the corrected source commit and is currently queued.
+- The earlier run #50593029906 for the intermediate correction commit was cancelled by the subsequent push.
+- Local clone/test execution is unavailable in this environment because GitHub DNS/network access failed; no local test result is claimed.
+- [ ] Await #50593050968, inspect normal/Race logs and confirm all workflow gates.
