@@ -728,3 +728,12 @@
 ### Increment 1446 — CI correction in progress
 - [x] CI #3638 identified undefined `bytes` references in the added test; replaced them with `strings.Index` using an existing import.
 - [ ] Re-run all hosted CI gates on fix commit `12e56a50cac0fa03027a128d09218005446885fd`.
+
+
+### Increment 1446 — COMPLETE
+- [x] Added nested public-source coverage for a BOS dictionary value followed by a CRLF-terminated comment and a subsequent ASCII dictionary pair.
+- [x] Asserted BOS wrapper and post-comment key/value spans and AST order.
+- [x] CI #3639 passed gofmt, full tests, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
+- [x] Corrected the initial missing-`bytes` test reference by using existing `strings` import.
+- Final source commit: `12e56a50cac0fa03027a128d09218005446885fd`.
+- Tests remain grouped in `parser/parser_test.go`; no production changes or new test files.
