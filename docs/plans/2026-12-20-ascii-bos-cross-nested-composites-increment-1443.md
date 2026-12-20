@@ -13,8 +13,8 @@ Exercise public `ParseSource` with ASCII arrays, BOS real arrays, dictionaries, 
 - [ ] Add one focused grouped integration test in `parser/parser_test.go`: an ASCII array containing a procedure with a dictionary whose value is an ASCII array containing a BOS IEEE-754 real array, followed by ASCII operands at inner and outer levels.
 - [ ] Assert each composite kind and child ordering, decoded BOS numeric value, and exact BOS wrapper byte offsets.
 - [ ] Assert parser resumes after the binary payload and parses the following ASCII siblings at both nesting levels.
-- [ ] Validate gofmt, `go test ./...`, Lexer/Parser 100% statement coverage and gate, Race, all configured Fuzz targets, and Vet in hosted CI.
-- [ ] Record/correct CI failures and close only after all gates pass on the final source revision.
+- [x] Validate gofmt, `go test ./...`, Lexer/Parser 100% statement coverage and gate, Race, all configured Fuzz targets, and Vet in hosted CI.
+- [x] Confirm all gates passed on the final source revision; no CI corrections were required.
 
 ## Constraints
 - Direct development on `main`; no feature branches.
@@ -35,3 +35,8 @@ Exercise public `ParseSource` with ASCII arrays, BOS real arrays, dictionaries, 
 - [x] Covered an ASCII outer array containing a procedure and dictionary, with an ASCII value array containing a BOS IEEE-754 real array and following ASCII integer.
 - [x] Asserted composite hierarchy, source order, exact BOS wrapper offsets, decoded 1.5 value, and inner/procedure/outer ASCII siblings.
 - Source test commit: `06166a187774d1fe69d30f204e7d0a25cf029e37`; hosted CI validation pending.
+
+
+## Validation closure
+- [x] CI #3635 (run `50617715507`, final source SHA `06166a187774d1fe69d30f204e7d0a25cf029e37`) passed gofmt, `go test ./...`, Lexer/Parser 100.0% statement coverage and gate, Race, all three configured Fuzz targets, and Vet.
+- [x] Closed Increment 1443.
