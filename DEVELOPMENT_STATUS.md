@@ -6133,3 +6133,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Verify Parser 100.0% coverage and all CI quality gates.
 - Status: test correction committed; CI validation pending.
 
+
+
+## Increment 1237 — negative source-span diagnostic contract
+- [x] Archived plan: `docs/plans/2026-12-20-parser-negative-span-diagnostic-contract-increment-1237.md`.
+- [x] Identified inconsistent test expectations: token-stream preflight clamps negative offsets to zero and reports detailed invalid-span metadata, but two test groups still expect raw -1 offsets or generic messages.
+- [ ] Correct only those preflight expectations; preserve direct composite parser tests.
+- [ ] Verify Parser and all CI quality gates.
+- Status: plan archived; test correction pending.
