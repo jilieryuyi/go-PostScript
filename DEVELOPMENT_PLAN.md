@@ -631,3 +631,9 @@
 - [ ] Record final CI evidence and close Increment 1441.
 - Source test commit: `162d128602d4996951bf66423ce28a13f2dbb75c`; plan: `docs/plans/2026-12-20-public-source-nested-bos-following-ascii-increment-1441.md`.
 - Tests remain in `parser/parser_test.go`; no production changes or new test files.
+
+
+
+### Increment 1441 CI correction
+- CI #3632 failed gofmt because a text replacement matched an earlier unrelated nested cyclic-BOS test; test execution was skipped, so the coverage-gate failure was secondary.
+- Restored the unrelated test and scoped the new sibling/offset assertions to the intended IEEE-754 test in commit `501c73ecd9ee7c6290068b45b70b329941ce53e4`; replacement CI pending.
