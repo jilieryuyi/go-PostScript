@@ -866,3 +866,8 @@
 - Source commit: `5b404b33bbad18c1ced218bf919057e522f1b190`.
 - [ ] Validate gofmt, full tests, Lexer/Parser 100% statement coverage and gate, Race, all Fuzz targets, and Vet in hosted CI; repair failures.
 - [ ] Close only after all hosted CI gates pass.
+
+### Increment 1453 CI formatting correction
+- [x] CI #3651 reported gofmt failure on source commit `5b404b33bbad18c1ced218bf919057e522f1b190`; tests were skipped.
+- [x] Removed extra blank lines before the new Parser test and at EOF in commit `6e93bd12f76b97c6d1195b7a54175b2a8dd8ed28`.
+- [ ] Validate the formatting-fix commit through all hosted CI gates.
