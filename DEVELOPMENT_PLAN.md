@@ -7279,3 +7279,9 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Latest CI #50589732929 detected; pending.
 - [ ] Full validation pending.
 - Plan archive: `docs/plans/2026-12-20-parser-ci-regressions-increment-1363.md`.
+
+
+### Increment 1362 validation closure
+- [x] Added identity corruption and exact pointer restoration assertion to the existing deferred rollback VM test.
+- [x] CI #50589152149 confirms the VM package passes in both normal and Race test suites.
+- [x] Plan archive updated with completed implementation and VM-level validation; overall CI failure was isolated to Parser and is tracked in Increment 1363.
