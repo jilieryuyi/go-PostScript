@@ -452,7 +452,7 @@
 - [x] Added one grouped table-driven integration test in `parser/parser_test.go` for Level 1-style page output, Level 2-style page-device dictionary setup, and Level 3-style DeviceN color-space syntax; asserts root counts and composite AST shape.
 - [x] Updated the syntax support matrix and separated authored integration examples from real-world corpus conformance.
 - [x] Fixed the gofmt indentation defect found by CI #3606 in commit `59df1a4c1e205676bd8e72627244cb5d572a1731`.
-- [ ] Replacement CI #3607 (run `50611246522`) is pending; full tests, 100% Lexer/Parser coverage, Race, Fuzz, Vet and hosted CI validation remain to be confirmed.
+- [x] CI #3610 (run `50611725639`, source SHA `97b981bdcaf4c7cb32c8ce012b43288870ba9645`) completed all substantive validation steps successfully: gofmt, `go test ./...`, Lexer/Parser 100% statement coverage and gate, Race, all three configured Fuzz targets, and Vet. The run was subsequently cancelled during post-job cleanup when a newer commit arrived; all required test steps had already succeeded.
 - Source commit: `e84842ed240076774efe7317090a97a6d790f899`; plan: `docs/plans/2026-12-20-representative-postscript-source-integration-increment-1427.md`.
 
 
@@ -460,10 +460,18 @@
 - [x] Archived a dedicated plan before implementation.
 - [x] Added an EPS-style DSC page with graphics-state and vector-path operator names to the existing `TestParseRepresentativePostScriptSourcePrograms` table in `parser/parser_test.go`.
 - [x] Asserted 16 top-level nodes and selected operator names at stable positions; no production code or new test file.
-- [ ] Validate formatting, full tests, 100% Lexer/Parser coverage, Race, Fuzz and Vet in hosted CI.
+- [x] CI #3610 completed gofmt, full tests, Lexer/Parser 100% statement coverage and gate, Race, all three Fuzz targets, and Vet successfully for the EPS integration source.
 - Source commit: `65203bdcc17e68ed0a153b6afc23543b5a67859e`; plan: `docs/plans/2026-12-20-eps-page-description-integration-increment-1428.md`.
 
 ## CI follow-up
 - CI #3607 (run `50611246522`, source SHA `59df1a4c1e205676bd8e72627244cb5d572a1731`) reports gofmt failure; baseline tests skipped. Lexer/Parser coverage gates passed; Race was still running and Fuzz/Vet had not completed at last inspection.
-- The exact gofmt diff is not yet available from the workflow job-log endpoint. Local clone/format validation could not run because this environment could not resolve github.com.
-- CI #3608/#3609 were superseded/cancelled during repeated gofmt remediation. CI #3610 (run `50611725639`, source SHA `97b981bdcaf4c7cb32c8ce012b43288870ba9645`) is pending; do not mark parser integration validated until it completes green.
+- CI #3607 logs identified the exact gofmt mismatch: keyed fields are aligned independently within each struct-literal element. The final correction was validated by CI #3610.
+- CI #3608/#3609 were superseded/cancelled during formatting remediation. CI #3610 (run `50611725639`) passed every substantive test step and was cancelled only during post-job cleanup after the next commit arrived. Increment 1427/1428 test validation is complete for that source revision.
+
+
+## Increment 1429 — Representative source fuzz seeds
+- [x] Archived a dedicated plan before implementation.
+- [x] Added four valid Level 1/2/3/EPS representative PostScript sources and two malformed near-neighbor sources as seeds to the existing `FuzzParseSourcePublicAPIParity` in `parser/parser_test.go`.
+- [x] The existing fuzz harness compares `ParseSource` against the explicit Lexer → Parser pipeline, checks error equivalence/no partial AST, and validates recursive AST invariants.
+- [ ] Validate formatting, ordinary tests, 100% Lexer/Parser coverage, Race, Fuzz and Vet for the new seed revision in CI #3611 (run `50611979298`); currently queued.
+- No production code changes and no new test files. Source commit: `3bcbfc0906cd3a0e8995b0ed03f28ebe95c61e25`; plan: `docs/plans/2026-12-20-representative-source-fuzz-seeds-increment-1429.md`.
