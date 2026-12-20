@@ -2574,11 +2574,11 @@
 - Plan: docs/plans/2026-12-21-public-domain-postscript-corpus-integration-increment-1527.md.
 
 
-## Increment 1528 — IMPLEMENTED, CI PENDING
+## Increment 1528 — COMPLETED
 - [x] Added mixed ASCII/binary regression derived from the public-domain Dore Tree document.
 - [x] Replaced two ASCII integer tokens with equivalent signed 8-bit binary token type 136; asserted full AST equivalence and byte-span fidelity.
 - [x] Parser tests remain in parser/parser_test.go; no new test file or production code change.
-- [ ] CI #3827 pending on final source SHA 28adea6ad4e7bcd40d19deef042e2987d2318387.
+- [x] CI #3827 / run 50682407384 passed all 17 gates on final source SHA 28adea6ad4e7bcd40d19deef042e2987d2318387.
 - Plan: docs/plans/2026-12-21-public-domain-postscript-mixed-binary-integration-increment-1528.md.
 
 
