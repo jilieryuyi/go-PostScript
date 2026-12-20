@@ -35,6 +35,17 @@ func TestOperandStackBoundariesAndOrder(t *testing.T) {
 	if got, err := stack.Peek(0); err != nil || got.Value != int64(2) {
 		t.Fatalf("Peek top = %#v, %v", got, err)
 	}
+	for _, depth := range []int{-1, stack.Len()} {
+		if _, err := stack.Peek(depth); !errors.Is(err, ErrStackUnderflow) {
+			t.Fatalf("Peek(%d) = %v, want ErrStackUnderflow", depth, err)
+		}
+		if stack.Len() != 2 {
+			t.Fatalf("Peek(%d) changed stack length to %d", depth, stack.Len())
+		}
+		if got, err := stack.Peek(0); err != nil || got.Value != int64(2) {
+			t.Fatalf("Peek(%d) changed stack top: got %#v, %v; want value 2", depth, got, err)
+		}
+	}
 	if got, err := stack.At(0); err != nil || got.Value != int64(1) {
 		t.Fatalf("At bottom index = %#v, %v", got, err)
 	}
@@ -58,6 +69,14 @@ func TestOperandStackBoundariesAndOrder(t *testing.T) {
 	}
 	if _, err := stack.Pop(); !errors.Is(err, ErrStackUnderflow) {
 		t.Fatalf("Pop empty = %v", err)
+	}
+	for _, depth := range []int{0, -1} {
+		if _, err := stack.Peek(depth); !errors.Is(err, ErrStackUnderflow) {
+			t.Fatalf("Peek empty stack at depth %d = %v, want ErrStackUnderflow", depth, err)
+		}
+		if stack.Len() != 0 {
+			t.Fatalf("Peek empty stack at depth %d changed length to %d", depth, stack.Len())
+		}
 	}
 	stack.Clear()
 	if stack.Len() != 0 {
