@@ -1269,3 +1269,15 @@
 - [x] Asserted nested AST structure, exact raw bytes, name classification, execution attributes, and byte-oriented source spans.
 - [x] Tests consolidated in parser/parser_test.go; no new test file or production changes.
 - [ ] Validate formatting, full tests, 100.0% coverage gates, Race, all Fuzz targets, Vet, and hosted CI before completion.
+
+
+### Increment 1474 completion correction
+- [x] Full hosted CI #3708 (50653441919) passed every workflow step on source SHA `53e88e2504494f54ffae60a7587d11f9661348ee`.
+- [x] Formatting, full tests, both 100.0% coverage gates, Race, all three Fuzz targets, Vet, artifact upload, and cleanup passed. Increment 1474 is COMPLETE.
+
+## Increment 1475 — COMPLETED
+- [x] Detailed plan archived before implementation and updated with completion evidence.
+- [x] Added exhaustive 0xA0–0xFF public ParseSource coverage in nested procedure and dictionary contexts.
+- [x] Corrected a test-only dictionary-key source-offset fixture issue found by CI #3710; no production code defect.
+- [x] Tests remain consolidated in parser/parser_test.go; no new test file or production changes.
+- [x] CI #3711 (50653965433) passed all workflow steps on source SHA `7b04e8a770100ea69cb844d12e847705b98f89b9`: gofmt, full tests, 100.0% Lexer/Parser coverage, Race, all three Fuzz targets, Vet, artifacts, and cleanup.
