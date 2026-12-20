@@ -2259,3 +2259,11 @@
 - CI #3824 on initial test commit `81795bfecc792ce8d43486461be53dd2a5d720e9` exposed one whitespace-only blank line (gofmt); removed in final source commit `ad214dc1380677ecbf1715a0ae7b178eadab6ad0`.
 - CI #3825 is pending on the corrected exact SHA; Increment 1527 remains open until it passes all gates.
 - This fixture is ASCII-only; the separate real-world mixed ASCII/binary sample requirement remains open.
+
+
+## 2026-12-21 — Increment 1527 accepted
+- Added the original public-domain `doretree.ps` corpus and provenance note. The file itself contains Jesse Don Hickson III's public-domain dedication dated 23 February 2000; Ghostscript documentation independently identifies it as public domain.
+- `TestParseSourcePublicDomainDoreTreeCorpus` parses the 137,290-byte / 2,486-line source through public `ParseSource` and verifies nontrivial AST construction, initial literal/executable attributes, procedure structure, final `restore` token and exact source spans.
+- CI #3825 / run 50681869574 passed all 17 steps on exact source SHA `ad214dc1380677ecbf1715a0ae7b178eadab6ad0`: gofmt, full tests, Lexer/Parser 100.0% statement coverage, Race, three Fuzz targets, Vet, coverage and diagnostics uploads.
+- CI #3824's gofmt-only failure on the preceding commit was fixed before the final accepted source commit.
+- Increment 1527 is formally COMPLETED. The fixture is ASCII-only; real-world mixed ASCII/binary source coverage remains open.
