@@ -14,16 +14,22 @@ Adobe, *PostScript Language Reference*, Third Edition, §3.2.3 (文字串). The 
 - [x] Included array, procedure, and dictionary contexts and verified the composite AST ordering.
 - [x] Asserted decoded Value, exact raw Text/source slice, String token kind, non-executable attribute, and byte/line/column spans.
 - [x] Kept Parser tests consolidated in `parser/parser_test.go`; no new test file.
-- [ ] Run focused Parser tests and full hosted CI: gofmt, all tests, Lexer/Parser 100% statement-coverage gates, Race, all configured Fuzz targets, and Vet.
-- [ ] Record final source SHA and terminal CI result before marking complete.
+- [x] Full hosted CI completed successfully on final source SHA `8fdeafc78eb39f58924d8d820084029f2fd26cff`: gofmt, all tests, Lexer/Parser 100% statement-coverage gates, Race, all three configured Fuzz targets, Vet, diagnostics upload, and cleanup.
+- [x] Recorded terminal CI run #3743 (`50662811158`) with conclusion `success`; the only test job and all 20 workflow steps completed successfully.
 
-## Implementation checkpoint — IN PROGRESS
+## Implementation checkpoint — COMPLETED
 - Added `TestParseSourceLiteralStringEscapeMatrixPreservesValuesAndSpans` to the existing parser test file.
 - The matrix checks common escapes, escaped delimiters/backslash, octal escapes of varying lengths, nested parentheses, and array/procedure/dictionary AST placement.
 - Tests assert decoded values, exact source spelling, token metadata, and source positions.
 - No production code changes; no new test file.
 - Source commits: `2906843f605811e6b9dd8d77ac2ba0eab1c3f97a` (test addition), `8fdeafc78eb39f58924d8d820084029f2fd26cff` (formatting cleanup).
-- [ ] Focused tests and full hosted CI remain pending for final source SHA `8fdeafc78eb39f58924d8d820084029f2fd26cff`.
+- [x] CI #3743 (`50662811158`) passed every workflow step on final source SHA `8fdeafc78eb39f58924d8d820084029f2fd26cff`.
+
+## Final validation
+- Workflow run: [CI #3743](https://github.com/jilieryuyi/go-PostScript/actions/runs/50662811158).
+- Final source SHA: `8fdeafc78eb39f58924d8d820084029f2fd26cff`.
+- Job `test`: completed, conclusion `success`.
+- Steps passed: gofmt, full tests, Lexer and Parser 100% coverage gates, Race, Lexer grammar Fuzz, Parser source grammar Fuzz, arbitrary token-stream Fuzz, Vet, diagnostics upload, and cleanup.
 
 ## Acceptance criteria
 The public ParseSource API retains literal-string decoding and source metadata for the selected escape forms; composite children remain correctly ordered; focused tests and every hosted CI step pass on the final source SHA.
