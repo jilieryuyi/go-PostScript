@@ -186,3 +186,12 @@
 - 已将两种情况加入现有 `TestParseBinaryObjectSequencePreservesExecutableAttributes`，并复核 fixture：Type 6 作为两个顶层数组的嵌套引用，`TopLevelCount` 保持 6，避免将引用对象误计为额外顶层根节点；保持 Parser 测试集中，不新增测试文件、不改生产代码。
 - 最终源码提交 `d0a6f8bcc18203865ef4b8954d5515042bb1ec07` 对应 CI #3552（run `50599841726`）已重跑并排队，测试步骤尚未执行。
 - Plan: `docs/plans/2026-12-20-parser-atom-bos-attributes-audit-increment-1388.md`。
+
+
+## 2026-12-20 — Increment 1389: BOS extended-header integration
+- 审计确认：BOS 首个对象数量字节为 0 时选择 8 字节扩展头；后续 16 位数量允许为 1..255，并不要求超过 255。
+- Lexer 已有四种 BOS 编码下 count=1、255、256、65535 的边界测试，但 Parser 缺少小数量扩展头的完整端到端覆盖。
+- 在既有 `parser/parser_test.go` 新增 `TestParseBOSSmallCountExtendedHeaderEndToEnd`，覆盖原始字节、Lexer 解码元数据、Token 源位置和 Parser AST 整数值。
+- 无生产代码变更；测试仍集中在同一 Parser 测试文件。
+- 最终源码 SHA `bfa92b15b7711e1c85301cca0d99fcb7e991a9b0` 对应 CI #3555（run `50600160206`）当前 queued，尚未执行测试步骤。
+- Plan: `docs/plans/2026-12-20-parser-bos-extended-header-integration-increment-1389.md`。
