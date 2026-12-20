@@ -37457,6 +37457,16 @@ func TestParserInternalEntryPointsRejectNilReceiver(t *testing.T) {
 				return p.parseDictionary()
 			},
 		},
+		{
+			name: "parse tokens",
+			invoke: func(p *Parser) (Node, error) {
+				program, err := p.parseTokens()
+				if program == nil {
+					return Node{}, err
+				}
+				return Node{}, fmt.Errorf("unexpected Program %#v", program)
+			},
+		},
 	}
 
 	for _, tt := range tests {
@@ -42396,21 +42406,5 @@ func TestNewCopiesTokenRecordsBeforeCallerMutation(t *testing.T) {
 	}
 	if p.tokens[1].Kind != lexer.EOF || p.tokens[1].Start != end || p.tokens[1].End != end {
 		t.Fatalf("caller replacement of later token leaked into Parser snapshot: %#v", p.tokens[1])
-	}
-}
-
-
-func TestParseTokensRejectsNilReceiver(t *testing.T) {
-	var p *Parser
-	program, err := p.parseTokens()
-	if program != nil {
-		t.Fatalf("parseTokens() program = %#v, want nil", program)
-	}
-	syntaxErr, ok := err.(*SyntaxError)
-	if !ok {
-		t.Fatalf("parseTokens() error = %T (%v), want *SyntaxError", err, err)
-	}
-	if syntaxErr.Message != "nil parser" || syntaxErr.Position != (lexer.Position{}) {
-		t.Fatalf("parseTokens() error = %#v, want nil-parser error at zero position", syntaxErr)
 	}
 }
