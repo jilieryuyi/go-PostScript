@@ -18738,9 +18738,9 @@ func FuzzBinaryObjectNodeSharedNodeDualCycleRetryParity(f *testing.F) {
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 6, Length: 1}}, // C -> Z
 			{Type: 9, Length: 3, Value: lexer.BinaryArrayReference{Offset: 5, Length: 3}}, // X -> Y, Z, scalar
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}}, // Y -> X
-			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 7, Length: 1}}, // Z -> W
-			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}}, // W -> X
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 8, Length: 1}}, // Z -> W
 			{Type: 1, Value: value}, // scalar sibling under X
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}}, // W -> X
 		}}
 		path := map[int]bool{0: false, 1: false, 2: false, 3: false, 4: false,
 			5: false, 6: false, 7: false, 8: false, 90: true, 91: false}
@@ -18867,7 +18867,7 @@ func FuzzBinaryObjectNodeSharedNodeDualCycleRetryParity(f *testing.F) {
 			{4, 3, 4, "X", assertFullX},
 			{5, 4, 5, "Y", assertFromY},
 			{6, 3, 4, "Z", assertFromZ},
-			{7, 3, 4, "W", assertFromW},
+			{8, 3, 4, "W", assertFromW},
 		}
 		if data[0]&1 != 0 {
 			entries[1], entries[3] = entries[3], entries[1]
@@ -18887,9 +18887,9 @@ func FuzzBinaryObjectNodeSharedNodeDualCycleRetryParity(f *testing.F) {
 			assertPath(entry.name + " after success")
 		}
 
-		order := []int{7, 2, 6, 1, 5, 3, 4, 0}
+		order := []int{8, 2, 6, 1, 5, 3, 4, 0}
 		if data[1]&1 != 0 {
-			order = []int{5, 3, 7, 1, 6, 2, 4, 0}
+			order = []int{5, 3, 8, 1, 6, 2, 4, 0}
 		}
 		for _, index := range order {
 			depth := 6
@@ -18901,7 +18901,7 @@ func FuzzBinaryObjectNodeSharedNodeDualCycleRetryParity(f *testing.F) {
 				depth = 5
 			case 2, 3:
 				depth = 6
-			case 4, 7:
+			case 4, 8:
 				depth = 4
 			case 5:
 				depth = 5
@@ -18927,7 +18927,7 @@ func FuzzBinaryObjectNodeSharedNodeDualCycleRetryParity(f *testing.F) {
 				assertFromY(node, "alternate Y")
 			case 6:
 				assertFromZ(node, "alternate Z")
-			case 7:
+			case 8:
 				assertFromW(node, "alternate W")
 			}
 			assertPath("after alternate traversal")
@@ -41272,9 +41272,13 @@ func TestParserResolverMutationPreservesMixedByteAliasesInsideNestedBOSCycles(t 
 		&bridgeBytes[0] == &byteBacking[4] {
 		t.Fatal("snapshot byte views still alias caller-owned backing")
 	}
+	bBytes[0] = 'C'
+	if aBytes[2] != 'C' || bridgeBytes[0] != 'e' {
+		t.Fatal("A/B overlap mutation did not propagate independently")
+	}
 	bBytes[2] = 'E'
-	if aBytes[2] != 'E' || bridgeBytes[0] != 'E' {
-		t.Fatal("snapshot mutation did not propagate across both overlap edges")
+	if aBytes[2] != 'C' || bridgeBytes[0] != 'E' {
+		t.Fatal("B/bridge overlap mutation did not propagate independently")
 	}
 	if string(byteBacking) != "UVWXYZ12" {
 		t.Fatalf("snapshot mutation changed caller backing: %q", byteBacking)
