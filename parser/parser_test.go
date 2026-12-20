@@ -16164,6 +16164,7 @@ func FuzzParseSourcePublicAPIParity(f *testing.F) {
 		[]byte("<~unterminated"),
 		[]byte("% comment\r\n[1 2]"),
 		[]byte("<< /a [1] /b {2} >>"),
+		[]byte("[12 1.5 true false null mark exec /lit //imm (text) <4142> { add } << /key [7] >>]"),
 		[]byte("%!PS-Adobe-3.0\n%%BoundingBox: 0 0 300 200\n/Helvetica findfont 12 scalefont setfont\n72 720 moveto (Hello, PostScript!) show showpage\n%%EOF\n"),
 		[]byte("%!PS-Adobe-3.0\n%%LanguageLevel: 2\n<< /PageSize [612 792] /ImagingBBox null >> setpagedevice\n"),
 		[]byte("%!PS-Adobe-3.0\n%%LanguageLevel: 3\n[/DeviceN [/Cyan /Magenta /Yellow /Black] /DeviceCMYK { pop pop pop pop 0 0 0 1 }] setcolorspace\n"),
@@ -44479,3 +44480,103 @@ func TestParseSourceNestedProcedureBOSOperandsAcrossCRLFCommentsPreservesSpans(t
 		})
 	}
 }
+
+
+func TestParseNestedCompositeAtomKindsPreserveExecutionAndSourceSpans(t *testing.T) {
+	source := "[12 1.5 true false null mark exec /lit //imm (text) <4142> { add } << /key [7] >>]"
+	program, err := ParseSource([]byte(source))
+	if err != nil {
+		t.Fatalf("ParseSource() error = %v", err)
+	}
+	if program == nil || len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode {
+		t.Fatalf("program = %#v, want one root array", program)
+	}
+
+	root := program.Nodes[0]
+	if len(root.Children) != 13 {
+		t.Fatalf("root array children = %d, want 13", len(root.Children))
+	}
+
+	wantAtoms := []struct {
+		index      int
+		kind       lexer.Kind
+		text       string
+		value      any
+		executable bool
+	}{
+		{0, lexer.Integer, "12", int64(12), false},
+		{1, lexer.Real, "1.5", float64(1.5), false},
+		{2, lexer.Boolean, "true", true, false},
+		{3, lexer.Boolean, "false", false, false},
+		{4, lexer.Null, "null", nil, false},
+		{5, lexer.Mark, "mark", nil, false},
+		{6, lexer.Name, "exec", "exec", true},
+		{7, lexer.LiteralName, "/lit", "lit", false},
+		{8, lexer.ImmediatelyEvaluatedName, "//imm", "imm", false},
+		{9, lexer.String, "(text)", "text", false},
+		{10, lexer.String, "<4142>", "AB", false},
+	}
+	for _, want := range wantAtoms {
+		node := root.Children[want.index]
+		if node.Kind != AtomNode || node.Token.Kind != want.kind ||
+			node.Token.Text != want.text || node.Token.Value != want.value ||
+			node.Executable != want.executable {
+			t.Errorf("root child %d = %#v, want atom kind=%s text=%q value=%#v executable=%t",
+				want.index, node, want.kind, want.text, want.value, want.executable)
+			continue
+		}
+		if node.Token.Start.Offset < 0 || node.Token.End.Offset > len(source) ||
+			node.Token.End.Offset < node.Token.Start.Offset {
+			t.Errorf("root child %d has invalid span %+v..%+v",
+				want.index, node.Token.Start, node.Token.End)
+			continue
+		}
+		if got := source[node.Token.Start.Offset:node.Token.End.Offset]; got != want.text {
+			t.Errorf("root child %d source slice = %q, want %q", want.index, got, want.text)
+		}
+	}
+
+	procedure := root.Children[11]
+	if procedure.Kind != ProcedureNode || len(procedure.Children) != 1 ||
+		procedure.Children[0].Kind != AtomNode ||
+		procedure.Children[0].Token.Kind != lexer.Name ||
+		procedure.Children[0].Token.Value != "add" ||
+		!procedure.Children[0].Executable {
+		t.Errorf("nested procedure = %#v, want executable add name operand", procedure)
+	}
+
+	dictionary := root.Children[12]
+	if dictionary.Kind != DictionaryNode || len(dictionary.Children) != 2 {
+		t.Fatalf("nested dictionary = %#v, want one key/value pair", dictionary)
+	}
+	key := dictionary.Children[0]
+	if key.Kind != AtomNode || key.Token.Kind != lexer.LiteralName ||
+		key.Token.Text != "/key" || key.Token.Value != "key" || key.Executable {
+		t.Errorf("nested dictionary key = %#v, want literal /key", key)
+	}
+	value := dictionary.Children[1]
+	if value.Kind != ArrayNode || len(value.Children) != 1 ||
+		value.Children[0].Kind != AtomNode ||
+		value.Children[0].Token.Kind != lexer.Integer ||
+		value.Children[0].Token.Value != int64(7) {
+		t.Errorf("nested dictionary value = %#v, want one-element integer array", value)
+	}
+
+	var checkSpans func(Node)
+	checkSpans = func(node Node) {
+		t.Helper()
+		if node.Kind == AtomNode {
+			start, end := node.Token.Start.Offset, node.Token.End.Offset
+			if start < 0 || end < start || end > len(source) {
+				t.Errorf("atom %q has invalid source span %d..%d", node.Token.Text, start, end)
+			} else if got := source[start:end]; got != node.Token.Text {
+				t.Errorf("atom source slice = %q, token text = %q", got, node.Token.Text)
+			}
+		}
+		for _, child := range node.Children {
+			checkSpans(child)
+		}
+	}
+	checkSpans(root)
+}
+
