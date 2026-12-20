@@ -424,4 +424,4 @@ The decoder validates offset/length pairs with subtraction-based unsigned bounds
 - Mixed ASCII/BOS and ASCII/binary-integer public source tests now assert non-overlapping source spans using token Start/End offsets.
 - A binary string integration case includes delimiters `[]{}<>`, comment marker `%`, slash, CRLF and high-bit bytes `0x80/0x9f`. It asserts exact byte preservation and the next ASCII token's byte offset, line and column.
 - This checks scanner payload opacity and physical position accounting for one representative binary string; it does not replace the PLRM's full mixed-encoding conformance suite.
-- Source commit: `a99bff45fda2e8c4b20f9fe2ba196273b8a3249c`. CI #3614 pending; validation not yet confirmed.
+- Source commit: `a99bff45fda2e8c4b20f9fe2ba196273b8a3249c`. CI #3614 (run `50612537867`) passed gofmt, full tests, 100% Lexer/Parser statement coverage and gate, Race, all Fuzz targets, and Vet.
