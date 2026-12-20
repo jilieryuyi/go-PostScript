@@ -2201,3 +2201,6 @@
 - Archived `docs/plans/2026-12-21-plrm-3-14-1-binary-token-encoding-conformance-audit-increment-1524.md` before audit/implementation.
 - Next scope: PLRM §3.14.1 and Table 3.25, standard binary token types 132–146 and 149, byte-order/number formats, booleans, strings, system names, homogeneous number arrays, malformed/truncated payloads, and ASCII continuity.
 - Display PostScript extensions 147/148 and unassigned token values will remain explicitly classified, not silently treated as standard LanguageLevel 3 syntax.
+
+- CI #3822 发现共享 EPS 样例 helper 中 CRLF 被双重转义，生成的是字面量反斜杠+r/n，导致首行 DSC 注释吞掉整个样例、解析结果为空；同时 helper 前多一个空行导致 gofmt 失败。
+- 已在 `fb0a2abab9668e582a837afb1d67ada60374aed1` 修正 Go 字符串 CRLF 转义并清理格式。无生产代码变更，确定性测试与 fuzz seed 共用同一份正确字节样例。
