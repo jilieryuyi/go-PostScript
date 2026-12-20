@@ -9914,6 +9914,76 @@ func TestParseSourceEndToEnd(t *testing.T) {
 // TestParseSourceWithSystemNameResolverPreservesNameAttributes verifies that
 // the public source-to-AST entry point carries resolved binary system names
 // through lexical decoding without losing literal/executable semantics.
+func TestParseSourceWithMaxDepthAndSystemNameResolver(t *testing.T) {
+	position := lexer.Position{Offset: 0, Line: 1, Column: 1}
+	nameRecord := bosParserObject(3, 0xffff, 37, false)
+	bos := []byte{128, 1, 0, byte(4 + len(nameRecord))}
+	bos = append(bos, nameRecord...)
+	source := append([]byte("[["), bos...)
+	source = append(source, []byte("]]")...)
+
+	t.Run("depth preflight rejects before resolver", func(t *testing.T) {
+		calls := 0
+		resolver := lexer.SystemNameResolverFunc(func(uint32) (string, bool) {
+			calls++
+			return "resolved", true
+		})
+		program, err := ParseSourceWithMaxDepthAndSystemNameResolver(source, 2, resolver)
+		syntaxErr, ok := err.(*SyntaxError)
+		if program != nil || !ok || syntaxErr.Message != "maximum composite nesting depth exceeded" {
+			t.Fatalf("ParseSourceWithMaxDepthAndSystemNameResolver() = (%#v, %v), want depth SyntaxError", program, err)
+		}
+		if calls != 0 {
+			t.Fatalf("Resolver calls = %d, want none after rejected depth preflight", calls)
+		}
+	})
+
+	t.Run("configured boundary resolves encoded name", func(t *testing.T) {
+		calls := 0
+		resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+			calls++
+			if index != 37 {
+				t.Fatalf("Resolver index = %d, want 37", index)
+			}
+			return "resolved", true
+		})
+		program, err := ParseSourceWithMaxDepthAndSystemNameResolver(source, 3, resolver)
+		if err != nil {
+			t.Fatalf("ParseSourceWithMaxDepthAndSystemNameResolver() error = %v", err)
+		}
+		if calls != 1 {
+			t.Fatalf("Resolver calls = %d, want exactly one", calls)
+		}
+		if program == nil || len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 1 ||
+			len(program.Nodes[0].Children[0].Children) != 1 {
+			t.Fatalf("program = %#v, want two nested arrays containing one BOS name", program)
+		}
+		got := program.Nodes[0].Children[0].Children[0]
+		if got.Token.Kind != lexer.Name || got.Token.Value != "resolved" || !got.Executable {
+			t.Fatalf("BOS name = %#v, want resolved executable name", got)
+		}
+	})
+
+	t.Run("lexical failure never invokes resolver", func(t *testing.T) {
+		calls := 0
+		resolver := lexer.SystemNameResolverFunc(func(uint32) (string, bool) {
+			calls++
+			return "unexpected", true
+		})
+		program, err := ParseSourceWithMaxDepthAndSystemNameResolver([]byte("17 (unterminated"), 3, resolver)
+		if program != nil {
+			t.Fatalf("program = %#v, want nil after lexical failure", program)
+		}
+		if _, ok := err.(*lexer.LexError); !ok {
+			t.Fatalf("error = %T (%v), want *lexer.LexError", err, err)
+		}
+		if calls != 0 {
+			t.Fatalf("Resolver calls = %d, want none after lexical failure", calls)
+		}
+	})
+	_ = position
+}
+
 func TestParseSourceWithSystemNameResolverPreservesNameAttributes(t *testing.T) {
 	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
 		switch index {
