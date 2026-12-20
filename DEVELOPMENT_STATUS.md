@@ -110,3 +110,9 @@
 - [ ] Targeted/full Go tests, gofmt, Race, 100% Lexer/Parser coverage, Fuzz and Vet pending CI #3548 (`50598702179`), source SHA `12e3f604ed834bff6beccf416b12a0f1ab2e8959`.
 - [ ] Production change decision pending test results; no demonstrated defect so far.
 - Plan: `docs/plans/2026-12-20-ieee754-decimal-underflow-rounding-audit-increment-1384.md`.
+
+
+## Increment 1384 — follow-up CI remediation
+- [x] Remove the historical gofmt failure (extra blank line) from consolidated `lexer/lexer_test.go` — commit `a71764dc494f4b56bf3d7315e6e827159a0b567e`.
+- [x] Add a direct malformed ASCII85 payload test to cover the decoder error return path without bypassing production validation in normal scanning.
+- [ ] CI #3549 (`50598832059`) queued for exact source SHA `a71764dc494f4b56bf3d7315e6e827159a0b567e`; await full test, race, coverage, fuzz and vet results.
