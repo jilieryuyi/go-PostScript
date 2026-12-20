@@ -53,7 +53,8 @@ func TestLexerNextIncrementalAndStableEOF(t *testing.T) {
 }
 
 func TestLexerAllDiscardsPartialTokensOnLexicalError(t *testing.T) {
-	tokens, err := New([]byte("valid )")).All()
+	lexer := New([]byte("valid )"))
+	tokens, err := lexer.All()
 	if err == nil {
 		t.Fatal("All() error = nil, want unexpected closing parenthesis")
 	}
@@ -64,8 +65,14 @@ func TestLexerAllDiscardsPartialTokensOnLexicalError(t *testing.T) {
 	if !errors.As(err, &lexErr) {
 		t.Fatalf("error type = %T, want *LexError", err)
 	}
+	if lexErr.Message != "unexpected ')'" {
+		t.Fatalf("error message = %q, want unexpected ')'", lexErr.Message)
+	}
 	if lexErr.Position.Offset != 6 {
 		t.Fatalf("error offset = %d, want 6", lexErr.Position.Offset)
+	}
+	if lexer.off != 7 {
+		t.Fatalf("lexer offset after All() error = %d, want 7", lexer.off)
 	}
 }
 
@@ -12902,26 +12909,6 @@ func FuzzBOSOpaquePayloadLineEndingContinuity(f *testing.F) {
 		}
 		assertPosition(eof.Start, len(source), "EOF")
 	})
-}
-
-// TestLexerAllDiscardsPartialResultsOnLexicalError verifies All is atomic:
-// callers never receive a seemingly complete token slice when scanning fails.
-func TestLexerAllDiscardsPartialResultsOnLexicalError(t *testing.T) {
-	lexer := New([]byte("1 )"))
-	tokens, err := lexer.All()
-	if tokens != nil {
-		t.Fatalf("All() tokens = %#v, want nil when scanning fails", tokens)
-	}
-	var lexErr *LexError
-	if !errors.As(err, &lexErr) {
-		t.Fatalf("All() error = %T (%v), want *LexError", err, err)
-	}
-	if lexErr.Message != "unexpected ')'" {
-		t.Fatalf("All() error message = %q, want unexpected ')'", lexErr.Message)
-	}
-	if lexer.off != 3 {
-		t.Fatalf("lexer offset after All() error = %d, want 3", lexer.off)
-	}
 }
 
 func TestLexerInternalInvariantEdges(t *testing.T) {
