@@ -14,7 +14,7 @@ Scope: verify a valid eight-byte BOS extended header whose top-level object coun
 - [x] 1389.2 Confirm Lexer explicitly accepts extended-header top-level counts 1, 255, 256, and 65535.
 - [x] 1389.3 Identify missing Parser end-to-end coverage for an extended header with a small top-level count.
 - [ ] 1389.4 Add and validate the regression test in the existing Parser test file.
-- [ ] 1389.5 Validate final source SHA with GitHub Actions; inspect failures and repair.
+- [ ] 1389.5 Validate final source SHA `bfa92b15b7711e1c85301cca0d99fcb7e991a9b0` with GitHub Actions; run #3555 (`50600160206`) is queued, with no steps executed yet.
 
 ## Contract finding
 - The first header count byte being zero selects the eight-byte extended form. The 16-bit count field may be less than or equal to 255; do not infer header form from the decoded count alone.
@@ -24,3 +24,7 @@ Scope: verify a valid eight-byte BOS extended header whose top-level object coun
 - Main branch only.
 - Preserve the concentrated Parser test layout.
 - Do not claim CI success before the final source SHA completes required checks.
+
+## CI status
+- The previous run #3554 for Increment 1388 was cancelled by the new source push due to the workflow's `cancel-in-progress: true` concurrency policy. It did not execute validation steps.
+- The new source SHA is covered by CI #3555 (run `50600160206`), currently queued.
