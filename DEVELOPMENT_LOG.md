@@ -1431,3 +1431,10 @@
 - Audited existing name/delimiter tests and found binary-token introducer/name-boundary coverage uses only representative bytes (for example 0x88), while the full reserved range 0x80–0x9F is only exhaustively classified and tested in strings/comments.
 - Archived a focused regression plan to exercise all 32 introducer bytes after executable, literal, and immediately-evaluated names, checking exact name spans and that the following scan begins at the introducer.
 - Implementation will remain in lexer/lexer_test.go; no new test file or production change is planned.
+
+
+### Increment 1477 implementation
+- Added TestLexEveryBinaryIntroducerTerminatesAllNameForms to lexer/lexer_test.go.
+- Covers every reserved binary introducer 0x80–0x9F after executable, literal, and immediately-evaluated names (96 cases total).
+- Verifies the first Next returns the exact name token and span; the next Next reports a LexError at the introducer offset for intentionally truncated binary data.
+- No production code changes and no new test file. Full CI validation pending.
