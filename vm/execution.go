@@ -208,6 +208,28 @@ func scheduleObject(stack *ExecutionStack, value object.Object) error {
 	}
 }
 
+// scheduleExecObject applies the explicit PostScript exec operator semantics.
+// Unlike ordinary dispatch, exec invokes an array even when the array object is
+// literal (non-executable). Array access is still enforced and contents are
+// copied before scheduling so mutation cannot change already-pending work.
+func scheduleExecObject(stack *ExecutionStack, value object.Object) error {
+	if value.Kind != object.ArrayKind {
+		return scheduleObject(stack, value)
+	}
+	if value.Children != nil || value.Value == nil {
+		return pushExecutionObjects(stack, value.Children)
+	}
+	array, ok := value.Value.(*object.Array)
+	if !ok || array == nil {
+		return fmt.Errorf("vm: exec array has no valid contents")
+	}
+	values, err := array.ExecutableValues()
+	if err != nil {
+		return err
+	}
+	return pushExecutionObjects(stack, values)
+}
+
 // Interpreter combines an execution context with a registry of built-in operators.
 type Interpreter struct {
 	Context         *ExecutionContext
