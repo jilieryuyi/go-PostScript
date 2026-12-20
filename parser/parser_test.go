@@ -32856,6 +32856,19 @@ func TestValidateBinarySequenceMetadataExtendedHeaderBoundaries(t *testing.T) {
 			want: "binary object sequence total size 15 cannot contain 1 object records and its 8-byte header",
 		},
 		{
+			name: "explicit extended header maximum count",
+			seq: &lexer.BinaryObjectSequenceData{
+				TokenType: 128, HeaderSize: 8, TotalSize: 8, TopLevelCount: 65535,
+			},
+		},
+		{
+			name: "explicit extended header rejects count overflow",
+			seq: &lexer.BinaryObjectSequenceData{
+				TokenType: 128, HeaderSize: 8, TotalSize: 8, TopLevelCount: 65536,
+			},
+			want: "binary object sequence top-level count 65536 exceeds the 8-byte header limit 65535",
+		},
+		{
 			name: "explicit normal header rejects extended count",
 			seq: &lexer.BinaryObjectSequenceData{
 				TokenType: 128, HeaderSize: 4, TotalSize: 2052, TopLevelCount: 256,
