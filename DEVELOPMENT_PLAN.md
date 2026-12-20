@@ -6941,3 +6941,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 ### Increment 1331 — composite fixture capacity
 - [x] Increased the focused nested-composite access test's operand-stack capacity from 8 to 16. The test intentionally preserves operands after failed writes; its purpose is access isolation, not stack-capacity exhaustion.
 - [ ] Verify the consolidated current-source CI #3494 / 50584118822; it is queued. Earlier #3493 was cancelled by this final fixture adjustment.
+
+
+## Increment 1332 — Parser CI regression reconciliation
+- [x] Inspected current main, recent CI runs, and #3487 diagnostics.
+- [x] Corrected the byte-147 lexical diagnostic assertion to match the Lexer’s explicit unsupported Display PostScript encoded user-name classification.
+- [x] Corrected the resolver parity test to tokenize without a Lexer-level resolver and resolve at the Parser stage.
+- [ ] Run focused Parser tests and full CI on the exact current source; no test pass is claimed before execution.
+- [ ] Investigate Parser cursor/preflight, BOS graph, resolver cache, snapshot aliasing, and binary source-position failures using current-source diagnostics.
+- [ ] Reconcile remaining VM failures from current-source CI while keeping tests grouped in vm/vm_test.go.
+- Plan archive: docs/plans/2026-12-20-parser-ci-regression-reconciliation-increment-1332.md
