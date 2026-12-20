@@ -941,3 +941,7 @@
 - Added a public ParseSource regression covering integer, real, boolean, null, mark, executable/literal/immediately-evaluated names, literal and hex strings, nested procedure, and nested dictionary/array; exact atom source slices and execution attributes are checked.
 - Added the valid source to the existing public API parity fuzz seeds. Tests remain consolidated in parser/parser_test.go.
 - Source commit: `1b599c221587ea7556323eb1905f2ff19d7adaba`; hosted CI pending.
+
+### Increment 1452 CI formatting correction
+- CI #3648 caught an extra blank line before the new test declaration; gofmt failed and test execution was skipped.
+- Removed the extra blank line in source commit `41e5168fdcdc0e1f083073d0c41ea607a270a2e9`; replacement hosted CI pending.
