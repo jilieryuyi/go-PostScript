@@ -27,10 +27,10 @@ Close the public API integration gap for PostScript literal-string line-ending n
 - [x] Added table-driven public ParseSource coverage for bare CR, bare LF, and CRLF literal-string normalization inside an array.
 - [x] Asserted decoded values, original raw spellings/source slices, exact byte/line/column spans, and following /after 9 name/integer positions.
 - [x] Tests and two representative Fuzz seeds remain in parser/parser_test.go; no new test file.
-- [ ] gofmt and go test ./... pass; hosted CI pending.
-- [ ] Hosted CI passes Lexer/Parser 100.0% statement coverage gates, Race, all configured Fuzz targets, Vet, diagnostics upload, and job completion.
-- [ ] Diagnose and fix every CI failure before marking COMPLETE.
-- [ ] Update root plan, status, and development log incrementally; close only after all CI gates pass.
+- [x] gofmt and go test ./... pass.
+- [x] Hosted CI #3669 (`50644413683`) passed Lexer/Parser 100.0% statement coverage gates, Race, all three configured Fuzz targets, Vet, diagnostics upload, and job completion.
+- [x] No CI failures remained; all required gates succeeded.
+- [x] Updated root plan, status, and development log; Increment 1460 closed after CI success.
 
 ## Test organization
 Use parser/parser_test.go and existing Lexer tests in lexer/lexer_test.go. No additional test files.
@@ -46,3 +46,9 @@ Use parser/parser_test.go and existing Lexer tests in lexer/lexer_test.go. No ad
 - Added bare CR and bare LF inputs to the existing `FuzzParserNeverPanics` seed corpus; retained the existing CRLF coverage.
 - Source commits: `1e91e1f3767d3c67cfdced0aee36599baab86e18`, `9a386b5cd2c3cd762947396b3849577b1ed17752` (formatting correction). No production changes or new test files.
 - Hosted CI validation pending for final source SHA `9a386b5cd2c3cd762947396b3849577b1ed17752`.
+
+
+## Validation closure
+- Final tested source SHA: `9a386b5cd2c3cd762947396b3849577b1ed17752`.
+- CI #3669 (`50644413683`) completed with conclusion `success`; every step passed, including formatting, full tests, 100.0% Lexer/Parser coverage, Race, all Fuzz targets, Vet, diagnostics upload, and cleanup.
+- Increment 1460 is COMPLETE.
