@@ -7293,3 +7293,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Commit changes in existing `parser/parser_test.go`.
 - [ ] Verify Parser normal/Race/Fuzz CI results.
 - Plan archive: `docs/plans/2026-12-20-bos-resolver-fuzz-seeds-increment-1364.md`.
+
+
+### Increment 1364 progress
+- [x] Added explicit unresolved Type-3 executable and literal seeds and unresolved Type-6 immediately-evaluated seed to the resolver-parity fuzz corpus.
+- [x] Commit: `143f80d134b5306148bf3a352c54db5d49025458`.
+- [x] CI #50590497335 created for latest source commit; queued.
+- [ ] CI validation pending.
+- Plan archive: `docs/plans/2026-12-20-bos-resolver-fuzz-seeds-increment-1364.md`.
