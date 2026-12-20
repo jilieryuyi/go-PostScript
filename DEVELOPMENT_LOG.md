@@ -2221,3 +2221,16 @@
 - All tests remain consolidated by module; only specification-proven gaps will be patched.
 
 - CI #3823 已通过 gofmt、完整 `go test ./...`，EPS 回归测试与共享的 public ParseSource parity fuzz seed 均通过；Lexer/Parser 各 100.0% 覆盖率门禁通过，Race、Fuzz、Vet 和诊断产物继续执行。
+
+
+
+## 2026-12-21 — Increment 1525 Binary Object Sequence audit completed
+- Added a traceable PLRM Third Edition §3.14.2 / §3.14.4 matrix to `docs/SYNTAX_SUPPORT.md` covering normal/extended headers, four byte-order/real-format variants, object records, numbers, string/name data, array-reference graphs, tags and malformed/truncated recovery.
+- Verified all cited regression test names against the current `lexer/lexer_test.go` and `parser/parser_test.go`.
+- No missing rule was found and no code change was warranted. CI #3821 / run 50680784590 remains the passing gate for unchanged code SHA `7a0ab559d86a38fbd8cdfe2a41c2bbc27133611d`.
+- Increment 1525 is complete as a specification traceability audit.
+
+## 2026-12-21 — Increment 1526 plan archived
+- Archived `docs/plans/2026-12-21-plrm-3-2-2-parser-structure-semantic-boundary-audit-increment-1526.md` before the next audit.
+- Scope: PLRM §3.2.2 arrays/procedures/dictionaries, §3.3 literal/executable attributes, §3.12.2 immediately evaluated names, syntax diagnostics and nesting safety.
+- The Parser must remain structural; runtime operand-stack checks and operator execution stay outside this layer.
