@@ -1701,3 +1701,15 @@
 - 验证 AST 容器/顺序、String token kind、非 executable 属性、解码 Value、原始 Text、源切片和精确字节偏移/行列起止位置。
 - 无生产代码修改，无新增测试文件。源码提交：`3058848f70efb0956174c170c0dea017f0c8fed3`。
 - 完整 CI 尚待最终 SHA 验收；未将本增量标记完成。
+
+## 2026-12-21 — Increment 1497 完成记录
+- 在既有 `parser/parser_test.go` 增加 24 个 ParseSource 集成用例，覆盖 ASCII true/false、名称相似项、字面名称、null 名称分类，以及二进制 Boolean token；覆盖数组、过程、字典值三种上下文。
+- CI #3756 暴露新增测试前的多余空行，导致 gofmt 门禁失败；删除空行后，替代 CI #3757 在最终 SHA `98a9d7e9a408a5dd62fa4e16b41cd8e1fb47b68b` 上 20 个步骤全部成功。
+- 无生产代码修改、无新增测试文件；详细计划和状态均已归档。
+
+## 2026-12-21 — Increment 1498 实现记录
+- 审计发现 Increment 1497 的二进制 Boolean token（141）与 BOS Type 4 Boolean record 是不同编码；因此新增独立增量覆盖 BOS Type 4 true/false、Type 0 Null、Type 10 Mark。
+- 复用既有 `bosParserSource` / `bosParserObject` fixture helper，在大端和小端编码下，通过 ParseSource 覆盖顶层 BOS、ASCII 数组、过程及字典值上下文。
+- 断言 BOS AST 包装、原子 kind/value、executable 属性、子节点顺序和 BOS 原始源字节跨度；测试仍集中在 `parser/parser_test.go`，未新增测试文件。
+- 源码提交：`384f69734af285d3ff3fb746209fbdd61e6ae659`。CI #3758（run `50666226401`）已排队；待完整通过后再标记完成。
+- 详细计划：`docs/plans/2026-12-21-postscript-bos-primitive-parse-source-contexts-increment-1498.md`。
