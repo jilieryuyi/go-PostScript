@@ -1413,3 +1413,11 @@
 - Corrected the fixture to record the dictionary key start before appending the slash. No production code change was needed.
 - CI #3711 (run 50653965433) passed every workflow step on source SHA `7b04e8a770100ea69cb844d12e847705b98f89b9`: formatting, full tests, both 100.0% coverage gates, Race, all three Fuzz targets, Vet, artifact upload, and cleanup.
 - Increment 1475 is complete. Tests remain grouped in parser/parser_test.go; no new test file.
+
+
+## 2026-12-21 — Increment 1476 implementation
+- Audited FuzzParseSourcePublicAPIParity and found it had representative high-bit name bytes but no full 0xA0–0xFF nested composite seed.
+- Archived the detailed plan before implementation at docs/plans/2026-12-21-postscript-fuzz-seed-nested-high-bit-names-increment-1476.md.
+- Added a bounded source seed exercising all ordinary high-bit bytes in executable, literal, and immediately-evaluated procedure names plus dictionary key/value names. The public ParseSource parity oracle and validation logic are unchanged.
+- Kept the change in parser/parser_test.go; no new test file or production code changes.
+- Hosted CI #3712 pending; increment remains in progress until all workflow gates pass.
