@@ -1056,3 +1056,7 @@
 - Added `TestParseSourceLiteralStringEscapesPreserveNestedValuesAndSourceSpans` to the existing `parser/parser_test.go`. It combines three-digit and one-digit octal escapes, escaped CRLF continuation, and raw CRLF normalization in nested array strings, then verifies exact decoded values, source text, byte/line/column spans, and following `/after 9` operands.
 - Added the representative source to the existing `FuzzParserNeverPanics` corpus. No production code or new test file.
 - Source commit: `677cee15be8f461fb08c84eb17269b73112c3bb1`; hosted CI validation pending.
+
+### Increment 1458 CI correction
+- CI #3663 (`50642615195`) passed formatting but the test step failed on incorrect expected source positions in the new ParseSource integration case. Recalculated offsets using the source's actual CRLF byte sequence and corrected expected spans in commit `606c0fc1b758c82b858c3fcac7707cfb13450bdb`.
+- Replacement hosted CI validation pending.
