@@ -31,3 +31,11 @@ Extend exhaustive ordinary high-bit name-byte coverage (0xA0–0xFF) through the
 - Do not make production changes unless a reproducible parser defect is demonstrated.
 - Keep tests grouped by module; no new test file.
 - CI failures must be investigated and corrected before closure.
+
+
+## Implementation update
+- [x] Constructed the complete ordinary high-bit payload 0xA0–0xFF and parsed it through public ParseSource in nested procedure and dictionary contexts.
+- [x] Covered executable and literal procedure operands, immediately-evaluated procedure names, literal dictionary keys, and executable dictionary values.
+- [x] Asserted AST shape/order, exact token kinds/text/value bytes, executable attributes, and byte-oriented source spans.
+- [x] Kept the regression in parser/parser_test.go; no new test file and no production changes.
+- [ ] Full local and hosted CI validation pending.
