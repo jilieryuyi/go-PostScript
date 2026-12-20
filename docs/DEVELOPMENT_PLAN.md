@@ -7337,3 +7337,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Inspect full test, coverage, Race, fuzz, and vet results on source SHA `3f835d4`.
 - [ ] Resume Parser grammar/boundary audit only after validation; preserve 100.0% Lexer/Parser statement coverage.
 - Status: runner allocation is blocking source validation; no source changes and no green CI claim.
+
+
+### 2026-12-20 — Increment 1370: Parser dispatch/preflight audit
+- [x] Archive `docs/plans/2026-12-20-parser-dispatch-and-preflight-audit-increment-1370.md`.
+- [x] Recheck #3528: still queued, no steps/logs; no newer run supersedes source SHA `3f835d4`.
+- [x] Audit Parser dispatch coverage and the BOS resolver-free preflight boundary.
+- [x] Confirm parser regression tests remain grouped in `parser/parser_test.go`; no new test files.
+- [ ] Inspect completed #3528 output after hosted runner allocation.
+- [ ] Add/fix Parser tests only for reproducible gaps or CI failures; preserve 100.0% statement coverage.
+- Status: read-only audit found no verified defect; source validation remains blocked by runner allocation.
