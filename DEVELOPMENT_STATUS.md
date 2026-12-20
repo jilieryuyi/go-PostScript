@@ -2020,3 +2020,11 @@
 - [ ] Keep tests grouped in `parser/parser_test.go`; no new test file.
 - [ ] Complete CI on final source SHA.
 - Plan: `docs/plans/2026-12-21-postscript-bos-tag-byte-domain-increment-1512.md`.
+
+ 
+### Increment 1512 implementation — CI pending
+- [x] Added complete 256-value tag-byte domain test across BOS encodings 128–131.
+- [x] Verified tag metadata and following ASCII token source position; includes LF/CR line accounting.
+- [x] 1,024 table cases; tests remain in `parser/parser_test.go`.
+- [x] No production-code changes.
+- [ ] CI pending on source SHA `ab5837365df04e877cb5904633f5d1a5182d9bc1`.
