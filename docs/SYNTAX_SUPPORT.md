@@ -401,3 +401,11 @@ The decoder validates offset/length pairs with subtraction-based unsigned bounds
 - CI #3607/#3609 identified a gofmt-only failure in the table-driven integration test; Lexer and Parser statement coverage gates both passed in those runs, but baseline tests were skipped due to formatting.
 - Root cause: gofmt aligns keyed fields within each individual struct-literal element, not globally across the test table. The final per-element alignment correction is commit `97b981bdcaf4c7cb32c8ce012b43288870ba9645`.
 - A minimal equivalent snippet passes local Go 1.23.2 gofmt. Full-file and full-workflow confirmation is pending CI #3610 (run `50611725639`).
+
+
+## Representative source fuzz corpus — Increment 1429
+
+- `FuzzParseSourcePublicAPIParity` now seeds four valid authored sources (Level 1 page output, Level 2 page-device dictionary, Level 3 DeviceN color space, and an EPS vector page) plus two malformed near-neighbor sources (unterminated procedure and mismatched dictionary/array closer).
+- The existing fuzz oracle compares the public source API to the explicit Lexer → Parser pipeline, checks error parity/no partial AST on failure, and validates recursive AST invariants on success.
+- These seeds improve regression diversity but are not an Adobe-certified conformance suite or a substitute for a real-world PS/EPS corpus.
+- Source commit: `3bcbfc0906cd3a0e8995b0ed03f28ebe95c61e25`. CI #3611 (run `50611979298`) is queued; validation for this new revision is pending.
