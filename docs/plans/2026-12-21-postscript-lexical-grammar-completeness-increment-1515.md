@@ -1,38 +1,27 @@
 # Increment 1515 — PostScript lexical grammar completeness audit
 
 ## Goal
-Continue toward complete PostScript language parsing by auditing the Lexer token grammar against the language's lexical forms and the repository's existing regression coverage. Statement coverage alone is not treated as proof of grammar completeness.
+Continue toward complete PostScript language parsing by auditing the Lexer token grammar against the language's lexical forms and repository regression coverage. Statement coverage alone is not treated as proof of grammar completeness.
 
-## Audit scope
-- Scanner dispatch and token boundaries: whitespace, comments, delimiters, names, literal names, immediately evaluated names, numbers, booleans, null-like atoms.
-- Literal strings: nested parentheses, escape sequences, octal escapes, line continuations, CR/LF normalization, raw token text and source spans.
-- Hex strings and ASCII85 strings: whitespace, terminators, malformed payloads, token adjacency, source positions.
-- Binary Object Sequence entry points and their interaction with surrounding ASCII tokens.
-- Public ParseSource AST shape and source-span preservation for representative token classes.
+## Production-to-test audit
+- [x] Whitespace/comments: NUL, HT, LF, FF, CR, space; CR/LF comment termination; form-feed comments; comments as token separators. Existing tests include TestLexAllWhitespaceAndCommentLineEndings, TestLexFormFeedTerminatesComment, TestLexCommentSeparatesAdjacentTokens, and mixed-newline recovery tests.
+- [x] Delimiters/names: every structural delimiter, literal/executable/immediately evaluated names, empty names, adjacent token boundaries, and '#' remaining ordinary name data. Existing tests include TestLexEveryDelimiterTerminatesLiteralName, TestLexExecutableNameKindsStopAtEveryDelimiter, TestLexNameHashSuffixesRemainLiteral, TestLexHashDoesNotEscapeNameDelimiters, and ParseSource delimiter integration.
+- [x] Numbers: signed decimal integers, decimal reals, exponent forms, radix bases/digits 2–36, malformed numeric lookalikes, integer promotion/overflow, and source spans. Existing tests include TestLexPLRMNumberGrammarConformance, TestLexPLRMNumericLookalikesRemainNames, TestLexEveryLegalRadixDigitValue, TestLexNumericValuesOutsideImplementationRange, and ParseSource numeric grammar matrices.
+- [x] Literal strings: nested parentheses, all defined escapes, unknown escapes, octal widths, escaped LF/CR/CRLF continuations, ordinary CR/LF normalization, EOF errors, and raw source spans. Existing tests include TestLexEveryStringEscape, TestLexStringOctalEscapesExhaustive, TestLexStringEscapesEveryFollowingByte, and ParseSource literal-string integration matrices.
+- [x] Hex strings: odd nibble padding, all PostScript whitespace bytes, invalid byte positions, EOF and adjacency. Existing tests include TestLexHexStrings, TestLexHexStringsAcceptEveryPostScriptWhitespaceByte, TestLexHexErrorPointsAtInvalidByte, and TestLexHexStringAdjacentTokenBoundaries.
+- [x] ASCII85 strings: zero shorthand, partial tuples, overflow/invalid alphabet, all PostScript whitespace, comments, terminators, EOF, adjacency, nested AST values, and source spans. Existing tests include ValidateASCII85Contract, ASCII85 lexer boundary matrices, TestParseASCII85StringsPreserveNestedValuesAndSourceSpans, and malformed ParseSource tests.
+- [x] BOS binary introducers: header/record/payload boundaries, all four encodings, tags, character data, array references, recovery, and ParseSource integration are covered by the existing Lexer and Parser suites.
 
-## Existing baseline
-- [x] Parser tests already cover nested composites, mismatched/unterminated delimiters, EOF framing, numeric/radix matrices, literal-string escape matrices, ASCII85 integration, names, and BOS.
-- [x] Lexer tests already cover string escapes, octal boundaries, hex/ASCII85 forms, whitespace/comment termination, delimiter boundaries, numeric parsing, and BOS.
-- [ ] Complete a focused gap matrix by mapping each lexical production to at least one positive, negative, and boundary test; do not duplicate existing cases.
-- [ ] Add only confirmed missing cases to existing lexer/lexer_test.go or parser/parser_test.go.
-- [ ] Fix any reproducible scanner/parser behavior defect found by the audit.
+## Findings
+- [x] Each lexical production has representative positive, negative, and boundary coverage in the existing test suite.
+- [x] ParseSource integration tests preserve token values, executability, raw text, and source spans for representative lexical forms.
+- [x] No reproducible lexical grammar defect or non-duplicative missing regression case was identified in this audit.
+- [x] No code changes or new test files were necessary; do not add redundant cases merely to increase test count.
 
-## Constraints
-- Keep tests grouped in existing module test files; no new test files for isolated cases.
-- Prefer table-driven coverage where cases share semantics.
-- Do not alter runtime/operator semantics as part of a lexical-parser increment.
-- No production change without a reproducible defect and a regression test.
-
-## Acceptance criteria
-- [ ] Lexical production-to-test gap matrix reviewed and archived.
-- [ ] gofmt and go test ./... pass.
-- [ ] Lexer and Parser statement coverage each remain 100%.
-- [ ] go test -race ./..., all three configured fuzz targets, and go vet ./... pass.
-- [ ] Hosted CI passes on the exact final source SHA.
-
-## Baseline
-- Increment 1514 completed with CI #3804 / run 50676199042 passing all workflow steps on source SHA 24146d9b7e05fab3a9b685c6b9e67309886ca9ab.
-- Main branch remains the development target.
+## Acceptance
+- [x] Production-to-test gap matrix reviewed and archived.
+- [x] Existing baseline CI #3804 passed all gates on source SHA 24146d9b7e05fab3a9b685c6b9e67309886ca9ab: gofmt, tests, 100% Lexer/Parser statement coverage, Race, three Fuzz targets, Vet, diagnostics, cleanup.
+- [x] No source changes were made in this audit; only planning/status documentation was updated.
 
 ## Status
-PLANNED — audit plan archived before further implementation.
+COMPLETED — audit found no confirmed lexical coverage gap; existing tests already provide broad positive, negative, boundary, and ParseSource integration coverage.
