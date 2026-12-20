@@ -442,6 +442,7 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 	executeOperator := func(name string) error {
 		stepsBefore := context.steps
 		randomStateBefore := context.randomState
+		dictionaryEntriesBefore := append([]*object.Dictionary(nil), dictionaryStack.values...)
 		callbackErr := operatorRegistry.Execute(name, context)
 
 		// Validate every protected field before selecting the returned error.
@@ -465,6 +466,22 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		contextStackChanged := context.OperandStack != operandStack || context.DictionaryStack != dictionaryStack ||
 			context.ExecutionStack != executionStack
 		dictionaryMetadataChanged := context.SystemDictionary != systemDictionary || context.UserDictionary != userDictionary
+		dictionaryEntriesChanged := false
+		// Only the built-in begin/end operators may alter dictionary-stack
+		// membership. Extension callbacks must not bypass the VM's scope rules
+		// by directly pushing, popping, or replacing stack entries.
+		if name != "begin" && name != "end" {
+			if len(dictionaryStack.values) != len(dictionaryEntriesBefore) {
+				dictionaryEntriesChanged = true
+			} else {
+				for index, dictionary := range dictionaryEntriesBefore {
+					if dictionaryStack.values[index] != dictionary {
+						dictionaryEntriesChanged = true
+						break
+					}
+				}
+			}
+		}
 
 		budgetChanged := context.budget != executionBudget
 		if budgetChanged {
@@ -513,6 +530,9 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		}
 		if dictionaryStackErr != nil {
 			return fmt.Errorf("vm: operator modified dictionary stack: %w", dictionaryStackErr)
+		}
+		if dictionaryEntriesChanged {
+			return fmt.Errorf("vm: operator modified dictionary stack entries")
 		}
 		if permanentDictionaryErr != nil || dictionaryMetadataChanged {
 			if permanentDictionaryErr != nil {

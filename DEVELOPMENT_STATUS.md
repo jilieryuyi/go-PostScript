@@ -7215,3 +7215,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Verify formatting and Parser build on current source through CI.
 - [ ] Diagnose the VM failures reported by the older #3479 race run.
 - No test pass or current coverage percentage is claimed.
+
+
+## Increment 1326 — VM callback integrity repairs
+- [x] Added detection of dictionary-stack membership mutations by extension callbacks; built-in begin/end remain the only permitted scope-changing operators.
+- [x] Corrected three VM test expectations that contradicted existing runtime contracts: specific permanent-dictionary error, exhausted budget remains capped, callback panic remains primary.
+- [ ] Verify focused VM tests, full tests, and race CI on current main.
+- [ ] Verify current-source formatting, fuzz, vet, and 100.0% Lexer/Parser coverage.
+- No test pass is claimed yet.
