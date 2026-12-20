@@ -1325,3 +1325,18 @@
 - [ ] Assert exact token kind/value/text, byte span, and following binary LexError offset.
 - [ ] Keep tests in lexer/lexer_test.go; no production changes or new test files.
 - [ ] Full hosted CI validation required before completion.
+
+
+## Increment 1478 — COMPLETED
+- [x] Detailed plan archived before implementation.
+- [x] Added the exhaustive 0xA0–0xFF name-byte × 0x80–0x9F binary-introducer matrix for executable, literal, and immediately-evaluated names (9,216 cases).
+- [x] Asserted exact token kind/value/raw bytes, byte-oriented span, and the following truncated-binary LexError offset.
+- [x] Tests consolidated in lexer/lexer_test.go; no production changes or new test files.
+- [x] CI #3715 (run 50655220940) passed every workflow step on source SHA `b1b1f780ded8bee29c4119e91c978f49fc998107`: gofmt, full tests, Lexer/Parser 100.0% coverage, Race, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
+
+## Increment 1479 — Lexer All() parity for high-bit name / binary-introducer boundaries
+- [x] Detailed plan archived before implementation: `docs/plans/2026-12-21-postscript-lexer-all-high-bit-binary-boundary-parity-increment-1479.md`.
+- [ ] Exercise All() for all 9,216 combinations from Increment 1478.
+- [ ] Assert nil partial-token result, *LexError classification, exact introducer offset, and cursor position.
+- [ ] Keep tests consolidated in lexer/lexer_test.go; no production change or new test file.
+- [ ] Full hosted CI validation required before completion.

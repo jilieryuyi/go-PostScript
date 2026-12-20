@@ -1456,3 +1456,10 @@
 - Crossed all 96 ordinary high-bit bytes (0xA0–0xFF) with all 32 reserved binary introducers (0x80–0x9F) for executable, literal, and immediately-evaluated names: 9,216 cases.
 - Asserted exact name token kind/value/raw bytes, byte-oriented source span, and the following truncated-binary LexError at the introducer offset.
 - No production changes and no new test files. Full hosted CI validation pending.
+
+
+## 2026-12-21 — Increment 1478 completed; Increment 1479 planned
+- CI #3715 (run 50655220940) completed successfully on source SHA `b1b1f780ded8bee29c4119e91c978f49fc998107`. All workflow steps passed: gofmt, full tests, both 100.0% coverage gates, Race Detector, all three Fuzz targets, Vet, diagnostics upload, and cleanup.
+- Marked Increment 1478 complete.
+- Planned Increment 1479 to verify Lexer.All() aggregate error semantics across the same exhaustive 9,216 high-bit-name / binary-introducer combinations: no partial token leakage, exact *LexError offset, and cursor retained at the failing introducer.
+- Detailed plan archived before implementation at docs/plans/2026-12-21-postscript-lexer-all-high-bit-binary-boundary-parity-increment-1479.md.

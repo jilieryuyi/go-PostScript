@@ -1348,3 +1348,16 @@
 - [x] Covered executable, literal, and immediately-evaluated names; asserted token metadata, byte spans, and exact binary error offsets.
 - [x] Tests remain consolidated in lexer/lexer_test.go; no production changes or new test files.
 - [ ] Full hosted CI validation pending.
+
+
+## Increment 1478 — COMPLETED
+- [x] Exhaustive high-bit name / reserved binary-introducer matrix added (9,216 cases) for all three name forms.
+- [x] Exact token metadata, byte spans, and following LexError offsets asserted.
+- [x] Tests consolidated in lexer/lexer_test.go; no production changes or new test files.
+- [x] CI #3715 passed every workflow step on SHA `b1b1f780ded8bee29c4119e91c978f49fc998107`.
+
+## Increment 1479 — IN PROGRESS
+- [x] Detailed plan archived before implementation.
+- [ ] Verify Lexer.All() error/partial-result/cursor parity across the full 9,216-case matrix.
+- [ ] Keep regression in lexer/lexer_test.go; no new test file or production changes expected.
+- [ ] Full hosted CI validation pending.
