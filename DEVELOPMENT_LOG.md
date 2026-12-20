@@ -1646,3 +1646,11 @@
 - 测试继续集中在 `lexer/lexer_test.go`，不新增测试文件；若无可复现生产缺陷，不修改生产代码。
 - Increment 1488 的最终源码 SHA `2a12f081fcbbdc15078080667a0af9484d692e77` 已由 CI #3733（run `50660095862`）完整验证成功。
 - 计划：`docs/plans/2026-12-21-postscript-lexer-radix-integer-overflow-recovery-increment-1489.md`。
+
+
+## 2026-12-21 — Increment 1489 实现记录
+- 在既有 `lexer/lexer_test.go` 新增 `TestLexRadixIntegerOverflowIsAtomicAndMatchesNext`，以 `math/big` 构造 `2^64-1` 和 `2^64` 的 2–36 进制表示。
+- 对 35 种进制逐一验证最大无符号 64 位值映射为 `int64(-1)`，首个超界值被识别为 numeric syntax 并返回范围 `LexError`。
+- 验证 `All()` 无部分 token、`Next()` 与 `All()` 错误一致、CRLF 后精确错误/游标位置，以及两种调用路径均可继续读取 `suffix` 和 EOF。
+- 仅增加集中 Lexer 测试，无生产代码改动、无新测试文件。源码提交：`c36a95f7e1d23eda592b8b04e5697da21ea600b6`。
+- 对该 SHA 的 CI 运行尚未返回；测试、覆盖率、Race、Fuzz 和 Vet 均暂记待验证。
