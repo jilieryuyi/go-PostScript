@@ -163,6 +163,61 @@ func TestParseRejectsMalformedComposites(t *testing.T) {
 	}
 }
 
+func TestNewWithMaxDepthAndSystemNameResolver(t *testing.T) {
+	position := lexer.Position{Offset: 1, Line: 1, Column: 2}
+	tokens := []lexer.Token{
+		{Kind: lexer.ArrayStart, Start: position, End: position},
+		{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequenceData{
+			TopLevelCount: 1,
+			Objects: []lexer.BinaryObject{{
+				Type: 3, Length: ^uint16(0), Executable: true,
+				Value: lexer.EncodedSystemName{Index: 37},
+			}},
+		}, Start: position, End: position},
+		{Kind: lexer.ArrayEnd, Start: position, End: position},
+		{Kind: lexer.EOF, Start: position, End: position},
+	}
+
+	t.Run("rejects depth before resolver side effects", func(t *testing.T) {
+		calls := 0
+		resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+			calls++
+			return "resolved", true
+		})
+		program, err := NewWithMaxDepthAndSystemNameResolver(tokens, 2, resolver).Parse()
+		syntaxErr, ok := err.(*SyntaxError)
+		if program != nil || !ok || syntaxErr.Message != "binary object nesting depth exceeded" {
+			t.Fatalf("Parse() = (%#v, %v), want binary nesting-depth SyntaxError", program, err)
+		}
+		if calls != 0 {
+			t.Fatalf("Resolver calls = %d, want none before depth preflight succeeds", calls)
+		}
+	})
+
+	t.Run("resolves at the configured boundary", func(t *testing.T) {
+		calls := 0
+		resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+			calls++
+			if index != 37 {
+				t.Fatalf("Resolver index = %d, want 37", index)
+			}
+			return "resolved", true
+		})
+		program, err := NewWithMaxDepthAndSystemNameResolver(tokens, 3, resolver).Parse()
+		if err != nil {
+			t.Fatalf("Parse() error = %v", err)
+		}
+		if calls != 1 {
+			t.Fatalf("Resolver calls = %d, want exactly one", calls)
+		}
+		if program == nil || len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 1 ||
+			program.Nodes[0].Children[0].Token.Kind != lexer.Name ||
+			program.Nodes[0].Children[0].Token.Value != "resolved" {
+			t.Fatalf("Parse() program = %#v, want nested resolved executable name", program)
+		}
+	})
+}
+
 func TestParseNestingLimit(t *testing.T) {
 	tokens, err := lexer.New([]byte("[[[1]]]")).All()
 	if err != nil {
