@@ -1960,3 +1960,6 @@
 - 修复提交 `9770ef253c75f03dcfafa3b6df342f106430144f` 已触发 CI #3806（run 50677091938）。
 - 已确认 gofmt 门禁通过；全量 `go test ./...` 正在运行，覆盖率、Race、三个 Fuzz 和 Vet 步骤尚未完成。
 - 在所有步骤针对该精确源码 SHA 终态通过前，Increment 1516/1517 均不标记完成。
+
+
+- CI #3806 后续进展：gofmt、`go test ./...`、Lexer/Parser 覆盖率采集及两个 100.0% 覆盖率门禁均已通过；Race 正在运行，三个 Fuzz 与 Vet 尚待执行。
