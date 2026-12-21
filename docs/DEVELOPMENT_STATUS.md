@@ -9034,3 +9034,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 格式化、完整测试、Race、Fuzz、Vet、Lexer/Parser 覆盖率和 CI 仍待执行结果。
 - 新提交：`48426bb`、`2d53a2b`、`b4f49c7`；计划更新：`7b79bad`。实现与回归覆盖完成度 100%，验收未完成。
 - Go CI #5190（run `50847602699`）针对 `2d53a2b` queued；`b4f49c7` 后续提交的运行待确认。
+
+
+## Increment 1814 — reader lookahead EOF close failures
+
+- [x] 在 `vm/vm_test.go` 同一测试文件中增加 `readline` CR lookahead 与 `readhexstring` 悬空高位 nibble 的 EOF 关闭失败矩阵。
+- [x] 验证错误可识别、目标字符串和操作数栈不变、文件终态关闭且 host Close 只调用一次；重试返回空 substring / false。
+- [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、Lexer/Parser 覆盖率及 hosted CI 待验收。
+- 实现测试提交：`53d8e27`；计划：`d90307c`、`4e6c78f`。完成度：测试实现 100%，验证待完成。
