@@ -26345,7 +26345,6 @@ func TestArrayCopyViewAccessAndCompositeBoundaries(t *testing.T) {
 	})
 }
 
-
 func TestIntervalIntegerExtremeCombinationsAreAtomic(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	extremes := []struct {
@@ -26430,7 +26429,6 @@ func TestIntervalIntegerExtremeCombinationsAreAtomic(t *testing.T) {
 		}
 	})
 }
-
 
 func TestAloadAstoreAccessAndStackAtomicity(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
