@@ -4112,3 +4112,12 @@
 - [ ] Hosted CI reconciliation.
 - Plan: `docs/plans/2026-12-21-vm-bos-short-reads-increment-1680.md`.
 - [x] Reviewed stack API and corrected cleanup to call void-returning `Clear()`.
+
+
+## Increment 1681 — IMPLEMENTED / CI PENDING
+- [x] Added terminal short-read reader that returns final bytes with `io.EOF`.
+- [x] Added 16 table-driven BOS/ASCII token continuity cases.
+- [x] Verified deferred EOF closes the file exactly once after the trailing token.
+- [ ] gofmt and test/analysis gates.
+- [ ] Hosted CI reconciliation.
+- Plan: `docs/plans/2026-12-21-vm-bos-short-reads-deferred-eof-increment-1681.md`.

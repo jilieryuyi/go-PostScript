@@ -3760,3 +3760,12 @@
 - Plan: `docs/plans/2026-12-21-vm-bos-short-reads-increment-1680.md`.
 
 - [x] Review correction: use the void-returning `OperandStack.Clear()` API.
+
+
+## Increment 1681 — Short-read BOS with deferred EOF
+- [x] Add terminal short-read reader returning final bytes together with `io.EOF`.
+- [x] Cover four encodings, both BOS header formats, and two chunk limits (16 cases).
+- [x] Assert complete BOS and trailing ASCII token are preserved; deferred EOF closes exactly once.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
+- [ ] Hosted CI reconciliation and fixes if needed.
+- Plan: `docs/plans/2026-12-21-vm-bos-short-reads-deferred-eof-increment-1681.md`.
