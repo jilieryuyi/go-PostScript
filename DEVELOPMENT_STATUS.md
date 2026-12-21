@@ -2010,3 +2010,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Hosted CI terminal result pending for source SHA a484cbcdc2e33b04c3c6789118527212eeae9217.
 - Test commit: a484cbcdc2e33b04c3c6789118527212eeae9217.
 - Plan archive: docs/plans/2026-12-22-aliased-string-putinterval-failure-atomicity-increment-1987.md.
+
+
+## Increment 1988 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added cross-type putinterval tests: Array destination/String source and String destination/Array source.
+- [x] Verified failed operations preserve the complete operand stack and destination contents.
+- [x] Reused vm/vm_test.go; no additional test file or production change.
+- [ ] Local gofmt, focused/full tests, Race, Fuzz, Vet, and coverage not executed.
+- [ ] Hosted CI terminal result pending for source SHA f239f483b6eef96e49ebbf8cda292fd6e6c32a36.
+- Test commit: f239f483b6eef96e49ebbf8cda292fd6e6c32a36.
+- Plan archive: docs/plans/2026-12-22-cross-type-putinterval-rejection-increment-1988.md.
