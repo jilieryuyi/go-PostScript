@@ -4483,3 +4483,12 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: docs/plans/2026-12-21-object-file-shared-invalid-write-state-increment-1734.md.
+
+## Increment 1735 — IMPLEMENTED / CI PENDING
+- [x] Added shared ReadWrite UnreadByte/append ordering regression.
+- [x] Verified pending pushback survives append, contributes to BytesAvailable, and is read before appended underlying data.
+- [x] Verified EOF after consuming both bytes.
+- [x] Reused object/object_test.go; no new test file or production change.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: docs/plans/2026-12-21-object-file-unread-shared-append-increment-1735.md.
