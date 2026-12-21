@@ -1954,3 +1954,15 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Failure assertions cover unchanged operand stack and backing storage.
 - [ ] Local Go validation not executed; hosted CI acceptance pending.
 - Plan: docs/plans/2026-12-22-composite-copy-overlapping-view-access-increment-1982.md.
+
+
+## Increment 1983 — IMPLEMENTED / VALIDATION PENDING
+- [x] Fixed Increment 1982's Array-view test assumption: Array.Slice aliases share one access-state object, so setting one view's access mode changes all aliases.
+- [x] Added a shared-access assertion for overlapping Array views.
+- [x] Added independent Array source/destination regression proving destination write-access error precedes ExecuteOnly source-read failure.
+- [x] Added String-view assertions showing their access modes remain independent while storage aliases.
+- [x] Reused vm/vm_test.go; no additional test file.
+- [ ] Local formatting, focused/full tests, Race, Fuzz, Vet, and coverage not yet executed.
+- [ ] Hosted CI acceptance pending.
+- Test correction commit: a5bfe9506151058668abaf67fa92257022f08785.
+- Plan: docs/plans/2026-12-22-composite-copy-view-access-regression-correction-increment-1983.md.
