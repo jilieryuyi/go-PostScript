@@ -18687,3 +18687,46 @@ func TestReadWriteFileClearsDeferredSharedEOFAfterSuccessfulWrite(t *testing.T) 
 		t.Fatalf("Read after appended byte = %d, %v; want EOF", n, err)
 	}
 }
+
+
+func TestReadWriteFilePreservesPushbackWhenSuccessfulWriteClearsDeferredEOF(t *testing.T) {
+	stream := &sharedWriteCountStream{
+		writeCount:  1,
+		data:        []byte("a"),
+		eofWithData: true,
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("Read with deferred EOF = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte before deferred EOF delivery: %v", err)
+	}
+	if !file.hasPending || !file.eof || file.pendingErr != io.EOF {
+		t.Fatalf("state before Write: hasPending=%v eof=%v pendingErr=%v; want pushback and deferred EOF", file.hasPending, file.eof, file.pendingErr)
+	}
+
+	if n, err := file.Write([]byte("b")); n != 1 || err != nil {
+		t.Fatalf("Write after pushback/deferred EOF = %d, %v; want 1, nil", n, err)
+	}
+	if !file.hasPending || file.eof || file.pendingErr != nil {
+		t.Fatalf("state after Write: hasPending=%v eof=%v pendingErr=%v; want pushback retained and EOF cleared", file.hasPending, file.eof, file.pendingErr)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 2 {
+		t.Fatalf("BytesAvailable after Write = %d, %v; want 2 (pushback plus appended byte)", available, err)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("Read pushed-back byte = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
+		t.Fatalf("Read appended byte = %d, %q, %v; want 1, b, nil", n, one[0], err)
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after consuming pushback and appended byte = %d, %v; want EOF", n, err)
+	}
+}
