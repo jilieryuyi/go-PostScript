@@ -6519,3 +6519,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI acceptance for the final source SHA.
 - Plan archive: docs/plans/2026-12-22-procedure-copy-failure-atomicity-increment-2008.md.
+
+
+## Increment 2009 — Cross-kind copy access precedence and atomicity
+- [x] Added Procedure-to-Array and Array-to-Procedure destination permission precedence cases.
+- [x] Added unreadable Procedure/Array source cases against writable destinations.
+- [x] Added read-only destination versus source-length mismatch cases for both cross-kind directions.
+- [x] Asserted full operand-stack preservation and destination backing preservation for every rejected operation.
+- [x] Reused vm/vm_test.go; no extra test file or production change.
+- [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI acceptance for final source SHA.
+- Plan archive: docs/plans/2026-12-22-cross-kind-copy-access-precedence-increment-2009.md.

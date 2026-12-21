@@ -5997,3 +5997,11 @@
 - Verified failed operations preserve the entire operand stack and every destination Procedure child.
 - Kept tests in vm/vm_test.go; no production change or additional test file.
 - Local Go validation has not been executed; hosted CI must validate the final source SHA.
+
+
+## 2026-12-22 — Increment 2009
+- Added cross-kind copy permission-precedence coverage for Procedure-to-Array and Array-to-Procedure.
+- Covered unreadable source checks and destination write denial taking precedence over source read and length mismatch.
+- Asserted complete operand-stack and destination-storage preservation for all rejected cases.
+- Kept tests in vm/vm_test.go; no production change or additional test file.
+- Local Go validation has not been executed; hosted CI must validate the final source SHA.
