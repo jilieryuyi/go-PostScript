@@ -14659,13 +14659,14 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 	})
 
 	t.Run("failed input discard preserves wrapper pushback", func(t *testing.T) {
+		discardErr := errors.New("discard failed")
 		cases := []struct {
 			name       string
 			discardN   int
 			discardErr error
 			wantErr    error
 		}{
-			{name: "discard error", discardErr: errors.New("discard failed")},
+			{name: "discard error", discardErr: discardErr, wantErr: discardErr},
 			{name: "partial discard", discardN: 0, wantErr: io.ErrUnexpectedEOF},
 		}
 		for _, tc := range cases {
@@ -14686,11 +14687,8 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 				if err := file.UnreadByte(); err != nil {
 					t.Fatal(err)
 				}
-				if err := file.Flush(); !errors.Is(err, tc.wantErr) && (tc.wantErr != nil || !errors.Is(err, tc.discardErr)) {
+				if err := file.Flush(); !errors.Is(err, tc.wantErr) {
 					t.Fatalf("Flush error = %v, want %v", err, tc.wantErr)
-				}
-				if tc.wantErr == nil && tc.discardErr == nil {
-					t.Fatal("test case must expect an error")
 				}
 				if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
 					t.Fatalf("Read after failed Flush = %d, %q, %v; want preserved byte a", n, one[0], err)
