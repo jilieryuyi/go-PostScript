@@ -2943,3 +2943,8 @@
 - CI #4152/#4153 定位到既有 systemdict registry 快照测试仍假设字典条目全部是 operator，长度断言未计入新增的 true/false/null。
 - 已将断言更新为 operator registry 名称数 + 3，同时保留逐项 operator 值验证及 registry 后续注册不影响已初始化 systemdict 的检查。
 - 修复提交 1ebb79e；最新 main CI 待验收。
+
+
+## 2026-12-21 — Increment 1590 shadowing semantics
+- 在常量解析测试中补充 userdict 将 true 定义为整数 123 的用例，验证 true/false/null 作为 systemdict 普通值遵循标准字典栈遮蔽规则，而非解释器硬编码特殊分支。
+- 测试仍集中在 vm/vm_test.go。
