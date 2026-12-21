@@ -2478,3 +2478,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
 - [ ] Hosted CI terminal result pending.
 - Plan archive: docs/plans/2026-12-22-read-string-target-access-matrix-increment-2059.md.
+## Increment 2060 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added readline destination access-mode coverage for ReadWrite, ReadOnly, ExecuteOnly, and NoAccess.
+- [x] Verified successful line extraction and rejected-operation atomicity for operands, bytes, access mode, and unread input.
+- [x] Reused vm/vm_test.go; no production change or additional test file.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
+- [ ] Hosted CI terminal result pending.
+- Plan archive: docs/plans/2026-12-22-readline-target-access-matrix-increment-2060.md.
