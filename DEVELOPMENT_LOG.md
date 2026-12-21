@@ -3629,3 +3629,11 @@
 - Kept the cases in `vm/vm_test.go` without introducing a helper or separate test file.
 - Plan: `docs/plans/2026-12-21-vm-bos-to-ascii-file-token-boundary-increment-1673.md`.
 - Hosted CI validation pending.
+
+
+## 2026-12-21 — Increment 1674: BOS-to-ASCII string/name continuity
+- Added an eight-case integration matrix covering four BOS variants and normal/extended headers.
+- Verified three successive public VM `token` calls return the BOS object, parenthesized ASCII string `hi`, and following literal name `x` without closing the stream.
+- Reused `vm/vm_test.go`; no additional test file or helper file.
+- Plan: `docs/plans/2026-12-21-vm-bos-ascii-string-name-continuity-increment-1674.md`.
+- Hosted CI validation pending.

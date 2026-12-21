@@ -4047,3 +4047,12 @@
 - [ ] gofmt and test/analysis gates.
 - [ ] Hosted CI reconciliation.
 - Plan: `docs/plans/2026-12-21-vm-bos-to-ascii-file-token-boundary-increment-1673.md`.
+
+
+## Increment 1674 — IMPLEMENTED / CI PENDING
+- [x] Added eight integration cases across four BOS variants and normal/extended headers.
+- [x] Verified consecutive VM `token` calls decode BOS, then ASCII string `hi`, then literal name `x` from the same open file.
+- [x] Kept cases in `vm/vm_test.go`; no standalone test file.
+- [ ] gofmt and test/analysis gates.
+- [ ] Hosted CI reconciliation.
+- Plan: `docs/plans/2026-12-21-vm-bos-ascii-string-name-continuity-increment-1674.md`.
