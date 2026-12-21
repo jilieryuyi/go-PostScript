@@ -36846,9 +36846,6 @@ func TestReadOperatorRecoversAfterEOFCloseError(t *testing.T) {
 		t.Fatalf("file lifecycle after EOF close error: closed=%v calls=%d; want closed / 1", file.IsClosed(), closer.calls)
 	}
 
-	if err := context.OperandStack.Push(fileValue); err != nil {
-		t.Fatal(err)
-	}
 	if err := interpreter.Execute(program); err != nil {
 		t.Fatalf("retry read against closed file: %v", err)
 	}
