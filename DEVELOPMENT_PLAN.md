@@ -3534,3 +3534,14 @@
 - [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
 - [ ] Reconcile hosted CI and fix evidenced failures without stopping development.
 - Plan: docs/plans/2026-12-21-file-token-bos-array-reference-boundaries-increment-1655.md.
+
+
+## Increment 1656 — sequential file token BOS reads
+- [x] Cover two adjacent BOS sequences in one file.
+- [x] Read each sequence through a separate file-form token execution.
+- [x] Assert independent root values and true flags.
+- [x] Assert exact sentinel boundary after the second sequence.
+- [x] Reuse vm/vm_test.go; no new test file/helper.
+- [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
+- [ ] Reconcile hosted CI and fix evidenced failures without stopping development.
+- Plan: docs/plans/2026-12-21-file-token-sequential-bos-reads-increment-1656.md.

@@ -3493,3 +3493,11 @@
 - Reused vm/vm_test.go; no new test file/helper.
 - Plan: docs/plans/2026-12-21-file-token-bos-array-reference-boundaries-increment-1655.md.
 - Hosted CI validation pending.
+
+
+## 2026-12-21 — Increment 1656: sequential file token BOS reads
+- Added back-to-back BOS sequences with distinct integer values and executed file-form token twice on the same file.
+- Asserted each read returns an independent one-element wrapper and true flag, and the byte after both sequences remains available.
+- Reused vm/vm_test.go; no new test file/helper.
+- Plan: docs/plans/2026-12-21-file-token-sequential-bos-reads-increment-1656.md.
+- Hosted CI validation pending.

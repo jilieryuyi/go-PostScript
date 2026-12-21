@@ -32166,3 +32166,65 @@ func TestTokenFileOperatorBOSArrayReferenceBoundariesAreAtomic(t *testing.T) {
 		})
 	}
 }
+
+
+func TestTokenFileOperatorSequentialBOSReadsPreserveIndependentRoots(t *testing.T) {
+	makeSequence := func(value byte) []byte {
+		return []byte{128, 1, 0, 12, 1, 0, 0, 0, 0, 0, 0, value}
+	}
+	source := append(makeSequence(7), makeSequence(9)...)
+	source = append(source, 'x')
+	file, err := object.NewFile(bytes.NewReader(source), nil, nil, object.FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(6, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+	readNext := func() (object.Object, object.Object) {
+		t.Helper()
+		if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+			t.Fatal(err)
+		}
+		if err := interpreter.Execute(program); err != nil {
+			t.Fatalf("sequential file token: %v", err)
+		}
+		depth := context.OperandStack.Len()
+		if depth < 2 {
+			t.Fatalf("stack depth = %d; want at least 2", depth)
+		}
+		return context.OperandStack.values[depth-2], context.OperandStack.values[depth-1]
+	}
+	first, firstFlag := readNext()
+	second, secondFlag := readNext()
+	for i, result := range []struct {
+		value object.Object
+		flag  object.Object
+		want  int64
+	}{
+		{value: first, flag: firstFlag, want: 7},
+		{value: second, flag: secondFlag, want: 9},
+	} {
+		if result.value.Kind != object.ArrayKind || len(result.value.Children) != 1 ||
+			result.flag.Kind != object.BooleanKind || result.flag.Value != true {
+			t.Fatalf("BOS result %d = %#v / %#v; want one-element wrapper / true", i, result.value, result.flag)
+		}
+		child := result.value.Children[0]
+		if child.Kind != object.IntegerKind || child.Value != result.want {
+			t.Errorf("BOS result %d child = %#v; want integer %d", i, child, result.want)
+		}
+	}
+	if context.OperandStack.Len() != 4 {
+		t.Fatalf("stack depth after two reads = %d; want 4", context.OperandStack.Len())
+	}
+	next, err := readStreamByte(file, "test")
+	if err != nil || next != 'x' {
+		t.Fatalf("byte after sequential BOS reads = %q, err=%v; want x", next, err)
+	}
+}
