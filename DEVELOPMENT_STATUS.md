@@ -1462,3 +1462,15 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Local formatting, focused/full tests, Race, configured Fuzz, Vet, and strict 100% Lexer/Parser statement coverage.
 - [ ] Hosted CI acceptance pending. Docs-only commit does not match Go CI path filters; latest visible runs remain queued for older source commits. No local Go execution is claimed.
 - Audit: docs/plans/2026-12-22-lexer-parser-bos-recovery-audit-increment-1939.md.
+
+
+## Increment 1940 — AUDIT COMPLETE / VALIDATION PENDING
+- [x] Lexer Token payload/kind and byte-oriented source span contract traced into Parser Nodes.
+- [x] Parser composite, dictionary, homogeneous numeric array, and BOS materialization contracts traced into Object.Convert.
+- [x] BOS reference identity, same-sequence alias preservation, cross-sequence isolation, cycle closure, and executable metadata reviewed.
+- [x] Error boundaries reviewed: malformed token/node payloads, parser cursor/depth rollback, resolver preflight, and source-span preservation.
+- [x] Existing parser/parser_test.go and object/object_test.go already consolidate cross-layer regression tests; no extra test files or speculative code edits.
+- [x] CI path filters and strict lexer/parser 100% coverage requirements checked. Docs-only audit commit will not trigger Go CI.
+- [ ] Local formatting, focused/full tests, Race, configured Fuzz, Vet, strict coverage, and hosted CI completion.
+- [ ] Latest hosted runs #5336–#5347 remain queued on older source SHAs; no local Go execution is claimed.
+- Audit: docs/plans/2026-12-22-lexer-parser-object-bos-cross-contract-audit-increment-1940.md.

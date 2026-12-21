@@ -5371,3 +5371,14 @@
 - 对照 lexer/lexer_test.go 与 parser/parser_test.go：已有大量集中恢复矩阵和 fuzz 入口，未发现有证据支持的缺陷或实质测试缺口。
 - 未引入猜测性源码改动或额外测试文件。本轮未执行本地 Go 测试；docs-only 提交不触发按 Go 源码路径过滤的 CI，最新可见 hosted runs 仍排队且属于较早源码提交。
 - 计划归档：docs/plans/2026-12-22-lexer-parser-bos-recovery-audit-increment-1939.md。
+
+
+## 2026-12-22 — Increment 1940: Lexer/Parser/Object/BOS cross-module contract audit
+- 追踪 Lexer Token 的 Kind/Value/Executable/Start/End 契约，核对 Parser Node 的构建和 Object.Convert 的最终映射。
+- 审计数组、过程、字典、homogeneous number array 和 BOS 根节点的表示差异与元数据传播。
+- 核对 BOS array reference 的 identity key（所属 sequence + offset + length）、同一序列共享引用、跨序列隔离和 cycle-closing leaf 的对象身份。
+- 核对 malformed token/node payload、Parser cursor/depth rollback、resolver side-effect preflight、source span 在 BOS 物化图中的传播及转换深度边界。
+- 现有 parser/parser_test.go 与 object/object_test.go 已有集中跨层回归矩阵；未发现有证据支持的缺陷或实质测试缺口，不增加测试文件、不做猜测性源码改动。
+- 检查 CI：Go CI 由 Go 源码、模块文件、workflow 和 corpus 路径触发；lexer/parser 专项 coverage workflow 仅 workflow_dispatch，且要求两包 100% statement coverage。文档提交不会触发 Go CI。
+- 本轮未执行本地 Go 测试；最新 hosted runs #5336–#5347 仍 queued，且对应较早源码 SHA，不能认定当前版本验证通过。
+- 计划归档：docs/plans/2026-12-22-lexer-parser-object-bos-cross-contract-audit-increment-1940.md。
