@@ -19993,6 +19993,12 @@ func TestStringIntervalViewsKeepIndependentAccessAndSharedBytes(t *testing.T) {
 		t.Fatalf("getinterval payload = %#v; want string view", viewObject.Value)
 	}
 
+	if err := view.Put(0, 'Y'); err != nil {
+		t.Fatalf("mutate through interval view: %v", err)
+	}
+	if got, err := base.Text(); err != nil || got != "aYcd" {
+		t.Fatalf("base after view mutation = %q, err=%v; want aYcd", got, err)
+	}
 	if err := view.SetAccess(object.ReadOnly); err != nil {
 		t.Fatalf("restrict interval view: %v", err)
 	}
@@ -20016,7 +20022,7 @@ func TestStringIntervalViewsKeepIndependentAccessAndSharedBytes(t *testing.T) {
 		t.Fatal("view access was unexpectedly increased after restriction")
 	}
 	if got, err := base.Text(); err != nil || got != "aXcd" {
-		t.Fatalf("base contents after view mutation = %q, err=%v; want aXcd", got, err)
+		t.Fatalf("base contents after independent view/base writes = %q, err=%v; want aXcd", got, err)
 	}
 }
 
