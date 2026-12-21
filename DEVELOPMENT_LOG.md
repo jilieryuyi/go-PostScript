@@ -6129,4 +6129,5 @@
 - Added full-stack-capacity failure coverage for `mark` and `counttomark`, asserting `ErrStackOverflow` and exact operand-stack preservation.
 - Added a missing-mark `cleartomark` regression that verifies unrelated operands remain untouched.
 - Reused `vm/vm_test.go`; no production change or additional test file.
-- Runtime tests and local formatting have not been executed; hosted CI terminal result remains pending.
+- Followed the test commit with formatting-only commit `4fa9f11c697f39a9a1d673de098e210c5ede8a57` to normalize the new test declaration spacing.
+- Runtime tests have not been executed; hosted CI for the final source SHA is queued, with no Runner steps yet.
