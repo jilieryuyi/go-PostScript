@@ -5835,3 +5835,11 @@
 - No production defect found in this path; no production code change and no new test file.
 - Test commits: 2e52becc134cb4797287abb0e628891125726372, 917e86db8a667ea2e795cbd14c8ba4f1fe1087b7.
 - Local Go validation not executed; hosted CI must validate the final source SHA.
+
+
+## 2026-12-22 — Increment 1987
+- Extended the String putinterval audit to failure cases involving overlapping String.Slice views.
+- Added VM-level tests for a ReadOnly destination view, an ExecuteOnly source view, and a NoAccess source view.
+- Asserted each failure preserves all three operands and the shared backing bytes.
+- No production defect found; no production change and no new test file.
+- Test commit: a484cbcdc2e33b04c3c6789118527212eeae9217. Local Go validation not executed; hosted CI pending.
