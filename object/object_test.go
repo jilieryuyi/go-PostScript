@@ -14772,6 +14772,43 @@ func TestFileReadDefersErrorsUntilReturnedBytesAreConsumed(t *testing.T) {
 		}
 	})
 
+	t.Run("pushback combines with data and deferred reader error", func(t *testing.T) {
+		for _, tc := range []struct {
+			name string
+			result fileReadResult
+			want string
+		}{
+			{name: "additional data", result: fileReadResult{data: []byte("bc"), err: readErr}, want: "abc"},
+			{name: "error without additional data", result: fileReadResult{err: readErr}, want: "a"},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				reader := &sequenceFileReader{results: []fileReadResult{
+					{data: []byte("a")},
+					tc.result,
+				}}
+				file, err := NewFile(reader, nil, nil, FileReadOnly)
+				if err != nil {
+					t.Fatal(err)
+				}
+				var one [1]byte
+				if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+					t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+				}
+				if err := file.UnreadByte(); err != nil {
+					t.Fatal(err)
+				}
+				var data [3]byte
+				n, gotErr := file.Read(data[:])
+				if n != len(tc.want) || gotErr != nil || string(data[:n]) != tc.want {
+					t.Fatalf("Read with pushback and deferred error = %d, %q, %v; want %d, %q, nil", n, data[:n], gotErr, len(tc.want), tc.want)
+				}
+				if n, gotErr := file.Read(one[:]); n != 0 || !errors.Is(gotErr, readErr) {
+					t.Fatalf("deferred error after returned bytes = %d, %v; want preserved reader error", n, gotErr)
+				}
+			})
+		}
+	})
+
 	t.Run("data and EOF marks stream exhausted", func(t *testing.T) {
 		reader := &dataAndErrorReader{data: []byte("x"), err: io.EOF}
 		file, err := NewFile(reader, nil, nil, FileReadOnly)
