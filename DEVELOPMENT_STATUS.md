@@ -3231,3 +3231,16 @@
 - [x] Grouped tests retained in the existing `vm/vm_test.go`.
 - [x] Hosted CI #4131 passed for source commit `4444cad6b2fe797974deaa0989b12cc1111e62b7`: gofmt, full tests, Race Detector, Lexer/Parser/Token-stream Fuzz, go vet, and Lexer/Parser 100% statement coverage.
 - [x] No outstanding CI failures for the accepted source commit.
+
+
+## Increment 1588 — ACCEPTED
+- [x] `for` and `forall` are registered and implemented.
+- [x] Consolidated semantic and boundary tests remain in `vm/vm_test.go`.
+- [x] CI #4131 / run `50749517755` passed all 17 job steps, including formatting, full tests, race, three fuzz targets, Vet, and Lexer/Parser 100% coverage.
+- [x] No new VM test file.
+
+## Increment 1589 — IN PROGRESS (audit complete; tests pending)
+- [x] Composite snapshot/read-access audit completed.
+- [ ] Empty-composite and control-flow regressions.
+- [ ] Snapshot mutation and execution-budget regressions.
+- [ ] Hosted CI acceptance.
