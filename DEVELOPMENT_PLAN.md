@@ -5780,3 +5780,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Existing tests already cover the paired contracts; no production defect or meaningful coverage gap found, so no code/test churn was introduced.
 - [x] Audit record: docs/plans/2026-12-22-array-string-contract-alignment-audit-increment-1935.md.
 - [ ] Hosted CI validation pending; current workflow runs are queued.
+
+
+## Increment 1936 — Dictionary contract alignment audit
+- [x] Audited key validation/canonicalization/equality, insertion order, and integer/real boundary behavior.
+- [x] Audited Entries snapshots, access control, shallow composite identity, and empty snapshot semantics.
+- [x] Audited Put/Delete/CopyFrom capacity and failure atomicity, including cycle preservation.
+- [x] Existing object/dictionary_test.go already covers the reviewed contracts; no speculative code/test churn.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI completion.
+- [ ] Validation pending; queued CI is not success.
+- Archive: docs/plans/2026-12-22-dictionary-contract-alignment-audit-increment-1936.md.
