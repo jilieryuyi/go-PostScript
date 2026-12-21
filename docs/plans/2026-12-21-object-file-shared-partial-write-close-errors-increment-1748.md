@@ -8,7 +8,7 @@ Cover the combined failure path when a shared endpoint accepts only a prefix of 
 - [x] Verify the partial Write returns the accepted prefix and original write error.
 - [x] Verify Close publishes accepted bytes, attempts endpoint Close despite Flush failure, and returns both Flush and Close errors discoverable with errors.Is.
 - [x] Verify terminal state and repeated Close do not retry Flush or endpoint Close.
-- [ ] Update development plan, status, and log.
+- [x] Update development plan, status, and log.
 - [ ] Run formatting, focused/full tests, race, configured fuzz, Vet, coverage gates; monitor CI and fix evidenced failures.
 
 ## Constraints
