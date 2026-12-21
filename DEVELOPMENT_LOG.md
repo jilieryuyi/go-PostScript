@@ -5976,3 +5976,10 @@
 - Verified stable snapshot semantics, parent Procedure storage, sibling Array alias visibility, and exact destination view result.
 - No production change or additional test file; test added to vm/vm_test.go.
 - Local Go validation has not been executed; hosted CI must validate the final source SHA.
+
+
+## 2026-12-22 — Increment 2006
+- Added reverse-offset overlap for Array-backed source alias to nested Procedure destination; complements Increment 2005's opposite direction.
+- Verified snapshot semantics, parent Procedure values, sibling Array alias visibility, and exact destination result.
+- Kept test in vm/vm_test.go; no production change or extra test file.
+- Local Go validation has not been executed; hosted CI must validate the final source SHA.
