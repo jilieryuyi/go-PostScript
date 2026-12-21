@@ -4103,3 +4103,11 @@
 - No production defect was established; tests remain in object/object_test.go.
 - Local gofmt/test execution and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-object-file-bytes-available-increment-1724.md.
+
+
+## 2026-12-21 — Increment 1725: Writer error propagation and recovery
+- Audited writer full/partial writes with errors, invalid counts, short writes, Flush errors, and Close error composition.
+- Added a regression for recovery after a transient Flush error: the file remains open, accepts a subsequent write, and a later Flush succeeds after the writer error is cleared.
+- No production defect was established; tests remain grouped in object/object_test.go.
+- Local gofmt/test execution and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-object-file-writer-recovery-increment-1725.md.
