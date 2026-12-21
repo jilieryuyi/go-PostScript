@@ -14647,8 +14647,8 @@ func TestLexRadixIntegerOverflowIsAtomicAndMatchesNext(t *testing.T) {
 
 func TestLexBOSRecoveryContinuesIntoFollowingSequence(t *testing.T) {
 	encodings := []struct {
-		name string
-		typ byte
+		name   string
+		typ    byte
 		little bool
 	}{
 		{name: "big-endian", typ: 128},
@@ -14660,9 +14660,14 @@ func TestLexBOSRecoveryContinuesIntoFollowingSequence(t *testing.T) {
 		for _, extended := range []bool{false, true} {
 			headerSize := 4
 			headerName := "normal"
-			if extended { headerSize = 8; headerName = "extended" }
+			if extended {
+				headerSize = 8
+				headerName = "extended"
+			}
 			makeSequence := func(payload []byte) []byte {
-				if !extended { return bosNormal(encoding.typ, 1, payload, encoding.little) }
+				if !extended {
+					return bosNormal(encoding.typ, 1, payload, encoding.little)
+				}
 				header := []byte{encoding.typ, 0, 0, 0, 0, 0, 0, 0}
 				if encoding.little {
 					binary.LittleEndian.PutUint16(header[2:4], 1)
@@ -14693,7 +14698,9 @@ func TestLexBOSRecoveryContinuesIntoFollowingSequence(t *testing.T) {
 				if !errors.As(err, &lexErr) || lexErr.Position.Offset != badStart || !strings.Contains(lexErr.Message, "undefined type code 52") {
 					t.Fatalf("malformed BOS error = %#v, %v; want error at %d", lexErr, err, badStart)
 				}
-				if l.off != payloadStart { t.Fatalf("cursor = %d, want malformed payload start %d", l.off, payloadStart) }
+				if l.off != payloadStart {
+					t.Fatalf("cursor = %d, want malformed payload start %d", l.off, payloadStart)
+				}
 				number, err := l.Next()
 				if err != nil || number.Kind != Integer || number.Value != int64(42) || number.Start.Offset != payloadStart {
 					t.Fatalf("recovered integer = %#v, %v", number, err)
