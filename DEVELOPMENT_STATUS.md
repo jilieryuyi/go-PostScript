@@ -2276,3 +2276,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Tests grouped in vm/vm_test.go; no production change or additional test file.
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
 - [ ] Hosted CI terminal result pending.
+
+
+## Increment 2014 — IMPLEMENTED / VALIDATION PENDING
+- [x] Reviewed integer-count copy normalization and shallow-copy semantics.
+- [x] Added composite reference-identity regression for managed Array, String, Dictionary, and Procedure operands.
+- [x] Asserted original stack entries remain unchanged and duplicates preserve their reference identity.
+- [x] Tests grouped in vm/vm_test.go; no production change or extra test file.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
+- [ ] Hosted CI terminal result pending.

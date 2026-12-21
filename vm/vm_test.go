@@ -44968,3 +44968,50 @@ func TestCopyCompositeDestinationWithoutSourcePreservesOperands(t *testing.T) {
 		})
 	}
 }
+
+
+func TestIntegerCopyPreservesCompositeReferenceIdentity(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	array := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}})
+	str := object.StringFromText("shared")
+	dictionary, err := object.NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+	procedureIdentity := &object.Identity{}
+	procedure := object.Object{Kind: object.ProcedureKind, Identity: procedureIdentity, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(4)}}}
+	values := []object.Object{
+		{Kind: object.ArrayKind, Value: array},
+		{Kind: object.StringKind, Value: str},
+		{Kind: object.DictionaryKind, Value: dictionary},
+		procedure,
+	}
+	ctx, err := NewExecutionContext(10, 2, 20)
+	if err != nil { t.Fatal(err) }
+	for _, value := range values {
+		if err := ctx.OperandStack.Push(value); err != nil { t.Fatal(err) }
+	}
+	if err := ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(len(values))}); err != nil { t.Fatal(err) }
+	if err := registry.Execute("copy", ctx); err != nil { t.Fatalf("integer copy: %v", err) }
+	if ctx.OperandStack.Len() != 2*len(values) {
+		t.Fatalf("stack depth=%d; want %d", ctx.OperandStack.Len(), 2*len(values))
+	}
+	for i, original := range values {
+		first, err := ctx.OperandStack.At(i)
+		if err != nil || !reflect.DeepEqual(first, original) {
+			t.Fatalf("original stack[%d]=%#v, err=%v; want %#v", i, first, err, original)
+		}
+		duplicate, err := ctx.OperandStack.At(i+len(values))
+		if err != nil || duplicate.Kind != original.Kind {
+			t.Fatalf("duplicate stack[%d]=%#v, err=%v; want kind %s", i+len(values), duplicate, err, original.Kind)
+		}
+		switch original.Kind {
+		case object.ArrayKind:
+			if duplicate.Value != array { t.Fatal("integer copy changed Array reference identity") }
+		case object.StringKind:
+			if duplicate.Value != str { t.Fatal("integer copy changed String reference identity") }
+		case object.DictionaryKind:
+			if duplicate.Value != dictionary { t.Fatal("integer copy changed Dictionary reference identity") }
+		case object.ProcedureKind:
+			if duplicate.Identity != procedureIdentity { t.Fatal("integer copy changed Procedure identity") }
+		}
+	}
+}
