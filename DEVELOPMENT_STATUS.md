@@ -3439,3 +3439,10 @@
 - [x] CI queue inspected through run #4378; latest job #156656912476 is queued with zero executed steps.
 - [x] Previous #4342 remains the last inspected terminal source-validation run; it exposed formatting and test expectation failures that were corrected in later commits.
 - [ ] Do not mark Increment 1604 accepted until a run on the corrected source reaches completion and all required gates pass.
+
+## Increment 1605 — IMPLEMENTED / CI PENDING
+- [x] Added close-error regression: underlying error propagates, File remains closed, second Close is rejected, and underlying Close is called once.
+- [x] Added deterministic concurrent Read/Close regression using a blocking reader; Close completes after the active Read.
+- [x] Tests remain in object/object_test.go; no new test file.
+- [ ] Hosted CI acceptance and any required fixes.
+- Plan: docs/plans/2026-12-21-file-close-lifecycle-increment-1605.md.
