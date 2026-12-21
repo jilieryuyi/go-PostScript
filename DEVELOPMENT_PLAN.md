@@ -6664,3 +6664,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI terminal acceptance for the final source SHA.
 - Plan archive: docs/plans/2026-12-22-index-roll-stack-capacity-increment-2023.md.
+
+
+## Increment 2024 — Zero-capacity, singleton, and nil-context boundaries
+- [x] Added zero-capacity stack tests for index and roll, asserting typed underflow and unchanged stack limits.
+- [x] Added index singleton duplication and roll singleton consumption tests.
+- [x] Added direct nil-context and nil-operand-stack rejection tests for both operators.
+- [x] Reused vm/vm_test.go; no production change or additional test file.
+- [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI terminal acceptance for the final source SHA.
+- Plan archive: docs/plans/2026-12-22-index-roll-zero-singleton-nil-increment-2024.md.
