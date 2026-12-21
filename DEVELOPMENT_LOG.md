@@ -4963,3 +4963,9 @@
 - Verified Read(nil) returns (0, nil) without consuming the deferred EOF; the next non-empty read receives EOF and later reads remain stable.
 - Reused deferredErrorLenReader and object/object_test.go; no production change or additional test file.
 - Test execution, race/fuzz/Vet/coverage, and hosted CI validation remain pending.
+
+## 2026-12-22 — Increment 1839: reject UnreadByte after deferred EOF delivery
+- Added regression for the EOF boundary: the final data byte is delivered first, deferred EOF is then observed, and UnreadByte must fail.
+- Verified the failed UnreadByte attempt leaves the File in stable EOF state.
+- Reused deferredErrorLenReader and object/object_test.go; no production change or additional test file.
+- Test execution, race/fuzz/Vet/coverage, and hosted CI validation remain pending.
