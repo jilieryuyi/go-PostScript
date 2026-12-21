@@ -5105,3 +5105,10 @@
 - [x] Asserted empty Read leaves last-byte replay eligibility unchanged.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI acceptance.
 - Plan: `docs/plans/2026-12-22-file-zero-length-read-unread-eligibility-increment-1837.md`. Implementation committed; validation pending.
+
+## Increment 1838 — File zero-length Read preserves deferred EOF
+- [x] Reused the existing `deferredErrorLenReader` fixture in `object/object_test.go`.
+- [x] Added coverage for data returned together with `io.EOF`, followed by `Read(nil)`.
+- [x] Verified the empty read preserves deferred EOF, the next non-empty read delivers EOF, and later reads remain at stable EOF.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI acceptance.
+- Plan: `docs/plans/2026-12-22-file-zero-length-read-deferred-eof-increment-1838.md`. Implementation committed; validation pending.
