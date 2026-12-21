@@ -29105,7 +29105,7 @@ func TestTokenOperatorScansOnePostScriptObject(t *testing.T) {
 		kind       object.Kind
 		remainder  string
 		executable bool
-		false      bool
+		noToken    bool
 	}{
 		{name: "integer and remainder", source: " 123 456", kind: object.IntegerKind, remainder: " 456"},
 		{name: "executable name", source: "dup pop", kind: object.NameKind, remainder: " pop", executable: true},
@@ -29113,7 +29113,7 @@ func TestTokenOperatorScansOnePostScriptObject(t *testing.T) {
 		{name: "procedure", source: "{ 1 2 add } tail", kind: object.ProcedureKind, remainder: " tail", executable: true},
 		{name: "nested array", source: "[1 [2] 3] rest", kind: object.ArrayKind, remainder: " rest"},
 		{name: "dictionary", source: "<< /a 1 >> rest", kind: object.DictionaryKind, remainder: " rest"},
-		{name: "no token", source: " % only a comment\n ", false: true},
+		{name: "no token", source: " % only a comment\n ", noToken: true},
 		{name: "valid token before malformed tail", source: "42 (unterminated", kind: object.IntegerKind, remainder: " (unterminated"},
 	}
 	for _, tc := range cases {
@@ -29133,7 +29133,7 @@ func TestTokenOperatorScansOnePostScriptObject(t *testing.T) {
 				t.Fatalf("token: %v", err)
 			}
 			flag, err := context.OperandStack.Pop()
-			if err != nil || flag.Kind != object.BooleanKind || flag.Value != !tc.false {
+			if err != nil || flag.Kind != object.BooleanKind || flag.Value != !tc.noToken {
 				t.Fatalf("token flag = %#v, err=%v; want %v", flag, err, !tc.false)
 			}
 			if tc.false {
