@@ -19209,3 +19209,38 @@ func TestFileUnreadByteAfterDeferredEOFDeliveryIsRejected(t *testing.T) {
 		t.Fatalf("Read after rejected UnreadByte = %d, %v; want stable EOF", n, err)
 	}
 }
+
+func TestFileReadMultiByteDataAndErrorPreservesUnreadOrdering(t *testing.T) {
+	readErr := errors.New("multi-byte reader boundary failure")
+	reader := &dataAndErrorReader{data: []byte("ab"), err: readErr}
+	file, err := NewFile(reader, nil, nil, FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var two [2]byte
+	if n, err := file.Read(two[:]); n != 2 || err != nil || string(two[:]) != "ab" {
+		t.Fatalf("Read data+error = %d, %q, %v; want 2, ab, nil", n, two[:], err)
+	}
+	if file.pendingErr != readErr || !file.canUnread || file.lastReadByte != 'b' {
+		t.Fatalf("state after data+error: pendingErr=%v canUnread=%v lastReadByte=%q; want deferred error and final byte b unreadable",
+			file.pendingErr, file.canUnread, file.lastReadByte)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte of final returned byte: %v", err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
+		t.Fatalf("Read pushed-back final byte = %d, %q, %v; want 1, b, nil", n, one[0], err)
+	}
+	if file.pendingErr != readErr {
+		t.Fatalf("pushback consumption lost deferred error: %v", file.pendingErr)
+	}
+	if n, err := file.Read(one[:]); n != 0 || !errors.Is(err, readErr) {
+		t.Fatalf("Read deferred error after pushback = %d, %v; want original error", n, err)
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != nil {
+		t.Fatalf("Read after one-shot error delivery = %d, %v; want underlying reader's next result 0, nil", n, err)
+	}
+}
