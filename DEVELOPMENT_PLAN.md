@@ -4792,3 +4792,13 @@
 - Status: regression coverage committed; validation pending.
 - Source commits: f85568bcd1993023b3e9004b26d95a044dfc3841, d27f1cc709947a1aabfc06f548633c23c0acb01a.
 - Plan: docs/plans/2026-12-21-vm-readline-token-pushback-increment-1791.md.
+
+## Increment 1792 — readline bare-CR pushback shared with string readers
+- [x] Audited readline pushback and readstring/readhexstring shared File read paths.
+- [x] Added table-driven coverage for readstring consuming the pushed-back first byte and readhexstring combining the pushed-back first nibble with the next nibble.
+- [x] Verified trailing data, deferred EOF, and exactly-once close after EOF is observed.
+- [ ] Run gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Monitor hosted CI and repair evidenced failures.
+- Status: regression coverage committed; validation pending.
+- Source commits: 697f9a77dfdcb85223199d6a6285fbf64ddb1f47, 3ce36b246bb222807b08df85f24a5a588faf14fe.
+- Plan: docs/plans/2026-12-21-vm-readline-string-reader-pushback-increment-1792.md.
