@@ -6553,3 +6553,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI acceptance for final source SHA; prior queued runs remain unresolved.
 - Plan archive: docs/plans/2026-12-22-copy-integer-count-boundaries-increment-2011.md.
+
+
+## Increment 2012 — Dictionary copy access-precedence audit
+- [x] Reviewed Dictionary copy capacity, alias merge, self-copy, source/destination access, malformed payload, and retry coverage in VM and object tests.
+- [x] Added VM-level precedence case: destination write denial must win over an unreadable source.
+- [x] Added VM-level precedence case: unreadable source must win over destination capacity exhaustion.
+- [x] Asserted exact error category, complete operand-stack preservation, and readable destination preservation.
+- [x] Reused vm/vm_test.go; no production change or extra test file.
+- [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI terminal acceptance; runner queue remains unresolved.
+- Plan archive: docs/plans/2026-12-22-dictionary-copy-access-precedence-increment-2012.md.

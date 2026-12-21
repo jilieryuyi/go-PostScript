@@ -44872,3 +44872,66 @@ func TestCopyIntegerCountExtremeBoundariesAreAtomic(t *testing.T) {
 		})
 	}
 }
+
+
+func TestDictionaryCopyAccessPrecedenceOverSourceAndCapacityErrors(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	for _, tc := range []struct {
+		name string
+		sourceAccess object.Access
+		destinationAccess object.Access
+		fillDestination bool
+		wantError string
+	}{
+		{
+			name: "destination write denial precedes unreadable source",
+			sourceAccess: object.NoAccess,
+			destinationAccess: object.ReadOnly,
+			wantError: "destination dictionary is not writable",
+		},
+		{
+			name: "source read denial precedes destination capacity failure",
+			sourceAccess: object.ExecuteOnly,
+			destinationAccess: object.ReadWrite,
+			fillDestination: true,
+			wantError: "source dictionary is not readable",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx, err := NewExecutionContext(4, 4, 40)
+			if err != nil { t.Fatal(err) }
+			source, err := object.NewDictionary(1)
+			if err != nil { t.Fatal(err) }
+			destination, err := object.NewDictionary(1)
+			if err != nil { t.Fatal(err) }
+			if err := source.Put(
+				object.Object{Kind: object.LiteralNameKind, Value: "incoming"},
+				object.Object{Kind: object.IntegerKind, Value: int64(2)},
+			); err != nil { t.Fatal(err) }
+			if tc.fillDestination {
+				if err := destination.Put(
+					object.Object{Kind: object.LiteralNameKind, Value: "existing"},
+					object.Object{Kind: object.IntegerKind, Value: int64(1)},
+				); err != nil { t.Fatal(err) }
+			}
+			if err := source.SetAccess(tc.sourceAccess); err != nil { t.Fatal(err) }
+			if err := destination.SetAccess(tc.destinationAccess); err != nil { t.Fatal(err) }
+			if err := ctx.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: source}); err != nil { t.Fatal(err) }
+			if err := ctx.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: destination}); err != nil { t.Fatal(err) }
+			beforeStack := append([]object.Object(nil), ctx.OperandStack.values...)
+			beforeEntries := destination.Entries()
+			err = registry.Execute("copy", ctx)
+			if err == nil || !strings.Contains(err.Error(), tc.wantError) {
+				t.Fatalf("copy error=%v; want error containing %q", err, tc.wantError)
+			}
+			if !reflect.DeepEqual(ctx.OperandStack.values, beforeStack) {
+				t.Fatal("rejected copy changed complete operand stack")
+			}
+			// A read-only destination cannot be inspected through Entries; the
+			// full-capacity case remains readable and must retain its entry.
+			if tc.destinationAccess == object.ReadWrite && !reflect.DeepEqual(destination.Entries(), beforeEntries) {
+				t.Fatal("rejected copy changed destination dictionary entries")
+			}
+		})
+	}
+}
