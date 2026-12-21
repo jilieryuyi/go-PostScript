@@ -13,4 +13,9 @@ Ensure the zero-length Read fast path remains a no-op only after normal File val
 - [x] Extend `TestFileObjectAccessAndLifecycle` to assert `Read(nil)` after Close still reports the closed-file error.
 - [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI; repair failures.
 
-Status: planned; implementation pending.
+## Validation status
+- Go CI #5256 (`50862225661`) covers regression commit `12e24049`; its `test` job is queued with no executed steps.
+- Earlier Go CI #5253 (`50861907173`), #5252 (`50861616826`), and #5250 (`50861303375`) are also queued with no executed steps.
+- Local Go validation remains pending due to the previously observed github.com DNS resolution failure. No gofmt or test pass is claimed.
+
+Status: regression assertions committed; validation pending.
