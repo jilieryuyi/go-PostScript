@@ -648,3 +648,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Local formatting, focused/full tests, race, configured fuzz, Vet, and coverage (not run in this GitHub-only editing path).
 - [ ] Hosted CI execution and failure remediation.
 - Source commits: 4109ca3e1126de5f1d73754e21c479309e47c2a2, 8aa0b6e0ad1f9a91fec876403a0909a0bc25b193.
+
+## Increment 1802 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added readhexstring recovery coverage after a non-EOF error with a consumed high nibble.
+- [x] Added odd-nibble EOF padding coverage (ABC -> AB C0, false).
+- [x] Asserted target/stack atomicity on error and exactly-once explicit Close; no implicit close at EOF.
+- [ ] Local formatting, focused/full tests, race, configured fuzz, Vet, and coverage (not run in this GitHub-only editing path).
+- [ ] Hosted CI execution and failure remediation.
+- Source commits: edb96fc57cd2911b58bcd32df2004a20ad03c066, f2aa029bbcf7388097313c80203ff4e6f70db951.
