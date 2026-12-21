@@ -19533,3 +19533,32 @@ func TestFileReadWriteSharedEndpointInvalidWriteCountPreservesEOF(t *testing.T) 
 	}
 }
 
+func TestFileReadWriteSharedEndpointPartialWriteWithEOFErrorClearsEOF(t *testing.T) {
+	stream := &partialErrorSharedBuffer{Buffer: bytes.NewBufferString("a"), err: io.EOF}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read at EOF = %d, %v; want 0, EOF", n, err)
+	}
+
+	if n, err := file.Write([]byte("bc")); n != 1 || err != io.EOF {
+		t.Fatalf("partial Write with EOF = %d, %v; want 1, EOF", n, err)
+	}
+	if file.eof || file.pendingErr == io.EOF {
+		t.Fatalf("write progress with EOF error did not clear read EOF: eof=%v pendingErr=%v", file.eof, file.pendingErr)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
+		t.Fatalf("Read partially appended data = %d, %q, %v; want 1, b, nil", n, one[0], err)
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after appended data = %d, %v; want 0, EOF", n, err)
+	}
+}
+
