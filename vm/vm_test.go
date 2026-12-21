@@ -27285,9 +27285,9 @@ func TestDictionaryCopyMalformedAndEmptyBoundaryCases(t *testing.T) {
 		destination object.Object
 	}{
 		{"nil source payload", dictObject(nil), dictObject(mustDictionaryForCopyTest(t, 1))},
-		{"wrong source payload", {Kind: object.DictionaryKind, Value: "not a dictionary"}, dictObject(mustDictionaryForCopyTest(t, 1))},
+		{"wrong source payload", object.Object{Kind: object.DictionaryKind, Value: "not a dictionary"}, dictObject(mustDictionaryForCopyTest(t, 1))},
 		{"nil destination payload", dictObject(mustDictionaryForCopyTest(t, 1)), dictObject(nil)},
-		{"wrong destination payload", dictObject(mustDictionaryForCopyTest(t, 1)), {Kind: object.DictionaryKind, Value: "not a dictionary"}},
+		{"wrong destination payload", dictObject(mustDictionaryForCopyTest(t, 1)), object.Object{Kind: object.DictionaryKind, Value: "not a dictionary"}},
 		{"dictionary source with non-dictionary destination", dictObject(mustDictionaryForCopyTest(t, 1)), integer},
 		{"non-dictionary source with dictionary destination", integer, dictObject(mustDictionaryForCopyTest(t, 1))},
 	}

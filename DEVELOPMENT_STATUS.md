@@ -3032,3 +3032,8 @@
 - [x] #4028 gofmt failure traced to whitespace-only blank line in object/dictionary_test.go.
 - [x] Removed trailing whitespace from object/dictionary_test.go and vm/vm_test.go.
 - [ ] Hosted validation pending.
+
+### VM test compile repair
+- [x] #4028 identified two missing object.Object type names in malformed dictionary-copy test fixtures.
+- [x] Fixed both composite literals on main.
+- [ ] Latest CI validation pending.

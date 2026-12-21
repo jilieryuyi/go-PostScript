@@ -2678,3 +2678,9 @@
 - Identified a whitespace-only blank line introduced alongside the dictionary access tests.
 - Removed trailing whitespace from the touched dictionary and VM test files; no behavioral changes.
 - New commit-specific CI run is required to verify the correction.
+
+## 2026-12-21 — VM test compile repair from CI #4028
+- The completed hosted run found two malformed composite literals in vm/vm_test.go:27288 and :27290 (missing object.Object type).
+- The full test step had been skipped by the earlier gofmt failure; race and vet subsequently exposed the compile errors.
+- Corrected both malformed test fixtures; no production behavior changes.
+- Latest isolated CI run is pending.
