@@ -4162,6 +4162,52 @@ func TestPutIntervalRejectsCrossTypeSourcesAtomically(t *testing.T) {
 	}
 }
 
+// TestProcedureCompositeCopiesUseSnapshotsForOverlappingChildren verifies
+// Procedure's slice-backed Children use snapshot semantics for aliased copies.
+func TestProcedureCompositeCopiesUseSnapshotsForOverlappingChildren(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	integer := func(n int64) object.Object { return object.Object{Kind: object.IntegerKind, Value: n} }
+	value := func(items []object.Object) []int64 {
+		out := make([]int64, len(items))
+		for i, item := range items {
+			out[i], _ = item.Value.(int64)
+		}
+		return out
+	}
+	t.Run("putinterval overlapping procedure children", func(t *testing.T) {
+		backing := []object.Object{integer(1), integer(2), integer(3), integer(4)}
+		destination := object.Object{Kind: object.ProcedureKind, Children: backing[1:4]}
+		source := object.Object{Kind: object.ProcedureKind, Children: backing[0:3]}
+		ctx, err := NewExecutionContext(6, 2, 20)
+		if err != nil { t.Fatal(err) }
+		for _, operand := range []object.Object{destination, integer(0), source} {
+			if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
+		}
+		if err := registry.Execute("putinterval", ctx); err != nil { t.Fatalf("putinterval: %v", err) }
+		if got, want := value(backing), []int64{1, 1, 2, 3}; !reflect.DeepEqual(got, want) {
+			t.Fatalf("overlapping procedure putinterval = %v; want %v", got, want)
+		}
+	})
+	t.Run("copy overlapping procedure children", func(t *testing.T) {
+		backing := []object.Object{integer(1), integer(2), integer(3), integer(4)}
+		source := object.Object{Kind: object.ProcedureKind, Children: backing[0:3]}
+		destination := object.Object{Kind: object.ProcedureKind, Children: backing[1:4]}
+		ctx, err := NewExecutionContext(6, 2, 20)
+		if err != nil { t.Fatal(err) }
+		for _, operand := range []object.Object{source, destination} {
+			if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
+		}
+		if err := registry.Execute("copy", ctx); err != nil { t.Fatalf("copy: %v", err) }
+		if got, want := value(backing), []int64{1, 1, 2, 3}; !reflect.DeepEqual(got, want) {
+			t.Fatalf("overlapping procedure copy = %v; want %v", got, want)
+		}
+		result, err := ctx.OperandStack.Peek(0)
+		if err != nil || result.Kind != object.ProcedureKind || !reflect.DeepEqual(value(result.Children), []int64{1, 2, 3}) {
+			t.Fatalf("copy result = %#v, err=%v; want destination procedure view", result, err)
+		}
+	})
+}
+
 func TestStringPutIntervalAndEmptySearch(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	context, _ := NewExecutionContext(12, 2, 100)
