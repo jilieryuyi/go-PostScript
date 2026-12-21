@@ -2632,3 +2632,10 @@
 - Verified cross-type dictionary copy rejection preserves both operands.
 - Verified empty source copy at zero capacity and preservation of pre-existing destination entries.
 - Tests grouped in vm/vm_test.go. Hosted CI pending.
+
+
+## 2026-12-21 — Increment 1561 dictionary key equivalence
+- Added dictionary-copy regressions for string/name key aliases and exact integral real/integer equality.
+- Covered large integer precision (beyond exact float64 integer precision), non-integral real distinction, and NaN key rejection.
+- Reused vm/vm_test.go; no production changes or additional test files.
+- Hosted CI validation pending.
