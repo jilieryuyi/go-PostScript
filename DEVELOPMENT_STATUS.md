@@ -110,3 +110,14 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: docs/plans/2026-12-21-object-file-shared-partial-write-error-recovery-increment-1745.md.
+
+
+## Increment 1746 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added regression for Flush after an errored partial write on a shared ReadWrite endpoint.
+- [x] Verified Flush discards the accepted prefix, reaches EOF, and does not close the File.
+- [x] Verified endpoint recovery and retry of only the unwritten suffix.
+- [x] Verified suffix visibility and EOF after recovery.
+- [x] Reused partialWriteSharedStream in object/object_test.go; no production change or new test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: docs/plans/2026-12-21-object-file-shared-partial-write-flush-recovery-increment-1746.md.
