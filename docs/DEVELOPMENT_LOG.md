@@ -8508,3 +8508,8 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 覆盖 `readstring` / `readhexstring` 正好填满目标字符串的边界：运算符不得为了判断 EOF 而额外读取；应返回完整数据和 true，保持文件打开且不调用 host Close。
 - 随后使用 `read` 触发真实 EOF，确认 host Close 错误通过 `errors.Is` 传播，file 操作数保留，File 进入终态且 Close 仅调用一次。
 - 仅扩展现有 `vm/vm_test.go`，无新增测试文件或生产改动。计划：`docs/plans/2026-12-22-full-buffer-readers-defer-eof-close-increment-1815.md`。
+
+
+### CI checkpoint — reader EOF increments 1813–1815
+- 跟踪 Go CI #5192（`53d8e27`）、#5193（`93d0a29`）、#5194（`a253d95`）：目前均 queued；#5194 job `156938192072` 尚无 steps/logs，combined status 暂无检查结果。
+- 该队列尚未执行到格式化/测试步骤，因此不得将任何增量标记为 CI 通过。后续继续推进并在运行器启动后检查失败日志。
