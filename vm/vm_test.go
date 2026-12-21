@@ -32624,44 +32624,50 @@ func TestTokenFileOperatorBOSReadErrorIsAtomicAndKeepsFileOpen(t *testing.T) {
 
 func TestTokenFileOperatorBOSUndefinedObjectTypesAreAtomic(t *testing.T) {
 	for _, typeCode := range []byte{7, 8, 11, 12, 13, 14, 15} {
-		t.Run(fmt.Sprintf("type-%d", typeCode), func(t *testing.T) {
-			// One normal-header BOS object record with an unassigned type code.
-			source := []byte{128, 1, 0, 12, typeCode, 0, 0, 0, 0, 0, 0, 0, 'x'}
-			closer := &vmCountingCloser{}
-			file, err := object.NewFile(bytes.NewReader(source), nil, closer, object.FileReadOnly)
-			if err != nil {
-				t.Fatal(err)
-			}
-			context, err := NewExecutionContext(4, 2, 32)
-			if err != nil {
-				t.Fatal(err)
-			}
-			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
-			if err != nil {
-				t.Fatal(err)
-			}
-			input := object.Object{Kind: object.FileKind, Value: file}
-			if err := context.OperandStack.Push(input); err != nil {
-				t.Fatal(err)
-			}
-			program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
-			if err := interpreter.Execute(program); err == nil || !strings.Contains(err.Error(), fmt.Sprintf("undefined type code %d", typeCode)) {
-				t.Fatalf("file token error = %v; want undefined object type %d", err, typeCode)
-			}
-			if context.OperandStack.Len() != 1 {
-				t.Fatalf("operand stack depth = %d; want original file only", context.OperandStack.Len())
-			}
-			got, err := context.OperandStack.Peek(0)
-			if err != nil || got.Kind != object.FileKind || got.Value != file {
-				t.Fatalf("operand after undefined BOS type = %#v, err=%v; want original file", got, err)
-			}
-			if file.IsClosed() || closer.calls != 0 {
-				t.Fatalf("undefined non-EOF BOS type closed file: closed=%v calls=%d", file.IsClosed(), closer.calls)
-			}
-			next, err := readStreamByte(file, "test")
-			if err != nil || next != 'x' {
-				t.Fatalf("byte after undefined BOS record = %q, err=%v; want x", next, err)
-			}
-		})
+		for _, executable := range []bool{false, true} {
+			t.Run(fmt.Sprintf("type-%d/executable-%t", typeCode, executable), func(t *testing.T) {
+				// The executable bit is orthogonal to the undefined 7-bit type code.
+				recordType := typeCode
+				if executable {
+					recordType |= 0x80
+				}
+				source := []byte{128, 1, 0, 12, recordType, 0, 0, 0, 0, 0, 0, 0, 'x'}
+				closer := &vmCountingCloser{}
+				file, err := object.NewFile(bytes.NewReader(source), nil, closer, object.FileReadOnly)
+				if err != nil {
+					t.Fatal(err)
+				}
+				context, err := NewExecutionContext(4, 2, 32)
+				if err != nil {
+					t.Fatal(err)
+				}
+				interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+				if err != nil {
+					t.Fatal(err)
+				}
+				input := object.Object{Kind: object.FileKind, Value: file}
+				if err := context.OperandStack.Push(input); err != nil {
+					t.Fatal(err)
+				}
+				program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+				if err := interpreter.Execute(program); err == nil || !strings.Contains(err.Error(), fmt.Sprintf("undefined type code %d", typeCode)) {
+					t.Fatalf("file token error = %v; want undefined object type %d", err, typeCode)
+				}
+				if context.OperandStack.Len() != 1 {
+					t.Fatalf("operand stack depth = %d; want original file only", context.OperandStack.Len())
+				}
+				got, err := context.OperandStack.Peek(0)
+				if err != nil || got.Kind != object.FileKind || got.Value != file {
+					t.Fatalf("operand after undefined BOS type = %#v, err=%v; want original file", got, err)
+				}
+				if file.IsClosed() || closer.calls != 0 {
+					t.Fatalf("undefined non-EOF BOS type closed file: closed=%v calls=%d", file.IsClosed(), closer.calls)
+				}
+				next, err := readStreamByte(file, "test")
+				if err != nil || next != 'x' {
+					t.Fatalf("byte after undefined BOS record = %q, err=%v; want x", next, err)
+				}
+			})
+		}
 	}
 }
