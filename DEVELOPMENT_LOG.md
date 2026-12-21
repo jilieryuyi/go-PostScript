@@ -5826,3 +5826,12 @@
 - Confirmed the views can continue to mutate shared bytes under their own ReadWrite attributes after the source object becomes ReadOnly.
 - No production change; no new test file.
 - Source test commit: c144dc843a06f906e175d5abb952a9654c10e577. Local Go validation not executed; CI result pending.
+
+
+## 2026-12-22 — Increment 1986
+- Audited String.PutRange and the VM putinterval path. String.PutRange performs overlap-safe copy after validating destination access and bounds; putinterval obtains source bytes as a detached snapshot.
+- Added grouped VM regression coverage in vm/vm_test.go for overlapping String views: shift right, shift left, and same-range replacement.
+- Verified final backing-string contents and successful operand stack consumption.
+- No production defect found in this path; no production code change and no new test file.
+- Test commits: 2e52becc134cb4797287abb0e628891125726372, 917e86db8a667ea2e795cbd14c8ba4f1fe1087b7.
+- Local Go validation not executed; hosted CI must validate the final source SHA.
