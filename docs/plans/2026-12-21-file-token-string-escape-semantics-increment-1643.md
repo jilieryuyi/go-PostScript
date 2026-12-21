@@ -20,3 +20,7 @@ Strengthen the VM-level contract for PostScript string decoding through the file
 
 ## Progress
 Implementation is committed to `main`; hosted validation is pending. No production-code change was needed because the Lexer already implements these escape rules; this increment adds the missing file-token/VM integration assertions.
+
+## Follow-up
+- [x] Assert through the runtime `*object.String` payload and its `Text()` method, matching the VM object representation.
+- Source follow-up commit: e91ffe9.
