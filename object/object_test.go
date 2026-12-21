@@ -15078,6 +15078,29 @@ func (r *noProgressAfterFirstByteReader) Read(p []byte) (int, error) {
 	return 0, nil
 }
 
+type partialWriteSharedStream struct {
+	data []byte
+	writeErr error
+	writeLimit int
+}
+
+func (s *partialWriteSharedStream) Read(p []byte) (int, error) {
+	if len(s.data) == 0 { return 0, io.EOF }
+	n := copy(p, s.data)
+	s.data = s.data[n:]
+	if len(s.data) == 0 { return n, io.EOF }
+	return n, nil
+}
+
+func (s *partialWriteSharedStream) Write(p []byte) (int, error) {
+	n := len(p)
+	if s.writeLimit >= 0 && n > s.writeLimit { n = s.writeLimit }
+	s.data = append(s.data, p[:n]...)
+	return n, s.writeErr
+}
+
+func (s *partialWriteSharedStream) Len() int { return len(s.data) }
+
 func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 	t.Run("flush-capable writer", func(t *testing.T) {
 		writer := &flushTestWriter{}
@@ -15306,6 +15329,43 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
 			t.Fatalf("Read after appended data = %d, %v; want EOF", n, err)
 		}
+	})
+
+	t.Run("repeated input Flush remains stable at EOF", func(t *testing.T) {
+		reader := &sequenceFileReader{results: []fileReadResult{{data: []byte("drain")}, {err: io.EOF}, {data: []byte("must not be read")}}}
+		file, err := NewFile(reader, nil, nil, FileReadOnly)
+		if err != nil { t.Fatal(err) }
+		for attempt := 1; attempt <= 3; attempt++ {
+			if err := file.Flush(); err != nil { t.Fatalf("Flush attempt %d: %v", attempt, err) }
+		}
+		if len(reader.results) != 1 {
+			t.Fatalf("remaining scripted reads = %d, want 1 (repeated Flush must not read past EOF)", len(reader.results))
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != -1 {
+			t.Fatalf("BytesAvailable after repeated Flush = %d, %v; want -1", available, err)
+		}
+	})
+
+	t.Run("partial shared write error still exposes appended bytes after EOF", func(t *testing.T) {
+		writeErr := errors.New("partial shared write failed")
+		stream := &partialWriteSharedStream{data: []byte("old"), writeErr: writeErr, writeLimit: 2}
+		file, err := NewFile(stream, stream, nil, FileReadWrite)
+		if err != nil { t.Fatal(err) }
+		var data [4]byte
+		if n, err := file.Read(data[:]); n != 3 || err != nil || string(data[:n]) != "old" {
+			t.Fatalf("initial Read = %d, %q, %v; want 3, old, nil", n, data[:n], err)
+		}
+		if n, err := file.Read(data[:]); n != 0 || err != io.EOF { t.Fatalf("initial EOF = %d, %v; want EOF", n, err) }
+		if n, err := file.Write([]byte("new")); n != 2 || !errors.Is(err, writeErr) {
+			t.Fatalf("partial Write = %d, %v; want 2 and writer error", n, err)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 2 {
+			t.Fatalf("BytesAvailable after partial shared write = %d, %v; want 2", available, err)
+		}
+		if n, err := file.Read(data[:]); n != 2 || err != nil || string(data[:n]) != "ne" {
+			t.Fatalf("Read partial appended data = %d, %q, %v; want 2, ne, nil", n, data[:n], err)
+		}
+		if n, err := file.Read(data[:]); n != 0 || err != io.EOF { t.Fatalf("EOF after partial append = %d, %v; want EOF", n, err) }
 	})
 
 	t.Run("read-write writer flush failure leaves input state untouched", func(t *testing.T) {
