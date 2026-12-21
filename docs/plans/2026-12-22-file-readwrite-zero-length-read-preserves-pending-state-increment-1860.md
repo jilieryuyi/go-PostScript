@@ -11,7 +11,8 @@ Lock down zero-length Read semantics so an empty read is a true no-op: it must n
 - Keep all tests in object/object_test.go and reuse existing fixtures.
 
 ## Progress
-- [ ] Add regression coverage for empty Read no-op semantics.
+- [x] Add regression coverage in `object/object_test.go` for nil and non-nil empty reads preserving `UnreadByte` eligibility.
+- [x] Add coverage that an empty read does not consume a deferred EOF, and that the pushed-back final byte is delivered before EOF.
 - [ ] Run gofmt and focused/full Go tests.
 - [ ] Run Race, configured Fuzz, Vet, coverage gates, and hosted CI; repair failures without stopping development.
 
