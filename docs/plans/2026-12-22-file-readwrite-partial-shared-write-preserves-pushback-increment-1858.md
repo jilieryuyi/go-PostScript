@@ -13,7 +13,8 @@ Verify a shared ReadWrite endpoint that accepts some bytes and returns an error 
 - Keep all related tests in object/object_test.go; no new fixture unless required.
 
 ## Progress
-- [ ] Add regression for pushback + EOF + partial shared Write with error.
+- [x] Add regression for pushback + EOF + partial shared Write with error in `object/object_test.go`.
+- [x] Verify accepted byte count/error, retained pushback, combined availability, exact-once `ab` delivery, stable EOF, and open-file state.
 - [ ] Run gofmt and focused/full Go tests.
 - [ ] Run Race, configured Fuzz, Vet, coverage gates, and hosted CI; repair failures without stopping development.
 
