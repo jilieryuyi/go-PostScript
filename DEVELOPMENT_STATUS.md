@@ -2385,3 +2385,14 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Hosted CI run for source SHA `4fa9f11c697f39a9a1d673de098e210c5ede8a57` is queued; no Runner steps have executed.
 - [ ] Runtime validation remains pending; no test pass is claimed.
 - Plan archive: docs/plans/2026-12-22-mark-operator-capacity-atomicity-increment-2035.md.
+
+
+## Increment 2036 — IMPLEMENTED / VALIDATION PENDING
+- [x] dup at full operand-stack capacity returns ErrStackOverflow and preserves the original value.
+- [x] count at full operand-stack capacity returns ErrStackOverflow and preserves the original value.
+- [x] exch with one operand returns ErrStackUnderflow and preserves that operand.
+- [x] exch at exact capacity swaps values without changing stack depth or losing array identity / Executable metadata.
+- [x] Tests grouped in vm/vm_test.go; no production change or additional test file.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
+- [ ] Hosted CI terminal result pending.
+- Plan archive: docs/plans/2026-12-22-basic-stack-operator-atomicity-increment-2036.md.
