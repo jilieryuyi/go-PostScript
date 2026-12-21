@@ -6259,5 +6259,5 @@
 - Added a grouped regression in vm/vm_test.go with an unrelated lower stack sentinel. It verifies the initial close error preserves the entire stack, the File is terminally closed, and the host closer runs once.
 - Verified a retry of closefile succeeds against the already-closed File, consumes only the file operand, and does not invoke the host closer again.
 - No production change was justified; no new test file was created.
-- Test commit: 416b5bd5f843860283dc2f094ca7106196b8fdf7. Plan archive: docs/plans/2026-12-22-closefile-terminal-error-retry-increment-2067.md.
+- Test commit: 416b5bd5f843860283dc2f094ca7106196b8fdf7; formatting follow-up: aaff776b29f6002f3cd5c1366de6141e4240d40d. Plan archive: docs/plans/2026-12-22-closefile-terminal-error-retry-increment-2067.md.
 - Runtime tests not executed; hosted CI result pending.
