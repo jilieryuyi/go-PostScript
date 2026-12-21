@@ -1225,3 +1225,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Reused vm/vm_test.go; no production code change and no additional test file.
 - [ ] gofmt, focused/full tests, Race, Fuzz, Vet, coverage gates, and hosted CI.
 - Test commits: 563d8e11ff5c5f868ccac6d31f16ca57579f6bdc, e170dd187d76100517042fcea784947107060b6a; plan archive: docs/plans/2026-12-22-vm-callback-budget-accounting-consistency-increment-1903.md.
+
+## Increment 1904 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added nested managed executable-array expansion overflow regression.
+- [x] Verifies atomic rollback preserves the original executable array object on the operand stack, restores caller-owned execution-stack attachment/content, clears interpreter backing slots, and releases the guard.
+- [x] Verifies same-interpreter reuse after the failure.
+- [x] Reused vm/vm_test.go; no production code change and no additional test file.
+- [ ] gofmt, focused/full tests, Race, Fuzz, Vet, coverage gates, and hosted CI.
+- Test commit: d4cc8f9c46c3e829345eb716b9669aff49ebb77a; plan archive: docs/plans/2026-12-22-nested-managed-array-expansion-rollback-increment-1904.md.
