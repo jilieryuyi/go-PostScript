@@ -503,3 +503,19 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Hosted CI execution and failure remediation.
 - Source commit: 9679f989d00888727819e9e82836b0ccfacdd0c5.
 - Plan: docs/plans/2026-12-21-object-file-readwrite-flush-drain-retry-increment-1784.md.
+
+
+## Increment 1785 — COMPLETE (AUDIT)
+- [x] Audited Close ordering, terminal state, endpoint release, joined errors, idempotency, and concurrent serialization.
+- [x] Confirmed existing regression tests cover these boundaries; intentionally avoided redundant tests and helper files.
+- Status: audit complete; no code change needed.
+- Plan: docs/plans/2026-12-21-object-file-close-lifecycle-audit-increment-1785.md.
+
+## Increment 1786 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added VM-level ReadWrite flushfile retry regression in vm/vm_test.go.
+- [x] Asserted failed output Flush does not drain input, close the file, or consume the operand.
+- [x] Asserted retry flushes output again, drains input through EOF, consumes the operand, and keeps the file open.
+- [ ] Local formatting, focused/full tests, race, configured fuzz, Vet, and coverage (not run in this GitHub-only editing path).
+- [ ] Hosted CI execution and failure remediation.
+- Source commit: 3a48ee12e8500d7a8f89b78455bba65dc01ad360.
+- Plan: docs/plans/2026-12-21-vm-readwrite-flushfile-retry-increment-1786.md.
