@@ -14445,6 +14445,41 @@ func TestReadWriteFileCanReadDataWrittenAfterEOFOnSharedEndpoint(t *testing.T) {
 }
 
 func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
+	t.Run("zero-length Read preserves pushback and deferred error", func(t *testing.T) {
+		readErr := errors.New("shared endpoint read failure")
+		stream := &sharedDeferredErrorStream{data: []byte("x"), readErr: readErr}
+		file, err := NewFile(stream, stream, nil, FileReadWrite)
+		if err != nil { t.Fatal(err) }
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'x' {
+			t.Fatalf("initial Read = %d, %q, %v; want 1, x, nil", n, one[0], err)
+		}
+		if err := file.UnreadByte(); err != nil { t.Fatal(err) }
+		if n, err := file.Read(nil); n != 0 || err != nil {
+			t.Fatalf("zero-length Read with pushback = %d, %v; want 0, nil", n, err)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 1 {
+			t.Fatalf("BytesAvailable after zero-length Read = %d, %v; want 1", available, err)
+		}
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'x' {
+			t.Fatalf("Read preserved pushback = %d, %q, %v; want 1, x, nil", n, one[0], err)
+		}
+		if n, err := file.Read(nil); n != 0 || err != nil {
+			t.Fatalf("zero-length Read with deferred error = %d, %v; want 0, nil", n, err)
+		}
+		if n, err := file.Read(one[:]); n != 0 || !errors.Is(err, readErr) {
+			t.Fatalf("Read deferred error after zero-length Read = %d, %v; want original error", n, err)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 0 {
+			t.Fatalf("BytesAvailable after deferred error = %d, %v; want 0", available, err)
+		}
+		if n, err := file.Write([]byte("y")); n != 1 || err != nil {
+			t.Fatalf("Write after error delivery = %d, %v; want 1, nil", n, err)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 1 {
+			t.Fatalf("BytesAvailable after recovery write = %d, %v; want 1", available, err)
+		}
+	})
 	t.Run("non-EOF deferred error is delivered before appended bytes", func(t *testing.T) {
 		readErr := errors.New("shared endpoint read failure")
 		stream := &sharedDeferredErrorStream{data: []byte("x"), readErr: readErr}
