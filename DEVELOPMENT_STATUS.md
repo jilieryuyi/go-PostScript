@@ -3384,3 +3384,12 @@
 - [x] Group file-token tests in vm/vm_test.go; no new test file.
 - [ ] Hosted CI acceptance: formatting, full tests, Race, three Fuzz targets, Vet, and Lexer/Parser 100% statement coverage.
 - Plan: docs/plans/2026-12-21-postscript-file-token-operator-increment-1599.md.
+
+
+## Increment 1600 — IMPLEMENTED / CI PENDING
+- [x] Added File.BytesAvailable() with EOF tracking and non-blocking Len()/Buffered() support.
+- [x] Includes a pending pushback byte; returns -1 after observed EOF or when availability cannot be determined.
+- [x] Added standard LanguageLevel 1 bytesavailable operator.
+- [x] Added known/unknown/EOF/access tests in existing object/object_test.go and vm/vm_test.go.
+- [ ] Hosted CI acceptance: formatting, full tests, Race, Fuzz, Vet, Lexer/Parser 100% statement coverage.
+- Plan: docs/plans/2026-12-21-postscript-bytesavailable-increment-1600.md.
