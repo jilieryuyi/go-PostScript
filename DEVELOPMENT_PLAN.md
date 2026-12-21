@@ -3999,3 +3999,13 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
 - [ ] Hosted CI reconciliation and fixes if needed.
 - Plan: docs/plans/2026-12-21-vm-token-string-reader-deferred-eof-close-error-increment-1705.md.
+
+
+## Increment 1706 — Token → read deferred-EOF close failure
+- [x] Add a token → read case where the reader reports a complete token/delimiter together with deferred EOF.
+- [x] Verify token succeeds, then read propagates the failing EOF Close without consuming operands.
+- [x] Verify terminal close and closed-file retry without a second close attempt.
+- [x] Reuse vm/vm_test.go; no new test source file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
+- [ ] Hosted CI reconciliation and fixes if needed.
+- Plan: docs/plans/2026-12-21-vm-token-read-deferred-eof-close-error-increment-1706.md.
