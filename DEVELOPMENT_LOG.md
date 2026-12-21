@@ -5843,3 +5843,11 @@
 - Asserted each failure preserves all three operands and the shared backing bytes.
 - No production defect found; no production change and no new test file.
 - Test commit: a484cbcdc2e33b04c3c6789118527212eeae9217. Local Go validation not executed; hosted CI pending.
+
+
+## 2026-12-22 — Increment 1988
+- Audited putinterval composite dispatch and added regression coverage that Array and String source/destination types are not implicitly coerced.
+- Added Array destination with String source and String destination with Array source cases.
+- Asserted type mismatch errors preserve all operands and destination contents.
+- No production defect found; no production change and no new test file.
+- Test commit: f239f483b6eef96e49ebbf8cda292fd6e6c32a36. Local Go validation not executed; hosted CI pending.
