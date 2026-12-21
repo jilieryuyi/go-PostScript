@@ -36630,3 +36630,68 @@ func TestCloseFileOperatorDiscardsDeferredReadError(t *testing.T) {
 		t.Fatalf("underlying Close calls after idempotent close = %d; want 1", closer.calls)
 	}
 }
+
+
+func TestFlushFileFailureThenCloseFileClosesPreservedInputState(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(4, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	readErr := errors.New("deferred input error retained by failed flushfile")
+	closer := &vmCountingCloser{}
+	reader := &vmDataAndErrorReader{data: []byte("X"), err: readErr}
+	file, err := object.NewFile(reader, nil, closer, object.FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'X' {
+		t.Fatalf("initial Read = %d, %q, %v; want 1, X, nil", n, one[0], err)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte: %v", err)
+	}
+
+	fileObject := object.Object{Kind: object.FileKind, Value: file}
+	if err := context.OperandStack.Push(fileObject); err != nil {
+		t.Fatal(err)
+	}
+	flushProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "flushfile", Executable: true}}}
+	if err := interpreter.Execute(flushProgram); !errors.Is(err, readErr) {
+		t.Fatalf("flushfile with deferred input error = %v; want %v", err, readErr)
+	}
+	if context.OperandStack.Len() != 1 {
+		t.Fatalf("operand stack after failed flushfile = %#v; want original file", context.OperandStack.values)
+	}
+	if file.IsClosed() || closer.calls != 0 {
+		t.Fatalf("file lifecycle after failed flushfile: closed=%v calls=%d; want open / 0", file.IsClosed(), closer.calls)
+	}
+
+	// closefile must still be able to finalize the file while both the
+	// pushback byte and deferred reader error remain owned by the File.
+	closeProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "closefile", Executable: true}}}
+	if err := interpreter.Execute(closeProgram); err != nil {
+		t.Fatalf("closefile after failed flushfile: %v", err)
+	}
+	if context.OperandStack.Len() != 0 {
+		t.Fatalf("operand stack after closefile = %#v; want consumed file operand", context.OperandStack.values)
+	}
+	if !file.IsClosed() || closer.calls != 1 {
+		t.Fatalf("file lifecycle after closefile: closed=%v calls=%d; want closed / 1", file.IsClosed(), closer.calls)
+	}
+	if err := file.Close(); err != nil {
+		t.Fatalf("idempotent Close: %v", err)
+	}
+	if closer.calls != 1 {
+		t.Fatalf("underlying close calls after repeated Close = %d; want 1", closer.calls)
+	}
+}
