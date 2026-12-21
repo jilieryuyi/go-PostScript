@@ -3637,3 +3637,11 @@
 - Reused `vm/vm_test.go`; no additional test file or helper file.
 - Plan: `docs/plans/2026-12-21-vm-bos-ascii-string-name-continuity-increment-1674.md`.
 - Hosted CI validation pending.
+
+
+## 2026-12-21 — Increment 1675: BOS-to-ASCII composite continuity
+- Added eight integration cases for four BOS encodings and normal/extended headers.
+- Exercised successive VM `token` calls over a BOS root, nested ASCII array, nested ASCII dictionary, and trailing literal name.
+- Kept tests in `vm/vm_test.go` without creating another test file.
+- Plan: `docs/plans/2026-12-21-vm-bos-ascii-composite-continuity-increment-1675.md`.
+- Hosted CI validation pending.
