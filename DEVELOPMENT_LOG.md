@@ -5692,3 +5692,14 @@
 - 计划归档：docs/plans/2026-12-22-procedure-array-operators-increment-1968.md。
 
 - 增量复核补充了成功路径：put/putinterval 对过程元素的修改，以及 copy 在过程源与过程目标之间的复制；回归继续放在 vm/vm_test.go。测试提交：594a91d4a525662e5ea998f686dbeb9711d10107，CI #5382 queued。
+
+
+## 2026-12-22 — Increment 1969: procedure access permissions and array views
+- 继续审计发现 ProcedureKind 缺少独立访问权限状态，readonly/executeonly/noaccess 之前无法应用到过程对象。
+- 在 Identity 上增加共享、单向收紧的访问状态；过程对象副本共享 Identity，因此权限限制能跨句柄生效。
+- readonly、executeonly、noaccess 现支持过程；rcheck/wcheck 返回对应权限。length/get/区间访问/数组访问/bind/forall source 根据读权限校验；put/putinterval/copy/astore 根据写权限校验。
+- ReadOnly 和 ExecuteOnly 过程仍可执行，NoAccess 过程不能调度执行；控制操作入口也统一检查执行权限。
+- 修复 getinterval 的权限泄漏：过程区间现在返回共享底层元素存储的 ArrayView，并继承创建时的访问级别，避免 readonly 过程通过区间视图重新获得写权限。
+- 在现有 vm/vm_test.go 增加别名权限共享、readonly 写入拒绝、executeonly 读取拒绝但可执行、noaccess 执行拒绝、区间视图权限测试。
+- CI #5383–#5393 最新采样仍全部 queued；尚无本地 Go 执行结果，不将排队视为通过。
+- 计划归档：docs/plans/2026-12-22-procedure-access-permissions-increment-1969.md。
