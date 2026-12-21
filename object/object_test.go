@@ -15297,6 +15297,36 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 		}
 	})
 
+	t.Run("writer can recover after a failed flush", func(t *testing.T) {
+		flushErr := errors.New("temporary flush failure")
+		writer := &flushTestWriter{flushErr: flushErr}
+		file, err := NewFile(nil, writer, nil, FileWriteOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := file.Write([]byte("first")); err != nil {
+			t.Fatalf("initial Write: %v", err)
+		}
+		if err := file.Flush(); !errors.Is(err, flushErr) {
+			t.Fatalf("first Flush = %v; want %v", err, flushErr)
+		}
+		if file.IsClosed() {
+			t.Fatal("failed Flush closed the file")
+		}
+		writer.flushErr = nil
+		if err := file.Write([]byte("second")); err != nil {
+			t.Fatalf("Write after failed Flush: %v", err)
+		}
+		if err := file.Flush(); err != nil {
+			t.Fatalf("retry Flush: %v", err)
+		}
+		if writer.flushes != 2 {
+			t.Fatalf("flush count = %d; want 2", writer.flushes)
+		}
+		if got := writer.String(); got != "firstsecond" {
+			t.Fatalf("writer contents = %q; want firstsecond", got)
+		}
+	})
 	t.Run("writer without buffering", func(t *testing.T) {
 		file, err := NewFile(nil, &bytes.Buffer{}, nil, FileWriteOnly)
 		if err != nil {
