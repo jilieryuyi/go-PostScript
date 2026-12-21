@@ -29275,7 +29275,6 @@ func TestTokenOperatorRemainderInheritsReadOnlyAccess(t *testing.T) {
 	}
 }
 
-
 func TestFileReadWriteAndClosefileOperators(t *testing.T) {
 	registry, err := NewStandardOperatorRegistryWithError()
 	if err != nil {
