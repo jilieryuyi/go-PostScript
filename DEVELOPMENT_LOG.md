@@ -4525,3 +4525,12 @@
 - Reused object/object_test.go; no new test file.
 - Commit: 3fc1f8b593be265f580aa141e29db94c4b7587f0.
 - CI #5134 / run 50833406009 is queued; runs #5131–#5133 are also queued. No hosted test result or local execution is claimed.
+
+
+## 2026-12-21 — Increment 1773: partial shared writes and deferred EOF
+- Audited File.Write's shared-endpoint recovery condition: EOF is cleared only when the writer reports n>0, even if the same Write also returns an error.
+- Added two tests in object/object_test.go: partial append with a writer error, and a zero-byte failed write that must preserve deferred EOF.
+- The partial-write case verifies the original writer error remains observable while the appended prefix becomes readable; the control case verifies EOF is not cleared without appended bytes.
+- Added a small embedded test endpoint helper in the same test file; no extra test file.
+- Source commit: 7c6b465a4661d621cb99a57b8c8f1d967501c56c.
+- CI at planning time: #5135 queued, #5134 queued, #5133 queued, #5132 queued, #5131 queued, #5130 queued. Local execution is not available through the current GitHub connection.
