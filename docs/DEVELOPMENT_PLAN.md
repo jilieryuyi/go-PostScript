@@ -7828,3 +7828,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - Status: regression authored; runtime/CI validation pending.
 - Test commits: `a1e5a912af549b5c4b7bbb834e3d4245e4c31a4c`, correction `2adce6d51f84b00a0f10a0297b5d0d6935c8c1de`; plan update `edc71cd177c23f96201007e3871d6f3ccbbe29c9`.
 - Plan: `docs/plans/2026-12-22-search-substring-access-isolation-increment-2033.md`.
+
+
+## Increment 2034 — 2026-12-22: write-string access matrix
+- [x] Extend the existing grouped write-string operator test for both `writestring` and `writehexstring`.
+- [x] Verify ReadOnly strings are readable inputs and produce exact raw/uppercase-hex output.
+- [x] Verify ExecuteOnly and NoAccess strings fail before writing, preserve complete operands/access, and do not mutate shared bytes (checked through independent view).
+- [x] No production change or new test file.
+- [ ] Runtime tests and hosted CI terminal result.
+- Status: regression authored; runtime/CI validation pending.
+- Test commits: `e08b1890b8f5743aec31f681b1925a60788d67ce`, correction `4c0b66d1aaba2c11ca58d07e82d33069ee34c3a1`; plan update `a0269509350321077812ff6f91959d0ef1c705ce`.
+- Plan: `docs/plans/2026-12-22-write-string-access-matrix-increment-2034.md`.
