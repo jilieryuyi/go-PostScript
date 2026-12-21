@@ -2549,3 +2549,12 @@
 - [x] Reused existing vm/vm_test.go; no new test file or production changes.
 - [ ] Hosted CI acceptance.
 - Plan: `docs/plans/2026-12-21-postscript-string-interval-aliasing-increment-1555.md`.
+
+
+### Increment 1556 — IMPLEMENTED / CI PENDING
+- [x] ReadOnly getinterval view inherits access and rejects direct and operator mutation.
+- [x] ReadOnly search result views inherit access and remain readable but unwritable.
+- [x] ExecuteOnly/NoAccess getinterval and search failures preserve operands.
+- [x] Reused existing vm/vm_test.go; no production changes or new test files.
+- [ ] Hosted CI acceptance.
+- Plan: `docs/plans/2026-12-21-postscript-string-access-aliasing-increment-1556.md`.
