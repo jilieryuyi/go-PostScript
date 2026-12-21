@@ -952,3 +952,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Reused object/object_test.go and existing fixture; no new test file or production change.
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, coverage, and hosted CI.
 - Plan: `docs/plans/2026-12-22-file-readwrite-partial-write-eof-increment-1849.md`.
+
+## Increment 1850 — IMPLEMENTED / VALIDATION PENDING
+- [x] Successful shared output Flush clears stale read-side EOF before input drain.
+- [x] Added regression for staged bytes published after previously observed EOF.
+- [x] Verified published bytes are drained, EOF is re-latched, and file remains open.
+- [x] Reused object/object_test.go; no new test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, coverage, and hosted CI.
+- Plan: `docs/plans/2026-12-22-file-readwrite-shared-flush-after-eof-increment-1850.md`.
