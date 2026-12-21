@@ -49118,3 +49118,59 @@ func TestManagedCompositeNestedGetIntervalBoundsAreRelativeAndAtomic(t *testing.
 		})
 	})
 }
+
+
+func TestCloseFileOperatorCloseErrorPreservesOperandAndFinalizes(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(4, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	closeErr := errors.New("host close failed")
+	closer := &vmCountingCloser{err: closeErr}
+	file, err := object.NewFile(strings.NewReader("input"), nil, closer, object.FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fileValue := object.Object{Kind: object.FileKind, Value: file}
+	sentinel := object.Object{Kind: object.IntegerKind, Value: int64(73)}
+	if err := context.OperandStack.Push(sentinel); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(fileValue); err != nil {
+		t.Fatal(err)
+	}
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "closefile", Executable: true}}}
+
+	before := append([]object.Object(nil), context.OperandStack.values...)
+	if err := interpreter.Execute(program); !errors.Is(err, closeErr) {
+		t.Fatalf("closefile error = %v; want %v", err, closeErr)
+	}
+	if !reflect.DeepEqual(context.OperandStack.values, before) {
+		t.Fatalf("operand stack after close error = %#v; want %#v", context.OperandStack.values, before)
+	}
+	if !file.IsClosed() || closer.calls != 1 {
+		t.Fatalf("file lifecycle after close error: closed=%v calls=%d; want closed / 1", file.IsClosed(), closer.calls)
+	}
+
+	// Close is terminal even when the host closer fails. Retrying the
+	// PostScript operator must therefore consume the preserved operand without
+	// invoking the underlying closer a second time.
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("closefile retry after terminal close error: %v", err)
+	}
+	if !reflect.DeepEqual(context.OperandStack.values, []object.Object{sentinel}) {
+		t.Fatalf("operand stack after successful retry = %#v; want sentinel only", context.OperandStack.values)
+	}
+	if closer.calls != 1 {
+		t.Fatalf("underlying close calls after retry = %d; want 1", closer.calls)
+	}
+}
