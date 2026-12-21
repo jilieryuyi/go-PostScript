@@ -859,3 +859,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Reused object/object_test.go and bytes.Reader; no new test file or production change.
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, coverage, and hosted CI.
 - Plan: `docs/plans/2026-12-22-file-zero-length-read-unread-eligibility-increment-1837.md`.
+
+## Increment 1838 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added a deferred-EOF zero-length Read regression using the existing reader fixture.
+- [x] Verified `Read(nil)` preserves the queued EOF and later reads deliver and retain stable EOF.
+- [x] Reused object/object_test.go; no new test file or production change.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, coverage, and hosted CI.
+- Plan: `docs/plans/2026-12-22-file-zero-length-read-deferred-eof-increment-1838.md`.
