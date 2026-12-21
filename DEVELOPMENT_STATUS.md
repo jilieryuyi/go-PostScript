@@ -2810,3 +2810,10 @@
 - [x] Existing atomicity assertions verify stack depth and operand preservation.
 - [ ] Hosted CI acceptance pending.
 - Plan: `docs/plans/2026-12-21-postscript-exp-negative-zero-negative-exponent-increment-1539.md`.
+
+
+## Increment 1540 — IMPLEMENTED / CI PENDING
+- [x] Added three non-finite `exp` input cases: NaN base, NaN exponent, and negative-infinite exponent.
+- [x] Existing atomicity checks ensure operands remain unchanged on error.
+- [ ] Hosted CI acceptance.
+- Plan: `docs/plans/2026-12-21-postscript-exp-nonfinite-input-matrix-increment-1540.md`.

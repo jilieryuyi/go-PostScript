@@ -2474,3 +2474,9 @@
 - Added `exp` negative-zero base with negative even and odd exponents to the invalid-input atomicity matrix.
 - Existing assertions check that the failed operation preserves both operands and stack depth.
 - Reused `vm/vm_test.go`; no production change or new test file. Hosted CI pending.
+
+
+## 2026-12-21 — Increment 1540 implementation checkpoint
+- Extended `exp` invalid-input coverage with NaN base, NaN exponent, and negative-infinite exponent.
+- Reused existing stack atomicity assertions in `vm/vm_test.go`; no new test file or production change.
+- Hosted CI pending.

@@ -2410,3 +2410,11 @@
 - [x] Reuse existing `vm/vm_test.go`; no new test file or production change.
 - [ ] Hosted CI acceptance.
 - Plan: `docs/plans/2026-12-21-postscript-exp-negative-zero-negative-exponent-increment-1539.md`.
+
+
+### Increment 1540 — IMPLEMENTED / CI PENDING
+- [x] Add NaN base, NaN exponent, and negative-infinite exponent cases for `exp`.
+- [x] Reuse existing invalid-input atomicity assertions in `vm/vm_test.go`.
+- [x] No production change or new test file.
+- [ ] Hosted CI acceptance.
+- Plan: `docs/plans/2026-12-21-postscript-exp-nonfinite-input-matrix-increment-1540.md`.
