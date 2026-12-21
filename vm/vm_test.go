@@ -40368,8 +40368,9 @@ func TestNestedExecuteErrorPreservesSharedDictionaryCompositeMutations(t *testin
 	if !handled {
 		t.Fatal("outer callback did not handle inner error")
 	}
-	if outerContext.DictionaryStack.Len() != 2 || outerContext.DictionaryStack.CurrentOrNil() != outerUser {
-		t.Fatal("outer dictionary scope did not close cleanly")
+	currentOuterDictionary, currentErr := outerContext.DictionaryStack.Current()
+	if outerContext.DictionaryStack.Len() != 2 || currentErr != nil || currentOuterDictionary != outerUser {
+		t.Fatalf("outer dictionary scope did not close cleanly: current=%p err=%v", currentOuterDictionary, currentErr)
 	}
 	if context := innerContext; context.ExecutionStack != nil || context.executionGuard.isActive() {
 		t.Fatal("inner context retained execution resources")
