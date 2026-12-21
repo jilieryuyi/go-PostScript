@@ -42016,3 +42016,40 @@ func TestProcedureRCheckAndWCheckPermissions(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCompositeAccessRestrictionsPropagateAcrossViews(t *testing.T) {
+	procedure := object.Object{
+		Kind: object.ProcedureKind,
+		Identity: &object.Identity{},
+		Children: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}, {Kind: object.IntegerKind, Value: int64(2)}},
+	}
+	procedureInterval, err := object.ArrayViewForIdentity(procedure.Children[:1], procedure.Identity)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := procedure.Identity.SetAccess(object.ReadOnly); err != nil {
+		t.Fatalf("restrict procedure: %v", err)
+	}
+	if procedureInterval.Access() != object.ReadOnly {
+		t.Fatalf("procedure interval access = %v, want ReadOnly after parent restriction", procedureInterval.Access())
+	}
+	if err := procedureInterval.Put(0, object.Object{Kind: object.IntegerKind, Value: int64(9)}); err == nil {
+		t.Fatal("procedure interval remained writable after parent became readonly")
+	}
+
+	array := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(3)}, {Kind: object.IntegerKind, Value: int64(4)}})
+	view, err := array.Slice(0, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := array.SetAccess(object.ExecuteOnly); err != nil {
+		t.Fatalf("restrict array: %v", err)
+	}
+	if view.Access() != object.ExecuteOnly {
+		t.Fatalf("array view access = %v, want ExecuteOnly after parent restriction", view.Access())
+	}
+	if _, err := view.Get(0); err == nil {
+		t.Fatal("array view remained readable after parent became executeonly")
+	}
+}
