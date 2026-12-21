@@ -1017,3 +1017,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - Test commit: `823381157314de1bd5740378e0cd9761ba76517a`; plan commit: `8c9ba29a749262c2e042c61eab0b36ebafee6e3c`; index commit: `66a6460e0a3bb2715b67a053eaa7267fb6112550`. Implementation 100%; validation pending.
 - Plan: `docs/plans/2026-12-22-shared-flush-publish-error-preserves-pushback-increment-1878.md`.
 
+
+## Increment 1879 — IMPLEMENTED / VALIDATION PENDING
+- [x] Reused `sharedPartialWriteErrorStream` in `object/object_test.go`; no new test file.
+- [x] Added combined partial-write-error + pushed-back-byte + deferred-EOF coverage.
+- [x] Verified original writer error, stale EOF invalidation, pushback retention, availability count, byte order, and subsequent EOF.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, Lexer/Parser coverage gates, and hosted CI acceptance.
+- Test commit: `59685bac9ee7b46892793e02b8a0f2de2e228517`; plan commit: `bc485f0f3a766ea18e1a6b59cda22898aa3c0172`; index commit: `74e92e29610f5beb971d40a619877efa3358f749`. Implementation 100%; validation pending.
+- Plan: `docs/plans/2026-12-22-partial-shared-write-error-preserves-pushback-increment-1879.md`.
+
