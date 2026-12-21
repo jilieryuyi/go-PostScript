@@ -2666,3 +2666,9 @@
 - Verified access restrictions cannot be relaxed from ExecuteOnly.
 - Reused object/dictionary_test.go; no production change or new test file.
 - Hosted CI validation pending.
+
+## 2026-12-21 — Increment 1565 CI run isolation
+- Diagnosed repeated CI cancellations: all main pushes shared one concurrency group with cancel-in-progress enabled.
+- Updated workflow to use a per-commit concurrency group and disabled in-progress cancellation.
+- This preserves validation for each pushed revision while allowing GitHub-hosted capacity to queue work.
+- Hosted verification pending.

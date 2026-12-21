@@ -2639,3 +2639,10 @@
 - [x] Reuse object/dictionary_test.go; no new test file or production change.
 - [ ] Hosted CI formatting, focused tests, full tests, race, fuzz, and vet.
 - Plan: docs/plans/2026-12-21-postscript-dictionary-access-permission-matrix-increment-1564.md.
+
+## Increment 1565 — CI run isolation
+- [x] Identify shared-ref concurrency group with cancel-in-progress enabled as the cause of push-run cancellations.
+- [x] Change CI concurrency key to include the exact commit SHA.
+- [x] Disable cancellation of in-progress runs; each pushed revision retains its own validation.
+- [ ] Verify a new hosted run starts and completes on the workflow-fix commit.
+- Plan: docs/plans/2026-12-21-postscript-ci-run-isolation-increment-1565.md.

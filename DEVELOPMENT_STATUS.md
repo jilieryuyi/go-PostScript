@@ -3022,3 +3022,8 @@
 - [x] Added CopyFrom source/destination permission and monotonic-restriction cases.
 - [x] Reused object/dictionary_test.go; production code unchanged.
 - [ ] Hosted CI acceptance.
+
+## Increment 1565 — IMPLEMENTED / CI PENDING
+- [x] CI concurrency group now includes github.sha, isolating each commit.
+- [x] cancel-in-progress disabled to prevent newer pushes cancelling active validation.
+- [ ] Verify hosted CI on the workflow-fix commit.
