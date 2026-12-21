@@ -4534,3 +4534,9 @@
 - Added a small embedded test endpoint helper in the same test file; no extra test file.
 - Source commit: 7c6b465a4661d621cb99a57b8c8f1d967501c56c.
 - CI at planning time: #5135 queued, #5134 queued, #5133 queued, #5132 queued, #5131 queued, #5130 queued. Local execution is not available through the current GitHub connection.
+
+
+## 2026-12-21 — Increment 1773 follow-up: short shared writes
+- Added TestReadWriteFileShortSharedWriteClearsDeferredEOF in object/object_test.go.
+- Verified a short Write that appends a prefix but returns nil from the endpoint is surfaced as io.ErrShortWrite, while the newly appended prefix remains readable and stale deferred EOF is cleared.
+- Updated latest source commit: 5e392bf3b740f9099c566a0d1d7697f070f269be.
