@@ -2593,3 +2593,11 @@
 - Added exact-end zero-length putinterval success and out-of-range failure atomicity.
 - Reused vm/vm_test.go; no production code changes or new test file.
 - Hosted CI validation pending.
+
+
+## 2026-12-21 — Increment 1556 string access aliases
+- Added ReadOnly getinterval alias mutation rejection and putinterval failure atomicity.
+- Added ReadOnly search result alias access and mutation checks.
+- Added ExecuteOnly/NoAccess getinterval and search failure atomicity cases.
+- Reused vm/vm_test.go; production code unchanged.
+- Hosted CI validation pending.
