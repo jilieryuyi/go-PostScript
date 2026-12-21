@@ -7728,3 +7728,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Inspect hosted CI and repair evidenced failures; queued runs do not block development.
 - Status: test commit `6958936`; hosted validation pending.
 - Plan: `docs/plans/2026-12-21-bos-truncated-header-crlf-recovery-increment-1691.md`.
+
+
+## Increment 1692 — Truncated-header CRLF recovery across BOS encodings
+- [x] Expand the staged extended-header truncation recovery case across BOS token types 128, 129, 130, and 131.
+- [x] For each encoding, assert matching `Next()`/`All()` diagnostics and pending-CR state after truncation.
+- [x] Verify recovered integer and EOF positions are identical across both APIs.
+- [x] Reuse `lexer/lexer_test.go`; no new test file.
+- [ ] Run gofmt, focused tests, full tests, Race, configured Fuzz jobs, Vet, and Lexer/Parser coverage gates.
+- [ ] Inspect hosted CI and repair evidenced failures; queued runs do not block development.
+- Status: test commit `2be127f`; hosted validation pending.
+- Plan: `docs/plans/2026-12-21-bos-truncated-header-crlf-encodings-increment-1692.md`.
