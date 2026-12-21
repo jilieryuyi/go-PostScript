@@ -4318,6 +4318,49 @@ func TestUnaryRoundingPreservesNegativeZero(t *testing.T) {
 	}
 }
 
+func TestUnaryRoundingPreservesSignedZeroInputs(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		operator string
+		input    float64
+		negative bool
+	}{
+		{"ceiling", math.Copysign(0, -1), true},
+		{"floor", math.Copysign(0, -1), true},
+		{"round", math.Copysign(0, -1), true},
+		{"truncate", math.Copysign(0, -1), true},
+		{"ceiling", 0, false},
+		{"floor", 0, false},
+		{"round", 0, false},
+		{"truncate", 0, false},
+	}
+	for _, test := range tests {
+		t.Run(test.operator+map[bool]string{true: "/negative-zero", false: "/positive-zero"}[test.negative], func(t *testing.T) {
+			context, err := NewExecutionContext(2, 1, 20)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(object.Object{Kind: object.RealKind, Value: test.input}); err != nil {
+				t.Fatal(err)
+			}
+			if err := registry.Execute(test.operator, context); err != nil {
+				t.Fatalf("%s: %v", test.operator, err)
+			}
+			got, err := context.OperandStack.Peek(0)
+			if err != nil || got.Kind != object.RealKind {
+				t.Fatalf("%s result = %#v, %v; want real", test.operator, got, err)
+			}
+			value, ok := got.Value.(float64)
+			if !ok || value != 0 || math.Signbit(value) != test.negative {
+				t.Fatalf("%s(%v) = %#v, want signed zero negative=%v", test.operator, test.input, got.Value, test.negative)
+			}
+			if context.OperandStack.Len() != 1 {
+				t.Fatalf("%s stack depth = %d, want 1", test.operator, context.OperandStack.Len())
+			}
+		})
+	}
+}
+
 func TestUnaryRealRoundHalfwayNeighborMatrix(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	tests := []struct {

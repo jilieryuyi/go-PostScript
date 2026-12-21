@@ -2486,3 +2486,9 @@
 - Added signed-zero preservation tests for `ceiling`, `round`, and `truncate` using negative fractional inputs.
 - Assertions verify negative sign bit, real result type, and unchanged one-item stack depth.
 - Reused `vm/vm_test.go`; no new test file or production change. Hosted CI pending.
+
+
+## 2026-12-21 — Increment 1542 implementation checkpoint
+- Added positive/negative real-zero input cases for `ceiling`, `floor`, `round`, and `truncate`.
+- Tests verify output type, sign bit, and stack depth in the existing VM test file.
+- No production change or new test file. Hosted CI pending.
