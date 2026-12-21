@@ -5738,3 +5738,9 @@
 
 - 对过程消费者进行进一步审查，发现 bind 会改写过程子元素，却只校验顶层可读权限，且递归过程未校验可写权限。修复为顶层和嵌套过程均要求 ReadWrite，并新增只读根过程/只读嵌套过程失败原子性测试；提交 ed0c97b11114b48c5ca7444a53261a85effabeaa、a6a861bd47bcce6ad67acec8751cba7253647efa、106a2ef23a30c3a68ce190677e61e8749acfb7ba。
 - CI #5410–#5415 仍 queued；本地 gofmt、go test、Race、Fuzz、Vet 和覆盖率均未执行。
+
+## 2026-12-22 — Increment 1973
+- Audited procedure access mutation and introspection operators.
+- Added requireProcedure checks to readonly/executeonly/noaccess and xcheck/rcheck/wcheck.
+- Added one grouped regression in vm/vm_test.go for malformed identity-bearing procedures, asserting stack and access-state atomicity.
+- Validation has not yet run locally; hosted CI is pending. No passing test/coverage claim is made.

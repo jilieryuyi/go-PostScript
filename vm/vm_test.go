@@ -42372,3 +42372,30 @@ func TestBindRequiresWritableRootAndNestedProcedures(t *testing.T) {
 		}
 	})
 }
+
+
+func TestProcedureAccessOperatorsRejectMalformedPayloadAtomically(t *testing.T) {
+	for _, operator := range []string{"readonly", "executeonly", "noaccess", "xcheck", "rcheck", "wcheck"} {
+		t.Run(operator, func(t *testing.T) {
+			context, err := NewExecutionContext(4, 2, 16)
+			if err != nil {
+				t.Fatal(err)
+			}
+			procedureIdentity := &object.Identity{}
+			procedure := object.Object{Kind: object.ProcedureKind, Identity: procedureIdentity}
+			if err := context.OperandStack.Push(procedure); err != nil {
+				t.Fatal(err)
+			}
+			before := append([]object.Object(nil), context.OperandStack.values...)
+			if err := NewStandardOperatorRegistry().Execute(operator, context); err == nil {
+				t.Fatalf("%s unexpectedly accepted a procedure with missing contents", operator)
+			}
+			if !reflect.DeepEqual(context.OperandStack.values, before) {
+				t.Fatalf("%s changed operand stack on malformed input: got %#v, want %#v", operator, context.OperandStack.values, before)
+			}
+			if got := procedureIdentity.Access(); got != object.ReadWrite {
+				t.Fatalf("%s changed malformed procedure access to %v", operator, got)
+			}
+		})
+	}
+}
