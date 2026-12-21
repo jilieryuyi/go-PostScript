@@ -3852,3 +3852,9 @@
 - Each read-only destination failure must return invalidaccess without changing operands or destination bytes and without closing the file.
 - A subsequent read on the same file must still return the first input byte, validating pre-I/O rejection and stream continuity.
 - Cases remain consolidated in vm/vm_test.go; validation pending.
+
+### Increment 1697 CI follow-up
+- Latest test commit: 4b370372fe463a71bef40a069f699a436624794d.
+- No workflow run is listed yet for the Increment 1697 test commit.
+- Go CI run #4750 for Increment 1696 remains queued; runs #4745 (1695), #4740 (1694), #4735 (1692), and #4733 (1693) also remain queued with no conclusions.
+- No pass/fail result or job logs are available. Local Go tests and formatting checks remain unexecuted.
