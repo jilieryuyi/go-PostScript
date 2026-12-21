@@ -3052,3 +3052,8 @@
 - [x] getinterval and putinterval now return descriptive errors for nil contexts or missing operand stacks.
 - [x] Added consolidated direct-call regression coverage in vm/vm_test.go.
 - [ ] Hosted CI acceptance pending.
+
+## Increment 1569 — IMPLEMENTED / CI PENDING
+- [x] length, aload, and astore now return descriptive errors for nil contexts or missing operand stacks.
+- [x] Added consolidated direct-call regression coverage in vm/vm_test.go.
+- [ ] Hosted CI acceptance pending.

@@ -2702,3 +2702,9 @@
 - Added matching context and operand-stack guards and paired regression tests in the existing vm/vm_test.go.
 - Valid-context semantics are unchanged; malformed direct calls now return errors rather than panicking.
 - Hosted CI pending.
+
+## 2026-12-21 — Increment 1569 length/aload/astore context guards
+- Audited length, aload, and astore for direct invocation with malformed execution contexts.
+- Added nil-context and missing-operand-stack validation to each operator and consolidated the paired regression tests in vm/vm_test.go.
+- Valid-context operator semantics are unchanged; malformed direct calls now return errors instead of panicking.
+- Hosted CI pending.

@@ -1505,6 +1505,9 @@ func operatorArray(c *ExecutionContext) error {
 }
 
 func operatorLength(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: length requires an available execution context and operand stack")
+	}
 	value, err := c.OperandStack.Peek(0)
 	if err != nil {
 		return err
@@ -1773,6 +1776,9 @@ func operatorPut(c *ExecutionContext) error {
 }
 
 func operatorAload(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: aload requires an available execution context and operand stack")
+	}
 	value, err := c.OperandStack.Peek(0)
 	if err != nil {
 		return err
@@ -1800,6 +1806,9 @@ func operatorAload(c *ExecutionContext) error {
 }
 
 func operatorAstore(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: astore requires an available execution context and operand stack")
+	}
 	arrayValue, err := c.OperandStack.Peek(0)
 	if err != nil {
 		return err
