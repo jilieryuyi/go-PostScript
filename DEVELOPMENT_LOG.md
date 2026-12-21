@@ -3042,6 +3042,6 @@
 ## 2026-12-21 — Increment 1599: file-form token
 - 扩展 token 支持 FileKind；文件形式跳过前导 PostScript 空白/注释，解析一个原子 token 或完整复合对象。
 - 原子 token 的分隔符使用 File.UnreadByte 回退，保证后续读取从精确 token 边界继续；字符串/数组/过程/字典在闭合分隔符处停止。
-- 成功栈结果为 token/file/true，EOF 为 file/false；读取前预留最大结果栈空间，避免容量不足时消耗流数据。
+- 依据 Adobe PLRM 修正文件形式栈效果：成功为 token/true，EOF 为 false，输入 file 被消费；读取前预留一个结果栈槽位。
 - 新增文件形式原子 token、复合对象、注释/EOF、分隔符保留、关闭文件、语法错误和栈溢出测试，集中在 vm/vm_test.go。
 - 实现提交 8eb9cb8；测试提交 9ff2fe2；CI 待验收。
