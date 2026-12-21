@@ -4727,3 +4727,12 @@
 - Reused vmCountingCloser and the existing VM test file; no production code or helper file added.
 - Validation and hosted CI remain pending; no test success is claimed.
 - Source commit: 45663a31b0e590020db5cedfb4a82809e62be425; CI run #5160 is queued.
+
+ 
+## 2026-12-21 — Increment 1795: readline-to-flushfile pushback interoperability
+- Audited File.Flush: input flushfile drains remaining bytes, clears wrapper pushback and retains EOF while leaving the file open.
+- Added TestReadLineThenFlushFileDiscardsBareCRPushback in vm/vm_test.go.
+- Verified a byte pushed back by readline is discarded by flushfile along with the remaining stream.
+- Verified bytesavailable reports -1 without closing; the next read observes EOF and closes exactly once.
+- Reused existing VM helpers and vm/vm_test.go; no additional test file or production change.
+- Validation and hosted CI remain pending; no test success is claimed.
