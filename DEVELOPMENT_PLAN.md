@@ -6628,3 +6628,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI terminal acceptance for the final source SHA.
 - Plan archive: docs/plans/2026-12-22-malformed-array-string-constructor-lengths-increment-2019.md.
+
+## Increment 2020 — Malformed index and roll operands
+- [x] Added malformed String, unsigned integer, and nil IntegerKind payloads for index.
+- [x] Added independent malformed count and shift operands for roll.
+- [x] Asserted complete operand-stack preservation, including a lower sentinel.
+- [x] Reused vm/vm_test.go; no production change or extra test file.
+- [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI terminal acceptance for the final source SHA.
+- Plan archive: docs/plans/2026-12-22-malformed-index-roll-operands-increment-2020.md.
