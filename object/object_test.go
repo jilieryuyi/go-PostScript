@@ -14445,6 +14445,59 @@ func TestReadWriteFileCanReadDataWrittenAfterEOFOnSharedEndpoint(t *testing.T) {
 }
 
 func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
+	t.Run("zero-length Read preserves observed EOF and shared append recovery", func(t *testing.T) {
+		stream := &sharedEOFAppendStream{data: []byte("a")}
+		file, err := NewFile(stream, stream, nil, FileReadWrite)
+		if err != nil { t.Fatal(err) }
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+			t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+		}
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("observe EOF = %d, %v; want 0, EOF", n, err)
+		}
+		if n, err := file.Read(nil); n != 0 || err != nil {
+			t.Fatalf("zero-length Read at EOF = %d, %v; want 0, nil", n, err)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != -1 {
+			t.Fatalf("BytesAvailable after zero-length Read at EOF = %d, %v; want -1", available, err)
+		}
+		if n, err := file.Write([]byte("b")); n != 1 || err != nil {
+			t.Fatalf("Write after EOF = %d, %v; want 1, nil", n, err)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 1 {
+			t.Fatalf("BytesAvailable after append = %d, %v; want 1", available, err)
+		}
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
+			t.Fatalf("Read appended byte = %d, %q, %v; want 1, b, nil", n, one[0], err)
+		}
+	})
+	t.Run("Flush clears pushback but shared append recovers deferred EOF", func(t *testing.T) {
+		stream := &sharedEOFAppendStream{data: []byte("a")}
+		file, err := NewFile(stream, stream, nil, FileReadWrite)
+		if err != nil { t.Fatal(err) }
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+			t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+		}
+		if err := file.UnreadByte(); err != nil { t.Fatal(err) }
+		if err := file.Flush(); err != nil { t.Fatalf("Flush with deferred EOF: %v", err) }
+		if available, err := file.BytesAvailable(); err != nil || available != -1 {
+			t.Fatalf("BytesAvailable after Flush = %d, %v; want -1", available, err)
+		}
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read after Flush = %d, %v; want deferred EOF", n, err)
+		}
+		if n, err := file.Write([]byte("b")); n != 1 || err != nil {
+			t.Fatalf("Write after flushed EOF = %d, %v; want 1, nil", n, err)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 1 {
+			t.Fatalf("BytesAvailable after post-Flush append = %d, %v; want 1", available, err)
+		}
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
+			t.Fatalf("Read post-Flush append = %d, %q, %v; want 1, b, nil", n, one[0], err)
+		}
+	})
 	t.Run("zero-length Read preserves pushback and deferred error", func(t *testing.T) {
 		readErr := errors.New("shared endpoint read failure")
 		stream := &sharedDeferredErrorStream{data: []byte("x"), readErr: readErr}
