@@ -18351,3 +18351,72 @@ func TestFileFlushRecoversAfterDataAndErrorFromSameRead(t *testing.T) {
 		t.Fatalf("Read after successful Flush retry = %d, %v; want stable EOF", n, err)
 	}
 }
+
+
+type flushInvalidCountReader struct {
+	invalidCount int
+	calls        int
+}
+
+func (r *flushInvalidCountReader) Read(p []byte) (int, error) {
+	r.calls++
+	switch r.calls {
+	case 1:
+		return copy(p, "A"), nil
+	case 2:
+		return r.invalidCount, nil
+	case 3:
+		return copy(p, "B"), nil
+	default:
+		return 0, io.EOF
+	}
+}
+
+func TestFileFlushRejectsInvalidReaderCountsAndRecovers(t *testing.T) {
+	for _, tc := range []struct {
+		name         string
+		invalidCount int
+	}{
+		{name: "negative count", invalidCount: -1},
+		{name: "count exceeds buffer", invalidCount: 32*1024 + 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			reader := &flushInvalidCountReader{invalidCount: tc.invalidCount}
+			file, err := NewFile(reader, nil, nil, FileReadOnly)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var one [1]byte
+			if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'A' {
+				t.Fatalf("initial Read = %d, %q, %v; want 1, A, nil", n, one[0], err)
+			}
+			if err := file.UnreadByte(); err != nil {
+				t.Fatalf("UnreadByte: %v", err)
+			}
+			if err := file.Flush(); err == nil || !strings.Contains(err.Error(), "invalid count") {
+				t.Fatalf("Flush with invalid Reader count = %v; want invalid-count error", err)
+			}
+			if !file.hasPending || file.pendingByte != 'A' || file.eof || file.IsClosed() {
+				t.Fatalf("state after invalid count: pending=%v byte=%q eof=%v closed=%v; want pushed-back A, open, not EOF",
+					file.hasPending, file.pendingByte, file.eof, file.IsClosed())
+			}
+			if reader.calls != 2 {
+				t.Fatalf("Reader calls after invalid count = %d; want 2", reader.calls)
+			}
+
+			if err := file.Flush(); err != nil {
+				t.Fatalf("Flush retry after Reader recovery: %v", err)
+			}
+			if file.hasPending || file.canUnread || !file.eof || file.IsClosed() {
+				t.Fatalf("state after successful retry: pending=%v canUnread=%v eof=%v closed=%v; want cleared, EOF, open",
+					file.hasPending, file.canUnread, file.eof, file.IsClosed())
+			}
+			if reader.calls != 4 {
+				t.Fatalf("Reader calls after retry = %d; want initial byte, invalid count, recovery byte, EOF (4)", reader.calls)
+			}
+			if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+				t.Fatalf("Read after successful retry = %d, %v; want stable EOF", n, err)
+			}
+		})
+	}
+}
