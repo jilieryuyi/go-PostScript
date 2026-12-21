@@ -5773,3 +5773,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [ ] Validation pending; no local Go execution is claimed.
 - Test commit: cf57b319b423cb1901f4fd1aab1d83d92d4cbbaa; archive: docs/plans/2026-12-22-executable-snapshot-nested-identity-increment-1934.md.
+
+
+## Increment 1935 — Array/String contract alignment audit
+- [x] Audited constructor input ownership, readable/executable snapshots, nested composite identity, slice aliasing/capacity, and PutRange boundary/overlap behavior for Array and String.
+- [x] Existing tests already cover the paired contracts; no production defect or meaningful coverage gap found, so no code/test churn was introduced.
+- [x] Audit record: docs/plans/2026-12-22-array-string-contract-alignment-audit-increment-1935.md.
+- [ ] Hosted CI validation pending; current workflow runs are queued.
