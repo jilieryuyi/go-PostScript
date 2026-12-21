@@ -4344,8 +4344,8 @@ func TestParsedSourceFileWriteErrorAndInterpreterReuseEndToEnd(t *testing.T) {
 	if err := interpreter.Execute(program); !errors.Is(err, writeErr) {
 		t.Fatalf("Execute writer error = %v; want %v", err, writeErr)
 	}
-	if !bytes.Equal(writer.written, []byte{'Q'}) && !bytes.Equal(writer.written, []byte{'Q' - 1}) {
-		t.Fatalf("published bytes = %v; want byte 81", writer.written)
+	if !bytes.Equal(writer.written, []byte{'Q'}) {
+		t.Fatalf("published bytes = %v; want byte 81 (Q)", writer.written)
 	}
 	if context.OperandStack.Len() != 2 {
 		t.Fatalf("operand depth after write error = %d, want 2", context.OperandStack.Len())
