@@ -4867,4 +4867,5 @@
 - [ ] Run gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Monitor hosted CI and repair evidenced failures; prior workflow backlog remains queued.
 - Status: regression test committed; validation pending.
+- Source commits: a5e42505662334dca54fda00030564f6cb18ce5a (test), 1a9b72c5f5eb67f95f53a0ccbe1dde6ddd5aee07 (formatting).
 - Source commits: 0dea9bd4ad8ced26310949a262d31d811e2cdf0f (test), 8914b12d49ff50076b3cb31557e242685a5b524f (formatting).
