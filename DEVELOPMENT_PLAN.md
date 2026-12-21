@@ -2705,3 +2705,12 @@
 - [x] Add consolidated table-driven tests for nil context, missing operand stack, and missing execution stack.
 - [ ] Verify hosted formatting, full tests, race, fuzz, and vet.
 - Plan: docs/plans/2026-12-21-postscript-execstack-context-guards-increment-1572.md.
+
+
+## Increment 1573 — control-flow operator context safety
+- [x] Record the plan before source changes.
+- [x] Add nil-context validation to the shared active execution-stack accessor.
+- [x] Add operand-stack validation to if/ifelse/repeat/loop/stop/stopped before operand access.
+- [x] Add consolidated direct-call regressions in existing vm/vm_test.go.
+- [ ] Verify formatting, focused/full tests, race, fuzz, vet, and hosted CI on final main SHA.
+- Plan: docs/plans/2026-12-21-postscript-control-flow-context-guards-increment-1573.md.
