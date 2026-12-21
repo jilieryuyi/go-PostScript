@@ -39302,3 +39302,47 @@ func TestExecuteRejectsPartialClearDictStackTransition(t *testing.T) {
 		t.Fatal("partial cleardictstack rejection retained execution resources")
 	}
 }
+
+
+func TestExecuteRestoresCallerDictionaryRemovedByEndAfterLaterFailure(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(12, 8, 64)
+	if err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, registry, 12)
+	if err != nil { t.Fatal(err) }
+	system, user := context.SystemDictionary, context.UserDictionary
+	outer, err := object.NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	inner, err := object.NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	key := object.Object{Kind: object.LiteralNameKind, Value: "end-rollback-scope"}
+	if err := outer.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(19101)}); err != nil { t.Fatal(err) }
+	if err := inner.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(19102)}); err != nil { t.Fatal(err) }
+	for _, dictionary := range []*object.Dictionary{outer, inner} {
+		if err := context.DictionaryStack.Push(dictionary); err != nil { t.Fatal(err) }
+	}
+	entry := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
+
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.NameKind, Value: "end", Executable: true},
+		{Kind: object.NameKind, Value: "missing_after_end_increment_1910", Executable: true},
+	}})
+	if !errors.Is(err, ErrUndefinedName) { t.Fatalf("Execute after end = %v, want ErrUndefinedName", err) }
+	if len(context.DictionaryStack.values) != len(entry) { t.Fatalf("dictionary depth after failed end = %d, want %d", len(context.DictionaryStack.values), len(entry)) }
+	for index, want := range entry {
+		if context.DictionaryStack.values[index] != want { t.Fatalf("dictionary entry %d after failed end = %p, want %p", index, context.DictionaryStack.values[index], want) }
+	}
+	if context.SystemDictionary != system || context.UserDictionary != user || context.userDictionaryIdentity != user {
+		t.Fatal("failed end transaction changed permanent dictionary identities")
+	}
+	if context.ExecutionStack != nil || interpreter.ExecutionStack.Len() != 0 || context.executionGuard.isActive() {
+		t.Fatal("failed end transaction retained execution resources")
+	}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.NameKind, Value: "end-rollback-scope", Executable: true},
+	}}); err != nil { t.Fatalf("lookup after end rollback: %v", err) }
+	if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(19102) {
+		t.Fatalf("lookup after end rollback = %#v, %v; want inner value 19102", got, err)
+	}
+	if len(context.DictionaryStack.values) != len(entry) { t.Fatalf("dictionary depth after interpreter reuse = %d, want %d", len(context.DictionaryStack.values), len(entry)) }
+}
