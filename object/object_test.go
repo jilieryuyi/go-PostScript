@@ -17100,3 +17100,31 @@ func TestFilePublicMethodsAfterClose(t *testing.T) {
 		t.Errorf("underlying stream changed after Close: %q", stream.String())
 	}
 }
+
+func TestFileClosePreservesNestedFlushAndCloseErrorCauses(t *testing.T) {
+	flushCause := errors.New("flush root cause")
+	closeCause := errors.New("close root cause")
+	writer := &flushTestWriter{flushErr: fmt.Errorf("flush wrapper: %w", flushCause)}
+	closer := &countingFileCloser{err: fmt.Errorf("close wrapper: %w", closeCause)}
+	file, err := NewFile(nil, writer, closer, FileWriteOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	closeErr := file.Close()
+	if !errors.Is(closeErr, flushCause) {
+		t.Errorf("Close error %v does not preserve nested flush cause %v", closeErr, flushCause)
+	}
+	if !errors.Is(closeErr, closeCause) {
+		t.Errorf("Close error %v does not preserve nested close cause %v", closeErr, closeCause)
+	}
+	if !strings.Contains(closeErr.Error(), "flush wrapper") || !strings.Contains(closeErr.Error(), "close wrapper") {
+		t.Errorf("Close error %q does not retain both contextual wrappers", closeErr)
+	}
+	if writer.flushes != 1 || closer.calls != 1 || !file.IsClosed() {
+		t.Errorf("flushes=%d close calls=%d closed=%v; want 1, 1, true", writer.flushes, closer.calls, file.IsClosed())
+	}
+	if err := file.Close(); err != nil {
+		t.Errorf("idempotent Close = %v; want nil", err)
+	}
+}
