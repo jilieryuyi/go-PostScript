@@ -3805,3 +3805,11 @@
 - Hardened the new regression assertion so the string payload is type-checked before dereferencing it.
 - Follow-up test commit: b8813b36667ee000066f48d67e40b00d907545b2.
 - GitHub Actions run #4733 for the Increment 1693 test commit is queued (job `test`); no pass/fail conclusion is available yet.
+
+## 2026-12-21 — Increment 1694: token to read deferred-error recovery boundary
+- Added TestTokenThenReadPropagatesDeferredReaderErrorAtomically with a data-plus-error reader returning `123 `.
+- Verified token completes the integer before the deferred error is observed; the file remains open.
+- Verified the following read propagates the original error, preserves the operand stack, and does not close the file.
+- Kept coverage in vm/vm_test.go; no standalone test file.
+- Validation and hosted CI reconciliation pending.
+- Plan: docs/plans/2026-12-21-vm-token-read-deferred-error-increment-1694.md.
