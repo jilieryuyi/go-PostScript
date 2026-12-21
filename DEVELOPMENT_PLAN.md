@@ -2970,3 +2970,13 @@
 - [x] Group tests in vm/vm_test.go; no new test file.
 - [ ] Hosted CI acceptance.
 - Plan: docs/plans/2026-12-21-postscript-readstring-increment-1597.md.
+
+
+## Increment 1598 — LanguageLevel 1 string write operators
+- [x] Register writestring and writehexstring.
+- [x] Write raw PostScript string bytes and uppercase hexadecimal output.
+- [x] Validate file write capability and string read access before writing.
+- [x] Preserve operands on validation and I/O errors; report short writes.
+- [x] Group tests in vm/vm_test.go; no new test file.
+- [ ] Hosted CI acceptance.
+- Plan: docs/plans/2026-12-21-postscript-string-write-operators-increment-1598.md.
