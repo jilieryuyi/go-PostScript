@@ -1727,3 +1727,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Latest main Actions poll shows runs #5363–#5368 still queued; newest run #5368 targets Increment 1961 source commit `587d1c0fc5cabcf89f6f10c32e25e77dfe417486`.
 - [ ] No run for Increment 1962 source commit `d05348e878e780af028e90cce20ddab89e65851f` is visible yet.
 - [ ] Formatting, tests, Race, Fuzz, Vet, and coverage remain unverified.
+
+
+## Increment 1963 — IMPLEMENTED / CI PENDING
+- [x] Shared requireProcedure validation now rejects malformed identity-bearing procedure operands for control operators.
+- [x] Regression preserves compatibility for both legacy and explicit empty procedures.
+- [ ] gofmt, Go tests, Race, Fuzz, Vet, coverage, and hosted CI remain pending.
+- Plan: `docs/plans/2026-12-22-shared-procedure-operand-validation-increment-1963.md`.

@@ -6058,3 +6058,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Regression covers non-consumption of source/callback operands and execution cleanup.
 - [ ] Formatting, Go tests, Race, Fuzz, Vet, coverage, and hosted CI acceptance.
 - Plan archive: `docs/plans/2026-12-22-forall-procedure-source-payload-validation-increment-1962.md`.
+
+
+## Increment 1963 — Shared procedure operand validation
+- [x] Strengthen requireProcedure so all control operators reject identity-bearing procedures with missing Children before consuming operands.
+- [x] Preserve legacy no-Identity empty procedures and valid non-nil empty Children.
+- [x] Add regression to vm/vm_test.go; no additional test file.
+- [ ] Formatting, Go tests, Race, Fuzz, Vet, coverage, and hosted CI.
+- Plan: `docs/plans/2026-12-22-shared-procedure-operand-validation-increment-1963.md`.

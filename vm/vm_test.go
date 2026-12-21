@@ -41574,3 +41574,19 @@ func TestForallRejectsProcedureSourceWithoutChildStorage(t *testing.T) {
 		t.Fatal("execution guard remained active after rejected forall")
 	}
 }
+
+
+func TestRequireProcedureRejectsMissingIdentityBearingPayload(t *testing.T) {
+	malformed := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}}
+	legacyEmpty := object.Object{Kind: object.ProcedureKind}
+	validEmpty := object.Object{Kind: object.ProcedureKind, Children: make([]object.Object, 0)}
+	if err := requireProcedure(malformed, "repeat"); err == nil || !strings.Contains(err.Error(), "repeat procedure has no valid contents") {
+		t.Fatalf("malformed procedure validation = %v, want missing contents error", err)
+	}
+	if err := requireProcedure(legacyEmpty, "repeat"); err != nil {
+		t.Fatalf("legacy empty procedure rejected: %v", err)
+	}
+	if err := requireProcedure(validEmpty, "repeat"); err != nil {
+		t.Fatalf("valid empty procedure rejected: %v", err)
+	}
+}
