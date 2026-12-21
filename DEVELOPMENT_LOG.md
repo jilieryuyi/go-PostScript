@@ -4189,9 +4189,11 @@
 - Formatting, execution gates, and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-object-file-unread-shared-append-increment-1735.md.
 
-## 2026-12-21 — Increment 1736: Pending EOF with shared append
-- Added regression for a shared endpoint returning data with io.EOF, wrapper pushback, and a subsequent append.
-- Verified Write clears deferred EOF without losing the pushed-back byte; availability and read order include both bytes.
-- Reused object/object_test.go and the existing sharedEOFAppendStream helper; no production change or additional test file.
+## 2026-12-21 — Increment 1736: Deferred errors with shared append
+- Audited and reused existing deferred-EOF recovery coverage rather than adding a duplicate.
+- Added a shared endpoint regression proving non-EOF deferred errors survive writes and are delivered before appended data.
+- Verified appended data remains readable after the error is surfaced.
+- Reused object/object_test.go; no production change or additional test file.
 - Formatting, execution gates, and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-object-file-pending-eof-shared-append-increment-1736.md.
+
