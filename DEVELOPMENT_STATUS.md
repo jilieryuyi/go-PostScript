@@ -2346,3 +2346,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Tests remain grouped in vm/vm_test.go; no production change or additional test file.
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
 - [ ] Hosted CI terminal result pending; Go CI run #5472 (`50914059491`) is queued on source commit `dad7a772a35ffae16515b0c4433f54d634575e11`.
+
+## Increment 2023 — IMPLEMENTED / VALIDATION PENDING
+- [x] `index` succeeds with the operand stack exactly at its configured limit and replaces the index operand with the selected value.
+- [x] `roll` succeeds with the operand stack exactly at capacity, rotates in place, and consumes both control operands.
+- [x] Both tests assert final stack depth, retained capacity limit, and exact values.
+- [x] Tests remain grouped in vm/vm_test.go; no production change or additional test file.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
+- [ ] Hosted CI terminal result pending for the source commit.
