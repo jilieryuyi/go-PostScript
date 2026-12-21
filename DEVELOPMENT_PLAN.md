@@ -3150,3 +3150,11 @@
 - [x] Reuse the existing readline test in vm/vm_test.go; no new test file.
 - [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and Lexer/Parser 100% statement coverage.
 - Plan: docs/plans/2026-12-21-readline-zero-length-rangecheck-increment-1619.md.
+
+## Increment 1620 — writestring short-write operand preservation
+- [x] Add a prefix-only writer regression for writestring.
+- [x] Assert io.ErrShortWrite is surfaced when the writer returns a short count without an error.
+- [x] Assert the file/string operands remain unchanged after the incomplete external write.
+- [x] Reuse vm/vm_test.go and its existing write-string operator test group; no new test file.
+- [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and Lexer/Parser 100% statement coverage.
+- Plan: docs/plans/2026-12-21-writestring-short-write-atomicity-increment-1620.md.

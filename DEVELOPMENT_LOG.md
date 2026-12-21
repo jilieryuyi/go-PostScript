@@ -3251,3 +3251,11 @@
 - 测试并入 vm/vm_test.go，不新增测试文件。
 - 计划：docs/plans/2026-12-21-readline-zero-length-rangecheck-increment-1619.md。
 - Hosted CI 待验证。
+
+## 2026-12-21 — Increment 1620: writestring short-write recovery
+- 检查写文件操作符：writestring 通过共享 writeFileBytes 检测短写，并在写入不完整时返回 io.ErrShortWrite。
+- 增加仅接受输入前缀且返回 nil error 的 writer，验证 writestring 不会把短写误报为成功。
+- 验证已经发生的部分外部写入可观察，文件和字符串两个操作数仍保留在栈上，便于调用方识别失败并决定恢复策略。
+- 测试合并到现有 vm/vm_test.go 的 writestring/writehexstring 测试组，不新增文件。
+- 计划：docs/plans/2026-12-21-writestring-short-write-atomicity-increment-1620.md。
+- Hosted CI 待验证。
