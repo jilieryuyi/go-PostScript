@@ -3904,3 +3904,9 @@
 - Each case receives some data before EOF; the closer then returns a sentinel error.
 - The regression asserts error propagation, unchanged operand stack and destination string, closed-file state, and exactly one close attempt.
 - Kept the table-driven coverage in vm/vm_test.go; validation pending.
+
+### Increment 1701 CI follow-up
+- Latest test commit: 75851fac8adfe90eb53577d0c42249a3d2de24d0.
+- No workflow run is listed yet for the Increment 1701 test commit.
+- Go CI runs #4770 (Increment 1700), #4765 (1699), #4760 (1698), #4755 (1697), #4750 (1696), #4745 (1695), #4740 (1694), #4735 (1692), and #4733 (1693) all still report queued `test` jobs; no pass/fail conclusions or logs are available.
+- Local Go tests and formatting checks remain unexecuted.
