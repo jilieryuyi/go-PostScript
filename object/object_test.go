@@ -14365,6 +14365,27 @@ func TestFileObjectAccessAndLifecycle(t *testing.T) {
 	}
 }
 
+func TestReadWriteFileCanReadDataWrittenAfterEOFOnSharedEndpoint(t *testing.T) {
+	stream := bytes.NewBufferString("a")
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read at initial EOF = %d, %v; want 0, EOF", n, err)
+	}
+	if n, err := file.Write([]byte("b")); n != 1 || err != nil {
+		t.Fatalf("Write after EOF = %d, %v; want 1, nil", n, err)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
+		t.Fatalf("Read after shared-endpoint Write = %d, %q, %v; want 1, b, nil", n, one[0], err)
+	}
+}
+
 func TestReadWriteFileAlternatesReadAndWriteWithPushback(t *testing.T) {
 	t.Run("write invalidates unread eligibility after consumed input", func(t *testing.T) {
 		stream := bytes.NewBufferString("ab")
