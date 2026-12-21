@@ -9061,3 +9061,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 ### CI checkpoint — reader EOF increments 1813–1815
 - Go CI #5192（`50847936222`）：queued；#5193（`50848078672`）：queued；#5194（`50848274592`，job `156938192072`）：queued，暂无 steps/logs。
 - 最新代码提交 `a253d95` 的 combined commit status 暂无 statuses；没有本地测试执行结果或 CI 通过结论。继续开发不等待队列清空。
+
+
+## Increment 1816 — data-plus-error string reader recovery
+
+- [x] 在 `vm/vm_test.go` 增加 `readstring` / `readhexstring` 两个 `Read` 同时返回数据和瞬时错误的测试。
+- [x] 验证数据先交付、伴随错误延迟至后续读取；首次调用保留操作数与目标字符串；重试正确恢复，hex 高位 nibble 按错误中断语义丢弃；重试读到 EOF 后关闭一次。
+- [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、Lexer/Parser 覆盖率和 CI 待验收。
+- 测试提交：`61531d6`、`a7bc4d9`；计划提交：`bfaa456`。实现完成度 100%，验证待完成。
