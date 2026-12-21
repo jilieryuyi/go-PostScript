@@ -2881,3 +2881,12 @@
 - [x] All tests remain in `vm/vm_test.go`; no new test file.
 - [ ] Hosted CI validation pending.
 - Plan: `docs/plans/2026-12-21-postscript-sqrt-log-boundaries-increment-1548.md`.
+
+
+## Increment 1549 — IMPLEMENTED / CI PENDING
+- [x] 20 cardinal/negative/multi-turn angle cases added for `sin` and `cos`.
+- [x] 4 signed-zero cases added for both operators.
+- [x] 3 invalid-input cases added (NaN, +Inf, -Inf); existing error table verifies operand preservation.
+- [x] Existing `vm/vm_test.go` reused.
+- [ ] Hosted CI validation pending.
+- Plan: `docs/plans/2026-12-21-postscript-trigonometric-angle-semantics-increment-1549.md`.
