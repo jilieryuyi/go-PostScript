@@ -7593,3 +7593,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Inspect hosted CI and repair evidenced failures.
 - Status: source commits `19a5df8` and `08fff11`; validation pending.
 - Plan: `docs/plans/2026-12-21-bos-array-character-overlap-recovery-increment-1679.md`.
+
+
+## Increment 1680 — BOS character-data boundary All() parity
+- [x] Extend character-data/object-record overlap, extreme offset/length, unreachable invalid record, and top-level-count boundary cases through aggregate `All()`.
+- [x] Exercise all six malformed layouts across BOS encodings 128–131.
+- [x] Assert positioned errors, no partial token output, rollback to the four-byte payload boundary, and byte-for-byte preservation of unread payload.
+- [x] Reuse `lexer/lexer_test.go`; no new test file.
+- [ ] Run gofmt, focused tests, full tests, Race, configured Fuzz jobs, Vet, and Lexer/Parser coverage gates.
+- [ ] Inspect hosted CI for the source commit and repair evidenced failures; continue development if runs are queued or fail.
+- Status: source commit `39e3862`; hosted validation pending.
+- Plan: `docs/plans/2026-12-21-bos-character-data-boundary-all-parity-increment-1680.md`.
