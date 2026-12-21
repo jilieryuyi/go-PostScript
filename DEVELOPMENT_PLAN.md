@@ -4253,3 +4253,14 @@
 - [ ] Formatting, focused/full tests, race, configured fuzz, Vet, coverage gates, and hosted CI.
 - [ ] Reconcile queued CI runs and fix any evidenced failures.
 - Plan: docs/plans/2026-12-21-object-file-shared-flush-error-increment-1742.md.
+
+
+## Increment 1743 — shared endpoint Close ordering and error aggregation
+- [x] Extend sharedFlushAppendStream with Close tracking and a configurable close error.
+- [x] Verify shared ReadWrite Close flushes staged output before closing the endpoint.
+- [x] Verify Flush and Close errors are both discoverable, while Close is attempted exactly once.
+- [x] Verify Close does not drain input, finalizes File state, and remains idempotent.
+- [x] Reuse object/object_test.go; no production change or new test file.
+- [ ] Formatting, focused/full tests, race, configured fuzz, Vet, coverage gates, and hosted CI.
+- [ ] Reconcile queued CI runs and fix any evidenced failures.
+- Plan: docs/plans/2026-12-21-object-file-shared-close-order-increment-1743.md.
