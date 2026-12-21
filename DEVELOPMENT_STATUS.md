@@ -456,3 +456,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage.
 - [ ] CI run for source commit 92d4a1ec8f8b4343a2afa78fad59ad798647914e pending lookup.
 - Latest source commit: 92d4a1ec8f8b4343a2afa78fad59ad798647914e.
+
+
+## Increment 1780 — IMPLEMENTED / VALIDATION PENDING
+- [x] Covered simultaneous Flush and Close errors on one shared reader/writer/closer endpoint.
+- [x] Verified errors.Is preserves both causes and both lifecycle operations are attempted once.
+- [x] Verified terminal cleanup and idempotent repeated Close after both errors.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage.
+- [ ] CI run for source commit 0b2f9e3a70465ea9d0b20ff646d1c43d4ee848cb pending lookup.
+- Latest source commit: 0b2f9e3a70465ea9d0b20ff646d1c43d4ee848cb.
