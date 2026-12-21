@@ -39405,3 +39405,60 @@ func TestExecuteRestoresMultipleCallerDictionariesAfterConsecutiveEndFailure(t *
 		t.Fatalf("dictionary depth after interpreter reuse = %d, want %d", len(context.DictionaryStack.values), len(entry))
 	}
 }
+
+
+func TestExecuteRestoresMixedBeginEndScopesAfterLaterFailure(t *testing.T) {
+	context, err := NewExecutionContext(16, 8, 80)
+	if err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 20)
+	if err != nil { t.Fatal(err) }
+
+	caller, err := object.NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	key := object.Object{Kind: object.LiteralNameKind, Value: "mixed-scope-rollback"}
+	if err := caller.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(19121)}); err != nil { t.Fatal(err) }
+	if err := context.DictionaryStack.Push(caller); err != nil { t.Fatal(err) }
+	entry := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
+
+	first, err := object.NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+	second, err := object.NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+	third, err := object.NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.DictionaryKind, Value: first},
+		{Kind: object.NameKind, Value: "begin", Executable: true},
+		{Kind: object.DictionaryKind, Value: second},
+		{Kind: object.NameKind, Value: "begin", Executable: true},
+		{Kind: object.NameKind, Value: "end", Executable: true},
+		{Kind: object.DictionaryKind, Value: third},
+		{Kind: object.NameKind, Value: "begin", Executable: true},
+		{Kind: object.NameKind, Value: "missing_after_mixed_scope_increment_1912", Executable: true},
+	}})
+	if !errors.Is(err, ErrUndefinedName) {
+		t.Fatalf("Execute mixed begin/end sequence = %v, want ErrUndefinedName", err)
+	}
+	if len(context.DictionaryStack.values) != len(entry) {
+		t.Fatalf("dictionary depth after mixed rollback = %d, want %d", len(context.DictionaryStack.values), len(entry))
+	}
+	for index, want := range entry {
+		if context.DictionaryStack.values[index] != want {
+			t.Fatalf("dictionary entry %d after mixed rollback = %p, want %p", index, context.DictionaryStack.values[index], want)
+		}
+	}
+	if context.ExecutionStack != nil || interpreter.ExecutionStack.Len() != 0 || context.executionGuard.isActive() {
+		t.Fatal("mixed begin/end failure retained execution resources")
+	}
+
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.NameKind, Value: "mixed-scope-rollback", Executable: true},
+	}}); err != nil { t.Fatalf("lookup after mixed rollback: %v", err) }
+	if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(19121) {
+		t.Fatalf("lookup after mixed rollback = %#v, %v; want caller value 19121", got, err)
+	}
+	if len(context.DictionaryStack.values) != len(entry) || context.DictionaryStack.values[len(entry)-1] != caller {
+		t.Fatal("interpreter reuse changed the restored caller dictionary scope")
+	}
+}
