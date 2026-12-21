@@ -2762,3 +2762,10 @@
 - Strengthened direct-call context tests to validate diagnostic operator names.
 - Confirmed existing boundary tests already cover empty source/seek strings and match boundaries.
 - Hosted formatting and full CI validation pending.
+
+
+## 2026-12-21 — Increment 1578 bind dictionary-context guards
+- Audit found bindChildren could dereference a missing dictionary stack when resolving executable names.
+- Added shared helper validation and made operatorBind validate both required stacks before reading the procedure.
+- Added consolidated regression tests for nil helper context, missing dictionary stack, and procedure preservation on failure.
+- Hosted formatting and full CI validation pending.
