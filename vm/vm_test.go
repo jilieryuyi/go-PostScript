@@ -40852,3 +40852,84 @@ func TestNestedExecuteErrorPreservesSharedCompositeReadOnlyRestrictions(t *testi
 		}
 	}
 }
+
+
+func TestGetPutArrayStringMalformedPayloadsAndStringByteBoundaries(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	for _, tc := range []struct {
+		name string
+		op string
+		operands []object.Object
+	}{
+		{name: "get malformed array", op: "get", operands: []object.Object{{Kind: object.ArrayKind, Value: "not-an-array"}, {Kind: object.IntegerKind, Value: int64(0)}}},
+		{name: "get malformed string", op: "get", operands: []object.Object{{Kind: object.StringKind, Value: "not-a-string"}, {Kind: object.IntegerKind, Value: int64(0)}}},
+		{name: "put malformed array", op: "put", operands: []object.Object{{Kind: object.ArrayKind, Value: "not-an-array"}, {Kind: object.IntegerKind, Value: int64(0)}, {Kind: object.NullKind}}},
+		{name: "put malformed string", op: "put", operands: []object.Object{{Kind: object.StringKind, Value: "not-a-string"}, {Kind: object.IntegerKind, Value: int64(0)}, {Kind: object.IntegerKind, Value: int64(65)}}},
+		{name: "put string byte below range", op: "put", operands: []object.Object{{Kind: object.StringKind, Value: object.StringFromText("a")}, {Kind: object.IntegerKind, Value: int64(0)}, {Kind: object.IntegerKind, Value: int64(-1)}}},
+		{name: "put string byte above range", op: "put", operands: []object.Object{{Kind: object.StringKind, Value: object.StringFromText("a")}, {Kind: object.IntegerKind, Value: int64(0)}, {Kind: object.IntegerKind, Value: int64(256)}}},
+		{name: "put string byte wrong type", op: "put", operands: []object.Object{{Kind: object.StringKind, Value: object.StringFromText("a")}, {Kind: object.IntegerKind, Value: int64(0)}, {Kind: object.RealKind, Value: float64(65)}}},
+		{name: "put string index out of range", op: "put", operands: []object.Object{{Kind: object.StringKind, Value: object.StringFromText("a")}, {Kind: object.IntegerKind, Value: int64(1)}, {Kind: object.IntegerKind, Value: int64(65)}}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx, err := NewExecutionContext(8, 2, 40)
+			if err != nil { t.Fatal(err) }
+			for _, operand := range tc.operands {
+				if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
+			}
+			beforeStack := append([]object.Object(nil), ctx.OperandStack.values...)
+			var beforeString string
+			if tc.operands[0].Kind == object.StringKind {
+				if str, ok := tc.operands[0].Value.(*object.String); ok && str != nil {
+					beforeString, err = str.Text()
+					if err != nil { t.Fatal(err) }
+				}
+			}
+			if err := registry.Execute(tc.op, ctx); err == nil {
+				t.Fatal("invalid or malformed operands unexpectedly succeeded")
+			}
+			if !reflect.DeepEqual(ctx.OperandStack.values, beforeStack) {
+				t.Fatalf("failure changed operand stack: got %#v, want %#v", ctx.OperandStack.values, beforeStack)
+			}
+			if tc.operands[0].Kind == object.StringKind {
+				if str, ok := tc.operands[0].Value.(*object.String); ok && str != nil {
+					after, err := str.Text()
+					if err != nil || after != beforeString {
+						t.Fatalf("failure changed string: got %q, err=%v; want %q", after, err, beforeString)
+					}
+				}
+			}
+		})
+	}
+
+	for _, tc := range []struct {
+		name string
+		value int64
+		want byte
+	}{
+		{name: "zero byte", value: 0, want: 0},
+		{name: "maximum byte", value: 255, want: 255},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx, err := NewExecutionContext(4, 2, 20)
+			if err != nil { t.Fatal(err) }
+			str := object.StringFromText("x")
+			for _, operand := range []object.Object{
+				{Kind: object.StringKind, Value: str},
+				{Kind: object.IntegerKind, Value: int64(0)},
+				{Kind: object.IntegerKind, Value: tc.value},
+			} {
+				if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
+			}
+			if err := registry.Execute("put", ctx); err != nil {
+				t.Fatalf("put byte %d: %v", tc.value, err)
+			}
+			if ctx.OperandStack.Len() != 0 {
+				t.Fatalf("successful put left %d operands", ctx.OperandStack.Len())
+			}
+			got, err := str.Get(0)
+			if err != nil || got != tc.want {
+				t.Fatalf("stored byte = %d, err=%v; want %d", got, err, tc.want)
+			}
+		})
+	}
+}
