@@ -16351,6 +16351,33 @@ func TestFileValidatesHostReaderAndWriterCounts(t *testing.T) {
 		}
 	})
 
+	t.Run("failed writes invalidate unread eligibility", func(t *testing.T) {
+		writeErr := errors.New("writer rejected data")
+		for _, tc := range []struct {
+			name   string
+			writer io.Writer
+		}{
+			{name: "short write", writer: &contractWriter{count: 0}},
+			{name: "write error", writer: &errorContractWriter{count: 0, err: writeErr}},
+			{name: "invalid count", writer: &contractWriter{count: -1}},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				file, err := NewFile(strings.NewReader("a"), tc.writer, nil, FileReadWrite)
+				if err != nil { t.Fatal(err) }
+				var one [1]byte
+				if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+					t.Fatalf("Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+				}
+				if _, err := file.Write([]byte("x")); err == nil {
+					t.Fatal("Write unexpectedly succeeded")
+				}
+				if err := file.UnreadByte(); err == nil {
+					t.Fatal("UnreadByte succeeded after failed Write; want read history invalidated")
+				}
+			})
+		}
+	})
+
 	t.Run("writer rejects invalid counts and normalizes short writes", func(t *testing.T) {
 		for _, count := range []int{-1, 3} {
 			file, err := NewFile(nil, &contractWriter{count: count}, nil, FileWriteOnly)
