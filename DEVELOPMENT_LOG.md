@@ -5144,3 +5144,10 @@
 - Added grouped array and string cases for the width-one forall path, asserting that the first value remains on the operand stack when the next iteration cannot fit.
 - Reused vm/vm_test.go; no production code change or new test file.
 - Validation is pending hosted CI; local Go commands were not executed in this environment.
+
+
+## 2026-12-22 — Increment 1887: stopped-scope unwind releases references
+- Audited the stop/stopped control-transfer path and ExecutionStack marker removal.
+- Added a regression proving removeThroughMarker(markerStopped) clears the stopped marker and pending procedure-body references while retaining outer pending work.
+- Verified backing slots are zeroed after the preserved outer item is consumed.
+- Reused vm/vm_test.go; no production change or new test file. Validation remains pending.
