@@ -1846,3 +1846,6 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Regression coverage added to existing vm/vm_test.go.
 - [ ] Local Go formatting/test/race/fuzz/vet/coverage execution not yet available; hosted CI queued.
 - Plan: `docs/plans/2026-12-22-procedure-view-access-propagation-increment-1970.md`.
+
+- [x] Follow-up edge case: zero-value Array.Slice initializes and shares access state before returning the view; regression added. Commits: `7d4d147b2b0ba962059e926fcf347d81759b238e`, `22d32e2d065809e35965f56277562fa509df7207`.
+- [ ] Hosted Go CI #5405–#5406 and earlier sampled runs remain queued; no test result available yet.
