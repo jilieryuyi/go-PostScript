@@ -313,6 +313,9 @@ func (i *Identity) Access() Access {
 	if i == nil {
 		return NoAccess
 	}
+	if i.state != nil {
+		return i.state.access
+	}
 	return i.access
 }
 
@@ -327,6 +330,10 @@ func (i *Identity) SetAccess(access Access) error {
 	if !accessCanRestrict(i.Access(), access) {
 		return fmt.Errorf("object: procedure access cannot be increased from %d to %d", i.Access(), access)
 	}
+	if i.state == nil {
+		i.state = &accessState{access: i.access}
+	}
+	i.state.access = access
 	i.access = access
 	return nil
 }
