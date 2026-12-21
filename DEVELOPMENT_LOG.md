@@ -5703,3 +5703,5 @@
 - 在现有 vm/vm_test.go 增加别名权限共享、readonly 写入拒绝、executeonly 读取拒绝但可执行、noaccess 执行拒绝、区间视图权限测试。
 - CI #5383–#5393 最新采样仍全部 queued；尚无本地 Go 执行结果，不将排队视为通过。
 - 计划归档：docs/plans/2026-12-22-procedure-access-permissions-increment-1969.md。
+
+- 补充 rcheck/wcheck 四种权限状态（ReadWrite、ReadOnly、ExecuteOnly、NoAccess）的矩阵回归测试，提交 9bf476f9ae32a80ff5cf2b2094a596de6e88322e；CI 结果待队列执行。
