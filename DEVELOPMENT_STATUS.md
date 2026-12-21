@@ -1250,3 +1250,106 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] No production change and no additional test file.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI.
 - Test commit: 3f89e0ad391efc21f87793d35715d357b0b1db15; plan archive: docs/plans/2026-12-22-nested-readonly-restrictions-increment-1926.md.
+
+
+## Progress reconciliation — Increments 1906–1925
+### Increment 1906 — IMPLEMENTED / VALIDATION PENDING
+- [x] Userdict recovery after nested scope failure; implementation/regression coverage recorded in its archived plan.
+- [ ] Formatting, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- Source commit(s): 21c2090caa82fbc23dfc255dee85cd2085647c32.
+- Plan archive: docs/plans/2026-12-22-userdict-recovery-after-nested-scope-failure-increment-1906.md.
+### Increment 1907 — IMPLEMENTED / VALIDATION PENDING
+- [x] Roll back cleardictstack after later execution failure; implementation/regression coverage recorded in its archived plan.
+- [ ] Formatting, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- Source commit(s): 22ba44b90437db991b67cdf619d3a9735d471f6f.
+- Plan archive: docs/plans/2026-12-22-cleardictstack-rollback-after-later-failure-increment-1907.md.
+### Increment 1908 — IMPLEMENTED / VALIDATION PENDING
+- [x] Enforce exact begin/end dictionary-stack transitions; implementation/regression coverage recorded in its archived plan.
+- [ ] Formatting, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- Source commit(s): c83848ec1edfabf58efc776b2fe9798d602b9e00 / 8010c8f47d888bd0ba0498c23adca47d4d33b3fd.
+- Plan archive: docs/plans/2026-12-22-exact-begin-end-dictionary-transitions-increment-1908.md.
+### Increment 1909 — IMPLEMENTED / VALIDATION PENDING
+- [x] Require cleardictstack to remove every temporary scope; implementation/regression coverage recorded in its archived plan.
+- [ ] Formatting, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- Source commit(s): 30518c303a51fa4d94d9e3b0d96a65e02d9df2aa / 2f8f42ce9cfdc950a2cae476a9c3db922e378444.
+- Plan archive: docs/plans/2026-12-22-cleardictstack-complete-transition-increment-1909.md.
+### Increment 1910 — IMPLEMENTED / VALIDATION PENDING
+- [x] Roll back caller-owned scope removed by end; implementation/regression coverage recorded in its archived plan.
+- [ ] Formatting, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- Source commit(s): 3092af9ee290f1fffd73b9e17960f1fbba13f25f.
+- Plan archive: docs/plans/2026-12-22-end-rollback-after-later-failure-increment-1910.md.
+### Increment 1911 — IMPLEMENTED / VALIDATION PENDING
+- [x] Roll back consecutive end operations; implementation/regression coverage recorded in its archived plan.
+- [ ] Formatting, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- Source commit(s): ce56188079e43cba91a33af2e276f45279feb779.
+- Plan archive: docs/plans/2026-12-22-consecutive-end-rollback-increment-1911.md.
+### Increment 1912 — IMPLEMENTED / VALIDATION PENDING
+- [x] Roll back mixed begin/end scope sequences; implementation/regression coverage recorded in its archived plan.
+- [ ] Formatting, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- Source commit(s): 14dd7cfef040df6089b3cb0fb74aeae5cf95edc1.
+- Plan archive: docs/plans/2026-12-22-mixed-begin-end-rollback-increment-1912.md.
+### Increment 1913 — IMPLEMENTED / VALIDATION PENDING
+- [x] Restore pre-clear scope after begin/clear/begin failure; implementation/regression coverage recorded in its archived plan.
+- [ ] Formatting, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- Source commit(s): 1e98cd596b1638ea81a8d9aee6da8b5474b3fa3b.
+- Plan archive: docs/plans/2026-12-22-begin-clear-begin-rollback-increment-1913.md.
+### Increment 1914 — IMPLEMENTED / VALIDATION PENDING
+- [x] Restore permanent dictionary metadata after later failure; implementation/regression coverage recorded in its archived plan.
+- [ ] Formatting, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- Source commit(s): 8a54ee04821cdb37a10163408b16aeb78afe07d1.
+- Plan archive: docs/plans/2026-12-22-permanent-metadata-later-failure-increment-1914.md.
+### Increment 1915 — IMPLEMENTED / VALIDATION PENDING
+- [x] Restore permanent dictionary metadata after operator panic; implementation/regression coverage recorded in its archived plan.
+- [ ] Formatting, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- Source commit(s): 86158e95d23e690c16dfb4bfc965560e46391c73.
+- Plan archive: docs/plans/2026-12-22-permanent-metadata-panic-increment-1915.md.
+### Increment 1916 — IMPLEMENTED / VALIDATION PENDING
+- [x] Restore dictionary entries and permanent metadata after panic; implementation/regression coverage recorded in its archived plan.
+- [ ] Formatting, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- Source commit(s): 57b3e33edd26c5c750b454f37d109167dabcacf0.
+- Plan archive: docs/plans/2026-12-22-dictionary-metadata-panic-rollback-increment-1916.md.
+### Increment 1917 — IMPLEMENTED / VALIDATION PENDING
+- [x] Panic rollback after dictionary backing-slice replacement; implementation/regression coverage recorded in its archived plan.
+- [ ] Formatting, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- Source commit(s): bdb513ab747d9ea0dbf01d76da2b2736e08dfd12.
+- Plan archive: docs/plans/2026-12-22-dictionary-metadata-panic-rollback-increment-1917.md.
+### Increment 1918 — IMPLEMENTED / VALIDATION PENDING
+- [x] Restore execution budget and random state after panic; implementation/regression coverage recorded in its archived plan.
+- [ ] Formatting, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- Source commit(s): 039f187d2dd0a57eeed46c79885342296422fdac.
+- Plan archive: docs/plans/2026-12-22-execution-budget-random-state-panic-rollback-increment-1918.md.
+### Increment 1919 — IMPLEMENTED / VALIDATION PENDING
+- [x] Transactional reseed rollback and commit; implementation/regression coverage recorded in its archived plan.
+- [ ] Formatting, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- Source commit(s): 3a0f3b3f7c3cf296fcae1bc78c3d2edf1d3d726c.
+- Plan archive: docs/plans/2026-12-22-transactional-reseed-rollback-increment-1919.md.
+### Increment 1920 — IMPLEMENTED / VALIDATION PENDING
+- [x] Nested Execute commit isolation; implementation/regression coverage recorded in its archived plan.
+- [ ] Formatting, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- Source commit(s): ddcbdea2950c29955c829c40b0b14723866fd2c5.
+- Plan archive: docs/plans/2026-12-22-nested-execute-commit-isolation-increment-1920.md.
+### Increment 1921 — IMPLEMENTED / VALIDATION PENDING
+- [x] Nested random rollback after panic; implementation/regression coverage recorded in its archived plan.
+- [ ] Formatting, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- Source commit(s): 7caa2a2b05d8cfb590ca735c03dc11378a80ccb1.
+- Plan archive: docs/plans/2026-12-22-nested-random-rollback-panic-increment-1921.md.
+### Increment 1922 — IMPLEMENTED / VALIDATION PENDING
+- [x] Nested panic preserves outer dictionary scope; implementation/regression coverage recorded in its archived plan.
+- [ ] Formatting, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- Source commit(s): c7e84b1a9a8f59c8ed455f29e52d778ceff6ddc0.
+- Plan archive: docs/plans/2026-12-22-nested-panic-dictionary-scope-increment-1922.md.
+### Increment 1923 — IMPLEMENTED / VALIDATION PENDING
+- [x] Nested panic restores inner permanent dictionary metadata; implementation/regression coverage recorded in its archived plan.
+- [ ] Formatting, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- Source commit(s): 14c4ccba0e730515448aaf96f328786571b5a09a.
+- Plan archive: docs/plans/2026-12-22-nested-permanent-metadata-rollback-increment-1923.md.
+### Increment 1924 — IMPLEMENTED / VALIDATION PENDING
+- [x] Nested error and shared composite dictionary semantics; implementation/regression coverage recorded in its archived plan.
+- [ ] Formatting, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- Source commit(s): ac56aba0a9372c575cb44acca213c671977d6b8d / 90592ae2e80222a01136545152ba95281b99bab6.
+- Plan archive: docs/plans/2026-12-22-nested-shared-composite-mutation-increment-1924.md.
+### Increment 1925 — IMPLEMENTED / VALIDATION PENDING
+- [x] Nested error preserves shared composite access restrictions; implementation/regression coverage recorded in its archived plan.
+- [ ] Formatting, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- Source commit(s): 6f7b9609fd657bcea7d09922e376889df2d5d7dc.
+- Plan archive: docs/plans/2026-12-22-nested-access-restriction-increment-1925.md.
