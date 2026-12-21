@@ -4197,3 +4197,10 @@
 - Formatting, execution gates, and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-object-file-pending-eof-shared-append-increment-1736.md.
 
+
+## 2026-12-21 — Increment 1737: BytesAvailable with deferred errors
+- Found that BytesAvailable could report appended underlying data while Read was required to deliver a deferred non-EOF error first.
+- Updated availability semantics: report zero while blocked by the error, or exactly one when a wrapper pushback byte can still be read first.
+- Added tests for error delivery, pushback ordering, and availability recovery after error consumption.
+- No new test file; execution and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-object-file-bytes-available-deferred-error-increment-1737.md.
