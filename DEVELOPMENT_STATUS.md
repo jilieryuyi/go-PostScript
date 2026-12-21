@@ -1835,3 +1835,6 @@ Regression test committed to main; formatting, execution, and CI validation pend
 
 - [x] Added explicit rcheck/wcheck matrix coverage for ReadWrite, ReadOnly, ExecuteOnly, and NoAccess.
 - [x] Latest regression commit: `9bf476f9ae32a80ff5cf2b2094a596de6e88322e`; hosted CI result pending.
+
+- [x] Corrected a redundant operand-stack pop in the readonly regression; follow-up commit `09891a8a9fb29de7c2b6fe01877274d681a7e074`.
+- [x] Go CI #5395 was created for the corrected regression; #5395 and the sampled #5388–#5394 runs remain queued.
