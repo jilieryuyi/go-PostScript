@@ -1249,7 +1249,16 @@ func bindChildrenWithActivePath(c *ExecutionContext, children []object.Object, a
 				bound[n] = resolved
 			}
 		case object.ProcedureKind:
+			if child.Identity != nil {
+				if active[child.Identity] {
+					return nil, fmt.Errorf("vm: bind encountered a cyclic executable composite")
+				}
+				active[child.Identity] = true
+			}
 			nested, err := bindChildrenWithActivePath(c, child.Children, active, pending)
+			if child.Identity != nil {
+				delete(active, child.Identity)
+			}
 			if err != nil {
 				return nil, err
 			}
