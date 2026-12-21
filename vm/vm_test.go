@@ -26147,3 +26147,93 @@ func TestUnaryTrigonometricOperatorsPreserveSignedZero(t *testing.T) {
 		}
 	}
 }
+
+func TestIndexOperatorBoundariesAndFailureAtomicity(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		name string
+		values []object.Object
+		wantStack []int64
+		wantErr bool
+	}{
+		{name: "index zero duplicates top value", values: []object.Object{{Kind: object.IntegerKind, Value: int64(10)}, {Kind: object.IntegerKind, Value: int64(20)}, {Kind: object.IntegerKind, Value: int64(0)}}, wantStack: []int64{10, 20, 20}},
+		{name: "index deepest available duplicates bottom", values: []object.Object{{Kind: object.IntegerKind, Value: int64(10)}, {Kind: object.IntegerKind, Value: int64(20)}, {Kind: object.IntegerKind, Value: int64(30)}, {Kind: object.IntegerKind, Value: int64(2)}}, wantStack: []int64{10, 20, 30, 10}},
+		{name: "index exact out of range", values: []object.Object{{Kind: object.IntegerKind, Value: int64(10)}, {Kind: object.IntegerKind, Value: int64(20)}, {Kind: object.IntegerKind, Value: int64(2)}}, wantErr: true},
+		{name: "index negative", values: []object.Object{{Kind: object.IntegerKind, Value: int64(10)}, {Kind: object.IntegerKind, Value: int64(-1)}}, wantErr: true},
+		{name: "index maximum integer", values: []object.Object{{Kind: object.IntegerKind, Value: int64(10)}, {Kind: object.IntegerKind, Value: int64(math.MaxInt64)}}, wantErr: true},
+		{name: "index malformed count", values: []object.Object{{Kind: object.IntegerKind, Value: int64(10)}, {Kind: object.IntegerKind, Value: "0"}}, wantErr: true},
+		{name: "index noninteger count", values: []object.Object{{Kind: object.IntegerKind, Value: int64(10)}, {Kind: object.RealKind, Value: 0.0}}, wantErr: true},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			context, err := NewExecutionContext(8, 2, 30)
+			if err != nil { t.Fatal(err) }
+			for _, value := range test.values { if err := context.OperandStack.Push(value); err != nil { t.Fatal(err) } }
+			before := append([]object.Object(nil), context.OperandStack.values...)
+			err = registry.Execute("index", context)
+			if test.wantErr {
+				if err == nil { t.Fatal("invalid index unexpectedly succeeded") }
+				if !reflect.DeepEqual(context.OperandStack.values, before) { t.Fatal("failed index changed operand stack") }
+				return
+			}
+			if err != nil { t.Fatal(err) }
+			if context.OperandStack.Len() != len(test.wantStack) { t.Fatalf("stack depth=%d, want %d", context.OperandStack.Len(), len(test.wantStack)) }
+			for i, want := range test.wantStack {
+				got, err := context.OperandStack.At(i)
+				if err != nil || got.Kind != object.IntegerKind || got.Value != want { t.Fatalf("stack[%d]=%#v, %v; want %d", i, got, err, want) }
+			}
+		})
+	}
+}
+
+func TestRollOperatorRotationBoundariesAndFailureAtomicity(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		name string
+		n, j int64
+		want []int64
+	}{
+		{name: "zero count", n: 0, j: 7, want: []int64{1, 2, 3}},
+		{name: "one element positive shift", n: 1, j: 99, want: []int64{1, 2, 3}},
+		{name: "positive single rotation", n: 3, j: 1, want: []int64{3, 1, 2}},
+		{name: "negative single rotation", n: 3, j: -1, want: []int64{2, 3, 1}},
+		{name: "full rotation", n: 3, j: 3, want: []int64{1, 2, 3}},
+		{name: "multiple rotations", n: 3, j: 7, want: []int64{3, 1, 2}},
+		{name: "negative multiple rotations", n: 3, j: -7, want: []int64{2, 3, 1}},
+		{name: "minimum signed rotation", n: 3, j: math.MinInt64, want: []int64{2, 3, 1}},
+		{name: "maximum signed rotation", n: 3, j: math.MaxInt64, want: []int64{3, 1, 2}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			context, err := NewExecutionContext(8, 2, 30)
+			if err != nil { t.Fatal(err) }
+			for _, value := range []int64{1, 2, 3, test.n, test.j} { if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: value}); err != nil { t.Fatal(err) } }
+			if err := registry.Execute("roll", context); err != nil { t.Fatal(err) }
+			if context.OperandStack.Len() != len(test.want) { t.Fatalf("stack depth=%d, want %d", context.OperandStack.Len(), len(test.want)) }
+			for i, want := range test.want {
+				got, err := context.OperandStack.At(i)
+				if err != nil || got.Kind != object.IntegerKind || got.Value != want { t.Fatalf("stack[%d]=%#v, %v; want %d", i, got, err, want) }
+			}
+		})
+	}
+	invalid := []struct {
+		name string
+		values []object.Object
+	}{
+		{name: "negative count", values: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}, {Kind: object.IntegerKind, Value: int64(2)}, {Kind: object.IntegerKind, Value: int64(-1)}, {Kind: object.IntegerKind, Value: int64(0)}}},
+		{name: "count exceeds available", values: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}, {Kind: object.IntegerKind, Value: int64(2)}, {Kind: object.IntegerKind, Value: int64(3)}, {Kind: object.IntegerKind, Value: int64(3)}, {Kind: object.IntegerKind, Value: int64(0)}}},
+		{name: "malformed count", values: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}, {Kind: object.IntegerKind, Value: "2"}, {Kind: object.IntegerKind, Value: int64(1)}}},
+		{name: "malformed rotation", values: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}, {Kind: object.IntegerKind, Value: int64(2)}, {Kind: object.IntegerKind, Value: int64(2)}, {Kind: object.IntegerKind, Value: "1"}}},
+		{name: "noninteger rotation", values: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}, {Kind: object.IntegerKind, Value: int64(2)}, {Kind: object.IntegerKind, Value: int64(2)}, {Kind: object.RealKind, Value: 1.0}}},
+	}
+	for _, test := range invalid {
+		t.Run(test.name, func(t *testing.T) {
+			context, err := NewExecutionContext(8, 2, 30)
+			if err != nil { t.Fatal(err) }
+			for _, value := range test.values { if err := context.OperandStack.Push(value); err != nil { t.Fatal(err) } }
+			before := append([]object.Object(nil), context.OperandStack.values...)
+			if err := registry.Execute("roll", context); err == nil { t.Fatal("invalid roll unexpectedly succeeded") }
+			if !reflect.DeepEqual(context.OperandStack.values, before) { t.Fatal("failed roll changed operand stack") }
+		})
+	}
+}
