@@ -44715,3 +44715,83 @@ func TestProcedureCopyFailureAtomicityAccessMatrix(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCrossKindCopyAccessPrecedenceAndFailureAtomicity(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	value := func(n int64) object.Object { return object.Object{Kind: object.IntegerKind, Value: n} }
+	procedure := func(values ...int64) object.Object {
+		children := make([]object.Object, len(values))
+		for i, n := range values { children[i] = value(n) }
+		return object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: children}
+	}
+	array := func(values ...int64) (*object.Array, []object.Object) {
+		backing := make([]object.Object, len(values))
+		for i, n := range values { backing[i] = value(n) }
+		result, err := object.ArrayView(backing, object.ReadWrite)
+		if err != nil { t.Fatal(err) }
+		return result, backing
+	}
+	tests := []struct {
+		name string
+		sourceKind, destKind object.Kind
+		sourceAccess, destAccess object.Access
+		sourceLen, destLen int
+		wantError string
+	}{
+		{"Procedure source cannot bypass read-only Array destination", object.ProcedureKind, object.ArrayKind, object.ExecuteOnly, object.ReadOnly, 3, 3, "destination array is not writable"},
+		{"Array source cannot bypass read-only Procedure destination", object.ArrayKind, object.ProcedureKind, object.ExecuteOnly, object.ReadOnly, 3, 3, "procedure is not writable"},
+		{"Procedure source read access checked for writable Array", object.ProcedureKind, object.ArrayKind, object.ExecuteOnly, object.ReadWrite, 3, 3, "procedure is not readable"},
+		{"Array source read access checked for writable Procedure", object.ArrayKind, object.ProcedureKind, object.ExecuteOnly, object.ReadWrite, 3, 3, "not readable"},
+		{"read-only Array destination precedes length mismatch", object.ProcedureKind, object.ArrayKind, object.ReadWrite, object.ReadOnly, 4, 2, "destination array is not writable"},
+		{"read-only Procedure destination precedes length mismatch", object.ArrayKind, object.ProcedureKind, object.ReadWrite, object.ReadOnly, 4, 2, "procedure is not writable"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			sourceValues := []int64{1, 2, 3, 4}[:tc.sourceLen]
+			destValues := []int64{70, 80, 90, 100}[:tc.destLen]
+			var source object.Object
+			if tc.sourceKind == object.ProcedureKind {
+				source = procedure(sourceValues...)
+				if err := source.Identity.SetAccess(tc.sourceAccess); err != nil { t.Fatal(err) }
+			} else {
+				sourceArray, _ := array(sourceValues...)
+				if err := sourceArray.SetAccess(tc.sourceAccess); err != nil { t.Fatal(err) }
+				source = object.Object{Kind: object.ArrayKind, Value: sourceArray}
+			}
+			var destination object.Object
+			var destinationBacking []object.Object
+			if tc.destKind == object.ProcedureKind {
+				destination = procedure(destValues...)
+				if err := destination.Identity.SetAccess(tc.destAccess); err != nil { t.Fatal(err) }
+			} else {
+				destinationArray, backing := array(destValues...)
+				destinationBacking = backing
+				if err := destinationArray.SetAccess(tc.destAccess); err != nil { t.Fatal(err) }
+				destination = object.Object{Kind: object.ArrayKind, Value: destinationArray}
+			}
+			ctx, err := NewExecutionContext(8, 2, 32)
+			if err != nil { t.Fatal(err) }
+			if err := ctx.OperandStack.Push(value(999)); err != nil { t.Fatal(err) }
+			if err := ctx.OperandStack.Push(source); err != nil { t.Fatal(err) }
+			if err := ctx.OperandStack.Push(destination); err != nil { t.Fatal(err) }
+			stackBefore := append([]object.Object(nil), ctx.OperandStack.values...)
+			var procedureBefore []object.Object
+			if tc.destKind == object.ProcedureKind { procedureBefore = append([]object.Object(nil), destination.Children...) }
+			arrayBefore := append([]object.Object(nil), destinationBacking...)
+			err = registry.Execute("copy", ctx)
+			if err == nil || !strings.Contains(err.Error(), tc.wantError) {
+				t.Fatalf("copy error = %v; want error containing %q", err, tc.wantError)
+			}
+			if !reflect.DeepEqual(ctx.OperandStack.values, stackBefore) {
+				t.Fatalf("failed copy changed operand stack: before=%#v after=%#v", stackBefore, ctx.OperandStack.values)
+			}
+			if tc.destKind == object.ProcedureKind && !reflect.DeepEqual(destination.Children, procedureBefore) {
+				t.Fatalf("failed copy changed destination Procedure: before=%#v after=%#v", procedureBefore, destination.Children)
+			}
+			if tc.destKind == object.ArrayKind && !reflect.DeepEqual(destinationBacking, arrayBefore) {
+				t.Fatalf("failed copy changed destination Array: before=%#v after=%#v", arrayBefore, destinationBacking)
+			}
+		})
+	}
+}

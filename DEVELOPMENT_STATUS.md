@@ -2229,3 +2229,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Tests remain grouped in vm/vm_test.go; no production change or extra test file.
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
 - [ ] Hosted CI terminal result pending for final source SHA.
+
+
+## Increment 2009 — IMPLEMENTED / VALIDATION PENDING
+- [x] Cross-kind destination access precedence covered in both directions.
+- [x] Unreadable Array and Procedure source errors covered with writable destinations.
+- [x] Destination access rejection is asserted to precede length mismatch in both directions.
+- [x] Every rejected copy preserves the full operand stack and destination backing storage.
+- [x] Tests grouped in vm/vm_test.go; no production change or extra test file.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
+- [ ] Hosted CI terminal result pending for final source SHA.
