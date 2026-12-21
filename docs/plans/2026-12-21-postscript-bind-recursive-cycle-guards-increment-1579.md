@@ -5,9 +5,9 @@
 - Composite objects can share child slices and can be self-referential; the current recursive helper has no active-path cycle detection and can recurse indefinitely on a cyclic executable composite.
 
 ## Implementation
-- [ ] Add recursion-path tracking based on child-slice identity; reject only cycles on the active recursion path.
-- [ ] Preserve valid repeated/shared composite references in separate branches.
-- [ ] Add grouped regression tests for self-referential executable arrays and shared acyclic arrays in existing vm/vm_test.go.
+- [x] Add recursion-path tracking based on child-slice identity; reject only cycles on the active recursion path.
+- [x] Preserve valid repeated/shared composite references in separate branches.
+- [x] Add grouped regression tests for self-referential executable arrays and shared acyclic arrays in existing vm/vm_test.go.
 - [ ] Verify formatting, focused/full tests, race, fuzz, vet, and hosted CI.
 
 ## Acceptance
