@@ -16,7 +16,7 @@ Implement the LanguageLevel 1 `token` operator for PostScript strings, returning
 - [ ] Hosted CI: gofmt, full tests, Race, all three Fuzz targets, Vet, and Lexer/Parser 100% statement coverage; fix all failures.
 
 ## Scope
-This increment implements the string form of `token`. The file form is deferred because the object model does not yet define a runtime File object or file execution context.
+This increment implements the string form of `token`. The file form remains deferred to a separate increment. Runtime File objects now exist, but streaming tokenization, delimiter pushback, and stack-capacity rollback need a dedicated design and regression set.
 
 ## Semantics
 Successful stack result (bottom to top): parsed object, post-string view, true. If no token is present, the source string is replaced by false. A failed scan/parse/access check or insufficient stack capacity leaves the source operand untouched.
