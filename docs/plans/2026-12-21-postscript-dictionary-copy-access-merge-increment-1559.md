@@ -18,3 +18,7 @@ Cover dictionary copy permission checks, merge semantics and atomic failure thro
 - [ ] Merge and replacement semantics are verified.
 - [ ] Capacity failure preserves full destination snapshot.
 - [ ] Hosted CI result is inspected and recorded.
+
+
+## Follow-up — Increment 1560
+- Added malformed payload, mixed operand-type, and empty dictionary boundary regressions in the existing VM test file.
