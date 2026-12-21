@@ -2070,7 +2070,6 @@ func TestCopySupportsOperandStackAndArrayDestinations(t *testing.T) {
 		}
 	})
 
-
 	t.Run("string copy malformed payloads fail atomically", func(t *testing.T) {
 		tests := []struct {
 			name        string
@@ -4672,7 +4671,6 @@ func TestBinaryNumericMathOperators(t *testing.T) {
 		{"exp negative base even integer power", "exp", object.Object{Kind: object.IntegerKind, Value: int64(-3)}, object.Object{Kind: object.RealKind, Value: 2.0}, 9},
 		{"exp negative base odd integer-valued real power", "exp", object.Object{Kind: object.IntegerKind, Value: int64(-2)}, object.Object{Kind: object.RealKind, Value: 3.0}, -8},
 		{"exp positive base underflow to zero", "exp", object.Object{Kind: object.IntegerKind, Value: int64(2)}, object.Object{Kind: object.IntegerKind, Value: int64(-2000)}, 0},
-
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
@@ -26437,10 +26435,10 @@ func TestUnaryTrigonometricOperatorsPreserveSignedZero(t *testing.T) {
 func TestIndexOperatorBoundariesAndFailureAtomicity(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	tests := []struct {
-		name string
-		values []object.Object
+		name      string
+		values    []object.Object
 		wantStack []int64
-		wantErr bool
+		wantErr   bool
 	}{
 		{name: "index zero duplicates top value", values: []object.Object{{Kind: object.IntegerKind, Value: int64(10)}, {Kind: object.IntegerKind, Value: int64(20)}, {Kind: object.IntegerKind, Value: int64(0)}}, wantStack: []int64{10, 20, 20}},
 		{name: "index deepest available duplicates bottom", values: []object.Object{{Kind: object.IntegerKind, Value: int64(10)}, {Kind: object.IntegerKind, Value: int64(20)}, {Kind: object.IntegerKind, Value: int64(30)}, {Kind: object.IntegerKind, Value: int64(2)}}, wantStack: []int64{10, 20, 30, 10}},
@@ -26456,8 +26454,10 @@ func TestIndexOperatorBoundariesAndFailureAtomicity(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			for _, value := range test.values { if err := context.OperandStack.Push(value); err != nil {
-				t.Fatal(err) }
+			for _, value := range test.values {
+				if err := context.OperandStack.Push(value); err != nil {
+					t.Fatal(err)
+				}
 			}
 			before := append([]object.Object(nil), context.OperandStack.values...)
 			err = registry.Execute("index", context)
@@ -26509,8 +26509,10 @@ func TestRollOperatorRotationBoundariesAndFailureAtomicity(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			for _, value := range []int64{1, 2, 3, test.n, test.j} { if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: value}); err != nil {
-				t.Fatal(err) }
+			for _, value := range []int64{1, 2, 3, test.n, test.j} {
+				if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: value}); err != nil {
+					t.Fatal(err)
+				}
 			}
 			if err := registry.Execute("roll", context); err != nil {
 				t.Fatal(err)
@@ -26527,11 +26529,11 @@ func TestRollOperatorRotationBoundariesAndFailureAtomicity(t *testing.T) {
 		})
 	}
 	invalid := []struct {
-		name string
+		name   string
 		values []object.Object
 	}{
 		{name: "negative count", values: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}, {Kind: object.IntegerKind, Value: int64(2)}, {Kind: object.IntegerKind, Value: int64(-1)}, {Kind: object.IntegerKind, Value: int64(0)}}},
-		{name: "count exceeds available", values: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}, {Kind: object.IntegerKind, Value: int64(2)}, {Kind: object.IntegerKind, Value: int64(3)}, {Kind: object.IntegerKind, Value: int64(3)}, {Kind: object.IntegerKind, Value: int64(0)}}},
+		{name: "count exceeds available", values: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}, {Kind: object.IntegerKind, Value: int64(2)}, {Kind: object.IntegerKind, Value: int64(3)}, {Kind: object.IntegerKind, Value: int64(4)}, {Kind: object.IntegerKind, Value: int64(0)}}},
 		{name: "malformed count", values: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}, {Kind: object.IntegerKind, Value: "2"}, {Kind: object.IntegerKind, Value: int64(1)}}},
 		{name: "malformed rotation", values: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}, {Kind: object.IntegerKind, Value: int64(2)}, {Kind: object.IntegerKind, Value: int64(2)}, {Kind: object.IntegerKind, Value: "1"}}},
 		{name: "noninteger rotation", values: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}, {Kind: object.IntegerKind, Value: int64(2)}, {Kind: object.IntegerKind, Value: int64(2)}, {Kind: object.RealKind, Value: 1.0}}},
@@ -26542,8 +26544,10 @@ func TestRollOperatorRotationBoundariesAndFailureAtomicity(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			for _, value := range test.values { if err := context.OperandStack.Push(value); err != nil {
-				t.Fatal(err) }
+			for _, value := range test.values {
+				if err := context.OperandStack.Push(value); err != nil {
+					t.Fatal(err)
+				}
 			}
 			before := append([]object.Object(nil), context.OperandStack.values...)
 			if err := registry.Execute("roll", context); err == nil {
@@ -26561,7 +26565,7 @@ func TestArrayCopyViewAccessAndCompositeBoundaries(t *testing.T) {
 
 	t.Run("overlapping array views copy from a stable snapshot", func(t *testing.T) {
 		for _, tc := range []struct {
-			name, want string
+			name, want                    string
 			sourceStart, destinationStart int
 		}{
 			{name: "forward overlap", sourceStart: 0, destinationStart: 1, want: "aabcd"},
@@ -26614,14 +26618,30 @@ func TestArrayCopyViewAccessAndCompositeBoundaries(t *testing.T) {
 
 	t.Run("array copy permission and malformed failures are atomic", func(t *testing.T) {
 		for _, tc := range []struct {
-			name string
+			name                string
 			source, destination object.Object
-			wantDestination []object.Object
+			wantDestination     []object.Object
 		}{
-			{name: "read-only destination", source: object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}})}, destination: func() object.Object { a:=object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(9)}}); _=a.SetAccess(object.ReadOnly); return object.Object{Kind: object.ArrayKind, Value:a} }(), wantDestination: []object.Object{{Kind: object.IntegerKind, Value: int64(9)}}},
-			{name: "execute-only destination", source: object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}})}, destination: func() object.Object { a:=object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(9)}}); _=a.SetAccess(object.ExecuteOnly); return object.Object{Kind: object.ArrayKind, Value:a} }()},
-			{name: "no-access destination", source: object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}})}, destination: func() object.Object { a:=object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(9)}}); _=a.SetAccess(object.NoAccess); return object.Object{Kind: object.ArrayKind, Value:a} }()},
-			{name: "unreadable source", source: func() object.Object { a:=object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}}); _=a.SetAccess(object.NoAccess); return object.Object{Kind: object.ArrayKind, Value:a} }(), destination: object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(9)}})}, wantDestination: []object.Object{{Kind: object.IntegerKind, Value: int64(9)}}},
+			{name: "read-only destination", source: object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}})}, destination: func() object.Object {
+				a := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(9)}})
+				_ = a.SetAccess(object.ReadOnly)
+				return object.Object{Kind: object.ArrayKind, Value: a}
+			}(), wantDestination: []object.Object{{Kind: object.IntegerKind, Value: int64(9)}}},
+			{name: "execute-only destination", source: object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}})}, destination: func() object.Object {
+				a := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(9)}})
+				_ = a.SetAccess(object.ExecuteOnly)
+				return object.Object{Kind: object.ArrayKind, Value: a}
+			}()},
+			{name: "no-access destination", source: object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}})}, destination: func() object.Object {
+				a := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(9)}})
+				_ = a.SetAccess(object.NoAccess)
+				return object.Object{Kind: object.ArrayKind, Value: a}
+			}()},
+			{name: "unreadable source", source: func() object.Object {
+				a := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}})
+				_ = a.SetAccess(object.NoAccess)
+				return object.Object{Kind: object.ArrayKind, Value: a}
+			}(), destination: object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(9)}})}, wantDestination: []object.Object{{Kind: object.IntegerKind, Value: int64(9)}}},
 			{name: "undersized destination", source: object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}, {Kind: object.IntegerKind, Value: int64(2)}})}, destination: object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(9)}})}, wantDestination: []object.Object{{Kind: object.IntegerKind, Value: int64(9)}}},
 			{name: "malformed source payload", source: object.Object{Kind: object.ArrayKind, Value: "bad"}, destination: object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(9)}})}, wantDestination: []object.Object{{Kind: object.IntegerKind, Value: int64(9)}}},
 			{name: "malformed destination payload", source: object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}})}, destination: object.Object{Kind: object.ArrayKind, Value: "bad"}},
@@ -26706,7 +26726,7 @@ func TestArrayCopyViewAccessAndCompositeBoundaries(t *testing.T) {
 func TestIntervalIntegerExtremeCombinationsAreAtomic(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	extremes := []struct {
-		name string
+		name  string
 		value int64
 	}{
 		{name: "minimum int64", value: -1 << 63},
@@ -26724,7 +26744,9 @@ func TestIntervalIntegerExtremeCombinationsAreAtomic(t *testing.T) {
 						container = object.Object{Kind: object.StringKind, Value: object.StringFromText("ab")}
 					}
 					start, count := int64(0), int64(1)
-					if position == "start" { start = extreme.value } else {
+					if position == "start" {
+						start = extreme.value
+					} else {
 						count = extreme.value
 					}
 					ctx, err := NewExecutionContext(8, 2, 20)
@@ -26732,8 +26754,10 @@ func TestIntervalIntegerExtremeCombinationsAreAtomic(t *testing.T) {
 						t.Fatal(err)
 					}
 					operands := []object.Object{container, {Kind: object.IntegerKind, Value: start}, {Kind: object.IntegerKind, Value: count}}
-					for _, operand := range operands { if err := ctx.OperandStack.Push(operand); err != nil {
-						t.Fatal(err) }
+					for _, operand := range operands {
+						if err := ctx.OperandStack.Push(operand); err != nil {
+							t.Fatal(err)
+						}
 					}
 					if err := registry.Execute("getinterval", ctx); err == nil {
 						t.Fatal("extreme interval unexpectedly succeeded")
@@ -26742,12 +26766,15 @@ func TestIntervalIntegerExtremeCombinationsAreAtomic(t *testing.T) {
 						t.Fatalf("stack len=%d; want %d", ctx.OperandStack.Len(), len(operands))
 					}
 					for i, want := range operands {
-						got, err := ctx.OperandStack.Peek(len(operands)-1-i)
+						got, err := ctx.OperandStack.Peek(len(operands) - 1 - i)
 						if err != nil || got.Kind != want.Kind || got.Value != want.Value {
 							t.Fatalf("operand %d changed: %#v, %v; want %#v", i, got, err, want)
 						}
 					}
 				})
+				if position == "count" {
+					continue // putinterval derives its count from the source composite length.
+				}
 				t.Run(kind+"/putinterval/"+position+"/"+extreme.name, func(t *testing.T) {
 					var destination, source object.Object
 					var verify func() error
@@ -26755,12 +26782,24 @@ func TestIntervalIntegerExtremeCombinationsAreAtomic(t *testing.T) {
 						a := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(4)}, {Kind: object.IntegerKind, Value: int64(5)}})
 						destination = object.Object{Kind: object.ArrayKind, Value: a}
 						source = object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(9)}})}
-						verify = func() error { got, err := a.Get(0); if err == nil && got.Value != int64(4) { return fmt.Errorf("array changed: %#v", got) }; return err }
+						verify = func() error {
+							got, err := a.Get(0)
+							if err == nil && got.Value != int64(4) {
+								return fmt.Errorf("array changed: %#v", got)
+							}
+							return err
+						}
 					} else {
 						s := object.StringFromText("ab")
 						destination = object.Object{Kind: object.StringKind, Value: s}
 						source = object.Object{Kind: object.StringKind, Value: object.StringFromText("Z")}
-						verify = func() error { got, err := s.Text(); if err == nil && got != "ab" { return fmt.Errorf("string changed: %q", got) }; return err }
+						verify = func() error {
+							got, err := s.Text()
+							if err == nil && got != "ab" {
+								return fmt.Errorf("string changed: %q", got)
+							}
+							return err
+						}
 					}
 					start := int64(0)
 					if position == "start" {
@@ -26771,8 +26810,10 @@ func TestIntervalIntegerExtremeCombinationsAreAtomic(t *testing.T) {
 						t.Fatal(err)
 					}
 					operands := []object.Object{destination, {Kind: object.IntegerKind, Value: start}, source}
-					for _, operand := range operands { if err := ctx.OperandStack.Push(operand); err != nil {
-						t.Fatal(err) }
+					for _, operand := range operands {
+						if err := ctx.OperandStack.Push(operand); err != nil {
+							t.Fatal(err)
+						}
 					}
 					if err := registry.Execute("putinterval", ctx); err == nil {
 						t.Fatal("extreme interval unexpectedly succeeded")
@@ -26781,7 +26822,7 @@ func TestIntervalIntegerExtremeCombinationsAreAtomic(t *testing.T) {
 						t.Fatalf("stack len=%d; want %d", ctx.OperandStack.Len(), len(operands))
 					}
 					for i, want := range operands {
-						got, err := ctx.OperandStack.Peek(len(operands)-1-i)
+						got, err := ctx.OperandStack.Peek(len(operands) - 1 - i)
 						if err != nil || got.Kind != want.Kind || got.Value != want.Value {
 							t.Fatalf("operand %d changed: %#v, %v; want %#v", i, got, err, want)
 						}
@@ -26798,7 +26839,9 @@ func TestIntervalIntegerExtremeCombinationsAreAtomic(t *testing.T) {
 		for _, kind := range []string{"array", "string"} {
 			t.Run(kind, func(t *testing.T) {
 				var container object.Object
-				if kind == "array" { container = object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}})} } else {
+				if kind == "array" {
+					container = object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}})}
+				} else {
 					container = object.Object{Kind: object.StringKind, Value: object.StringFromText("x")}
 				}
 				ctx, _ := NewExecutionContext(8, 2, 20)
@@ -26816,7 +26859,9 @@ func TestIntervalIntegerExtremeCombinationsAreAtomic(t *testing.T) {
 					if result.Kind != object.ArrayKind || result.Value.(*object.Array).Len() != 0 {
 						t.Fatalf("empty array interval = %#v", result)
 					}
-				} else if result.Kind != object.StringKind || result.Value.(*object.String).Len() != 0 { t.Fatalf("empty string interval = %#v", result) }
+				} else if result.Kind != object.StringKind || result.Value.(*object.String).Len() != 0 {
+					t.Fatalf("empty string interval = %#v", result)
+				}
 			})
 		}
 	})
@@ -26827,8 +26872,8 @@ func TestAloadAstoreAccessAndStackAtomicity(t *testing.T) {
 
 	t.Run("aload readable and restricted access modes", func(t *testing.T) {
 		for _, tc := range []struct {
-			name string
-			access object.Access
+			name      string
+			access    object.Access
 			wantError bool
 		}{
 			{name: "read write", access: object.ReadWrite},
@@ -26876,7 +26921,7 @@ func TestAloadAstoreAccessAndStackAtomicity(t *testing.T) {
 
 	t.Run("astore only accepts writable destinations", func(t *testing.T) {
 		for _, tc := range []struct {
-			name string
+			name   string
 			access object.Access
 		}{
 			{name: "read only", access: object.ReadOnly},
@@ -26903,9 +26948,10 @@ func TestAloadAstoreAccessAndStackAtomicity(t *testing.T) {
 				if !reflect.DeepEqual(ctx.OperandStack.values, before) {
 					t.Fatal("failed astore changed operand stack")
 				}
-				if got, err := array.Get(0); err == nil || tc.access == object.ReadOnly && got.Value != int64(90) {
-					if tc.access == object.ReadOnly {
-						t.Fatalf("failed astore changed array: %#v", got)
+				if tc.access == object.ReadOnly {
+					got, err := array.Get(0)
+					if err != nil || got.Value != int64(90) {
+						t.Fatalf("failed astore changed array: %#v, %v", got, err)
 					}
 				}
 			})
@@ -26963,11 +27009,11 @@ func TestStringIntervalPutIntervalAliasingAndEmptyRanges(t *testing.T) {
 
 	t.Run("overlapping views use source snapshot", func(t *testing.T) {
 		for _, tc := range []struct {
-			name                         string
+			name                          string
 			sourceStart, destinationStart int64
-			want                         string
+			want                          string
 		}{
-			{name: "forward overlap", sourceStart: 0, destinationStart: 1, want: "aabcde"},
+			{name: "forward overlap", sourceStart: 0, destinationStart: 1, want: "aabcdf"},
 			{name: "backward overlap", sourceStart: 1, destinationStart: 0, want: "bcdeef"},
 		} {
 			t.Run(tc.name, func(t *testing.T) {
@@ -27045,7 +27091,6 @@ func TestStringIntervalPutIntervalAliasingAndEmptyRanges(t *testing.T) {
 		}
 	})
 }
-
 
 func TestStringAccessPermissionsPropagateAcrossIntervalAndSearchAliases(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
@@ -27163,8 +27208,8 @@ func TestSearchAndAnchorSearchBoundarySemantics(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	tests := []struct {
 		name, operator, source, seek string
-		found                       bool
-		pre, match, post            string
+		found                        bool
+		pre, match, post             string
 	}{
 		{name: "search empty seek", operator: "search", source: "abc", seek: "", found: true, pre: "", match: "", post: "abc"},
 		{name: "search empty source and seek", operator: "search", source: "", seek: "", found: true, pre: "", match: "", post: ""},
@@ -27216,9 +27261,9 @@ func TestSearchAndAnchorSearchBoundarySemantics(t *testing.T) {
 				t.Fatal(err)
 			}
 			for _, part := range []struct {
-				name string
+				name  string
 				value object.Object
-				want string
+				want  string
 			}{{"pre", pre, tc.pre}, {"match", match, tc.match}, {"post", post, tc.post}} {
 				view, ok := part.value.Value.(*object.String)
 				if part.value.Kind != object.StringKind || !ok || view == nil {
@@ -27283,9 +27328,9 @@ func TestIntervalOperatorsRejectCrossTypeOperandsAtomically(t *testing.T) {
 	})
 
 	for _, tc := range []struct {
-		name string
+		name        string
 		destination object.Object
-		source object.Object
+		source      object.Object
 	}{
 		{
 			name: "array destination with string source",
@@ -27296,7 +27341,7 @@ func TestIntervalOperatorsRejectCrossTypeOperandsAtomically(t *testing.T) {
 			source: object.Object{Kind: object.StringKind, Value: object.StringFromText("xy")},
 		},
 		{
-			name: "string destination with array source",
+			name:        "string destination with array source",
 			destination: object.Object{Kind: object.StringKind, Value: object.StringFromText("abcd")},
 			source: object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
 				{Kind: object.IntegerKind, Value: int64(9)},
@@ -27394,7 +27439,10 @@ func TestDictionaryCopyAccessMergeAndAtomicity(t *testing.T) {
 		if err != nil || result.Value != destination {
 			t.Fatalf("copy result=%#v, err=%v", result, err)
 		}
-		for _, tc := range []struct{ key object.Object; want int64 }{
+		for _, tc := range []struct {
+			key  object.Object
+			want int64
+		}{
 			{key, 2}, {destinationOnly, 4}, {sourceOnly, 3},
 		} {
 			got, found, err := destination.Get(tc.key)
@@ -27503,8 +27551,8 @@ func TestDictionaryCopyMalformedAndEmptyBoundaryCases(t *testing.T) {
 	}
 	integer := object.Object{Kind: object.IntegerKind, Value: int64(7)}
 	cases := []struct {
-		name string
-		source object.Object
+		name        string
+		source      object.Object
 		destination object.Object
 	}{
 		{"nil source payload", dictObject(nil), dictObject(mustDictionaryForCopyTest(t, 1))},
@@ -27856,11 +27904,10 @@ func TestDictionaryCopyEncodedNameAndRealBoundaries(t *testing.T) {
 
 }
 
-
 func TestControlOperatorsRejectIncompleteContexts(t *testing.T) {
 	operators := []struct {
-		name string
-		call func(*ExecutionContext) error
+		name              string
+		call              func(*ExecutionContext) error
 		needsOperandStack bool
 	}{
 		{name: "if", call: operatorIf, needsOperandStack: true},
@@ -27888,7 +27935,6 @@ func TestControlOperatorsRejectIncompleteContexts(t *testing.T) {
 	}
 }
 
-
 func TestProcedureAndStringOperatorsRejectIncompleteContexts(t *testing.T) {
 	operators := []struct {
 		name string
@@ -27913,7 +27959,6 @@ func TestProcedureAndStringOperatorsRejectIncompleteContexts(t *testing.T) {
 		})
 	}
 }
-
 
 func TestArrayAndMarkStackOperatorsRejectIncompleteContexts(t *testing.T) {
 	operators := []struct {
@@ -27943,7 +27988,6 @@ func TestArrayAndMarkStackOperatorsRejectIncompleteContexts(t *testing.T) {
 	}
 }
 
-
 func TestSearchOperatorsRejectIncompleteContexts(t *testing.T) {
 	operators := []struct {
 		name string
@@ -27966,7 +28010,6 @@ func TestSearchOperatorsRejectIncompleteContexts(t *testing.T) {
 		})
 	}
 }
-
 
 func TestBindRejectsMissingDictionaryContextAtomically(t *testing.T) {
 	t.Run("helper rejects nil context", func(t *testing.T) {
@@ -28004,7 +28047,6 @@ func TestBindRejectsMissingDictionaryContextAtomically(t *testing.T) {
 		}
 	})
 }
-
 
 func TestBindRejectsCyclicExecutableCompositesAndAllowsSharedReferences(t *testing.T) {
 	t.Run("self-referential executable array", func(t *testing.T) {
@@ -28064,7 +28106,6 @@ func TestBindRejectsCyclicExecutableCompositesAndAllowsSharedReferences(t *testi
 		}
 	})
 }
-
 
 func TestBindTraversesReferenceBackedExecutableArraysAtomically(t *testing.T) {
 	newContext := func(t *testing.T) (*ExecutionContext, *OperatorRegistry) {
@@ -28193,7 +28234,6 @@ func TestBindTraversesReferenceBackedExecutableArraysAtomically(t *testing.T) {
 	})
 }
 
-
 func TestBindDetectsProcedureCyclesByStableCompositeIdentity(t *testing.T) {
 	context, err := NewExecutionContext(4, 2, 20)
 	if err != nil {
@@ -28221,7 +28261,6 @@ func TestBindDetectsProcedureCyclesByStableCompositeIdentity(t *testing.T) {
 		t.Fatalf("procedure graph changed on cycle failure: %#v, %v", got, err)
 	}
 }
-
 
 func TestBindPreservesLiteralArraysAndUnresolvedExecutableNames(t *testing.T) {
 	context, err := NewExecutionContext(8, 4, 40)
@@ -28263,25 +28302,24 @@ func TestBindPreservesLiteralArraysAndUnresolvedExecutableNames(t *testing.T) {
 	}
 }
 
-
 func TestBindTraversesBinaryObjectSequenceReferenceArrays(t *testing.T) {
 	name := parser.Node{Kind: parser.AtomNode, Token: lexer.Token{Kind: lexer.Name, Value: "add"}, Executable: true}
 	reference := parser.Node{
-		Kind: parser.ArrayNode,
-		Token: lexer.Token{Kind: lexer.ArrayStart, Value: lexer.BinaryArrayReference{Offset: 0, Length: 1}},
-		Children: []parser.Node{name},
+		Kind:       parser.ArrayNode,
+		Token:      lexer.Token{Kind: lexer.ArrayStart, Value: lexer.BinaryArrayReference{Offset: 0, Length: 1}},
+		Children:   []parser.Node{name},
 		Executable: true,
 	}
 	procedure := parser.Node{
-		Kind: parser.ProcedureNode,
-		Token: lexer.Token{Kind: lexer.ProcedureStart},
-		Children: []parser.Node{reference},
+		Kind:       parser.ProcedureNode,
+		Token:      lexer.Token{Kind: lexer.ProcedureStart},
+		Children:   []parser.Node{reference},
 		Executable: true,
 	}
 	sequence := &lexer.BinaryObjectSequenceData{TokenType: 128}
 	root := parser.Node{
-		Kind: parser.ArrayNode,
-		Token: lexer.Token{Kind: lexer.BinaryObjectSequence, Value: sequence},
+		Kind:     parser.ArrayNode,
+		Token:    lexer.Token{Kind: lexer.BinaryObjectSequence, Value: sequence},
 		Children: []parser.Node{procedure},
 	}
 	converted, err := object.Convert(&parser.Program{Nodes: []parser.Node{root}})
@@ -28319,30 +28357,29 @@ func TestBindTraversesBinaryObjectSequenceReferenceArrays(t *testing.T) {
 	}
 }
 
-
 func TestBindRejectsCyclicBOSExecutableArrayWithoutMutation(t *testing.T) {
 	sequence := &lexer.BinaryObjectSequenceData{TokenType: 128}
 	reference := lexer.BinaryArrayReference{Offset: 12, Length: 1}
 	selfReference := parser.Node{
-		Kind: parser.ArrayNode,
-		Token: lexer.Token{Kind: lexer.ArrayStart, Value: reference},
+		Kind:       parser.ArrayNode,
+		Token:      lexer.Token{Kind: lexer.ArrayStart, Value: reference},
 		Executable: true,
 	}
 	executableArray := parser.Node{
-		Kind: parser.ArrayNode,
-		Token: lexer.Token{Kind: lexer.ArrayStart, Value: reference},
+		Kind:       parser.ArrayNode,
+		Token:      lexer.Token{Kind: lexer.ArrayStart, Value: reference},
 		Executable: true,
-		Children: []parser.Node{selfReference},
+		Children:   []parser.Node{selfReference},
 	}
 	procedureNode := parser.Node{
-		Kind: parser.ProcedureNode,
-		Token: lexer.Token{Kind: lexer.ProcedureStart},
+		Kind:       parser.ProcedureNode,
+		Token:      lexer.Token{Kind: lexer.ProcedureStart},
 		Executable: true,
-		Children: []parser.Node{executableArray},
+		Children:   []parser.Node{executableArray},
 	}
 	root := parser.Node{
-		Kind: parser.ArrayNode,
-		Token: lexer.Token{Kind: lexer.BinaryObjectSequence, Value: sequence},
+		Kind:     parser.ArrayNode,
+		Token:    lexer.Token{Kind: lexer.BinaryObjectSequence, Value: sequence},
 		Children: []parser.Node{procedureNode},
 	}
 	converted, err := object.Convert(&parser.Program{Nodes: []parser.Node{root}})

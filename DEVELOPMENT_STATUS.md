@@ -3147,3 +3147,13 @@
 - [x] Added tests for repeated references to one backing array and distinct overlapping slice views.
 - [x] Asserted alias-visible updates and preservation of non-overlapping elements.
 - [ ] Hosted CI pending.
+
+
+## Increment 1584 — CI regression repair and operator boundary test correction
+- [x] Inspected hosted CI #4120 and its race-test diagnostics; Lexer and Parser statement coverage both remained 100.0%, all three fuzz jobs and Vet passed.
+- [x] Applied gofmt to the two existing test files flagged by the formatting gate; no new test file.
+- [x] Corrected the roll invalid-count fixture (the previous fixture supplied exactly three available operands for n=3).
+- [x] Removed invalid putinterval “count” cases: unlike getinterval, putinterval has no count operand; its interval length is derived from the source composite.
+- [x] Corrected the ReadOnly astore assertion and the expected forward-overlap string result.
+- [ ] Await a full hosted CI run for this repair commit; do not mark acceptance until the test, race, formatting, coverage, fuzz and vet gates complete.
+- Plan: `docs/plans/2026-12-21-vm-ci-regression-repair-increment-1584.md`.

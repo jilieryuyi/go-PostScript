@@ -1016,15 +1016,14 @@ func TestDictionaryKeyNormalizationBoundaries(t *testing.T) {
 	})
 }
 
-
 // TestDictionaryAccessModePermissionMatrix verifies dictionary read/write
 // permissions and the monotonic access restrictions shared by PostScript composites.
 func TestDictionaryAccessModePermissionMatrix(t *testing.T) {
 	modes := []struct {
-		name  string
+		name   string
 		access Access
-		read  bool
-		write bool
+		read   bool
+		write  bool
 	}{
 		{name: "read-write", access: ReadWrite, read: true, write: true},
 		{name: "read-only", access: ReadOnly, read: true, write: false},
