@@ -4049,3 +4049,13 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
 - [ ] Hosted CI reconciliation and fixes if needed.
 - Plan: docs/plans/2026-12-21-object-file-duplicate-unread-deferred-eof-increment-1710.md.
+
+
+## Increment 1711 — duplicate UnreadByte with deferred non-EOF error
+- [x] Extend the existing pushback-before-deferred-error subtest with a rejected second UnreadByte.
+- [x] Assert BytesAvailable remains 1 after rejection.
+- [x] Verify the pushed-back byte is delivered before the original deferred reader error.
+- [x] Keep coverage in object/object_test.go; no new test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
+- [ ] Hosted CI reconciliation and fixes if needed.
+- Plan: docs/plans/2026-12-21-object-file-duplicate-unread-deferred-error-increment-1711.md.
