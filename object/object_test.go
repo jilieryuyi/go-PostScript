@@ -18136,3 +18136,49 @@ func TestFileFlushRetriesAfterReaderReturnsDataAndError(t *testing.T) {
 		t.Fatalf("Read after successful retry Flush = %d, %v; want 0, EOF", n, err)
 	}
 }
+
+
+func TestReadWriteFileRetriesInputDrainAfterOutputFlush(t *testing.T) {
+	readErr := errors.New("temporary input drain failure")
+	reader := &sequenceFileReader{results: []fileReadResult{
+		{data: []byte("discarded"), err: readErr},
+		{data: []byte("remaining")},
+		{err: io.EOF},
+	}}
+	writer := &sharedFlushAppendStream{staged: []byte("output")}
+	closer := &countingFileCloser{}
+	file, err := NewFile(reader, writer, closer, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := file.Flush(); !errors.Is(err, readErr) {
+		t.Fatalf("first Flush = %v; want input reader error %v", err, readErr)
+	}
+	if writer.flushes != 1 || reader.readCalls != 1 {
+		t.Fatalf("after failed Flush: output flushes=%d input reads=%d; want 1, 1", writer.flushes, reader.readCalls)
+	}
+	if file.IsClosed() || closer.calls != 0 {
+		t.Fatal("failed input drain closed the file or its endpoint")
+	}
+	if file.pendingErr != nil || file.eof {
+		t.Fatalf("input state after failed drain: pendingErr=%v eof=%v; want no deferred state", file.pendingErr, file.eof)
+	}
+
+	if err := file.Flush(); err != nil {
+		t.Fatalf("retry Flush: %v", err)
+	}
+	if writer.flushes != 2 || reader.readCalls != 3 {
+		t.Fatalf("after successful retry: output flushes=%d input reads=%d; want 2, 3", writer.flushes, reader.readCalls)
+	}
+	if !file.eof || file.pendingErr != io.EOF {
+		t.Fatalf("input state after successful retry: eof=%v pendingErr=%v; want latched EOF", file.eof, file.pendingErr)
+	}
+	if file.IsClosed() || closer.calls != 0 {
+		t.Fatal("successful input drain Flush closed the file or its endpoint")
+	}
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after successful retry Flush = %d, %v; want 0, EOF", n, err)
+	}
+}
