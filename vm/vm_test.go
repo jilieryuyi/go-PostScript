@@ -30028,18 +30028,18 @@ func TestReadStringOperatorFullPartialAndValidation(t *testing.T) {
 			t.Fatalf("target after partial read = %q, %v; want Ayz", all, err)
 		}
 	})
-	t.Run("empty destination", func(t *testing.T) {
+	t.Run("zero-length destination returns rangecheck without consuming input", func(t *testing.T) {
 		file, err := object.NewFile(strings.NewReader("A"), nil, nil, object.FileReadOnly)
 		if err != nil {
 			t.Fatal(err)
 		}
-		got, complete, err := read(file, object.NewString(nil))
-		if err != nil || got != "" || !complete {
-			t.Fatalf("empty readstring = %q, %v, %v; want empty, true, nil", got, complete, err)
+		_, _, err = read(file, object.NewString(nil))
+		if err == nil || !strings.Contains(err.Error(), "rangecheck") {
+			t.Fatalf("zero-length readstring error = %v; want rangecheck", err)
 		}
 		next, err := readStreamByte(file, "test")
 		if err != nil || next != 'A' {
-			t.Fatalf("empty destination consumed input: next=%q, err=%v", next, err)
+			t.Fatalf("zero-length readstring consumed input: next=%q, err=%v", next, err)
 		}
 	})
 	t.Run("read-only target rejected atomically", func(t *testing.T) {

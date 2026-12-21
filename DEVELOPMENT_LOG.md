@@ -3218,3 +3218,11 @@
 - 测试集中在 vm/vm_test.go，不新增测试文件。
 - 计划：docs/plans/2026-12-21-readhexstring-ignore-nonhex-increment-1615.md。
 - Hosted CI 待验证。
+
+## 2026-12-21 — Increment 1616: readstring zero-length rangecheck
+- 对照 Adobe PostScript Language Reference 第三版 readstring 定义，确认零长度目标字符串必须触发 rangecheck。
+- 在读取文件之前执行长度检查，避免错误操作消耗输入或修改操作数栈。
+- 更新原有 empty destination 测试，验证 rangecheck 且后续仍可读取原始首字节。
+- 测试集中在 vm/vm_test.go，不新增测试文件。
+- 计划：docs/plans/2026-12-21-readstring-zero-length-rangecheck-increment-1616.md。
+- Hosted CI 待验证。
