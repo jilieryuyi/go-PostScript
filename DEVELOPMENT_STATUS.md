@@ -78,3 +78,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: docs/plans/2026-12-21-object-file-shared-flush-error-increment-1742.md.
+
+
+## Increment 1743 — IMPLEMENTED / VALIDATION PENDING
+- [x] Extended sharedFlushAppendStream with endpoint Close tracking and configurable errors.
+- [x] Added a shared ReadWrite Close regression covering Flush-before-Close ordering and combined error preservation.
+- [x] Verified no input drain, terminal File closure, and idempotent repeated Close.
+- [x] Reused object/object_test.go; no production change or new test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: docs/plans/2026-12-21-object-file-shared-close-order-increment-1743.md.
