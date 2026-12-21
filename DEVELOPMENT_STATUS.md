@@ -378,3 +378,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Verified the wrapper returns exactly the pushed-back byte before exposing EOF.
 - [ ] Validation pending: Go CI #5131, #5132, and #5133 remain queued with no executed job steps.
 - Latest test commit: a96a2c3893cf438ccefc933a109799ed72898dc3.
+
+
+## Increment 1772 — IMPLEMENTED / VALIDATION PENDING
+- [x] Audited shared reader/writer append behavior while deferred EOF is latched but not yet delivered.
+- [x] Added TestReadWriteFileWriteBeforeDeferredEOFObservation to object/object_test.go.
+- [x] Verified successful shared Write clears eof and pendingErr==io.EOF, then makes appended data readable.
+- [ ] Formatting, focused/full tests, race, fuzz, Vet, and coverage.
+- [ ] Hosted CI #5134 (run 50833406009) and earlier queued runs #5131–#5133 remain to be reconciled.
