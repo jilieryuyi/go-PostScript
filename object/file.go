@@ -124,7 +124,7 @@ func (f *File) Read(p []byte) (int, error) {
 
 // UnreadByte makes one previously read byte available to the next Read.
 // It is intended for stream operators that must distinguish CR, LF, and CRLF.
-func (f *File) UnreadByte(value byte) error {
+func (f *File) UnreadByte() error {
 	if f == nil {
 		return fmt.Errorf("object: nil file")
 	}
@@ -139,10 +139,10 @@ func (f *File) UnreadByte(value byte) error {
 	if f.hasPending {
 		return fmt.Errorf("object: file already has an unread byte")
 	}
-	if !f.canUnread || value != f.lastReadByte {
-		return fmt.Errorf("object: byte does not match the most recently read byte")
+	if !f.canUnread {
+		return fmt.Errorf("object: no byte is available to unread")
 	}
-	f.pendingByte = value
+	f.pendingByte = f.lastReadByte
 	f.hasPending = true
 	f.canUnread = false
 	return nil
