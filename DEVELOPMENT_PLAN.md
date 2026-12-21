@@ -2578,3 +2578,14 @@
 - [x] Reused vm/vm_test.go; no new test file or production changes.
 - [ ] Hosted CI acceptance.
 - Plan: `docs/plans/2026-12-21-postscript-interval-cross-type-validation-increment-1558.md`.
+
+
+### Increment 1559 — IMPLEMENTED / CI PENDING
+- [x] ReadOnly source dictionary copy succeeds.
+- [x] ExecuteOnly and NoAccess source failures preserve operands and destination.
+- [x] ReadOnly destination failure is atomic.
+- [x] Merge replaces matching keys and retains destination-only entries.
+- [x] Capacity failure preserves the complete destination snapshot.
+- [x] Self-copy no-op and destination return behavior covered.
+- [ ] Hosted CI acceptance.
+- Plan: `docs/plans/2026-12-21-postscript-dictionary-copy-access-merge-increment-1559.md`.
