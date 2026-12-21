@@ -11,7 +11,10 @@ Implement the PostScript LanguageLevel 1 `xcheck`, `rcheck`, and `wcheck` operat
 - [x] Preserve operands on malformed composite payload errors.
 - [x] Verify scalar rcheck/wcheck defaults and ensure stray Executable flags never make scalar objects pass xcheck.
 - [x] Group coverage in existing `vm/vm_test.go`; do not add a test file.
-- [ ] Run gofmt, full tests, Race, all Fuzz targets, Vet, and Lexer/Parser coverage gates; fix all CI failures.
+- [x] CI #4183 (run 50757044767, source commit ef7212e5) passed gofmt, full tests, Race, all three Fuzz targets, Vet, and 100% Lexer/Parser statement coverage.
+
+## Acceptance
+- [x] All planned semantic and failure-atomicity regressions pass.
 
 ## Semantics and constraints
 - `xcheck` observes object executability; it does not execute the operand.
