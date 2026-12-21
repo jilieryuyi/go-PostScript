@@ -8487,3 +8487,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 追加 `readline` 测试：在读取部分行内容后 EOF Close 报错，目标字符串和操作数栈均保持不变；重试返回空 substring / false，不重复关闭。
 - 更新计划将覆盖矩阵扩展为 `read`、`readstring`、`readhexstring`、`readline`。未发现生产代码缺陷证据，继续保持 test-only。
 - CI #5190 queued，且新提交会触发后续 run；当前无本地测试环境执行结果，也无任何 CI 通过结论。
+
+
+## Increment 1814 — reader lookahead EOF close failures
+
+- 审计 `operatorReadLine` 的 CR/CRLF 判别分支和 `operatorReadHexString` 的 pending-high-nibble EOF 分支，新增 host Close 在 lookahead EOF 处失败的回归覆盖。
+- 两种情况均断言首次错误不提交目标字符串、不消费操作数；文件进入终态；重试稳定得到空 substring / false 且不重复 Close。
+- 继续复用 `vm/vm_test.go`，无新测试文件、无生产代码改动。CI 队列仍有积压，尚无测试结果，不作通过声明。
+- 计划：`docs/plans/2026-12-22-read-operator-eof-lookahead-close-failure-increment-1814.md`。
