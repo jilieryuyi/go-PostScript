@@ -41727,3 +41727,93 @@ func TestLengthRejectsProcedureWithoutChildStorage(t *testing.T) {
 		t.Fatalf("length valid empty procedure = %#v, %v; want integer 0", got, err)
 	}
 }
+
+
+func TestProcedureArrayOperatorsValidatePayloadAndSupportValidProcedures(t *testing.T) {
+	newRegistry := func(t *testing.T) (*ExecutionContext, *OperatorRegistry) {
+		t.Helper()
+		context, err := NewExecutionContext(12, 4, 32)
+		if err != nil {
+			t.Fatal(err)
+		}
+		registry := NewStandardOperatorRegistry()
+		return context, registry
+	}
+	malformed := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}}
+
+	t.Run("get rejects malformed procedure without consuming operands", func(t *testing.T) {
+		context, registry := newRegistry(t)
+		_ = context.OperandStack.Push(malformed)
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
+		if err := registry.Execute("get", context); err == nil || !strings.Contains(err.Error(), "procedure has no valid contents") {
+			t.Fatalf("get malformed procedure = %v", err)
+		}
+		if context.OperandStack.Len() != 2 {
+			t.Fatalf("get stack depth = %d, want 2", context.OperandStack.Len())
+		}
+	})
+	t.Run("put rejects malformed procedure without consuming operands", func(t *testing.T) {
+		context, registry := newRegistry(t)
+		_ = context.OperandStack.Push(malformed)
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(9)})
+		if err := registry.Execute("put", context); err == nil || !strings.Contains(err.Error(), "procedure has no valid contents") {
+			t.Fatalf("put malformed procedure = %v", err)
+		}
+		if context.OperandStack.Len() != 3 {
+			t.Fatalf("put stack depth = %d, want 3", context.OperandStack.Len())
+		}
+	})
+	t.Run("getinterval rejects malformed procedure without consuming operands", func(t *testing.T) {
+		context, registry := newRegistry(t)
+		_ = context.OperandStack.Push(malformed)
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
+		if err := registry.Execute("getinterval", context); err == nil || !strings.Contains(err.Error(), "procedure has no valid contents") {
+			t.Fatalf("getinterval malformed procedure = %v", err)
+		}
+		if context.OperandStack.Len() != 3 {
+			t.Fatalf("getinterval stack depth = %d, want 3", context.OperandStack.Len())
+		}
+	})
+	t.Run("putinterval rejects malformed procedure without consuming operands", func(t *testing.T) {
+		context, registry := newRegistry(t)
+		_ = context.OperandStack.Push(malformed)
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
+		_ = context.OperandStack.Push(object.Object{Kind: object.ArrayKind, Children: []object.Object{}})
+		if err := registry.Execute("putinterval", context); err == nil || !strings.Contains(err.Error(), "procedure has no valid contents") {
+			t.Fatalf("putinterval malformed procedure = %v", err)
+		}
+		if context.OperandStack.Len() != 3 {
+			t.Fatalf("putinterval stack depth = %d, want 3", context.OperandStack.Len())
+		}
+	})
+	t.Run("valid procedure supports indexed access and interval", func(t *testing.T) {
+		context, registry := newRegistry(t)
+		procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(7)}, {Kind: object.IntegerKind, Value: int64(8)}}}
+		_ = context.OperandStack.Push(procedure)
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+		if err := registry.Execute("get", context); err != nil {
+			t.Fatalf("get valid procedure: %v", err)
+		}
+		got, err := context.OperandStack.Peek(0)
+		if err != nil || got.Kind != object.IntegerKind || got.Value != int64(8) {
+			t.Fatalf("get result = %#v, %v; want integer 8", got, err)
+		}
+		_ = context.OperandStack.Pop()
+		_ = context.OperandStack.Push(procedure)
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+		if err := registry.Execute("getinterval", context); err != nil {
+			t.Fatalf("getinterval valid procedure: %v", err)
+		}
+		got, err = context.OperandStack.Peek(0)
+		if err != nil || got.Kind != object.ArrayKind {
+			t.Fatalf("getinterval result = %#v, %v; want array", got, err)
+		}
+		values, err := runtimeArray(got)
+		if err != nil || len(values) != 2 || values[0].Value != int64(7) || values[1].Value != int64(8) {
+			t.Fatalf("getinterval values = %#v, %v", values, err)
+		}
+	})
+}
