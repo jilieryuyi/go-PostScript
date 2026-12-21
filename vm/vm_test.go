@@ -38184,3 +38184,68 @@ func TestExecutionStackNilReceiverOperations(t *testing.T) {
 		t.Fatal("pushExecutionObjects accepted a nil execution stack")
 	}
 }
+
+func TestExecuteSerializesConcurrentInterpreterDuringCallbackPanic(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry := NewOperatorRegistry()
+	entered := make(chan struct{})
+	release := make(chan struct{})
+	if err := registry.Register("increment-1896-block-then-panic", func(*ExecutionContext) error {
+		close(entered)
+		<-release
+		panic("increment 1896 callback panic")
+	}); err != nil {
+		t.Fatal(err)
+	}
+	first, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	firstDone := make(chan error, 1)
+	go func() {
+		firstDone <- first.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.OperatorKind, Value: "increment-1896-block-then-panic"},
+		}})
+	}()
+	<-entered
+
+	secondErr := second.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1896)},
+	}})
+	if secondErr == nil || secondErr.Error() != "vm: execution already in progress" {
+		close(release)
+		t.Fatalf("concurrent Execute error = %v, want execution-in-progress error", secondErr)
+	}
+	close(release)
+
+	firstErr := <-firstDone
+	if firstErr == nil || !strings.Contains(firstErr.Error(), "increment 1896 callback panic") {
+		t.Fatalf("first Execute error = %v, want contextual callback-panic error", firstErr)
+	}
+	if context.executionGuard.isActive() {
+		t.Fatal("execution guard remained active after callback panic")
+	}
+	if first.ExecutionStack.Len() != 0 || second.ExecutionStack.Len() != 0 {
+		t.Fatal("execution stack was not cleared after concurrent panic path")
+	}
+	if context.ExecutionStack != nil {
+		t.Fatal("context retained a temporary execution-stack attachment")
+	}
+
+	if err := second.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.IntegerKind, Value: int64(1897)},
+		}}); err != nil {
+		t.Fatalf("second interpreter could not execute after panic released guard: %v", err)
+	}
+	if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(1897) {
+		t.Fatalf("recovered execution result = %#v, %v; want integer 1897", got, err)
+	}
+}
