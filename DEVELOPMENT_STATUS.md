@@ -3042,3 +3042,8 @@
 - [x] operatorGet and operatorPut now reject nil execution contexts and missing operand stacks without panic.
 - [x] Added consolidated direct-operator regression tests in vm/vm_test.go.
 - [ ] Hosted CI acceptance pending.
+
+## Increment 1567 — IMPLEMENTED / CI PENDING
+- [x] Added positive ReadOnly array and string get regression cases.
+- [x] Reused vm/vm_test.go; no production code changed.
+- [ ] Hosted CI acceptance pending.

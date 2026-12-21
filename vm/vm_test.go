@@ -18259,6 +18259,67 @@ func TestPutAndGetRestrictedAccessModesPreserveOperands(t *testing.T) {
 	}
 }
 
+// TestGetAllowsReadOnlyArraysAndStrings verifies read permission is independent
+// from write permission for the PostScript get operator.
+func TestGetAllowsReadOnlyArraysAndStrings(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		name      string
+		container object.Object
+		want      object.Object
+	}{
+		{
+			name: "array",
+			container: func() object.Object {
+				array := object.ArrayFrom([]object.Object{
+					{Kind: object.IntegerKind, Value: int64(73)},
+				})
+				if err := array.SetAccess(object.ReadOnly); err != nil {
+					t.Fatal(err)
+				}
+				return object.Object{Kind: object.ArrayKind, Value: array}
+			}(),
+			want: object.Object{Kind: object.IntegerKind, Value: int64(73)},
+		},
+		{
+			name: "string",
+			container: func() object.Object {
+				str := object.StringFromText("A")
+				if err := str.SetAccess(object.ReadOnly); err != nil {
+					t.Fatal(err)
+				}
+				return object.Object{Kind: object.StringKind, Value: str}
+			}(),
+			want: object.Object{Kind: object.IntegerKind, Value: int64('A')},
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			context, err := NewExecutionContext(4, 2, 20)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(test.container); err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)}); err != nil {
+				t.Fatal(err)
+			}
+			if err := registry.Execute("get", context); err != nil {
+				t.Fatalf("get from ReadOnly %s: %v", test.name, err)
+			}
+			if context.OperandStack.Len() != 1 {
+				t.Fatalf("get result stack depth = %d; want 1", context.OperandStack.Len())
+			}
+			got, err := context.OperandStack.Pop()
+			if err != nil || !reflect.DeepEqual(got, test.want) {
+				t.Fatalf("get result = %#v, err=%v; want %#v", got, err, test.want)
+			}
+		})
+	}
+}
+
 // TestReadOnlyCompositesRemainExecutable verifies readonly arrays and strings
 // retain execute access while NoAccess composites cannot be executed.
 func TestReadOnlyCompositesRemainExecutable(t *testing.T) {
