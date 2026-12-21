@@ -3309,3 +3309,18 @@
 - [ ] Hosted CI acceptance: formatting, full tests, Race, three Fuzz targets, Vet, and Lexer/Parser 100% statement coverage.
 - Scope note: file-form token is deferred until runtime File objects are introduced.
 - Plan: docs/plans/2026-12-21-postscript-string-token-operator-increment-1592.md.
+
+
+## Increment 1593 — IMPLEMENTED / CI PENDING
+- [x] Added FileKind and object.File.
+- [x] Added FileReadOnly, FileWriteOnly, and FileReadWrite endpoint capability modes.
+- [x] Enforced missing-endpoint and invalid-mode rejection, directional read/write checks, closed-state rejection, and serialized I/O/Close.
+- [x] No path opening or implicit filesystem access; caller supplies authorized endpoints.
+- [x] Added grouped lifecycle/access/constructor tests to existing object/object_test.go; no new test file.
+- [ ] Hosted CI: gofmt, full tests, Race, three Fuzz targets, Vet, Lexer/Parser 100% statement coverage.
+- Plan: docs/plans/2026-12-21-runtime-file-object-foundation-increment-1593.md.
+
+### Increment 1592 CI remediation
+- [x] CI #4195 (run 50758219797) exposed two stale tc.false references in vm/vm_test.go after the field rename.
+- [x] Corrected both references to tc.noToken in commit 9b5d8e62f5e944b990e5d5a6af3d7f471a77ec2b.
+- [ ] Replacement CI #4196 was triggered for the correction; later source pushes may supersede it, so final acceptance is tracked on the latest main commit.
