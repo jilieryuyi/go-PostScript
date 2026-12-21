@@ -30368,8 +30368,8 @@ func TestFlushFileOperatorFlushesAndPreservesOperandsOnError(t *testing.T) {
 		if err := interpreter.Execute(program); err != nil { t.Fatalf("flushfile input: %v", err) }
 		if context.OperandStack.Len() != 0 { t.Fatalf("stack after flushfile = %d, want 0", context.OperandStack.Len()) }
 		var one [1]byte
-		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'c' {
-			t.Fatalf("read after flushfile = %d, %q, %v; want 1, c, nil", n, one[0], err)
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("read after flushfile = %d, %q, %v; want 0, EOF", n, one[0], err)
 		}
 	})
 }
