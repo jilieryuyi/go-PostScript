@@ -2948,3 +2948,11 @@
 ## 2026-12-21 — Increment 1590 shadowing semantics
 - 在常量解析测试中补充 userdict 将 true 定义为整数 123 的用例，验证 true/false/null 作为 systemdict 普通值遵循标准字典栈遮蔽规则，而非解释器硬编码特殊分支。
 - 测试仍集中在 vm/vm_test.go。
+
+
+## 2026-12-21 — Increment 1591: xcheck/rcheck/wcheck
+- 新增并注册 PostScript LanguageLevel 1 的 xcheck、rcheck、wcheck。
+- xcheck 检查对象可执行属性；rcheck/wcheck 根据数组、字符串、字典的当前访问权限返回布尔值，普通标量对象按可读、不可写处理。
+- 对畸形复合对象 payload 保留操作数，避免检查失败时破坏栈。
+- 在既有 vm/vm_test.go 集中增加对象类型、四种复合访问模式和错误原子性测试，无新增测试文件。
+- 实现提交 b1b39a5；测试提交 cc5f35d、4ddf2e4；CI 待验收。
