@@ -5506,3 +5506,12 @@
 
 - CI follow-up: Actions run 50869610359 for test commit ee79f3d8 is queued; its test job is also queued with no steps started. Validation remains pending.
 
+
+
+## Increment 1886 — forall array/string operand overflow preserves current value
+- [x] Added table-driven regressions for array and string iteration in the existing vm/vm_test.go.
+- [x] With a one-slot operand stack, verified the first iteration value remains available when scheduling the next item returns ErrStackOverflow.
+- [x] Kept the test grouped with existing forall tests; no new test file and no production change.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, Lexer/Parser coverage gates, and hosted CI acceptance.
+- [ ] CI for the new source commit pending; no local execution or pass is claimed.
+- Plan archive: docs/plans/2026-12-22-forall-array-string-stack-overflow-increment-1886.md.
