@@ -1190,14 +1190,33 @@ func operatorCVRS(c *ExecutionContext) error {
 
 // bindChildren returns a bound copy of a composite object's children. Only
 // executable names resolving to operator objects are replaced.
+type pendingArrayBind struct {
+	array    *object.Array
+	children []object.Object
+}
+
 func bindChildren(c *ExecutionContext, children []object.Object) ([]object.Object, error) {
-	return bindChildrenWithActivePath(c, children, make(map[*object.Object]bool))
+	active := make(map[any]bool)
+	pending := make([]pendingArrayBind, 0)
+	bound, err := bindChildrenWithActivePath(c, children, active, &pending)
+	if err != nil {
+		return nil, err
+	}
+	// Commit reference-backed array updates only after every nested object has
+	// been validated and transformed. A later access/cycle error therefore
+	// cannot leave earlier arrays partially bound.
+	for _, update := range pending {
+		if err := update.array.PutRange(0, update.children); err != nil {
+			return nil, err
+		}
+	}
+	return bound, nil
 }
 
 // bindChildrenWithActivePath tracks only the current recursion path. This
 // rejects cyclic composite graphs while still allowing the same acyclic
 // composite object to be referenced from multiple procedure branches.
-func bindChildrenWithActivePath(c *ExecutionContext, children []object.Object, active map[*object.Object]bool) ([]object.Object, error) {
+func bindChildrenWithActivePath(c *ExecutionContext, children []object.Object, active map[any]bool, pending *[]pendingArrayBind) ([]object.Object, error) {
 	if c == nil || c.DictionaryStack == nil {
 		return nil, fmt.Errorf("vm: bind requires an available execution context and dictionary stack")
 	}
@@ -1230,21 +1249,50 @@ func bindChildrenWithActivePath(c *ExecutionContext, children []object.Object, a
 				bound[n] = resolved
 			}
 		case object.ProcedureKind:
-			nested, err := bindChildrenWithActivePath(c, child.Children, active)
+			nested, err := bindChildrenWithActivePath(c, child.Children, active, pending)
 			if err != nil {
 				return nil, err
 			}
 			child.Children = nested
 			bound[n] = child
 		case object.ArrayKind:
-			if child.Executable {
-				nested, err := bindChildrenWithActivePath(c, child.Children, active)
+			if !child.Executable {
+				continue
+			}
+			if array, ok := child.Value.(*object.Array); ok {
+				if array == nil {
+					return nil, fmt.Errorf("vm: bind encountered nil reference-backed array")
+				}
+				if active[array] {
+					return nil, fmt.Errorf("vm: bind encountered a cyclic executable composite")
+				}
+				if array.Access() != object.ReadWrite {
+					return nil, fmt.Errorf("vm: bind requires writable executable array")
+				}
+				active[array] = true
+				values, err := array.ExecutableValues()
+				if err != nil {
+					delete(active, array)
+					return nil, err
+				}
+				nested, err := bindChildrenWithActivePath(c, values, active, pending)
+				delete(active, array)
 				if err != nil {
 					return nil, err
 				}
-				child.Children = nested
+				*pending = append(*pending, pendingArrayBind{array: array, children: nested})
 				bound[n] = child
+				continue
 			}
+			if child.Value != nil {
+				return nil, fmt.Errorf("vm: bind encountered malformed array payload %T", child.Value)
+			}
+			nested, err := bindChildrenWithActivePath(c, child.Children, active, pending)
+			if err != nil {
+				return nil, err
+			}
+			child.Children = nested
+			bound[n] = child
 		}
 	}
 	return bound, nil
