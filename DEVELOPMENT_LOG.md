@@ -2497,3 +2497,11 @@
 ## 2026-12-21 — Increment 1543
 - Added 26 table-driven boundary cases for ceiling/floor/round/truncate, including signed-zero results.
 - Verified exact result, result type, and stack depth. Hosted CI pending.
+
+
+## 2026-12-21 — Increment 1544 plan and implementation checkpoint
+- Recorded a focused plan for integer-operand identity and signed int64 boundaries of PostScript `ceiling`, `floor`, `round`, and `truncate`.
+- Added 28 table-driven cases to existing `vm/vm_test.go`: seven signed-boundary values for each of the four operators.
+- Assertions verify integer result kind, exact unchanged `int64` value, and one-item operand stack.
+- No production code change was needed based on the current operator implementation; no new test file was added.
+- Source commit: `fa21aed4be20c3ff4f81e8de241b68da90e24392`. Hosted CI pending.
