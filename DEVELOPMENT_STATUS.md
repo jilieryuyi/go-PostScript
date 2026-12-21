@@ -2935,3 +2935,12 @@
 - [x] Existing vm/vm_test.go reused; no production changes.
 - [ ] Test and hosted CI acceptance.
 - Plan: `docs/plans/2026-12-21-postscript-string-copy-malformed-payloads-increment-1554.md`.
+
+
+## Increment 1555 — IMPLEMENTED / CI PENDING
+- [x] Forward/backward overlapping string interval views verify source-snapshot semantics.
+- [x] Exact-end zero-length putinterval succeeds and preserves destination bytes.
+- [x] Out-of-range zero-length putinterval fails without consuming operands or mutating storage.
+- [x] Existing vm/vm_test.go reused; no production changes.
+- [ ] Hosted CI acceptance.
+- Plan: `docs/plans/2026-12-21-postscript-string-interval-aliasing-increment-1555.md`.
