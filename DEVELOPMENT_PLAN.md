@@ -4419,3 +4419,13 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: docs/plans/2026-12-21-object-file-public-api-after-close-increment-1758.md.
+
+
+## Increment 1759 — Preserve nested Close error identity
+- [x] Add combined Flush/Close failure coverage where each endpoint wraps its own root cause with `%w`.
+- [x] Verify `errors.Is` reaches both nested causes and both contextual wrappers remain visible.
+- [x] Verify both endpoint operations occur once and Close remains idempotent.
+- [x] Reuse object/object_test.go; no additional test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: docs/plans/2026-12-21-object-file-nested-close-error-identity-increment-1759.md.
