@@ -1812,3 +1812,7 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Go CI #5380 was created for test helper corrections `384ad62eab8b57ec78170e58bd8df0620a378c99`.
 - [x] Go CI #5381 was created for interval expectation correction `f99c91273f00017b479aa80680d72dd1e66e5c9c`.
 - [ ] All four runs remain queued at the latest poll; no CI result is available.
+
+- [x] Added successful put/putinterval mutation and procedure-to-procedure copy regression cases in the existing VM test file.
+- [ ] Final mutation/aliasing review and validation gates remain pending.
+- [x] Go CI #5382 was created for the additional mutation/copy tests (`594a91d4a525662e5ea998f686dbeb9711d10107`); it remains queued.
