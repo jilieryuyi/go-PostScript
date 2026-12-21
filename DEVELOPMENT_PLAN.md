@@ -6655,3 +6655,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI terminal acceptance for the final source SHA.
 - Plan archive: docs/plans/2026-12-22-index-roll-underflow-atomicity-increment-2022.md.
+
+## Increment 2023 — Index and roll at operand stack capacity
+- [x] Added full-capacity `index` coverage proving the control operand is replaced by the selected value.
+- [x] Added full-capacity `roll` coverage proving in-place rotation consumes both controls without extra capacity.
+- [x] Asserted final stack depth, configured limit, and exact value order.
+- [x] Reused vm/vm_test.go; no production change or additional test file.
+- [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI terminal acceptance for the final source SHA.
+- Plan archive: docs/plans/2026-12-22-index-roll-stack-capacity-increment-2023.md.
