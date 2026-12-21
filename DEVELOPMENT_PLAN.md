@@ -2447,3 +2447,11 @@
 - [x] Added 28 table-driven cases across `ceiling`, `floor`, `round`, and `truncate`, covering seven integer values from `math.MinInt64` through `math.MaxInt64`.
 - [x] Asserted exact `int64` type/value preservation and one-item stack depth in existing `vm/vm_test.go`; no new test file.
 - [ ] Hosted CI acceptance on final source SHA `fa21aed4be20c3ff4f81e8de241b68da90e24392`; diagnose and repair any failures.
+
+
+### Increment 1545 — IMPLEMENTED / CI PENDING
+- [x] Recorded plan before implementation: `docs/plans/2026-12-21-postscript-float-extremes-subnormal-rounding-increment-1545.md`.
+- [x] Added 24 cases covering positive/negative `math.MaxFloat64`, adjacent finite values, and smallest positive/negative subnormals across `ceiling`, `floor`, `round`, and `truncate`.
+- [x] Asserted real result type, exact result including signed zero, and one-item operand stack in existing `vm/vm_test.go`; no new test file.
+- [x] Normalized top-level test separation after CI #3916 reported a Go formatting failure.
+- [ ] Re-run/verify hosted CI on final main SHA; investigate the previous race-detector failure.
