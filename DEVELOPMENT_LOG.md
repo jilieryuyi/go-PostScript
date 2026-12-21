@@ -4498,3 +4498,13 @@
 - No source change was made in this planning pass; existing Go CI run #5131 remains queued for source SHA db0c1fe6ed8162230824cd214b42478336506dc6, with no runner steps executed.
 - Keep regression additions in object/object_test.go and wait for #5131 to reach a terminal state before another source push.
 - Plan: docs/plans/2026-12-21-object-file-read-eof-pushback-audit-increment-1771.md.
+
+
+## 2026-12-21 — Increment 1771 implementation progress
+- Audited data-plus-io.EOF behavior in File.Read: returned bytes are surfaced first and EOF is deferred.
+- Verified the wrapper pushback byte remains visible through BytesAvailable after EOF is latched; the deferred EOF is delivered after that byte is read.
+- Verified input Flush discards the pushed-back byte but does not lose the deferred EOF.
+- Added two focused regression subtests to the existing object/object_test.go; no new test file was created.
+- Commit: ef16f11dd8b3f54b70fccea3e3ea7059cf3d294f (test(object): cover data with EOF and pushback lifecycle).
+- CI #5132 / run 50832883743 for this commit is queued. Predecessor CI #5131 / run 50832377408 remains queued. No CI conclusion or local test execution is claimed yet.
+- Remaining work: execute/reconcile the configured Go validation gates and repair any failures before marking the increment complete.
