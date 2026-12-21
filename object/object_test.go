@@ -17790,3 +17790,51 @@ func TestReadWriteFileZeroByteWritesPreserveSharedEOF(t *testing.T) {
 		}
 	})
 }
+
+
+func TestReadWriteFileRetriesSharedOutputFlushBeforeDrainingInput(t *testing.T) {
+	flushErr := errors.New("temporary shared output flush failure")
+	stream := &sharedFlushAppendStream{
+		readable: []byte("input"),
+		staged:   []byte("first"),
+		flushErr: flushErr,
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := file.Flush(); !errors.Is(err, flushErr) {
+		t.Fatalf("initial Flush = %v; want %v", err, flushErr)
+	}
+	if stream.flushes != 1 || stream.readCalls != 0 {
+		t.Fatalf("after failed Flush: flushes=%d reads=%d; want 1, 0", stream.flushes, stream.readCalls)
+	}
+	if got := string(stream.readable); got != "inputfirst" {
+		t.Fatalf("readable bytes after publishing failed Flush = %q; want inputfirst", got)
+	}
+	if file.eof || file.pendingErr != nil {
+		t.Fatalf("File state after failed output Flush = eof %v, pendingErr %v; want input state untouched", file.eof, file.pendingErr)
+	}
+
+	stream.staged = append(stream.staged, []byte("retry")...)
+	stream.flushErr = nil
+	if err := file.Flush(); err != nil {
+		t.Fatalf("retry Flush = %v; want nil", err)
+	}
+	if stream.flushes != 2 {
+		t.Fatalf("output Flush calls after retry = %d; want 2", stream.flushes)
+	}
+	if len(stream.readable) != 0 || len(stream.staged) != 0 {
+		t.Fatalf("remaining readable/staged data = %q/%q; want both empty after input drain", stream.readable, stream.staged)
+	}
+	if !file.eof || file.pendingErr != io.EOF {
+		t.Fatalf("File state after successful retry Flush = eof %v, pendingErr %v; want EOF latched", file.eof, file.pendingErr)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != -1 {
+		t.Fatalf("BytesAvailable after retry Flush = %d, %v; want -1, nil", available, err)
+	}
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after retry Flush = %d, %v; want stable EOF", n, err)
+	}
+}
