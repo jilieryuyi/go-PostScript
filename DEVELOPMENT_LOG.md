@@ -3679,3 +3679,11 @@
 - Kept the test beside existing BOS read-error tests in `vm/vm_test.go`.
 - Plan: `docs/plans/2026-12-21-vm-bos-deferred-error-after-complete-increment-1679.md`.
 - Hosted CI validation pending.
+
+
+## 2026-12-21 — Increment 1680: BOS and ASCII tokens across short reads
+- Added a reader wrapper that limits each underlying read to one or three bytes.
+- Exercised four BOS encodings × normal/extended headers × two chunk sizes (16 cases), checking BOS `[42]`, following literal name `x`, and file-open state.
+- Kept coverage in `vm/vm_test.go`; no new test file.
+- Plan: `docs/plans/2026-12-21-vm-bos-short-reads-increment-1680.md`.
+- Hosted CI validation pending.

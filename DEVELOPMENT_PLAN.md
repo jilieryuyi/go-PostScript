@@ -3750,3 +3750,11 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
 - [ ] Hosted CI reconciliation and fixes if needed.
 - Plan: `docs/plans/2026-12-21-vm-bos-deferred-error-after-complete-increment-1679.md`.
+
+
+## Increment 1680 — BOS and ASCII tokens across short reads
+- [x] Add chunk-limiting reader coverage for one-byte and three-byte reads.
+- [x] Verify all four BOS encodings, both header formats, and following ASCII name continuity (16 cases).
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
+- [ ] Hosted CI reconciliation and fixes if needed.
+- Plan: `docs/plans/2026-12-21-vm-bos-short-reads-increment-1680.md`.
