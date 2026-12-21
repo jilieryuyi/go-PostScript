@@ -3325,3 +3325,12 @@
 - [x] CI #4195 (run 50758219797) exposed two stale tc.false references in vm/vm_test.go after the field rename.
 - [x] Corrected both references to tc.noToken in commit 9b5d8e62f5e944b990e5d5a6af3d7f471a77ec2b.
 - [ ] Replacement CI #4196 was triggered for the correction; later source pushes may supersede it, so final acceptance is tracked on the latest main commit.
+
+
+## Increment 1594 — IMPLEMENTED / CI PENDING
+- [x] Added standard read, write, and closefile operators using object.File.
+- [x] read returns byte/true or false at EOF; write validates 0..255 and consumes both operands; closefile consumes only after successful close.
+- [x] Added grouped happy-path and invalid-operand/atomicity tests to vm/vm_test.go.
+- [x] Registry cardinality and required-name assertions updated from 99 to 102.
+- [ ] Hosted CI acceptance: formatting, full tests, Race, three Fuzz targets, Vet, Lexer/Parser 100% statement coverage.
+- Plan: docs/plans/2026-12-21-postscript-file-byte-operators-increment-1594.md.
