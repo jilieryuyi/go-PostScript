@@ -1233,3 +1233,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Reused vm/vm_test.go; no production code change and no additional test file.
 - [ ] gofmt, focused/full tests, Race, Fuzz, Vet, coverage gates, and hosted CI.
 - Test commit: d4cc8f9c46c3e829345eb716b9669aff49ebb77a; plan archive: docs/plans/2026-12-22-nested-managed-array-expansion-rollback-increment-1904.md.
+
+## Increment 1905 — IMPLEMENTED / VALIDATION PENDING
+
+- [x] Added nested dictionary-scope error recovery regression in existing vm/vm_test.go.
+- [x] Confirms nested dictionary stack remains inspectable after undefined-name failure; completed inner lookup result is preserved.
+- [x] Confirms explicit end/end restores permanent systemdict/userdict identity and depth, then same interpreter reuses successfully.
+- [x] Execution guard and temporary execution resources are released; no production code change or new test file.
+- [ ] gofmt, focused/full tests, Race, Fuzz, Vet, coverage gates, and hosted CI.
+- Test commit: 39582452c633a48d1bc46fb2964c1f1672893295; plan archive: docs/plans/2026-12-22-nested-dictionary-scope-error-recovery-increment-1905.md.
