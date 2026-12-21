@@ -4889,3 +4889,13 @@
 - [ ] Monitor hosted CI and repair evidenced failures.
 - Status: regression test committed; validation pending.
 - Source commits: 4109ca3e1126de5f1d73754e21c479309e47c2a2 (test), 8aa0b6e0ad1f9a91fec876403a0909a0bc25b193 (formatting).
+
+## Increment 1802 — readhexstring error recovery and EOF nibble boundaries
+- [x] Added a consecutive-error recovery case for readhexstring using the shared sequenced Reader fixture in vm/vm_test.go.
+- [x] Asserted a consumed high nibble is not retained across a failed operator invocation; retry decodes the remaining nibble and EOF pads it as the low-order zero nibble.
+- [x] Added odd-nibble EOF coverage: "ABC" decodes to bytes AB C0 and returns false for a two-byte target.
+- [x] Verified failed-call stack/target atomicity and that EOF/recovery do not implicitly close the input file.
+- [ ] Run gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Monitor hosted CI and repair evidenced failures.
+- Status: regression tests committed; validation pending.
+- Source commits: edb96fc57cd2911b58bcd32df2004a20ad03c066 (tests), f2aa029bbcf7388097313c80203ff4e6f70db951 (formatting).
