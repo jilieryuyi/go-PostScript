@@ -32066,6 +32066,21 @@ func TestFileStringReadersPropagateCloseErrorsAfterPartialEOF(t *testing.T) {
 			if !file.IsClosed() || closer.calls != 1 {
 				t.Fatalf("%s file lifecycle after partial EOF: closed=%v calls=%d; want closed / 1", tc.operator, file.IsClosed(), closer.calls)
 			}
+
+			// A close failure is terminal: retrying the same operator must
+			// report the closed-file error without invoking the closer again.
+			if err := interpreter.Execute(program); err == nil || !strings.Contains(err.Error(), "file is closed") {
+				t.Fatalf("%s retry after close failure = %v; want closed-file error", tc.operator, err)
+			}
+			if !reflect.DeepEqual(context.OperandStack.values, before) {
+				t.Fatalf("%s operands after closed-file retry = %#v; want unchanged %#v", tc.operator, context.OperandStack.values, before)
+			}
+			if got, err := target.Bytes(); err != nil || string(got) != "zz" {
+				t.Fatalf("%s destination after closed-file retry = %q, %v; want unchanged zz", tc.operator, got, err)
+			}
+			if !file.IsClosed() || closer.calls != 1 {
+				t.Fatalf("%s lifecycle after closed-file retry: closed=%v calls=%d; want closed / 1", tc.operator, file.IsClosed(), closer.calls)
+			}
 		})
 	}
 }
