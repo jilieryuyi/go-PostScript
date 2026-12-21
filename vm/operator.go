@@ -2593,6 +2593,12 @@ func operatorStringToken(c *ExecutionContext, value object.Object) error {
 	if err != nil {
 		return err
 	}
+	if hasToken && isAtomicTokenObject(tokenObject) && endOffset < len(source) {
+		terminator := source[endOffset]
+		if isPostScriptWhitespace(terminator) || terminator == ')' || terminator == '>' || terminator == ']' {
+			endOffset++
+		}
+	}
 	if !hasToken {
 		c.OperandStack.values[c.OperandStack.Len()-1] = object.Object{Kind: object.BooleanKind, Value: false}
 		return nil
@@ -2742,6 +2748,16 @@ func parseOneTokenSource(source []byte) (object.Object, int, bool, error) {
 
 func isCompositeOrStringStart(value byte) bool {
 	return value == '(' || value == '[' || value == '{' || value == '<' || value >= 0x80
+}
+
+func isAtomicTokenObject(value object.Object) bool {
+	switch value.Kind {
+	case object.IntegerKind, object.RealKind, object.BooleanKind, object.NullKind,
+		object.NameKind, object.LiteralNameKind, object.ImmediateNameKind:
+		return true
+	default:
+		return false
+	}
 }
 
 func isPostScriptTokenDelimiter(value byte) bool {
