@@ -31461,8 +31461,15 @@ func TestTokenFileOperatorNestedCompositeBoundaries(t *testing.T) {
 			if token.Kind != tc.kind || flag.Kind != object.BooleanKind || flag.Value != true {
 				t.Fatalf("token results = %#v / %#v; want kind %s / true", token, flag, tc.kind)
 			}
-			if tc.wantString != "" && token.Value != tc.wantString {
-				t.Fatalf("decoded string = %q; want %q", token.Value, tc.wantString)
+			if tc.wantString != "" {
+				stringValue, ok := token.Value.(*object.String)
+				if !ok {
+					t.Fatalf("decoded string payload = %T; want *object.String", token.Value)
+				}
+				got, err := stringValue.Text()
+				if err != nil || got != tc.wantString {
+					t.Fatalf("decoded string = %q, err=%v; want %q", got, err, tc.wantString)
+				}
 			}
 			next, err := readStreamByte(file, "test")
 			if err != nil || next != 'x' {
