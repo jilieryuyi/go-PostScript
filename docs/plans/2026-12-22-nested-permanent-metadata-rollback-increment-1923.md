@@ -17,4 +17,4 @@ Exercise cross-context rollback when a nested interpreter callback corrupts its 
 - Regression coverage implementation: 100%.
 - Production code change: none; existing rollback paths are being tested in nested independent-context conditions.
 - Validation: pending; no local test execution is claimed.
-- Test commit: pending.
+- Test commit: `14c4ccba0e730515448aaf96f328786571b5a09a`.
