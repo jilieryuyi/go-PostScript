@@ -5065,3 +5065,12 @@
 - [x] 验证后续数据读取和可用数量归零；无生产代码修改、无新增测试文件。
 - [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、覆盖率及 hosted CI 验收。
 - 计划：`docs/plans/2026-12-22-bytes-available-pushback-deferred-error-increment-1832.md`。实现完成度 100%，验证待完成。
+
+
+## Increment 1833 — BytesAvailable Len/Buffered capability fallback
+- [x] 发现并修复双接口 Reader 的可用数量遗漏：实现 `Len() int` 但返回负数时，旧逻辑不会尝试有效的 `Buffered() int`。
+- [x] 调整为优先采用非负 Len；Len 未知时回退 Buffered。
+- [x] 在现有 `object/object_test.go` 增加 Len 优先、负 Len 回退、pushback 计数三个断言场景。
+- [x] 无新增测试文件。
+- [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、覆盖率和 hosted CI 验收。
+- 计划：`docs/plans/2026-12-22-bytes-available-len-buffered-fallback-increment-1833.md`。实现完成，验证待执行。

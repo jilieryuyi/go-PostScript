@@ -257,11 +257,16 @@ func (f *File) BytesAvailable() (int64, error) {
 		return 0, nil
 	}
 	available := -1
-	switch reader := f.reader.(type) {
-	case interface{ Len() int }:
+	if reader, ok := f.reader.(interface{ Len() int }); ok {
 		available = reader.Len()
-	case interface{ Buffered() int }:
-		available = reader.Buffered()
+	}
+	// Prefer Len when it reports a usable count, but allow Buffered to
+	// provide a count when a reader exposes both interfaces and Len reports
+	// an unknown (negative) value.
+	if available < 0 {
+		if reader, ok := f.reader.(interface{ Buffered() int }); ok {
+			available = reader.Buffered()
+		}
 	}
 	if available < 0 {
 		if f.hasPending {

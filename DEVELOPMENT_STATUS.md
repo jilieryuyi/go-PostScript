@@ -823,3 +823,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Hosted CI monitoring and remediation; recent runs remain queued.
 - Plan: `docs/plans/2026-12-22-bytes-available-pushback-deferred-error-increment-1832.md`.
+
+
+## Increment 1833 — IMPLEMENTED / VALIDATION PENDING
+- [x] Fixed BytesAvailable capability selection: nonnegative Len wins; negative/unknown Len falls back to Buffered when available.
+- [x] Added existing-file regression cases for precedence, fallback, and pushback count.
+- [x] No additional test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, coverage, and hosted CI.
+- Plan: `docs/plans/2026-12-22-bytes-available-len-buffered-fallback-increment-1833.md`.
