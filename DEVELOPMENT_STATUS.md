@@ -483,3 +483,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Hosted CI monitoring and failure remediation.
 - Source commit: b79ab2b5238a30c1a1644a55a6c33206f431e15f.
 - Plan: docs/plans/2026-12-21-object-file-flush-data-error-retry-increment-1782.md.
+
+
+## Increment 1783 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added negative and oversized buffered Discard count cases to both read-only and ReadWrite Flush failure coverage.
+- [x] Verified existing assertions require io.ErrUnexpectedEOF and preserved pushback.
+- [x] Reused existing helper and test file.
+- [ ] Local formatting, focused/full tests, race, configured fuzz, Vet, and coverage (not run in this GitHub-only editing path).
+- [ ] Hosted CI execution and failure remediation.
+- Source commit: b5550fc9dc45c18090ed19e34110fcf34635e516.
+- Plan: docs/plans/2026-12-21-object-file-invalid-discard-counts-increment-1783.md.
