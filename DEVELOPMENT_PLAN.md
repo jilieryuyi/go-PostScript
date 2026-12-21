@@ -5660,3 +5660,12 @@
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [ ] Validation pending; no local Go execution is claimed.
 - Plan archive: `docs/plans/2026-12-22-execution-context-dictionary-lifecycle-retry-increment-1902.md`.
+
+## Increment 1903 — VM callback budget accounting consistency
+- [x] Added a custom-operator regression that explicitly calls ExecutionContext.Tick for callback-local work and reaches ErrExecutionLimit after preserving an operand result.
+- [x] Verifies callback work remains charged, pending program objects are cleared, completed callback output remains, execution-stack attachment restores, and the execution guard releases.
+- [x] Extends the test budget and reuses the same interpreter, verifying exact monotonic step accounting and clean completion.
+- [x] Reused existing `vm/vm_test.go`; no production code change or additional test file.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [ ] Validation pending; no local Go execution is claimed.
+- Plan archive: `docs/plans/2026-12-22-vm-callback-budget-accounting-consistency-increment-1903.md`.
