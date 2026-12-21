@@ -19392,7 +19392,7 @@ func TestFileReadWriteSharedEndpointZeroLengthWritePreservesEOF(t *testing.T) {
 	if n, err := file.Write(nil); n != 0 || err != nil {
 		t.Fatalf("zero-length Write at EOF = %d, %v; want 0, nil", n, err)
 	}
-	if !file.eof || file.pendingErr == nil && file.hasPending {
+	if !file.eof || file.pendingErr != nil || file.hasPending {
 		t.Fatalf("zero-length Write changed EOF state: eof=%v pendingErr=%v hasPending=%v", file.eof, file.pendingErr, file.hasPending)
 	}
 	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
