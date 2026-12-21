@@ -41364,3 +41364,69 @@ func TestExecAcceptsEmptyInlineArray(t *testing.T) {
 		t.Fatal("empty exec retained pending execution state")
 	}
 }
+
+
+func TestExecInlineArrayExpansionCapacityIsAtomic(t *testing.T) {
+	newInterpreter := func(limit int) (*ExecutionContext, *Interpreter) {
+		context, err := NewExecutionContext(8, 4, 32)
+		if err != nil {
+			t.Fatal(err)
+		}
+		interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), limit)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return context, interpreter
+	}
+
+	t.Run("exact remaining capacity succeeds", func(t *testing.T) {
+		context, interpreter := newInterpreter(4)
+		array := object.Object{Kind: object.ArrayKind, Children: []object.Object{
+			{Kind: object.IntegerKind, Value: int64(31)},
+			{Kind: object.IntegerKind, Value: int64(32)},
+		}}
+		if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+			array,
+			{Kind: object.NameKind, Value: "exec", Executable: true},
+		}}); err != nil {
+			t.Fatalf("exec inline array at capacity boundary: %v", err)
+		}
+		if context.OperandStack.Len() != 2 {
+			t.Fatalf("operand stack depth = %d, want 2", context.OperandStack.Len())
+		}
+		for index, want := range []int64{32, 31} {
+			got, err := context.OperandStack.Pop()
+			if err != nil || got.Kind != object.IntegerKind || got.Value != want {
+				t.Fatalf("operand %d = %#v, %v; want %d", index, got, err, want)
+			}
+		}
+	})
+
+	t.Run("insufficient remaining capacity preserves operand", func(t *testing.T) {
+		context, interpreter := newInterpreter(3)
+		children := []object.Object{
+			{Kind: object.IntegerKind, Value: int64(41)},
+			{Kind: object.IntegerKind, Value: int64(42)},
+			{Kind: object.IntegerKind, Value: int64(43)},
+		}
+		array := object.Object{Kind: object.ArrayKind, Children: children}
+		err := interpreter.Execute(&object.Program{Objects: []object.Object{
+			array,
+			{Kind: object.NameKind, Value: "exec", Executable: true},
+			{Kind: object.IntegerKind, Value: int64(99)},
+		}})
+		if !errors.Is(err, ErrStackOverflow) {
+			t.Fatalf("exec with insufficient capacity = %v, want %v", err, ErrStackOverflow)
+		}
+		if context.OperandStack.Len() != 1 {
+			t.Fatalf("operand stack depth = %d, want preserved array only", context.OperandStack.Len())
+		}
+		got, err := context.OperandStack.Peek(0)
+		if err != nil || got.Kind != object.ArrayKind || !reflect.DeepEqual(got.Children, children) {
+			t.Fatalf("preserved array = %#v, %v", got, err)
+		}
+		if interpreter.ExecutionStack.Len() != 0 || context.ExecutionStack != nil {
+			t.Fatal("failed inline exec retained pending work or execution state")
+		}
+	})
+}

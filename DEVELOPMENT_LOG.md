@@ -5554,3 +5554,12 @@
 - 确认 push 事件已创建 Go CI #5363，head SHA 为 `d9e65a996ced5becc3cefec1deac5c74910636f1`。
 - #5363 当前仍为 queued，job 尚未启动；格式、测试、Race、Fuzz、Vet、Lexer/Parser 覆盖率均无结果，不能标记通过。
 - 先继续功能开发，待 runner 开始后检查日志并修复实际失败。
+
+
+## 2026-12-22 — Increment 1958: explicit exec inline-array capacity atomicity
+- 审计 operatorExec 对 inline array 的调度顺序：先批量预留执行栈容量，成功后才弹出操作数。
+- 增加精确容量边界成功用例，验证数组元素按源顺序执行。
+- 增加剩余容量不足用例，验证 ErrStackOverflow、原数组操作数保留、待执行引用清理及调用者执行栈恢复。
+- 相关测试集中在 vm/vm_test.go，未新增测试文件。
+- 本轮尚未运行本地 gofmt/Go 测试；等待 hosted CI 验证。
+- 计划：`docs/plans/2026-12-22-exec-inline-array-capacity-atomicity-increment-1958.md`。
