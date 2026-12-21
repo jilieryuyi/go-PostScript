@@ -3265,3 +3265,13 @@
 - [x] Expanded file-token deferred-error coverage to atomic tokens, incomplete composites, and unterminated comments; all cases assert original error propagation, operand atomicity, and open-file state.
 
 - [x] Added closefile combined flush/host-close failure coverage: both errors remain discoverable, the resource is finalized once, and the operand remains on the stack.
+
+
+## Increment 1631 — File input EOF auto-close contract
+- [x] Audit PLRM file lifetime rules: input file objects close implicitly when an input operator encounters EOF; explicit close remains idempotent.
+- [x] Add a consolidated VM regression for immediate EOF across read, readstring, readhexstring, readline, and file-form token.
+- [x] Assert each operator closes the input file and invokes the underlying closer exactly once.
+- [x] Reuse vm/vm_test.go; do not create per-operator test files.
+- [ ] Run targeted/full tests, gofmt, race, fuzz, Vet, and required Lexer/Parser coverage gates; fix any failures and continue development.
+- [ ] Reconcile hosted CI for the final source commit.
+- Plan: docs/plans/2026-12-21-file-eof-auto-close-contract-increment-1631.md.
