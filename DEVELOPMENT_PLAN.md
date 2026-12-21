@@ -2558,3 +2558,13 @@
 - [x] Reused existing vm/vm_test.go; no production changes or new test files.
 - [ ] Hosted CI acceptance.
 - Plan: `docs/plans/2026-12-21-postscript-string-access-aliasing-increment-1556.md`.
+
+
+### Increment 1557 — IMPLEMENTED / CI PENDING
+- [x] Added empty-source/empty-seek and empty-seek boundary cases.
+- [x] Added first-occurrence, final-boundary and full-string matches.
+- [x] Added anchorsearch prefix-only and later-match rejection cases.
+- [x] Added search/anchorsearch result-stack overflow atomicity checks.
+- [x] Reused existing vm/vm_test.go; no new test file or production changes.
+- [ ] Hosted CI acceptance.
+- Plan: `docs/plans/2026-12-21-postscript-search-boundaries-increment-1557.md`.
