@@ -88,8 +88,12 @@ func validateExecutionMarker(marker *executionMarker) error {
 		}
 	case markerLoop, markerStopped:
 	case markerFor:
-		if _, err := compareNumericOperands(marker.current, marker.limit); err != nil { return fmt.Errorf("vm: invalid for marker current/limit: %w", err) }
-		if _, err := compareNumericOperands(marker.increment, object.Object{Kind: object.IntegerKind, Value: int64(0)}); err != nil { return fmt.Errorf("vm: invalid for marker increment: %w", err) }
+		if _, err := compareNumericOperands(marker.current, marker.limit); err != nil {
+			return fmt.Errorf("vm: invalid for marker current/limit: %w", err)
+		}
+		if _, err := compareNumericOperands(marker.increment, object.Object{Kind: object.IntegerKind, Value: int64(0)}); err != nil {
+			return fmt.Errorf("vm: invalid for marker increment: %w", err)
+		}
 	default:
 		return fmt.Errorf("vm: unknown execution marker %d", marker.kind)
 	}
@@ -626,7 +630,9 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 				case markerLoop:
 					if err := executionStack.pushProcedureScope(marker); err != nil { return err }
 				case markerFor:
-					if err := advanceForMarker(context, executionStack, marker); err != nil { return err }
+					if err := advanceForMarker(context, executionStack, marker); err != nil {
+						return err
+					}
 				case markerStopped:
 					if err := context.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: false}); err != nil {
 						return err
