@@ -15695,6 +15695,40 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 		if n, err := file.Read(data[:]); n != 0 || err != io.EOF { t.Fatalf("EOF after partial append = %d, %v; want EOF", n, err) }
 	})
 
+	t.Run("shared short write after EOF recovers by retrying unwritten suffix", func(t *testing.T) {
+		stream := &partialWriteSharedStream{data: []byte("old"), writeLimit: 2}
+		file, err := NewFile(stream, stream, nil, FileReadWrite)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var data [8]byte
+		if n, err := file.Read(data[:]); n != 3 || err != nil || string(data[:n]) != "old" {
+			t.Fatalf("initial Read = %d, %q, %v; want 3, old, nil", n, data[:n], err)
+		}
+		if n, err := file.Read(data[:]); n != 0 || err != io.EOF {
+			t.Fatalf("initial EOF = %d, %v; want EOF", n, err)
+		}
+		if n, err := file.Write([]byte("new")); n != 2 || !errors.Is(err, io.ErrShortWrite) {
+			t.Fatalf("short Write = %d, %v; want 2 and io.ErrShortWrite", n, err)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 2 {
+			t.Fatalf("BytesAvailable after short Write = %d, %v; want 2", available, err)
+		}
+		stream.writeLimit = 8
+		if n, err := file.Write([]byte("w")); n != 1 || err != nil {
+			t.Fatalf("retry Write of unwritten suffix = %d, %v; want 1, nil", n, err)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 3 {
+			t.Fatalf("BytesAvailable after retry = %d, %v; want 3", available, err)
+		}
+		if n, err := file.Read(data[:]); n != 3 || err != nil || string(data[:n]) != "new" {
+			t.Fatalf("Read appended bytes = %d, %q, %v; want 3, new, nil", n, data[:n], err)
+		}
+		if n, err := file.Read(data[:]); n != 0 || err != io.EOF {
+			t.Fatalf("EOF after retry data = %d, %v; want EOF", n, err)
+		}
+	})
+
 	t.Run("input Flush retries after deferred error is observed", func(t *testing.T) {
 		readErr := errors.New("deferred transient input error")
 		reader := &sequenceFileReader{results: []fileReadResult{
