@@ -25815,3 +25815,48 @@ func TestInterpreterScopesBOSArrayIdentityBySequenceAndRange(t *testing.T) {
 		assertFalse(t, execute(t, source))
 	})
 }
+
+
+func TestUnaryIntegerRoundingIdentityBoundaries(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	values := []struct {
+		name  string
+		value int64
+	}{
+		{"minimum", math.MinInt64},
+		{"minimum plus one", math.MinInt64 + 1},
+		{"negative one", -1},
+		{"zero", 0},
+		{"positive one", 1},
+		{"maximum minus one", math.MaxInt64 - 1},
+		{"maximum", math.MaxInt64},
+	}
+	operators := []string{"ceiling", "floor", "round", "truncate"}
+	for _, operator := range operators {
+		for _, input := range values {
+			t.Run(operator+"/"+input.name, func(t *testing.T) {
+				context, err := NewExecutionContext(2, 1, 20)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: input.value}); err != nil {
+					t.Fatal(err)
+				}
+				if err := registry.Execute(operator, context); err != nil {
+					t.Fatalf("%s(%d): %v", operator, input.value, err)
+				}
+				got, err := context.OperandStack.Peek(0)
+				if err != nil || got.Kind != object.IntegerKind {
+					t.Fatalf("%s(%d) = %#v, %v; want integer", operator, input.value, got, err)
+				}
+				value, ok := got.Value.(int64)
+				if !ok || value != input.value {
+					t.Fatalf("%s(%d) = %#v, want unchanged int64", operator, input.value, got.Value)
+				}
+				if context.OperandStack.Len() != 1 {
+					t.Fatalf("%s changed stack depth to %d, want 1", operator, context.OperandStack.Len())
+				}
+			})
+		}
+	}
+}
