@@ -31413,3 +31413,53 @@ func TestTokenFileOperatorCommentLineEndingsAndEOF(t *testing.T) {
 		}
 	})
 }
+
+
+func TestTokenFileOperatorNestedCompositeBoundaries(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+	cases := []struct {
+		name   string
+		source string
+		kind   object.Kind
+	}{
+		{name: "nested array", source: "[1 [2 3] 4]x", kind: object.ArrayKind},
+		{name: "procedure with escaped nested string", source: "{ (a\\\\)b) [1] }x", kind: object.ProcedureKind},
+		{name: "nested dictionary", source: "<< /a << /b [1 2] >> >>x", kind: object.DictionaryKind},
+		{name: "escaped parenthesis string", source: "(a\\\\(b\\\\)c)x", kind: object.StringKind},
+		{name: "hex string", source: "<4142>x", kind: object.StringKind},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			context, err := NewExecutionContext(4, 2, 64)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, registry, 16)
+			if err != nil {
+				t.Fatal(err)
+			}
+			file, err := object.NewFile(strings.NewReader(tc.source), nil, nil, object.FileReadOnly)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+				t.Fatal(err)
+			}
+			if err := interpreter.Execute(program); err != nil {
+				t.Fatalf("token: %v", err)
+			}
+			if context.OperandStack.Len() != 2 {
+				t.Fatalf("token stack depth = %d; want 2", context.OperandStack.Len())
+			}
+			token, flag := context.OperandStack.values[0], context.OperandStack.values[1]
+			if token.Kind != tc.kind || flag.Kind != object.BooleanKind || flag.Value != true {
+				t.Fatalf("token results = %#v / %#v; want kind %s / true", token, flag, tc.kind)
+			}
+			next, err := readStreamByte(file, "test")
+			if err != nil || next != 'x' {
+				t.Fatalf("byte after composite = %q, %v; want x", next, err)
+			}
+		})
+	}
+}
