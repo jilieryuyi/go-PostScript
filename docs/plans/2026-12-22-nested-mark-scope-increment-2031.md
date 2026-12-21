@@ -11,11 +11,12 @@ Exercise nested PostScript mark semantics with a lower-stack prefix: `counttomar
 - No new test file; change production code only if the regression exposes a defect.
 
 ## Acceptance
-- [ ] Nearest-mark count semantics are explicit for nested marks.
-- [ ] Clearing an inner mark preserves enclosing scope and lower stack prefix.
-- [ ] Clearing the outer mark preserves unrelated lower operands.
-- [ ] Existing grouped test reused; no excess test files.
-- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI verified where available.
+- [x] Asserted inner `counttomark` counts only two operands after the nearest mark.
+- [x] Asserted inner `cleartomark` preserves the outer mark, outer operand, and lower sentinel.
+- [x] Asserted outer count remains correct after inner clearing, and outer clearing preserves the lower sentinel.
+- [x] Extended `TestMarkClearToMarkAndCountToMark` in `vm/vm_test.go`; no new test file or production change.
+- [x] Added regression in gofmt-compatible style.
+- [ ] Focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI terminal result.
 
 ## Status
-Plan created; regression implementation pending. Runtime validation unavailable through the GitHub editing workflow.
+Regression implementation committed on `main` (`d8ae8cf`). Runtime validation unavailable through the GitHub editing workflow; no test pass is claimed.
