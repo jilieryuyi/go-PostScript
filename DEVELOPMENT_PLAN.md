@@ -2984,7 +2984,7 @@
 
 ## Increment 1599 — file-form token
 - [x] Implement token on caller-provided File objects as well as strings.
-- [x] Preserve atomic-token delimiters with one-byte pushback; parse strings and balanced composites.
+- [x] Consume one whitespace terminator and closing delimiters; preserve opening delimiters with one-byte pushback; parse strings and balanced composites.
 - [x] Return the standard file/token/boolean stack shapes and preflight stack growth.
 - [x] Add grouped file-token regressions in vm/vm_test.go.
 - [ ] Hosted CI acceptance.
