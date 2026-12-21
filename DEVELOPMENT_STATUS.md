@@ -968,3 +968,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Reused object/object_test.go; no new test file.
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, coverage, and hosted CI.
 - Plan: `docs/plans/2026-12-22-file-readwrite-shared-failed-flush-published-data-increment-1851.md`.
+
+## Increment 1852 — TEST COVERAGE COMMITTED / VALIDATION PENDING
+- [x] Existing shared Flush test helper supports optional partial publication.
+- [x] Regression covers partial publish + error, readable prefix, retained suffix, retry, and stable EOF.
+- [x] Reused object/object_test.go; no new test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, coverage, and hosted CI.
+- Plan: `docs/plans/2026-12-22-file-readwrite-partial-flush-retry-increment-1852.md`.
