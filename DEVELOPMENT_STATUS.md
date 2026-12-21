@@ -3514,6 +3514,6 @@
 - [x] Ordinary input files remain open after Flush; deferred EOF remains observable.
 - [x] Deferred non-EOF errors are returned by Flush and wrapper pushback is preserved for subsequent reads.
 - [x] Updated Increment 1607's current semantic description to reflect drain-to-EOF behavior.
-- [x] Tests remain grouped in object/object_test.go; no new test file.
+- [x] Object-layer tests remain in object/object_test.go; VM operator lifecycle checks are grouped in vm/vm_test.go; no new test files.
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-input-flushfile-drain-eof-increment-1614.md.

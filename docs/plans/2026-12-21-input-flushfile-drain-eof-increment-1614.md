@@ -5,6 +5,6 @@
 - [x] Preserve wrapper pushback and deferred non-EOF errors when draining fails.
 - [x] Keep deferred EOF observable after Flush while discarding wrapper pushback.
 - [x] Retain buffered-reader Discard error and short-discard handling before draining the remainder.
-- [x] Group regression tests in object/object_test.go; add no test file.
+- [x] Group object-layer regressions in object/object_test.go and VM operator regressions in vm/vm_test.go; add no test files.
 - [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and Lexer/Parser 100% statement coverage.
 - Reference: Adobe PostScript Language Reference, 3rd ed., flushfile: input files are read and discarded through EOF; flushfile does not close an ordinary file.
