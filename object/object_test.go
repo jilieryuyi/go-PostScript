@@ -14701,6 +14701,19 @@ func (w *flushTestWriter) Flush() error {
 	return w.flushErr
 }
 
+type noProgressAfterFirstByteReader struct {
+	read bool
+}
+
+func (r *noProgressAfterFirstByteReader) Read(p []byte) (int, error) {
+	if !r.read {
+		r.read = true
+		p[0] = 'x'
+		return 1, nil
+	}
+	return 0, nil
+}
+
 func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 	t.Run("flush-capable writer", func(t *testing.T) {
 		writer := &flushTestWriter{}
@@ -14952,6 +14965,33 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 					t.Fatalf("Read after failed input discard = %d, %q, %v; want preserved byte a", n, one[0], err)
 				}
 			})
+		}
+	})
+
+	t.Run("input flush reports no progress and preserves pushback", func(t *testing.T) {
+		reader := &noProgressAfterFirstByteReader{}
+		file, err := NewFile(reader, nil, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'x' {
+			t.Fatalf("initial Read = %d, %q, %v; want 1, x, nil", n, one[0], err)
+		}
+		if err := file.UnreadByte(); err != nil {
+			t.Fatal(err)
+		}
+		if err := file.Flush(); !errors.Is(err, io.ErrNoProgress) {
+			t.Fatalf("Flush error = %v, want io.ErrNoProgress", err)
+		}
+		if file.IsClosed() {
+			t.Fatal("failed input Flush closed the file")
+		}
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'x' {
+			t.Fatalf("Read after failed Flush = %d, %q, %v; want preserved pushback x", n, one[0], err)
+		}
+		if n, err := file.Read(one[:]); n != 0 || err != nil {
+			t.Fatalf("Read after pushback = %d, %v; want 0, nil rather than false EOF", n, err)
 		}
 	})
 

@@ -3299,3 +3299,11 @@
 ### Increment 1625 insertion review
 - 提交差异复核发现新增子测试前存在重复的子测试闭合符，已在下一次提交中修正，避免语法错误进入 CI。
 - 当前修正后的完整 CI 结果仍待确认。
+
+
+## 2026-12-21 — Increment 1626: flushfile input no-progress handling
+- 增加一个先返回单字节、随后持续返回 (0, nil) 的 Reader 回归用例。
+- 验证 Flush 返回 io.ErrNoProgress，不关闭文件，不丢失 pushback 字节，也不错误地合成 EOF。
+- 测试合并至 object/object_test.go 现有 File Flush 测试组，没有新增测试文件。
+- 计划：docs/plans/2026-12-21-flushfile-input-no-progress-increment-1626.md。
+- Hosted CI 待验证。

@@ -3600,3 +3600,11 @@
 - [x] Reused vm/vm_test.go; no new test file.
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-readwrite-flushfile-semantics-increment-1625.md.
+
+
+## Increment 1626 — IMPLEMENTED / CI PENDING
+- [x] Added no-progress reader regression to TestFileFlushChecksAccessAndPropagatesWriterErrors.
+- [x] Verified io.ErrNoProgress, pushback preservation, open-file state, and no false EOF.
+- [x] Reused object/object_test.go; no new test file.
+- [ ] Hosted CI acceptance and any required fixes.
+- Plan: docs/plans/2026-12-21-flushfile-input-no-progress-increment-1626.md.
