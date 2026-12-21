@@ -2990,3 +2990,12 @@
 - 计划：docs/plans/2026-12-21-runtime-file-object-foundation-increment-1593.md；等待最新 main CI 验收。
 
 - 附加验证：read-only 输入字符串成功 token 后，post-string 视图仍保持 ReadOnly，避免通过切片视图提升权限。测试继续归入 vm/vm_test.go，提交 7618855。
+
+
+## 2026-12-21 — Increment 1594: LanguageLevel 1 file byte operators
+- 基于 Increment 1593 的 object.File 能力，注册并实现 read、write、closefile。
+- read 读取一个字节并返回整数及 true；到达 EOF 时以 false 替换文件操作数。
+- write 验证字节范围 0..255 后写入；closefile 成功关闭后才消费文件操作数。
+- 错误类型、畸形 File payload、权限错误和字节范围错误均验证操作数栈保持不变。
+- 所有 VM 用例集中追加到 vm/vm_test.go，未新增测试文件；CI 验收待完成。
+- 计划：docs/plans/2026-12-21-postscript-file-byte-operators-increment-1594.md。
