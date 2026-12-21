@@ -5701,3 +5701,13 @@
 
 ## Progress reconciliation — Increments 1906–1925
 The archived plans for increments 1906–1925 are implemented (including the production integrity fixes in 1908 and 1909). Their validation remains pending until formatting, focused/full Go tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI complete. Per-increment implementation status and source commits are recorded in DEVELOPMENT_STATUS.md; detailed scope and acceptance criteria remain in the corresponding docs/plans/ archives.
+
+
+## Increment 1927 — Dictionary entry snapshots respect read access
+- [x] Fixed Dictionary.Entries to return detached snapshots only for ReadWrite/ReadOnly dictionaries; nil for ExecuteOnly/NoAccess.
+- [x] Added table-driven access-control regression coverage in existing object/dictionary_test.go.
+- [x] Audited VM enumeration call site; forall already checks dictionary readability.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [ ] Validation pending; no local Go execution is claimed.
+- Production commit: bc3f3e5047b280a0e3255d11beea1385ce0bae12; test commit: 138f30b8163b6030ef69ed2291af7f640d56ca55.
+- Plan archive: docs/plans/2026-12-22-dictionary-entries-access-control-increment-1927.md.
