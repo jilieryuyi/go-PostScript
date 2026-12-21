@@ -4007,3 +4007,10 @@
 - Asserted the read returns exactly one byte and the deferred reader error remains observable on the next read.
 - Formatting, local execution, and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-object-file-larger-pushback-read-deferred-error-increment-1713.md.
+
+
+## 2026-12-21 — Increment 1714: invalid reader count preserves pushback state
+- Extended the existing pending-byte recovery subtest in TestFileValidatesHostReaderAndWriterCounts.
+- After invalid count rejection, BytesAvailable remains 1, a second UnreadByte is rejected, and the original pushed-back byte remains readable after the reader resumes valid behavior.
+- Formatting, local execution, and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-object-file-invalid-count-pushback-state-increment-1714.md.
