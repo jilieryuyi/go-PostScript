@@ -3778,3 +3778,12 @@
 - [x] Kept tests in vm/vm_test.go; no additional test file/helper.
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-file-token-escaped-name-semantics-increment-1644.md.
+
+
+## Increment 1645 — IMPLEMENTED / CI PENDING
+- [x] Extended the existing file-token delimiter table with signed decimal integer, signed exponent-form real, and radix integer cases.
+- [x] Asserted each parsed runtime kind/value and verified the following sentinel byte remains unread.
+- [x] Reused vm/vm_test.go; no new test file or helper.
+- [ ] Targeted/full tests, gofmt, race, configured fuzz, Vet, and Lexer/Parser 100% coverage acceptance.
+- [ ] Hosted CI reconciliation and any required fixes.
+- Plan: docs/plans/2026-12-21-file-token-numeric-lexical-semantics-increment-1645.md.

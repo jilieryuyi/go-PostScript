@@ -3405,3 +3405,11 @@
 - Source commit: fd99f9391b578ac5f53c1614ee21e15b541b8b34.
 - Hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-file-token-escaped-name-semantics-increment-1644.md.
+
+
+## 2026-12-21 — Increment 1645: file token numeric lexical semantics
+- Extended the existing VM file-token delimiter table with signed decimal integer, signed exponent-form real (uppercase E and explicit exponent sign), and PostScript radix integer cases.
+- Asserted runtime object kind/value and that the following sentinel byte remains unread after each number.
+- Reused vm/vm_test.go and existing Lexer-validated numeric spellings; no new test file or helper.
+- Plan: docs/plans/2026-12-21-file-token-numeric-lexical-semantics-increment-1645.md.
+- Hosted CI validation pending.
