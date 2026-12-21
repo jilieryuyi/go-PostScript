@@ -4367,3 +4367,12 @@
 - [ ] gofmt and test/analysis gates.
 - [ ] Hosted CI reconciliation.
 - Plan: docs/plans/2026-12-21-object-file-stable-eof-increment-1720.md.
+
+
+## Increment 1721 — IMPLEMENTED / CI PENDING
+- [x] Shared reader/writer identity tracked safely for comparable endpoint types.
+- [x] Successful writes to the shared endpoint make appended bytes readable after EOF.
+- [x] Added regression in consolidated object tests.
+- [ ] gofmt and test/analysis gates.
+- [ ] Hosted CI reconciliation.
+- Plan: docs/plans/2026-12-21-object-file-shared-readwrite-eof-increment-1721.md.
