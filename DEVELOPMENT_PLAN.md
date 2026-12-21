@@ -6802,8 +6802,8 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Verify hosted CI for final source SHA and repair failures.
 - Plan archive: docs/plans/2026-12-22-nested-managed-array-get-alias-increment-2045.md.
 ## Increment 2046 — Nested managed-string view get semantics
-- [ ] Verify nested getinterval byte-string views use innermost-view-relative get indices and preserve source bytes.
-- [ ] Cover negative/end bounds and ReadOnly/ExecuteOnly/NoAccess behavior with operand-stack atomicity.
-- [ ] Group regression tests in vm/vm_test.go; no new test file.
-- [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
+- [x] Verify nested byte-string views use innermost-view-relative get indices and preserve source bytes.
+- [x] Cover negative/end bounds and ReadOnly/ExecuteOnly/NoAccess behavior with operand-stack atomicity.
+- [x] Group regression tests in vm/vm_test.go; no new test file.
+- [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI (runtime validation pending).
 - Plan archive: docs/plans/2026-12-22-nested-managed-string-get-increment-2046.md.
