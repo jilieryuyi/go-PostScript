@@ -3057,3 +3057,8 @@
 - [x] length, aload, and astore now return descriptive errors for nil contexts or missing operand stacks.
 - [x] Added consolidated direct-call regression coverage in vm/vm_test.go.
 - [ ] Hosted CI acceptance pending.
+
+## Increment 1570 — IMPLEMENTED / CI PENDING
+- [x] copy now returns a descriptive error for nil execution contexts or missing operand stacks.
+- [x] Added direct-call regression coverage in the existing vm/vm_test.go.
+- [ ] Hosted CI acceptance pending.

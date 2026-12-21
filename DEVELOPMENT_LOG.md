@@ -2708,3 +2708,9 @@
 - Added nil-context and missing-operand-stack validation to each operator and consolidated the paired regression tests in vm/vm_test.go.
 - Valid-context operator semantics are unchanged; malformed direct calls now return errors instead of panicking.
 - Hosted CI pending.
+
+## 2026-12-21 — Increment 1570 copy context guards
+- Audited copy's integer stack-copy, array, string, and dictionary paths.
+- Added validation for nil execution contexts and missing operand stacks before any operand access.
+- Added regression tests to the existing VM test file; normal copy behavior is unchanged.
+- Hosted CI pending.
