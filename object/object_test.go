@@ -19418,6 +19418,19 @@ func TestFileReadWriteSharedEndpointZeroLengthWritePreservesEOF(t *testing.T) {
 	}
 }
 
+type partialErrorSharedBuffer struct {
+	*bytes.Buffer
+	err error
+}
+
+func (w *partialErrorSharedBuffer) Write(p []byte) (int, error) {
+	if len(p) == 0 {
+		return 0, nil
+	}
+	n, _ := w.Buffer.Write(p[:1])
+	return n, w.err
+}
+
 func TestFileReadWriteSharedEndpointShortWritePreservesEOF(t *testing.T) {
 	stream := &zeroProgressSharedBuffer{Buffer: bytes.NewBufferString("a")}
 	file, err := NewFile(stream, stream, nil, FileReadWrite)
@@ -19441,6 +19454,36 @@ func TestFileReadWriteSharedEndpointShortWritePreservesEOF(t *testing.T) {
 	}
 	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
 		t.Fatalf("Read after failed write = %d, %v; want stable EOF", n, err)
+	}
+}
+
+func TestFileReadWriteSharedEndpointPartialWriteWithErrorClearsEOF(t *testing.T) {
+	writeErr := errors.New("partial shared write")
+	stream := &partialErrorSharedBuffer{Buffer: bytes.NewBufferString("a"), err: writeErr}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read at EOF = %d, %v; want 0, EOF", n, err)
+	}
+
+	if n, err := file.Write([]byte("bc")); n != 1 || !errors.Is(err, writeErr) {
+		t.Fatalf("partial Write = %d, %v; want 1 and original write error", n, err)
+	}
+	if file.eof || file.pendingErr == io.EOF {
+		t.Fatalf("partial successful write did not clear EOF: eof=%v pendingErr=%v", file.eof, file.pendingErr)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
+		t.Fatalf("Read partially appended data = %d, %q, %v; want 1, b, nil", n, one[0], err)
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after partial appended data = %d, %v; want 0, EOF", n, err)
 	}
 }
 
