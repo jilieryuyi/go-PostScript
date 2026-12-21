@@ -3935,3 +3935,12 @@
 - Kept the regression in vm/vm_test.go alongside related token/readline lifecycle tests.
 - Formatting, local execution, and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-vm-token-readline-deferred-eof-close-error-increment-1704.md.
+
+
+## 2026-12-21 — Increment 1705: token → string-reader deferred-EOF close failures
+- Added TestTokenThenStringReadersPropagateDeferredEOFCloseErrorAtomically with readstring and readhexstring subtests.
+- Verified token succeeds while EOF remains deferred; the subsequent string reader propagates the failing Close without changing operands or destination bytes.
+- Verified the file closes once and retries report closed-file without invoking the closer again.
+- Kept coverage in vm/vm_test.go alongside related file-reader lifecycle tests.
+- Formatting, local execution, and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-vm-token-string-reader-deferred-eof-close-error-increment-1705.md.
