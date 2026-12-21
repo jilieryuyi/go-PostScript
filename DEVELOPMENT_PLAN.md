@@ -5936,3 +5936,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, hosted CI acceptance.
 - [ ] Validation pending; no local Go execution is claimed.
 - Archive: docs/plans/2026-12-22-cvi-cvr-conversion-boundaries-increment-1948.md.
+
+
+## Increment 1949 — array/string `get` / `put` cross-audit
+- [x] Re-audited existing index, interval, aliasing, overlap, and access-mode coverage.
+- [x] Added malformed array/string payload cases for `get` and `put`.
+- [x] Added string byte lower/upper boundaries (0 and 255 success; -1 and 256 failure), wrong-type byte, and out-of-range index cases.
+- [x] Failure cases assert complete operand-stack preservation; string failures also assert unchanged backing bytes.
+- [x] Tests remain grouped in `vm/vm_test.go`.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, hosted CI acceptance.
+- [ ] Validation pending; no local Go execution is claimed.
+- Archive: docs/plans/2026-12-22-array-string-get-put-cross-audit-increment-1949.md.
