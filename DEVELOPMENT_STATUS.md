@@ -2908,3 +2908,12 @@
 - [x] Existing vm/vm_test.go reused; production implementation unchanged.
 - [ ] Hosted CI validation pending.
 - Plan: `docs/plans/2026-12-21-postscript-array-copy-view-boundaries-increment-1551.md`.
+
+
+## Increment 1552 — IMPLEMENTED / CI PENDING
+- [x] Added interval extreme integer boundary tests for arrays and strings.
+- [x] Invalid interval failures preserve operands and backing storage.
+- [x] Exact-end zero-length getinterval remains accepted.
+- [x] Existing vm/vm_test.go reused; production implementation unchanged.
+- [ ] Hosted CI validation pending.
+- Plan: `docs/plans/2026-12-21-postscript-interval-integer-extremes-increment-1552.md`.
