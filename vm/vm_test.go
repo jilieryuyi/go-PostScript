@@ -34937,3 +34937,66 @@ func TestTokenThenBytesAvailablePreservesDeferredEOFForRead(t *testing.T) {
 		t.Fatalf("read lifecycle after close error: closed=%v calls=%d; want closed / 1", file.IsClosed(), closer.calls)
 	}
 }
+
+
+func TestFlushFileReadWriteRetriesBeforeDrainingInput(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(4, 2, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	flushErr := errors.New("temporary output flush failure")
+	writer := &vmFlushWriter{flushErr: flushErr}
+	reader := &vmDataAndErrorReader{data: []byte("input"), err: io.EOF}
+	file, err := object.NewFile(reader, writer, nil, object.FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+	value := object.Object{Kind: object.FileKind, Value: file}
+	if err := context.OperandStack.Push(value); err != nil {
+		t.Fatal(err)
+	}
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "flushfile", Executable: true}}}
+
+	if err := interpreter.Execute(program); !errors.Is(err, flushErr) {
+		t.Fatalf("first flushfile = %v; want output flush error %v", err, flushErr)
+	}
+	got, err := context.OperandStack.Peek(0)
+	if err != nil || !reflect.DeepEqual(got, value) {
+		t.Fatalf("operand after failed flushfile = %#v, %v; want original file", got, err)
+	}
+	if reader.done {
+		t.Fatal("flushfile drained input even though output Flush failed")
+	}
+	if file.IsClosed() {
+		t.Fatal("failed flushfile closed the ReadWrite file")
+	}
+	if writer.flushes != 1 {
+		t.Fatalf("output Flush calls after failure = %d; want 1", writer.flushes)
+	}
+
+	writer.flushErr = nil
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("retry flushfile: %v", err)
+	}
+	if context.OperandStack.Len() != 0 {
+		t.Fatalf("stack after successful retry = %d; want consumed file operand", context.OperandStack.Len())
+	}
+	if !reader.done || writer.flushes != 2 {
+		t.Fatalf("retry state: reader done=%v output Flush calls=%d; want true, 2", reader.done, writer.flushes)
+	}
+	if file.IsClosed() {
+		t.Fatal("successful flushfile closed the ReadWrite file")
+	}
+	if !file.eof || file.pendingErr != io.EOF {
+		t.Fatalf("file input state after retry: eof=%v pendingErr=%v; want stable EOF", file.eof, file.pendingErr)
+	}
+}
