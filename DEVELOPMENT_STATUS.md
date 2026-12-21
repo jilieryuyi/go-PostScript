@@ -852,3 +852,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Reused object/object_test.go; no new test file and no production change.
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, coverage, and hosted CI.
 - Plan: `docs/plans/2026-12-22-file-zero-length-read-state-increment-1836.md`.
+
+## Increment 1837 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added zero-length Read regression between successful Read and UnreadByte.
+- [x] Verified the prior byte remains eligible for UnreadByte and can be replayed.
+- [x] Reused object/object_test.go and bytes.Reader; no new test file or production change.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, coverage, and hosted CI.
+- Plan: `docs/plans/2026-12-22-file-zero-length-read-unread-eligibility-increment-1837.md`.
