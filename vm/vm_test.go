@@ -45195,3 +45195,42 @@ func TestIntegerCopyPreservesScalarObjectMetadata(t *testing.T) {
 		t.Fatalf("integer copy stack = %#v; want %#v", ctx.OperandStack.values, want)
 	}
 }
+
+func TestArrayAndStringConstructorsRejectMalformedIntegerPayloadsAtomically(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	for _, tc := range []struct {
+		name  string
+		op    string
+		value object.Object
+	}{
+		{name: "array string payload", op: "array", value: object.Object{Kind: object.IntegerKind, Value: "3"}},
+		{name: "array unsigned payload", op: "array", value: object.Object{Kind: object.IntegerKind, Value: uint64(3)}},
+		{name: "array nil payload", op: "array", value: object.Object{Kind: object.IntegerKind, Value: nil}},
+		{name: "array wrong kind", op: "array", value: object.Object{Kind: object.RealKind, Value: float64(3)}},
+		{name: "string string payload", op: "string", value: object.Object{Kind: object.IntegerKind, Value: "3"}},
+		{name: "string unsigned payload", op: "string", value: object.Object{Kind: object.IntegerKind, Value: uint64(3)}},
+		{name: "string nil payload", op: "string", value: object.Object{Kind: object.IntegerKind, Value: nil}},
+		{name: "string wrong kind", op: "string", value: object.Object{Kind: object.RealKind, Value: float64(3)}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx, err := NewExecutionContext(4, 2, 24)
+			if err != nil {
+				t.Fatal(err)
+			}
+			sentinel := object.Object{Kind: object.BooleanKind, Value: true}
+			if err := ctx.OperandStack.Push(sentinel); err != nil {
+				t.Fatal(err)
+			}
+			if err := ctx.OperandStack.Push(tc.value); err != nil {
+				t.Fatal(err)
+			}
+			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			if err := registry.Execute(tc.op, ctx); err == nil {
+				t.Fatalf("%s unexpectedly accepted malformed constructor length", tc.op)
+			}
+			if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+				t.Fatalf("%s failure changed operands: before=%#v after=%#v", tc.op, before, ctx.OperandStack.values)
+			}
+		})
+	}
+}
