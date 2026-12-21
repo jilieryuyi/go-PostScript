@@ -10090,6 +10090,56 @@ func TestLexBinaryObjectSequenceTruncatedHeaderBoundaries(t *testing.T) {
 			}
 		})
 	}
+	for _, encoding := range []struct {
+		name string
+		typ byte
+		extended bool
+		cursor int
+	}{
+		{name: "normal", typ: 128, cursor: 1},
+		{name: "extended", typ: 128, extended: true, cursor: 4},
+		{name: "normal-little", typ: 129, cursor: 1},
+		{name: "extended-little", typ: 129, extended: true, cursor: 4},
+		{name: "normal-native-real", typ: 130, cursor: 1},
+		{name: "extended-native-real", typ: 130, extended: true, cursor: 4},
+		{name: "normal-native-real-little", typ: 131, cursor: 1},
+		{name: "extended-native-real-little", typ: 131, extended: true, cursor: 4},
+	} {
+		t.Run("recovery/"+encoding.name, func(t *testing.T) {
+			var source []byte
+			if encoding.extended {
+				source = []byte{encoding.typ, 0, 0, 1, '4', '2'}
+			} else {
+				source = []byte{encoding.typ, '4', '2'}
+			}
+			l := New(source)
+			if _, err := l.Next(); err == nil {
+				t.Fatal("Next() error = nil, want truncated header")
+			}
+			if l.off != encoding.cursor {
+				t.Fatalf("cursor after truncated header = %d, want %d", l.off, encoding.cursor)
+			}
+			number, err := l.Next()
+			if err != nil || number.Kind != Integer || number.Value != int64(42) || number.Start.Offset != encoding.cursor {
+				t.Fatalf("recovered Next() = %#v, %v; want integer 42 at %d", number, err, encoding.cursor)
+			}
+			eof, err := l.Next()
+			if err != nil || eof.Kind != EOF {
+				t.Fatalf("Next() after recovered integer = %#v, %v; want EOF", eof, err)
+			}
+			allLexer := New(source)
+			if tokens, err := allLexer.All(); tokens != nil || err == nil {
+				t.Fatalf("initial All() = %#v, %v; want truncated header error", tokens, err)
+			}
+			recovered, err := allLexer.All()
+			if err != nil || len(recovered) != 2 || recovered[0].Kind != Integer ||
+				recovered[0].Value != int64(42) || recovered[0].Start.Offset != encoding.cursor ||
+				recovered[1].Kind != EOF {
+				t.Fatalf("recovered All() = %#v, %v; want integer 42 and EOF", recovered, err)
+			}
+		})
+	}
+
 }
 
 func TestLexBinaryObjectSequenceTruncatedPayloadBoundaries(t *testing.T) {
