@@ -3234,3 +3234,12 @@
 - 测试集中在 vm/vm_test.go，不新增测试文件。
 - 计划：docs/plans/2026-12-21-readline-full-buffer-rangecheck-increment-1617.md。
 - Hosted CI 待验证。
+
+## 2026-12-21 — Increment 1618: bytesavailable with unknown reader pushback
+- 核对 object.File.BytesAvailable：当底层 Reader 不暴露 Len/Buffered 时，正常返回 -1；但 wrapper 自身缓存的 unread byte 必须仍报告为 1。
+- 补充 object 层回归：读取后 UnreadByte，验证 bytesavailable=1；再次消费该字节后恢复为 -1。
+- 补充 VM bytesavailable 操作符回归，验证 PostScript 可观察到同一行为。
+- 生产实现无需改动；本增量补足协议边界测试，防止后续重构破坏 pushback 语义。
+- 测试分别并入 object/object_test.go 和 vm/vm_test.go，不新增测试文件。
+- 计划：docs/plans/2026-12-21-bytesavailable-unknown-reader-pushback-increment-1618.md。
+- Hosted CI 待验证。

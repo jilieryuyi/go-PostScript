@@ -30362,6 +30362,44 @@ func TestBytesAvailableOperatorReportsKnownUnknownAndEOF(t *testing.T) {
 	query(-1)
 }
 
+func TestBytesAvailableOperatorCountsPushbackForUnknownReader(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(4, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	reader := struct{ io.Reader }{Reader: strings.NewReader("x")}
+	file, err := object.NewFile(reader, nil, nil, object.FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'x' {
+		t.Fatalf("Read = %d, %q, %v; want 1, x, nil", n, one[0], err)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+		t.Fatal(err)
+	}
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "bytesavailable", Executable: true}}}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("bytesavailable with pushed-back byte: %v", err)
+	}
+	got, err := context.OperandStack.Pop()
+	if err != nil || got.Kind != object.IntegerKind || got.Value != int64(1) {
+		t.Fatalf("bytesavailable = %#v, %v; want integer 1", got, err)
+	}
+}
+
 func TestBytesAvailableOperatorRejectsInvalidFilesAtomically(t *testing.T) {
 	registry, err := NewStandardOperatorRegistryWithError()
 	if err != nil {
