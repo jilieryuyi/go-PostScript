@@ -6936,3 +6936,9 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuse vm/vm_test.go and keep helper/test beside grouped flushfile coverage.
 - [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect hosted CI.
 - Plan archive: docs/plans/2026-12-22-flushfile-no-progress-recovery-increment-2064.md.
+## Increment 2065 — flushfile Reader error recovery
+- [x] Cover invalid Reader counts through flushfile and assert operand/file lifecycle preservation.
+- [x] Cover partial data plus transient non-EOF error; verify failed attempt preserves operand and retry drains remaining bytes through EOF.
+- [x] Reuse vm/vm_test.go adjacent to existing flushfile cases; no new test file.
+- [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect hosted CI.
+- Plan archive: docs/plans/2026-12-22-flushfile-reader-error-recovery-increment-2065.md.
