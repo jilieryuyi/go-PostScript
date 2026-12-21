@@ -4667,3 +4667,11 @@
 - Reused the existing test and vmCountingCloser; no new test file/helper.
 - Source commit: 59378d3b7c806c6e8e52f7cf6635624704d406c8.
 - Validation and hosted CI remain pending; no test success is claimed.
+
+## 2026-12-21 — Increment 1788: readhexstring odd-nibble EOF close-error atomicity
+- Audited existing string-reader EOF and automatic-close error tests; identified the missing odd-nibble readhexstring case.
+- Extended TestFileStringReadersPropagateCloseErrorsAfterPartialEOF with a one-nibble input case.
+- Reused the existing table-driven assertions; no new test file or helper.
+- Covered preservation of destination/operands when automatic Close fails before odd-nibble padding can be committed, terminal state, and no repeated underlying Close on retry.
+- Source commit: 9f8645ae820cef9d9b156ea0af859a458aa73ea8.
+- Validation and hosted CI remain pending; no test success is claimed.
