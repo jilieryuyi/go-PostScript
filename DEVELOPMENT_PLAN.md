@@ -5447,3 +5447,12 @@
 - [x] Test commit: `59685bac9ee7b46892793e02b8a0f2de2e228517`; plan commit: `bc485f0f3a766ea18e1a6b59cda22898aa3c0172`. Validation pending.
 - Plan: `docs/plans/2026-12-22-partial-shared-write-error-preserves-pushback-increment-1879.md`.
 
+
+## Increment 1880 — execution stack Clear releases pending references
+- [x] Added a focused regression in existing `vm/vm_test.go`.
+- [x] Covers pending object references, procedure body slots, and a repeat control marker with retained snapshot values.
+- [x] Verifies all formerly live backing slots are zeroed, capacity remains reusable, and Push/Pop works after Clear.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [x] Test commit: `7eda854938b37fb8b68eb22fa46129705852c1ec`; plan commit: `380fa7c05b117090f0d0bba716c9341257e29a2f`. Validation pending.
+- Plan: `docs/plans/2026-12-22-execution-stack-clear-releases-references-increment-1880.md`.
+
