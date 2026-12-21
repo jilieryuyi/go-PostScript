@@ -14358,6 +14358,9 @@ func TestFileObjectAccessAndLifecycle(t *testing.T) {
 	if _, err := file.Read(data[:]); err == nil {
 		t.Fatal("Read() after Close succeeded")
 	}
+	if n, err := file.Read(nil); n != 0 || err == nil || !strings.Contains(err.Error(), "file is closed") {
+		t.Fatalf("zero-length Read after Close = %d, %v; want closed-file error", n, err)
+	}
 	if _, err := file.Write([]byte("x")); err == nil {
 		t.Fatal("Write() after Close succeeded")
 	}
@@ -14875,6 +14878,9 @@ func TestFileObjectEnforcesDirectionalAccess(t *testing.T) {
 	}
 	if _, err := writeOnly.Read(make([]byte, 1)); err == nil {
 		t.Fatal("read from write-only file succeeded")
+	}
+	if n, err := writeOnly.Read(nil); n != 0 || err == nil || !strings.Contains(err.Error(), "not readable") {
+		t.Fatalf("zero-length Read from write-only file = %d, %v; want not-readable error", n, err)
 	}
 	if _, err := writeOnly.Write([]byte("x")); err != nil {
 		t.Fatalf("write to write-only file: %v", err)
