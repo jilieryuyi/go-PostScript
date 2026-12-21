@@ -4529,3 +4529,13 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Monitor hosted CI and remediate any completed failures.
 - Plan: docs/plans/2026-12-21-object-file-bytes-available-deferred-error-increment-1769.md.
+
+
+## Increment 1770 — Flush retry after deferred read error
+- [x] Review input Flush behavior with deferred non-EOF errors and wrapper pushback.
+- [x] Add a regression proving Flush reports but does not consume a deferred error or discard pushback.
+- [x] Verify the caller can consume pushback, observe the original error, retry Flush, and drain the remaining stream to EOF.
+- [x] Reuse TestFileFlushChecksAccessAndPropagatesWriterErrors in object/object_test.go.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Monitor hosted CI and remediate any completed failures.
+- Plan: docs/plans/2026-12-21-object-file-flush-deferred-error-retry-increment-1770.md.
