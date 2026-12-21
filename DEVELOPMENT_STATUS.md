@@ -3402,3 +3402,11 @@
 - [x] Regression cases are grouped in existing object/object_test.go; no new test file.
 - [ ] Hosted CI acceptance for formatting, full tests, Race, Fuzz, Vet, and Lexer/Parser 100% statement coverage.
 - Plan: docs/plans/2026-12-21-file-reader-deferred-error-increment-1601.md.
+
+
+## Increment 1602 — IMPLEMENTED / CI PENDING
+- [x] object.File.Flush checks closed state and write capability; calls Flush() error when supported by the wrapped writer.
+- [x] Registered PostScript flushfile; flush errors leave the file operand untouched.
+- [x] Added grouped object and VM regression cases; no new test files.
+- [ ] Hosted CI acceptance and repair of any failures.
+- Plan: docs/plans/2026-12-21-postscript-flushfile-increment-1602.md.
