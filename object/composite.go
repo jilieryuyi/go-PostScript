@@ -12,7 +12,7 @@ const (
 	NoAccess
 )
 
-// Array is a mutable, reference-backed sequence of PostScript objects.
+// Array is a mutable, reference-backed sequence of PostScript objects. Slices share both backing storage and access restrictions.
 type Array struct {
 	values []Object
 	access *Access
@@ -105,7 +105,7 @@ func (a *Array) PutRange(start int, values []Object) error {
 	if a == nil {
 		return fmt.Errorf("object: nil array")
 	}
-	if a.access != ReadWrite {
+	if a.Access() != ReadWrite {
 		return fmt.Errorf("object: array is not writable")
 	}
 	if start < 0 || start > len(a.values) || len(values) > len(a.values)-start {
@@ -119,7 +119,7 @@ func (a *Array) Slice(start, end int) (*Array, error) {
 	if a == nil {
 		return nil, fmt.Errorf("object: nil array")
 	}
-	if a.access == ExecuteOnly || a.access == NoAccess {
+	if a.Access() == ExecuteOnly || a.Access() == NoAccess {
 		return nil, fmt.Errorf("object: array is not readable")
 	}
 	if start < 0 || end < start || end > len(a.values) {
@@ -132,7 +132,7 @@ func (a *Array) Values() ([]Object, error) {
 	if a == nil {
 		return nil, fmt.Errorf("object: nil array")
 	}
-	if a.access == ExecuteOnly || a.access == NoAccess {
+	if a.Access() == ExecuteOnly || a.Access() == NoAccess {
 		return nil, fmt.Errorf("object: array is not readable")
 	}
 	return append([]Object(nil), a.values...), nil
@@ -150,7 +150,7 @@ func (a *Array) ExecutableValues() ([]Object, error) {
 	return append([]Object(nil), a.values...), nil
 }
 
-// String is a mutable byte string; Len reports bytes rather than Unicode runes.
+// String is a mutable byte string; Len reports bytes rather than Unicode runes. Slices share both backing storage and access restrictions.
 type String struct {
 	bytes  []byte
 	access *Access
@@ -232,7 +232,7 @@ func (s *String) PutRange(start int, data []byte) error {
 	if s == nil {
 		return fmt.Errorf("object: nil string")
 	}
-	if s.access != ReadWrite {
+	if s.Access() != ReadWrite {
 		return fmt.Errorf("object: string is not writable")
 	}
 	if start < 0 || start > len(s.bytes) || len(data) > len(s.bytes)-start {
@@ -247,7 +247,7 @@ func (s *String) Slice(start, end int) (*String, error) {
 	if s == nil {
 		return nil, fmt.Errorf("object: nil string")
 	}
-	if s.access == ExecuteOnly || s.access == NoAccess {
+	if s.Access() == ExecuteOnly || s.Access() == NoAccess {
 		return nil, fmt.Errorf("object: string is not readable")
 	}
 	if start < 0 || end < start || end > len(s.bytes) {
@@ -260,7 +260,7 @@ func (s *String) Bytes() ([]byte, error) {
 	if s == nil {
 		return nil, fmt.Errorf("object: nil string")
 	}
-	if s.access == ExecuteOnly || s.access == NoAccess {
+	if s.Access() == ExecuteOnly || s.Access() == NoAccess {
 		return nil, fmt.Errorf("object: string is not readable")
 	}
 	return append([]byte(nil), s.bytes...), nil
