@@ -9077,3 +9077,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 验证字符串操作返回完整数据 / true 时文件仍打开且未调用 Close；后续 `read` 才观察延迟 EOF、关闭一次并返回 false。
 - [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、Lexer/Parser 覆盖率与 CI 待验收。
 - 测试提交：`7b30a04`；计划提交：`61913cf`；计划状态更新：`d2fd594`。实现完成度 100%，验证待完成。
+
+
+## Increment 1818 — empty reader state invalidation
+
+- [x] 在 `object/object_test.go` 增加 `(0, nil)` 空读取状态转换测试，覆盖此前成功读取后 `UnreadByte` 资格失效。
+- [x] 验证空读取不代表 EOF、不关闭文件；拒绝重放旧字节；后续真实数据读取可正常恢复。
+- [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、覆盖率及 CI 待验收。
+- 测试提交：`105d8d3`；计划提交：`43e1678`；计划状态更新：`662b3dc`。实现完成度 100%，验证待完成。
