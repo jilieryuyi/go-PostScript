@@ -13,6 +13,7 @@ Exercise the combined ReadWrite boundary where a shared endpoint returns its fin
 ## Progress
 - [x] Add an opt-in data-plus-EOF mode to the existing shared Flush fixture.
 - [x] Add the combined pushback + deferred EOF + shared Flush regression in `object/object_test.go`.
+- [x] Correct the scripted reader call-count assertion for data+EOF being returned in one call.
 - [ ] Run gofmt and focused/full Go tests.
 - [ ] Run Race, configured Fuzz, Vet, coverage gates, and hosted CI; repair failures without stopping development.
 
