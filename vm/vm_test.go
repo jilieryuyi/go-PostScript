@@ -29237,3 +29237,38 @@ func TestTokenOperatorErrorsPreserveInputAndCheckStackCapacity(t *testing.T) {
 		})
 	}
 }
+
+func TestTokenOperatorRemainderInheritsReadOnlyAccess(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(4, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	input := object.StringFromText("7 rest")
+	if err := input.SetAccess(object.ReadOnly); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: input}); err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := context.OperandStack.Pop(); err != nil {
+		t.Fatal(err)
+	}
+	remainder, err := context.OperandStack.Pop()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := remainder.Value.(*object.String).Access(); got != object.ReadOnly {
+		t.Fatalf("remainder access = %d, want read-only (%d)", got, object.ReadOnly)
+	}
+}
