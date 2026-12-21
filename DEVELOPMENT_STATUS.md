@@ -2204,3 +2204,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Test grouped in vm/vm_test.go; no production change or extra test file.
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
 - [ ] Hosted CI terminal result pending for final source SHA.
+
+
+## Increment 2006 — IMPLEMENTED / VALIDATION PENDING
+- [x] Reverse-offset cross-kind overlap covered: shifted Array source begins after the nested Procedure destination.
+- [x] Snapshot result, parent backing contents, sibling view visibility, and exact destination identity asserted.
+- [x] Test grouped in vm/vm_test.go; no production change or extra test file.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
+- [ ] Hosted CI terminal result pending for final source SHA.
