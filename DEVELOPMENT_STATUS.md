@@ -2944,3 +2944,12 @@
 - [x] Existing vm/vm_test.go reused; no production changes.
 - [ ] Hosted CI acceptance.
 - Plan: `docs/plans/2026-12-21-postscript-string-interval-aliasing-increment-1555.md`.
+
+
+## Increment 1556 — IMPLEMENTED / CI PENDING
+- [x] ReadOnly getinterval alias rejects Put and putinterval without changing backing bytes or stack.
+- [x] ReadOnly search result aliases retain access and reject mutation.
+- [x] ExecuteOnly/NoAccess getinterval and search errors leave operands unchanged.
+- [x] Existing vm/vm_test.go reused; no production changes.
+- [ ] Hosted CI acceptance.
+- Plan: `docs/plans/2026-12-21-postscript-string-access-aliasing-increment-1556.md`.
