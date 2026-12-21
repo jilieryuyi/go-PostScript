@@ -936,3 +936,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Reused object/object_test.go; no new test file or production change.
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, coverage, and hosted CI.
 - Plan: `docs/plans/2026-12-22-file-readwrite-partial-write-error-eof-increment-1847.md`.
+
+## Increment 1848 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added negative and oversized shared writer count regressions.
+- [x] Verified invalid-count diagnostic and underlying writer error are both retained.
+- [x] Verified EOF/pending state remains unchanged after invalid write results.
+- [x] Reused object/object_test.go; no new test file or production change.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, coverage, and hosted CI.
+- Plan: `docs/plans/2026-12-22-file-readwrite-invalid-write-count-eof-increment-1848.md`.
