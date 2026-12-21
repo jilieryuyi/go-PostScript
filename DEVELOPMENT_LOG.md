@@ -4143,3 +4143,11 @@
 - Tests remain consolidated in object/object_test.go; no production change or additional test file.
 - Formatting, execution gates, and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-object-file-shared-readwrite-flush-increment-1729.md.
+
+
+## 2026-12-21 — Increment 1730: Shared write after Flush recovery
+- Added regression for the sequence shared ReadWrite Flush to EOF, append through the same Writer, read the appended bytes, and observe EOF again.
+- Verified BytesAvailable becomes determinate after the append and that shared writes reset the prior EOF state.
+- Tests remain consolidated in object/object_test.go; no production change or additional test file.
+- Formatting, execution gates, and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-object-file-shared-write-after-flush-increment-1730.md.
