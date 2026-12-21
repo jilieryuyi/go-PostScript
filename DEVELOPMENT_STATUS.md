@@ -154,3 +154,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: docs/plans/2026-12-21-object-file-pending-input-close-increment-1749.md.
+
+
+## Increment 1750 — IMPLEMENTED / VALIDATION PENDING
+- [x] File.Close releases reader/writer/closer references after attempting the underlying Close.
+- [x] File.Close clears wrapper pushback, deferred error, EOF, unread-byte, and shared endpoint state on both success and error paths.
+- [x] Added successful-close lifecycle coverage and strengthened failed-close cleanup assertions in object/object_test.go.
+- [x] Confirmed the immutable Access value remains available after closure.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: docs/plans/2026-12-21-object-file-close-resource-release-increment-1750.md.
