@@ -5359,3 +5359,11 @@
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [x] Go CI #5265 (`50864997258`) covers Increment 1869 test commit `729c71ae`; its `test` job is queued with no executed steps. CI #5262–#5264 are also still queued; local gofmt/tests remain unrun and no pass is claimed.
 - Plan: `docs/plans/2026-12-22-shared-readwrite-flush-idempotent-error-increment-1869.md`. Regression assertions committed; validation pending.
+
+
+## Increment 1870 — Close after shared Flush read error releases state
+- [x] Add a regression test to the existing `object/object_test.go` test group, reusing `sharedFlushAppendStream`.
+- [x] Verify a deferred non-EOF input error survives failed Flush until Close, then Close flushes output, attempts underlying Close, and returns the underlying close error.
+- [x] Verify all endpoint, pushback, EOF, and deferred-error state is cleared and repeated Close does not close twice.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- Plan: `docs/plans/2026-12-22-shared-readwrite-close-after-flush-error-increment-1870.md`. Regression test committed; validation pending.
