@@ -6611,3 +6611,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI terminal acceptance for the final source SHA.
 - Plan archive: docs/plans/2026-12-22-malformed-integer-copy-count-increment-2017.md.
+
+## Increment 2018 — Integer copy scalar object metadata
+- [x] Added mixed scalar coverage for Null, Real, Boolean, Name, LiteralName, ImmediateName, and Mark.
+- [x] Asserted exact stack sequence equality after duplication, including scalar values and Executable metadata.
+- [x] Reused vm/vm_test.go; no production change or extra test file.
+- [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI terminal acceptance for the final source SHA.
+- Plan archive: docs/plans/2026-12-22-integer-copy-scalar-metadata-increment-2018.md.
