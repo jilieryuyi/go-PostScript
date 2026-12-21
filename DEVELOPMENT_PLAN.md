@@ -6209,3 +6209,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Local gofmt, focused/full tests, Race, Fuzz, Vet, and coverage remain unexecuted.
 - [ ] Hosted CI acceptance pending.
 - Plan: docs/plans/2026-12-22-array-bulk-source-permission-atomicity-increment-1979.md.
+
+
+## Increment 1980 — IMPLEMENTED / VALIDATION PENDING
+- [x] Aligned String copy destination write-access precedence with Array copy.
+- [x] Added regression proving a ReadOnly destination error precedes an ExecuteOnly source read error.
+- [x] Asserted stack and destination bytes remain unchanged; reused vm/vm_test.go.
+- [ ] Local gofmt, focused/full tests, Race, Fuzz, Vet, and coverage remain unexecuted.
+- [ ] Hosted CI acceptance pending.
+- Plan: docs/plans/2026-12-22-string-copy-destination-access-precedence-increment-1980.md.

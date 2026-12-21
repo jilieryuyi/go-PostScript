@@ -1931,3 +1931,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Local formatting/tests/Race/Fuzz/Vet/coverage not executed.
 - [ ] Hosted CI acceptance pending.
 - Plan: docs/plans/2026-12-22-array-bulk-source-permission-atomicity-increment-1979.md.
+
+
+## Increment 1980 — IMPLEMENTED / VALIDATION PENDING
+- [x] Fixed String copy destination access-check ordering.
+- [x] Added error-precedence and failure-atomicity regression in existing vm/vm_test.go.
+- [ ] Local formatting/tests/Race/Fuzz/Vet/coverage not executed.
+- [ ] Hosted CI acceptance pending.
+- Plan: docs/plans/2026-12-22-string-copy-destination-access-precedence-increment-1980.md.
