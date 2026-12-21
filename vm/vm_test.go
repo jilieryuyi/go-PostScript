@@ -48037,6 +48037,20 @@ func TestManagedStringNestedViewSearchFailuresPreserveOperands(t *testing.T) {
 			if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("failed search changed operands") }
 		})
 	}
+	t.Run("read-only nested source remains searchable", func(t *testing.T) {
+		backing := object.StringFromText("!prefix-needle-suffix?")
+		source, err := backing.Slice(1, len("!prefix-needle-suffix"))
+		if err != nil { t.Fatal(err) }
+		if err := source.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
+		ctx, err := NewExecutionContext(8, 2, 24)
+		if err != nil { t.Fatal(err) }
+		for _, operand := range []object.Object{{Kind: object.StringKind, Value: source}, {Kind: object.StringKind, Value: object.StringFromText("needle")}} {
+			if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
+		}
+		if err := registry.Execute("search", ctx); err != nil { t.Fatalf("search read-only source: %v", err) }
+		flag, err := ctx.OperandStack.Pop()
+		if err != nil || flag.Kind != object.BooleanKind || flag.Value != true { t.Fatalf("read-only source search flag = %#v, %v", flag, err) }
+	})
 	t.Run("match stack overflow", func(t *testing.T) {
 		source := object.StringFromText("prefix-needle-suffix")
 		seek := object.StringFromText("needle")
