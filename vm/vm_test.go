@@ -32009,6 +32009,88 @@ func TestFileReadOperatorsCloseAfterConsumingFinalInput(t *testing.T) {
 }
 
 
+func TestStringReadersDeferEOFWhenDestinationFillsExactly(t *testing.T) {
+	for _, tc := range []struct {
+		operator string
+		input    []byte
+		want     string
+	}{
+		{operator: "readstring", input: []byte("A"), want: "A"},
+		{operator: "readhexstring", input: []byte("41"), want: "A"},
+	} {
+		t.Run(tc.operator, func(t *testing.T) {
+			registry, err := NewStandardOperatorRegistryWithError()
+			if err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(8, 4, 64)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, registry, 16)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			reader := &vmChunkedTerminalReader{
+				data:        append([]byte(nil), tc.input...),
+				maxChunk:    1,
+				terminalErr: io.EOF,
+			}
+			closer := &vmCountingCloser{}
+			file, err := object.NewFile(reader, nil, closer, object.FileReadOnly)
+			if err != nil {
+				t.Fatal(err)
+			}
+			run := func() (string, bool, error) {
+				t.Helper()
+				context.OperandStack.values = nil
+				target := object.NewString(make([]byte, 1))
+				if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+					t.Fatal(err)
+				}
+				if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: target}); err != nil {
+					t.Fatal(err)
+				}
+				program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: tc.operator, Executable: true}}}
+				if err := interpreter.Execute(program); err != nil {
+					return "", false, err
+				}
+				flag, err := context.OperandStack.Pop()
+				if err != nil {
+					return "", false, err
+				}
+				result, err := context.OperandStack.Pop()
+				if err != nil {
+					return "", false, err
+				}
+				data, err := result.Value.(*object.String).Bytes()
+				if err != nil {
+					return "", false, err
+				}
+				return string(data), flag.Value.(bool), nil
+			}
+
+			got, complete, err := run()
+			if err != nil || got != tc.want || !complete {
+				t.Fatalf("first %s = %q, %v, %v; want %q, true, nil", tc.operator, got, complete, err, tc.want)
+			}
+			if file.IsClosed() || closer.calls != 0 {
+				t.Fatalf("%s closed at exact destination boundary: closed=%v calls=%d; want open, 0", tc.operator, file.IsClosed(), closer.calls)
+			}
+
+			got, complete, err = run()
+			if err != nil || got != "" || complete {
+				t.Fatalf("second %s at deferred EOF = %q, %v, %v; want empty, false, nil", tc.operator, got, complete, err)
+			}
+			if !file.IsClosed() || closer.calls != 1 {
+				t.Fatalf("%s lifecycle after observing deferred EOF: closed=%v calls=%d; want closed, 1", tc.operator, file.IsClosed(), closer.calls)
+			}
+		})
+	}
+}
+
+
 type vmFailingCountingCloser struct {
 	err   error
 	calls int
