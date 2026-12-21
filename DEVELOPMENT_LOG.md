@@ -3731,3 +3731,12 @@
 - Reused `vm/vm_test.go`; no new test file.
 - Test commit: `65435d2`; hosted CI validation pending.
 - Plan: `docs/plans/2026-12-21-vm-mixed-token-readline-cr-increment-1685.md`.
+
+
+## 2026-12-21 — Increment 1686: pushback before deferred EOF
+- Added a regression using a reader that returns its final data together with `io.EOF`.
+- Prefetched two bytes, pushed the final byte back, and consumed it through the VM `read` operator.
+- Verified the next VM read reports EOF and closes the underlying file exactly once.
+- Reused `vm/vm_test.go`; no additional test file.
+- Test commit: `58ab4a5`; hosted CI validation pending.
+- Plan: `docs/plans/2026-12-21-vm-pushback-deferred-eof-increment-1686.md`.
