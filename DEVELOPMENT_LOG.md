@@ -5563,3 +5563,9 @@
 - 相关测试集中在 vm/vm_test.go，未新增测试文件。
 - 本轮尚未运行本地 gofmt/Go 测试；等待 hosted CI 验证。
 - 计划：`docs/plans/2026-12-22-exec-inline-array-capacity-atomicity-increment-1958.md`。
+
+
+## 2026-12-22 — Increment 1958 CI follow-up
+- 确认 CI #5364 已为首次测试提交 `23e73eff83a6750a20485e46cf61740a8d538fe9` 创建，当前 queued。
+- 复核精确容量成功用例，将 execution limit 从 4 收紧为 2，使初始程序批次和 exec 数组扩展恰好分别达到容量边界；修正提交 `06608f2e302652e5f4ee64ae44efceb9b260a451`。
+- 最新提交尚未观察到对应 CI run；#5363/#5364 均 queued，无格式/测试/Race/Fuzz/Vet/覆盖率结果。

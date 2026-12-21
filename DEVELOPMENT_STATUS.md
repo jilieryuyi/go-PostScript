@@ -1660,5 +1660,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Overflow preserves the literal array operand and clears pending execution state.
 - [x] Tests consolidated in vm/vm_test.go; no new test file.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, and Lexer/Parser coverage gates.
-- [ ] Hosted CI acceptance; previous run #5363 remained queued at last inspection.
+- [ ] Hosted CI acceptance; Go CI #5363 and #5364 were queued at last inspection; #5364 ran against the initial Increment 1958 test revision (before the exact-capacity limit was tightened).
 - Plan: `docs/plans/2026-12-22-exec-inline-array-capacity-atomicity-increment-1958.md`.
+
+
+## CI queue observation — Increment 1958
+- [x] Go CI #5364 was created for commit `23e73eff83a6750a20485e46cf61740a8d538fe9`.
+- [x] Tightened the exact-capacity test to use execution limit 2 in follow-up commit `06608f2e302652e5f4ee64ae44efceb9b260a451`.
+- [ ] No CI run for the final source commit was visible at the latest poll; #5363 and #5364 remain queued, so no validation result is available.
