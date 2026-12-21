@@ -4146,3 +4146,12 @@
 - [ ] gofmt and test/analysis gates.
 - [ ] Hosted CI reconciliation.
 - Plan: `docs/plans/2026-12-21-vm-mixed-token-read-stream-increment-1684.md`.
+
+
+## Increment 1685 — IMPLEMENTED / CI PENDING
+- [x] Added `readline` → `token` bare-CR pushback coverage.
+- [x] Added `token` → `readline` CR-delimiter coverage.
+- [x] Kept tests in `vm/vm_test.go`.
+- [ ] gofmt and test/analysis gates.
+- [ ] Hosted CI reconciliation.
+- Plan: `docs/plans/2026-12-21-vm-mixed-token-readline-cr-increment-1685.md`.
