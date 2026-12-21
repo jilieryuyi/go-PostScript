@@ -2646,3 +2646,8 @@
 - [x] Disable cancellation of in-progress runs; each pushed revision retains its own validation.
 - [ ] Verify a new hosted run starts and completes on the workflow-fix commit.
 - Plan: docs/plans/2026-12-21-postscript-ci-run-isolation-increment-1565.md.
+
+### Increment 1564 CI formatting repair
+- [x] Hosted run #4028 exposed trailing whitespace on a blank line in object/dictionary_test.go; formatting check failed and test step was skipped.
+- [x] Removed trailing whitespace from the touched consolidated VM and dictionary test files.
+- [ ] Verify formatting and complete test stages on a subsequent isolated CI run.
