@@ -4782,3 +4782,11 @@
 - No production code change and no new test file.
 - Validation and hosted CI remain pending; no test success is claimed.
 - Source commits: 4109ca3e1126de5f1d73754e21c479309e47c2a2 (test), 8aa0b6e0ad1f9a91fec876403a0909a0bc25b193 (formatting).
+
+## 2026-12-22 — Increment 1802: readhexstring recovery and EOF boundaries
+- Added a readhexstring regression test using the shared sequenced Reader: after consuming a high nibble and receiving a transient error, a retry starts at the next input nibble; EOF pads that final nibble in the high-order position (remaining low nibble zero).
+- Added odd-nibble EOF case proving "ABC" yields bytes AB C0 and false when the destination has room for two bytes.
+- Asserted failed-call stack and target remain unchanged, and files remain open until explicit Close.
+- No production code change and no additional test file.
+- Validation and hosted CI remain pending; no test success is claimed.
+- Source commits: edb96fc57cd2911b58bcd32df2004a20ad03c066 (tests), f2aa029bbcf7388097313c80203ff4e6f70db951 (formatting).
