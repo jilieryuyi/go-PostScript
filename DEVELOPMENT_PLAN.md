@@ -5633,3 +5633,12 @@
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [ ] Validation pending; no local Go execution is claimed.
 - Plan archive: `docs/plans/2026-12-22-three-level-nested-panic-recovery-increment-1899.md`.
+
+## Increment 1900 — Nested budget exhaustion isolation
+- [x] Added a three-context regression where the inner interpreter consumes its one-step budget and returns ErrExecutionLimit with one completed operand result.
+- [x] Middle callback handles the inner budget error; middle and outer executions complete with independent results and untouched budgets.
+- [x] Verifies inner partial-result locality, exhausted retry accounting, all guard releases, execution-stack cleanup, and context attachment restoration.
+- [x] Reused existing `vm/vm_test.go`; no production code change or additional test file.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [ ] Validation pending; no local Go execution is claimed.
+- Plan archive: `docs/plans/2026-12-22-nested-budget-exhaustion-isolation-increment-1900.md`.
