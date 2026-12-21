@@ -26964,3 +26964,102 @@ func TestIntervalOperatorsRejectCrossTypeOperandsAtomically(t *testing.T) {
 		})
 	}
 }
+
+func TestDictionaryCopyAccessMergeAndAtomicity(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	key := object.Object{Kind: object.LiteralNameKind, Value: "shared"}
+	destinationOnly := object.Object{Kind: object.LiteralNameKind, Value: "destination-only"}
+	sourceOnly := object.Object{Kind: object.LiteralNameKind, Value: "source-only"}
+	value := func(n int64) object.Object { return object.Object{Kind: object.IntegerKind, Value: n} }
+	newDictionary := func(capacity int, entries ...struct{ key, value object.Object }) *object.Dictionary {
+		dictionary, err := object.NewDictionary(capacity)
+		if err != nil { t.Fatal(err) }
+		for _, entry := range entries {
+			if err := dictionary.Put(entry.key, entry.value); err != nil { t.Fatal(err) }
+		}
+		return dictionary
+	}
+	entry := func(k, v object.Object) struct{ key, value object.Object } {
+		return struct{ key, value object.Object }{k, v}
+	}
+	runCopy := func(source, destination *object.Dictionary) (*ExecutionContext, error) {
+		ctx, err := NewExecutionContext(4, 2, 20)
+		if err != nil { t.Fatal(err) }
+		_ = ctx.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: source})
+		_ = ctx.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: destination})
+		return ctx, registry.Execute("copy", ctx)
+	}
+
+	t.Run("readonly source succeeds and merge retains destination-only keys", func(t *testing.T) {
+		source := newDictionary(2, entry(key, value(2)), entry(sourceOnly, value(3)))
+		destination := newDictionary(3, entry(key, value(1)), entry(destinationOnly, value(4)))
+		if err := source.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
+		ctx, err := runCopy(source, destination)
+		if err != nil { t.Fatalf("copy from ReadOnly source: %v", err) }
+		if ctx.OperandStack.Len() != 1 {
+			t.Fatalf("successful copy stack depth=%d; want destination only", ctx.OperandStack.Len())
+		}
+		result, err := ctx.OperandStack.Peek(0)
+		if err != nil || result.Value != destination { t.Fatalf("copy result=%#v, err=%v", result, err) }
+		for _, tc := range []struct{ key object.Object; want int64 }{
+			{key, 2}, {destinationOnly, 4}, {sourceOnly, 3},
+		} {
+			got, found, err := destination.Get(tc.key)
+			if err != nil || !found || got.Value != tc.want {
+				t.Fatalf("merged key %#v = %#v, found=%v, err=%v; want %d", tc.key, got, found, err, tc.want)
+			}
+		}
+		if destination.Len() != 3 { t.Fatalf("merged length=%d; want 3", destination.Len()) }
+	})
+
+	for _, access := range []object.Access{object.ExecuteOnly, object.NoAccess} {
+		t.Run("unreadable source "+access.String(), func(t *testing.T) {
+			source := newDictionary(1, entry(key, value(8)))
+			destination := newDictionary(2, entry(destinationOnly, value(9)))
+			if err := source.SetAccess(access); err != nil { t.Fatal(err) }
+			before := destination.Entries()
+			ctx, err := runCopy(source, destination)
+			if err == nil { t.Fatal("copy unexpectedly accepted unreadable source") }
+			if ctx.OperandStack.Len() != 2 { t.Fatalf("failure consumed operands; depth=%d", ctx.OperandStack.Len()) }
+			if !reflect.DeepEqual(destination.Entries(), before) {
+				t.Fatal("failed copy mutated destination")
+			}
+		})
+	}
+
+	t.Run("readonly destination rejects copy atomically", func(t *testing.T) {
+		source := newDictionary(1, entry(key, value(8)))
+		destination := newDictionary(2, entry(destinationOnly, value(9)))
+		if err := destination.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
+		before := destination.Entries()
+		ctx, err := runCopy(source, destination)
+		if err == nil { t.Fatal("copy unexpectedly accepted ReadOnly destination") }
+		if ctx.OperandStack.Len() != 2 { t.Fatalf("failure consumed operands; depth=%d", ctx.OperandStack.Len()) }
+		if !reflect.DeepEqual(destination.Entries(), before) {
+			t.Fatal("failed copy mutated ReadOnly destination")
+		}
+	})
+
+	t.Run("capacity checked after key replacement and merge", func(t *testing.T) {
+		source := newDictionary(2, entry(key, value(22)), entry(sourceOnly, value(33)))
+		destination := newDictionary(2, entry(key, value(11)), entry(destinationOnly, value(44)))
+		before := destination.Entries()
+		ctx, err := runCopy(source, destination)
+		if err == nil { t.Fatal("copy unexpectedly exceeded destination capacity") }
+		if ctx.OperandStack.Len() != 2 { t.Fatalf("capacity failure consumed operands; depth=%d", ctx.OperandStack.Len()) }
+		if !reflect.DeepEqual(destination.Entries(), before) {
+			t.Fatalf("capacity failure changed complete destination snapshot: got %#v, want %#v", destination.Entries(), before)
+		}
+	})
+
+	t.Run("self copy is a no-op returning destination", func(t *testing.T) {
+		dictionary := newDictionary(1, entry(key, value(55)))
+		ctx, err := runCopy(dictionary, dictionary)
+		if err != nil { t.Fatalf("self copy: %v", err) }
+		if ctx.OperandStack.Len() != 1 { t.Fatalf("self copy stack depth=%d; want 1", ctx.OperandStack.Len()) }
+		result, err := ctx.OperandStack.Peek(0)
+		if err != nil || result.Value != dictionary { t.Fatalf("self copy result=%#v, err=%v", result, err) }
+		got, found, err := dictionary.Get(key)
+		if err != nil || !found || got.Value != int64(55) { t.Fatalf("self copy changed dictionary: %#v, %v, %v", got, found, err) }
+	})
+}
