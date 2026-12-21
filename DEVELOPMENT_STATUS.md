@@ -2971,3 +2971,13 @@
 - [x] Existing vm/vm_test.go reused; no production changes.
 - [ ] Hosted CI acceptance.
 - Plan: `docs/plans/2026-12-21-postscript-interval-cross-type-validation-increment-1558.md`.
+
+
+## Increment 1559 — IMPLEMENTED / CI PENDING
+- [x] ReadOnly source accepted; ExecuteOnly/NoAccess source rejected atomically.
+- [x] ReadOnly destination rejected without consuming operands or mutating entries.
+- [x] Verified merge replacement, destination-only retention and unique-key capacity.
+- [x] Verified complete rollback on insufficient capacity and self-copy behavior.
+- [x] Tests remain in vm/vm_test.go.
+- [ ] Hosted CI acceptance.
+- Plan: `docs/plans/2026-12-21-postscript-dictionary-copy-access-merge-increment-1559.md`.
