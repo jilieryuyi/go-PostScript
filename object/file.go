@@ -243,6 +243,26 @@ func (f *File) Write(p []byte) (int, error) {
 	return f.writer.Write(p)
 }
 
+// Flush flushes a writable file when its writer exposes a Flush method.
+// Writers without buffering need no additional operation.
+func (f *File) Flush() error {
+	if f == nil {
+		return fmt.Errorf("object: nil file")
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.closed {
+		return fmt.Errorf("object: file is closed")
+	}
+	if f.access == FileReadOnly || f.writer == nil {
+		return fmt.Errorf("object: file is not writable")
+	}
+	if flusher, ok := f.writer.(interface{ Flush() error }); ok {
+		return flusher.Flush()
+	}
+	return nil
+}
+
 // Close closes the underlying resource once. A nil closer still transitions
 // the wrapper to closed, which is useful for bounded in-memory streams.
 func (f *File) Close() error {
