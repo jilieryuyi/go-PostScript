@@ -25861,7 +25861,6 @@ func TestUnaryIntegerRoundingIdentityBoundaries(t *testing.T) {
 	}
 }
 
-
 func TestUnaryRoundingFiniteFloatExtremesAndSubnormals(t *testing.T) {
 	positiveTiny := math.SmallestNonzeroFloat64
 	negativeTiny := math.Copysign(positiveTiny, -1)
