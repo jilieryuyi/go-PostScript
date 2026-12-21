@@ -5976,3 +5976,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Hosted CI acceptance; previous #5356 remains queued and new workflow lookup is not yet visible.
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet remain unexecuted.
 - Archive: docs/plans/2026-12-22-parsed-source-control-unwind-increment-1952.md.
+
+## Increment 1953 — parsed-source file write failure recovery
+- [x] Cover source parsing and conversion before binding a file object in userdict.
+- [x] Verify data-plus-error writer propagation and exact published byte.
+- [x] Verify write operands remain intact after failure.
+- [x] Verify execution-stack cleanup and same-interpreter reuse.
+- [x] Keep test in existing vm/vm_test.go.
+- [ ] Hosted CI acceptance pending; local Go tests/gofmt/Race/Fuzz/Vet not run.
+- Archive: docs/plans/2026-12-22-parsed-source-file-write-recovery-increment-1953.md.
