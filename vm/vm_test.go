@@ -42981,6 +42981,102 @@ func TestProcedureIntervalViewRestrictionsPropagateToParent(t *testing.T) {
 // applied through one interval view reaches all Procedure aliases and cannot be raised.
 // TestProcedureViewCopyAccessOrderingAndResultAlias covers copy across Procedure
 // interval views, including destination-first permission checks and returned aliases.
+// TestProcedureIntervalViewAloadAstorePermissionsAndAtomicity verifies stack
+// behavior and parent-storage aliasing for aload/astore on Procedure interval views.
+func TestProcedureIntervalViewAloadAstorePermissionsAndAtomicity(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	newProcedure := func() object.Object {
+		return object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: []object.Object{
+			{Kind: object.IntegerKind, Value: int64(11)},
+			{Kind: object.IntegerKind, Value: int64(22)},
+		}}
+	}
+	newView := func(t *testing.T, ctx *ExecutionContext, procedure object.Object) object.Object {
+		t.Helper()
+		for _, operand := range []object.Object{procedure, {Kind: object.IntegerKind, Value: int64(0)}, {Kind: object.IntegerKind, Value: int64(2)}} {
+			if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
+		}
+		if err := registry.Execute("getinterval", ctx); err != nil { t.Fatalf("getinterval: %v", err) }
+		view, err := ctx.OperandStack.Pop()
+		if err != nil { t.Fatal(err) }
+		return view
+	}
+	push := func(t *testing.T, ctx *ExecutionContext, values ...object.Object) {
+		t.Helper()
+		for _, value := range values { if err := ctx.OperandStack.Push(value); err != nil { t.Fatal(err) } }
+	}
+	integer := func(value int64) object.Object { return object.Object{Kind: object.IntegerKind, Value: value} }
+
+	t.Run("aload permissions and stack overflow are atomic", func(t *testing.T) {
+		for _, tc := range []struct { name string; access object.Access; wantError bool }{
+			{name: "readwrite", access: object.ReadWrite},
+			{name: "readonly", access: object.ReadOnly},
+			{name: "executeonly", access: object.ExecuteOnly, wantError: true},
+			{name: "noaccess", access: object.NoAccess, wantError: true},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				procedure := newProcedure()
+				ctx, err := NewExecutionContext(4, 2, 20)
+				if err != nil { t.Fatal(err) }
+				view := newView(t, ctx, procedure)
+				if err := view.Value.(*object.Array).SetAccess(tc.access); err != nil { t.Fatal(err) }
+				push(t, ctx, view)
+				before := append([]object.Object(nil), ctx.OperandStack.values...)
+				err = registry.Execute("aload", ctx)
+				if tc.wantError {
+					if err == nil { t.Fatal("aload unexpectedly accepted unreadable view") }
+					if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("failed aload changed operand stack") }
+					return
+				}
+				if err != nil { t.Fatalf("aload %s view: %v", tc.name, err) }
+				want := []object.Object{integer(11), integer(22), view}
+				if !reflect.DeepEqual(ctx.OperandStack.values, want) { t.Fatalf("aload stack = %#v, want %#v", ctx.OperandStack.values, want) }
+				if procedure.Identity.Access() != tc.access { t.Fatalf("parent access = %v, want %v", procedure.Identity.Access(), tc.access) }
+			})
+		}
+
+		procedure := newProcedure()
+		ctx, err := NewExecutionContext(2, 2, 20)
+		if err != nil { t.Fatal(err) }
+		view := newView(t, ctx, procedure)
+		push(t, ctx, view)
+		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		if err := registry.Execute("aload", ctx); !errors.Is(err, ErrStackOverflow) { t.Fatalf("aload overflow = %v, want ErrStackOverflow", err) }
+		if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("overflowing aload changed operand stack") }
+		if procedure.Children[0].Value != int64(11) || procedure.Children[1].Value != int64(22) { t.Fatal("overflowing aload changed parent children") }
+	})
+
+	t.Run("astore updates parent through writable view and rejects restricted views atomically", func(t *testing.T) {
+		for _, tc := range []struct { name string; access object.Access; wantError bool }{
+			{name: "readwrite", access: object.ReadWrite},
+			{name: "readonly", access: object.ReadOnly, wantError: true},
+			{name: "executeonly", access: object.ExecuteOnly, wantError: true},
+			{name: "noaccess", access: object.NoAccess, wantError: true},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				procedure := newProcedure()
+				ctx, err := NewExecutionContext(5, 2, 20)
+				if err != nil { t.Fatal(err) }
+				view := newView(t, ctx, procedure)
+				if err := view.Value.(*object.Array).SetAccess(tc.access); err != nil { t.Fatal(err) }
+				push(t, ctx, integer(31), integer(42), view)
+				before := append([]object.Object(nil), ctx.OperandStack.values...)
+				err = registry.Execute("astore", ctx)
+				if tc.wantError {
+					if err == nil { t.Fatal("astore unexpectedly accepted restricted view") }
+					if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("failed astore changed operand stack") }
+					if procedure.Children[0].Value != int64(11) || procedure.Children[1].Value != int64(22) { t.Fatalf("failed astore mutated parent: %#v", procedure.Children) }
+					return
+				}
+				if err != nil { t.Fatalf("astore writable view: %v", err) }
+				if len(ctx.OperandStack.values) != 1 || !reflect.DeepEqual(ctx.OperandStack.values[0], view) { t.Fatalf("astore result = %#v, want exact destination view", ctx.OperandStack.values) }
+				if procedure.Children[0].Value != int64(31) || procedure.Children[1].Value != int64(42) { t.Fatalf("astore parent = %#v, want [31,42]", procedure.Children) }
+				if procedure.Identity.Access() != object.ReadWrite { t.Fatalf("writable parent access changed to %v", procedure.Identity.Access()) }
+			})
+		}
+	})
+}
+
 func TestProcedureViewCopyAccessOrderingAndResultAlias(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	makeProcedure := func(values ...int64) object.Object {
