@@ -34410,8 +34410,8 @@ func TestReadLineBareCRPushbackIsConsumedByStringReaders(t *testing.T) {
 		size     int
 		want     string
 	}{
-		{operator: "readstring", input: []byte("line\\rnext "), size: 4, want: "next"},
-		{operator: "readhexstring", input: []byte("line\\r41 "), size: 1, want: "A"},
+		{operator: "readstring", input: []byte("line\rnext "), size: 4, want: "next"},
+		{operator: "readhexstring", input: []byte("line\r41 "), size: 1, want: "A"},
 	} {
 		t.Run(tc.operator, func(t *testing.T) {
 			reader := &vmChunkedTerminalReader{data: append([]byte(nil), tc.input...), maxChunk: 1, terminalErr: io.EOF}
