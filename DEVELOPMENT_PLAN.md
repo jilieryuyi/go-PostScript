@@ -3046,3 +3046,10 @@
 - [x] Group failure regression in object/object_test.go.
 - [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and Lexer/Parser 100% statement coverage.
 - Plan: docs/plans/2026-12-21-file-flush-failure-increment-1606.md.
+
+## Increment 1607 — preserve deferred read errors across input flush
+- [x] Verify input Flush discards wrapper pushback without erasing a deferred non-EOF reader error.
+- [x] Verify deferred EOF remains observable after Flush.
+- [x] Reuse dataAndErrorReader and keep tests in object/object_test.go.
+- [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and Lexer/Parser 100% statement coverage.
+- Plan: docs/plans/2026-12-21-file-flush-deferred-error-increment-1607.md.
