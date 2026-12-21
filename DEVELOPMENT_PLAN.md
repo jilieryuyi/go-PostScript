@@ -3990,3 +3990,12 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
 - [ ] Hosted CI reconciliation and fixes if needed.
 - Plan: docs/plans/2026-12-21-vm-token-readline-deferred-eof-close-error-increment-1704.md.
+
+
+## Increment 1705 — Token → readstring/readhexstring deferred-EOF close failures
+- [x] Add table-driven readstring and readhexstring cases after token leaves EOF deferred.
+- [x] Verify close-error propagation, operand and destination atomicity, terminal close, and retry without another close attempt.
+- [x] Reuse vm/vm_test.go; no new test source file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
+- [ ] Hosted CI reconciliation and fixes if needed.
+- Plan: docs/plans/2026-12-21-vm-token-string-reader-deferred-eof-close-error-increment-1705.md.
