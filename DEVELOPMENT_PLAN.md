@@ -6646,3 +6646,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI terminal acceptance for the final source SHA.
 - Plan archive: docs/plans/2026-12-22-index-roll-composite-identity-increment-2021.md.
+
+## Increment 2022 — Index and roll underflow atomicity
+- [x] Added empty-stack underflow coverage for index and roll.
+- [x] Added index count-without-value and roll single-control-operand cases.
+- [x] Asserted each failure preserves the complete operand stack.
+- [x] Reused vm/vm_test.go; no production change or extra test file.
+- [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI terminal acceptance for the final source SHA.
+- Plan archive: docs/plans/2026-12-22-index-roll-underflow-atomicity-increment-2022.md.
