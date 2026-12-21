@@ -32365,3 +32365,50 @@ func TestTokenFileOperatorBOSEmptyStringIgnoresOffset(t *testing.T) {
 		t.Fatalf("byte after empty BOS string = %q, err=%v; want x", next, err)
 	}
 }
+
+
+func TestTokenFileOperatorBOSMultipleTopLevelObjectsPreserveOrder(t *testing.T) {
+	source := []byte{
+		128, 2, 0, 20,
+		1, 0, 0, 0, 0, 0, 0, 42,
+		0x84, 0, 0, 0, 0, 0, 0, 1,
+		'x',
+	}
+	file, err := object.NewFile(bytes.NewReader(source), nil, nil, object.FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(4, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+		t.Fatal(err)
+	}
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("file token multiple BOS roots: %v", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("stack depth = %d; want 2", context.OperandStack.Len())
+	}
+	wrapper, flag := context.OperandStack.values[0], context.OperandStack.values[1]
+	if wrapper.Kind != object.ArrayKind || len(wrapper.Children) != 2 ||
+		flag.Kind != object.BooleanKind || flag.Value != true {
+		t.Fatalf("BOS token results = %#v / %#v; want two-element wrapper / true", wrapper, flag)
+	}
+	if got := wrapper.Children[0]; got.Kind != object.IntegerKind || got.Value != int64(42) {
+		t.Errorf("first top-level object = %#v; want integer 42", got)
+	}
+	if got := wrapper.Children[1]; got.Kind != object.BooleanKind || got.Value != true {
+		t.Errorf("second top-level object = %#v; want boolean true", got)
+	}
+	next, err := readStreamByte(file, "test")
+	if err != nil || next != 'x' {
+		t.Fatalf("byte after multiple-root BOS = %q, err=%v; want x", next, err)
+	}
+}
