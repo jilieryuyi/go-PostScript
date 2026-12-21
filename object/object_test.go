@@ -14389,11 +14389,11 @@ func (s *sharedDeferredErrorStream) Len() int { return len(s.data) }
 
 // sharedFlushAppendStream exposes staged output to its reader only after Flush.
 type sharedFlushAppendStream struct {
-	readable []byte
-	staged   []byte
-	flushes  int
+	readable  []byte
+	staged    []byte
+	flushes   int
 	readCalls int
-	flushErr error
+	flushErr  error
 }
 
 func (s *sharedFlushAppendStream) Read(p []byte) (int, error) {
