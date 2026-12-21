@@ -16613,6 +16613,47 @@ func TestFileFlushSerializesWithClose(t *testing.T) {
 }
 
 func TestFileCloseLifecycleAndConcurrentRead(t *testing.T) {
+	t.Run("close makes pending pushback and availability inaccessible", func(t *testing.T) {
+		file, err := NewFile(strings.NewReader("abc"), nil, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+			t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+		}
+		if err := file.UnreadByte(); err != nil {
+			t.Fatalf("UnreadByte before Close: %v", err)
+		}
+		if available, err := file.BytesAvailable(); available != 3 || err != nil {
+			t.Fatalf("BytesAvailable with pending pushback = %d, %v; want 3, nil", available, err)
+		}
+		if !file.CanRead() || file.CanWrite() {
+			t.Fatalf("capabilities before Close: CanRead = %v, CanWrite = %v; want true, false", file.CanRead(), file.CanWrite())
+		}
+		if err := file.Close(); err != nil {
+			t.Fatalf("Close: %v", err)
+		}
+		if file.CanRead() || file.CanWrite() || !file.IsClosed() {
+			t.Fatalf("capabilities after Close: CanRead = %v, CanWrite = %v, IsClosed = %v; want false, false, true", file.CanRead(), file.CanWrite(), file.IsClosed())
+		}
+		if n, err := file.Read(one[:]); n != 0 || err == nil {
+			t.Fatalf("Read after Close = %d, %v; want closed-file error", n, err)
+		}
+		if err := file.UnreadByte(); err == nil {
+			t.Fatal("UnreadByte after Close succeeded; want closed-file error")
+		}
+		if available, err := file.BytesAvailable(); available != -1 || err == nil {
+			t.Fatalf("BytesAvailable after Close = %d, %v; want -1 and closed-file error", available, err)
+		}
+		if err := file.Close(); err != nil {
+			t.Fatalf("repeated Close = %v; want nil", err)
+		}
+		if file.CanRead() || file.CanWrite() || !file.IsClosed() {
+			t.Fatal("repeated Close changed the terminal closed state")
+		}
+	})
+
 	t.Run("close error still finalizes resource exactly once", func(t *testing.T) {
 		closeErr := errors.New("close failed")
 		closer := &countingFileCloser{err: closeErr}
