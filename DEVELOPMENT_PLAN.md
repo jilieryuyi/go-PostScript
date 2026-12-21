@@ -6015,3 +6015,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Cover malformed failure atomicity and empty-array success in existing vm/vm_test.go.
 - [ ] Formatting, Go tests, Race, Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - Plan archive: `docs/plans/2026-12-22-exec-array-payload-validation-increment-1957.md`.
+
+
+## Increment 1958 — Explicit exec inline-array capacity atomicity
+- [x] Verify inline array expansion succeeds at the exact remaining execution-stack capacity.
+- [x] Verify insufficient capacity returns stack overflow without consuming the array operand.
+- [x] Verify failed Execute clears pending work and restores caller execution-stack attachment.
+- [x] Keep related cases in existing vm/vm_test.go.
+- [ ] Formatting, Go tests, Race, Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- Plan archive: `docs/plans/2026-12-22-exec-inline-array-capacity-atomicity-increment-1958.md`.

@@ -1652,3 +1652,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Push-triggered Go CI run #5363 was created for source commit `d9e65a996ced5becc3cefec1deac5c74910636f1`.
 - [ ] Run #5363 remains `queued`; no job steps have started, so formatting/tests/Race/Fuzz/Vet/coverage have no result yet.
 - [ ] Continue polling and repair any reported failures; the backlog includes earlier queued runs #5356–#5362.
+
+
+## Increment 1958 — TESTS ADDED / CI PENDING
+- [x] Exact-capacity inline-array exec succeeds and produces values in source order.
+- [x] Capacity overflow with pending program work returns ErrStackOverflow.
+- [x] Overflow preserves the literal array operand and clears pending execution state.
+- [x] Tests consolidated in vm/vm_test.go; no new test file.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, and Lexer/Parser coverage gates.
+- [ ] Hosted CI acceptance; previous run #5363 remained queued at last inspection.
+- Plan: `docs/plans/2026-12-22-exec-inline-array-capacity-atomicity-increment-1958.md`.
