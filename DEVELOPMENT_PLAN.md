@@ -4039,3 +4039,13 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
 - [ ] Hosted CI reconciliation and fixes if needed.
 - Plan: docs/plans/2026-12-21-vm-bytesavailable-after-pushback-increment-1709.md.
+
+
+## Increment 1710 — duplicate UnreadByte with deferred EOF
+- [x] Extend the existing data-plus-EOF file read subtest with a rejected second UnreadByte.
+- [x] Assert the rejected call preserves the single pushed-back byte (BytesAvailable remains 1).
+- [x] Verify the pushed-back byte is returned before the deferred EOF.
+- [x] Keep coverage in object/object_test.go; no new test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
+- [ ] Hosted CI reconciliation and fixes if needed.
+- Plan: docs/plans/2026-12-21-object-file-duplicate-unread-deferred-eof-increment-1710.md.
