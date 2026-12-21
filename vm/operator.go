@@ -1621,6 +1621,9 @@ func normalizeRuntimeDictionaryKey(key object.Object) (object.Object, error) {
 }
 
 func operatorGet(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: get requires an available execution context and operand stack")
+	}
 	key, err := c.OperandStack.Peek(0)
 	if err != nil {
 		return err
@@ -1692,6 +1695,9 @@ func operatorGet(c *ExecutionContext) error {
 }
 
 func operatorPut(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: put requires an available execution context and operand stack")
+	}
 	value, err := c.OperandStack.Peek(0)
 	if err != nil {
 		return err

@@ -3037,3 +3037,8 @@
 - [x] #4028 identified two missing object.Object type names in malformed dictionary-copy test fixtures.
 - [x] Fixed both composite literals on main.
 - [ ] Latest CI validation pending.
+
+## Increment 1566 — IMPLEMENTED / CI PENDING
+- [x] operatorGet and operatorPut now reject nil execution contexts and missing operand stacks without panic.
+- [x] Added consolidated direct-operator regression tests in vm/vm_test.go.
+- [ ] Hosted CI acceptance pending.
