@@ -1369,3 +1369,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Confirms a detached snapshot returned before restriction remains stable and cannot be retroactively revoked.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI.
 - Test commit: d2dc52b1e871f841ac15096ff009fd6705f513f5; plan archive: docs/plans/2026-12-22-dictionary-entries-live-access-increment-1928.md.
+
+
+## Increment 1929 — IMPLEMENTED / VALIDATION PENDING
+- [x] Readable empty dictionaries now return a non-nil empty Entries snapshot; unreadable dictionaries return nil.
+- [x] Regression test added to existing object/dictionary_test.go.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI.
+- Test commit: b085c827761596d2b911a455f4ecdb15fe9b326f; production commit: 05f114dff3910f8fabe13502abd23dad1847bd6f.
