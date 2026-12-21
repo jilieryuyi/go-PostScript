@@ -16416,6 +16416,12 @@ func TestFileCloseFlushesOutputBeforeClosingResource(t *testing.T) {
 		if closer.calls != 1 || !file.IsClosed() {
 			t.Fatalf("close calls = %d, closed = %v; want 1, true", closer.calls, file.IsClosed())
 		}
+		if file.reader != nil || file.writer != nil || file.closer != nil {
+			t.Fatalf("endpoints retained after combined cleanup errors: reader=%T writer=%T closer=%T", file.reader, file.writer, file.closer)
+		}
+		if file.sharedIO || file.eof || file.pendingErr != nil || file.pendingByte != 0 || file.hasPending || file.lastReadByte != 0 || file.canUnread {
+			t.Fatal("wrapper state retained after combined cleanup errors")
+		}
 	})
 
 	t.Run("close after combined errors is terminal and idempotent", func(t *testing.T) {
