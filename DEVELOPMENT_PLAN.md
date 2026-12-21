@@ -4479,3 +4479,14 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Monitor hosted CI and fix any evidenced failures.
 - Plan: docs/plans/2026-12-21-object-file-shared-write-zero-progress-eof-increment-1764.md.
+
+
+## Increment 1765 — ReadWrite Flush retry after transient input-discard failure
+- [x] Add a ReadWrite regression where output Flush succeeds but buffered input discard fails transiently.
+- [x] Verify the first Flush returns the discard error and leaves the file open.
+- [x] Verify a second Flush retries both output and input phases and completes the drain.
+- [x] Verify subsequent reads observe EOF and no stale buffered input is exposed.
+- [x] Reuse object/object_test.go and keep the new fixture adjacent to existing discard-reader helpers.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Monitor hosted CI and fix any evidenced failures.
+- Plan: docs/plans/2026-12-21-object-file-readwrite-flush-retry-after-discard-error-increment-1765.md.
