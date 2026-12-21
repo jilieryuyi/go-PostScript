@@ -18,3 +18,7 @@ Verify dictionary copy preserves PostScript key identity and performs exact scal
 - [ ] Non-integral real and integer keys remain distinct.
 - [ ] NaN key rejection is verified.
 - [ ] Hosted CI result inspected.
+
+## Implementation record
+- Added all planned key identity and numeric precision regressions in `vm/vm_test.go`.
+- Production key comparison logic required no change.
