@@ -2960,3 +2960,13 @@
 - [x] Group tests in object/object_test.go and vm/vm_test.go; no new test files.
 - [ ] Hosted CI acceptance.
 - Plan: docs/plans/2026-12-21-postscript-hex-and-line-file-reads-increment-1595.md.
+
+
+## Increment 1597 — LanguageLevel 1 readstring
+- [x] Register and implement readstring over caller-provided object.File.
+- [x] Return actual-length substring and true when full / false on EOF before filling.
+- [x] Preserve target suffix bytes and leave stream position unchanged for zero-length targets.
+- [x] Validate file and writable-string capabilities before mutating operands.
+- [x] Group tests in vm/vm_test.go; no new test file.
+- [ ] Hosted CI acceptance.
+- Plan: docs/plans/2026-12-21-postscript-readstring-increment-1597.md.
