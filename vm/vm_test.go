@@ -47974,7 +47974,7 @@ func TestManagedStringNestedViewAnchorSearchAndNoMatch(t *testing.T) {
 		wantPost string
 		wantPrefix string
 	}{
-		{name: "anchor at nested view start", source: "xneedleTAILz", seek: "needle", operator: "anchorsearch", wantMatch: true, wantPost: "TAIL", wantPrefix: ""},
+		{name: "anchor at nested view start", source: "needleTAILz", seek: "needle", operator: "anchorsearch", wantMatch: true, wantPost: "TAIL", wantPrefix: ""},
 		{name: "anchor rejects later occurrence", source: "xneedleTAILz", seek: "needle", operator: "anchorsearch", wantMatch: false},
 		{name: "search no match", source: "xneedleTAILz", seek: "missing", operator: "search", wantMatch: false},
 	} {
