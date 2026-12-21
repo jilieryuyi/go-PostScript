@@ -4519,3 +4519,13 @@
 - [ ] Verify workflow syntax and resulting path-filter behavior in hosted CI.
 - [ ] Monitor existing queued runs; inspect and fix any completed failures.
 - Plan: docs/plans/2026-12-21-ci-documentation-trigger-scope-increment-1768.md.
+
+
+## Increment 1769 — BytesAvailable around deferred reader errors
+- [x] Review File.Read deferred-error and wrapper pushback state transitions against BytesAvailable.
+- [x] Extend the existing deferred-error regression to assert availability is 0 while a non-EOF error is pending and no byte is pushed back.
+- [x] Verify availability becomes 1 with the pushed-back byte, returns to 0 after consuming it, and the deferred error is still delivered next.
+- [x] Reuse the existing TestFileReadDefersErrorsUntilReturnedBytesAreConsumed in object/object_test.go.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Monitor hosted CI and remediate any completed failures.
+- Plan: docs/plans/2026-12-21-object-file-bytes-available-deferred-error-increment-1769.md.
