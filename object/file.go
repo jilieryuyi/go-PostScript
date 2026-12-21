@@ -116,6 +116,12 @@ func (f *File) Read(p []byte) (int, error) {
 			return 1, nil
 		}
 		n, err := f.reader.Read(p[1:])
+		if n < 0 || n > len(p)-1 {
+			f.pendingByte = p[0]
+			f.hasPending = true
+			f.canUnread = false
+			return 0, fmt.Errorf("object: reader returned invalid count %d for buffer length %d", n, len(p)-1)
+		}
 		if n > 0 {
 			f.lastReadByte = p[n]
 			f.canUnread = true
@@ -148,6 +154,9 @@ func (f *File) Read(p []byte) (int, error) {
 	}
 
 	n, err := f.reader.Read(p)
+	if n < 0 || n > len(p) {
+		return 0, fmt.Errorf("object: reader returned invalid count %d for buffer length %d", n, len(p))
+	}
 	if n > 0 {
 		f.lastReadByte = p[n-1]
 		f.canUnread = true
@@ -247,7 +256,14 @@ func (f *File) Write(p []byte) (int, error) {
 		return 0, fmt.Errorf("object: file is not writable")
 	}
 	f.canUnread = false
-	return f.writer.Write(p)
+	n, err := f.writer.Write(p)
+	if n < 0 || n > len(p) {
+		return 0, fmt.Errorf("object: writer returned invalid count %d for buffer length %d", n, len(p))
+	}
+	if n < len(p) && err == nil {
+		return n, io.ErrShortWrite
+	}
+	return n, err
 }
 
 // Flush commits pending output when the writer exposes a Flush method, or
