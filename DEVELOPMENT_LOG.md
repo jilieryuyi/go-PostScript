@@ -6020,3 +6020,11 @@
 - Verified rejected count cases preserve the complete operand stack.
 - Reused vm/vm_test.go; no production code change or additional test file.
 - Hosted CI backlog remains queued; local Go validation has not been executed.
+
+
+## 2026-12-22 — Increment 2012
+- Audited the Dictionary copy operator against the extensive existing object/VM regression matrix: capacity and alias merging, self-copy, malformed keys/payloads, access modes, cycles, shared composite identity, snapshot stability, and retry after capacity failure.
+- Added VM-level precedence checks for read-only destination vs unreadable source, and unreadable source vs full destination capacity.
+- Asserted exact error category, complete operand-stack preservation, and destination entry preservation when readable.
+- Reused vm/vm_test.go; no production change or extra test file.
+- CI remains queued without runner allocation; local Go validation has not been executed.
