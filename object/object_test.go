@@ -14827,6 +14827,17 @@ func (r *blockingFileReader) Read(p []byte) (int, error) {
 	return copy(p, "x"), nil
 }
 
+type blockingFileWriter struct {
+	started chan struct{}
+	release chan struct{}
+}
+
+func (w *blockingFileWriter) Write(p []byte) (int, error) {
+	close(w.started)
+	<-w.release
+	return len(p), nil
+}
+
 func TestFileCloseLifecycleAndConcurrentRead(t *testing.T) {
 	t.Run("close error still finalizes resource exactly once", func(t *testing.T) {
 		closeErr := errors.New("close failed")
@@ -14883,6 +14894,41 @@ func TestFileCloseLifecycleAndConcurrentRead(t *testing.T) {
 		}
 		if err := <-closeResult; err != nil {
 			t.Fatalf("Close after Read: %v", err)
+		}
+		if closer.calls != 1 || !file.IsClosed() {
+			t.Fatalf("closer calls = %d, closed = %v; want 1, true", closer.calls, file.IsClosed())
+		}
+	})
+
+	t.Run("close serializes behind an in-flight write", func(t *testing.T) {
+		writer := &blockingFileWriter{
+			started: make(chan struct{}),
+			release: make(chan struct{}),
+		}
+		closer := &countingFileCloser{}
+		file, err := NewFile(nil, writer, closer, FileWriteOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		writeResult := make(chan error, 1)
+		go func() {
+			n, err := file.Write([]byte("payload"))
+			if err == nil && n != len("payload") {
+				err = fmt.Errorf("Write() = %d, nil; want %d", n, len("payload"))
+			}
+			writeResult <- err
+		}()
+		<-writer.started
+		closeResult := make(chan error, 1)
+		go func() {
+			closeResult <- file.Close()
+		}()
+		close(writer.release)
+		if err := <-writeResult; err != nil {
+			t.Fatalf("in-flight Write: %v", err)
+		}
+		if err := <-closeResult; err != nil {
+			t.Fatalf("Close after Write: %v", err)
 		}
 		if closer.calls != 1 || !file.IsClosed() {
 			t.Fatalf("closer calls = %d, closed = %v; want 1, true", closer.calls, file.IsClosed())
