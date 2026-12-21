@@ -2540,3 +2540,12 @@
 - [x] Reused existing `vm/vm_test.go`; no production code or new test file.
 - [ ] Local/hosted test and CI acceptance.
 - Plan: `docs/plans/2026-12-21-postscript-string-copy-malformed-payloads-increment-1554.md`.
+
+
+### Increment 1555 — IMPLEMENTED / CI PENDING
+- [x] Recorded string interval aliasing plan before implementation.
+- [x] Added forward/backward overlapping getinterval-view to putinterval cases.
+- [x] Added exact-end empty-source success and out-of-range empty-source atomic failure.
+- [x] Reused existing vm/vm_test.go; no new test file or production changes.
+- [ ] Hosted CI acceptance.
+- Plan: `docs/plans/2026-12-21-postscript-string-interval-aliasing-increment-1555.md`.
