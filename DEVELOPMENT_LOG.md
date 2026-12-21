@@ -3910,3 +3910,11 @@
 - No workflow run is listed yet for the Increment 1701 test commit.
 - Go CI runs #4770 (Increment 1700), #4765 (1699), #4760 (1698), #4755 (1697), #4750 (1696), #4745 (1695), #4740 (1694), #4735 (1692), and #4733 (1693) all still report queued `test` jobs; no pass/fail conclusions or logs are available.
 - Local Go tests and formatting checks remain unexecuted.
+
+
+## 2026-12-21 — Increment 1702: string-reader retries after EOF close failure
+- Extended the existing partial-input EOF close-error matrix for readstring, readhexstring, and readline.
+- Each case retries the same operator after the closer returns its sentinel error and verifies the closed-file error, operand-stack atomicity, unchanged destination bytes, and exactly-once closer lifecycle.
+- Reused vm/vm_test.go; no additional test file.
+- Formatting, local execution, and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-vm-string-reader-close-error-retry-increment-1702.md.
