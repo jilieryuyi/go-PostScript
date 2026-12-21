@@ -4987,3 +4987,9 @@
 - Verified the wrapper returns only the pushed-back byte, preserves the deferred error for the next call, and exposes the underlying reader's subsequent result after error delivery.
 - Reused object/object_test.go; no production change or additional test file.
 - Test execution, race/fuzz/Vet/coverage, and hosted CI validation remain pending.
+
+## 2026-12-22 — Increment 1843: larger-buffer pushback before deferred EOF
+- Added a regression covering a final byte returned together with io.EOF, UnreadByte, BytesAvailable, and a subsequent read using a larger buffer.
+- Verified the unread byte is returned alone, deferred EOF is not lost, and repeated reads remain at EOF.
+- Reused object/object_test.go; no production change or additional test file.
+- Test execution, race/fuzz/Vet/coverage, and hosted CI validation remain pending.
