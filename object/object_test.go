@@ -18241,8 +18241,8 @@ func TestFileEmptyReadInvalidatesUnreadByteAndAllowsRecovery(t *testing.T) {
 type flushNoProgressReader struct {
 	first       []byte
 	remaining   []byte
-	emptyReads int
-	calls      int
+	emptyReads  int
+	calls       int
 }
 
 func (r *flushNoProgressReader) Read(p []byte) (int, error) {
