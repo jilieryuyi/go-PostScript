@@ -1988,3 +1988,14 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Local gofmt, focused/full tests, Race, Fuzz, Vet, and coverage not executed.
 - [ ] Hosted CI terminal result pending for source commit c144dc843a06f906e175d5abb952a9654c10e577.
 - Plan archive: docs/plans/2026-12-22-search-substring-alias-access-semantics-increment-1985.md.
+
+
+## Increment 1986 — IMPLEMENTED / VALIDATION PENDING
+- [x] Audited String.PutRange: it validates destination access/range then uses overlap-safe copy.
+- [x] Added VM-level overlapping String putinterval tests for right shift, left shift, and same-range replacement.
+- [x] Asserted exact resulting source bytes and successful operand stack consumption.
+- [x] Reused vm/vm_test.go; no additional test file or production change.
+- [ ] Local gofmt, focused/full tests, Race, Fuzz, Vet, and coverage not executed.
+- [ ] Hosted CI terminal result pending for source SHA 917e86db8a667ea2e795cbd14c8ba4f1fe1087b7.
+- Test commits: 2e52becc134cb4797287abb0e628891125726372, 917e86db8a667ea2e795cbd14c8ba4f1fe1087b7.
+- Plan archive: docs/plans/2026-12-22-overlapping-string-putinterval-snapshots-increment-1986.md.
