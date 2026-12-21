@@ -6469,3 +6469,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI acceptance for final source SHA.
 - Plan archive: docs/plans/2026-12-22-overlapping-nested-array-view-copy-increment-2003.md.
+
+
+## Increment 2004 — Nested cross-kind interval alias copy
+- [x] Added nested Procedure getinterval source view overlapping a sibling Array alias destination.
+- [x] Both views share the same parent Procedure identity but use shifted windows.
+- [x] Asserted stable snapshot semantics and exact parent Procedure contents.
+- [x] Asserted sibling Array alias visibility after the copy.
+- [x] Asserted exact destination Array view is returned.
+- [x] Reused vm/vm_test.go; no production change or additional test file.
+- [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI acceptance for final source SHA.
+- Plan archive: docs/plans/2026-12-22-nested-cross-kind-interval-copy-increment-2004.md.
