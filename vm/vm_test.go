@@ -31025,6 +31025,61 @@ func TestTokenFileOperatorPropagatesDeferredReaderErrorAtomically(t *testing.T) 
 	}
 }
 
+
+func TestTokenThenReadPropagatesDeferredReaderErrorAtomically(t *testing.T) {
+	readErr := errors.New("token delimiter deferred failure")
+	closer := &vmCountingCloser{}
+	reader := &vmDataAndErrorReader{data: []byte("123 "), err: readErr}
+	file, err := object.NewFile(reader, nil, closer, object.FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(4, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistryWithError(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fileObject := object.Object{Kind: object.FileKind, Value: file}
+	tokenProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+	readProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "read", Executable: true}}}
+
+	if err := context.OperandStack.Push(fileObject); err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(tokenProgram); err != nil {
+		t.Fatalf("token complete object before deferred error: %v", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("token stack = %#v; want object and true", context.OperandStack.values)
+	}
+	token, flag := context.OperandStack.values[0], context.OperandStack.values[1]
+	if token.Kind != object.IntegerKind || token.Value != int64(123) ||
+		flag.Kind != object.BooleanKind || flag.Value != true {
+		t.Fatalf("token result = %#v / %#v; want 123 / true", token, flag)
+	}
+	if file.IsClosed() || closer.calls != 0 {
+		t.Fatalf("file closed after token deferred-error boundary: closed=%v calls=%d; want open / 0", file.IsClosed(), closer.calls)
+	}
+
+	context.OperandStack.Clear()
+	if err := context.OperandStack.Push(fileObject); err != nil {
+		t.Fatal(err)
+	}
+	before := append([]object.Object(nil), context.OperandStack.values...)
+	if err := interpreter.Execute(readProgram); !errors.Is(err, readErr) {
+		t.Fatalf("read deferred error after token: %v; want %v", err, readErr)
+	}
+	if !reflect.DeepEqual(context.OperandStack.values, before) {
+		t.Fatalf("read operands changed after deferred error: got %#v, want %#v", context.OperandStack.values, before)
+	}
+	if file.IsClosed() || closer.calls != 0 {
+		t.Fatalf("file lifecycle after deferred error: closed=%v calls=%d; want open / 0", file.IsClosed(), closer.calls)
+	}
+}
+
 func TestTokenOperatorReadsOneObjectFromFile(t *testing.T) {
 	registry, err := NewStandardOperatorRegistryWithError()
 	if err != nil {
