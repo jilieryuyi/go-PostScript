@@ -6135,5 +6135,5 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Verify readonly restrictions applied after view creation reject writes through existing views.
 - [x] Verify failed writes preserve operand stack and procedure contents.
 - [x] Verify overlapping procedure putinterval uses a stable source snapshot.
-- [ ] Add procedure-backed copy destination and overlapping view-copy regressions; complete gofmt, Go tests, Race, Fuzz, Vet, coverage, CI, and concurrency review.
+- [x] Add overlapping procedure interval-view copy regression; [ ] complete gofmt, Go tests, Race, Fuzz, Vet, coverage, CI, and concurrency review.
 - Plan: `docs/plans/2026-12-22-procedure-interval-aliasing-increment-1971.md`.
