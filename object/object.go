@@ -29,6 +29,7 @@ const (
 	ProcedureKind
 	DictionaryKind
 	OperatorKind
+	FileKind
 )
 
 func (k Kind) String() string {
@@ -61,6 +62,8 @@ func (k Kind) String() string {
 		return "dictionary"
 	case OperatorKind:
 		return "operator"
+	case FileKind:
+		return "file"
 	default:
 		return "invalid"
 	}
