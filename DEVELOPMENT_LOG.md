@@ -4845,3 +4845,11 @@
 - Added readhexstring recovery after a one-shot readline CR-lookahead error; the subsequent operator must decode the next hexadecimal byte.
 - Reused vm/vm_test.go; no production change or additional test file.
 - Formatting, tests, and hosted CI validation pending; no test success is claimed.
+
+
+## 2026-12-22 — Increment 1810: closefile with a deferred input error
+- Audited existing File.Close, closefile, and deferred reader-error tests; direct Close coverage did not exercise the PostScript closefile operator in this exact state.
+- Added a reader that returns a byte and a non-EOF error together, then exercised closefile while the error remained deferred.
+- Asserted successful operand consumption, terminal file state, exactly-once host close, and idempotent Close.
+- Reused vm/vm_test.go; no production change or extra test file.
+- Formatting, tests, and hosted CI validation pending; no test success is claimed.

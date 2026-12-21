@@ -719,3 +719,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Formatting, Go tests, and quality gates pending.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: \`docs/plans/2026-12-22-vm-readline-readhexstring-recovery-increment-1809.md\`.
+
+
+## Increment 1810 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added closefile operator coverage while a non-EOF reader error is deferred behind a delivered byte.
+- [x] Verified operand consumption, terminal closed state, exactly-once underlying Close, and idempotence.
+- [x] Reused \`vm/vm_test.go\`; no production change or additional test file.
+- [ ] Formatting, Go tests, and quality gates pending.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: \`docs/plans/2026-12-22-closefile-deferred-read-error-increment-1810.md\`.

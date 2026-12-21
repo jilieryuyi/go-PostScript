@@ -4966,3 +4966,13 @@
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, and lexer/parser coverage gates.
 - [ ] Hosted CI monitoring and remediation.
 - Plan: \`docs/plans/2026-12-22-vm-readline-readhexstring-recovery-increment-1809.md\`.
+
+
+## Increment 1810 — closefile with a deferred input error
+- [x] Audited existing direct Close and closefile operator coverage.
+- [x] Added a focused operator-level regression where a reader returns data with a deferred non-EOF error.
+- [x] Verified closefile consumes its operand, closes the host resource exactly once, and remains idempotent.
+- [x] Reused \`vm/vm_test.go\`; no new test file or production change.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, and lexer/parser coverage gates.
+- [ ] Hosted CI monitoring and remediation.
+- Plan: \`docs/plans/2026-12-22-closefile-deferred-read-error-increment-1810.md\`.
