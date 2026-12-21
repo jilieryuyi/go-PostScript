@@ -47124,3 +47124,172 @@ func TestManagedStringNestedIntervalPutFailuresPreserveOperandsAndSource(t *test
 	}
 }
 
+func TestManagedArrayNestedIntervalPutIntervalUsesViewRelativeOffset(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	integer := func(value int64) object.Object {
+		return object.Object{Kind: object.IntegerKind, Value: value}
+	}
+	backing := object.ArrayFrom([]object.Object{integer(10), integer(20), integer(30), integer(40), integer(50), integer(60)})
+	observer, err := backing.Slice(0, backing.Len())
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, err := NewExecutionContext(8, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	makeInterval := func(container object.Object, start, count int64) (object.Object, error) {
+		for _, operand := range []object.Object{container, integer(start), integer(count)} {
+			if err := ctx.OperandStack.Push(operand); err != nil {
+				return object.Object{}, err
+			}
+		}
+		if err := registry.Execute("getinterval", ctx); err != nil {
+			return object.Object{}, err
+		}
+		return ctx.OperandStack.Pop()
+	}
+	outer, err := makeInterval(object.Object{Kind: object.ArrayKind, Value: backing}, 1, 4)
+	if err != nil {
+		t.Fatalf("outer getinterval: %v", err)
+	}
+	nested, err := makeInterval(outer, 1, 2)
+	if err != nil {
+		t.Fatalf("nested getinterval: %v", err)
+	}
+	source := object.ArrayFrom([]object.Object{integer(80), integer(90)})
+	for _, operand := range []object.Object{nested, integer(0), {Kind: object.ArrayKind, Value: source}} {
+		if err := ctx.OperandStack.Push(operand); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := registry.Execute("putinterval", ctx); err != nil {
+		t.Fatalf("putinterval through nested view: %v", err)
+	}
+	if ctx.OperandStack.Len() != 0 {
+		t.Fatalf("successful putinterval left %d operands", ctx.OperandStack.Len())
+	}
+	want := []int64{10, 20, 80, 90, 50, 60}
+	for i, expected := range want {
+		got, err := observer.Get(i)
+		if err != nil || got.Kind != object.IntegerKind || got.Value != expected {
+			t.Fatalf("backing[%d] = %#v, %v; want %d", i, got, err, expected)
+		}
+	}
+}
+
+func TestManagedArrayNestedIntervalPutIntervalOverlapUsesSnapshot(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	integer := func(value int64) object.Object {
+		return object.Object{Kind: object.IntegerKind, Value: value}
+	}
+	backing := object.ArrayFrom([]object.Object{integer(1), integer(2), integer(3), integer(4), integer(5), integer(6)})
+	ctx, err := NewExecutionContext(8, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	makeInterval := func(container object.Object, start, count int64) (object.Object, error) {
+		for _, operand := range []object.Object{container, integer(start), integer(count)} {
+			if err := ctx.OperandStack.Push(operand); err != nil {
+				return object.Object{}, err
+			}
+		}
+		if err := registry.Execute("getinterval", ctx); err != nil {
+			return object.Object{}, err
+		}
+		return ctx.OperandStack.Pop()
+	}
+	source, err := makeInterval(object.Object{Kind: object.ArrayKind, Value: backing}, 0, 3)
+	if err != nil {
+		t.Fatalf("source getinterval: %v", err)
+	}
+	outer, err := makeInterval(object.Object{Kind: object.ArrayKind, Value: backing}, 1, 5)
+	if err != nil {
+		t.Fatalf("outer destination getinterval: %v", err)
+	}
+	destination, err := makeInterval(outer, 1, 3)
+	if err != nil {
+		t.Fatalf("nested destination getinterval: %v", err)
+	}
+	for _, operand := range []object.Object{destination, integer(0), source} {
+		if err := ctx.OperandStack.Push(operand); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := registry.Execute("putinterval", ctx); err != nil {
+		t.Fatalf("overlapping putinterval: %v", err)
+	}
+	want := []int64{1, 2, 1, 2, 3, 6}
+	for i, expected := range want {
+		got, err := backing.Get(i)
+		if err != nil || got.Kind != object.IntegerKind || got.Value != expected {
+			t.Fatalf("backing[%d] = %#v, %v; want %d", i, got, err, expected)
+		}
+	}
+}
+
+func TestManagedArrayNestedIntervalPutIntervalFailuresPreserveOperandsAndBacking(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	integer := func(value int64) object.Object {
+		return object.Object{Kind: object.IntegerKind, Value: value}
+	}
+	for _, tc := range []struct {
+		name   string
+		start  int64
+		access object.Access
+	}{
+		{name: "negative nested-view offset", start: -1, access: object.ReadWrite},
+		{name: "end beyond nested-view length", start: 1, access: object.ReadWrite},
+		{name: "read-only nested view", start: 0, access: object.ReadOnly},
+		{name: "execute-only nested view", start: 0, access: object.ExecuteOnly},
+		{name: "no-access nested view", start: 0, access: object.NoAccess},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			backing := object.ArrayFrom([]object.Object{integer(10), integer(20), integer(30), integer(40), integer(50)})
+			observer, err := backing.Slice(0, backing.Len())
+			if err != nil {
+				t.Fatal(err)
+			}
+			outer, err := backing.Slice(1, 5)
+			if err != nil {
+				t.Fatal(err)
+			}
+			nested, err := outer.Slice(1, 3)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := nested.SetAccess(tc.access); err != nil {
+				t.Fatal(err)
+			}
+			source := object.ArrayFrom([]object.Object{integer(80), integer(90)})
+			ctx, err := NewExecutionContext(8, 2, 24)
+			if err != nil {
+				t.Fatal(err)
+			}
+			operands := []object.Object{
+				{Kind: object.ArrayKind, Value: nested},
+				integer(tc.start),
+				{Kind: object.ArrayKind, Value: source},
+			}
+			for _, operand := range operands {
+				if err := ctx.OperandStack.Push(operand); err != nil {
+					t.Fatal(err)
+				}
+			}
+			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			if err := registry.Execute("putinterval", ctx); err == nil {
+				t.Fatal("putinterval unexpectedly succeeded")
+			}
+			if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+				t.Fatal("failed putinterval changed operand stack")
+			}
+			for i, expected := range []int64{10, 20, 30, 40, 50} {
+				got, err := observer.Get(i)
+				if err != nil || got.Kind != object.IntegerKind || got.Value != expected {
+					t.Fatalf("backing[%d] = %#v, %v; want %d", i, got, err, expected)
+				}
+			}
+		})
+	}
+}
+
