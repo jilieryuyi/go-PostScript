@@ -5053,3 +5053,9 @@
 - Extended the existing shared stream test double to record consumed bytes; the test asserts the exact sequence `oldnew` was consumed once and both buffers are empty.
 - Kept all tests in object/object_test.go; no production code change or additional test file.
 - Formatting, local tests, and hosted CI acceptance remain pending.
+
+## 2026-12-22 — Increment 1854: empty shared Flush followed by Write
+- Added a regression covering observed EOF -> empty successful Flush -> shared Write -> successful Flush.
+- Verified empty Flush preserves stable EOF, accepted Write clears EOF, and the subsequent Flush consumes the newly published bytes exactly once (`oldnew`), drains buffers, restores EOF, and leaves the file open.
+- Reused object/object_test.go and the existing sharedFlushAppendStream; no production change or additional test file.
+- Local formatting/tests and hosted CI acceptance remain pending.
