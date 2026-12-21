@@ -9371,6 +9371,11 @@ func TestExecutionMarkerValidationRejectsMalformedMetadata(t *testing.T) {
 			want:   "vm: execution marker procedure has kind integer, want procedure",
 		},
 		{
+			name:   "procedure with missing child storage",
+			marker: &executionMarker{kind: markerLoop, procedure: object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}}},
+			want:   "vm: execution marker procedure has no valid contents",
+		},
+		{
 			name:   "zero repeat count",
 			marker: &executionMarker{kind: markerRepeat, procedure: object.Object{Kind: object.ProcedureKind}, remaining: 0},
 			want:   "vm: repeat marker has invalid remaining count 0",
@@ -41498,5 +41503,35 @@ func TestInterpreterRejectsProcedureWithoutChildren(t *testing.T) {
 	}
 	if context.OperandStack.Len() != 1 {
 		t.Fatalf("operand stack depth after interpreter reuse = %d, want 1", context.OperandStack.Len())
+	}
+}
+
+
+func TestRepeatRejectsProcedureWithMissingChildStorage(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	malformed := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}}
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+		malformed,
+		{Kind: object.NameKind, Value: "repeat", Executable: true},
+	}})
+	if err == nil || !strings.Contains(err.Error(), "execution marker procedure has no valid contents") {
+		t.Fatalf("repeat malformed procedure = %v, want invalid procedure contents error", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("operand depth after rejected repeat = %d, want preserved count and procedure", context.OperandStack.Len())
+	}
+	if interpreter.ExecutionStack.Len() != 0 || context.ExecutionStack != nil {
+		t.Fatal("rejected repeat retained execution state")
+	}
+	if context.executionGuard.isActive() {
+		t.Fatal("execution guard remained active after rejected repeat")
 	}
 }
