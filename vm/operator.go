@@ -1306,8 +1306,8 @@ func bindChildrenWithActivePath(c *ExecutionContext, children []object.Object, a
 				bound[n] = resolved
 			}
 		case object.ProcedureKind:
-			if child.Identity != nil && child.Children == nil {
-				return nil, fmt.Errorf("vm: bind encountered procedure without valid contents")
+			if err := requireProcedureWritable(child, "bind"); err != nil {
+				return nil, err
 			}
 			if child.Identity != nil {
 				if active[child.Identity] {
@@ -1377,7 +1377,7 @@ func operatorBind(c *ExecutionContext) error {
 	if err != nil {
 		return err
 	}
-	if err := requireProcedureReadable(procedure, "bind"); err != nil {
+	if err := requireProcedureWritable(procedure, "bind"); err != nil {
 		return err
 	}
 	bound, err := bindChildrenWithRootIdentity(c, procedure.Children, procedure.Identity)
