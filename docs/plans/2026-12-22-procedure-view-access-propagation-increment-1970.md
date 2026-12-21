@@ -18,3 +18,4 @@ Close access-control gaps where a view is created before its parent composite is
 - [x] Add grouped regressions in vm/vm_test.go.
 - [ ] Review concurrent access expectations and nested alias semantics.
 - [ ] Run gofmt, focused/full Go tests, Race, configured Fuzz, Vet, coverage, and hosted CI.
+- [x] Initialize shared access state before slicing a zero-value runtime Array, with a regression for subsequent parent restriction.
