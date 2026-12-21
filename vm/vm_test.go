@@ -43585,3 +43585,75 @@ func TestProcedureGetIntervalEmptyViewPreservesIdentityAndBoundsAtomically(t *te
 		})
 	}
 }
+
+
+func TestProcedurePutIntervalEmptySourceBoundariesAndAtomicity(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	newProcedure := func() object.Object {
+		return object.Object{
+			Kind:     object.ProcedureKind,
+			Identity: &object.Identity{},
+			Children: []object.Object{
+				{Kind: object.IntegerKind, Value: int64(10)},
+				{Kind: object.IntegerKind, Value: int64(20)},
+			},
+		}
+	}
+	for _, tc := range []struct {
+		name     string
+		start    int64
+		writable bool
+		wantErr  bool
+	}{
+		{name: "empty source at end", start: 2, writable: true},
+		{name: "empty source at beginning", start: 0, writable: true},
+		{name: "empty source beyond end", start: 3, writable: true, wantErr: true},
+		{name: "empty source at end on readonly destination", start: 2, writable: false, wantErr: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			destination := newProcedure()
+			if !tc.writable {
+				destination.Identity.SetAccess(object.ReadOnly)
+			}
+			ctx, err := NewExecutionContext(6, 2, 16)
+			if err != nil {
+				t.Fatal(err)
+			}
+			// An Array with no Children is the zero-length source operand.
+			operands := []object.Object{
+				destination,
+				{Kind: object.IntegerKind, Value: tc.start},
+				{Kind: object.ArrayKind, Children: []object.Object{}},
+			}
+			for _, operand := range operands {
+				if err := ctx.OperandStack.Push(operand); err != nil {
+					t.Fatal(err)
+				}
+			}
+			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			childrenBefore := append([]object.Object(nil), destination.Children...)
+			err = registry.Execute("putinterval", ctx)
+			if tc.wantErr {
+				if err == nil {
+					t.Fatal("putinterval unexpectedly succeeded")
+				}
+				if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+					t.Fatalf("failed putinterval changed stack: got %#v, want %#v", ctx.OperandStack.values, before)
+				}
+				if !reflect.DeepEqual(destination.Children, childrenBefore) {
+					t.Fatalf("failed putinterval changed destination: got %#v, want %#v", destination.Children, childrenBefore)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("empty putinterval: %v", err)
+			}
+			if ctx.OperandStack.Len() != 0 {
+				t.Fatalf("successful putinterval left %d operands", ctx.OperandStack.Len())
+			}
+			if !reflect.DeepEqual(destination.Children, childrenBefore) {
+				t.Fatalf("empty putinterval changed destination: got %#v, want %#v", destination.Children, childrenBefore)
+			}
+		})
+	}
+}
