@@ -14389,11 +14389,14 @@ func (s *sharedDeferredErrorStream) Len() int { return len(s.data) }
 
 // sharedFlushAppendStream exposes staged output to its reader only after Flush.
 type sharedFlushAppendStream struct {
-	readable  []byte
-	staged    []byte
-	flushes   int
-	readCalls int
-	flushErr  error
+	readable      []byte
+	staged        []byte
+	flushes       int
+	readCalls     int
+	flushErr      error
+	closeCalls    int
+	closeErr      error
+	closeReadable string
 }
 
 func (s *sharedFlushAppendStream) Read(p []byte) (int, error) {
@@ -14416,6 +14419,12 @@ func (s *sharedFlushAppendStream) Flush() error {
 	s.readable = append(s.readable, s.staged...)
 	s.staged = nil
 	return s.flushErr
+}
+
+func (s *sharedFlushAppendStream) Close() error {
+	s.closeCalls++
+	s.closeReadable = string(s.readable)
+	return s.closeErr
 }
 
 // sharedEOFAppendStream models a shared endpoint that reports data and EOF together.
@@ -16295,6 +16304,40 @@ func TestFileCloseFlushesOutputBeforeClosingResource(t *testing.T) {
 		}
 		if writer.flushes != 1 || closer.calls != 1 || !file.IsClosed() {
 			t.Fatalf("flushes = %d, close calls = %d, closed = %v; want 1, 1, true", writer.flushes, closer.calls, file.IsClosed())
+		}
+	})
+
+	t.Run("shared read-write close flushes before closing and preserves both errors", func(t *testing.T) {
+		flushErr := errors.New("shared close flush failed")
+		closeErr := errors.New("shared endpoint close failed")
+		stream := &sharedFlushAppendStream{
+			readable: []byte("input"),
+			staged:   []byte("output"),
+			flushErr: flushErr,
+			closeErr: closeErr,
+		}
+		file, err := NewFile(stream, stream, stream, FileReadWrite)
+		if err != nil {
+			t.Fatal(err)
+		}
+		closeErrResult := file.Close()
+		if !errors.Is(closeErrResult, flushErr) || !errors.Is(closeErrResult, closeErr) {
+			t.Fatalf("Close error = %v; want both %v and %v", closeErrResult, flushErr, closeErr)
+		}
+		if stream.flushes != 1 || stream.closeCalls != 1 || stream.readCalls != 0 {
+			t.Fatalf("flushes = %d, close calls = %d, reads = %d; want 1, 1, 0", stream.flushes, stream.closeCalls, stream.readCalls)
+		}
+		if stream.closeReadable != "inputoutput" || len(stream.staged) != 0 {
+			t.Fatalf("bytes visible at Close = %q, staged = %q; want inputoutput and empty staged output", stream.closeReadable, stream.staged)
+		}
+		if !file.IsClosed() {
+			t.Fatal("File must be terminally closed after endpoint Close")
+		}
+		if err := file.Close(); err != nil {
+			t.Fatalf("repeated Close = %v; want nil", err)
+		}
+		if stream.flushes != 1 || stream.closeCalls != 1 {
+			t.Fatalf("repeated Close changed calls: flushes = %d, close calls = %d; want 1, 1", stream.flushes, stream.closeCalls)
 		}
 	})
 
