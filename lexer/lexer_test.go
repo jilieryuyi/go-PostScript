@@ -15092,14 +15092,18 @@ func TestLexBOSAllRecoveryAcrossMultipleMalformedSequences(t *testing.T) {
 		{"little-endian-native-real", 131, true},
 	}
 	lineEndings := []struct {
-		name       string
-		bytes      []byte
-		separator  []byte
+		name            string
+		bytes           []byte
+		separator       []byte
+		secondBytes     []byte
+		secondSeparator []byte
 	}{
-		{"LF", []byte("\n"), nil},
-		{"CR", []byte("\r"), nil},
-		{"CRLF", []byte("\r\n"), nil},
-		{"CRLF-split-at-payload-boundary", []byte("\r"), []byte("\n")},
+		{"LF", []byte("\n"), nil, []byte("\n"), nil},
+		{"CR", []byte("\r"), nil, []byte("\r"), nil},
+		{"CRLF", []byte("\r\n"), nil, []byte("\r\n"), nil},
+		{"CRLF-split-at-payload-boundary", []byte("\r"), []byte("\n"), []byte("\r"), []byte("\n")},
+		{"mixed-LF-then-split-CRLF", []byte("\n"), nil, []byte("\r"), []byte("\n")},
+		{"mixed-split-CRLF-then-CR", []byte("\r"), []byte("\n"), []byte("\r"), nil},
 	}
 	for _, encoding := range encodings {
 		for _, lineEnding := range lineEndings {
@@ -15127,13 +15131,13 @@ func TestLexBOSAllRecoveryAcrossMultipleMalformedSequences(t *testing.T) {
 
 			t.Run(encoding.name+"/"+headerName+"/"+lineEnding.name, func(t *testing.T) {
 				firstBad := makeSequence(append([]byte("11"), lineEnding.bytes...))
-				secondBad := makeSequence(append([]byte("22"), lineEnding.bytes...))
+				secondBad := makeSequence(append([]byte("22"), lineEnding.secondBytes...))
 				valid := makeSequence(bosObject(1, 0, 77, encoding.little))
 				source := append([]byte{}, firstBad...)
 				source = append(source, lineEnding.separator...)
 				secondStart := len(source)
 				source = append(source, secondBad...)
-				source = append(source, lineEnding.separator...)
+				source = append(source, lineEnding.secondSeparator...)
 				validStart := len(source)
 				source = append(source, valid...)
 
