@@ -5909,3 +5909,11 @@
 - Failure assertions cover complete operand-stack preservation and unchanged destination Children; success asserts operand consumption and no storage mutation.
 - No production defect demonstrated; no production code change or new test file.
 - Local Go validation has not yet been executed; hosted CI must validate the final source SHA.
+
+
+## 2026-12-22 — Increment 1997
+- Audited copy behavior for zero-length array sources and Procedure destinations.
+- Added grouped tests for empty sources into empty/nonempty Procedures, ReadOnly empty-source acceptance, and NoAccess empty-source rejection.
+- Verified failure atomicity and exact destination identity on successful completion; no storage mutation for the empty copy.
+- No production defect demonstrated; no production code change or additional test file.
+- Local Go validation has not yet been executed; hosted CI must validate the final source SHA.
