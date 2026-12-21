@@ -4250,3 +4250,11 @@
 - [ ] gofmt and test/analysis gates.
 - [ ] Hosted CI reconciliation.
 - Plan: docs/plans/2026-12-21-vm-token-read-deferred-eof-close-error-increment-1706.md.
+
+
+## Increment 1707 — IMPLEMENTED / CI PENDING
+- [x] Added token → bytesavailable → read deferred-EOF lifecycle regression.
+- [x] Covered observational query result (-1), open-file preservation, later close-error propagation, and operand atomicity.
+- [ ] gofmt and test/analysis gates.
+- [ ] Hosted CI reconciliation.
+- Plan: docs/plans/2026-12-21-vm-token-bytesavailable-deferred-eof-increment-1707.md.
