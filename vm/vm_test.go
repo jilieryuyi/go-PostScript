@@ -30082,7 +30082,7 @@ func (c *vmCountingCloser) Close() error {
 
 func TestReadLineCapacityAndCRErrorBoundaries(t *testing.T) {
 	t.Run("string capacity before terminator", func(t *testing.T) {
-		reader := &vmChunkedTerminalReader{data: []byte("line\\n"), maxChunk: 1, terminalErr: io.EOF}
+		reader := &vmChunkedTerminalReader{data: []byte("line\n"), maxChunk: 1, terminalErr: io.EOF}
 		file, err := object.NewFile(reader, nil, nil, object.FileReadOnly)
 		if err != nil {
 			t.Fatal(err)
@@ -30123,7 +30123,7 @@ func TestReadLineCapacityAndCRErrorBoundaries(t *testing.T) {
 
 	t.Run("CR lookahead deferred reader error", func(t *testing.T) {
 		readerErr := errors.New("deferred CR lookahead failure")
-		reader := &vmFailAfterBytesReader{data: []byte("a\\r"), err: readerErr}
+		reader := &vmFailAfterBytesReader{data: []byte("a\r"), err: readerErr}
 		closer := &vmCountingCloser{}
 		file, err := object.NewFile(reader, nil, closer, object.FileReadOnly)
 		if err != nil {
