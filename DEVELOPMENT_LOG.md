@@ -2733,3 +2733,10 @@
 - Fixed nil-context dereference in activeExecutionStack and added operand-stack checks before reads.
 - Added table-driven nil-context and missing-operand-stack tests to existing vm/vm_test.go.
 - Hosted formatting and full CI validation pending.
+
+
+## 2026-12-21 — Increment 1574 procedure/string context guards
+- Audited direct calls to exec, bind, cvs, and cvrs.
+- Added descriptive nil-context and missing-operand-stack checks before dereferencing context.
+- Added table-driven regressions to existing vm/vm_test.go.
+- Hosted formatting and full CI validation pending.
