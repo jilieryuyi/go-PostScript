@@ -37323,3 +37323,39 @@ func TestPushProcedureScopeSchedulesEmptyProcedureAsMarkerOnly(t *testing.T) {
 		}
 	}
 }
+
+
+func TestExecutionStackNilReceiverOperations(t *testing.T) {
+	var stack *ExecutionStack
+	if got := stack.Len(); got != 0 {
+		t.Fatalf("nil execution stack Len = %d, want 0", got)
+	}
+	if err := stack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)}); err == nil {
+		t.Fatal("nil execution stack Push succeeded")
+	}
+	if _, err := stack.Pop(); !errors.Is(err, ErrStackUnderflow) {
+		t.Fatalf("nil execution stack Pop error = %v, want ErrStackUnderflow", err)
+	}
+	stack.Clear()
+
+	marker := &executionMarker{
+		kind:      markerRepeat,
+		procedure: object.Object{Kind: object.ProcedureKind},
+		remaining: 1,
+	}
+	if err := stack.pushProcedureScope(marker); err == nil {
+		t.Fatal("nil execution stack pushProcedureScope succeeded")
+	}
+	if stack.hasMarker(markerRepeat) {
+		t.Fatal("nil execution stack reported an active marker")
+	}
+	if kind, removed := stack.removeNearestMarker(markerRepeat, markerLoop); removed || kind != 0 {
+		t.Fatalf("nil execution stack removeNearestMarker = %d, %v; want 0, false", kind, removed)
+	}
+	if stack.removeThroughMarker(markerRepeat) {
+		t.Fatal("nil execution stack removeThroughMarker succeeded")
+	}
+	if err := pushExecutionObjects(stack, []object.Object{{Kind: object.IntegerKind, Value: int64(2)}}); err == nil {
+		t.Fatal("pushExecutionObjects accepted a nil execution stack")
+	}
+}
