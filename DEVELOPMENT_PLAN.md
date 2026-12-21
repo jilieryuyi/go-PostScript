@@ -6050,3 +6050,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Cover malformed marker rejection atomically and repeat integration cleanup in vm/vm_test.go.
 - [ ] Formatting, Go tests, Race, Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - Plan archive: `docs/plans/2026-12-22-control-marker-procedure-payload-validation-increment-1961.md`.
+
+
+## Increment 1962 — Forall procedure-source payload validation
+- [x] Reject identity-bearing ProcedureKind values with missing Children when used as the forall iteration source.
+- [x] Preserve legacy no-Identity empty procedure compatibility.
+- [x] Regression covers non-consumption of source/callback operands and execution cleanup.
+- [ ] Formatting, Go tests, Race, Fuzz, Vet, coverage, and hosted CI acceptance.
+- Plan archive: `docs/plans/2026-12-22-forall-procedure-source-payload-validation-increment-1962.md`.

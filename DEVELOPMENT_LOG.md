@@ -5608,3 +5608,11 @@
 ## 2026-12-22 — Increment 1961 CI follow-up
 - 最新 Actions 列表显示 #5367 queued，head SHA 对应上一轮代码提交 `28ca49b...`，并非本轮提交。
 - 本轮提交 `587d1c0fc5cabcf89f6f10c32e25e77dfe417486` 尚未观察到对应 workflow run；测试验证仍待 CI。
+
+
+## 2026-12-22 — Increment 1962: forall procedure-source payload validation
+- 审计 forall 的源对象快照分支，发现 ProcedureKind 源对象的 nil Children 被 append 成 nil 切片，静默解释为空迭代源。
+- 对带 Identity 的过程源增加 payload 校验，在消费源对象和回调过程操作数之前返回明确错误；保留无 Identity 的旧式空过程兼容性。
+- 在 vm/vm_test.go 增加回归，检查两个操作数保留、执行栈清理和 guard 释放。
+- 未执行本地 gofmt/测试，等待 CI。
+- 计划：`docs/plans/2026-12-22-forall-procedure-source-payload-validation-increment-1962.md`。

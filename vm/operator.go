@@ -1681,6 +1681,9 @@ func snapshotForallValues(value object.Object) ([]object.Object, int, error) {
 		_, values, err := runtimeArray(value)
 		return values, 1, err
 	case object.ProcedureKind:
+		if value.Identity != nil && value.Children == nil {
+			return nil, 0, fmt.Errorf("vm: forall source procedure has no valid contents")
+		}
 		return append([]object.Object(nil), value.Children...), 1, nil
 	case object.StringKind:
 		str, err := runtimeString(value, "forall")

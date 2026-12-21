@@ -41535,3 +41535,42 @@ func TestRepeatRejectsProcedureWithMissingChildStorage(t *testing.T) {
 		t.Fatal("execution guard remained active after rejected repeat")
 	}
 }
+
+
+func TestForallRejectsProcedureSourceWithoutChildStorage(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	source := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}}
+	callback := object.Object{Kind: object.ProcedureKind, Children: make([]object.Object, 0)}
+	if err := context.OperandStack.Push(source); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(callback); err != nil {
+		t.Fatal(err)
+	}
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.NameKind, Value: "forall", Executable: true},
+	}})
+	if err == nil || !strings.Contains(err.Error(), "forall source procedure has no valid contents") {
+		t.Fatalf("forall malformed procedure source = %v, want invalid source contents error", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("operand depth after rejected forall = %d, want preserved source and callback", context.OperandStack.Len())
+	}
+	gotSource, err := context.OperandStack.Peek(1)
+	if err != nil || gotSource.Kind != object.ProcedureKind || gotSource.Identity != source.Identity || gotSource.Children != nil {
+		t.Fatalf("preserved malformed source = %#v, %v", gotSource, err)
+	}
+	if interpreter.ExecutionStack.Len() != 0 || context.ExecutionStack != nil {
+		t.Fatal("rejected forall retained execution state")
+	}
+	if context.executionGuard.isActive() {
+		t.Fatal("execution guard remained active after rejected forall")
+	}
+}

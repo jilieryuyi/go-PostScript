@@ -1714,3 +1714,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Go CI run #5367 is queued for preceding Increment 1960 source commit `28ca49b40e300ea4ffb1186a0df92b56b429e2f7`.
 - [ ] No workflow run for Increment 1961 source commit `587d1c0fc5cabcf89f6f10c32e25e77dfe417486` was visible at latest poll.
 - [ ] No CI result is available; formatting, tests, Race, Fuzz, Vet, and coverage remain unverified.
+
+
+## Increment 1962 — IMPLEMENTED / CI PENDING
+- [x] snapshotForallValues now rejects identity-bearing procedure sources without child storage.
+- [x] Existing vm/vm_test.go covers operand preservation, execution stack cleanup, and guard release.
+- [ ] gofmt, focused/full tests, Race, Fuzz, Vet, coverage, and hosted CI remain pending.
+- Plan: `docs/plans/2026-12-22-forall-procedure-source-payload-validation-increment-1962.md`.
