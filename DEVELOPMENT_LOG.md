@@ -5901,3 +5901,11 @@
 - Added negative-start and out-of-range empty/nonempty interval cases; each failure must preserve all operands and leave the Procedure access state unchanged.
 - No production defect demonstrated; no production code change or new test file.
 - Local Go validation has not yet been executed; hosted CI must validate the final source SHA.
+
+
+## 2026-12-22 — Increment 1996
+- Audited empty-source putinterval behavior for Procedure destinations.
+- Added grouped tests for zero-length writes at the beginning and exact end, plus beyond-end and ReadOnly destination failures.
+- Failure assertions cover complete operand-stack preservation and unchanged destination Children; success asserts operand consumption and no storage mutation.
+- No production defect demonstrated; no production code change or new test file.
+- Local Go validation has not yet been executed; hosted CI must validate the final source SHA.
