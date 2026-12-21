@@ -5823,3 +5823,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, 100% lexer/parser coverage gates, and hosted CI acceptance.
 - [ ] Validation pending; this docs-only commit does not trigger the path-filtered Go CI workflow. Existing latest hosted runs are queued on older source commits.
 - Archive: docs/plans/2026-12-22-lexer-parser-bos-recovery-audit-increment-1939.md.
+
+
+## Increment 1940 — Lexer/Parser/Object/BOS cross-module contract audit
+- [x] Traced Token kind/value/executable/source-span contracts through Parser Node construction and Object.Convert.
+- [x] Audited composite and homogeneous-array representation, BOS sequence ownership, array-reference identity keys, shared aliases, and cycle-closing leaves.
+- [x] Cross-checked malformed payload rejection, parser rollback, source-span propagation, resolver side-effect preflight, and conversion depth boundaries.
+- [x] Verified object conversion cache identity is scoped by owning BOS sequence, preventing equal offset/length references in distinct sequences from aliasing.
+- [x] Reviewed existing consolidated parser/parser_test.go and object/object_test.go regression matrices; no evidence-backed defect or material test gap found.
+- [x] Reviewed CI path filters and strict coverage gates; documentation-only changes do not trigger canonical Go CI.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, 100% lexer/parser coverage, and hosted CI acceptance.
+- [ ] Validation pending; latest hosted runs remain queued on older source commits.
+- Archive: docs/plans/2026-12-22-lexer-parser-object-bos-cross-contract-audit-increment-1940.md.
