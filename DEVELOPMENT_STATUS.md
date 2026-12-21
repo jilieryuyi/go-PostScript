@@ -1816,3 +1816,19 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Added successful put/putinterval mutation and procedure-to-procedure copy regression cases in the existing VM test file.
 - [ ] Final mutation/aliasing review and validation gates remain pending.
 - [x] Go CI #5382 was created for the additional mutation/copy tests (`594a91d4a525662e5ea998f686dbeb9711d10107`); it remains queued.
+
+
+## Increment 1969 — IMPLEMENTED / VALIDATION PENDING
+- [x] Procedure Identity now owns shared restrictive access state; copied handles observe the same permissions.
+- [x] readonly/executeonly/noaccess and rcheck/wcheck support ProcedureKind.
+- [x] Read/write/execute checks cover runtimeArray, length, get/put/getinterval/putinterval, copy, aload/astore, bind, forall, and control operators.
+- [x] Procedure getinterval returns a shared Array view carrying the current procedure access mode.
+- [x] Regression tests added to existing vm/vm_test.go; no new test file.
+- [ ] Local gofmt, focused/full tests, Race, Fuzz, Vet, and coverage remain unexecuted.
+- [ ] Hosted CI acceptance pending.
+- Plan: `docs/plans/2026-12-22-procedure-access-permissions-increment-1969.md`.
+
+## CI observation — Increment 1969
+- [x] Go CI #5383–#5393 were created for the source and regression commits.
+- [ ] All sampled runs remain queued; no job step has completed and no pass/fail result is available.
+- [ ] Continue development while the runner queue drains; repair concrete failures once reported.
