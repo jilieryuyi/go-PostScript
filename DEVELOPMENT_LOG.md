@@ -2776,3 +2776,11 @@
 - Cyclic executable composite graphs now return a descriptive error instead of unbounded recursion.
 - Active-path tracking avoids rejecting legitimate shared acyclic references.
 - Added consolidated regressions in vm/vm_test.go; hosted CI validation pending.
+
+
+## 2026-12-21 — Increment 1580 reference-backed bind arrays
+- Audited the object model's *object.Array representation used by binary object sequence conversion.
+- Extended bind to traverse executable reference-backed arrays and detect cycles by array identity.
+- Staged all reference-backed array rewrites until traversal succeeds; read-only arrays are rejected before mutation.
+- Added consolidated regression tests for binding, self-reference, and all-or-nothing updates.
+- Hosted CI validation pending.
