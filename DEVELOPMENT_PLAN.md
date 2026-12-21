@@ -3407,3 +3407,13 @@
 ### Increment 1643 implementation refinement
 - [x] Assert decoded runtime strings through `*object.String.Text()`, not the parser's raw Go string payload.
 - [ ] Hosted validation remains pending.
+
+## Increment 1644 — file token escaped-name semantics
+- [x] Cover literal-name hexadecimal escape decoding for escaped whitespace.
+- [x] Cover raw hash preservation as ordinary PostScript name data.
+- [x] Cover immediately evaluated-name kind preservation for //name.
+- [x] Assert the following opening delimiter remains unread.
+- [x] Reuse vm/vm_test.go; no new test file/helper.
+- [ ] Run gofmt, targeted/full tests, race, fuzz, Vet, and coverage gates; fix failures and continue.
+- [ ] Reconcile hosted CI.
+- Plan: docs/plans/2026-12-21-file-token-escaped-name-semantics-increment-1644.md.
