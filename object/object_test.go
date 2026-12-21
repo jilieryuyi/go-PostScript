@@ -17124,7 +17124,7 @@ func TestFileOperationErrorIdentity(t *testing.T) {
 
 	t.Run("Write returns wrapped error identity", func(t *testing.T) {
 		cause := errors.New("writer root cause")
-		writer := &scriptedFileWriter{results: []fileWriteResult{{n: 1, err: fmt.Errorf("writer context: %w", cause)}}}
+		writer := &errorContractWriter{count: 1, err: fmt.Errorf("writer context: %w", cause)}
 		file, err := NewFile(nil, writer, nil, FileWriteOnly)
 		if err != nil {
 			t.Fatal(err)
@@ -17135,7 +17135,7 @@ func TestFileOperationErrorIdentity(t *testing.T) {
 	})
 
 	t.Run("short Write preserves standard sentinel", func(t *testing.T) {
-		writer := &scriptedFileWriter{results: []fileWriteResult{{n: 1}}}
+		writer := &errorContractWriter{count: 1}
 		file, err := NewFile(nil, writer, nil, FileWriteOnly)
 		if err != nil {
 			t.Fatal(err)
