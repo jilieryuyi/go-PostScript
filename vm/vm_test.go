@@ -32506,3 +32506,49 @@ func TestTokenFileOperatorBOSAfterConsecutiveComments(t *testing.T) {
 		})
 	}
 }
+
+func TestTokenFileOperatorBOSPrefixCommentsAtEOFReturnsFalse(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+	for _, tc := range []struct {
+		name   string
+		source string
+	}{
+		{name: "unterminated final comment", source: " \t% final comment"},
+		{name: "LF terminated comment", source: "% comment\n"},
+		{name: "CR terminated comment", source: "% comment\r"},
+		{name: "CRLF terminated comment", source: "% comment\r\n"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			closer := &vmCountingCloser{}
+			file, err := object.NewFile(strings.NewReader(tc.source), nil, closer, object.FileReadOnly)
+			if err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(4, 2, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, registry, 8)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+				t.Fatal(err)
+			}
+			if err := interpreter.Execute(program); err != nil {
+				t.Fatalf("token after comment-only BOS prefix: %v", err)
+			}
+			if context.OperandStack.Len() != 1 {
+				t.Fatalf("stack depth = %d; want 1", context.OperandStack.Len())
+			}
+			result := context.OperandStack.values[0]
+			if result.Kind != object.BooleanKind || result.Value != false {
+				t.Fatalf("token result = %#v; want false", result)
+			}
+			if !file.IsClosed() || closer.calls != 1 {
+				t.Fatalf("EOF close state = %v, calls=%d; want closed once", file.IsClosed(), closer.calls)
+			}
+		})
+	}
+}
