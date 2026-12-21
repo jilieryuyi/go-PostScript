@@ -960,3 +960,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Reused object/object_test.go; no new test file.
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, coverage, and hosted CI.
 - Plan: `docs/plans/2026-12-22-file-readwrite-shared-flush-after-eof-increment-1850.md`.
+
+## Increment 1851 — IMPLEMENTED / VALIDATION PENDING
+- [x] Shared read-side EOF invalidated after output Flush invocation, including error result.
+- [x] Original Flush error preserved; input drain short-circuits on failure.
+- [x] Regression verifies already-published bytes remain readable after failed Flush.
+- [x] Reused object/object_test.go; no new test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, coverage, and hosted CI.
+- Plan: `docs/plans/2026-12-22-file-readwrite-shared-failed-flush-published-data-increment-1851.md`.
