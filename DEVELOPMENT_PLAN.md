@@ -2730,3 +2730,11 @@
 - [x] Add consolidated direct-call regression cases in existing vm/vm_test.go.
 - [ ] Verify formatting, focused/full tests, race, fuzz, vet, and hosted CI.
 - Plan: docs/plans/2026-12-21-postscript-array-mark-context-guards-increment-1575.md.
+
+
+## Increment 1576 — search operator context safety
+- [x] Record the finding and plan before implementation.
+- [x] Add validation at the shared stringSearch helper boundary for nil contexts and missing operand stacks.
+- [x] Add direct-call regression tests for search and anchoredsearch to existing vm/vm_test.go.
+- [ ] Verify formatting, focused/full tests, race, fuzz, vet, and hosted CI.
+- Plan: docs/plans/2026-12-21-postscript-search-context-guards-increment-1576.md.
