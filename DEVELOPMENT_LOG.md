@@ -5343,3 +5343,12 @@
 - 未发现有证据支持的生产缺陷或实质测试缺口，因此不做猜测性修改，不新增测试文件。
 - 本轮仅更新计划/状态/日志；本地 Go 测试未执行。CI 最新运行仍处于 queued，需等待实际执行并处理失败。
 - 计划归档：docs/plans/2026-12-22-dictionary-contract-alignment-audit-increment-1936.md。
+
+
+## 2026-12-22 — Increment 1937: VM/Object composite contract cross-audit
+- 审计 parser 到 Object 转换的复合对象身份：重点检查 Procedure 稳定 Identity、BOS 引用数组 memoization、自引用/互引用闭环。
+- 审计 VM bind 对 inline procedure 与引用数组的遍历、共享无环引用、稳定身份环检测，以及失败时避免部分变更的测试证据。
+- 审计 DictionaryStack Lookup 对不可读字典的访问屏障，以及嵌套 Execute 的独立上下文、错误/panic 清理、共享复合对象副作用保留。
+- 对照 object/object_test.go 与 vm/vm_test.go，现有集中测试已覆盖上述交叉边界；未发现有证据支持的缺陷或实质测试缺口，因此没有源码/测试改动，也没有新增测试文件。
+- 本轮本地 Go 测试未执行；CI 最近的历史运行仍为 queued，需继续监控实际 Runner 结果。
+- 计划归档：docs/plans/2026-12-22-vm-object-composite-contract-cross-audit-increment-1937.md。
