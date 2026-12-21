@@ -4,11 +4,11 @@
 Verify a shared ReadWrite endpoint remains usable after Write returns both an accepted prefix and a non-nil writer error. Once the caller handles the error and the endpoint recovers, retrying only the unwritten suffix must preserve byte order and avoid duplication.
 
 ## Tasks
-- [ ] Add a regression beside the existing partial shared-write cases in object/object_test.go.
-- [ ] Assert the initial Write returns the accepted count and the exact underlying error.
-- [ ] Verify the accepted prefix is readable after the error.
-- [ ] Clear the scripted endpoint error, retry only the suffix, and verify the exact combined sequence.
-- [ ] Verify availability and EOF transitions after the retry.
+- [x] Add a regression beside the existing partial shared-write cases in object/object_test.go.
+- [x] Assert the initial Write returns the accepted count and the exact underlying error.
+- [x] Verify the accepted prefix is readable after the error.
+- [x] Clear the scripted endpoint error, retry only the suffix, and verify the exact combined sequence.
+- [x] Verify availability and EOF transitions after the retry.
 - [ ] Run formatting, focused/full tests, race, configured fuzz, Vet, coverage gates; monitor CI and remediate evidenced failures.
 
 ## Constraints
