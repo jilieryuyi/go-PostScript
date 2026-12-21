@@ -2855,3 +2855,10 @@
 - 对 VM 控制流注册表与集中测试进行盘点：`if`、`ifelse`、`repeat`、`loop`、`exit`、`stop`、`stopped` 已实现并有大量交互/边界测试；标准注册表尚未包含 PostScript `for` 与 `forall`，也没有对应 VM 执行测试。
 - 新增 Increment 1588，优先补齐这两个标准控制运算符；明确要求覆盖数值步进/终止、复合对象遍历顺序、执行预算、失败原子性和嵌套控制流，并继续复用 `vm/vm_test.go`。
 - 计划归档：`docs/plans/2026-12-21-standard-for-forall-control-operators-increment-1588.md`。
+
+
+## 2026-12-21 — Increment 1588: implement PostScript for
+- 在标准 operator registry 注册 `for`，增加 `markerFor` continuation；每次迭代均由既有 execution budget 计费，并可由 `exit`/ `stop` 正确展开。
+- 实现正/负步长包含式范围，使用精确整数比较和 big.Int 整数加法，整数溢出时提升实数；混合数值结果拒绝非有限值；零步长和非法操作数不消费输入。
+- 在既有 `vm/vm_test.go` 增加集中测试：正负步长、单次/空范围、零步长失败原子性、exit 和预算耗尽；未新增测试文件。
+- `forall` 的复合对象迭代仍待实现。本次源码提交及完整 CI 验收待执行。

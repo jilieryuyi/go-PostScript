@@ -2841,8 +2841,16 @@
 - [x] Reconciled Increment 1587 follow-up with hosted CI #4125: formatting, full tests, race, all three fuzz jobs, Vet, and 100% Lexer/Parser statement coverage passed.
 - [x] Audited the standard VM registry and control-flow tests; confirmed `if`, `ifelse`, `repeat`, `loop`, `exit`, `stop`, and `stopped` are registered and have consolidated regression coverage.
 - [x] Identified `for` and `forall` as missing standard control operators; they are not registered in the standard operator registry and have no VM execution tests.
-- [ ] Implement PostScript `for` iteration semantics with bounded execution, numeric validation, correct inclusive termination, and failure atomicity.
+- [x] Implemented PostScript `for` iteration semantics with bounded execution, numeric validation, positive/negative step handling, inclusive termination, and zero-step operand preservation.
 - [ ] Implement `forall` for supported composite types, preserving iteration order and snapshot/aliasing semantics.
-- [ ] Add grouped control-operator tests to existing `vm/vm_test.go`; do not create per-operator test files.
+- [x] Added grouped `for` semantic/boundary/control-flow tests to existing `vm/vm_test.go`; `forall` test cases remain pending.
 - [ ] Validate formatting, full tests, race, fuzz, Vet, and Lexer/Parser coverage through hosted CI.
 - Plan archive: `docs/plans/2026-12-21-standard-for-forall-control-operators-increment-1588.md`.
+
+
+### Increment 1588 implementation progress — `for`
+- [x] Registered standard `for` and added its bounded continuation marker.
+- [x] Implemented positive/negative numeric stepping, inclusive limits, integer-preserving addition with overflow promotion, zero-step/type validation, and integration with `exit`/execution budget.
+- [x] Added grouped tests in existing `vm/vm_test.go` for positive/negative ranges, empty/single ranges, zero-step operand preservation, exit, and budget exhaustion.
+- [ ] Implement `forall` over arrays, strings, and dictionaries.
+- [ ] Hosted CI acceptance pending.

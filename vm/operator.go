@@ -250,6 +250,9 @@ func NewStandardOperatorRegistryWithError() (*OperatorRegistry, error) {
 	if err := registry.Register("stopped", operatorStopped); err != nil {
 		return nil, fmt.Errorf("vm: register standard operator: %w", err)
 	}
+	if err := registry.Register("for", operatorFor); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
 	if err := registry.Register("array", operatorArray); err != nil {
 		return nil, fmt.Errorf("vm: register standard operator: %w", err)
 	}
@@ -1474,6 +1477,79 @@ func operatorRepeat(c *ExecutionContext) error {
 	return stack.pushProcedureScope(&executionMarker{kind: markerRepeat, procedure: procedure, remaining: n})
 }
 
+// addForNumbers performs PostScript numeric addition without losing integer precision.
+func addForNumbers(left, right object.Object) (object.Object, error) {
+	if left.Kind == object.IntegerKind && right.Kind == object.IntegerKind {
+		l, lok := left.Value.(int64)
+		r, rok := right.Value.(int64)
+		if !lok || !rok { return object.Object{}, fmt.Errorf("vm: for received malformed integer") }
+		sum := new(big.Int).Add(big.NewInt(l), big.NewInt(r))
+		if sum.IsInt64() { return object.Object{Kind: object.IntegerKind, Value: sum.Int64()}, nil }
+		real, _ := new(big.Float).SetInt(sum).Float64()
+		if math.IsInf(real, 0) || math.IsNaN(real) { return object.Object{}, fmt.Errorf("vm: for increment produced a non-finite number") }
+		return object.Object{Kind: object.RealKind, Value: real}, nil
+	}
+	l, lok := numeric(left); r, rok := numeric(right)
+	if !lok || !rok { return object.Object{}, fmt.Errorf("vm: for requires integer or real operands") }
+	sum := l + r
+	if math.IsInf(sum, 0) || math.IsNaN(sum) { return object.Object{}, fmt.Errorf("vm: for increment produced a non-finite number") }
+	return object.Object{Kind: object.RealKind, Value: sum}, nil
+}
+
+func forValueInRange(current, limit, increment object.Object) (bool, error) {
+	step, err := compareNumericOperands(increment, object.Object{Kind: object.IntegerKind, Value: int64(0)})
+	if err != nil { return false, err }
+	if step == 0 { return false, fmt.Errorf("vm: for requires a non-zero increment") }
+	order, err := compareNumericOperands(current, limit)
+	if err != nil { return false, err }
+	if step > 0 { return order <= 0, nil }
+	return order >= 0, nil
+}
+
+func advanceForMarker(context *ExecutionContext, stack *ExecutionStack, marker *executionMarker) error {
+	inRange, err := forValueInRange(marker.current, marker.limit, marker.increment)
+	if err != nil || !inRange { return err }
+	next, err := addForNumbers(marker.current, marker.increment)
+	if err != nil { return err }
+	nextInRange, err := forValueInRange(next, marker.limit, marker.increment)
+	if err != nil { return err }
+	if nextInRange && len(marker.procedure.Children)+1 > stack.limit-stack.Len() { return ErrStackOverflow }
+	if err := context.OperandStack.Push(marker.current); err != nil { return err }
+	if nextInRange {
+		nextMarker := *marker
+		nextMarker.current = next
+		return stack.pushProcedureScope(&nextMarker)
+	}
+	return nil
+}
+
+// operatorFor executes a procedure for each value in an inclusive numeric range.
+func operatorFor(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil { return fmt.Errorf("vm: for requires an available execution context and operand stack") }
+	procedure, err := c.OperandStack.Peek(0); if err != nil { return err }
+	limit, err := c.OperandStack.Peek(1); if err != nil { return err }
+	increment, err := c.OperandStack.Peek(2); if err != nil { return err }
+	initial, err := c.OperandStack.Peek(3); if err != nil { return err }
+	if err := requireProcedure(procedure, "for"); err != nil { return err }
+	for _, value := range []object.Object{initial, increment, limit} {
+		if _, ok := numeric(value); !ok { return fmt.Errorf("vm: for requires integer or real operands") }
+	}
+	if _, err := compareNumericOperands(initial, limit); err != nil { return err }
+	step, err := compareNumericOperands(increment, object.Object{Kind: object.IntegerKind, Value: int64(0)})
+	if err != nil { return err }
+	if step == 0 { return fmt.Errorf("vm: for requires a non-zero increment") }
+	stack, err := activeExecutionStack(c, "for"); if err != nil { return err }
+	inRange, err := forValueInRange(initial, limit, increment); if err != nil { return err }
+	if inRange && len(procedure.Children)+1 > stack.limit-stack.Len() { return ErrStackOverflow }
+	if inRange {
+		marker := &executionMarker{kind: markerFor, procedure: procedure, current: initial, increment: increment, limit: limit}
+		if err := stack.pushProcedureScope(marker); err != nil { return err }
+	}
+	for n := 0; n < 4; n++ { _, _ = c.OperandStack.Pop() }
+	if inRange { return c.OperandStack.Push(initial) }
+	return nil
+}
+
 // operatorLoop schedules a procedure until exit or the execution budget is exhausted.
 func operatorLoop(c *ExecutionContext) error {
 	if c == nil || c.OperandStack == nil {
@@ -1503,7 +1579,7 @@ func operatorExit(c *ExecutionContext) error {
 	if err != nil {
 		return err
 	}
-	if _, removed := stack.removeNearestMarker(markerLoop, markerRepeat); !removed {
+	if _, removed := stack.removeNearestMarker(markerLoop, markerRepeat, markerFor); !removed {
 		return fmt.Errorf("vm: exit is not inside a loop")
 	}
 	return nil
