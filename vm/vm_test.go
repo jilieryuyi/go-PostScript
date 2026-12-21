@@ -42979,6 +42979,64 @@ func TestProcedureIntervalViewRestrictionsPropagateToParent(t *testing.T) {
 
 // TestProcedureIntervalViewNoAccessPropagationAndMonotonicity verifies noaccess
 // applied through one interval view reaches all Procedure aliases and cannot be raised.
+// TestProcedureViewCopyAccessOrderingAndResultAlias covers copy across Procedure
+// interval views, including destination-first permission checks and returned aliases.
+func TestProcedureViewCopyAccessOrderingAndResultAlias(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	makeProcedure := func(values ...int64) object.Object {
+		children := make([]object.Object, len(values))
+		for i, value := range values { children[i] = object.Object{Kind: object.IntegerKind, Value: value} }
+		return object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: children}
+	}
+	makeView := func(t *testing.T, ctx *ExecutionContext, procedure object.Object) object.Object {
+		t.Helper()
+		for _, operand := range []object.Object{procedure, {Kind: object.IntegerKind, Value: int64(0)}, {Kind: object.IntegerKind, Value: int64(len(procedure.Children))}} {
+			if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
+		}
+		if err := registry.Execute("getinterval", ctx); err != nil { t.Fatalf("getinterval: %v", err) }
+		view, err := ctx.OperandStack.Pop()
+		if err != nil { t.Fatal(err) }
+		return view
+	}
+
+	t.Run("destination permission error precedes unreadable source", func(t *testing.T) {
+		ctx, err := NewExecutionContext(8, 2, 24)
+		if err != nil { t.Fatal(err) }
+		destination := makeProcedure(1, 2)
+		destinationView := makeView(t, ctx, destination)
+		if err := destination.Identity.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
+		source := makeProcedure(7, 8)
+		if err := source.Identity.SetAccess(object.NoAccess); err != nil { t.Fatal(err) }
+		_ = ctx.OperandStack.Push(source)
+		_ = ctx.OperandStack.Push(destinationView)
+		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		err = registry.Execute("copy", ctx)
+		if err == nil || !strings.Contains(err.Error(), "destination array is not writable") {
+			t.Fatalf("copy error = %v, want destination access error before source read", err)
+		}
+		if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("failed copy changed operand stack") }
+		if destination.Children[0].Value != int64(1) || destination.Children[1].Value != int64(2) { t.Fatalf("failed copy mutated destination: %#v", destination.Children) }
+	})
+
+	t.Run("readonly source copies through writable procedure view and returns that view", func(t *testing.T) {
+		ctx, err := NewExecutionContext(8, 2, 24)
+		if err != nil { t.Fatal(err) }
+		source := makeProcedure(31, 42)
+		if err := source.Identity.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
+		destination := makeProcedure(0, 0, 0)
+		destinationView := makeView(t, ctx, destination)
+		_ = ctx.OperandStack.Push(source)
+		_ = ctx.OperandStack.Push(destinationView)
+		if err := registry.Execute("copy", ctx); err != nil { t.Fatalf("copy readonly Procedure into view: %v", err) }
+		if len(ctx.OperandStack.values) != 1 || !reflect.DeepEqual(ctx.OperandStack.values[0], destinationView) {
+			t.Fatalf("copy result = %#v, want exact destination view", ctx.OperandStack.values)
+		}
+		if destination.Children[0].Value != int64(31) || destination.Children[1].Value != int64(42) || destination.Children[2].Value != int64(0) {
+			t.Fatalf("destination parent after copy = %#v, want [31,42,0]", destination.Children)
+		}
+	})
+}
+
 func TestProcedureIntervalViewNoAccessPropagationAndMonotonicity(t *testing.T) {
 	ctx, err := NewExecutionContext(10, 2, 24)
 	if err != nil { t.Fatal(err) }
