@@ -3300,3 +3300,12 @@
 - [x] Verify scalar access-check defaults and reject stray scalar Executable flags in xcheck.
 - [x] CI #4183 (run 50757044767, source commit ef7212e5) passed formatting, full tests, Race, three Fuzz targets, Vet, and Lexer/Parser 100% statement coverage.
 - Plan: docs/plans/2026-12-21-postscript-executable-access-checks-increment-1591.md.
+
+
+## Increment 1592 — IN PROGRESS
+- [x] Register the string form of standard PostScript token.
+- [x] Parse one scalar/composite object and return a shared remainder string view.
+- [x] Cover nested arrays, procedures, dictionaries, no-token input, malformed trailing source, access errors, and stack overflow in vm/vm_test.go.
+- [ ] Hosted CI acceptance: formatting, full tests, Race, three Fuzz targets, Vet, and Lexer/Parser 100% statement coverage.
+- Scope note: file-form token is deferred until runtime File objects are introduced.
+- Plan: docs/plans/2026-12-21-postscript-string-token-operator-increment-1592.md.
