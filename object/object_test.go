@@ -14672,8 +14672,8 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 			t.Fatalf("Flush buffered input: %v", err)
 		}
 		var remaining [1]byte
-		if n, err := bufferedFile.Read(remaining[:]); n != 1 || err != nil || remaining[0] != 'c' {
-			t.Fatalf("read after input flush = %d, %q, %v; want 1, c, nil", n, remaining[0], err)
+		if n, err := bufferedFile.Read(remaining[:]); n != 0 || err != io.EOF {
+			t.Fatalf("read after input flush = %d, %q, %v; want 0, EOF", n, remaining[0], err)
 		}
 		writeOnly, err := NewFile(nil, &bytes.Buffer{}, nil, FileWriteOnly)
 		if err != nil {
