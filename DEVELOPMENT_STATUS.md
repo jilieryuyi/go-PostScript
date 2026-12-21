@@ -3279,7 +3279,7 @@
 ## Increment 1590 — IN PROGRESS
 - [x] Bootstrap true, false, and null as literal values in systemdict (not operator-registry entries).
 - [x] Add direct dictionary lookup and executable-name resolution regressions in existing vm/vm_test.go.
-- [ ] Hosted CI acceptance: formatting, full tests, Race, three Fuzz targets, Vet, and Lexer/Parser 100% statement coverage.
+- [x] Hosted CI #4162 (run 50755747463) and #4165 (run 50755795210) passed formatting, full tests, Race, all three Fuzz targets, Vet, and Lexer/Parser 100% statement coverage.
 - Plan: docs/plans/2026-12-21-postscript-literal-systemdict-constants-increment-1590.md.
 
 
