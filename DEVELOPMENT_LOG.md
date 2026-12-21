@@ -4083,3 +4083,13 @@
 - No new test source file.
 - Formatting, local execution, and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-object-file-close-contract-increment-1722.md.
+
+
+## 2026-12-21 — Increment 1723: Shared File state transitions
+- Audited interactions among Read, UnreadByte, Write, EOF, Flush, and BytesAvailable.
+- Added a shared-endpoint regression ensuring pending pushback is delivered before appended output.
+- Added a zero-byte Write regression ensuring stable EOF is not cleared without a successful byte write.
+- Existing state logic was consistent with these invariants; no production change was necessary.
+- Tests remain grouped in object/object_test.go.
+- Local formatting/test execution and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-object-file-state-transitions-increment-1723.md.
