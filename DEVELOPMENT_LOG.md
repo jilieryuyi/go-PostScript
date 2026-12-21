@@ -4252,3 +4252,12 @@
 - Kept tests in object/object_test.go; no production change or new test file.
 - Formatting, local execution gates, and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-object-file-shared-close-order-increment-1743.md.
+
+
+## 2026-12-21 — Increment 1744: Shared partial short-write recovery after EOF
+- Added a regression for a shared ReadWrite endpoint after the reader reaches EOF and a subsequent write accepts only a prefix without an underlying error.
+- Verified File.Write returns io.ErrShortWrite with the accepted count, then retrying only the suffix yields the exact appended sequence.
+- Verified BytesAvailable reflects the prefix and completed retry, and EOF is observed after consuming the new bytes.
+- Reused partialWriteSharedStream in object/object_test.go; no production change or new test file.
+- Formatting, local execution gates, and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-object-file-partial-short-write-recovery-increment-1744.md.
