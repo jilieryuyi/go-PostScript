@@ -1362,3 +1362,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI.
 - Production commit: bc3f3e5047b280a0e3255d11beea1385ce0bae12; test commit: 138f30b8163b6030ef69ed2291af7f640d56ca55.
 - Plan archive: docs/plans/2026-12-22-dictionary-entries-access-control-increment-1927.md.
+
+
+## Increment 1928 — IMPLEMENTED / VALIDATION PENDING
+- [x] Regression verifies live Entries calls re-check ExecuteOnly/NoAccess after the dictionary is restricted.
+- [x] Confirms a detached snapshot returned before restriction remains stable and cannot be retroactively revoked.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI.
+- Test commit: d2dc52b1e871f841ac15096ff009fd6705f513f5; plan archive: docs/plans/2026-12-22-dictionary-entries-live-access-increment-1928.md.
