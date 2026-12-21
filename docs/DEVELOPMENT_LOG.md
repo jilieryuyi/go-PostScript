@@ -8616,3 +8616,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - No production change and no new test file; reused `TestDictionaryCopyAccessMergeAndAtomicity` in `vm/vm_test.go`.
 - Test commit: `47344ed274716903fda1be57daab7ddc7e05faec`; plan update `a82cb269250465c3db70bc1e7472790382ac5d80`.
 - Runtime tests and hosted CI remain pending; no test pass is claimed.
+
+
+## Increment 2031 — 2026-12-22: Nested mark scope counting and clearing
+- Reviewed `mark`, `counttomark`, and `cleartomark` implementations plus their existing grouped tests. The implementation already selects the nearest mark; nested scope behavior lacked a direct regression.
+- Added a nested-mark scenario with a lower sentinel, outer value, inner mark, and two inner values. It verifies inner count is two, inner clear preserves the outer scope, outer count is one, and outer clear leaves the lower sentinel intact.
+- No production change or new test file; extended `TestMarkClearToMarkAndCountToMark` in `vm/vm_test.go`.
+- Test commit: `d8ae8cf9733309e1c752cbd62e4b4f21799e69bc`; plan update `02d5374ab2e7d706171343beb935b9305b93dc83`.
+- Runtime tests and hosted CI remain pending; no test pass is claimed.
