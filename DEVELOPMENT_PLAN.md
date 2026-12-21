@@ -4118,3 +4118,13 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
 - [ ] Hosted CI reconciliation and fixes if needed.
 - Plan: docs/plans/2026-12-21-object-file-larger-pushback-deferred-eof-increment-1717.md.
+
+
+## Increment 1718 — repeated pushback with deferred EOF
+- [x] Add a regression beside existing deferred-EOF pushback cases in object/object_test.go.
+- [x] Verify UnreadByte is permitted again after the pushed-back byte is successfully read.
+- [x] Repeat the pushback/read cycle with a larger buffer while EOF remains deferred.
+- [x] Assert EOF is still returned after the replayed byte is consumed.
+- [ ] gofmt and focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
+- [ ] Reconcile hosted CI and fix any evidenced failures.
+- Plan: docs/plans/2026-12-21-object-file-repeated-pushback-deferred-eof-increment-1718.md.
