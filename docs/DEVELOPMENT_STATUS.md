@@ -9181,3 +9181,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Focused/full tests, Race, Fuzz, Vet, coverage, and hosted CI acceptance pending.
 - Completion: regression authoring 100%; runtime/CI validation pending.
 - Test commit: `47344ed274716903fda1be57daab7ddc7e05faec`; plan update `a82cb269250465c3db70bc1e7472790382ac5d80`.
+
+
+## Increment 2031 — Nested mark scope counting and clearing
+- [x] Added nested mark coverage for nearest-mark count semantics.
+- [x] Verified inner clear retains enclosing mark/scope and lower stack prefix.
+- [x] Verified outer clear preserves the unrelated lower sentinel.
+- [x] Reused `TestMarkClearToMarkAndCountToMark` in `vm/vm_test.go`; no production changes.
+- [ ] Focused/full tests, Race, Fuzz, Vet, coverage, and hosted CI acceptance pending.
+- Completion: regression authoring 100%; runtime/CI validation pending.
+- Test commit: `d8ae8cf9733309e1c752cbd62e4b4f21799e69bc`; plan update `02d5374ab2e7d706171343beb935b9305b93dc83`.
