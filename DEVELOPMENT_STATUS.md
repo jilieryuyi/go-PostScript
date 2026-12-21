@@ -3710,3 +3710,11 @@
 - [x] Reused vm/vm_test.go without adding a test file.
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-readline-bare-cr-eof-increment-1636.md.
+
+
+## Increment 1637 — IMPLEMENTED / CI PENDING
+- [x] Added readline regression for CR lookahead with data+io.EOF.
+- [x] Verified byte pushback, line termination, delayed EOF observation, and final file closure.
+- [x] Reused vm/vm_test.go and the existing vmDataAndErrorReader helper.
+- [ ] Hosted CI acceptance and any required fixes.
+- Plan: docs/plans/2026-12-21-readline-cr-lookahead-deferred-eof-increment-1637.md.
