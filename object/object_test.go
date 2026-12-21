@@ -14832,6 +14832,27 @@ func TestFileReadDefersErrorsUntilReturnedBytesAreConsumed(t *testing.T) {
 		}
 	})
 
+	t.Run("observed EOF remains stable without another host read", func(t *testing.T) {
+		reader := &sequenceFileReader{results: []fileReadResult{
+			{err: io.EOF},
+			{data: []byte("unexpected")},
+		}}
+		file, err := NewFile(reader, nil, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var data [16]byte
+		if n, err := file.Read(data[:]); n != 0 || err != io.EOF {
+			t.Fatalf("first Read = %d, %q, %v; want 0, EOF", n, data[:n], err)
+		}
+		if n, err := file.Read(data[:]); n != 0 || err != io.EOF {
+			t.Fatalf("second Read = %d, %q, %v; want stable 0, EOF", n, data[:n], err)
+		}
+		if len(reader.results) != 1 {
+			t.Fatalf("remaining scripted host reads = %d, want 1 (must not read after EOF)", len(reader.results))
+		}
+	})
+
 	t.Run("data and EOF marks stream exhausted", func(t *testing.T) {
 		reader := &dataAndErrorReader{data: []byte("x"), err: io.EOF}
 		file, err := NewFile(reader, nil, nil, FileReadOnly)
