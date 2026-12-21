@@ -2692,8 +2692,14 @@ func scanFileToken(file *object.File) (object.Object, bool, error) {
 			continue
 		}
 		if atomic && isPostScriptTokenDelimiter(value) && !(first == '/' && len(buffer) == 1 && value == '/') {
-			if err := file.UnreadByte(); err != nil {
-				return object.Object{}, false, err
+			// PLRM token consumes one terminating whitespace byte and the
+			// closing delimiters ), >, and ]. Other opening delimiters belong
+			// to the next token and must remain unread.
+			consumeDelimiter := isPostScriptWhitespace(value) || value == ')' || value == '>' || value == ']'
+			if !consumeDelimiter {
+				if err := file.UnreadByte(); err != nil {
+					return object.Object{}, false, err
+				}
 			}
 			tokenObject, _, found, parseErr := parseOneTokenSource(buffer)
 			if parseErr != nil {
