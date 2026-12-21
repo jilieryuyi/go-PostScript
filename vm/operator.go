@@ -312,6 +312,9 @@ func NewStandardOperatorRegistryWithError() (*OperatorRegistry, error) {
 	if err := registry.Register("read", operatorRead); err != nil {
 		return nil, fmt.Errorf("vm: register standard operator: %w", err)
 	}
+	if err := registry.Register("bytesavailable", operatorBytesAvailable); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
 	if err := registry.Register("write", operatorWrite); err != nil {
 		return nil, fmt.Errorf("vm: register standard operator: %w", err)
 	}
@@ -4113,6 +4116,29 @@ func operatorRead(c *ExecutionContext) error {
 		return fmt.Errorf("vm: read: %w", readErr)
 	}
 	return fmt.Errorf("vm: read: file reader made no progress")
+}
+
+// operatorBytesAvailable replaces a readable file with its immediately
+// available byte count, or -1 when the count cannot be determined / EOF was seen.
+func operatorBytesAvailable(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: bytesavailable requires an available execution context and operand stack")
+	}
+	stack := c.OperandStack
+	value, err := stack.Peek(0)
+	if err != nil {
+		return err
+	}
+	file, err := fileOperand(value, "bytesavailable")
+	if err != nil {
+		return err
+	}
+	available, err := file.BytesAvailable()
+	if err != nil {
+		return fmt.Errorf("vm: bytesavailable: %w", err)
+	}
+	stack.values[stack.Len()-1] = object.Object{Kind: object.IntegerKind, Value: available}
+	return nil
 }
 
 // operatorWrite writes one byte. External I/O side effects cannot be rolled back.
