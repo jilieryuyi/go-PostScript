@@ -27315,4 +27315,34 @@ func TestDictionaryCopyEncodedNameAndRealBoundaries(t *testing.T) {
 			t.Fatalf("out-of-range real lookup = %d, found=%v; want 8", got, found)
 		}
 	})
+	t.Run("int64 minimum aliases exact negative 2^63 real", func(t *testing.T) {
+		minimumInteger := object.Object{Kind: object.IntegerKind, Value: int64(-1 << 63)}
+		minimumReal := object.Object{Kind: object.RealKind, Value: -0x1p63}
+		destination := makeDictionary(1, minimumInteger, 11)
+		source := makeDictionary(1, minimumReal, 12)
+		if err := copyDictionaries(source, destination); err != nil { t.Fatal(err) }
+		if destination.Len() != 1 { t.Fatalf("minimum integer/real aliases produced %d entries; want 1", destination.Len()) }
+		if got, found := valueAt(t, destination, minimumInteger); !found || got != 12 {
+			t.Fatalf("minimum integer lookup = %d, found=%v; want 12", got, found)
+		}
+		if got, found := valueAt(t, destination, minimumReal); !found || got != 12 {
+			t.Fatalf("minimum real lookup = %d, found=%v; want 12", got, found)
+		}
+	})
+
+	t.Run("real below int64 minimum remains distinct", func(t *testing.T) {
+		minimumInteger := object.Object{Kind: object.IntegerKind, Value: int64(-1 << 63)}
+		belowMinimumReal := object.Object{Kind: object.RealKind, Value: math.Nextafter(-0x1p63, math.Inf(-1))}
+		destination := makeDictionary(2, minimumInteger, 13)
+		source := makeDictionary(2, belowMinimumReal, 14)
+		if err := copyDictionaries(source, destination); err != nil { t.Fatal(err) }
+		if destination.Len() != 2 { t.Fatalf("out-of-range negative real merged with minimum integer; entries=%d", destination.Len()) }
+		if got, found := valueAt(t, destination, minimumInteger); !found || got != 13 {
+			t.Fatalf("minimum integer lookup = %d, found=%v; want 13", got, found)
+		}
+		if got, found := valueAt(t, destination, belowMinimumReal); !found || got != 14 {
+			t.Fatalf("below-minimum real lookup = %d, found=%v; want 14", got, found)
+		}
+	})
+
 }
