@@ -181,10 +181,10 @@ func (f *File) BytesAvailable() (int64, error) {
 	if f.access == FileWriteOnly || f.reader == nil {
 		return -1, fmt.Errorf("object: file is not readable")
 	}
-	if f.hasPending {
-		return 1, nil
-	}
 	if f.eof {
+		if f.hasPending {
+			return 1, nil
+		}
 		return -1, nil
 	}
 	available := -1
@@ -195,7 +195,13 @@ func (f *File) BytesAvailable() (int64, error) {
 		available = reader.Buffered()
 	}
 	if available < 0 {
+		if f.hasPending {
+			return 1, nil
+		}
 		return -1, nil
+	}
+	if f.hasPending {
+		available++
 	}
 	return int64(available), nil
 }
