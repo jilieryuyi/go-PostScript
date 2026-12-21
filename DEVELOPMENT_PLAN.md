@@ -6042,3 +6042,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Consolidate regression coverage in vm/vm_test.go.
 - [ ] Formatting, Go tests, Race, Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - Plan archive: `docs/plans/2026-12-22-procedure-payload-validation-increment-1960.md`.
+
+
+## Increment 1961 — Control-marker procedure payload validation
+- [x] Validate procedure payloads held by execution markers before control-scope scheduling.
+- [x] Reject identity-bearing ProcedureKind values with nil Children while retaining legacy manually constructed empty procedures without Identity.
+- [x] Cover malformed marker rejection atomically and repeat integration cleanup in vm/vm_test.go.
+- [ ] Formatting, Go tests, Race, Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- Plan archive: `docs/plans/2026-12-22-control-marker-procedure-payload-validation-increment-1961.md`.

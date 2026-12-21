@@ -5595,3 +5595,11 @@
 ## 2026-12-22 — Increment 1960 CI follow-up
 - 检查 main Actions 最近运行，#5363–#5366 仍 queued；未发现针对提交 `28ca49b40e300ea4ffb1186a0df92b56b429e2f7` 的新 push workflow。
 - 因此 Increment 1960 尚无 hosted CI 验证结果，不能报告测试通过。
+
+
+## 2026-12-22 — Increment 1961: control-marker procedure payload validation
+- 审计发现控制流操作符通过 execution marker / pushProcedureScope 执行过程体，与普通 scheduleObject 是另一条调度路径。
+- 为防止 identity-bearing 的畸形过程对象在 repeat/loop 等控制流中被静默当作空过程，validateExecutionMarker 现在会拒绝 Children 缺失的此类 payload。
+- 保留无 Identity 的手工构造空过程兼容性；在现有 vm/vm_test.go 扩展 marker 表驱动测试并增加 repeat 集成回归。
+- 本地格式化与测试未执行，等待 CI 验证。
+- 计划：`docs/plans/2026-12-22-control-marker-procedure-payload-validation-increment-1961.md`。

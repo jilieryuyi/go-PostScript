@@ -1700,3 +1700,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] No push-triggered Go CI run was visible for source commit `28ca49b40e300ea4ffb1186a0df92b56b429e2f7` at the latest poll.
 - [ ] Existing Go CI runs #5363–#5366 remain queued; none validates Increment 1960.
 - [ ] Formatting, tests, Race, Fuzz, Vet, and coverage remain unverified.
+
+
+## Increment 1961 — IMPLEMENTED / CI PENDING
+- [x] validateExecutionMarker rejects identity-bearing procedure payloads without Children.
+- [x] pushProcedureScope inherits validation before mutating execution stack.
+- [x] Table-driven marker test and repeat integration regression added to vm/vm_test.go.
+- [ ] gofmt, Go tests, Race, Fuzz, Vet, coverage, and hosted CI remain pending.
+- Plan: `docs/plans/2026-12-22-control-marker-procedure-payload-validation-increment-1961.md`.

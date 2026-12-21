@@ -111,6 +111,9 @@ func validateExecutionMarker(marker *executionMarker) error {
 	if marker.procedure.Kind != object.ProcedureKind {
 		return fmt.Errorf("vm: execution marker procedure has kind %s, want procedure", marker.procedure.Kind)
 	}
+	if marker.procedure.Identity != nil && marker.procedure.Children == nil {
+		return fmt.Errorf("vm: execution marker procedure has no valid contents")
+	}
 	return nil
 }
 
