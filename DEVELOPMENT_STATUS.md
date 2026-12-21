@@ -3129,3 +3129,9 @@
 
 ### Increment 1580 follow-up
 - bind also uses object.Identity to detect recursive procedure aliases when Children slices differ.
+
+
+## Increment 1581 — IMPLEMENTED / CI PENDING
+- [x] Tests cover literal inline and reference-backed arrays remaining unchanged.
+- [x] Tests cover unresolved executable names remaining names.
+- [ ] Hosted CI acceptance pending.
