@@ -5947,3 +5947,11 @@
 - Added short destination-view failure atomicity checks for both operand stack and backing storage.
 - No production change or additional test file; tests remain grouped in vm/vm_test.go.
 - Local Go validation has not been executed; hosted CI must validate the final source SHA.
+
+
+## 2026-12-22 — Increment 2002
+- Added nested interval-view copy coverage across Procedure-backed source and Array-backed destination storage.
+- Verified zero-length Procedure source copies are successful no-ops preserving destination backing and return identity.
+- Verified non-empty source cannot fit an empty nested Procedure destination and failure preserves operand stack and parent storage.
+- No production change or additional test file; coverage remains in vm/vm_test.go.
+- Local Go validation has not been executed; hosted CI must validate the final source SHA.
