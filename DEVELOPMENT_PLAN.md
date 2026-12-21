@@ -6435,3 +6435,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI acceptance for the final source SHA.
 - Plan archive: docs/plans/2026-12-22-procedure-backed-array-copy-access-increment-2000.md.
+
+
+## Increment 2001 — Offset view copy and capacity boundaries
+- [x] Added non-zero-offset Procedure interval source to larger Array view destination coverage.
+- [x] Added non-zero-offset Array view source to larger Procedure interval destination coverage.
+- [x] Asserted prefix/suffix preservation, exact destination view return, and parent storage updates.
+- [x] Added undersized offset destination failure atomicity for stack and backing storage.
+- [x] Reused vm/vm_test.go; no production change or additional test file.
+- [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI acceptance for the final source SHA.
+- Plan archive: docs/plans/2026-12-22-procedure-array-offset-copy-increment-2001.md.
