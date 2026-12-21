@@ -4148,3 +4148,13 @@
 - [ ] gofmt and focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
 - [ ] Hosted CI reconciliation and fixes if needed.
 - Plan: docs/plans/2026-12-21-object-file-stable-eof-increment-1720.md.
+
+
+## Increment 1721 — shared ReadWrite endpoint after EOF
+- [x] Detect identical comparable reader/writer endpoints at construction.
+- [x] Clear observed/deferred EOF after a successful non-empty write to that shared endpoint.
+- [x] Preserve deferred non-EOF errors and separate-endpoint behavior.
+- [x] Add regression to existing ReadWrite tests in object/object_test.go.
+- [ ] gofmt and focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
+- [ ] Hosted CI reconciliation and fixes if needed.
+- Plan: docs/plans/2026-12-21-object-file-shared-readwrite-eof-increment-1721.md.
