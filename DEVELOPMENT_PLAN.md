@@ -3039,3 +3039,10 @@
 - [x] Keep lifecycle and concurrency regressions grouped in object/object_test.go.
 - [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and Lexer/Parser 100% statement coverage.
 - Plan: docs/plans/2026-12-21-file-close-lifecycle-increment-1605.md.
+
+## Increment 1606 — preserve pushback on input flush failure
+- [x] Perform host buffered-reader discard before clearing wrapper pushback state.
+- [x] Propagate discard errors without losing the previously unread byte.
+- [x] Group failure regression in object/object_test.go.
+- [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and Lexer/Parser 100% statement coverage.
+- Plan: docs/plans/2026-12-21-file-flush-failure-increment-1606.md.
