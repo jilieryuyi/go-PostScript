@@ -38944,3 +38944,99 @@ func TestExecuteNestedManagedArrayExpansionOverflowRestoresOperandAndCallerStack
 		t.Fatal("interpreter reuse did not preserve caller attachment and clean execution state")
 	}
 }
+
+func TestExecuteNestedDictionaryScopesRemainRecoverableAfterError(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(12, 8, 80)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.InitializeDictionaries(registry); err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	baseSystem, baseUser := context.SystemDictionary, context.UserDictionary
+	outer, err := object.NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	inner, err := object.NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	key := object.Object{Kind: object.LiteralNameKind, Value: "scope-value"}
+	if err := outer.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(19051)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := inner.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(19052)}); err != nil {
+		t.Fatal(err)
+	}
+
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.DictionaryKind, Value: outer},
+		{Kind: object.NameKind, Value: "begin", Executable: true},
+		{Kind: object.DictionaryKind, Value: inner},
+		{Kind: object.NameKind, Value: "begin", Executable: true},
+		{Kind: object.NameKind, Value: "scope-value", Executable: true},
+		{Kind: object.NameKind, Value: "missing_scope_recovery_increment_1905", Executable: true},
+	}}
+	if err := interpreter.Execute(program); !errors.Is(err, ErrUndefinedName) {
+		t.Fatalf("Execute nested dictionary error = %v, want ErrUndefinedName", err)
+	}
+	if got := context.DictionaryStack.Len(); got != 4 {
+		t.Fatalf("dictionary depth after execution error = %d, want system/user/outer/inner (4)", got)
+	}
+	for index, want := range []*object.Dictionary{baseSystem, baseUser, outer, inner} {
+		if context.DictionaryStack.values[index] != want {
+			t.Fatalf("dictionary stack entry %d = %p, want %p", index, context.DictionaryStack.values[index], want)
+		}
+	}
+	if got := context.OperandStack.Len(); got != 1 {
+		t.Fatalf("operand depth after nested lookup/error = %d, want resolved inner value", got)
+	}
+	if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(19052) {
+		t.Fatalf("inner dictionary lookup result = %#v, %v; want 19052", got, err)
+	}
+	if context.executionGuard.isActive() || interpreter.ExecutionStack.Len() != 0 || context.ExecutionStack != nil {
+		t.Fatal("execution resources were not restored after nested dictionary error")
+	}
+
+	if err := registry.Execute("end", context); err != nil {
+		t.Fatalf("end inner dictionary after error: %v", err)
+	}
+	if current, err := context.DictionaryStack.Current(); err != nil || current != outer {
+		t.Fatalf("current dictionary after first recovery end = %p, %v; want outer %p", current, err, outer)
+	}
+	if err := registry.Execute("end", context); err != nil {
+		t.Fatalf("end outer dictionary after error: %v", err)
+	}
+	if got := context.DictionaryStack.Len(); got != 2 {
+		t.Fatalf("dictionary depth after manual recovery = %d, want permanent base depth 2", got)
+	}
+	for index, want := range []*object.Dictionary{baseSystem, baseUser} {
+		if context.DictionaryStack.values[index] != want {
+			t.Fatalf("permanent dictionary entry %d changed during recovery", index)
+		}
+	}
+
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.DictionaryKind, Value: outer},
+		{Kind: object.NameKind, Value: "begin", Executable: true},
+		{Kind: object.NameKind, Value: "scope-value", Executable: true},
+		{Kind: object.NameKind, Value: "end", Executable: true},
+	}}); err != nil {
+		t.Fatalf("interpreter reuse after dictionary recovery: %v", err)
+	}
+	if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(19051) {
+		t.Fatalf("reused interpreter outer-scope lookup = %#v, %v; want 19051", got, err)
+	}
+	if got := context.DictionaryStack.Len(); got != 2 {
+		t.Fatalf("dictionary depth after reuse = %d, want 2", got)
+	}
+	if context.executionGuard.isActive() || interpreter.ExecutionStack.Len() != 0 || context.ExecutionStack != nil {
+		t.Fatal("interpreter reuse left execution resources attached")
+	}
+}
