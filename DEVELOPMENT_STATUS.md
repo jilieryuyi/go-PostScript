@@ -1636,3 +1636,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, and Lexer/Parser coverage gates.
 - [ ] Hosted CI execution and failure remediation.
 - Plan: `docs/plans/2026-12-22-exec-literal-array-access-increment-1956.md`.
+
+
+## Increment 1957 — IMPLEMENTED / CI PENDING
+- [x] Explicit exec now distinguishes a valid empty inline array from an array with missing contents.
+- [x] Malformed array regression verifies error, operand preservation, and execution-state cleanup.
+- [x] Empty inline array regression verifies successful execution and clean stacks.
+- [x] Tests consolidated in vm/vm_test.go.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, and Lexer/Parser coverage gates.
+- [ ] Hosted CI acceptance; runs #5356–#5362 were queued at last inspection.
+- Plan: `docs/plans/2026-12-22-exec-array-payload-validation-increment-1957.md`.
