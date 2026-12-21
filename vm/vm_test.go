@@ -1256,6 +1256,67 @@ func TestForOperatorInclusivePositiveAndNegativeRanges(t *testing.T) {
 	}
 }
 
+func TestForOperatorFractionalAndMixedNumericRanges(t *testing.T) {
+	cases := []struct {
+		name        string
+		start       object.Object
+		increment   object.Object
+		limit       object.Object
+		want        []float64
+	}{
+		{
+			name:      "fractional positive",
+			start:     object.Object{Kind: object.RealKind, Value: 0.5},
+			increment: object.Object{Kind: object.RealKind, Value: 0.25},
+			limit:     object.Object{Kind: object.RealKind, Value: 1.0},
+			want:      []float64{0.5, 0.75, 1.0},
+		},
+		{
+			name:      "mixed real and integer descending",
+			start:     object.Object{Kind: object.RealKind, Value: 1.0},
+			increment: object.Object{Kind: object.RealKind, Value: -0.5},
+			limit:     object.Object{Kind: object.IntegerKind, Value: int64(0)},
+			want:      []float64{1.0, 0.5, 0.0},
+		},
+		{
+			name:      "integer start with real increment",
+			start:     object.Object{Kind: object.IntegerKind, Value: int64(1)},
+			increment: object.Object{Kind: object.RealKind, Value: 0.5},
+			limit:     object.Object{Kind: object.RealKind, Value: 2.0},
+			want:      []float64{1.0, 1.5, 2.0},
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			context, _ := NewExecutionContext(16, 2, 100)
+			interpreter, _ := NewInterpreter(context, NewStandardOperatorRegistry(), 24)
+			program := &object.Program{Objects: []object.Object{
+				tc.start,
+				tc.increment,
+				tc.limit,
+				{Kind: object.ProcedureKind},
+				{Kind: object.NameKind, Value: "for", Executable: true},
+			}}
+			if err := interpreter.Execute(program); err != nil {
+				t.Fatal(err)
+			}
+			if context.OperandStack.Len() != len(tc.want) {
+				t.Fatalf("operand depth=%d want=%d", context.OperandStack.Len(), len(tc.want))
+			}
+			for n, want := range tc.want {
+				got, err := context.OperandStack.At(n)
+				if err != nil {
+					t.Fatalf("iteration %d: %v", n, err)
+				}
+				value, ok := numeric(got)
+				if !ok || math.Abs(value-want) > 1e-12 {
+					t.Fatalf("iteration %d = %#v (numeric %v, ok %v), want %v", n, got, value, ok, want)
+				}
+			}
+		})
+	}
+}
+
 func TestForOperatorExitAndExecutionBudget(t *testing.T) {
 	context, _ := NewExecutionContext(16, 2, 80)
 	interpreter, _ := NewInterpreter(context, NewStandardOperatorRegistry(), 24)
