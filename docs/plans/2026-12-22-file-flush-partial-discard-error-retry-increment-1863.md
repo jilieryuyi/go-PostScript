@@ -15,4 +15,8 @@ Exercise the case where a buffered reader's Discard consumes a positive prefix a
 - [x] Add a subtest to the existing File Flush test group: a positive partial `Discard` plus error preserves pushed-back input; after replaying the pushed-back byte, a retry drains the remaining buffered bytes and establishes stable EOF.
 - [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI; repair failures.
 
-Status: planned; implementation pending.
+## Validation status
+- Go CI #5258 (`50863016007`) covers regression commit `38e16649`; its `test` job is queued with no executed steps. Earlier #5257 (`50862534434`), #5256, #5253, #5252, and #5250 are also queued with no executed steps.
+- A fresh `git ls-remote` attempt failed because this environment cannot resolve github.com. Consequently gofmt and Go tests remain unrun; no pass is claimed.
+
+Status: regression coverage committed; validation pending.
