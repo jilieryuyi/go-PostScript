@@ -5464,3 +5464,11 @@
 - [x] Test commit: `90f9affb7b6bec5e4a7c60d5eb50ec8285391de6`; plan commit: `9e433d29d848f05c61000a207cdf36f0cea04a88`. Validation pending.
 - Plan: `docs/plans/2026-12-22-empty-procedure-marker-only-scheduling-increment-1881.md`.
 
+
+## Increment 1882 — nil execution stack receiver contract
+- [x] Added a focused regression to existing `vm/vm_test.go`.
+- [x] Covers Len/Push/Pop/Clear, procedure-scope scheduling, marker lookup/removal, and bulk scheduling on a nil receiver.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [x] Test commit: `45a550b15e4c3a077e3de4e8c81095ed2a272254`; plan commit: `1caa175dcac6bb06d1d40e478871c1f9b71b3e01`. Validation pending.
+- Plan: `docs/plans/2026-12-22-nil-execution-stack-receiver-increment-1882.md`.
+
