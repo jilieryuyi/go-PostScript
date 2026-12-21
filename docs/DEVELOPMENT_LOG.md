@@ -8569,3 +8569,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 新增共享 Reader/Writer 测试 fixture，模拟 EOF 后 Write 成功追加一个字节但同时返回瞬时错误。
 - 验证 `Write` 返回部分计数和原始错误，同时共享端点清除旧 EOF，使 `BytesAvailable` 和后续 `Read` 能观察新追加的数据；消费后可重新观察 EOF。
 - 测试集中在 `object/object_test.go`，未改生产代码。CI/本地 Go 验证待完成。
+
+
+## Increment 1824 — Preserve shared EOF after unsuccessful writes
+
+- 新增共享读写端点 fixture 与 table-driven 回归测试，检查零字节写入带错误、零字节短写及非法 writer count。
+- 只有真实成功写入字节才应清除共享端点已观察的 EOF；上述失败场景必须保留 `BytesAvailable == -1` 与后续稳定 EOF。
+- 测试集中放在 `object/object_test.go`，未修改生产代码；验证和 CI 待完成。
