@@ -1376,3 +1376,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Regression test added to existing object/dictionary_test.go.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI.
 - Test commit: b085c827761596d2b911a455f4ecdb15fe9b326f; production commit: 05f114dff3910f8fabe13502abd23dad1847bd6f.
+
+
+## Increment 1930 — IMPLEMENTED / VALIDATION PENDING
+- [x] All four successful Array/String snapshot methods return non-nil empty slices for empty composites.
+- [x] Regression tests added to existing object/object_test.go.
+- [x] Existing slice access-independence contract preserved.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI.
+- Test commit: 37fa9cef5c88f37baa7350d2ed1c4b69a3ea4cc9; production commits: bf7ae86a86e453954f1821ecc2495f5d08e5cded, cad76fdd6931d534a45219948ef03b848d60ac60.
