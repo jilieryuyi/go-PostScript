@@ -3613,3 +3613,11 @@
 - Reused lexer/lexer_test.go; no new test file.
 - Plan: docs/plans/2026-12-21-bos-recovery-following-sequence-increment-1671.md.
 - Hosted CI validation pending.
+
+
+## 2026-12-21 — Increment 1672: VM file-token recovery after malformed BOS
+- Extended the existing undefined BOS object type matrix across seven unassigned type codes and both executable-bit states.
+- After each expected token error, invoked the VM `token` operator again on the same file and asserted recovery into the following literal name, success flag, preserved original file operand, and open file lifecycle.
+- Reused `vm/vm_test.go`; no new test file/helper.
+- Plan: `docs/plans/2026-12-21-vm-file-token-bos-recovery-increment-1672.md`.
+- Hosted CI validation pending.
