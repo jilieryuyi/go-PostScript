@@ -43959,3 +43959,151 @@ func TestProcedureBackedArrayViewCopyAccessAfterRestriction(t *testing.T) {
 		}
 	})
 }
+
+
+func TestProcedureArrayViewCopyOffsetsAndCapacity(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	makeProcedure := func(values ...int64) object.Object {
+		children := make([]object.Object, len(values))
+		for i, value := range values {
+			children[i] = object.Object{Kind: object.IntegerKind, Value: value}
+		}
+		return object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: children}
+	}
+	getProcedureView := func(t *testing.T, procedure object.Object, start, count int64) (object.Object, *ExecutionContext) {
+		t.Helper()
+		ctx, err := NewExecutionContext(8, 2, 24)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, operand := range []object.Object{
+			procedure,
+			{Kind: object.IntegerKind, Value: start},
+			{Kind: object.IntegerKind, Value: count},
+		} {
+			if err := ctx.OperandStack.Push(operand); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := registry.Execute("getinterval", ctx); err != nil {
+			t.Fatalf("getinterval(%d,%d): %v", start, count, err)
+		}
+		view, err := ctx.OperandStack.Pop()
+		if err != nil {
+			t.Fatal(err)
+		}
+		return view, ctx
+	}
+	pushCopy := func(t *testing.T, ctx *ExecutionContext, source, destination object.Object) {
+		t.Helper()
+		if err := ctx.OperandStack.Push(source); err != nil {
+			t.Fatal(err)
+		}
+		if err := ctx.OperandStack.Push(destination); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	t.Run("offset Procedure source into larger Array view", func(t *testing.T) {
+		sourceProcedure := makeProcedure(1, 2, 3, 4)
+		sourceView, ctx := getProcedureView(t, sourceProcedure, 1, 2)
+		backing := object.ArrayFrom([]object.Object{
+			{Kind: object.IntegerKind, Value: int64(8)},
+			{Kind: object.IntegerKind, Value: int64(9)},
+			{Kind: object.IntegerKind, Value: int64(9)},
+			{Kind: object.IntegerKind, Value: int64(7)},
+		})
+		destinationView, err := backing.Slice(1, 4)
+		if err != nil {
+			t.Fatal(err)
+		}
+		destination := object.Object{Kind: object.ArrayKind, Value: destinationView}
+		pushCopy(t, ctx, sourceView, destination)
+		if err := registry.Execute("copy", ctx); err != nil {
+			t.Fatalf("copy offset Procedure view: %v", err)
+		}
+		result, err := ctx.OperandStack.Peek(0)
+		if err != nil || result.Value != destinationView {
+			t.Fatalf("copy result = %#v, err=%v; want exact destination view", result, err)
+		}
+		values, err := backing.Values()
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := []int64{8, 2, 3, 7}
+		for i, expected := range want {
+			if values[i].Value != expected {
+				t.Fatalf("backing[%d] = %#v, want %d; all=%#v", i, values[i], expected, values)
+			}
+		}
+	})
+
+	t.Run("offset Array source into larger Procedure interval", func(t *testing.T) {
+		sourceBacking := object.ArrayFrom([]object.Object{
+			{Kind: object.IntegerKind, Value: int64(6)},
+			{Kind: object.IntegerKind, Value: int64(7)},
+			{Kind: object.IntegerKind, Value: int64(8)},
+		})
+		sourceView, err := sourceBacking.Slice(1, 3)
+		if err != nil {
+			t.Fatal(err)
+		}
+		destinationProcedure := makeProcedure(10, 11, 12, 13, 14)
+		destinationView, ctx := getProcedureView(t, destinationProcedure, 1, 3)
+		pushCopy(t, ctx, object.Object{Kind: object.ArrayKind, Value: sourceView}, destinationView)
+		if err := registry.Execute("copy", ctx); err != nil {
+			t.Fatalf("copy into offset Procedure view: %v", err)
+		}
+		result, err := ctx.OperandStack.Peek(0)
+		if err != nil || !reflect.DeepEqual(result, destinationView) {
+			t.Fatalf("copy result = %#v, err=%v; want exact destination Procedure view", result, err)
+		}
+		want := []int64{10, 7, 8, 13, 14}
+		for i, expected := range want {
+			if got := destinationProcedure.Children[i].Value; got != expected {
+				t.Fatalf("Procedure children[%d] = %v, want %d; all=%#v", i, got, expected, destinationProcedure.Children)
+			}
+		}
+	})
+
+	t.Run("short offset Array destination fails atomically", func(t *testing.T) {
+		source := object.ArrayFrom([]object.Object{
+			{Kind: object.IntegerKind, Value: int64(1)},
+			{Kind: object.IntegerKind, Value: int64(2)},
+		})
+		backing := object.ArrayFrom([]object.Object{
+			{Kind: object.IntegerKind, Value: int64(8)},
+			{Kind: object.IntegerKind, Value: int64(9)},
+			{Kind: object.IntegerKind, Value: int64(7)},
+		})
+		destinationView, err := backing.Slice(1, 2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		destination := object.Object{Kind: object.ArrayKind, Value: destinationView}
+		ctx, err := NewExecutionContext(6, 2, 16)
+		if err != nil {
+			t.Fatal(err)
+		}
+		pushCopy(t, ctx, object.Object{Kind: object.ArrayKind, Value: source}, destination)
+		stackBefore := append([]object.Object(nil), ctx.OperandStack.values...)
+		valuesBefore, err := backing.Values()
+		if err != nil {
+			t.Fatal(err)
+		}
+		err = registry.Execute("copy", ctx)
+		if err == nil || !strings.Contains(err.Error(), "exceeds destination length") {
+			t.Fatalf("copy error = %v, want destination-capacity error", err)
+		}
+		if !reflect.DeepEqual(ctx.OperandStack.values, stackBefore) {
+			t.Fatal("failed short-view copy changed operand stack")
+		}
+		valuesAfter, err := backing.Values()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(valuesAfter, valuesBefore) {
+			t.Fatalf("failed short-view copy changed backing: %#v -> %#v", valuesBefore, valuesAfter)
+		}
+	})
+}
