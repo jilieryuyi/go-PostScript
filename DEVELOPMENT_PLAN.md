@@ -6098,3 +6098,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Hosted CI acceptance for source commits 2905351 and c57f6d4.
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and Lexer/Parser coverage gates.
 - Plan archive: `docs/plans/2026-12-22-procedure-payload-consumer-audit-increment-1967.md`.
+
+
+## Increment 1968 — Procedure operands in array operators
+- [x] Extend shared runtimeArray to validate ProcedureKind payloads and expose procedure children.
+- [x] Support ProcedureKind in get, put, getinterval, and putinterval; copy/aload/astore share the helper path.
+- [x] Add grouped regressions for malformed payload rejection, stack preservation, and valid get/getinterval access in vm/vm_test.go.
+- [ ] Review mutation/copy aliasing semantics for procedure operands.
+- [ ] gofmt, focused/full Go tests, Race, Fuzz, Vet, coverage, and hosted CI.
+- Plan: `docs/plans/2026-12-22-procedure-array-operators-increment-1968.md`.
