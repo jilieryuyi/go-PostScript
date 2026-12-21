@@ -4797,3 +4797,11 @@
 - Added a consolidated VM regression verifying the first source byte remains unread.
 - Reused `vm/vm_test.go`; no production change or new test file.
 - Validation and hosted CI pending; no test success is claimed.
+
+
+## 2026-12-22 — Increment 1804: readstring/readhexstring shared stream position
+- Added TestReadHexStringAndReadStringShareFilePosition in vm/vm_test.go.
+- Covered readstring followed by readhexstring and readhexstring followed by readstring on the same file object.
+- Asserted exact output bytes, full-buffer completion flags, and that neither successful operator implicitly closes the file.
+- Reused the existing VM test file; no production change or new test file.
+- Validation and hosted CI pending; no test success is claimed.
