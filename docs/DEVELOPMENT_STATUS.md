@@ -9209,3 +9209,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Runtime test suites and hosted CI acceptance pending.
 - Completion: regression authoring 100%; runtime/CI validation pending.
 - Test correction commit: `2adce6d51f84b00a0f10a0297b5d0d6935c8c1de`; plan update `edc71cd177c23f96201007e3871d6f3ccbbe29c9`.
+
+
+## Increment 2034 — write-string access matrix
+- [x] Added ReadOnly/ExecuteOnly/NoAccess coverage for both string-writing operators.
+- [x] Verified ReadOnly succeeds with exact output; ExecuteOnly/NoAccess fail without output and preserve operands, mode, and bytes.
+- [x] Extended existing `vm/vm_test.go` grouped test; no new test file or production change.
+- [ ] Runtime tests and hosted CI acceptance pending.
+- Completion: regression authoring 100%; runtime/CI validation pending.
+- Final test commit: `4c0b66d1aaba2c11ca58d07e82d33069ee34c3a1`; plan update `a0269509350321077812ff6f91959d0ef1c705ce`.
