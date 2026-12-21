@@ -5411,4 +5411,5 @@
 - [x] Verify the final data byte and EOF are deferred correctly, then combined with UnreadByte pushback before Close.
 - [x] Verify Close clears EOF/pushback/endpoints, post-close Read and UnreadByte fail, and repeated Close is idempotent.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [x] Go CI #5271 (`50866495623`) covers Increment 1875 test commit `d854bbec`; its `test` job is queued with no executed steps. CI #5269–#5270 also remain queued at last check; local gofmt/tests remain unrun and no pass is claimed.
 - Plan: `docs/plans/2026-12-22-shared-readwrite-close-pushback-deferred-eof-increment-1875.md`. Regression test committed; validation pending.
