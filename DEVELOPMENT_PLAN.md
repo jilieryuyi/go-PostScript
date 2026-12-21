@@ -3857,3 +3857,13 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
 - [ ] Hosted CI reconciliation and fixes if needed.
 - Plan: `docs/plans/2026-12-21-vm-token-readline-deferred-eof-increment-1690.md`.
+
+
+## Increment 1691 — Token to readline across chunked CRLF
+- [x] Add a one-byte-chunk Reader regression for `token` followed by `readline` on CRLF input.
+- [x] Verify token consumes CR; the following readline consumes the remaining LF as an empty terminated line.
+- [x] Verify the next readline returns the subsequent line and the file remains open before terminal EOF.
+- [x] Keep the regression in `vm/vm_test.go` with actual CR/LF bytes.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
+- [ ] Hosted CI reconciliation and fixes if needed.
+- Plan: `docs/plans/2026-12-21-vm-token-readline-chunked-crlf-increment-1691.md`.
