@@ -5322,3 +5322,9 @@
 - Reviewed existing empty-view tests: Array/String access modes and nested boundary behavior were already covered, but successful empty snapshots in the matrix were checked only for absence of errors.
 - Strengthened TestCompositeEmptyViewAccessMatrix to assert non-nil empty Values()/Bytes() snapshots for readable views and non-nil empty ExecutableValues()/ExecutableBytes() snapshots for executable views, including ExecuteOnly.
 - Reused object/object_test.go; no production change. Validation remains pending.
+
+
+## 2026-12-22 — Increment 1934: executable snapshot nested identity
+- Audited existing detached snapshot and nested composite identity coverage. Readable Values snapshots already verify shallow identity semantics; executable snapshots lacked a direct reference-backed nested payload identity assertion.
+- Extended TestCompositeExecutableSnapshotsAreDetachedAndViewScoped with an ExecuteOnly Array containing a nested *String. Verified snapshot slot replacement is detached while mutation through the nested reference remains visible.
+- Reused object/object_test.go; no production change. Validation remains pending.
