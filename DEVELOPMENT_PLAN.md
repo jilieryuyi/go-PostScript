@@ -2625,3 +2625,8 @@
 - [ ] Focused and full test execution.
 - [ ] Hosted CI acceptance for the final source SHA.
 - Plan: docs/plans/2026-12-21-postscript-negative-int64-key-boundary-increment-1563.md.
+
+### CI formatting reconciliation
+- [x] Earlier hosted run #4023 reported a gofmt failure before tests could start.
+- [x] Reformatted compact control-flow statements throughout the existing vm/vm_test.go; no new test file.
+- [ ] Verify formatting correction and full suite on the latest hosted run.
