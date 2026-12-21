@@ -6725,3 +6725,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI terminal acceptance for final source SHA.
 - Plan archive: docs/plans/2026-12-22-currentdict-overflow-atomicity-increment-2038.md.
+
+
+## Increment 2039 — dictstack exact-capacity replacement and tail preservation
+- [x] Verify dictstack succeeds with its input array occupying the exact operand-stack capacity.
+- [x] Verify the input is replaced by the returned prefix without changing operand depth.
+- [x] Verify bottom-to-top dictionary identity and untouched destination tail elements.
+- [x] Verify source dictionary-stack depth remains unchanged; tests stay in vm/vm_test.go.
+- [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI terminal acceptance for final source SHA.
+- Plan archive: docs/plans/2026-12-22-dictstack-exact-capacity-tail-increment-2039.md.
