@@ -2927,3 +2927,11 @@
 - [x] Existing vm/vm_test.go reused; no production changes.
 - [ ] Hosted CI validation pending.
 - Plan: `docs/plans/2026-12-21-postscript-aload-astore-access-boundaries-increment-1553.md`.
+
+
+## Increment 1554 — IMPLEMENTED / CI PENDING
+- [x] Four malformed string payload cases (nil/wrong type for source and destination).
+- [x] Failure atomicity asserted for operands and valid destination storage.
+- [x] Existing vm/vm_test.go reused; no production changes.
+- [ ] Test and hosted CI acceptance.
+- Plan: `docs/plans/2026-12-21-postscript-string-copy-malformed-payloads-increment-1554.md`.
