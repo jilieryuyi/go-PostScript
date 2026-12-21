@@ -5241,3 +5241,9 @@
 - Middle and outer callbacks propagate wrapped errors; the outer Execute error must preserve errors.Is identity to the original sentinel.
 - Verified the completed inner operand remains local, middle/outer operand stacks remain unchanged, all guards release, temporary execution-stack attachments restore, and execution backing slots are cleared.
 - Reused vm/vm_test.go; no production change or additional test file. Local formatting/tests and hosted CI acceptance remain pending.
+
+## 2026-12-22 — Increment 1902: ExecutionContext dictionary lifecycle retry
+- Added a lifecycle regression that attempts permanent dictionary initialization with insufficient stack capacity and verifies no partial dictionary references or entries remain.
+- Repaired capacity and retried on the same context; verified system/user dictionary identities and stack order, plus rejection of repeated initialization without state mutation.
+- Created an interpreter on the recovered context, executed successfully, and checked temporary execution stack attachment, guard, and pending execution work were released.
+- Reused vm/vm_test.go; no production code change or additional test file. Local formatting/tests and hosted CI acceptance remain pending.
