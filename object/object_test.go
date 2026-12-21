@@ -15647,6 +15647,20 @@ func (w *contractWriter) Write(p []byte) (int, error) {
 	return w.count, nil
 }
 
+type sharedInvalidCountEndpoint struct {
+	writeCount int
+}
+
+func (e *sharedInvalidCountEndpoint) Read([]byte) (int, error) {
+	return 0, io.EOF
+}
+
+func (e *sharedInvalidCountEndpoint) Write([]byte) (int, error) {
+	return e.writeCount, nil
+}
+
+func (e *sharedInvalidCountEndpoint) Len() int { return 0 }
+
 func TestFileValidatesHostReaderAndWriterCounts(t *testing.T) {
 	t.Run("reader rejects negative and oversized counts", func(t *testing.T) {
 		for _, count := range []int{-1, 2} {
@@ -15739,6 +15753,29 @@ func TestFileValidatesHostReaderAndWriterCounts(t *testing.T) {
 		}
 		if n, err := file.Write([]byte("ab")); n != 0 || !errors.Is(err, io.ErrShortWrite) {
 			t.Fatalf("zero-byte Write = %d, %v; want 0, ErrShortWrite", n, err)
+		}
+	})
+
+	t.Run("invalid shared writer counts do not reopen an exhausted reader", func(t *testing.T) {
+		for _, count := range []int{-1, 2} {
+			t.Run(fmt.Sprintf("count_%d", count), func(t *testing.T) {
+				endpoint := &sharedInvalidCountEndpoint{writeCount: count}
+				file, err := NewFile(endpoint, endpoint, nil, FileReadWrite)
+				if err != nil { t.Fatal(err) }
+				var one [1]byte
+				if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+					t.Fatalf("initial Read = %d, %v; want EOF", n, err)
+				}
+				if n, err := file.Write([]byte("x")); n != 0 || err == nil {
+					t.Fatalf("invalid shared Write = %d, %v; want contract error", n, err)
+				}
+				if available, err := file.BytesAvailable(); err != nil || available != -1 {
+					t.Fatalf("BytesAvailable after invalid shared Write = %d, %v; want -1", available, err)
+				}
+				if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+					t.Fatalf("Read after invalid shared Write = %d, %v; want stable EOF", n, err)
+				}
+			})
 		}
 	})
 
