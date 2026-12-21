@@ -34403,7 +34403,7 @@ func TestTokenFileOperatorBOSUndefinedObjectTypesAreAtomic(t *testing.T) {
 
 
 func TestReadLineBareCRPushbackIsConsumedByToken(t *testing.T) {
-	reader := &vmChunkedTerminalReader{data: []byte("line\\rnext "), maxChunk: 1, terminalErr: io.EOF}
+	reader := &vmChunkedTerminalReader{data: []byte("line\rnext "), maxChunk: 1, terminalErr: io.EOF}
 	closer := &vmCountingCloser{}
 	file, err := object.NewFile(reader, nil, closer, object.FileReadOnly)
 	if err != nil {
