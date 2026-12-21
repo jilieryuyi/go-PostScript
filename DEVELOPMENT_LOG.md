@@ -4945,3 +4945,9 @@
 - Added a regression asserting that negative Len and Buffered values with no pushback remain the unknown sentinel (-1), not a negative available-byte count.
 - Reused the existing object/object_test.go; no production code or test file added.
 - Test execution and hosted CI validation remain pending.
+
+## 2026-12-22 — Increment 1836: File zero-length Read state preservation
+- Added a regression for a zero-length Read while wrapper pushback and a deferred non-EOF reader error are pending.
+- Asserted the call returns (0, nil), preserves the pushed-back byte, deferred error, and available-byte count, then preserves subsequent delivery ordering.
+- Reused the existing deferredErrorLenReader fixture and object/object_test.go; no new test file or production change.
+- Test execution, race/fuzz/Vet/coverage, and hosted CI validation remain pending.
