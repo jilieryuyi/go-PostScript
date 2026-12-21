@@ -5212,3 +5212,10 @@
 - [x] Verified no stale EOF, no loss of staged suffix, and stable EOF after retry.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI acceptance.
 - Plan: `docs/plans/2026-12-22-file-readwrite-partial-flush-retry-increment-1852.md`. Test coverage committed; validation pending.
+
+## Increment 1853 — repeated partial shared Flush retries
+- [x] Added regression for two consecutive one-byte partial Flush failures followed by a successful retry.
+- [x] Captured shared-stream read bytes and asserted exact-once delivery of `oldnew`; no staged/readable bytes remain.
+- [x] Reused object/object_test.go and the existing shared Flush helper.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI acceptance.
+- Plan: `docs/plans/2026-12-22-file-readwrite-repeated-partial-flush-retries-increment-1853.md`. Validation pending.
