@@ -2402,3 +2402,11 @@
 - [x] Reuse `vm/vm_test.go`; no new test file or production change.
 - [ ] Hosted CI acceptance.
 - Plan: `docs/plans/2026-12-21-postscript-exp-real-integer-and-underflow-increment-1538.md`.
+
+
+### Increment 1539 — IMPLEMENTED / CI PENDING
+- [x] Add negative-zero base with negative even and odd exponents to `exp` invalid-input atomicity coverage.
+- [x] Verify both operands remain unchanged after non-finite results are rejected.
+- [x] Reuse existing `vm/vm_test.go`; no new test file or production change.
+- [ ] Hosted CI acceptance.
+- Plan: `docs/plans/2026-12-21-postscript-exp-negative-zero-negative-exponent-increment-1539.md`.
