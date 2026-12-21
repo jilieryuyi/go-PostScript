@@ -3908,3 +3908,13 @@
 - [ ] Targeted/full tests, gofmt, race, configured fuzz, Vet, and Lexer/Parser 100% coverage acceptance.
 - [ ] Hosted CI reconciliation and any required fixes.
 - Plan: docs/plans/2026-12-21-file-token-bos-empty-array-offset-increment-1657.md.
+
+
+## Increment 1658 — IMPLEMENTED / CI PENDING
+- [x] Added exact-EOF BOS file-token fixture.
+- [x] Asserted decoded result / true, then false on the next token call.
+- [x] Asserted previous stack values survive and clean EOF leaves file open.
+- [x] Reused vm/vm_test.go; no new test file/helper.
+- [ ] Targeted/full tests, gofmt, race, configured fuzz, Vet, and Lexer/Parser 100% coverage acceptance.
+- [ ] Hosted CI reconciliation and any required fixes.
+- Plan: docs/plans/2026-12-21-file-token-bos-exact-eof-increment-1658.md.
