@@ -30055,6 +30055,32 @@ func (r *vmChunkedTerminalReader) Read(p []byte) (int, error) {
 	return n, nil
 }
 
+type vmRecoveringErrorReader struct {
+	data          []byte
+	err           error
+	bytesToError  int
+	errorDelivered bool
+}
+
+func (r *vmRecoveringErrorReader) Read(p []byte) (int, error) {
+	if len(r.data) == 0 {
+		return 0, io.EOF
+	}
+	if !r.errorDelivered && r.bytesToError > 0 && len(p) > r.bytesToError {
+		p = p[:r.bytesToError]
+	}
+	n := copy(p, r.data)
+	r.data = r.data[n:]
+	if !r.errorDelivered {
+		r.bytesToError -= n
+		if r.bytesToError == 0 {
+			r.errorDelivered = true
+			return n, r.err
+		}
+	}
+	return n, nil
+}
+
 type vmFailAfterBytesReader struct {
 	data []byte
 	err  error
@@ -30079,6 +30105,62 @@ func (c *vmCountingCloser) Close() error {
 
 
 
+
+
+func TestReadLineRecoversAfterDeferredCRError(t *testing.T) {
+	readerErr := errors.New("one-shot CR lookahead error")
+	reader := &vmRecoveringErrorReader{
+		data: []byte("a\\rZ\\n"), err: readerErr, bytesToError: 2,
+	}
+	closer := &vmCountingCloser{}
+	file, err := object.NewFile(reader, nil, closer, object.FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(4, 2, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fileObject := object.Object{Kind: object.FileKind, Value: file}
+	target := object.NewString(make([]byte, 8))
+	targetObject := object.Object{Kind: object.StringKind, Value: target}
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "readline", Executable: true}}}
+	if err := context.OperandStack.Push(fileObject); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(targetObject); err != nil {
+		t.Fatal(err)
+	}
+	before := append([]object.Object(nil), context.OperandStack.values...)
+	if err := interpreter.Execute(program); !errors.Is(err, readerErr) {
+		t.Fatalf("first readline error = %v; want %v", err, readerErr)
+	}
+	if !reflect.DeepEqual(context.OperandStack.values, before) {
+		t.Fatalf("operands changed after deferred error: %#v; want %#v", context.OperandStack.values, before)
+	}
+	if file.IsClosed() || closer.calls != 0 {
+		t.Fatalf("file closed after recoverable error: %v / %d", file.IsClosed(), closer.calls)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("readline after one-shot error: %v", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("recovered stack = %#v; want substring and true", context.OperandStack.values)
+	}
+	result, flag := context.OperandStack.values[0], context.OperandStack.values[1]
+	got, textErr := result.Value.(*object.String).Text()
+	if result.Kind != object.StringKind || textErr != nil || got != "Z" ||
+		flag.Kind != object.BooleanKind || flag.Value != true {
+		t.Fatalf("recovered readline = %#v / %#v, text=%q err=%v; want Z / true", result, flag, got, textErr)
+	}
+	if closer.calls != 0 || file.IsClosed() {
+		t.Fatalf("file lifecycle after recovered line = %v / %d; want open / 0", file.IsClosed(), closer.calls)
+	}
+}
 
 func TestReadLineCapacityAndCRErrorBoundaries(t *testing.T) {
 	t.Run("string capacity before terminator", func(t *testing.T) {
