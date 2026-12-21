@@ -22,3 +22,11 @@ Verify the combined state of deferred EOF, wrapper pushback, and writes to a sha
 
 ## Status
 Regression test committed to main; formatting, execution, and CI validation pending.
+
+## Increment 1737 — IMPLEMENTED / CI PENDING
+- [x] Fixed BytesAvailable to respect deferred non-EOF error precedence over underlying data.
+- [x] Added coverage for no pushback (0 available), pushback (exactly 1 available), and appended data after error delivery.
+- [x] Reused object/object_test.go and existing shared endpoint state test group.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: docs/plans/2026-12-21-object-file-bytes-available-deferred-error-increment-1737.md.
