@@ -28269,3 +28269,79 @@ func TestBindTraversesBinaryObjectSequenceReferenceArrays(t *testing.T) {
 		t.Fatalf("BOS reference array item after bind = %#v, %v; want bound add operator", got, err)
 	}
 }
+
+
+func TestBindRejectsCyclicBOSExecutableArrayWithoutMutation(t *testing.T) {
+	sequence := &lexer.BinaryObjectSequenceData{TokenType: 128}
+	reference := lexer.BinaryArrayReference{Offset: 12, Length: 1}
+	selfReference := parser.Node{
+		Kind: parser.ArrayNode,
+		Token: lexer.Token{Kind: lexer.ArrayStart, Value: reference},
+		Executable: true,
+	}
+	executableArray := parser.Node{
+		Kind: parser.ArrayNode,
+		Token: lexer.Token{Kind: lexer.ArrayStart, Value: reference},
+		Executable: true,
+		Children: []parser.Node{selfReference},
+	}
+	procedureNode := parser.Node{
+		Kind: parser.ProcedureNode,
+		Token: lexer.Token{Kind: lexer.ProcedureStart},
+		Executable: true,
+		Children: []parser.Node{executableArray},
+	}
+	root := parser.Node{
+		Kind: parser.ArrayNode,
+		Token: lexer.Token{Kind: lexer.BinaryObjectSequence, Value: sequence},
+		Children: []parser.Node{procedureNode},
+	}
+	converted, err := object.Convert(&parser.Program{Nodes: []parser.Node{root}})
+	if err != nil {
+		t.Fatalf("convert cyclic BOS: %v", err)
+	}
+	procedure := converted.Objects[0].Children[0]
+	if len(procedure.Children) != 1 {
+		t.Fatalf("converted procedure children = %#v", procedure.Children)
+	}
+	arrayObject := procedure.Children[0]
+	backing, ok := arrayObject.Value.(*object.Array)
+	if !ok || backing == nil {
+		t.Fatalf("converted BOS array payload = %#v, want *object.Array", arrayObject.Value)
+	}
+	before, err := backing.ExecutableValues()
+	if err != nil || len(before) != 1 {
+		t.Fatalf("snapshot cyclic BOS array = %#v, %v", before, err)
+	}
+	self, ok := before[0].Value.(*object.Array)
+	if !ok || self != backing {
+		t.Fatalf("BOS self-reference = %#v, want same backing array %p", before[0], backing)
+	}
+
+	context, err := NewExecutionContext(8, 4, 40)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry := NewStandardOperatorRegistry()
+	if _, err := NewInterpreter(context, registry, 16); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(procedure); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("bind", context); err == nil || !strings.Contains(err.Error(), "cyclic") {
+		t.Fatalf("bind cyclic BOS procedure error = %v, want cycle error", err)
+	}
+	stacked, err := context.OperandStack.Peek(0)
+	if err != nil || stacked.Identity != procedure.Identity {
+		t.Fatalf("procedure operand after failed bind = %#v, %v; want original procedure", stacked, err)
+	}
+	after, err := backing.ExecutableValues()
+	if err != nil || len(after) != 1 {
+		t.Fatalf("snapshot BOS array after failed bind = %#v, %v", after, err)
+	}
+	afterSelf, ok := after[0].Value.(*object.Array)
+	if !ok || afterSelf != backing {
+		t.Fatalf("BOS self-reference changed after failed bind: %#v", after[0])
+	}
+}
