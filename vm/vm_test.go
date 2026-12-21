@@ -11298,13 +11298,13 @@ func TestStandardOperatorRegistryCheckedConstructionAndBootstrapRejections(t *te
 	if err != nil {
 		t.Fatalf("NewStandardOperatorRegistryWithError: %v", err)
 	}
-	if got := len(registry.Names()); got != 108 {
-		t.Fatalf("standard registry operator count = %d, want 108", got)
+	if got := len(registry.Names()); got != 109 {
+		t.Fatalf("standard registry operator count = %d, want 109", got)
 	}
 	for _, name := range []string{
 		"dup", "add", "dict", "def", "load", "store", "systemdict",
 		"userdict", "exec", "if", "ifelse", "repeat", "loop",
-		"read", "bytesavailable", "write", "closefile", "readhexstring", "readstring", "writestring", "writehexstring", "readline",
+		"read", "bytesavailable", "write", "closefile", "flushfile", "readhexstring", "readstring", "writestring", "writehexstring", "readline",
 		"array", "get", "put", "search", "eq", "bitshift", "sqrt", "atan", "exp", "rand", "srand", "rrand", "for", "forall",
 		"readonly", "noaccess", "xcheck", "rcheck", "wcheck", "token", "cvi", "cvr", "cvn",
 	} {
@@ -29583,7 +29583,6 @@ func TestFileAccessCheckOperatorsRejectMalformedFileAtomically(t *testing.T) {
 	}
 }
 
-
 func TestReadHexStringOperatorBoundaries(t *testing.T) {
 	registry, err := NewStandardOperatorRegistryWithError()
 	if err != nil {
@@ -30087,11 +30086,11 @@ func TestTokenOperatorFileFormConsumesAndPreservesPLRMDelimiters(t *testing.T) {
 	}
 	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
 	cases := []struct {
-		name       string
-		source     string
-		wantNext   byte
-		wantKind   object.Kind
-		wantValue  any
+		name      string
+		source    string
+		wantNext  byte
+		wantKind  object.Kind
+		wantValue any
 	}{
 		{name: "consume one whitespace terminator", source: "dup pop", wantNext: 'p', wantKind: object.NameKind, wantValue: "dup"},
 		{name: "leave opening delimiter", source: "1(foo)", wantNext: '(', wantKind: object.IntegerKind, wantValue: int64(1)},
@@ -30300,7 +30299,6 @@ func TestBytesAvailableOperatorRejectsInvalidFilesAtomically(t *testing.T) {
 		})
 	}
 }
-
 
 type vmFlushWriter struct {
 	flushErr error
