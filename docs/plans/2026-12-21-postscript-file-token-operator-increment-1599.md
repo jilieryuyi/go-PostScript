@@ -9,7 +9,7 @@ Complete the LanguageLevel 1 file overload of `token`, using caller-authorized r
 - [x] Read atomic names/numbers only through their token boundary and push the delimiter back.
 - [x] Read strings and balanced arrays/procedures/dictionaries through their closing delimiter.
 - [x] Parse the extracted source with the existing lexer/parser/object conversion path.
-- [x] Return the file-form stack results: token, file, true; at EOF return file, false.
+- [x] Return the file-form stack results: token, true; at EOF return false.
 - [x] Preflight maximum result stack growth before consuming stream bytes.
 - [x] Group file-form token tests in existing vm/vm_test.go.
 - [ ] Hosted CI: gofmt, full tests, Race, all three Fuzz targets, Vet, and Lexer/Parser 100% statement coverage; repair failures.
@@ -20,7 +20,7 @@ Complete the LanguageLevel 1 file overload of `token`, using caller-authorized r
 - Leading whitespace and comments are consumed as lexical trivia.
 - Closed/unreadable files and insufficient operand-stack capacity fail before reading.
 - Syntax errors preserve the operand stack; malformed source may have been consumed up to the point the parser can diagnose it.
-- The file form reserves two result slots before reading, matching its maximum successful stack growth.
+- The file form replaces its input file with the token and appends true, so it reserves one additional stack slot before reading.
 
 ## Progress
 Implementation and grouped VM tests committed directly to main; hosted CI acceptance pending.
