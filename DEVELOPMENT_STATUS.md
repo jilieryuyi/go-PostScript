@@ -58,3 +58,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: docs/plans/2026-12-21-object-file-repeated-flush-after-eof-increment-1740.md.
+
+
+## Increment 1741 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added sharedFlushAppendStream in the existing object test source; its Flush publishes staged output to readable input.
+- [x] Verified ReadWrite File.Flush flushes output before draining input, including newly published bytes.
+- [x] Verified endpoint buffers are empty, file remains open, BytesAvailable is -1, and subsequent Read returns EOF.
+- [x] Reused object/object_test.go; no production code or new test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: docs/plans/2026-12-21-object-file-shared-flush-visibility-increment-1741.md.
