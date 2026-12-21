@@ -14804,3 +14804,88 @@ func TestFileValidatesHostReaderAndWriterCounts(t *testing.T) {
 		}
 	})
 }
+
+
+type countingFileCloser struct {
+	calls int
+	err   error
+}
+
+func (c *countingFileCloser) Close() error {
+	c.calls++
+	return c.err
+}
+
+type blockingFileReader struct {
+	started chan struct{}
+	release chan struct{}
+}
+
+func (r *blockingFileReader) Read(p []byte) (int, error) {
+	close(r.started)
+	<-r.release
+	return copy(p, "x"), nil
+}
+
+func TestFileCloseLifecycleAndConcurrentRead(t *testing.T) {
+	t.Run("close error still finalizes resource exactly once", func(t *testing.T) {
+		closeErr := errors.New("close failed")
+		closer := &countingFileCloser{err: closeErr}
+		file, err := NewFile(strings.NewReader("x"), nil, closer, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := file.Close(); !errors.Is(err, closeErr) {
+			t.Fatalf("Close() = %v, want %v", err, closeErr)
+		}
+		if !file.IsClosed() {
+			t.Fatal("file must remain closed after underlying Close error")
+		}
+		if err := file.Close(); err == nil {
+			t.Fatal("second Close() succeeded")
+		}
+		if closer.calls != 1 {
+			t.Fatalf("underlying Close calls = %d, want 1", closer.calls)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 0 || err == nil {
+			t.Fatalf("Read after failed Close = %d, %v; want closed-file error", n, err)
+		}
+	})
+
+	t.Run("close serializes behind an in-flight read", func(t *testing.T) {
+		reader := &blockingFileReader{
+			started: make(chan struct{}),
+			release: make(chan struct{}),
+		}
+		closer := &countingFileCloser{}
+		file, err := NewFile(reader, nil, closer, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		readResult := make(chan error, 1)
+		go func() {
+			var one [1]byte
+			n, err := file.Read(one[:])
+			if err == nil && (n != 1 || one[0] != 'x') {
+				err = fmt.Errorf("Read() = %d, %q, nil; want 1, x", n, one[0])
+			}
+			readResult <- err
+		}()
+		<-reader.started
+		closeResult := make(chan error, 1)
+		go func() {
+			closeResult <- file.Close()
+		}()
+		close(reader.release)
+		if err := <-readResult; err != nil {
+			t.Fatalf("in-flight Read: %v", err)
+		}
+		if err := <-closeResult; err != nil {
+			t.Fatalf("Close after Read: %v", err)
+		}
+		if closer.calls != 1 || !file.IsClosed() {
+			t.Fatalf("closer calls = %d, closed = %v; want 1, true", closer.calls, file.IsClosed())
+		}
+	})
+}
