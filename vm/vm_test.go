@@ -29649,22 +29649,18 @@ func TestReadHexStringOperatorBoundaries(t *testing.T) {
 			t.Fatalf("completion = %#v; want false", flag)
 		}
 	})
-	t.Run("invalid digit preserves operands and target", func(t *testing.T) {
-		file, _ := object.NewFile(strings.NewReader("4G"), nil, nil, object.FileReadOnly)
-		target := object.StringFromText("zz")
-		context.OperandStack.values = nil
-		_ = context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file})
-		_ = context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: target})
-		before := append([]object.Object(nil), context.OperandStack.values...)
-		if err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "readhexstring", Executable: true}}}); err == nil {
-			t.Fatal("invalid hexadecimal digit succeeded")
+	t.Run("ignores non-hexadecimal bytes between digits", func(t *testing.T) {
+		file, _ := object.NewFile(strings.NewReader("4G1"), nil, nil, object.FileReadOnly)
+		result, flag, err := execute(file, object.NewString(make([]byte, 1)))
+		if err != nil {
+			t.Fatalf("readhexstring with non-hex bytes: %v", err)
 		}
-		if !reflect.DeepEqual(context.OperandStack.values, before) {
-			t.Fatal("operand stack changed after invalid digit")
+		got, err := result.Value.(*object.String).Bytes()
+		if err != nil || !bytes.Equal(got, []byte{0x41}) {
+			t.Fatalf("decoded = %x, %v; want 41", got, err)
 		}
-		got, _ := target.Bytes()
-		if string(got) != "zz" {
-			t.Fatalf("target changed to %q", got)
+		if flag.Kind != object.BooleanKind || flag.Value != true {
+			t.Fatalf("completion = %#v; want true", flag)
 		}
 	})
 	t.Run("read-only target rejected", func(t *testing.T) {

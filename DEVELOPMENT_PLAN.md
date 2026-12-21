@@ -3110,3 +3110,11 @@
 - [x] Retain Discard failure/short-discard handling and group tests in object/object_test.go.
 - [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and Lexer/Parser 100% statement coverage.
 - Plan: docs/plans/2026-12-21-input-flushfile-drain-eof-increment-1614.md.
+
+## Increment 1615 — readhexstring ignores non-hexadecimal input
+- [x] Ignore all non-hexadecimal input bytes, not only whitespace.
+- [x] Pair hexadecimal nibbles across ignored bytes.
+- [x] Preserve EOF padding and partial result behavior.
+- [x] Keep regression coverage in vm/vm_test.go; no new test file.
+- [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and Lexer/Parser 100% statement coverage.
+- Plan: docs/plans/2026-12-21-readhexstring-ignore-nonhex-increment-1615.md.
