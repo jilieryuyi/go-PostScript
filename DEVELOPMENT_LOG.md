@@ -4579,3 +4579,13 @@
 - Reused the existing blockingFileFlusher helper; no new test file.
 - Source commit: df628deabbd0d9cd6c400c6dd4ffda495f444e42.
 - CI run for this source commit pending lookup. No test success is claimed.
+
+
+## 2026-12-21 — Increment 1778: Write queued behind failing endpoint Close
+- Extended the existing blockingFileCloser helper with an optional configured error, preserving its existing successful-close behavior.
+- Added TestFileCloseSerializesWaitingWriteWhenEndpointCloseFails in object/object_test.go.
+- The test blocks Close inside the endpoint closer, starts a concurrent Write, then releases Close with a configured error.
+- Verified Close propagates the endpoint error, the Write observes the terminal closed-file error and cannot mutate output, and repeated Close does not call the endpoint again.
+- No new test file was created.
+- Source commit: 9ff82fa7b914476c2de3c642c5aec0eaecc43839.
+- CI run for this source commit pending lookup. No test success is claimed.
