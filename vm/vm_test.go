@@ -31542,6 +31542,75 @@ func (r *vmDataAndErrorReader) Read(p []byte) (int, error) {
 	return copy(p, r.data), r.err
 }
 
+func TestFileStringReadAccessErrorsPreserveStreamForRead(t *testing.T) {
+	for _, operator := range []string{"readstring", "readhexstring", "readline"} {
+		t.Run(operator, func(t *testing.T) {
+			registry, err := NewStandardOperatorRegistryWithError()
+			if err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(8, 4, 64)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, registry, 16)
+			if err != nil {
+				t.Fatal(err)
+			}
+			closer := &vmCountingCloser{}
+			file, err := object.NewFile(strings.NewReader("ABC"), nil, closer, object.FileReadOnly)
+			if err != nil {
+				t.Fatal(err)
+			}
+			fileValue := object.Object{Kind: object.FileKind, Value: file}
+			target := object.StringFromText("zz")
+			if err := target.SetAccess(object.ReadOnly); err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(fileValue); err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: target}); err != nil {
+				t.Fatal(err)
+			}
+			before := append([]object.Object(nil), context.OperandStack.values...)
+			failedProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: operator, Executable: true}}}
+			if err := interpreter.Execute(failedProgram); err == nil || !strings.Contains(err.Error(), "invalidaccess") {
+				t.Fatalf("%s with read-only target error = %v; want invalidaccess", operator, err)
+			}
+			if !reflect.DeepEqual(context.OperandStack.values, before) {
+				t.Fatalf("operands after %s access error = %#v; want %#v", operator, context.OperandStack.values, before)
+			}
+			if got, err := target.Bytes(); err != nil || string(got) != "zz" {
+				t.Fatalf("target after %s access error = %q, %v; want zz", operator, got, err)
+			}
+			if file.IsClosed() || closer.calls != 0 {
+				t.Fatalf("file lifecycle after %s access error: closed=%v close calls=%d; want open / 0", operator, file.IsClosed(), closer.calls)
+			}
+
+			context.OperandStack.Clear()
+			if err := context.OperandStack.Push(fileValue); err != nil {
+				t.Fatal(err)
+			}
+			readProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "read", Executable: true}}}
+			if err := interpreter.Execute(readProgram); err != nil {
+				t.Fatalf("read after %s access error: %v", operator, err)
+			}
+			if context.OperandStack.Len() != 2 {
+				t.Fatalf("read result after %s access error = %#v; want character and true", operator, context.OperandStack.values)
+			}
+			char, flag := context.OperandStack.values[0], context.OperandStack.values[1]
+			if char.Kind != object.IntegerKind || char.Value != int64('A') ||
+				flag.Kind != object.BooleanKind || flag.Value != true {
+				t.Fatalf("read after %s access error = %#v / %#v; want A / true", operator, char, flag)
+			}
+			if file.IsClosed() || closer.calls != 0 {
+				t.Fatalf("file lifecycle after recovery read: closed=%v close calls=%d; want open / 0", file.IsClosed(), closer.calls)
+			}
+		})
+	}
+}
+
 func TestFileStringReadersPropagateDeferredReaderErrorsAtomically(t *testing.T) {
 	registry, err := NewStandardOperatorRegistryWithError()
 	if err != nil {
