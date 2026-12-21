@@ -3925,7 +3925,6 @@ func integerDivisionOperator(c *ExecutionContext, operator string) error {
 func operatorIDiv(c *ExecutionContext) error { return integerDivisionOperator(c, "idiv") }
 func operatorMod(c *ExecutionContext) error  { return integerDivisionOperator(c, "mod") }
 
-
 // fileOperand validates a runtime File object without consuming its operand.
 func fileOperand(value object.Object, operator string) (*object.File, error) {
 	if value.Kind != object.FileKind {
@@ -3944,10 +3943,16 @@ func operatorRead(c *ExecutionContext) error {
 		return fmt.Errorf("vm: read requires an available execution context and operand stack")
 	}
 	value, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	file, err := fileOperand(value, "read")
-	if err != nil { return err }
-	if c.OperandStack.Len() >= c.OperandStack.Limit() { return ErrStackOverflow }
+	if err != nil {
+		return err
+	}
+	if c.OperandStack.Len() >= c.OperandStack.Limit() {
+		return ErrStackOverflow
+	}
 	var one [1]byte
 	n, readErr := file.Read(one[:])
 	if n == 1 {
@@ -3958,7 +3963,9 @@ func operatorRead(c *ExecutionContext) error {
 		c.OperandStack.values[len(c.OperandStack.values)-1] = object.Object{Kind: object.BooleanKind, Value: false}
 		return nil
 	}
-	if readErr != nil { return fmt.Errorf("vm: read: %w", readErr) }
+	if readErr != nil {
+		return fmt.Errorf("vm: read: %w", readErr)
+	}
 	return fmt.Errorf("vm: read: file reader made no progress")
 }
 
@@ -3968,17 +3975,31 @@ func operatorWrite(c *ExecutionContext) error {
 		return fmt.Errorf("vm: write requires an available execution context and operand stack")
 	}
 	fileValue, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	charValue, err := c.OperandStack.Peek(1)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	file, err := fileOperand(fileValue, "write")
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	char, err := integerOperand(charValue, "write")
-	if err != nil { return err }
-	if char < 0 || char > 255 { return fmt.Errorf("vm: write byte value %d out of range [0,255]", char) }
+	if err != nil {
+		return err
+	}
+	if char < 0 || char > 255 {
+		return fmt.Errorf("vm: write byte value %d out of range [0,255]", char)
+	}
 	n, writeErr := file.Write([]byte{byte(char)})
-	if writeErr != nil { return fmt.Errorf("vm: write: %w", writeErr) }
-	if n != 1 { return io.ErrShortWrite }
+	if writeErr != nil {
+		return fmt.Errorf("vm: write: %w", writeErr)
+	}
+	if n != 1 {
+		return io.ErrShortWrite
+	}
 	_, _ = c.OperandStack.Pop()
 	_, _ = c.OperandStack.Pop()
 	return nil
@@ -3990,10 +4011,16 @@ func operatorCloseFile(c *ExecutionContext) error {
 		return fmt.Errorf("vm: closefile requires an available execution context and operand stack")
 	}
 	value, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	file, err := fileOperand(value, "closefile")
-	if err != nil { return err }
-	if err := file.Close(); err != nil { return fmt.Errorf("vm: closefile: %w", err) }
+	if err != nil {
+		return err
+	}
+	if err := file.Close(); err != nil {
+		return fmt.Errorf("vm: closefile: %w", err)
+	}
 	_, _ = c.OperandStack.Pop()
 	return nil
 }
@@ -4169,7 +4196,7 @@ func operatorReadLine(c *ExecutionContext) error {
 			terminated = true
 			next, nextErr := readStreamByte(file, "readline")
 			if nextErr == nil && next != '\n' {
-				if err := file.UnreadByte(next); err != nil {
+				if err := file.UnreadByte(); err != nil {
 					return err
 				}
 			} else if nextErr != nil && nextErr != io.EOF {
