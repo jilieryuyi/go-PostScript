@@ -4172,3 +4172,13 @@
 - [ ] gofmt and test/analysis gates.
 - [ ] Hosted CI reconciliation.
 - Plan: `docs/plans/2026-12-21-vm-readline-deferred-eof-increment-1687.md`.
+
+
+## Increment 1688 — IMPLEMENTED / CI PENDING
+- [x] Added readline destination-capacity/rangecheck regression.
+- [x] Added deferred non-EOF error coverage for CR lookahead and retry.
+- [x] Asserted operand preservation, unread LF, and no close on reader error.
+- [x] Corrected escaped LF/CR source literals in the preceding EOF table.
+- [ ] gofmt and test/analysis gates.
+- [ ] Hosted CI reconciliation.
+- Plan: `docs/plans/2026-12-21-vm-readline-capacity-errors-increment-1688.md`.
