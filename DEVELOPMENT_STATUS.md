@@ -2396,3 +2396,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
 - [ ] Hosted CI terminal result pending.
 - Plan archive: docs/plans/2026-12-22-basic-stack-operator-atomicity-increment-2036.md.
+
+
+## Increment 2037 — IMPLEMENTED / VALIDATION PENDING
+- [x] countdictstack at full operand capacity returns ErrStackOverflow and preserves exact operands.
+- [x] countdictstack reports permanent dictionary base plus temporary scope depth.
+- [x] Dictionary-stack depth remains unchanged by inspection.
+- [x] Reused vm/vm_test.go; no production change or additional test file.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
+- [ ] Hosted CI terminal result pending.
+- Plan archive: docs/plans/2026-12-22-countdictstack-capacity-scope-depth-increment-2037.md.
