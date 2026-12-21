@@ -10,12 +10,12 @@ Verify that a failed input Flush caused by repeated zero-progress reads preserve
 - Reuse existing fixture and test file; no new test file and no production change unless the regression reveals a defect.
 
 ## Validation
-- [ ] gofmt
-- [ ] focused File Flush test
+- [ ] gofmt (not yet run)
+- [ ] focused File Flush test (not yet run)
 - [ ] full `go test ./...`
 - [ ] Race
 - [ ] configured Fuzz and Vet
-- [ ] hosted Go CI
+- [x] Hosted Go CI #5263 (`50864442797`) created for test commit `a7744105`; its test job is queued.
 - [ ] coverage gates
 
 ## Progress
