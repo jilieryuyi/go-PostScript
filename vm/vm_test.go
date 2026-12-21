@@ -29278,15 +29278,25 @@ func TestTokenOperatorRemainderInheritsReadOnlyAccess(t *testing.T) {
 
 func TestFileReadWriteAndClosefileOperators(t *testing.T) {
 	registry, err := NewStandardOperatorRegistryWithError()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	context, err := NewExecutionContext(8, 4, 100)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	interpreter, err := NewInterpreter(context, registry, 32)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	readFile, err := object.NewFile(strings.NewReader("A"), nil, nil, object.FileReadOnly)
-	if err != nil { t.Fatal(err) }
-	if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: readFile}); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: readFile}); err != nil {
+		t.Fatal(err)
+	}
 	if err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "read", Executable: true}}}); err != nil {
 		t.Fatalf("read first byte: %v", err)
 	}
@@ -29298,7 +29308,9 @@ func TestFileReadWriteAndClosefileOperators(t *testing.T) {
 	if err != nil || char.Kind != object.IntegerKind || char.Value != int64('A') {
 		t.Fatalf("read character = %#v, %v; want 65", char, err)
 	}
-	if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: readFile}); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: readFile}); err != nil {
+		t.Fatal(err)
+	}
 	if err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "read", Executable: true}}}); err != nil {
 		t.Fatalf("read EOF: %v", err)
 	}
@@ -29309,18 +29321,28 @@ func TestFileReadWriteAndClosefileOperators(t *testing.T) {
 
 	output := &bytes.Buffer{}
 	writeFile, err := object.NewFile(nil, output, nil, object.FileWriteOnly)
-	if err != nil { t.Fatal(err) }
-	if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64('Z')}); err != nil { t.Fatal(err) }
-	if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: writeFile}); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64('Z')}); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: writeFile}); err != nil {
+		t.Fatal(err)
+	}
 	if err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "write", Executable: true}}}); err != nil {
 		t.Fatalf("write byte: %v", err)
 	}
 	if got := output.String(); got != "Z" {
 		t.Fatalf("written output = %q, want Z", got)
 	}
-	if context.OperandStack.Len() != 0 { t.Fatalf("stack after write = %d, want 0", context.OperandStack.Len()) }
+	if context.OperandStack.Len() != 0 {
+		t.Fatalf("stack after write = %d, want 0", context.OperandStack.Len())
+	}
 
-	if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: writeFile}); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: writeFile}); err != nil {
+		t.Fatal(err)
+	}
 	if err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "closefile", Executable: true}}}); err != nil {
 		t.Fatalf("closefile: %v", err)
 	}
@@ -29331,26 +29353,37 @@ func TestFileReadWriteAndClosefileOperators(t *testing.T) {
 
 func TestFileOperatorsRejectInvalidOperandsAtomically(t *testing.T) {
 	registry, err := NewStandardOperatorRegistryWithError()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	cases := []struct {
-		name string
+		name     string
 		operator string
-		values []object.Object
+		values   []object.Object
 	}{
 		{name: "read wrong type", operator: "read", values: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}}},
 		{name: "read malformed file", operator: "read", values: []object.Object{{Kind: object.FileKind, Value: "not a file"}}},
 		{name: "write out of byte range", operator: "write", values: []object.Object{{Kind: object.IntegerKind, Value: int64(256)}, {Kind: object.FileKind, Value: func() *object.File { f, _ := object.NewFile(nil, &bytes.Buffer{}, nil, object.FileWriteOnly); return f }()}}},
-		{name: "write read-only file", operator: "write", values: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}, {Kind: object.FileKind, Value: func() *object.File { f, _ := object.NewFile(strings.NewReader("x"), nil, nil, object.FileReadOnly); return f }()}}},
+		{name: "write read-only file", operator: "write", values: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}, {Kind: object.FileKind, Value: func() *object.File {
+			f, _ := object.NewFile(strings.NewReader("x"), nil, nil, object.FileReadOnly)
+			return f
+		}()}}},
 		{name: "closefile wrong type", operator: "closefile", values: []object.Object{{Kind: object.BooleanKind, Value: true}}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			context, err := NewExecutionContext(8, 4, 100)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			interpreter, err := NewInterpreter(context, registry, 32)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			for _, value := range tc.values {
-				if err := context.OperandStack.Push(value); err != nil { t.Fatal(err) }
+				if err := context.OperandStack.Push(value); err != nil {
+					t.Fatal(err)
+				}
 			}
 			before := append([]object.Object(nil), context.OperandStack.values...)
 			program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: tc.operator, Executable: true}}}
