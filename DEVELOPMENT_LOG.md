@@ -4837,3 +4837,11 @@
 - Asserted the failed readline preserves operands, the subsequent operation receives exact expected bytes, and the file remains open.
 - Reused vm/vm_test.go; no production change or additional test file.
 - Validation and hosted CI pending; no test success is claimed.
+
+
+## 2026-12-22 — Increment 1809: repair cross-operator test and cover readhexstring
+- Inspected the previous increment and found an unused local object in its test function, which would prevent the vm package tests from compiling.
+- Removed the unused variable and generalized the existing table-driven test.
+- Added readhexstring recovery after a one-shot readline CR-lookahead error; the subsequent operator must decode the next hexadecimal byte.
+- Reused vm/vm_test.go; no production change or additional test file.
+- Formatting, tests, and hosted CI validation pending; no test success is claimed.
