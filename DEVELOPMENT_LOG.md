@@ -2747,3 +2747,10 @@
 - Added nil-context and missing-operand-stack checks before dereferences.
 - Added table-driven regressions to existing vm/vm_test.go.
 - Hosted formatting and full CI validation pending.
+
+
+## 2026-12-21 — Increment 1576 search context guards
+- Audited the shared stringSearch helper and found it dereferenced the context and operand stack without validation.
+- Added descriptive context and operand-stack validation shared by search and anchoredsearch.
+- Added direct-call nil-context and missing-stack regression tests in vm/vm_test.go.
+- Hosted formatting and full CI validation pending.
