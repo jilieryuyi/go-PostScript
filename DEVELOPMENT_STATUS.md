@@ -4448,3 +4448,13 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: docs/plans/2026-12-21-object-file-shared-write-after-flush-increment-1730.md.
+
+
+## Increment 1731 — IMPLEMENTED / CI PENDING
+- [x] Added repeated input Flush regression; verifies three Flush calls remain at EOF without consulting the scripted post-EOF reader result.
+- [x] Added partial shared-write-with-error regression after EOF; verifies the successfully appended prefix becomes available/readable while the writer error is propagated.
+- [x] Verified EOF is observable again after consuming the appended prefix.
+- [x] Reused object/object_test.go and existing File.Flush test group; no new test file or production change.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: docs/plans/2026-12-21-object-file-repeated-flush-partial-shared-write-increment-1731.md.
