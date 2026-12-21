@@ -3837,3 +3837,13 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
 - [ ] Hosted CI reconciliation and fixes if needed.
 - Plan: `docs/plans/2026-12-21-vm-readline-capacity-errors-increment-1688.md`.
+
+
+## Increment 1689 — Recoverable CR lookahead errors
+- [x] Add one-shot deferred-error reader fixture.
+- [x] Verify first readline propagates the deferred CR lookahead error without changing operands.
+- [x] Verify file remains open and a retry reads the following line successfully.
+- [x] Keep coverage in `vm/vm_test.go`.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
+- [ ] Hosted CI reconciliation and fixes if needed.
+- Plan: `docs/plans/2026-12-21-vm-readline-recoverable-cr-error-increment-1689.md`.
