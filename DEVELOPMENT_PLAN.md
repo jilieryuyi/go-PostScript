@@ -4577,3 +4577,14 @@
 - [ ] Monitor hosted CI and repair any evidenced failures. Current Go CI runs #5131–#5134 are queued with no executed job steps; latest source commit is 3fc1f8b593be265f580aa141e29db94c4b7587f0.
 - Status: implementation added; validation pending.
 - Plan: docs/plans/2026-12-21-object-file-shared-write-before-deferred-eof-increment-1772.md.
+
+
+## Increment 1773 — partial shared writes around deferred EOF
+- [x] Audit the shared endpoint state transition when Write appends a prefix and returns a non-nil error.
+- [x] Add a regression proving n>0 partial writes clear stale deferred EOF while preserving the writer error.
+- [x] Add a zero-byte failed-write control case proving EOF remains pending when no bytes were appended.
+- [x] Keep both cases and their small endpoint helper in object/object_test.go.
+- [ ] Run gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Monitor CI and repair any evidenced failures. CI state at planning time: #5135 queued, #5134 queued, #5133 queued, #5132 queued, #5131 queued, #5130 queued.
+- Status: regression coverage committed; validation pending.
+- Plan: docs/plans/2026-12-21-object-file-partial-shared-write-deferred-eof-increment-1773.md.
