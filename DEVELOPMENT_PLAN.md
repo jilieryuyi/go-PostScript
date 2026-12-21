@@ -4099,3 +4099,13 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
 - [ ] Hosted CI reconciliation and fixes if needed.
 - Plan: docs/plans/2026-12-21-object-file-no-progress-after-pushback-increment-1715.md.
+
+
+## Increment 1716 — pushback with data and deferred reader errors
+- [x] Extend existing deferred-read-error test with pushback + additional data + non-EOF error.
+- [x] Cover pushback + error without additional data.
+- [x] Assert exact returned bytes are delivered before the preserved deferred error.
+- [x] Reuse sequenceFileReader and object/object_test.go; no new helper or test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
+- [ ] Hosted CI reconciliation and fixes if needed.
+- Plan: docs/plans/2026-12-21-object-file-pushback-data-deferred-error-increment-1716.md.
