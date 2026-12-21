@@ -5162,3 +5162,10 @@
 - [x] Verified a later successful non-empty write clears EOF and makes the appended byte readable.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI acceptance.
 - Plan: `docs/plans/2026-12-22-file-readwrite-zero-length-write-eof-increment-1845.md`. Implementation committed; validation pending.
+
+## Increment 1846 — failed shared-endpoint writes preserve EOF
+- [x] Added a comparable shared reader/writer test double that returns zero progress.
+- [x] Verified File.Write reports io.ErrShortWrite for a zero-progress nil-error write.
+- [x] Verified unsuccessful write preserves EOF/pending state and subsequent reads remain at EOF.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI acceptance.
+- Plan: `docs/plans/2026-12-22-file-readwrite-failed-write-preserves-eof-increment-1846.md`. Implementation committed; validation pending.
