@@ -5081,3 +5081,10 @@
 - Verified the failed call preserves pushback, clears stale EOF, and does not duplicate published bytes; subsequent reads preserve byte order. A later successful Flush drains input and latches stable EOF.
 - No production change was made; validation and hosted CI remain pending.
 
+
+## 2026-12-22 — Increment 1879: partial shared Write error with pushback
+- Extended the existing shared Write regression matrix with the combined positive-partial-count/error and UnreadByte/deferred-EOF state.
+- Verified the pushed-back byte remains first, the accepted output byte follows, the original writer error is returned, and EOF is subsequently observable.
+- Reused the existing object test file and fixture; no production change.
+- Local execution and hosted CI validation remain pending.
+
