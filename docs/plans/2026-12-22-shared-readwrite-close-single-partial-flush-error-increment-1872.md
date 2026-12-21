@@ -14,7 +14,7 @@ Cover Close's single-error branch when a shared ReadWrite output Flush publishes
 - [ ] focused Close tests (not run in this environment)
 - [ ] full `go test ./...`
 - [ ] Race, configured Fuzz, Vet, coverage gates
-- [ ] hosted Go CI
+- [x] Hosted Go CI #5268 (`50865734550`) created for test commit `6dc78897`; its `test` job is queued with no executed steps.
 
 ## Progress
 - [x] Regression test added using the existing shared endpoint fixture.
