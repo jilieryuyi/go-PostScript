@@ -32065,6 +32065,7 @@ func TestFileStringReadersPropagateCloseErrorsAfterPartialEOF(t *testing.T) {
 	}{
 		{name: "readstring", operator: "readstring", input: []byte("A")},
 		{name: "readhexstring", operator: "readhexstring", input: []byte("41")},
+		{name: "readhexstring odd nibble", operator: "readhexstring", input: []byte("4")},
 		{name: "readline", operator: "readline", input: []byte("A")},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
