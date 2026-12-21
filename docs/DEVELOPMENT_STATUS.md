@@ -9161,3 +9161,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Focused/full tests, Race, Fuzz, Vet, coverage, and hosted CI acceptance remain pending.
 - Completion: implementation/test authoring 100%, runtime/CI validation pending.
 - Test commits: `bc2cd032a8ac52b4ef9bd8e5e4d4c7995e42a570`, formatting follow-up `6042cb7271f5080729b8ba2a3a41c821e902de19`; plan `e179ab6cdc8fc5dd3b796223b7323f7e333a6e26`.
+
+
+## Increment 2029 — Dictionary copy lower-stack preservation
+- [x] Added an unrelated lower-stack sentinel to both dictionary-copy access-precedence failure scenarios.
+- [x] Asserted full-stack equality after failure, including sentinel, source, and destination operands.
+- [x] Retained destination-entry snapshot assertion for the readable capacity-failure scenario.
+- [x] No production change or new test file; reused `vm/vm_test.go`.
+- [ ] Focused/full tests, Race, Fuzz, Vet, coverage, and hosted CI acceptance pending.
+- Completion: regression authoring 100%; runtime/CI validation pending.
+- Test commits: `9e4b53c90afbca9f8b4373a08696e312a6718edf`, formatting follow-up `24624c24fd4eaf774d2772300ee07c630a6713f6`; plan commit `bf0e2163dbc0543336d3148cc25f6d85ea8b200c`.
