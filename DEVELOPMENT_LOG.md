@@ -5866,3 +5866,10 @@
 - Failure assertions ensure rejected parent writes preserve the full operand stack and backing Children.
 - No production defect found; no production change or additional test file.
 - Test commit: edb9eb1f79e878af4696486a7b20c7cb6b6f0c8a. Local Go validation not executed; hosted CI pending.
+
+
+## 2026-12-22 — Increment 1991
+- Added regression coverage applying noaccess to a Procedure interval view and observing the restriction through the parent alias and a sibling view created earlier.
+- Verified reads and execution fail through the parent alias. Verified attempting to raise access from NoAccess to ReadOnly fails without mutating operand stack or shared access state.
+- No production defect found; no production change or additional test file.
+- Test commit: ca0fbbb15a8383607d13febd0da867a02a4d475f. Local Go validation not executed; hosted CI pending.
