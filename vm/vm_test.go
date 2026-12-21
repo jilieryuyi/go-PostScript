@@ -31521,7 +31521,40 @@ func TestFileOperatorsRejectInvalidOperandsAtomically(t *testing.T) {
 				t.Fatalf("operands changed on error: got %#v, want %#v", context.OperandStack.values, before)
 			}
 		})
-	}
+	}	t.Run("write file access matrix", func(t *testing.T) {
+		for _, mode := range []object.FileAccess{object.FileReadOnly, object.FileWriteOnly, object.FileReadWrite} {
+			mode := mode
+			t.Run(fmt.Sprintf("access-%d", mode), func(t *testing.T) {
+				var reader io.Reader
+				var writer io.Writer
+				if mode == object.FileReadOnly || mode == object.FileReadWrite { reader = strings.NewReader("input") }
+				output := &bytes.Buffer{}
+				if mode == object.FileWriteOnly || mode == object.FileReadWrite { writer = output }
+				file, err := object.NewFile(reader, writer, nil, mode)
+				if err != nil { t.Fatal(err) }
+				context, err := NewExecutionContext(4, 2, 32)
+				if err != nil { t.Fatal(err) }
+				interpreter, err := NewInterpreter(context, registry, 8)
+				if err != nil { t.Fatal(err) }
+				char := int64(0x41)
+				if mode == object.FileReadOnly { char = 256 }
+				if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: char}); err != nil { t.Fatal(err) }
+				if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil { t.Fatal(err) }
+				before := append([]object.Object(nil), context.OperandStack.values...)
+				err = interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "write", Executable: true}}})
+				if mode == object.FileReadOnly {
+					if err == nil || !strings.Contains(err.Error(), "not writable") { t.Fatalf("write read-only error = %v; want not-writable access error before rangecheck", err) }
+					if !reflect.DeepEqual(context.OperandStack.values, before) { t.Fatalf("write changed operands after access error: got %#v, want %#v", context.OperandStack.values, before) }
+					if output.Len() != 0 { t.Fatalf("write on read-only file emitted %q", output.String()) }
+					return
+				}
+				if err != nil { t.Fatalf("write with access %d: %v", mode, err) }
+				if output.String() != "A" { t.Fatalf("write output = %q; want A", output.String()) }
+				if context.OperandStack.Len() != 0 { t.Fatalf("write successful stack = %#v; want empty", context.OperandStack.values) }
+			})
+		}
+	})
+
 }
 
 func TestFileTypeAndIdentityOperators(t *testing.T) {
