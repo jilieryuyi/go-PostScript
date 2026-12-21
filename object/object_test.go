@@ -15639,6 +15639,8 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 		}{
 			{name: "discard error", discardErr: discardErr, wantErr: discardErr},
 			{name: "partial discard", discardN: 0, wantErr: io.ErrUnexpectedEOF},
+			{name: "negative discard count", discardN: -1, wantErr: io.ErrUnexpectedEOF},
+			{name: "oversized discard count", discardN: 2, wantErr: io.ErrUnexpectedEOF},
 		}
 		for _, tc := range cases {
 			t.Run(tc.name, func(t *testing.T) {
