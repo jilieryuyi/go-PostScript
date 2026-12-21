@@ -1570,3 +1570,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Local formatting, focused/full tests, Race, configured Fuzz, Vet, hosted CI completion.
 - [ ] Validation pending; no local Go execution is claimed.
 - Audit: docs/plans/2026-12-22-cvi-cvr-conversion-boundaries-increment-1948.md.
+
+
+## Increment 1949 — AUDIT / REGRESSION TEST COMPLETE / VALIDATION PENDING
+- [x] Existing array/string interval, aliasing, overlap and permission suites reviewed.
+- [x] `get` / `put` malformed runtime payloads covered.
+- [x] String byte values 0/255 accepted; -1/256, wrong type and invalid index rejected.
+- [x] Failure stack and backing-string atomicity asserted.
+- [ ] Local formatting, focused/full tests, Race, configured Fuzz, Vet, hosted CI completion.
+- [ ] Validation pending; no local Go execution is claimed.
+- Audit: docs/plans/2026-12-22-array-string-get-put-cross-audit-increment-1949.md.
