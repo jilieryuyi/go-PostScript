@@ -4209,3 +4209,12 @@
 - [ ] gofmt and test/analysis gates.
 - [ ] Hosted CI reconciliation.
 - Plan: `docs/plans/2026-12-21-vm-token-readline-chunked-crlf-increment-1691.md`.
+
+
+## Increment 1702 — IMPLEMENTED / CI PENDING
+- [x] Added retry-after-close-error assertions to the existing table-driven readstring/readhexstring/readline partial-EOF test.
+- [x] Verified closed-file retry errors preserve operand stack and destination bytes.
+- [x] Verified the underlying closer is not called a second time.
+- [ ] gofmt and test/analysis gates.
+- [ ] Hosted CI reconciliation.
+- Plan: docs/plans/2026-12-21-vm-string-reader-close-error-retry-increment-1702.md.
