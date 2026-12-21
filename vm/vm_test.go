@@ -29947,6 +29947,66 @@ func TestReadStringThenReadHexStringContinuesFileStream(t *testing.T) {
 	}
 }
 
+func TestReadLineThenReadStringContinuesAfterCRLF(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(8, 4, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	closer := &vmCountingCloser{}
+	file, err := object.NewFile(strings.NewReader("line\r\nAB"), nil, closer, object.FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fileObject := object.Object{Kind: object.FileKind, Value: file}
+	execute := func(operator string, target *object.String) ([]byte, bool) {
+		t.Helper()
+		context.OperandStack.Clear()
+		if err := context.OperandStack.Push(fileObject); err != nil {
+			t.Fatal(err)
+		}
+		if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: target}); err != nil {
+			t.Fatal(err)
+		}
+		program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: operator, Executable: true}}}
+		if err := interpreter.Execute(program); err != nil {
+			t.Fatalf("%s: %v", operator, err)
+		}
+		if context.OperandStack.Len() != 2 {
+			t.Fatalf("%s stack = %#v; want string and boolean", operator, context.OperandStack.values)
+		}
+		result, flag := context.OperandStack.values[0], context.OperandStack.values[1]
+		if result.Kind != object.StringKind || flag.Kind != object.BooleanKind {
+			t.Fatalf("%s result = %#v / %#v; want string / boolean", operator, result, flag)
+		}
+		data, err := result.Value.(*object.String).Bytes()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if file.IsClosed() || closer.calls != 0 {
+			t.Fatalf("%s file lifecycle: closed=%v close calls=%d; want open / 0", operator, file.IsClosed(), closer.calls)
+		}
+		return data, flag.Value.(bool)
+	}
+
+	if got, terminated := execute("readline", object.NewString(make([]byte, 8))); !terminated || !bytes.Equal(got, []byte("line")) {
+		t.Fatalf("readline result = %q, %v; want line, true", got, terminated)
+	}
+	if got, complete := execute("readstring", object.NewString(make([]byte, 2))); !complete || !bytes.Equal(got, []byte("AB")) {
+		t.Fatalf("readstring after CRLF = %q, %v; want AB, true", got, complete)
+	}
+	if file.IsClosed() || closer.calls != 0 {
+		t.Fatalf("file lifecycle after readline/readstring: closed=%v close calls=%d; want open / 0", file.IsClosed(), closer.calls)
+	}
+}
+
 func TestReadLineOperatorTerminatorsAndBoundaries(t *testing.T) {
 	registry, err := NewStandardOperatorRegistryWithError()
 	if err != nil {
