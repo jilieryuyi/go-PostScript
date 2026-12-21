@@ -2593,7 +2593,7 @@ func operatorStringToken(c *ExecutionContext, value object.Object) error {
 	if err != nil {
 		return err
 	}
-	if hasToken && isAtomicTokenObject(tokenObject) && endOffset < len(source) {
+	if hasToken && !hasBinaryTokenPrefix(source) && isAtomicTokenObject(tokenObject) && endOffset < len(source) {
 		terminator := source[endOffset]
 		if isPostScriptWhitespace(terminator) || terminator == ')' || terminator == '>' || terminator == ']' {
 			endOffset++
@@ -2748,6 +2748,23 @@ func parseOneTokenSource(source []byte) (object.Object, int, bool, error) {
 
 func isCompositeOrStringStart(value byte) bool {
 	return value == '(' || value == '[' || value == '{' || value == '<' || value >= 0x80
+}
+
+func hasBinaryTokenPrefix(source []byte) bool {
+	for i := 0; i < len(source); {
+		if isPostScriptWhitespace(source[i]) {
+			i++
+			continue
+		}
+		if source[i] == '%' {
+			for i < len(source) && source[i] != '\n' && source[i] != '\r' {
+				i++
+			}
+			continue
+		}
+		return source[i] >= 0x80
+	}
+	return false
 }
 
 func isAtomicTokenObject(value object.Object) bool {
