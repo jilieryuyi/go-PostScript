@@ -4350,3 +4350,11 @@
 - [ ] gofmt and test/analysis gates.
 - [ ] Hosted CI reconciliation.
 - Plan: docs/plans/2026-12-21-object-file-repeated-pushback-deferred-eof-increment-1718.md.
+
+
+## Increment 1719 — IMPLEMENTED / CI PENDING
+- [x] Fixed stale UnreadByte eligibility after invalid ordinary reader counts.
+- [x] Added regression coverage in the consolidated object test file.
+- [ ] gofmt and test/analysis gates.
+- [ ] Hosted CI reconciliation.
+- Plan: docs/plans/2026-12-21-object-file-invalid-count-clears-unread-increment-1719.md.
