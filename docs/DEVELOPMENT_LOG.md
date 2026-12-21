@@ -8600,3 +8600,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Rejection cases preserve the full operand stack and backing Procedure children. No production defect was established; production implementation was left unchanged.
 - No new test file created. Test commits: `bc2cd032a8ac52b4ef9bd8e5e4d4c7995e42a570`, formatting follow-up `6042cb7271f5080729b8ba2a3a41c821e902de19`; plan: `e179ab6cdc8fc5dd3b796223b7323f7e333a6e26`.
 - Validation remains pending; the GitHub editing workflow does not provide a checked-out repository for running Go tests. No test pass is claimed.
+
+
+## Increment 2029 — 2026-12-22: Dictionary copy lower-stack preservation
+- Audited the existing Dictionary copy access-precedence tests and found both cases only placed source/destination on the operand stack. Extended the existing test with a distinct lower sentinel to ensure failures preserve unrelated caller operands too.
+- Both precedence cases compare the entire operand stack after failure. The full-capacity/readable-destination case also verifies entries remain unchanged.
+- No production change and no new test file; reused and formatted the existing test function in `vm/vm_test.go`.
+- Test commits: `9e4b53c90afbca9f8b4373a08696e312a6718edf`, formatting follow-up `24624c24fd4eaf774d2772300ee07c630a6713f6`; plan `bf0e2163dbc0543336d3148cc25f6d85ea8b200c`.
+- Runtime tests and hosted CI remain pending; no test pass is claimed.
