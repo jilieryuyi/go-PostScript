@@ -4021,3 +4021,10 @@
 - The pushed-back byte is returned when the underlying read makes no progress; a subsequent (0, nil) read invalidates UnreadByte eligibility.
 - Formatting, local execution, and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-object-file-no-progress-after-pushback-increment-1715.md.
+
+
+## 2026-12-21 — Increment 1716: pushback with data and deferred reader errors
+- Extended TestFileReadDefersErrorsUntilReturnedBytesAreConsumed with two sequenceFileReader cases: additional bytes plus non-EOF error, and error without additional bytes.
+- Both assert that the pushed-back byte and any additional bytes are returned before the original deferred error.
+- Formatting, local execution, and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-object-file-pushback-data-deferred-error-increment-1716.md.
