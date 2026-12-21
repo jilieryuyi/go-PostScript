@@ -3245,3 +3245,11 @@
 - [x] Reused vm/vm_test.go and its existing file operator test group; no new test file.
 - [ ] Complete remaining file operator coverage audit and hosted CI acceptance.
 - Plan: docs/plans/2026-12-21-file-operator-contract-audit-increment-1630.md.
+
+
+## Increment 1630 — File operator contract audit (continued)
+- [x] Audited bytesavailable known/unknown/EOF and pushback behavior against existing regression coverage.
+- [x] Audited token scanner delimiter and operand-stack coverage against existing regression coverage.
+- [x] Added closefile underlying Close error propagation regression; verifies errors.Is, operand preservation, and exactly one host Close call.
+- [x] Reused vm/vm_test.go; no additional test file.
+- [ ] Hosted CI acceptance and remaining edge-case review.

@@ -29285,6 +29285,42 @@ func TestTokenOperatorRemainderInheritsReadOnlyAccess(t *testing.T) {
 	}
 }
 
+func TestCloseFileOperatorPropagatesCloseErrorAtomically(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	closeErr := errors.New("underlying close failed")
+	closer := &vmCountingCloser{err: closeErr}
+	file, err := object.NewFile(nil, nil, closer, object.FileWriteOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(4, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	value := object.Object{Kind: object.FileKind, Value: file}
+	if err := context.OperandStack.Push(value); err != nil {
+		t.Fatal(err)
+	}
+	before := append([]object.Object(nil), context.OperandStack.values...)
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "closefile", Executable: true}}}
+	if err := interpreter.Execute(program); !errors.Is(err, closeErr) {
+		t.Fatalf("closefile error = %v; want %v", err, closeErr)
+	}
+	if !reflect.DeepEqual(context.OperandStack.values, before) {
+		t.Fatalf("closefile consumed operand on error: got %#v, want %#v", context.OperandStack.values, before)
+	}
+	if closer.calls != 1 {
+		t.Fatalf("underlying Close calls = %d; want 1", closer.calls)
+	}
+}
+
 func TestFileReadWriteAndClosefileOperators(t *testing.T) {
 	registry, err := NewStandardOperatorRegistryWithError()
 	if err != nil {

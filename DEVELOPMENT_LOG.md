@@ -3343,3 +3343,10 @@
 - 测试复用 vm/vm_test.go，未增加测试文件。
 - 计划：docs/plans/2026-12-21-file-operator-contract-audit-increment-1630.md。
 - Hosted CI 待验证。
+
+
+## 2026-12-21 — Increment 1630: closefile error propagation
+- 补充 closefile 底层 Close 返回错误时的回归测试。
+- 验证原始错误可通过 errors.Is 识别，操作数栈不消费文件对象，底层 Close 只调用一次。
+- 同时复核 bytesavailable 的已知/未知长度、EOF、pushback，以及 token 的分隔符和栈错误测试。
+- 复用 vm/vm_test.go，未增加测试文件；CI 待验证。
