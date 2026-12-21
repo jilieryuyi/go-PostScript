@@ -2740,3 +2740,10 @@
 - Added descriptive nil-context and missing-operand-stack checks before dereferencing context.
 - Added table-driven regressions to existing vm/vm_test.go.
 - Hosted formatting and full CI validation pending.
+
+
+## 2026-12-21 — Increment 1575 array/mark context guards
+- Audited array, string, index, roll, mark, cleartomark, and counttomark direct-call paths.
+- Added nil-context and missing-operand-stack checks before dereferences.
+- Added table-driven regressions to existing vm/vm_test.go.
+- Hosted formatting and full CI validation pending.
