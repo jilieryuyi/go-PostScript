@@ -17889,3 +17889,45 @@ func TestFileCloseReleasesDeferredInputStateWithoutDraining(t *testing.T) {
 		t.Fatalf("repeated Close retried endpoint operations: Flush=%d Close=%d; want 1, 1", writer.flushes, closer.calls)
 	}
 }
+
+
+func TestFileCloseSerializesWaitingReadBehindCloseFlush(t *testing.T) {
+	flusher := &blockingFileFlusher{
+		started: make(chan struct{}),
+		release: make(chan struct{}),
+	}
+	closer := &countingFileCloser{}
+	file, err := NewFile(strings.NewReader("input"), flusher, closer, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	closeResult := make(chan error, 1)
+	go func() { closeResult <- file.Close() }()
+	<-flusher.started
+
+	readStarted := make(chan struct{})
+	readResult := make(chan error, 1)
+	go func() {
+		close(readStarted)
+		var one [1]byte
+		n, err := file.Read(one[:])
+		if n != 0 || err == nil || !strings.Contains(err.Error(), "closed") {
+			readResult <- fmt.Errorf("Read behind Close = %d, %v; want closed-file error", n, err)
+			return
+		}
+		readResult <- nil
+	}()
+	<-readStarted
+
+	close(flusher.release)
+	if err := <-closeResult; err != nil {
+		t.Fatalf("Close: %v", err)
+	}
+	if err := <-readResult; err != nil {
+		t.Fatal(err)
+	}
+	if flusher.calls != 1 || closer.calls != 1 || !file.IsClosed() {
+		t.Fatalf("Flush calls=%d Close calls=%d closed=%v; want 1, 1, true", flusher.calls, closer.calls, file.IsClosed())
+	}
+}
