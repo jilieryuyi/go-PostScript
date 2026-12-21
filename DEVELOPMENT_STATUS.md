@@ -3224,3 +3224,10 @@
 - [x] Grouped tests cover numeric ranges, exit/budget, array/string/dictionary iteration, dictionary pair order, and access-error operand preservation.
 - [x] `vm/vm_test.go` remains the single consolidated VM test module.
 - [ ] Hosted CI acceptance for the combined source changes pending.
+
+
+## Increment 1588 — ACCEPTED
+- [x] `for` and `forall` implemented and registered in the standard operator registry.
+- [x] Grouped tests retained in the existing `vm/vm_test.go`.
+- [x] Hosted CI #4131 passed for source commit `4444cad6b2fe797974deaa0989b12cc1111e62b7`: gofmt, full tests, Race Detector, Lexer/Parser/Token-stream Fuzz, go vet, and Lexer/Parser 100% statement coverage.
+- [x] No outstanding CI failures for the accepted source commit.

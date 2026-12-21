@@ -27,3 +27,12 @@ Close the confirmed standard-operator coverage gap for PostScript `for` and `for
 - [ ] Implement `forall`.
 - [ ] Add grouped tests in `vm/vm_test.go`.
 - [ ] Hosted CI acceptance.
+
+
+## Final validation
+- [x] `for` and `forall` are registered in the standard operator registry.
+- [x] `for` handles inclusive positive/negative numeric ranges, rejects zero increments, preserves integer precision, supports `exit`, and remains bounded by execution budget.
+- [x] `forall` snapshots arrays/procedures, strings, and dictionaries; enforces read access; yields string bytes as integers and dictionary key/value pairs in insertion order.
+- [x] Grouped VM regression tests remain in `vm/vm_test.go`.
+- [x] CI #4131 passed all gates, including formatting, full tests, race, three fuzz jobs, Vet, and Lexer/Parser 100% statement coverage.
+- [x] Increment 1588 accepted.

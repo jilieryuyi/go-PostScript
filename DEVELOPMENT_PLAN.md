@@ -2869,3 +2869,10 @@
 - [x] Enforced composite read access and prevalidated operand/execution-stack capacity before consuming source operands.
 - [x] Added grouped array/string/dictionary order and unreadable-array atomicity tests in existing `vm/vm_test.go`.
 - [ ] Full hosted CI validation for the combined `for`/`forall` increment pending.
+
+
+### Increment 1588 final acceptance
+- [x] Implemented and registered both `for` and `forall`.
+- [x] Added grouped semantic, range, access, iteration-order, failure-atomicity, `exit`, and execution-budget tests in `vm/vm_test.go`.
+- [x] CI #4131 for source commit `4444cad6b2fe797974deaa0989b12cc1111e62b7` completed successfully: formatting, full tests, Race, all three Fuzz jobs, Vet, and Lexer/Parser 100% statement-coverage gates passed.
+- [x] Increment 1588 accepted.
