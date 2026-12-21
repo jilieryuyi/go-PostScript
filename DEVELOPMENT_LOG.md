@@ -2585,3 +2585,11 @@
 - Verified rejected operations preserve the operand stack and valid destination bytes.
 - Reused vm/vm_test.go; no production code changes or new test file.
 - Hosted CI validation pending.
+
+
+## 2026-12-21 — Increment 1555 string interval aliasing
+- Recorded the incremental plan before implementation.
+- Added forward and backward overlapping getinterval-view to putinterval cases.
+- Added exact-end zero-length putinterval success and out-of-range failure atomicity.
+- Reused vm/vm_test.go; no production code changes or new test file.
+- Hosted CI validation pending.
