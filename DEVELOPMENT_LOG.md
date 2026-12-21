@@ -4384,3 +4384,12 @@
 - Added one consolidated post-Close regression test checking every relevant public method, no stream mutation, and one underlying close call.
 - Reused object/object_test.go; no extra test file. Validation and hosted CI remain pending.
 - Plan: docs/plans/2026-12-21-object-file-public-api-after-close-increment-1758.md.
+
+
+## 2026-12-21 — Increment 1759: Preserve nested Close error identity
+- Audited Close's combined-error path; `errors.Join` already retains both endpoint error chains.
+- Existing tests verified direct sentinel identity but did not explicitly verify nested `%w` causes from both Flush and Close simultaneously.
+- Added one consolidated test with independently wrapped root causes; verifies `errors.Is` reaches both, context remains visible, each endpoint runs once, and Close remains idempotent.
+- No production change was required; test remains in object/object_test.go.
+- Validation and hosted CI remain pending.
+- Plan: docs/plans/2026-12-21-object-file-nested-close-error-identity-increment-1759.md.
