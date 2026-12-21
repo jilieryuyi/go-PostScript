@@ -3639,3 +3639,10 @@
 - [x] Added read operator deferred non-EOF error propagation regression in vm/vm_test.go.
 - [ ] Complete remaining operator edge-case review and hosted CI acceptance.
 - Plan: docs/plans/2026-12-21-file-operator-contract-audit-increment-1630.md.
+
+
+## Increment 1630 — IN PROGRESS / CI PENDING
+- [x] Audited bytesavailable and token coverage, including pushback and delimiter behavior.
+- [x] Added closefile host Close error propagation and operand atomicity regression.
+- [x] Reused vm/vm_test.go without adding test files.
+- [ ] Hosted CI acceptance and remaining edge-case review.
