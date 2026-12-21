@@ -3131,3 +3131,6 @@
 - 测试继续集中在 object/object_test.go，没有新增测试文件。
 - 提交：4d53353；计划：docs/plans/2026-12-21-file-close-lifecycle-increment-1605.md。
 - Hosted CI 尚待运行。
+
+- 后续补充阻塞式 Writer 与并发 Close 测试，覆盖写操作与关闭之间的互斥顺序；使用 channel 协调，不依赖 sleep 计时。
+- 补充提交：c32d91a。
