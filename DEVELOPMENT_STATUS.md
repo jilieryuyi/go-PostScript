@@ -838,3 +838,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Added maximum-count and unknown-count-with-pushback regressions in the existing object test file.
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, coverage, and hosted CI.
 - Plan: `docs/plans/2026-12-22-bytes-available-pushback-overflow-increment-1834.md`.
+
+
+## Increment 1835 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added a regression for negative Len and Buffered values with no pushback; BytesAvailable must return the unknown sentinel (-1) without error.
+- [x] Reused object/object_test.go; no production change or additional test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, coverage, and hosted CI.
+- Plan: `docs/plans/2026-12-22-bytes-available-negative-counts-increment-1835.md`.
