@@ -38718,3 +38718,63 @@ func TestExecuteThreeLevelNestedErrorPropagationPreservesPartialResults(t *testi
 		}
 	}
 }
+
+func TestExecutionContextDictionaryInitializationFailureCanRetryWithoutLeaks(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(8, 1, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := context.InitializeDictionaries(registry); err == nil {
+		t.Fatal("InitializeDictionaries succeeded with capacity below permanent base requirement")
+	}
+	if context.SystemDictionary != nil || context.UserDictionary != nil || context.userDictionaryIdentity != nil {
+		t.Fatal("failed dictionary initialization retained permanent dictionary references")
+	}
+	if got := context.DictionaryStack.Len(); got != 0 {
+		t.Fatalf("dictionary depth after failed initialization = %d, want 0", got)
+	}
+
+	// Repair the configured capacity and retry on the same context. A failed
+	// initialization must not poison the context or leave a partial base behind.
+	context.DictionaryStack.limit = 2
+	if err := context.InitializeDictionaries(registry); err != nil {
+		t.Fatalf("InitializeDictionaries retry: %v", err)
+	}
+	system, user := context.SystemDictionary, context.UserDictionary
+	if system == nil || user == nil || context.userDictionaryIdentity != user {
+		t.Fatal("successful initialization did not establish stable permanent dictionary identities")
+	}
+	if got := context.DictionaryStack.Len(); got != 2 {
+		t.Fatalf("dictionary depth after initialization = %d, want 2", got)
+	}
+	if context.DictionaryStack.values[0] != system || context.DictionaryStack.values[1] != user {
+		t.Fatal("initialized dictionary stack does not contain the permanent dictionaries in order")
+	}
+
+	if err := context.InitializeDictionaries(registry); err == nil {
+		t.Fatal("repeated dictionary initialization unexpectedly succeeded")
+	}
+	if context.SystemDictionary != system || context.UserDictionary != user ||
+		context.userDictionaryIdentity != user || context.DictionaryStack.Len() != 2 ||
+		context.DictionaryStack.values[0] != system || context.DictionaryStack.values[1] != user {
+		t.Fatal("rejected repeated initialization changed the established dictionary lifecycle state")
+	}
+
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatalf("NewInterpreter after initialization retry: %v", err)
+	}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1902)},
+	}}); err != nil {
+		t.Fatalf("Execute after initialization retry: %v", err)
+	}
+	if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(1902) {
+		t.Fatalf("execution result after initialization retry = %#v, %v; want integer 1902", got, err)
+	}
+	if context.ExecutionStack != nil || context.executionGuard.isActive() || interpreter.ExecutionStack.Len() != 0 {
+		t.Fatal("successful execution after initialization retry did not release temporary execution resources")
+	}
+}
