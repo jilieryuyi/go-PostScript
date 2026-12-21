@@ -20984,3 +20984,78 @@ func TestEmptyCompositeSnapshotsAreNonNil(t *testing.T) {
 		}
 	})
 }
+
+
+func TestCompositeEmptySnapshotNilnessAcrossConstructorsAndViews(t *testing.T) {
+	t.Run("array constructors and empty views", func(t *testing.T) {
+		constructors := map[string]func() *Array{
+			"ArrayFrom nil": func() *Array { return ArrayFrom(nil) },
+			"ArrayFrom empty": func() *Array { return ArrayFrom([]Object{}) },
+			"NewArray zero": func() *Array {
+				array, err := NewArray(0)
+				if err != nil {
+					t.Fatalf("NewArray(0): %v", err)
+				}
+				return array
+			},
+		}
+		for name, newArray := range constructors {
+			t.Run(name, func(t *testing.T) {
+				root := newArray()
+				for label, current := range map[string]*Array{
+					"root": root,
+				} {
+					values, err := current.Values()
+					if err != nil {
+						t.Fatalf("%s Values(): %v", label, err)
+					}
+					if values == nil || len(values) != 0 {
+						t.Fatalf("%s Values() = %#v, want non-nil empty snapshot", label, values)
+					}
+				}
+				view, err := root.Slice(0, 0)
+				if err != nil {
+					t.Fatalf("Slice(0, 0): %v", err)
+				}
+				values, err := view.Values()
+				if err != nil {
+					t.Fatalf("empty view Values(): %v", err)
+				}
+				if values == nil || len(values) != 0 {
+					t.Fatalf("empty view Values() = %#v, want non-nil empty snapshot", values)
+				}
+			})
+		}
+	})
+
+	t.Run("string constructors and empty views", func(t *testing.T) {
+		constructors := map[string]func() *String{
+			"NewString nil": func() *String { return NewString(nil) },
+			"NewString empty": func() *String { return NewString([]byte{}) },
+			"StringFromText empty": func() *String { return StringFromText("") },
+		}
+		for name, newString := range constructors {
+			t.Run(name, func(t *testing.T) {
+				root := newString()
+				data, err := root.Bytes()
+				if err != nil {
+					t.Fatalf("Bytes(): %v", err)
+				}
+				if data == nil || len(data) != 0 {
+					t.Fatalf("Bytes() = %#v, want non-nil empty snapshot", data)
+				}
+				view, err := root.Slice(0, 0)
+				if err != nil {
+					t.Fatalf("Slice(0, 0): %v", err)
+				}
+				data, err = view.Bytes()
+				if err != nil {
+					t.Fatalf("empty view Bytes(): %v", err)
+				}
+				if data == nil || len(data) != 0 {
+					t.Fatalf("empty view Bytes() = %#v, want non-nil empty snapshot", data)
+				}
+			})
+		}
+	})
+}
