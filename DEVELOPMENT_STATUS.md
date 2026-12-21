@@ -2471,3 +2471,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
 - [ ] Hosted CI terminal result pending.
 - Plan archive: docs/plans/2026-12-22-nested-managed-array-put-alias-increment-2044.md.
+## Increment 2059 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added paired readstring/readhexstring target access-mode coverage for ReadWrite, ReadOnly, ExecuteOnly, and NoAccess.
+- [x] Verified successful data/flag results and failure atomicity for operands, backing bytes, access mode, and unread input.
+- [x] Reused vm/vm_test.go; no production change or additional test file.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
+- [ ] Hosted CI terminal result pending.
+- Plan archive: docs/plans/2026-12-22-read-string-target-access-matrix-increment-2059.md.
