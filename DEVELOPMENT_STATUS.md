@@ -4332,3 +4332,11 @@
 - [ ] gofmt and test/analysis gates.
 - [ ] Hosted CI reconciliation.
 - Plan: docs/plans/2026-12-21-object-file-pushback-data-deferred-error-increment-1716.md.
+
+
+## Increment 1717 — IMPLEMENTED / CI PENDING
+- [x] Added larger-buffer coverage for pushed-back final byte with deferred EOF.
+- [x] Asserted the following read still observes EOF.
+- [ ] gofmt and test/analysis gates.
+- [ ] Hosted CI reconciliation.
+- Plan: docs/plans/2026-12-21-object-file-larger-pushback-deferred-eof-increment-1717.md.
