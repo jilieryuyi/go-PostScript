@@ -6754,3 +6754,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI terminal acceptance for final source SHA.
 - Plan archive: docs/plans/2026-12-22-dictstack-alias-mutation-visibility-increment-2041.md.
+
+
+## Increment 2042 — array getinterval access propagation
+- [x] Verify getinterval on ReadOnly arrays returns a readable ReadOnly view.
+- [x] Verify tightening view access to ExecuteOnly propagates to source and blocks reads through both aliases.
+- [x] Verify ExecuteOnly and NoAccess sources fail atomically without consuming operands or changing access.
+- [x] Keep regression test in vm/vm_test.go; no production change or extra test file.
+- [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI terminal acceptance for final source SHA.
+- Plan archive: docs/plans/2026-12-22-array-getinterval-access-propagation-increment-2042.md.
