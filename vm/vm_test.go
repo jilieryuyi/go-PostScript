@@ -38602,7 +38602,6 @@ func TestExecuteNestedBudgetExhaustionIsolatedAcrossThreeContexts(t *testing.T) 
 				t.Errorf("%s execution backing slot %d retained reference: %#v", name, index, value)
 			}
 		}
-		}
 	}
 
 	if err := inner.Execute(&object.Program{Objects: []object.Object{
