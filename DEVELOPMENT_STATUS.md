@@ -143,3 +143,14 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: docs/plans/2026-12-21-object-file-shared-partial-write-close-errors-increment-1748.md.
+
+
+## Increment 1749 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added pending-pushback Close lifecycle regression.
+- [x] Verified BytesAvailable counts pushback before Close and rejects availability queries after Close.
+- [x] Verified Read and UnreadByte reject access after Close.
+- [x] Verified CanRead/CanWrite are false and repeated Close preserves terminal state.
+- [x] Reused object/object_test.go; no production changes or new test files.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: docs/plans/2026-12-21-object-file-pending-input-close-increment-1749.md.
