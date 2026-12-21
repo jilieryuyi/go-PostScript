@@ -43783,3 +43783,63 @@ func TestProcedureAndArrayViewCopyCrossKindAliasing(t *testing.T) {
 		})
 	}
 }
+
+
+func TestProcedureCopyLengthAndAccessFailureAtomicity(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	makeProcedure := func(access object.Access, values ...int64) object.Object {
+		children := make([]object.Object, len(values))
+		for i, value := range values {
+			children[i] = object.Object{Kind: object.IntegerKind, Value: value}
+		}
+		identity := &object.Identity{}
+		if err := identity.SetAccess(access); err != nil {
+			t.Fatalf("set procedure access %v: %v", access, err)
+		}
+		return object.Object{Kind: object.ProcedureKind, Identity: identity, Children: children}
+	}
+	for _, tc := range []struct {
+		name        string
+		source      object.Object
+		destination object.Object
+		wantError   string
+	}{
+		{
+			name: "source longer than destination",
+			source: makeProcedure(object.ReadWrite, 1, 2),
+			destination: makeProcedure(object.ReadWrite, 9),
+			wantError: "exceeds destination length",
+		},
+		{
+			name: "read-only destination takes precedence over unreadable source",
+			source: makeProcedure(object.NoAccess, 1),
+			destination: makeProcedure(object.ReadOnly, 9),
+			wantError: "not writable",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx, err := NewExecutionContext(6, 2, 16)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := ctx.OperandStack.Push(tc.source); err != nil {
+				t.Fatal(err)
+			}
+			if err := ctx.OperandStack.Push(tc.destination); err != nil {
+				t.Fatal(err)
+			}
+			stackBefore := append([]object.Object(nil), ctx.OperandStack.values...)
+			childrenBefore := append([]object.Object(nil), tc.destination.Children...)
+			err = registry.Execute("copy", ctx)
+			if err == nil || !strings.Contains(err.Error(), tc.wantError) {
+				t.Fatalf("copy error = %v, want substring %q", err, tc.wantError)
+			}
+			if !reflect.DeepEqual(ctx.OperandStack.values, stackBefore) {
+				t.Fatalf("failed copy changed operand stack: got %#v, want %#v", ctx.OperandStack.values, stackBefore)
+			}
+			if !reflect.DeepEqual(tc.destination.Children, childrenBefore) {
+				t.Fatalf("failed copy changed destination: got %#v, want %#v", tc.destination.Children, childrenBefore)
+			}
+		})
+	}
+}
