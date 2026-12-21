@@ -14992,3 +14992,89 @@ func TestLexBinaryObjectSequenceAllCharacterDataBoundaryErrors(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLexBinaryObjectSequenceAllHeaderFailureCursorParity(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"big-endian", 128, false},
+		{"little-endian", 129, true},
+		{"big-endian-native-real", 130, false},
+		{"little-endian-native-real", 131, true},
+	}
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			tests := []struct {
+				name        string
+				source      []byte
+				wantMessage string
+			}{
+				{
+					name:        "normal header truncation",
+					source:      []byte{encoding.tokenType, 1},
+					wantMessage: "truncated header: need 3 bytes",
+				},
+				{
+					name:        "extended header truncation",
+					source:      []byte{encoding.tokenType, 0, 0, 1, 0, 0},
+					wantMessage: "truncated header: need 4 bytes",
+				},
+				{
+					name:        "truncated payload",
+					source:      []byte{encoding.tokenType, 1, 0, 12, 1, 0, 0, 0},
+					wantMessage: "extended sequence length exceeds input size",
+				},
+				{
+					name: "extended declared size below header",
+					source: func() []byte {
+						source := make([]byte, 8)
+						source[0] = encoding.tokenType
+						if encoding.little {
+							binary.LittleEndian.PutUint16(source[2:4], 1)
+							binary.LittleEndian.PutUint32(source[4:8], 7)
+						} else {
+							binary.BigEndian.PutUint16(source[2:4], 1)
+							binary.BigEndian.PutUint32(source[4:8], 7)
+						}
+						return source
+					}(),
+					wantMessage: "sequence length is smaller than its header",
+				},
+			}
+			for _, tc := range tests {
+				t.Run(tc.name, func(t *testing.T) {
+					nextLexer := New(tc.source)
+					_, nextErr := nextLexer.Next()
+					allLexer := New(tc.source)
+					tokens, allErr := allLexer.All()
+
+					var nextLexErr, allLexErr *LexError
+					if !errors.As(nextErr, &nextLexErr) || !errors.As(allErr, &allLexErr) {
+						t.Fatalf("Next() error = %v; All() = %#v, %v; want LexError from both", nextErr, tokens, allErr)
+					}
+					if !strings.Contains(nextLexErr.Message, tc.wantMessage) ||
+						!strings.Contains(allLexErr.Message, tc.wantMessage) {
+						t.Fatalf("Next() error = %q; All() error = %q; want %q", nextLexErr.Message, allLexErr.Message, tc.wantMessage)
+					}
+					if allLexErr.Message != nextLexErr.Message || allLexErr.Position != nextLexErr.Position {
+						t.Errorf("error parity: Next() = %+v; All() = %+v", nextLexErr, allLexErr)
+					}
+					if tokens != nil {
+						t.Errorf("All() returned partial tokens %#v; want nil", tokens)
+					}
+					if allLexer.off != nextLexer.off || allLexer.position() != nextLexer.position() {
+						t.Errorf("cursor parity: Next() offset=%d position=%+v; All() offset=%d position=%+v",
+							nextLexer.off, nextLexer.position(), allLexer.off, allLexer.position())
+					}
+					if !bytes.Equal(allLexer.src[allLexer.off:], nextLexer.src[nextLexer.off:]) {
+						t.Errorf("remaining input differs: Next() %v; All() %v",
+							nextLexer.src[nextLexer.off:], allLexer.src[allLexer.off:])
+					}
+				})
+			}
+		})
+	}
+}
