@@ -2541,3 +2541,15 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Hosted CI result pending.
 - Completion: regression authoring 100%; runtime/CI validation pending.
 - Test commit: 416b5bd5f843860283dc2f094ca7106196b8fdf7; formatting follow-up: aaff776b29f6002f3cd5c1366de6141e4240d40d; plan archive: docs/plans/2026-12-22-closefile-terminal-error-retry-increment-2067.md.
+
+## Increment 2068 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added closed-file operator matrix in vm/vm_test.go.
+- [x] rcheck/wcheck return false; read returns false while retaining lower stack values.
+- [x] write, bytesavailable, and flushfile reject closed files without changing operands.
+- [x] closefile remains idempotent and consumes only the file operand.
+- [x] No production change or new test file; reused the existing VM test file.
+- [x] Test commit: 2b448edd0c92d2ed9e8b50a4c479986fee8d7654; formatting follow-up: 9892620adab2d84d1cd4eeecae8ea2f7d16c8f92.
+- [ ] Focused/full tests, Race, configured Fuzz, Vet, and coverage not yet executed.
+- [ ] Hosted CI pending.
+- Completion: implementation/test authoring 100%; runtime/CI validation pending.
+- Plan archive: docs/plans/2026-12-22-closed-file-operator-matrix-increment-2068.md.
