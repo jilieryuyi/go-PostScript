@@ -7661,3 +7661,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Inspect hosted CI and repair evidenced failures; queued runs do not block development.
 - Status: test commit `3ab61cf`; hosted validation pending.
 - Plan: `docs/plans/2026-12-21-bos-lf-cr-crlf-recovery-increment-1685.md`.
+
+
+## Increment 1686 — CRLF split at BOS payload boundaries
+- [x] Add a CRLF case whose CR is the final byte of each opaque BOS payload and whose LF is outside that payload.
+- [x] Verify deferred CRLF accounting preserves line 2 and line 3 token/error positions across consecutive recovery.
+- [x] Retain in-payload LF, CR, and CRLF cases across all four encodings and both header formats.
+- [x] Reuse `lexer/lexer_test.go`; no new test file.
+- [ ] Run gofmt, focused tests, full tests, Race, configured Fuzz jobs, Vet, and Lexer/Parser coverage gates.
+- [ ] Inspect hosted CI and repair evidenced failures; queued runs do not block development.
+- Status: test commit `3671060`; hosted validation pending.
+- Plan: `docs/plans/2026-12-21-bos-crlf-split-boundary-increment-1686.md`.
