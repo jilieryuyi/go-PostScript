@@ -5339,4 +5339,5 @@
 - [x] After a bounded `io.ErrNoProgress`, explicitly replay the preserved UnreadByte byte and then read the remaining host byte before retrying Flush.
 - [x] Assert pushback is consumed once, UnreadByte eligibility is restored only for the replayed byte, remaining data is delivered in order, and the later Flush still reaches stable EOF.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [x] Go CI #5263 (`50864442797`) covers test commit `a7744105`; its test job is queued. Local gofmt/tests remain pending; no pass is claimed. Increment 1866 CI #5262 (`50864211171`) is still queued with no executed steps.
 - Plan: `docs/plans/2026-12-22-file-flush-no-progress-pushback-order-increment-1867.md`. Regression assertions committed; validation pending.
