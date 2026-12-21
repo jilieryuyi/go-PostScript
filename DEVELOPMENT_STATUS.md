@@ -2041,3 +2041,14 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Hosted CI terminal result pending for source SHA `edb9eb1f79e878af4696486a7b20c7cb6b6f0c8a`.
 - Test commit: `edb9eb1f79e878af4696486a7b20c7cb6b6f0c8a`.
 - Plan archive: `docs/plans/2026-12-22-procedure-interval-view-access-propagation-increment-1990.md`.
+
+
+## Increment 1991 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added noaccess propagation tests for parent Procedure and pre-existing sibling interval aliases.
+- [x] Verified reads and execution are rejected through the parent alias.
+- [x] Verified access cannot be raised from NoAccess to ReadOnly and failure preserves stack and permissions.
+- [x] Reused `vm/vm_test.go`; no production change or new test file.
+- [ ] Local gofmt, focused/full tests, Race, Fuzz, Vet, and coverage not executed.
+- [ ] Hosted CI terminal result pending for source SHA `ca0fbbb15a8383607d13febd0da867a02a4d475f`.
+- Test commit: `ca0fbbb15a8383607d13febd0da867a02a4d475f`.
+- Plan archive: `docs/plans/2026-12-22-procedure-view-noaccess-propagation-increment-1991.md`.
