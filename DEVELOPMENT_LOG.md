@@ -4367,3 +4367,12 @@
 - Reused object/object_test.go; no new test file was created.
 - Local execution and hosted CI validation remain pending.
 - Plan: docs/plans/2026-12-21-object-file-combined-read-flush-errors-increment-1756.md.
+
+
+## 2026-12-21 — Increment 1757: Serialize Flush with ReadWrite operations
+- Audited File.Read, File.Write, and File.Flush locking; all three operations use the File mutex across underlying I/O and wrapper-state updates.
+- Existing tests covered Flush serialization with Close, but did not explicitly exercise a concurrent Write during a blocked ReadWrite Flush.
+- Added a deterministic ordered-writer regression: Write must occur only after the blocked Flush completes; the same test verifies Flush drains input and subsequent Read observes EOF.
+- Reused object/object_test.go; no new test file was created.
+- Local execution and hosted CI validation remain pending.
+- Plan: docs/plans/2026-12-21-object-file-flush-readwrite-serialization-increment-1757.md.
