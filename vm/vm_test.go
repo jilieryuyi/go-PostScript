@@ -34415,33 +34415,56 @@ func TestFlushFileOperatorFlushesAndPreservesOperandsOnError(t *testing.T) {
 		reader := bufio.NewReader(strings.NewReader("abc"))
 		closer := &vmCountingCloser{}
 		file, err := object.NewFile(reader, nil, closer, object.FileReadOnly)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		var prefetched [2]byte
 		if n, err := file.Read(prefetched[:]); n != 2 || err != nil || string(prefetched[:]) != "ab" {
 			t.Fatalf("prefetch = %q, %d, %v; want ab, 2, nil", prefetched[:], n, err)
 		}
-		if err := file.UnreadByte(); err != nil { t.Fatalf("UnreadByte before flushfile: %v", err) }
+		if err := file.UnreadByte(); err != nil {
+			t.Fatalf("UnreadByte before flushfile: %v", err)
+		}
 		context, err := NewExecutionContext(4, 2, 20)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		interpreter, err := NewInterpreter(context, registry, 8)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		fileValue := object.Object{Kind: object.FileKind, Value: file}
 		flushProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "flushfile", Executable: true}}}
 		readProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "read", Executable: true}}}
-		if err := context.OperandStack.Push(fileValue); err != nil { t.Fatal(err) }
-		if err := interpreter.Execute(flushProgram); err != nil { t.Fatalf("flushfile with pushback: %v", err) }
+		if err := context.OperandStack.Push(fileValue); err != nil {
+			t.Fatal(err)
+		}
+		if err := interpreter.Execute(flushProgram); err != nil {
+			t.Fatalf("flushfile with pushback: %v", err)
+		}
 		if err := file.UnreadByte(); err == nil || !strings.Contains(err.Error(), "no byte is available") {
 			t.Fatalf("UnreadByte after flushfile = %v; want no-byte error", err)
 		}
 		for attempt := 1; attempt <= 2; attempt++ {
-			if err := context.OperandStack.Push(fileValue); err != nil { t.Fatal(err) }
-			if err := interpreter.Execute(readProgram); err != nil { t.Fatalf("read after flushfile attempt %d: %v", attempt, err) }
-			if context.OperandStack.Len() != 1 { t.Fatalf("stack after EOF attempt %d = %#v; want false only", attempt, context.OperandStack.values) }
+			if err := context.OperandStack.Push(fileValue); err != nil {
+				t.Fatal(err)
+			}
+			if err := interpreter.Execute(readProgram); err != nil {
+				t.Fatalf("read after flushfile attempt %d: %v", attempt, err)
+			}
+			if context.OperandStack.Len() != 1 {
+				t.Fatalf("stack after EOF attempt %d = %#v; want false only", attempt, context.OperandStack.values)
+			}
 			got, err := context.OperandStack.Pop()
-			if err != nil || got.Kind != object.BooleanKind || got.Value != false { t.Fatalf("EOF attempt %d = %#v, %v; want false", attempt, got, err) }
-			if !file.IsClosed() || closer.calls != 1 { t.Fatalf("EOF attempt %d lifecycle: closed=%v calls=%d; want true / 1", attempt, file.IsClosed(), closer.calls) }
+			if err != nil || got.Kind != object.BooleanKind || got.Value != false {
+				t.Fatalf("EOF attempt %d = %#v, %v; want false", attempt, got, err)
+			}
+			if !file.IsClosed() || closer.calls != 1 {
+				t.Fatalf("EOF attempt %d lifecycle: closed=%v calls=%d; want true / 1", attempt, file.IsClosed(), closer.calls)
+			}
 		}
 	})
+
 	t.Run("read-write file flushes output and drains input", func(t *testing.T) {
 		reader := bytes.NewReader([]byte("discard this input"))
 		writer := &vmFlushWriter{}
