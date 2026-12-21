@@ -14643,6 +14643,7 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 			t.Fatalf("Read after flush = %d, %q, %v; want 1, b, nil", n, one[0], err)
 		}
 	})
+
 	t.Run("read-write file flushes output and discards input", func(t *testing.T) {
 		reader := bufio.NewReader(strings.NewReader("abc"))
 		if _, err := reader.Peek(2); err != nil {
@@ -14664,6 +14665,7 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 			t.Fatalf("Read after Flush = %d, %q, %v; want 0, EOF", n, one[0], err)
 		}
 	})
+
 	t.Run("writer without buffering", func(t *testing.T) {
 		file, err := NewFile(nil, &bytes.Buffer{}, nil, FileWriteOnly)
 		if err != nil {
@@ -14722,15 +14724,12 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 	})
 }
 
-
 type contractReader struct {
-	data []byte
+	data  []byte
 	count int
-	calls int
 }
 
 func (r *contractReader) Read(p []byte) (int, error) {
-	r.calls++
 	if r.count != 0 {
 		return r.count, nil
 	}
