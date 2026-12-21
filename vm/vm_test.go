@@ -45301,3 +45301,39 @@ func TestIndexAndRollRejectMalformedIntegerPayloadsAtomically(t *testing.T) {
 		})
 	}
 }
+
+func TestIndexAndRollPreserveCompositeIdentityAndObjectMetadata(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	array := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(9)}})
+	str := object.StringFromText("shared")
+	procedureIdentity := &object.Identity{}
+	values := []object.Object{
+		{Kind: object.ArrayKind, Value: array, Executable: true},
+		{Kind: object.StringKind, Value: str},
+		{Kind: object.NameKind, Value: "execute", Executable: true},
+	}
+
+	indexContext, err := NewExecutionContext(6, 2, 24)
+	if err != nil { t.Fatal(err) }
+	if err := indexContext.OperandStack.Push(values[0]); err != nil { t.Fatal(err) }
+	if err := indexContext.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)}); err != nil { t.Fatal(err) }
+	if err := registry.Execute("index", indexContext); err != nil { t.Fatalf("index composite: %v", err) }
+	indexed, err := indexContext.OperandStack.Peek(0)
+	if err != nil || indexed.Value != array || !indexed.Executable { t.Fatalf("index duplicate=%#v err=%v; want same executable array reference", indexed, err) }
+
+	procedure := object.Object{Kind: object.ProcedureKind, Identity: procedureIdentity, Children: []object.Object{{Kind: object.BooleanKind, Value: true}}}
+	rollValues := []object.Object{values[0], values[1], values[2], procedure}
+	rollContext, err := NewExecutionContext(8, 2, 24)
+	if err != nil { t.Fatal(err) }
+	for _, value := range rollValues {
+		if err := rollContext.OperandStack.Push(value); err != nil { t.Fatal(err) }
+	}
+	if err := rollContext.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(len(rollValues))}); err != nil { t.Fatal(err) }
+	if err := rollContext.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)}); err != nil { t.Fatal(err) }
+	if err := registry.Execute("roll", rollContext); err != nil { t.Fatalf("roll mixed objects: %v", err) }
+	want := []object.Object{rollValues[3], rollValues[0], rollValues[1], rollValues[2]}
+	if !reflect.DeepEqual(rollContext.OperandStack.values, want) { t.Fatalf("roll stack=%#v; want %#v", rollContext.OperandStack.values, want) }
+	if rollContext.OperandStack.values[1].Value != array || rollContext.OperandStack.values[1].Executable != true { t.Fatal("roll changed array identity or Executable metadata") }
+	if rollContext.OperandStack.values[2].Value != str { t.Fatal("roll changed string reference identity") }
+	if rollContext.OperandStack.values[0].Identity != procedureIdentity { t.Fatal("roll changed procedure identity") }
+}
