@@ -3143,3 +3143,10 @@
 - Hosted CI 待验证。
 
 - 增加 partial Discard（返回短计数且 nil error）测试，验证返回 io.ErrUnexpectedEOF，并且 pushback 字节仍然保留。提交：41e1d8d、d83de87。
+
+## 2026-12-21 — Increment 1607: deferred error and EOF across flush
+- 验证 input Flush 丢弃 wrapper pushback 时，不会清除 Reader 已经延迟保存的非 EOF 错误。
+- 补充 deferred EOF 场景，确认 Flush 后下一次 Read 仍返回 EOF；被 unread 的数据字节则按 flush 语义丢弃。
+- 测试复用 dataAndErrorReader，集中放在 object/object_test.go。
+- 提交：04ec49e；计划：docs/plans/2026-12-21-file-flush-deferred-error-increment-1607.md。
+- Hosted CI 待验证。
