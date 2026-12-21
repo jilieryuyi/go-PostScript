@@ -2426,3 +2426,11 @@
 - [x] Reuse existing `vm/vm_test.go`; no new test file or production change.
 - [ ] Hosted CI acceptance.
 - Plan: `docs/plans/2026-12-21-postscript-rounding-negative-zero-increment-1541.md`.
+
+
+### Increment 1542 — IMPLEMENTED / CI PENDING
+- [x] Added positive-zero and negative-zero real input cases for `ceiling`, `floor`, `round`, and `truncate`.
+- [x] Asserted real result type, exact sign bit, and one-item stack depth.
+- [x] Reused existing `vm/vm_test.go`; no new test file or production change.
+- [ ] Hosted CI acceptance.
+- Plan: `docs/plans/2026-12-21-postscript-rounding-signed-zero-inputs-increment-1542.md`.

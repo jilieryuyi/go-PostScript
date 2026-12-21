@@ -126,3 +126,12 @@ Targeted invalid-input coverage only; not full `exp` conformance.
 | `ceiling`, `round`, `truncate` | 1 | Arithmetic | tested | Negative fractional values that round to zero preserve the negative-zero sign. | Audit complete PLRM numeric domain, type, and error behavior before marking conformant. |
 
 Targeted signed-zero checkpoint only; not full operator conformance.
+
+
+## Increment 1542 — rounding signed-zero input checkpoint
+
+| Operator | LanguageLevel | Domain | Status | Verified behavior | Remaining work |
+| --- | --- | --- | --- | --- | --- |
+| `ceiling`, `floor`, `round`, `truncate` | 1 | Arithmetic | tested | Positive and negative real-zero inputs preserve their sign across all four operators. | Complete PLRM type/domain/range audit before marking conformant. |
+
+Targeted signed-zero checkpoint only; not full operator conformance.

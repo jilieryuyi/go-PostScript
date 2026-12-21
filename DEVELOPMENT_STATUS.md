@@ -2824,3 +2824,10 @@
 - [x] Explicitly assert sign bit and real result type.
 - [ ] Hosted CI acceptance.
 - Plan: `docs/plans/2026-12-21-postscript-rounding-negative-zero-increment-1541.md`.
+
+
+## Increment 1542 — IMPLEMENTED / CI PENDING
+- [x] Added eight signed-zero input cases across all four rounding operators.
+- [x] Asserted sign preservation and stack shape.
+- [ ] Hosted CI acceptance.
+- Plan: `docs/plans/2026-12-21-postscript-rounding-signed-zero-inputs-increment-1542.md`.
