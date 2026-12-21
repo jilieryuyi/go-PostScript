@@ -6594,3 +6594,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI terminal acceptance for the final source SHA.
 - Plan archive: docs/plans/2026-12-22-integer-copy-stack-capacity-preflight-increment-2015.md.
+
+## Increment 2016 — Integer copy zero-count semantics
+- [x] Added zero-count case with pre-existing operands, asserting only the count operand is consumed.
+- [x] Added zero-count-only case, asserting successful completion with an empty operand stack.
+- [x] Compared the complete post-operation stack with the original operand snapshot.
+- [x] Reused vm/vm_test.go; no production change or extra test file.
+- [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI terminal acceptance for the final source SHA.
+- Plan archive: docs/plans/2026-12-22-integer-copy-zero-count-semantics-increment-2016.md.
