@@ -4481,3 +4481,12 @@
 - Reused object/object_test.go; no production change or new test file.
 - Formatting and local/hosted validation remain pending; current Actions queue has not started execution.
 - Plan: docs/plans/2026-12-21-object-file-bytes-available-deferred-error-increment-1769.md.
+
+
+## 2026-12-21 — Increment 1770: Flush retry after deferred Read error
+- Reviewed the interaction between input Flush, a deferred non-EOF reader error, and wrapper-level UnreadByte state.
+- Added a scripted-reader regression: Read returns data plus an error, the byte is pushed back, Flush reports the deferred error without dropping pushback, the caller consumes the byte and observes the original error, and a subsequent Flush drains the remaining data and reaches EOF.
+- The test validates recovery ordering and confirms the deferred error is not silently swallowed by Flush.
+- Reused object/object_test.go; no production change or new test file.
+- Formatting and test gates remain pending; hosted CI runs are still queued.
+- Plan: docs/plans/2026-12-21-object-file-flush-deferred-error-retry-increment-1770.md.
