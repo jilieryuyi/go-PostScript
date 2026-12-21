@@ -3027,3 +3027,8 @@
 - [x] CI concurrency group now includes github.sha, isolating each commit.
 - [x] cancel-in-progress disabled to prevent newer pushes cancelling active validation.
 - [ ] Verify hosted CI on the workflow-fix commit.
+
+### CI repair follow-up
+- [x] #4028 gofmt failure traced to whitespace-only blank line in object/dictionary_test.go.
+- [x] Removed trailing whitespace from object/dictionary_test.go and vm/vm_test.go.
+- [ ] Hosted validation pending.

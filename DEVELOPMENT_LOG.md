@@ -2672,3 +2672,9 @@
 - Updated workflow to use a per-commit concurrency group and disabled in-progress cancellation.
 - This preserves validation for each pushed revision while allowing GitHub-hosted capacity to queue work.
 - Hosted verification pending.
+
+## 2026-12-21 — CI formatting repair after #4028
+- Inspected the hosted workflow job: gofmt check failed before the main test step.
+- Identified a whitespace-only blank line introduced alongside the dictionary access tests.
+- Removed trailing whitespace from the touched dictionary and VM test files; no behavioral changes.
+- New commit-specific CI run is required to verify the correction.
