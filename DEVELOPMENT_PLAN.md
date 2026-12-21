@@ -5226,3 +5226,12 @@
 - [x] Reused object/object_test.go and existing sharedFlushAppendStream; no production change.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI acceptance.
 - Plan: `docs/plans/2026-12-22-file-readwrite-empty-flush-write-increment-1854.md`. Validation pending.
+
+
+## Increment 1855 — shared Flush after pushed-back deferred EOF
+- [x] Extend the existing `sharedFlushAppendStream` fixture with opt-in data+EOF behavior; existing tests retain their default behavior.
+- [x] Add a combined ReadWrite regression: data+EOF, UnreadByte, BytesAvailable, shared output Flush, and input drain of newly published data.
+- [x] Verify Flush discards wrapper pushback, consumes `oldnew` exactly once, re-latches EOF, and leaves the file open.
+- [x] Keep all tests in `object/object_test.go`; no new test file or production change.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- Plan: `docs/plans/2026-12-22-file-readwrite-shared-flush-pushback-deferred-eof-increment-1855.md`. Implementation committed; validation pending.
