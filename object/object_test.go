@@ -14809,6 +14809,29 @@ func TestFileReadDefersErrorsUntilReturnedBytesAreConsumed(t *testing.T) {
 		}
 	})
 
+	t.Run("repeated pushback preserves deferred EOF", func(t *testing.T) {
+		file, err := NewFile(&dataAndErrorReader{data: []byte("x"), err: io.EOF}, nil, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var one [1]byte
+		if n, gotErr := file.Read(one[:]); n != 1 || gotErr != nil || one[0] != 'x' {
+			t.Fatalf("initial Read = %d, %q, %v; want 1, x, nil", n, one[0], gotErr)
+		}
+		for attempt := 1; attempt <= 2; attempt++ {
+			if err := file.UnreadByte(); err != nil {
+				t.Fatalf("UnreadByte attempt %d: %v", attempt, err)
+			}
+			var two [2]byte
+			if n, gotErr := file.Read(two[:]); n != 1 || gotErr != nil || two[0] != 'x' {
+				t.Fatalf("Read after pushback attempt %d = %d, %q, %v; want 1, x, nil", attempt, n, two[:n], gotErr)
+			}
+		}
+		if n, gotErr := file.Read(one[:]); n != 0 || gotErr != io.EOF {
+			t.Fatalf("deferred EOF after repeated pushback = %d, %v; want 0, EOF", n, gotErr)
+		}
+	})
+
 	t.Run("data and EOF marks stream exhausted", func(t *testing.T) {
 		reader := &dataAndErrorReader{data: []byte("x"), err: io.EOF}
 		file, err := NewFile(reader, nil, nil, FileReadOnly)
