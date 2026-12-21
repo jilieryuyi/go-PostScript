@@ -4516,3 +4516,12 @@
 - This covers the pending-byte branch where pendingErr is non-nil and the caller buffer has spare capacity.
 - Commit: a96a2c3893cf438ccefc933a109799ed72898dc3.
 - CI #5133 / run 50833211185 is queued. Runs #5131 and #5132 also remain queued with zero executed job steps; local test execution is not available through the current GitHub connection.
+
+
+## 2026-12-21 — Increment 1772: shared write before deferred EOF observation
+- Audited the shared reader/writer path when the underlying endpoint returns final data and io.EOF together.
+- Added a regression proving that writing to the same endpoint before the deferred EOF is observed clears the stale EOF state and allows the appended byte to be read.
+- The test also checks BytesAvailable immediately after the append and confirms EOF is reported only after the appended data is consumed.
+- Reused object/object_test.go; no new test file.
+- Commit: 3fc1f8b593be265f580aa141e29db94c4b7587f0.
+- CI #5134 / run 50833406009 is queued; runs #5131–#5133 are also queued. No hosted test result or local execution is claimed.
