@@ -3891,3 +3891,9 @@
 - An exact-length readhexstring over `4142` must decode `AB`, return true, and leave the file open because it has not yet observed EOF.
 - The subsequent token operation observes EOF, returns false, and closes the file exactly once; repeating token against the closed file must not close the underlying reader again.
 - Kept the regression in vm/vm_test.go; validation pending.
+
+### Increment 1700 CI follow-up
+- Latest test commit: 7575d9fc20eda4c125e4e4165e97632739b689a8.
+- No workflow run is listed yet for the Increment 1700 test commit.
+- Go CI run #4765 (Increment 1699), #4760 (1698), #4755 (1697), #4750 (1696), #4745 (1695), #4740 (1694), #4735 (1692), and #4733 (1693) all still report queued `test` jobs. No pass/fail conclusions or job logs are available.
+- Local Go tests and formatting checks remain unexecuted.
