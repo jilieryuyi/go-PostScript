@@ -2846,3 +2846,12 @@
 - [x] Verified integer kind, exact unchanged `int64` value, and stack depth in existing `vm/vm_test.go`; no new test file.
 - [ ] Hosted CI acceptance on final source SHA `fa21aed4be20c3ff4f81e8de241b68da90e24392`.
 - Plan: `docs/plans/2026-12-21-postscript-integer-rounding-identity-increment-1544.md`.
+
+
+## Increment 1545 — IMPLEMENTED / CI PENDING
+- [x] Added 24 finite-float extreme/subnormal rounding cases to existing `vm/vm_test.go`.
+- [x] Covered ±MaxFloat64, adjacent finite values, and ±SmallestNonzeroFloat64 for all four rounding operators.
+- [x] Verified real type, exact result, signed-zero preservation, and stack depth.
+- [x] Normalized the appended test declaration spacing in response to the prior CI formatting failure.
+- [ ] Hosted CI acceptance on current main SHA; previous run #3916 also reported race detector failure.
+- Plan: `docs/plans/2026-12-21-postscript-float-extremes-subnormal-rounding-increment-1545.md`.
