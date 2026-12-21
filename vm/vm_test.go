@@ -31187,3 +31187,55 @@ func TestFileReadOperatorsPropagateEOFCloseErrorsAtomically(t *testing.T) {
 		})
 	}
 }
+
+
+func TestBytesAvailableCountsUnreadByteAfterDeferredEOF(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(4, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	file, err := object.NewFile(&vmDataAndErrorReader{data: []byte("x"), err: io.EOF}, nil, nil, object.FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'x' {
+		t.Fatalf("initial read = %d, %q, %v; want 1, x, nil", n, one[0], err)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte after data+EOF: %v", err)
+	}
+
+	query := func(want int64) {
+		t.Helper()
+		if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+			t.Fatal(err)
+		}
+		program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "bytesavailable", Executable: true}}}
+		if err := interpreter.Execute(program); err != nil {
+			t.Fatalf("bytesavailable: %v", err)
+		}
+		got, err := context.OperandStack.Pop()
+		if err != nil || got.Kind != object.IntegerKind || got.Value != want {
+			t.Fatalf("bytesavailable = %#v, %v; want %d", got, err, want)
+		}
+	}
+	query(1)
+
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'x' {
+		t.Fatalf("read pushed-back byte = %d, %q, %v; want 1, x, nil", n, one[0], err)
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("read deferred EOF = %d, %v; want 0, EOF", n, err)
+	}
+	query(-1)
+}
