@@ -3595,6 +3595,7 @@
 
 ## Increment 1625 — IMPLEMENTED / CI PENDING
 - [x] Added ReadWrite flushfile regression to the existing VM file-operator test group.
+- [x] Corrected a duplicated closing token found during commit-diff review before validation.
 - [x] Covers output flush, input drain to EOF, operand consumption, and non-closing semantics.
 - [x] Reused vm/vm_test.go; no new test file.
 - [ ] Hosted CI acceptance and any required fixes.

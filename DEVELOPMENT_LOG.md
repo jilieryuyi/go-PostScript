@@ -3294,3 +3294,8 @@
 - 测试继续集中在 vm/vm_test.go，没有新增测试文件。
 - 计划：docs/plans/2026-12-21-readwrite-flushfile-semantics-increment-1625.md。
 - Hosted CI 待验证。
+
+
+### Increment 1625 insertion review
+- 提交差异复核发现新增子测试前存在重复的子测试闭合符，已在下一次提交中修正，避免语法错误进入 CI。
+- 当前修正后的完整 CI 结果仍待确认。
