@@ -147,13 +147,15 @@ func (a *Array) ExecutableValues() ([]Object, error) {
 	if !a.CanExecute() {
 		return nil, fmt.Errorf("object: array is not executable")
 	}
-	return append([]Object(nil), a.values...), nil
+	values := make([]Object, len(a.values))
+	copy(values, a.values)
+	return values, nil
 }
 
-// String is a mutable byte string; Len reports bytes rather than Unicode runes. Slices share both backing storage and access restrictions.
+// String is a mutable byte string; Len reports bytes rather than Unicode runes. Slices share backing storage while retaining independent access attributes.
 type String struct {
 	bytes  []byte
-	access *Access
+	access Access
 }
 
 func NewString(data []byte) *String {
@@ -262,7 +264,9 @@ func (s *String) Bytes() ([]byte, error) {
 	if s.Access() == ExecuteOnly || s.Access() == NoAccess {
 		return nil, fmt.Errorf("object: string is not readable")
 	}
-	return append([]byte(nil), s.bytes...), nil
+	data := make([]byte, len(s.bytes))
+	copy(data, s.bytes)
+	return data, nil
 }
 
 // ExecutableBytes returns a detached source snapshot when execute access is
