@@ -6227,3 +6227,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Local gofmt, focused/full tests, Race, Fuzz, Vet, and coverage remain unexecuted.
 - [ ] Hosted CI acceptance pending.
 - Plan: docs/plans/2026-12-22-string-copy-length-boundaries-increment-1981.md.
+
+
+## Increment 1982 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added overlapping Array/String view regressions for destination access precedence.
+- [x] ExecuteOnly source + ReadOnly destination must report destination write-access error first.
+- [x] Asserted failed operations preserve operands and shared backing storage.
+- [x] Reused vm/vm_test.go; no new test file or production change.
+- [ ] Local gofmt/tests/Race/Fuzz/Vet/coverage not executed.
+- [ ] Hosted CI acceptance pending.
+- Plan: docs/plans/2026-12-22-composite-copy-overlapping-view-access-increment-1982.md.
