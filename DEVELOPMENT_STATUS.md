@@ -3658,3 +3658,7 @@
 ## Increment 1630 — IN PROGRESS / CI PENDING
 - [x] Expanded file-token deferred-error coverage across atomic, composite, and comment scanning.
 - [ ] Hosted CI acceptance.
+
+## Increment 1630 — IN PROGRESS / CI PENDING
+- [x] Verified closefile preserves simultaneous flush and host-close errors, finalizes resource once, and keeps operand on failure.
+- [ ] Hosted CI acceptance.
