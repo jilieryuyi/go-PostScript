@@ -6955,5 +6955,6 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Verify closefile terminally closes the File despite the host error and calls the closer once.
 - [x] Verify retry succeeds idempotently, consumes only the file operand, and does not close the host resource twice.
 - [x] Reuse vm/vm_test.go; no new test file or production change.
-- [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
+- [x] Normalize the appended test block's blank-line formatting (follow-up commit aaff776b29f6002f3cd5c1366de6141e4240d40d).
+- [ ] Run focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-closefile-terminal-error-retry-increment-2067.md.
