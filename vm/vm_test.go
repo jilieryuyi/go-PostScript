@@ -45162,3 +45162,36 @@ func TestIntegerCopyMalformedCountPayloadsPreserveOperands(t *testing.T) {
 		})
 	}
 }
+
+
+func TestIntegerCopyPreservesScalarObjectMetadata(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	values := []object.Object{
+		{Kind: object.NullKind, Executable: true},
+		{Kind: object.RealKind, Value: float64(3.25)},
+		{Kind: object.BooleanKind, Value: true, Executable: true},
+		{Kind: object.NameKind, Value: "systemdict", Executable: true},
+		{Kind: object.LiteralNameKind, Value: "entry"},
+		{Kind: object.ImmediateNameKind, Value: "run", Executable: true},
+		{Kind: object.MarkKind},
+	}
+	ctx, err := NewExecutionContext(2*len(values)+1, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, value := range values {
+		if err := ctx.OperandStack.Push(value); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(len(values))}); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("copy", ctx); err != nil {
+		t.Fatalf("copy scalar objects: %v", err)
+	}
+	want := append(append([]object.Object(nil), values...), values...)
+	if !reflect.DeepEqual(ctx.OperandStack.values, want) {
+		t.Fatalf("integer copy stack = %#v; want %#v", ctx.OperandStack.values, want)
+	}
+}
