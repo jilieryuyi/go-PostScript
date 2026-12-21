@@ -45087,3 +45087,52 @@ func TestIntegerCopyStackCapacityPreflightAndAtomicity(t *testing.T) {
 		})
 	}
 }
+
+
+func TestIntegerCopyZeroCountConsumesOnlyCountOperand(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		name   string
+		values []object.Object
+		want   []object.Object
+	}{
+		{
+			name: "zero count with existing operands",
+			values: []object.Object{
+				{Kind: object.IntegerKind, Value: int64(7)},
+				{Kind: object.StringKind, Value: object.StringFromText("preserved")},
+			},
+			want: []object.Object{
+				{Kind: object.IntegerKind, Value: int64(7)},
+				{Kind: object.StringKind, Value: object.StringFromText("preserved")},
+			},
+		},
+		{
+			name: "zero count with no other operands",
+			values: nil,
+			want: nil,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx, err := NewExecutionContext(4, 2, 24)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, value := range tc.values {
+				if err := ctx.OperandStack.Push(value); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if err := ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)}); err != nil {
+				t.Fatal(err)
+			}
+			if err := registry.Execute("copy", ctx); err != nil {
+				t.Fatalf("copy zero: %v", err)
+			}
+			if !reflect.DeepEqual(ctx.OperandStack.values, tc.want) {
+				t.Fatalf("zero-count copy stack = %#v; want %#v", ctx.OperandStack.values, tc.want)
+			}
+		})
+	}
+}
