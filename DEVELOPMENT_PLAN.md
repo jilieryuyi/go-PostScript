@@ -6338,3 +6338,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI terminal result for source SHA `ca0fbbb15a8383607d13febd0da867a02a4d475f`.
 - Plan archive: `docs/plans/2026-12-22-procedure-view-noaccess-propagation-increment-1991.md`.
+
+
+## Increment 1992 — Procedure view copy access ordering and result aliases
+- [x] Verify `copy` checks a restricted Procedure interval destination before reading an unreadable Procedure source.
+- [x] Verify failed copy preserves the complete operand stack and destination parent storage.
+- [x] Verify a ReadOnly Procedure source can be copied into a writable Procedure interval view.
+- [x] Verify successful copy returns the exact destination view and writes through to its parent Procedure.
+- [x] Tests remain grouped in `vm/vm_test.go`; no production change or new test file.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI terminal result for source SHA `2df3e9eca2a59b26271ffb4df9a5baff60d9adc9`.
+- Plan archive: `docs/plans/2026-12-22-procedure-view-copy-access-order-increment-1992.md`.
