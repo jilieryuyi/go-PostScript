@@ -30409,7 +30409,6 @@ func TestFlushFileOperatorFlushesAndPreservesOperandsOnError(t *testing.T) {
 	})
 }
 
-
 type vmDataAndErrorReader struct {
 	data []byte
 	err  error
