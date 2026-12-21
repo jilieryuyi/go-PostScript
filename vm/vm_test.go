@@ -35474,6 +35474,79 @@ func TestReadLineThenStringReadersPreserveFollowingBytes(t *testing.T) {
 }
 
 
+func TestReadLineThenStringReadersAtEOFCloseOnce(t *testing.T) {
+	tests := []struct {
+		name   string
+		input  string
+		reader string
+	}{
+		{name: "LF then readstring observes deferred EOF", input: "line\n", reader: "readstring"},
+		{name: "LF then readhexstring observes deferred EOF", input: "line\n", reader: "readhexstring"},
+		{name: "bare CR readline observes EOF before readstring", input: "line\r", reader: "readstring"},
+		{name: "bare CR readline observes EOF before readhexstring", input: "line\r", reader: "readhexstring"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			closer := &vmCountingCloser{}
+			reader := &vmChunkedTerminalReader{data: []byte(tc.input), maxChunk: 1, terminalErr: io.EOF}
+			file, err := object.NewFile(reader, nil, closer, object.FileReadOnly)
+			if err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(8, 4, 64)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
+			if err != nil {
+				t.Fatal(err)
+			}
+			fileObject := object.Object{Kind: object.FileKind, Value: file}
+			execute := func(operator string, target *object.String) ([]byte, bool) {
+				t.Helper()
+				context.OperandStack.Clear()
+				if err := context.OperandStack.Push(fileObject); err != nil {
+					t.Fatal(err)
+				}
+				if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: target}); err != nil {
+					t.Fatal(err)
+				}
+				program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: operator, Executable: true}}}
+				if err := interpreter.Execute(program); err != nil {
+					t.Fatalf("%s: %v", operator, err)
+				}
+				if context.OperandStack.Len() != 2 {
+					t.Fatalf("%s stack = %#v; want substring and boolean", operator, context.OperandStack.values)
+				}
+				result, flag := context.OperandStack.values[0], context.OperandStack.values[1]
+				if result.Kind != object.StringKind || flag.Kind != object.BooleanKind {
+					t.Fatalf("%s result = %#v / %#v; want string / boolean", operator, result, flag)
+				}
+				data, err := result.Value.(*object.String).Bytes()
+				if err != nil {
+					t.Fatalf("%s bytes: %v", operator, err)
+				}
+				return data, flag.Value.(bool)
+			}
+			line, terminated := execute("readline", object.NewString(make([]byte, 8)))
+			if string(line) != "line" || !terminated {
+				t.Fatalf("readline = %q / %v; want line / true", line, terminated)
+			}
+			if tc.input == "line\r" && (!file.IsClosed() || closer.calls != 1) {
+				t.Fatalf("bare-CR readline EOF state = closed %v, closes %d; want true / 1", file.IsClosed(), closer.calls)
+			}
+			got, complete := execute(tc.reader, object.NewString(make([]byte, 2)))
+			if len(got) != 0 || complete {
+				t.Fatalf("%s at EOF = %x / %v; want empty / false", tc.reader, got, complete)
+			}
+			if !file.IsClosed() || closer.calls != 1 {
+				t.Fatalf("file lifecycle after %s = closed %v, closes %d; want true / 1", tc.reader, file.IsClosed(), closer.calls)
+			}
+		})
+	}
+}
+
+
 func TestReadLineThenReadConsumesBareCRPushback(t *testing.T) {
 	registry, err := NewStandardOperatorRegistryWithError()
 	if err != nil {

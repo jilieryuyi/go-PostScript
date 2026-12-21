@@ -683,3 +683,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Formatting and test/quality gates pending.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: `docs/plans/2026-12-22-vm-readline-string-reader-interoperation-increment-1805.md`.
+
+
+## Increment 1806 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added readstring/readhexstring EOF cases after readline for LF and bare CR.
+- [x] Asserted empty result, false completion, and one underlying Close across both EOF timing paths.
+- [x] Reused \`vm/vm_test.go\`; no production change or additional test file.
+- [ ] Formatting, Go tests, and quality gates pending.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: \`docs/plans/2026-12-22-vm-readline-eof-string-reader-close-once-increment-1806.md\`.
