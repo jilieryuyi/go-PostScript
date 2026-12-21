@@ -500,26 +500,30 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 			// dictionary-stack membership, and only by one valid scope step.
 			switch name {
 			case "begin":
-				if len(dictionaryStack.values) == len(dictionaryEntriesBefore)+1 {
+				// begin must append exactly one dictionary and preserve every
+				// pre-existing entry in its original position.
+				if len(dictionaryStack.values) != len(dictionaryEntriesBefore)+1 {
+					dictionaryEntriesChanged = true
+				} else {
 					for index, dictionary := range dictionaryEntriesBefore {
 						if dictionaryStack.values[index] != dictionary {
 							dictionaryEntriesChanged = true
 							break
 						}
 					}
-				} else if len(dictionaryStack.values) != len(dictionaryEntriesBefore) {
-					dictionaryEntriesChanged = true
 				}
 			case "end":
-				if len(dictionaryEntriesBefore) == len(dictionaryStack.values)+1 {
+				// end must remove exactly the previous top dictionary. A
+				// same-depth replacement or reorder is never a valid scope step.
+				if len(dictionaryEntriesBefore) != len(dictionaryStack.values)+1 {
+					dictionaryEntriesChanged = true
+				} else {
 					for index, dictionary := range dictionaryStack.values {
 						if dictionaryEntriesBefore[index] != dictionary {
 							dictionaryEntriesChanged = true
 							break
 						}
 					}
-				} else if len(dictionaryStack.values) != len(dictionaryEntriesBefore) {
-					dictionaryEntriesChanged = true
 				}
 			case "cleardictstack":
 				permanentDepth, err := context.permanentDictionaryDepth()
