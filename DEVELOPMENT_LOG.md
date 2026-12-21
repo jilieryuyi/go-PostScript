@@ -6086,3 +6086,11 @@
 - Asserted full operand-stack preservation, including lower sentinel values.
 - Reused vm/vm_test.go; no production change or additional test file.
 - Local Go validation has not been executed; hosted CI terminal result is pending.
+
+## 2026-12-22 — Increment 2021
+- Audited index and roll for preservation of composite object identity and metadata.
+- Added index coverage for an executable array reference.
+- Added mixed-object roll coverage for array, string, executable name, and procedure values.
+- Asserted rotated order, exact object representation, backing references, procedure identity, and Executable metadata.
+- Reused vm/vm_test.go; no production change or additional test file.
+- Local Go validation has not been executed; hosted CI terminal result is pending.
