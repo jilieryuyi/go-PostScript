@@ -7628,3 +7628,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Inspect hosted CI and repair evidenced failures; do not stop development for queued/failed runs.
 - Status: test commits `08de716` and `dbcbcb4` (staged recovery assertion correction); hosted validation pending.
 - Plan: `docs/plans/2026-12-21-bos-consecutive-malformed-recovery-increment-1682.md`.
+
+
+## Increment 1683 — Stable EOF after staged BOS recovery
+- [x] Extend the consecutive malformed-BOS recovery matrix to call aggregate `All()` again after it has emitted the final valid BOS and EOF.
+- [x] Assert exactly one EOF token with identical start/end source position across all four encodings and both header forms.
+- [x] Reuse `lexer/lexer_test.go`; no new test file.
+- [ ] Run gofmt, focused tests, full tests, Race, configured Fuzz jobs, Vet, and Lexer/Parser coverage gates.
+- [ ] Inspect hosted CI and repair evidenced failures; queued CI does not block further work.
+- Status: test commit `e556359`; hosted validation pending.
+- Plan: `docs/plans/2026-12-21-bos-recovery-stable-eof-increment-1683.md`.
