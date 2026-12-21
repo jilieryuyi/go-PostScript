@@ -3334,3 +3334,12 @@
 - 测试与 helper 均复用 object/object_test.go，未增加测试文件。
 - 计划：docs/plans/2026-12-21-file-write-error-propagation-increment-1629.md。
 - Hosted CI 待验证。
+
+
+## 2026-12-21 — Increment 1630: File operator contract audit (continued)
+- 复核 read、readstring、readhexstring、readline、write、writestring、writehexstring 等文件操作符已有测试覆盖。
+- 新增 read 操作符数据与延迟非 EOF 错误同时返回的回归测试：首次读取返回字节和 true，下一次读取传播原始错误。
+- 验证错误时操作数栈不变，非 EOF 读取错误不会隐式关闭文件。
+- 测试复用 vm/vm_test.go，未增加测试文件。
+- 计划：docs/plans/2026-12-21-file-operator-contract-audit-increment-1630.md。
+- Hosted CI 待验证。
