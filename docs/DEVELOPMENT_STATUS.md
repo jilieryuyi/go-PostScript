@@ -9048,3 +9048,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 - [x] 复核 `read` EOF close error 测试的重试路径，修正为复用失败时保留的 file 操作数，避免重复压入导致测试栈形状失真。
 - [ ] 修正提交 `93d0a29` 尚未看到对应的 GitHub Actions run；#5192（`53d8e27`）及之前 #5187–#5191 均仍 queued，等待执行结果。
+
+
+## Increment 1815 — exact-fit string reads defer EOF close
+
+- [x] 在 `vm/vm_test.go` 集中增加 `readstring` / `readhexstring` 精确填满目标字符串的测试。
+- [x] 验证满缓冲读取返回完整 substring / true，文件仍打开且 host Close 未调用；随后 `read` 真正观察 EOF 时才传播 Close 错误，保留 file 操作数并关闭一次。
+- [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、Lexer/Parser 覆盖率与 CI 待验收。
+- 测试提交：`a253d95`；计划提交：`8d34666`。实现完成度 100%，验证待完成。
