@@ -12,6 +12,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/jilieryuyi/go-PostScript/lexer"
 	"github.com/jilieryuyi/go-PostScript/object"
 	"github.com/jilieryuyi/go-PostScript/parser"
 )
@@ -302,6 +303,9 @@ func NewStandardOperatorRegistryWithError() (*OperatorRegistry, error) {
 		return nil, fmt.Errorf("vm: register standard operator: %w", err)
 	}
 	if err := registry.Register("string", operatorString); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("token", operatorToken); err != nil {
 		return nil, fmt.Errorf("vm: register standard operator: %w", err)
 	}
 	if err := registry.Register("getinterval", operatorGetInterval); err != nil {
@@ -2527,6 +2531,129 @@ func operatorString(c *ExecutionContext) error {
 	str := object.NewString(make([]byte, int(n)))
 	_, _ = c.OperandStack.Pop()
 	return c.OperandStack.Push(object.Object{Kind: object.StringKind, Value: str})
+}
+
+func operatorToken(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: token requires an available execution context and operand stack")
+	}
+	value, err := c.OperandStack.Peek(0)
+	if err != nil {
+		return err
+	}
+	if value.Kind != object.StringKind {
+		return fmt.Errorf("vm: token requires a string")
+	}
+	value = normalizeRuntimeObject(value)
+	input, ok := value.Value.(*object.String)
+	if !ok || input == nil {
+		return fmt.Errorf("vm: token has malformed string payload %T", value.Value)
+	}
+	source, err := input.Bytes()
+	if err != nil {
+		return err
+	}
+	tokens, hasToken, err := scanOneToken(source)
+	if err != nil {
+		return err
+	}
+	if !hasToken {
+		c.OperandStack.values[c.OperandStack.Len()-1] = object.Object{Kind: object.BooleanKind, Value: false}
+		return nil
+	}
+	parsed, err := parser.New(tokens).Parse()
+	if err != nil {
+		return fmt.Errorf("vm: token: %w", err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		return fmt.Errorf("vm: token: %w", err)
+	}
+	if len(program.Objects) != 1 {
+		return fmt.Errorf("vm: token expected one object, parsed %d", len(program.Objects))
+	}
+	endOffset := tokens[len(tokens)-2].End.Offset
+	if endOffset < 0 || endOffset > input.Len() {
+		return fmt.Errorf("vm: token produced invalid remainder offset %d", endOffset)
+	}
+	remainder, err := input.Slice(endOffset, input.Len())
+	if err != nil {
+		return err
+	}
+	stack := c.OperandStack
+	if stack.Len() > stack.limit-2 {
+		return ErrStackOverflow
+	}
+	// The complete result is validated before replacing the source operand.
+	// PostScript token leaves object, post-string, and true in that order.
+	stack.values[stack.Len()-1] = normalizeRuntimeObject(program.Objects[0])
+	stack.values = append(stack.values,
+		object.Object{Kind: object.StringKind, Value: remainder},
+		object.Object{Kind: object.BooleanKind, Value: true},
+	)
+	return nil
+}
+
+// scanOneToken reads exactly one top-level PostScript object. Composite
+// delimiters are balanced before parsing, so malformed trailing source does
+// not prevent token from returning an earlier valid object.
+func scanOneToken(source []byte) ([]lexer.Token, bool, error) {
+	scanner := lexer.New(source)
+	first, err := scanner.Next()
+	if err != nil {
+		return nil, false, err
+	}
+	if first.Kind == lexer.EOF {
+		return nil, false, nil
+	}
+	tokens := []lexer.Token{first}
+	var expected []lexer.Kind
+	if close, composite := compositeClosingToken(first.Kind); composite {
+		expected = append(expected, close)
+	}
+	for len(expected) > 0 {
+		token, err := scanner.Next()
+		if err != nil {
+			return nil, false, err
+		}
+		tokens = append(tokens, token)
+		if token.Kind == lexer.EOF {
+			break
+		}
+		if close, composite := compositeClosingToken(token.Kind); composite {
+			expected = append(expected, close)
+			continue
+		}
+		if isCompositeClosingToken(token.Kind) {
+			if token.Kind != expected[len(expected)-1] {
+				break
+			}
+			expected = expected[:len(expected)-1]
+		}
+	}
+	last := tokens[len(tokens)-1]
+	if last.Kind != lexer.EOF {
+		position := last.End
+		tokens = append(tokens, lexer.Token{Kind: lexer.EOF, Start: position, End: position})
+	}
+	return tokens, true, nil
+}
+
+func compositeClosingToken(kind lexer.Kind) (lexer.Kind, bool) {
+	switch kind {
+	case lexer.ArrayStart:
+		return lexer.ArrayEnd, true
+	case lexer.ProcedureStart:
+		return lexer.ProcedureEnd, true
+	case lexer.DictionaryStart:
+		return lexer.DictionaryEnd, true
+	default:
+		return 0, false
+	}
+}
+
+func isCompositeClosingToken(kind lexer.Kind) bool {
+	return kind == lexer.ArrayEnd || kind == lexer.ProcedureEnd || kind == lexer.DictionaryEnd
 }
 
 func operatorGetInterval(c *ExecutionContext) error {
