@@ -6404,3 +6404,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI acceptance for the final source SHA.
 - Plan archive: docs/plans/2026-12-22-procedure-empty-copy-boundaries-increment-1997.md.
+
+
+## Increment 1998 — Cross-kind Procedure/Array alias copy
+- [x] Audited existing overlap tests: same-kind Array and Procedure interval copies already assert snapshot semantics; cross-kind Procedure-to-Array-view and Array-view-to-Procedure cases were missing.
+- [x] Added two cross-kind overlapping alias cases using a shared backing slice and the Procedure identity access state.
+- [x] Asserted snapshot-based final backing values and the exact destination object kind/Procedure identity.
+- [x] Reused vm/vm_test.go; no new test file or production change.
+- [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI acceptance for the final source SHA.
+- Plan archive: docs/plans/2026-12-22-procedure-array-cross-kind-copy-increment-1998.md.
