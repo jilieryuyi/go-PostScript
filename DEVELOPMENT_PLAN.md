@@ -5875,3 +5875,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and hosted CI acceptance.
 - [ ] Validation pending; no local Go execution is claimed.
 - Archive: docs/plans/2026-12-22-vm-operator-semantics-audit-increment-1943.md.
+
+
+## Increment 1944 — File/stream object and operator semantics audit
+- [x] Audited File construction, typed-nil endpoints, access modes, shared reader/writer identity, locking, close idempotence, and endpoint release on close errors.
+- [x] Audited Read/Write invalid counts, short writes, data+error deferral, stable EOF, UnreadByte eligibility, pushback and BytesAvailable behavior.
+- [x] Audited Flush output ordering, buffered-reader discard, input drain, no-progress protection, deferred error retention, and ReadWrite shared-endpoint EOF invalidation.
+- [x] Audited read/write/closefile/flushfile/bytesavailable stack effects and external I/O failure semantics.
+- [x] Audited readstring/readline/readhexstring partial completion, CR/LF/CRLF handling, odd hex nibble padding, non-hex filtering, target string access, and stream-position sharing with token/read.
+- [x] Audited EOF-triggered close, close error propagation, repeated EOF/close, deferred reader errors and recovery after error.
+- [x] Existing file/stream regression matrix is consolidated in vm/vm_test.go; object/file.go behavior is covered through VM-facing tests. No evidence-backed defect or material gap found; no extra files or speculative edits.
+- [x] Latest Actions queue checked; visible queued runs still refer to earlier source SHAs. Docs-only change does not trigger path-filtered Go CI.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, hosted CI acceptance.
+- [ ] Validation pending; no local Go execution is claimed.
+- Archive: docs/plans/2026-12-22-file-stream-semantics-audit-increment-1944.md.

@@ -5416,3 +5416,15 @@
 - 现有 vm/vm_test.go 已集中覆盖注册、并发、元数据、数值边界、失败栈原子性和控制流清理；未发现有证据支持的缺陷或实质回归缺口，不做猜测性修改。
 - Actions 队列最新可见运行仍指向旧源码 SHA；文档提交不触发路径过滤后的 Go CI。本轮未执行本地 Go 测试。
 - 计划归档：docs/plans/2026-12-22-vm-operator-semantics-audit-increment-1943.md。
+
+
+## 2026-12-22 — Increment 1944: File/stream object and operator semantics audit
+- 审计 File 构造、typed-nil 端点、访问模式、共享读写端点识别、互斥保护、关闭幂等性及关闭错误后的资源释放。
+- 审计 Read/Write 非法计数、短写、数据与错误同时返回时的延迟错误、稳定 EOF、UnreadByte 可用条件、pushback 和 bytesavailable。
+- 审计 Flush 对输出的优先处理、bufio 输入丢弃、读取至 EOF、无进展保护、延迟错误保留，以及共享端点写入后 EOF 状态重置。
+- 审计 read/write/closefile/flushfile/bytesavailable 的操作数栈变化和不可回滚的外部 I/O 副作用。
+- 审计 readstring/readline/readhexstring 部分读取、CR/LF/CRLF、奇数 hex nibble 补零、非 hex 字节过滤、目标字符串访问权限和 token/read 共享流位置。
+- 审计 EOF 自动关闭、关闭错误传播、重复 EOF/close、延迟 reader 错误及错误后的恢复。
+- 现有 vm/vm_test.go 已集中覆盖大量流边界、交错读取、pushback、EOF/close 错误和恢复用例；未发现有证据支持的缺陷或实质缺口，不增加测试文件、不做猜测性源码修改。
+- 最新 Actions 队列仍是旧源码 SHA；文档提交不触发路径过滤后的 Go CI。本轮未执行本地 Go 测试。
+- 计划归档：docs/plans/2026-12-22-file-stream-semantics-audit-increment-1944.md。
