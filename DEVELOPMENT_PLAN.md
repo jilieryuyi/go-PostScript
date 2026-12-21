@@ -4287,3 +4287,15 @@
 - [ ] Formatting, focused/full tests, race, configured fuzz, Vet, coverage gates, and hosted CI.
 - [ ] Reconcile queued CI runs and fix any evidenced failures.
 - Plan: docs/plans/2026-12-21-object-file-shared-partial-write-error-recovery-increment-1745.md.
+
+
+## Increment 1746 — shared partial-write Flush discard and recovery
+- [x] Add regression beside existing partial shared-write cases in object/object_test.go.
+- [x] Verify partial Write returns accepted count and underlying transient error.
+- [x] Verify Flush discards accepted readable prefix, reaches EOF, and leaves File open.
+- [x] Recover endpoint and retry only the unwritten suffix.
+- [x] Verify only the retried suffix is readable, followed by EOF.
+- [x] Reuse partialWriteSharedStream and object/object_test.go; no production change or new test file.
+- [ ] Formatting, focused/full tests, race, configured fuzz, Vet, coverage gates, and hosted CI.
+- [ ] Reconcile queued CI runs and fix any evidenced failures.
+- Plan: docs/plans/2026-12-21-object-file-shared-partial-write-flush-recovery-increment-1746.md.
