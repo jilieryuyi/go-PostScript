@@ -5169,3 +5169,10 @@
 - [x] Verified unsuccessful write preserves EOF/pending state and subsequent reads remain at EOF.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI acceptance.
 - Plan: `docs/plans/2026-12-22-file-readwrite-failed-write-preserves-eof-increment-1846.md`. Implementation committed; validation pending.
+
+## Increment 1847 — partial shared writes with errors update EOF consistently
+- [x] Added a partial-error shared buffer fixture and regression in `object/object_test.go`.
+- [x] Verified Write preserves the accepted byte count and original writer error.
+- [x] Verified accepted data is readable after EOF is cleared, and EOF returns after exhaustion.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI acceptance.
+- Plan: `docs/plans/2026-12-22-file-readwrite-partial-write-error-eof-increment-1847.md`. Implementation committed; validation pending.
