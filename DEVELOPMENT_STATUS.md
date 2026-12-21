@@ -2160,3 +2160,15 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Hosted CI terminal result pending for final source SHA.
 - Test commit: dd9755be85010330e3339e858648382c9ff23e07.
 - Plan archive: docs/plans/2026-12-22-procedure-array-offset-copy-increment-2001.md.
+
+
+## Increment 2002 — IMPLEMENTED / VALIDATION PENDING
+- [x] Nested Procedure-backed source and Array-backed destination views copy at the composed parent offset.
+- [x] Empty Procedure source copies successfully without changing destination backing storage.
+- [x] Non-empty source to empty nested Procedure destination fails without changing stack or parent storage.
+- [x] Exact destination-view result and surrounding storage preservation asserted.
+- [x] Tests remain grouped in vm/vm_test.go; no production change or additional test file.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
+- [ ] Hosted CI terminal result pending for final source SHA.
+- Test commit: 8afbe4ed2f0025f88306de45b60ad37d0adf4a9c.
+- Plan archive: docs/plans/2026-12-22-nested-empty-interval-copy-increment-2002.md.
