@@ -4288,3 +4288,13 @@
 - Reused object/object_test.go; no production change or new test file.
 - Formatting, local execution gates, and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-object-file-shared-partial-write-close-increment-1747.md.
+
+
+## 2026-12-21 — Increment 1748: Shared partial-write Close error aggregation
+- Added a focused subtest for a shared endpoint that accepts only "ne" from "new", then reports a Write error.
+- Configured Flush and endpoint Close to fail independently; verified Close still calls both in order, publishes only the accepted prefix, and returns an error matching both cleanup errors.
+- Verified the original Write error remains the result of Write rather than being folded into a later Close result.
+- Verified File remains terminally closed and repeated Close does not retry Flush or endpoint Close.
+- Reused sharedFlushAppendStream and object/object_test.go; no production change or new test file.
+- Formatting, local execution gates, and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-object-file-shared-partial-write-close-errors-increment-1748.md.
