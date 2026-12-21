@@ -182,3 +182,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: docs/plans/2026-12-21-object-file-nil-able-endpoint-kinds-increment-1752.md.
+
+
+## Increment 1753 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added coverage for pushback followed by `(n>0, err)` from the underlying Reader.
+- [x] Asserted byte ordering, deferred error delivery, and subsequent recovery/readability.
+- [x] Added coverage for pushback followed by `(0, err)`.
+- [x] Tests remain in object/object_test.go; no new test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: docs/plans/2026-12-21-object-file-read-error-pushback-increment-1753.md.
