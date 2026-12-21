@@ -4314,6 +4314,53 @@ func TestCVSAndCVRSFailuresPreserveOperandsAndBuffer(t *testing.T) {
 	}
 }
 
+func TestParsedSourceForallSnapshotWithAliasedArrayMutationEndToEnd(t *testing.T) {
+	parsed, err := parser.ParseSource([]byte("/items [10 20] def items { items 0 99 put } forall"))
+	if err != nil {
+		t.Fatalf("ParseSource: %v", err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatalf("object.Convert: %v", err)
+	}
+	context, err := NewExecutionContext(16, 8, 200)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("Execute parsed forall program: %v", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("forall operand depth = %d, want 2", context.OperandStack.Len())
+	}
+	for index, want := range []int64{10, 20} {
+		got, err := context.OperandStack.At(index)
+		if err != nil || got.Kind != object.IntegerKind || got.Value != want {
+			t.Fatalf("forall snapshot result[%d] = %#v, err=%v; want %d", index, got, err, want)
+		}
+	}
+	key := object.Object{Kind: object.LiteralNameKind, Value: "items"}
+	stored, found, err := context.UserDictionary.Get(key)
+	if err != nil || !found || stored.Kind != object.ArrayKind {
+		t.Fatalf("userdict /items = %#v, found=%v, err=%v; want array", stored, found, err)
+	}
+	array, ok := stored.Value.(*object.Array)
+	if !ok {
+		t.Fatalf("userdict /items payload = %T; want *object.Array", stored.Value)
+	}
+	first, err := array.Get(0)
+	if err != nil || first.Kind != object.IntegerKind || first.Value != int64(99) {
+		t.Fatalf("mutated aliased array[0] = %#v, err=%v; want 99", first, err)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack after forall = %d, want 0", got)
+	}
+}
+
 func TestParsedSourceFileWriteErrorAndInterpreterReuseEndToEnd(t *testing.T) {
 	writeErr := errors.New("source pipeline writer failure after publishing data")
 	writer := &vmDataAndErrorWriter{err: writeErr}
