@@ -24,8 +24,10 @@ type File struct {
 	closer io.Closer
 	access FileAccess
 	closed bool
-	pendingByte byte
-	hasPending bool
+	pendingByte  byte
+	hasPending   bool
+	lastReadByte byte
+	canUnread    bool
 }
 
 // NewFile wraps already-authorized I/O endpoints. The caller remains
@@ -100,14 +102,23 @@ func (f *File) Read(p []byte) (int, error) {
 		return 0, nil
 	}
 	if !f.hasPending {
-		return f.reader.Read(p)
+		n, err := f.reader.Read(p)
+		f.canUnread = n > 0
+		if n > 0 {
+			f.lastReadByte = p[n-1]
+		}
+		return n, err
 	}
 	p[0] = f.pendingByte
 	f.hasPending = false
 	if len(p) == 1 {
+		f.lastReadByte = p[0]
+		f.canUnread = true
 		return 1, nil
 	}
 	n, err := f.reader.Read(p[1:])
+	f.lastReadByte = p[n]
+	f.canUnread = true
 	return n + 1, err
 }
 
@@ -128,8 +139,12 @@ func (f *File) UnreadByte(value byte) error {
 	if f.hasPending {
 		return fmt.Errorf("object: file already has an unread byte")
 	}
+	if !f.canUnread || value != f.lastReadByte {
+		return fmt.Errorf("object: byte does not match the most recently read byte")
+	}
 	f.pendingByte = value
 	f.hasPending = true
+	f.canUnread = false
 	return nil
 }
 
