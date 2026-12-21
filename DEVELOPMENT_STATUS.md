@@ -3267,3 +3267,10 @@
 - [x] CI gofmt diff identified the remaining alignment issue in two nested composite literals; corrected both lines in vm/vm_test.go.
 - [x] Strengthened the budget-exhaustion fixture so each forall iteration executes pop and consumes budget, rather than relying on empty procedure bodies.
 - [ ] Latest main hosted CI acceptance pending.
+
+
+## Increment 1589 — ACCEPTED
+- [x] Empty composites, exit, nested forall, stop/stopped, snapshot mutation, and execution-budget regressions grouped in vm/vm_test.go.
+- [x] CI #4147 (run 50755004906), #4148 (run 50755019930), and #4149 (run 50755030761) completed successfully.
+- [x] Formatting, go test ./..., Race Detector, three Fuzz targets, go vet ./..., and Lexer/Parser 100% statement coverage all passed.
+- [x] No new VM test file added.
