@@ -4002,3 +4002,12 @@
 - [ ] gofmt and targeted/full test execution, race, configured fuzz, Vet, Lexer/Parser 100% coverage acceptance.
 - [ ] Hosted CI reconciliation.
 - Plan: docs/plans/2026-12-21-bos-malformed-record-fields-byte-orders-increment-1668.md.
+
+## Increment 1669 — IMPLEMENTED / CI PENDING
+- [x] Added Next()/All() parity assertions for all 11 malformed record-field combinations in big- and little-endian BOS.
+- [x] Verified matching LexError message and position, plus cursor remaining at the normal-header boundary.
+- [x] Added Next()/All() parity for non-zero unused tag-byte failures.
+- [x] Reused lexer/lexer_test.go; no new test file.
+- [ ] gofmt and targeted/full test execution, race, configured fuzz, Vet, Lexer/Parser 100% coverage acceptance.
+- [ ] Hosted CI reconciliation.
+- Plan: docs/plans/2026-12-21-bos-malformed-next-all-parity-increment-1669.md.
