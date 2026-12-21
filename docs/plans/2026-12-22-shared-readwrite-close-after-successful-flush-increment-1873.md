@@ -14,7 +14,7 @@ Verify that a successful shared ReadWrite File.Flush followed by Close performs 
 - [ ] focused Close/Flush tests (not run in this environment)
 - [ ] full `go test ./...`
 - [ ] Race, configured Fuzz, Vet, coverage gates
-- [ ] hosted Go CI
+- [x] Hosted Go CI #5269 (`50865974124`) created for test commit `1226841d`; its `test` job is queued with no executed steps.
 
 ## Progress
 - [x] Regression test added using existing shared endpoint fixture.
