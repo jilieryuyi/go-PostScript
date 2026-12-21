@@ -5651,3 +5651,12 @@
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [ ] Validation pending; no local Go execution is claimed.
 - Plan archive: `docs/plans/2026-12-22-three-level-nested-error-propagation-increment-1901.md`.
+
+## Increment 1902 — ExecutionContext dictionary lifecycle retry
+- [x] Added regression for insufficient dictionary capacity during permanent-dictionary initialization.
+- [x] Verifies failed initialization leaves no permanent dictionary references or partial stack entries, then retries successfully on the same context after capacity repair.
+- [x] Verifies a second initialization is rejected without changing permanent dictionary identity/order, and the recovered context can create an interpreter, execute, and release temporary execution resources.
+- [x] Reused existing `vm/vm_test.go`; no production code change or additional test file.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [ ] Validation pending; no local Go execution is claimed.
+- Plan archive: `docs/plans/2026-12-22-execution-context-dictionary-lifecycle-retry-increment-1902.md`.
