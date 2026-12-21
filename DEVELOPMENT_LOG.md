@@ -4166,3 +4166,10 @@
 - Kept the test in object/object_test.go; no production change or additional test file.
 - Formatting, execution gates, and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-object-file-deferred-error-flush-retry-increment-1732.md.
+
+## 2026-12-21 — Increment 1733: Close terminal behavior after combined errors
+- Added regression for Close when both output Flush and the underlying closer fail.
+- Verified both errors are preserved, closure is terminal, and a second Close is a no-op without repeating either operation.
+- Kept coverage in object/object_test.go; no production change or additional test file.
+- Formatting, execution gates, and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-object-file-close-terminal-error-increment-1733.md.
