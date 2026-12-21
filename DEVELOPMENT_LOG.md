@@ -4790,3 +4790,10 @@
 - No production code change and no additional test file.
 - Validation and hosted CI remain pending; no test success is claimed.
 - Source commits: edb96fc57cd2911b58bcd32df2004a20ad03c066 (tests), f2aa029bbcf7388097313c80203ff4e6f70db951 (formatting).
+
+
+## 2026-12-22 — Increment 1803: readhexstring zero-length destination boundary
+- Audited `operatorReadHexString`: a zero-length target skips the read loop, yields an empty substring, and reports complete.
+- Added a consolidated VM regression verifying the first source byte remains unread.
+- Reused `vm/vm_test.go`; no production change or new test file.
+- Validation and hosted CI pending; no test success is claimed.

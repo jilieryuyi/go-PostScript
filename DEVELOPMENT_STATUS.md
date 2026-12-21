@@ -656,3 +656,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Local formatting, focused/full tests, race, configured fuzz, Vet, and coverage (not run in this GitHub-only editing path).
 - [ ] Hosted CI execution and failure remediation.
 - Source commits: edb96fc57cd2911b58bcd32df2004a20ad03c066, f2aa029bbcf7388097313c80203ff4e6f70db951.
+
+
+## Increment 1803 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added zero-length readhexstring destination regression in existing `vm/vm_test.go`.
+- [x] Verified empty substring and true completion without consuming source input.
+- [x] No production change or new test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: `docs/plans/2026-12-22-vm-readhexstring-zero-length-increment-1803.md`.

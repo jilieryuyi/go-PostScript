@@ -29833,6 +29833,31 @@ func TestReadHexStringOperatorBoundaries(t *testing.T) {
 			t.Fatal("operand stack changed after access error")
 		}
 	})
+
+	t.Run("zero-length target succeeds without consuming input", func(t *testing.T) {
+		file, err := object.NewFile(strings.NewReader("4142"), nil, nil, object.FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		result, flag, err := execute(file, object.NewString(nil))
+		if err != nil {
+			t.Fatalf("readhexstring with empty target: %v", err)
+		}
+		if result.Kind != object.StringKind {
+			t.Fatalf("result kind = %s; want string", result.Kind)
+		}
+		got, err := result.Value.(*object.String).Bytes()
+		if err != nil || len(got) != 0 {
+			t.Fatalf("result bytes = %x, %v; want empty", got, err)
+		}
+		if flag.Kind != object.BooleanKind || flag.Value != true {
+			t.Fatalf("completion = %#v; want true for an already-full empty target", flag)
+		}
+		next, err := readStreamByte(file, "test")
+		if err != nil || next != '4' {
+			t.Fatalf("first unread byte = %q, %v; want '4'", next, err)
+		}
+	})
 }
 
 
