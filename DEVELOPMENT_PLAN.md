@@ -4653,3 +4653,15 @@
 - [ ] Monitor hosted CI and repair any evidenced failures. Source commit: 9ff82fa7b914476c2de3c642c5aec0eaecc43839; CI run to be checked.
 - Status: regression coverage committed; validation pending.
 - Plan: docs/plans/2026-12-21-object-file-failing-close-waiting-write-increment-1778.md.
+
+
+## Increment 1779 — One shared object across reader, writer, and closer
+- [x] Audit NewFile identity detection and Close resource-release behavior for a single endpoint implementing all three interfaces.
+- [x] Add a ReadWrite regression using sharedFlushAppendStream as reader, writer, and closer simultaneously.
+- [x] Verify shared identity detection, output Flush before endpoint Close, exactly one Flush and one Close, and flushed bytes visible to Close.
+- [x] Verify Close does not drain input, releases all three interface references, clears sharedIO, and repeated Close does not repeat operations.
+- [x] Keep the test in object/object_test.go and reuse sharedFlushAppendStream.
+- [ ] Run gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Monitor hosted CI and repair any evidenced failures. Source commit: 92d4a1ec8f8b4343a2afa78fad59ad798647914e; CI run to be checked.
+- Status: regression coverage committed; validation pending.
+- Plan: docs/plans/2026-12-21-object-file-single-shared-endpoint-close-increment-1779.md.
