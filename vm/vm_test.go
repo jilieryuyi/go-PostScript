@@ -19962,6 +19962,64 @@ func TestInspectionStackOperatorsUseValidatedBulkWrites(t *testing.T) {
 	})
 }
 
+// TestStringIntervalViewsKeepIndependentAccessAndSharedBytes verifies that
+// getinterval creates a string view with independent access attributes while
+// mutations remain visible through the shared backing bytes.
+func TestStringIntervalViewsKeepIndependentAccessAndSharedBytes(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	base := object.StringFromText("abcd")
+	ctx, err := NewExecutionContext(8, 2, 24)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, operand := range []object.Object{
+		{Kind: object.StringKind, Value: base},
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(2)},
+	} {
+		if err := ctx.OperandStack.Push(operand); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := registry.Execute("getinterval", ctx); err != nil {
+		t.Fatalf("getinterval: %v", err)
+	}
+	viewObject, err := ctx.OperandStack.Pop()
+	if err != nil {
+		t.Fatal(err)
+	}
+	view, ok := viewObject.Value.(*object.String)
+	if !ok || view == nil {
+		t.Fatalf("getinterval payload = %#v; want string view", viewObject.Value)
+	}
+
+	if err := view.SetAccess(object.ReadOnly); err != nil {
+		t.Fatalf("restrict interval view: %v", err)
+	}
+	if base.Access() != object.ReadWrite || view.Access() != object.ReadOnly {
+		t.Fatalf("access after restricting view = base %v, view %v; want ReadWrite/ReadOnly", base.Access(), view.Access())
+	}
+	if err := base.Put(1, 'X'); err != nil {
+		t.Fatalf("mutate base through independent access: %v", err)
+	}
+	if got, err := view.Text(); err != nil || got != "Xc" {
+		t.Fatalf("view after base mutation = %q, err=%v; want Xc", got, err)
+	}
+
+	if err := base.SetAccess(object.ReadOnly); err != nil {
+		t.Fatalf("restrict base: %v", err)
+	}
+	if view.Access() != object.ReadOnly {
+		t.Fatalf("view access after base restriction = %v; want its independent ReadOnly state", view.Access())
+	}
+	if err := view.SetAccess(object.ReadWrite); err == nil {
+		t.Fatal("view access was unexpectedly increased after restriction")
+	}
+	if got, err := base.Text(); err != nil || got != "aXcd" {
+		t.Fatalf("base contents after view mutation = %q, err=%v; want aXcd", got, err)
+	}
+}
+
 func TestCompositeCopyUsesSnapshotForOverlappingArrayAndStringViews(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 
