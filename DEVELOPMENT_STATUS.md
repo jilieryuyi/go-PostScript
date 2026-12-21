@@ -437,3 +437,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage.
 - [ ] CI run for source commit df628deabbd0d9cd6c400c6dd4ffda495f444e42 pending lookup.
 - Latest source commit: df628deabbd0d9cd6c400c6dd4ffda495f444e42.
+
+
+## Increment 1778 — IMPLEMENTED / VALIDATION PENDING
+- [x] Extended blockingFileCloser to support a configured error while preserving existing test behavior.
+- [x] Covered a Write started while Close is blocked in the underlying endpoint Close.
+- [x] Verified endpoint Close error propagation, rejection of the waiting Write, and no output mutation.
+- [x] Verified endpoint Close is called once and repeated Close remains idempotent.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage.
+- [ ] CI run for source commit 9ff82fa7b914476c2de3c642c5aec0eaecc43839 pending lookup.
+- Latest source commit: 9ff82fa7b914476c2de3c642c5aec0eaecc43839.
