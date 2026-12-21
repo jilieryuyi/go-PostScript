@@ -2905,3 +2905,10 @@
 - 未将已有保护误报为生产缺陷；下一步集中补充空复合对象、`exit`、嵌套遍历、`stop/stopped`、预算耗尽及遍历期间修改源对象的回归测试。
 - 测试继续合并到现有 `vm/vm_test.go`，不增加测试文件。
 - 新计划：`docs/plans/2026-12-21-postscript-forall-control-flow-regressions-increment-1589.md`。
+
+
+## 2026-12-21 — Increment 1589: forall control-flow and snapshot regression coverage
+- 在现有 `vm/vm_test.go` 集中补充空数组/字符串/字典、`exit`、嵌套 `forall`、`stop/stopped` 和执行预算耗尽测试。
+- 增加遍历期间修改源数组的回归：过程将源数组首元素改为 99，但当前遍历仍按启动时快照产出 10、20，验证快照语义与源对象可变性并存。
+- 未增加新的测试文件；测试与既有 `for` / `forall` 用例放在同一 VM 测试模块。
+- 实现提交：`d1e91f4a1d7951b39f9a8fffd91b19bcf9944473`。计划和状态同步更新；等待最新 main 提交的完整 hosted CI 验收。
