@@ -4566,3 +4566,14 @@
 - [x] Kept the case inside object/object_test.go.
 - [ ] Validate with gofmt, focused/full tests, race, fuzz, Vet, and coverage.
 - [ ] CI #5133 (run 50833211185) queued for source SHA a96a2c3893cf438ccefc933a109799ed72898dc3.
+
+
+## Increment 1772 — shared File endpoint write before deferred EOF observation
+- [x] Audit the shared reader/writer endpoint state machine for a Write occurring after Read returns data+io.EOF but before the caller observes the deferred EOF.
+- [x] Add a regression proving a successful append clears both the latched EOF flag and deferred io.EOF.
+- [x] Verify BytesAvailable exposes appended bytes and Read consumes them before EOF is observed again.
+- [x] Keep the regression in object/object_test.go with the existing shared-endpoint tests; do not add a test file.
+- [ ] Run gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Monitor hosted CI and repair any evidenced failures. Current Go CI runs #5131–#5134 are queued with no executed job steps; latest source commit is 3fc1f8b593be265f580aa141e29db94c4b7587f0.
+- Status: implementation added; validation pending.
+- Plan: docs/plans/2026-12-21-object-file-shared-write-before-deferred-eof-increment-1772.md.
