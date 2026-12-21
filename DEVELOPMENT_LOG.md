@@ -5259,3 +5259,10 @@
 - Verified the failed nested expansion is atomic and restores the original executable array payload to the operand stack.
 - Verified caller-owned ExecutionStack attachment and contents remain intact, interpreter-owned backing slots are cleared, the execution guard releases, and the same interpreter can be reused.
 - Reused vm/vm_test.go; no production change or additional test file. Local formatting/tests and hosted CI acceptance remain pending.
+
+## 2026-12-22 — Increment 1905: nested dictionary-scope recovery after execution error
+
+- Added a regression that enters nested temporary dictionaries, resolves a shadowed name from the innermost scope, and then encounters an undefined executable name.
+- Verified dictionary stack identity/order and the completed lookup result remain available after the error; explicitly unwinding both scopes restores the permanent systemdict/userdict base.
+- Reused the same interpreter after recovery and verified outer-scope lookup, clean execution resources, and permanent dictionary depth.
+- Reused vm/vm_test.go; no production code change or additional test file. Local formatting/tests and hosted CI acceptance remain pending.
