@@ -33372,3 +33372,82 @@ func TestTokenFileOperatorBOSUndefinedObjectTypesAreAtomic(t *testing.T) {
 		}
 	}
 }
+
+
+func TestTokenAndReadOperatorsShareFileStreamPosition(t *testing.T) {
+	tests := []struct {
+		name       string
+		source     string
+		firstOp    string
+		firstKind  object.Kind
+		firstValue any
+		secondOp   string
+		secondKind object.Kind
+		secondVal  any
+	}{
+		{
+			name: "read then token",
+			source: "A x ",
+			firstOp: "read", firstKind: object.IntegerKind, firstValue: int64('A'),
+			secondOp: "token", secondKind: object.LiteralNameKind, secondVal: "x",
+		},
+		{
+			name: "token then read",
+			source: "x A",
+			firstOp: "token", firstKind: object.LiteralNameKind, firstValue: "x",
+			secondOp: "read", secondKind: object.IntegerKind, secondVal: int64('A'),
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			file, err := object.NewFile(strings.NewReader(test.source), nil, nil, object.FileReadOnly)
+			if err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(8, 2, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+			if err != nil {
+				t.Fatal(err)
+			}
+			executeFileOperator := func(name string) (object.Object, object.Object) {
+				t.Helper()
+				if context.OperandStack.Len() != 0 {
+					t.Fatalf("operand stack before %s = %#v; want empty", name, context.OperandStack.values)
+				}
+				if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+					t.Fatal(err)
+				}
+				program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: name, Executable: true}}}
+				if err := interpreter.Execute(program); err != nil {
+					t.Fatalf("%s operator: %v", name, err)
+				}
+				if context.OperandStack.Len() != 2 {
+					t.Fatalf("%s stack = %#v; want result and true", name, context.OperandStack.values)
+				}
+				result, flag := context.OperandStack.values[0], context.OperandStack.values[1]
+				context.OperandStack.Clear()
+				return result, flag
+			}
+
+			first, firstFlag := executeFileOperator(test.firstOp)
+			if first.Kind != test.firstKind || first.Value != test.firstValue ||
+				firstFlag.Kind != object.BooleanKind || firstFlag.Value != true {
+				t.Fatalf("first %s result = %#v / %#v; want %s(%v) / true",
+					test.firstOp, first, firstFlag, test.firstKind, test.firstValue)
+			}
+
+			second, secondFlag := executeFileOperator(test.secondOp)
+			if second.Kind != test.secondKind || second.Value != test.secondVal ||
+				secondFlag.Kind != object.BooleanKind || secondFlag.Value != true {
+				t.Fatalf("second %s result = %#v / %#v; want %s(%v) / true",
+					test.secondOp, second, secondFlag, test.secondKind, test.secondVal)
+			}
+			if file.IsClosed() {
+				t.Fatal("file unexpectedly closed between mixed read/token operations")
+			}
+		})
+	}
+}
