@@ -2762,3 +2762,12 @@
 - [x] Add grouped regression tests for self-reference, procedure preservation, and shared acyclic arrays in existing vm/vm_test.go.
 - [ ] Verify formatting, focused/full tests, race, fuzz, vet, and hosted CI.
 - Plan: docs/plans/2026-12-21-postscript-bind-recursive-cycle-guards-increment-1579.md.
+
+
+## Increment 1580 — bind reference-backed executable arrays
+- [x] Traverse executable *object.Array payloads and bind their executable names.
+- [x] Detect reference-backed array cycles by array identity.
+- [x] Stage nested array updates and reject non-writable arrays before committing changes.
+- [x] Add grouped tests for successful binding, self-cycles, and failure atomicity in vm/vm_test.go.
+- [ ] Verify formatting, focused/full tests, race, fuzz, vet, and hosted CI.
+- Plan: docs/plans/2026-12-21-postscript-bind-reference-array-traversal-increment-1580.md.
