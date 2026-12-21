@@ -8501,3 +8501,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 
 - 对 `TestReadOperatorRecoversAfterEOFCloseError` 做栈生命周期复核：第一次 EOF close 错误会保留 file 操作数，因此重试应直接再次执行 operator，不能额外 push 第二个 file。已修正测试并提交 `93d0a29`。
 - 最新可见 CI #5192 针对前一测试提交 `53d8e27` 仍 queued；修正提交 `93d0a29` 暂未发现新的 workflow run。无可用 runner 日志，未声称测试通过。
+
+
+## Increment 1815 — exact-fit string reads defer EOF close
+
+- 覆盖 `readstring` / `readhexstring` 正好填满目标字符串的边界：运算符不得为了判断 EOF 而额外读取；应返回完整数据和 true，保持文件打开且不调用 host Close。
+- 随后使用 `read` 触发真实 EOF，确认 host Close 错误通过 `errors.Is` 传播，file 操作数保留，File 进入终态且 Close 仅调用一次。
+- 仅扩展现有 `vm/vm_test.go`，无新增测试文件或生产改动。计划：`docs/plans/2026-12-22-full-buffer-readers-defer-eof-close-increment-1815.md`。
