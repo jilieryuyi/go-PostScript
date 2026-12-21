@@ -3953,3 +3953,12 @@
 - [ ] Targeted/full tests, gofmt, race, configured fuzz, and Lexer/Parser 100% coverage acceptance.
 - [ ] Hosted CI reconciliation and any required fixes.
 - Plan: docs/plans/2026-12-21-file-token-bos-consecutive-comments-increment-1662.md.
+
+## Increment 1663 — IMPLEMENTED / CI PENDING
+- [x] Added EOF cases for unterminated comment after whitespace and LF, CR, CRLF terminated comments.
+- [x] Asserted false token result and unchanged one-result stack shape.
+- [x] Asserted file closure and exactly-once underlying close.
+- [x] Reused vm/vm_test.go; no new test file/helper.
+- [ ] Targeted/full tests, gofmt, race, configured fuzz, and Lexer/Parser 100% coverage acceptance.
+- [ ] Hosted CI reconciliation and any required fixes.
+- Plan: docs/plans/2026-12-21-file-token-bos-comment-prefix-eof-increment-1663.md.
