@@ -14643,6 +14643,27 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 			t.Fatalf("Read after flush = %d, %q, %v; want 1, b, nil", n, one[0], err)
 		}
 	})
+	t.Run("read-write file flushes output and discards input", func(t *testing.T) {
+		reader := bufio.NewReader(strings.NewReader("abc"))
+		if _, err := reader.Peek(2); err != nil {
+			t.Fatal(err)
+		}
+		writer := &flushTestWriter{}
+		file, err := NewFile(reader, writer, nil, FileReadWrite)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := file.Flush(); err != nil {
+			t.Fatalf("Flush: %v", err)
+		}
+		if writer.flushes != 1 {
+			t.Fatalf("writer flush count = %d, want 1", writer.flushes)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read after Flush = %d, %q, %v; want 0, EOF", n, one[0], err)
+		}
+	})
 	t.Run("writer without buffering", func(t *testing.T) {
 		file, err := NewFile(nil, &bytes.Buffer{}, nil, FileWriteOnly)
 		if err != nil {
