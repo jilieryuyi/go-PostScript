@@ -1026,3 +1026,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - Test commit: `59685bac9ee7b46892793e02b8a0f2de2e228517`; plan commit: `bc485f0f3a766ea18e1a6b59cda22898aa3c0172`; index commit: `74e92e29610f5beb971d40a619877efa3358f749`. Implementation 100%; validation pending.
 - Plan: `docs/plans/2026-12-22-partial-shared-write-error-preserves-pushback-increment-1879.md`.
 
+
+## Increment 1880 — IMPLEMENTED / VALIDATION PENDING
+- [x] Reused existing `vm/vm_test.go`; no new test file.
+- [x] Added a reference-release regression for Clear with ordinary objects, procedure body work, and a repeat marker snapshot.
+- [x] Verified all formerly live backing slots are zeroed and the stack remains reusable.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, Lexer/Parser coverage gates, and hosted CI acceptance.
+- Test commit: `7eda854938b37fb8b68eb22fa46129705852c1ec`; plan commit: `380fa7c05b117090f0d0bba716c9341257e29a2f`; index commit: `339dc3852f53c225cdfa049a2aaf54b6a7d2ec99`. Implementation 100%; validation pending.
+- Plan: `docs/plans/2026-12-22-execution-stack-clear-releases-references-increment-1880.md`.
+
