@@ -6,7 +6,7 @@ Verify that input-side flushfile remains idempotent after EOF has already been o
 ## Tasks
 - [x] Reuse the existing scripted sequenceFileReader and File Flush test group.
 - [x] Add a regression with EOF followed by deliberately unexpected data.
-- [ ] Assert repeated Flush calls succeed, BytesAvailable remains -1, and subsequent Read remains EOF.
+- [x] Assert repeated Flush calls succeed, BytesAvailable remains -1, and subsequent Read remains EOF.
 - [ ] Run gofmt and focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Monitor hosted CI for all main-branch commits and fix evidenced failures without stopping implementation.
 
