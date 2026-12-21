@@ -14258,13 +14258,22 @@ func TestLexBOSExtendedHeaderCRLFCrossesIntoPayload(t *testing.T) {
 	// record, so decoding fails after the staged header read; the split CRLF
 	// must already be represented exactly once in the lexer position.
 	source := []byte{128, 0, 1, 0, 0, 0, 0, '\r', '\n', 0, 0, 0, 0}
-	l := New(source)
-	_, err := l.Next()
-	if err == nil || !strings.Contains(err.Error(), "top-level object count exceeds sequence bounds") {
-		t.Fatalf("Next() error = %v, want short-payload object-count diagnostic", err)
+	nextLexer := New(source)
+	_, nextErr := nextLexer.Next()
+	if nextErr == nil || !strings.Contains(nextErr.Error(), "top-level object count exceeds sequence bounds") {
+		t.Fatalf("Next() error = %v, want short-payload object-count diagnostic", nextErr)
 	}
-	if got := l.position(); got != (Position{Offset: 8, Line: 2, Column: 1}) || !l.pendingCR {
-		t.Fatalf("position/pendingCR = %+v/%t, want offset 8 line 2 column 1 / true", got, l.pendingCR)
+	allLexer := New(source)
+	_, allErr := allLexer.All()
+	if allErr == nil || allErr.Error() != nextErr.Error() {
+		t.Fatalf("All() error = %v, want same diagnostic as Next(): %v", allErr, nextErr)
+	}
+	wantPosition := Position{Offset: 8, Line: 2, Column: 1}
+	if got := nextLexer.position(); got != wantPosition || !nextLexer.pendingCR {
+		t.Fatalf("Next() position/pendingCR = %+v/%t, want %+v/true", got, nextLexer.pendingCR, wantPosition)
+	}
+	if got := allLexer.position(); got != wantPosition || !allLexer.pendingCR {
+		t.Fatalf("All() position/pendingCR = %+v/%t, want %+v/true", got, allLexer.pendingCR, wantPosition)
 	}
 }
 
