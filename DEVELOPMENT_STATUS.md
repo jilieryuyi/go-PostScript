@@ -3986,3 +3986,11 @@
 - [ ] gofmt and targeted/full test execution, race, configured fuzz, Vet, Lexer/Parser 100% coverage acceptance.
 - [ ] Hosted CI reconciliation.
 - Plan: docs/plans/2026-12-21-file-token-bos-undefined-object-types-increment-1666.md.
+
+## Increment 1667 — IMPLEMENTED / CI PENDING
+- [x] Expanded undefined BOS object type integration coverage to 14 combinations: codes 7, 8, 11–15 with executable bit clear and set.
+- [x] Verified exact 7-bit type diagnostics, operand-stack atomicity, open-file state, and preserved next-byte position.
+- [x] Reused vm/vm_test.go.
+- [ ] gofmt and targeted/full test execution, race, configured fuzz, Vet, Lexer/Parser 100% coverage acceptance.
+- [ ] Hosted CI reconciliation.
+- Plan: docs/plans/2026-12-21-file-token-bos-undefined-type-executable-bit-increment-1667.md.
