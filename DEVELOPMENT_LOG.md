@@ -4204,3 +4204,10 @@
 - Added tests for error delivery, pushback ordering, and availability recovery after error consumption.
 - No new test file; execution and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-object-file-bytes-available-deferred-error-increment-1737.md.
+
+## 2026-12-21 — Increment 1738: Zero-length Read state preservation
+- Added regression coverage proving zero-length reads do not consume wrapper pushback or deferred non-EOF errors.
+- Verified BytesAvailable before/after error delivery and after shared append recovery.
+- Reused object/object_test.go; no production change or new test file.
+- Formatting, execution gates, and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-object-file-zero-length-read-state-increment-1738.md.
