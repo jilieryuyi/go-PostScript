@@ -3410,3 +3410,11 @@
 - [x] Added grouped object and VM regression cases; no new test files.
 - [ ] Hosted CI acceptance and repair of any failures.
 - Plan: docs/plans/2026-12-21-postscript-flushfile-increment-1602.md.
+
+
+## Increment 1603 — IMPLEMENTED / CI PENDING
+- [x] Added VM-level integration coverage for readstring, readhexstring, and readline using data-plus-error readers.
+- [x] Verified deferred reader errors propagate and failed operators preserve destination contents and operands.
+- [x] Tests are grouped in vm/vm_test.go.
+- [ ] Hosted CI acceptance and any required fixes.
+- Plan: docs/plans/2026-12-21-file-stream-deferred-error-increment-1603.md.
