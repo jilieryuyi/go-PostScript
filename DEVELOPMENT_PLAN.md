@@ -5642,3 +5642,12 @@
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [ ] Validation pending; no local Go execution is claimed.
 - Plan archive: `docs/plans/2026-12-22-nested-budget-exhaustion-isolation-increment-1900.md`.
+
+## Increment 1901 — Three-level nested error propagation and partial results
+- [x] Added a three-context regression where the innermost Execute pushes a completed operand and then returns a sentinel operator error.
+- [x] Middle and outer callbacks propagate wrapped errors; outer errors.Is must still match the original sentinel.
+- [x] Verifies the completed inner operand remains local, enclosing operand stacks remain unchanged, all guards release, and all execution-stack attachments/backing slots are cleared.
+- [x] Reused existing `vm/vm_test.go`; no production code change or additional test file.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [ ] Validation pending; no local Go execution is claimed.
+- Plan archive: `docs/plans/2026-12-22-three-level-nested-error-propagation-increment-1901.md`.
