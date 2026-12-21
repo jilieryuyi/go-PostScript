@@ -27230,3 +27230,89 @@ func TestDictionaryCopyKeyEquivalenceAndNumericPrecision(t *testing.T) {
 		if dictionary.Len() != 0 { t.Fatalf("rejected NaN key changed dictionary length to %d", dictionary.Len()) }
 	})
 }
+
+func TestDictionaryCopyEncodedNameAndRealBoundaries(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	makeDictionary := func(capacity int, key object.Object, value int64) *object.Dictionary {
+		t.Helper()
+		dictionary, err := object.NewDictionary(capacity)
+		if err != nil { t.Fatal(err) }
+		if key.Kind != object.InvalidKind {
+			if err := dictionary.Put(key, object.Object{Kind: object.IntegerKind, Value: value}); err != nil { t.Fatal(err) }
+		}
+		return dictionary
+	}
+	copyDictionaries := func(source, destination *object.Dictionary) error {
+		ctx, err := NewExecutionContext(4, 2, 20)
+		if err != nil { t.Fatal(err) }
+		_ = ctx.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: source})
+		_ = ctx.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: destination})
+		return registry.Execute("copy", ctx)
+	}
+	valueAt := func(t *testing.T, dictionary *object.Dictionary, key object.Object) (int64, bool) {
+		t.Helper()
+		got, found, err := dictionary.Get(key)
+		if err != nil { t.Fatalf("Get(%#v): %v", key, err) }
+		if !found { return 0, false }
+		value, ok := got.Value.(int64)
+		if !ok { t.Fatalf("Get(%#v) payload=%T", key, got.Value) }
+		return value, true
+	}
+
+	t.Run("encoded system name aliases canonical literal name", func(t *testing.T) {
+		encoded := object.Object{Kind: object.EncodedNameKind, Value: lexer.EncodedSystemName{Index: 0, Literal: true}}
+		literal := object.Object{Kind: object.LiteralNameKind, Value: "abs"}
+		destination := makeDictionary(1, literal, 1)
+		source := makeDictionary(1, encoded, 2)
+		if err := copyDictionaries(source, destination); err != nil { t.Fatal(err) }
+		if destination.Len() != 1 { t.Fatalf("encoded alias copy produced %d entries; want 1", destination.Len()) }
+		if got, found := valueAt(t, destination, literal); !found || got != 2 {
+			t.Fatalf("canonical literal lookup = %d, found=%v; want 2", got, found)
+		}
+		if got, found := valueAt(t, destination, encoded); !found || got != 2 {
+			t.Fatalf("encoded lookup = %d, found=%v; want 2", got, found)
+		}
+	})
+
+	t.Run("signed zero keys replace one another", func(t *testing.T) {
+		negativeZero := object.Object{Kind: object.RealKind, Value: math.Copysign(0, -1)}
+		positiveZero := object.Object{Kind: object.RealKind, Value: float64(0)}
+		destination := makeDictionary(1, negativeZero, 3)
+		source := makeDictionary(1, positiveZero, 4)
+		if err := copyDictionaries(source, destination); err != nil { t.Fatal(err) }
+		if destination.Len() != 1 { t.Fatalf("signed zero keys produced %d entries; want 1", destination.Len()) }
+		if got, found := valueAt(t, destination, negativeZero); !found || got != 4 {
+			t.Fatalf("negative-zero lookup = %d, found=%v; want 4", got, found)
+		}
+	})
+
+	t.Run("infinities are valid real keys but not integer aliases", func(t *testing.T) {
+		positiveInfinity := object.Object{Kind: object.RealKind, Value: math.Inf(1)}
+		negativeInfinity := object.Object{Kind: object.RealKind, Value: math.Inf(-1)}
+		destination := makeDictionary(2, positiveInfinity, 5)
+		source := makeDictionary(2, negativeInfinity, 6)
+		if err := copyDictionaries(source, destination); err != nil { t.Fatal(err) }
+		if destination.Len() != 2 { t.Fatalf("opposite infinities produced %d entries; want 2", destination.Len()) }
+		if got, found := valueAt(t, destination, positiveInfinity); !found || got != 5 {
+			t.Fatalf("positive infinity lookup = %d, found=%v; want 5", got, found)
+		}
+		if got, found := valueAt(t, destination, negativeInfinity); !found || got != 6 {
+			t.Fatalf("negative infinity lookup = %d, found=%v; want 6", got, found)
+		}
+	})
+
+	t.Run("positive int64 boundary real does not alias max integer", func(t *testing.T) {
+		maxInteger := object.Object{Kind: object.IntegerKind, Value: int64(1<<63 - 1)}
+		outOfRangeReal := object.Object{Kind: object.RealKind, Value: math.Ldexp(1, 63)}
+		destination := makeDictionary(2, maxInteger, 7)
+		source := makeDictionary(2, outOfRangeReal, 8)
+		if err := copyDictionaries(source, destination); err != nil { t.Fatal(err) }
+		if destination.Len() != 2 { t.Fatalf("out-of-range real merged with max integer; entries=%d", destination.Len()) }
+		if got, found := valueAt(t, destination, maxInteger); !found || got != 7 {
+			t.Fatalf("max integer lookup = %d, found=%v; want 7", got, found)
+		}
+		if got, found := valueAt(t, destination, outOfRangeReal); !found || got != 8 {
+			t.Fatalf("out-of-range real lookup = %d, found=%v; want 8", got, found)
+		}
+	})
+}
