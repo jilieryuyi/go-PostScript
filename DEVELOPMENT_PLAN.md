@@ -5321,4 +5321,5 @@
 - [x] Reuse `transientDiscardReader` to simulate positive partial Discard with nil error.
 - [x] Verify Flush reports `io.ErrUnexpectedEOF`, preserves wrapper pushback for exactly one replay, and a retry drains to stable EOF.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [x] Go CI #5261 (`50863828867`) covers regression commit `faf5f5d7`; its `test` job is queued with no executed steps. Earlier #5260, #5259, #5258, #5257, #5256, #5253, #5252, and #5250 are also queued. Local gofmt/tests remain unrun because github.com DNS resolution is unavailable.
 - Plan: `docs/plans/2026-12-22-file-flush-short-discard-retry-increment-1865.md`. Regression coverage committed; validation pending.
