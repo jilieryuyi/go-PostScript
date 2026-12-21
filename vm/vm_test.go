@@ -29206,12 +29206,12 @@ func TestTokenOperatorErrorsPreserveInputAndCheckStackCapacity(t *testing.T) {
 	}{
 		{name: "unterminated composite", limit: 4, value: object.Object{Kind: object.StringKind, Value: object.StringFromText("[1 2")}},
 		{name: "unreadable string", limit: 4, value: func() object.Object {
-				value := object.StringFromText("123")
-				if err := value.SetAccess(object.NoAccess); err != nil {
-					panic(err)
-				}
-				return object.Object{Kind: object.StringKind, Value: value}
-			}()},
+			value := object.StringFromText("123")
+			if err := value.SetAccess(object.NoAccess); err != nil {
+				panic(err)
+			}
+			return object.Object{Kind: object.StringKind, Value: value}
+		}()},
 		{name: "result stack overflow", limit: 2, value: object.Object{Kind: object.StringKind, Value: object.StringFromText("123 rest")}},
 	}
 	for _, tc := range cases {
