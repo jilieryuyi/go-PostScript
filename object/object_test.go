@@ -18236,3 +18236,71 @@ func TestFileEmptyReadInvalidatesUnreadByteAndAllowsRecovery(t *testing.T) {
 		t.Fatalf("file state after recovery: eof=%v closed=%v; want false / false", file.eof, file.IsClosed())
 	}
 }
+
+
+type flushNoProgressReader struct {
+	first       []byte
+	remaining   []byte
+	emptyReads int
+	calls      int
+}
+
+func (r *flushNoProgressReader) Read(p []byte) (int, error) {
+	r.calls++
+	if len(r.first) > 0 {
+		n := copy(p, r.first)
+		r.first = r.first[n:]
+		return n, nil
+	}
+	if r.emptyReads > 0 {
+		r.emptyReads--
+		return 0, nil
+	}
+	if len(r.remaining) > 0 {
+		n := copy(p, r.remaining)
+		r.remaining = r.remaining[n:]
+		return n, io.EOF
+	}
+	return 0, io.EOF
+}
+
+func TestFileFlushReturnsNoProgressAndPreservesInputState(t *testing.T) {
+	reader := &flushNoProgressReader{
+		first:       []byte("A"),
+		remaining:   []byte("B"),
+		emptyReads: 100,
+	}
+	file, err := NewFile(reader, nil, nil, FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'A' {
+		t.Fatalf("initial Read = %d, %q, %v; want 1, A, nil", n, one[0], err)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte before Flush: %v", err)
+	}
+	if err := file.Flush(); !errors.Is(err, io.ErrNoProgress) {
+		t.Fatalf("Flush with repeated empty reads = %v; want io.ErrNoProgress", err)
+	}
+	if !file.hasPending || file.pendingByte != 'A' || file.eof || file.IsClosed() {
+		t.Fatalf("wrapper state after failed Flush: hasPending=%v pendingByte=%q eof=%v closed=%v; want pushed-back A, open, not EOF",
+			file.hasPending, file.pendingByte, file.eof, file.IsClosed())
+	}
+	if reader.calls != 101 {
+		t.Fatalf("reader calls after bounded Flush = %d; want initial read + 100 empty reads", reader.calls)
+	}
+
+	if err := file.Flush(); err != nil {
+		t.Fatalf("Flush after reader resumes: %v", err)
+	}
+	if file.hasPending || file.canUnread || !file.eof || file.IsClosed() {
+		t.Fatalf("wrapper state after successful Flush: hasPending=%v canUnread=%v eof=%v closed=%v; want cleared input, EOF, open",
+			file.hasPending, file.canUnread, file.eof, file.IsClosed())
+	}
+	var data [1]byte
+	if n, err := file.Read(data[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after successful Flush = %d, %v; want EOF", n, err)
+	}
+}
