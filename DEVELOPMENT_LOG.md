@@ -3697,3 +3697,12 @@
 - Verified BOS `[42]` and trailing ASCII name `x` remain separate tokens, and deferred EOF closes the file exactly once.
 - Kept coverage in `vm/vm_test.go`; hosted CI validation pending.
 - Plan: `docs/plans/2026-12-21-vm-bos-short-reads-deferred-eof-increment-1681.md`.
+
+
+## 2026-12-21 — Increment 1682: deferred reader errors after short-read BOS
+- Extended the existing terminal short-read test reader with an optional terminal error; nil retains its prior EOF behavior.
+- Added 16 cases across four BOS encodings, normal/extended headers, and one-/three-byte reads.
+- Verified complete BOS and trailing ASCII tokens are returned before the deferred non-EOF error; the error leaves the file open and the operand stack unchanged.
+- Kept all coverage in `vm/vm_test.go`; no new test file.
+- Commit: `7e4a1c9`; hosted CI validation pending.
+- Plan: `docs/plans/2026-12-21-vm-bos-short-reads-deferred-error-increment-1682.md`.
