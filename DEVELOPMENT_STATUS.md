@@ -1142,3 +1142,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] No production change and no additional test file.
 - [ ] gofmt, focused/full tests, Race, Fuzz, Vet, coverage gates, and hosted CI.
 - Plan: docs/plans/2026-12-22-nested-operand-stack-replacement-increment-1892.md.
+
+
+## Increment 1893 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added nested independent-context DictionaryStack replacement rollback regression in existing vm/vm_test.go.
+- [x] Verifies dictionary-stack identity and permanent dictionary metadata restoration remain local to the nested context.
+- [x] No production change and no additional test file.
+- [ ] gofmt, focused/full tests, Race, Fuzz, Vet, coverage gates, and hosted CI.
+- Plan: docs/plans/2026-12-22-nested-dictionary-stack-replacement-increment-1893.md.

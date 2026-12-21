@@ -21228,6 +21228,96 @@ func TestNestedIndependentContextOperandStackReplacementRollbackIsIsolated(t *te
 	}
 }
 
+func TestNestedIndependentContextDictionaryStackReplacementRollbackIsIsolated(t *testing.T) {
+	primaryContext, err := NewExecutionContext(8, 4, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	secondaryContext, err := NewExecutionContext(8, 4, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	primaryDictionaries := primaryContext.DictionaryStack
+	secondaryDictionaries := secondaryContext.DictionaryStack
+	primaryPermanent := []*object.Dictionary{primaryContext.SystemDictionary, primaryContext.UserDictionary}
+	secondaryPermanent := []*object.Dictionary{secondaryContext.SystemDictionary, secondaryContext.UserDictionary}
+	registry := NewOperatorRegistry()
+	var secondary *Interpreter
+	var nestedErr error
+	if err := registry.Register("increment-1893-nested-replace-dictionary-stack", func(*ExecutionContext) error {
+		nestedErr = secondary.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.OperatorKind, Value: "increment-1893-replace-dictionary-stack"},
+		}})
+		return nil // The outer callback intentionally handles the nested failure.
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Register("increment-1893-replace-dictionary-stack", func(active *ExecutionContext) error {
+		replacement, err := NewDictionaryStack(4)
+		if err != nil {
+			return err
+		}
+		temporary, err := object.NewDictionary(1)
+		if err != nil {
+			return err
+		}
+		if err := replacement.Push(temporary); err != nil {
+			return err
+		}
+		active.DictionaryStack = replacement
+		active.SystemDictionary = temporary
+		active.UserDictionary = temporary
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	primary, err := NewInterpreter(primaryContext, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	secondary, err = NewInterpreter(secondaryContext, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := primary.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "increment-1893-nested-replace-dictionary-stack"},
+		{Kind: object.IntegerKind, Value: int64(18931)},
+	}}); err != nil {
+		t.Fatalf("primary Execute after nested dictionary-stack replacement: %v", err)
+	}
+	if nestedErr == nil || nestedErr.Error() != "vm: operator replaced an execution context stack" {
+		t.Fatalf("nested Execute error = %v, want context-stack replacement integrity error", nestedErr)
+	}
+	if primaryContext.DictionaryStack != primaryDictionaries || secondaryContext.DictionaryStack != secondaryDictionaries {
+		t.Fatal("an original dictionary-stack identity was not restored")
+	}
+	if primaryContext.SystemDictionary != primaryPermanent[0] || primaryContext.UserDictionary != primaryPermanent[1] {
+		t.Fatal("primary permanent dictionary metadata changed")
+	}
+	if secondaryContext.SystemDictionary != secondaryPermanent[0] || secondaryContext.UserDictionary != secondaryPermanent[1] {
+		t.Fatal("secondary permanent dictionary metadata was not restored")
+	}
+	if primaryDictionaries.Len() != 2 || secondaryDictionaries.Len() != 2 {
+		t.Fatalf("permanent dictionary depths changed: primary=%d secondary=%d", primaryDictionaries.Len(), secondaryDictionaries.Len())
+	}
+	if primaryContext.executionGuard.isActive() || secondaryContext.executionGuard.isActive() {
+		t.Fatal("execution guard remained active after nested dictionary-stack replacement")
+	}
+	if primary.ExecutionStack.Len() != 0 || secondary.ExecutionStack.Len() != 0 {
+		t.Fatalf("execution stacks retained work: primary=%d secondary=%d", primary.ExecutionStack.Len(), secondary.ExecutionStack.Len())
+	}
+	if primaryContext.ExecutionStack != nil || secondaryContext.ExecutionStack != nil {
+		t.Fatal("a context retained a temporary execution stack")
+	}
+	if got, err := primaryContext.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(18931) {
+		t.Fatalf("primary result = %#v, %v; want 18931", got, err)
+	}
+	if secondaryContext.OperandStack.Len() != 0 {
+		t.Fatalf("secondary operand depth = %d, want 0", secondaryContext.OperandStack.Len())
+	}
+}
+
 func TestExecuteRejectsReentryAcrossInterpretersSharingContext(t *testing.T) {
 	for _, reuseSameInterpreter := range []bool{true, false} {
 		name := "different interpreter"
