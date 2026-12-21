@@ -5663,3 +5663,8 @@
 - 在现有 vm/vm_test.go 增加失败与操作数保留回归。
 - 本轮未执行本地 gofmt/测试，等待 CI。
 - 计划：`docs/plans/2026-12-22-cvlit-procedure-payload-validation-increment-1966.md`。
+
+
+## 2026-12-22 — CI follow-up for Increments 1965–1966
+- Actions 最近轮询：#5374 queued、#5373 queued、#5372 queued、#5371 queued、#5370 queued、#5369 queued、#5368 queued、#5367 queued、#5366 queued、#5365 queued。
+- 1965、1966代码提交暂未见可确认的CI结果；本轮没有将测试标记为通过。
