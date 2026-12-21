@@ -6327,3 +6327,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI terminal result for source SHA `edb9eb1f79e878af4696486a7b20c7cb6b6f0c8a`.
 - Plan archive: `docs/plans/2026-12-22-procedure-interval-view-access-propagation-increment-1990.md`.
+
+
+## Increment 1991 — Procedure view noaccess propagation and monotonicity
+- [x] Added coverage for applying `noaccess` through a Procedure `getinterval` view.
+- [x] Verified restriction propagates to the parent Procedure alias and already-created sibling views.
+- [x] Verified parent alias rejects reads and execution after restriction.
+- [x] Verified a later attempt to raise access from NoAccess to ReadOnly fails without changing stack or shared access state.
+- [x] Tests remain grouped in `vm/vm_test.go`; no new test file or production change.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI terminal result for source SHA `ca0fbbb15a8383607d13febd0da867a02a4d475f`.
+- Plan archive: `docs/plans/2026-12-22-procedure-view-noaccess-propagation-increment-1991.md`.
