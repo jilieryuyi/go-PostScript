@@ -11,9 +11,9 @@ Verify that `readstring` and `readhexstring` do not probe beyond a completely fi
 - Run focused/full tests, race, configured fuzz, vet, Lexer/Parser coverage, and monitor CI; fix evidenced failures without pausing further development.
 
 ## Progress
-- [ ] Add exact-fit `readstring` / `readhexstring` EOF-deferral regression cases to `vm/vm_test.go`.
+- [x] Add exact-fit `readstring` / `readhexstring` EOF-deferral regression cases to `vm/vm_test.go`.
 - [ ] Run gofmt and focused/full Go tests.
 - [ ] Run race, configured fuzz, vet, and Lexer/Parser coverage gates.
 - [ ] Inspect and remediate hosted CI results.
 
-Status: planned; implementation pending.
+Status: test implementation committed in `a253d95`; validation pending.
