@@ -5446,7 +5446,8 @@
 - 审计 `write`、`writestring`、`writehexstring` 的操作数顺序、文件/字符串访问权限、字节范围、原始字节输出及大写十六进制编码。
 - 审计零长度写入、编码长度溢出保护、短写、非法 writer count，以及 writer 同时返回完整数据和错误的处理。
 - 确认报告失败时保留操作数；同时记录外部 I/O 已发布字节不可回滚，重试前必须考虑重复输出风险。
-- 在现有 `vm/vm_test.go` 中新增集中测试，覆盖 `writestring` / `writehexstring` 发布完整数据后返回错误时的错误身份、实际输出及操作数栈原子性；未新增测试文件。
+- 在现有 `vm/vm_test.go` 中新增集中测试，覆盖 `write` / `writestring` / `writehexstring` 发布完整数据后返回错误时的错误身份、实际输出及操作数栈原子性；未新增测试文件。
+- 后续补充提交：`09f0ab50af3117196cb7a22de68958429b756d5a`，覆盖单字节 `write` 的 data-plus-error 场景。
 - 测试提交：`a69f3d561b977922135a79d6757677a63f185353`。该提交的 workflow 查询暂未返回运行记录，CI 验收待定。
 - 旧 CI #4317 的唯一失败为旧源码 SHA 上的 gofmt 检查；当前 `vm/vm_test.go` 已包含格式归一后的内容。本轮未执行本地 Go 测试，不宣称验证通过。
 - 计划归档：docs/plans/2026-12-22-file-write-operator-semantics-increment-1946.md。
