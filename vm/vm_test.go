@@ -36863,3 +36863,65 @@ func TestReadOperatorRecoversAfterEOFCloseError(t *testing.T) {
 		t.Fatalf("underlying Close calls after retry = %d; want 1", closer.calls)
 	}
 }
+
+
+func TestReadLineOperatorRecoversAfterEOFCloseError(t *testing.T) {
+	closeErr := errors.New("host close failed at readline EOF")
+	closer := &vmCountingCloser{err: closeErr}
+	reader := strings.NewReader("line")
+	file, err := object.NewFile(reader, nil, closer, object.FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(8, 4, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	target := object.StringFromText("preserve")
+	fileValue := object.Object{Kind: object.FileKind, Value: file}
+	stringValue := object.Object{Kind: object.StringKind, Value: target}
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "readline", Executable: true}}}
+	if err := context.OperandStack.Push(fileValue); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(stringValue); err != nil {
+		t.Fatal(err)
+	}
+	before := append([]object.Object(nil), context.OperandStack.values...)
+	if err := interpreter.Execute(program); !errors.Is(err, closeErr) {
+		t.Fatalf("first readline error = %v; want host close error %v", err, closeErr)
+	}
+	if !reflect.DeepEqual(context.OperandStack.values, before) {
+		t.Fatalf("operands after readline EOF close error = %#v; want unchanged %#v", context.OperandStack.values, before)
+	}
+	if got, err := target.Bytes(); err != nil || string(got) != "preserve" {
+		t.Fatalf("target after readline EOF close error = %q, %v; want preserve", got, err)
+	}
+	if reader.Len() != 0 || !file.IsClosed() || closer.calls != 1 {
+		t.Fatalf("file lifecycle after readline EOF close error: remaining=%d closed=%v calls=%d; want 0 / closed / 1", reader.Len(), file.IsClosed(), closer.calls)
+	}
+
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("retry readline against terminal file: %v", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("retry readline stack = %#v; want empty substring / false", context.OperandStack.values)
+	}
+	result, flag := context.OperandStack.values[0], context.OperandStack.values[1]
+	got, err := result.Value.(*object.String).Bytes()
+	if result.Kind != object.StringKind || err != nil || len(got) != 0 ||
+		flag.Kind != object.BooleanKind || flag.Value != false {
+		t.Fatalf("retry readline result = %q / %#v, err=%v; want empty / false", got, flag, err)
+	}
+	if closer.calls != 1 {
+		t.Fatalf("underlying Close calls after readline retry = %d; want 1", closer.calls)
+	}
+}
