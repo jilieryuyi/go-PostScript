@@ -2511,3 +2511,13 @@
 - [x] Reused existing `vm/vm_test.go`; no production changes.
 - [ ] Hosted CI acceptance on final main SHA.
 - Plan: `docs/plans/2026-12-21-postscript-array-copy-view-boundaries-increment-1551.md`.
+
+
+### Increment 1552 — IMPLEMENTED / CI PENDING
+- [x] Added MinInt64/MaxInt64 getinterval start/count combinations for arrays and strings.
+- [x] Added MinInt64/MaxInt64 putinterval start-boundary cases for arrays and strings.
+- [x] Verified failure atomicity for operand stacks and backing contents.
+- [x] Verified exact-end zero-length getinterval for arrays and strings.
+- [x] Reused existing `vm/vm_test.go`; no production changes.
+- [ ] Hosted CI validation on final main SHA.
+- Plan: `docs/plans/2026-12-21-postscript-interval-integer-extremes-increment-1552.md`.
