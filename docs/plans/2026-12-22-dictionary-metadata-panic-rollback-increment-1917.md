@@ -16,4 +16,5 @@ Verify that Execute restores dictionary-stack entries and permanent dictionary m
 - Regression coverage implementation: 100%.
 - Production logic change: not required; the existing transaction snapshot restores entries independently of the callback's replacement backing slice.
 - Validation: pending; no local test execution is claimed.
-- Test commit: pending.
+- Test commit: `bdb513ab747d9ea0dbf01d76da2b2736e08dfd12`.
+- Plan and preservation commit: `5e7898d9e6806bab78006e6a514b81ca5dece29e`.
