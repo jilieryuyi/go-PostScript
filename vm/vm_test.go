@@ -40115,3 +40115,131 @@ func TestNestedPanicRollbackPreservesOuterDictionaryScope(t *testing.T) {
 		t.Fatalf("inner interpreter reuse result = %#v, %v; want 1923", got, err)
 	}
 }
+
+func TestNestedPanicRestoresInnerPermanentMetadataWithoutChangingOuter(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	outerContext, err := NewExecutionContext(12, 8, 48)
+	if err != nil {
+		t.Fatal(err)
+	}
+	innerContext, err := NewExecutionContext(12, 8, 48)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := outerContext.InitializeDictionaries(registry); err != nil {
+		t.Fatal(err)
+	}
+	if err := innerContext.InitializeDictionaries(registry); err != nil {
+		t.Fatal(err)
+	}
+	outer, err := NewInterpreter(outerContext, registry, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	inner, err := NewInterpreter(innerContext, registry, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	outerSystem, outerUser, outerIdentity := outerContext.SystemDictionary, outerContext.UserDictionary, outerContext.userDictionaryIdentity
+	outerStack := outerContext.DictionaryStack
+	outerBase := append([]*object.Dictionary(nil), outerStack.values...)
+	innerSystem, innerUser, innerIdentity := innerContext.SystemDictionary, innerContext.UserDictionary, innerContext.userDictionaryIdentity
+	innerStack := innerContext.DictionaryStack
+	innerBase := append([]*object.Dictionary(nil), innerStack.values...)
+	replacement, err := object.NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	outerScope, err := object.NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	key := object.Object{Kind: object.LiteralNameKind, Value: "increment-1923-outer-dictionary"}
+	if err := outerScope.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(1923)}); err != nil {
+		t.Fatal(err)
+	}
+	innerScope, err := object.NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := registry.Register("increment-1923-corrupt-inner-metadata-and-panic", func(active *ExecutionContext) error {
+		active.SystemDictionary = replacement
+		active.UserDictionary = replacement
+		active.userDictionaryIdentity = replacement
+		active.DictionaryStack.values = []*object.Dictionary{replacement}
+		panic("increment-1923-corrupt-inner-metadata")
+	}); err != nil {
+		t.Fatal(err)
+	}
+	panicHandled := false
+	if err := registry.Register("increment-1923-outer-invokes-inner", func(active *ExecutionContext) error {
+		nestedErr := inner.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.DictionaryKind, Value: innerScope},
+			{Kind: object.NameKind, Value: "begin", Executable: true},
+			{Kind: object.OperatorKind, Value: "increment-1923-corrupt-inner-metadata-and-panic"},
+		}})
+		if nestedErr == nil || !strings.Contains(nestedErr.Error(), "increment-1923-corrupt-inner-metadata") {
+			return fmt.Errorf("inner Execute error = %v, want corrupt-metadata panic", nestedErr)
+		}
+		panicHandled = true
+		if innerContext.DictionaryStack != innerStack || len(innerStack.values) != len(innerBase) {
+			return errors.New("inner dictionary stack identity or depth was not restored")
+		}
+		for index, dictionary := range innerBase {
+			if innerStack.values[index] != dictionary {
+				return fmt.Errorf("inner dictionary entry %d was not restored", index)
+			}
+		}
+		if innerContext.SystemDictionary != innerSystem || innerContext.UserDictionary != innerUser ||
+			innerContext.userDictionaryIdentity != innerIdentity {
+			return errors.New("inner permanent dictionary metadata was not restored")
+		}
+		if active.SystemDictionary != outerSystem || active.UserDictionary != outerUser ||
+			active.userDictionaryIdentity != outerIdentity || active.DictionaryStack != outerStack {
+			return errors.New("inner rollback changed outer permanent dictionary metadata")
+		}
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := outer.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.DictionaryKind, Value: outerScope},
+		{Kind: object.NameKind, Value: "begin", Executable: true},
+		{Kind: object.OperatorKind, Value: "increment-1923-outer-invokes-inner"},
+		{Kind: object.NameKind, Value: "increment-1923-outer-dictionary", Executable: true},
+	}}); err != nil {
+		t.Fatalf("outer Execute after inner metadata corruption: %v", err)
+	}
+	if !panicHandled {
+		t.Fatal("outer callback did not handle inner panic")
+	}
+	if outerContext.SystemDictionary != outerSystem || outerContext.UserDictionary != outerUser ||
+		outerContext.userDictionaryIdentity != outerIdentity || outerContext.DictionaryStack != outerStack {
+		t.Fatal("outer permanent dictionary state changed after inner rollback")
+	}
+	if len(outerStack.values) != len(outerBase)+1 || outerStack.values[len(outerBase)] != outerScope {
+		t.Fatalf("outer temporary dictionary scope changed: %#v", outerStack.values)
+	}
+	if got, err := outerContext.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(1923) {
+		t.Fatalf("outer dictionary lookup after nested metadata panic = %#v, %v; want 1923", got, err)
+	}
+	for name, context := range map[string]*ExecutionContext{"outer": outerContext, "inner": innerContext} {
+		if context.ExecutionStack != nil || context.executionGuard.isActive() {
+			t.Errorf("%s context retained execution resources", name)
+		}
+	}
+	for name, interpreter := range map[string]*Interpreter{"outer": outer, "inner": inner} {
+		if interpreter.ExecutionStack.Len() != 0 {
+			t.Errorf("%s execution stack retained %d objects", name, interpreter.ExecutionStack.Len())
+		}
+	}
+	if err := inner.Execute(&object.Program{Objects: []object.Object{{Kind: object.IntegerKind, Value: int64(1924)}}}); err != nil {
+		t.Fatalf("inner interpreter reuse after metadata corruption: %v", err)
+	}
+	if got, err := innerContext.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(1924) {
+		t.Fatalf("inner reuse result = %#v, %v; want 1924", got, err)
+	}
+}
