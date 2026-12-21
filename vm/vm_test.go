@@ -34299,7 +34299,6 @@ func (w *vmDataAndErrorWriter) Write(data []byte) (int, error) {
 	return len(data), w.err
 }
 
-
 type vmSharedFlushReadWriteEndpoint struct {
 	readCalls  int
 	writeCalls int
