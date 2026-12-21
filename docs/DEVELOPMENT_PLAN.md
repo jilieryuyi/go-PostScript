@@ -7739,3 +7739,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Inspect hosted CI and repair evidenced failures; queued runs do not block development.
 - Status: test commit `2be127f`; hosted validation pending.
 - Plan: `docs/plans/2026-12-21-bos-truncated-header-crlf-encodings-increment-1692.md`.
+
+
+## Increment 2026 — 2026-12-22: copy rangecheck error classification
+- [x] Add the incremental plan archive before implementation.
+- [x] Classify negative/excessive integer-count `copy` and oversized array/string source copies as `rangecheck`.
+- [x] Add grouped regression coverage to existing `vm/vm_test.go`; assert operand stack and destination contents remain unchanged on failure.
+- [ ] Run gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and Lexer/Parser coverage gates.
+- [ ] Inspect hosted CI; no workflow run or status is currently associated with the new test commit. Previous Increment 2025 run #5476 remains queued on its test commit.
+- Status: implementation and regression tests committed on `main`; runtime validation pending.
+- Plan: `docs/plans/2026-12-22-copy-rangecheck-error-classification-increment-2026.md`.
+- Production commit: `3ca1966d2c65cfcc8dff891b0286d70ab15ea4d3`.
+- Test commit: `d3c157488d07f0097938c057af3930dd214030c4`.
