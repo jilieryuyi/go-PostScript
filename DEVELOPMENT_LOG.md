@@ -3150,3 +3150,10 @@
 - 测试复用 dataAndErrorReader，集中放在 object/object_test.go。
 - 提交：04ec49e；计划：docs/plans/2026-12-21-file-flush-deferred-error-increment-1607.md。
 - Hosted CI 待验证。
+
+## 2026-12-21 — Increment 1608: ReadWrite direction changes
+- 使用同一个 bytes.Buffer 同时作为 reader/writer，覆盖 Read/Write 交替。
+- 验证 Write 会使最近一次已消费字节不能再 UnreadByte，但不会清除此前已经排队的 pushback 字节。
+- 验证 pushback 消费后，后续读取仍按共享流顺序得到剩余输入和追加输出。
+- 提交：a3190c3；计划：docs/plans/2026-12-21-readwrite-stream-direction-increment-1608.md。
+- Hosted CI 待验证。
