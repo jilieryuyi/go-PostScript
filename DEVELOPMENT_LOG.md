@@ -2988,3 +2988,5 @@
 - 对 Read / Write / Close 使用互斥锁串行化，关闭状态在 Close 后不可恢复；重复 Close 返回错误。
 - 新增 FileKind，并在既有 object/object_test.go 中集中增加访问方向、生命周期和构造参数测试，无新增测试文件。
 - 计划：docs/plans/2026-12-21-runtime-file-object-foundation-increment-1593.md；等待最新 main CI 验收。
+
+- 附加验证：read-only 输入字符串成功 token 后，post-string 视图仍保持 ReadOnly，避免通过切片视图提升权限。测试继续归入 vm/vm_test.go，提交 7618855。
