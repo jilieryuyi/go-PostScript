@@ -2267,3 +2267,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Tests grouped in vm/vm_test.go; no production change or additional test file.
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
 - [ ] Hosted CI terminal result pending; prior runs and this commit require runner allocation.
+
+
+## Increment 2013 — IMPLEMENTED / VALIDATION PENDING
+- [x] Reviewed copy dispatch and existing integer/composite mixed-kind, malformed-payload, access, overlap, and capacity tests.
+- [x] Added missing-source cases for valid Array/String/Dictionary/Procedure destinations and malformed Array/String/Dictionary payloads.
+- [x] All failure cases assert complete operand-stack preservation.
+- [x] Tests grouped in vm/vm_test.go; no production change or additional test file.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
+- [ ] Hosted CI terminal result pending.
