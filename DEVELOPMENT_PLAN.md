@@ -6129,3 +6129,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Initialize shared access state before slicing a zero-value runtime Array, with a regression for subsequent parent restriction.
 - [ ] Review concurrent access expectations and nested alias semantics; run gofmt, focused/full tests, Race, Fuzz, Vet, coverage, and hosted CI.
 - Plan: `docs/plans/2026-12-22-procedure-view-access-propagation-increment-1970.md`.
+
+## Increment 1971 — Procedure interval aliasing and mutation semantics
+- [x] Verify getinterval views write through to original procedure storage.
+- [x] Verify readonly restrictions applied after view creation reject writes through existing views.
+- [x] Verify failed writes preserve operand stack and procedure contents.
+- [x] Verify overlapping procedure putinterval uses a stable source snapshot.
+- [ ] Add procedure-backed copy destination and overlapping view-copy regressions; complete gofmt, Go tests, Race, Fuzz, Vet, coverage, CI, and concurrency review.
+- Plan: `docs/plans/2026-12-22-procedure-interval-aliasing-increment-1971.md`.
