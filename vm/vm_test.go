@@ -36024,3 +36024,66 @@ func TestReadStringRecoversAfterConsecutiveReaderErrors(t *testing.T) {
 		t.Fatalf("underlying Close calls = %d; want 1", closer.calls)
 	}
 }
+
+
+func TestReadHexStringRecoversAfterConsecutiveErrorsAndOddEOF(t *testing.T) {
+	t.Run("retries after error discard the consumed high nibble", func(t *testing.T) {
+		readErr := errors.New("hex reader transient failure")
+		reader := &vmSequencedReader{steps: []vmSequencedRead{
+			{data: []byte("A")},
+			{err: readErr},
+			{data: []byte("B")},
+			{err: io.EOF},
+		}}
+		closer := &vmCountingCloser{}
+		file, err := object.NewFile(reader, nil, closer, object.FileReadOnly)
+		if err != nil { t.Fatal(err) }
+		context, err := NewExecutionContext(8, 4, 64)
+		if err != nil { t.Fatal(err) }
+		registry, err := NewStandardOperatorRegistryWithError()
+		if err != nil { t.Fatal(err) }
+		interpreter, err := NewInterpreter(context, registry, 16)
+		if err != nil { t.Fatal(err) }
+		target := object.NewString([]byte{0x7f})
+		if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil { t.Fatal(err) }
+		if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: target}); err != nil { t.Fatal(err) }
+		before := append([]object.Object(nil), context.OperandStack.values...)
+		program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "readhexstring", Executable: true}}}
+		if err := interpreter.Execute(program); !errors.Is(err, readErr) { t.Fatalf("first readhexstring error = %v; want %v", err, readErr) }
+		if !reflect.DeepEqual(context.OperandStack.values, before) { t.Fatalf("operands changed after error: %#v; want %#v", context.OperandStack.values, before) }
+		got, err := target.Bytes()
+		if err != nil || !reflect.DeepEqual(got, []byte{0x7f}) { t.Fatalf("target after error = %x, %v; want 7f", got, err) }
+		if err := interpreter.Execute(program); err != nil { t.Fatalf("readhexstring retry: %v", err) }
+		if context.OperandStack.Len() != 2 { t.Fatalf("retry stack = %#v; want substring and boolean", context.OperandStack.values) }
+		result, flag := context.OperandStack.values[0], context.OperandStack.values[1]
+		got, err = result.Value.(*object.String).Bytes()
+		if result.Kind != object.StringKind || err != nil || !reflect.DeepEqual(got, []byte{0xb0}) || flag.Kind != object.BooleanKind || flag.Value != false { t.Fatalf("retry result = %x / %#v, err=%v; want b0 / false", got, flag, err) }
+		if file.IsClosed() || closer.calls != 0 { t.Fatalf("file lifecycle after retry: closed=%v calls=%d; want open / 0", file.IsClosed(), closer.calls) }
+		if err := file.Close(); err != nil { t.Fatalf("Close: %v", err) }
+		if closer.calls != 1 { t.Fatalf("underlying Close calls = %d; want 1", closer.calls) }
+	})
+
+	t.Run("odd final nibble is padded at EOF", func(t *testing.T) {
+		closer := &vmCountingCloser{}
+		file, err := object.NewFile(strings.NewReader("ABC"), nil, closer, object.FileReadOnly)
+		if err != nil { t.Fatal(err) }
+		context, err := NewExecutionContext(8, 4, 64)
+		if err != nil { t.Fatal(err) }
+		registry, err := NewStandardOperatorRegistryWithError()
+		if err != nil { t.Fatal(err) }
+		interpreter, err := NewInterpreter(context, registry, 16)
+		if err != nil { t.Fatal(err) }
+		target := object.NewString(make([]byte, 2))
+		if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil { t.Fatal(err) }
+		if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: target}); err != nil { t.Fatal(err) }
+		program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "readhexstring", Executable: true}}}
+		if err := interpreter.Execute(program); err != nil { t.Fatalf("readhexstring at odd EOF: %v", err) }
+		if context.OperandStack.Len() != 2 { t.Fatalf("EOF stack = %#v; want substring and boolean", context.OperandStack.values) }
+		result, flag := context.OperandStack.values[0], context.OperandStack.values[1]
+		got, err := result.Value.(*object.String).Bytes()
+		if result.Kind != object.StringKind || err != nil || !reflect.DeepEqual(got, []byte{0xab, 0xc0}) || flag.Kind != object.BooleanKind || flag.Value != false { t.Fatalf("odd EOF result = %x / %#v, err=%v; want abc0 / false", got, flag, err) }
+		if file.IsClosed() || closer.calls != 0 { t.Fatalf("file lifecycle at EOF: closed=%v calls=%d; want open / 0", file.IsClosed(), closer.calls) }
+		if err := file.Close(); err != nil { t.Fatalf("Close: %v", err) }
+		if closer.calls != 1 { t.Fatalf("underlying Close calls = %d; want 1", closer.calls) }
+	})
+}
