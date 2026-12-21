@@ -5634,3 +5634,11 @@
 ## 2026-12-22 — Increment 1963 CI follow-up
 - 最新 Actions 查询中可见运行：#5369 queued、#5368 queued、#5367 queued、#5366 queued、#5365 queued、#5364 queued、#5363 queued、#5362 queued。
 - 本轮源提交 `846498be99224e40a5e4700c7da8ef4878897d0b` 暂无可确认的 CI 结论；未声称测试通过。
+
+
+## 2026-12-22 — Increment 1964: bind procedure payload validation
+- 进一步审计发现 bind 有独立的 ProcedureKind 检查，没有复用 requireProcedure，畸形过程可被送入绑定遍历并被当成空过程。
+- 改为先调用共享校验，再执行 bind；失败时不消费或修改操作数。
+- 在 vm/vm_test.go 追加畸形过程回归，不新增测试文件。
+- 本轮未执行本地 gofmt/测试，等待 CI。
+- 计划：`docs/plans/2026-12-22-bind-procedure-payload-validation-increment-1964.md`。

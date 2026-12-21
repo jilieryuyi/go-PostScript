@@ -6066,3 +6066,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Add regression to vm/vm_test.go; no additional test file.
 - [ ] Formatting, Go tests, Race, Fuzz, Vet, coverage, and hosted CI.
 - Plan: `docs/plans/2026-12-22-shared-procedure-operand-validation-increment-1963.md`.
+
+
+## Increment 1964 — Bind procedure payload validation
+- [x] Route bind through shared requireProcedure validation to reject malformed identity-bearing procedure operands before traversal.
+- [x] Add regression for explicit error and operand preservation in vm/vm_test.go.
+- [ ] Formatting, Go tests, Race, Fuzz, Vet, coverage, hosted CI.
+- Plan: `docs/plans/2026-12-22-bind-procedure-payload-validation-increment-1964.md`.
