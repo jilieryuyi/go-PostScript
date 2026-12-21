@@ -5790,3 +5790,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI completion.
 - [ ] Validation pending; queued CI is not success.
 - Archive: docs/plans/2026-12-22-dictionary-contract-alignment-audit-increment-1936.md.
+
+
+## Increment 1937 — VM/Object composite contract cross-audit
+- [x] Audited parser-to-object conversion identity, including BOS reference-backed arrays and cycle closure.
+- [x] Audited VM bind traversal of inline procedures, reference-backed executable arrays, stable procedure identities, shared acyclic references, and cycle rejection.
+- [x] Audited DictionaryStack lookup/access barriers and ExecutionContext nested execution/error/panic cleanup coverage.
+- [x] Cross-checked existing object/object_test.go and vm/vm_test.go; relevant regression cases are already consolidated by module.
+- [x] No evidence-backed defect or material test gap found; no speculative source changes or additional test files.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [ ] Validation remains pending; queued workflows are not success.
+- Archive: docs/plans/2026-12-22-vm-object-composite-contract-cross-audit-increment-1937.md.
