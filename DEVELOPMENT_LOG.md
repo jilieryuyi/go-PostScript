@@ -2456,3 +2456,9 @@
 - Added five `atan` regression cases for the positive horizontal axis, positive/negative real zero numerators, and negative real zero denominators with both numerator signs.
 - Existing table assertions verify degree results, real result type, and stack consumption; four-quadrant coverage remains intact.
 - No production change and no new test file. Hosted CI pending.
+
+
+## 2026-12-21 — Increment 1537 implementation checkpoint
+- Added signed-zero base cases for `exp` with positive odd/even integer exponents, plus positive-zero base.
+- Explicitly verify the negative sign bit for the negative-zero odd-power result.
+- Reused existing `vm/vm_test.go`; no production change. Hosted CI pending.

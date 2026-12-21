@@ -2788,3 +2788,11 @@
 - [x] Existing `math.Atan2` implementation satisfies the added matrix; no production change.
 - [ ] Hosted CI acceptance pending.
 - Plan: `docs/plans/2026-12-21-postscript-atan-signed-zero-axes-increment-1536.md`.
+
+
+## Increment 1537 — IMPLEMENTED / CI PENDING
+- [x] Added three signed-zero `exp` cases to existing `vm/vm_test.go`.
+- [x] Explicitly assert negative zero for negative-zero base raised to odd power.
+- [x] No new test file or production change.
+- [ ] Hosted CI acceptance pending.
+- Plan: `docs/plans/2026-12-21-postscript-exp-signed-zero-power-increment-1537.md`.

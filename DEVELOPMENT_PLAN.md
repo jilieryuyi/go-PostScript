@@ -2386,3 +2386,11 @@
 - [x] Reuse assertions for real result, degree value, and stack consumption.
 - [ ] Hosted CI acceptance on final main SHA.
 - Plan: `docs/plans/2026-12-21-postscript-atan-signed-zero-axes-increment-1536.md`.
+
+
+### Increment 1537 — IMPLEMENTED / CI PENDING
+- [x] Add signed-zero base cases for `exp` with positive odd/even integer exponents.
+- [x] Assert negative-zero sign preservation for odd powers.
+- [x] Reuse `vm/vm_test.go`; no new test file or production change.
+- [ ] Hosted CI acceptance.
+- Plan: `docs/plans/2026-12-21-postscript-exp-signed-zero-power-increment-1537.md`.
