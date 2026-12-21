@@ -5764,3 +5764,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [ ] Validation pending; no local Go execution is claimed.
 - Test commit: a569be911d685244c1ac9c961d6aff51ab297069; archive: docs/plans/2026-12-22-empty-view-snapshot-access-matrix-increment-1933.md.
+
+
+## Increment 1934 — Executable snapshots preserve nested composite identity
+- [x] Added ExecuteOnly Array ExecutableValues coverage for nested *String identity.
+- [x] Verified outer snapshot slot replacement is detached while nested reference mutation remains shared.
+- [x] Reused object/object_test.go; no production change or extra test file.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [ ] Validation pending; no local Go execution is claimed.
+- Test commit: cf57b319b423cb1901f4fd1aab1d83d92d4cbbaa; archive: docs/plans/2026-12-22-executable-snapshot-nested-identity-increment-1934.md.
