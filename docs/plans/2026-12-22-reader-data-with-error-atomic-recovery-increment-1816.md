@@ -11,9 +11,9 @@ Exercise the Go `io.Reader` contract where a single `Read` returns both `n > 0` 
 - Run focused/full tests, race, configured fuzz, vet, Lexer/Parser coverage, and hosted CI; remediate observed failures while continuing development.
 
 ## Progress
-- [ ] Add grouped data-plus-error recovery cases to `vm/vm_test.go`.
+- [x] Add grouped `readstring` / `readhexstring` data-plus-error recovery cases to `vm/vm_test.go`.
 - [ ] Run gofmt and focused/full Go tests.
 - [ ] Run race, configured fuzz, vet, and Lexer/Parser coverage gates.
 - [ ] Inspect and remediate hosted CI results.
 
-Status: planned; implementation pending.
+Status: regression coverage committed in `61531d6` and refined in `a7bc4d9`; validation pending.
