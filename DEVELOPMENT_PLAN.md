@@ -5236,3 +5236,13 @@
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [x] CI reconciliation: source commit `3d571528` is covered by Go CI #5243 (`50860147750`); its `test` job is queued with no executed steps. Local clone/test attempt is blocked by DNS resolution for github.com. Validation remains pending, not passed.
 - Plan: `docs/plans/2026-12-22-file-readwrite-shared-flush-pushback-deferred-eof-increment-1855.md`. Implementation committed; validation pending.
+
+
+## Increment 1856 — failed shared Flush preserves pushed-back input
+- [x] Reuse `sharedFlushAppendStream` with its data+EOF mode and existing `object/object_test.go`; no new test file.
+- [x] Add regression for a shared ReadWrite stream where the final read returns data+EOF, UnreadByte pushes back the last byte, and output Flush publishes staged bytes before returning an error.
+- [x] Verify failed Flush preserves pushback, clears stale EOF so published bytes remain reachable, and leaves the file open.
+- [x] Verify the pushed-back byte precedes the published bytes (`dnew`), shared endpoint consumption is exactly once (`oldnew`), and EOF is restored after consumption.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [x] Local clone/test attempt is blocked by DNS resolution for github.com; no local test result is claimed.
+- Plan: `docs/plans/2026-12-22-file-readwrite-failed-flush-preserves-pushback-increment-1856.md`. Implementation committed; validation pending.
