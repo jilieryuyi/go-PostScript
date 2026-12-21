@@ -6929,3 +6929,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuse vm/vm_test.go; no new test file.
 - [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect hosted CI.
 - Plan archive: docs/plans/2026-12-22-bytesavailable-writeonly-guard-increment-2063.md.
+## Increment 2064 — flushfile no-progress recovery
+- [x] Audit existing data-plus-error, deferred-error, pushback, retry, and close-after-failure coverage.
+- [x] Add regression for repeated (0, nil) input reads and io.ErrNoProgress propagation.
+- [x] Assert 100-read bound, preserved file operand, and no implicit close.
+- [x] Reuse vm/vm_test.go and keep helper/test beside grouped flushfile coverage.
+- [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect hosted CI.
+- Plan archive: docs/plans/2026-12-22-flushfile-no-progress-recovery-increment-2064.md.
