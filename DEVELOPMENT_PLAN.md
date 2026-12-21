@@ -6260,3 +6260,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI acceptance; run #5427 is queued and is not a pass.
 - Plan archive: docs/plans/2026-12-22-string-interval-view-access-isolation-increment-1984.md.
+
+
+## Increment 1985 — Search substring alias and access semantics
+- [x] Audit search substring construction and confirm pre/match/post are String.Slice views over source storage.
+- [x] Add VM-level search regression for all three returned substring views and exact PostScript stack order.
+- [x] Verify writes through match/post views update the original source bytes.
+- [x] Verify restricting the original source after search does not rewrite the independently retained substring access attributes.
+- [x] Verify substring views remain writable under their own ReadWrite attributes and mutations remain visible through the restricted source.
+- [x] Reuse vm/vm_test.go; no new test file or production behavior change.
+- [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI acceptance; source commit c144dc8 requires terminal CI validation.
+- Plan archive: docs/plans/2026-12-22-search-substring-alias-access-semantics-increment-1985.md.
