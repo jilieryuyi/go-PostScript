@@ -889,3 +889,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Reused object/object_test.go; no new test file or production change.
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, coverage, and hosted CI.
 - Plan: `docs/plans/2026-12-22-file-unread-byte-read-boundary-increment-1841.md`.
+
+## Increment 1842 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added regression for larger-buffer reads while a wrapper-level pushed-back byte and deferred non-EOF error coexist.
+- [x] Verified pushback is returned first without consuming/discarding the deferred error.
+- [x] Verified the original error is delivered on the following call.
+- [x] Reused object/object_test.go; no new test file or production change.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, coverage, and hosted CI.
+- Plan: `docs/plans/2026-12-22-file-pushback-deferred-error-larger-buffer-increment-1842.md`.
