@@ -14,4 +14,8 @@ Verify the zero-length Read fast path is a strict no-I/O operation, not merely a
 - [x] Verify both nil and empty slices leave host read-call count and scripted results untouched; the subsequent non-empty read receives the original data and deferred error.
 - [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI; repair failures.
 
-Status: planned; implementation pending.
+## Validation status
+- Go CI #5257 (`50862534434`) covers regression commit `0b84b8f2`; its `test` job is queued with no executed steps. Earlier #5256, #5253, #5252, and #5250 are also queued with no steps.
+- A fresh local clone/test attempt failed because the environment could not resolve github.com. Consequently gofmt and Go tests were not run; no pass is claimed.
+
+Status: regression test committed; validation pending.
