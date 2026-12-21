@@ -31463,3 +31463,52 @@ func TestTokenFileOperatorNestedCompositeBoundaries(t *testing.T) {
 		})
 	}
 }
+
+
+func TestTokenFileOperatorIncompleteCompositeErrorsAreAtomic(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+	for _, tc := range []struct {
+		name   string
+		source string
+	}{
+		{name: "unterminated array", source: "[1 2"},
+		{name: "unterminated procedure", source: "{ 1 2"},
+		{name: "unterminated string", source: "(unfinished"},
+		{name: "unterminated dictionary", source: "<< /a 1"},
+		{name: "unterminated hex string", source: "<4142"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			context, err := NewExecutionContext(4, 2, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, registry, 8)
+			if err != nil {
+				t.Fatal(err)
+			}
+			closer := &vmCountingCloser{}
+			file, err := object.NewFile(strings.NewReader(tc.source), nil, closer, object.FileReadOnly)
+			if err != nil {
+				t.Fatal(err)
+			}
+			input := object.Object{Kind: object.FileKind, Value: file}
+			if err := context.OperandStack.Push(input); err != nil {
+				t.Fatal(err)
+			}
+			if err := interpreter.Execute(program); err == nil {
+				t.Fatal("expected incomplete composite token error")
+			}
+			if context.OperandStack.Len() != 1 {
+				t.Fatalf("operand stack depth = %d; want 1", context.OperandStack.Len())
+			}
+			got, err := context.OperandStack.Peek(0)
+			if err != nil || got.Kind != object.FileKind || got.Value != file {
+				t.Fatalf("operand after error = %#v, err=%v; want original file", got, err)
+			}
+			if !file.IsClosed() || closer.calls != 1 {
+				t.Fatalf("EOF close state = %v, calls=%d; want closed once", file.IsClosed(), closer.calls)
+			}
+		})
+	}
+}
