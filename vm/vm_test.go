@@ -43552,3 +43552,36 @@ func TestCvlitProcedureArrayViewPreservesStorageAndSharedAccess(t *testing.T) {
 		}
 	})
 }
+
+
+func TestProcedureGetIntervalEmptyViewPreservesIdentityAndBoundsAtomically(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	procedure := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(11)}, {Kind: object.IntegerKind, Value: int64(22)}}}
+	ctx, err := NewExecutionContext(6, 2, 16)
+	if err != nil { t.Fatal(err) }
+	for _, operand := range []object.Object{procedure, {Kind: object.IntegerKind, Value: int64(len(procedure.Children))}, {Kind: object.IntegerKind, Value: int64(0)}} {
+		if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
+	}
+	if err := registry.Execute("getinterval", ctx); err != nil { t.Fatalf("getinterval empty Procedure view at end: %v", err) }
+	viewObject, err := ctx.OperandStack.Pop()
+	if err != nil { t.Fatal(err) }
+	view, ok := viewObject.Value.(*object.Array)
+	if viewObject.Kind != object.ArrayKind || !ok || view == nil || view.Len() != 0 { t.Fatalf("empty Procedure interval = %#v; want empty runtime array view", viewObject) }
+	if view.Access() != object.ReadWrite || procedure.Identity.Access() != object.ReadWrite { t.Fatalf("initial access view=%v parent=%v; want ReadWrite", view.Access(), procedure.Identity.Access()) }
+	if err := ctx.OperandStack.Push(viewObject); err != nil { t.Fatal(err) }
+	if err := registry.Execute("readonly", ctx); err != nil { t.Fatalf("readonly empty Procedure view: %v", err) }
+	if view.Access() != object.ReadOnly || procedure.Identity.Access() != object.ReadOnly { t.Fatalf("readonly did not propagate through empty view: view=%v parent=%v", view.Access(), procedure.Identity.Access()) }
+	for _, tc := range []struct { name string; start, count int64 }{{name: "empty interval beyond end", start: int64(len(procedure.Children)+1), count: 0}, {name: "nonempty interval at end", start: int64(len(procedure.Children)), count: 1}, {name: "negative start", start: -1, count: 0}} {
+		t.Run(tc.name, func(t *testing.T) {
+			invalid := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: append([]object.Object(nil), procedure.Children...)}
+			context, err := NewExecutionContext(6, 2, 16)
+			if err != nil { t.Fatal(err) }
+			operands := []object.Object{invalid, {Kind: object.IntegerKind, Value: tc.start}, {Kind: object.IntegerKind, Value: tc.count}}
+			for _, operand := range operands { if err := context.OperandStack.Push(operand); err != nil { t.Fatal(err) } }
+			before := append([]object.Object(nil), context.OperandStack.values...)
+			if err := registry.Execute("getinterval", context); err == nil { t.Fatal("out-of-range Procedure interval unexpectedly succeeded") }
+			if !reflect.DeepEqual(context.OperandStack.values, before) { t.Fatalf("failed getinterval changed operands: got %#v, want %#v", context.OperandStack.values, before) }
+			if invalid.Identity.Access() != object.ReadWrite { t.Fatalf("failed getinterval changed Procedure access to %v", invalid.Identity.Access()) }
+		})
+	}
+}
