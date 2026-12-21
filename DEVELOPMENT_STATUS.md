@@ -3654,3 +3654,7 @@
 - [x] Added file token deferred-reader-error propagation and operand atomicity regression.
 - [x] Kept related tests in vm/vm_test.go.
 - [ ] Hosted CI acceptance.
+
+## Increment 1630 — IN PROGRESS / CI PENDING
+- [x] Expanded file-token deferred-error coverage across atomic, composite, and comment scanning.
+- [ ] Hosted CI acceptance.

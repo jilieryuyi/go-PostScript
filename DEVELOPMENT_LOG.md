@@ -3357,3 +3357,8 @@
 - 验证底层同时返回数据和错误时，token 传播原始错误，操作数栈保持不变，文件不会因非 EOF 错误被关闭。
 - 同时确认 readstring/readhexstring/readline 和 flushfile 已有相应错误路径测试。
 - 测试仍集中在 vm/vm_test.go；CI 待验证。
+
+## 2026-12-21 — Increment 1630: token scanner error cases
+- 将文件形式 token 的延迟非 EOF 错误测试扩展为原子对象、未完成复合对象和无换行注释三种输入。
+- 三种场景均验证原始错误传播、操作数栈原子性及文件不被意外关闭。
+- 继续复用 vm/vm_test.go，未新增测试文件；CI 待验证。
