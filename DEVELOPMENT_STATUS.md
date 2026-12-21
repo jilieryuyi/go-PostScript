@@ -4056,3 +4056,12 @@
 - [ ] gofmt and test/analysis gates.
 - [ ] Hosted CI reconciliation.
 - Plan: `docs/plans/2026-12-21-vm-bos-ascii-string-name-continuity-increment-1674.md`.
+
+
+## Increment 1675 — IMPLEMENTED / CI PENDING
+- [x] Added eight cases across four BOS encodings and both header formats.
+- [x] Verified BOS → nested ASCII array → nested ASCII dictionary → literal name `x` through successive VM file-token operations.
+- [x] Reused `vm/vm_test.go`; no standalone test file.
+- [ ] gofmt and test/analysis gates.
+- [ ] Hosted CI reconciliation.
+- Plan: `docs/plans/2026-12-21-vm-bos-ascii-composite-continuity-increment-1675.md`.
