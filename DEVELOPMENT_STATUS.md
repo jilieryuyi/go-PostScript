@@ -3433,3 +3433,9 @@
 - [x] Added grouped negative/oversized/short-count regressions in object/object_test.go.
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-host-io-contracts-increment-1604.md.
+
+
+### CI follow-up — Increment 1604
+- [x] CI queue inspected through run #4378; latest job #156656912476 is queued with zero executed steps.
+- [x] Previous #4342 remains the last inspected terminal source-validation run; it exposed formatting and test expectation failures that were corrected in later commits.
+- [ ] Do not mark Increment 1604 accepted until a run on the corrected source reaches completion and all required gates pass.
