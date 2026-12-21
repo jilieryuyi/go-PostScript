@@ -14397,6 +14397,8 @@ type sharedFlushAppendStream struct {
 	closeCalls    int
 	closeErr      error
 	closeReadable string
+	writeLimit    int
+	writeErr      error
 }
 
 func (s *sharedFlushAppendStream) Read(p []byte) (int, error) {
@@ -14410,8 +14412,15 @@ func (s *sharedFlushAppendStream) Read(p []byte) (int, error) {
 }
 
 func (s *sharedFlushAppendStream) Write(p []byte) (int, error) {
-	s.staged = append(s.staged, p...)
-	return len(p), nil
+	n := len(p)
+	if s.writeLimit > 0 && n > s.writeLimit {
+		n = s.writeLimit
+	}
+	s.staged = append(s.staged, p[:n]...)
+	if s.writeErr != nil {
+		return n, s.writeErr
+	}
+	return n, nil
 }
 
 func (s *sharedFlushAppendStream) Flush() error {
@@ -16453,6 +16462,49 @@ func TestFileCloseFlushesOutputBeforeClosingResource(t *testing.T) {
 		}
 		if !file.IsClosed() {
 			t.Fatal("File must be terminally closed after endpoint Close")
+		}
+		if err := file.Close(); err != nil {
+			t.Fatalf("repeated Close = %v; want nil", err)
+		}
+		if stream.flushes != 1 || stream.closeCalls != 1 {
+			t.Fatalf("repeated Close changed calls: flushes = %d, close calls = %d; want 1, 1", stream.flushes, stream.closeCalls)
+		}
+	})
+
+	t.Run("shared partial write close flushes only accepted prefix", func(t *testing.T) {
+		writeErr := errors.New("shared partial write failed before Close")
+		stream := &sharedFlushAppendStream{
+			readable:   []byte("input"),
+			writeLimit: 2,
+			writeErr:   writeErr,
+		}
+		file, err := NewFile(stream, stream, stream, FileReadWrite)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if n, err := file.Write([]byte("new")); n != 2 || !errors.Is(err, writeErr) {
+			t.Fatalf("Write = %d, %v; want 2 and configured writer error", n, err)
+		}
+		if got := string(stream.staged); got != "ne" {
+			t.Fatalf("staged bytes before Close = %q; want accepted prefix ne", got)
+		}
+		if err := file.Close(); err != nil {
+			t.Fatalf("Close after partial Write: %v", err)
+		}
+		if stream.flushes != 1 || stream.closeCalls != 1 {
+			t.Fatalf("flushes = %d, close calls = %d; want 1, 1", stream.flushes, stream.closeCalls)
+		}
+		if stream.closeReadable != "inputne" || len(stream.staged) != 0 {
+			t.Fatalf("bytes visible at Close = %q, staged = %q; want inputne and empty staged output", stream.closeReadable, stream.staged)
+		}
+		if !file.IsClosed() {
+			t.Fatal("File is not closed after Close")
+		}
+		if _, err := file.Read(make([]byte, 1)); err == nil {
+			t.Fatal("Read after Close succeeded")
+		}
+		if _, err := file.Write([]byte("w")); err == nil {
+			t.Fatal("Write after Close succeeded")
 		}
 		if err := file.Close(); err != nil {
 			t.Fatalf("repeated Close = %v; want nil", err)
