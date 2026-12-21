@@ -3942,3 +3942,13 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
 - [ ] Hosted CI reconciliation and fixes if needed.
 - Plan: docs/plans/2026-12-21-vm-readline-string-reader-crlf-increment-1699.md.
+
+## Increment 1700 — Exact-length hex read followed by EOF token
+- [x] Add a readhexstring → token EOF regression when the hex read consumes the final input bytes exactly.
+- [x] Verify the exact-length read returns decoded `AB` and leaves the file open.
+- [x] Verify the next token returns false at EOF and closes the file exactly once.
+- [x] Verify repeated token at EOF does not invoke the underlying closer again.
+- [x] Keep the regression in vm/vm_test.go with related reader lifecycle tests.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
+- [ ] Hosted CI reconciliation and fixes if needed.
+- Plan: docs/plans/2026-12-21-vm-readhexstring-token-eof-increment-1700.md.
