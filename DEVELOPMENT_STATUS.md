@@ -391,6 +391,9 @@ Regression test committed to main; formatting, execution, and CI validation pend
 ## Increment 1773 — IMPLEMENTED / VALIDATION PENDING
 - [x] Covered partial shared-endpoint Write (n>0, err!=nil) while EOF is deferred; the appended prefix remains readable and the writer error is returned.
 - [x] Covered zero-byte failed Write (n=0, err!=nil); deferred EOF remains intact.
+- [x] Covered short Write (n>0, err=nil); io.ErrShortWrite is preserved while the appended prefix remains readable.
 - [x] Kept both regression cases and helper in object/object_test.go.
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage.
 - [ ] CI runs: #5135 (queued), #5134 (queued), #5133 (queued), #5132 (queued), #5131 (queued), #5130 (queued); no successful validation claimed.
+
+- Latest source commit: 5e392bf3b740f9099c566a0d1d7697f070f269be.
