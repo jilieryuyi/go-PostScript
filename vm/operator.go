@@ -409,6 +409,15 @@ func NewStandardOperatorRegistryWithError() (*OperatorRegistry, error) {
 	if err := registry.Register("noaccess", operatorNoAccess); err != nil {
 		return nil, fmt.Errorf("vm: register standard operator: %w", err)
 	}
+	if err := registry.Register("xcheck", operatorXCheck); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("rcheck", operatorRCheck); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("wcheck", operatorWCheck); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
 	if err := registry.Register("cvx", operatorCvx); err != nil {
 		return nil, fmt.Errorf("vm: register standard operator: %w", err)
 	}
@@ -2938,6 +2947,89 @@ func operatorExecuteOnly(c *ExecutionContext) error {
 }
 func operatorNoAccess(c *ExecutionContext) error {
 	return operatorAccess(c, object.NoAccess, "noaccess")
+}
+
+func operatorXCheck(c *ExecutionContext) error {
+	return unaryCheckOperator(c, "xcheck", func(value object.Object) (bool, error) {
+		switch value.Kind {
+		case object.NameKind, object.OperatorKind, object.ProcedureKind:
+			return true, nil
+		case object.ArrayKind, object.StringKind:
+			return value.Executable, nil
+		default:
+			return value.Executable, nil
+		}
+	})
+}
+
+func operatorRCheck(c *ExecutionContext) error {
+	return unaryCheckOperator(c, "rcheck", func(value object.Object) (bool, error) {
+		switch value.Kind {
+		case object.ArrayKind:
+			array, ok := value.Value.(*object.Array)
+			if !ok || array == nil {
+				return false, fmt.Errorf("vm: rcheck has malformed array")
+			}
+			return array.Access() == object.ReadWrite || array.Access() == object.ReadOnly, nil
+		case object.StringKind:
+			str, ok := value.Value.(*object.String)
+			if !ok || str == nil {
+				return false, fmt.Errorf("vm: rcheck has malformed string")
+			}
+			return str.Access() == object.ReadWrite || str.Access() == object.ReadOnly, nil
+		case object.DictionaryKind:
+			dict, ok := value.Value.(*object.Dictionary)
+			if !ok || dict == nil {
+				return false, fmt.Errorf("vm: rcheck has malformed dictionary")
+			}
+			return dict.Access() == object.ReadWrite || dict.Access() == object.ReadOnly, nil
+		default:
+			return true, nil
+		}
+	})
+}
+
+func operatorWCheck(c *ExecutionContext) error {
+	return unaryCheckOperator(c, "wcheck", func(value object.Object) (bool, error) {
+		switch value.Kind {
+		case object.ArrayKind:
+			array, ok := value.Value.(*object.Array)
+			if !ok || array == nil {
+				return false, fmt.Errorf("vm: wcheck has malformed array")
+			}
+			return array.Access() == object.ReadWrite, nil
+		case object.StringKind:
+			str, ok := value.Value.(*object.String)
+			if !ok || str == nil {
+				return false, fmt.Errorf("vm: wcheck has malformed string")
+			}
+			return str.Access() == object.ReadWrite, nil
+		case object.DictionaryKind:
+			dict, ok := value.Value.(*object.Dictionary)
+			if !ok || dict == nil {
+				return false, fmt.Errorf("vm: wcheck has malformed dictionary")
+			}
+			return dict.Access() == object.ReadWrite, nil
+		default:
+			return false, nil
+		}
+	})
+}
+
+func unaryCheckOperator(c *ExecutionContext, name string, check func(object.Object) (bool, error)) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: %s requires an available execution context and operand stack", name)
+	}
+	value, err := c.OperandStack.Peek(0)
+	if err != nil {
+		return err
+	}
+	result, err := check(normalizeRuntimeObject(value))
+	if err != nil {
+		return err
+	}
+	_, _ = c.OperandStack.Pop()
+	return c.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: result})
 }
 
 func convertExecutable(value object.Object, executable bool) object.Object {
