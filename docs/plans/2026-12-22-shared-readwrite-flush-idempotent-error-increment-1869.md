@@ -14,7 +14,7 @@ Verify repeated Flush calls remain state-safe while a shared ReadWrite File has 
 - [ ] focused shared ReadWrite Flush test (not run in this environment)
 - [ ] full `go test ./...`
 - [ ] Race, configured Fuzz, Vet, and coverage gates
-- [ ] hosted Go CI
+- [x] Hosted Go CI #5265 (`50864997258`) created for test commit `729c71ae`; its `test` job is queued with no executed steps.
 
 ## Progress
 - [x] Reused Increment 1868's existing test and fixture; no additional test file.
