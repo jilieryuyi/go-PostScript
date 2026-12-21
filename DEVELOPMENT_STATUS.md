@@ -327,3 +327,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: docs/plans/2026-12-21-object-file-concurrent-state-queries-increment-1767.md.
+
+
+## Increment 1768 — IMPLEMENTED / HOSTED VALIDATION PENDING
+- [x] Narrowed Go CI push and pull-request path filters to code, dependencies, workflow configuration, and PostScript test corpus.
+- [x] Removed documentation-only paths so development record updates do not each enqueue full validation.
+- [ ] Hosted workflow syntax/path-filter validation.
+- [ ] Existing queued run monitoring and failure remediation.
+- Plan: docs/plans/2026-12-21-ci-documentation-trigger-scope-increment-1768.md.
