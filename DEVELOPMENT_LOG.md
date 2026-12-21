@@ -5491,3 +5491,11 @@
 - 现有测试已覆盖识别出的边界矩阵，未发现明确缺陷；为避免重复测试，本轮不增加冗余用例，也不修改生产代码。
 - CI #5354 仍处于 queued，尚无日志。本轮未执行本地 Go 测试、gofmt、Race、Fuzz 或 Vet。
 - 审计归档：docs/plans/2026-12-22-dictionary-operator-consistency-audit-increment-1950.md。
+
+## 2026-12-22 — Increment 1951: parsed-source dictionary lifecycle integration
+- 在现有 vm/vm_test.go 增加完整源代码链路回归：PostScript 源文本、parser.ParseSource、object.Convert、Interpreter.Execute。
+- 场景一：内层字典遮蔽外层定义，执行 undef 后 load 应恢复读取外层定义。
+- 场景二：store 更新最近的内层定义，end 后外层定义保持不变。
+- 校验操作数结果、字典栈深度恢复和 userdict 最终绑定；测试集中在既有文件。
+- 代码提交：93397457037dbd0d6b725a4cd13fa648697d883d。提交后立即查询尚未看到 CI run；未声称本地 Go 测试或静态检查通过。
+- 归档：docs/plans/2026-12-22-parsed-source-dictionary-lifecycle-increment-1951.md。
