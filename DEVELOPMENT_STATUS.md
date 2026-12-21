@@ -2313,4 +2313,4 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Complete operand-stack equality verifies order, scalar payloads, and Executable metadata survive duplication.
 - [x] Test remains grouped in vm/vm_test.go; no production change or additional test file.
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
-- [ ] Hosted CI terminal result pending for the source commit.
+- [ ] Hosted CI terminal result pending; Go CI run #5467 (`50913006862`) is queued on source commit `5da96a5e294c3711118cfbc1117331b725ab2207`.
