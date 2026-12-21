@@ -3475,3 +3475,12 @@
 - [x] Reused existing test helpers; no new test file.
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-readwrite-flush-failure-increment-1609.md.
+
+## Increment 1610 — IMPLEMENTED / CI PENDING
+- [x] Added ReadWrite regression coverage for input Discard failure after a successful output Flush.
+- [x] Covered both underlying discard errors and partial discard returning io.ErrUnexpectedEOF.
+- [x] Asserted output flush and input discard counts, and verified queued pushback remains readable after failure.
+- [x] Reused existing helpers in object/object_test.go; no new test file.
+- [ ] Hosted CI acceptance and any required fixes.
+- Production implementation unchanged; existing Flush ordering and failure-state handling satisfy the tested contract.
+- Plan: docs/plans/2026-12-21-readwrite-input-discard-failure-increment-1610.md.

@@ -3067,3 +3067,11 @@
 - [x] Verify queued input pushback remains readable after the failed Flush.
 - [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and Lexer/Parser 100% statement coverage.
 - Plan: docs/plans/2026-12-21-readwrite-flush-failure-increment-1609.md.
+
+## Increment 1610 — ReadWrite input discard failure preserves pushback
+- [x] Cover ReadWrite Flush when output Flush succeeds but input Discard fails.
+- [x] Cover both Discard error and short-discard/UnexpectedEOF paths.
+- [x] Verify writer flush count, reader discard count, and preservation of wrapper pushback.
+- [x] Reuse helpers and the existing object/object_test.go; no new test file.
+- [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and Lexer/Parser 100% statement coverage.
+- Plan: docs/plans/2026-12-21-readwrite-input-discard-failure-increment-1610.md.
