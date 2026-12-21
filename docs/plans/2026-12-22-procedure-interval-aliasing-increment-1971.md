@@ -14,6 +14,6 @@ Verify that procedure-backed getinterval views preserve true shared-storage sema
 - [x] Verify access restrictions applied after view creation reject writes through that view.
 - [x] Verify failed view mutation preserves operands and original procedure contents.
 - [x] Verify overlapping procedure interval source uses a stable snapshot.
-- [ ] Extend coverage to procedure-backed copy destination and overlapping array view copy.
+- [x] Verify overlapping procedure-backed interval views copy from a stable snapshot.
 - [ ] Run gofmt, focused/full Go tests, Race, configured Fuzz, Vet, coverage, and hosted CI.
 - [ ] Review and document concurrency expectations for shared access state.
