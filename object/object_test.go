@@ -15076,8 +15076,9 @@ func TestFileCloseFlushesOutputBeforeClosingResource(t *testing.T) {
 	})
 
 	t.Run("second close is a no-op after successful close", func(t *testing.T) {
+		writer := &flushTestWriter{}
 		closer := &countingFileCloser{}
-		file, err := NewFile(nil, &flushTestWriter{}, closer, FileWriteOnly)
+		file, err := NewFile(nil, writer, closer, FileWriteOnly)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -15087,8 +15088,8 @@ func TestFileCloseFlushesOutputBeforeClosingResource(t *testing.T) {
 		if err := file.Close(); err != nil {
 			t.Fatalf("second Close: %v; want nil", err)
 		}
-		if closer.calls != 1 {
-			t.Fatalf("underlying Close calls = %d, want 1", closer.calls)
+		if closer.calls != 1 || writer.flushes != 1 {
+			t.Fatalf("underlying Close calls = %d, flushes = %d; want 1, 1", closer.calls, writer.flushes)
 		}
 	})
 
