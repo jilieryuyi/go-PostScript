@@ -5707,3 +5707,12 @@
 - 补充 rcheck/wcheck 四种权限状态（ReadWrite、ReadOnly、ExecuteOnly、NoAccess）的矩阵回归测试，提交 9bf476f9ae32a80ff5cf2b2094a596de6e88322e；CI 结果待队列执行。
 
 - 静态复核发现 readonly 回归在 get 已消费原过程与索引后多 pop 一次，已删除多余 pop，提交 09891a8a9fb29de7c2b6fe01877274d681a7e074；CI #5395 queued。
+
+## 2026-12-22 — Increment 1970: composite view access propagation
+- 继续检查 Increment 1969 的别名语义，发现 interval view 创建时复制访问级别，之后父过程/数组再被 readonly、executeonly 或 noaccess 限制，旧 view 仍保留旧权限，构成访问控制绕过。
+- 为运行时 Array 引入共享 access state；Array.Slice 与父数组共享权限状态。
+- Procedure Identity 与 procedure getinterval ArrayView 共享 access state，创建 view 后再收紧父过程权限时，view 同步失去相应权限。
+- 保留 nil Identity 的旧式过程 getinterval 兼容；该情形没有稳定别名标识，因此使用独立的默认权限状态。
+- 在 vm/vm_test.go 集中增加过程视图及普通数组切片的后续权限收紧测试。
+- 本增量仍需 gofmt、完整测试及 CI 验证，未将 queued 状态视为通过。
+- 计划归档：docs/plans/2026-12-22-procedure-view-access-propagation-increment-1970.md。
