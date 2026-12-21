@@ -4128,3 +4128,13 @@
 - [ ] gofmt and focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
 - [ ] Reconcile hosted CI and fix any evidenced failures.
 - Plan: docs/plans/2026-12-21-object-file-repeated-pushback-deferred-eof-increment-1718.md.
+
+
+## Increment 1719 — invalid reader count clears stale unread eligibility
+- [x] Clear canUnread when an ordinary underlying read returns a negative or oversized count.
+- [x] Add regression after a successful byte read followed by an invalid reader count.
+- [x] Assert UnreadByte cannot replay the stale byte after the failed read.
+- [x] Reuse contractReader and object/object_test.go; no new test file.
+- [ ] gofmt and focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
+- [ ] Hosted CI reconciliation and fixes if needed.
+- Plan: docs/plans/2026-12-21-object-file-invalid-count-clears-unread-increment-1719.md.
