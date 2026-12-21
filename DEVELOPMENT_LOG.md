@@ -4754,3 +4754,4 @@
 - Verified the EOF path closes the input file exactly once.
 - Reused vm/vm_test.go; no new test file or production change.
 - Validation and hosted CI remain pending; no test success is claimed.
+- Source commits: 3c174c6bdd184f61883e568812de29571b74d47c (test), d24a22c04453ff8b1158bb0cb72fc6805b6f0c59 (formatting); CI runs #5165–#5166 queued.
