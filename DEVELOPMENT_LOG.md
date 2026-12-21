@@ -5629,3 +5629,8 @@
 - 保留无 Identity 的旧式空过程和显式非 nil 空 Children 过程。
 - 在 vm/vm_test.go 增加兼容性回归；本轮未执行本地测试。
 - 计划：`docs/plans/2026-12-22-shared-procedure-operand-validation-increment-1963.md`。
+
+
+## 2026-12-22 — Increment 1963 CI follow-up
+- 最新 Actions 查询中可见运行：#5369 queued、#5368 queued、#5367 queued、#5366 queued、#5365 queued、#5364 queued、#5363 queued、#5362 queued。
+- 本轮源提交 `846498be99224e40a5e4700c7da8ef4878897d0b` 暂无可确认的 CI 结论；未声称测试通过。
