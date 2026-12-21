@@ -1526,3 +1526,16 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Local formatting, focused/full tests, Race, configured Fuzz, Vet, hosted CI completion.
 - [ ] Validation pending; docs-only change does not trigger Go CI.
 - Audit: docs/plans/2026-12-22-file-stream-semantics-audit-increment-1944.md.
+
+
+## Increment 1945 — AUDIT COMPLETE / VALIDATION PENDING
+- [x] Byte-oriented source locations, raw token spelling vs decoded values, UTF-8/non-ASCII byte preservation reviewed.
+- [x] Name kinds, empty names, delimiters, literal # bytes, high bytes and binary introducer boundaries reviewed.
+- [x] Literal-string nesting, escapes, octal limits, line continuation and CR/LF/CRLF positions reviewed.
+- [x] Hex/ASCII85 strings, whitespace, odd nibble, invalid bytes, tuple/overflow and adjacent token boundaries reviewed.
+- [x] Binary payload byte preservation, lexer recovery, token spans and fuzz invariants reviewed.
+- [x] Existing lexer/lexer_test.go and parser/parser_test.go already contain extensive consolidated coverage; no speculative edits or new test files.
+- [x] CI queue checked; visible runs remain queued on older source SHAs.
+- [ ] Local formatting, focused/full tests, Race, configured Fuzz, Vet, hosted CI completion.
+- [ ] Validation pending; docs-only change does not trigger Go CI.
+- Audit: docs/plans/2026-12-22-string-name-lexer-byte-semantics-audit-increment-1945.md.

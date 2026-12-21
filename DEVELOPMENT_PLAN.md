@@ -5889,3 +5889,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, hosted CI acceptance.
 - [ ] Validation pending; no local Go execution is claimed.
 - Archive: docs/plans/2026-12-22-file-stream-semantics-audit-increment-1944.md.
+
+
+## Increment 1945 — String/name/lexer byte-semantics audit
+- [x] Audited byte-oriented source offsets/columns, raw Token.Text spans, non-ASCII byte preservation, and separation of source spelling from decoded Value.
+- [x] Audited literal/executable/immediately-evaluated names, empty names, delimiter termination, '#xx' ordinary-name semantics, high bytes, and binary introducer boundaries.
+- [x] Audited nested literal strings, all named escapes, octal escapes (maximum three digits and byte truncation), unknown escapes, raw line endings, escaped LF/CR/CRLF continuation, and source-position accounting.
+- [x] Audited hex strings, all accepted whitespace, odd-nibble zero padding, invalid-byte positions, EOF and adjacent-token boundaries.
+- [x] Audited ASCII85 whitespace/tuple/overflow/terminator behavior and byte preservation across binary object/name/string payloads.
+- [x] Audited lexer error recovery, monotonic token spans, arbitrary-byte fuzzing, byte grammar exhaustiveness, and parser handoff/source metadata.
+- [x] Existing lexer/lexer_test.go and parser/parser_test.go already consolidate extensive coverage; no evidence-backed defect or material gap found. No speculative source edits or extra test files.
+- [x] Latest Actions queue checked; visible runs #5338–#5347 remain queued on earlier source SHAs. Docs-only commit does not trigger Go CI.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, hosted CI acceptance.
+- [ ] Validation pending; no local Go execution is claimed.
+- Archive: docs/plans/2026-12-22-string-name-lexer-byte-semantics-audit-increment-1945.md.
