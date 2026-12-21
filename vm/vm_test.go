@@ -39040,3 +39040,68 @@ func TestExecuteNestedDictionaryScopesRemainRecoverableAfterError(t *testing.T) 
 		t.Fatal("interpreter reuse left execution resources attached")
 	}
 }
+
+
+func TestExecuteRestoresRemovedUserDictionaryAfterNestedScopeFailure(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(8, 6, 40)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 12)
+	if err != nil {
+		t.Fatal(err)
+	}
+	system, user := context.SystemDictionary, context.UserDictionary
+
+	// userdict is removable even though systemdict is the protected base.
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.NameKind, Value: "end", Executable: true},
+	}}); err != nil {
+		t.Fatalf("remove userdict with end: %v", err)
+	}
+	if context.DictionaryStack.Len() != 1 || context.DictionaryStack.values[0] != system {
+		t.Fatalf("dictionary stack after end = %#v; want only systemdict", context.DictionaryStack.values)
+	}
+
+	// Reintroduce the same userdict inside an execution that subsequently
+	// fails. Execute must roll back the temporary scope to its entry state.
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.NameKind, Value: "userdict", Executable: true},
+		{Kind: object.NameKind, Value: "begin", Executable: true},
+		{Kind: object.NameKind, Value: "missing_userdict_recovery_increment_1906", Executable: true},
+	}})
+	if !errors.Is(err, ErrUndefinedName) {
+		t.Fatalf("Execute reintroduced userdict then failed = %v, want ErrUndefinedName", err)
+	}
+	if context.DictionaryStack.Len() != 1 || context.DictionaryStack.values[0] != system {
+		t.Fatalf("dictionary stack after failed reintroduction = %#v; want original systemdict-only state", context.DictionaryStack.values)
+	}
+	if context.SystemDictionary != system || context.UserDictionary != user || context.userDictionaryIdentity != user {
+		t.Fatal("failed nested scope changed permanent dictionary identities")
+	}
+	if context.ExecutionStack != nil || interpreter.ExecutionStack.Len() != 0 || context.executionGuard.isActive() {
+		t.Fatal("failed nested scope retained execution resources")
+	}
+
+	// The same interpreter can reintroduce the exact original userdict and
+	// continue executing after rollback.
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.NameKind, Value: "userdict", Executable: true},
+		{Kind: object.NameKind, Value: "begin", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(19061)},
+	}}); err != nil {
+		t.Fatalf("Execute after userdict scope rollback: %v", err)
+	}
+	if context.DictionaryStack.Len() != 2 ||
+		context.DictionaryStack.values[0] != system ||
+		context.DictionaryStack.values[1] != user {
+		t.Fatalf("dictionary stack after successful reuse = %#v; want original permanent dictionaries", context.DictionaryStack.values)
+	}
+	if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(19061) {
+		t.Fatalf("execution result after userdict recovery = %#v, %v; want integer 19061", got, err)
+	}
+	if context.ExecutionStack != nil || interpreter.ExecutionStack.Len() != 0 || context.executionGuard.isActive() {
+		t.Fatal("successful reuse retained execution resources")
+	}
+}
