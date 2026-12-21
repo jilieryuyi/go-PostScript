@@ -14797,6 +14797,18 @@ func (*nilFileEndpointWriter) Write([]byte) (int, error) { return 0, nil }
 type nilFileEndpointCloser struct{}
 func (*nilFileEndpointCloser) Close() error { return nil }
 
+type nilFileEndpointFunc func([]byte) (int, error)
+func (nilFileEndpointFunc) Read([]byte) (int, error) { panic("typed-nil function reader must not be called") }
+
+type nilFileEndpointMap map[string]int
+func (nilFileEndpointMap) Read([]byte) (int, error) { panic("typed-nil map reader must not be called") }
+
+type nilFileEndpointSlice []byte
+func (nilFileEndpointSlice) Read([]byte) (int, error) { panic("typed-nil slice reader must not be called") }
+
+type nilFileEndpointChan chan struct{}
+func (nilFileEndpointChan) Read([]byte) (int, error) { panic("typed-nil channel reader must not be called") }
+
 func TestNewFileRejectsInvalidEndpointsAndAccess(t *testing.T) {
 	cases := []struct {
 		name   string
@@ -14826,6 +14838,28 @@ func TestNewFileRejectsInvalidEndpointsAndAccess(t *testing.T) {
 		var writer *nilFileEndpointWriter
 		if file, err := NewFile(nil, writer, nil, FileWriteOnly); err == nil || file != nil {
 			t.Fatalf("NewFile(typed-nil writer) = %#v, %v; want nil file and error", file, err)
+		}
+	})
+
+	t.Run("typed nil reader values of every nil-able kind are rejected", func(t *testing.T) {
+		var function nilFileEndpointFunc
+		var mapping nilFileEndpointMap
+		var slice nilFileEndpointSlice
+		var channel nilFileEndpointChan
+		for _, tc := range []struct {
+			name string
+			reader io.Reader
+		}{
+			{name: "func", reader: function},
+			{name: "map", reader: mapping},
+			{name: "slice", reader: slice},
+			{name: "chan", reader: channel},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				if file, err := NewFile(tc.reader, nil, nil, FileReadOnly); err == nil || file != nil {
+					t.Fatalf("NewFile(typed-nil %s reader) = %#v, %v; want nil file and error", tc.name, file, err)
+				}
+			})
 		}
 	})
 
