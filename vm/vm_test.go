@@ -29109,14 +29109,17 @@ func TestTokenOperatorScansOnePostScriptObject(t *testing.T) {
 		executable bool
 		noToken    bool
 	}{
-		{name: "integer and remainder", source: " 123 456", kind: object.IntegerKind, remainder: " 456"},
-		{name: "executable name", source: "dup pop", kind: object.NameKind, remainder: " pop", executable: true},
-		{name: "literal name", source: "/literal rest", kind: object.LiteralNameKind, remainder: " rest"},
+		{name: "integer and remainder", source: " 123 456", kind: object.IntegerKind, remainder: "456"},
+		{name: "executable name", source: "dup pop", kind: object.NameKind, remainder: "pop", executable: true},
+		{name: "literal name", source: "/literal rest", kind: object.LiteralNameKind, remainder: "rest"},
 		{name: "procedure", source: "{ 1 2 add } tail", kind: object.ProcedureKind, remainder: " tail", executable: true},
 		{name: "nested array", source: "[1 [2] 3] rest", kind: object.ArrayKind, remainder: " rest"},
 		{name: "dictionary", source: "<< /a 1 >> rest", kind: object.DictionaryKind, remainder: " rest"},
+		{name: "closing delimiter consumed", source: "7]tail", kind: object.IntegerKind, remainder: "tail"},
+		{name: "opening delimiter preserved", source: "7(foo)", kind: object.IntegerKind, remainder: "(foo)"},
+		{name: "only first whitespace consumed", source: "7  tail", kind: object.IntegerKind, remainder: " tail"},
 		{name: "no token", source: " % only a comment\n ", noToken: true},
-		{name: "valid token before malformed tail", source: "42 (unterminated", kind: object.IntegerKind, remainder: " (unterminated"},
+		{name: "valid token before malformed tail", source: "42 (unterminated", kind: object.IntegerKind, remainder: "(unterminated"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -29194,8 +29197,8 @@ func TestTokenOperatorRemainderSharesStringStorage(t *testing.T) {
 		t.Fatal(err)
 	}
 	got, err := remainder.Value.(*object.String).Text()
-	if err != nil || got != " Xest" {
-		t.Fatalf("remainder after source mutation = %q, err=%v; want shared view %q", got, err, " Xest")
+	if err != nil || got != "Xest" {
+		t.Fatalf("remainder after source mutation = %q, err=%v; want shared view %q", got, err, "Xest")
 	}
 }
 
