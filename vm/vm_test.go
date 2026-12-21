@@ -31294,7 +31294,7 @@ func TestReadLinePreservesBareCRLookaheadByteWithDeferredEOF(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	file, err := object.NewFile(&vmDataAndErrorReader{data: []byte("tail\\rZ"), err: io.EOF}, nil, nil, object.FileReadOnly)
+	file, err := object.NewFile(&vmDataAndErrorReader{data: []byte("tail\rZ"), err: io.EOF}, nil, nil, object.FileReadOnly)
 	if err != nil {
 		t.Fatal(err)
 	}
