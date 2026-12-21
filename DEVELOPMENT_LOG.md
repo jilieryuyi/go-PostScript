@@ -5501,3 +5501,11 @@
 - 归档：docs/plans/2026-12-22-parsed-source-dictionary-lifecycle-increment-1951.md。
 
 - 后续核对 PostScript `undef` 操作数签名后，修正源码集成用例，显式传入 `currentdict`；修正提交：d1d399d7354eaf4518f1dd3de8ad6bc717fd6ff9。
+
+## 2026-12-22 — Increment 1952: parsed-source control unwind and reuse
+- 在 vm/vm_test.go 增加源文本端到端测试，覆盖 `{ 1 stop 2 } stopped 3` 与 `0 { 1 add exit 99 } loop 7`。
+- 验证 stop 被 stopped 捕获、循环 exit 只退出最近循环、被跳过的语句不执行、顶层后续语句恢复执行。
+- 每个场景结束后复用同一解释器执行另一段解析后的源码，检查执行栈无残留控制标记。
+- 代码提交：1f382442418e26b6fd38b79e1b00763fc1a83bea。CI 查询暂未返回新 run，旧 #5356 仍 queued。
+- 未声称本地 Go 测试、gofmt、Race、Fuzz 或 Vet 已运行。
+- 归档：docs/plans/2026-12-22-parsed-source-control-unwind-increment-1952.md。
