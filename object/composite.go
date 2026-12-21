@@ -278,7 +278,9 @@ func (s *String) ExecutableBytes() ([]byte, error) {
 	if !s.CanExecute() {
 		return nil, fmt.Errorf("object: string is not executable")
 	}
-	return append([]byte(nil), s.bytes...), nil
+	data := make([]byte, len(s.bytes))
+	copy(data, s.bytes)
+	return data, nil
 }
 
 func (s *String) Text() (string, error) {
