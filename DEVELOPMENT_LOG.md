@@ -4569,3 +4569,13 @@
 - Extended sequenceFileReader with a readCalls counter so the no-drain assertion is explicit.
 - Source commits: 0bc5642236a012ee1a14caca988623c2855a104f and 22ce77c068cdb13bda9e3e21d41332a5df43215d.
 - CI run for the latest source commit is pending lookup; #5139 and prior runs were queued at latest inspection. No test success is claimed.
+
+
+## 2026-12-21 — Increment 1777: Read queued behind Close-time Flush
+- Added TestFileCloseSerializesWaitingReadBehindCloseFlush to object/object_test.go.
+- Close blocks inside the ReadWrite output Flush while holding the File mutex; a concurrent Read is started and waits behind Close.
+- After Flush is released, Close completes and the queued Read observes the closed-file error, proving it cannot reach the underlying reader after terminal close.
+- Verified the Close-time Flush and underlying endpoint Close each execute exactly once.
+- Reused the existing blockingFileFlusher helper; no new test file.
+- Source commit: df628deabbd0d9cd6c400c6dd4ffda495f444e42.
+- CI run for this source commit pending lookup. No test success is claimed.
