@@ -5879,3 +5879,10 @@
 - Audited VM `copy` across Procedure interval aliases. Added tests confirming destination access is checked before reading an unreadable source, failures preserve stack/backing children, and a ReadOnly Procedure source copies successfully into a writable view.
 - Verified successful copy returns the exact destination view and updates parent Procedure storage. No production defect found; no production change or additional test file.
 - Test commit: 2df3e9eca2a59b26271ffb4df9a5baff60d9adc9. Local Go validation not executed; hosted CI pending.
+
+
+## 2026-12-22 — Increment 1993
+- Added `aload` coverage for Procedure interval views: ReadWrite/ReadOnly accepted, ExecuteOnly/NoAccess rejected atomically, and stack overflow preserves stack and parent storage.
+- Added `astore` coverage: writable view updates parent Procedure children and returns the exact view; restricted views fail without stack or storage mutation.
+- Tests remain in `vm/vm_test.go`; no production code or extra test file.
+- Test commits: 7e651304d38036f8e8ac88e88686318df58b3398 and b6f27729f57a0a2cd2ea4493f0be774d7789659f. Local Go validation not executed; hosted CI pending.
