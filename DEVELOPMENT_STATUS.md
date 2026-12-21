@@ -1619,3 +1619,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Hosted CI pending; local validation not run.
 - Code commit: 3a11d7cb32c7a3cf9a6220a909db4d2b96ace432.
 - Archive: docs/plans/2026-12-22-parsed-source-forall-alias-snapshot-increment-1954.md.
+
+## Increment 1955 — PARSED-SOURCE ACCESS TRANSITION REGRESSION ADDED / CI PENDING
+- [x] Parsed-source forall yields 30 and 40 while procedure applies readonly to its shared array alias.
+- [x] Userdict retains ReadOnly array identity; subsequent Put rejected; execution stack empty.
+- [ ] Hosted CI pending; local validation not run.
+- Code commit: 23bb8e1da6575a8f3faf28f1b077399a87fda8cc.
+- Archive: docs/plans/2026-12-22-parsed-source-forall-alias-access-increment-1955.md.
