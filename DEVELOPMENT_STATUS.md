@@ -3646,3 +3646,11 @@
 - [x] Added closefile host Close error propagation and operand atomicity regression.
 - [x] Reused vm/vm_test.go without adding test files.
 - [ ] Hosted CI acceptance and remaining edge-case review.
+
+
+## Increment 1630 — IN PROGRESS / CI PENDING
+- [x] Audited readstring/readhexstring/readline deferred-error atomicity coverage.
+- [x] Audited flushfile and closefile error propagation coverage.
+- [x] Added file token deferred-reader-error propagation and operand atomicity regression.
+- [x] Kept related tests in vm/vm_test.go.
+- [ ] Hosted CI acceptance.

@@ -9,8 +9,9 @@ Audit PostScript file operators against File stream semantics, operand-stack ato
 - Reviewed bytesavailable known/unknown/EOF and pushback coverage.
 - Reviewed token scanner delimiter handling and stack-error coverage.
 - Added closefile regression: host Close error propagates through errors.Is, the file operand remains on the stack, and the underlying Close is called once.
+- Confirmed readstring/readhexstring/readline deferred-error atomicity coverage and flushfile error-path coverage.
+- Added file-form token regression for a data-plus-deferred-error Reader: original error propagates, operands remain unchanged, and the file remains open after non-EOF failure.
 - Kept all related tests in vm/vm_test.go.
 
 ## Remaining
-- [ ] Finish boundary and lifecycle audit for the remaining operator family.
-- [ ] Hosted CI acceptance and fixes.
+- [ ] Hosted CI acceptance.
