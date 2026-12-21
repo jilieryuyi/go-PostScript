@@ -4409,3 +4409,13 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Reconcile hosted CI and repair any evidenced failures.
 - Plan: docs/plans/2026-12-21-object-file-flush-readwrite-serialization-increment-1757.md.
+
+
+## Increment 1758 — Public API behavior after Close
+- [x] Audit all exported File methods for terminal closed-state behavior.
+- [x] Add one consolidated regression test for Read, BytesAvailable, UnreadByte, Write, Flush, Access, CanRead, CanWrite, and IsClosed after Close.
+- [x] Verify the underlying stream is not mutated and the closer is invoked exactly once.
+- [x] Reuse object/object_test.go; no additional test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: docs/plans/2026-12-21-object-file-public-api-after-close-increment-1758.md.
