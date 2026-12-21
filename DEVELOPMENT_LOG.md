@@ -6202,5 +6202,5 @@
 - Added one grouped table-driven access matrix for both operators across ReadWrite, ReadOnly, ExecuteOnly, and NoAccess.
 - Verified successful decoded content/substring/true flag and shared backing mutation; rejected modes preserve the full operand stack, backing bytes, access mode, and first unread input byte.
 - Reused vm/vm_test.go; no production change and no new test file.
-- Test commit: 70c174f363a16b4d262904b371b6e837a2518b4e. Plan archive: docs/plans/2026-12-22-read-string-target-access-matrix-increment-2059.md.
+- Test commit: 70c174f363a16b4d262904b371b6e837a2518b4e; formatting follow-up: faacc89885f668f6e293c920dafcf0b9a53d1e03. Plan archive: docs/plans/2026-12-22-read-string-target-access-matrix-increment-2059.md.
 - Runtime tests have not been executed; hosted CI terminal result pending.
