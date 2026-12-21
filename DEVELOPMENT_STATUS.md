@@ -3743,3 +3743,11 @@
 - [x] Reused vm/vm_test.go and vmCountingCloser.
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-incomplete-file-token-composites-increment-1640.md.
+
+
+## Increment 1641 — IMPLEMENTED / CI PENDING
+- [x] Extended file-token malformed-object coverage for mismatched array, procedure, and dictionary closers.
+- [x] Asserted error return, original file operand preservation, and exactly-once EOF close through the shared test.
+- [x] Kept cases in vm/vm_test.go without adding helpers or test files.
+- [ ] Hosted CI acceptance and any required fixes.
+- Plan: docs/plans/2026-12-21-mismatched-file-token-delimiters-increment-1641.md.
