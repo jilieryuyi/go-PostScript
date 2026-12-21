@@ -15075,6 +15075,27 @@ func TestFileCloseFlushesOutputBeforeClosingResource(t *testing.T) {
 		}
 	})
 
+	t.Run("flushes buffered bytes before closing", func(t *testing.T) {
+		var output bytes.Buffer
+		writer := bufio.NewWriter(&output)
+		file, err := NewFile(nil, writer, &countingFileCloser{}, FileWriteOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if n, err := file.Write([]byte("buffered payload")); n != len("buffered payload") || err != nil {
+			t.Fatalf("Write = %d, %v; want full buffered payload", n, err)
+		}
+		if output.Len() != 0 {
+			t.Fatalf("underlying output before Close = %q; want buffered", output.String())
+		}
+		if err := file.Close(); err != nil {
+			t.Fatalf("Close: %v", err)
+		}
+		if got := output.String(); got != "buffered payload" {
+			t.Fatalf("underlying output after Close = %q; want buffered payload", got)
+		}
+	})
+
 	t.Run("read-write close flushes output", func(t *testing.T) {
 		writer := &flushTestWriter{}
 		closer := &countingFileCloser{}
