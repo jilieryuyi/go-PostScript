@@ -12,4 +12,4 @@ Cover the CRLF boundary between the final byte of the extended BOS size field an
 - [ ] Run full tests, Race, configured Fuzz jobs, Vet, and Lexer/Parser coverage gates; repair evidenced CI failures.
 
 ## Status
-Test commit: f577355; fixture correction: bb7348e. Plan commit: 99bc3e2b05be36e3114fedf142e29bce8aee7d2d. Hosted validation pending.
+Test commits: f577355, bb7348e, 5e01ab0, 1be3d47, b799364. Fixture was corrected so CR is the final extended-header byte; the test now compares Next() and All() diagnostics and cursor state. Plan commit: 99bc3e2b05be36e3114fedf142e29bce8aee7d2d. Hosted validation pending.
