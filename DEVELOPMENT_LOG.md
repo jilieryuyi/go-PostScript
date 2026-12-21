@@ -3759,3 +3759,11 @@
 - Reused `vm/vm_test.go`; no new test file.
 - Test commits: `35b5c1c`, `bb177cf`, `30920ad`; hosted CI validation pending.
 - Plan: `docs/plans/2026-12-21-vm-readline-capacity-errors-increment-1688.md`.
+
+
+## 2026-12-21 — Increment 1689: recoverable CR lookahead errors
+- Added `vmRecoveringErrorReader`, which emits a one-shot error together with the CR byte and then resumes delivering the remaining stream.
+- Added `TestReadLineRecoversAfterDeferredCRError`: first call propagates the error without mutating operands or closing the file; retry reads the following `Z\n` line and returns the expected substring and true flag.
+- Kept the regression in `vm/vm_test.go`; no extra test file.
+- Test commits: `8f8511c`, `dcf0753`; hosted CI validation pending.
+- Plan: `docs/plans/2026-12-21-vm-readline-recoverable-cr-error-increment-1689.md`.
