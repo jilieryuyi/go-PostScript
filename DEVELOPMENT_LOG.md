@@ -2754,3 +2754,11 @@
 - Added descriptive context and operand-stack validation shared by search and anchoredsearch.
 - Added direct-call nil-context and missing-stack regression tests in vm/vm_test.go.
 - Hosted formatting and full CI validation pending.
+
+
+## 2026-12-21 — Increment 1577 search diagnostics audit
+- Cross-checked stringSearch diagnostics against the standard operator registry.
+- Fixed the incorrect `anchoredsearch` label to `anchorsearch`.
+- Strengthened direct-call context tests to validate diagnostic operator names.
+- Confirmed existing boundary tests already cover empty source/seek strings and match boundaries.
+- Hosted formatting and full CI validation pending.
