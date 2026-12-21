@@ -1391,3 +1391,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Contents are asserted unchanged; existing test file reused.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI.
 - Test commit: 3aaa7ce9ae04bfc085ba02785c3877a0db07d5e5.
+
+
+## Increment 1932 — IMPLEMENTED / VALIDATION PENDING
+- [x] Nil and non-nil empty constructors covered for Array and String.
+- [x] Zero-length Array/String views covered; successful Values()/Bytes() snapshots asserted non-nil.
+- [x] Existing object/object_test.go reused; no production code or test file proliferation.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI.
+- Test commit: 22cd20ab6a1c2d4e56a530de361536552d5d9546.
