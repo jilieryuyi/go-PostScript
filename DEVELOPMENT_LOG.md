@@ -4876,3 +4876,10 @@
 - Verified the appended byte becomes immediately available and readable, then EOF is observed again after consumption.
 - No production change and no new test file.
 - Formatting, Go tests, race, fuzz, Vet, coverage, and hosted CI validation remain pending; no pass is claimed.
+
+
+## 2026-12-22 — Increment 1826: clear deferred shared EOF after successful writes
+- Extended the existing `sharedWriteCountStream` fixture to simulate a final data-plus-EOF read.
+- Added a regression proving a successful shared write clears both `eof` and deferred `pendingErr`, exposing the appended byte to the next read.
+- Kept all cases in `object/object_test.go`; no new test file.
+- Formatting, Go tests, race, fuzz, Vet, coverage, and hosted CI remain pending; no pass is claimed.

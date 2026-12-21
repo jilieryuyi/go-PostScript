@@ -5004,3 +5004,12 @@
 - [x] 无生产代码变更、无新增测试文件。
 - [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、Lexer/Parser 覆盖率及 hosted CI 验收。
 - 计划：`docs/plans/2026-12-22-shared-eof-successful-write-invalidation-increment-1825.md`。实现完成度 100%，验证待完成。
+
+
+## Increment 1826 — Clear deferred shared EOF after successful writes
+- [x] 扩展现有 `sharedWriteCountStream` fixture，支持最后一批数据与 `io.EOF` 同次返回。
+- [x] 在 `object/object_test.go` 增加 `TestReadWriteFileClearsDeferredSharedEOFAfterSuccessfulWrite`，验证成功写入同时清除 `eof` 与延迟的 `pendingErr`。
+- [x] 后续追加字节可通过 `BytesAvailable` 和 `Read` 读取，消费后再次观察 EOF。
+- [x] 复用现有测试文件，无新增文件。
+- [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、Lexer/Parser 覆盖率及 hosted CI 验收。
+- 计划：`docs/plans/2026-12-22-shared-eof-deferred-write-invalidation-increment-1826.md`。实现完成度 100%，验证待完成。
