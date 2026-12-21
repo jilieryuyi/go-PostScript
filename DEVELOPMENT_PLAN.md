@@ -3645,3 +3645,11 @@
 - [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
 - [ ] Reconcile hosted CI and fix evidenced failures.
 - Plan: docs/plans/2026-12-21-file-token-bos-undefined-type-executable-bit-increment-1667.md.
+
+## Increment 1668 — BOS malformed record fields in both byte orders
+- [x] Expand existing malformed BOS record-field cases to big-endian and little-endian sequence encodings.
+- [x] Cover reserved/unused fields, invalid scalar metadata, invalid references, and non-zero unused tag bytes.
+- [x] Keep all cases in lexer/lexer_test.go.
+- [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
+- [ ] Reconcile hosted CI and fix evidenced failures.
+- Plan: docs/plans/2026-12-21-bos-malformed-record-fields-byte-orders-increment-1668.md.
