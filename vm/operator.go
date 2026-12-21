@@ -1196,7 +1196,14 @@ type pendingArrayBind struct {
 }
 
 func bindChildren(c *ExecutionContext, children []object.Object) ([]object.Object, error) {
+	return bindChildrenWithRootIdentity(c, children, nil)
+}
+
+func bindChildrenWithRootIdentity(c *ExecutionContext, children []object.Object, rootIdentity *object.Identity) ([]object.Object, error) {
 	active := make(map[any]bool)
+	if rootIdentity != nil {
+		active[rootIdentity] = true
+	}
 	pending := make([]pendingArrayBind, 0)
 	bound, err := bindChildrenWithActivePath(c, children, active, &pending)
 	if err != nil {
@@ -1320,7 +1327,7 @@ func operatorBind(c *ExecutionContext) error {
 	if procedure.Kind != object.ProcedureKind {
 		return fmt.Errorf("vm: bind requires a procedure")
 	}
-	bound, err := bindChildren(c, procedure.Children)
+	bound, err := bindChildrenWithRootIdentity(c, procedure.Children, procedure.Identity)
 	if err != nil {
 		return err
 	}
