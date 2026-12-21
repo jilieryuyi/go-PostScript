@@ -35708,49 +35708,93 @@ func TestReadLineFlushFileThenReadHexStringAtEOF(t *testing.T) {
 
 func TestRepeatedFlushFileAndReadOperatorsAtEOF(t *testing.T) {
 	registry, err := NewStandardOperatorRegistryWithError()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	context, err := NewExecutionContext(8, 4, 64)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	interpreter, err := NewInterpreter(context, registry, 16)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	closer := &vmCountingCloser{}
 	file, err := object.NewFile(strings.NewReader("data"), nil, closer, object.FileReadOnly)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	fileObject := object.Object{Kind: object.FileKind, Value: file}
 	flushProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "flushfile", Executable: true}}}
 	readStringProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "readstring", Executable: true}}}
 	readHexProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "readhexstring", Executable: true}}}
 
 	for i := 0; i < 2; i++ {
-		if err := context.OperandStack.Push(fileObject); err != nil { t.Fatal(err) }
-		if err := interpreter.Execute(flushProgram); err != nil { t.Fatalf("flushfile #%d: %v", i+1, err) }
-		if context.OperandStack.Len() != 0 { t.Fatalf("stack after flushfile #%d = %#v; want empty", i+1, context.OperandStack.values) }
-		if file.IsClosed() || closer.calls != 0 { t.Fatalf("file lifecycle after flushfile #%d: closed=%v calls=%d; want open / 0", i+1, file.IsClosed(), closer.calls) }
+		if err := context.OperandStack.Push(fileObject); err != nil {
+			t.Fatal(err)
+		}
+		if err := interpreter.Execute(flushProgram); err != nil {
+			t.Fatalf("flushfile #%d: %v", i+1, err)
+		}
+		if context.OperandStack.Len() != 0 {
+			t.Fatalf("stack after flushfile #%d = %#v; want empty", i+1, context.OperandStack.values)
+		}
+		if file.IsClosed() || closer.calls != 0 {
+			t.Fatalf("file lifecycle after flushfile #%d: closed=%v calls=%d; want open / 0", i+1, file.IsClosed(), closer.calls)
+		}
 	}
 
 	stringTarget := object.NewString(make([]byte, 4))
-	if err := context.OperandStack.Push(fileObject); err != nil { t.Fatal(err) }
-	if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: stringTarget}); err != nil { t.Fatal(err) }
-	if err := interpreter.Execute(readStringProgram); err != nil { t.Fatalf("readstring at flushed EOF: %v", err) }
-	if context.OperandStack.Len() != 2 || context.OperandStack.values[0].Kind != object.StringKind || context.OperandStack.values[1].Kind != object.BooleanKind || context.OperandStack.values[1].Value != false {
+	if err := context.OperandStack.Push(fileObject); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: stringTarget}); err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(readStringProgram); err != nil {
+		t.Fatalf("readstring at flushed EOF: %v", err)
+	}
+	if context.OperandStack.Len() != 2 ||
+		context.OperandStack.values[0].Kind != object.StringKind ||
+		context.OperandStack.values[1].Kind != object.BooleanKind ||
+		context.OperandStack.values[1].Value != false {
 		t.Fatalf("readstring result = %#v; want empty substring / false", context.OperandStack.values)
 	}
 	readStringBytes, err := context.OperandStack.values[0].Value.(*object.String).Bytes()
-	if err != nil || len(readStringBytes) != 0 { t.Fatalf("readstring substring = %q, %v; want empty", readStringBytes, err) }
-	if !file.IsClosed() || closer.calls != 1 { t.Fatalf("file lifecycle after readstring EOF: closed=%v calls=%d; want closed / 1", file.IsClosed(), closer.calls) }
+	if err != nil || len(readStringBytes) != 0 {
+		t.Fatalf("readstring substring = %q, %v; want empty", readStringBytes, err)
+	}
+	if !file.IsClosed() || closer.calls != 1 {
+		t.Fatalf("file lifecycle after readstring EOF: closed=%v calls=%d; want closed / 1", file.IsClosed(), closer.calls)
+	}
 	context.OperandStack.Clear()
 
 	hexTarget := object.StringFromText("keep")
-	if err := context.OperandStack.Push(fileObject); err != nil { t.Fatal(err) }
-	if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: hexTarget}); err != nil { t.Fatal(err) }
-	if err := interpreter.Execute(readHexProgram); err != nil { t.Fatalf("readhexstring on EOF-closed file: %v", err) }
-	if context.OperandStack.Len() != 2 || context.OperandStack.values[0].Kind != object.StringKind || context.OperandStack.values[1].Kind != object.BooleanKind || context.OperandStack.values[1].Value != false {
+	if err := context.OperandStack.Push(fileObject); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: hexTarget}); err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(readHexProgram); err != nil {
+		t.Fatalf("readhexstring on EOF-closed file: %v", err)
+	}
+	if context.OperandStack.Len() != 2 ||
+		context.OperandStack.values[0].Kind != object.StringKind ||
+		context.OperandStack.values[1].Kind != object.BooleanKind ||
+		context.OperandStack.values[1].Value != false {
 		t.Fatalf("readhexstring result = %#v; want empty substring / false", context.OperandStack.values)
 	}
 	readHexBytes, err := context.OperandStack.values[0].Value.(*object.String).Bytes()
-	if err != nil || len(readHexBytes) != 0 { t.Fatalf("readhexstring substring = %x, %v; want empty", readHexBytes, err) }
+	if err != nil || len(readHexBytes) != 0 {
+		t.Fatalf("readhexstring substring = %x, %v; want empty", readHexBytes, err)
+	}
 	original, err := hexTarget.Bytes()
-	if err != nil || string(original) != "keep" { t.Fatalf("readhexstring target = %q, %v; want keep", original, err) }
-	if !file.IsClosed() || closer.calls != 1 { t.Fatalf("file lifecycle after repeated EOF read: closed=%v calls=%d; want closed / 1", file.IsClosed(), closer.calls) }
+	if err != nil || string(original) != "keep" {
+		t.Fatalf("readhexstring target = %q, %v; want keep", original, err)
+	}
+	if !file.IsClosed() || closer.calls != 1 {
+		t.Fatalf("file lifecycle after repeated EOF read: closed=%v calls=%d; want closed / 1", file.IsClosed(), closer.calls)
+	}
 }
