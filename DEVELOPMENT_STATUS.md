@@ -1849,3 +1849,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 
 - [x] Follow-up edge case: zero-value Array.Slice initializes and shares access state before returning the view; regression added. Commits: `7d4d147b2b0ba962059e926fcf347d81759b238e`, `22d32e2d065809e35965f56277562fa509df7207`.
 - [ ] Hosted Go CI #5405–#5406 and earlier sampled runs remain queued; no test result available yet.
+
+## Increment 1971 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added operator-level getinterval alias mutation test: writes through the returned array view update original procedure elements.
+- [x] Added post-creation readonly restriction test: existing views reject put and preserve operands and procedure contents.
+- [x] Added overlapping procedure putinterval test proving source data is snapshotted before destination mutation.
+- [ ] Procedure-backed copy destination, overlapping view-copy, concurrency review, and all local/hosted validation remain pending.
+- [ ] Latest Go CI sample: #5405–#5406 queued; no pass/fail conclusion available.
+- Plan: `docs/plans/2026-12-22-procedure-interval-aliasing-increment-1971.md`.
