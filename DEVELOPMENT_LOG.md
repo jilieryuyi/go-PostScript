@@ -5428,3 +5428,15 @@
 - 现有 vm/vm_test.go 已集中覆盖大量流边界、交错读取、pushback、EOF/close 错误和恢复用例；未发现有证据支持的缺陷或实质缺口，不增加测试文件、不做猜测性源码修改。
 - 最新 Actions 队列仍是旧源码 SHA；文档提交不触发路径过滤后的 Go CI。本轮未执行本地 Go 测试。
 - 计划归档：docs/plans/2026-12-22-file-stream-semantics-audit-increment-1944.md。
+
+
+## 2026-12-22 — Increment 1945: String/name/lexer byte-semantics audit
+- 审计 Lexer 的字节级源位置：Offset/Column 按字节计数，Token.Text 保留原始源拼写，Token.Value 保存解码结果；检查非 ASCII/UTF-8 字节不被意外按 rune 重写。
+- 审计可执行名称、字面名称、立即求值名称、空名称、分隔符终止、#xx 普通名称字符、高位字节及二进制 token 引入符边界。
+- 审计嵌套字符串、命名转义、八进制转义最多三位与 byte 截断、未知转义、原始换行，以及反斜杠 LF/CR/CRLF 续行和位置计数。
+- 审计十六进制字符串的空白集合、奇数 nibble 补零、非法字节错误位置、EOF 和相邻 token 边界。
+- 审计 ASCII85 的空白、tuple/溢出/终止符边界，以及二进制对象序列中的名称/字符串 payload 字节保真。
+- 审计错误恢复、token span 单调性、任意字节 fuzz、字节语法穷举和 Parser 源元数据交接。
+- 现有 lexer/lexer_test.go 与 parser/parser_test.go 已集中覆盖大量边界和 fuzz 契约；未发现有证据支持的缺陷或实质缺口，不做猜测性源码修改、不增加测试文件。
+- Actions 最新可见 #5338–#5347 仍 queued 且对应旧源码 SHA；文档提交不触发路径过滤后的 Go CI。本轮未执行本地 Go 测试。
+- 计划归档：docs/plans/2026-12-22-string-name-lexer-byte-semantics-audit-increment-1945.md。
