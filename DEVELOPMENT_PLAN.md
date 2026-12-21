@@ -2921,3 +2921,13 @@
 - [ ] Hosted CI acceptance.
 - Scope: file-form token deferred until runtime File objects exist.
 - Plan: docs/plans/2026-12-21-postscript-string-token-operator-increment-1592.md.
+
+
+## Increment 1593 — runtime File object foundation
+- [x] Add a capability-limited object.File wrapper around caller-authorized I/O endpoints.
+- [x] Model read-only, write-only, and read-write access independently from composite-object access flags.
+- [x] Enforce directional access, closed-state checks, and serialized I/O/Close.
+- [x] Keep filesystem opening and sandbox policy outside the object package.
+- [x] Group tests in object/object_test.go; no new test file.
+- [ ] Hosted CI acceptance.
+- Plan: docs/plans/2026-12-21-runtime-file-object-foundation-increment-1593.md.
