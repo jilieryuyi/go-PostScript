@@ -3090,3 +3090,9 @@
 - [x] Array/string construction and operand-stack mark operators reject nil or incomplete contexts.
 - [x] Regression tests grouped in existing vm/vm_test.go; no new test file.
 - [ ] Hosted CI acceptance on final main SHA.
+
+
+## Increment 1576 — IMPLEMENTED / CI PENDING
+- [x] search and anchoredsearch now reject nil execution contexts and missing operand stacks before dereference.
+- [x] Regression tests are grouped in existing vm/vm_test.go; no new test file.
+- [ ] Hosted CI acceptance on final main SHA.
