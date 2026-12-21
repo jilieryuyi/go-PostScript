@@ -5219,3 +5219,10 @@
 - [x] Reused object/object_test.go and the existing shared Flush helper.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI acceptance.
 - Plan: `docs/plans/2026-12-22-file-readwrite-repeated-partial-flush-retries-increment-1853.md`. Validation pending.
+
+## Increment 1854 — empty shared Flush followed by Write
+- [x] Added regression for empty successful Flush at observed EOF, followed by Write and another Flush.
+- [x] Asserted EOF remains stable after empty Flush, Write clears it, and the second Flush consumes `oldnew` exactly once and restores EOF.
+- [x] Reused object/object_test.go and existing sharedFlushAppendStream; no production change.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI acceptance.
+- Plan: `docs/plans/2026-12-22-file-readwrite-empty-flush-write-increment-1854.md`. Validation pending.
