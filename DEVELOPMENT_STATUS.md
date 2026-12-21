@@ -921,3 +921,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Reused object/object_test.go; no new test file or production change.
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, coverage, and hosted CI.
 - Plan: `docs/plans/2026-12-22-file-readwrite-zero-length-write-eof-increment-1845.md`.
+
+## Increment 1846 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added zero-progress shared-endpoint writer regression.
+- [x] Verified short-write error and unchanged EOF/pending state.
+- [x] Reused object/object_test.go; no new test file or production change.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, coverage, and hosted CI.
+- Plan: `docs/plans/2026-12-22-file-readwrite-failed-write-preserves-eof-increment-1846.md`.
