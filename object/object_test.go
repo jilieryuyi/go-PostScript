@@ -1,6 +1,7 @@
 package object
 
 import (
+	"bufio"
 	"bytes"
 	"errors"
 	"fmt"
@@ -14643,8 +14644,23 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if err := readOnly.Flush(); err == nil {
-			t.Fatal("Flush accepted read-only file")
+		if err := readOnly.Flush(); err != nil {
+			t.Fatalf("Flush on unbuffered read-only file: %v", err)
+		}
+		bufferedReader := bufio.NewReader(strings.NewReader("abc"))
+		if _, err := bufferedReader.Peek(2); err != nil {
+			t.Fatal(err)
+		}
+		bufferedFile, err := NewFile(bufferedReader, nil, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := bufferedFile.Flush(); err != nil {
+			t.Fatalf("Flush buffered input: %v", err)
+		}
+		var remaining [1]byte
+		if n, err := bufferedFile.Read(remaining[:]); n != 1 || err != nil || remaining[0] != 'c' {
+			t.Fatalf("read after input flush = %d, %q, %v; want 1, c, nil", n, remaining[0], err)
 		}
 		writeOnly, err := NewFile(nil, &bytes.Buffer{}, nil, FileWriteOnly)
 		if err != nil {
