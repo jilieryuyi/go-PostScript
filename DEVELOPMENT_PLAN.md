@@ -4311,3 +4311,15 @@
 - [ ] Formatting, focused/full tests, race, configured fuzz, Vet, coverage gates, and hosted CI.
 - [ ] Reconcile queued CI runs and fix any evidenced failures.
 - Plan: docs/plans/2026-12-21-object-file-shared-partial-write-close-increment-1747.md.
+
+
+## Increment 1748 — shared partial-write Close error aggregation
+- [x] Add a focused subtest to the existing File.Close test group.
+- [x] Verify partial Write reports the accepted prefix and original write error.
+- [x] Verify Close publishes accepted bytes, still calls endpoint Close after Flush failure, and aggregates Flush/Close errors.
+- [x] Verify the earlier Write error remains scoped to Write and is not spuriously included in Close's result.
+- [x] Verify terminal closed state and idempotent repeated Close after both cleanup errors.
+- [x] Reuse sharedFlushAppendStream and object/object_test.go; no new test file or production change.
+- [ ] Formatting, focused/full tests, race, configured fuzz, Vet, coverage gates, and hosted CI.
+- [ ] Reconcile queued CI runs and fix any evidenced failures.
+- Plan: docs/plans/2026-12-21-object-file-shared-partial-write-close-errors-increment-1748.md.
