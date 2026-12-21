@@ -3561,3 +3561,10 @@
 - Reused vm/vm_test.go; no new test file.
 - Plan: docs/plans/2026-12-21-file-token-bos-truncated-boundaries-increment-1664.md.
 - Hosted CI validation pending.
+
+## 2026-12-21 — Increment 1665: BOS non-EOF reader error
+- Added a deterministic reader that emits a partial BOS record and then returns a sentinel non-EOF error.
+- Added a VM-level token test asserting wrapped error identity, operand-stack atomicity, file remains open, and deferred read error remains observable.
+- Reused vm/vm_test.go; no new test file.
+- Plan: docs/plans/2026-12-21-file-token-bos-reader-error-increment-1665.md.
+- Hosted CI validation pending.
