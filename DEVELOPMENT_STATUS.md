@@ -4011,3 +4011,12 @@
 - [ ] gofmt and targeted/full test execution, race, configured fuzz, Vet, Lexer/Parser 100% coverage acceptance.
 - [ ] Hosted CI reconciliation.
 - Plan: docs/plans/2026-12-21-bos-malformed-next-all-parity-increment-1669.md.
+
+## Increment 1670 — IMPLEMENTED / CI PENDING
+- [x] Added adjacent valid/malformed BOS recovery tests for four token variants × two header forms.
+- [x] Verified first BOS token boundaries, second BOS error location, and unchanged cursor at the second payload.
+- [x] Verified Next() and All() recovery into subsequent integer/name/EOF tokens.
+- [x] Reused lexer/lexer_test.go; no new test file.
+- [ ] gofmt and targeted/full test execution, race, configured fuzz, Vet, Lexer/Parser 100% coverage acceptance.
+- [ ] Hosted CI reconciliation.
+- Plan: docs/plans/2026-12-21-bos-adjacent-sequence-recovery-increment-1670.md.
