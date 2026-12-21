@@ -5095,3 +5095,10 @@
 - Reused the existing VM test file; no production change.
 - Local execution and hosted CI validation remain pending.
 
+
+## 2026-12-22 — Increment 1881: empty procedure marker-only scheduling
+- Added a one-slot execution-stack regression for a valid Repeat scope whose procedure body is empty.
+- Verified exactly one marker is scheduled, marker metadata is independently snapshotted, and Pop clears the backing slot.
+- Reused the existing VM test file; no production change.
+- Local execution and hosted CI validation remain pending.
+
