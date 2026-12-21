@@ -5366,4 +5366,5 @@
 - [x] Verify a deferred non-EOF input error survives failed Flush until Close, then Close flushes output, attempts underlying Close, and returns the underlying close error.
 - [x] Verify all endpoint, pushback, EOF, and deferred-error state is cleared and repeated Close does not close twice.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [x] Go CI #5266 (`50865247092`) covers Increment 1870 test commit `67993094`; its `test` job is queued with no executed steps. CI #5262–#5265 remain queued at last check; local gofmt/tests remain unrun and no pass is claimed.
 - Plan: `docs/plans/2026-12-22-shared-readwrite-close-after-flush-error-increment-1870.md`. Regression test committed; validation pending.
