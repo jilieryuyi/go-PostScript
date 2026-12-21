@@ -2862,3 +2862,10 @@
 - 实现正/负步长包含式范围，使用精确整数比较和 big.Int 整数加法，整数溢出时提升实数；混合数值结果拒绝非有限值；零步长和非法操作数不消费输入。
 - 在既有 `vm/vm_test.go` 增加集中测试：正负步长、单次/空范围、零步长失败原子性、exit 和预算耗尽；未新增测试文件。
 - `forall` 的复合对象迭代仍待实现。本次源码提交及完整 CI 验收待执行。
+
+
+## 2026-12-21 — Increment 1588 CI #4127 diagnosis and correction
+- CI #4127 对 `58c90ae` 报告 gofmt 检查失败；race 测试日志进一步定位两个 VM 断言：`for` 初次值重复入栈，标准 registry 数量断言仍预期 93（新增 `for` 后应为 94）。
+- 修正 marker 语义：operator 首次只压入 start，continuation 保存 next；后续 marker 才逐次压入当前值并安排下一个 marker，确保首值不重复。
+- 将新增 helper、operator、marker 和测试统一格式化；更新注册表数量断言。
+- CI #4127 的三项 Fuzz、Vet 和 Lexer/Parser 100% 覆盖率门禁通过；格式和 Race 失败项已修复，完整重验待新提交 CI。
