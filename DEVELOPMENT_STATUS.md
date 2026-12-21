@@ -2855,3 +2855,12 @@
 - [x] Normalized the appended test declaration spacing in response to the prior CI formatting failure.
 - [ ] Hosted CI acceptance on current main SHA; previous run #3916 also reported race detector failure.
 - Plan: `docs/plans/2026-12-21-postscript-float-extremes-subnormal-rounding-increment-1545.md`.
+
+
+## Increment 1546 — IMPLEMENTED / CI PENDING
+- [x] Corrected the exp underflow test input to a mathematically underflowing case.
+- [x] Fixed false NaN mutation reports in atomicity assertions.
+- [x] Reject non-finite binary numeric math operands before stack mutation.
+- [x] Normalized vm test formatting identified by CI.
+- [ ] Verify latest CI including race detector.
+- Plan: `docs/plans/2026-12-21-postscript-exp-ci-regressions-increment-1546.md`.
