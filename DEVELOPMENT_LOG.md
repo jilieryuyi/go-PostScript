@@ -3767,3 +3767,12 @@
 - Kept the regression in `vm/vm_test.go`; no extra test file.
 - Test commits: `8f8511c`, `dcf0753`; hosted CI validation pending.
 - Plan: `docs/plans/2026-12-21-vm-readline-recoverable-cr-error-increment-1689.md`.
+
+
+## 2026-12-21 — Increment 1690: token to readline at deferred EOF after CR
+- Added `TestTokenThenReadLineConsumesDeferredEOFAfterCR` using the existing one-byte chunked terminal reader.
+- The token operator consumes the final CR delimiter while the underlying reader defers EOF; token returns the expected literal name and true without closing the file.
+- The subsequent readline observes EOF, returns an empty string and false, and closes the underlying closer exactly once.
+- Corrected the fixture to contain an actual CR control byte; tests remain consolidated in `vm/vm_test.go`.
+- Test commits: `3ba1aee`, `e8180c8`; hosted CI validation pending.
+- Plan: `docs/plans/2026-12-21-vm-token-readline-deferred-eof-increment-1690.md`.
