@@ -39826,3 +39826,84 @@ func TestExecuteRollsBackSuccessfulReseedWhenLaterOperatorFails(t *testing.T) {
 		t.Fatalf("random state after rand = %d, want %d", context.randomState, wantNext)
 	}
 }
+
+func TestNestedSuccessfulRandomCommitSurvivesOuterExecutionError(t *testing.T) {
+	outerContext, err := NewExecutionContext(8, 4, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	innerContext, err := NewExecutionContext(8, 4, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry := NewStandardOperatorRegistry()
+	outer, err := NewInterpreter(outerContext, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	inner, err := NewInterpreter(innerContext, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	innerInitialState := innerContext.randomState
+	outerInitialState := outerContext.randomState
+	wantInnerState := uint32((1103515245*uint64(innerInitialState) + 12345) & randomStateMask)
+	sentinelErr := errors.New("increment 1920 outer failure after inner commit")
+	if err := registry.Register("increment-1920-inner-commit-then-outer-error", func(*ExecutionContext) error {
+		if err := inner.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.OperatorKind, Value: "rand"},
+		}}); err != nil {
+			return fmt.Errorf("inner successful Execute: %w", err)
+		}
+		return sentinelErr
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	err = outer.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "increment-1920-inner-commit-then-outer-error"},
+	}})
+	if !errors.Is(err, sentinelErr) {
+		t.Fatalf("outer Execute error = %v, want sentinel error", err)
+	}
+	if innerContext.randomState != wantInnerState {
+		t.Fatalf("inner random state after outer rollback = %d, want committed state %d", innerContext.randomState, wantInnerState)
+	}
+	if outerContext.randomState != outerInitialState {
+		t.Fatalf("outer random state after failed Execute = %d, want entry state %d", outerContext.randomState, outerInitialState)
+	}
+	if innerContext.Steps() != 1 || innerContext.RemainingBudget() != 15 {
+		t.Fatalf("inner budget after committed nested Execute = steps %d, remaining %d; want 1 and 15", innerContext.Steps(), innerContext.RemainingBudget())
+	}
+	if innerContext.OperandStack.Len() != 1 {
+		t.Fatalf("inner operand depth after outer failure = %d, want committed rand result", innerContext.OperandStack.Len())
+	}
+	if got, err := innerContext.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(wantInnerState) {
+		t.Fatalf("inner committed rand result = %#v, %v; want %d", got, err, wantInnerState)
+	}
+	if outerContext.OperandStack.Len() != 0 {
+		t.Fatalf("outer operand depth after callback failure = %d, want 0", outerContext.OperandStack.Len())
+	}
+	for name, context := range map[string]*ExecutionContext{"outer": outerContext, "inner": innerContext} {
+		if context.ExecutionStack != nil || context.executionGuard.isActive() {
+			t.Errorf("%s context retained execution resources after nested transaction", name)
+		}
+	}
+	for name, interpreter := range map[string]*Interpreter{"outer": outer, "inner": inner} {
+		if interpreter.ExecutionStack.Len() != 0 {
+			t.Errorf("%s execution stack depth = %d, want 0", name, interpreter.ExecutionStack.Len())
+		}
+	}
+
+	// The inner interpreter remains usable and continues from its committed state.
+	nextState := uint32((1103515245*uint64(wantInnerState) + 12345) & randomStateMask)
+	if err := inner.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "rand"},
+	}}); err != nil {
+		t.Fatalf("inner interpreter reuse after outer rollback: %v", err)
+	}
+	if got, err := innerContext.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(nextState) {
+		t.Fatalf("inner rand after reuse = %#v, %v; want %d", got, err, nextState)
+	}
+}
