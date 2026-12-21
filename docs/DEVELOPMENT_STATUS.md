@@ -9117,3 +9117,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 验证输出 Flush 失败时输入 Reader 尚未被读取、EOF 状态未改变、文件未关闭；重试时先成功 Flush 输出，再排空输入至 EOF。
 - [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、覆盖率与 CI 待验收。
 - 测试提交：`6758f1d`；计划提交：`a01efff`。实现完成度 100%，验证待完成。
+
+
+## Increment 1823 — Shared EOF recovery after partial write error
+
+- [x] 在 `object/object_test.go` 新增 `TestReadWriteFileRecoversSharedEOFAfterPartialWriteError` 和专用共享读写端点 fixture。
+- [x] 覆盖文件已观察 EOF 后，Write 部分写入并同时返回非 EOF 错误；验证写入错误/计数原样保留、追加字节仍可读取、随后重新观察 EOF。
+- [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、覆盖率及 CI 待验收。
+- 测试提交：`b797a9b`；计划提交：``。实现完成度 100%，验证待完成。
