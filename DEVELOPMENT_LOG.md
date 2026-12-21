@@ -6169,3 +6169,10 @@
 - Added tests proving returned-view and destination access restrictions are shared, writes remain blocked through both aliases, and empty results preserve the same view semantics.
 - Confirmed object.Array.Slice intentionally shares accessState; no production change required.
 - Reused vm/vm_test.go; runtime validation and hosted CI terminal result remain pending.
+
+
+## 2026-12-22 — Increment 2041
+- Added regression coverage for bidirectional destination-array/result-view aliasing and retained dictionary object identity.
+- Confirmed destination slot replacement is visible through the returned view and dictionary mutations remain visible through the referenced object.
+- Reused vm/vm_test.go; no production change or extra test file.
+- Runtime validation and hosted CI terminal result remain pending.
