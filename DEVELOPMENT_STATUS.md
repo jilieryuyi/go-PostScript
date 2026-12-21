@@ -1594,5 +1594,5 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Added two cases for undef/outer binding restoration and nearest-binding store semantics.
 - [x] Consolidated tests in vm/vm_test.go.
 - [ ] Hosted CI run not yet visible; local validation not run.
-- Commit: 93397457037dbd0d6b725a4cd13fa648697d883d.
+- Commits: 93397457037dbd0d6b725a4cd13fa648697d883d; correction d1d399d7354eaf4518f1dd3de8ad6bc717fd6ff9.
 - Archive: docs/plans/2026-12-22-parsed-source-dictionary-lifecycle-increment-1951.md.
