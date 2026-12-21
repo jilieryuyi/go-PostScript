@@ -5393,4 +5393,5 @@
 - [x] Verify explicit Flush publishes/drains the payload once and latches EOF; Close performs its final writer Flush and endpoint Close without redraining input.
 - [x] Verify wrapper state is released and repeated Close is idempotent.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [x] Go CI #5269 (`50865974124`) covers Increment 1873 test commit `1226841d`; its `test` job is queued with no executed steps. CI #5266–#5268 remain queued at last check; local gofmt/tests remain unrun and no pass is claimed.
 - Plan: `docs/plans/2026-12-22-shared-readwrite-close-after-successful-flush-increment-1873.md`. Regression test committed; validation pending.
