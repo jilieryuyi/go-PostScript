@@ -5,7 +5,7 @@ Branch: `main`
 Base: `7e4a1c95d0e1d8e2b341b735a67a07bdd62adbfb`
 
 ## Goal
-Verify that a non-EOF reader error returned together with the final short-read bytes is deferred until complete BOS and following ASCII tokens have been delivered.
+Verify that a non-EOF reader error returned together with the final short-read bytes is deferred until complete BOS and following ASCII tokens have been delivered. A trailing whitespace delimiter ensures the ASCII name is complete before the deferred error is observed.
 
 ## Scope
 - Extend the existing `vmChunkedTerminalReader` helper with an optional terminal error; preserve EOF as the default.
@@ -15,7 +15,7 @@ Verify that a non-EOF reader error returned together with the final short-read b
 
 ## Checklist
 - [x] Extend the existing helper without adding another test helper or test file.
-- [x] Add the 16-case table-driven regression test in `vm/vm_test.go`.
+- [x] Add the 16-case table-driven regression test in `vm/vm_test.go`, with a trailing whitespace delimiter before the terminal error.
 - [x] Assert deferred error timing, operand-stack atomicity, and exactly-zero close calls.
 - [ ] Run gofmt and focused VM tests.
 - [ ] Run full tests, race, configured fuzz jobs, Vet, and Lexer/Parser coverage gates through hosted CI.
