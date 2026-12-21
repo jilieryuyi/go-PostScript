@@ -28944,6 +28944,7 @@ func TestExecutableAndAccessCheckOperators(t *testing.T) {
 		{name: "literal array", value: object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom(nil)}, want: false},
 		{name: "executable string", value: object.Object{Kind: object.StringKind, Value: object.StringFromText("x"), Executable: true}, want: true},
 		{name: "integer", value: object.Object{Kind: object.IntegerKind, Value: int64(1)}, want: false},
+		{name: "integer with stray executable flag", value: object.Object{Kind: object.IntegerKind, Value: int64(1), Executable: true}, want: false},
 	}
 	for _, tc := range cases {
 		t.Run("xcheck/"+tc.name, func(t *testing.T) {
