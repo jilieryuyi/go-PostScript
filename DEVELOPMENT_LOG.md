@@ -5304,3 +5304,9 @@
 - Audited Array and String snapshot methods. Successful empty reads returned nil due to append(nil, empty...), unlike an unambiguous non-nil empty snapshot.
 - Updated Values, ExecutableValues, Bytes, and ExecutableBytes to allocate/copy and return non-nil empty slices on success. Added one focused regression test in existing object/object_test.go.
 - Reviewed existing explicit slice access-independence tests; a tentative shared-access change was reverted, preserving the documented/tested view semantics. Validation remains pending.
+
+
+## 2026-12-22 — Increment 1931: empty range-write boundary matrix
+- Audited Array.PutRange and String.PutRange plus the existing boundary matrix. Zero-length writes at valid boundaries are already no-ops; no production defect was found.
+- Strengthened the existing TestCompositePutRangeEmptyBoundaryMatrixAndNilReceivers to cover both nil and non-nil empty slices at every valid boundary for both composite types, asserting contents remain unchanged.
+- Reused object/object_test.go. Validation remains pending; hosted CI has been queued for multiple prior commits.
