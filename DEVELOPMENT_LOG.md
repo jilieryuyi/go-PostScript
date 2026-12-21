@@ -2544,3 +2544,11 @@
 - Added NaN and positive/negative infinity invalid-input cases to the existing unary error-atomicity table.
 - Kept all tests in vm/vm_test.go; no production changes were required.
 - Hosted CI validation is pending.
+
+
+## 2026-12-21 — Increment 1550 index/roll boundaries
+- Added index cases for zero, deepest valid index, exact out-of-range, negative, maximum and malformed index values.
+- Added roll cases for n=0/1, positive and negative rotations, full/multiple rotations, and MinInt64/MaxInt64 shift counts.
+- Added failure-atomicity checks for invalid counts and malformed/noninteger operands.
+- Kept all cases in vm/vm_test.go; no production code changes or new test files.
+- Hosted CI validation remains pending.
