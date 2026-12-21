@@ -48063,3 +48063,56 @@ func TestManagedStringNestedViewSearchFailuresPreserveOperands(t *testing.T) {
 	})
 }
 
+func TestManagedStringNestedViewSearchZeroLengthAndFinalByteBoundaries(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	for _, tc := range []struct {
+		name string
+		backing string
+		start int
+		end int
+		seek string
+		wantPost string
+		wantMatch string
+		wantPrefix string
+	}{
+		{name: "empty seek in nonempty nested view", backing: "!!abc??", start: 2, end: 5, seek: "", wantPost: "abc", wantMatch: "", wantPrefix: ""},
+		{name: "empty seek in empty nested view", backing: "!!abc??", start: 3, end: 3, seek: "", wantPost: "", wantMatch: "", wantPrefix: ""},
+		{name: "match final visible byte", backing: "!!abc??", start: 2, end: 5, seek: "c", wantPost: "", wantMatch: "c", wantPrefix: "ab"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			backing := object.StringFromText(tc.backing)
+			observer, err := backing.Slice(0, backing.Len())
+			if err != nil { t.Fatal(err) }
+			source, err := backing.Slice(tc.start, tc.end)
+			if err != nil { t.Fatal(err) }
+			ctx, err := NewExecutionContext(8, 2, 24)
+			if err != nil { t.Fatal(err) }
+			for _, operand := range []object.Object{{Kind: object.StringKind, Value: source}, {Kind: object.StringKind, Value: object.StringFromText(tc.seek)}} {
+				if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
+			}
+			if err := registry.Execute("search", ctx); err != nil { t.Fatalf("search: %v", err) }
+			if ctx.OperandStack.Len() != 4 { t.Fatalf("stack depth = %d; want 4", ctx.OperandStack.Len()) }
+			flag, _ := ctx.OperandStack.Pop()
+			prefix, _ := ctx.OperandStack.Pop()
+			match, _ := ctx.OperandStack.Pop()
+			post, _ := ctx.OperandStack.Pop()
+			if flag.Kind != object.BooleanKind || flag.Value != true { t.Fatalf("search flag = %#v; want true", flag) }
+			read := func(value object.Object) string {
+				s, ok := value.Value.(*object.String)
+				if !ok || s == nil { t.Fatalf("expected string view, got %#v", value) }
+				text, err := s.Text()
+				if err != nil { t.Fatal(err) }
+				return text
+			}
+			if got := []string{read(post), read(match), read(prefix)}; !reflect.DeepEqual(got, []string{tc.wantPost, tc.wantMatch, tc.wantPrefix}) {
+				t.Fatalf("parts post/match/prefix = %#v", got)
+			}
+			if tc.name == "empty seek in nonempty nested view" {
+				if err := post.Value.(*object.String).Put(0, '!'); err != nil { t.Fatal(err) }
+				full, err := observer.Text()
+				if err != nil || full != "!!!bc??" { t.Fatalf("backing after returned post mutation = %q, %v; want !!!bc??", full, err) }
+			}
+		})
+	}
+}
+
