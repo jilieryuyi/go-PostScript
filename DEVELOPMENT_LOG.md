@@ -5939,3 +5939,11 @@
 - Asserted failed operations preserve both operand stack and shared destination storage.
 - No production change or additional test file; coverage remains grouped in vm/vm_test.go.
 - Local Go validation has not been executed; hosted CI must validate the final source SHA.
+
+
+## 2026-12-22 — Increment 2001
+- Added offset and unequal-length Procedure/Array interval-view copy cases, including both source/destination directions.
+- Verified copy writes only within the destination view, returns the exact view object, and preserves surrounding parent storage.
+- Added short destination-view failure atomicity checks for both operand stack and backing storage.
+- No production change or additional test file; tests remain grouped in vm/vm_test.go.
+- Local Go validation has not been executed; hosted CI must validate the final source SHA.
