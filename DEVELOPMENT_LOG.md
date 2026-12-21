@@ -6148,3 +6148,10 @@
 - Added a permanent-plus-temporary dictionary scope depth assertion and verified inspection leaves dictionary depth unchanged.
 - Reused vm/vm_test.go; no production change or additional test file.
 - Runtime tests have not been executed; hosted CI terminal result remains pending.
+
+
+## 2026-12-22 — Increment 2038
+- Audited currentdict result-push behavior at operand-stack capacity.
+- Added regression coverage proving ErrStackOverflow leaves the operand stack unchanged and does not alter dictionary scope depth or current dictionary identity.
+- Reused vm/vm_test.go; no production code or additional test file.
+- Runtime validation not executed; hosted CI status remains pending.
