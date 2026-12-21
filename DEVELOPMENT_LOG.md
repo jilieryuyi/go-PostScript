@@ -4975,3 +4975,9 @@
 - Verified UnreadByte can replay the final returned byte, that replay is delivered before the deferred error, and that the error survives pushback consumption.
 - Reused dataAndErrorReader and object/object_test.go; no production change or additional test file.
 - Test execution, race/fuzz/Vet/coverage, and hosted CI validation remain pending.
+
+## 2026-12-22 — Increment 1841: UnreadByte call boundaries
+- Added regression enforcing that a second UnreadByte is rejected until a Read succeeds.
+- Verified that reading a pushed-back byte restores one UnreadByte opportunity and that replay does not disturb the next underlying byte.
+- Reused object/object_test.go; no production change or additional test file.
+- Test execution, race/fuzz/Vet/coverage, and hosted CI validation remain pending.
