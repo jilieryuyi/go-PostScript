@@ -6898,3 +6898,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuse the existing grouped read-string test in vm/vm_test.go; no new test file or production change.
 - [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-read-string-target-access-matrix-increment-2059.md.
+## Increment 2060 — Readline target access matrix
+- [x] Audit readline writable-target validation before stream consumption.
+- [x] Cover ReadWrite, ReadOnly, ExecuteOnly, and NoAccess destination modes.
+- [x] Verify success substring/terminator/backing results and failure stack/bytes/access/unread-input atomicity.
+- [x] Reuse TestReadLineOperatorTerminatorsAndBoundaries in vm/vm_test.go; no new test file or production change.
+- [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
+- Plan archive: docs/plans/2026-12-22-readline-target-access-matrix-increment-2060.md.
