@@ -5005,3 +5005,9 @@
 - Verified Write(nil) preserves the EOF latch, then a later successful non-empty write clears EOF and exposes appended data.
 - Reused object/object_test.go; no production change or additional test file.
 - Test execution, race/fuzz/Vet/coverage, and hosted CI validation remain pending.
+
+## 2026-12-22 — Increment 1846: failed shared-endpoint writes preserve EOF
+- Added a regression using a shared reader/writer whose Write reports zero progress.
+- Verified the File wrapper returns io.ErrShortWrite and does not clear the existing EOF state on a failed write.
+- Reused object/object_test.go; no production change or additional test file.
+- Test execution, race/fuzz/Vet/coverage, and hosted CI validation remain pending.
