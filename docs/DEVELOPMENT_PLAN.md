@@ -7507,3 +7507,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Inspect #3595 terminal result and repair any actual failures before source development resumes.
 - [ ] Start the next PLRM-backed implementation increment only after validation is reconciled.
 - Plan: `docs/plans/2026-12-20-ci-validation-reconciliation-increment-1416.md`.
+
+
+### Increment 1671 — BOS recovery into a following sequence
+- [x] Add grouped recovery-chain integration coverage for BOS variants 128–131 and normal/extended headers.
+- [x] Verify valid BOS → malformed BOS → recoverable ASCII integer/name → valid BOS → EOF through both Next() and All().
+- [x] Keep all regression cases in lexer/lexer_test.go; no new test file.
+- [x] Normalize test formatting in follow-up commit 44982df.
+- [ ] Hosted CI validation for the latest main head; inspect full tests, Race, fuzz, Vet, and Lexer/Parser coverage gates.
+- Status: implementation and formatting committed; hosted CI pending runner allocation. Local Go execution is unavailable in this GitHub-only session.
