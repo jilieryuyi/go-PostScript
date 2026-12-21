@@ -28926,7 +28926,6 @@ func TestInterpreterBootstrapsPostScriptLiteralConstants(t *testing.T) {
 	}
 }
 
-
 func TestExecutableAndAccessCheckOperators(t *testing.T) {
 	registry, err := NewStandardOperatorRegistryWithError()
 	if err != nil {
