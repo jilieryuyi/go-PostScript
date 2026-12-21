@@ -3885,3 +3885,13 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser coverage acceptance.
 - [ ] Reconcile hosted CI and fix evidenced failures.
 - Plan: docs/plans/2026-12-21-vm-readline-token-unterminated-eof-increment-1693.md.
+
+## Increment 1694 — Token to read deferred-error recovery boundary
+- [x] Add a data-plus-error reader case where token sees a complete object and its whitespace delimiter before the deferred error.
+- [x] Verify token returns the object and true without prematurely closing the file.
+- [x] Verify the next read surfaces the deferred non-EOF error and preserves its operands.
+- [x] Verify the file remains open and the closer is not called.
+- [x] Keep the regression beside existing VM file-token tests in vm/vm_test.go.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
+- [ ] Hosted CI reconciliation and fixes if needed.
+- Plan: docs/plans/2026-12-21-vm-token-read-deferred-error-increment-1694.md.
