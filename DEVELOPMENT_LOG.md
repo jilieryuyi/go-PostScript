@@ -6005,3 +6005,10 @@
 - Asserted complete operand-stack and destination-storage preservation for all rejected cases.
 - Kept tests in vm/vm_test.go; no production change or additional test file.
 - Local Go validation has not been executed; hosted CI must validate the final source SHA.
+
+
+## 2026-12-22 — Increment 2010
+- Added cross-kind copy malformed Array payload coverage in both directions, including nil payloads.
+- Asserted full operand-stack preservation for every rejected copy and Procedure destination storage preservation where applicable.
+- Reused vm/vm_test.go; no production change or extra test file.
+- Local Go validation has not been executed; hosted CI must validate the final source SHA.
