@@ -40382,3 +40382,145 @@ func TestNestedExecuteErrorPreservesSharedDictionaryCompositeMutations(t *testin
 		t.Fatal("nested interpreter retained execution objects")
 	}
 }
+
+func TestNestedExecuteErrorPreservesSharedCompositeAccessRestrictions(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	outerContext, err := NewExecutionContext(16, 8, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	innerContext, err := NewExecutionContext(16, 8, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := outerContext.InitializeDictionaries(registry); err != nil {
+		t.Fatal(err)
+	}
+	if err := innerContext.InitializeDictionaries(registry); err != nil {
+		t.Fatal(err)
+	}
+	outer, err := NewInterpreter(outerContext, registry, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	inner, err := NewInterpreter(innerContext, registry, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	key := func(name string) object.Object {
+		return object.Object{Kind: object.LiteralNameKind, Value: name}
+	}
+	array := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}})
+	str := object.StringFromText("mutable")
+	dictionary, err := object.NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := dictionary.Put(key("initial"), object.Object{Kind: object.IntegerKind, Value: int64(2)}); err != nil {
+		t.Fatal(err)
+	}
+	outerScope, err := object.NewDictionary(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, value := range map[string]object.Object{
+		"array":      {Kind: object.ArrayKind, Value: array},
+		"string":     {Kind: object.StringKind, Value: str},
+		"dictionary": {Kind: object.DictionaryKind, Value: dictionary},
+	} {
+		if err := outerScope.Put(key(name), value); err != nil {
+			t.Fatal(err)
+		}
+	}
+	innerFailure := errors.New("increment-1925-inner-error-after-access-restriction")
+	if err := registry.Register("increment-1925-restrict-shared-composites-then-fail", func(ctx *ExecutionContext) error {
+		for _, value := range []object.Object{
+			{Kind: object.ArrayKind, Value: array},
+			{Kind: object.StringKind, Value: str},
+			{Kind: object.DictionaryKind, Value: dictionary},
+		} {
+			if err := ctx.OperandStack.Push(value); err != nil {
+				return err
+			}
+			if err := registry.Execute("noaccess", ctx); err != nil {
+				return err
+			}
+		}
+		return innerFailure
+	}); err != nil {
+		t.Fatal(err)
+	}
+	innerStack := innerContext.DictionaryStack
+	innerBase := append([]*object.Dictionary(nil), innerStack.values...)
+	innerSystem, innerUser, innerIdentity := innerContext.SystemDictionary, innerContext.UserDictionary, innerContext.userDictionaryIdentity
+	outerStack := outerContext.DictionaryStack
+	outerSystem, outerUser, outerIdentity := outerContext.SystemDictionary, outerContext.UserDictionary, outerContext.userDictionaryIdentity
+	handled := false
+	if err := registry.Register("increment-1925-call-inner-restriction", func(*ExecutionContext) error {
+		nestedErr := inner.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.OperatorKind, Value: "increment-1925-restrict-shared-composites-then-fail"},
+		}})
+		if !errors.Is(nestedErr, innerFailure) {
+			return fmt.Errorf("inner Execute error = %v, want access restriction error", nestedErr)
+		}
+		if array.Access() != object.NoAccess || str.Access() != object.NoAccess || dictionary.Access() != object.NoAccess {
+			return fmt.Errorf("shared access restrictions were rolled back: array=%v string=%v dictionary=%v", array.Access(), str.Access(), dictionary.Access())
+		}
+		if _, err := array.Get(0); err == nil {
+			return errors.New("NoAccess array remained readable through outer alias")
+		}
+		if _, err := str.Text(); err == nil {
+			return errors.New("NoAccess string remained readable through outer alias")
+		}
+		if _, _, err := dictionary.Get(key("initial")); err == nil {
+			return errors.New("NoAccess dictionary remained readable through outer alias")
+		}
+		if innerContext.DictionaryStack != innerStack || len(innerStack.values) != len(innerBase) {
+			return errors.New("inner dictionary stack was not restored after returned error")
+		}
+		for index, entry := range innerBase {
+			if innerStack.values[index] != entry {
+				return fmt.Errorf("inner dictionary entry %d changed after returned error", index)
+			}
+		}
+		if innerContext.SystemDictionary != innerSystem || innerContext.UserDictionary != innerUser ||
+			innerContext.userDictionaryIdentity != innerIdentity {
+			return errors.New("inner permanent dictionary metadata changed after returned error")
+		}
+		if outerContext.DictionaryStack != outerStack || outerContext.SystemDictionary != outerSystem ||
+			outerContext.UserDictionary != outerUser || outerContext.userDictionaryIdentity != outerIdentity {
+			return errors.New("inner access restriction changed outer dictionary metadata")
+		}
+		handled = true
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := outer.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.DictionaryKind, Value: outerScope},
+		{Kind: object.NameKind, Value: "begin", Executable: true},
+		{Kind: object.OperatorKind, Value: "increment-1925-call-inner-restriction"},
+		{Kind: object.NameKind, Value: "end", Executable: true},
+	}}); err != nil {
+		t.Fatalf("outer Execute after handled inner access error: %v", err)
+	}
+	if !handled {
+		t.Fatal("outer callback did not handle inner error")
+	}
+	current, currentErr := outerContext.DictionaryStack.Current()
+	if outerContext.DictionaryStack.Len() != 2 || currentErr != nil || current != outerUser {
+		t.Fatalf("outer dictionary scope did not close cleanly: current=%p err=%v", current, currentErr)
+	}
+	for name, context := range map[string]*ExecutionContext{"outer": outerContext, "inner": innerContext} {
+		if context.ExecutionStack != nil || context.executionGuard.isActive() {
+			t.Errorf("%s context retained execution resources", name)
+		}
+	}
+	for name, interpreter := range map[string]*Interpreter{"outer": outer, "inner": inner} {
+		if interpreter.ExecutionStack.Len() != 0 {
+			t.Errorf("%s interpreter retained execution objects", name)
+		}
+	}
+}
