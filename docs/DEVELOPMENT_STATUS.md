@@ -9109,3 +9109,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 验证 Flush 拒绝非法计数、保留 pushback 和 open 状态；Reader 恢复后重试排空至 EOF。
 - [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、覆盖率与 CI 待验收。
 - 测试提交：`924fd51`；计划提交：`0d95c7a`；计划更新：`6c27ddc`。实现完成度 100%，验证待完成。
+
+
+## Increment 1822 — ReadWrite Flush output failure retry
+
+- [x] 在 `object/object_test.go` 增加 `TestReadWriteFileFlushOutputFailurePreservesInputForRetry`，覆盖 ReadWrite 模式下输出 Flush 首次失败、随后重试成功。
+- [x] 验证输出 Flush 失败时输入 Reader 尚未被读取、EOF 状态未改变、文件未关闭；重试时先成功 Flush 输出，再排空输入至 EOF。
+- [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、覆盖率与 CI 待验收。
+- 测试提交：`6758f1d`；计划提交：`a01efff`。实现完成度 100%，验证待完成。
