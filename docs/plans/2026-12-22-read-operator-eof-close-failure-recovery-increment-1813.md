@@ -14,9 +14,9 @@ Audit and lock down the interaction between automatic input-file closure at EOF 
 ## Progress
 - [x] Confirmed current `readStreamByte` closes readable files when EOF is observed and returns a close error if cleanup fails.
 - [x] Confirmed `object.File.Close` transitions to terminal closed state and releases endpoints even when the host closer fails.
-- [ ] Add grouped EOF-close-failure recovery cases to `vm/vm_test.go`.
+- [x] Add grouped `readstring` / `readhexstring` EOF-close-failure recovery cases to `vm/vm_test.go`.
 - [ ] Run gofmt and focused/full Go tests.
 - [ ] Run race, configured fuzz, vet, and lexer/parser coverage gates.
 - [ ] Inspect and remediate hosted CI results.
 
-Status: planned; implementation and validation pending.
+Status: regression coverage committed in `1e7e412`; implementation complete, validation pending.
