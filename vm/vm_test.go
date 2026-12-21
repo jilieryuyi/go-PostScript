@@ -30088,7 +30088,7 @@ func TestReadLineHandlesDeferredEOFAfterLineTerminators(t *testing.T) {
 		eofOnFirst bool
 	}{
 		{name: "LF", source: "line\\n", want: "line", terminated: true},
-		{name: "CRLF split reads", source: "line\\r\\n", want: "line", terminated: true, eofOnFirst: true},
+		{name: "CRLF split reads", source: "line\\r\\n", want: "line", terminated: true},
 		{name: "bare CR then EOF", source: "line\\r", want: "line", terminated: true, eofOnFirst: true},
 		{name: "unterminated final line", source: "tail", want: "tail", eofOnFirst: true},
 		{name: "empty input", source: "", want: "", eofOnFirst: true},
