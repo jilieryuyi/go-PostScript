@@ -6057,3 +6057,10 @@
 - Asserted exact preservation of the pre-existing operand stack, including reference-backed values.
 - Reused vm/vm_test.go; no production change or additional test file.
 - Local Go validation has not been executed; hosted CI terminal result is pending.
+
+## 2026-12-22 — Increment 2017
+- Audited integerOperand validation on the integer-count copy path.
+- Added malformed String, unsigned integer, and nil payload cases tagged as IntegerKind.
+- Asserted a clear malformed-payload error and full operand-stack preservation for each case.
+- Reused vm/vm_test.go; no production change or additional test file.
+- Local Go validation has not been executed; hosted CI terminal result is pending.
