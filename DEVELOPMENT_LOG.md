@@ -5499,3 +5499,5 @@
 - 校验操作数结果、字典栈深度恢复和 userdict 最终绑定；测试集中在既有文件。
 - 代码提交：93397457037dbd0d6b725a4cd13fa648697d883d。提交后立即查询尚未看到 CI run；未声称本地 Go 测试或静态检查通过。
 - 归档：docs/plans/2026-12-22-parsed-source-dictionary-lifecycle-increment-1951.md。
+
+- 后续核对 PostScript `undef` 操作数签名后，修正源码集成用例，显式传入 `currentdict`；修正提交：d1d399d7354eaf4518f1dd3de8ad6bc717fd6ff9。
