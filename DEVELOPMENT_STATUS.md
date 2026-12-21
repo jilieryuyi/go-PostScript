@@ -3767,3 +3767,7 @@
 - [x] Kept all coverage in vm/vm_test.go; no additional test file/helper.
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-file-token-string-escape-semantics-increment-1643.md.
+
+### Increment 1643 implementation refinement
+- [x] Corrected VM assertions to inspect the runtime `*object.String` payload via `Text()`.
+- [ ] Hosted CI acceptance remains pending.
