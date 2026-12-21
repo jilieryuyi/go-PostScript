@@ -19184,3 +19184,28 @@ func TestFileReadZeroLengthPreservesDeferredEOF(t *testing.T) {
 		t.Fatalf("Read after EOF = %d, %v; want stable EOF", n, err)
 	}
 }
+
+func TestFileUnreadByteAfterDeferredEOFDeliveryIsRejected(t *testing.T) {
+	reader := &deferredErrorLenReader{data: []byte("z"), err: io.EOF}
+	file, err := NewFile(reader, nil, nil, FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'z' {
+		t.Fatalf("Read data = %d, %q, %v; want 1, z, nil", n, one[0], err)
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read deferred EOF = %d, %v; want 0, EOF", n, err)
+	}
+	if file.canUnread {
+		t.Fatal("canUnread remains true after EOF delivery")
+	}
+	if err := file.UnreadByte(); err == nil {
+		t.Fatal("UnreadByte after EOF delivery succeeded; want no-byte-available error")
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after rejected UnreadByte = %d, %v; want stable EOF", n, err)
+	}
+}
