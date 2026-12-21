@@ -3072,3 +3072,9 @@
 - [x] countexecstack and execstack reject nil contexts, missing operand stacks, and missing execution stacks.
 - [x] Added table-driven regression coverage to vm/vm_test.go.
 - [ ] Hosted CI acceptance pending.
+
+
+## Increment 1573 — IMPLEMENTED / CI PENDING
+- [x] Control-flow direct-call guards added for nil and incomplete contexts.
+- [x] Regression tests grouped in existing vm/vm_test.go; no new test file.
+- [ ] Hosted CI acceptance on final main SHA.
