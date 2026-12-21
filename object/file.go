@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"reflect"
 	"sync"
 )
 
@@ -24,6 +25,7 @@ type File struct {
 	writer       io.Writer
 	closer       io.Closer
 	access       FileAccess
+	sharedIO     bool
 	closed       bool
 	eof          bool
 	pendingErr   error
@@ -45,7 +47,12 @@ func NewFile(reader io.Reader, writer io.Writer, closer io.Closer, access FileAc
 	if (access == FileWriteOnly || access == FileReadWrite) && writer == nil {
 		return nil, fmt.Errorf("object: writable file requires a writer")
 	}
-	return &File{reader: reader, writer: writer, closer: closer, access: access}, nil
+	sharedIO := false
+	readerType := reflect.TypeOf(reader)
+	if readerType != nil && readerType == reflect.TypeOf(writer) && readerType.Comparable() {
+		sharedIO = any(reader) == any(writer)
+	}
+	return &File{reader: reader, writer: writer, closer: closer, access: access, sharedIO: sharedIO}, nil
 }
 
 // Access returns the file's immutable access mode.
@@ -273,6 +280,14 @@ func (f *File) Write(p []byte) (int, error) {
 	n, err := f.writer.Write(p)
 	if n < 0 || n > len(p) {
 		return 0, fmt.Errorf("object: writer returned invalid count %d for buffer length %d", n, len(p))
+	}
+	// A write to the same endpoint can make newly appended bytes readable
+	// after an earlier EOF (for example, a shared bytes.Buffer).
+	if n > 0 && f.sharedIO {
+		f.eof = false
+		if f.pendingErr == io.EOF {
+			f.pendingErr = nil
+		}
 	}
 	if n < len(p) && err == nil {
 		return n, io.ErrShortWrite
