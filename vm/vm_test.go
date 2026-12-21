@@ -41679,7 +41679,7 @@ func TestCvxRejectsProcedureWithoutChildStorage(t *testing.T) {
 	}
 
 	validEmpty := object.Object{Kind: object.ProcedureKind, Children: make([]object.Object, 0)}
-	if err := context.OperandStack.Pop(); err != nil {
+	if _, err := context.OperandStack.Pop(); err != nil {
 		t.Fatal(err)
 	}
 	if err := context.OperandStack.Push(validEmpty); err != nil {
@@ -41712,7 +41712,7 @@ func TestLengthRejectsProcedureWithoutChildStorage(t *testing.T) {
 		t.Fatalf("length changed malformed operand: %#v, %v", got, err)
 	}
 
-	if err := context.OperandStack.Pop(); err != nil {
+	if _, err := context.OperandStack.Pop(); err != nil {
 		t.Fatal(err)
 	}
 	validEmpty := object.Object{Kind: object.ProcedureKind, Children: make([]object.Object, 0)}
