@@ -5680,3 +5680,13 @@
 - 计划归档：docs/plans/2026-12-22-procedure-payload-consumer-audit-increment-1967.md。
 
 - 后续静态复核发现新测试的 Pop 调用需接收对象与 error 两个返回值，已修正两处断言并提交 `78f1c2709bb0f018b25eb08da00a1db33fe5684f`；对应 CI #5377 已创建但仍 queued。
+
+
+## 2026-12-22 — Increment 1968: procedure operands in array operators
+- 继续审计发现共享 runtimeArray 仅接受 ArrayKind，导致 ProcedureKind 虽然按 arraytype 暴露长度，却不能走统一数组访问路径。
+- runtimeArray 增加 ProcedureKind 分支并复用 requireProcedure；get、put、getinterval、putinterval 显式接受过程对象，copy/aload/astore 通过共享 helper 同步支持。
+- getinterval 仍返回 ArrayKind 区间对象；没有把执行过程误转换为过程类型。
+- 在既有 vm/vm_test.go 增加分组回归：畸形过程的错误与操作数保留，以及合法过程的 get/getinterval。
+- 代码提交：0c1d4f51007961b93987dc45d0621d51ef5b9e75；测试提交：2889cbd15cff55ae441066c456f9b4dbf3814dcb；后续测试返回值及区间参数修正：384ad62eab8b57ec78170e58bd8df0620a378c99、f99c91273f00017b479aa80680d72dd1e66e5c9c。
+- CI #5378–#5381 当前均 queued；尚无可确认测试结果。后续仍需复核过程对象的 put/copy 别名与修改语义。
+- 计划归档：docs/plans/2026-12-22-procedure-array-operators-increment-1968.md。
