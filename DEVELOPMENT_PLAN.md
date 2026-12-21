@@ -3545,3 +3545,13 @@
 - [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
 - [ ] Reconcile hosted CI and fix evidenced failures without stopping development.
 - Plan: docs/plans/2026-12-21-file-token-sequential-bos-reads-increment-1656.md.
+
+
+## Increment 1657 — file token BOS empty-array offset semantics
+- [x] Cover a zero-length array with an all-ones unused offset.
+- [x] Assert file-form token succeeds and materializes an empty runtime array.
+- [x] Assert true flag and exact trailing sentinel.
+- [x] Reuse vm/vm_test.go; no new test file/helper.
+- [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
+- [ ] Reconcile hosted CI and fix evidenced failures without stopping development.
+- Plan: docs/plans/2026-12-21-file-token-bos-empty-array-offset-increment-1657.md.
