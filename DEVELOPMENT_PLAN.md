@@ -3195,6 +3195,7 @@
 ## Increment 1625 — ReadWrite flushfile semantics
 - [x] Audited the existing object.File.Flush implementation for read-only, write-only, and read-write access modes.
 - [x] Added a combined ReadWrite regression to the existing TestFlushFileOperatorFlushesAndPreservesOperandsOnError group in vm/vm_test.go.
+- [x] Corrected the initial test insertion's duplicated subtest terminator before validation.
 - [x] Asserted that flushfile flushes output, drains input through EOF, consumes the file operand, and leaves the file/resource open.
 - [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and required coverage checks; fix any evidenced failures without stopping subsequent work.
 - Plan: docs/plans/2026-12-21-readwrite-flushfile-semantics-increment-1625.md.

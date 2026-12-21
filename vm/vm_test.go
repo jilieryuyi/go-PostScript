@@ -30706,7 +30706,6 @@ func TestFlushFileOperatorFlushesAndPreservesOperandsOnError(t *testing.T) {
 		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
 			t.Fatalf("read after flushfile = %d, %q, %v; want 0, EOF", n, one[0], err)
 		}
-
 	})
 
 	t.Run("read-write file flushes output and drains input", func(t *testing.T) {
