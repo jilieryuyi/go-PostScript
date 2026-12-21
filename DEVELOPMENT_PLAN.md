@@ -4772,3 +4772,13 @@
 - Status: regression coverage committed; validation pending.
 - Source commit: 09d053acd66e31e513dfbcfb9783a9eb1eaa5331.
 - Plan: docs/plans/2026-12-21-vm-string-reader-exact-fill-deferred-eof-increment-1789.md.
+
+## Increment 1790 — readline bare-CR lookahead close-error atomicity
+- [x] Audited readline CR/LF, pushback, deferred EOF, and existing close-error coverage.
+- [x] Added a bare-CR lookahead EOF-close-error case to TestFileStringReadersPropagateCloseErrorsAfterPartialEOF in vm/vm_test.go.
+- [x] Reused the existing assertions for propagated close error, unchanged destination/operands, terminal file state, and exactly-once Close on retry.
+- [ ] Run gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Monitor hosted CI and repair evidenced failures.
+- Status: regression coverage committed; validation pending.
+- Source commit: 313036a0a4452a40db394b936c1c49cf2f969bba.
+- Plan: docs/plans/2026-12-21-vm-readline-bare-cr-lookahead-close-error-increment-1790.md.
