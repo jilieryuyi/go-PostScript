@@ -4490,3 +4490,13 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Monitor hosted CI and fix any evidenced failures.
 - Plan: docs/plans/2026-12-21-object-file-readwrite-flush-retry-after-discard-error-increment-1765.md.
+
+
+## Increment 1766 — Close cleanup without an underlying Closer
+- [x] Add a regression for a write-only File with a Flush-capable Writer and no `io.Closer`.
+- [x] Verify Flush failure is returned while Close remains terminal and releases the Writer reference.
+- [x] Verify repeated Close is a no-op and does not retry Flush.
+- [x] Reuse the existing Close lifecycle test in object/object_test.go.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Monitor hosted CI and remediate any evidenced failures.
+- Plan: docs/plans/2026-12-21-object-file-close-without-closer-increment-1766.md.
