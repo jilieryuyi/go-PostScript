@@ -3678,3 +3678,11 @@
 - [x] Reused vm/vm_test.go.
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-file-eof-after-final-data-increment-1632.md.
+
+
+## Increment 1633 — IMPLEMENTED / CI PENDING
+- [x] Added EOF-close failure regression for the PostScript read operator in vm/vm_test.go.
+- [x] Verified errors.Is preserves the host Close error, the file is terminally closed exactly once, and the operand stack remains unchanged.
+- [x] Kept the test in the existing VM test file; no additional test file.
+- [ ] Hosted CI acceptance and any required fixes.
+- Plan: docs/plans/2026-12-21-read-eof-close-error-increment-1633.md.
