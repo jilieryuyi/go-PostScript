@@ -4270,3 +4270,12 @@
 - Reused partialWriteSharedStream in object/object_test.go; no production change or new test file.
 - Formatting, local execution gates, and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-object-file-shared-partial-write-error-recovery-increment-1745.md.
+
+
+## 2026-12-21 — Increment 1746: Shared partial-write Flush discard and recovery
+- Added regression for File.Flush after a shared endpoint accepts a prefix and returns a transient Write error.
+- Verified Flush consumes/discards the accepted prefix as input, reaches EOF, and leaves the File open.
+- After clearing the endpoint error, retrying only the unwritten suffix reopens readable input; only the suffix is observed before EOF.
+- Reused partialWriteSharedStream in object/object_test.go; no production change or new test file.
+- Formatting, local execution gates, and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-object-file-shared-partial-write-flush-recovery-increment-1746.md.
