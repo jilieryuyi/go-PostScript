@@ -41899,6 +41899,7 @@ func TestProcedureAccessPermissionsAndIntervalViews(t *testing.T) {
 			t.Fatalf("get readonly procedure: %v", err)
 		}
 		_, _ = context.OperandStack.Pop()
+		_, _ = context.OperandStack.Pop()
 		_ = context.OperandStack.Push(procedure)
 		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
 		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(9)})
