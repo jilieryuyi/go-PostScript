@@ -16476,6 +16476,25 @@ func (r *blockingFileReader) Read(p []byte) (int, error) {
 	return copy(p, "x"), nil
 }
 
+type orderedBlockingFlushWriter struct {
+	started chan struct{}
+	release chan struct{}
+	events  []string
+}
+
+func (w *orderedBlockingFlushWriter) Write(p []byte) (int, error) {
+	w.events = append(w.events, "write")
+	return len(p), nil
+}
+
+func (w *orderedBlockingFlushWriter) Flush() error {
+	w.events = append(w.events, "flush-start")
+	close(w.started)
+	<-w.release
+	w.events = append(w.events, "flush-end")
+	return nil
+}
+
 type blockingFileFlusher struct {
 	started chan struct{}
 	release chan struct{}
@@ -16770,6 +16789,45 @@ func TestFileCloseFlushesOutputBeforeClosingResource(t *testing.T) {
 			t.Fatalf("flushes = %d, close calls = %d; want 0, 1", writer.flushes, closer.calls)
 		}
 	})
+}
+
+func TestFileFlushSerializesWithReadWrite(t *testing.T) {
+	writer := &orderedBlockingFlushWriter{
+		started: make(chan struct{}),
+		release: make(chan struct{}),
+	}
+	file, err := NewFile(strings.NewReader("input"), writer, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	flushResult := make(chan error, 1)
+	go func() { flushResult <- file.Flush() }()
+	<-writer.started
+
+	writeResult := make(chan error, 1)
+	go func() {
+		n, err := file.Write([]byte("output"))
+		if err == nil && n != len("output") {
+			err = fmt.Errorf("Write() = %d, nil; want %d", n, len("output"))
+		}
+		writeResult <- err
+	}()
+
+	close(writer.release)
+	if err := <-flushResult; err != nil {
+		t.Fatalf("in-flight Flush: %v", err)
+	}
+	if err := <-writeResult; err != nil {
+		t.Fatalf("Write after Flush: %v", err)
+	}
+	if got, want := strings.Join(writer.events, ","), "flush-start,flush-end,write"; got != want {
+		t.Fatalf("operation order = %q; want %q", got, want)
+	}
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after Flush drained input = %d, %v; want EOF", n, err)
+	}
 }
 
 func TestFileFlushSerializesWithClose(t *testing.T) {
