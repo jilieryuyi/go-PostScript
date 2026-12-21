@@ -2605,9 +2605,9 @@ func operatorStringToken(c *ExecutionContext, value object.Object) error {
 	if stack.Len() > stack.limit-2 {
 		return ErrStackOverflow
 	}
-	stack.values[stack.Len()-1] = tokenObject
+	stack.values[stack.Len()-1] = object.Object{Kind: object.StringKind, Value: remainder}
 	stack.values = append(stack.values,
-		object.Object{Kind: object.StringKind, Value: remainder},
+		tokenObject,
 		object.Object{Kind: object.BooleanKind, Value: true},
 	)
 	return nil
