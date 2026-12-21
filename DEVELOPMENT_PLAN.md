@@ -2598,3 +2598,12 @@
 - [x] Empty source preserves existing destination entries.
 - [ ] Hosted CI acceptance.
 - Tests remain in `vm/vm_test.go`.
+
+
+### Increment 1561 — IMPLEMENTED / CI PENDING
+- [x] String, Name, LiteralName and ImmediateName aliases share dictionary identity.
+- [x] Integral real and equal integer keys replace each other.
+- [x] Large integer precision boundary remains distinct from rounded float64.
+- [x] Non-integral real remains distinct from integer.
+- [x] NaN key rejection covered.
+- [ ] Hosted CI acceptance.
