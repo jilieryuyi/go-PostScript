@@ -35293,7 +35293,7 @@ func TestReadLineThenReadConsumesBareCRPushback(t *testing.T) {
 	}
 
 	closer := &vmCountingCloser{}
-	file, err := object.NewFile(strings.NewReader("line\\rX"), nil, closer, object.FileReadOnly)
+	file, err := object.NewFile(strings.NewReader("line\rX"), nil, closer, object.FileReadOnly)
 	if err != nil {
 		t.Fatal(err)
 	}
