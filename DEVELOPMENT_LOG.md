@@ -4550,3 +4550,12 @@
 - No new test file was created.
 - Source commit: 49341151be25604ebcc62bed6b21ac808a643365.
 - CI #5137 / run 50834112637 is queued. Earlier source runs #5131–#5136 remain queued; no test success is claimed.
+
+
+## 2026-12-21 — Increment 1775: retry shared output Flush
+- Added TestReadWriteFileRetriesSharedOutputFlushBeforeDrainingInput to object/object_test.go.
+- The first shared ReadWrite output Flush publishes its staged bytes and returns a transient error. The test verifies Flush short-circuits before input draining, and the File input EOF/error state is untouched.
+- The retry publishes additional staged bytes, then drains all readable data through EOF. The test verifies no staged/readable bytes remain, EOF is latched, BytesAvailable returns -1, and subsequent Read returns io.EOF.
+- Reused the existing sharedFlushAppendStream helper and object/object_test.go; no new test file.
+- Source commit: 11d7bfbba96fe1bbf51b524de9a4f286d53f9042.
+- CI #5138 / run 50834429531 queued; earlier runs #5137 and prior are still queued at latest inspection. No test success is claimed.
