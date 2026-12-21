@@ -3876,3 +3876,12 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser coverage acceptance.
 - [ ] Reconcile hosted CI and fix evidenced failures.
 - Plan: docs/plans/2026-12-21-vm-readline-token-chunked-crlf-increment-1692.md.
+
+## Increment 1693 — Readline to token at unterminated EOF
+- [x] Add a one-byte-chunk regression for readline consuming a final unterminated line and deferred EOF.
+- [x] Verify readline returns the final text with false and closes the file exactly once.
+- [x] Verify a subsequent token attempt on the EOF-closed file fails without mutating its operands or closing again.
+- [x] Keep the regression beside existing VM file-stream tests in vm/vm_test.go.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser coverage acceptance.
+- [ ] Reconcile hosted CI and fix evidenced failures.
+- Plan: docs/plans/2026-12-21-vm-readline-token-unterminated-eof-increment-1693.md.
