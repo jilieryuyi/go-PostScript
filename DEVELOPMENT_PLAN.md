@@ -3523,3 +3523,14 @@
 - [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
 - [ ] Reconcile hosted CI and fix evidenced failures without stopping development.
 - Plan: docs/plans/2026-12-21-file-token-invalid-bos-reference-atomicity-increment-1654.md.
+
+
+## Increment 1655 — file token BOS array-reference boundaries
+- [x] Cover unaligned non-empty array offsets.
+- [x] Cover array ranges extending beyond the object-record table.
+- [x] Cover partial trailing object-record region boundaries.
+- [x] Assert stack atomicity, file lifetime, and trailing sentinel preservation for every malformed case.
+- [x] Reuse vm/vm_test.go; no new test file/helper.
+- [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
+- [ ] Reconcile hosted CI and fix evidenced failures without stopping development.
+- Plan: docs/plans/2026-12-21-file-token-bos-array-reference-boundaries-increment-1655.md.

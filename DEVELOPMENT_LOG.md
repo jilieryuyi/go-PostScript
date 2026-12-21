@@ -3485,3 +3485,11 @@
 - Reused vm/vm_test.go; no new test file/helper.
 - Plan: docs/plans/2026-12-21-file-token-invalid-bos-reference-atomicity-increment-1654.md.
 - Hosted CI validation pending.
+
+
+## 2026-12-21 — Increment 1655: file token BOS array-reference boundaries
+- Added table-driven file-token failures for unaligned array offsets, ranges beyond the object-record table, and partial trailing record regions.
+- Each case checks operand-stack atomicity, non-EOF file lifetime, and exact sentinel boundary.
+- Reused vm/vm_test.go; no new test file/helper.
+- Plan: docs/plans/2026-12-21-file-token-bos-array-reference-boundaries-increment-1655.md.
+- Hosted CI validation pending.

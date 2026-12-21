@@ -32097,3 +32097,72 @@ func TestTokenFileOperatorBOSInvalidArrayReferenceIsAtomic(t *testing.T) {
 		t.Fatalf("byte after invalid BOS record = %q, err=%v; want x", next, err)
 	}
 }
+
+
+func TestTokenFileOperatorBOSArrayReferenceBoundariesAreAtomic(t *testing.T) {
+	makeArrayRecord := func(length uint16, offset uint32) []byte {
+		return []byte{9, 0, byte(length >> 8), byte(length), byte(offset >> 24), byte(offset >> 16), byte(offset >> 8), byte(offset)}
+	}
+	for _, tc := range []struct {
+		name       string
+		payload    []byte
+		totalSize  byte
+	}{
+		{
+			name:      "unaligned array offset",
+			payload:   makeArrayRecord(1, 1),
+			totalSize: 12,
+		},
+		{
+			name:      "array range extends beyond object records",
+			payload:   makeArrayRecord(2, 0),
+			totalSize: 12,
+		},
+		{
+			name:      "object record region has partial trailing record",
+			payload:   append(makeArrayRecord(1, 0), 0),
+			totalSize: 13,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			source := []byte{128, 1, 0, tc.totalSize}
+			source = append(source, tc.payload...)
+			source = append(source, 'x')
+			closer := &vmCountingCloser{}
+			file, err := object.NewFile(bytes.NewReader(source), nil, closer, object.FileReadOnly)
+			if err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(4, 2, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+			if err != nil {
+				t.Fatal(err)
+			}
+			input := object.Object{Kind: object.FileKind, Value: file}
+			if err := context.OperandStack.Push(input); err != nil {
+				t.Fatal(err)
+			}
+			program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+			if err := interpreter.Execute(program); err == nil {
+				t.Fatal("file token accepted malformed BOS array-record boundaries")
+			}
+			if context.OperandStack.Len() != 1 {
+				t.Fatalf("operand stack depth = %d; want original file only", context.OperandStack.Len())
+			}
+			got, err := context.OperandStack.Peek(0)
+			if err != nil || got.Kind != object.FileKind || got.Value != file {
+				t.Fatalf("operand after malformed BOS = %#v, err=%v; want original file", got, err)
+			}
+			if file.IsClosed() || closer.calls != 0 {
+				t.Fatalf("malformed non-EOF BOS closed file: closed=%v calls=%d", file.IsClosed(), closer.calls)
+			}
+			next, err := readStreamByte(file, "test")
+			if err != nil || next != 'x' {
+				t.Fatalf("byte after malformed BOS payload = %q, err=%v; want x", next, err)
+			}
+		})
+	}
+}
