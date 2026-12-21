@@ -4439,3 +4439,13 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: docs/plans/2026-12-21-object-file-operation-error-identity-increment-1760.md.
+
+
+## Increment 1761 — Recover pushed-back input after invalid Reader count
+- [x] Add regression for an invalid underlying Reader count while a wrapper-level UnreadByte is pending.
+- [x] Verify the invalid count is reported without losing the pushed-back byte.
+- [x] Verify a subsequent valid read combines the restored byte with later endpoint data in order.
+- [x] Keep coverage in object/object_test.go; no new test file or production change.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Monitor hosted CI and fix any evidenced failures.
+- Plan: docs/plans/2026-12-21-object-file-invalid-reader-count-pushback-recovery-increment-1761.md.
