@@ -33483,30 +33483,68 @@ func TestWriteStringAndWriteHexStringOperators(t *testing.T) {
 			t.Fatal("writehexstring consumed operands after a short write")
 		}
 	})
-	t.Run("inaccessible string rejected without writing", func(t *testing.T) {
-		output := &bytes.Buffer{}
-		file, err := object.NewFile(nil, output, nil, object.FileWriteOnly)
-		if err != nil {
-			t.Fatal(err)
-		}
-		str := object.StringFromText("data")
-		if err := str.SetAccess(object.NoAccess); err != nil {
-			t.Fatal(err)
-		}
-		value := object.Object{Kind: object.StringKind, Value: str}
-		context.OperandStack.values = nil
-		_ = context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file})
-		_ = context.OperandStack.Push(value)
-		before := append([]object.Object(nil), context.OperandStack.values...)
-		program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "writehexstring", Executable: true}}}
-		if err := interpreter.Execute(program); err == nil {
-			t.Fatal("writehexstring accepted an inaccessible string")
-		}
-		if output.Len() != 0 {
-			t.Fatalf("writehexstring emitted %q before validation", output.String())
-		}
-		if !reflect.DeepEqual(context.OperandStack.values, before) {
-			t.Fatal("writehexstring changed operands after string access error")
+	t.Run("string access modes", func(t *testing.T) {
+		for _, operator := range []string{"writestring", "writehexstring"} {
+			for _, mode := range []object.Access{object.ReadOnly, object.ExecuteOnly, object.NoAccess} {
+				t.Run(fmt.Sprintf("%s/access-%d", operator, mode), func(t *testing.T) {
+					output := &bytes.Buffer{}
+					file, err := object.NewFile(nil, output, nil, object.FileWriteOnly)
+					if err != nil {
+						t.Fatal(err)
+					}
+					str := object.StringFromText("data")
+					if err := str.SetAccess(mode); err != nil {
+						t.Fatal(err)
+					}
+					value := object.Object{Kind: object.StringKind, Value: str}
+					context.OperandStack.values = nil
+					if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+						t.Fatal(err)
+					}
+					if err := context.OperandStack.Push(value); err != nil {
+						t.Fatal(err)
+					}
+					before := append([]object.Object(nil), context.OperandStack.values...)
+					beforeBytes, err := str.ExecutableBytes()
+					if err != nil {
+						t.Fatal(err)
+					}
+					program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: operator, Executable: true}}}
+					err = interpreter.Execute(program)
+					if mode == object.ReadOnly {
+						if err != nil {
+							t.Fatalf("%s with ReadOnly string: %v", operator, err)
+						}
+						want := "data"
+						if operator == "writehexstring" {
+							want = "64617461"
+						}
+						if output.String() != want {
+							t.Fatalf("%s output = %q; want %q", operator, output.String(), want)
+						}
+						if context.OperandStack.Len() != 0 {
+							t.Fatalf("%s successful stack = %#v; want empty", operator, context.OperandStack.values)
+						}
+						return
+					}
+					if err == nil {
+						t.Fatalf("%s unexpectedly accepted string access %d", operator, mode)
+					}
+					if output.Len() != 0 {
+						t.Fatalf("%s emitted %q before rejecting access %d", operator, output.String(), mode)
+					}
+					if !reflect.DeepEqual(context.OperandStack.values, before) {
+						t.Fatalf("%s changed operands after access error: got %#v, want %#v", operator, context.OperandStack.values, before)
+					}
+					afterBytes, bytesErr := str.ExecutableBytes()
+					if bytesErr != nil || !bytes.Equal(afterBytes, beforeBytes) {
+						t.Fatalf("%s changed source bytes: got %q, err=%v; want %q", operator, afterBytes, bytesErr, beforeBytes)
+					}
+					if str.Access() != mode {
+						t.Fatalf("%s changed string access to %d; want %d", operator, str.Access(), mode)
+					}
+				})
+			}
 		}
 	})
 }
