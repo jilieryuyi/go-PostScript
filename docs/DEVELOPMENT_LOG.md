@@ -8632,3 +8632,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - No production change or new test file; extended `TestSearchAndAnchorSearchReturnPostScriptStackOrder` in `vm/vm_test.go`.
 - Test commit: `2774c3ba219f331f6bfa525d65dc7a06ce6fbf83`; plan update `61893f2dea85abf3d0a776a43aff55313f092f23`.
 - Runtime tests and hosted CI remain pending; no test pass is claimed.
+
+
+## Increment 2033 — 2026-12-22: Search substring access isolation
+- Audited `object.String.Slice`: slices share backing bytes but copy access attributes, so later restrictions should be local to each view.
+- Added `TestSearchStringViewAccessRestrictionsAreIndependent` to `vm/vm_test.go`: ReadOnly prefix rejects writes; ExecuteOnly suffix rejects ordinary reads; source and match sibling remain readable/writable; a match-view write remains visible through source.
+- No production change and no new test file. The first test commit was followed by an assertion correction; final test commit is `2adce6d51f84b00a0f10a0297b5d0d6935c8c1de`.
+- Plan update: `edc71cd177c23f96201007e3871d6f3ccbbe29c9`. Runtime tests not executed; CI status pending.
