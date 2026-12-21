@@ -5254,4 +5254,5 @@
 - [x] Verify Write clears stale EOF without discarding the pushed-back byte.
 - [x] Verify BytesAvailable reports the pushed-back byte plus appended data, and Read returns `cnew` exactly once before stable EOF.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [x] Go CI #5249 (`50860997589`) covers source test commit `ad382d39`; its `test` job is queued with no executed steps. Local clone/test execution remains blocked by DNS resolution for github.com; no local test result is claimed.
 - Plan: `docs/plans/2026-12-22-file-readwrite-shared-write-preserves-pushback-increment-1857.md`. Implementation committed; validation pending.
