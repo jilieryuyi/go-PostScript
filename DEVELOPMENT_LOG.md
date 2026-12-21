@@ -4376,3 +4376,11 @@
 - Reused object/object_test.go; no new test file was created.
 - Local execution and hosted CI validation remain pending.
 - Plan: docs/plans/2026-12-21-object-file-flush-readwrite-serialization-increment-1757.md.
+
+
+## 2026-12-21 — Increment 1758: Public API behavior after Close
+- Audited Access, CanRead, CanWrite, IsClosed, Read, BytesAvailable, UnreadByte, Write, Flush, and Close.
+- Confirmed I/O/mutating methods reject closed files; capability/state queries remain safe and Access metadata remains available.
+- Added one consolidated post-Close regression test checking every relevant public method, no stream mutation, and one underlying close call.
+- Reused object/object_test.go; no extra test file. Validation and hosted CI remain pending.
+- Plan: docs/plans/2026-12-21-object-file-public-api-after-close-increment-1758.md.
