@@ -35,17 +35,38 @@ type File struct {
 	canUnread    bool
 }
 
+// isNilFileEndpoint detects both nil interfaces and interfaces containing
+// nil-able typed values. I/O endpoints are caller-provided and must not defer
+// a typed-nil dereference until the first operation.
+func isNilFileEndpoint(endpoint any) bool {
+	if endpoint == nil {
+		return true
+	}
+	value := reflect.ValueOf(endpoint)
+	switch value.Kind() {
+	case reflect.Chan, reflect.Func, reflect.Interface, reflect.Map, reflect.Ptr, reflect.Slice:
+		return value.IsNil()
+	default:
+		return false
+	}
+}
+
 // NewFile wraps already-authorized I/O endpoints. The caller remains
 // responsible for path resolution, sandbox policy, and resource limits.
 func NewFile(reader io.Reader, writer io.Writer, closer io.Closer, access FileAccess) (*File, error) {
 	if access > FileReadWrite {
 		return nil, fmt.Errorf("object: invalid file access mode %d", access)
 	}
-	if (access == FileReadOnly || access == FileReadWrite) && reader == nil {
+	if (access == FileReadOnly || access == FileReadWrite) && isNilFileEndpoint(reader) {
 		return nil, fmt.Errorf("object: readable file requires a reader")
 	}
-	if (access == FileWriteOnly || access == FileReadWrite) && writer == nil {
+	if (access == FileWriteOnly || access == FileReadWrite) && isNilFileEndpoint(writer) {
 		return nil, fmt.Errorf("object: writable file requires a writer")
+	}
+	// A typed-nil optional closer behaves like an absent closer; retaining it
+	// would defer a nil-pointer panic until Close is called.
+	if isNilFileEndpoint(closer) {
+		closer = nil
 	}
 	sharedIO := false
 	readerType := reflect.TypeOf(reader)
