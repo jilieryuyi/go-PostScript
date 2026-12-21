@@ -1,8 +1,8 @@
 package object
 
 import (
-	"errors"
 	"bytes"
+	"errors"
 	"fmt"
 	"io"
 	"math"
