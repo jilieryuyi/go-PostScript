@@ -2874,3 +2874,8 @@
 ## 2026-12-21 — Increment 1588 execution-marker formatting follow-up
 - 修正提交 `96afb44` 后再次检查发现 `vm/execution.go` 中新增 marker validation/dispatch 仍保留单行复合语句，可能继续触发 gofmt 门禁。
 - 将两处新增控制分支调整为仓库标准 gofmt 布局；本次只处理格式，不改变执行语义。CI #4128 在进入 Runner 前被本次提交替代，后续以最新提交 CI 为准。
+
+
+## 2026-12-21 — Increment 1588 remaining gofmt correction
+- 复核 #4129 格式门禁后定位到测试文件中三组新测试仍有压缩单行语句，以及 execution marker 的 loop 分支中残留单行 if。
+- 将上述测试和 marker 分支统一整理为 gofmt 输出布局；不改变逻辑。下一次 CI #4130 将是首次同时包含全部格式修正的验收运行。
