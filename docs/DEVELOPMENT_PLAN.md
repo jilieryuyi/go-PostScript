@@ -7520,6 +7520,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 
 
 
+### Increment 1675 — BOS extended-length recovery parity
+- [x] Extend the existing extended-length integer boundary matrix with resumed `All()` assertions.
+- [x] Verify the recovered trailing name's exact source span and stable EOF.
+- [x] Keep coverage in `lexer/lexer_test.go`; no new test file.
+- [ ] Run gofmt, focused tests, full tests, Race, Fuzz, Vet, and Lexer/Parser coverage gates.
+- [ ] Inspect hosted CI and repair evidenced failures.
+- Status: tests committed in `887b3d7`; validation pending.
+- Plan: `docs/plans/2026-12-21-bos-extended-length-recovery-increment-1675.md`.
+
 ### Increment 1674 — Truncated BOS header cursor recovery
 - [x] Cover normal and extended header truncation for BOS types 128–131.
 - [x] Assert exact cursor boundaries after each failed staged header read.
