@@ -5148,3 +5148,10 @@
 - [x] Verified deferred EOF is retained and subsequent reads remain at EOF.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI acceptance.
 - Plan: `docs/plans/2026-12-22-file-pushback-deferred-eof-larger-buffer-increment-1843.md`. Implementation committed; validation pending.
+
+## Increment 1844 — read shared-endpoint data appended after EOF
+- [x] Reused `bytes.Buffer` as both ReadWrite endpoints and added a regression in `object/object_test.go`.
+- [x] Verified initial data and EOF, then a successful write clears the shared stream's EOF latch.
+- [x] Verified appended data is readable and EOF is observed again after exhaustion.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI acceptance.
+- Plan: `docs/plans/2026-12-22-file-readwrite-appended-data-after-eof-increment-1844.md`. Implementation committed; validation pending.
