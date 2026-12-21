@@ -4299,3 +4299,15 @@
 - [ ] Formatting, focused/full tests, race, configured fuzz, Vet, coverage gates, and hosted CI.
 - [ ] Reconcile queued CI runs and fix any evidenced failures.
 - Plan: docs/plans/2026-12-21-object-file-shared-partial-write-flush-recovery-increment-1746.md.
+
+
+## Increment 1747 — shared partial-write Close commits accepted prefix
+- [x] Extend sharedFlushAppendStream with opt-in partial Write/error scripting; default behavior remains unchanged.
+- [x] Add Close regression in the existing object/object_test.go Close test group.
+- [x] Verify Write reports the accepted prefix and configured writer error.
+- [x] Verify Close flushes the accepted prefix before closing the shared endpoint.
+- [x] Verify unwritten suffix is not published, post-Close Read/Write fail, and repeated Close is idempotent.
+- [x] Reuse existing test file and helper; no production code change or new test file.
+- [ ] Formatting, focused/full tests, race, configured fuzz, Vet, coverage gates, and hosted CI.
+- [ ] Reconcile queued CI runs and fix any evidenced failures.
+- Plan: docs/plans/2026-12-21-object-file-shared-partial-write-close-increment-1747.md.
