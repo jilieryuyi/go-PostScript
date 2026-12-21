@@ -8591,3 +8591,12 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Added an unrelated lower stack operand and asserted the complete operand stack and destination Procedure children remain unchanged across all failure cases.
 - Test commit: `93e9275ccc67369a958dec87e425ac4189ac7d07`; plan: `feb42eb4ca4bf0a307572fb51fc3f32527bcf71e`.
 - Runtime validation remains pending because this session has no local Go runtime. No test/CI pass is claimed.
+
+
+## Increment 2028 — 2026-12-22: Procedure-backed Array copy access and aliasing
+- Reviewed `ArrayViewForIdentity`, shared Procedure identity access state, `operatorCopy`, and existing grouped view-copy tests.
+- Expanded `TestProcedureBackedArrayViewCopyAccessAfterRestriction` with ExecuteOnly source and ExecuteOnly/NoAccess destination rejection. Existing NoAccess source and ReadOnly destination cases remain in the same test.
+- Added an overlapping view copy over the same Procedure child slice. The test expects stable snapshot semantics ([1,2] copied into the overlapping destination produces backing storage [1,1,2]).
+- Rejection cases preserve the full operand stack and backing Procedure children. No production defect was established; production implementation was left unchanged.
+- No new test file created. Test commits: `bc2cd032a8ac52b4ef9bd8e5e4d4c7995e42a570`, formatting follow-up `6042cb7271f5080729b8ba2a3a41c821e902de19`; plan: `e179ab6cdc8fc5dd3b796223b7323f7e333a6e26`.
+- Validation remains pending; the GitHub editing workflow does not provide a checked-out repository for running Go tests. No test pass is claimed.
