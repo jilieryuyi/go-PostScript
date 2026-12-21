@@ -17,4 +17,4 @@ Define whether monotonic access changes to shared composite values survive a nes
 - Regression coverage implementation: 100%.
 - Production code change: none. Access changes are monotonic mutations on shared composite objects, not part of Execute's structural rollback snapshot.
 - Validation: pending; no local test execution is claimed.
-- Test commit: pending.
+- Test commit: `6f7b9609fd657bcea7d09922e376889df2d5d7dc`.
