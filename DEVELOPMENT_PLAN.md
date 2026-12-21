@@ -3083,3 +3083,11 @@
 - [x] Group tests in object/object_test.go; no new test file.
 - [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and Lexer/Parser 100% statement coverage.
 - Plan: docs/plans/2026-12-21-closefile-flush-before-close-increment-1611.md.
+
+## Increment 1612 — closefile is idempotent for closed files
+- [x] Make File.Close a no-op for an already closed file, returning nil.
+- [x] Verify repeated Close does not repeat underlying close or flush operations.
+- [x] Update close lifecycle tests for repeated close after success and after a prior close error.
+- [x] Reuse object/object_test.go; no new test file.
+- [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and Lexer/Parser 100% statement coverage.
+- Plan: docs/plans/2026-12-21-closefile-idempotent-increment-1612.md.

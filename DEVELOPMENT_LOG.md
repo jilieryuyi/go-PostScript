@@ -3182,3 +3182,11 @@
 - 复用既有测试文件和 helper，不增加测试文件。
 - 计划：docs/plans/2026-12-21-closefile-flush-before-close-increment-1611.md。
 - Hosted CI 待验证。
+
+## 2026-12-21 — Increment 1612: closefile is idempotent
+- 对照 Adobe PostScript Language Reference 第三版 closefile 定义，确认对已关闭文件再次执行 closefile 应无操作且不报错。
+- 修正 File.Close：已关闭时返回 nil，不重复刷新输出或调用底层 Close。
+- 更新原有关闭错误测试，并增加成功关闭后重复 Close 的回归测试。
+- 测试继续集中在 object/object_test.go，没有新增测试文件。
+- 计划：docs/plans/2026-12-21-closefile-idempotent-increment-1612.md。
+- Hosted CI 待验证。
