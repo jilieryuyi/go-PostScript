@@ -3584,3 +3584,10 @@
 - [x] Kept test in vm/vm_test.go with related readstring cases.
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-readstring-immediate-eof-increment-1623.md.
+
+## Increment 1624 — IMPLEMENTED / CI PENDING
+- [x] Added immediate-EOF readhexstring regression.
+- [x] Verified empty substring, false completion, and unchanged destination.
+- [x] Reused vm/vm_test.go existing readhexstring test group.
+- [ ] Hosted CI acceptance and any required fixes.
+- Plan: docs/plans/2026-12-21-readhexstring-immediate-eof-increment-1624.md.

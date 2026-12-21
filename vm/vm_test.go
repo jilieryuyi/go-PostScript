@@ -29672,6 +29672,28 @@ func TestReadHexStringOperatorBoundaries(t *testing.T) {
 			t.Fatalf("remaining stream = %q, %v; want '4'", next, err)
 		}
 	})
+	t.Run("immediate EOF returns empty substring and preserves target", func(t *testing.T) {
+		file, err := object.NewFile(strings.NewReader(""), nil, nil, object.FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		target := object.StringFromText("xyz")
+		result, flag, err := execute(file, target)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, err := result.Value.(*object.String).Bytes()
+		if err != nil || len(got) != 0 {
+			t.Fatalf("decoded = %x, %v; want empty", got, err)
+		}
+		if flag.Kind != object.BooleanKind || flag.Value != false {
+			t.Fatalf("completion = %#v; want false", flag)
+		}
+		all, err := target.Bytes()
+		if err != nil || string(all) != "xyz" {
+			t.Fatalf("target after immediate EOF = %q, %v; want xyz", all, err)
+		}
+	})
 	t.Run("odd nibble padded at EOF", func(t *testing.T) {
 		file, _ := object.NewFile(strings.NewReader("F"), nil, nil, object.FileReadOnly)
 		result, flag, err := execute(file, object.NewString(make([]byte, 2)))

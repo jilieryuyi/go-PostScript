@@ -3182,3 +3182,11 @@
 - [x] Reuse the existing readstring operator test group in vm/vm_test.go; no new test file.
 - [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and Lexer/Parser 100% statement coverage.
 - Plan: docs/plans/2026-12-21-readstring-immediate-eof-increment-1623.md.
+
+## Increment 1624 — readhexstring immediate EOF behavior
+- [x] Cover a readable file that reaches EOF before any hexadecimal digit.
+- [x] Assert an empty result and false completion.
+- [x] Assert the destination string remains unchanged.
+- [x] Keep the case in the existing readhexstring test group; no new test file.
+- [ ] Hosted CI acceptance: formatting, full tests, race, fuzz, Vet, and required coverage checks.
+- Plan: docs/plans/2026-12-21-readhexstring-immediate-eof-increment-1624.md.
