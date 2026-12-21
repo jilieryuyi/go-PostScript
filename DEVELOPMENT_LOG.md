@@ -2468,3 +2468,9 @@
 - Added `exp` tests for negative bases with even/odd integer-valued real exponents and positive finite underflow to zero.
 - Reused the existing binary numeric operator table and assertions in `vm/vm_test.go`; no new test file or production change.
 - Hosted CI pending.
+
+
+## 2026-12-21 — Increment 1539 implementation checkpoint
+- Added `exp` negative-zero base with negative even and odd exponents to the invalid-input atomicity matrix.
+- Existing assertions check that the failed operation preserves both operands and stack depth.
+- Reused `vm/vm_test.go`; no production change or new test file. Hosted CI pending.

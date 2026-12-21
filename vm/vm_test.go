@@ -4533,6 +4533,8 @@ func TestBinaryNumericMathOperatorsRejectInvalidInputsAtomically(t *testing.T) {
 		{"atan real negative zero over integer zero", "atan", object.Object{Kind: object.RealKind, Value: math.Copysign(0, -1)}, object.Object{Kind: object.IntegerKind, Value: int64(0)}},
 		{"exp negative base fractional exponent", "exp", object.Object{Kind: object.IntegerKind, Value: int64(-2)}, object.Object{Kind: object.RealKind, Value: 0.5}},
 		{"exp zero negative exponent", "exp", object.Object{Kind: object.IntegerKind, Value: int64(0)}, object.Object{Kind: object.IntegerKind, Value: int64(-1)}},
+		{"exp negative zero negative exponent", "exp", object.Object{Kind: object.RealKind, Value: math.Copysign(0, -1)}, object.Object{Kind: object.IntegerKind, Value: int64(-1)}},
+		{"exp negative zero negative odd exponent", "exp", object.Object{Kind: object.RealKind, Value: math.Copysign(0, -1)}, object.Object{Kind: object.IntegerKind, Value: int64(-3)}},
 		{"exp overflow", "exp", object.Object{Kind: object.IntegerKind, Value: int64(10)}, object.Object{Kind: object.IntegerKind, Value: int64(10000)}},
 		{"exp nonfinite input", "exp", object.Object{Kind: object.RealKind, Value: math.Inf(1)}, object.Object{Kind: object.IntegerKind, Value: int64(2)}},
 	}

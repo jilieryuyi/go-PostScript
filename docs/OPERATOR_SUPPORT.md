@@ -99,3 +99,12 @@ Normative reference: Adobe *PostScript Language Reference*, Third Edition, `exp`
 | `exp` | 1 | Arithmetic | tested | Negative bases with even/odd integer-valued real exponents; positive finite underflow to zero. | Full PLRM numeric range, precision and error taxonomy audit before `conformant`. |
 
 This is targeted coverage, not a claim of complete `exp` conformance.
+
+
+## Increment 1539 — `exp` negative-zero negative-exponent checkpoint
+
+| Operator | LanguageLevel | Domain | Status | Verified behavior | Remaining work |
+| --- | --- | --- | --- | --- | --- |
+| `exp` | 1 | Arithmetic | tested | Negative-zero base with negative even/odd exponents rejects non-finite results atomically. | Complete PLRM domain/range and error taxonomy audit before `conformant`. |
+
+Targeted error-path coverage only; not full `exp` conformance.

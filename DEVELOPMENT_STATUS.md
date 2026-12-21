@@ -2803,3 +2803,10 @@
 - [x] Tests remain in existing `vm/vm_test.go`.
 - [x] No production change; hosted CI pending.
 - Plan: `docs/plans/2026-12-21-postscript-exp-real-integer-and-underflow-increment-1538.md`.
+
+
+## Increment 1539 — IMPLEMENTED / CI PENDING
+- [x] Added negative-zero negative-even/odd exponent error cases.
+- [x] Existing atomicity assertions verify stack depth and operand preservation.
+- [ ] Hosted CI acceptance pending.
+- Plan: `docs/plans/2026-12-21-postscript-exp-negative-zero-negative-exponent-increment-1539.md`.
