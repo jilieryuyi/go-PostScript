@@ -5129,3 +5129,9 @@
 - Hosted run `50869200697` for the test commit remains queued; no separate run for the spacing-only follow-up was visible in the latest listing.
 - Local execution and full hosted CI validation remain pending.
 
+
+## 2026-12-22 — Increment 1885: dictionary forall operand-stack overflow
+- Added a VM regression for a two-entry dictionary with an empty procedure and a two-slot operand stack.
+- Verifies the next key/value scheduling reports ErrStackOverflow while retaining the first pair.
+- Reused existing vm/vm_test.go; no production change. Local execution and hosted CI validation remain pending.
+
