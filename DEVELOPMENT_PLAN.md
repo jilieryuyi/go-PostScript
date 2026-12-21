@@ -5402,4 +5402,5 @@
 - [x] Verify pending UnreadByte state is cleared by Close and Read/UnreadByte reject access afterward.
 - [x] Verify endpoint call counts and idempotent repeated Close.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [x] Go CI #5270 (`50866252809`) covers Increment 1874 test commit `0a7e8882`; queued at initial registration. Earlier CI #5266–#5269 were queued at last checks; local gofmt/tests remain unrun and no pass is claimed.
 - Plan: `docs/plans/2026-12-22-shared-readwrite-close-pushback-state-increment-1874.md`. Regression test committed; validation pending.
