@@ -2406,3 +2406,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
 - [ ] Hosted CI terminal result pending.
 - Plan archive: docs/plans/2026-12-22-countdictstack-capacity-scope-depth-increment-2037.md.
+
+
+## Increment 2038 — IMPLEMENTED / VALIDATION PENDING
+- [x] currentdict at full operand capacity returns ErrStackOverflow.
+- [x] Failure preserves exact operands, dictionary-stack depth, and current dictionary identity.
+- [x] Reused vm/vm_test.go; no production change or additional test file.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
+- [ ] Hosted CI terminal result pending.
+- Plan archive: docs/plans/2026-12-22-currentdict-overflow-atomicity-increment-2038.md.
