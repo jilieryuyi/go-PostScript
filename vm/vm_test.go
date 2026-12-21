@@ -28703,7 +28703,6 @@ func TestStringPutIntervalMaximumStartDiagnosticDoesNotOverflow(t *testing.T) {
 	}
 }
 
-
 func TestForallEmptyCompositesAndExitControlFlow(t *testing.T) {
 	dictionary, err := object.NewDictionary(0)
 	if err != nil {
