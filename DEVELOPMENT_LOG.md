@@ -4428,3 +4428,12 @@
 - Reused object/object_test.go; no extra test file.
 - Formatting, local test gates, and hosted CI validation remain pending.
 - Plan: docs/plans/2026-12-21-object-file-invalid-reader-count-error-identity-increment-1763.md.
+
+
+## 2026-12-21 — Increment 1764: Preserve shared-endpoint EOF after zero-progress writes
+- Reviewed shared ReadWrite endpoint transitions around EOF and append recovery. The implementation intentionally reopens EOF only after the shared Writer accepts at least one byte.
+- Added a regression for a zero-progress Write returning a temporary error after EOF; it verifies stable EOF and unknown/empty availability are not replaced by a false readable state.
+- The test then retries successfully and verifies the accepted byte becomes readable, covering both sides of the transition.
+- Reused the existing shared-endpoint fixture and test section in object/object_test.go; no production change or new test file.
+- Formatting, local test gates, and hosted CI validation remain pending.
+- Plan: docs/plans/2026-12-21-object-file-shared-write-zero-progress-eof-increment-1764.md.
