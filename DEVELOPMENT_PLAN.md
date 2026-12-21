@@ -6764,3 +6764,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI terminal acceptance for final source SHA.
 - Plan archive: docs/plans/2026-12-22-array-getinterval-access-propagation-increment-2042.md.
+
+
+## Increment 2043 — managed array view aload/astore
+- [x] Verify aload on ReadOnly interval views and exact destination-reference preservation.
+- [x] Verify ExecuteOnly/NoAccess aload failures preserve operands and backing storage.
+- [x] Verify interval-view aload stack-overflow atomicity.
+- [x] Verify writable-view astore aliases parent storage without touching elements outside the interval.
+- [x] Verify ReadOnly/ExecuteOnly/NoAccess astore failures are atomic.
+- [x] Keep tests in vm/vm_test.go; no production change or additional test file.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI terminal acceptance for final source SHA.
+- Plan archive: docs/plans/2026-12-22-managed-array-view-aload-astore-increment-2043.md.
