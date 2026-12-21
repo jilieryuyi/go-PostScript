@@ -3088,3 +3088,10 @@
 - 更新 object/object_test.go 与 vm/vm_test.go，覆盖输入缓冲区丢弃及回退字节丢弃。
 - 修正计划说明，避免将 flushfile 错误限制为仅 writable 文件。
 - 相关提交：1324088、cb9edfd、aa9972c、1f210aa、54b7f45、5f5eb46。
+
+
+### CI failure analysis and repair
+- CI #4342 的 gofmt 门禁指出 object/object_test.go 存在多余空行，vm/vm_test.go 存在多余空行、结构体字段对齐和单行 if 格式问题；已按 gofmt 输出修正。
+- 同一轮 Race 阶段（基础 Run tests 因格式门禁失败而跳过）执行时暴露两类测试期望未同步：flushfile 输入文件语义调整后旧测试仍断言只读文件必须失败；新增 flushfile 后标准操作符数量仍期望 108。已修正为输入缓冲区丢弃语义，并将注册数量更新为 109、将 flushfile 加入注册清单。
+- #4342 已确认 Lexer/Parser 100% 语句覆盖、三个 Fuzz 目标和 go vet 通过；Race 因上述测试断言失败。修复提交：849fa0f、eddd42d、c6d91e6，以及相关语义修正提交 1324088、cb9edfd、aa9972c、1f210aa、54b7f45。
+- 最新 CI #4355 尚在排队，待修复后的完整 CI 结果确认。
