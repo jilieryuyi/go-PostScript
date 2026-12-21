@@ -3316,3 +3316,13 @@
 - [ ] Run targeted/full tests, gofmt, race, fuzz, Vet, and configured coverage gates; fix failures and continue.
 - [ ] Reconcile hosted CI for the source and documentation commits.
 - Plan: docs/plans/2026-12-21-bytesavailable-unread-byte-after-eof-increment-1635.md.
+
+
+## Increment 1636 — readline bare CR at EOF
+- [x] Cover a line terminated by a bare CR that is the final byte in the stream.
+- [x] Verify readline returns the preceding content with its terminated flag set.
+- [x] Verify the EOF probe used to distinguish CR from CRLF finalizes the file.
+- [x] Reuse vm/vm_test.go; no additional test file or helper.
+- [ ] Run targeted/full tests, gofmt, race, fuzz, Vet, and configured coverage gates; fix failures and continue.
+- [ ] Reconcile hosted CI for source and documentation commits.
+- Plan: docs/plans/2026-12-21-readline-bare-cr-eof-increment-1636.md.
