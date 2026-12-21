@@ -17257,6 +17257,40 @@ func TestFileCloseLifecycleAndConcurrentRead(t *testing.T) {
 	})
 }
 
+func TestFileConcurrentStateQueriesAndClose(t *testing.T) {
+	file, err := NewFile(strings.NewReader("input"), &bytes.Buffer{}, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	const workers = 16
+	start := make(chan struct{})
+	var wg sync.WaitGroup
+	wg.Add(workers)
+	for i := 0; i < workers; i++ {
+		go func() {
+			defer wg.Done()
+			<-start
+			for j := 0; j < 100; j++ {
+				_ = file.Access()
+				_ = file.CanRead()
+				_ = file.CanWrite()
+				_ = file.IsClosed()
+			}
+		}()
+	}
+	close(start)
+	if err := file.Close(); err != nil {
+		t.Fatalf("Close: %v", err)
+	}
+	wg.Wait()
+
+	if file.CanRead() || file.CanWrite() || !file.IsClosed() {
+		t.Fatalf("terminal state: CanRead=%v CanWrite=%v IsClosed=%v; want false, false, true",
+			file.CanRead(), file.CanWrite(), file.IsClosed())
+	}
+}
+
 func TestFilePublicMethodsAfterClose(t *testing.T) {
 	stream := bytes.NewBufferString("input")
 	closer := &countingFileCloser{}
