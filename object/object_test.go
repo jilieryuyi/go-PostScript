@@ -15729,6 +15729,48 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 		}
 	})
 
+	t.Run("shared partial write error recovers after accepted prefix reaches EOF", func(t *testing.T) {
+		writeErr := errors.New("temporary shared write failure")
+		stream := &partialWriteSharedStream{data: []byte("old"), writeErr: writeErr, writeLimit: 2}
+		file, err := NewFile(stream, stream, nil, FileReadWrite)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var data [8]byte
+		if n, err := file.Read(data[:]); n != 3 || err != nil || string(data[:n]) != "old" {
+			t.Fatalf("initial Read = %d, %q, %v; want 3, old, nil", n, data[:n], err)
+		}
+		if n, err := file.Read(data[:]); n != 0 || err != io.EOF {
+			t.Fatalf("initial EOF = %d, %v; want EOF", n, err)
+		}
+		if n, err := file.Write([]byte("new")); n != 2 || !errors.Is(err, writeErr) {
+			t.Fatalf("partial Write = %d, %v; want 2 and writer error", n, err)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 2 {
+			t.Fatalf("BytesAvailable after errored Write = %d, %v; want 2", available, err)
+		}
+		if n, err := file.Read(data[:]); n != 2 || err != nil || string(data[:n]) != "ne" {
+			t.Fatalf("Read accepted prefix = %d, %q, %v; want 2, ne, nil", n, data[:n], err)
+		}
+		if n, err := file.Read(data[:]); n != 0 || err != io.EOF {
+			t.Fatalf("EOF after accepted prefix = %d, %v; want EOF", n, err)
+		}
+		stream.writeErr = nil
+		stream.writeLimit = 8
+		if n, err := file.Write([]byte("w")); n != 1 || err != nil {
+			t.Fatalf("retry unwritten suffix = %d, %v; want 1, nil", n, err)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 1 {
+			t.Fatalf("BytesAvailable after recovered Write = %d, %v; want 1", available, err)
+		}
+		if n, err := file.Read(data[:]); n != 1 || err != nil || string(data[:n]) != "w" {
+			t.Fatalf("Read recovered suffix = %d, %q, %v; want 1, w, nil", n, data[:n], err)
+		}
+		if n, err := file.Read(data[:]); n != 0 || err != io.EOF {
+			t.Fatalf("EOF after recovered suffix = %d, %v; want EOF", n, err)
+		}
+	})
+
 	t.Run("input Flush retries after deferred error is observed", func(t *testing.T) {
 		readErr := errors.New("deferred transient input error")
 		reader := &sequenceFileReader{results: []fileReadResult{
