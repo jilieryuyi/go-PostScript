@@ -3081,3 +3081,10 @@
 - 提交：fbacd27；计划：c705344。
 - CI 待最新 main 提交触发并完成验收。
 - 计划：docs/plans/2026-12-21-file-stream-deferred-error-increment-1603.md。
+
+
+### Increment 1602 semantic refinement
+- 复核 PostScript flushfile 对输入流与输出流的不同语义后，扩展 File.Flush：输出文件调用可用的 writer.Flush；输入文件丢弃底层 buffered reader 已预取的数据，并清除 File.UnreadByte 的 wrapper pushback；普通无缓冲 reader 不会被额外读取。
+- 更新 object/object_test.go 与 vm/vm_test.go，覆盖输入缓冲区丢弃及回退字节丢弃。
+- 修正计划说明，避免将 flushfile 错误限制为仅 writable 文件。
+- 相关提交：1324088、cb9edfd、aa9972c、1f210aa、54b7f45、5f5eb46。
