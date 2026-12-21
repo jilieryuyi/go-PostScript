@@ -16,4 +16,5 @@ Verify that an inner Execute which advances its PRNG and then panics rolls back 
 - Regression coverage implementation: 100%.
 - Production code change: none; the test exercises existing nested transaction isolation.
 - Validation: pending; no local test execution is claimed.
-- Test commit: pending.
+- Follow-up cleanup: removed an unused test operator registration in the subsequent commit.
+- Test commit: `7caa2a2b05d8cfb590ca735c03dc11378a80ccb1`.
