@@ -30263,7 +30263,6 @@ func TestTokenOperatorFileFormPreservesOperandsOnErrorsAndOverflow(t *testing.T)
 	})
 }
 
-
 func TestTokenOperatorReadsOneObjectFromFile(t *testing.T) {
 	registry, err := NewStandardOperatorRegistryWithError()
 	if err != nil {
@@ -30285,7 +30284,7 @@ func TestTokenOperatorReadsOneObjectFromFile(t *testing.T) {
 	if err := context.OperandStack.Push(fileObject); err != nil {
 		t.Fatal(err)
 	}
-	readToken := func(wantKind object.Kind, wantValue any) {
+	readToken := func(wantKind object.Kind, wantValue any) object.Object {
 		t.Helper()
 		program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
 		if err := interpreter.Execute(program); err != nil {
@@ -30299,21 +30298,33 @@ func TestTokenOperatorReadsOneObjectFromFile(t *testing.T) {
 		if flag.Kind != object.BooleanKind || flag.Value != true {
 			t.Fatalf("file token flag = %#v; want true", flag)
 		}
-		if got.Kind != wantKind || !reflect.DeepEqual(got.Value, wantValue) {
-			t.Fatalf("file token object = %#v; want kind %s value %#v", got, wantKind, wantValue)
+		if got.Kind != wantKind {
+			t.Fatalf("file token kind = %s; want %s", got.Kind, wantKind)
+		}
+		if wantValue != nil && !reflect.DeepEqual(got.Value, wantValue) {
+			t.Fatalf("file token value = %#v; want %#v", got.Value, wantValue)
 		}
 		if context.OperandStack.values[0].Value != file {
 			t.Fatal("file token did not preserve the original file below the token")
 		}
 		context.OperandStack.values = context.OperandStack.values[:1]
+		return got
 	}
 	readToken(object.IntegerKind, int64(123))
 	readToken(object.LiteralNameKind, "name")
-	readToken(object.ArrayKind, []object.Object{
-		{Kind: object.IntegerKind, Value: int64(1)},
-		{Kind: object.IntegerKind, Value: int64(2)},
-	})
-	readToken(object.StringKind, "x")
+	array := readToken(object.ArrayKind, nil)
+	_, arrayValues, err := runtimeArray(array)
+	if err != nil || len(arrayValues) != 2 || arrayValues[0].Value != int64(1) || arrayValues[1].Value != int64(2) {
+		t.Fatalf("file token array = %#v, err=%v; want [1 2]", arrayValues, err)
+	}
+	stringToken := readToken(object.StringKind, nil)
+	stringValue, ok := stringToken.Value.(*object.String)
+	if !ok {
+		t.Fatalf("file token string payload = %T; want *object.String", stringToken.Value)
+	}
+	if got, err := stringValue.Text(); err != nil || got != "x" {
+		t.Fatalf("file token string = %q, err=%v; want x", got, err)
+	}
 
 	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
 	if err := interpreter.Execute(program); err != nil {
