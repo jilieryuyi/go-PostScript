@@ -2917,3 +2917,13 @@
 - [x] Existing vm/vm_test.go reused; production implementation unchanged.
 - [ ] Hosted CI validation pending.
 - Plan: `docs/plans/2026-12-21-postscript-interval-integer-extremes-increment-1552.md`.
+
+
+## Increment 1553 — IMPLEMENTED / CI PENDING
+- [x] aload readable/restricted access modes covered.
+- [x] astore restricted destination failure atomicity covered.
+- [x] aload stack overflow preserves operand stack.
+- [x] Empty managed and inline arrays covered.
+- [x] Existing vm/vm_test.go reused; no production changes.
+- [ ] Hosted CI validation pending.
+- Plan: `docs/plans/2026-12-21-postscript-aload-astore-access-boundaries-increment-1553.md`.
