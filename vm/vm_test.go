@@ -32374,6 +32374,40 @@ func TestWriteStringOperatorsPreserveOperandsWhenWriterReturnsDataAndError(t *te
 	}
 }
 
+func TestWriteOperatorPreservesOperandsWhenWriterReturnsDataAndError(t *testing.T) {
+	writeErr := errors.New("writer published byte before reporting failure")
+	output := &vmDataAndErrorWriter{err: writeErr}
+	file, err := object.NewFile(nil, output, nil, object.FileWriteOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(4, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64('Q')}); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+		t.Fatal(err)
+	}
+	before := append([]object.Object(nil), context.OperandStack.values...)
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "write", Executable: true}}}
+	if err := interpreter.Execute(program); !errors.Is(err, writeErr) {
+		t.Fatalf("write error = %v; want wrapped writer error %v", err, writeErr)
+	}
+	if !bytes.Equal(output.written, []byte{'Q'}) {
+		t.Fatalf("write published bytes = %q; want Q", output.written)
+	}
+	if !reflect.DeepEqual(context.OperandStack.values, before) {
+		t.Fatalf("write consumed operands after data-plus-error result: got %#v, want %#v", context.OperandStack.values, before)
+	}
+}
+
 func TestTokenOperatorFileFormConsumesAndPreservesPLRMDelimiters(t *testing.T) {
 	registry, err := NewStandardOperatorRegistryWithError()
 	if err != nil {
