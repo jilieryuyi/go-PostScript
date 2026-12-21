@@ -16,4 +16,4 @@ Verify that a successful inner Execute is an independent transaction: its PRNG s
 - Regression coverage implementation: 100%.
 - Production code change: none; this increment specifies and tests nested transaction isolation.
 - Validation: pending; no local test execution is claimed.
-- Test commit: pending.
+- Test commit: `ddcbdea2950c29955c829c40b0b14723866fd2c5`.
