@@ -4736,3 +4736,4 @@
 - Verified bytesavailable reports -1 without closing; the next read observes EOF and closes exactly once.
 - Reused existing VM helpers and vm/vm_test.go; no additional test file or production change.
 - Validation and hosted CI remain pending; no test success is claimed.
+- Source commits: 267acba353a77c8c0a36fdbf99a885ab35d26587 (test), e5de594d2917f72078cc5bda536930bd363ccd55 (formatting); CI runs #5161–#5162 are queued.
