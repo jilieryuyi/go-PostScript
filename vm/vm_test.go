@@ -1179,9 +1179,7 @@ func TestConditionalOperatorsSelectExpectedProcedure(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			context, _ := NewExecutionContext(8, 2, 40)
 			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
-			if err != nil {
-				t.Fatal(err)
-			}
+			if err != nil { t.Fatal(err) }
 			program := &object.Program{Objects: []object.Object{
 				{Kind: object.BooleanKind, Value: test.condition},
 				{Kind: object.ProcedureKind, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(11)}}},
@@ -4302,9 +4300,7 @@ func TestProcedureCompositeCopiesUseSnapshotsForOverlappingChildren(t *testing.T
 		destination := object.Object{Kind: object.ProcedureKind, Children: backing[1:4]}
 		source := object.Object{Kind: object.ProcedureKind, Children: backing[0:3]}
 		ctx, err := NewExecutionContext(6, 2, 20)
-		if err != nil {
-			t.Fatal(err)
-		}
+		if err != nil { t.Fatal(err) }
 		for _, operand := range []object.Object{destination, integer(0), source} {
 			if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
 		}
@@ -4318,9 +4314,7 @@ func TestProcedureCompositeCopiesUseSnapshotsForOverlappingChildren(t *testing.T
 		source := object.Object{Kind: object.ProcedureKind, Children: backing[0:3]}
 		destination := object.Object{Kind: object.ProcedureKind, Children: backing[1:4]}
 		ctx, err := NewExecutionContext(6, 2, 20)
-		if err != nil {
-			t.Fatal(err)
-		}
+		if err != nil { t.Fatal(err) }
 		for _, operand := range []object.Object{source, destination} {
 			if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
 		}
