@@ -352,7 +352,11 @@ func ArrayView(values []Object, access Access) (*Array, error) {
 // ArrayViewForIdentity creates an array view over procedure storage and shares
 // the procedure's access state, so later restrictions apply to every alias.
 func ArrayViewForIdentity(values []Object, identity *Identity) (*Array, error) {
-	if identity == nil { return nil, fmt.Errorf("object: nil procedure identity") }
-	if identity.state == nil { identity.state = &accessState{access: identity.access} }
+	if identity == nil {
+		return &Array{values: values, state: &accessState{access: ReadWrite}}, nil
+	}
+	if identity.state == nil {
+		identity.state = &accessState{access: identity.access}
+	}
 	return &Array{values: values, state: identity.state}, nil
 }
