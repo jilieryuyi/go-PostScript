@@ -18,7 +18,8 @@ Exercise the combined ReadWrite boundary where a shared endpoint returns its fin
 - [ ] Run Race, configured Fuzz, Vet, coverage gates, and hosted CI; repair failures without stopping development.
 
 ## Validation status
-- Hosted CI lookup for the current main HEAD returned no workflow runs or status checks; no CI pass/failure can be claimed yet.
+- Source commit `3d571528296190319ab196fd9a3738ccfa95310f` is covered by Go CI run #5243 (`50860147750`); its `test` job is queued and has no executed steps yet. This is pending, not a pass.
+- The latest documentation-only HEAD has no separate workflow/status result exposed; source validation remains tracked against #5243.
 - Local clone/test execution was blocked because the environment could not resolve github.com.
 - Keep formatting, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI as pending gates.
 
