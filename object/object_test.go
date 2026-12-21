@@ -19305,3 +19305,39 @@ func TestFileUnreadBytePushbackPrecedesDeferredErrorWithLargerBuffer(t *testing.
 		t.Fatalf("Read after one-shot error delivery = %d, %v; want reader's next result 0, nil", n, err)
 	}
 }
+
+func TestFileUnreadBytePushbackPrecedesDeferredEOFWithLargerBuffer(t *testing.T) {
+	reader := &deferredErrorLenReader{data: []byte("e"), err: io.EOF}
+	file, err := NewFile(reader, nil, nil, FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'e' {
+		t.Fatalf("initial Read = %d, %q, %v; want 1, e, nil", n, one[0], err)
+	}
+	if !file.eof || file.pendingErr != io.EOF {
+		t.Fatalf("state after data+EOF: eof=%v pendingErr=%v; want deferred EOF", file.eof, file.pendingErr)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte: %v", err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable with pushed-back byte and deferred EOF = %d, %v; want 1", available, err)
+	}
+
+	var larger [8]byte
+	if n, err := file.Read(larger[:]); n != 1 || err != nil || larger[0] != 'e' {
+		t.Fatalf("Read pushed-back byte with larger buffer = %d, %q, %v; want 1, e, nil", n, larger[:n], err)
+	}
+	if file.pendingErr != io.EOF || !file.eof {
+		t.Fatalf("state after pushback = eof:%v pendingErr:%v; want deferred EOF retained", file.eof, file.pendingErr)
+	}
+	if n, err := file.Read(larger[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read deferred EOF = %d, %v; want 0, EOF", n, err)
+	}
+	if n, err := file.Read(larger[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after deferred EOF = %d, %v; want stable EOF", n, err)
+	}
+}
