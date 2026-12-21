@@ -6238,3 +6238,11 @@
 - Test commits: c18f6b6815fc5db7b4552684951ae404fa6ed792 (final grouped test state; earlier placement repair commits documented in plan archive).
 - Runtime tests not executed; hosted CI run not associated with test commit. Increment 2062 run #5533 remains queued.
 - Plan archive: docs/plans/2026-12-22-flushfile-no-progress-recovery-increment-2064.md.
+## 2026-12-22 — Increment 2065
+- Audited File.Flush and operatorFlushFile against malformed Reader counts and partial-data-plus-error behavior.
+- Added a Reader returning len(p)+1 and verified flushfile rejects it while retaining the file operand and leaving the file open.
+- Added a recoverable Reader that returns three bytes plus a transient error, then the remaining bytes. Verified the first flush propagates the error without consuming the operand and a retry drains to EOF and consumes it.
+- No production change was justified; the existing count validation, error propagation, and success-only operand consumption already satisfy the contract.
+- Test commits: 02792bc41ecfc3cdfedd1fedeb1876c22353ed67, d387446bbdd6c2128986a8c8551f85e258a9f4da, de6ed801c4a5a08239cc88fe88c27035c7151427, c2ca760f7ff3afb9802c3280d087589441390740.
+- Runtime tests not executed; hosted CI result pending.
+- Plan archive: docs/plans/2026-12-22-flushfile-reader-error-recovery-increment-2065.md.
