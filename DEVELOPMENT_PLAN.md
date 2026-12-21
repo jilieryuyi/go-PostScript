@@ -3769,3 +3769,13 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
 - [ ] Hosted CI reconciliation and fixes if needed.
 - Plan: `docs/plans/2026-12-21-vm-bos-short-reads-deferred-eof-increment-1681.md`.
+
+
+## Increment 1682 — Deferred reader errors after short-read BOS
+- [x] Extend the existing terminal short-read reader to return a configurable non-EOF terminal error while preserving EOF behavior by default.
+- [x] Cover four BOS encodings, normal/extended headers, and one-/three-byte reads (16 cases).
+- [x] Assert BOS and trailing ASCII token integrity; deliver the deferred error only on the next token attempt.
+- [x] Verify operand-stack atomicity and that non-EOF errors leave the file open without invoking its closer.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
+- [ ] Hosted CI reconciliation and fixes if needed.
+- Plan: `docs/plans/2026-12-21-vm-bos-short-reads-deferred-error-increment-1682.md`.
