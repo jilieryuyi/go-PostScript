@@ -1869,3 +1869,7 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Remaining procedure-consumer audit and local/hosted validation are pending.
 - [ ] Recent Go CI runs #5407–#5409 remain queued; no pass/fail result is available.
 - Plan: `docs/plans/2026-12-22-procedure-stack-operators-increment-1972.md`.
+
+- [x] Procedure-consumer audit found and fixed a `bind` permission gap: root and nested procedures now require write access before binding. Added root/nested ReadOnly rejection tests that verify stack and procedure contents remain unchanged.
+- Commits: `ed0c97b11114b48c5ca7444a53261a85effabeaa`, `a6a861bd47bcce6ad67acec8751cba7253647efa`, `106a2ef23a30c3a68ce190677e61e8749acfb7ba`.
+- [ ] Latest sampled Go CI #5410–#5415 is queued; no pass/fail conclusion is available.
