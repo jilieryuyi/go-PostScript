@@ -4322,7 +4322,7 @@ func TestParsedSourceDictionaryScopeLifecycleEndToEnd(t *testing.T) {
 	}{
 		{
 			name:       "undef reveals outer binding",
-			source:     "/scope_e2e 1 def 2 dict begin /scope_e2e 2 def /scope_e2e undef /scope_e2e load end /scope_e2e load",
+			source:     "/scope_e2e 1 def 2 dict begin /scope_e2e 2 def currentdict /scope_e2e undef /scope_e2e load end /scope_e2e load",
 			wantValues: []int64{1, 1},
 		},
 		{
