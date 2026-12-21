@@ -320,6 +320,11 @@ func (f *File) Write(p []byte) (int, error) {
 	if f.access == FileReadOnly || f.writer == nil {
 		return 0, fmt.Errorf("object: file is not writable")
 	}
+	// A zero-length write is a no-op and must not invalidate read-side
+	// UnreadByte eligibility on a shared ReadWrite endpoint.
+	if len(p) == 0 {
+		return 0, nil
+	}
 	f.canUnread = false
 	n, err := f.writer.Write(p)
 	if n < 0 || n > len(p) {
