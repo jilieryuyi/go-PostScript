@@ -1838,3 +1838,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 
 - [x] Corrected a redundant operand-stack pop in the readonly regression; follow-up commit `09891a8a9fb29de7c2b6fe01877274d681a7e074`.
 - [x] Go CI #5395 was created for the corrected regression; #5395 and the sampled #5388–#5394 runs remain queued.
+
+## Increment 1970 — IMPLEMENTED / VALIDATION PENDING
+- [x] Runtime Array views now share restrictive access state with their parent.
+- [x] Procedure Identity and procedure-backed getinterval views share one access state; later readonly/executeonly/noaccess restrictions propagate to already-created views.
+- [x] Legacy procedures with nil identity retain getinterval compatibility.
+- [x] Regression coverage added to existing vm/vm_test.go.
+- [ ] Local Go formatting/test/race/fuzz/vet/coverage execution not yet available; hosted CI queued.
+- Plan: `docs/plans/2026-12-22-procedure-view-access-propagation-increment-1970.md`.
