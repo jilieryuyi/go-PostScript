@@ -6942,3 +6942,9 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuse vm/vm_test.go adjacent to existing flushfile cases; no new test file.
 - [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect hosted CI.
 - Plan archive: docs/plans/2026-12-22-flushfile-reader-error-recovery-increment-2065.md.
+## Increment 2066 — flushfile pushback and repeated EOF
+- [x] Prefetch and push back a byte before flushfile; verify the pushed-back byte is discarded and UnreadByte eligibility is cleared.
+- [x] Verify subsequent read returns false at EOF, closes the resource once, and repeated read remains false without another close.
+- [x] Reuse the existing flushfile operator test group in vm/vm_test.go.
+- [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect hosted CI.
+- Plan archive: docs/plans/2026-12-22-flushfile-pushback-repeated-eof-increment-2066.md.
