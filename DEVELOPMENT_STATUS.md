@@ -999,3 +999,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - Test commit: `b3e227d68ecadfe187530b8d7a7f3287b5f21ffa`; plan commit: `49261264f961e524af7eedf9fdb998bd54f8d2ca`; plan index commit: `2bc6133dee1c24f44ce6e5aa7dbdba70e7cb34ff`. Implementation 100%; validation pending.
 - Plan: `docs/plans/2026-12-22-shared-zero-progress-write-preserves-deferred-eof-pushback-increment-1876.md`.
 
+
+## Increment 1877 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added negative and oversized shared Writer count regressions using the existing shared stream fixture.
+- [x] Verified malformed write results preserve deferred EOF and wrapper pushback; the pushed-back byte remains readable before EOF.
+- [x] Reused `object/object_test.go`; no new test file and no production change.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, Lexer/Parser coverage gates, and hosted CI acceptance.
+- Test commit: `5a8993efa0e86e5c606425804e7c530ca1c83f28`; plan commit: `b90e2becc1bc02c5607f49cfe124f12c84cc933e`; plan index commit: `398daaaaf20335ae7293d1790fac45f501a4b924`. Implementation 100%; validation pending.
+- Plan: `docs/plans/2026-12-22-invalid-shared-write-counts-preserve-eof-pushback-increment-1877.md`.
+
