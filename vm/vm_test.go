@@ -32228,3 +32228,45 @@ func TestTokenFileOperatorSequentialBOSReadsPreserveIndependentRoots(t *testing.
 		t.Fatalf("byte after sequential BOS reads = %q, err=%v; want x", next, err)
 	}
 }
+
+
+func TestTokenFileOperatorBOSEmptyArrayIgnoresOffset(t *testing.T) {
+	// A zero-length array has no referenced record range; the offset is unused.
+	source := []byte{128, 1, 0, 12, 9, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 'x'}
+	file, err := object.NewFile(bytes.NewReader(source), nil, nil, object.FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(4, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+		t.Fatal(err)
+	}
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("file token empty BOS array: %v", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("stack depth = %d; want 2", context.OperandStack.Len())
+	}
+	wrapper, flag := context.OperandStack.values[0], context.OperandStack.values[1]
+	if wrapper.Kind != object.ArrayKind || len(wrapper.Children) != 1 ||
+		flag.Kind != object.BooleanKind || flag.Value != true {
+		t.Fatalf("BOS token results = %#v / %#v; want one-child wrapper / true", wrapper, flag)
+	}
+	empty := wrapper.Children[0]
+	array, ok := empty.Value.(*object.Array)
+	if empty.Kind != object.ArrayKind || !ok || array == nil || array.Len() != 0 {
+		t.Fatalf("empty BOS array = %#v; want empty runtime array", empty)
+	}
+	next, err := readStreamByte(file, "test")
+	if err != nil || next != 'x' {
+		t.Fatalf("byte after empty BOS array = %q, err=%v; want x", next, err)
+	}
+}

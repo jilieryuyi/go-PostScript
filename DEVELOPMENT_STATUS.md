@@ -3898,3 +3898,13 @@
 - [ ] Targeted/full tests, gofmt, race, configured fuzz, Vet, and Lexer/Parser 100% coverage acceptance.
 - [ ] Hosted CI reconciliation and any required fixes.
 - Plan: docs/plans/2026-12-21-file-token-sequential-bos-reads-increment-1656.md.
+
+
+## Increment 1657 — IMPLEMENTED / CI PENDING
+- [x] Added zero-length BOS array with intentionally out-of-range unused offset.
+- [x] Asserted successful empty runtime array conversion and true flag.
+- [x] Asserted trailing sentinel preservation.
+- [x] Reused vm/vm_test.go; no new test file/helper.
+- [ ] Targeted/full tests, gofmt, race, configured fuzz, Vet, and Lexer/Parser 100% coverage acceptance.
+- [ ] Hosted CI reconciliation and any required fixes.
+- Plan: docs/plans/2026-12-21-file-token-bos-empty-array-offset-increment-1657.md.

@@ -3501,3 +3501,11 @@
 - Reused vm/vm_test.go; no new test file/helper.
 - Plan: docs/plans/2026-12-21-file-token-sequential-bos-reads-increment-1656.md.
 - Hosted CI validation pending.
+
+
+## 2026-12-21 — Increment 1657: file token BOS empty-array offset semantics
+- Added a BOS zero-length array whose unused offset is 0xffffffff.
+- Asserted successful file-token conversion to an empty runtime array, true flag, and trailing sentinel.
+- Reused vm/vm_test.go; no new test file/helper.
+- Plan: docs/plans/2026-12-21-file-token-bos-empty-array-offset-increment-1657.md.
+- Hosted CI validation pending.
