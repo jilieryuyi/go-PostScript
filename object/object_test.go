@@ -19418,6 +19418,16 @@ func TestFileReadWriteSharedEndpointZeroLengthWritePreservesEOF(t *testing.T) {
 	}
 }
 
+type invalidCountSharedBuffer struct {
+	*bytes.Buffer
+	count int
+	err   error
+}
+
+func (w *invalidCountSharedBuffer) Write([]byte) (int, error) {
+	return w.count, w.err
+}
+
 type partialErrorSharedBuffer struct {
 	*bytes.Buffer
 	err error
@@ -19484,6 +19494,42 @@ func TestFileReadWriteSharedEndpointPartialWriteWithErrorClearsEOF(t *testing.T)
 	}
 	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
 		t.Fatalf("Read after partial appended data = %d, %v; want 0, EOF", n, err)
+	}
+}
+
+func TestFileReadWriteSharedEndpointInvalidWriteCountPreservesEOF(t *testing.T) {
+	writeErr := errors.New("invalid-count writer error")
+	for _, count := range []int{-1, 2} {
+		t.Run(fmt.Sprintf("count_%d", count), func(t *testing.T) {
+			stream := &invalidCountSharedBuffer{
+				Buffer: bytes.NewBufferString("a"),
+				count:  count,
+				err:    writeErr,
+			}
+			file, err := NewFile(stream, stream, nil, FileReadWrite)
+			if err != nil {
+				t.Fatal(err)
+				}
+
+			var one [1]byte
+			if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+				t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+			}
+			if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+				t.Fatalf("Read at EOF = %d, %v; want 0, EOF", n, err)
+			}
+
+			n, err := file.Write([]byte("b"))
+			if n != 0 || !errors.Is(err, writeErr) || !strings.Contains(err.Error(), "invalid count") {
+				t.Fatalf("Write with invalid count %d = %d, %v; want zero and joined count/writer errors", count, n, err)
+			}
+			if !file.eof || file.pendingErr != nil || file.hasPending {
+				t.Fatalf("invalid write count changed EOF state: eof=%v pendingErr=%v hasPending=%v", file.eof, file.pendingErr, file.hasPending)
+			}
+			if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+				t.Fatalf("Read after invalid write = %d, %v; want stable EOF", n, err)
+			}
+		})
 	}
 }
 
