@@ -3800,3 +3800,8 @@
 - Kept coverage in vm/vm_test.go; no standalone test file.
 - Validation and hosted CI reconciliation pending.
 - Plan: docs/plans/2026-12-21-vm-readline-token-unterminated-eof-increment-1693.md.
+
+### Increment 1693 follow-up
+- Hardened the new regression assertion so the string payload is type-checked before dereferencing it.
+- Follow-up test commit: b8813b36667ee000066f48d67e40b00d907545b2.
+- GitHub Actions run #4733 for the Increment 1693 test commit is queued (job `test`); no pass/fail conclusion is available yet.
