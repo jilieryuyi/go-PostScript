@@ -4454,3 +4454,12 @@
 - Reused the existing Close lifecycle test section in object/object_test.go; no production change or extra test file.
 - Formatting, local test gates, and hosted CI validation remain pending.
 - Plan: docs/plans/2026-12-21-object-file-close-without-closer-increment-1766.md.
+
+
+## 2026-12-21 — Increment 1767: concurrent state queries and Close
+- Audited File's public methods: Access, CanRead, CanWrite, IsClosed, Read, BytesAvailable, UnreadByte, Write, Flush, and Close serialize state access with the File mutex.
+- Added a concurrent regression with 16 goroutines repeatedly querying Access/CanRead/CanWrite/IsClosed while Close transitions the file to its terminal state.
+- Verified capabilities are disabled and IsClosed remains true after all query workers finish.
+- Reused object/object_test.go; no production change or additional test file.
+- Formatting, local test gates, and hosted CI validation remain pending.
+- Plan: docs/plans/2026-12-21-object-file-concurrent-state-queries-increment-1767.md.
