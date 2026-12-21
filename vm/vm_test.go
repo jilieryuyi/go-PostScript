@@ -25860,3 +25860,68 @@ func TestUnaryIntegerRoundingIdentityBoundaries(t *testing.T) {
 		}
 	}
 }
+
+
+func TestUnaryRoundingFiniteFloatExtremesAndSubnormals(t *testing.T) {
+	positiveTiny := math.SmallestNonzeroFloat64
+	negativeTiny := math.Copysign(positiveTiny, -1)
+	positiveMaxBelow := math.Nextafter(math.MaxFloat64, 0)
+	negativeMaxBelow := math.Copysign(positiveMaxBelow, -1)
+	cases := []struct {
+		name     string
+		operator string
+		input    float64
+		want     float64
+	}{
+		{name: "ceiling/positive max", operator: "ceiling", input: math.MaxFloat64, want: math.MaxFloat64},
+		{name: "ceiling/negative max", operator: "ceiling", input: -math.MaxFloat64, want: -math.MaxFloat64},
+		{name: "ceiling/positive adjacent max", operator: "ceiling", input: positiveMaxBelow, want: positiveMaxBelow},
+		{name: "ceiling/negative adjacent max", operator: "ceiling", input: negativeMaxBelow, want: negativeMaxBelow},
+		{name: "ceiling/positive subnormal", operator: "ceiling", input: positiveTiny, want: 1},
+		{name: "ceiling/negative subnormal", operator: "ceiling", input: negativeTiny, want: math.Copysign(0, -1)},
+		{name: "floor/positive max", operator: "floor", input: math.MaxFloat64, want: math.MaxFloat64},
+		{name: "floor/negative max", operator: "floor", input: -math.MaxFloat64, want: -math.MaxFloat64},
+		{name: "floor/positive adjacent max", operator: "floor", input: positiveMaxBelow, want: positiveMaxBelow},
+		{name: "floor/negative adjacent max", operator: "floor", input: negativeMaxBelow, want: negativeMaxBelow},
+		{name: "floor/positive subnormal", operator: "floor", input: positiveTiny, want: 0},
+		{name: "floor/negative subnormal", operator: "floor", input: negativeTiny, want: -1},
+		{name: "round/positive max", operator: "round", input: math.MaxFloat64, want: math.MaxFloat64},
+		{name: "round/negative max", operator: "round", input: -math.MaxFloat64, want: -math.MaxFloat64},
+		{name: "round/positive adjacent max", operator: "round", input: positiveMaxBelow, want: positiveMaxBelow},
+		{name: "round/negative adjacent max", operator: "round", input: negativeMaxBelow, want: negativeMaxBelow},
+		{name: "round/positive subnormal", operator: "round", input: positiveTiny, want: 0},
+		{name: "round/negative subnormal", operator: "round", input: negativeTiny, want: math.Copysign(0, -1)},
+		{name: "truncate/positive max", operator: "truncate", input: math.MaxFloat64, want: math.MaxFloat64},
+		{name: "truncate/negative max", operator: "truncate", input: -math.MaxFloat64, want: -math.MaxFloat64},
+		{name: "truncate/positive adjacent max", operator: "truncate", input: positiveMaxBelow, want: positiveMaxBelow},
+		{name: "truncate/negative adjacent max", operator: "truncate", input: negativeMaxBelow, want: negativeMaxBelow},
+		{name: "truncate/positive subnormal", operator: "truncate", input: positiveTiny, want: 0},
+		{name: "truncate/negative subnormal", operator: "truncate", input: negativeTiny, want: math.Copysign(0, -1)},
+	}
+	registry := NewStandardOperatorRegistry()
+	for _, test := range cases {
+		t.Run(test.name, func(t *testing.T) {
+			context, err := NewExecutionContext(2, 1, 20)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(object.Object{Kind: object.RealKind, Value: test.input}); err != nil {
+				t.Fatal(err)
+			}
+			if err := registry.Execute(test.operator, context); err != nil {
+				t.Fatalf("%s(%g): %v", test.operator, test.input, err)
+			}
+			got, err := context.OperandStack.Peek(0)
+			if err != nil || got.Kind != object.RealKind {
+				t.Fatalf("%s(%g) = %#v, %v; want real", test.operator, test.input, got, err)
+			}
+			value, ok := got.Value.(float64)
+			if !ok || value != test.want || (value == 0 && math.Signbit(value) != math.Signbit(test.want)) {
+				t.Fatalf("%s(%g) = %#v, want %g (signbit=%t)", test.operator, test.input, got.Value, test.want, math.Signbit(test.want))
+			}
+			if context.OperandStack.Len() != 1 {
+				t.Fatalf("%s changed stack depth to %d, want 1", test.operator, context.OperandStack.Len())
+			}
+		})
+	}
+}
