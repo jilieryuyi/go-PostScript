@@ -4158,3 +4158,12 @@
 - [ ] gofmt and focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
 - [ ] Hosted CI reconciliation and fixes if needed.
 - Plan: docs/plans/2026-12-21-object-file-shared-readwrite-eof-increment-1721.md.
+
+
+## Increment 1722 — Close lifecycle contract alignment
+- [x] Align the general lifecycle test with idempotent repeated Close behavior.
+- [x] Preserve existing close-flush/close-error terminal-state semantics and their dedicated tests.
+- [x] Reuse object/object_test.go; no new test source file.
+- [ ] gofmt and focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
+- [ ] Hosted CI reconciliation and fixes if needed.
+- Plan: docs/plans/2026-12-21-object-file-close-contract-increment-1722.md.
