@@ -5091,3 +5091,10 @@
 - [x] 复用现有 `object/object_test.go`，无生产代码改动、无新增测试文件。
 - [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、覆盖率及 hosted CI 验收。
 - 计划：`docs/plans/2026-12-22-bytes-available-negative-counts-increment-1835.md`。测试已提交，验证待执行。
+
+## Increment 1836 — File zero-length Read preserves pending stream state
+- [x] Reused the existing `deferredErrorLenReader` fixture in `object/object_test.go`.
+- [x] Added regression coverage for `Read(nil)` while a pushed-back byte and deferred non-EOF error coexist.
+- [x] Asserted zero-length Read returns `0, nil`, preserves pushback/error state and availability, then preserves pushback → deferred error → remaining data ordering.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI acceptance.
+- Plan: `docs/plans/2026-12-22-file-zero-length-read-state-increment-1836.md`. Implementation committed; validation pending.
