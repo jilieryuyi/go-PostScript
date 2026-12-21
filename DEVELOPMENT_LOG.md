@@ -2696,3 +2696,9 @@
 - Added ReadOnly array and string get cases to vm/vm_test.go.
 - The tests assert successful result values and operand consumption; production behavior unchanged.
 - Hosted CI pending.
+
+## 2026-12-21 — Increment 1568 interval operator context guards
+- Audited direct invocation of getinterval and putinterval; unlike get/put, both dereferenced the execution context before validating it.
+- Added matching context and operand-stack guards and paired regression tests in the existing vm/vm_test.go.
+- Valid-context semantics are unchanged; malformed direct calls now return errors rather than panicking.
+- Hosted CI pending.

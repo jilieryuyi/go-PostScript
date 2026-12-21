@@ -2077,6 +2077,9 @@ func operatorString(c *ExecutionContext) error {
 }
 
 func operatorGetInterval(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: getinterval requires an available execution context and operand stack")
+	}
 	countValue, err := c.OperandStack.Peek(0)
 	if err != nil {
 		return err
@@ -2133,6 +2136,9 @@ func operatorGetInterval(c *ExecutionContext) error {
 }
 
 func operatorPutInterval(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: putinterval requires an available execution context and operand stack")
+	}
 	source, err := c.OperandStack.Peek(0)
 	if err != nil {
 		return err
