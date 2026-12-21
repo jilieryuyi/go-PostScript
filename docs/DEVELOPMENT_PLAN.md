@@ -7784,3 +7784,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - Status: regression implementation complete; runtime/CI validation pending.
 - Test commits: `9e4b53c90afbca9f8b4373a08696e312a6718edf`, formatting follow-up `24624c24fd4eaf774d2772300ee07c630a6713f6`.
 - Plan: `docs/plans/2026-12-22-dictionary-copy-lower-stack-preservation-increment-2029.md`.
+
+
+## Increment 2030 — 2026-12-22: Dictionary copy successful stack-prefix preservation
+- [x] Extend the existing Dictionary copy merge/atomicity test with two unrelated lower-stack sentinels.
+- [x] Assert exact complete stack after successful copy: both sentinels remain in order and the original destination object is returned.
+- [x] Verify merged source key and retained destination-only key; no production defect demonstrated.
+- [x] Reuse `vm/vm_test.go`; no new test file. Added test block in gofmt style.
+- [ ] Focused/full Go tests, Race, configured Fuzz, Vet, coverage, and hosted CI terminal result.
+- Status: regression implementation complete; runtime/CI validation pending.
+- Test commit: `47344ed274716903fda1be57daab7ddc7e05faec`; plan implementation update: `a82cb269250465c3db70bc1e7472790382ac5d80`.
+- Plan: `docs/plans/2026-12-22-dictionary-copy-success-stack-prefix-increment-2030.md`.
