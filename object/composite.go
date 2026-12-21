@@ -15,7 +15,7 @@ const (
 // Array is a mutable, reference-backed sequence of PostScript objects. Slices share both backing storage and access restrictions.
 type Array struct {
 	values []Object
-	access *Access
+	access Access
 }
 
 // NewArray creates an array of the requested length, initialized with null objects.
@@ -27,14 +27,12 @@ func NewArray(length int) (*Array, error) {
 	for i := range values {
 		values[i] = Object{Kind: NullKind}
 	}
-	access := ReadWrite
-	return &Array{values: values, access: &access}, nil
+	return &Array{values: values, access: ReadWrite}, nil
 }
 
 // ArrayFrom creates an array initialized from a copy of values.
 func ArrayFrom(values []Object) *Array {
-	access := ReadWrite
-	return &Array{values: append([]Object(nil), values...), access: &access}
+	return &Array{values: append([]Object(nil), values...), access: ReadWrite}
 }
 
 func (a *Array) Len() int {
@@ -48,7 +46,7 @@ func (a *Array) Access() Access {
 	if a == nil {
 		return NoAccess
 	}
-	if a.access == nil { return NoAccess }; return *a.access
+	return a.access
 }
 
 // CanExecute reports whether execute access is permitted.
@@ -67,7 +65,7 @@ func (a *Array) SetAccess(access Access) error {
 	if !accessCanRestrict(a.Access(), access) {
 		return fmt.Errorf("object: array access cannot be increased from %d to %d", a.Access(), access)
 	}
-	if a.access == nil { current := NoAccess; a.access = &current }; *a.access = access
+	a.access = access
 	return nil
 }
 
@@ -157,8 +155,7 @@ type String struct {
 }
 
 func NewString(data []byte) *String {
-	access := ReadWrite
-	return &String{bytes: append([]byte(nil), data...), access: &access}
+	return &String{bytes: append([]byte(nil), data...), access: ReadWrite}
 }
 
 func StringFromText(text string) *String {
@@ -176,7 +173,7 @@ func (s *String) Access() Access {
 	if s == nil {
 		return NoAccess
 	}
-	if s.access == nil { return NoAccess }; return *s.access
+	return s.access
 }
 
 // CanExecute reports whether execute access is permitted.
@@ -195,7 +192,7 @@ func (s *String) SetAccess(access Access) error {
 	if !accessCanRestrict(s.Access(), access) {
 		return fmt.Errorf("object: string access cannot be increased from %d to %d", s.Access(), access)
 	}
-	if s.access == nil { current := NoAccess; s.access = &current }; *s.access = access
+	s.access = access
 	return nil
 }
 
