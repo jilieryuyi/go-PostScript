@@ -173,3 +173,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: docs/plans/2026-12-21-object-file-typed-nil-endpoints-increment-1751.md.
+
+
+## Increment 1752 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added typed-nil Reader cases for func, map, slice, and channel underlying kinds.
+- [x] Each nil endpoint method panics if called, ensuring constructor validation rejects it before use.
+- [x] Tests remain grouped in object/object_test.go.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: docs/plans/2026-12-21-object-file-nil-able-endpoint-kinds-increment-1752.md.
