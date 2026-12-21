@@ -975,3 +975,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Reused object/object_test.go; no new test file.
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, coverage, and hosted CI.
 - Plan: `docs/plans/2026-12-22-file-readwrite-partial-flush-retry-increment-1852.md`.
+
+## Increment 1853 — TEST COVERAGE COMMITTED / VALIDATION PENDING
+- [x] Repeated partial-failure/retry regression added.
+- [x] Exact-once byte delivery asserted (`oldnew`); no staged or readable bytes remain.
+- [x] Existing test file/helper reused.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, coverage, and hosted CI.
+- Plan: `docs/plans/2026-12-22-file-readwrite-repeated-partial-flush-retries-increment-1853.md`.
