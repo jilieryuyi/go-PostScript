@@ -2292,4 +2292,4 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Insufficient capacity returns ErrStackOverflow without changing any operand-stack entry.
 - [x] Tests remain grouped in vm/vm_test.go; no production change or additional test file.
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
-- [ ] Hosted CI terminal result pending for the final source SHA.
+- [ ] Hosted CI terminal result pending; Go CI run #5463 (`50912223522`) is queued on source commit `7cd079d9152a5fe22e87578da70968f89b3ddef1` (job `test` has not started).
