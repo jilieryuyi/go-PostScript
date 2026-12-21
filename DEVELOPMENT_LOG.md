@@ -4883,3 +4883,10 @@
 - Added a regression proving a successful shared write clears both `eof` and deferred `pendingErr`, exposing the appended byte to the next read.
 - Kept all cases in `object/object_test.go`; no new test file.
 - Formatting, Go tests, race, fuzz, Vet, coverage, and hosted CI remain pending; no pass is claimed.
+
+
+## 2026-12-22 — Increment 1827: preserve pushback across shared EOF invalidation
+- Added a cross-operation regression for UnreadByte after a data-plus-EOF read, followed by a successful shared write.
+- Verified EOF invalidation retains the pushed-back byte, availability reports both bytes, and reads preserve byte order before EOF is observed again.
+- Reused `object/object_test.go`; no production change or additional test file.
+- Formatting, Go tests, race, fuzz, Vet, coverage, and hosted CI validation remain pending; no pass is claimed.

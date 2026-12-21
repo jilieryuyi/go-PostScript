@@ -5013,3 +5013,12 @@
 - [x] 复用现有测试文件，无新增文件。
 - [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、Lexer/Parser 覆盖率及 hosted CI 验收。
 - 计划：`docs/plans/2026-12-22-shared-eof-deferred-write-invalidation-increment-1826.md`。实现完成度 100%，验证待完成。
+
+
+## Increment 1827 — Preserve pushback while clearing shared deferred EOF
+- [x] 在现有 `object/object_test.go` 增加 UnreadByte + data/EOF 延迟错误 + 共享成功写入的跨操作回归。
+- [x] 验证成功写入清除 EOF 状态但保留 wrapper pushback，`BytesAvailable` 同时统计 pushback 与追加数据。
+- [x] 验证先读回原字节，再读到追加字节，最后重新观察 EOF。
+- [x] 复用现有测试文件，无新增文件、无生产代码变更。
+- [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、Lexer/Parser 覆盖率及 hosted CI 验收。
+- 计划：`docs/plans/2026-12-22-shared-eof-pushback-write-invalidation-increment-1827.md`。实现完成度 100%，验证待完成。

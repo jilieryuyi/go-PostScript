@@ -765,3 +765,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser coverage gates.
 - [ ] Hosted CI monitoring and remediation; runner backlog remains queued.
 - Plan: `docs/plans/2026-12-22-shared-eof-deferred-write-invalidation-increment-1826.md`.
+
+
+## Increment 1827 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added a cross-operation regression combining UnreadByte, deferred data-plus-EOF, and a successful shared write.
+- [x] Verified the successful write clears EOF state but preserves wrapper pushback; BytesAvailable counts both pushed-back and appended bytes.
+- [x] Verified original pushed-back byte is read before appended data, followed by stable EOF.
+- [x] Reused `object/object_test.go`; no production change or additional test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser coverage gates.
+- [ ] Hosted CI monitoring and remediation; runner backlog remains queued.
+- Plan: `docs/plans/2026-12-22-shared-eof-pushback-write-invalidation-increment-1827.md`.
