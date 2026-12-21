@@ -3787,3 +3787,13 @@
 - [ ] Targeted/full tests, gofmt, race, configured fuzz, Vet, and Lexer/Parser 100% coverage acceptance.
 - [ ] Hosted CI reconciliation and any required fixes.
 - Plan: docs/plans/2026-12-21-file-token-numeric-lexical-semantics-increment-1645.md.
+
+
+## Increment 1646 — IMPLEMENTED / CI PENDING
+- [x] Added file-form token coverage for big-endian binary int32.
+- [x] Added binary string coverage proving delimiter and high-bit bytes remain opaque payload.
+- [x] Asserted decoded value/kind and preservation of the next unread byte.
+- [x] Reused vm/vm_test.go; no new test file/helper.
+- [ ] Targeted/full tests, gofmt, race, configured fuzz, Vet, and Lexer/Parser 100% coverage acceptance.
+- [ ] Hosted CI reconciliation and any required fixes.
+- Plan: docs/plans/2026-12-21-file-token-binary-payload-boundaries-increment-1646.md.
