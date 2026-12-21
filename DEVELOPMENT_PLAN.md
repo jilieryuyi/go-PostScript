@@ -5234,5 +5234,5 @@
 - [x] Verify Flush discards wrapper pushback, consumes `oldnew` exactly once, re-latches EOF, and leaves the file open.
 - [x] Keep all tests in `object/object_test.go`; no new test file or production change.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
-- [x] CI reconciliation: current HEAD has no workflow runs/status checks exposed by the GitHub integration; local clone/test attempt is blocked by DNS resolution for github.com. Validation remains pending, not passed.
+- [x] CI reconciliation: source commit `3d571528` is covered by Go CI #5243 (`50860147750`); its `test` job is queued with no executed steps. Local clone/test attempt is blocked by DNS resolution for github.com. Validation remains pending, not passed.
 - Plan: `docs/plans/2026-12-22-file-readwrite-shared-flush-pushback-deferred-eof-increment-1855.md`. Implementation committed; validation pending.
