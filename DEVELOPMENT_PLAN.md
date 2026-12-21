@@ -3235,3 +3235,13 @@
 - [x] Group cases and helper in object/object_test.go; no extra test file.
 - [ ] Hosted CI acceptance: formatting, full tests, race, fuzz, Vet, and coverage gates; fix evidenced failures.
 - Plan: docs/plans/2026-12-21-file-write-error-propagation-increment-1629.md.
+
+
+## Increment 1630 — File operator contract audit (continued)
+- [x] Audited read/readstring/readhexstring/readline and write/writestring/writehexstring test coverage.
+- [x] Added a PostScript read operator regression for data returned together with a deferred non-EOF reader error.
+- [x] Verified the first read yields the byte and true, the next read propagates the original error, and the operand stack remains unchanged on error.
+- [x] Verified a non-EOF reader error does not implicitly close the file.
+- [x] Reused vm/vm_test.go and its existing file operator test group; no new test file.
+- [ ] Complete remaining file operator coverage audit and hosted CI acceptance.
+- Plan: docs/plans/2026-12-21-file-operator-contract-audit-increment-1630.md.

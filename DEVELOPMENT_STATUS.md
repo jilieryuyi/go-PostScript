@@ -3632,3 +3632,10 @@
 - [x] Reused object/object_test.go and its existing host I/O contract test group.
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-file-write-error-propagation-increment-1629.md.
+
+
+## Increment 1630 — IN PROGRESS / CI PENDING
+- [x] Audited core file byte/string read and write operators and their stack/error tests.
+- [x] Added read operator deferred non-EOF error propagation regression in vm/vm_test.go.
+- [ ] Complete remaining operator edge-case review and hosted CI acceptance.
+- Plan: docs/plans/2026-12-21-file-operator-contract-audit-increment-1630.md.

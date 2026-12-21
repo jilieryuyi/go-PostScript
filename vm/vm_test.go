@@ -29943,6 +29943,57 @@ func (c *vmCountingCloser) Close() error {
 	return c.err
 }
 
+func TestReadOperatorDefersAndPropagatesReaderErrors(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(4, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	readErr := errors.New("read operator stream failure")
+	file, err := object.NewFile(&vmDataAndErrorReader{data: []byte("A"), err: readErr}, nil, nil, object.FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fileValue := object.Object{Kind: object.FileKind, Value: file}
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "read", Executable: true}}}
+
+	if err := context.OperandStack.Push(fileValue); err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("read data before deferred error: %v", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("stack after data read = %d, want integer and true", context.OperandStack.Len())
+	}
+	flag, _ := context.OperandStack.Peek(0)
+	char, _ := context.OperandStack.Peek(1)
+	if flag.Kind != object.BooleanKind || flag.Value != true || char.Kind != object.IntegerKind || char.Value != int64('A') {
+		t.Fatalf("read data results = %#v, %#v; want A true", char, flag)
+	}
+
+	if err := context.OperandStack.Push(fileValue); err != nil {
+		t.Fatal(err)
+	}
+	before := append([]object.Object(nil), context.OperandStack.values...)
+	if err := interpreter.Execute(program); !errors.Is(err, readErr) {
+		t.Fatalf("read deferred error = %v; want %v", err, readErr)
+	}
+	if !reflect.DeepEqual(context.OperandStack.values, before) {
+		t.Fatalf("operands changed after read error: got %#v, want %#v", context.OperandStack.values, before)
+	}
+	if file.IsClosed() {
+		t.Fatal("file closed after non-EOF reader error")
+	}
+}
+
 func TestReadOperatorStackOverflowRestoresByteAndAllowsEOFResult(t *testing.T) {
 	registry, err := NewStandardOperatorRegistryWithError()
 	if err != nil {
