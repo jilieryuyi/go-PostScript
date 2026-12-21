@@ -4986,3 +4986,13 @@
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, and lexer/parser coverage gates.
 - [ ] Hosted CI monitoring and remediation.
 - Plan: \`docs/plans/2026-12-22-closefile-after-flushfile-error-increment-1811.md\`.
+
+
+## Increment 1812 — retry closefile after combined cleanup errors
+- [x] Audited existing single-close-error retry and combined flush/close error coverage.
+- [x] Extended the existing combined-error test to retry closefile after terminal cleanup.
+- [x] Verified retry consumes the retained operand and does not repeat writer Flush or host Close.
+- [x] Reused \`vm/vm_test.go\`; no new test file or production change.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, and lexer/parser coverage gates.
+- [ ] Hosted CI monitoring and remediation.
+- Plan: \`docs/plans/2026-12-22-closefile-combined-error-retry-increment-1812.md\`.
