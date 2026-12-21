@@ -845,3 +845,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Reused object/object_test.go; no production change or additional test file.
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, coverage, and hosted CI.
 - Plan: `docs/plans/2026-12-22-bytes-available-negative-counts-increment-1835.md`.
+
+## Increment 1836 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added zero-length Read regression for combined pushback and deferred reader error.
+- [x] Verified pending state and BytesAvailable remain unchanged; subsequent byte/error/data ordering remains intact.
+- [x] Reused object/object_test.go; no new test file and no production change.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, coverage, and hosted CI.
+- Plan: `docs/plans/2026-12-22-file-zero-length-read-state-increment-1836.md`.
