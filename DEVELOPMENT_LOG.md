@@ -5770,3 +5770,9 @@
 - Audited array/procedure overlap behavior: runtimeArray snapshots sources before putinterval/copy mutation; no implementation change was justified.
 - Added two grouped getinterval-view overlap regressions to vm/vm_test.go.
 - Tests not executed locally; hosted CI pending.
+
+
+## 2026-12-22 — Increment 1978
+- Fixed operatorCopy to reject non-writable Array destinations before runtimeArray attempts a read snapshot.
+- Added ExecuteOnly Array regression and stack-preservation assertion in vm/vm_test.go.
+- Local tests unavailable; hosted CI pending.

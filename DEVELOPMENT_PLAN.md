@@ -6192,3 +6192,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Local gofmt, focused/full tests, Race, Fuzz, Vet, and coverage remain unexecuted.
 - [ ] Hosted CI acceptance pending.
 - Plan: docs/plans/2026-12-22-overlapping-array-interval-snapshots-increment-1977.md.
+
+
+## Increment 1978 — IMPLEMENTED / VALIDATION PENDING
+- [x] `copy` now checks Array destination write access before reading destination contents.
+- [x] Added ExecuteOnly Array destination regression with operand-stack atomicity assertion in existing vm/vm_test.go.
+- [ ] Local gofmt, focused/full tests, Race, Fuzz, Vet, and coverage remain unexecuted.
+- [ ] Hosted CI acceptance pending.
+- Plan: docs/plans/2026-12-22-array-copy-write-access-precedence-increment-1978.md.

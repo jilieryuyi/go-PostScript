@@ -41878,6 +41878,27 @@ func TestProcedureArrayMutationAndCopyOperators(t *testing.T) {
 		}
 		context.OperandStack.values = nil
 	})
+
+	t.Run("copy checks execute-only array destination write access before reading", func(t *testing.T) {
+		source := object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(7)}})}
+		destinationArray := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}})
+		if err := destinationArray.SetAccess(object.ExecuteOnly); err != nil {
+			t.Fatal(err)
+		}
+		destination := object.Object{Kind: object.ArrayKind, Value: destinationArray}
+		_ = context.OperandStack.Push(source)
+		_ = context.OperandStack.Push(destination)
+		before := append([]object.Object(nil), context.OperandStack.values...)
+		if err := registry.Execute("copy", context); err == nil || !strings.Contains(err.Error(), "not writable") {
+			t.Fatalf("copy execute-only array destination = %v; want write-access error", err)
+		}
+		if !reflect.DeepEqual(context.OperandStack.values, before) {
+			t.Fatalf("failed copy changed operand stack: got %#v, want %#v", context.OperandStack.values, before)
+		}
+		if _, err := destinationArray.ExecutableValues(); err != nil {
+			t.Fatalf("read destination through execute permission: %v", err)
+		}
+	})
 	t.Run("copy checks execute-only destination write access before reading", func(t *testing.T) {
 		identity := &object.Identity{}
 		if err := identity.SetAccess(object.ExecuteOnly); err != nil { t.Fatal(err) }

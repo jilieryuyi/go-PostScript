@@ -2467,6 +2467,11 @@ func operatorCopy(c *ExecutionContext) error {
 			return err
 		}
 	}
+	if top.Kind == object.ArrayKind {
+		if destinationArray, ok := top.Value.(*object.Array); ok && destinationArray != nil && destinationArray.Access() != object.ReadWrite {
+			return fmt.Errorf("vm: copy destination array is not writable")
+		}
+	}
 	destination, destinationContents, err := runtimeArray(top)
 	if err != nil {
 		return fmt.Errorf("vm: copy destination must be an array, dictionary, or integer count: %w", err)
