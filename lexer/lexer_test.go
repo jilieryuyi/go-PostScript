@@ -14925,7 +14925,7 @@ func TestLexBinaryObjectSequenceAllCharacterDataBoundaryErrors(t *testing.T) {
 		t.Run(encoding.name, func(t *testing.T) {
 			tests := []struct {
 				name       string
-				topLevel   uint16
+				topLevel   byte
 				payload    []byte
 				wantError  string
 			}{
