@@ -30079,6 +30079,95 @@ func (c *vmCountingCloser) Close() error {
 
 
 
+
+func TestReadLineCapacityAndCRErrorBoundaries(t *testing.T) {
+	t.Run("string capacity before terminator", func(t *testing.T) {
+		reader := &vmChunkedTerminalReader{data: []byte("line\\n"), maxChunk: 1, terminalErr: io.EOF}
+		file, err := object.NewFile(reader, nil, nil, object.FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		context, err := NewExecutionContext(4, 2, 16)
+		if err != nil {
+			t.Fatal(err)
+		}
+		interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+		if err != nil {
+			t.Fatal(err)
+		}
+		fileObject := object.Object{Kind: object.FileKind, Value: file}
+		target := object.NewString([]byte{0, 0, 0, 0})
+		targetObject := object.Object{Kind: object.StringKind, Value: target}
+		if err := context.OperandStack.Push(fileObject); err != nil {
+			t.Fatal(err)
+		}
+		if err := context.OperandStack.Push(targetObject); err != nil {
+			t.Fatal(err)
+		}
+		before := append([]object.Object(nil), context.OperandStack.values...)
+		program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "readline", Executable: true}}}
+		if err := interpreter.Execute(program); err == nil || !strings.Contains(err.Error(), "rangecheck") {
+			t.Fatalf("readline with full string before LF = %v; want rangecheck", err)
+		}
+		if !reflect.DeepEqual(context.OperandStack.values, before) {
+			t.Fatalf("operands changed on rangecheck: %#v; want %#v", context.OperandStack.values, before)
+		}
+		if file.IsClosed() {
+			t.Fatal("file closed on rangecheck")
+		}
+		remaining := make([]byte, 1)
+		if n, err := file.Read(remaining); err != nil || n != 1 || remaining[0] != '\\n' {
+			t.Fatalf("byte after rangecheck = %q, %d, %v; want LF", remaining, n, err)
+		}
+	})
+
+	t.Run("CR lookahead deferred reader error", func(t *testing.T) {
+		readerErr := errors.New("deferred CR lookahead failure")
+		reader := &vmFailAfterBytesReader{data: []byte("a\\r"), err: readerErr}
+		closer := &vmCountingCloser{}
+		file, err := object.NewFile(reader, nil, closer, object.FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		context, err := NewExecutionContext(4, 2, 16)
+		if err != nil {
+			t.Fatal(err)
+		}
+		interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+		if err != nil {
+			t.Fatal(err)
+		}
+		fileObject := object.Object{Kind: object.FileKind, Value: file}
+		target := object.NewString(make([]byte, 8))
+		if err := context.OperandStack.Push(fileObject); err != nil {
+			t.Fatal(err)
+		}
+		if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: target}); err != nil {
+			t.Fatal(err)
+		}
+		before := append([]object.Object(nil), context.OperandStack.values...)
+		program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "readline", Executable: true}}}
+		if err := interpreter.Execute(program); !errors.Is(err, readerErr) {
+			t.Fatalf("readline CR lookahead error = %v; want %v", err, readerErr)
+		}
+		if !reflect.DeepEqual(context.OperandStack.values, before) {
+			t.Fatalf("operands changed on reader error: %#v; want %#v", context.OperandStack.values, before)
+		}
+		if file.IsClosed() || closer.calls != 0 {
+			t.Fatalf("file lifecycle after deferred error: closed=%v calls=%d; want open, 0", file.IsClosed(), closer.calls)
+		}
+		if err := interpreter.Execute(program); !errors.Is(err, readerErr) {
+			t.Fatalf("repeated readline CR lookahead error = %v; want %v", err, readerErr)
+		}
+		if !reflect.DeepEqual(context.OperandStack.values, before) {
+			t.Fatalf("operands changed on repeated reader error: %#v; want %#v", context.OperandStack.values, before)
+		}
+		if file.IsClosed() || closer.calls != 0 {
+			t.Fatalf("file lifecycle after repeated error: closed=%v calls=%d; want open, 0", file.IsClosed(), closer.calls)
+		}
+	})
+}
+
 func TestReadLineHandlesDeferredEOFAfterLineTerminators(t *testing.T) {
 	tests := []struct {
 		name       string
