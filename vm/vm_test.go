@@ -31124,3 +31124,66 @@ func TestReadPropagatesCloseErrorAtEOFWithoutConsumingOperand(t *testing.T) {
 		t.Fatalf("EOF close lifecycle: closed=%v close calls=%d; want true, 1", file.IsClosed(), closer.calls)
 	}
 }
+
+
+func TestFileReadOperatorsPropagateEOFCloseErrorsAtomically(t *testing.T) {
+	for _, tc := range []struct {
+		operator string
+		withDest bool
+	}{
+		{operator: "readstring", withDest: true},
+		{operator: "readhexstring", withDest: true},
+		{operator: "readline", withDest: true},
+		{operator: "token"},
+	} {
+		t.Run(tc.operator, func(t *testing.T) {
+			registry, err := NewStandardOperatorRegistryWithError()
+			if err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(8, 4, 64)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, registry, 16)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			closeErr := errors.New("host close failed at EOF")
+			closer := &vmFailingCountingCloser{err: closeErr}
+			file, err := object.NewFile(strings.NewReader(""), nil, closer, object.FileReadOnly)
+			if err != nil {
+				t.Fatal(err)
+			}
+			fileValue := object.Object{Kind: object.FileKind, Value: file}
+			if err := context.OperandStack.Push(fileValue); err != nil {
+				t.Fatal(err)
+			}
+			var target *object.String
+			if tc.withDest {
+				target = object.NewString([]byte("zz"))
+				if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: target}); err != nil {
+					t.Fatal(err)
+				}
+			}
+			before := append([]object.Object(nil), context.OperandStack.values...)
+			program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: tc.operator, Executable: true}}}
+			if err := interpreter.Execute(program); !errors.Is(err, closeErr) {
+				t.Fatalf("%s at EOF error = %v, want underlying close error", tc.operator, err)
+			}
+			if !reflect.DeepEqual(context.OperandStack.values, before) {
+				t.Fatalf("%s operands after EOF close error = %#v, want unchanged %#v", tc.operator, context.OperandStack.values, before)
+			}
+			if target != nil {
+				got, err := target.Bytes()
+				if err != nil || string(got) != "zz" {
+					t.Fatalf("%s destination after close error = %q, %v; want unchanged zz", tc.operator, got, err)
+				}
+			}
+			if !file.IsClosed() || closer.calls != 1 {
+				t.Fatalf("%s EOF close lifecycle: closed=%v close calls=%d; want true, 1", tc.operator, file.IsClosed(), closer.calls)
+			}
+		})
+	}
+}
