@@ -39462,3 +39462,43 @@ func TestExecuteRestoresMixedBeginEndScopesAfterLaterFailure(t *testing.T) {
 		t.Fatal("interpreter reuse changed the restored caller dictionary scope")
 	}
 }
+
+
+func TestExecuteRestoresPreClearScopeAfterBeginClearBeginFailure(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(12, 8, 64)
+	if err != nil { t.Fatal(err) }
+	if err := context.InitializeDictionaries(registry); err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, registry, 16)
+	if err != nil { t.Fatal(err) }
+
+	outer, err := object.NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	inner, err := object.NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	key := object.Object{Kind: object.LiteralNameKind, Value: "increment_1913_clear_scope_sentinel"}
+	want := object.Object{Kind: object.IntegerKind, Value: int64(1913)}
+	if err := outer.Put(key, want); err != nil { t.Fatal(err) }
+	if err := context.DictionaryStack.Push(outer); err != nil { t.Fatal(err) }
+	entry := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
+
+	name := func(value string) object.Object { return object.Object{Kind: object.NameKind, Value: value, Executable: true} }
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.DictionaryKind, Value: inner}, name("begin"),
+		name("cleardictstack"),
+		{Kind: object.DictionaryKind, Value: inner}, name("begin"),
+		name("missing_after_begin_clear_begin_increment_1913"),
+	}})
+	if !errors.Is(err, ErrUndefinedName) { t.Fatalf("Execute mixed clear sequence = %v, want ErrUndefinedName", err) }
+	if len(context.DictionaryStack.values) != len(entry) { t.Fatalf("dictionary depth after rollback = %d, want %d", len(context.DictionaryStack.values), len(entry)) }
+	for index, dictionary := range entry {
+		if context.DictionaryStack.values[index] != dictionary { t.Fatalf("dictionary entry %d after rollback = %p, want %p", index, context.DictionaryStack.values[index], dictionary) }
+	}
+	if current, err := context.DictionaryStack.Current(); err != nil || current != outer { t.Fatalf("Current after rollback = %p, %v; want original outer scope %p", current, err, outer) }
+	if found, ok, err := context.DictionaryStack.Find(key); err != nil || !ok || found != outer { t.Fatalf("Find after rollback = %p, found=%v err=%v; want original outer scope", found, ok, err) }
+	if got, ok, err := context.DictionaryStack.Lookup(key); err != nil || !ok || got.Kind != want.Kind || got.Value != want.Value { t.Fatalf("Lookup after rollback = %#v, found=%v err=%v; want %#v", got, ok, err, want) }
+	if context.ExecutionStack != nil || interpreter.ExecutionStack.Len() != 0 || context.executionGuard.isActive() { t.Fatal("failed mixed clear sequence retained execution resources") }
+
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{name("increment_1913_clear_scope_sentinel")}}); err != nil { t.Fatalf("interpreter reuse after rollback: %v", err) }
+	if got, err := context.OperandStack.Pop(); err != nil || got.Kind != want.Kind || got.Value != want.Value { t.Fatalf("lookup after interpreter reuse = %#v, %v; want %#v", got, err, want) }
+}
