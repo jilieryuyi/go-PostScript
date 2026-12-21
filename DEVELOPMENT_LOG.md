@@ -2961,3 +2961,6 @@
 - Hosted CI #4162 (run 50755747463, test/shadowing commit 342fc009) and #4165 (run 50755795210, final documentation commit 23762319) completed successfully.
 - Formatting, full tests, Race Detector, all three Fuzz targets, go vet, and 100% Lexer/Parser statement-coverage gates passed.
 - Increment 1590 accepted; true/false/null are ordinary literal values in systemdict and follow normal userdict shadowing.
+
+- 后续语义收紧：xcheck 对数组/字符串按 Executable 属性判断，对 Name/Operator/Procedure 类型按其可执行类别判断；整数、布尔值、null 等标量一律 false，即使内部 Executable 标记意外置位。补充该异常标记回归及标量 rcheck/wcheck 默认行为测试。
+- 对应修复提交 411ceb7、922e426；CI 继续跟踪。
