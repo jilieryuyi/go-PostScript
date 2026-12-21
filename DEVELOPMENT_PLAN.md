@@ -5609,3 +5609,11 @@
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [ ] Validation pending; no local Go execution is claimed.
 - Plan archive: `docs/plans/2026-12-22-concurrent-admission-during-callback-panic-increment-1896.md`.
+
+## Increment 1897 — Callback panic restores caller execution stack
+- [x] Added a panic-path regression with a caller-owned ExecutionStack and sentinel already attached to the ExecutionContext.
+- [x] Verifies callback error context, caller stack identity/content restoration, clearing of pending interpreter execution references, guard release, and interpreter reuse.
+- [x] Reused existing `vm/vm_test.go`; no production change or new test file.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [ ] Validation pending; no local Go execution is claimed.
+- Plan archive: `docs/plans/2026-12-22-callback-panic-restores-caller-execution-stack-increment-1897.md`.
