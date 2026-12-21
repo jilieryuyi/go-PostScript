@@ -3020,3 +3020,11 @@
 - 增补文件能力并发一致性：object.File 提供在单一锁内判断 CanRead/CanWrite 的方法，避免 Access 与 IsClosed 分别读取造成并发关闭竞态。
 - read 在操作数栈满时若读到字节会通过 UnreadByte 回退并保留栈；若 EOF 则仍可将文件操作数替换为 false。新增回归覆盖。
 - 对应提交 7146234、76af321、d5b5f2d、87d3f74。
+
+
+## 2026-12-21 — Increment 1597: readstring
+- 新增 LanguageLevel 1 readstring，从调用方授权的 object.File 读取字节，直到目标字符串填满或遇到 EOF。
+- 返回实际读取长度的字符串视图；目标填满返回 true，EOF 提前到达返回 false。
+- 未写入的目标字符串后缀保持不变，零长度目标不消费流数据。
+- 对文件读权限、关闭状态和目标字符串写权限进行检查；新增测试集中放入 vm/vm_test.go。
+- CI 验收待完成。计划：docs/plans/2026-12-21-postscript-readstring-increment-1597.md。
