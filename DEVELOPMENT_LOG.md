@@ -5893,3 +5893,11 @@
 - Added `putinterval` coverage for destination-first access checks against a NoAccess source, successful parent write-through, and restricted destination failure before range validation.
 - Kept tests in `vm/vm_test.go`. No production change or extra test file.
 - Test commits: b479538bc3b60ff967561baa6e3c18bc795d05ce and d295054fbef65f0538c1dfeb9dcc7f9d60a49b91. Local Go validation not executed; hosted CI pending.
+
+
+## 2026-12-22 — Increment 1995
+- Audited the getinterval Procedure path for zero-length views at the exact end boundary.
+- Added grouped regression coverage that confirms an empty interval view retains the shared Procedure access identity: applying readonly through the view restricts the parent Procedure.
+- Added negative-start and out-of-range empty/nonempty interval cases; each failure must preserve all operands and leave the Procedure access state unchanged.
+- No production defect demonstrated; no production code change or new test file.
+- Local Go validation has not yet been executed; hosted CI must validate the final source SHA.
