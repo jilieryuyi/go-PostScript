@@ -9,6 +9,7 @@ Implement the PostScript LanguageLevel 1 `xcheck`, `rcheck`, and `wcheck` operat
 - [x] Implement read/write checks for arrays, strings, and dictionaries using their current access mode.
 - [x] Return the correct scalar-object defaults: readable, not writable.
 - [x] Preserve operands on malformed composite payload errors.
+- [x] Verify scalar rcheck/wcheck defaults and ensure stray Executable flags never make scalar objects pass xcheck.
 - [x] Group coverage in existing `vm/vm_test.go`; do not add a test file.
 - [ ] Run gofmt, full tests, Race, all Fuzz targets, Vet, and Lexer/Parser coverage gates; fix all CI failures.
 
