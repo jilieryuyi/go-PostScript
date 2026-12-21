@@ -5266,3 +5266,10 @@
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [x] Go CI #5250 (`50861303375`) covers source test commit `912c165c`; its `test` job is queued with no executed steps. Local Go validation remains pending because the prior environment could not resolve github.com; no test pass is claimed.
 - Plan: `docs/plans/2026-12-22-file-readwrite-partial-shared-write-preserves-pushback-increment-1858.md`. Implementation committed; validation pending.
+
+
+## Increment 1859 — zero-length Write preserves unread eligibility
+- [x] Add regression in `object/object_test.go` for a shared ReadWrite endpoint: read `a`, Write(nil), UnreadByte, replay `a` once, then read `b`.
+- [x] Fix `File.Write` to treat an empty payload as a no-op after closed/access checks, without invalidating `canUnread` or invoking the underlying writer.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- Plan: `docs/plans/2026-12-22-file-readwrite-zero-length-write-preserves-unread-increment-1859.md`. Implementation committed; validation pending.
