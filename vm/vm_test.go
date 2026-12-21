@@ -5007,6 +5007,18 @@ func TestUnaryNumericOperatorErrorsPreserveOperand(t *testing.T) {
 		{"neg minimum overflow", "neg", object.Object{Kind: object.IntegerKind, Value: int64(math.MinInt64)}},
 		{"abs minimum overflow", "abs", object.Object{Kind: object.IntegerKind, Value: int64(math.MinInt64)}},
 		{"sqrt negative", "sqrt", object.Object{Kind: object.RealKind, Value: -1.0}},
+		{"sqrt negative zero is accepted", "sqrt", object.Object{Kind: object.RealKind, Value: math.Copysign(0, -1)}},
+		{"sqrt NaN", "sqrt", object.Object{Kind: object.RealKind, Value: math.NaN()}},
+		{"sqrt positive infinity", "sqrt", object.Object{Kind: object.RealKind, Value: math.Inf(1)}},
+		{"ln positive zero", "ln", object.Object{Kind: object.RealKind, Value: math.Copysign(0, 1)}},
+		{"ln negative zero", "ln", object.Object{Kind: object.RealKind, Value: math.Copysign(0, -1)}},
+		{"ln negative", "ln", object.Object{Kind: object.RealKind, Value: -1}},
+		{"ln NaN", "ln", object.Object{Kind: object.RealKind, Value: math.NaN()}},
+		{"ln negative infinity", "ln", object.Object{Kind: object.RealKind, Value: math.Inf(-1)}},
+		{"log positive zero", "log", object.Object{Kind: object.RealKind, Value: math.Copysign(0, 1)}},
+		{"log negative zero", "log", object.Object{Kind: object.RealKind, Value: math.Copysign(0, -1)}},
+		{"log NaN", "log", object.Object{Kind: object.RealKind, Value: math.NaN()}},
+		{"log positive infinity", "log", object.Object{Kind: object.RealKind, Value: math.Inf(1)}},
 		{"ln zero", "ln", object.Object{Kind: object.IntegerKind, Value: int64(0)}},
 		{"log negative", "log", object.Object{Kind: object.RealKind, Value: -10.0}},
 		{"sin nan", "sin", object.Object{Kind: object.RealKind, Value: math.NaN()}},
@@ -25982,6 +25994,57 @@ func TestBinaryNumericMathOperatorsExtremeFiniteBoundaries(t *testing.T) {
 			}
 			if context.OperandStack.Len() != 0 {
 				t.Fatalf("stack depth = %d, want 0", context.OperandStack.Len())
+			}
+		})
+	}
+}
+
+func TestUnarySqrtLnLogExtremeFiniteAndSignedZeroBoundaries(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		name, operator string
+		input, want    float64
+		negativeZero   bool
+	}{
+		{name: "sqrt smallest subnormal", operator: "sqrt", input: math.SmallestNonzeroFloat64, want: math.Sqrt(math.SmallestNonzeroFloat64)},
+		{name: "sqrt maximum finite", operator: "sqrt", input: math.MaxFloat64, want: math.Sqrt(math.MaxFloat64)},
+		{name: "sqrt positive zero", operator: "sqrt", input: 0, want: 0},
+		{name: "sqrt negative zero", operator: "sqrt", input: math.Copysign(0, -1), want: math.Copysign(0, -1), negativeZero: true},
+		{name: "ln smallest subnormal", operator: "ln", input: math.SmallestNonzeroFloat64, want: math.Log(math.SmallestNonzeroFloat64)},
+		{name: "ln maximum finite", operator: "ln", input: math.MaxFloat64, want: math.Log(math.MaxFloat64)},
+		{name: "log smallest subnormal", operator: "log", input: math.SmallestNonzeroFloat64, want: math.Log10(math.SmallestNonzeroFloat64)},
+		{name: "log maximum finite", operator: "log", input: math.MaxFloat64, want: math.Log10(math.MaxFloat64)},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			context, err := NewExecutionContext(2, 1, 30)
+			if err != nil {
+				t.Fatal(err)
+			}
+			input := object.Object{Kind: object.RealKind, Value: test.input}
+			if err := context.OperandStack.Push(input); err != nil {
+				t.Fatal(err)
+			}
+			if err := registry.Execute(test.operator, context); err != nil {
+				t.Fatalf("%s(%g): %v", test.operator, test.input, err)
+			}
+			got, err := context.OperandStack.Peek(0)
+			if err != nil || got.Kind != object.RealKind {
+				t.Fatalf("%s result = %#v, %v; want real", test.operator, got, err)
+			}
+			value, ok := got.Value.(float64)
+			if !ok || math.IsNaN(value) || math.IsInf(value, 0) {
+				t.Fatalf("%s result is not finite float64: %#v", test.operator, got.Value)
+			}
+			if test.negativeZero {
+				if value != 0 || !math.Signbit(value) {
+					t.Fatalf("%s result = %#v, want negative zero", test.operator, value)
+				}
+			} else if math.Abs(value-test.want) > math.Max(1e-12, math.Abs(test.want)*1e-14) {
+				t.Fatalf("%s result = %#v, want approximately %g", test.operator, value, test.want)
+			}
+			if context.OperandStack.Len() != 1 {
+				t.Fatalf("stack depth = %d, want 1", context.OperandStack.Len())
 			}
 		})
 	}
