@@ -15940,6 +15940,45 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 		}
 	})
 
+	t.Run("writer Flush failure preserves deferred input error for retry", func(t *testing.T) {
+		readErr := errors.New("deferred input failure")
+		writeFlushErr := errors.New("output flush failure")
+		reader := &sequenceFileReader{results: []fileReadResult{
+			{data: []byte("a"), err: readErr},
+			{data: []byte("remaining")},
+			{err: io.EOF},
+		}}
+		writer := &flushTestWriter{flushErr: writeFlushErr}
+		file, err := NewFile(reader, writer, nil, FileReadWrite)
+		if err != nil { t.Fatal(err) }
+		if err := file.Flush(); !errors.Is(err, writeFlushErr) {
+			t.Fatalf("initial Flush = %v; want output flush error", err)
+		}
+		if writer.flushes != 1 {
+			t.Fatalf("writer Flush calls = %d; want 1", writer.flushes)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+			t.Fatalf("Read preserved input = %d, %q, %v; want 1, a, nil", n, one[0], err)
+		}
+		if n, err := file.Read(one[:]); n != 0 || !errors.Is(err, readErr) {
+			t.Fatalf("Read deferred input error = %d, %v; want %v", n, err, readErr)
+		}
+		writer.flushErr = nil
+		if err := file.Flush(); err != nil {
+			t.Fatalf("retry Flush after observing input error: %v", err)
+		}
+		if writer.flushes != 2 {
+			t.Fatalf("writer Flush calls after retry = %d; want 2", writer.flushes)
+		}
+		if len(reader.results) != 0 {
+			t.Fatalf("remaining scripted Reader results = %d; want 0", len(reader.results))
+		}
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read after successful retry Flush = %d, %v; want EOF", n, err)
+		}
+	})
+
 	t.Run("input Flush retries after deferred error is observed", func(t *testing.T) {
 		readErr := errors.New("deferred transient input error")
 		reader := &sequenceFileReader{results: []fileReadResult{
