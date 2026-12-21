@@ -5577,3 +5577,8 @@
 - 在 vm/vm_test.go 增加回归用例，验证错误、操作数保留、执行栈清理、guard 释放及解释器可复用。
 - 未新增测试文件；本地 gofmt/测试尚未运行，等待 CI 验证。
 - 计划：`docs/plans/2026-12-22-executable-array-payload-validation-increment-1959.md`。
+
+
+## 2026-12-22 — Increment 1959 CI follow-up
+- 确认 Go CI #5366 已创建，head SHA 为 `224eeb746978a470a3615c71caaadb662ad4c529`，状态 queued。
+- 尚未有 job 执行结果；不能将格式、测试、Race、Fuzz、Vet 或覆盖率标记为通过。
