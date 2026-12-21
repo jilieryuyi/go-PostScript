@@ -4298,3 +4298,12 @@
 - Reused sharedFlushAppendStream and object/object_test.go; no production change or new test file.
 - Formatting, local execution gates, and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-object-file-shared-partial-write-close-errors-increment-1748.md.
+
+
+## 2026-12-21 — Increment 1749: Pending input state after Close
+- Added a lifecycle regression that reads one byte, pushes it back with UnreadByte, and checks BytesAvailable includes the pending byte while open.
+- Verified Close makes Read, UnreadByte, and BytesAvailable reject access, disables CanRead/CanWrite, and leaves IsClosed true.
+- Verified repeated Close remains a no-op and cannot restore capabilities.
+- Reused object/object_test.go; no production changes or new test files.
+- Formatting, local execution gates, and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-object-file-pending-input-close-increment-1749.md.
