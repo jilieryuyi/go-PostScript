@@ -4492,3 +4492,12 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: docs/plans/2026-12-21-object-file-unread-shared-append-increment-1735.md.
+
+## Increment 1736 — IMPLEMENTED / CI PENDING
+- [x] Added shared ReadWrite regression for deferred data+EOF, UnreadByte, and subsequent append.
+- [x] Verified pending pushback survives EOF clearing and is counted alongside appended data.
+- [x] Verified logical read order and final EOF after both bytes are consumed.
+- [x] Reused object/object_test.go and existing sharedEOFAppendStream helper; no new test file or production change.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: docs/plans/2026-12-21-object-file-pending-eof-shared-append-increment-1736.md.
