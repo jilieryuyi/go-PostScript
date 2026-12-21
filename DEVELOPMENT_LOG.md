@@ -6225,3 +6225,9 @@
 - Production commit: c340cdc311212ce01917ec18676f580d33f7fdfd; regression/restoration commit: 927d3006f251fcf140068ad0cdedacf91a231d1d.
 - Runtime tests have not been executed; hosted CI terminal result pending.
 - Plan archive: docs/plans/2026-12-22-write-file-access-guard-increment-2062.md.
+## 2026-12-22 — Increment 2063
+- Audited bytesavailable handling for EOF, pending pushback, unknown readers, write-only files, and closed files; the underlying File.BytesAvailable already rejects closed/non-readable files and the operator preserves the operand on error.
+- Audited flushfile and closefile: their existing implementations and grouped tests cover successful consumption, error preservation, input draining/output flushing, terminal close after host errors, and idempotent retry. No production behavior change was warranted.
+- Added a write-only file case to TestBytesAvailableOperatorRejectsInvalidFilesAtomically in vm/vm_test.go.
+- Test commit: 57d0cbbf717ed29569254e06dcfc6912eb1b843a. Runtime tests not executed. GitHub did not yet associate a push workflow run with this test commit; Increment 2062 run #5533 remains queued.
+- Plan archive: docs/plans/2026-12-22-bytesavailable-writeonly-guard-increment-2063.md.
