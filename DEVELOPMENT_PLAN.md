@@ -5112,3 +5112,10 @@
 - [x] Verified the empty read preserves deferred EOF, the next non-empty read delivers EOF, and later reads remain at stable EOF.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI acceptance.
 - Plan: `docs/plans/2026-12-22-file-zero-length-read-deferred-eof-increment-1838.md`. Implementation committed; validation pending.
+
+## Increment 1839 — reject UnreadByte after deferred EOF delivery
+- [x] Reused `deferredErrorLenReader` and `object/object_test.go`.
+- [x] Added regression for consuming data+EOF, then rejecting `UnreadByte` after EOF delivery.
+- [x] Verified rejected UnreadByte does not disturb stable EOF on subsequent reads.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI acceptance.
+- Plan: `docs/plans/2026-12-22-file-unread-after-deferred-eof-increment-1839.md`. Implementation committed; validation pending.
