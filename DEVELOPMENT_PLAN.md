@@ -5985,3 +5985,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Keep test in existing vm/vm_test.go.
 - [ ] Hosted CI acceptance pending; local Go tests/gofmt/Race/Fuzz/Vet not run.
 - Archive: docs/plans/2026-12-22-parsed-source-file-write-recovery-increment-1953.md.
+
+## Increment 1954 — parsed-source forall alias snapshot
+- [x] Add parsed-source array iteration with a procedure mutating the same array via userdict alias.
+- [x] Verify iteration sees original snapshot values while source array mutation remains visible.
+- [x] Verify execution stack cleanup; keep test in vm/vm_test.go.
+- [ ] Hosted CI acceptance pending; local Go tests/gofmt/Race/Fuzz/Vet not run.
+- Archive: docs/plans/2026-12-22-parsed-source-forall-alias-snapshot-increment-1954.md.
