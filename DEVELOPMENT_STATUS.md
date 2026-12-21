@@ -30,3 +30,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: docs/plans/2026-12-21-object-file-bytes-available-deferred-error-increment-1737.md.
+
+## Increment 1738 — IMPLEMENTED / CI PENDING
+- [x] Added zero-length Read state-preservation coverage for shared ReadWrite endpoints.
+- [x] Verified pushback and deferred non-EOF errors survive zero-length reads.
+- [x] Verified BytesAvailable consistency and availability recovery after error delivery and append.
+- [x] Reused object/object_test.go; no production change or new test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: docs/plans/2026-12-21-object-file-zero-length-read-state-increment-1738.md.
