@@ -4699,3 +4699,11 @@
 - Reused vmChunkedTerminalReader and vmCountingCloser; no new helper/test file or production code change.
 - Source commits: f85568bcd1993023b3e9004b26d95a044dfc3841, d27f1cc709947a1aabfc06f548633c23c0acb01a.
 - Validation and hosted CI remain pending; no test success is claimed.
+
+## 2026-12-21 — Increment 1792: readline-to-string-reader pushback interoperability
+- Reviewed shared File stream consumption in readstring and readhexstring.
+- Added table-driven coverage in vm/vm_test.go: readstring receives the pushed-back initial byte; readhexstring combines the pushed-back '4' with '1' to decode 'A'.
+- Verified the trailing space is still read next, deferred EOF does not close early, and a later EOF observation closes exactly once.
+- Reused vmChunkedTerminalReader and vmCountingCloser; no new helper/test file or production change.
+- Source commits: 697f9a77dfdcb85223199d6a6285fbf64ddb1f47, 3ce36b246bb222807b08df85f24a5a588faf14fe.
+- Validation and hosted CI remain pending; no test success is claimed.
