@@ -6064,3 +6064,10 @@
 - Asserted a clear malformed-payload error and full operand-stack preservation for each case.
 - Reused vm/vm_test.go; no production change or additional test file.
 - Local Go validation has not been executed; hosted CI terminal result is pending.
+
+## 2026-12-22 — Increment 2018
+- Audited integer-count copy for preservation of scalar object representation.
+- Added a mixed scalar sequence covering Null, Real, Boolean, Name, LiteralName, ImmediateName, and Mark.
+- Asserted exact stack equality after duplication, including order and Executable flags.
+- Reused vm/vm_test.go; no production change or additional test file.
+- Local Go validation has not been executed; hosted CI terminal result is pending.
