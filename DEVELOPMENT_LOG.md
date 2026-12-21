@@ -3792,3 +3792,11 @@
 - Reused vm/vm_test.go; no additional test source file.
 - Validation and hosted CI reconciliation pending.
 - Plan: docs/plans/2026-12-21-vm-readline-token-chunked-crlf-increment-1692.md.
+
+## 2026-12-21 — Increment 1693: readline to token at unterminated EOF
+- Added TestReadLineThenTokenAtUnterminatedEOF using a one-byte chunked reader.
+- Confirmed readline returns the final unterminated text with false and closes the file exactly once.
+- Confirmed a subsequent token call fails on the closed file, preserves its operands, and does not close the underlying closer again.
+- Kept coverage in vm/vm_test.go; no standalone test file.
+- Validation and hosted CI reconciliation pending.
+- Plan: docs/plans/2026-12-21-vm-readline-token-unterminated-eof-increment-1693.md.
