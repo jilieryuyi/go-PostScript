@@ -5755,3 +5755,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [ ] Validation pending; no local Go execution is claimed.
 - Test commit: 22cd20ab6a1c2d4e56a530de361536552d5d9546; archive: docs/plans/2026-12-22-composite-empty-snapshot-constructors-increment-1932.md.
+
+
+## Increment 1933 — Empty-view snapshot nilness under access modes
+- [x] Extended existing Array/String empty-view access matrix to assert non-nil empty Values()/Bytes() snapshots whenever readable.
+- [x] Asserted non-nil empty ExecutableValues()/ExecutableBytes() snapshots whenever executable, including ExecuteOnly views.
+- [x] Reused object/object_test.go; no production code or additional test file.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [ ] Validation pending; no local Go execution is claimed.
+- Test commit: a569be911d685244c1ac9c961d6aff51ab297069; archive: docs/plans/2026-12-22-empty-view-snapshot-access-matrix-increment-1933.md.
