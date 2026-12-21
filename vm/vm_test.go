@@ -29792,6 +29792,9 @@ func TestReadLinePreservesByteAfterBareCRAndRejectsFullBuffer(t *testing.T) {
 		}
 		return string(data), flag.Value.(bool), nil
 	}
+	if _, _, err := readLine(0); err == nil || !strings.Contains(err.Error(), "rangecheck") {
+		t.Fatalf("readline with zero-length destination error = %v; want rangecheck", err)
+	}
 	if _, _, err := readLine(3); err == nil || !strings.Contains(err.Error(), "rangecheck") {
 		t.Fatalf("readline with full buffer error = %v; want rangecheck", err)
 	}

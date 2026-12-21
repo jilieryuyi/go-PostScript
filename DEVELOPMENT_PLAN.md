@@ -3142,3 +3142,11 @@
 - [x] Reuse object/object_test.go and vm/vm_test.go; no new test files.
 - [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and Lexer/Parser 100% statement coverage.
 - Plan: docs/plans/2026-12-21-bytesavailable-unknown-reader-pushback-increment-1618.md.
+
+## Increment 1619 — readline zero-length destination rangecheck
+- [x] Verify zero-length readline destination returns rangecheck.
+- [x] Verify the destination and operand stack remain unchanged.
+- [x] Verify the input stream remains untouched and subsequent reads work normally.
+- [x] Reuse the existing readline test in vm/vm_test.go; no new test file.
+- [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and Lexer/Parser 100% statement coverage.
+- Plan: docs/plans/2026-12-21-readline-zero-length-rangecheck-increment-1619.md.

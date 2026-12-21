@@ -4304,7 +4304,7 @@ func hexNibble(value byte) (byte, bool) {
 }
 
 // operatorReadHexString decodes hexadecimal bytes into a writable PostScript
-// string. It ignores PostScript whitespace and pads a final odd nibble with 0.
+// string. It ignores non-hexadecimal bytes and pads a final odd nibble with 0.
 func operatorReadHexString(c *ExecutionContext) error {
 	if c == nil || c.OperandStack == nil {
 		return fmt.Errorf("vm: readhexstring requires an available execution context and operand stack")

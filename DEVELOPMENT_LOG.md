@@ -3243,3 +3243,11 @@
 - 测试分别并入 object/object_test.go 和 vm/vm_test.go，不新增测试文件。
 - 计划：docs/plans/2026-12-21-bytesavailable-unknown-reader-pushback-increment-1618.md。
 - Hosted CI 待验证。
+
+## 2026-12-21 — Increment 1619: readline zero-length rangecheck
+- 增加 readline 零长度目标字符串回归，确认返回 rangecheck。
+- 复用已有测试 helper 验证目标字符串和操作数栈保持不变，并确认输入未被消费，后续较大缓冲区仍能从原始首字节继续读取。
+- 同步修正文档注释：readhexstring 忽略的是所有非十六进制字节，而不仅是 PostScript 空白。
+- 测试并入 vm/vm_test.go，不新增测试文件。
+- 计划：docs/plans/2026-12-21-readline-zero-length-rangecheck-increment-1619.md。
+- Hosted CI 待验证。
