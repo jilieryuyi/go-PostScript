@@ -39774,3 +39774,55 @@ func TestExecutePanicRestoresExecutionBudgetAndRandomState(t *testing.T) {
 		t.Fatalf("interpreter reuse result = %#v, %v; want 1919", got, err)
 	}
 }
+
+func TestExecuteRollsBackSuccessfulReseedWhenLaterOperatorFails(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	initialState := context.randomState
+	failedProgram := &object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(-1)},
+		{Kind: object.OperatorKind, Value: "srand"},
+		{Kind: object.NameKind, Value: "increment-1919-undefined-after-srand", Executable: true},
+	}}
+	err = interpreter.Execute(failedProgram)
+	if !errors.Is(err, ErrUndefinedName) {
+		t.Fatalf("Execute after successful srand = %v, want ErrUndefinedName", err)
+	}
+	if context.randomState != initialState {
+		t.Fatalf("random state after failed reseed transaction = %d, want %d", context.randomState, initialState)
+	}
+	if context.OperandStack.Len() != 0 {
+		t.Fatalf("operand depth after failed reseed transaction = %d, want 0", context.OperandStack.Len())
+	}
+
+	// A successful srand commits its seed, and the next rand must derive from it.
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(-1)},
+		{Kind: object.OperatorKind, Value: "srand"},
+	}}); err != nil {
+		t.Fatalf("successful srand Execute: %v", err)
+	}
+	wantSeed := uint32(randomStateMask)
+	if context.randomState != wantSeed {
+		t.Fatalf("random state after successful reseed = %d, want %d", context.randomState, wantSeed)
+	}
+	wantNext := uint32((1103515245*uint64(wantSeed) + 12345) & randomStateMask)
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "rand"},
+	}}); err != nil {
+		t.Fatalf("rand after committed reseed: %v", err)
+	}
+	got, err := context.OperandStack.Pop()
+	if err != nil || got.Kind != object.IntegerKind || got.Value != int64(wantNext) {
+		t.Fatalf("rand after committed reseed = %#v, %v; want %d", got, err, wantNext)
+	}
+	if context.randomState != wantNext {
+		t.Fatalf("random state after rand = %d, want %d", context.randomState, wantNext)
+	}
+}
