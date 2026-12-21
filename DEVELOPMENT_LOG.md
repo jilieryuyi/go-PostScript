@@ -5983,3 +5983,10 @@
 - Verified snapshot semantics, parent Procedure values, sibling Array alias visibility, and exact destination result.
 - Kept test in vm/vm_test.go; no production change or extra test file.
 - Local Go validation has not been executed; hosted CI must validate the final source SHA.
+
+
+## 2026-12-22 — Increment 2007
+- Added a compact table-driven matrix for nested cross-kind copy offsets and lengths, including both overlap directions, exact alias, disjoint windows, and single-element cases.
+- Expected parent Procedure storage is computed from a pre-copy snapshot, and the exact destination view result is asserted.
+- Kept regression coverage in vm/vm_test.go without production changes or a new test file.
+- Local Go validation has not been executed; hosted CI must validate the final source SHA.

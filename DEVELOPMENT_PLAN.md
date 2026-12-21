@@ -6499,3 +6499,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI acceptance for final source SHA.
 - Plan archive: docs/plans/2026-12-22-reverse-offset-nested-cross-kind-copy-increment-2006.md.
+
+
+## Increment 2007 — Nested cross-kind copy offset/length matrix
+- [x] Added table-driven Array-alias source to nested Procedure destination cases for left/right overlap, exact alias, disjoint windows, and one-element copies.
+- [x] Varied source/destination offsets and copy lengths; expected backing values are computed from an immutable source snapshot.
+- [x] Asserted the exact nested Procedure destination remains the copy result and all parent elements match the snapshot-based expectation.
+- [x] Reused vm/vm_test.go; no production change or additional test file.
+- [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI acceptance for final source SHA.
+- Plan archive: docs/plans/2026-12-22-nested-cross-kind-copy-matrix-increment-2007.md.

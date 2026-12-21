@@ -44561,3 +44561,89 @@ func TestNestedArrayProcedureViewCopyReverseOverlap(t *testing.T) {
 		}
 	}
 }
+
+
+func TestNestedArrayProcedureViewCopyOffsetAndLengthMatrix(t *testing.T) {
+	tests := []struct {
+		name       string
+		source     int
+		destination int
+		count      int
+	}{
+		{name: "left-overlap-short", source: 1, destination: 2, count: 2},
+		{name: "left-overlap-long", source: 1, destination: 2, count: 4},
+		{name: "right-overlap-short", source: 3, destination: 1, count: 2},
+		{name: "right-overlap-long", source: 3, destination: 1, count: 4},
+		{name: "identical-window", source: 2, destination: 2, count: 3},
+		{name: "disjoint-source-before-destination", source: 0, destination: 3, count: 2},
+		{name: "disjoint-source-after-destination", source: 5, destination: 1, count: 2},
+		{name: "single-element", source: 4, destination: 2, count: 1},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			registry := NewStandardOperatorRegistry()
+			ctx, err := NewExecutionContext(12, 2, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			getInterval := func(container object.Object, start, count int64) object.Object {
+				t.Helper()
+				for _, operand := range []object.Object{
+					container,
+					{Kind: object.IntegerKind, Value: start},
+					{Kind: object.IntegerKind, Value: count},
+				} {
+					if err := ctx.OperandStack.Push(operand); err != nil {
+						t.Fatal(err)
+					}
+				}
+				if err := registry.Execute("getinterval", ctx); err != nil {
+					t.Fatalf("getinterval(%d,%d): %v", start, count, err)
+				}
+				view, err := ctx.OperandStack.Pop()
+				if err != nil {
+					t.Fatal(err)
+				}
+				return view
+			}
+
+			children := make([]object.Object, 8)
+			before := make([]int64, len(children))
+			for i := range children {
+				before[i] = int64((i + 1) * 10)
+				children[i] = object.Object{Kind: object.IntegerKind, Value: before[i]}
+			}
+			procedure := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: children}
+			outer := getInterval(procedure, 1, 6)
+			destination := getInterval(outer, int64(tt.destination-1), int64(tt.count))
+			sourceArray, err := object.ArrayViewForIdentity(procedure.Children[tt.source:tt.source+tt.count], procedure.Identity)
+			if err != nil {
+				t.Fatal(err)
+			}
+			source := object.Object{Kind: object.ArrayKind, Value: sourceArray}
+
+			snapshot := append([]int64(nil), before[tt.source:tt.source+tt.count]...)
+			want := append([]int64(nil), before...)
+			copy(want[tt.destination:tt.destination+tt.count], snapshot)
+
+			if err := ctx.OperandStack.Push(source); err != nil {
+				t.Fatal(err)
+			}
+			if err := ctx.OperandStack.Push(destination); err != nil {
+				t.Fatal(err)
+			}
+			if err := registry.Execute("copy", ctx); err != nil {
+				t.Fatalf("copy source offset %d to nested destination offset %d (count %d): %v", tt.source, tt.destination, tt.count, err)
+			}
+			result, err := ctx.OperandStack.Peek(0)
+			if err != nil || !reflect.DeepEqual(result, destination) {
+				t.Fatalf("copy result = %#v, err=%v; want exact nested Procedure destination", result, err)
+			}
+			for i, expected := range want {
+				if got := procedure.Children[i].Value; got != expected {
+					t.Fatalf("Procedure parent[%d] = %v, want %d; full=%#v", i, got, expected, procedure.Children)
+				}
+			}
+		})
+	}
+}
