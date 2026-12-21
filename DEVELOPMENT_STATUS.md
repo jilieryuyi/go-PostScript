@@ -1209,3 +1209,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Reused vm/vm_test.go; no production code change and no additional test file.
 - [ ] gofmt, focused/full tests, Race, Fuzz, Vet, coverage gates, and hosted CI.
 - Source commit: 81ce1d09d33a9be17b66e4f9afbc0a46f08e0cc1; plan archive: docs/plans/2026-12-22-three-level-nested-error-propagation-increment-1901.md.
+
+## Increment 1902 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added ExecutionContext permanent-dictionary initialization failure/retry lifecycle coverage.
+- [x] Verifies no partial references/entries survive failed initialization; same context recovers after capacity repair; repeated initialization preserves established identities and ordering.
+- [x] Verifies recovered context can initialize an interpreter, execute successfully, and release temporary execution resources.
+- [x] Reused vm/vm_test.go; no production code change and no additional test file.
+- [ ] gofmt, focused/full tests, Race, Fuzz, Vet, coverage gates, and hosted CI.
+- Source commit: 55e96745c585710df1650399c40794503d851199; plan archive: docs/plans/2026-12-22-execution-context-dictionary-lifecycle-retry-increment-1902.md.
