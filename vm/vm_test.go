@@ -28877,3 +28877,40 @@ func TestForallUsesSnapshotWhenProcedureMutatesSourceArray(t *testing.T) {
 		t.Fatalf("procedure mutation did not update source array: %#v, %v", got, err)
 	}
 }
+
+func TestInterpreterBootstrapsPostScriptLiteralConstants(t *testing.T) {
+	context, err := NewExecutionContext(8, 2, 24)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct {
+		name  string
+		value object.Object
+	}{
+		{name: "true", value: object.Object{Kind: object.BooleanKind, Value: true}},
+		{name: "false", value: object.Object{Kind: object.BooleanKind, Value: false}},
+		{name: "null", value: object.Object{Kind: object.NullKind}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			key := object.Object{Kind: object.LiteralNameKind, Value: tc.name}
+			got, found, err := context.SystemDictionary.Get(key)
+			if err != nil || !found || got.Kind != tc.value.Kind || got.Value != tc.value.Value {
+				t.Fatalf("systemdict %s = %#v, found=%v, err=%v; want %#v", tc.name, got, found, err, tc.value)
+			}
+			if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+				{Kind: object.NameKind, Value: tc.name, Executable: true},
+			}}); err != nil {
+				t.Fatalf("execute %s: %v", tc.name, err)
+			}
+			got, err = context.OperandStack.Pop()
+			if err != nil || got.Kind != tc.value.Kind || got.Value != tc.value.Value {
+				t.Fatalf("executed %s = %#v, err=%v; want %#v", tc.name, got, err, tc.value)
+			}
+		})
+	}
+}
