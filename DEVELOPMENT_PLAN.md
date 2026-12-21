@@ -6885,9 +6885,9 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-nested-getinterval-access-parity-increment-2057.md.
 ## Increment 2058 — Nested getinterval invalid-bound atomicity
-- [ ] Verify negative start/count and overrun rejection against nested array/string view lengths.
-- [ ] Verify failed interval operations preserve operands and backing storage.
-- [ ] Verify exact-end boundary intervals are accepted for both composite types.
-- [ ] Group tests in vm/vm_test.go; no new test file.
+- [x] Verify negative start/count and overrun rejection against nested array/string view lengths.
+- [x] Verify failed interval operations preserve operands and backing storage.
+- [x] Verify exact-end boundary intervals are accepted for both composite types.
+- [x] Group tests in vm/vm_test.go; no new test file.
 - [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-nested-getinterval-boundary-atomicity-increment-2058.md.
