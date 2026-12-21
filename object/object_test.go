@@ -17502,3 +17502,64 @@ func (r *sequenceThenInvalidReader) Read(p []byte) (int, error) {
 	}
 	return 0, io.EOF
 }
+
+
+func TestFileReadDataAndEOFState(t *testing.T) {
+	t.Run("pushback remains available before deferred EOF", func(t *testing.T) {
+		reader := &dataAndErrorReader{data: []byte("ab"), err: io.EOF}
+		file, err := NewFile(reader, nil, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		var data [2]byte
+		if n, err := file.Read(data[:]); n != 2 || err != nil || string(data[:]) != "ab" {
+			t.Fatalf("Read data with EOF = %d, %q, %v; want 2, ab, nil", n, data, err)
+		}
+		if available, err := file.BytesAvailable(); available != -1 || err != nil {
+			t.Fatalf("BytesAvailable before pushback = %d, %v; want -1, nil", available, err)
+		}
+		if err := file.UnreadByte(); err != nil {
+			t.Fatalf("UnreadByte after data+EOF = %v", err)
+		}
+		if available, err := file.BytesAvailable(); available != 1 || err != nil {
+			t.Fatalf("BytesAvailable with pushed-back byte = %d, %v; want 1, nil", available, err)
+		}
+
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
+			t.Fatalf("Read pushed-back byte = %d, %q, %v; want 1, b, nil", n, one[0], err)
+		}
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read deferred EOF = %d, %v; want 0, EOF", n, err)
+		}
+		if available, err := file.BytesAvailable(); available != -1 || err != nil {
+			t.Fatalf("BytesAvailable after EOF = %d, %v; want -1, nil", available, err)
+		}
+	})
+
+	t.Run("input Flush discards pushback without losing EOF", func(t *testing.T) {
+		reader := &dataAndErrorReader{data: []byte("ab"), err: io.EOF}
+		file, err := NewFile(reader, nil, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var data [2]byte
+		if n, err := file.Read(data[:]); n != 2 || err != nil || string(data[:]) != "ab" {
+			t.Fatalf("Read data with EOF = %d, %q, %v; want 2, ab, nil", n, data, err)
+		}
+		if err := file.UnreadByte(); err != nil {
+			t.Fatalf("UnreadByte before Flush: %v", err)
+		}
+		if err := file.Flush(); err != nil {
+			t.Fatalf("Flush after data+EOF: %v", err)
+		}
+		if available, err := file.BytesAvailable(); available != -1 || err != nil {
+			t.Fatalf("BytesAvailable after Flush = %d, %v; want -1, nil", available, err)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read after Flush = %d, %v; want 0, EOF", n, err)
+		}
+	})
+}
