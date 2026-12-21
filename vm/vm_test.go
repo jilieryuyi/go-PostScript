@@ -41466,3 +41466,37 @@ func TestInterpreterRejectsExecutableArrayWithoutContents(t *testing.T) {
 		t.Fatalf("operand stack depth after interpreter reuse = %d, want 2", context.OperandStack.Len())
 	}
 }
+
+
+func TestInterpreterRejectsProcedureWithoutChildren(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	malformed := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}}
+	if err := context.UserDictionary.Put(object.Object{Kind: object.LiteralNameKind, Value: "broken-procedure"}, malformed); err != nil {
+		t.Fatal(err)
+	}
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.NameKind, Value: "broken-procedure", Executable: true},
+	}})
+	if err == nil || !strings.Contains(err.Error(), "procedure has no valid contents") {
+		t.Fatalf("execute malformed procedure = %v, want invalid procedure contents error", err)
+	}
+	if interpreter.ExecutionStack.Len() != 0 || context.ExecutionStack != nil {
+		t.Fatal("malformed procedure retained pending execution state")
+	}
+	if context.executionGuard.isActive() {
+		t.Fatal("execution guard remained active after malformed procedure failure")
+	}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.IntegerKind, Value: int64(1960)}}}); err != nil {
+		t.Fatalf("interpreter reuse after malformed procedure: %v", err)
+	}
+	if context.OperandStack.Len() != 1 {
+		t.Fatalf("operand stack depth after interpreter reuse = %d, want 1", context.OperandStack.Len())
+	}
+}

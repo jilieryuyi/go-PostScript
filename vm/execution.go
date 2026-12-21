@@ -209,6 +209,9 @@ func pushExecutionObjects(stack *ExecutionStack, values []object.Object) error {
 func scheduleObject(stack *ExecutionStack, value object.Object) error {
 	switch value.Kind {
 	case object.ProcedureKind:
+		if value.Children == nil {
+			return fmt.Errorf("vm: procedure has no valid contents")
+		}
 		return pushExecutionObjects(stack, value.Children)
 	case object.ArrayKind:
 		if !value.Executable {

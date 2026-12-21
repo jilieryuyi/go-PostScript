@@ -1684,3 +1684,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Push-triggered Go CI run #5366 was created for source commit `224eeb746978a470a3615c71caaadb662ad4c529`.
 - [ ] Run #5366 is queued; no validation steps have started, so gofmt/tests/Race/Fuzz/Vet/coverage remain unverified.
 - [ ] Continue monitoring and repair any reported failures.
+
+
+## Increment 1960 — IMPLEMENTED / CI PENDING
+- [x] scheduleObject now rejects ProcedureKind values with absent Children.
+- [x] Valid empty procedures remain supported through non-nil empty Children.
+- [x] Regression test covers dictionary name dispatch, cleanup, guard release, and interpreter reuse.
+- [x] Test added to vm/vm_test.go; no additional test file.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage gates.
+- [ ] Hosted CI acceptance; last observed runs #5363–#5366 remained queued.
+- Plan: `docs/plans/2026-12-22-procedure-payload-validation-increment-1960.md`.
