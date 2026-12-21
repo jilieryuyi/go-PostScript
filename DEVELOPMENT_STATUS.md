@@ -2453,3 +2453,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
 - [ ] Hosted CI terminal result pending.
 - Plan archive: docs/plans/2026-12-22-array-getinterval-access-propagation-increment-2042.md.
+
+
+## Increment 2043 — IMPLEMENTED / VALIDATION PENDING
+- [x] Managed array interval-view aload behavior, access restrictions, and overflow atomicity covered.
+- [x] Managed array interval-view astore alias writes, untouched surrounding elements, exact returned view, and restricted-access atomicity covered.
+- [x] Tests grouped in vm/vm_test.go; no production changes or extra test files.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
+- [ ] Hosted CI terminal result pending.
+- Plan archive: docs/plans/2026-12-22-managed-array-view-aload-astore-increment-2043.md.
