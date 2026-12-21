@@ -3442,7 +3442,7 @@
 
 ## Increment 1605 — IMPLEMENTED / CI PENDING
 - [x] Added close-error regression: underlying error propagates, File remains closed, second Close is rejected, and underlying Close is called once.
-- [x] Added deterministic concurrent Read/Close regression using a blocking reader; Close completes after the active Read.
+- [x] Added deterministic concurrent Read/Close and Write/Close regressions using blocking I/O endpoints; Close completes after each active operation.
 - [x] Tests remain in object/object_test.go; no new test file.
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-file-close-lifecycle-increment-1605.md.
