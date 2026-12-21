@@ -692,3 +692,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Formatting, Go tests, and quality gates pending.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: \`docs/plans/2026-12-22-vm-readline-eof-string-reader-close-once-increment-1806.md\`.
+
+
+## Increment 1807 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added a cross-operator regression: readline CR-lookahead transient error followed by token.
+- [x] Asserted unchanged operands and target string on error, successful token recovery, and open file lifecycle.
+- [x] Reused \`vm/vm_test.go\`; no production change or new test file.
+- [ ] Formatting, Go tests, and quality gates pending.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: \`docs/plans/2026-12-22-vm-readline-cross-operator-transient-error-recovery-increment-1807.md\`.

@@ -4821,3 +4821,11 @@
 - Asserted empty substring, false completion, and exactly one underlying Close.
 - Reused vm/vm_test.go; no production source change or additional test file.
 - Validation and hosted CI pending; no test success is claimed.
+
+
+## 2026-12-22 — Increment 1807: readline transient-error recovery across operators
+- Audited existing readline deferred-CR error recovery coverage.
+- Added a cross-operator regression where readline encounters a one-shot CR-lookahead error and token continues the stream.
+- Asserted stack and target string remain unchanged on error, token reads the expected next name, and the file stays open.
+- Reused vm/vm_test.go; no production change or additional test file.
+- Validation and hosted CI pending; no test success is claimed.

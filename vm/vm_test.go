@@ -30517,6 +30517,71 @@ func (c *vmCountingCloser) Close() error {
 
 
 
+func TestReadLineErrorThenTokenRecoversStream(t *testing.T) {
+	readErr := errors.New("readline CR lookahead transient failure before token")
+	reader := &vmRecoveringErrorReader{
+		data: []byte("a\rZ "), err: readErr, bytesToError: 2,
+	}
+	closer := &vmCountingCloser{}
+	file, err := object.NewFile(reader, nil, closer, object.FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(8, 4, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fileObject := object.Object{Kind: object.FileKind, Value: file}
+	target := object.NewString([]byte("untouched"))
+	targetObject := object.Object{Kind: object.StringKind, Value: target}
+	readLineProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "readline", Executable: true}}}
+	tokenProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+
+	if err := context.OperandStack.Push(fileObject); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(targetObject); err != nil {
+		t.Fatal(err)
+	}
+	before := append([]object.Object(nil), context.OperandStack.values...)
+	if err := interpreter.Execute(readLineProgram); !errors.Is(err, readErr) {
+		t.Fatalf("readline first attempt = %v; want %v", err, readErr)
+	}
+	if !reflect.DeepEqual(context.OperandStack.values, before) {
+		t.Fatalf("readline operands after transient error = %#v; want unchanged %#v", context.OperandStack.values, before)
+	}
+	if got, err := target.Text(); err != nil || got != "untouched" {
+		t.Fatalf("readline target after transient error = %q, %v; want untouched", got, err)
+	}
+	if file.IsClosed() || closer.calls != 0 {
+		t.Fatalf("file lifecycle after transient error = closed %v / %d; want open / 0", file.IsClosed(), closer.calls)
+	}
+
+	context.OperandStack.Clear()
+	if err := context.OperandStack.Push(fileObject); err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(tokenProgram); err != nil {
+		t.Fatalf("token after readline transient error: %v", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("token stack = %#v; want token and true", context.OperandStack.values)
+	}
+	token, flag := context.OperandStack.values[0], context.OperandStack.values[1]
+	if token.Kind != object.LiteralNameKind || token.Value != "Z" ||
+		flag.Kind != object.BooleanKind || flag.Value != true {
+		t.Fatalf("token after readline error = %#v / %#v; want Z / true", token, flag)
+	}
+	if file.IsClosed() || closer.calls != 0 {
+		t.Fatalf("file lifecycle after recovered token = closed %v / %d; want open / 0", file.IsClosed(), closer.calls)
+	}
+}
+
+
 func TestReadLineRecoversAfterDeferredCRError(t *testing.T) {
 	readerErr := errors.New("one-shot CR lookahead error")
 	reader := &vmRecoveringErrorReader{
