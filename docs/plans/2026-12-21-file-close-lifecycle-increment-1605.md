@@ -7,14 +7,15 @@ Verify that File serializes Close with in-flight I/O and that an underlying clos
 - Exercise an underlying closer that returns an error.
 - Verify the File remains closed and refuses subsequent reads after the close error.
 - Verify repeated Close does not call the underlying closer again.
-- Exercise a blocked in-flight Read racing with Close, then verify both complete in a consistent order.
+- Exercise blocked in-flight Read and Write operations racing with Close, then verify each operation completes before the resource is closed.
 - Keep regression tests in object/object_test.go.
 
 ## Acceptance
 - [x] Close error is propagated.
 - [x] File remains closed after underlying Close returns an error.
 - [x] Underlying Close is invoked exactly once.
-- [x] Concurrent Close waits for the in-flight Read and then closes the resource.
+- [x] Concurrent Close waits for in-flight Read and Write operations and then closes the resource.
+- [x] Both concurrency regressions use channels and avoid timing-based sleeps.
 - [x] No new test file is introduced.
 - [ ] Hosted CI: gofmt, full tests, race, fuzz targets, vet, and Lexer/Parser 100% statement coverage.
 
