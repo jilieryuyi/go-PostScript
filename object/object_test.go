@@ -14525,6 +14525,29 @@ func TestFileBytesAvailableKnownUnknownEOFAndAccess(t *testing.T) {
 			t.Fatalf("BytesAvailable for unknown reader = %d, %v; want -1, nil", got, err)
 		}
 	})
+	t.Run("unknown reader with pushed-back byte", func(t *testing.T) {
+		reader := struct{ io.Reader }{Reader: strings.NewReader("x")}
+		file, err := NewFile(reader, nil, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'x' {
+			t.Fatalf("Read = %d, %q, %v; want 1, x, nil", n, one[0], err)
+		}
+		if err := file.UnreadByte(); err != nil {
+			t.Fatal(err)
+		}
+		if got, err := file.BytesAvailable(); err != nil || got != 1 {
+			t.Fatalf("BytesAvailable with pushback and unknown reader = %d, %v; want 1, nil", got, err)
+		}
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'x' {
+			t.Fatalf("Read pushed-back byte = %d, %q, %v; want 1, x, nil", n, one[0], err)
+		}
+		if got, err := file.BytesAvailable(); err != nil || got != -1 {
+			t.Fatalf("BytesAvailable after pushback consumed = %d, %v; want -1, nil", got, err)
+		}
+	})
 	t.Run("EOF after read returns negative one", func(t *testing.T) {
 		file, err := NewFile(strings.NewReader("x"), nil, nil, FileReadOnly)
 		if err != nil {

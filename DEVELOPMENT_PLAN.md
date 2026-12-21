@@ -3134,3 +3134,11 @@
 - [x] Reuse vm/vm_test.go; no new test file.
 - [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and Lexer/Parser 100% statement coverage.
 - Plan: docs/plans/2026-12-21-readline-full-buffer-rangecheck-increment-1617.md.
+
+## Increment 1618 — bytesavailable counts pushback for unknown readers
+- [x] Cover unknown reader availability before and after wrapper pushback.
+- [x] Verify the pushed-back byte is reported as exactly one available byte.
+- [x] Cover both object API and PostScript operator.
+- [x] Reuse object/object_test.go and vm/vm_test.go; no new test files.
+- [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and Lexer/Parser 100% statement coverage.
+- Plan: docs/plans/2026-12-21-bytesavailable-unknown-reader-pushback-increment-1618.md.

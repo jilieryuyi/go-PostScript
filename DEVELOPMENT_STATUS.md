@@ -3540,3 +3540,11 @@
 - [x] Tests remain grouped in vm/vm_test.go.
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-readline-full-buffer-rangecheck-increment-1617.md.
+
+## Increment 1618 — IMPLEMENTED / CI PENDING
+- [x] Added object.File regression for opaque reader + unread byte: availability reports 1, then returns to -1 after consuming the byte.
+- [x] Added VM bytesavailable operator regression for the same case.
+- [x] Existing production implementation already handled this contract; this increment locks it down against regressions.
+- [x] Tests remain grouped in object/object_test.go and vm/vm_test.go; no new test files.
+- [ ] Hosted CI acceptance and any required fixes.
+- Plan: docs/plans/2026-12-21-bytesavailable-unknown-reader-pushback-increment-1618.md.
