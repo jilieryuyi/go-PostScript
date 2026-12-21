@@ -20883,3 +20883,47 @@ func TestReadWriteFileSharedFlushFailureAfterPublishPreservesPushbackForRetry(t 
 		t.Fatalf("Read after successful retry Flush = %d, %v; want stable EOF", n, err)
 	}
 }
+
+
+func TestReadWriteFilePartialSharedWriteErrorPreservesPushbackAndReopensEOF(t *testing.T) {
+	writeErr := errors.New("partial shared write with pushed-back input")
+	stream := &sharedPartialWriteErrorStream{
+		data:     []byte("a"),
+		writeErr: writeErr,
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("initial data+EOF Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if !file.eof || file.pendingErr != io.EOF {
+		t.Fatalf("state after initial Read: eof=%v pendingErr=%v; want deferred EOF", file.eof, file.pendingErr)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte: %v", err)
+	}
+
+	if n, err := file.Write([]byte("bc")); n != 1 || !errors.Is(err, writeErr) {
+		t.Fatalf("partial shared Write = %d, %v; want 1 and original writer error", n, err)
+	}
+	if file.eof || file.pendingErr != nil || !file.hasPending || file.pendingByte != 'a' || file.canUnread {
+		t.Fatalf("state after partial Write: eof=%v pendingErr=%v pending=%v byte=%q canUnread=%v; want reopened stream and retained pushback",
+			file.eof, file.pendingErr, file.hasPending, file.pendingByte, file.canUnread)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 2 {
+		t.Fatalf("BytesAvailable after partial Write = %d, %v; want pushback plus published byte", available, err)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("Read pushed-back byte = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
+		t.Fatalf("Read partially written byte = %d, %q, %v; want 1, b, nil", n, one[0], err)
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after pushback and partial output = %d, %v; want EOF", n, err)
+	}
+}
