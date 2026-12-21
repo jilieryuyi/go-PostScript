@@ -18,4 +18,8 @@ Verify a shared ReadWrite endpoint that accepts some bytes and returns an error 
 - [ ] Run gofmt and focused/full Go tests.
 - [ ] Run Race, configured Fuzz, Vet, coverage gates, and hosted CI; repair failures without stopping development.
 
-Status: planned; implementation pending.
+## Validation status
+- Source test commit `912c165c` is covered by Go CI #5250 (`50861303375`); its `test` job is queued and has no executed steps yet.
+- Local Go validation remains pending because the prior environment could not resolve github.com. No formatting or test pass is claimed.
+
+Status: regression implementation committed; validation pending.
