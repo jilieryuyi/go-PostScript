@@ -5548,3 +5548,9 @@
 - 两个测试继续放在 vm/vm_test.go，没有新增测试文件。
 - 本轮本地 gofmt/测试未运行；等待 hosted CI，不能将排队状态视为通过。
 - 计划：`docs/plans/2026-12-22-exec-array-payload-validation-increment-1957.md`。
+
+
+## 2026-12-22 — CI queue follow-up for Increment 1957
+- 确认 push 事件已创建 Go CI #5363，head SHA 为 `d9e65a996ced5becc3cefec1deac5c74910636f1`。
+- #5363 当前仍为 queued，job 尚未启动；格式、测试、Race、Fuzz、Vet、Lexer/Parser 覆盖率均无结果，不能标记通过。
+- 先继续功能开发，待 runner 开始后检查日志并修复实际失败。

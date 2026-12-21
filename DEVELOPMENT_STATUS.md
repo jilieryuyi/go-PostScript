@@ -1644,5 +1644,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Empty inline array regression verifies successful execution and clean stacks.
 - [x] Tests consolidated in vm/vm_test.go.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, and Lexer/Parser coverage gates.
-- [ ] Hosted CI acceptance; runs #5356–#5362 were queued at last inspection.
+- [ ] Hosted CI acceptance; runs #5356–#5363 are queued; #5363 targets the Increment 1957 source commit.
 - Plan: `docs/plans/2026-12-22-exec-array-payload-validation-increment-1957.md`.
+
+
+## CI queue observation — 2026-12-22
+- [x] Push-triggered Go CI run #5363 was created for source commit `d9e65a996ced5becc3cefec1deac5c74910636f1`.
+- [ ] Run #5363 remains `queued`; no job steps have started, so formatting/tests/Race/Fuzz/Vet/coverage have no result yet.
+- [ ] Continue polling and repair any reported failures; the backlog includes earlier queued runs #5356–#5362.
