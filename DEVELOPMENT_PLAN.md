@@ -3326,3 +3326,14 @@
 - [ ] Run targeted/full tests, gofmt, race, fuzz, Vet, and configured coverage gates; fix failures and continue.
 - [ ] Reconcile hosted CI for source and documentation commits.
 - Plan: docs/plans/2026-12-21-readline-bare-cr-eof-increment-1636.md.
+
+
+## Increment 1637 — readline CR lookahead with deferred EOF
+- [x] Cover CR followed by a non-LF byte when the reader returns data together with io.EOF.
+- [x] Verify readline pushes the lookahead byte back and returns the preceding line as terminated.
+- [x] Verify the file remains open until the pushed-back byte is consumed.
+- [x] Verify the following readline returns the final byte as an unterminated line and observes deferred EOF.
+- [x] Reuse vm/vm_test.go and vmDataAndErrorReader; no new test helper or test file.
+- [ ] Run targeted/full tests, gofmt, race, fuzz, Vet, and configured coverage gates; fix failures and continue.
+- [ ] Reconcile hosted CI for source and documentation commits.
+- Plan: docs/plans/2026-12-21-readline-cr-lookahead-deferred-eof-increment-1637.md.
