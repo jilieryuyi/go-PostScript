@@ -5617,3 +5617,11 @@
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [ ] Validation pending; no local Go execution is claimed.
 - Plan archive: `docs/plans/2026-12-22-callback-panic-restores-caller-execution-stack-increment-1897.md`.
+
+## Increment 1898 — Callback error restores caller execution stack
+- [x] Added a regression for a registered operator returning a sentinel error while a caller-owned ExecutionStack is attached to the context.
+- [x] Verifies errors.Is identity, caller stack identity/sentinel preservation, pending interpreter backing-slot clearing, guard release, and interpreter reuse.
+- [x] Reused existing `vm/vm_test.go`; no production change or additional test file.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [ ] Validation pending; no local Go execution is claimed.
+- Plan archive: `docs/plans/2026-12-22-callback-error-restores-caller-execution-stack-increment-1898.md`.
