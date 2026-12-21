@@ -3062,3 +3062,13 @@
 - 在既有 object/object_test.go 集中增加一次性非 EOF 错误、回退顺序和数据加 EOF 测试；未新增测试文件。
 - 实现提交 d5bfcfd、EOF 状态修正 0561c3e、回归测试 0bc90f1；CI 验收待完成。
 - 计划：docs/plans/2026-12-21-file-reader-deferred-error-increment-1601.md。
+
+
+## 2026-12-21 — Increment 1602: LanguageLevel 1 flushfile
+- 新增 object.File.Flush：验证文件仍打开且具备写权限；若底层 writer 实现 Flush() error 则调用并透传错误；不具备缓冲能力的 writer 视为无需额外刷新。
+- 新增并注册 flushfile，成功刷新后才弹出文件操作数；刷新失败保留操作数。
+- 在现有 object/object_test.go 与 vm/vm_test.go 中集中增加测试，覆盖刷新成功、无缓冲 writer、底层刷新错误、只读/关闭文件拒绝以及操作数原子性。
+- 同时修复 Increment 1601 回归测试缺少 errors 导入的问题，并清理一次重复插入的 flush 测试块。
+- 主要提交：5ecc6ba、c348147、6f176a3、565b718、4d27ce5；计划：cd0d61a。
+- CI 尚在排队，待最新 main 的 Hosted CI 验收。
+- 计划：docs/plans/2026-12-21-postscript-flushfile-increment-1602.md。
