@@ -17,4 +17,4 @@ Verify panic cleanup restores the execution budget, cumulative step counter, and
 - Regression coverage implementation: 100%.
 - Production logic change: not required; the existing deferred Execute transaction restores these protected values.
 - Validation: pending; no local test execution is claimed.
-- Test commit: pending.
+- Test commit: `039f187d2dd0a57eeed46c79885342296422fdac`.
