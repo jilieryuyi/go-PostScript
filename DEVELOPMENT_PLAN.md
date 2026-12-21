@@ -4233,3 +4233,13 @@
 - [ ] Formatting, focused/full tests, race, configured fuzz, Vet, coverage gates, and hosted CI.
 - [ ] Reconcile queued CI runs and fix any evidenced failures.
 - Plan: docs/plans/2026-12-21-object-file-repeated-flush-after-eof-increment-1740.md.
+
+
+## Increment 1741 — shared endpoint output Flush visibility
+- [x] Add a staged shared ReadWrite endpoint whose Flush publishes output to its readable side.
+- [x] Verify File.Flush commits output before draining input, including newly published bytes.
+- [x] Verify endpoint buffers are empty, file remains open, BytesAvailable reports -1, and Read returns EOF.
+- [x] Reuse object/object_test.go; no production change or new test file.
+- [ ] Formatting, focused/full tests, race, configured fuzz, Vet, coverage gates, and hosted CI.
+- [ ] Reconcile queued CI runs and fix any evidenced failures.
+- Plan: docs/plans/2026-12-21-object-file-shared-flush-visibility-increment-1741.md.
