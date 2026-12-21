@@ -3403,3 +3403,7 @@
 - [ ] Run gofmt, targeted/full tests, race, fuzz, Vet, and configured coverage gates; fix failures and continue.
 - [ ] Reconcile hosted CI for source and documentation commits.
 - Plan: docs/plans/2026-12-21-file-token-string-escape-semantics-increment-1643.md.
+
+### Increment 1643 implementation refinement
+- [x] Assert decoded runtime strings through `*object.String.Text()`, not the parser's raw Go string payload.
+- [ ] Hosted validation remains pending.
