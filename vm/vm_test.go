@@ -40524,3 +40524,115 @@ func TestNestedExecuteErrorPreservesSharedCompositeAccessRestrictions(t *testing
 		}
 	}
 }
+
+
+func TestNestedExecuteErrorPreservesSharedCompositeReadOnlyRestrictions(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	outerContext, err := NewExecutionContext(12, 8, 48)
+	if err != nil {
+		t.Fatal(err)
+	}
+	innerContext, err := NewExecutionContext(12, 8, 48)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := outerContext.InitializeDictionaries(registry); err != nil {
+		t.Fatal(err)
+	}
+	if err := innerContext.InitializeDictionaries(registry); err != nil {
+		t.Fatal(err)
+	}
+	outer, err := NewInterpreter(outerContext, registry, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	inner, err := NewInterpreter(innerContext, registry, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	key := func(name string) object.Object {
+		return object.Object{Kind: object.LiteralNameKind, Value: name}
+	}
+	array := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(11)}})
+	str := object.StringFromText("read-only")
+	dictionary, err := object.NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := dictionary.Put(key("initial"), object.Object{Kind: object.IntegerKind, Value: int64(12)}); err != nil {
+		t.Fatal(err)
+	}
+	innerFailure := errors.New("increment-1926-inner-error-after-readonly")
+	if err := registry.Register("increment-1926-mark-shared-composites-readonly-then-fail", func(ctx *ExecutionContext) error {
+		for _, value := range []object.Object{
+			{Kind: object.ArrayKind, Value: array},
+			{Kind: object.StringKind, Value: str},
+			{Kind: object.DictionaryKind, Value: dictionary},
+		} {
+			if err := ctx.OperandStack.Push(value); err != nil {
+				return err
+			}
+			if err := registry.Execute("readonly", ctx); err != nil {
+				return err
+			}
+		}
+		return innerFailure
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	handled := false
+	if err := registry.Register("increment-1926-run-inner-readonly", func(*ExecutionContext) error {
+		nestedErr := inner.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.OperatorKind, Value: "increment-1926-mark-shared-composites-readonly-then-fail"},
+		}})
+		if !errors.Is(nestedErr, innerFailure) {
+			return fmt.Errorf("inner Execute error = %v, want readonly mutation error", nestedErr)
+		}
+		if array.Access() != object.ReadOnly || str.Access() != object.ReadOnly || dictionary.Access() != object.ReadOnly {
+			return fmt.Errorf("shared read-only restrictions were rolled back: array=%v string=%v dictionary=%v", array.Access(), str.Access(), dictionary.Access())
+		}
+		if value, err := array.Get(0); err != nil || value.Value != int64(11) {
+			return fmt.Errorf("read-only array read = %#v, %v", value, err)
+		}
+		if value, err := str.Text(); err != nil || value != "read-only" {
+			return fmt.Errorf("read-only string read = %q, %v", value, err)
+		}
+		if value, found, err := dictionary.Get(key("initial")); err != nil || !found || value.Value != int64(12) {
+			return fmt.Errorf("read-only dictionary read = %#v, found=%v, err=%v", value, found, err)
+		}
+		if err := array.Put(0, object.Object{Kind: object.IntegerKind, Value: int64(13)}); err == nil {
+			return errors.New("read-only array accepted a write after nested error")
+		}
+		if err := str.Put(0, 'R'); err == nil {
+			return errors.New("read-only string accepted a write after nested error")
+		}
+		if err := dictionary.Put(key("written"), object.Object{Kind: object.IntegerKind, Value: int64(14)}); err == nil {
+			return errors.New("read-only dictionary accepted a write after nested error")
+		}
+		handled = true
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := outer.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "increment-1926-run-inner-readonly"},
+	}}); err != nil {
+		t.Fatalf("outer Execute after handled inner readonly error: %v", err)
+	}
+	if !handled {
+		t.Fatal("outer callback did not handle inner readonly error")
+	}
+	for name, context := range map[string]*ExecutionContext{"outer": outerContext, "inner": innerContext} {
+		if context.ExecutionStack != nil || context.executionGuard.isActive() {
+			t.Errorf("%s context retained execution resources", name)
+		}
+	}
+	for name, interpreter := range map[string]*Interpreter{"outer": outer, "inner": inner} {
+		if interpreter.ExecutionStack.Len() != 0 {
+			t.Errorf("%s interpreter retained execution objects", name)
+		}
+	}
+}
