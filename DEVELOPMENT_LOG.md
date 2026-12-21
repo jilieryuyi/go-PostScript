@@ -5137,3 +5137,10 @@
 
 - CI run 50869610359 for test commit ee79f3d8 remains queued; test job has not started. No pass/fail conclusion is available.
 
+
+
+## Increment 1886 — forall array/string operand overflow
+- Audited the shared forall marker path after Increment 1885's dictionary-specific regression.
+- Added grouped array and string cases for the width-one forall path, asserting that the first value remains on the operand stack when the next iteration cannot fit.
+- Reused vm/vm_test.go; no production code change or new test file.
+- Validation is pending hosted CI; local Go commands were not executed in this environment.

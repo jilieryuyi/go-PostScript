@@ -1086,3 +1086,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 
 - CI run 50869610359 (test commit ee79f3d8): queued; test job queued, no steps started. Validation pending.
 
+
+
+## Increment 1886 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added table-driven array/string forall overflow coverage to existing vm/vm_test.go.
+- [x] Verified first iteration value survives ErrStackOverflow with a one-slot operand stack.
+- [x] No production change or additional test file.
+- [ ] gofmt, focused/full tests, Race, Fuzz, Vet, coverage gates, and hosted CI.
+- Plan: docs/plans/2026-12-22-forall-array-string-stack-overflow-increment-1886.md.

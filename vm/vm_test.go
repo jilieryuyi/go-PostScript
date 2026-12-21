@@ -28990,6 +28990,30 @@ func TestForallUsesDictionarySnapshotWhenProcedureMutatesSourceDictionary(t *tes
 	}
 }
 
+func TestForallSingleValueIterationOverflowPreservesCurrentValue(t *testing.T) {
+	tests := []struct {
+		name  string
+		value object.Object
+		want  object.Object
+	}{
+		{name: "array", value: object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}, {Kind: object.IntegerKind, Value: int64(2)}})}, want: object.Object{Kind: object.IntegerKind, Value: int64(1)}},
+		{name: "string", value: object.Object{Kind: object.StringKind, Value: object.StringFromText("ab")}, want: object.Object{Kind: object.IntegerKind, Value: int64('a')}},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			context, err := NewExecutionContext(1, 2, 80)
+			if err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
+			if err != nil { t.Fatal(err) }
+			err = interpreter.Execute(&object.Program{Objects: []object.Object{tc.value, {Kind: object.ProcedureKind}, {Kind: object.NameKind, Value: "forall", Executable: true}}})
+			if !errors.Is(err, ErrStackOverflow) { t.Fatalf("forall error=%v want ErrStackOverflow", err) }
+			if context.OperandStack.Len() != 1 { t.Fatalf("forall left %d operands, want first iteration value", context.OperandStack.Len()) }
+			got, err := context.OperandStack.Peek(0)
+			if err != nil || got.Kind != tc.want.Kind || got.Value != tc.want.Value { t.Fatalf("preserved forall value=%#v,%v want=%#v", got, err, tc.want) }
+		})
+	}
+}
+
 func TestForallDictionaryIterationOverflowPreservesCurrentPair(t *testing.T) {
 	dictionary, err := object.NewDictionary(2)
 	if err != nil {
