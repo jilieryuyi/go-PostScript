@@ -16674,13 +16674,14 @@ type blockingFileCloser struct {
 	started chan struct{}
 	release chan struct{}
 	calls   int
+	err     error
 }
 
 func (c *blockingFileCloser) Close() error {
 	c.calls++
 	close(c.started)
 	<-c.release
-	return nil
+	return c.err
 }
 
 type blockingFileReader struct {
@@ -17929,5 +17930,57 @@ func TestFileCloseSerializesWaitingReadBehindCloseFlush(t *testing.T) {
 	}
 	if flusher.calls != 1 || closer.calls != 1 || !file.IsClosed() {
 		t.Fatalf("Flush calls=%d Close calls=%d closed=%v; want 1, 1, true", flusher.calls, closer.calls, file.IsClosed())
+	}
+}
+
+
+func TestFileCloseSerializesWaitingWriteWhenEndpointCloseFails(t *testing.T) {
+	closeErr := errors.New("blocked endpoint close failed")
+	closer := &blockingFileCloser{
+		started: make(chan struct{}),
+		release: make(chan struct{}),
+		err:     closeErr,
+	}
+	var output bytes.Buffer
+	file, err := NewFile(nil, &output, closer, FileWriteOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	closeResult := make(chan error, 1)
+	go func() { closeResult <- file.Close() }()
+	<-closer.started
+
+	writeStarted := make(chan struct{})
+	writeResult := make(chan error, 1)
+	go func() {
+		close(writeStarted)
+		n, err := file.Write([]byte("late"))
+		if n != 0 || err == nil || !strings.Contains(err.Error(), "closed") {
+			writeResult <- fmt.Errorf("Write behind Close = %d, %v; want closed-file error", n, err)
+			return
+		}
+		writeResult <- nil
+	}()
+	<-writeStarted
+
+	close(closer.release)
+	if err := <-closeResult; !errors.Is(err, closeErr) {
+		t.Fatalf("Close = %v; want endpoint close error %v", err, closeErr)
+	}
+	if err := <-writeResult; err != nil {
+		t.Fatal(err)
+	}
+	if output.Len() != 0 {
+		t.Fatalf("writer received %q after Close began; want no writes", output.String())
+	}
+	if closer.calls != 1 || !file.IsClosed() {
+		t.Fatalf("endpoint Close calls=%d closed=%v; want 1, true", closer.calls, file.IsClosed())
+	}
+	if err := file.Close(); err != nil {
+		t.Fatalf("repeated Close = %v; want nil", err)
+	}
+	if closer.calls != 1 {
+		t.Fatalf("repeated Close called endpoint %d times; want 1", closer.calls)
 	}
 }
