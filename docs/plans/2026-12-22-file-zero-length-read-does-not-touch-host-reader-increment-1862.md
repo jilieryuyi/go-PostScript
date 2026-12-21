@@ -1,0 +1,16 @@
+# Increment 1862 — zero-length Read never touches the host reader
+
+## Goal
+Verify the zero-length Read fast path is a strict no-I/O operation, not merely a return of (0, nil). This protects scripted/one-shot readers and ensures data or errors remain available to the next non-empty read.
+
+## Coverage
+- Add a case to the existing zero-length Read tests in object/object_test.go using sequenceFileReader.
+- Verify nil and empty slices do not increment readCalls or consume scripted results.
+- Then perform a non-empty Read and verify the original data+error result is delivered with the established deferred-error contract.
+- Reuse existing fixture and test file; no new fixture or test file.
+
+## Progress
+- [ ] Add no-host-I/O regression assertions.
+- [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI; repair failures.
+
+Status: planned; implementation pending.
