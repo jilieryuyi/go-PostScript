@@ -5305,5 +5305,5 @@
 - [x] Extend the existing `transientDiscardReader` fixture with opt-in partial-discard behavior; default behavior remains unchanged for prior tests.
 - [x] Add a case to the existing File Flush test group: Discard consumes a positive prefix and returns an error; wrapper pushback remains intact, is replayed once, and a retry drains the remaining buffered input to stable EOF.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
-- [x] Go CI #5258 (`50863016007`) covers regression commit `38e16649`; its `test` job is queued with no steps. Earlier #5257, #5256, #5253, #5252, and #5250 are also queued. Fresh `git ls-remote` failed on github.com DNS resolution, so gofmt/tests remain unrun.
+- [x] Go CI #5258 (`50863016007`) covers initial regression commit `38e16649`; #5259 (`50863046776`) covers follow-up assertion correction `4093a0d0`. Both `test` jobs are queued with no steps. Earlier #5257, #5256, #5253, #5252, and #5250 are also queued. Fresh `git ls-remote` failed on github.com DNS resolution, so gofmt/tests remain unrun.
 - Plan: `docs/plans/2026-12-22-file-flush-partial-discard-error-retry-increment-1863.md`. Regression coverage committed; validation pending.
