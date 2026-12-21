@@ -26430,3 +26430,98 @@ func TestIntervalIntegerExtremeCombinationsAreAtomic(t *testing.T) {
 		}
 	})
 }
+
+
+func TestAloadAstoreAccessAndStackAtomicity(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+
+	t.Run("aload readable and restricted access modes", func(t *testing.T) {
+		for _, tc := range []struct {
+			name string
+			access object.Access
+			wantError bool
+		}{
+			{name: "read write", access: object.ReadWrite},
+			{name: "read only", access: object.ReadOnly},
+			{name: "execute only", access: object.ExecuteOnly, wantError: true},
+			{name: "no access", access: object.NoAccess, wantError: true},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				array := object.ArrayFrom([]object.Object{
+					{Kind: object.IntegerKind, Value: int64(11)},
+					{Kind: object.IntegerKind, Value: int64(22)},
+				})
+				if err := array.SetAccess(tc.access); err != nil { t.Fatal(err) }
+				arrayObject := object.Object{Kind: object.ArrayKind, Value: array}
+				ctx, err := NewExecutionContext(4, 2, 20)
+				if err != nil { t.Fatal(err) }
+				if err := ctx.OperandStack.Push(arrayObject); err != nil { t.Fatal(err) }
+				before := append([]object.Object(nil), ctx.OperandStack.values...)
+				err = registry.Execute("aload", ctx)
+				if tc.wantError {
+					if err == nil { t.Fatal("aload unexpectedly accepted unreadable array") }
+					if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("failed aload changed operand stack") }
+					return
+				}
+				if err != nil { t.Fatal(err) }
+				want := []object.Object{{Kind: object.IntegerKind, Value: int64(11)}, {Kind: object.IntegerKind, Value: int64(22)}, arrayObject}
+				if !reflect.DeepEqual(ctx.OperandStack.values, want) { t.Fatalf("aload stack=%#v; want %#v", ctx.OperandStack.values, want) }
+			})
+		}
+	})
+
+	t.Run("astore only accepts writable destinations", func(t *testing.T) {
+		for _, tc := range []struct {
+			name string
+			access object.Access
+		}{
+			{name: "read only", access: object.ReadOnly},
+			{name: "execute only", access: object.ExecuteOnly},
+			{name: "no access", access: object.NoAccess},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				array := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(90)}})
+				if err := array.SetAccess(tc.access); err != nil { t.Fatal(err) }
+				arrayObject := object.Object{Kind: object.ArrayKind, Value: array}
+				value := object.Object{Kind: object.IntegerKind, Value: int64(17)}
+				ctx, err := NewExecutionContext(4, 2, 20)
+				if err != nil { t.Fatal(err) }
+				_ = ctx.OperandStack.Push(value)
+				_ = ctx.OperandStack.Push(arrayObject)
+				before := append([]object.Object(nil), ctx.OperandStack.values...)
+				if err := registry.Execute("astore", ctx); err == nil { t.Fatal("astore unexpectedly accepted restricted destination") }
+				if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("failed astore changed operand stack") }
+				if got, err := array.Get(0); err == nil || tc.access == object.ReadOnly && got.Value != int64(90) {
+					if tc.access == object.ReadOnly { t.Fatalf("failed astore changed array: %#v", got) }
+				}
+			})
+		}
+	})
+
+	t.Run("aload overflow preserves original array operand", func(t *testing.T) {
+		array := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}, {Kind: object.IntegerKind, Value: int64(2)}})
+		arrayObject := object.Object{Kind: object.ArrayKind, Value: array}
+		ctx, err := NewExecutionContext(2, 2, 20)
+		if err != nil { t.Fatal(err) }
+		_ = ctx.OperandStack.Push(arrayObject)
+		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		if err := registry.Execute("aload", ctx); !errors.Is(err, ErrStackOverflow) { t.Fatalf("aload error=%v; want %v", err, ErrStackOverflow) }
+		if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("aload overflow changed operand stack") }
+	})
+
+	t.Run("empty managed and inline arrays round trip", func(t *testing.T) {
+		for _, representation := range []string{"managed", "inline"} {
+			t.Run(representation, func(t *testing.T) {
+				arrayObject := object.Object{Kind: object.ArrayKind}
+				if representation == "managed" { arrayObject.Value = object.ArrayFrom(nil) }
+				ctx, err := NewExecutionContext(2, 2, 20)
+				if err != nil { t.Fatal(err) }
+				_ = ctx.OperandStack.Push(arrayObject)
+				if err := registry.Execute("aload", ctx); err != nil { t.Fatalf("empty aload: %v", err) }
+				if !reflect.DeepEqual(ctx.OperandStack.values, []object.Object{arrayObject}) { t.Fatalf("empty aload stack=%#v", ctx.OperandStack.values) }
+				if err := registry.Execute("astore", ctx); err != nil { t.Fatalf("empty astore: %v", err) }
+				if !reflect.DeepEqual(ctx.OperandStack.values, []object.Object{arrayObject}) { t.Fatalf("empty astore stack=%#v", ctx.OperandStack.values) }
+			})
+		}
+	})
+}
