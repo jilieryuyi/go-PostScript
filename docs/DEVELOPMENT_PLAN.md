@@ -7694,3 +7694,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Inspect hosted CI and repair evidenced failures; queued runs do not block development.
 - Status: test commit `f577355`; hosted validation pending.
 - Plan: `docs/plans/2026-12-21-bos-extended-header-crlf-payload-increment-1688.md`.
+
+
+## Increment 1689 — CRLF wholly inside extended BOS size read
+- [x] Add a regression case with CRLF wholly contained in the staged four-byte extended-size field.
+- [x] Assert the extended-size bounds error occurs after all header bytes are consumed.
+- [x] Assert exact final cursor position and that no deferred CRLF state remains.
+- [x] Reuse `lexer/lexer_test.go`; no new test file.
+- [ ] Run gofmt, focused tests, full tests, Race, configured Fuzz jobs, Vet, and Lexer/Parser coverage gates.
+- [ ] Inspect hosted CI and repair evidenced failures; queued runs do not block development.
+- Status: test commit `bfe1079`; hosted validation pending.
+- Plan: `docs/plans/2026-12-21-bos-extended-size-crlf-increment-1689.md`.
