@@ -2616,3 +2616,12 @@
 - [x] Positive/negative infinity are valid distinct real keys.
 - [x] Positive 2^63 real does not alias int64 maximum.
 - [ ] Hosted CI acceptance.
+
+
+## Increment 1563 — negative int64 dictionary-key boundary
+- [x] Exact real -2^63 aliases the minimum int64 key during dictionary copy.
+- [x] The next representable real below -2^63 remains a distinct key.
+- [x] Reused vm/vm_test.go; no new test file or production change.
+- [ ] Focused and full test execution.
+- [ ] Hosted CI acceptance for the final source SHA.
+- Plan: docs/plans/2026-12-21-postscript-negative-int64-key-boundary-increment-1563.md.

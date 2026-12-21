@@ -2646,3 +2646,10 @@
 - Added signed-zero equality, positive/negative infinity distinction, and positive 2^63 versus int64 maximum tests.
 - Reused vm/vm_test.go; production code unchanged.
 - Hosted CI validation pending.
+
+
+## 2026-12-21 — Increment 1563 negative int64 dictionary-key boundary
+- Added the exact -2^63 real/int64 minimum alias regression for VM dictionary copy.
+- Added the adjacent representable float below -2^63 to prove out-of-range values remain distinct.
+- Reused vm/vm_test.go; no production change and no new test file.
+- Hosted CI validation pending.

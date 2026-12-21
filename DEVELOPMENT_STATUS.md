@@ -3003,3 +3003,11 @@
 - [x] Added encoded system-name dictionary-copy alias coverage.
 - [x] Added signed-zero, infinity, and int64 upper-bound key tests.
 - [ ] Hosted CI acceptance.
+
+
+## Increment 1563 — IMPLEMENTED / CI PENDING
+- [x] Exact negative 2^63 integer/real key alias covered through VM dictionary copy.
+- [x] Next representable float below negative 2^63 remains distinct from int64 minimum.
+- [x] Tests remain in vm/vm_test.go; no new test file or production code change.
+- [ ] Focused VM tests and full Go test suite.
+- [ ] Hosted CI acceptance.
