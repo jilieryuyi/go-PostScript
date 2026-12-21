@@ -363,17 +363,18 @@ func (f *File) Flush() error {
 			return fmt.Errorf("object: file is not writable")
 		}
 		if flusher, ok := f.writer.(interface{ Flush() error }); ok {
-			if err := flusher.Flush(); err != nil {
-				return err
-			}
-			// A shared endpoint may publish newly written bytes during Flush.
-			// Reopen its read side before the input-drain phase so a previously
-			// latched EOF cannot hide data committed by the output flush.
+			flushErr := flusher.Flush()
+			// Flush may publish data before returning an error. For a shared
+			// endpoint, invalidate stale read-side EOF regardless of the result
+			// so callers can still read any bytes the writer made visible.
 			if f.sharedIO {
 				f.eof = false
 				if f.pendingErr == io.EOF {
 					f.pendingErr = nil
 				}
+			}
+			if flushErr != nil {
+				return flushErr
 			}
 		}
 	}
