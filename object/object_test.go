@@ -19700,3 +19700,54 @@ func TestFileReadWriteSharedPartialFailedFlushCanRetryWithoutLosingData(t *testi
 	}
 }
 
+func TestFileReadWriteSharedRepeatedPartialFlushRetriesDoNotDuplicateBytes(t *testing.T) {
+	flushErr := errors.New("partial flush failed")
+	stream := &sharedFlushAppendStream{
+		readable:   []byte("old"),
+		staged:     []byte("new"),
+		flushErr:   flushErr,
+		flushLimit: 1,
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var data [3]byte
+	if n, err := file.Read(data[:]); n != 3 || err != nil || string(data[:n]) != "old" {
+		t.Fatalf("initial Read = %d, %q, %v; want 3, old, nil", n, data[:n], err)
+	}
+	if n, err := file.Read(data[:]); n != 0 || err != io.EOF {
+		t.Fatalf("initial EOF Read = %d, %v; want EOF", n, err)
+	}
+
+	for attempt, want := range []string{"n", "e"} {
+		if err := file.Flush(); !errors.Is(err, flushErr) {
+			t.Fatalf("Flush attempt %d = %v; want %v", attempt+1, err, flushErr)
+		}
+		if got := string(stream.readable); got != want {
+			t.Fatalf("readable after Flush attempt %d = %q; want %q", attempt+1, got, want)
+		}
+		if n, err := file.Read(data[:]); n != 1 || err != nil || string(data[:n]) != want {
+			t.Fatalf("Read after Flush attempt %d = %d, %q, %v; want 1, %q, nil", attempt+1, n, data[:n], err, want)
+		}
+		if n, err := file.Read(data[:]); n != 0 || err != io.EOF {
+			t.Fatalf("EOF after Flush attempt %d = %d, %v; want EOF", attempt+1, n, err)
+		}
+	}
+
+	stream.flushErr = nil
+	if err := file.Flush(); err != nil {
+		t.Fatalf("final Flush retry: %v", err)
+	}
+	if stream.flushes != 3 || len(stream.readable) != 0 || len(stream.staged) != 0 {
+		t.Fatalf("after final retry: flushes=%d readable=%q staged=%q; want 3 and empty buffers", stream.flushes, stream.readable, stream.staged)
+	}
+	if !file.eof || file.pendingErr != io.EOF {
+		t.Fatalf("state after final retry = eof:%v pendingErr:%v; want EOF", file.eof, file.pendingErr)
+	}
+	if n, err := file.Read(data[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after final retry = %d, %v; want stable EOF", n, err)
+	}
+}
+
