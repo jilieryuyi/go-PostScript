@@ -9069,3 +9069,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 验证数据先交付、伴随错误延迟至后续读取；首次调用保留操作数与目标字符串；重试正确恢复，hex 高位 nibble 按错误中断语义丢弃；重试读到 EOF 后关闭一次。
 - [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、Lexer/Parser 覆盖率和 CI 待验收。
 - 测试提交：`61531d6`、`a7bc4d9`；计划提交：`bfaa456`。实现完成度 100%，验证待完成。
+
+
+## Increment 1817 — coincident data-plus-EOF deferral
+
+- [x] 在 `vm/vm_test.go` 集中增加 `readstring` / `readhexstring` 最后一个字节与 `io.EOF` 同次返回的精确填充测试。
+- [x] 验证字符串操作返回完整数据 / true 时文件仍打开且未调用 Close；后续 `read` 才观察延迟 EOF、关闭一次并返回 false。
+- [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、Lexer/Parser 覆盖率与 CI 待验收。
+- 测试提交：`7b30a04`；计划提交：`61913cf`；计划状态更新：`d2fd594`。实现完成度 100%，验证待完成。
