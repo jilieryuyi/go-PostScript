@@ -3807,3 +3807,13 @@
 - [ ] Targeted/full tests, gofmt, race, configured fuzz, Vet, and Lexer/Parser 100% coverage acceptance.
 - [ ] Hosted CI reconciliation and any required fixes.
 - Plan: docs/plans/2026-12-21-file-token-bos-boundaries-increment-1647.md.
+
+
+## Increment 1648 — IMPLEMENTED / CI PENDING
+- [x] Added truncated BOS header and truncated object-record file-token cases.
+- [x] Asserted token errors leave the original file operand untouched.
+- [x] Asserted EOF closes each file exactly once.
+- [x] Reused vm/vm_test.go; no new test file/helper.
+- [ ] Targeted/full tests, gofmt, race, configured fuzz, Vet, and Lexer/Parser 100% coverage acceptance.
+- [ ] Hosted CI reconciliation and any required fixes.
+- Plan: docs/plans/2026-12-21-file-token-truncated-bos-atomicity-increment-1648.md.
