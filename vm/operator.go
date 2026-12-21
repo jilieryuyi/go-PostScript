@@ -2749,7 +2749,7 @@ func isPostScriptTokenDelimiter(value byte) bool {
 	case '(', ')', '<', '>', '[', ']', '{', '}', '/', '%':
 		return true
 	default:
-		return false
+		return value >= 128 && value <= 159
 	}
 }
 
