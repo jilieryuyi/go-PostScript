@@ -5603,3 +5603,8 @@
 - 保留无 Identity 的手工构造空过程兼容性；在现有 vm/vm_test.go 扩展 marker 表驱动测试并增加 repeat 集成回归。
 - 本地格式化与测试未执行，等待 CI 验证。
 - 计划：`docs/plans/2026-12-22-control-marker-procedure-payload-validation-increment-1961.md`。
+
+
+## 2026-12-22 — Increment 1961 CI follow-up
+- 最新 Actions 列表显示 #5367 queued，head SHA 对应上一轮代码提交 `28ca49b...`，并非本轮提交。
+- 本轮提交 `587d1c0fc5cabcf89f6f10c32e25e77dfe417486` 尚未观察到对应 workflow run；测试验证仍待 CI。
