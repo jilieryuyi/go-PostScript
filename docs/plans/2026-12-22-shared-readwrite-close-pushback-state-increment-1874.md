@@ -14,7 +14,7 @@ Ensure closing a shared ReadWrite File with an unread byte pending releases the 
 - [ ] focused Close/UnreadByte tests
 - [ ] full `go test ./...`
 - [ ] Race, configured Fuzz, Vet, coverage gates
-- [ ] hosted Go CI
+- [x] Hosted Go CI #5270 (`50866252809`) created for test commit `0a7e8882`; job state pending recheck.
 
 ## Progress
 - [x] Regression test added in existing object test file.
