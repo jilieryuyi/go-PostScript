@@ -2656,3 +2656,10 @@
 - [x] Hosted #4028 found two malformed test composite literals missing the explicit object.Object type in VM dictionary-copy error cases.
 - [x] Corrected both test fixtures; production code is unchanged.
 - [ ] Verify full test, race, and vet stages on the newest isolated CI run.
+
+## Increment 1566 — get/put incomplete-context safety
+- [x] Audit direct execution-context guards across dictionary and composite access operators.
+- [x] Add consistent nil-context and missing-operand-stack validation to get and put.
+- [x] Add regression coverage in existing vm/vm_test.go; no additional test file.
+- [ ] Verify gofmt, full tests, race, fuzz, and vet through hosted CI.
+- Plan: docs/plans/2026-12-21-postscript-get-put-context-guards-increment-1566.md.

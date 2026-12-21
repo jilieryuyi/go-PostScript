@@ -2684,3 +2684,9 @@
 - The full test step had been skipped by the earlier gofmt failure; race and vet subsequently exposed the compile errors.
 - Corrected both malformed test fixtures; no production behavior changes.
 - Latest isolated CI run is pending.
+
+## 2026-12-21 — Increment 1566 get/put context guards
+- Audited direct invocation guards: known and undef already rejected nil contexts/missing operand stacks; get and put did not.
+- Added matching validation to get and put and consolidated regression coverage in vm/vm_test.go.
+- Production behavior for valid execution contexts is unchanged; malformed direct calls now return errors instead of panicking.
+- Hosted CI pending.
