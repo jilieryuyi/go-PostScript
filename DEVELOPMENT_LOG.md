@@ -5464,3 +5464,13 @@
 - 测试提交：`08f4498507bb4dfedd4177638a33b06b209ed66d`。该提交的 workflow 查询暂未返回运行记录；此前 #5348/#5349 仍 queued。
 - 本轮未执行本地 Go 测试，不宣称 gofmt、Race、Fuzz 或 Vet 已通过。
 - 计划归档：docs/plans/2026-12-22-cvs-cvrs-conversion-semantics-increment-1947.md。
+
+
+## 2026-12-22 — Increment 1948: cvi/cvr conversion boundary audit
+- 审计 `cvi` 整数/实数/字符串转换、向零截断、int64 边界及精确十进制解析路径。
+- 审计 `cvr` 整数/实数/字符串转换，以及 NaN/±Infinity 拒绝规则。
+- 在现有 `TestConversionsAndAccessFailuresPreserveOperands` 中补充 malformed integer/real payload、不可读字符串、NaN 和正负 Infinity 场景。
+- 将失败断言从仅检查栈深度增强为比较完整操作数栈，确保失败不改变任何操作数。
+- 测试提交：`87216cd61ff02def1035992e07cce9b414a64cb8`。该提交的 workflow 查询暂未返回运行记录。
+- 测试仍集中在 `vm/vm_test.go`，未新增测试文件，也未改生产代码。本轮未执行本地 Go 测试，不宣称 gofmt、Race、Fuzz 或 Vet 已通过。
+- 计划归档：docs/plans/2026-12-22-cvi-cvr-conversion-boundaries-increment-1948.md。
