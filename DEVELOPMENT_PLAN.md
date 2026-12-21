@@ -4542,13 +4542,13 @@
 
 
 ## Increment 1771 — Read EOF/data/pushback state audit
-- [ ] Audit the Reader contract when Read returns data together with io.EOF, including deferred EOF delivery and exact UnreadByte behavior.
-- [ ] Cross-check BytesAvailable before/while/after pushback and EOF, and ensure availability queries do not consume state.
-- [ ] Cross-check input Flush after data-plus-EOF and pending pushback; distinguish already-observed EOF from remaining buffered bytes.
-- [ ] Add only missing regression cases to existing object/object_test.go; do not create a new test file.
-- [ ] Run focused/full tests, race, configured fuzz, Vet, gofmt, and coverage gates.
-- [ ] Reconcile Go CI run #5131 (run 50832377408) for source SHA db0c1fe6ed8162230824cd214b42478336506dc6; it is currently queued with no executed job steps.
-- Status: planned; source work is gated on completion of #5131 to avoid cancelling the in-flight validation.
+- [x] Audit the Reader contract when Read returns data together with io.EOF, including deferred EOF delivery and exact UnreadByte behavior.
+- [x] Cross-check BytesAvailable before/while/after pushback and EOF, and ensure availability queries do not consume state.
+- [x] Cross-check input Flush after data-plus-EOF and pending pushback; distinguish already-observed EOF from remaining buffered bytes.
+- [x] Add three grouped regression subtests to existing object/object_test.go; do not create a new test file.
+- [ ] Run focused/full tests, race, configured fuzz, Vet, gofmt, and coverage gates (hosted CI has not started).
+- [ ] Reconcile Go CI runs #5131–#5133 (run IDs 50832377408, 50832883743, 50833211185); all are queued with no executed job steps.
+- Status: implementation complete; validation pending because hosted runners have not started. Source pushes are continuing to honor the request not to block development on queued CI.
 
 
 ### Increment 1771 progress update
@@ -4559,3 +4559,10 @@
 - [ ] Focused/full tests, race, fuzz, Vet, formatting, and coverage gates.
 - [ ] Hosted CI #5132 (run 50832883743) for source SHA ef16f11dd8b3f54b70fccea3e3ea7059cf3d294f; queued at the latest check. Earlier #5131 (run 50832377408) remains queued for predecessor SHA db0c1fe6ed8162230824cd214b42478336506dc6.
 - Progress: 4/6 implementation/audit items complete (67%); validation pending.
+
+
+### Increment 1771 follow-up — larger destination pushback
+- [x] Added a third regression subtest proving a pushed-back byte is returned alone when Read receives a larger destination and a deferred EOF is pending.
+- [x] Kept the case inside object/object_test.go.
+- [ ] Validate with gofmt, focused/full tests, race, fuzz, Vet, and coverage.
+- [ ] CI #5133 (run 50833211185) queued for source SHA a96a2c3893cf438ccefc933a109799ed72898dc3.
