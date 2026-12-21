@@ -8,6 +8,7 @@ Bootstrap the language-defined `true`, `false`, and `null` values in `systemdict
 - [x] Include the constants in the system dictionary capacity calculation.
 - [x] Verify dictionary lookup returns the correct object kind and payload.
 - [x] Verify executable-name resolution evaluates each predefined name to its literal value.
+- [x] Verify a userdict definition can shadow a predefined constant through ordinary dictionary lookup.
 - [x] Keep all VM regression coverage in the existing `vm/vm_test.go`.
 - [ ] Run gofmt, full tests, race, all fuzz targets, Vet, and Lexer/Parser coverage gates; fix any CI failures.
 
