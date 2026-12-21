@@ -43799,35 +43799,23 @@ func TestProcedureCopyLengthAndAccessFailureAtomicity(t *testing.T) {
 		return object.Object{Kind: object.ProcedureKind, Identity: identity, Children: children}
 	}
 	for _, tc := range []struct {
-		name        string
-		source      object.Object
+		name string
+		source object.Object
 		destination object.Object
-		wantError   string
+		wantError string
 	}{
-		{
-			name: "source longer than destination",
-			source: makeProcedure(object.ReadWrite, 1, 2),
-			destination: makeProcedure(object.ReadWrite, 9),
-			wantError: "exceeds destination length",
-		},
-		{
-			name: "read-only destination takes precedence over unreadable source",
-			source: makeProcedure(object.NoAccess, 1),
-			destination: makeProcedure(object.ReadOnly, 9),
-			wantError: "not writable",
-		},
+		{name: "source longer than destination", source: makeProcedure(object.ReadWrite, 1, 2), destination: makeProcedure(object.ReadWrite, 9), wantError: "exceeds destination length"},
+		{name: "execute-only source", source: makeProcedure(object.ExecuteOnly, 1), destination: makeProcedure(object.ReadWrite, 9), wantError: "not readable"},
+		{name: "read-only destination takes precedence over unreadable source", source: makeProcedure(object.NoAccess, 1), destination: makeProcedure(object.ReadOnly, 9), wantError: "not writable"},
+		{name: "no-access destination", source: makeProcedure(object.ReadWrite, 1), destination: makeProcedure(object.NoAccess, 9), wantError: "not writable"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			ctx, err := NewExecutionContext(6, 2, 16)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if err := ctx.OperandStack.Push(tc.source); err != nil {
-				t.Fatal(err)
-			}
-			if err := ctx.OperandStack.Push(tc.destination); err != nil {
-				t.Fatal(err)
-			}
+			ctx, err := NewExecutionContext(8, 2, 16)
+			if err != nil { t.Fatal(err) }
+			unrelated := object.Object{Kind: object.IntegerKind, Value: int64(314)}
+			if err := ctx.OperandStack.Push(unrelated); err != nil { t.Fatal(err) }
+			if err := ctx.OperandStack.Push(tc.source); err != nil { t.Fatal(err) }
+			if err := ctx.OperandStack.Push(tc.destination); err != nil { t.Fatal(err) }
 			stackBefore := append([]object.Object(nil), ctx.OperandStack.values...)
 			childrenBefore := append([]object.Object(nil), tc.destination.Children...)
 			err = registry.Execute("copy", ctx)
@@ -43843,7 +43831,6 @@ func TestProcedureCopyLengthAndAccessFailureAtomicity(t *testing.T) {
 		})
 	}
 }
-
 
 func TestProcedureBackedArrayViewCopyAccessAfterRestriction(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
