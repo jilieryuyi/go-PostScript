@@ -2691,3 +2691,10 @@
 - [x] Add consolidated regression coverage in vm/vm_test.go; no new test file.
 - [ ] Verify hosted formatting, full tests, race, fuzz, and vet.
 - Plan: docs/plans/2026-12-21-postscript-copy-context-guards-increment-1570.md.
+
+## Increment 1571 — basic stack operator context safety
+- [x] Audit dup, exch, pop, count, and maxlength direct-call preconditions.
+- [x] Add nil-context and missing-operand-stack guards before stack access.
+- [x] Add consolidated table-driven regression coverage in vm/vm_test.go.
+- [ ] Verify hosted formatting, full tests, race, fuzz, and vet.
+- Plan: docs/plans/2026-12-21-postscript-basic-stack-context-guards-increment-1571.md.
