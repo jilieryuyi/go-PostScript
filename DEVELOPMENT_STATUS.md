@@ -230,3 +230,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: docs/plans/2026-12-21-object-file-flush-readwrite-serialization-increment-1757.md.
+
+
+## Increment 1758 — IMPLEMENTED / VALIDATION PENDING
+- [x] Audited all exported File methods; state-changing/I/O methods reject a closed file, while query methods expose terminal state and preserve access metadata.
+- [x] Added consolidated post-Close coverage for Read, BytesAvailable, UnreadByte, Write, Flush, Access, CanRead, CanWrite, and IsClosed.
+- [x] Asserted no post-close stream mutation and exactly one underlying Close call.
+- [x] Reused object/object_test.go; no additional test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: docs/plans/2026-12-21-object-file-public-api-after-close-increment-1758.md.
