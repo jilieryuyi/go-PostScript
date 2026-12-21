@@ -17,4 +17,9 @@ Exercise the combined ReadWrite boundary where a shared endpoint returns its fin
 - [ ] Run gofmt and focused/full Go tests.
 - [ ] Run Race, configured Fuzz, Vet, coverage gates, and hosted CI; repair failures without stopping development.
 
+## Validation status
+- Hosted CI lookup for the current main HEAD returned no workflow runs or status checks; no CI pass/failure can be claimed yet.
+- Local clone/test execution was blocked because the environment could not resolve github.com.
+- Keep formatting, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI as pending gates.
+
 Status: regression implementation committed; validation pending.
