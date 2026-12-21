@@ -7672,3 +7672,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Inspect hosted CI and repair evidenced failures; queued runs do not block development.
 - Status: test commit `3671060`; hosted validation pending.
 - Plan: `docs/plans/2026-12-21-bos-crlf-split-boundary-increment-1686.md`.
+
+
+## Increment 1687 — Mixed line endings during staged BOS recovery
+- [x] Extend the grouped recovery matrix so the first and second malformed BOS payloads can use different line-ending forms.
+- [x] Cover LF followed by a split CRLF and split CRLF followed by standalone CR.
+- [x] Preserve exact recovery positions and stable EOF assertions across four BOS encodings and both header formats.
+- [x] Reuse `lexer/lexer_test.go`; no new test file.
+- [ ] Run gofmt, focused tests, full tests, Race, configured Fuzz jobs, Vet, and Lexer/Parser coverage gates.
+- [ ] Inspect hosted CI and repair evidenced failures; queued runs do not block development.
+- Status: test commit `7f8244a`; hosted validation pending.
+- Plan: `docs/plans/2026-12-21-bos-mixed-line-endings-increment-1687.md`.
