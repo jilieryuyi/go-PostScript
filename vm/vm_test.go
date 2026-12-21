@@ -31859,3 +31859,83 @@ func TestTokenFileOperatorBOSNestedArrayConversion(t *testing.T) {
 		t.Fatalf("byte after nested BOS = %q, err=%v; want x", next, err)
 	}
 }
+
+
+func TestTokenFileOperatorBOSSharedArrayIdentity(t *testing.T) {
+	makeRecord := func(kind byte, length uint16, value uint32) []byte {
+		return []byte{
+			kind, 0,
+			byte(length >> 8), byte(length),
+			byte(value >> 24), byte(value >> 16), byte(value >> 8), byte(value),
+		}
+	}
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+	for _, tc := range []struct {
+		name   string
+		shared bool
+		want   bool
+	}{
+		{name: "two references to the same array record", shared: true, want: true},
+		{name: "distinct array records with equal contents", shared: false, want: false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			secondTarget := uint32(16)
+			records := makeRecord(9, 1, 16)
+			if !tc.shared {
+				secondTarget = 24
+			}
+			records = append(records, makeRecord(9, 1, secondTarget)...)
+			records = append(records, makeRecord(1, 0, 42)...)
+			if !tc.shared {
+				records = append(records, makeRecord(1, 0, 42)...)
+			}
+			totalSize := 4 + len(records)
+			source := []byte{128, 2, byte(totalSize >> 8), byte(totalSize)}
+			source = append(source, records...)
+			source = append(source, 'x')
+			file, err := object.NewFile(bytes.NewReader(source), nil, nil, object.FileReadOnly)
+			if err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(4, 2, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+				t.Fatal(err)
+			}
+			if err := interpreter.Execute(program); err != nil {
+				t.Fatalf("file token BOS: %v", err)
+			}
+			if context.OperandStack.Len() != 2 {
+				t.Fatalf("stack depth = %d; want 2", context.OperandStack.Len())
+			}
+			wrapper, flag := context.OperandStack.values[0], context.OperandStack.values[1]
+			if wrapper.Kind != object.ArrayKind || len(wrapper.Children) != 2 ||
+				flag.Kind != object.BooleanKind || flag.Value != true {
+				t.Fatalf("BOS token results = %#v / %#v; want two-child array / true", wrapper, flag)
+			}
+			first, second := wrapper.Children[0], wrapper.Children[1]
+			if first.Kind != object.ArrayKind || second.Kind != object.ArrayKind ||
+				len(first.Children) != 1 || len(second.Children) != 1 {
+				t.Fatalf("BOS aliases = %#v / %#v; want one-element arrays", first, second)
+			}
+			if first.Value == nil || second.Value == nil || (first.Value == second.Value) != tc.want {
+				t.Fatalf("BOS array identities equal = %t; want %t", first.Value == second.Value, tc.want)
+			}
+			for i, child := range []object.Object{first.Children[0], second.Children[0]} {
+				if child.Kind != object.IntegerKind || child.Value != int64(42) {
+					t.Errorf("array %d child = %#v; want integer 42", i, child)
+				}
+			}
+			next, err := readStreamByte(file, "test")
+			if err != nil || next != 'x' {
+				t.Fatalf("byte after BOS = %q, err=%v; want x", next, err)
+			}
+		})
+	}
+}

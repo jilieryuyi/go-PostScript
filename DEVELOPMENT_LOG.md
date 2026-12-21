@@ -3453,3 +3453,11 @@
 - Reused vm/vm_test.go; no new test file/helper.
 - Plan: docs/plans/2026-12-21-file-token-bos-nested-array-increment-1650.md.
 - Hosted CI validation pending.
+
+
+## 2026-12-21 — Increment 1651: file token BOS shared-array identity
+- Added file-form token integration cases for two references to one BOS array record and for distinct array records with equal contents.
+- Asserted runtime array identity is shared only for identical BOS references, plus child values, true flag, and trailing sentinel.
+- Reused vm/vm_test.go; no new test file/helper.
+- Plan: docs/plans/2026-12-21-file-token-bos-shared-array-identity-increment-1651.md.
+- Hosted CI validation pending.
