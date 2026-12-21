@@ -6905,3 +6905,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuse TestReadLineOperatorTerminatorsAndBoundaries in vm/vm_test.go; no new test file or production change.
 - [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-readline-target-access-matrix-increment-2060.md.
+## Increment 2061 — Read rejects write-only files
+- [x] Audit operatorRead and File access semantics.
+- [x] Reject FileWriteOnly explicitly before attempting a read.
+- [x] Preserve repeated EOF reads on readable files closed after EOF.
+- [x] Add regression coverage for atomic write-only rejection with no output side effect.
+- [x] Reuse vm/vm_test.go; no new test file.
+- [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
+- Plan archive: docs/plans/2026-12-22-read-writeonly-file-guard-increment-2061.md.
