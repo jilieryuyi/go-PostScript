@@ -4908,3 +4908,12 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Hosted CI validation and remediation of any evidenced failures.
 - Plan: `docs/plans/2026-12-22-vm-readhexstring-zero-length-increment-1803.md`.
+
+
+## Increment 1804 — readstring/readhexstring shared stream position
+- [x] Added both operation orders to the existing VM test file.
+- [x] Asserted exact decoded/raw bytes, completion flags, and that the file remains open.
+- [x] No additional test file and no production change.
+- [ ] gofmt, focused/full tests, Race, Fuzz, Vet, and 100% lexer/parser coverage gates.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: `docs/plans/2026-12-22-vm-readstring-readhexstring-stream-position-increment-1804.md`.

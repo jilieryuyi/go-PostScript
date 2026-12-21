@@ -665,3 +665,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: `docs/plans/2026-12-22-vm-readhexstring-zero-length-increment-1803.md`.
+
+
+## Increment 1804 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added shared-file-position regression for readstring then readhexstring and the reverse order in `vm/vm_test.go`.
+- [x] Asserted exact output bytes, true completion flags, and no implicit close.
+- [x] No production change or new test file.
+- [ ] Local formatting/tests and CI quality gates pending.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: `docs/plans/2026-12-22-vm-readstring-readhexstring-stream-position-increment-1804.md`.

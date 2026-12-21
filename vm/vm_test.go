@@ -29861,6 +29861,108 @@ func TestReadHexStringOperatorBoundaries(t *testing.T) {
 }
 
 
+func TestReadHexStringAndReadStringShareFilePosition(t *testing.T) {
+	t.Run("readstring then readhexstring", func(t *testing.T) {
+		file, err := object.NewFile(strings.NewReader("AB4142"), nil, nil, object.FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		context, err := NewExecutionContext(8, 4, 64)
+		if err != nil {
+			t.Fatal(err)
+		}
+		interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
+		if err != nil {
+			t.Fatal(err)
+		}
+		read := func(operator string, target *object.String) ([]byte, bool) {
+			t.Helper()
+			context.OperandStack.Clear()
+			if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: target}); err != nil {
+				t.Fatal(err)
+			}
+			program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: operator, Executable: true}}}
+			if err := interpreter.Execute(program); err != nil {
+				t.Fatalf("%s: %v", operator, err)
+			}
+			if context.OperandStack.Len() != 2 {
+				t.Fatalf("%s stack = %#v; want substring and completion flag", operator, context.OperandStack.values)
+			}
+			result, flag := context.OperandStack.values[0], context.OperandStack.values[1]
+			if result.Kind != object.StringKind || flag.Kind != object.BooleanKind {
+				t.Fatalf("%s result = %#v / %#v; want string / boolean", operator, result, flag)
+			}
+			data, err := result.Value.(*object.String).Bytes()
+			if err != nil {
+				t.Fatalf("%s result bytes: %v", operator, err)
+			}
+			return data, flag.Value.(bool)
+		}
+		if got, complete := read("readstring", object.NewString(make([]byte, 2))); !bytes.Equal(got, []byte("AB")) || !complete {
+			t.Fatalf("readstring = %q / %v; want AB / true", got, complete)
+		}
+		if got, complete := read("readhexstring", object.NewString(make([]byte, 2))); !bytes.Equal(got, []byte{0x41, 0x42}) || !complete {
+			t.Fatalf("readhexstring = %x / %v; want 4142 / true", got, complete)
+		}
+		if file.IsClosed() {
+			t.Fatal("file closed after successful interleaved reads")
+		}
+	})
+	t.Run("readhexstring then readstring", func(t *testing.T) {
+		file, err := object.NewFile(strings.NewReader("4142XYZ"), nil, nil, object.FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		context, err := NewExecutionContext(8, 4, 64)
+		if err != nil {
+			t.Fatal(err)
+		}
+		interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
+		if err != nil {
+			t.Fatal(err)
+		}
+		read := func(operator string, target *object.String) ([]byte, bool) {
+			t.Helper()
+			context.OperandStack.Clear()
+			if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: target}); err != nil {
+				t.Fatal(err)
+			}
+			program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: operator, Executable: true}}}
+			if err := interpreter.Execute(program); err != nil {
+				t.Fatalf("%s: %v", operator, err)
+			}
+			if context.OperandStack.Len() != 2 {
+				t.Fatalf("%s stack = %#v; want substring and completion flag", operator, context.OperandStack.values)
+			}
+			result, flag := context.OperandStack.values[0], context.OperandStack.values[1]
+			if result.Kind != object.StringKind || flag.Kind != object.BooleanKind {
+				t.Fatalf("%s result = %#v / %#v; want string / boolean", operator, result, flag)
+			}
+			data, err := result.Value.(*object.String).Bytes()
+			if err != nil {
+				t.Fatalf("%s result bytes: %v", operator, err)
+			}
+			return data, flag.Value.(bool)
+		}
+		if got, complete := read("readhexstring", object.NewString(make([]byte, 2))); !bytes.Equal(got, []byte{0x41, 0x42}) || !complete {
+			t.Fatalf("readhexstring = %x / %v; want 4142 / true", got, complete)
+		}
+		if got, complete := read("readstring", object.NewString(make([]byte, 3))); !bytes.Equal(got, []byte("XYZ")) || !complete {
+			t.Fatalf("readstring = %q / %v; want XYZ / true", got, complete)
+		}
+		if file.IsClosed() {
+			t.Fatal("file closed after successful interleaved reads")
+		}
+	})
+}
+
+
 func TestReadHexStringThenTokenContinuesFileStream(t *testing.T) {
 	registry, err := NewStandardOperatorRegistryWithError()
 	if err != nil {
