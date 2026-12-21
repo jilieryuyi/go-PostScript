@@ -537,3 +537,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Hosted CI execution and failure remediation.
 - Source commit: 9f8645ae820cef9d9b156ea0af859a458aa73ea8.
 - Plan: docs/plans/2026-12-21-vm-readhexstring-odd-nibble-eof-close-increment-1788.md.
+
+## Increment 1789 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added exact-capacity deferred-EOF coverage for readstring and readhexstring in vm/vm_test.go.
+- [x] Verified no lookahead/close occurs when the destination becomes exactly full, even when the final underlying read reports data with io.EOF.
+- [x] Verified the subsequent operation consumes deferred EOF and closes the file exactly once.
+- [ ] Local formatting, focused/full tests, race, configured fuzz, Vet, and coverage (not run in this GitHub-only editing path).
+- [ ] Hosted CI execution and failure remediation.
+- Source commit: 09d053acd66e31e513dfbcfb9783a9eb1eaa5331.
+- Plan: docs/plans/2026-12-21-vm-string-reader-exact-fill-deferred-eof-increment-1789.md.
