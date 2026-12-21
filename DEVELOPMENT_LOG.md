@@ -5735,3 +5735,6 @@
 - 明确 object.Array 及其共享视图、object.Identity 和共享访问状态并发访问需要调用方外部同步；未盲目引入 atomic/mutex，因为底层复合元素存储本身也不是并发安全的。
 - 更新 object/composite.go、object/object.go 文档注释；新增计划归档 docs/plans/2026-12-22-procedure-stack-operators-increment-1972.md。
 - 本地 Go 命令尚未执行；CI 仍 queued，不能据此宣称测试通过。
+
+- 对过程消费者进行进一步审查，发现 bind 会改写过程子元素，却只校验顶层可读权限，且递归过程未校验可写权限。修复为顶层和嵌套过程均要求 ReadWrite，并新增只读根过程/只读嵌套过程失败原子性测试；提交 ed0c97b11114b48c5ca7444a53261a85effabeaa、a6a861bd47bcce6ad67acec8751cba7253647efa、106a2ef23a30c3a68ce190677e61e8749acfb7ba。
+- CI #5410–#5415 仍 queued；本地 gofmt、go test、Race、Fuzz、Vet 和覆盖率均未执行。
