@@ -30763,8 +30763,22 @@ func TestReadOperatorConsumesPushbackBeforeDeferredEOF(t *testing.T) {
 	if err := context.OperandStack.Push(fileObject); err != nil {
 		t.Fatal(err)
 	}
+	if err := interpreter.Execute(bytesAvailableProgram); err != nil {
+		t.Fatalf("bytesavailable after pushed-back byte was consumed: %v", err)
+	}
+	available, err = context.OperandStack.Pop()
+	if err != nil || available.Kind != object.IntegerKind || available.Value != int64(-1) {
+		t.Fatalf("bytesavailable after pushed-back byte = %#v, %v; want -1", available, err)
+	}
+	if file.IsClosed() || closer.calls != 0 {
+		t.Fatalf("bytesavailable consumed deferred EOF after pushback: closed=%v calls=%d; want open / 0", file.IsClosed(), closer.calls)
+	}
+
+	if err := context.OperandStack.Push(fileObject); err != nil {
+		t.Fatal(err)
+	}
 	if err := interpreter.Execute(program); err != nil {
-		t.Fatalf("read deferred EOF: %v", err)
+		t.Fatalf("read deferred EOF after bytesavailable: %v", err)
 	}
 	if context.OperandStack.Len() != 1 {
 		t.Fatalf("EOF stack = %#v; want false only", context.OperandStack.values)
