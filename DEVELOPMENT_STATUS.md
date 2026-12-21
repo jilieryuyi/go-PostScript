@@ -3454,3 +3454,10 @@
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-file-flush-failure-increment-1606.md.
 
+
+## Increment 1607 — IMPLEMENTED / CI PENDING
+- [x] Added input Flush regression for deferred non-EOF errors: unread data is discarded and the deferred error is still returned.
+- [x] Added the corresponding deferred EOF regression.
+- [x] Reused dataAndErrorReader; no new test file.
+- [ ] Hosted CI acceptance and any required fixes.
+- Plan: docs/plans/2026-12-21-file-flush-deferred-error-increment-1607.md.
