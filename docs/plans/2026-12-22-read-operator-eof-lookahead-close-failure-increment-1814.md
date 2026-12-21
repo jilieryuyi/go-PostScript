@@ -12,9 +12,9 @@ Cover EOF reached by a read operator's lookahead logic rather than its main data
 - Run focused/full tests, race, configured fuzz, vet, Lexer/Parser coverage, and hosted CI; fix evidenced issues and continue development even while CI is queued.
 
 ## Progress
-- [ ] Add grouped lookahead EOF-close-failure regression cases to `vm/vm_test.go`.
+- [x] Add grouped `readline` CR-lookahead and `readhexstring` pending-high-nibble EOF-close-failure regression cases to `vm/vm_test.go`.
 - [ ] Run gofmt and focused/full Go tests.
 - [ ] Run race, configured fuzz, vet, and Lexer/Parser coverage gates.
 - [ ] Inspect and remediate hosted CI results.
 
-Status: planned; implementation pending.
+Status: regression tests committed in `53d8e27`; implementation complete, validation pending.
