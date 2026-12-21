@@ -6073,3 +6073,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Add regression for explicit error and operand preservation in vm/vm_test.go.
 - [ ] Formatting, Go tests, Race, Fuzz, Vet, coverage, hosted CI.
 - Plan: `docs/plans/2026-12-22-bind-procedure-payload-validation-increment-1964.md`.
+
+
+## Increment 1965 — Nested bind procedure payload validation
+- [x] Reject malformed identity-bearing nested procedures before recursive bind traversal.
+- [x] Preserve legacy empty-procedure compatibility and add operand-preservation regression.
+- [ ] Formatting, Go tests, Race, Fuzz, Vet, coverage, hosted CI.
+- Plan: `docs/plans/2026-12-22-bind-nested-procedure-payload-validation-increment-1965.md`.

@@ -1753,3 +1753,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Latest Actions poll: #5372 queued (c2b63ef); #5371 queued (20248a1); #5370 queued (846498b); #5369 queued (d05348e); #5368 queued (587d1c0); #5367 queued (28ca49b); #5366 queued (224eeb7); #5365 queued (06608f2).
 - [ ] No CI conclusion is available for Increment 1964 source commit `20248a1d7f69ac815f750eb15b708ba895d9d18b` or its test correction `c2b63ef5988762b1e60b22166b94802d22f8d90b` at this poll.
 - [ ] Formatting, Go tests, Race, Fuzz, Vet, and coverage remain unverified.
+
+
+## Increment 1965 — IMPLEMENTED / CI PENDING
+- [x] Recursive bind traversal rejects identity-bearing nested procedures with nil Children.
+- [x] Regression verifies the root procedure is unchanged after nested validation failure.
+- [ ] gofmt, Go tests, Race, Fuzz, Vet, coverage, and hosted CI remain pending.
+- Plan: `docs/plans/2026-12-22-bind-nested-procedure-payload-validation-increment-1965.md`.

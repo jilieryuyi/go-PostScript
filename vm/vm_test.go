@@ -41613,3 +41613,28 @@ func TestBindRejectsProcedureWithoutChildStorage(t *testing.T) {
 		t.Fatalf("bind changed malformed operand: %#v, %v", got, err)
 	}
 }
+
+
+func TestBindRejectsNestedProcedureWithoutChildStorage(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry := NewStandardOperatorRegistry()
+	if _, err := NewInterpreter(context, registry, 12); err != nil {
+		t.Fatal(err)
+	}
+	identity := &object.Identity{}
+	malformed := object.Object{Kind: object.ProcedureKind, Identity: identity}
+	root := object.Object{Kind: object.ProcedureKind, Children: []object.Object{malformed}}
+	if err := context.OperandStack.Push(root); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("bind", context); err == nil || !strings.Contains(err.Error(), "procedure without valid contents") {
+		t.Fatalf("bind nested malformed procedure error = %v", err)
+	}
+	got, err := context.OperandStack.Peek(0)
+	if err != nil || len(got.Children) != 1 || got.Children[0].Identity != identity || got.Children[0].Children != nil {
+		t.Fatalf("bind changed root procedure on nested failure: %#v, %v", got, err)
+	}
+}

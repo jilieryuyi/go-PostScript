@@ -5647,3 +5647,11 @@
 ## 2026-12-22 — Increment 1964 CI follow-up
 - Actions 最近运行：#5372 queued、#5371 queued、#5370 queued、#5369 queued、#5368 queued、#5367 queued、#5366 queued、#5365 queued。
 - 本轮实现提交及回归测试修正提交暂未见可确认的 CI 结果；未声称测试通过。
+
+
+## 2026-12-22 — Increment 1965: nested bind procedure payload validation
+- 继续检查 bind 的递归路径，发现根过程校验后，嵌套 ProcedureKind 仍可能绕过 payload 校验并被当作空过程递归处理。
+- 在递归下降前拒绝带 Identity 且 Children 为 nil 的过程，保留无 Identity 的 legacy空过程兼容。
+- 在现有 vm/vm_test.go 增加回归，验证失败时根操作数保持不变。
+- 本轮未执行本地 gofmt/测试，等待 CI。
+- 计划：`docs/plans/2026-12-22-bind-nested-procedure-payload-validation-increment-1965.md`。
