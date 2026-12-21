@@ -5914,3 +5914,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and hosted CI acceptance.
 - [ ] Validation pending; no local Go execution is claimed.
 - Archive: docs/plans/2026-12-22-file-write-operator-semantics-increment-1946.md.
+
+
+## Increment 1947 — `cvs` / `cvrs` conversion semantics audit
+- [x] Audited `cvs` formatting for null, integer, real (finite/NaN/±Infinity), boolean, executable/immediate/literal names, and readable strings.
+- [x] Audited `cvrs` integer/radix validation and signed conversion; existing matrix covers radix 2/16/36, negative values, and MinInt64.
+- [x] Audited bounded destination access/capacity validation, prefix-view aliasing, and no-mutation-on-failure behavior.
+- [x] Added one consolidated success matrix in `vm/vm_test.go` covering all supported `cvs` scalar/name/string cases and verifying exact text, returned prefix length, and untouched suffix.
+- [x] Kept tests in the existing VM test file; no new test file.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, hosted CI acceptance.
+- [ ] Validation pending; no local Go execution is claimed.
+- Archive: docs/plans/2026-12-22-cvs-cvrs-conversion-semantics-increment-1947.md.
