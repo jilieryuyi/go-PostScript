@@ -5348,4 +5348,5 @@
 - [x] Add a regression test in the existing shared File Flush test section: output Flush publishes staged bytes, input Flush returns the deferred non-EOF read error, and wrapper pushback remains intact.
 - [x] Verify the pushed-back byte is delivered first, the original deferred error is delivered next, newly published bytes are then readable exactly once, and a subsequent Flush reaches stable EOF.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [x] Go CI #5264 (`50864724756`) covers Increment 1868 test commit `c2fdd7d4`; `test` job is queued. Local gofmt/tests remain unrun; no pass claimed. CI #5262 and #5263 remain queued with no executed steps.
 - Plan: `docs/plans/2026-12-22-shared-readwrite-flush-deferred-error-order-increment-1868.md`. Regression test committed; validation pending.
