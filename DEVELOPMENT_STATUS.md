@@ -2462,3 +2462,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
 - [ ] Hosted CI terminal result pending.
 - Plan archive: docs/plans/2026-12-22-managed-array-view-aload-astore-increment-2043.md.
+
+
+## Increment 2044 — IMPLEMENTED / VALIDATION PENDING
+- [x] Nested managed-array interval view scalar put uses view-relative indexing and updates shared backing storage.
+- [x] Negative/out-of-range indices and ReadOnly/ExecuteOnly/NoAccess view writes preserve operands and backing values.
+- [x] Tests grouped in vm/vm_test.go; no production change or extra test file.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
+- [ ] Hosted CI terminal result pending.
+- Plan archive: docs/plans/2026-12-22-nested-managed-array-put-alias-increment-2044.md.
