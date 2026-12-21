@@ -3986,3 +3986,10 @@
 - Removed a redundant duplicate availability assertion during review.
 - Formatting, local execution, and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-object-file-duplicate-unread-deferred-eof-increment-1710.md.
+
+
+## 2026-12-21 — Increment 1711: duplicate UnreadByte with deferred non-EOF error
+- Extended the existing "pushback precedes deferred error" subtest in object/object_test.go.
+- A second UnreadByte is rejected, BytesAvailable remains 1, the pushed-back byte is read, and the original deferred error remains observable on the following read.
+- Formatting, local execution, and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-object-file-duplicate-unread-deferred-error-increment-1711.md.
