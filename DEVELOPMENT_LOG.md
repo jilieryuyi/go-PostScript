@@ -3045,3 +3045,11 @@
 - 依据 Adobe PLRM 修正文件形式栈效果：成功为 token/true，EOF 为 false，输入 file 被消费；读取前预留一个结果栈槽位。
 - 新增文件形式原子 token、复合对象、注释/EOF、分隔符保留、关闭文件、语法错误和栈溢出测试，集中在 vm/vm_test.go。
 - 实现提交 8eb9cb8；测试提交 9ff2fe2；CI 待验收。
+
+
+## 2026-12-21 — Increment 1600: bytesavailable
+- 在 object.File 增加 BytesAvailable()，只查询底层 reader 明确提供的 Len()/Buffered() 非阻塞计数，不通过试读探测未知 reader。
+- 追踪已观察到的 EOF；已知 EOF 或无法确定立即可读字节数时返回 -1；受限回退字节计入已知计数。
+- 注册 LanguageLevel 1 bytesavailable，成功以整数替换 file 操作数；关闭、不可读或畸形文件错误时保持操作数栈。
+- 测试集中追加在 object/object_test.go 和 vm/vm_test.go，无新增测试文件。CI 验收待完成。
+- 计划：docs/plans/2026-12-21-postscript-bytesavailable-increment-1600.md。
