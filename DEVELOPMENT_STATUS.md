@@ -1094,3 +1094,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] No production change or additional test file.
 - [ ] gofmt, focused/full tests, Race, Fuzz, Vet, coverage gates, and hosted CI.
 - Plan: docs/plans/2026-12-22-forall-array-string-stack-overflow-increment-1886.md.
+
+
+## Increment 1887 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added stopped-marker unwind reference-release regression to existing vm/vm_test.go.
+- [x] Verifies nested pending objects are cleared and outer pending work is retained.
+- [x] No additional test file and no production change.
+- [ ] gofmt, focused/full tests, Race, Fuzz, Vet, coverage gates, and hosted CI.
+- Plan: docs/plans/2026-12-22-stopped-scope-unwind-releases-references-increment-1887.md.

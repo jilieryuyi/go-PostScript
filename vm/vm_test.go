@@ -37498,6 +37498,46 @@ func TestPushProcedureScopeSchedulesEmptyProcedureAsMarkerOnly(t *testing.T) {
 }
 
 
+func TestExecutionStackStoppedUnwindReleasesPendingReferences(t *testing.T) {
+	stack, err := NewExecutionStack(8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	outer := object.Object{Kind: object.StringKind, Value: object.StringFromText("outer")}
+	if err := stack.Push(outer); err != nil {
+		t.Fatal(err)
+	}
+	procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.StringKind, Value: object.StringFromText("pending")},
+		{Kind: object.ArrayKind, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(42)}}},
+	}}
+	marker := &executionMarker{kind: markerStopped, procedure: procedure}
+	if err := stack.pushProcedureScope(marker); err != nil {
+		t.Fatal(err)
+	}
+	if got := stack.Len(); got != 4 {
+		t.Fatalf("stack depth before stopped unwind = %d, want 4", got)
+	}
+	if !stack.removeThroughMarker(markerStopped) {
+		t.Fatal("removeThroughMarker(markerStopped) = false, want true")
+	}
+	if got := stack.Len(); got != 1 {
+		t.Fatalf("stack depth after stopped unwind = %d, want preserved outer item only", got)
+	}
+	got, err := stack.Pop()
+	if err != nil || got.Kind != outer.Kind || got.Value != outer.Value {
+		t.Fatalf("outer pending item after stopped unwind = %#v, %v; want %#v", got, err, outer)
+	}
+	if got := stack.Len(); got != 0 {
+		t.Fatalf("stack depth after outer pop = %d, want 0", got)
+	}
+	for index, value := range stack.values[:cap(stack.values)] {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Fatalf("backing slot %d retained stopped-scope reference after unwind: %#v", index, value)
+		}
+	}
+}
+
 func TestExecutionStackNilReceiverOperations(t *testing.T) {
 	var stack *ExecutionStack
 	if got := stack.Len(); got != 0 {

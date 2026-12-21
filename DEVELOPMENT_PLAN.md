@@ -5515,3 +5515,12 @@
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, Lexer/Parser coverage gates, and hosted CI acceptance.
 - [ ] CI for the new source commit pending; no local execution or pass is claimed.
 - Plan archive: docs/plans/2026-12-22-forall-array-string-stack-overflow-increment-1886.md.
+
+
+## Increment 1887 — stopped-scope unwind releases pending references
+- [x] Added a focused ExecutionStack regression in existing vm/vm_test.go.
+- [x] Verifies removing a stopped marker clears the marker and all pending procedure-body slots while preserving work below the scope.
+- [x] Checks the entire backing capacity contains zero objects after the preserved outer item is popped.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [ ] Validation pending; no local Go execution is claimed.
+- Plan archive: docs/plans/2026-12-22-stopped-scope-unwind-releases-references-increment-1887.md.
