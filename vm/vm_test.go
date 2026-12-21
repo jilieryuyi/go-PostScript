@@ -30370,3 +30370,58 @@ func TestFlushFileOperatorFlushesAndPreservesOperandsOnError(t *testing.T) {
 		}
 	})
 }
+
+
+type vmDataAndErrorReader struct {
+	data []byte
+	err  error
+	done bool
+}
+
+func (r *vmDataAndErrorReader) Read(p []byte) (int, error) {
+	if r.done { return 0, nil }
+	r.done = true
+	return copy(p, r.data), r.err
+}
+
+func TestFileStringReadersPropagateDeferredReaderErrorsAtomically(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil { t.Fatal(err) }
+	for _, tc := range []struct {
+		name string
+		operator string
+		input []byte
+	}{
+		{name: "readstring", operator: "readstring", input: []byte("A")},
+		{name: "readhexstring", operator: "readhexstring", input: []byte("4")},
+		{name: "readline", operator: "readline", input: []byte("A")},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			readErr := errors.New("deferred stream failure")
+			reader := &vmDataAndErrorReader{data: tc.input, err: readErr}
+			file, err := object.NewFile(reader, nil, nil, object.FileReadOnly)
+			if err != nil { t.Fatal(err) }
+			target := object.StringFromText("zz")
+			context, err := NewExecutionContext(8, 4, 100)
+			if err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(context, registry, 16)
+			if err != nil { t.Fatal(err) }
+			fileValue := object.Object{Kind: object.FileKind, Value: file}
+			stringValue := object.Object{Kind: object.StringKind, Value: target}
+			if err := context.OperandStack.Push(fileValue); err != nil { t.Fatal(err) }
+			if err := context.OperandStack.Push(stringValue); err != nil { t.Fatal(err) }
+			before := append([]object.Object(nil), context.OperandStack.values...)
+			program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: tc.operator, Executable: true}}}
+			if err := interpreter.Execute(program); !errors.Is(err, readErr) {
+				t.Fatalf("%s error = %v, want deferred reader error", tc.operator, err)
+			}
+			if !reflect.DeepEqual(context.OperandStack.values, before) {
+				t.Fatalf("operands changed after read error: got %#v, want %#v", context.OperandStack.values, before)
+			}
+			got, err := target.Bytes()
+			if err != nil || string(got) != "zz" {
+				t.Fatalf("destination after read error = %q, %v; want unchanged zz", got, err)
+			}
+		})
+	}
+}
