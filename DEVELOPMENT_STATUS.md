@@ -4376,3 +4376,11 @@
 - [ ] gofmt and test/analysis gates.
 - [ ] Hosted CI reconciliation.
 - Plan: docs/plans/2026-12-21-object-file-shared-readwrite-eof-increment-1721.md.
+
+
+## Increment 1722 — IMPLEMENTED / CI PENDING
+- [x] Corrected stale assertion: repeated Close must return nil and must not close the endpoint twice.
+- [x] Existing dedicated tests cover flush failure, close failure, combined errors, and terminal closed state.
+- [ ] gofmt and test/analysis gates.
+- [ ] Hosted CI reconciliation.
+- Plan: docs/plans/2026-12-21-object-file-close-contract-increment-1722.md.
