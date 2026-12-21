@@ -10,10 +10,10 @@ Prevent `File.Flush` from looping forever when an underlying `io.Reader` repeate
 - Run gofmt, focused/full tests, race, configured fuzz, vet, coverage, and hosted CI; fix evidenced failures.
 
 ## Progress
-- [ ] Implement bounded input drain in `File.Flush`.
-- [ ] Add grouped regression tests in `object/object_test.go`.
+- [x] Replace unbounded `io.Copy` drain with a bounded read loop; return `io.ErrNoProgress` after 100 consecutive `(0, nil)` reads and reject invalid counts.
+- [x] Add regression coverage in `object/object_test.go` for bounded failure, preserved pushed-back input state, and successful retry after the reader resumes.
 - [ ] Run gofmt and focused/full Go tests.
 - [ ] Run race, configured fuzz, vet, and coverage gates.
 - [ ] Inspect and remediate hosted CI results.
 
-Status: planned; implementation pending.
+Status: implementation and regression coverage committed in `9225fe0` and `e1ce509`; validation pending.
