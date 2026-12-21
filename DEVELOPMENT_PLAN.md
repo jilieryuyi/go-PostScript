@@ -4208,3 +4208,28 @@
 - [x] Reuse object/object_test.go; no production change.
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, Lexer/Parser acceptance, and hosted CI.
 - Plan: docs/plans/2026-12-21-object-file-shared-eof-availability-increment-1727.md.
+
+
+## Increment 1738 — zero-length Read state preservation
+- [x] Verify zero-length reads preserve wrapper pushback and deferred non-EOF errors.
+- [x] Verify BytesAvailable before/after error delivery and after shared append recovery.
+- [x] Reuse object/object_test.go; no production change or new test file.
+- [ ] Formatting, focused/full tests, race, configured fuzz, Vet, coverage gates, and hosted CI.
+- Plan: docs/plans/2026-12-21-object-file-zero-length-read-state-increment-1738.md.
+
+## Increment 1739 — zero-length EOF and Flush recovery
+- [x] Cover zero-length Read after observed EOF on a shared ReadWrite endpoint.
+- [x] Cover Flush/pushback/deferred-EOF/shared-append recovery.
+- [x] Verify BytesAvailable and subsequent Read across both transitions.
+- [x] Reuse object/object_test.go; no production code or new test file.
+- [ ] Formatting, focused/full tests, race, configured fuzz, Vet, coverage gates, and hosted CI.
+- Plan: docs/plans/2026-12-21-object-file-zero-read-eof-flush-increment-1739.md.
+
+## Increment 1740 — repeated input Flush after observed EOF
+- [x] Reuse sequenceFileReader and the existing File Flush test group.
+- [x] Verify repeated Flush after EOF does not consume scripted post-EOF data.
+- [x] Verify BytesAvailable remains -1, the file remains open, and subsequent Read returns stable EOF.
+- [x] Keep coverage in object/object_test.go; no production change or new test file.
+- [ ] Formatting, focused/full tests, race, configured fuzz, Vet, coverage gates, and hosted CI.
+- [ ] Reconcile queued CI runs and fix any evidenced failures.
+- Plan: docs/plans/2026-12-21-object-file-repeated-flush-after-eof-increment-1740.md.
