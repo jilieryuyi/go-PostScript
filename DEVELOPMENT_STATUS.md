@@ -3261,3 +3261,9 @@
 - [x] #4137 formatting failure traced to an extra blank line before the appended test group; removed.
 - [x] #4137 race-test failure traced to incorrect expectations in the new stop/stopped and budget cases; stopped preserves the current iteration operand plus its boolean result, and the budget fixture was tightened.
 - [ ] Latest main hosted CI acceptance pending.
+
+
+### Increment 1589 CI follow-up — second correction
+- [x] CI gofmt diff identified the remaining alignment issue in two nested composite literals; corrected both lines in vm/vm_test.go.
+- [x] Strengthened the budget-exhaustion fixture so each forall iteration executes pop and consumes budget, rather than relying on empty procedure bodies.
+- [ ] Latest main hosted CI acceptance pending.
