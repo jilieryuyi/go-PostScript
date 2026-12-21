@@ -2536,7 +2536,8 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Verified File.Close remains terminal after the host close error and the underlying closer runs exactly once.
 - [x] Verified retrying closefile succeeds idempotently and consumes only the file operand.
 - [x] No production change or new test file; existing VM file-operator test file reused.
-- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not yet executed.
+- [x] Applied gofmt-equivalent blank-line cleanup in follow-up commit aaff776b29f6002f3cd5c1366de6141e4240d40d.
+- [ ] Focused/full tests, Race, configured Fuzz, Vet, and coverage not yet executed.
 - [ ] Hosted CI result pending.
 - Completion: regression authoring 100%; runtime/CI validation pending.
-- Test commit: 416b5bd5f843860283dc2f094ca7106196b8fdf7; plan archive: docs/plans/2026-12-22-closefile-terminal-error-retry-increment-2067.md.
+- Test commit: 416b5bd5f843860283dc2f094ca7106196b8fdf7; formatting follow-up: aaff776b29f6002f3cd5c1366de6141e4240d40d; plan archive: docs/plans/2026-12-22-closefile-terminal-error-retry-increment-2067.md.
