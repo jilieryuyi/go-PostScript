@@ -4027,6 +4027,74 @@ func TestStringPutIntervalOverlappingViewsUseSourceSnapshots(t *testing.T) {
 	}
 }
 
+// TestStringPutIntervalOverlappingViewFailuresAreAtomic verifies access
+// failures on aliased String views preserve both backing bytes and operands.
+func TestStringPutIntervalOverlappingViewFailuresAreAtomic(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		name              string
+		destinationAccess object.Access
+		sourceAccess      object.Access
+		wantError         string
+	}{
+		{name: "read-only destination view", destinationAccess: object.ReadOnly, sourceAccess: object.ReadWrite, wantError: "destination string is not writable"},
+		{name: "execute-only source view", destinationAccess: object.ReadWrite, sourceAccess: object.ExecuteOnly, wantError: "string is not readable"},
+		{name: "no-access source view", destinationAccess: object.ReadWrite, sourceAccess: object.NoAccess, wantError: "string is not readable"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			base := object.StringFromText("abcdef")
+			destination, err := base.Slice(1, 5)
+			if err != nil {
+				t.Fatal(err)
+			}
+			source, err := base.Slice(0, 3)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := destination.SetAccess(tc.destinationAccess); err != nil {
+				t.Fatal(err)
+			}
+			if err := source.SetAccess(tc.sourceAccess); err != nil {
+				t.Fatal(err)
+			}
+			ctx, err := NewExecutionContext(6, 2, 20)
+			if err != nil {
+				t.Fatal(err)
+			}
+			operands := []object.Object{
+				{Kind: object.StringKind, Value: destination},
+				{Kind: object.IntegerKind, Value: int64(0)},
+				{Kind: object.StringKind, Value: source},
+			}
+			for _, operand := range operands {
+				if err := ctx.OperandStack.Push(operand); err != nil {
+					t.Fatal(err)
+				}
+			}
+			beforeStack := append([]object.Object(nil), ctx.OperandStack.values...)
+			beforeBytes, err := base.Bytes()
+			if err != nil {
+				t.Fatal(err)
+			}
+			err = registry.Execute("putinterval", ctx)
+			if err == nil || !strings.Contains(err.Error(), tc.wantError) {
+				t.Fatalf("putinterval error = %v; want %q", err, tc.wantError)
+			}
+			if !reflect.DeepEqual(ctx.OperandStack.values, beforeStack) {
+				t.Fatal("failed putinterval changed operand stack")
+			}
+			afterBytes, err := base.Bytes()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !bytes.Equal(afterBytes, beforeBytes) {
+				t.Fatalf("failed putinterval changed backing bytes: %q -> %q", beforeBytes, afterBytes)
+			}
+		})
+	}
+}
+
 func TestStringPutIntervalAndEmptySearch(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	context, _ := NewExecutionContext(12, 2, 100)
