@@ -26344,3 +26344,89 @@ func TestArrayCopyViewAccessAndCompositeBoundaries(t *testing.T) {
 		if err != nil || shared.Value != int64(99) { t.Fatalf("copied nested reference did not retain identity: %#v, %v", shared, err) }
 	})
 }
+
+
+func TestIntervalIntegerExtremeCombinationsAreAtomic(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	extremes := []struct {
+		name string
+		value int64
+	}{
+		{name: "minimum int64", value: -1 << 63},
+		{name: "maximum int64", value: 1<<63 - 1},
+	}
+
+	for _, kind := range []string{"array", "string"} {
+		for _, extreme := range extremes {
+			for _, position := range []string{"start", "count"} {
+				t.Run(kind+"/getinterval/"+position+"/"+extreme.name, func(t *testing.T) {
+					var container object.Object
+					if kind == "array" {
+						container = object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(4)}, {Kind: object.IntegerKind, Value: int64(5)}})}
+					} else {
+						container = object.Object{Kind: object.StringKind, Value: object.StringFromText("ab")}
+					}
+					start, count := int64(0), int64(1)
+					if position == "start" { start = extreme.value } else { count = extreme.value }
+					ctx, err := NewExecutionContext(8, 2, 20)
+					if err != nil { t.Fatal(err) }
+					operands := []object.Object{container, {Kind: object.IntegerKind, Value: start}, {Kind: object.IntegerKind, Value: count}}
+					for _, operand := range operands { if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) } }
+					if err := registry.Execute("getinterval", ctx); err == nil { t.Fatal("extreme interval unexpectedly succeeded") }
+					if ctx.OperandStack.Len() != len(operands) { t.Fatalf("stack len=%d; want %d", ctx.OperandStack.Len(), len(operands)) }
+					for i, want := range operands {
+						got, err := ctx.OperandStack.Peek(len(operands)-1-i)
+						if err != nil || got.Kind != want.Kind || got.Value != want.Value { t.Fatalf("operand %d changed: %#v, %v; want %#v", i, got, err, want) }
+					}
+				})
+				t.Run(kind+"/putinterval/"+position+"/"+extreme.name, func(t *testing.T) {
+					var destination, source object.Object
+					var verify func() error
+					if kind == "array" {
+						a := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(4)}, {Kind: object.IntegerKind, Value: int64(5)}})
+						destination = object.Object{Kind: object.ArrayKind, Value: a}
+						source = object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(9)}})}
+						verify = func() error { got, err := a.Get(0); if err == nil && got.Value != int64(4) { return fmt.Errorf("array changed: %#v", got) }; return err }
+					} else {
+						s := object.StringFromText("ab")
+						destination = object.Object{Kind: object.StringKind, Value: s}
+						source = object.Object{Kind: object.StringKind, Value: object.StringFromText("Z")}
+						verify = func() error { got, err := s.Text(); if err == nil && got != "ab" { return fmt.Errorf("string changed: %q", got) }; return err }
+					}
+					start := int64(0)
+					if position == "start" { start = extreme.value }
+					ctx, err := NewExecutionContext(8, 2, 20)
+					if err != nil { t.Fatal(err) }
+					operands := []object.Object{destination, {Kind: object.IntegerKind, Value: start}, source}
+					for _, operand := range operands { if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) } }
+					if err := registry.Execute("putinterval", ctx); err == nil { t.Fatal("extreme interval unexpectedly succeeded") }
+					if ctx.OperandStack.Len() != len(operands) { t.Fatalf("stack len=%d; want %d", ctx.OperandStack.Len(), len(operands)) }
+					for i, want := range operands {
+						got, err := ctx.OperandStack.Peek(len(operands)-1-i)
+						if err != nil || got.Kind != want.Kind || got.Value != want.Value { t.Fatalf("operand %d changed: %#v, %v; want %#v", i, got, err, want) }
+					}
+					if err := verify(); err != nil { t.Fatal(err) }
+				})
+			}
+		}
+	}
+
+	t.Run("zero-length interval at exact end is valid", func(t *testing.T) {
+		for _, kind := range []string{"array", "string"} {
+			t.Run(kind, func(t *testing.T) {
+				var container object.Object
+				if kind == "array" { container = object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}})} } else { container = object.Object{Kind: object.StringKind, Value: object.StringFromText("x")} }
+				ctx, _ := NewExecutionContext(8, 2, 20)
+				_ = ctx.OperandStack.Push(container)
+				_ = ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+				_ = ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
+				if err := registry.Execute("getinterval", ctx); err != nil { t.Fatalf("getinterval at exact end: %v", err) }
+				result, err := ctx.OperandStack.Pop()
+				if err != nil { t.Fatal(err) }
+				if kind == "array" {
+					if result.Kind != object.ArrayKind || result.Value.(*object.Array).Len() != 0 { t.Fatalf("empty array interval = %#v", result) }
+				} else if result.Kind != object.StringKind || result.Value.(*object.String).Len() != 0 { t.Fatalf("empty string interval = %#v", result) }
+			})
+		}
+	})
+}
