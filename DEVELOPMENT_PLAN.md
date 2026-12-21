@@ -6137,3 +6137,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Verify overlapping procedure putinterval uses a stable source snapshot.
 - [x] Add overlapping procedure interval-view copy regression; [ ] complete gofmt, Go tests, Race, Fuzz, Vet, coverage, CI, and concurrency review.
 - Plan: `docs/plans/2026-12-22-procedure-interval-aliasing-increment-1971.md`.
+
+## Increment 1972 — Procedure stack operators and alias concurrency contract
+- [x] Cover procedure `aload` permission matrix and failed-operation stack atomicity.
+- [x] Cover procedure `astore` write permission, successful mutation, and failure atomicity.
+- [x] Document external synchronization requirements for shared Array/Identity aliases.
+- [ ] Audit remaining procedure consumers and complete Go/CI validation.
+- Plan: `docs/plans/2026-12-22-procedure-stack-operators-increment-1972.md`.
