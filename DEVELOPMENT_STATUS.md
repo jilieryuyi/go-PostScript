@@ -1474,3 +1474,16 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Local formatting, focused/full tests, Race, configured Fuzz, Vet, strict coverage, and hosted CI completion.
 - [ ] Latest hosted runs #5336–#5347 remain queued on older source SHAs; no local Go execution is claimed.
 - Audit: docs/plans/2026-12-22-lexer-parser-object-bos-cross-contract-audit-increment-1940.md.
+
+
+## Increment 1941 — AUDIT COMPLETE / VALIDATION PENDING
+- [x] Object-to-VM dispatch, literal/executable procedure and array semantics reviewed.
+- [x] Runtime composite identity, detached scheduling snapshots, shared aliases, and access restrictions reviewed.
+- [x] Bind graph traversal and atomic array writeback reviewed for cycles, shared references, and access failures.
+- [x] Execution markers, scheduling capacity preflight, forall snapshots, and execution-stack reference cleanup reviewed.
+- [x] Execute guard/reentrancy, context integrity, callback panic/error recovery, dictionary scope rollback, budget and random-state semantics reviewed.
+- [x] Existing VM regressions in vm/vm_test.go are extensively consolidated; no speculative source/test churn.
+- [x] CI queue and path filters checked; latest visible runs remain queued on prior source revisions.
+- [ ] Local formatting, focused/full tests, Race, configured Fuzz, Vet, and hosted CI completion.
+- [ ] Validation pending; this documentation-only increment does not trigger Go CI.
+- Audit: docs/plans/2026-12-22-object-vm-execution-state-audit-increment-1941.md.
