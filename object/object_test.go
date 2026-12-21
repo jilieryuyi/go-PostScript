@@ -14752,9 +14752,6 @@ func TestFileReadDefersErrorsUntilReturnedBytesAreConsumed(t *testing.T) {
 		if available, gotErr := file.BytesAvailable(); gotErr != nil || available != 1 {
 			t.Fatalf("BytesAvailable after rejected second UnreadByte = %d, %v; want 1, nil", available, gotErr)
 		}
-		if available, gotErr := file.BytesAvailable(); gotErr != nil || available != 1 {
-			t.Fatalf("BytesAvailable with pushed-back final byte = %d, %v; want 1, nil", available, gotErr)
-		}
 		if n, gotErr := file.Read(one[:]); n != 1 || gotErr != nil || one[0] != 'x' {
 			t.Fatalf("Read pushed-back final byte = %d, %q, %v; want 1, x, nil", n, one[0], gotErr)
 		}
