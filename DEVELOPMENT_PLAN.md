@@ -6948,3 +6948,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuse the existing flushfile operator test group in vm/vm_test.go.
 - [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect hosted CI.
 - Plan archive: docs/plans/2026-12-22-flushfile-pushback-repeated-eof-increment-2066.md.
+
+## Increment 2067 — closefile terminal error retry
+- [x] Cover host closer failure through the PostScript closefile operator.
+- [x] Verify the complete operand stack, including a lower sentinel, is preserved on failure.
+- [x] Verify closefile terminally closes the File despite the host error and calls the closer once.
+- [x] Verify retry succeeds idempotently, consumes only the file operand, and does not close the host resource twice.
+- [x] Reuse vm/vm_test.go; no new test file or production change.
+- [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
+- Plan archive: docs/plans/2026-12-22-closefile-terminal-error-retry-increment-2067.md.
