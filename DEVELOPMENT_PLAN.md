@@ -4009,3 +4009,13 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
 - [ ] Hosted CI reconciliation and fixes if needed.
 - Plan: docs/plans/2026-12-21-vm-token-read-deferred-eof-close-error-increment-1706.md.
+
+
+## Increment 1707 — Token → bytesavailable → read deferred-EOF lifecycle
+- [x] Add token followed by bytesavailable and read using data-plus-EOF input and a failing closer.
+- [x] Verify bytesavailable returns -1 after EOF is known and leaves the file open.
+- [x] Verify subsequent read observes the deferred EOF, propagates Close failure, and preserves the file operand.
+- [x] Reuse vm/vm_test.go; no new test source file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
+- [ ] Hosted CI reconciliation and fixes if needed.
+- Plan: docs/plans/2026-12-21-vm-token-bytesavailable-deferred-eof-increment-1707.md.
