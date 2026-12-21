@@ -5621,3 +5621,11 @@
 ## 2026-12-22 — Increment 1962 CI follow-up
 - Actions 最近运行 #5363–#5368 均仍 queued；#5368 对应上一轮 Increment 1961 提交 `587d1c0...`。
 - 本轮提交 `d05348e878e780af028e90cce20ddab89e65851f` 暂无对应 workflow run；不宣称测试通过。
+
+
+## 2026-12-22 — Increment 1963: shared procedure operand validation
+- 审计发现控制操作符共用的 requireProcedure 只检查 Kind，带 Identity 且 Children 缺失的畸形过程仍可通过 if/ifelse/repeat/loop/stopped/for/forall 的入口校验。
+- 在共享入口补充 payload 检查，保证控制操作符在消费操作数或调度前拒绝畸形过程。
+- 保留无 Identity 的旧式空过程和显式非 nil 空 Children 过程。
+- 在 vm/vm_test.go 增加兼容性回归；本轮未执行本地测试。
+- 计划：`docs/plans/2026-12-22-shared-procedure-operand-validation-increment-1963.md`。

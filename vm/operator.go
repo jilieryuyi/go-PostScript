@@ -1391,6 +1391,9 @@ func requireProcedure(value object.Object, operator string) error {
 	if value.Kind != object.ProcedureKind {
 		return fmt.Errorf("vm: %s requires a procedure", operator)
 	}
+	if value.Identity != nil && value.Children == nil {
+		return fmt.Errorf("vm: %s procedure has no valid contents", operator)
+	}
 	return nil
 }
 
