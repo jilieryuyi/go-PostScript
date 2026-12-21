@@ -6692,5 +6692,5 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Verify `cleartomark` without a mark preserves unrelated operands.
 - [x] Grouped all regressions in existing `vm/vm_test.go`; no extra test file or production change.
 - [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
-- [ ] Hosted CI terminal acceptance for final source SHA.
+- [ ] Hosted CI terminal acceptance for final source SHA `4fa9f11c697f39a9a1d673de098e210c5ede8a57` (queued).
 - Plan archive: docs/plans/2026-12-22-mark-operator-capacity-atomicity-increment-2035.md.
