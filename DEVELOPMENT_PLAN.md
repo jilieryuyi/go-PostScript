@@ -3970,3 +3970,13 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
 - [ ] Hosted CI reconciliation and fixes if needed.
 - Plan: docs/plans/2026-12-21-vm-string-reader-close-error-retry-increment-1702.md.
+
+
+## Increment 1703 — Token partial-EOF close failures
+- [x] Add a file-token regression where a complete PostScript object is read before EOF and the underlying closer fails.
+- [x] Assert token propagates the close error without publishing partial operands.
+- [x] Assert the file is terminally closed and retry reports closed-file without a second close attempt.
+- [x] Keep coverage in vm/vm_test.go with existing token/file lifecycle tests.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
+- [ ] Hosted CI reconciliation and fixes if needed.
+- Plan: docs/plans/2026-12-21-vm-token-partial-eof-close-error-increment-1703.md.
