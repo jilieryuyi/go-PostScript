@@ -3897,3 +3897,10 @@
 - No workflow run is listed yet for the Increment 1700 test commit.
 - Go CI run #4765 (Increment 1699), #4760 (1698), #4755 (1697), #4750 (1696), #4745 (1695), #4740 (1694), #4735 (1692), and #4733 (1693) all still report queued `test` jobs. No pass/fail conclusions or job logs are available.
 - Local Go tests and formatting checks remain unexecuted.
+
+
+## 2026-12-21 — Increment 1701: partial string reads with EOF close failures
+- Added TestFileStringReadersPropagateCloseErrorsAfterPartialEOF for readstring, readhexstring, and readline.
+- Each case receives some data before EOF; the closer then returns a sentinel error.
+- The regression asserts error propagation, unchanged operand stack and destination string, closed-file state, and exactly one close attempt.
+- Kept the table-driven coverage in vm/vm_test.go; validation pending.
