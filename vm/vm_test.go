@@ -34401,6 +34401,80 @@ func TestTokenFileOperatorBOSUndefinedObjectTypesAreAtomic(t *testing.T) {
 
 
 
+
+func TestReadLineBareCRPushbackIsConsumedByToken(t *testing.T) {
+	reader := &vmChunkedTerminalReader{data: []byte("line\\rnext "), maxChunk: 1, terminalErr: io.EOF}
+	closer := &vmCountingCloser{}
+	file, err := object.NewFile(reader, nil, closer, object.FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(8, 4, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fileObject := object.Object{Kind: object.FileKind, Value: file}
+	readLineProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "readline", Executable: true}}}
+	tokenProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+
+	if err := context.OperandStack.Push(fileObject); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.NewString(make([]byte, 8))}); err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(readLineProgram); err != nil {
+		t.Fatalf("readline: %v", err)
+	}
+	line, lineOK := context.OperandStack.values[0], context.OperandStack.values[1]
+	lineBytes, err := line.Value.(*object.String).Bytes()
+	if err != nil || string(lineBytes) != "line" || lineOK.Kind != object.BooleanKind || lineOK.Value != true {
+		t.Fatalf("readline result = %q / %#v, %v; want line / true", lineBytes, lineOK, err)
+	}
+	if file.IsClosed() || closer.calls != 0 {
+		t.Fatalf("file lifecycle after readline = %v / %d; want open / 0", file.IsClosed(), closer.calls)
+	}
+
+	context.OperandStack.Clear()
+	if err := context.OperandStack.Push(fileObject); err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(tokenProgram); err != nil {
+		t.Fatalf("token consuming CR lookahead pushback: %v", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("token stack = %#v; want token and true", context.OperandStack.values)
+	}
+	token, tokenOK := context.OperandStack.values[0], context.OperandStack.values[1]
+	if token.Kind != object.LiteralNameKind || token.Value != "next" ||
+		tokenOK.Kind != object.BooleanKind || tokenOK.Value != true {
+		t.Fatalf("token after readline = %#v / %#v; want next / true", token, tokenOK)
+	}
+	if file.IsClosed() || closer.calls != 0 {
+		t.Fatalf("file lifecycle after token = %v / %d; want open / 0", file.IsClosed(), closer.calls)
+	}
+
+	context.OperandStack.Clear()
+	if err := context.OperandStack.Push(fileObject); err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(tokenProgram); err != nil {
+		t.Fatalf("token observing deferred EOF: %v", err)
+	}
+	if context.OperandStack.Len() != 1 || context.OperandStack.values[0].Kind != object.BooleanKind ||
+		context.OperandStack.values[0].Value != false {
+		t.Fatalf("EOF token result = %#v; want false", context.OperandStack.values)
+	}
+	if !file.IsClosed() || closer.calls != 1 {
+		t.Fatalf("file lifecycle after deferred EOF = %v / %d; want closed / 1", file.IsClosed(), closer.calls)
+	}
+}
+
+
 func TestTokenThenReadLineConsumesDeferredEOFAfterCR(t *testing.T) {
 	reader := &vmChunkedTerminalReader{data: []byte("x\r"), maxChunk: 1, terminalErr: io.EOF}
 	closer := &vmCountingCloser{}
