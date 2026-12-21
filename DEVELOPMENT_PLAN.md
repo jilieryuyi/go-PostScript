@@ -5133,3 +5133,10 @@
 - [x] Verified consuming a pushed-back byte re-enables one UnreadByte and preserves following-byte order.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI acceptance.
 - Plan: `docs/plans/2026-12-22-file-unread-byte-read-boundary-increment-1841.md`. Implementation committed; validation pending.
+
+## Increment 1842 — preserve deferred errors after larger-buffer pushback
+- [x] Reused `dataAndErrorReader` and `object/object_test.go`.
+- [x] Verified a pushed-back byte is returned alone even with a larger destination buffer when a deferred error is pending.
+- [x] Verified the original deferred error is delivered on the next read and the one-shot reader's following result remains observable.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI acceptance.
+- Plan: `docs/plans/2026-12-22-file-pushback-deferred-error-larger-buffer-increment-1842.md`. Implementation committed; validation pending.
