@@ -8576,3 +8576,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 新增共享读写端点 fixture 与 table-driven 回归测试，检查零字节写入带错误、零字节短写及非法 writer count。
 - 只有真实成功写入字节才应清除共享端点已观察的 EOF；上述失败场景必须保留 `BytesAvailable == -1` 与后续稳定 EOF。
 - 测试集中放在 `object/object_test.go`，未修改生产代码；验证和 CI 待完成。
+
+
+## Increment 2026 — 2026-12-22: copy rangecheck error classification
+- Reviewed the existing `operatorCopy` implementation and adjacent grouped VM copy tests. The count and composite-capacity checks returned generic errors despite representing PostScript range failures.
+- Updated `vm/operator.go` so negative/excessive integer counts, oversized array sources, and oversized string sources carry the explicit `rangecheck` classification. Other type/access/stack-overflow behavior is unchanged.
+- Added `TestCopyRangeFailuresUseRangecheckAndPreserveState` to the existing `vm/vm_test.go`. It covers all four range-failure paths and asserts exact operand-stack preservation; array and string destinations are also checked for unchanged contents.
+- No additional test file was created. Production commit: `3ca1966d2c65cfcc8dff891b0286d70ab15ea4d3`; test commit: `d3c157488d07f0097938c057af3930dd214030c4`; plan: `3f095a1d653e0daeecc45a13800211ed70839bdd`.
+- Validation remains open: this session has no local Go runtime. The preceding Increment 2025 Go CI #5476 (`50915212831`) is queued with no runner steps; no workflow run/status was returned for the new test commit at inspection time. No test or CI pass is claimed.
