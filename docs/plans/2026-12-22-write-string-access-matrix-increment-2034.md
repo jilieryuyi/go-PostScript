@@ -11,11 +11,11 @@ Complete access-mode coverage for `writestring` and `writehexstring` input strin
 - Reuse the existing test file and grouped test; no new test file or production change unless a defect appears.
 
 ## Acceptance
-- [ ] Both write operators accept ReadOnly strings.
-- [ ] Both reject ExecuteOnly and NoAccess strings atomically.
-- [ ] Rejected writes emit no bytes and preserve operands.
-- [ ] Plan/status/log updated; CI state recorded.
-- [ ] Runtime tests are executed where available; no unrun tests reported as passing.
+- [x] Both write operators accept ReadOnly strings and emit the expected raw or uppercase-hex bytes.
+- [x] Both reject ExecuteOnly and NoAccess strings atomically.
+- [x] Rejected writes emit no bytes, preserve the complete operand stack, retain access mode, and preserve backing bytes (checked through an independent view).
+- [x] Extended the existing grouped `TestWriteStringAndWriteHexStringOperators` in `vm/vm_test.go`; no new test file or production change.
+- [ ] Runtime tests and hosted CI terminal result recorded.
 
 ## Status
-Plan created; regression update pending. Runtime validation unavailable through GitHub editing workflow.
+Regression implementation committed on `main` (`4c0b66d`). Runtime validation unavailable through GitHub editing workflow; no test pass is claimed.
