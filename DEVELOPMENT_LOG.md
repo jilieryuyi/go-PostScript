@@ -5223,3 +5223,9 @@
 - Added a regression where a registered operator returns a sentinel error while a caller-owned ExecutionStack containing a sentinel is attached to the context.
 - Verified error identity, caller stack pointer/content restoration, zeroed interpreter-owned pending execution slots, guard release, and successful interpreter reuse.
 - Reused vm/vm_test.go; no production change or additional test file. Local formatting/tests and hosted CI acceptance remain pending.
+
+## 2026-12-22 — Increment 1899: three-level nested panic recovery isolation
+- Added a regression with outer, middle, and inner interpreters using independent contexts and a shared registry.
+- The deepest callback panics with pending work; the middle callback validates/handles the returned error and emits a result, then the outer callback continues successfully.
+- Verified all three execution guards release, temporary context stack attachments restore, execution backing slots are zeroed, operand results remain isolated, and the inner interpreter can execute again.
+- Reused vm/vm_test.go; no production change or additional test file. Local formatting/tests and hosted CI acceptance remain pending.
