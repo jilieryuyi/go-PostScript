@@ -39248,3 +39248,57 @@ func TestExecuteRejectsSameDepthBeginAndEndDictionaryMutations(t *testing.T) {
 		})
 	}
 }
+
+
+func TestExecuteRejectsPartialClearDictStackTransition(t *testing.T) {
+	context, err := NewExecutionContext(8, 8, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry := NewOperatorRegistry()
+	if err := registry.registerScopeOperator("cleardictstack", func(active *ExecutionContext) error {
+		// A malformed implementation removes only one of two temporary
+		// dictionaries. The real operator must clear both in one transition.
+		_, err := active.DictionaryStack.Pop()
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	first, err := object.NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := object.NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.DictionaryStack.Push(first); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.DictionaryStack.Push(second); err != nil {
+		t.Fatal(err)
+	}
+	entry := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
+
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "cleardictstack"},
+	}})
+	if err == nil || !strings.Contains(err.Error(), "modified dictionary stack entries") {
+		t.Fatalf("partial cleardictstack transition = %v, want dictionary-entry integrity error", err)
+	}
+	if len(context.DictionaryStack.values) != len(entry) {
+		t.Fatalf("dictionary depth after rejected partial clear = %d, want %d", len(context.DictionaryStack.values), len(entry))
+	}
+	for index, want := range entry {
+		if context.DictionaryStack.values[index] != want {
+			t.Fatalf("dictionary entry %d after rejected partial clear = %p, want %p", index, context.DictionaryStack.values[index], want)
+		}
+	}
+	if interpreter.ExecutionStack.Len() != 0 || context.ExecutionStack != nil || context.executionGuard.isActive() {
+		t.Fatal("partial cleardictstack rejection retained execution resources")
+	}
+}
