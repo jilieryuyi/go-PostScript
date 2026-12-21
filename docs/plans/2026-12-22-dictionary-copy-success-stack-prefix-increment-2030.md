@@ -11,10 +11,11 @@ Strengthen the successful Dictionary `copy` operator contract: consuming source 
 - No new test file; production changes only if the regression demonstrates a defect.
 
 ## Acceptance
-- [ ] Full operand stack preserved on successful dictionary copy.
-- [ ] Destination identity and merge semantics retained.
-- [ ] Existing grouped test file reused.
-- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI verified where available.
+- [x] Full operand stack assertion covers two distinct lower sentinels and the returned destination object after successful copy.
+- [x] Asserted destination object identity, incoming source value, and retention of a destination-only entry.
+- [x] Extended `TestDictionaryCopyAccessMergeAndAtomicity` in `vm/vm_test.go`; no new test file and no production change.
+- [x] Added test block in gofmt style.
+- [ ] Focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI terminal result.
 
 ## Status
-Plan created; regression expansion pending. Runtime validation is unavailable in the current GitHub editing workflow.
+Regression expansion committed on `main` (`47344ed`). Runtime validation is unavailable in the current GitHub editing workflow; no test pass is claimed.
