@@ -4609,3 +4609,12 @@
 - No new helper or test file was created.
 - Source commit: 0b2f9e3a70465ea9d0b20ff646d1c43d4ee848cb.
 - CI run for this source commit pending lookup. No test success is claimed.
+
+
+## 2026-12-21 — Increment 1781: Constructor rejection and endpoint ownership
+- Added TestNewFileRejectedConstructionDoesNotCloseCallerEndpoints, covering missing required reader, missing required writer, and invalid access.
+- Verified failed construction does not close the supplied closer; NewFile validation leaves caller-owned endpoint lifecycle untouched.
+- Added TestNewFileTypedNilWriterKindsAreRejected for typed-nil func, map, slice, and channel writer implementations, complementing existing typed-nil reader coverage.
+- Reused countingFileCloser and existing nil endpoint types; no new test file or helper.
+- Source commit: 29fc5e75088c53d44858ce64162e449921d78fcf.
+- CI run for this source commit pending lookup. No test success is claimed.
