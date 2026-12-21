@@ -2480,3 +2480,9 @@
 - Extended `exp` invalid-input coverage with NaN base, NaN exponent, and negative-infinite exponent.
 - Reused existing stack atomicity assertions in `vm/vm_test.go`; no new test file or production change.
 - Hosted CI pending.
+
+
+## 2026-12-21 — Increment 1541 implementation checkpoint
+- Added signed-zero preservation tests for `ceiling`, `round`, and `truncate` using negative fractional inputs.
+- Assertions verify negative sign bit, real result type, and unchanged one-item stack depth.
+- Reused `vm/vm_test.go`; no new test file or production change. Hosted CI pending.

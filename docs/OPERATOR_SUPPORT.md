@@ -117,3 +117,12 @@ Targeted error-path coverage only; not full `exp` conformance.
 | `exp` | 1 | Arithmetic | tested | NaN base/exponent and negative-infinite exponent are rejected atomically. | Full PLRM domain/range, precision and error taxonomy audit before `conformant`. |
 
 Targeted invalid-input coverage only; not full `exp` conformance.
+
+
+## Increment 1541 — rounding negative-zero checkpoint
+
+| Operator | LanguageLevel | Domain | Status | Verified behavior | Remaining work |
+| --- | --- | --- | --- | --- | --- |
+| `ceiling`, `round`, `truncate` | 1 | Arithmetic | tested | Negative fractional values that round to zero preserve the negative-zero sign. | Audit complete PLRM numeric domain, type, and error behavior before marking conformant. |
+
+Targeted signed-zero checkpoint only; not full operator conformance.

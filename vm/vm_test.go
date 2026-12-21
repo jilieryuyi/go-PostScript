@@ -4281,6 +4281,43 @@ func TestUnaryNumericOperators(t *testing.T) {
 	}
 }
 
+func TestUnaryRoundingPreservesNegativeZero(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		operator string
+		input    float64
+	}{
+		{"ceiling", -0.25},
+		{"round", -0.25},
+		{"truncate", -0.25},
+	}
+	for _, test := range tests {
+		t.Run(test.operator, func(t *testing.T) {
+			context, err := NewExecutionContext(2, 1, 20)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(object.Object{Kind: object.RealKind, Value: test.input}); err != nil {
+				t.Fatal(err)
+			}
+			if err := registry.Execute(test.operator, context); err != nil {
+				t.Fatalf("%s: %v", test.operator, err)
+			}
+			got, err := context.OperandStack.Peek(0)
+			if err != nil || got.Kind != object.RealKind {
+				t.Fatalf("%s result = %#v, %v; want real", test.operator, got, err)
+			}
+			value, ok := got.Value.(float64)
+			if !ok || value != 0 || !math.Signbit(value) {
+				t.Fatalf("%s(-0.25) = %#v, want negative zero", test.operator, got.Value)
+			}
+			if context.OperandStack.Len() != 1 {
+				t.Fatalf("%s stack depth = %d, want 1", test.operator, context.OperandStack.Len())
+			}
+		})
+	}
+}
+
 func TestUnaryRealRoundHalfwayNeighborMatrix(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	tests := []struct {
