@@ -5590,3 +5590,8 @@
 - 修复为拒绝缺失过程体，并在 vm/vm_test.go 增加字典名称解析回归测试，检查执行清理、guard 释放和解释器复用。
 - 未新增测试文件；本地 gofmt/Go 测试尚未运行，等待 CI 验证。
 - 计划：`docs/plans/2026-12-22-procedure-payload-validation-increment-1960.md`。
+
+
+## 2026-12-22 — Increment 1960 CI follow-up
+- 检查 main Actions 最近运行，#5363–#5366 仍 queued；未发现针对提交 `28ca49b40e300ea4ffb1186a0df92b56b429e2f7` 的新 push workflow。
+- 因此 Increment 1960 尚无 hosted CI 验证结果，不能报告测试通过。
