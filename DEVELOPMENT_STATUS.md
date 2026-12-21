@@ -2321,4 +2321,4 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Every failure preserves the complete operand stack, including lower sentinel operands.
 - [x] Tests remain grouped in vm/vm_test.go; no production change or additional test file.
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
-- [ ] Hosted CI terminal result pending for the source commit.
+- [ ] Hosted CI terminal result pending; Go CI run #5468 (`50913260854`) is queued on source commit `3355f6c53c335cf9c4e4ba42b528f234013412e4`.
