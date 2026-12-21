@@ -3918,3 +3918,13 @@
 - [ ] Targeted/full tests, gofmt, race, configured fuzz, Vet, and Lexer/Parser 100% coverage acceptance.
 - [ ] Hosted CI reconciliation and any required fixes.
 - Plan: docs/plans/2026-12-21-file-token-bos-exact-eof-increment-1658.md.
+
+
+## Increment 1659 — IMPLEMENTED / CI PENDING
+- [x] Added zero-length BOS string with intentionally out-of-range unused offset.
+- [x] Asserted successful conversion to empty runtime object.String and empty byte content.
+- [x] Asserted true flag and trailing sentinel.
+- [x] Reused vm/vm_test.go; no new test file/helper.
+- [ ] Targeted/full tests, gofmt, race, configured fuzz, Vet, and Lexer/Parser 100% coverage acceptance.
+- [ ] Hosted CI reconciliation and any required fixes.
+- Plan: docs/plans/2026-12-21-file-token-bos-empty-string-offset-increment-1659.md.

@@ -32317,3 +32317,51 @@ func TestTokenFileOperatorBOSAtEOFReturnsFalseOnNextRead(t *testing.T) {
 		t.Fatal("file token unexpectedly closed file after clean EOF")
 	}
 }
+
+
+func TestTokenFileOperatorBOSEmptyStringIgnoresOffset(t *testing.T) {
+	source := []byte{128, 1, 0, 12, 5, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 'x'}
+	file, err := object.NewFile(bytes.NewReader(source), nil, nil, object.FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(4, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+		t.Fatal(err)
+	}
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("file token empty BOS string: %v", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("stack depth = %d; want 2", context.OperandStack.Len())
+	}
+	wrapper, flag := context.OperandStack.values[0], context.OperandStack.values[1]
+	if wrapper.Kind != object.ArrayKind || len(wrapper.Children) != 1 ||
+		flag.Kind != object.BooleanKind || flag.Value != true {
+		t.Fatalf("BOS token results = %#v / %#v; want one-child wrapper / true", wrapper, flag)
+	}
+	value := wrapper.Children[0]
+	if value.Kind != object.StringKind {
+		t.Fatalf("empty BOS string = %#v; want string", value)
+	}
+	str, ok := value.Value.(*object.String)
+	if !ok || str == nil || str.Len() != 0 {
+		t.Fatalf("empty BOS string payload = %#v; want empty *object.String", value.Value)
+	}
+	bytesValue, err := str.Bytes()
+	if err != nil || len(bytesValue) != 0 {
+		t.Fatalf("empty BOS string bytes = %v, err=%v; want empty bytes", bytesValue, err)
+	}
+	next, err := readStreamByte(file, "test")
+	if err != nil || next != 'x' {
+		t.Fatalf("byte after empty BOS string = %q, err=%v; want x", next, err)
+	}
+}

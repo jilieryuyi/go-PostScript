@@ -3517,3 +3517,11 @@
 - Reused vm/vm_test.go; no new test file/helper.
 - Plan: docs/plans/2026-12-21-file-token-bos-exact-eof-increment-1658.md.
 - Hosted CI validation pending.
+
+
+## 2026-12-21 — Increment 1659: BOS empty-string offset semantics in file token
+- Added a zero-length string BOS record with 0xffffffff as its unused offset.
+- Asserted successful runtime string conversion, empty byte content, true flag, and trailing sentinel.
+- Reused vm/vm_test.go; no new test file/helper.
+- Plan: docs/plans/2026-12-21-file-token-bos-empty-string-offset-increment-1659.md.
+- Hosted CI validation pending.
