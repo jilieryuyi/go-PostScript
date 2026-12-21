@@ -3053,3 +3053,10 @@
 - [x] Reuse dataAndErrorReader and keep tests in object/object_test.go.
 - [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and Lexer/Parser 100% statement coverage.
 - Plan: docs/plans/2026-12-21-file-flush-deferred-error-increment-1607.md.
+
+## Increment 1608 — ReadWrite stream direction changes
+- [x] Verify Write invalidates UnreadByte eligibility for the last consumed byte.
+- [x] Verify Write preserves an already queued wrapper pushback byte.
+- [x] Verify remaining bytes retain stream order across Read/Write alternation.
+- [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and Lexer/Parser 100% statement coverage.
+- Plan: docs/plans/2026-12-21-readwrite-stream-direction-increment-1608.md.
