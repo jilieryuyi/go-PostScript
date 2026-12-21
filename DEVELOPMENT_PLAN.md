@@ -3653,3 +3653,11 @@
 - [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
 - [ ] Reconcile hosted CI and fix evidenced failures.
 - Plan: docs/plans/2026-12-21-bos-malformed-record-fields-byte-orders-increment-1668.md.
+
+## Increment 1669 — BOS malformed-record Next/All parity
+- [x] Extend malformed BOS field tests to both Next() and All() APIs.
+- [x] Assert identical diagnostics, BOS start positions, and header-boundary cursor states in big- and little-endian modes.
+- [x] Cover non-zero unused tag-byte failures through both APIs; reuse lexer/lexer_test.go.
+- [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
+- [ ] Reconcile hosted CI and fix evidenced failures.
+- Plan: docs/plans/2026-12-21-bos-malformed-next-all-parity-increment-1669.md.
