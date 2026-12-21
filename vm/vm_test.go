@@ -49173,3 +49173,87 @@ func TestCloseFileOperatorCloseErrorPreservesOperandAndFinalizes(t *testing.T) {
 		t.Fatalf("underlying close calls after retry = %d; want 1", closer.calls)
 	}
 }
+
+
+func TestClosedFileOperatorBehaviorMatrix(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	operators := []struct {
+		name       string
+		program    *object.Program
+		wantError  bool
+		wantResult object.Object
+		wantStack  int
+	}{
+		{name: "rcheck", program: &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "rcheck", Executable: true}}}, wantResult: object.Object{Kind: object.BooleanKind, Value: false}, wantStack: 2},
+		{name: "wcheck", program: &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "wcheck", Executable: true}}}, wantResult: object.Object{Kind: object.BooleanKind, Value: false}, wantStack: 2},
+		{name: "read", program: &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "read", Executable: true}}}, wantResult: object.Object{Kind: object.BooleanKind, Value: false}, wantStack: 2},
+		{name: "write", program: &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "write", Executable: true}}}, wantError: true, wantStack: 3},
+		{name: "bytesavailable", program: &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "bytesavailable", Executable: true}}}, wantError: true, wantStack: 2},
+		{name: "flushfile", program: &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "flushfile", Executable: true}}}, wantError: true, wantStack: 2},
+		{name: "closefile", program: &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "closefile", Executable: true}}}, wantStack: 1},
+	}
+	for _, operator := range operators {
+		t.Run(operator.name, func(t *testing.T) {
+			file, err := object.NewFile(strings.NewReader("input"), &bytes.Buffer{}, nil, object.FileReadWrite)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := file.Close(); err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(8, 2, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, registry, 8)
+			if err != nil {
+				t.Fatal(err)
+			}
+			sentinel := object.Object{Kind: object.IntegerKind, Value: int64(91)}
+			if err := context.OperandStack.Push(sentinel); err != nil {
+				t.Fatal(err)
+			}
+			if operator.name == "write" {
+				if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64('X')}); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+				t.Fatal(err)
+			}
+			before := append([]object.Object(nil), context.OperandStack.values...)
+			err = interpreter.Execute(operator.program)
+			if operator.wantError {
+				if err == nil {
+					t.Fatal("operator on closed file succeeded; want error")
+				}
+				if !reflect.DeepEqual(context.OperandStack.values, before) {
+					t.Fatalf("operands after error = %#v; want unchanged %#v", context.OperandStack.values, before)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("operator on closed file: %v", err)
+			}
+			if context.OperandStack.Len() != operator.wantStack {
+				t.Fatalf("stack after operator = %#v; want length %d", context.OperandStack.values, operator.wantStack)
+			}
+			if operator.name == "closefile" {
+				if !reflect.DeepEqual(context.OperandStack.values, []object.Object{sentinel}) {
+					t.Fatalf("stack after closefile = %#v; want sentinel only", context.OperandStack.values)
+				}
+				return
+			}
+			got, err := context.OperandStack.Peek(0)
+			if err != nil || !reflect.DeepEqual(got, operator.wantResult) {
+				t.Fatalf("operator result = %#v, %v; want %#v", got, err, operator.wantResult)
+			}
+			if gotSentinel, err := context.OperandStack.Peek(1); err != nil || !reflect.DeepEqual(gotSentinel, sentinel) {
+				t.Fatalf("lower stack value = %#v, %v; want %#v", gotSentinel, err, sentinel)
+			}
+		})
+	}
+}
