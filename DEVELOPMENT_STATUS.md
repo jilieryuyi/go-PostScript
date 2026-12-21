@@ -3373,3 +3373,14 @@
 - [x] Added grouped raw/hex output and access/atomicity tests in vm/vm_test.go.
 - [ ] Hosted CI acceptance: formatting, full tests, Race, three Fuzz targets, Vet, Lexer/Parser 100% statement coverage.
 - Plan: docs/plans/2026-12-21-postscript-string-write-operators-increment-1598.md.
+
+
+## Increment 1599 — IMPLEMENTED / CI PENDING
+- [x] Extend token to accept FileKind as well as StringKind.
+- [x] Skip leading file whitespace/comments and parse one atomic or balanced composite object.
+- [x] Push atomic delimiters back and leave the file operand on the stack.
+- [x] Return token/file/true on success and file/false at EOF.
+- [x] Preflight stack growth before consuming file input; cover closed file, malformed composite, and delimiter preservation.
+- [x] Group file-token tests in vm/vm_test.go; no new test file.
+- [ ] Hosted CI acceptance: formatting, full tests, Race, three Fuzz targets, Vet, and Lexer/Parser 100% statement coverage.
+- Plan: docs/plans/2026-12-21-postscript-file-token-operator-increment-1599.md.
