@@ -4589,3 +4589,13 @@
 - No new test file was created.
 - Source commit: 9ff82fa7b914476c2de3c642c5aec0eaecc43839.
 - CI run for this source commit pending lookup. No test success is claimed.
+
+
+## 2026-12-21 — Increment 1779: One shared object across reader, writer, and closer
+- Added TestReadWriteFileCloseFlushesAndClosesSingleSharedEndpointOnce to object/object_test.go.
+- Reused sharedFlushAppendStream as the reader, writer, and closer of one ReadWrite File.
+- Verified NewFile detects shared reader/writer identity; Close flushes staged output before invoking endpoint Close; the endpoint sees the published bytes; Flush and Close each run exactly once.
+- Verified Close does not read/drain input, releases all endpoint references and sharedIO state, and repeated Close is a no-op.
+- No new test helper or test file was added.
+- Source commit: 92d4a1ec8f8b4343a2afa78fad59ad798647914e.
+- CI run for this source commit pending lookup. No test success is claimed.
