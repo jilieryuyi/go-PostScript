@@ -2299,4 +2299,4 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Zero count as the sole operand succeeds and leaves an empty stack.
 - [x] Test is grouped in vm/vm_test.go; no production change or additional test file.
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
-- [ ] Hosted CI terminal result pending for the final source SHA.
+- [ ] Hosted CI terminal result pending; Go CI run #5465 (`50912554041`) is queued on source commit `8a4281a5c2ea5eb9451c756b4c947afc947bc251`.
