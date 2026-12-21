@@ -2738,3 +2738,11 @@
 - [x] Add direct-call regression tests for search and anchoredsearch to existing vm/vm_test.go.
 - [ ] Verify formatting, focused/full tests, race, fuzz, vet, and hosted CI.
 - Plan: docs/plans/2026-12-21-postscript-search-context-guards-increment-1576.md.
+
+
+## Increment 1577 — search edge semantics and diagnostics
+- [x] Audit registered operator name against shared-helper diagnostics; corrected `anchoredsearch` to `anchorsearch`.
+- [x] Confirm existing boundary tests cover empty seek strings, empty source strings, match boundaries, and anchor mismatch.
+- [x] Strengthen direct-call incomplete-context tests to assert the exact registered operator name appears in errors.
+- [ ] Verify formatting, focused/full tests, race, fuzz, vet, and hosted CI.
+- Plan: docs/plans/2026-12-21-postscript-search-edge-semantics-increment-1577.md.
