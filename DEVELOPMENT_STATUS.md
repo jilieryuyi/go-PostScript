@@ -2123,7 +2123,7 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Verified successful copy preserves the destination kind and original Procedure identity where applicable.
 - [x] Tests remain grouped in vm/vm_test.go; no production change or additional test file.
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
-- [ ] Hosted CI terminal result pending for the final source SHA.
+- [ ] Hosted CI terminal result pending for the final source SHA; Go CI run #5463 (`50912223522`) is queued on source commit `7cd079d9152a5fe22e87578da70968f89b3ddef1` (job `test` has not started).
 - Test commits: 8f1b362cd70906c9f7fbca77cf4e68e30fb07b14, b6ce57123a850cbf0c486f7a7a29aa26d32704f6.
 - Plan archive: docs/plans/2026-12-22-procedure-array-cross-kind-copy-increment-1998.md.
 
