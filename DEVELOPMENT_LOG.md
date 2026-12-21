@@ -4773,3 +4773,12 @@
 - Reused vm/vm_test.go; no production change and no new test file.
 - Validation and hosted CI remain pending; no test success is claimed.
 - Source commits: 9906282081572696474b020e5cd5f171ea3b46c6 (test), 7d42b196e16f562cc9645d7e97ab43b5a59241c6 (formatting).
+
+## 2026-12-22 — Increment 1801: consecutive transient read errors
+- Audited the existing readline CR-lookahead recovery test; it already covers a one-shot non-EOF lookahead error followed by a successful retry.
+- Added a sequenced io.Reader fixture and TestReadStringRecoversAfterConsecutiveReaderErrors to vm/vm_test.go.
+- Verified two consecutive errors are independently returned, while operand stack and destination bytes remain unchanged on both failed attempts.
+- Verified the next retry returns the remaining byte as a partial readstring result and explicit Close is the only close.
+- No production code change and no new test file.
+- Validation and hosted CI remain pending; no test success is claimed.
+- Source commits: 4109ca3e1126de5f1d73754e21c479309e47c2a2 (test), 8aa0b6e0ad1f9a91fec876403a0909a0bc25b193 (formatting).
