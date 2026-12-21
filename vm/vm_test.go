@@ -27063,3 +27063,76 @@ func TestDictionaryCopyAccessMergeAndAtomicity(t *testing.T) {
 		if err != nil || !found || got.Value != int64(55) { t.Fatalf("self copy changed dictionary: %#v, %v, %v", got, found, err) }
 	})
 }
+
+func TestDictionaryCopyMalformedAndEmptyBoundaryCases(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	newContext := func(source, destination object.Object) *ExecutionContext {
+		ctx, err := NewExecutionContext(4, 2, 20)
+		if err != nil { t.Fatal(err) }
+		if err := ctx.OperandStack.Push(source); err != nil { t.Fatal(err) }
+		if err := ctx.OperandStack.Push(destination); err != nil { t.Fatal(err) }
+		return ctx
+	}
+	dictObject := func(dictionary *object.Dictionary) object.Object {
+		return object.Object{Kind: object.DictionaryKind, Value: dictionary}
+	}
+	integer := object.Object{Kind: object.IntegerKind, Value: int64(7)}
+	cases := []struct {
+		name string
+		source object.Object
+		destination object.Object
+	}{
+		{"nil source payload", dictObject(nil), dictObject(mustDictionaryForCopyTest(t, 1))},
+		{"wrong source payload", {Kind: object.DictionaryKind, Value: "not a dictionary"}, dictObject(mustDictionaryForCopyTest(t, 1))},
+		{"nil destination payload", dictObject(mustDictionaryForCopyTest(t, 1)), dictObject(nil)},
+		{"wrong destination payload", dictObject(mustDictionaryForCopyTest(t, 1)), {Kind: object.DictionaryKind, Value: "not a dictionary"}},
+		{"dictionary source with non-dictionary destination", dictObject(mustDictionaryForCopyTest(t, 1)), integer},
+		{"non-dictionary source with dictionary destination", integer, dictObject(mustDictionaryForCopyTest(t, 1))},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx := newContext(tc.source, tc.destination)
+			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			if err := registry.Execute("copy", ctx); err == nil {
+				t.Fatal("copy unexpectedly accepted malformed dictionary operands")
+			}
+			if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+				t.Fatalf("failed copy changed operands: got %#v, want %#v", ctx.OperandStack.values, before)
+			}
+		})
+	}
+
+	t.Run("empty source copies into zero-capacity destination", func(t *testing.T) {
+		source, err := object.NewDictionary(0)
+		if err != nil { t.Fatal(err) }
+		destination, err := object.NewDictionary(0)
+		if err != nil { t.Fatal(err) }
+		ctx := newContext(dictObject(source), dictObject(destination))
+		if err := registry.Execute("copy", ctx); err != nil { t.Fatalf("empty zero-capacity copy: %v", err) }
+		if ctx.OperandStack.Len() != 1 { t.Fatalf("stack depth=%d; want 1", ctx.OperandStack.Len()) }
+		result, err := ctx.OperandStack.Peek(0)
+		if err != nil || result.Value != destination { t.Fatalf("result=%#v, err=%v", result, err) }
+		if destination.Len() != 0 { t.Fatalf("destination length=%d; want 0", destination.Len()) }
+	})
+
+	t.Run("empty source preserves destination entries", func(t *testing.T) {
+		key := object.Object{Kind: object.LiteralNameKind, Value: "kept"}
+		value := object.Object{Kind: object.IntegerKind, Value: int64(19)}
+		source, _ := object.NewDictionary(0)
+		destination, _ := object.NewDictionary(1)
+		if err := destination.Put(key, value); err != nil { t.Fatal(err) }
+		ctx := newContext(dictObject(source), dictObject(destination))
+		if err := registry.Execute("copy", ctx); err != nil { t.Fatalf("empty source copy: %v", err) }
+		got, found, err := destination.Get(key)
+		if err != nil || !found || got.Value != int64(19) {
+			t.Fatalf("empty source changed destination entry: got %#v, found=%v, err=%v", got, found, err)
+		}
+	})
+}
+
+func mustDictionaryForCopyTest(t *testing.T, capacity int) *object.Dictionary {
+	t.Helper()
+	dictionary, err := object.NewDictionary(capacity)
+	if err != nil { t.Fatal(err) }
+	return dictionary
+}
