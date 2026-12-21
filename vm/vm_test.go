@@ -46036,7 +46036,6 @@ func TestMarkOperatorsRespectStackCapacityAndPreserveFailures(t *testing.T) {
 	})
 }
 
-
 func TestBasicOperandStackOperatorsCapacityAndFailureAtomicity(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 
