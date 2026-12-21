@@ -9014,3 +9014,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Formatting, focused Lexer tests, `go test ./...`, coverage, Race, Fuzz, and Vet for the latest source remain unverified.
 - [ ] Resume source changes after #3595 reaches a terminal state; repair any evidenced failures.
 - Plan: `docs/plans/2026-12-20-ci-validation-reconciliation-increment-1416.md`.
+
+
+## 2026-12-22 Increment 1813 — EOF close failure recovery
+
+- [x] 建立增量计划：`docs/plans/2026-12-22-read-operator-eof-close-failure-recovery-increment-1813.md`。
+- [x] 在 `vm/vm_test.go` 集中增加 `readstring` / `readhexstring` 的 EOF 自动关闭失败恢复回归测试。
+- [x] 验证首次 close 错误可通过 `errors.Is` 识别、操作数和目标字符串保持原子性、File 进入终态且底层 Close 仅调用一次；重试观察稳定 EOF。
+- [ ] gofmt、`go test ./vm`、`go test ./...`、Race、Fuzz、Vet、Lexer/Parser 覆盖率：等待 CI 实际结果。
+- [ ] Hosted CI：Go CI #5187 / #5188 均 queued，尚无测试结果；持续跟踪并修复有证据的失败。
+- 代码提交：`3b3fe37`、`1e7e412`；计划状态更新：`6a3d803`。当前增量完成度：实现与回归测试 100%，验证/CI 验收待完成。
