@@ -28811,17 +28811,20 @@ func TestForallNestedIterationStopAndExecutionBudget(t *testing.T) {
 		}}); err != nil {
 			t.Fatal(err)
 		}
-		if context.OperandStack.Len() != 1 {
-			t.Fatalf("stopped forall left %d operands", context.OperandStack.Len())
+		if context.OperandStack.Len() != 2 {
+			t.Fatalf("stopped forall left %d operands, want iteration value and true result", context.OperandStack.Len())
 		}
 		if got, err := context.OperandStack.Peek(0); err != nil || got.Kind != object.BooleanKind || got.Value != true {
 			t.Fatalf("stopped forall result=%#v,%v want true", got, err)
 		}
+		if got, err := context.OperandStack.At(0); err != nil || got.Kind != object.IntegerKind || got.Value != int64(1) {
+			t.Fatalf("stopped forall iteration value=%#v,%v want first value 1", got, err)
+		}
 	})
 
 	t.Run("execution budget exhaustion", func(t *testing.T) {
-		context, _ := NewExecutionContext(8, 2, 12)
-		interpreter, _ := NewInterpreter(context, NewStandardOperatorRegistry(), 12)
+		context, _ := NewExecutionContext(8, 2, 6)
+		interpreter, _ := NewInterpreter(context, NewStandardOperatorRegistry(), 6)
 		err := interpreter.Execute(&object.Program{Objects: []object.Object{
 			{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
 				{Kind: object.IntegerKind, Value: int64(1)},
