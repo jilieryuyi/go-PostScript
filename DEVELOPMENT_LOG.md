@@ -5516,3 +5516,10 @@
 - 测试提交：e9f7ad41edca9ec5d2ab3db4fb1d68ece30da54c；断言收紧：dd6c8a2556156fc0a2ab23389f164658f9e2f3e7。
 - 未声称本地 Go 测试、gofmt、Race、Fuzz 或 Vet 已运行；等待 CI。
 - 归档：docs/plans/2026-12-22-parsed-source-file-write-recovery-increment-1953.md。
+
+## 2026-12-22 — Increment 1954: parsed-source forall alias snapshot
+- 在 vm/vm_test.go 增加源码端到端回归：`/items [10 20] def items { items 0 99 put } forall`。
+- 验证 forall 按原始快照产出 10、20，同时 userdict 中共享数组引用可观察到首元素已变为 99，且执行栈清空。
+- 测试提交：3a11d7cb32c7a3cf9a6220a909db4d2b96ace432。
+- 未声称本地 Go 测试、gofmt、Race、Fuzz 或 Vet 已运行；等待 CI。
+- 归档：docs/plans/2026-12-22-parsed-source-forall-alias-snapshot-increment-1954.md。
