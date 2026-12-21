@@ -43946,53 +43946,95 @@ func TestProcedureBackedArrayViewCopyAccessAfterRestriction(t *testing.T) {
 		}
 	})
 
+
 	t.Run("execute-only source view is unreadable atomically", func(t *testing.T) {
 		sourceProcedure := makeProcedure(4, 5)
 		sourceView := makeView(t, sourceProcedure)
-		if err := sourceProcedure.Identity.SetAccess(object.ExecuteOnly); err != nil { t.Fatal(err) }
-		destination := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(9)}, {Kind: object.IntegerKind, Value: int64(8)}})
+		if err := sourceProcedure.Identity.SetAccess(object.ExecuteOnly); err != nil {
+			t.Fatal(err)
+		}
+		destination := object.ArrayFrom([]object.Object{
+			{Kind: object.IntegerKind, Value: int64(9)},
+			{Kind: object.IntegerKind, Value: int64(8)},
+		})
 		ctx := newContext(t, sourceView, object.Object{Kind: object.ArrayKind, Value: destination})
 		stackBefore := append([]object.Object(nil), ctx.OperandStack.values...)
 		childrenBefore := append([]object.Object(nil), sourceProcedure.Children...)
 		destinationBefore, err := destination.Values()
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		err = registry.Execute("copy", ctx)
-		if err == nil || !strings.Contains(err.Error(), "not readable") { t.Fatalf("copy error = %v, want source not-readable error", err) }
-		if !reflect.DeepEqual(ctx.OperandStack.values, stackBefore) { t.Fatal("failed copy changed operand stack") }
-		if !reflect.DeepEqual(sourceProcedure.Children, childrenBefore) { t.Fatal("failed copy changed source Procedure storage") }
+		if err == nil || !strings.Contains(err.Error(), "not readable") {
+			t.Fatalf("copy error = %v, want source not-readable error", err)
+		}
+		if !reflect.DeepEqual(ctx.OperandStack.values, stackBefore) {
+			t.Fatal("failed copy changed operand stack")
+		}
+		if !reflect.DeepEqual(sourceProcedure.Children, childrenBefore) {
+			t.Fatal("failed copy changed source Procedure storage")
+		}
 		destinationAfter, err := destination.Values()
-		if err != nil { t.Fatal(err) }
-		if !reflect.DeepEqual(destinationAfter, destinationBefore) { t.Fatalf("failed copy changed destination: %#v -> %#v", destinationBefore, destinationAfter) }
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(destinationAfter, destinationBefore) {
+			t.Fatalf("failed copy changed destination: %#v -> %#v", destinationBefore, destinationAfter)
+		}
 	})
 
 	for _, access := range []object.Access{object.ExecuteOnly, object.NoAccess} {
 		t.Run(fmt.Sprintf("destination view access %d is non-writable atomically", access), func(t *testing.T) {
 			destinationProcedure := makeProcedure(9, 8)
 			destinationView := makeView(t, destinationProcedure)
-			if err := destinationProcedure.Identity.SetAccess(access); err != nil { t.Fatal(err) }
-			source := object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(4)}, {Kind: object.IntegerKind, Value: int64(5)}})}
+			if err := destinationProcedure.Identity.SetAccess(access); err != nil {
+				t.Fatal(err)
+			}
+			source := object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
+				{Kind: object.IntegerKind, Value: int64(4)},
+				{Kind: object.IntegerKind, Value: int64(5)},
+			})}
 			ctx := newContext(t, source, destinationView)
 			stackBefore := append([]object.Object(nil), ctx.OperandStack.values...)
 			childrenBefore := append([]object.Object(nil), destinationProcedure.Children...)
 			err := registry.Execute("copy", ctx)
-			if err == nil || !strings.Contains(err.Error(), "destination array is not writable") { t.Fatalf("copy error = %v, want destination not-writable error", err) }
-			if !reflect.DeepEqual(ctx.OperandStack.values, stackBefore) { t.Fatal("failed copy changed operand stack") }
-			if !reflect.DeepEqual(destinationProcedure.Children, childrenBefore) { t.Fatalf("failed copy changed Procedure storage: %#v -> %#v", childrenBefore, destinationProcedure.Children) }
+			if err == nil || !strings.Contains(err.Error(), "destination array is not writable") {
+				t.Fatalf("copy error = %v, want destination not-writable error", err)
+			}
+			if !reflect.DeepEqual(ctx.OperandStack.values, stackBefore) {
+				t.Fatal("failed copy changed operand stack")
+			}
+			if !reflect.DeepEqual(destinationProcedure.Children, childrenBefore) {
+				t.Fatalf("failed copy changed Procedure storage: %#v -> %#v", childrenBefore, destinationProcedure.Children)
+			}
 		})
 	}
 
 	t.Run("overlapping Procedure-backed views copy from a stable snapshot", func(t *testing.T) {
 		procedure := makeProcedure(1, 2, 3)
 		sourceArray, err := object.ArrayViewForIdentity(procedure.Children[:2:3], procedure.Identity)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		destinationArray, err := object.ArrayViewForIdentity(procedure.Children[1:3:3], procedure.Identity)
-		if err != nil { t.Fatal(err) }
-		ctx := newContext(t, object.Object{Kind: object.ArrayKind, Value: sourceArray}, object.Object{Kind: object.ArrayKind, Value: destinationArray})
-		if err := registry.Execute("copy", ctx); err != nil { t.Fatalf("overlapping view copy: %v", err) }
-		if len(ctx.OperandStack.values) != 1 || ctx.OperandStack.values[0].Value != destinationArray { t.Fatalf("copy result = %#v, want destination view", ctx.OperandStack.values) }
+		if err != nil {
+			t.Fatal(err)
+		}
+		ctx := newContext(t,
+			object.Object{Kind: object.ArrayKind, Value: sourceArray},
+			object.Object{Kind: object.ArrayKind, Value: destinationArray},
+		)
+		if err := registry.Execute("copy", ctx); err != nil {
+			t.Fatalf("overlapping view copy: %v", err)
+		}
+		if len(ctx.OperandStack.values) != 1 || ctx.OperandStack.values[0].Value != destinationArray {
+			t.Fatalf("copy result = %#v, want destination view", ctx.OperandStack.values)
+		}
 		want := []int64{1, 1, 2}
 		for i, expected := range want {
-			if got := procedure.Children[i].Value; got != expected { t.Fatalf("Procedure storage[%d] = %v, want %d; full storage %#v", i, got, expected, procedure.Children) }
+			if got := procedure.Children[i].Value; got != expected {
+				t.Fatalf("Procedure storage[%d] = %v, want %d; full storage %#v", i, got, expected, procedure.Children)
+			}
 		}
 	})
 
