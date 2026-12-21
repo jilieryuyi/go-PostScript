@@ -2998,3 +2998,12 @@
 - [x] Group object and VM tests in object/object_test.go and vm/vm_test.go.
 - [ ] Hosted CI acceptance.
 - Plan: docs/plans/2026-12-21-postscript-bytesavailable-increment-1600.md.
+
+
+## Increment 1601 — preserve file reader errors after partial data
+- [x] Preserve non-nil reader errors returned together with bytes, delivering the bytes first and the error on the next read.
+- [x] Ensure a pending pushed-back byte is delivered before its deferred reader error.
+- [x] Mark EOF immediately when a reader returns final bytes and io.EOF together.
+- [x] Add grouped regressions in object/object_test.go for one-shot errors, pushback ordering, and data-plus-EOF behavior.
+- [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and Lexer/Parser 100% statement coverage.
+- Plan: docs/plans/2026-12-21-file-reader-deferred-error-increment-1601.md.
