@@ -4029,3 +4029,13 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
 - [ ] Hosted CI reconciliation and fixes if needed.
 - Plan: docs/plans/2026-12-21-vm-bytesavailable-pushback-deferred-eof-increment-1708.md.
+
+
+## Increment 1709 — bytesavailable after consuming pushback
+- [x] Extend the existing pushback/deferred-EOF test with a bytesavailable query after VM read consumes the pushed-back byte.
+- [x] Assert bytesavailable returns -1 and does not close the file or invoke the closer.
+- [x] Preserve the following read's EOF handling and single-close assertions.
+- [x] Keep related coverage in vm/vm_test.go.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
+- [ ] Hosted CI reconciliation and fixes if needed.
+- Plan: docs/plans/2026-12-21-vm-bytesavailable-after-pushback-increment-1709.md.
