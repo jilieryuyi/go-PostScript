@@ -6603,3 +6603,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI terminal acceptance for the final source SHA.
 - Plan archive: docs/plans/2026-12-22-integer-copy-zero-count-semantics-increment-2016.md.
+
+## Increment 2017 — Malformed integer copy count payloads
+- [x] Added malformed String, unsigned integer, and nil payload cases tagged as IntegerKind.
+- [x] Asserted the malformed integer payload error and complete operand-stack preservation.
+- [x] Reused vm/vm_test.go; no production change or extra test file.
+- [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI terminal acceptance for the final source SHA.
+- Plan archive: docs/plans/2026-12-22-malformed-integer-copy-count-increment-2017.md.
