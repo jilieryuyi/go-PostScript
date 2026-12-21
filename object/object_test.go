@@ -16514,6 +16514,48 @@ func TestFileCloseFlushesOutputBeforeClosingResource(t *testing.T) {
 		}
 	})
 
+	t.Run("shared partial write Close aggregates flush and endpoint errors", func(t *testing.T) {
+		writeErr := errors.New("shared partial write error")
+		flushErr := errors.New("shared partial close flush error")
+		closeErr := errors.New("shared partial endpoint close error")
+		stream := &sharedFlushAppendStream{
+			readable:   []byte("input"),
+			writeLimit: 2,
+			writeErr:   writeErr,
+			flushErr:   flushErr,
+			closeErr:   closeErr,
+		}
+		file, err := NewFile(stream, stream, stream, FileReadWrite)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if n, err := file.Write([]byte("new")); n != 2 || !errors.Is(err, writeErr) {
+			t.Fatalf("Write = %d, %v; want accepted prefix 2 and write error", n, err)
+		}
+		closeResult := file.Close()
+		if !errors.Is(closeResult, flushErr) || !errors.Is(closeResult, closeErr) {
+			t.Fatalf("Close error = %v; want both flush error %v and endpoint error %v", closeResult, flushErr, closeErr)
+		}
+		if errors.Is(closeResult, writeErr) {
+			t.Fatalf("Close error unexpectedly includes prior Write error %v", writeErr)
+		}
+		if stream.flushes != 1 || stream.closeCalls != 1 {
+			t.Fatalf("flushes = %d, endpoint Close calls = %d; want 1, 1 despite Flush failure", stream.flushes, stream.closeCalls)
+		}
+		if stream.closeReadable != "inputne" || len(stream.staged) != 0 {
+			t.Fatalf("bytes visible at endpoint Close = %q, staged = %q; want inputne and empty staged output", stream.closeReadable, stream.staged)
+		}
+		if !file.IsClosed() {
+			t.Fatal("File must remain terminally closed when Flush and endpoint Close fail")
+		}
+		if err := file.Close(); err != nil {
+			t.Fatalf("repeated Close = %v; want nil", err)
+		}
+		if stream.flushes != 1 || stream.closeCalls != 1 {
+			t.Fatalf("repeated Close retried endpoint operations: flushes = %d, closes = %d; want 1, 1", stream.flushes, stream.closeCalls)
+		}
+	})
+
 	t.Run("read-only close does not flush", func(t *testing.T) {
 		writer := &flushTestWriter{}
 		closer := &countingFileCloser{}
