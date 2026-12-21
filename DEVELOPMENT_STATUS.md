@@ -417,3 +417,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage.
 - [ ] CI #5138 / run 50834429531 queued; earlier #5137 and preceding runs also queued at latest check.
 - Latest source commit: 11d7bfbba96fe1bbf51b524de9a4f286d53f9042.
+
+
+## Increment 1776 — IMPLEMENTED / VALIDATION PENDING
+- [x] Covered Close with a deferred non-EOF input error and unread pushback byte on a ReadWrite File.
+- [x] Verified output Flush and endpoint Close are each called once; Close does not perform another input Read or surface the deferred read error.
+- [x] Verified endpoint references, deferred error, pushback, and wrapper state are released.
+- [x] Verified repeated Close is a no-op; tests remain in object/object_test.go.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage.
+- [ ] CI run for latest source commit pending lookup; earlier #5139 and preceding runs were queued at latest inspection.
+- Latest source commit: 22ce77c068cdb13bda9e3e21d41332a5df43215d.
