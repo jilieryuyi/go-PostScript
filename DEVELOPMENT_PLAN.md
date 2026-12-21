@@ -5413,3 +5413,12 @@
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [x] Go CI #5271 (`50866495623`) covers Increment 1875 test commit `d854bbec`; its `test` job is queued with no executed steps. CI #5269–#5270 also remain queued at last check; local gofmt/tests remain unrun and no pass is claimed.
 - Plan: `docs/plans/2026-12-22-shared-readwrite-close-pushback-deferred-eof-increment-1875.md`. Regression test committed; validation pending.
+
+
+## Increment 1876 — zero-progress shared write preserves deferred EOF and pushback
+- [x] Added a regression in the existing `object/object_test.go`, reusing `partialWriteSharedStream`.
+- [x] Covered data+EOF, UnreadByte, zero-progress shared Write, preserved EOF/pushback state, BytesAvailable, pushback delivery, and stable EOF.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [x] Test commit: `b3e227d68ecadfe187530b8d7a7f3287b5f21ffa`; plan commit: `49261264f961e524af7eedf9fdb998bd54f8d2ca`. Validation pending.
+- Plan: `docs/plans/2026-12-22-shared-zero-progress-write-preserves-deferred-eof-pushback-increment-1876.md`.
+
