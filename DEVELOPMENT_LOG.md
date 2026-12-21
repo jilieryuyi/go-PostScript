@@ -5458,7 +5458,8 @@
 - 审计实数 shortest-round-trip 格式、特殊值拼写、字面名称前缀，以及字符串读取权限校验。
 - 审计 `cvrs` 整数和 radix [2,36] 校验、负数和 MinInt64 转换；现有测试已覆盖二进制、十六进制、base36 等。
 - 审计目标字符串的写权限、容量预检、前缀 view 共享 backing storage、尾部保留和失败原子性。
-- 在现有 `vm/vm_test.go` 中新增 `TestCVSFormatsSupportedScalarAndNameObjects`，覆盖支持的 scalar/name/string 成功路径并检查精确文本、返回前缀长度及未改写的缓冲区后缀；未新增测试文件。
+- 在现有 `vm/vm_test.go` 中新增 `TestCVSFormatsSupportedScalarAndNameObjects`，覆盖支持的 scalar/name/string 成功路径并检查精确文本、返回前缀长度及未改写的缓冲区后缀；另新增 `TestCVSRejectsMalformedAndUnsupportedValuesAtomically`，验证 malformed payload、unsupported array 和 unreadable string 失败时操作数及缓冲区不变；未新增测试文件。
+- 补充测试提交：`b9dd2ce3e2cee03ba923a8c634445c8845e882d6`。
 - 测试提交：`08f4498507bb4dfedd4177638a33b06b209ed66d`。该提交的 workflow 查询暂未返回运行记录；此前 #5348/#5349 仍 queued。
 - 本轮未执行本地 Go 测试，不宣称 gofmt、Race、Fuzz 或 Vet 已通过。
 - 计划归档：docs/plans/2026-12-22-cvs-cvrs-conversion-semantics-increment-1947.md。
