@@ -3428,3 +3428,13 @@
 - [ ] Run targeted/full tests, gofmt, race, configured fuzz jobs, Vet, and Lexer/Parser 100% coverage gates.
 - [ ] Reconcile hosted CI and fix any evidenced failures without stopping development.
 - Plan: docs/plans/2026-12-21-file-token-numeric-lexical-semantics-increment-1645.md.
+
+
+## Increment 1646 — file token binary payload boundaries
+- [x] Cover a big-endian binary int32 through file-form token.
+- [x] Cover a binary string containing a parenthesis delimiter and high-bit binary-token introducer in its opaque payload.
+- [x] Assert runtime kind/value, true flag, and preservation of the following sentinel byte.
+- [x] Reuse vm/vm_test.go; no additional test file/helper.
+- [ ] Run gofmt, targeted/full tests, race, configured fuzz jobs, Vet, and Lexer/Parser 100% coverage gates.
+- [ ] Reconcile hosted CI and fix any evidenced failures without stopping development.
+- Plan: docs/plans/2026-12-21-file-token-binary-payload-boundaries-increment-1646.md.

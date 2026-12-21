@@ -3413,3 +3413,11 @@
 - Reused vm/vm_test.go and existing Lexer-validated numeric spellings; no new test file or helper.
 - Plan: docs/plans/2026-12-21-file-token-numeric-lexical-semantics-increment-1645.md.
 - Hosted CI validation pending.
+
+
+## 2026-12-21 — Increment 1646: file token binary payload boundaries
+- Added a binary int32 file-token case and a binary string case containing delimiter/high-bit bytes in the opaque payload.
+- Asserted decoded runtime kind/value, true flag, and preservation of the following sentinel byte.
+- Reused vm/vm_test.go; no new test file/helper.
+- Plan: docs/plans/2026-12-21-file-token-binary-payload-boundaries-increment-1646.md.
+- Hosted CI validation pending.

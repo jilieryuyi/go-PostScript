@@ -31539,3 +31539,73 @@ func TestTokenFileOperatorIncompleteCompositeErrorsAreAtomic(t *testing.T) {
 		})
 	}
 }
+
+
+func TestTokenFileOperatorBinaryPayloadBoundaries(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+	cases := []struct {
+		name      string
+		source    []byte
+		wantKind  object.Kind
+		wantValue any
+	}{
+		{
+			name: "binary int32 big-endian",
+			source: []byte{132, 0, 0, 0, 7, 'x'},
+			wantKind: object.IntegerKind,
+			wantValue: int64(7),
+		},
+		{
+			name: "binary string payload contains delimiters and binary introducer",
+			source: []byte{142, 3, '(', 128, ')', 'x'},
+			wantKind: object.StringKind,
+			wantValue: string([]byte{'(', 128, ')'}),
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			context, err := NewExecutionContext(4, 2, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, registry, 8)
+			if err != nil {
+				t.Fatal(err)
+			}
+			file, err := object.NewFile(bytes.NewReader(tc.source), nil, nil, object.FileReadOnly)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+				t.Fatal(err)
+			}
+			if err := interpreter.Execute(program); err != nil {
+				t.Fatalf("binary file token: %v", err)
+			}
+			if context.OperandStack.Len() != 2 {
+				t.Fatalf("binary file token stack depth = %d; want 2", context.OperandStack.Len())
+			}
+			token, flag := context.OperandStack.values[0], context.OperandStack.values[1]
+			if flag.Kind != object.BooleanKind || flag.Value != true || token.Kind != tc.wantKind {
+				t.Fatalf("binary file token results = %#v / %#v; want %s / true", token, flag, tc.wantKind)
+			}
+			if tc.wantKind == object.StringKind {
+				value, ok := token.Value.(*object.String)
+				if !ok {
+					t.Fatalf("binary string payload = %T; want *object.String", token.Value)
+				}
+				got, err := value.Text()
+				if err != nil || got != tc.wantValue {
+					t.Fatalf("binary string value = % x, err=%v; want % x", []byte(got), err, []byte(tc.wantValue.(string)))
+				}
+			} else if !reflect.DeepEqual(token.Value, tc.wantValue) {
+				t.Fatalf("binary token value = %#v; want %#v", token.Value, tc.wantValue)
+			}
+			next, err := readStreamByte(file, "test")
+			if err != nil || next != 'x' {
+				t.Fatalf("byte after binary token = %q, err=%v; want x", next, err)
+			}
+		})
+	}
+}
