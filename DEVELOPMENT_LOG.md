@@ -3367,3 +3367,11 @@
 - 新增 closefile 同时发生输出 Flush 错误和底层 Close 错误的回归测试。
 - 验证 errors.Is 可分别识别两个错误、资源仍完成关闭、Flush/Close 各调用一次且操作数不被消费。
 - 复用 vm/vm_test.go，未新增测试文件；CI 待验证。
+
+
+## 2026-12-21 — Increment 1631: file input EOF auto-close
+- 根据 PLRM 文件生命周期规则，补充输入文件在读操作遇到 EOF 时自动关闭的统一回归。
+- 覆盖 read、readstring、readhexstring、readline 和文件形式 token 的立即 EOF 场景。
+- 验证文件状态关闭且底层 Close 恰好调用一次。
+- 测试集中复用 vm/vm_test.go，没有新增测试文件。
+- CI 待验证；失败后继续修复，不阻断后续增量。
