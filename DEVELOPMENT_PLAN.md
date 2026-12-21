@@ -6841,3 +6841,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Group tests in vm/vm_test.go; no new test file.
 - [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-nested-managed-string-copy-increment-2051.md.
+## Increment 2052 — Nested managed-array aload/astore semantics
+- [ ] Verify aload reads nested view elements in order and returns the exact view.
+- [ ] Verify astore writes only the nested view, preserves backing aliases, and returns the destination view.
+- [ ] Cover read/write access modes plus underflow/overflow failure atomicity.
+- [ ] Group tests in vm/vm_test.go; no new test file.
+- [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
+- Plan archive: docs/plans/2026-12-22-nested-managed-array-aload-astore-increment-2052.md.
