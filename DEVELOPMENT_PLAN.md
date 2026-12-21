@@ -6849,10 +6849,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-nested-managed-array-aload-astore-increment-2052.md.
 ## Increment 2053 — Nested managed-string search/anchorsearch semantics
-- [ ] Verify search match and returned post/match/prefix views are relative to nested source view.
-- [ ] Verify anchorsearch only matches at the nested view's first byte.
-- [ ] Verify returned views alias backing storage and remain bounded to source view.
-- [ ] Cover ReadOnly/ExecuteOnly/NoAccess inputs, no-match stack result, and match overflow atomicity.
-- [ ] Group tests in vm/vm_test.go; no new test file.
+- [x] Verify search match and returned post/match/prefix views are relative to nested source view.
+- [x] Verify anchorsearch only matches at the nested view's first byte.
+- [x] Verify returned views alias backing storage and remain bounded to source view.
+- [x] Cover ReadOnly/ExecuteOnly/NoAccess inputs, no-match stack result, and match overflow atomicity.
+- [x] Group tests in vm/vm_test.go; no new test file.
 - [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-nested-managed-string-search-increment-2053.md.
