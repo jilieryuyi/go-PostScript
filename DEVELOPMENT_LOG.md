@@ -2714,3 +2714,9 @@
 - Added validation for nil execution contexts and missing operand stacks before any operand access.
 - Added regression tests to the existing VM test file; normal copy behavior is unchanged.
 - Hosted CI pending.
+
+## 2026-12-21 — Increment 1571 basic stack context guards
+- Audited dup, exch, pop, count, and maxlength for direct calls with incomplete contexts.
+- Added consistent nil-context and missing-operand-stack validation before operand access.
+- Consolidated regression cases in vm/vm_test.go; valid-context behavior is unchanged.
+- Hosted CI pending.

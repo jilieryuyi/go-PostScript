@@ -3062,3 +3062,8 @@
 - [x] copy now returns a descriptive error for nil execution contexts or missing operand stacks.
 - [x] Added direct-call regression coverage in the existing vm/vm_test.go.
 - [ ] Hosted CI acceptance pending.
+
+## Increment 1571 — IMPLEMENTED / CI PENDING
+- [x] dup, exch, pop, count, and maxlength now reject nil execution contexts or missing operand stacks.
+- [x] Added consolidated table-driven direct-call regression coverage.
+- [ ] Hosted CI acceptance pending.

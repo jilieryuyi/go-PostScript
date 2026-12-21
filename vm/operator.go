@@ -433,6 +433,9 @@ func NewStandardOperatorRegistry() *OperatorRegistry {
 }
 
 func operatorDup(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil {
+		return fmt.Errorf("vm: dup requires an available execution context and operand stack")
+	}
 	value, err := context.OperandStack.Peek(0)
 	if err != nil {
 		return err
@@ -441,6 +444,9 @@ func operatorDup(context *ExecutionContext) error {
 }
 
 func operatorExch(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil {
+		return fmt.Errorf("vm: exch requires an available execution context and operand stack")
+	}
 	top, err := context.OperandStack.Peek(0)
 	if err != nil {
 		return err
@@ -458,6 +464,9 @@ func operatorExch(context *ExecutionContext) error {
 }
 
 func operatorPop(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil {
+		return fmt.Errorf("vm: pop requires an available execution context and operand stack")
+	}
 	_, err := context.OperandStack.Pop()
 	return err
 }
@@ -472,6 +481,9 @@ func operatorClear(context *ExecutionContext) error {
 
 // operatorCount pushes the operand-stack depth before the result is added.
 func operatorCount(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil {
+		return fmt.Errorf("vm: count requires an available execution context and operand stack")
+	}
 	return context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(context.OperandStack.Len())})
 }
 
@@ -1521,6 +1533,9 @@ func operatorLength(c *ExecutionContext) error {
 }
 
 func operatorMaxLength(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: maxlength requires an available execution context and operand stack")
+	}
 	value, err := c.OperandStack.Peek(0)
 	if err != nil {
 		return err
