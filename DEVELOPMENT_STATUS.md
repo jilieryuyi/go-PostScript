@@ -2864,3 +2864,12 @@
 - [x] Normalized vm test formatting identified by CI.
 - [ ] Verify latest CI including race detector.
 - Plan: `docs/plans/2026-12-21-postscript-exp-ci-regressions-increment-1546.md`.
+
+
+## Increment 1547 — IMPLEMENTED / CI PENDING
+- [x] Added 10 successful boundary cases for `atan` and `exp` (large/small scales, finite limit and signed underflow).
+- [x] Added 2 invalid `atan` cases for NaN and infinity; stack atomicity assertions reused.
+- [x] Existing `vm/vm_test.go` reused; no test file proliferation.
+- [x] Normalized excess blank lines.
+- [ ] Hosted CI on final main SHA pending.
+- Plan: `docs/plans/2026-12-21-postscript-atan-exp-boundaries-increment-1547.md`.
