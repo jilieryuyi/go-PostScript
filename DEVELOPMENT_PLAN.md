@@ -6024,3 +6024,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Keep related cases in existing vm/vm_test.go.
 - [ ] Formatting, Go tests, Race, Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - Plan archive: `docs/plans/2026-12-22-exec-inline-array-capacity-atomicity-increment-1958.md`.
+
+
+## Increment 1959 — Executable array payload validation
+- [x] Reject executable ArrayKind values with neither backing runtime array nor inline Children.
+- [x] Preserve valid empty inline arrays by distinguishing non-nil empty Children from absent payload.
+- [x] Verify malformed-array failure preserves operand, clears execution state, and permits interpreter reuse.
+- [x] Consolidate regression coverage in existing vm/vm_test.go.
+- [ ] Formatting, Go tests, Race, Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- Plan archive: `docs/plans/2026-12-22-executable-array-payload-validation-increment-1959.md`.
