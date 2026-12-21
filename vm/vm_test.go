@@ -31541,6 +31541,7 @@ func TestTokenFileOperatorIncompleteCompositeErrorsAreAtomic(t *testing.T) {
 }
 
 
+
 func TestTokenFileOperatorBinaryPayloadBoundaries(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
@@ -31551,15 +31552,15 @@ func TestTokenFileOperatorBinaryPayloadBoundaries(t *testing.T) {
 		wantValue any
 	}{
 		{
-			name: "binary int32 big-endian",
-			source: []byte{132, 0, 0, 0, 7, 'x'},
-			wantKind: object.IntegerKind,
+			name:      "binary int32 big-endian",
+			source:    []byte{132, 0, 0, 0, 7, 'x'},
+			wantKind:  object.IntegerKind,
 			wantValue: int64(7),
 		},
 		{
-			name: "binary string payload contains delimiters and binary introducer",
-			source: []byte{142, 3, '(', 128, ')', 'x'},
-			wantKind: object.StringKind,
+			name:      "binary string payload contains delimiters and binary introducer",
+			source:    []byte{142, 3, '(', 128, ')', 'x'},
+			wantKind:  object.StringKind,
 			wantValue: string([]byte{'(', 128, ')'}),
 		},
 	}
