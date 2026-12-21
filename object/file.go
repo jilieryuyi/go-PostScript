@@ -148,6 +148,7 @@ func (f *File) Read(p []byte) (int, error) {
 	if f.pendingErr != nil {
 		err := f.pendingErr
 		f.pendingErr = nil
+		f.canUnread = false
 		if err == io.EOF {
 			f.eof = true
 		}
@@ -170,6 +171,9 @@ func (f *File) Read(p []byte) (int, error) {
 		}
 		return n, nil
 	}
+	// A read that returns no byte supersedes the previous successful read;
+	// UnreadByte must not replay a byte across an intervening error or empty read.
+	f.canUnread = false
 	if err == io.EOF {
 		f.eof = true
 	}
