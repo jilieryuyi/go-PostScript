@@ -14697,6 +14697,38 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 		}
 	})
 
+	t.Run("input flush discards pushback but preserves deferred errors", func(t *testing.T) {
+		readErr := errors.New("deferred read failure")
+		cases := []struct {
+			name string
+			err  error
+		}{
+			{name: "non-EOF error", err: readErr},
+			{name: "EOF", err: io.EOF},
+		}
+		for _, tc := range cases {
+			t.Run(tc.name, func(t *testing.T) {
+				file, err := NewFile(&dataAndErrorReader{data: []byte("x"), err: tc.err}, nil, nil, FileReadOnly)
+				if err != nil {
+					t.Fatal(err)
+				}
+				var one [1]byte
+				if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'x' {
+					t.Fatalf("initial Read = %d, %q, %v; want 1, x, nil", n, one[0], err)
+				}
+				if err := file.UnreadByte(); err != nil {
+					t.Fatal(err)
+				}
+				if err := file.Flush(); err != nil {
+					t.Fatalf("Flush: %v", err)
+				}
+				if n, err := file.Read(one[:]); n != 0 || !errors.Is(err, tc.err) {
+					t.Fatalf("Read after Flush = %d, %v; want deferred %v", n, err, tc.err)
+				}
+			})
+		}
+	})
+
 	t.Run("read-write file flushes output and discards input", func(t *testing.T) {
 		reader := bufio.NewReader(strings.NewReader("abc"))
 		if _, err := reader.Peek(2); err != nil {
