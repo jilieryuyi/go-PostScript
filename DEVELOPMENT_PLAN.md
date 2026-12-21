@@ -5669,3 +5669,12 @@
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [ ] Validation pending; no local Go execution is claimed.
 - Plan archive: `docs/plans/2026-12-22-vm-callback-budget-accounting-consistency-increment-1903.md`.
+
+## Increment 1904 — Nested managed-array expansion rollback
+- [x] Added a regression for nested managed executable-array expansion that exceeds the remaining execution-stack capacity after an outer managed array is explicitly executed.
+- [x] Verifies the original nested executable array identity is restored to the operand stack, with no partial expansion.
+- [x] Verifies caller-owned ExecutionStack attachment/content is preserved, interpreter execution backing slots are cleared, guard releases, and the same interpreter can execute again.
+- [x] Reused existing `vm/vm_test.go`; no production code change or additional test file.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [ ] Validation pending; no local Go execution is claimed.
+- Plan archive: `docs/plans/2026-12-22-nested-managed-array-expansion-rollback-increment-1904.md`.
