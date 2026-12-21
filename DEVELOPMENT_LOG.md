@@ -2720,3 +2720,9 @@
 - Added consistent nil-context and missing-operand-stack validation before operand access.
 - Consolidated regression cases in vm/vm_test.go; valid-context behavior is unchanged.
 - Hosted CI pending.
+
+## 2026-12-21 — Increment 1572 execution-stack inspection guards
+- Audited countexecstack and execstack and found missing nil-context/operand-stack validation before access.
+- Added explicit checks for execution context, operand stack, and execution stack.
+- Added consolidated table-driven regression cases in vm/vm_test.go.
+- Hosted CI pending.

@@ -568,6 +568,9 @@ func visibleExecutionStackSnapshot(stack *ExecutionStack) []object.Object {
 }
 
 func operatorCountExecStack(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil {
+		return fmt.Errorf("vm: countexecstack requires an available execution context and operand stack")
+	}
 	if context.ExecutionStack == nil {
 		return fmt.Errorf("vm: execution stack is unavailable")
 	}
@@ -578,6 +581,9 @@ func operatorCountExecStack(context *ExecutionContext) error {
 // operatorExecStack copies pending execution objects into the supplied array.
 // Element zero receives the bottommost visible object and element n-1 the top.
 func operatorExecStack(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil {
+		return fmt.Errorf("vm: execstack requires an available execution context and operand stack")
+	}
 	if context.ExecutionStack == nil {
 		return fmt.Errorf("vm: execstack requires an active interpreter")
 	}

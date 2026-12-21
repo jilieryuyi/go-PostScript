@@ -2698,3 +2698,10 @@
 - [x] Add consolidated table-driven regression coverage in vm/vm_test.go.
 - [ ] Verify hosted formatting, full tests, race, fuzz, and vet.
 - Plan: docs/plans/2026-12-21-postscript-basic-stack-context-guards-increment-1571.md.
+
+## Increment 1572 — execution-stack inspection context safety
+- [x] Audit countexecstack and execstack direct-call preconditions.
+- [x] Validate execution context and operand stack before access; retain explicit execution-stack availability checks.
+- [x] Add consolidated table-driven tests for nil context, missing operand stack, and missing execution stack.
+- [ ] Verify hosted formatting, full tests, race, fuzz, and vet.
+- Plan: docs/plans/2026-12-21-postscript-execstack-context-guards-increment-1572.md.

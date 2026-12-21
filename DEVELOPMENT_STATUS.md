@@ -3067,3 +3067,8 @@
 - [x] dup, exch, pop, count, and maxlength now reject nil execution contexts or missing operand stacks.
 - [x] Added consolidated table-driven direct-call regression coverage.
 - [ ] Hosted CI acceptance pending.
+
+## Increment 1572 — IMPLEMENTED / CI PENDING
+- [x] countexecstack and execstack reject nil contexts, missing operand stacks, and missing execution stacks.
+- [x] Added table-driven regression coverage to vm/vm_test.go.
+- [ ] Hosted CI acceptance pending.
