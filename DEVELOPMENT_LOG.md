@@ -2462,3 +2462,9 @@
 - Added signed-zero base cases for `exp` with positive odd/even integer exponents, plus positive-zero base.
 - Explicitly verify the negative sign bit for the negative-zero odd-power result.
 - Reused existing `vm/vm_test.go`; no production change. Hosted CI pending.
+
+
+## 2026-12-21 — Increment 1538 implementation checkpoint
+- Added `exp` tests for negative bases with even/odd integer-valued real exponents and positive finite underflow to zero.
+- Reused the existing binary numeric operator table and assertions in `vm/vm_test.go`; no new test file or production change.
+- Hosted CI pending.
