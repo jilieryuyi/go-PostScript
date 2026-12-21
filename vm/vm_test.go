@@ -32952,6 +32952,18 @@ func TestTokenFileOperatorShortReadsDeferReaderErrorUntilFollowingASCIIToken(t *
 					if file.IsClosed() || closer.calls != 0 {
 						t.Fatalf("file lifecycle after deferred error: closed=%v calls=%d; want open, 0", file.IsClosed(), closer.calls)
 					}
+
+					// The underlying reader reports the same terminal failure again;
+					// repeated token attempts must preserve the file operand atomically.
+					if err := interpreter.Execute(program); !errors.Is(err, terminalErr) {
+						t.Fatalf("repeated token after terminal read = %v; want %v", err, terminalErr)
+					}
+					if context.OperandStack.Len() != 1 || context.OperandStack.values[0].Kind != object.FileKind {
+						t.Fatalf("stack after repeated deferred error = %#v; want original file operand only", context.OperandStack.values)
+					}
+					if file.IsClosed() || closer.calls != 0 {
+						t.Fatalf("file lifecycle after repeated deferred error: closed=%v calls=%d; want open, 0", file.IsClosed(), closer.calls)
+					}
 				})
 			}
 		}
