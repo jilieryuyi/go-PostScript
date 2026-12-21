@@ -19373,3 +19373,40 @@ func TestFileReadWriteSharedEndpointCanReadDataAppendedAfterEOF(t *testing.T) {
 		t.Fatalf("Read after appended data = %d, %v; want 0, EOF", n, err)
 	}
 }
+
+func TestFileReadWriteSharedEndpointZeroLengthWritePreservesEOF(t *testing.T) {
+	stream := bytes.NewBufferString("a")
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read at EOF = %d, %v; want 0, EOF", n, err)
+	}
+
+	if n, err := file.Write(nil); n != 0 || err != nil {
+		t.Fatalf("zero-length Write at EOF = %d, %v; want 0, nil", n, err)
+	}
+	if !file.eof || file.pendingErr == nil && file.hasPending {
+		t.Fatalf("zero-length Write changed EOF state: eof=%v pendingErr=%v hasPending=%v", file.eof, file.pendingErr, file.hasPending)
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after zero-length Write = %d, %v; want stable EOF", n, err)
+	}
+
+	if n, err := file.Write([]byte("b")); n != 1 || err != nil {
+		t.Fatalf("non-empty Write after EOF = %d, %v; want 1, nil", n, err)
+	}
+	if file.eof || file.pendingErr == io.EOF {
+		t.Fatalf("successful write did not clear EOF: eof=%v pendingErr=%v", file.eof, file.pendingErr)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
+		t.Fatalf("Read appended data = %d, %q, %v; want 1, b, nil", n, one[0], err)
+	}
+}
+
