@@ -4691,3 +4691,11 @@
 - No new test file/helper and no production behavior change.
 - Source commit: 313036a0a4452a40db394b936c1c49cf2f969bba.
 - Validation and hosted CI remain pending; no test success is claimed.
+
+## 2026-12-21 — Increment 1791: readline-to-token pushback interoperability
+- Audited the bare-CR lookahead and confirmed readline uses File.UnreadByte while token uses the same File read path.
+- Added a focused test in vm/vm_test.go: readline consumes "line" and terminates at CR; token then consumes the pushed-back "next" literal name.
+- Verified the terminal EOF remains deferred until the subsequent token operation and closes the file exactly once.
+- Reused vmChunkedTerminalReader and vmCountingCloser; no new helper/test file or production code change.
+- Source commits: f85568bcd1993023b3e9004b26d95a044dfc3841, d27f1cc709947a1aabfc06f548633c23c0acb01a.
+- Validation and hosted CI remain pending; no test success is claimed.
