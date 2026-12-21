@@ -3547,3 +3547,10 @@
 - Reused vm/vm_test.go; no new test file/helper.
 - Plan: docs/plans/2026-12-21-file-token-bos-consecutive-comments-increment-1662.md.
 - Hosted CI validation pending.
+
+## 2026-12-21 — Increment 1663: BOS comment-prefix EOF behavior
+- Added table-driven file-token EOF coverage for whitespace plus unterminated comment, and LF/CR/CRLF terminated comments.
+- Asserted false result, one-element stack, closed file, and exactly one closer invocation.
+- Reused vm/vm_test.go; no new test file/helper.
+- Plan: docs/plans/2026-12-21-file-token-bos-comment-prefix-eof-increment-1663.md.
+- Hosted CI validation pending.
