@@ -43843,3 +43843,119 @@ func TestProcedureCopyLengthAndAccessFailureAtomicity(t *testing.T) {
 		})
 	}
 }
+
+
+func TestProcedureBackedArrayViewCopyAccessAfterRestriction(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	makeProcedure := func(values ...int64) object.Object {
+		children := make([]object.Object, len(values))
+		for i, value := range values {
+			children[i] = object.Object{Kind: object.IntegerKind, Value: value}
+		}
+		return object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: children}
+	}
+	makeView := func(t *testing.T, procedure object.Object) object.Object {
+		t.Helper()
+		view, err := object.ArrayViewForIdentity(procedure.Children, procedure.Identity)
+		if err != nil {
+			t.Fatalf("create Procedure-backed Array view: %v", err)
+		}
+		return object.Object{Kind: object.ArrayKind, Value: view}
+	}
+	newContext := func(t *testing.T, source, destination object.Object) *ExecutionContext {
+		t.Helper()
+		ctx, err := NewExecutionContext(6, 2, 16)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := ctx.OperandStack.Push(source); err != nil {
+			t.Fatal(err)
+		}
+		if err := ctx.OperandStack.Push(destination); err != nil {
+			t.Fatal(err)
+		}
+		return ctx
+	}
+
+	t.Run("readonly source view remains copyable", func(t *testing.T) {
+		sourceProcedure := makeProcedure(4, 5)
+		sourceView := makeView(t, sourceProcedure)
+		if err := sourceProcedure.Identity.SetAccess(object.ReadOnly); err != nil {
+			t.Fatal(err)
+		}
+		destination := object.ArrayFrom([]object.Object{
+			{Kind: object.IntegerKind, Value: int64(0)},
+			{Kind: object.IntegerKind, Value: int64(0)},
+		})
+		destinationObject := object.Object{Kind: object.ArrayKind, Value: destination}
+		ctx := newContext(t, sourceView, destinationObject)
+		if err := registry.Execute("copy", ctx); err != nil {
+			t.Fatalf("copy from readonly Procedure-backed Array view: %v", err)
+		}
+		if len(ctx.OperandStack.values) != 1 || ctx.OperandStack.values[0].Value != destination {
+			t.Fatalf("copy result = %#v, want exact destination Array", ctx.OperandStack.values)
+		}
+		values, err := destination.Values()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if values[0].Value != int64(4) || values[1].Value != int64(5) {
+			t.Fatalf("destination values = %#v, want [4,5]", values)
+		}
+	})
+
+	t.Run("source view observes later noaccess restriction atomically", func(t *testing.T) {
+		sourceProcedure := makeProcedure(4, 5)
+		sourceView := makeView(t, sourceProcedure)
+		if err := sourceProcedure.Identity.SetAccess(object.NoAccess); err != nil {
+			t.Fatal(err)
+		}
+		destination := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(9)}, {Kind: object.IntegerKind, Value: int64(8)}})
+		destinationObject := object.Object{Kind: object.ArrayKind, Value: destination}
+		ctx := newContext(t, sourceView, destinationObject)
+		stackBefore := append([]object.Object(nil), ctx.OperandStack.values...)
+		valuesBefore, err := destination.Values()
+		if err != nil {
+			t.Fatal(err)
+		}
+		err = registry.Execute("copy", ctx)
+		if err == nil || !strings.Contains(err.Error(), "not readable") {
+			t.Fatalf("copy error = %v, want source not-readable error", err)
+		}
+		if !reflect.DeepEqual(ctx.OperandStack.values, stackBefore) {
+			t.Fatal("failed copy changed operand stack")
+		}
+		valuesAfter, err := destination.Values()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(valuesAfter, valuesBefore) {
+			t.Fatalf("failed copy changed destination: %#v -> %#v", valuesBefore, valuesAfter)
+		}
+	})
+
+	t.Run("destination view observes later readonly restriction atomically", func(t *testing.T) {
+		destinationProcedure := makeProcedure(9, 8)
+		destinationView := makeView(t, destinationProcedure)
+		if err := destinationProcedure.Identity.SetAccess(object.ReadOnly); err != nil {
+			t.Fatal(err)
+		}
+		source := object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
+			{Kind: object.IntegerKind, Value: int64(4)},
+			{Kind: object.IntegerKind, Value: int64(5)},
+		})}
+		ctx := newContext(t, source, destinationView)
+		stackBefore := append([]object.Object(nil), ctx.OperandStack.values...)
+		childrenBefore := append([]object.Object(nil), destinationProcedure.Children...)
+		err := registry.Execute("copy", ctx)
+		if err == nil || !strings.Contains(err.Error(), "destination array is not writable") {
+			t.Fatalf("copy error = %v, want destination not-writable error", err)
+		}
+		if !reflect.DeepEqual(ctx.OperandStack.values, stackBefore) {
+			t.Fatal("failed copy changed operand stack")
+		}
+		if !reflect.DeepEqual(destinationProcedure.Children, childrenBefore) {
+			t.Fatalf("failed copy changed Procedure storage: %#v -> %#v", childrenBefore, destinationProcedure.Children)
+		}
+	})
+}
