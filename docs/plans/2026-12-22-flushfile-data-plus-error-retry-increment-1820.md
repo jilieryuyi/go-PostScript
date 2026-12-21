@@ -11,9 +11,9 @@ Verify that `File.Flush` correctly handles an underlying `Read` that returns bot
 - Run gofmt, focused/full tests, race, configured fuzz, vet, coverage, and hosted CI; fix evidenced failures.
 
 ## Progress
-- [ ] Add grouped data-plus-error Flush retry regression test in `object/object_test.go`.
+- [x] Add `TestFileFlushRecoversAfterDataAndErrorFromSameRead` in `object/object_test.go`; verify a direct Flush drain receives `n>0` plus a transient error, preserves pushed-back input, and retry drains to EOF.
 - [ ] Run gofmt and focused/full Go tests.
 - [ ] Run race, configured fuzz, vet, and coverage gates.
 - [ ] Inspect and remediate hosted CI results.
 
-Status: planned; implementation pending.
+Status: regression coverage committed in `7d311ba` and corrected in `d098f82`; validation pending.
