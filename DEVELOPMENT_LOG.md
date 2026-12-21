@@ -5917,3 +5917,10 @@
 - Verified failure atomicity and exact destination identity on successful completion; no storage mutation for the empty copy.
 - No production defect demonstrated; no production code change or additional test file.
 - Local Go validation has not yet been executed; hosted CI must validate the final source SHA.
+
+
+## 2026-12-22 — Increment 1998
+- Reviewed existing array and Procedure overlap-copy coverage; same-kind snapshots were already tested, but cross-kind aliases were not.
+- Added both Procedure-to-Array-view and Array-view-to-Procedure overlapping copy regressions over shared backing storage.
+- Asserted stable-snapshot results and destination identity semantics. No production change or additional test file.
+- Local Go validation has not yet been executed; hosted CI must validate the final source SHA.
