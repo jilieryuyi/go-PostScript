@@ -4314,6 +4314,65 @@ func TestCVSAndCVRSFailuresPreserveOperandsAndBuffer(t *testing.T) {
 	}
 }
 
+func TestParsedSourceDictionaryScopeLifecycleEndToEnd(t *testing.T) {
+	tests := []struct {
+		name       string
+		source     string
+		wantValues []int64
+	}{
+		{
+			name:       "undef reveals outer binding",
+			source:     "/scope_e2e 1 def 2 dict begin /scope_e2e 2 def /scope_e2e undef /scope_e2e load end /scope_e2e load",
+			wantValues: []int64{1, 1},
+		},
+		{
+			name:       "store updates nearest binding before end",
+			source:     "/scope_e2e 10 def 2 dict begin /scope_e2e 20 def /scope_e2e 30 store /scope_e2e load end /scope_e2e load",
+			wantValues: []int64{30, 10},
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			parsed, err := parser.ParseSource([]byte(test.source))
+			if err != nil {
+				t.Fatalf("ParseSource: %v", err)
+			}
+			program, err := object.Convert(parsed)
+			if err != nil {
+				t.Fatalf("object.Convert: %v", err)
+			}
+			context, err := NewExecutionContext(16, 8, 200)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+			if err != nil {
+				t.Fatal(err)
+			}
+			baseDepth := context.DictionaryStack.Len()
+			if err := interpreter.Execute(program); err != nil {
+				t.Fatalf("Execute parsed source: %v", err)
+			}
+			if got := context.DictionaryStack.Len(); got != baseDepth {
+				t.Fatalf("dictionary stack depth = %d, want restored depth %d", got, baseDepth)
+			}
+			if got := context.OperandStack.Len(); got != len(test.wantValues) {
+				t.Fatalf("operand depth = %d, want %d", got, len(test.wantValues))
+			}
+			for index, want := range test.wantValues {
+				got, err := context.OperandStack.At(index)
+				if err != nil || got.Kind != object.IntegerKind || got.Value != want {
+					t.Fatalf("operand[%d] = %#v, err=%v; want integer %d", index, got, err, want)
+				}
+			}
+			if got, found, err := context.UserDictionary.Get(object.Object{Kind: object.LiteralNameKind, Value: "scope_e2e"}); err != nil || !found || got.Kind != object.IntegerKind || got.Value != test.wantValues[len(test.wantValues)-1] {
+				t.Fatalf("outer userdict binding = %#v found=%v err=%v", got, found, err)
+			}
+		})
+	}
+}
+
 func TestExecRunsParsedStringAndExecuteOnlyString(t *testing.T) {
 	context, _ := NewExecutionContext(16, 2, 100)
 	source := object.StringFromText("2 3 add")
