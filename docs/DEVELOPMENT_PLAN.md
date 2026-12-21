@@ -7521,6 +7521,7 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 ### Increment 1672 — BOS recovery source-position continuity
 - [x] Extend the grouped BOS recovery matrix with a newline-bearing recoverable payload.
 - [x] Assert exact offset/line/column for the recovered integer, following name, and trailing valid BOS.
+- [x] Assert identical source-position continuity in the recovered `All()` token chain.
 - [x] Keep the regression coverage in lexer/lexer_test.go; no new test file.
 - [ ] Run gofmt, focused Lexer tests, full tests, Race, configured Fuzz jobs, Vet, and Lexer/Parser 100% coverage gates.
 - [ ] Inspect hosted CI and repair evidenced failures; continue development if CI is queued or fails.
