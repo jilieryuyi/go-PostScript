@@ -4276,6 +4276,8 @@ func TestCVSAndCVRSFailuresPreserveOperandsAndBuffer(t *testing.T) {
 		{name: "cvs too small", operator: "cvs", values: []object.Object{{Kind: object.IntegerKind, Value: int64(12345)}, {Kind: object.StringKind, Value: object.StringFromText("..")}}},
 		{name: "cvs readonly", operator: "cvs", values: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}, {Kind: object.StringKind, Value: func() *object.String { s := object.StringFromText("..."); _ = s.SetAccess(object.ReadOnly); return s }()}}},
 		{name: "cvrs invalid radix", operator: "cvrs", values: []object.Object{{Kind: object.IntegerKind, Value: int64(10)}, {Kind: object.IntegerKind, Value: int64(1)}, {Kind: object.StringKind, Value: object.StringFromText("....")}}},
+		{name: "cvrs malformed radix payload", operator: "cvrs", values: []object.Object{{Kind: object.IntegerKind, Value: int64(10)}, {Kind: object.IntegerKind, Value: "16"}, {Kind: object.StringKind, Value: object.StringFromText("....")}}},
+		{name: "cvrs malformed integer payload", operator: "cvrs", values: []object.Object{{Kind: object.IntegerKind, Value: "10"}, {Kind: object.IntegerKind, Value: int64(16)}, {Kind: object.StringKind, Value: object.StringFromText("....")}}},
 		{name: "cvrs wrong number", operator: "cvrs", values: []object.Object{{Kind: object.RealKind, Value: 1.5}, {Kind: object.IntegerKind, Value: int64(10)}, {Kind: object.StringKind, Value: object.StringFromText("....")}}},
 		{name: "cvrs too small", operator: "cvrs", values: []object.Object{{Kind: object.IntegerKind, Value: int64(65535)}, {Kind: object.IntegerKind, Value: int64(16)}, {Kind: object.StringKind, Value: object.StringFromText("..")}}},
 	}
