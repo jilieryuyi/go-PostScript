@@ -34448,6 +34448,49 @@ func TestFlushFileOperatorFlushesAndPreservesOperandsOnError(t *testing.T) {
 	})
 }
 
+type vmFlushNoProgressReader struct {
+	calls int
+	t.Run("no-progress input preserves file operand", func(t *testing.T) {
+		reader := &vmFlushNoProgressReader{}
+		closer := &vmCountingCloser{}
+		file, err := object.NewFile(reader, nil, closer, object.FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		context, err := NewExecutionContext(4, 2, 20)
+		if err != nil {
+			t.Fatal(err)
+		}
+		interpreter, err := NewInterpreter(context, registry, 8)
+		if err != nil {
+			t.Fatal(err)
+		}
+		value := object.Object{Kind: object.FileKind, Value: file}
+		if err := context.OperandStack.Push(value); err != nil {
+			t.Fatal(err)
+		}
+		program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "flushfile", Executable: true}}}
+		if err := interpreter.Execute(program); !errors.Is(err, io.ErrNoProgress) {
+			t.Fatalf("flushfile error = %v; want %v", err, io.ErrNoProgress)
+		}
+		got, err := context.OperandStack.Peek(0)
+		if err != nil || !reflect.DeepEqual(got, value) {
+			t.Fatalf("operand after stalled flushfile = %#v, %v; want original file", got, err)
+		}
+		if file.IsClosed() || closer.calls != 0 {
+			t.Fatalf("file lifecycle after stalled flushfile: closed=%v close calls=%d; want open / 0", file.IsClosed(), closer.calls)
+		}
+		if reader.calls != 100 {
+			t.Fatalf("empty reader calls = %d; want bounded 100-call no-progress detection", reader.calls)
+		}
+	})
+
+}
+
+func (r *vmFlushNoProgressReader) Read([]byte) (int, error) {
+	r.calls++
+	return 0, nil
+}
 type vmDataAndErrorReader struct {
 	data []byte
 	err  error
