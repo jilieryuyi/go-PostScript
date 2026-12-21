@@ -29319,6 +29319,22 @@ func TestCloseFileOperatorPropagatesCloseErrorAtomically(t *testing.T) {
 	if closer.calls != 1 {
 		t.Fatalf("underlying Close calls = %d; want 1", closer.calls)
 	}
+	if !file.IsClosed() {
+		t.Fatal("file must be terminally closed after underlying Close reports an error")
+	}
+
+	// The operand remains available after the first error. Retrying closefile
+	// must observe the idempotent terminal Close state without touching the
+	// underlying resource again, then consume the operand successfully.
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("retry closefile after terminal close error: %v", err)
+	}
+	if context.OperandStack.Len() != 0 {
+		t.Fatalf("stack after idempotent closefile retry = %d; want 0", context.OperandStack.Len())
+	}
+	if closer.calls != 1 {
+		t.Fatalf("underlying Close calls after retry = %d; want exactly 1", closer.calls)
+	}
 }
 
 func TestCloseFileOperatorPreservesFlushAndCloseErrors(t *testing.T) {
