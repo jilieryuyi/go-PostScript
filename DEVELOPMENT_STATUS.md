@@ -3751,3 +3751,11 @@
 - [x] Kept cases in vm/vm_test.go without adding helpers or test files.
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-mismatched-file-token-delimiters-increment-1641.md.
+
+
+## Increment 1642 — IMPLEMENTED / CI PENDING
+- [x] Added invalid hex-digit cases (including whitespace-separated input) and a dangling string-escape EOF case.
+- [x] Reused the malformed file-token test to assert error, operand preservation, and exactly-once close.
+- [x] Added no test files or helpers.
+- [ ] Hosted CI acceptance and any required fixes.
+- Plan: docs/plans/2026-12-21-invalid-file-token-string-encodings-increment-1642.md.
