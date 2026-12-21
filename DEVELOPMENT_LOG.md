@@ -2769,3 +2769,10 @@
 - Added shared helper validation and made operatorBind validate both required stacks before reading the procedure.
 - Added consolidated regression tests for nil helper context, missing dictionary stack, and procedure preservation on failure.
 - Hosted formatting and full CI validation pending.
+
+
+## 2026-12-21 — Increment 1579 bind recursive cycle guards
+- Extended recursive bind traversal with active child-slice identity tracking.
+- Cyclic executable composite graphs now return a descriptive error instead of unbounded recursion.
+- Active-path tracking avoids rejecting legitimate shared acyclic references.
+- Added consolidated regressions in vm/vm_test.go; hosted CI validation pending.
