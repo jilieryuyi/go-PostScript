@@ -1767,3 +1767,9 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Regression checks malformed source operand remains unchanged.
 - [ ] gofmt, Go tests, Race, Fuzz, Vet, coverage, and hosted CI remain pending.
 - Plan: `docs/plans/2026-12-22-cvlit-procedure-payload-validation-increment-1966.md`.
+
+
+## CI observation — Increments 1965–1966
+- [ ] Latest Actions poll: #5374 queued (4064346); #5373 queued (648b212); #5372 queued (c2b63ef); #5371 queued (20248a1); #5370 queued (846498b); #5369 queued (d05348e); #5368 queued (587d1c0); #5367 queued (28ca49b); #5366 queued (224eeb7); #5365 queued (06608f2).
+- [ ] No CI conclusion is available yet for Increment 1965 source commit `648b212acf2c9c15639f6b239234ad327f5a8499` or Increment 1966 source commit `4064346e9b4ccb0e20fe4d75372867250ad5e42f`.
+- [ ] Formatting, Go tests, Race, Fuzz, Vet, and coverage remain unverified.
