@@ -16413,6 +16413,19 @@ func (c *countingFileCloser) Close() error {
 	return c.err
 }
 
+type blockingFileCloser struct {
+	started chan struct{}
+	release chan struct{}
+	calls   int
+}
+
+func (c *blockingFileCloser) Close() error {
+	c.calls++
+	close(c.started)
+	<-c.release
+	return nil
+}
+
 type blockingFileReader struct {
 	started chan struct{}
 	release chan struct{}
@@ -16858,6 +16871,25 @@ func TestFileCloseLifecycleAndConcurrentRead(t *testing.T) {
 		}
 		if file.Access() != FileReadWrite || !file.IsClosed() || closer.calls != 1 {
 			t.Fatalf("Access=%v closed=%v close calls=%d; want ReadWrite, true, 1", file.Access(), file.IsClosed(), closer.calls)
+		}
+	})
+
+	t.Run("concurrent Close calls close the endpoint once", func(t *testing.T) {
+		closer := &blockingFileCloser{started: make(chan struct{}), release: make(chan struct{})}
+		file, err := NewFile(nil, &bytes.Buffer{}, closer, FileWriteOnly)
+		if err != nil { t.Fatal(err) }
+		results := make(chan error, 2)
+		go func() { results <- file.Close() }()
+		<-closer.started
+		go func() { results <- file.Close() }()
+		close(closer.release)
+		for i := 0; i < 2; i++ {
+			if err := <-results; err != nil {
+				t.Fatalf("concurrent Close %d: %v", i+1, err)
+			}
+		}
+		if closer.calls != 1 || !file.IsClosed() {
+			t.Fatalf("closer calls = %d, closed = %v; want 1, true", closer.calls, file.IsClosed())
 		}
 	})
 
