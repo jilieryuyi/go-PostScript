@@ -474,3 +474,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage.
 - [ ] CI run for source commit 29fc5e75088c53d44858ce64162e449921d78fcf pending lookup.
 - Latest source commit: 29fc5e75088c53d44858ce64162e449921d78fcf.
+
+
+## Increment 1782 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added data-plus-non-EOF-error input Flush retry regression to object/object_test.go.
+- [x] Reused sequenceFileReader; no new test file or helper.
+- [ ] Local formatting, focused/full tests, race, configured fuzz, Vet, and coverage (not run in this GitHub-only editing path).
+- [ ] Hosted CI monitoring and failure remediation.
+- Source commit: b79ab2b5238a30c1a1644a55a6c33206f431e15f.
+- Plan: docs/plans/2026-12-21-object-file-flush-data-error-retry-increment-1782.md.
