@@ -26237,3 +26237,110 @@ func TestRollOperatorRotationBoundariesAndFailureAtomicity(t *testing.T) {
 		})
 	}
 }
+
+func TestArrayCopyViewAccessAndCompositeBoundaries(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+
+	t.Run("overlapping array views copy from a stable snapshot", func(t *testing.T) {
+		for _, tc := range []struct {
+			name, want string
+			sourceStart, destinationStart int
+		}{
+			{name: "forward overlap", sourceStart: 0, destinationStart: 1, want: "aabcd"},
+			{name: "backward overlap", sourceStart: 1, destinationStart: 0, want: "bcdee"},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				backing := object.ArrayFrom([]object.Object{
+					{Kind: object.NameKind, Value: "a"},
+					{Kind: object.NameKind, Value: "b"},
+					{Kind: object.NameKind, Value: "c"},
+					{Kind: object.NameKind, Value: "d"},
+					{Kind: object.NameKind, Value: "e"},
+				})
+				source, err := backing.Slice(tc.sourceStart, tc.sourceStart+4)
+				if err != nil { t.Fatal(err) }
+				destination, err := backing.Slice(tc.destinationStart, tc.destinationStart+4)
+				if err != nil { t.Fatal(err) }
+				ctx, err := NewExecutionContext(4, 2, 20)
+				if err != nil { t.Fatal(err) }
+				_ = ctx.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: source})
+				destinationObject := object.Object{Kind: object.ArrayKind, Value: destination}
+				_ = ctx.OperandStack.Push(destinationObject)
+				if err := registry.Execute("copy", ctx); err != nil { t.Fatal(err) }
+				result, err := ctx.OperandStack.Pop()
+				if err != nil || result.Value != destination { t.Fatalf("result=%#v, err=%v; want destination view", result, err) }
+				values, err := backing.Values()
+				if err != nil { t.Fatal(err) }
+				var got string
+				for _, value := range values { got += value.Value.(string) }
+				if got != tc.want { t.Fatalf("backing=%q; want %q", got, tc.want) }
+			})
+		}
+	})
+
+	t.Run("array copy permission and malformed failures are atomic", func(t *testing.T) {
+		for _, tc := range []struct {
+			name string
+			source, destination object.Object
+			wantDestination []object.Object
+		}{
+			{name: "read-only destination", source: object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}})}, destination: func() object.Object { a:=object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(9)}}); _=a.SetAccess(object.ReadOnly); return object.Object{Kind: object.ArrayKind, Value:a} }(), wantDestination: []object.Object{{Kind: object.IntegerKind, Value: int64(9)}}},
+			{name: "execute-only destination", source: object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}})}, destination: func() object.Object { a:=object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(9)}}); _=a.SetAccess(object.ExecuteOnly); return object.Object{Kind: object.ArrayKind, Value:a} }()},
+			{name: "no-access destination", source: object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}})}, destination: func() object.Object { a:=object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(9)}}); _=a.SetAccess(object.NoAccess); return object.Object{Kind: object.ArrayKind, Value:a} }()},
+			{name: "unreadable source", source: func() object.Object { a:=object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}}); _=a.SetAccess(object.NoAccess); return object.Object{Kind: object.ArrayKind, Value:a} }(), destination: object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(9)}})}, wantDestination: []object.Object{{Kind: object.IntegerKind, Value: int64(9)}}},
+			{name: "undersized destination", source: object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}, {Kind: object.IntegerKind, Value: int64(2)}})}, destination: object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(9)}})}, wantDestination: []object.Object{{Kind: object.IntegerKind, Value: int64(9)}}},
+			{name: "malformed source payload", source: object.Object{Kind: object.ArrayKind, Value: "bad"}, destination: object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(9)}})}, wantDestination: []object.Object{{Kind: object.IntegerKind, Value: int64(9)}}},
+			{name: "malformed destination payload", source: object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}})}, destination: object.Object{Kind: object.ArrayKind, Value: "bad"}},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				ctx, err := NewExecutionContext(4, 2, 20)
+				if err != nil { t.Fatal(err) }
+				_ = ctx.OperandStack.Push(tc.source)
+				_ = ctx.OperandStack.Push(tc.destination)
+				before := append([]object.Object(nil), ctx.OperandStack.values...)
+				var destinationBefore []object.Object
+				if a, ok := tc.destination.Value.(*object.Array); ok && a.Access() != object.NoAccess && a.Access() != object.ExecuteOnly {
+					destinationBefore, _ = a.Values()
+				}
+				if err := registry.Execute("copy", ctx); err == nil { t.Fatal("invalid array copy unexpectedly succeeded") }
+				if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("failed array copy changed operand stack") }
+				if a, ok := tc.destination.Value.(*object.Array); ok && destinationBefore != nil {
+					after, err := a.Values()
+					if err != nil { t.Fatal(err) }
+					if !reflect.DeepEqual(after, destinationBefore) { t.Fatalf("failed copy changed destination: %#v -> %#v", destinationBefore, after) }
+				}
+			})
+		}
+	})
+
+	t.Run("empty arrays copy and return destination", func(t *testing.T) {
+		source := object.ArrayFrom(nil)
+		destination := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(7)}})
+		ctx, _ := NewExecutionContext(4, 2, 20)
+		_ = ctx.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: source})
+		destinationObject := object.Object{Kind: object.ArrayKind, Value: destination}
+		_ = ctx.OperandStack.Push(destinationObject)
+		if err := registry.Execute("copy", ctx); err != nil { t.Fatal(err) }
+		got, err := ctx.OperandStack.Pop()
+		if err != nil || got.Value != destination { t.Fatalf("empty copy result=%#v, err=%v", got, err) }
+		values, err := destination.Values()
+		if err != nil || len(values) != 1 || values[0].Value != int64(7) { t.Fatalf("empty copy changed destination: %#v, %v", values, err) }
+	})
+
+	t.Run("composite elements preserve object identity", func(t *testing.T) {
+		inner := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(42)}})
+		nested := object.Object{Kind: object.ArrayKind, Value: inner}
+		source := object.ArrayFrom([]object.Object{nested})
+		destination := object.ArrayFrom([]object.Object{{Kind: object.NullKind}})
+		ctx, _ := NewExecutionContext(4, 2, 20)
+		_ = ctx.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: source})
+		destinationObject := object.Object{Kind: object.ArrayKind, Value: destination}
+		_ = ctx.OperandStack.Push(destinationObject)
+		if err := registry.Execute("copy", ctx); err != nil { t.Fatal(err) }
+		copied, err := destination.Get(0)
+		if err != nil || copied.Value != inner { t.Fatalf("nested object identity changed: %#v, %v", copied, err) }
+		if err := inner.Put(0, object.Object{Kind: object.IntegerKind, Value: int64(99)}); err != nil { t.Fatal(err) }
+		shared, err := copied.Value.(*object.Array).Get(0)
+		if err != nil || shared.Value != int64(99) { t.Fatalf("copied nested reference did not retain identity: %#v, %v", shared, err) }
+	})
+}
