@@ -3621,3 +3621,11 @@
 - Reused `vm/vm_test.go`; no new test file/helper.
 - Plan: `docs/plans/2026-12-21-vm-file-token-bos-recovery-increment-1672.md`.
 - Hosted CI validation pending.
+
+
+## 2026-12-21 — Increment 1673: VM BOS-to-ASCII file-token boundary
+- Added eight VM integration cases across four BOS variants and normal/extended headers.
+- Replaced a raw-byte boundary probe with consecutive public `token` operator invocations: the first returns the BOS wrapper, the second must return the immediately following literal name.
+- Kept the cases in `vm/vm_test.go` without introducing a helper or separate test file.
+- Plan: `docs/plans/2026-12-21-vm-bos-to-ascii-file-token-boundary-increment-1673.md`.
+- Hosted CI validation pending.
