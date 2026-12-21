@@ -2756,3 +2756,12 @@
 - [x] Full pipeline tests grouped in existing `vm/vm_test.go`; no new test file.
 - [x] CI #3890 passed on exact verified SHA `91d4a978aa5bfddecd40e837093da3775cf4a156`, including format, full tests, 100% Lexer/Parser coverage, Race, three Fuzz targets, Vet, and diagnostics.
 - Plan: `docs/plans/2026-12-21-bos-identity-cache-isolation-increment-1533.md`.
+
+
+## Increment 1534 — IMPLEMENTED / CI PENDING
+- [x] Added both-negative `idiv` and `mod` regression cases.
+- [x] Added `MinInt64 / 1` and `MaxInt64 / -1` quotient/remainder boundary cases.
+- [x] Kept tests in existing `vm/vm_test.go`; no new test file.
+- [x] Existing implementation satisfies the expanded matrix; no production change.
+- [ ] Hosted CI acceptance pending.
+- Plan: `docs/plans/2026-12-21-integer-division-modulo-sign-boundaries-increment-1534.md`.

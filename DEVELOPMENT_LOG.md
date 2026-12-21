@@ -2428,3 +2428,11 @@
 - Both tests use `eq` through the parser/conversion/VM pipeline and remain grouped in existing `vm/vm_test.go`; no production change or new test file.
 - Hosted CI #3890 passed on exact SHA `91d4a978aa5bfddecd40e837093da3775cf4a156`: gofmt, `go test ./...`, 100% Lexer/Parser coverage, Race, all three Fuzz targets, Vet, and diagnostics upload.
 - Increment 1533 marked complete. Final documentation closure will receive its own CI run.
+
+
+## 2026-12-21 — Increment 1534 implementation checkpoint
+- Recorded a focused plan for PostScript `idiv` / `mod` sign and int64-boundary behavior.
+- Extended the existing VM operator table with both-negative operands, `MinInt64 / 1`, and `MaxInt64 / -1` cases.
+- Confirmed the current integer division implementation uses truncation toward zero and Go's signed remainder, matching the required dividend-sign remainder behavior for these cases; no production change was indicated.
+- Tests remain consolidated in `vm/vm_test.go`; no new test file was added.
+- Hosted CI pending; do not claim test execution or coverage until the final main SHA is validated.

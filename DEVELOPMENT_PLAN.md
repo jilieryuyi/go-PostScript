@@ -2356,3 +2356,11 @@
 - [x] Tests grouped in existing `vm/vm_test.go`; no new test file.
 - [x] CI #3890 passed all gates on `91d4a978aa5bfddecd40e837093da3775cf4a156`.
 - Plan: `docs/plans/2026-12-21-bos-identity-cache-isolation-increment-1533.md`.
+
+
+### Increment 1534 — PLANNED / IMPLEMENTED
+- [x] Recorded a focused LanguageLevel 1 integer-division/modulo sign and int64-boundary plan before implementation.
+- [x] Extended the existing `vm/vm_test.go` table for both-negative operands and signed int64 boundaries.
+- [x] Confirmed the existing implementation already satisfies the added expected semantics; no production change was necessary.
+- [ ] Hosted CI acceptance on the final main SHA.
+- Plan: `docs/plans/2026-12-21-integer-division-modulo-sign-boundaries-increment-1534.md`.
