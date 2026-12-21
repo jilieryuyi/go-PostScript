@@ -6684,3 +6684,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Local Go formatting and test suite, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI terminal result for the source commit.
 - Plan archive: docs/plans/2026-12-22-index-roll-error-classification-increment-2025.md.
+
+
+## Increment 2035 — Mark operator capacity and failure atomicity
+- [x] Verify `mark` fails with `ErrStackOverflow` at capacity without changing operands.
+- [x] Verify `counttomark` fails atomically when the result cannot fit.
+- [x] Verify `cleartomark` without a mark preserves unrelated operands.
+- [x] Grouped all regressions in existing `vm/vm_test.go`; no extra test file or production change.
+- [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI terminal acceptance for final source SHA.
+- Plan archive: docs/plans/2026-12-22-mark-operator-capacity-atomicity-increment-2035.md.
