@@ -5047,3 +5047,9 @@
 - Added a regression: after observed EOF, failed Flush publishes a prefix and leaves the suffix staged; the prefix remains readable; a successful retry publishes and drains the suffix and restores EOF.
 - Reused object/object_test.go; no production code change and no new test file.
 - Test execution and hosted CI acceptance remain pending.
+
+## 2026-12-22 — Increment 1853: repeated partial shared Flush retries
+- Added a regression that performs two consecutive partial Flush failures (one byte published per attempt), reads each published byte, observes EOF, then successfully flushes the final staged byte.
+- Extended the existing shared stream test double to record consumed bytes; the test asserts the exact sequence `oldnew` was consumed once and both buffers are empty.
+- Kept all tests in object/object_test.go; no production code change or additional test file.
+- Formatting, local tests, and hosted CI acceptance remain pending.
