@@ -33796,7 +33796,7 @@ func TestTokenThenReadLineConsumesDeferredEOFAfterCR(t *testing.T) {
 
 
 func TestTokenThenReadLineAcrossChunkedCRLF(t *testing.T) {
-	reader := &vmChunkedTerminalReader{data: []byte("x\\r\\nZ\\n"), maxChunk: 1, terminalErr: io.EOF}
+	reader := &vmChunkedTerminalReader{data: []byte("x\r\nZ\n"), maxChunk: 1, terminalErr: io.EOF}
 	file, err := object.NewFile(reader, nil, nil, object.FileReadOnly)
 	if err != nil {
 		t.Fatal(err)
