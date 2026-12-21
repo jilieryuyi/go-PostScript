@@ -12,11 +12,13 @@ Lock down PostScript `search` and `anchorsearch` behavior for empty search strin
 - No new test file; production changes only if the tests reveal a defect.
 
 ## Acceptance
-- [ ] Empty seek matches at offset zero for both operators.
-- [ ] Empty source plus empty seek returns a successful zero-length match.
-- [ ] Non-empty seek against empty source returns false without changing source contents.
-- [ ] Existing grouped test reused; no excess test files.
-- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI verified where available.
+- [x] Empty seek matches at offset zero for both operators; assertions cover empty prefix/match and full source suffix.
+- [x] Empty source plus empty seek returns a successful match with three empty string views.
+- [x] Non-empty seek against empty source returns false and preserves original source identity/content.
+- [x] Asserted success/failure stack depths and result order.
+- [x] Extended `TestSearchAndAnchorSearchReturnPostScriptStackOrder` in `vm/vm_test.go`; no new test file or production change.
+- [x] Added regression in gofmt-compatible style.
+- [ ] Focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI terminal result.
 
 ## Status
-Plan created; regression implementation pending. Runtime validation unavailable through the GitHub editing workflow.
+Regression implementation committed on `main` (`2774c3b`). Runtime validation unavailable through the GitHub editing workflow; no test pass is claimed.
