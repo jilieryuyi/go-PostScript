@@ -2944,6 +2944,10 @@ func equalObjects(left, right object.Object) bool {
 			return left.Identity != nil && left.Identity == right.Identity
 		}
 		return sameChildren(left.Children, right.Children)
+	case object.FileKind:
+		leftFile, leftOK := left.Value.(*object.File)
+		rightFile, rightOK := right.Value.(*object.File)
+		return leftOK && rightOK && leftFile != nil && leftFile == rightFile
 	default:
 		return reflect.DeepEqual(left.Value, right.Value)
 	}
@@ -3015,6 +3019,8 @@ func postScriptTypeName(value object.Object) (string, error) {
 		return "dicttype", nil
 	case object.OperatorKind:
 		return "operatortype", nil
+	case object.FileKind:
+		return "filetype", nil
 	default:
 		return "", fmt.Errorf("vm: type is undefined for object kind %s", value.Kind)
 	}
@@ -3120,6 +3126,13 @@ func operatorRCheck(c *ExecutionContext) error {
 				return false, fmt.Errorf("vm: rcheck has malformed dictionary")
 			}
 			return dict.Access() == object.ReadWrite || dict.Access() == object.ReadOnly, nil
+		case object.FileKind:
+			file, ok := value.Value.(*object.File)
+			if !ok || file == nil {
+				return false, fmt.Errorf("vm: rcheck has malformed file")
+			}
+			access := file.Access()
+			return !file.IsClosed() && (access == object.FileReadOnly || access == object.FileReadWrite), nil
 		default:
 			return true, nil
 		}
@@ -3147,6 +3160,13 @@ func operatorWCheck(c *ExecutionContext) error {
 				return false, fmt.Errorf("vm: wcheck has malformed dictionary")
 			}
 			return dict.Access() == object.ReadWrite, nil
+		case object.FileKind:
+			file, ok := value.Value.(*object.File)
+			if !ok || file == nil {
+				return false, fmt.Errorf("vm: wcheck has malformed file")
+			}
+			access := file.Access()
+			return !file.IsClosed() && (access == object.FileWriteOnly || access == object.FileReadWrite), nil
 		default:
 			return false, nil
 		}
