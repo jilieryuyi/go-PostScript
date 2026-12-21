@@ -3193,3 +3193,15 @@
 - [x] Inspected CI #4124 failure logs: the array regression test reused its expected operator error in the subsequent inline-array read assertion, causing a false failure only for inline backing storage.
 - [x] Scoped the operator result to `operatorErr`, leaving the read error variable independent; production behavior is unchanged.
 - [ ] Re-run full tests, race, fuzz, Vet, and coverage gates on the correction commit.
+
+
+## Increment 1587 CI follow-up — ACCEPTED
+- [x] Hosted CI #4125 for commit `e110c4a00d59a8c8661ba2b5fbd839e5ad86824c` completed successfully.
+- [x] Formatting, full tests, race detector, three fuzz jobs, go vet, and Lexer/Parser 100% statement-coverage gates all passed.
+- [x] No further changes were required for the test-variable isolation correction.
+
+## Increment 1588 — PLANNED / IMPLEMENTATION NEXT
+- [x] Confirmed the standard registry currently lacks `for` and `forall`.
+- [ ] Implement both standard control operators and add grouped semantic/boundary/failure-atomicity tests in `vm/vm_test.go`.
+- [ ] Full hosted CI acceptance pending.
+- Plan: `docs/plans/2026-12-21-standard-for-forall-control-operators-increment-1588.md`.

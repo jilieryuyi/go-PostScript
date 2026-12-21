@@ -2835,3 +2835,14 @@
 - [x] Inspected CI #4124 failure logs: the array regression test reused its expected operator error in the subsequent inline-array read assertion, causing a false failure only for inline backing storage.
 - [x] Scoped the operator result to `operatorErr`, leaving the read error variable independent; production behavior is unchanged.
 - [ ] Re-run full tests, race, fuzz, Vet, and coverage gates on the correction commit.
+
+
+## Increment 1588 — standard control-operator coverage: for and forall
+- [x] Reconciled Increment 1587 follow-up with hosted CI #4125: formatting, full tests, race, all three fuzz jobs, Vet, and 100% Lexer/Parser statement coverage passed.
+- [x] Audited the standard VM registry and control-flow tests; confirmed `if`, `ifelse`, `repeat`, `loop`, `exit`, `stop`, and `stopped` are registered and have consolidated regression coverage.
+- [x] Identified `for` and `forall` as missing standard control operators; they are not registered in the standard operator registry and have no VM execution tests.
+- [ ] Implement PostScript `for` iteration semantics with bounded execution, numeric validation, correct inclusive termination, and failure atomicity.
+- [ ] Implement `forall` for supported composite types, preserving iteration order and snapshot/aliasing semantics.
+- [ ] Add grouped control-operator tests to existing `vm/vm_test.go`; do not create per-operator test files.
+- [ ] Validate formatting, full tests, race, fuzz, Vet, and Lexer/Parser coverage through hosted CI.
+- Plan archive: `docs/plans/2026-12-21-standard-for-forall-control-operators-increment-1588.md`.
