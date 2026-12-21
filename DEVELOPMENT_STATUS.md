@@ -3548,3 +3548,11 @@
 - [x] Tests remain grouped in object/object_test.go and vm/vm_test.go; no new test files.
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-bytesavailable-unknown-reader-pushback-increment-1618.md.
+
+## Increment 1619 — IMPLEMENTED / CI PENDING
+- [x] Added zero-length readline regression to the existing full-buffer/bare-CR test.
+- [x] Confirms rangecheck occurs before any input consumption and preserves operands/target.
+- [x] Clarified readhexstring source comment to match the implemented non-hexadecimal-byte skipping rule.
+- [x] No new test files.
+- [ ] Hosted CI acceptance and any required fixes.
+- Plan: docs/plans/2026-12-21-readline-zero-length-rangecheck-increment-1619.md.
