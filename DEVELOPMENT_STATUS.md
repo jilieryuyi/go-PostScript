@@ -317,3 +317,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: docs/plans/2026-12-21-object-file-close-without-closer-increment-1766.md.
+
+
+## Increment 1767 — IMPLEMENTED / VALIDATION PENDING
+- [x] Reviewed File's public state-query methods; they take the same mutex as I/O and Close.
+- [x] Added a concurrent state-query/Close regression using 16 goroutines and repeated accessor calls.
+- [x] Verified terminal capability state after Close.
+- [x] Reused object/object_test.go; no new test file or production change.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: docs/plans/2026-12-21-object-file-concurrent-state-queries-increment-1767.md.
