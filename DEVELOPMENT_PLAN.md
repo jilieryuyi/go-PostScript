@@ -5083,3 +5083,11 @@
 - [x] 测试集中放在现有 `object/object_test.go`。
 - [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、覆盖率及 hosted CI 验收。
 - 计划：`docs/plans/2026-12-22-bytes-available-pushback-overflow-increment-1834.md`。实现完成，验证待执行。
+
+
+## Increment 1835 — BytesAvailable negative capability values
+- [x] 扩展现有 BytesAvailable 能力选择测试：Len=-1、Buffered=-2 且无 pushback 时，结果必须为未知值 -1、无错误。
+- [x] 明确负数仅作为 Reader 能力的未知标记，不将实现细节泄漏为可用数量。
+- [x] 复用现有 `object/object_test.go`，无生产代码改动、无新增测试文件。
+- [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、覆盖率及 hosted CI 验收。
+- 计划：`docs/plans/2026-12-22-bytes-available-negative-counts-increment-1835.md`。测试已提交，验证待执行。

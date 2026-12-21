@@ -4939,3 +4939,9 @@
 - Saturates at MaxInt64 and preserves the known pushback count when both reader count interfaces report unknown.
 - Added both regressions to the existing `object/object_test.go`; no new test file.
 - Formatting, tests, and hosted CI validation remain pending.
+
+
+## 2026-12-22 — Increment 1835: BytesAvailable negative capability values
+- Added a regression asserting that negative Len and Buffered values with no pushback remain the unknown sentinel (-1), not a negative available-byte count.
+- Reused the existing object/object_test.go; no production code or test file added.
+- Test execution and hosted CI validation remain pending.
