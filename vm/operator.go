@@ -1377,7 +1377,7 @@ func operatorBind(c *ExecutionContext) error {
 	if err != nil {
 		return err
 	}
-	if err := requireProcedure(procedure, "bind"); err != nil {
+	if err := requireProcedureReadable(procedure, "bind"); err != nil {
 		return err
 	}
 	bound, err := bindChildrenWithRootIdentity(c, procedure.Children, procedure.Identity)
@@ -1428,6 +1428,16 @@ func requireProcedureWritable(value object.Object, operator string) error {
 	return nil
 }
 
+func requireProcedureExecutable(value object.Object, operator string) error {
+	if err := requireProcedure(value, operator); err != nil {
+		return err
+	}
+	if procedureAccess(value) == object.NoAccess {
+		return fmt.Errorf("vm: %s procedure is not executable", operator)
+	}
+	return nil
+}
+
 func activeExecutionStack(c *ExecutionContext, operator string) (*ExecutionStack, error) {
 	if c == nil {
 		return nil, fmt.Errorf("vm: %s requires an execution context", operator)
@@ -1451,7 +1461,7 @@ func operatorIf(c *ExecutionContext) error {
 	if err != nil {
 		return err
 	}
-	if err := requireProcedure(procedure, "if"); err != nil {
+	if err := requireProcedureExecutable(procedure, "if"); err != nil {
 		return err
 	}
 	if condition.Kind != object.BooleanKind {
@@ -1493,10 +1503,10 @@ func operatorIfElse(c *ExecutionContext) error {
 	if err != nil {
 		return err
 	}
-	if err := requireProcedure(falseProcedure, "ifelse"); err != nil {
+	if err := requireProcedureExecutable(falseProcedure, "ifelse"); err != nil {
 		return err
 	}
-	if err := requireProcedure(trueProcedure, "ifelse"); err != nil {
+	if err := requireProcedureExecutable(trueProcedure, "ifelse"); err != nil {
 		return err
 	}
 	if condition.Kind != object.BooleanKind {
@@ -1536,7 +1546,7 @@ func operatorRepeat(c *ExecutionContext) error {
 	if err != nil {
 		return err
 	}
-	if err := requireProcedure(procedure, "repeat"); err != nil {
+	if err := requireProcedureExecutable(procedure, "repeat"); err != nil {
 		return err
 	}
 	n, ok := count.Value.(int64)
@@ -1654,7 +1664,7 @@ func operatorFor(c *ExecutionContext) error {
 	if err != nil {
 		return err
 	}
-	if err := requireProcedure(procedure, "for"); err != nil {
+	if err := requireProcedureExecutable(procedure, "for"); err != nil {
 		return err
 	}
 	for _, value := range []object.Object{initial, increment, limit} {
@@ -1715,8 +1725,8 @@ func snapshotForallValues(value object.Object) ([]object.Object, int, error) {
 		_, values, err := runtimeArray(value)
 		return values, 1, err
 	case object.ProcedureKind:
-		if value.Identity != nil && value.Children == nil {
-			return nil, 0, fmt.Errorf("vm: forall source procedure has no valid contents")
+		if err := requireProcedureReadable(value, "forall source"); err != nil {
+			return nil, 0, err
 		}
 		return append([]object.Object(nil), value.Children...), 1, nil
 	case object.StringKind:
@@ -1788,7 +1798,7 @@ func operatorForall(c *ExecutionContext) error {
 	if err != nil {
 		return err
 	}
-	if err := requireProcedure(procedure, "forall"); err != nil {
+	if err := requireProcedureExecutable(procedure, "forall"); err != nil {
 		return err
 	}
 	values, width, err := snapshotForallValues(composite)
@@ -1839,7 +1849,7 @@ func operatorLoop(c *ExecutionContext) error {
 	if err != nil {
 		return err
 	}
-	if err := requireProcedure(procedure, "loop"); err != nil {
+	if err := requireProcedureExecutable(procedure, "loop"); err != nil {
 		return err
 	}
 	stack, err := activeExecutionStack(c, "loop")
@@ -1898,7 +1908,7 @@ func operatorStopped(c *ExecutionContext) error {
 	if err != nil {
 		return err
 	}
-	if err := requireProcedure(procedure, "stopped"); err != nil {
+	if err := requireProcedureExecutable(procedure, "stopped"); err != nil {
 		return err
 	}
 	stack, err := activeExecutionStack(c, "stopped")
