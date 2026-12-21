@@ -7761,3 +7761,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - Status: implementation and regression tests committed on `main`; runtime validation pending.
 - Test commit: `93e9275ccc67369a958dec87e425ac4189ac7d07`.
 - Plan: `docs/plans/2026-12-22-procedure-copy-access-failure-atomicity-increment-2027.md`.
+
+
+## Increment 2028 — 2026-12-22: Procedure-backed Array copy access and aliasing
+- [x] Archive the incremental plan before implementation.
+- [x] Extend the existing Procedure-backed Array-view copy test for ExecuteOnly source and ExecuteOnly/NoAccess destinations; retain existing NoAccess source and ReadOnly destination cases.
+- [x] Add overlapping source/destination views over shared Procedure storage and assert stable snapshot copy results.
+- [x] Assert complete stack and backing-storage preservation on rejected copies; no production defect found, so production code unchanged.
+- [ ] Run gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Inspect hosted CI terminal results and repair any evidenced failures; queued CI does not block development.
+- Status: grouped regression expansion committed on `main`; runtime validation pending.
+- Test commits: `bc2cd032a8ac52b4ef9bd8e5e4d4c7995e42a570`, formatting follow-up `6042cb7271f5080729b8ba2a3a41c821e902de19`.
+- Plan: `docs/plans/2026-12-22-procedure-backed-array-copy-aliasing-increment-2028.md`.
