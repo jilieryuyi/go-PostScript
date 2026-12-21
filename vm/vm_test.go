@@ -44795,3 +44795,47 @@ func TestCrossKindCopyAccessPrecedenceAndFailureAtomicity(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCrossKindCopyMalformedArrayPayloadsAreAtomic(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	value := func(n int64) object.Object { return object.Object{Kind: object.IntegerKind, Value: n} }
+	newProcedure := func(values ...int64) object.Object {
+		children := make([]object.Object, len(values))
+		for i, n := range values { children[i] = value(n) }
+		return object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: children}
+	}
+	tests := []struct {
+		name string
+		source, destination object.Object
+		wantProcedureDestination bool
+	}{
+		{"wrong-type Array source to Procedure destination", object.Object{Kind: object.ArrayKind, Value: "bad source"}, newProcedure(70, 80), true},
+		{"nil Array source to Procedure destination", object.Object{Kind: object.ArrayKind, Value: (*object.Array)(nil)}, newProcedure(71, 81), true},
+		{"Procedure source to wrong-type Array destination", newProcedure(1, 2), object.Object{Kind: object.ArrayKind, Value: 42}, false},
+		{"Procedure source to nil Array destination", newProcedure(3, 4), object.Object{Kind: object.ArrayKind, Value: (*object.Array)(nil)}, false},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx, err := NewExecutionContext(6, 2, 24)
+			if err != nil { t.Fatal(err) }
+			if err := ctx.OperandStack.Push(value(999)); err != nil { t.Fatal(err) }
+			if err := ctx.OperandStack.Push(tc.source); err != nil { t.Fatal(err) }
+			if err := ctx.OperandStack.Push(tc.destination); err != nil { t.Fatal(err) }
+			stackBefore := append([]object.Object(nil), ctx.OperandStack.values...)
+			var procedureBefore []object.Object
+			if tc.wantProcedureDestination {
+				procedureBefore = append([]object.Object(nil), tc.destination.Children...)
+			}
+			if err := registry.Execute("copy", ctx); err == nil {
+				t.Fatal("copy unexpectedly accepted malformed Array payload")
+			}
+			if !reflect.DeepEqual(ctx.OperandStack.values, stackBefore) {
+				t.Fatalf("failed copy changed operand stack: before=%#v after=%#v", stackBefore, ctx.OperandStack.values)
+			}
+			if tc.wantProcedureDestination && !reflect.DeepEqual(tc.destination.Children, procedureBefore) {
+				t.Fatalf("failed copy changed Procedure destination: before=%#v after=%#v", procedureBefore, tc.destination.Children)
+			}
+		})
+	}
+}

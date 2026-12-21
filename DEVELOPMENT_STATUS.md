@@ -2239,3 +2239,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Tests grouped in vm/vm_test.go; no production change or extra test file.
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
 - [ ] Hosted CI terminal result pending for final source SHA.
+
+
+## Increment 2010 — IMPLEMENTED / VALIDATION PENDING
+- [x] Cross-kind malformed/nil Array source payloads targeting Procedure are covered.
+- [x] Cross-kind malformed/nil Array destination payloads from Procedure are covered.
+- [x] Full operand stack preservation is asserted for all rejected cases.
+- [x] Valid Procedure destination storage is asserted unchanged for malformed-source cases.
+- [x] Tests remain grouped in vm/vm_test.go; no production change or extra test file.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
+- [ ] Hosted CI terminal result pending for final source SHA.

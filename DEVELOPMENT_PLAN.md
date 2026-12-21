@@ -6530,3 +6530,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI acceptance for final source SHA.
 - Plan archive: docs/plans/2026-12-22-cross-kind-copy-access-precedence-increment-2009.md.
+
+
+## Increment 2010 — Cross-kind malformed payload atomicity
+- [x] Added malformed and nil Array source payload cases targeting Procedure destinations.
+- [x] Added malformed and nil Array destination payload cases from Procedure sources.
+- [x] Asserted the complete operand stack remains unchanged after each rejected copy.
+- [x] Asserted valid Procedure destination children remain unchanged on malformed-source failures.
+- [x] Reused vm/vm_test.go; no extra test file or production change.
+- [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI acceptance for final source SHA.
+- Plan archive: docs/plans/2026-12-22-cross-kind-copy-malformed-payload-increment-2010.md.
