@@ -3281,3 +3281,8 @@
 - [x] Add direct dictionary lookup and executable-name resolution regressions in existing vm/vm_test.go.
 - [ ] Hosted CI acceptance: formatting, full tests, Race, three Fuzz targets, Vet, and Lexer/Parser 100% statement coverage.
 - Plan: docs/plans/2026-12-21-postscript-literal-systemdict-constants-increment-1590.md.
+
+
+### Increment 1590 CI follow-up
+- [x] Updated the existing registry-snapshot test to expect operator entries plus three literal constants; per-operator object checks and late-registration isolation remain intact.
+- [ ] Latest main hosted CI acceptance pending.
