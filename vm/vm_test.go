@@ -38825,7 +38825,7 @@ func TestExecutePreservesCallbackBudgetConsumptionAcrossExhaustionAndReuse(t *te
 	if got := context.OperandStack.Len(); got != 1 {
 		t.Fatalf("operand depth after callback exhaustion = %d, want preserved callback result depth 1", got)
 	}
-	if got, err := context.OperandStack.Peek(0); err != nil || got != sentinel {
+	if got, err := context.OperandStack.Peek(0); err != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
 		t.Fatalf("preserved callback result = %#v, %v; want %#v", got, err, sentinel)
 	}
 	if context.ExecutionStack != nil || context.executionGuard.isActive() {
@@ -38835,7 +38835,7 @@ func TestExecutePreservesCallbackBudgetConsumptionAcrossExhaustionAndReuse(t *te
 		t.Fatalf("pending execution depth after exhaustion = %d, want 0", got)
 	}
 	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
-		if value != (object.Object{}) {
+		if !reflect.DeepEqual(value, object.Object{}) {
 			t.Fatalf("execution backing slot %d retained %#v after exhaustion", index, value)
 		}
 	}
@@ -38857,7 +38857,7 @@ func TestExecutePreservesCallbackBudgetConsumptionAcrossExhaustionAndReuse(t *te
 	if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(19032) {
 		t.Fatalf("resumed execution result = %#v, %v; want integer 19032", got, err)
 	}
-	if got, err := context.OperandStack.Pop(); err != nil || got != sentinel {
+	if got, err := context.OperandStack.Pop(); err != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
 		t.Fatalf("callback result after resume = %#v, %v; want %#v", got, err, sentinel)
 	}
 	if context.ExecutionStack != nil || context.executionGuard.isActive() || interpreter.ExecutionStack.Len() != 0 {
