@@ -5818,3 +5818,11 @@
 - No production change was justified; no additional test file created.
 - Test commits: 2a84596850bd2ccfbb30af381182e77bbe1c67c3, e433cd44644f7f3d0ac39d86c10d808944785959.
 - CI #5427 was queued for the first test commit at inspection time; newer source commit requires its own CI run. No local Go test or formatting pass claimed.
+
+
+## 2026-12-22 — Increment 1985
+- Audited VM search and confirmed the pre/match/post results are independent String objects that share the source's backing bytes through String.Slice.
+- Added a grouped test in vm/vm_test.go covering returned stack order and exact substring contents, writes through match/post views propagating to source, and source access restriction after search leaving the returned views' access attributes unchanged.
+- Confirmed the views can continue to mutate shared bytes under their own ReadWrite attributes after the source object becomes ReadOnly.
+- No production change; no new test file.
+- Source test commit: c144dc843a06f906e175d5abb952a9654c10e577. Local Go validation not executed; CI result pending.
