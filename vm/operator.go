@@ -2220,7 +2220,7 @@ func checkedInterval(startValue, countValue object.Object, length int, operator 
 		return 0, 0, err
 	}
 	if start < 0 || count < 0 || uint64(start) > uint64(length) || uint64(count) > uint64(length)-uint64(start) {
-		return 0, 0, fmt.Errorf("vm: %s interval [%d,%d) out of range for length %d", operator, start, start+count, length)
+		return 0, 0, fmt.Errorf("vm: %s interval [%d,%d) out of range for length %d", operator, start, uint64(start)+uint64(count), length)
 	}
 	return int(start), int(count), nil
 }
