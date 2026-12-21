@@ -2521,3 +2521,13 @@
 - [x] Reused existing `vm/vm_test.go`; no production changes.
 - [ ] Hosted CI validation on final main SHA.
 - Plan: `docs/plans/2026-12-21-postscript-interval-integer-extremes-increment-1552.md`.
+
+
+### Increment 1553 — IMPLEMENTED / CI PENDING
+- [x] Added aload read/write/read-only/execute-only/no-access permission matrix.
+- [x] Added astore restricted-destination atomicity checks.
+- [x] Added aload stack-overflow atomicity coverage.
+- [x] Added empty managed/inline array aload/astore round-trip coverage.
+- [x] Reused `vm/vm_test.go`; production implementation unchanged.
+- [ ] Hosted CI validation on final main SHA.
+- Plan: `docs/plans/2026-12-21-postscript-aload-astore-access-boundaries-increment-1553.md`.
