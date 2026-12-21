@@ -2964,3 +2964,9 @@
 
 - 后续语义收紧：xcheck 对数组/字符串按 Executable 属性判断，对 Name/Operator/Procedure 类型按其可执行类别判断；整数、布尔值、null 等标量一律 false，即使内部 Executable 标记意外置位。补充该异常标记回归及标量 rcheck/wcheck 默认行为测试。
 - 对应修复提交 411ceb7、922e426；CI 继续跟踪。
+
+## 2026-12-21 — Increment 1591 accepted
+- CI #4183 (run 50757044767, source commit ef7212e5) completed successfully.
+- gofmt, go test ./..., Race Detector, Lexer Fuzz, Parser source Fuzz, arbitrary token-stream Fuzz, go vet, and 100% Lexer/Parser statement-coverage gate all passed.
+- xcheck/rcheck/wcheck targeted conformance checkpoint accepted; full Type/Access domain remains open.
+- CI correction history: #4166 exposed the expected registry cardinality change (95→98); #4167/#4168/#4169 exposed a redundant blank line and invalid test helper name. All were corrected before #4183.
