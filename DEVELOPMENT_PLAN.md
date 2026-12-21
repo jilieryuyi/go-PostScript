@@ -4583,8 +4583,13 @@
 - [x] Audit the shared endpoint state transition when Write appends a prefix and returns a non-nil error.
 - [x] Add a regression proving n>0 partial writes clear stale deferred EOF while preserving the writer error.
 - [x] Add a zero-byte failed-write control case proving EOF remains pending when no bytes were appended.
+- [x] Cover a short write with nil underlying error, verifying io.ErrShortWrite is returned while the appended prefix remains readable.
 - [x] Keep both cases and their small endpoint helper in object/object_test.go.
 - [ ] Run gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
-- [ ] Monitor CI and repair any evidenced failures. CI state at planning time: #5135 queued, #5134 queued, #5133 queued, #5132 queued, #5131 queued, #5130 queued.
+- [ ] Monitor CI and repair any evidenced failures. Latest source CI state: #5135 queued, #5134 queued, #5133 queued, #5132 queued, #5131 queued, #5130 queued.
 - Status: regression coverage committed; validation pending.
 - Plan: docs/plans/2026-12-21-object-file-partial-shared-write-deferred-eof-increment-1773.md.
+
+### Increment 1773 validation update
+- [x] Added short-write (n>0, nil underlying error) coverage; File.Write must return io.ErrShortWrite while shared append clears deferred EOF.
+- Latest source commit: 5e392bf3b740f9099c566a0d1d7697f070f269be.
