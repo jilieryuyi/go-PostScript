@@ -7817,3 +7817,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - Status: regression implementation complete; runtime/CI validation pending.
 - Test commit: `2774c3ba219f331f6bfa525d65dc7a06ce6fbf83`; plan update: `61893f2dea85abf3d0a776a43aff55313f092f23`.
 - Plan: `docs/plans/2026-12-22-empty-search-pattern-boundaries-increment-2032.md`.
+
+
+## Increment 2033 — 2026-12-22: Search substring access isolation
+- [x] Added regression verifying ReadOnly restriction on prefix view rejects writes without affecting source/match/suffix access.
+- [x] Added regression verifying ExecuteOnly restriction on suffix view blocks ordinary reads without affecting source/match reads.
+- [x] Verified writable match sibling still mutates shared backing bytes observed through source.
+- [x] Reused `vm/vm_test.go`; no new test file or production change.
+- [ ] Runtime tests and hosted CI terminal result.
+- Status: regression authored; runtime/CI validation pending.
+- Test commits: `a1e5a912af549b5c4b7bbb834e3d4245e4c31a4c`, correction `2adce6d51f84b00a0f10a0297b5d0d6935c8c1de`; plan update `edc71cd177c23f96201007e3871d6f3ccbbe29c9`.
+- Plan: `docs/plans/2026-12-22-search-substring-access-isolation-increment-2033.md`.
