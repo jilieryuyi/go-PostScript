@@ -32762,8 +32762,8 @@ func TestTokenFileOperatorBOSFollowedByASCIIComposites(t *testing.T) {
 				}
 				source = append(source,
 					1, 0, 0, 0, 0, 0, 0, 42,
-					'[', '1', ' ', '[', '2', ']', ' ', '3', ']',
-					'<', '<', ' ', '/', 'a', ' ', '[', '4', ']', ' ', '>', '>',
+					'[', '[', '1', ' ', '[', '2', ' ', '[', '3', ']', ']', ']', ']',
+					'<', '<', ' ', '/', 'a', ' ', '<', '<', ' ', '/', 'b', ' ', '[', '4', ']', ' ', '>', '>', ' ', '>', '>',
 					'x',
 				)
 				file, err := object.NewFile(bytes.NewReader(source), nil, nil, object.FileReadOnly)
@@ -32801,9 +32801,21 @@ func TestTokenFileOperatorBOSFollowedByASCIIComposites(t *testing.T) {
 				if len(bos.Children) != 1 || bos.Children[0].Kind != object.IntegerKind || bos.Children[0].Value != int64(42) {
 					t.Fatalf("BOS wrapper = %#v; want [42]", bos)
 				}
-				array := readToken("nested ASCII array", object.ArrayKind)
-				if len(array.Children) != 3 || array.Children[1].Kind != object.ArrayKind {
-					t.Fatalf("nested ASCII array = %#v; want three elements with nested array", array)
+				array := readToken("deeply nested ASCII array", object.ArrayKind)
+				if len(array.Children) != 1 || array.Children[0].Kind != object.ArrayKind {
+					t.Fatalf("outer ASCII array = %#v; want one nested array", array)
+				}
+				level1 := array.Children[0]
+				if len(level1.Children) != 2 || level1.Children[0].Kind != object.IntegerKind || level1.Children[0].Value != int64(1) || level1.Children[1].Kind != object.ArrayKind {
+					t.Fatalf("first nested array = %#v; want [1 [..]]", level1)
+				}
+				level2 := level1.Children[1]
+				if len(level2.Children) != 2 || level2.Children[0].Kind != object.IntegerKind || level2.Children[0].Value != int64(2) || level2.Children[1].Kind != object.ArrayKind {
+					t.Fatalf("second nested array = %#v; want [2 [3]]", level2)
+				}
+				level3 := level2.Children[1]
+				if len(level3.Children) != 1 || level3.Children[0].Kind != object.IntegerKind || level3.Children[0].Value != int64(3) {
+					t.Fatalf("deepest nested array = %#v; want [3]", level3)
 				}
 				dictionary := readToken("nested ASCII dictionary", object.DictionaryKind)
 				if len(dictionary.Children) == 0 {

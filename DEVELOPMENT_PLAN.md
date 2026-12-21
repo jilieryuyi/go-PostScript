@@ -3725,3 +3725,12 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
 - [ ] Hosted CI reconciliation and fixes if needed.
 - Plan: `docs/plans/2026-12-21-vm-bos-empty-composites-eof-increment-1676.md`.
+
+
+## Increment 1677 — Deeply nested ASCII composite continuity
+- [x] Extend the existing eight-case BOS matrix without adding a test file.
+- [x] Assert the full three-level nested array shape `[[1 [2 [3]]]]` and values.
+- [x] Follow with nested dictionary `<< /a << /b [4] >> >>` and literal name `x`.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
+- [ ] Hosted CI reconciliation and fixes if needed.
+- Plan: `docs/plans/2026-12-21-vm-bos-deep-composite-continuity-increment-1677.md`.
