@@ -3727,3 +3727,11 @@
 - [x] Reused vm/vm_test.go and vmCountingCloser.
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-token-comment-line-endings-eof-increment-1638.md.
+
+
+## Increment 1639 — IMPLEMENTED / CI PENDING
+- [x] Added file-token cases for nested arrays, procedures, nested dictionaries, escaped strings, and hex strings.
+- [x] Verified each token leaves the following byte untouched.
+- [x] Reused vm/vm_test.go; no extra test files or helpers.
+- [ ] Hosted CI acceptance and any required fixes.
+- Plan: docs/plans/2026-12-21-file-token-nested-composite-boundaries-increment-1639.md.
