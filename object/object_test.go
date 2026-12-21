@@ -15284,6 +15284,30 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 		}
 	})
 
+	t.Run("shared write after Flush reopens readable endpoint", func(t *testing.T) {
+		stream := &bytes.Buffer{}
+		stream.WriteString("discard")
+		file, err := NewFile(stream, stream, nil, FileReadWrite)
+		if err != nil { t.Fatal(err) }
+		if err := file.Flush(); err != nil { t.Fatalf("initial Flush: %v", err) }
+		var one [4]byte
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read after initial Flush = %d, %v; want EOF", n, err)
+		}
+		if n, err := file.Write([]byte("next")); n != 4 || err != nil {
+			t.Fatalf("Write after Flush = %d, %v; want 4, nil", n, err)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 4 {
+			t.Fatalf("BytesAvailable after shared append = %d, %v; want 4", available, err)
+		}
+		if n, err := file.Read(one[:]); n != 4 || err != nil || string(one[:]) != "next" {
+			t.Fatalf("Read appended data = %d, %q, %v; want 4, next, nil", n, one[:n], err)
+		}
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read after appended data = %d, %v; want EOF", n, err)
+		}
+	})
+
 	t.Run("read-write writer flush failure leaves input state untouched", func(t *testing.T) {
 		flushErr := errors.New("output flush failed")
 		reader := &failingDiscardReader{Reader: strings.NewReader("ab"), discardN: 1}
