@@ -34224,6 +34224,13 @@ func TestBytesAvailableOperatorRejectsInvalidFilesAtomically(t *testing.T) {
 	}{
 		{name: "wrong type", value: object.Object{Kind: object.IntegerKind, Value: int64(1)}},
 		{name: "malformed file", value: object.Object{Kind: object.FileKind, Value: "not a file"}},
+		{name: "write-only file", value: func() object.Object {
+			file, err := object.NewFile(nil, &bytes.Buffer{}, nil, object.FileWriteOnly)
+			if err != nil {
+				panic(err)
+			}
+			return object.Object{Kind: object.FileKind, Value: file}
+		}()},
 		{name: "closed file", value: func() object.Object {
 			file, err := object.NewFile(strings.NewReader("x"), nil, nil, object.FileReadOnly)
 			if err != nil {
