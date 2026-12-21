@@ -18182,3 +18182,57 @@ func TestReadWriteFileRetriesInputDrainAfterOutputFlush(t *testing.T) {
 		t.Fatalf("Read after successful retry Flush = %d, %v; want 0, EOF", n, err)
 	}
 }
+
+
+type emptyReadThenDataReader struct {
+	steps [][]byte
+	calls int
+}
+
+func (r *emptyReadThenDataReader) Read(p []byte) (int, error) {
+	r.calls++
+	if len(r.steps) == 0 {
+		return 0, io.EOF
+	}
+	step := r.steps[0]
+	r.steps = r.steps[1:]
+	return copy(p, step), nil
+}
+
+func TestFileEmptyReadInvalidatesUnreadByteAndAllowsRecovery(t *testing.T) {
+	reader := &emptyReadThenDataReader{steps: [][]byte{
+		[]byte("A"),
+		{},
+		[]byte("B"),
+	}}
+	file, err := NewFile(reader, nil, nil, FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'A' {
+		t.Fatalf("initial Read = %d, %q, %v; want 1, A, nil", n, one[0], err)
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != nil {
+		t.Fatalf("empty Read = %d, %v; want 0, nil", n, err)
+	}
+	if file.eof || file.IsClosed() {
+		t.Fatalf("file state after empty Read: eof=%v closed=%v; want false / false", file.eof, file.IsClosed())
+	}
+	if err := file.UnreadByte(); err == nil {
+		t.Fatal("UnreadByte after empty Read succeeded; want no-byte-available error")
+	}
+	if file.hasPending || file.canUnread {
+		t.Fatalf("wrapper state after empty Read: hasPending=%v canUnread=%v; want false / false", file.hasPending, file.canUnread)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'B' {
+		t.Fatalf("Read after empty result = %d, %q, %v; want 1, B, nil", n, one[0], err)
+	}
+	if reader.calls != 3 {
+		t.Fatalf("underlying Read calls = %d; want 3", reader.calls)
+	}
+	if file.eof || file.IsClosed() {
+		t.Fatalf("file state after recovery: eof=%v closed=%v; want false / false", file.eof, file.IsClosed())
+	}
+}
