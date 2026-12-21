@@ -48203,3 +48203,103 @@ func TestManagedStringSearchResultViewsInheritReadonlyAccess(t *testing.T) {
 	}
 }
 
+func TestManagedCompositeNestedGetIntervalPreservesReadonlyAccess(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	integer := func(value int64) object.Object { return object.Object{Kind: object.IntegerKind, Value: value} }
+	t.Run("array", func(t *testing.T) {
+		backing := object.ArrayFrom([]object.Object{integer(1), integer(2), integer(3), integer(4), integer(5)})
+		observer, err := backing.Slice(0, backing.Len())
+		if err != nil { t.Fatal(err) }
+		if err := backing.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
+		ctx, err := NewExecutionContext(8, 2, 24)
+		if err != nil { t.Fatal(err) }
+		get := func(container object.Object, start, count int64) object.Object {
+			t.Helper()
+			for _, operand := range []object.Object{container, integer(start), integer(count)} {
+				if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
+			}
+			if err := registry.Execute("getinterval", ctx); err != nil { t.Fatal(err) }
+			result, err := ctx.OperandStack.Pop()
+			if err != nil { t.Fatal(err) }
+			return result
+		}
+		outer := get(object.Object{Kind: object.ArrayKind, Value: backing}, 1, 4)
+		nested := get(outer, 1, 2)
+		view, ok := nested.Value.(*object.Array)
+		if nested.Kind != object.ArrayKind || !ok || view == nil { t.Fatalf("nested interval = %#v", nested) }
+		if view.Access() != object.ReadOnly { t.Fatalf("nested array access = %v; want ReadOnly", view.Access()) }
+		value, err := view.Get(0)
+		if err != nil || value.Value != int64(3) { t.Fatalf("nested array first value = %#v, %v", value, err) }
+		if err := view.Put(0, integer(99)); err == nil { t.Fatal("nested ReadOnly array unexpectedly allowed write") }
+		original, err := observer.Get(2)
+		if err != nil || original.Value != int64(3) { t.Fatalf("backing array changed: %#v, %v", original, err) }
+	})
+	t.Run("string", func(t *testing.T) {
+		backing := object.StringFromText("abcde")
+		observer, err := backing.Slice(0, backing.Len())
+		if err != nil { t.Fatal(err) }
+		if err := backing.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
+		ctx, err := NewExecutionContext(8, 2, 24)
+		if err != nil { t.Fatal(err) }
+		get := func(container object.Object, start, count int64) object.Object {
+			t.Helper()
+			for _, operand := range []object.Object{container, integer(start), integer(count)} {
+				if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
+			}
+			if err := registry.Execute("getinterval", ctx); err != nil { t.Fatal(err) }
+			result, err := ctx.OperandStack.Pop()
+			if err != nil { t.Fatal(err) }
+			return result
+		}
+		outer := get(object.Object{Kind: object.StringKind, Value: backing}, 1, 4)
+		nested := get(outer, 1, 2)
+		view, ok := nested.Value.(*object.String)
+		if nested.Kind != object.StringKind || !ok || view == nil { t.Fatalf("nested interval = %#v", nested) }
+		if view.Access() != object.ReadOnly { t.Fatalf("nested string access = %v; want ReadOnly", view.Access()) }
+		value, err := view.Get(0)
+		if err != nil || value != byte('c') { t.Fatalf("nested string first byte = %q, %v", value, err) }
+		if err := view.Put(0, 'X'); err == nil { t.Fatal("nested ReadOnly string unexpectedly allowed write") }
+		original, err := observer.Text()
+		if err != nil || original != "abcde" { t.Fatalf("backing string changed: %q, %v", original, err) }
+	})
+}
+
+func TestManagedCompositeNestedGetIntervalRestrictedParentIsAtomic(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	integer := func(value int64) object.Object { return object.Object{Kind: object.IntegerKind, Value: value} }
+	for _, tc := range []struct {
+		name string
+		access object.Access
+	}{
+		{name: "execute-only", access: object.ExecuteOnly},
+		{name: "no-access", access: object.NoAccess},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Run("array", func(t *testing.T) {
+				backing := object.ArrayFrom([]object.Object{integer(1), integer(2), integer(3)})
+				if err := backing.SetAccess(tc.access); err != nil { t.Fatal(err) }
+				ctx, err := NewExecutionContext(8, 2, 16)
+				if err != nil { t.Fatal(err) }
+				for _, operand := range []object.Object{{Kind: object.ArrayKind, Value: backing}, integer(0), integer(2)} {
+					if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
+				}
+				before := append([]object.Object(nil), ctx.OperandStack.values...)
+				if err := registry.Execute("getinterval", ctx); err == nil { t.Fatal("getinterval unexpectedly succeeded") }
+				if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("failed array getinterval changed operands") }
+			})
+			t.Run("string", func(t *testing.T) {
+				backing := object.StringFromText("abc")
+				if err := backing.SetAccess(tc.access); err != nil { t.Fatal(err) }
+				ctx, err := NewExecutionContext(8, 2, 16)
+				if err != nil { t.Fatal(err) }
+				for _, operand := range []object.Object{{Kind: object.StringKind, Value: backing}, integer(0), integer(2)} {
+					if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
+				}
+				before := append([]object.Object(nil), ctx.OperandStack.values...)
+				if err := registry.Execute("getinterval", ctx); err == nil { t.Fatal("getinterval unexpectedly succeeded") }
+				if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("failed string getinterval changed operands") }
+			})
+		})
+	}
+}
+
