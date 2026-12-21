@@ -20711,3 +20711,52 @@ func TestFileReadZeroLengthDoesNotCallHostReader(t *testing.T) {
 		t.Fatalf("deferred Read error = %d, %v; want %v", n, err, readErr)
 	}
 }
+
+func TestReadWriteFileZeroProgressWritePreservesDeferredEOFAndPushback(t *testing.T) {
+	stream := &partialWriteSharedStream{
+		data:       []byte("abc"),
+		writeLimit: 0,
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var data [3]byte
+	if n, err := file.Read(data[:]); n != 3 || err != nil || string(data[:]) != "abc" {
+		t.Fatalf("initial data+EOF Read = %d, %q, %v; want 3, abc, nil", n, data[:], err)
+	}
+	if !file.eof || file.pendingErr != io.EOF {
+		t.Fatalf("state after data+EOF Read: eof=%v pendingErr=%v; want deferred EOF", file.eof, file.pendingErr)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte at deferred EOF: %v", err)
+	}
+
+	if n, err := file.Write([]byte("new")); n != 0 || !errors.Is(err, io.ErrShortWrite) {
+		t.Fatalf("zero-progress shared Write = %d, %v; want 0 and io.ErrShortWrite", n, err)
+	}
+	if !file.eof || file.pendingErr != io.EOF || !file.hasPending ||
+		file.pendingByte != 'c' || file.canUnread {
+		t.Fatalf("state after zero-progress Write: eof=%v pendingErr=%v pending=%v byte=%q canUnread=%v; want deferred EOF and pushed-back c",
+			file.eof, file.pendingErr, file.hasPending, file.pendingByte, file.canUnread)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable after zero-progress Write = %d, %v; want pushed-back byte only", available, err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'c' {
+		t.Fatalf("Read pushed-back byte after zero-progress Write = %d, %q, %v; want 1, c, nil", n, one[0], err)
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read deferred EOF after pushback = %d, %v; want 0, EOF", n, err)
+	}
+	if !file.eof || file.pendingErr != nil || file.hasPending || file.IsClosed() {
+		t.Fatalf("final state: eof=%v pendingErr=%v pending=%v closed=%v; want stable EOF and open file",
+			file.eof, file.pendingErr, file.hasPending, file.IsClosed())
+	}
+	if got := string(stream.data); got != "" {
+		t.Fatalf("remaining shared endpoint data = %q; want empty", got)
+	}
+}
