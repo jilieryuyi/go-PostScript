@@ -3970,3 +3970,11 @@
 - Existing checks continue to verify pushed-back byte delivery and subsequent EOF handling.
 - Formatting, local execution, and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-vm-bytesavailable-pushback-deferred-eof-increment-1708.md.
+
+
+## 2026-12-21 — Increment 1709: bytesavailable after consuming pushback
+- Extended TestReadOperatorConsumesPushbackBeforeDeferredEOF in vm/vm_test.go.
+- Added a second bytesavailable query after the pushed-back byte is delivered; asserted -1 and no premature close while EOF remains deferred.
+- Kept the subsequent read and one-time close assertions intact.
+- Formatting, local execution, and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-vm-bytesavailable-after-pushback-increment-1709.md.
