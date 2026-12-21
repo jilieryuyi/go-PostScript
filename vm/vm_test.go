@@ -42977,6 +42977,49 @@ func TestProcedureIntervalViewRestrictionsPropagateToParent(t *testing.T) {
 	}
 }
 
+// TestProcedureIntervalViewNoAccessPropagationAndMonotonicity verifies noaccess
+// applied through one interval view reaches all Procedure aliases and cannot be raised.
+func TestProcedureIntervalViewNoAccessPropagationAndMonotonicity(t *testing.T) {
+	ctx, err := NewExecutionContext(10, 2, 24)
+	if err != nil { t.Fatal(err) }
+	registry := NewStandardOperatorRegistry()
+	procedure := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(2)},
+	}}
+	alias := procedure
+	makeView := func() object.Object {
+		t.Helper()
+		for _, operand := range []object.Object{procedure, {Kind: object.IntegerKind, Value: int64(0)}, {Kind: object.IntegerKind, Value: int64(1)}} {
+			if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
+		}
+		if err := registry.Execute("getinterval", ctx); err != nil { t.Fatalf("getinterval: %v", err) }
+		view, err := ctx.OperandStack.Pop()
+		if err != nil { t.Fatal(err) }
+		return view
+	}
+	restrictedView := makeView()
+	existingAliasView := makeView()
+	if err := ctx.OperandStack.Push(restrictedView); err != nil { t.Fatal(err) }
+	if err := registry.Execute("noaccess", ctx); err != nil { t.Fatalf("noaccess interval view: %v", err) }
+	if got := alias.Identity.Access(); got != object.NoAccess { t.Fatalf("parent alias access = %v, want NoAccess", got) }
+	if got := existingAliasView.Value.(*object.Array).Access(); got != object.NoAccess { t.Fatalf("existing sibling view access = %v, want NoAccess", got) }
+	if _, _, err := runtimeArray(alias); err == nil || !strings.Contains(err.Error(), "not readable") {
+		t.Fatalf("read through Procedure alias = %v; want not-readable error", err)
+	}
+	stack, err := NewExecutionStack(8)
+	if err != nil { t.Fatal(err) }
+	if err := scheduleObject(stack, alias); err == nil { t.Fatal("execute through Procedure alias unexpectedly succeeded") }
+
+	if err := ctx.OperandStack.Push(existingAliasView); err != nil { t.Fatal(err) }
+	before := append([]object.Object(nil), ctx.OperandStack.values...)
+	if err := registry.Execute("readonly", ctx); err == nil || !strings.Contains(err.Error(), "cannot be increased") {
+		t.Fatalf("raise noaccess view to readonly = %v; want monotonicity error", err)
+	}
+	if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("failed access increase changed operand stack") }
+	if got := alias.Identity.Access(); got != object.NoAccess { t.Fatalf("failed access increase changed parent to %v", got) }
+}
+
 func TestProcedureAloadAstoreAccessAndStackAtomicity(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	makeProcedure := func(access object.Access) object.Object {
