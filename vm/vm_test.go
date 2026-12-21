@@ -25931,7 +25931,6 @@ func TestUnaryRoundingFiniteFloatExtremesAndSubnormals(t *testing.T) {
 	}
 }
 
-
 func TestBinaryNumericMathOperatorsExtremeFiniteBoundaries(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	tests := []struct {
