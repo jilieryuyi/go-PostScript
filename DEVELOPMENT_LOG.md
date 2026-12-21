@@ -6190,3 +6190,10 @@
 - Covered readable/read-only semantics, ExecuteOnly/NoAccess rejection, stack overflow atomicity, writes through aliases, preservation of parent elements outside the view, and astore failure atomicity.
 - Reused vm/vm_test.go; no production change or additional test file.
 - Runtime validation and hosted CI terminal result remain pending.
+
+
+## 2026-12-22 — Increment 2044
+- Added VM tests for scalar put through nested managed-array getinterval views.
+- Covered view-relative indexing, shared backing visibility, invalid-index atomicity, and restricted-access atomicity.
+- Reused vm/vm_test.go; no production change or additional test file.
+- Runtime validation and hosted CI terminal result remain pending.
