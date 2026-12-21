@@ -4400,3 +4400,12 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Reconcile hosted CI and repair any evidenced failures.
 - Plan: docs/plans/2026-12-21-object-file-combined-read-flush-errors-increment-1756.md.
+
+
+## Increment 1757 — Serialize Flush with ReadWrite operations
+- [x] Add a coordinated ReadWrite test that blocks output Flush while a concurrent Write attempts to enter the File.
+- [x] Verify Write executes only after Flush completes, and input draining leaves stable EOF.
+- [x] Reuse object/object_test.go and existing file lifecycle concurrency test section.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Reconcile hosted CI and repair any evidenced failures.
+- Plan: docs/plans/2026-12-21-object-file-flush-readwrite-serialization-increment-1757.md.
