@@ -6360,3 +6360,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI terminal result for source SHA `b6f27729f57a0a2cd2ea4493f0be774d7789659f`.
 - Plan archive: `docs/plans/2026-12-22-procedure-interval-aload-astore-increment-1993.md`.
+
+
+## Increment 1994 — Procedure interval put/putinterval alias writes and failure atomicity
+- [x] Verify `put` through a writable Procedure interval view updates parent children and preserves unrelated elements.
+- [x] Verify `put` through a ReadOnly view fails without stack or parent mutation.
+- [x] Verify `putinterval` checks a restricted destination before reading a NoAccess source.
+- [x] Verify successful `putinterval` through a writable view updates parent storage.
+- [x] Verify a restricted destination wins over an invalid interval range and failure is atomic.
+- [x] Tests grouped in `vm/vm_test.go`; no production change or new test file.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI terminal result for source SHA `d295054fbef65f0538c1dfeb9dcc7f9d60a49b91`.
+- Plan archive: `docs/plans/2026-12-22-procedure-view-put-putinterval-increment-1994.md`.
