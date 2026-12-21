@@ -14743,6 +14743,35 @@ func TestFileReadDefersErrorsUntilReturnedBytesAreConsumed(t *testing.T) {
 		}
 	})
 
+	t.Run("no-progress read after consuming pushback invalidates unread eligibility", func(t *testing.T) {
+		reader := &sequenceFileReader{results: []fileReadResult{
+			{data: []byte("a")},
+			{},
+			{},
+		}}
+		file, err := NewFile(reader, nil, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+			t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+		}
+		if err := file.UnreadByte(); err != nil {
+			t.Fatal(err)
+		}
+		var two [2]byte
+		if n, err := file.Read(two[:]); n != 1 || err != nil || two[0] != 'a' {
+			t.Fatalf("Read consuming pushback with no underlying progress = %d, %q, %v; want 1, a, nil", n, two[:], err)
+		}
+		if n, err := file.Read(one[:]); n != 0 || err != nil {
+			t.Fatalf("subsequent no-progress Read = %d, %v; want 0, nil", n, err)
+		}
+		if err := file.UnreadByte(); err == nil {
+			t.Fatal("UnreadByte after no-progress read succeeded")
+		}
+	})
+
 	t.Run("data and EOF marks stream exhausted", func(t *testing.T) {
 		reader := &dataAndErrorReader{data: []byte("x"), err: io.EOF}
 		file, err := NewFile(reader, nil, nil, FileReadOnly)
