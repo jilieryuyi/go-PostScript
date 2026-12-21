@@ -11,9 +11,9 @@ Pin down `File.Read` behavior when an underlying reader returns `(0, nil)`. An e
 - Run gofmt, focused/full tests, race, configured fuzz, vet, coverage, and hosted CI; fix evidenced failures.
 
 ## Progress
-- [ ] Add focused empty-read state transition tests to `object/object_test.go`.
+- [x] Add focused empty-read state transition tests to `object/object_test.go`.
 - [ ] Run gofmt and focused/full Go tests.
 - [ ] Run race, configured fuzz, vet, and coverage gates.
 - [ ] Inspect and remediate hosted CI results.
 
-Status: planned; implementation pending.
+Status: regression coverage committed in `105d8d3`; validation pending.
