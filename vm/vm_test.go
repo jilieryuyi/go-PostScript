@@ -47009,3 +47009,118 @@ func TestManagedStringNestedIntervalGetFailuresPreserveOperands(t *testing.T) {
 	}
 }
 
+func TestManagedStringNestedIntervalPutUsesViewRelativeByteIndex(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	source := object.StringFromText("ABCDE")
+	ctx, err := NewExecutionContext(8, 2, 24)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, operand := range []object.Object{
+		{Kind: object.StringKind, Value: source},
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(4)},
+	} {
+		if err := ctx.OperandStack.Push(operand); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := registry.Execute("getinterval", ctx); err != nil {
+		t.Fatalf("outer getinterval: %v", err)
+	}
+	outer, err := ctx.OperandStack.Pop()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, operand := range []object.Object{
+		outer,
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(2)},
+	} {
+		if err := ctx.OperandStack.Push(operand); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := registry.Execute("getinterval", ctx); err != nil {
+		t.Fatalf("nested getinterval: %v", err)
+	}
+	nested, err := ctx.OperandStack.Pop()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, operand := range []object.Object{
+		nested,
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64('Z')},
+	} {
+		if err := ctx.OperandStack.Push(operand); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := registry.Execute("put", ctx); err != nil {
+		t.Fatalf("put through nested string view: %v", err)
+	}
+	if ctx.OperandStack.Len() != 0 {
+		t.Fatalf("successful put left %d operands", ctx.OperandStack.Len())
+	}
+	text, err := source.Text()
+	if err != nil || text != "ABCZE" {
+		t.Fatalf("source string = %q, %v; want ABCZE", text, err)
+	}
+}
+
+func TestManagedStringNestedIntervalPutFailuresPreserveOperandsAndSource(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	for _, tc := range []struct {
+		name   string
+		index  int64
+		access object.Access
+	}{
+		{name: "negative view-relative index", index: -1, access: object.ReadWrite},
+		{name: "index at nested view length", index: 2, access: object.ReadWrite},
+		{name: "read-only nested view", index: 0, access: object.ReadOnly},
+		{name: "execute-only nested view", index: 0, access: object.ExecuteOnly},
+		{name: "no-access nested view", index: 0, access: object.NoAccess},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			source := object.StringFromText("ABCDE")
+			outer, err := source.Slice(1, 5)
+			if err != nil {
+				t.Fatal(err)
+			}
+			nested, err := outer.Slice(1, 3)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := nested.SetAccess(tc.access); err != nil {
+				t.Fatal(err)
+			}
+			ctx, err := NewExecutionContext(4, 2, 16)
+			if err != nil {
+				t.Fatal(err)
+			}
+			operands := []object.Object{
+				{Kind: object.StringKind, Value: nested},
+				{Kind: object.IntegerKind, Value: tc.index},
+				{Kind: object.IntegerKind, Value: int64('Z')},
+			}
+			for _, operand := range operands {
+				if err := ctx.OperandStack.Push(operand); err != nil {
+					t.Fatal(err)
+				}
+			}
+			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			if err := registry.Execute("put", ctx); err == nil {
+				t.Fatal("put unexpectedly succeeded")
+			}
+			if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+				t.Fatal("failed put changed operand stack")
+			}
+			text, err := source.Text()
+			if err != nil || text != "ABCDE" {
+				t.Fatalf("source string = %q, %v; want ABCDE", text, err)
+			}
+		})
+	}
+}
+
