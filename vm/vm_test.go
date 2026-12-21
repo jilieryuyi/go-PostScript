@@ -32889,7 +32889,7 @@ func TestTokenFileOperatorShortReadsDeferReaderErrorUntilFollowingASCIIToken(t *
 					} else {
 						source = []byte{encoding.typ, 1, 0, 12}
 					}
-					source = append(source, 1, 0, 0, 0, 0, 0, 0, 42, 'x')
+					source = append(source, 1, 0, 0, 0, 0, 0, 0, 42, 'x', ' ')
 					closer := &vmCountingCloser{}
 					reader := &vmChunkedTerminalReader{
 						data: source, maxChunk: chunkSize, terminalErr: terminalErr,
