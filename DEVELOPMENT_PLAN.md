@@ -4323,3 +4323,14 @@
 - [ ] Formatting, focused/full tests, race, configured fuzz, Vet, coverage gates, and hosted CI.
 - [ ] Reconcile queued CI runs and fix any evidenced failures.
 - Plan: docs/plans/2026-12-21-object-file-shared-partial-write-close-errors-increment-1748.md.
+
+
+## Increment 1749 — pending input state is inaccessible after Close
+- [x] Add lifecycle regression for a pending UnreadByte pushback.
+- [x] Verify BytesAvailable includes wrapper pushback while the file is open.
+- [x] Verify Read, UnreadByte, and BytesAvailable reject access after Close.
+- [x] Verify CanRead/CanWrite are false, IsClosed remains true, and repeated Close is a no-op.
+- [x] Reuse object/object_test.go; no production change or new test file.
+- [ ] Formatting, focused/full tests, race, configured fuzz, Vet, coverage gates, and hosted CI.
+- [ ] Reconcile queued CI runs and fix any evidenced failures.
+- Plan: docs/plans/2026-12-21-object-file-pending-input-close-increment-1749.md.
