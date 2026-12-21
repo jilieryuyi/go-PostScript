@@ -4957,3 +4957,9 @@
 - Verified the empty Read returns (0, nil), preserves the last-byte replay capability, and allows the same byte to be unread and read again.
 - Reused bytes.Reader and object/object_test.go; no production change or additional test file.
 - Test execution, race/fuzz/Vet/coverage, and hosted CI validation remain pending.
+
+## 2026-12-22 — Increment 1838: File zero-length Read preserves deferred EOF
+- Added regression coverage for a reader returning data together with io.EOF.
+- Verified Read(nil) returns (0, nil) without consuming the deferred EOF; the next non-empty read receives EOF and later reads remain stable.
+- Reused deferredErrorLenReader and object/object_test.go; no production change or additional test file.
+- Test execution, race/fuzz/Vet/coverage, and hosted CI validation remain pending.
