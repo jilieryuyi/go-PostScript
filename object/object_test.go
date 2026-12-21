@@ -18304,3 +18304,49 @@ func TestFileFlushReturnsNoProgressAndPreservesInputState(t *testing.T) {
 		t.Fatalf("Read after successful Flush = %d, %v; want EOF", n, err)
 	}
 }
+
+
+func TestFileFlushRecoversAfterDataAndErrorFromSameRead(t *testing.T) {
+	readErr := errors.New("flush reader returned data and transient error")
+	reader := &sequenceFileReader{results: []fileReadResult{
+		{data: []byte("discarded"), err: readErr},
+		{data: []byte("remaining")},
+		{err: io.EOF},
+	}}
+	file, err := NewFile(reader, nil, nil, FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'd' {
+		t.Fatalf("initial Read = %d, %q, %v; want 1, d, nil", n, one[0], err)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte: %v", err)
+	}
+	if err := file.Flush(); !errors.Is(err, readErr) {
+		t.Fatalf("first Flush = %v; want original reader error", err)
+	}
+	if !file.hasPending || file.pendingByte != 'd' || file.eof || file.IsClosed() {
+		t.Fatalf("state after failed Flush: pending=%v byte=%q eof=%v closed=%v; want pushed-back d, open, not EOF",
+			file.hasPending, file.pendingByte, file.eof, file.IsClosed())
+	}
+	if reader.readCalls != 1 {
+		t.Fatalf("host Read calls after first Flush = %d; want 1", reader.readCalls)
+	}
+
+	if err := file.Flush(); err != nil {
+		t.Fatalf("Flush retry: %v", err)
+	}
+	if file.hasPending || file.canUnread || !file.eof || file.IsClosed() {
+		t.Fatalf("state after successful retry: pending=%v canUnread=%v eof=%v closed=%v; want cleared, EOF, open",
+			file.hasPending, file.canUnread, file.eof, file.IsClosed())
+	}
+	if reader.readCalls != 3 {
+		t.Fatalf("host Read calls after retry = %d; want data, remaining data, EOF (3)", reader.readCalls)
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after successful Flush retry = %d, %v; want stable EOF", n, err)
+	}
+}
