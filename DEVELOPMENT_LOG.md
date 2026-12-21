@@ -4093,3 +4093,13 @@
 - Tests remain grouped in object/object_test.go.
 - Local formatting/test execution and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-object-file-state-transitions-increment-1723.md.
+
+
+## 2026-12-21 — Increment 1724: BytesAvailable state consistency
+- Audited availability reporting for known-length readers, buffered readers, unknown readers, pushback, shared writes, and EOF.
+- Added bufio.Reader coverage for prefetched bytes before and after a read.
+- Extended shared endpoint pushback/write coverage to assert the combined availability count.
+- Retained the zero-byte write stable-EOF regression from Increment 1723.
+- No production defect was established; tests remain in object/object_test.go.
+- Local gofmt/test execution and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-object-file-bytes-available-increment-1724.md.
