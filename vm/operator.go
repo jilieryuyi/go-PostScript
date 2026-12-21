@@ -324,6 +324,12 @@ func NewStandardOperatorRegistryWithError() (*OperatorRegistry, error) {
 	if err := registry.Register("readstring", operatorReadString); err != nil {
 		return nil, fmt.Errorf("vm: register standard operator: %w", err)
 	}
+	if err := registry.Register("writestring", operatorWriteString); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("writehexstring", operatorWriteHexString); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
 	if err := registry.Register("readline", operatorReadLine); err != nil {
 		return nil, fmt.Errorf("vm: register standard operator: %w", err)
 	}
@@ -4144,6 +4150,114 @@ func operatorReadHexString(c *ExecutionContext) error {
 	base := stack.Len() - 2
 	stack.values[base] = object.Object{Kind: object.StringKind, Value: substring}
 	stack.values[base+1] = object.Object{Kind: object.BooleanKind, Value: filled}
+	return nil
+}
+
+// writableFileString validates a readable PostScript string without consuming it.
+func writableFileString(value object.Object, operator string) ([]byte, error) {
+	if value.Kind != object.StringKind {
+		return nil, fmt.Errorf("vm: %s requires a string", operator)
+	}
+	value = normalizeRuntimeObject(value)
+	str, ok := value.Value.(*object.String)
+	if !ok || str == nil {
+		return nil, fmt.Errorf("vm: %s has malformed string payload %T", operator, value.Value)
+	}
+	return str.Bytes()
+}
+
+// writeFileBytes writes one complete buffer. A short write is surfaced rather
+// than silently consuming operands after an incomplete external side effect.
+func writeFileBytes(file *object.File, data []byte, operator string) error {
+	if len(data) == 0 {
+		return nil
+	}
+	n, err := file.Write(data)
+	if err != nil {
+		return fmt.Errorf("vm: %s: %w", operator, err)
+	}
+	if n != len(data) {
+		return io.ErrShortWrite
+	}
+	return nil
+}
+
+// operatorWriteString writes the bytes of a readable PostScript string.
+func operatorWriteString(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: writestring requires an available execution context and operand stack")
+	}
+	stack := c.OperandStack
+	if stack.Len() < 2 {
+		return ErrStackUnderflow
+	}
+	stringValue, err := stack.Peek(0)
+	if err != nil {
+		return err
+	}
+	fileValue, err := stack.Peek(1)
+	if err != nil {
+		return err
+	}
+	file, err := fileOperand(fileValue, "writestring")
+	if err != nil {
+		return err
+	}
+	if !file.CanWrite() {
+		return fmt.Errorf("vm: writestring: file is not writable")
+	}
+	data, err := writableFileString(stringValue, "writestring")
+	if err != nil {
+		return err
+	}
+	if err := writeFileBytes(file, data, "writestring"); err != nil {
+		return err
+	}
+	stack.values = stack.values[:stack.Len()-2]
+	return nil
+}
+
+// operatorWriteHexString writes a PostScript string as uppercase hexadecimal.
+func operatorWriteHexString(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: writehexstring requires an available execution context and operand stack")
+	}
+	stack := c.OperandStack
+	if stack.Len() < 2 {
+		return ErrStackUnderflow
+	}
+	stringValue, err := stack.Peek(0)
+	if err != nil {
+		return err
+	}
+	fileValue, err := stack.Peek(1)
+	if err != nil {
+		return err
+	}
+	file, err := fileOperand(fileValue, "writehexstring")
+	if err != nil {
+		return err
+	}
+	if !file.CanWrite() {
+		return fmt.Errorf("vm: writehexstring: file is not writable")
+	}
+	data, err := writableFileString(stringValue, "writehexstring")
+	if err != nil {
+		return err
+	}
+	if len(data) > int(^uint(0)>>1)/2 {
+		return fmt.Errorf("vm: writehexstring input is too large")
+	}
+	encoded := make([]byte, len(data)*2)
+	const digits = "0123456789ABCDEF"
+	for i, value := range data {
+		encoded[i*2] = digits[value>>4]
+		encoded[i*2+1] = digits[value&0x0f]
+	}
+	if err := writeFileBytes(file, encoded, "writehexstring"); err != nil {
+		return err
+	}
+	stack.values = stack.values[:stack.Len()-2]
 	return nil
 }
 
