@@ -3788,3 +3788,12 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
 - [ ] Hosted CI reconciliation and fixes if needed.
 - Plan: `docs/plans/2026-12-21-vm-bos-repeated-deferred-error-increment-1683.md`.
+
+
+## Increment 1684 — Mixed token/read file stream continuity
+- [x] Cover `read` followed by `token` on the same input file.
+- [x] Cover `token` followed by `read` on the same input file.
+- [x] Assert exact result kinds/values, true flags, empty stack boundaries, and open-file lifecycle.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
+- [ ] Hosted CI reconciliation and fixes if needed.
+- Plan: `docs/plans/2026-12-21-vm-mixed-token-read-stream-increment-1684.md`.
