@@ -37232,3 +37232,54 @@ func TestStringReadersDeferEOFReturnedWithFinalDataByte(t *testing.T) {
 		})
 	}
 }
+
+
+func TestExecutionStackClearReleasesPendingObjectsAndControlMarkers(t *testing.T) {
+	stack, err := NewExecutionStack(6)
+	if err != nil {
+		t.Fatal(err)
+	}
+	payload := object.NewString([]byte("retained payload"))
+	procedure := object.Object{
+		Kind: object.ProcedureKind,
+		Children: []object.Object{
+			{Kind: object.StringKind, Value: payload},
+			{Kind: object.IntegerKind, Value: int64(1880)},
+		},
+	}
+	if err := stack.Push(object.Object{Kind: object.StringKind, Value: payload}); err != nil {
+		t.Fatal(err)
+	}
+	marker := &executionMarker{
+		kind:      markerRepeat,
+		procedure: procedure,
+		remaining: 2,
+		values:    []object.Object{{Kind: object.StringKind, Value: payload}},
+	}
+	if err := stack.pushProcedureScope(marker); err != nil {
+		t.Fatalf("pushProcedureScope: %v", err)
+	}
+	if stack.Len() != 4 {
+		t.Fatalf("execution stack depth = %d, want 4", stack.Len())
+	}
+
+	backing := stack.values[:cap(stack.values)]
+	stack.Clear()
+	if stack.Len() != 0 {
+		t.Fatalf("execution stack depth after Clear = %d, want 0", stack.Len())
+	}
+	for index, value := range backing[:4] {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Errorf("backing slot %d after Clear = %#v, want zero object", index, value)
+		}
+	}
+	if got := stack.values[:cap(stack.values)]; len(got) != 6 {
+		t.Fatalf("backing capacity after Clear = %d, want 6", len(got))
+	}
+	if err := stack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1881)}); err != nil {
+		t.Fatalf("Push after Clear: %v", err)
+	}
+	if got, err := stack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(1881) {
+		t.Fatalf("Pop after Clear = %#v, %v; want integer 1881", got, err)
+	}
+}
