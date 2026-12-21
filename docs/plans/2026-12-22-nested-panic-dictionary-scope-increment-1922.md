@@ -17,4 +17,4 @@ Ensure rollback of an inner interpreter's dictionary scope and permanent metadat
 - Regression coverage implementation: 100%.
 - Production code change: none; this increment verifies isolation between independent execution contexts.
 - Validation: pending; no local test execution is claimed.
-- Test commit: pending.
+- Test commit: `c7e84b1a9a8f59c8ed455f29e52d778ceff6ddc0`.
