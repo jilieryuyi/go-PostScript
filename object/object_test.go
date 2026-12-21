@@ -18088,6 +18088,55 @@ func TestReadWriteFileRetriesSharedOutputFlushBeforeDrainingInput(t *testing.T) 
 }
 
 
+func TestFileCloseAfterSuccessfulSharedFlushDoesNotRedrainInput(t *testing.T) {
+	stream := &sharedFlushAppendStream{
+		staged: []byte("payload"),
+	}
+	file, err := NewFile(stream, stream, stream, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := file.Flush(); err != nil {
+		t.Fatalf("initial Flush = %v; want nil", err)
+	}
+	if stream.flushes != 1 || string(stream.readBytes) != "payload" ||
+		len(stream.readable) != 0 || len(stream.staged) != 0 {
+		t.Fatalf("after initial Flush: flushes=%d readBytes=%q readable=%q staged=%q; want 1, payload, empty, empty",
+			stream.flushes, stream.readBytes, stream.readable, stream.staged)
+	}
+	if !file.eof || file.pendingErr != io.EOF {
+		t.Fatalf("state after initial Flush: eof=%v pendingErr=%v; want EOF latched", file.eof, file.pendingErr)
+	}
+	readsBeforeClose := stream.readCalls
+
+	if err := file.Close(); err != nil {
+		t.Fatalf("Close after successful Flush = %v; want nil", err)
+	}
+	if stream.flushes != 2 || stream.closeCalls != 1 {
+		t.Fatalf("endpoint calls after Close: Flush=%d Close=%d; want 2, 1",
+			stream.flushes, stream.closeCalls)
+	}
+	if stream.readCalls != readsBeforeClose || string(stream.readBytes) != "payload" {
+		t.Fatalf("Close performed extra input reads: readCalls=%d (before %d), readBytes=%q; want no redrain",
+			stream.readCalls, readsBeforeClose, stream.readBytes)
+	}
+	if !file.IsClosed() || file.reader != nil || file.writer != nil || file.closer != nil ||
+		file.sharedIO || file.eof || file.pendingErr != nil || file.pendingByte != 0 ||
+		file.hasPending || file.canUnread || file.lastReadByte != 0 {
+		t.Fatalf("state after Close: closed=%v reader=%v writer=%v closer=%v shared=%v eof=%v pendingErr=%v pendingByte=%q hasPending=%v canUnread=%v lastReadByte=%q",
+			file.IsClosed(), file.reader, file.writer, file.closer, file.sharedIO, file.eof,
+			file.pendingErr, file.pendingByte, file.hasPending, file.canUnread, file.lastReadByte)
+	}
+	if err := file.Close(); err != nil {
+		t.Fatalf("repeated Close = %v; want nil", err)
+	}
+	if stream.flushes != 2 || stream.closeCalls != 1 {
+		t.Fatalf("repeated Close retried endpoint operations: Flush=%d Close=%d; want 2, 1",
+			stream.flushes, stream.closeCalls)
+	}
+}
+
 func TestFileClosePreservesOnlyPartialSharedFlushError(t *testing.T) {
 	flushErr := errors.New("shared flush failed after partial publication")
 	stream := &sharedFlushAppendStream{
