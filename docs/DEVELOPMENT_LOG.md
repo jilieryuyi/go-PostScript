@@ -8584,3 +8584,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Added `TestCopyRangeFailuresUseRangecheckAndPreserveState` to the existing `vm/vm_test.go`. It covers all four range-failure paths and asserts exact operand-stack preservation; array and string destinations are also checked for unchanged contents.
 - No additional test file was created. Production commit: `3ca1966d2c65cfcc8dff891b0286d70ab15ea4d3`; test commit: `d3c157488d07f0097938c057af3930dd214030c4`; plan: `3f095a1d653e0daeecc45a13800211ed70839bdd`.
 - Validation remains open: this session has no local Go runtime. The preceding Increment 2025 Go CI #5476 (`50915212831`) is queued with no runner steps; no workflow run/status was returned for the new test commit at inspection time. No test or CI pass is claimed.
+
+## Increment 2027 — 2026-12-22: Procedure copy access failure atomicity
+- Reviewed the existing Procedure copy tests and found the grouped failure-atomicity case covered source-too-long and ReadOnly destination precedence, but omitted an ExecuteOnly Procedure source and NoAccess Procedure destination.
+- Extended `TestProcedureCopyLengthAndAccessFailureAtomicity` in the existing `vm/vm_test.go`; no new test file or production change was needed.
+- Added an unrelated lower stack operand and asserted the complete operand stack and destination Procedure children remain unchanged across all failure cases.
+- Test commit: `93e9275ccc67369a958dec87e425ac4189ac7d07`; plan: `feb42eb4ca4bf0a307572fb51fc3f32527bcf71e`.
+- Runtime validation remains pending because this session has no local Go runtime. No test/CI pass is claimed.
