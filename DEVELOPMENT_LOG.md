@@ -4035,3 +4035,12 @@
 - It asserts that only the pushed-back byte is returned and EOF remains observable on the next read.
 - Formatting, local execution, and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-object-file-larger-pushback-deferred-eof-increment-1717.md.
+
+
+## 2026-12-21 — Increment 1718: repeated pushback with deferred EOF
+- Extended TestFileReadDefersErrorsUntilReturnedBytesAreConsumed in object/object_test.go.
+- Verified UnreadByte can be used again after each successful replay of the pushed-back final byte.
+- Repeated the replay using a two-byte destination and confirmed the deferred EOF remains available afterward.
+- Kept the regression with existing file read/pushback tests; no new test file.
+- Formatting, local execution, and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-object-file-repeated-pushback-deferred-eof-increment-1718.md.
