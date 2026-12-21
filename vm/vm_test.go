@@ -21009,6 +21009,73 @@ func TestExecuteAllowsNestedInterpretersWithIndependentContexts(t *testing.T) {
 	}
 }
 
+func TestNestedIndependentContextBudgetExhaustionDoesNotAffectOuterExecute(t *testing.T) {
+	primaryContext, err := NewExecutionContext(8, 4, 4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	secondaryContext, err := NewExecutionContext(8, 4, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry := NewOperatorRegistry()
+	var secondary *Interpreter
+	var nestedErr error
+	if err := registry.Register("increment-1890-nested-budget-exhaustion", func(*ExecutionContext) error {
+		nestedErr = secondary.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.IntegerKind, Value: int64(18901)},
+			{Kind: object.IntegerKind, Value: int64(18902)},
+		}})
+		// The callback deliberately handles the nested failure. The outer
+		// interpreter must continue with its independent execution budget.
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	primary, err := NewInterpreter(primaryContext, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	secondary, err = NewInterpreter(secondaryContext, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := primary.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "increment-1890-nested-budget-exhaustion"},
+		{Kind: object.IntegerKind, Value: int64(18903)},
+	}}); err != nil {
+		t.Fatalf("primary Execute after handled nested budget exhaustion: %v", err)
+	}
+	if !errors.Is(nestedErr, ErrExecutionLimit) {
+		t.Fatalf("nested Execute error = %v, want ErrExecutionLimit", nestedErr)
+	}
+	if got := primaryContext.Steps(); got != 2 {
+		t.Fatalf("primary execution steps = %d, want 2", got)
+	}
+	if got := secondaryContext.Steps(); got != 1 {
+		t.Fatalf("secondary execution steps = %d, want 1", got)
+	}
+	if primaryContext.executionGuard.isActive() || secondaryContext.executionGuard.isActive() {
+		t.Fatal("execution guard remained active after nested budget exhaustion")
+	}
+	if primary.ExecutionStack.Len() != 0 || secondary.ExecutionStack.Len() != 0 {
+		t.Fatalf("execution stacks retained pending work: primary=%d secondary=%d", primary.ExecutionStack.Len(), secondary.ExecutionStack.Len())
+	}
+	if primaryContext.ExecutionStack != nil || secondaryContext.ExecutionStack != nil {
+		t.Fatal("a context retained its temporary execution stack")
+	}
+	if got := secondaryContext.OperandStack.Len(); got != 1 {
+		t.Fatalf("secondary operand depth = %d, want 1 completed object", got)
+	}
+	if got, err := secondaryContext.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(18901) {
+		t.Fatalf("secondary completed result = %#v, %v; want 18901", got, err)
+	}
+	if got, err := primaryContext.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(18903) {
+		t.Fatalf("primary result = %#v, %v; want 18903", got, err)
+	}
+}
+
 func TestExecuteRejectsReentryAcrossInterpretersSharingContext(t *testing.T) {
 	for _, reuseSameInterpreter := range []bool{true, false} {
 		name := "different interpreter"

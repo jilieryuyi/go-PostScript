@@ -5542,3 +5542,12 @@
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [ ] Validation pending; no local Go execution is claimed.
 - Plan archive: docs/plans/2026-12-22-independent-context-nested-execute-increment-1889.md.
+
+
+## Increment 1890 — Nested independent-context budget exhaustion isolation
+- [x] Added a regression to existing vm/vm_test.go where a nested interpreter exhausts its own budget while the outer callback handles the error.
+- [x] Verifies outer execution continues, each context accounts only its own steps, nested partial effects remain bounded, and both stacks/guards are cleaned.
+- [x] Reused existing VM test file; no production change and no new test file.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [ ] Validation pending; no local Go execution is claimed.
+- Plan archive: docs/plans/2026-12-22-nested-independent-budget-isolation-increment-1890.md.
