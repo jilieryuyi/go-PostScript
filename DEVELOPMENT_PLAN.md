@@ -3933,3 +3933,12 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
 - [ ] Hosted CI reconciliation and fixes if needed.
 - Plan: docs/plans/2026-12-21-vm-consecutive-string-readers-increment-1698.md.
+
+## Increment 1699 — Readline-to-string-reader CRLF continuity
+- [x] Add a readline → readstring regression on one file containing a CRLF boundary.
+- [x] Verify readline returns `line` with a true terminator flag and readstring returns the following `AB` with true.
+- [x] Verify the shared file remains open and its closer is not invoked.
+- [x] Keep the regression in vm/vm_test.go alongside existing file-read operator tests.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
+- [ ] Hosted CI reconciliation and fixes if needed.
+- Plan: docs/plans/2026-12-21-vm-readline-string-reader-crlf-increment-1699.md.
