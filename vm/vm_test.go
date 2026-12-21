@@ -30466,6 +30466,9 @@ func TestTokenOperatorFileFormConsumesAndPreservesPLRMDelimiters(t *testing.T) {
 		{name: "literal name decodes escaped whitespace", source: "/A#20B x", wantNext: 'x', wantKind: object.LiteralNameKind, wantValue: "A B"},
 		{name: "literal name preserves raw hash", source: "/a#b(", wantNext: '(', wantKind: object.LiteralNameKind, wantValue: "a#b"},
 		{name: "immediately evaluated name", source: "//foo(", wantNext: '(', wantKind: object.ImmediateNameKind, wantValue: "foo"},
+		{name: "signed decimal integer", source: "-17 x", wantNext: 'x', wantKind: object.IntegerKind, wantValue: int64(-17)},
+		{name: "signed exponent real", source: "-1.25E+2 x", wantNext: 'x', wantKind: object.RealKind, wantValue: float64(-125)},
+		{name: "radix integer", source: "16#ff x", wantNext: 'x', wantKind: object.IntegerKind, wantValue: int64(255)},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

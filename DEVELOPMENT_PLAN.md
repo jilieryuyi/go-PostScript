@@ -3417,3 +3417,14 @@
 - [ ] Run gofmt, targeted/full tests, race, fuzz, Vet, and coverage gates; fix failures and continue.
 - [ ] Reconcile hosted CI.
 - Plan: docs/plans/2026-12-21-file-token-escaped-name-semantics-increment-1644.md.
+
+
+## Increment 1645 — file token numeric lexical semantics
+- [x] Add signed decimal integer coverage to the existing file-token delimiter table.
+- [x] Add signed exponent-form real coverage using uppercase E and an explicit exponent sign.
+- [x] Add PostScript radix integer coverage using base#digits syntax.
+- [x] Assert runtime object kind/value and that the following sentinel byte remains unread.
+- [x] Reuse vm/vm_test.go; no additional test file or helper.
+- [ ] Run targeted/full tests, gofmt, race, configured fuzz jobs, Vet, and Lexer/Parser 100% coverage gates.
+- [ ] Reconcile hosted CI and fix any evidenced failures without stopping development.
+- Plan: docs/plans/2026-12-21-file-token-numeric-lexical-semantics-increment-1645.md.
