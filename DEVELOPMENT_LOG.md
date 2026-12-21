@@ -2450,3 +2450,9 @@
 - The test verifies PLRM tie-to-greater-integer behavior, real result type preservation, and unchanged one-result stack shape.
 - Existing `math.Modf` implementation already matches the reference; no production change and no new test file.
 - Hosted CI pending; no execution result or coverage claim is made until verified.
+
+
+## 2026-12-21 — Increment 1536 implementation checkpoint
+- Added five `atan` regression cases for the positive horizontal axis, positive/negative real zero numerators, and negative real zero denominators with both numerator signs.
+- Existing table assertions verify degree results, real result type, and stack consumption; four-quadrant coverage remains intact.
+- No production change and no new test file. Hosted CI pending.

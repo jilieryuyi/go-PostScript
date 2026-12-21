@@ -4461,6 +4461,11 @@ func TestBinaryNumericMathOperators(t *testing.T) {
 		left, right    object.Object
 		want           float64
 	}{
+		{"atan positive horizontal axis", "atan", object.Object{Kind: object.IntegerKind, Value: int64(0)}, object.Object{Kind: object.IntegerKind, Value: int64(1)}, 0},
+		{"atan positive zero numerator", "atan", object.Object{Kind: object.RealKind, Value: math.Copysign(0, 1)}, object.Object{Kind: object.IntegerKind, Value: int64(1)}, 0},
+		{"atan negative zero numerator", "atan", object.Object{Kind: object.RealKind, Value: math.Copysign(0, -1)}, object.Object{Kind: object.IntegerKind, Value: int64(1)}, 0},
+		{"atan negative zero denominator positive numerator", "atan", object.Object{Kind: object.IntegerKind, Value: int64(1)}, object.Object{Kind: object.RealKind, Value: math.Copysign(0, -1)}, 90},
+		{"atan negative zero denominator negative numerator", "atan", object.Object{Kind: object.IntegerKind, Value: int64(-1)}, object.Object{Kind: object.RealKind, Value: math.Copysign(0, -1)}, 270},
 		{"atan first quadrant", "atan", object.Object{Kind: object.IntegerKind, Value: int64(1)}, object.Object{Kind: object.IntegerKind, Value: int64(1)}, 45},
 		{"atan second quadrant", "atan", object.Object{Kind: object.IntegerKind, Value: int64(1)}, object.Object{Kind: object.IntegerKind, Value: int64(-1)}, 135},
 		{"atan third quadrant", "atan", object.Object{Kind: object.IntegerKind, Value: int64(-1)}, object.Object{Kind: object.IntegerKind, Value: int64(-1)}, 225},

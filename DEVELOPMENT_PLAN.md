@@ -2378,3 +2378,11 @@
 - [x] Verify real operand results retain real type and stack depth.
 - [ ] Hosted CI acceptance on final main SHA.
 - Plan: `docs/plans/2026-12-21-postscript-round-halfway-neighbor-matrix-increment-1535.md`.
+
+
+### Increment 1536 — PLANNED / IMPLEMENTED
+- [x] Record PLRM `atan` axis and signed-zero boundary matrix.
+- [x] Add five cases to existing `vm/vm_test.go`, preserving the four-quadrant tests.
+- [x] Reuse assertions for real result, degree value, and stack consumption.
+- [ ] Hosted CI acceptance on final main SHA.
+- Plan: `docs/plans/2026-12-21-postscript-atan-signed-zero-axes-increment-1536.md`.

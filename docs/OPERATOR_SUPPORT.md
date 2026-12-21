@@ -72,3 +72,12 @@ The arithmetic domain now also has an initial VM implementation of `idiv` and `m
 | `round` | 1 | Arithmetic | tested | PLRM tie returns the greater integer; real operands retain real result type; adjacent float64 values around positive/negative ties and the negative half boundary are regression-tested in `vm/vm_test.go`. | Complete PLRM error taxonomy and remaining arithmetic-domain cross-operator audit before `conformant`. |
 
 Normative basis: Adobe *PostScript Language Reference*, Third Edition, `round` entry (PDF page 666): https://www.adobe.com/jp/print/postscript/pdfs/PLRM.pdf#page=666. The `round` operator states that an exact tie returns the greater of the two nearest integers and that the result type matches the operand. This checkpoint does not mark the entire arithmetic domain conformant.
+
+
+## Increment 1536 — `atan` axis and signed-zero checkpoint
+
+| Operator | LanguageLevel | Domain | Status | Verified behavior | Remaining work |
+| --- | --- | --- | --- | --- | --- |
+| `atan` | 1 | Arithmetic | tested | Four quadrants, all cardinal axes, positive/negative real-zero numerator cases, and negative real-zero denominator cases are exercised in the existing `vm/vm_test.go` table; result is expressed in degrees. | Complete PLRM error taxonomy and remaining arithmetic-domain cross-operator audit before `conformant`. |
+
+Normative basis: Adobe *PostScript Language Reference*, Third Edition, `atan` entry (PDF page 549): https://www.adobe.com/jp/print/postscript/pdfs/PLRM.pdf#page=549. This is an operator-level regression checkpoint, not a claim that the full arithmetic domain is conformant.
