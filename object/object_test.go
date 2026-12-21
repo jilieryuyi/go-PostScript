@@ -14473,6 +14473,35 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 			t.Fatalf("Read appended data after deferred error = %d, %q, %v; want 1, y, nil", n, one[0], err)
 		}
 	})
+	t.Run("pushback is the only available byte before deferred error", func(t *testing.T) {
+		readErr := errors.New("shared endpoint read failure")
+		stream := &sharedDeferredErrorStream{data: []byte("x"), readErr: readErr}
+		file, err := NewFile(stream, stream, nil, FileReadWrite)
+		if err != nil { t.Fatal(err) }
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'x' {
+			t.Fatalf("initial Read = %d, %q, %v; want 1, x, nil", n, one[0], err)
+		}
+		if err := file.UnreadByte(); err != nil { t.Fatal(err) }
+		if n, err := file.Write([]byte("y")); n != 1 || err != nil {
+			t.Fatalf("Write with pushback = %d, %v; want 1, nil", n, err)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 1 {
+			t.Fatalf("BytesAvailable with pushback before deferred error = %d, %v; want 1, nil", available, err)
+		}
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'x' {
+			t.Fatalf("Read pushback before deferred error = %d, %q, %v; want 1, x, nil", n, one[0], err)
+		}
+		if n, err := file.Read(one[:]); n != 0 || !errors.Is(err, readErr) {
+			t.Fatalf("Read deferred error = %d, %v; want original error", n, err)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 1 {
+			t.Fatalf("BytesAvailable after deferred error = %d, %v; want appended byte only", available, err)
+		}
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'y' {
+			t.Fatalf("Read appended byte = %d, %q, %v; want 1, y, nil", n, one[0], err)
+		}
+	})
 	t.Run("pushback and appended data recover deferred EOF", func(t *testing.T) {
 		stream := &sharedEOFAppendStream{data: []byte("a")}
 		file, err := NewFile(stream, stream, nil, FileReadWrite)
