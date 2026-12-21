@@ -8495,3 +8495,9 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 两种情况均断言首次错误不提交目标字符串、不消费操作数；文件进入终态；重试稳定得到空 substring / false 且不重复 Close。
 - 继续复用 `vm/vm_test.go`，无新测试文件、无生产代码改动。CI 队列仍有积压，尚无测试结果，不作通过声明。
 - 计划：`docs/plans/2026-12-22-read-operator-eof-lookahead-close-failure-increment-1814.md`。
+
+
+### Increment 1813/1814 test review — retry stack correction
+
+- 对 `TestReadOperatorRecoversAfterEOFCloseError` 做栈生命周期复核：第一次 EOF close 错误会保留 file 操作数，因此重试应直接再次执行 operator，不能额外 push 第二个 file。已修正测试并提交 `93d0a29`。
+- 最新可见 CI #5192 针对前一测试提交 `53d8e27` 仍 queued；修正提交 `93d0a29` 暂未发现新的 workflow run。无可用 runner 日志，未声称测试通过。
