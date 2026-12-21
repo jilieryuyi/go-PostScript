@@ -642,3 +642,11 @@ These operators consume only caller-authorized object.File values and writable P
 | Operator | LanguageLevel | Domain | Status | Verified behavior | Remaining work |
 | --- | --- | --- | --- | --- | --- |
 | readstring | 1 | File / Stream | implemented | Reads bytes until the target is full or EOF; returns actual-length substring and completion boolean; preserves the unwritten suffix. | Hosted CI and full PLRM I/O error semantics audit. |
+
+
+## Increment 1598 — string write operators (CI pending)
+
+| Operator | LanguageLevel | Domain | Status | Verified behavior | Remaining work |
+| --- | --- | --- | --- | --- | --- |
+| writestring | 1 | File / Stream | implemented | Writes readable PostScript string bytes unchanged. | Hosted CI and full PLRM I/O error semantics audit. |
+| writehexstring | 1 | File / Stream | implemented | Writes each source byte as two uppercase hexadecimal digits without separators. | Hosted CI and full PLRM I/O error semantics audit. |
