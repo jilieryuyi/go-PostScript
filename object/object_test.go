@@ -14365,6 +14365,28 @@ func TestFileObjectAccessAndLifecycle(t *testing.T) {
 	}
 }
 
+// sharedDeferredErrorStream reports one non-EOF error together with its initial data.
+type sharedDeferredErrorStream struct {
+	data []byte
+	readErr error
+}
+
+func (s *sharedDeferredErrorStream) Read(p []byte) (int, error) {
+	if len(s.data) == 0 { return 0, nil }
+	n := copy(p, s.data)
+	s.data = s.data[n:]
+	err := s.readErr
+	s.readErr = nil
+	return n, err
+}
+
+func (s *sharedDeferredErrorStream) Write(p []byte) (int, error) {
+	s.data = append(s.data, p...)
+	return len(p), nil
+}
+
+func (s *sharedDeferredErrorStream) Len() int { return len(s.data) }
+
 // sharedEOFAppendStream models a shared endpoint that reports data and EOF together.
 type sharedEOFAppendStream struct {
 	data []byte
@@ -14386,35 +14408,7 @@ func (s *sharedEOFAppendStream) Write(p []byte) (int, error) {
 func (s *sharedEOFAppendStream) Len() int { return len(s.data) }
 
 func TestReadWriteFileCanReadDataWrittenAfterEOFOnSharedEndpoint(t *testing.T) {
-	t.Run("pending EOF is cleared without losing unread pushback", func(t *testing.T) {
-		stream := &sharedEOFAppendStream{data: []byte("x")}
-		file, err := NewFile(stream, stream, nil, FileReadWrite)
-		if err != nil { t.Fatal(err) }
-		var one [1]byte
-		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'x' {
-			t.Fatalf("initial data+EOF Read = %d, %q, %v; want 1, x, nil", n, one[0], err)
-		}
-		if available, err := file.BytesAvailable(); err != nil || available != -1 {
-			t.Fatalf("BytesAvailable with deferred EOF = %d, %v; want -1, nil", available, err)
-		}
-		if err := file.UnreadByte(); err != nil { t.Fatal(err) }
-		if available, err := file.BytesAvailable(); err != nil || available != 1 {
-			t.Fatalf("BytesAvailable with pushed-back byte at EOF = %d, %v; want 1, nil", available, err)
-		}
-		if n, err := file.Write([]byte("y")); n != 1 || err != nil {
-			t.Fatalf("Write after data+EOF = %d, %v; want 1, nil", n, err)
-		}
-		if available, err := file.BytesAvailable(); err != nil || available != 2 {
-			t.Fatalf("BytesAvailable after append = %d, %v; want 2, nil", available, err)
-		}
-		var two [2]byte
-		if n, err := file.Read(two[:]); n != 2 || err != nil || string(two[:]) != "xy" {
-			t.Fatalf("Read pushback and appended byte = %d, %q, %v; want 2, xy, nil", n, two[:], err)
-		}
-		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
-			t.Fatalf("Read after appended data = %d, %v; want EOF", n, err)
-		}
-	})
+)
 	stream := bytes.NewBufferString("a")
 	file, err := NewFile(stream, stream, nil, FileReadWrite)
 	if err != nil {
@@ -14451,6 +14445,25 @@ func TestReadWriteFileCanReadDataWrittenAfterEOFOnSharedEndpoint(t *testing.T) {
 }
 
 func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
+	t.Run("non-EOF deferred error is delivered before appended bytes", func(t *testing.T) {
+		readErr := errors.New("shared endpoint read failure")
+		stream := &sharedDeferredErrorStream{data: []byte("x"), readErr: readErr}
+		file, err := NewFile(stream, stream, nil, FileReadWrite)
+		if err != nil { t.Fatal(err) }
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'x' {
+			t.Fatalf("initial data+error Read = %d, %q, %v; want 1, x, nil", n, one[0], err)
+		}
+		if n, err := file.Write([]byte("y")); n != 1 || err != nil {
+			t.Fatalf("Write after deferred error = %d, %v; want 1, nil", n, err)
+		}
+		if n, err := file.Read(one[:]); n != 0 || !errors.Is(err, readErr) {
+			t.Fatalf("Read deferred error after append = %d, %v; want original error", n, err)
+		}
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'y' {
+			t.Fatalf("Read appended data after deferred error = %d, %q, %v; want 1, y, nil", n, one[0], err)
+		}
+	})
 	t.Run("pushback and appended data recover deferred EOF", func(t *testing.T) {
 		stream := &sharedEOFAppendStream{data: []byte("a")}
 		file, err := NewFile(stream, stream, nil, FileReadWrite)
