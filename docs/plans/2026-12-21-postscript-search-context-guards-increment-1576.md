@@ -4,8 +4,8 @@
 The `search` and `anchoredsearch` operator wrappers delegate to `stringSearch`, which dereferences the execution context and operand stack without validating either. Direct calls with nil or incomplete contexts can panic even though normal registry dispatch performs an outer guard.
 
 ## Implementation
-- [ ] Validate the execution context and operand stack at the shared `stringSearch` helper boundary.
-- [ ] Add direct-call nil-context and missing-operand-stack regression cases for both operators to existing `vm/vm_test.go`.
+- [x] Validate the execution context and operand stack at the shared `stringSearch` helper boundary.
+- [x] Add direct-call nil-context and missing-operand-stack regression cases for both operators to existing `vm/vm_test.go`.
 - [ ] Verify valid match/no-match semantics and existing stack atomicity tests remain unchanged.
 - [ ] Run formatting, focused/full tests, race, fuzz, vet, and hosted CI on final main SHA.
 
