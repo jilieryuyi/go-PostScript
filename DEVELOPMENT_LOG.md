@@ -3687,3 +3687,5 @@
 - Kept coverage in `vm/vm_test.go`; no new test file.
 - Plan: `docs/plans/2026-12-21-vm-bos-short-reads-increment-1680.md`.
 - Hosted CI validation pending.
+
+- Follow-up review corrected the test cleanup to match the void-returning `OperandStack.Clear()` API.

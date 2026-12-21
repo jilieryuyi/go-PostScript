@@ -4111,3 +4111,4 @@
 - [ ] gofmt and test/analysis gates.
 - [ ] Hosted CI reconciliation.
 - Plan: `docs/plans/2026-12-21-vm-bos-short-reads-increment-1680.md`.
+- [x] Reviewed stack API and corrected cleanup to call void-returning `Clear()`.

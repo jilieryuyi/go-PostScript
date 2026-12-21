@@ -32744,9 +32744,7 @@ func TestTokenFileOperatorBOSAndASCIITokensAcrossShortReads(t *testing.T) {
 						if flag.Kind != object.BooleanKind || flag.Value != true {
 							t.Fatalf("%s token flag = %#v; want true", label, flag)
 						}
-						if err := context.OperandStack.Clear(); err != nil {
-							t.Fatal(err)
-						}
+						context.OperandStack.Clear()
 						return token
 					}
 					bos := readToken("BOS")
