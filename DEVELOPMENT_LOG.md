@@ -3944,3 +3944,12 @@
 - Kept coverage in vm/vm_test.go alongside related file-reader lifecycle tests.
 - Formatting, local execution, and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-vm-token-string-reader-deferred-eof-close-error-increment-1705.md.
+
+
+## 2026-12-21 — Increment 1706: token → read deferred-EOF close failure
+- Added TestTokenThenReadPropagatesDeferredEOFCloseErrorAtomically.
+- Verified token succeeds with EOF deferred; the subsequent read propagates the failing Close without consuming its file operand.
+- Verified the file is closed once and a retry reports closed-file without another close attempt or operand mutation.
+- Kept coverage in vm/vm_test.go beside related token/file-reader lifecycle tests.
+- Formatting, local execution, and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-vm-token-read-deferred-eof-close-error-increment-1706.md.
