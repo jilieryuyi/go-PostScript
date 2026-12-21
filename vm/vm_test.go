@@ -30116,7 +30116,7 @@ func TestReadLineCapacityAndCRErrorBoundaries(t *testing.T) {
 			t.Fatal("file closed on rangecheck")
 		}
 		remaining := make([]byte, 1)
-		if n, err := file.Read(remaining); err != nil || n != 1 || remaining[0] != '\\n' {
+		if n, err := file.Read(remaining); err != nil || n != 1 || remaining[0] != '\n' {
 			t.Fatalf("byte after rangecheck = %q, %d, %v; want LF", remaining, n, err)
 		}
 	})
