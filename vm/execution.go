@@ -114,6 +114,9 @@ func validateExecutionMarker(marker *executionMarker) error {
 	if marker.procedure.Identity != nil && marker.procedure.Children == nil {
 		return fmt.Errorf("vm: execution marker procedure has no valid contents")
 	}
+	if procedureAccess(marker.procedure) == object.NoAccess {
+		return fmt.Errorf("vm: execution marker procedure is not executable")
+	}
 	return nil
 }
 
@@ -214,6 +217,9 @@ func scheduleObject(stack *ExecutionStack, value object.Object) error {
 	case object.ProcedureKind:
 		if value.Children == nil {
 			return fmt.Errorf("vm: procedure has no valid contents")
+		}
+		if procedureAccess(value) == object.NoAccess {
+			return fmt.Errorf("vm: procedure is not executable")
 		}
 		return pushExecutionObjects(stack, value.Children)
 	case object.ArrayKind:
