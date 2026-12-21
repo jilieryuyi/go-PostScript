@@ -42203,3 +42203,110 @@ func TestProcedureIntervalViewMutationAndAccessAliases(t *testing.T) {
 		}
 	})
 }
+
+
+func TestProcedureAloadAstoreAccessAndStackAtomicity(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	makeProcedure := func(access object.Access) object.Object {
+		identity := &object.Identity{}
+		if err := identity.SetAccess(access); err != nil {
+			t.Fatal(err)
+		}
+		return object.Object{Kind: object.ProcedureKind, Identity: identity, Children: []object.Object{
+			{Kind: object.IntegerKind, Value: int64(11)},
+			{Kind: object.IntegerKind, Value: int64(22)},
+		}}
+	}
+
+	t.Run("aload accepts readonly but rejects executeonly and noaccess", func(t *testing.T) {
+		for _, tc := range []struct {
+			name string
+			mode object.Access
+			fail bool
+		}{
+			{name: "readonly", mode: object.ReadOnly},
+			{name: "executeonly", mode: object.ExecuteOnly, fail: true},
+			{name: "noaccess", mode: object.NoAccess, fail: true},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				procedure := makeProcedure(tc.mode)
+				ctx, err := NewExecutionContext(4, 2, 20)
+				if err != nil {
+					t.Fatal(err)
+				}
+				_ = ctx.OperandStack.Push(procedure)
+				before := append([]object.Object(nil), ctx.OperandStack.values...)
+				err = registry.Execute("aload", ctx)
+				if tc.fail {
+					if err == nil {
+						t.Fatal("aload unexpectedly accepted unreadable procedure")
+					}
+					if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+						t.Fatal("failed aload changed operand stack")
+					}
+					return
+				}
+				if err != nil {
+					t.Fatalf("aload readonly procedure: %v", err)
+				}
+				want := []object.Object{
+					{Kind: object.IntegerKind, Value: int64(11)},
+					{Kind: object.IntegerKind, Value: int64(22)},
+					procedure,
+				}
+				if !reflect.DeepEqual(ctx.OperandStack.values, want) {
+					t.Fatalf("aload stack = %#v, want %#v", ctx.OperandStack.values, want)
+				}
+			})
+		}
+	})
+
+	t.Run("astore updates writable procedure and rejects restricted procedure atomically", func(t *testing.T) {
+		for _, tc := range []struct {
+			name string
+			mode object.Access
+			fail bool
+		}{
+			{name: "readwrite", mode: object.ReadWrite},
+			{name: "readonly", mode: object.ReadOnly, fail: true},
+			{name: "executeonly", mode: object.ExecuteOnly, fail: true},
+			{name: "noaccess", mode: object.NoAccess, fail: true},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				procedure := makeProcedure(tc.mode)
+				first := object.Object{Kind: object.IntegerKind, Value: int64(31)}
+				second := object.Object{Kind: object.IntegerKind, Value: int64(42)}
+				ctx, err := NewExecutionContext(5, 2, 20)
+				if err != nil {
+					t.Fatal(err)
+				}
+				_ = ctx.OperandStack.Push(first)
+				_ = ctx.OperandStack.Push(second)
+				_ = ctx.OperandStack.Push(procedure)
+				before := append([]object.Object(nil), ctx.OperandStack.values...)
+				err = registry.Execute("astore", ctx)
+				if tc.fail {
+					if err == nil {
+						t.Fatal("astore unexpectedly accepted restricted procedure")
+					}
+					if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+						t.Fatal("failed astore changed operand stack")
+					}
+					if procedure.Children[0].Value != int64(11) || procedure.Children[1].Value != int64(22) {
+						t.Fatalf("failed astore mutated procedure: %#v", procedure.Children)
+					}
+					return
+				}
+				if err != nil {
+					t.Fatalf("astore writable procedure: %v", err)
+				}
+				if len(ctx.OperandStack.values) != 1 || ctx.OperandStack.values[0].Kind != object.ProcedureKind {
+					t.Fatalf("astore result stack = %#v, want procedure only", ctx.OperandStack.values)
+				}
+				if procedure.Children[0].Value != int64(31) || procedure.Children[1].Value != int64(42) {
+					t.Fatalf("astore procedure = %#v, want [31,42]", procedure.Children)
+				}
+			})
+		}
+	})
+}
