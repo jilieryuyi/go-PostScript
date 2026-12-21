@@ -3846,3 +3846,9 @@
 - No workflow run is listed yet for the Increment 1696 test commit.
 - Go CI run #4745 for Increment 1695 remains queued; runs #4740 (1694), #4735 (1692), and #4733 (1693) also still report queued test jobs.
 - No CI pass/fail conclusion or job logs are available; local Go tests and formatting checks remain unexecuted.
+
+## 2026-12-21 — Increment 1697: file read access-error recovery
+- Added TestFileStringReadAccessErrorsPreserveStreamForRead for readstring, readhexstring, and readline.
+- Each read-only destination failure must return invalidaccess without changing operands or destination bytes and without closing the file.
+- A subsequent read on the same file must still return the first input byte, validating pre-I/O rejection and stream continuity.
+- Cases remain consolidated in vm/vm_test.go; validation pending.
