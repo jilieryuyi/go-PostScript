@@ -31282,3 +31282,60 @@ func TestReadLineBareCRAtEOFTerminatesAndClosesFile(t *testing.T) {
 		t.Fatal("readline did not finalize the file after observing EOF while checking CRLF")
 	}
 }
+
+
+func TestReadLinePreservesBareCRLookaheadByteWithDeferredEOF(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(4, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	file, err := object.NewFile(&vmDataAndErrorReader{data: []byte("tail\\rZ"), err: io.EOF}, nil, nil, object.FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	readLine := func() (string, bool) {
+		t.Helper()
+		target := object.NewString(make([]byte, 8))
+		if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+			t.Fatal(err)
+		}
+		if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: target}); err != nil {
+			t.Fatal(err)
+		}
+		program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "readline", Executable: true}}}
+		if err := interpreter.Execute(program); err != nil {
+			t.Fatalf("readline: %v", err)
+		}
+		flag, err := context.OperandStack.Pop()
+		if err != nil {
+			t.Fatal(err)
+		}
+		result, err := context.OperandStack.Pop()
+		if err != nil {
+			t.Fatal(err)
+		}
+		data, err := result.Value.(*object.String).Bytes()
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(data), flag.Value.(bool)
+	}
+
+	if got, terminated := readLine(); got != "tail" || !terminated {
+		t.Fatalf("first readline = %q, %v; want tail, true", got, terminated)
+	}
+	if file.IsClosed() {
+		t.Fatal("readline closed file before the pushed-back lookahead byte was consumed")
+	}
+	if got, terminated := readLine(); got != "Z" || terminated {
+		t.Fatalf("second readline = %q, %v; want Z, false", got, terminated)
+	}
+	if !file.IsClosed() {
+		t.Fatal("readline did not close file after deferred EOF was observed")
+	}
+}
