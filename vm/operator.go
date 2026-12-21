@@ -4056,7 +4056,7 @@ func operatorReadHexString(c *ExecutionContext) error {
 	if err != nil {
 		return err
 	}
-	if file.Access() == object.FileWriteOnly {
+	if !file.CanRead() {
 		return fmt.Errorf("vm: readhexstring: file is not readable")
 	}
 	if stringValue.Kind != object.StringKind {
@@ -4137,7 +4137,7 @@ func operatorReadLine(c *ExecutionContext) error {
 	if err != nil {
 		return err
 	}
-	if file.Access() == object.FileWriteOnly {
+	if !file.CanRead() {
 		return fmt.Errorf("vm: readline: file is not readable")
 	}
 	if stringValue.Kind != object.StringKind {
