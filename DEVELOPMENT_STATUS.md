@@ -2083,3 +2083,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Hosted CI terminal result pending for source SHA `d295054fbef65f0538c1dfeb9dcc7f9d60a49b91`.
 - Test commits: `b479538bc3b60ff967561baa6e3c18bc795d05ce`, `d295054fbef65f0538c1dfeb9dcc7f9d60a49b91`.
 - Plan archive: `docs/plans/2026-12-22-procedure-view-put-putinterval-increment-1994.md`.
+
+
+## Increment 1995 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added getinterval coverage for an empty Procedure view at the exact end of its child sequence.
+- [x] Verified access restrictions applied to the empty Array view propagate to the parent Procedure identity.
+- [x] Added negative-start and out-of-range empty/nonempty cases with operand-stack and access-state atomicity assertions.
+- [x] Tests remain grouped in vm/vm_test.go; no production change or additional test file.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI terminal result pending for the new source SHA.
+- Plan archive: docs/plans/2026-12-22-procedure-empty-interval-view-identity-increment-1995.md.
