@@ -18047,3 +18047,52 @@ func TestReadWriteFileCloseJoinsFlushAndCloseErrorsOnSharedEndpoint(t *testing.T
 		t.Fatalf("repeated Close retried failed endpoint operations: Flush=%d Close=%d", stream.flushes, stream.closeCalls)
 	}
 }
+
+
+func TestNewFileRejectedConstructionDoesNotCloseCallerEndpoints(t *testing.T) {
+	cases := []struct {
+		name   string
+		reader io.Reader
+		writer io.Writer
+		access FileAccess
+	}{
+		{name: "missing required reader", writer: &bytes.Buffer{}, access: FileReadWrite},
+		{name: "missing required writer", reader: strings.NewReader("input"), access: FileReadWrite},
+		{name: "invalid access", reader: strings.NewReader("input"), writer: &bytes.Buffer{}, access: FileAccess(255)},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			closer := &countingFileCloser{}
+			file, err := NewFile(tc.reader, tc.writer, closer, tc.access)
+			if err == nil || file != nil {
+				t.Fatalf("NewFile() = %#v, %v; want nil file and error", file, err)
+			}
+			if closer.calls != 0 {
+				t.Fatalf("rejected construction closed caller-owned endpoint %d times; want 0", closer.calls)
+			}
+		})
+	}
+}
+
+func TestNewFileTypedNilWriterKindsAreRejected(t *testing.T) {
+	var function nilFileEndpointFunc
+	var mapping nilFileEndpointMap
+	var slice nilFileEndpointSlice
+	var channel nilFileEndpointChan
+	for _, tc := range []struct {
+		name   string
+		writer io.Writer
+	}{
+		{name: "func", writer: function},
+		{name: "map", writer: mapping},
+		{name: "slice", writer: slice},
+		{name: "chan", writer: channel},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			file, err := NewFile(nil, tc.writer, nil, FileWriteOnly)
+			if err == nil || file != nil {
+				t.Fatalf("NewFile(typed-nil %s writer) = %#v, %v; want nil file and error", tc.name, file, err)
+			}
+		})
+	}
+}
