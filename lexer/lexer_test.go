@@ -5075,42 +5075,52 @@ func TestLexHomogeneousNumberArrayEmptyAndTruncatedPayload(t *testing.T) {
 }
 
 func TestLexBinaryObjectSequenceRejectsMalformedRecordFields(t *testing.T) {
-	tests := []struct {
-		name        string
-		record      []byte
-		wantMessage string
-	}{
-		{name: "null-unused-value", record: bosObject(0, 0, 1, false), wantMessage: "non-zero unused null fields"},
-		{name: "integer-unused-length", record: bosObject(1, 1, 7, false), wantMessage: "non-zero unused integer length"},
-		{name: "real-fixed-point-scale", record: bosObject(2, 32, 1, false), wantMessage: "invalid 32-bit fixed-point scale"},
-		{name: "reserved-name-length", record: bosObject(3, 0, 0, false), wantMessage: "reserved name length 0"},
-		{name: "negative-name-length", record: bosObject(3, 0xfffe, 0, false), wantMessage: "reserved negative name length"},
-		{name: "name-offset-out-of-range", record: bosObject(3, 1, 8, false), wantMessage: "name offset is outside sequence bounds"},
-		{name: "invalid-boolean", record: bosObject(4, 0, 2, false), wantMessage: "invalid boolean fields"},
-		{name: "string-offset-out-of-range", record: bosObject(5, 1, 8, false), wantMessage: "string offset is outside sequence bounds"},
-		{name: "array-offset-unaligned", record: bosObject(9, 1, 1, false), wantMessage: "array offset is not 8-byte aligned"},
-		{name: "array-range-out-of-range", record: bosObject(9, 1, 8, false), wantMessage: "array range is outside sequence bounds"},
-		{name: "mark-unused-value", record: bosObject(10, 0, 1, false), wantMessage: "non-zero unused mark fields"},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			_, err := New(bosNormal(128, 1, tt.record, false)).All()
-			if err == nil || !strings.Contains(err.Error(), tt.wantMessage) {
-				t.Fatalf("error = %v, want message containing %q", err, tt.wantMessage)
+	for _, encoding := range []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{{"big-endian", 128, false}, {"little-endian", 129, true}} {
+		t.Run(encoding.name, func(t *testing.T) {
+			tests := []struct {
+				name        string
+				objectType  byte
+				length      uint16
+				value       uint32
+				wantMessage string
+			}{
+				{name: "null-unused-value", objectType: 0, value: 1, wantMessage: "non-zero unused null fields"},
+				{name: "integer-unused-length", objectType: 1, length: 1, value: 7, wantMessage: "non-zero unused integer length"},
+				{name: "real-fixed-point-scale", objectType: 2, length: 32, value: 1, wantMessage: "invalid 32-bit fixed-point scale"},
+				{name: "reserved-name-length", objectType: 3, wantMessage: "reserved name length 0"},
+				{name: "negative-name-length", objectType: 3, length: 0xfffe, wantMessage: "reserved negative name length"},
+				{name: "name-offset-out-of-range", objectType: 3, length: 1, value: 8, wantMessage: "name offset is outside sequence bounds"},
+				{name: "invalid-boolean", objectType: 4, value: 2, wantMessage: "invalid boolean fields"},
+				{name: "string-offset-out-of-range", objectType: 5, length: 1, value: 8, wantMessage: "string offset is outside sequence bounds"},
+				{name: "array-offset-unaligned", objectType: 9, length: 1, value: 1, wantMessage: "array offset is not 8-byte aligned"},
+				{name: "array-range-out-of-range", objectType: 9, length: 1, value: 8, wantMessage: "array range is outside sequence bounds"},
+				{name: "mark-unused-value", objectType: 10, value: 1, wantMessage: "non-zero unused mark fields"},
 			}
+			for _, tt := range tests {
+				t.Run(tt.name, func(t *testing.T) {
+					record := bosObject(tt.objectType, tt.length, tt.value, encoding.little)
+					_, err := New(bosNormal(encoding.tokenType, 1, record, encoding.little)).All()
+					if err == nil || !strings.Contains(err.Error(), tt.wantMessage) {
+						t.Fatalf("error = %v, want message containing %q", err, tt.wantMessage)
+					}
+				})
+			}
+			t.Run("non-zero-unused-tag-byte", func(t *testing.T) {
+				first := bosObject(1, 0, 7, encoding.little)
+				second := bosObject(1, 0, 8, encoding.little)
+				second[1] = 1 // Only the first record may carry the sequence tag.
+				payload := append(first, second...)
+				_, err := New(bosNormal(encoding.tokenType, 1, payload, encoding.little)).All()
+				if err == nil || !strings.Contains(err.Error(), "non-zero unused tag byte") {
+					t.Fatalf("error = %v, want non-zero unused tag byte", err)
+				}
+			})
 		})
 	}
-
-	t.Run("non-zero-unused-tag-byte", func(t *testing.T) {
-		first := bosObject(1, 0, 7, false)
-		second := bosObject(1, 0, 8, false)
-		second[1] = 1 // Only the first record may carry the sequence tag.
-		payload := append(first, second...)
-		_, err := New(bosNormal(128, 1, payload, false)).All()
-		if err == nil || !strings.Contains(err.Error(), "non-zero unused tag byte") {
-			t.Fatalf("error = %v, want non-zero unused tag byte", err)
-		}
-	})
 }
 
 func TestLexBinaryObjectSequenceRejectsMalformedHeaders(t *testing.T) {
