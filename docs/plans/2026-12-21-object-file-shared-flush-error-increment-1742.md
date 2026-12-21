@@ -5,9 +5,9 @@ Specify the failure boundary when a shared ReadWrite endpoint publishes output d
 
 ## Tasks
 - [x] Reuse sharedFlushAppendStream in object/object_test.go.
-- [ ] Extend the helper to report a configurable Flush error after publishing staged bytes.
-- [ ] Assert File.Flush returns that exact error, performs no input reads, preserves published bytes, and leaves the file open.
-- [ ] Assert a later Read can still consume the published bytes and then observe EOF.
+- [x] Extend the helper to report a configurable Flush error after publishing staged bytes.
+- [x] Assert File.Flush returns that exact error, performs no input reads, preserves published bytes, and leaves the file open.
+- [x] Assert a later Read can still consume the published bytes and then observe EOF.
 - [ ] Run formatting, focused/full tests, race, configured fuzz, Vet, coverage gates; monitor hosted CI and fix evidenced failures.
 
 ## Constraints
