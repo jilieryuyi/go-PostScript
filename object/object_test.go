@@ -15924,6 +15924,25 @@ func TestFileCloseFlushesOutputBeforeClosingResource(t *testing.T) {
 		}
 	})
 
+	t.Run("close after combined errors is terminal and idempotent", func(t *testing.T) {
+		flushErr := errors.New("terminal flush failure")
+		closeErr := errors.New("terminal close failure")
+		writer := &flushTestWriter{flushErr: flushErr}
+		closer := &countingFileCloser{err: closeErr}
+		file, err := NewFile(nil, writer, closer, FileWriteOnly)
+		if err != nil { t.Fatal(err) }
+		firstErr := file.Close()
+		if !errors.Is(firstErr, flushErr) || !errors.Is(firstErr, closeErr) {
+			t.Fatalf("first Close error = %v; want both flush and close errors", firstErr)
+		}
+		if err := file.Close(); err != nil {
+			t.Fatalf("second Close = %v; want nil no-op after terminal close", err)
+		}
+		if writer.flushes != 1 || closer.calls != 1 || !file.IsClosed() {
+			t.Fatalf("flushes = %d, close calls = %d, closed = %v; want 1, 1, true", writer.flushes, closer.calls, file.IsClosed())
+		}
+	})
+
 	t.Run("read-only close does not flush", func(t *testing.T) {
 		writer := &flushTestWriter{}
 		closer := &countingFileCloser{}
