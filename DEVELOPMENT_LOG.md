@@ -5213,3 +5213,8 @@
 - Verified the competing call is rejected while the first is active; then the first callback panics and cleanup still clears execution work, restores temporary stack attachment, and releases the shared guard.
 - Verified the second interpreter can execute successfully after panic cleanup.
 - Reused vm/vm_test.go; no production change or additional test file. Local execution and hosted CI validation remain pending.
+
+## 2026-12-22 — Increment 1897: callback panic restores caller execution stack
+- Added a regression with a caller-owned ExecutionStack containing a sentinel attached to the context before Execute.
+- A registered operator panics while pending work remains; the test verifies contextual error reporting, restoration of caller stack identity and contents, zeroing of interpreter-owned execution backing slots, guard release, and interpreter reuse.
+- Reused vm/vm_test.go; no production change or additional test file. Local formatting/tests and hosted CI acceptance remain pending.
