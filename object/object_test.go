@@ -15331,6 +15331,38 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 		}
 	})
 
+	t.Run("repeated input flush after observed EOF does not read host again", func(t *testing.T) {
+		reader := &sequenceFileReader{results: []fileReadResult{
+			{err: io.EOF},
+			{data: []byte("unexpected")},
+		}}
+		file, err := NewFile(reader, nil, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("initial Read = %d, %v; want 0, EOF", n, err)
+		}
+		for attempt := 1; attempt <= 2; attempt++ {
+			if err := file.Flush(); err != nil {
+				t.Fatalf("Flush attempt %d: %v", attempt, err)
+			}
+			if available, err := file.BytesAvailable(); err != nil || available != -1 {
+				t.Fatalf("BytesAvailable after Flush attempt %d = %d, %v; want -1, nil", attempt, available, err)
+			}
+		}
+		if file.IsClosed() {
+			t.Fatal("input Flush closed the file after EOF")
+		}
+		if len(reader.results) != 1 {
+			t.Fatalf("remaining scripted host reads = %d, want 1 (Flush must not read after EOF)", len(reader.results))
+		}
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read after repeated Flush = %d, %v; want stable EOF", n, err)
+		}
+	})
+
 	t.Run("input flush drains all remaining data", func(t *testing.T) {
 		file, err := NewFile(strings.NewReader("remaining input"), nil, nil, FileReadOnly)
 		if err != nil {
