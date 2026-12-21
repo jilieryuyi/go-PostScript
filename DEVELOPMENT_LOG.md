@@ -4159,3 +4159,10 @@
 - Tests remain consolidated in object/object_test.go; no production change or additional test file.
 - Formatting, execution gates, and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-object-file-repeated-flush-partial-shared-write-increment-1731.md.
+
+## 2026-12-21 — Increment 1732: Deferred input error and Flush retry
+- Added a scripted-reader regression for Flush retry after a deferred non-EOF error.
+- Verified pushback survives the failed Flush, is returned before the deferred error, and a retry drains remaining input through EOF.
+- Kept the test in object/object_test.go; no production change or additional test file.
+- Formatting, execution gates, and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-object-file-deferred-error-flush-retry-increment-1732.md.
