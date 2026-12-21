@@ -41817,3 +41817,50 @@ func TestProcedureArrayOperatorsValidatePayloadAndSupportValidProcedures(t *test
 		}
 	})
 }
+
+
+func TestProcedureArrayMutationAndCopyOperators(t *testing.T) {
+	context, err := NewExecutionContext(12, 4, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry := NewStandardOperatorRegistry()
+
+	t.Run("put updates procedure element", func(t *testing.T) {
+		procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}}}
+		_ = context.OperandStack.Push(procedure)
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(7)})
+		if err := registry.Execute("put", context); err != nil {
+			t.Fatalf("put procedure: %v", err)
+		}
+		if procedure.Children[0].Value != int64(7) {
+			t.Fatalf("procedure after put = %#v; want element 7", procedure.Children)
+		}
+	})
+	t.Run("putinterval updates procedure elements", func(t *testing.T) {
+		procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}, {Kind: object.IntegerKind, Value: int64(2)}}}
+		source := object.Object{Kind: object.ArrayKind, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(9)}}}
+		_ = context.OperandStack.Push(procedure)
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+		_ = context.OperandStack.Push(source)
+		if err := registry.Execute("putinterval", context); err != nil {
+			t.Fatalf("putinterval procedure: %v", err)
+		}
+		if procedure.Children[1].Value != int64(9) {
+			t.Fatalf("procedure after putinterval = %#v; want second element 9", procedure.Children)
+		}
+	})
+	t.Run("copy accepts procedure source and destination", func(t *testing.T) {
+		source := object.Object{Kind: object.ProcedureKind, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(5)}}}
+		destination := object.Object{Kind: object.ProcedureKind, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(0)}, {Kind: object.IntegerKind, Value: int64(0)}}}
+		_ = context.OperandStack.Push(source)
+		_ = context.OperandStack.Push(destination)
+		if err := registry.Execute("copy", context); err != nil {
+			t.Fatalf("copy procedure: %v", err)
+		}
+		if destination.Children[0].Value != int64(5) {
+			t.Fatalf("destination procedure after copy = %#v; want first element 5", destination.Children)
+		}
+	})
+}
