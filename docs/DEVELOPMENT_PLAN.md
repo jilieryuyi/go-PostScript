@@ -7717,3 +7717,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Inspect hosted CI and repair evidenced failures; queued runs do not block development.
 - Status: test commit `b799364`; hosted validation pending.
 - Plan: `docs/plans/2026-12-21-bos-extended-header-crlf-parity-increment-1690.md`.
+
+
+## Increment 1691 — CRLF recovery after truncated extended BOS header
+- [x] Add a case where the initial three-byte BOS header ends in CR and the incomplete extended-header read leaves LF for subsequent recovery.
+- [x] Assert the first failure preserves the pending-CR state and exact cursor position.
+- [x] Compare `Next()` and `All()` recovery, including the recovered integer and stable EOF positions.
+- [x] Reuse `lexer/lexer_test.go`; no new test file.
+- [ ] Run gofmt, focused tests, full tests, Race, configured Fuzz jobs, Vet, and Lexer/Parser coverage gates.
+- [ ] Inspect hosted CI and repair evidenced failures; queued runs do not block development.
+- Status: test commit `6958936`; hosted validation pending.
+- Plan: `docs/plans/2026-12-21-bos-truncated-header-crlf-recovery-increment-1691.md`.
