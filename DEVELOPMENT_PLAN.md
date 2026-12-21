@@ -5625,3 +5625,11 @@
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [ ] Validation pending; no local Go execution is claimed.
 - Plan archive: `docs/plans/2026-12-22-callback-error-restores-caller-execution-stack-increment-1898.md`.
+
+## Increment 1899 — Three-level nested panic recovery isolation
+- [x] Added a three-context regression: the deepest callback panics, the middle callback handles the error and returns a result, and the outer callback continues.
+- [x] Verifies all guards release, context execution-stack attachments restore, pending execution backing slots clear, operand results remain isolated, and the inner interpreter is reusable.
+- [x] Reused existing `vm/vm_test.go`; no production code change or additional test file.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [ ] Validation pending; no local Go execution is claimed.
+- Plan archive: `docs/plans/2026-12-22-three-level-nested-panic-recovery-increment-1899.md`.
