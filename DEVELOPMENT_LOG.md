@@ -5361,3 +5361,13 @@
 - 未发现有证据支持的缺陷或实质覆盖缺口，不进行猜测性源码/测试变更，也不新增测试文件。
 - 本轮本地 Go 测试未执行；GitHub Actions 最近运行仍 queued，不能视为通过，继续监控。
 - 计划归档：docs/plans/2026-12-22-vm-operator-atomicity-audit-increment-1938.md。
+
+
+## 2026-12-22 — Increment 1939: Lexer/Parser/BOS recovery and source-state audit
+- 检查 Lexer.Next/All 的错误返回、游标推进、EOF 稳定性及 ASCII token 错误后的增量恢复。
+- 检查二进制 primitive/homogeneous token 截断、BOS 普通/扩展头、声明长度、CRLF 跨边界、记录解码失败回滚，以及后续 BOS 序列恢复。
+- 检查 BOS 解码语义错误、resolver 回调顺序、payload 游标保留和 resolver panic/error 隔离。
+- 检查 Parser.ParseSource 预检、token/source span 校验、复合对象 cursor/depth 回滚、失败缓存、BOS materialization budget 回滚。
+- 对照 lexer/lexer_test.go 与 parser/parser_test.go：已有大量集中恢复矩阵和 fuzz 入口，未发现有证据支持的缺陷或实质测试缺口。
+- 未引入猜测性源码改动或额外测试文件。本轮未执行本地 Go 测试；docs-only 提交不触发按 Go 源码路径过滤的 CI，最新可见 hosted runs 仍排队且属于较早源码提交。
+- 计划归档：docs/plans/2026-12-22-lexer-parser-bos-recovery-audit-increment-1939.md。

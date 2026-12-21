@@ -5811,3 +5811,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [ ] Validation pending; latest hosted runs remain queued and are not success.
 - Archive: docs/plans/2026-12-22-vm-operator-atomicity-audit-increment-1938.md.
+
+
+## Increment 1939 — Lexer/Parser/BOS recovery and source-state audit
+- [x] Audited Lexer.Next/All error behavior, deterministic cursor advancement, stable EOF, and recovery after malformed ASCII tokens.
+- [x] Audited standalone binary token and homogeneous-array truncation, BOS normal/extended headers, declared payload boundaries, CRLF split handling, and malformed-record rollback.
+- [x] Audited BOS decode semantic failures, resolver callback ordering, payload cursor preservation, and recovery into following binary sequences.
+- [x] Audited Parser.ParseSource preflight, token/source-span validation, composite cursor/depth rollback, cached failure behavior, BOS materialization budget rollback, and resolver panic/error isolation.
+- [x] Cross-checked existing lexer/lexer_test.go and parser/parser_test.go recovery matrices and fuzz targets; coverage is already consolidated by package.
+- [x] No evidence-backed defect or material regression gap found; no speculative source/test churn and no extra test files.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, 100% lexer/parser coverage gates, and hosted CI acceptance.
+- [ ] Validation pending; this docs-only commit does not trigger the path-filtered Go CI workflow. Existing latest hosted runs are queued on older source commits.
+- Archive: docs/plans/2026-12-22-lexer-parser-bos-recovery-audit-increment-1939.md.

@@ -1451,3 +1451,14 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Formatting, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI completion.
 - [ ] CI remains queued; local Go execution not available in this turn.
 - Audit: docs/plans/2026-12-22-vm-operator-atomicity-audit-increment-1938.md.
+
+
+## Increment 1939 — AUDIT COMPLETE / VALIDATION PENDING
+- [x] Lexer: Next/All semantics, malformed-token cursor determinism, EOF stability, and incremental recovery reviewed.
+- [x] Binary input: primitive/homogeneous token truncation, BOS normal/extended headers, payload sizing, CRLF boundary accounting, decode rollback, and following-sequence recovery reviewed.
+- [x] Parser: source preflight, composite cursor/depth rollback, cached failures, BOS graph materialization budgets, and resolver error/panic containment reviewed.
+- [x] Existing lexer/lexer_test.go and parser/parser_test.go already contain extensive consolidated regression matrices and fuzz targets; no additional test file is justified.
+- [x] No evidence-backed defect or meaningful coverage gap found; no source changes introduced.
+- [ ] Local formatting, focused/full tests, Race, configured Fuzz, Vet, and strict 100% Lexer/Parser statement coverage.
+- [ ] Hosted CI acceptance pending. Docs-only commit does not match Go CI path filters; latest visible runs remain queued for older source commits. No local Go execution is claimed.
+- Audit: docs/plans/2026-12-22-lexer-parser-bos-recovery-audit-increment-1939.md.
