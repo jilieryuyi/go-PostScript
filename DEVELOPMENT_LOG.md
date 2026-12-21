@@ -5229,3 +5229,9 @@
 - The deepest callback panics with pending work; the middle callback validates/handles the returned error and emits a result, then the outer callback continues successfully.
 - Verified all three execution guards release, temporary context stack attachments restore, execution backing slots are zeroed, operand results remain isolated, and the inner interpreter can execute again.
 - Reused vm/vm_test.go; no production change or additional test file. Local formatting/tests and hosted CI acceptance remain pending.
+
+## 2026-12-22 — Increment 1900: nested budget exhaustion isolation
+- Added a three-context regression with outer/middle budgets available and an inner one-step budget.
+- The inner execution pushes one result, exhausts its budget on pending work, and returns ErrExecutionLimit; the middle callback handles that error and the middle and outer executions finish independently.
+- Verified the partial inner result stays local, enclosing operand results and budgets remain independent, exhausted retry does not advance steps, all guards release, and execution stacks/context attachments restore.
+- Reused vm/vm_test.go; no production change or additional test file. Local formatting/tests and hosted CI acceptance remain pending.
