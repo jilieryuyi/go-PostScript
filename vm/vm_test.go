@@ -46276,3 +46276,91 @@ func TestDictStackExactCapacityReplacementAndTailPreservation(t *testing.T) {
 		t.Fatalf("dictstack changed source dictionary depth to %d; want 2", context.DictionaryStack.Len())
 	}
 }
+
+
+func TestDictStackResultViewSharesAccessRestrictionsWithDestination(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(1, 2, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dictionary, err := object.NewDictionary(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.DictionaryStack.Push(dictionary); err != nil {
+		t.Fatal(err)
+	}
+	array, err := object.NewArray(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: array}); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("dictstack", context); err != nil {
+		t.Fatalf("dictstack: %v", err)
+	}
+	result, err := context.OperandStack.Peek(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	view, ok := result.Value.(*object.Array)
+	if !ok || view == nil {
+		t.Fatalf("dictstack result payload = %T; want array", result.Value)
+	}
+	if err := view.SetAccess(object.ReadOnly); err != nil {
+		t.Fatalf("restrict returned view: %v", err)
+	}
+	if view.Access() != object.ReadOnly || array.Access() != object.ReadOnly {
+		t.Fatalf("access restriction not shared: view=%v destination=%v", view.Access(), array.Access())
+	}
+	replacement := object.Object{Kind: object.IntegerKind, Value: int64(99)}
+	if err := view.Put(0, replacement); err == nil {
+		t.Fatal("restricted result view unexpectedly allowed a write")
+	}
+	if err := array.Put(0, replacement); err == nil {
+		t.Fatal("restricting result view did not restrict destination array")
+	}
+	if err := array.SetAccess(object.ReadWrite); err == nil {
+		t.Fatal("destination array unexpectedly re-enabled write access")
+	}
+	if got, err := array.Get(0); err != nil || got.Kind != object.DictionaryKind || got.Value != dictionary {
+		t.Fatalf("access restriction changed stored dictionary: %#v, %v", got, err)
+	}
+}
+
+func TestDictStackWithEmptyDictionaryStackReturnsEmptySharedView(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(1, 1, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	array, err := object.NewArray(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: array}); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("dictstack", context); err != nil {
+		t.Fatalf("dictstack with empty dictionary stack: %v", err)
+	}
+	if context.OperandStack.Len() != 1 || context.DictionaryStack.Len() != 0 {
+		t.Fatalf("stack depths after empty dictstack: operand=%d dictionary=%d", context.OperandStack.Len(), context.DictionaryStack.Len())
+	}
+	result, err := context.OperandStack.Peek(0)
+	if err != nil || result.Kind != object.ArrayKind {
+		t.Fatalf("empty dictstack result = %#v, %v", result, err)
+	}
+	view, ok := result.Value.(*object.Array)
+	if !ok || view == nil || view.Len() != 0 || view == array {
+		t.Fatalf("empty dictstack result = %#v; want distinct empty array view", result.Value)
+	}
+	if err := view.SetAccess(object.ReadOnly); err != nil {
+		t.Fatal(err)
+	}
+	if array.Access() != object.ReadOnly {
+		t.Fatalf("empty result view access restriction not shared with destination: %v", array.Access())
+	}
+}
