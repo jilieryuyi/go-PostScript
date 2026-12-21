@@ -2073,3 +2073,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Hosted CI terminal result pending for source SHA `b6f27729f57a0a2cd2ea4493f0be774d7789659f`.
 - Test commits: `7e651304d38036f8e8ac88e88686318df58b3398`, `b6f27729f57a0a2cd2ea4493f0be774d7789659f`.
 - Plan archive: `docs/plans/2026-12-22-procedure-interval-aload-astore-increment-1993.md`.
+
+
+## Increment 1994 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added `put` writable/read-only Procedure interval view write-through and atomicity tests.
+- [x] Added `putinterval` destination-access precedence, parent write-through, and restricted-range atomicity tests.
+- [x] Reused `vm/vm_test.go`; no production change or new test file.
+- [ ] Local gofmt, focused/full tests, Race, Fuzz, Vet, and coverage not executed.
+- [ ] Hosted CI terminal result pending for source SHA `d295054fbef65f0538c1dfeb9dcc7f9d60a49b91`.
+- Test commits: `b479538bc3b60ff967561baa6e3c18bc795d05ce`, `d295054fbef65f0538c1dfeb9dcc7f9d60a49b91`.
+- Plan archive: `docs/plans/2026-12-22-procedure-view-put-putinterval-increment-1994.md`.
