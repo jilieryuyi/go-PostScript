@@ -38249,3 +38249,66 @@ func TestExecuteSerializesConcurrentInterpreterDuringCallbackPanic(t *testing.T)
 		t.Fatalf("recovered execution result = %#v, %v; want integer 1897", got, err)
 	}
 }
+
+func TestExecuteCallbackPanicRestoresCallerExecutionStack(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	callerStack, err := NewExecutionStack(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sentinel := object.Object{Kind: object.IntegerKind, Value: int64(1897)}
+	if err := callerStack.Push(sentinel); err != nil {
+		t.Fatal(err)
+	}
+	context.ExecutionStack = callerStack
+
+	registry := NewOperatorRegistry()
+	if err := registry.Register("increment-1897-panic-with-caller-stack", func(*ExecutionContext) error {
+		panic("increment 1897 callback panic")
+	}); err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "increment-1897-panic-with-caller-stack"},
+		{Kind: object.StringKind, Value: object.StringFromText("pending")},
+	}})
+	if err == nil || !strings.Contains(err.Error(), "increment 1897 callback panic") {
+		t.Fatalf("Execute error = %v, want contextual callback-panic error", err)
+	}
+	if context.ExecutionStack != callerStack {
+		t.Fatal("caller execution-stack attachment was not restored after callback panic")
+	}
+	if callerStack.Len() != 1 {
+		t.Fatalf("caller execution-stack depth = %d, want 1", callerStack.Len())
+	}
+	if got, err := callerStack.Pop(); err != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+		t.Fatalf("caller execution-stack sentinel = %#v, %v; want %#v", got, err, sentinel)
+	}
+	if interpreter.ExecutionStack.Len() != 0 {
+		t.Fatalf("interpreter execution stack retained %d objects after panic", interpreter.ExecutionStack.Len())
+	}
+	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Fatalf("interpreter execution backing slot %d retained panic-path reference: %#v", index, value)
+		}
+	}
+	if context.executionGuard.isActive() {
+		t.Fatal("execution guard remained active after callback panic")
+	}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1898)},
+	}}); err != nil {
+		t.Fatalf("interpreter reuse after panic: %v", err)
+	}
+	if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(1898) {
+		t.Fatalf("interpreter reuse result = %#v, %v; want integer 1898", got, err)
+	}
+}
