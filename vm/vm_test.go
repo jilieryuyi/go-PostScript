@@ -32278,6 +32278,78 @@ func TestReadLineOperatorTerminatorsAndBoundaries(t *testing.T) {
 			t.Fatalf("readline = %q, %v; want %q, %v", got, terminated, tc.want, tc.terminated)
 		}
 	}
+	t.Run("target access modes", func(t *testing.T) {
+		for _, mode := range []object.Access{object.ReadWrite, object.ReadOnly, object.ExecuteOnly, object.NoAccess} {
+			mode := mode
+			t.Run(fmt.Sprintf("access-%d", mode), func(t *testing.T) {
+				file, err := object.NewFile(strings.NewReader("line\n"), nil, nil, object.FileReadOnly)
+				if err != nil {
+					t.Fatal(err)
+				}
+				target := object.NewString(make([]byte, 8))
+				observer, err := target.Slice(0, target.Len())
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := target.SetAccess(mode); err != nil {
+					t.Fatal(err)
+				}
+				context.OperandStack.values = nil
+				if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+					t.Fatal(err)
+				}
+				if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: target}); err != nil {
+					t.Fatal(err)
+				}
+				beforeStack := append([]object.Object(nil), context.OperandStack.values...)
+				beforeBytes, err := observer.Bytes()
+				if err != nil {
+					t.Fatal(err)
+				}
+				program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "readline", Executable: true}}}
+				err = interpreter.Execute(program)
+				if mode == object.ReadWrite {
+					if err != nil {
+						t.Fatalf("readline with ReadWrite target: %v", err)
+					}
+					if context.OperandStack.Len() != 2 {
+						t.Fatalf("readline successful stack = %#v; want substring and true", context.OperandStack.values)
+					}
+					result, flag := context.OperandStack.values[0], context.OperandStack.values[1]
+					if result.Kind != object.StringKind || flag.Kind != object.BooleanKind || flag.Value != true {
+						t.Fatalf("readline result = %#v / %#v; want string / true", result, flag)
+					}
+					got, bytesErr := result.Value.(*object.String).Bytes()
+					if bytesErr != nil || string(got) != "line" {
+						t.Fatalf("readline substring = %q, %v; want line", got, bytesErr)
+					}
+					backing, bytesErr := observer.Bytes()
+					if bytesErr != nil || string(backing[:4]) != "line" {
+						t.Fatalf("readline backing bytes = %q, %v; want line prefix", backing, bytesErr)
+					}
+					return
+				}
+				if err == nil {
+					t.Fatalf("readline unexpectedly accepted target access %d", mode)
+				}
+				if !reflect.DeepEqual(context.OperandStack.values, beforeStack) {
+					t.Fatalf("readline changed operands after target access error: got %#v, want %#v", context.OperandStack.values, beforeStack)
+				}
+				afterBytes, bytesErr := observer.Bytes()
+				if bytesErr != nil || !bytes.Equal(afterBytes, beforeBytes) {
+					t.Fatalf("readline changed target bytes: got %q, err=%v; want %q", afterBytes, bytesErr, beforeBytes)
+				}
+				if target.Access() != mode {
+					t.Fatalf("readline changed target access to %d; want %d", target.Access(), mode)
+				}
+				next, readErr := readStreamByte(file, "test")
+				if readErr != nil || next != 'l' {
+					t.Fatalf("readline consumed input before rejecting access: next=%q, err=%v; want l", next, readErr)
+				}
+			})
+		}
+	})
+
 }
 
 func TestReadLinePreservesByteAfterBareCRAndRejectsFullBuffer(t *testing.T) {
