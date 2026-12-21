@@ -2521,3 +2521,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
 - [ ] Hosted CI status pending.
 - Plan archive: docs/plans/2026-12-22-flushfile-reader-error-recovery-increment-2065.md.
+## Increment 2066 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added end-to-end pushback → flushfile → read EOF → repeated read EOF lifecycle regression.
+- [x] Asserted UnreadByte is unavailable after flushfile and underlying closer runs exactly once.
+- [x] No production change required; current File.Flush and readStreamByte behavior satisfies the tested contract.
+- [x] Reused vm/vm_test.go existing flushfile group; no new test file.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
+- [ ] Hosted CI pending.
+- Plan archive: docs/plans/2026-12-22-flushfile-pushback-repeated-eof-increment-2066.md.
