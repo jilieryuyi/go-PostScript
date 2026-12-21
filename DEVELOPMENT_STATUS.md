@@ -4384,3 +4384,11 @@
 - [ ] gofmt and test/analysis gates.
 - [ ] Hosted CI reconciliation.
 - Plan: docs/plans/2026-12-21-object-file-close-contract-increment-1722.md.
+
+
+## Increment 1723 — IMPLEMENTED / CI PENDING
+- [x] Shared endpoint pushback/append ordering regression added.
+- [x] Zero-byte shared write stable-EOF regression added.
+- [ ] Formatting and execution gates remain pending; no local test execution claimed.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: docs/plans/2026-12-21-object-file-state-transitions-increment-1723.md.
