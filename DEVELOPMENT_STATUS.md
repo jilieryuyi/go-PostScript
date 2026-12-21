@@ -1044,3 +1044,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - Test commit: `90f9affb7b6bec5e4a7c60d5eb50ec8285391de6`; plan commit: `9e433d29d848f05c61000a207cdf36f0cea04a88`; index commit: `3a0780989bed0759235bae55934aaf3f2442ed75`. Implementation 100%; validation pending.
 - Plan: `docs/plans/2026-12-22-empty-procedure-marker-only-scheduling-increment-1881.md`.
 
+
+## Increment 1882 — IMPLEMENTED / VALIDATION PENDING
+- [x] Reused existing `vm/vm_test.go`; no new test file.
+- [x] Added nil-receiver safety assertions for all execution-stack operations and bulk scheduling.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, Lexer/Parser coverage gates, and hosted CI acceptance.
+- Test commit: `45a550b15e4c3a077e3de4e8c81095ed2a272254`; plan commit: `1caa175dcac6bb06d1d40e478871c1f9b71b3e01`; index commit: `b84d87d046b5951daa2a64a85eac3c4d3932e8e2`. Implementation 100%; validation pending.
+- Plan: `docs/plans/2026-12-22-nil-execution-stack-receiver-increment-1882.md`.
+
