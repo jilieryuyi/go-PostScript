@@ -1539,3 +1539,14 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Local formatting, focused/full tests, Race, configured Fuzz, Vet, hosted CI completion.
 - [ ] Validation pending; docs-only change does not trigger Go CI.
 - Audit: docs/plans/2026-12-22-string-name-lexer-byte-semantics-audit-increment-1945.md.
+
+
+## Increment 1946 — IMPLEMENTATION / AUDIT COMPLETE / VALIDATION PENDING
+- [x] `write` byte-range validation and success-only operand consumption reviewed.
+- [x] `writestring` raw-byte output and `writehexstring` uppercase encoding reviewed.
+- [x] Empty input, short write, invalid count, and data-plus-error semantics reviewed.
+- [x] Added consolidated regression coverage for both string-writing operators when a writer publishes bytes and returns an error.
+- [x] No extra test file created; coverage added to `vm/vm_test.go`.
+- [ ] Local formatting, focused/full tests, Race, configured Fuzz, Vet, hosted CI completion.
+- [ ] Validation pending; no local Go execution is claimed.
+- Audit: docs/plans/2026-12-22-file-write-operator-semantics-increment-1946.md.
