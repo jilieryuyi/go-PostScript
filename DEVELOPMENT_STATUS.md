@@ -2953,3 +2953,12 @@
 - [x] Existing vm/vm_test.go reused; no production changes.
 - [ ] Hosted CI acceptance.
 - Plan: `docs/plans/2026-12-21-postscript-string-access-aliasing-increment-1556.md`.
+
+
+## Increment 1557 — IMPLEMENTED / CI PENDING
+- [x] Search/anchorsearch empty and boundary semantics covered.
+- [x] Repeated-match first-occurrence and anchor-only behavior covered.
+- [x] Result-stack overflow preserves operands and source bytes.
+- [x] Existing vm/vm_test.go reused; no production changes.
+- [ ] Hosted CI acceptance.
+- Plan: `docs/plans/2026-12-21-postscript-search-boundaries-increment-1557.md`.
