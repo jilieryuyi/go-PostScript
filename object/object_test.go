@@ -14400,6 +14400,7 @@ type sharedFlushAppendStream struct {
 	closeReadable string
 	writeLimit    int
 	writeErr      error
+	flushLimit    int
 }
 
 func (s *sharedFlushAppendStream) Read(p []byte) (int, error) {
@@ -14426,8 +14427,12 @@ func (s *sharedFlushAppendStream) Write(p []byte) (int, error) {
 
 func (s *sharedFlushAppendStream) Flush() error {
 	s.flushes++
-	s.readable = append(s.readable, s.staged...)
-	s.staged = nil
+	n := len(s.staged)
+	if s.flushLimit > 0 && n > s.flushLimit {
+		n = s.flushLimit
+	}
+	s.readable = append(s.readable, s.staged[:n]...)
+	s.staged = s.staged[n:]
 	return s.flushErr
 }
 
@@ -19640,6 +19645,58 @@ func TestFileReadWriteSharedFailedFlushAfterObservedEOFExposesPublishedBytes(t *
 	}
 	if n, err := file.Read(data[:]); n != 0 || err != io.EOF {
 		t.Fatalf("Read after published bytes = %d, %v; want EOF", n, err)
+	}
+}
+
+func TestFileReadWriteSharedPartialFailedFlushCanRetryWithoutLosingData(t *testing.T) {
+	flushErr := errors.New("partial flush failed")
+	stream := &sharedFlushAppendStream{
+		readable:   []byte("old"),
+		staged:     []byte("new"),
+		flushErr:   flushErr,
+		flushLimit: 2,
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var data [3]byte
+	if n, err := file.Read(data[:]); n != 3 || err != nil || string(data[:]) != "old" {
+		t.Fatalf("initial Read = %d, %q, %v; want 3, old, nil", n, data[:n], err)
+	}
+	if n, err := file.Read(data[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read at initial EOF = %d, %v; want EOF", n, err)
+	}
+	if err := file.Flush(); !errors.Is(err, flushErr) {
+		t.Fatalf("first Flush = %v; want %v", err, flushErr)
+	}
+	if string(stream.readable) != "ne" || string(stream.staged) != "w" {
+		t.Fatalf("after partial failed Flush: readable=%q staged=%q; want ne/w", stream.readable, stream.staged)
+	}
+	if file.eof || file.pendingErr == io.EOF {
+		t.Fatalf("partial failed Flush retained stale EOF: eof=%v pendingErr=%v", file.eof, file.pendingErr)
+	}
+	if n, err := file.Read(data[:]); n != 2 || err != nil || string(data[:n]) != "ne" {
+		t.Fatalf("Read published prefix = %d, %q, %v; want 2, ne, nil", n, data[:n], err)
+	}
+	if n, err := file.Read(data[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after published prefix = %d, %v; want EOF", n, err)
+	}
+
+	stream.flushErr = nil
+	stream.flushLimit = 0
+	if err := file.Flush(); err != nil {
+		t.Fatalf("retry Flush: %v", err)
+	}
+	if stream.flushes != 2 || len(stream.readable) != 0 || len(stream.staged) != 0 {
+		t.Fatalf("after retry: flushes=%d readable=%q staged=%q; want 2 and both buffers empty", stream.flushes, stream.readable, stream.staged)
+	}
+	if !file.eof || file.pendingErr != io.EOF {
+		t.Fatalf("state after retry = eof:%v pendingErr:%v; want EOF", file.eof, file.pendingErr)
+	}
+	if n, err := file.Read(data[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after retry Flush = %d, %v; want stable EOF", n, err)
 	}
 }
 
