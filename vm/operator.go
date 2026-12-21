@@ -3137,8 +3137,7 @@ func operatorRCheck(c *ExecutionContext) error {
 			if !ok || file == nil {
 				return false, fmt.Errorf("vm: rcheck has malformed file")
 			}
-			access := file.Access()
-			return !file.IsClosed() && (access == object.FileReadOnly || access == object.FileReadWrite), nil
+			return file.CanRead(), nil
 		default:
 			return true, nil
 		}
@@ -3171,8 +3170,7 @@ func operatorWCheck(c *ExecutionContext) error {
 			if !ok || file == nil {
 				return false, fmt.Errorf("vm: wcheck has malformed file")
 			}
-			access := file.Access()
-			return !file.IsClosed() && (access == object.FileWriteOnly || access == object.FileReadWrite), nil
+			return file.CanWrite(), nil
 		default:
 			return false, nil
 		}
