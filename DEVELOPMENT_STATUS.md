@@ -2126,3 +2126,14 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Hosted CI terminal result pending for the final source SHA.
 - Test commits: 8f1b362cd70906c9f7fbca77cf4e68e30fb07b14, b6ce57123a850cbf0c486f7a7a29aa26d32704f6.
 - Plan archive: docs/plans/2026-12-22-procedure-array-cross-kind-copy-increment-1998.md.
+
+
+## Increment 1999 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added Procedure copy source-length overflow coverage.
+- [x] Added destination-first access error precedence coverage (ReadOnly destination and NoAccess source).
+- [x] Verified both failures preserve the full operand stack and destination children.
+- [x] Tests remain grouped in vm/vm_test.go; no production change or additional test file.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
+- [ ] Hosted CI terminal result pending for final source SHA.
+- Test commit: b0b9b3df250d37a15989792333027d631ff58764.
+- Plan archive: docs/plans/2026-12-22-procedure-copy-capacity-access-increment-1999.md.
