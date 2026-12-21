@@ -221,7 +221,10 @@ func (f *File) BytesAvailable() (int64, error) {
 	// A deferred non-EOF error is delivered before the underlying reader is
 	// consulted again. Bytes behind that error are therefore not immediately
 	// readable until the caller has observed the error.
-	if f.pendingErr != nil && f.pendingErr != io.EOF && !f.hasPending {
+	if f.pendingErr != nil && f.pendingErr != io.EOF {
+		if f.hasPending {
+			return 1, nil
+		}
 		return 0, nil
 	}
 	available := -1
