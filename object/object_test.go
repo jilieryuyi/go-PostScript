@@ -18534,3 +18534,76 @@ func TestReadWriteFileRecoversSharedEOFAfterPartialWriteError(t *testing.T) {
 		t.Fatalf("Read after appended byte = %d, %v; want EOF", n, err)
 	}
 }
+
+
+type sharedWriteCountStream struct {
+	writeCount int
+	writeErr   error
+	data       []byte
+}
+
+func (s *sharedWriteCountStream) Read(p []byte) (int, error) {
+	if len(s.data) == 0 {
+		return 0, io.EOF
+	}
+	n := copy(p, s.data)
+	s.data = s.data[n:]
+	return n, nil
+}
+
+func (s *sharedWriteCountStream) Write(p []byte) (int, error) {
+	n := s.writeCount
+	if n >= 0 && n <= len(p) {
+		s.data = append(s.data, p[:n]...)
+	}
+	return n, s.writeErr
+}
+
+func (s *sharedWriteCountStream) Len() int { return len(s.data) }
+
+func TestReadWriteFileDoesNotClearSharedEOFWithoutSuccessfulWriteBytes(t *testing.T) {
+	writeErr := errors.New("zero-byte shared write failure")
+	tests := []struct {
+		name       string
+		writeCount int
+		writeErr   error
+		wantErr    error
+	}{
+		{name: "zero bytes with error", writeCount: 0, writeErr: writeErr, wantErr: writeErr},
+		{name: "zero bytes short write", writeCount: 0, wantErr: io.ErrShortWrite},
+		{name: "invalid count", writeCount: 2, wantErr: errors.New("invalid count")},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stream := &sharedWriteCountStream{writeCount: tt.writeCount, writeErr: tt.writeErr}
+			file, err := NewFile(stream, stream, nil, FileReadWrite)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var one [1]byte
+			if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+				t.Fatalf("initial Read = %d, %v; want EOF", n, err)
+			}
+
+			n, writeErr := file.Write([]byte("x"))
+			if n != 0 {
+				t.Fatalf("Write count = %d; want 0", n)
+			}
+			if tt.name == "invalid count" {
+				if writeErr == nil || !strings.Contains(writeErr.Error(), "invalid count") {
+					t.Fatalf("Write error = %v; want invalid count error", writeErr)
+				}
+			} else if !errors.Is(writeErr, tt.wantErr) {
+				t.Fatalf("Write error = %v; want %v", writeErr, tt.wantErr)
+			}
+
+			if available, err := file.BytesAvailable(); err != nil || available != -1 {
+				t.Fatalf("BytesAvailable after unsuccessful Write = %d, %v; want -1, nil", available, err)
+			}
+			if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+				t.Fatalf("Read after unsuccessful Write = %d, %v; want stable EOF", n, err)
+			}
+		})
+	}
+}
