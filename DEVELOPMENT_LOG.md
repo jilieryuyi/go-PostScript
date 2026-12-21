@@ -5035,3 +5035,9 @@
 - Added regression with sharedFlushAppendStream: initial data is consumed through EOF, output Flush publishes staged data, and input drain consumes that data before latching EOF again.
 - Reused object/object_test.go; no additional test file.
 - Test execution, race/fuzz/Vet/coverage, and hosted CI validation remain pending.
+
+## 2026-12-22 — Increment 1851: shared Flush error after publication
+- Fixed stale EOF retention when a shared endpoint publishes bytes during Flush but then returns an error.
+- The original Flush error is still returned and input draining remains skipped; stale read-side EOF is invalidated so published bytes can be consumed.
+- Added regression in object/object_test.go using sharedFlushAppendStream; no new test file.
+- Test execution and hosted CI acceptance remain pending.
