@@ -2560,3 +2560,12 @@
 - Added empty-array and nested composite reference identity cases.
 - Reused vm/vm_test.go; no production code changes.
 - Hosted CI validation pending.
+
+
+## 2026-12-21 — Increment 1552 interval integer extremes
+- Added MinInt64/MaxInt64 interval start and count coverage for array/string getinterval.
+- Added extreme start cases for array/string putinterval.
+- Verified failed operations preserve operand stacks and destination storage.
+- Verified zero-length getinterval at the exact end for arrays and strings.
+- Reused vm/vm_test.go; no production code changes.
+- Hosted CI validation pending.
