@@ -4726,3 +4726,4 @@
 - Verified bytesavailable does not consume deferred EOF; the following read observes EOF and closes exactly once.
 - Reused vmCountingCloser and the existing VM test file; no production code or helper file added.
 - Validation and hosted CI remain pending; no test success is claimed.
+- Source commit: 45663a31b0e590020db5cedfb4a82809e62be425; CI run #5160 is queued.
