@@ -45971,7 +45971,6 @@ func TestSearchStringViewAccessRestrictionsAreIndependent(t *testing.T) {
 	}
 }
 
-
 func TestMarkOperatorsRespectStackCapacityAndPreserveFailures(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 
