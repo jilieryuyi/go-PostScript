@@ -4897,3 +4897,10 @@
 - Verified successful byte progress clears stale EOF while the write result remains visible, and only the written prefix is subsequently readable.
 - Reused `object/object_test.go`; no production change or additional test file.
 - Formatting, Go tests, race, fuzz, Vet, coverage, and hosted CI validation remain pending; no pass is claimed.
+
+
+## 2026-12-22 — Increment 1829: release pushback and deferred EOF after failed Close flush
+- Added a combined ReadWrite Close regression with a pushed-back byte, deferred EOF, and output Flush failure.
+- Verified terminal Close still attempts the underlying Close, returns the flush error, releases all endpoints and wrapper state, and remains idempotent.
+- Reused `object/object_test.go`; no production change or additional test file.
+- Formatting, Go tests, race, fuzz, Vet, coverage, and hosted CI validation remain pending; no pass is claimed.

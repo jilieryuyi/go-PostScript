@@ -5031,3 +5031,12 @@
 - [x] 复用现有测试文件，无新增文件、无生产代码变更。
 - [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、Lexer/Parser 覆盖率及 hosted CI 验收。
 - 计划：`docs/plans/2026-12-22-shared-eof-partial-write-invalidation-increment-1828.md`。实现完成度 100%，验证待完成。
+
+
+## Increment 1829 — Close releases pushback and deferred EOF after output flush failure
+- [x] 在现有 `object/object_test.go` 增加 ReadWrite 文件 Close 组合路径回归：UnreadByte + 延迟 EOF + 输出 Flush 失败。
+- [x] 验证 Close 即使输出 Flush 失败仍调用底层 Close、返回 Flush 错误并进入终态。
+- [x] 验证所有端点引用、pushback、延迟 EOF 状态均释放，重复 Close 不重复调用端点。
+- [x] 复用现有测试文件，无新增文件、无生产代码变更。
+- [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、Lexer/Parser 覆盖率及 hosted CI 验收。
+- 计划：`docs/plans/2026-12-22-close-pushback-deferred-eof-flush-failure-increment-1829.md`。实现完成度 100%，验证待完成。
