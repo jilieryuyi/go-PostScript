@@ -8527,3 +8527,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 对比 `io.Reader` 合法的 `n>0, io.EOF` 返回与普通分离 EOF：`readstring` 单字节 exact-fit、`readhexstring` 最后一 nibble 组成完整字节并同时返回 EOF。
 - 两个路径均确认完整字符串结果不提前触发关闭；下一次 `read` 才消费 File 层延迟 EOF 并触发一次关闭。
 - 测试继续集中在 `vm/vm_test.go`，无生产代码变更。CI 队列仍在积压，继续推进其他增量。
+
+
+## Increment 1818 — empty reader state invalidation
+
+- 新增 `emptyReadThenDataReader`，序列化提供 `A`、`(0,nil)`、`B` 三次读取。
+- 验证中间空读取清除 `canUnread`，`UnreadByte` 不得重放先前的 `A`；同时文件不进入 EOF/closed 状态，后续 `B` 可正常读取。
+- 测试放在现有 `object/object_test.go`，没有增加测试文件；未改生产代码。
