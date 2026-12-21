@@ -28143,3 +28143,32 @@ func TestBindTraversesReferenceBackedExecutableArraysAtomically(t *testing.T) {
 		}
 	})
 }
+
+
+func TestBindDetectsProcedureCyclesByStableCompositeIdentity(t *testing.T) {
+	context, err := NewExecutionContext(4, 2, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry := NewStandardOperatorRegistry()
+	if _, err := NewInterpreter(context, registry, 8); err != nil {
+		t.Fatal(err)
+	}
+	identity := &object.Identity{}
+	rootChildren := make([]object.Object, 1)
+	nestedChildren := make([]object.Object, 1)
+	root := object.Object{Kind: object.ProcedureKind, Executable: true, Identity: identity, Children: rootChildren}
+	nested := object.Object{Kind: object.ProcedureKind, Executable: true, Identity: identity, Children: nestedChildren}
+	rootChildren[0] = nested
+	nestedChildren[0] = root
+	if err := context.OperandStack.Push(root); err != nil {
+		t.Fatal(err)
+	}
+	if err := operatorBind(context); err == nil || !strings.Contains(err.Error(), "cyclic") {
+		t.Fatalf("bind error = %v, want stable-identity cycle error", err)
+	}
+	got, err := context.OperandStack.Peek(0)
+	if err != nil || got.Identity != identity || len(got.Children) != 1 || got.Children[0].Identity != identity || len(got.Children[0].Children) != 1 {
+		t.Fatalf("procedure graph changed on cycle failure: %#v, %v", got, err)
+	}
+}
