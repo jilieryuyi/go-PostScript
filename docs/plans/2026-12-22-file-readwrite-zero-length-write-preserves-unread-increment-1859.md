@@ -17,4 +17,9 @@ Specify and test that a zero-length Write is a no-op for the read-side pushback 
 - [ ] Run gofmt and focused/full Go tests.
 - [ ] Run Race, configured Fuzz, Vet, coverage gates, and hosted CI; repair failures without stopping development.
 
-Status: planned; implementation pending.
+## Validation status
+- Source commit `87b412d7` is covered by Go CI #5252 (`50861616826`); its `test` job is queued and has no executed steps.
+- Prior runs #5248 (`50860802527`), #5249 (`50860997589`), and #5250 (`50861303375`) also remain queued with no executed steps.
+- Local Go validation remains pending because the execution environment previously failed DNS resolution for github.com. No test or formatting pass is claimed.
+
+Status: implementation committed; validation pending.
