@@ -1150,3 +1150,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] No production change and no additional test file.
 - [ ] gofmt, focused/full tests, Race, Fuzz, Vet, coverage gates, and hosted CI.
 - Plan: docs/plans/2026-12-22-nested-dictionary-stack-replacement-increment-1893.md.
+
+
+## Increment 1894 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added nested independent-context ExecutionStack replacement rollback regression in existing vm/vm_test.go.
+- [x] Verifies the nested integrity failure restores context stack identity and does not corrupt outer execution or the replacement's sentinel contents.
+- [x] No production change and no additional test file.
+- [ ] gofmt, focused/full tests, Race, Fuzz, Vet, coverage gates, and hosted CI.
+- Plan: docs/plans/2026-12-22-nested-execution-stack-replacement-increment-1894.md.

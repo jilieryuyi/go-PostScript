@@ -21228,6 +21228,87 @@ func TestNestedIndependentContextOperandStackReplacementRollbackIsIsolated(t *te
 	}
 }
 
+func TestNestedIndependentContextExecutionStackReplacementRollbackIsIsolated(t *testing.T) {
+	primaryContext, err := NewExecutionContext(8, 4, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	secondaryContext, err := NewExecutionContext(8, 4, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	primaryExecution := primaryContext.ExecutionStack
+	secondaryExecution := secondaryContext.ExecutionStack
+	registry := NewOperatorRegistry()
+	var secondary *Interpreter
+	var nestedErr error
+	var replacement *ExecutionStack
+	if err := registry.Register("increment-1894-nested-replace-execution-stack", func(*ExecutionContext) error {
+		nestedErr = secondary.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.OperatorKind, Value: "increment-1894-replace-execution-stack"},
+		}})
+		return nil // The outer callback intentionally handles the nested failure.
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Register("increment-1894-replace-execution-stack", func(active *ExecutionContext) error {
+		var err error
+		replacement, err = NewExecutionStack(4)
+		if err != nil {
+			return err
+		}
+		if err := replacement.Push(object.Object{Kind: object.IntegerKind, Value: int64(18940)}); err != nil {
+			return err
+		}
+		active.ExecutionStack = replacement
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	primary, err := NewInterpreter(primaryContext, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	secondary, err = NewInterpreter(secondaryContext, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := primary.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "increment-1894-nested-replace-execution-stack"},
+		{Kind: object.IntegerKind, Value: int64(18941)},
+	}}); err != nil {
+		t.Fatalf("primary Execute after nested execution-stack replacement: %v", err)
+	}
+	if nestedErr == nil || nestedErr.Error() != "vm: operator replaced an execution context stack" {
+		t.Fatalf("nested Execute error = %v, want context-stack replacement integrity error", nestedErr)
+	}
+	if primaryContext.ExecutionStack != primaryExecution || secondaryContext.ExecutionStack != secondaryExecution {
+		t.Fatal("an original execution-stack identity was not restored")
+	}
+	if primary.ExecutionStack.Len() != 0 || secondary.ExecutionStack.Len() != 0 {
+		t.Fatalf("interpreter execution stacks retained work: primary=%d secondary=%d", primary.ExecutionStack.Len(), secondary.ExecutionStack.Len())
+	}
+	if replacement == nil || replacement.Len() != 1 {
+		t.Fatalf("replacement stack depth = %v, want preserved sentinel depth 1", replacement)
+	}
+	if got, err := replacement.Peek(0); err != nil || got.Kind != object.IntegerKind || got.Value != int64(18940) {
+		t.Fatalf("replacement stack sentinel = %#v, %v; want 18940", got, err)
+	}
+	if primaryContext.executionGuard.isActive() || secondaryContext.executionGuard.isActive() {
+		t.Fatal("execution guard remained active after nested execution-stack replacement")
+	}
+	if primaryExecution.Len() != 0 || secondaryExecution.Len() != 0 {
+		t.Fatalf("original execution stacks not empty: primary=%d secondary=%d", primaryExecution.Len(), secondaryExecution.Len())
+	}
+	if got, err := primaryContext.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(18941) {
+		t.Fatalf("primary result = %#v, %v; want 18941", got, err)
+	}
+	if secondaryContext.OperandStack.Len() != 0 {
+		t.Fatalf("secondary operand depth = %d, want 0", secondaryContext.OperandStack.Len())
+	}
+}
+
 func TestNestedIndependentContextDictionaryStackReplacementRollbackIsIsolated(t *testing.T) {
 	primaryContext, err := NewExecutionContext(8, 4, 16)
 	if err != nil {
