@@ -298,3 +298,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: docs/plans/2026-12-21-object-file-shared-write-zero-progress-eof-increment-1764.md.
+
+
+## Increment 1765 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added a ReadWrite Flush retry regression for transient buffered-input discard failure after successful output Flush.
+- [x] Verified failure is propagated without closing the file; retry repeats both phases and drains input.
+- [x] Verified Read after successful retry returns EOF.
+- [x] Reused object/object_test.go with a small adjacent helper; no additional test file or production change.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: docs/plans/2026-12-21-object-file-readwrite-flush-retry-after-discard-error-increment-1765.md.
