@@ -602,6 +602,6 @@ These are targeted implementation checkpoints, not a claim that the Type / Acces
 
 | Operator | LanguageLevel | Domain | Status | Verified behavior | Remaining work |
 | --- | --- | --- | --- | --- | --- |
-| token (string form) | 1 | String / Parsing | implemented | Parses one scalar or balanced composite, returns a shared post-string view and true; returns false for no token; preserves input on errors/overflow. | Hosted CI and file-form support after runtime File objects exist; full PLRM error audit before conformant. |
+| token (string form) | 1 | String / Parsing | implemented | Parses one scalar or balanced composite, returns a shared post-string view with inherited access and true; returns false for no token; preserves input on errors/overflow. | Hosted CI and file-form support after runtime File objects exist; full PLRM error audit before conformant. |
 
 The file-form overload is intentionally deferred; no File object is currently represented in the VM object model.
