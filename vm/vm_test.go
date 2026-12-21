@@ -28431,3 +28431,34 @@ func TestBindRejectsCyclicBOSExecutableArrayWithoutMutation(t *testing.T) {
 		t.Fatalf("BOS self-reference changed after failed bind: %#v", after[0])
 	}
 }
+
+func TestDelegatedOperatorHelpersRejectIncompleteContexts(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	names := []string{
+		"add", "sub", "mul", "and", "or", "xor",
+		"lt", "le", "gt", "ge", "atan", "exp",
+		"neg", "abs", "truncate", "idiv", "mod",
+		"not", "readonly", "executeonly", "noaccess",
+	}
+
+	for _, name := range names {
+		operator, ok := registry.operators[name]
+		if !ok {
+			t.Fatalf("standard operator %q is not registered", name)
+		}
+		t.Run(name+"/nil context", func(t *testing.T) {
+			if err := operator(nil); err == nil {
+				t.Fatal("operator accepted a nil execution context")
+			}
+		})
+		t.Run(name+"/missing operand stack", func(t *testing.T) {
+			context := &ExecutionContext{}
+			if err := operator(context); err == nil {
+				t.Fatal("operator accepted a missing operand stack")
+			}
+			if context.OperandStack != nil {
+				t.Fatal("failed operator unexpectedly initialized an operand stack")
+			}
+		})
+	}
+}

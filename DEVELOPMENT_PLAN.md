@@ -2799,3 +2799,12 @@
 - [x] Corrected the ReadOnly astore assertion and the expected forward-overlap string result.
 - [ ] Await a full hosted CI run for this repair commit; do not mark acceptance until the test, race, formatting, coverage, fuzz and vet gates complete.
 - Plan: `docs/plans/2026-12-21-vm-ci-regression-repair-increment-1584.md`.
+
+
+## Increment 1585 — delegated operator helper context-safety audit
+- [x] Audited standard operators that delegate directly to shared numeric, relational, boolean/bitwise, integer-division, and access-mode helpers.
+- [x] Confirmed each shared helper validates nil execution contexts and missing operand stacks before operand access.
+- [x] Added a table-driven direct-function regression matrix to existing vm/vm_test.go, bypassing registry-level prevalidation so helper guards are genuinely exercised.
+- [x] Kept all VM tests consolidated; no production change and no new test file.
+- [ ] Validate formatting, full tests, race, fuzz, Vet, and hosted CI; Increment 1584 CI #4121 is independently queued.
+- Plan: `docs/plans/2026-12-21-vm-delegated-helper-context-safety-increment-1585.md`.
