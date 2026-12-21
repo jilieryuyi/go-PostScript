@@ -2970,3 +2970,13 @@
 - gofmt, go test ./..., Race Detector, Lexer Fuzz, Parser source Fuzz, arbitrary token-stream Fuzz, go vet, and 100% Lexer/Parser statement-coverage gate all passed.
 - xcheck/rcheck/wcheck targeted conformance checkpoint accepted; full Type/Access domain remains open.
 - CI correction history: #4166 exposed the expected registry cardinality change (95→98); #4167/#4168/#4169 exposed a redundant blank line and invalid test helper name. All were corrected before #4183.
+
+
+## 2026-12-21 — Increment 1592: string token operator
+- 新增并注册 LanguageLevel 1 字符串形式 token 操作符。
+- 复用 lexer/parser/object conversion，只扫描一个顶层对象；对数组、过程、字典按嵌套分隔符平衡后解析。
+- 成功时返回 object/post-string/true；post-string 使用 object.String.Slice 共享原字符串存储并继承访问权限；仅空白/注释返回 false。
+- 只在第一个对象完成后停止扫描，因此后续畸形源代码保留在 post-string，不阻止前一个 token 成功。
+- 词法/语法/访问失败及结果栈空间不足时保留输入操作数。
+- 回归测试集中在 vm/vm_test.go，未新增测试文件；实现提交 16b67a6，测试提交 579821f，CI 待验收。
+- 当前范围只实现 string 形式；file 形式依赖尚未建立的运行时 File 对象，明确延期。
