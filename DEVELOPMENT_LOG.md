@@ -4853,3 +4853,11 @@
 - Asserted successful operand consumption, terminal file state, exactly-once host close, and idempotent Close.
 - Reused vm/vm_test.go; no production change or extra test file.
 - Formatting, tests, and hosted CI validation pending; no test success is claimed.
+
+
+## 2026-12-22 — Increment 1811: closefile after failed flushfile on deferred input
+- Audited the existing flushfile test, which verifies preservation of pushed-back input and a deferred reader error, and the closefile lifecycle tests.
+- Added an end-to-end operator sequence: a data-plus-error read, UnreadByte, failed flushfile, then closefile without consuming the retained wrapper state first.
+- Verified flushfile leaves the operand and file open; closefile consumes the operand, closes the underlying resource exactly once, and remains idempotent.
+- Reused vm/vm_test.go; no production change or additional test file.
+- Formatting, tests, and hosted CI validation pending; no test success is claimed.

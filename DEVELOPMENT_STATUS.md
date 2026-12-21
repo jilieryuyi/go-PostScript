@@ -728,3 +728,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Formatting, Go tests, and quality gates pending.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: \`docs/plans/2026-12-22-closefile-deferred-read-error-increment-1810.md\`.
+
+
+## Increment 1811 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added cross-operator regression for failed flushfile followed by closefile with pushback and deferred read error retained.
+- [x] Verified operand preservation on flushfile failure and exactly-once resource release on closefile.
+- [x] Reused \`vm/vm_test.go\`; no production change or extra test file.
+- [ ] Formatting, Go tests, and quality gates pending.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: \`docs/plans/2026-12-22-closefile-after-flushfile-error-increment-1811.md\`.

@@ -4976,3 +4976,13 @@
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, and lexer/parser coverage gates.
 - [ ] Hosted CI monitoring and remediation.
 - Plan: \`docs/plans/2026-12-22-closefile-deferred-read-error-increment-1810.md\`.
+
+
+## Increment 1811 — closefile after failed flushfile on deferred input
+- [x] Audited existing flushfile pushback/deferred-error and closefile lifecycle tests.
+- [x] Added the combined operator sequence: deferred reader error + pushback, failed flushfile, then successful closefile.
+- [x] Verified failed flushfile preserves operand/file lifecycle and closefile closes exactly once and consumes the operand.
+- [x] Reused \`vm/vm_test.go\`; no new test file or production change.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, and lexer/parser coverage gates.
+- [ ] Hosted CI monitoring and remediation.
+- Plan: \`docs/plans/2026-12-22-closefile-after-flushfile-error-increment-1811.md\`.
