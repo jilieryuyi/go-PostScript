@@ -5059,3 +5059,11 @@
 - Verified empty Flush preserves stable EOF, accepted Write clears EOF, and the subsequent Flush consumes the newly published bytes exactly once (`oldnew`), drains buffers, restores EOF, and leaves the file open.
 - Reused object/object_test.go and the existing sharedFlushAppendStream; no production change or additional test file.
 - Local formatting/tests and hosted CI acceptance remain pending.
+
+
+## 2026-12-22 — Increment 1876: zero-progress shared write preserves deferred EOF and pushback
+- Reused `partialWriteSharedStream` in the existing `object/object_test.go`; no new test file.
+- Covered a shared ReadWrite endpoint after data+EOF and UnreadByte, followed by a zero-progress Write.
+- Asserted the short-write error does not clear deferred EOF or pushed-back data; BytesAvailable reports only the pushed-back byte, which is delivered before stable EOF.
+- No production change was required by this regression. Local formatting/tests and hosted CI acceptance remain pending.
+
