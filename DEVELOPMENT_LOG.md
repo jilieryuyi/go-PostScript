@@ -3645,3 +3645,5 @@
 - Kept tests in `vm/vm_test.go` without creating another test file.
 - Plan: `docs/plans/2026-12-21-vm-bos-ascii-composite-continuity-increment-1675.md`.
 - Hosted CI validation pending.
+
+- Follow-up review: use the operand stack's `Clear()` API between repeated token calls instead of mutating its backing slice directly; removed an unnecessary header variable.

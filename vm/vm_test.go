@@ -32753,7 +32753,6 @@ func TestTokenFileOperatorBOSFollowedByASCIIComposites(t *testing.T) {
 	}
 	for _, encoding := range encodings {
 		for _, extended := range []bool{false, true} {
-			headerName := "normal"
 			t.Run(encoding.name+"/"+map[bool]string{false: "normal", true: "extended"}[extended], func(t *testing.T) {
 				var source []byte
 				if extended {
@@ -32795,7 +32794,7 @@ func TestTokenFileOperatorBOSFollowedByASCIIComposites(t *testing.T) {
 					if token.Kind != wantKind || flag.Kind != object.BooleanKind || flag.Value != true {
 						t.Fatalf("%s result = %#v / %#v; want %s / true", label, token, flag, wantKind)
 					}
-					context.OperandStack.values = nil
+					context.OperandStack.Clear()
 					return token
 				}
 				bos := readToken("BOS", object.ArrayKind)
@@ -32817,7 +32816,6 @@ func TestTokenFileOperatorBOSFollowedByASCIIComposites(t *testing.T) {
 				if file.IsClosed() {
 					t.Fatal("file closed before all consecutive composite tokens were read")
 				}
-				_ = headerName
 			})
 		}
 	}
