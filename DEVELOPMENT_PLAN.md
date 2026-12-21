@@ -2651,3 +2651,8 @@
 - [x] Hosted run #4028 exposed trailing whitespace on a blank line in object/dictionary_test.go; formatting check failed and test step was skipped.
 - [x] Removed trailing whitespace from the touched consolidated VM and dictionary test files.
 - [ ] Verify formatting and complete test stages on a subsequent isolated CI run.
+
+### Increment 1563 CI compile repair
+- [x] Hosted #4028 found two malformed test composite literals missing the explicit object.Object type in VM dictionary-copy error cases.
+- [x] Corrected both test fixtures; production code is unchanged.
+- [ ] Verify full test, race, and vet stages on the newest isolated CI run.
