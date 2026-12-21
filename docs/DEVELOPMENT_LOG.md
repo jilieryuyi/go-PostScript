@@ -8541,3 +8541,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 审计发现 `File.Flush` 通过 `io.Copy(io.Discard, f.reader)` drain 输入；底层 Reader 若持续返回 `(0,nil)`，`io.Copy` 可能无界循环。
 - 改为显式读取循环：连续 100 次 `(0,nil)` 返回 `io.ErrNoProgress`；收到数据会重置计数；EOF 标记 drain 完成；非 EOF 错误原样返回；非法 n 返回带上下文错误。
 - 失败时不清除 wrapper pushback 状态；测试先推回 A，触发 100 次空读取后失败，再让 Reader 返回 B+EOF，确认重试成功并丢弃 wrapper 输入。
+
+
+## Increment 1820 — flushfile data-plus-error retry
+
+- 使用 `sequenceFileReader` 先交付一字节并建立 wrapper pushback，再让 Flush 底层 drain 直接返回 `n>0` 与瞬时错误，之后提供剩余数据和 EOF。
+- 首次 Flush 返回错误但不清除 pushback；再次 Flush 从底层当前流位置继续排空，清除 wrapper pushback 并记录 EOF；后续 Read 稳定返回 EOF。
+- 测试集中放在 `object/object_test.go`，无生产代码改动。CI 队列仍待消化。
