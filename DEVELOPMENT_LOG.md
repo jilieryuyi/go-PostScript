@@ -3437,3 +3437,11 @@
 - Reused vm/vm_test.go; no new test file/helper.
 - Plan: docs/plans/2026-12-21-file-token-truncated-bos-atomicity-increment-1648.md.
 - Hosted CI validation pending.
+
+
+## 2026-12-21 — Increment 1649: BOS byte-order variants and extended header
+- Added file-form token integration coverage for BOS token types 128–131, checking the corresponding stream byte order and integer value.
+- Added an eight-byte extended-header case with 256 top-level records, checking array cardinality, final value, success flag, and trailing sentinel.
+- Reused vm/vm_test.go; no new test file/helper.
+- Plan: docs/plans/2026-12-21-file-token-bos-byte-order-extended-header-increment-1649.md.
+- Hosted CI validation pending.

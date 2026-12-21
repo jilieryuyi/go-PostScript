@@ -31708,3 +31708,105 @@ func TestTokenFileOperatorTruncatedBOSIsAtomic(t *testing.T) {
 		})
 	}
 }
+
+
+func TestTokenFileOperatorBOSByteOrdersAndExtendedHeader(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+	for _, encoding := range []struct {
+		tokenType byte
+		little    bool
+	}{{128, false}, {129, true}, {130, false}, {131, true}} {
+		t.Run(fmt.Sprintf("token-%d", encoding.tokenType), func(t *testing.T) {
+			source := []byte{encoding.tokenType, 1, 0, 12}
+			if encoding.little {
+				source[2], source[3] = 12, 0
+				source = append(source, 1, 0, 0, 0, 42, 0, 0, 0)
+			} else {
+				source = append(source, 1, 0, 0, 0, 0, 0, 0, 42)
+			}
+			source = append(source, 'x')
+			file, err := object.NewFile(bytes.NewReader(source), nil, nil, object.FileReadOnly)
+			if err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(4, 2, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, registry, 8)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+				t.Fatal(err)
+			}
+			if err := interpreter.Execute(program); err != nil {
+				t.Fatalf("file token BOS: %v", err)
+			}
+			if context.OperandStack.Len() != 2 {
+				t.Fatalf("stack depth = %d; want 2", context.OperandStack.Len())
+			}
+			sequence, flag := context.OperandStack.values[0], context.OperandStack.values[1]
+			if flag.Kind != object.BooleanKind || flag.Value != true {
+				t.Fatalf("BOS token flag = %#v; want true", flag)
+			}
+			if sequence.Kind != object.ArrayKind || len(sequence.Children) != 1 {
+				t.Fatalf("BOS token = %#v; want one-element array", sequence)
+			}
+			if got := sequence.Children[0]; got.Kind != object.IntegerKind || got.Value != int64(42) {
+				t.Fatalf("BOS integer = %#v; want 42", got)
+			}
+			next, err := readStreamByte(file, "test")
+			if err != nil || next != 'x' {
+				t.Fatalf("byte after BOS = %q, err=%v; want x", next, err)
+			}
+		})
+	}
+
+	t.Run("extended header", func(t *testing.T) {
+		const count = 256
+		const totalSize = 8 + count*8
+		source := []byte{128, 0, 1, 0, 0, 0, 0, 0}
+		source[4] = byte(totalSize >> 24)
+		source[5] = byte(totalSize >> 16)
+		source[6] = byte(totalSize >> 8)
+		source[7] = byte(totalSize)
+		for i := 0; i < count; i++ {
+			source = append(source, 1, 0, 0, 0, 0, 0, byte(i>>8), byte(i))
+		}
+		source = append(source, 'x')
+		file, err := object.NewFile(bytes.NewReader(source), nil, nil, object.FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		context, err := NewExecutionContext(4, 2, 32)
+		if err != nil {
+			t.Fatal(err)
+		}
+		interpreter, err := NewInterpreter(context, registry, 8)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+			t.Fatal(err)
+		}
+		if err := interpreter.Execute(program); err != nil {
+			t.Fatalf("file token extended BOS: %v", err)
+		}
+		if context.OperandStack.Len() != 2 {
+			t.Fatalf("extended BOS stack depth = %d; want 2", context.OperandStack.Len())
+		}
+		sequence, flag := context.OperandStack.values[0], context.OperandStack.values[1]
+		if flag.Kind != object.BooleanKind || flag.Value != true || sequence.Kind != object.ArrayKind || len(sequence.Children) != count {
+			t.Fatalf("extended BOS results = %#v / %#v; want %d-element array / true", sequence, flag, count)
+		}
+		if got := sequence.Children[count-1]; got.Kind != object.IntegerKind || got.Value != int64(count-1) {
+			t.Fatalf("last extended BOS object = %#v; want integer %d", got, count-1)
+		}
+		next, err := readStreamByte(file, "test")
+		if err != nil || next != 'x' {
+			t.Fatalf("byte after extended BOS = %q, err=%v; want x", next, err)
+		}
+	})
+}

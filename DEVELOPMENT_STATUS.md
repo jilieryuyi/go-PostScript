@@ -3817,3 +3817,13 @@
 - [ ] Targeted/full tests, gofmt, race, configured fuzz, Vet, and Lexer/Parser 100% coverage acceptance.
 - [ ] Hosted CI reconciliation and any required fixes.
 - Plan: docs/plans/2026-12-21-file-token-truncated-bos-atomicity-increment-1648.md.
+
+
+## Increment 1649 — IMPLEMENTED / CI PENDING
+- [x] Added file-form token coverage for BOS types 128–131 and their stream byte orders.
+- [x] Added extended-header coverage with 256 top-level integer records.
+- [x] Asserted array values, true result flags, and exact trailing sentinel preservation.
+- [x] Reused vm/vm_test.go; no new test file/helper.
+- [ ] Targeted/full tests, gofmt, race, configured fuzz, Vet, and Lexer/Parser 100% coverage acceptance.
+- [ ] Hosted CI reconciliation and any required fixes.
+- Plan: docs/plans/2026-12-21-file-token-bos-byte-order-extended-header-increment-1649.md.

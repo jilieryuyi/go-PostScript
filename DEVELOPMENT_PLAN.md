@@ -3459,3 +3459,14 @@
 - [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
 - [ ] Reconcile hosted CI and fix evidenced failures without stopping development.
 - Plan: docs/plans/2026-12-21-file-token-truncated-bos-atomicity-increment-1648.md.
+
+
+## Increment 1649 — BOS byte-order variants and extended header
+- [x] Cover file-form token types 128–131 with correct sequence metadata byte order.
+- [x] Verify each encoding yields integer 42 and a true flag.
+- [x] Cover an eight-byte extended header with 256 top-level integer records.
+- [x] Verify the final extended record and exact post-sequence sentinel.
+- [x] Reuse vm/vm_test.go; no new test file/helper.
+- [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
+- [ ] Reconcile hosted CI and fix evidenced failures without stopping development.
+- Plan: docs/plans/2026-12-21-file-token-bos-byte-order-extended-header-increment-1649.md.
