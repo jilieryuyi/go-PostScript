@@ -20,3 +20,5 @@ Make input flush failure transactional with respect to File's wrapper-level unre
 ## Commits
 - `e97ac41`: preserve pushback when input flush fails.
 - `39ebf90`: add failed-discard regression.
+- `41e1d8d`: cover short-discard failure.
+- `d83de87`: simplify and harden flush failure assertions.
