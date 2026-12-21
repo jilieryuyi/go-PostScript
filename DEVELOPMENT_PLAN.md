@@ -2917,7 +2917,7 @@
 
 ## Increment 1592 — string token operator
 - [x] Implement string-form token using the existing lexer/parser/object conversion pipeline.
-- [x] Add grouped tests for scalar/composite parsing, remainder sharing, no-token result, malformed tail, access errors, and stack capacity.
+- [x] Add grouped tests for scalar/composite parsing, remainder sharing/access inheritance, no-token result, malformed tail, access errors, and stack capacity.
 - [ ] Hosted CI acceptance.
 - Scope: file-form token deferred until runtime File objects exist.
 - Plan: docs/plans/2026-12-21-postscript-string-token-operator-increment-1592.md.
