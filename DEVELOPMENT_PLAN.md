@@ -6149,3 +6149,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Root procedure passed to `bind` must be writable.
 - [x] Nested procedures traversed by `bind` must be writable.
 - [x] ReadOnly root/nested rejection preserves stack and original procedure contents.
+
+## Increment 1973 — IMPLEMENTED / VALIDATION PENDING
+- [x] readonly/executeonly/noaccess validate procedure payloads before changing access metadata.
+- [x] xcheck/rcheck/wcheck reject malformed identity-bearing procedure payloads without consuming operands.
+- [x] Added grouped failure-atomicity coverage in vm/vm_test.go; no new test file.
+- [ ] Local gofmt, focused/full tests, Race, Fuzz, Vet, and coverage remain unexecuted.
+- [ ] Hosted CI acceptance pending; queued workflows are not treated as passing.
+- Plan: docs/plans/2026-12-22-procedure-access-operator-payload-validation-increment-1973.md.

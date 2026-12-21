@@ -3354,6 +3354,11 @@ func operatorAccess(c *ExecutionContext, access object.Access, operator string) 
 	if err != nil {
 		return err
 	}
+	if value.Kind == object.ProcedureKind {
+		if err := requireProcedure(value, operator); err != nil {
+			return err
+		}
+	}
 	value = normalizeRuntimeObject(value)
 	if err := restrictObjectAccess(&value, access, operator); err != nil {
 		return err
@@ -3374,7 +3379,12 @@ func operatorNoAccess(c *ExecutionContext) error {
 func operatorXCheck(c *ExecutionContext) error {
 	return unaryCheckOperator(c, "xcheck", func(value object.Object) (bool, error) {
 		switch value.Kind {
-		case object.NameKind, object.OperatorKind, object.ProcedureKind:
+		case object.ProcedureKind:
+			if err := requireProcedure(value, "xcheck"); err != nil {
+				return false, err
+			}
+			return true, nil
+		case object.NameKind, object.OperatorKind:
 			return true, nil
 		case object.ArrayKind, object.StringKind:
 			return value.Executable, nil
@@ -3388,6 +3398,9 @@ func operatorRCheck(c *ExecutionContext) error {
 	return unaryCheckOperator(c, "rcheck", func(value object.Object) (bool, error) {
 		switch value.Kind {
 		case object.ProcedureKind:
+			if err := requireProcedure(value, "rcheck"); err != nil {
+				return false, err
+			}
 			access := procedureAccess(value)
 			return access == object.ReadWrite || access == object.ReadOnly, nil
 		case object.ArrayKind:
@@ -3424,6 +3437,9 @@ func operatorWCheck(c *ExecutionContext) error {
 	return unaryCheckOperator(c, "wcheck", func(value object.Object) (bool, error) {
 		switch value.Kind {
 		case object.ProcedureKind:
+			if err := requireProcedure(value, "wcheck"); err != nil {
+				return false, err
+			}
 			return procedureAccess(value) == object.ReadWrite, nil
 		case object.ArrayKind:
 			array, ok := value.Value.(*object.Array)

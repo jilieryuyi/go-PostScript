@@ -1874,3 +1874,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Procedure-consumer audit found and fixed a `bind` permission gap: root and nested procedures now require write access before binding. Added root/nested ReadOnly rejection tests that verify stack and procedure contents remain unchanged.
 - Commits: `ed0c97b11114b48c5ca7444a53261a85effabeaa`, `a6a861bd47bcce6ad67acec8751cba7253647efa`, `106a2ef23a30c3a68ce190677e61e8749acfb7ba`.
 - [ ] Latest sampled Go CI #5410–#5415 is queued; no pass/fail conclusion is available.
+
+## Increment 1973 — IMPLEMENTED / VALIDATION PENDING
+- [x] Procedure access mutation operators validate malformed identity-bearing payloads before permission changes.
+- [x] Procedure xcheck/rcheck/wcheck validate payloads before introspection and preserve operands on failure.
+- [x] Tests consolidated in vm/vm_test.go.
+- [ ] Local formatting/tests/Race/Fuzz/Vet/coverage not executed.
+- [ ] Hosted Go CI result pending; inspect and repair concrete failures.
+- Plan: docs/plans/2026-12-22-procedure-access-operator-payload-validation-increment-1973.md.
