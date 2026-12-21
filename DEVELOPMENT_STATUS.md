@@ -3343,3 +3343,13 @@
 - [x] Add grouped type/identity/access/atomicity tests to vm/vm_test.go.
 - [ ] Hosted CI acceptance: formatting, full tests, Race, three Fuzz targets, Vet, and Lexer/Parser 100% statement coverage.
 - Plan: docs/plans/2026-12-21-postscript-file-type-access-introspection-increment-1595.md.
+
+
+## Increment 1595 — IMPLEMENTED / CI PENDING
+- [x] Added object.File.UnreadByte, limited to the most recently read byte; pushback is serialized with file operations and rejected after close or writes.
+- [x] Added standard readhexstring and readline operators.
+- [x] readhexstring skips PostScript whitespace, decodes mixed-case hex, pads an unmatched final high nibble with zero at EOF, and returns the decoded substring plus completion boolean.
+- [x] readline strips LF/CR/CRLF, pushes back the first byte after a bare CR, and returns only the bytes read.
+- [x] Added grouped pushback, decoding, invalid-input atomicity, newline, EOF, empty-line, and buffer-boundary tests.
+- [ ] Hosted CI acceptance: gofmt, full tests, Race, three Fuzz targets, Vet, Lexer/Parser 100% statement coverage.
+- Plan: docs/plans/2026-12-21-postscript-hex-and-line-file-reads-increment-1595.md.
