@@ -5292,3 +5292,9 @@
 - Added a temporal regression that obtains a detached Entries snapshot, then tightens the live dictionary through ExecuteOnly to NoAccess.
 - Verified subsequent Entries calls are denied immediately while the previously returned detached snapshot remains stable. This clarifies that access changes govern future reads but cannot revoke data already disclosed to a caller.
 - Reused object/dictionary_test.go; no production change or additional test file. Validation remains pending.
+
+
+## 2026-12-22 — Increment 1929: empty dictionary snapshot semantics
+- Audited public composite snapshot APIs and VM consumers. Found Entries() used append(nil, empty...), causing a readable empty dictionary to return nil, the same signal documented for unreadable dictionaries.
+- Changed Entries() to allocate/copy its snapshot, so readable empty dictionaries return a non-nil empty slice while ExecuteOnly/NoAccess still return nil.
+- Added a regression test in the existing dictionary test file. Validation remains pending.
