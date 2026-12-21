@@ -4316,3 +4316,12 @@
 - Added success-path cleanup assertions and failed-close cleanup assertions in object/object_test.go; no new test file.
 - Local execution gates and hosted CI validation remain pending.
 - Plan: docs/plans/2026-12-21-object-file-close-resource-release-increment-1750.md.
+
+
+## 2026-12-21 — Increment 1751: Validate typed-nil File endpoints
+- Updated NewFile validation to detect interfaces containing nil-able typed values, not just nil interface values.
+- Required typed-nil Reader and Writer endpoints are rejected at construction instead of panicking during later I/O.
+- Optional typed-nil Closer is normalized to nil, preserving the optional closer contract and safe Close behavior.
+- Added focused cases to the existing object/object_test.go; no new test file.
+- Local execution and hosted CI validation remain pending.
+- Plan: docs/plans/2026-12-21-object-file-typed-nil-endpoints-increment-1751.md.
