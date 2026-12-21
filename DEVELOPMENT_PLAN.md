@@ -5728,3 +5728,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [ ] Validation pending; no local Go execution is claimed.
 - Test commit: b085c827761596d2b911a455f4ecdb15fe9b326f; production commit: 05f114dff3910f8fabe13502abd23dad1847bd6f; archive: docs/plans/2026-12-22-dictionary-empty-snapshot-increment-1929.md.
+
+
+## Increment 1930 — Non-nil empty snapshots for composite containers
+- [x] Array.Values / ExecutableValues and String.Bytes / ExecutableBytes now return non-nil empty slices on successful empty reads.
+- [x] Added regression coverage in existing object/object_test.go; no extra test file.
+- [x] Preserved the established independent slice access-attribute semantics after checking existing tests; reverted a rejected shared-permission experiment.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [ ] Validation pending; no local Go execution is claimed.
+- Test commit: 37fa9cef5c88f37baa7350d2ed1c4b69a3ea4cc9; production commits: bf7ae86a86e453954f1821ecc2495f5d08e5cded, cad76fdd6931d534a45219948ef03b848d60ac60; archive: docs/plans/2026-12-22-composite-empty-snapshots-increment-1930.md.
