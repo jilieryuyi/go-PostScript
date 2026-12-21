@@ -16,4 +16,9 @@ Lock down zero-length Read semantics so an empty read is a true no-op: it must n
 - [ ] Run gofmt and focused/full Go tests.
 - [ ] Run Race, configured Fuzz, Vet, coverage gates, and hosted CI; repair failures without stopping development.
 
-Status: planned; implementation pending.
+## Validation status
+- Go CI #5253 (`50861907173`) covers the regression implementation commit `6cceab23`; its `test` job is queued with no executed steps. Subsequent commits `4f07951e` and `62173ab8` only clarify test failure messages; no workflow run was returned for the latest wording-only commit.
+- The previous Increment 1859 CI #5252 (`50861616826`) is also still queued with no executed steps.
+- Local Go validation remains pending because the execution environment previously failed DNS resolution for github.com. No gofmt or test pass is claimed.
+
+Status: regression implementation committed; validation pending.
