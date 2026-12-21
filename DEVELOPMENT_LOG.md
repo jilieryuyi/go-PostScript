@@ -3597,3 +3597,11 @@
 - Reused lexer/lexer_test.go; no new test file.
 - Plan: docs/plans/2026-12-21-bos-malformed-next-all-parity-increment-1669.md.
 - Hosted CI validation pending.
+
+## 2026-12-21 — Increment 1670: Adjacent BOS sequence recovery
+- Added coverage for a valid BOS sequence immediately followed by a malformed BOS sequence.
+- Tested all four BOS token variants and normal/extended headers.
+- Verified exact error location, payload cursor preservation, and recovery through both Next() and All().
+- Reused lexer/lexer_test.go; no new test file.
+- Plan: docs/plans/2026-12-21-bos-adjacent-sequence-recovery-increment-1670.md.
+- Hosted CI validation pending.
