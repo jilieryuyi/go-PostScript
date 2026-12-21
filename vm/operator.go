@@ -1886,6 +1886,12 @@ func operatorStopped(c *ExecutionContext) error {
 
 // runtimeArray returns an array's current contents and its backing representation.
 func runtimeArray(value object.Object) (*object.Array, []object.Object, error) {
+	if value.Kind == object.ProcedureKind {
+		if err := requireProcedure(value, "array operation"); err != nil {
+			return nil, nil, err
+		}
+		return nil, append([]object.Object(nil), value.Children...), nil
+	}
 	if value.Kind != object.ArrayKind {
 		return nil, nil, fmt.Errorf("vm: expected array, got %s", value.Kind)
 	}
@@ -2125,7 +2131,7 @@ func operatorGet(c *ExecutionContext) error {
 		if !found {
 			return fmt.Errorf("vm: get key not found: %v", key.Value)
 		}
-	case object.ArrayKind, object.StringKind:
+	case object.ArrayKind, object.ProcedureKind, object.StringKind:
 		index, indexErr := integerOperand(key, "get")
 		if indexErr != nil {
 			return indexErr
@@ -2133,7 +2139,7 @@ func operatorGet(c *ExecutionContext) error {
 		if index < 0 || uint64(index) > uint64(int(^uint(0)>>1)) {
 			return fmt.Errorf("vm: get index %d out of range", index)
 		}
-		if container.Kind == object.ArrayKind {
+		if container.Kind == object.ArrayKind || container.Kind == object.ProcedureKind {
 			array, values, arrayErr := runtimeArray(container)
 			if arrayErr != nil {
 				return arrayErr
@@ -2197,7 +2203,7 @@ func operatorPut(c *ExecutionContext) error {
 		if err := dictionary.Put(key, value); err != nil {
 			return err
 		}
-	case object.ArrayKind, object.StringKind:
+	case object.ArrayKind, object.ProcedureKind, object.StringKind:
 		index, indexErr := integerOperand(key, "put")
 		if indexErr != nil {
 			return indexErr
@@ -2205,7 +2211,7 @@ func operatorPut(c *ExecutionContext) error {
 		if index < 0 || uint64(index) > uint64(int(^uint(0)>>1)) {
 			return fmt.Errorf("vm: put index %d out of range", index)
 		}
-		if container.Kind == object.ArrayKind {
+		if container.Kind == object.ArrayKind || container.Kind == object.ProcedureKind {
 			array, values, arrayErr := runtimeArray(container)
 			if arrayErr != nil {
 				return arrayErr
@@ -2885,7 +2891,7 @@ func operatorGetInterval(c *ExecutionContext) error {
 	}
 	var result object.Object
 	switch container.Kind {
-	case object.ArrayKind:
+	case object.ArrayKind, object.ProcedureKind:
 		array, values, err := runtimeArray(container)
 		if err != nil {
 			return err
@@ -2948,7 +2954,7 @@ func operatorPutInterval(c *ExecutionContext) error {
 	}
 
 	switch destination.Kind {
-	case object.ArrayKind:
+	case object.ArrayKind, object.ProcedureKind:
 		// Check write permission before reading the destination or validating
 		// its interval, so access errors take precedence consistently.
 		if dst, ok := destination.Value.(*object.Array); ok && dst != nil && dst.Access() != object.ReadWrite {
