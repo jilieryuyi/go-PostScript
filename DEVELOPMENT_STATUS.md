@@ -2345,4 +2345,4 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Every underflow failure preserves the complete operand stack.
 - [x] Tests remain grouped in vm/vm_test.go; no production change or additional test file.
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
-- [ ] Hosted CI terminal result pending for the source commit.
+- [ ] Hosted CI terminal result pending; Go CI run #5472 (`50914059491`) is queued on source commit `dad7a772a35ffae16515b0c4433f54d634575e11`.
