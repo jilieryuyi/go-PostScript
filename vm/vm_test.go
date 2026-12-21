@@ -28462,3 +28462,19 @@ func TestDelegatedOperatorHelpersRejectIncompleteContexts(t *testing.T) {
 		})
 	}
 }
+
+func TestCheckedIntervalReportsOverflowSafeEndAndPreservesInputs(t *testing.T) {
+	start := object.Object{Kind: object.IntegerKind, Value: int64(math.MaxInt64)}
+	count := object.Object{Kind: object.IntegerKind, Value: int64(math.MaxInt64)}
+	_, _, err := checkedInterval(start, count, 3, "getinterval")
+	if err == nil {
+		t.Fatal("checkedInterval accepted an interval beyond the composite length")
+	}
+	want := "[9223372036854775807,18446744073709551614)"
+	if !strings.Contains(err.Error(), want) {
+		t.Fatalf("checkedInterval error = %q, want overflow-safe interval %q", err, want)
+	}
+	if start.Value != int64(math.MaxInt64) || count.Value != int64(math.MaxInt64) {
+		t.Fatalf("checkedInterval mutated its operands: start=%#v count=%#v", start, count)
+	}
+}

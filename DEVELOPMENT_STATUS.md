@@ -3156,6 +3156,7 @@
 - [x] Removed invalid putinterval “count” cases: unlike getinterval, putinterval has no count operand; its interval length is derived from the source composite.
 - [x] Corrected the ReadOnly astore assertion and the expected forward-overlap string result.
 - [ ] Await a full hosted CI run for this repair commit; do not mark acceptance until the test, race, formatting, coverage, fuzz and vet gates complete.
+- [x] Hosted CI #4121 completed successfully: formatting, full tests, race detector, all three fuzz jobs, Vet, and 100% Lexer/Parser statement coverage passed.
 - Plan: `docs/plans/2026-12-21-vm-ci-regression-repair-increment-1584.md`.
 
 
@@ -3166,3 +3167,13 @@
 - [x] Kept all VM tests consolidated; no production change and no new test file.
 - [ ] Validate formatting, full tests, race, fuzz, Vet, and hosted CI; Increment 1584 CI #4121 is independently queued.
 - Plan: `docs/plans/2026-12-21-vm-delegated-helper-context-safety-increment-1585.md`.
+
+
+## Increment 1586 — overflow-safe interval diagnostics
+- [x] Audited shared interval validation used by getinterval and putinterval.
+- [x] Fixed an error-reporting overflow: two valid non-negative int64 operands could overflow when formatting the rejected interval end, producing a misleading negative endpoint.
+- [x] Compute the diagnostic endpoint in uint64 after non-negative operand validation; bounds checks and accepted interval behavior are unchanged.
+- [x] Added a regression test to existing vm/vm_test.go asserting the exact overflow-safe endpoint and input immutability.
+- [ ] Validate formatting, full tests, race, fuzz, Vet, and hosted CI.
+- CI: Increment 1584 passed hosted CI #4121 in full; Increment 1585 hosted CI #4122 was queued at the time of this update.
+- Plan: `docs/plans/2026-12-21-vm-interval-diagnostic-overflow-increment-1586.md`.
