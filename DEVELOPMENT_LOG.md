@@ -4111,3 +4111,11 @@
 - No production defect was established; tests remain grouped in object/object_test.go.
 - Local gofmt/test execution and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-object-file-writer-recovery-increment-1725.md.
+
+
+## 2026-12-21 — Increment 1726: Input Flush recovery after Reader errors
+- Audited existing Reader data-plus-error delivery, pushback/error ordering, UnreadByte eligibility, no-progress, and stable EOF tests.
+- Added a scripted transient Reader failure regression: first input Flush returns the error without closing the file; a retry consumes remaining bytes through EOF.
+- No production defect established; tests remain grouped in object/object_test.go.
+- Local gofmt/test execution and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-object-file-input-flush-recovery-increment-1726.md.
