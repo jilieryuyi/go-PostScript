@@ -27136,3 +27136,97 @@ func mustDictionaryForCopyTest(t *testing.T, capacity int) *object.Dictionary {
 	if err != nil { t.Fatal(err) }
 	return dictionary
 }
+
+func TestDictionaryCopyKeyEquivalenceAndNumericPrecision(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	makeDictionary := func(capacity int, entries ...struct{ key, value object.Object }) *object.Dictionary {
+		t.Helper()
+		dictionary, err := object.NewDictionary(capacity)
+		if err != nil { t.Fatal(err) }
+		for _, entry := range entries {
+			if err := dictionary.Put(entry.key, entry.value); err != nil { t.Fatal(err) }
+		}
+		return dictionary
+	}
+	entry := func(key object.Object, value int64) struct{ key, value object.Object } {
+		return struct{ key, value object.Object }{key, object.Object{Kind: object.IntegerKind, Value: value}}
+	}
+	copyDictionaries := func(source, destination *object.Dictionary) error {
+		ctx, err := NewExecutionContext(4, 2, 20)
+		if err != nil { t.Fatal(err) }
+		_ = ctx.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: source})
+		_ = ctx.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: destination})
+		return registry.Execute("copy", ctx)
+	}
+	get := func(t *testing.T, dictionary *object.Dictionary, key object.Object) int64 {
+		t.Helper()
+		got, found, err := dictionary.Get(key)
+		if err != nil || !found { t.Fatalf("Get(%#v): found=%v err=%v", key, found, err) }
+		value, ok := got.Value.(int64)
+		if !ok { t.Fatalf("Get(%#v) payload=%T; want int64", key, got.Value) }
+		return value
+	}
+
+	t.Run("string and name forms share key identity", func(t *testing.T) {
+		aliases := []object.Object{
+			{Kind: object.StringKind, Value: "alias"},
+			{Kind: object.NameKind, Value: "alias"},
+			{Kind: object.ImmediateNameKind, Value: "alias"},
+			{Kind: object.LiteralNameKind, Value: "alias"},
+		}
+		for _, sourceKey := range aliases {
+			destination := makeDictionary(1, entry(object.Object{Kind: object.LiteralNameKind, Value: "alias"}, 10))
+			source := makeDictionary(1, entry(sourceKey, 20))
+			if err := copyDictionaries(source, destination); err != nil { t.Fatalf("copy source key kind %s: %v", sourceKey.Kind, err) }
+			if destination.Len() != 1 { t.Fatalf("alias copy produced %d entries; want 1", destination.Len()) }
+			if got := get(t, destination, object.Object{Kind: object.LiteralNameKind, Value: "alias"}); got != 20 {
+				t.Fatalf("alias replacement value=%d; want 20", got)
+			}
+		}
+	})
+
+	t.Run("integral real replaces equal integer key", func(t *testing.T) {
+		destination := makeDictionary(1, entry(object.Object{Kind: object.IntegerKind, Value: int64(7)}, 1))
+		source := makeDictionary(1, entry(object.Object{Kind: object.RealKind, Value: float64(7)}, 2))
+		if err := copyDictionaries(source, destination); err != nil { t.Fatal(err) }
+		if destination.Len() != 1 { t.Fatalf("equal numeric keys produced %d entries; want 1", destination.Len()) }
+		if got := get(t, destination, object.Object{Kind: object.IntegerKind, Value: int64(7)}); got != 2 {
+			t.Fatalf("integer/real replacement value=%d; want 2", got)
+		}
+	})
+
+	t.Run("large integer precision is not lost", func(t *testing.T) {
+		largeInteger := int64(9007199254740993)
+		roundedReal := float64(9007199254740992)
+		destination := makeDictionary(2, entry(object.Object{Kind: object.IntegerKind, Value: largeInteger}, 31))
+		source := makeDictionary(2, entry(object.Object{Kind: object.RealKind, Value: roundedReal}, 32))
+		if err := copyDictionaries(source, destination); err != nil { t.Fatal(err) }
+		if destination.Len() != 2 { t.Fatalf("precision-distinct keys produced %d entries; want 2", destination.Len()) }
+		if got := get(t, destination, object.Object{Kind: object.IntegerKind, Value: largeInteger}); got != 31 {
+			t.Fatalf("large integer entry changed to %d; want 31", got)
+		}
+		if got := get(t, destination, object.Object{Kind: object.RealKind, Value: roundedReal}); got != 32 {
+			t.Fatalf("real entry value=%d; want 32", got)
+		}
+	})
+
+	t.Run("non-integral real remains distinct from integer", func(t *testing.T) {
+		destination := makeDictionary(2, entry(object.Object{Kind: object.IntegerKind, Value: int64(7)}, 41))
+		source := makeDictionary(2, entry(object.Object{Kind: object.RealKind, Value: 7.5}, 42))
+		if err := copyDictionaries(source, destination); err != nil { t.Fatal(err) }
+		if destination.Len() != 2 { t.Fatalf("non-integral numeric keys produced %d entries; want 2", destination.Len()) }
+		if got := get(t, destination, object.Object{Kind: object.IntegerKind, Value: int64(7)}); got != 41 {
+			t.Fatalf("integer entry value=%d; want 41", got)
+		}
+		if got := get(t, destination, object.Object{Kind: object.RealKind, Value: 7.5}); got != 42 {
+			t.Fatalf("real entry value=%d; want 42", got)
+		}
+	})
+
+	t.Run("NaN key is rejected", func(t *testing.T) {
+		dictionary := makeDictionary(1)
+		err := dictionary.Put(object.Object{Kind: object.RealKind, Value: math.NaN()}, object.Object{Kind: object.IntegerKind, Value: int64(1)})
+		if err == nil { t.Fatal("dictionary accepted NaN key") }
+		if dictionary.Len() != 0 { t.Fatalf("rejected NaN key changed dictionary length to %d", dictionary.Len()) }
+	})
+}
