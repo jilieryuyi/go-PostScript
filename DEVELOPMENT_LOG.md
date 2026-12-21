@@ -4342,3 +4342,11 @@
 - Reused object/object_test.go without adding a test file.
 - Local execution and hosted CI validation remain pending.
 - Plan: docs/plans/2026-12-21-object-file-read-error-pushback-increment-1753.md.
+
+
+## 2026-12-21 — Increment 1754: Writer failures invalidate unread eligibility
+- Audited File.Write's short-write, explicit-error, invalid-count, and shared-endpoint state handling; existing tests already covered most Writer count/error contracts.
+- Added the missing cross-operation regression: after a successful Read, short, errored, or invalid-count Write attempts must invalidate UnreadByte eligibility even though the Write did not succeed.
+- Reused object/object_test.go; no new test file was created.
+- Local execution and hosted CI validation remain pending.
+- Plan: docs/plans/2026-12-21-object-file-writer-failure-unread-state-increment-1754.md.
