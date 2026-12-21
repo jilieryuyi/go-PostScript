@@ -3341,6 +3341,7 @@
 - [x] Extend rcheck/wcheck to account for file access mode and closed state.
 - [x] Compare File objects by runtime identity in eq.
 - [x] Add grouped type/identity/access/atomicity tests to vm/vm_test.go.
+- [x] Add atomic File.CanRead/CanWrite checks and read stack-overflow byte rollback/EOF replacement regressions.
 - [ ] Hosted CI acceptance: formatting, full tests, Race, three Fuzz targets, Vet, and Lexer/Parser 100% statement coverage.
 - Plan: docs/plans/2026-12-21-postscript-file-type-access-introspection-increment-1596.md.
 
