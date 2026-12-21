@@ -14582,6 +14582,53 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 			t.Fatalf("BytesAvailable after recovery write = %d, %v; want 1", available, err)
 		}
 	})
+	t.Run("pushback combines with subsequent data and defers its error", func(t *testing.T) {
+		readErr := errors.New("read failed after pushback")
+		stream := &sharedDeferredErrorStream{data: []byte("a")}
+		file, err := NewFile(stream, stream, nil, FileReadWrite)
+		if err != nil { t.Fatal(err) }
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+			t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+		}
+		if err := file.UnreadByte(); err != nil { t.Fatal(err) }
+		stream.data = []byte("b")
+		stream.readErr = readErr
+		var two [2]byte
+		if n, err := file.Read(two[:]); n != 2 || err != nil || string(two[:]) != "ab" {
+			t.Fatalf("Read pushback plus data+error = %d, %q, %v; want 2, ab, nil", n, two[:], err)
+		}
+		if n, err := file.Read(one[:]); n != 0 || !errors.Is(err, readErr) {
+			t.Fatalf("Read deferred error = %d, %v; want original error", n, err)
+		}
+		stream.data = []byte("c")
+		if available, err := file.BytesAvailable(); err != nil || available != 1 {
+			t.Fatalf("BytesAvailable after error and appended data = %d, %v; want 1", available, err)
+		}
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'c' {
+			t.Fatalf("Read after deferred error = %d, %q, %v; want 1, c, nil", n, one[0], err)
+		}
+	})
+
+	 t.Run("pushback is returned before a subsequent zero-byte error", func(t *testing.T) {
+		readErr := errors.New("read failed after pushback")
+		stream := &sharedDeferredErrorStream{data: []byte("a")}
+		file, err := NewFile(stream, stream, nil, FileReadWrite)
+		if err != nil { t.Fatal(err) }
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+			t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+		}
+		if err := file.UnreadByte(); err != nil { t.Fatal(err) }
+		stream.readErr = readErr
+		var two [2]byte
+		if n, err := file.Read(two[:]); n != 1 || err != nil || two[0] != 'a' {
+			t.Fatalf("Read pushback before error = %d, %q, %v; want 1, a, nil", n, two[:], err)
+		}
+		if n, err := file.Read(one[:]); n != 0 || !errors.Is(err, readErr) {
+			t.Fatalf("Read deferred zero-byte error = %d, %v; want original error", n, err)
+		}
+	})
 	t.Run("non-EOF deferred error is delivered before appended bytes", func(t *testing.T) {
 		readErr := errors.New("shared endpoint read failure")
 		stream := &sharedDeferredErrorStream{data: []byte("x"), readErr: readErr}
