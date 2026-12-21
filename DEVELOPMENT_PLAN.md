@@ -3294,3 +3294,14 @@
 - [ ] Run targeted/full tests, gofmt, race, fuzz, Vet, and required coverage gates; fix reproduced failures and continue development.
 - [ ] Reconcile hosted CI for the source and documentation commits.
 - Plan: docs/plans/2026-12-21-read-eof-close-error-increment-1633.md.
+
+
+## Increment 1634 — EOF close-error coverage across file readers
+- [x] Extend EOF-triggered host Close failure coverage from read to readstring, readhexstring, readline, and file-form token.
+- [x] Assert the underlying close error remains discoverable with errors.Is for every operator.
+- [x] Assert file closure occurs exactly once and operands remain unchanged on failure.
+- [x] Assert destination strings remain unchanged for string-reading operators.
+- [x] Reuse vm/vm_test.go and the existing failing counting closer; no new test file or helper type.
+- [ ] Run targeted/full tests, gofmt, race, fuzz, Vet, and configured coverage gates; fix failures and continue.
+- [ ] Reconcile hosted CI for the source and documentation commits.
+- Plan: docs/plans/2026-12-21-file-readers-eof-close-errors-increment-1634.md.
