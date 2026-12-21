@@ -11297,13 +11297,13 @@ func TestStandardOperatorRegistryCheckedConstructionAndBootstrapRejections(t *te
 	if err != nil {
 		t.Fatalf("NewStandardOperatorRegistryWithError: %v", err)
 	}
-	if got := len(registry.Names()); got != 104 {
-		t.Fatalf("standard registry operator count = %d, want 104", got)
+	if got := len(registry.Names()); got != 105 {
+		t.Fatalf("standard registry operator count = %d, want 105", got)
 	}
 	for _, name := range []string{
 		"dup", "add", "dict", "def", "load", "store", "systemdict",
 		"userdict", "exec", "if", "ifelse", "repeat", "loop",
-		"read", "write", "closefile", "readhexstring", "readline",
+		"read", "write", "closefile", "readhexstring", "readstring", "readline",
 		"array", "get", "put", "search", "eq", "bitshift", "sqrt", "atan", "exp", "rand", "srand", "rrand", "for", "forall",
 		"readonly", "noaccess", "xcheck", "rcheck", "wcheck", "token", "cvi", "cvr", "cvn",
 	} {
@@ -29856,4 +29856,112 @@ func TestReadOperatorStackOverflowRestoresByteAndAllowsEOFResult(t *testing.T) {
 	if err != nil || got.Kind != object.BooleanKind || got.Value != false {
 		t.Fatalf("EOF read result = %#v, err=%v; want false", got, err)
 	}
+}
+
+
+func TestReadStringOperatorFullPartialAndValidation(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(8, 4, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	read := func(file *object.File, target *object.String) (string, bool, error) {
+		t.Helper()
+		context.OperandStack.values = nil
+		if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+			t.Fatal(err)
+		}
+		if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: target}); err != nil {
+			t.Fatal(err)
+		}
+		program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "readstring", Executable: true}}}
+		if err := interpreter.Execute(program); err != nil {
+			return "", false, err
+		}
+		flag, err := context.OperandStack.Pop()
+		if err != nil {
+			return "", false, err
+		}
+		result, err := context.OperandStack.Pop()
+		if err != nil {
+			return "", false, err
+		}
+		data, err := result.Value.(*object.String).Bytes()
+		if err != nil {
+			return "", false, err
+		}
+		return string(data), flag.Value.(bool), nil
+	}
+
+	t.Run("full destination", func(t *testing.T) {
+		file, err := object.NewFile(strings.NewReader("ABCD"), nil, nil, object.FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, complete, err := read(file, object.NewString(make([]byte, 2)))
+		if err != nil || got != "AB" || !complete {
+			t.Fatalf("readstring = %q, %v, %v; want AB, true, nil", got, complete, err)
+		}
+		next, err := readStreamByte(file, "test")
+		if err != nil || next != 'C' {
+			t.Fatalf("remaining stream byte = %q, %v; want C", next, err)
+		}
+	})
+	t.Run("partial EOF preserves target suffix", func(t *testing.T) {
+		file, err := object.NewFile(strings.NewReader("A"), nil, nil, object.FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		target := object.StringFromText("xyz")
+		got, complete, err := read(file, target)
+		if err != nil || got != "A" || complete {
+			t.Fatalf("readstring = %q, %v, %v; want A, false, nil", got, complete, err)
+		}
+		all, err := target.Bytes()
+		if err != nil || string(all) != "Ayz" {
+			t.Fatalf("target after partial read = %q, %v; want Ayz", all, err)
+		}
+	})
+	t.Run("empty destination", func(t *testing.T) {
+		file, err := object.NewFile(strings.NewReader("A"), nil, nil, object.FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, complete, err := read(file, object.NewString(nil))
+		if err != nil || got != "" || !complete {
+			t.Fatalf("empty readstring = %q, %v, %v; want empty, true, nil", got, complete, err)
+		}
+		next, err := readStreamByte(file, "test")
+		if err != nil || next != 'A' {
+			t.Fatalf("empty destination consumed input: next=%q, err=%v", next, err)
+		}
+	})
+	t.Run("read-only target rejected atomically", func(t *testing.T) {
+		file, err := object.NewFile(strings.NewReader("A"), nil, nil, object.FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		target := object.StringFromText("x")
+		if err := target.SetAccess(object.ReadOnly); err != nil {
+			t.Fatal(err)
+		}
+		context.OperandStack.values = nil
+		_ = context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file})
+		_ = context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: target})
+		before := append([]object.Object(nil), context.OperandStack.values...)
+		program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "readstring", Executable: true}}}
+		if err := interpreter.Execute(program); err == nil {
+			t.Fatal("readstring accepted a read-only target")
+		}
+		if !reflect.DeepEqual(context.OperandStack.values, before) {
+			t.Fatal("readstring changed operands after target access error")
+		}
+	})
 }
