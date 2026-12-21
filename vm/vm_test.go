@@ -33733,6 +33733,67 @@ func TestTokenFileOperatorBOSUndefinedObjectTypesAreAtomic(t *testing.T) {
 
 
 
+
+func TestTokenThenReadLineConsumesDeferredEOFAfterCR(t *testing.T) {
+	reader := &vmChunkedTerminalReader{data: []byte("x\\r"), maxChunk: 1, terminalErr: io.EOF}
+	closer := &vmCountingCloser{}
+	file, err := object.NewFile(reader, nil, closer, object.FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(4, 2, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fileObject := object.Object{Kind: object.FileKind, Value: file}
+	tokenProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+	if err := context.OperandStack.Push(fileObject); err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(tokenProgram); err != nil {
+		t.Fatalf("token: %v", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("token stack = %#v; want object and true", context.OperandStack.values)
+	}
+	token, tokenOK := context.OperandStack.values[0], context.OperandStack.values[1]
+	if token.Kind != object.LiteralNameKind || token.Value != "x" ||
+		tokenOK.Kind != object.BooleanKind || tokenOK.Value != true {
+		t.Fatalf("token result = %#v / %#v; want x / true", token, tokenOK)
+	}
+	if file.IsClosed() || closer.calls != 0 {
+		t.Fatalf("file lifecycle after token = %v / %d; want open / 0", file.IsClosed(), closer.calls)
+	}
+
+	context.OperandStack.Clear()
+	if err := context.OperandStack.Push(fileObject); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.NewString(make([]byte, 4))}); err != nil {
+		t.Fatal(err)
+	}
+	readlineProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "readline", Executable: true}}}
+	if err := interpreter.Execute(readlineProgram); err != nil {
+		t.Fatalf("readline after token's CR delimiter: %v", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("readline stack = %#v; want empty substring and false", context.OperandStack.values)
+	}
+	lineObject, lineOK := context.OperandStack.values[0], context.OperandStack.values[1]
+	line, ok := lineObject.Value.(*object.String)
+	if lineObject.Kind != object.StringKind || !ok || line.Len() != 0 ||
+		lineOK.Kind != object.BooleanKind || lineOK.Value != false {
+		t.Fatalf("readline result = %#v / %#v; want empty string / false", lineObject, lineOK)
+	}
+	if !file.IsClosed() || closer.calls != 1 {
+		t.Fatalf("file lifecycle after deferred EOF = %v / %d; want closed / 1", file.IsClosed(), closer.calls)
+	}
+}
+
 func TestTokenAndReadLineOperatorsShareCRPushback(t *testing.T) {
 	tests := []struct {
 		name        string
