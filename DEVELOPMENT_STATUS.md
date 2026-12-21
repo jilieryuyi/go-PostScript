@@ -132,3 +132,14 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: docs/plans/2026-12-21-object-file-shared-partial-write-close-increment-1747.md.
+
+
+## Increment 1748 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added shared partial-write Close test with independent Write, Flush, and endpoint Close errors.
+- [x] Verified Flush publishes accepted prefix and endpoint Close is attempted even when Flush fails.
+- [x] Verified errors.Is finds both Flush and endpoint Close errors; prior Write error remains scoped to Write.
+- [x] Verified terminal closed state and no repeated endpoint operations on subsequent Close.
+- [x] Reused object/object_test.go and sharedFlushAppendStream; no production change or new test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: docs/plans/2026-12-21-object-file-shared-partial-write-close-errors-increment-1748.md.
