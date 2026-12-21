@@ -3621,3 +3621,11 @@
 - [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
 - [ ] Reconcile hosted CI and fix evidenced failures without stopping development.
 - Plan: docs/plans/2026-12-21-file-token-bos-truncated-boundaries-increment-1664.md.
+
+## Increment 1665 — BOS non-EOF reader error
+- [x] Add deterministic injected reader failure after a partial BOS object record.
+- [x] Verify wrapped error identity, stack atomicity, open-file state, and deferred error observability.
+- [x] Reuse vm/vm_test.go and existing test-helper area.
+- [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
+- [ ] Reconcile hosted CI and fix evidenced failures.
+- Plan: docs/plans/2026-12-21-file-token-bos-reader-error-increment-1665.md.
