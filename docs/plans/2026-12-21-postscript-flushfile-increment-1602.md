@@ -12,7 +12,7 @@ Complete the output-buffer flush operation for caller-authorized runtime files, 
 ## Acceptance
 - [x] Implement File.Flush with closed-state checks, optional output-writer flushing, and buffered-input discard support.
 - [x] Implement and register flushfile.
-- [x] Cover output success/errors, buffered input discard, wrapper pushback discard, closed-file rejection, and operand behavior.
+- [x] Cover output success/errors, buffered input discard, wrapper pushback discard, read-write dual-direction flush, closed-file rejection, and operand behavior.
 - [ ] Hosted CI: gofmt, full tests, race, fuzz targets, vet, and Lexer/Parser 100% statement coverage.
 - [ ] Fix failures and re-run on latest main.
 
