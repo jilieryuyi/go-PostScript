@@ -5279,3 +5279,10 @@
 - Reconciled the root plan/status documents with the archived increment plans already present in docs/plans/.
 - The range covers userdict and dictionary-scope rollback, exact begin/end/cleardictstack transitions, permanent dictionary metadata recovery, budget/PRNG transaction rollback, nested Execute isolation, and shared composite mutation/access semantics.
 - Implementation is recorded as complete for each archived increment; validation remains pending until the repository's formatting, test, race, fuzz, vet, coverage, and hosted CI gates are observed.
+
+
+## 2026-12-22 — Increment 1927: dictionary entry snapshot access control
+- Found that Dictionary.Get enforced read access while the public Entries snapshot method returned all entries even for ExecuteOnly and NoAccess dictionaries.
+- Updated Entries to return nil for unreadable dictionaries and retain detached snapshots for ReadWrite/ReadOnly dictionaries.
+- Added table-driven regression coverage in object/dictionary_test.go and audited the VM forall caller, which already checks access before enumeration.
+- No extra test file. Formatting and test/CI validation remain pending.
