@@ -38241,8 +38241,8 @@ func TestExecuteSerializesConcurrentInterpreterDuringCallbackPanic(t *testing.T)
 	}
 
 	if err := second.Execute(&object.Program{Objects: []object.Object{
-			{Kind: object.IntegerKind, Value: int64(1897)},
-		}}); err != nil {
+		{Kind: object.IntegerKind, Value: int64(1897)},
+	}}); err != nil {
 		t.Fatalf("second interpreter could not execute after panic released guard: %v", err)
 	}
 	if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(1897) {
