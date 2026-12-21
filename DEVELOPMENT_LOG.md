@@ -3706,3 +3706,11 @@
 - Kept all coverage in `vm/vm_test.go`; no new test file.
 - Commit: `7e4a1c9`; hosted CI validation pending.
 - Plan: `docs/plans/2026-12-21-vm-bos-short-reads-deferred-error-increment-1682.md`.
+
+
+## 2026-12-21 — Increment 1683: repeated deferred reader error retries
+- Extended the existing 16-case short-read BOS regression to invoke `token` again after the deferred non-EOF error.
+- Verified the same persistent reader error is surfaced on retry, the file operand remains unchanged, and the file stays open with zero close calls.
+- Reused `vm/vm_test.go`; no additional test file.
+- Commit: `970fa23`; hosted CI validation pending.
+- Plan: `docs/plans/2026-12-21-vm-bos-repeated-deferred-error-increment-1683.md`.
