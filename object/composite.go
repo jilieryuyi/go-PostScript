@@ -13,7 +13,9 @@ const (
 )
 
 // accessState is shared by aliases and views of one composite object.
-type accessState struct { access Access }
+type accessState struct {
+	access Access
+}
 
 // Array is a mutable, reference-backed sequence of PostScript objects.
 // Slices share both element storage and restrictive access state.
@@ -50,7 +52,9 @@ func (a *Array) Access() Access {
 	if a == nil {
 		return NoAccess
 	}
-	if a.state == nil { return ReadWrite }
+	if a.state == nil {
+		return ReadWrite
+	}
 	return a.state.access
 }
 
@@ -70,7 +74,9 @@ func (a *Array) SetAccess(access Access) error {
 	if !accessCanRestrict(a.Access(), access) {
 		return fmt.Errorf("object: array access cannot be increased from %d to %d", a.Access(), access)
 	}
-	if a.state == nil { a.state = &accessState{access: a.Access()} }
+	if a.state == nil {
+		a.state = &accessState{access: a.Access()}
+	}
 	a.state.access = access
 	return nil
 }
