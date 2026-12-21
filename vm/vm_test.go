@@ -41864,3 +41864,108 @@ func TestProcedureArrayMutationAndCopyOperators(t *testing.T) {
 		}
 	})
 }
+
+
+func TestProcedureAccessPermissionsAndIntervalViews(t *testing.T) {
+	newContext := func(t *testing.T) (*ExecutionContext, *OperatorRegistry) {
+		t.Helper()
+		context, err := NewExecutionContext(12, 4, 32)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return context, NewStandardOperatorRegistry()
+	}
+	makeProcedure := func() object.Object {
+		return object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: []object.Object{
+			{Kind: object.IntegerKind, Value: int64(4)},
+			{Kind: object.IntegerKind, Value: int64(5)},
+		}}
+	}
+
+	t.Run("readonly procedure remains readable but rejects writes", func(t *testing.T) {
+		context, registry := newContext(t)
+		procedure := makeProcedure()
+		alias := procedure
+		_ = context.OperandStack.Push(procedure)
+		if err := registry.Execute("readonly", context); err != nil {
+			t.Fatalf("readonly: %v", err)
+		}
+		if alias.Identity.Access() != object.ReadOnly {
+			t.Fatalf("shared procedure access = %v, want ReadOnly", alias.Identity.Access())
+		}
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
+		if err := registry.Execute("get", context); err != nil {
+			t.Fatalf("get readonly procedure: %v", err)
+		}
+		_, _ = context.OperandStack.Pop()
+		_ = context.OperandStack.Push(procedure)
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(9)})
+		if err := registry.Execute("put", context); err == nil || !strings.Contains(err.Error(), "not writable") {
+			t.Fatalf("put readonly procedure = %v; want access error", err)
+		}
+		if context.OperandStack.Len() != 3 || procedure.Children[0].Value != int64(4) {
+			t.Fatalf("failed put changed stack or procedure: depth=%d children=%#v", context.OperandStack.Len(), procedure.Children)
+		}
+	})
+	t.Run("executeonly procedure remains executable but is not readable", func(t *testing.T) {
+		context, registry := newContext(t)
+		procedure := makeProcedure()
+		_ = context.OperandStack.Push(procedure)
+		if err := registry.Execute("executeonly", context); err != nil {
+			t.Fatalf("executeonly: %v", err)
+		}
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
+		if err := registry.Execute("get", context); err == nil || !strings.Contains(err.Error(), "not readable") {
+			t.Fatalf("get executeonly procedure = %v; want access error", err)
+		}
+		stack, err := NewExecutionStack(8)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := scheduleObject(stack, procedure); err != nil || stack.Len() != 2 {
+			t.Fatalf("execute executeonly procedure: len=%d err=%v", stack.Len(), err)
+		}
+	})
+	t.Run("noaccess procedure cannot be read or executed", func(t *testing.T) {
+		context, registry := newContext(t)
+		procedure := makeProcedure()
+		_ = context.OperandStack.Push(procedure)
+		if err := registry.Execute("noaccess", context); err != nil {
+			t.Fatalf("noaccess: %v", err)
+		}
+		if err := registry.Execute("length", context); err == nil || !strings.Contains(err.Error(), "not readable") {
+			t.Fatalf("length noaccess procedure = %v; want access error", err)
+		}
+		stack, err := NewExecutionStack(8)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := scheduleObject(stack, procedure); err == nil {
+			t.Fatal("schedule noaccess procedure unexpectedly succeeded")
+		}
+	})
+	t.Run("getinterval preserves readonly access on shared view", func(t *testing.T) {
+		context, registry := newContext(t)
+		procedure := makeProcedure()
+		_ = context.OperandStack.Push(procedure)
+		if err := registry.Execute("readonly", context); err != nil {
+			t.Fatal(err)
+		}
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+		if err := registry.Execute("getinterval", context); err != nil {
+			t.Fatalf("getinterval readonly procedure: %v", err)
+		}
+		view, ok := context.OperandStack.values[context.OperandStack.Len()-1].Value.(*object.Array)
+		if !ok || view.Access() != object.ReadOnly {
+			t.Fatalf("interval view = %#v; want read-only runtime array", view)
+		}
+		if err := view.Put(0, object.Object{Kind: object.IntegerKind, Value: int64(8)}); err == nil {
+			t.Fatal("write through readonly procedure interval unexpectedly succeeded")
+		}
+		if procedure.Children[0].Value != int64(4) {
+			t.Fatalf("readonly interval write changed procedure: %#v", procedure.Children)
+		}
+	})
+}
