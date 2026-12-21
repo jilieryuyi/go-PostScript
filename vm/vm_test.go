@@ -28172,3 +28172,44 @@ func TestBindDetectsProcedureCyclesByStableCompositeIdentity(t *testing.T) {
 		t.Fatalf("procedure graph changed on cycle failure: %#v, %v", got, err)
 	}
 }
+
+
+func TestBindPreservesLiteralArraysAndUnresolvedExecutableNames(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 40)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry := NewStandardOperatorRegistry()
+	if _, err := NewInterpreter(context, registry, 16); err != nil {
+		t.Fatal(err)
+	}
+	addName := object.Object{Kind: object.NameKind, Value: "add", Executable: true}
+	missingName := object.Object{Kind: object.NameKind, Value: "notDefinedForBind", Executable: true}
+	literalInline := object.Object{Kind: object.ArrayKind, Executable: false, Children: []object.Object{addName}}
+	literalBacking := object.ArrayFrom([]object.Object{addName})
+	procedure := object.Object{Kind: object.ProcedureKind, Executable: true, Children: []object.Object{
+		literalInline,
+		{Kind: object.ArrayKind, Value: literalBacking, Executable: false},
+		missingName,
+	}}
+	if err := context.OperandStack.Push(procedure); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("bind", context); err != nil {
+		t.Fatalf("bind procedure with literal arrays and unresolved name: %v", err)
+	}
+	bound, err := context.OperandStack.Pop()
+	if err != nil || len(bound.Children) != 3 {
+		t.Fatalf("bound procedure = %#v, %v", bound, err)
+	}
+	if got := bound.Children[0].Children[0]; got.Kind != object.NameKind || got.Value != "add" || !got.Executable {
+		t.Fatalf("literal inline array was modified: %#v", got)
+	}
+	backingValue, err := literalBacking.Get(0)
+	if err != nil || backingValue.Kind != object.NameKind || backingValue.Value != "add" || !backingValue.Executable {
+		t.Fatalf("literal reference-backed array was modified: %#v, %v", backingValue, err)
+	}
+	if got := bound.Children[2]; got.Kind != object.NameKind || got.Value != "notDefinedForBind" || !got.Executable {
+		t.Fatalf("unresolved executable name was changed: %#v", got)
+	}
+}
