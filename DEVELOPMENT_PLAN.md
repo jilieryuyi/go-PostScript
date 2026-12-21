@@ -6033,3 +6033,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Consolidate regression coverage in existing vm/vm_test.go.
 - [ ] Formatting, Go tests, Race, Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - Plan archive: `docs/plans/2026-12-22-executable-array-payload-validation-increment-1959.md`.
+
+
+## Increment 1960 — Procedure payload validation
+- [x] Reject ProcedureKind objects with nil Children instead of silently treating them as empty procedures.
+- [x] Preserve valid empty procedures represented by non-nil empty Children.
+- [x] Verify dictionary-resolved malformed procedure cleanup, guard release, and interpreter reuse.
+- [x] Consolidate regression coverage in vm/vm_test.go.
+- [ ] Formatting, Go tests, Race, Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- Plan archive: `docs/plans/2026-12-22-procedure-payload-validation-increment-1960.md`.

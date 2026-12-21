@@ -5582,3 +5582,11 @@
 ## 2026-12-22 — Increment 1959 CI follow-up
 - 确认 Go CI #5366 已创建，head SHA 为 `224eeb746978a470a3615c71caaadb662ad4c529`，状态 queued。
 - 尚未有 job 执行结果；不能将格式、测试、Race、Fuzz、Vet 或覆盖率标记为通过。
+
+
+## 2026-12-22 — Increment 1960: procedure payload validation
+- 审计发现 scheduleObject 对 ProcedureKind 直接展开 Children；nil Children 被静默视为空过程。
+- object.Convert 对合法过程（包括空过程）均初始化 Children，因此 nil 表示缺失过程体，而非合法空过程。
+- 修复为拒绝缺失过程体，并在 vm/vm_test.go 增加字典名称解析回归测试，检查执行清理、guard 释放和解释器复用。
+- 未新增测试文件；本地 gofmt/Go 测试尚未运行，等待 CI 验证。
+- 计划：`docs/plans/2026-12-22-procedure-payload-validation-increment-1960.md`。
