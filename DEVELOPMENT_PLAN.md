@@ -6795,3 +6795,9 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Run gofmt, focused/full Go tests, Race, configured Fuzz, Vet, coverage, and inspect hosted CI; fix failures without stopping subsequent increments.
 - [ ] Record hosted CI terminal acceptance for final source SHA.
 - Plan archive: docs/plans/2026-12-22-nested-managed-array-get-alias-increment-2045.md.
+## Increment 2045 — Nested managed-array view get alias semantics
+- [x] Add nested getinterval view-relative scalar get success coverage, including ReadOnly access and backing-storage immutability.
+- [x] Cover negative/end-of-view bounds and ExecuteOnly/NoAccess failure atomicity in vm/vm_test.go; no new test file.
+- [ ] Run gofmt, focused/full Go tests, Race, configured Fuzz, Vet, coverage; runtime execution unavailable through the current GitHub file-edit workflow.
+- [ ] Verify hosted CI for final source SHA and repair failures.
+- Plan archive: docs/plans/2026-12-22-nested-managed-array-get-alias-increment-2045.md.
