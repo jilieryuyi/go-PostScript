@@ -2601,3 +2601,11 @@
 - Added ExecuteOnly/NoAccess getinterval and search failure atomicity cases.
 - Reused vm/vm_test.go; production code unchanged.
 - Hosted CI validation pending.
+
+
+## 2026-12-21 — Increment 1557 search boundaries
+- Added empty seek/source, first/last/full and repeated-match cases for search.
+- Added anchorsearch empty-prefix, full-prefix and later-occurrence rejection cases.
+- Added result-stack overflow atomicity coverage for both operators.
+- Reused vm/vm_test.go; no production code changes.
+- Hosted CI validation pending.
