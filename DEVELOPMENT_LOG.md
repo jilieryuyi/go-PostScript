@@ -4211,3 +4211,10 @@
 - Reused object/object_test.go; no production change or new test file.
 - Formatting, execution gates, and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-object-file-zero-length-read-state-increment-1738.md.
+
+## 2026-12-21 — Increment 1739: Zero-length EOF and Flush recovery
+- Added regression cases for zero-length Read after EOF and Flush on a shared ReadWrite stream with deferred EOF and pushback.
+- Verified later shared writes recover readable appended bytes and correct BytesAvailable results.
+- Reused object/object_test.go; no production change or new test file.
+- Execution gates and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-object-file-zero-read-eof-flush-increment-1739.md.
