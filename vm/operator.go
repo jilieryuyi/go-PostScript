@@ -2394,7 +2394,7 @@ func operatorCopy(c *ExecutionContext) error {
 			return err
 		}
 		if n < 0 || uint64(n) > uint64(c.OperandStack.Len()-1) {
-			return fmt.Errorf("vm: copy count %d exceeds available operands", n)
+			return fmt.Errorf("vm: copy: rangecheck: count %d exceeds available operands", n)
 		}
 		if n > 0 && n-1 > int64(c.OperandStack.Limit()-c.OperandStack.Len()) {
 			return ErrStackOverflow
@@ -2454,7 +2454,7 @@ func operatorCopy(c *ExecutionContext) error {
 			return err
 		}
 		if len(sourceBytes) > destinationString.Len() {
-			return fmt.Errorf("vm: copy source string length %d exceeds destination length %d", len(sourceBytes), destinationString.Len())
+			return fmt.Errorf("vm: copy: rangecheck: source string length %d exceeds destination length %d", len(sourceBytes), destinationString.Len())
 		}
 		// Bytes returns a detached snapshot, making overlapping string views safe.
 		if err := destinationString.PutRange(0, sourceBytes); err != nil {
@@ -2483,7 +2483,7 @@ func operatorCopy(c *ExecutionContext) error {
 		return err
 	}
 	if len(source) > len(destinationContents) {
-		return fmt.Errorf("vm: copy source length %d exceeds destination length %d", len(source), len(destinationContents))
+		return fmt.Errorf("vm: copy: rangecheck: source length %d exceeds destination length %d", len(source), len(destinationContents))
 	}
 	if destination != nil {
 		if destination.Access() != object.ReadWrite {
