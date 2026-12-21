@@ -4218,3 +4218,11 @@
 - [ ] gofmt and test/analysis gates.
 - [ ] Hosted CI reconciliation.
 - Plan: docs/plans/2026-12-21-vm-string-reader-close-error-retry-increment-1702.md.
+
+
+## Increment 1703 — IMPLEMENTED / CI PENDING
+- [x] Added token partial-EOF close-error propagation and operand atomicity coverage.
+- [x] Added closed-file retry and exactly-once closer assertions.
+- [ ] gofmt and test/analysis gates.
+- [ ] Hosted CI reconciliation.
+- Plan: docs/plans/2026-12-21-vm-token-partial-eof-close-error-increment-1703.md.
