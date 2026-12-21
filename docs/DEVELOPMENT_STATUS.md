@@ -9143,3 +9143,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Hosted CI: no run/status currently associated with test commit `d3c157488d07f0097938c057af3930dd214030c4`; preceding Increment 2025 run #5476 (`50915212831`) is queued on `e033065290187b6adb948d706ef2000187caef4c`.
 - Completion: implementation 100%, regression coverage 100%, validation/CI acceptance pending.
 - Commits: production `3ca1966d2c65cfcc8dff891b0286d70ab15ea4d3`; tests `d3c157488d07f0097938c057af3930dd214030c4`; plan `3f095a1d653e0daeecc45a13800211ed70839bdd`.
+
+## Increment 2027 — Procedure copy access failure atomicity
+- [x] Added ExecuteOnly Procedure source and NoAccess Procedure destination rejection cases; retained ReadOnly destination precedence coverage.
+- [x] Every case verifies the unrelated lower operand, source, destination, and complete operand stack remain unchanged; destination Procedure children are unchanged.
+- [ ] gofmt, focused/full tests, Race, Fuzz, Vet, and coverage remain unverified (no local Go runtime in this workflow).
+- [ ] Hosted CI result pending for test commit `93e9275ccc67369a958dec87e425ac4189ac7d07`.
+- Completion: implementation 100%, regression coverage 100%, validation/CI acceptance pending.
+- Test commit: `93e9275ccc67369a958dec87e425ac4189ac7d07`; plan commit: `feb42eb4ca4bf0a307572fb51fc3f32527bcf71e`.
