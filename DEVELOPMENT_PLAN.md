@@ -3816,3 +3816,13 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
 - [ ] Hosted CI reconciliation and fixes if needed.
 - Plan: `docs/plans/2026-12-21-vm-pushback-deferred-eof-increment-1686.md`.
+
+
+## Increment 1687 — Readline terminators and deferred EOF
+- [x] Cover LF, one-byte-read CRLF, bare CR followed by deferred EOF, unterminated final input, and empty input.
+- [x] Assert returned line data and termination flags.
+- [x] Distinguish CRLF completion from actual EOF observation; verify exactly-once close for EOF cases.
+- [x] Verify repeated readline after EOF preserves operands.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
+- [ ] Hosted CI reconciliation and fixes if needed.
+- Plan: `docs/plans/2026-12-21-vm-readline-deferred-eof-increment-1687.md`.
