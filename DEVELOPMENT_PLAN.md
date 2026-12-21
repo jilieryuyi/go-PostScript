@@ -3253,3 +3253,11 @@
 - [x] Added closefile underlying Close error propagation regression; verifies errors.Is, operand preservation, and exactly one host Close call.
 - [x] Reused vm/vm_test.go; no additional test file.
 - [ ] Hosted CI acceptance and remaining edge-case review.
+
+
+## Increment 1630 — File operator contract audit (continued)
+- [x] Confirmed readstring/readhexstring/readline share deferred-reader-error atomicity coverage.
+- [x] Confirmed flushfile error path and closefile error path are covered.
+- [x] Added file-form token regression for data returned together with a deferred non-EOF reader error; verifies original error propagation, operand preservation, and that the file remains open.
+- [x] Reused vm/vm_test.go; no new test file.
+- [ ] Hosted CI acceptance.

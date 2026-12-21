@@ -3350,3 +3350,10 @@
 - 验证原始错误可通过 errors.Is 识别，操作数栈不消费文件对象，底层 Close 只调用一次。
 - 同时复核 bytesavailable 的已知/未知长度、EOF、pushback，以及 token 的分隔符和栈错误测试。
 - 复用 vm/vm_test.go，未增加测试文件；CI 待验证。
+
+
+## 2026-12-21 — Increment 1630: file token deferred error
+- 新增文件形式 token 的延迟非 EOF Reader 错误回归测试。
+- 验证底层同时返回数据和错误时，token 传播原始错误，操作数栈保持不变，文件不会因非 EOF 错误被关闭。
+- 同时确认 readstring/readhexstring/readline 和 flushfile 已有相应错误路径测试。
+- 测试仍集中在 vm/vm_test.go；CI 待验证。
