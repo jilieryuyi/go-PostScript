@@ -3962,3 +3962,11 @@
 - Kept coverage in vm/vm_test.go alongside existing token, bytesavailable, and file-read tests.
 - Formatting, local execution, and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-vm-token-bytesavailable-deferred-eof-increment-1707.md.
+
+
+## 2026-12-21 — Increment 1708: bytesavailable with pushback and deferred EOF
+- Extended TestReadOperatorConsumesPushbackBeforeDeferredEOF in vm/vm_test.go.
+- Added bytesavailable query after UnreadByte and before VM read; asserted one byte available, file remains open, and closer is not called.
+- Existing checks continue to verify pushed-back byte delivery and subsequent EOF handling.
+- Formatting, local execution, and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-vm-bytesavailable-pushback-deferred-eof-increment-1708.md.
