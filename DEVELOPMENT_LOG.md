@@ -5969,3 +5969,10 @@
 - Verified snapshot semantics, parent storage, sibling alias visibility, and exact destination result.
 - No production change or additional test file; test added to vm/vm_test.go.
 - Local Go validation has not been executed; hosted CI must validate the final source SHA.
+
+
+## 2026-12-22 — Increment 2005
+- Added reverse-direction cross-kind overlap coverage: shifted Procedure-backed Array alias source copied into a nested Procedure interval destination.
+- Verified stable snapshot semantics, parent Procedure storage, sibling Array alias visibility, and exact destination view result.
+- No production change or additional test file; test added to vm/vm_test.go.
+- Local Go validation has not been executed; hosted CI must validate the final source SHA.

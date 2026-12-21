@@ -2196,3 +2196,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Hosted CI terminal result pending for final source SHA.
 - Test commit: cfc8399bfd3f5486472b454c508116fd5b4c4e57.
 - Plan archive: docs/plans/2026-12-22-nested-cross-kind-interval-copy-increment-2004.md.
+
+
+## Increment 2005 — IMPLEMENTED / VALIDATION PENDING
+- [x] Reverse cross-kind overlap covered: Array source view to nested Procedure destination view over shared identity.
+- [x] Snapshot result, parent backing contents, sibling view visibility, and exact destination identity asserted.
+- [x] Test grouped in vm/vm_test.go; no production change or extra test file.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
+- [ ] Hosted CI terminal result pending for final source SHA.

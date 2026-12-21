@@ -6481,3 +6481,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI acceptance for final source SHA.
 - Plan archive: docs/plans/2026-12-22-nested-cross-kind-interval-copy-increment-2004.md.
+
+
+## Increment 2005 — Nested cross-kind Array-to-Procedure interval alias copy
+- [x] Added the reverse-direction counterpart to Increment 2004: shifted Array alias source copied into a nested Procedure interval destination sharing the same Procedure identity.
+- [x] Asserted snapshot semantics, exact parent Procedure contents, sibling Array alias visibility, and exact destination Procedure view result.
+- [x] Reused vm/vm_test.go; no production change or additional test file.
+- [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI acceptance for final source SHA.
+- Plan archive: docs/plans/2026-12-22-nested-cross-kind-array-to-procedure-copy-increment-2005.md.
