@@ -10935,8 +10935,14 @@ func TestCompositeEmptyViewAccessMatrix(t *testing.T) {
 			if view.Len() != 0 {
 				t.Fatalf("Len = %d, want 0", view.Len())
 			}
-			_, valuesErr := view.Values()
-			_, executableErr := view.ExecutableValues()
+			values, valuesErr := view.Values()
+			executableValues, executableErr := view.ExecutableValues()
+			if valuesErr == nil && (values == nil || len(values) != 0) {
+				t.Errorf("Values() = %#v, want non-nil empty snapshot", values)
+			}
+			if executableErr == nil && (executableValues == nil || len(executableValues) != 0) {
+				t.Errorf("ExecutableValues() = %#v, want non-nil empty snapshot", executableValues)
+			}
 			_, getErr := view.Get(0)
 			putErr := view.Put(0, Object{Kind: IntegerKind, Value: int64(9)})
 			_, sliceErr := view.Slice(0, 0)
@@ -10981,8 +10987,14 @@ func TestCompositeEmptyViewAccessMatrix(t *testing.T) {
 			if view.Len() != 0 {
 				t.Fatalf("Len = %d, want 0", view.Len())
 			}
-			_, bytesErr := view.Bytes()
-			_, executableErr := view.ExecutableBytes()
+			data, bytesErr := view.Bytes()
+			executableData, executableErr := view.ExecutableBytes()
+			if bytesErr == nil && (data == nil || len(data) != 0) {
+				t.Errorf("Bytes() = %#v, want non-nil empty snapshot", data)
+			}
+			if executableErr == nil && (executableData == nil || len(executableData) != 0) {
+				t.Errorf("ExecutableBytes() = %#v, want non-nil empty snapshot", executableData)
+			}
 			_, getErr := view.Get(0)
 			putErr := view.Put(0, 'x')
 			_, sliceErr := view.Slice(0, 0)
