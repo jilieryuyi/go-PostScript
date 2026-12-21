@@ -4472,3 +4472,12 @@
 - Latest observed Actions queue contained 20 queued runs and no completed failures; no failed logs were available to inspect at that time.
 - Hosted validation of the workflow change and existing queue monitoring remain pending.
 - Plan: docs/plans/2026-12-21-ci-documentation-trigger-scope-increment-1768.md.
+
+
+## 2026-12-21 — Increment 1769: BytesAvailable and deferred reader errors
+- Reviewed Read's deferred non-EOF error and one-byte pushback transitions together with BytesAvailable.
+- Extended the existing pushback/deferred-error test: availability reports 0 while the error is pending without pushback, 1 while the pushed-back byte is pending, and 0 after that byte is consumed.
+- The test then verifies the original deferred error is still returned by the next Read, ensuring availability inspection does not consume or reorder stream state.
+- Reused object/object_test.go; no production change or new test file.
+- Formatting and local/hosted validation remain pending; current Actions queue has not started execution.
+- Plan: docs/plans/2026-12-21-object-file-bytes-available-deferred-error-increment-1769.md.
