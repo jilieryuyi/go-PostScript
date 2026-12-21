@@ -755,3 +755,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser coverage gates.
 - [ ] Hosted CI monitoring and remediation; existing runner backlog remains queued.
 - Plan: `docs/plans/2026-12-22-shared-eof-successful-write-invalidation-increment-1825.md`.
+
+
+## Increment 1826 — IMPLEMENTED / VALIDATION PENDING
+- [x] Extended the existing shared writer test fixture to return final data together with EOF.
+- [x] Added `TestReadWriteFileClearsDeferredSharedEOFAfterSuccessfulWrite` in `object/object_test.go`.
+- [x] Verified successful shared writes clear both the observed EOF flag and deferred `pendingErr`, making appended data readable before EOF is observed again.
+- [x] Reused the existing test file; no new test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser coverage gates.
+- [ ] Hosted CI monitoring and remediation; runner backlog remains queued.
+- Plan: `docs/plans/2026-12-22-shared-eof-deferred-write-invalidation-increment-1826.md`.
