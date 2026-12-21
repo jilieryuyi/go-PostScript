@@ -15075,6 +15075,23 @@ func TestFileCloseFlushesOutputBeforeClosingResource(t *testing.T) {
 		}
 	})
 
+	t.Run("second close is a no-op after successful close", func(t *testing.T) {
+		closer := &countingFileCloser{}
+		file, err := NewFile(nil, &flushTestWriter{}, closer, FileWriteOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := file.Close(); err != nil {
+			t.Fatalf("first Close: %v", err)
+		}
+		if err := file.Close(); err != nil {
+			t.Fatalf("second Close: %v; want nil", err)
+		}
+		if closer.calls != 1 {
+			t.Fatalf("underlying Close calls = %d, want 1", closer.calls)
+		}
+	})
+
 	t.Run("flushes buffered bytes before closing", func(t *testing.T) {
 		var output bytes.Buffer
 		writer := bufio.NewWriter(&output)
@@ -15173,8 +15190,8 @@ func TestFileCloseLifecycleAndConcurrentRead(t *testing.T) {
 		if !file.IsClosed() {
 			t.Fatal("file must remain closed after underlying Close error")
 		}
-		if err := file.Close(); err == nil {
-			t.Fatal("second Close() succeeded")
+		if err := file.Close(); err != nil {
+			t.Fatalf("second Close() = %v, want nil for an already closed file", err)
 		}
 		if closer.calls != 1 {
 			t.Fatalf("underlying Close calls = %d, want 1", closer.calls)

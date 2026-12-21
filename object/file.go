@@ -329,8 +329,9 @@ func (f *File) Close() error {
 	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	// PostScript closefile is a no-op for an already closed file.
 	if f.closed {
-		return fmt.Errorf("object: file is already closed")
+		return nil
 	}
 
 	var flushErr error

@@ -3492,3 +3492,11 @@
 - [x] Tests remain grouped in object/object_test.go.
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-closefile-flush-before-close-increment-1611.md.
+
+## Increment 1612 — IMPLEMENTED / CI PENDING
+- [x] File.Close now returns nil when called on an already closed file.
+- [x] Existing close-error lifecycle test now verifies a second Close is a no-op and the underlying closer is called only once.
+- [x] Added successful repeated-close regression coverage, including no repeated output Flush.
+- [x] Tests remain grouped in object/object_test.go.
+- [ ] Hosted CI acceptance and any required fixes.
+- Plan: docs/plans/2026-12-21-closefile-idempotent-increment-1612.md.
