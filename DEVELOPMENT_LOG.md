@@ -4151,3 +4151,11 @@
 - Tests remain consolidated in object/object_test.go; no production change or additional test file.
 - Formatting, execution gates, and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-object-file-shared-write-after-flush-increment-1730.md.
+
+
+## 2026-12-21 — Increment 1731: Repeated Flush and partial shared-write recovery
+- Added repeated input Flush regression proving the stream remains stably exhausted and no extra host read occurs after EOF.
+- Added shared ReadWrite partial-write regression: after EOF, a positive write count plus a writer error must expose the appended prefix while returning the original error; EOF is re-observed after consumption.
+- Tests remain consolidated in object/object_test.go; no production change or additional test file.
+- Formatting, execution gates, and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-object-file-repeated-flush-partial-shared-write-increment-1731.md.
