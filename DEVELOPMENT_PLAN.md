@@ -2473,3 +2473,12 @@
 - [x] Added non-finite `atan` operand atomicity cases.
 - [x] Kept tests in `vm/vm_test.go` and normalized blank-line formatting.
 - [ ] Hosted CI acceptance on final main SHA.
+
+
+### Increment 1548 — IMPLEMENTED / CI PENDING
+- [x] Recorded plan: `docs/plans/2026-12-21-postscript-sqrt-log-boundaries-increment-1548.md`.
+- [x] Added sqrt signed-zero, subnormal, and maximum-finite tests.
+- [x] Added ln/log subnormal and maximum-finite tests; expanded zero, negative, NaN, and infinity error cases.
+- [x] Verified failure atomicity through the existing unary-operator error matrix.
+- [x] Kept tests in existing `vm/vm_test.go`; no new test file.
+- [ ] Hosted CI acceptance on final main SHA.
