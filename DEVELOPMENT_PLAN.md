@@ -3586,3 +3586,12 @@
 - [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
 - [ ] Reconcile hosted CI and fix evidenced failures without stopping development.
 - Plan: docs/plans/2026-12-21-file-token-bos-multi-root-order-increment-1660.md.
+
+## Increment 1661 — BOS file token after whitespace and comments
+- [x] Cover a valid BOS file-token sequence preceded by PostScript whitespace.
+- [x] Cover a CR-terminated comment before the binary sequence.
+- [x] Assert decoded root, success flag, and exact trailing sentinel.
+- [x] Reuse vm/vm_test.go; no new test file/helper.
+- [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
+- [ ] Reconcile hosted CI and fix evidenced failures without stopping development.
+- Plan: docs/plans/2026-12-21-file-token-bos-leading-whitespace-comment-increment-1661.md.
