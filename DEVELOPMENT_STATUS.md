@@ -4358,3 +4358,12 @@
 - [ ] gofmt and test/analysis gates.
 - [ ] Hosted CI reconciliation.
 - Plan: docs/plans/2026-12-21-object-file-invalid-count-clears-unread-increment-1719.md.
+
+
+## Increment 1720 — IMPLEMENTED / CI PENDING
+- [x] Made observed EOF stable after deferred EOF delivery.
+- [x] Added regression ensuring the underlying reader is not consulted after EOF.
+- [x] Preserved wrapper pushback precedence.
+- [ ] gofmt and test/analysis gates.
+- [ ] Hosted CI reconciliation.
+- Plan: docs/plans/2026-12-21-object-file-stable-eof-increment-1720.md.
