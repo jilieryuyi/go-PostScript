@@ -4314,6 +4314,74 @@ func TestCVSAndCVRSFailuresPreserveOperandsAndBuffer(t *testing.T) {
 	}
 }
 
+func TestParsedSourceFileWriteErrorAndInterpreterReuseEndToEnd(t *testing.T) {
+	writeErr := errors.New("source pipeline writer failure after publishing data")
+	writer := &vmDataAndErrorWriter{err: writeErr}
+	file, err := object.NewFile(nil, writer, nil, object.FileWriteOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(8, 8, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+		t.Fatal(err)
+	}
+
+	parsed, err := parser.ParseSource([]byte("/out exch def 81 out write"))
+	if err != nil {
+		t.Fatalf("ParseSource: %v", err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatalf("object.Convert: %v", err)
+	}
+	if err := interpreter.Execute(program); !errors.Is(err, writeErr) {
+		t.Fatalf("Execute writer error = %v; want %v", err, writeErr)
+	}
+	if !bytes.Equal(writer.written, []byte{'Q'}) && !bytes.Equal(writer.written, []byte{'Q' - 1}) {
+		t.Fatalf("published bytes = %v; want byte 81", writer.written)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("operand depth after write error = %d, want 2", context.OperandStack.Len())
+	}
+	value, err := context.OperandStack.At(0)
+	if err != nil || value.Kind != object.IntegerKind || value.Value != int64(81) {
+		t.Fatalf("preserved byte operand = %#v, err=%v; want 81", value, err)
+	}
+	fileOperand, err := context.OperandStack.At(1)
+	if err != nil || fileOperand.Kind != object.FileKind || fileOperand.Value != file {
+		t.Fatalf("preserved file operand = %#v, err=%v", fileOperand, err)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack after writer error = %d, want 0", got)
+	}
+
+	reuseParsed, err := parser.ParseSource([]byte("9"))
+	if err != nil {
+		t.Fatalf("ParseSource reuse program: %v", err)
+	}
+	reuseProgram, err := object.Convert(reuseParsed)
+	if err != nil {
+		t.Fatalf("object.Convert reuse program: %v", err)
+	}
+	if err := interpreter.Execute(reuseProgram); err != nil {
+		t.Fatalf("interpreter reuse after file write error: %v", err)
+	}
+	result, err := context.OperandStack.Peek(0)
+	if err != nil || result.Kind != object.IntegerKind || result.Value != int64(9) {
+		t.Fatalf("reuse result = %#v, err=%v; want 9", result, err)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack after reuse = %d, want 0", got)
+	}
+}
+
 func TestParsedSourceControlUnwindAndInterpreterReuseEndToEnd(t *testing.T) {
 	tests := []struct {
 		name   string
