@@ -2890,3 +2890,12 @@
 - [x] Existing `vm/vm_test.go` reused.
 - [ ] Hosted CI validation pending.
 - Plan: `docs/plans/2026-12-21-postscript-trigonometric-angle-semantics-increment-1549.md`.
+
+
+## Increment 1550 — IMPLEMENTED / CI PENDING
+- [x] Index boundaries and failure atomicity covered.
+- [x] Roll rotation semantics including extreme signed shifts covered.
+- [x] Invalid/malformed input stack preservation covered.
+- [x] Existing vm/vm_test.go reused.
+- [ ] Hosted CI validation pending.
+- Plan: `docs/plans/2026-12-21-postscript-index-roll-boundaries-increment-1550.md`.
