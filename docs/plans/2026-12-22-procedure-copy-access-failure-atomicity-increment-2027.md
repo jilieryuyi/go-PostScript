@@ -16,10 +16,11 @@ Complete the Procedure-to-Procedure copy access matrix and verify rejected opera
 - No production changes unless a regression exposes a defect.
 
 ## Validation
-- [ ] gofmt
-- [ ] Focused and full Go tests
+- [x] Extended the existing `TestProcedureCopyLengthAndAccessFailureAtomicity` table with ExecuteOnly source and NoAccess destination cases.
+- [x] Added an unrelated lower operand and asserted the complete operand stack and destination children are unchanged on every failure.
+- [ ] gofmt and focused/full Go tests
 - [ ] Race detector, configured fuzz jobs, Vet, and coverage
 - [ ] Hosted CI terminal result
 
 ## Status
-Plan created; implementation pending. Local Go execution is not available in this GitHub editing workflow.
+Implementation and grouped regression coverage committed to `main` (`93e9275`). Local Go execution is not available in this GitHub editing workflow; runtime validation pending.
