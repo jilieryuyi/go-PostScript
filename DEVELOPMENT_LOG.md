@@ -4218,3 +4218,11 @@
 - Reused object/object_test.go; no production change or new test file.
 - Execution gates and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-object-file-zero-read-eof-flush-increment-1739.md.
+
+
+## 2026-12-21 — Increment 1740: Repeated input Flush after observed EOF
+- Added a regression in the existing File Flush test group using sequenceFileReader with EOF followed by deliberately unexpected data.
+- Verified repeated input Flush calls do not consult the host reader after EOF, BytesAvailable remains -1, the file stays open, and subsequent Read returns stable EOF.
+- Kept coverage in object/object_test.go; no production change or additional test file.
+- Formatting, local execution gates, and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-object-file-repeated-flush-after-eof-increment-1740.md.
