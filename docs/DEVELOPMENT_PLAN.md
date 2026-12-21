@@ -7518,6 +7518,17 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - Status: implementation and formatting committed; hosted CI pending runner allocation. Local Go execution is unavailable in this GitHub-only session.
 
 
+
+
+### Increment 1673 — Truncated BOS payload recovery parity
+- [x] Extend the existing truncated-payload recovery test with newline-bearing recoverable text.
+- [x] Assert exact source positions through incremental `Next()` and resumed `All()`.
+- [x] Keep coverage in `lexer/lexer_test.go`; no new test file.
+- [ ] Run focused tests, gofmt, full tests, Race, Fuzz, Vet, and Lexer/Parser coverage gates.
+- [ ] Inspect hosted CI and repair evidenced failures.
+- Status: test changes committed in `55fe485`; validation pending.
+- Plan: `docs/plans/2026-12-21-bos-truncated-payload-recovery-increment-1673.md`.
+
 ### Increment 1672 — BOS recovery source-position continuity
 - [x] Extend the grouped BOS recovery matrix with a newline-bearing recoverable payload.
 - [x] Assert exact offset/line/column for the recovered integer, following name, and trailing valid BOS.
