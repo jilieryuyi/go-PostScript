@@ -20760,3 +20760,61 @@ func TestReadWriteFileZeroProgressWritePreservesDeferredEOFAndPushback(t *testin
 		t.Fatalf("remaining shared endpoint data = %q; want empty", got)
 	}
 }
+
+
+func TestReadWriteFileInvalidWriteCountsPreserveDeferredEOFAndPushback(t *testing.T) {
+	tests := []struct {
+		name       string
+		writeCount int
+	}{
+		{name: "negative writer count", writeCount: -1},
+		{name: "oversized writer count", writeCount: 2},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stream := &sharedWriteCountStream{
+				writeCount:  tt.writeCount,
+				data:        []byte("a"),
+				eofWithData: true,
+			}
+			file, err := NewFile(stream, stream, nil, FileReadWrite)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			var one [1]byte
+			if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+				t.Fatalf("initial data+EOF Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+			}
+			if !file.eof || file.pendingErr != io.EOF {
+				t.Fatalf("state after initial Read: eof=%v pendingErr=%v; want deferred EOF", file.eof, file.pendingErr)
+			}
+			if err := file.UnreadByte(); err != nil {
+				t.Fatalf("UnreadByte: %v", err)
+			}
+
+			if n, err := file.Write([]byte("x")); n != 0 || err == nil || !strings.Contains(err.Error(), "invalid count") {
+				t.Fatalf("invalid shared Write = %d, %v; want invalid-count error", n, err)
+			}
+			if !file.eof || file.pendingErr != io.EOF || !file.hasPending ||
+				file.pendingByte != 'a' || file.canUnread {
+				t.Fatalf("state after invalid Write: eof=%v pendingErr=%v pending=%v byte=%q canUnread=%v; want deferred EOF and pushed-back a",
+					file.eof, file.pendingErr, file.hasPending, file.pendingByte, file.canUnread)
+			}
+			if available, err := file.BytesAvailable(); err != nil || available != 1 {
+				t.Fatalf("BytesAvailable after invalid Write = %d, %v; want pushed-back byte only", available, err)
+			}
+			if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+				t.Fatalf("Read pushed-back byte = %d, %q, %v; want 1, a, nil", n, one[0], err)
+			}
+			if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+				t.Fatalf("Read deferred EOF = %d, %v; want 0, EOF", n, err)
+			}
+			if !file.eof || file.pendingErr != nil || file.hasPending || file.IsClosed() {
+				t.Fatalf("final state: eof=%v pendingErr=%v pending=%v closed=%v; want stable EOF and open file",
+					file.eof, file.pendingErr, file.hasPending, file.IsClosed())
+			}
+		})
+	}
+}
