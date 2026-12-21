@@ -3078,3 +3078,9 @@
 - [x] Control-flow direct-call guards added for nil and incomplete contexts.
 - [x] Regression tests grouped in existing vm/vm_test.go; no new test file.
 - [ ] Hosted CI acceptance on final main SHA.
+
+
+## Increment 1574 — IMPLEMENTED / CI PENDING
+- [x] exec, bind, cvs, and cvrs reject nil or incomplete execution contexts.
+- [x] Tests are grouped in existing vm/vm_test.go; no new test file.
+- [ ] Hosted CI acceptance on final main SHA.
