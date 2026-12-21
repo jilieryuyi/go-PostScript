@@ -5103,26 +5103,63 @@ func TestLexBinaryObjectSequenceRejectsMalformedRecordFields(t *testing.T) {
 			for _, tt := range tests {
 				t.Run(tt.name, func(t *testing.T) {
 					record := bosObject(tt.objectType, tt.length, tt.value, encoding.little)
-					_, err := New(bosNormal(encoding.tokenType, 1, record, encoding.little)).All()
-					if err == nil || !strings.Contains(err.Error(), tt.wantMessage) {
-						t.Fatalf("error = %v, want message containing %q", err, tt.wantMessage)
+					source := bosNormal(encoding.tokenType, 1, record, encoding.little)
+
+					nextLexer := New(source)
+					_, nextErr := nextLexer.Next()
+					var nextLexErr *LexError
+					if !errors.As(nextErr, &nextLexErr) || !strings.Contains(nextLexErr.Message, tt.wantMessage) {
+						t.Fatalf("Next() error = %v, want *LexError containing %q", nextErr, tt.wantMessage)
+					}
+					if nextLexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+						t.Errorf("Next() error position = %+v, want BOS start", nextLexErr.Position)
+					}
+					if nextLexer.off != 4 || nextLexer.position() != (Position{Offset: 4, Line: 1, Column: 5}) {
+						t.Errorf("Next() cursor = %d / %+v, want normal-header boundary 4", nextLexer.off, nextLexer.position())
+					}
+
+					allLexer := New(source)
+					allTokens, allErr := allLexer.All()
+					var allLexErr *LexError
+					if allTokens != nil || !errors.As(allErr, &allLexErr) || !strings.Contains(allLexErr.Message, tt.wantMessage) {
+						t.Fatalf("All() tokens/error = %#v / %v, want nil and *LexError containing %q", allTokens, allErr, tt.wantMessage)
+					}
+					if allLexErr.Message != nextLexErr.Message || allLexErr.Position != nextLexErr.Position {
+						t.Errorf("All()/Next() diagnostics differ: All=%+v, Next=%+v", allLexErr, nextLexErr)
+					}
+					if allLexer.off != nextLexer.off || allLexer.position() != nextLexer.position() {
+						t.Errorf("All()/Next() cursor differs: All=%d/%+v Next=%d/%+v", allLexer.off, allLexer.position(), nextLexer.off, nextLexer.position())
 					}
 				})
 			}
 			t.Run("non-zero-unused-tag-byte", func(t *testing.T) {
 				first := bosObject(1, 0, 7, encoding.little)
 				second := bosObject(1, 0, 8, encoding.little)
-				second[1] = 1 // Only the first record may carry the sequence tag.
-				payload := append(first, second...)
-				_, err := New(bosNormal(encoding.tokenType, 1, payload, encoding.little)).All()
-				if err == nil || !strings.Contains(err.Error(), "non-zero unused tag byte") {
-					t.Fatalf("error = %v, want non-zero unused tag byte", err)
+				second[1] = 1
+				source := bosNormal(encoding.tokenType, 1, append(first, second...), encoding.little)
+				for _, scan := range []struct {
+					name string
+					run  func(*Lexer) error
+				} {
+					{name: "Next", run: func(l *Lexer) error { _, err := l.Next(); return err }},
+					{name: "All", run: func(l *Lexer) error { _, err := l.All(); return err }},
+				} {
+					t.Run(scan.name, func(t *testing.T) {
+						l := New(source)
+						err := scan.run(l)
+						var lexErr *LexError
+						if !errors.As(err, &lexErr) || !strings.Contains(lexErr.Message, "non-zero unused tag byte") {
+							t.Fatalf("error = %v, want non-zero unused tag byte", err)
+						}
+						if l.off != 4 || lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+							t.Errorf("cursor/error position = %d / %+v, want header boundary and BOS start", l.off, lexErr.Position)
+						}
+					})
 				}
 			})
 		})
 	}
 }
-
 func TestLexBinaryObjectSequenceRejectsMalformedHeaders(t *testing.T) {
 	tests := []struct {
 		name        string
