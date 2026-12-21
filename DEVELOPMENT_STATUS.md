@@ -2443,3 +2443,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
 - [ ] Hosted CI terminal result pending.
 - Plan archive: docs/plans/2026-12-22-dictstack-alias-mutation-visibility-increment-2041.md.
+
+
+## Increment 2042 — IMPLEMENTED / VALIDATION PENDING
+- [x] ReadOnly managed arrays allow getinterval and produce ReadOnly views.
+- [x] Further ExecuteOnly restriction through the view propagates to source and blocks reads via both aliases.
+- [x] ExecuteOnly and NoAccess sources reject getinterval atomically, preserving operands and access state.
+- [x] Test grouped in vm/vm_test.go; no production change or new test file.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
+- [ ] Hosted CI terminal result pending.
+- Plan archive: docs/plans/2026-12-22-array-getinterval-access-propagation-increment-2042.md.
