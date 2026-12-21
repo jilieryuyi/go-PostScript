@@ -2837,3 +2837,12 @@
 - [x] Directed rounding boundary matrix added (26 cases).
 - [x] Existing VM test file reused; no new test file.
 - [ ] Hosted CI acceptance.
+
+
+## Increment 1544 — IMPLEMENTED / CI PENDING
+- [x] Incremental plan recorded before implementation.
+- [x] Added a 28-case integer identity matrix for `ceiling`, `floor`, `round`, and `truncate`.
+- [x] Covered `math.MinInt64`, `math.MinInt64+1`, -1, 0, 1, `math.MaxInt64-1`, and `math.MaxInt64`.
+- [x] Verified integer kind, exact unchanged `int64` value, and stack depth in existing `vm/vm_test.go`; no new test file.
+- [ ] Hosted CI acceptance on final source SHA `fa21aed4be20c3ff4f81e8de241b68da90e24392`.
+- Plan: `docs/plans/2026-12-21-postscript-integer-rounding-identity-increment-1544.md`.
