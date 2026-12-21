@@ -9171,3 +9171,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Focused/full tests, Race, Fuzz, Vet, coverage, and hosted CI acceptance pending.
 - Completion: regression authoring 100%; runtime/CI validation pending.
 - Test commits: `9e4b53c90afbca9f8b4373a08696e312a6718edf`, formatting follow-up `24624c24fd4eaf774d2772300ee07c630a6713f6`; plan commit `bf0e2163dbc0543336d3148cc25f6d85ea8b200c`.
+
+
+## Increment 2030 — Dictionary copy successful stack-prefix preservation
+- [x] Added successful Dictionary copy case with two unrelated lower operands.
+- [x] Asserted exact resulting stack order and original destination object identity.
+- [x] Verified source entry merge and destination-only entry retention.
+- [x] Reused `vm/vm_test.go`; no new test file or production changes.
+- [ ] Focused/full tests, Race, Fuzz, Vet, coverage, and hosted CI acceptance pending.
+- Completion: regression authoring 100%; runtime/CI validation pending.
+- Test commit: `47344ed274716903fda1be57daab7ddc7e05faec`; plan update `a82cb269250465c3db70bc1e7472790382ac5d80`.
