@@ -30299,3 +30299,74 @@ func TestBytesAvailableOperatorRejectsInvalidFilesAtomically(t *testing.T) {
 		})
 	}
 }
+
+
+type vmFlushWriter struct {
+	flushErr error
+	flushes  int
+}
+
+func (w *vmFlushWriter) Write(data []byte) (int, error) { return len(data), nil }
+func (w *vmFlushWriter) Flush() error {
+	w.flushes++
+	return w.flushErr
+}
+
+func TestFlushFileOperatorFlushesAndPreservesOperandsOnError(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil { t.Fatal(err) }
+
+	t.Run("successful flush consumes file", func(t *testing.T) {
+		writer := &vmFlushWriter{}
+		file, err := object.NewFile(nil, writer, nil, object.FileWriteOnly)
+		if err != nil { t.Fatal(err) }
+		context, err := NewExecutionContext(4, 2, 20)
+		if err != nil { t.Fatal(err) }
+		interpreter, err := NewInterpreter(context, registry, 8)
+		if err != nil { t.Fatal(err) }
+		if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil { t.Fatal(err) }
+		program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "flushfile", Executable: true}}}
+		if err := interpreter.Execute(program); err != nil { t.Fatalf("flushfile: %v", err) }
+		if writer.flushes != 1 || context.OperandStack.Len() != 0 {
+			t.Fatalf("flushes=%d stack=%d; want 1 and 0", writer.flushes, context.OperandStack.Len())
+		}
+	})
+
+	t.Run("flush error preserves file operand", func(t *testing.T) {
+		flushErr := errors.New("buffer flush failed")
+		writer := &vmFlushWriter{flushErr: flushErr}
+		file, err := object.NewFile(nil, writer, nil, object.FileWriteOnly)
+		if err != nil { t.Fatal(err) }
+		context, err := NewExecutionContext(4, 2, 20)
+		if err != nil { t.Fatal(err) }
+		interpreter, err := NewInterpreter(context, registry, 8)
+		if err != nil { t.Fatal(err) }
+		value := object.Object{Kind: object.FileKind, Value: file}
+		if err := context.OperandStack.Push(value); err != nil { t.Fatal(err) }
+		program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "flushfile", Executable: true}}}
+		if err := interpreter.Execute(program); !errors.Is(err, flushErr) {
+			t.Fatalf("flushfile error = %v, want %v", err, flushErr)
+		}
+		got, err := context.OperandStack.Peek(0)
+		if err != nil || !reflect.DeepEqual(got, value) {
+			t.Fatalf("operand after flush failure = %#v, %v; want original file", got, err)
+		}
+	})
+
+	t.Run("read-only file rejected atomically", func(t *testing.T) {
+		file, err := object.NewFile(strings.NewReader("x"), nil, nil, object.FileReadOnly)
+		if err != nil { t.Fatal(err) }
+		context, err := NewExecutionContext(4, 2, 20)
+		if err != nil { t.Fatal(err) }
+		interpreter, err := NewInterpreter(context, registry, 8)
+		if err != nil { t.Fatal(err) }
+		value := object.Object{Kind: object.FileKind, Value: file}
+		if err := context.OperandStack.Push(value); err != nil { t.Fatal(err) }
+		program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "flushfile", Executable: true}}}
+		if err := interpreter.Execute(program); err == nil { t.Fatal("flushfile accepted read-only file") }
+		got, err := context.OperandStack.Peek(0)
+		if err != nil || !reflect.DeepEqual(got, value) {
+			t.Fatalf("operand after validation error = %#v, %v; want original file", got, err)
+		}
+	})
+}
