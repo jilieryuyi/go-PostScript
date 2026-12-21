@@ -6877,3 +6877,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Group tests in vm/vm_test.go; no new test file.
 - [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-search-result-access-propagation-increment-2056.md.
+## Increment 2057 — Nested getinterval access parity
+- [ ] Verify ReadOnly nested array/string intervals retain read access and restrictions.
+- [ ] Verify writes through nested views are rejected and backing aliases remain unchanged.
+- [ ] Verify ExecuteOnly/NoAccess parents reject getinterval atomically for both composite types.
+- [ ] Group tests in vm/vm_test.go; no new test file.
+- [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
+- Plan archive: docs/plans/2026-12-22-nested-getinterval-access-parity-increment-2057.md.
