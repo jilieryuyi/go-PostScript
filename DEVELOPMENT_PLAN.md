@@ -2771,3 +2771,8 @@
 - [x] Add grouped tests for successful binding, self-cycles, and failure atomicity in vm/vm_test.go.
 - [ ] Verify formatting, focused/full tests, race, fuzz, vet, and hosted CI.
 - Plan: docs/plans/2026-12-21-postscript-bind-reference-array-traversal-increment-1580.md.
+
+
+### Increment 1580 follow-up — stable procedure identity
+- Added active-path detection using object.Identity for nested procedures, in addition to slice and reference-array identity.
+- Added regression coverage for a cyclic procedure graph whose nodes share stable identity but have different Children slices.
