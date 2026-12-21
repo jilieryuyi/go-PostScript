@@ -3670,3 +3670,11 @@
 - [x] Reused vm/vm_test.go; no additional test file.
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-file-eof-auto-close-contract-increment-1631.md.
+
+
+## Increment 1632 — IMPLEMENTED / CI PENDING
+- [x] Added final-data-then-EOF lifecycle tests for readstring, readhexstring, readline, and file-form token.
+- [x] Verified implicit file close and exactly-once host Close invocation in each case.
+- [x] Reused vm/vm_test.go.
+- [ ] Hosted CI acceptance and any required fixes.
+- Plan: docs/plans/2026-12-21-file-eof-after-final-data-increment-1632.md.
