@@ -427,3 +427,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage.
 - [ ] CI run for latest source commit pending lookup; earlier #5139 and preceding runs were queued at latest inspection.
 - Latest source commit: 22ce77c068cdb13bda9e3e21d41332a5df43215d.
+
+
+## Increment 1777 — IMPLEMENTED / VALIDATION PENDING
+- [x] Covered a ReadWrite File where Close holds the file lock while its output Flush is blocked and a concurrent Read waits.
+- [x] Verified the waiting Read receives a closed-file error after Close finishes; no post-close reader access occurs.
+- [x] Verified Close-time Flush and endpoint Close each run once.
+- [x] Reused object/object_test.go and the existing blockingFileFlusher helper.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage.
+- [ ] CI run for source commit df628deabbd0d9cd6c400c6dd4ffda495f444e42 pending lookup.
+- Latest source commit: df628deabbd0d9cd6c400c6dd4ffda495f444e42.
