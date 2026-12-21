@@ -19244,3 +19244,33 @@ func TestFileReadMultiByteDataAndErrorPreservesUnreadOrdering(t *testing.T) {
 		t.Fatalf("Read after one-shot error delivery = %d, %v; want underlying reader's next result 0, nil", n, err)
 	}
 }
+
+func TestFileUnreadByteRequiresReadBetweenUnreadCalls(t *testing.T) {
+	file, err := NewFile(bytes.NewBufferString("xy"), nil, nil, FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'x' {
+		t.Fatalf("initial Read = %d, %q, %v; want 1, x, nil", n, one[0], err)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("first UnreadByte: %v", err)
+	}
+	if err := file.UnreadByte(); err == nil {
+		t.Fatal("second consecutive UnreadByte succeeded without an intervening Read")
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'x' {
+		t.Fatalf("Read after pushback = %d, %q, %v; want 1, x, nil", n, one[0], err)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte after consuming pushed-back byte: %v", err)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'x' {
+		t.Fatalf("second pushback replay = %d, %q, %v; want 1, x, nil", n, one[0], err)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'y' {
+		t.Fatalf("Read following replay = %d, %q, %v; want 1, y, nil", n, one[0], err)
+	}
+}
