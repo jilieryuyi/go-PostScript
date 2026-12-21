@@ -4308,3 +4308,11 @@
 - [ ] gofmt and test/analysis gates.
 - [ ] Hosted CI reconciliation.
 - Plan: docs/plans/2026-12-21-object-file-larger-pushback-read-deferred-error-increment-1713.md.
+
+
+## Increment 1714 — IMPLEMENTED / CI PENDING
+- [x] Added pushback availability and duplicate-UnreadByte assertions after invalid reader count.
+- [x] Verified existing recovery read still covers preservation of the pushed-back byte.
+- [ ] gofmt and test/analysis gates.
+- [ ] Hosted CI reconciliation.
+- Plan: docs/plans/2026-12-21-object-file-invalid-count-pushback-state-increment-1714.md.
