@@ -1216,6 +1216,42 @@ func TestIfSkipsFalseProcedureAndExecutesTrueProcedure(t *testing.T) {
 	}
 }
 
+func TestForOperatorInclusivePositiveAndNegativeRanges(t *testing.T) {
+	cases := []struct { name string; start, step, limit int64; want []int64 }{
+		{name:"positive inclusive",start:1,step:2,limit:6,want:[]int64{1,3,5}},
+		{name:"negative inclusive",start:5,step:-2,limit:0,want:[]int64{5,3,1}},
+		{name:"single iteration",start:4,step:1,limit:4,want:[]int64{4}},
+		{name:"empty range",start:5,step:1,limit:1,want:nil},
+	}
+	for _, tc := range cases { t.Run(tc.name,func(t *testing.T){
+		context,_:=NewExecutionContext(32,2,200); interpreter,_:=NewInterpreter(context,NewStandardOperatorRegistry(),32)
+		program:=&object.Program{Objects:[]object.Object{{Kind:object.IntegerKind,Value:tc.start},{Kind:object.IntegerKind,Value:tc.step},{Kind:object.IntegerKind,Value:tc.limit},{Kind:object.ProcedureKind},{Kind:object.NameKind,Value:"for",Executable:true}}}
+		if err:=interpreter.Execute(program);err!=nil{t.Fatal(err)}
+		if context.OperandStack.Len()!=len(tc.want){t.Fatalf("operand depth=%d want=%d",context.OperandStack.Len(),len(tc.want))}
+		for n,want:=range tc.want{got,err:=context.OperandStack.At(n);if err!=nil||got.Kind!=object.IntegerKind||got.Value!=want{t.Fatalf("iteration %d=%#v,%v want=%d",n,got,err,want)}}
+	})}
+}
+
+func TestForOperatorExitAndExecutionBudget(t *testing.T) {
+	context,_:=NewExecutionContext(16,2,80); interpreter,_:=NewInterpreter(context,NewStandardOperatorRegistry(),24)
+	procedure:=object.Object{Kind:object.ProcedureKind,Children:[]object.Object{{Kind:object.NameKind,Value:"exit",Executable:true}}}
+	program:=&object.Program{Objects:[]object.Object{{Kind:object.IntegerKind,Value:int64(1)},{Kind:object.IntegerKind,Value:int64(1)},{Kind:object.IntegerKind,Value:int64(100)},procedure,{Kind:object.NameKind,Value:"for",Executable:true}}}
+	if err:=interpreter.Execute(program);err!=nil{t.Fatal(err)}
+	if context.OperandStack.Len()!=1{t.Fatalf("exit from for left %d operands",context.OperandStack.Len())}
+	if got,err:=context.OperandStack.Peek(0);err!=nil||got.Value!=int64(1){t.Fatalf("for value before exit=%#v,%v",got,err)}
+	context2,_:=NewExecutionContext(8,2,12); interpreter2,_:=NewInterpreter(context2,NewStandardOperatorRegistry(),12)
+	err:=interpreter2.Execute(&object.Program{Objects:[]object.Object{{Kind:object.IntegerKind,Value:int64(1)},{Kind:object.IntegerKind,Value:int64(1)},{Kind:object.IntegerKind,Value:int64(1000000)},{Kind:object.ProcedureKind},{Kind:object.NameKind,Value:"for",Executable:true}}})
+	if !errors.Is(err,ErrExecutionLimit){t.Fatalf("for budget error=%v",err)}
+}
+
+func TestForOperatorRejectsZeroStepAndPreservesOperands(t *testing.T) {
+	context,_:=NewExecutionContext(8,2,30)
+	values:=[]object.Object{{Kind:object.IntegerKind,Value:int64(1)},{Kind:object.IntegerKind,Value:int64(0)},{Kind:object.IntegerKind,Value:int64(3)},{Kind:object.ProcedureKind}}
+	for _,value:=range values{if err:=context.OperandStack.Push(value);err!=nil{t.Fatal(err)}}
+	if err:=NewStandardOperatorRegistry().Execute("for",context);err==nil{t.Fatal("zero increment accepted")}
+	if context.OperandStack.Len()!=len(values){t.Fatalf("invalid for consumed operands: depth %d",context.OperandStack.Len())}
+}
+
 func TestRepeatRunsProcedureExactNumberOfTimesAndZeroTimes(t *testing.T) {
 	for _, count := range []int64{0, 1, 4} {
 		context, _ := NewExecutionContext(8, 2, 100)

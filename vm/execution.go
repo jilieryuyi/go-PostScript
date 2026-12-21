@@ -61,12 +61,16 @@ const (
 	markerRepeat executionMarkerKind = iota + 1
 	markerLoop
 	markerStopped
+	markerFor
 )
 
 type executionMarker struct {
 	kind      executionMarkerKind
 	procedure object.Object
 	remaining int64
+	current   object.Object
+	increment object.Object
+	limit     object.Object
 }
 
 func markerObject(marker *executionMarker) object.Object {
@@ -83,6 +87,9 @@ func validateExecutionMarker(marker *executionMarker) error {
 			return fmt.Errorf("vm: repeat marker has invalid remaining count %d", marker.remaining)
 		}
 	case markerLoop, markerStopped:
+	case markerFor:
+		if _, err := compareNumericOperands(marker.current, marker.limit); err != nil { return fmt.Errorf("vm: invalid for marker current/limit: %w", err) }
+		if _, err := compareNumericOperands(marker.increment, object.Object{Kind: object.IntegerKind, Value: int64(0)}); err != nil { return fmt.Errorf("vm: invalid for marker increment: %w", err) }
 	default:
 		return fmt.Errorf("vm: unknown execution marker %d", marker.kind)
 	}
@@ -617,9 +624,9 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 						}
 					}
 				case markerLoop:
-					if err := executionStack.pushProcedureScope(marker); err != nil {
-						return err
-					}
+					if err := executionStack.pushProcedureScope(marker); err != nil { return err }
+				case markerFor:
+					if err := advanceForMarker(context, executionStack, marker); err != nil { return err }
 				case markerStopped:
 					if err := context.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: false}); err != nil {
 						return err

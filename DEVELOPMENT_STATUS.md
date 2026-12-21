@@ -3205,3 +3205,9 @@
 - [ ] Implement both standard control operators and add grouped semantic/boundary/failure-atomicity tests in `vm/vm_test.go`.
 - [ ] Full hosted CI acceptance pending.
 - Plan: `docs/plans/2026-12-21-standard-for-forall-control-operators-increment-1588.md`.
+
+
+### Increment 1588 — partial implementation
+- [x] `for` is implemented and registered; grouped semantic and control-flow regressions are in `vm/vm_test.go`.
+- [ ] `forall` implementation and tests remain open.
+- [ ] Full hosted CI validation for this source increment remains pending.

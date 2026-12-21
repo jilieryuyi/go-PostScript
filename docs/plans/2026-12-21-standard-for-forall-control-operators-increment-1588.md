@@ -23,7 +23,7 @@ Close the confirmed standard-operator coverage gap for PostScript `for` and `for
 
 ## Progress
 - [x] Confirmed missing registrations and missing execution tests.
-- [ ] Implement `for`.
+- [x] Implement `for`.
 - [ ] Implement `forall`.
 - [ ] Add grouped tests in `vm/vm_test.go`.
 - [ ] Hosted CI acceptance.
