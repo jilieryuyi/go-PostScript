@@ -14,7 +14,7 @@ Verify that `forall` iterates a detached dictionary key/value snapshot even when
 - [ ] Focused test: `go test ./vm -run TestForallUsesDictionarySnapshotWhenProcedureMutatesSourceDictionary`
 - [ ] Full `go test ./...`
 - [ ] Race, configured Fuzz, Vet, Lexer/Parser 100% coverage gates
-- [ ] Hosted CI acceptance; queued runs are pending, not passing.
+- [x] Hosted CI run `50869200697` created for test commit `76fa4342`; current state: queued (no conclusion yet).
 
 ## Progress
 - [x] Regression added to existing VM test file.
