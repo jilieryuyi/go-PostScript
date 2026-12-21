@@ -3383,3 +3383,12 @@
 - 验证隐式关闭及底层 Close 只调用一次。
 - 测试继续集中在 vm/vm_test.go。
 - Hosted CI 待验证。
+
+
+## 2026-12-21 — Increment 1643: file token string escape semantics
+- Extended the existing VM file-token boundary table with octal escape length/wraparound, escaped CRLF continuation, and unknown-escape cases.
+- Asserted decoded string bytes and verified the following sentinel byte remains unread after each token.
+- Reused vm/vm_test.go; no new test file or helper and no production-code change.
+- Source commits: 8338668 (initial test update), 422106a (fixture correction).
+- Plan: docs/plans/2026-12-21-file-token-string-escape-semantics-increment-1643.md.
+- Hosted CI validation pending.
