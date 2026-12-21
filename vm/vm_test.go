@@ -29360,6 +29360,43 @@ func TestFileReadWriteAndClosefileOperators(t *testing.T) {
 	}
 }
 
+func TestWriteOperatorShortWritePreservesOperands(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(4, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	output := &vmZeroWriter{}
+	file, err := object.NewFile(nil, output, nil, object.FileWriteOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64('Q')}); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+		t.Fatal(err)
+	}
+	before := append([]object.Object(nil), context.OperandStack.values...)
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "write", Executable: true}}})
+	if !errors.Is(err, io.ErrShortWrite) {
+		t.Fatalf("write short-write error = %v; want io.ErrShortWrite", err)
+	}
+	if len(output.written) != 0 {
+		t.Fatalf("output after zero-byte write = %q; want empty", output.written)
+	}
+	if !reflect.DeepEqual(context.OperandStack.values, before) {
+		t.Fatalf("write consumed operands after short write: got %#v, want %#v", context.OperandStack.values, before)
+	}
+}
+
 func TestFileOperatorsRejectInvalidOperandsAtomically(t *testing.T) {
 	registry, err := NewStandardOperatorRegistryWithError()
 	if err != nil {
@@ -30474,6 +30511,14 @@ func TestBytesAvailableOperatorRejectsInvalidFilesAtomically(t *testing.T) {
 			}
 		})
 	}
+}
+
+type vmZeroWriter struct {
+	written []byte
+}
+
+func (w *vmZeroWriter) Write(data []byte) (int, error) {
+	return 0, nil
 }
 
 type vmShortWriter struct {

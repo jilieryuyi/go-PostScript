@@ -3563,3 +3563,10 @@
 - [x] Test remains in vm/vm_test.go; no new test file.
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-writestring-short-write-atomicity-increment-1620.md.
+
+## Increment 1621 — IMPLEMENTED / CI PENDING
+- [x] Added zero-progress writer fixture and single-byte write short-write regression.
+- [x] Verified io.ErrShortWrite and operand preservation.
+- [x] Test grouped in vm/vm_test.go; no new test file.
+- [ ] Hosted CI acceptance and any required fixes.
+- Plan: docs/plans/2026-12-21-write-short-write-atomicity-increment-1621.md.

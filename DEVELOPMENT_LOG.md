@@ -3259,3 +3259,11 @@
 - 测试合并到现有 vm/vm_test.go 的 writestring/writehexstring 测试组，不新增文件。
 - 计划：docs/plans/2026-12-21-writestring-short-write-atomicity-increment-1620.md。
 - Hosted CI 待验证。
+
+## 2026-12-21 — Increment 1621: single-byte write short-write handling
+- 为 PostScript 单字节 write 操作符增加底层 Writer 返回 (0, nil) 的回归测试。
+- 验证操作符返回 io.ErrShortWrite，且字符与文件操作数在失败后仍保留于操作数栈。
+- 确认没有字节被底层 writer 接收。
+- 测试合并至 vm/vm_test.go 现有文件操作符测试区域，不新增测试文件。
+- 计划：docs/plans/2026-12-21-write-short-write-atomicity-increment-1621.md。
+- Hosted CI 待验证。

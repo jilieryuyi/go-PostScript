@@ -3158,3 +3158,11 @@
 - [x] Reuse vm/vm_test.go and its existing write-string operator test group; no new test file.
 - [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and Lexer/Parser 100% statement coverage.
 - Plan: docs/plans/2026-12-21-writestring-short-write-atomicity-increment-1620.md.
+
+## Increment 1621 — write single-byte short-write behavior
+- [x] Cover write with an underlying writer returning (0, nil).
+- [x] Assert io.ErrShortWrite is returned and no byte is reported written.
+- [x] Assert the character and file operands remain on the stack after failure.
+- [x] Reuse vm/vm_test.go file operator tests; no new test file.
+- [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and Lexer/Parser 100% statement coverage.
+- Plan: docs/plans/2026-12-21-write-short-write-atomicity-increment-1621.md.
