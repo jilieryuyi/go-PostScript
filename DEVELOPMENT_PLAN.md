@@ -4192,3 +4192,11 @@
 - [x] Reuse object/object_test.go; no production change.
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, Lexer/Parser acceptance, and hosted CI.
 - Plan: docs/plans/2026-12-21-object-file-writer-recovery-increment-1725.md.
+
+
+## Increment 1726 — Input Flush recovery after Reader errors
+- [x] Audit delayed Reader errors, pushback ordering, stable EOF, and no-progress tests.
+- [x] Add retry coverage after a transient input Reader error during Flush.
+- [x] Reuse object/object_test.go; no production change.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, Lexer/Parser acceptance, and hosted CI.
+- Plan: docs/plans/2026-12-21-object-file-input-flush-recovery-increment-1726.md.
