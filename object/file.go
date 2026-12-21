@@ -24,6 +24,8 @@ type File struct {
 	closer io.Closer
 	access FileAccess
 	closed bool
+	pendingByte byte
+	hasPending bool
 }
 
 // NewFile wraps already-authorized I/O endpoints. The caller remains
@@ -74,7 +76,41 @@ func (f *File) Read(p []byte) (int, error) {
 	if f.access == FileWriteOnly || f.reader == nil {
 		return 0, fmt.Errorf("object: file is not readable")
 	}
-	return f.reader.Read(p)
+	if len(p) == 0 {
+		return 0, nil
+	}
+	if !f.hasPending {
+		return f.reader.Read(p)
+	}
+	p[0] = f.pendingByte
+	f.hasPending = false
+	if len(p) == 1 {
+		return 1, nil
+	}
+	n, err := f.reader.Read(p[1:])
+	return n + 1, err
+}
+
+// UnreadByte makes one previously read byte available to the next Read.
+// It is intended for stream operators that must distinguish CR, LF, and CRLF.
+func (f *File) UnreadByte(value byte) error {
+	if f == nil {
+		return fmt.Errorf("object: nil file")
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.closed {
+		return fmt.Errorf("object: file is closed")
+	}
+	if f.access == FileWriteOnly || f.reader == nil {
+		return fmt.Errorf("object: file is not readable")
+	}
+	if f.hasPending {
+		return fmt.Errorf("object: file already has an unread byte")
+	}
+	f.pendingByte = value
+	f.hasPending = true
+	return nil
 }
 
 // Write writes to a writable file. The file lock serializes I/O and Close.
