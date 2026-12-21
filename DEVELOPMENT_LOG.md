@@ -4073,3 +4073,13 @@
 - No new test source file.
 - Formatting, local execution, and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-object-file-shared-readwrite-eof-increment-1721.md.
+
+
+## 2026-12-21 — Increment 1722: Close lifecycle contract alignment
+- Audited Close behavior and compared the implementation with lifecycle coverage.
+- Found a stale assertion in TestFileObjectAccessAndLifecycle: it expected a second Close to fail, while Close and dedicated lifecycle tests intentionally define repeated close as an idempotent no-op.
+- Updated the assertion to require nil; no production behavior changed.
+- Existing focused tests already exercise flush failure, close failure, combined errors, exactly-once close, and terminal closed state.
+- No new test source file.
+- Formatting, local execution, and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-object-file-close-contract-increment-1722.md.
