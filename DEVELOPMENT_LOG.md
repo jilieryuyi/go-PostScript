@@ -4540,3 +4540,13 @@
 - Added TestReadWriteFileShortSharedWriteClearsDeferredEOF in object/object_test.go.
 - Verified a short Write that appends a prefix but returns nil from the endpoint is surfaced as io.ErrShortWrite, while the newly appended prefix remains readable and stale deferred EOF is cleared.
 - Updated latest source commit: 5e392bf3b740f9099c566a0d1d7697f070f269be.
+
+
+## 2026-12-21 — Increment 1774: zero-byte shared writes at EOF
+- Added TestReadWriteFileZeroByteWritesPreserveSharedEOF to object/object_test.go.
+- The first subtest exercises a non-empty write whose endpoint returns zero bytes and nil error; File.Write must normalize it to io.ErrShortWrite without clearing observed EOF.
+- The second subtest exercises Write(nil), which must return 0, nil and leave the exhausted reader state unchanged.
+- Both cases verify BytesAvailable remains -1 and subsequent Read returns io.EOF.
+- No new test file was created.
+- Source commit: 49341151be25604ebcc62bed6b21ac808a643365.
+- CI #5137 / run 50834112637 is queued. Earlier source runs #5131–#5136 remain queued; no test success is claimed.
