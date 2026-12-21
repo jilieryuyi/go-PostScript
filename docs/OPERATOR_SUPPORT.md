@@ -605,3 +605,14 @@ These are targeted implementation checkpoints, not a claim that the Type / Acces
 | token (string form) | 1 | String / Parsing | implemented | Parses one scalar or balanced composite, returns a shared post-string view with inherited access and true; returns false for no token; preserves input on errors/overflow. | Hosted CI and file-form support after runtime File objects exist; full PLRM error audit before conformant. |
 
 The file-form overload is intentionally deferred; no File object is currently represented in the VM object model.
+
+
+## Increment 1594 — file byte operators (CI pending)
+
+| Operator | LanguageLevel | Domain | Status | Implemented behavior | Remaining work |
+| --- | --- | --- | --- | --- | --- |
+| read | 1 | File / Stream | implemented | Reads one byte from a caller-provided object.File; returns integer true or false at EOF. | Hosted CI and PLRM error/stream semantics audit. |
+| write | 1 | File / Stream | implemented | Writes one byte after validating integer range 0..255. | Hosted CI, short-write/error behavior audit. |
+| closefile | 1 | File / Stream | implemented | Closes caller-provided file and consumes the operand after successful close. | Hosted CI and close-error semantics audit. |
+
+These operators do not open paths or grant filesystem access; callers must provide an authorized object.File.
