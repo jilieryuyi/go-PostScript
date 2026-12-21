@@ -3382,3 +3382,13 @@
 - [ ] Run targeted/full tests, gofmt, race, fuzz, Vet, and configured coverage gates; fix failures and continue.
 - [ ] Reconcile hosted CI for source and documentation commits.
 - Plan: docs/plans/2026-12-21-mismatched-file-token-delimiters-increment-1641.md.
+
+
+## Increment 1642 — invalid file-token string encodings
+- [x] Cover invalid hexadecimal digits in file-form hex strings, including after whitespace.
+- [x] Cover a parenthesized string ending immediately after a backslash.
+- [x] Reuse the shared malformed file-token table to verify errors, original file operand preservation, and exactly-once EOF close.
+- [x] Keep all cases in vm/vm_test.go without adding helpers or test files.
+- [ ] Run targeted/full tests, gofmt, race, fuzz, Vet, and configured coverage gates; fix failures and continue.
+- [ ] Reconcile hosted CI for source and documentation commits.
+- Plan: docs/plans/2026-12-21-invalid-file-token-string-encodings-increment-1642.md.
