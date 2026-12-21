@@ -26200,7 +26200,7 @@ func TestRollOperatorRotationBoundariesAndFailureAtomicity(t *testing.T) {
 		{name: "full rotation", n: 3, j: 3, want: []int64{1, 2, 3}},
 		{name: "multiple rotations", n: 3, j: 7, want: []int64{3, 1, 2}},
 		{name: "negative multiple rotations", n: 3, j: -7, want: []int64{2, 3, 1}},
-		{name: "minimum signed rotation", n: 3, j: math.MinInt64, want: []int64{2, 3, 1}},
+		{name: "minimum signed rotation", n: 3, j: math.MinInt64, want: []int64{3, 1, 2}},
 		{name: "maximum signed rotation", n: 3, j: math.MaxInt64, want: []int64{3, 1, 2}},
 	}
 	for _, test := range tests {
