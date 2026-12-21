@@ -4095,6 +4095,73 @@ func TestStringPutIntervalOverlappingViewFailuresAreAtomic(t *testing.T) {
 	}
 }
 
+// TestPutIntervalRejectsCrossTypeSourcesAtomically verifies putinterval
+// never coerces String and Array operands across composite types.
+func TestPutIntervalRejectsCrossTypeSourcesAtomically(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		name        string
+		destination object.Object
+		source      object.Object
+		array       *object.Array
+		str         *object.String
+	}{
+		{
+			name:        "array destination with string source",
+			destination: object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}, {Kind: object.IntegerKind, Value: int64(2)}})},
+		source:      object.Object{Kind: object.StringKind, Value: object.StringFromText("xy")},
+	},
+	{
+		name:        "string destination with array source",
+		destination: object.Object{Kind: object.StringKind, Value: object.StringFromText("ab")},
+		source:      object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(7)}})},
+	},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			var beforeArray []object.Object
+			var beforeString []byte
+			if array, ok := tc.destination.Value.(*object.Array); ok {
+				tc.array = array
+					beforeArray, _ = array.Values()
+			}
+			if str, ok := tc.destination.Value.(*object.String); ok {
+				tc.str = str
+					beforeString, _ = str.Bytes()
+			}
+			ctx, err := NewExecutionContext(6, 2, 20)
+			if err != nil {
+				t.Fatal(err)
+			}
+			operands := []object.Object{tc.destination, {Kind: object.IntegerKind, Value: int64(0)}, tc.source}
+			for _, operand := range operands {
+				if err := ctx.OperandStack.Push(operand); err != nil {
+					t.Fatal(err)
+				}
+			}
+			beforeStack := append([]object.Object(nil), ctx.OperandStack.values...)
+			if err := registry.Execute("putinterval", ctx); err == nil {
+				t.Fatal("putinterval accepted mismatched composite source type")
+			}
+			if !reflect.DeepEqual(ctx.OperandStack.values, beforeStack) {
+				t.Fatal("failed cross-type putinterval changed operand stack")
+			}
+			if tc.array != nil {
+				after, err := tc.array.Values()
+				if err != nil || !reflect.DeepEqual(after, beforeArray) {
+				t.Fatalf("failed putinterval changed array: %#v, err=%v; want %#v", after, err, beforeArray)
+				}
+			}
+			if tc.str != nil {
+				after, err := tc.str.Bytes()
+				if err != nil || !bytes.Equal(after, beforeString) {
+					t.Fatalf("failed putinterval changed string: %q, err=%v; want %q", after, err, beforeString)
+				}
+			}
+		})
+	}
+}
+
 func TestStringPutIntervalAndEmptySearch(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	context, _ := NewExecutionContext(12, 2, 100)
