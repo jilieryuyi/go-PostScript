@@ -15,7 +15,7 @@ Verify Close remains terminal and releases all wrapper state after a shared Read
 - [ ] focused Close/Flush regression test (not run in this environment)
 - [ ] full `go test ./...`
 - [ ] Race, configured Fuzz, Vet, coverage gates
-- [ ] hosted Go CI
+- [x] Hosted Go CI #5266 (`50865247092`) created for test commit `67993094`; its `test` job is queued with no executed steps.
 
 ## Progress
 - [x] Regression test added to existing object test file using existing shared stream fixture.
