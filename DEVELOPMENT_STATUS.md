@@ -3084,3 +3084,9 @@
 - [x] exec, bind, cvs, and cvrs reject nil or incomplete execution contexts.
 - [x] Tests are grouped in existing vm/vm_test.go; no new test file.
 - [ ] Hosted CI acceptance on final main SHA.
+
+
+## Increment 1575 — IMPLEMENTED / CI PENDING
+- [x] Array/string construction and operand-stack mark operators reject nil or incomplete contexts.
+- [x] Regression tests grouped in existing vm/vm_test.go; no new test file.
+- [ ] Hosted CI acceptance on final main SHA.
