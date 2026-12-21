@@ -3,6 +3,7 @@ package vm
 import (
 	"bytes"
 	"fmt"
+	"io"
 	"math"
 	"math/big"
 	"reflect"
@@ -306,6 +307,15 @@ func NewStandardOperatorRegistryWithError() (*OperatorRegistry, error) {
 		return nil, fmt.Errorf("vm: register standard operator: %w", err)
 	}
 	if err := registry.Register("token", operatorToken); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("read", operatorRead); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("write", operatorWrite); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("closefile", operatorCloseFile); err != nil {
 		return nil, fmt.Errorf("vm: register standard operator: %w", err)
 	}
 	if err := registry.Register("getinterval", operatorGetInterval); err != nil {
@@ -3890,3 +3900,76 @@ func integerDivisionOperator(c *ExecutionContext, operator string) error {
 
 func operatorIDiv(c *ExecutionContext) error { return integerDivisionOperator(c, "idiv") }
 func operatorMod(c *ExecutionContext) error  { return integerDivisionOperator(c, "mod") }
+
+
+// fileOperand validates a runtime File object without consuming its operand.
+func fileOperand(value object.Object, operator string) (*object.File, error) {
+	if value.Kind != object.FileKind {
+		return nil, fmt.Errorf("vm: %s requires a file", operator)
+	}
+	file, ok := value.Value.(*object.File)
+	if !ok || file == nil {
+		return nil, fmt.Errorf("vm: %s has malformed file operand", operator)
+	}
+	return file, nil
+}
+
+// operatorRead implements PostScript read: file becomes integer true, or false at EOF.
+func operatorRead(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: read requires an available execution context and operand stack")
+	}
+	value, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	file, err := fileOperand(value, "read")
+	if err != nil { return err }
+	if c.OperandStack.Len() >= c.OperandStack.Limit() { return ErrStackOverflow }
+	var one [1]byte
+	n, readErr := file.Read(one[:])
+	if n == 1 {
+		c.OperandStack.values[len(c.OperandStack.values)-1] = object.Object{Kind: object.IntegerKind, Value: int64(one[0])}
+		return c.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: true})
+	}
+	if readErr == io.EOF {
+		c.OperandStack.values[len(c.OperandStack.values)-1] = object.Object{Kind: object.BooleanKind, Value: false}
+		return nil
+	}
+	if readErr != nil { return fmt.Errorf("vm: read: %w", readErr) }
+	return fmt.Errorf("vm: read: file reader made no progress")
+}
+
+// operatorWrite writes one byte. External I/O side effects cannot be rolled back.
+func operatorWrite(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: write requires an available execution context and operand stack")
+	}
+	fileValue, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	charValue, err := c.OperandStack.Peek(1)
+	if err != nil { return err }
+	file, err := fileOperand(fileValue, "write")
+	if err != nil { return err }
+	char, err := integerOperand(charValue, "write")
+	if err != nil { return err }
+	if char < 0 || char > 255 { return fmt.Errorf("vm: write byte value %d out of range [0,255]", char) }
+	n, writeErr := file.Write([]byte{byte(char)})
+	if writeErr != nil { return fmt.Errorf("vm: write: %w", writeErr) }
+	if n != 1 { return io.ErrShortWrite }
+	_, _ = c.OperandStack.Pop()
+	_, _ = c.OperandStack.Pop()
+	return nil
+}
+
+// operatorCloseFile closes a runtime file and consumes it only on success.
+func operatorCloseFile(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: closefile requires an available execution context and operand stack")
+	}
+	value, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	file, err := fileOperand(value, "closefile")
+	if err != nil { return err }
+	if err := file.Close(); err != nil { return fmt.Errorf("vm: closefile: %w", err) }
+	_, _ = c.OperandStack.Pop()
+	return nil
+}
