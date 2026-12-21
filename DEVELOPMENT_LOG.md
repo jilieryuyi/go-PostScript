@@ -2893,3 +2893,15 @@
 - CI #4131（Run ID `50749517755`，源码提交 `4444cad6b2fe797974deaa0989b12cc1111e62b7`）最终 conclusion 为 success。
 - 格式检查、全量测试、Race Detector、Lexer grammar Fuzz、Parser source Fuzz、Parser arbitrary token-stream Fuzz、go vet、Lexer/Parser 100% 语句覆盖率门禁全部通过。
 - Increment 1588 的 `for` 和 `forall` 实现及集中回归测试正式验收完成。
+
+
+## 2026-12-21 — Increment 1588 CI acceptance
+- 检查 main 最新提交 `4444cad6b2fe797974deaa0989b12cc1111e62b7` 对应 Go CI #4131（Run ID `50749517755`）：唯一 test job 全部 17 个步骤成功。
+- gofmt、`go test ./...`、Lexer/Parser 100.0% statement coverage、Race Detector、Lexer fuzz、Parser source fuzz、Parser token-stream fuzz、`go vet ./...` 均通过。
+- Increment 1588（`for` / `forall`）验收完成。
+
+## 2026-12-21 — Increment 1589 audit and plan
+- 审计 `forall` 复合对象快照：数组通过 `Array.Values`，字符串通过 `String.Bytes`，字典通过 `Dictionary.Entries`；对应读取权限检查均已存在，字典快照保留插入顺序。
+- 未将已有保护误报为生产缺陷；下一步集中补充空复合对象、`exit`、嵌套遍历、`stop/stopped`、预算耗尽及遍历期间修改源对象的回归测试。
+- 测试继续合并到现有 `vm/vm_test.go`，不增加测试文件。
+- 新计划：`docs/plans/2026-12-21-postscript-forall-control-flow-regressions-increment-1589.md`。
