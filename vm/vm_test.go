@@ -28099,6 +28099,55 @@ func TestBindTraversesReferenceBackedExecutableArraysAtomically(t *testing.T) {
 		}
 	})
 
+	t.Run("allows repeated references to the same backing array", func(t *testing.T) {
+		context, registry := newContext(t)
+		array := object.ArrayFrom([]object.Object{executableAdd})
+		reference := object.Object{Kind: object.ArrayKind, Value: array, Executable: true}
+		procedure := object.Object{Kind: object.ProcedureKind, Executable: true, Children: []object.Object{reference, reference}}
+		if err := context.OperandStack.Push(procedure); err != nil {
+			t.Fatal(err)
+		}
+		if err := registry.Execute("bind", context); err != nil {
+			t.Fatalf("bind repeated reference to shared array: %v", err)
+		}
+		got, err := array.Get(0)
+		if err != nil || got.Kind != object.OperatorKind || got.Value != "add" {
+			t.Fatalf("shared backing item = %#v, %v; want bound add operator", got, err)
+		}
+	})
+
+	t.Run("keeps overlapping slice views consistent", func(t *testing.T) {
+		context, registry := newContext(t)
+		backing := object.ArrayFrom([]object.Object{executableAdd, {Kind: object.IntegerKind, Value: int64(7)}})
+		left, err := backing.Slice(0, 1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		right, err := backing.Slice(0, 1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		procedure := object.Object{Kind: object.ProcedureKind, Executable: true, Children: []object.Object{
+			{Kind: object.ArrayKind, Value: left, Executable: true},
+			{Kind: object.ArrayKind, Value: right, Executable: true},
+		}}
+		if err := context.OperandStack.Push(procedure); err != nil {
+			t.Fatal(err)
+		}
+		if err := registry.Execute("bind", context); err != nil {
+			t.Fatalf("bind overlapping reference-array views: %v", err)
+		}
+		for label, array := range map[string]*object.Array{"backing": backing, "left": left, "right": right} {
+			got, err := array.Get(0)
+			if err != nil || got.Kind != object.OperatorKind || got.Value != "add" {
+				t.Errorf("%s view item = %#v, %v; want bound add operator", label, got, err)
+			}
+		}
+		if got, err := backing.Get(1); err != nil || got.Kind != object.IntegerKind || got.Value != int64(7) {
+			t.Errorf("non-overlapping backing item changed = %#v, %v", got, err)
+		}
+	})
+
 	t.Run("detects reference-backed self cycle", func(t *testing.T) {
 		context, _ := newContext(t)
 		array := object.ArrayFrom([]object.Object{object.Object{Kind: object.NullKind}})
