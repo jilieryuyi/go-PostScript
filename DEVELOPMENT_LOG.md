@@ -3647,3 +3647,11 @@
 - Hosted CI validation pending.
 
 - Follow-up review: use the operand stack's `Clear()` API between repeated token calls instead of mutating its backing slice directly; removed an unnecessary header variable.
+
+
+## 2026-12-21 — Increment 1676: BOS empty composites and EOF lifecycle
+- Added eight integration cases covering empty ASCII array, dictionary, and string after BOS.
+- Verified the following literal name remains readable, the next token returns `false` at EOF, and the file closer runs exactly once.
+- Kept all coverage in `vm/vm_test.go` without a new test file.
+- Plan: `docs/plans/2026-12-21-vm-bos-empty-composites-eof-increment-1676.md`.
+- Hosted CI validation pending.
