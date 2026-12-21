@@ -3392,3 +3392,8 @@
 - Source commits: 8338668 (initial test update), 422106a (fixture correction).
 - Plan: docs/plans/2026-12-21-file-token-string-escape-semantics-increment-1643.md.
 - Hosted CI validation pending.
+
+### Increment 1643 follow-up
+- Corrected the VM assertion to inspect the runtime `*object.String` value via `Text()`, consistent with the existing file-token object contract.
+- Follow-up source commit: e91ffe9aeb54a5559e024051f53374bab809d0a9.
+- Hosted CI remains pending.
