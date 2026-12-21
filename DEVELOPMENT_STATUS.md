@@ -4430,3 +4430,12 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Hosted CI reconciliation and repair of any failures.
 - Plan: docs/plans/2026-12-21-object-file-shared-deferred-eof-append-increment-1728.md.
+
+
+## Increment 1729 — IMPLEMENTED / CI PENDING
+- [x] Added shared ReadWrite Flush regression using one bytes.Buffer endpoint for reader and writer.
+- [x] Verified appended output is included in input drain, BytesAvailable transitions from full buffered count to EOF (-1), and Flush leaves the file open.
+- [x] Reused existing TestFileFlushChecksAccessAndPropagatesWriterErrors in object/object_test.go; no new test file or production change.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: docs/plans/2026-12-21-object-file-shared-readwrite-flush-increment-1729.md.
