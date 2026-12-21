@@ -5297,4 +5297,5 @@
 - [x] Verify both nil and non-nil empty slices make zero host Read calls and leave the scripted data+error result untouched.
 - [x] Verify the next non-empty Read receives the original byte and defers the original error until the following read.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [x] Go CI #5257 (`50862534434`) covers regression commit `0b84b8f2`; its `test` job is queued with no executed steps. Earlier #5256, #5253, #5252, and #5250 are also queued. Fresh local clone/test attempt failed on github.com DNS resolution, so gofmt/tests remain unrun.
 - Plan: `docs/plans/2026-12-22-file-zero-length-read-does-not-touch-host-reader-increment-1862.md`. Regression test committed; validation pending.
