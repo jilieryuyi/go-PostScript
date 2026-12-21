@@ -9200,3 +9200,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Focused/full tests, Race, Fuzz, Vet, coverage, and hosted CI acceptance pending.
 - Completion: regression authoring 100%; runtime/CI validation pending.
 - Test commit: `2774c3ba219f331f6bfa525d65dc7a06ce6fbf83`; plan update `61893f2dea85abf3d0a776a43aff55313f092f23`.
+
+
+## Increment 2033 — Search substring access isolation
+- [x] Added focused VM regression for per-view ReadOnly/ExecuteOnly restrictions.
+- [x] Asserted source and sibling view permissions remain unchanged and shared-byte writes remain visible.
+- [x] Extended existing `vm/vm_test.go`; no new test file/production code.
+- [ ] Runtime test suites and hosted CI acceptance pending.
+- Completion: regression authoring 100%; runtime/CI validation pending.
+- Test correction commit: `2adce6d51f84b00a0f10a0297b5d0d6935c8c1de`; plan update `edc71cd177c23f96201007e3871d6f3ccbbe29c9`.
