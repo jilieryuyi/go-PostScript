@@ -2304,7 +2304,7 @@ func stringSearch(c *ExecutionContext, anchored bool) error {
 	if c == nil || c.OperandStack == nil {
 		operator := "search"
 		if anchored {
-			operator = "anchoredsearch"
+			operator = "anchorsearch"
 		}
 		return fmt.Errorf("vm: %s requires an available execution context and operand stack", operator)
 	}
