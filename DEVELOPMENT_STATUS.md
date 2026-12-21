@@ -3525,3 +3525,10 @@
 - [x] Tests remain grouped in vm/vm_test.go.
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-readhexstring-ignore-nonhex-increment-1615.md.
+
+## Increment 1616 — IMPLEMENTED / CI PENDING
+- [x] Updated readstring to return rangecheck for zero-length destination strings.
+- [x] Added regression coverage proving the file input remains untouched after rejection.
+- [x] Tests remain grouped in vm/vm_test.go.
+- [ ] Hosted CI acceptance and any required fixes.
+- Plan: docs/plans/2026-12-21-readstring-zero-length-rangecheck-increment-1616.md.

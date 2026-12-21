@@ -3118,3 +3118,11 @@
 - [x] Keep regression coverage in vm/vm_test.go; no new test file.
 - [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and Lexer/Parser 100% statement coverage.
 - Plan: docs/plans/2026-12-21-readhexstring-ignore-nonhex-increment-1615.md.
+
+## Increment 1616 — readstring rejects zero-length destinations
+- [x] Return rangecheck for a zero-length destination string.
+- [x] Reject before consuming file input or changing operand stack contents.
+- [x] Verify the original next input byte remains readable.
+- [x] Reuse vm/vm_test.go; no new test file.
+- [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and Lexer/Parser 100% statement coverage.
+- Plan: docs/plans/2026-12-21-readstring-zero-length-rangecheck-increment-1616.md.

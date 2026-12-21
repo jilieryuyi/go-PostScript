@@ -4530,6 +4530,9 @@ func operatorReadString(c *ExecutionContext) error {
 	if target.Access() != object.ReadWrite {
 		return fmt.Errorf("vm: readstring: string is not writable")
 	}
+	if target.Len() == 0 {
+		return fmt.Errorf("vm: readstring: rangecheck: zero-length string")
+	}
 
 	data := make([]byte, 0, target.Len())
 	for len(data) < target.Len() {
