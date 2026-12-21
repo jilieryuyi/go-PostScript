@@ -6183,3 +6183,10 @@
 - Verified ReadOnly source access, ExecuteOnly/NoAccess failure atomicity, and monotonic restriction propagation from returned view to source array.
 - Reused vm/vm_test.go; no production change or extra test file.
 - Runtime validation and hosted CI terminal result remain pending.
+
+
+## 2026-12-22 — Increment 2043
+- Added managed-array getinterval-view coverage for aload and astore.
+- Covered readable/read-only semantics, ExecuteOnly/NoAccess rejection, stack overflow atomicity, writes through aliases, preservation of parent elements outside the view, and astore failure atomicity.
+- Reused vm/vm_test.go; no production change or additional test file.
+- Runtime validation and hosted CI terminal result remain pending.
