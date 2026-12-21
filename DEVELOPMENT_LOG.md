@@ -5716,3 +5716,6 @@
 - 在 vm/vm_test.go 集中增加过程视图及普通数组切片的后续权限收紧测试。
 - 本增量仍需 gofmt、完整测试及 CI 验证，未将 queued 状态视为通过。
 - 计划归档：docs/plans/2026-12-22-procedure-view-access-propagation-increment-1970.md。
+
+- 补充零值 Array 的边界处理：Slice 在生成视图前先初始化共享权限状态，避免父数组后续收紧权限而旧视图未同步；新增回归测试。提交 7d4d147b2b0ba962059e926fcf347d81759b238e、22d32e2d065809e35965f56277562fa509df7207。
+- 最新 CI #5405–#5406 及此前采样仍 queued，暂无测试结论。
