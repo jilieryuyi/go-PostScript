@@ -3858,3 +3858,10 @@
 - No workflow run is listed yet for the Increment 1697 test commit.
 - Go CI run #4750 for Increment 1696 remains queued; runs #4745 (1695), #4740 (1694), #4735 (1692), and #4733 (1693) also remain queued with no conclusions.
 - No pass/fail result or job logs are available. Local Go tests and formatting checks remain unexecuted.
+
+
+## 2026-12-21 — Increment 1698: consecutive string-reader stream continuity
+- Added TestReadStringThenReadHexStringContinuesFileStream to exercise readstring followed by readhexstring on one file.
+- Verified the first operator returns AB and the second decodes the next four hexadecimal digits into CD.
+- Both operations report completion; the file remains open and the counting closer remains untouched throughout.
+- Kept the regression in vm/vm_test.go; validation pending.
