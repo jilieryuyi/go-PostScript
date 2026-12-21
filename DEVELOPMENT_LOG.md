@@ -4393,3 +4393,11 @@
 - No production change was required; test remains in object/object_test.go.
 - Validation and hosted CI remain pending.
 - Plan: docs/plans/2026-12-21-object-file-nested-close-error-identity-increment-1759.md.
+
+
+## 2026-12-21 — Increment 1760: Preserve I/O operation error identity
+- Audited Read, Write, and Flush error paths. Read defers data-associated errors until delivered bytes are consumed; Write preserves writer errors and synthesizes io.ErrShortWrite only when needed; Flush returns endpoint errors unchanged.
+- Added a consolidated test for nested Read error identity after deferral, partial Write wrapped-error identity, io.ErrShortWrite identity, and wrapped Flush error identity.
+- Reused sequenceFileReader, errorContractWriter, and flushTestWriter in object/object_test.go; no new test file or production change.
+- Validation and hosted CI remain pending.
+- Plan: docs/plans/2026-12-21-object-file-operation-error-identity-increment-1760.md.
