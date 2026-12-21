@@ -4539,3 +4539,13 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Monitor hosted CI and remediate any completed failures.
 - Plan: docs/plans/2026-12-21-object-file-flush-deferred-error-retry-increment-1770.md.
+
+
+## Increment 1771 — Read EOF/data/pushback state audit
+- [ ] Audit the Reader contract when Read returns data together with io.EOF, including deferred EOF delivery and exact UnreadByte behavior.
+- [ ] Cross-check BytesAvailable before/while/after pushback and EOF, and ensure availability queries do not consume state.
+- [ ] Cross-check input Flush after data-plus-EOF and pending pushback; distinguish already-observed EOF from remaining buffered bytes.
+- [ ] Add only missing regression cases to existing object/object_test.go; do not create a new test file.
+- [ ] Run focused/full tests, race, configured fuzz, Vet, gofmt, and coverage gates.
+- [ ] Reconcile Go CI run #5131 (run 50832377408) for source SHA db0c1fe6ed8162230824cd214b42478336506dc6; it is currently queued with no executed job steps.
+- Status: planned; source work is gated on completion of #5131 to avoid cancelling the in-flight validation.
