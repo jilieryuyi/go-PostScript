@@ -4044,3 +4044,12 @@
 - Kept the regression with existing file read/pushback tests; no new test file.
 - Formatting, local execution, and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-object-file-repeated-pushback-deferred-eof-increment-1718.md.
+
+
+## 2026-12-21 — Increment 1719: invalid reader count clears stale unread eligibility
+- Code review found that an invalid ordinary Reader.Read count returned an error without clearing canUnread from the previous successful read.
+- Updated File.Read to invalidate UnreadByte eligibility before returning the contract error.
+- Added a regression in TestFileValidatesHostReaderAndWriterCounts using the existing contractReader helper.
+- Kept the test in object/object_test.go; no new test file.
+- Local formatting/test execution and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-object-file-invalid-count-clears-unread-increment-1719.md.
