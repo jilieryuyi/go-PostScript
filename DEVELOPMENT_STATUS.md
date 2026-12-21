@@ -1008,3 +1008,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - Test commit: `5a8993efa0e86e5c606425804e7c530ca1c83f28`; plan commit: `b90e2becc1bc02c5607f49cfe124f12c84cc933e`; plan index commit: `398daaaaf20335ae7293d1790fac45f501a4b924`. Implementation 100%; validation pending.
 - Plan: `docs/plans/2026-12-22-invalid-shared-write-counts-preserve-eof-pushback-increment-1877.md`.
 
+
+## Increment 1878 — IMPLEMENTED / VALIDATION PENDING
+- [x] Reused `sharedFlushAppendStream` in `object/object_test.go`; no new test file.
+- [x] Added shared ReadWrite regression for output Flush that publishes bytes and then errors while deferred EOF and pushback exist.
+- [x] Verified error propagation, retained pushback, EOF invalidation, exact-once publication, read ordering, retry drain, and stable EOF.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, Lexer/Parser coverage gates, and hosted CI acceptance.
+- Test commit: `823381157314de1bd5740378e0cd9761ba76517a`; plan commit: `8c9ba29a749262c2e042c61eab0b36ebafee6e3c`; index commit: `66a6460e0a3bb2715b67a053eaa7267fb6112550`. Implementation 100%; validation pending.
+- Plan: `docs/plans/2026-12-22-shared-flush-publish-error-preserves-pushback-increment-1878.md`.
+
