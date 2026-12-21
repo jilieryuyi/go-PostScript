@@ -26883,3 +26883,84 @@ func TestSearchResultStackOverflowIsAtomic(t *testing.T) {
 		})
 	}
 }
+
+func TestIntervalOperatorsRejectCrossTypeOperandsAtomically(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+
+	t.Run("getinterval rejects non-composite container", func(t *testing.T) {
+		ctx, err := NewExecutionContext(4, 2, 20)
+		if err != nil {
+			t.Fatal(err)
+		}
+		container := object.Object{Kind: object.IntegerKind, Value: int64(17)}
+		_ = ctx.OperandStack.Push(container)
+		_ = ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
+		_ = ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
+		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		if err := registry.Execute("getinterval", ctx); err == nil {
+			t.Fatal("getinterval accepted an integer container")
+		}
+		if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+			t.Fatal("failed getinterval changed operands")
+		}
+	})
+
+	for _, tc := range []struct {
+		name string
+		destination object.Object
+		source object.Object
+	}{
+		{
+			name: "array destination with string source",
+			destination: object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
+				{Kind: object.IntegerKind, Value: int64(1)},
+				{Kind: object.IntegerKind, Value: int64(2)},
+			})},
+			source: object.Object{Kind: object.StringKind, Value: object.StringFromText("xy")},
+		},
+		{
+			name: "string destination with array source",
+			destination: object.Object{Kind: object.StringKind, Value: object.StringFromText("abcd")},
+			source: object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
+				{Kind: object.IntegerKind, Value: int64(9)},
+			})},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx, err := NewExecutionContext(4, 2, 20)
+			if err != nil {
+				t.Fatal(err)
+			}
+			_ = ctx.OperandStack.Push(tc.destination)
+			_ = ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
+			_ = ctx.OperandStack.Push(tc.source)
+			beforeStack := append([]object.Object(nil), ctx.OperandStack.values...)
+			var beforeArray []object.Object
+			var beforeString string
+			if tc.destination.Kind == object.ArrayKind {
+				beforeArray, err = tc.destination.Value.(*object.Array).Values()
+				if err != nil { t.Fatal(err) }
+			} else {
+				beforeString, err = tc.destination.Value.(*object.String).Text()
+				if err != nil { t.Fatal(err) }
+			}
+			if err := registry.Execute("putinterval", ctx); err == nil {
+				t.Fatal("putinterval accepted cross-type source")
+			}
+			if !reflect.DeepEqual(ctx.OperandStack.values, beforeStack) {
+				t.Fatal("failed putinterval changed operands")
+			}
+			if tc.destination.Kind == object.ArrayKind {
+				after, err := tc.destination.Value.(*object.Array).Values()
+				if err != nil || !reflect.DeepEqual(after, beforeArray) {
+					t.Fatalf("failed putinterval changed array: got %#v, err=%v; want %#v", after, err, beforeArray)
+				}
+			} else {
+				after, err := tc.destination.Value.(*object.String).Text()
+				if err != nil || after != beforeString {
+					t.Fatalf("failed putinterval changed string: got %q, err=%v; want %q", after, err, beforeString)
+				}
+			}
+		})
+	}
+}
