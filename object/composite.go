@@ -324,3 +324,14 @@ func (i *Identity) SetAccess(access Access) error {
 	i.access = access
 	return nil
 }
+
+
+// ArrayView creates a reference-backed array view over existing object slots.
+// The view shares element storage with the supplied slice and starts with the
+// requested access mode; later access restrictions remain local to the view.
+func ArrayView(values []Object, access Access) (*Array, error) {
+	if access > NoAccess {
+		return nil, fmt.Errorf("object: invalid access mode %d", access)
+	}
+	return &Array{values: values, access: access}, nil
+}
