@@ -3477,3 +3477,11 @@
 - Reused vm/vm_test.go; no new test file/helper.
 - Plan: docs/plans/2026-12-21-file-token-bos-mutual-reference-identity-increment-1653.md.
 - Hosted CI validation pending.
+
+
+## 2026-12-21 — Increment 1654: file token invalid BOS reference atomicity
+- Added malformed BOS file-token input whose array reference points outside the declared object table.
+- Asserted failure preserves the file operand, does not close the non-EOF file, and leaves the following sentinel available.
+- Reused vm/vm_test.go; no new test file/helper.
+- Plan: docs/plans/2026-12-21-file-token-invalid-bos-reference-atomicity-increment-1654.md.
+- Hosted CI validation pending.

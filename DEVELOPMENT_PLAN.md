@@ -3512,3 +3512,14 @@
 - [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
 - [ ] Reconcile hosted CI and fix evidenced failures without stopping development.
 - Plan: docs/plans/2026-12-21-file-token-bos-mutual-reference-identity-increment-1653.md.
+
+
+## Increment 1654 — file token invalid BOS reference atomicity
+- [x] Cover a BOS array reference outside the declared object table.
+- [x] Assert failure leaves the original file operand untouched.
+- [x] Assert non-EOF malformed input does not close the file.
+- [x] Assert the post-payload sentinel remains readable.
+- [x] Reuse vm/vm_test.go; no new test file/helper.
+- [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
+- [ ] Reconcile hosted CI and fix evidenced failures without stopping development.
+- Plan: docs/plans/2026-12-21-file-token-invalid-bos-reference-atomicity-increment-1654.md.
