@@ -9093,3 +9093,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 在 `object/object_test.go` 验证 no-progress 返回、失败时 pushback 状态保留、Reader 恢复后 Flush 重试成功并消费 EOF。
 - [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、覆盖率与 CI 待验收。
 - 生产代码提交：`9225fe0`；测试提交：`e1ce509`；计划：`9f51648`；计划状态更新：`aeaf77e`。实现完成度 100%，验证待完成。
+
+
+## Increment 1820 — flushfile data-plus-error retry
+
+- [x] 在 `object/object_test.go` 增加 `TestFileFlushRecoversAfterDataAndErrorFromSameRead`，覆盖 Flush drain 直接遇到 `n>0` 与瞬时错误同时返回。
+- [x] 验证首次 Flush 返回原始错误且保留 wrapper pushback；重试继续排空后续数据并观察 EOF，不关闭文件。
+- [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、覆盖率及 CI 待验收。
+- 测试提交：`7d311ba`、`d098f82`；计划提交：`adde597`；计划状态更新：`dec6bcd`。实现完成度 100%，验证待完成。
