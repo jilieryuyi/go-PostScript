@@ -3217,3 +3217,12 @@
 - [x] Reused object/object_test.go; no new test file.
 - [ ] Hosted CI acceptance: formatting, full tests, race, fuzz, Vet, and coverage gates; repair reproduced failures without stopping development.
 - Plan: docs/plans/2026-12-21-file-flush-close-lifecycle-increment-1627.md.
+
+
+## Increment 1628 — Read errors and UnreadByte eligibility
+- [x] Revoke UnreadByte eligibility when a deferred read error is delivered.
+- [x] Revoke UnreadByte eligibility when a non-empty Read returns zero bytes, including non-EOF errors.
+- [x] Preserve the previous successful-read eligibility across zero-length Read calls.
+- [x] Add focused regressions in object/object_test.go, grouped with existing File read-state tests.
+- [ ] Hosted CI acceptance: formatting, full tests, race, fuzz, Vet, and coverage gates; repair reproduced failures.
+- Plan: docs/plans/2026-12-21-file-read-error-unread-state-increment-1628.md.

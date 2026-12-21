@@ -3316,3 +3316,12 @@
 - 测试复用 object/object_test.go，没有增加测试文件。
 - 计划：docs/plans/2026-12-21-file-flush-close-lifecycle-increment-1627.md。
 - Hosted CI 待验证。
+
+
+## 2026-12-21 — Increment 1628: Read errors and UnreadByte eligibility
+- 修正延迟错误被交付时的状态：清除上一次成功读取留下的 UnreadByte 资格。
+- 修正非空 Read 返回零字节时的状态：不能跨越空读取/错误读取回退旧字节。
+- 零长度 Read 仍是无副作用操作，不改变 UnreadByte 资格。
+- 在 object/object_test.go 既有 File 读取错误测试组中添加覆盖，未新增测试文件。
+- 计划：docs/plans/2026-12-21-file-read-error-unread-state-increment-1628.md。
+- Hosted CI 待验证。

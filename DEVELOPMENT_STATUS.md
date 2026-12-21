@@ -3616,3 +3616,11 @@
 - [x] Reused object/object_test.go.
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-file-flush-close-lifecycle-increment-1627.md.
+
+
+## Increment 1628 — IMPLEMENTED / CI PENDING
+- [x] Corrected UnreadByte eligibility after deferred errors and zero-byte non-empty reads.
+- [x] Preserved zero-length Read as a no-op that does not consume unread eligibility.
+- [x] Added regressions to object/object_test.go without creating another test file.
+- [ ] Hosted CI acceptance and any required fixes.
+- Plan: docs/plans/2026-12-21-file-read-error-unread-state-increment-1628.md.
