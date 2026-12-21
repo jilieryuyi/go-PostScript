@@ -2434,3 +2434,9 @@
 - [x] Reused existing `vm/vm_test.go`; no new test file or production change.
 - [ ] Hosted CI acceptance.
 - Plan: `docs/plans/2026-12-21-postscript-rounding-signed-zero-inputs-increment-1542.md`.
+
+
+### Increment 1543 — IMPLEMENTED / CI PENDING
+- [x] Added 26 directed-rounding boundary cases for `ceiling`, `floor`, `round`, and `truncate`.
+- [x] Checked exact results, real type, signed zero, and stack depth in `vm/vm_test.go`.
+- [ ] Hosted CI acceptance. Plan: `docs/plans/2026-12-21-postscript-directed-rounding-boundaries-increment-1543.md`.

@@ -4361,6 +4361,50 @@ func TestUnaryRoundingPreservesSignedZeroInputs(t *testing.T) {
 	}
 }
 
+func TestUnaryDirectedRoundingBoundaryMatrix(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		operator string
+		input    float64
+		want     float64
+	}{
+		{"ceiling", -2.9, -2}, {"ceiling", -2, -2}, {"ceiling", -0.1, math.Copysign(0, -1)},
+		{"ceiling", 0.1, 1}, {"ceiling", 2, 2}, {"ceiling", 2.9, 3},
+		{"floor", -2.9, -3}, {"floor", -2, -2}, {"floor", -0.1, -1},
+		{"floor", 0.1, 0}, {"floor", 2, 2}, {"floor", 2.9, 2},
+		{"truncate", -2.9, -2}, {"truncate", -2, -2}, {"truncate", -0.1, math.Copysign(0, -1)},
+		{"truncate", 0.1, 0}, {"truncate", 2, 2}, {"truncate", 2.9, 2},
+		{"round", -2.9, -3}, {"round", -2.1, -2}, {"round", -1.5, -1},
+		{"round", -0.1, math.Copysign(0, -1)}, {"round", 0.1, 0}, {"round", 1.5, 2},
+		{"round", 2.1, 2}, {"round", 2.9, 3},
+	}
+	for _, test := range tests {
+		t.Run(fmt.Sprintf("%s/%0.2f", test.operator, test.input), func(t *testing.T) {
+			context, err := NewExecutionContext(2, 1, 20)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(object.Object{Kind: object.RealKind, Value: test.input}); err != nil {
+				t.Fatal(err)
+			}
+			if err := registry.Execute(test.operator, context); err != nil {
+				t.Fatalf("%s(%g): %v", test.operator, test.input, err)
+			}
+			got, err := context.OperandStack.Peek(0)
+			if err != nil || got.Kind != object.RealKind {
+				t.Fatalf("%s(%g) = %#v, %v; want real", test.operator, test.input, got, err)
+			}
+			value, ok := got.Value.(float64)
+			if !ok || value != test.want || (value == 0 && math.Signbit(value) != math.Signbit(test.want)) {
+				t.Fatalf("%s(%g) = %#v, want %#v", test.operator, test.input, got.Value, test.want)
+			}
+			if context.OperandStack.Len() != 1 {
+				t.Fatalf("%s stack depth = %d, want 1", test.operator, context.OperandStack.Len())
+			}
+		})
+	}
+}
+
 func TestUnaryRealRoundHalfwayNeighborMatrix(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	tests := []struct {

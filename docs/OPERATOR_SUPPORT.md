@@ -135,3 +135,10 @@ Targeted signed-zero checkpoint only; not full operator conformance.
 | `ceiling`, `floor`, `round`, `truncate` | 1 | Arithmetic | tested | Positive and negative real-zero inputs preserve their sign across all four operators. | Complete PLRM type/domain/range audit before marking conformant. |
 
 Targeted signed-zero checkpoint only; not full operator conformance.
+
+
+## Increment 1543 — directed rounding boundaries
+
+| Operators | LanguageLevel | Domain | Status | Verified behavior | Remaining work |
+| --- | --- | --- | --- | --- | --- |
+| `ceiling`, `floor`, `round`, `truncate` | 1 | Arithmetic | tested | 26 positive/negative fractional and integral boundary cases, including signed-zero outputs. | Full PLRM audit remains open. |
