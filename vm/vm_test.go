@@ -41803,7 +41803,7 @@ func TestProcedureArrayOperatorsValidatePayloadAndSupportValidProcedures(t *test
 		_, _ = context.OperandStack.Pop()
 		_ = context.OperandStack.Push(procedure)
 		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
-		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(2)})
 		if err := registry.Execute("getinterval", context); err != nil {
 			t.Fatalf("getinterval valid procedure: %v", err)
 		}
