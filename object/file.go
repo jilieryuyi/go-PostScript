@@ -389,10 +389,34 @@ func (f *File) Flush() error {
 					}
 				}
 			}
-			if _, err := io.Copy(io.Discard, f.reader); err != nil {
-				return err
+			buffer := make([]byte, 32*1024)
+			emptyReads := 0
+			for {
+				n, readErr := f.reader.Read(buffer)
+				if n < 0 || n > len(buffer) {
+					countErr := fmt.Errorf("object: reader returned invalid count %d for buffer length %d", n, len(buffer))
+					if readErr != nil {
+						return errors.Join(countErr, readErr)
+					}
+					return countErr
+				}
+				if n > 0 {
+					emptyReads = 0
+				}
+				if readErr == io.EOF {
+					f.eof = true
+					break
+				}
+				if readErr != nil {
+					return readErr
+				}
+				if n == 0 {
+					emptyReads++
+					if emptyReads >= 100 {
+						return io.ErrNoProgress
+					}
+				}
 			}
-			f.eof = true
 		}
 		// flushfile consumes all remaining input but, unlike EOF-triggered
 		// reads, does not close an ordinary input file. Retain EOF explicitly
