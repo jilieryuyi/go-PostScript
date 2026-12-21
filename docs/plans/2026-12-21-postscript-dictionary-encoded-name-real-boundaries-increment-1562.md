@@ -17,3 +17,7 @@ Extend dictionary copy key coverage to encoded system names and floating-point b
 - [ ] Infinity identity and non-aliasing with integer keys are covered.
 - [ ] int64 boundary conversion is covered.
 - [ ] Hosted CI result inspected.
+
+## Implementation record
+- Added all planned regressions in `vm/vm_test.go`.
+- Current comparison and canonicalization implementation required no production changes.
