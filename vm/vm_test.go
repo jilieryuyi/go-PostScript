@@ -29819,6 +29819,74 @@ func TestReadHexStringOperatorBoundaries(t *testing.T) {
 	})
 }
 
+
+func TestReadHexStringThenTokenContinuesFileStream(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(8, 4, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	closer := &vmCountingCloser{}
+	file, err := object.NewFile(strings.NewReader("4142 7"), nil, closer, object.FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fileObject := object.Object{Kind: object.FileKind, Value: file}
+	readHexProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "readhexstring", Executable: true}}}
+	tokenProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+
+	if err := context.OperandStack.Push(fileObject); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.NewString(make([]byte, 2))}); err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(readHexProgram); err != nil {
+		t.Fatalf("readhexstring first object: %v", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("readhexstring stack = %#v; want decoded string and true", context.OperandStack.values)
+	}
+	decodedObject, complete := context.OperandStack.values[0], context.OperandStack.values[1]
+	decoded, ok := decodedObject.Value.(*object.String)
+	if decodedObject.Kind != object.StringKind || !ok ||
+		complete.Kind != object.BooleanKind || complete.Value != true {
+		t.Fatalf("readhexstring result = %#v / %#v; want string / true", decodedObject, complete)
+	}
+	if got, err := decoded.Bytes(); err != nil || !bytes.Equal(got, []byte("AB")) {
+		t.Fatalf("decoded bytes = %x, err=%v; want 4142", got, err)
+	}
+	if file.IsClosed() || closer.calls != 0 {
+		t.Fatalf("file lifecycle after readhexstring: closed=%v calls=%d; want open / 0", file.IsClosed(), closer.calls)
+	}
+
+	context.OperandStack.Clear()
+	if err := context.OperandStack.Push(fileObject); err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(tokenProgram); err != nil {
+		t.Fatalf("token after readhexstring: %v", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("token stack = %#v; want integer and true", context.OperandStack.values)
+	}
+	token, flag := context.OperandStack.values[0], context.OperandStack.values[1]
+	if token.Kind != object.IntegerKind || token.Value != int64(7) ||
+		flag.Kind != object.BooleanKind || flag.Value != true {
+		t.Fatalf("token after readhexstring = %#v / %#v; want 7 / true", token, flag)
+	}
+	if file.IsClosed() || closer.calls != 0 {
+		t.Fatalf("file lifecycle after token: closed=%v calls=%d; want open / 0", file.IsClosed(), closer.calls)
+	}
+}
+
 func TestReadLineOperatorTerminatorsAndBoundaries(t *testing.T) {
 	registry, err := NewStandardOperatorRegistryWithError()
 	if err != nil {
