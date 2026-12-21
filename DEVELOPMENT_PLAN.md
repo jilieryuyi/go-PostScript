@@ -2989,3 +2989,12 @@
 - [x] Add grouped file-token regressions in vm/vm_test.go.
 - [ ] Hosted CI acceptance.
 - Plan: docs/plans/2026-12-21-postscript-file-token-operator-increment-1599.md.
+
+
+## Increment 1600 — LanguageLevel 1 bytesavailable
+- [x] Track observed EOF in object.File and expose BytesAvailable().
+- [x] Report known Len()/Buffered() counts, including pending pushback; return -1 for observed EOF or unknown availability.
+- [x] Register bytesavailable and validate readable/open File operands.
+- [x] Group object and VM tests in object/object_test.go and vm/vm_test.go.
+- [ ] Hosted CI acceptance.
+- Plan: docs/plans/2026-12-21-postscript-bytesavailable-increment-1600.md.
