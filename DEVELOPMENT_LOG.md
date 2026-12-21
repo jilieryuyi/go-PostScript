@@ -2869,3 +2869,8 @@
 - 修正 marker 语义：operator 首次只压入 start，continuation 保存 next；后续 marker 才逐次压入当前值并安排下一个 marker，确保首值不重复。
 - 将新增 helper、operator、marker 和测试统一格式化；更新注册表数量断言。
 - CI #4127 的三项 Fuzz、Vet 和 Lexer/Parser 100% 覆盖率门禁通过；格式和 Race 失败项已修复，完整重验待新提交 CI。
+
+
+## 2026-12-21 — Increment 1588 execution-marker formatting follow-up
+- 修正提交 `96afb44` 后再次检查发现 `vm/execution.go` 中新增 marker validation/dispatch 仍保留单行复合语句，可能继续触发 gofmt 门禁。
+- 将两处新增控制分支调整为仓库标准 gofmt 布局；本次只处理格式，不改变执行语义。CI #4128 在进入 Runner 前被本次提交替代，后续以最新提交 CI 为准。
