@@ -5688,3 +5688,12 @@
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [ ] Validation pending; no local Go execution is claimed.
 - Plan archive: `docs/plans/2026-12-22-nested-dictionary-scope-error-recovery-increment-1905.md`.
+
+
+## Increment 1926 — Nested errors preserve shared composite read-only restrictions
+- [x] Added nested Execute regression applying readonly to shared array, string, and dictionary instances before returning an inner error.
+- [x] Verified the outer context observes persistent ReadOnly state through all aliases, reads remain available, and writes are rejected.
+- [x] Reused existing vm/vm_test.go; no production change or additional test file.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [ ] Validation pending; no local Go execution is claimed.
+- Plan archive: docs/plans/2026-12-22-nested-readonly-restrictions-increment-1926.md.
