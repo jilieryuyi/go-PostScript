@@ -1596,3 +1596,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Hosted CI run not yet visible; local validation not run.
 - Commits: 93397457037dbd0d6b725a4cd13fa648697d883d; correction d1d399d7354eaf4518f1dd3de8ad6bc717fd6ff9.
 - Archive: docs/plans/2026-12-22-parsed-source-dictionary-lifecycle-increment-1951.md.
+
+## Increment 1952 — INTEGRATION REGRESSION ADDED / CI PENDING
+- [x] Parsed-source stop/stopped and loop/exit unwind scenarios added.
+- [x] Verified top-level continuation, exact operand results, empty execution stack, and interpreter reuse.
+- [ ] Hosted CI run for latest commit not yet visible; prior #5356 remains queued.
+- [ ] Local validation not run.
+- Code commit: 1f382442418e26b6fd38b79e1b00763fc1a83bea.
+- Archive: docs/plans/2026-12-22-parsed-source-control-unwind-increment-1952.md.
