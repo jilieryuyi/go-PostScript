@@ -5456,3 +5456,11 @@
 - [x] Test commit: `7eda854938b37fb8b68eb22fa46129705852c1ec`; plan commit: `380fa7c05b117090f0d0bba716c9341257e29a2f`. Validation pending.
 - Plan: `docs/plans/2026-12-22-execution-stack-clear-releases-references-increment-1880.md`.
 
+
+## Increment 1881 — marker-only scheduling for empty procedures
+- [x] Added a focused regression to existing `vm/vm_test.go`.
+- [x] Covers a one-slot stack, empty procedure body, valid Repeat marker, metadata snapshot, and marker-slot release after Pop.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [x] Test commit: `90f9affb7b6bec5e4a7c60d5eb50ec8285391de6`; plan commit: `9e433d29d848f05c61000a207cdf36f0cea04a88`. Validation pending.
+- Plan: `docs/plans/2026-12-22-empty-procedure-marker-only-scheduling-increment-1881.md`.
+
