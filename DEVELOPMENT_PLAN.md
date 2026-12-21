@@ -4837,3 +4837,13 @@
 - [ ] Monitor hosted CI and repair evidenced failures; current run backlog remains queued.
 - Status: regression test committed; validation pending.
 - Source commits: 267acba353a77c8c0a36fdbf99a885ab35d26587 (test), e5de594d2917f72078cc5bda536930bd363ccd55 (gofmt-style formatting).
+
+ 
+## Increment 1796 — readstring after flushfile EOF
+- [x] Added TestReadLineFlushFileThenReadStringAtEOF to vm/vm_test.go.
+- [x] Verified readline leaves the expected bare-CR lookahead, then flushfile drains and retains EOF.
+- [x] Verified readstring at the flushed EOF returns an empty substring and false.
+- [x] Verified the EOF path closes the input file exactly once.
+- [ ] Run gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Monitor hosted CI and repair evidenced failures; current workflow backlog remains queued.
+- Status: regression test committed; validation pending.

@@ -4737,3 +4737,11 @@
 - Reused existing VM helpers and vm/vm_test.go; no additional test file or production change.
 - Validation and hosted CI remain pending; no test success is claimed.
 - Source commits: 267acba353a77c8c0a36fdbf99a885ab35d26587 (test), e5de594d2917f72078cc5bda536930bd363ccd55 (formatting); CI runs #5161–#5162 are queued.
+
+ 
+## 2026-12-22 — Increment 1796: readstring after flushfile EOF
+- Added TestReadLineFlushFileThenReadStringAtEOF in vm/vm_test.go.
+- Verified readline's bare-CR lookahead followed by flushfile leaves a stable EOF state.
+- Verified readstring returns an empty substring and false, then closes the file exactly once.
+- Kept the regression in the existing VM test file; no extra test file or production changes.
+- Validation and hosted CI remain pending; no test success is claimed.
