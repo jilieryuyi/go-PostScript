@@ -15164,6 +15164,12 @@ func TestLexBOSAllRecoveryAcrossMultipleMalformedSequences(t *testing.T) {
 				if !ok || len(data.Objects) != 1 || data.Objects[0].Value != int64(77) {
 					t.Errorf("following valid BOS data = %#v, want Integer(77)", recovered[1].Value)
 				}
+				wantEOF := Position{Offset: len(source), Line: 1, Column: len(source) + 1}
+				repeated, repeatErr := l.All()
+				if repeatErr != nil || len(repeated) != 1 || repeated[0].Kind != EOF ||
+					repeated[0].Start != wantEOF || repeated[0].End != wantEOF {
+					t.Errorf("repeated All() = %#v, %v; want stable EOF at %+v", repeated, repeatErr, wantEOF)
+				}
 			})
 		}
 	}
