@@ -7460,6 +7460,20 @@ func TestLexBOSExtendedLengthIntegerBoundariesRecover(t *testing.T) {
 			if err != nil || repeated.Kind != EOF || repeated.Start != eof.Start || repeated.End != eof.End {
 				t.Errorf("repeated EOF = %#v, error = %v; want stable EOF at %+v", repeated, err, eof.Start)
 			}
+			allLexer := New(source)
+			if tokens, allErr := allLexer.All(); tokens != nil || !errors.As(allErr, &lexErr) {
+				t.Fatalf("initial All() = %#v, %v; want extended-length error", tokens, allErr)
+			}
+			recovered, allErr := allLexer.All()
+			if allErr != nil || len(recovered) != 2 {
+				t.Fatalf("recovered All() = %#v, %v; want tail and EOF", recovered, allErr)
+			}
+			if recovered[0].Kind != Name || recovered[0].Value != "tail" ||
+				recovered[0].Start != (Position{Offset: 8, Line: 1, Column: 9}) ||
+				recovered[0].End != (Position{Offset: 12, Line: 1, Column: 13}) ||
+				recovered[1].Kind != EOF || recovered[1].Start != eof.Start {
+				t.Errorf("recovered All() = %#v; want tail with exact span and stable EOF", recovered)
+			}
 		})
 	}
 }
