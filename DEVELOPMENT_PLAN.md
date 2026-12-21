@@ -4429,3 +4429,13 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: docs/plans/2026-12-21-object-file-nested-close-error-identity-increment-1759.md.
+
+
+## Increment 1760 — Preserve I/O operation error identity
+- [x] Add coverage for Read data-plus-wrapped-error deferral and `errors.Is` identity on delivery.
+- [x] Add coverage for Write partial-count wrapped errors and `io.ErrShortWrite` identity.
+- [x] Add coverage for Flush wrapped-error identity.
+- [x] Reuse existing reader/writer fixtures and object/object_test.go; no extra test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: docs/plans/2026-12-21-object-file-operation-error-identity-increment-1760.md.
