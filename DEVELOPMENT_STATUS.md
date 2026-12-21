@@ -260,3 +260,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: docs/plans/2026-12-21-object-file-operation-error-identity-increment-1760.md.
+
+
+## Increment 1761 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added regression for invalid Reader count during a Read with pending UnreadByte state.
+- [x] Verified invalid-count failure restores the pending byte and a later valid read returns the exact `ab` sequence.
+- [x] Reused object/object_test.go; no production change or additional test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: docs/plans/2026-12-21-object-file-invalid-reader-count-pushback-recovery-increment-1761.md.
