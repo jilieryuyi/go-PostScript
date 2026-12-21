@@ -9085,3 +9085,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 验证空读取不代表 EOF、不关闭文件；拒绝重放旧字节；后续真实数据读取可正常恢复。
 - [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、覆盖率及 CI 待验收。
 - 测试提交：`105d8d3`；计划提交：`43e1678`；计划状态更新：`662b3dc`。实现完成度 100%，验证待完成。
+
+
+## Increment 1819 — flushfile no-progress guard
+
+- [x] 修复 `File.Flush` 输入 drain 使用 `io.Copy` 时遇到持续 `(0, nil)` 可能无限循环的问题；改为最多容忍 100 次连续空读取，返回 `io.ErrNoProgress`，并校验非法读取计数。
+- [x] 在 `object/object_test.go` 验证 no-progress 返回、失败时 pushback 状态保留、Reader 恢复后 Flush 重试成功并消费 EOF。
+- [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、覆盖率与 CI 待验收。
+- 生产代码提交：`9225fe0`；测试提交：`e1ce509`；计划：`9f51648`；计划状态更新：`aeaf77e`。实现完成度 100%，验证待完成。
