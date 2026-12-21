@@ -3926,3 +3926,12 @@
 - Kept the regression in vm/vm_test.go beside existing token/file lifecycle tests.
 - Formatting, local execution, and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-vm-token-partial-eof-close-error-increment-1703.md.
+
+
+## 2026-12-21 — Increment 1704: token → readline deferred-EOF close failure
+- Added TestTokenThenReadLinePropagatesDeferredEOFCloseErrorAtomically.
+- The reader returns token "123" and its delimiter together with deferred EOF; token succeeds without closing the file.
+- The subsequent readline observes EOF, propagates the failing Close, preserves operands and destination bytes, and marks the file closed exactly once. A retry must report closed-file without a second close attempt.
+- Kept the regression in vm/vm_test.go alongside related token/readline lifecycle tests.
+- Formatting, local execution, and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-vm-token-readline-deferred-eof-close-error-increment-1704.md.
