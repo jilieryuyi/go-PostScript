@@ -6200,3 +6200,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Local gofmt, focused/full tests, Race, Fuzz, Vet, and coverage remain unexecuted.
 - [ ] Hosted CI acceptance pending.
 - Plan: docs/plans/2026-12-22-array-copy-write-access-precedence-increment-1978.md.
+
+
+## Increment 1979 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added ExecuteOnly Array source rejection tests for copy and putinterval.
+- [x] Both regressions assert unchanged operand stack and destination contents.
+- [x] Kept tests grouped in vm/vm_test.go; no new test file.
+- [ ] Local gofmt, focused/full tests, Race, Fuzz, Vet, and coverage remain unexecuted.
+- [ ] Hosted CI acceptance pending.
+- Plan: docs/plans/2026-12-22-array-bulk-source-permission-atomicity-increment-1979.md.
