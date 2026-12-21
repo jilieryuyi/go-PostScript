@@ -17586,3 +17586,34 @@ func TestFileReadDataAndEOFState(t *testing.T) {
 	})
 
 }
+
+
+func TestReadWriteFileWriteBeforeDeferredEOFObservation(t *testing.T) {
+	stream := &sharedEOFAppendStream{data: []byte("a")}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("initial data+EOF Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if !file.eof || file.pendingErr != io.EOF {
+		t.Fatalf("state after data+EOF = eof %v, pendingErr %v; want latched EOF", file.eof, file.pendingErr)
+	}
+	if n, err := file.Write([]byte("b")); n != 1 || err != nil {
+		t.Fatalf("Write before deferred EOF observation = %d, %v; want 1, nil", n, err)
+	}
+	if file.eof || file.pendingErr != nil {
+		t.Fatalf("state after shared append = eof %v, pendingErr %v; want cleared EOF", file.eof, file.pendingErr)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable after append = %d, %v; want 1, nil", available, err)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
+		t.Fatalf("Read appended byte = %d, %q, %v; want 1, b, nil", n, one[0], err)
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after appended byte = %d, %v; want EOF", n, err)
+	}
+}
