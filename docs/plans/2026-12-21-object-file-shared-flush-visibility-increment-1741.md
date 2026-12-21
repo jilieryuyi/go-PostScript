@@ -5,9 +5,9 @@ Lock down ordering when a ReadWrite File uses the same endpoint for input and ou
 
 ## Tasks
 - [x] Reuse the existing shared endpoint/File Flush test group in object/object_test.go.
-- [ ] Add a small test endpoint whose Flush appends staged output to its readable stream.
-- [ ] Assert File.Flush invokes output Flush before draining input, drains the newly committed bytes through EOF, and leaves the file open.
-- [ ] Assert BytesAvailable and subsequent Read report stable EOF after the operation.
+- [x] Add a small test endpoint whose Flush appends staged output to its readable stream.
+- [x] Assert File.Flush invokes output Flush before draining input, drains the newly committed bytes through EOF, and leaves the file open.
+- [x] Assert BytesAvailable and subsequent Read report stable EOF after the operation.
 - [ ] Run formatting, focused/full tests, race, configured fuzz, Vet, coverage gates; monitor hosted CI and fix evidenced failures.
 
 ## Constraints
