@@ -1194,3 +1194,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Reused existing vm/vm_test.go; no production change and no additional test file.
 - [ ] gofmt, focused/full tests, Race, Fuzz, Vet, coverage gates, and hosted CI.
 - Source commit: 43b41a271afe54e3967b54d1d62f59ee2b53b3a7; plan archive: docs/plans/2026-12-22-three-level-nested-panic-recovery-increment-1899.md.
+
+## Increment 1900 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added three-context nested budget regression: inner budget exhaustion leaves one completed local operand result while enclosing callbacks handle the error and complete.
+- [x] Verifies enclosing budgets/results are independent, exhausted retry does not advance accounting, guards release, and execution stacks/attachments are restored.
+- [x] Reused vm/vm_test.go; no production code change and no additional test file.
+- [ ] gofmt, focused/full tests, Race, Fuzz, Vet, coverage gates, and hosted CI.
+- Source commit: 79160dcda3213236c1a338af98ea8f12604705c8; plan archive: docs/plans/2026-12-22-nested-budget-exhaustion-isolation-increment-1900.md.
