@@ -24,6 +24,7 @@ type File struct {
 	closer       io.Closer
 	access       FileAccess
 	closed       bool
+	eof          bool
 	pendingByte  byte
 	hasPending   bool
 	lastReadByte byte
@@ -107,6 +108,9 @@ func (f *File) Read(p []byte) (int, error) {
 		if n > 0 {
 			f.lastReadByte = p[n-1]
 		}
+		if err == io.EOF {
+			f.eof = true
+		}
 		return n, err
 	}
 	p[0] = f.pendingByte
@@ -117,9 +121,50 @@ func (f *File) Read(p []byte) (int, error) {
 		return 1, nil
 	}
 	n, err := f.reader.Read(p[1:])
-	f.lastReadByte = p[n]
+	if n > 0 {
+		f.lastReadByte = p[n]
+	} else {
+		f.lastReadByte = p[0]
+	}
 	f.canUnread = true
+	if err == io.EOF {
+		f.eof = true
+	}
 	return n + 1, err
+}
+
+// BytesAvailable reports immediately readable bytes when the underlying
+// reader can determine that count without blocking. It returns -1 after EOF
+// has been observed or when the reader cannot report an immediate count.
+func (f *File) BytesAvailable() (int64, error) {
+	if f == nil {
+		return -1, fmt.Errorf("object: nil file")
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.closed {
+		return -1, fmt.Errorf("object: file is closed")
+	}
+	if f.access == FileWriteOnly || f.reader == nil {
+		return -1, fmt.Errorf("object: file is not readable")
+	}
+	if f.eof {
+		return -1, nil
+	}
+	available := -1
+	switch reader := f.reader.(type) {
+	case interface{ Len() int }:
+		available = reader.Len()
+	case interface{ Buffered() int }:
+		available = reader.Buffered()
+	}
+	if available < 0 {
+		return -1, nil
+	}
+	if f.hasPending {
+		available++
+	}
+	return int64(available), nil
 }
 
 // UnreadByte makes one previously read byte available to the next Read.
