@@ -4243,3 +4243,12 @@
 - Kept all tests in object/object_test.go; no production change or new test file.
 - Formatting, local execution gates, and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-object-file-shared-flush-error-increment-1742.md.
+
+
+## 2026-12-21 — Increment 1743: Shared endpoint Close ordering
+- Added Close tracking and configurable close errors to the existing shared flush test endpoint.
+- Added coverage that shared ReadWrite File.Close flushes staged bytes before endpoint Close, attempts Close even after Flush failure, and preserves both errors.
+- Asserted no input reads occur during Close, File becomes terminally closed, and repeated Close is a no-op.
+- Kept tests in object/object_test.go; no production change or new test file.
+- Formatting, local execution gates, and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-object-file-shared-close-order-increment-1743.md.
