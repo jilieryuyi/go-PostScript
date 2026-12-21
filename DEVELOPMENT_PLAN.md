@@ -6967,3 +6967,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuse vm/vm_test.go; no additional test file and no production change.
 - [ ] Run focused/full Go tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-closed-file-operator-matrix-increment-2068.md.
+
+## Increment 2069 — ReadWrite close flush ordering
+- [x] Cover Close on a shared ReadWrite reader/writer/closer endpoint.
+- [x] Verify Flush precedes/occurs once before Close, and errors from both are preserved.
+- [x] Verify no input drain or write occurs during Close.
+- [x] Verify terminal close rejects subsequent reads/writes and retry does not repeat host calls.
+- [x] Reuse vm/vm_test.go; no new test file or production change.
+- [ ] Run focused/full Go tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
+- Plan archive: docs/plans/2026-12-22-readwrite-close-flush-order-increment-2069.md.
