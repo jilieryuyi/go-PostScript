@@ -43005,6 +43005,13 @@ func TestProcedureViewPutAndPutIntervalPermissionsAndAtomicity(t *testing.T) {
 		return view
 	}
 	integer := func(value int64) object.Object { return object.Object{Kind: object.IntegerKind, Value: value} }
+	newArray := func(t *testing.T, values ...object.Object) object.Object {
+		t.Helper()
+		array, err := object.NewArray(len(values))
+		if err != nil { t.Fatal(err) }
+		for i, value := range values { if err := array.Put(i, value); err != nil { t.Fatal(err) } }
+		return object.Object{Kind: object.ArrayKind, Value: array}
+	}
 	push := func(t *testing.T, ctx *ExecutionContext, values ...object.Object) {
 		t.Helper()
 		for _, value := range values { if err := ctx.OperandStack.Push(value); err != nil { t.Fatal(err) } }
@@ -43057,7 +43064,7 @@ func TestProcedureViewPutAndPutIntervalPermissionsAndAtomicity(t *testing.T) {
 		if err != nil { t.Fatal(err) }
 		procedure := newProcedure()
 		view := newView(t, ctx, procedure, 1, 2)
-		source := object.Object{Kind: object.ArrayKind, Value: object.NewArray([]object.Object{integer(55), integer(66)})}
+		source := newArray(t, integer(55), integer(66))
 		push(t, ctx, view, integer(0), source)
 		if err := registry.Execute("putinterval", ctx); err != nil { t.Fatalf("putinterval writable view: %v", err) }
 		if procedure.Children[0].Value != int64(10) || procedure.Children[1].Value != int64(55) || procedure.Children[2].Value != int64(66) { t.Fatalf("parent after putinterval = %#v", procedure.Children) }
@@ -43067,7 +43074,7 @@ func TestProcedureViewPutAndPutIntervalPermissionsAndAtomicity(t *testing.T) {
 		procedure2 := newProcedure()
 		view2 := newView(t, ctx2, procedure2, 0, 2)
 		if err := view2.Value.(*object.Array).SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
-		push(t, ctx2, view2, integer(2), object.Object{Kind: object.ArrayKind, Value: object.NewArray([]object.Object{integer(88)})})
+		push(t, ctx2, view2, integer(2), newArray(t, integer(88)))
 		before := append([]object.Object(nil), ctx2.OperandStack.values...)
 		err = registry.Execute("putinterval", ctx2)
 		if err == nil || !strings.Contains(err.Error(), "destination array is not writable") { t.Fatalf("restricted out-of-range putinterval = %v, want access error first", err) }
