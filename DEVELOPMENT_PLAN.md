@@ -3980,3 +3980,13 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
 - [ ] Hosted CI reconciliation and fixes if needed.
 - Plan: docs/plans/2026-12-21-vm-token-partial-eof-close-error-increment-1703.md.
+
+
+## Increment 1704 — Token → readline deferred-EOF close failure
+- [x] Add a reader returning a complete token plus delimiter with deferred EOF and a failing closer.
+- [x] Verify token succeeds before EOF is observed; subsequent readline propagates the close error atomically.
+- [x] Verify the file closes once and readline retry reports closed-file without mutating operands or destination.
+- [x] Reuse vm/vm_test.go; no new test source file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
+- [ ] Hosted CI reconciliation and fixes if needed.
+- Plan: docs/plans/2026-12-21-vm-token-readline-deferred-eof-close-error-increment-1704.md.
