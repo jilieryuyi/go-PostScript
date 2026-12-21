@@ -3392,3 +3392,14 @@
 - [ ] Run targeted/full tests, gofmt, race, fuzz, Vet, and configured coverage gates; fix failures and continue.
 - [ ] Reconcile hosted CI for source and documentation commits.
 - Plan: docs/plans/2026-12-21-invalid-file-token-string-encodings-increment-1642.md.
+
+
+## Increment 1643 — file token string escape semantics
+- [x] Cover octal escapes consuming at most three digits and preserving the following digit.
+- [x] Cover octal value 400 wrapping to one byte.
+- [x] Cover escaped CRLF line continuation and unrecognized escapes in file-form strings.
+- [x] Assert each decoded string and preserve the byte after the token.
+- [x] Reuse vm/vm_test.go; no helper or additional test file.
+- [ ] Run gofmt, targeted/full tests, race, fuzz, Vet, and configured coverage gates; fix failures and continue.
+- [ ] Reconcile hosted CI for source and documentation commits.
+- Plan: docs/plans/2026-12-21-file-token-string-escape-semantics-increment-1643.md.
