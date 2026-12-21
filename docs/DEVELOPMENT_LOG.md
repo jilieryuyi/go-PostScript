@@ -8520,3 +8520,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 使用 `vmSequencedReader` 构造单次底层 `Read` 返回 `n>0` 与非 EOF error，后续再提供恢复数据和 EOF。
 - `readstring` / `readhexstring` 首次调用均应在延迟错误处失败且保持操作数、目标字符串不变；重试验证恢复数据和 false 完成标志。十六进制路径验证错误前消费的高位 nibble 不跨调用保留。
 - 修正重试最终 EOF 的预期：恢复读取仍需探测 EOF 才能返回未填满结果，因此文件关闭一次。测试集中于 `vm/vm_test.go`，未修改生产实现。
+
+
+## Increment 1817 — coincident data-plus-EOF deferral
+
+- 对比 `io.Reader` 合法的 `n>0, io.EOF` 返回与普通分离 EOF：`readstring` 单字节 exact-fit、`readhexstring` 最后一 nibble 组成完整字节并同时返回 EOF。
+- 两个路径均确认完整字符串结果不提前触发关闭；下一次 `read` 才消费 File 层延迟 EOF 并触发一次关闭。
+- 测试继续集中在 `vm/vm_test.go`，无生产代码变更。CI 队列仍在积压，继续推进其他增量。
