@@ -611,3 +611,5 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Asserted the subsequent EOF path closes the input file exactly once.
 - [ ] Local formatting, focused/full tests, race, configured fuzz, Vet, and coverage (not run in this GitHub-only editing path).
 - [ ] Hosted CI execution and failure remediation.
+- CI runs for Increment 1796 are queued; no hosted test result is available yet.
+- Source commits: ed8982957cfe4f51179a9734e504881f71a37e4e, aa9ead1574f69b8abbf18ac2f812548186cd8223.
