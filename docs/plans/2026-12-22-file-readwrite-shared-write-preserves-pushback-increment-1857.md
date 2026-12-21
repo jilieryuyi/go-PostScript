@@ -13,7 +13,9 @@ Verify appending to a shared ReadWrite endpoint after a data+EOF read and Unread
 - No new test file or production change unless the regression exposes a defect.
 
 ## Progress
-- [ ] Add shared Write + pushback + deferred EOF regression.
+- [x] Add shared Write + pushback + deferred EOF regression in `object/object_test.go`.
+- [x] Verify `BytesAvailable` includes the pushed-back byte and appended data, and the next read returns `cnew` exactly once before stable EOF.
+- [ ] Run gofmt and focused/full Go tests.
 - [ ] Run gofmt and focused/full Go tests.
 - [ ] Run Race, configured Fuzz, Vet, coverage gates, and hosted CI; repair failures without stopping development.
 
