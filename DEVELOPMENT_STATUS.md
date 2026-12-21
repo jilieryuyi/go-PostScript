@@ -353,3 +353,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: docs/plans/2026-12-21-object-file-flush-deferred-error-retry-increment-1770.md.
+
+
+## Increment 1771 — PLANNED
+- [x] Selected next audit: Read returning data with io.EOF and its interaction with UnreadByte, BytesAvailable, and input Flush.
+- [x] Confirmed current Go CI #5131 (run 50832377408) is queued for source SHA db0c1fe6ed8162230824cd214b42478336506dc6; its job has no executed steps.
+- [ ] Complete Increment 1770 source validation and reconcile CI #5131.
+- [ ] Audit and add only missing grouped regression coverage in object/object_test.go.
+- [ ] Run full validation and monitor subsequent hosted CI.
