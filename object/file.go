@@ -167,8 +167,9 @@ func (f *File) Read(p []byte) (int, error) {
 }
 
 // BytesAvailable reports immediately readable bytes when the underlying
-// reader can determine that count without blocking. It returns -1 after EOF
-// has been observed or when the reader cannot report an immediate count.
+// reader can determine that count without blocking. A wrapper-level pushed-back
+// byte is included even after EOF has been observed. It returns -1 when EOF has
+// been observed with no pushed-back byte or availability cannot be determined.
 func (f *File) BytesAvailable() (int64, error) {
 	if f == nil {
 		return -1, fmt.Errorf("object: nil file")
@@ -249,8 +250,9 @@ func (f *File) Write(p []byte) (int, error) {
 	return f.writer.Write(p)
 }
 
-// Flush flushes a writable file when its writer exposes a Flush method.
-// Writers without buffering need no additional operation.
+// Flush commits pending output when the writer exposes a Flush method, or
+// discards prefetched input and wrapper-level pushback for readable files.
+// Writers and readers without buffering need no additional operation.
 func (f *File) Flush() error {
 	if f == nil {
 		return fmt.Errorf("object: nil file")
