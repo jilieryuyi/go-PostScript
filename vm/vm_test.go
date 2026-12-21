@@ -33794,6 +33794,65 @@ func TestTokenThenReadLineConsumesDeferredEOFAfterCR(t *testing.T) {
 	}
 }
 
+
+func TestTokenThenReadLineAcrossChunkedCRLF(t *testing.T) {
+	reader := &vmChunkedTerminalReader{data: []byte("x\\r\\nZ\\n"), maxChunk: 1, terminalErr: io.EOF}
+	file, err := object.NewFile(reader, nil, nil, object.FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(4, 2, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fileObject := object.Object{Kind: object.FileKind, Value: file}
+	execute := func(operator string) []object.Object {
+		t.Helper()
+		context.OperandStack.Clear()
+		if err := context.OperandStack.Push(fileObject); err != nil {
+			t.Fatal(err)
+		}
+		if operator == "readline" {
+			if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.NewString(make([]byte, 8))}); err != nil {
+				t.Fatal(err)
+			}
+		}
+		program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: operator, Executable: true}}}
+		if err := interpreter.Execute(program); err != nil {
+			t.Fatalf("%s: %v", operator, err)
+		}
+		if context.OperandStack.Len() != 2 {
+			t.Fatalf("%s stack = %#v; want result and boolean", operator, context.OperandStack.values)
+		}
+		return append([]object.Object(nil), context.OperandStack.values...)
+	}
+	token := execute("token")
+	if token[0].Kind != object.LiteralNameKind || token[0].Value != "x" ||
+		token[1].Kind != object.BooleanKind || token[1].Value != true {
+		t.Fatalf("token = %#v; want x / true", token)
+	}
+	firstLine := execute("readline")
+	firstText, firstOK := firstLine[0].Value.(*object.String)
+	if firstLine[0].Kind != object.StringKind || !firstOK || firstText.Len() != 0 ||
+		firstLine[1].Kind != object.BooleanKind || firstLine[1].Value != true {
+		t.Fatalf("readline after token CR = %#v; want empty string / true for remaining LF", firstLine)
+	}
+	secondLine := execute("readline")
+	secondText, secondOK := secondLine[0].Value.(*object.String)
+	got, textErr := secondText.Text()
+	if secondLine[0].Kind != object.StringKind || !secondOK || textErr != nil || got != "Z" ||
+		secondLine[1].Kind != object.BooleanKind || secondLine[1].Value != true {
+		t.Fatalf("second readline = %#v, text=%q err=%v; want Z / true", secondLine, got, textErr)
+	}
+	if file.IsClosed() {
+		t.Fatal("file unexpectedly closed before terminal EOF was consumed")
+	}
+}
+
 func TestTokenAndReadLineOperatorsShareCRPushback(t *testing.T) {
 	tests := []struct {
 		name        string
