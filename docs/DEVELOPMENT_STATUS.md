@@ -9042,3 +9042,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 验证错误可识别、目标字符串和操作数栈不变、文件终态关闭且 host Close 只调用一次；重试返回空 substring / false。
 - [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、Lexer/Parser 覆盖率及 hosted CI 待验收。
 - 实现测试提交：`53d8e27`；计划：`d90307c`、`4e6c78f`。完成度：测试实现 100%，验证待完成。
+
+
+### Increment 1813/1814 test review — retry stack correction
+
+- [x] 复核 `read` EOF close error 测试的重试路径，修正为复用失败时保留的 file 操作数，避免重复压入导致测试栈形状失真。
+- [ ] 修正提交 `93d0a29` 尚未看到对应的 GitHub Actions run；#5192（`53d8e27`）及之前 #5187–#5191 均仍 queued，等待执行结果。
