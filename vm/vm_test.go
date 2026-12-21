@@ -2434,6 +2434,67 @@ func TestMarkClearToMarkAndCountToMark(t *testing.T) {
 	if context.OperandStack.Len() != 0 {
 		t.Fatalf("cleartomark left %d operands", context.OperandStack.Len())
 	}
+	// Nested marks operate on the nearest mark and must preserve the
+	// enclosing scope as well as unrelated operands below the outer mark.
+	nested, err := NewExecutionContext(12, 2, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sentinel := object.Object{Kind: object.LiteralNameKind, Value: "lower-sentinel"}
+	outerValue := object.Object{Kind: object.IntegerKind, Value: int64(11)}
+	innerValues := []object.Object{
+		{Kind: object.IntegerKind, Value: int64(21)},
+		{Kind: object.IntegerKind, Value: int64(22)},
+	}
+	if err := nested.OperandStack.Push(sentinel); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"mark"} {
+		if err := registry.Execute(name, nested); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := nested.OperandStack.Push(outerValue); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("mark", nested); err != nil {
+		t.Fatal(err)
+	}
+	for _, value := range innerValues {
+		if err := nested.OperandStack.Push(value); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := registry.Execute("counttomark", nested); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := nested.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(2) {
+		t.Fatalf("inner counttomark = %#v, err=%v; want 2", got, err)
+	}
+	if err := registry.Execute("cleartomark", nested); err != nil {
+		t.Fatal(err)
+	}
+	wantAfterInnerClear := []object.Object{
+		sentinel,
+		{Kind: object.MarkKind},
+		outerValue,
+	}
+	if !reflect.DeepEqual(nested.OperandStack.values, wantAfterInnerClear) {
+		t.Fatalf("inner cleartomark stack = %#v, want %#v", nested.OperandStack.values, wantAfterInnerClear)
+	}
+	if err := registry.Execute("counttomark", nested); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := nested.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(1) {
+		t.Fatalf("outer counttomark after inner clear = %#v, err=%v; want 1", got, err)
+	}
+	if err := registry.Execute("cleartomark", nested); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(nested.OperandStack.values, []object.Object{sentinel}) {
+		t.Fatalf("outer cleartomark stack = %#v, want lower sentinel only", nested.OperandStack.values)
+	}
+
 	if err := registry.Execute("cleartomark", context); err == nil {
 		t.Fatal("cleartomark without mark succeeded")
 	}
