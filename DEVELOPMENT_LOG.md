@@ -4419,3 +4419,12 @@
 - Reused object/object_test.go; no extra test file.
 - Validation and hosted CI remain pending.
 - Plan: docs/plans/2026-12-21-object-file-invalid-writer-count-error-identity-increment-1762.md.
+
+
+## 2026-12-21 — Increment 1763: Preserve Reader errors accompanying invalid counts
+- Audited both File.Read invalid-count branches. Each reported the contract violation but discarded a simultaneous underlying Reader error.
+- Updated ordinary and pending-pushback reads to return errors.Join of the invalid-count diagnostic and the Reader's original error.
+- Added consolidated regressions verifying errors.Is, diagnostic text, restoration of wrapper pushback, and subsequent `ab` ordering.
+- Reused object/object_test.go; no extra test file.
+- Formatting, local test gates, and hosted CI validation remain pending.
+- Plan: docs/plans/2026-12-21-object-file-invalid-reader-count-error-identity-increment-1763.md.
