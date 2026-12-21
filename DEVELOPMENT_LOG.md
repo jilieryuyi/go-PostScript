@@ -5109,3 +5109,10 @@
 - Reused the existing VM test file.
 - Local execution and hosted CI validation remain pending.
 
+
+## 2026-12-22 — Increment 1883: fractional and mixed-numeric for ranges
+- Added table-driven VM coverage for positive and negative fractional increments, inclusive real endpoints, and mixed integer/real operands.
+- Verified expected emitted values numerically with a small floating-point tolerance.
+- Reused the existing VM test file; no production change.
+- Local execution and hosted CI validation remain pending.
+
