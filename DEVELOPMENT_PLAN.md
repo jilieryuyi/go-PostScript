@@ -6958,3 +6958,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Normalize the appended test block's blank-line formatting (follow-up commit aaff776b29f6002f3cd5c1366de6141e4240d40d).
 - [ ] Run focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-closefile-terminal-error-retry-increment-2067.md.
+
+## Increment 2068 — closed-file operator behavior matrix
+- [x] Cover rcheck and wcheck returning false on a closed read-write file.
+- [x] Cover read returning false while preserving lower stack values.
+- [x] Cover write, bytesavailable, and flushfile rejecting a closed file with all operands preserved.
+- [x] Cover closefile as an idempotent operation consuming only the file operand.
+- [x] Reuse vm/vm_test.go; no additional test file and no production change.
+- [ ] Run focused/full Go tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
+- Plan archive: docs/plans/2026-12-22-closed-file-operator-matrix-increment-2068.md.
