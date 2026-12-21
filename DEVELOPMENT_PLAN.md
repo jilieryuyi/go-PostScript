@@ -3797,3 +3797,12 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
 - [ ] Hosted CI reconciliation and fixes if needed.
 - Plan: `docs/plans/2026-12-21-vm-mixed-token-read-stream-increment-1684.md`.
+
+
+## Increment 1685 — Mixed token/readline CR pushback continuity
+- [x] Cover `readline` bare-CR lookahead pushback followed by `token`.
+- [x] Cover `token` consuming CR as its delimiter followed by `readline`.
+- [x] Assert exact name/string values, success flags, and open-file lifecycle.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
+- [ ] Hosted CI reconciliation and fixes if needed.
+- Plan: `docs/plans/2026-12-21-vm-mixed-token-readline-cr-increment-1685.md`.
