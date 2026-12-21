@@ -14238,6 +14238,22 @@ func TestLexBOSHeaderCRLFWithinStagedRead(t *testing.T) {
 	}
 }
 
+func TestLexBOSExtendedHeaderCRLFCrossesIntoPayload(t *testing.T) {
+	// The final byte of the extended-size field is CR and the first payload
+	// byte is LF. The declared size is intentionally too short for one object
+	// record, so decoding fails after the staged header read; the split CRLF
+	// must already be represented exactly once in the lexer position.
+	source := []byte{128, 0, 0, 0, 0, 0, 13, '\r', '\n', 0, 0, 0, 0}
+	l := New(source)
+	_, err := l.Next()
+	if err == nil || !strings.Contains(err.Error(), "top-level object count exceeds sequence bounds") {
+		t.Fatalf("Next() error = %v, want short-payload object-count diagnostic", err)
+	}
+	if got := l.position(); got != (Position{Offset: 8, Line: 2, Column: 1}) || !l.pendingCR {
+		t.Fatalf("position/pendingCR = %+v/%t, want offset 8 line 2 column 1 / true", got, l.pendingCR)
+	}
+}
+
 func TestLexBOSHeaderCRLFCrossesIntoPayload(t *testing.T) {
 	// Exercise the staged header reader with a CR at the end of its three-byte
 	// read and an LF as the first payload byte. The short declared payload then
