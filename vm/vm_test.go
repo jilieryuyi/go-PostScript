@@ -4302,7 +4302,9 @@ func TestProcedureCompositeCopiesUseSnapshotsForOverlappingChildren(t *testing.T
 		destination := object.Object{Kind: object.ProcedureKind, Children: backing[1:4]}
 		source := object.Object{Kind: object.ProcedureKind, Children: backing[0:3]}
 		ctx, err := NewExecutionContext(6, 2, 20)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		for _, operand := range []object.Object{destination, integer(0), source} {
 			if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
 		}
@@ -4316,7 +4318,9 @@ func TestProcedureCompositeCopiesUseSnapshotsForOverlappingChildren(t *testing.T
 		source := object.Object{Kind: object.ProcedureKind, Children: backing[0:3]}
 		destination := object.Object{Kind: object.ProcedureKind, Children: backing[1:4]}
 		ctx, err := NewExecutionContext(6, 2, 20)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		for _, operand := range []object.Object{source, destination} {
 			if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
 		}
@@ -30803,9 +30807,13 @@ func TestForallSingleValueIterationOverflowPreservesCurrentValue(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			context, err := NewExecutionContext(1, 2, 80)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+			t.Fatal(err)
+		}
 			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+			t.Fatal(err)
+		}
 			err = interpreter.Execute(&object.Program{Objects: []object.Object{tc.value, {Kind: object.ProcedureKind}, {Kind: object.NameKind, Value: "forall", Executable: true}}})
 			if !errors.Is(err, ErrStackOverflow) { t.Fatalf("forall error=%v want ErrStackOverflow", err) }
 			if context.OperandStack.Len() != 1 { t.Fatalf("forall left %d operands, want first iteration value", context.OperandStack.Len()) }
@@ -34465,13 +34473,21 @@ func TestFlushFileOperatorReaderCountAndPartialErrorRecovery(t *testing.T) {
 	t.Run("invalid read count preserves file operand", func(t *testing.T) {
 		closer := &vmCountingCloser{}
 		file, err := object.NewFile(vmInvalidCountReader{}, nil, closer, object.FileReadOnly)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		context, err := NewExecutionContext(4, 2, 20)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		interpreter, err := NewInterpreter(context, registry, 8)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		value := object.Object{Kind: object.FileKind, Value: file}
-		if err := context.OperandStack.Push(value); err != nil { t.Fatal(err) }
+		if err := context.OperandStack.Push(value); err != nil {
+			t.Fatal(err)
+		}
 		err = interpreter.Execute(program)
 		if err == nil || !strings.Contains(err.Error(), "invalid count") {
 			t.Fatalf("flushfile invalid-count error = %v; want invalid count error", err)
@@ -34490,13 +34506,21 @@ func TestFlushFileOperatorReaderCountAndPartialErrorRecovery(t *testing.T) {
 		reader := &vmRecoveringErrorReader{data: []byte("abcdef"), err: readErr, bytesToError: 3}
 		closer := &vmCountingCloser{}
 		file, err := object.NewFile(reader, nil, closer, object.FileReadOnly)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		context, err := NewExecutionContext(4, 2, 20)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		interpreter, err := NewInterpreter(context, registry, 8)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		value := object.Object{Kind: object.FileKind, Value: file}
-		if err := context.OperandStack.Push(value); err != nil { t.Fatal(err) }
+		if err := context.OperandStack.Push(value); err != nil {
+			t.Fatal(err)
+		}
 		if err := interpreter.Execute(program); !errors.Is(err, readErr) {
 			t.Fatalf("first flushfile = %v; want %v", err, readErr)
 		}
@@ -36819,11 +36843,17 @@ func TestTokenFileOperatorBOSFollowedByASCIIObject(t *testing.T) {
 				}
 				source = append(source, 1, 0, 0, 0, 0, 0, 0, 42, 'x')
 				file, err := object.NewFile(bytes.NewReader(source), nil, nil, object.FileReadOnly)
-				if err != nil { t.Fatal(err) }
+				if err != nil {
+			t.Fatal(err)
+		}
 				context, err := NewExecutionContext(8, 2, 32)
-				if err != nil { t.Fatal(err) }
+				if err != nil {
+			t.Fatal(err)
+		}
 				interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
-				if err != nil { t.Fatal(err) }
+				if err != nil {
+			t.Fatal(err)
+		}
 				program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
 				if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil { t.Fatal(err) }
 				if err := interpreter.Execute(program); err != nil { t.Fatalf("first token (BOS): %v", err) }
@@ -36872,11 +36902,17 @@ func TestTokenFileOperatorBOSFollowedByASCIIStringAndName(t *testing.T) {
 				_ = header
 				source = append(source, 1, 0, 0, 0, 0, 0, 0, 42, '(', 'h', 'i', ')', 'x')
 				file, err := object.NewFile(bytes.NewReader(source), nil, nil, object.FileReadOnly)
-				if err != nil { t.Fatal(err) }
+				if err != nil {
+			t.Fatal(err)
+		}
 				context, err := NewExecutionContext(8, 2, 32)
-				if err != nil { t.Fatal(err) }
+				if err != nil {
+			t.Fatal(err)
+		}
 				interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
-				if err != nil { t.Fatal(err) }
+				if err != nil {
+			t.Fatal(err)
+		}
 				program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
 				readToken := func(label string) {
 					t.Helper()
@@ -41015,14 +41051,22 @@ func TestExecuteRejectsPartialClearDictStackTransition(t *testing.T) {
 func TestExecuteRestoresCallerDictionaryRemovedByEndAfterLaterFailure(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	context, err := NewExecutionContext(12, 8, 64)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+			t.Fatal(err)
+		}
 	interpreter, err := NewInterpreter(context, registry, 12)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+			t.Fatal(err)
+		}
 	system, user := context.SystemDictionary, context.UserDictionary
 	outer, err := object.NewDictionary(2)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+			t.Fatal(err)
+		}
 	inner, err := object.NewDictionary(2)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+			t.Fatal(err)
+		}
 	key := object.Object{Kind: object.LiteralNameKind, Value: "end-rollback-scope"}
 	if err := outer.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(19101)}); err != nil { t.Fatal(err) }
 	if err := inner.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(19102)}); err != nil { t.Fatal(err) }
@@ -41117,23 +41161,35 @@ func TestExecuteRestoresMultipleCallerDictionariesAfterConsecutiveEndFailure(t *
 
 func TestExecuteRestoresMixedBeginEndScopesAfterLaterFailure(t *testing.T) {
 	context, err := NewExecutionContext(16, 8, 80)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+			t.Fatal(err)
+		}
 	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 20)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+			t.Fatal(err)
+		}
 
 	caller, err := object.NewDictionary(2)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+			t.Fatal(err)
+		}
 	key := object.Object{Kind: object.LiteralNameKind, Value: "mixed-scope-rollback"}
 	if err := caller.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(19121)}); err != nil { t.Fatal(err) }
 	if err := context.DictionaryStack.Push(caller); err != nil { t.Fatal(err) }
 	entry := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
 
 	first, err := object.NewDictionary(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+			t.Fatal(err)
+		}
 	second, err := object.NewDictionary(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+			t.Fatal(err)
+		}
 	third, err := object.NewDictionary(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+			t.Fatal(err)
+		}
 
 	err = interpreter.Execute(&object.Program{Objects: []object.Object{
 		{Kind: object.DictionaryKind, Value: first},
@@ -41175,15 +41231,23 @@ func TestExecuteRestoresMixedBeginEndScopesAfterLaterFailure(t *testing.T) {
 func TestExecuteRestoresPreClearScopeAfterBeginClearBeginFailure(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	context, err := NewExecutionContext(12, 8, 64)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+			t.Fatal(err)
+		}
 	if err := context.InitializeDictionaries(registry); err != nil { t.Fatal(err) }
 	interpreter, err := NewInterpreter(context, registry, 16)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+			t.Fatal(err)
+		}
 
 	outer, err := object.NewDictionary(2)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+			t.Fatal(err)
+		}
 	inner, err := object.NewDictionary(2)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+			t.Fatal(err)
+		}
 	key := object.Object{Kind: object.LiteralNameKind, Value: "increment_1913_clear_scope_sentinel"}
 	want := object.Object{Kind: object.IntegerKind, Value: int64(1913)}
 	if err := outer.Put(key, want); err != nil { t.Fatal(err) }
@@ -41214,10 +41278,14 @@ func TestExecuteRestoresPreClearScopeAfterBeginClearBeginFailure(t *testing.T) {
 
 func TestExecuteRestoresPermanentMetadataAfterLaterExecutionFailure(t *testing.T) {
 	context, err := NewExecutionContext(8, 5, 40)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+			t.Fatal(err)
+		}
 	registry := NewOperatorRegistry()
 	replacement, err := object.NewDictionary(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+			t.Fatal(err)
+		}
 	if err := registry.Register("increment-1914-corrupt-permanent-metadata", func(active *ExecutionContext) error {
 		active.SystemDictionary = replacement
 		active.UserDictionary = replacement
@@ -41225,7 +41293,9 @@ func TestExecuteRestoresPermanentMetadataAfterLaterExecutionFailure(t *testing.T
 		return nil
 	}); err != nil { t.Fatal(err) }
 	interpreter, err := NewInterpreter(context, registry, 12)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+			t.Fatal(err)
+		}
 
 	system, user, userIdentity := context.SystemDictionary, context.UserDictionary, context.userDictionaryIdentity
 	entry := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
@@ -41251,10 +41321,14 @@ func TestExecuteRestoresPermanentMetadataAfterLaterExecutionFailure(t *testing.T
 
 func TestExecuteRestoresPermanentMetadataAfterOperatorPanic(t *testing.T) {
 	context, err := NewExecutionContext(8, 5, 40)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+			t.Fatal(err)
+		}
 	registry := NewOperatorRegistry()
 	replacement, err := object.NewDictionary(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+			t.Fatal(err)
+		}
 	if err := registry.Register("increment-1915-corrupt-metadata-and-panic", func(active *ExecutionContext) error {
 		active.SystemDictionary = replacement
 		active.UserDictionary = replacement
@@ -41262,7 +41336,9 @@ func TestExecuteRestoresPermanentMetadataAfterOperatorPanic(t *testing.T) {
 		panic("increment-1915-metadata-panic")
 	}); err != nil { t.Fatal(err) }
 	interpreter, err := NewInterpreter(context, registry, 12)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+			t.Fatal(err)
+		}
 
 	system, user, userIdentity := context.SystemDictionary, context.UserDictionary, context.userDictionaryIdentity
 	stack := context.DictionaryStack
@@ -42364,7 +42440,9 @@ func TestGetPutArrayStringMalformedPayloadsAndStringByteBoundaries(t *testing.T)
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			ctx, err := NewExecutionContext(8, 2, 40)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+			t.Fatal(err)
+		}
 			for _, operand := range tc.operands {
 				if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
 			}
@@ -42373,7 +42451,9 @@ func TestGetPutArrayStringMalformedPayloadsAndStringByteBoundaries(t *testing.T)
 			if tc.operands[0].Kind == object.StringKind {
 				if str, ok := tc.operands[0].Value.(*object.String); ok && str != nil {
 					beforeString, err = str.Text()
-					if err != nil { t.Fatal(err) }
+					if err != nil {
+			t.Fatal(err)
+		}
 				}
 			}
 			if err := registry.Execute(tc.op, ctx); err == nil {
@@ -42403,7 +42483,9 @@ func TestGetPutArrayStringMalformedPayloadsAndStringByteBoundaries(t *testing.T)
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			ctx, err := NewExecutionContext(4, 2, 20)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+			t.Fatal(err)
+		}
 			str := object.StringFromText("x")
 			for _, operand := range []object.Object{
 				{Kind: object.StringKind, Value: str},
@@ -43140,7 +43222,9 @@ func TestProcedureArrayMutationAndCopyOperators(t *testing.T) {
 	})
 	t.Run("copy rejects execute-only source without mutating destination or stack", func(t *testing.T) {
 		ctx, err := NewExecutionContext(8, 2, 16)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		source := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(7)}})
 		if err := source.SetAccess(object.ExecuteOnly); err != nil { t.Fatal(err) }
 		destination := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}})
@@ -43152,12 +43236,16 @@ func TestProcedureArrayMutationAndCopyOperators(t *testing.T) {
 		}
 		if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("failed copy changed operand stack") }
 		values, err := destination.Values()
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		if values[0].Value != int64(1) { t.Fatalf("failed copy mutated destination: %#v", values) }
 	})
 	t.Run("putinterval rejects execute-only source without mutating destination or stack", func(t *testing.T) {
 		ctx, err := NewExecutionContext(8, 2, 16)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		source := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(7)}})
 		if err := source.SetAccess(object.ExecuteOnly); err != nil { t.Fatal(err) }
 		destination := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}})
@@ -43170,7 +43258,9 @@ func TestProcedureArrayMutationAndCopyOperators(t *testing.T) {
 		}
 		if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("failed putinterval changed operand stack") }
 		values, err := destination.Values()
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		if values[0].Value != int64(1) { t.Fatalf("failed putinterval mutated destination: %#v", values) }
 	})
 
@@ -43529,7 +43619,9 @@ func TestProcedureIntervalViewRestrictionsPropagateToParent(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			ctx, err := NewExecutionContext(8, 2, 24)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+			t.Fatal(err)
+		}
 			registry := NewStandardOperatorRegistry()
 			procedure := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: []object.Object{
 				{Kind: object.IntegerKind, Value: int64(1)},
@@ -43540,7 +43632,9 @@ func TestProcedureIntervalViewRestrictionsPropagateToParent(t *testing.T) {
 			}
 			if err := registry.Execute("getinterval", ctx); err != nil { t.Fatalf("getinterval: %v", err) }
 			view, err := ctx.OperandStack.Pop()
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+			t.Fatal(err)
+		}
 			if err := ctx.OperandStack.Push(view); err != nil { t.Fatal(err) }
 			if err := registry.Execute(tc.operator, ctx); err != nil { t.Fatalf("%s view: %v", tc.operator, err) }
 			if got := procedure.Identity.Access(); got != tc.access { t.Fatalf("parent procedure access = %v, want %v", got, tc.access) }
@@ -43586,14 +43680,18 @@ func TestProcedureViewPutAndPutIntervalPermissionsAndAtomicity(t *testing.T) {
 		}
 		if err := registry.Execute("getinterval", ctx); err != nil { t.Fatalf("getinterval: %v", err) }
 		view, err := ctx.OperandStack.Pop()
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		return view
 	}
 	integer := func(value int64) object.Object { return object.Object{Kind: object.IntegerKind, Value: value} }
 	newArray := func(t *testing.T, values ...object.Object) object.Object {
 		t.Helper()
 		array, err := object.NewArray(len(values))
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		for i, value := range values { if err := array.Put(i, value); err != nil { t.Fatal(err) } }
 		return object.Object{Kind: object.ArrayKind, Value: array}
 	}
@@ -43604,7 +43702,9 @@ func TestProcedureViewPutAndPutIntervalPermissionsAndAtomicity(t *testing.T) {
 
 	t.Run("put through writable view updates parent and preserves unrelated elements", func(t *testing.T) {
 		ctx, err := NewExecutionContext(8, 2, 20)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		procedure := newProcedure()
 		view := newView(t, ctx, procedure, 1, 2)
 		push(t, ctx, view, integer(0), integer(99))
@@ -43616,7 +43716,9 @@ func TestProcedureViewPutAndPutIntervalPermissionsAndAtomicity(t *testing.T) {
 
 	t.Run("put rejects readonly view without stack or parent mutation", func(t *testing.T) {
 		ctx, err := NewExecutionContext(8, 2, 20)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		procedure := newProcedure()
 		view := newView(t, ctx, procedure, 0, 2)
 		if err := view.Value.(*object.Array).SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
@@ -43630,7 +43732,9 @@ func TestProcedureViewPutAndPutIntervalPermissionsAndAtomicity(t *testing.T) {
 
 	t.Run("putinterval checks destination access before unreadable source", func(t *testing.T) {
 		ctx, err := NewExecutionContext(8, 2, 20)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		procedure := newProcedure()
 		view := newView(t, ctx, procedure, 0, 2)
 		if err := view.Value.(*object.Array).SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
@@ -43646,7 +43750,9 @@ func TestProcedureViewPutAndPutIntervalPermissionsAndAtomicity(t *testing.T) {
 
 	t.Run("putinterval writable view writes through and restricted range failure is atomic", func(t *testing.T) {
 		ctx, err := NewExecutionContext(8, 2, 20)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		procedure := newProcedure()
 		view := newView(t, ctx, procedure, 1, 2)
 		source := newArray(t, integer(55), integer(66))
@@ -43655,7 +43761,9 @@ func TestProcedureViewPutAndPutIntervalPermissionsAndAtomicity(t *testing.T) {
 		if procedure.Children[0].Value != int64(10) || procedure.Children[1].Value != int64(55) || procedure.Children[2].Value != int64(66) { t.Fatalf("parent after putinterval = %#v", procedure.Children) }
 
 		ctx2, err := NewExecutionContext(8, 2, 20)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		procedure2 := newProcedure()
 		view2 := newView(t, ctx2, procedure2, 0, 2)
 		if err := view2.Value.(*object.Array).SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
@@ -43683,7 +43791,9 @@ func TestProcedureIntervalViewAloadAstorePermissionsAndAtomicity(t *testing.T) {
 		}
 		if err := registry.Execute("getinterval", ctx); err != nil { t.Fatalf("getinterval: %v", err) }
 		view, err := ctx.OperandStack.Pop()
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		return view
 	}
 	push := func(t *testing.T, ctx *ExecutionContext, values ...object.Object) {
@@ -43702,7 +43812,9 @@ func TestProcedureIntervalViewAloadAstorePermissionsAndAtomicity(t *testing.T) {
 			t.Run(tc.name, func(t *testing.T) {
 				procedure := newProcedure()
 				ctx, err := NewExecutionContext(4, 2, 20)
-				if err != nil { t.Fatal(err) }
+				if err != nil {
+			t.Fatal(err)
+		}
 				view := newView(t, ctx, procedure)
 				if err := view.Value.(*object.Array).SetAccess(tc.access); err != nil { t.Fatal(err) }
 				push(t, ctx, view)
@@ -43722,7 +43834,9 @@ func TestProcedureIntervalViewAloadAstorePermissionsAndAtomicity(t *testing.T) {
 
 		procedure := newProcedure()
 		ctx, err := NewExecutionContext(4, 2, 3)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		view := newView(t, ctx, procedure)
 		push(t, ctx, integer(99), view)
 		before := append([]object.Object(nil), ctx.OperandStack.values...)
@@ -43741,7 +43855,9 @@ func TestProcedureIntervalViewAloadAstorePermissionsAndAtomicity(t *testing.T) {
 			t.Run(tc.name, func(t *testing.T) {
 				procedure := newProcedure()
 				ctx, err := NewExecutionContext(5, 2, 20)
-				if err != nil { t.Fatal(err) }
+				if err != nil {
+			t.Fatal(err)
+		}
 				view := newView(t, ctx, procedure)
 				if err := view.Value.(*object.Array).SetAccess(tc.access); err != nil { t.Fatal(err) }
 				push(t, ctx, integer(31), integer(42), view)
@@ -43776,13 +43892,17 @@ func TestProcedureViewCopyAccessOrderingAndResultAlias(t *testing.T) {
 		}
 		if err := registry.Execute("getinterval", ctx); err != nil { t.Fatalf("getinterval: %v", err) }
 		view, err := ctx.OperandStack.Pop()
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		return view
 	}
 
 	t.Run("destination permission error precedes unreadable source", func(t *testing.T) {
 		ctx, err := NewExecutionContext(8, 2, 24)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		destination := makeProcedure(1, 2)
 		destinationView := makeView(t, ctx, destination)
 		if err := destination.Identity.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
@@ -43801,7 +43921,9 @@ func TestProcedureViewCopyAccessOrderingAndResultAlias(t *testing.T) {
 
 	t.Run("readonly source copies through writable procedure view and returns that view", func(t *testing.T) {
 		ctx, err := NewExecutionContext(8, 2, 24)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		source := makeProcedure(31, 42)
 		if err := source.Identity.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
 		destination := makeProcedure(0, 0, 0)
@@ -43820,7 +43942,9 @@ func TestProcedureViewCopyAccessOrderingAndResultAlias(t *testing.T) {
 
 func TestProcedureIntervalViewNoAccessPropagationAndMonotonicity(t *testing.T) {
 	ctx, err := NewExecutionContext(10, 2, 24)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+			t.Fatal(err)
+		}
 	registry := NewStandardOperatorRegistry()
 	procedure := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: []object.Object{
 		{Kind: object.IntegerKind, Value: int64(1)},
@@ -43834,7 +43958,9 @@ func TestProcedureIntervalViewNoAccessPropagationAndMonotonicity(t *testing.T) {
 		}
 		if err := registry.Execute("getinterval", ctx); err != nil { t.Fatalf("getinterval: %v", err) }
 		view, err := ctx.OperandStack.Pop()
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		return view
 	}
 	restrictedView := makeView()
@@ -43847,7 +43973,9 @@ func TestProcedureIntervalViewNoAccessPropagationAndMonotonicity(t *testing.T) {
 		t.Fatalf("read through Procedure alias = %v; want not-readable error", err)
 	}
 	stack, err := NewExecutionStack(8)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+			t.Fatal(err)
+		}
 	if err := scheduleObject(stack, alias); err == nil { t.Fatal("execute through Procedure alias unexpectedly succeeded") }
 
 	if err := ctx.OperandStack.Push(existingAliasView); err != nil { t.Fatal(err) }
@@ -44143,13 +44271,17 @@ func TestProcedureGetIntervalEmptyViewPreservesIdentityAndBoundsAtomically(t *te
 	registry := NewStandardOperatorRegistry()
 	procedure := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(11)}, {Kind: object.IntegerKind, Value: int64(22)}}}
 	ctx, err := NewExecutionContext(6, 2, 16)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+			t.Fatal(err)
+		}
 	for _, operand := range []object.Object{procedure, {Kind: object.IntegerKind, Value: int64(len(procedure.Children))}, {Kind: object.IntegerKind, Value: int64(0)}} {
 		if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
 	}
 	if err := registry.Execute("getinterval", ctx); err != nil { t.Fatalf("getinterval empty Procedure view at end: %v", err) }
 	viewObject, err := ctx.OperandStack.Pop()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+			t.Fatal(err)
+		}
 	view, ok := viewObject.Value.(*object.Array)
 	if viewObject.Kind != object.ArrayKind || !ok || view == nil || view.Len() != 0 { t.Fatalf("empty Procedure interval = %#v; want empty runtime array view", viewObject) }
 	if view.Access() != object.ReadWrite || procedure.Identity.Access() != object.ReadWrite { t.Fatalf("initial access view=%v parent=%v; want ReadWrite", view.Access(), procedure.Identity.Access()) }
@@ -44160,7 +44292,9 @@ func TestProcedureGetIntervalEmptyViewPreservesIdentityAndBoundsAtomically(t *te
 		t.Run(tc.name, func(t *testing.T) {
 			invalid := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: append([]object.Object(nil), procedure.Children...)}
 			context, err := NewExecutionContext(6, 2, 16)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+			t.Fatal(err)
+		}
 			operands := []object.Object{invalid, {Kind: object.IntegerKind, Value: tc.start}, {Kind: object.IntegerKind, Value: tc.count}}
 			for _, operand := range operands { if err := context.OperandStack.Push(operand); err != nil { t.Fatal(err) } }
 			before := append([]object.Object(nil), context.OperandStack.values...)
@@ -44353,7 +44487,9 @@ func TestProcedureAndArrayViewCopyCrossKindAliasing(t *testing.T) {
 				t.Fatalf("copy across Procedure/Array aliases: %v", err)
 			}
 			result, err := ctx.OperandStack.Peek(0)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+			t.Fatal(err)
+		}
 			if result.Kind != destination.Kind {
 				t.Fatalf("copy result kind = %v, want %v", result.Kind, destination.Kind)
 			}
@@ -44396,7 +44532,9 @@ func TestProcedureCopyLengthAndAccessFailureAtomicity(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			ctx, err := NewExecutionContext(8, 2, 16)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+			t.Fatal(err)
+		}
 			unrelated := object.Object{Kind: object.IntegerKind, Value: int64(314)}
 			if err := ctx.OperandStack.Push(unrelated); err != nil { t.Fatal(err) }
 			if err := ctx.OperandStack.Push(tc.source); err != nil { t.Fatal(err) }
@@ -45394,7 +45532,9 @@ func TestCrossKindCopyAccessPrecedenceAndFailureAtomicity(t *testing.T) {
 		backing := make([]object.Object, len(values))
 		for i, n := range values { backing[i] = value(n) }
 		result, err := object.ArrayView(backing, object.ReadWrite)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		return result, backing
 	}
 	tests := []struct {
@@ -45436,7 +45576,9 @@ func TestCrossKindCopyAccessPrecedenceAndFailureAtomicity(t *testing.T) {
 				destination = object.Object{Kind: object.ArrayKind, Value: destinationArray}
 			}
 			ctx, err := NewExecutionContext(8, 2, 32)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+			t.Fatal(err)
+		}
 			if err := ctx.OperandStack.Push(value(999)); err != nil { t.Fatal(err) }
 			if err := ctx.OperandStack.Push(source); err != nil { t.Fatal(err) }
 			if err := ctx.OperandStack.Push(destination); err != nil { t.Fatal(err) }
@@ -45483,7 +45625,9 @@ func TestCrossKindCopyMalformedArrayPayloadsAreAtomic(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			ctx, err := NewExecutionContext(6, 2, 24)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+			t.Fatal(err)
+		}
 			if err := ctx.OperandStack.Push(value(999)); err != nil { t.Fatal(err) }
 			if err := ctx.OperandStack.Push(tc.source); err != nil { t.Fatal(err) }
 			if err := ctx.OperandStack.Push(tc.destination); err != nil { t.Fatal(err) }
@@ -45521,7 +45665,9 @@ func TestCopyIntegerCountExtremeBoundariesAreAtomic(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			ctx, err := NewExecutionContext(4, 2, 20)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+			t.Fatal(err)
+		}
 			if tc.withOperand {
 				if err := ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(314)}); err != nil { t.Fatal(err) }
 			}
@@ -45626,7 +45772,9 @@ func TestDictionaryCopyAccessPrecedenceOverSourceAndCapacityErrors(t *testing.T)
 func TestCopyCompositeDestinationWithoutSourcePreservesOperands(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	dictionary, err := object.NewDictionary(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+			t.Fatal(err)
+		}
 	cases := []struct {
 		name string
 		destination object.Object
@@ -45642,7 +45790,9 @@ func TestCopyCompositeDestinationWithoutSourcePreservesOperands(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			ctx, err := NewExecutionContext(2, 2, 20)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+			t.Fatal(err)
+		}
 			if err := ctx.OperandStack.Push(tc.destination); err != nil { t.Fatal(err) }
 			before := append([]object.Object(nil), ctx.OperandStack.values...)
 			if err := registry.Execute("copy", ctx); err == nil {
@@ -45661,7 +45811,9 @@ func TestIntegerCopyPreservesCompositeReferenceIdentity(t *testing.T) {
 	array := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}})
 	str := object.StringFromText("shared")
 	dictionary, err := object.NewDictionary(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+			t.Fatal(err)
+		}
 	procedureIdentity := &object.Identity{}
 	procedure := object.Object{Kind: object.ProcedureKind, Identity: procedureIdentity, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(4)}}}
 	values := []object.Object{
@@ -45671,7 +45823,9 @@ func TestIntegerCopyPreservesCompositeReferenceIdentity(t *testing.T) {
 		procedure,
 	}
 	ctx, err := NewExecutionContext(10, 2, 20)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+			t.Fatal(err)
+		}
 	for _, value := range values {
 		if err := ctx.OperandStack.Push(value); err != nil { t.Fatal(err) }
 	}
@@ -46000,7 +46154,9 @@ func TestIndexAndRollPreserveCompositeIdentityAndObjectMetadata(t *testing.T) {
 	}
 
 	indexContext, err := NewExecutionContext(6, 2, 24)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+			t.Fatal(err)
+		}
 	if err := indexContext.OperandStack.Push(values[0]); err != nil { t.Fatal(err) }
 	if err := indexContext.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)}); err != nil { t.Fatal(err) }
 	if err := registry.Execute("index", indexContext); err != nil { t.Fatalf("index composite: %v", err) }
@@ -46010,7 +46166,9 @@ func TestIndexAndRollPreserveCompositeIdentityAndObjectMetadata(t *testing.T) {
 	procedure := object.Object{Kind: object.ProcedureKind, Identity: procedureIdentity, Children: []object.Object{{Kind: object.BooleanKind, Value: true}}}
 	rollValues := []object.Object{values[0], values[1], values[2], procedure}
 	rollContext, err := NewExecutionContext(8, 2, 24)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+			t.Fatal(err)
+		}
 	for _, value := range rollValues {
 		if err := rollContext.OperandStack.Push(value); err != nil { t.Fatal(err) }
 	}
@@ -46063,7 +46221,9 @@ func TestIndexAndRollSucceedAtOperandStackCapacity(t *testing.T) {
 
 	t.Run("index replaces index operand at full capacity", func(t *testing.T) {
 		ctx, err := NewExecutionContext(3, 2, 24)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		for _, value := range []int64{11, 22, 0} {
 			if err := ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: value}); err != nil { t.Fatal(err) }
 		}
@@ -46079,7 +46239,9 @@ func TestIndexAndRollSucceedAtOperandStackCapacity(t *testing.T) {
 
 	t.Run("roll rotates full stack without extra capacity", func(t *testing.T) {
 		ctx, err := NewExecutionContext(5, 2, 24)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		for _, value := range []int64{1, 2, 3, 3, 1} {
 			if err := ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: value}); err != nil { t.Fatal(err) }
 		}
@@ -46099,21 +46261,27 @@ func TestIndexAndRollZeroCapacityAndSingleValueBoundaries(t *testing.T) {
 
 	t.Run("index zero-capacity stack", func(t *testing.T) {
 		ctx, err := NewExecutionContext(0, 1, 8)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		if err := registry.Execute("index", ctx); !errors.Is(err, ErrStackUnderflow) { t.Fatalf("index error=%v; want ErrStackUnderflow", err) }
 		if ctx.OperandStack.Len() != 0 || ctx.OperandStack.Limit() != 0 { t.Fatalf("index changed zero-capacity stack: len=%d limit=%d", ctx.OperandStack.Len(), ctx.OperandStack.Limit()) }
 	})
 
 	t.Run("roll zero-capacity stack", func(t *testing.T) {
 		ctx, err := NewExecutionContext(0, 1, 8)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		if err := registry.Execute("roll", ctx); !errors.Is(err, ErrStackUnderflow) { t.Fatalf("roll error=%v; want ErrStackUnderflow", err) }
 		if ctx.OperandStack.Len() != 0 || ctx.OperandStack.Limit() != 0 { t.Fatalf("roll changed zero-capacity stack: len=%d limit=%d", ctx.OperandStack.Len(), ctx.OperandStack.Limit()) }
 	})
 
 	t.Run("index sole data value", func(t *testing.T) {
 		ctx, err := NewExecutionContext(2, 1, 8)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		value := object.Object{Kind: object.IntegerKind, Value: int64(42)}
 		for _, item := range []object.Object{value, {Kind: object.IntegerKind, Value: int64(0)}} { if err := ctx.OperandStack.Push(item); err != nil { t.Fatal(err) } }
 		if err := registry.Execute("index", ctx); err != nil { t.Fatalf("index sole value: %v", err) }
@@ -46122,7 +46290,9 @@ func TestIndexAndRollZeroCapacityAndSingleValueBoundaries(t *testing.T) {
 
 	t.Run("roll sole data value", func(t *testing.T) {
 		ctx, err := NewExecutionContext(3, 1, 8)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		value := object.Object{Kind: object.IntegerKind, Value: int64(42)}
 		for _, item := range []object.Object{value, {Kind: object.IntegerKind, Value: int64(1)}, {Kind: object.IntegerKind, Value: int64(99)}} { if err := ctx.OperandStack.Push(item); err != nil { t.Fatal(err) } }
 		if err := registry.Execute("roll", ctx); err != nil { t.Fatalf("roll sole value: %v", err) }
@@ -46160,7 +46330,9 @@ func TestIndexAndRollErrorClassificationAndAtomicity(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			ctx, err := NewExecutionContext(8, 1, 16)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+			t.Fatal(err)
+		}
 			for _, value := range tc.values { if err := ctx.OperandStack.Push(value); err != nil { t.Fatal(err) } }
 			before := append([]object.Object(nil), ctx.OperandStack.values...)
 			err = registry.Execute(tc.op, ctx)
@@ -48180,9 +48352,13 @@ func TestManagedArrayNestedViewAloadReturnsViewAndReadsRelativeElements(t *testi
 	integer := func(value int64) object.Object { return object.Object{Kind: object.IntegerKind, Value: value} }
 	backing := object.ArrayFrom([]object.Object{integer(10), integer(20), integer(30), integer(40), integer(50), integer(60)})
 	observer, err := backing.Slice(0, backing.Len())
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+			t.Fatal(err)
+		}
 	ctx, err := NewExecutionContext(8, 2, 32)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+			t.Fatal(err)
+		}
 	makeInterval := func(container object.Object, start, count int64) (object.Object, error) {
 		for _, operand := range []object.Object{container, integer(start), integer(count)} {
 			if err := ctx.OperandStack.Push(operand); err != nil { return object.Object{}, err }
@@ -48191,9 +48367,13 @@ func TestManagedArrayNestedViewAloadReturnsViewAndReadsRelativeElements(t *testi
 		return ctx.OperandStack.Pop()
 	}
 	outer, err := makeInterval(object.Object{Kind: object.ArrayKind, Value: backing}, 1, 4)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+			t.Fatal(err)
+		}
 	nested, err := makeInterval(outer, 1, 2)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+			t.Fatal(err)
+		}
 	if err := nested.Value.(*object.Array).SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
 	if err := ctx.OperandStack.Push(nested); err != nil { t.Fatal(err) }
 	if err := registry.Execute("aload", ctx); err != nil { t.Fatalf("aload nested view: %v", err) }
@@ -48211,19 +48391,29 @@ func TestManagedArrayNestedViewAstoreWritesOnlyViewAndReturnsView(t *testing.T) 
 	integer := func(value int64) object.Object { return object.Object{Kind: object.IntegerKind, Value: value} }
 	backing := object.ArrayFrom([]object.Object{integer(10), integer(20), integer(30), integer(40), integer(50), integer(60)})
 	observer, err := backing.Slice(0, backing.Len())
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+			t.Fatal(err)
+		}
 	outer, err := backing.Slice(1, 5)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+			t.Fatal(err)
+		}
 	nested, err := outer.Slice(1, 3)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+			t.Fatal(err)
+		}
 	ctx, err := NewExecutionContext(8, 2, 32)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+			t.Fatal(err)
+		}
 	for _, operand := range []object.Object{integer(80), integer(90), {Kind: object.ArrayKind, Value: nested}} {
 		if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
 	}
 	if err := registry.Execute("astore", ctx); err != nil { t.Fatalf("astore nested view: %v", err) }
 	result, err := ctx.OperandStack.Pop()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+			t.Fatal(err)
+		}
 	if result.Kind != object.ArrayKind || result.Value != nested { t.Fatalf("astore result = %#v; want nested view", result) }
 	want := []int64{10, 20, 80, 90, 50, 60}
 	for i, expected := range want {
@@ -48249,14 +48439,22 @@ func TestManagedArrayNestedViewAloadAstoreFailuresPreserveOperandsAndBacking(t *
 		t.Run(tc.name, func(t *testing.T) {
 			backing := object.ArrayFrom([]object.Object{integer(10), integer(20), integer(30), integer(40), integer(50)})
 			observer, err := backing.Slice(0, backing.Len())
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+			t.Fatal(err)
+		}
 			outer, err := backing.Slice(1, 5)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+			t.Fatal(err)
+		}
 			nested, err := outer.Slice(1, 3)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+			t.Fatal(err)
+		}
 			if err := nested.SetAccess(tc.access); err != nil { t.Fatal(err) }
 			ctx, err := NewExecutionContext(8, 2, 32)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+			t.Fatal(err)
+		}
 			if tc.operator == "aload" {
 				if err := ctx.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: nested}); err != nil { t.Fatal(err) }
 			} else {
@@ -48280,11 +48478,15 @@ func TestManagedArrayNestedViewAloadOverflowAndAstoreUnderflowAreAtomic(t *testi
 	integer := func(value int64) object.Object { return object.Object{Kind: object.IntegerKind, Value: value} }
 	backing := object.ArrayFrom([]object.Object{integer(1), integer(2), integer(3)})
 	view, err := backing.Slice(0, 2)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+			t.Fatal(err)
+		}
 	arrayObject := object.Object{Kind: object.ArrayKind, Value: view}
 	t.Run("aload overflow", func(t *testing.T) {
 		ctx, err := NewExecutionContext(3, 2, 16)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		if err := ctx.OperandStack.Push(integer(99)); err != nil { t.Fatal(err) }
 		if err := ctx.OperandStack.Push(arrayObject); err != nil { t.Fatal(err) }
 		before := append([]object.Object(nil), ctx.OperandStack.values...)
@@ -48293,7 +48495,9 @@ func TestManagedArrayNestedViewAloadOverflowAndAstoreUnderflowAreAtomic(t *testi
 	})
 	t.Run("astore underflow", func(t *testing.T) {
 		ctx, err := NewExecutionContext(4, 2, 16)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		if err := ctx.OperandStack.Push(integer(99)); err != nil { t.Fatal(err) }
 		if err := ctx.OperandStack.Push(arrayObject); err != nil { t.Fatal(err) }
 		before := append([]object.Object(nil), ctx.OperandStack.values...)
@@ -48308,15 +48512,23 @@ func TestManagedStringNestedViewSearchReturnsAliasedRelativeParts(t *testing.T) 
 	registry := NewStandardOperatorRegistry()
 	backing := object.StringFromText("aXXneedleYYz")
 	observer, err := backing.Slice(0, backing.Len())
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+			t.Fatal(err)
+		}
 	outer, err := backing.Slice(1, 11)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+			t.Fatal(err)
+		}
 	nested, err := outer.Slice(1, 9)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+			t.Fatal(err)
+		}
 	seek := object.StringFromText("needle")
 	if err := seek.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
 	ctx, err := NewExecutionContext(8, 2, 32)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+			t.Fatal(err)
+		}
 	for _, operand := range []object.Object{{Kind: object.StringKind, Value: nested}, {Kind: object.StringKind, Value: seek}} {
 		if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
 	}
@@ -48331,7 +48543,9 @@ func TestManagedStringNestedViewSearchReturnsAliasedRelativeParts(t *testing.T) 
 		s, ok := value.Value.(*object.String)
 		if !ok || s == nil { t.Fatalf("expected managed string result, got %#v", value) }
 		text, err := s.Text()
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		return text
 	}
 	if got := []string{textOf(post), textOf(match), textOf(prefix)}; !reflect.DeepEqual(got, []string{"Y", "needle", "X"}) {
@@ -48361,9 +48575,13 @@ func TestManagedStringNestedViewAnchorSearchAndNoMatch(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			backing := object.StringFromText("!"+tc.source+"?")
 			nested, err := backing.Slice(1, 1+len(tc.source))
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+			t.Fatal(err)
+		}
 			ctx, err := NewExecutionContext(8, 2, 32)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+			t.Fatal(err)
+		}
 			for _, operand := range []object.Object{{Kind: object.StringKind, Value: nested}, {Kind: object.StringKind, Value: object.StringFromText(tc.seek)}} {
 				if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
 			}
@@ -48375,7 +48593,9 @@ func TestManagedStringNestedViewAnchorSearchAndNoMatch(t *testing.T) {
 				prefix, _ := ctx.OperandStack.Pop()
 				match, _ := ctx.OperandStack.Pop()
 				post, _ := ctx.OperandStack.Pop()
-				getText := func(value object.Object) string { text, err := value.Value.(*object.String).Text(); if err != nil { t.Fatal(err) }; return text }
+				getText := func(value object.Object) string { text, err := value.Value.(*object.String).Text(); if err != nil {
+			t.Fatal(err)
+		}; return text }
 				if getText(prefix) != tc.wantPrefix || getText(match) != tc.seek || getText(post) != tc.wantPost {
 					t.Fatalf("parts post/match/prefix = %q/%q/%q", getText(post), getText(match), getText(prefix))
 				}
@@ -48405,12 +48625,16 @@ func TestManagedStringNestedViewSearchFailuresPreserveOperands(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			source, err := object.StringFromText("prefix-needle-suffix").Slice(0, 20)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+			t.Fatal(err)
+		}
 			seek := object.StringFromText("needle")
 			if err := source.SetAccess(tc.sourceAccess); err != nil { t.Fatal(err) }
 			if err := seek.SetAccess(tc.seekAccess); err != nil { t.Fatal(err) }
 			ctx, err := NewExecutionContext(8, 2, 24)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+			t.Fatal(err)
+		}
 			operands := []object.Object{{Kind: object.StringKind, Value: source}, {Kind: object.StringKind, Value: seek}}
 			for _, operand := range operands { if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) } }
 			before := append([]object.Object(nil), ctx.OperandStack.values...)
@@ -48421,10 +48645,14 @@ func TestManagedStringNestedViewSearchFailuresPreserveOperands(t *testing.T) {
 	t.Run("read-only nested source remains searchable", func(t *testing.T) {
 		backing := object.StringFromText("!prefix-needle-suffix?")
 		source, err := backing.Slice(1, len("!prefix-needle-suffix"))
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		if err := source.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
 		ctx, err := NewExecutionContext(8, 2, 24)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		for _, operand := range []object.Object{{Kind: object.StringKind, Value: source}, {Kind: object.StringKind, Value: object.StringFromText("needle")}} {
 			if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
 		}
@@ -48436,7 +48664,9 @@ func TestManagedStringNestedViewSearchFailuresPreserveOperands(t *testing.T) {
 		source := object.StringFromText("prefix-needle-suffix")
 		seek := object.StringFromText("needle")
 		ctx, err := NewExecutionContext(3, 2, 16)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		if err := ctx.OperandStack.Push(object.Object{Kind: object.StringKind, Value: source}); err != nil { t.Fatal(err) }
 		if err := ctx.OperandStack.Push(object.Object{Kind: object.StringKind, Value: seek}); err != nil { t.Fatal(err) }
 		if err := registry.Execute("search", ctx); err == nil { t.Fatal("search unexpectedly succeeded with insufficient result capacity") }
@@ -48463,11 +48693,17 @@ func TestManagedStringNestedViewSearchZeroLengthAndFinalByteBoundaries(t *testin
 		t.Run(tc.name, func(t *testing.T) {
 			backing := object.StringFromText(tc.backing)
 			observer, err := backing.Slice(0, backing.Len())
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+			t.Fatal(err)
+		}
 			source, err := backing.Slice(tc.start, tc.end)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+			t.Fatal(err)
+		}
 			ctx, err := NewExecutionContext(8, 2, 24)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+			t.Fatal(err)
+		}
 			for _, operand := range []object.Object{{Kind: object.StringKind, Value: source}, {Kind: object.StringKind, Value: object.StringFromText(tc.seek)}} {
 				if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
 			}
@@ -48482,7 +48718,9 @@ func TestManagedStringNestedViewSearchZeroLengthAndFinalByteBoundaries(t *testin
 				s, ok := value.Value.(*object.String)
 				if !ok || s == nil { t.Fatalf("expected string view, got %#v", value) }
 				text, err := s.Text()
-				if err != nil { t.Fatal(err) }
+				if err != nil {
+			t.Fatal(err)
+		}
 				return text
 			}
 			if got := []string{read(post), read(match), read(prefix)}; !reflect.DeepEqual(got, []string{tc.wantPost, tc.wantMatch, tc.wantPrefix}) {
@@ -48513,11 +48751,17 @@ func TestManagedStringNestedViewSearchIsBinarySafe(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			backing := object.NewString([]byte{0x41, 0x00, 0xff, 0x42, 0x00, 0xff, 0x43, 0x44})
 			observer, err := backing.Slice(0, backing.Len())
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+			t.Fatal(err)
+		}
 			nested, err := backing.Slice(1, 7)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+			t.Fatal(err)
+		}
 			ctx, err := NewExecutionContext(8, 2, 24)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+			t.Fatal(err)
+		}
 			for _, operand := range []object.Object{{Kind: object.StringKind, Value: nested}, {Kind: object.StringKind, Value: object.NewString(tc.seek)}} {
 				if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
 			}
@@ -48531,7 +48775,9 @@ func TestManagedStringNestedViewSearchIsBinarySafe(t *testing.T) {
 				s, ok := value.Value.(*object.String)
 				if !ok || s == nil { t.Fatalf("expected managed string part, got %#v", value) }
 				bytes, err := s.Bytes()
-				if err != nil { t.Fatal(err) }
+				if err != nil {
+			t.Fatal(err)
+		}
 				return bytes
 			}
 			if got := [][]byte{readBytes(post), readBytes(match), readBytes(prefix)}; !reflect.DeepEqual(got, [][]byte{tc.wantPost, tc.wantMatch, tc.wantPrefix}) {
@@ -48553,14 +48799,20 @@ func TestManagedStringSearchResultViewsInheritReadonlyAccess(t *testing.T) {
 		t.Run(operator, func(t *testing.T) {
 			backing := object.StringFromText("!needle-tail?")
 			observer, err := backing.Slice(0, backing.Len())
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+			t.Fatal(err)
+		}
 			source, err := backing.Slice(1, len("!needle-tail"))
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+			t.Fatal(err)
+		}
 			if err := source.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
 			seek := "needle"
 			if operator == "anchorsearch" { seek = "needle" }
 			ctx, err := NewExecutionContext(8, 2, 24)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+			t.Fatal(err)
+		}
 			for _, operand := range []object.Object{{Kind: object.StringKind, Value: source}, {Kind: object.StringKind, Value: object.StringFromText(seek)}} {
 				if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
 			}
@@ -48570,7 +48822,9 @@ func TestManagedStringSearchResultViewsInheritReadonlyAccess(t *testing.T) {
 			parts := make([]*object.String, 0, 3)
 			for i := 0; i < 3; i++ {
 				part, err := ctx.OperandStack.Pop()
-				if err != nil { t.Fatal(err) }
+				if err != nil {
+			t.Fatal(err)
+		}
 				value, ok := part.Value.(*object.String)
 				if part.Kind != object.StringKind || !ok || value == nil { t.Fatalf("result part = %#v", part) }
 				if value.Access() != object.ReadOnly { t.Fatalf("result part %d access = %v; want ReadOnly", i, value.Access()) }
@@ -48590,10 +48844,14 @@ func TestManagedCompositeNestedGetIntervalPreservesReadonlyAccess(t *testing.T) 
 	t.Run("array", func(t *testing.T) {
 		backing := object.ArrayFrom([]object.Object{integer(1), integer(2), integer(3), integer(4), integer(5)})
 		observer, err := backing.Slice(0, backing.Len())
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		if err := backing.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
 		ctx, err := NewExecutionContext(8, 2, 24)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		get := func(container object.Object, start, count int64) object.Object {
 			t.Helper()
 			for _, operand := range []object.Object{container, integer(start), integer(count)} {
@@ -48601,7 +48859,9 @@ func TestManagedCompositeNestedGetIntervalPreservesReadonlyAccess(t *testing.T) 
 			}
 			if err := registry.Execute("getinterval", ctx); err != nil { t.Fatal(err) }
 			result, err := ctx.OperandStack.Pop()
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+			t.Fatal(err)
+		}
 			return result
 		}
 		outer := get(object.Object{Kind: object.ArrayKind, Value: backing}, 1, 4)
@@ -48618,10 +48878,14 @@ func TestManagedCompositeNestedGetIntervalPreservesReadonlyAccess(t *testing.T) 
 	t.Run("string", func(t *testing.T) {
 		backing := object.StringFromText("abcde")
 		observer, err := backing.Slice(0, backing.Len())
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		if err := backing.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
 		ctx, err := NewExecutionContext(8, 2, 24)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		get := func(container object.Object, start, count int64) object.Object {
 			t.Helper()
 			for _, operand := range []object.Object{container, integer(start), integer(count)} {
@@ -48629,7 +48893,9 @@ func TestManagedCompositeNestedGetIntervalPreservesReadonlyAccess(t *testing.T) 
 			}
 			if err := registry.Execute("getinterval", ctx); err != nil { t.Fatal(err) }
 			result, err := ctx.OperandStack.Pop()
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+			t.Fatal(err)
+		}
 			return result
 		}
 		outer := get(object.Object{Kind: object.StringKind, Value: backing}, 1, 4)
@@ -48660,7 +48926,9 @@ func TestManagedCompositeNestedGetIntervalRestrictedParentIsAtomic(t *testing.T)
 				backing := object.ArrayFrom([]object.Object{integer(1), integer(2), integer(3)})
 				if err := backing.SetAccess(tc.access); err != nil { t.Fatal(err) }
 				ctx, err := NewExecutionContext(8, 2, 16)
-				if err != nil { t.Fatal(err) }
+				if err != nil {
+			t.Fatal(err)
+		}
 				for _, operand := range []object.Object{{Kind: object.ArrayKind, Value: backing}, integer(0), integer(2)} {
 					if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
 				}
@@ -48672,7 +48940,9 @@ func TestManagedCompositeNestedGetIntervalRestrictedParentIsAtomic(t *testing.T)
 				backing := object.StringFromText("abc")
 				if err := backing.SetAccess(tc.access); err != nil { t.Fatal(err) }
 				ctx, err := NewExecutionContext(8, 2, 16)
-				if err != nil { t.Fatal(err) }
+				if err != nil {
+			t.Fatal(err)
+		}
 				for _, operand := range []object.Object{{Kind: object.StringKind, Value: backing}, integer(0), integer(2)} {
 					if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
 				}
@@ -48700,13 +48970,21 @@ func TestManagedCompositeNestedGetIntervalBoundsAreRelativeAndAtomic(t *testing.
 			t.Run("array", func(t *testing.T) {
 				backing := object.ArrayFrom([]object.Object{integer(1), integer(2), integer(3), integer(4), integer(5), integer(6)})
 				observer, err := backing.Slice(0, backing.Len())
-				if err != nil { t.Fatal(err) }
+				if err != nil {
+			t.Fatal(err)
+		}
 				outer, err := backing.Slice(1, 5)
-				if err != nil { t.Fatal(err) }
+				if err != nil {
+			t.Fatal(err)
+		}
 				nested, err := outer.Slice(1, 4)
-				if err != nil { t.Fatal(err) }
+				if err != nil {
+			t.Fatal(err)
+		}
 				ctx, err := NewExecutionContext(8, 2, 24)
-				if err != nil { t.Fatal(err) }
+				if err != nil {
+			t.Fatal(err)
+		}
 				for _, operand := range []object.Object{{Kind: object.ArrayKind, Value: nested}, integer(tc.start), integer(tc.count)} {
 					if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
 				}
@@ -48721,13 +48999,21 @@ func TestManagedCompositeNestedGetIntervalBoundsAreRelativeAndAtomic(t *testing.
 			t.Run("string", func(t *testing.T) {
 				backing := object.StringFromText("abcdef")
 				observer, err := backing.Slice(0, backing.Len())
-				if err != nil { t.Fatal(err) }
+				if err != nil {
+			t.Fatal(err)
+		}
 				outer, err := backing.Slice(1, 5)
-				if err != nil { t.Fatal(err) }
+				if err != nil {
+			t.Fatal(err)
+		}
 				nested, err := outer.Slice(1, 4)
-				if err != nil { t.Fatal(err) }
+				if err != nil {
+			t.Fatal(err)
+		}
 				ctx, err := NewExecutionContext(8, 2, 24)
-				if err != nil { t.Fatal(err) }
+				if err != nil {
+			t.Fatal(err)
+		}
 				for _, operand := range []object.Object{{Kind: object.StringKind, Value: nested}, integer(tc.start), integer(tc.count)} {
 					if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
 				}
@@ -48743,30 +49029,42 @@ func TestManagedCompositeNestedGetIntervalBoundsAreRelativeAndAtomic(t *testing.
 		t.Run("array", func(t *testing.T) {
 			backing := object.ArrayFrom([]object.Object{integer(1), integer(2), integer(3), integer(4)})
 			view, err := backing.Slice(1, 4)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+			t.Fatal(err)
+		}
 			ctx, err := NewExecutionContext(4, 2, 16)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+			t.Fatal(err)
+		}
 			for _, operand := range []object.Object{{Kind: object.ArrayKind, Value: view}, integer(3), integer(0)} {
 				if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
 			}
 			if err := registry.Execute("getinterval", ctx); err != nil { t.Fatalf("empty interval at array end: %v", err) }
 			result, err := ctx.OperandStack.Pop()
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+			t.Fatal(err)
+		}
 			got := result.Value.(*object.Array)
 			if got.Len() != 0 { t.Fatalf("array end interval length = %d; want 0", got.Len()) }
 		})
 		t.Run("string", func(t *testing.T) {
 			backing := object.StringFromText("abcd")
 			view, err := backing.Slice(1, 4)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+			t.Fatal(err)
+		}
 			ctx, err := NewExecutionContext(4, 2, 16)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+			t.Fatal(err)
+		}
 			for _, operand := range []object.Object{{Kind: object.StringKind, Value: view}, integer(3), integer(0)} {
 				if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
 			}
 			if err := registry.Execute("getinterval", ctx); err != nil { t.Fatalf("empty interval at string end: %v", err) }
 			result, err := ctx.OperandStack.Pop()
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+			t.Fatal(err)
+		}
 			got := result.Value.(*object.String)
 			if got.Len() != 0 { t.Fatalf("string end interval length = %d; want 0", got.Len()) }
 		})
