@@ -25,6 +25,7 @@ type File struct {
 	access       FileAccess
 	closed       bool
 	eof          bool
+	pendingErr   error
 	pendingByte  byte
 	hasPending   bool
 	lastReadByte byte
@@ -102,35 +103,58 @@ func (f *File) Read(p []byte) (int, error) {
 	if len(p) == 0 {
 		return 0, nil
 	}
-	if !f.hasPending {
-		n, err := f.reader.Read(p)
-		f.canUnread = n > 0
-		if n > 0 {
-			f.lastReadByte = p[n-1]
+
+	// A reader may legally return data and an error together. Deliver the data
+	// first and retain the error for the next call so stream operators cannot
+	// accidentally discard a one-shot error while processing the final bytes.
+	if f.hasPending {
+		p[0] = f.pendingByte
+		f.hasPending = false
+		if len(p) == 1 || f.pendingErr != nil {
+			f.lastReadByte = p[0]
+			f.canUnread = true
+			return 1, nil
 		}
+		n, err := f.reader.Read(p[1:])
+		if n > 0 {
+			f.lastReadByte = p[n]
+			f.canUnread = true
+			if err != nil {
+				f.pendingErr = err
+			}
+			return n + 1, nil
+		}
+		f.lastReadByte = p[0]
+		f.canUnread = true
+		if err != nil {
+			f.pendingErr = err
+		}
+		return 1, nil
+	}
+
+	if f.pendingErr != nil {
+		err := f.pendingErr
+		f.pendingErr = nil
 		if err == io.EOF {
 			f.eof = true
 		}
-		return n, err
+		return 0, err
 	}
-	p[0] = f.pendingByte
-	f.hasPending = false
-	if len(p) == 1 {
-		f.lastReadByte = p[0]
-		f.canUnread = true
-		return 1, nil
-	}
-	n, err := f.reader.Read(p[1:])
+
+	n, err := f.reader.Read(p)
 	if n > 0 {
-		f.lastReadByte = p[n]
-	} else {
-		f.lastReadByte = p[0]
+		f.lastReadByte = p[n-1]
+		f.canUnread = true
+		if err != nil {
+			f.pendingErr = err
+			return n, nil
+		}
+		return n, nil
 	}
-	f.canUnread = true
 	if err == io.EOF {
 		f.eof = true
 	}
-	return n + 1, err
+	return n, err
 }
 
 // BytesAvailable reports immediately readable bytes when the underlying
