@@ -45337,3 +45337,38 @@ func TestIndexAndRollPreserveCompositeIdentityAndObjectMetadata(t *testing.T) {
 	if rollContext.OperandStack.values[2].Value != str { t.Fatal("roll changed string reference identity") }
 	if rollContext.OperandStack.values[0].Identity != procedureIdentity { t.Fatal("roll changed procedure identity") }
 }
+
+func TestIndexAndRollUnderflowPreserveOperandsAtomically(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		name     string
+		operator string
+		operands []object.Object
+	}{
+		{name: "index empty stack", operator: "index"},
+		{name: "index count without indexed value", operator: "index", operands: []object.Object{{Kind: object.IntegerKind, Value: int64(0)}}},
+		{name: "roll empty stack", operator: "roll"},
+		{name: "roll only count", operator: "roll", operands: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}}},
+		{name: "roll only shift", operator: "roll", operands: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}}},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx, err := NewExecutionContext(4, 2, 24)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, operand := range tc.operands {
+				if err := ctx.OperandStack.Push(operand); err != nil {
+					t.Fatal(err)
+				}
+			}
+			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			if err := registry.Execute(tc.operator, ctx); err == nil {
+				t.Fatalf("%s unexpectedly succeeded with insufficient operands", tc.operator)
+			}
+			if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+				t.Fatalf("%s underflow changed operand stack: before=%#v after=%#v", tc.operator, before, ctx.OperandStack.values)
+			}
+		})
+	}
+}
