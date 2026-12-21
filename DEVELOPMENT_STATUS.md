@@ -1882,3 +1882,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Local formatting/tests/Race/Fuzz/Vet/coverage not executed.
 - [ ] Hosted Go CI result pending; inspect and repair concrete failures.
 - Plan: docs/plans/2026-12-22-procedure-access-operator-payload-validation-increment-1973.md.
+
+## Increment 1974 — IMPLEMENTED / VALIDATION PENDING
+- [x] cvlit procedure conversion shares child storage and access state with its source procedure.
+- [x] Added regressions for writes-through and readonly propagation in both directions.
+- [x] Updated malformed-by-contract empty procedure test fixture with non-nil empty Children.
+- [ ] Local formatting/tests/Race/Fuzz/Vet/coverage not executed.
+- [ ] Hosted CI result pending; previous run #5416 was still queued at last check.
+- Plan: docs/plans/2026-12-22-cvlit-procedure-alias-access-increment-1974.md.

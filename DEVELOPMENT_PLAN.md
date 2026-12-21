@@ -6157,3 +6157,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Local gofmt, focused/full tests, Race, Fuzz, Vet, and coverage remain unexecuted.
 - [ ] Hosted CI acceptance pending; queued workflows are not treated as passing.
 - Plan: docs/plans/2026-12-22-procedure-access-operator-payload-validation-increment-1973.md.
+
+## Increment 1974 — IMPLEMENTED / VALIDATION PENDING
+- [x] cvlit now creates an array view over procedure Children rather than a detached copy.
+- [x] Procedure Identity and converted array share restrictive access state in both directions.
+- [x] Added grouped storage-alias and readonly-propagation regressions in vm/vm_test.go.
+- [x] Corrected an identity-bearing empty-procedure test fixture to satisfy the established valid-payload contract.
+- [ ] Local gofmt, focused/full tests, Race, Fuzz, Vet, and coverage remain unexecuted.
+- [ ] Hosted CI acceptance pending.
+- Plan: docs/plans/2026-12-22-cvlit-procedure-alias-access-increment-1974.md.

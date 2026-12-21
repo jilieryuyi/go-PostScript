@@ -16099,7 +16099,7 @@ func TestCVRRejectsNonFiniteRealAndPreservesOperand(t *testing.T) {
 
 func TestExecutableConversionsPreserveProcedureIdentity(t *testing.T) {
 	identity := &object.Identity{}
-	procedure := object.Object{Kind: object.ProcedureKind, Identity: identity, Executable: true}
+	procedure := object.Object{Kind: object.ProcedureKind, Identity: identity, Children: make([]object.Object, 0), Executable: true}
 	for _, test := range []struct {
 		name, operator string
 		wantKind       object.Kind
@@ -42398,4 +42398,88 @@ func TestProcedureAccessOperatorsRejectMalformedPayloadAtomically(t *testing.T) 
 			}
 		})
 	}
+}
+
+
+// TestCvlitProcedureArrayViewPreservesStorageAndSharedAccess verifies that
+// converting a procedure to a literal array does not detach its contents or
+// weaken the procedure's shared access restrictions.
+func TestCvlitProcedureArrayViewPreservesStorageAndSharedAccess(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	t.Run("writes-through-to-procedure-storage", func(t *testing.T) {
+		identity := &object.Identity{}
+		procedure := object.Object{
+			Kind:     object.ProcedureKind,
+			Identity: identity,
+			Children: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}},
+		}
+		context, err := NewExecutionContext(4, 1, 10)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := context.OperandStack.Push(procedure); err != nil {
+			t.Fatal(err)
+		}
+		if err := registry.Execute("cvlit", context); err != nil {
+			t.Fatal(err)
+		}
+		converted, err := context.OperandStack.Peek(0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		array, ok := converted.Value.(*object.Array)
+		if converted.Kind != object.ArrayKind || !ok {
+			t.Fatalf("cvlit result = %#v", converted)
+		}
+		if err := array.Put(0, object.Object{Kind: object.IntegerKind, Value: int64(2)}); err != nil {
+			t.Fatal(err)
+		}
+		if got := procedure.Children[0].Value; got != int64(2) {
+			t.Fatalf("array write did not reach procedure storage: %v", got)
+		}
+		if err := array.SetAccess(object.ReadOnly); err != nil {
+			t.Fatal(err)
+		}
+		if got := identity.Access(); got != object.ReadOnly {
+			t.Fatalf("array restriction did not reach procedure identity: %v", got)
+		}
+		if err := array.Put(0, object.Object{Kind: object.IntegerKind, Value: int64(3)}); err == nil {
+			t.Fatal("converted array accepted a write after readonly")
+		}
+	})
+	t.Run("procedure-restriction-reaches-converted-array", func(t *testing.T) {
+		identity := &object.Identity{}
+		procedure := object.Object{
+			Kind:     object.ProcedureKind,
+			Identity: identity,
+			Children: []object.Object{{Kind: object.IntegerKind, Value: int64(4)}},
+		}
+		context, err := NewExecutionContext(4, 1, 10)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := context.OperandStack.Push(procedure); err != nil {
+			t.Fatal(err)
+		}
+		if err := registry.Execute("readonly", context); err != nil {
+			t.Fatal(err)
+		}
+		if err := registry.Execute("cvlit", context); err != nil {
+			t.Fatal(err)
+		}
+		converted, err := context.OperandStack.Peek(0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		array, ok := converted.Value.(*object.Array)
+		if !ok || array.Access() != object.ReadOnly {
+			t.Fatalf("converted array did not retain readonly access: %#v", converted)
+		}
+		if _, err := array.Get(0); err != nil {
+			t.Fatalf("readonly converted array should remain readable: %v", err)
+		}
+		if err := array.Put(0, object.Object{Kind: object.IntegerKind, Value: int64(5)}); err == nil {
+			t.Fatal("converted array bypassed procedure readonly restriction")
+		}
+	})
 }
