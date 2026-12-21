@@ -386,3 +386,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Verified successful shared Write clears eof and pendingErr==io.EOF, then makes appended data readable.
 - [ ] Formatting, focused/full tests, race, fuzz, Vet, and coverage.
 - [ ] Hosted CI #5134 (run 50833406009) and earlier queued runs #5131–#5133 remain to be reconciled.
+
+
+## Increment 1773 — IMPLEMENTED / VALIDATION PENDING
+- [x] Covered partial shared-endpoint Write (n>0, err!=nil) while EOF is deferred; the appended prefix remains readable and the writer error is returned.
+- [x] Covered zero-byte failed Write (n=0, err!=nil); deferred EOF remains intact.
+- [x] Kept both regression cases and helper in object/object_test.go.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage.
+- [ ] CI runs: #5135 (queued), #5134 (queued), #5133 (queued), #5132 (queued), #5131 (queued), #5130 (queued); no successful validation claimed.
