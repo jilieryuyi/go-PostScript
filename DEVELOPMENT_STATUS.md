@@ -2093,3 +2093,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI terminal result pending for the new source SHA.
 - Plan archive: docs/plans/2026-12-22-procedure-empty-interval-view-identity-increment-1995.md.
+
+
+## Increment 1996 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added empty-source putinterval success cases at Procedure offset zero and exact end.
+- [x] Added empty-source beyond-end and ReadOnly destination rejection cases.
+- [x] Asserted rejected operations preserve the complete operand stack and destination Children; successful empty operations consume the three operands without changing storage.
+- [x] Tests remain grouped in vm/vm_test.go; no production change or additional test file.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI terminal result pending for the new source SHA.
+- Plan archive: docs/plans/2026-12-22-procedure-empty-putinterval-boundaries-increment-1996.md.
