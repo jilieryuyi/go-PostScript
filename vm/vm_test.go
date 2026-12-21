@@ -33862,6 +33862,7 @@ func TestTokenAndReadLineOperatorsShareCRPushback(t *testing.T) {
 		firstWant   string
 		secondOp    string
 		secondWant  string
+		maxChunk    int
 	}{
 		{
 			name: "readline pushes back lookahead byte for token",
@@ -33875,10 +33876,21 @@ func TestTokenAndReadLineOperatorsShareCRPushback(t *testing.T) {
 			firstOp: "token", firstWant: "x",
 			secondOp: "readline", secondWant: "Z",
 		},
+		{
+			name: "readline consumes chunked CRLF before token",
+			source: "a\r\nx ",
+			firstOp: "readline", firstString: "a", firstWant: "a",
+			secondOp: "token", secondWant: "x",
+			maxChunk: 1,
+		},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			file, err := object.NewFile(strings.NewReader(tc.source), nil, nil, object.FileReadOnly)
+			var reader io.Reader = strings.NewReader(tc.source)
+			if tc.maxChunk > 0 {
+				reader = &vmChunkedTerminalReader{data: []byte(tc.source), maxChunk: tc.maxChunk, terminalErr: io.EOF}
+			}
+			file, err := object.NewFile(reader, nil, nil, object.FileReadOnly)
 			if err != nil {
 				t.Fatal(err)
 			}
