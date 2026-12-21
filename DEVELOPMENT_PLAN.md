@@ -4334,3 +4334,14 @@
 - [ ] Formatting, focused/full tests, race, configured fuzz, Vet, coverage gates, and hosted CI.
 - [ ] Reconcile queued CI runs and fix any evidenced failures.
 - Plan: docs/plans/2026-12-21-object-file-pending-input-close-increment-1749.md.
+
+
+## Increment 1750 — Release File endpoints and buffered state on Close
+- [x] Release reader, writer, and closer references after the underlying Close attempt.
+- [x] Clear wrapper-level pushback, deferred errors, EOF, unread-byte, and shared-endpoint state after Close.
+- [x] Perform cleanup even when Flush or the underlying Close returns an error; preserve existing error aggregation and idempotence.
+- [x] Add success-path and close-error regression assertions in existing object/object_test.go.
+- [x] Preserve immutable Access metadata and closed-file behavior.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Reconcile hosted CI and repair any evidenced failures.
+- Plan: docs/plans/2026-12-21-object-file-close-resource-release-increment-1750.md.
