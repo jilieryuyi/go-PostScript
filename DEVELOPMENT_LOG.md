@@ -6211,3 +6211,10 @@
 - Reused vm/vm_test.go; no production change and no new test file.
 - Test commit: f2f97606a8c48741ea210ab8f3e6d06e40d64e78; formatting follow-up: 4a7bf1dad1117d06dc7b195b444a3d6b5671c2cb. Plan archive: docs/plans/2026-12-22-readline-target-access-matrix-increment-2060.md.
 - Runtime tests have not been executed; hosted CI terminal result pending.
+## 2026-12-22 — Increment 2061
+- Audited operatorRead against object.File access modes. The low-level File.Read already rejects write-only access, but operatorRead had no explicit PostScript access guard.
+- Added an explicit FileWriteOnly guard before stream input. Used Access() rather than CanRead() so repeated reads after EOF on an already-closed readable file continue to return false, matching existing behavior.
+- Added TestReadOperatorRejectsWriteOnlyFileAtomically to verify the access error, unchanged operand stack, and no output side effect.
+- Production commit: 2c111431cc1fe7cdd5dbc1214a85a1af06c808ca; regression test commit: 4e5d080076496db102e748162ddc14c8924b8897.
+- Runtime tests have not been executed; hosted CI terminal result pending.
+- Plan archive: docs/plans/2026-12-22-read-writeonly-file-guard-increment-2061.md.
