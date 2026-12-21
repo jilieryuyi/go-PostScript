@@ -4652,6 +4652,8 @@ func TestBinaryNumericMathOperatorsRejectInvalidInputsAtomically(t *testing.T) {
 		left, right    object.Object
 	}{
 		{"atan nonnumeric operand", "atan", object.Object{Kind: object.StringKind, Value: "x"}, object.Object{Kind: object.IntegerKind, Value: int64(1)}},
+		{"atan NaN numerator", "atan", object.Object{Kind: object.RealKind, Value: math.NaN()}, object.Object{Kind: object.IntegerKind, Value: int64(1)}},
+		{"atan infinite denominator", "atan", object.Object{Kind: object.IntegerKind, Value: int64(1)}, object.Object{Kind: object.RealKind, Value: math.Inf(1)}},
 		{"atan integer zero over integer zero", "atan", object.Object{Kind: object.IntegerKind, Value: int64(0)}, object.Object{Kind: object.IntegerKind, Value: int64(0)}},
 		{"atan real negative zero over integer zero", "atan", object.Object{Kind: object.RealKind, Value: math.Copysign(0, -1)}, object.Object{Kind: object.IntegerKind, Value: int64(0)}},
 		{"exp negative base fractional exponent", "exp", object.Object{Kind: object.IntegerKind, Value: int64(-2)}, object.Object{Kind: object.RealKind, Value: 0.5}},
@@ -25924,6 +25926,63 @@ func TestUnaryRoundingFiniteFloatExtremesAndSubnormals(t *testing.T) {
 			}
 			if context.OperandStack.Len() != 1 {
 				t.Fatalf("%s changed stack depth to %d, want 1", test.operator, context.OperandStack.Len())
+			}
+		})
+	}
+}
+
+
+func TestBinaryNumericMathOperatorsExtremeFiniteBoundaries(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		name, operator string
+		left, right    object.Object
+		want           float64
+		negativeZero   bool
+	}{
+		{name: "atan max over max", operator: "atan", left: object.Object{Kind: object.RealKind, Value: math.MaxFloat64}, right: object.Object{Kind: object.RealKind, Value: math.MaxFloat64}, want: 45},
+		{name: "atan min subnormal over min subnormal", operator: "atan", left: object.Object{Kind: object.RealKind, Value: math.SmallestNonzeroFloat64}, right: object.Object{Kind: object.RealKind, Value: math.SmallestNonzeroFloat64}, want: 45},
+		{name: "atan negative max over positive max", operator: "atan", left: object.Object{Kind: object.RealKind, Value: -math.MaxFloat64}, right: object.Object{Kind: object.RealKind, Value: math.MaxFloat64}, want: 315},
+		{name: "atan positive max over negative max", operator: "atan", left: object.Object{Kind: object.RealKind, Value: math.MaxFloat64}, right: object.Object{Kind: object.RealKind, Value: -math.MaxFloat64}, want: 135},
+		{name: "atan negative max over negative max", operator: "atan", left: object.Object{Kind: object.RealKind, Value: -math.MaxFloat64}, right: object.Object{Kind: object.RealKind, Value: -math.MaxFloat64}, want: 225},
+		{name: "atan positive subnormal over negative subnormal", operator: "atan", left: object.Object{Kind: object.RealKind, Value: math.SmallestNonzeroFloat64}, right: object.Object{Kind: object.RealKind, Value: -math.SmallestNonzeroFloat64}, want: 135},
+		{name: "exp near maximum finite", operator: "exp", left: object.Object{Kind: object.IntegerKind, Value: int64(10)}, right: object.Object{Kind: object.IntegerKind, Value: int64(308)}, want: 1e308},
+		{name: "exp positive underflow", operator: "exp", left: object.Object{Kind: object.RealKind, Value: 0.5}, right: object.Object{Kind: object.IntegerKind, Value: int64(1075)}, want: 0},
+		{name: "exp negative base finite odd power", operator: "exp", left: object.Object{Kind: object.IntegerKind, Value: int64(-2)}, right: object.Object{Kind: object.IntegerKind, Value: int64(1023)}, want: -math.Pow(2, 1023)},
+		{name: "exp negative base underflow preserves sign", operator: "exp", left: object.Object{Kind: object.IntegerKind, Value: int64(-2)}, right: object.Object{Kind: object.IntegerKind, Value: int64(-2001)}, want: math.Copysign(0, -1), negativeZero: true},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			context, err := NewExecutionContext(4, 2, 100)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(test.left); err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(test.right); err != nil {
+				t.Fatal(err)
+			}
+			if err := registry.Execute(test.operator, context); err != nil {
+				t.Fatalf("%s: %v", test.operator, err)
+			}
+			got, err := context.OperandStack.Pop()
+			if err != nil || got.Kind != object.RealKind {
+				t.Fatalf("%s result = %#v, %v; want real", test.operator, got, err)
+			}
+			value, ok := got.Value.(float64)
+			if !ok || math.IsNaN(value) || math.IsInf(value, 0) {
+				t.Fatalf("%s result is not finite float64: %#v", test.operator, got.Value)
+			}
+			if test.negativeZero {
+				if value != 0 || !math.Signbit(value) {
+					t.Fatalf("%s result = %#v, want negative zero", test.operator, value)
+				}
+			} else if math.Abs(value-test.want) > math.Max(1e-12, math.Abs(test.want)*1e-14) {
+				t.Fatalf("%s result = %#v, want approximately %g", test.operator, value, test.want)
+			}
+			if context.OperandStack.Len() != 0 {
+				t.Fatalf("stack depth = %d, want 0", context.OperandStack.Len())
 			}
 		})
 	}
