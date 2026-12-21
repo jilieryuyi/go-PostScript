@@ -18926,3 +18926,43 @@ func TestFileBytesAvailableRevealsBufferedDataOnlyAfterDeferredError(t *testing.
 	}
 }
 
+
+
+func TestFileBytesAvailablePushbackThenDeferredErrorThenBufferedData(t *testing.T) {
+	readErr := errors.New("reader boundary error")
+	reader := &deferredErrorLenReader{data: []byte("abc"), err: readErr}
+	file, err := NewFile(reader, nil, nil, FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte before deferred error: %v", err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable with pushback and deferred error = %d, %v; want 1", available, err)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("Read pushed-back byte = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 0 {
+		t.Fatalf("BytesAvailable after pushback, before error delivery = %d, %v; want 0", available, err)
+	}
+	if n, err := file.Read(one[:]); n != 0 || !errors.Is(err, readErr) {
+		t.Fatalf("deferred Read = %d, %v; want boundary error", n, err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 2 {
+		t.Fatalf("BytesAvailable after deferred error delivery = %d, %v; want 2", available, err)
+	}
+	var rest [2]byte
+	if n, err := file.Read(rest[:]); n != 2 || err != nil || string(rest[:]) != "bc" {
+		t.Fatalf("Read buffered suffix = %d, %q, %v; want 2, bc, nil", n, rest, err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 0 {
+		t.Fatalf("BytesAvailable after suffix consumption = %d, %v; want 0", available, err)
+	}
+}

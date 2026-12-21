@@ -4918,3 +4918,10 @@
 - Verified BytesAvailable reports zero while the deferred error is pending, reports the remaining bytes only after the error is observed, and returns zero after they are consumed.
 - Reused `object/object_test.go`; one small reader fixture, no new test file, and no production change.
 - Formatting, Go tests, race, fuzz, Vet, coverage, and hosted CI validation remain pending; no pass is claimed.
+
+
+## 2026-12-22 — Increment 1832: BytesAvailable pushback / deferred-error ordering
+- Added a combined regression for pushback, a deferred non-EOF reader error, and buffered suffix bytes.
+- Verified availability reports only pushback before error delivery, hides suffix bytes until the error is observed, and reports the suffix afterward.
+- Reused the Increment 1831 reader fixture in `object/object_test.go`; no new test file or production change.
+- Formatting, Go tests, race, fuzz, Vet, coverage, and hosted CI validation remain pending; no pass is claimed.

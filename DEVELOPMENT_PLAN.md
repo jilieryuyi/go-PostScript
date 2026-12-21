@@ -5057,3 +5057,11 @@
 - [x] 测试复用既有测试文件和测试组织，仅新增一个小型 reader fixture，无生产代码改动。
 - [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、覆盖率及 hosted CI 验收。
 - 计划：`docs/plans/2026-12-22-bytes-available-deferred-error-boundary-increment-1831.md`。实现完成度 100%，验证待完成。
+
+
+## Increment 1832 — BytesAvailable pushback / deferred-error ordering
+- [x] 复用 Increment 1831 的 `deferredErrorLenReader`，新增 pushback、延迟非 EOF 错误和剩余缓冲数据三者组合回归。
+- [x] 验证 pushback 存在时只报告 1 字节；pushback 消费后、错误交付前报告 0；错误交付后才报告剩余 2 字节。
+- [x] 验证后续数据读取和可用数量归零；无生产代码修改、无新增测试文件。
+- [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、覆盖率及 hosted CI 验收。
+- 计划：`docs/plans/2026-12-22-bytes-available-pushback-deferred-error-increment-1832.md`。实现完成度 100%，验证待完成。
