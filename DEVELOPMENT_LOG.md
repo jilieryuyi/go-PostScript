@@ -3655,3 +3655,11 @@
 - Kept all coverage in `vm/vm_test.go` without a new test file.
 - Plan: `docs/plans/2026-12-21-vm-bos-empty-composites-eof-increment-1676.md`.
 - Hosted CI validation pending.
+
+
+## 2026-12-21 — Increment 1677: Deeply nested ASCII composite continuity
+- Strengthened the existing BOS-to-ASCII composite test matrix to validate all three levels of `[[1 [2 [3]]]]` and their integer values.
+- Changed the following dictionary to contain a nested dictionary and array, preserving the trailing literal-name boundary assertion.
+- Reused `vm/vm_test.go`; no additional test file.
+- Plan: `docs/plans/2026-12-21-vm-bos-deep-composite-continuity-increment-1677.md`.
+- Hosted CI validation pending.

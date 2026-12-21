@@ -4075,3 +4075,12 @@
 - [ ] gofmt and test/analysis gates.
 - [ ] Hosted CI reconciliation.
 - Plan: `docs/plans/2026-12-21-vm-bos-empty-composites-eof-increment-1676.md`.
+
+
+## Increment 1677 — IMPLEMENTED / CI PENDING
+- [x] Strengthened the existing eight-case BOS composite test with three-level nested array structure assertions.
+- [x] Added a nested dictionary payload before the trailing literal name check.
+- [x] Kept test changes in `vm/vm_test.go`; no standalone test file.
+- [ ] gofmt and test/analysis gates.
+- [ ] Hosted CI reconciliation.
+- Plan: `docs/plans/2026-12-21-vm-bos-deep-composite-continuity-increment-1677.md`.
