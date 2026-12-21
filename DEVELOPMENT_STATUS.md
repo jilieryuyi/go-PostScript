@@ -3406,7 +3406,7 @@
 
 ## Increment 1602 — IMPLEMENTED / CI PENDING
 - [x] object.File.Flush checks closed state and write capability; calls Flush() error when supported by the wrapped writer.
-- [x] Registered PostScript flushfile; flush errors leave the file operand untouched.
+- [x] Registered PostScript flushfile; output writers are flushed and buffered input / wrapper pushback is discarded; errors leave the operand untouched.
 - [x] Added grouped object and VM regression cases; no new test files.
 - [ ] Hosted CI acceptance and repair of any failures.
 - Plan: docs/plans/2026-12-21-postscript-flushfile-increment-1602.md.
