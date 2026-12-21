@@ -28702,3 +28702,173 @@ func TestStringPutIntervalMaximumStartDiagnosticDoesNotOverflow(t *testing.T) {
 		t.Fatalf("failed putinterval changed destination to %q, %v", got, readErr)
 	}
 }
+
+
+func TestForallEmptyCompositesAndExitControlFlow(t *testing.T) {
+	dictionary, err := object.NewDictionary(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct {
+		name  string
+		value object.Object
+	}{
+		{name: "empty array", value: object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom(nil)}},
+		{name: "empty string", value: object.Object{Kind: object.StringKind, Value: object.StringFromText("")}},
+		{name: "empty dictionary", value: object.Object{Kind: object.DictionaryKind, Value: dictionary}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			context, _ := NewExecutionContext(8, 2, 40)
+			interpreter, _ := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
+			if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+				tc.value,
+					{Kind: object.ProcedureKind},
+					{Kind: object.NameKind, Value: "forall", Executable: true},
+			}}); err != nil {
+				t.Fatal(err)
+			}
+			if context.OperandStack.Len() != 0 {
+				t.Fatalf("empty forall left %d operands", context.OperandStack.Len())
+			}
+		})
+	}
+
+	context, _ := NewExecutionContext(8, 2, 60)
+	interpreter, _ := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
+	procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.NameKind, Value: "exit", Executable: true},
+	}}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
+			{Kind: object.IntegerKind, Value: int64(1)},
+			{Kind: object.IntegerKind, Value: int64(2)},
+			{Kind: object.IntegerKind, Value: int64(3)},
+		})},
+		procedure,
+		{Kind: object.NameKind, Value: "forall", Executable: true},
+	}}); err != nil {
+		t.Fatal(err)
+	}
+	if context.OperandStack.Len() != 1 {
+		t.Fatalf("exit from forall left %d operands, want first iteration only", context.OperandStack.Len())
+	}
+	if got, err := context.OperandStack.Peek(0); err != nil || got.Kind != object.IntegerKind || got.Value != int64(1) {
+		t.Fatalf("forall value before exit = %#v, %v", got, err)
+	}
+}
+
+func TestForallNestedIterationStopAndExecutionBudget(t *testing.T) {
+	t.Run("nested forall", func(t *testing.T) {
+		context, _ := NewExecutionContext(32, 2, 200)
+		interpreter, _ := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+		inner := object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
+			{Kind: object.IntegerKind, Value: int64(7)},
+			{Kind: object.IntegerKind, Value: int64(8)},
+		})}
+		innerProcedure := object.Object{Kind: object.ProcedureKind}
+		outerProcedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+			inner,
+			innerProcedure,
+			{Kind: object.NameKind, Value: "forall", Executable: true},
+		}}
+		outer := object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
+			{Kind: object.IntegerKind, Value: int64(1)},
+			{Kind: object.IntegerKind, Value: int64(2)},
+		})}
+		if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+			outer, outerProcedure, {Kind: object.NameKind, Value: "forall", Executable: true},
+		}}); err != nil {
+			t.Fatal(err)
+		}
+		want := []int64{1, 7, 8, 2, 7, 8}
+		if context.OperandStack.Len() != len(want) {
+			t.Fatalf("nested forall operand depth=%d want=%d", context.OperandStack.Len(), len(want))
+		}
+		for i, expected := range want {
+			got, err := context.OperandStack.At(i)
+			if err != nil || got.Kind != object.IntegerKind || got.Value != expected {
+				t.Fatalf("nested forall item %d=%#v,%v want=%d", i, got, err, expected)
+			}
+		}
+	})
+
+	t.Run("stop is caught by stopped around forall", func(t *testing.T) {
+		context, _ := NewExecutionContext(16, 2, 120)
+		interpreter, _ := NewInterpreter(context, NewStandardOperatorRegistry(), 24)
+		stopProcedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+			{Kind: object.NameKind, Value: "stop", Executable: true},
+		}}
+		outerProcedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+			{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
+				{Kind: object.IntegerKind, Value: int64(1)},
+				{Kind: object.IntegerKind, Value: int64(2)},
+			})},
+			stopProcedure,
+			{Kind: object.NameKind, Value: "forall", Executable: true},
+		}}
+		if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+			outerProcedure, {Kind: object.NameKind, Value: "stopped", Executable: true},
+		}}); err != nil {
+			t.Fatal(err)
+		}
+		if context.OperandStack.Len() != 1 {
+			t.Fatalf("stopped forall left %d operands", context.OperandStack.Len())
+		}
+		if got, err := context.OperandStack.Peek(0); err != nil || got.Kind != object.BooleanKind || got.Value != true {
+			t.Fatalf("stopped forall result=%#v,%v want true", got, err)
+		}
+	})
+
+	t.Run("execution budget exhaustion", func(t *testing.T) {
+		context, _ := NewExecutionContext(8, 2, 12)
+		interpreter, _ := NewInterpreter(context, NewStandardOperatorRegistry(), 12)
+		err := interpreter.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
+				{Kind: object.IntegerKind, Value: int64(1)},
+				{Kind: object.IntegerKind, Value: int64(2)},
+				{Kind: object.IntegerKind, Value: int64(3)},
+			})},
+			{Kind: object.ProcedureKind},
+			{Kind: object.NameKind, Value: "forall", Executable: true},
+		}})
+		if !errors.Is(err, ErrExecutionLimit) {
+			t.Fatalf("forall budget error=%v want ErrExecutionLimit", err)
+		}
+	})
+}
+
+func TestForallUsesSnapshotWhenProcedureMutatesSourceArray(t *testing.T) {
+	array := object.ArrayFrom([]object.Object{
+		{Kind: object.IntegerKind, Value: int64(10)},
+		{Kind: object.IntegerKind, Value: int64(20)},
+	})
+	procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.ArrayKind, Value: array},
+		{Kind: object.IntegerKind, Value: int64(0)},
+		{Kind: object.IntegerKind, Value: int64(99)},
+		{Kind: object.NameKind, Value: "put", Executable: true},
+	}}
+	context, _ := NewExecutionContext(16, 2, 120)
+	interpreter, _ := NewInterpreter(context, NewStandardOperatorRegistry(), 24)
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.ArrayKind, Value: array},
+		procedure,
+		{Kind: object.NameKind, Value: "forall", Executable: true},
+	}}); err != nil {
+		t.Fatal(err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("forall mutation operand depth=%d want=2", context.OperandStack.Len())
+	}
+	for i, want := range []int64{10, 20} {
+		got, err := context.OperandStack.At(i)
+		if err != nil || got.Kind != object.IntegerKind || got.Value != want {
+			t.Fatalf("snapshot iteration %d=%#v,%v want=%d", i, got, err, want)
+		}
+	}
+	got, err := array.Get(0)
+	if err != nil || got.Kind != object.IntegerKind || got.Value != int64(99) {
+		t.Fatalf("procedure mutation did not update source array: %#v, %v", got, err)
+	}
+}
