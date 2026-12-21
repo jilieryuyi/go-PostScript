@@ -4741,3 +4741,14 @@
 - Status: regression coverage committed; validation pending.
 - Source commit: 3a48ee12e8500d7a8f89b78455bba65dc01ad360.
 - Plan: docs/plans/2026-12-21-vm-readwrite-flushfile-retry-increment-1786.md.
+ 
+## Increment 1787 — VM closefile retry after terminal Close error
+- [x] Reviewed operatorCloseFile and File.Close idempotency semantics.
+- [x] Extended TestCloseFileOperatorPropagatesCloseErrorAtomically in vm/vm_test.go.
+- [x] Asserted first closefile error preserves the file operand while the File becomes terminally closed.
+- [x] Asserted retry consumes the retained operand successfully without invoking the underlying closer a second time.
+- [ ] Run gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Monitor hosted CI and repair evidenced failures.
+- Status: regression coverage committed; validation pending.
+- Source commit: 59378d3b7c806c6e8e52f7cf6635624704d406c8.
+- Plan: docs/plans/2026-12-21-vm-closefile-terminal-retry-increment-1787.md.
