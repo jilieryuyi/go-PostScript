@@ -5958,3 +5958,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Hosted CI acceptance; latest observed run #5354 remains queued.
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet remain unexecuted.
 - Archive: docs/plans/2026-12-22-dictionary-operator-consistency-audit-increment-1950.md.
+
+## Increment 1951 — parsed-source dictionary lifecycle integration
+- [x] Added source-text → parser → object conversion → interpreter end-to-end regression.
+- [x] Covered nested shadowing, undef revealing outer binding, and store updating the nearest binding.
+- [x] Asserted operand results, dictionary-stack restoration, and outer userdict state.
+- [x] Tests remain in vm/vm_test.go; no additional test file.
+- [ ] Hosted CI acceptance; workflow lookup immediately after commit has not returned a run yet.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet remain unexecuted.
+- Archive: docs/plans/2026-12-22-parsed-source-dictionary-lifecycle-increment-1951.md.
