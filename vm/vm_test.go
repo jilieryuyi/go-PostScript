@@ -45349,7 +45349,6 @@ func TestIndexAndRollUnderflowPreserveOperandsAtomically(t *testing.T) {
 		{name: "index count without indexed value", operator: "index", operands: []object.Object{{Kind: object.IntegerKind, Value: int64(0)}}},
 		{name: "roll empty stack", operator: "roll"},
 		{name: "roll only count", operator: "roll", operands: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}}},
-		{name: "roll only shift", operator: "roll", operands: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}}},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
