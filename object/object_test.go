@@ -18020,3 +18020,30 @@ func TestReadWriteFileCloseFlushesAndClosesSingleSharedEndpointOnce(t *testing.T
 		t.Fatalf("repeated Close repeated endpoint operations: Flush=%d Close=%d", stream.flushes, stream.closeCalls)
 	}
 }
+
+
+func TestReadWriteFileCloseJoinsFlushAndCloseErrorsOnSharedEndpoint(t *testing.T) {
+	flushErr := errors.New("shared endpoint flush failed")
+	closeErr := errors.New("shared endpoint close failed")
+	stream := &sharedFlushAppendStream{flushErr: flushErr, closeErr: closeErr}
+	file, err := NewFile(stream, stream, stream, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = file.Close()
+	if !errors.Is(err, flushErr) || !errors.Is(err, closeErr) {
+		t.Fatalf("Close error = %v; want both shared Flush and Close causes", err)
+	}
+	if stream.flushes != 1 || stream.closeCalls != 1 {
+		t.Fatalf("shared endpoint Flush calls=%d Close calls=%d; want 1, 1", stream.flushes, stream.closeCalls)
+	}
+	if !file.IsClosed() || file.reader != nil || file.writer != nil || file.closer != nil || file.sharedIO {
+		t.Fatal("failed shared endpoint Close did not leave a fully released terminal File")
+	}
+	if err := file.Close(); err != nil {
+		t.Fatalf("repeated Close = %v; want nil", err)
+	}
+	if stream.flushes != 1 || stream.closeCalls != 1 {
+		t.Fatalf("repeated Close retried failed endpoint operations: Flush=%d Close=%d", stream.flushes, stream.closeCalls)
+	}
+}
