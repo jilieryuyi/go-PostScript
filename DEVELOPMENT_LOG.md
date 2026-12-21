@@ -4999,3 +4999,9 @@
 - Verified the file observes EOF after consuming initial data, successfully appends new data, clears the EOF latch, reads the appended byte, and observes EOF again.
 - Reused object/object_test.go; no production change or additional test file.
 - Test execution, race/fuzz/Vet/coverage, and hosted CI validation remain pending.
+
+## 2026-12-22 — Increment 1845: zero-length writes preserve shared-stream EOF
+- Added a regression for a shared ReadWrite bytes.Buffer after EOF has been observed.
+- Verified Write(nil) preserves the EOF latch, then a later successful non-empty write clears EOF and exposes appended data.
+- Reused object/object_test.go; no production change or additional test file.
+- Test execution, race/fuzz/Vet/coverage, and hosted CI validation remain pending.
