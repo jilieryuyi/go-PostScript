@@ -3244,3 +3244,14 @@
 - [ ] Empty-composite and control-flow regressions.
 - [ ] Snapshot mutation and execution-budget regressions.
 - [ ] Hosted CI acceptance.
+
+
+## Increment 1589 — IMPLEMENTED / CI PENDING
+- [x] Empty array, string, and dictionary iteration returns normally without operands.
+- [x] `exit` terminates the nearest `forall` iteration scope.
+- [x] Nested `forall` execution preserves iteration order and independent continuation scopes.
+- [x] `stop` inside `forall` is caught by the surrounding `stopped` scope.
+- [x] Snapshot regression proves source-array mutation during the procedure does not change remaining yielded values.
+- [x] Execution-budget exhaustion is asserted as `ErrExecutionLimit`.
+- [x] All regression cases are grouped in existing `vm/vm_test.go`; no new test file.
+- [ ] Hosted CI acceptance for formatting, full tests, race, fuzz, Vet, and Lexer/Parser coverage.
