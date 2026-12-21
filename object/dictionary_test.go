@@ -1152,3 +1152,32 @@ func TestDictionaryEntriesRespectsReadAccess(t *testing.T) {
 		})
 	}
 }
+
+
+func TestDictionaryEntriesRechecksAccessAfterRestrictions(t *testing.T) {
+	dictionary, err := NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := dictionary.Put(integerKey(1), integerKey(10)); err != nil {
+		t.Fatal(err)
+	}
+
+	initial := dictionary.Entries()
+	if len(initial) != 1 {
+		t.Fatalf("initial Entries() length = %d, want 1", len(initial))
+	}
+	for _, access := range []Access{ExecuteOnly, NoAccess} {
+		if err := dictionary.SetAccess(access); err != nil {
+			t.Fatalf("SetAccess(%v): %v", access, err)
+		}
+		if entries := dictionary.Entries(); entries != nil {
+			t.Errorf("Entries() after access restriction %v = %#v, want nil", access, entries)
+		}
+		// A detached snapshot acquired before restriction cannot be revoked;
+		// the restriction applies to subsequent reads from the live dictionary.
+		if len(initial) != 1 || initial[0].Key.Value != int64(1) || initial[0].Value.Value != int64(10) {
+			t.Errorf("pre-restriction detached snapshot changed after access %v: %#v", access, initial)
+		}
+	}
+}
