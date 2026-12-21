@@ -10,12 +10,12 @@ Harden the File Flush contract when a buffered reader's optional Discard operati
 - Keep production behavior unchanged unless the regression exposes a defect; do not add a test file.
 
 ## Validation
-- [ ] gofmt
-- [ ] focused File Flush tests
+- [ ] gofmt (not yet run)
+- [ ] focused File Flush tests (not yet run)
 - [ ] full `go test ./...`
 - [ ] Race
 - [ ] configured Fuzz and Vet
-- [ ] hosted Go CI
+- [x] Hosted Go CI #5262 (`50864211171`) created for test commit `1aeab144`; its `test` job is queued with no executed steps.
 - [ ] coverage gates
 
 ## Progress
