@@ -14360,8 +14360,8 @@ func TestFileObjectAccessAndLifecycle(t *testing.T) {
 	if _, err := file.Write([]byte("x")); err == nil {
 		t.Fatal("Write() after Close succeeded")
 	}
-	if err := file.Close(); err == nil {
-		t.Fatal("second Close() succeeded")
+	if err := file.Close(); err != nil {
+		t.Fatalf("second Close() = %v; want nil for an already closed file", err)
 	}
 }
 
