@@ -1966,3 +1966,15 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Hosted CI acceptance pending.
 - Test correction commit: a5bfe9506151058668abaf67fa92257022f08785.
 - Plan: docs/plans/2026-12-22-composite-copy-view-access-regression-correction-increment-1983.md.
+
+
+## Increment 1984 — IMPLEMENTED / VALIDATION PENDING
+- [x] Audited String interval access semantics and confirmed views share bytes while retaining independent access attributes.
+- [x] Added VM-level getinterval regression for shared-byte writes and independent access restrictions.
+- [x] Verified view restriction does not affect base access; base restriction does not rewrite the view's access state.
+- [x] Verified failed access escalation and visibility of backing-byte mutations.
+- [x] Reused vm/vm_test.go; no new test file and no production change.
+- [ ] Local gofmt, focused/full tests, Race, Fuzz, Vet, and coverage remain unexecuted.
+- [ ] Hosted CI acceptance pending; run #5427 queued.
+- Test commits: 2a84596850bd2ccfbb30af381182e77bbe1c67c3, e433cd44644f7f3d0ac39d86c10d808944785959.
+- Plan archive: docs/plans/2026-12-22-string-interval-view-access-isolation-increment-1984.md.
