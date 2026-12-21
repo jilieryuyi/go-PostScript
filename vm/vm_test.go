@@ -31559,7 +31559,8 @@ func TestFileStringReadersPropagateDeferredReaderErrorsAtomically(t *testing.T) 
 		t.Run(tc.name, func(t *testing.T) {
 			readErr := errors.New("deferred stream failure")
 			reader := &vmDataAndErrorReader{data: tc.input, err: readErr}
-			file, err := object.NewFile(reader, nil, nil, object.FileReadOnly)
+			closer := &vmCountingCloser{}
+			file, err := object.NewFile(reader, nil, closer, object.FileReadOnly)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -31591,6 +31592,15 @@ func TestFileStringReadersPropagateDeferredReaderErrorsAtomically(t *testing.T) 
 			got, err := target.Bytes()
 			if err != nil || string(got) != "zz" {
 				t.Fatalf("destination after read error = %q, %v; want unchanged zz", got, err)
+			}
+			if file.IsClosed() || closer.calls != 0 {
+				t.Fatalf("file lifecycle after %s error: closed=%v close calls=%d; want open / 0", tc.operator, file.IsClosed(), closer.calls)
+			}
+			if err := file.Close(); err != nil {
+				t.Fatalf("close file after %s error: %v", tc.operator, err)
+			}
+			if !file.IsClosed() || closer.calls != 1 {
+				t.Fatalf("file lifecycle after explicit close: closed=%v close calls=%d; want closed / 1", file.IsClosed(), closer.calls)
 			}
 		})
 	}
