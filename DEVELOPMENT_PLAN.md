@@ -5925,3 +5925,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, hosted CI acceptance.
 - [ ] Validation pending; no local Go execution is claimed.
 - Archive: docs/plans/2026-12-22-cvs-cvrs-conversion-semantics-increment-1947.md.
+
+
+## Increment 1948 — `cvi` / `cvr` conversion boundary audit
+- [x] Audited `cvi` integer/real/string conversion, truncation toward zero, int64 bounds, and exact decimal parsing.
+- [x] Audited `cvr` integer/real/string conversion and rejection of NaN/infinite values.
+- [x] Added failure cases for malformed integer/real payloads and unreadable strings; `cvr` additionally covers NaN and both infinities.
+- [x] Strengthened the shared conversion failure matrix to assert full operand-stack preservation, not just unchanged depth.
+- [x] Tests remain in `vm/vm_test.go`; no new test file and no production-code change.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, hosted CI acceptance.
+- [ ] Validation pending; no local Go execution is claimed.
+- Archive: docs/plans/2026-12-22-cvi-cvr-conversion-boundaries-increment-1948.md.
