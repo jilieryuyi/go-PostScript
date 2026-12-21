@@ -3016,3 +3016,7 @@
 - 两个操作符均返回实际读取长度的字符串视图，目标字符串未写入部分保持原值。
 - 对非法字符、访问权限、关闭文件及操作数栈原子性增加集中测试；没有新增测试文件。
 - CI 验收待完成。计划：docs/plans/2026-12-21-postscript-hex-and-line-file-reads-increment-1595.md。
+
+- 增补文件能力并发一致性：object.File 提供在单一锁内判断 CanRead/CanWrite 的方法，避免 Access 与 IsClosed 分别读取造成并发关闭竞态。
+- read 在操作数栈满时若读到字节会通过 UnreadByte 回退并保留栈；若 EOF 则仍可将文件操作数替换为 false。新增回归覆盖。
+- 对应提交 7146234、76af321、d5b5f2d、87d3f74。
