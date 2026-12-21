@@ -4400,3 +4400,10 @@
 - [x] Tests grouped in object/object_test.go; no production change.
 - [ ] Formatting/test execution and hosted CI validation.
 - Plan: docs/plans/2026-12-21-object-file-bytes-available-increment-1724.md.
+
+
+## Increment 1725 — IMPLEMENTED / CI PENDING
+- [x] Writer error propagation and short-write cases audited against existing tests.
+- [x] Transient Flush failure recovery/retry regression added.
+- [ ] Formatting and execution gates; hosted CI validation.
+- Plan: docs/plans/2026-12-21-object-file-writer-recovery-increment-1725.md.
