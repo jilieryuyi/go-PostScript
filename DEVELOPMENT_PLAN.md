@@ -5430,3 +5430,12 @@
 - [x] Test commit: `5a8993efa0e86e5c606425804e7c530ca1c83f28`; plan commit: `b90e2becc1bc02c5607f49cfe124f12c84cc933e`. Validation pending.
 - Plan: `docs/plans/2026-12-22-invalid-shared-write-counts-preserve-eof-pushback-increment-1877.md`.
 
+
+## Increment 1878 — shared Flush publish-then-error preserves pushback for retry
+- [x] Added a regression in existing `object/object_test.go`, reusing `sharedFlushAppendStream`.
+- [x] Covers output publication followed by Flush error while deferred EOF and UnreadByte pushback are present.
+- [x] Asserts original error, pushback retention, stale EOF invalidation, exact-once publication, read order, retry drain, and stable open-file EOF.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [x] Test commit: `823381157314de1bd5740378e0cd9761ba76517a`; plan commit: `8c9ba29a749262c2e042c61eab0b36ebafee6e3c`. Validation pending.
+- Plan: `docs/plans/2026-12-22-shared-flush-publish-error-preserves-pushback-increment-1878.md`.
+
