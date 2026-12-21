@@ -19151,3 +19151,36 @@ func TestFileReadZeroLengthPreservesUnreadEligibility(t *testing.T) {
 		t.Fatalf("Read unread byte = %d, %q, %v; want 1, x, nil", n, one[0], err)
 	}
 }
+
+func TestFileReadZeroLengthPreservesDeferredEOF(t *testing.T) {
+	reader := &deferredErrorLenReader{data: []byte("a"), err: io.EOF}
+	file, err := NewFile(reader, nil, nil, FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if !file.eof || file.pendingErr != io.EOF {
+		t.Fatalf("state before zero-length Read: eof=%v pendingErr=%v; want deferred EOF", file.eof, file.pendingErr)
+	}
+
+	if n, err := file.Read(nil); n != 0 || err != nil {
+		t.Fatalf("zero-length Read with deferred EOF = %d, %v; want 0, nil", n, err)
+	}
+	if !file.eof || file.pendingErr != io.EOF {
+		t.Fatalf("zero-length Read changed deferred EOF state: eof=%v pendingErr=%v", file.eof, file.pendingErr)
+	}
+
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read deferred EOF = %d, %v; want 0, EOF", n, err)
+	}
+	if !file.eof || file.pendingErr != nil {
+		t.Fatalf("state after deferred EOF delivery: eof=%v pendingErr=%v; want latched EOF", file.eof, file.pendingErr)
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after EOF = %d, %v; want stable EOF", n, err)
+	}
+}
