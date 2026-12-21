@@ -4813,3 +4813,14 @@
 - [ ] Monitor hosted CI and repair any evidenced failures; prior runs #5153–#5157 are still queued.
 - Status: regression test committed; validation pending.
 - Source commits: 5e79929f91f648f0fe9453f86c4bdeb46ced250a (initial increment commit), 1790612799b4157df8a0335d0371b7b9d335d2ae (corrected bare-CR fixture).
+
+ 
+## Increment 1794 — readline pushback visibility to bytesavailable
+- [x] Audited object.File.BytesAvailable semantics for wrapper pushback and deferred EOF.
+- [x] Added TestReadLineThenBytesAvailableCountsBareCRPushback to vm/vm_test.go.
+- [x] Verified bytesavailable reports 1 after readline pushes back the non-LF byte following bare CR.
+- [x] Verified consuming that byte changes availability to 0 without prematurely observing EOF or closing.
+- [x] Verified the subsequent read observes EOF and closes exactly once.
+- [ ] Run gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Monitor hosted CI and repair evidenced failures; previous workflow runs remain queued.
+- Status: regression test committed; validation pending.
