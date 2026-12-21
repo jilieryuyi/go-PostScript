@@ -3397,3 +3397,11 @@
 - Corrected the VM assertion to inspect the runtime `*object.String` value via `Text()`, consistent with the existing file-token object contract.
 - Follow-up source commit: e91ffe9aeb54a5559e024051f53374bab809d0a9.
 - Hosted CI remains pending.
+
+## 2026-12-21 — Increment 1644: file token escaped-name semantics
+- Extended the existing VM file-token delimiter table with #xx literal-name decoding, raw # preservation, and // immediate-name kind coverage.
+- Asserted decoded name kind/value and that the following opening delimiter remains unread.
+- Reused vm/vm_test.go; no additional test file/helper or production change.
+- Source commit: fd99f9391b578ac5f53c1614ee21e15b541b8b34.
+- Hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-file-token-escaped-name-semantics-increment-1644.md.
