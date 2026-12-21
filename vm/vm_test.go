@@ -28990,6 +28990,46 @@ func TestForallUsesDictionarySnapshotWhenProcedureMutatesSourceDictionary(t *tes
 	}
 }
 
+func TestForallDictionaryIterationOverflowPreservesCurrentPair(t *testing.T) {
+	dictionary, err := object.NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	keyA := object.Object{Kind: object.LiteralNameKind, Value: "a"}
+	keyB := object.Object{Kind: object.LiteralNameKind, Value: "b"}
+	if err := dictionary.Put(keyA, object.Object{Kind: object.IntegerKind, Value: int64(1)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := dictionary.Put(keyB, object.Object{Kind: object.IntegerKind, Value: int64(2)}); err != nil {
+		t.Fatal(err)
+	}
+
+	context, err := NewExecutionContext(2, 2, 80)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.DictionaryKind, Value: dictionary},
+		{Kind: object.ProcedureKind},
+		{Kind: object.NameKind, Value: "forall", Executable: true},
+	}})
+	if !errors.Is(err, ErrStackOverflow) {
+		t.Fatalf("dictionary forall error=%v want ErrStackOverflow", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("dictionary forall left %d operands, want first key/value pair", context.OperandStack.Len())
+	}
+	for i, expected := range []object.Object{keyA, {Kind: object.IntegerKind, Value: int64(1)}} {
+		got, err := context.OperandStack.At(i)
+		if err != nil || got.Kind != expected.Kind || got.Value != expected.Value {
+			t.Fatalf("preserved dictionary pair item %d=%#v,%v want=%#v", i, got, err, expected)
+		}
+	}
+}
 func TestInterpreterBootstrapsPostScriptLiteralConstants(t *testing.T) {
 	context, err := NewExecutionContext(8, 2, 24)
 	if err != nil {
