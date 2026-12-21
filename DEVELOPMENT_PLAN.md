@@ -4699,3 +4699,14 @@
 - Status: implementation committed; validation pending.
 - Source commit: b79ab2b5238a30c1a1644a55a6c33206f431e15f.
 - Plan: docs/plans/2026-12-21-object-file-flush-data-error-retry-increment-1782.md.
+
+
+## Increment 1783 — Reject invalid buffered discard counts
+- [x] Audited existing input Flush Discard failure coverage and count validation.
+- [x] Extended both read-only and ReadWrite failure tables with negative and oversized Discard counts.
+- [x] Reused failingDiscardReader and existing object/object_test.go tests; no new test file/helper.
+- [ ] Run gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Monitor queued hosted CI runs and repair evidenced failures.
+- Status: regression coverage committed; validation pending.
+- Source commit: b5550fc9dc45c18090ed19e34110fcf34635e516.
+- Plan: docs/plans/2026-12-21-object-file-invalid-discard-counts-increment-1783.md.
