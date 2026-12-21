@@ -3007,3 +3007,11 @@
 - [x] Add grouped regressions in object/object_test.go for one-shot errors, pushback ordering, and data-plus-EOF behavior.
 - [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and Lexer/Parser 100% statement coverage.
 - Plan: docs/plans/2026-12-21-file-reader-deferred-error-increment-1601.md.
+
+
+## Increment 1602 — LanguageLevel 1 flushfile
+- [x] Add capability-checked File.Flush; propagate optional writer Flush errors and treat non-buffered writers as already flushed.
+- [x] Register flushfile; require writable/open file and consume the operand only after successful flush.
+- [x] Group regression coverage in object/object_test.go and vm/vm_test.go for success, unbuffered writer, errors, access checks, and stack preservation.
+- [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and Lexer/Parser 100% statement coverage.
+- Plan: docs/plans/2026-12-21-postscript-flushfile-increment-1602.md.
