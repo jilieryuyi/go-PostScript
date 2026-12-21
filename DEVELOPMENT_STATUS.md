@@ -3354,3 +3354,12 @@
 - [x] Added grouped pushback, decoding, invalid-input atomicity, newline, EOF, empty-line, and buffer-boundary tests.
 - [ ] Hosted CI acceptance: gofmt, full tests, Race, three Fuzz targets, Vet, Lexer/Parser 100% statement coverage.
 - Plan: docs/plans/2026-12-21-postscript-hex-and-line-file-reads-increment-1595.md.
+
+
+## Increment 1597 — IMPLEMENTED / CI PENDING
+- [x] Added standard readstring operator.
+- [x] Reads byte-for-byte until the destination is full or EOF; returns actual-length substring and completion boolean.
+- [x] Preserves target suffix, handles empty destination without consuming stream data, and rejects unreadable/closed files or non-writable strings atomically.
+- [x] Added grouped full, partial EOF, empty destination, and read-only target tests in vm/vm_test.go.
+- [ ] Hosted CI acceptance: formatting, full tests, Race, three Fuzz targets, Vet, Lexer/Parser 100% statement coverage.
+- Plan: docs/plans/2026-12-21-postscript-readstring-increment-1597.md.
