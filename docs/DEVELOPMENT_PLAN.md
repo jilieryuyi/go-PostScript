@@ -7692,7 +7692,7 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Reuse `lexer/lexer_test.go`; no new test file.
 - [ ] Run gofmt, focused tests, full tests, Race, configured Fuzz jobs, Vet, and Lexer/Parser coverage gates.
 - [ ] Inspect hosted CI and repair evidenced failures; queued runs do not block development.
-- Status: test commit `f577355`; hosted validation pending.
+- Status: test fixture correction `bb7348e` (original test `f577355`); hosted validation pending.
 - Plan: `docs/plans/2026-12-21-bos-extended-header-crlf-payload-increment-1688.md`.
 
 
