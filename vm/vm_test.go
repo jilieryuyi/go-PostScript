@@ -42067,3 +42067,76 @@ func TestCompositeAccessRestrictionsPropagateAcrossViews(t *testing.T) {
 		}
 	})
 }
+
+
+func TestProcedureIntervalViewMutationAndAccessAliases(t *testing.T) {
+	newContext := func(t *testing.T) (*ExecutionContext, *OperatorRegistry) {
+		t.Helper()
+		ctx, err := NewExecutionContext(12, 4, 32)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return ctx, NewStandardOperatorRegistry()
+	}
+	makeProcedure := func() object.Object {
+		return object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: []object.Object{
+			{Kind: object.IntegerKind, Value: int64(1)},
+			{Kind: object.IntegerKind, Value: int64(2)},
+			{Kind: object.IntegerKind, Value: int64(3)},
+		}}
+	}
+
+	t.Run("getinterval view writes through to procedure", func(t *testing.T) {
+		ctx, registry := newContext(t)
+		procedure := makeProcedure()
+		_ = ctx.OperandStack.Push(procedure)
+		_ = ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
+		_ = ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(2)})
+		if err := registry.Execute("getinterval", ctx); err != nil {
+			t.Fatalf("getinterval: %v", err)
+		}
+		view, err := ctx.OperandStack.Pop()
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = ctx.OperandStack.Push(view)
+		_ = ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+		_ = ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(9)})
+		if err := registry.Execute("put", ctx); err != nil {
+			t.Fatalf("put through interval view: %v", err)
+		}
+		if procedure.Children[1].Value != int64(9) {
+			t.Fatalf("procedure after view mutation = %#v; want second element 9", procedure.Children)
+		}
+	})
+
+	t.Run("restriction after getinterval reaches existing view", func(t *testing.T) {
+		ctx, registry := newContext(t)
+		procedure := makeProcedure()
+		_ = ctx.OperandStack.Push(procedure)
+		_ = ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
+		_ = ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(2)})
+		if err := registry.Execute("getinterval", ctx); err != nil {
+			t.Fatalf("getinterval: %v", err)
+		}
+		view, err := ctx.OperandStack.Pop()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := procedure.Identity.SetAccess(object.ReadOnly); err != nil {
+			t.Fatalf("restrict procedure: %v", err)
+		}
+		_ = ctx.OperandStack.Push(view)
+		_ = ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
+		_ = ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(8)})
+		if err := registry.Execute("put", ctx); err == nil {
+			t.Fatal("put through existing interval view succeeded after parent became readonly")
+		}
+		if ctx.OperandStack.Len() != 3 {
+			t.Fatalf("failed put consumed operands; stack depth = %d, want 3", ctx.OperandStack.Len())
+		}
+		if procedure.Children[0].Value != int64(1) {
+			t.Fatalf("rejected write changed procedure = %#v", procedure.Children)
+		}
+	})
+}
