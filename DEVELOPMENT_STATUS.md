@@ -4242,3 +4242,11 @@
 - [ ] gofmt and test/analysis gates.
 - [ ] Hosted CI reconciliation.
 - Plan: docs/plans/2026-12-21-vm-token-string-reader-deferred-eof-close-error-increment-1705.md.
+
+
+## Increment 1706 — IMPLEMENTED / CI PENDING
+- [x] Added token → read deferred-EOF close-error regression.
+- [x] Covered operand atomicity, terminal closure, and exactly-once close across retry.
+- [ ] gofmt and test/analysis gates.
+- [ ] Hosted CI reconciliation.
+- Plan: docs/plans/2026-12-21-vm-token-read-deferred-eof-close-error-increment-1706.md.
