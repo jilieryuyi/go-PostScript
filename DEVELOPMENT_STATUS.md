@@ -201,3 +201,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: docs/plans/2026-12-21-object-file-writer-failure-unread-state-increment-1754.md.
+
+
+## Increment 1755 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added a coordinated concurrent Close regression test.
+- [x] Asserted one underlying Close invocation, two successful callers, and terminal closed state.
+- [x] Reused object/object_test.go; no additional test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: docs/plans/2026-12-21-object-file-concurrent-close-increment-1755.md.
