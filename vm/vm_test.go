@@ -39703,3 +39703,74 @@ func TestExecutePanicRestoresDictionaryEntriesAfterBackingSliceReplacement(t *te
 		t.Fatalf("interpreter reuse result = %#v, %v; want 1917", got, err)
 	}
 }
+
+func TestExecutePanicRestoresExecutionBudgetAndRandomState(t *testing.T) {
+	const budget = uint64(20)
+	context, err := NewExecutionContext(8, 4, budget)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry := NewOperatorRegistry()
+	initialRandomState := context.randomState
+	panicNow := true
+	if err := registry.Register("increment-1918-corrupt-budget-random-state-and-panic", func(active *ExecutionContext) error {
+		if panicNow {
+			active.budget = budget + 1000
+			active.steps = 0
+			active.randomState = 987654321
+			panic("increment-1918-budget-random-state-panic")
+		}
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 12)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1918)},
+	}}); err != nil {
+		t.Fatalf("prime execution budget before panic: %v", err)
+	}
+	stepsAtEntry := context.Steps()
+	if stepsAtEntry != 1 {
+		t.Fatalf("steps before panic = %d, want 1", stepsAtEntry)
+	}
+
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "increment-1918-corrupt-budget-random-state-and-panic"},
+	}})
+	if err == nil || !strings.Contains(err.Error(), "increment-1918-budget-random-state-panic") {
+		t.Fatalf("Execute after budget/random-state panic = %v, want contextual panic error", err)
+	}
+	if context.budget != budget {
+		t.Fatalf("execution budget after panic = %d, want %d", context.budget, budget)
+	}
+	if context.Steps() != stepsAtEntry {
+		t.Fatalf("execution steps after panic = %d, want entry value %d", context.Steps(), stepsAtEntry)
+	}
+	if context.RemainingBudget() != budget-stepsAtEntry {
+		t.Fatalf("remaining budget after panic = %d, want %d", context.RemainingBudget(), budget-stepsAtEntry)
+	}
+	if context.randomState != initialRandomState {
+		t.Fatalf("random state after panic = %d, want %d", context.randomState, initialRandomState)
+	}
+	if context.ExecutionStack != nil || interpreter.ExecutionStack.Len() != 0 || context.executionGuard.isActive() {
+		t.Fatal("budget/random-state panic retained execution resources")
+	}
+
+	panicNow = false
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "increment-1918-corrupt-budget-random-state-and-panic"},
+		{Kind: object.IntegerKind, Value: int64(1919)},
+	}}); err != nil {
+		t.Fatalf("interpreter reuse after budget/random-state panic: %v", err)
+	}
+	if context.budget != budget || context.Steps() != stepsAtEntry+2 {
+		t.Fatalf("budget state after reuse = budget %d, steps %d; want %d, %d", context.budget, context.Steps(), budget, stepsAtEntry+2)
+	}
+	if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(1919) {
+		t.Fatalf("interpreter reuse result = %#v, %v; want 1919", got, err)
+	}
+}
