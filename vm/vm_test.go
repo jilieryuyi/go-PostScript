@@ -38376,3 +38376,117 @@ func TestExecuteOperatorErrorRestoresCallerExecutionStack(t *testing.T) {
 		t.Fatalf("interpreter reuse result = %#v, %v; want integer 1899", got, err)
 	}
 }
+
+func TestExecuteThreeLevelNestedPanicRecoveryIsolation(t *testing.T) {
+	outerContext, err := NewExecutionContext(8, 4, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	middleContext, err := NewExecutionContext(8, 4, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	innerContext, err := NewExecutionContext(8, 4, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	registry := NewOperatorRegistry()
+	inner, err := NewInterpreter(innerContext, registry, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	middle, err := NewInterpreter(middleContext, registry, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	outer, err := NewInterpreter(outerContext, registry, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := registry.Register("increment-1899-inner-panic", func(*ExecutionContext) error {
+		panic("increment 1899 deepest callback panic")
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Register("increment-1899-middle-calls-inner", func(context *ExecutionContext) error {
+		err := inner.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.OperatorKind, Value: "increment-1899-inner-panic"},
+			{Kind: object.StringKind, Value: object.StringFromText("inner pending")},
+		}})
+		if err == nil || !strings.Contains(err.Error(), "increment 1899 deepest callback panic") {
+			return fmt.Errorf("inner Execute error = %v, want deepest callback panic", err)
+		}
+		return context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1899)})
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Register("increment-1899-outer-calls-middle", func(context *ExecutionContext) error {
+		if err := middle.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.OperatorKind, Value: "increment-1899-middle-calls-inner"},
+		}}); err != nil {
+			return fmt.Errorf("middle Execute after handled inner panic: %w", err)
+		}
+		return context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1900)})
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := outer.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "increment-1899-outer-calls-middle"},
+	}}); err != nil {
+		t.Fatalf("outer Execute after nested panic recovery: %v", err)
+	}
+
+	for name, context := range map[string]*ExecutionContext{
+		"outer": outerContext, "middle": middleContext, "inner": innerContext,
+	} {
+		if context.ExecutionStack != nil {
+			t.Errorf("%s context retained temporary execution-stack attachment", name)
+		}
+		if context.executionGuard.isActive() {
+			t.Errorf("%s execution guard remained active", name)
+		}
+	}
+	for name, interpreter := range map[string]*Interpreter{
+		"outer": outer, "middle": middle, "inner": inner,
+	} {
+		if interpreter.ExecutionStack.Len() != 0 {
+			t.Errorf("%s execution stack depth = %d, want 0", name, interpreter.ExecutionStack.Len())
+		}
+		for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+			if !reflect.DeepEqual(value, object.Object{}) {
+				t.Errorf("%s execution backing slot %d retained reference: %#v", name, index, value)
+			}
+		}
+	}
+	for name, result := range map[string]struct {
+		context *ExecutionContext
+		want    int64
+	}{
+		"outer": {context: outerContext, want: 1900},
+		"middle": {context: middleContext, want: 1899},
+	} {
+		if result.context.OperandStack.Len() != 1 {
+			t.Errorf("%s operand depth = %d, want 1", name, result.context.OperandStack.Len())
+			continue
+		}
+		got, err := result.context.OperandStack.Pop()
+		if err != nil || got.Kind != object.IntegerKind || got.Value != result.want {
+			t.Errorf("%s result = %#v, %v; want integer %d", name, got, err, result.want)
+		}
+	}
+	if innerContext.OperandStack.Len() != 0 {
+		t.Errorf("inner operand depth = %d, want 0 after panic rollback", innerContext.OperandStack.Len())
+	}
+
+	if err := inner.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1901)},
+	}}); err != nil {
+		t.Fatalf("inner interpreter reuse after panic: %v", err)
+	}
+	if got, err := innerContext.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(1901) {
+		t.Fatalf("inner reuse result = %#v, %v; want integer 1901", got, err)
+	}
+}
