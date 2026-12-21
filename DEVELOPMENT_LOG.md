@@ -5955,3 +5955,10 @@
 - Verified non-empty source cannot fit an empty nested Procedure destination and failure preserves operand stack and parent storage.
 - No production change or additional test file; coverage remains in vm/vm_test.go.
 - Local Go validation has not been executed; hosted CI must validate the final source SHA.
+
+
+## 2026-12-22 — Increment 2003
+- Added nested Array interval-view overlapping copy coverage with shifted source/destination windows.
+- Verified stable source snapshot behavior, parent storage boundaries, sibling view visibility, and exact destination result identity.
+- No production change or additional test file; test added to vm/vm_test.go.
+- Local Go validation has not been executed; hosted CI must validate the final source SHA.
