@@ -6116,3 +6116,9 @@
 - Added direct nil execution context and nil operand stack rejection coverage.
 - Reused vm/vm_test.go; no production change or additional test file.
 - Local Go validation has not been executed; hosted CI terminal result is pending.
+
+
+## 2026-12-22 — Increment 2025
+- Updated index and roll bounds errors to include the PostScript `rangecheck` classification.
+- Kept stack underflow as the existing typed `ErrStackUnderflow`.
+- Added error-classification and failure-atomicity tests in vm/vm_test.go.
