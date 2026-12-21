@@ -8479,3 +8479,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 未发现需要修改生产代码的证据，因此本增量仅添加测试与计划记录。
 - CI：Go CI #5187（`3b3fe37`）和 #5188（`1e7e412`）已创建但均 queued；当前不能宣称本地或 CI 测试通过。后续持续监控，失败不作为停止开发的理由。
 - 计划：`docs/plans/2026-12-22-read-operator-eof-close-failure-recovery-increment-1813.md`。
+
+
+### Increment 1813 follow-up — expanded reader matrix
+
+- 追加 `read` 运算符测试：确认最后一个有效字节正常返回；下一次 EOF 触发宿主 Close 错误时保留 file 操作数；重试已关闭文件稳定返回 false，底层 Close 仍只调用一次。
+- 追加 `readline` 测试：在读取部分行内容后 EOF Close 报错，目标字符串和操作数栈均保持不变；重试返回空 substring / false，不重复关闭。
+- 更新计划将覆盖矩阵扩展为 `read`、`readstring`、`readhexstring`、`readline`。未发现生产代码缺陷证据，继续保持 test-only。
+- CI #5190 queued，且新提交会触发后续 run；当前无本地测试环境执行结果，也无任何 CI 通过结论。
