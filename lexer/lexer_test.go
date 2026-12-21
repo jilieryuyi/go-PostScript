@@ -14680,7 +14680,7 @@ func TestLexBOSRecoveryContinuesIntoFollowingSequence(t *testing.T) {
 			}
 			t.Run(encoding.name+"/"+headerName, func(t *testing.T) {
 				firstValid := makeSequence(bosObject(1, 0, 11, encoding.little))
-				badPayload := []byte("42 xxxxx")
+				badPayload := []byte("42\nxxxxx")
 				badSequence := makeSequence(badPayload)
 				lastValid := makeSequence(bosObject(1, 0, 77, encoding.little))
 				source := append(append(append([]byte{}, firstValid...), badSequence...), lastValid...)
@@ -14702,16 +14702,19 @@ func TestLexBOSRecoveryContinuesIntoFollowingSequence(t *testing.T) {
 					t.Fatalf("cursor = %d, want malformed payload start %d", l.off, payloadStart)
 				}
 				number, err := l.Next()
-				if err != nil || number.Kind != Integer || number.Value != int64(42) || number.Start.Offset != payloadStart {
-					t.Fatalf("recovered integer = %#v, %v", number, err)
+				if err != nil || number.Kind != Integer || number.Value != int64(42) ||
+					number.Start.Offset != payloadStart || number.Start.Line != 1 || number.Start.Column != payloadStart+1 {
+					t.Fatalf("recovered integer = %#v, %v; want start at payload boundary", number, err)
 				}
 				name, err := l.Next()
-				if err != nil || name.Kind != Name || name.Value != "xxxxx" || name.Start.Offset != payloadStart+3 {
-					t.Fatalf("recovered name = %#v, %v", name, err)
+				if err != nil || name.Kind != Name || name.Value != "xxxxx" ||
+					name.Start.Offset != payloadStart+3 || name.Start.Line != 2 || name.Start.Column != 1 {
+					t.Fatalf("recovered name = %#v, %v; want line 2 column 1", name, err)
 				}
 				last, err := l.Next()
-				if err != nil || last.Kind != BinaryObjectSequence || last.Start.Offset != lastStart || last.End.Offset != len(source) {
-					t.Fatalf("following BOS = %#v, %v; want [%d,%d)", last, err, lastStart, len(source))
+				if err != nil || last.Kind != BinaryObjectSequence || last.Start.Offset != lastStart ||
+					last.Start.Line != 2 || last.Start.Column != 6 || last.End.Offset != len(source) {
+					t.Fatalf("following BOS = %#v, %v; want [%d,%d) at line 2 column 6", last, err, lastStart, len(source))
 				}
 				lastData, ok := last.Value.(*BinaryObjectSequenceData)
 				if !ok || len(lastData.Objects) != 1 || lastData.Objects[0].Value != int64(77) {
