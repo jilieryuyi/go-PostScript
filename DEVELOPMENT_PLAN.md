@@ -6735,3 +6735,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI terminal acceptance for final source SHA.
 - Plan archive: docs/plans/2026-12-22-dictstack-exact-capacity-tail-increment-2039.md.
+
+
+## Increment 2040 — dictstack view access and empty scope
+- [x] Verify returned prefix and destination share access restrictions; writes are rejected through both aliases after restriction.
+- [x] Verify access cannot be re-enabled and dictionary content remains unchanged.
+- [x] Verify empty dictionary stack yields a distinct empty shared view and propagates access restrictions.
+- [x] Keep related tests in vm/vm_test.go; no production change.
+- [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI terminal acceptance for final source SHA.
+- Plan archive: docs/plans/2026-12-22-dictstack-view-access-empty-scope-increment-2040.md.
