@@ -39182,3 +39182,69 @@ func TestExecuteRollsBackClearDictStackAfterLaterFailure(t *testing.T) {
 		t.Fatalf("dictionary depth after interpreter reuse = %d, want %d", len(context.DictionaryStack.values), len(entry))
 	}
 }
+
+
+func TestExecuteRejectsSameDepthBeginAndEndDictionaryMutations(t *testing.T) {
+	for _, operatorName := range []string{"begin", "end"} {
+		t.Run(operatorName, func(t *testing.T) {
+			registry := NewOperatorRegistry()
+			err := registry.registerScopeOperator(operatorName, func(context *ExecutionContext) error {
+				if len(context.DictionaryStack.values) < 4 {
+					return fmt.Errorf("test requires two caller-owned dictionaries")
+				}
+				// Preserve depth while corrupting the caller-owned scope order.
+				// Both begin and end must reject this: neither operator is
+				// permitted to replace or reorder existing entries.
+				top := len(context.DictionaryStack.values) - 1
+				context.DictionaryStack.values[top], context.DictionaryStack.values[top-1] =
+					context.DictionaryStack.values[top-1], context.DictionaryStack.values[top]
+				return nil
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			context, err := NewExecutionContext(8, 8, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, registry, 8)
+			if err != nil {
+				t.Fatal(err)
+			}
+			first, err := object.NewDictionary(1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			second, err := object.NewDictionary(1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.DictionaryStack.Push(first); err != nil {
+				t.Fatal(err)
+			}
+			if err := context.DictionaryStack.Push(second); err != nil {
+				t.Fatal(err)
+			}
+			entry := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
+
+			err = interpreter.Execute(&object.Program{Objects: []object.Object{
+				{Kind: object.NameKind, Value: operatorName, Executable: true},
+			}})
+			if err == nil || !strings.Contains(err.Error(), "modified dictionary stack entries") {
+				t.Fatalf("%s with same-depth reorder = %v, want dictionary-entry integrity error", operatorName, err)
+			}
+			if len(context.DictionaryStack.values) != len(entry) {
+				t.Fatalf("dictionary depth after rejected %s = %d, want %d", operatorName, len(context.DictionaryStack.values), len(entry))
+			}
+			for index, want := range entry {
+				if context.DictionaryStack.values[index] != want {
+					t.Fatalf("dictionary entry %d after rejected %s = %p, want %p", index, operatorName, context.DictionaryStack.values[index], want)
+				}
+			}
+			if context.ExecutionStack != nil || interpreter.ExecutionStack.Len() != 0 || context.executionGuard.isActive() {
+				t.Fatalf("rejected %s retained execution resources", operatorName)
+			}
+		})
+	}
+}
