@@ -3308,7 +3308,7 @@
 - [x] Verify remainder views inherit read-only access from their source strings.
 - [x] Cover nested arrays, procedures, dictionaries, no-token input, malformed trailing source, access errors, and stack overflow in vm/vm_test.go.
 - [ ] Hosted CI acceptance: formatting, full tests, Race, three Fuzz targets, Vet, and Lexer/Parser 100% statement coverage.
-- Scope note: file-form token is deferred until runtime File objects are introduced.
+- Scope note: runtime File now exists; file-form token is deferred to a separate increment for streaming delimiter/pushback and stack rollback semantics.
 - Plan: docs/plans/2026-12-21-postscript-string-token-operator-increment-1592.md.
 
 
