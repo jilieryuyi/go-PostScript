@@ -16,3 +16,7 @@ The constants share the normal dictionary lookup namespace with operators and us
 
 ## Progress
 Implementation and grouped regression test committed directly to `main`; hosted CI acceptance pending.
+
+## CI follow-up
+- [x] CI #4152/#4153 exposed an existing systemdict-size assertion that assumed every entry was an operator. Updated it to account for the three language literal constants while retaining the exact operator-entry checks.
+- [ ] Validate latest main CI and address remaining failures.
