@@ -3285,3 +3285,12 @@
 - 验证返回空子串、false 完成标志，目标字符串保持原样。
 - 测试合并至 vm/vm_test.go 现有 readhexstring 测试组，无新增测试文件。
 - Hosted CI 仍待验证。
+
+
+## 2026-12-21 — Increment 1625: ReadWrite flushfile semantics
+- 审计 object.File.Flush 在只读、只写及读写模式下的行为。
+- 在既有 TestFlushFileOperatorFlushesAndPreservesOperandsOnError 测试组增加 ReadWrite 场景，验证 flushfile 同时刷新输出、排空输入至 EOF。
+- 断言操作数被消费，但 File 和底层资源不会因 flushfile 而关闭。
+- 测试继续集中在 vm/vm_test.go，没有新增测试文件。
+- 计划：docs/plans/2026-12-21-readwrite-flushfile-semantics-increment-1625.md。
+- Hosted CI 待验证。

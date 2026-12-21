@@ -30706,6 +30706,45 @@ func TestFlushFileOperatorFlushesAndPreservesOperandsOnError(t *testing.T) {
 		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
 			t.Fatalf("read after flushfile = %d, %q, %v; want 0, EOF", n, one[0], err)
 		}
+
+	})
+
+	t.Run("read-write file flushes output and drains input", func(t *testing.T) {
+		reader := bytes.NewReader([]byte("discard this input"))
+		writer := &vmFlushWriter{}
+		closer := &vmCountingCloser{}
+		file, err := object.NewFile(reader, writer, closer, object.FileReadWrite)
+		if err != nil {
+			t.Fatal(err)
+		}
+		context, err := NewExecutionContext(4, 2, 20)
+		if err != nil {
+			t.Fatal(err)
+		}
+		interpreter, err := NewInterpreter(context, registry, 8)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+			t.Fatal(err)
+		}
+		program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "flushfile", Executable: true}}}
+		if err := interpreter.Execute(program); err != nil {
+			t.Fatalf("flushfile read-write: %v", err)
+		}
+		if writer.flushes != 1 {
+			t.Fatalf("writer flushes = %d, want 1", writer.flushes)
+		}
+		if context.OperandStack.Len() != 0 {
+			t.Fatalf("stack after flushfile = %d, want 0", context.OperandStack.Len())
+		}
+		if file.IsClosed() || closer.calls != 0 {
+			t.Fatalf("file closed = %v, close calls = %d; flushfile must leave the file open", file.IsClosed(), closer.calls)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("read after read-write flushfile = %d, %q, %v; want 0, EOF", n, one[0], err)
+		}
 	})
 }
 

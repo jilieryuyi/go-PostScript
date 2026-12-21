@@ -3591,3 +3591,11 @@
 - [x] Reused vm/vm_test.go existing readhexstring test group.
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-readhexstring-immediate-eof-increment-1624.md.
+
+
+## Increment 1625 — IMPLEMENTED / CI PENDING
+- [x] Added ReadWrite flushfile regression to the existing VM file-operator test group.
+- [x] Covers output flush, input drain to EOF, operand consumption, and non-closing semantics.
+- [x] Reused vm/vm_test.go; no new test file.
+- [ ] Hosted CI acceptance and any required fixes.
+- Plan: docs/plans/2026-12-21-readwrite-flushfile-semantics-increment-1625.md.
