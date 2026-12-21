@@ -17696,3 +17696,34 @@ func TestReadWriteFilePartialWriteAndDeferredEOF(t *testing.T) {
 		}
 	})
 }
+
+
+func TestReadWriteFileShortSharedWriteClearsDeferredEOF(t *testing.T) {
+	stream := &sharedEOFAppendPartialWriter{
+		sharedEOFAppendStream: &sharedEOFAppendStream{data: []byte("a")},
+		writeLimit:            1,
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("initial data+EOF Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if n, err := file.Write([]byte("bc")); n != 1 || !errors.Is(err, io.ErrShortWrite) {
+		t.Fatalf("short Write = %d, %v; want 1 and io.ErrShortWrite", n, err)
+	}
+	if file.eof || file.pendingErr != nil {
+		t.Fatalf("state after short append = eof %v, pendingErr %v; want cleared EOF", file.eof, file.pendingErr)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable after short append = %d, %v; want 1, nil", available, err)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
+		t.Fatalf("Read appended prefix = %d, %q, %v; want 1, b, nil", n, one[0], err)
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after appended prefix = %d, %v; want EOF", n, err)
+	}
+}
