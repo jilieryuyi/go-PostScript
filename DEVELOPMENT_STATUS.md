@@ -1242,3 +1242,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Execution guard and temporary execution resources are released; no production code change or new test file.
 - [ ] gofmt, focused/full tests, Race, Fuzz, Vet, coverage gates, and hosted CI.
 - Test commit: 39582452c633a48d1bc46fb2964c1f1672893295; plan archive: docs/plans/2026-12-22-nested-dictionary-scope-error-recovery-increment-1905.md.
+
+
+## Increment 1926 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added nested readonly restriction persistence coverage for shared arrays, strings, and dictionaries in existing vm/vm_test.go.
+- [x] Verifies reads remain available and writes remain rejected through outer aliases after the inner Execute returns an error.
+- [x] No production change and no additional test file.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI.
+- Test commit: 3f89e0ad391efc21f87793d35715d357b0b1db15; plan archive: docs/plans/2026-12-22-nested-readonly-restrictions-increment-1926.md.
