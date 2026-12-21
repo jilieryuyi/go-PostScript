@@ -6246,3 +6246,10 @@
 - Test commits: 02792bc41ecfc3cdfedd1fedeb1876c22353ed67, d387446bbdd6c2128986a8c8551f85e258a9f4da, de6ed801c4a5a08239cc88fe88c27035c7151427, c2ca760f7ff3afb9802c3280d087589441390740.
 - Runtime tests not executed; hosted CI result pending.
 - Plan archive: docs/plans/2026-12-22-flushfile-reader-error-recovery-increment-2065.md.
+## 2026-12-22 — Increment 2066
+- Added an end-to-end regression that prefetches bytes from a buffered reader, pushes one byte back, runs flushfile, and verifies the pushback cannot be replayed.
+- Verified the next read observes EOF and closes the underlying resource exactly once; a repeated read returns false again without a second close.
+- Audited the existing File.Flush and readStreamByte behavior; no production change was justified.
+- Test commits: ab07b9d5415ba8f4acf39e328509f74d2ed446fb and 4d875125265db9e4568d29077c26f45668736a94.
+- Runtime tests not executed; hosted CI pending.
+- Plan archive: docs/plans/2026-12-22-flushfile-pushback-repeated-eof-increment-2066.md.
