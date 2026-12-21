@@ -555,3 +555,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Hosted CI execution and failure remediation.
 - Source commit: 313036a0a4452a40db394b936c1c49cf2f969bba.
 - Plan: docs/plans/2026-12-21-vm-readline-bare-cr-lookahead-close-error-increment-1790.md.
+
+## Increment 1791 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added cross-operator coverage proving readline's bare-CR lookahead byte is available to token.
+- [x] Verified token parses the pushed-back next token, leaves deferred EOF pending, and the next token call closes the file exactly once.
+- [ ] Local formatting, focused/full tests, race, configured fuzz, Vet, and coverage (not run in this GitHub-only editing path).
+- [ ] Hosted CI execution and failure remediation.
+- Source commits: f85568bcd1993023b3e9004b26d95a044dfc3841, d27f1cc709947a1aabfc06f548633c23c0acb01a.
+- Plan: docs/plans/2026-12-21-vm-readline-token-pushback-increment-1791.md.
