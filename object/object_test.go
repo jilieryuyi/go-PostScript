@@ -14594,6 +14594,30 @@ func TestNewFileRejectsInvalidEndpointsAndAccess(t *testing.T) {
 }
 
 func TestFileUnreadByteRoundTripAndValidation(t *testing.T) {
+	t.Run("shared ReadWrite preserves pushback across append", func(t *testing.T) {
+		stream := bytes.NewBufferString("a")
+		file, err := NewFile(stream, stream, nil, FileReadWrite)
+		if err != nil { t.Fatal(err) }
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+			t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+		}
+		if err := file.UnreadByte(); err != nil { t.Fatal(err) }
+		if n, err := file.Write([]byte("b")); n != 1 || err != nil {
+			t.Fatalf("Write appended byte = %d, %v; want 1, nil", n, err)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 2 {
+			t.Fatalf("BytesAvailable with pushback and append = %d, %v; want 2, nil", available, err)
+		}
+		var got [2]byte
+		if n, err := file.Read(got[:]); n != 2 || err != nil || string(got[:]) != "ab" {
+			t.Fatalf("Read pushback plus appended data = %d, %q, %v; want 2, ab, nil", n, got[:], err)
+		}
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read after pushback and append = %d, %v; want EOF", n, err)
+		}
+	})
+
 	file, err := NewFile(strings.NewReader("AB"), nil, nil, FileReadOnly)
 	if err != nil {
 		t.Fatal(err)
