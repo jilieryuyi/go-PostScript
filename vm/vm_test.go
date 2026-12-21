@@ -29858,7 +29858,6 @@ func TestReadOperatorStackOverflowRestoresByteAndAllowsEOFResult(t *testing.T) {
 	}
 }
 
-
 func TestReadStringOperatorFullPartialAndValidation(t *testing.T) {
 	registry, err := NewStandardOperatorRegistryWithError()
 	if err != nil {
