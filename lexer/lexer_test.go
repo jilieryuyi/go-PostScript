@@ -14642,3 +14642,98 @@ func TestLexRadixIntegerOverflowIsAtomicAndMatchesNext(t *testing.T) {
 		})
 	}
 }
+
+func TestLexBOSAdjacentValidAndMalformedSequencesRecover(t *testing.T) {
+	encodings := []struct {
+		name   string
+		typ    byte
+		little bool
+	}{
+		{name: "big-endian", typ: 128},
+		{name: "little-endian", typ: 129, little: true},
+		{name: "big-endian-native-real", typ: 130},
+		{name: "little-endian-native-real", typ: 131, little: true},
+	}
+	for _, encoding := range encodings {
+		for _, extended := range []bool{false, true} {
+			headerSize := 4
+			headerName := "normal"
+			makeSequence := func(payload []byte, count uint16) []byte {
+				if !extended {
+					return bosNormal(encoding.typ, byte(count), payload, encoding.little)
+				}
+				headerSize = 8
+					header := []byte{encoding.typ, 0, 0, 0, 0, 0, 0, 0}
+					if encoding.little {
+						binary.LittleEndian.PutUint16(header[2:4], count)
+						binary.LittleEndian.PutUint32(header[4:8], uint32(len(header)+len(payload)))
+					} else {
+						binary.BigEndian.PutUint16(header[2:4], count)
+						binary.BigEndian.PutUint32(header[4:8], uint32(len(header)+len(payload)))
+					}
+					return append(header, payload...)
+				}
+				return append(bosNormal(encoding.typ, byte(count), payload, encoding.little), []byte{}...)
+			}
+			if extended {
+				headerName = "extended"
+				headerSize = 8
+			}
+			t.Run(encoding.name+"/"+headerName, func(t *testing.T) {
+				valid := makeSequence(bosObject(1, 0, 42, encoding.little), 1)
+				malformedPayload := []byte("42 xxxxx")
+				malformed := makeSequence(malformedPayload, 1)
+				source := append(append([]byte{}, valid...), malformed...)
+				secondStart := len(valid)
+				secondPayload := secondStart + headerSize
+
+				nextLexer := New(source)
+				first, err := nextLexer.Next()
+				if err != nil || first.Kind != BinaryObjectSequence || first.Start.Offset != 0 || first.End.Offset != len(valid) {
+					t.Fatalf("first Next() = %#v, %v; want valid BOS [0,%d)", first, err, len(valid))
+				}
+				_, err = nextLexer.Next()
+				var nextLexErr *LexError
+				if !errors.As(err, &nextLexErr) || !strings.Contains(nextLexErr.Message, "undefined type code 52") {
+					t.Fatalf("second Next() error = %v, want malformed adjacent BOS", err)
+				}
+				if nextLexErr.Position.Offset != secondStart || nextLexErr.Position.Line != 1 || nextLexErr.Position.Column != secondStart+1 {
+					t.Errorf("second BOS error position = %+v, want offset %d", nextLexErr.Position, secondStart)
+				}
+				if nextLexer.off != secondPayload || nextLexer.position().Offset != secondPayload {
+					t.Fatalf("cursor after second BOS error = %d / %+v, want payload offset %d", nextLexer.off, nextLexer.position(), secondPayload)
+				}
+				number, err := nextLexer.Next()
+				if err != nil || number.Kind != Integer || number.Value != int64(42) || number.Start.Offset != secondPayload {
+					t.Fatalf("recovered Next() integer = %#v, %v; want 42 at %d", number, err, secondPayload)
+				}
+				name, err := nextLexer.Next()
+				if err != nil || name.Kind != Name || name.Value != "xxxxx" || name.Start.Offset != secondPayload+3 {
+					t.Fatalf("recovered Next() name = %#v, %v; want xxxxx", name, err)
+				}
+				eof, err := nextLexer.Next()
+				if err != nil || eof.Kind != EOF || eof.Start.Offset != len(source) {
+					t.Fatalf("recovered Next() EOF = %#v, %v; want offset %d", eof, err, len(source))
+				}
+
+				allLexer := New(source)
+				allTokens, allErr := allLexer.All()
+				if allTokens != nil || !errors.As(allErr, &nextLexErr) {
+					t.Fatalf("first All() = %#v, %v; want nil tokens and BOS error", allTokens, allErr)
+				}
+				if nextLexErr.Position.Offset != secondStart || allLexer.off != secondPayload {
+					t.Errorf("All() error position/cursor = %+v / %d, want %d / %d", nextLexErr.Position, allLexer.off, secondStart, secondPayload)
+				}
+				recovered, err := allLexer.All()
+				if err != nil || len(recovered) != 3 {
+					t.Fatalf("All() recovery = %#v, %v; want integer, name, EOF", recovered, err)
+				}
+				if recovered[0].Kind != Integer || recovered[0].Value != int64(42) || recovered[0].Start.Offset != secondPayload ||
+					recovered[1].Kind != Name || recovered[1].Value != "xxxxx" ||
+					recovered[2].Kind != EOF || recovered[2].Start.Offset != len(source) {
+					t.Errorf("All() recovered tokens = %#v, want 42, xxxxx, EOF", recovered)
+				}
+			})
+		}
+	}
+}
