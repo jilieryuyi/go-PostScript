@@ -8534,3 +8534,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 新增 `emptyReadThenDataReader`，序列化提供 `A`、`(0,nil)`、`B` 三次读取。
 - 验证中间空读取清除 `canUnread`，`UnreadByte` 不得重放先前的 `A`；同时文件不进入 EOF/closed 状态，后续 `B` 可正常读取。
 - 测试放在现有 `object/object_test.go`，没有增加测试文件；未改生产代码。
+
+
+## Increment 1819 — flushfile no-progress guard
+
+- 审计发现 `File.Flush` 通过 `io.Copy(io.Discard, f.reader)` drain 输入；底层 Reader 若持续返回 `(0,nil)`，`io.Copy` 可能无界循环。
+- 改为显式读取循环：连续 100 次 `(0,nil)` 返回 `io.ErrNoProgress`；收到数据会重置计数；EOF 标记 drain 完成；非 EOF 错误原样返回；非法 n 返回带上下文错误。
+- 失败时不清除 wrapper pushback 状态；测试先推回 A，触发 100 次空读取后失败，再让 Reader 返回 B+EOF，确认重试成功并丢弃 wrapper 输入。
