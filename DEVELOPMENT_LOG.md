@@ -3267,3 +3267,9 @@
 - 测试合并至 vm/vm_test.go 现有文件操作符测试区域，不新增测试文件。
 - 计划：docs/plans/2026-12-21-write-short-write-atomicity-increment-1621.md。
 - Hosted CI 待验证。
+
+## 2026-12-21 — Increment 1622: writehexstring short-write behavior
+- 为 writehexstring 增加编码输出短写回归用例，使用现有 prefix-only Writer。
+- 验证部分十六进制输出后返回 io.ErrShortWrite，且文件/字符串操作数不被消费。
+- 测试复用 vm/vm_test.go 中写入操作符测试组，不新增测试文件。
+- Hosted CI 待验证。
