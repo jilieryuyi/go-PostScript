@@ -45454,3 +45454,34 @@ func TestIndexAndRollRejectNilExecutionContextsAndStacks(t *testing.T) {
 		t.Run(tc.name+" nil operand stack", func(t *testing.T) { if err := tc.invoke(&ExecutionContext{}); err == nil { t.Fatal("expected nil-stack error") } })
 	}
 }
+
+func TestIndexAndRollErrorClassificationAndAtomicity(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		name string
+		op string
+		values []object.Object
+		wantErr error
+		wantText string
+	}{
+		{name: "index underflow", op: "index", wantErr: ErrStackUnderflow},
+		{name: "roll underflow", op: "roll", values: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}}, wantErr: ErrStackUnderflow},
+		{name: "index negative range", op: "index", values: []object.Object{{Kind: object.IntegerKind, Value: int64(-1)}}, wantText: "rangecheck"},
+		{name: "index excessive range", op: "index", values: []object.Object{{Kind: object.IntegerKind, Value: int64(7)}, {Kind: object.IntegerKind, Value: int64(2)}}, wantText: "rangecheck"},
+		{name: "roll negative count range", op: "roll", values: []object.Object{{Kind: object.IntegerKind, Value: int64(-1)}, {Kind: object.IntegerKind, Value: int64(0)}}, wantText: "rangecheck"},
+		{name: "roll excessive count range", op: "roll", values: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}, {Kind: object.IntegerKind, Value: int64(2)}, {Kind: object.IntegerKind, Value: int64(3)}, {Kind: object.IntegerKind, Value: int64(4)}, {Kind: object.IntegerKind, Value: int64(0)}}, wantText: "rangecheck"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx, err := NewExecutionContext(8, 1, 16)
+			if err != nil { t.Fatal(err) }
+			for _, value := range tc.values { if err := ctx.OperandStack.Push(value); err != nil { t.Fatal(err) } }
+			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			err = registry.Execute(tc.op, ctx)
+			if err == nil { t.Fatal("expected operator error") }
+			if tc.wantErr != nil && !errors.Is(err, tc.wantErr) { t.Fatalf("error=%v; want errors.Is(_, %v)", err, tc.wantErr) }
+			if tc.wantText != "" && !strings.Contains(err.Error(), tc.wantText) { t.Fatalf("error=%v; want %q classification", err, tc.wantText) }
+			if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatalf("failed %s changed operands: before=%#v after=%#v", tc.op, before, ctx.OperandStack.values) }
+		})
+	}
+}
