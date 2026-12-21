@@ -14390,24 +14390,49 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 	t.Run("pushback remains ordered before bytes appended by write", func(t *testing.T) {
 		stream := bytes.NewBufferString("a")
 		file, err := NewFile(stream, stream, nil, FileReadWrite)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		var one [1]byte
-		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' { t.Fatalf("initial Read = %d, %q, %v", n, one[0], err) }
-		if err := file.UnreadByte(); err != nil { t.Fatal(err) }
-		if n, err := file.Write([]byte("b")); n != 1 || err != nil { t.Fatalf("Write = %d, %v; want 1, nil", n, err) }
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+			t.Fatalf("initial Read = %d, %q, %v", n, one[0], err)
+		}
+		if err := file.UnreadByte(); err != nil {
+			t.Fatal(err)
+		}
+		if n, err := file.Write([]byte("b")); n != 1 || err != nil {
+			t.Fatalf("Write = %d, %v; want 1, nil", n, err)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 2 {
+			t.Fatalf("BytesAvailable with pushback and appended byte = %d, %v; want 2, nil", available, err)
+		}
 		var two [2]byte
-		if n, err := file.Read(two[:]); n != 1 || err != nil || two[0] != 'a' { t.Fatalf("Read pushback = %d, %q, %v; want pushed-back a only", n, two[:n], err) }
-		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' { t.Fatalf("Read appended byte = %d, %q, %v; want b", n, one[0], err) }
+		if n, err := file.Read(two[:]); n != 1 || err != nil || two[0] != 'a' {
+			t.Fatalf("Read pushback = %d, %q, %v; want pushed-back a only", n, two[:n], err)
+		}
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
+			t.Fatalf("Read appended byte = %d, %q, %v; want b", n, one[0], err)
+		}
 	})
 	t.Run("zero-byte write does not clear observed EOF", func(t *testing.T) {
 		stream := bytes.NewBufferString("a")
 		file, err := NewFile(stream, stream, nil, FileReadWrite)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		var one [1]byte
-		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' { t.Fatalf("initial Read = %d, %q, %v", n, one[0], err) }
-		if n, err := file.Read(one[:]); n != 0 || err != io.EOF { t.Fatalf("EOF Read = %d, %v; want 0, EOF", n, err) }
-		if n, err := file.Write(nil); n != 0 || err != nil { t.Fatalf("zero-byte Write = %d, %v; want 0, nil", n, err) }
-		if n, err := file.Read(one[:]); n != 0 || err != io.EOF { t.Fatalf("Read after zero-byte Write = %d, %v; want stable EOF", n, err) }
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+			t.Fatalf("initial Read = %d, %q, %v", n, one[0], err)
+		}
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("EOF Read = %d, %v; want 0, EOF", n, err)
+		}
+		if n, err := file.Write(nil); n != 0 || err != nil {
+			t.Fatalf("zero-byte Write = %d, %v; want 0, nil", n, err)
+		}
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read after zero-byte Write = %d, %v; want stable EOF", n, err)
+		}
 	})
 }
 
