@@ -46364,3 +46364,59 @@ func TestDictStackWithEmptyDictionaryStackReturnsEmptySharedView(t *testing.T) {
 		t.Fatalf("empty result view access restriction not shared with destination: %v", array.Access())
 	}
 }
+
+
+func TestDictStackDestinationAndDictionaryMutationsRemainVisibleThroughView(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(1, 2, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dictionary, err := object.NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := dictionary.Put(object.Object{Kind: object.LiteralNameKind, Value: "before"}, object.Object{Kind: object.IntegerKind, Value: int64(1)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.DictionaryStack.Push(dictionary); err != nil {
+		t.Fatal(err)
+	}
+	array, err := object.NewArray(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: array}); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("dictstack", context); err != nil {
+		t.Fatalf("dictstack: %v", err)
+	}
+	result, err := context.OperandStack.Peek(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	view, ok := result.Value.(*object.Array)
+	if !ok || view == nil || view.Len() != 1 {
+		t.Fatalf("dictstack result = %#v; want one-element array view", result.Value)
+	}
+
+	replacement, err := object.NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := array.Put(0, object.Object{Kind: object.DictionaryKind, Value: replacement}); err != nil {
+		t.Fatalf("mutate destination array: %v", err)
+	}
+	if got, err := view.Get(0); err != nil || got.Kind != object.DictionaryKind || got.Value != replacement {
+		t.Fatalf("destination mutation not visible through result view: %#v, %v", got, err)
+	}
+
+	if err := replacement.Put(object.Object{Kind: object.LiteralNameKind, Value: "after"}, object.Object{Kind: object.IntegerKind, Value: int64(2)}); err != nil {
+		t.Fatal(err)
+	}
+	entry, found, err := replacement.Get(object.Object{Kind: object.LiteralNameKind, Value: "after"})
+	if err != nil || !found || entry.Value != int64(2) {
+		t.Fatalf("dictionary mutation not retained by object referenced through view: %#v found=%v err=%v", entry, found, err)
+	}
+}
