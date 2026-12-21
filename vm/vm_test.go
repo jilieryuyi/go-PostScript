@@ -42052,4 +42052,18 @@ func TestCompositeAccessRestrictionsPropagateAcrossViews(t *testing.T) {
 	if _, err := view.Get(0); err == nil {
 		t.Fatal("array view remained readable after parent became executeonly")
 	}
+
+	t.Run("zero-value array views initialize shared access state", func(t *testing.T) {
+		var zero object.Array
+		view, err := zero.Slice(0, 0)
+		if err != nil {
+			t.Fatalf("slice zero-value array: %v", err)
+		}
+		if err := zero.SetAccess(object.ReadOnly); err != nil {
+			t.Fatalf("restrict zero-value array: %v", err)
+		}
+		if view.Access() != object.ReadOnly {
+			t.Fatalf("zero-value array view access = %v, want ReadOnly", view.Access())
+		}
+	})
 }
