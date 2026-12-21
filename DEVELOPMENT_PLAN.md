@@ -4752,3 +4752,13 @@
 - Status: regression coverage committed; validation pending.
 - Source commit: 59378d3b7c806c6e8e52f7cf6635624704d406c8.
 - Plan: docs/plans/2026-12-21-vm-closefile-terminal-retry-increment-1787.md.
+
+## Increment 1788 — readhexstring odd-nibble EOF close-error atomicity
+- [x] Audited existing readstring/readhexstring/readline EOF and auto-close coverage.
+- [x] Added an odd-nibble readhexstring case to TestFileStringReadersPropagateCloseErrorsAfterPartialEOF in vm/vm_test.go.
+- [x] Reused the table assertions for propagated close error, unchanged destination/operands, terminal file state, and exactly-once close across retry.
+- [ ] Run gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Monitor hosted CI and repair evidenced failures.
+- Status: regression coverage committed; validation pending.
+- Source commit: 9f8645ae820cef9d9b156ea0af859a458aa73ea8.
+- Plan: docs/plans/2026-12-21-vm-readhexstring-odd-nibble-eof-close-increment-1788.md.
