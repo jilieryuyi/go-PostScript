@@ -4969,3 +4969,9 @@
 - Verified the failed UnreadByte attempt leaves the File in stable EOF state.
 - Reused deferredErrorLenReader and object/object_test.go; no production change or additional test file.
 - Test execution, race/fuzz/Vet/coverage, and hosted CI validation remain pending.
+
+## 2026-12-22 — Increment 1840: multi-byte deferred error and UnreadByte ordering
+- Added regression for a multi-byte Read returning data together with a one-shot non-EOF error.
+- Verified UnreadByte can replay the final returned byte, that replay is delivered before the deferred error, and that the error survives pushback consumption.
+- Reused dataAndErrorReader and object/object_test.go; no production change or additional test file.
+- Test execution, race/fuzz/Vet/coverage, and hosted CI validation remain pending.
