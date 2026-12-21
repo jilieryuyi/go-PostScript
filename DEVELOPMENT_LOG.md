@@ -4981,3 +4981,9 @@
 - Verified that reading a pushed-back byte restores one UnreadByte opportunity and that replay does not disturb the next underlying byte.
 - Reused object/object_test.go; no production change or additional test file.
 - Test execution, race/fuzz/Vet/coverage, and hosted CI validation remain pending.
+
+## 2026-12-22 — Increment 1842: larger-buffer pushback and deferred error ordering
+- Added regression where a one-shot reader returns a byte and a non-EOF error together, then the byte is unread and read into a larger destination.
+- Verified the wrapper returns only the pushed-back byte, preserves the deferred error for the next call, and exposes the underlying reader's subsequent result after error delivery.
+- Reused object/object_test.go; no production change or additional test file.
+- Test execution, race/fuzz/Vet/coverage, and hosted CI validation remain pending.
