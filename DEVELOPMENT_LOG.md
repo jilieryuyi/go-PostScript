@@ -3226,3 +3226,11 @@
 - 测试集中在 vm/vm_test.go，不新增测试文件。
 - 计划：docs/plans/2026-12-21-readstring-zero-length-rangecheck-increment-1616.md。
 - Hosted CI 待验证。
+
+## 2026-12-21 — Increment 1617: readline full-buffer rangecheck
+- 对照 Adobe PostScript Language Reference 第三版 readline 定义，确认目标字符串在读到行终止符前填满时必须返回 rangecheck。
+- 修正 readline：缓冲区填满且尚未遇到 CR/LF 时返回 rangecheck，不修改目标字符串和操作数栈。
+- 更新边界测试，验证错误后输入流仍从下一个未读取字节继续，可使用更大的字符串读取剩余行。
+- 测试集中在 vm/vm_test.go，不新增测试文件。
+- 计划：docs/plans/2026-12-21-readline-full-buffer-rangecheck-increment-1617.md。
+- Hosted CI 待验证。

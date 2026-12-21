@@ -3126,3 +3126,11 @@
 - [x] Reuse vm/vm_test.go; no new test file.
 - [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and Lexer/Parser 100% statement coverage.
 - Plan: docs/plans/2026-12-21-readstring-zero-length-rangecheck-increment-1616.md.
+
+## Increment 1617 — readline rangechecks a full unterminated buffer
+- [x] Return rangecheck when the destination fills before a line terminator is read.
+- [x] Keep destination and operand stack unchanged on rangecheck.
+- [x] Verify the remaining stream can be read with a larger destination.
+- [x] Reuse vm/vm_test.go; no new test file.
+- [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and Lexer/Parser 100% statement coverage.
+- Plan: docs/plans/2026-12-21-readline-full-buffer-rangecheck-increment-1617.md.

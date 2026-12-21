@@ -29746,7 +29746,7 @@ func TestReadLineOperatorTerminatorsAndBoundaries(t *testing.T) {
 	}
 }
 
-func TestReadLinePreservesByteAfterBareCRAndStopsAtBufferLimit(t *testing.T) {
+func TestReadLinePreservesByteAfterBareCRAndRejectsFullBuffer(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	context, err := NewExecutionContext(8, 4, 100)
 	if err != nil {
@@ -29760,28 +29760,46 @@ func TestReadLinePreservesByteAfterBareCRAndStopsAtBufferLimit(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	readLine := func(capacity int) (string, bool) {
+	readLine := func(capacity int) (string, bool, error) {
 		t.Helper()
 		context.OperandStack.values = nil
 		target := object.NewString(make([]byte, capacity))
 		_ = context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file})
 		_ = context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: target})
-		if err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "readline", Executable: true}}}); err != nil {
-			t.Fatal(err)
+		before := append([]object.Object(nil), context.OperandStack.values...)
+		err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "readline", Executable: true}}})
+		if err != nil {
+			if !reflect.DeepEqual(context.OperandStack.values, before) {
+				t.Fatal("readline rangecheck changed operands")
+			}
+			got, bytesErr := target.Bytes()
+			if bytesErr != nil || !bytes.Equal(got, make([]byte, capacity)) {
+				t.Fatalf("readline rangecheck changed target: %q, %v", got, bytesErr)
+			}
+			return "", false, err
 		}
-		flag, _ := context.OperandStack.Pop()
-		result, _ := context.OperandStack.Pop()
-		data, _ := result.Value.(*object.String).Bytes()
-		return string(data), flag.Value.(bool)
+		flag, err := context.OperandStack.Pop()
+		if err != nil {
+			return "", false, err
+		}
+		result, err := context.OperandStack.Pop()
+		if err != nil {
+			return "", false, err
+		}
+		data, err := result.Value.(*object.String).Bytes()
+		if err != nil {
+			return "", false, err
+		}
+		return string(data), flag.Value.(bool), nil
 	}
-	if got, terminated := readLine(3); got != "abc" || terminated {
-		t.Fatalf("truncated line = %q, %v; want abc, false", got, terminated)
+	if _, _, err := readLine(3); err == nil || !strings.Contains(err.Error(), "rangecheck") {
+		t.Fatalf("readline with full buffer error = %v; want rangecheck", err)
 	}
-	if got, terminated := readLine(8); got != "def" || !terminated {
-		t.Fatalf("remainder line = %q, %v; want def, true", got, terminated)
+	if got, terminated, err := readLine(8); err != nil || got != "def" || !terminated {
+		t.Fatalf("remainder line = %q, %v, %v; want def, true, nil", got, terminated, err)
 	}
-	if got, terminated := readLine(8); got != "Z" || !terminated {
-		t.Fatalf("byte after bare CR = %q, %v; want Z, true", got, terminated)
+	if got, terminated, err := readLine(8); err != nil || got != "Z" || !terminated {
+		t.Fatalf("byte after bare CR = %q, %v, %v; want Z, true, nil", got, terminated, err)
 	}
 }
 
