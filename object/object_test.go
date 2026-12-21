@@ -14721,3 +14721,87 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 		}
 	})
 }
+
+
+type contractReader struct {
+	data []byte
+	count int
+	calls int
+}
+
+func (r *contractReader) Read(p []byte) (int, error) {
+	r.calls++
+	if r.count != 0 {
+		return r.count, nil
+	}
+	n := copy(p, r.data)
+	r.data = r.data[n:]
+	return n, nil
+}
+
+type contractWriter struct {
+	count int
+}
+
+func (w *contractWriter) Write(p []byte) (int, error) {
+	return w.count, nil
+}
+
+func TestFileValidatesHostReaderAndWriterCounts(t *testing.T) {
+	t.Run("reader rejects negative and oversized counts", func(t *testing.T) {
+		for _, count := range []int{-1, 2} {
+			reader := &contractReader{count: count}
+			file, err := NewFile(reader, nil, nil, FileReadOnly)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var one [1]byte
+			if n, err := file.Read(one[:]); n != 0 || err == nil {
+				t.Fatalf("Read with count %d = %d, %v; want contract error", count, n, err)
+			}
+		}
+	})
+
+	t.Run("pending byte is restored after invalid reader count", func(t *testing.T) {
+		reader := &contractReader{data: []byte("a")}
+		file, err := NewFile(reader, nil, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+			t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+		}
+		if err := file.UnreadByte(); err != nil {
+			t.Fatal(err)
+		}
+		reader.count = 2 // The pending-byte path gives the reader a one-byte slice.
+		var two [2]byte
+		if n, err := file.Read(two[:]); n != 0 || err == nil {
+			t.Fatalf("Read with invalid post-pushback count = %d, %v; want contract error", n, err)
+		}
+		reader.count = 0
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+			t.Fatalf("Read restored pushback = %d, %q, %v; want 1, a, nil", n, one[0], err)
+		}
+	})
+
+	t.Run("writer rejects invalid counts and normalizes short writes", func(t *testing.T) {
+		for _, count := range []int{-1, 3} {
+			file, err := NewFile(nil, &contractWriter{count: count}, nil, FileWriteOnly)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if n, err := file.Write([]byte("ab")); n != 0 || err == nil {
+				t.Fatalf("Write with count %d = %d, %v; want contract error", count, n, err)
+			}
+		}
+		file, err := NewFile(nil, &contractWriter{count: 1}, nil, FileWriteOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if n, err := file.Write([]byte("ab")); n != 1 || !errors.Is(err, io.ErrShortWrite) {
+			t.Fatalf("short Write = %d, %v; want 1, ErrShortWrite", n, err)
+		}
+	})
+}
