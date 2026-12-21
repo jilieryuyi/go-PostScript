@@ -4951,3 +4951,9 @@
 - Asserted the call returns (0, nil), preserves the pushed-back byte, deferred error, and available-byte count, then preserves subsequent delivery ordering.
 - Reused the existing deferredErrorLenReader fixture and object/object_test.go; no new test file or production change.
 - Test execution, race/fuzz/Vet/coverage, and hosted CI validation remain pending.
+
+## 2026-12-22 — Increment 1837: File zero-length Read preserves UnreadByte eligibility
+- Added regression for a zero-length Read between a successful byte read and UnreadByte.
+- Verified the empty Read returns (0, nil), preserves the last-byte replay capability, and allows the same byte to be unread and read again.
+- Reused bytes.Reader and object/object_test.go; no production change or additional test file.
+- Test execution, race/fuzz/Vet/coverage, and hosted CI validation remain pending.
