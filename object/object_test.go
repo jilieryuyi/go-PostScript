@@ -15293,6 +15293,25 @@ func TestFileValidatesHostReaderAndWriterCounts(t *testing.T) {
 		}
 	})
 
+	t.Run("invalid reader count clears previous unread eligibility", func(t *testing.T) {
+		reader := &contractReader{data: []byte("a")}
+		file, err := NewFile(reader, nil, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+			t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+		}
+		reader.count = 2
+		if n, err := file.Read(one[:]); n != 0 || err == nil {
+			t.Fatalf("Read with invalid count = %d, %v; want contract error", n, err)
+		}
+		if err := file.UnreadByte(); err == nil {
+			t.Fatal("UnreadByte succeeded after invalid reader count; want previous byte eligibility cleared")
+		}
+	})
+
 	t.Run("pending byte is restored after invalid reader count", func(t *testing.T) {
 		reader := &contractReader{data: []byte("a")}
 		file, err := NewFile(reader, nil, nil, FileReadOnly)
