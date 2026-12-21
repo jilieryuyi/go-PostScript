@@ -1353,3 +1353,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Formatting, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - Source commit(s): 6f7b9609fd657bcea7d09922e376889df2d5d7dc.
 - Plan archive: docs/plans/2026-12-22-nested-access-restriction-increment-1925.md.
+
+
+## Increment 1927 — IMPLEMENTED / VALIDATION PENDING
+- [x] Dictionary.Entries no longer exposes entry snapshots for ExecuteOnly or NoAccess dictionaries.
+- [x] ReadWrite and ReadOnly snapshots remain detached; covered by object/dictionary_test.go.
+- [x] Audited VM forall call site; explicit access validation already precedes Entries.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI.
+- Production commit: bc3f3e5047b280a0e3255d11beea1385ce0bae12; test commit: 138f30b8163b6030ef69ed2291af7f640d56ca55.
+- Plan archive: docs/plans/2026-12-22-dictionary-entries-access-control-increment-1927.md.
