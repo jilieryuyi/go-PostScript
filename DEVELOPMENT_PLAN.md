@@ -4802,3 +4802,13 @@
 - Status: regression coverage committed; validation pending.
 - Source commits: 697f9a77dfdcb85223199d6a6285fbf64ddb1f47, 3ce36b246bb222807b08df85f24a5a588faf14fe.
 - Plan: docs/plans/2026-12-21-vm-readline-string-reader-pushback-increment-1792.md.
+
+ 
+## Increment 1793 — readline bare-CR pushback shared with read
+- [x] Audited the shared File stream path used by readline and the single-byte read operator.
+- [x] Added TestReadLineThenReadConsumesBareCRPushback to vm/vm_test.go.
+- [x] Verified readline returns the line and pushes back the non-LF lookahead byte after bare CR.
+- [x] Verified the next read returns that exact byte with true, and the subsequent read observes EOF and closes exactly once.
+- [ ] Run gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Monitor hosted CI and repair any evidenced failures; prior runs #5153–#5157 are still queued.
+- Status: regression test committed; validation pending.
