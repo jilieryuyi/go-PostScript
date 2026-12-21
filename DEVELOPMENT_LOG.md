@@ -2609,3 +2609,11 @@
 - Added result-stack overflow atomicity coverage for both operators.
 - Reused vm/vm_test.go; no production code changes.
 - Hosted CI validation pending.
+
+
+## 2026-12-21 — Increment 1558 interval cross-type validation
+- Added getinterval non-composite container rejection and stack atomicity coverage.
+- Added both array/string putinterval mismatch directions.
+- Asserted operand-stack and destination backing-data preservation on failure.
+- Reused vm/vm_test.go; no production changes.
+- Hosted CI validation pending.
