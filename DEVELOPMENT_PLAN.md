@@ -3023,3 +3023,11 @@
 - [x] Keep integration tests in existing vm/vm_test.go.
 - [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and Lexer/Parser 100% statement coverage.
 - Plan: docs/plans/2026-12-21-file-stream-deferred-error-increment-1603.md.
+
+## Increment 1604 — host I/O contract validation
+- [x] Reject negative and oversized host Reader counts on normal and pushback paths.
+- [x] Restore pending pushback when a host Reader violates its count contract.
+- [x] Reject invalid Writer counts and normalize short writes with nil error to io.ErrShortWrite.
+- [x] Group malformed I/O regression tests in object/object_test.go.
+- [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and Lexer/Parser 100% statement coverage.
+- Plan: docs/plans/2026-12-21-host-io-contracts-increment-1604.md.
