@@ -2794,3 +2794,5 @@
 - Added consolidated VM regression coverage for literal arrays and unresolved executable names.
 - Confirmed intended boundary: bind does not recurse into literal arrays and does not replace names that do not resolve to operators.
 - Hosted CI validation pending.
+
+- Increment 1581 follow-up: added end-to-end coverage for binding an executable reference array emitted by binary object sequence conversion.
