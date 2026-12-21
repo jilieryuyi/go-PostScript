@@ -6218,3 +6218,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Local gofmt, focused/full tests, Race, Fuzz, Vet, and coverage remain unexecuted.
 - [ ] Hosted CI acceptance pending.
 - Plan: docs/plans/2026-12-22-string-copy-destination-access-precedence-increment-1980.md.
+
+
+## Increment 1981 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added string copy empty-source, exact-fit, and undersized-destination boundary cases.
+- [x] Verified successful destination identity, failed stack preservation, and destination byte contents.
+- [x] Reused vm/vm_test.go; no new test file.
+- [ ] Local gofmt, focused/full tests, Race, Fuzz, Vet, and coverage remain unexecuted.
+- [ ] Hosted CI acceptance pending.
+- Plan: docs/plans/2026-12-22-string-copy-length-boundaries-increment-1981.md.

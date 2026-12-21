@@ -1939,3 +1939,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Local formatting/tests/Race/Fuzz/Vet/coverage not executed.
 - [ ] Hosted CI acceptance pending.
 - Plan: docs/plans/2026-12-22-string-copy-destination-access-precedence-increment-1980.md.
+
+
+## Increment 1981 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added grouped string copy length-boundary regressions.
+- [x] Empty and exact-fit cases assert success; undersized case asserts error and stack preservation.
+- [ ] Local formatting/tests/Race/Fuzz/Vet/coverage not executed.
+- [ ] Hosted CI acceptance pending.
+- Plan: docs/plans/2026-12-22-string-copy-length-boundaries-increment-1981.md.
