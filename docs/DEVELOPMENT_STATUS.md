@@ -9024,3 +9024,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、`go test ./vm`、`go test ./...`、Race、Fuzz、Vet、Lexer/Parser 覆盖率：等待 CI 实际结果。
 - [ ] Hosted CI：Go CI #5187 / #5188 均 queued，尚无测试结果；持续跟踪并修复有证据的失败。
 - 代码提交：`3b3fe37`、`1e7e412`；计划状态更新：`6a3d803`。当前增量完成度：实现与回归测试 100%，验证/CI 验收待完成。
+
+
+### Increment 1813 follow-up — read and readline coverage
+
+- [x] 补充 `read` EOF 关闭失败及终态重试测试。
+- [x] 补充 `readline` EOF 关闭失败测试，验证目标字符串与操作数栈原子性及重试 EOF 结果。
+- [x] `read` / `readstring` / `readhexstring` / `readline` 四个读取运算符均有覆盖；集中在 `vm/vm_test.go`。
+- [ ] 格式化、完整测试、Race、Fuzz、Vet、Lexer/Parser 覆盖率和 CI 仍待执行结果。
+- 新提交：`48426bb`、`2d53a2b`、`b4f49c7`；计划更新：`7b79bad`。实现与回归覆盖完成度 100%，验收未完成。
+- Go CI #5190（run `50847602699`）针对 `2d53a2b` queued；`b4f49c7` 后续提交的运行待确认。
