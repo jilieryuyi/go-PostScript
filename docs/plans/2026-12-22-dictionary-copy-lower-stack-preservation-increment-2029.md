@@ -11,10 +11,11 @@ Strengthen the VM dictionary-copy access-precedence regression so failure atomic
 - Do not create a new test file or change production code unless the regression exposes a defect.
 
 ## Acceptance
-- [ ] Both destination-write and source-read precedence cases preserve the complete stack prefix and copy operands.
-- [ ] Destination entries remain unchanged when inspectable.
-- [ ] Existing test file is reused.
-- [ ] gofmt, focused/full tests, Race, Fuzz, Vet, coverage, and hosted CI verified where available.
+- [x] Both destination-write and source-read precedence cases now include a lower unrelated sentinel; the complete stack snapshot is compared after rejection.
+- [x] Destination entries remain unchanged in the readable full-capacity case; ReadOnly destination remains uninspectable through Entries by contract.
+- [x] Reused `TestDictionaryCopyAccessPrecedenceOverSourceAndCapacityErrors` in `vm/vm_test.go`; no new test file and no production change.
+- [x] Rewrote the touched test function in gofmt style.
+- [ ] Focused/full tests, Race, Fuzz, Vet, coverage, and hosted CI terminal results.
 
 ## Status
-Plan created; regression expansion pending. Runtime validation is not yet available in this GitHub editing workflow.
+Regression expansion committed on `main` (`9e4b53c`, formatting follow-up `24624c2`). Runtime validation is not yet available in this GitHub editing workflow; no test pass is claimed.
