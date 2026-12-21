@@ -2314,3 +2314,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Test remains grouped in vm/vm_test.go; no production change or additional test file.
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
 - [ ] Hosted CI terminal result pending; Go CI run #5467 (`50913006862`) is queued on source commit `5da96a5e294c3711118cfbc1117331b725ab2207`.
+
+## Increment 2019 — IMPLEMENTED / VALIDATION PENDING
+- [x] Array and string constructors reject malformed String, unsigned integer, and nil payloads tagged as IntegerKind.
+- [x] Both constructors reject RealKind lengths.
+- [x] Every failure preserves the complete operand stack, including lower sentinel operands.
+- [x] Tests remain grouped in vm/vm_test.go; no production change or additional test file.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
+- [ ] Hosted CI terminal result pending for the source commit.
