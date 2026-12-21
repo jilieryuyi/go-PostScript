@@ -19872,7 +19872,7 @@ func TestFileReadWriteSharedFailedFlushPreservesPushbackAfterPublishingBytes(t *
 		t.Fatal(err)
 	}
 
-	var data [3]byte
+	var data [4]byte
 	if n, err := file.Read(data[:]); n != 3 || err != nil || string(data[:]) != "old" {
 		t.Fatalf("initial data+EOF Read = %d, %q, %v; want 3, old, nil", n, data[:n], err)
 	}
