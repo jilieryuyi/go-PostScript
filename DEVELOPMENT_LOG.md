@@ -3164,3 +3164,12 @@
 - 复用 object/object_test.go 中的 failingDiscardReader 与 flushTestWriter。
 - 提交：ba70377；计划：docs/plans/2026-12-21-readwrite-flush-failure-increment-1609.md。
 - Hosted CI 待验证。
+
+## 2026-12-21 — Increment 1610: ReadWrite input discard failure
+- 增加 ReadWrite 文件在输出 Flush 成功、输入 Discard 失败时的回归测试。
+- 同时覆盖 Discard 返回具体错误与短计数且无错误（映射为 io.ErrUnexpectedEOF）。
+- 验证输出 Flush 恰好执行一次、输入 Discard 被调用，并且失败后 wrapper pushback 字节仍可读取。
+- 复用 object/object_test.go 中已有的 failingDiscardReader 和 flushTestWriter；没有新增测试文件。
+- 生产实现无需修改，本轮补齐 ReadWrite 输入侧失败路径的回归保护。
+- 计划：docs/plans/2026-12-21-readwrite-input-discard-failure-increment-1610.md。
+- Hosted CI 待验证。

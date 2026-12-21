@@ -14828,6 +14828,53 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 		}
 	})
 
+
+	t.Run("read-write input discard failure preserves pushback after output flush", func(t *testing.T) {
+		discardErr := errors.New("read-write input discard failed")
+		cases := []struct {
+			name       string
+			discardN   int
+			discardErr error
+			wantErr    error
+		}{
+			{name: "discard error", discardErr: discardErr, wantErr: discardErr},
+			{name: "partial discard", discardN: 0, wantErr: io.ErrUnexpectedEOF},
+		}
+		for _, tc := range cases {
+			t.Run(tc.name, func(t *testing.T) {
+				reader := &failingDiscardReader{
+					Reader:     strings.NewReader("ab"),
+					discardN:   tc.discardN,
+					discardErr: tc.discardErr,
+				}
+				writer := &flushTestWriter{}
+				file, err := NewFile(reader, writer, nil, FileReadWrite)
+				if err != nil {
+					t.Fatal(err)
+				}
+				var one [1]byte
+				if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+					t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+				}
+				if err := file.UnreadByte(); err != nil {
+					t.Fatal(err)
+				}
+				if err := file.Flush(); !errors.Is(err, tc.wantErr) {
+					t.Fatalf("Flush error = %v, want %v", err, tc.wantErr)
+				}
+				if writer.flushes != 1 {
+					t.Fatalf("writer flush count = %d, want 1 before input discard failure", writer.flushes)
+				}
+				if reader.discardCalls != 1 {
+					t.Fatalf("input discard calls = %d, want 1", reader.discardCalls)
+				}
+				if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+					t.Fatalf("Read after failed input discard = %d, %q, %v; want preserved byte a", n, one[0], err)
+				}
+			})
+		}
+	})
+
 	t.Run("writer without buffering", func(t *testing.T) {
 		file, err := NewFile(nil, &bytes.Buffer{}, nil, FileWriteOnly)
 		if err != nil {
