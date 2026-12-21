@@ -5523,3 +5523,11 @@
 - 测试提交：3a11d7cb32c7a3cf9a6220a909db4d2b96ace432。
 - 未声称本地 Go 测试、gofmt、Race、Fuzz 或 Vet 已运行；等待 CI。
 - 归档：docs/plans/2026-12-22-parsed-source-forall-alias-snapshot-increment-1954.md。
+
+## 2026-12-22 — Increment 1955: parsed-source forall alias access restriction
+- 在 vm/vm_test.go 增加源码级测试：`/items [30 40] def items { items readonly } forall`。
+- 验证过程执行期间通过 userdict 别名收紧共享数组权限，不影响本轮 forall 快照产出 30、40；执行后 ReadOnly 持续生效，后续写入被拒绝，ExecutionStack 清空。
+- 代码提交：23bb8e1da6575a8f3faf28f1b077399a87fda8cc。
+- 审计确认已有底层测试覆盖 detached procedure snapshot、复合对象身份、owner/child 权限隔离及嵌套 Execute 错误行为；本轮未做无依据的实现改动。
+- 未声称本地 Go 测试、gofmt、Race、Fuzz 或 Vet 已运行；等待 CI。
+- 归档：docs/plans/2026-12-22-parsed-source-forall-alias-access-increment-1955.md。
