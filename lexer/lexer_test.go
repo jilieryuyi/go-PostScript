@@ -14909,3 +14909,86 @@ func TestLexBOSRecoveryContinuesIntoFollowingSequence(t *testing.T) {
 	}
 }
 
+
+
+func TestLexBinaryObjectSequenceAllCharacterDataBoundaryErrors(t *testing.T) {
+	for _, encoding := range []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"big-endian", 128, false},
+		{"little-endian", 129, true},
+		{"big-endian-native-real", 130, false},
+		{"little-endian-native-real", 131, true},
+	} {
+		t.Run(encoding.name, func(t *testing.T) {
+			tests := []struct {
+				name       string
+				topLevel   uint16
+				payload    []byte
+				wantError  string
+			}{
+				{
+					name:      "character data overlaps object record",
+					topLevel:  1,
+					payload:   bosObject(5, 1, 0, encoding.little),
+					wantError: "overlaps string or name data",
+				},
+				{
+					name:      "maximum offset does not wrap",
+					topLevel:  1,
+					payload:   bosObject(5, 1, 0xffffffff, encoding.little),
+					wantError: "string offset is outside sequence bounds",
+				},
+				{
+					name:      "offset plus maximum length does not wrap",
+					topLevel:  1,
+					payload:   bosObject(5, 0xffff, 0xfffffffe, encoding.little),
+					wantError: "string offset is outside sequence bounds",
+				},
+				{
+					name:      "maximum length exceeds available payload",
+					topLevel:  1,
+					payload:   append(bosObject(5, 0xffff, 8, encoding.little), bosObject(1, 0, 0, encoding.little)...),
+					wantError: "string offset is outside sequence bounds",
+				},
+				{
+					name:      "unreachable invalid record",
+					topLevel:  1,
+					payload:   append(bosObject(1, 0, 7, encoding.little), bosObject(127, 0, 0, encoding.little)...),
+					wantError: "undefined type code",
+				},
+				{
+					name:      "top-level count includes character data",
+					topLevel:  3,
+					payload:   append(append(bosObject(5, 8, 16, encoding.little), bosObject(1, 0, 0, encoding.little)...), []byte("abcdefgh")...),
+					wantError: "top-level object count exceeds object-record region",
+				},
+			}
+			for _, tc := range tests {
+				t.Run(tc.name, func(t *testing.T) {
+					input := bosNormal(encoding.tokenType, tc.topLevel, tc.payload, encoding.little)
+					l := New(input)
+					tokens, err := l.All()
+					var lexErr *LexError
+					if err == nil || !errors.As(err, &lexErr) {
+						t.Fatalf("All() = %#v, %v; want positioned BOS validation error", tokens, err)
+					}
+					if !strings.Contains(lexErr.Message, tc.wantError) {
+						t.Errorf("All() error = %q, want substring %q", lexErr.Message, tc.wantError)
+					}
+					if tokens != nil {
+						t.Errorf("All() returned partial tokens %#v; want nil", tokens)
+					}
+					if l.off != 4 || l.position() != (Position{Offset: 4, Line: 1, Column: 5}) {
+						t.Errorf("All() rollback = offset %d position %+v; want BOS payload boundary", l.off, l.position())
+					}
+					if !bytes.Equal(l.src[l.off:], tc.payload) {
+						t.Errorf("All() changed unread payload: got %v, want %v", l.src[l.off:], tc.payload)
+					}
+				})
+			}
+		})
+	}
+}
