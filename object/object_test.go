@@ -14626,13 +14626,19 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 
 	t.Run("input flush discards wrapper pushback", func(t *testing.T) {
 		file, err := NewFile(strings.NewReader("ab"), nil, nil, FileReadOnly)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		var one [1]byte
 		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
 			t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
 		}
-		if err := file.UnreadByte(); err != nil { t.Fatal(err) }
-		if err := file.Flush(); err != nil { t.Fatalf("Flush: %v", err) }
+		if err := file.UnreadByte(); err != nil {
+			t.Fatal(err)
+		}
+		if err := file.Flush(); err != nil {
+			t.Fatalf("Flush: %v", err)
+		}
 		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
 			t.Fatalf("Read after flush = %d, %q, %v; want 1, b, nil", n, one[0], err)
 		}
