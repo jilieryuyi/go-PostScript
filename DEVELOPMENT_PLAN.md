@@ -3199,3 +3199,12 @@
 - [x] Asserted that flushfile flushes output, drains input through EOF, consumes the file operand, and leaves the file/resource open.
 - [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and required coverage checks; fix any evidenced failures without stopping subsequent work.
 - Plan: docs/plans/2026-12-21-readwrite-flushfile-semantics-increment-1625.md.
+
+
+## Increment 1626 — flushfile input no-progress handling
+- [x] Confirmed input draining delegates repeated zero-byte reads to io.Copy, which reports io.ErrNoProgress.
+- [x] Added a regression using a reader that returns one byte and then repeatedly returns (0, nil).
+- [x] Asserted Flush reports io.ErrNoProgress, leaves the file open, preserves pushback, and does not synthesize EOF.
+- [x] Reused object/object_test.go and its existing File flush test group; no new test file.
+- [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and required coverage gates; fix reproduced failures while continuing development.
+- Plan: docs/plans/2026-12-21-flushfile-input-no-progress-increment-1626.md.
