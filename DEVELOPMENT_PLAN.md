@@ -5439,3 +5439,11 @@
 - [x] Test commit: `823381157314de1bd5740378e0cd9761ba76517a`; plan commit: `8c9ba29a749262c2e042c61eab0b36ebafee6e3c`. Validation pending.
 - Plan: `docs/plans/2026-12-22-shared-flush-publish-error-preserves-pushback-increment-1878.md`.
 
+
+## Increment 1879 — partial shared Write error preserves pushback
+- [x] Added a regression to existing `object/object_test.go`, reusing `sharedPartialWriteErrorStream`.
+- [x] Covers data+deferred EOF, UnreadByte, positive partial shared Write plus original writer error, retained pushback, reopened read side, ordered reads, and EOF.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [x] Test commit: `59685bac9ee7b46892793e02b8a0f2de2e228517`; plan commit: `bc485f0f3a766ea18e1a6b59cda22898aa3c0172`. Validation pending.
+- Plan: `docs/plans/2026-12-22-partial-shared-write-error-preserves-pushback-increment-1879.md`.
+
