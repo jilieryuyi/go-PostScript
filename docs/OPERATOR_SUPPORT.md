@@ -81,3 +81,12 @@ Normative basis: Adobe *PostScript Language Reference*, Third Edition, `round` e
 | `atan` | 1 | Arithmetic | tested | Four quadrants, all cardinal axes, positive/negative real-zero numerator cases, and negative real-zero denominator cases are exercised in the existing `vm/vm_test.go` table; result is expressed in degrees. | Complete PLRM error taxonomy and remaining arithmetic-domain cross-operator audit before `conformant`. |
 
 Normative basis: Adobe *PostScript Language Reference*, Third Edition, `atan` entry (PDF page 549): https://www.adobe.com/jp/print/postscript/pdfs/PLRM.pdf#page=549. This is an operator-level regression checkpoint, not a claim that the full arithmetic domain is conformant.
+
+
+## Increment 1537 — `exp` signed-zero checkpoint
+
+| Operator | LanguageLevel | Domain | Status | Verified behavior | Remaining work |
+| --- | --- | --- | --- | --- | --- |
+| `exp` | 1 | Arithmetic | tested | Signed-zero base cases for positive odd/even integer exponents; negative-zero sign preserved for odd power. | Complete PLRM domain/range and error taxonomy audit before `conformant`. |
+
+Normative reference: Adobe *PostScript Language Reference*, Third Edition, `exp` operator entry: https://www.adobe.com/jp/print/postscript/pdfs/PLRM.pdf#page=551. This is a targeted semantic checkpoint only.

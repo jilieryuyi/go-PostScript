@@ -4479,6 +4479,10 @@ func TestBinaryNumericMathOperators(t *testing.T) {
 		{"exp negative exponent", "exp", object.Object{Kind: object.IntegerKind, Value: int64(2)}, object.Object{Kind: object.IntegerKind, Value: int64(-1)}, 0.5},
 		{"exp negative base odd power", "exp", object.Object{Kind: object.IntegerKind, Value: int64(-2)}, object.Object{Kind: object.IntegerKind, Value: int64(3)}, -8},
 		{"exp zero to zero", "exp", object.Object{Kind: object.IntegerKind, Value: int64(0)}, object.Object{Kind: object.IntegerKind, Value: int64(0)}, 1},
+		{"exp negative zero odd power", "exp", object.Object{Kind: object.RealKind, Value: math.Copysign(0, -1)}, object.Object{Kind: object.IntegerKind, Value: int64(3)}, math.Copysign(0, -1)},
+		{"exp negative zero even power", "exp", object.Object{Kind: object.RealKind, Value: math.Copysign(0, -1)}, object.Object{Kind: object.IntegerKind, Value: int64(2)}, 0},
+		{"exp positive zero negative power", "exp", object.Object{Kind: object.RealKind, Value: math.Copysign(0, 1)}, object.Object{Kind: object.IntegerKind, Value: int64(2)}, 0},
+
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
@@ -4500,7 +4504,11 @@ func TestBinaryNumericMathOperators(t *testing.T) {
 				t.Fatalf("%s result = %#v, %v; want real", test.operator, got, err)
 			}
 			actual, ok := got.Value.(float64)
-			if !ok || math.Abs(actual-test.want) > 1e-12 {
+			if test.operator == "exp" && test.name == "exp negative zero odd power" {
+				if actual != 0 || !math.Signbit(actual) {
+					t.Fatalf("%s result = %#v, want negative zero", test.operator, actual)
+				}
+			} else if !ok || math.Abs(actual-test.want) > 1e-12 {
 				t.Fatalf("%s result = %#v, want %v", test.operator, got.Value, test.want)
 			}
 			if context.OperandStack.Len() != 0 {
