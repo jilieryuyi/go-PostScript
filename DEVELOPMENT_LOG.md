@@ -4746,3 +4746,11 @@
 - Kept the regression in the existing VM test file; no extra test file or production changes.
 - Validation and hosted CI remain pending; no test success is claimed.
 - Source commits: ed8982957cfe4f51179a9734e504881f71a37e4e (test), aa9ead1574f69b8abbf18ac2f812548186cd8223 (formatting); CI queued.
+
+## 2026-12-22 — Increment 1797: readhexstring after flushfile EOF
+- Added TestReadLineFlushFileThenReadHexStringAtEOF in vm/vm_test.go.
+- Verified readline's bare-CR lookahead followed by flushfile leaves a stable EOF state.
+- Verified readhexstring returns an empty substring and false without changing the destination string.
+- Verified the EOF path closes the input file exactly once.
+- Reused vm/vm_test.go; no new test file or production change.
+- Validation and hosted CI remain pending; no test success is claimed.
