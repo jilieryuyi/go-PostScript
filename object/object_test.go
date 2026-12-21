@@ -17838,3 +17838,52 @@ func TestReadWriteFileRetriesSharedOutputFlushBeforeDrainingInput(t *testing.T) 
 		t.Fatalf("Read after retry Flush = %d, %v; want stable EOF", n, err)
 	}
 }
+
+
+func TestFileCloseReleasesDeferredInputStateWithoutDraining(t *testing.T) {
+	readErr := errors.New("deferred input read failure")
+	reader := &sequenceFileReader{results: []fileReadResult{
+		{data: []byte("a"), err: readErr},
+	}}
+	writer := &flushTestWriter{}
+	closer := &countingFileCloser{}
+	file, err := NewFile(reader, writer, closer, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("Read before Close = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if !errors.Is(file.pendingErr, readErr) {
+		t.Fatalf("deferred input error = %v; want %v", file.pendingErr, readErr)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte before Close: %v", err)
+	}
+	if !file.hasPending || !file.canUnread {
+		t.Fatalf("input wrapper state before Close: hasPending=%v canUnread=%v; want both true", file.hasPending, file.canUnread)
+	}
+
+	if err := file.Close(); err != nil {
+		t.Fatalf("Close = %v; want nil (deferred read error is not a Close error)", err)
+	}
+	if writer.flushes != 1 || closer.calls != 1 {
+		t.Fatalf("Flush calls = %d, endpoint Close calls = %d; want 1, 1", writer.flushes, closer.calls)
+	}
+	if len(reader.results) != 0 {
+		t.Fatalf("reader results remaining = %d; want 0 without an extra drain read", len(reader.results))
+	}
+	if file.reader != nil || file.writer != nil || file.closer != nil {
+		t.Fatalf("endpoints retained after Close: reader=%T writer=%T closer=%T", file.reader, file.writer, file.closer)
+	}
+	if file.sharedIO || file.eof || file.pendingErr != nil || file.pendingByte != 0 || file.hasPending || file.lastReadByte != 0 || file.canUnread {
+		t.Fatal("deferred input or pushback state retained after Close")
+	}
+	if err := file.Close(); err != nil {
+		t.Fatalf("repeated Close = %v; want nil", err)
+	}
+	if writer.flushes != 1 || closer.calls != 1 {
+		t.Fatalf("repeated Close retried endpoint operations: Flush=%d Close=%d; want 1, 1", writer.flushes, closer.calls)
+	}
+}
