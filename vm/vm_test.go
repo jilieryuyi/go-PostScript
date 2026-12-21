@@ -33374,6 +33374,98 @@ func TestTokenFileOperatorBOSUndefinedObjectTypesAreAtomic(t *testing.T) {
 }
 
 
+
+func TestTokenAndReadLineOperatorsShareCRPushback(t *testing.T) {
+	tests := []struct {
+		name        string
+		source      string
+		firstOp     string
+		firstString string
+		firstWant   string
+		secondOp    string
+		secondWant  string
+	}{
+		{
+			name: "readline pushes back lookahead byte for token",
+			source: "a\rx ",
+			firstOp: "readline", firstString: "a", firstWant: "a",
+			secondOp: "token", secondWant: "x",
+		},
+		{
+			name: "token consumes CR delimiter before readline",
+			source: "x\rZ\n",
+			firstOp: "token", firstWant: "x",
+			secondOp: "readline", secondWant: "Z",
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			file, err := object.NewFile(strings.NewReader(tc.source), nil, nil, object.FileReadOnly)
+			if err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(8, 2, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+			if err != nil {
+				t.Fatal(err)
+			}
+			execute := func(operator string) (object.Object, object.Object) {
+				t.Helper()
+				context.OperandStack.Clear()
+				if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+					t.Fatal(err)
+				}
+				if operator == "readline" {
+					if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.NewString(make([]byte, 16))}); err != nil {
+						t.Fatal(err)
+					}
+				}
+				program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: operator, Executable: true}}}
+				if err := interpreter.Execute(program); err != nil {
+					t.Fatalf("%s operator: %v", operator, err)
+				}
+				if context.OperandStack.Len() != 2 {
+					t.Fatalf("%s stack = %#v; want result and true", operator, context.OperandStack.values)
+				}
+				result, flag := context.OperandStack.values[0], context.OperandStack.values[1]
+				return result, flag
+			}
+			assertResult := func(operator, want string) {
+				t.Helper()
+				result, flag := execute(operator)
+				if flag.Kind != object.BooleanKind || flag.Value != true {
+					t.Fatalf("%s flag = %#v; want true", operator, flag)
+				}
+				switch result.Kind {
+				case object.LiteralNameKind:
+					if result.Value != want {
+						t.Fatalf("%s name = %#v; want %q", operator, result.Value, want)
+					}
+				case object.StringKind:
+					value, ok := result.Value.(*object.String)
+					if !ok {
+						t.Fatalf("%s string payload = %T", operator, result.Value)
+					}
+					got, err := value.Text()
+					if err != nil || got != want {
+						t.Fatalf("%s string = %q, %v; want %q", operator, got, err, want)
+					}
+				default:
+					t.Fatalf("%s result kind = %s; want literal name or string", operator, result.Kind)
+				}
+			}
+			assertResult(tc.firstOp, tc.firstWant)
+			assertResult(tc.secondOp, tc.secondWant)
+			if file.IsClosed() {
+				t.Fatal("file unexpectedly closed between mixed token/readline operations")
+			}
+		})
+	}
+}
+
 func TestTokenAndReadOperatorsShareFileStreamPosition(t *testing.T) {
 	tests := []struct {
 		name       string
