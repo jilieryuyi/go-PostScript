@@ -19,7 +19,7 @@ Implement the LanguageLevel 1 `token` operator for PostScript strings, returning
 This increment implements the string form of `token`. The file form remains deferred to a separate increment. Runtime File objects now exist, but streaming tokenization, delimiter pushback, and stack-capacity rollback need a dedicated design and regression set.
 
 ## Semantics
-Successful stack result (bottom to top): parsed object, post-string view, true. If no token is present, the source string is replaced by false. A failed scan/parse/access check or insufficient stack capacity leaves the source operand untouched.
+Successful stack result (bottom to top): post-string view, parsed object, true. If no token is present, the source string is replaced by false. A failed scan/parse/access check or insufficient stack capacity leaves the source operand untouched.
 
 ## Progress
 Implementation and grouped VM tests committed directly to `main`; hosted CI acceptance pending.
