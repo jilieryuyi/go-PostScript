@@ -2052,3 +2052,14 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Hosted CI terminal result pending for source SHA `ca0fbbb15a8383607d13febd0da867a02a4d475f`.
 - Test commit: `ca0fbbb15a8383607d13febd0da867a02a4d475f`.
 - Plan archive: `docs/plans/2026-12-22-procedure-view-noaccess-propagation-increment-1991.md`.
+
+
+## Increment 1992 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added copy access-order regression: restricted destination takes precedence over unreadable source.
+- [x] Asserted failed copy preserves stack and destination backing children.
+- [x] Added successful ReadOnly source to writable Procedure view copy and exact result-alias assertions.
+- [x] Reused `vm/vm_test.go`; no production code or new test file.
+- [ ] Local gofmt, focused/full tests, Race, Fuzz, Vet, and coverage not executed.
+- [ ] Hosted CI terminal result pending for source SHA `2df3e9eca2a59b26271ffb4df9a5baff60d9adc9`.
+- Test commit: `2df3e9eca2a59b26271ffb4df9a5baff60d9adc9`.
+- Plan archive: `docs/plans/2026-12-22-procedure-view-copy-access-order-increment-1992.md`.
