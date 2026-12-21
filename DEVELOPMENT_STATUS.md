@@ -3110,3 +3110,10 @@
 - [x] bind rejects incomplete dictionary context before procedure mutation.
 - [x] Tests cover direct helper calls and atomic operand preservation.
 - [ ] Hosted CI acceptance pending.
+
+
+## Increment 1579 — IMPLEMENTED / CI PENDING
+- [x] bind recursive traversal now detects cycles on the active path.
+- [x] Shared acyclic composite references remain supported.
+- [x] Regression tests verify cyclic input errors and procedure preservation.
+- [ ] Hosted CI acceptance pending.
