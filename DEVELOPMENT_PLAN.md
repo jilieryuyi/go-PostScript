@@ -4762,3 +4762,13 @@
 - Status: regression coverage committed; validation pending.
 - Source commit: 9f8645ae820cef9d9b156ea0af859a458aa73ea8.
 - Plan: docs/plans/2026-12-21-vm-readhexstring-odd-nibble-eof-close-increment-1788.md.
+
+## Increment 1789 — exact-fill string-reader deferred EOF
+- [x] Audited readStreamByte, readstring, readhexstring, and existing exact-capacity coverage.
+- [x] Added table-driven exact-fill tests for readstring and readhexstring using a one-byte chunked reader that returns the final byte with io.EOF.
+- [x] Asserted exact-fill leaves the file open and closer untouched; the following read observes deferred EOF and closes exactly once.
+- [ ] Run gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Monitor hosted CI and repair evidenced failures.
+- Status: regression coverage committed; validation pending.
+- Source commit: 09d053acd66e31e513dfbcfb9783a9eb1eaa5331.
+- Plan: docs/plans/2026-12-21-vm-string-reader-exact-fill-deferred-eof-increment-1789.md.
