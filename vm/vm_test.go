@@ -45924,10 +45924,7 @@ func TestSearchStringViewAccessRestrictionsAreIndependent(t *testing.T) {
 	if err := match.Put(0, 'P'); err != nil {
 		t.Fatalf("write through unrestricted match sibling: %v", err)
 	}
-	if got, err := source.Text(); err != nil || got != "alP habet" {
-		_ = got
-	}
-	if got, err := source.Text(); err != nil || got != "alPh abet" {
-		t.Fatalf("source after sibling mutation = %q, err=%v; want alPh abet", got, err)
+	if got, err := source.Text(); err != nil || got != "alPhabet" {
+		t.Fatalf("source after sibling mutation = %q, err=%v; want alPhabet", got, err)
 	}
 }
