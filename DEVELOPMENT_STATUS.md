@@ -2989,3 +2989,11 @@
 - [x] Covered zero-capacity empty-to-empty copy and empty-source preservation.
 - [x] Reused vm/vm_test.go; no additional test file.
 - [ ] Hosted CI acceptance.
+
+
+## Increment 1561 — IMPLEMENTED / CI PENDING
+- [x] Verified string/name key aliases during dictionary copy.
+- [x] Verified exact integer-real key replacement.
+- [x] Verified large integer precision and non-integral real distinction.
+- [x] Verified NaN key insertion rejection.
+- [ ] Hosted CI acceptance.
