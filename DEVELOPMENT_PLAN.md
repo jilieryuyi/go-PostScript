@@ -5711,3 +5711,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Validation pending; no local Go execution is claimed.
 - Production commit: bc3f3e5047b280a0e3255d11beea1385ce0bae12; test commit: 138f30b8163b6030ef69ed2291af7f640d56ca55.
 - Plan archive: docs/plans/2026-12-22-dictionary-entries-access-control-increment-1927.md.
+
+
+## Increment 1928 — Dictionary entry snapshots recheck live access restrictions
+- [x] Added temporal access regression: acquire snapshot while ReadWrite, restrict live dictionary to ExecuteOnly then NoAccess, and verify subsequent Entries calls return nil.
+- [x] Verified previously returned detached snapshot remains stable; documented that already-disclosed snapshots cannot be retroactively revoked.
+- [x] Reused object/dictionary_test.go; no production code or extra test file.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [ ] Validation pending; no local Go execution is claimed.
+- Test commit: d2dc52b1e871f841ac15096ff009fd6705f513f5; plan archive: docs/plans/2026-12-22-dictionary-entries-live-access-increment-1928.md.
