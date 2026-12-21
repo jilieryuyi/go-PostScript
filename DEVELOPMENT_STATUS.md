@@ -2114,3 +2114,15 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI terminal result pending for the new source SHA.
 - Plan archive: docs/plans/2026-12-22-procedure-empty-copy-boundaries-increment-1997.md.
+
+
+## Increment 1998 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added Procedure source to overlapping Array-view destination copy coverage.
+- [x] Added Array-view source to Procedure destination copy coverage.
+- [x] Verified cross-kind overlapping copies use stable source snapshots and produce expected shared backing values.
+- [x] Verified successful copy preserves the destination kind and original Procedure identity where applicable.
+- [x] Tests remain grouped in vm/vm_test.go; no production change or additional test file.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
+- [ ] Hosted CI terminal result pending for the final source SHA.
+- Test commits: 8f1b362cd70906c9f7fbca77cf4e68e30fb07b14, b6ce57123a850cbf0c486f7a7a29aa26d32704f6.
+- Plan archive: docs/plans/2026-12-22-procedure-array-cross-kind-copy-increment-1998.md.
