@@ -3945,3 +3945,11 @@
 - [ ] Targeted/full tests, gofmt, race, configured fuzz, and Lexer/Parser 100% coverage acceptance.
 - [ ] Hosted CI reconciliation and any required fixes.
 - Plan: docs/plans/2026-12-21-file-token-bos-leading-whitespace-comment-increment-1661.md.
+
+## Increment 1662 — IMPLEMENTED / CI PENDING
+- [x] Added table-driven consecutive-comment BOS file-token cases for LF, CR, and CRLF.
+- [x] Asserted integer root 17, true result flag, and trailing sentinel preservation in each case.
+- [x] Reused vm/vm_test.go; no new test file/helper.
+- [ ] Targeted/full tests, gofmt, race, configured fuzz, and Lexer/Parser 100% coverage acceptance.
+- [ ] Hosted CI reconciliation and any required fixes.
+- Plan: docs/plans/2026-12-21-file-token-bos-consecutive-comments-increment-1662.md.
