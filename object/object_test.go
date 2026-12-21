@@ -20097,6 +20097,16 @@ func TestFileReadWriteSharedFlushDefersPublishedBytesBehindPendingReadError(t *t
 	if stream.flushes != 1 || string(stream.readable) != "new" || len(stream.staged) != 0 {
 		t.Fatalf("after output Flush: flushes=%d readable=%q staged=%q; want published new bytes", stream.flushes, stream.readable, stream.staged)
 	}
+
+	// A retry while the deferred read error is still pending may flush the
+	// writer again, but must neither replace the error nor duplicate published
+	// bytes or discard wrapper pushback.
+	if err := file.Flush(); !errors.Is(err, readErr) {
+		t.Fatalf("repeated Flush = %v; want the same deferred read error", err)
+	}
+	if stream.flushes != 2 || string(stream.readable) != "new" || len(stream.staged) != 0 {
+		t.Fatalf("after repeated Flush: flushes=%d readable=%q staged=%q; want one published copy of new", stream.flushes, stream.readable, stream.staged)
+	}
 	if !file.hasPending || file.pendingByte != 'd' || file.pendingErr != readErr || file.canUnread || file.eof {
 		t.Fatalf("state after failed input Flush: pending=%v byte=%q pendingErr=%v canUnread=%v eof=%v; want pushback and deferred error preserved",
 			file.hasPending, file.pendingByte, file.pendingErr, file.canUnread, file.eof)
