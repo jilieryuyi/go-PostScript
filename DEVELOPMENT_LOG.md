@@ -2625,3 +2625,10 @@
 - Verified ReadOnly destination rejection, merge/replacement semantics, destination-only retention and capacity rollback.
 - Added self-copy no-op coverage. Reused vm/vm_test.go.
 - Hosted CI validation pending.
+
+
+## 2026-12-21 — Increment 1560 dictionary copy boundaries
+- Added VM regression cases for nil and malformed dictionary payloads in source and destination positions.
+- Verified cross-type dictionary copy rejection preserves both operands.
+- Verified empty source copy at zero capacity and preservation of pre-existing destination entries.
+- Tests grouped in vm/vm_test.go. Hosted CI pending.
