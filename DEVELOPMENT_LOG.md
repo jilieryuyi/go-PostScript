@@ -3953,3 +3953,12 @@
 - Kept coverage in vm/vm_test.go beside related token/file-reader lifecycle tests.
 - Formatting, local execution, and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-vm-token-read-deferred-eof-close-error-increment-1706.md.
+
+
+## 2026-12-21 — Increment 1707: token / bytesavailable deferred-EOF lifecycle
+- Added TestTokenThenBytesAvailablePreservesDeferredEOFForRead.
+- Verified token completes while EOF remains deferred; bytesavailable reports -1 and does not close the file.
+- Verified a later read propagates the failing Close and preserves its file operand while the resource transitions to closed exactly once.
+- Kept coverage in vm/vm_test.go alongside existing token, bytesavailable, and file-read tests.
+- Formatting, local execution, and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-vm-token-bytesavailable-deferred-eof-increment-1707.md.
