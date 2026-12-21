@@ -4102,3 +4102,12 @@
 - [ ] gofmt and test/analysis gates.
 - [ ] Hosted CI reconciliation.
 - Plan: `docs/plans/2026-12-21-vm-bos-deferred-error-after-complete-increment-1679.md`.
+
+
+## Increment 1680 — IMPLEMENTED / CI PENDING
+- [x] Added reusable chunk-limiting reader and 16 BOS short-read combinations.
+- [x] Asserted BOS payload, subsequent ASCII name token, and open-file state.
+- [x] Reused `vm/vm_test.go`; no standalone test file.
+- [ ] gofmt and test/analysis gates.
+- [ ] Hosted CI reconciliation.
+- Plan: `docs/plans/2026-12-21-vm-bos-short-reads-increment-1680.md`.

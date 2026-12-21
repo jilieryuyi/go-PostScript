@@ -30016,6 +30016,18 @@ type vmCountingCloser struct {
 	err   error
 }
 
+type vmChunkedReader struct {
+	reader   io.Reader
+	maxChunk int
+}
+
+func (r *vmChunkedReader) Read(p []byte) (int, error) {
+	if r.maxChunk > 0 && len(p) > r.maxChunk {
+		p = p[:r.maxChunk]
+	}
+	return r.reader.Read(p)
+}
+
 type vmFailAfterBytesReader struct {
 	data []byte
 	err  error
@@ -32673,6 +32685,84 @@ func TestTokenFileOperatorDeferredErrorAfterCompleteBOSIsAtomic(t *testing.T) {
 		}
 		if file.IsClosed() || closer.calls != 0 {
 			t.Fatalf("token attempt %d changed file lifecycle: closed=%v close calls=%d; want open, 0", attempt, file.IsClosed(), closer.calls)
+		}
+	}
+}
+
+
+func TestTokenFileOperatorBOSAndASCIITokensAcrossShortReads(t *testing.T) {
+	encodings := []struct {
+		name string
+		typ  byte
+	}{
+		{name: "big-endian", typ: 128},
+		{name: "little-endian", typ: 129},
+		{name: "big-endian-native-real", typ: 130},
+		{name: "little-endian-native-real", typ: 131},
+	}
+	for _, encoding := range encodings {
+		for _, extended := range []bool{false, true} {
+			headerName := "normal"
+			if extended {
+				headerName = "extended"
+			}
+			for _, chunkSize := range []int{1, 3} {
+				t.Run(fmt.Sprintf("%s/%s/chunk-%d", encoding.name, headerName, chunkSize), func(t *testing.T) {
+					var source []byte
+					if extended {
+						source = []byte{encoding.typ, 0, 0, 1, 0, 0, 0, 16}
+					} else {
+						source = []byte{encoding.typ, 1, 0, 12}
+					}
+					source = append(source, 1, 0, 0, 0, 0, 0, 0, 42, 'x')
+					reader := &vmChunkedReader{reader: bytes.NewReader(source), maxChunk: chunkSize}
+					file, err := object.NewFile(reader, nil, nil, object.FileReadOnly)
+					if err != nil {
+						t.Fatal(err)
+					}
+					context, err := NewExecutionContext(8, 2, 32)
+					if err != nil {
+						t.Fatal(err)
+					}
+					interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+					if err != nil {
+						t.Fatal(err)
+					}
+					program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+					readToken := func(label string) object.Object {
+						t.Helper()
+						if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+							t.Fatal(err)
+						}
+						if err := interpreter.Execute(program); err != nil {
+							t.Fatalf("%s token: %v", label, err)
+						}
+						if context.OperandStack.Len() != 2 {
+							t.Fatalf("%s stack depth = %d; want token and true", label, context.OperandStack.Len())
+						}
+						token, flag := context.OperandStack.values[0], context.OperandStack.values[1]
+						if flag.Kind != object.BooleanKind || flag.Value != true {
+							t.Fatalf("%s token flag = %#v; want true", label, flag)
+						}
+						if err := context.OperandStack.Clear(); err != nil {
+							t.Fatal(err)
+						}
+						return token
+					}
+					bos := readToken("BOS")
+					if bos.Kind != object.ArrayKind || len(bos.Children) != 1 ||
+						bos.Children[0].Kind != object.IntegerKind || bos.Children[0].Value != int64(42) {
+						t.Fatalf("BOS token = %#v; want [42]", bos)
+					}
+					name := readToken("following ASCII name")
+					if name.Kind != object.LiteralNameKind || name.Value != "x" {
+						t.Fatalf("following ASCII token = %#v; want literal name x", name)
+					}
+					if file.IsClosed() {
+						t.Fatal("file closed before EOF")
+					}
+				})
+			}
 		}
 	}
 }
