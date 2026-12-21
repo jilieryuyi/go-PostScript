@@ -6414,3 +6414,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI acceptance for the final source SHA.
 - Plan archive: docs/plans/2026-12-22-procedure-array-cross-kind-copy-increment-1998.md.
+
+
+## Increment 1999 — Procedure copy capacity and access precedence
+- [x] Added Procedure-to-Procedure source-length overflow regression.
+- [x] Added simultaneous ReadOnly destination / NoAccess source case to lock destination-first access error precedence.
+- [x] Asserted full operand-stack and destination-child atomicity for both failures.
+- [x] Reused vm/vm_test.go; no new test file or production change.
+- [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI acceptance for the final source SHA.
+- Plan archive: docs/plans/2026-12-22-procedure-copy-capacity-access-increment-1999.md.
