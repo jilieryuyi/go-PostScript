@@ -7773,3 +7773,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - Status: grouped regression expansion committed on `main`; runtime validation pending.
 - Test commits: `bc2cd032a8ac52b4ef9bd8e5e4d4c7995e42a570`, formatting follow-up `6042cb7271f5080729b8ba2a3a41c821e902de19`.
 - Plan: `docs/plans/2026-12-22-procedure-backed-array-copy-aliasing-increment-2028.md`.
+
+
+## Increment 2029 — 2026-12-22: Dictionary copy lower-stack preservation
+- [x] Extend the existing dictionary-copy access-precedence regression with an unrelated lower sentinel operand in both rejection cases.
+- [x] Compare the complete operand stack after destination-write and source-read rejection, preserving the prefix and both copy operands.
+- [x] Retain destination-entry atomicity assertion for the readable full-capacity case; no production defect demonstrated.
+- [x] Reuse `vm/vm_test.go`; no new test file. Touched function formatted to gofmt style.
+- [ ] Focused/full Go tests, Race, configured Fuzz, Vet, coverage, and hosted CI terminal result.
+- Status: regression implementation complete; runtime/CI validation pending.
+- Test commits: `9e4b53c90afbca9f8b4373a08696e312a6718edf`, formatting follow-up `24624c24fd4eaf774d2772300ee07c630a6713f6`.
+- Plan: `docs/plans/2026-12-22-dictionary-copy-lower-stack-preservation-increment-2029.md`.
