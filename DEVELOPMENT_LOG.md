@@ -5678,3 +5678,5 @@
 - 实现提交：2905351cf0dc9fa03ff4554b32bd6d990f904510；测试提交：c57f6d4ccaef0be236f8734013ce4fca8155dabb。
 - 当前 Go CI #5375/#5376 均 queued；尚无 gofmt、Go 测试、Race、Fuzz、Vet 或覆盖率结果，不将排队视为通过。
 - 计划归档：docs/plans/2026-12-22-procedure-payload-consumer-audit-increment-1967.md。
+
+- 后续静态复核发现新测试的 Pop 调用需接收对象与 error 两个返回值，已修正两处断言并提交 `78f1c2709bb0f018b25eb08da00a1db33fe5684f`；对应 CI #5377 已创建但仍 queued。
