@@ -17562,4 +17562,27 @@ func TestFileReadDataAndEOFState(t *testing.T) {
 			t.Fatalf("Read after Flush = %d, %v; want 0, EOF", n, err)
 		}
 	})
+
+	t.Run("larger read returns pushed-back byte before deferred EOF", func(t *testing.T) {
+		reader := &dataAndErrorReader{data: []byte("ab"), err: io.EOF}
+		file, err := NewFile(reader, nil, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var data [2]byte
+		if n, err := file.Read(data[:]); n != 2 || err != nil || string(data[:]) != "ab" {
+			t.Fatalf("initial Read = %d, %q, %v; want 2, ab, nil", n, data, err)
+		}
+		if err := file.UnreadByte(); err != nil {
+			t.Fatalf("UnreadByte: %v", err)
+		}
+		var larger [8]byte
+		if n, err := file.Read(larger[:]); n != 1 || err != nil || larger[0] != 'b' {
+			t.Fatalf("Read pushed-back byte into larger buffer = %d, %q, %v; want 1, b, nil", n, larger[:n], err)
+		}
+		if n, err := file.Read(larger[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read after pushed-back byte = %d, %v; want deferred EOF", n, err)
+		}
+	})
+
 }
