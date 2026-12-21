@@ -616,3 +616,12 @@ The file-form overload is intentionally deferred; no File object is currently re
 | closefile | 1 | File / Stream | implemented | Closes caller-provided file and consumes the operand after successful close. | Hosted CI and close-error semantics audit. |
 
 These operators do not open paths or grant filesystem access; callers must provide an authorized object.File.
+
+## Increment 1595 — File type and access checks
+
+| Operator | LanguageLevel | Domain | Status | Verified behavior | Remaining work |
+| --- | --- | --- | --- | --- | --- |
+| type (FileKind) | 1 | Type | implemented | File objects report `filetype`. | Hosted CI and full type error audit. |
+| rcheck (FileKind) | 1 | Type / Access | implemented | True for open read-only/read-write files; false for write-only and closed files. | Hosted CI and full PLRM error audit. |
+| wcheck (FileKind) | 1 | Type / Access | implemented | True for open write-only/read-write files; false for read-only and closed files. | Hosted CI and full PLRM error audit. |
+| eq (FileKind) | 1 | Relational | implemented | Compares runtime File identity, not deep host I/O state. | Hosted CI and full PLRM identity audit. |
