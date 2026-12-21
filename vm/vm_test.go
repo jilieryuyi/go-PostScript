@@ -3964,7 +3964,7 @@ func TestCvxAndCvlitConvertNamesAndCompositeAttributes(t *testing.T) {
 	if err := registry.Execute("cvlit", context); err != nil {
 		t.Fatal(err)
 	}
-	name, _ = context.OperandStack.Pop()
+	name, _, _ = context.OperandStack.Pop()
 	if name.Kind != object.LiteralNameKind || name.Executable {
 		t.Fatalf("cvlit name = %#v", name)
 	}
@@ -3981,7 +3981,7 @@ func TestCvxAndCvlitConvertNamesAndCompositeAttributes(t *testing.T) {
 	if err := registry.Execute("cvlit", context); err != nil {
 		t.Fatal(err)
 	}
-	converted, _ = context.OperandStack.Pop()
+	converted, _, _ = context.OperandStack.Pop()
 	if converted.Executable {
 		t.Fatalf("cvlit array executable = %#v", converted)
 	}
@@ -11048,7 +11048,7 @@ func TestDictionaryIntrospectionOperatorsAgreeOnLengthCapacityAndPresence(t *tes
 	if err != nil || length.Value != int64(1) {
 		t.Fatalf("length = %#v, err=%v", length, err)
 	}
-	_, _ = context.OperandStack.Pop()
+	_, _, _ = context.OperandStack.Pop()
 
 	if err := context.OperandStack.Push(dictionaryObject); err != nil {
 		t.Fatal(err)
@@ -11060,7 +11060,7 @@ func TestDictionaryIntrospectionOperatorsAgreeOnLengthCapacityAndPresence(t *tes
 	if err != nil || maxLength.Value != int64(3) {
 		t.Fatalf("maxlength = %#v, err=%v", maxLength, err)
 	}
-	_, _ = context.OperandStack.Pop()
+	_, _, _ = context.OperandStack.Pop()
 
 	for _, test := range []struct {
 		name string
@@ -11084,7 +11084,7 @@ func TestDictionaryIntrospectionOperatorsAgreeOnLengthCapacityAndPresence(t *tes
 			if err != nil || got.Value != test.want {
 				t.Fatalf("known result = %#v, err=%v; want %v", got, err, test.want)
 			}
-			_, _ = context.OperandStack.Pop()
+			_, _, _ = context.OperandStack.Pop()
 		})
 	}
 
@@ -11110,13 +11110,13 @@ func TestDictionaryIntrospectionOperatorsAgreeOnLengthCapacityAndPresence(t *tes
 			if err != nil || found.Value != test.want {
 				t.Fatalf("where found = %#v, err=%v", found, err)
 			}
-			_, _ = context.OperandStack.Pop()
+			_, _, _ = context.OperandStack.Pop()
 			if test.want {
 				dictResult, err := context.OperandStack.Peek(0)
 				if err != nil || dictResult.Value != dictionary {
 					t.Fatalf("where dictionary = %#v, err=%v", dictResult, err)
 				}
-				_, _ = context.OperandStack.Pop()
+				_, _, _ = context.OperandStack.Pop()
 			}
 		})
 	}
@@ -11148,8 +11148,8 @@ func TestDictionaryIntrospectionPreservesOperandsOnAccessFailure(t *testing.T) {
 		if context.OperandStack.Len() != 2 {
 			t.Fatalf("%s access failure consumed operands", operator)
 		}
-		_, _ = context.OperandStack.Pop()
-		_, _ = context.OperandStack.Pop()
+		_, _, _ = context.OperandStack.Pop()
+		_, _, _ = context.OperandStack.Pop()
 	}
 	if err := context.DictionaryStack.Push(dictionary); err != nil {
 		t.Fatal(err)
@@ -41800,7 +41800,7 @@ func TestProcedureArrayOperatorsValidatePayloadAndSupportValidProcedures(t *test
 		if err != nil || got.Kind != object.IntegerKind || got.Value != int64(8) {
 			t.Fatalf("get result = %#v, %v; want integer 8", got, err)
 		}
-		_ = context.OperandStack.Pop()
+		_, _ = context.OperandStack.Pop()
 		_ = context.OperandStack.Push(procedure)
 		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
 		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
@@ -41811,7 +41811,7 @@ func TestProcedureArrayOperatorsValidatePayloadAndSupportValidProcedures(t *test
 		if err != nil || got.Kind != object.ArrayKind {
 			t.Fatalf("getinterval result = %#v, %v; want array", got, err)
 		}
-		values, err := runtimeArray(got)
+		_, values, err := runtimeArray(got)
 		if err != nil || len(values) != 2 || values[0].Value != int64(7) || values[1].Value != int64(8) {
 			t.Fatalf("getinterval values = %#v, %v", values, err)
 		}
