@@ -15,7 +15,7 @@ Exercise a shared ReadWrite endpoint whose output Flush publishes staged bytes a
 - [ ] Focused test: `go test ./object -run TestReadWriteFileSharedFlushFailureAfterPublishPreservesPushbackForRetry`
 - [ ] Full `go test ./...`
 - [ ] Race, configured Fuzz, Vet, Lexer/Parser 100% coverage gates
-- [ ] Hosted CI acceptance; queued runs are pending, not passing.
+- [x] Hosted Go CI run `50867445980` created for test commit `82338115`; job is queued with no executed steps. This is pending, not passing.
 
 ## Progress
 - [x] Regression added to existing object test file.
