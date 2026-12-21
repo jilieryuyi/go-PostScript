@@ -69,11 +69,13 @@ func (d *Dictionary) Capacity() int {
 	return d.capacity
 }
 
-// Entries returns a detached snapshot of the insertion-ordered entry slice.
-// Object values are copied shallowly: composite payloads such as Children slices
-// retain their backing storage so shared composite-object relationships are preserved.
+// Entries returns a detached snapshot of the insertion-ordered entry slice
+// when the dictionary is readable. It returns nil for nil, execute-only, or
+// no-access dictionaries. Object values are copied shallowly: composite
+// payloads retain their backing storage so shared object relationships remain
+// observable through the returned snapshot.
 func (d *Dictionary) Entries() []Entry {
-	if d == nil {
+	if d == nil || d.access == ExecuteOnly || d.access == NoAccess {
 		return nil
 	}
 	return append([]Entry(nil), d.entries...)
