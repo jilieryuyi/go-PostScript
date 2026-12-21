@@ -5200,3 +5200,10 @@
 - Added a regression where a nested operator swaps its context ExecutionStack and seeds the replacement with a sentinel; nested Execute must reject the change and restore the original stack attachment.
 - Asserted the outer interpreter continues, both original interpreter stacks are clean, both guards release, replacement sentinel remains intact, and operand results remain isolated.
 - Reused vm/vm_test.go; no production change or new test file. Local execution and hosted CI remain pending.
+
+
+## 2026-12-22 — Increment 1895: nested budget exhaustion and caller execution-stack restoration
+- Added a cross-boundary regression for a nested interpreter whose execution budget is exhausted while a caller-owned ExecutionStack is attached to its context.
+- Verified Execute restores the caller stack pointer and sentinel contents, clears every pending execution backing slot, and releases the nested execution guard.
+- Retried with the already exhausted budget to cover early rejection; the outer interpreter continued and its budget/result remained isolated.
+- Reused vm/vm_test.go; no production change or new test file. Local execution and hosted CI remain pending.

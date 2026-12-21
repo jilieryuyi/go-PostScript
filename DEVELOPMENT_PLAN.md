@@ -5591,3 +5591,13 @@
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [ ] Validation pending; no local Go execution is claimed.
 - Plan archive: docs/plans/2026-12-22-nested-execution-stack-replacement-increment-1894.md.
+
+
+## Increment 1895 — Nested budget exhaustion restores caller execution stack
+- [x] Added a regression combining nested independent-context budget exhaustion with a pre-attached caller ExecutionStack.
+- [x] Verifies both the initial exhaustion and an exhausted-budget retry preserve caller stack identity and sentinel contents.
+- [x] Checks pending execution backing slots are cleared, both guards release, the outer interpreter continues, and budget/operand accounting stays isolated.
+- [x] Reused existing vm/vm_test.go; no production change and no new test file.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [ ] Validation pending; no local Go execution is claimed.
+- Plan archive: docs/plans/2026-12-22-nested-budget-caller-stack-restore-increment-1895.md.

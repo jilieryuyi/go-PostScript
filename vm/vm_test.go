@@ -21076,6 +21076,100 @@ func TestNestedIndependentContextBudgetExhaustionDoesNotAffectOuterExecute(t *te
 	}
 }
 
+func TestNestedIndependentContextBudgetExhaustionRestoresCallerExecutionStack(t *testing.T) {
+	primaryContext, err := NewExecutionContext(8, 4, 4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	secondaryContext, err := NewExecutionContext(8, 4, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	callerStack, err := NewExecutionStack(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sentinel := object.Object{Kind: object.IntegerKind, Value: int64(18950)}
+	if err := callerStack.Push(sentinel); err != nil {
+		t.Fatal(err)
+	}
+	secondaryContext.ExecutionStack = callerStack
+
+	registry := NewOperatorRegistry()
+	var secondary *Interpreter
+	var nestedErr error
+	var retryErr error
+	if err := registry.Register("increment-1895-nested-budget-and-stack-restore", func(*ExecutionContext) error {
+		nestedErr = secondary.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.IntegerKind, Value: int64(18951)},
+			{Kind: object.IntegerKind, Value: int64(18952)},
+		}})
+		// Retry with the exhausted budget to exercise the early failure path too.
+		retryErr = secondary.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.IntegerKind, Value: int64(18953)},
+		}})
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	primary, err := NewInterpreter(primaryContext, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	secondary, err = NewInterpreter(secondaryContext, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := primary.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "increment-1895-nested-budget-and-stack-restore"},
+		{Kind: object.IntegerKind, Value: int64(18954)},
+	}}); err != nil {
+		t.Fatalf("primary Execute after nested budget failures: %v", err)
+	}
+	if !errors.Is(nestedErr, ErrExecutionLimit) || !errors.Is(retryErr, ErrExecutionLimit) {
+		t.Fatalf("nested errors = first %v, retry %v; want ErrExecutionLimit for both", nestedErr, retryErr)
+	}
+	if secondaryContext.ExecutionStack != callerStack {
+		t.Fatal("nested budget exhaustion did not restore caller execution-stack attachment")
+	}
+	if callerStack.Len() != 1 {
+		t.Fatalf("caller execution stack depth = %d, want 1", callerStack.Len())
+	}
+	if got, err := callerStack.Peek(0); err != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+		t.Fatalf("caller execution stack sentinel = %#v, %v; want %#v", got, err, sentinel)
+	}
+	if secondary.ExecutionStack.Len() != 0 {
+		t.Fatalf("secondary execution stack retained %d entries", secondary.ExecutionStack.Len())
+	}
+	for index, value := range secondary.ExecutionStack.values[:cap(secondary.ExecutionStack.values)] {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Fatalf("secondary execution backing slot %d retained pending work: %#v", index, value)
+		}
+	}
+	if primaryContext.executionGuard.isActive() || secondaryContext.executionGuard.isActive() {
+		t.Fatal("execution guard remained active after nested budget failures")
+	}
+	if primary.ExecutionStack.Len() != 0 {
+		t.Fatalf("primary execution stack retained %d entries", primary.ExecutionStack.Len())
+	}
+	if got := primaryContext.Steps(); got != 2 {
+		t.Fatalf("primary steps = %d, want 2", got)
+	}
+	if got := secondaryContext.Steps(); got != 1 {
+		t.Fatalf("secondary steps = %d, want 1", got)
+	}
+	if secondaryContext.OperandStack.Len() != 1 {
+		t.Fatalf("secondary operand depth = %d, want one completed object", secondaryContext.OperandStack.Len())
+	}
+	if got, err := secondaryContext.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(18951) {
+		t.Fatalf("secondary completed result = %#v, %v; want 18951", got, err)
+	}
+	if got, err := primaryContext.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(18954) {
+		t.Fatalf("primary result = %#v, %v; want 18954", got, err)
+	}
+}
+
 func TestNestedIndependentContextDictionaryScopeRollbackIsIsolated(t *testing.T) {
 	primaryContext, err := NewExecutionContext(8, 4, 16)
 	if err != nil {
