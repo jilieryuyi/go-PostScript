@@ -12,7 +12,9 @@ Verify a shared ReadWrite Flush that publishes output and then fails does not di
 - Keep test cases in the existing object test file.
 
 ## Progress
-- [ ] Add regression for failed output Flush with wrapper pushback and deferred EOF.
+- [x] Add regression for failed output Flush with wrapper pushback and deferred EOF in `object/object_test.go`.
+- [x] Assert the pushed-back byte precedes the published bytes, all data is delivered exactly once, and EOF is restored after consumption.
+- [ ] Review formatting and run focused/full Go tests.
 - [ ] Run gofmt and focused/full Go tests.
 - [ ] Run Race, configured Fuzz, Vet, coverage gates, and hosted CI; repair failures without stopping development.
 
