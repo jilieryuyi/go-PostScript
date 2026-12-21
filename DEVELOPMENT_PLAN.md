@@ -4275,3 +4275,15 @@
 - [ ] Formatting, focused/full tests, race, configured fuzz, Vet, coverage gates, and hosted CI.
 - [ ] Reconcile queued CI runs and fix any evidenced failures.
 - Plan: docs/plans/2026-12-21-object-file-partial-short-write-recovery-increment-1744.md.
+
+
+## Increment 1745 — shared partial-write error recovery
+- [x] Add regression beside existing partial shared-write cases in object/object_test.go.
+- [x] Verify Write reports the accepted prefix count and underlying transient error.
+- [x] Verify accepted prefix remains readable and reaches EOF.
+- [x] Clear the transient error, retry only the unwritten suffix, and verify it is readable exactly once.
+- [x] Verify BytesAvailable and EOF transitions after recovery.
+- [x] Reuse partialWriteSharedStream and object/object_test.go; no production change or new test file.
+- [ ] Formatting, focused/full tests, race, configured fuzz, Vet, coverage gates, and hosted CI.
+- [ ] Reconcile queued CI runs and fix any evidenced failures.
+- Plan: docs/plans/2026-12-21-object-file-shared-partial-write-error-recovery-increment-1745.md.
