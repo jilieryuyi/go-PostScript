@@ -3157,3 +3157,10 @@
 - 验证 pushback 消费后，后续读取仍按共享流顺序得到剩余输入和追加输出。
 - 提交：a3190c3；计划：docs/plans/2026-12-21-readwrite-stream-direction-increment-1608.md。
 - Hosted CI 待验证。
+
+## 2026-12-21 — Increment 1609: ReadWrite flush failure state
+- 补充 ReadWrite 文件输出端 Flush 失败场景。
+- 验证输出端错误会直接传播，输入端 Discard 不会执行，且 wrapper pushback 字节仍可读取。
+- 复用 object/object_test.go 中的 failingDiscardReader 与 flushTestWriter。
+- 提交：ba70377；计划：docs/plans/2026-12-21-readwrite-flush-failure-increment-1609.md。
+- Hosted CI 待验证。
