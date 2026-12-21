@@ -1947,3 +1947,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Local formatting/tests/Race/Fuzz/Vet/coverage not executed.
 - [ ] Hosted CI acceptance pending.
 - Plan: docs/plans/2026-12-22-string-copy-length-boundaries-increment-1981.md.
+
+
+## Increment 1982 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added Array and String overlapping-view access-precedence tests.
+- [x] Failure assertions cover unchanged operand stack and backing storage.
+- [ ] Local Go validation not executed; hosted CI acceptance pending.
+- Plan: docs/plans/2026-12-22-composite-copy-overlapping-view-access-increment-1982.md.

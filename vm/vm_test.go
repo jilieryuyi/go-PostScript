@@ -20041,6 +20041,104 @@ func TestCompositeCopyUsesSnapshotForOverlappingArrayAndStringViews(t *testing.T
 	})
 }
 
+// TestCompositeCopyOverlappingViewsRespectDestinationAccess verifies
+// aliased array and string views enforce destination permissions before
+// reading a restricted source and leave shared backing storage untouched.
+func TestCompositeCopyOverlappingViewsRespectDestinationAccess(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	t.Run("array views", func(t *testing.T) {
+		base := object.ArrayFrom([]object.Object{
+			{Kind: object.IntegerKind, Value: int64(1)},
+			{Kind: object.IntegerKind, Value: int64(2)},
+			{Kind: object.IntegerKind, Value: int64(3)},
+		})
+		source, err := base.Slice(0, 2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		destination, err := base.Slice(1, 3)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := source.SetAccess(object.ExecuteOnly); err != nil {
+			t.Fatal(err)
+		}
+		if err := destination.SetAccess(object.ReadOnly); err != nil {
+			t.Fatal(err)
+		}
+		before, err := base.Values()
+		if err != nil {
+			t.Fatal(err)
+		}
+		ctx, err := NewExecutionContext(4, 2, 20)
+		if err != nil {
+			t.Fatal(err)
+		}
+		operands := []object.Object{{Kind: object.ArrayKind, Value: source}, {Kind: object.ArrayKind, Value: destination}}
+		for _, operand := range operands {
+			if err := ctx.OperandStack.Push(operand); err != nil {
+				t.Fatal(err)
+			}
+		}
+		stack := append([]object.Object(nil), ctx.OperandStack.values...)
+		err = registry.Execute("copy", ctx)
+		if err == nil || !strings.Contains(err.Error(), "destination array is not writable") {
+			t.Fatalf("copy error = %v; want destination write-access error", err)
+		}
+		if !reflect.DeepEqual(ctx.OperandStack.values, stack) {
+			t.Fatal("failed aliased array copy changed operands")
+		}
+		after, err := base.Values()
+		if err != nil || !reflect.DeepEqual(after, before) {
+			t.Fatalf("failed aliased array copy changed backing values: got %#v, err=%v; want %#v", after, err, before)
+		}
+	})
+
+	t.Run("string views", func(t *testing.T) {
+		base := object.StringFromText("abc")
+		source, err := base.Slice(0, 2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		destination, err := base.Slice(1, 3)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := source.SetAccess(object.ExecuteOnly); err != nil {
+			t.Fatal(err)
+		}
+		if err := destination.SetAccess(object.ReadOnly); err != nil {
+			t.Fatal(err)
+		}
+		before, err := base.Bytes()
+		if err != nil {
+			t.Fatal(err)
+		}
+		ctx, err := NewExecutionContext(4, 2, 20)
+		if err != nil {
+			t.Fatal(err)
+		}
+		operands := []object.Object{{Kind: object.StringKind, Value: source}, {Kind: object.StringKind, Value: destination}}
+		for _, operand := range operands {
+			if err := ctx.OperandStack.Push(operand); err != nil {
+				t.Fatal(err)
+			}
+		}
+		stack := append([]object.Object(nil), ctx.OperandStack.values...)
+		err = registry.Execute("copy", ctx)
+		if err == nil || !strings.Contains(err.Error(), "destination string is not writable") {
+			t.Fatalf("copy error = %v; want destination write-access error", err)
+		}
+		if !reflect.DeepEqual(ctx.OperandStack.values, stack) {
+			t.Fatal("failed aliased string copy changed operands")
+		}
+		after, err := base.Bytes()
+		if err != nil || !bytes.Equal(after, before) {
+			t.Fatalf("failed aliased string copy changed backing bytes: got %q, err=%v; want %q", after, err, before)
+		}
+	})
+}
+
 func TestDictionaryCopyAliasAndExactCapacityMergeBoundaries(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	key := func(name string) object.Object {

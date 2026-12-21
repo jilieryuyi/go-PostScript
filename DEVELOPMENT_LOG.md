@@ -5794,3 +5794,9 @@
 - Added table-driven String copy boundary regressions for empty source, exact fit, and insufficient destination capacity.
 - Verified successful destination identity, failure stack atomicity, and destination content preservation.
 - Local Go validation unavailable; hosted CI pending.
+
+
+## 2026-12-22 — Increment 1982
+- Added Array/String overlapping-view regressions for ReadOnly destination versus ExecuteOnly source precedence.
+- Verified failed copy preserves operands and shared backing storage; no production change and no new test file.
+- Local Go validation unavailable; hosted CI pending.
