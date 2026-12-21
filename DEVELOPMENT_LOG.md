@@ -5810,3 +5810,11 @@
 - Added explicit String-view access assertions; String slices share backing bytes but carry independent access values.
 - Tests remain grouped in vm/vm_test.go. No production behavior change and no new test file.
 - Local Go validation not available in this workflow; hosted CI pending. No test pass is claimed.
+
+
+## 2026-12-22 — Increment 1984
+- Audited String.Slice and the VM getinterval path. String interval views share the backing byte range but retain an independent access attribute copied at view creation.
+- Added a grouped VM regression in vm/vm_test.go: mutation through a view is visible through the base string; restricting the view leaves base access unchanged; base writes remain visible through a restricted view; restricting the base does not mutate the view's existing access attribute; and access cannot be increased after restriction.
+- No production change was justified; no additional test file created.
+- Test commits: 2a84596850bd2ccfbb30af381182e77bbe1c67c3, e433cd44644f7f3d0ac39d86c10d808944785959.
+- CI #5427 was queued for the first test commit at inspection time; newer source commit requires its own CI run. No local Go test or formatting pass claimed.
