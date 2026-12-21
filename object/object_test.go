@@ -15155,6 +15155,15 @@ func (r *contractReader) Read(p []byte) (int, error) {
 	return n, nil
 }
 
+type errorContractWriter struct {
+	count int
+	err   error
+}
+
+func (w *errorContractWriter) Write(p []byte) (int, error) {
+	return w.count, w.err
+}
+
 type contractWriter struct {
 	count int
 }
@@ -15199,6 +15208,37 @@ func TestFileValidatesHostReaderAndWriterCounts(t *testing.T) {
 		reader.count = 0
 		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
 			t.Fatalf("Read restored pushback = %d, %q, %v; want 1, a, nil", n, one[0], err)
+		}
+	})
+
+	t.Run("writer preserves errors returned with full or partial writes", func(t *testing.T) {
+		writeErr := errors.New("writer failed")
+		for _, tc := range []struct {
+			name  string
+			count int
+		}{
+			{name: "partial", count: 1},
+			{name: "full", count: 2},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				file, err := NewFile(nil, &errorContractWriter{count: tc.count, err: writeErr}, nil, FileWriteOnly)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if n, err := file.Write([]byte("ab")); n != tc.count || !errors.Is(err, writeErr) {
+					t.Fatalf("Write = %d, %v; want %d and writer error", n, err, tc.count)
+				}
+			})
+		}
+	})
+
+	t.Run("zero-byte write without error reports short write", func(t *testing.T) {
+		file, err := NewFile(nil, &contractWriter{count: 0}, nil, FileWriteOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if n, err := file.Write([]byte("ab")); n != 0 || !errors.Is(err, io.ErrShortWrite) {
+			t.Fatalf("zero-byte Write = %d, %v; want 0, ErrShortWrite", n, err)
 		}
 	})
 

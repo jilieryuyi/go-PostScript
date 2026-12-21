@@ -3325,3 +3325,12 @@
 - 在 object/object_test.go 既有 File 读取错误测试组中添加覆盖，未新增测试文件。
 - 计划：docs/plans/2026-12-21-file-read-error-unread-state-increment-1628.md。
 - Hosted CI 待验证。
+
+
+## 2026-12-21 — Increment 1629: Write errors and short-write propagation
+- 在现有 Host Reader/Writer 契约测试组中补充部分写入并返回错误、完整写入并返回错误两种场景。
+- 断言 File.Write 保留 Writer 的实际写入计数和原始错误。
+- 补充零字节且无错误时返回 io.ErrShortWrite 的测试。
+- 测试与 helper 均复用 object/object_test.go，未增加测试文件。
+- 计划：docs/plans/2026-12-21-file-write-error-propagation-increment-1629.md。
+- Hosted CI 待验证。
