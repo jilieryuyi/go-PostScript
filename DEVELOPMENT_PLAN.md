@@ -5947,3 +5947,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, hosted CI acceptance.
 - [ ] Validation pending; no local Go execution is claimed.
 - Archive: docs/plans/2026-12-22-array-string-get-put-cross-audit-increment-1949.md.
+
+
+## Increment 1950 — dictionary operator consistency audit
+- [x] Reviewed dictionary scalar-key validation, canonicalization, numeric precision, signed zero, NaN/Infinity, and encoded-name identity.
+- [x] Reviewed def/load/store/where/get/put/known/undef consistency and nested dictionary-scope behavior.
+- [x] Reviewed access restrictions, capacity/replacement semantics, undef/put reuse, and mutation atomicity.
+- [x] Reviewed dictionary copy self/alias/permission/capacity/reference-identity cases.
+- [x] Existing tests already cover the audited boundaries; no redundant tests or production changes were added.
+- [ ] Hosted CI acceptance; latest observed run #5354 remains queued.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet remain unexecuted.
+- Archive: docs/plans/2026-12-22-dictionary-operator-consistency-audit-increment-1950.md.
