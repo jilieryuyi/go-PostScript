@@ -29577,7 +29577,7 @@ func TestReadHexStringOperatorBoundaries(t *testing.T) {
 	}
 
 	t.Run("whitespace lowercase and full buffer", func(t *testing.T) {
-		file, _ := object.NewFile(strings.NewReader(" 41\t4424f"), nil, nil, object.FileReadOnly)
+		file, _ := object.NewFile(strings.NewReader(" 41\t424f"), nil, nil, object.FileReadOnly)
 		result, flag, err := execute(file, object.NewString(make([]byte, 2)))
 		if err != nil {
 			t.Fatal(err)
