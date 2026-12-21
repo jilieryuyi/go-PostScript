@@ -44107,3 +44107,144 @@ func TestProcedureArrayViewCopyOffsetsAndCapacity(t *testing.T) {
 		}
 	})
 }
+
+
+func TestNestedAndEmptyIntervalViewCopy(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	newContext := func(t *testing.T) *ExecutionContext {
+		t.Helper()
+		ctx, err := NewExecutionContext(12, 2, 32)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return ctx
+	}
+	interval := func(t *testing.T, ctx *ExecutionContext, container object.Object, start, count int64) object.Object {
+		t.Helper()
+		for _, operand := range []object.Object{
+			container,
+			{Kind: object.IntegerKind, Value: start},
+			{Kind: object.IntegerKind, Value: count},
+		} {
+			if err := ctx.OperandStack.Push(operand); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := registry.Execute("getinterval", ctx); err != nil {
+			t.Fatalf("getinterval(%d,%d): %v", start, count, err)
+		}
+		view, err := ctx.OperandStack.Pop()
+		if err != nil {
+			t.Fatal(err)
+		}
+		return view
+	}
+	runCopy := func(t *testing.T, ctx *ExecutionContext, source, destination object.Object) error {
+		t.Helper()
+		if err := ctx.OperandStack.Push(source); err != nil {
+			t.Fatal(err)
+		}
+		if err := ctx.OperandStack.Push(destination); err != nil {
+			t.Fatal(err)
+		}
+		return registry.Execute("copy", ctx)
+	}
+
+	t.Run("nested Procedure source and Array destination views", func(t *testing.T) {
+		ctx := newContext(t)
+		procedure := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: []object.Object{
+			{Kind: object.IntegerKind, Value: int64(10)},
+			{Kind: object.IntegerKind, Value: int64(20)},
+			{Kind: object.IntegerKind, Value: int64(30)},
+			{Kind: object.IntegerKind, Value: int64(40)},
+			{Kind: object.IntegerKind, Value: int64(50)},
+		}}
+		outerSource := interval(t, ctx, procedure, 1, 4)
+		source := interval(t, ctx, outerSource, 1, 2)
+		backing := object.ArrayFrom([]object.Object{
+			{Kind: object.IntegerKind, Value: int64(1)},
+			{Kind: object.IntegerKind, Value: int64(2)},
+			{Kind: object.IntegerKind, Value: int64(3)},
+			{Kind: object.IntegerKind, Value: int64(4)},
+			{Kind: object.IntegerKind, Value: int64(5)},
+		})
+		outerDestination := interval(t, ctx, object.Object{Kind: object.ArrayKind, Value: backing}, 1, 4)
+		destination := interval(t, ctx, outerDestination, 1, 2)
+		if err := runCopy(t, ctx, source, destination); err != nil {
+			t.Fatalf("copy nested views: %v", err)
+		}
+		result, err := ctx.OperandStack.Peek(0)
+		if err != nil || !reflect.DeepEqual(result, destination) {
+			t.Fatalf("copy result = %#v, err=%v; want exact nested destination", result, err)
+		}
+		values, err := backing.Values()
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := []int64{1, 2, 3, 40, 50}
+		for i, expected := range want {
+			if got := values[i].Value; got != expected {
+				t.Fatalf("backing[%d] = %v, want %d; full=%#v", i, got, expected, values)
+			}
+		}
+	})
+
+	t.Run("empty Procedure source copies to nonzero-offset destination without mutation", func(t *testing.T) {
+		ctx := newContext(t)
+		procedure := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: []object.Object{
+			{Kind: object.IntegerKind, Value: int64(7)},
+			{Kind: object.IntegerKind, Value: int64(8)},
+		}}
+		emptySource := interval(t, ctx, procedure, 1, 0)
+		backing := object.ArrayFrom([]object.Object{
+			{Kind: object.IntegerKind, Value: int64(3)},
+			{Kind: object.IntegerKind, Value: int64(4)},
+			{Kind: object.IntegerKind, Value: int64(5)},
+		})
+		destination := interval(t, ctx, object.Object{Kind: object.ArrayKind, Value: backing}, 1, 2)
+		before, err := backing.Values()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := runCopy(t, ctx, emptySource, destination); err != nil {
+			t.Fatalf("copy empty source: %v", err)
+		}
+		result, err := ctx.OperandStack.Peek(0)
+		if err != nil || !reflect.DeepEqual(result, destination) {
+			t.Fatalf("copy result = %#v, err=%v; want exact destination", result, err)
+		}
+		after, err := backing.Values()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(after, before) {
+			t.Fatalf("empty copy changed backing: %#v -> %#v", before, after)
+		}
+	})
+
+	t.Run("nonempty source cannot fit empty nested destination atomically", func(t *testing.T) {
+		ctx := newContext(t)
+		sourceBacking := object.ArrayFrom([]object.Object{
+			{Kind: object.IntegerKind, Value: int64(11)},
+		})
+		source := interval(t, ctx, object.Object{Kind: object.ArrayKind, Value: sourceBacking}, 0, 1)
+		destinationProcedure := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: []object.Object{
+			{Kind: object.IntegerKind, Value: int64(21)},
+			{Kind: object.IntegerKind, Value: int64(22)},
+		}}
+		outer := interval(t, ctx, destinationProcedure, 0, 2)
+		emptyDestination := interval(t, ctx, outer, 1, 0)
+		stackBefore := append([]object.Object(nil), ctx.OperandStack.values...)
+		childrenBefore := append([]object.Object(nil), destinationProcedure.Children...)
+		err := runCopy(t, ctx, source, emptyDestination)
+		if err == nil || !strings.Contains(err.Error(), "exceeds destination length") {
+			t.Fatalf("copy error = %v, want empty-destination capacity error", err)
+		}
+		if !reflect.DeepEqual(ctx.OperandStack.values, stackBefore) {
+			t.Fatal("failed empty-destination copy changed operand stack")
+		}
+		if !reflect.DeepEqual(destinationProcedure.Children, childrenBefore) {
+			t.Fatalf("failed empty-destination copy changed parent Procedure: %#v -> %#v", childrenBefore, destinationProcedure.Children)
+		}
+	})
+}
