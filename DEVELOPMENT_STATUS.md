@@ -1861,3 +1861,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 
 - [x] Added overlapping procedure getinterval-view copy regression; expected shared-storage result `[1,1,2]`. Commit: `115182d137c68deb0ca6bac43f73e695e5161e22`.
 - [ ] Hosted Go CI #5407–#5409 remains queued; no execution result available.
+
+## Increment 1972 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added procedure `aload` tests: ReadOnly succeeds; ExecuteOnly/NoAccess reject without consuming the stack operand.
+- [x] Added procedure `astore` tests: ReadWrite mutates expected elements; ReadOnly/ExecuteOnly/NoAccess reject without changing stack or procedure storage.
+- [x] Documented that Array aliases, Identity, and shared access state are not concurrency-safe without external synchronization.
+- [ ] Remaining procedure-consumer audit and local/hosted validation are pending.
+- [ ] Recent Go CI runs #5407–#5409 remain queued; no pass/fail result is available.
+- Plan: `docs/plans/2026-12-22-procedure-stack-operators-increment-1972.md`.
