@@ -6316,3 +6316,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI terminal result for source SHA 732cc3ee75eb10c77a44ce1ce65f2a5bb376efce.
 - Plan archive: docs/plans/2026-12-22-overlapping-procedure-children-snapshots-increment-1989.md.
+
+
+## Increment 1990 — Procedure interval-view access restriction propagation
+- [x] Audited `getinterval` Procedure views and shared `Identity` access state.
+- [x] Added regression coverage proving `readonly` applied to an interval view restricts the parent Procedure.
+- [x] Added regression coverage proving `executeonly` applied to an interval view restricts parent reads while retaining execute access.
+- [x] Verified rejected parent writes preserve operand stack and Procedure contents.
+- [x] Tests remain grouped in `vm/vm_test.go`; no new test file or production change.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI terminal result for source SHA `edb9eb1f79e878af4696486a7b20c7cb6b6f0c8a`.
+- Plan archive: `docs/plans/2026-12-22-procedure-interval-view-access-propagation-increment-1990.md`.
