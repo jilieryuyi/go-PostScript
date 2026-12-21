@@ -9,6 +9,7 @@ Verify the shared File endpoint correctly reconciles a partially successful Writ
 - File.Write must preserve the writer error while clearing stale deferred EOF because bytes were appended.
 - BytesAvailable and Read must expose and consume the appended prefix.
 - A zero-byte failed Write must not clear deferred EOF.
+- A short Write with n>0 and nil endpoint error must return io.ErrShortWrite while clearing stale EOF and exposing the appended prefix.
 - Both cases and the small embedded endpoint helper live in object/object_test.go.
 
 ## Validation
@@ -20,7 +21,7 @@ Verify the shared File endpoint correctly reconciles a partially successful Writ
 - [ ] GitHub Actions CI
 
 ## CI
-- Source commit: 7c6b465a4661d621cb99a57b8c8f1d967501c56c.
+- Source commit: 5e392bf3b740f9099c566a0d1d7697f070f269be.
 - Recent queued runs are recorded in DEVELOPMENT_PLAN.md; monitor terminal outcomes and repair failures.
 
 ## File organization
