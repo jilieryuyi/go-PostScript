@@ -1422,3 +1422,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Existing tests cover the audited contracts; no production or test changes were justified.
 - [ ] Hosted CI completion pending; no local test execution claimed.
 - Audit record: docs/plans/2026-12-22-array-string-contract-alignment-audit-increment-1935.md.
+
+
+## Increment 1936 — AUDIT COMPLETE / VALIDATION PENDING
+- [x] Reviewed Dictionary key semantics, ordered entries, access restrictions, detached snapshots, and shallow composite identity.
+- [x] Reviewed CopyFrom/self-copy/cycle/capacity/error atomicity against existing object/dictionary_test.go coverage.
+- [x] No supported defect or meaningful test gap found; no source/test churn and no new test file.
+- [ ] Formatting, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI completion.
+- [ ] CI runs remain queued; no local Go execution or successful workflow is claimed.
+- Audit: docs/plans/2026-12-22-dictionary-contract-alignment-audit-increment-1936.md.

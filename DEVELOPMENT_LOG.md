@@ -5334,3 +5334,12 @@
 - Reviewed Array and String constructor ownership, readable/executable snapshots, nested composite identity, slice aliasing/capacity isolation, and PutRange overlap/boundary behavior.
 - Existing tests already provide paired coverage for the reviewed contracts. No production defect or material coverage gap was identified, so no code/test churn was introduced.
 - Audit archived; hosted CI remains queued and validation pending.
+
+
+## 2026-12-22 — Increment 1936: Dictionary contract alignment audit
+- 审阅 object/dictionary.go 的键校验、字符串/名称键规范化、整数/实数边界比较、插入顺序与替换行为。
+- 审阅 Entries 快照的切片隔离、空快照语义、访问权限重新校验，以及复合对象 payload 的浅层身份保留。
+- 审阅 Put/Delete/CopyFrom 的容量约束、self-copy、循环引用和失败原子性；对照 object/dictionary_test.go，已有测试覆盖相关边界。
+- 未发现有证据支持的生产缺陷或实质测试缺口，因此不做猜测性修改，不新增测试文件。
+- 本轮仅更新计划/状态/日志；本地 Go 测试未执行。CI 最新运行仍处于 queued，需等待实际执行并处理失败。
+- 计划归档：docs/plans/2026-12-22-dictionary-contract-alignment-audit-increment-1936.md。
