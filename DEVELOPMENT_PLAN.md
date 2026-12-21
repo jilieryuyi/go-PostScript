@@ -6119,3 +6119,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Cover rcheck/wcheck across all four procedure access modes.
 - [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, coverage, and hosted CI.
 - Plan: `docs/plans/2026-12-22-procedure-access-permissions-increment-1969.md`.
+
+## Increment 1970 — Shared access state across composite aliases
+- [x] Introduce shared access-state storage for runtime arrays.
+- [x] Make Array.Slice views share restrictive access with their parent.
+- [x] Bind procedure Identity and procedure getinterval views to one shared access state.
+- [x] Preserve legacy nil-identity procedure interval behavior.
+- [x] Add grouped regressions for restriction propagation through procedure views and array slices.
+- [ ] Review concurrent access expectations and nested alias semantics; run gofmt, focused/full tests, Race, Fuzz, Vet, coverage, and hosted CI.
+- Plan: `docs/plans/2026-12-22-procedure-view-access-propagation-increment-1970.md`.
