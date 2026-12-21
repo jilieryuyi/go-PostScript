@@ -635,3 +635,10 @@ These operators do not open paths or grant filesystem access; callers must provi
 | readline | 1 | File / Stream | implemented | Reads LF/CR/CRLF-terminated lines, strips terminators, preserves a non-LF byte after bare CR, and stops at destination capacity. | Hosted CI and PLRM full-line/buffer error audit. |
 
 These operators consume only caller-authorized object.File values and writable PostScript string objects.
+
+
+## Increment 1597 — readstring (CI pending)
+
+| Operator | LanguageLevel | Domain | Status | Verified behavior | Remaining work |
+| --- | --- | --- | --- | --- | --- |
+| readstring | 1 | File / Stream | implemented | Reads bytes until the target is full or EOF; returns actual-length substring and completion boolean; preserves the unwritten suffix. | Hosted CI and full PLRM I/O error semantics audit. |
