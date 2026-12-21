@@ -4627,3 +4627,11 @@
 - No new test file or helper was created.
 - Source commit: b79ab2b5238a30c1a1644a55a6c33206f431e15f.
 - Validation and hosted CI remain pending; no test success is claimed.
+
+
+## 2026-12-21 — Increment 1783: Reject invalid buffered discard counts
+- Extended both read-only and ReadWrite input Flush failure tables with negative and oversized Discard return counts.
+- Confirmed the shared assertions expect io.ErrUnexpectedEOF and verify wrapper pushback remains readable after the failed Flush.
+- Reused failingDiscardReader and object/object_test.go; no additional test file or helper.
+- Source commit: b5550fc9dc45c18090ed19e34110fcf34635e516.
+- Validation and hosted CI remain pending; no test success is claimed.
