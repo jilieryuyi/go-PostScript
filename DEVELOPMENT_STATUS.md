@@ -3735,3 +3735,11 @@
 - [x] Reused vm/vm_test.go; no extra test files or helpers.
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-file-token-nested-composite-boundaries-increment-1639.md.
+
+
+## Increment 1640 — IMPLEMENTED / CI PENDING
+- [x] Added incomplete array, procedure, string, dictionary, and hex-string EOF cases.
+- [x] Verified token errors preserve the original file operand and close the file exactly once.
+- [x] Reused vm/vm_test.go and vmCountingCloser.
+- [ ] Hosted CI acceptance and any required fixes.
+- Plan: docs/plans/2026-12-21-incomplete-file-token-composites-increment-1640.md.
