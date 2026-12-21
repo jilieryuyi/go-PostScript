@@ -43732,66 +43732,52 @@ func TestProcedureCopyEmptySourceAndDestinationAtomicity(t *testing.T) {
 func TestProcedureAndArrayViewCopyCrossKindAliasing(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	for _, tc := range []struct {
-		name        string
-		sourceStart int
-		destStart   int
+		name string
+		sourceIsProcedure bool
+		want []int64
 	}{
-		{name: "Procedure source into overlapping Array view", sourceStart: 0, destStart: 1},
-		{name: "Array view source into overlapping Procedure destination", sourceStart: 1, destStart: 0},
+		{name: "Procedure source into overlapping Array view", sourceIsProcedure: true, want: []int64{1, 1, 2}},
+		{name: "Array view source into overlapping Procedure destination", sourceIsProcedure: false, want: []int64{2, 3, 3}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			procedure := object.Object{
-				Kind: object.ProcedureKind,
-				Identity: &object.Identity{},
-				Children: []object.Object{
-					{Kind: object.IntegerKind, Value: int64(1)},
-					{Kind: object.IntegerKind, Value: int64(2)},
-					{Kind: object.IntegerKind, Value: int64(3)},
-				},
+			backing := []object.Object{
+				{Kind: object.IntegerKind, Value: int64(1)},
+				{Kind: object.IntegerKind, Value: int64(2)},
+				{Kind: object.IntegerKind, Value: int64(3)},
 			}
-			view, err := object.ArrayViewForIdentity(procedure.Children[tc.destStart:tc.destStart+2], procedure.Identity)
+			procedure := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: backing[:2]}
+			overlap, err := object.ArrayViewForIdentity(backing[1:3], procedure.Identity)
 			if err != nil {
 				t.Fatal(err)
 			}
 			var source, destination object.Object
-			if tc.sourceStart == 0 {
+			if tc.sourceIsProcedure {
 				source = procedure
-				destination = object.Object{Kind: object.ArrayKind, Value: view}
+				destination = object.Object{Kind: object.ArrayKind, Value: overlap}
 			} else {
-				sourceView, err := object.ArrayViewForIdentity(procedure.Children[tc.sourceStart:tc.sourceStart+2], procedure.Identity)
-				if err != nil {
-					t.Fatal(err)
-				}
-				source = object.Object{Kind: object.ArrayKind, Value: sourceView}
+				source = object.Object{Kind: object.ArrayKind, Value: overlap}
 				destination = procedure
 			}
 			ctx, err := NewExecutionContext(6, 2, 16)
 			if err != nil {
 				t.Fatal(err)
 			}
-			if err := ctx.OperandStack.Push(source); err != nil {
-				t.Fatal(err)
-			}
-			if err := ctx.OperandStack.Push(destination); err != nil {
-				t.Fatal(err)
-			}
+			if err := ctx.OperandStack.Push(source); err != nil { t.Fatal(err) }
+			if err := ctx.OperandStack.Push(destination); err != nil { t.Fatal(err) }
 			if err := registry.Execute("copy", ctx); err != nil {
 				t.Fatalf("copy across Procedure/Array aliases: %v", err)
 			}
 			result, err := ctx.OperandStack.Peek(0)
-			if err != nil {
-				t.Fatal(err)
-			}
+			if err != nil { t.Fatal(err) }
 			if result.Kind != destination.Kind {
 				t.Fatalf("copy result kind = %v, want %v", result.Kind, destination.Kind)
 			}
 			if destination.Kind == object.ProcedureKind && result.Identity != procedure.Identity {
 				t.Fatal("copy did not return the original Procedure identity")
 			}
-			want := []int64{1, 1, 2}
-			for i, expected := range want {
-				if got := procedure.Children[i].Value; got != expected {
-					t.Fatalf("procedure[%d] = %v, want %d; full children: %#v", i, got, expected, procedure.Children)
+			for i, expected := range tc.want {
+				if got := backing[i].Value; got != expected {
+					t.Fatalf("backing[%d] = %v, want %d; full backing: %#v", i, got, expected, backing)
 				}
 			}
 		})
