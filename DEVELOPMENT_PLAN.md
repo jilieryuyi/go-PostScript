@@ -6249,3 +6249,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI acceptance; queued runs remain pending.
 - Plan: docs/plans/2026-12-22-composite-copy-view-access-regression-correction-increment-1983.md.
+
+
+## Increment 1984 — String interval view access isolation
+- [x] Audit String.Slice and VM getinterval behavior: slices share backing bytes but retain independent access attributes.
+- [x] Add a grouped VM regression proving writes through a string interval view update the base string.
+- [x] Verify restricting the view does not restrict the base and restricting the base does not alter the view's already-restricted access state.
+- [x] Verify access cannot be increased after restriction and view reads observe mutations made through the base.
+- [x] Reuse vm/vm_test.go; no new test file or production behavior change.
+- [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI acceptance; run #5427 is queued and is not a pass.
+- Plan archive: docs/plans/2026-12-22-string-interval-view-access-isolation-increment-1984.md.
