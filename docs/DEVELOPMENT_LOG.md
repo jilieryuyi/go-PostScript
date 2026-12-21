@@ -8608,3 +8608,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - No production change and no new test file; reused and formatted the existing test function in `vm/vm_test.go`.
 - Test commits: `9e4b53c90afbca9f8b4373a08696e312a6718edf`, formatting follow-up `24624c24fd4eaf774d2772300ee07c630a6713f6`; plan `bf0e2163dbc0543336d3148cc25f6d85ea8b200c`.
 - Runtime tests and hosted CI remain pending; no test pass is claimed.
+
+
+## Increment 2030 — 2026-12-22: Dictionary copy successful stack-prefix preservation
+- Reviewed Dictionary `copy` implementation and grouped merge/atomicity tests. Existing success cases checked result identity and resulting stack depth, but did not explicitly protect unrelated lower operands.
+- Added a successful merge case with two distinct lower-stack sentinels, source dictionary, and destination dictionary. It asserts exact resulting stack contents/order, returns the original destination object, copies the incoming value, and retains a destination-only entry.
+- No production change and no new test file; reused `TestDictionaryCopyAccessMergeAndAtomicity` in `vm/vm_test.go`.
+- Test commit: `47344ed274716903fda1be57daab7ddc7e05faec`; plan update `a82cb269250465c3db70bc1e7472790382ac5d80`.
+- Runtime tests and hosted CI remain pending; no test pass is claimed.
