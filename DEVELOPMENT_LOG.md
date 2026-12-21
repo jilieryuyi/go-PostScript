@@ -2930,3 +2930,10 @@
 - 检查 main 上最终验收 CI：#4147（run 50755004906）、#4148（run 50755019930）、#4149（run 50755030761）均 completed/success。
 - gofmt、全量 go test、Race Detector、Lexer grammar Fuzz、Parser source Fuzz、Parser arbitrary token-stream Fuzz、go vet、Lexer/Parser 100% statement coverage 全部通过。
 - Increment 1589 正式验收；无新增 VM 测试文件。
+
+
+## 2026-12-21 — Increment 1590: predefined PostScript literal constants
+- 修正 systemdict 初始化缺口：将 true、false、null 作为字面值绑定到 systemdict，而非伪装成 OperatorKind 或加入 operator registry。
+- systemdict 初始容量同步增加三个常量；保留常规字典查找和用户字典遮蔽语义。
+- 在现有 vm/vm_test.go 集中验证直接字典读取和可执行名称求值的类型/值；未新增测试文件。
+- 源码提交：bda4a82 / f39055a；计划与状态已记录，等待 hosted CI 验收。
