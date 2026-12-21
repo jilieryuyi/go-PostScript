@@ -5310,3 +5310,9 @@
 - Audited Array.PutRange and String.PutRange plus the existing boundary matrix. Zero-length writes at valid boundaries are already no-ops; no production defect was found.
 - Strengthened the existing TestCompositePutRangeEmptyBoundaryMatrixAndNilReceivers to cover both nil and non-nil empty slices at every valid boundary for both composite types, asserting contents remain unchanged.
 - Reused object/object_test.go. Validation remains pending; hosted CI has been queued for multiple prior commits.
+
+
+## 2026-12-22 — Increment 1932: empty snapshots across constructors and views
+- Audited constructor and empty-view coverage. Existing tests asserted empty lengths but did not consistently assert non-nil successful snapshots.
+- Added TestCompositeEmptySnapshotNilnessAcrossConstructorsAndViews covering ArrayFrom(nil), ArrayFrom(non-nil empty), NewArray(0), NewString(nil), NewString(non-nil empty), StringFromText(""), and zero-length Array/String views.
+- Asserted non-nil empty Values()/Bytes() results for roots and views. Reused object/object_test.go; no production change. Validation remains pending.
