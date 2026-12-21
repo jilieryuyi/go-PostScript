@@ -6637,3 +6637,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI terminal acceptance for the final source SHA.
 - Plan archive: docs/plans/2026-12-22-malformed-index-roll-operands-increment-2020.md.
+
+## Increment 2021 — Composite identity and metadata through index/roll
+- [x] Added index coverage for duplicating an executable array without changing backing reference identity.
+- [x] Added roll coverage for rotating mixed composite and scalar objects, including a procedure.
+- [x] Asserted exact rotated stack contents, array/string references, procedure identity, and Executable metadata.
+- [x] Reused vm/vm_test.go; no production change or extra test file.
+- [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI terminal acceptance for the final source SHA.
+- Plan archive: docs/plans/2026-12-22-index-roll-composite-identity-increment-2021.md.
