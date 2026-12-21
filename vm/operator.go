@@ -3371,8 +3371,6 @@ func operatorRCheck(c *ExecutionContext) error {
 		case object.ProcedureKind:
 			access := procedureAccess(value)
 			return access == object.ReadWrite || access == object.ReadOnly, nil
-		case object.ProcedureKind:
-			return procedureAccess(value) == object.ReadWrite, nil
 		case object.ArrayKind:
 			array, ok := value.Value.(*object.Array)
 			if !ok || array == nil {
@@ -3406,6 +3404,8 @@ func operatorRCheck(c *ExecutionContext) error {
 func operatorWCheck(c *ExecutionContext) error {
 	return unaryCheckOperator(c, "wcheck", func(value object.Object) (bool, error) {
 		switch value.Kind {
+		case object.ProcedureKind:
+			return procedureAccess(value) == object.ReadWrite, nil
 		case object.ArrayKind:
 			array, ok := value.Value.(*object.Array)
 			if !ok || array == nil {
