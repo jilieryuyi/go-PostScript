@@ -1119,3 +1119,36 @@ func TestDictionaryAccessModePermissionMatrix(t *testing.T) {
 		}
 	})
 }
+
+
+func TestDictionaryEntriesRespectsReadAccess(t *testing.T) {
+	for _, access := range []Access{ReadWrite, ReadOnly, ExecuteOnly, NoAccess} {
+		t.Run(map[Access]string{ReadWrite: "read-write", ReadOnly: "read-only", ExecuteOnly: "execute-only", NoAccess: "no-access"}[access], func(t *testing.T) {
+			dictionary, err := NewDictionary(1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := dictionary.Put(integerKey(1), integerKey(10)); err != nil {
+				t.Fatal(err)
+			}
+			if err := dictionary.SetAccess(access); err != nil {
+				t.Fatal(err)
+			}
+			entries := dictionary.Entries()
+			if access == ExecuteOnly || access == NoAccess {
+				if entries != nil {
+					t.Fatalf("Entries() = %#v, want nil for unreadable dictionary", entries)
+				}
+				return
+			}
+			if len(entries) != 1 || entries[0].Key.Value != int64(1) || entries[0].Value.Value != int64(10) {
+				t.Fatalf("Entries() = %#v, want one readable entry", entries)
+			}
+			entries[0] = Entry{Key: integerKey(99), Value: integerKey(99)}
+			value, found, err := dictionary.Get(integerKey(1))
+			if err != nil || !found || value.Value != int64(10) {
+				t.Fatalf("mutating Entries snapshot changed dictionary: value=%#v found=%v err=%v", value, found, err)
+			}
+		})
+	}
+}
