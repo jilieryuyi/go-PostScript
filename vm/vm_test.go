@@ -31477,6 +31477,9 @@ func TestTokenFileOperatorIncompleteCompositeErrorsAreAtomic(t *testing.T) {
 		{name: "unterminated string", source: "(unfinished"},
 		{name: "unterminated dictionary", source: "<< /a 1"},
 		{name: "unterminated hex string", source: "<4142"},
+		{name: "array closed by parenthesis", source: "[1)"},
+		{name: "procedure closed by bracket", source: "{1]"},
+		{name: "dictionary closed by bracket", source: "<< /a 1 ]"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			context, err := NewExecutionContext(4, 2, 32)
@@ -31497,7 +31500,7 @@ func TestTokenFileOperatorIncompleteCompositeErrorsAreAtomic(t *testing.T) {
 				t.Fatal(err)
 			}
 			if err := interpreter.Execute(program); err == nil {
-				t.Fatal("expected incomplete composite token error")
+				t.Fatal("expected incomplete or malformed composite token error")
 			}
 			if context.OperandStack.Len() != 1 {
 				t.Fatalf("operand stack depth = %d; want 1", context.OperandStack.Len())
