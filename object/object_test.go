@@ -14583,6 +14583,15 @@ func TestFileReadDefersErrorsUntilReturnedBytesAreConsumed(t *testing.T) {
 		if available, gotErr := file.BytesAvailable(); gotErr != nil || available != -1 {
 			t.Fatalf("BytesAvailable after data+EOF = %d, %v; want -1, nil", available, gotErr)
 		}
+		if err := file.UnreadByte(); err != nil {
+			t.Fatal(err)
+		}
+		if available, gotErr := file.BytesAvailable(); gotErr != nil || available != 1 {
+			t.Fatalf("BytesAvailable with pushed-back final byte = %d, %v; want 1, nil", available, gotErr)
+		}
+		if n, gotErr := file.Read(one[:]); n != 1 || gotErr != nil || one[0] != 'x' {
+			t.Fatalf("Read pushed-back final byte = %d, %q, %v; want 1, x, nil", n, one[0], gotErr)
+		}
 		if n, gotErr := file.Read(one[:]); n != 0 || gotErr != io.EOF {
 			t.Fatalf("deferred EOF = %d, %v; want 0, EOF", n, gotErr)
 		}
