@@ -366,6 +366,15 @@ func (f *File) Flush() error {
 			if err := flusher.Flush(); err != nil {
 				return err
 			}
+			// A shared endpoint may publish newly written bytes during Flush.
+			// Reopen its read side before the input-drain phase so a previously
+			// latched EOF cannot hide data committed by the output flush.
+			if f.sharedIO {
+				f.eof = false
+				if f.pendingErr == io.EOF {
+					f.pendingErr = nil
+				}
+			}
 		}
 	}
 	if f.access == FileReadOnly || f.access == FileReadWrite {
