@@ -3468,3 +3468,10 @@
 - [x] Tests grouped in object/object_test.go; no new test file.
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-readwrite-stream-direction-increment-1608.md.
+
+## Increment 1609 — IMPLEMENTED / CI PENDING
+- [x] Added ReadWrite regression for output Flush failure before input discard.
+- [x] Asserted input Discard is not called and wrapper pushback remains readable.
+- [x] Reused existing test helpers; no new test file.
+- [ ] Hosted CI acceptance and any required fixes.
+- Plan: docs/plans/2026-12-21-readwrite-flush-failure-increment-1609.md.
