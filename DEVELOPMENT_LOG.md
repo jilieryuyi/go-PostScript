@@ -5744,3 +5744,10 @@
 - Added requireProcedure checks to readonly/executeonly/noaccess and xcheck/rcheck/wcheck.
 - Added one grouped regression in vm/vm_test.go for malformed identity-bearing procedures, asserting stack and access-state atomicity.
 - Validation has not yet run locally; hosted CI is pending. No passing test/coverage claim is made.
+
+## 2026-12-22 — Increment 1974
+- Audited ProcedureKind -> ArrayKind conversion in cvlit.
+- Replaced detached ArrayFrom copy with ArrayViewForIdentity so array writes reach procedure storage and both representations share restrictive access state.
+- Added grouped regression coverage for storage aliasing and readonly propagation in vm/vm_test.go.
+- Corrected an identity-bearing empty-procedure fixture to carry a non-nil empty Children slice.
+- Local validation unavailable; hosted CI pending. No test pass is claimed.

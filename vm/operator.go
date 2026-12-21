@@ -3487,7 +3487,7 @@ func unaryCheckOperator(c *ExecutionContext, name string, check func(object.Obje
 	return c.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: result})
 }
 
-func convertExecutable(value object.Object, executable bool) object.Object {
+func convertExecutable(value object.Object, executable bool) (object.Object, error) {
 	switch value.Kind {
 	case object.NameKind, object.LiteralNameKind:
 		if executable {
@@ -3497,13 +3497,17 @@ func convertExecutable(value object.Object, executable bool) object.Object {
 		}
 	case object.ProcedureKind:
 		if !executable {
+			array, err := object.ArrayViewForIdentity(value.Children, value.Identity)
+			if err != nil {
+				return object.Object{}, fmt.Errorf("vm: cvlit procedure array view: %w", err)
+			}
 			value.Kind = object.ArrayKind
-			value.Value = object.ArrayFrom(value.Children)
+			value.Value = array
 			value.Children = nil
 		}
 	}
 	value.Executable = executable
-	return value
+	return value, nil
 }
 func operatorCvx(c *ExecutionContext) error {
 	if c == nil || c.OperandStack == nil {
@@ -3519,7 +3523,10 @@ func operatorCvx(c *ExecutionContext) error {
 		}
 	}
 	value = normalizeRuntimeObject(value)
-	value = convertExecutable(value, true)
+	value, err = convertExecutable(value, true)
+	if err != nil {
+		return err
+	}
 	c.OperandStack.values[c.OperandStack.Len()-1] = value
 	return nil
 }
@@ -3537,7 +3544,10 @@ func operatorCvlit(c *ExecutionContext) error {
 		}
 	}
 	value = normalizeRuntimeObject(value)
-	value = convertExecutable(value, false)
+	value, err = convertExecutable(value, false)
+	if err != nil {
+		return err
+	}
 	c.OperandStack.values[c.OperandStack.Len()-1] = value
 	return nil
 }
