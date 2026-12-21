@@ -4333,3 +4333,12 @@
 - Reused object/object_test.go; no additional test file was created.
 - Local execution and hosted CI validation remain pending.
 - Plan: docs/plans/2026-12-21-object-file-nil-able-endpoint-kinds-increment-1752.md.
+
+
+## 2026-12-21 — Increment 1753: Verify Reader errors after pushback
+- Added regression coverage for the pending-byte Read path when the underlying Reader subsequently returns data together with a non-EOF error.
+- Verified pushed-back byte ordering, deferred error delivery, and continued readability after the error is observed.
+- Added the zero-byte-plus-error variant to ensure the pushed-back byte is returned before the error.
+- Reused object/object_test.go without adding a test file.
+- Local execution and hosted CI validation remain pending.
+- Plan: docs/plans/2026-12-21-object-file-read-error-pushback-increment-1753.md.
