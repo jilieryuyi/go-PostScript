@@ -14,7 +14,7 @@ Exercise PostScript `for` iteration with real values and mixed integer/real oper
 - [ ] Focused test: `go test ./vm -run TestForOperatorFractionalAndMixedNumericRanges`
 - [ ] Full `go test ./...`
 - [ ] Race, configured Fuzz, Vet, Lexer/Parser 100% coverage gates
-- [ ] Hosted CI acceptance; queued runs are pending, not passing.
+- [x] Hosted CI run `50868952888` created for test commit `b18fc49c`; current state: queued (no conclusion yet).
 
 ## Progress
 - [x] Regression added to existing VM test file.
