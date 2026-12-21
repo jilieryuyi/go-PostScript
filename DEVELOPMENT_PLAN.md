@@ -2783,3 +2783,5 @@
 - [x] Verified unresolved executable names remain names after bind.
 - [ ] Verify formatting, focused/full tests, race, fuzz, vet, and hosted CI.
 - Plan: docs/plans/2026-12-21-postscript-bind-executable-boundaries-increment-1581.md.
+
+- Increment 1581 follow-up: validate BOS-converted reference-backed executable arrays through VM bind.
