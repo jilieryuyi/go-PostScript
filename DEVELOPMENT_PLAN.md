@@ -5246,3 +5246,12 @@
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [x] Go CI #5248 (`50860802527`) covers final test commit `a491ea61`; its `test` job is queued with no executed steps. Earlier #5246 also remains queued. Local clone/test attempt is blocked by DNS resolution for github.com; no local test result is claimed.
 - Plan: `docs/plans/2026-12-22-file-readwrite-failed-flush-preserves-pushback-increment-1856.md`. Implementation committed; validation pending.
+
+
+## Increment 1857 — shared Write preserves pushback after deferred EOF
+- [x] Reuse `sharedEOFAppendStream` and `object/object_test.go`; no new test file.
+- [x] Add regression for data+EOF, UnreadByte, then a successful shared Write.
+- [x] Verify Write clears stale EOF without discarding the pushed-back byte.
+- [x] Verify BytesAvailable reports the pushed-back byte plus appended data, and Read returns `cnew` exactly once before stable EOF.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- Plan: `docs/plans/2026-12-22-file-readwrite-shared-write-preserves-pushback-increment-1857.md`. Implementation committed; validation pending.
