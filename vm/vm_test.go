@@ -38490,3 +38490,130 @@ func TestExecuteThreeLevelNestedPanicRecoveryIsolation(t *testing.T) {
 		t.Fatalf("inner reuse result = %#v, %v; want integer 1901", got, err)
 	}
 }
+
+func TestExecuteNestedBudgetExhaustionIsolatedAcrossThreeContexts(t *testing.T) {
+	outerContext, err := NewExecutionContext(8, 4, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	middleContext, err := NewExecutionContext(8, 4, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	innerContext, err := NewExecutionContext(8, 4, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	registry := NewOperatorRegistry()
+	inner, err := NewInterpreter(innerContext, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	middle, err := NewInterpreter(middleContext, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	outer, err := NewInterpreter(outerContext, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := registry.Register("increment-1900-middle-handles-inner-budget", func(context *ExecutionContext) error {
+		innerErr := inner.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.IntegerKind, Value: int64(1900)},
+			{Kind: object.IntegerKind, Value: int64(1901)},
+		}})
+		if !errors.Is(innerErr, ErrExecutionLimit) {
+			return fmt.Errorf("inner Execute error = %v, want ErrExecutionLimit", innerErr)
+		}
+		return context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1902)})
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Register("increment-1900-outer-calls-middle", func(context *ExecutionContext) error {
+		if err := middle.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.OperatorKind, Value: "increment-1900-middle-handles-inner-budget"},
+		}}); err != nil {
+			return fmt.Errorf("middle Execute after handled inner budget exhaustion: %w", err)
+		}
+		return context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1903)})
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := outer.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "increment-1900-outer-calls-middle"},
+	}}); err != nil {
+		t.Fatalf("outer Execute after nested budget handling: %v", err)
+	}
+
+	if got := innerContext.Steps(); got != 1 {
+		t.Errorf("inner steps = %d, want exhausted budget 1", got)
+	}
+	if got := innerContext.RemainingBudget(); got != 0 {
+		t.Errorf("inner remaining budget = %d, want 0", got)
+	}
+	if got := innerContext.OperandStack.Len(); got != 1 {
+		t.Errorf("inner operand depth = %d, want first completed object only", got)
+	} else if value, err := innerContext.OperandStack.Pop(); err != nil || value.Kind != object.IntegerKind || value.Value != int64(1900) {
+		t.Errorf("inner partial result = %#v, %v; want integer 1900", value, err)
+	}
+	for name, result := range map[string]struct {
+		context *ExecutionContext
+		want    int64
+	}{
+		"middle": {context: middleContext, want: 1902},
+		"outer":  {context: outerContext, want: 1903},
+	} {
+		if result.context.Steps() != 1 {
+			t.Errorf("%s steps = %d, want 1", name, result.context.Steps())
+		}
+		if result.context.RemainingBudget() != 7 {
+			t.Errorf("%s remaining budget = %d, want 7", name, result.context.RemainingBudget())
+		}
+		if result.context.OperandStack.Len() != 1 {
+			t.Errorf("%s operand depth = %d, want 1", name, result.context.OperandStack.Len())
+			continue
+		}
+		value, err := result.context.OperandStack.Pop()
+		if err != nil || value.Kind != object.IntegerKind || value.Value != result.want {
+			t.Errorf("%s result = %#v, %v; want integer %d", name, value, err, result.want)
+		}
+	}
+	for name, context := range map[string]*ExecutionContext{
+		"outer": outerContext, "middle": middleContext, "inner": innerContext,
+	} {
+		if context.ExecutionStack != nil {
+			t.Errorf("%s context retained temporary execution stack", name)
+		}
+		if context.executionGuard.isActive() {
+			t.Errorf("%s execution guard remained active", name)
+		}
+	}
+	for name, interpreter := range map[string]*Interpreter{
+		"outer": outer, "middle": middle, "inner": inner,
+	} {
+		if interpreter.ExecutionStack.Len() != 0 {
+			t.Errorf("%s execution stack depth = %d, want 0", name, interpreter.ExecutionStack.Len())
+		}
+		for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+			if !reflect.DeepEqual(value, object.Object{}) {
+				t.Errorf("%s execution backing slot %d retained reference: %#v", name, index, value)
+			}
+		}
+		}
+	}
+
+	if err := inner.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1904)},
+	}}); !errors.Is(err, ErrExecutionLimit) {
+		t.Errorf("inner retry error = %v, want ErrExecutionLimit", err)
+	}
+	if got := innerContext.Steps(); got != 1 {
+		t.Errorf("inner steps after exhausted retry = %d, want 1", got)
+	}
+	if got := innerContext.OperandStack.Len(); got != 0 {
+		t.Errorf("inner operand depth after consumed partial result and retry = %d, want 0", got)
+	}
+}
