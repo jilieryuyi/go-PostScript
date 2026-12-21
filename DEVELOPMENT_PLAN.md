@@ -5601,3 +5601,11 @@
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [ ] Validation pending; no local Go execution is claimed.
 - Plan archive: docs/plans/2026-12-22-nested-budget-caller-stack-restore-increment-1895.md.
+
+## Increment 1896 — Concurrent admission during callback panic
+- [x] Added a regression to existing `vm/vm_test.go` for two interpreters sharing one context while the admitted callback blocks and then panics.
+- [x] Verifies the competing Execute is rejected, panic cleanup releases the guard and clears execution work, and the second interpreter can execute afterward.
+- [x] Reused the existing VM test file; no production change or new test file.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [ ] Validation pending; no local Go execution is claimed.
+- Plan archive: `docs/plans/2026-12-22-concurrent-admission-during-callback-panic-increment-1896.md`.
