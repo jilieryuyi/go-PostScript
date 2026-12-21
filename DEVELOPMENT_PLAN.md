@@ -4593,3 +4593,15 @@
 ### Increment 1773 validation update
 - [x] Added short-write (n>0, nil underlying error) coverage; File.Write must return io.ErrShortWrite while shared append clears deferred EOF.
 - Latest source commit: 5e392bf3b740f9099c566a0d1d7697f070f269be.
+
+
+## Increment 1774 — zero-byte writes at shared EOF
+- [x] Audit File.Write behavior for a shared endpoint after EOF has been observed.
+- [x] Add a regression for a non-empty write that reports n=0, err=nil at the endpoint; File.Write must return io.ErrShortWrite without clearing EOF.
+- [x] Add a regression for Write(nil); it must return 0, nil and preserve the observed EOF state.
+- [x] Verify BytesAvailable remains -1 and subsequent Read remains io.EOF in both cases.
+- [x] Keep both cases in object/object_test.go with existing shared-endpoint regressions.
+- [ ] Run gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Monitor hosted CI and repair any evidenced failures. Latest source commit: 49341151be25604ebcc62bed6b21ac808a643365; CI #5137 / run 50834112637 is queued.
+- Status: regression coverage committed; validation pending.
+- Plan: docs/plans/2026-12-21-object-file-zero-byte-shared-writes-at-eof-increment-1774.md.
