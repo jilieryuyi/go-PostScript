@@ -2962,3 +2962,12 @@
 - [x] Existing vm/vm_test.go reused; no production changes.
 - [ ] Hosted CI acceptance.
 - Plan: `docs/plans/2026-12-21-postscript-search-boundaries-increment-1557.md`.
+
+
+## Increment 1558 — IMPLEMENTED / CI PENDING
+- [x] getinterval rejects non-array/non-string containers without consuming operands.
+- [x] putinterval rejects array/string source-destination type mismatches.
+- [x] Stack and destination backing data are unchanged after both mismatch failures.
+- [x] Existing vm/vm_test.go reused; no production changes.
+- [ ] Hosted CI acceptance.
+- Plan: `docs/plans/2026-12-21-postscript-interval-cross-type-validation-increment-1558.md`.
