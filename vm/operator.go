@@ -1251,6 +1251,9 @@ func requireProcedure(value object.Object, operator string) error {
 }
 
 func activeExecutionStack(c *ExecutionContext, operator string) (*ExecutionStack, error) {
+	if c == nil {
+		return nil, fmt.Errorf("vm: %s requires an execution context", operator)
+	}
 	if c.ExecutionStack == nil {
 		return nil, fmt.Errorf("vm: %s requires an active interpreter", operator)
 	}
@@ -1259,6 +1262,9 @@ func activeExecutionStack(c *ExecutionContext, operator string) (*ExecutionStack
 
 // operatorIf executes its procedure when the boolean operand is true.
 func operatorIf(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: if requires an available execution context and operand stack")
+	}
 	procedure, err := c.OperandStack.Peek(0)
 	if err != nil {
 		return err
@@ -1294,6 +1300,9 @@ func operatorIf(c *ExecutionContext) error {
 
 // operatorIfElse executes one of two procedures based on a boolean operand.
 func operatorIfElse(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: ifelse requires an available execution context and operand stack")
+	}
 	falseProcedure, err := c.OperandStack.Peek(0)
 	if err != nil {
 		return err
@@ -1338,6 +1347,9 @@ func operatorIfElse(c *ExecutionContext) error {
 
 // operatorRepeat schedules a procedure a fixed number of times.
 func operatorRepeat(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: repeat requires an available execution context and operand stack")
+	}
 	procedure, err := c.OperandStack.Peek(0)
 	if err != nil {
 		return err
@@ -1370,6 +1382,9 @@ func operatorRepeat(c *ExecutionContext) error {
 
 // operatorLoop schedules a procedure until exit or the execution budget is exhausted.
 func operatorLoop(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: loop requires an available execution context and operand stack")
+	}
 	procedure, err := c.OperandStack.Peek(0)
 	if err != nil {
 		return err
@@ -1402,6 +1417,9 @@ func operatorExit(c *ExecutionContext) error {
 
 // operatorStop exits the nearest stopped scope.
 func operatorStop(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: stop requires an available execution context and operand stack")
+	}
 	stack, err := activeExecutionStack(c, "stop")
 	if err != nil {
 		return err
@@ -1423,6 +1441,9 @@ func operatorStop(c *ExecutionContext) error {
 
 // operatorStopped executes a procedure and reports whether stop interrupted it.
 func operatorStopped(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: stopped requires an available execution context and operand stack")
+	}
 	procedure, err := c.OperandStack.Peek(0)
 	if err != nil {
 		return err
