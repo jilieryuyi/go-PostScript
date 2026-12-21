@@ -31421,12 +31421,17 @@ func TestTokenFileOperatorNestedCompositeBoundaries(t *testing.T) {
 	cases := []struct {
 		name   string
 		source string
-		kind   object.Kind
+		kind       object.Kind
+		wantString string
 	}{
 		{name: "nested array", source: "[1 [2 3] 4]x", kind: object.ArrayKind},
 		{name: "procedure with escaped nested string", source: "{ (a\\\\)b) [1] }x", kind: object.ProcedureKind},
 		{name: "nested dictionary", source: "<< /a << /b [1 2] >> >>x", kind: object.DictionaryKind},
 		{name: "escaped parenthesis string", source: "(a\\\\(b\\\\)c)x", kind: object.StringKind},
+		{name: "octal escape consumes at most three digits", source: "(a\\1234b)x", kind: object.StringKind, wantString: "aS4b"},
+		{name: "octal escape wraps to one byte", source: "(a\\400b)x", kind: object.StringKind, wantString: "a\\x00b"},
+		{name: "escaped CRLF line continuation", source: "(a\\\\r\\n b)x", kind: object.StringKind, wantString: "a b"},
+		{name: "unknown escape drops backslash", source: "(a\\qb)x", kind: object.StringKind, wantString: "aqb"},
 		{name: "hex string", source: "<4142>x", kind: object.StringKind},
 	}
 	for _, tc := range cases {
@@ -31455,6 +31460,9 @@ func TestTokenFileOperatorNestedCompositeBoundaries(t *testing.T) {
 			token, flag := context.OperandStack.values[0], context.OperandStack.values[1]
 			if token.Kind != tc.kind || flag.Kind != object.BooleanKind || flag.Value != true {
 				t.Fatalf("token results = %#v / %#v; want kind %s / true", token, flag, tc.kind)
+			}
+			if tc.wantString != "" && token.Value != tc.wantString {
+				t.Fatalf("decoded string = %q; want %q", token.Value, tc.wantString)
 			}
 			next, err := readStreamByte(file, "test")
 			if err != nil || next != 'x' {
