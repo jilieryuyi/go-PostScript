@@ -625,3 +625,13 @@ These operators do not open paths or grant filesystem access; callers must provi
 | rcheck (FileKind) | 1 | Type / Access | implemented | True for open read-only/read-write files; false for write-only and closed files. | Hosted CI and full PLRM error audit. |
 | wcheck (FileKind) | 1 | Type / Access | implemented | True for open write-only/read-write files; false for read-only and closed files. | Hosted CI and full PLRM error audit. |
 | eq (FileKind) | 1 | Relational | implemented | Compares runtime File identity, not deep host I/O state. | Hosted CI and full PLRM identity audit. |
+
+
+## Increment 1595 — hexadecimal and line-oriented file reads (CI pending)
+
+| Operator | LanguageLevel | Domain | Status | Verified behavior | Remaining work |
+| --- | --- | --- | --- | --- | --- |
+| readhexstring | 1 | File / Stream | implemented | Skips PostScript whitespace, decodes upper/lowercase hex, pads an odd final nibble at EOF, returns actual-length substring and completion boolean. | Hosted CI and PLRM malformed-input/EOF audit. |
+| readline | 1 | File / Stream | implemented | Reads LF/CR/CRLF-terminated lines, strips terminators, preserves a non-LF byte after bare CR, and stops at destination capacity. | Hosted CI and PLRM full-line/buffer error audit. |
+
+These operators consume only caller-authorized object.File values and writable PostScript string objects.
