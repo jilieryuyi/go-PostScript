@@ -3771,3 +3771,10 @@
 ### Increment 1643 implementation refinement
 - [x] Corrected VM assertions to inspect the runtime `*object.String` payload via `Text()`.
 - [ ] Hosted CI acceptance remains pending.
+
+## Increment 1644 — IMPLEMENTED / CI PENDING
+- [x] Extended the existing file-token delimiter table with escaped literal names, raw hash names, and immediately evaluated names.
+- [x] Asserted name kind/value and preservation of the next unread opening delimiter.
+- [x] Kept tests in vm/vm_test.go; no additional test file/helper.
+- [ ] Hosted CI acceptance and any required fixes.
+- Plan: docs/plans/2026-12-21-file-token-escaped-name-semantics-increment-1644.md.
