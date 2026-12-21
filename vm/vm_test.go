@@ -35798,3 +35798,44 @@ func TestRepeatedFlushFileAndReadOperatorsAtEOF(t *testing.T) {
 		t.Fatalf("file lifecycle after repeated EOF read: closed=%v calls=%d; want closed / 1", file.IsClosed(), closer.calls)
 	}
 }
+
+func TestFlushFileOperatorPreservesPushbackAndDeferredReadError(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(4, 2, 20)
+	if err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil { t.Fatal(err) }
+
+	readErr := errors.New("deferred input failure")
+	closer := &vmCountingCloser{}
+	reader := &vmDataAndErrorReader{data: []byte("x"), err: readErr}
+	file, err := object.NewFile(reader, nil, closer, object.FileReadOnly)
+	if err != nil { t.Fatal(err) }
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'x' {
+		t.Fatalf("initial Read = %d, %q, %v; want 1, x, nil", n, one[0], err)
+	}
+	if err := file.UnreadByte(); err != nil { t.Fatalf("UnreadByte: %v", err) }
+
+	fileValue := object.Object{Kind: object.FileKind, Value: file}
+	if err := context.OperandStack.Push(fileValue); err != nil { t.Fatal(err) }
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "flushfile", Executable: true}}}
+	if err := interpreter.Execute(program); !errors.Is(err, readErr) {
+		t.Fatalf("flushfile error = %v; want deferred reader error %v", err, readErr)
+	}
+	if context.OperandStack.Len() != 1 { t.Fatalf("operand stack after failed flushfile = %#v; want original file operand", context.OperandStack.values) }
+	got, err := context.OperandStack.Peek(0)
+	if err != nil || !reflect.DeepEqual(got, fileValue) { t.Fatalf("operand after failed flushfile = %#v, %v; want original file", got, err) }
+	if file.IsClosed() || closer.calls != 0 { t.Fatalf("file lifecycle after failed flushfile: closed=%v calls=%d; want open / 0", file.IsClosed(), closer.calls) }
+
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'x' {
+		t.Fatalf("Read preserved pushback = %d, %q, %v; want 1, x, nil", n, one[0], err)
+	}
+	if n, err := file.Read(one[:]); n != 0 || !errors.Is(err, readErr) {
+		t.Fatalf("Read deferred error after pushback = %d, %v; want %v", n, err, readErr)
+	}
+	if closer.calls != 0 { t.Fatalf("underlying close calls after deferred error delivery = %d; want 0", closer.calls) }
+	if err := file.Close(); err != nil { t.Fatalf("Close: %v", err) }
+	if closer.calls != 1 { t.Fatalf("underlying close calls after explicit Close = %d; want 1", closer.calls) }
+}
