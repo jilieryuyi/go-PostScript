@@ -1536,6 +1536,9 @@ func arrayLength(value object.Object) (int, error) {
 }
 
 func operatorArray(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: array requires an available execution context and operand stack")
+	}
 	top, err := c.OperandStack.Peek(0)
 	if err != nil {
 		return err
@@ -2006,6 +2009,9 @@ func operatorCopy(c *ExecutionContext) error {
 }
 
 func operatorIndex(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: index requires an available execution context and operand stack")
+	}
 	top, err := c.OperandStack.Peek(0)
 	if err != nil {
 		return err
@@ -2023,6 +2029,9 @@ func operatorIndex(c *ExecutionContext) error {
 }
 
 func operatorRoll(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: roll requires an available execution context and operand stack")
+	}
 	jValue, err := c.OperandStack.Peek(0)
 	if err != nil {
 		return err
@@ -2060,6 +2069,9 @@ func operatorRoll(c *ExecutionContext) error {
 }
 
 func operatorMark(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: mark requires an available execution context and operand stack")
+	}
 	return c.OperandStack.Push(object.Object{Kind: object.MarkKind})
 }
 
@@ -2076,6 +2088,9 @@ func nearestMarkIndex(s *OperandStack) int {
 }
 
 func operatorClearToMark(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: cleartomark requires an available execution context and operand stack")
+	}
 	index := nearestMarkIndex(c.OperandStack)
 	if index < 0 {
 		return fmt.Errorf("vm: cleartomark has no matching mark")
@@ -2088,6 +2103,9 @@ func operatorClearToMark(c *ExecutionContext) error {
 }
 
 func operatorCountToMark(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: counttomark requires an available execution context and operand stack")
+	}
 	index := nearestMarkIndex(c.OperandStack)
 	if index < 0 {
 		return fmt.Errorf("vm: counttomark has no matching mark")
@@ -2126,6 +2144,9 @@ func checkedInterval(startValue, countValue object.Object, length int, operator 
 }
 
 func operatorString(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: string requires an available execution context and operand stack")
+	}
 	top, err := c.OperandStack.Peek(0)
 	if err != nil {
 		return err
