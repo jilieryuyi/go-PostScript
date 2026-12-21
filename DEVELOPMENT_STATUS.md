@@ -1604,3 +1604,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Local validation not run.
 - Code commit: 1f382442418e26b6fd38b79e1b00763fc1a83bea.
 - Archive: docs/plans/2026-12-22-parsed-source-control-unwind-increment-1952.md.
+
+## Increment 1953 — END-TO-END FILE ERROR RECOVERY ADDED / CI PENDING
+- [x] Parsed-source file binding and write failure regression added.
+- [x] Verified writer publishes byte 81 (Q) and returns error; operands are preserved.
+- [x] Verified execution stack cleanup and subsequent same-interpreter execution.
+- [ ] Hosted CI pending; local validation not run.
+- Commits: e9f7ad41edca9ec5d2ab3db4fb1d68ece30da54c, dd6c8a2556156fc0a2ab23389f164658f9e2f3e7.
+- Archive: docs/plans/2026-12-22-parsed-source-file-write-recovery-increment-1953.md.
