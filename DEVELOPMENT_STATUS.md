@@ -2306,4 +2306,4 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Every malformed count returns the expected error without changing the operand stack.
 - [x] Tests remain grouped in vm/vm_test.go; no production change or additional test file.
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
-- [ ] Hosted CI terminal result pending for the final source SHA.
+- [ ] Hosted CI terminal result pending; Go CI run #5466 (`50912698442`) is queued on source commit `8ed1bdd051572026d52ee6fbd9fa43d98c840f5d`.
