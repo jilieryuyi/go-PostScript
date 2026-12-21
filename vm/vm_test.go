@@ -30144,6 +30144,26 @@ func TestReadLineHandlesDeferredEOFAfterLineTerminators(t *testing.T) {
 				t.Fatalf("close calls = %d; want 0 before EOF is observed", closer.calls)
 			}
 			if !tc.eofOnFirst {
+				// The line terminator ends readline before the deferred EOF
+				// is observed. A following read must consume that EOF.
+				context.OperandStack.Clear()
+				if err := context.OperandStack.Push(fileObject); err != nil {
+					t.Fatal(err)
+				}
+				readProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "read", Executable: true}}}
+				if err := interpreter.Execute(readProgram); err != nil {
+					t.Fatalf("read deferred EOF after line terminator: %v", err)
+				}
+				if context.OperandStack.Len() != 1 {
+					t.Fatalf("deferred EOF stack = %#v; want false only", context.OperandStack.values)
+				}
+				eof, err := context.OperandStack.Pop()
+				if err != nil || eof.Kind != object.BooleanKind || eof.Value != false {
+					t.Fatalf("deferred EOF result = %#v, %v; want false", eof, err)
+				}
+				if !file.IsClosed() || closer.calls != 1 {
+					t.Fatalf("deferred EOF close state = %v / %d; want true / 1", file.IsClosed(), closer.calls)
+				}
 				return
 			}
 
