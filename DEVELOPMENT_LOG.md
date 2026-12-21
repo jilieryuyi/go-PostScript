@@ -6101,3 +6101,10 @@
 - Asserted full operand-stack equality after each rejected operation.
 - Reused vm/vm_test.go; no production change or additional test file.
 - Local Go validation has not been executed; hosted CI terminal result is pending.
+
+## 2026-12-22 — Increment 2023
+- Audited index/roll behavior against the configured operand stack capacity.
+- Added exact-capacity success tests for index replacement and in-place roll rotation.
+- Asserted resulting stack depth, configured limit, and order.
+- Reused vm/vm_test.go; no production change or additional test file.
+- Local Go validation has not been executed; hosted CI terminal result is pending.
