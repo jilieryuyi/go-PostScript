@@ -13,7 +13,7 @@ Verify that a shared ReadWrite endpoint which has reached EOF does not lose its 
 - [ ] Focused test: `go test ./object -run TestReadWriteFileZeroProgressWritePreservesDeferredEOFAndPushback`
 - [ ] Full `go test ./...`
 - [ ] Race, configured Fuzz, Vet, Lexer/Parser 100% coverage gates
-- [ ] Hosted CI acceptance; queued runs are pending, not passing.
+- [x] Hosted Go CI #5272 (`50866832091`) created for test commit `b3e227d6`; its `test` job is queued with no executed steps. This is pending, not passing.
 
 ## Progress
 - [x] Regression test added to `object/object_test.go`.
