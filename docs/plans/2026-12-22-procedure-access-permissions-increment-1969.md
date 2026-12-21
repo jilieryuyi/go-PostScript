@@ -27,3 +27,4 @@ Complete procedure composite access behavior across read, write, and execute pat
 
 ## Validation notes
 Hosted GitHub Actions runs #5383–#5393 are queued at the latest poll. No local Go execution is claimed, and queued runs are not treated as passing.
+- [x] Add explicit rcheck/wcheck matrix coverage for ReadWrite, ReadOnly, ExecuteOnly, and NoAccess procedure states.
