@@ -1400,6 +1400,34 @@ func requireProcedure(value object.Object, operator string) error {
 	return nil
 }
 
+func procedureAccess(value object.Object) object.Access {
+	if value.Identity == nil {
+		return object.ReadWrite
+	}
+	return value.Identity.Access()
+}
+
+func requireProcedureReadable(value object.Object, operator string) error {
+	if err := requireProcedure(value, operator); err != nil {
+		return err
+	}
+	access := procedureAccess(value)
+	if access == object.ExecuteOnly || access == object.NoAccess {
+		return fmt.Errorf("vm: %s procedure is not readable", operator)
+	}
+	return nil
+}
+
+func requireProcedureWritable(value object.Object, operator string) error {
+	if err := requireProcedure(value, operator); err != nil {
+		return err
+	}
+	if procedureAccess(value) != object.ReadWrite {
+		return fmt.Errorf("vm: %s procedure is not writable", operator)
+	}
+	return nil
+}
+
 func activeExecutionStack(c *ExecutionContext, operator string) (*ExecutionStack, error) {
 	if c == nil {
 		return nil, fmt.Errorf("vm: %s requires an execution context", operator)
@@ -1887,7 +1915,7 @@ func operatorStopped(c *ExecutionContext) error {
 // runtimeArray returns an array's current contents and its backing representation.
 func runtimeArray(value object.Object) (*object.Array, []object.Object, error) {
 	if value.Kind == object.ProcedureKind {
-		if err := requireProcedure(value, "array operation"); err != nil {
+		if err := requireProcedureReadable(value, "array operation"); err != nil {
 			return nil, nil, err
 		}
 		return nil, append([]object.Object(nil), value.Children...), nil
@@ -1921,7 +1949,7 @@ func integerOperand(value object.Object, operator string) (int64, error) {
 
 func arrayLength(value object.Object) (int, error) {
 	if value.Kind == object.ProcedureKind {
-		if err := requireProcedure(value, "length"); err != nil {
+		if err := requireProcedureReadable(value, "length"); err != nil {
 			return 0, err
 		}
 		return len(value.Children), nil
@@ -2140,6 +2168,11 @@ func operatorGet(c *ExecutionContext) error {
 			return fmt.Errorf("vm: get index %d out of range", index)
 		}
 		if container.Kind == object.ArrayKind || container.Kind == object.ProcedureKind {
+			if container.Kind == object.ProcedureKind {
+				if err := requireProcedureWritable(container, "put"); err != nil {
+					return err
+				}
+			}
 			array, values, arrayErr := runtimeArray(container)
 			if arrayErr != nil {
 				return arrayErr
@@ -2310,6 +2343,11 @@ func operatorAstore(c *ExecutionContext) error {
 			return err
 		}
 	} else {
+		if arrayValue.Kind == object.ProcedureKind {
+			if err := requireProcedureWritable(arrayValue, "astore"); err != nil {
+				return err
+			}
+		}
 		copy(arrayValue.Children, items)
 		c.OperandStack.values[c.OperandStack.Len()-1] = arrayValue
 	}
@@ -2420,6 +2458,11 @@ func operatorCopy(c *ExecutionContext) error {
 			return err
 		}
 	} else {
+		if top.Kind == object.ProcedureKind {
+			if err := requireProcedureWritable(top, "copy"); err != nil {
+				return err
+			}
+		}
 		copy(top.Children, source)
 		c.OperandStack.values[c.OperandStack.Len()-1] = top
 	}
@@ -2955,6 +2998,11 @@ func operatorPutInterval(c *ExecutionContext) error {
 
 	switch destination.Kind {
 	case object.ArrayKind, object.ProcedureKind:
+		if destination.Kind == object.ProcedureKind {
+			if err := requireProcedureWritable(destination, "putinterval"); err != nil {
+				return err
+			}
+		}
 		// Check write permission before reading the destination or validating
 		// its interval, so access errors take precedence consistently.
 		if dst, ok := destination.Value.(*object.Array); ok && dst != nil && dst.Access() != object.ReadWrite {
@@ -3251,6 +3299,11 @@ func operatorType(c *ExecutionContext) error {
 
 func restrictObjectAccess(value *object.Object, access object.Access, operator string) error {
 	switch value.Kind {
+	case object.ProcedureKind:
+		if value.Identity == nil {
+			value.Identity = &object.Identity{}
+		}
+		return value.Identity.SetAccess(access)
 	case object.ArrayKind:
 		array, ok := value.Value.(*object.Array)
 		if !ok || array == nil {
@@ -3315,6 +3368,11 @@ func operatorXCheck(c *ExecutionContext) error {
 func operatorRCheck(c *ExecutionContext) error {
 	return unaryCheckOperator(c, "rcheck", func(value object.Object) (bool, error) {
 		switch value.Kind {
+		case object.ProcedureKind:
+			access := procedureAccess(value)
+			return access == object.ReadWrite || access == object.ReadOnly, nil
+		case object.ProcedureKind:
+			return procedureAccess(value) == object.ReadWrite, nil
 		case object.ArrayKind:
 			array, ok := value.Value.(*object.Array)
 			if !ok || array == nil {
