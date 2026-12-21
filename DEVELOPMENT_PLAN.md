@@ -4825,3 +4825,14 @@
 - [ ] Monitor hosted CI and repair evidenced failures; previous workflow runs remain queued.
 - Status: regression test committed; validation pending.
 - Source commit: 45663a31b0e590020db5cedfb4a82809e62be425.
+
+ 
+## Increment 1795 — readline pushback discarded by flushfile
+- [x] Audited File.Flush input semantics: drain remaining input, clear wrapper pushback, retain EOF without closing the input file.
+- [x] Added TestReadLineThenFlushFileDiscardsBareCRPushback in vm/vm_test.go.
+- [x] Verified readline pushes back the non-LF byte after bare CR, then flushfile discards it and the remaining stream.
+- [x] Verified bytesavailable reports -1 after flushfile and does not close the file.
+- [x] Verified the next read observes EOF and closes exactly once.
+- [ ] Run gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Monitor hosted CI and repair evidenced failures; current run backlog remains queued.
+- Status: regression test committed; validation pending.

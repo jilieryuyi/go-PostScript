@@ -592,3 +592,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Hosted CI execution and failure remediation.
 - CI run #5160 for source commit 45663a3 is queued; no hosted test result is available yet.
 - Source commit: 45663a31b0e590020db5cedfb4a82809e62be425.
+
+ 
+## Increment 1795 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added VM-level readline-to-flushfile-to-bytesavailable/read interoperability coverage in vm/vm_test.go.
+- [x] Asserted flushfile discards the pending CR lookahead byte and drains remaining input.
+- [x] Asserted flushfile leaves ordinary input file open; bytesavailable reports -1 at EOF.
+- [x] Asserted subsequent read observes EOF and invokes Close exactly once.
+- [ ] Local formatting, focused/full tests, race, configured fuzz, Vet, and coverage (not run in this GitHub-only editing path).
+- [ ] Hosted CI execution and failure remediation.
