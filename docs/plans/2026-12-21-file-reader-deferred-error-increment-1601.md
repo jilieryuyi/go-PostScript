@@ -12,7 +12,7 @@ Make the runtime file wrapper honor the `io.Reader` contract when a reader retur
 ## Acceptance
 - [x] Implement deferred reader-error delivery in `object.File.Read`.
 - [x] Preserve deferred errors across `UnreadByte` round trips.
-- [x] Track EOF when returned with final data.
+- [x] Track EOF when returned with final data, while still reporting one pushed-back byte as immediately available.
 - [x] Add grouped tests for data plus non-EOF error, pushback ordering, and data plus EOF.
 - [ ] Hosted CI: gofmt, full tests, race, fuzz targets, vet, and Lexer/Parser 100% statement coverage.
 - [ ] Repair any CI failures and re-run against the latest `main` commit.
