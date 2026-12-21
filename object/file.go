@@ -267,9 +267,9 @@ func (f *File) Write(p []byte) (int, error) {
 	return n, err
 }
 
-// Flush commits pending output when the writer exposes a Flush method, or
-// discards prefetched input and wrapper-level pushback for readable files.
-// Writers and readers without buffering need no additional operation.
+// Flush commits pending output for writable files. For readable files it
+// discards pending wrapper input and reads through EOF without closing the file,
+// matching PostScript flushfile semantics.
 func (f *File) Flush() error {
 	if f == nil {
 		return fmt.Errorf("object: nil file")
@@ -297,24 +297,36 @@ func (f *File) Flush() error {
 		if f.reader == nil {
 			return fmt.Errorf("object: file is not readable")
 		}
-		// Discard prefetched bytes before committing the wrapper-level
-		// pushback reset. If the host reader reports a discard failure, the
-		// pending byte remains available to the caller.
-		if reader, ok := f.reader.(interface {
-			Buffered() int
-			Discard(int) (int, error)
-		}); ok {
-			buffered := reader.Buffered()
-			if buffered > 0 {
-				discarded, err := reader.Discard(buffered)
-				if err != nil {
-					return err
-				}
-				if discarded != buffered {
-					return io.ErrUnexpectedEOF
+		// A deferred non-EOF error means the stream could not be drained to
+		// EOF. Report it without dropping wrapper pushback or the deferred error.
+		if f.pendingErr != nil && f.pendingErr != io.EOF {
+			return f.pendingErr
+		}
+		if f.pendingErr != io.EOF && !f.eof {
+			// Discard already-prefetched bytes first, then drain the remaining
+			// input. Keep wrapper state until every discard step succeeds.
+			if reader, ok := f.reader.(interface {
+				Buffered() int
+				Discard(int) (int, error)
+			}); ok {
+				buffered := reader.Buffered()
+				if buffered > 0 {
+					discarded, err := reader.Discard(buffered)
+					if err != nil {
+						return err
+					}
+					if discarded != buffered {
+						return io.ErrUnexpectedEOF
+					}
 				}
 			}
+			if _, err := io.Copy(io.Discard, f.reader); err != nil {
+				return err
+			}
+			f.eof = true
 		}
+		// flushfile consumes all remaining input but, unlike EOF-triggered
+		// reads, does not close an ordinary input file.
 		f.hasPending = false
 		f.canUnread = false
 	}

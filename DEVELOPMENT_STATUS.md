@@ -3456,8 +3456,8 @@
 
 
 ## Increment 1607 — IMPLEMENTED / CI PENDING
-- [x] Added input Flush regression for deferred non-EOF errors: unread data is discarded and the deferred error is still returned.
-- [x] Added the corresponding deferred EOF regression.
+- [x] Added input Flush regression for deferred non-EOF errors: Flush reports the error and preserves unread data for retry.
+- [x] Added the corresponding deferred EOF regression; Increment 1614 further aligns input flushfile with drain-to-EOF semantics.
 - [x] Reused dataAndErrorReader; no new test file.
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-file-flush-deferred-error-increment-1607.md.
@@ -3508,3 +3508,12 @@
 - [x] Extended read operator EOF coverage to assert underlying resource closure.
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-input-file-auto-close-eof-increment-1613.md.
+
+## Increment 1614 — IMPLEMENTED / CI PENDING
+- [x] File.Flush now drains readable input through EOF using io.Copy after handling host-buffer discard.
+- [x] Ordinary input files remain open after Flush; deferred EOF remains observable.
+- [x] Deferred non-EOF errors are returned by Flush and wrapper pushback is preserved for subsequent reads.
+- [x] Updated Increment 1607's current semantic description to reflect drain-to-EOF behavior.
+- [x] Tests remain grouped in object/object_test.go; no new test file.
+- [ ] Hosted CI acceptance and any required fixes.
+- Plan: docs/plans/2026-12-21-input-flushfile-drain-eof-increment-1614.md.

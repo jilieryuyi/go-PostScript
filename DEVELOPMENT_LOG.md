@@ -3199,3 +3199,12 @@
 - 测试集中在 vm/vm_test.go，不新增测试文件。
 - 计划：docs/plans/2026-12-21-input-file-auto-close-eof-increment-1613.md。
 - Hosted CI 待验证。
+
+## 2026-12-21 — Increment 1614: input flushfile drains through EOF
+- 对照 Adobe PostScript Language Reference 第三版 flushfile 定义，发现输入文件的 flushfile 应持续读取并丢弃数据直到 EOF，而不是只丢弃当前缓冲区。
+- File.Flush 在清除 host reader 当前缓冲区后，使用 io.Copy(io.Discard, reader) 排空剩余输入；普通输入文件在 flushfile 后保持打开。
+- 遇到延迟非 EOF 错误时，Flush 返回该错误并保留 wrapper pushback；延迟 EOF 则保持可观察，同时丢弃 pushback。
+- 更新 Increment 1607 的现行语义说明及对应测试，保留既有 Discard 失败/短计数回归。
+- 测试集中在 object/object_test.go，不新增测试文件。
+- 计划：docs/plans/2026-12-21-input-flushfile-drain-eof-increment-1614.md。
+- Hosted CI 待验证。
