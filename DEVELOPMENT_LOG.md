@@ -6253,3 +6253,11 @@
 - Test commits: ab07b9d5415ba8f4acf39e328509f74d2ed446fb and 4d875125265db9e4568d29077c26f45668736a94.
 - Runtime tests not executed; hosted CI pending.
 - Plan archive: docs/plans/2026-12-22-flushfile-pushback-repeated-eof-increment-2066.md.
+
+## 2026-12-22 — Increment 2067
+- Audited operatorCloseFile and File.Close: File.Close is terminal even when the host closer fails, while the VM operator preserves the file operand unless Close succeeds.
+- Added a grouped regression in vm/vm_test.go with an unrelated lower stack sentinel. It verifies the initial close error preserves the entire stack, the File is terminally closed, and the host closer runs once.
+- Verified a retry of closefile succeeds against the already-closed File, consumes only the file operand, and does not invoke the host closer again.
+- No production change was justified; no new test file was created.
+- Test commit: 416b5bd5f843860283dc2f094ca7106196b8fdf7. Plan archive: docs/plans/2026-12-22-closefile-terminal-error-retry-increment-2067.md.
+- Runtime tests not executed; hosted CI result pending.
