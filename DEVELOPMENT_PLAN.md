@@ -5126,3 +5126,10 @@
 - [x] Verified pushed-back byte delivery precedes the deferred error and does not discard it.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI acceptance.
 - Plan: `docs/plans/2026-12-22-file-multibyte-deferred-error-unread-increment-1840.md`. Implementation committed; validation pending.
+
+## Increment 1841 — enforce UnreadByte call boundaries
+- [x] Reused bytes.Buffer and object/object_test.go.
+- [x] Verified consecutive UnreadByte calls are rejected without an intervening successful Read.
+- [x] Verified consuming a pushed-back byte re-enables one UnreadByte and preserves following-byte order.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI acceptance.
+- Plan: `docs/plans/2026-12-22-file-unread-byte-read-boundary-increment-1841.md`. Implementation committed; validation pending.
