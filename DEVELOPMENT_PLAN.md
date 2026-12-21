@@ -6283,3 +6283,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt and focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI acceptance for final source SHA 917e86db8a667ea2e795cbd14c8ba4f1fe1087b7.
 - Plan archive: docs/plans/2026-12-22-overlapping-string-putinterval-snapshots-increment-1986.md.
+
+
+## Increment 1987 — Atomic failure behavior for aliased String putinterval views
+- [x] Added VM-level cases using overlapping String.Slice source and destination views.
+- [x] Verify ReadOnly destination view is rejected before source access.
+- [x] Verify ExecuteOnly and NoAccess source views are rejected as unreadable.
+- [x] Assert every failure preserves the complete operand stack and shared backing bytes.
+- [x] Reuse vm/vm_test.go; no new test file and no production change.
+- [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI acceptance for source SHA a484cbcdc2e33b04c3c6789118527212eeae9217.
+- Plan archive: docs/plans/2026-12-22-aliased-string-putinterval-failure-atomicity-increment-1987.md.
