@@ -2899,3 +2899,12 @@
 - [x] Existing vm/vm_test.go reused.
 - [ ] Hosted CI validation pending.
 - Plan: `docs/plans/2026-12-21-postscript-index-roll-boundaries-increment-1550.md`.
+
+
+## Increment 1551 — IMPLEMENTED / CI PENDING
+- [x] Array overlapping-view copies verified in both directions.
+- [x] Access-control, invalid source/destination and capacity failures verified as atomic.
+- [x] Empty-array and nested composite identity behavior verified.
+- [x] Existing vm/vm_test.go reused; production implementation unchanged.
+- [ ] Hosted CI validation pending.
+- Plan: `docs/plans/2026-12-21-postscript-array-copy-view-boundaries-increment-1551.md`.
