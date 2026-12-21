@@ -38616,3 +38616,105 @@ func TestExecuteNestedBudgetExhaustionIsolatedAcrossThreeContexts(t *testing.T) 
 		t.Errorf("inner operand depth after consumed partial result and retry = %d, want 0", got)
 	}
 }
+
+func TestExecuteThreeLevelNestedErrorPropagationPreservesPartialResults(t *testing.T) {
+	outerContext, err := NewExecutionContext(8, 4, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	middleContext, err := NewExecutionContext(8, 4, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	innerContext, err := NewExecutionContext(8, 4, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	registry := NewOperatorRegistry()
+	inner, err := NewInterpreter(innerContext, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	middle, err := NewInterpreter(middleContext, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	outer, err := NewInterpreter(outerContext, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	sentinelErr := errors.New("increment 1901 sentinel failure")
+	if err := registry.Register("increment-1901-fail", func(*ExecutionContext) error {
+		return sentinelErr
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Register("increment-1901-middle-propagates", func(*ExecutionContext) error {
+		if err := inner.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.IntegerKind, Value: int64(1901)},
+			{Kind: object.OperatorKind, Value: "increment-1901-fail"},
+		}}); err != nil {
+			return fmt.Errorf("middle callback propagates inner failure: %w", err)
+		}
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Register("increment-1901-outer-propagates", func(*ExecutionContext) error {
+		if err := middle.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.OperatorKind, Value: "increment-1901-middle-propagates"},
+		}}); err != nil {
+			return fmt.Errorf("outer callback propagates middle failure: %w", err)
+		}
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	outerErr := outer.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "increment-1901-outer-propagates"},
+	}})
+	if !errors.Is(outerErr, sentinelErr) {
+		t.Fatalf("outer Execute error = %v, want wrapped sentinel failure", outerErr)
+	}
+	for name, context := range map[string]*ExecutionContext{
+		"inner": innerContext, "middle": middleContext, "outer": outerContext,
+	} {
+		if context.ExecutionStack != nil {
+			t.Errorf("%s context retained temporary execution stack", name)
+		}
+		if context.executionGuard.isActive() {
+			t.Errorf("%s execution guard remained active", name)
+		}
+		if context.RemainingBudget() != 8 {
+			t.Errorf("%s remaining budget = %d, want 8", name, context.RemainingBudget())
+		}
+	}
+	if got := innerContext.OperandStack.Len(); got != 1 {
+		t.Fatalf("inner partial operand depth = %d, want 1", got)
+	}
+	if got, err := innerContext.OperandStack.Peek(0); err != nil || got.Kind != object.IntegerKind || got.Value != int64(1901) {
+		t.Errorf("inner partial result = %#v, %v; want integer 1901", got, err)
+	}
+	if got := middleContext.OperandStack.Len(); got != 0 {
+		t.Errorf("middle operand depth = %d, want 0", got)
+	}
+	if got := outerContext.OperandStack.Len(); got != 0 {
+		t.Errorf("outer operand depth = %d, want 0", got)
+	}
+
+	for name, interpreter := range map[string]*Interpreter{
+		"inner": inner, "middle": middle, "outer": outer,
+	} {
+		if got := interpreter.ExecutionStack.Len(); got != 0 {
+			t.Errorf("%s execution stack depth = %d, want 0", name, got)
+		}
+		for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+			if !reflect.DeepEqual(value, object.Object{}) {
+				t.Errorf("%s execution backing slot %d retained reference: %#v", name, index, value)
+			}
+		}
+	}
+}
