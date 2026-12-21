@@ -6140,3 +6140,11 @@
 - Added exact-capacity exch coverage with a composite array, reference identity, and Executable metadata.
 - Reused vm/vm_test.go; no production change or additional test file.
 - Runtime validation has not been executed; hosted CI terminal result remains pending.
+
+
+## 2026-12-22 — Increment 2037
+- Audited countdictstack capacity and dictionary scope-depth behavior.
+- Added full operand-stack overflow coverage with exact operand preservation.
+- Added a permanent-plus-temporary dictionary scope depth assertion and verified inspection leaves dictionary depth unchanged.
+- Reused vm/vm_test.go; no production change or additional test file.
+- Runtime tests have not been executed; hosted CI terminal result remains pending.
