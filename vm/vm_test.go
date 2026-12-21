@@ -11256,8 +11256,8 @@ func TestOperatorRegistryZeroValueAndSystemDictionarySnapshotConsistency(t *test
 		}
 
 		names := registry.Names()
-		if got := context.SystemDictionary.Len(); got != len(names) {
-			t.Fatalf("systemdict length = %d, registry names = %d", got, len(names))
+		if got := context.SystemDictionary.Len(); got != len(names)+3 {
+			t.Fatalf("systemdict length = %d, registry names = %d plus three literal constants", got, len(names))
 		}
 		for _, name := range names {
 			key := object.Object{Kind: object.LiteralNameKind, Value: name}
