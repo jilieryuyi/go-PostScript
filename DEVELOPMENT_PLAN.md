@@ -2980,3 +2980,12 @@
 - [x] Group tests in vm/vm_test.go; no new test file.
 - [ ] Hosted CI acceptance.
 - Plan: docs/plans/2026-12-21-postscript-string-write-operators-increment-1598.md.
+
+
+## Increment 1599 — file-form token
+- [x] Implement token on caller-provided File objects as well as strings.
+- [x] Preserve atomic-token delimiters with one-byte pushback; parse strings and balanced composites.
+- [x] Return the standard file/token/boolean stack shapes and preflight stack growth.
+- [x] Add grouped file-token regressions in vm/vm_test.go.
+- [ ] Hosted CI acceptance.
+- Plan: docs/plans/2026-12-21-postscript-file-token-operator-increment-1599.md.
