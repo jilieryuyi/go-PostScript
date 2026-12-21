@@ -10830,6 +10830,39 @@ func TestIntervalOperatorsRejectIncompleteContextsWithoutPanicking(t *testing.T)
 	}
 }
 
+func TestExecutionStackInspectionOperatorsRejectIncompleteContexts(t *testing.T) {
+	operators := []struct {
+		name string
+		call func(*ExecutionContext) error
+	}{
+		{name: "countexecstack", call: operatorCountExecStack},
+		{name: "execstack", call: operatorExecStack},
+	}
+	for _, operator := range operators {
+		t.Run(operator.name+"/nil context", func(t *testing.T) {
+			if err := operator.call(nil); err == nil {
+				t.Fatal("operator accepted nil execution context")
+			}
+		})
+		t.Run(operator.name+"/missing operand stack", func(t *testing.T) {
+			context := &ExecutionContext{}
+			if err := operator.call(context); err == nil {
+				t.Fatal("operator accepted missing operand stack")
+			}
+		})
+		t.Run(operator.name+"/missing execution stack", func(t *testing.T) {
+			context, err := NewExecutionContext(2, 2, 20)
+			if err != nil {
+				t.Fatal(err)
+			}
+			context.ExecutionStack = nil
+			if err := operator.call(context); err == nil {
+				t.Fatal("operator accepted missing execution stack")
+			}
+		})
+	}
+}
+
 func TestBasicStackAndDictionaryIntrospectionOperatorsRejectIncompleteContexts(t *testing.T) {
 	operators := []struct {
 		name string
