@@ -4355,3 +4355,12 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Reconcile hosted CI and repair any evidenced failures.
 - Plan: docs/plans/2026-12-21-object-file-typed-nil-endpoints-increment-1751.md.
+
+
+## Increment 1752 — Cover all nil-able endpoint kinds
+- [x] Extend typed-nil Reader constructor tests beyond pointers to function, map, slice, and channel kinds.
+- [x] Assert constructor rejection happens before any endpoint method can be invoked.
+- [x] Keep all regression cases in object/object_test.go; no additional test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Reconcile hosted CI and repair any evidenced failures.
+- Plan: docs/plans/2026-12-21-object-file-nil-able-endpoint-kinds-increment-1752.md.
