@@ -2589,3 +2589,12 @@
 - [x] Self-copy no-op and destination return behavior covered.
 - [ ] Hosted CI acceptance.
 - Plan: `docs/plans/2026-12-21-postscript-dictionary-copy-access-merge-increment-1559.md`.
+
+
+### Increment 1560 — IMPLEMENTED / CI PENDING
+- [x] Malformed dictionary source/destination payloads rejected atomically.
+- [x] Mixed dictionary/non-dictionary operands rejected without consuming operands.
+- [x] Empty source copies into zero-capacity destination.
+- [x] Empty source preserves existing destination entries.
+- [ ] Hosted CI acceptance.
+- Tests remain in `vm/vm_test.go`.
