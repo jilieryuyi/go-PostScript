@@ -2690,3 +2690,9 @@
 - Added matching validation to get and put and consolidated regression coverage in vm/vm_test.go.
 - Production behavior for valid execution contexts is unchanged; malformed direct calls now return errors instead of panicking.
 - Hosted CI pending.
+
+## 2026-12-21 — Increment 1567 ReadOnly composite get semantics
+- Audited the VM permission matrix and found dictionary reads had explicit ReadOnly coverage while array/string positive get behavior lacked a focused paired regression.
+- Added ReadOnly array and string get cases to vm/vm_test.go.
+- The tests assert successful result values and operand consumption; production behavior unchanged.
+- Hosted CI pending.

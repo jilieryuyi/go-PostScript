@@ -2663,3 +2663,10 @@
 - [x] Add regression coverage in existing vm/vm_test.go; no additional test file.
 - [ ] Verify gofmt, full tests, race, fuzz, and vet through hosted CI.
 - Plan: docs/plans/2026-12-21-postscript-get-put-context-guards-increment-1566.md.
+
+## Increment 1567 — ReadOnly composite get semantics
+- [x] Audit existing VM access matrices: dictionary get/known already cover all four access modes.
+- [x] Add positive ReadOnly get cases for arrays and strings in the existing vm/vm_test.go.
+- [x] Keep the tests consolidated; no new test file and no production behavior change.
+- [ ] Verify hosted formatting, full tests, race, fuzz, and vet.
+- Plan: docs/plans/2026-12-21-postscript-readonly-composite-get-increment-1567.md.
