@@ -5007,7 +5007,6 @@ func TestUnaryNumericOperatorErrorsPreserveOperand(t *testing.T) {
 		{"neg minimum overflow", "neg", object.Object{Kind: object.IntegerKind, Value: int64(math.MinInt64)}},
 		{"abs minimum overflow", "abs", object.Object{Kind: object.IntegerKind, Value: int64(math.MinInt64)}},
 		{"sqrt negative", "sqrt", object.Object{Kind: object.RealKind, Value: -1.0}},
-		{"sqrt negative zero is accepted", "sqrt", object.Object{Kind: object.RealKind, Value: math.Copysign(0, -1)}},
 		{"sqrt NaN", "sqrt", object.Object{Kind: object.RealKind, Value: math.NaN()}},
 		{"sqrt positive infinity", "sqrt", object.Object{Kind: object.RealKind, Value: math.Inf(1)}},
 		{"ln positive zero", "ln", object.Object{Kind: object.RealKind, Value: math.Copysign(0, 1)}},
