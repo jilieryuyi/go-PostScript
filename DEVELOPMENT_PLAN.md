@@ -2876,3 +2876,17 @@
 - [x] Added grouped semantic, range, access, iteration-order, failure-atomicity, `exit`, and execution-budget tests in `vm/vm_test.go`.
 - [x] CI #4131 for source commit `4444cad6b2fe797974deaa0989b12cc1111e62b7` completed successfully: formatting, full tests, Race, all three Fuzz jobs, Vet, and Lexer/Parser 100% statement-coverage gates passed.
 - [x] Increment 1588 accepted.
+
+
+## Increment 1588 — ACCEPTED
+- [x] Implemented and registered standard PostScript `for` and `forall`.
+- [x] Added grouped VM coverage in `vm/vm_test.go` for numeric stepping, termination, execution budget, array/string/dictionary iteration order, and access-error operand preservation.
+- [x] Hosted CI #4131 (run ID `50749517755`, commit `4444cad6b2fe797974deaa0989b12cc1111e62b7`) passed formatting, full tests, race detector, all three fuzz jobs, Vet, and Lexer/Parser 100% statement-coverage gates.
+- [x] No new VM test file was added.
+- Plan: `docs/plans/2026-12-21-standard-for-forall-control-operators-increment-1588.md`.
+
+## Increment 1589 — PostScript forall control-flow and snapshot regressions
+- [x] Audited array, string, and dictionary snapshot/read-access paths; all enforce their respective read-access constraints.
+- [ ] Add grouped empty-composite, exit, nested-iteration, stop/stopped, execution-budget, and mutation/snapshot regressions in existing `vm/vm_test.go`.
+- [ ] Hosted CI acceptance.
+- Plan: `docs/plans/2026-12-21-postscript-forall-control-flow-regressions-increment-1589.md`.
