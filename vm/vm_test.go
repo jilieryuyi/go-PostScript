@@ -43036,10 +43036,10 @@ func TestProcedureIntervalViewAloadAstorePermissionsAndAtomicity(t *testing.T) {
 		}
 
 		procedure := newProcedure()
-		ctx, err := NewExecutionContext(2, 2, 20)
+		ctx, err := NewExecutionContext(4, 2, 3)
 		if err != nil { t.Fatal(err) }
 		view := newView(t, ctx, procedure)
-		push(t, ctx, view)
+		push(t, ctx, integer(99), view)
 		before := append([]object.Object(nil), ctx.OperandStack.values...)
 		if err := registry.Execute("aload", ctx); !errors.Is(err, ErrStackOverflow) { t.Fatalf("aload overflow = %v, want ErrStackOverflow", err) }
 		if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("overflowing aload changed operand stack") }
