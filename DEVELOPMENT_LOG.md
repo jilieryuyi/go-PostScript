@@ -4925,3 +4925,10 @@
 - Verified availability reports only pushback before error delivery, hides suffix bytes until the error is observed, and reports the suffix afterward.
 - Reused the Increment 1831 reader fixture in `object/object_test.go`; no new test file or production change.
 - Formatting, Go tests, race, fuzz, Vet, coverage, and hosted CI validation remain pending; no pass is claimed.
+
+
+## 2026-12-22 — Increment 1833: BytesAvailable Len/Buffered fallback
+- Fixed a reader capability-selection gap: a negative Len() result no longer masks a usable Buffered() count.
+- Preserved Len precedence when it reports a nonnegative count.
+- Added tests for precedence, fallback, and pushback accounting in the existing `object/object_test.go`.
+- No new test file; test execution and hosted CI validation remain pending.

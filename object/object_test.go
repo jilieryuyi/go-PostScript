@@ -15174,6 +15174,16 @@ func (r *deferredErrorLenReader) Read(p []byte) (int, error) {
 
 func (r *deferredErrorLenReader) Len() int { return len(r.data) }
 
+
+type dualAvailabilityReader struct {
+	*bytes.Reader
+	lenValue      int
+	bufferedValue int
+}
+
+func (r *dualAvailabilityReader) Len() int      { return r.lenValue }
+func (r *dualAvailabilityReader) Buffered() int { return r.bufferedValue }
+
 type dataAndErrorReader struct {
 	data []byte
 	err  error
@@ -18965,4 +18975,50 @@ func TestFileBytesAvailablePushbackThenDeferredErrorThenBufferedData(t *testing.
 	if available, err := file.BytesAvailable(); err != nil || available != 0 {
 		t.Fatalf("BytesAvailable after suffix consumption = %d, %v; want 0", available, err)
 	}
+}
+
+
+func TestFileBytesAvailablePrefersUsableLenAndFallsBackToBuffered(t *testing.T) {
+	t.Run("Len takes precedence when nonnegative", func(t *testing.T) {
+		reader := &dualAvailabilityReader{
+			Reader:        bytes.NewReader([]byte("data")),
+			lenValue:      3,
+			bufferedValue: 4,
+		}
+		file, err := NewFile(reader, nil, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 3 {
+			t.Fatalf("BytesAvailable = %d, %v; want Len value 3", available, err)
+		}
+	})
+
+	t.Run("Buffered is fallback when Len is unknown", func(t *testing.T) {
+		reader := &dualAvailabilityReader{
+			Reader:        bytes.NewReader([]byte("data")),
+			lenValue:      -1,
+			bufferedValue: 4,
+		}
+		file, err := NewFile(reader, nil, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := file.UnreadByte(); err == nil {
+			t.Fatal("UnreadByte succeeded before any byte was read")
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 4 {
+			t.Fatalf("BytesAvailable = %d, %v; want Buffered fallback 4", available, err)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'd' {
+			t.Fatalf("Read = %d, %q, %v; want 1, d, nil", n, one[0], err)
+		}
+		if err := file.UnreadByte(); err != nil {
+			t.Fatalf("UnreadByte: %v", err)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 5 {
+			t.Fatalf("BytesAvailable with pushback = %d, %v; want Buffered fallback plus pushback 5", available, err)
+		}
+	})
 }
