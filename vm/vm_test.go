@@ -11296,14 +11296,14 @@ func TestStandardOperatorRegistryCheckedConstructionAndBootstrapRejections(t *te
 	if err != nil {
 		t.Fatalf("NewStandardOperatorRegistryWithError: %v", err)
 	}
-	if got := len(registry.Names()); got != 95 {
-		t.Fatalf("standard registry operator count = %d, want 95", got)
+	if got := len(registry.Names()); got != 98 {
+		t.Fatalf("standard registry operator count = %d, want 98", got)
 	}
 	for _, name := range []string{
 		"dup", "add", "dict", "def", "load", "store", "systemdict",
 		"userdict", "exec", "if", "ifelse", "repeat", "loop",
 		"array", "get", "put", "search", "eq", "bitshift", "sqrt", "atan", "exp", "rand", "srand", "rrand", "for", "forall",
-		"readonly", "noaccess", "cvi", "cvr", "cvn",
+		"readonly", "noaccess", "xcheck", "rcheck", "wcheck", "cvi", "cvr", "cvn",
 	} {
 		if !registry.Has(name) {
 			t.Errorf("standard registry is missing %q", name)
@@ -28923,5 +28923,135 @@ func TestInterpreterBootstrapsPostScriptLiteralConstants(t *testing.T) {
 	}
 	if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(123) {
 		t.Fatalf("shadowed true = %#v, err=%v; want integer 123", got, err)
+	}
+}
+
+
+func TestExecutableAndAccessCheckOperators(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct {
+		name  string
+		value object.Object
+		want  bool
+	}{
+		{name: "executable name", value: object.Object{Kind: object.NameKind, Value: "x", Executable: true}, want: true},
+		{name: "literal name", value: object.Object{Kind: object.LiteralNameKind, Value: "x"}, want: false},
+		{name: "operator", value: object.Object{Kind: object.OperatorKind, Value: "dup"}, want: true},
+		{name: "procedure", value: object.Object{Kind: object.ProcedureKind}, want: true},
+		{name: "executable array", value: object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom(nil), Executable: true}, want: true},
+		{name: "literal array", value: object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom(nil)}, want: false},
+		{name: "executable string", value: object.Object{Kind: object.StringKind, Value: object.StringFromText("x"), Executable: true}, want: true},
+		{name: "integer", value: object.Object{Kind: object.IntegerKind, Value: int64(1)}, want: false},
+	}
+	for _, tc := range cases {
+		t.Run("xcheck/"+tc.name, func(t *testing.T) {
+			context, err := NewExecutionContext(4, 2, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, registry, 8)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(tc.value); err != nil {
+				t.Fatal(err)
+			}
+			if err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "xcheck", Executable: true}}}); err != nil {
+				t.Fatal(err)
+			}
+			got, err := context.OperandStack.Pop()
+			if err != nil || got.Kind != object.BooleanKind || got.Value != tc.want {
+				t.Fatalf("xcheck = %#v, err=%v; want boolean %v", got, err, tc.want)
+			}
+		})
+	}
+
+	for _, operator := range []string{"rcheck", "wcheck"} {
+		for _, access := range []object.Access{object.ReadWrite, object.ReadOnly, object.ExecuteOnly, object.NoAccess} {
+			for _, kind := range []string{"array", "string", "dictionary"} {
+				t.Run(operator+"/"+kind+"/"+access.String(), func(t *testing.T) {
+					var value object.Object
+					switch kind {
+					case "array":
+						array := object.ArrayFrom(nil)
+						if err := array.SetAccess(access); err != nil {
+							t.Fatal(err)
+						}
+						value = object.Object{Kind: object.ArrayKind, Value: array}
+					case "string":
+						str := object.StringFromText("x")
+						if err := str.SetAccess(access); err != nil {
+							t.Fatal(err)
+						}
+						value = object.Object{Kind: object.StringKind, Value: str}
+					case "dictionary":
+						dict, err := object.NewDictionary(1)
+						if err != nil {
+							t.Fatal(err)
+						}
+						if err := dict.SetAccess(access); err != nil {
+							t.Fatal(err)
+						}
+						value = object.Object{Kind: object.DictionaryKind, Value: dict}
+					}
+					want := access == object.ReadWrite
+					if operator == "rcheck" {
+						want = access == object.ReadWrite || access == object.ReadOnly
+					}
+					context, err := NewExecutionContext(4, 2, 32)
+					if err != nil {
+						t.Fatal(err)
+					}
+					interpreter, err := NewInterpreter(context, registry, 8)
+					if err != nil {
+						t.Fatal(err)
+					}
+					if err := context.OperandStack.Push(value); err != nil {
+						t.Fatal(err)
+					}
+					program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: operator, Executable: true}}}
+					if err := interpreter.Execute(program); err != nil {
+						t.Fatal(err)
+					}
+					got, err := context.OperandStack.Pop()
+					if err != nil || got.Kind != object.BooleanKind || got.Value != want {
+						t.Fatalf("%s = %#v, err=%v; want boolean %v", operator, got, err, want)
+					}
+				})
+			}
+		}
+	}
+}
+
+func TestAccessCheckOperatorsPreserveOperandsOnMalformedObjects(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, operator := range []string{"rcheck", "wcheck"} {
+		t.Run(operator, func(t *testing.T) {
+			context, err := NewExecutionContext(2, 2, 16)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, registry, 4)
+			if err != nil {
+				t.Fatal(err)
+			}
+			malformed := object.Object{Kind: object.ArrayKind, Value: "not-an-array"}
+			if err := context.OperandStack.Push(malformed); err != nil {
+				t.Fatal(err)
+			}
+			if err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: operator, Executable: true}}}); err == nil {
+				t.Fatal("expected malformed composite error")
+			}
+			got, err := context.OperandStack.Peek(0)
+			if err != nil || got.Kind != malformed.Kind || got.Value != malformed.Value {
+				t.Fatalf("operand after error = %#v, err=%v; want original %#v", got, err, malformed)
+			}
+		})
 	}
 }
