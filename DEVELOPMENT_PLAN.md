@@ -6820,3 +6820,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Group tests in vm/vm_test.go; no new test file.
 - [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-nested-managed-array-putinterval-increment-2048.md.
+## Increment 2049 — Nested managed-string view putinterval aliasing
+- [ ] Verify VM-created nested string destinations use innermost-view-relative byte offsets.
+- [ ] Verify source alias visibility, unchanged surrounding bytes, and overlap-safe copying.
+- [ ] Cover negative/end bounds and ReadOnly/ExecuteOnly/NoAccess atomic failures.
+- [ ] Group tests in vm/vm_test.go; no new test file.
+- [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
+- Plan archive: docs/plans/2026-12-22-nested-managed-string-putinterval-increment-2049.md.
