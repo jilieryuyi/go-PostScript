@@ -2364,3 +2364,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Tests remain grouped in vm/vm_test.go; no production change or additional test file.
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
 - [ ] Hosted CI terminal result pending; Go CI run #5474 (`50914756023`) is queued on source commit `191fad507260048d503cb16ad8b9acd280fc66e6`.
+
+
+## Increment 2025 — IMPLEMENTED / VALIDATION PENDING
+- [x] `index` negative and excessive indices return errors explicitly classified as `rangecheck`.
+- [x] `roll` negative and excessive counts return errors explicitly classified as `rangecheck`.
+- [x] Operand underflow remains identifiable via `errors.Is(err, ErrStackUnderflow)`.
+- [x] Regression tests verify all these failures preserve the complete operand stack.
+- [x] Tests grouped in vm/vm_test.go; no additional test file.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
+- [ ] Hosted CI terminal result pending for source commit.
