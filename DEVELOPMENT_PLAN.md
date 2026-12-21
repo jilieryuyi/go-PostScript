@@ -3613,3 +3613,11 @@
 - [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
 - [ ] Reconcile hosted CI and fix evidenced failures without stopping development.
 - Plan: docs/plans/2026-12-21-file-token-bos-comment-prefix-eof-increment-1663.md.
+
+## Increment 1664 — Truncated BOS file-token boundaries
+- [x] Expand existing atomicity table for truncated type/version, header, header-length, record-prefix, and record-payload boundaries.
+- [x] Reuse assertions for error propagation, original file operand preservation, and exactly-once EOF close.
+- [x] Keep coverage in vm/vm_test.go; no new test file.
+- [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
+- [ ] Reconcile hosted CI and fix evidenced failures without stopping development.
+- Plan: docs/plans/2026-12-21-file-token-bos-truncated-boundaries-increment-1664.md.
