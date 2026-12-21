@@ -192,3 +192,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: docs/plans/2026-12-21-object-file-read-error-pushback-increment-1753.md.
+
+
+## Increment 1754 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added table-driven coverage proving failed Write attempts invalidate prior UnreadByte eligibility.
+- [x] Covered short write, explicit writer error, and invalid negative count.
+- [x] Reused object/object_test.go; no additional test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: docs/plans/2026-12-21-object-file-writer-failure-unread-state-increment-1754.md.
