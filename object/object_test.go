@@ -14409,7 +14409,6 @@ func TestNewFileRejectsInvalidEndpointsAndAccess(t *testing.T) {
 	}
 }
 
-
 func TestFileUnreadByteRoundTripAndValidation(t *testing.T) {
 	file, err := NewFile(strings.NewReader("AB"), nil, nil, FileReadOnly)
 	if err != nil {
