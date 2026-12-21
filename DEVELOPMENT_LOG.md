@@ -6078,3 +6078,11 @@
 - Asserted complete operand-stack preservation for all rejected inputs.
 - Reused vm/vm_test.go; no production change or additional test file.
 - Local Go validation has not been executed; hosted CI terminal result is pending.
+
+## 2026-12-22 — Increment 2020
+- Audited integer operand handling for index and roll stack operators.
+- Added malformed String, unsigned integer, and nil payload tests for index.
+- Added malformed roll count and shift payload tests independently.
+- Asserted full operand-stack preservation, including lower sentinel values.
+- Reused vm/vm_test.go; no production change or additional test file.
+- Local Go validation has not been executed; hosted CI terminal result is pending.
