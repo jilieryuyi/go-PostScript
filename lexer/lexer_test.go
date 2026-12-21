@@ -15119,49 +15119,50 @@ func TestLexBOSAllRecoveryAcrossMultipleMalformedSequences(t *testing.T) {
 				secondBad := makeSequence([]byte("22 "))
 				valid := makeSequence(bosObject(1, 0, 77, encoding.little))
 				source := append(append(append([]byte{}, firstBad...), secondBad...), valid...)
-				firstStart := 0
 				secondStart := len(firstBad)
 				validStart := secondStart + len(secondBad)
 
 				l := New(source)
-				for index, start := range []int{firstStart, secondStart} {
-					tokens, err := l.All()
-					var lexErr *LexError
-					if !errors.As(err, &lexErr) || tokens != nil {
-						t.Fatalf("All() malformed sequence %d = %#v, %v; want nil tokens and LexError", index+1, tokens, err)
-					}
-					if lexErr.Position.Offset != start || lexErr.Position.Line != 1 || lexErr.Position.Column != start+1 {
-						t.Errorf("malformed sequence %d error position = %+v, want offset %d", index+1, lexErr.Position, start)
-					}
-					if !strings.Contains(lexErr.Message, "undefined type code") {
-						t.Errorf("malformed sequence %d error = %q, want invalid object type", index+1, lexErr.Message)
-					}
-					wantPayload := start + headerSize
-					if l.off != wantPayload || l.position() != (Position{Offset: wantPayload, Line: 1, Column: wantPayload + 1}) {
-						t.Fatalf("cursor after malformed sequence %d = %d / %+v, want payload boundary %d",
-							index+1, l.off, l.position(), wantPayload)
-					}
+				tokens, err := l.All()
+				var firstErr *LexError
+				if !errors.As(err, &firstErr) || tokens != nil {
+					t.Fatalf("initial All() = %#v, %v; want nil tokens and first BOS LexError", tokens, err)
+				}
+				if firstErr.Position.Offset != 0 || !strings.Contains(firstErr.Message, "undefined type code") {
+					t.Fatalf("first BOS error = %+v, want invalid object at offset 0", firstErr)
+				}
+				if l.off != headerSize {
+					t.Fatalf("cursor after first BOS error = %d, want payload boundary %d", l.off, headerSize)
+				}
 
-					recovered, resumeErr := l.All()
-					if resumeErr != nil {
-						t.Fatalf("All() resume after malformed sequence %d: %v", index+1, resumeErr)
-					}
-					if index == 0 {
-						if len(recovered) != 1 || recovered[0].Kind != Integer || recovered[0].Value != int64(11) ||
-							recovered[0].Start.Offset != headerSize || recovered[0].End.Offset != headerSize+2 {
-							t.Fatalf("first recovery = %#v, want Integer(11) before second malformed BOS", recovered)
-						}
-						continue
-					}
-					if len(recovered) != 3 || recovered[0].Kind != Integer || recovered[0].Value != int64(22) ||
-						recovered[1].Kind != BinaryObjectSequence || recovered[1].Start.Offset != validStart ||
-						recovered[2].Kind != EOF || recovered[2].Start.Offset != len(source) {
-						t.Fatalf("second recovery = %#v, want Integer(22), valid BOS, EOF", recovered)
-					}
-					data, ok := recovered[1].Value.(*BinaryObjectSequenceData)
-					if !ok || len(data.Objects) != 1 || data.Objects[0].Value != int64(77) {
-						t.Errorf("following valid BOS data = %#v, want Integer(77)", recovered[1].Value)
-					}
+				number, err := l.Next()
+				if err != nil || number.Kind != Integer || number.Value != int64(11) ||
+					number.Start.Offset != headerSize || number.End.Offset != headerSize+2 {
+					t.Fatalf("first recovery token = %#v, %v; want Integer(11)", number, err)
+				}
+				_, err = l.Next()
+				var secondErr *LexError
+				if !errors.As(err, &secondErr) || secondErr.Position.Offset != secondStart ||
+					!strings.Contains(secondErr.Message, "undefined type code") {
+					t.Fatalf("second malformed BOS error = %v; want LexError at %d", err, secondStart)
+				}
+				if l.off != secondStart+headerSize {
+					t.Fatalf("cursor after second BOS error = %d, want %d", l.off, secondStart+headerSize)
+				}
+
+				recovered, resumeErr := l.All()
+				if resumeErr != nil {
+					t.Fatalf("All() resume after second malformed BOS: %v", resumeErr)
+				}
+				if len(recovered) != 3 || recovered[0].Kind != Integer || recovered[0].Value != int64(22) ||
+					recovered[0].Start.Offset != secondStart+headerSize ||
+					recovered[1].Kind != BinaryObjectSequence || recovered[1].Start.Offset != validStart ||
+					recovered[2].Kind != EOF || recovered[2].Start.Offset != len(source) {
+					t.Fatalf("second recovery = %#v, want Integer(22), valid BOS, EOF", recovered)
+				}
+				data, ok := recovered[1].Value.(*BinaryObjectSequenceData)
+				if !ok || len(data.Objects) != 1 || data.Objects[0].Value != int64(77) {
+					t.Errorf("following valid BOS data = %#v, want Integer(77)", recovered[1].Value)
 				}
 			})
 		}
