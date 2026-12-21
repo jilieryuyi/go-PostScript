@@ -19916,3 +19916,48 @@ func TestFileReadWriteSharedFailedFlushPreservesPushbackAfterPublishingBytes(t *
 		t.Fatalf("final state: eof=%v pendingErr=%v closed=%v; want stable EOF and open file", file.eof, file.pendingErr, file.IsClosed())
 	}
 }
+
+
+func TestFileReadWriteSharedWriteAfterDeferredEOFPreservesPushback(t *testing.T) {
+	stream := &sharedEOFAppendStream{data: []byte("abc")}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var initial [3]byte
+	if n, err := file.Read(initial[:]); n != 3 || err != nil || string(initial[:]) != "abc" {
+		t.Fatalf("initial data+EOF Read = %d, %q, %v; want 3, abc, nil", n, initial, err)
+	}
+	if !file.eof || file.pendingErr != io.EOF {
+		t.Fatalf("state after initial data+EOF Read: eof=%v pendingErr=%v; want deferred EOF", file.eof, file.pendingErr)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte at deferred EOF: %v", err)
+	}
+
+	if n, err := file.Write([]byte("new")); n != 3 || err != nil {
+		t.Fatalf("Write after deferred EOF = %d, %v; want 3, nil", n, err)
+	}
+	if file.eof || file.pendingErr == io.EOF || !file.hasPending || file.pendingByte != 'c' {
+		t.Fatalf("state after shared Write: eof=%v pendingErr=%v hasPending=%v byte=%q; want reopened stream and pushed-back c",
+			file.eof, file.pendingErr, file.hasPending, file.pendingByte)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 4 {
+		t.Fatalf("BytesAvailable after shared Write = %d, %v; want 4 (pushback + appended bytes)", available, err)
+	}
+
+	var combined [4]byte
+	if n, err := file.Read(combined[:]); n != 4 || err != nil || string(combined[:]) != "cnew" {
+		t.Fatalf("Read pushed-back and appended bytes = %d, %q, %v; want 4, cnew, nil", n, combined, err)
+	}
+	if got := string(stream.data); got != "" {
+		t.Fatalf("remaining shared endpoint data = %q; want empty", got)
+	}
+	if n, err := file.Read(combined[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after appended data = %d, %v; want stable EOF", n, err)
+	}
+	if !file.eof || file.pendingErr != nil || file.IsClosed() {
+		t.Fatalf("final state: eof=%v pendingErr=%v closed=%v; want stable EOF and open file", file.eof, file.pendingErr, file.IsClosed())
+	}
+}
