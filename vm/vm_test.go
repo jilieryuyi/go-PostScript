@@ -46035,3 +46035,91 @@ func TestMarkOperatorsRespectStackCapacityAndPreserveFailures(t *testing.T) {
 		}
 	})
 }
+
+
+func TestBasicOperandStackOperatorsCapacityAndFailureAtomicity(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+
+	t.Run("dup at capacity preserves existing value", func(t *testing.T) {
+		ctx, err := NewExecutionContext(1, 1, 10)
+		if err != nil {
+			t.Fatal(err)
+		}
+		value := object.Object{Kind: object.LiteralNameKind, Value: "identity"}
+		if err := ctx.OperandStack.Push(value); err != nil {
+			t.Fatal(err)
+		}
+		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		if err := registry.Execute("dup", ctx); !errors.Is(err, ErrStackOverflow) {
+			t.Fatalf("dup error = %v; want ErrStackOverflow", err)
+		}
+		if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+			t.Fatalf("failed dup changed stack: got %#v, want %#v", ctx.OperandStack.values, before)
+		}
+	})
+
+	t.Run("count at capacity preserves existing value", func(t *testing.T) {
+		ctx, err := NewExecutionContext(1, 1, 10)
+		if err != nil {
+			t.Fatal(err)
+		}
+		value := object.Object{Kind: object.IntegerKind, Value: int64(19)}
+		if err := ctx.OperandStack.Push(value); err != nil {
+			t.Fatal(err)
+		}
+		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		if err := registry.Execute("count", ctx); !errors.Is(err, ErrStackOverflow) {
+			t.Fatalf("count error = %v; want ErrStackOverflow", err)
+		}
+		if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+			t.Fatalf("failed count changed stack: got %#v, want %#v", ctx.OperandStack.values, before)
+		}
+	})
+
+	t.Run("exch underflow preserves lone operand", func(t *testing.T) {
+		ctx, err := NewExecutionContext(2, 1, 10)
+		if err != nil {
+			t.Fatal(err)
+		}
+		value := object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}})}
+		if err := ctx.OperandStack.Push(value); err != nil {
+			t.Fatal(err)
+		}
+		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		if err := registry.Execute("exch", ctx); !errors.Is(err, ErrStackUnderflow) {
+			t.Fatalf("exch error = %v; want ErrStackUnderflow", err)
+		}
+		if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+			t.Fatalf("failed exch changed stack: got %#v, want %#v", ctx.OperandStack.values, before)
+		}
+	})
+
+	t.Run("exch at capacity preserves exact object identities", func(t *testing.T) {
+		ctx, err := NewExecutionContext(2, 1, 10)
+		if err != nil {
+			t.Fatal(err)
+		}
+		array := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(2)}})
+		first := object.Object{Kind: object.ArrayKind, Value: array, Executable: true}
+		second := object.Object{Kind: object.LiteralNameKind, Value: "top"}
+		for _, value := range []object.Object{first, second} {
+			if err := ctx.OperandStack.Push(value); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := registry.Execute("exch", ctx); err != nil {
+			t.Fatalf("exch at capacity: %v", err)
+		}
+		if ctx.OperandStack.Len() != 2 {
+			t.Fatalf("exch stack depth = %d; want 2", ctx.OperandStack.Len())
+		}
+		gotFirst, err := ctx.OperandStack.At(0)
+		if err != nil || !reflect.DeepEqual(gotFirst, second) {
+			t.Fatalf("bottom after exch = %#v, err=%v; want %#v", gotFirst, err, second)
+		}
+		gotSecond, err := ctx.OperandStack.At(1)
+		if err != nil || !reflect.DeepEqual(gotSecond, first) || gotSecond.Value != array {
+			t.Fatalf("top after exch = %#v, err=%v; want original array object %#v", gotSecond, err, first)
+		}
+	})
+}
