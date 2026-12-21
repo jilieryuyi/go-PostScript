@@ -5179,3 +5179,10 @@
 - Added a regression where the nested interpreter pushes a temporary dictionary scope and then returns an operator error; the outer callback handles that error and continues.
 - Asserted the secondary dictionary stack returns to its exact prior entries, the primary dictionary stack remains unchanged, both execution states are cleaned up, and the outer operand result survives.
 - Reused vm/vm_test.go; no production change or new test file. Local execution and hosted CI remain pending.
+
+
+## 2026-12-22 — Increment 1892: nested operand-stack replacement isolation
+- Audited OperandStack identity integrity when a nested interpreter uses an independent context.
+- Added a regression where an inner operator replaces the nested context's OperandStack; nested Execute must reject the mutation and restore the original stack identity.
+- Asserted the primary context and result are unaffected, both guards release, execution stacks clear, and context execution-stack attachments are restored.
+- Reused vm/vm_test.go; no production change or new test file. Local execution and hosted CI remain pending.

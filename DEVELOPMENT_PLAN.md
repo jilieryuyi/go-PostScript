@@ -5561,3 +5561,13 @@
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [ ] Validation pending; no local Go execution is claimed.
 - Plan archive: docs/plans/2026-12-22-nested-independent-dictionary-rollback-increment-1891.md.
+
+
+## Increment 1892 — Nested operand-stack replacement rollback isolation
+- [x] Added a regression in existing vm/vm_test.go where the nested interpreter replaces its OperandStack during an operator callback.
+- [x] Verifies Execute rejects the stack identity change and restores the nested context's original stack without affecting the outer context or result.
+- [x] Checks guard release, execution-stack cleanup, and temporary context attachment restoration for both interpreters.
+- [x] Reused existing VM test file; no production change and no new test file.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [ ] Validation pending; no local Go execution is claimed.
+- Plan archive: docs/plans/2026-12-22-nested-operand-stack-replacement-increment-1892.md.
