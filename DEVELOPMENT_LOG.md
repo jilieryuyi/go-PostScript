@@ -4508,3 +4508,11 @@
 - Commit: ef16f11dd8b3f54b70fccea3e3ea7059cf3d294f (test(object): cover data with EOF and pushback lifecycle).
 - CI #5132 / run 50832883743 for this commit is queued. Predecessor CI #5131 / run 50832377408 remains queued. No CI conclusion or local test execution is claimed yet.
 - Remaining work: execute/reconcile the configured Go validation gates and repair any failures before marking the increment complete.
+
+
+## 2026-12-21 — Increment 1771 follow-up: larger destination pushback
+- Added a third subtest to TestFileReadDataAndEOFState in object/object_test.go.
+- The case reads data+io.EOF, unreads the last byte, then reads into a larger destination; it asserts only the pushed-back byte is returned and deferred EOF is delivered on the next call.
+- This covers the pending-byte branch where pendingErr is non-nil and the caller buffer has spare capacity.
+- Commit: a96a2c3893cf438ccefc933a109799ed72898dc3.
+- CI #5133 / run 50833211185 is queued. Runs #5131 and #5132 also remain queued with zero executed job steps; local test execution is not available through the current GitHub connection.
