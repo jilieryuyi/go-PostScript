@@ -48166,3 +48166,40 @@ func TestManagedStringNestedViewSearchIsBinarySafe(t *testing.T) {
 	}
 }
 
+func TestManagedStringSearchResultViewsInheritReadonlyAccess(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	for _, operator := range []string{"search", "anchorsearch"} {
+		t.Run(operator, func(t *testing.T) {
+			backing := object.StringFromText("!needle-tail?")
+			observer, err := backing.Slice(0, backing.Len())
+			if err != nil { t.Fatal(err) }
+			source, err := backing.Slice(1, len("!needle-tail"))
+			if err != nil { t.Fatal(err) }
+			if err := source.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
+			seek := "needle"
+			if operator == "anchorsearch" { seek = "needle" }
+			ctx, err := NewExecutionContext(8, 2, 24)
+			if err != nil { t.Fatal(err) }
+			for _, operand := range []object.Object{{Kind: object.StringKind, Value: source}, {Kind: object.StringKind, Value: object.StringFromText(seek)}} {
+				if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
+			}
+			if err := registry.Execute(operator, ctx); err != nil { t.Fatalf("%s on readonly source: %v", operator, err) }
+			flag, err := ctx.OperandStack.Pop()
+			if err != nil || flag.Kind != object.BooleanKind || flag.Value != true { t.Fatalf("match flag = %#v, %v", flag, err) }
+			parts := make([]*object.String, 0, 3)
+			for i := 0; i < 3; i++ {
+				part, err := ctx.OperandStack.Pop()
+				if err != nil { t.Fatal(err) }
+				value, ok := part.Value.(*object.String)
+				if part.Kind != object.StringKind || !ok || value == nil { t.Fatalf("result part = %#v", part) }
+				if value.Access() != object.ReadOnly { t.Fatalf("result part %d access = %v; want ReadOnly", i, value.Access()) }
+				if _, err := value.Bytes(); err != nil { t.Fatalf("result part %d should remain readable: %v", i, err) }
+				if err := value.Put(0, '!'); err == nil { t.Fatalf("result part %d unexpectedly allowed write", i) }
+				parts = append(parts, value)
+			}
+			full, err := observer.Text()
+			if err != nil || full != "!needle-tail?" { t.Fatalf("backing after rejected result writes = %q, %v", full, err) }
+		})
+	}
+}
+
