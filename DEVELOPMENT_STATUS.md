@@ -1740,3 +1740,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Latest Actions poll: #5369 queued (d05348e); #5368 queued (587d1c0); #5367 queued (28ca49b); #5366 queued (224eeb7); #5365 queued (06608f2); #5364 queued (23e73ef); #5363 queued (d9e65a9); #5362 queued (4583f7a).
 - [ ] No CI conclusion is available for Increment 1963 source commit `846498be99224e40a5e4700c7da8ef4878897d0b` at this poll.
 - [ ] Formatting, Go tests, Race, Fuzz, Vet, and coverage remain unverified.
+
+
+## Increment 1964 — IMPLEMENTED / CI PENDING
+- [x] bind now uses requireProcedure and rejects identity-bearing procedure values without Children.
+- [x] Regression checks malformed operand remains unchanged on failure.
+- [ ] gofmt, Go tests, Race, Fuzz, Vet, coverage, and hosted CI remain pending.
+- Plan: `docs/plans/2026-12-22-bind-procedure-payload-validation-increment-1964.md`.

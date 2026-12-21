@@ -1374,8 +1374,8 @@ func operatorBind(c *ExecutionContext) error {
 	if err != nil {
 		return err
 	}
-	if procedure.Kind != object.ProcedureKind {
-		return fmt.Errorf("vm: bind requires a procedure")
+	if err := requireProcedure(procedure, "bind"); err != nil {
+		return err
 	}
 	bound, err := bindChildrenWithRootIdentity(c, procedure.Children, procedure.Identity)
 	if err != nil {

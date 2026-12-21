@@ -41590,3 +41590,25 @@ func TestRequireProcedureRejectsMissingIdentityBearingPayload(t *testing.T) {
 		t.Fatalf("valid empty procedure rejected: %v", err)
 	}
 }
+
+
+func TestBindRejectsProcedureWithoutChildStorage(t *testing.T) {
+	context, err := NewExecutionContext(4, 2, 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8); err != nil {
+		t.Fatal(err)
+	}
+	malformed := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}}
+	if err := context.OperandStack.Push(malformed); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperatorRegistry.Execute("bind", context); err == nil || !strings.Contains(err.Error(), "bind procedure has no valid contents") {
+		t.Fatalf("bind malformed procedure error = %v", err)
+	}
+	got, err := context.OperandStack.Peek(0)
+	if err != nil || got.Kind != object.ProcedureKind || got.Identity != malformed.Identity || got.Children != nil {
+		t.Fatalf("bind changed malformed operand: %#v, %v", got, err)
+	}
+}
