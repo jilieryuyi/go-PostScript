@@ -4635,3 +4635,12 @@
 - Reused failingDiscardReader and object/object_test.go; no additional test file or helper.
 - Source commit: b5550fc9dc45c18090ed19e34110fcf34635e516.
 - Validation and hosted CI remain pending; no test success is claimed.
+
+
+## 2026-12-21 — Increment 1784: Retry ReadWrite Flush after input drain errors
+- Added TestReadWriteFileRetriesInputDrainAfterOutputFlush to object/object_test.go.
+- Covered a successful output Flush followed by an input reader returning data with a transient error; the first Flush returns the input error without closing the file.
+- Verified retry flushes output again, drains remaining input through EOF, preserves the open file, and exposes stable EOF.
+- Reused sequenceFileReader, sharedFlushAppendStream, and countingFileCloser; no additional test file/helper.
+- Source commit: 9679f989d00888727819e9e82836b0ccfacdd0c5.
+- Validation and hosted CI remain pending; no test success is claimed.
