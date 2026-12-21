@@ -4392,3 +4392,11 @@
 - [ ] Formatting and execution gates remain pending; no local test execution claimed.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: docs/plans/2026-12-21-object-file-state-transitions-increment-1723.md.
+
+
+## Increment 1724 — IMPLEMENTED / CI PENDING
+- [x] Buffered Reader availability coverage added.
+- [x] Pushback plus shared appended data availability count covered.
+- [x] Tests grouped in object/object_test.go; no production change.
+- [ ] Formatting/test execution and hosted CI validation.
+- Plan: docs/plans/2026-12-21-object-file-bytes-available-increment-1724.md.
