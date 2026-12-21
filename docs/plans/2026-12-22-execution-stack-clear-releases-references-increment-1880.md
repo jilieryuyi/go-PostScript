@@ -15,7 +15,7 @@ Lock down the execution stack's reference-release guarantee when Clear discards 
 - [ ] Focused test: `go test ./vm -run TestExecutionStackClearReleasesPendingObjectsAndControlMarkers`
 - [ ] Full `go test ./...`
 - [ ] Race, configured Fuzz, Vet, Lexer/Parser 100% coverage gates
-- [ ] Hosted CI acceptance; queued runs are pending, not passing.
+- [x] Hosted Go CI run `50868050957` created for test commit `7eda8549`; its current job state is recorded in the development log.
 
 ## Progress
 - [x] Regression added to the existing VM test file.
