@@ -18096,3 +18096,41 @@ func TestNewFileTypedNilWriterKindsAreRejected(t *testing.T) {
 		})
 	}
 }
+
+
+func TestFileFlushRetriesAfterReaderReturnsDataAndError(t *testing.T) {
+	readErr := errors.New("flush reader returned data with error")
+	reader := &sequenceFileReader{results: []fileReadResult{
+		{data: []byte("discarded"), err: readErr},
+		{data: []byte("remaining")},
+		{err: io.EOF},
+	}}
+	file, err := NewFile(reader, nil, nil, FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := file.Flush(); !errors.Is(err, readErr) {
+		t.Fatalf("first Flush = %v; want original reader error %v", err, readErr)
+	}
+	if file.IsClosed() {
+		t.Fatal("failed input Flush closed the file")
+	}
+	if reader.readCalls != 1 {
+		t.Fatalf("reader calls after failed Flush = %d; want 1", reader.readCalls)
+	}
+
+	if err := file.Flush(); err != nil {
+		t.Fatalf("retry Flush: %v", err)
+	}
+	if reader.readCalls != 3 {
+		t.Fatalf("reader calls after successful retry = %d; want 3", reader.readCalls)
+	}
+	if file.IsClosed() {
+		t.Fatal("successful input Flush closed the file")
+	}
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after successful retry Flush = %d, %v; want 0, EOF", n, err)
+	}
+}
