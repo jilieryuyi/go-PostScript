@@ -19899,16 +19899,9 @@ func TestFileReadWriteSharedFailedFlushPreservesPushbackAfterPublishingBytes(t *
 		t.Fatalf("state after failed Flush: eof=%v pendingErr=%v closed=%v; want reopened input and open file", file.eof, file.pendingErr, file.IsClosed())
 	}
 
-	var got []byte
-	for i := 0; i < 2; i++ {
-		n, err := file.Read(data[:])
-		if err != nil {
-			t.Fatalf("Read published sequence %d = %d, %q, %v; want data without error", i+1, n, data[:n], err)
-		}
-		got = append(got, data[:n]...)
-	}
-	if string(got) != "dnew" {
-		t.Fatalf("bytes delivered after failed Flush = %q; want pushed-back d followed by new", got)
+	n, err := file.Read(data[:])
+	if n != 3 || err != nil || string(data[:n]) != "dnew" {
+		t.Fatalf("Read after failed Flush = %d, %q, %v; want 3, dnew, nil", n, data[:n], err)
 	}
 	if got := string(stream.readBytes); got != "oldnew" {
 		t.Fatalf("bytes consumed from shared endpoint = %q; want oldnew exactly once", got)
