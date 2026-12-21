@@ -4127,3 +4127,11 @@
 - No production change; tests remain in object/object_test.go.
 - Local gofmt/test execution and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-object-file-shared-eof-availability-increment-1727.md.
+
+
+## 2026-12-21 — Increment 1728: Shared deferred EOF append and pushback
+- Added a shared ReadWrite endpoint regression where Read returns the final byte together with io.EOF.
+- Verified UnreadByte survives a subsequent write to the identical endpoint, BytesAvailable includes both queued and appended data, and reads preserve ordering before EOF is observed again.
+- Tests remain consolidated in object/object_test.go; no production change or additional test file.
+- Formatting, execution gates, and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-object-file-shared-deferred-eof-append-increment-1728.md.
