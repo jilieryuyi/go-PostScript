@@ -5029,3 +5029,9 @@
 - Verified the write result preserves io.EOF while actual appended data clears the stale read EOF latch, remains readable, and reaches EOF again after exhaustion.
 - Reused object/object_test.go and the existing fixture; no production change or new test file.
 - Test execution, race/fuzz/Vet/coverage, and hosted CI validation remain pending.
+
+## 2026-12-22 — Increment 1850: shared output Flush after EOF
+- Fixed a state transition: successful output Flush on a shared endpoint may publish staged bytes, so it must invalidate stale read-side EOF before Flush drains input.
+- Added regression with sharedFlushAppendStream: initial data is consumed through EOF, output Flush publishes staged data, and input drain consumes that data before latching EOF again.
+- Reused object/object_test.go; no additional test file.
+- Test execution, race/fuzz/Vet/coverage, and hosted CI validation remain pending.
