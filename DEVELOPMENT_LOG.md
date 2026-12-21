@@ -4053,3 +4053,13 @@
 - Kept the test in object/object_test.go; no new test file.
 - Local formatting/test execution and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-object-file-invalid-count-clears-unread-increment-1719.md.
+
+
+## 2026-12-21 — Increment 1720: stable EOF after exhaustion
+- Audited File.Read EOF transitions and found that a deferred EOF was delivered once but later reads could consult the host Reader again.
+- Made the exhausted state stable: subsequent reads return io.EOF without touching the underlying Reader.
+- Kept pending pushback delivery ahead of the EOF guard.
+- Added a scripted-reader regression in the existing EOF test group in object/object_test.go.
+- No new test source file.
+- Formatting, local execution, and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-object-file-stable-eof-increment-1720.md.
