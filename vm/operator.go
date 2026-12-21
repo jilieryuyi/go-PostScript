@@ -4346,6 +4346,9 @@ func operatorWrite(c *ExecutionContext) error {
 	if err != nil {
 		return err
 	}
+	if !file.CanWrite() {
+		return fmt.Errorf("vm: write: file is not writable")
+	}
 	char, err := integerOperand(charValue, "write")
 	if err != nil {
 		return err
