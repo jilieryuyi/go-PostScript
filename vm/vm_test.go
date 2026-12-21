@@ -42310,3 +42310,65 @@ func TestProcedureAloadAstoreAccessAndStackAtomicity(t *testing.T) {
 		}
 	})
 }
+
+
+func TestBindRequiresWritableRootAndNestedProcedures(t *testing.T) {
+	newContext := func(t *testing.T) (*ExecutionContext, *OperatorRegistry) {
+		t.Helper()
+		ctx, err := NewExecutionContext(8, 4, 32)
+		if err != nil {
+			t.Fatal(err)
+		}
+		registry := NewStandardOperatorRegistry()
+		if _, err := NewInterpreter(ctx, registry, 12); err != nil {
+			t.Fatal(err)
+		}
+		return ctx, registry
+	}
+	addName := object.Object{Kind: object.NameKind, Value: "add", Executable: true}
+
+	t.Run("readonly root is rejected without mutation", func(t *testing.T) {
+		ctx, registry := newContext(t)
+		identity := &object.Identity{}
+		if err := identity.SetAccess(object.ReadOnly); err != nil {
+			t.Fatal(err)
+		}
+		procedure := object.Object{Kind: object.ProcedureKind, Identity: identity, Children: []object.Object{addName}}
+		if err := ctx.OperandStack.Push(procedure); err != nil {
+			t.Fatal(err)
+		}
+		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		if err := registry.Execute("bind", ctx); err == nil || !strings.Contains(err.Error(), "not writable") {
+			t.Fatalf("bind readonly root error = %v, want write-access error", err)
+		}
+		if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+			t.Fatal("failed bind changed operand stack")
+		}
+		if procedure.Children[0].Kind != object.NameKind || procedure.Children[0].Value != "add" {
+			t.Fatalf("failed bind modified readonly root: %#v", procedure.Children)
+		}
+	})
+
+	t.Run("readonly nested procedure is rejected without partial root mutation", func(t *testing.T) {
+		ctx, registry := newContext(t)
+		nestedIdentity := &object.Identity{}
+		if err := nestedIdentity.SetAccess(object.ReadOnly); err != nil {
+			t.Fatal(err)
+		}
+		nested := object.Object{Kind: object.ProcedureKind, Identity: nestedIdentity, Children: []object.Object{addName}}
+		procedure := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: []object.Object{nested}}
+		if err := ctx.OperandStack.Push(procedure); err != nil {
+			t.Fatal(err)
+		}
+		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		if err := registry.Execute("bind", ctx); err == nil || !strings.Contains(err.Error(), "not writable") {
+			t.Fatalf("bind readonly nested procedure error = %v, want write-access error", err)
+		}
+		if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+			t.Fatal("failed nested bind changed operand stack")
+		}
+		if procedure.Children[0].Children[0].Kind != object.NameKind || procedure.Children[0].Children[0].Value != "add" {
+			t.Fatalf("failed bind partially modified nested procedure: %#v", procedure.Children)
+		}
+	})
+}
