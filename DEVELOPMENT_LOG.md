@@ -3134,3 +3134,10 @@
 
 - 后续补充阻塞式 Writer 与并发 Close 测试，覆盖写操作与关闭之间的互斥顺序；使用 channel 协调，不依赖 sleep 计时。
 - 补充提交：c32d91a。
+
+## 2026-12-21 — Increment 1606: input flush failure state preservation
+- 审计发现 File.Flush 在底层缓冲输入丢弃失败时，会提前清除 wrapper pushback，导致 Flush 报错但已 unread 的字节丢失。
+- 调整顺序：先完成底层 Buffered/Discard，再清除 hasPending 与 canUnread；底层丢弃报错或部分丢弃时保留 wrapper pushback。
+- 在 object/object_test.go 增加失败 Discard 的回归测试，验证错误传播且 unread 字节仍可读取。
+- 提交：e97ac41、39ebf90；计划：docs/plans/2026-12-21-file-flush-failure-increment-1606.md。
+- Hosted CI 待验证。
