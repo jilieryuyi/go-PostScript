@@ -6197,3 +6197,10 @@
 - Covered view-relative indexing, shared backing visibility, invalid-index atomicity, and restricted-access atomicity.
 - Reused vm/vm_test.go; no production change or additional test file.
 - Runtime validation and hosted CI terminal result remain pending.
+## 2026-12-22 — Increment 2059
+- Audited readstring and readhexstring target validation. Both require ReadWrite access and check the target before consuming stream input.
+- Added one grouped table-driven access matrix for both operators across ReadWrite, ReadOnly, ExecuteOnly, and NoAccess.
+- Verified successful decoded content/substring/true flag and shared backing mutation; rejected modes preserve the full operand stack, backing bytes, access mode, and first unread input byte.
+- Reused vm/vm_test.go; no production change and no new test file.
+- Test commit: 70c174f363a16b4d262904b371b6e837a2518b4e. Plan archive: docs/plans/2026-12-22-read-string-target-access-matrix-increment-2059.md.
+- Runtime tests have not been executed; hosted CI terminal result pending.
