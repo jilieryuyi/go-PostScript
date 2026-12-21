@@ -5198,3 +5198,10 @@
 - [x] Verified Flush re-latches EOF after draining and leaves the file open.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI acceptance.
 - Plan: `docs/plans/2026-12-22-file-readwrite-shared-flush-after-eof-increment-1850.md`. Implementation committed; validation pending.
+
+## Increment 1851 — shared Flush error after publishing data
+- [x] Clear stale shared read-side EOF after invoking output Flush even when Flush returns an error.
+- [x] Preserve the Flush error and short-circuit input draining on failure.
+- [x] Add regression proving bytes published before the error remain readable after a previously observed EOF.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI acceptance.
+- Plan: `docs/plans/2026-12-22-file-readwrite-shared-failed-flush-published-data-increment-1851.md`. Implementation committed; validation pending.
