@@ -3826,3 +3826,14 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
 - [ ] Hosted CI reconciliation and fixes if needed.
 - Plan: `docs/plans/2026-12-21-vm-readline-deferred-eof-increment-1687.md`.
+
+
+## Increment 1688 — Readline capacity and CR lookahead errors
+- [x] Verify rangecheck when the destination string fills before LF.
+- [x] Verify rangecheck preserves operands and leaves the terminator unread.
+- [x] Verify CR lookahead propagates deferred non-EOF reader errors.
+- [x] Verify repeated errors preserve operands and leave the file open.
+- [x] Correct LF/CR test data to use actual line-ending bytes.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
+- [ ] Hosted CI reconciliation and fixes if needed.
+- Plan: `docs/plans/2026-12-21-vm-readline-capacity-errors-increment-1688.md`.
