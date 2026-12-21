@@ -299,3 +299,28 @@ func accessCanRestrict(current, next Access) bool {
 		(!allowsWrite(next) || allowsWrite(current)) &&
 		(!allowsExecute(next) || allowsExecute(current))
 }
+
+
+// Access reports the current access mode of a procedure identity.
+// A nil identity is handled by Object as an unrestricted legacy procedure.
+func (i *Identity) Access() Access {
+	if i == nil {
+		return NoAccess
+	}
+	return i.access
+}
+
+// SetAccess can only restrict permissions on a shared procedure identity.
+func (i *Identity) SetAccess(access Access) error {
+	if i == nil {
+		return fmt.Errorf("object: nil procedure identity")
+	}
+	if access > NoAccess {
+		return fmt.Errorf("object: invalid access mode %d", access)
+	}
+	if !accessCanRestrict(i.Access(), access) {
+		return fmt.Errorf("object: procedure access cannot be increased from %d to %d", i.Access(), access)
+	}
+	i.access = access
+	return nil
+}
