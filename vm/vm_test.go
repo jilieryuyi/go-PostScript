@@ -30027,6 +30027,9 @@ func (r *vmFailAfterBytesReader) Read(p []byte) (int, error) {
 	}
 	n := copy(p, r.data)
 	r.data = r.data[n:]
+	if len(r.data) == 0 {
+		return n, r.err
+	}
 	return n, nil
 }
 
