@@ -5524,3 +5524,12 @@
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [ ] Validation pending; no local Go execution is claimed.
 - Plan archive: docs/plans/2026-12-22-stopped-scope-unwind-releases-references-increment-1887.md.
+
+
+## Increment 1888 — Execute failure clears pending references and permits reuse
+- [x] Added table-driven operator-error and operator-panic regressions to existing vm/vm_test.go.
+- [x] Verifies pending composite execution work is cleared from every backing slot after failure.
+- [x] Verifies the execution guard is released and the interpreter successfully executes a subsequent program.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [ ] Validation pending; no local Go execution is claimed.
+- Plan archive: docs/plans/2026-12-22-execute-failure-clears-pending-references-increment-1888.md.

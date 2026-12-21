@@ -20588,6 +20588,71 @@ func TestDictionaryPutCapacityReplacementAndFailureAreAtomic(t *testing.T) {
 // TestExecutePanicPathRestoresContextAndRollsBackDictionaryEntries verifies
 // that a callback panic follows the same context-integrity cleanup path as an
 // ordinary operator error, while preserving completed operand effects.
+func TestExecuteFailureClearsPendingExecutionReferencesAndAllowsReuse(t *testing.T) {
+	for _, panicCallback := range []bool{false, true} {
+		name := "operator error"
+		if panicCallback {
+			name = "operator panic"
+		}
+		t.Run(name, func(t *testing.T) {
+			registry := NewOperatorRegistry()
+			operatorName := "increment-1888-fail"
+			if err := registry.Register(operatorName, func(*ExecutionContext) error {
+				if panicCallback {
+					panic("increment 1888 callback panic")
+				}
+				return errors.New("increment 1888 callback error")
+			}); err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(8, 4, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, registry, 8)
+			if err != nil {
+				t.Fatal(err)
+			}
+			pending := object.Object{Kind: object.ArrayKind, Children: []object.Object{
+				{Kind: object.StringKind, Value: object.NewString([]byte("pending execution payload"))},
+				{Kind: object.IntegerKind, Value: int64(1888)},
+			}}
+			err = interpreter.Execute(&object.Program{Objects: []object.Object{
+				{Kind: object.OperatorKind, Value: operatorName},
+				pending,
+			}})
+			if err == nil {
+				t.Fatal("Execute unexpectedly succeeded")
+			}
+			if panicCallback && !strings.Contains(err.Error(), "increment 1888 callback panic") {
+				t.Fatalf("Execute panic error = %v, want callback panic context", err)
+			}
+			if !panicCallback && !strings.Contains(err.Error(), "increment 1888 callback error") {
+				t.Fatalf("Execute error = %v, want callback error context", err)
+			}
+			if got := interpreter.ExecutionStack.Len(); got != 0 {
+				t.Fatalf("execution stack retained %d pending objects after failure", got)
+			}
+			for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+				if !reflect.DeepEqual(value, object.Object{}) {
+					t.Fatalf("execution backing slot %d retained reference after failure: %#v", index, value)
+				}
+			}
+			if context.executionGuard.isActive() {
+				t.Fatal("execution guard remained active after failure")
+			}
+			if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+				{Kind: object.IntegerKind, Value: int64(1889)},
+			}}); err != nil {
+				t.Fatalf("reuse interpreter after failure: %v", err)
+			}
+			if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(1889) {
+				t.Fatalf("reused interpreter result = %#v, %v; want 1889", got, err)
+			}
+		})
+	}
+}
+
 func TestExecutePanicPathRestoresContextAndRollsBackDictionaryEntries(t *testing.T) {
 	var originalDictionaries *DictionaryStack
 	var temporary *object.Dictionary

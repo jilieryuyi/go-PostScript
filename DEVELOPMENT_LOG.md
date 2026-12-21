@@ -5151,3 +5151,10 @@
 - Added a regression proving removeThroughMarker(markerStopped) clears the stopped marker and pending procedure-body references while retaining outer pending work.
 - Verified backing slots are zeroed after the preserved outer item is consumed.
 - Reused vm/vm_test.go; no production change or new test file. Validation remains pending.
+
+
+## 2026-12-22 — Increment 1888: Execute failure clears pending references
+- Audited Execute's deferred cleanup and existing operator failure/panic recovery tests.
+- Added paired error/panic regressions with a pending composite execution object behind the failing operator.
+- Asserted all execution-stack backing slots are zeroed, the execution guard is released, and a subsequent Execute succeeds.
+- Reused vm/vm_test.go; no production change or additional test file. Local execution and hosted CI remain pending.

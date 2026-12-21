@@ -1102,3 +1102,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] No additional test file and no production change.
 - [ ] gofmt, focused/full tests, Race, Fuzz, Vet, coverage gates, and hosted CI.
 - Plan: docs/plans/2026-12-22-stopped-scope-unwind-releases-references-increment-1887.md.
+
+
+## Increment 1888 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added operator-error and operator-panic cleanup regressions in existing vm/vm_test.go.
+- [x] Checks pending composite references are zeroed, guard is released, and interpreter reuse succeeds.
+- [x] No new test file and no production change.
+- [ ] gofmt, focused/full tests, Race, Fuzz, Vet, coverage gates, and hosted CI.
+- Plan: docs/plans/2026-12-22-execute-failure-clears-pending-references-increment-1888.md.
