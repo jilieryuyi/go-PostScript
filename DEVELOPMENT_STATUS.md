@@ -3137,3 +3137,8 @@
 - [ ] Hosted CI acceptance pending.
 
 - [x] BOS conversion → reference-backed executable array → VM bind integration regression added (Increment 1581).
+
+## Increment 1582 — IMPLEMENTED / CI PENDING
+- [x] BOS-converted self-referential executable array regression added.
+- [x] Cycle rejection, backing identity, and operand-stack preservation asserted.
+- [ ] Hosted CI pending.
