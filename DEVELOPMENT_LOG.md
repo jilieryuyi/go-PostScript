@@ -2505,3 +2505,10 @@
 - Assertions verify integer result kind, exact unchanged `int64` value, and one-item operand stack.
 - No production code change was needed based on the current operator implementation; no new test file was added.
 - Source commit: `fa21aed4be20c3ff4f81e8de241b68da90e24392`. Hosted CI pending.
+
+
+## 2026-12-21 — Increment 1545
+- Recorded the finite floating-point extremes/subnormal rounding plan before implementation.
+- Added 24 cases to existing `vm/vm_test.go`, covering ±MaxFloat64, the adjacent representable finite values, and ±SmallestNonzeroFloat64 for `ceiling`, `floor`, `round`, and `truncate`.
+- Assertions cover real result type, exact expected result, signed-zero preservation, and stack depth. No new test file or production change.
+- CI #3916 was observed to fail the Go formatting check and race detector; the appended top-level test spacing was normalized. Re-run and investigate race diagnostics against the current main SHA.
