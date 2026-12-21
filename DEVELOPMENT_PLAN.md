@@ -2482,3 +2482,13 @@
 - [x] Verified failure atomicity through the existing unary-operator error matrix.
 - [x] Kept tests in existing `vm/vm_test.go`; no new test file.
 - [ ] Hosted CI acceptance on final main SHA.
+
+
+### Increment 1549 — IMPLEMENTED / CI PENDING
+- [x] Added cardinal-angle coverage for `sin` and `cos`, including negative angles and values beyond a full turn.
+- [x] Added periodicity checks at ±810 degrees.
+- [x] Added signed-zero behavior tests for both operators.
+- [x] Extended invalid-input atomicity coverage with NaN and both infinities for trigonometric operators.
+- [x] Kept tests in existing `vm/vm_test.go`.
+- [ ] Hosted CI acceptance on final main SHA.
+- Plan: `docs/plans/2026-12-21-postscript-trigonometric-angle-semantics-increment-1549.md`.
