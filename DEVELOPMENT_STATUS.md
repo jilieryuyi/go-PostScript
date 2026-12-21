@@ -905,3 +905,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Reused object/object_test.go; no new test file or production change.
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, coverage, and hosted CI.
 - Plan: `docs/plans/2026-12-22-file-pushback-deferred-eof-larger-buffer-increment-1843.md`.
+
+## Increment 1844 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added ReadWrite shared-endpoint regression for successful append after EOF.
+- [x] Verified EOF is cleared only after successful shared-endpoint write and appended data can be read.
+- [x] Verified EOF is observed again after the appended data is consumed.
+- [x] Reused object/object_test.go; no new test file or production change.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, coverage, and hosted CI.
+- Plan: `docs/plans/2026-12-22-file-readwrite-appended-data-after-eof-increment-1844.md`.
