@@ -4861,3 +4861,11 @@
 - Verified flushfile leaves the operand and file open; closefile consumes the operand, closes the underlying resource exactly once, and remains idempotent.
 - Reused vm/vm_test.go; no production change or additional test file.
 - Formatting, tests, and hosted CI validation pending; no test success is claimed.
+
+
+## 2026-12-22 — Increment 1812: retry closefile after combined cleanup errors
+- Audited existing closefile tests: a single host Close error already covered terminal retry, while the combined writer Flush + host Close failure test stopped after the first attempt.
+- Extended that existing test to retry closefile after both errors have been reported.
+- Asserted the retry consumes the retained operand and does not repeat writer Flush or host Close.
+- Reused vm/vm_test.go; no production change or additional test file.
+- Formatting, tests, and hosted CI validation pending; no test success is claimed.

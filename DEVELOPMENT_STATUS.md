@@ -737,3 +737,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Formatting, Go tests, and quality gates pending.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: \`docs/plans/2026-12-22-closefile-after-flushfile-error-increment-1811.md\`.
+
+
+## Increment 1812 — IMPLEMENTED / VALIDATION PENDING
+- [x] Extended combined flush/host-close error regression with a second closefile attempt.
+- [x] Verified retry consumes the retained file operand while Flush and host Close remain exactly-once.
+- [x] Reused \`vm/vm_test.go\`; no production change or additional test file.
+- [ ] Formatting, Go tests, and quality gates pending.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: \`docs/plans/2026-12-22-closefile-combined-error-retry-increment-1812.md\`.

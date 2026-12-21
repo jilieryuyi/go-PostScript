@@ -29377,6 +29377,19 @@ func TestCloseFileOperatorPreservesFlushAndCloseErrors(t *testing.T) {
 	if writer.flushes != 1 || closer.calls != 1 {
 		t.Fatalf("flush calls = %d, close calls = %d; want 1, 1", writer.flushes, closer.calls)
 	}
+
+	// Both errors are reported on the first attempt, but Close is terminal.
+	// The retained operand can be retried: the second closefile must consume
+	// it without flushing or closing the host resource a second time.
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("closefile retry after combined flush/close failure: %v", err)
+	}
+	if context.OperandStack.Len() != 0 {
+		t.Fatalf("operand stack after idempotent retry = %#v; want empty", context.OperandStack.values)
+	}
+	if writer.flushes != 1 || closer.calls != 1 {
+		t.Fatalf("flush/close calls after retry = %d/%d; want exactly 1/1", writer.flushes, closer.calls)
+	}
 }
 
 func TestFileReadWriteAndClosefileOperators(t *testing.T) {
