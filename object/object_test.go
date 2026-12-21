@@ -18103,6 +18103,7 @@ func TestNewFileTypedNilWriterKindsAreRejected(t *testing.T) {
 func TestFileFlushRetriesAfterReaderReturnsDataAndError(t *testing.T) {
 	readErr := errors.New("flush reader returned data with error")
 	reader := &sequenceFileReader{results: []fileReadResult{
+		{data: []byte("d")},
 		{data: []byte("discarded"), err: readErr},
 		{data: []byte("remaining")},
 		{err: io.EOF},
@@ -18332,8 +18333,8 @@ func TestFileFlushRecoversAfterDataAndErrorFromSameRead(t *testing.T) {
 		t.Fatalf("state after failed Flush: pending=%v byte=%q eof=%v closed=%v; want pushed-back d, open, not EOF",
 			file.hasPending, file.pendingByte, file.eof, file.IsClosed())
 	}
-	if reader.readCalls != 1 {
-		t.Fatalf("host Read calls after first Flush = %d; want 1", reader.readCalls)
+	if reader.readCalls != 2 {
+		t.Fatalf("host Read calls after first Flush = %d; want initial read plus Flush read (2)", reader.readCalls)
 	}
 
 	if err := file.Flush(); err != nil {
@@ -18343,8 +18344,8 @@ func TestFileFlushRecoversAfterDataAndErrorFromSameRead(t *testing.T) {
 		t.Fatalf("state after successful retry: pending=%v canUnread=%v eof=%v closed=%v; want cleared, EOF, open",
 			file.hasPending, file.canUnread, file.eof, file.IsClosed())
 	}
-	if reader.readCalls != 3 {
-		t.Fatalf("host Read calls after retry = %d; want data, remaining data, EOF (3)", reader.readCalls)
+	if reader.readCalls != 4 {
+		t.Fatalf("host Read calls after retry = %d; want initial data, error data, remaining data, EOF (4)", reader.readCalls)
 	}
 	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
 		t.Fatalf("Read after successful Flush retry = %d, %v; want stable EOF", n, err)
