@@ -2492,3 +2492,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
 - [ ] Hosted CI terminal result pending.
 - Plan archive: docs/plans/2026-12-22-read-writeonly-file-guard-increment-2061.md.
+## Increment 2062 — IMPLEMENTED / VALIDATION PENDING
+- [x] operatorWrite explicitly rejects non-writable files before byte operand validation.
+- [x] Added read-only/write-only/read-write access matrix coverage, including error precedence and failure atomicity.
+- [x] Reused vm/vm_test.go; no new test file.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
+- [ ] Hosted CI terminal result pending.
+- Plan archive: docs/plans/2026-12-22-write-file-access-guard-increment-2062.md.
