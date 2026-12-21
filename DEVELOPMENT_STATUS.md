@@ -3759,3 +3759,11 @@
 - [x] Added no test files or helpers.
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-invalid-file-token-string-encodings-increment-1642.md.
+
+
+## Increment 1643 — IMPLEMENTED / CI PENDING
+- [x] Extended the existing file-token boundary test table with octal, escaped-CRLF, and unknown-escape string cases.
+- [x] Asserted decoded values (including NUL from octal 400) and preservation of the following unread byte.
+- [x] Kept all coverage in vm/vm_test.go; no additional test file/helper.
+- [ ] Hosted CI acceptance and any required fixes.
+- Plan: docs/plans/2026-12-21-file-token-string-escape-semantics-increment-1643.md.
