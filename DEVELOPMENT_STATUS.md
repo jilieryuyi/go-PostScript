@@ -1915,3 +1915,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Local formatting/tests/Race/Fuzz/Vet/coverage not executed.
 - [ ] Hosted CI acceptance pending.
 - Plan: docs/plans/2026-12-22-overlapping-array-interval-snapshots-increment-1977.md.
+
+
+## Increment 1978 — IMPLEMENTED / VALIDATION PENDING
+- [x] Fixed Array copy destination permission-check ordering.
+- [x] Added grouped regression for ExecuteOnly Array destination and unchanged operand stack.
+- [ ] Local formatting/tests/Race/Fuzz/Vet/coverage not executed.
+- [ ] Hosted CI acceptance pending.
+- Plan: docs/plans/2026-12-22-array-copy-write-access-precedence-increment-1978.md.
