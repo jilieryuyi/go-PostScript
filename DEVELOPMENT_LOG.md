@@ -5235,3 +5235,9 @@
 - The inner execution pushes one result, exhausts its budget on pending work, and returns ErrExecutionLimit; the middle callback handles that error and the middle and outer executions finish independently.
 - Verified the partial inner result stays local, enclosing operand results and budgets remain independent, exhausted retry does not advance steps, all guards release, and execution stacks/context attachments restore.
 - Reused vm/vm_test.go; no production change or additional test file. Local formatting/tests and hosted CI acceptance remain pending.
+
+## 2026-12-22 — Increment 1901: three-level nested error propagation and partial results
+- Added a three-context regression where the inner interpreter pushes one completed operand and then returns a sentinel operator error.
+- Middle and outer callbacks propagate wrapped errors; the outer Execute error must preserve errors.Is identity to the original sentinel.
+- Verified the completed inner operand remains local, middle/outer operand stacks remain unchanged, all guards release, temporary execution-stack attachments restore, and execution backing slots are cleared.
+- Reused vm/vm_test.go; no production change or additional test file. Local formatting/tests and hosted CI acceptance remain pending.
