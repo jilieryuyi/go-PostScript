@@ -5088,3 +5088,10 @@
 - Reused the existing object test file and fixture; no production change.
 - Local execution and hosted CI validation remain pending.
 
+
+## 2026-12-22 — Increment 1880: execution stack reference cleanup
+- Added a focused VM regression proving Clear releases all live backing slots, including a procedure body and repeat marker snapshot that retain composite references.
+- Verified stack capacity remains available and subsequent Push/Pop operations work.
+- Reused the existing VM test file; no production change.
+- Local execution and hosted CI validation remain pending.
+
