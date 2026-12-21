@@ -7683,3 +7683,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Inspect hosted CI and repair evidenced failures; queued runs do not block development.
 - Status: test commit `7f8244a`; hosted validation pending.
 - Plan: `docs/plans/2026-12-21-bos-mixed-line-endings-increment-1687.md`.
+
+
+## Increment 1688 — Extended BOS header CRLF into payload
+- [x] Add a regression case with CR as the final byte of the four-byte extended-size read and LF as the first payload byte.
+- [x] Assert the staged read leaves the cursor at the payload boundary with one pending CRLF and the correct line/column.
+- [x] Exercise the malformed short-payload path where header accounting completes before BOS object validation fails.
+- [x] Reuse `lexer/lexer_test.go`; no new test file.
+- [ ] Run gofmt, focused tests, full tests, Race, configured Fuzz jobs, Vet, and Lexer/Parser coverage gates.
+- [ ] Inspect hosted CI and repair evidenced failures; queued runs do not block development.
+- Status: test commit `f577355`; hosted validation pending.
+- Plan: `docs/plans/2026-12-21-bos-extended-header-crlf-payload-increment-1688.md`.
