@@ -5531,3 +5531,11 @@
 - 审计确认已有底层测试覆盖 detached procedure snapshot、复合对象身份、owner/child 权限隔离及嵌套 Execute 错误行为；本轮未做无依据的实现改动。
 - 未声称本地 Go 测试、gofmt、Race、Fuzz 或 Vet 已运行；等待 CI。
 - 归档：docs/plans/2026-12-22-parsed-source-forall-alias-access-increment-1955.md。
+
+
+## 2026-12-22 — Increment 1956: explicit exec literal-array access boundaries
+- 审计 `operatorExec`、`scheduleExecObject` 与 `Array.ExecutableValues` 的调用链，明确显式 `exec` 应执行 literal array，并仅要求 execute access。
+- 在既有 `vm/vm_test.go` 增加 ExecuteOnly literal array 的端到端测试，验证结果顺序为 21、22。
+- 增加 NoAccess literal array 拒绝测试，验证失败时操作数保留且执行栈清理。
+- 未新增测试文件。源码提交后等待 gofmt、测试、Race、Fuzz、Vet、覆盖率门禁及 hosted CI；未声称本地执行成功。
+- 计划：`docs/plans/2026-12-22-exec-literal-array-access-increment-1956.md`。

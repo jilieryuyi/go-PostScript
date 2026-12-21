@@ -41236,3 +41236,77 @@ func TestGetPutArrayStringMalformedPayloadsAndStringByteBoundaries(t *testing.T)
 		})
 	}
 }
+
+
+func TestExecRunsLiteralExecuteOnlyArray(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(8, 4, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	array := object.ArrayFrom([]object.Object{
+		{Kind: object.IntegerKind, Value: int64(21)},
+		{Kind: object.IntegerKind, Value: int64(22)},
+	})
+	if err := array.SetAccess(object.ExecuteOnly); err != nil {
+		t.Fatal(err)
+	}
+	literalArray := object.Object{Kind: object.ArrayKind, Value: array, Executable: false}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		literalArray,
+		{Kind: object.NameKind, Value: "exec", Executable: true},
+	}}); err != nil {
+		t.Fatalf("exec literal execute-only array: %v", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("operand stack depth = %d, want 2", context.OperandStack.Len())
+	}
+	for index, want := range []int64{21, 22} {
+		got, err := context.OperandStack.Pop()
+		if err != nil || got.Kind != object.IntegerKind || got.Value != want {
+			t.Fatalf("operand %d = %#v, %v; want integer %d", index, got, err, want)
+		}
+	}
+	if context.ExecutionStack != nil || interpreter.ExecutionStack.Len() != 0 {
+		t.Fatal("exec left execution state attached or pending")
+	}
+}
+
+func TestExecRejectsNoAccessArrayWithoutConsumingOperand(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(8, 4, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	array := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(23)}})
+	if err := array.SetAccess(object.NoAccess); err != nil {
+		t.Fatal(err)
+	}
+	literalArray := object.Object{Kind: object.ArrayKind, Value: array, Executable: false}
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		literalArray,
+		{Kind: object.NameKind, Value: "exec", Executable: true},
+	}})
+	if err == nil {
+		t.Fatal("exec unexpectedly accepted a NoAccess array")
+	}
+	if context.OperandStack.Len() != 1 {
+		t.Fatalf("operand stack depth after failed exec = %d, want 1", context.OperandStack.Len())
+	}
+	got, err := context.OperandStack.Peek(0)
+	if err != nil || got.Kind != object.ArrayKind || got.Value != array || got.Executable {
+		t.Fatalf("preserved literal array = %#v, %v", got, err)
+	}
+	if interpreter.ExecutionStack.Len() != 0 || context.ExecutionStack != nil {
+		t.Fatal("failed exec retained pending execution state")
+	}
+}
