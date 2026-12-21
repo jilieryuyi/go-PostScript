@@ -4138,3 +4138,11 @@
 - [ ] gofmt and test/analysis gates.
 - [ ] Hosted CI reconciliation.
 - Plan: `docs/plans/2026-12-21-vm-bos-repeated-deferred-error-increment-1683.md`.
+
+
+## Increment 1684 — IMPLEMENTED / CI PENDING
+- [x] Added mixed `read` → `token` and `token` → `read` stream-position tests.
+- [x] Kept coverage in `vm/vm_test.go`.
+- [ ] gofmt and test/analysis gates.
+- [ ] Hosted CI reconciliation.
+- Plan: `docs/plans/2026-12-21-vm-mixed-token-read-stream-increment-1684.md`.
