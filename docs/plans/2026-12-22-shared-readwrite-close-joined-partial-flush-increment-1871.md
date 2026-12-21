@@ -14,7 +14,7 @@ Cover the shared ReadWrite endpoint lifecycle when Close's output Flush publishe
 - [ ] focused Close tests (not run in this environment)
 - [ ] full `go test ./...`
 - [ ] Race, configured Fuzz, Vet, coverage gates
-- [ ] hosted Go CI
+- [ ] Hosted Go CI registration/result: no run is currently associated with test commit `9c8859a0`; commit status is `pending` with zero reported statuses. Recheck after queue propagation.
 
 ## Progress
 - [x] Regression test added using existing shared endpoint fixture.
