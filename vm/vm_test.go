@@ -30284,8 +30284,11 @@ func TestReadLineThenTokenAtUnterminatedEOF(t *testing.T) {
 	}
 	lineObject, lineFlag := context.OperandStack.values[0], context.OperandStack.values[1]
 	line, ok := lineObject.Value.(*object.String)
+	if lineObject.Kind != object.StringKind || !ok {
+		t.Fatalf("readline result payload = %#v; want string", lineObject)
+	}
 	got, textErr := line.Text()
-	if lineObject.Kind != object.StringKind || !ok || textErr != nil || got != "tail" ||
+	if textErr != nil || got != "tail" ||
 		lineFlag.Kind != object.BooleanKind || lineFlag.Value != false {
 		t.Fatalf("readline result = %#v / %#v, text=%q err=%v; want tail / false", lineObject, lineFlag, got, textErr)
 	}
@@ -30293,7 +30296,6 @@ func TestReadLineThenTokenAtUnterminatedEOF(t *testing.T) {
 		t.Fatalf("file lifecycle after readline EOF = %v / %d; want closed / 1", file.IsClosed(), closer.calls)
 	}
 
-	before := append([]object.Object(nil), context.OperandStack.values...)
 	context.OperandStack.Clear()
 	if err := context.OperandStack.Push(fileObject); err != nil {
 		t.Fatal(err)
