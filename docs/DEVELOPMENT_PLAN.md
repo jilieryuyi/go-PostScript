@@ -7795,3 +7795,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - Status: regression implementation complete; runtime/CI validation pending.
 - Test commit: `47344ed274716903fda1be57daab7ddc7e05faec`; plan implementation update: `a82cb269250465c3db70bc1e7472790382ac5d80`.
 - Plan: `docs/plans/2026-12-22-dictionary-copy-success-stack-prefix-increment-2030.md`.
+
+
+## Increment 2031 — 2026-12-22: Nested mark scope counting and clearing
+- [x] Extend the existing mark/count/clear test with a lower sentinel and nested outer/inner marks.
+- [x] Assert `counttomark` counts only values after the nearest mark.
+- [x] Assert inner clearing preserves the enclosing mark and outer operand; outer clearing preserves the unrelated lower sentinel.
+- [x] Reuse `vm/vm_test.go`; no production change or new test file.
+- [ ] Focused/full Go tests, Race, configured Fuzz, Vet, coverage, and hosted CI terminal result.
+- Status: regression implementation complete; runtime/CI validation pending.
+- Test commit: `d8ae8cf9733309e1c752cbd62e4b4f21799e69bc`; plan update: `02d5374ab2e7d706171343beb935b9305b93dc83`.
+- Plan: `docs/plans/2026-12-22-nested-mark-scope-increment-2031.md`.
