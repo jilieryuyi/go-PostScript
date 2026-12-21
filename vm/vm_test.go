@@ -40001,3 +40001,117 @@ func TestNestedRandomMutationBeforePanicRollsBackOnlyInnerTransaction(t *testing
 		t.Fatalf("inner rand after reuse = %#v, %v; want %d", got, err, wantInnerNext)
 	}
 }
+
+func TestNestedPanicRollbackPreservesOuterDictionaryScope(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	outerContext, err := NewExecutionContext(12, 8, 40)
+	if err != nil {
+		t.Fatal(err)
+	}
+	innerContext, err := NewExecutionContext(12, 8, 40)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := outerContext.InitializeDictionaries(registry); err != nil {
+		t.Fatal(err)
+	}
+	if err := innerContext.InitializeDictionaries(registry); err != nil {
+		t.Fatal(err)
+	}
+	outer, err := NewInterpreter(outerContext, registry, 12)
+	if err != nil {
+		t.Fatal(err)
+	}
+	inner, err := NewInterpreter(innerContext, registry, 12)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	outerBase := append([]*object.Dictionary(nil), outerContext.DictionaryStack.values...)
+	innerBase := append([]*object.Dictionary(nil), innerContext.DictionaryStack.values...)
+	innerSystem, innerUser, innerIdentity := innerContext.SystemDictionary, innerContext.UserDictionary, innerContext.userDictionaryIdentity
+	outerScope, err := object.NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	key := object.Object{Kind: object.LiteralNameKind, Value: "increment-1922-outer-scope"}
+	if err := outerScope.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(1922)}); err != nil {
+		t.Fatal(err)
+	}
+	innerScope, err := object.NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	panicHandled := false
+	if err := registry.Register("increment-1922-inner-scope-panic", func(*ExecutionContext) error {
+		panic("increment 1922 nested dictionary panic")
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Register("increment-1922-outer-catches-inner-panic", func(*ExecutionContext) error {
+		err := inner.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.DictionaryKind, Value: innerScope},
+			{Kind: object.OperatorKind, Value: "begin"},
+			{Kind: object.OperatorKind, Value: "increment-1922-inner-scope-panic"},
+		}})
+		if err == nil || !strings.Contains(err.Error(), "increment 1922 nested dictionary panic") {
+			return fmt.Errorf("inner Execute error = %v, want nested dictionary panic", err)
+		}
+		panicHandled = true
+		if len(innerContext.DictionaryStack.values) != len(innerBase) {
+			return fmt.Errorf("inner dictionary depth after panic = %d, want %d", len(innerContext.DictionaryStack.values), len(innerBase))
+		}
+		for index, dictionary := range innerBase {
+			if innerContext.DictionaryStack.values[index] != dictionary {
+				return fmt.Errorf("inner dictionary entry %d changed after panic rollback", index)
+			}
+		}
+		if innerContext.SystemDictionary != innerSystem || innerContext.UserDictionary != innerUser || innerContext.userDictionaryIdentity != innerIdentity {
+			return errors.New("inner permanent dictionary metadata changed after panic rollback")
+		}
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	err = outer.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.DictionaryKind, Value: outerScope},
+		{Kind: object.OperatorKind, Value: "begin"},
+		{Kind: object.OperatorKind, Value: "increment-1922-outer-catches-inner-panic"},
+		{Kind: object.NameKind, Value: "increment-1922-outer-scope", Executable: true},
+	}})
+	if err != nil {
+		t.Fatalf("outer Execute after handling inner panic: %v", err)
+	}
+	if !panicHandled {
+		t.Fatal("outer callback did not handle inner panic")
+	}
+	if len(outerContext.DictionaryStack.values) != len(outerBase)+1 ||
+		outerContext.DictionaryStack.values[len(outerBase)] != outerScope {
+		t.Fatalf("outer live dictionary scope was not preserved: %#v", outerContext.DictionaryStack.values)
+	}
+	if got, err := outerContext.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(1922) {
+		t.Fatalf("outer scope lookup after inner panic = %#v, %v; want 1922", got, err)
+	}
+	if innerContext.DictionaryStack.Len() != len(innerBase) {
+		t.Fatalf("inner dictionary depth after panic = %d, want %d", innerContext.DictionaryStack.Len(), len(innerBase))
+	}
+	for name, context := range map[string]*ExecutionContext{"outer": outerContext, "inner": innerContext} {
+		if context.ExecutionStack != nil || context.executionGuard.isActive() {
+			t.Errorf("%s context retained execution resources", name)
+		}
+	}
+	for name, interpreter := range map[string]*Interpreter{"outer": outer, "inner": inner} {
+		if interpreter.ExecutionStack.Len() != 0 {
+			t.Errorf("%s execution stack depth = %d, want 0", name, interpreter.ExecutionStack.Len())
+		}
+	}
+	if err := inner.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1923)},
+	}}); err != nil {
+		t.Fatalf("inner interpreter reuse after dictionary panic: %v", err)
+	}
+	if got, err := innerContext.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(1923) {
+		t.Fatalf("inner interpreter reuse result = %#v, %v; want 1923", got, err)
+	}
+}
