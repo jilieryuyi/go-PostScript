@@ -2956,3 +2956,8 @@
 - 对畸形复合对象 payload 保留操作数，避免检查失败时破坏栈。
 - 在既有 vm/vm_test.go 集中增加对象类型、四种复合访问模式和错误原子性测试，无新增测试文件。
 - 实现提交 b1b39a5；测试提交 cc5f35d、4ddf2e4；CI 待验收。
+
+## 2026-12-21 — Increment 1590 accepted
+- Hosted CI #4162 (run 50755747463, test/shadowing commit 342fc009) and #4165 (run 50755795210, final documentation commit 23762319) completed successfully.
+- Formatting, full tests, Race Detector, all three Fuzz targets, go vet, and 100% Lexer/Parser statement-coverage gates passed.
+- Increment 1590 accepted; true/false/null are ordinary literal values in systemdict and follow normal userdict shadowing.
