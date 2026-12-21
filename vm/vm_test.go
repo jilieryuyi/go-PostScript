@@ -47923,3 +47923,130 @@ func TestManagedArrayNestedViewAloadOverflowAndAstoreUnderflowAreAtomic(t *testi
 	})
 }
 
+func TestManagedStringNestedViewSearchReturnsAliasedRelativeParts(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	backing := object.StringFromText("aXXneedleYYz")
+	observer, err := backing.Slice(0, backing.Len())
+	if err != nil { t.Fatal(err) }
+	outer, err := backing.Slice(1, 11)
+	if err != nil { t.Fatal(err) }
+	nested, err := outer.Slice(1, 9)
+	if err != nil { t.Fatal(err) }
+	if err := nested.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
+	seek := object.StringFromText("needle")
+	if err := seek.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
+	ctx, err := NewExecutionContext(8, 2, 32)
+	if err != nil { t.Fatal(err) }
+	for _, operand := range []object.Object{{Kind: object.StringKind, Value: nested}, {Kind: object.StringKind, Value: seek}} {
+		if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
+	}
+	if err := registry.Execute("search", ctx); err != nil { t.Fatalf("search nested view: %v", err) }
+	if ctx.OperandStack.Len() != 4 { t.Fatalf("search stack depth = %d; want 4", ctx.OperandStack.Len()) }
+	matched, _ := ctx.OperandStack.Pop()
+	prefix, _ := ctx.OperandStack.Pop()
+	match, _ := ctx.OperandStack.Pop()
+	post, _ := ctx.OperandStack.Pop()
+	if matched.Kind != object.BooleanKind || matched.Value != true { t.Fatalf("search result = %#v; want true", matched) }
+	textOf := func(value object.Object) string {
+		s, ok := value.Value.(*object.String)
+		if !ok || s == nil { t.Fatalf("expected managed string result, got %#v", value) }
+		text, err := s.Text()
+		if err != nil { t.Fatal(err) }
+		return text
+	}
+	if got := []string{textOf(post), textOf(match), textOf(prefix)}; !reflect.DeepEqual(got, []string{"Y", "needle", "X"}) {
+		t.Fatalf("search parts post/match/prefix = %#v", got)
+	}
+	postString := post.Value.(*object.String)
+	if err := postString.Put(0, '!'); err != nil { t.Fatalf("mutate returned post view: %v", err) }
+	full, err := observer.Text()
+	if err != nil || full != "aXXneedle!Yz" { t.Fatalf("backing after alias write = %q, %v; want aXXneedle!Yz", full, err) }
+}
+
+func TestManagedStringNestedViewAnchorSearchAndNoMatch(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	for _, tc := range []struct {
+		name string
+		source string
+		seek string
+		operator string
+		wantMatch bool
+		wantPost string
+		wantPrefix string
+	}{
+		{name: "anchor at nested view start", source: "xneedleTAILz", seek: "needle", operator: "anchorsearch", wantMatch: true, wantPost: "TAIL", wantPrefix: ""},
+		{name: "anchor rejects later occurrence", source: "xneedleTAILz", seek: "needle", operator: "anchorsearch", wantMatch: false},
+		{name: "search no match", source: "xneedleTAILz", seek: "missing", operator: "search", wantMatch: false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			backing := object.StringFromText("!"+tc.source+"?")
+			nested, err := backing.Slice(1, 1+len(tc.source))
+			if err != nil { t.Fatal(err) }
+			ctx, err := NewExecutionContext(8, 2, 32)
+			if err != nil { t.Fatal(err) }
+			for _, operand := range []object.Object{{Kind: object.StringKind, Value: nested}, {Kind: object.StringKind, Value: object.StringFromText(tc.seek)}} {
+				if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
+			}
+			if err := registry.Execute(tc.operator, ctx); err != nil { t.Fatalf("%s: %v", tc.operator, err) }
+			if tc.wantMatch {
+				if ctx.OperandStack.Len() != 4 { t.Fatalf("matched stack depth = %d; want 4", ctx.OperandStack.Len()) }
+				matched, _ := ctx.OperandStack.Pop()
+				if matched.Kind != object.BooleanKind || matched.Value != true { t.Fatalf("match flag = %#v", matched) }
+				prefix, _ := ctx.OperandStack.Pop()
+				match, _ := ctx.OperandStack.Pop()
+				post, _ := ctx.OperandStack.Pop()
+				getText := func(value object.Object) string { text, err := value.Value.(*object.String).Text(); if err != nil { t.Fatal(err) }; return text }
+				if getText(prefix) != tc.wantPrefix || getText(match) != tc.seek || getText(post) != tc.wantPost {
+					t.Fatalf("parts post/match/prefix = %q/%q/%q", getText(post), getText(match), getText(prefix))
+				}
+			} else {
+				if ctx.OperandStack.Len() != 2 { t.Fatalf("no-match stack depth = %d; want 2", ctx.OperandStack.Len()) }
+				flag, _ := ctx.OperandStack.Pop()
+				source, _ := ctx.OperandStack.Pop()
+				if flag.Kind != object.BooleanKind || flag.Value != false || source.Value != nested {
+					t.Fatalf("no-match stack = %#v, %#v", source, flag)
+				}
+			}
+		})
+	}
+}
+
+func TestManagedStringNestedViewSearchFailuresPreserveOperands(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	for _, tc := range []struct {
+		name string
+		sourceAccess object.Access
+		seekAccess object.Access
+	}{
+		{name: "execute-only source", sourceAccess: object.ExecuteOnly, seekAccess: object.ReadWrite},
+		{name: "no-access source", sourceAccess: object.NoAccess, seekAccess: object.ReadWrite},
+		{name: "execute-only seek", sourceAccess: object.ReadWrite, seekAccess: object.ExecuteOnly},
+		{name: "no-access seek", sourceAccess: object.ReadWrite, seekAccess: object.NoAccess},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			source, err := object.StringFromText("prefix-needle-suffix").Slice(0, 20)
+			if err != nil { t.Fatal(err) }
+			seek := object.StringFromText("needle")
+			if err := source.SetAccess(tc.sourceAccess); err != nil { t.Fatal(err) }
+			if err := seek.SetAccess(tc.seekAccess); err != nil { t.Fatal(err) }
+			ctx, err := NewExecutionContext(8, 2, 24)
+			if err != nil { t.Fatal(err) }
+			operands := []object.Object{{Kind: object.StringKind, Value: source}, {Kind: object.StringKind, Value: seek}}
+			for _, operand := range operands { if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) } }
+			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			if err := registry.Execute("search", ctx); err == nil { t.Fatal("search unexpectedly succeeded") }
+			if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("failed search changed operands") }
+		})
+	}
+	t.Run("match stack overflow", func(t *testing.T) {
+		source := object.StringFromText("prefix-needle-suffix")
+		seek := object.StringFromText("needle")
+		ctx, err := NewExecutionContext(3, 2, 16)
+		if err != nil { t.Fatal(err) }
+		if err := ctx.OperandStack.Push(object.Object{Kind: object.StringKind, Value: source}); err != nil { t.Fatal(err) }
+		if err := ctx.OperandStack.Push(object.Object{Kind: object.StringKind, Value: seek}); err != nil { t.Fatal(err) }
+		if err := registry.Execute("search", ctx); err == nil { t.Fatal("search unexpectedly succeeded with insufficient result capacity") }
+		if ctx.OperandStack.Len() != 2 { t.Fatalf("overflow changed stack depth to %d", ctx.OperandStack.Len()) }
+	})
+}
+
