@@ -2464,3 +2464,12 @@
 - [x] Added explicit rejection of NaN and infinite operands in binary numeric math operators.
 - [x] Removed extra blank lines identified by Go CI #3916 gofmt diff.
 - [ ] Hosted CI acceptance on final main SHA; investigate and confirm the regression fixes.
+
+
+### Increment 1547 — IMPLEMENTED / CI PENDING
+- [x] Recorded plan: `docs/plans/2026-12-21-postscript-atan-exp-boundaries-increment-1547.md`.
+- [x] Added extreme finite and smallest-subnormal `atan` quadrant/scale cases.
+- [x] Added `exp` finite-range, underflow, negative-base odd-power and signed-underflow cases; existing overflow/domain atomicity tests remain in place.
+- [x] Added non-finite `atan` operand atomicity cases.
+- [x] Kept tests in `vm/vm_test.go` and normalized blank-line formatting.
+- [ ] Hosted CI acceptance on final main SHA.
