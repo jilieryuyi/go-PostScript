@@ -7520,6 +7520,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 
 
 
+### Increment 1674 — Truncated BOS header cursor recovery
+- [x] Cover normal and extended header truncation for BOS types 128–131.
+- [x] Assert exact cursor boundaries after each failed staged header read.
+- [x] Verify incremental `Next()` and resumed `All()` both recover the trailing integer and EOF.
+- [ ] Run gofmt, focused tests, full tests, Race, Fuzz, Vet, and Lexer/Parser coverage gates.
+- [ ] Inspect hosted CI and repair evidenced failures.
+- Status: tests committed in `61a7902`; validation pending.
+- Plan: `docs/plans/2026-12-21-bos-truncated-header-cursor-increment-1674.md`.
+
 ### Increment 1673 — Truncated BOS payload recovery parity
 - [x] Extend the existing truncated-payload recovery test with newline-bearing recoverable text.
 - [x] Assert exact source positions through incremental `Next()` and resumed `All()`.
