@@ -335,3 +335,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Hosted workflow syntax/path-filter validation.
 - [ ] Existing queued run monitoring and failure remediation.
 - Plan: docs/plans/2026-12-21-ci-documentation-trigger-scope-increment-1768.md.
+
+
+## Increment 1769 — IMPLEMENTED / VALIDATION PENDING
+- [x] Extended deferred non-EOF reader-error tests to cover BytesAvailable before pushback, while pushback is pending, and after pushback consumption.
+- [x] Asserted the deferred error remains observable after availability queries and pushback consumption.
+- [x] Reused object/object_test.go; no production code or new test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: docs/plans/2026-12-21-object-file-bytes-available-deferred-error-increment-1769.md.
