@@ -4618,3 +4618,12 @@
 - Reused countingFileCloser and existing nil endpoint types; no new test file or helper.
 - Source commit: 29fc5e75088c53d44858ce64162e449921d78fcf.
 - CI run for this source commit pending lookup. No test success is claimed.
+
+
+## 2026-12-21 — Increment 1782: Retry input Flush after data-plus-error reads
+- Added TestFileFlushRetriesAfterReaderReturnsDataAndError to object/object_test.go.
+- Reused sequenceFileReader to cover a read returning discarded bytes and a non-EOF error, followed by remaining bytes and EOF.
+- Verified the first Flush preserves the original error, the retry drains the rest of the stream, and Flush does not close the readable file.
+- No new test file or helper was created.
+- Source commit: b79ab2b5238a30c1a1644a55a6c33206f431e15f.
+- Validation and hosted CI remain pending; no test success is claimed.
