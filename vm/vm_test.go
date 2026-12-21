@@ -29947,6 +29947,19 @@ func TestReadOperatorStackOverflowRestoresByteAndAllowsEOFResult(t *testing.T) {
 	if !eofFile.IsClosed() || eofCloser.calls != 1 {
 		t.Fatalf("EOF file closed = %v, close calls = %d; want true, 1", eofFile.IsClosed(), eofCloser.calls)
 	}
+	if err := eofContext.OperandStack.Push(object.Object{Kind: object.FileKind, Value: eofFile}); err != nil {
+		t.Fatal(err)
+	}
+	if err := eofInterpreter.Execute(program); err != nil {
+		t.Fatalf("read from already-closed input file: %v", err)
+	}
+	got, err = eofContext.OperandStack.Pop()
+	if err != nil || got.Kind != object.BooleanKind || got.Value != false {
+		t.Fatalf("read from closed file = %#v, %v; want false", got, err)
+	}
+	if eofCloser.calls != 1 {
+		t.Fatalf("underlying Close calls after repeated EOF read = %d, want 1", eofCloser.calls)
+	}
 }
 
 func TestReadStringOperatorFullPartialAndValidation(t *testing.T) {
@@ -30462,7 +30475,8 @@ func TestFlushFileOperatorFlushesAndPreservesOperandsOnError(t *testing.T) {
 		if _, err := reader.Peek(2); err != nil {
 			t.Fatal(err)
 		}
-		file, err := object.NewFile(reader, nil, nil, object.FileReadOnly)
+		closer := &vmCountingCloser{}
+		file, err := object.NewFile(reader, nil, closer, object.FileReadOnly)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -30483,6 +30497,9 @@ func TestFlushFileOperatorFlushesAndPreservesOperandsOnError(t *testing.T) {
 		}
 		if context.OperandStack.Len() != 0 {
 			t.Fatalf("stack after flushfile = %d, want 0", context.OperandStack.Len())
+		}
+		if file.IsClosed() || closer.calls != 0 {
+			t.Fatalf("file closed = %v, close calls = %d; flushfile must leave the input file open", file.IsClosed(), closer.calls)
 		}
 		var one [1]byte
 		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
