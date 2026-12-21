@@ -4324,3 +4324,11 @@
 - [ ] gofmt and test/analysis gates.
 - [ ] Hosted CI reconciliation.
 - Plan: docs/plans/2026-12-21-object-file-no-progress-after-pushback-increment-1715.md.
+
+
+## Increment 1716 — IMPLEMENTED / CI PENDING
+- [x] Added both pushback/deferred-error combinations (additional data + error; error without data).
+- [x] Asserted returned byte sequences and deferred error ordering.
+- [ ] gofmt and test/analysis gates.
+- [ ] Hosted CI reconciliation.
+- Plan: docs/plans/2026-12-21-object-file-pushback-data-deferred-error-increment-1716.md.
