@@ -6144,3 +6144,8 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Document external synchronization requirements for shared Array/Identity aliases.
 - [ ] Audit remaining procedure consumers and complete Go/CI validation.
 - Plan: `docs/plans/2026-12-22-procedure-stack-operators-increment-1972.md`.
+
+## Increment 1972 follow-up — bind permission enforcement
+- [x] Root procedure passed to `bind` must be writable.
+- [x] Nested procedures traversed by `bind` must be writable.
+- [x] ReadOnly root/nested rejection preserves stack and original procedure contents.
