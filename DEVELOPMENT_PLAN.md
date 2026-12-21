@@ -4138,3 +4138,13 @@
 - [ ] gofmt and focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
 - [ ] Hosted CI reconciliation and fixes if needed.
 - Plan: docs/plans/2026-12-21-object-file-invalid-count-clears-unread-increment-1719.md.
+
+
+## Increment 1720 — stable EOF after exhaustion
+- [x] Return stable io.EOF after a deferred EOF has been delivered.
+- [x] Keep pending pushback precedence ahead of the stable EOF guard.
+- [x] Add scripted-reader regression proving no host read occurs after observed EOF.
+- [x] Reuse object/object_test.go; no new test source file.
+- [ ] gofmt and focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
+- [ ] Hosted CI reconciliation and fixes if needed.
+- Plan: docs/plans/2026-12-21-object-file-stable-eof-increment-1720.md.
