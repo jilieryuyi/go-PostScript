@@ -42110,6 +42110,32 @@ func TestProcedureIntervalViewMutationAndAccessAliases(t *testing.T) {
 		}
 	})
 
+	t.Run("overlapping procedure interval source uses a stable snapshot", func(t *testing.T) {
+		ctx, registry := newContext(t)
+		procedure := makeProcedure()
+		_ = ctx.OperandStack.Push(procedure)
+		_ = ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
+		_ = ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(2)})
+		if err := registry.Execute("getinterval", ctx); err != nil {
+			t.Fatalf("getinterval source: %v", err)
+		}
+		sourceView, err := ctx.OperandStack.Pop()
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = ctx.OperandStack.Push(procedure)
+		_ = ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+		_ = ctx.OperandStack.Push(sourceView)
+		if err := registry.Execute("putinterval", ctx); err != nil {
+			t.Fatalf("overlapping putinterval: %v", err)
+		}
+		want := []int64{1, 1, 2}
+		for i, expected := range want {
+			if procedure.Children[i].Value != expected {
+				t.Fatalf("procedure[%d] = %#v, want %d; full procedure: %#v", i, procedure.Children[i].Value, expected, procedure.Children)
+			}
+		}
+	})
 	t.Run("restriction after getinterval reaches existing view", func(t *testing.T) {
 		ctx, registry := newContext(t)
 		procedure := makeProcedure()
