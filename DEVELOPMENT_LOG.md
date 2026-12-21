@@ -2577,3 +2577,11 @@
 - Added empty managed/inline array round-trip coverage.
 - Reused vm/vm_test.go; production code unchanged.
 - Hosted CI validation pending.
+
+
+## 2026-12-21 — Increment 1554 string copy malformed payloads
+- Recorded the incremental plan before implementation.
+- Added nil and wrong-concrete-type string payload cases for both source and destination.
+- Verified rejected operations preserve the operand stack and valid destination bytes.
+- Reused vm/vm_test.go; no production code changes or new test file.
+- Hosted CI validation pending.
