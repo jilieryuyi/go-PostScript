@@ -2787,3 +2787,5 @@
 - Increment 1581 follow-up: validate BOS-converted reference-backed executable arrays through VM bind.
 
 - Increment 1582: cover bind cycle detection and failure atomicity for BOS-converted executable arrays.
+
+- Increment 1583: verify repeated BOS/runtime array references and overlapping slice views remain consistent through bind.
