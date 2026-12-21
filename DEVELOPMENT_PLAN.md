@@ -2940,3 +2940,12 @@
 - [x] Group VM tests in vm/vm_test.go; no new VM test file.
 - [ ] Hosted CI acceptance.
 - Plan: docs/plans/2026-12-21-postscript-file-byte-operators-increment-1594.md.
+
+
+## Increment 1595 — file type and access introspection
+- [x] Add FileKind → filetype mapping to type.
+- [x] Extend rcheck/wcheck to model file access direction and closed state.
+- [x] Compare file objects by identity in eq.
+- [x] Add grouped VM regression tests in vm/vm_test.go.
+- [ ] Hosted CI acceptance.
+- Plan: docs/plans/2026-12-21-postscript-file-type-access-introspection-increment-1595.md.
