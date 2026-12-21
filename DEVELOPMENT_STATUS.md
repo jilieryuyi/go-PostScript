@@ -641,3 +641,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Local formatting, focused/full tests, race, configured fuzz, Vet, and coverage (not run in this GitHub-only editing path).
 - [ ] Hosted CI execution and failure remediation.
 - Source commits: 9906282081572696474b020e5cd5f171ea3b46c6, 7d42b196e16f562cc9645d7e97ab43b5a59241c6.
+
+## Increment 1801 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added sequenced-reader regression coverage for two consecutive transient errors followed by successful readstring recovery.
+- [x] Asserted stack and target atomicity on both failures, correct partial result on retry, and exactly-once explicit close.
+- [ ] Local formatting, focused/full tests, race, configured fuzz, Vet, and coverage (not run in this GitHub-only editing path).
+- [ ] Hosted CI execution and failure remediation.
+- Source commits: 4109ca3e1126de5f1d73754e21c479309e47c2a2, 8aa0b6e0ad1f9a91fec876403a0909a0bc25b193.
