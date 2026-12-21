@@ -47769,7 +47769,7 @@ func TestManagedStringNestedViewCopyFailuresPreserveOperandsAndBacking(t *testin
 			for i := range sourceBytes {
 				sourceBytes[i] = byte('X' + i)
 			}
-			source := object.StringFromBytes(sourceBytes)
+			source := object.NewString(sourceBytes)
 			ctx, err := NewExecutionContext(8, 2, 24)
 			if err != nil {
 				t.Fatal(err)
