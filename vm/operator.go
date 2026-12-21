@@ -4155,7 +4155,8 @@ func operatorRead(c *ExecutionContext) error {
 }
 
 // operatorBytesAvailable replaces a readable file with its immediately
-// available byte count, or -1 when the count cannot be determined / EOF was seen.
+// available byte count, or -1 when the count cannot be determined / EOF was
+// seen with no wrapper-level pushed-back byte.
 func operatorBytesAvailable(c *ExecutionContext) error {
 	if c == nil || c.OperandStack == nil {
 		return fmt.Errorf("vm: bytesavailable requires an available execution context and operand stack")
@@ -4233,7 +4234,8 @@ func operatorCloseFile(c *ExecutionContext) error {
 	return nil
 }
 
-// operatorFlushFile flushes buffered output and consumes the file only on success.
+// operatorFlushFile flushes buffered output or discards prefetched input, then
+// consumes the file only on success.
 func operatorFlushFile(c *ExecutionContext) error {
 	if c == nil || c.OperandStack == nil {
 		return fmt.Errorf("vm: flushfile requires an available execution context and operand stack")
