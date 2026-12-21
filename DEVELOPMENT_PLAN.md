@@ -3604,3 +3604,12 @@
 - [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
 - [ ] Reconcile hosted CI and fix evidenced failures without stopping development.
 - Plan: docs/plans/2026-12-21-file-token-bos-consecutive-comments-increment-1662.md.
+
+## Increment 1663 — BOS comment-prefix EOF behavior
+- [x] Cover unterminated comment after whitespace and LF/CR/CRLF comments ending at EOF.
+- [x] Assert token returns false with exactly one operand-stack result.
+- [x] Assert file closes and underlying closer is called exactly once.
+- [x] Reuse vm/vm_test.go; no new test file/helper.
+- [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
+- [ ] Reconcile hosted CI and fix evidenced failures without stopping development.
+- Plan: docs/plans/2026-12-21-file-token-bos-comment-prefix-eof-increment-1663.md.
