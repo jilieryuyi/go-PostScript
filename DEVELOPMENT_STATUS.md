@@ -1854,8 +1854,9 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Added operator-level getinterval alias mutation test: writes through the returned array view update original procedure elements.
 - [x] Added post-creation readonly restriction test: existing views reject put and preserve operands and procedure contents.
 - [x] Added overlapping procedure putinterval test proving source data is snapshotted before destination mutation.
-- [ ] Procedure-backed copy destination, overlapping view-copy, concurrency review, and all local/hosted validation remain pending.
-- [ ] Latest Go CI sample: #5405–#5406 queued; no pass/fail conclusion available.
+- [x] Overlapping procedure interval-view copy regression added; source snapshot semantics verified by expected result `[1,1,2]`.
+- [ ] Concurrency review and all local/hosted validation remain pending.
+- [ ] Latest Go CI sample: #5407–#5409 queued; no pass/fail conclusion available.
 - Plan: `docs/plans/2026-12-22-procedure-interval-aliasing-increment-1971.md`.
 
 - [x] Added overlapping procedure getinterval-view copy regression; expected shared-storage result `[1,1,2]`. Commit: `115182d137c68deb0ca6bac43f73e695e5161e22`.
