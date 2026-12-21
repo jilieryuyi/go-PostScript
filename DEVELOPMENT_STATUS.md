@@ -2330,3 +2330,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Tests remain grouped in vm/vm_test.go; no production change or additional test file.
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
 - [ ] Hosted CI terminal result pending; Go CI run #5469 (`50913500422`) is queued on source commit `ef78a7ee034092f8b9d40fbc3a7452e0dc78829a`.
+
+## Increment 2021 — IMPLEMENTED / VALIDATION PENDING
+- [x] Index duplicates an executable array while preserving its backing reference and Executable flag.
+- [x] Roll rotates a mixed sequence containing array, string, executable name, and procedure objects.
+- [x] Exact stack equality and explicit array/string/procedure identity assertions cover representation preservation.
+- [x] Tests remain grouped in vm/vm_test.go; no production change or additional test file.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
+- [ ] Hosted CI terminal result pending for the source commit.
