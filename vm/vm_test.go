@@ -46179,3 +46179,38 @@ func TestCountDictStackCapacityAndScopeDepthAtomicity(t *testing.T) {
 		}
 	})
 }
+
+
+func TestCurrentDictFullOperandStackPreservesOperandsAndDictionaryScope(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(1, 2, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dictionary, err := object.NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.DictionaryStack.Push(dictionary); err != nil {
+		t.Fatal(err)
+	}
+	sentinel := object.Object{Kind: object.LiteralNameKind, Value: "sentinel"}
+	if err := context.OperandStack.Push(sentinel); err != nil {
+		t.Fatal(err)
+	}
+	before := append([]object.Object(nil), context.OperandStack.values...)
+
+	if err := registry.Execute("currentdict", context); !errors.Is(err, ErrStackOverflow) {
+		t.Fatalf("currentdict error = %v; want ErrStackOverflow", err)
+	}
+	if !reflect.DeepEqual(context.OperandStack.values, before) {
+		t.Fatalf("failed currentdict changed operands: got %#v, want %#v", context.OperandStack.values, before)
+	}
+	if context.DictionaryStack.Len() != 1 {
+		t.Fatalf("currentdict changed dictionary depth to %d; want 1", context.DictionaryStack.Len())
+	}
+	got, err := context.DictionaryStack.Current()
+	if err != nil || got != dictionary {
+		t.Fatalf("current dictionary = %p, %v; want original %p", got, err, dictionary)
+	}
+}
