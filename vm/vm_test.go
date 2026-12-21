@@ -28213,3 +28213,59 @@ func TestBindPreservesLiteralArraysAndUnresolvedExecutableNames(t *testing.T) {
 		t.Fatalf("unresolved executable name was changed: %#v", got)
 	}
 }
+
+
+func TestBindTraversesBinaryObjectSequenceReferenceArrays(t *testing.T) {
+	name := parser.Node{Kind: parser.AtomNode, Token: lexer.Token{Kind: lexer.Name, Value: "add"}, Executable: true}
+	reference := parser.Node{
+		Kind: parser.ArrayNode,
+		Token: lexer.Token{Kind: lexer.ArrayStart, Value: lexer.BinaryArrayReference{Offset: 0, Length: 1}},
+		Children: []parser.Node{name},
+		Executable: true,
+	}
+	procedure := parser.Node{
+		Kind: parser.ProcedureNode,
+		Token: lexer.Token{Kind: lexer.ProcedureStart},
+		Children: []parser.Node{reference},
+		Executable: true,
+	}
+	sequence := &lexer.BinaryObjectSequenceData{TokenType: 128}
+	root := parser.Node{
+		Kind: parser.ArrayNode,
+		Token: lexer.Token{Kind: lexer.BinaryObjectSequence, Value: sequence},
+		Children: []parser.Node{procedure},
+	}
+	converted, err := object.Convert(&parser.Program{Nodes: []parser.Node{root}})
+	if err != nil {
+		t.Fatalf("convert binary object sequence: %v", err)
+	}
+	if len(converted.Objects) != 1 || len(converted.Objects[0].Children) != 1 {
+		t.Fatalf("converted BOS root = %#v", converted)
+	}
+	proc := converted.Objects[0].Children[0]
+	if len(proc.Children) != 1 {
+		t.Fatalf("converted procedure = %#v", proc)
+	}
+	backing, ok := proc.Children[0].Value.(*object.Array)
+	if !ok || backing == nil {
+		t.Fatalf("converted executable array payload = %#v, want *object.Array", proc.Children[0].Value)
+	}
+	context, err := NewExecutionContext(8, 4, 40)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry := NewStandardOperatorRegistry()
+	if _, err := NewInterpreter(context, registry, 16); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(proc); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("bind", context); err != nil {
+		t.Fatalf("bind converted BOS procedure: %v", err)
+	}
+	got, err := backing.Get(0)
+	if err != nil || got.Kind != object.OperatorKind || got.Value != "add" {
+		t.Fatalf("BOS reference array item after bind = %#v, %v; want bound add operator", got, err)
+	}
+}
