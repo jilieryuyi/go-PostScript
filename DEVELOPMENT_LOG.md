@@ -5041,3 +5041,9 @@
 - The original Flush error is still returned and input draining remains skipped; stale read-side EOF is invalidated so published bytes can be consumed.
 - Added regression in object/object_test.go using sharedFlushAppendStream; no new test file.
 - Test execution and hosted CI acceptance remain pending.
+
+## 2026-12-22 — Increment 1852: partial shared Flush failure and retry
+- Extended the existing sharedFlushAppendStream test double to publish a bounded prefix per Flush, preserving the prior default behavior.
+- Added a regression: after observed EOF, failed Flush publishes a prefix and leaves the suffix staged; the prefix remains readable; a successful retry publishes and drains the suffix and restores EOF.
+- Reused object/object_test.go; no production code change and no new test file.
+- Test execution and hosted CI acceptance remain pending.
