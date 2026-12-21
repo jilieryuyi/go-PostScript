@@ -5011,3 +5011,9 @@
 - Verified the File wrapper returns io.ErrShortWrite and does not clear the existing EOF state on a failed write.
 - Reused object/object_test.go; no production change or additional test file.
 - Test execution, race/fuzz/Vet/coverage, and hosted CI validation remain pending.
+
+## 2026-12-22 — Increment 1847: partial shared writes with errors
+- Added a shared ReadWrite endpoint regression where Write appends one byte and returns that byte count together with a sentinel error.
+- Verified the original error/count are preserved, successfully appended data is readable after EOF clears, and EOF returns after the new data is consumed.
+- Reused object/object_test.go; no production change or additional test file.
+- Test execution, race/fuzz/Vet/coverage, and hosted CI validation remain pending.
