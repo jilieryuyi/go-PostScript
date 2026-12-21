@@ -4458,3 +4458,11 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: docs/plans/2026-12-21-object-file-repeated-flush-partial-shared-write-increment-1731.md.
+
+## Increment 1732 — IMPLEMENTED / CI PENDING
+- [x] Added deferred-error Flush retry regression to the existing File.Flush test group.
+- [x] Verified failed Flush preserves wrapper pushback, pushback is delivered before the deferred error, and a later retry drains remaining input to EOF.
+- [x] Reused object/object_test.go; no new test file or production change.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: docs/plans/2026-12-21-object-file-deferred-error-flush-retry-increment-1732.md.
