@@ -3867,3 +3867,13 @@
 - [ ] Targeted/full tests, gofmt, race, configured fuzz, Vet, and Lexer/Parser 100% coverage acceptance.
 - [ ] Hosted CI reconciliation and any required fixes.
 - Plan: docs/plans/2026-12-21-file-token-bos-mutual-reference-identity-increment-1653.md.
+
+
+## Increment 1654 — IMPLEMENTED / CI PENDING
+- [x] Added out-of-range BOS array-reference file-token case.
+- [x] Asserted operand-stack atomicity and non-EOF file lifetime.
+- [x] Asserted exact payload boundary via trailing sentinel.
+- [x] Reused vm/vm_test.go; no new test file/helper.
+- [ ] Targeted/full tests, gofmt, race, configured fuzz, Vet, and Lexer/Parser 100% coverage acceptance.
+- [ ] Hosted CI reconciliation and any required fixes.
+- Plan: docs/plans/2026-12-21-file-token-invalid-bos-reference-atomicity-increment-1654.md.

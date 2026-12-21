@@ -32056,3 +32056,44 @@ func TestTokenFileOperatorBOSMutualArrayReferenceIdentity(t *testing.T) {
 		t.Fatalf("byte after mutually-referential BOS = %q, err=%v; want x", next, err)
 	}
 }
+
+
+func TestTokenFileOperatorBOSInvalidArrayReferenceIsAtomic(t *testing.T) {
+	// The array record points beyond the declared BOS object table.
+	source := []byte{128, 1, 0, 12, 9, 0, 0, 1, 0, 0, 0, 100, 'x'}
+	closer := &vmCountingCloser{}
+	file, err := object.NewFile(bytes.NewReader(source), nil, closer, object.FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(4, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	input := object.Object{Kind: object.FileKind, Value: file}
+	if err := context.OperandStack.Push(input); err != nil {
+		t.Fatal(err)
+	}
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+	if err := interpreter.Execute(program); err == nil {
+		t.Fatal("file token accepted an out-of-range BOS array reference")
+	}
+	if context.OperandStack.Len() != 1 {
+		t.Fatalf("operand stack depth = %d; want original file only", context.OperandStack.Len())
+	}
+	got, err := context.OperandStack.Peek(0)
+	if err != nil || got.Kind != object.FileKind || got.Value != file {
+		t.Fatalf("operand after invalid BOS reference = %#v, err=%v; want original file", got, err)
+	}
+	if file.IsClosed() || closer.calls != 0 {
+		t.Fatalf("non-EOF BOS reference error closed file: closed=%v calls=%d", file.IsClosed(), closer.calls)
+	}
+	next, err := readStreamByte(file, "test")
+	if err != nil || next != 'x' {
+		t.Fatalf("byte after invalid BOS record = %q, err=%v; want x", next, err)
+	}
+}
