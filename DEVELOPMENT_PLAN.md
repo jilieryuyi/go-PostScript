@@ -3961,3 +3961,12 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
 - [ ] Hosted CI reconciliation and fixes if needed.
 - Plan: docs/plans/2026-12-21-vm-partial-string-read-eof-close-error-increment-1701.md.
+
+## Increment 1702 — String-reader retries after EOF close failure
+- [x] Extend the partial-input EOF close-error matrix for readstring, readhexstring, and readline with a retry after the closer fails.
+- [x] Assert the retry reports the closed-file error without changing operands or destination bytes.
+- [x] Assert the underlying closer remains called exactly once.
+- [x] Reuse vm/vm_test.go; no new test source file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
+- [ ] Hosted CI reconciliation and fixes if needed.
+- Plan: docs/plans/2026-12-21-vm-string-reader-close-error-retry-increment-1702.md.
