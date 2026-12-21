@@ -3847,3 +3847,13 @@
 - [ ] Targeted/full tests, gofmt, race, configured fuzz, Vet, and Lexer/Parser 100% coverage acceptance.
 - [ ] Hosted CI reconciliation and any required fixes.
 - Plan: docs/plans/2026-12-21-file-token-bos-shared-array-identity-increment-1651.md.
+
+
+## Increment 1652 — IMPLEMENTED / CI PENDING
+- [x] Added file-form token self-referential BOS array case.
+- [x] Asserted the runtime array's sole child points to the same array identity.
+- [x] Asserted true flag and exact trailing sentinel preservation.
+- [x] Reused vm/vm_test.go; no new test file/helper.
+- [ ] Targeted/full tests, gofmt, race, configured fuzz, Vet, and Lexer/Parser 100% coverage acceptance.
+- [ ] Hosted CI reconciliation and any required fixes.
+- Plan: docs/plans/2026-12-21-file-token-bos-self-reference-identity-increment-1652.md.

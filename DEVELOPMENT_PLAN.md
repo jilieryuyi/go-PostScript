@@ -3491,3 +3491,13 @@
 - [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
 - [ ] Reconcile hosted CI and fix evidenced failures without stopping development.
 - Plan: docs/plans/2026-12-21-file-token-bos-shared-array-identity-increment-1651.md.
+
+
+## Increment 1652 — file token BOS self-reference identity
+- [x] Cover a BOS array record that references itself.
+- [x] Assert a one-element runtime array whose child has the same array pointer.
+- [x] Assert true result flag and exact post-sequence sentinel.
+- [x] Reuse vm/vm_test.go; no new test file/helper.
+- [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
+- [ ] Reconcile hosted CI and fix evidenced failures without stopping development.
+- Plan: docs/plans/2026-12-21-file-token-bos-self-reference-identity-increment-1652.md.
