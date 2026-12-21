@@ -42983,6 +42983,99 @@ func TestProcedureIntervalViewRestrictionsPropagateToParent(t *testing.T) {
 // interval views, including destination-first permission checks and returned aliases.
 // TestProcedureIntervalViewAloadAstorePermissionsAndAtomicity verifies stack
 // behavior and parent-storage aliasing for aload/astore on Procedure interval views.
+// TestProcedureViewPutAndPutIntervalPermissionsAndAtomicity verifies writes
+// through Procedure interval aliases and permission-check ordering on failure.
+func TestProcedureViewPutAndPutIntervalPermissionsAndAtomicity(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	newProcedure := func() object.Object {
+		return object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: []object.Object{
+			{Kind: object.IntegerKind, Value: int64(10)},
+			{Kind: object.IntegerKind, Value: int64(20)},
+			{Kind: object.IntegerKind, Value: int64(30)},
+		}}
+	}
+	newView := func(t *testing.T, ctx *ExecutionContext, procedure object.Object, start, count int64) object.Object {
+		t.Helper()
+		for _, operand := range []object.Object{procedure, {Kind: object.IntegerKind, Value: start}, {Kind: object.IntegerKind, Value: count}} {
+			if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
+		}
+		if err := registry.Execute("getinterval", ctx); err != nil { t.Fatalf("getinterval: %v", err) }
+		view, err := ctx.OperandStack.Pop()
+		if err != nil { t.Fatal(err) }
+		return view
+	}
+	integer := func(value int64) object.Object { return object.Object{Kind: object.IntegerKind, Value: value} }
+	push := func(t *testing.T, ctx *ExecutionContext, values ...object.Object) {
+		t.Helper()
+		for _, value := range values { if err := ctx.OperandStack.Push(value); err != nil { t.Fatal(err) } }
+	}
+
+	t.Run("put through writable view updates parent and preserves unrelated elements", func(t *testing.T) {
+		ctx, err := NewExecutionContext(8, 2, 20)
+		if err != nil { t.Fatal(err) }
+		procedure := newProcedure()
+		view := newView(t, ctx, procedure, 1, 2)
+		push(t, ctx, view, integer(0), integer(99))
+		if err := registry.Execute("put", ctx); err != nil { t.Fatalf("put through view: %v", err) }
+		want := []int64{10, 99, 30}
+		for i, value := range want { if procedure.Children[i].Value != value { t.Fatalf("parent[%d] = %v, want %d", i, procedure.Children[i].Value, value) } }
+		if ctx.OperandStack.Len() != 0 { t.Fatalf("put left stack entries: %#v", ctx.OperandStack.values) }
+	})
+
+	t.Run("put rejects readonly view without stack or parent mutation", func(t *testing.T) {
+		ctx, err := NewExecutionContext(8, 2, 20)
+		if err != nil { t.Fatal(err) }
+		procedure := newProcedure()
+		view := newView(t, ctx, procedure, 0, 2)
+		if err := view.Value.(*object.Array).SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
+		push(t, ctx, view, integer(1), integer(77))
+		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		err = registry.Execute("put", ctx)
+		if err == nil || !strings.Contains(err.Error(), "not writable") { t.Fatalf("put readonly view = %v, want not-writable error", err) }
+		if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("failed put changed operand stack") }
+		if procedure.Children[0].Value != int64(10) || procedure.Children[1].Value != int64(20) || procedure.Children[2].Value != int64(30) { t.Fatalf("failed put changed parent: %#v", procedure.Children) }
+	})
+
+	t.Run("putinterval checks destination access before unreadable source", func(t *testing.T) {
+		ctx, err := NewExecutionContext(8, 2, 20)
+		if err != nil { t.Fatal(err) }
+		procedure := newProcedure()
+		view := newView(t, ctx, procedure, 0, 2)
+		if err := view.Value.(*object.Array).SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
+		source := newProcedure()
+		if err := source.Identity.SetAccess(object.NoAccess); err != nil { t.Fatal(err) }
+		push(t, ctx, view, integer(0), source)
+		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		err = registry.Execute("putinterval", ctx)
+		if err == nil || !strings.Contains(err.Error(), "destination array is not writable") { t.Fatalf("putinterval = %v, want destination access error", err) }
+		if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("failed putinterval changed operand stack") }
+		if procedure.Children[0].Value != int64(10) || procedure.Children[1].Value != int64(20) || procedure.Children[2].Value != int64(30) { t.Fatalf("failed putinterval changed parent: %#v", procedure.Children) }
+	})
+
+	t.Run("putinterval writable view writes through and restricted range failure is atomic", func(t *testing.T) {
+		ctx, err := NewExecutionContext(8, 2, 20)
+		if err != nil { t.Fatal(err) }
+		procedure := newProcedure()
+		view := newView(t, ctx, procedure, 1, 2)
+		source := object.Object{Kind: object.ArrayKind, Value: object.NewArray([]object.Object{integer(55), integer(66)})}
+		push(t, ctx, view, integer(0), source)
+		if err := registry.Execute("putinterval", ctx); err != nil { t.Fatalf("putinterval writable view: %v", err) }
+		if procedure.Children[0].Value != int64(10) || procedure.Children[1].Value != int64(55) || procedure.Children[2].Value != int64(66) { t.Fatalf("parent after putinterval = %#v", procedure.Children) }
+
+		ctx2, err := NewExecutionContext(8, 2, 20)
+		if err != nil { t.Fatal(err) }
+		procedure2 := newProcedure()
+		view2 := newView(t, ctx2, procedure2, 0, 2)
+		if err := view2.Value.(*object.Array).SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
+		push(t, ctx2, view2, integer(2), object.Object{Kind: object.ArrayKind, Value: object.NewArray([]object.Object{integer(88)})})
+		before := append([]object.Object(nil), ctx2.OperandStack.values...)
+		err = registry.Execute("putinterval", ctx2)
+		if err == nil || !strings.Contains(err.Error(), "destination array is not writable") { t.Fatalf("restricted out-of-range putinterval = %v, want access error first", err) }
+		if !reflect.DeepEqual(ctx2.OperandStack.values, before) { t.Fatal("failed restricted putinterval changed stack") }
+		if procedure2.Children[0].Value != int64(10) || procedure2.Children[1].Value != int64(20) || procedure2.Children[2].Value != int64(30) { t.Fatalf("failed restricted putinterval changed parent: %#v", procedure2.Children) }
+	})
+}
+
 func TestProcedureIntervalViewAloadAstorePermissionsAndAtomicity(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	newProcedure := func() object.Object {
