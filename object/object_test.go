@@ -20927,3 +20927,56 @@ func TestReadWriteFilePartialSharedWriteErrorPreservesPushbackAndReopensEOF(t *t
 		t.Fatalf("Read after pushback and partial output = %d, %v; want EOF", n, err)
 	}
 }
+
+
+func TestEmptyCompositeSnapshotsAreNonNil(t *testing.T) {
+	t.Run("readable empty array Values", func(t *testing.T) {
+		array, err := NewArray(0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		values, err := array.Values()
+		if err != nil {
+			t.Fatalf("Values(): %v", err)
+		}
+		if values == nil || len(values) != 0 {
+			t.Fatalf("Values() = %#v, want non-nil empty slice", values)
+		}
+	})
+	t.Run("executable empty array snapshot", func(t *testing.T) {
+		array := ArrayFrom(nil)
+		if err := array.SetAccess(ExecuteOnly); err != nil {
+			t.Fatal(err)
+		}
+		values, err := array.ExecutableValues()
+		if err != nil {
+			t.Fatalf("ExecutableValues(): %v", err)
+		}
+		if values == nil || len(values) != 0 {
+			t.Fatalf("ExecutableValues() = %#v, want non-nil empty slice", values)
+		}
+	})
+	t.Run("readable empty string Bytes", func(t *testing.T) {
+		str := NewString(nil)
+		data, err := str.Bytes()
+		if err != nil {
+			t.Fatalf("Bytes(): %v", err)
+		}
+		if data == nil || len(data) != 0 {
+			t.Fatalf("Bytes() = %#v, want non-nil empty slice", data)
+		}
+	})
+	t.Run("executable empty string snapshot", func(t *testing.T) {
+		str := NewString(nil)
+		if err := str.SetAccess(ExecuteOnly); err != nil {
+			t.Fatal(err)
+		}
+		data, err := str.ExecutableBytes()
+		if err != nil {
+			t.Fatalf("ExecutableBytes(): %v", err)
+		}
+		if data == nil || len(data) != 0 {
+			t.Fatalf("ExecutableBytes() = %#v, want non-nil empty slice", data)
+		}
+	})
+}
