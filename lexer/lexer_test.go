@@ -15091,7 +15091,16 @@ func TestLexBOSAllRecoveryAcrossMultipleMalformedSequences(t *testing.T) {
 		{"big-endian-native-real", 130, false},
 		{"little-endian-native-real", 131, true},
 	}
+	lineEndings := []struct {
+		name  string
+		bytes []byte
+	}{
+		{"LF", []byte("\n")},
+		{"CR", []byte("\r")},
+		{"CRLF", []byte("\r\n")},
+	}
 	for _, encoding := range encodings {
+		for _, lineEnding := range lineEndings {
 		for _, extended := range []bool{false, true} {
 			headerSize := 4
 			headerName := "normal"
@@ -15114,9 +15123,9 @@ func TestLexBOSAllRecoveryAcrossMultipleMalformedSequences(t *testing.T) {
 				return append(header, payload...)
 			}
 
-			t.Run(encoding.name+"/"+headerName, func(t *testing.T) {
-				firstBad := makeSequence([]byte("11\r\n"))
-				secondBad := makeSequence([]byte("22\r\n"))
+			t.Run(encoding.name+"/"+headerName+"/"+lineEnding.name, func(t *testing.T) {
+				firstBad := makeSequence(append([]byte("11"), lineEnding.bytes...))
+				secondBad := makeSequence(append([]byte("22"), lineEnding.bytes...))
 				valid := makeSequence(bosObject(1, 0, 77, encoding.little))
 				source := append(append(append([]byte{}, firstBad...), secondBad...), valid...)
 				secondStart := len(firstBad)
@@ -15168,13 +15177,14 @@ func TestLexBOSAllRecoveryAcrossMultipleMalformedSequences(t *testing.T) {
 				if !ok || len(data.Objects) != 1 || data.Objects[0].Value != int64(77) {
 					t.Errorf("following valid BOS data = %#v, want Integer(77)", recovered[1].Value)
 				}
-				wantEOF := Position{Offset: len(source), Line: 1, Column: len(source) + 1}
+				wantEOF := Position{Offset: len(source), Line: 3, Column: len(valid) + 1}
 				repeated, repeatErr := l.All()
 				if repeatErr != nil || len(repeated) != 1 || repeated[0].Kind != EOF ||
 					repeated[0].Start != wantEOF || repeated[0].End != wantEOF {
 					t.Errorf("repeated All() = %#v, %v; want stable EOF at %+v", repeated, repeatErr, wantEOF)
 				}
 			})
+		}
 		}
 	}
 }
