@@ -31038,7 +31038,11 @@ func TestTokenThenReadPropagatesDeferredReaderErrorAtomically(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistryWithError(), 8)
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
 	if err != nil {
 		t.Fatal(err)
 	}
