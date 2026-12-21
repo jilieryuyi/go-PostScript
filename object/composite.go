@@ -21,7 +21,7 @@ type accessState struct {
 // Slices share both element storage and restrictive access state.
 type Array struct {
 	values []Object
-	state *accessState
+	state  *accessState
 }
 
 // NewArray creates an array of the requested length, initialized with null objects.
