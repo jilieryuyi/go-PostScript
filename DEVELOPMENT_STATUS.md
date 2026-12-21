@@ -3453,3 +3453,5 @@
 - [x] Tests remain grouped in object/object_test.go.
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-file-flush-failure-increment-1606.md.
+
+- [x] Extended Increment 1606 coverage to include a short buffered-reader discard with nil error; File returns io.ErrUnexpectedEOF and preserves pushback.
