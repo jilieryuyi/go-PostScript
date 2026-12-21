@@ -39907,3 +39907,102 @@ func TestNestedSuccessfulRandomCommitSurvivesOuterExecutionError(t *testing.T) {
 		t.Fatalf("inner rand after reuse = %#v, %v; want %d", got, err, nextState)
 	}
 }
+
+func TestNestedRandomMutationBeforePanicRollsBackOnlyInnerTransaction(t *testing.T) {
+	outerContext, err := NewExecutionContext(8, 4, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	innerContext, err := NewExecutionContext(8, 4, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry := NewStandardOperatorRegistry()
+	outer, err := NewInterpreter(outerContext, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	inner, err := NewInterpreter(innerContext, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	outerInitialState := outerContext.randomState
+	innerInitialState := innerContext.randomState
+	wantOuterState := uint32((1103515245*uint64(outerInitialState) + 12345) & randomStateMask)
+	if err := registry.Register("increment-1921-inner-rand-then-panic", func(*ExecutionContext) error {
+		return errors.New("increment 1921 panic operator should not return")
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Register("increment-1921-inner-panic", func(*ExecutionContext) error {
+		panic("increment 1921 after inner rand")
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Register("increment-1921-outer-catches-inner-panic", func(context *ExecutionContext) error {
+		innerErr := inner.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.OperatorKind, Value: "rand"},
+			{Kind: object.OperatorKind, Value: "increment-1921-inner-panic"},
+		}})
+		if innerErr == nil || !strings.Contains(innerErr.Error(), "increment 1921 after inner rand") {
+			return fmt.Errorf("inner Execute error = %v, want recovered panic", innerErr)
+		}
+		if innerContext.randomState != innerInitialState {
+			return fmt.Errorf("inner random state after panic = %d, want rollback state %d", innerContext.randomState, innerInitialState)
+		}
+		if innerContext.OperandStack.Len() != 0 {
+			return fmt.Errorf("inner operand depth after panic = %d, want 0", innerContext.OperandStack.Len())
+		}
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := outer.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "increment-1921-outer-catches-inner-panic"},
+		{Kind: object.OperatorKind, Value: "rand"},
+	}}); err != nil {
+		t.Fatalf("outer Execute after handling inner panic: %v", err)
+	}
+	if outerContext.randomState != wantOuterState {
+		t.Fatalf("outer random state = %d, want independently advanced state %d", outerContext.randomState, wantOuterState)
+	}
+	if innerContext.randomState != innerInitialState {
+		t.Fatalf("inner random state after outer success = %d, want %d", innerContext.randomState, innerInitialState)
+	}
+	if outerContext.Steps() != 2 || outerContext.RemainingBudget() != 14 {
+		t.Fatalf("outer budget = steps %d, remaining %d; want 2 and 14", outerContext.Steps(), outerContext.RemainingBudget())
+	}
+	if innerContext.Steps() != 2 || innerContext.RemainingBudget() != 14 {
+		t.Fatalf("inner budget after panic = steps %d, remaining %d; want consumed steps 2 and remaining 14", innerContext.Steps(), innerContext.RemainingBudget())
+	}
+	if outerContext.OperandStack.Len() != 1 {
+		t.Fatalf("outer operand depth = %d, want one committed rand result", outerContext.OperandStack.Len())
+	}
+	if got, err := outerContext.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(wantOuterState) {
+		t.Fatalf("outer rand result = %#v, %v; want %d", got, err, wantOuterState)
+	}
+	if innerContext.OperandStack.Len() != 0 {
+		t.Fatalf("inner operand depth after rollback = %d, want 0", innerContext.OperandStack.Len())
+	}
+	for name, context := range map[string]*ExecutionContext{"outer": outerContext, "inner": innerContext} {
+		if context.ExecutionStack != nil || context.executionGuard.isActive() {
+			t.Errorf("%s context retained execution resources", name)
+		}
+	}
+	for name, interpreter := range map[string]*Interpreter{"outer": outer, "inner": inner} {
+		if interpreter.ExecutionStack.Len() != 0 {
+			t.Errorf("%s execution stack depth = %d, want 0", name, interpreter.ExecutionStack.Len())
+		}
+	}
+	if err := inner.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "rand"},
+	}}); err != nil {
+		t.Fatalf("inner interpreter reuse after panic: %v", err)
+	}
+	wantInnerNext := uint32((1103515245*uint64(innerInitialState) + 12345) & randomStateMask)
+	if got, err := innerContext.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(wantInnerNext) {
+		t.Fatalf("inner rand after reuse = %#v, %v; want %d", got, err, wantInnerNext)
+	}
+}
