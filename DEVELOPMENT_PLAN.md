@@ -5098,3 +5098,10 @@
 - [x] Asserted zero-length Read returns `0, nil`, preserves pushback/error state and availability, then preserves pushback → deferred error → remaining data ordering.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI acceptance.
 - Plan: `docs/plans/2026-12-22-file-zero-length-read-state-increment-1836.md`. Implementation committed; validation pending.
+
+## Increment 1837 — File zero-length Read preserves UnreadByte eligibility
+- [x] Reused `bytes.Reader` and the existing `object/object_test.go` test file.
+- [x] Added regression: read one byte, perform `Read(nil)`, then `UnreadByte` and replay the same byte.
+- [x] Asserted empty Read leaves last-byte replay eligibility unchanged.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI acceptance.
+- Plan: `docs/plans/2026-12-22-file-zero-length-read-unread-eligibility-increment-1837.md`. Implementation committed; validation pending.
