@@ -5384,4 +5384,5 @@
 - [x] Verify Close returns the Flush error when endpoint Close succeeds, while still invoking endpoint Close exactly once.
 - [x] Verify partial publication, no input draining, terminal state cleanup, and idempotent repeated Close.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [x] Go CI #5268 (`50865734550`) covers Increment 1872 test commit `6dc78897`; its `test` job is queued with no executed steps. CI #5266–#5267 were also queued at last check; local gofmt/tests remain unrun and no pass is claimed.
 - Plan: `docs/plans/2026-12-22-shared-readwrite-close-single-partial-flush-error-increment-1872.md`. Regression test committed; validation pending.
