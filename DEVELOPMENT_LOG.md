@@ -3575,3 +3575,10 @@
 - Reused vm/vm_test.go; no new test file.
 - Plan: docs/plans/2026-12-21-file-token-bos-undefined-object-types-increment-1666.md.
 - Hosted CI validation pending.
+
+## 2026-12-21 — Increment 1667: Undefined BOS type executable-bit combinations
+- Expanded the existing undefined BOS object-type VM integration test across all seven unassigned 7-bit type codes, with executable flag both clear and set (14 cases).
+- Retained assertions for precise diagnostics, original file operand, non-EOF file lifecycle, and the byte following the malformed sequence.
+- Reused vm/vm_test.go; no new test file.
+- Plan: docs/plans/2026-12-21-file-token-bos-undefined-type-executable-bit-increment-1667.md.
+- Hosted CI validation pending.
