@@ -5382,3 +5382,14 @@
 - 检查 CI：Go CI 由 Go 源码、模块文件、workflow 和 corpus 路径触发；lexer/parser 专项 coverage workflow 仅 workflow_dispatch，且要求两包 100% statement coverage。文档提交不会触发 Go CI。
 - 本轮未执行本地 Go 测试；最新 hosted runs #5336–#5347 仍 queued，且对应较早源码 SHA，不能认定当前版本验证通过。
 - 计划归档：docs/plans/2026-12-22-lexer-parser-object-bos-cross-contract-audit-increment-1940.md。
+
+
+## 2026-12-22 — Increment 1941: Object/VM execution and runtime-state consistency audit
+- 追踪 Object.Program 经普通调度、显式 exec、可执行名称、过程对象和可执行数组进入 VM 的执行路径。
+- 审计过程/数组执行快照、runtime Array/String/Dictionary 共享引用、别名可见的访问权限限制与原位修改。
+- 检查 bind 对过程身份和 reference-backed executable array 的递归遍历、环检测及延迟提交，确认失败时不会留下部分绑定写入。
+- 检查执行栈批量调度容量预检、控制流 marker、repeat/loop/for/forall 快照和错误/异常时的待执行引用清理。
+- 检查 Execute admission guard、重入保护、context identity、operator callback 配置篡改检测、字典作用域回滚、budget 记账、随机状态回滚和解释器复用。
+- 既有 vm/vm_test.go 已集中覆盖上述主要契约与错误边界，未发现有证据支持的缺陷或实质测试缺口；不增加测试文件、不做猜测性代码修改。
+- CI 最新可见 #5338–#5347 仍 queued，且对应早期源码 SHA；本轮文档提交不触发 Go CI。未执行本地 Go 测试，不宣称验证通过。
+- 计划归档：docs/plans/2026-12-22-object-vm-execution-state-audit-increment-1941.md。

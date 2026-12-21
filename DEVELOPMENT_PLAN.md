@@ -5835,3 +5835,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, 100% lexer/parser coverage, and hosted CI acceptance.
 - [ ] Validation pending; latest hosted runs remain queued on older source commits.
 - Archive: docs/plans/2026-12-22-lexer-parser-object-bos-cross-contract-audit-increment-1940.md.
+
+
+## Increment 1941 — Object/VM execution and runtime-state consistency audit
+- [x] Traced Object.Program objects through ordinary scheduling, explicit exec, executable names, procedures, and executable arrays.
+- [x] Audited detached execution snapshots and shared runtime Array/String/Dictionary references, including alias-visible access restrictions and mutation.
+- [x] Reviewed bind recursion, stable procedure identity, reference-backed executable arrays, cycle detection, and deferred atomic commits.
+- [x] Reviewed control-scope markers, batch scheduling capacity checks, loop/forall snapshots, and stack cleanup on error/panic.
+- [x] Audited Execute admission guard, context identity, callback mutation detection, dictionary-scope rollback, execution-budget accounting, random-state rollback, and interpreter reuse.
+- [x] Reviewed existing consolidated vm/vm_test.go regression suites; no evidence-backed defect or material test gap found.
+- [x] Rechecked CI: latest visible runs #5338–#5347 remain queued on older SHAs; docs-only changes do not trigger Go CI.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and hosted CI acceptance.
+- [ ] Validation pending; no local Go execution is claimed.
+- Archive: docs/plans/2026-12-22-object-vm-execution-state-audit-increment-1941.md.
