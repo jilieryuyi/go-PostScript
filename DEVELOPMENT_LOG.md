@@ -6028,3 +6028,11 @@
 - Asserted exact error category, complete operand-stack preservation, and destination entry preservation when readable.
 - Reused vm/vm_test.go; no production change or extra test file.
 - CI remains queued without runner allocation; local Go validation has not been executed.
+
+
+## 2026-12-22 — Increment 2013
+- Audited operatorCopy dispatch for integer count, Dictionary, String, Array, and Procedure paths, comparing each against existing mixed-kind, malformed-payload, access, overlap, and capacity coverage.
+- Added no-source-operand regressions for valid composite destinations and malformed Array/String/Dictionary payloads.
+- Verified every rejected operation preserves the complete operand stack without panic.
+- Reused vm/vm_test.go; no production change or extra test file.
+- Local Go validation has not been executed; hosted CI remains queued.

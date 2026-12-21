@@ -6564,3 +6564,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI terminal acceptance; runner queue remains unresolved.
 - Plan archive: docs/plans/2026-12-22-dictionary-copy-access-precedence-increment-2012.md.
+
+
+## Increment 2013 — Copy operator incomplete-source atomicity
+- [x] Audited the full operatorCopy dispatch across integer, String, Dictionary, Array, and Procedure paths.
+- [x] Added one-operand composite destination cases for valid Array/String/Dictionary/Procedure objects.
+- [x] Added malformed Array/String/Dictionary payload cases with no source operand.
+- [x] Asserted every rejection preserves the complete operand stack and does not panic.
+- [x] Reused vm/vm_test.go; no production change or extra test file.
+- [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI terminal acceptance; runner queue remains unresolved.
+- Plan archive: docs/plans/2026-12-22-copy-incomplete-source-atomicity-increment-2013.md.

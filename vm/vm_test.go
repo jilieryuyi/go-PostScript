@@ -44935,3 +44935,36 @@ func TestDictionaryCopyAccessPrecedenceOverSourceAndCapacityErrors(t *testing.T)
 		})
 	}
 }
+
+
+func TestCopyCompositeDestinationWithoutSourcePreservesOperands(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	dictionary, err := object.NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+	cases := []struct {
+		name string
+		destination object.Object
+	}{
+		{name: "array", destination: object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.NullKind}})}},
+		{name: "string", destination: object.Object{Kind: object.StringKind, Value: object.StringFromText("target")}},
+		{name: "dictionary", destination: object.Object{Kind: object.DictionaryKind, Value: dictionary}},
+		{name: "procedure", destination: object.Object{Kind: object.ProcedureKind, Children: []object.Object{{Kind: object.NullKind}}}},
+		{name: "malformed array payload", destination: object.Object{Kind: object.ArrayKind, Value: "not an array"}},
+		{name: "malformed string payload", destination: object.Object{Kind: object.StringKind, Value: "not a string"}},
+		{name: "malformed dictionary payload", destination: object.Object{Kind: object.DictionaryKind, Value: "not a dictionary"}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx, err := NewExecutionContext(2, 2, 20)
+			if err != nil { t.Fatal(err) }
+			if err := ctx.OperandStack.Push(tc.destination); err != nil { t.Fatal(err) }
+			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			if err := registry.Execute("copy", ctx); err == nil {
+				t.Fatal("copy unexpectedly accepted a destination without a source")
+			}
+			if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+				t.Fatalf("failed copy changed operand stack: before=%#v after=%#v", before, ctx.OperandStack.values)
+			}
+		})
+	}
+}
