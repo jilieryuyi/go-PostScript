@@ -6372,3 +6372,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI terminal result for source SHA `d295054fbef65f0538c1dfeb9dcc7f9d60a49b91`.
 - Plan archive: `docs/plans/2026-12-22-procedure-view-put-putinterval-increment-1994.md`.
+
+
+## Increment 1995 — Empty Procedure interval view identity and boundary behavior
+- [x] Audited getinterval for Procedure operands: valid empty intervals use ArrayViewForIdentity and should preserve the originating Procedure access identity.
+- [x] Added a grouped VM regression for a zero-length interval at the exact end of a Procedure.
+- [x] Verified readonly applied to the empty view propagates to the parent Procedure identity.
+- [x] Added out-of-range empty/nonempty and negative-start cases; each failure preserves the complete operand stack and leaves access unchanged.
+- [x] Reused vm/vm_test.go; no new test file and no production change.
+- [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI acceptance for the final source SHA.
+- Plan archive: docs/plans/2026-12-22-procedure-empty-interval-view-identity-increment-1995.md.
