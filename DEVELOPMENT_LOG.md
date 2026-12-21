@@ -5509,3 +5509,10 @@
 - 代码提交：1f382442418e26b6fd38b79e1b00763fc1a83bea。CI 查询暂未返回新 run，旧 #5356 仍 queued。
 - 未声称本地 Go 测试、gofmt、Race、Fuzz 或 Vet 已运行。
 - 归档：docs/plans/2026-12-22-parsed-source-control-unwind-increment-1952.md。
+
+## 2026-12-22 — Increment 1953: parsed-source file write failure recovery
+- 在 vm/vm_test.go 增加源码端到端文件写入失败回归：注入文件对象、解析 /out exch def 81 out write，并由 writer 同时发布数据和返回错误。
+- 验证错误传播、已发布字节、两个写操作数保留、执行栈清理，以及同一解释器后续源码执行成功。
+- 测试提交：e9f7ad41edca9ec5d2ab3db4fb1d68ece30da54c；断言收紧：dd6c8a2556156fc0a2ab23389f164658f9e2f3e7。
+- 未声称本地 Go 测试、gofmt、Race、Fuzz 或 Vet 已运行；等待 CI。
+- 归档：docs/plans/2026-12-22-parsed-source-file-write-recovery-increment-1953.md。
