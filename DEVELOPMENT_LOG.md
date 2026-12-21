@@ -3840,3 +3840,9 @@
 - Existing operand-stack and destination-immutability assertions remain in place; no new test file.
 - Validation and hosted CI reconciliation pending.
 - Plan: docs/plans/2026-12-21-vm-string-reader-error-lifecycle-increment-1696.md.
+
+### Increment 1696 CI follow-up
+- Latest test commit: 6f2b96cbccd315f1e0ec8592834c95513dc0fc00.
+- No workflow run is listed yet for the Increment 1696 test commit.
+- Go CI run #4745 for Increment 1695 remains queued; runs #4740 (1694), #4735 (1692), and #4733 (1693) also still report queued test jobs.
+- No CI pass/fail conclusion or job logs are available; local Go tests and formatting checks remain unexecuted.
