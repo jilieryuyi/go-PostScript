@@ -344,3 +344,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: docs/plans/2026-12-21-object-file-bytes-available-deferred-error-increment-1769.md.
+
+
+## Increment 1770 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added regression for Flush encountering a deferred non-EOF Read error while wrapper pushback is pending.
+- [x] Verified failed Flush preserves the pushed-back byte and original error; after the caller observes the error, retry Flush drains remaining input to EOF.
+- [x] Reused object/object_test.go; no production code or new test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: docs/plans/2026-12-21-object-file-flush-deferred-error-retry-increment-1770.md.
