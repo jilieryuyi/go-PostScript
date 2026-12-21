@@ -5155,3 +5155,10 @@
 - [x] Verified appended data is readable and EOF is observed again after exhaustion.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI acceptance.
 - Plan: `docs/plans/2026-12-22-file-readwrite-appended-data-after-eof-increment-1844.md`. Implementation committed; validation pending.
+
+## Increment 1845 — zero-length writes preserve shared-stream EOF
+- [x] Reused the shared bytes.Buffer ReadWrite pattern in existing `object/object_test.go`.
+- [x] Verified `Write(nil)` leaves an observed EOF latched and does not fabricate readable data.
+- [x] Verified a later successful non-empty write clears EOF and makes the appended byte readable.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI acceptance.
+- Plan: `docs/plans/2026-12-22-file-readwrite-zero-length-write-eof-increment-1845.md`. Implementation committed; validation pending.
