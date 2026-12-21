@@ -2854,3 +2854,10 @@
 - [x] Added grouped tests in existing `vm/vm_test.go` for positive/negative ranges, empty/single ranges, zero-step operand preservation, exit, and budget exhaustion.
 - [ ] Implement `forall` over arrays, strings, and dictionaries.
 - [ ] Hosted CI acceptance pending.
+
+
+### Increment 1588 CI follow-up — `for` iteration and formatting
+- [x] CI #4127 identified formatting differences in the newly added VM code; normalized the implementation and grouped tests to gofmt style.
+- [x] Corrected the continuation state so the initial value is yielded once and each marker represents the next value, eliminating duplicate first-iteration operands.
+- [x] Updated the standard registry cardinality regression from 93 to 94 after registering `for`.
+- [ ] Re-run full tests, race, fuzz, Vet, and coverage gates on the correction commit.

@@ -3211,3 +3211,9 @@
 - [x] `for` is implemented and registered; grouped semantic and control-flow regressions are in `vm/vm_test.go`.
 - [ ] `forall` implementation and tests remain open.
 - [ ] Full hosted CI validation for this source increment remains pending.
+
+
+### Increment 1588 CI follow-up — correction pending validation
+- [x] CI #4127 failed formatting and exposed duplicate first-value emission in the new `for` continuation; also exposed the stale standard registry count assertion.
+- [x] Formatted the new implementation/tests, advanced the marker to the next value before scheduling, and updated expected registry count to 94.
+- [ ] Full CI acceptance on the correction commit pending.
