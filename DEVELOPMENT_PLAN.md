@@ -6237,3 +6237,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Local gofmt/tests/Race/Fuzz/Vet/coverage not executed.
 - [ ] Hosted CI acceptance pending.
 - Plan: docs/plans/2026-12-22-composite-copy-overlapping-view-access-increment-1982.md.
+
+
+## Increment 1983 — Composite copy view-access regression correction
+- [x] Audited Array and String slice access-state semantics after Increment 1982.
+- [x] Corrected the Array overlap test: Array views share access state, so independently assigning ExecuteOnly and ReadOnly to aliases is invalid.
+- [x] Added explicit shared-Array-view permission propagation assertion.
+- [x] Added a separate ExecuteOnly-source / ReadOnly-destination Array copy precedence regression using independent arrays.
+- [x] Asserted String views retain their independent access modes while sharing backing bytes.
+- [x] Kept all coverage in vm/vm_test.go; no new test file.
+- [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI acceptance; queued runs remain pending.
+- Plan: docs/plans/2026-12-22-composite-copy-view-access-regression-correction-increment-1983.md.
