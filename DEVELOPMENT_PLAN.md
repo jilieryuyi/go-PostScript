@@ -6828,9 +6828,9 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-nested-managed-string-putinterval-increment-2049.md.
 ## Increment 2050 — Nested managed-array copy aliasing
-- [ ] Verify composite copy writes from index zero of nested managed-array destination views and returns that view.
-- [ ] Verify backing-alias visibility, untouched surrounding elements, and overlap snapshot semantics.
-- [ ] Cover restricted access modes and oversized-source failures with operand/backing atomicity.
-- [ ] Group tests in vm/vm_test.go; no new test file.
+- [x] Verify composite copy writes from index zero of nested managed-array destination views and returns that view.
+- [x] Verify backing-alias visibility, untouched surrounding elements, and overlap snapshot semantics.
+- [x] Cover restricted access modes and oversized-source failures with operand/backing atomicity.
+- [x] Group tests in vm/vm_test.go; no new test file.
 - [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-nested-managed-array-copy-increment-2050.md.
