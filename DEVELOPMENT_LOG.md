@@ -6043,3 +6043,10 @@
 - Added a grouped regression proving that stack duplication preserves managed Array, String, Dictionary, and Procedure reference/identity while retaining the original operands.
 - No production change or additional test file; local Go validation has not been executed.
 - Hosted CI queue remains unresolved.
+
+## 2026-12-22 — Increment 2015
+- Audited integer-count copy's preflight capacity calculation against the count operand being consumed before duplication.
+- Added exact-boundary success cases and an insufficient-capacity failure case.
+- Asserted exact successful stack contents and complete stack preservation on ErrStackOverflow.
+- Reused vm/vm_test.go; no production change or additional test file.
+- Local Go validation has not been executed; hosted CI terminal result is pending.
