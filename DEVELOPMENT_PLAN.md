@@ -3806,3 +3806,13 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
 - [ ] Hosted CI reconciliation and fixes if needed.
 - Plan: `docs/plans/2026-12-21-vm-mixed-token-readline-cr-increment-1685.md`.
+
+
+## Increment 1686 — Pushback byte before deferred EOF
+- [x] Prefetch a final data chunk with a deferred EOF.
+- [x] Push back the last byte without losing the deferred EOF.
+- [x] Consume the pushed-back byte through VM `read`, then observe EOF.
+- [x] Assert stack results and exactly-once file close lifecycle.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
+- [ ] Hosted CI reconciliation and fixes if needed.
+- Plan: `docs/plans/2026-12-21-vm-pushback-deferred-eof-increment-1686.md`.
