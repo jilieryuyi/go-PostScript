@@ -4675,3 +4675,11 @@
 - Covered preservation of destination/operands when automatic Close fails before odd-nibble padding can be committed, terminal state, and no repeated underlying Close on retry.
 - Source commit: 9f8645ae820cef9d9b156ea0af859a458aa73ea8.
 - Validation and hosted CI remain pending; no test success is claimed.
+
+## 2026-12-21 — Increment 1789: exact-fill string-reader deferred EOF
+- Audited readStreamByte/readstring/readhexstring and found the existing exact-fill cases did not assert deferred EOF lifecycle when the last byte arrives with io.EOF.
+- Added one table-driven test covering readstring and readhexstring using vmChunkedTerminalReader with one-byte chunks.
+- Verified exact fill returns a complete string without prematurely closing; the next invocation observes deferred EOF and closes once.
+- Reused existing vmChunkedTerminalReader and vmCountingCloser; no helper or test file added, no production behavior changed.
+- Source commit: 09d053acd66e31e513dfbcfb9783a9eb1eaa5331.
+- Validation and hosted CI remain pending; no test success is claimed.
