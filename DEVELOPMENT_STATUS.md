@@ -546,3 +546,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Hosted CI execution and failure remediation.
 - Source commit: 09d053acd66e31e513dfbcfb9783a9eb1eaa5331.
 - Plan: docs/plans/2026-12-21-vm-string-reader-exact-fill-deferred-eof-increment-1789.md.
+
+## Increment 1790 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added readline input ending in bare CR to the existing partial-EOF close-error regression table.
+- [x] Covers the separate EOF probe performed while checking whether CR is followed by LF.
+- [x] Reuses assertions proving the close error propagates atomically, operands and destination remain unchanged, File is terminally closed, and retry does not close twice.
+- [ ] Local formatting, focused/full tests, race, configured fuzz, Vet, and coverage (not run in this GitHub-only editing path).
+- [ ] Hosted CI execution and failure remediation.
+- Source commit: 313036a0a4452a40db394b936c1c49cf2f969bba.
+- Plan: docs/plans/2026-12-21-vm-readline-bare-cr-lookahead-close-error-increment-1790.md.
