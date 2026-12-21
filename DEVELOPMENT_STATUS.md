@@ -2137,3 +2137,14 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Hosted CI terminal result pending for final source SHA.
 - Test commit: b0b9b3df250d37a15989792333027d631ff58764.
 - Plan archive: docs/plans/2026-12-22-procedure-copy-capacity-access-increment-1999.md.
+
+
+## Increment 2000 — IMPLEMENTED / VALIDATION PENDING
+- [x] ReadOnly Procedure-backed Array view remains readable as a copy source.
+- [x] Existing source view observes parent Procedure NoAccess restriction; failed copy preserves stack and destination.
+- [x] Existing destination view observes parent Procedure ReadOnly restriction; failed copy preserves stack and shared Procedure storage.
+- [x] Tests remain grouped in vm/vm_test.go; no production change or additional test file.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
+- [ ] Hosted CI terminal result pending for final source SHA.
+- Test commit: 82bbcb2349c20d1f57f7977f4048d54fd29899b6.
+- Plan archive: docs/plans/2026-12-22-procedure-backed-array-copy-access-increment-2000.md.
