@@ -944,3 +944,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Reused object/object_test.go; no new test file or production change.
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, coverage, and hosted CI.
 - Plan: `docs/plans/2026-12-22-file-readwrite-invalid-write-count-eof-increment-1848.md`.
+
+## Increment 1849 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added partial-progress-plus-io.EOF shared endpoint regression.
+- [x] Verified positive byte count and exact writer EOF result are preserved.
+- [x] Verified appended data clears stale read EOF and is readable; EOF returns after exhaustion.
+- [x] Reused object/object_test.go and existing fixture; no new test file or production change.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, coverage, and hosted CI.
+- Plan: `docs/plans/2026-12-22-file-readwrite-partial-write-eof-increment-1849.md`.
