@@ -4490,3 +4490,11 @@
 - Reused object/object_test.go; no production change or new test file.
 - Formatting and test gates remain pending; hosted CI runs are still queued.
 - Plan: docs/plans/2026-12-21-object-file-flush-deferred-error-retry-increment-1770.md.
+
+
+## 2026-12-21 — Increment 1771: Read EOF/data/pushback state audit (planned)
+- Reviewed the current File.Read, BytesAvailable, UnreadByte, and Flush state transitions after Increment 1770.
+- Identified the next bounded audit as the Reader contract case where data and io.EOF arrive together, including pushback and availability observations.
+- No source change was made in this planning pass; existing Go CI run #5131 remains queued for source SHA db0c1fe6ed8162230824cd214b42478336506dc6, with no runner steps executed.
+- Keep regression additions in object/object_test.go and wait for #5131 to reach a terminal state before another source push.
+- Plan: docs/plans/2026-12-21-object-file-read-eof-pushback-audit-increment-1771.md.
