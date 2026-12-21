@@ -1068,3 +1068,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - Test commit: `76fa43428bcd0f786aae9e1fa12d9567fa387dfd`; plan commit: `ccc2aedcb93e0156f0d41e6e2f0907d156802206`; index commit: `8bf6ba87ec7a9ab250074c351ab6348d77877fd2`. Implementation 100%; validation pending.
 - Plan: `docs/plans/2026-12-22-forall-dictionary-snapshot-mutation-increment-1884.md`.
 
+
+## Increment 1884 — IMPLEMENTED / VALIDATION PENDING
+- [x] Reused existing `vm/vm_test.go`; no new test file.
+- [x] Added dictionary `forall` snapshot regression with an in-procedure overwrite and assertions for snapshot output and backing mutation.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, Lexer/Parser coverage gates, and hosted CI acceptance.
+- Test commit: `76fa43428bcd0f786aae9e1fa12d9567fa387dfd`; spacing follow-up: `80cf743523dd54799ffa1282b66c0bde099ab60d`; plan commit: `ccc2aedcb93e0156f0d41e6e2f0907d156802206`; index commit: `d3c64d2c59219412448698aae749168d2964b6fe`. Implementation 100%; validation pending. CI run `50869200697` queued; follow-up run not present in latest listing.
+- Plan: `docs/plans/2026-12-22-forall-dictionary-snapshot-mutation-increment-1884.md`.
+
