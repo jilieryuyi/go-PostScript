@@ -3629,3 +3629,11 @@
 - [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
 - [ ] Reconcile hosted CI and fix evidenced failures.
 - Plan: docs/plans/2026-12-21-file-token-bos-reader-error-increment-1665.md.
+
+## Increment 1666 — Undefined BOS object types
+- [x] Exercise undefined BOS object type codes 7, 8, and 11–15 through the VM file-token operator.
+- [x] Assert exact type-code diagnostics, stack atomicity, non-EOF file lifecycle, and preserved next-byte position.
+- [x] Reuse vm/vm_test.go; no new test file.
+- [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
+- [ ] Reconcile hosted CI and fix evidenced failures.
+- Plan: docs/plans/2026-12-21-file-token-bos-undefined-object-types-increment-1666.md.
