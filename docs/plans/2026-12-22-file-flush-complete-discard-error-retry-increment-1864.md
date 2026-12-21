@@ -15,4 +15,10 @@ Cover the companion boundary to Increment 1863: a buffered reader's Discard cons
 - [x] Add regression test in object/object_test.go.
 - [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI; repair failures.
 
+## Validation status
+- Go CI #5260 (`50863459327`) covers regression commit `bac61b5f`; its `test` job is queued with no executed steps. Earlier #5259, #5258, #5257, #5256, #5253, #5252, and #5250 are also queued with no executed steps.
+- The last local GitHub network attempt failed because github.com DNS could not be resolved; gofmt and Go tests therefore remain unrun. No pass is claimed.
+
+Status: regression coverage committed; validation pending.
+
 Status: regression coverage committed; validation pending.
