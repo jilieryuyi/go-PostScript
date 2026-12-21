@@ -3125,3 +3125,7 @@
 - [x] Array rewrites are staged; read-only nested arrays fail before any staged update is committed.
 - [x] Grouped regression tests cover binding, cycles, and failure atomicity.
 - [ ] Hosted CI acceptance pending.
+
+
+### Increment 1580 follow-up
+- bind also uses object.Identity to detect recursive procedure aliases when Children slices differ.
