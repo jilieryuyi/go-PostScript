@@ -14441,7 +14441,6 @@ func TestFileUnreadByteRoundTripAndValidation(t *testing.T) {
 	}
 }
 
-
 func TestFileBytesAvailableKnownUnknownEOFAndAccess(t *testing.T) {
 	t.Run("known remaining bytes and pushback", func(t *testing.T) {
 		file, err := NewFile(strings.NewReader("abc"), nil, nil, FileReadOnly)
