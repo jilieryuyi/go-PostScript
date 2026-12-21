@@ -3291,3 +3291,11 @@
 ### Increment 1590 semantic follow-up
 - [x] Added a userdict shadowing assertion for true, ensuring predefined values use normal dictionary lookup rather than hard-coded name evaluation.
 - [ ] Latest main CI acceptance pending.
+
+
+## Increment 1591 — IN PROGRESS
+- [x] Register and implement standard xcheck, rcheck, and wcheck.
+- [x] Cover executable object kinds and array/string/dictionary access modes in vm/vm_test.go.
+- [x] Verify malformed composite operands remain on the operand stack after errors.
+- [ ] Hosted CI acceptance: formatting, full tests, Race, three Fuzz targets, Vet, and Lexer/Parser 100% statement coverage.
+- Plan: docs/plans/2026-12-21-postscript-executable-access-checks-increment-1591.md.
