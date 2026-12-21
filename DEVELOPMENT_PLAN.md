@@ -4374,3 +4374,11 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Reconcile hosted CI and repair any evidenced failures.
 - Plan: docs/plans/2026-12-21-object-file-read-error-pushback-increment-1753.md.
+
+
+## Increment 1754 — Writer failures invalidate unread eligibility
+- [x] Verify a failed Write invalidates prior UnreadByte eligibility for short writes, explicit writer errors, and invalid writer counts.
+- [x] Keep all regression cases in object/object_test.go alongside existing Writer contract tests.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Reconcile hosted CI and repair any evidenced failures.
+- Plan: docs/plans/2026-12-21-object-file-writer-failure-unread-state-increment-1754.md.
