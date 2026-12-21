@@ -20,4 +20,4 @@ Close the remaining stack-capacity and failure-atomicity checks for the PostScri
 - [ ] Record terminal hosted CI result for the final source SHA.
 
 ## Status
-Implementation committed directly to `main` in commit `c409570ab8643fc2174ff0c24bba718e0e37c172`. Runtime validation has not been executed in this workflow; no test pass is claimed. Existing queued CI runs remain independent and must be reconciled when they start/finish.
+Implementation committed directly to `main`: test commit `c409570ab8643fc2174ff0c24bba718e0e37c172`, followed by formatting-only commit `4fa9f11c697f39a9a1d673de098e210c5ede8a57`. The final source SHA is `4fa9f11c697f39a9a1d673de098e210c5ede8a57`. Runtime validation has not been executed in this workflow; no test pass is claimed. Hosted CI for the source commits is queued and must be reconciled when it starts/finishes.
