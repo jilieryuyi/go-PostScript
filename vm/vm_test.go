@@ -30281,20 +30281,20 @@ func TestTokenOperatorReadsOneObjectFromFile(t *testing.T) {
 		t.Fatal(err)
 	}
 	fileObject := object.Object{Kind: object.FileKind, Value: file}
-	if err := context.OperandStack.Push(fileObject); err != nil {
-		t.Fatal(err)
-	}
 	readToken := func(wantKind object.Kind, wantValue any) object.Object {
 		t.Helper()
+		if err := context.OperandStack.Push(fileObject); err != nil {
+			t.Fatal(err)
+		}
 		program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
 		if err := interpreter.Execute(program); err != nil {
 			t.Fatalf("file token: %v", err)
 		}
-		if context.OperandStack.Len() != 3 {
-			t.Fatalf("successful file token stack depth = %d; want 3", context.OperandStack.Len())
+		if context.OperandStack.Len() != 2 {
+			t.Fatalf("successful file token stack depth = %d; want 2", context.OperandStack.Len())
 		}
-		flag := context.OperandStack.values[2]
-		got := context.OperandStack.values[1]
+		flag := context.OperandStack.values[1]
+		got := context.OperandStack.values[0]
 		if flag.Kind != object.BooleanKind || flag.Value != true {
 			t.Fatalf("file token flag = %#v; want true", flag)
 		}
@@ -30304,10 +30304,7 @@ func TestTokenOperatorReadsOneObjectFromFile(t *testing.T) {
 		if wantValue != nil && !reflect.DeepEqual(got.Value, wantValue) {
 			t.Fatalf("file token value = %#v; want %#v", got.Value, wantValue)
 		}
-		if context.OperandStack.values[0].Value != file {
-			t.Fatal("file token did not preserve the original file below the token")
-		}
-		context.OperandStack.values = context.OperandStack.values[:1]
+		context.OperandStack.values = nil
 		return got
 	}
 	readToken(object.IntegerKind, int64(123))
@@ -30326,14 +30323,104 @@ func TestTokenOperatorReadsOneObjectFromFile(t *testing.T) {
 		t.Fatalf("file token string = %q, err=%v; want x", got, err)
 	}
 
+	if err := context.OperandStack.Push(fileObject); err != nil {
+		t.Fatal(err)
+	}
 	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
 	if err := interpreter.Execute(program); err != nil {
 		t.Fatalf("file token at EOF: %v", err)
 	}
-	if context.OperandStack.Len() != 2 {
-		t.Fatalf("EOF file token stack depth = %d; want 2", context.OperandStack.Len())
+	if context.OperandStack.Len() != 1 || context.OperandStack.values[0].Kind != object.BooleanKind || context.OperandStack.values[0].Value != false {
+		t.Fatalf("EOF file token stack = %#v; want false", context.OperandStack.values)
 	}
-	if context.OperandStack.values[0].Value != file || context.OperandStack.values[1].Kind != object.BooleanKind || context.OperandStack.values[1].Value != false {
-		t.Fatalf("EOF file token stack = %#v; want file false", context.OperandStack.values)
+}
+
+func TestFileTokenErrorsPreserveOperandsAndInputOnStackOverflow(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
 	}
+	t.Run("stack overflow does not consume input", func(t *testing.T) {
+		context, err := NewExecutionContext(1, 2, 32)
+		if err != nil {
+			t.Fatal(err)
+		}
+		interpreter, err := NewInterpreter(context, registry, 8)
+		if err != nil {
+			t.Fatal(err)
+		}
+		file, err := object.NewFile(strings.NewReader("123"), nil, nil, object.FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		value := object.Object{Kind: object.FileKind, Value: file}
+		if err := context.OperandStack.Push(value); err != nil {
+			t.Fatal(err)
+		}
+		program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+		if err := interpreter.Execute(program); err == nil {
+			t.Fatal("file token succeeded without result stack capacity")
+		}
+		if context.OperandStack.Len() != 1 || context.OperandStack.values[0].Value != file {
+			t.Fatal("file token changed operands on stack overflow")
+		}
+		var first [1]byte
+		if n, err := file.Read(first[:]); err != nil || n != 1 || first[0] != '1' {
+			t.Fatalf("file input after stack overflow = %q, %v; want 1", first[0], err)
+		}
+	})
+	t.Run("closed file preserves operand", func(t *testing.T) {
+		context, err := NewExecutionContext(4, 2, 32)
+		if err != nil {
+			t.Fatal(err)
+		}
+		interpreter, err := NewInterpreter(context, registry, 8)
+		if err != nil {
+			t.Fatal(err)
+		}
+		file, err := object.NewFile(strings.NewReader("123"), nil, nil, object.FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := file.Close(); err != nil {
+			t.Fatal(err)
+		}
+		value := object.Object{Kind: object.FileKind, Value: file}
+		if err := context.OperandStack.Push(value); err != nil {
+			t.Fatal(err)
+		}
+		program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+		if err := interpreter.Execute(program); err == nil {
+			t.Fatal("file token accepted a closed file")
+		}
+		if context.OperandStack.Len() != 1 || context.OperandStack.values[0].Value != file {
+			t.Fatal("file token changed operands for a closed file")
+		}
+	})
+	t.Run("unterminated composite reports syntax error", func(t *testing.T) {
+		context, err := NewExecutionContext(4, 2, 32)
+		if err != nil {
+			t.Fatal(err)
+		}
+		interpreter, err := NewInterpreter(context, registry, 8)
+		if err != nil {
+			t.Fatal(err)
+		}
+		file, err := object.NewFile(strings.NewReader("[1 2"), nil, nil, object.FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		value := object.Object{Kind: object.FileKind, Value: file}
+		if err := context.OperandStack.Push(value); err != nil {
+			t.Fatal(err)
+		}
+		before := append([]object.Object(nil), context.OperandStack.values...)
+		program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+		if err := interpreter.Execute(program); err == nil {
+			t.Fatal("file token accepted an unterminated composite")
+		}
+		if !reflect.DeepEqual(context.OperandStack.values, before) {
+			t.Fatal("file token changed operands after syntax error")
+		}
+	})
 }
