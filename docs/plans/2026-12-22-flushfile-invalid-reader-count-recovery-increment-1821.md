@@ -11,9 +11,9 @@ Exercise the `File.Flush` drain guard for Readers that violate the `io.Reader` c
 - Validate with gofmt, focused/full tests, race, configured fuzz, vet, coverage, and hosted CI.
 
 ## Progress
-- [ ] Add negative-count and oversized-count Flush retry tests.
+- [x] Add `TestFileFlushRejectsInvalidReaderCountsAndRecovers` with negative-count and oversized-count subtests in `object/object_test.go`; verify invalid counts are rejected, pushback survives, and retry drains to EOF.
 - [ ] Run gofmt and focused/full Go tests.
 - [ ] Run race, configured fuzz, vet, and coverage gates.
 - [ ] Inspect and remediate hosted CI results.
 
-Status: planned; implementation pending.
+Status: regression coverage committed in `924fd51`; validation pending.
