@@ -5218,3 +5218,8 @@
 - Added a regression with a caller-owned ExecutionStack containing a sentinel attached to the context before Execute.
 - A registered operator panics while pending work remains; the test verifies contextual error reporting, restoration of caller stack identity and contents, zeroing of interpreter-owned execution backing slots, guard release, and interpreter reuse.
 - Reused vm/vm_test.go; no production change or additional test file. Local formatting/tests and hosted CI acceptance remain pending.
+
+## 2026-12-22 — Increment 1898: callback error restores caller execution stack
+- Added a regression where a registered operator returns a sentinel error while a caller-owned ExecutionStack containing a sentinel is attached to the context.
+- Verified error identity, caller stack pointer/content restoration, zeroed interpreter-owned pending execution slots, guard release, and successful interpreter reuse.
+- Reused vm/vm_test.go; no production change or additional test file. Local formatting/tests and hosted CI acceptance remain pending.
