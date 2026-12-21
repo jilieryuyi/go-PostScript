@@ -6856,3 +6856,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Group tests in vm/vm_test.go; no new test file.
 - [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-nested-managed-string-search-increment-2053.md.
+## Increment 2054 — Nested managed-string search boundary cases
+- [ ] Cover empty seek patterns and empty nested source views.
+- [ ] Cover final-visible-byte matches with empty suffix and bounded prefix/match results.
+- [ ] Verify stack order and alias boundaries for all zero-length slices.
+- [ ] Group tests in vm/vm_test.go; no new test file.
+- [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
+- Plan archive: docs/plans/2026-12-22-nested-managed-string-search-boundaries-increment-2054.md.
