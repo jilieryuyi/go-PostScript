@@ -18088,6 +18088,51 @@ func TestReadWriteFileRetriesSharedOutputFlushBeforeDrainingInput(t *testing.T) 
 }
 
 
+func TestFileClosePreservesOnlyPartialSharedFlushError(t *testing.T) {
+	flushErr := errors.New("shared flush failed after partial publication")
+	stream := &sharedFlushAppendStream{
+		staged:     []byte("tail"),
+		flushErr:   flushErr,
+		flushLimit: 2,
+	}
+	file, err := NewFile(stream, stream, stream, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	gotErr := file.Close()
+	if !errors.Is(gotErr, flushErr) {
+		t.Fatalf("Close error = %v; want original Flush error", gotErr)
+	}
+	if strings.Contains(gotErr.Error(), "close") {
+		t.Fatalf("Close error unexpectedly contains a close failure: %v", gotErr)
+	}
+	if stream.flushes != 1 || stream.closeCalls != 1 {
+		t.Fatalf("endpoint calls: Flush=%d Close=%d; want 1, 1", stream.flushes, stream.closeCalls)
+	}
+	if stream.closeReadable != "ta" || string(stream.staged) != "il" {
+		t.Fatalf("partial publication at Close: readable=%q staged=%q; want ta/il",
+			stream.closeReadable, stream.staged)
+	}
+	if stream.readCalls != 0 {
+		t.Fatalf("Close performed %d input reads; want no input drain", stream.readCalls)
+	}
+	if !file.IsClosed() || file.reader != nil || file.writer != nil || file.closer != nil ||
+		file.sharedIO || file.eof || file.pendingErr != nil || file.pendingByte != 0 ||
+		file.hasPending || file.canUnread || file.lastReadByte != 0 {
+		t.Fatalf("state after Close: closed=%v reader=%v writer=%v closer=%v shared=%v eof=%v pendingErr=%v pendingByte=%q hasPending=%v canUnread=%v lastReadByte=%q",
+			file.IsClosed(), file.reader, file.writer, file.closer, file.sharedIO, file.eof,
+			file.pendingErr, file.pendingByte, file.hasPending, file.canUnread, file.lastReadByte)
+	}
+	if err := file.Close(); err != nil {
+		t.Fatalf("repeated Close = %v; want nil", err)
+	}
+	if stream.flushes != 1 || stream.closeCalls != 1 {
+		t.Fatalf("repeated Close retried endpoint operations: Flush=%d Close=%d; want 1, 1",
+			stream.flushes, stream.closeCalls)
+	}
+}
+
 func TestFileCloseJoinsSharedPartialFlushAndEndpointCloseErrors(t *testing.T) {
 	flushErr := errors.New("shared flush failed after partial publication")
 	closeErr := errors.New("shared endpoint close failed")
