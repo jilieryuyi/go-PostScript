@@ -4063,3 +4063,13 @@
 - No new test source file.
 - Formatting, local execution, and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-object-file-stable-eof-increment-1720.md.
+
+
+## 2026-12-21 — Increment 1721: shared ReadWrite endpoint after EOF
+- Audited alternating read/write behavior and found that a shared reader/writer endpoint could not expose newly appended bytes after File.Read had observed EOF.
+- Recorded shared endpoint identity only when the dynamic endpoint type is comparable, avoiding interface-comparison panics.
+- Successful non-empty writes to that shared endpoint now clear the EOF latch and deferred EOF; separate endpoints and deferred non-EOF errors are unchanged.
+- Added a regression to the existing ReadWrite test group in object/object_test.go.
+- No new test source file.
+- Formatting, local execution, and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-object-file-shared-readwrite-eof-increment-1721.md.
