@@ -2337,4 +2337,4 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Exact stack equality and explicit array/string/procedure identity assertions cover representation preservation.
 - [x] Tests remain grouped in vm/vm_test.go; no production change or additional test file.
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
-- [ ] Hosted CI terminal result pending for the source commit.
+- [ ] Hosted CI terminal result pending; Go CI run #5470 (`50913753639`) is queued on source commit `53192ac5a7a2f646b4b349efaa683037ad053982`.
