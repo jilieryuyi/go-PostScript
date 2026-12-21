@@ -1694,3 +1694,9 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage gates.
 - [ ] Hosted CI acceptance; last observed runs #5363–#5366 remained queued.
 - Plan: `docs/plans/2026-12-22-procedure-payload-validation-increment-1960.md`.
+
+
+## CI observation — Increment 1960
+- [ ] No push-triggered Go CI run was visible for source commit `28ca49b40e300ea4ffb1186a0df92b56b429e2f7` at the latest poll.
+- [ ] Existing Go CI runs #5363–#5366 remain queued; none validates Increment 1960.
+- [ ] Formatting, tests, Race, Fuzz, Vet, and coverage remain unverified.
