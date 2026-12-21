@@ -34679,8 +34679,8 @@ func TestTokenThenReadLinePropagatesDeferredEOFCloseErrorAtomically(t *testing.T
 	if !reflect.DeepEqual(context.OperandStack.values, before) {
 		t.Fatalf("readline operands after close error = %#v; want unchanged %#v", context.OperandStack.values, before)
 	}
-	if got, err := target.Bytes(); err != nil || len(got) != 8 {
-		t.Fatalf("readline destination after close error = %v, %v; want unchanged eight-byte buffer", got, err)
+	if got, err := target.Bytes(); err != nil || !reflect.DeepEqual(got, make([]byte, 8)) {
+		t.Fatalf("readline destination after close error = %v, %v; want unchanged zeroed buffer", got, err)
 	}
 	if !file.IsClosed() || closer.calls != 1 {
 		t.Fatalf("file lifecycle after readline close error: closed=%v calls=%d; want closed / 1", file.IsClosed(), closer.calls)
