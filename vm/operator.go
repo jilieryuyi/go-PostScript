@@ -2641,9 +2641,9 @@ func operatorFileToken(c *ExecutionContext, value object.Object) error {
 	return nil
 }
 
-// scanFileToken reads one complete object from a file. Atomic tokens stop
-// before their delimiter and push that delimiter back; strings and balanced
-// composites stop exactly at their closing delimiter.
+// scanFileToken reads one complete object from a file. Atomic tokens
+// consume one whitespace terminator and the closing delimiters ), >, ];
+// opening delimiters remain unread for the next token.
 func scanFileToken(file *object.File) (object.Object, bool, error) {
 	buffer := make([]byte, 0, 64)
 	var first byte
