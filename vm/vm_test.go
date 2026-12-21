@@ -27847,3 +27847,35 @@ func TestDictionaryCopyEncodedNameAndRealBoundaries(t *testing.T) {
 	})
 
 }
+
+
+func TestControlOperatorsRejectIncompleteContexts(t *testing.T) {
+	operators := []struct {
+		name string
+		call func(*ExecutionContext) error
+		needsOperandStack bool
+	}{
+		{name: "if", call: operatorIf, needsOperandStack: true},
+		{name: "ifelse", call: operatorIfElse, needsOperandStack: true},
+		{name: "repeat", call: operatorRepeat, needsOperandStack: true},
+		{name: "loop", call: operatorLoop, needsOperandStack: true},
+		{name: "exit", call: operatorExit},
+		{name: "stop", call: operatorStop, needsOperandStack: true},
+		{name: "stopped", call: operatorStopped, needsOperandStack: true},
+	}
+	for _, operator := range operators {
+		t.Run(operator.name+"/nil context", func(t *testing.T) {
+			if err := operator.call(nil); err == nil {
+				t.Fatal("operator accepted nil execution context")
+			}
+		})
+		if operator.needsOperandStack {
+			t.Run(operator.name+"/missing operand stack", func(t *testing.T) {
+				context := &ExecutionContext{}
+				if err := operator.call(context); err == nil {
+					t.Fatal("operator accepted missing operand stack")
+				}
+			})
+		}
+	}
+}
