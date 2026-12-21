@@ -2796,3 +2796,6 @@
 - Hosted CI validation pending.
 
 - Increment 1581 follow-up: added end-to-end coverage for binding an executable reference array emitted by binary object sequence conversion.
+
+## 2026-12-21 — Increment 1582
+- Added VM integration coverage for bind rejecting cyclic executable arrays originating from Binary Object Sequence conversion, preserving both array identity and the procedure operand on failure.
