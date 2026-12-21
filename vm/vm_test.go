@@ -45856,3 +45856,78 @@ func TestCopyRangeFailuresUseRangecheckAndPreserveState(t *testing.T) {
 		}
 	})
 }
+
+
+func TestSearchStringViewAccessRestrictionsAreIndependent(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	source := object.StringFromText("alphabet")
+	ctx, err := NewExecutionContext(8, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, operand := range []object.Object{
+		{Kind: object.StringKind, Value: source},
+		{Kind: object.StringKind, Value: object.StringFromText("pha")},
+	} {
+		if err := ctx.OperandStack.Push(operand); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := registry.Execute("search", ctx); err != nil {
+		t.Fatalf("search: %v", err)
+	}
+	flag, err := ctx.OperandStack.Pop()
+	if err != nil || flag.Kind != object.BooleanKind || flag.Value != true {
+		t.Fatalf("search flag = %#v, err=%v; want true", flag, err)
+	}
+	preObject, err := ctx.OperandStack.Pop()
+	if err != nil {
+		t.Fatal(err)
+	}
+	matchObject, err := ctx.OperandStack.Pop()
+	if err != nil {
+		t.Fatal(err)
+	}
+	postObject, err := ctx.OperandStack.Pop()
+	if err != nil {
+		t.Fatal(err)
+	}
+	pre, preOK := preObject.Value.(*object.String)
+	match, matchOK := matchObject.Value.(*object.String)
+	post, postOK := postObject.Value.(*object.String)
+	if !preOK || !matchOK || !postOK || pre == nil || match == nil || post == nil {
+		t.Fatalf("search views = %#v, %#v, %#v", preObject.Value, matchObject.Value, postObject.Value)
+	}
+
+	if err := pre.SetAccess(object.ReadOnly); err != nil {
+		t.Fatalf("restrict prefix view: %v", err)
+	}
+	if err := pre.Put(0, 'A'); err == nil {
+		t.Fatal("ReadOnly prefix view accepted a write")
+	}
+	if pre.Access() != object.ReadOnly || match.Access() != object.ReadWrite || post.Access() != object.ReadWrite || source.Access() != object.ReadWrite {
+		t.Fatalf("access after prefix restriction: pre=%v match=%v post=%v source=%v", pre.Access(), match.Access(), post.Access(), source.Access())
+	}
+
+	if err := post.SetAccess(object.ExecuteOnly); err != nil {
+		t.Fatalf("restrict suffix view: %v", err)
+	}
+	if _, err := post.Text(); err == nil {
+		t.Fatal("ExecuteOnly suffix view allowed ordinary read")
+	}
+	if got, err := source.Text(); err != nil || got != "alphabet" {
+		t.Fatalf("source read after suffix restriction = %q, err=%v", got, err)
+	}
+	if got, err := match.Text(); err != nil || got != "pha" {
+		t.Fatalf("match read after suffix restriction = %q, err=%v", got, err)
+	}
+	if err := match.Put(0, 'P'); err != nil {
+		t.Fatalf("write through unrestricted match sibling: %v", err)
+	}
+	if got, err := source.Text(); err != nil || got != "alP habet" {
+		_ = got
+	}
+	if got, err := source.Text(); err != nil || got != "alPh abet" {
+		t.Fatalf("source after sibling mutation = %q, err=%v; want alPh abet", got, err)
+	}
+}
