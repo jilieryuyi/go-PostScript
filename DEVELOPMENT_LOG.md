@@ -2980,3 +2980,11 @@
 - 词法/语法/访问失败及结果栈空间不足时保留输入操作数。
 - 回归测试集中在 vm/vm_test.go，未新增测试文件；实现提交 16b67a6，测试提交 579821f，CI 待验收。
 - 当前范围只实现 string 形式；file 形式依赖尚未建立的运行时 File 对象，明确延期。
+
+
+## 2026-12-21 — Increment 1593: runtime File object foundation
+- 新增 object.File，包装调用方已经授权的 io.Reader / io.Writer / io.Closer；对象包本身不打开路径、不访问宿主机文件系统。
+- 使用独立 FileAccess 表达只读、只写和读写能力，校验构造端点，拒绝越权读写及关闭后的操作。
+- 对 Read / Write / Close 使用互斥锁串行化，关闭状态在 Close 后不可恢复；重复 Close 返回错误。
+- 新增 FileKind，并在既有 object/object_test.go 中集中增加访问方向、生命周期和构造参数测试，无新增测试文件。
+- 计划：docs/plans/2026-12-21-runtime-file-object-foundation-increment-1593.md；等待最新 main CI 验收。
