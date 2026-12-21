@@ -41310,3 +41310,57 @@ func TestExecRejectsNoAccessArrayWithoutConsumingOperand(t *testing.T) {
 		t.Fatal("failed exec retained pending execution state")
 	}
 }
+
+
+func TestExecRejectsArrayWithoutBackingOrInlineContents(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	malformed := object.Object{Kind: object.ArrayKind}
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		malformed,
+		{Kind: object.NameKind, Value: "exec", Executable: true},
+	}})
+	if err == nil || !strings.Contains(err.Error(), "exec array has no valid contents") {
+		t.Fatalf("exec malformed array = %v, want invalid array contents error", err)
+	}
+	if context.OperandStack.Len() != 1 {
+		t.Fatalf("operand stack depth = %d, want preserved malformed array", context.OperandStack.Len())
+	}
+	got, err := context.OperandStack.Peek(0)
+	if err != nil || got.Kind != object.ArrayKind || got.Value != nil || got.Children != nil {
+		t.Fatalf("preserved malformed array = %#v, %v", got, err)
+	}
+	if interpreter.ExecutionStack.Len() != 0 || context.ExecutionStack != nil {
+		t.Fatal("malformed exec retained pending execution state")
+	}
+}
+
+func TestExecAcceptsEmptyInlineArray(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	empty := object.Object{Kind: object.ArrayKind, Children: make([]object.Object, 0)}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		empty,
+		{Kind: object.NameKind, Value: "exec", Executable: true},
+	}}); err != nil {
+		t.Fatalf("exec empty inline array: %v", err)
+	}
+	if context.OperandStack.Len() != 0 {
+		t.Fatalf("operand stack depth = %d, want 0", context.OperandStack.Len())
+	}
+	if interpreter.ExecutionStack.Len() != 0 || context.ExecutionStack != nil {
+		t.Fatal("empty exec retained pending execution state")
+	}
+}

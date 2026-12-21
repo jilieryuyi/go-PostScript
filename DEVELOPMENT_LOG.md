@@ -5539,3 +5539,12 @@
 - 增加 NoAccess literal array 拒绝测试，验证失败时操作数保留且执行栈清理。
 - 未新增测试文件。源码提交后等待 gofmt、测试、Race、Fuzz、Vet、覆盖率门禁及 hosted CI；未声称本地执行成功。
 - 计划：`docs/plans/2026-12-22-exec-literal-array-access-increment-1956.md`。
+
+
+## 2026-12-22 — Increment 1957: explicit exec array payload validation
+- 审计 object.Convert：内联数组会分配非 nil Children（包括空数组），而引用数组使用 *object.Array。
+- 修正 scheduleExecObject：不再把 Value=nil 且 Children=nil 的畸形 ArrayKind 静默当作空数组执行。
+- 增加畸形数组失败原子性测试，验证操作数保留、执行栈清理；同时增加合法空内联数组成功测试。
+- 两个测试继续放在 vm/vm_test.go，没有新增测试文件。
+- 本轮本地 gofmt/测试未运行；等待 hosted CI，不能将排队状态视为通过。
+- 计划：`docs/plans/2026-12-22-exec-array-payload-validation-increment-1957.md`。

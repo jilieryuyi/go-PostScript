@@ -238,8 +238,11 @@ func scheduleExecObject(stack *ExecutionStack, value object.Object) error {
 	if value.Kind != object.ArrayKind {
 		return scheduleObject(stack, value)
 	}
-	if value.Children != nil || value.Value == nil {
+	if value.Children != nil {
 		return pushExecutionObjects(stack, value.Children)
+	}
+	if value.Value == nil {
+		return fmt.Errorf("vm: exec array has no valid contents")
 	}
 	array, ok := value.Value.(*object.Array)
 	if !ok || array == nil {
