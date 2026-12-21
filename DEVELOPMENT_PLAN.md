@@ -5119,3 +5119,10 @@
 - [x] Verified rejected UnreadByte does not disturb stable EOF on subsequent reads.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI acceptance.
 - Plan: `docs/plans/2026-12-22-file-unread-after-deferred-eof-increment-1839.md`. Implementation committed; validation pending.
+
+## Increment 1840 — preserve UnreadByte ordering with multi-byte deferred errors
+- [x] Reused `dataAndErrorReader` and `object/object_test.go`.
+- [x] Added multi-byte data+error coverage, verifying the final returned byte remains eligible for UnreadByte.
+- [x] Verified pushed-back byte delivery precedes the deferred error and does not discard it.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI acceptance.
+- Plan: `docs/plans/2026-12-22-file-multibyte-deferred-error-unread-increment-1840.md`. Implementation committed; validation pending.
