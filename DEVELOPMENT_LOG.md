@@ -3722,3 +3722,12 @@
 - Reused `vm/vm_test.go`; no additional test file.
 - Test commit: `f1f7d3c`; hosted CI validation pending.
 - Plan: `docs/plans/2026-12-21-vm-mixed-token-read-stream-increment-1684.md`.
+
+
+## 2026-12-21 — Increment 1685: mixed token/readline CR continuity
+- Added same-file `readline` → `token` coverage to verify the byte after bare CR is pushed back and read exactly once.
+- Added same-file `token` → `readline` coverage to verify CR consumed as an atomic-token delimiter does not corrupt the next line.
+- Asserted result types/values, true flags, and that the file remains open.
+- Reused `vm/vm_test.go`; no new test file.
+- Test commit: `65435d2`; hosted CI validation pending.
+- Plan: `docs/plans/2026-12-21-vm-mixed-token-readline-cr-increment-1685.md`.
