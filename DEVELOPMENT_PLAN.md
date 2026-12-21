@@ -6541,3 +6541,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI acceptance for final source SHA.
 - Plan archive: docs/plans/2026-12-22-cross-kind-copy-malformed-payload-increment-2010.md.
+
+
+## Increment 2011 — Integer-count copy boundary audit
+- [x] Audited integer-count copy validation and existing exact-capacity/overflow coverage.
+- [x] Added MinInt64 and MaxInt64 invalid-count regression cases.
+- [x] Added the missing-source case where count=1 is the only operand.
+- [x] Rechecked over-available positive count rejection.
+- [x] Asserted complete operand-stack preservation for every rejected boundary.
+- [x] Reused vm/vm_test.go; no production change or extra test file.
+- [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI acceptance for final source SHA; prior queued runs remain unresolved.
+- Plan archive: docs/plans/2026-12-22-copy-integer-count-boundaries-increment-2011.md.
