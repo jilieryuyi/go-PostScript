@@ -14,7 +14,7 @@ Ensure malformed Writer counts cannot corrupt wrapper input state on a shared Re
 - [ ] Focused test: `go test ./object -run TestReadWriteFileInvalidWriteCountsPreserveDeferredEOFAndPushback`
 - [ ] Full `go test ./...`
 - [ ] Race, configured Fuzz, Vet, Lexer/Parser 100% coverage gates
-- [ ] Hosted CI acceptance; queued runs are pending, not passing.
+- [x] Hosted Go CI run `50867190659` created for test commit `5a8993ef`; its job is queued with no executed steps. This is pending, not passing.
 
 ## Progress
 - [x] Table-driven regression added to existing `object/object_test.go`.
