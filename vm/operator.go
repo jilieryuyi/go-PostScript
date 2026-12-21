@@ -1306,6 +1306,9 @@ func bindChildrenWithActivePath(c *ExecutionContext, children []object.Object, a
 				bound[n] = resolved
 			}
 		case object.ProcedureKind:
+			if child.Identity != nil && child.Children == nil {
+				return nil, fmt.Errorf("vm: bind encountered procedure without valid contents")
+			}
 			if child.Identity != nil {
 				if active[child.Identity] {
 					return nil, fmt.Errorf("vm: bind encountered a cyclic executable composite")
