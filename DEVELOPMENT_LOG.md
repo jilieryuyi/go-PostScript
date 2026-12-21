@@ -2520,3 +2520,11 @@
 - Added finite-input validation for binary numeric math operands so NaN and infinities are rejected before stack changes.
 - Removed extra blank lines in existing vm/vm_test.go. No new test file was added.
 - Hosted CI rerun remains pending.
+
+
+## 2026-12-21 — Increment 1547 numeric boundaries
+- Added atan cases for equal max-finite and smallest-subnormal operands and the remaining extreme quadrants.
+- Added exp cases for near-maximum finite output, positive underflow, negative-base large odd exponent, and signed negative-zero underflow.
+- Added NaN numerator and infinite denominator cases to atan invalid-input atomicity coverage.
+- Kept all tests in existing vm/vm_test.go; normalized extra blank lines.
+- No production change was indicated by these additional boundary cases. Hosted CI validation remains pending.
