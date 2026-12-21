@@ -3423,6 +3423,9 @@ func operatorCvlit(c *ExecutionContext) error {
 	if err != nil {
 		return err
 	}
+	if value.Kind == object.ProcedureKind && value.Identity != nil && value.Children == nil {
+		return fmt.Errorf("vm: cvlit procedure has no valid contents")
+	}
 	value = normalizeRuntimeObject(value)
 	value = convertExecutable(value, false)
 	c.OperandStack.values[c.OperandStack.Len()-1] = value

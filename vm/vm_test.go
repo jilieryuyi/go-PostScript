@@ -41638,3 +41638,23 @@ func TestBindRejectsNestedProcedureWithoutChildStorage(t *testing.T) {
 		t.Fatalf("bind changed root procedure on nested failure: %#v, %v", got, err)
 	}
 }
+
+
+func TestCvlitRejectsProcedureWithoutChildStorage(t *testing.T) {
+	context, err := NewExecutionContext(4, 2, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry := NewStandardOperatorRegistry()
+	malformed := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}}
+	if err := context.OperandStack.Push(malformed); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("cvlit", context); err == nil || !strings.Contains(err.Error(), "cvlit procedure has no valid contents") {
+		t.Fatalf("cvlit malformed procedure error = %v", err)
+	}
+	got, err := context.OperandStack.Peek(0)
+	if err != nil || got.Kind != object.ProcedureKind || got.Identity != malformed.Identity || got.Children != nil {
+		t.Fatalf("cvlit changed malformed operand: %#v, %v", got, err)
+	}
+}
