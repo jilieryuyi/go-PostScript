@@ -19126,3 +19126,28 @@ func TestFileReadZeroLengthPreservesPushbackAndDeferredError(t *testing.T) {
 		t.Fatalf("Read after deferred error = %d, %q, %v; want 2, bc, nil", n, rest, err)
 	}
 }
+
+func TestFileReadZeroLengthPreservesUnreadEligibility(t *testing.T) {
+	file, err := NewFile(bytes.NewReader([]byte("x")), nil, nil, FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'x' {
+		t.Fatalf("initial Read = %d, %q, %v; want 1, x, nil", n, one[0], err)
+	}
+	if n, err := file.Read(nil); n != 0 || err != nil {
+		t.Fatalf("zero-length Read after data = %d, %v; want 0, nil", n, err)
+	}
+	if !file.canUnread || file.lastReadByte != 'x' {
+		t.Fatalf("zero-length Read changed last-byte state: canUnread=%v lastReadByte=%q; want true, x",
+			file.canUnread, file.lastReadByte)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte after zero-length Read: %v", err)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'x' {
+		t.Fatalf("Read unread byte = %d, %q, %v; want 1, x, nil", n, one[0], err)
+	}
+}
