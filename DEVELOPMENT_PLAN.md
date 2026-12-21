@@ -4109,3 +4109,12 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
 - [ ] Hosted CI reconciliation and fixes if needed.
 - Plan: docs/plans/2026-12-21-object-file-pushback-data-deferred-error-increment-1716.md.
+
+
+## Increment 1717 — larger pushback reads with deferred EOF
+- [x] Extend the existing data+EOF test to read the pushed-back final byte into a two-byte buffer.
+- [x] Assert exactly one byte is returned and the next read still returns EOF.
+- [x] Keep the regression case with existing EOF tests in object/object_test.go.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
+- [ ] Hosted CI reconciliation and fixes if needed.
+- Plan: docs/plans/2026-12-21-object-file-larger-pushback-deferred-eof-increment-1717.md.
