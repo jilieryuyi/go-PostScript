@@ -46499,3 +46499,172 @@ func TestArrayGetIntervalAccessModesAndViewRestrictionsAreAtomic(t *testing.T) {
 		})
 	}
 }
+
+
+func TestManagedArrayIntervalViewAloadAstoreAliasesAndAtomicity(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	integer := func(value int64) object.Object {
+		return object.Object{Kind: object.IntegerKind, Value: value}
+	}
+	newView := func(t *testing.T, ctx *ExecutionContext, backing *object.Array) *object.Array {
+		t.Helper()
+		for _, operand := range []object.Object{
+			{Kind: object.ArrayKind, Value: backing},
+			integer(1),
+			integer(2),
+		} {
+			if err := ctx.OperandStack.Push(operand); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := registry.Execute("getinterval", ctx); err != nil {
+			t.Fatalf("getinterval: %v", err)
+		}
+		result, err := ctx.OperandStack.Pop()
+		if err != nil {
+			t.Fatal(err)
+		}
+		view, ok := result.Value.(*object.Array)
+		if result.Kind != object.ArrayKind || !ok || view == nil || view.Len() != 2 {
+			t.Fatalf("getinterval result = %#v; want two-element managed view", result)
+		}
+		return view
+	}
+	newBacking := func() *object.Array {
+		return object.ArrayFrom([]object.Object{integer(10), integer(20), integer(30), integer(40)})
+	}
+	assertBacking := func(t *testing.T, backing *object.Array, want []int64) {
+		t.Helper()
+		for i, expected := range want {
+			got, err := backing.Get(i)
+			if err != nil || got.Kind != object.IntegerKind || got.Value != expected {
+				t.Fatalf("backing[%d] = %#v, %v; want %d", i, got, err, expected)
+			}
+		}
+	}
+
+	t.Run("aload reads through view and preserves its identity", func(t *testing.T) {
+		backing := newBacking()
+		ctx, err := NewExecutionContext(4, 2, 20)
+		if err != nil {
+			t.Fatal(err)
+		}
+		view := newView(t, ctx, backing)
+		if err := view.SetAccess(object.ReadOnly); err != nil {
+			t.Fatal(err)
+		}
+		viewObject := object.Object{Kind: object.ArrayKind, Value: view}
+		if err := ctx.OperandStack.Push(viewObject); err != nil {
+			t.Fatal(err)
+		}
+		if err := registry.Execute("aload", ctx); err != nil {
+			t.Fatalf("aload read-only interval: %v", err)
+		}
+		want := []object.Object{integer(20), integer(30), viewObject}
+		if !reflect.DeepEqual(ctx.OperandStack.values, want) {
+			t.Fatalf("aload stack = %#v; want %#v", ctx.OperandStack.values, want)
+		}
+		assertBacking(t, backing, []int64{10, 20, 30, 40})
+	})
+
+	t.Run("aload rejects inaccessible view without consuming operands", func(t *testing.T) {
+		for _, access := range []object.Access{object.ExecuteOnly, object.NoAccess} {
+			t.Run(fmt.Sprint(access), func(t *testing.T) {
+				backing := newBacking()
+				ctx, err := NewExecutionContext(4, 2, 20)
+				if err != nil {
+					t.Fatal(err)
+				}
+				view := newView(t, ctx, backing)
+				if err := view.SetAccess(access); err != nil {
+					t.Fatal(err)
+				}
+				if err := ctx.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: view}); err != nil {
+					t.Fatal(err)
+				}
+				before := append([]object.Object(nil), ctx.OperandStack.values...)
+				if err := registry.Execute("aload", ctx); err == nil {
+					t.Fatal("aload unexpectedly accepted inaccessible view")
+				}
+				if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+					t.Fatal("failed aload changed operand stack")
+				}
+				assertBacking(t, backing, []int64{10, 20, 30, 40})
+			})
+		}
+	})
+
+	t.Run("aload stack overflow is atomic for interval view", func(t *testing.T) {
+		backing := newBacking()
+		ctx, err := NewExecutionContext(4, 2, 3)
+		if err != nil {
+			t.Fatal(err)
+		}
+		view := newView(t, ctx, backing)
+		if err := ctx.OperandStack.Push(integer(99)); err != nil {
+			t.Fatal(err)
+		}
+		if err := ctx.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: view}); err != nil {
+			t.Fatal(err)
+		}
+		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		if err := registry.Execute("aload", ctx); !errors.Is(err, ErrStackOverflow) {
+			t.Fatalf("aload overflow = %v; want ErrStackOverflow", err)
+		}
+		if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+			t.Fatal("overflowing aload changed operand stack")
+		}
+		assertBacking(t, backing, []int64{10, 20, 30, 40})
+	})
+
+	t.Run("astore writes only through writable interval and retains destination", func(t *testing.T) {
+		backing := newBacking()
+		ctx, err := NewExecutionContext(4, 2, 20)
+		if err != nil {
+			t.Fatal(err)
+		}
+		view := newView(t, ctx, backing)
+		viewObject := object.Object{Kind: object.ArrayKind, Value: view}
+		for _, operand := range []object.Object{integer(71), integer(82), viewObject} {
+			if err := ctx.OperandStack.Push(operand); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := registry.Execute("astore", ctx); err != nil {
+			t.Fatalf("astore interval view: %v", err)
+		}
+		if len(ctx.OperandStack.values) != 1 || !reflect.DeepEqual(ctx.OperandStack.values[0], viewObject) {
+			t.Fatalf("astore result = %#v; want original interval view", ctx.OperandStack.values)
+		}
+		assertBacking(t, backing, []int64{10, 71, 82, 40})
+	})
+
+	t.Run("astore rejects restricted interval without changing backing or stack", func(t *testing.T) {
+		for _, access := range []object.Access{object.ReadOnly, object.ExecuteOnly, object.NoAccess} {
+			t.Run(fmt.Sprint(access), func(t *testing.T) {
+				backing := newBacking()
+				ctx, err := NewExecutionContext(4, 2, 20)
+				if err != nil {
+					t.Fatal(err)
+				}
+				view := newView(t, ctx, backing)
+				if err := view.SetAccess(access); err != nil {
+					t.Fatal(err)
+				}
+				for _, operand := range []object.Object{integer(71), integer(82), {Kind: object.ArrayKind, Value: view}} {
+					if err := ctx.OperandStack.Push(operand); err != nil {
+						t.Fatal(err)
+					}
+				}
+				before := append([]object.Object(nil), ctx.OperandStack.values...)
+				if err := registry.Execute("astore", ctx); err == nil {
+					t.Fatal("astore unexpectedly accepted restricted interval")
+				}
+				if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+					t.Fatal("failed astore changed operand stack")
+				}
+				assertBacking(t, backing, []int64{10, 20, 30, 40})
+			})
+		}
+	})
+}
