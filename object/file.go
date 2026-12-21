@@ -400,6 +400,20 @@ func (f *File) Close() error {
 	if f.closer != nil {
 		closeErr = f.closer.Close()
 	}
+
+	// A closed File no longer needs to retain host endpoints or buffered
+	// wrapper state. Release them even when Flush or Close failed.
+	f.reader = nil
+	f.writer = nil
+	f.closer = nil
+	f.sharedIO = false
+	f.eof = false
+	f.pendingErr = nil
+	f.pendingByte = 0
+	f.hasPending = false
+	f.lastReadByte = 0
+	f.canUnread = false
+
 	if flushErr != nil && closeErr != nil {
 		return errors.Join(flushErr, closeErr)
 	}
