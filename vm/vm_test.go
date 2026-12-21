@@ -28064,3 +28064,82 @@ func TestBindRejectsCyclicExecutableCompositesAndAllowsSharedReferences(t *testi
 		}
 	})
 }
+
+
+func TestBindTraversesReferenceBackedExecutableArraysAtomically(t *testing.T) {
+	newContext := func(t *testing.T) (*ExecutionContext, *OperatorRegistry) {
+		t.Helper()
+		context, err := NewExecutionContext(8, 4, 40)
+		if err != nil {
+			t.Fatal(err)
+		}
+		registry := NewStandardOperatorRegistry()
+		if _, err := NewInterpreter(context, registry, 16); err != nil {
+			t.Fatal(err)
+		}
+		return context, registry
+	}
+	executableAdd := object.Object{Kind: object.NameKind, Value: "add", Executable: true}
+
+	t.Run("binds reference-backed array contents", func(t *testing.T) {
+		context, registry := newContext(t)
+		array := object.ArrayFrom([]object.Object{executableAdd})
+		procedure := object.Object{Kind: object.ProcedureKind, Executable: true, Children: []object.Object{
+			{Kind: object.ArrayKind, Value: array, Executable: true},
+		}}
+		if err := context.OperandStack.Push(procedure); err != nil {
+			t.Fatal(err)
+		}
+		if err := registry.Execute("bind", context); err != nil {
+			t.Fatalf("bind reference-backed array: %v", err)
+		}
+		got, err := array.Get(0)
+		if err != nil || got.Kind != object.OperatorKind || got.Value != "add" {
+			t.Fatalf("reference-backed array item = %#v, %v; want bound add operator", got, err)
+		}
+	})
+
+	t.Run("detects reference-backed self cycle", func(t *testing.T) {
+		context, _ := newContext(t)
+		array := object.ArrayFrom([]object.Object{object.Object{Kind: object.NullKind}})
+		if err := array.Put(0, object.Object{Kind: object.ArrayKind, Value: array, Executable: true}); err != nil {
+			t.Fatal(err)
+		}
+		procedure := object.Object{Kind: object.ProcedureKind, Executable: true, Children: []object.Object{
+			{Kind: object.ArrayKind, Value: array, Executable: true},
+		}}
+		if err := context.OperandStack.Push(procedure); err != nil {
+			t.Fatal(err)
+		}
+		if err := operatorBind(context); err == nil || !strings.Contains(err.Error(), "cyclic") {
+			t.Fatalf("bind error = %v, want reference-cycle error", err)
+		}
+		got, err := array.Get(0)
+		if err != nil || got.Kind != object.ArrayKind || got.Value != array {
+			t.Fatalf("cyclic array changed on bind failure: %#v, %v", got, err)
+		}
+	})
+
+	t.Run("later read-only array failure does not partially bind earlier arrays", func(t *testing.T) {
+		context, _ := newContext(t)
+		first := object.ArrayFrom([]object.Object{executableAdd})
+		second := object.ArrayFrom([]object.Object{executableAdd})
+		if err := second.SetAccess(object.ReadOnly); err != nil {
+			t.Fatal(err)
+		}
+		procedure := object.Object{Kind: object.ProcedureKind, Executable: true, Children: []object.Object{
+			{Kind: object.ArrayKind, Value: first, Executable: true},
+			{Kind: object.ArrayKind, Value: second, Executable: true},
+		}}
+		if err := context.OperandStack.Push(procedure); err != nil {
+			t.Fatal(err)
+		}
+		if err := operatorBind(context); err == nil || !strings.Contains(err.Error(), "writable") {
+			t.Fatalf("bind error = %v, want writable-array error", err)
+		}
+		got, err := first.Get(0)
+		if err != nil || got.Kind != object.NameKind || got.Value != "add" {
+			t.Fatalf("earlier array was partially bound: %#v, %v", got, err)
+		}
+	})
+}
