@@ -3360,3 +3360,14 @@
 - [ ] Run targeted/full tests, gofmt, race, fuzz, Vet, and configured coverage gates; fix failures and continue.
 - [ ] Reconcile hosted CI for source and documentation commits.
 - Plan: docs/plans/2026-12-21-file-token-nested-composite-boundaries-increment-1639.md.
+
+
+## Increment 1640 — incomplete file-token composite failures
+- [x] Cover EOF in an unterminated array and procedure.
+- [x] Cover EOF in a parenthesized string, dictionary, and hex string.
+- [x] Verify each malformed/incomplete token returns an error without replacing or popping the original file operand.
+- [x] Verify EOF closes each file exactly once.
+- [x] Reuse vm/vm_test.go and vmCountingCloser; no additional test file/helper.
+- [ ] Run targeted/full tests, gofmt, race, fuzz, Vet, and configured coverage gates; fix failures and continue.
+- [ ] Reconcile hosted CI for source and documentation commits.
+- Plan: docs/plans/2026-12-21-incomplete-file-token-composites-increment-1640.md.
