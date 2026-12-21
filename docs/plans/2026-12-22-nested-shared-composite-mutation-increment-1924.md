@@ -17,4 +17,4 @@ Specify the boundary between Execute's structural rollback and mutations to shar
 - Regression coverage implementation: 100%.
 - Production code change: none. Execute rollback is structural; mutable composite payloads are reference-backed and are not deep-transactional. This test documents that boundary.
 - Validation: pending; no local test execution is claimed.
-- Test commit: pending.
+- Test commits: `ac56aba0a9372c575cb44acca213c671977d6b8d` (initial coverage), `90592ae2e80222a01136545152ba95281b99bab6` (API correction).
