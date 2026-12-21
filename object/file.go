@@ -149,7 +149,11 @@ func (f *File) Read(p []byte) (int, error) {
 			f.pendingByte = p[0]
 			f.hasPending = true
 			f.canUnread = false
-			return 0, fmt.Errorf("object: reader returned invalid count %d for buffer length %d", n, len(p)-1)
+			countErr := fmt.Errorf("object: reader returned invalid count %d for buffer length %d", n, len(p)-1)
+			if err != nil {
+				return 0, errors.Join(countErr, err)
+			}
+			return 0, countErr
 		}
 		if n > 0 {
 			f.lastReadByte = p[n]
@@ -194,7 +198,11 @@ func (f *File) Read(p []byte) (int, error) {
 		// A failed read cannot leave the previous successful byte eligible
 		// for UnreadByte; otherwise callers could replay stale input.
 		f.canUnread = false
-		return 0, fmt.Errorf("object: reader returned invalid count %d for buffer length %d", n, len(p))
+		countErr := fmt.Errorf("object: reader returned invalid count %d for buffer length %d", n, len(p))
+		if err != nil {
+			return 0, errors.Join(countErr, err)
+		}
+		return 0, countErr
 	}
 	if n > 0 {
 		f.lastReadByte = p[n-1]
