@@ -12,10 +12,14 @@ const (
 	NoAccess
 )
 
-// Array is a mutable, reference-backed sequence of PostScript objects. Slices share backing storage while retaining independent access attributes.
+// accessState is shared by aliases and views of one composite object.
+type accessState struct { access Access }
+
+// Array is a mutable, reference-backed sequence of PostScript objects.
+// Slices share both element storage and restrictive access state.
 type Array struct {
 	values []Object
-	access Access
+	state *accessState
 }
 
 // NewArray creates an array of the requested length, initialized with null objects.
@@ -27,12 +31,12 @@ func NewArray(length int) (*Array, error) {
 	for i := range values {
 		values[i] = Object{Kind: NullKind}
 	}
-	return &Array{values: values, access: ReadWrite}, nil
+	return &Array{values: values, state: &accessState{access: ReadWrite}}, nil
 }
 
 // ArrayFrom creates an array initialized from a copy of values.
 func ArrayFrom(values []Object) *Array {
-	return &Array{values: append([]Object(nil), values...), access: ReadWrite}
+	return &Array{values: append([]Object(nil), values...), state: &accessState{access: ReadWrite}}
 }
 
 func (a *Array) Len() int {
@@ -46,7 +50,8 @@ func (a *Array) Access() Access {
 	if a == nil {
 		return NoAccess
 	}
-	return a.access
+	if a.state == nil { return ReadWrite }
+	return a.state.access
 }
 
 // CanExecute reports whether execute access is permitted.
@@ -65,7 +70,8 @@ func (a *Array) SetAccess(access Access) error {
 	if !accessCanRestrict(a.Access(), access) {
 		return fmt.Errorf("object: array access cannot be increased from %d to %d", a.Access(), access)
 	}
-	a.access = access
+	if a.state == nil { a.state = &accessState{access: a.Access()} }
+	a.state.access = access
 	return nil
 }
 
@@ -123,7 +129,7 @@ func (a *Array) Slice(start, end int) (*Array, error) {
 	if start < 0 || end < start || end > len(a.values) {
 		return nil, fmt.Errorf("object: invalid array slice [%d,%d) for length %d", start, end, len(a.values))
 	}
-	return &Array{values: a.values[start:end:end], access: a.access}, nil
+	return &Array{values: a.values[start:end:end], state: a.state}, nil
 }
 
 func (a *Array) Values() ([]Object, error) {
@@ -333,5 +339,13 @@ func ArrayView(values []Object, access Access) (*Array, error) {
 	if access > NoAccess {
 		return nil, fmt.Errorf("object: invalid access mode %d", access)
 	}
-	return &Array{values: values, access: access}, nil
+	return &Array{values: values, state: &accessState{access: access}}, nil
+}
+
+// ArrayViewForIdentity creates an array view over procedure storage and shares
+// the procedure's access state, so later restrictions apply to every alias.
+func ArrayViewForIdentity(values []Object, identity *Identity) (*Array, error) {
+	if identity == nil { return nil, fmt.Errorf("object: nil procedure identity") }
+	if identity.state == nil { identity.state = &accessState{access: identity.access} }
+	return &Array{values: values, state: identity.state}, nil
 }
