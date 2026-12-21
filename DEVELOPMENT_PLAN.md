@@ -3371,3 +3371,14 @@
 - [ ] Run targeted/full tests, gofmt, race, fuzz, Vet, and configured coverage gates; fix failures and continue.
 - [ ] Reconcile hosted CI for source and documentation commits.
 - Plan: docs/plans/2026-12-21-incomplete-file-token-composites-increment-1640.md.
+
+
+## Increment 1641 — mismatched file-token closing delimiters
+- [x] Cover an array closed by a parenthesis.
+- [x] Cover a procedure closed by a bracket.
+- [x] Cover a dictionary closed by a bracket.
+- [x] Verify malformed tokens return errors, preserve the original file operand, and close the file exactly once at EOF.
+- [x] Extend the existing vm/vm_test.go file-token failure table; add no test files or helpers.
+- [ ] Run targeted/full tests, gofmt, race, fuzz, Vet, and configured coverage gates; fix failures and continue.
+- [ ] Reconcile hosted CI for source and documentation commits.
+- Plan: docs/plans/2026-12-21-mismatched-file-token-delimiters-increment-1641.md.
