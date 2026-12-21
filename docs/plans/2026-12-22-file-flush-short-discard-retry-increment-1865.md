@@ -13,4 +13,10 @@ Cover the short-count branch of File.Flush's buffered-input discard: Discard con
 - [x] Add regression coverage in object/object_test.go.
 - [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI; repair failures.
 
+## Validation status
+- Go CI #5261 (`50863828867`) covers regression commit `faf5f5d7`; its `test` job is queued with no executed steps. Earlier #5260, #5259, #5258, #5257, #5256, #5253, #5252, and #5250 are also queued with no executed steps.
+- Local Go validation remains blocked by the previously observed inability to resolve github.com; gofmt and tests have not been run. No pass is claimed.
+
+Status: regression coverage committed; validation pending.
+
 Status: regression coverage committed; validation pending.
