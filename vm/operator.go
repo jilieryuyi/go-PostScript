@@ -2622,21 +2622,22 @@ func operatorFileToken(c *ExecutionContext, value object.Object) error {
 		return fmt.Errorf("vm: token: file is not readable")
 	}
 	stack := c.OperandStack
-	// A successful file token leaves token, file, and true. Reserve the
-	// maximum result growth before consuming any input bytes.
-	if stack.Len() > stack.limit-2 {
+	// A successful file token replaces the file with the scanned object and
+	// appends true. Reserve that one additional stack slot before reading.
+	if stack.Len() >= stack.limit {
 		return ErrStackOverflow
 	}
 	tokenObject, found, err := scanFileToken(file)
 	if err != nil {
 		return fmt.Errorf("vm: token: %w", err)
 	}
+	base := stack.Len() - 1
 	if !found {
-		stack.values = append(stack.values, object.Object{Kind: object.BooleanKind, Value: false})
+		stack.values[base] = object.Object{Kind: object.BooleanKind, Value: false}
 		return nil
 	}
-	// The file remains below the parsed object, followed by true.
-	stack.values = append(stack.values, tokenObject, object.Object{Kind: object.BooleanKind, Value: true})
+	stack.values[base] = tokenObject
+	stack.values = append(stack.values, object.Object{Kind: object.BooleanKind, Value: true})
 	return nil
 }
 
