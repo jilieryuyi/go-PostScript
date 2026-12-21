@@ -27966,3 +27966,41 @@ func TestSearchOperatorsRejectIncompleteContexts(t *testing.T) {
 		})
 	}
 }
+
+
+func TestBindRejectsMissingDictionaryContextAtomically(t *testing.T) {
+	t.Run("helper rejects nil context", func(t *testing.T) {
+		_, err := bindChildren(nil, []object.Object{{Kind: object.NameKind, Value: "add", Executable: true}})
+		if err == nil {
+			t.Fatal("bindChildren accepted nil context")
+		}
+	})
+	t.Run("helper rejects missing dictionary stack", func(t *testing.T) {
+		context := &ExecutionContext{}
+		_, err := bindChildren(context, []object.Object{{Kind: object.NameKind, Value: "add", Executable: true}})
+		if err == nil {
+			t.Fatal("bindChildren accepted missing dictionary stack")
+		}
+	})
+	t.Run("operator preserves procedure", func(t *testing.T) {
+		context, err := NewExecutionContext(4, 2, 20)
+		if err != nil {
+			t.Fatal(err)
+		}
+		context.DictionaryStack = nil
+		procedure := object.Object{Kind: object.ProcedureKind, Executable: true, Children: []object.Object{
+			{Kind: object.NameKind, Value: "add", Executable: true},
+		}}
+		if err := context.OperandStack.Push(procedure); err != nil {
+			t.Fatal(err)
+		}
+		if err := operatorBind(context); err == nil {
+			t.Fatal("bind accepted missing dictionary stack")
+		}
+		got, err := context.OperandStack.Peek(0)
+		if err != nil || got.Kind != object.ProcedureKind || len(got.Children) != 1 ||
+			got.Children[0].Kind != object.NameKind || got.Children[0].Value != "add" {
+			t.Fatalf("bind changed procedure on failure: %#v, %v", got, err)
+		}
+	})
+}
