@@ -1588,3 +1588,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] No concrete defect or uncovered boundary found; no duplicate tests added.
 - [ ] Hosted CI #5354 remains queued; local validation not run.
 - Audit: docs/plans/2026-12-22-dictionary-operator-consistency-audit-increment-1950.md.
+
+## Increment 1951 — INTEGRATION REGRESSION ADDED / CI PENDING
+- [x] Complete parsed-source execution pipeline covered for nested dictionary lifecycle.
+- [x] Added two cases for undef/outer binding restoration and nearest-binding store semantics.
+- [x] Consolidated tests in vm/vm_test.go.
+- [ ] Hosted CI run not yet visible; local validation not run.
+- Commit: 93397457037dbd0d6b725a4cd13fa648697d883d.
+- Archive: docs/plans/2026-12-22-parsed-source-dictionary-lifecycle-increment-1951.md.
