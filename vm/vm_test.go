@@ -3569,6 +3569,69 @@ func TestArrayCopyMalformedPayloadsPreserveOperandsAndDestination(t *testing.T) 
 	}
 }
 
+// TestStringCopyLengthBoundaries verifies empty, exact-fit, and undersized
+// destination behavior while preserving the destination tail and operands.
+func TestStringCopyLengthBoundaries(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		name          string
+		source        string
+		destination   string
+		want          string
+		wantError     bool
+	}{
+		{name: "empty source", source: "", destination: "keep", want: "keep"},
+		{name: "exact fit", source: "abcd", destination: "WXYZ", want: "abcd"},
+		{name: "undersized destination", source: "abc", destination: "XY", want: "XY", wantError: true},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := object.StringFromText(tc.source)
+			destination := object.StringFromText(tc.destination)
+			observer, err := destination.Slice(0, destination.Len())
+			if err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(4, 2, 20)
+			if err != nil {
+				t.Fatal(err)
+			}
+			sourceObject := object.Object{Kind: object.StringKind, Value: source}
+			destinationObject := object.Object{Kind: object.StringKind, Value: destination}
+			if err := context.OperandStack.Push(sourceObject); err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(destinationObject); err != nil {
+				t.Fatal(err)
+			}
+			before := append([]object.Object(nil), context.OperandStack.values...)
+			err = registry.Execute("copy", context)
+			if tc.wantError {
+				if err == nil || !strings.Contains(err.Error(), "exceeds destination length") {
+					t.Fatalf("copy error = %v; want destination length error", err)
+				}
+				if !reflect.DeepEqual(context.OperandStack.values, before) {
+					t.Fatal("failed copy changed operand stack")
+				}
+			} else {
+				if err != nil {
+					t.Fatalf("copy: %v", err)
+				}
+				if context.OperandStack.Len() != 1 {
+					t.Fatalf("successful copy stack depth = %d; want 1", context.OperandStack.Len())
+				}
+				got, popErr := context.OperandStack.Pop()
+				if popErr != nil || got.Value != destination {
+					t.Fatalf("copy result = %#v, %v; want original destination", got, popErr)
+				}
+			}
+			if got, textErr := observer.Text(); textErr != nil || got != tc.want {
+				t.Fatalf("destination after copy = %q, %v; want %q", got, textErr, tc.want)
+			}
+		})
+	}
+}
+
 func TestArrayCopyRejectsShortDestinationWithoutConsumingOperands(t *testing.T) {
 	context, _ := NewExecutionContext(8, 2, 30)
 	source := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}, {Kind: object.IntegerKind, Value: int64(2)}})

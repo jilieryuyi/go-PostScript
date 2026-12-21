@@ -5788,3 +5788,9 @@
 - Moved String copy destination write-access validation ahead of source reads, matching Array copy precedence.
 - Added ReadOnly destination + ExecuteOnly source regression; asserts exact error precedence, unchanged stack, and unchanged destination bytes.
 - Local Go validation unavailable; hosted CI pending.
+
+
+## 2026-12-22 — Increment 1981
+- Added table-driven String copy boundary regressions for empty source, exact fit, and insufficient destination capacity.
+- Verified successful destination identity, failure stack atomicity, and destination content preservation.
+- Local Go validation unavailable; hosted CI pending.
