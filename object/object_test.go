@@ -20136,6 +20136,57 @@ func TestFileReadWriteSharedFlushDefersPublishedBytesBehindPendingReadError(t *t
 	}
 }
 
+func TestFileReadWriteCloseAfterFlushDeferredReadErrorReleasesState(t *testing.T) {
+	readErr := errors.New("shared read failed before close")
+	closeErr := errors.New("shared endpoint close failed")
+	stream := &sharedFlushAppendStream{
+		readable: []byte("old"),
+		staged:   []byte("new"),
+		readErr:  readErr,
+		closeErr: closeErr,
+	}
+	file, err := NewFile(stream, stream, stream, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var data [3]byte
+	if n, err := file.Read(data[:]); n != 3 || err != nil || string(data[:]) != "old" {
+		t.Fatalf("initial data+error Read = %d, %q, %v; want 3, old, nil", n, data[:], err)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte before Flush: %v", err)
+	}
+	if err := file.Flush(); !errors.Is(err, readErr) {
+		t.Fatalf("Flush = %v; want deferred read error", err)
+	}
+	if !file.hasPending || file.pendingErr != readErr || file.pendingByte != 'd' {
+		t.Fatalf("pre-Close input state: pending=%v byte=%q err=%v; want preserved pushback and read error",
+			file.hasPending, file.pendingByte, file.pendingErr)
+	}
+
+	if err := file.Close(); !errors.Is(err, closeErr) {
+		t.Fatalf("Close = %v; want underlying close error", err)
+	}
+	if stream.flushes != 2 || stream.closeCalls != 1 || stream.closeReadable != "new" {
+		t.Fatalf("endpoint lifecycle: flushes=%d closeCalls=%d closeReadable=%q; want 2, 1, new",
+			stream.flushes, stream.closeCalls, stream.closeReadable)
+	}
+	if !file.IsClosed() || file.reader != nil || file.writer != nil || file.closer != nil ||
+		file.sharedIO || file.eof || file.pendingErr != nil || file.pendingByte != 0 ||
+		file.hasPending || file.canUnread || file.lastReadByte != 0 {
+		t.Fatalf("state after Close: closed=%v reader=%v writer=%v closer=%v shared=%v eof=%v pendingErr=%v pendingByte=%q hasPending=%v canUnread=%v lastReadByte=%q; want terminal cleared state",
+			file.IsClosed(), file.reader, file.writer, file.closer, file.sharedIO, file.eof,
+			file.pendingErr, file.pendingByte, file.hasPending, file.canUnread, file.lastReadByte)
+	}
+	if err := file.Close(); err != nil {
+		t.Fatalf("idempotent Close = %v; want nil", err)
+	}
+	if stream.closeCalls != 1 {
+		t.Fatalf("underlying Close calls after retry = %d; want 1", stream.closeCalls)
+	}
+}
+
 func TestFileReadWriteSharedFailedFlushPreservesPushbackAfterPublishingBytes(t *testing.T) {
 	flushErr := errors.New("shared output flush failed after publishing pushed-back input")
 	stream := &sharedFlushAppendStream{
