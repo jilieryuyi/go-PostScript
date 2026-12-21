@@ -19756,3 +19756,47 @@ func TestFileReadWriteSharedRepeatedPartialFlushRetriesDoNotDuplicateBytes(t *te
 	}
 }
 
+func TestFileReadWriteSharedEmptyFlushThenWriteAndFlushDrainsNewBytes(t *testing.T) {
+	stream := &sharedFlushAppendStream{readable: []byte("old")}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var data [3]byte
+	if n, err := file.Read(data[:]); n != 3 || err != nil || string(data[:n]) != "old" {
+		t.Fatalf("initial Read = %d, %q, %v; want 3, old, nil", n, data[:n], err)
+	}
+	if n, err := file.Read(data[:]); n != 0 || err != io.EOF {
+		t.Fatalf("initial EOF = %d, %v; want EOF", n, err)
+	}
+	if err := file.Flush(); err != nil {
+		t.Fatalf("empty Flush at EOF: %v", err)
+	}
+	if stream.flushes != 1 || !file.eof || file.pendingErr != io.EOF {
+		t.Fatalf("after empty Flush: flushes=%d eof=%v pendingErr=%v; want 1 and stable EOF", stream.flushes, file.eof, file.pendingErr)
+	}
+
+	if n, err := file.Write([]byte("new")); n != 3 || err != nil {
+		t.Fatalf("Write after empty Flush = %d, %v; want 3, nil", n, err)
+	}
+	if file.eof || file.pendingErr == io.EOF {
+		t.Fatalf("Write did not invalidate EOF after empty Flush: eof=%v pendingErr=%v", file.eof, file.pendingErr)
+	}
+	if err := file.Flush(); err != nil {
+		t.Fatalf("Flush after Write: %v", err)
+	}
+	if stream.flushes != 2 || len(stream.readable) != 0 || len(stream.staged) != 0 {
+		t.Fatalf("after second Flush: flushes=%d readable=%q staged=%q; want 2 and empty buffers", stream.flushes, stream.readable, stream.staged)
+	}
+	if got := string(stream.readBytes); got != "oldnew" {
+		t.Fatalf("bytes consumed by shared endpoint = %q; want oldnew exactly once", got)
+	}
+	if !file.eof || file.pendingErr != io.EOF {
+		t.Fatalf("state after second Flush = eof:%v pendingErr:%v; want stable EOF", file.eof, file.pendingErr)
+	}
+	if file.IsClosed() {
+		t.Fatal("Flush closed the shared ReadWrite file")
+	}
+}
+
