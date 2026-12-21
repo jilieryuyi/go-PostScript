@@ -6261,3 +6261,11 @@
 - No production change was justified; no new test file was created.
 - Test commit: 416b5bd5f843860283dc2f094ca7106196b8fdf7; formatting follow-up: aaff776b29f6002f3cd5c1366de6141e4240d40d. Plan archive: docs/plans/2026-12-22-closefile-terminal-error-retry-increment-2067.md.
 - Runtime tests not executed; hosted CI result pending.
+
+## 2026-12-22 — Increment 2068
+- Audited the closed-file branches of read, write, bytesavailable, flushfile, closefile, rcheck, and wcheck.
+- Added a table-driven regression in vm/vm_test.go: rcheck/wcheck return false; read returns false without disturbing lower operands; write, bytesavailable, and flushfile return errors with operands unchanged; closefile is idempotent and consumes only the file operand.
+- Existing operator and File implementations already satisfy the matrix; no production change was justified.
+- Kept all coverage in vm/vm_test.go. Test commit: 2b448edd0c92d2ed9e8b50a4c479986fee8d7654; formatting follow-up: 9892620adab2d84d1cd4eeecae8ea2f7d16c8f92.
+- Runtime tests not executed; hosted CI pending.
+- Plan archive: docs/plans/2026-12-22-closed-file-operator-matrix-increment-2068.md.
