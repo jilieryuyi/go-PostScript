@@ -4414,3 +4414,10 @@
 - [x] Transient input Flush error recovery/retry regression added.
 - [ ] Formatting, execution gates, and hosted CI validation.
 - Plan: docs/plans/2026-12-21-object-file-input-flush-recovery-increment-1726.md.
+
+
+## Increment 1727 — IMPLEMENTED / CI PENDING
+- [x] Shared ReadWrite EOF recovery and availability transitions audited.
+- [x] Existing shared EOF test extended to verify BytesAvailable before/after append and after EOF is re-observed.
+- [ ] Formatting, execution gates, and hosted CI validation.
+- Plan: docs/plans/2026-12-21-object-file-shared-eof-availability-increment-1727.md.
