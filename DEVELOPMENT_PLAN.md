@@ -3758,3 +3758,5 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
 - [ ] Hosted CI reconciliation and fixes if needed.
 - Plan: `docs/plans/2026-12-21-vm-bos-short-reads-increment-1680.md`.
+
+- [x] Review correction: use the void-returning `OperandStack.Clear()` API.
