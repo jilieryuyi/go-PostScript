@@ -5451,3 +5451,14 @@
 - 测试提交：`a69f3d561b977922135a79d6757677a63f185353`。该提交的 workflow 查询暂未返回运行记录，CI 验收待定。
 - 旧 CI #4317 的唯一失败为旧源码 SHA 上的 gofmt 检查；当前 `vm/vm_test.go` 已包含格式归一后的内容。本轮未执行本地 Go 测试，不宣称验证通过。
 - 计划归档：docs/plans/2026-12-22-file-write-operator-semantics-increment-1946.md。
+
+
+## 2026-12-22 — Increment 1947: cvs/cvrs conversion semantics audit
+- 审计 `cvs` 对 null、整数、实数（含 NaN/±Infinity）、布尔值、可执行/立即求值/字面名称及字符串的格式化路径。
+- 审计实数 shortest-round-trip 格式、特殊值拼写、字面名称前缀，以及字符串读取权限校验。
+- 审计 `cvrs` 整数和 radix [2,36] 校验、负数和 MinInt64 转换；现有测试已覆盖二进制、十六进制、base36 等。
+- 审计目标字符串的写权限、容量预检、前缀 view 共享 backing storage、尾部保留和失败原子性。
+- 在现有 `vm/vm_test.go` 中新增 `TestCVSFormatsSupportedScalarAndNameObjects`，覆盖支持的 scalar/name/string 成功路径并检查精确文本、返回前缀长度及未改写的缓冲区后缀；未新增测试文件。
+- 测试提交：`08f4498507bb4dfedd4177638a33b06b209ed66d`。该提交的 workflow 查询暂未返回运行记录；此前 #5348/#5349 仍 queued。
+- 本轮未执行本地 Go 测试，不宣称 gofmt、Race、Fuzz 或 Vet 已通过。
+- 计划归档：docs/plans/2026-12-22-cvs-cvrs-conversion-semantics-increment-1947.md。
