@@ -897,3 +897,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Reused object/object_test.go; no new test file or production change.
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, coverage, and hosted CI.
 - Plan: `docs/plans/2026-12-22-file-pushback-deferred-error-larger-buffer-increment-1842.md`.
+
+## Increment 1843 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added regression for UnreadByte after data+io.EOF, followed by a larger-buffer Read.
+- [x] Verified BytesAvailable includes the pushed-back byte while EOF is latched.
+- [x] Verified pushback is delivered before deferred EOF and EOF remains stable thereafter.
+- [x] Reused object/object_test.go; no new test file or production change.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, coverage, and hosted CI.
+- Plan: `docs/plans/2026-12-22-file-pushback-deferred-eof-larger-buffer-increment-1843.md`.
