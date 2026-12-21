@@ -2514,7 +2514,7 @@ func operatorIndex(c *ExecutionContext) error {
 		return err
 	}
 	if n < 0 || n >= int64(c.OperandStack.Len()-1) {
-		return fmt.Errorf("vm: index %d exceeds available operands", n)
+		return fmt.Errorf("vm: index: rangecheck: index %d exceeds available operands", n)
 	}
 	value, _ := c.OperandStack.Peek(int(n) + 1)
 	_, _ = c.OperandStack.Pop()
@@ -2542,7 +2542,7 @@ func operatorRoll(c *ExecutionContext) error {
 		return err
 	}
 	if n < 0 || n > int64(c.OperandStack.Len()-2) {
-		return fmt.Errorf("vm: roll count %d exceeds available operands", n)
+		return fmt.Errorf("vm: roll: rangecheck: count %d exceeds available operands", n)
 	}
 	_, _ = c.OperandStack.Pop()
 	_, _ = c.OperandStack.Pop()
