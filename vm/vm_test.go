@@ -3979,6 +3979,54 @@ func TestSearchPreflightsResultStackCapacity(t *testing.T) {
 	}
 }
 
+// TestStringPutIntervalOverlappingViewsUseSourceSnapshots verifies putinterval
+// copies from a detached source snapshot for overlapping String.Slice views.
+func TestStringPutIntervalOverlappingViewsUseSourceSnapshots(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		name       string
+		start      int
+		sourceFrom int
+		sourceTo   int
+		want       string
+	}{
+		{name: "shift right", start: 1, sourceFrom: 0, sourceTo: 3, want: "aab c"},
+		{name: "shift left", start: 0, sourceFrom: 1, sourceTo: 4, want: "bcd d"},
+		{name: "same range", start: 0, sourceFrom: 0, sourceTo: 4, want: "abcd"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			base := object.StringFromText("abcd")
+			source, err := base.Slice(tc.sourceFrom, tc.sourceTo)
+			if err != nil {
+				t.Fatal(err)
+			}
+			ctx, err := NewExecutionContext(6, 2, 20)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, operand := range []object.Object{
+				{Kind: object.StringKind, Value: base},
+				{Kind: object.IntegerKind, Value: int64(tc.start)},
+				{Kind: object.StringKind, Value: source},
+			} {
+				if err := ctx.OperandStack.Push(operand); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if err := registry.Execute("putinterval", ctx); err != nil {
+				t.Fatalf("putinterval: %v", err)
+			}
+			if got, err := base.Text(); err != nil || got != tc.want {
+				t.Fatalf("base after overlapping putinterval = %q, err=%v; want %q", got, err, tc.want)
+			}
+			if ctx.OperandStack.Len() != 0 {
+				t.Fatalf("successful putinterval left %d operands", ctx.OperandStack.Len())
+			}
+		})
+	}
+}
+
 func TestStringPutIntervalAndEmptySearch(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	context, _ := NewExecutionContext(12, 2, 100)
