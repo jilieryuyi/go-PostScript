@@ -4993,3 +4993,9 @@
 - Verified the unread byte is returned alone, deferred EOF is not lost, and repeated reads remain at EOF.
 - Reused object/object_test.go; no production change or additional test file.
 - Test execution, race/fuzz/Vet/coverage, and hosted CI validation remain pending.
+
+## 2026-12-22 — Increment 1844: ReadWrite shared-endpoint EOF recovery
+- Added a regression using one bytes.Buffer as both reader and writer.
+- Verified the file observes EOF after consuming initial data, successfully appends new data, clears the EOF latch, reads the appended byte, and observes EOF again.
+- Reused object/object_test.go; no production change or additional test file.
+- Test execution, race/fuzz/Vet/coverage, and hosted CI validation remain pending.
