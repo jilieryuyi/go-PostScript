@@ -2726,3 +2726,10 @@
 - Added explicit checks for execution context, operand stack, and execution stack.
 - Added consolidated table-driven regression cases in vm/vm_test.go.
 - Hosted CI pending.
+
+
+## 2026-12-21 — Increment 1573 control-flow context guards
+- Audited if, ifelse, repeat, loop, exit, stop, and stopped direct-call paths.
+- Fixed nil-context dereference in activeExecutionStack and added operand-stack checks before reads.
+- Added table-driven nil-context and missing-operand-stack tests to existing vm/vm_test.go.
+- Hosted formatting and full CI validation pending.
