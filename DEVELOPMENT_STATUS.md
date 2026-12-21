@@ -913,3 +913,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Reused object/object_test.go; no new test file or production change.
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, coverage, and hosted CI.
 - Plan: `docs/plans/2026-12-22-file-readwrite-appended-data-after-eof-increment-1844.md`.
+
+## Increment 1845 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added regression for zero-length writes on a shared ReadWrite endpoint after EOF.
+- [x] Asserted exact EOF/pushback state remains unchanged after Write(nil).
+- [x] Verified a later successful append clears EOF and exposes the new byte.
+- [x] Reused object/object_test.go; no new test file or production change.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, coverage, and hosted CI.
+- Plan: `docs/plans/2026-12-22-file-readwrite-zero-length-write-eof-increment-1845.md`.
