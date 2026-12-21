@@ -701,3 +701,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Formatting, Go tests, and quality gates pending.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: \`docs/plans/2026-12-22-vm-readline-cross-operator-transient-error-recovery-increment-1807.md\`.
+
+
+## Increment 1808 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added transient readline CR-lookahead error recovery cases followed by \`read\` and \`readstring\`.
+- [x] Asserted unchanged operands after error, exact subsequent bytes, and no premature file close.
+- [x] Reused \`vm/vm_test.go\`; no production change or additional test file.
+- [ ] Formatting, Go tests, and quality gates pending.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: \`docs/plans/2026-12-22-vm-readline-recovery-read-operators-increment-1808.md\`.

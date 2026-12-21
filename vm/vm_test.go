@@ -30517,6 +30517,102 @@ func (c *vmCountingCloser) Close() error {
 
 
 
+func TestReadLineErrorThenReadOperatorsRecoverStream(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		operator   string
+		wantBytes  string
+	}{
+		{name: "read", operator: "read", wantBytes: "Z"},
+		{name: "readstring", operator: "readstring", wantBytes: "Z "},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			readErr := errors.New("readline CR lookahead transient failure before " + tc.operator)
+			reader := &vmRecoveringErrorReader{
+				data: []byte("a\rZ "), err: readErr, bytesToError: 2,
+			}
+			closer := &vmCountingCloser{}
+			file, err := object.NewFile(reader, nil, closer, object.FileReadOnly)
+			if err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(8, 4, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
+			if err != nil {
+				t.Fatal(err)
+			}
+			fileObject := object.Object{Kind: object.FileKind, Value: file}
+			target := object.NewString([]byte("unchanged"))
+			targetObject := object.Object{Kind: object.StringKind, Value: target}
+			readLineProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "readline", Executable: true}}}
+			readProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: tc.operator, Executable: true}}}
+
+			if err := context.OperandStack.Push(fileObject); err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.NewString(make([]byte, 8))}); err != nil {
+				t.Fatal(err)
+			}
+			before := append([]object.Object(nil), context.OperandStack.values...)
+			if err := interpreter.Execute(readLineProgram); !errors.Is(err, readErr) {
+				t.Fatalf("readline first attempt = %v; want %v", err, readErr)
+			}
+			if !reflect.DeepEqual(context.OperandStack.values, before) {
+				t.Fatalf("readline operands after transient error = %#v; want unchanged %#v", context.OperandStack.values, before)
+			}
+			if file.IsClosed() || closer.calls != 0 {
+				t.Fatalf("file lifecycle after transient error = closed %v / %d; want open / 0", file.IsClosed(), closer.calls)
+			}
+
+			context.OperandStack.Clear()
+			if err := context.OperandStack.Push(fileObject); err != nil {
+				t.Fatal(err)
+			}
+			if tc.operator == "readstring" {
+				if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.NewString(make([]byte, len(tc.wantBytes)))}); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if err := interpreter.Execute(readProgram); err != nil {
+				t.Fatalf("%s after readline transient error: %v", tc.operator, err)
+			}
+			if context.OperandStack.Len() != 2 {
+				t.Fatalf("%s stack = %#v; want result and true", tc.operator, context.OperandStack.values)
+			}
+			result, flag := context.OperandStack.values[0], context.OperandStack.values[1]
+			if flag.Kind != object.BooleanKind || flag.Value != true {
+				t.Fatalf("%s completion flag = %#v; want true", tc.operator, flag)
+			}
+			var got string
+			if tc.operator == "read" {
+				if result.Kind != object.IntegerKind || result.Value != int64('Z') {
+					t.Fatalf("read after readline error = %#v; want byte Z", result)
+				}
+				got = string([]byte{byte(result.Value.(int64))})
+			} else {
+				if result.Kind != object.StringKind {
+					t.Fatalf("readstring result kind = %v; want string", result.Kind)
+				}
+				gotBytes, textErr := result.Value.(*object.String).Bytes()
+				if textErr != nil {
+					t.Fatal(textErr)
+				}
+				got = string(gotBytes)
+			}
+			if got != tc.wantBytes {
+				t.Fatalf("%s after readline error = %q; want %q", tc.operator, got, tc.wantBytes)
+			}
+			if file.IsClosed() || closer.calls != 0 {
+				t.Fatalf("file lifecycle after recovered %s = closed %v / %d; want open / 0", tc.operator, file.IsClosed(), closer.calls)
+			}
+		})
+	}
+}
+
+
 func TestReadLineErrorThenTokenRecoversStream(t *testing.T) {
 	readErr := errors.New("readline CR lookahead transient failure before token")
 	reader := &vmRecoveringErrorReader{

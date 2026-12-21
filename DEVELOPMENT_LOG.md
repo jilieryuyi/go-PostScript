@@ -4829,3 +4829,11 @@
 - Asserted stack and target string remain unchanged on error, token reads the expected next name, and the file stays open.
 - Reused vm/vm_test.go; no production change or additional test file.
 - Validation and hosted CI pending; no test success is claimed.
+
+
+## 2026-12-22 — Increment 1808: readline recovery through read operators
+- Audited existing bare-CR pushback and bytesavailable tests to avoid repeating covered behavior.
+- Added cases where readline returns a one-shot CR-lookahead I/O error and a subsequent read or readstring resumes the same stream.
+- Asserted the failed readline preserves operands, the subsequent operation receives exact expected bytes, and the file remains open.
+- Reused vm/vm_test.go; no production change or additional test file.
+- Validation and hosted CI pending; no test success is claimed.
