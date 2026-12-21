@@ -2799,3 +2799,6 @@
 
 ## 2026-12-21 — Increment 1582
 - Added VM integration coverage for bind rejecting cyclic executable arrays originating from Binary Object Sequence conversion, preserving both array identity and the procedure operand on failure.
+
+## 2026-12-21 — Increment 1583
+- Extended the existing reference-backed bind test group with repeated-reference and overlapping-slice alias cases; no new test file created.
