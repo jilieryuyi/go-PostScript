@@ -2653,3 +2653,9 @@
 - Added the adjacent representable float below -2^63 to prove out-of-range values remain distinct.
 - Reused vm/vm_test.go; no production change and no new test file.
 - Hosted CI validation pending.
+
+
+## 2026-12-21 — CI formatting repair after Increment 1562
+- Inspected hosted CI #4023: the Go formatting step failed and the test step was skipped; coverage reports alone do not constitute test-suite validation.
+- Reformatted compact one-line if/for statements across the existing vm/vm_test.go, retaining the single consolidated VM test file.
+- No production behavior change and no new test file. A fresh hosted run is required for the final source SHA.

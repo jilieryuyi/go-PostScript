@@ -3011,3 +3011,8 @@
 - [x] Tests remain in vm/vm_test.go; no new test file or production code change.
 - [ ] Focused VM tests and full Go test suite.
 - [ ] Hosted CI acceptance.
+
+### CI follow-up
+- [x] Run #4023 identified a Go formatting failure; test step was skipped, so it is not a test failure result.
+- [x] Applied formatting cleanup to the consolidated vm/vm_test.go on main.
+- [ ] Await a hosted CI run on the formatting-fix commit.

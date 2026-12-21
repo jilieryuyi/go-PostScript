@@ -26230,20 +26230,34 @@ func TestIndexOperatorBoundariesAndFailureAtomicity(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			context, err := NewExecutionContext(8, 2, 30)
-			if err != nil { t.Fatal(err) }
-			for _, value := range test.values { if err := context.OperandStack.Push(value); err != nil { t.Fatal(err) } }
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, value := range test.values { if err := context.OperandStack.Push(value); err != nil {
+				t.Fatal(err) }
+			}
 			before := append([]object.Object(nil), context.OperandStack.values...)
 			err = registry.Execute("index", context)
 			if test.wantErr {
-				if err == nil { t.Fatal("invalid index unexpectedly succeeded") }
-				if !reflect.DeepEqual(context.OperandStack.values, before) { t.Fatal("failed index changed operand stack") }
+				if err == nil {
+					t.Fatal("invalid index unexpectedly succeeded")
+				}
+				if !reflect.DeepEqual(context.OperandStack.values, before) {
+					t.Fatal("failed index changed operand stack")
+				}
 				return
 			}
-			if err != nil { t.Fatal(err) }
-			if context.OperandStack.Len() != len(test.wantStack) { t.Fatalf("stack depth=%d, want %d", context.OperandStack.Len(), len(test.wantStack)) }
+			if err != nil {
+				t.Fatal(err)
+			}
+			if context.OperandStack.Len() != len(test.wantStack) {
+				t.Fatalf("stack depth=%d, want %d", context.OperandStack.Len(), len(test.wantStack))
+			}
 			for i, want := range test.wantStack {
 				got, err := context.OperandStack.At(i)
-				if err != nil || got.Kind != object.IntegerKind || got.Value != want { t.Fatalf("stack[%d]=%#v, %v; want %d", i, got, err, want) }
+				if err != nil || got.Kind != object.IntegerKind || got.Value != want {
+					t.Fatalf("stack[%d]=%#v, %v; want %d", i, got, err, want)
+				}
 			}
 		})
 	}
@@ -26269,13 +26283,23 @@ func TestRollOperatorRotationBoundariesAndFailureAtomicity(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			context, err := NewExecutionContext(8, 2, 30)
-			if err != nil { t.Fatal(err) }
-			for _, value := range []int64{1, 2, 3, test.n, test.j} { if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: value}); err != nil { t.Fatal(err) } }
-			if err := registry.Execute("roll", context); err != nil { t.Fatal(err) }
-			if context.OperandStack.Len() != len(test.want) { t.Fatalf("stack depth=%d, want %d", context.OperandStack.Len(), len(test.want)) }
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, value := range []int64{1, 2, 3, test.n, test.j} { if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: value}); err != nil {
+				t.Fatal(err) }
+			}
+			if err := registry.Execute("roll", context); err != nil {
+				t.Fatal(err)
+			}
+			if context.OperandStack.Len() != len(test.want) {
+				t.Fatalf("stack depth=%d, want %d", context.OperandStack.Len(), len(test.want))
+			}
 			for i, want := range test.want {
 				got, err := context.OperandStack.At(i)
-				if err != nil || got.Kind != object.IntegerKind || got.Value != want { t.Fatalf("stack[%d]=%#v, %v; want %d", i, got, err, want) }
+				if err != nil || got.Kind != object.IntegerKind || got.Value != want {
+					t.Fatalf("stack[%d]=%#v, %v; want %d", i, got, err, want)
+				}
 			}
 		})
 	}
@@ -26292,11 +26316,19 @@ func TestRollOperatorRotationBoundariesAndFailureAtomicity(t *testing.T) {
 	for _, test := range invalid {
 		t.Run(test.name, func(t *testing.T) {
 			context, err := NewExecutionContext(8, 2, 30)
-			if err != nil { t.Fatal(err) }
-			for _, value := range test.values { if err := context.OperandStack.Push(value); err != nil { t.Fatal(err) } }
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, value := range test.values { if err := context.OperandStack.Push(value); err != nil {
+				t.Fatal(err) }
+			}
 			before := append([]object.Object(nil), context.OperandStack.values...)
-			if err := registry.Execute("roll", context); err == nil { t.Fatal("invalid roll unexpectedly succeeded") }
-			if !reflect.DeepEqual(context.OperandStack.values, before) { t.Fatal("failed roll changed operand stack") }
+			if err := registry.Execute("roll", context); err == nil {
+				t.Fatal("invalid roll unexpectedly succeeded")
+			}
+			if !reflect.DeepEqual(context.OperandStack.values, before) {
+				t.Fatal("failed roll changed operand stack")
+			}
 		})
 	}
 }
@@ -26321,22 +26353,38 @@ func TestArrayCopyViewAccessAndCompositeBoundaries(t *testing.T) {
 					{Kind: object.NameKind, Value: "e"},
 				})
 				source, err := backing.Slice(tc.sourceStart, tc.sourceStart+4)
-				if err != nil { t.Fatal(err) }
+				if err != nil {
+					t.Fatal(err)
+				}
 				destination, err := backing.Slice(tc.destinationStart, tc.destinationStart+4)
-				if err != nil { t.Fatal(err) }
+				if err != nil {
+					t.Fatal(err)
+				}
 				ctx, err := NewExecutionContext(4, 2, 20)
-				if err != nil { t.Fatal(err) }
+				if err != nil {
+					t.Fatal(err)
+				}
 				_ = ctx.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: source})
 				destinationObject := object.Object{Kind: object.ArrayKind, Value: destination}
 				_ = ctx.OperandStack.Push(destinationObject)
-				if err := registry.Execute("copy", ctx); err != nil { t.Fatal(err) }
+				if err := registry.Execute("copy", ctx); err != nil {
+					t.Fatal(err)
+				}
 				result, err := ctx.OperandStack.Pop()
-				if err != nil || result.Value != destination { t.Fatalf("result=%#v, err=%v; want destination view", result, err) }
+				if err != nil || result.Value != destination {
+					t.Fatalf("result=%#v, err=%v; want destination view", result, err)
+				}
 				values, err := backing.Values()
-				if err != nil { t.Fatal(err) }
+				if err != nil {
+					t.Fatal(err)
+				}
 				var got string
-				for _, value := range values { got += value.Value.(string) }
-				if got != tc.want { t.Fatalf("backing=%q; want %q", got, tc.want) }
+				for _, value := range values {
+					got += value.Value.(string)
+				}
+				if got != tc.want {
+					t.Fatalf("backing=%q; want %q", got, tc.want)
+				}
 			})
 		}
 	})
@@ -26357,7 +26405,9 @@ func TestArrayCopyViewAccessAndCompositeBoundaries(t *testing.T) {
 		} {
 			t.Run(tc.name, func(t *testing.T) {
 				ctx, err := NewExecutionContext(4, 2, 20)
-				if err != nil { t.Fatal(err) }
+				if err != nil {
+					t.Fatal(err)
+				}
 				_ = ctx.OperandStack.Push(tc.source)
 				_ = ctx.OperandStack.Push(tc.destination)
 				before := append([]object.Object(nil), ctx.OperandStack.values...)
@@ -26365,12 +26415,20 @@ func TestArrayCopyViewAccessAndCompositeBoundaries(t *testing.T) {
 				if a, ok := tc.destination.Value.(*object.Array); ok && a.Access() != object.NoAccess && a.Access() != object.ExecuteOnly {
 					destinationBefore, _ = a.Values()
 				}
-				if err := registry.Execute("copy", ctx); err == nil { t.Fatal("invalid array copy unexpectedly succeeded") }
-				if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("failed array copy changed operand stack") }
+				if err := registry.Execute("copy", ctx); err == nil {
+					t.Fatal("invalid array copy unexpectedly succeeded")
+				}
+				if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+					t.Fatal("failed array copy changed operand stack")
+				}
 				if a, ok := tc.destination.Value.(*object.Array); ok && destinationBefore != nil {
 					after, err := a.Values()
-					if err != nil { t.Fatal(err) }
-					if !reflect.DeepEqual(after, destinationBefore) { t.Fatalf("failed copy changed destination: %#v -> %#v", destinationBefore, after) }
+					if err != nil {
+						t.Fatal(err)
+					}
+					if !reflect.DeepEqual(after, destinationBefore) {
+						t.Fatalf("failed copy changed destination: %#v -> %#v", destinationBefore, after)
+					}
 				}
 			})
 		}
@@ -26383,11 +26441,17 @@ func TestArrayCopyViewAccessAndCompositeBoundaries(t *testing.T) {
 		_ = ctx.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: source})
 		destinationObject := object.Object{Kind: object.ArrayKind, Value: destination}
 		_ = ctx.OperandStack.Push(destinationObject)
-		if err := registry.Execute("copy", ctx); err != nil { t.Fatal(err) }
+		if err := registry.Execute("copy", ctx); err != nil {
+			t.Fatal(err)
+		}
 		got, err := ctx.OperandStack.Pop()
-		if err != nil || got.Value != destination { t.Fatalf("empty copy result=%#v, err=%v", got, err) }
+		if err != nil || got.Value != destination {
+			t.Fatalf("empty copy result=%#v, err=%v", got, err)
+		}
 		values, err := destination.Values()
-		if err != nil || len(values) != 1 || values[0].Value != int64(7) { t.Fatalf("empty copy changed destination: %#v, %v", values, err) }
+		if err != nil || len(values) != 1 || values[0].Value != int64(7) {
+			t.Fatalf("empty copy changed destination: %#v, %v", values, err)
+		}
 	})
 
 	t.Run("composite elements preserve object identity", func(t *testing.T) {
@@ -26399,12 +26463,20 @@ func TestArrayCopyViewAccessAndCompositeBoundaries(t *testing.T) {
 		_ = ctx.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: source})
 		destinationObject := object.Object{Kind: object.ArrayKind, Value: destination}
 		_ = ctx.OperandStack.Push(destinationObject)
-		if err := registry.Execute("copy", ctx); err != nil { t.Fatal(err) }
+		if err := registry.Execute("copy", ctx); err != nil {
+			t.Fatal(err)
+		}
 		copied, err := destination.Get(0)
-		if err != nil || copied.Value != inner { t.Fatalf("nested object identity changed: %#v, %v", copied, err) }
-		if err := inner.Put(0, object.Object{Kind: object.IntegerKind, Value: int64(99)}); err != nil { t.Fatal(err) }
+		if err != nil || copied.Value != inner {
+			t.Fatalf("nested object identity changed: %#v, %v", copied, err)
+		}
+		if err := inner.Put(0, object.Object{Kind: object.IntegerKind, Value: int64(99)}); err != nil {
+			t.Fatal(err)
+		}
 		shared, err := copied.Value.(*object.Array).Get(0)
-		if err != nil || shared.Value != int64(99) { t.Fatalf("copied nested reference did not retain identity: %#v, %v", shared, err) }
+		if err != nil || shared.Value != int64(99) {
+			t.Fatalf("copied nested reference did not retain identity: %#v, %v", shared, err)
+		}
 	})
 }
 
@@ -26429,16 +26501,28 @@ func TestIntervalIntegerExtremeCombinationsAreAtomic(t *testing.T) {
 						container = object.Object{Kind: object.StringKind, Value: object.StringFromText("ab")}
 					}
 					start, count := int64(0), int64(1)
-					if position == "start" { start = extreme.value } else { count = extreme.value }
+					if position == "start" { start = extreme.value } else {
+						count = extreme.value
+					}
 					ctx, err := NewExecutionContext(8, 2, 20)
-					if err != nil { t.Fatal(err) }
+					if err != nil {
+						t.Fatal(err)
+					}
 					operands := []object.Object{container, {Kind: object.IntegerKind, Value: start}, {Kind: object.IntegerKind, Value: count}}
-					for _, operand := range operands { if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) } }
-					if err := registry.Execute("getinterval", ctx); err == nil { t.Fatal("extreme interval unexpectedly succeeded") }
-					if ctx.OperandStack.Len() != len(operands) { t.Fatalf("stack len=%d; want %d", ctx.OperandStack.Len(), len(operands)) }
+					for _, operand := range operands { if err := ctx.OperandStack.Push(operand); err != nil {
+						t.Fatal(err) }
+					}
+					if err := registry.Execute("getinterval", ctx); err == nil {
+						t.Fatal("extreme interval unexpectedly succeeded")
+					}
+					if ctx.OperandStack.Len() != len(operands) {
+						t.Fatalf("stack len=%d; want %d", ctx.OperandStack.Len(), len(operands))
+					}
 					for i, want := range operands {
 						got, err := ctx.OperandStack.Peek(len(operands)-1-i)
-						if err != nil || got.Kind != want.Kind || got.Value != want.Value { t.Fatalf("operand %d changed: %#v, %v; want %#v", i, got, err, want) }
+						if err != nil || got.Kind != want.Kind || got.Value != want.Value {
+							t.Fatalf("operand %d changed: %#v, %v; want %#v", i, got, err, want)
+						}
 					}
 				})
 				t.Run(kind+"/putinterval/"+position+"/"+extreme.name, func(t *testing.T) {
@@ -26456,18 +26540,32 @@ func TestIntervalIntegerExtremeCombinationsAreAtomic(t *testing.T) {
 						verify = func() error { got, err := s.Text(); if err == nil && got != "ab" { return fmt.Errorf("string changed: %q", got) }; return err }
 					}
 					start := int64(0)
-					if position == "start" { start = extreme.value }
+					if position == "start" {
+						start = extreme.value
+					}
 					ctx, err := NewExecutionContext(8, 2, 20)
-					if err != nil { t.Fatal(err) }
+					if err != nil {
+						t.Fatal(err)
+					}
 					operands := []object.Object{destination, {Kind: object.IntegerKind, Value: start}, source}
-					for _, operand := range operands { if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) } }
-					if err := registry.Execute("putinterval", ctx); err == nil { t.Fatal("extreme interval unexpectedly succeeded") }
-					if ctx.OperandStack.Len() != len(operands) { t.Fatalf("stack len=%d; want %d", ctx.OperandStack.Len(), len(operands)) }
+					for _, operand := range operands { if err := ctx.OperandStack.Push(operand); err != nil {
+						t.Fatal(err) }
+					}
+					if err := registry.Execute("putinterval", ctx); err == nil {
+						t.Fatal("extreme interval unexpectedly succeeded")
+					}
+					if ctx.OperandStack.Len() != len(operands) {
+						t.Fatalf("stack len=%d; want %d", ctx.OperandStack.Len(), len(operands))
+					}
 					for i, want := range operands {
 						got, err := ctx.OperandStack.Peek(len(operands)-1-i)
-						if err != nil || got.Kind != want.Kind || got.Value != want.Value { t.Fatalf("operand %d changed: %#v, %v; want %#v", i, got, err, want) }
+						if err != nil || got.Kind != want.Kind || got.Value != want.Value {
+							t.Fatalf("operand %d changed: %#v, %v; want %#v", i, got, err, want)
+						}
 					}
-					if err := verify(); err != nil { t.Fatal(err) }
+					if err := verify(); err != nil {
+						t.Fatal(err)
+					}
 				})
 			}
 		}
@@ -26477,16 +26575,24 @@ func TestIntervalIntegerExtremeCombinationsAreAtomic(t *testing.T) {
 		for _, kind := range []string{"array", "string"} {
 			t.Run(kind, func(t *testing.T) {
 				var container object.Object
-				if kind == "array" { container = object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}})} } else { container = object.Object{Kind: object.StringKind, Value: object.StringFromText("x")} }
+				if kind == "array" { container = object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}})} } else {
+					container = object.Object{Kind: object.StringKind, Value: object.StringFromText("x")}
+				}
 				ctx, _ := NewExecutionContext(8, 2, 20)
 				_ = ctx.OperandStack.Push(container)
 				_ = ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
 				_ = ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
-				if err := registry.Execute("getinterval", ctx); err != nil { t.Fatalf("getinterval at exact end: %v", err) }
+				if err := registry.Execute("getinterval", ctx); err != nil {
+					t.Fatalf("getinterval at exact end: %v", err)
+				}
 				result, err := ctx.OperandStack.Pop()
-				if err != nil { t.Fatal(err) }
+				if err != nil {
+					t.Fatal(err)
+				}
 				if kind == "array" {
-					if result.Kind != object.ArrayKind || result.Value.(*object.Array).Len() != 0 { t.Fatalf("empty array interval = %#v", result) }
+					if result.Kind != object.ArrayKind || result.Value.(*object.Array).Len() != 0 {
+						t.Fatalf("empty array interval = %#v", result)
+					}
 				} else if result.Kind != object.StringKind || result.Value.(*object.String).Len() != 0 { t.Fatalf("empty string interval = %#v", result) }
 			})
 		}
@@ -26512,21 +26618,35 @@ func TestAloadAstoreAccessAndStackAtomicity(t *testing.T) {
 					{Kind: object.IntegerKind, Value: int64(11)},
 					{Kind: object.IntegerKind, Value: int64(22)},
 				})
-				if err := array.SetAccess(tc.access); err != nil { t.Fatal(err) }
+				if err := array.SetAccess(tc.access); err != nil {
+					t.Fatal(err)
+				}
 				arrayObject := object.Object{Kind: object.ArrayKind, Value: array}
 				ctx, err := NewExecutionContext(4, 2, 20)
-				if err != nil { t.Fatal(err) }
-				if err := ctx.OperandStack.Push(arrayObject); err != nil { t.Fatal(err) }
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := ctx.OperandStack.Push(arrayObject); err != nil {
+					t.Fatal(err)
+				}
 				before := append([]object.Object(nil), ctx.OperandStack.values...)
 				err = registry.Execute("aload", ctx)
 				if tc.wantError {
-					if err == nil { t.Fatal("aload unexpectedly accepted unreadable array") }
-					if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("failed aload changed operand stack") }
+					if err == nil {
+						t.Fatal("aload unexpectedly accepted unreadable array")
+					}
+					if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+						t.Fatal("failed aload changed operand stack")
+					}
 					return
 				}
-				if err != nil { t.Fatal(err) }
+				if err != nil {
+					t.Fatal(err)
+				}
 				want := []object.Object{{Kind: object.IntegerKind, Value: int64(11)}, {Kind: object.IntegerKind, Value: int64(22)}, arrayObject}
-				if !reflect.DeepEqual(ctx.OperandStack.values, want) { t.Fatalf("aload stack=%#v; want %#v", ctx.OperandStack.values, want) }
+				if !reflect.DeepEqual(ctx.OperandStack.values, want) {
+					t.Fatalf("aload stack=%#v; want %#v", ctx.OperandStack.values, want)
+				}
 			})
 		}
 	})
@@ -26542,18 +26662,28 @@ func TestAloadAstoreAccessAndStackAtomicity(t *testing.T) {
 		} {
 			t.Run(tc.name, func(t *testing.T) {
 				array := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(90)}})
-				if err := array.SetAccess(tc.access); err != nil { t.Fatal(err) }
+				if err := array.SetAccess(tc.access); err != nil {
+					t.Fatal(err)
+				}
 				arrayObject := object.Object{Kind: object.ArrayKind, Value: array}
 				value := object.Object{Kind: object.IntegerKind, Value: int64(17)}
 				ctx, err := NewExecutionContext(4, 2, 20)
-				if err != nil { t.Fatal(err) }
+				if err != nil {
+					t.Fatal(err)
+				}
 				_ = ctx.OperandStack.Push(value)
 				_ = ctx.OperandStack.Push(arrayObject)
 				before := append([]object.Object(nil), ctx.OperandStack.values...)
-				if err := registry.Execute("astore", ctx); err == nil { t.Fatal("astore unexpectedly accepted restricted destination") }
-				if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("failed astore changed operand stack") }
+				if err := registry.Execute("astore", ctx); err == nil {
+					t.Fatal("astore unexpectedly accepted restricted destination")
+				}
+				if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+					t.Fatal("failed astore changed operand stack")
+				}
 				if got, err := array.Get(0); err == nil || tc.access == object.ReadOnly && got.Value != int64(90) {
-					if tc.access == object.ReadOnly { t.Fatalf("failed astore changed array: %#v", got) }
+					if tc.access == object.ReadOnly {
+						t.Fatalf("failed astore changed array: %#v", got)
+					}
 				}
 			})
 		}
@@ -26563,25 +26693,43 @@ func TestAloadAstoreAccessAndStackAtomicity(t *testing.T) {
 		array := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}, {Kind: object.IntegerKind, Value: int64(2)}})
 		arrayObject := object.Object{Kind: object.ArrayKind, Value: array}
 		ctx, err := NewExecutionContext(2, 2, 20)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		_ = ctx.OperandStack.Push(arrayObject)
 		before := append([]object.Object(nil), ctx.OperandStack.values...)
-		if err := registry.Execute("aload", ctx); !errors.Is(err, ErrStackOverflow) { t.Fatalf("aload error=%v; want %v", err, ErrStackOverflow) }
-		if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("aload overflow changed operand stack") }
+		if err := registry.Execute("aload", ctx); !errors.Is(err, ErrStackOverflow) {
+			t.Fatalf("aload error=%v; want %v", err, ErrStackOverflow)
+		}
+		if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+			t.Fatal("aload overflow changed operand stack")
+		}
 	})
 
 	t.Run("empty managed and inline arrays round trip", func(t *testing.T) {
 		for _, representation := range []string{"managed", "inline"} {
 			t.Run(representation, func(t *testing.T) {
 				arrayObject := object.Object{Kind: object.ArrayKind}
-				if representation == "managed" { arrayObject.Value = object.ArrayFrom(nil) }
+				if representation == "managed" {
+					arrayObject.Value = object.ArrayFrom(nil)
+				}
 				ctx, err := NewExecutionContext(2, 2, 20)
-				if err != nil { t.Fatal(err) }
+				if err != nil {
+					t.Fatal(err)
+				}
 				_ = ctx.OperandStack.Push(arrayObject)
-				if err := registry.Execute("aload", ctx); err != nil { t.Fatalf("empty aload: %v", err) }
-				if !reflect.DeepEqual(ctx.OperandStack.values, []object.Object{arrayObject}) { t.Fatalf("empty aload stack=%#v", ctx.OperandStack.values) }
-				if err := registry.Execute("astore", ctx); err != nil { t.Fatalf("empty astore: %v", err) }
-				if !reflect.DeepEqual(ctx.OperandStack.values, []object.Object{arrayObject}) { t.Fatalf("empty astore stack=%#v", ctx.OperandStack.values) }
+				if err := registry.Execute("aload", ctx); err != nil {
+					t.Fatalf("empty aload: %v", err)
+				}
+				if !reflect.DeepEqual(ctx.OperandStack.values, []object.Object{arrayObject}) {
+					t.Fatalf("empty aload stack=%#v", ctx.OperandStack.values)
+				}
+				if err := registry.Execute("astore", ctx); err != nil {
+					t.Fatalf("empty astore: %v", err)
+				}
+				if !reflect.DeepEqual(ctx.OperandStack.values, []object.Object{arrayObject}) {
+					t.Fatalf("empty astore stack=%#v", ctx.OperandStack.values)
+				}
 			})
 		}
 	})
@@ -26833,11 +26981,17 @@ func TestSearchAndAnchorSearchBoundarySemantics(t *testing.T) {
 				return
 			}
 			pre, err := ctx.OperandStack.Pop()
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			match, err := ctx.OperandStack.Pop()
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			post, err := ctx.OperandStack.Pop()
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			for _, part := range []struct {
 				name string
 				value object.Object
@@ -26939,10 +27093,14 @@ func TestIntervalOperatorsRejectCrossTypeOperandsAtomically(t *testing.T) {
 			var beforeString string
 			if tc.destination.Kind == object.ArrayKind {
 				beforeArray, err = tc.destination.Value.(*object.Array).Values()
-				if err != nil { t.Fatal(err) }
+				if err != nil {
+					t.Fatal(err)
+				}
 			} else {
 				beforeString, err = tc.destination.Value.(*object.String).Text()
-				if err != nil { t.Fatal(err) }
+				if err != nil {
+					t.Fatal(err)
+				}
 			}
 			if err := registry.Execute("putinterval", ctx); err == nil {
 				t.Fatal("putinterval accepted cross-type source")
@@ -26973,9 +27131,13 @@ func TestDictionaryCopyAccessMergeAndAtomicity(t *testing.T) {
 	value := func(n int64) object.Object { return object.Object{Kind: object.IntegerKind, Value: n} }
 	newDictionary := func(capacity int, entries ...struct{ key, value object.Object }) *object.Dictionary {
 		dictionary, err := object.NewDictionary(capacity)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		for _, entry := range entries {
-			if err := dictionary.Put(entry.key, entry.value); err != nil { t.Fatal(err) }
+			if err := dictionary.Put(entry.key, entry.value); err != nil {
+				t.Fatal(err)
+			}
 		}
 		return dictionary
 	}
@@ -26984,7 +27146,9 @@ func TestDictionaryCopyAccessMergeAndAtomicity(t *testing.T) {
 	}
 	runCopy := func(source, destination *object.Dictionary) (*ExecutionContext, error) {
 		ctx, err := NewExecutionContext(4, 2, 20)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		_ = ctx.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: source})
 		_ = ctx.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: destination})
 		return ctx, registry.Execute("copy", ctx)
@@ -26993,14 +27157,20 @@ func TestDictionaryCopyAccessMergeAndAtomicity(t *testing.T) {
 	t.Run("readonly source succeeds and merge retains destination-only keys", func(t *testing.T) {
 		source := newDictionary(2, entry(key, value(2)), entry(sourceOnly, value(3)))
 		destination := newDictionary(3, entry(key, value(1)), entry(destinationOnly, value(4)))
-		if err := source.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
+		if err := source.SetAccess(object.ReadOnly); err != nil {
+			t.Fatal(err)
+		}
 		ctx, err := runCopy(source, destination)
-		if err != nil { t.Fatalf("copy from ReadOnly source: %v", err) }
+		if err != nil {
+			t.Fatalf("copy from ReadOnly source: %v", err)
+		}
 		if ctx.OperandStack.Len() != 1 {
 			t.Fatalf("successful copy stack depth=%d; want destination only", ctx.OperandStack.Len())
 		}
 		result, err := ctx.OperandStack.Peek(0)
-		if err != nil || result.Value != destination { t.Fatalf("copy result=%#v, err=%v", result, err) }
+		if err != nil || result.Value != destination {
+			t.Fatalf("copy result=%#v, err=%v", result, err)
+		}
 		for _, tc := range []struct{ key object.Object; want int64 }{
 			{key, 2}, {destinationOnly, 4}, {sourceOnly, 3},
 		} {
@@ -27009,18 +27179,26 @@ func TestDictionaryCopyAccessMergeAndAtomicity(t *testing.T) {
 				t.Fatalf("merged key %#v = %#v, found=%v, err=%v; want %d", tc.key, got, found, err, tc.want)
 			}
 		}
-		if destination.Len() != 3 { t.Fatalf("merged length=%d; want 3", destination.Len()) }
+		if destination.Len() != 3 {
+			t.Fatalf("merged length=%d; want 3", destination.Len())
+		}
 	})
 
 	for _, access := range []object.Access{object.ExecuteOnly, object.NoAccess} {
 		t.Run(fmt.Sprintf("unreadable source access %d", access), func(t *testing.T) {
 			source := newDictionary(1, entry(key, value(8)))
 			destination := newDictionary(2, entry(destinationOnly, value(9)))
-			if err := source.SetAccess(access); err != nil { t.Fatal(err) }
+			if err := source.SetAccess(access); err != nil {
+				t.Fatal(err)
+			}
 			before := destination.Entries()
 			ctx, err := runCopy(source, destination)
-			if err == nil { t.Fatal("copy unexpectedly accepted unreadable source") }
-			if ctx.OperandStack.Len() != 2 { t.Fatalf("failure consumed operands; depth=%d", ctx.OperandStack.Len()) }
+			if err == nil {
+				t.Fatal("copy unexpectedly accepted unreadable source")
+			}
+			if ctx.OperandStack.Len() != 2 {
+				t.Fatalf("failure consumed operands; depth=%d", ctx.OperandStack.Len())
+			}
 			if !reflect.DeepEqual(destination.Entries(), before) {
 				t.Fatal("failed copy mutated destination")
 			}
@@ -27030,11 +27208,17 @@ func TestDictionaryCopyAccessMergeAndAtomicity(t *testing.T) {
 	t.Run("readonly destination rejects copy atomically", func(t *testing.T) {
 		source := newDictionary(1, entry(key, value(8)))
 		destination := newDictionary(2, entry(destinationOnly, value(9)))
-		if err := destination.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
+		if err := destination.SetAccess(object.ReadOnly); err != nil {
+			t.Fatal(err)
+		}
 		before := destination.Entries()
 		ctx, err := runCopy(source, destination)
-		if err == nil { t.Fatal("copy unexpectedly accepted ReadOnly destination") }
-		if ctx.OperandStack.Len() != 2 { t.Fatalf("failure consumed operands; depth=%d", ctx.OperandStack.Len()) }
+		if err == nil {
+			t.Fatal("copy unexpectedly accepted ReadOnly destination")
+		}
+		if ctx.OperandStack.Len() != 2 {
+			t.Fatalf("failure consumed operands; depth=%d", ctx.OperandStack.Len())
+		}
 		if !reflect.DeepEqual(destination.Entries(), before) {
 			t.Fatal("failed copy mutated ReadOnly destination")
 		}
@@ -27045,8 +27229,12 @@ func TestDictionaryCopyAccessMergeAndAtomicity(t *testing.T) {
 		destination := newDictionary(2, entry(key, value(11)), entry(destinationOnly, value(44)))
 		before := destination.Entries()
 		ctx, err := runCopy(source, destination)
-		if err == nil { t.Fatal("copy unexpectedly exceeded destination capacity") }
-		if ctx.OperandStack.Len() != 2 { t.Fatalf("capacity failure consumed operands; depth=%d", ctx.OperandStack.Len()) }
+		if err == nil {
+			t.Fatal("copy unexpectedly exceeded destination capacity")
+		}
+		if ctx.OperandStack.Len() != 2 {
+			t.Fatalf("capacity failure consumed operands; depth=%d", ctx.OperandStack.Len())
+		}
 		if !reflect.DeepEqual(destination.Entries(), before) {
 			t.Fatalf("capacity failure changed complete destination snapshot: got %#v, want %#v", destination.Entries(), before)
 		}
@@ -27055,12 +27243,20 @@ func TestDictionaryCopyAccessMergeAndAtomicity(t *testing.T) {
 	t.Run("self copy is a no-op returning destination", func(t *testing.T) {
 		dictionary := newDictionary(1, entry(key, value(55)))
 		ctx, err := runCopy(dictionary, dictionary)
-		if err != nil { t.Fatalf("self copy: %v", err) }
-		if ctx.OperandStack.Len() != 1 { t.Fatalf("self copy stack depth=%d; want 1", ctx.OperandStack.Len()) }
+		if err != nil {
+			t.Fatalf("self copy: %v", err)
+		}
+		if ctx.OperandStack.Len() != 1 {
+			t.Fatalf("self copy stack depth=%d; want 1", ctx.OperandStack.Len())
+		}
 		result, err := ctx.OperandStack.Peek(0)
-		if err != nil || result.Value != dictionary { t.Fatalf("self copy result=%#v, err=%v", result, err) }
+		if err != nil || result.Value != dictionary {
+			t.Fatalf("self copy result=%#v, err=%v", result, err)
+		}
 		got, found, err := dictionary.Get(key)
-		if err != nil || !found || got.Value != int64(55) { t.Fatalf("self copy changed dictionary: %#v, %v, %v", got, found, err) }
+		if err != nil || !found || got.Value != int64(55) {
+			t.Fatalf("self copy changed dictionary: %#v, %v, %v", got, found, err)
+		}
 	})
 }
 
@@ -27068,9 +27264,15 @@ func TestDictionaryCopyMalformedAndEmptyBoundaryCases(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	newContext := func(source, destination object.Object) *ExecutionContext {
 		ctx, err := NewExecutionContext(4, 2, 20)
-		if err != nil { t.Fatal(err) }
-		if err := ctx.OperandStack.Push(source); err != nil { t.Fatal(err) }
-		if err := ctx.OperandStack.Push(destination); err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := ctx.OperandStack.Push(source); err != nil {
+			t.Fatal(err)
+		}
+		if err := ctx.OperandStack.Push(destination); err != nil {
+			t.Fatal(err)
+		}
 		return ctx
 	}
 	dictObject := func(dictionary *object.Dictionary) object.Object {
@@ -27104,15 +27306,27 @@ func TestDictionaryCopyMalformedAndEmptyBoundaryCases(t *testing.T) {
 
 	t.Run("empty source copies into zero-capacity destination", func(t *testing.T) {
 		source, err := object.NewDictionary(0)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		destination, err := object.NewDictionary(0)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		ctx := newContext(dictObject(source), dictObject(destination))
-		if err := registry.Execute("copy", ctx); err != nil { t.Fatalf("empty zero-capacity copy: %v", err) }
-		if ctx.OperandStack.Len() != 1 { t.Fatalf("stack depth=%d; want 1", ctx.OperandStack.Len()) }
+		if err := registry.Execute("copy", ctx); err != nil {
+			t.Fatalf("empty zero-capacity copy: %v", err)
+		}
+		if ctx.OperandStack.Len() != 1 {
+			t.Fatalf("stack depth=%d; want 1", ctx.OperandStack.Len())
+		}
 		result, err := ctx.OperandStack.Peek(0)
-		if err != nil || result.Value != destination { t.Fatalf("result=%#v, err=%v", result, err) }
-		if destination.Len() != 0 { t.Fatalf("destination length=%d; want 0", destination.Len()) }
+		if err != nil || result.Value != destination {
+			t.Fatalf("result=%#v, err=%v", result, err)
+		}
+		if destination.Len() != 0 {
+			t.Fatalf("destination length=%d; want 0", destination.Len())
+		}
 	})
 
 	t.Run("empty source preserves destination entries", func(t *testing.T) {
@@ -27120,9 +27334,13 @@ func TestDictionaryCopyMalformedAndEmptyBoundaryCases(t *testing.T) {
 		value := object.Object{Kind: object.IntegerKind, Value: int64(19)}
 		source, _ := object.NewDictionary(0)
 		destination, _ := object.NewDictionary(1)
-		if err := destination.Put(key, value); err != nil { t.Fatal(err) }
+		if err := destination.Put(key, value); err != nil {
+			t.Fatal(err)
+		}
 		ctx := newContext(dictObject(source), dictObject(destination))
-		if err := registry.Execute("copy", ctx); err != nil { t.Fatalf("empty source copy: %v", err) }
+		if err := registry.Execute("copy", ctx); err != nil {
+			t.Fatalf("empty source copy: %v", err)
+		}
 		got, found, err := destination.Get(key)
 		if err != nil || !found || got.Value != int64(19) {
 			t.Fatalf("empty source changed destination entry: got %#v, found=%v, err=%v", got, found, err)
@@ -27133,7 +27351,9 @@ func TestDictionaryCopyMalformedAndEmptyBoundaryCases(t *testing.T) {
 func mustDictionaryForCopyTest(t *testing.T, capacity int) *object.Dictionary {
 	t.Helper()
 	dictionary, err := object.NewDictionary(capacity)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	return dictionary
 }
 
@@ -27142,9 +27362,13 @@ func TestDictionaryCopyKeyEquivalenceAndNumericPrecision(t *testing.T) {
 	makeDictionary := func(capacity int, entries ...struct{ key, value object.Object }) *object.Dictionary {
 		t.Helper()
 		dictionary, err := object.NewDictionary(capacity)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		for _, entry := range entries {
-			if err := dictionary.Put(entry.key, entry.value); err != nil { t.Fatal(err) }
+			if err := dictionary.Put(entry.key, entry.value); err != nil {
+				t.Fatal(err)
+			}
 		}
 		return dictionary
 	}
@@ -27153,7 +27377,9 @@ func TestDictionaryCopyKeyEquivalenceAndNumericPrecision(t *testing.T) {
 	}
 	copyDictionaries := func(source, destination *object.Dictionary) error {
 		ctx, err := NewExecutionContext(4, 2, 20)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		_ = ctx.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: source})
 		_ = ctx.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: destination})
 		return registry.Execute("copy", ctx)
@@ -27161,9 +27387,13 @@ func TestDictionaryCopyKeyEquivalenceAndNumericPrecision(t *testing.T) {
 	get := func(t *testing.T, dictionary *object.Dictionary, key object.Object) int64 {
 		t.Helper()
 		got, found, err := dictionary.Get(key)
-		if err != nil || !found { t.Fatalf("Get(%#v): found=%v err=%v", key, found, err) }
+		if err != nil || !found {
+			t.Fatalf("Get(%#v): found=%v err=%v", key, found, err)
+		}
 		value, ok := got.Value.(int64)
-		if !ok { t.Fatalf("Get(%#v) payload=%T; want int64", key, got.Value) }
+		if !ok {
+			t.Fatalf("Get(%#v) payload=%T; want int64", key, got.Value)
+		}
 		return value
 	}
 
@@ -27177,8 +27407,12 @@ func TestDictionaryCopyKeyEquivalenceAndNumericPrecision(t *testing.T) {
 		for _, sourceKey := range aliases {
 			destination := makeDictionary(1, entry(object.Object{Kind: object.LiteralNameKind, Value: "alias"}, 10))
 			source := makeDictionary(1, entry(sourceKey, 20))
-			if err := copyDictionaries(source, destination); err != nil { t.Fatalf("copy source key kind %s: %v", sourceKey.Kind, err) }
-			if destination.Len() != 1 { t.Fatalf("alias copy produced %d entries; want 1", destination.Len()) }
+			if err := copyDictionaries(source, destination); err != nil {
+				t.Fatalf("copy source key kind %s: %v", sourceKey.Kind, err)
+			}
+			if destination.Len() != 1 {
+				t.Fatalf("alias copy produced %d entries; want 1", destination.Len())
+			}
 			if got := get(t, destination, object.Object{Kind: object.LiteralNameKind, Value: "alias"}); got != 20 {
 				t.Fatalf("alias replacement value=%d; want 20", got)
 			}
@@ -27188,8 +27422,12 @@ func TestDictionaryCopyKeyEquivalenceAndNumericPrecision(t *testing.T) {
 	t.Run("integral real replaces equal integer key", func(t *testing.T) {
 		destination := makeDictionary(1, entry(object.Object{Kind: object.IntegerKind, Value: int64(7)}, 1))
 		source := makeDictionary(1, entry(object.Object{Kind: object.RealKind, Value: float64(7)}, 2))
-		if err := copyDictionaries(source, destination); err != nil { t.Fatal(err) }
-		if destination.Len() != 1 { t.Fatalf("equal numeric keys produced %d entries; want 1", destination.Len()) }
+		if err := copyDictionaries(source, destination); err != nil {
+			t.Fatal(err)
+		}
+		if destination.Len() != 1 {
+			t.Fatalf("equal numeric keys produced %d entries; want 1", destination.Len())
+		}
 		if got := get(t, destination, object.Object{Kind: object.IntegerKind, Value: int64(7)}); got != 2 {
 			t.Fatalf("integer/real replacement value=%d; want 2", got)
 		}
@@ -27200,8 +27438,12 @@ func TestDictionaryCopyKeyEquivalenceAndNumericPrecision(t *testing.T) {
 		roundedReal := float64(9007199254740992)
 		destination := makeDictionary(2, entry(object.Object{Kind: object.IntegerKind, Value: largeInteger}, 31))
 		source := makeDictionary(2, entry(object.Object{Kind: object.RealKind, Value: roundedReal}, 32))
-		if err := copyDictionaries(source, destination); err != nil { t.Fatal(err) }
-		if destination.Len() != 2 { t.Fatalf("precision-distinct keys produced %d entries; want 2", destination.Len()) }
+		if err := copyDictionaries(source, destination); err != nil {
+			t.Fatal(err)
+		}
+		if destination.Len() != 2 {
+			t.Fatalf("precision-distinct keys produced %d entries; want 2", destination.Len())
+		}
 		if got := get(t, destination, object.Object{Kind: object.IntegerKind, Value: largeInteger}); got != 31 {
 			t.Fatalf("large integer entry changed to %d; want 31", got)
 		}
@@ -27213,8 +27455,12 @@ func TestDictionaryCopyKeyEquivalenceAndNumericPrecision(t *testing.T) {
 	t.Run("non-integral real remains distinct from integer", func(t *testing.T) {
 		destination := makeDictionary(2, entry(object.Object{Kind: object.IntegerKind, Value: int64(7)}, 41))
 		source := makeDictionary(2, entry(object.Object{Kind: object.RealKind, Value: 7.5}, 42))
-		if err := copyDictionaries(source, destination); err != nil { t.Fatal(err) }
-		if destination.Len() != 2 { t.Fatalf("non-integral numeric keys produced %d entries; want 2", destination.Len()) }
+		if err := copyDictionaries(source, destination); err != nil {
+			t.Fatal(err)
+		}
+		if destination.Len() != 2 {
+			t.Fatalf("non-integral numeric keys produced %d entries; want 2", destination.Len())
+		}
 		if got := get(t, destination, object.Object{Kind: object.IntegerKind, Value: int64(7)}); got != 41 {
 			t.Fatalf("integer entry value=%d; want 41", got)
 		}
@@ -27226,8 +27472,12 @@ func TestDictionaryCopyKeyEquivalenceAndNumericPrecision(t *testing.T) {
 	t.Run("NaN key is rejected", func(t *testing.T) {
 		dictionary := makeDictionary(1)
 		err := dictionary.Put(object.Object{Kind: object.RealKind, Value: math.NaN()}, object.Object{Kind: object.IntegerKind, Value: int64(1)})
-		if err == nil { t.Fatal("dictionary accepted NaN key") }
-		if dictionary.Len() != 0 { t.Fatalf("rejected NaN key changed dictionary length to %d", dictionary.Len()) }
+		if err == nil {
+			t.Fatal("dictionary accepted NaN key")
+		}
+		if dictionary.Len() != 0 {
+			t.Fatalf("rejected NaN key changed dictionary length to %d", dictionary.Len())
+		}
 	})
 }
 
@@ -27236,15 +27486,21 @@ func TestDictionaryCopyEncodedNameAndRealBoundaries(t *testing.T) {
 	makeDictionary := func(capacity int, key object.Object, value int64) *object.Dictionary {
 		t.Helper()
 		dictionary, err := object.NewDictionary(capacity)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		if key.Kind != object.InvalidKind {
-			if err := dictionary.Put(key, object.Object{Kind: object.IntegerKind, Value: value}); err != nil { t.Fatal(err) }
+			if err := dictionary.Put(key, object.Object{Kind: object.IntegerKind, Value: value}); err != nil {
+				t.Fatal(err)
+			}
 		}
 		return dictionary
 	}
 	copyDictionaries := func(source, destination *object.Dictionary) error {
 		ctx, err := NewExecutionContext(4, 2, 20)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		_ = ctx.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: source})
 		_ = ctx.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: destination})
 		return registry.Execute("copy", ctx)
@@ -27252,10 +27508,16 @@ func TestDictionaryCopyEncodedNameAndRealBoundaries(t *testing.T) {
 	valueAt := func(t *testing.T, dictionary *object.Dictionary, key object.Object) (int64, bool) {
 		t.Helper()
 		got, found, err := dictionary.Get(key)
-		if err != nil { t.Fatalf("Get(%#v): %v", key, err) }
-		if !found { return 0, false }
+		if err != nil {
+			t.Fatalf("Get(%#v): %v", key, err)
+		}
+		if !found {
+			return 0, false
+		}
 		value, ok := got.Value.(int64)
-		if !ok { t.Fatalf("Get(%#v) payload=%T", key, got.Value) }
+		if !ok {
+			t.Fatalf("Get(%#v) payload=%T", key, got.Value)
+		}
 		return value, true
 	}
 
@@ -27264,8 +27526,12 @@ func TestDictionaryCopyEncodedNameAndRealBoundaries(t *testing.T) {
 		literal := object.Object{Kind: object.LiteralNameKind, Value: "abs"}
 		destination := makeDictionary(1, literal, 1)
 		source := makeDictionary(1, encoded, 2)
-		if err := copyDictionaries(source, destination); err != nil { t.Fatal(err) }
-		if destination.Len() != 1 { t.Fatalf("encoded alias copy produced %d entries; want 1", destination.Len()) }
+		if err := copyDictionaries(source, destination); err != nil {
+			t.Fatal(err)
+		}
+		if destination.Len() != 1 {
+			t.Fatalf("encoded alias copy produced %d entries; want 1", destination.Len())
+		}
 		if got, found := valueAt(t, destination, literal); !found || got != 2 {
 			t.Fatalf("canonical literal lookup = %d, found=%v; want 2", got, found)
 		}
@@ -27279,8 +27545,12 @@ func TestDictionaryCopyEncodedNameAndRealBoundaries(t *testing.T) {
 		positiveZero := object.Object{Kind: object.RealKind, Value: float64(0)}
 		destination := makeDictionary(1, negativeZero, 3)
 		source := makeDictionary(1, positiveZero, 4)
-		if err := copyDictionaries(source, destination); err != nil { t.Fatal(err) }
-		if destination.Len() != 1 { t.Fatalf("signed zero keys produced %d entries; want 1", destination.Len()) }
+		if err := copyDictionaries(source, destination); err != nil {
+			t.Fatal(err)
+		}
+		if destination.Len() != 1 {
+			t.Fatalf("signed zero keys produced %d entries; want 1", destination.Len())
+		}
 		if got, found := valueAt(t, destination, negativeZero); !found || got != 4 {
 			t.Fatalf("negative-zero lookup = %d, found=%v; want 4", got, found)
 		}
@@ -27291,8 +27561,12 @@ func TestDictionaryCopyEncodedNameAndRealBoundaries(t *testing.T) {
 		negativeInfinity := object.Object{Kind: object.RealKind, Value: math.Inf(-1)}
 		destination := makeDictionary(2, positiveInfinity, 5)
 		source := makeDictionary(2, negativeInfinity, 6)
-		if err := copyDictionaries(source, destination); err != nil { t.Fatal(err) }
-		if destination.Len() != 2 { t.Fatalf("opposite infinities produced %d entries; want 2", destination.Len()) }
+		if err := copyDictionaries(source, destination); err != nil {
+			t.Fatal(err)
+		}
+		if destination.Len() != 2 {
+			t.Fatalf("opposite infinities produced %d entries; want 2", destination.Len())
+		}
 		if got, found := valueAt(t, destination, positiveInfinity); !found || got != 5 {
 			t.Fatalf("positive infinity lookup = %d, found=%v; want 5", got, found)
 		}
@@ -27306,8 +27580,12 @@ func TestDictionaryCopyEncodedNameAndRealBoundaries(t *testing.T) {
 		outOfRangeReal := object.Object{Kind: object.RealKind, Value: math.Ldexp(1, 63)}
 		destination := makeDictionary(2, maxInteger, 7)
 		source := makeDictionary(2, outOfRangeReal, 8)
-		if err := copyDictionaries(source, destination); err != nil { t.Fatal(err) }
-		if destination.Len() != 2 { t.Fatalf("out-of-range real merged with max integer; entries=%d", destination.Len()) }
+		if err := copyDictionaries(source, destination); err != nil {
+			t.Fatal(err)
+		}
+		if destination.Len() != 2 {
+			t.Fatalf("out-of-range real merged with max integer; entries=%d", destination.Len())
+		}
 		if got, found := valueAt(t, destination, maxInteger); !found || got != 7 {
 			t.Fatalf("max integer lookup = %d, found=%v; want 7", got, found)
 		}
@@ -27320,8 +27598,12 @@ func TestDictionaryCopyEncodedNameAndRealBoundaries(t *testing.T) {
 		minimumReal := object.Object{Kind: object.RealKind, Value: -0x1p63}
 		destination := makeDictionary(1, minimumInteger, 11)
 		source := makeDictionary(1, minimumReal, 12)
-		if err := copyDictionaries(source, destination); err != nil { t.Fatal(err) }
-		if destination.Len() != 1 { t.Fatalf("minimum integer/real aliases produced %d entries; want 1", destination.Len()) }
+		if err := copyDictionaries(source, destination); err != nil {
+			t.Fatal(err)
+		}
+		if destination.Len() != 1 {
+			t.Fatalf("minimum integer/real aliases produced %d entries; want 1", destination.Len())
+		}
 		if got, found := valueAt(t, destination, minimumInteger); !found || got != 12 {
 			t.Fatalf("minimum integer lookup = %d, found=%v; want 12", got, found)
 		}
@@ -27335,8 +27617,12 @@ func TestDictionaryCopyEncodedNameAndRealBoundaries(t *testing.T) {
 		belowMinimumReal := object.Object{Kind: object.RealKind, Value: math.Nextafter(-0x1p63, math.Inf(-1))}
 		destination := makeDictionary(2, minimumInteger, 13)
 		source := makeDictionary(2, belowMinimumReal, 14)
-		if err := copyDictionaries(source, destination); err != nil { t.Fatal(err) }
-		if destination.Len() != 2 { t.Fatalf("out-of-range negative real merged with minimum integer; entries=%d", destination.Len()) }
+		if err := copyDictionaries(source, destination); err != nil {
+			t.Fatal(err)
+		}
+		if destination.Len() != 2 {
+			t.Fatalf("out-of-range negative real merged with minimum integer; entries=%d", destination.Len())
+		}
 		if got, found := valueAt(t, destination, minimumInteger); !found || got != 13 {
 			t.Fatalf("minimum integer lookup = %d, found=%v; want 13", got, found)
 		}
