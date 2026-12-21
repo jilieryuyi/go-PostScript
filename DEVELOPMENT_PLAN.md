@@ -5375,4 +5375,5 @@
 - [x] Verify Close preserves both Flush and underlying Close error identities when Flush publishes only a prefix of staged output.
 - [x] Verify Close does not drain input, clears all wrapper state, and repeated Close does not retry endpoint operations.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [ ] Hosted Go CI for test commit `9c8859a0` is not yet listed (commit status `pending`, zero statuses); recheck queue propagation. CI #5266 for Increment 1870 was previously queued.
 - Plan: `docs/plans/2026-12-22-shared-readwrite-close-joined-partial-flush-increment-1871.md`. Regression test committed; validation pending.
