@@ -2374,3 +2374,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Tests grouped in vm/vm_test.go; no additional test file.
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
 - [ ] Hosted CI terminal result pending; Go CI run #5476 (`50915212831`) is queued on test source commit `e033065290187b6adb948d706ef2000187caef4c`.
+
+
+## Increment 2035 — IMPLEMENTED / VALIDATION PENDING
+- [x] `mark` at operand-stack capacity returns `ErrStackOverflow` and preserves the full stack.
+- [x] `counttomark` at capacity returns `ErrStackOverflow` and preserves the mark and values.
+- [x] `cleartomark` without a mark returns an error without consuming unrelated operands.
+- [x] Tests grouped in `vm/vm_test.go`; no new test file or production change.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
+- [ ] Hosted CI terminal result pending.
+- Plan archive: docs/plans/2026-12-22-mark-operator-capacity-atomicity-increment-2035.md.
