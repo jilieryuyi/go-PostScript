@@ -5191,3 +5191,10 @@
 - [x] Verified EOF returns after the appended byte is consumed.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI acceptance.
 - Plan: `docs/plans/2026-12-22-file-readwrite-partial-write-eof-increment-1849.md`. Implementation committed; validation pending.
+
+## Increment 1850 — shared output Flush reopens input after observed EOF
+- [x] Fixed successful shared output Flush to clear stale read-side EOF before input draining.
+- [x] Added regression proving staged bytes published by Flush are drained even after EOF was previously observed.
+- [x] Verified Flush re-latches EOF after draining and leaves the file open.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI acceptance.
+- Plan: `docs/plans/2026-12-22-file-readwrite-shared-flush-after-eof-increment-1850.md`. Implementation committed; validation pending.
