@@ -17101,6 +17101,63 @@ func TestFilePublicMethodsAfterClose(t *testing.T) {
 	}
 }
 
+
+func TestFileOperationErrorIdentity(t *testing.T) {
+	t.Run("Read defers wrapped error without losing identity", func(t *testing.T) {
+		cause := errors.New("reader root cause")
+		reader := &sequenceFileReader{results: []fileReadResult{{
+			data: []byte("payload"),
+			err:  fmt.Errorf("reader context: %w", cause),
+		}}}
+		file, err := NewFile(reader, nil, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		buf := make([]byte, len("payload"))
+		if n, err := file.Read(buf); n != len(buf) || err != nil || string(buf) != "payload" {
+			t.Fatalf("first Read = %d, %v, %q; want payload with nil error", n, err, buf)
+		}
+		if n, err := file.Read(buf); n != 0 || !errors.Is(err, cause) || !strings.Contains(err.Error(), "reader context") {
+			t.Fatalf("deferred Read = %d, %v; want wrapped reader cause", n, err)
+		}
+	})
+
+	t.Run("Write returns wrapped error identity", func(t *testing.T) {
+		cause := errors.New("writer root cause")
+		writer := &scriptedFileWriter{results: []fileWriteResult{{n: 1, err: fmt.Errorf("writer context: %w", cause)}}}
+		file, err := NewFile(nil, writer, nil, FileWriteOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if n, err := file.Write([]byte("xy")); n != 1 || !errors.Is(err, cause) || !strings.Contains(err.Error(), "writer context") {
+			t.Fatalf("Write = %d, %v; want partial count and wrapped writer cause", n, err)
+		}
+	})
+
+	t.Run("short Write preserves standard sentinel", func(t *testing.T) {
+		writer := &scriptedFileWriter{results: []fileWriteResult{{n: 1}}}
+		file, err := NewFile(nil, writer, nil, FileWriteOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if n, err := file.Write([]byte("xy")); n != 1 || !errors.Is(err, io.ErrShortWrite) {
+			t.Fatalf("Write = %d, %v; want partial count and io.ErrShortWrite", n, err)
+		}
+	})
+
+	t.Run("Flush returns wrapped error identity", func(t *testing.T) {
+		cause := errors.New("flush root cause")
+		writer := &flushTestWriter{flushErr: fmt.Errorf("flush context: %w", cause)}
+		file, err := NewFile(nil, writer, nil, FileWriteOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := file.Flush(); !errors.Is(err, cause) || !strings.Contains(err.Error(), "flush context") {
+			t.Fatalf("Flush = %v; want wrapped flush cause", err)
+		}
+	})
+}
+
 func TestFileClosePreservesNestedFlushAndCloseErrorCauses(t *testing.T) {
 	flushCause := errors.New("flush root cause")
 	closeCause := errors.New("close root cause")
