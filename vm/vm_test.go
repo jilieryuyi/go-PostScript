@@ -20008,6 +20008,34 @@ func TestCompositeCopyUsesSnapshotForOverlappingArrayAndStringViews(t *testing.T
 		}
 	})
 
+	t.Run("independent array destination access precedes source read", func(t *testing.T) {
+		source := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}})
+		if err := source.SetAccess(object.ExecuteOnly); err != nil {
+			t.Fatal(err)
+		}
+		destination := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(9)}})
+		if err := destination.SetAccess(object.ReadOnly); err != nil {
+			t.Fatal(err)
+		}
+		ctx, err := NewExecutionContext(4, 2, 20)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = ctx.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: source})
+		_ = ctx.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: destination})
+		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		err = registry.Execute("copy", ctx)
+		if err == nil || !strings.Contains(err.Error(), "destination array is not writable") {
+			t.Fatalf("copy error = %v; want destination write-access error before source read", err)
+		}
+		if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+			t.Fatal("failed copy changed operand stack")
+		}
+		if got, err := destination.ExecutableValues(); err != nil || len(got) != 1 || got[0].Value != int64(9) {
+			t.Fatalf("failed copy changed destination: %#v, %v", got, err)
+		}
+	})
+
 	t.Run("string views", func(t *testing.T) {
 		base := object.StringFromText("abcd")
 		source, err := base.Slice(0, 3)
@@ -20042,8 +20070,8 @@ func TestCompositeCopyUsesSnapshotForOverlappingArrayAndStringViews(t *testing.T
 }
 
 // TestCompositeCopyOverlappingViewsRespectDestinationAccess verifies
-// aliased array and string views enforce destination permissions before
-// reading a restricted source and leave shared backing storage untouched.
+// Array view permission propagation and destination-first copy checks for
+// independent arrays and overlapping String views.
 func TestCompositeCopyOverlappingViewsRespectDestinationAccess(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	t.Run("array views", func(t *testing.T) {
@@ -20065,6 +20093,11 @@ func TestCompositeCopyOverlappingViewsRespectDestinationAccess(t *testing.T) {
 		}
 		if err := destination.SetAccess(object.ReadOnly); err != nil {
 			t.Fatal(err)
+		}
+		// Array slices share access state: restricting either view also
+		// restricts its aliases, unlike String slices.
+		if source.Access() != object.ReadOnly || destination.Access() != object.ReadOnly {
+			t.Fatalf("array view access modes = source %v, destination %v; want shared ReadOnly", source.Access(), destination.Access())
 		}
 		before, err := base.Values()
 		if err != nil {
@@ -20109,6 +20142,9 @@ func TestCompositeCopyOverlappingViewsRespectDestinationAccess(t *testing.T) {
 		}
 		if err := destination.SetAccess(object.ReadOnly); err != nil {
 			t.Fatal(err)
+		}
+		if source.Access() != object.ExecuteOnly || destination.Access() != object.ReadOnly {
+			t.Fatalf("string view access modes = source %v, destination %v; want ExecuteOnly/ReadOnly", source.Access(), destination.Access())
 		}
 		before, err := base.Bytes()
 		if err != nil {
