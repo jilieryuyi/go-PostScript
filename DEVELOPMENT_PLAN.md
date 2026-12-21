@@ -4200,3 +4200,11 @@
 - [x] Reuse object/object_test.go; no production change.
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, Lexer/Parser acceptance, and hosted CI.
 - Plan: docs/plans/2026-12-21-object-file-input-flush-recovery-increment-1726.md.
+
+
+## Increment 1727 — Shared ReadWrite EOF and availability recovery
+- [x] Audit shared endpoint append, pushback ordering, and read/write alternation.
+- [x] Extend shared EOF recovery test with BytesAvailable assertions across EOF/append/consume/re-EOF transitions.
+- [x] Reuse object/object_test.go; no production change.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, Lexer/Parser acceptance, and hosted CI.
+- Plan: docs/plans/2026-12-21-object-file-shared-eof-availability-increment-1727.md.
