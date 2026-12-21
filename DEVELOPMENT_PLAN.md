@@ -4641,3 +4641,15 @@
 - [ ] Monitor hosted CI and repair any evidenced failures. Source commit: df628deabbd0d9cd6c400c6dd4ffda495f444e42; CI run to be checked.
 - Status: regression coverage committed; validation pending.
 - Plan: docs/plans/2026-12-21-object-file-close-flush-read-serialization-increment-1777.md.
+
+
+## Increment 1778 — Write queued behind failing endpoint Close
+- [x] Extend the existing blockingFileCloser helper to return a configured Close error after release.
+- [x] Add a regression where Close blocks inside the endpoint closer while a concurrent Write starts.
+- [x] Verify the endpoint Close error is propagated, the waiting Write observes terminal closed state, and no bytes reach the writer.
+- [x] Verify repeated Close remains a no-op and the endpoint is closed only once.
+- [x] Keep the regression in object/object_test.go; no new test file.
+- [ ] Run gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Monitor hosted CI and repair any evidenced failures. Source commit: 9ff82fa7b914476c2de3c642c5aec0eaecc43839; CI run to be checked.
+- Status: regression coverage committed; validation pending.
+- Plan: docs/plans/2026-12-21-object-file-failing-close-waiting-write-increment-1778.md.
