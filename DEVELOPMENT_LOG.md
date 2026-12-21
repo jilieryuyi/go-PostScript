@@ -5931,3 +5931,11 @@
 - Confirmed intended destination-first permission error contract and asserted failure atomicity for stack and destination storage.
 - No production change or new test file; grouped coverage remains in vm/vm_test.go.
 - Local Go validation has not been executed; hosted CI must validate the final source SHA.
+
+
+## 2026-12-22 — Increment 2000
+- Added copy regressions for Procedure-backed Array views after access restrictions are tightened on the parent Procedure identity.
+- Confirmed ReadOnly source views remain copyable, while NoAccess source and ReadOnly destination restrictions are observed by existing views.
+- Asserted failed operations preserve both operand stack and shared destination storage.
+- No production change or additional test file; coverage remains grouped in vm/vm_test.go.
+- Local Go validation has not been executed; hosted CI must validate the final source SHA.
