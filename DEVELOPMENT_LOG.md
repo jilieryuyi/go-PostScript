@@ -5207,3 +5207,9 @@
 - Verified Execute restores the caller stack pointer and sentinel contents, clears every pending execution backing slot, and releases the nested execution guard.
 - Retried with the already exhausted budget to cover early rejection; the outer interpreter continued and its budget/result remained isolated.
 - Reused vm/vm_test.go; no production change or new test file. Local execution and hosted CI remain pending.
+
+## 2026-12-22 — Increment 1896: concurrent admission during callback panic
+- Added a regression that blocks an admitted operator callback while a second interpreter sharing the same ExecutionContext attempts Execute.
+- Verified the competing call is rejected while the first is active; then the first callback panics and cleanup still clears execution work, restores temporary stack attachment, and releases the shared guard.
+- Verified the second interpreter can execute successfully after panic cleanup.
+- Reused vm/vm_test.go; no production change or additional test file. Local execution and hosted CI validation remain pending.
