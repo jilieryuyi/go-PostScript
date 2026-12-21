@@ -1545,7 +1545,7 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] `write` byte-range validation and success-only operand consumption reviewed.
 - [x] `writestring` raw-byte output and `writehexstring` uppercase encoding reviewed.
 - [x] Empty input, short write, invalid count, and data-plus-error semantics reviewed.
-- [x] Added consolidated regression coverage for both string-writing operators when a writer publishes bytes and returns an error.
+- [x] Added consolidated regression coverage for `write`, `writestring`, and `writehexstring` when a writer publishes bytes and returns an error.
 - [x] No extra test file created; coverage added to `vm/vm_test.go`.
 - [ ] Local formatting, focused/full tests, Race, configured Fuzz, Vet, hosted CI completion.
 - [ ] Validation pending; no local Go execution is claimed.
