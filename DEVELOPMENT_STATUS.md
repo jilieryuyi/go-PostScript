@@ -1832,3 +1832,6 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Go CI #5383–#5393 were created for the source and regression commits.
 - [ ] All sampled runs remain queued; no job step has completed and no pass/fail result is available.
 - [ ] Continue development while the runner queue drains; repair concrete failures once reported.
+
+- [x] Added explicit rcheck/wcheck matrix coverage for ReadWrite, ReadOnly, ExecuteOnly, and NoAccess.
+- [x] Latest regression commit: `9bf476f9ae32a80ff5cf2b2094a596de6e88322e`; hosted CI result pending.
