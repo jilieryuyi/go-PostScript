@@ -16417,6 +16417,21 @@ func TestFileValidatesHostReaderAndWriterCounts(t *testing.T) {
 		}
 	})
 
+	t.Run("invalid writer counts preserve accompanying errors", func(t *testing.T) {
+		writeErr := errors.New("writer rejected invalid count")
+		for _, count := range []int{-1, 3} {
+			t.Run(fmt.Sprintf("count_%d", count), func(t *testing.T) {
+				file, err := NewFile(nil, &errorContractWriter{count: count, err: writeErr}, nil, FileWriteOnly)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if n, err := file.Write([]byte("ab")); n != 0 || !errors.Is(err, writeErr) || !strings.Contains(err.Error(), "invalid count") {
+					t.Fatalf("Write with invalid count %d = %d, %v; want contract error and writer cause", count, n, err)
+				}
+			})
+		}
+	})
+
 	t.Run("writer rejects invalid counts and normalizes short writes", func(t *testing.T) {
 		for _, count := range []int{-1, 3} {
 			file, err := NewFile(nil, &contractWriter{count: count}, nil, FileWriteOnly)
