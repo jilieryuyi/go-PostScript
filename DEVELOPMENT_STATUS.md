@@ -1678,3 +1678,9 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, and Lexer/Parser coverage gates.
 - [ ] Hosted CI acceptance; prior runs #5363–#5365 were queued at last poll.
 - Plan: `docs/plans/2026-12-22-executable-array-payload-validation-increment-1959.md`.
+
+
+## CI queue observation — Increment 1959
+- [x] Push-triggered Go CI run #5366 was created for source commit `224eeb746978a470a3615c71caaadb662ad4c529`.
+- [ ] Run #5366 is queued; no validation steps have started, so gofmt/tests/Race/Fuzz/Vet/coverage remain unverified.
+- [ ] Continue monitoring and repair any reported failures.
