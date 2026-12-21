@@ -21,3 +21,7 @@ Implementation and grouped regression test committed directly to `main`; hosted 
 ## CI follow-up
 - [x] CI #4152/#4153 exposed an existing systemdict-size assertion that assumed every entry was an operator. Updated it to account for the three language literal constants while retaining the exact operator-entry checks.
 - [ ] Validate latest main CI and address remaining failures.
+
+## Final acceptance
+- [x] Hosted CI #4162 (run 50755747463) and #4165 (run 50755795210) completed successfully on the implementation/test and final documentation commits.
+- [x] Formatting, full tests, Race Detector, three Fuzz targets, Vet, and 100% Lexer/Parser statement-coverage gates passed.
