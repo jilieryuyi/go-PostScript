@@ -41380,7 +41380,7 @@ func TestExecInlineArrayExpansionCapacityIsAtomic(t *testing.T) {
 	}
 
 	t.Run("exact remaining capacity succeeds", func(t *testing.T) {
-		context, interpreter := newInterpreter(4)
+		context, interpreter := newInterpreter(2)
 		array := object.Object{Kind: object.ArrayKind, Children: []object.Object{
 			{Kind: object.IntegerKind, Value: int64(31)},
 			{Kind: object.IntegerKind, Value: int64(32)},
