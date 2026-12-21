@@ -12,7 +12,7 @@ const (
 	NoAccess
 )
 
-// Array is a mutable, reference-backed sequence of PostScript objects. Slices share both backing storage and access restrictions.
+// Array is a mutable, reference-backed sequence of PostScript objects. Slices share backing storage while retaining independent access attributes.
 type Array struct {
 	values []Object
 	access Access
@@ -133,7 +133,9 @@ func (a *Array) Values() ([]Object, error) {
 	if a.Access() == ExecuteOnly || a.Access() == NoAccess {
 		return nil, fmt.Errorf("object: array is not readable")
 	}
-	return append([]Object(nil), a.values...), nil
+	values := make([]Object, len(a.values))
+	copy(values, a.values)
+	return values, nil
 }
 
 // ExecutableValues returns a detached snapshot when execute access is allowed.
