@@ -4707,3 +4707,12 @@
 - Reused vmChunkedTerminalReader and vmCountingCloser; no new helper/test file or production change.
 - Source commits: 697f9a77dfdcb85223199d6a6285fbf64ddb1f47, 3ce36b246bb222807b08df85f24a5a588faf14fe.
 - Validation and hosted CI remain pending; no test success is claimed.
+
+ 
+## 2026-12-21 — Increment 1793: readline-to-read pushback interoperability
+- Audited the shared File stream path after readline handles a bare CR.
+- Added TestReadLineThenReadConsumesBareCRPushback in vm/vm_test.go.
+- Verified the non-LF lookahead byte is returned by the next read operator, not lost or duplicated.
+- Verified the following read observes EOF and closes the input file exactly once.
+- Reused vmCountingCloser and existing vm/vm_test.go; no new helper/test file or production behavior change.
+- Validation and hosted CI remain pending; no test success is claimed.

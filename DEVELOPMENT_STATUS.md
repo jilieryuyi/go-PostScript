@@ -571,3 +571,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Hosted CI execution and failure remediation.
 - Source commits: 697f9a77dfdcb85223199d6a6285fbf64ddb1f47, 3ce36b246bb222807b08df85f24a5a588faf14fe.
 - Plan: docs/plans/2026-12-21-vm-readline-string-reader-pushback-increment-1792.md.
+
+ 
+## Increment 1793 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added bare-CR readline-to-read interoperability coverage in vm/vm_test.go.
+- [x] Asserted the pushed-back non-LF byte is returned exactly once by read.
+- [x] Asserted the next read observes EOF and invokes the closer exactly once.
+- [ ] Local formatting, focused/full tests, race, configured fuzz, Vet, and coverage (not run in this GitHub-only editing path).
+- [ ] Hosted CI execution and failure remediation.
+- CI backlog at this check: runs #5153–#5157 (SHAs 313036a, f85568b, d27f1cc, 697f9a7, 3ce36b2) remain queued; no hosted test result is available yet.
