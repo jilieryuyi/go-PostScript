@@ -45371,3 +45371,39 @@ func TestIndexAndRollUnderflowPreserveOperandsAtomically(t *testing.T) {
 		})
 	}
 }
+
+func TestIndexAndRollSucceedAtOperandStackCapacity(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+
+	t.Run("index replaces index operand at full capacity", func(t *testing.T) {
+		ctx, err := NewExecutionContext(3, 2, 24)
+		if err != nil { t.Fatal(err) }
+		for _, value := range []int64{11, 22, 0} {
+			if err := ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: value}); err != nil { t.Fatal(err) }
+		}
+		if ctx.OperandStack.Len() != ctx.OperandStack.Limit() { t.Fatal("test precondition: operand stack is not full") }
+		if err := registry.Execute("index", ctx); err != nil { t.Fatalf("index at capacity: %v", err) }
+		if ctx.OperandStack.Len() != 3 || ctx.OperandStack.Limit() != 3 { t.Fatalf("index changed stack depth/limit: len=%d limit=%d", ctx.OperandStack.Len(), ctx.OperandStack.Limit()) }
+		want := []int64{11, 22, 22}
+		for i, expected := range want {
+			got, err := ctx.OperandStack.At(i)
+			if err != nil || got.Kind != object.IntegerKind || got.Value != expected { t.Fatalf("stack[%d]=%#v err=%v; want %d", i, got, err, expected) }
+		}
+	})
+
+	t.Run("roll rotates full stack without extra capacity", func(t *testing.T) {
+		ctx, err := NewExecutionContext(5, 2, 24)
+		if err != nil { t.Fatal(err) }
+		for _, value := range []int64{1, 2, 3, 3, 1} {
+			if err := ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: value}); err != nil { t.Fatal(err) }
+		}
+		if ctx.OperandStack.Len() != ctx.OperandStack.Limit() { t.Fatal("test precondition: operand stack is not full") }
+		if err := registry.Execute("roll", ctx); err != nil { t.Fatalf("roll at capacity: %v", err) }
+		if ctx.OperandStack.Len() != 3 || ctx.OperandStack.Limit() != 5 { t.Fatalf("roll changed stack depth/limit: len=%d limit=%d", ctx.OperandStack.Len(), ctx.OperandStack.Limit()) }
+		want := []int64{3, 1, 2}
+		for i, expected := range want {
+			got, err := ctx.OperandStack.At(i)
+			if err != nil || got.Kind != object.IntegerKind || got.Value != expected { t.Fatalf("stack[%d]=%#v err=%v; want %d", i, got, err, expected) }
+		}
+	})
+}
