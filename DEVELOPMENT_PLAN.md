@@ -4167,3 +4167,11 @@
 - [ ] gofmt and focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
 - [ ] Hosted CI reconciliation and fixes if needed.
 - Plan: docs/plans/2026-12-21-object-file-close-contract-increment-1722.md.
+
+
+## Increment 1723 — Shared File state-transition regression coverage
+- [x] Cover pushback ordering when writing through a shared ReadWrite endpoint.
+- [x] Cover zero-byte shared writes preserving observed EOF.
+- [x] Reuse object/object_test.go; no new test file and no production change.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, Lexer/Parser acceptance, and hosted CI.
+- Plan: docs/plans/2026-12-21-object-file-state-transitions-increment-1723.md.
