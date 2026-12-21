@@ -3832,3 +3832,11 @@
 - The commit does not yet have a listed workflow run in the GitHub commit-runs query.
 - Existing Go CI runs #4733 (Increment 1693), #4735 (Increment 1692), and #4740 (Increment 1694) still report queued `test` jobs; no pass/fail result is available.
 - Local Go tests and formatting checks remain unexecuted in this session.
+
+## 2026-12-21 — Increment 1696: non-EOF string-reader error lifecycle
+- Strengthened TestFileStringReadersPropagateDeferredReaderErrorsAtomically for readstring, readhexstring, and readline.
+- Each case now verifies a deferred non-EOF error leaves the file open and does not call its closer.
+- Each case explicitly closes the file afterward and verifies the underlying closer is called exactly once.
+- Existing operand-stack and destination-immutability assertions remain in place; no new test file.
+- Validation and hosted CI reconciliation pending.
+- Plan: docs/plans/2026-12-21-vm-string-reader-error-lifecycle-increment-1696.md.
