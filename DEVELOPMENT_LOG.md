@@ -5642,3 +5642,8 @@
 - 在 vm/vm_test.go 追加畸形过程回归，不新增测试文件。
 - 本轮未执行本地 gofmt/测试，等待 CI。
 - 计划：`docs/plans/2026-12-22-bind-procedure-payload-validation-increment-1964.md`。
+
+
+## 2026-12-22 — Increment 1964 CI follow-up
+- Actions 最近运行：#5372 queued、#5371 queued、#5370 queued、#5369 queued、#5368 queued、#5367 queued、#5366 queued、#5365 queued。
+- 本轮实现提交及回归测试修正提交暂未见可确认的 CI 结果；未声称测试通过。
