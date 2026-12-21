@@ -3141,3 +3141,5 @@
 - 在 object/object_test.go 增加失败 Discard 的回归测试，验证错误传播且 unread 字节仍可读取。
 - 提交：e97ac41、39ebf90；计划：docs/plans/2026-12-21-file-flush-failure-increment-1606.md。
 - Hosted CI 待验证。
+
+- 增加 partial Discard（返回短计数且 nil error）测试，验证返回 io.ErrUnexpectedEOF，并且 pushback 字节仍然保留。提交：41e1d8d、d83de87。
