@@ -42136,6 +42136,43 @@ func TestProcedureIntervalViewMutationAndAccessAliases(t *testing.T) {
 			}
 		}
 	})
+	t.Run("copy handles overlapping procedure interval views", func(t *testing.T) {
+		ctx, registry := newContext(t)
+		procedure := makeProcedure()
+		makeView := func(start int64) object.Object {
+			t.Helper()
+			if err := ctx.OperandStack.Push(procedure); err != nil {
+				t.Fatal(err)
+			}
+			if err := ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: start}); err != nil {
+				t.Fatal(err)
+			}
+			if err := ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(2)}); err != nil {
+				t.Fatal(err)
+			}
+			if err := registry.Execute("getinterval", ctx); err != nil {
+				t.Fatalf("getinterval at %d: %v", start, err)
+			}
+			view, err := ctx.OperandStack.Pop()
+			if err != nil {
+				t.Fatal(err)
+			}
+			return view
+		}
+		sourceView := makeView(0)
+		destinationView := makeView(1)
+		_ = ctx.OperandStack.Push(sourceView)
+		_ = ctx.OperandStack.Push(destinationView)
+		if err := registry.Execute("copy", ctx); err != nil {
+			t.Fatalf("copy overlapping procedure views: %v", err)
+		}
+		want := []int64{1, 1, 2}
+		for i, expected := range want {
+			if procedure.Children[i].Value != expected {
+				t.Fatalf("procedure[%d] = %#v, want %d; full procedure: %#v", i, procedure.Children[i].Value, expected, procedure.Children)
+			}
+		}
+	})
 	t.Run("restriction after getinterval reaches existing view", func(t *testing.T) {
 		ctx, registry := newContext(t)
 		procedure := makeProcedure()
