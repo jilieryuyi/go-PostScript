@@ -3771,6 +3771,81 @@ func TestSearchAndAnchorSearchReturnPostScriptStackOrder(t *testing.T) {
 	}
 }
 
+// TestSearchStringViewsShareStorageAndKeepIndependentAccess verifies search
+// returns substring views over the original bytes without sharing access state.
+func TestSearchStringViewsShareStorageAndKeepIndependentAccess(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	source := object.StringFromText("alphabet")
+	ctx, err := NewExecutionContext(12, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, operand := range []object.Object{
+		{Kind: object.StringKind, Value: source},
+		{Kind: object.StringKind, Value: object.StringFromText("pha")},
+	} {
+		if err := ctx.OperandStack.Push(operand); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := registry.Execute("search", ctx); err != nil {
+		t.Fatalf("search: %v", err)
+	}
+	flag, err := ctx.OperandStack.Pop()
+	if err != nil || flag.Kind != object.BooleanKind || flag.Value != true {
+		t.Fatalf("search flag = %#v, err=%v; want true", flag, err)
+	}
+	preObject, err := ctx.OperandStack.Pop()
+	if err != nil {
+		t.Fatal(err)
+	}
+	matchObject, err := ctx.OperandStack.Pop()
+	if err != nil {
+		t.Fatal(err)
+	}
+	postObject, err := ctx.OperandStack.Pop()
+	if err != nil {
+		t.Fatal(err)
+	}
+	pre, preOK := preObject.Value.(*object.String)
+	match, matchOK := matchObject.Value.(*object.String)
+	post, postOK := postObject.Value.(*object.String)
+	if !preOK || !matchOK || !postOK || pre == nil || match == nil || post == nil {
+		t.Fatalf("search substring payloads = %#v, %#v, %#v", preObject.Value, matchObject.Value, postObject.Value)
+	}
+	if got, err := pre.Text(); err != nil || got != "al" {
+		t.Fatalf("pre = %q, err=%v; want al", got, err)
+	}
+	if got, err := match.Text(); err != nil || got != "pha" {
+		t.Fatalf("match = %q, err=%v; want pha", got, err)
+	}
+	if got, err := post.Text(); err != nil || got != "bet" {
+		t.Fatalf("post = %q, err=%v; want bet", got, err)
+	}
+
+	if err := match.Put(0, 'P'); err != nil {
+		t.Fatalf("mutate match view: %v", err)
+	}
+	if err := post.Put(0, 'B'); err != nil {
+		t.Fatalf("mutate post view: %v", err)
+	}
+	if got, err := source.Text(); err != nil || got != "alPhaBet" {
+		t.Fatalf("source after substring writes = %q, err=%v; want alPhaBet", got, err)
+	}
+	if err := source.SetAccess(object.ReadOnly); err != nil {
+		t.Fatalf("restrict source: %v", err)
+	}
+	if match.Access() != object.ReadWrite || post.Access() != object.ReadWrite {
+		t.Fatalf("substring access after source restriction = match %v, post %v; want ReadWrite/ReadWrite", match.Access(), post.Access())
+	}
+	if err := match.Put(1, 'Q'); err != nil {
+		t.Fatalf("mutate substring after source restriction: %v", err)
+	}
+	if got, err := source.Text(); err != nil || got != "alPQaBet" {
+		t.Fatalf("source after restricted-parent substring write = %q, err=%v; want alPQaBet", got, err)
+	}
+}
+
 func TestStringSearchIntervalsAndEqualityRejectErrorsWithoutConsuming(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	for _, test := range []struct {
