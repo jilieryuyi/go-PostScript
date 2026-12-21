@@ -41864,6 +41864,35 @@ func TestProcedureArrayMutationAndCopyOperators(t *testing.T) {
 			t.Fatalf("destination procedure after copy = %#v; want first element 5", destination.Children)
 		}
 	})
+	t.Run("astore checks execute-only destination write access before reading", func(t *testing.T) {
+		identity := &object.Identity{}
+		if err := identity.SetAccess(object.ExecuteOnly); err != nil { t.Fatal(err) }
+		destination := object.Object{Kind: object.ProcedureKind, Identity: identity, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}}}
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(9)})
+		_ = context.OperandStack.Push(destination)
+		if err := registry.Execute("astore", context); err == nil || !strings.Contains(err.Error(), "not writable") {
+			t.Fatalf("astore execute-only destination = %v; want write-access error", err)
+		}
+		if context.OperandStack.Len() != 2 || destination.Children[0].Value != int64(1) {
+			t.Fatalf("failed astore changed stack or destination: stack=%#v children=%#v", context.OperandStack.values, destination.Children)
+		}
+		context.OperandStack.values = nil
+	})
+	t.Run("copy checks execute-only destination write access before reading", func(t *testing.T) {
+		identity := &object.Identity{}
+		if err := identity.SetAccess(object.ExecuteOnly); err != nil { t.Fatal(err) }
+		source := object.Object{Kind: object.ArrayKind, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(7)}}}
+		destination := object.Object{Kind: object.ProcedureKind, Identity: identity, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}}}
+		_ = context.OperandStack.Push(source)
+		_ = context.OperandStack.Push(destination)
+		if err := registry.Execute("copy", context); err == nil || !strings.Contains(err.Error(), "not writable") {
+			t.Fatalf("copy execute-only destination = %v; want write-access error", err)
+		}
+		if context.OperandStack.Len() != 2 || destination.Children[0].Value != int64(1) {
+			t.Fatalf("failed copy changed stack or destination: stack=%#v children=%#v", context.OperandStack.values, destination.Children)
+		}
+		context.OperandStack.values = nil
+	})
 }
 
 

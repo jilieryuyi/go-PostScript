@@ -6175,3 +6175,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Local gofmt, focused/full tests, Race, Fuzz, Vet, and coverage remain unexecuted.
 - [ ] Hosted CI acceptance pending.
 - Plan: docs/plans/2026-12-22-procedure-get-put-access-enforcement-increment-1975.md.
+
+
+## Increment 1976 — IMPLEMENTED / VALIDATION PENDING
+- [x] astore validates procedure write access before reading destination contents.
+- [x] copy validates procedure destination write access before reading destination contents.
+- [x] Added grouped execute-only destination and failure-atomicity regressions in vm/vm_test.go.
+- [ ] Local gofmt, focused/full tests, Race, Fuzz, Vet, and coverage remain unexecuted.
+- [ ] Hosted CI acceptance pending.
+- Plan: docs/plans/2026-12-22-procedure-bulk-write-access-order-increment-1976.md.
