@@ -2172,3 +2172,15 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Hosted CI terminal result pending for final source SHA.
 - Test commit: 8afbe4ed2f0025f88306de45b60ad37d0adf4a9c.
 - Plan archive: docs/plans/2026-12-22-nested-empty-interval-copy-increment-2002.md.
+
+
+## Increment 2003 — IMPLEMENTED / VALIDATION PENDING
+- [x] Nested Array source and destination views overlap by one backing element.
+- [x] Stable snapshot semantics asserted (no cascading overwrite).
+- [x] Parent backing and independent sibling-view visibility asserted.
+- [x] Exact destination-view result asserted.
+- [x] Test remains in vm/vm_test.go; no production change or extra test file.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
+- [ ] Hosted CI terminal result pending for final source SHA.
+- Test commit: 5cced8c4280c61bec294e17734f3d811bc0f3931.
+- Plan archive: docs/plans/2026-12-22-overlapping-nested-array-view-copy-increment-2003.md.
