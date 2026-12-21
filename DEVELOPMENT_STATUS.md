@@ -3103,3 +3103,10 @@
 - [x] Direct-call tests now assert operator-specific errors.
 - [x] Existing boundary matrix already covers empty search strings and empty sources; no duplicate cases added.
 - [ ] Hosted CI acceptance pending.
+
+
+## Increment 1578 — IMPLEMENTED / CI PENDING
+- [x] bindChildren rejects nil contexts and missing dictionary stacks.
+- [x] bind rejects incomplete dictionary context before procedure mutation.
+- [x] Tests cover direct helper calls and atomic operand preservation.
+- [ ] Hosted CI acceptance pending.
