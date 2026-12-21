@@ -1407,3 +1407,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Existing object/object_test.go reused; no production change.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI.
 - Test commit: a569be911d685244c1ac9c961d6aff51ab297069.
+
+
+## Increment 1934 — IMPLEMENTED / VALIDATION PENDING
+- [x] ExecuteOnly Array ExecutableValues preserves nested *String payload identity.
+- [x] Outer Object slot replacement remains detached; nested referenced mutation remains shared.
+- [x] Existing object/object_test.go reused; no production change.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI.
+- Test commit: cf57b319b423cb1901f4fd1aab1d83d92d4cbbaa.
