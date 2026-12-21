@@ -4035,6 +4035,15 @@ func TestConversionsAndAccessFailuresPreserveOperands(t *testing.T) {
 		input    object.Object
 	}{
 		{name: "cvi invalid text", op: "cvi", input: object.Object{Kind: object.StringKind, Value: "not-a-number"}},
+		{name: "cvi malformed integer payload", op: "cvi", input: object.Object{Kind: object.IntegerKind, Value: "42"}},
+		{name: "cvi malformed real payload", op: "cvi", input: object.Object{Kind: object.RealKind, Value: int64(42)}},
+		{name: "cvi unreadable string", op: "cvi", input: object.Object{Kind: object.StringKind, Value: func() *object.String { s := object.StringFromText("42"); _ = s.SetAccess(object.NoAccess); return s }()}},
+		{name: "cvr malformed integer payload", op: "cvr", input: object.Object{Kind: object.IntegerKind, Value: "42"}},
+		{name: "cvr malformed real payload", op: "cvr", input: object.Object{Kind: object.RealKind, Value: int64(42)}},
+		{name: "cvr NaN", op: "cvr", input: object.Object{Kind: object.RealKind, Value: math.NaN()}},
+		{name: "cvr positive infinity", op: "cvr", input: object.Object{Kind: object.RealKind, Value: math.Inf(1)}},
+		{name: "cvr negative infinity", op: "cvr", input: object.Object{Kind: object.RealKind, Value: math.Inf(-1)}},
+		{name: "cvr unreadable string", op: "cvr", input: object.Object{Kind: object.StringKind, Value: func() *object.String { s := object.StringFromText("1.5"); _ = s.SetAccess(object.NoAccess); return s }()}},
 		{name: "cvi decimal above max", op: "cvi", input: object.Object{Kind: object.StringKind, Value: "9223372036854775808.0"}},
 		{name: "cvi decimal below min", op: "cvi", input: object.Object{Kind: object.StringKind, Value: "-9223372036854775809.0"}},
 		{name: "cvi exponent overflow", op: "cvi", input: object.Object{Kind: object.StringKind, Value: "1e30"}},
@@ -4049,11 +4058,12 @@ func TestConversionsAndAccessFailuresPreserveOperands(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			context, _ := NewExecutionContext(4, 2, 100)
 			_ = context.OperandStack.Push(test.input)
+			before := append([]object.Object(nil), context.OperandStack.values...)
 			if err := registry.Execute(test.op, context); err == nil {
 				t.Fatal("invalid operand accepted")
 			}
-			if context.OperandStack.Len() != 1 {
-				t.Fatalf("failure consumed operand: depth=%d", context.OperandStack.Len())
+			if !reflect.DeepEqual(context.OperandStack.values, before) {
+				t.Fatalf("failure changed operands: got %#v, want %#v", context.OperandStack.values, before)
 			}
 		})
 	}
