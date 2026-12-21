@@ -19817,9 +19817,9 @@ func TestFileReadWriteSharedFlushDiscardsPushbackAfterDeferredEOFAndDrainsPublis
 		t.Fatal(err)
 	}
 
-	var data [3]byte
-	if n, err := file.Read(data[:]); n != 3 || err != nil || string(data[:]) != "old" {
-		t.Fatalf("initial data+EOF Read = %d, %q, %v; want 3, old, nil", n, data[:n], err)
+	var data [4]byte
+	if n, err := file.Read(data[:3]); n != 3 || err != nil || string(data[:3]) != "old" {
+		t.Fatalf("initial data+EOF Read = %d, %q, %v; want 3, old, nil", n, data[:3], err)
 	}
 	if !file.eof || file.pendingErr != io.EOF {
 		t.Fatalf("state after data+EOF Read: eof=%v pendingErr=%v; want deferred EOF", file.eof, file.pendingErr)
@@ -19900,8 +19900,8 @@ func TestFileReadWriteSharedFailedFlushPreservesPushbackAfterPublishingBytes(t *
 	}
 
 	n, err := file.Read(data[:])
-	if n != 3 || err != nil || string(data[:n]) != "dnew" {
-		t.Fatalf("Read after failed Flush = %d, %q, %v; want 3, dnew, nil", n, data[:n], err)
+	if n != 4 || err != nil || string(data[:n]) != "dnew" {
+		t.Fatalf("Read after failed Flush = %d, %q, %v; want 4, dnew, nil", n, data[:n], err)
 	}
 	if got := string(stream.readBytes); got != "oldnew" {
 		t.Fatalf("bytes consumed from shared endpoint = %q; want oldnew exactly once", got)
