@@ -5313,4 +5313,5 @@
 - [x] Add a case to the existing File Flush test group using the existing `transientDiscardReader`: Discard consumes the entire prefetched buffer and returns an error.
 - [x] Verify wrapper pushback survives and is delivered once despite the underlying buffer being empty; retry Flush then drains to EOF and leaves stable EOF state.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [x] Go CI #5260 (`50863459327`) covers regression commit `bac61b5f`; its `test` job is queued with no executed steps. Earlier #5259, #5258, #5257, #5256, #5253, #5252, and #5250 are also queued. Local Go validation remains unrun because the previous github.com DNS failure persists.
 - Plan: `docs/plans/2026-12-22-file-flush-complete-discard-error-retry-increment-1864.md`. Regression coverage committed; validation pending.
