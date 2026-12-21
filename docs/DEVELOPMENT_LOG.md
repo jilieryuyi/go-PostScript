@@ -8624,3 +8624,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - No production change or new test file; extended `TestMarkClearToMarkAndCountToMark` in `vm/vm_test.go`.
 - Test commit: `d8ae8cf9733309e1c752cbd62e4b4f21799e69bc`; plan update `02d5374ab2e7d706171343beb935b9305b93dc83`.
 - Runtime tests and hosted CI remain pending; no test pass is claimed.
+
+
+## Increment 2032 — 2026-12-22: Empty-pattern search boundaries
+- Reviewed `search`/`anchorsearch` implementation and existing result-order/overflow tests. Empty search strings were not explicitly covered.
+- Added cases for an empty seek in a non-empty source, empty source plus empty seek, and non-empty seek against an empty source for both operators. Assertions cover zero-length prefix/match views, suffix contents, false-result source identity/content, and exact stack depths.
+- No production change or new test file; extended `TestSearchAndAnchorSearchReturnPostScriptStackOrder` in `vm/vm_test.go`.
+- Test commit: `2774c3ba219f331f6bfa525d65dc7a06ce6fbf83`; plan update `61893f2dea85abf3d0a776a43aff55313f092f23`.
+- Runtime tests and hosted CI remain pending; no test pass is claimed.
