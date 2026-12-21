@@ -3605,3 +3605,11 @@
 - Reused lexer/lexer_test.go; no new test file.
 - Plan: docs/plans/2026-12-21-bos-adjacent-sequence-recovery-increment-1670.md.
 - Hosted CI validation pending.
+
+## 2026-12-21 — Increment 1671: BOS recovery into a following sequence
+- Added a complete recovery chain: valid BOS, malformed BOS, ASCII integer/name, valid BOS, EOF.
+- Covered all four BOS variants and normal/extended headers.
+- Verified Next()/All() recovery, trailing BOS object decoding, and final cursor position.
+- Reused lexer/lexer_test.go; no new test file.
+- Plan: docs/plans/2026-12-21-bos-recovery-following-sequence-increment-1671.md.
+- Hosted CI validation pending.
