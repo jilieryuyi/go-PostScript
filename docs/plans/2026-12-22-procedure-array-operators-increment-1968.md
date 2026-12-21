@@ -22,3 +22,7 @@ Complete the next slice of the ProcedureKind payload audit by treating procedure
 
 ## Validation notes
 Hosted Actions runs are queued at the latest poll. No local Go execution is claimed; queued runs are not considered passing.
+
+- [x] Add successful mutation regressions for put and putinterval on procedures.
+- [x] Add successful copy regression for procedure source and destination.
+- [ ] Final mutation/aliasing review and all validation gates remain pending.
