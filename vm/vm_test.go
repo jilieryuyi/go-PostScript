@@ -37283,3 +37283,43 @@ func TestExecutionStackClearReleasesPendingObjectsAndControlMarkers(t *testing.T
 		t.Fatalf("Pop after Clear = %#v, %v; want integer 1881", got, err)
 	}
 }
+
+
+func TestPushProcedureScopeSchedulesEmptyProcedureAsMarkerOnly(t *testing.T) {
+	stack, err := NewExecutionStack(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{}}
+	marker := &executionMarker{kind: markerRepeat, procedure: procedure, remaining: 1}
+
+	if err := stack.pushProcedureScope(marker); err != nil {
+		t.Fatalf("push empty procedure scope at one-slot capacity: %v", err)
+	}
+	if got := stack.Len(); got != 1 {
+		t.Fatalf("execution stack depth = %d, want marker only", got)
+	}
+	queued, err := stack.Pop()
+	if err != nil {
+		t.Fatalf("pop empty procedure marker: %v", err)
+	}
+	queuedMarker, ok := queued.Value.(*executionMarker)
+	if queued.Kind != object.InvalidKind || !ok || queuedMarker == nil {
+		t.Fatalf("queued item = %#v; want execution marker", queued)
+	}
+	if queuedMarker == marker {
+		t.Fatal("queued marker aliases caller-owned marker")
+	}
+	if queuedMarker.kind != markerRepeat || queuedMarker.remaining != 1 ||
+		queuedMarker.procedure.Kind != object.ProcedureKind || len(queuedMarker.procedure.Children) != 0 {
+		t.Fatalf("queued empty-procedure marker = %#v; want repeat/1 with empty procedure", queuedMarker)
+	}
+	if got := stack.Len(); got != 0 {
+		t.Fatalf("execution stack depth after marker pop = %d, want 0", got)
+	}
+	for index, value := range stack.values[:cap(stack.values)] {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Fatalf("backing slot %d retained empty-scope marker after Pop: %#v", index, value)
+		}
+	}
+}
