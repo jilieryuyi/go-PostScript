@@ -3438,3 +3438,13 @@
 - [ ] Run gofmt, targeted/full tests, race, configured fuzz jobs, Vet, and Lexer/Parser 100% coverage gates.
 - [ ] Reconcile hosted CI and fix any evidenced failures without stopping development.
 - Plan: docs/plans/2026-12-21-file-token-binary-payload-boundaries-increment-1646.md.
+
+
+## Increment 1647 — file token Binary Object Sequence boundaries
+- [x] Add normal-header BOS fixture with one literal integer record.
+- [x] Assert file-form token returns one array containing integer 42.
+- [x] Assert true flag and preservation of the first byte after the declared sequence.
+- [x] Reuse vm/vm_test.go; no additional test file/helper.
+- [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
+- [ ] Reconcile hosted CI and fix evidenced failures without stopping development.
+- Plan: docs/plans/2026-12-21-file-token-bos-boundaries-increment-1647.md.

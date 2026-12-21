@@ -31610,3 +31610,54 @@ func TestTokenFileOperatorBinaryPayloadBoundaries(t *testing.T) {
 		})
 	}
 }
+
+
+func TestTokenFileOperatorBinaryObjectSequenceBoundaries(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+	// One normal-header BOS sequence containing a single literal integer 42.
+	// Its 12-byte encoded length includes the four-byte header and one record.
+	source := []byte{
+		128, 1, 0, 12,
+		1, 0, 0, 0, 0, 0, 0, 42,
+		'x',
+	}
+	file, err := object.NewFile(bytes.NewReader(source), nil, nil, object.FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(4, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("file token BOS: %v", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("BOS file token stack depth = %d; want 2", context.OperandStack.Len())
+	}
+	sequence, flag := context.OperandStack.values[0], context.OperandStack.values[1]
+	if flag.Kind != object.BooleanKind || flag.Value != true {
+		t.Fatalf("BOS file token flag = %#v; want true", flag)
+	}
+	if sequence.Kind != object.ArrayKind || len(sequence.Children) != 1 {
+		t.Fatalf("BOS file token object = %#v; want one-element array", sequence)
+	}
+	if got := sequence.Children[0]; got.Kind != object.IntegerKind || got.Value != int64(42) {
+		t.Fatalf("BOS file token child = %#v; want integer 42", got)
+	}
+	next, err := readStreamByte(file, "test")
+	if err != nil || next != 'x' {
+		t.Fatalf("byte after BOS sequence = %q, err=%v; want x", next, err)
+	}
+}

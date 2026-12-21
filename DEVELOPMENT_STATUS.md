@@ -3797,3 +3797,13 @@
 - [ ] Targeted/full tests, gofmt, race, configured fuzz, Vet, and Lexer/Parser 100% coverage acceptance.
 - [ ] Hosted CI reconciliation and any required fixes.
 - Plan: docs/plans/2026-12-21-file-token-binary-payload-boundaries-increment-1646.md.
+
+
+## Increment 1647 — IMPLEMENTED / CI PENDING
+- [x] Added a file-form token regression for a complete normal-header BOS sequence.
+- [x] Verified conversion to a one-element runtime array containing integer 42.
+- [x] Verified true flag and exact post-sequence sentinel preservation.
+- [x] Reused vm/vm_test.go; no new test file/helper.
+- [ ] Targeted/full tests, gofmt, race, configured fuzz, Vet, and Lexer/Parser 100% coverage acceptance.
+- [ ] Hosted CI reconciliation and any required fixes.
+- Plan: docs/plans/2026-12-21-file-token-bos-boundaries-increment-1647.md.
