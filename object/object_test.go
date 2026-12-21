@@ -20010,3 +20010,36 @@ func TestReadWriteFilePartialSharedWriteErrorPreservesPushbackAfterEOF(t *testin
 		t.Fatalf("final state: eof=%v pendingErr=%v closed=%v; want stable EOF and open file", file.eof, file.pendingErr, file.IsClosed())
 	}
 }
+
+
+func TestFileReadWriteSharedZeroLengthWritePreservesUnreadEligibility(t *testing.T) {
+	stream := bytes.NewBufferString("ab")
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if n, err := file.Write(nil); n != 0 || err != nil {
+		t.Fatalf("zero-length Write = %d, %v; want 0, nil", n, err)
+	}
+	if !file.canUnread || file.lastReadByte != 'a' {
+		t.Fatalf("zero-length Write changed unread state: canUnread=%v lastReadByte=%q; want true, a",
+			file.canUnread, file.lastReadByte)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte after zero-length Write: %v", err)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("Read pushed-back byte = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
+		t.Fatalf("Read following byte = %d, %q, %v; want 1, b, nil", n, one[0], err)
+	}
+	if stream.Len() != 0 {
+		t.Fatalf("remaining shared endpoint data = %q; want empty", stream.String())
+	}
+}
