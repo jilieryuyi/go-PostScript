@@ -20097,7 +20097,7 @@ func TestFileReadWriteZeroLengthReadPreservesPendingInputState(t *testing.T) {
 			t.Fatalf("zero-length Read with deferred EOF = %d, %v; want 0, nil", n, err)
 		}
 		if file.pendingErr != io.EOF || !file.eof || !file.canUnread {
-			t.Fatalf("zero-length Read consumed deferred state: pendingErr=%v eof=%v canUnread=%v; want EOF pending and last byte unreadable",
+			t.Fatalf("zero-length Read consumed deferred state: pendingErr=%v eof=%v canUnread=%v; want EOF pending and last byte still unreadable",
 				file.pendingErr, file.eof, file.canUnread)
 		}
 		if err := file.UnreadByte(); err != nil {
