@@ -3072,3 +3072,12 @@
 - 主要提交：5ecc6ba、c348147、6f176a3、565b718、4d27ce5；计划：cd0d61a。
 - CI 尚在排队，待最新 main 的 Hosted CI 验收。
 - 计划：docs/plans/2026-12-21-postscript-flushfile-increment-1602.md。
+
+
+## 2026-12-21 — Increment 1603: file stream deferred-error integration
+- 在 vm/vm_test.go 新增统一的 data+error Reader 测试桩，验证 readstring、readhexstring、readline 能接收到 object.File 延迟交付的底层读取错误。
+- 验证异常发生时目标字符串内容不变，文件与字符串两个操作数均保持原样，避免上层流操作部分提交目标内容。
+- 未新增测试文件。
+- 提交：fbacd27；计划：c705344。
+- CI 待最新 main 提交触发并完成验收。
+- 计划：docs/plans/2026-12-21-file-stream-deferred-error-increment-1603.md。
