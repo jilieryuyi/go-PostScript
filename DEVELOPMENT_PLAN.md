@@ -4243,3 +4243,13 @@
 - [ ] Formatting, focused/full tests, race, configured fuzz, Vet, coverage gates, and hosted CI.
 - [ ] Reconcile queued CI runs and fix any evidenced failures.
 - Plan: docs/plans/2026-12-21-object-file-shared-flush-visibility-increment-1741.md.
+
+
+## Increment 1742 — shared endpoint Flush error boundary
+- [x] Extend sharedFlushAppendStream to publish staged bytes and then return a configurable Flush error.
+- [x] Verify failed output Flush short-circuits input draining (zero reader calls).
+- [x] Verify published bytes remain readable after the error and the File remains open.
+- [x] Verify the subsequent read reaches EOF; reuse object/object_test.go.
+- [ ] Formatting, focused/full tests, race, configured fuzz, Vet, coverage gates, and hosted CI.
+- [ ] Reconcile queued CI runs and fix any evidenced failures.
+- Plan: docs/plans/2026-12-21-object-file-shared-flush-error-increment-1742.md.
