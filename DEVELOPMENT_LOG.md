@@ -6071,3 +6071,10 @@
 - Asserted exact stack equality after duplication, including order and Executable flags.
 - Reused vm/vm_test.go; no production change or additional test file.
 - Local Go validation has not been executed; hosted CI terminal result is pending.
+
+## 2026-12-22 — Increment 2019
+- Audited array and string constructor length validation using the shared integer operand conversion path.
+- Added malformed String, unsigned integer, and nil payload cases tagged as IntegerKind, plus wrong-kind Real cases.
+- Asserted complete operand-stack preservation for all rejected inputs.
+- Reused vm/vm_test.go; no production change or additional test file.
+- Local Go validation has not been executed; hosted CI terminal result is pending.
