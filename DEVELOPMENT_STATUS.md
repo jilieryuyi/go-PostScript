@@ -3577,3 +3577,10 @@
 - [x] Kept the case in vm/vm_test.go with related write operators.
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-writehexstring-short-write-atomicity-increment-1622.md.
+
+## Increment 1623 — IMPLEMENTED / CI PENDING
+- [x] Added immediate-EOF readstring regression.
+- [x] Verified empty result, false completion, and unchanged destination contents.
+- [x] Kept test in vm/vm_test.go with related readstring cases.
+- [ ] Hosted CI acceptance and any required fixes.
+- Plan: docs/plans/2026-12-21-readstring-immediate-eof-increment-1623.md.

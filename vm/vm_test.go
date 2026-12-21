@@ -30071,6 +30071,21 @@ func TestReadStringOperatorFullPartialAndValidation(t *testing.T) {
 			t.Fatalf("remaining stream byte = %q, %v; want C", next, err)
 		}
 	})
+	t.Run("immediate EOF returns empty substring and preserves target", func(t *testing.T) {
+		file, err := object.NewFile(strings.NewReader(""), nil, nil, object.FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		target := object.StringFromText("xyz")
+		got, complete, err := read(file, target)
+		if err != nil || got != "" || complete {
+			t.Fatalf("readstring = %q, %v, %v; want empty, false, nil", got, complete, err)
+		}
+		all, err := target.Bytes()
+		if err != nil || string(all) != "xyz" {
+			t.Fatalf("target after immediate EOF = %q, %v; want xyz", all, err)
+		}
+	})
 	t.Run("partial EOF preserves target suffix", func(t *testing.T) {
 		file, err := object.NewFile(strings.NewReader("A"), nil, nil, object.FileReadOnly)
 		if err != nil {
