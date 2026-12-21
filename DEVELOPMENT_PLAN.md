@@ -4264,3 +4264,14 @@
 - [ ] Formatting, focused/full tests, race, configured fuzz, Vet, coverage gates, and hosted CI.
 - [ ] Reconcile queued CI runs and fix any evidenced failures.
 - Plan: docs/plans/2026-12-21-object-file-shared-close-order-increment-1743.md.
+
+
+## Increment 1744 — shared partial short-write recovery after EOF
+- [x] Add regression using partialWriteSharedStream in object/object_test.go.
+- [x] Verify short write returns the accepted prefix and io.ErrShortWrite.
+- [x] Retry only the unwritten suffix and verify the reader exposes the exact appended sequence.
+- [x] Verify BytesAvailable changes from 2 to 3 and EOF returns after all appended bytes are consumed.
+- [x] Reuse existing test helper and file; no production change or new test file.
+- [ ] Formatting, focused/full tests, race, configured fuzz, Vet, coverage gates, and hosted CI.
+- [ ] Reconcile queued CI runs and fix any evidenced failures.
+- Plan: docs/plans/2026-12-21-object-file-partial-short-write-recovery-increment-1744.md.
