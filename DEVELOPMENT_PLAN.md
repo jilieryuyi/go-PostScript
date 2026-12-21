@@ -4688,3 +4688,14 @@
 - [ ] Monitor hosted CI and repair any evidenced failures. Source commit: 29fc5e75088c53d44858ce64162e449921d78fcf; CI run to be checked.
 - Status: regression coverage committed; validation pending.
 - Plan: docs/plans/2026-12-21-object-file-constructor-ownership-increment-1781.md.
+
+
+## Increment 1782 — Retry input Flush after data-plus-error reads
+- [x] Reviewed readable File.Flush behavior and existing transient reader-error coverage.
+- [x] Added TestFileFlushRetriesAfterReaderReturnsDataAndError in object/object_test.go using the existing sequenceFileReader helper.
+- [x] Covered a reader returning discarded bytes together with a non-EOF error, followed by remaining bytes and EOF on retry.
+- [ ] Run gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Monitor hosted CI and repair any evidenced failures. GitHub-only editing path used; local validation was not run.
+- Status: implementation committed; validation pending.
+- Source commit: b79ab2b5238a30c1a1644a55a6c33206f431e15f.
+- Plan: docs/plans/2026-12-21-object-file-flush-data-error-retry-increment-1782.md.
