@@ -3007,3 +3007,12 @@
 - eq 对 FileKind 使用底层 *object.File 指针身份比较，避免 reflect.DeepEqual 将文件内部 reader/writer 状态误当成 PostScript 对象相等。
 - 在 vm/vm_test.go 集中增加 filetype、文件身份、访问模式、关闭状态和畸形 File payload 栈原子性测试。
 - 实现提交 4129ba8；测试提交 062dce7、1c31cd1；CI 待验收。
+
+
+## 2026-12-21 — Increment 1595: hexadecimal and line-oriented file reads
+- 为 object.File 增加受限单字节回退能力，仅允许回退最近读取的字节，并在写入、关闭后限制回退。
+- 实现 readhexstring：忽略 PostScript 空白，支持大小写十六进制，EOF 时奇数 nibble 以低位 0 补齐。
+- 实现 readline：支持 LF、CR、CRLF；裸 CR 后的非 LF 字节回退，确保下一行不丢首字节。
+- 两个操作符均返回实际读取长度的字符串视图，目标字符串未写入部分保持原值。
+- 对非法字符、访问权限、关闭文件及操作数栈原子性增加集中测试；没有新增测试文件。
+- CI 验收待完成。计划：docs/plans/2026-12-21-postscript-hex-and-line-file-reads-increment-1595.md。
