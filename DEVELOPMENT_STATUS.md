@@ -1415,3 +1415,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Existing object/object_test.go reused; no production change.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI.
 - Test commit: cf57b319b423cb1901f4fd1aab1d83d92d4cbbaa.
+
+
+## Increment 1935 — AUDIT COMPLETE / CI PENDING
+- [x] Reviewed Array/String constructor ownership, snapshots, nested references, slices, capacity, and PutRange contracts.
+- [x] Existing tests cover the audited contracts; no production or test changes were justified.
+- [ ] Hosted CI completion pending; no local test execution claimed.
+- Audit record: docs/plans/2026-12-22-array-string-contract-alignment-audit-increment-1935.md.
