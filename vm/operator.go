@@ -318,6 +318,12 @@ func NewStandardOperatorRegistryWithError() (*OperatorRegistry, error) {
 	if err := registry.Register("closefile", operatorCloseFile); err != nil {
 		return nil, fmt.Errorf("vm: register standard operator: %w", err)
 	}
+	if err := registry.Register("readhexstring", operatorReadHexString); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("readline", operatorReadLine); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
 	if err := registry.Register("getinterval", operatorGetInterval); err != nil {
 		return nil, fmt.Errorf("vm: register standard operator: %w", err)
 	}
@@ -3991,5 +3997,202 @@ func operatorCloseFile(c *ExecutionContext) error {
 	if err != nil { return err }
 	if err := file.Close(); err != nil { return fmt.Errorf("vm: closefile: %w", err) }
 	_, _ = c.OperandStack.Pop()
+	return nil
+}
+
+
+// readStreamByte reads one byte while distinguishing EOF from a stalled reader.
+func readStreamByte(file *object.File, operator string) (byte, error) {
+	var one [1]byte
+	n, err := file.Read(one[:])
+	if n == 1 {
+		return one[0], nil
+	}
+	if err != nil {
+		return 0, err
+	}
+	return 0, fmt.Errorf("vm: %s: file reader made no progress", operator)
+}
+
+func isPostScriptWhitespace(value byte) bool {
+	switch value {
+	case 0, '\t', '\n', '\f', '\r', ' ':
+		return true
+	default:
+		return false
+	}
+}
+
+func hexNibble(value byte) (byte, bool) {
+	switch {
+	case value >= '0' && value <= '9':
+		return value - '0', true
+	case value >= 'A' && value <= 'F':
+		return value - 'A' + 10, true
+	case value >= 'a' && value <= 'f':
+		return value - 'a' + 10, true
+	default:
+		return 0, false
+	}
+}
+
+// operatorReadHexString decodes hexadecimal bytes into a writable PostScript
+// string. It ignores PostScript whitespace and pads a final odd nibble with 0.
+func operatorReadHexString(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: readhexstring requires an available execution context and operand stack")
+	}
+	stack := c.OperandStack
+	if stack.Len() < 2 {
+		return ErrStackUnderflow
+	}
+	stringValue, err := stack.Peek(0)
+	if err != nil {
+		return err
+	}
+	fileValue, err := stack.Peek(1)
+	if err != nil {
+		return err
+	}
+	file, err := fileOperand(fileValue, "readhexstring")
+	if err != nil {
+		return err
+	}
+	if file.Access() == object.FileWriteOnly {
+		return fmt.Errorf("vm: readhexstring: file is not readable")
+	}
+	if stringValue.Kind != object.StringKind {
+		return fmt.Errorf("vm: readhexstring requires a string")
+	}
+	stringValue = normalizeRuntimeObject(stringValue)
+	target, ok := stringValue.Value.(*object.String)
+	if !ok || target == nil {
+		return fmt.Errorf("vm: readhexstring has malformed string payload %T", stringValue.Value)
+	}
+	if target.Access() != object.ReadWrite {
+		return fmt.Errorf("vm: readhexstring: string is not writable")
+	}
+
+	decoded := make([]byte, 0, target.Len())
+	var high byte
+	hasHigh := false
+	filled := false
+	for len(decoded) < target.Len() {
+		value, readErr := readStreamByte(file, "readhexstring")
+		if readErr == io.EOF {
+			if hasHigh {
+				decoded = append(decoded, high<<4)
+			}
+			break
+		}
+		if readErr != nil {
+			return readErr
+		}
+		if isPostScriptWhitespace(value) {
+			continue
+		}
+		nibble, valid := hexNibble(value)
+		if !valid {
+			return fmt.Errorf("vm: readhexstring: invalid hexadecimal character %q", value)
+		}
+		if !hasHigh {
+			high = nibble
+			hasHigh = true
+			continue
+		}
+		decoded = append(decoded, high<<4|nibble)
+		hasHigh = false
+	}
+	filled = len(decoded) == target.Len()
+	if err := target.PutRange(0, decoded); err != nil {
+		return err
+	}
+	substring, err := target.Slice(0, len(decoded))
+	if err != nil {
+		return err
+	}
+	base := stack.Len() - 2
+	stack.values[base] = object.Object{Kind: object.StringKind, Value: substring}
+	stack.values[base+1] = object.Object{Kind: object.BooleanKind, Value: filled}
+	return nil
+}
+
+// operatorReadLine reads through LF, CR, or CRLF. A CR not followed by LF
+// pushes the following byte back so the next line retains its first byte.
+func operatorReadLine(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: readline requires an available execution context and operand stack")
+	}
+	stack := c.OperandStack
+	if stack.Len() < 2 {
+		return ErrStackUnderflow
+	}
+	stringValue, err := stack.Peek(0)
+	if err != nil {
+		return err
+	}
+	fileValue, err := stack.Peek(1)
+	if err != nil {
+		return err
+	}
+	file, err := fileOperand(fileValue, "readline")
+	if err != nil {
+		return err
+	}
+	if file.Access() == object.FileWriteOnly {
+		return fmt.Errorf("vm: readline: file is not readable")
+	}
+	if stringValue.Kind != object.StringKind {
+		return fmt.Errorf("vm: readline requires a string")
+	}
+	stringValue = normalizeRuntimeObject(stringValue)
+	target, ok := stringValue.Value.(*object.String)
+	if !ok || target == nil {
+		return fmt.Errorf("vm: readline has malformed string payload %T", stringValue.Value)
+	}
+	if target.Access() != object.ReadWrite {
+		return fmt.Errorf("vm: readline: string is not writable")
+	}
+
+	line := make([]byte, 0, target.Len())
+	terminated := false
+	for len(line) < target.Len() {
+		value, readErr := readStreamByte(file, "readline")
+		if readErr == io.EOF {
+			break
+		}
+		if readErr != nil {
+			return readErr
+		}
+		switch value {
+		case '\n':
+			terminated = true
+		case '\r':
+			terminated = true
+			next, nextErr := readStreamByte(file, "readline")
+			if nextErr == nil && next != '\n' {
+				if err := file.UnreadByte(next); err != nil {
+					return err
+				}
+			} else if nextErr != nil && nextErr != io.EOF {
+				return nextErr
+			}
+		default:
+			line = append(line, value)
+		}
+		if terminated {
+			break
+		}
+	}
+	if err := target.PutRange(0, line); err != nil {
+		return err
+	}
+	substring, err := target.Slice(0, len(line))
+	if err != nil {
+		return err
+	}
+	base := stack.Len() - 2
+	stack.values[base] = object.Object{Kind: object.StringKind, Value: substring}
+	stack.values[base+1] = object.Object{Kind: object.BooleanKind, Value: terminated}
 	return nil
 }
