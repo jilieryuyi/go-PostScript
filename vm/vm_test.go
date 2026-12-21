@@ -44996,6 +44996,8 @@ func TestDictionaryCopyAccessPrecedenceOverSourceAndCapacityErrors(t *testing.T)
 			}
 			if err := source.SetAccess(tc.sourceAccess); err != nil { t.Fatal(err) }
 			if err := destination.SetAccess(tc.destinationAccess); err != nil { t.Fatal(err) }
+			sentinel := object.Object{Kind: object.LiteralNameKind, Value: "unrelated-lower-stack-value"}
+			if err := ctx.OperandStack.Push(sentinel); err != nil { t.Fatal(err) }
 			if err := ctx.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: source}); err != nil { t.Fatal(err) }
 			if err := ctx.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: destination}); err != nil { t.Fatal(err) }
 			beforeStack := append([]object.Object(nil), ctx.OperandStack.values...)
