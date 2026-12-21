@@ -3461,3 +3461,10 @@
 - [x] Reused dataAndErrorReader; no new test file.
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-file-flush-deferred-error-increment-1607.md.
+
+## Increment 1608 — IMPLEMENTED / CI PENDING
+- [x] Added ReadWrite direction-switch tests for Read -> Write -> Read and Read -> UnreadByte -> Write -> Read.
+- [x] Confirmed Write invalidates future UnreadByte eligibility while preserving an already queued pushback byte.
+- [x] Tests grouped in object/object_test.go; no new test file.
+- [ ] Hosted CI acceptance and any required fixes.
+- Plan: docs/plans/2026-12-21-readwrite-stream-direction-increment-1608.md.
