@@ -17984,3 +17984,39 @@ func TestFileCloseSerializesWaitingWriteWhenEndpointCloseFails(t *testing.T) {
 		t.Fatalf("repeated Close called endpoint %d times; want 1", closer.calls)
 	}
 }
+
+
+func TestReadWriteFileCloseFlushesAndClosesSingleSharedEndpointOnce(t *testing.T) {
+	stream := &sharedFlushAppendStream{readable: []byte("input")}
+	file, err := NewFile(stream, stream, stream, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !file.sharedIO {
+		t.Fatal("shared reader/writer endpoint was not recognized")
+	}
+	if n, err := file.Write([]byte("output")); n != len("output") || err != nil {
+		t.Fatalf("Write = %d, %v; want %d, nil", n, err, len("output"))
+	}
+	if err := file.Close(); err != nil {
+		t.Fatalf("Close: %v", err)
+	}
+	if stream.flushes != 1 || stream.closeCalls != 1 {
+		t.Fatalf("shared endpoint Flush calls=%d Close calls=%d; want 1, 1", stream.flushes, stream.closeCalls)
+	}
+	if stream.closeReadable != "inputoutput" {
+		t.Fatalf("data visible at endpoint Close = %q; want %q", stream.closeReadable, "inputoutput")
+	}
+	if stream.readCalls != 0 {
+		t.Fatalf("Close unexpectedly read from shared endpoint %d times; want 0", stream.readCalls)
+	}
+	if file.reader != nil || file.writer != nil || file.closer != nil || file.sharedIO {
+		t.Fatal("shared endpoint references or identity state retained after Close")
+	}
+	if err := file.Close(); err != nil {
+		t.Fatalf("repeated Close: %v", err)
+	}
+	if stream.flushes != 1 || stream.closeCalls != 1 {
+		t.Fatalf("repeated Close repeated endpoint operations: Flush=%d Close=%d", stream.flushes, stream.closeCalls)
+	}
+}
