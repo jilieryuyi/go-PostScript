@@ -17061,3 +17061,42 @@ func TestFileCloseLifecycleAndConcurrentRead(t *testing.T) {
 		}
 	})
 }
+
+func TestFilePublicMethodsAfterClose(t *testing.T) {
+	stream := bytes.NewBufferString("input")
+	closer := &countingFileCloser{}
+	file, err := NewFile(stream, stream, closer, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := file.Close(); err != nil {
+		t.Fatalf("Close: %v", err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 0 || err == nil || !strings.Contains(err.Error(), "closed") {
+		t.Errorf("Read after Close = %d, %v; want closed-file error", n, err)
+	}
+	if available, err := file.BytesAvailable(); available != -1 || err == nil || !strings.Contains(err.Error(), "closed") {
+		t.Errorf("BytesAvailable after Close = %d, %v; want -1 and closed-file error", available, err)
+	}
+	if err := file.UnreadByte(); err == nil || !strings.Contains(err.Error(), "closed") {
+		t.Errorf("UnreadByte after Close = %v; want closed-file error", err)
+	}
+	if n, err := file.Write([]byte("output")); n != 0 || err == nil || !strings.Contains(err.Error(), "closed") {
+		t.Errorf("Write after Close = %d, %v; want closed-file error", n, err)
+	}
+	if err := file.Flush(); err == nil || !strings.Contains(err.Error(), "closed") {
+		t.Errorf("Flush after Close = %v; want closed-file error", err)
+	}
+	if file.Access() != FileReadWrite || file.CanRead() || file.CanWrite() || !file.IsClosed() {
+		t.Errorf("post-close queries: access=%v canRead=%v canWrite=%v closed=%v; want ReadWrite,false,false,true",
+			file.Access(), file.CanRead(), file.CanWrite(), file.IsClosed())
+	}
+	if closer.calls != 1 {
+		t.Errorf("underlying Close calls = %d; want 1", closer.calls)
+	}
+	if stream.String() != "input" {
+		t.Errorf("underlying stream changed after Close: %q", stream.String())
+	}
+}
