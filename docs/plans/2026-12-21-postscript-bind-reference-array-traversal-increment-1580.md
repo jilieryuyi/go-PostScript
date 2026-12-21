@@ -6,10 +6,10 @@
 - bind currently traverses only inline Children, so it can skip executable names in reference-backed arrays.
 
 ## Implementation
-- [ ] Traverse executable reference-backed arrays using execute-readable snapshots.
-- [ ] Detect cycles using array pointer identity.
-- [ ] Stage array rewrites and commit only after the full bind traversal succeeds; reject non-writable arrays before mutation.
-- [ ] Add grouped tests for reference-backed binding, cycles, and failure atomicity in vm/vm_test.go.
+- [x] Traverse executable reference-backed arrays using execute-readable snapshots.
+- [x] Detect cycles using array pointer identity.
+- [x] Stage array rewrites and commit only after the full bind traversal succeeds; reject non-writable arrays before mutation.
+- [x] Add grouped tests for reference-backed binding, cycles, and failure atomicity in vm/vm_test.go.
 - [ ] Verify formatting, focused/full tests, race, fuzz, vet, and hosted CI.
 
 ## Acceptance
