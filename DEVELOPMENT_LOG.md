@@ -5729,3 +5729,9 @@
 
 - 继续补充重叠视图 copy 测试：源和目标均为同一过程的 getinterval 视图，验证复制使用稳定快照，最终过程内容为 [1,1,2]；提交 115182d137c68deb0ca6bac43f73e695e5161e22。
 - CI #5407–#5409 当前仍 queued，暂无测试结论。
+
+## 2026-12-22 — Increment 1972: procedure stack operators
+- 在既有 vm/vm_test.go 集中增加过程对象 aload/astore 权限矩阵与原子性测试：ReadOnly 过程可 aload；ExecuteOnly/NoAccess 拒绝读取；astore 仅允许 ReadWrite，失败时保留操作数栈和过程元素。
+- 明确 object.Array 及其共享视图、object.Identity 和共享访问状态并发访问需要调用方外部同步；未盲目引入 atomic/mutex，因为底层复合元素存储本身也不是并发安全的。
+- 更新 object/composite.go、object/object.go 文档注释；新增计划归档 docs/plans/2026-12-22-procedure-stack-operators-increment-1972.md。
+- 本地 Go 命令尚未执行；CI 仍 queued，不能据此宣称测试通过。
