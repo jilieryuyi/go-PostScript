@@ -30077,6 +30077,80 @@ func (c *vmCountingCloser) Close() error {
 	return c.err
 }
 
+
+func TestReadOperatorConsumesPushbackBeforeDeferredEOF(t *testing.T) {
+	closer := &vmCountingCloser{}
+	reader := &vmChunkedTerminalReader{
+		data: []byte("Ax"), maxChunk: 2, terminalErr: io.EOF,
+	}
+	file, err := object.NewFile(reader, nil, closer, object.FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Prefetch both bytes together so the File wrapper retains EOF while
+	// the last byte is pushed back for the VM's next read operation.
+	buffer := make([]byte, 2)
+	n, err := file.Read(buffer)
+	if err != nil || n != 2 || string(buffer) != "Ax" {
+		t.Fatalf("prefetch = %q, %d, %v; want Ax, 2, nil", buffer, n, err)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte with deferred EOF: %v", err)
+	}
+
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(4, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fileObject := object.Object{Kind: object.FileKind, Value: file}
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "read", Executable: true}}}
+
+	if err := context.OperandStack.Push(fileObject); err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("read pushed-back byte: %v", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("stack after pushed-back byte = %#v; want integer and true", context.OperandStack.values)
+	}
+	char, flag := context.OperandStack.values[0], context.OperandStack.values[1]
+	if char.Kind != object.IntegerKind || char.Value != int64('x') ||
+		flag.Kind != object.BooleanKind || flag.Value != true {
+		t.Fatalf("pushed-back read = %#v / %#v; want x / true", char, flag)
+	}
+	if file.IsClosed() || closer.calls != 0 {
+		t.Fatalf("file closed before deferred EOF: closed=%v calls=%d", file.IsClosed(), closer.calls)
+	}
+
+	context.OperandStack.Clear()
+	if err := context.OperandStack.Push(fileObject); err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("read deferred EOF: %v", err)
+	}
+	if context.OperandStack.Len() != 1 {
+		t.Fatalf("EOF stack = %#v; want false only", context.OperandStack.values)
+	}
+	eof, err := context.OperandStack.Pop()
+	if err != nil || eof.Kind != object.BooleanKind || eof.Value != false {
+		t.Fatalf("EOF result = %#v, %v; want false", eof, err)
+	}
+	if !file.IsClosed() || closer.calls != 1 {
+		t.Fatalf("EOF lifecycle: closed=%v calls=%d; want true, 1", file.IsClosed(), closer.calls)
+	}
+}
+
 func TestReadOperatorDefersAndPropagatesReaderErrors(t *testing.T) {
 	registry, err := NewStandardOperatorRegistryWithError()
 	if err != nil {
