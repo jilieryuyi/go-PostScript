@@ -7600,6 +7600,22 @@ func TestLexBOSLateRecordDecodeErrorsRollbackPayload(t *testing.T) {
 			if string(lexer.src[lexer.off:]) != string(payload) {
 				t.Errorf("remaining source = %v, want untouched payload %v", lexer.src[lexer.off:], payload)
 			}
+			allLexer := New(source)
+			partial, allErr := allLexer.All()
+			var allLexErr *LexError
+			if partial != nil || !errors.As(allErr, &allLexErr) {
+				t.Fatalf("All() = %#v, %v; want lexical error without partial tokens", partial, allErr)
+			}
+			if allLexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+				t.Errorf("All() error position = %+v, want BOS token start", allLexErr.Position)
+			}
+			if allLexer.off != 4 || allLexer.position() != (Position{Offset: 4, Line: 1, Column: 5}) {
+				t.Errorf("All() cursor after late-record error = %d / %+v, want payload boundary", allLexer.off, allLexer.position())
+			}
+			if allLexer.pendingCR || !bytes.Equal(allLexer.src[allLexer.off:], payload) {
+				t.Errorf("All() did not preserve untouched payload: offset=%d pendingCR=%v remaining=%v", allLexer.off, allLexer.pendingCR, allLexer.src[allLexer.off:])
+			}
+
 		})
 	}
 	// A successful resolver callback may have an external side effect before
@@ -7647,21 +7663,6 @@ func TestLexBOSLateRecordDecodeErrorsRollbackPayload(t *testing.T) {
 		}
 	})
 
-			allLexer := New(source)
-			partial, allErr := allLexer.All()
-			var allLexErr *LexError
-			if partial != nil || !errors.As(allErr, &allLexErr) {
-				t.Fatalf("All() = %#v, %v; want lexical error without partial tokens", partial, allErr)
-			}
-			if allLexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
-				t.Errorf("All() error position = %+v, want BOS token start", allLexErr.Position)
-			}
-			if allLexer.off != 4 || allLexer.position() != (Position{Offset: 4, Line: 1, Column: 5}) {
-				t.Errorf("All() cursor after late-record error = %d / %+v, want payload boundary", allLexer.off, allLexer.position())
-			}
-			if allLexer.pendingCR || !bytes.Equal(allLexer.src[allLexer.off:], payload) {
-				t.Errorf("All() did not preserve untouched payload: offset=%d pendingCR=%v remaining=%v", allLexer.off, allLexer.pendingCR, allLexer.src[allLexer.off:])
-			}
 }
 
 func TestLexBOSDecodeErrorsPreservePayloadForRecovery(t *testing.T) {
