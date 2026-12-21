@@ -9101,3 +9101,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 验证首次 Flush 返回原始错误且保留 wrapper pushback；重试继续排空后续数据并观察 EOF，不关闭文件。
 - [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、覆盖率及 CI 待验收。
 - 测试提交：`7d311ba`、`d098f82`；计划提交：`adde597`；计划状态更新：`dec6bcd`。实现完成度 100%，验证待完成。
+
+
+## Increment 1821 — Flush invalid Reader count recovery
+
+- [x] 在 `object/object_test.go` 增加 `TestFileFlushRejectsInvalidReaderCountsAndRecovers`，覆盖 Reader 返回负数及超过缓冲区长度的非法 n。
+- [x] 验证 Flush 拒绝非法计数、保留 pushback 和 open 状态；Reader 恢复后重试排空至 EOF。
+- [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、覆盖率与 CI 待验收。
+- 测试提交：`924fd51`；计划提交：`0d95c7a`；计划更新：`6c27ddc`。实现完成度 100%，验证待完成。
