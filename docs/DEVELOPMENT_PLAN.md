@@ -7664,7 +7664,7 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 
 
 ## Increment 1686 — CRLF split at BOS payload boundaries
-- [x] Add a CRLF case whose CR is the final byte of each opaque BOS payload and whose LF is outside that payload.
+- [x] Add a CRLF case whose CR ends each malformed BOS payload text and whose LF is the following separator byte; recovery scans this text as ordinary tokens.
 - [x] Verify deferred CRLF accounting preserves line 2 and line 3 token/error positions across consecutive recovery.
 - [x] Retain in-payload LF, CR, and CRLF cases across all four encodings and both header formats.
 - [x] Reuse `lexer/lexer_test.go`; no new test file.
