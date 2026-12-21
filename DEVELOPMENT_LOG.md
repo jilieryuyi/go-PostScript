@@ -4764,3 +4764,12 @@
 - Validation and hosted CI remain pending; no test success is claimed.
 - Source commits: a5e42505662334dca54fda00030564f6cb18ce5a (test), 1a9b72c5f5eb67f95f53a0ccbe1dde6ddd5aee07 (formatting); CI runs #5169–#5170 queued.
 - Source commits: 0dea9bd4ad8ced26310949a262d31d811e2cdf0f (test), 8914b12d49ff50076b3cb31557e242685a5b524f (formatting); CI runs #5167–#5168 queued.
+
+## 2026-12-22 — Increment 1800: string reader recovery after deferred errors
+- Added TestFileStringReadersRecoverAfterDeferredReaderError in vm/vm_test.go.
+- Verified readstring fails atomically on a deferred error and a later invocation resumes from the remaining byte.
+- Verified readhexstring resumes from the next unread nibble after the deferred error has been observed.
+- Verified stack and target remain unchanged on the failed invocation, retry results are correct, and the file remains open.
+- Reused vm/vm_test.go; no production change and no new test file.
+- Validation and hosted CI remain pending; no test success is claimed.
+- Source commits: 9906282081572696474b020e5cd5f171ea3b46c6 (test), 7d42b196e16f562cc9645d7e97ab43b5a59241c6 (formatting).
