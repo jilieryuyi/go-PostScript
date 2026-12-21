@@ -9905,6 +9905,39 @@ func TestCompositeAccessEntryPointMatrix(t *testing.T) {
 // executable snapshots copy the selected composite storage rather than
 // exposing its backing slice, for both roots and nested views.
 func TestCompositeExecutableSnapshotsAreDetachedAndViewScoped(t *testing.T) {
+	t.Run("array executable snapshots preserve nested composite identity", func(t *testing.T) {
+		nested := NewString([]byte("inner"))
+		root := ArrayFrom([]Object{{Kind: StringKind, Value: nested}})
+		if err := root.SetAccess(ExecuteOnly); err != nil {
+			t.Fatalf("root.SetAccess(ExecuteOnly): %v", err)
+		}
+
+		snapshot, err := root.ExecutableValues()
+		if err != nil {
+			t.Fatalf("ExecutableValues: %v", err)
+		}
+		if len(snapshot) != 1 || snapshot[0].Value != nested {
+			t.Fatalf("nested payload identity = %#v, want original String %p", snapshot, nested)
+		}
+
+		// The Object slot is detached, but reference-backed payload identity
+		// remains shared, matching Values() and PostScript composite semantics.
+		snapshot[0] = Object{Kind: NullKind}
+		if got, err := root.ExecutableValues(); err != nil || got[0].Value != nested {
+			t.Fatalf("replacing snapshot slot changed root: %#v err=%v", got, err)
+		}
+		if err := nested.Put(0, 'I'); err != nil {
+			t.Fatalf("mutate nested String: %v", err)
+		}
+		stored, err := root.ExecutableValues()
+		if err != nil {
+			t.Fatalf("ExecutableValues after nested mutation: %v", err)
+		}
+		if got, err := stored[0].Value.(*String).Text(); err != nil || got != "Inner" {
+			t.Fatalf("nested payload through executable snapshot = %q err=%v, want Inner", got, err)
+		}
+	})
+
 	t.Run("array root and view", func(t *testing.T) {
 		root := ArrayFrom([]Object{
 			{Kind: IntegerKind, Value: int64(1)},
