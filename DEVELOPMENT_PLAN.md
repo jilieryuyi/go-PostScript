@@ -6575,3 +6575,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI terminal acceptance; runner queue remains unresolved.
 - Plan archive: docs/plans/2026-12-22-copy-incomplete-source-atomicity-increment-2013.md.
+
+
+## Increment 2014 — Integer copy composite-reference identity
+- [x] Audited integer-count copy normalization and its shallow object-copy behavior.
+- [x] Added one regression covering managed Array, String, Dictionary, and Procedure operands.
+- [x] Asserted originals remain in place and copied operands preserve their underlying reference/identity.
+- [x] Reused vm/vm_test.go; no production change or extra test file.
+- [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI terminal acceptance; runner queue remains unresolved.
+- Plan archive: docs/plans/2026-12-22-integer-copy-composite-reference-identity-increment-2014.md.
