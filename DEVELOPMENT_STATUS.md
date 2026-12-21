@@ -2772,3 +2772,11 @@
 - [x] Tests remain grouped in existing `vm/vm_test.go`; no new test file.
 - [x] CI #3900 passed on exact SHA `ef6fa7f5fbd1662bb830756727d596a81a06bf58`, including gofmt, `go test ./...`, Lexer/Parser 100% coverage, Race, three Fuzz targets, and Vet.
 - Plan: `docs/plans/2026-12-21-integer-division-modulo-sign-boundaries-increment-1534.md`.
+
+
+## Increment 1535 — IMPLEMENTED / CI PENDING
+- [x] Added a nine-case `round` half-way-neighbor matrix covering +2.5, -2.5, and -0.5 boundaries.
+- [x] Tests remain in existing `vm/vm_test.go`; no new test file.
+- [x] Existing implementation matches PLRM tie-to-greater-integer behavior; no production change.
+- [ ] Hosted CI acceptance pending.
+- Plan: `docs/plans/2026-12-21-postscript-round-halfway-neighbor-matrix-increment-1535.md`.
