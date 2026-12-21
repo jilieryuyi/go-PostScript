@@ -604,7 +604,7 @@ These are targeted implementation checkpoints, not a claim that the Type / Acces
 | --- | --- | --- | --- | --- | --- |
 | token (string form) | 1 | String / Parsing | implemented | Parses one scalar or balanced composite, returns a shared post-string view with inherited access and true; returns false for no token; preserves input on errors/overflow. | Hosted CI and file-form support after runtime File objects exist; full PLRM error audit before conformant. |
 
-The file-form overload is intentionally deferred; no File object is currently represented in the VM object model.
+The file-form overload is deferred to a separate streaming-tokenization increment; runtime File objects exist, but delimiter pushback and stack rollback need dedicated coverage.
 
 
 ## Increment 1594 — file byte operators (CI pending)
