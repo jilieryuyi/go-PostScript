@@ -1052,3 +1052,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - Test commit: `45a550b15e4c3a077e3de4e8c81095ed2a272254`; plan commit: `1caa175dcac6bb06d1d40e478871c1f9b71b3e01`; index commit: `b84d87d046b5951daa2a64a85eac3c4d3932e8e2`. Implementation 100%; validation pending.
 - Plan: `docs/plans/2026-12-22-nil-execution-stack-receiver-increment-1882.md`.
 
+
+## Increment 1883 — IMPLEMENTED / VALIDATION PENDING
+- [x] Reused existing `vm/vm_test.go`; no new test file.
+- [x] Added fractional and mixed integer/real `for` range regressions with inclusive endpoint assertions.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, Lexer/Parser coverage gates, and hosted CI acceptance.
+- Test commit: `b18fc49c8bc0cb5e1c0e3a54a193e4a530d270f3`; plan commit: `3c9493bb8645d2813d79a1e0a4a77914849f743e`; index commit: `ef86d3820fe9c6724d6918ae95f9d42bc2147288`. Implementation 100%; validation pending.
+- Plan: `docs/plans/2026-12-22-fractional-for-ranges-increment-1883.md`.
+
