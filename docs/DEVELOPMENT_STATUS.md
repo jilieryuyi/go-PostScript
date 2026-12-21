@@ -9133,3 +9133,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 覆盖共享 ReadWrite 文件观察 EOF 后，零字节+宿主错误、零字节短写、非法写入计数三种失败路径；断言 EOF 状态及 `BytesAvailable == -1` 保持稳定。
 - [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、覆盖率及 CI 待验收。
 - 测试提交：`1ee8c7c`；计划提交：`7e314e3`。实现完成度 100%，验证待完成。
+
+
+## Increment 2026 — copy rangecheck error classification
+- [x] Plan archived; production classification changes committed in `vm/operator.go`.
+- [x] Grouped regression test committed in `vm/vm_test.go`: negative/excessive integer count and oversized array/string source.
+- [x] Failure atomicity assertions preserve the complete operand stack and array/string destination contents.
+- [ ] gofmt, focused/full tests, Race, Fuzz, Vet, and Lexer/Parser coverage remain unverified (no local Go runtime in this session).
+- [ ] Hosted CI: no run/status currently associated with test commit `d3c157488d07f0097938c057af3930dd214030c4`; preceding Increment 2025 run #5476 (`50915212831`) is queued on `e033065290187b6adb948d706ef2000187caef4c`.
+- Completion: implementation 100%, regression coverage 100%, validation/CI acceptance pending.
+- Commits: production `3ca1966d2c65cfcc8dff891b0286d70ab15ea4d3`; tests `d3c157488d07f0097938c057af3930dd214030c4`; plan `3f095a1d653e0daeecc45a13800211ed70839bdd`.
