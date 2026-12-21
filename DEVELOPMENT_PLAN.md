@@ -4458,3 +4458,14 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Monitor hosted CI and repair any evidenced failures.
 - Plan: docs/plans/2026-12-21-object-file-invalid-writer-count-error-identity-increment-1762.md.
+
+
+## Increment 1763 — Preserve Reader errors accompanying invalid counts
+- [x] Preserve underlying Reader errors when the returned count violates the io.Reader contract.
+- [x] Apply consistently to ordinary reads and reads that combine wrapper pushback with endpoint input.
+- [x] Verify errors.Is identifies the underlying cause while the invalid-count diagnostic remains visible.
+- [x] Verify pending pushback is restored and returned in order after the failed combined read.
+- [x] Keep all regression coverage in object/object_test.go.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Monitor hosted CI and fix any evidenced failures.
+- Plan: docs/plans/2026-12-21-object-file-invalid-reader-count-error-identity-increment-1763.md.
