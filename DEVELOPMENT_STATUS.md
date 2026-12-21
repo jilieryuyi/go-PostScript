@@ -2020,3 +2020,14 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Hosted CI terminal result pending for source SHA f239f483b6eef96e49ebbf8cda292fd6e6c32a36.
 - Test commit: f239f483b6eef96e49ebbf8cda292fd6e6c32a36.
 - Plan archive: docs/plans/2026-12-22-cross-type-putinterval-rejection-increment-1988.md.
+
+
+## Increment 1989 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added overlapping Procedure Children putinterval and copy tests.
+- [x] Verified both operators use source snapshots when views share backing Children storage.
+- [x] Verified copy leaves the destination Procedure view on the operand stack.
+- [x] Reused vm/vm_test.go; no additional test file or production change.
+- [ ] Local gofmt, focused/full tests, Race, Fuzz, Vet, and coverage not executed.
+- [ ] Hosted CI terminal result pending for source SHA 732cc3ee75eb10c77a44ce1ce65f2a5bb376efce.
+- Test commit: 732cc3ee75eb10c77a44ce1ce65f2a5bb376efce.
+- Plan archive: docs/plans/2026-12-22-overlapping-procedure-children-snapshots-increment-1989.md.
