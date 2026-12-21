@@ -3978,3 +3978,11 @@
 - [ ] gofmt and targeted/full test execution, race, configured fuzz, Vet, Lexer/Parser 100% coverage acceptance.
 - [ ] Hosted CI reconciliation.
 - Plan: docs/plans/2026-12-21-file-token-bos-reader-error-increment-1665.md.
+
+## Increment 1666 — IMPLEMENTED / CI PENDING
+- [x] Added table-driven VM integration coverage for all seven currently undefined BOS object type codes (7, 8, 11–15).
+- [x] Verified exact diagnostics, original file operand preservation, no premature close, and stream position after the malformed sequence.
+- [x] Reused vm/vm_test.go.
+- [ ] gofmt and targeted/full test execution, race, configured fuzz, Vet, Lexer/Parser 100% coverage acceptance.
+- [ ] Hosted CI reconciliation.
+- Plan: docs/plans/2026-12-21-file-token-bos-undefined-object-types-increment-1666.md.
