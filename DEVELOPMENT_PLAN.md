@@ -3348,3 +3348,15 @@
 - [ ] Run targeted/full tests, gofmt, race, fuzz, Vet, and configured coverage gates; fix failures and continue.
 - [ ] Reconcile hosted CI for source and documentation commits.
 - Plan: docs/plans/2026-12-21-token-comment-line-endings-eof-increment-1638.md.
+
+
+## Increment 1639 — file token nested composite boundaries
+- [x] Cover nested arrays and ensure the byte after the outer closing delimiter remains unread.
+- [x] Cover procedures containing escaped nested strings and nested arrays.
+- [x] Cover nested dictionaries containing arrays.
+- [x] Cover escaped parentheses in strings and hex strings.
+- [x] Verify each file-form token returns the expected composite/string kind and preserves the following byte.
+- [x] Reuse vm/vm_test.go and existing stream helpers; no new test file or helper.
+- [ ] Run targeted/full tests, gofmt, race, fuzz, Vet, and configured coverage gates; fix failures and continue.
+- [ ] Reconcile hosted CI for source and documentation commits.
+- Plan: docs/plans/2026-12-21-file-token-nested-composite-boundaries-increment-1639.md.
