@@ -4710,3 +4710,15 @@
 - Status: regression coverage committed; validation pending.
 - Source commit: b5550fc9dc45c18090ed19e34110fcf34635e516.
 - Plan: docs/plans/2026-12-21-object-file-invalid-discard-counts-increment-1783.md.
+
+
+## Increment 1784 — Retry ReadWrite Flush after input drain errors
+- [x] Reviewed existing shared ReadWrite Flush retry tests and identified missing transient input-drain failure coverage.
+- [x] Added TestReadWriteFileRetriesInputDrainAfterOutputFlush to object/object_test.go.
+- [x] Covered successful output Flush followed by input data-plus-error, retry of both phases, EOF latching, and preservation of open-file state.
+- [x] Reused sequenceFileReader, sharedFlushAppendStream, and countingFileCloser; no new test file/helper.
+- [ ] Run gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Monitor hosted CI and repair evidenced failures.
+- Status: regression coverage committed; validation pending.
+- Source commit: 9679f989d00888727819e9e82836b0ccfacdd0c5.
+- Plan: docs/plans/2026-12-21-object-file-readwrite-flush-drain-retry-increment-1784.md.
