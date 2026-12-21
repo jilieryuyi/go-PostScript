@@ -6176,3 +6176,10 @@
 - Confirmed destination slot replacement is visible through the returned view and dictionary mutations remain visible through the referenced object.
 - Reused vm/vm_test.go; no production change or extra test file.
 - Runtime validation and hosted CI terminal result remain pending.
+
+
+## 2026-12-22 — Increment 2042
+- Added VM-level regression coverage for managed-array getinterval access modes and shared view restrictions.
+- Verified ReadOnly source access, ExecuteOnly/NoAccess failure atomicity, and monotonic restriction propagation from returned view to source array.
+- Reused vm/vm_test.go; no production change or extra test file.
+- Runtime validation and hosted CI terminal result remain pending.
