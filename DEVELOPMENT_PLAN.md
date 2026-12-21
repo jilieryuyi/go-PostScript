@@ -5264,4 +5264,5 @@
 - [x] Verify EOF is invalidated while wrapper pushback remains intact, BytesAvailable counts both bytes, and Read returns `ab` exactly once.
 - [x] Verify stable EOF is restored and the file remains open.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [x] Go CI #5250 (`50861303375`) covers source test commit `912c165c`; its `test` job is queued with no executed steps. Local Go validation remains pending because the prior environment could not resolve github.com; no test pass is claimed.
 - Plan: `docs/plans/2026-12-22-file-readwrite-partial-shared-write-preserves-pushback-increment-1858.md`. Implementation committed; validation pending.
