@@ -4899,3 +4899,12 @@
 - [ ] Monitor hosted CI and repair evidenced failures.
 - Status: regression tests committed; validation pending.
 - Source commits: edb96fc57cd2911b58bcd32df2004a20ad03c066 (tests), f2aa029bbcf7388097313c80203ff4e6f70db951 (formatting).
+
+
+## Increment 1803 — readhexstring zero-length destination boundary
+- [x] Audited zero-length target behavior: no source bytes are consumed and the empty destination is already full.
+- [x] Added a regression to existing `vm/vm_test.go` asserting empty substring, true completion, and preservation of the first unread byte.
+- [x] No production change and no new test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Hosted CI validation and remediation of any evidenced failures.
+- Plan: `docs/plans/2026-12-22-vm-readhexstring-zero-length-increment-1803.md`.
