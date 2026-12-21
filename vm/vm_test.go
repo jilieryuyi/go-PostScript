@@ -34402,6 +34402,108 @@ func TestTokenFileOperatorBOSUndefinedObjectTypesAreAtomic(t *testing.T) {
 
 
 
+
+func TestReadLineBareCRPushbackIsConsumedByStringReaders(t *testing.T) {
+	for _, tc := range []struct {
+		operator string
+		input    []byte
+		size     int
+		want     string
+	}{
+		{operator: "readstring", input: []byte("line\\rnext "), size: 4, want: "next"},
+		{operator: "readhexstring", input: []byte("line\\r41 "), size: 1, want: "A"},
+	} {
+		t.Run(tc.operator, func(t *testing.T) {
+			reader := &vmChunkedTerminalReader{data: append([]byte(nil), tc.input...), maxChunk: 1, terminalErr: io.EOF}
+			closer := &vmCountingCloser{}
+			file, err := object.NewFile(reader, nil, closer, object.FileReadOnly)
+			if err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(8, 4, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
+			if err != nil {
+				t.Fatal(err)
+			}
+			fileObject := object.Object{Kind: object.FileKind, Value: file}
+			readLineProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "readline", Executable: true}}}
+			readerProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: tc.operator, Executable: true}}}
+			if err := context.OperandStack.Push(fileObject); err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.NewString(make([]byte, 8))}); err != nil {
+				t.Fatal(err)
+			}
+			if err := interpreter.Execute(readLineProgram); err != nil {
+				t.Fatalf("readline: %v", err)
+			}
+			line, lineOK := context.OperandStack.values[0], context.OperandStack.values[1]
+			lineBytes, err := line.Value.(*object.String).Bytes()
+			if err != nil || string(lineBytes) != "line" || lineOK.Kind != object.BooleanKind || lineOK.Value != true {
+				t.Fatalf("readline result = %q / %#v, %v; want line / true", lineBytes, lineOK, err)
+			}
+			context.OperandStack.Clear()
+			if err := context.OperandStack.Push(fileObject); err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.NewString(make([]byte, tc.size))}); err != nil {
+				t.Fatal(err)
+			}
+			if err := interpreter.Execute(readerProgram); err != nil {
+				t.Fatalf("%s after readline: %v", tc.operator, err)
+			}
+			if context.OperandStack.Len() != 2 {
+				t.Fatalf("%s stack = %#v; want substring and true", tc.operator, context.OperandStack.values)
+			}
+			result, complete := context.OperandStack.values[0], context.OperandStack.values[1]
+			resultBytes, err := result.Value.(*object.String).Bytes()
+			if err != nil || string(resultBytes) != tc.want || complete.Kind != object.BooleanKind || complete.Value != true {
+				t.Fatalf("%s result = %q / %#v, %v; want %q / true", tc.operator, resultBytes, complete, err, tc.want)
+			}
+			if file.IsClosed() || closer.calls != 0 {
+				t.Fatalf("file lifecycle after %s = %v / %d; want open / 0", tc.operator, file.IsClosed(), closer.calls)
+			}
+
+			// Consume the trailing space, then observe the deferred terminal EOF.
+			context.OperandStack.Clear()
+			if err := context.OperandStack.Push(fileObject); err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.NewString(make([]byte, 1))}); err != nil {
+				t.Fatal(err)
+			}
+			if err := interpreter.Execute(readerProgram); err != nil {
+				t.Fatalf("%s trailing byte: %v", tc.operator, err)
+			}
+			trailing := context.OperandStack.values[0].Value.(*object.String)
+			trailingBytes, err := trailing.Bytes()
+			if err != nil || len(trailingBytes) != 1 || trailingBytes[0] != ' ' {
+				t.Fatalf("%s trailing byte = %q, %v; want space", tc.operator, trailingBytes, err)
+			}
+			if file.IsClosed() || closer.calls != 0 {
+				t.Fatalf("file closed before deferred EOF observation: closed=%v calls=%d", file.IsClosed(), closer.calls)
+			}
+			context.OperandStack.Clear()
+			if err := context.OperandStack.Push(fileObject); err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.NewString(make([]byte, 1))}); err != nil {
+				t.Fatal(err)
+			}
+			if err := interpreter.Execute(readerProgram); err != nil {
+				t.Fatalf("%s deferred EOF: %v", tc.operator, err)
+			}
+			if !file.IsClosed() || closer.calls != 1 {
+				t.Fatalf("file lifecycle after deferred EOF = %v / %d; want closed / 1", file.IsClosed(), closer.calls)
+			}
+		})
+	}
+}
+
+
 func TestReadLineBareCRPushbackIsConsumedByToken(t *testing.T) {
 	reader := &vmChunkedTerminalReader{data: []byte("line\rnext "), maxChunk: 1, terminalErr: io.EOF}
 	closer := &vmCountingCloser{}
