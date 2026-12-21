@@ -31661,3 +31661,50 @@ func TestTokenFileOperatorBinaryObjectSequenceBoundaries(t *testing.T) {
 		t.Fatalf("byte after BOS sequence = %q, err=%v; want x", next, err)
 	}
 }
+
+
+func TestTokenFileOperatorTruncatedBOSIsAtomic(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+	cases := []struct {
+		name   string
+		source []byte
+	}{
+		{name: "truncated normal header", source: []byte{128, 1}},
+		{name: "truncated object record", source: []byte{128, 1, 0, 12, 1, 0, 0, 0}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			closer := &vmCountingCloser{}
+			file, err := object.NewFile(bytes.NewReader(tc.source), nil, closer, object.FileReadOnly)
+			if err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(4, 2, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, registry, 8)
+			if err != nil {
+				t.Fatal(err)
+			}
+			input := object.Object{Kind: object.FileKind, Value: file}
+			if err := context.OperandStack.Push(input); err != nil {
+				t.Fatal(err)
+			}
+			if err := interpreter.Execute(program); err == nil {
+				t.Fatal("expected truncated BOS token error")
+			}
+			if context.OperandStack.Len() != 1 {
+				t.Fatalf("operand stack depth = %d; want original file only", context.OperandStack.Len())
+			}
+			got, err := context.OperandStack.Peek(0)
+			if err != nil || got.Kind != object.FileKind || got.Value != file {
+				t.Fatalf("operand after truncated BOS = %#v, err=%v; want original file", got, err)
+			}
+			if !file.IsClosed() || closer.calls != 1 {
+				t.Fatalf("EOF close state = %v, calls=%d; want closed once", file.IsClosed(), closer.calls)
+			}
+		})
+	}
+}

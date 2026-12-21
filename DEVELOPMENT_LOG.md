@@ -3429,3 +3429,11 @@
 - Reused vm/vm_test.go; no additional test file/helper.
 - Plan: docs/plans/2026-12-21-file-token-bos-boundaries-increment-1647.md.
 - Hosted CI validation pending.
+
+
+## 2026-12-21 — Increment 1648: truncated BOS file-token error atomicity
+- Added file-form token cases for a truncated BOS header and a declared but truncated object record.
+- Asserted errors preserve the original file operand and EOF closes the file exactly once.
+- Reused vm/vm_test.go; no new test file/helper.
+- Plan: docs/plans/2026-12-21-file-token-truncated-bos-atomicity-increment-1648.md.
+- Hosted CI validation pending.

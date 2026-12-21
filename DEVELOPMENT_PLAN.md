@@ -3448,3 +3448,14 @@
 - [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
 - [ ] Reconcile hosted CI and fix evidenced failures without stopping development.
 - Plan: docs/plans/2026-12-21-file-token-bos-boundaries-increment-1647.md.
+
+
+## Increment 1648 — truncated BOS file-token error atomicity
+- [x] Cover a truncated normal BOS header.
+- [x] Cover a BOS header whose declared object record is truncated.
+- [x] Assert the original file operand remains unchanged after token errors.
+- [x] Assert EOF closes the file exactly once.
+- [x] Reuse vm/vm_test.go; no new test file/helper.
+- [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
+- [ ] Reconcile hosted CI and fix evidenced failures without stopping development.
+- Plan: docs/plans/2026-12-21-file-token-truncated-bos-atomicity-increment-1648.md.
