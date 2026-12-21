@@ -4234,3 +4234,12 @@
 - Reused object/object_test.go; no production change or additional test file.
 - Formatting, local execution gates, and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-object-file-shared-flush-visibility-increment-1741.md.
+
+
+## 2026-12-21 — Increment 1742: Shared endpoint Flush error boundary
+- Extended sharedFlushAppendStream to publish staged output and then optionally return an error; counted reads to make the short-circuit observable.
+- Added a regression ensuring File.Flush returns the output error without draining input, retains published bytes for later Read, and leaves the file open.
+- Confirmed the later Read can consume all published bytes and then reaches EOF.
+- Kept all tests in object/object_test.go; no production change or new test file.
+- Formatting, local execution gates, and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-object-file-shared-flush-error-increment-1742.md.
