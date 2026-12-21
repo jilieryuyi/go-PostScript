@@ -4276,3 +4276,11 @@
 - [ ] gofmt and test/analysis gates.
 - [ ] Hosted CI reconciliation.
 - Plan: docs/plans/2026-12-21-vm-bytesavailable-after-pushback-increment-1709.md.
+
+
+## Increment 1710 — IMPLEMENTED / CI PENDING
+- [x] Added duplicate-UnreadByte rejection coverage while data+EOF is deferred.
+- [x] Verified failed second pushback leaves BytesAvailable at 1 and preserves byte-before-EOF order.
+- [ ] gofmt and test/analysis gates.
+- [ ] Hosted CI reconciliation.
+- Plan: docs/plans/2026-12-21-object-file-duplicate-unread-deferred-eof-increment-1710.md.
