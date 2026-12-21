@@ -3028,3 +3028,12 @@
 - 未写入的目标字符串后缀保持不变，零长度目标不消费流数据。
 - 对文件读权限、关闭状态和目标字符串写权限进行检查；新增测试集中放入 vm/vm_test.go。
 - CI 验收待完成。计划：docs/plans/2026-12-21-postscript-readstring-increment-1597.md。
+
+
+## 2026-12-21 — Increment 1598: writestring / writehexstring
+- 新增 writestring，按原始字节写入可读 PostScript 字符串。
+- 新增 writehexstring，将每个字节编码为两个大写十六进制字符，无分隔符。
+- 写入前验证文件写权限和源字符串读权限；验证或 I/O 错误时保留操作数。
+- 对外部写入的短写错误显式返回，不能回滚的部分 I/O 副作用在实现注释中说明。
+- 所有新增测试集中在 vm/vm_test.go；CI 验收待完成。
+- 计划：docs/plans/2026-12-21-postscript-string-write-operators-increment-1598.md。
