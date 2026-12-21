@@ -4449,3 +4449,12 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Monitor hosted CI and fix any evidenced failures.
 - Plan: docs/plans/2026-12-21-object-file-invalid-reader-count-pushback-recovery-increment-1761.md.
+
+
+## Increment 1762 — Preserve Writer errors accompanying invalid counts
+- [x] Preserve the Writer's original error when its returned count is outside the supplied buffer bounds.
+- [x] Keep the invalid-count contract diagnostic while making the original cause discoverable through errors.Is.
+- [x] Add negative and oversized count regressions with accompanying sentinel errors in object/object_test.go.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Monitor hosted CI and repair any evidenced failures.
+- Plan: docs/plans/2026-12-21-object-file-invalid-writer-count-error-identity-increment-1762.md.
