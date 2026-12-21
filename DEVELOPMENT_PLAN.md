@@ -4549,3 +4549,13 @@
 - [ ] Run focused/full tests, race, configured fuzz, Vet, gofmt, and coverage gates.
 - [ ] Reconcile Go CI run #5131 (run 50832377408) for source SHA db0c1fe6ed8162230824cd214b42478336506dc6; it is currently queued with no executed job steps.
 - Status: planned; source work is gated on completion of #5131 to avoid cancelling the in-flight validation.
+
+
+### Increment 1771 progress update
+- [x] Audited File.Read handling of data returned together with io.EOF: bytes are delivered first and EOF is deferred.
+- [x] Audited UnreadByte and BytesAvailable: the pushed-back byte remains observable even after EOF has been latched.
+- [x] Audited input Flush: it discards wrapper pushback while preserving the deferred EOF for the next Read.
+- [x] Added grouped regression coverage in object/object_test.go (single file; two subtests).
+- [ ] Focused/full tests, race, fuzz, Vet, formatting, and coverage gates.
+- [ ] Hosted CI #5132 (run 50832883743) for source SHA ef16f11dd8b3f54b70fccea3e3ea7059cf3d294f; queued at the latest check. Earlier #5131 (run 50832377408) remains queued for predecessor SHA db0c1fe6ed8162230824cd214b42478336506dc6.
+- Progress: 4/6 implementation/audit items complete (67%); validation pending.
