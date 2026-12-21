@@ -4627,6 +4627,7 @@
 - No new test file or helper was created.
 - Source commit: b79ab2b5238a30c1a1644a55a6c33206f431e15f.
 - Validation and hosted CI remain pending; no test success is claimed.
+- Source commits: 5e79929f91f648f0fe9453f86c4bdeb46ced250a, 1790612799b4157df8a0335d0371b7b9d335d2ae (fixture correction).
 
 
 ## 2026-12-21 — Increment 1783: Reject invalid buffered discard counts
