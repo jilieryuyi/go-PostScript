@@ -5918,7 +5918,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 
 ## Increment 1947 — `cvs` / `cvrs` conversion semantics audit
 - [x] Audited `cvs` formatting for null, integer, real (finite/NaN/±Infinity), boolean, executable/immediate/literal names, and readable strings.
-- [x] Audited `cvrs` integer/radix validation and signed conversion; existing matrix covers radix 2/16/36, negative values, and MinInt64.
+- [x] Audited `cvrs` integer/radix validation and signed conversion; matrix covers radix 2/16/36, negative values, MinInt64, invalid radix, and malformed radix/integer payloads.
 - [x] Audited bounded destination access/capacity validation, prefix-view aliasing, and no-mutation-on-failure behavior.
 - [x] Added consolidated `cvs` success and failure matrices in `vm/vm_test.go`: supported scalar/name/string formatting, plus malformed payload, unsupported array, and unreadable-string rejection with operand/buffer atomicity.
 - [x] Kept tests in the existing VM test file; no new test file.
