@@ -6108,3 +6108,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Review mutation/copy aliasing semantics for procedure operands.
 - [ ] gofmt, focused/full Go tests, Race, Fuzz, Vet, coverage, and hosted CI.
 - Plan: `docs/plans/2026-12-22-procedure-array-operators-increment-1968.md`.
+
+
+## Increment 1969 — Procedure access permissions and array views
+- [x] Add shared restrictive access state to procedure Identity.
+- [x] Support readonly/executeonly/noaccess plus rcheck/wcheck for procedures.
+- [x] Enforce read/write/execute permissions across array operators, length, bind, forall, and control operators.
+- [x] Preserve procedure interval view storage sharing and access restrictions.
+- [x] Add grouped access/alias/view regressions in existing vm/vm_test.go.
+- [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, coverage, and hosted CI.
+- Plan: `docs/plans/2026-12-22-procedure-access-permissions-increment-1969.md`.
