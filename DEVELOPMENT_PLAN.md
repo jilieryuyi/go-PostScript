@@ -4848,3 +4848,12 @@
 - [ ] Monitor hosted CI and repair evidenced failures; current workflow backlog remains queued.
 - Status: regression test committed; validation pending.
 - Source commits: ed8982957cfe4f51179a9734e504881f71a37e4e (test), aa9ead1574f69b8abbf18ac2f812548186cd8223 (formatting).
+
+## Increment 1797 — readhexstring after flushfile EOF
+- [x] Added TestReadLineFlushFileThenReadHexStringAtEOF to vm/vm_test.go.
+- [x] Verified readline's bare-CR lookahead is discarded by flushfile and EOF remains stable.
+- [x] Verified readhexstring returns an empty substring and false at flushed EOF.
+- [x] Verified the caller's target string remains unchanged and the file closes exactly once.
+- [ ] Run gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Monitor hosted CI and repair evidenced failures; workflow queue is still delayed.
+- Status: regression test committed; validation pending.
