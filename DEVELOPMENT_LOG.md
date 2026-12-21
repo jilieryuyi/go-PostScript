@@ -3714,3 +3714,11 @@
 - Reused `vm/vm_test.go`; no additional test file.
 - Commit: `970fa23`; hosted CI validation pending.
 - Plan: `docs/plans/2026-12-21-vm-bos-repeated-deferred-error-increment-1683.md`.
+
+
+## 2026-12-21 — Increment 1684: mixed token/read stream continuity
+- Added regression cases for `read` then `token`, and `token` then `read`, using the same file object.
+- Asserted exact byte/token results, success flags, clean operand-stack boundaries, and that the file remains open.
+- Reused `vm/vm_test.go`; no additional test file.
+- Test commit: `f1f7d3c`; hosted CI validation pending.
+- Plan: `docs/plans/2026-12-21-vm-mixed-token-read-stream-increment-1684.md`.
