@@ -2714,3 +2714,11 @@
 - [x] Add consolidated direct-call regressions in existing vm/vm_test.go.
 - [ ] Verify formatting, focused/full tests, race, fuzz, vet, and hosted CI on final main SHA.
 - Plan: docs/plans/2026-12-21-postscript-control-flow-context-guards-increment-1573.md.
+
+
+## Increment 1574 — procedure and string-format context safety
+- [x] Record the plan before implementation.
+- [x] Add nil-context and operand-stack guards to exec, bind, cvs, and cvrs.
+- [x] Add consolidated direct-call regression cases in existing vm/vm_test.go.
+- [ ] Verify formatting, focused/full tests, race, fuzz, vet, and hosted CI.
+- Plan: docs/plans/2026-12-21-postscript-procedure-string-context-guards-increment-1574.md.
