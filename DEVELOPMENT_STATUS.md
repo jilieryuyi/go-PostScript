@@ -629,3 +629,5 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Asserted empty/false results and unchanged readhexstring destination.
 - [ ] Local formatting, focused/full tests, race, configured fuzz, Vet, and coverage (not run in this GitHub-only editing path).
 - [ ] Hosted CI execution and failure remediation.
+- CI runs #5167 and #5168 for Increment 1798 are queued; no hosted test result is available yet.
+- Source commits: 0dea9bd4ad8ced26310949a262d31d811e2cdf0f, 8914b12d49ff50076b3cb31557e242685a5b524f.
