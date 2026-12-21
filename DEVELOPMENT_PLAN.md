@@ -4364,3 +4364,13 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Reconcile hosted CI and repair any evidenced failures.
 - Plan: docs/plans/2026-12-21-object-file-nil-able-endpoint-kinds-increment-1752.md.
+
+
+## Increment 1753 — Verify Reader errors after pushback
+- [x] Cover a pending pushed-back byte followed by a subsequent read returning data and a non-EOF error together.
+- [x] Verify returned data is delivered before the deferred error, and later input remains readable after error delivery.
+- [x] Cover a pending pushed-back byte followed by a zero-byte non-EOF error.
+- [x] Keep all cases in the existing object/object_test.go test group.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Reconcile hosted CI and repair any evidenced failures.
+- Plan: docs/plans/2026-12-21-object-file-read-error-pushback-increment-1753.md.
