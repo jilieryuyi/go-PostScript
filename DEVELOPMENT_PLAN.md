@@ -5480,3 +5480,11 @@
 - [x] Test commit: `b18fc49c8bc0cb5e1c0e3a54a193e4a530d270f3`; plan commit: `3c9493bb8645d2813d79a1e0a4a77914849f743e`. Validation pending.
 - Plan: `docs/plans/2026-12-22-fractional-for-ranges-increment-1883.md`.
 
+
+## Increment 1884 — forall dictionary mutation snapshot
+- [x] Added a regression to existing `vm/vm_test.go`.
+- [x] Verifies iteration yields the original key/value snapshot while procedure mutation updates the backing dictionary.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [x] Test commit: `76fa43428bcd0f786aae9e1fa12d9567fa387dfd`; plan commit: `ccc2aedcb93e0156f0d41e6e2f0907d156802206`. Validation pending.
+- Plan: `docs/plans/2026-12-22-forall-dictionary-snapshot-mutation-increment-1884.md`.
+
