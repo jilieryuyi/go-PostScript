@@ -29134,9 +29134,9 @@ func TestTokenOperatorScansOnePostScriptObject(t *testing.T) {
 			}
 			flag, err := context.OperandStack.Pop()
 			if err != nil || flag.Kind != object.BooleanKind || flag.Value != !tc.noToken {
-				t.Fatalf("token flag = %#v, err=%v; want %v", flag, err, !tc.false)
+				t.Fatalf("token flag = %#v, err=%v; want %v", flag, err, !tc.noToken)
 			}
-			if tc.false {
+			if tc.noToken {
 				if context.OperandStack.Len() != 0 {
 					t.Fatalf("no-token stack depth = %d, want 0", context.OperandStack.Len())
 				}
