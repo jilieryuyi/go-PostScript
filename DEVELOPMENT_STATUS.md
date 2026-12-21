@@ -831,3 +831,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] No additional test file.
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, coverage, and hosted CI.
 - Plan: `docs/plans/2026-12-22-bytes-available-len-buffered-fallback-increment-1833.md`.
+
+
+## Increment 1834 — IMPLEMENTED / VALIDATION PENDING
+- [x] Prevented pushback count overflow by converting to int64 before increment and saturating at MaxInt64.
+- [x] Added maximum-count and unknown-count-with-pushback regressions in the existing object test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, coverage, and hosted CI.
+- Plan: `docs/plans/2026-12-22-bytes-available-pushback-overflow-increment-1834.md`.

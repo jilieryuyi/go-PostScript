@@ -5074,3 +5074,12 @@
 - [x] 无新增测试文件。
 - [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、覆盖率和 hosted CI 验收。
 - 计划：`docs/plans/2026-12-22-bytes-available-len-buffered-fallback-increment-1833.md`。实现完成，验证待执行。
+
+
+## Increment 1834 — BytesAvailable pushback overflow and unknown counts
+- [x] 修复可用数量加 pushback 时的 int 溢出：先转换为 int64，再在未达到 MaxInt64 时递增，达到上限则饱和。
+- [x] 新增最大 int 数量与 pushback 组合回归，覆盖 64 位上溢边界。
+- [x] 新增 Len/Buffered 均未知时仍正确报告 pushback 的回归。
+- [x] 测试集中放在现有 `object/object_test.go`。
+- [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、覆盖率及 hosted CI 验收。
+- 计划：`docs/plans/2026-12-22-bytes-available-pushback-overflow-increment-1834.md`。实现完成，验证待执行。

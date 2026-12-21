@@ -4932,3 +4932,10 @@
 - Preserved Len precedence when it reports a nonnegative count.
 - Added tests for precedence, fallback, and pushback accounting in the existing `object/object_test.go`.
 - No new test file; test execution and hosted CI validation remain pending.
+
+
+## 2026-12-22 — Increment 1834: BytesAvailable pushback overflow
+- Fixed possible integer overflow when adding the unread-byte count to a reader's maximum reported count.
+- Saturates at MaxInt64 and preserves the known pushback count when both reader count interfaces report unknown.
+- Added both regressions to the existing `object/object_test.go`; no new test file.
+- Formatting, tests, and hosted CI validation remain pending.

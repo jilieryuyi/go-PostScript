@@ -274,10 +274,11 @@ func (f *File) BytesAvailable() (int64, error) {
 		}
 		return -1, nil
 	}
-	if f.hasPending {
-		available++
+	count := int64(available)
+	if f.hasPending && count < int64(^uint64(0)>>1) {
+		count++
 	}
-	return int64(available), nil
+	return count, nil
 }
 
 // UnreadByte makes one previously read byte available to the next Read.
