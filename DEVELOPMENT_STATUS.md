@@ -3286,3 +3286,8 @@
 ### Increment 1590 CI follow-up
 - [x] Updated the existing registry-snapshot test to expect operator entries plus three literal constants; per-operator object checks and late-registration isolation remain intact.
 - [ ] Latest main hosted CI acceptance pending.
+
+
+### Increment 1590 semantic follow-up
+- [x] Added a userdict shadowing assertion for true, ensuring predefined values use normal dictionary lookup rather than hard-coded name evaluation.
+- [ ] Latest main CI acceptance pending.
