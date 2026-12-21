@@ -2817,3 +2817,10 @@
 - [x] Existing atomicity checks ensure operands remain unchanged on error.
 - [ ] Hosted CI acceptance.
 - Plan: `docs/plans/2026-12-21-postscript-exp-nonfinite-input-matrix-increment-1540.md`.
+
+
+## Increment 1541 — IMPLEMENTED / CI PENDING
+- [x] Added negative fractional input tests for negative-zero results from `ceiling`, `round`, and `truncate`.
+- [x] Explicitly assert sign bit and real result type.
+- [ ] Hosted CI acceptance.
+- Plan: `docs/plans/2026-12-21-postscript-rounding-negative-zero-increment-1541.md`.

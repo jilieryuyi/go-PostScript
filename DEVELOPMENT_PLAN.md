@@ -2418,3 +2418,11 @@
 - [x] No production change or new test file.
 - [ ] Hosted CI acceptance.
 - Plan: `docs/plans/2026-12-21-postscript-exp-nonfinite-input-matrix-increment-1540.md`.
+
+
+### Increment 1541 — IMPLEMENTED / CI PENDING
+- [x] Add negative-zero preservation cases for `ceiling`, `round`, and `truncate`.
+- [x] Assert result sign bit, real type, and stack depth.
+- [x] Reuse existing `vm/vm_test.go`; no new test file or production change.
+- [ ] Hosted CI acceptance.
+- Plan: `docs/plans/2026-12-21-postscript-rounding-negative-zero-increment-1541.md`.
