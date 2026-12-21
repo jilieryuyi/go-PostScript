@@ -38864,3 +38864,83 @@ func TestExecutePreservesCallbackBudgetConsumptionAcrossExhaustionAndReuse(t *te
 		t.Fatal("resumed execution did not leave VM execution state clean")
 	}
 }
+
+func TestExecuteNestedManagedArrayExpansionOverflowRestoresOperandAndCallerStack(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	callerStack, err := NewExecutionStack(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	callerSentinel := object.Object{Kind: object.StringKind, Value: "caller-owned execution work"}
+	if err := callerStack.Push(callerSentinel); err != nil {
+		t.Fatal(err)
+	}
+	context.ExecutionStack = callerStack
+
+	nestedValues := []object.Object{
+		{Kind: object.IntegerKind, Value: int64(19041)},
+		{Kind: object.IntegerKind, Value: int64(19042)},
+		{Kind: object.IntegerKind, Value: int64(19043)},
+	}
+	nestedArray := object.ArrayFrom(nestedValues)
+	nested := object.Object{Kind: object.ArrayKind, Executable: true, Value: nestedArray}
+	outer := object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
+		nested,
+		{Kind: object.NameKind, Value: "exec", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(19044)},
+	})}
+
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		outer,
+		{Kind: object.NameKind, Value: "exec", Executable: true},
+	}})
+	if !errors.Is(err, ErrStackOverflow) {
+		t.Fatalf("nested managed-array expansion error = %v, want ErrStackOverflow", err)
+	}
+	if context.ExecutionStack != callerStack {
+		t.Fatal("caller-owned execution stack attachment was not restored")
+	}
+	if got := callerStack.Len(); got != 1 {
+		t.Fatalf("caller-owned execution depth = %d, want 1", got)
+	}
+	if got, err := callerStack.Pop(); err != nil || got.Kind != callerSentinel.Kind || got.Value != callerSentinel.Value {
+		t.Fatalf("caller-owned execution item = %#v, %v; want %#v", got, err, callerSentinel)
+	}
+	if got := context.OperandStack.Len(); got != 1 {
+		t.Fatalf("operand depth after nested expansion overflow = %d, want retained nested array", got)
+	}
+	retained, err := context.OperandStack.Peek(0)
+	if err != nil || retained.Kind != object.ArrayKind || retained.Value != nestedArray || !retained.Executable {
+		t.Fatalf("retained nested array = %#v, %v; want original executable array payload", retained, err)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("interpreter execution depth after overflow = %d, want 0", got)
+	}
+	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Fatalf("interpreter execution backing slot %d retained %#v after overflow", index, value)
+		}
+	}
+	if context.executionGuard.isActive() {
+		t.Fatal("execution guard remained active after nested array overflow")
+	}
+
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(19045)},
+	}}); err != nil {
+		t.Fatalf("interpreter reuse after nested array overflow: %v", err)
+	}
+	if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(19045) {
+		t.Fatalf("reuse result = %#v, %v; want integer 19045", got, err)
+	}
+	if context.ExecutionStack != callerStack || context.executionGuard.isActive() || interpreter.ExecutionStack.Len() != 0 {
+		t.Fatal("interpreter reuse did not preserve caller attachment and clean execution state")
+	}
+}
