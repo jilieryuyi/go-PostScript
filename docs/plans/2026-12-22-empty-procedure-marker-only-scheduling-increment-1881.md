@@ -14,7 +14,7 @@ Exercise the minimum-capacity boundary of procedure-scope scheduling when the pr
 - [ ] Focused test: `go test ./vm -run TestPushProcedureScopeSchedulesEmptyProcedureAsMarkerOnly`
 - [ ] Full `go test ./...`
 - [ ] Race, configured Fuzz, Vet, Lexer/Parser 100% coverage gates
-- [ ] Hosted CI acceptance; queued runs are pending, not passing.
+- [x] Hosted CI run `50868414704` created for test commit `90f9affb`; current state: queued (no conclusion yet).
 
 ## Progress
 - [x] Regression added to existing VM test file.
