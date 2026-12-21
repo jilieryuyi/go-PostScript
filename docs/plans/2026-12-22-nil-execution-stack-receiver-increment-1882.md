@@ -14,7 +14,7 @@ Lock down the nil-receiver behavior of execution-stack methods and the bulk sche
 - [ ] Focused test: `go test ./vm -run TestExecutionStackNilReceiverOperations`
 - [ ] Full `go test ./...`
 - [ ] Race, configured Fuzz, Vet, Lexer/Parser 100% coverage gates
-- [ ] Hosted CI acceptance; queued runs are pending, not passing.
+- [x] Hosted CI run `50868675485` created for test commit `45a550b1`; current state: queued (no conclusion yet).
 
 ## Progress
 - [x] Regression added to existing VM test file.
