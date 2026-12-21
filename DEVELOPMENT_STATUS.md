@@ -2981,3 +2981,11 @@
 - [x] Tests remain in vm/vm_test.go.
 - [ ] Hosted CI acceptance.
 - Plan: `docs/plans/2026-12-21-postscript-dictionary-copy-access-merge-increment-1559.md`.
+
+
+## Increment 1560 — IMPLEMENTED / CI PENDING
+- [x] Covered nil and wrong-type dictionary payloads on both source and destination.
+- [x] Covered mixed dictionary/non-dictionary operand rejection.
+- [x] Covered zero-capacity empty-to-empty copy and empty-source preservation.
+- [x] Reused vm/vm_test.go; no additional test file.
+- [ ] Hosted CI acceptance.
