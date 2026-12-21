@@ -3962,3 +3962,11 @@
 - [ ] Targeted/full tests, gofmt, race, configured fuzz, and Lexer/Parser 100% coverage acceptance.
 - [ ] Hosted CI reconciliation and any required fixes.
 - Plan: docs/plans/2026-12-21-file-token-bos-comment-prefix-eof-increment-1663.md.
+
+## Increment 1664 — IMPLEMENTED / CI PENDING
+- [x] Expanded TestTokenFileOperatorTruncatedBOSIsAtomic with six EOF truncation boundaries.
+- [x] Existing assertions verify returned error, unchanged file operand, closed file, and one close call.
+- [x] Reused vm/vm_test.go; no new test file.
+- [ ] Targeted/full tests, gofmt, race, configured fuzz, and Lexer/Parser 100% coverage acceptance.
+- [ ] Hosted CI reconciliation and any required fixes.
+- Plan: docs/plans/2026-12-21-file-token-bos-truncated-boundaries-increment-1664.md.
