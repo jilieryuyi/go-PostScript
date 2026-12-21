@@ -3255,3 +3255,9 @@
 - [x] Execution-budget exhaustion is asserted as `ErrExecutionLimit`.
 - [x] All regression cases are grouped in existing `vm/vm_test.go`; no new test file.
 - [ ] Hosted CI acceptance for formatting, full tests, race, fuzz, Vet, and Lexer/Parser coverage.
+
+
+### Increment 1589 CI follow-up
+- [x] #4137 formatting failure traced to an extra blank line before the appended test group; removed.
+- [x] #4137 race-test failure traced to incorrect expectations in the new stop/stopped and budget cases; stopped preserves the current iteration operand plus its boolean result, and the budget fixture was tightened.
+- [ ] Latest main hosted CI acceptance pending.
