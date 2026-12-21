@@ -2499,3 +2499,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
 - [ ] Hosted CI terminal result pending.
 - Plan archive: docs/plans/2026-12-22-write-file-access-guard-increment-2062.md.
+## Increment 2063 — IMPLEMENTED / VALIDATION PENDING
+- [x] Audited bytesavailable and existing flushfile/closefile lifecycle semantics.
+- [x] Added write-only file rejection coverage to the existing bytesavailable invalid-file atomicity test.
+- [x] No unnecessary production change; reused vm/vm_test.go.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
+- [ ] Hosted CI result pending / push run not yet associated with the test commit.
+- Plan archive: docs/plans/2026-12-22-bytesavailable-writeonly-guard-increment-2063.md.
