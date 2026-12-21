@@ -4410,3 +4410,12 @@
 - Reused object/object_test.go; no production change or new test file.
 - Formatting, local test gates, and hosted CI validation are pending.
 - Plan: docs/plans/2026-12-21-object-file-invalid-reader-count-pushback-recovery-increment-1761.md.
+
+
+## 2026-12-21 — Increment 1762: Preserve Writer errors accompanying invalid counts
+- Audited File.Write's invalid count branch. It reported the contract violation but discarded an error returned by the underlying Writer at the same time.
+- Updated the branch to preserve both the invalid-count diagnostic and the underlying error via errors.Join; callers can inspect the original cause with errors.Is.
+- Added consolidated regression coverage for negative and oversized counts returned alongside a sentinel error.
+- Reused object/object_test.go; no extra test file.
+- Validation and hosted CI remain pending.
+- Plan: docs/plans/2026-12-21-object-file-invalid-writer-count-error-identity-increment-1762.md.
