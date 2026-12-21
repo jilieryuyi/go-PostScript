@@ -4173,3 +4173,11 @@
 - Kept coverage in object/object_test.go; no production change or additional test file.
 - Formatting, execution gates, and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-object-file-close-terminal-error-increment-1733.md.
+
+## 2026-12-21 — Increment 1734: Shared endpoint invalid-write state audit
+- Audited shared ReadWrite endpoint transitions when a host Writer violates the io.Writer count contract.
+- Added negative and oversized write-count regressions proving invalid writes do not clear observed EOF or claim newly readable bytes.
+- Confirmed existing concurrency coverage for in-flight Read/Write/Flush serialization against Close.
+- Kept tests in object/object_test.go; no production change or additional test file.
+- Formatting, execution gates, and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-object-file-shared-invalid-write-state-increment-1734.md.
