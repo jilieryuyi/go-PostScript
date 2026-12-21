@@ -581,3 +581,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Hosted CI execution and failure remediation.
 - CI backlog at this check: runs #5153–#5159 (SHAs 313036a, f85568b, d27f1cc, 697f9a7, 3ce36b2, 5e79929, 1790612) remain queued; no hosted test result is available yet.
 - Source commits: 5e79929f91f648f0fe9453f86c4bdeb46ced250a, 1790612799b4157df8a0335d0371b7b9d335d2ae (fixture correction).
+
+ 
+## Increment 1794 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added VM-level readline-to-bytesavailable-to-read interoperability coverage in vm/vm_test.go.
+- [x] Asserted pushed-back byte is counted as immediately available (1), then 0 after consumption.
+- [x] Asserted availability queries do not consume EOF or close the file.
+- [x] Asserted next read observes EOF and invokes Close exactly once.
+- [ ] Local formatting, focused/full tests, race, configured fuzz, Vet, and coverage (not run in this GitHub-only editing path).
+- [ ] Hosted CI execution and failure remediation.

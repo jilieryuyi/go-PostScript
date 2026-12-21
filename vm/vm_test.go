@@ -35352,3 +35352,102 @@ func TestReadLineThenReadConsumesBareCRPushback(t *testing.T) {
 		t.Fatalf("file lifecycle after EOF: closed=%v close calls=%d; want closed / 1", file.IsClosed(), closer.calls)
 	}
 }
+
+
+func TestReadLineThenBytesAvailableCountsBareCRPushback(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(8, 4, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	closer := &vmCountingCloser{}
+	file, err := object.NewFile(strings.NewReader("line\rX"), nil, closer, object.FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fileObject := object.Object{Kind: object.FileKind, Value: file}
+	lineTarget := object.NewString(make([]byte, 8))
+	if err := context.OperandStack.Push(fileObject); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: lineTarget}); err != nil {
+		t.Fatal(err)
+	}
+	readlineProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "readline", Executable: true}}}
+	bytesAvailableProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "bytesavailable", Executable: true}}}
+	readProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "read", Executable: true}}}
+
+	if err := interpreter.Execute(readlineProgram); err != nil {
+		t.Fatalf("readline: %v", err)
+	}
+	if context.OperandStack.Len() != 2 ||
+		context.OperandStack.values[0].Kind != object.StringKind ||
+		context.OperandStack.values[1].Kind != object.BooleanKind ||
+		context.OperandStack.values[1].Value != true {
+		t.Fatalf("readline result = %#v; want string / true", context.OperandStack.values)
+	}
+	line, err := context.OperandStack.values[0].Value.(*object.String).Bytes()
+	if err != nil || string(line) != "line" {
+		t.Fatalf("readline data = %q, %v; want line", line, err)
+	}
+	context.OperandStack.Clear()
+
+	queryAvailable := func(want int64, stage string) {
+		t.Helper()
+		if err := context.OperandStack.Push(fileObject); err != nil {
+			t.Fatal(err)
+		}
+		if err := interpreter.Execute(bytesAvailableProgram); err != nil {
+			t.Fatalf("bytesavailable %s: %v", stage, err)
+		}
+		got, err := context.OperandStack.Pop()
+		if err != nil || got.Kind != object.IntegerKind || got.Value != want {
+			t.Fatalf("bytesavailable %s = %#v, %v; want %d", stage, got, err, want)
+		}
+	}
+
+	queryAvailable(1, "after bare-CR readline")
+	if file.IsClosed() || closer.calls != 0 {
+		t.Fatalf("bytesavailable consumed pushback: closed=%v close calls=%d; want open / 0", file.IsClosed(), closer.calls)
+	}
+
+	if err := context.OperandStack.Push(fileObject); err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(readProgram); err != nil {
+		t.Fatalf("read pushed-back byte: %v", err)
+	}
+	if context.OperandStack.Len() != 2 ||
+		context.OperandStack.values[0].Kind != object.IntegerKind || context.OperandStack.values[0].Value != int64('X') ||
+		context.OperandStack.values[1].Kind != object.BooleanKind || context.OperandStack.values[1].Value != true {
+		t.Fatalf("read after bytesavailable = %#v; want X / true", context.OperandStack.values)
+	}
+	context.OperandStack.Clear()
+	queryAvailable(0, "after pushed-back byte was consumed")
+	if file.IsClosed() || closer.calls != 0 {
+		t.Fatalf("bytesavailable observed EOF prematurely: closed=%v close calls=%d; want open / 0", file.IsClosed(), closer.calls)
+	}
+
+	if err := context.OperandStack.Push(fileObject); err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(readProgram); err != nil {
+		t.Fatalf("read EOF after pushed-back byte: %v", err)
+	}
+	if context.OperandStack.Len() != 1 ||
+		context.OperandStack.values[0].Kind != object.BooleanKind ||
+		context.OperandStack.values[0].Value != false {
+		t.Fatalf("read EOF result = %#v; want false", context.OperandStack.values)
+	}
+	if !file.IsClosed() || closer.calls != 1 {
+		t.Fatalf("file lifecycle after EOF: closed=%v close calls=%d; want closed / 1", file.IsClosed(), closer.calls)
+	}
+}

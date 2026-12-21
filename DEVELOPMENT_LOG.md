@@ -4717,3 +4717,12 @@
 - Verified the following read observes EOF and closes the input file exactly once.
 - Reused vmCountingCloser and existing vm/vm_test.go; no new helper/test file or production behavior change.
 - Validation and hosted CI remain pending; no test success is claimed.
+
+ 
+## 2026-12-21 — Increment 1794: readline-to-bytesavailable interoperability
+- Audited File.BytesAvailable: wrapper pushback is counted even when deferred EOF is pending.
+- Added TestReadLineThenBytesAvailableCountsBareCRPushback in vm/vm_test.go.
+- Verified bytesavailable reports 1 for readline's pushed-back lookahead byte, then 0 after read consumes it.
+- Verified bytesavailable does not consume deferred EOF; the following read observes EOF and closes exactly once.
+- Reused vmCountingCloser and the existing VM test file; no production code or helper file added.
+- Validation and hosted CI remain pending; no test success is claimed.
