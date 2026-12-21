@@ -3,6 +3,7 @@ package object
 import (
 	"bytes"
 	"fmt"
+	"io"
 	"math"
 	"reflect"
 	"strconv"
@@ -14319,5 +14320,92 @@ func TestConvertScopesBOSArrayIdentityCacheToOwningSequence(t *testing.T) {
 	}
 	if got, err := secondArray.Get(0); err != nil || got.Value != int64(22) {
 		t.Fatalf("second sequence value after first sequence mutation = %#v, %v; want unchanged 22", got, err)
+	}
+}
+
+
+func TestFileObjectAccessAndLifecycle(t *testing.T) {
+	readWriteBuffer := bytes.NewBufferString("input")
+	writeBuffer := &bytes.Buffer{}
+	file, err := NewFile(readWriteBuffer, writeBuffer, io.NopCloser(strings.NewReader("")), FileReadWrite)
+	if err != nil {
+		t.Fatalf("NewFile(read-write): %v", err)
+	}
+	if got := (Object{Kind: FileKind, Value: file}).Kind.String(); got != "file" {
+		t.Fatalf("FileKind.String() = %q, want file", got)
+	}
+	if got := file.Access(); got != FileReadWrite {
+		t.Fatalf("file access = %d, want FileReadWrite", got)
+	}
+	var data [5]byte
+	if n, err := file.Read(data[:]); err != nil || n != 5 || string(data[:]) != "input" {
+		t.Fatalf("Read() = %d, %q, %v; want 5, input, nil", n, data, err)
+	}
+	if n, err := file.Write([]byte("output")); err != nil || n != 6 {
+		t.Fatalf("Write() = %d, %v; want 6, nil", n, err)
+	}
+	if got := writeBuffer.String(); got != "output" {
+		t.Fatalf("written bytes = %q, want output", got)
+	}
+	if err := file.Close(); err != nil {
+		t.Fatalf("Close(): %v", err)
+	}
+	if !file.IsClosed() {
+		t.Fatal("IsClosed() = false after Close")
+	}
+	if _, err := file.Read(data[:]); err == nil {
+		t.Fatal("Read() after Close succeeded")
+	}
+	if _, err := file.Write([]byte("x")); err == nil {
+		t.Fatal("Write() after Close succeeded")
+	}
+	if err := file.Close(); err == nil {
+		t.Fatal("second Close() succeeded")
+	}
+}
+
+func TestFileObjectEnforcesDirectionalAccess(t *testing.T) {
+	readOnly, err := NewFile(strings.NewReader("read"), nil, nil, FileReadOnly)
+	if err != nil {
+		t.Fatalf("NewFile(read-only): %v", err)
+	}
+	if _, err := readOnly.Write([]byte("x")); err == nil {
+		t.Fatal("write to read-only file succeeded")
+	}
+	writeBuffer := &bytes.Buffer{}
+	writeOnly, err := NewFile(nil, writeBuffer, nil, FileWriteOnly)
+	if err != nil {
+		t.Fatalf("NewFile(write-only): %v", err)
+	}
+	if _, err := writeOnly.Read(make([]byte, 1)); err == nil {
+		t.Fatal("read from write-only file succeeded")
+	}
+	if _, err := writeOnly.Write([]byte("x")); err != nil {
+		t.Fatalf("write to write-only file: %v", err)
+	}
+	if got := writeBuffer.String(); got != "x" {
+		t.Fatalf("write-only output = %q, want x", got)
+	}
+}
+
+func TestNewFileRejectsInvalidEndpointsAndAccess(t *testing.T) {
+	cases := []struct {
+		name   string
+		reader io.Reader
+		writer io.Writer
+		access FileAccess
+	}{
+		{name: "read-only without reader", access: FileReadOnly},
+		{name: "write-only without writer", access: FileWriteOnly},
+		{name: "read-write without reader", writer: &bytes.Buffer{}, access: FileReadWrite},
+		{name: "read-write without writer", reader: strings.NewReader("x"), access: FileReadWrite},
+		{name: "invalid access", reader: strings.NewReader("x"), writer: &bytes.Buffer{}, access: FileAccess(255)},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if file, err := NewFile(tc.reader, tc.writer, nil, tc.access); err == nil || file != nil {
+				t.Fatalf("NewFile() = %#v, %v; want nil file and error", file, err)
+			}
+		})
 	}
 }
