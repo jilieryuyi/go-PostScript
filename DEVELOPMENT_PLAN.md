@@ -4677,3 +4677,14 @@
 - [ ] Monitor hosted CI and repair any evidenced failures. Source commit: 0b2f9e3a70465ea9d0b20ff646d1c43d4ee848cb; CI run to be checked.
 - Status: regression coverage committed; validation pending.
 - Plan: docs/plans/2026-12-21-object-file-shared-endpoint-joined-close-errors-increment-1780.md.
+
+
+## Increment 1781 — Constructor rejection and endpoint ownership
+- [x] Audit NewFile validation order, typed-nil detection, shared identity handling, and caller-owned endpoint semantics.
+- [x] Add regressions proving rejected construction (missing required reader, missing required writer, invalid access) never closes the supplied closer.
+- [x] Add symmetric typed-nil writer coverage for func, map, slice, and channel dynamic kinds.
+- [x] Reuse countingFileCloser and existing typed-nil endpoint types in object/object_test.go; no new test file/helper.
+- [ ] Run gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Monitor hosted CI and repair any evidenced failures. Source commit: 29fc5e75088c53d44858ce64162e449921d78fcf; CI run to be checked.
+- Status: regression coverage committed; validation pending.
+- Plan: docs/plans/2026-12-21-object-file-constructor-ownership-increment-1781.md.
