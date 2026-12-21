@@ -2031,3 +2031,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Hosted CI terminal result pending for source SHA 732cc3ee75eb10c77a44ce1ce65f2a5bb376efce.
 - Test commit: 732cc3ee75eb10c77a44ce1ce65f2a5bb376efce.
 - Plan archive: docs/plans/2026-12-22-overlapping-procedure-children-snapshots-increment-1989.md.
+
+
+## Increment 1990 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added parent Procedure access propagation tests for `readonly` and `executeonly` applied through `getinterval` views.
+- [x] Verified readonly parent remains readable, executeonly parent rejects reads, and readonly parent rejects writes atomically.
+- [x] Reused `vm/vm_test.go`; no new test file or production change.
+- [ ] Local gofmt, focused/full tests, Race, Fuzz, Vet, and coverage not executed.
+- [ ] Hosted CI terminal result pending for source SHA `edb9eb1f79e878af4696486a7b20c7cb6b6f0c8a`.
+- Test commit: `edb9eb1f79e878af4696486a7b20c7cb6b6f0c8a`.
+- Plan archive: `docs/plans/2026-12-22-procedure-interval-view-access-propagation-increment-1990.md`.
