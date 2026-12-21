@@ -5273,3 +5273,9 @@
 - Verified the outer interpreter observes the persistent ReadOnly state, can still read all three values, and cannot write through any shared alias.
 - Verified both interpreters release execution guards and clear pending execution objects.
 - Reused vm/vm_test.go; no production change or additional test file. Formatting, test execution, and hosted CI validation remain pending.
+
+
+## 2026-12-22 — Progress reconciliation: increments 1906–1925
+- Reconciled the root plan/status documents with the archived increment plans already present in docs/plans/.
+- The range covers userdict and dictionary-scope rollback, exact begin/end/cleardictstack transitions, permanent dictionary metadata recovery, budget/PRNG transaction rollback, nested Execute isolation, and shared composite mutation/access semantics.
+- Implementation is recorded as complete for each archived increment; validation remains pending until the repository's formatting, test, race, fuzz, vet, coverage, and hosted CI gates are observed.
