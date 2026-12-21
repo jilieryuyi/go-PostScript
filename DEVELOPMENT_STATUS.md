@@ -4084,3 +4084,12 @@
 - [ ] gofmt and test/analysis gates.
 - [ ] Hosted CI reconciliation.
 - Plan: `docs/plans/2026-12-21-vm-bos-deep-composite-continuity-increment-1677.md`.
+
+
+## Increment 1678 — IMPLEMENTED / CI PENDING
+- [x] Added repeated `token` call after BOS sequence EOF has closed the file.
+- [x] Asserted closed-file error preserves operands and does not close the underlying resource twice.
+- [x] Reused the existing eight-case test in `vm/vm_test.go`; no new test file.
+- [ ] gofmt and test/analysis gates.
+- [ ] Hosted CI reconciliation.
+- Plan: `docs/plans/2026-12-21-vm-bos-closed-file-retry-increment-1678.md`.
