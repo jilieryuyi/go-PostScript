@@ -5158,3 +5158,10 @@
 - Added paired error/panic regressions with a pending composite execution object behind the failing operator.
 - Asserted all execution-stack backing slots are zeroed, the execution guard is released, and a subsequent Execute succeeds.
 - Reused vm/vm_test.go; no production change or additional test file. Local execution and hosted CI remain pending.
+
+
+## 2026-12-22 — Increment 1889: independent-context nested Execute
+- Audited reentrancy coverage: nested calls sharing a context are correctly rejected, while independent contexts have independent guards.
+- Added a regression where an operator in the primary interpreter invokes a secondary interpreter using the same registry but a separate execution context.
+- Asserted both executions succeed, results remain isolated, both guards are released, and both context execution-stack pointers are restored.
+- Reused vm/vm_test.go; no production change or new test file. Local execution and hosted CI remain pending.

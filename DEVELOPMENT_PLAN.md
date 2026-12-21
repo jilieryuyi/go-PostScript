@@ -5533,3 +5533,12 @@
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [ ] Validation pending; no local Go execution is claimed.
 - Plan archive: docs/plans/2026-12-22-execute-failure-clears-pending-references-increment-1888.md.
+
+
+## Increment 1889 — Independent-context nested Execute
+- [x] Added a regression to existing vm/vm_test.go for nested Execute through a shared operator registry but distinct execution contexts.
+- [x] Verifies both executions complete independently, preserve their own results, release guards, and restore temporary execution-stack attachment.
+- [x] No production change and no new test file.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [ ] Validation pending; no local Go execution is claimed.
+- Plan archive: docs/plans/2026-12-22-independent-context-nested-execute-increment-1889.md.

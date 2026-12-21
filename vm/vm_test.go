@@ -20946,6 +20946,69 @@ func TestExecuteRestoresInterpreterConfigurationAfterOperatorMutation(t *testing
 
 // TestExecuteRejectsReentryAcrossInterpretersSharingContext verifies that the
 // execution lock belongs to the context, not to one Interpreter instance.
+func TestExecuteAllowsNestedInterpretersWithIndependentContexts(t *testing.T) {
+	primaryContext, err := NewExecutionContext(8, 4, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	secondaryContext, err := NewExecutionContext(8, 4, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry := NewOperatorRegistry()
+	var secondary *Interpreter
+	var nestedErr error
+	if err := registry.Register("increment-1889-execute-independent-context", func(*ExecutionContext) error {
+		nestedErr = secondary.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.IntegerKind, Value: int64(18891)},
+		}})
+		return nestedErr
+	}); err != nil {
+		t.Fatal(err)
+	}
+	primary, err := NewInterpreter(primaryContext, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	secondary, err = NewInterpreter(secondaryContext, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := primary.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "increment-1889-execute-independent-context"},
+		{Kind: object.IntegerKind, Value: int64(18892)},
+	}}); err != nil {
+		t.Fatalf("primary Execute with nested independent context: %v", err)
+	}
+	if nestedErr != nil {
+		t.Fatalf("nested Execute on independent context: %v", nestedErr)
+	}
+	for _, tc := range []struct {
+		name        string
+		context     *ExecutionContext
+		interpreter *Interpreter
+		want        int64
+	}{
+		{name: "primary", context: primaryContext, interpreter: primary, want: 18892},
+		{name: "secondary", context: secondaryContext, interpreter: secondary, want: 18891},
+	} {
+		if tc.context.executionGuard.isActive() {
+			t.Errorf("%s execution guard remained active", tc.name)
+		}
+		if tc.interpreter.ExecutionStack.Len() != 0 {
+			t.Errorf("%s execution stack retained %d objects", tc.name, tc.interpreter.ExecutionStack.Len())
+		}
+		if tc.context.ExecutionStack != nil {
+			t.Errorf("%s context retained a temporary execution stack", tc.name)
+		}
+		got, err := tc.context.OperandStack.Pop()
+		if err != nil || got.Kind != object.IntegerKind || got.Value != tc.want {
+			t.Errorf("%s result = %#v, %v; want %d", tc.name, got, err, tc.want)
+		}
+	}
+}
+
 func TestExecuteRejectsReentryAcrossInterpretersSharingContext(t *testing.T) {
 	for _, reuseSameInterpreter := range []bool{true, false} {
 		name := "different interpreter"
