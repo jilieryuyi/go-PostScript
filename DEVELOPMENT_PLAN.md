@@ -3060,3 +3060,10 @@
 - [x] Verify remaining bytes retain stream order across Read/Write alternation.
 - [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and Lexer/Parser 100% statement coverage.
 - Plan: docs/plans/2026-12-21-readwrite-stream-direction-increment-1608.md.
+
+## Increment 1609 — ReadWrite flush failure preserves input state
+- [x] Propagate output writer Flush errors.
+- [x] Ensure input discard is not attempted after output Flush fails.
+- [x] Verify queued input pushback remains readable after the failed Flush.
+- [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and Lexer/Parser 100% statement coverage.
+- Plan: docs/plans/2026-12-21-readwrite-flush-failure-increment-1609.md.
