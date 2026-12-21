@@ -46214,3 +46214,65 @@ func TestCurrentDictFullOperandStackPreservesOperandsAndDictionaryScope(t *testi
 		t.Fatalf("current dictionary = %p, %v; want original %p", got, err, dictionary)
 	}
 }
+
+
+func TestDictStackExactCapacityReplacementAndTailPreservation(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(1, 3, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	first, err := object.NewDictionary(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := object.NewDictionary(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.DictionaryStack.Push(first); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.DictionaryStack.Push(second); err != nil {
+		t.Fatal(err)
+	}
+
+	tail := object.Object{Kind: object.LiteralNameKind, Value: "untouched-tail"}
+	array, err := object.NewArray(3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := array.Put(2, tail); err != nil {
+		t.Fatal(err)
+	}
+	input := object.Object{Kind: object.ArrayKind, Value: array}
+	if err := context.OperandStack.Push(input); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("dictstack", context); err != nil {
+		t.Fatalf("dictstack replacing its sole operand at exact stack capacity: %v", err)
+	}
+	if context.OperandStack.Len() != 1 {
+		t.Fatalf("operand depth = %d; want 1", context.OperandStack.Len())
+	}
+	result, err := context.OperandStack.Peek(0)
+	if err != nil || result.Kind != object.ArrayKind {
+		t.Fatalf("dictstack result = %#v, %v", result, err)
+	}
+	prefix, ok := result.Value.(*object.Array)
+	if !ok || prefix == nil || prefix.Len() != 2 {
+		t.Fatalf("dictstack result payload = %T; want two-element array view", result.Value)
+	}
+	for index, want := range []*object.Dictionary{first, second} {
+		got, err := prefix.Get(index)
+		if err != nil || got.Kind != object.DictionaryKind || got.Value != want {
+			t.Fatalf("prefix[%d] = %#v, %v; want dictionary %p", index, got, err, want)
+		}
+	}
+	if got, err := array.Get(2); err != nil || !reflect.DeepEqual(got, tail) {
+		t.Fatalf("dictstack changed destination tail = %#v, %v; want %#v", got, err, tail)
+	}
+	if context.DictionaryStack.Len() != 2 {
+		t.Fatalf("dictstack changed source dictionary depth to %d; want 2", context.DictionaryStack.Len())
+	}
+}
