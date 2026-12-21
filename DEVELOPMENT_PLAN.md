@@ -5022,3 +5022,12 @@
 - [x] 复用现有测试文件，无新增文件、无生产代码变更。
 - [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、Lexer/Parser 覆盖率及 hosted CI 验收。
 - 计划：`docs/plans/2026-12-22-shared-eof-pushback-write-invalidation-increment-1827.md`。实现完成度 100%，验证待完成。
+
+
+## Increment 1828 — Partial shared writes clear stale EOF and preserve write errors
+- [x] 在现有 `object/object_test.go` 增加表驱动回归，覆盖部分写入伴随显式错误以及部分写入但 writer 未返回错误两种情况。
+- [x] 验证部分写入产生进展后清除共享读端 EOF，但保留原始 writer 错误或正确返回 `io.ErrShortWrite`。
+- [x] 验证只读取实际写入的前缀，消费后重新观察 EOF。
+- [x] 复用现有测试文件，无新增文件、无生产代码变更。
+- [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、Lexer/Parser 覆盖率及 hosted CI 验收。
+- 计划：`docs/plans/2026-12-22-shared-eof-partial-write-invalidation-increment-1828.md`。实现完成度 100%，验证待完成。

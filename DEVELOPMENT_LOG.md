@@ -4890,3 +4890,10 @@
 - Verified EOF invalidation retains the pushed-back byte, availability reports both bytes, and reads preserve byte order before EOF is observed again.
 - Reused `object/object_test.go`; no production change or additional test file.
 - Formatting, Go tests, race, fuzz, Vet, coverage, and hosted CI validation remain pending; no pass is claimed.
+
+
+## 2026-12-22 — Increment 1828: partial shared writes invalidate stale EOF
+- Added table-driven tests for partial shared writes with both explicit writer errors and nil-error short writes.
+- Verified successful byte progress clears stale EOF while the write result remains visible, and only the written prefix is subsequently readable.
+- Reused `object/object_test.go`; no production change or additional test file.
+- Formatting, Go tests, race, fuzz, Vet, coverage, and hosted CI validation remain pending; no pass is claimed.
