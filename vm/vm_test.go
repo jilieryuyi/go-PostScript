@@ -30727,11 +30727,25 @@ func TestReadOperatorConsumesPushbackBeforeDeferredEOF(t *testing.T) {
 	fileObject := object.Object{Kind: object.FileKind, Value: file}
 	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "read", Executable: true}}}
 
+	bytesAvailableProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "bytesavailable", Executable: true}}}
+	if err := context.OperandStack.Push(fileObject); err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(bytesAvailableProgram); err != nil {
+		t.Fatalf("bytesavailable with pushed-back byte and deferred EOF: %v", err)
+	}
+	available, err := context.OperandStack.Pop()
+	if err != nil || available.Kind != object.IntegerKind || available.Value != int64(1) {
+		t.Fatalf("bytesavailable with pushed-back byte = %#v, %v; want 1", available, err)
+	}
+	if file.IsClosed() || closer.calls != 0 {
+		t.Fatalf("bytesavailable consumed deferred EOF: closed=%v calls=%d; want open / 0", file.IsClosed(), closer.calls)
+	}
 	if err := context.OperandStack.Push(fileObject); err != nil {
 		t.Fatal(err)
 	}
 	if err := interpreter.Execute(program); err != nil {
-		t.Fatalf("read pushed-back byte: %v", err)
+		t.Fatalf("read pushed-back byte after bytesavailable: %v", err)
 	}
 	if context.OperandStack.Len() != 2 {
 		t.Fatalf("stack after pushed-back byte = %#v; want integer and true", context.OperandStack.values)
