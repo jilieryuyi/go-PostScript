@@ -32454,3 +32454,55 @@ func TestTokenFileOperatorBOSAfterWhitespaceAndComment(t *testing.T) {
 		t.Fatalf("byte after whitespace/comment-prefixed BOS = %q, err=%v; want x", next, err)
 	}
 }
+
+func TestTokenFileOperatorBOSAfterConsecutiveComments(t *testing.T) {
+	for _, lineEnding := range []struct {
+		name  string
+		bytes []byte
+	}{
+		{name: "LF", bytes: []byte{'\n'}},
+		{name: "CR", bytes: []byte{'\r'}},
+		{name: "CRLF", bytes: []byte{'\r', '\n'}},
+	} {
+		t.Run(lineEnding.name, func(t *testing.T) {
+			source := append([]byte("% first comment"), lineEnding.bytes...)
+			source = append(source, []byte("% second comment")...)
+			source = append(source, lineEnding.bytes...)
+			source = append(source, []byte{128, 1, 0, 12, 1, 0, 0, 0, 0, 0, 0, 17, 'x'}...)
+			file, err := object.NewFile(bytes.NewReader(source), nil, nil, object.FileReadOnly)
+			if err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(4, 2, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+				t.Fatal(err)
+			}
+			program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+			if err := interpreter.Execute(program); err != nil {
+				t.Fatalf("file token BOS after consecutive comments: %v", err)
+			}
+			if context.OperandStack.Len() != 2 {
+				t.Fatalf("stack depth = %d; want 2", context.OperandStack.Len())
+			}
+			wrapper, flag := context.OperandStack.values[0], context.OperandStack.values[1]
+			if wrapper.Kind != object.ArrayKind || len(wrapper.Children) != 1 ||
+				flag.Kind != object.BooleanKind || flag.Value != true {
+				t.Fatalf("BOS token results = %#v / %#v; want one-element wrapper / true", wrapper, flag)
+			}
+			if got := wrapper.Children[0]; got.Kind != object.IntegerKind || got.Value != int64(17) {
+				t.Fatalf("BOS root = %#v; want integer 17", got)
+			}
+			next, err := readStreamByte(file, "test")
+			if err != nil || next != 'x' {
+				t.Fatalf("byte after consecutive-comment-prefixed BOS = %q, err=%v; want x", next, err)
+			}
+		})
+	}
+}
