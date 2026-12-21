@@ -14740,6 +14740,43 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 			t.Fatalf("Read appended byte = %d, %q, %v; want b", n, one[0], err)
 		}
 	})
+	t.Run("failed zero-progress shared write preserves EOF until data is accepted", func(t *testing.T) {
+		writeErr := errors.New("shared endpoint temporarily unavailable")
+		stream := &partialWriteSharedStream{data: []byte("a"), writeErr: writeErr, writeLimit: 0}
+		file, err := NewFile(stream, stream, nil, FileReadWrite)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+			t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+		}
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("initial EOF = %d, %v; want EOF", n, err)
+		}
+		if n, err := file.Write([]byte("b")); n != 0 || !errors.Is(err, writeErr) {
+			t.Fatalf("zero-progress Write = %d, %v; want 0 and original writer error", n, err)
+		}
+		if available, err := file.BytesAvailable(); available != -1 || err != nil {
+			t.Fatalf("BytesAvailable after failed zero-progress Write = %d, %v; want -1, nil", available, err)
+		}
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read after failed zero-progress Write = %d, %v; want stable EOF", n, err)
+		}
+
+		stream.writeErr = nil
+		stream.writeLimit = 1
+		if n, err := file.Write([]byte("b")); n != 1 || err != nil {
+			t.Fatalf("successful retry Write = %d, %v; want 1, nil", n, err)
+		}
+		if available, err := file.BytesAvailable(); available != 1 || err != nil {
+			t.Fatalf("BytesAvailable after accepted retry = %d, %v; want 1, nil", available, err)
+		}
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
+			t.Fatalf("Read after accepted retry = %d, %q, %v; want 1, b, nil", n, one[0], err)
+		}
+	})
+
 	t.Run("zero-byte write does not clear observed EOF", func(t *testing.T) {
 		stream := bytes.NewBufferString("a")
 		file, err := NewFile(stream, stream, nil, FileReadWrite)
