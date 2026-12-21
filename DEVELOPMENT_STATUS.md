@@ -361,3 +361,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Complete Increment 1770 source validation and reconcile CI #5131.
 - [ ] Audit and add only missing grouped regression coverage in object/object_test.go.
 - [ ] Run full validation and monitor subsequent hosted CI.
+
+
+## Increment 1771 — IN PROGRESS (67%; validation pending)
+- [x] Audit data-plus-EOF deferred delivery in File.Read.
+- [x] Verify UnreadByte replays the last byte exactly once while EOF remains pending.
+- [x] Verify BytesAvailable counts wrapper pushback after EOF is latched.
+- [x] Verify input Flush drops pushback but retains EOF.
+- [x] Add two grouped regression subtests to object/object_test.go; no extra test file.
+- [ ] Run focused/full tests, race detector, configured fuzzers, Vet, gofmt, and coverage gates.
+- [ ] Reconcile Go CI #5131 (predecessor SHA db0c1fe) and #5132 (current test SHA ef16f11); both were queued at the latest check.
