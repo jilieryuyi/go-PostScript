@@ -1796,3 +1796,19 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Follow-up test commit: `78f1c2709bb0f018b25eb08da00a1db33fe5684f`.
 - [x] Go CI #5377 was created for the corrected test commit.
 - [ ] #5375–#5377 remain queued; compilation and all hosted validation are still pending.
+
+
+## Increment 1968 — IMPLEMENTED / REVIEW AND CI PENDING
+- [x] runtimeArray validates ProcedureKind via requireProcedure.
+- [x] get, put, getinterval, and putinterval accept procedure operands; shared runtimeArray also makes copy/aload/astore procedure-aware.
+- [x] Added grouped malformed-payload, operand-preservation, and valid indexed/interval access regression coverage in vm/vm_test.go.
+- [ ] Mutation/copy aliasing semantics still need focused review.
+- [ ] gofmt, focused/full tests, Race, Fuzz, Vet, coverage, and hosted CI remain unverified.
+- Plan: `docs/plans/2026-12-22-procedure-array-operators-increment-1968.md`.
+
+## CI observation — Increment 1968
+- [x] Go CI #5378 was created for implementation commit `0c1d4f51007961b93987dc45d0621d51ef5b9e75`.
+- [x] Go CI #5379 was created for initial regression tests `2889cbd15cff55ae441066c456f9b4dbf3814dcb`.
+- [x] Go CI #5380 was created for test helper corrections `384ad62eab8b57ec78170e58bd8df0620a378c99`.
+- [x] Go CI #5381 was created for interval expectation correction `f99c91273f00017b479aa80680d72dd1e66e5c9c`.
+- [ ] All four runs remain queued at the latest poll; no CI result is available.
