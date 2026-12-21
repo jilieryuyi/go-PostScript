@@ -4119,3 +4119,11 @@
 - No production defect established; tests remain grouped in object/object_test.go.
 - Local gofmt/test execution and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-object-file-input-flush-recovery-increment-1726.md.
+
+
+## 2026-12-21 — Increment 1727: Shared ReadWrite EOF and availability recovery
+- Audited shared-endpoint append-after-EOF, pushback ordering, zero-byte write, and alternating read/write regression coverage.
+- Extended the existing shared EOF recovery test to assert BytesAvailable at observed EOF (-1), after append (1), after consuming appended data before EOF observation (0), and after EOF is observed again (-1).
+- No production change; tests remain in object/object_test.go.
+- Local gofmt/test execution and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-object-file-shared-eof-availability-increment-1727.md.
