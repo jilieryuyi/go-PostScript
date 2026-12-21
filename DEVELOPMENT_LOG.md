@@ -3445,3 +3445,11 @@
 - Reused vm/vm_test.go; no new test file/helper.
 - Plan: docs/plans/2026-12-21-file-token-bos-byte-order-extended-header-increment-1649.md.
 - Hosted CI validation pending.
+
+
+## 2026-12-21 — Increment 1650: nested BOS file-token conversion
+- Added a BOS fixture whose top-level array references a subsidiary integer record.
+- Asserted the resulting nested runtime arrays, integer leaf 42, true flag, and byte after the declared sequence.
+- Reused vm/vm_test.go; no new test file/helper.
+- Plan: docs/plans/2026-12-21-file-token-bos-nested-array-increment-1650.md.
+- Hosted CI validation pending.
