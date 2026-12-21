@@ -6705,3 +6705,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI terminal acceptance for final source SHA.
 - Plan archive: docs/plans/2026-12-22-basic-stack-operator-atomicity-increment-2036.md.
+
+
+## Increment 2037 — countdictstack capacity and scope-depth correctness
+- [x] Verify full operand-stack failure returns ErrStackOverflow without changing operands.
+- [x] Verify count includes initialized permanent dictionaries and temporary scopes.
+- [x] Verify inspection does not mutate dictionary-stack depth.
+- [x] Group tests in vm/vm_test.go; no extra test file or production change.
+- [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI terminal acceptance for final source SHA.
+- Plan archive: docs/plans/2026-12-22-countdictstack-capacity-scope-depth-increment-2037.md.
