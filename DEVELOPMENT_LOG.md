@@ -3750,3 +3750,12 @@
 - Reused `vm/vm_test.go`; no additional test file.
 - Test commits: `83919fa`, `b232e95`, `34912e1` (follow-up asserts deferred EOF is consumed by the next `read` after LF/CRLF); hosted CI validation pending.
 - Plan: `docs/plans/2026-12-21-vm-readline-deferred-eof-increment-1687.md`.
+
+
+## 2026-12-21 — Increment 1688: readline capacity and CR lookahead errors
+- Added destination-string capacity coverage: filling the string before LF reports rangecheck, preserves operands, and leaves LF unread.
+- Added a deferred non-EOF reader error at CR lookahead; repeated readline calls must preserve operands, return the reader error, and leave the file open.
+- Corrected the prior increment's LF/CR fixture literals so they represent actual line-ending bytes rather than backslash sequences.
+- Reused `vm/vm_test.go`; no new test file.
+- Test commits: `35b5c1c`, `bb177cf`, `30920ad`; hosted CI validation pending.
+- Plan: `docs/plans/2026-12-21-vm-readline-capacity-errors-increment-1688.md`.
