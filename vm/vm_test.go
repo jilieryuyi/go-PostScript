@@ -32013,6 +32013,63 @@ func TestReadPropagatesCloseErrorAtEOFWithoutConsumingOperand(t *testing.T) {
 }
 
 
+func TestFileStringReadersPropagateCloseErrorsAfterPartialEOF(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		operator string
+		input    []byte
+	}{
+		{name: "readstring", operator: "readstring", input: []byte("A")},
+		{name: "readhexstring", operator: "readhexstring", input: []byte("41")},
+		{name: "readline", operator: "readline", input: []byte("A")},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			registry, err := NewStandardOperatorRegistryWithError()
+			if err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(8, 4, 64)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, registry, 16)
+			if err != nil {
+				t.Fatal(err)
+			}
+			closeErr := errors.New("host close failed after partial input")
+			closer := &vmFailingCountingCloser{err: closeErr}
+			reader := &vmDataAndErrorReader{data: tc.input, err: io.EOF}
+			file, err := object.NewFile(reader, nil, closer, object.FileReadOnly)
+			if err != nil {
+				t.Fatal(err)
+			}
+			target := object.NewString([]byte("zz"))
+			fileValue := object.Object{Kind: object.FileKind, Value: file}
+			stringValue := object.Object{Kind: object.StringKind, Value: target}
+			if err := context.OperandStack.Push(fileValue); err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(stringValue); err != nil {
+				t.Fatal(err)
+			}
+			before := append([]object.Object(nil), context.OperandStack.values...)
+			program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: tc.operator, Executable: true}}}
+			if err := interpreter.Execute(program); !errors.Is(err, closeErr) {
+				t.Fatalf("%s after partial input EOF error = %v; want close error", tc.operator, err)
+			}
+			if !reflect.DeepEqual(context.OperandStack.values, before) {
+				t.Fatalf("%s operands after close error = %#v; want unchanged %#v", tc.operator, context.OperandStack.values, before)
+			}
+			if got, err := target.Bytes(); err != nil || string(got) != "zz" {
+				t.Fatalf("%s destination after close error = %q, %v; want unchanged zz", tc.operator, got, err)
+			}
+			if !file.IsClosed() || closer.calls != 1 {
+				t.Fatalf("%s file lifecycle after partial EOF: closed=%v calls=%d; want closed / 1", tc.operator, file.IsClosed(), closer.calls)
+			}
+		})
+	}
+}
+
 func TestFileReadOperatorsPropagateEOFCloseErrorsAtomically(t *testing.T) {
 	for _, tc := range []struct {
 		operator string
