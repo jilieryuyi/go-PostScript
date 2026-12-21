@@ -5456,7 +5456,8 @@
 ## 2026-12-22 — Increment 1947: cvs/cvrs conversion semantics audit
 - 审计 `cvs` 对 null、整数、实数（含 NaN/±Infinity）、布尔值、可执行/立即求值/字面名称及字符串的格式化路径。
 - 审计实数 shortest-round-trip 格式、特殊值拼写、字面名称前缀，以及字符串读取权限校验。
-- 审计 `cvrs` 整数和 radix [2,36] 校验、负数和 MinInt64 转换；现有测试已覆盖二进制、十六进制、base36 等。
+- 审计 `cvrs` 整数和 radix [2,36] 校验、负数和 MinInt64 转换；扩展失败矩阵覆盖非法 radix、malformed radix/integer payload，并检查操作数及缓冲区保持不变。
+- 补充测试提交：`a0709dd06caf37168baaa575e50ec7a7af8ea550`。
 - 审计目标字符串的写权限、容量预检、前缀 view 共享 backing storage、尾部保留和失败原子性。
 - 在现有 `vm/vm_test.go` 中新增 `TestCVSFormatsSupportedScalarAndNameObjects`，覆盖支持的 scalar/name/string 成功路径并检查精确文本、返回前缀长度及未改写的缓冲区后缀；另新增 `TestCVSRejectsMalformedAndUnsupportedValuesAtomically`，验证 malformed payload、unsupported array 和 unreadable string 失败时操作数及缓冲区不变；未新增测试文件。
 - 补充测试提交：`b9dd2ce3e2cee03ba923a8c634445c8845e882d6`。
