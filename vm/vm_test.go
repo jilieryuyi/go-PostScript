@@ -29054,3 +29054,42 @@ func TestAccessCheckOperatorsPreserveOperandsOnMalformedObjects(t *testing.T) {
 		})
 	}
 }
+
+
+func TestAccessCheckOperatorsScalarDefaults(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, value := range []object.Object{
+		{Kind: object.IntegerKind, Value: int64(7)},
+		{Kind: object.BooleanKind, Value: true},
+		{Kind: object.NullKind},
+		{Kind: object.LiteralNameKind, Value: "name"},
+	} {
+		for _, operator := range []string{"rcheck", "wcheck"} {
+			t.Run(operator+"/"+value.Kind.String(), func(t *testing.T) {
+				context, err := NewExecutionContext(4, 2, 24)
+				if err != nil {
+					t.Fatal(err)
+				}
+				interpreter, err := NewInterpreter(context, registry, 8)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := context.OperandStack.Push(value); err != nil {
+					t.Fatal(err)
+				}
+				program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: operator, Executable: true}}}
+				if err := interpreter.Execute(program); err != nil {
+					t.Fatal(err)
+				}
+				got, err := context.OperandStack.Pop()
+				want := operator == "rcheck"
+				if err != nil || got.Kind != object.BooleanKind || got.Value != want {
+					t.Fatalf("%s on %s = %#v, err=%v; want %v", operator, value.Kind, got, err, want)
+				}
+			})
+		}
+	}
+}
