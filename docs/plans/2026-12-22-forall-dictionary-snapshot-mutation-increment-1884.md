@@ -18,5 +18,5 @@ Verify that `forall` iterates a detached dictionary key/value snapshot even when
 
 ## Progress
 - [x] Regression added to existing VM test file.
-- [x] Test commit: `76fa43428bcd0f786aae9e1fa12d9567fa387dfd`.
+- [x] Test commit: `76fa43428bcd0f786aae9e1fa12d9567fa387dfd`; final spacing-only follow-up: `80cf743523dd54799ffa1282b66c0bde099ab60d`.
 - [ ] Local execution and hosted CI validation pending.
