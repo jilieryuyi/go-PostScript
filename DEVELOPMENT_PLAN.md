@@ -2913,3 +2913,11 @@
 - [x] Add grouped semantic/access-mode and operand-preservation tests in vm/vm_test.go.
 - [x] Hosted CI #4183 passed formatting, full tests, Race, all three Fuzz targets, Vet, and Lexer/Parser 100% statement coverage.
 - Plan: docs/plans/2026-12-21-postscript-executable-access-checks-increment-1591.md.
+
+
+## Increment 1592 — string token operator
+- [x] Implement string-form token using the existing lexer/parser/object conversion pipeline.
+- [x] Add grouped tests for scalar/composite parsing, remainder sharing, no-token result, malformed tail, access errors, and stack capacity.
+- [ ] Hosted CI acceptance.
+- Scope: file-form token deferred until runtime File objects exist.
+- Plan: docs/plans/2026-12-21-postscript-string-token-operator-increment-1592.md.
