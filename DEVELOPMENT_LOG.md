@@ -2617,3 +2617,11 @@
 - Asserted operand-stack and destination backing-data preservation on failure.
 - Reused vm/vm_test.go; no production changes.
 - Hosted CI validation pending.
+
+
+## 2026-12-21 — Increment 1559 dictionary copy
+- Added VM-level coverage for dictionary source/destination access permissions.
+- Verified ReadOnly source is readable; ExecuteOnly and NoAccess sources fail atomically.
+- Verified ReadOnly destination rejection, merge/replacement semantics, destination-only retention and capacity rollback.
+- Added self-copy no-op coverage. Reused vm/vm_test.go.
+- Hosted CI validation pending.
