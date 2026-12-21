@@ -28942,6 +28942,53 @@ func TestForallUsesSnapshotWhenProcedureMutatesSourceArray(t *testing.T) {
 	}
 }
 
+func TestForallUsesDictionarySnapshotWhenProcedureMutatesSourceDictionary(t *testing.T) {
+	dictionary, err := object.NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	keyA := object.Object{Kind: object.LiteralNameKind, Value: "a"}
+	keyB := object.Object{Kind: object.LiteralNameKind, Value: "b"}
+	if err := dictionary.Put(keyA, object.Object{Kind: object.IntegerKind, Value: int64(1)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := dictionary.Put(keyB, object.Object{Kind: object.IntegerKind, Value: int64(2)}); err != nil {
+		t.Fatal(err)
+	}
+	procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.DictionaryKind, Value: dictionary},
+		keyA,
+		{Kind: object.IntegerKind, Value: int64(99)},
+		{Kind: object.NameKind, Value: "put", Executable: true},
+	}}
+	context, _ := NewExecutionContext(16, 2, 160)
+	interpreter, _ := NewInterpreter(context, NewStandardOperatorRegistry(), 24)
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.DictionaryKind, Value: dictionary},
+		procedure,
+		{Kind: object.NameKind, Value: "forall", Executable: true},
+	}}); err != nil {
+		t.Fatal(err)
+	}
+
+	want := []object.Object{
+		keyA, {Kind: object.IntegerKind, Value: int64(1)},
+		keyB, {Kind: object.IntegerKind, Value: int64(2)},
+	}
+	if context.OperandStack.Len() != len(want) {
+		t.Fatalf("forall mutation operand depth=%d want=%d", context.OperandStack.Len(), len(want))
+	}
+	for i, expected := range want {
+		got, err := context.OperandStack.At(i)
+		if err != nil || got.Kind != expected.Kind || got.Value != expected.Value {
+			t.Fatalf("snapshot iteration item %d=%#v,%v want=%#v", i, got, err, expected)
+		}
+	}
+	mutated, ok := dictionary.Get(keyA)
+	if !ok || mutated.Kind != object.IntegerKind || mutated.Value != int64(99) {
+		t.Fatalf("procedure mutation did not update source dictionary: %#v, found=%v", mutated, ok)
+	}
+}
 func TestInterpreterBootstrapsPostScriptLiteralConstants(t *testing.T) {
 	context, err := NewExecutionContext(8, 2, 24)
 	if err != nil {
