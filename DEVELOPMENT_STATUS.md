@@ -4267,3 +4267,12 @@
 - [ ] gofmt and test/analysis gates.
 - [ ] Hosted CI reconciliation.
 - Plan: docs/plans/2026-12-21-vm-bytesavailable-pushback-deferred-eof-increment-1708.md.
+
+
+## Increment 1709 — IMPLEMENTED / CI PENDING
+- [x] Extended pushback/deferred-EOF regression with bytesavailable after the pushed-back byte is consumed.
+- [x] Verified -1 result, open file state, and no premature closer invocation.
+- [x] Subsequent read still exercises deferred EOF and the existing one-time close assertions.
+- [ ] gofmt and test/analysis gates.
+- [ ] Hosted CI reconciliation.
+- Plan: docs/plans/2026-12-21-vm-bytesavailable-after-pushback-increment-1709.md.
