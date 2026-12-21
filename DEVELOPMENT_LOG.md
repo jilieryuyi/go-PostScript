@@ -2528,3 +2528,11 @@
 - Added NaN numerator and infinite denominator cases to atan invalid-input atomicity coverage.
 - Kept all tests in existing vm/vm_test.go; normalized extra blank lines.
 - No production change was indicated by these additional boundary cases. Hosted CI validation remains pending.
+
+
+## 2026-12-21 — Increment 1548 sqrt/ln/log boundaries
+- Added successful sqrt tests for smallest subnormal, maximum finite value, positive zero, and negative zero (preserved).
+- Added ln/log tests for smallest subnormal and maximum finite values.
+- Extended the existing unary error-atomicity table with zero/negative domain cases and NaN/infinity inputs for sqrt, ln, and log.
+- Tests remain in vm/vm_test.go; no production change or new test file.
+- Hosted CI acceptance remains pending.
