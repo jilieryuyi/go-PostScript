@@ -5924,3 +5924,10 @@
 - Added both Procedure-to-Array-view and Array-view-to-Procedure overlapping copy regressions over shared backing storage.
 - Asserted stable-snapshot results and destination identity semantics. No production change or additional test file.
 - Local Go validation has not yet been executed; hosted CI must validate the final source SHA.
+
+
+## 2026-12-22 — Increment 1999
+- Added Procedure copy failure cases for source length exceeding destination capacity and simultaneous destination/source access restrictions.
+- Confirmed intended destination-first permission error contract and asserted failure atomicity for stack and destination storage.
+- No production change or new test file; grouped coverage remains in vm/vm_test.go.
+- Local Go validation has not been executed; hosted CI must validate the final source SHA.
