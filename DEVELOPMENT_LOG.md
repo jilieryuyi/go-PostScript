@@ -4644,3 +4644,18 @@
 - Reused sequenceFileReader, sharedFlushAppendStream, and countingFileCloser; no additional test file/helper.
 - Source commit: 9679f989d00888727819e9e82836b0ccfacdd0c5.
 - Validation and hosted CI remain pending; no test success is claimed.
+
+
+## 2026-12-21 — Increment 1785: File Close lifecycle audit
+- Reviewed Close ordering, joined Flush/Close errors, terminal state cleanup, idempotency, shared endpoint behavior, and concurrent access.
+- Existing object/object_test.go coverage already addresses the planned lifecycle boundaries; no redundant test file/helper or implementation change was added.
+- Recorded the audit and reprioritized the next increment to VM-level ReadWrite flushfile retry integration.
+- Plan: docs/plans/2026-12-21-object-file-close-lifecycle-audit-increment-1785.md.
+
+## 2026-12-21 — Increment 1786: VM ReadWrite flushfile retry integration
+- Added TestFlushFileReadWriteRetriesBeforeDrainingInput to vm/vm_test.go.
+- Verified failed output Flush leaves the file operand intact, does not drain input, and does not close the file.
+- Verified retry repeats output Flush, drains input through EOF, consumes the file operand, and leaves the ReadWrite file open.
+- Reused vmFlushWriter and vmDataAndErrorReader; no additional helper or test file.
+- Source commit: 3a48ee12e8500d7a8f89b78455bba65dc01ad360.
+- Validation and hosted CI remain pending; no test success is claimed.
