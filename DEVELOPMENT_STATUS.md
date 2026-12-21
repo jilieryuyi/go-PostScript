@@ -805,3 +805,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser coverage gates.
 - [ ] Hosted CI monitoring and remediation; runner backlog remains queued.
 - Plan: `docs/plans/2026-12-22-readwrite-flush-pushback-retry-increment-1830.md`.
+
+
+## Increment 1831 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added a Len-capable reader regression proving BytesAvailable hides buffered bytes while a deferred non-EOF error is pending.
+- [x] Verified buffered availability becomes visible after the caller receives the deferred error, then falls to zero after consumption.
+- [x] Kept coverage in `object/object_test.go`; added one small reader fixture and no production change.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Hosted CI monitoring and remediation; runner backlog remains queued.
+- Plan: `docs/plans/2026-12-22-bytes-available-deferred-error-boundary-increment-1831.md`.

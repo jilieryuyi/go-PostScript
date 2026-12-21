@@ -4911,3 +4911,10 @@
 - Verified the failed drain preserves pushback and leaves the file open; retry flushes output again, drains to EOF, and clears wrapper input.
 - Reused existing reader/writer fixtures in `object/object_test.go`; no new helper or test file and no production change.
 - Formatting, Go tests, race, fuzz, Vet, coverage, and hosted CI validation remain pending; no pass is claimed.
+
+
+## 2026-12-22 — Increment 1831: BytesAvailable across deferred-error boundary
+- Added a Len-capable reader regression for a data-plus-error read with additional buffered bytes.
+- Verified BytesAvailable reports zero while the deferred error is pending, reports the remaining bytes only after the error is observed, and returns zero after they are consumed.
+- Reused `object/object_test.go`; one small reader fixture, no new test file, and no production change.
+- Formatting, Go tests, race, fuzz, Vet, coverage, and hosted CI validation remain pending; no pass is claimed.

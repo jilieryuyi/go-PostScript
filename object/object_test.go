@@ -15151,6 +15151,29 @@ func (r *sequenceFileReader) Read(p []byte) (int, error) {
 	return copy(p, result.data), result.err
 }
 
+type deferredErrorLenReader struct {
+	data []byte
+	err  error
+	done bool
+}
+
+func (r *deferredErrorLenReader) Read(p []byte) (int, error) {
+	if !r.done {
+		r.done = true
+		if len(r.data) == 0 {
+			return 0, r.err
+		}
+		n := copy(p, r.data[:1])
+		r.data = r.data[n:]
+		return n, r.err
+	}
+	n := copy(p, r.data)
+	r.data = r.data[n:]
+	return n, nil
+}
+
+func (r *deferredErrorLenReader) Len() int { return len(r.data) }
+
 type dataAndErrorReader struct {
 	data []byte
 	err  error
@@ -18871,3 +18894,35 @@ func TestReadWriteFileFlushRetryPreservesPushbackAfterInputDrainError(t *testing
 		t.Fatalf("Read after successful retry Flush = %d, %v; want stable EOF", n, err)
 	}
 }
+
+
+func TestFileBytesAvailableRevealsBufferedDataOnlyAfterDeferredError(t *testing.T) {
+	readErr := errors.New("reader boundary error")
+	reader := &deferredErrorLenReader{data: []byte("abc"), err: readErr}
+	file, err := NewFile(reader, nil, nil, FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 0 {
+		t.Fatalf("BytesAvailable before deferred error = %d, %v; want 0, nil", available, err)
+	}
+	if n, err := file.Read(one[:]); n != 0 || !errors.Is(err, readErr) {
+		t.Fatalf("deferred Read = %d, %v; want boundary error", n, err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 2 {
+		t.Fatalf("BytesAvailable after deferred error = %d, %v; want 2 buffered bytes", available, err)
+	}
+	var rest [2]byte
+	if n, err := file.Read(rest[:]); n != 2 || err != nil || string(rest[:]) != "bc" {
+		t.Fatalf("Read after deferred error = %d, %q, %v; want 2, bc, nil", n, rest, err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 0 {
+		t.Fatalf("BytesAvailable after consuming buffered data = %d, %v; want 0, nil", available, err)
+	}
+}
+
