@@ -2887,3 +2887,9 @@
 - 读取权限、对象类型、执行栈容量和操作数栈容量均在消费输入前校验；ExecuteOnly/NoAccess 复合对象拒绝遍历。
 - 在现有 `vm/vm_test.go` 增加数组/字符串/字典遍历顺序和 ExecuteOnly 数组失败原子性测试，无新增测试文件。
 - 前置 `for` 实现 CI #4130 已完整通过；合并 `forall` 后的新源码 CI 尚待执行。
+
+
+## 2026-12-21 — Increment 1588 CI acceptance
+- CI #4131（Run ID `50749517755`，源码提交 `4444cad6b2fe797974deaa0989b12cc1111e62b7`）最终 conclusion 为 success。
+- 格式检查、全量测试、Race Detector、Lexer grammar Fuzz、Parser source Fuzz、Parser arbitrary token-stream Fuzz、go vet、Lexer/Parser 100% 语句覆盖率门禁全部通过。
+- Increment 1588 的 `for` 和 `forall` 实现及集中回归测试正式验收完成。
