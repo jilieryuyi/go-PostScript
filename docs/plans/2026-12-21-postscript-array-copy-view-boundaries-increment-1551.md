@@ -1,15 +1,15 @@
 # Increment 1551 — array copy view and access boundaries
 
 - Branch: `main`
-- Status: **PLANNED**
+- Status: **IMPLEMENTED — HOSTED CI PENDING**
 - Scope: array-to-array `copy` behavior.
 
 ## Work
-- [ ] Verify overlapping array views in both directions use source snapshots.
-- [ ] Verify read-only, execute-only and no-access destinations fail without changing stack or destination.
-- [ ] Verify unreadable sources, undersized destinations and malformed array payloads fail atomically.
-- [ ] Verify empty-array and composite-element identity behavior.
-- [ ] Keep tests in existing `vm/vm_test.go`.
+- [x] Verified forward and backward overlapping array views copy from stable source snapshots.
+- [x] Verified read-only, execute-only and no-access destinations fail atomically.
+- [x] Verified unreadable sources, undersized destinations and malformed source/destination payloads fail atomically.
+- [x] Verified empty-array behavior and shallow composite-element identity preservation.
+- [x] Kept tests in existing `vm/vm_test.go`.
 - [ ] Verify hosted CI on final main SHA and repair failures.
 
 ## Conformance focus
