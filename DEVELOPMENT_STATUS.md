@@ -1978,3 +1978,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Hosted CI acceptance pending; run #5427 queued.
 - Test commits: 2a84596850bd2ccfbb30af381182e77bbe1c67c3, e433cd44644f7f3d0ac39d86c10d808944785959.
 - Plan archive: docs/plans/2026-12-22-string-interval-view-access-isolation-increment-1984.md.
+
+
+## Increment 1985 — IMPLEMENTED / VALIDATION PENDING
+- [x] Audited search's pre/match/post creation through String.Slice.
+- [x] Added a grouped VM regression for exact stack order, substring content, shared backing-byte mutation, and independent access attributes.
+- [x] Verified the source can become ReadOnly after search while returned substring views retain their own ReadWrite access and continue to mutate shared bytes.
+- [x] Reused vm/vm_test.go; no new test file and no production change.
+- [ ] Local gofmt, focused/full tests, Race, Fuzz, Vet, and coverage not executed.
+- [ ] Hosted CI terminal result pending for source commit c144dc843a06f906e175d5abb952a9654c10e577.
+- Plan archive: docs/plans/2026-12-22-search-substring-alias-access-semantics-increment-1985.md.
