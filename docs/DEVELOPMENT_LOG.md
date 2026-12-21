@@ -8548,3 +8548,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 使用 `sequenceFileReader` 先交付一字节并建立 wrapper pushback，再让 Flush 底层 drain 直接返回 `n>0` 与瞬时错误，之后提供剩余数据和 EOF。
 - 首次 Flush 返回错误但不清除 pushback；再次 Flush 从底层当前流位置继续排空，清除 wrapper pushback 并记录 EOF；后续 Read 稳定返回 EOF。
 - 测试集中放在 `object/object_test.go`，无生产代码改动。CI 队列仍待消化。
+
+
+## Increment 1821 — Flush invalid Reader count recovery
+
+- 使用脚本 Reader 先返回 `A`，随后分别返回 `-1` 与 `32*1024+1`，再恢复为 `B` 和 EOF。
+- 在非法读取前建立 wrapper pushback；首次 Flush 应返回 invalid-count 错误且保留 `A` 的 pushback；重试应读取恢复数据并稳定进入 EOF。
+- 两个场景集中在 `object/object_test.go`，未修改生产代码；等待 CI 验收。
