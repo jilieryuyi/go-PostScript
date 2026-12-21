@@ -4164,3 +4164,11 @@
 - [ ] gofmt and test/analysis gates.
 - [ ] Hosted CI reconciliation.
 - Plan: `docs/plans/2026-12-21-vm-pushback-deferred-eof-increment-1686.md`.
+
+
+## Increment 1687 — IMPLEMENTED / CI PENDING
+- [x] Added table-driven readline coverage for LF, split-read CRLF, bare CR + EOF, unterminated final input, and empty input.
+- [x] Asserted line contents, termination flags, EOF close timing, and repeated-call operand atomicity.
+- [ ] gofmt and test/analysis gates.
+- [ ] Hosted CI reconciliation.
+- Plan: `docs/plans/2026-12-21-vm-readline-deferred-eof-increment-1687.md`.
