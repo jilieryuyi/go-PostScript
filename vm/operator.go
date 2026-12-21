@@ -3954,7 +3954,7 @@ func operatorRead(c *ExecutionContext) error {
 	n, readErr := file.Read(one[:])
 	if n == 1 {
 		if c.OperandStack.Len() >= c.OperandStack.Limit() {
-			if err := file.UnreadByte(one[0]); err != nil {
+			if err := file.UnreadByte(); err != nil {
 				return fmt.Errorf("vm: read: restore byte after stack overflow: %w", err)
 			}
 			return ErrStackOverflow
@@ -4027,7 +4027,6 @@ func operatorCloseFile(c *ExecutionContext) error {
 	_, _ = c.OperandStack.Pop()
 	return nil
 }
-
 
 // readStreamByte reads one byte while distinguishing EOF from a stalled reader.
 func readStreamByte(file *object.File, operator string) (byte, error) {
