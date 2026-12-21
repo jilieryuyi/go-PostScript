@@ -4855,6 +4855,12 @@ func TestIntegerDivisionAndModuloOperators(t *testing.T) {
 		{"mod positive", "mod", 7, 3, 1},
 		{"mod negative numerator", "mod", -7, 3, -1},
 		{"mod negative denominator", "mod", 7, -3, 1},
+		{"idiv both operands negative", "idiv", -7, -3, 2},
+		{"mod both operands negative", "mod", -7, -3, -1},
+		{"idiv minimum divided by one", "idiv", math.MinInt64, 1, math.MinInt64},
+		{"mod minimum divided by one", "mod", math.MinInt64, 1, 0},
+		{"idiv maximum divided by negative one", "idiv", math.MaxInt64, -1, -math.MaxInt64},
+		{"mod maximum divided by negative one", "mod", math.MaxInt64, -1, 0},
 		{"mod signed minimum", "mod", math.MinInt64, -1, 0},
 	}
 	for _, test := range tests {
