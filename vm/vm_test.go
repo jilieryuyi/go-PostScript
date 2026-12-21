@@ -30463,6 +30463,9 @@ func TestTokenOperatorFileFormConsumesAndPreservesPLRMDelimiters(t *testing.T) {
 		{name: "leave opening delimiter", source: "1(foo)", wantNext: '(', wantKind: object.IntegerKind, wantValue: int64(1)},
 		{name: "consume closing delimiter", source: "1]x", wantNext: 'x', wantKind: object.IntegerKind, wantValue: int64(1)},
 		{name: "consume only first whitespace", source: "1  x", wantNext: ' ', wantKind: object.IntegerKind, wantValue: int64(1)},
+		{name: "literal name decodes escaped whitespace", source: "/A#20B x", wantNext: 'x', wantKind: object.LiteralNameKind, wantValue: "A B"},
+		{name: "literal name preserves raw hash", source: "/a#b(", wantNext: '(', wantKind: object.LiteralNameKind, wantValue: "a#b"},
+		{name: "immediately evaluated name", source: "//foo(", wantNext: '(', wantKind: object.ImmediateNameKind, wantValue: "foo"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
