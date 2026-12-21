@@ -5776,3 +5776,9 @@
 - Fixed operatorCopy to reject non-writable Array destinations before runtimeArray attempts a read snapshot.
 - Added ExecuteOnly Array regression and stack-preservation assertion in vm/vm_test.go.
 - Local tests unavailable; hosted CI pending.
+
+
+## 2026-12-22 — Increment 1979
+- Added grouped ExecuteOnly Array source failure-atomicity regressions for copy and putinterval.
+- Tests assert read-access errors, unchanged operand stacks, and unchanged destination contents.
+- No new test file or implementation change; local execution unavailable, CI pending.

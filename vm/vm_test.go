@@ -41954,6 +41954,42 @@ func TestProcedureArrayMutationAndCopyOperators(t *testing.T) {
 		}
 		context.OperandStack.values = nil
 	})
+	t.Run("copy rejects execute-only source without mutating destination or stack", func(t *testing.T) {
+		ctx, err := NewExecutionContext(8, 2, 16)
+		if err != nil { t.Fatal(err) }
+		source := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(7)}})
+		if err := source.SetAccess(object.ExecuteOnly); err != nil { t.Fatal(err) }
+		destination := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}})
+		_ = ctx.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: source})
+		_ = ctx.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: destination})
+		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		if err := registry.Execute("copy", ctx); err == nil || !strings.Contains(err.Error(), "not readable") {
+			t.Fatalf("copy execute-only source = %v; want read-access error", err)
+		}
+		if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("failed copy changed operand stack") }
+		values, err := destination.Values()
+		if err != nil { t.Fatal(err) }
+		if values[0].Value != int64(1) { t.Fatalf("failed copy mutated destination: %#v", values) }
+	})
+	t.Run("putinterval rejects execute-only source without mutating destination or stack", func(t *testing.T) {
+		ctx, err := NewExecutionContext(8, 2, 16)
+		if err != nil { t.Fatal(err) }
+		source := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(7)}})
+		if err := source.SetAccess(object.ExecuteOnly); err != nil { t.Fatal(err) }
+		destination := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}})
+		_ = ctx.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: destination})
+		_ = ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
+		_ = ctx.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: source})
+		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		if err := registry.Execute("putinterval", ctx); err == nil || !strings.Contains(err.Error(), "not readable") {
+			t.Fatalf("putinterval execute-only source = %v; want read-access error", err)
+		}
+		if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("failed putinterval changed operand stack") }
+		values, err := destination.Values()
+		if err != nil { t.Fatal(err) }
+		if values[0].Value != int64(1) { t.Fatalf("failed putinterval mutated destination: %#v", values) }
+	})
+
 }
 
 

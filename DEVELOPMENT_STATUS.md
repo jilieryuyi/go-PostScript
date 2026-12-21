@@ -1923,3 +1923,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Local formatting/tests/Race/Fuzz/Vet/coverage not executed.
 - [ ] Hosted CI acceptance pending.
 - Plan: docs/plans/2026-12-22-array-copy-write-access-precedence-increment-1978.md.
+
+
+## Increment 1979 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added copy/putinterval ExecuteOnly source regressions.
+- [x] Verified by assertions that source-read failures preserve stack and destination.
+- [ ] Local formatting/tests/Race/Fuzz/Vet/coverage not executed.
+- [ ] Hosted CI acceptance pending.
+- Plan: docs/plans/2026-12-22-array-bulk-source-permission-atomicity-increment-1979.md.
