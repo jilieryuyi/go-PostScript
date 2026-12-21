@@ -1034,9 +1034,15 @@ func TestDictionaryAccessModePermissionMatrix(t *testing.T) {
 	for _, mode := range modes {
 		t.Run(mode.name, func(t *testing.T) {
 			dictionary, err := NewDictionary(3)
-			if err != nil { t.Fatal(err) }
-			if err := dictionary.Put(integerKey(1), integerKey(10)); err != nil { t.Fatal(err) }
-			if err := dictionary.SetAccess(mode.access); err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := dictionary.Put(integerKey(1), integerKey(10)); err != nil {
+				t.Fatal(err)
+			}
+			if err := dictionary.SetAccess(mode.access); err != nil {
+				t.Fatal(err)
+			}
 
 			_, found, readErr := dictionary.Get(integerKey(1))
 			if (readErr == nil && found) != mode.read {
@@ -1052,8 +1058,12 @@ func TestDictionaryAccessModePermissionMatrix(t *testing.T) {
 			}
 
 			source, err := NewDictionary(1)
-			if err != nil { t.Fatal(err) }
-			if err := source.Put(integerKey(3), integerKey(30)); err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := source.Put(integerKey(3), integerKey(30)); err != nil {
+				t.Fatal(err)
+			}
 			copyErr := dictionary.CopyFrom(source)
 			if (copyErr == nil) != mode.write {
 				t.Fatalf("CopyFrom as destination err=%v; want writable=%v", copyErr, mode.write)
@@ -1064,8 +1074,12 @@ func TestDictionaryAccessModePermissionMatrix(t *testing.T) {
 	t.Run("read-only source remains copyable", func(t *testing.T) {
 		source, _ := NewDictionary(1)
 		destination, _ := NewDictionary(1)
-		if err := source.Put(integerKey(1), integerKey(10)); err != nil { t.Fatal(err) }
-		if err := source.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
+		if err := source.Put(integerKey(1), integerKey(10)); err != nil {
+			t.Fatal(err)
+		}
+		if err := source.SetAccess(ReadOnly); err != nil {
+			t.Fatal(err)
+		}
 		if err := destination.CopyFrom(source); err != nil {
 			t.Fatalf("CopyFrom ReadOnly source: %v", err)
 		}
@@ -1078,8 +1092,12 @@ func TestDictionaryAccessModePermissionMatrix(t *testing.T) {
 		for _, access := range []Access{ExecuteOnly, NoAccess} {
 			source, _ := NewDictionary(1)
 			destination, _ := NewDictionary(1)
-			if err := source.Put(integerKey(1), integerKey(10)); err != nil { t.Fatal(err) }
-			if err := source.SetAccess(access); err != nil { t.Fatal(err) }
+			if err := source.Put(integerKey(1), integerKey(10)); err != nil {
+				t.Fatal(err)
+			}
+			if err := source.SetAccess(access); err != nil {
+				t.Fatal(err)
+			}
 			if err := destination.CopyFrom(source); err == nil {
 				t.Errorf("CopyFrom source access %v unexpectedly succeeded", access)
 			}
@@ -1088,8 +1106,12 @@ func TestDictionaryAccessModePermissionMatrix(t *testing.T) {
 
 	t.Run("access restrictions cannot be relaxed", func(t *testing.T) {
 		dictionary, _ := NewDictionary(1)
-		if err := dictionary.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
-		if err := dictionary.SetAccess(ExecuteOnly); err != nil { t.Fatal(err) }
+		if err := dictionary.SetAccess(ReadOnly); err != nil {
+			t.Fatal(err)
+		}
+		if err := dictionary.SetAccess(ExecuteOnly); err != nil {
+			t.Fatal(err)
+		}
 		if err := dictionary.SetAccess(ReadOnly); err == nil {
 			t.Fatal("ExecuteOnly to ReadOnly unexpectedly restored read access")
 		}
