@@ -4469,3 +4469,13 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Monitor hosted CI and fix any evidenced failures.
 - Plan: docs/plans/2026-12-21-object-file-invalid-reader-count-error-identity-increment-1763.md.
+
+
+## Increment 1764 — Preserve shared-endpoint EOF after zero-progress writes
+- [x] Add a ReadWrite shared-endpoint regression for a failed Write returning zero accepted bytes after EOF.
+- [x] Verify the original writer error is returned and BytesAvailable/Read continue to report stable EOF.
+- [x] Verify a later successful positive-byte retry reopens readability and exposes only accepted data.
+- [x] Reuse the existing shared-endpoint state-transition tests and fixture in object/object_test.go.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Monitor hosted CI and fix any evidenced failures.
+- Plan: docs/plans/2026-12-21-object-file-shared-write-zero-progress-eof-increment-1764.md.
