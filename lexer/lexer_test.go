@@ -9678,7 +9678,7 @@ func TestLexBinaryObjectSequenceMalformedRecordRecoveryAcrossEncodings(t *testin
 			if nextErr != nil {
 				t.Fatalf("Next after malformed BOS: %v", nextErr)
 			}
-			if number.Kind != Integer || number.Value != int64(42) || number.Start.Offset != 4 {
+			if number.Kind != Integer || number.Value != int64(42) || number.Start.Offset != 4 || number.Start.Line != 1 || number.Start.Column != 5 {
 				t.Fatalf("recovered token = %#v, want integer 42 at payload offset 4", number)
 			}
 			name, nameErr := lexer.Next()
@@ -10163,7 +10163,7 @@ func TestLexBinaryObjectSequenceTruncatedPayloadRecoveryAcrossEncodings(t *testi
 			// The BOS header declares an eight-byte payload, but only
 			// seven ordinary-text bytes are available. The scanner must
 			// leave those bytes untouched when reporting truncation.
-			payload := []byte("42 xxxx")
+			payload := []byte("42\nxxxx")
 			source := []byte{encoding.tokenType, 1, 0, 12}
 			if encoding.little {
 				binary.LittleEndian.PutUint16(source[2:4], 12)
@@ -10193,12 +10193,27 @@ func TestLexBinaryObjectSequenceTruncatedPayloadRecoveryAcrossEncodings(t *testi
 			if nameErr != nil {
 				t.Fatalf("Next after recovered integer: %v", nameErr)
 			}
-			if name.Kind != Name || name.Value != "xxxx" || name.Start.Offset != 7 {
+			if name.Kind != Name || name.Value != "xxxx" || name.Start.Offset != 7 || name.Start.Line != 2 || name.Start.Column != 1 {
 				t.Fatalf("following token = %#v, want name xxxx at offset 7", name)
 			}
 			eof, eofErr := lexer.Next()
 			if eofErr != nil || eof.Kind != EOF {
 				t.Fatalf("final Next() = %#v, %v; want EOF", eof, eofErr)
+			}
+			allLexer := New(source)
+			if tokens, allErr := allLexer.All(); tokens != nil || allErr == nil {
+				t.Fatalf("initial All() = %#v, %v; want truncated BOS error", tokens, allErr)
+			}
+			recovered, allErr := allLexer.All()
+			if allErr != nil || len(recovered) != 3 {
+				t.Fatalf("recovered All() = %#v, %v; want integer, name, EOF", recovered, allErr)
+			}
+			if recovered[0].Kind != Integer || recovered[0].Value != int64(42) ||
+				recovered[0].Start.Offset != 4 || recovered[0].Start.Line != 1 || recovered[0].Start.Column != 5 ||
+				recovered[1].Kind != Name || recovered[1].Value != "xxxx" ||
+				recovered[1].Start.Offset != 7 || recovered[1].Start.Line != 2 || recovered[1].Start.Column != 1 ||
+				recovered[2].Kind != EOF || recovered[2].Start.Offset != len(source) {
+				t.Errorf("recovered All() tokens = %#v; want exact integer/name positions and EOF", recovered)
 			}
 		})
 	}
