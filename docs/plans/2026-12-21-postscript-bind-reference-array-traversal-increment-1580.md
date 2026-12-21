@@ -14,3 +14,8 @@
 
 ## Acceptance
 bind traverses inline and reference-backed executable composites consistently, detects reference cycles, and leaves all arrays unchanged if any part of binding fails.
+
+
+### Additional identity hardening
+- [x] Use object.Identity when traversing nested procedures, covering cycles whose copied procedure values expose different child-slice starts.
+- [x] Add regression coverage for a cycle formed by distinct child slices sharing one procedure identity.
