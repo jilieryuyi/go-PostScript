@@ -3740,3 +3740,13 @@
 - Reused `vm/vm_test.go`; no additional test file.
 - Test commit: `58ab4a5`; hosted CI validation pending.
 - Plan: `docs/plans/2026-12-21-vm-pushback-deferred-eof-increment-1686.md`.
+
+
+## 2026-12-21 — Increment 1687: readline terminators and deferred EOF
+- Added a table-driven regression using one-byte chunks and deferred EOF.
+- Covered LF, CRLF, bare CR followed by EOF, an unterminated final line, and empty input.
+- Verified that CRLF stops after consuming LF without falsely claiming EOF was observed; bare CR lookahead does observe EOF.
+- Checked line contents, flags, exactly-once close, and operand preservation on repeated readline after EOF.
+- Reused `vm/vm_test.go`; no additional test file.
+- Test commits: `83919fa`, `b232e95`; hosted CI validation pending.
+- Plan: `docs/plans/2026-12-21-vm-readline-deferred-eof-increment-1687.md`.
