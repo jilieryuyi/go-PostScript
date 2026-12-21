@@ -5404,3 +5404,15 @@
 - 现有 object/dictionary_test.go、object/object_test.go、vm/vm_test.go 已集中覆盖关键矩阵；未发现有证据支持的缺陷或实质回归缺口，不做猜测性修改。
 - CI 最新可见 #5338–#5347 仍 queued 且对应旧源码 SHA；文档提交不触发路径过滤后的 Go CI。本轮未执行本地 Go 测试，不宣称验证通过。
 - 计划归档：docs/plans/2026-12-22-dictionary-vm-scope-key-audit-increment-1942.md。
+
+
+## 2026-12-22 — Increment 1943: VM operator registry and language-semantics audit
+- 审计标准操作符注册表：109 个内置操作符、重复/空名称与 nil callback 校验、Names 排序快照、零值行为、并发注册/查找/执行、回调重入、panic 转换和执行预算。
+- 交叉检查 systemdict 初始化与标准注册表名称一致性。
+- 审计整数加减乘溢出提升、有限实数运算、除零、idiv 的 MinInt64/-1、mod 边界和混合数值精确比较。
+- 审计 eq/ne、关系比较、布尔/整数 and/or/xor/not、bitshift 的 64 位边界与 MinInt64 移位计数。
+- 审计一元数值操作符定义域、负零舍入、超越函数有限性及随机状态回滚。
+- 审计 if/ifelse/repeat/for/forall/loop/exit/stop/stopped 的调度容量、嵌套作用域、marker 清理和执行预算耗尽。
+- 现有 vm/vm_test.go 已集中覆盖注册、并发、元数据、数值边界、失败栈原子性和控制流清理；未发现有证据支持的缺陷或实质回归缺口，不做猜测性修改。
+- Actions 队列最新可见运行仍指向旧源码 SHA；文档提交不触发路径过滤后的 Go CI。本轮未执行本地 Go 测试。
+- 计划归档：docs/plans/2026-12-22-vm-operator-semantics-audit-increment-1943.md。
