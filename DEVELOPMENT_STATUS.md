@@ -39,3 +39,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: docs/plans/2026-12-21-object-file-zero-length-read-state-increment-1738.md.
+
+## Increment 1739 — IMPLEMENTED / CI PENDING
+- [x] Added shared-endpoint zero-length Read coverage after observed EOF.
+- [x] Added Flush/pushback/deferred-EOF/shared-append recovery coverage.
+- [x] Verified BytesAvailable and subsequent Read behavior across both transitions.
+- [x] Reused object/object_test.go; no production code or new test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: docs/plans/2026-12-21-object-file-zero-read-eof-flush-increment-1739.md.
