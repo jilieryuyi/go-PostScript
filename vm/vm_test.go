@@ -30276,7 +30276,7 @@ func TestTokenOperatorReadsOneObjectFromFile(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	file, err := object.NewFile(strings.NewReader(" 123 /name [1 2] (x) % trailing comment\n"), nil, nil, object.FileReadOnly)
+	file, err := object.NewFile(strings.NewReader(" 123/name [1 2] (x) % trailing comment\n"), nil, nil, object.FileReadOnly)
 	if err != nil {
 		t.Fatal(err)
 	}
