@@ -2722,3 +2722,11 @@
 - [x] Add consolidated direct-call regression cases in existing vm/vm_test.go.
 - [ ] Verify formatting, focused/full tests, race, fuzz, vet, and hosted CI.
 - Plan: docs/plans/2026-12-21-postscript-procedure-string-context-guards-increment-1574.md.
+
+
+## Increment 1575 — array and mark-stack context safety
+- [x] Record the plan before implementation.
+- [x] Add nil-context and operand-stack guards to array, string, index, roll, mark, cleartomark, and counttomark.
+- [x] Add consolidated direct-call regression cases in existing vm/vm_test.go.
+- [ ] Verify formatting, focused/full tests, race, fuzz, vet, and hosted CI.
+- Plan: docs/plans/2026-12-21-postscript-array-mark-context-guards-increment-1575.md.
