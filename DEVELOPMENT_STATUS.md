@@ -3187,3 +3187,9 @@
 - [ ] Validate gofmt, full tests, race, fuzz, Vet, and hosted CI.
 - CI tracking: #4121 passed; #4122 and #4123 were still running when this increment began.
 - Plan: `docs/plans/2026-12-21-putinterval-diagnostic-overflow-increment-1587.md`.
+
+
+### Increment 1587 CI follow-up — test error-variable isolation
+- [x] Inspected CI #4124 failure logs: the array regression test reused its expected operator error in the subsequent inline-array read assertion, causing a false failure only for inline backing storage.
+- [x] Scoped the operator result to `operatorErr`, leaving the read error variable independent; production behavior is unchanged.
+- [ ] Re-run full tests, race, fuzz, Vet, and coverage gates on the correction commit.
