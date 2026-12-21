@@ -5247,3 +5247,9 @@
 - Repaired capacity and retried on the same context; verified system/user dictionary identities and stack order, plus rejection of repeated initialization without state mutation.
 - Created an interpreter on the recovered context, executed successfully, and checked temporary execution stack attachment, guard, and pending execution work were released.
 - Reused vm/vm_test.go; no production code change or additional test file. Local formatting/tests and hosted CI acceptance remain pending.
+
+## 2026-12-22 — Increment 1903: VM callback budget accounting consistency
+- Added a custom extension callback that pushes a completed operand result, explicitly accounts for internal work with ExecutionContext.Tick, and exhausts the shared budget while later program work remains pending.
+- Verified errors.Is(ErrExecutionLimit), exact monotonic step count, preserved callback result, cleared pending execution backing slots, restored context stack attachment, and released execution guard.
+- Extended the test budget and reused the same interpreter; verified resumed work advances the existing step count exactly and leaves VM execution state clean.
+- Reused vm/vm_test.go; no production code change or additional test file. Local formatting/tests and hosted CI acceptance remain pending.
