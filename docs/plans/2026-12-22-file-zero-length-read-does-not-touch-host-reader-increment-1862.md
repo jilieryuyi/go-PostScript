@@ -10,7 +10,8 @@ Verify the zero-length Read fast path is a strict no-I/O operation, not merely a
 - Reuse existing fixture and test file; no new fixture or test file.
 
 ## Progress
-- [ ] Add no-host-I/O regression assertions.
+- [x] Add `TestFileReadZeroLengthDoesNotCallHostReader` to `object/object_test.go`, reusing `sequenceFileReader`.
+- [x] Verify both nil and empty slices leave host read-call count and scripted results untouched; the subsequent non-empty read receives the original data and deferred error.
 - [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI; repair failures.
 
 Status: planned; implementation pending.
