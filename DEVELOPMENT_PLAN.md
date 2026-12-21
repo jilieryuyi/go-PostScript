@@ -6087,3 +6087,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Add regression for error and operand preservation.
 - [ ] Formatting, Go tests, Race, Fuzz, Vet, coverage, hosted CI.
 - Plan: `docs/plans/2026-12-22-cvlit-procedure-payload-validation-increment-1966.md`.
+
+
+## Increment 1967 — Procedure payload validation in cvx and length
+- [x] Audited remaining ProcedureKind consumers after Increment 1966.
+- [x] cvx now rejects identity-bearing procedures with missing Children before changing executable state.
+- [x] length now rejects malformed procedure payloads instead of reporting a false zero length.
+- [x] cvlit now reuses shared requireProcedure validation; valid empty procedures and legacy no-Identity empty procedures remain compatible.
+- [x] Added malformed-payload failure atomicity and valid-empty regression cases in existing vm/vm_test.go.
+- [ ] Hosted CI acceptance for source commits 2905351 and c57f6d4.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and Lexer/Parser coverage gates.
+- Plan archive: `docs/plans/2026-12-22-procedure-payload-consumer-audit-increment-1967.md`.
