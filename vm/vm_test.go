@@ -30016,6 +30016,20 @@ type vmCountingCloser struct {
 	err   error
 }
 
+type vmFailAfterBytesReader struct {
+	data []byte
+	err  error
+}
+
+func (r *vmFailAfterBytesReader) Read(p []byte) (int, error) {
+	if len(r.data) == 0 {
+		return 0, r.err
+	}
+	n := copy(p, r.data)
+	r.data = r.data[n:]
+	return n, nil
+}
+
 func (c *vmCountingCloser) Close() error {
 	c.calls++
 	return c.err
@@ -32554,5 +32568,52 @@ func TestTokenFileOperatorBOSPrefixCommentsAtEOFReturnsFalse(t *testing.T) {
 				t.Fatalf("EOF close state = %v, calls=%d; want closed once", file.IsClosed(), closer.calls)
 			}
 		})
+	}
+}
+
+
+func TestTokenFileOperatorBOSReadErrorIsAtomicAndKeepsFileOpen(t *testing.T) {
+	readErr := errors.New("injected BOS stream read failure")
+	reader := &vmFailAfterBytesReader{
+		data: []byte{128, 1, 0, 12, 1, 0, 0},
+		err:  readErr,
+	}
+	closer := &vmCountingCloser{}
+	file, err := object.NewFile(reader, nil, closer, object.FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(4, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	input := object.Object{Kind: object.FileKind, Value: file}
+	if err := context.OperandStack.Push(input); err != nil {
+		t.Fatal(err)
+	}
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+	err = interpreter.Execute(program)
+	if !errors.Is(err, readErr) {
+		t.Fatalf("file token error = %v; want wrapped read error %v", err, readErr)
+	}
+	if context.OperandStack.Len() != 1 {
+		t.Fatalf("operand stack depth = %d; want original file only", context.OperandStack.Len())
+	}
+	got, err := context.OperandStack.Peek(0)
+	if err != nil || got.Kind != object.FileKind || got.Value != file {
+		t.Fatalf("operand after BOS read error = %#v, err=%v; want original file", got, err)
+	}
+	if file.IsClosed() || closer.calls != 0 {
+		t.Fatalf("non-EOF read error closed file: closed=%v calls=%d", file.IsClosed(), closer.calls)
+	}
+	if _, err := readStreamByte(file, "test"); !errors.Is(err, readErr) {
+		t.Fatalf("next read error = %v; want original deferred read error %v", err, readErr)
+	}
+	if file.IsClosed() || closer.calls != 0 {
+		t.Fatalf("file state after deferred read error: closed=%v calls=%d; want open", file.IsClosed(), closer.calls)
 	}
 }
