@@ -1721,3 +1721,9 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Existing vm/vm_test.go covers operand preservation, execution stack cleanup, and guard release.
 - [ ] gofmt, focused/full tests, Race, Fuzz, Vet, coverage, and hosted CI remain pending.
 - Plan: `docs/plans/2026-12-22-forall-procedure-source-payload-validation-increment-1962.md`.
+
+
+## CI observation — Increment 1962
+- [ ] Latest main Actions poll shows runs #5363–#5368 still queued; newest run #5368 targets Increment 1961 source commit `587d1c0fc5cabcf89f6f10c32e25e77dfe417486`.
+- [ ] No run for Increment 1962 source commit `d05348e878e780af028e90cce20ddab89e65851f` is visible yet.
+- [ ] Formatting, tests, Race, Fuzz, Vet, and coverage remain unverified.

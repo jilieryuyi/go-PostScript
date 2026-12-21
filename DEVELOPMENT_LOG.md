@@ -5616,3 +5616,8 @@
 - 在 vm/vm_test.go 增加回归，检查两个操作数保留、执行栈清理和 guard 释放。
 - 未执行本地 gofmt/测试，等待 CI。
 - 计划：`docs/plans/2026-12-22-forall-procedure-source-payload-validation-increment-1962.md`。
+
+
+## 2026-12-22 — Increment 1962 CI follow-up
+- Actions 最近运行 #5363–#5368 均仍 queued；#5368 对应上一轮 Increment 1961 提交 `587d1c0...`。
+- 本轮提交 `d05348e878e780af028e90cce20ddab89e65851f` 暂无对应 workflow run；不宣称测试通过。
