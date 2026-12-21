@@ -1181,3 +1181,31 @@ func TestDictionaryEntriesRechecksAccessAfterRestrictions(t *testing.T) {
 		}
 	}
 }
+
+
+func TestDictionaryEntriesDistinguishesEmptyReadableFromUnreadable(t *testing.T) {
+	readable, err := NewDictionary(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	entries := readable.Entries()
+	if entries == nil {
+		t.Fatal("Entries() on an empty readable dictionary returned nil; want a non-nil empty snapshot")
+	}
+	if len(entries) != 0 {
+		t.Fatalf("empty dictionary Entries() length = %d, want 0", len(entries))
+	}
+
+	for _, access := range []Access{ExecuteOnly, NoAccess} {
+		restricted, err := NewDictionary(0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := restricted.SetAccess(access); err != nil {
+			t.Fatal(err)
+		}
+		if got := restricted.Entries(); got != nil {
+			t.Errorf("Entries() at access %v = %#v, want nil", access, got)
+		}
+	}
+}
