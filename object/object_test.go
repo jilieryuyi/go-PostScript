@@ -14733,6 +14733,23 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 		}
 	})
 
+	t.Run("one-shot EOF remains observable after flush", func(t *testing.T) {
+		file, err := NewFile(&dataAndErrorReader{data: []byte("x"), err: io.EOF}, nil, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := file.Flush(); err != nil {
+			t.Fatalf("Flush: %v", err)
+		}
+		if file.IsClosed() {
+			t.Fatal("Flush closed the ordinary input file")
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read after one-shot EOF flush = %d, %v; want 0, EOF", n, err)
+		}
+	})
+
 	t.Run("failed input discard preserves wrapper pushback", func(t *testing.T) {
 		discardErr := errors.New("discard failed")
 		cases := []struct {

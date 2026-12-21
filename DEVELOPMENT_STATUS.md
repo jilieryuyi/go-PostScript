@@ -3511,7 +3511,7 @@
 
 ## Increment 1614 — IMPLEMENTED / CI PENDING
 - [x] File.Flush now drains readable input through EOF using io.Copy after handling host-buffer discard.
-- [x] Ordinary input files remain open after Flush; deferred EOF remains observable.
+- [x] Ordinary input files remain open after Flush; deferred EOF remains observable, including one-shot readers.
 - [x] Deferred non-EOF errors are returned by Flush and wrapper pushback is preserved for subsequent reads.
 - [x] Updated Increment 1607's current semantic description to reflect drain-to-EOF behavior.
 - [x] Object-layer tests remain in object/object_test.go; VM operator lifecycle checks are grouped in vm/vm_test.go; no new test files.
