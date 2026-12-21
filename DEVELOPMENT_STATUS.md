@@ -4292,3 +4292,11 @@
 - [ ] gofmt and test/analysis gates.
 - [ ] Hosted CI reconciliation.
 - Plan: docs/plans/2026-12-21-object-file-duplicate-unread-deferred-error-increment-1711.md.
+
+
+## Increment 1712 — IMPLEMENTED / CI PENDING
+- [x] Added Read(nil) coverage while pushback and a deferred reader error coexist.
+- [x] Verified no byte is consumed, BytesAvailable remains 1, and deferred error ordering is retained.
+- [ ] gofmt and test/analysis gates.
+- [ ] Hosted CI reconciliation.
+- Plan: docs/plans/2026-12-21-object-file-zero-length-pushback-deferred-error-increment-1712.md.
