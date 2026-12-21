@@ -4996,3 +4996,11 @@
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, and lexer/parser coverage gates.
 - [ ] Hosted CI monitoring and remediation.
 - Plan: \`docs/plans/2026-12-22-closefile-combined-error-retry-increment-1812.md\`.
+
+
+## Increment 1825 — Clear shared EOF after a successful write
+- [x] 在现有 `object/object_test.go` 复用 `sharedWriteCountStream`，新增成功写入后清除共享 EOF 的回归测试。
+- [x] 验证观察 EOF 后成功追加字节，`BytesAvailable` 变为 1，读取追加字节后再次稳定观察 EOF。
+- [x] 无生产代码变更、无新增测试文件。
+- [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、Lexer/Parser 覆盖率及 hosted CI 验收。
+- 计划：`docs/plans/2026-12-22-shared-eof-successful-write-invalidation-increment-1825.md`。实现完成度 100%，验证待完成。

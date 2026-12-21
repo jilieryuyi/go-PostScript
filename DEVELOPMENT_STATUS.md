@@ -746,3 +746,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Formatting, Go tests, and quality gates pending.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: \`docs/plans/2026-12-22-closefile-combined-error-retry-increment-1812.md\`.
+
+
+## Increment 1825 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added `TestReadWriteFileClearsSharedEOFAfterSuccessfulWrite` to the existing `object/object_test.go`, reusing the shared writer fixture.
+- [x] Verified successful append clears previously observed EOF, exposes the appended byte through `BytesAvailable`, and returns to stable EOF after consumption.
+- [x] No production change and no additional test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser coverage gates.
+- [ ] Hosted CI monitoring and remediation; existing runner backlog remains queued.
+- Plan: `docs/plans/2026-12-22-shared-eof-successful-write-invalidation-increment-1825.md`.

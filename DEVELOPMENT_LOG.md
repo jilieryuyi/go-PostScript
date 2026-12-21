@@ -4869,3 +4869,10 @@
 - Asserted the retry consumes the retained operand and does not repeat writer Flush or host Close.
 - Reused vm/vm_test.go; no production change or additional test file.
 - Formatting, tests, and hosted CI validation pending; no test success is claimed.
+
+
+## 2026-12-22 — Increment 1825: shared EOF invalidation after successful write
+- Reused `sharedWriteCountStream` in `object/object_test.go` to test a successful write after the shared reader has observed EOF.
+- Verified the appended byte becomes immediately available and readable, then EOF is observed again after consumption.
+- No production change and no new test file.
+- Formatting, Go tests, race, fuzz, Vet, coverage, and hosted CI validation remain pending; no pass is claimed.
