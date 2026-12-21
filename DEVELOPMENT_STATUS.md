@@ -2415,3 +2415,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
 - [ ] Hosted CI terminal result pending.
 - Plan archive: docs/plans/2026-12-22-currentdict-overflow-atomicity-increment-2038.md.
+
+
+## Increment 2039 — IMPLEMENTED / VALIDATION PENDING
+- [x] dictstack replaces its sole input operand successfully at exact operand-stack capacity.
+- [x] Returned prefix preserves bottom-to-top dictionary identity; unused destination tail is unchanged.
+- [x] Source dictionary-stack depth remains unchanged.
+- [x] Reused vm/vm_test.go; no production change or extra test file.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
+- [ ] Hosted CI terminal result pending.
+- Plan archive: docs/plans/2026-12-22-dictstack-exact-capacity-tail-increment-2039.md.
