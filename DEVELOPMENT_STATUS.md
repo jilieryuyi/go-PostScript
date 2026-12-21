@@ -2506,3 +2506,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
 - [ ] Hosted CI result pending / push run not yet associated with the test commit.
 - Plan archive: docs/plans/2026-12-22-bytesavailable-writeonly-guard-increment-2063.md.
+## Increment 2064 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added flushfile stalled-reader regression for io.ErrNoProgress, 100 empty-read bound, operand preservation, and no implicit close.
+- [x] No production change required; File.Flush already detects no-progress and operatorFlushFile consumes only on success.
+- [x] Test remains grouped in vm/vm_test.go with file operator coverage.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
+- [ ] Hosted CI run not yet associated with test commit.
+- Plan archive: docs/plans/2026-12-22-flushfile-no-progress-recovery-increment-2064.md.
