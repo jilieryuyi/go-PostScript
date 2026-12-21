@@ -14,7 +14,7 @@ Exercise the second dictionary iteration when the first key/value pair remains o
 - [ ] Focused test: go test ./vm -run TestForallDictionaryIterationOverflowPreservesCurrentPair
 - [ ] Full go test ./...
 - [ ] Race, configured Fuzz, Vet, Lexer/Parser 100% coverage gates
-- [ ] Hosted CI acceptance (queued is pending, not passing).
+- [x] Hosted CI run 50869610359 created for test commit ee79f3d8; current state: queued, conclusion: none (not yet validated).
 
 ## Progress
 - [x] Regression added to existing VM test file.
