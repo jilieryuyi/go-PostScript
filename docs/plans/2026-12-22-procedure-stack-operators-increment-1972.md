@@ -7,7 +7,7 @@ Close procedure-backed `aload`/`astore` permission and failure-atomicity gaps, a
 - [x] Verify procedure `aload` permits ReadOnly and rejects ExecuteOnly/NoAccess without consuming the operand.
 - [x] Verify procedure `astore` updates writable procedures and rejects restricted procedures without changing the stack or procedure contents.
 - [x] Document that Array aliases, Identity, and their shared access state require external synchronization for concurrent access.
-- [ ] Review remaining procedure consumers for consistent read/write permission checks.
+- [x] Audit procedure consumers and fix `bind` to require write permission for root and nested procedures.
 - [ ] Run gofmt, focused/full Go tests, Race, configured Fuzz, Vet, coverage, and hosted CI.
 
 ## Validation
