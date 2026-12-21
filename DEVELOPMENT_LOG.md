@@ -4135,3 +4135,11 @@
 - Tests remain consolidated in object/object_test.go; no production change or additional test file.
 - Formatting, execution gates, and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-object-file-shared-deferred-eof-append-increment-1728.md.
+
+
+## 2026-12-21 — Increment 1729: Shared ReadWrite Flush drain semantics
+- Added regression for a File whose Reader and Writer are the same bytes.Buffer endpoint.
+- Verified output appended before Flush is part of the input-side drain, BytesAvailable reports all shared bytes before Flush and EOF afterward, and Flush does not close the file.
+- Tests remain consolidated in object/object_test.go; no production change or additional test file.
+- Formatting, execution gates, and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-object-file-shared-readwrite-flush-increment-1729.md.
