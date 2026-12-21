@@ -3990,8 +3990,8 @@ func TestStringPutIntervalOverlappingViewsUseSourceSnapshots(t *testing.T) {
 		sourceTo   int
 		want       string
 	}{
-		{name: "shift right", start: 1, sourceFrom: 0, sourceTo: 3, want: "aab c"},
-		{name: "shift left", start: 0, sourceFrom: 1, sourceTo: 4, want: "bcd d"},
+		{name: "shift right", start: 1, sourceFrom: 0, sourceTo: 3, want: "aabc"},
+		{name: "shift left", start: 0, sourceFrom: 1, sourceTo: 4, want: "bcdd"},
 		{name: "same range", start: 0, sourceFrom: 0, sourceTo: 4, want: "abcd"},
 	}
 	for _, tc := range tests {
