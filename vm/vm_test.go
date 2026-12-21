@@ -4314,6 +4314,87 @@ func TestCVSAndCVRSFailuresPreserveOperandsAndBuffer(t *testing.T) {
 	}
 }
 
+func TestParsedSourceControlUnwindAndInterpreterReuseEndToEnd(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+		want   []object.Object
+	}{
+		{
+			name:   "stop is caught by stopped and discards pending procedure work",
+			source: "{ 1 stop 2 } stopped 3",
+			want: []object.Object{
+				{Kind: object.IntegerKind, Value: int64(1)},
+				{Kind: object.BooleanKind, Value: true},
+				{Kind: object.IntegerKind, Value: int64(3)},
+			},
+		},
+		{
+			name:   "exit unwinds nearest loop and resumes outer program",
+			source: "0 { 1 add exit 99 } loop 7",
+			want: []object.Object{
+				{Kind: object.IntegerKind, Value: int64(1)},
+				{Kind: object.IntegerKind, Value: int64(7)},
+			},
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			parsed, err := parser.ParseSource([]byte(test.source))
+			if err != nil {
+				t.Fatalf("ParseSource: %v", err)
+			}
+			program, err := object.Convert(parsed)
+			if err != nil {
+				t.Fatalf("object.Convert: %v", err)
+			}
+			context, err := NewExecutionContext(16, 8, 200)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := interpreter.Execute(program); err != nil {
+				t.Fatalf("Execute parsed source: %v", err)
+			}
+			if got := context.OperandStack.Len(); got != len(test.want) {
+				t.Fatalf("operand depth = %d, want %d", got, len(test.want))
+			}
+			for index, want := range test.want {
+				got, err := context.OperandStack.At(index)
+				if err != nil || got.Kind != want.Kind || got.Value != want.Value {
+					t.Fatalf("operand[%d] = %#v, err=%v; want %#v", index, got, err, want)
+				}
+			}
+			if got := interpreter.ExecutionStack.Len(); got != 0 {
+				t.Fatalf("execution stack retained %d entries after control unwind", got)
+			}
+
+			reuseParsed, err := parser.ParseSource([]byte("9"))
+			if err != nil {
+				t.Fatalf("ParseSource reuse program: %v", err)
+			}
+			reuseProgram, err := object.Convert(reuseParsed)
+			if err != nil {
+				t.Fatalf("object.Convert reuse program: %v", err)
+			}
+			if err := interpreter.Execute(reuseProgram); err != nil {
+				t.Fatalf("interpreter reuse after control unwind: %v", err)
+			}
+			got, err := context.OperandStack.Peek(0)
+			if err != nil || got.Kind != object.IntegerKind || got.Value != int64(9) {
+				t.Fatalf("reuse result = %#v, err=%v; want integer 9", got, err)
+			}
+			if got := interpreter.ExecutionStack.Len(); got != 0 {
+				t.Fatalf("execution stack retained %d entries after interpreter reuse", got)
+			}
+		})
+	}
+}
+
 func TestParsedSourceDictionaryScopeLifecycleEndToEnd(t *testing.T) {
 	tests := []struct {
 		name       string
