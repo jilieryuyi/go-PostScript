@@ -53,6 +53,26 @@ func (f *File) Access() FileAccess {
 	return f.access
 }
 
+// CanRead reports whether the open file currently permits reading.
+func (f *File) CanRead() bool {
+	if f == nil {
+		return false
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return !f.closed && f.reader != nil && (f.access == FileReadOnly || f.access == FileReadWrite)
+}
+
+// CanWrite reports whether the open file currently permits writing.
+func (f *File) CanWrite() bool {
+	if f == nil {
+		return false
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return !f.closed && f.writer != nil && (f.access == FileWriteOnly || f.access == FileReadWrite)
+}
+
 // IsClosed reports whether Close has been called.
 func (f *File) IsClosed() bool {
 	if f == nil {
