@@ -10,9 +10,9 @@ Complete the output-buffer flush operation for caller-authorized runtime files, 
 - Keep regression tests in the existing `object/object_test.go` and `vm/vm_test.go`.
 
 ## Acceptance
-- [x] Implement File.Flush with closed/read-only checks and optional writer flusher support.
+- [x] Implement File.Flush with closed-state checks, optional output-writer flushing, and buffered-input discard support.
 - [x] Implement and register flushfile.
-- [x] Cover success, unbuffered writer, flush error, closed/read-only rejection, and operand preservation.
+- [x] Cover output success/errors, buffered input discard, wrapper pushback discard, closed-file rejection, and operand behavior.
 - [ ] Hosted CI: gofmt, full tests, race, fuzz targets, vet, and Lexer/Parser 100% statement coverage.
 - [ ] Fix failures and re-run on latest main.
 
