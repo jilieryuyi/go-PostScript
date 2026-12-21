@@ -16770,6 +16770,30 @@ func TestFileCloseFlushesOutputBeforeClosingResource(t *testing.T) {
 		}
 	})
 
+	t.Run("flush failure without underlying closer still releases writer", func(t *testing.T) {
+		flushErr := errors.New("flush failed without closer")
+		writer := &flushTestWriter{flushErr: flushErr}
+		file, err := NewFile(nil, writer, nil, FileWriteOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := file.Close(); !errors.Is(err, flushErr) {
+			t.Fatalf("Close error = %v; want %v", err, flushErr)
+		}
+		if !file.IsClosed() || writer.flushes != 1 {
+			t.Fatalf("closed = %v, flushes = %d; want true, 1", file.IsClosed(), writer.flushes)
+		}
+		if file.writer != nil || file.closer != nil {
+			t.Fatalf("endpoints retained after Close without closer: writer=%T closer=%T", file.writer, file.closer)
+		}
+		if err := file.Close(); err != nil {
+			t.Fatalf("repeated Close = %v; want nil", err)
+		}
+		if writer.flushes != 1 {
+			t.Fatalf("repeated Close retried Flush %d times; want exactly 1", writer.flushes)
+		}
+	})
+
 	t.Run("flush failure still closes and is returned", func(t *testing.T) {
 		flushErr := errors.New("close flush failed")
 		closer := &countingFileCloser{}
