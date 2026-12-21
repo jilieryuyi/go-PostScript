@@ -18137,6 +18137,59 @@ func TestFileCloseAfterSuccessfulSharedFlushDoesNotRedrainInput(t *testing.T) {
 	}
 }
 
+func TestFileCloseReleasesSharedPushbackAndDeferredEOF(t *testing.T) {
+	stream := &sharedFlushAppendStream{
+		readable:    []byte("x"),
+		eofWithData: true,
+	}
+	file, err := NewFile(stream, stream, stream, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'x' {
+		t.Fatalf("Read data with EOF = %d, %q, %v; want 1, x, nil", n, one[0], err)
+	}
+	if !file.eof || file.pendingErr != io.EOF {
+		t.Fatalf("deferred EOF setup: eof=%v pendingErr=%v; want true, EOF", file.eof, file.pendingErr)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte before Close = %v; want nil", err)
+	}
+	if !file.hasPending || file.pendingByte != 'x' {
+		t.Fatalf("pushback setup: hasPending=%v pendingByte=%q; want true, x", file.hasPending, file.pendingByte)
+	}
+
+	if err := file.Close(); err != nil {
+		t.Fatalf("Close = %v; want nil", err)
+	}
+	if stream.flushes != 1 || stream.closeCalls != 1 || stream.readCalls != 1 {
+		t.Fatalf("endpoint calls: Flush=%d Close=%d Read=%d; want 1, 1, 1",
+			stream.flushes, stream.closeCalls, stream.readCalls)
+	}
+	if !file.IsClosed() || file.reader != nil || file.writer != nil || file.closer != nil ||
+		file.sharedIO || file.eof || file.pendingErr != nil || file.pendingByte != 0 ||
+		file.hasPending || file.canUnread || file.lastReadByte != 0 {
+		t.Fatalf("state after Close: closed=%v reader=%v writer=%v closer=%v shared=%v eof=%v pendingErr=%v pendingByte=%q hasPending=%v canUnread=%v lastReadByte=%q",
+			file.IsClosed(), file.reader, file.writer, file.closer, file.sharedIO, file.eof,
+			file.pendingErr, file.pendingByte, file.hasPending, file.canUnread, file.lastReadByte)
+	}
+	if n, err := file.Read(one[:]); n != 0 || err == nil || !strings.Contains(err.Error(), "closed") {
+		t.Fatalf("Read after Close = %d, %v; want closed-file error", n, err)
+	}
+	if err := file.UnreadByte(); err == nil || !strings.Contains(err.Error(), "closed") {
+		t.Fatalf("UnreadByte after Close = %v; want closed-file error", err)
+	}
+	if err := file.Close(); err != nil {
+		t.Fatalf("repeated Close = %v; want nil", err)
+	}
+	if stream.flushes != 1 || stream.closeCalls != 1 || stream.readCalls != 1 {
+		t.Fatalf("repeated Close changed endpoint calls: Flush=%d Close=%d Read=%d; want 1, 1, 1",
+			stream.flushes, stream.closeCalls, stream.readCalls)
+	}
+}
+
 func TestFileCloseReleasesSharedPushbackState(t *testing.T) {
 	stream := &sharedFlushAppendStream{readable: []byte("x")}
 	file, err := NewFile(stream, stream, stream, FileReadWrite)
