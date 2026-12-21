@@ -321,6 +321,9 @@ func NewStandardOperatorRegistryWithError() (*OperatorRegistry, error) {
 	if err := registry.Register("closefile", operatorCloseFile); err != nil {
 		return nil, fmt.Errorf("vm: register standard operator: %w", err)
 	}
+	if err := registry.Register("flushfile", operatorFlushFile); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
 	if err := registry.Register("readhexstring", operatorReadHexString); err != nil {
 		return nil, fmt.Errorf("vm: register standard operator: %w", err)
 	}
@@ -4225,6 +4228,26 @@ func operatorCloseFile(c *ExecutionContext) error {
 	}
 	if err := file.Close(); err != nil {
 		return fmt.Errorf("vm: closefile: %w", err)
+	}
+	_, _ = c.OperandStack.Pop()
+	return nil
+}
+
+// operatorFlushFile flushes buffered output and consumes the file only on success.
+func operatorFlushFile(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: flushfile requires an available execution context and operand stack")
+	}
+	value, err := c.OperandStack.Peek(0)
+	if err != nil {
+		return err
+	}
+	file, err := fileOperand(value, "flushfile")
+	if err != nil {
+		return err
+	}
+	if err := file.Flush(); err != nil {
+		return fmt.Errorf("vm: flushfile: %w", err)
 	}
 	_, _ = c.OperandStack.Pop()
 	return nil
