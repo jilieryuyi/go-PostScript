@@ -49119,7 +49119,6 @@ func TestManagedCompositeNestedGetIntervalBoundsAreRelativeAndAtomic(t *testing.
 	})
 }
 
-
 func TestCloseFileOperatorCloseErrorPreservesOperandAndFinalizes(t *testing.T) {
 	registry, err := NewStandardOperatorRegistryWithError()
 	if err != nil {
