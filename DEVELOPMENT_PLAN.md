@@ -5861,3 +5861,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and hosted CI acceptance.
 - [ ] Validation pending; no local Go execution is claimed.
 - Archive: docs/plans/2026-12-22-dictionary-vm-scope-key-audit-increment-1942.md.
+
+
+## Increment 1943 — VM operator registry and language-semantics audit
+- [x] Audited standard registry construction, 109 built-in registrations, duplicate/name validation, deterministic Names snapshots, zero-value behavior, concurrency, callback reentrancy, panic conversion, and execution-budget admission.
+- [x] Cross-checked systemdict bootstrap against registry names and built-in operator visibility.
+- [x] Audited arithmetic exact integer paths, overflow promotion, finite-real checks, division-by-zero and idiv MinInt64/-1 handling.
+- [x] Audited exact numeric comparison, mixed integer/real equality, relational operators, boolean/integer logical operators, bitshift width and MinInt64 shift count.
+- [x] Audited unary numeric domains, signed-zero rounding, transcendental result checks, and random-state rollback.
+- [x] Audited if/ifelse/repeat/for/forall/loop/exit/stop/stopped scheduling capacity, scope marker cleanup, nested control transfers, and execution-budget exhaustion.
+- [x] Reviewed existing consolidated vm/vm_test.go matrices for registration, concurrency, metadata, numeric boundaries, stack atomicity, and control-flow cleanup; no evidence-backed defect or material regression gap found.
+- [x] Latest Actions queue checked; visible queued runs are on earlier source SHAs. Docs-only commit does not trigger path-filtered Go CI.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and hosted CI acceptance.
+- [ ] Validation pending; no local Go execution is claimed.
+- Archive: docs/plans/2026-12-22-vm-operator-semantics-audit-increment-1943.md.

@@ -1500,3 +1500,16 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Local formatting, focused/full tests, Race, configured Fuzz, Vet, and hosted CI completion.
 - [ ] Validation pending; docs-only increment does not trigger Go CI.
 - Audit: docs/plans/2026-12-22-dictionary-vm-scope-key-audit-increment-1942.md.
+
+
+## Increment 1943 — AUDIT COMPLETE / VALIDATION PENDING
+- [x] Standard operator registry (109 built-ins), duplicate/name validation, deterministic names, concurrent registration/lookup/execute, reentrant callbacks and panic conversion reviewed.
+- [x] systemdict registration/bootstrap consistency reviewed.
+- [x] Integer arithmetic overflow promotion, finite real operations, exact comparisons, idiv/mod exceptional boundaries reviewed.
+- [x] Boolean/integer logical operators, bitshift boundaries, unary numeric domains and rounding reviewed.
+- [x] Control-flow operators, scheduling capacity, nested marker semantics, cleanup and execution budget reviewed.
+- [x] Existing vm/vm_test.go already contains consolidated regression coverage; no speculative source/test edits or extra files.
+- [x] CI queue checked; latest visible runs remain queued on earlier commits.
+- [ ] Local formatting, focused/full tests, Race, configured Fuzz, Vet, and hosted CI completion.
+- [ ] Validation pending; documentation-only change does not trigger Go CI.
+- Audit: docs/plans/2026-12-22-vm-operator-semantics-audit-increment-1943.md.
