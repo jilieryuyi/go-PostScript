@@ -15772,6 +15772,52 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 		}
 	})
 
+	t.Run("complete buffered discard with error preserves pushback and retries", func(t *testing.T) {
+		discardErr := errors.New("complete buffered discard reported an error")
+		reader := &transientDiscardReader{
+			reader:         bufio.NewReader(strings.NewReader("remaining")),
+			discardErr:     discardErr,
+			discardPartial: len("remaining"),
+		}
+		if _, err := reader.reader.Peek(1); err != nil {
+			t.Fatal(err)
+		}
+		file, err := NewFile(reader, nil, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'r' {
+			t.Fatalf("initial Read = %d, %q, %v; want 1, r, nil", n, one[0], err)
+		}
+		if err := file.UnreadByte(); err != nil {
+			t.Fatalf("UnreadByte: %v", err)
+		}
+		if err := file.Flush(); !errors.Is(err, discardErr) {
+			t.Fatalf("first Flush = %v; want %v", err, discardErr)
+		}
+		if reader.discardCalls != 1 || reader.Buffered() != 0 {
+			t.Fatalf("after complete discard: calls=%d buffered=%d; want 1, 0", reader.discardCalls, reader.Buffered())
+		}
+		if !file.hasPending || file.pendingByte != 'r' || file.eof {
+			t.Fatalf("wrapper state after complete discard: pending=%v byte=%q eof=%v; want pushed-back r and no EOF",
+				file.hasPending, file.pendingByte, file.eof)
+		}
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'r' {
+			t.Fatalf("Read preserved pushback = %d, %q, %v; want 1, r, nil", n, one[0], err)
+		}
+		if err := file.Flush(); err != nil {
+			t.Fatalf("retry Flush after complete discard: %v", err)
+		}
+		if reader.discardCalls != 1 || reader.Buffered() != 0 || !file.eof || file.hasPending || file.canUnread {
+			t.Fatalf("after retry: calls=%d buffered=%d eof=%v pending=%v canUnread=%v; want stable drained EOF",
+				reader.discardCalls, reader.Buffered(), file.eof, file.hasPending, file.canUnread)
+		}
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read after retry Flush = %d, %v; want EOF", n, err)
+		}
+	})
+
 	t.Run("input flush discards pushback but preserves deferred errors", func(t *testing.T) {
 		readErr := errors.New("deferred read failure")
 		cases := []struct {
