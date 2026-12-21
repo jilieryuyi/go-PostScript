@@ -3918,3 +3918,11 @@
 - Reused vm/vm_test.go; no additional test file.
 - Formatting, local execution, and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-vm-string-reader-close-error-retry-increment-1702.md.
+
+
+## 2026-12-21 — Increment 1703: token partial-EOF close failures
+- Added TestTokenFileOperatorPropagatesEOFCloseErrorAtomically for a file containing one complete object followed by EOF.
+- Verified the token operator propagates the underlying close error atomically, closes the file once, and rejects retry with a closed-file error without another close attempt.
+- Kept the regression in vm/vm_test.go beside existing token/file lifecycle tests.
+- Formatting, local execution, and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-vm-token-partial-eof-close-error-increment-1703.md.
