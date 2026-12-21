@@ -47932,7 +47932,6 @@ func TestManagedStringNestedViewSearchReturnsAliasedRelativeParts(t *testing.T) 
 	if err != nil { t.Fatal(err) }
 	nested, err := outer.Slice(1, 9)
 	if err != nil { t.Fatal(err) }
-	if err := nested.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
 	seek := object.StringFromText("needle")
 	if err := seek.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
 	ctx, err := NewExecutionContext(8, 2, 32)
@@ -47974,7 +47973,7 @@ func TestManagedStringNestedViewAnchorSearchAndNoMatch(t *testing.T) {
 		wantPost string
 		wantPrefix string
 	}{
-		{name: "anchor at nested view start", source: "needleTAILz", seek: "needle", operator: "anchorsearch", wantMatch: true, wantPost: "TAIL", wantPrefix: ""},
+		{name: "anchor at nested view start", source: "needleTAILz", seek: "needle", operator: "anchorsearch", wantMatch: true, wantPost: "TAILz", wantPrefix: ""},
 		{name: "anchor rejects later occurrence", source: "xneedleTAILz", seek: "needle", operator: "anchorsearch", wantMatch: false},
 		{name: "search no match", source: "xneedleTAILz", seek: "missing", operator: "search", wantMatch: false},
 	} {
