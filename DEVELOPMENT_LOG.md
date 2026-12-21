@@ -4762,3 +4762,4 @@
 - Verified readhexstring on the already EOF-closed readable file returns empty / false without another close or destination mutation.
 - Reused vm/vm_test.go; no new test file or production change.
 - Validation and hosted CI remain pending; no test success is claimed.
+- Source commits: 0dea9bd4ad8ced26310949a262d31d811e2cdf0f (test), 8914b12d49ff50076b3cb31557e242685a5b524f (formatting); CI runs #5167–#5168 queued.
