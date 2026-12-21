@@ -4130,3 +4130,11 @@
 - [ ] gofmt and test/analysis gates.
 - [ ] Hosted CI reconciliation.
 - Plan: `docs/plans/2026-12-21-vm-bos-short-reads-deferred-error-increment-1682.md`.
+
+
+## Increment 1683 — IMPLEMENTED / CI PENDING
+- [x] Added repeated `token` retry assertions to the existing 16-case deferred-error matrix.
+- [x] Asserted repeated error propagation, stack atomicity, and no file close.
+- [ ] gofmt and test/analysis gates.
+- [ ] Hosted CI reconciliation.
+- Plan: `docs/plans/2026-12-21-vm-bos-repeated-deferred-error-increment-1683.md`.
