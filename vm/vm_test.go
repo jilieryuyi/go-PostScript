@@ -46420,3 +46420,82 @@ func TestDictStackDestinationAndDictionaryMutationsRemainVisibleThroughView(t *t
 		t.Fatalf("dictionary mutation not retained by object referenced through view: %#v found=%v err=%v", entry, found, err)
 	}
 }
+
+
+func TestArrayGetIntervalAccessModesAndViewRestrictionsAreAtomic(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	for _, tc := range []struct {
+		name       string
+		access     object.Access
+		wantResult bool
+	}{
+		{name: "read-only source permits readable view", access: object.ReadOnly, wantResult: true},
+		{name: "execute-only source rejects interval read", access: object.ExecuteOnly},
+		{name: "no-access source rejects interval read", access: object.NoAccess},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			source := object.ArrayFrom([]object.Object{
+				{Kind: object.IntegerKind, Value: int64(10)},
+				{Kind: object.IntegerKind, Value: int64(20)},
+				{Kind: object.IntegerKind, Value: int64(30)},
+			})
+			if err := source.SetAccess(tc.access); err != nil {
+				t.Fatal(err)
+			}
+			ctx, err := NewExecutionContext(3, 2, 20)
+			if err != nil {
+				t.Fatal(err)
+			}
+			operands := []object.Object{
+				{Kind: object.ArrayKind, Value: source},
+				{Kind: object.IntegerKind, Value: int64(1)},
+				{Kind: object.IntegerKind, Value: int64(1)},
+			}
+			for _, operand := range operands {
+				if err := ctx.OperandStack.Push(operand); err != nil {
+					t.Fatal(err)
+				}
+			}
+			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			err = registry.Execute("getinterval", ctx)
+			if !tc.wantResult {
+				if err == nil {
+					t.Fatal("getinterval unexpectedly read inaccessible source")
+				}
+				if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+					t.Fatal("failed getinterval changed operands")
+				}
+				if source.Access() != tc.access {
+					t.Fatalf("failed getinterval changed source access to %v; want %v", source.Access(), tc.access)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("getinterval on read-only source: %v", err)
+			}
+			if ctx.OperandStack.Len() != 1 {
+				t.Fatalf("operand depth = %d; want 1", ctx.OperandStack.Len())
+			}
+			result, err := ctx.OperandStack.Peek(0)
+			if err != nil || result.Kind != object.ArrayKind {
+				t.Fatalf("getinterval result = %#v, %v", result, err)
+			}
+			view, ok := result.Value.(*object.Array)
+			if !ok || view == nil || view.Len() != 1 || view.Access() != object.ReadOnly {
+				t.Fatalf("getinterval view = %#v; want one-element read-only view", result.Value)
+			}
+			if err := view.SetAccess(object.ExecuteOnly); err != nil {
+				t.Fatalf("further restrict interval view: %v", err)
+			}
+			if source.Access() != object.ExecuteOnly || view.Access() != object.ExecuteOnly {
+				t.Fatalf("view restriction not shared: source=%v view=%v", source.Access(), view.Access())
+			}
+			if _, err := view.Get(0); err == nil {
+				t.Fatal("execute-only interval view unexpectedly allowed read")
+			}
+			if _, err := source.Get(1); err == nil {
+				t.Fatal("execute-only view restriction did not affect source")
+			}
+		})
+	}
+}
