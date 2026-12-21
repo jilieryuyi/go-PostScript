@@ -3877,3 +3877,14 @@
 - [ ] Targeted/full tests, gofmt, race, configured fuzz, Vet, and Lexer/Parser 100% coverage acceptance.
 - [ ] Hosted CI reconciliation and any required fixes.
 - Plan: docs/plans/2026-12-21-file-token-invalid-bos-reference-atomicity-increment-1654.md.
+
+
+## Increment 1655 — IMPLEMENTED / CI PENDING
+- [x] Added table-driven malformed BOS offset/length/object-record boundary cases.
+- [x] Asserted original file operand is retained for each error.
+- [x] Asserted malformed non-EOF data does not close the file.
+- [x] Asserted post-payload sentinel remains readable.
+- [x] Reused vm/vm_test.go; no new test file/helper.
+- [ ] Targeted/full tests, gofmt, race, configured fuzz, Vet, and Lexer/Parser 100% coverage acceptance.
+- [ ] Hosted CI reconciliation and any required fixes.
+- Plan: docs/plans/2026-12-21-file-token-bos-array-reference-boundaries-increment-1655.md.
