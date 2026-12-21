@@ -4093,3 +4093,12 @@
 - [ ] gofmt and test/analysis gates.
 - [ ] Hosted CI reconciliation.
 - Plan: `docs/plans/2026-12-21-vm-bos-closed-file-retry-increment-1678.md`.
+
+
+## Increment 1679 — IMPLEMENTED / CI PENDING
+- [x] Added deferred-error-after-complete-BOS coverage next to existing BOS read-error cases.
+- [x] Confirmed expected assertions cover repeated token retries, operand atomicity, and open-file lifecycle.
+- [x] Reused `vm/vm_test.go`; no standalone test file.
+- [ ] gofmt and test/analysis gates.
+- [ ] Hosted CI reconciliation.
+- Plan: `docs/plans/2026-12-21-vm-bos-deferred-error-after-complete-increment-1679.md`.

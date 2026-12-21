@@ -3742,3 +3742,11 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
 - [ ] Hosted CI reconciliation and fixes if needed.
 - Plan: `docs/plans/2026-12-21-vm-bos-closed-file-retry-increment-1678.md`.
+
+
+## Increment 1679 — Deferred read error after a complete BOS token
+- [x] Verify a complete BOS token is returned before a deferred non-EOF reader error.
+- [x] Verify two later `token` attempts propagate the error atomically, keep the file open, and do not call the closer.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
+- [ ] Hosted CI reconciliation and fixes if needed.
+- Plan: `docs/plans/2026-12-21-vm-bos-deferred-error-after-complete-increment-1679.md`.

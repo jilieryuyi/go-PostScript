@@ -3671,3 +3671,11 @@
 - Kept the test in `vm/vm_test.go`; no additional test file.
 - Plan: `docs/plans/2026-12-21-vm-bos-closed-file-retry-increment-1678.md`.
 - Hosted CI validation pending.
+
+
+## 2026-12-21 — Increment 1679: Deferred read error after a complete BOS token
+- Added coverage for a reader returning the complete BOS bytes together with a deferred non-EOF error.
+- Verified BOS `[42]` is returned first, then repeated `token` calls surface the deferred error without operand changes or closing the file.
+- Kept the test beside existing BOS read-error tests in `vm/vm_test.go`.
+- Plan: `docs/plans/2026-12-21-vm-bos-deferred-error-after-complete-increment-1679.md`.
+- Hosted CI validation pending.
