@@ -3074,7 +3074,8 @@ func binaryNumericMathOperator(c *ExecutionContext, operator string) error {
 	}
 	left, leftOK := numeric(leftObject)
 	right, rightOK := numeric(rightObject)
-	if !leftOK || !rightOK {
+	if !leftOK || !rightOK || math.IsNaN(left) || math.IsNaN(right) ||
+		math.IsInf(left, 0) || math.IsInf(right, 0) {
 		return fmt.Errorf("vm: %s requires finite numeric operands", operator)
 	}
 	if operator == "atan" && left == 0 && right == 0 {
