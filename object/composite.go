@@ -135,6 +135,9 @@ func (a *Array) Slice(start, end int) (*Array, error) {
 	if start < 0 || end < start || end > len(a.values) {
 		return nil, fmt.Errorf("object: invalid array slice [%d,%d) for length %d", start, end, len(a.values))
 	}
+	if a.state == nil {
+		a.state = &accessState{access: a.Access()}
+	}
 	return &Array{values: a.values[start:end:end], state: a.state}, nil
 }
 
