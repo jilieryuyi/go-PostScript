@@ -16673,9 +16673,43 @@ func TestFileCloseLifecycleAndConcurrentRead(t *testing.T) {
 		if closer.calls != 1 {
 			t.Fatalf("underlying Close calls = %d, want 1", closer.calls)
 		}
+		if file.reader != nil || file.writer != nil || file.closer != nil {
+			t.Fatalf("endpoints retained after failed Close: reader=%T writer=%T closer=%T", file.reader, file.writer, file.closer)
+		}
+		if file.sharedIO || file.eof || file.pendingErr != nil || file.pendingByte != 0 || file.hasPending || file.lastReadByte != 0 || file.canUnread {
+			t.Fatalf("wrapper state retained after failed Close: sharedIO=%v eof=%v pendingErr=%v pendingByte=%d hasPending=%v lastReadByte=%d canUnread=%v", file.sharedIO, file.eof, file.pendingErr, file.pendingByte, file.hasPending, file.lastReadByte, file.canUnread)
+		}
 		var one [1]byte
 		if n, err := file.Read(one[:]); n != 0 || err == nil {
 			t.Fatalf("Read after failed Close = %d, %v; want closed-file error", n, err)
+		}
+	})
+
+	t.Run("successful close releases endpoints and pending wrapper state", func(t *testing.T) {
+		stream := bytes.NewBufferString("abc")
+		closer := &countingFileCloser{}
+		file, err := NewFile(stream, stream, closer, FileReadWrite)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+			t.Fatalf("Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+		}
+		if err := file.UnreadByte(); err != nil {
+			t.Fatalf("UnreadByte: %v", err)
+		}
+		if err := file.Close(); err != nil {
+			t.Fatalf("Close: %v", err)
+		}
+		if file.reader != nil || file.writer != nil || file.closer != nil {
+			t.Fatalf("endpoints retained after Close: reader=%T writer=%T closer=%T", file.reader, file.writer, file.closer)
+		}
+		if file.sharedIO || file.eof || file.pendingErr != nil || file.pendingByte != 0 || file.hasPending || file.lastReadByte != 0 || file.canUnread {
+			t.Fatalf("wrapper state retained after Close: sharedIO=%v eof=%v pendingErr=%v pendingByte=%d hasPending=%v lastReadByte=%d canUnread=%v", file.sharedIO, file.eof, file.pendingErr, file.pendingByte, file.hasPending, file.lastReadByte, file.canUnread)
+		}
+		if file.Access() != FileReadWrite || !file.IsClosed() || closer.calls != 1 {
+			t.Fatalf("Access=%v closed=%v close calls=%d; want ReadWrite, true, 1", file.Access(), file.IsClosed(), closer.calls)
 		}
 	})
 
