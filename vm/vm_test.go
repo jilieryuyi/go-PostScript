@@ -1311,6 +1311,101 @@ func TestForOperatorRejectsZeroStepAndPreservesOperands(t *testing.T) {
 	}
 }
 
+func TestForallIteratesArrayStringAndDictionarySnapshots(t *testing.T) {
+	array := object.ArrayFrom([]object.Object{
+		{Kind: object.IntegerKind, Value: int64(10)},
+		{Kind: object.IntegerKind, Value: int64(20)},
+	})
+	dictionary, err := object.NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	keyA := object.Object{Kind: object.LiteralNameKind, Value: "a"}
+	keyB := object.Object{Kind: object.LiteralNameKind, Value: "b"}
+	if err := dictionary.Put(keyA, object.Object{Kind: object.IntegerKind, Value: int64(1)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := dictionary.Put(keyB, object.Object{Kind: object.IntegerKind, Value: int64(2)}); err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct {
+		name  string
+		value object.Object
+		want  []object.Object
+	}{
+		{
+			name:  "array",
+			value: object.Object{Kind: object.ArrayKind, Value: array},
+			want: []object.Object{
+				{Kind: object.IntegerKind, Value: int64(10)},
+				{Kind: object.IntegerKind, Value: int64(20)},
+			},
+		},
+		{
+			name:  "string bytes",
+			value: object.Object{Kind: object.StringKind, Value: object.StringFromText("AZ")},
+			want: []object.Object{
+				{Kind: object.IntegerKind, Value: int64('A')},
+				{Kind: object.IntegerKind, Value: int64('Z')},
+			},
+		},
+		{
+			name:  "dictionary insertion order",
+			value: object.Object{Kind: object.DictionaryKind, Value: dictionary},
+			want: []object.Object{
+				keyA, {Kind: object.IntegerKind, Value: int64(1)},
+				keyB, {Kind: object.IntegerKind, Value: int64(2)},
+			},
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			context, _ := NewExecutionContext(32, 2, 200)
+			interpreter, _ := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+			program := &object.Program{Objects: []object.Object{
+				tc.value,
+				{Kind: object.ProcedureKind},
+				{Kind: object.NameKind, Value: "forall", Executable: true},
+			}}
+			if err := interpreter.Execute(program); err != nil {
+				t.Fatal(err)
+			}
+			if context.OperandStack.Len() != len(tc.want) {
+				t.Fatalf("operand depth=%d want=%d", context.OperandStack.Len(), len(tc.want))
+			}
+			for n, want := range tc.want {
+				got, err := context.OperandStack.At(n)
+				if err != nil || got.Kind != want.Kind || got.Value != want.Value {
+					t.Fatalf("iteration item %d=%#v,%v want=%#v", n, got, err, want)
+				}
+			}
+		})
+	}
+}
+
+func TestForallRejectsUnreadableCompositeWithoutConsumingOperands(t *testing.T) {
+	array := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}})
+	if err := array.SetAccess(object.ExecuteOnly); err != nil {
+		t.Fatal(err)
+	}
+	context, _ := NewExecutionContext(8, 2, 30)
+	values := []object.Object{
+		{Kind: object.ArrayKind, Value: array},
+		{Kind: object.ProcedureKind},
+	}
+	for _, value := range values {
+		if err := context.OperandStack.Push(value); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := NewStandardOperatorRegistry().Execute("forall", context); err == nil {
+		t.Fatal("forall accepted execute-only array")
+	}
+	if context.OperandStack.Len() != len(values) {
+		t.Fatalf("forall consumed operands after access error: depth %d", context.OperandStack.Len())
+	}
+}
+
 func TestRepeatRunsProcedureExactNumberOfTimesAndZeroTimes(t *testing.T) {
 	for _, count := range []int64{0, 1, 4} {
 		context, _ := NewExecutionContext(8, 2, 100)
@@ -11201,13 +11296,13 @@ func TestStandardOperatorRegistryCheckedConstructionAndBootstrapRejections(t *te
 	if err != nil {
 		t.Fatalf("NewStandardOperatorRegistryWithError: %v", err)
 	}
-	if got := len(registry.Names()); got != 94 {
-		t.Fatalf("standard registry operator count = %d, want 94", got)
+	if got := len(registry.Names()); got != 95 {
+		t.Fatalf("standard registry operator count = %d, want 95", got)
 	}
 	for _, name := range []string{
 		"dup", "add", "dict", "def", "load", "store", "systemdict",
 		"userdict", "exec", "if", "ifelse", "repeat", "loop",
-		"array", "get", "put", "search", "eq", "bitshift", "sqrt", "atan", "exp", "rand", "srand", "rrand",
+		"array", "get", "put", "search", "eq", "bitshift", "sqrt", "atan", "exp", "rand", "srand", "rrand", "for", "forall",
 		"readonly", "noaccess", "cvi", "cvr", "cvn",
 	} {
 		if !registry.Has(name) {

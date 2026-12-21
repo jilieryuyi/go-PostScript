@@ -2861,3 +2861,11 @@
 - [x] Corrected the continuation state so the initial value is yielded once and each marker represents the next value, eliminating duplicate first-iteration operands.
 - [x] Updated the standard registry cardinality regression from 93 to 94 after registering `for`.
 - [ ] Re-run full tests, race, fuzz, Vet, and coverage gates on the correction commit.
+
+
+### Increment 1588 implementation progress — `forall`
+- [x] Registered standard `forall` and added a bounded continuation marker.
+- [x] Added snapshot iteration for arrays/procedures, byte strings, and dictionaries; dictionary key/value pairs are yielded in the object model's insertion order.
+- [x] Enforced composite read access and prevalidated operand/execution-stack capacity before consuming source operands.
+- [x] Added grouped array/string/dictionary order and unreadable-array atomicity tests in existing `vm/vm_test.go`.
+- [ ] Full hosted CI validation for the combined `for`/`forall` increment pending.

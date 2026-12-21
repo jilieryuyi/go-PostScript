@@ -2879,3 +2879,11 @@
 ## 2026-12-21 — Increment 1588 remaining gofmt correction
 - 复核 #4129 格式门禁后定位到测试文件中三组新测试仍有压缩单行语句，以及 execution marker 的 loop 分支中残留单行 if。
 - 将上述测试和 marker 分支统一整理为 gofmt 输出布局；不改变逻辑。下一次 CI #4130 将是首次同时包含全部格式修正的验收运行。
+
+
+## 2026-12-21 — Increment 1588: implement PostScript forall
+- 在标准 operator registry 注册 `forall`，新增 markerForall continuation；每轮遍历均通过既有 execution stack 和预算执行，支持 `exit`/ `stop` 控制展开。
+- 对数组/过程、字符串、字典建立执行前快照：数组/过程按元素顺序，字符串按字节转整数，字典按底层插入顺序依次压入 key/value；过程执行期间修改原复合对象不改变本次已捕获的遍历序列。
+- 读取权限、对象类型、执行栈容量和操作数栈容量均在消费输入前校验；ExecuteOnly/NoAccess 复合对象拒绝遍历。
+- 在现有 `vm/vm_test.go` 增加数组/字符串/字典遍历顺序和 ExecuteOnly 数组失败原子性测试，无新增测试文件。
+- 前置 `for` 实现 CI #4130 已完整通过；合并 `forall` 后的新源码 CI 尚待执行。
