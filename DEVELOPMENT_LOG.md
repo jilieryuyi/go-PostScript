@@ -2536,3 +2536,11 @@
 - Extended the existing unary error-atomicity table with zero/negative domain cases and NaN/infinity inputs for sqrt, ln, and log.
 - Tests remain in vm/vm_test.go; no production change or new test file.
 - Hosted CI acceptance remains pending.
+
+
+## 2026-12-21 — Increment 1549 trigonometric semantics
+- Added 20 sin/cos cases for cardinal angles, negative angles and periodic values beyond a full turn.
+- Added 4 signed-zero cases to verify sin preserves the sign and cos returns one.
+- Added NaN and positive/negative infinity invalid-input cases to the existing unary error-atomicity table.
+- Kept all tests in vm/vm_test.go; no production changes were required.
+- Hosted CI validation is pending.
