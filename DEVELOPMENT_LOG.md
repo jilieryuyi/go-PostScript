@@ -4401,3 +4401,12 @@
 - Reused sequenceFileReader, errorContractWriter, and flushTestWriter in object/object_test.go; no new test file or production change.
 - Validation and hosted CI remain pending.
 - Plan: docs/plans/2026-12-21-object-file-operation-error-identity-increment-1760.md.
+
+
+## 2026-12-21 — Increment 1761: Recover pushed-back input after invalid Reader count
+- Audited the File.Read branch that combines wrapper-level pushback with a subsequent underlying Reader call.
+- Added a regression where the underlying Reader reports an invalid count after a byte has been pushed back.
+- Verified the operation reports the invalid count, preserves the pending byte, and a later successful read returns the restored byte followed by newly read input.
+- Reused object/object_test.go; no production change or new test file.
+- Formatting, local test gates, and hosted CI validation are pending.
+- Plan: docs/plans/2026-12-21-object-file-invalid-reader-count-pushback-recovery-increment-1761.md.
