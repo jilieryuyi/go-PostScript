@@ -15487,9 +15487,10 @@ func TestFileReadDefersErrorsUntilReturnedBytesAreConsumed(t *testing.T) {
 }
 
 type transientDiscardReader struct {
-	reader       *bufio.Reader
-	discardErr   error
-	discardCalls int
+	reader          *bufio.Reader
+	discardErr      error
+	discardPartial  int
+	discardCalls    int
 }
 
 func (r *transientDiscardReader) Read(p []byte) (int, error) {
@@ -15503,6 +15504,10 @@ func (r *transientDiscardReader) Buffered() int {
 func (r *transientDiscardReader) Discard(n int) (int, error) {
 	r.discardCalls++
 	if r.discardCalls == 1 {
+		if r.discardPartial > 0 {
+			discarded, _ := r.reader.Discard(r.discardPartial)
+			return discarded, r.discardErr
+		}
 		return 0, r.discardErr
 	}
 	return r.reader.Discard(n)
@@ -15717,6 +15722,53 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 					t.Fatalf("Read after failed Flush = %d, %q, %v; want preserved byte a", n, one[0], err)
 				}
 			})
+		}
+	})
+
+	t.Run("partial buffered discard with error preserves pushback and retries", func(t *testing.T) {
+		discardErr := errors.New("partial buffered discard failed")
+		reader := &transientDiscardReader{
+			reader:         bufio.NewReader(strings.NewReader("remaining")),
+			discardErr:     discardErr,
+			discardPartial: 2,
+		}
+		if _, err := reader.reader.Peek(1); err != nil {
+			t.Fatal(err)
+		}
+		file, err := NewFile(reader, nil, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'r' {
+			t.Fatalf("initial Read = %d, %q, %v; want 1, r, nil", n, one[0], err)
+		}
+		if err := file.UnreadByte(); err != nil {
+			t.Fatalf("UnreadByte: %v", err)
+		}
+		if err := file.Flush(); !errors.Is(err, discardErr) {
+			t.Fatalf("first Flush = %v; want %v", err, discardErr)
+		}
+		if reader.discardCalls != 1 || reader.Buffered() != len("maining") {
+			t.Fatalf("after partial discard: calls=%d buffered=%d; want 1, %d",
+				reader.discardCalls, reader.Buffered(), len("maining"))
+		}
+		if !file.hasPending || file.pendingByte != 'r' || file.eof {
+			t.Fatalf("wrapper state after partial discard: pending=%v byte=%q eof=%v; want pushed-back r and no EOF",
+				file.hasPending, file.pendingByte, file.eof)
+		}
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'r' {
+			t.Fatalf("Read preserved pushback = %d, %q, %v; want 1, r, nil", n, one[0], err)
+		}
+		if err := file.Flush(); err != nil {
+			t.Fatalf("retry Flush: %v", err)
+		}
+		if reader.discardCalls != 2 || reader.Buffered() != 0 || !file.eof || file.hasPending || file.canUnread {
+			t.Fatalf("after retry: calls=%d buffered=%d eof=%v pending=%v canUnread=%v; want drained EOF",
+				reader.discardCalls, reader.Buffered(), file.eof, file.hasPending, file.canUnread)
+		}
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read after retry Flush = %d, %v; want EOF", n, err)
 		}
 	})
 
