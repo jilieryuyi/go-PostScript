@@ -4350,3 +4350,11 @@
 - Reused object/object_test.go; no new test file was created.
 - Local execution and hosted CI validation remain pending.
 - Plan: docs/plans/2026-12-21-object-file-writer-failure-unread-state-increment-1754.md.
+
+
+## 2026-12-21 — Increment 1755: Concurrent Close idempotence
+- Audited existing lifecycle tests; they covered Close serialization behind in-flight Read and Write, but only sequential repeated Close calls.
+- Added a blocking closer fixture and a concurrent Close regression proving the underlying endpoint is closed exactly once while both callers return successfully.
+- Reused object/object_test.go; no new test file was created.
+- Local execution and hosted CI validation remain pending.
+- Plan: docs/plans/2026-12-21-object-file-concurrent-close-increment-1755.md.
