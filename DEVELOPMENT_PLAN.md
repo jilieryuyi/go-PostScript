@@ -6715,3 +6715,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI terminal acceptance for final source SHA.
 - Plan archive: docs/plans/2026-12-22-countdictstack-capacity-scope-depth-increment-2037.md.
+
+
+## Increment 2038 — currentdict operand overflow atomicity
+- [x] Verify currentdict on a full operand stack returns ErrStackOverflow.
+- [x] Verify failure preserves the exact operand sequence and dictionary-stack depth.
+- [x] Verify current dictionary identity is unchanged after failure.
+- [x] Group the regression with existing dictionary-stack tests in vm/vm_test.go.
+- [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI terminal acceptance for final source SHA.
+- Plan archive: docs/plans/2026-12-22-currentdict-overflow-atomicity-increment-2038.md.
