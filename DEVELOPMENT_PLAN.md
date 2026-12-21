@@ -4629,3 +4629,15 @@
 - [ ] Monitor hosted CI and repair any evidenced failures. Source commits: 0bc5642236a012ee1a14caca988623c2855a104f, 22ce77c068cdb13bda9e3e21d41332a5df43215d; latest CI #5140 / run ID to be checked.
 - Status: regression coverage committed; validation pending.
 - Plan: docs/plans/2026-12-21-object-file-close-deferred-input-state-increment-1776.md.
+
+
+## Increment 1777 — Read queued behind Close-time Flush
+- [x] Review existing Close/Flush/read/write serialization and concurrent Close coverage.
+- [x] Add a deterministic regression with Close blocked inside its output Flush while a concurrent Read queues behind the File mutex.
+- [x] Verify the waiting Read observes the terminal closed-file error after Close completes, without accessing the reader.
+- [x] Verify Close-time Flush and underlying Close each execute exactly once.
+- [x] Keep the regression in object/object_test.go and reuse blockingFileFlusher.
+- [ ] Run gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Monitor hosted CI and repair any evidenced failures. Source commit: df628deabbd0d9cd6c400c6dd4ffda495f444e42; CI run to be checked.
+- Status: regression coverage committed; validation pending.
+- Plan: docs/plans/2026-12-21-object-file-close-flush-read-serialization-increment-1777.md.
