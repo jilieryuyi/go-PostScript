@@ -4181,3 +4181,10 @@
 - Kept tests in object/object_test.go; no production change or additional test file.
 - Formatting, execution gates, and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-object-file-shared-invalid-write-state-increment-1734.md.
+
+## 2026-12-21 — Increment 1735: UnreadByte across shared ReadWrite append
+- Added regression for reading and pushing back a byte, appending through the shared writer, then reading both in logical order.
+- Verified availability includes wrapper pushback plus appended bytes and EOF follows consumption.
+- Kept test in object/object_test.go; no production change or additional test file.
+- Formatting, execution gates, and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-object-file-unread-shared-append-increment-1735.md.
