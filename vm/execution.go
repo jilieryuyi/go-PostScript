@@ -527,11 +527,14 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 				}
 			case "cleardictstack":
 				permanentDepth, err := context.permanentDictionaryDepth()
-				if err != nil || len(dictionaryStack.values) < permanentDepth || len(dictionaryStack.values) > len(dictionaryEntriesBefore) {
+				// cleardictstack removes every temporary scope, not merely a
+				// valid prefix of them. Preserve the exact permanent base.
+				if err != nil || len(dictionaryStack.values) != permanentDepth ||
+					len(dictionaryEntriesBefore) < permanentDepth {
 					dictionaryEntriesChanged = true
 				} else {
-					for index, dictionary := range dictionaryStack.values {
-						if dictionaryEntriesBefore[index] != dictionary {
+					for index := 0; index < permanentDepth; index++ {
+						if dictionaryStack.values[index] != dictionaryEntriesBefore[index] {
 							dictionaryEntriesChanged = true
 							break
 						}
