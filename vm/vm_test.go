@@ -11297,13 +11297,13 @@ func TestStandardOperatorRegistryCheckedConstructionAndBootstrapRejections(t *te
 	if err != nil {
 		t.Fatalf("NewStandardOperatorRegistryWithError: %v", err)
 	}
-	if got := len(registry.Names()); got != 102 {
-		t.Fatalf("standard registry operator count = %d, want 102", got)
+	if got := len(registry.Names()); got != 104 {
+		t.Fatalf("standard registry operator count = %d, want 104", got)
 	}
 	for _, name := range []string{
 		"dup", "add", "dict", "def", "load", "store", "systemdict",
 		"userdict", "exec", "if", "ifelse", "repeat", "loop",
-		"read", "write", "closefile",
+		"read", "write", "closefile", "readhexstring", "readline",
 		"array", "get", "put", "search", "eq", "bitshift", "sqrt", "atan", "exp", "rand", "srand", "rrand", "for", "forall",
 		"readonly", "noaccess", "xcheck", "rcheck", "wcheck", "token", "cvi", "cvr", "cvn",
 	} {
@@ -29538,5 +29538,143 @@ func TestFileAccessCheckOperatorsRejectMalformedFileAtomically(t *testing.T) {
 				t.Fatalf("operand after error = %#v, err=%v; want %#v", got, err, malformed)
 			}
 		})
+	}
+}
+
+
+func TestReadHexStringOperatorBoundaries(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(8, 4, 100)
+	if err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, registry, 32)
+	if err != nil { t.Fatal(err) }
+	execute := func(file *object.File, target *object.String) (object.Object, object.Object, error) {
+		t.Helper()
+		context.OperandStack.values = nil
+		if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil { t.Fatal(err) }
+		if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: target}); err != nil { t.Fatal(err) }
+		err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "readhexstring", Executable: true}}})
+		if err != nil { return object.Object{}, object.Object{}, err }
+		flag, err := context.OperandStack.Pop()
+		if err != nil { return object.Object{}, object.Object{}, err }
+		result, err := context.OperandStack.Pop()
+		return result, flag, err
+	}
+
+	t.Run("whitespace lowercase and full buffer", func(t *testing.T) {
+		file, _ := object.NewFile(strings.NewReader(" 41\t42\n4f"), nil, nil, object.FileReadOnly)
+		result, flag, err := execute(file, object.NewString(make([]byte, 2)))
+		if err != nil { t.Fatal(err) }
+		got, err := result.Value.(*object.String).Bytes()
+		if err != nil || !bytes.Equal(got, []byte("AB")) { t.Fatalf("decoded = %x, %v; want 4142", got, err) }
+		if flag.Kind != object.BooleanKind || flag.Value != true { t.Fatalf("completion = %#v; want true", flag) }
+		next, err := readStreamByte(file, "test")
+		if err != nil || next != '4' { t.Fatalf("remaining stream = %q, %v; want '4'", next, err) }
+	})
+	t.Run("odd nibble padded at EOF", func(t *testing.T) {
+		file, _ := object.NewFile(strings.NewReader("F"), nil, nil, object.FileReadOnly)
+		result, flag, err := execute(file, object.NewString(make([]byte, 2)))
+		if err != nil { t.Fatal(err) }
+		got, _ := result.Value.(*object.String).Bytes()
+		if !bytes.Equal(got, []byte{0xf0}) { t.Fatalf("odd nibble result = %x; want f0", got) }
+		if flag.Value != false { t.Fatalf("completion = %#v; want false", flag) }
+	})
+	t.Run("invalid digit preserves operands and target", func(t *testing.T) {
+		file, _ := object.NewFile(strings.NewReader("4G"), nil, nil, object.FileReadOnly)
+		target := object.StringFromText("zz")
+		context.OperandStack.values = nil
+		_ = context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file})
+		_ = context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: target})
+		before := append([]object.Object(nil), context.OperandStack.values...)
+		if err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "readhexstring", Executable: true}}}); err == nil {
+			t.Fatal("invalid hexadecimal digit succeeded")
+		}
+		if !reflect.DeepEqual(context.OperandStack.values, before) { t.Fatal("operand stack changed after invalid digit") }
+		got, _ := target.Bytes()
+		if string(got) != "zz" { t.Fatalf("target changed to %q", got) }
+	})
+	t.Run("read-only target rejected", func(t *testing.T) {
+		file, _ := object.NewFile(strings.NewReader("41"), nil, nil, object.FileReadOnly)
+		target := object.StringFromText("x")
+		if err := target.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
+		context.OperandStack.values = nil
+		_ = context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file})
+		_ = context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: target})
+		before := append([]object.Object(nil), context.OperandStack.values...)
+		if err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "readhexstring", Executable: true}}}); err == nil {
+			t.Fatal("read-only target accepted")
+		}
+		if !reflect.DeepEqual(context.OperandStack.values, before) { t.Fatal("operand stack changed after access error") }
+	})
+}
+
+func TestReadLineOperatorTerminatorsAndBoundaries(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(8, 4, 100)
+	if err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, registry, 32)
+	if err != nil { t.Fatal(err) }
+	file, err := object.NewFile(strings.NewReader("first\r\n\rsecond\nlast"), nil, nil, object.FileReadOnly)
+	if err != nil { t.Fatal(err) }
+	readLine := func(capacity int) (string, bool, error) {
+		t.Helper()
+		context.OperandStack.values = nil
+		target := object.NewString(make([]byte, capacity))
+		if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil { t.Fatal(err) }
+		if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: target}); err != nil { t.Fatal(err) }
+		err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "readline", Executable: true}}})
+		if err != nil { return "", false, err }
+		flag, err := context.OperandStack.Pop()
+		if err != nil { return "", false, err }
+		result, err := context.OperandStack.Pop()
+		if err != nil { return "", false, err }
+		data, err := result.Value.(*object.String).Bytes()
+		if err != nil { return "", false, err }
+		return string(data), flag.Value.(bool), nil
+	}
+	for _, tc := range []struct{ want string; terminated bool }{
+		{want:"first", terminated:true},
+		{want:"", terminated:true},
+		{want:"second", terminated:true},
+		{want:"last", terminated:false},
+	} {
+		got, terminated, err := readLine(16)
+		if err != nil { t.Fatal(err) }
+		if got != tc.want || terminated != tc.terminated {
+			t.Fatalf("readline = %q, %v; want %q, %v", got, terminated, tc.want, tc.terminated)
+		}
+	}
+}
+
+func TestReadLinePreservesByteAfterBareCRAndStopsAtBufferLimit(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(8, 4, 100)
+	if err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, registry, 32)
+	if err != nil { t.Fatal(err) }
+	file, err := object.NewFile(strings.NewReader("abcdef\rZ\n"), nil, nil, object.FileReadOnly)
+	if err != nil { t.Fatal(err) }
+	readLine := func(capacity int) (string, bool) {
+		t.Helper()
+		context.OperandStack.values = nil
+		target := object.NewString(make([]byte, capacity))
+		_ = context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file})
+		_ = context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: target})
+		if err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "readline", Executable: true}}}); err != nil { t.Fatal(err) }
+		flag, _ := context.OperandStack.Pop()
+		result, _ := context.OperandStack.Pop()
+		data, _ := result.Value.(*object.String).Bytes()
+		return string(data), flag.Value.(bool)
+	}
+	if got, terminated := readLine(3); got != "abc" || terminated {
+		t.Fatalf("truncated line = %q, %v; want abc, false", got, terminated)
+	}
+	if got, terminated := readLine(8); got != "def" || !terminated {
+		t.Fatalf("remainder line = %q, %v; want def, true", got, terminated)
+	}
+	if got, terminated := readLine(8); got != "Z" || !terminated {
+		t.Fatalf("byte after bare CR = %q, %v; want Z, true", got, terminated)
 	}
 }
