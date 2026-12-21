@@ -31239,3 +31239,46 @@ func TestBytesAvailableCountsUnreadByteAfterDeferredEOF(t *testing.T) {
 	}
 	query(-1)
 }
+
+
+func TestReadLineBareCRAtEOFTerminatesAndClosesFile(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(4, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	file, err := object.NewFile(strings.NewReader("tail\\r"), nil, nil, object.FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	target := object.NewString(make([]byte, 8))
+	if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: target}); err != nil {
+		t.Fatal(err)
+	}
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "readline", Executable: true}}}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("readline with bare CR at EOF: %v", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("readline stack depth = %d; want 2", context.OperandStack.Len())
+	}
+	flag := context.OperandStack.values[1]
+	result := context.OperandStack.values[0]
+	if flag.Kind != object.BooleanKind || flag.Value != true {
+		t.Fatalf("readline terminated flag = %#v; want true", flag)
+	}
+	got, err := result.Value.(*object.String).Text()
+	if err != nil || got != "tail" {
+		t.Fatalf("readline result = %q, %v; want tail", got, err)
+	}
+	if !file.IsClosed() {
+		t.Fatal("readline did not finalize the file after observing EOF while checking CRLF")
+	}
+}
