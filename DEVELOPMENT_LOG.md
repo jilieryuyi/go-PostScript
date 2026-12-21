@@ -3421,3 +3421,11 @@
 - Reused vm/vm_test.go; no new test file/helper.
 - Plan: docs/plans/2026-12-21-file-token-binary-payload-boundaries-increment-1646.md.
 - Hosted CI validation pending.
+
+
+## 2026-12-21 — Increment 1647: file token Binary Object Sequence boundaries
+- Added a normal-header BOS fixture containing one literal integer record to the existing VM file-token tests.
+- Asserted one-element array conversion, integer value 42, true result flag, and preservation of the first byte after the declared sequence.
+- Reused vm/vm_test.go; no additional test file/helper.
+- Plan: docs/plans/2026-12-21-file-token-bos-boundaries-increment-1647.md.
+- Hosted CI validation pending.
