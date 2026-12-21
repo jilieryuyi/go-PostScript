@@ -3298,5 +3298,5 @@
 - [x] Cover executable object kinds and array/string/dictionary access modes in vm/vm_test.go.
 - [x] Verify malformed composite operands remain on the operand stack after errors.
 - [x] Verify scalar access-check defaults and reject stray scalar Executable flags in xcheck.
-- [ ] Hosted CI acceptance: formatting, full tests, Race, three Fuzz targets, Vet, and Lexer/Parser 100% statement coverage.
+- [x] CI #4183 (run 50757044767, source commit ef7212e5) passed formatting, full tests, Race, three Fuzz targets, Vet, and Lexer/Parser 100% statement coverage.
 - Plan: docs/plans/2026-12-21-postscript-executable-access-checks-increment-1591.md.
