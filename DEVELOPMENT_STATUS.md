@@ -447,3 +447,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage.
 - [ ] CI run for source commit 9ff82fa7b914476c2de3c642c5aec0eaecc43839 pending lookup.
 - Latest source commit: 9ff82fa7b914476c2de3c642c5aec0eaecc43839.
+
+
+## Increment 1779 — IMPLEMENTED / VALIDATION PENDING
+- [x] Covered one concrete object passed as reader, writer, and closer for a ReadWrite File.
+- [x] Verified sharedIO detection, Flush-before-Close publication, and exactly one call to each endpoint lifecycle method.
+- [x] Verified Close does not drain input, releases all interface references and shared identity state, and remains idempotent.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage.
+- [ ] CI run for source commit 92d4a1ec8f8b4343a2afa78fad59ad798647914e pending lookup.
+- Latest source commit: 92d4a1ec8f8b4343a2afa78fad59ad798647914e.
