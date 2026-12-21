@@ -6294,3 +6294,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI acceptance for source SHA a484cbcdc2e33b04c3c6789118527212eeae9217.
 - Plan archive: docs/plans/2026-12-22-aliased-string-putinterval-failure-atomicity-increment-1987.md.
+
+
+## Increment 1988 — Cross-type composite putinterval rejection
+- [x] Audited putinterval dispatch: Array/Procedure destinations require array-like sources; String destinations require String sources.
+- [x] Added Array destination + String source regression test.
+- [x] Added String destination + Array source regression test.
+- [x] Asserted type mismatch failures preserve the operand stack and destination contents.
+- [x] Kept coverage in vm/vm_test.go; no new test file and no production change.
+- [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI terminal result for source SHA f239f483b6eef96e49ebbf8cda292fd6e6c32a36.
+- Plan archive: docs/plans/2026-12-22-cross-type-putinterval-rejection-increment-1988.md.
