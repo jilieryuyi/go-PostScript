@@ -6131,3 +6131,12 @@
 - Reused `vm/vm_test.go`; no production change or additional test file.
 - Followed the test commit with formatting-only commit `4fa9f11c697f39a9a1d673de098e210c5ede8a57` to normalize the new test declaration spacing.
 - Runtime tests have not been executed; hosted CI for the final source SHA is queued, with no Runner steps yet.
+
+
+## 2026-12-22 — Increment 2036
+- Audited basic operand-stack operators dup, exch, and count.
+- Added full-capacity failure tests for dup and count, asserting ErrStackOverflow and exact stack preservation.
+- Added exch underflow atomicity coverage.
+- Added exact-capacity exch coverage with a composite array, reference identity, and Executable metadata.
+- Reused vm/vm_test.go; no production change or additional test file.
+- Runtime validation has not been executed; hosted CI terminal result remains pending.
