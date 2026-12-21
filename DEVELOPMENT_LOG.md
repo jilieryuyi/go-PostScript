@@ -4437,3 +4437,12 @@
 - Reused the existing shared-endpoint fixture and test section in object/object_test.go; no production change or new test file.
 - Formatting, local test gates, and hosted CI validation remain pending.
 - Plan: docs/plans/2026-12-21-object-file-shared-write-zero-progress-eof-increment-1764.md.
+
+
+## 2026-12-21 — Increment 1765: ReadWrite Flush retry after transient input-discard failure
+- Audited Flush phase ordering: ReadWrite output is flushed before buffered input is discarded; an input discard failure must leave the file usable and wrapper input state intact for retry.
+- Added a transient buffered-reader fixture and regression. The first Flush succeeds on output but returns the one-shot input discard error; the second Flush retries both phases and drains the stream.
+- Verified the file remains open after failure and reads report EOF after successful retry.
+- Reused object/object_test.go and kept the helper beside existing discard-reader helpers; no production change or extra test file.
+- Formatting, local test gates, and hosted CI validation remain pending.
+- Plan: docs/plans/2026-12-21-object-file-readwrite-flush-retry-after-discard-error-increment-1765.md.
