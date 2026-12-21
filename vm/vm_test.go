@@ -31867,6 +31867,7 @@ func TestFileStringReadersPropagateDeferredReaderErrorsAtomically(t *testing.T) 
 		{name: "readstring", operator: "readstring", input: []byte("A")},
 		{name: "readhexstring", operator: "readhexstring", input: []byte("4")},
 		{name: "readline", operator: "readline", input: []byte("A")},
+		{name: "readline bare CR lookahead", operator: "readline", input: []byte("A\r")},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			readErr := errors.New("deferred stream failure")
