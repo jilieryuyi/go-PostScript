@@ -4226,3 +4226,11 @@
 - [ ] gofmt and test/analysis gates.
 - [ ] Hosted CI reconciliation.
 - Plan: docs/plans/2026-12-21-vm-token-partial-eof-close-error-increment-1703.md.
+
+
+## Increment 1704 — IMPLEMENTED / CI PENDING
+- [x] Added token → readline deferred-EOF close-error regression.
+- [x] Covered token success, delayed EOF close, readline atomicity, retry, and exactly-once closer.
+- [ ] gofmt and test/analysis gates.
+- [ ] Hosted CI reconciliation.
+- Plan: docs/plans/2026-12-21-vm-token-readline-deferred-eof-close-error-increment-1704.md.
