@@ -5737,3 +5737,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [ ] Validation pending; no local Go execution is claimed.
 - Test commit: 37fa9cef5c88f37baa7350d2ed1c4b69a3ea4cc9; production commits: bf7ae86a86e453954f1821ecc2495f5d08e5cded, cad76fdd6931d534a45219948ef03b848d60ac60; archive: docs/plans/2026-12-22-composite-empty-snapshots-increment-1930.md.
+
+
+## Increment 1931 — Empty range-write boundary matrix
+- [x] Audited Array/String PutRange: zero-length writes at valid boundaries are no-ops and preserve contents.
+- [x] Expanded the existing boundary regression to test both nil and non-nil empty input slices at each valid boundary for Array and String.
+- [x] Reused object/object_test.go; no extra test file.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [ ] Validation pending; no local Go execution is claimed.
+- Test commit: 3aaa7ce9ae04bfc085ba02785c3877a0db07d5e5; archive: docs/plans/2026-12-22-composite-empty-range-writes-increment-1931.md.
