@@ -2960,7 +2960,7 @@ func operatorGetInterval(c *ExecutionContext) error {
 			}
 			result = object.Object{Kind: object.ArrayKind, Value: view}
 		} else if container.Kind == object.ProcedureKind {
-			view, err := object.ArrayView(container.Children[start:start+count], procedureAccess(container))
+			view, err := object.ArrayViewForIdentity(container.Children[start:start+count], container.Identity)
 			if err != nil {
 				return err
 			}
