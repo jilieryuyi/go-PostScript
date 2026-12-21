@@ -32270,3 +32270,50 @@ func TestTokenFileOperatorBOSEmptyArrayIgnoresOffset(t *testing.T) {
 		t.Fatalf("byte after empty BOS array = %q, err=%v; want x", next, err)
 	}
 }
+
+
+func TestTokenFileOperatorBOSAtEOFReturnsFalseOnNextRead(t *testing.T) {
+	source := []byte{128, 1, 0, 12, 1, 0, 0, 0, 0, 0, 0, 42}
+	file, err := object.NewFile(bytes.NewReader(source), nil, nil, object.FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(6, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+	readNext := func() {
+		t.Helper()
+		if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+			t.Fatal(err)
+		}
+		if err := interpreter.Execute(program); err != nil {
+			t.Fatalf("file token at BOS/EOF boundary: %v", err)
+		}
+	}
+	readNext()
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("stack after BOS = %d; want 2", context.OperandStack.Len())
+	}
+	first, firstFlag := context.OperandStack.values[0], context.OperandStack.values[1]
+	if first.Kind != object.ArrayKind || len(first.Children) != 1 ||
+		first.Children[0].Kind != object.IntegerKind || first.Children[0].Value != int64(42) ||
+		firstFlag.Kind != object.BooleanKind || firstFlag.Value != true {
+		t.Fatalf("BOS result = %#v / %#v; want integer 42 / true", first, firstFlag)
+	}
+	readNext()
+	if context.OperandStack.Len() != 3 {
+		t.Fatalf("stack after EOF token = %d; want 3", context.OperandStack.Len())
+	}
+	if got := context.OperandStack.values[2]; got.Kind != object.BooleanKind || got.Value != false {
+		t.Fatalf("EOF token result = %#v; want false", got)
+	}
+	if file.IsClosed() {
+		t.Fatal("file token unexpectedly closed file after clean EOF")
+	}
+}

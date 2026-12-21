@@ -3555,3 +3555,14 @@
 - [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
 - [ ] Reconcile hosted CI and fix evidenced failures without stopping development.
 - Plan: docs/plans/2026-12-21-file-token-bos-empty-array-offset-increment-1657.md.
+
+
+## Increment 1658 — BOS exact-EOF file-token boundary
+- [x] Cover a BOS sequence ending exactly at physical EOF.
+- [x] Assert successful first token result and true flag.
+- [x] Assert next token returns false while prior stack results remain intact.
+- [x] Assert clean EOF does not close the file.
+- [x] Reuse vm/vm_test.go; no new test file/helper.
+- [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
+- [ ] Reconcile hosted CI and fix evidenced failures without stopping development.
+- Plan: docs/plans/2026-12-21-file-token-bos-exact-eof-increment-1658.md.
