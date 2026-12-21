@@ -7616,3 +7616,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Inspect hosted CI and repair evidenced failures; continue development if CI is queued or fails.
 - Status: test commit `6e465b0`; hosted validation pending.
 - Plan: `docs/plans/2026-12-21-bos-header-all-cursor-parity-increment-1681.md`.
+
+
+## Increment 1682 — Recovery across consecutive malformed BOS sequences
+- [x] Add a staged recovery scenario with two malformed BOS records separated by recoverable PostScript text and followed by a valid BOS.
+- [x] Exercise normal and extended headers across all four BOS encodings.
+- [x] Verify each malformed-record error position and payload-boundary cursor.
+- [x] Verify recovery through `Next()` and resumed `All()`, including the final valid BOS object and EOF.
+- [x] Keep tests in `lexer/lexer_test.go`; no new test file.
+- [ ] Run gofmt, focused tests, full tests, Race, configured Fuzz jobs, Vet, and Lexer/Parser coverage gates.
+- [ ] Inspect hosted CI and repair evidenced failures; do not stop development for queued/failed runs.
+- Status: test commits `08de716` and `dbcbcb4` (staged recovery assertion correction); hosted validation pending.
+- Plan: `docs/plans/2026-12-21-bos-consecutive-malformed-recovery-increment-1682.md`.
