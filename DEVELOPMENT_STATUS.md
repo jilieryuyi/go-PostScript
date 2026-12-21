@@ -601,3 +601,5 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Asserted subsequent read observes EOF and invokes Close exactly once.
 - [ ] Local formatting, focused/full tests, race, configured fuzz, Vet, and coverage (not run in this GitHub-only editing path).
 - [ ] Hosted CI execution and failure remediation.
+- CI runs #5161 and #5162 for Increment 1795 test commits are queued; no hosted test result is available yet.
+- Source commits: 267acba353a77c8c0a36fdbf99a885ab35d26587, e5de594d2917f72078cc5bda536930bd363ccd55.
