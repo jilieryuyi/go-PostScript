@@ -4382,3 +4382,12 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Reconcile hosted CI and repair any evidenced failures.
 - Plan: docs/plans/2026-12-21-object-file-writer-failure-unread-state-increment-1754.md.
+
+
+## Increment 1755 — Concurrent Close idempotence
+- [x] Add a blocking closer fixture to coordinate overlapping Close calls.
+- [x] Verify concurrent Close calls both return successfully while the underlying closer is invoked exactly once.
+- [x] Keep lifecycle concurrency coverage in object/object_test.go.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Reconcile hosted CI and repair any evidenced failures.
+- Plan: docs/plans/2026-12-21-object-file-concurrent-close-increment-1755.md.
