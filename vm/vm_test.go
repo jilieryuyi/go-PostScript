@@ -39502,3 +39502,40 @@ func TestExecuteRestoresPreClearScopeAfterBeginClearBeginFailure(t *testing.T) {
 	if err := interpreter.Execute(&object.Program{Objects: []object.Object{name("increment_1913_clear_scope_sentinel")}}); err != nil { t.Fatalf("interpreter reuse after rollback: %v", err) }
 	if got, err := context.OperandStack.Pop(); err != nil || got.Kind != want.Kind || got.Value != want.Value { t.Fatalf("lookup after interpreter reuse = %#v, %v; want %#v", got, err, want) }
 }
+
+
+func TestExecuteRestoresPermanentMetadataAfterLaterExecutionFailure(t *testing.T) {
+	context, err := NewExecutionContext(8, 5, 40)
+	if err != nil { t.Fatal(err) }
+	registry := NewOperatorRegistry()
+	replacement, err := object.NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+	if err := registry.Register("increment-1914-corrupt-permanent-metadata", func(active *ExecutionContext) error {
+		active.SystemDictionary = replacement
+		active.UserDictionary = replacement
+		active.userDictionaryIdentity = replacement
+		return nil
+	}); err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, registry, 12)
+	if err != nil { t.Fatal(err) }
+
+	system, user, userIdentity := context.SystemDictionary, context.UserDictionary, context.userDictionaryIdentity
+	entry := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "increment-1914-corrupt-permanent-metadata"},
+		{Kind: object.NameKind, Value: "missing_after_permanent_metadata_mutation_1914", Executable: true},
+	}})
+	if !errors.Is(err, ErrUndefinedName) { t.Fatalf("Execute after metadata mutation = %v, want ErrUndefinedName", err) }
+	if context.SystemDictionary != system || context.UserDictionary != user || context.userDictionaryIdentity != userIdentity {
+		t.Fatal("permanent dictionary metadata was not restored after later execution failure")
+	}
+	if len(context.DictionaryStack.values) != len(entry) { t.Fatalf("dictionary depth after rollback = %d, want %d", len(context.DictionaryStack.values), len(entry)) }
+	for index, dictionary := range entry {
+		if context.DictionaryStack.values[index] != dictionary { t.Fatalf("dictionary entry %d after rollback = %p, want %p", index, context.DictionaryStack.values[index], dictionary) }
+	}
+	if current, err := context.DictionaryStack.Current(); err != nil || current != user { t.Fatalf("Current after rollback = %p, %v; want original userdict %p", current, err, user) }
+	if context.ExecutionStack != nil || interpreter.ExecutionStack.Len() != 0 || context.executionGuard.isActive() { t.Fatal("failed metadata transaction retained execution resources") }
+
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.IntegerKind, Value: int64(1914)}}}); err != nil { t.Fatalf("interpreter reuse after metadata rollback: %v", err) }
+	if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(1914) { t.Fatalf("interpreter reuse result = %#v, %v; want 1914", got, err) }
+}
