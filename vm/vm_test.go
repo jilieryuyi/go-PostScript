@@ -4126,6 +4126,65 @@ func TestCVSWritesBoundedBufferAndReturnsPrefixView(t *testing.T) {
 	}
 }
 
+func TestCVSFormatsSupportedScalarAndNameObjects(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		name  string
+		value object.Object
+		want  string
+	}{
+		{name: "null", value: object.Object{Kind: object.NullKind}, want: "null"},
+		{name: "integer", value: object.Object{Kind: object.IntegerKind, Value: int64(-42)}, want: "-42"},
+		{name: "real", value: object.Object{Kind: object.RealKind, Value: float64(1.25)}, want: "1.25"},
+		{name: "negative zero", value: object.Object{Kind: object.RealKind, Value: math.Copysign(0, -1)}, want: "-0"},
+		{name: "NaN", value: object.Object{Kind: object.RealKind, Value: math.NaN()}, want: "NaN"},
+		{name: "positive infinity", value: object.Object{Kind: object.RealKind, Value: math.Inf(1)}, want: "Infinity"},
+		{name: "negative infinity", value: object.Object{Kind: object.RealKind, Value: math.Inf(-1)}, want: "-Infinity"},
+		{name: "true", value: object.Object{Kind: object.BooleanKind, Value: true}, want: "true"},
+		{name: "false", value: object.Object{Kind: object.BooleanKind, Value: false}, want: "false"},
+		{name: "executable name", value: object.Object{Kind: object.NameKind, Value: "alpha"}, want: "alpha"},
+		{name: "immediate name", value: object.Object{Kind: object.ImmediateNameKind, Value: "alpha"}, want: "alpha"},
+		{name: "literal name", value: object.Object{Kind: object.LiteralNameKind, Value: "alpha"}, want: "/alpha"},
+		{name: "string bytes", value: object.Object{Kind: object.StringKind, Value: object.StringFromText("a b")}, want: "a b"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			context, err := NewExecutionContext(4, 2, 20)
+			if err != nil {
+				t.Fatal(err)
+			}
+			buffer := object.StringFromText(strings.Repeat(".", 32))
+			if err := context.OperandStack.Push(tc.value); err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: buffer}); err != nil {
+				t.Fatal(err)
+			}
+			if err := registry.Execute("cvs", context); err != nil {
+				t.Fatalf("cvs: %v", err)
+			}
+			if context.OperandStack.Len() != 1 {
+				t.Fatalf("cvs stack depth = %d; want 1", context.OperandStack.Len())
+			}
+			result, err := context.OperandStack.Peek(0)
+			if err != nil || result.Kind != object.StringKind {
+				t.Fatalf("cvs result = %#v, %v", result, err)
+			}
+			view := result.Value.(*object.String)
+			if got, err := view.Text(); err != nil || got != tc.want {
+				t.Fatalf("cvs text = %q, %v; want %q", got, err, tc.want)
+			}
+			if view.Len() != len(tc.want) {
+				t.Fatalf("cvs view length = %d; want %d", view.Len(), len(tc.want))
+			}
+			whole, err := buffer.Text()
+			if err != nil || whole != tc.want+strings.Repeat(".", 32-len(tc.want)) {
+				t.Fatalf("cvs backing buffer = %q, %v", whole, err)
+			}
+		})
+	}
+}
+
 func TestCVRSFormatsRadicesAndSignedMinimum(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	tests := []struct {
