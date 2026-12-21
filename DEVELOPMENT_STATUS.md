@@ -3047,3 +3047,8 @@
 - [x] Added positive ReadOnly array and string get regression cases.
 - [x] Reused vm/vm_test.go; no production code changed.
 - [ ] Hosted CI acceptance pending.
+
+## Increment 1568 — IMPLEMENTED / CI PENDING
+- [x] getinterval and putinterval now return descriptive errors for nil contexts or missing operand stacks.
+- [x] Added consolidated direct-call regression coverage in vm/vm_test.go.
+- [ ] Hosted CI acceptance pending.

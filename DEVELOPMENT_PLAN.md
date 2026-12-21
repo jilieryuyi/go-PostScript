@@ -2670,3 +2670,10 @@
 - [x] Keep the tests consolidated; no new test file and no production behavior change.
 - [ ] Verify hosted formatting, full tests, race, fuzz, and vet.
 - Plan: docs/plans/2026-12-21-postscript-readonly-composite-get-increment-1567.md.
+
+## Increment 1568 — interval operator incomplete-context safety
+- [x] Audit getinterval and putinterval direct-call preconditions.
+- [x] Add nil execution-context and missing operand-stack guards to both operators.
+- [x] Add paired regression tests to existing vm/vm_test.go; no new test file.
+- [ ] Verify hosted formatting, full tests, race, fuzz, and vet.
+- Plan: docs/plans/2026-12-21-postscript-interval-context-guards-increment-1568.md.
