@@ -2492,3 +2492,12 @@
 - [x] Kept tests in existing `vm/vm_test.go`.
 - [ ] Hosted CI acceptance on final main SHA.
 - Plan: `docs/plans/2026-12-21-postscript-trigonometric-angle-semantics-increment-1549.md`.
+
+
+### Increment 1550 — IMPLEMENTED / CI PENDING
+- [x] Added index tests for top/deepest valid entries, out-of-range and malformed indices.
+- [x] Added roll tests for zero/one count, signed and repeated rotations, and MinInt64/MaxInt64 shifts.
+- [x] Added failure-atomicity checks for invalid counts and malformed/noninteger operands.
+- [x] Reused existing `vm/vm_test.go`; no new test file.
+- [ ] Hosted CI acceptance on final main SHA.
+- Plan: `docs/plans/2026-12-21-postscript-index-roll-boundaries-increment-1550.md`.
