@@ -5581,3 +5581,13 @@
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [ ] Validation pending; no local Go execution is claimed.
 - Plan archive: docs/plans/2026-12-22-nested-dictionary-stack-replacement-increment-1893.md.
+
+
+## Increment 1894 — Nested execution-stack replacement rollback isolation
+- [x] Added a regression in existing vm/vm_test.go where a nested interpreter replaces its context ExecutionStack.
+- [x] Verifies nested Execute rejects the replacement, restores both original context stack identities, and leaves the outer execution unaffected.
+- [x] Checks replacement-stack sentinel integrity, original stack emptiness, guard release, and independent operand results.
+- [x] Reused existing VM test file; no production change and no new test file.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [ ] Validation pending; no local Go execution is claimed.
+- Plan archive: docs/plans/2026-12-22-nested-execution-stack-replacement-increment-1894.md.

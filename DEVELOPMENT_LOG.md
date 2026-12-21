@@ -5193,3 +5193,10 @@
 - Added a regression where the nested operator replaces its DictionaryStack and both permanent dictionary pointers; nested Execute must reject the mutation and restore its original context state.
 - Asserted the outer context remains unchanged and continues execution, both permanent stacks retain their base depth, both guards release, execution stacks clear, and temporary context attachments are restored.
 - Reused vm/vm_test.go; no production change or new test file. Local execution and hosted CI remain pending.
+
+
+## 2026-12-22 — Increment 1894: nested execution-stack replacement isolation
+- Audited nested independent-context execution-stack identity rollback.
+- Added a regression where a nested operator swaps its context ExecutionStack and seeds the replacement with a sentinel; nested Execute must reject the change and restore the original stack attachment.
+- Asserted the outer interpreter continues, both original interpreter stacks are clean, both guards release, replacement sentinel remains intact, and operand results remain isolated.
+- Reused vm/vm_test.go; no production change or new test file. Local execution and hosted CI remain pending.
