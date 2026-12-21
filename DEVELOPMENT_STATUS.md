@@ -1760,3 +1760,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Regression verifies the root procedure is unchanged after nested validation failure.
 - [ ] gofmt, Go tests, Race, Fuzz, Vet, coverage, and hosted CI remain pending.
 - Plan: `docs/plans/2026-12-22-bind-nested-procedure-payload-validation-increment-1965.md`.
+
+
+## Increment 1966 — IMPLEMENTED / CI PENDING
+- [x] cvlit rejects identity-bearing ProcedureKind values with nil Children before conversion.
+- [x] Regression checks malformed source operand remains unchanged.
+- [ ] gofmt, Go tests, Race, Fuzz, Vet, coverage, and hosted CI remain pending.
+- Plan: `docs/plans/2026-12-22-cvlit-procedure-payload-validation-increment-1966.md`.

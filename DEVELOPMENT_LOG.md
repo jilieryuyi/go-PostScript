@@ -5655,3 +5655,11 @@
 - 在现有 vm/vm_test.go 增加回归，验证失败时根操作数保持不变。
 - 本轮未执行本地 gofmt/测试，等待 CI。
 - 计划：`docs/plans/2026-12-22-bind-nested-procedure-payload-validation-increment-1965.md`。
+
+
+## 2026-12-22 — Increment 1966: cvlit procedure payload validation
+- 审计发现 cvlit 会将 ProcedureKind 的 Children 直接交给 ArrayFrom；identity-bearing过程 Children 为 nil 时会被静默转换成空数组。
+- 在转换前增加payload校验，保留无 Identity 的 legacy空过程兼容。
+- 在现有 vm/vm_test.go 增加失败与操作数保留回归。
+- 本轮未执行本地 gofmt/测试，等待 CI。
+- 计划：`docs/plans/2026-12-22-cvlit-procedure-payload-validation-increment-1966.md`。

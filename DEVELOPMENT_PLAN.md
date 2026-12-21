@@ -6080,3 +6080,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Preserve legacy empty-procedure compatibility and add operand-preservation regression.
 - [ ] Formatting, Go tests, Race, Fuzz, Vet, coverage, hosted CI.
 - Plan: `docs/plans/2026-12-22-bind-nested-procedure-payload-validation-increment-1965.md`.
+
+
+## Increment 1966 — cvlit procedure payload validation
+- [x] Reject identity-bearing malformed procedures before converting them to literal arrays.
+- [x] Add regression for error and operand preservation.
+- [ ] Formatting, Go tests, Race, Fuzz, Vet, coverage, hosted CI.
+- Plan: `docs/plans/2026-12-22-cvlit-procedure-payload-validation-increment-1966.md`.
