@@ -4745,3 +4745,4 @@
 - Verified readstring returns an empty substring and false, then closes the file exactly once.
 - Kept the regression in the existing VM test file; no extra test file or production changes.
 - Validation and hosted CI remain pending; no test success is claimed.
+- Source commits: ed8982957cfe4f51179a9734e504881f71a37e4e (test), aa9ead1574f69b8abbf18ac2f812548186cd8223 (formatting); CI queued.
