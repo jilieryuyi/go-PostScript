@@ -7583,3 +7583,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Inspect hosted CI and repair evidenced failures.
 - Status: source commit `254c201`; validation pending.
 - Plan: `docs/plans/2026-12-21-bos-resolver-late-record-rollback-increment-1678.md`.
+
+### Increment 1679 — BOS array/character-data overlap recovery parity
+- [x] Extend the existing invalid array-reference cases that start in or cross into character-data storage with `All()` assertions.
+- [x] Cover both layouts across all four BOS encoding variants.
+- [x] Verify no partial tokens, preserved payload-boundary cursor, and untouched payload bytes.
+- [x] Keep coverage in `lexer/lexer_test.go`; no new test file.
+- [ ] Run gofmt, focused tests, full tests, Race, Fuzz, Vet, and Lexer/Parser coverage gates.
+- [ ] Inspect hosted CI and repair evidenced failures.
+- Status: source commits `19a5df8` and `08fff11`; validation pending.
+- Plan: `docs/plans/2026-12-21-bos-array-character-overlap-recovery-increment-1679.md`.
