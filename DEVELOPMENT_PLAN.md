@@ -5377,3 +5377,11 @@
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [ ] Hosted Go CI for test commit `9c8859a0` is not yet listed (commit status `pending`, zero statuses); recheck queue propagation. CI #5266 for Increment 1870 was previously queued.
 - Plan: `docs/plans/2026-12-22-shared-readwrite-close-joined-partial-flush-increment-1871.md`. Regression test committed; validation pending.
+
+
+## Increment 1872 — Close preserves a lone partial shared Flush error
+- [x] Add a regression test beside existing File Close tests, reusing `sharedFlushAppendStream`.
+- [x] Verify Close returns the Flush error when endpoint Close succeeds, while still invoking endpoint Close exactly once.
+- [x] Verify partial publication, no input draining, terminal state cleanup, and idempotent repeated Close.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- Plan: `docs/plans/2026-12-22-shared-readwrite-close-single-partial-flush-error-increment-1872.md`. Regression test committed; validation pending.
