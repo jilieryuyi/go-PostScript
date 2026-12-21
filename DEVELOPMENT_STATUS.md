@@ -3718,3 +3718,12 @@
 - [x] Reused vm/vm_test.go and the existing vmDataAndErrorReader helper.
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-readline-cr-lookahead-deferred-eof-increment-1637.md.
+
+
+## Increment 1638 — IMPLEMENTED / CI PENDING
+- [x] Added token file-comment coverage for LF, bare CR, and CRLF terminators.
+- [x] Verified following token and unread next byte for each line-ending form.
+- [x] Added trailing-comment EOF coverage for false result and exactly-once close.
+- [x] Reused vm/vm_test.go and vmCountingCloser.
+- [ ] Hosted CI acceptance and any required fixes.
+- Plan: docs/plans/2026-12-21-token-comment-line-endings-eof-increment-1638.md.
