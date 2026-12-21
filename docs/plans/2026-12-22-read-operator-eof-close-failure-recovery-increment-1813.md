@@ -5,7 +5,7 @@ Audit and lock down the interaction between automatic input-file closure at EOF 
 
 ## Scope
 - Extend the existing file-stream operator tests in `vm/vm_test.go`; do not create a new test file.
-- Cover `read`, `readstring`, and `readhexstring` using readers that reach EOF and a closer that fails exactly once.
+- Cover `read`, `readstring`, `readhexstring`, and `readline` using readers that reach EOF and a closer that fails exactly once.
 - Assert the first close error is surfaced, the file is terminally closed, host Close is attempted exactly once, and operands / destination strings follow the operator's documented atomicity contract.
 - Retry the same operator against the closed readable file and verify stable EOF behavior without a second host Close.
 - Inspect whether the observed behavior matches PLRM file semantics before changing production code; preserve errors with `errors.Is`.
@@ -16,8 +16,9 @@ Audit and lock down the interaction between automatic input-file closure at EOF 
 - [x] Confirmed `object.File.Close` transitions to terminal closed state and releases endpoints even when the host closer fails.
 - [x] Add grouped `readstring` / `readhexstring` EOF-close-failure recovery cases to `vm/vm_test.go`.
 - [x] Add `read` EOF-close-failure coverage, including the successful final byte, surfaced close error, unchanged operand stack, and stable retry EOF result.
+- [x] Add `readline` EOF-close-failure coverage, asserting atomic target preservation and stable empty-substring / false retry result.
 - [ ] Run gofmt and focused/full Go tests.
 - [ ] Run race, configured fuzz, vet, and lexer/parser coverage gates.
 - [ ] Inspect and remediate hosted CI results.
 
-Status: all three read operators have regression coverage committed (`1e7e412`, `48426bb`, `2d53a2b`); implementation complete, validation pending.
+Status: all four read operators have regression coverage committed (`1e7e412`, `48426bb`, `2d53a2b`, `b4f49c7`); implementation complete, validation pending.
