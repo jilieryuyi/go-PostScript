@@ -28722,8 +28722,8 @@ func TestForallEmptyCompositesAndExitControlFlow(t *testing.T) {
 			interpreter, _ := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
 			if err := interpreter.Execute(&object.Program{Objects: []object.Object{
 				tc.value,
-					{Kind: object.ProcedureKind},
-					{Kind: object.NameKind, Value: "forall", Executable: true},
+				{Kind: object.ProcedureKind},
+				{Kind: object.NameKind, Value: "forall", Executable: true},
 			}}); err != nil {
 				t.Fatal(err)
 			}
