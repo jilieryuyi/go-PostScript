@@ -4284,3 +4284,11 @@
 - [ ] gofmt and test/analysis gates.
 - [ ] Hosted CI reconciliation.
 - Plan: docs/plans/2026-12-21-object-file-duplicate-unread-deferred-eof-increment-1710.md.
+
+
+## Increment 1711 — IMPLEMENTED / CI PENDING
+- [x] Added duplicate-UnreadByte rejection coverage with a deferred non-EOF reader error.
+- [x] Verified pushed-back byte availability and byte-before-error ordering remain intact.
+- [ ] gofmt and test/analysis gates.
+- [ ] Hosted CI reconciliation.
+- Plan: docs/plans/2026-12-21-object-file-duplicate-unread-deferred-error-increment-1711.md.
