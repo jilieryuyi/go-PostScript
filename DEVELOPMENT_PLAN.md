@@ -5551,3 +5551,13 @@
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [ ] Validation pending; no local Go execution is claimed.
 - Plan archive: docs/plans/2026-12-22-nested-independent-budget-isolation-increment-1890.md.
+
+
+## Increment 1891 — Nested independent-context dictionary rollback isolation
+- [x] Added a regression in existing vm/vm_test.go where a nested interpreter pushes a temporary dictionary scope and then returns an operator error.
+- [x] Verifies nested Execute rolls back only its own dictionary-stack structure while the outer interpreter continues with unchanged dictionary state.
+- [x] Checks both execution guards, execution stacks, context stack attachments, and operand effects are restored/isolated.
+- [x] Reused existing VM test file; no production change and no new test file.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [ ] Validation pending; no local Go execution is claimed.
+- Plan archive: docs/plans/2026-12-22-nested-independent-dictionary-rollback-increment-1891.md.
