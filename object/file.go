@@ -309,7 +309,11 @@ func (f *File) Write(p []byte) (int, error) {
 	f.canUnread = false
 	n, err := f.writer.Write(p)
 	if n < 0 || n > len(p) {
-		return 0, fmt.Errorf("object: writer returned invalid count %d for buffer length %d", n, len(p))
+		countErr := fmt.Errorf("object: writer returned invalid count %d for buffer length %d", n, len(p))
+		if err != nil {
+			return 0, errors.Join(countErr, err)
+		}
+		return 0, countErr
 	}
 	// A write to the same endpoint can make newly appended bytes readable
 	// after an earlier EOF (for example, a shared bytes.Buffer).
