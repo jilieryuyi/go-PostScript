@@ -4340,3 +4340,13 @@
 - [ ] gofmt and test/analysis gates.
 - [ ] Hosted CI reconciliation.
 - Plan: docs/plans/2026-12-21-object-file-larger-pushback-deferred-eof-increment-1717.md.
+
+
+## Increment 1718 — IMPLEMENTED / CI PENDING
+- [x] Added repeated UnreadByte/read coverage while EOF remains deferred.
+- [x] Verified each replay returns exactly the pushed-back byte, including into a two-byte buffer.
+- [x] Verified the deferred EOF remains observable after both successful replay cycles.
+- [x] Reused object/object_test.go; no new test source file.
+- [ ] gofmt and test/analysis gates.
+- [ ] Hosted CI reconciliation.
+- Plan: docs/plans/2026-12-21-object-file-repeated-pushback-deferred-eof-increment-1718.md.
