@@ -2949,3 +2949,13 @@
 - [x] Add grouped VM regression tests in vm/vm_test.go.
 - [ ] Hosted CI acceptance.
 - Plan: docs/plans/2026-12-21-postscript-file-type-access-introspection-increment-1595.md.
+
+
+## Increment 1595 — hexadecimal and line-oriented file reads
+- [x] Add safe one-byte pushback to object.File for CR/LF handling.
+- [x] Implement readhexstring with whitespace skipping, mixed-case hex, odd-nibble EOF padding, and destination-full/EOF results.
+- [x] Implement readline for LF, CR, CRLF, bare-CR pushback, and destination capacity boundaries.
+- [x] Preserve destination suffixes and operand stack on validation/decoding errors.
+- [x] Group tests in object/object_test.go and vm/vm_test.go; no new test files.
+- [ ] Hosted CI acceptance.
+- Plan: docs/plans/2026-12-21-postscript-hex-and-line-file-reads-increment-1595.md.
