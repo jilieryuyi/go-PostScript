@@ -44323,3 +44323,83 @@ func TestNestedArrayViewCopyOverlapAndSiblingVisibility(t *testing.T) {
 		}
 	}
 }
+
+
+func TestNestedProcedureArrayViewCopyOverlap(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	ctx, err := NewExecutionContext(12, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	getInterval := func(t *testing.T, container object.Object, start, count int64) object.Object {
+		t.Helper()
+		for _, operand := range []object.Object{
+			container,
+			{Kind: object.IntegerKind, Value: start},
+			{Kind: object.IntegerKind, Value: count},
+		} {
+			if err := ctx.OperandStack.Push(operand); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := registry.Execute("getinterval", ctx); err != nil {
+			t.Fatalf("getinterval(%d,%d): %v", start, count, err)
+		}
+		view, err := ctx.OperandStack.Pop()
+		if err != nil {
+			t.Fatal(err)
+		}
+		return view
+	}
+	procedure := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(10)},
+		{Kind: object.IntegerKind, Value: int64(20)},
+		{Kind: object.IntegerKind, Value: int64(30)},
+		{Kind: object.IntegerKind, Value: int64(40)},
+		{Kind: object.IntegerKind, Value: int64(50)},
+	}}
+	outerProcedureView := getInterval(t, procedure, 1, 4)
+	nestedProcedureView := getInterval(t, outerProcedureView, 0, 3)
+	// The Array destination is a sibling alias over the same Procedure
+	// identity, with a shifted window that overlaps the nested source.
+	destinationArray, err := object.ArrayViewForIdentity(procedure.Children[2:5], procedure.Identity)
+	if err != nil {
+		t.Fatal(err)
+	}
+	destination := object.Object{Kind: object.ArrayKind, Value: destinationArray}
+	siblingArray, err := object.ArrayViewForIdentity(procedure.Children[1:4], procedure.Identity)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sibling := object.Object{Kind: object.ArrayKind, Value: siblingArray}
+
+	if err := ctx.OperandStack.Push(nestedProcedureView); err != nil {
+		t.Fatal(err)
+	}
+	if err := ctx.OperandStack.Push(destination); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("copy", ctx); err != nil {
+		t.Fatalf("copy nested Procedure view into overlapping Array alias: %v", err)
+	}
+	result, err := ctx.OperandStack.Peek(0)
+	if err != nil || !reflect.DeepEqual(result, destination) {
+		t.Fatalf("copy result = %#v, err=%v; want exact Array destination view", result, err)
+	}
+	want := []int64{10, 20, 20, 30, 40}
+	for i, expected := range want {
+		if got := procedure.Children[i].Value; got != expected {
+			t.Fatalf("Procedure parent[%d] = %v, want %d; full=%#v", i, got, expected, procedure.Children)
+		}
+	}
+	siblingValues, err := sibling.Value.(*object.Array).Values()
+	if err != nil {
+		t.Fatal(err)
+	}
+	siblingWant := []int64{20, 20, 30}
+	for i, expected := range siblingWant {
+		if got := siblingValues[i].Value; got != expected {
+			t.Fatalf("sibling Array alias[%d] = %v, want %d; all=%#v", i, got, expected, siblingValues)
+		}
+	}
+}
