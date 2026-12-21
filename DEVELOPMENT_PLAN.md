@@ -5244,5 +5244,5 @@
 - [x] Verify failed Flush preserves pushback, clears stale EOF so published bytes remain reachable, and leaves the file open.
 - [x] Verify the pushed-back byte precedes the published bytes (`dnew`), shared endpoint consumption is exactly once (`oldnew`), and EOF is restored after consumption.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
-- [x] Local clone/test attempt is blocked by DNS resolution for github.com; no local test result is claimed.
+- [x] Go CI #5246 (`50860549723`) is queued; its `test` job has no executed steps yet. Local clone/test attempt is blocked by DNS resolution for github.com; no local test result is claimed.
 - Plan: `docs/plans/2026-12-22-file-readwrite-failed-flush-preserves-pushback-increment-1856.md`. Implementation committed; validation pending.
