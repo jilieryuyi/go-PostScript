@@ -27013,7 +27013,7 @@ func TestDictionaryCopyAccessMergeAndAtomicity(t *testing.T) {
 	})
 
 	for _, access := range []object.Access{object.ExecuteOnly, object.NoAccess} {
-		t.Run("unreadable source "+access.String(), func(t *testing.T) {
+		t.Run(fmt.Sprintf("unreadable source access %d", access), func(t *testing.T) {
 			source := newDictionary(1, entry(key, value(8)))
 			destination := newDictionary(2, entry(destinationOnly, value(9)))
 			if err := source.SetAccess(access); err != nil { t.Fatal(err) }
