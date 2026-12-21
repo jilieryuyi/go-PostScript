@@ -10788,14 +10788,22 @@ func TestGetPutRejectIncompleteContextsWithoutPanicking(t *testing.T) {
 	}
 	for _, operator := range operators {
 		t.Run(operator.name+"/nil context", func(t *testing.T) {
-			if err := operator.call(nil); err == nil {
+			err := operator.call(nil)
+			if err == nil {
 				t.Fatal("operator accepted nil execution context")
+			}
+			if !strings.Contains(err.Error(), operator.name) {
+				t.Fatalf("error %q does not identify operator %q", err, operator.name)
 			}
 		})
 		t.Run(operator.name+"/missing operand stack", func(t *testing.T) {
 			context := &ExecutionContext{}
-			if err := operator.call(context); err == nil {
+			err := operator.call(context)
+			if err == nil {
 				t.Fatal("operator accepted missing operand stack")
+			}
+			if !strings.Contains(err.Error(), operator.name) {
+				t.Fatalf("error %q does not identify operator %q", err, operator.name)
 			}
 			if context.OperandStack != nil {
 				t.Fatal("operator unexpectedly replaced missing operand stack")
@@ -27942,7 +27950,7 @@ func TestSearchOperatorsRejectIncompleteContexts(t *testing.T) {
 		call func(*ExecutionContext) error
 	}{
 		{name: "search", call: operatorSearch},
-		{name: "anchoredsearch", call: operatorAnchorSearch},
+		{name: "anchorsearch", call: operatorAnchorSearch},
 	}
 	for _, operator := range operators {
 		t.Run(operator.name+"/nil context", func(t *testing.T) {
