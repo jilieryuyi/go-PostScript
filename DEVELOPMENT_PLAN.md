@@ -5256,3 +5256,12 @@
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [x] Go CI #5249 (`50860997589`) covers source test commit `ad382d39`; its `test` job is queued with no executed steps. Local clone/test execution remains blocked by DNS resolution for github.com; no local test result is claimed.
 - Plan: `docs/plans/2026-12-22-file-readwrite-shared-write-preserves-pushback-increment-1857.md`. Implementation committed; validation pending.
+
+
+## Increment 1858 — partial shared Write error preserves pushed-back input
+- [x] Reuse `sharedPartialWriteErrorStream` and `object/object_test.go`; no new fixture or test file.
+- [x] Add regression for observed EOF, UnreadByte, then a partial shared Write that appends one byte and returns the original write error.
+- [x] Verify EOF is invalidated while wrapper pushback remains intact, BytesAvailable counts both bytes, and Read returns `ab` exactly once.
+- [x] Verify stable EOF is restored and the file remains open.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- Plan: `docs/plans/2026-12-22-file-readwrite-partial-shared-write-preserves-pushback-increment-1858.md`. Implementation committed; validation pending.
