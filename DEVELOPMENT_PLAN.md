@@ -3637,3 +3637,11 @@
 - [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
 - [ ] Reconcile hosted CI and fix evidenced failures.
 - Plan: docs/plans/2026-12-21-file-token-bos-undefined-object-types-increment-1666.md.
+
+## Increment 1667 — Undefined BOS type executable-bit combinations
+- [x] Expand undefined object type coverage across executable-bit clear/set states (7 codes × 2 states).
+- [x] Assert diagnostics retain the 7-bit type code and stack/file/stream state remains atomic.
+- [x] Reuse vm/vm_test.go; no new test file.
+- [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
+- [ ] Reconcile hosted CI and fix evidenced failures.
+- Plan: docs/plans/2026-12-21-file-token-bos-undefined-type-executable-bit-increment-1667.md.
