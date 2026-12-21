@@ -10622,6 +10622,18 @@ func TestLexBinaryObjectSequenceArrayReferenceCannotEnterStringData(t *testing.T
 				if err == nil || !strings.Contains(err.Error(), "object-record region overlaps string or name data") {
 					t.Fatalf("Next() error = %v, want array range crossing record boundary", err)
 				}
+				allLexer := New(bosNormal(encoding.tokenType, 1, payload, encoding.little))
+				partial, allErr := allLexer.All()
+				var lexErr *LexError
+				if partial != nil || !errors.As(allErr, &lexErr) {
+					t.Fatalf("All() = %#v, %v; want character-data overlap error", partial, allErr)
+				}
+				if !strings.Contains(lexErr.Message, "object-record region overlaps string or name data") {
+					t.Errorf("All() error = %q, want object-record/character-data overlap", lexErr.Message)
+				}
+				if allLexer.off != 4 || allLexer.position() != (Position{Offset: 4, Line: 1, Column: 5}) || !bytes.Equal(allLexer.src[allLexer.off:], payload) {
+					t.Errorf("All() rollback = offset %d position %+v remaining %v; want untouched payload at offset 4", allLexer.off, allLexer.position(), allLexer.src[allLexer.off:])
+				}
 			})
 		})
 	}
