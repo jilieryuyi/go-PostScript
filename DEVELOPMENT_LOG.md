@@ -3589,3 +3589,11 @@
 - Reused lexer/lexer_test.go; no new test file.
 - Plan: docs/plans/2026-12-21-bos-malformed-record-fields-byte-orders-increment-1668.md.
 - Hosted CI validation pending.
+
+## 2026-12-21 — Increment 1669: BOS malformed-record Next/All parity
+- Extended the malformed BOS record-field matrix to exercise both incremental Next() and aggregate All() scanning paths.
+- Asserted matching errors and source positions, plus unchanged header-boundary cursor state for big- and little-endian BOS.
+- Added the same parity checks for non-zero unused tag-byte errors.
+- Reused lexer/lexer_test.go; no new test file.
+- Plan: docs/plans/2026-12-21-bos-malformed-next-all-parity-increment-1669.md.
+- Hosted CI validation pending.
