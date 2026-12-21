@@ -4,11 +4,11 @@
 Verify Close on a shared ReadWrite endpoint commits the accepted prefix of a partial write before closing the resource, while preserving the write error and maintaining terminal/idempotent close behavior.
 
 ## Tasks
-- [ ] Extend the existing sharedFlushAppendStream test helper with opt-in partial-write behavior; defaults must preserve existing tests.
-- [ ] Add a regression in TestFileCloseFlushesOutputBeforeClosingResource.
-- [ ] Assert partial Write returns the accepted count and configured writer error.
-- [ ] Assert Close flushes the accepted prefix before underlying Close and closes exactly once.
-- [ ] Assert the unwritten suffix is not published and Read/Write after Close are rejected.
+- [x] Extend the existing sharedFlushAppendStream test helper with opt-in partial-write behavior; defaults preserve existing tests.
+- [x] Add a regression in TestFileCloseFlushesOutputBeforeClosingResource.
+- [x] Assert partial Write returns the accepted count and configured writer error.
+- [x] Assert Close flushes the accepted prefix before underlying Close and closes exactly once.
+- [x] Assert the unwritten suffix is not published and Read/Write after Close are rejected.
 - [ ] Run formatting, focused/full tests, race, configured fuzz, Vet, coverage gates; monitor CI and remediate evidenced failures.
 
 ## Constraints
