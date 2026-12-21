@@ -28913,4 +28913,15 @@ func TestInterpreterBootstrapsPostScriptLiteralConstants(t *testing.T) {
 			}
 		})
 	}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.LiteralNameKind, Value: "true"},
+		{Kind: object.IntegerKind, Value: int64(123)},
+		{Kind: object.NameKind, Value: "def", Executable: true},
+		{Kind: object.NameKind, Value: "true", Executable: true},
+	}}); err != nil {
+		t.Fatalf("userdict shadowing of true: %v", err)
+	}
+	if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(123) {
+		t.Fatalf("shadowed true = %#v, err=%v; want integer 123", got, err)
+	}
 }
