@@ -39570,3 +39570,72 @@ func TestExecuteRestoresPermanentMetadataAfterOperatorPanic(t *testing.T) {
 	if err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.IntegerKind, Value: int64(1915)}}}); err != nil { t.Fatalf("interpreter reuse after metadata panic: %v", err) }
 	if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(1915) { t.Fatalf("interpreter reuse result = %#v, %v; want 1915", got, err) }
 }
+
+func TestExecutePanicRestoresDictionaryEntriesAndPermanentMetadata(t *testing.T) {
+	context, err := NewExecutionContext(8, 5, 40)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry := NewOperatorRegistry()
+	replacement, err := object.NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Register("increment-1916-corrupt-dictionary-state-and-panic", func(active *ExecutionContext) error {
+		active.DictionaryStack.values[0] = replacement
+		active.DictionaryStack.values = active.DictionaryStack.values[:1]
+		active.SystemDictionary = replacement
+		active.UserDictionary = replacement
+		active.userDictionaryIdentity = replacement
+		panic("increment-1916-dictionary-state-panic")
+	}); err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 12)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	stack := context.DictionaryStack
+	system, user, userIdentity := context.SystemDictionary, context.UserDictionary, context.userDictionaryIdentity
+	entry := append([]*object.Dictionary(nil), stack.values...)
+	backing := stack.values
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "increment-1916-corrupt-dictionary-state-and-panic"},
+	}})
+	if err == nil || !strings.Contains(err.Error(), "increment-1916-dictionary-state-panic") {
+		t.Fatalf("Execute after dictionary-state panic = %v, want contextual panic error", err)
+	}
+	if context.DictionaryStack != stack {
+		t.Fatal("dictionary stack identity changed after operator panic")
+	}
+	if len(stack.values) != len(entry) {
+		t.Fatalf("dictionary stack depth after panic = %d, want %d", len(stack.values), len(entry))
+	}
+	for index, dictionary := range entry {
+		if stack.values[index] != dictionary {
+			t.Fatalf("dictionary entry %d after panic = %p, want %p", index, stack.values[index], dictionary)
+		}
+		if backing[index] != dictionary {
+			t.Fatalf("restored backing entry %d = %p, want %p", index, backing[index], dictionary)
+		}
+	}
+	if context.SystemDictionary != system || context.UserDictionary != user || context.userDictionaryIdentity != userIdentity {
+		t.Fatal("permanent dictionary metadata was not restored after dictionary-state panic")
+	}
+	if current, err := stack.Current(); err != nil || current != user {
+		t.Fatalf("Current after panic = %p, %v; want original userdict %p", current, err, user)
+	}
+	if context.ExecutionStack != nil || interpreter.ExecutionStack.Len() != 0 || context.executionGuard.isActive() {
+		t.Fatal("operator panic retained execution resources")
+	}
+
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1916)},
+	}}); err != nil {
+		t.Fatalf("interpreter reuse after dictionary-state panic: %v", err)
+	}
+	if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(1916) {
+		t.Fatalf("interpreter reuse result = %#v, %v; want 1916", got, err)
+	}
+}
