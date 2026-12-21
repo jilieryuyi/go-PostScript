@@ -6012,3 +6012,11 @@
 - Asserted full operand-stack preservation for every rejected copy and Procedure destination storage preservation where applicable.
 - Reused vm/vm_test.go; no production change or extra test file.
 - Local Go validation has not been executed; hosted CI must validate the final source SHA.
+
+
+## 2026-12-22 — Increment 2011
+- Audited the integer-count branch of operatorCopy against existing exact-capacity, overflow, zero-count, negative-count, malformed payload, and available-operand tests.
+- Added MinInt64 and MaxInt64 count rejection plus the count=1/no-source-operand boundary.
+- Verified rejected count cases preserve the complete operand stack.
+- Reused vm/vm_test.go; no production code change or additional test file.
+- Hosted CI backlog remains queued; local Go validation has not been executed.

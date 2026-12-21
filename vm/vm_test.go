@@ -44839,3 +44839,36 @@ func TestCrossKindCopyMalformedArrayPayloadsAreAtomic(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCopyIntegerCountExtremeBoundariesAreAtomic(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		name string
+		count int64
+		withOperand bool
+	}{
+		{name: "minimum int64 count", count: math.MinInt64, withOperand: true},
+		{name: "maximum int64 count", count: math.MaxInt64, withOperand: true},
+		{name: "one requested with no source operand", count: 1},
+		{name: "positive count exceeds available operands", count: 2, withOperand: true},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx, err := NewExecutionContext(4, 2, 20)
+			if err != nil { t.Fatal(err) }
+			if tc.withOperand {
+				if err := ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(314)}); err != nil { t.Fatal(err) }
+			}
+			if err := ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: tc.count}); err != nil { t.Fatal(err) }
+			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			err = registry.Execute("copy", ctx)
+			if err == nil {
+				t.Fatal("copy unexpectedly accepted invalid count boundary")
+			}
+			if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+				t.Fatalf("rejected count %d changed operand stack: before=%#v after=%#v", tc.count, before, ctx.OperandStack.values)
+			}
+		})
+	}
+}

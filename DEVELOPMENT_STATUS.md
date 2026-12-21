@@ -2249,3 +2249,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Tests remain grouped in vm/vm_test.go; no production change or extra test file.
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
 - [ ] Hosted CI terminal result pending for final source SHA.
+
+
+## Increment 2011 — IMPLEMENTED / VALIDATION PENDING
+- [x] Integer-count copy branch audited against existing capacity, zero, negative, malformed, and over-available tests.
+- [x] Added MinInt64/MaxInt64 and count=1-without-source boundary cases.
+- [x] All rejected boundary cases assert complete operand-stack preservation.
+- [x] Tests remain grouped in vm/vm_test.go; no production change or extra test file.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
+- [ ] Hosted CI terminal result pending; existing queued workflow backlog remains open.
