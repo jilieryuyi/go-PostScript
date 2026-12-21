@@ -3500,3 +3500,11 @@
 - [x] Tests remain grouped in object/object_test.go.
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-closefile-idempotent-increment-1612.md.
+
+## Increment 1613 — IMPLEMENTED / CI PENDING
+- [x] Updated readStreamByte to close input files when EOF is observed and to return EOF for already-closed readable files.
+- [x] Updated the read operator to use the shared EOF/close path.
+- [x] Added tests for empty input, deferred EOF after data, already-closed input, and close errors.
+- [x] Extended read operator EOF coverage to assert underlying resource closure.
+- [ ] Hosted CI acceptance and any required fixes.
+- Plan: docs/plans/2026-12-21-input-file-auto-close-eof-increment-1613.md.
