@@ -5404,3 +5404,11 @@
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [x] Go CI #5270 (`50866252809`) covers Increment 1874 test commit `0a7e8882`; queued at initial registration. Earlier CI #5266–#5269 were queued at last checks; local gofmt/tests remain unrun and no pass is claimed.
 - Plan: `docs/plans/2026-12-22-shared-readwrite-close-pushback-state-increment-1874.md`. Regression test committed; validation pending.
+
+
+## Increment 1875 — Close releases pushback with deferred EOF
+- [x] Add a regression test beside existing File Close tests, reusing `sharedFlushAppendStream` in data-plus-EOF mode.
+- [x] Verify the final data byte and EOF are deferred correctly, then combined with UnreadByte pushback before Close.
+- [x] Verify Close clears EOF/pushback/endpoints, post-close Read and UnreadByte fail, and repeated Close is idempotent.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- Plan: `docs/plans/2026-12-22-shared-readwrite-close-pushback-deferred-eof-increment-1875.md`. Regression test committed; validation pending.
