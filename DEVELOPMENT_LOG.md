@@ -2569,3 +2569,11 @@
 - Verified zero-length getinterval at the exact end for arrays and strings.
 - Reused vm/vm_test.go; no production code changes.
 - Hosted CI validation pending.
+
+
+## 2026-12-21 — Increment 1553 aload/astore access boundaries
+- Added array read/write access-mode matrix for aload and astore.
+- Added atomic stack-overflow test for aload.
+- Added empty managed/inline array round-trip coverage.
+- Reused vm/vm_test.go; production code unchanged.
+- Hosted CI validation pending.
