@@ -3226,3 +3226,12 @@
 - [x] Add focused regressions in object/object_test.go, grouped with existing File read-state tests.
 - [ ] Hosted CI acceptance: formatting, full tests, race, fuzz, Vet, and coverage gates; repair reproduced failures.
 - Plan: docs/plans/2026-12-21-file-read-error-unread-state-increment-1628.md.
+
+
+## Increment 1629 — Write errors and short-write propagation
+- [x] Cover partial writes returned together with a writer error; preserve both count and original error.
+- [x] Cover full-length writes returned together with an error; do not suppress the writer error.
+- [x] Cover zero-byte writes without an error; normalize to io.ErrShortWrite.
+- [x] Group cases and helper in object/object_test.go; no extra test file.
+- [ ] Hosted CI acceptance: formatting, full tests, race, fuzz, Vet, and coverage gates; fix evidenced failures.
+- Plan: docs/plans/2026-12-21-file-write-error-propagation-increment-1629.md.

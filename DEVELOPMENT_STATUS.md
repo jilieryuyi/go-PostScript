@@ -3624,3 +3624,11 @@
 - [x] Added regressions to object/object_test.go without creating another test file.
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-file-read-error-unread-state-increment-1628.md.
+
+
+## Increment 1629 — IMPLEMENTED / CI PENDING
+- [x] Added partial/full write plus error propagation regressions.
+- [x] Added zero-byte no-error write regression for io.ErrShortWrite.
+- [x] Reused object/object_test.go and its existing host I/O contract test group.
+- [ ] Hosted CI acceptance and any required fixes.
+- Plan: docs/plans/2026-12-21-file-write-error-propagation-increment-1629.md.
