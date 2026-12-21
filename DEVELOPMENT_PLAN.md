@@ -3015,3 +3015,11 @@
 - [x] Group regression coverage in object/object_test.go and vm/vm_test.go for success, unbuffered writer, errors, access checks, and stack preservation.
 - [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and Lexer/Parser 100% statement coverage.
 - Plan: docs/plans/2026-12-21-postscript-flushfile-increment-1602.md.
+
+
+## Increment 1603 — file stream deferred-error integration
+- [x] Exercise readstring, readhexstring, and readline with readers returning bytes and a one-shot error together.
+- [x] Verify deferred errors reach VM operators and destination strings / operand stacks remain unchanged.
+- [x] Keep integration tests in existing vm/vm_test.go.
+- [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and Lexer/Parser 100% statement coverage.
+- Plan: docs/plans/2026-12-21-file-stream-deferred-error-increment-1603.md.
