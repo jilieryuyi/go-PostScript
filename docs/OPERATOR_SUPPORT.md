@@ -292,7 +292,7 @@ Targeted signed-zero checkpoint only; not full operator conformance.
 
 | Operator | LanguageLevel | Domain | Status | Verified behavior | Remaining work |
 | --- | --- | --- | --- | --- | --- |
-| xcheck | 1 | Type / Access | implemented | Checks executable names, operators, procedures, executable arrays/strings, and non-executable literals without executing them. | Hosted CI and full PLRM edge-case/error audit before conformant. |
+| xcheck | 1 | Type / Access | implemented | Checks executable names, operators, procedures, and executable arrays/strings; scalar objects remain non-executable even if a malformed internal flag is set. | Hosted CI and full PLRM edge-case/error audit before conformant. |
 | rcheck | 1 | Type / Access | implemented | Reports read permission for arrays, strings, and dictionaries; execute-only/no-access composites are unreadable; scalar objects are readable. | Hosted CI and full PLRM error taxonomy audit before conformant. |
 | wcheck | 1 | Type / Access | implemented | Reports write permission only for read-write arrays, strings, and dictionaries; scalar objects are not writable. | Hosted CI and full PLRM error taxonomy audit before conformant. |
 
