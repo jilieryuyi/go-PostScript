@@ -32,9 +32,10 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: go-postscript-ci-v3-${{ github.ref }}
-  # Prefer validating the newest source revision over waiting on stale queued runs.
-  cancel-in-progress: true
+  # Give every source revision an independent run so later pushes cannot cancel
+  # validation of an earlier commit. GitHub may queue runs when hosted capacity is busy.
+  group: go-postscript-ci-v4-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
