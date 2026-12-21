@@ -6231,3 +6231,10 @@
 - Added a write-only file case to TestBytesAvailableOperatorRejectsInvalidFilesAtomically in vm/vm_test.go.
 - Test commit: 57d0cbbf717ed29569254e06dcfc6912eb1b843a. Runtime tests not executed. GitHub did not yet associate a push workflow run with this test commit; Increment 2062 run #5533 remains queued.
 - Plan archive: docs/plans/2026-12-22-bytesavailable-writeonly-guard-increment-2063.md.
+## 2026-12-22 — Increment 2064
+- Audited existing flushfile coverage for data-plus-error readers, deferred errors with pushback, read-write output flush retry, and closefile after failed flushfile.
+- Added a non-conforming Reader that returns (0, nil) repeatedly. The VM regression asserts flushfile returns io.ErrNoProgress after 100 attempts, preserves the original file operand, and does not close the file.
+- No production change was justified: object.File.Flush already implements bounded no-progress detection and operatorFlushFile already preserves operands on errors.
+- Test commits: c18f6b6815fc5db7b4552684951ae404fa6ed792 (final grouped test state; earlier placement repair commits documented in plan archive).
+- Runtime tests not executed; hosted CI run not associated with test commit. Increment 2062 run #5533 remains queued.
+- Plan archive: docs/plans/2026-12-22-flushfile-no-progress-recovery-increment-2064.md.
