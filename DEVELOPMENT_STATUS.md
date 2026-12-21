@@ -633,3 +633,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - Source commits: a5e42505662334dca54fda00030564f6cb18ce5a, 1a9b72c5f5eb67f95f53a0ccbe1dde6ddd5aee07.
 - CI runs #5167 and #5168 for Increment 1798 are queued; no hosted test result is available yet.
 - Source commits: 0dea9bd4ad8ced26310949a262d31d811e2cdf0f, 8914b12d49ff50076b3cb31557e242685a5b524f.
+
+## Increment 1800 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added deferred-error recovery coverage for readstring and readhexstring in vm/vm_test.go.
+- [x] Asserted failed attempts preserve operand stack and destination; retries consume remaining input and return expected results.
+- [x] Asserted recovered reads leave the input file open.
+- [ ] Local formatting, focused/full tests, race, configured fuzz, Vet, and coverage (not run in this GitHub-only editing path).
+- [ ] Hosted CI execution and failure remediation.
+- Source commits: 9906282081572696474b020e5cd5f171ea3b46c6, 7d42b196e16f562cc9645d7e97ab43b5a59241c6.
