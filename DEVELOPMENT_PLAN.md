@@ -5282,3 +5282,10 @@
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [x] Go CI #5253 (`50861907173`) covers regression implementation commit `6cceab23`; its `test` job is queued with no steps. Subsequent commits `4f07951e` and `62173ab8` only clarify test failure messages. Prior #5252 also remains queued. Local Go validation remains pending due to the earlier github.com DNS failure; no pass is claimed.
 - Plan: `docs/plans/2026-12-22-file-readwrite-zero-length-read-preserves-pending-state-increment-1860.md`. Regression implementation committed; validation pending.
+
+
+## Increment 1861 — zero-length Read respects access and lifecycle validation
+- [x] Extend existing directional-access coverage: `Read(nil)` on FileWriteOnly must still return a not-readable error.
+- [x] Extend existing File lifecycle coverage: `Read(nil)` after Close must still return a closed-file error.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- Plan: `docs/plans/2026-12-22-file-readwrite-zero-length-read-respects-access-lifecycle-increment-1861.md`. Regression assertions committed; validation pending.
