@@ -2931,3 +2931,12 @@
 - [x] Group tests in object/object_test.go; no new test file.
 - [ ] Hosted CI acceptance.
 - Plan: docs/plans/2026-12-21-runtime-file-object-foundation-increment-1593.md.
+
+
+## Increment 1594 — LanguageLevel 1 file byte operators
+- [x] Register read, write, and closefile against caller-provided object.File values.
+- [x] Implement byte read, EOF false result, byte write, and closefile.
+- [x] Preserve operand stack on invalid operands, malformed file values, access violations, and byte-range errors.
+- [x] Group VM tests in vm/vm_test.go; no new VM test file.
+- [ ] Hosted CI acceptance.
+- Plan: docs/plans/2026-12-21-postscript-file-byte-operators-increment-1594.md.
