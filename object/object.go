@@ -92,6 +92,7 @@ type Object struct {
 type Identity struct {
 	marker byte
 	access Access
+	state *accessState
 }
 
 // Program is the ordered sequence of top-level PostScript objects.
