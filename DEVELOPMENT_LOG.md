@@ -4279,3 +4279,12 @@
 - Reused partialWriteSharedStream in object/object_test.go; no production change or new test file.
 - Formatting, local execution gates, and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-object-file-shared-partial-write-flush-recovery-increment-1746.md.
+
+
+## 2026-12-21 — Increment 1747: Shared partial-write Close commits accepted prefix
+- Extended sharedFlushAppendStream with opt-in short-write and writer-error scripting while retaining existing default semantics.
+- Added regression in the existing Close test group: a partial write accepts "ne" from "new" and returns an error; Close flushes "ne" before endpoint Close.
+- Verified the unwritten "w" is not published, post-Close reads/writes fail, and repeated Close does not re-flush or re-close.
+- Reused object/object_test.go; no production change or new test file.
+- Formatting, local execution gates, and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-object-file-shared-partial-write-close-increment-1747.md.
