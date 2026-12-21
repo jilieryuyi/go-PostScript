@@ -5,7 +5,7 @@
 - Executable names that do not resolve to operator objects must remain names.
 
 ## Implementation
-- [ ] Add grouped regression tests for literal inline/reference-backed arrays and unresolved executable names in vm/vm_test.go.
+- [x] Add grouped regression tests for literal inline/reference-backed arrays and unresolved executable names in vm/vm_test.go.
 - [ ] Keep tests in the existing VM test file.
 - [ ] Verify formatting, focused/full tests, race, fuzz, vet, and hosted CI.
 
