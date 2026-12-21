@@ -3425,3 +3425,11 @@
 - [x] Race/full test stage exposed stale flushfile assertions (input flush behavior) and standard operator count expectation (108); updated tests for input-buffer discard and incremented registry expectation to 109, including flushfile in the registered-operator checklist.
 - [x] Verified Lexer and Parser statement coverage gates passed at 100%; lexer/parser fuzz targets and go vet passed in #4342.
 - [ ] Latest main CI #4355 and later runs remain queued; await hosted confirmation of gofmt, full tests, and race after fixes.
+
+## Increment 1604 — IMPLEMENTED / CI PENDING
+- [x] object.File.Read validates host reader counts before indexing returned data.
+- [x] Invalid reader counts on the pushback path restore the pending byte.
+- [x] object.File.Write validates host writer counts and reports io.ErrShortWrite for short writes without errors.
+- [x] Added grouped negative/oversized/short-count regressions in object/object_test.go.
+- [ ] Hosted CI acceptance and any required fixes.
+- Plan: docs/plans/2026-12-21-host-io-contracts-increment-1604.md.
