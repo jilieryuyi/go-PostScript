@@ -33493,6 +33493,10 @@ func TestWriteStringAndWriteHexStringOperators(t *testing.T) {
 						t.Fatal(err)
 					}
 					str := object.StringFromText("data")
+					observer, err := str.Slice(0, str.Len())
+					if err != nil {
+						t.Fatal(err)
+					}
 					if err := str.SetAccess(mode); err != nil {
 						t.Fatal(err)
 					}
@@ -33505,7 +33509,7 @@ func TestWriteStringAndWriteHexStringOperators(t *testing.T) {
 						t.Fatal(err)
 					}
 					before := append([]object.Object(nil), context.OperandStack.values...)
-					beforeBytes, err := str.ExecutableBytes()
+					beforeBytes, err := observer.Bytes()
 					if err != nil {
 						t.Fatal(err)
 					}
@@ -33536,7 +33540,7 @@ func TestWriteStringAndWriteHexStringOperators(t *testing.T) {
 					if !reflect.DeepEqual(context.OperandStack.values, before) {
 						t.Fatalf("%s changed operands after access error: got %#v, want %#v", operator, context.OperandStack.values, before)
 					}
-					afterBytes, bytesErr := str.ExecutableBytes()
+					afterBytes, bytesErr := observer.Bytes()
 					if bytesErr != nil || !bytes.Equal(afterBytes, beforeBytes) {
 						t.Fatalf("%s changed source bytes: got %q, err=%v; want %q", operator, afterBytes, bytesErr, beforeBytes)
 					}
