@@ -2434,3 +2434,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
 - [ ] Hosted CI terminal result pending.
 - Plan archive: docs/plans/2026-12-22-dictstack-view-access-empty-scope-increment-2040.md.
+
+
+## Increment 2041 — IMPLEMENTED / VALIDATION PENDING
+- [x] Destination-array mutation is observable through the returned prefix view.
+- [x] Dictionary references retain identity; mutations to the referenced dictionary remain observable.
+- [x] Tests grouped in vm/vm_test.go; no production change or additional test file.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
+- [ ] Hosted CI terminal result pending.
+- Plan archive: docs/plans/2026-12-22-dictstack-alias-mutation-visibility-increment-2041.md.
