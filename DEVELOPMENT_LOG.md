@@ -5286,3 +5286,9 @@
 - Updated Entries to return nil for unreadable dictionaries and retain detached snapshots for ReadWrite/ReadOnly dictionaries.
 - Added table-driven regression coverage in object/dictionary_test.go and audited the VM forall caller, which already checks access before enumeration.
 - No extra test file. Formatting and test/CI validation remain pending.
+
+
+## 2026-12-22 — Increment 1928: live dictionary entry access revalidation
+- Added a temporal regression that obtains a detached Entries snapshot, then tightens the live dictionary through ExecuteOnly to NoAccess.
+- Verified subsequent Entries calls are denied immediately while the previously returned detached snapshot remains stable. This clarifies that access changes govern future reads but cannot revoke data already disclosed to a caller.
+- Reused object/dictionary_test.go; no production change or additional test file. Validation remains pending.
