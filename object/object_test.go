@@ -15137,10 +15137,12 @@ type fileReadResult struct {
 }
 
 type sequenceFileReader struct {
-	results []fileReadResult
+	results   []fileReadResult
+	readCalls int
 }
 
 func (r *sequenceFileReader) Read(p []byte) (int, error) {
+	r.readCalls++
 	if len(r.results) == 0 {
 		return 0, io.EOF
 	}
@@ -17871,8 +17873,8 @@ func TestFileCloseReleasesDeferredInputStateWithoutDraining(t *testing.T) {
 	if writer.flushes != 1 || closer.calls != 1 {
 		t.Fatalf("Flush calls = %d, endpoint Close calls = %d; want 1, 1", writer.flushes, closer.calls)
 	}
-	if len(reader.results) != 0 {
-		t.Fatalf("reader results remaining = %d; want 0 without an extra drain read", len(reader.results))
+	if reader.readCalls != 1 {
+		t.Fatalf("reader Read calls = %d; want exactly 1 (Close must not drain input)", reader.readCalls)
 	}
 	if file.reader != nil || file.writer != nil || file.closer != nil {
 		t.Fatalf("endpoints retained after Close: reader=%T writer=%T closer=%T", file.reader, file.writer, file.closer)
