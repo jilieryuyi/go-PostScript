@@ -4358,3 +4358,12 @@
 - Reused object/object_test.go; no new test file was created.
 - Local execution and hosted CI validation remain pending.
 - Plan: docs/plans/2026-12-21-object-file-concurrent-close-increment-1755.md.
+
+
+## 2026-12-21 — Increment 1756: Preserve input errors across output Flush failures
+- Audited the ReadWrite Flush sequence where output is flushed before pending input is drained.
+- Added a combined-failure regression: an output Flush error must not discard buffered input or a deferred non-EOF Reader error.
+- Verified the caller can subsequently read the pending byte, observe the deferred error, retry Flush successfully, and reach stable EOF.
+- Reused object/object_test.go; no new test file was created.
+- Local execution and hosted CI validation remain pending.
+- Plan: docs/plans/2026-12-21-object-file-combined-read-flush-errors-increment-1756.md.
