@@ -2924,3 +2924,9 @@
 - 进一步读取 CI gofmt diff，确认除空行外，空复合对象用例中两个嵌套对象字面量也多缩进一级；已按 gofmt 输出修正。
 - 加强预算测试：迭代过程体执行 pop，使每轮明确消耗执行预算，避免空过程只消耗 marker tick 导致预算边界不稳定。
 - 修复已直接提交 main；等待最新提交完整 CI 结果。
+
+
+## 2026-12-21 — Increment 1589 CI acceptance
+- 检查 main 上最终验收 CI：#4147（run 50755004906）、#4148（run 50755019930）、#4149（run 50755030761）均 completed/success。
+- gofmt、全量 go test、Race Detector、Lexer grammar Fuzz、Parser source Fuzz、Parser arbitrary token-stream Fuzz、go vet、Lexer/Parser 100% statement coverage 全部通过。
+- Increment 1589 正式验收；无新增 VM 测试文件。
