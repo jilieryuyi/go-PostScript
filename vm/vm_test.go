@@ -30307,7 +30307,10 @@ type vmFlushWriter struct {
 	flushes  int
 }
 
-func (w *vmFlushWriter) Write(data []byte) (int, error) { return len(data), nil }
+func (w *vmFlushWriter) Write(data []byte) (int, error) {
+	return len(data), nil
+}
+
 func (w *vmFlushWriter) Flush() error {
 	w.flushes++
 	return w.flushErr
@@ -30315,19 +30318,31 @@ func (w *vmFlushWriter) Flush() error {
 
 func TestFlushFileOperatorFlushesAndPreservesOperandsOnError(t *testing.T) {
 	registry, err := NewStandardOperatorRegistryWithError()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	t.Run("successful flush consumes file", func(t *testing.T) {
 		writer := &vmFlushWriter{}
 		file, err := object.NewFile(nil, writer, nil, object.FileWriteOnly)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		context, err := NewExecutionContext(4, 2, 20)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		interpreter, err := NewInterpreter(context, registry, 8)
-		if err != nil { t.Fatal(err) }
-		if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+			t.Fatal(err)
+		}
 		program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "flushfile", Executable: true}}}
-		if err := interpreter.Execute(program); err != nil { t.Fatalf("flushfile: %v", err) }
+		if err := interpreter.Execute(program); err != nil {
+			t.Fatalf("flushfile: %v", err)
+		}
 		if writer.flushes != 1 || context.OperandStack.Len() != 0 {
 			t.Fatalf("flushes=%d stack=%d; want 1 and 0", writer.flushes, context.OperandStack.Len())
 		}
@@ -30337,13 +30352,21 @@ func TestFlushFileOperatorFlushesAndPreservesOperandsOnError(t *testing.T) {
 		flushErr := errors.New("buffer flush failed")
 		writer := &vmFlushWriter{flushErr: flushErr}
 		file, err := object.NewFile(nil, writer, nil, object.FileWriteOnly)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		context, err := NewExecutionContext(4, 2, 20)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		interpreter, err := NewInterpreter(context, registry, 8)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		value := object.Object{Kind: object.FileKind, Value: file}
-		if err := context.OperandStack.Push(value); err != nil { t.Fatal(err) }
+		if err := context.OperandStack.Push(value); err != nil {
+			t.Fatal(err)
+		}
 		program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "flushfile", Executable: true}}}
 		if err := interpreter.Execute(program); !errors.Is(err, flushErr) {
 			t.Fatalf("flushfile error = %v, want %v", err, flushErr)
@@ -30356,17 +30379,31 @@ func TestFlushFileOperatorFlushesAndPreservesOperandsOnError(t *testing.T) {
 
 	t.Run("read-only file discards buffered input", func(t *testing.T) {
 		reader := bufio.NewReader(strings.NewReader("abc"))
-		if _, err := reader.Peek(2); err != nil { t.Fatal(err) }
+		if _, err := reader.Peek(2); err != nil {
+			t.Fatal(err)
+		}
 		file, err := object.NewFile(reader, nil, nil, object.FileReadOnly)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		context, err := NewExecutionContext(4, 2, 20)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		interpreter, err := NewInterpreter(context, registry, 8)
-		if err != nil { t.Fatal(err) }
-		if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+			t.Fatal(err)
+		}
 		program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "flushfile", Executable: true}}}
-		if err := interpreter.Execute(program); err != nil { t.Fatalf("flushfile input: %v", err) }
-		if context.OperandStack.Len() != 0 { t.Fatalf("stack after flushfile = %d, want 0", context.OperandStack.Len()) }
+		if err := interpreter.Execute(program); err != nil {
+			t.Fatalf("flushfile input: %v", err)
+		}
+		if context.OperandStack.Len() != 0 {
+			t.Fatalf("stack after flushfile = %d, want 0", context.OperandStack.Len())
+		}
 		var one [1]byte
 		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
 			t.Fatalf("read after flushfile = %d, %q, %v; want 0, EOF", n, one[0], err)
@@ -30382,18 +30419,22 @@ type vmDataAndErrorReader struct {
 }
 
 func (r *vmDataAndErrorReader) Read(p []byte) (int, error) {
-	if r.done { return 0, nil }
+	if r.done {
+		return 0, nil
+	}
 	r.done = true
 	return copy(p, r.data), r.err
 }
 
 func TestFileStringReadersPropagateDeferredReaderErrorsAtomically(t *testing.T) {
 	registry, err := NewStandardOperatorRegistryWithError()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, tc := range []struct {
-		name string
+		name     string
 		operator string
-		input []byte
+		input    []byte
 	}{
 		{name: "readstring", operator: "readstring", input: []byte("A")},
 		{name: "readhexstring", operator: "readhexstring", input: []byte("4")},
@@ -30403,16 +30444,26 @@ func TestFileStringReadersPropagateDeferredReaderErrorsAtomically(t *testing.T) 
 			readErr := errors.New("deferred stream failure")
 			reader := &vmDataAndErrorReader{data: tc.input, err: readErr}
 			file, err := object.NewFile(reader, nil, nil, object.FileReadOnly)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			target := object.StringFromText("zz")
 			context, err := NewExecutionContext(8, 4, 100)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			interpreter, err := NewInterpreter(context, registry, 16)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			fileValue := object.Object{Kind: object.FileKind, Value: file}
 			stringValue := object.Object{Kind: object.StringKind, Value: target}
-			if err := context.OperandStack.Push(fileValue); err != nil { t.Fatal(err) }
-			if err := context.OperandStack.Push(stringValue); err != nil { t.Fatal(err) }
+			if err := context.OperandStack.Push(fileValue); err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(stringValue); err != nil {
+				t.Fatal(err)
+			}
 			before := append([]object.Object(nil), context.OperandStack.values...)
 			program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: tc.operator, Executable: true}}}
 			if err := interpreter.Execute(program); !errors.Is(err, readErr) {
