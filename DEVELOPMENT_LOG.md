@@ -6209,5 +6209,5 @@
 - Added grouped access-mode coverage for ReadWrite, ReadOnly, ExecuteOnly, and NoAccess in the existing readline test group.
 - Verified successful line substring/terminator behavior and rejected-mode preservation of operands, backing bytes, access mode, and first unread input byte.
 - Reused vm/vm_test.go; no production change and no new test file.
-- Test commit: f2f97606a8c48741ea210ab8f3e6d06e40d64e78. Plan archive: docs/plans/2026-12-22-readline-target-access-matrix-increment-2060.md.
+- Test commit: f2f97606a8c48741ea210ab8f3e6d06e40d64e78; formatting follow-up: 4a7bf1dad1117d06dc7b195b444a3d6b5671c2cb. Plan archive: docs/plans/2026-12-22-readline-target-access-matrix-increment-2060.md.
 - Runtime tests have not been executed; hosted CI terminal result pending.
