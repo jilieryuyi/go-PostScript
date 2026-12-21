@@ -6166,3 +6166,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Local gofmt, focused/full tests, Race, Fuzz, Vet, and coverage remain unexecuted.
 - [ ] Hosted CI acceptance pending.
 - Plan: docs/plans/2026-12-22-cvlit-procedure-alias-access-increment-1974.md.
+
+
+## Increment 1975 — IMPLEMENTED / VALIDATION PENDING
+- [x] get uses readable permission for procedures; readonly procedures remain readable.
+- [x] put enforces writable permission before touching procedure contents.
+- [x] Existing grouped permission tests in vm/vm_test.go cover readonly get success and readonly put rejection with stack/content preservation.
+- [ ] Local gofmt, focused/full tests, Race, Fuzz, Vet, and coverage remain unexecuted.
+- [ ] Hosted CI acceptance pending.
+- Plan: docs/plans/2026-12-22-procedure-get-put-access-enforcement-increment-1975.md.
