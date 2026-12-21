@@ -5307,3 +5307,10 @@
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [x] Go CI #5258 (`50863016007`) covers initial regression commit `38e16649`; #5259 (`50863046776`) covers follow-up assertion correction `4093a0d0`. Both `test` jobs are queued with no steps. Earlier #5257, #5256, #5253, #5252, and #5250 are also queued. Fresh `git ls-remote` failed on github.com DNS resolution, so gofmt/tests remain unrun.
 - Plan: `docs/plans/2026-12-22-file-flush-partial-discard-error-retry-increment-1863.md`. Regression coverage committed; validation pending.
+
+
+## Increment 1864 — complete buffered Discard error remains retryable
+- [x] Add a case to the existing File Flush test group using the existing `transientDiscardReader`: Discard consumes the entire prefetched buffer and returns an error.
+- [x] Verify wrapper pushback survives and is delivered once despite the underlying buffer being empty; retry Flush then drains to EOF and leaves stable EOF state.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- Plan: `docs/plans/2026-12-22-file-flush-complete-discard-error-retry-increment-1864.md`. Regression coverage committed; validation pending.
