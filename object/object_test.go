@@ -14394,6 +14394,7 @@ type sharedFlushAppendStream struct {
 	staged        []byte
 	flushes       int
 	readCalls     int
+	readBytes     []byte
 	flushErr      error
 	closeCalls    int
 	closeErr      error
@@ -14409,6 +14410,7 @@ func (s *sharedFlushAppendStream) Read(p []byte) (int, error) {
 		return 0, io.EOF
 	}
 	n := copy(p, s.readable)
+	s.readBytes = append(s.readBytes, p[:n]...)
 	s.readable = s.readable[n:]
 	return n, nil
 }
@@ -19742,6 +19744,9 @@ func TestFileReadWriteSharedRepeatedPartialFlushRetriesDoNotDuplicateBytes(t *te
 	}
 	if stream.flushes != 3 || len(stream.readable) != 0 || len(stream.staged) != 0 {
 		t.Fatalf("after final retry: flushes=%d readable=%q staged=%q; want 3 and empty buffers", stream.flushes, stream.readable, stream.staged)
+	}
+	if got := string(stream.readBytes); got != "oldnew" {
+		t.Fatalf("bytes consumed from shared stream = %q; want oldnew exactly once", got)
 	}
 	if !file.eof || file.pendingErr != io.EOF {
 		t.Fatalf("state after final retry = eof:%v pendingErr:%v; want EOF", file.eof, file.pendingErr)
