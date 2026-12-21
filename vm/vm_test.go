@@ -11297,13 +11297,13 @@ func TestStandardOperatorRegistryCheckedConstructionAndBootstrapRejections(t *te
 	if err != nil {
 		t.Fatalf("NewStandardOperatorRegistryWithError: %v", err)
 	}
-	if got := len(registry.Names()); got != 107 {
-		t.Fatalf("standard registry operator count = %d, want 107", got)
+	if got := len(registry.Names()); got != 108 {
+		t.Fatalf("standard registry operator count = %d, want 108", got)
 	}
 	for _, name := range []string{
 		"dup", "add", "dict", "def", "load", "store", "systemdict",
 		"userdict", "exec", "if", "ifelse", "repeat", "loop",
-		"read", "write", "closefile", "readhexstring", "readstring", "writestring", "writehexstring", "readline",
+		"read", "bytesavailable", "write", "closefile", "readhexstring", "readstring", "writestring", "writehexstring", "readline",
 		"array", "get", "put", "search", "eq", "bitshift", "sqrt", "atan", "exp", "rand", "srand", "rrand", "for", "forall",
 		"readonly", "noaccess", "xcheck", "rcheck", "wcheck", "token", "cvi", "cvr", "cvn",
 	} {
@@ -30290,4 +30290,99 @@ func TestFileTokenErrorsPreserveOperandsAndInputOnStackOverflow(t *testing.T) {
 			t.Fatal("file token changed operands after syntax error")
 		}
 	})
+}
+
+func TestBytesAvailableOperatorReportsKnownUnknownAndEOF(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(4, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	file, err := object.NewFile(strings.NewReader("abc"), nil, nil, object.FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	query := func(want int64) {
+		t.Helper()
+		if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+			t.Fatal(err)
+		}
+		program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "bytesavailable", Executable: true}}}
+		if err := interpreter.Execute(program); err != nil {
+			t.Fatalf("bytesavailable: %v", err)
+		}
+		got, err := context.OperandStack.Pop()
+		if err != nil || got.Kind != object.IntegerKind || got.Value != want {
+			t.Fatalf("bytesavailable = %#v, %v; want %d", got, err, want)
+		}
+	}
+	query(3)
+	var one [1]byte
+	if n, err := file.Read(one[:]); err != nil || n != 1 || one[0] != 'a' {
+		t.Fatalf("direct file read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	query(2)
+	var rest [2]byte
+	if n, err := file.Read(rest[:]); err != nil || n != 2 || string(rest[:]) != "bc" {
+		t.Fatalf("read remaining bytes = %d, %q, %v; want 2, bc, nil", n, rest, err)
+	}
+	query(0)
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("observe EOF = %d, %v; want 0, EOF", n, err)
+	}
+	query(-1)
+}
+
+func TestBytesAvailableOperatorRejectsInvalidFilesAtomically(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct {
+		name  string
+		value object.Object
+	}{
+		{name: "wrong type", value: object.Object{Kind: object.IntegerKind, Value: int64(1)}},
+		{name: "malformed file", value: object.Object{Kind: object.FileKind, Value: "not a file"}},
+		{name: "closed file", value: func() object.Object {
+			file, err := object.NewFile(strings.NewReader("x"), nil, nil, object.FileReadOnly)
+			if err != nil {
+				panic(err)
+			}
+			if err := file.Close(); err != nil {
+				panic(err)
+			}
+			return object.Object{Kind: object.FileKind, Value: file}
+		}()},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			context, err := NewExecutionContext(4, 2, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, registry, 8)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(tc.value); err != nil {
+				t.Fatal(err)
+			}
+			before := append([]object.Object(nil), context.OperandStack.values...)
+			program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "bytesavailable", Executable: true}}}
+			if err := interpreter.Execute(program); err == nil {
+				t.Fatal("bytesavailable accepted invalid file operand")
+			}
+			if !reflect.DeepEqual(context.OperandStack.values, before) {
+				t.Fatalf("operand stack changed on error: got %#v, want %#v", context.OperandStack.values, before)
+			}
+		})
+	}
 }
