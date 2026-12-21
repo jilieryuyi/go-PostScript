@@ -2531,3 +2531,12 @@
 - [x] Reused `vm/vm_test.go`; production implementation unchanged.
 - [ ] Hosted CI validation on final main SHA.
 - Plan: `docs/plans/2026-12-21-postscript-aload-astore-access-boundaries-increment-1553.md`.
+
+
+### Increment 1554 — IMPLEMENTED / CI PENDING
+- [x] Recorded malformed string-copy payload plan before implementation.
+- [x] Added nil and wrong-concrete-type source/destination payload cases.
+- [x] Asserted operand-stack atomicity and destination-byte preservation.
+- [x] Reused existing `vm/vm_test.go`; no production code or new test file.
+- [ ] Local/hosted test and CI acceptance.
+- Plan: `docs/plans/2026-12-21-postscript-string-copy-malformed-payloads-increment-1554.md`.
