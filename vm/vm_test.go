@@ -48303,3 +48303,92 @@ func TestManagedCompositeNestedGetIntervalRestrictedParentIsAtomic(t *testing.T)
 	}
 }
 
+func TestManagedCompositeNestedGetIntervalBoundsAreRelativeAndAtomic(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	integer := func(value int64) object.Object { return object.Object{Kind: object.IntegerKind, Value: value} }
+	for _, tc := range []struct {
+		name string
+		start int64
+		count int64
+	}{
+		{name: "negative start", start: -1, count: 1},
+		{name: "negative count", start: 0, count: -1},
+		{name: "extends beyond nested view", start: 2, count: 2},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Run("array", func(t *testing.T) {
+				backing := object.ArrayFrom([]object.Object{integer(1), integer(2), integer(3), integer(4), integer(5), integer(6)})
+				observer, err := backing.Slice(0, backing.Len())
+				if err != nil { t.Fatal(err) }
+				outer, err := backing.Slice(1, 5)
+				if err != nil { t.Fatal(err) }
+				nested, err := outer.Slice(1, 4)
+				if err != nil { t.Fatal(err) }
+				ctx, err := NewExecutionContext(8, 2, 24)
+				if err != nil { t.Fatal(err) }
+				for _, operand := range []object.Object{{Kind: object.ArrayKind, Value: nested}, integer(tc.start), integer(tc.count)} {
+					if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
+				}
+				before := append([]object.Object(nil), ctx.OperandStack.values...)
+				if err := registry.Execute("getinterval", ctx); err == nil { t.Fatal("getinterval unexpectedly accepted invalid nested array range") }
+				if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("failed array getinterval changed operands") }
+				for i, expected := range []int64{1, 2, 3, 4, 5, 6} {
+					value, err := observer.Get(i)
+					if err != nil || value.Value != expected { t.Fatalf("backing array[%d] = %#v, %v; want %d", i, value, err, expected) }
+				}
+			})
+			t.Run("string", func(t *testing.T) {
+				backing := object.StringFromText("abcdef")
+				observer, err := backing.Slice(0, backing.Len())
+				if err != nil { t.Fatal(err) }
+				outer, err := backing.Slice(1, 5)
+				if err != nil { t.Fatal(err) }
+				nested, err := outer.Slice(1, 4)
+				if err != nil { t.Fatal(err) }
+				ctx, err := NewExecutionContext(8, 2, 24)
+				if err != nil { t.Fatal(err) }
+				for _, operand := range []object.Object{{Kind: object.StringKind, Value: nested}, integer(tc.start), integer(tc.count)} {
+					if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
+				}
+				before := append([]object.Object(nil), ctx.OperandStack.values...)
+				if err := registry.Execute("getinterval", ctx); err == nil { t.Fatal("getinterval unexpectedly accepted invalid nested string range") }
+				if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("failed string getinterval changed operands") }
+				text, err := observer.Text()
+				if err != nil || text != "abcdef" { t.Fatalf("backing string = %q, %v; want abcdef", text, err) }
+			})
+		})
+	}
+	t.Run("exact end boundary", func(t *testing.T) {
+		t.Run("array", func(t *testing.T) {
+			backing := object.ArrayFrom([]object.Object{integer(1), integer(2), integer(3), integer(4)})
+			view, err := backing.Slice(1, 4)
+			if err != nil { t.Fatal(err) }
+			ctx, err := NewExecutionContext(4, 2, 16)
+			if err != nil { t.Fatal(err) }
+			for _, operand := range []object.Object{{Kind: object.ArrayKind, Value: view}, integer(3), integer(0)} {
+				if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
+			}
+			if err := registry.Execute("getinterval", ctx); err != nil { t.Fatalf("empty interval at array end: %v", err) }
+			result, err := ctx.OperandStack.Pop()
+			if err != nil { t.Fatal(err) }
+			got := result.Value.(*object.Array)
+			if got.Len() != 0 { t.Fatalf("array end interval length = %d; want 0", got.Len()) }
+		})
+		t.Run("string", func(t *testing.T) {
+			backing := object.StringFromText("abcd")
+			view, err := backing.Slice(1, 4)
+			if err != nil { t.Fatal(err) }
+			ctx, err := NewExecutionContext(4, 2, 16)
+			if err != nil { t.Fatal(err) }
+			for _, operand := range []object.Object{{Kind: object.StringKind, Value: view}, integer(3), integer(0)} {
+				if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
+			}
+			if err := registry.Execute("getinterval", ctx); err != nil { t.Fatalf("empty interval at string end: %v", err) }
+			result, err := ctx.OperandStack.Pop()
+			if err != nil { t.Fatal(err) }
+			got := result.Value.(*object.String)
+			if got.Len() != 0 { t.Fatalf("string end interval length = %d; want 0", got.Len()) }
+		})
+	})
+}
+
