@@ -2937,3 +2937,9 @@
 - systemdict 初始容量同步增加三个常量；保留常规字典查找和用户字典遮蔽语义。
 - 在现有 vm/vm_test.go 集中验证直接字典读取和可执行名称求值的类型/值；未新增测试文件。
 - 源码提交：bda4a82 / f39055a；计划与状态已记录，等待 hosted CI 验收。
+
+
+## 2026-12-21 — Increment 1590 CI diagnosis
+- CI #4152/#4153 定位到既有 systemdict registry 快照测试仍假设字典条目全部是 operator，长度断言未计入新增的 true/false/null。
+- 已将断言更新为 operator registry 名称数 + 3，同时保留逐项 operator 值验证及 registry 后续注册不影响已初始化 systemdict 的检查。
+- 修复提交 1ebb79e；最新 main CI 待验收。
