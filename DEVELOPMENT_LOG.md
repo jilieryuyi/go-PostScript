@@ -4659,3 +4659,11 @@
 - Reused vmFlushWriter and vmDataAndErrorReader; no additional helper or test file.
 - Source commit: 3a48ee12e8500d7a8f89b78455bba65dc01ad360.
 - Validation and hosted CI remain pending; no test success is claimed.
+
+## 2026-12-21 — Increment 1787: VM closefile retry after terminal Close error
+- Extended TestCloseFileOperatorPropagatesCloseErrorAtomically in vm/vm_test.go.
+- Verified the first closefile failure preserves the operand while the underlying File reaches terminal closed state.
+- Verified retrying closefile consumes the retained operand without calling the underlying closer again.
+- Reused the existing test and vmCountingCloser; no new test file/helper.
+- Source commit: 59378d3b7c806c6e8e52f7cf6635624704d406c8.
+- Validation and hosted CI remain pending; no test success is claimed.
