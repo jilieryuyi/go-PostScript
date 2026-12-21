@@ -8,7 +8,7 @@ on:
       - 'go.mod'
       - 'go.sum'
       - '.github/workflows/**'
-      # Corpus fixtures and development records are part of parser validation.
+      # Corpus fixtures are part of parser validation.
       - 'testdata/postscript/**'
   pull_request:
     branches: [main]
@@ -17,7 +17,7 @@ on:
       - 'go.mod'
       - 'go.sum'
       - '.github/workflows/**'
-      # Corpus fixtures and development records are part of parser validation.
+      # Corpus fixtures are part of parser validation.
       - 'testdata/postscript/**'
   workflow_dispatch:
 
