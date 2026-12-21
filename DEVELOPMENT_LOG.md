@@ -5074,3 +5074,10 @@
 - Confirms BytesAvailable reports the pushed-back byte, it is delivered before EOF, and the file remains open.
 - No production change was indicated by the reviewed implementation; formatting, test execution, and CI remain pending.
 
+
+## 2026-12-22 — Increment 1878: shared Flush publish-then-error recovery
+- Reused `sharedFlushAppendStream` in the existing `object/object_test.go`.
+- Added a regression for staged output becoming readable before Flush reports an error, while wrapper pushback and deferred EOF are present.
+- Verified the failed call preserves pushback, clears stale EOF, and does not duplicate published bytes; subsequent reads preserve byte order. A later successful Flush drains input and latches stable EOF.
+- No production change was made; validation and hosted CI remain pending.
+
