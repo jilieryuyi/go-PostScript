@@ -9,7 +9,8 @@ Ensure the zero-length Read fast path remains a no-op only after normal File val
 - Keep assertions on the established error text and avoid adding a new test file or fixture.
 
 ## Progress
-- [ ] Add access and closed-state regression assertions.
+- [x] Extend `TestFileObjectEnforcesDirectionalAccess` to assert `Read(nil)` still rejects FileWriteOnly.
+- [x] Extend `TestFileObjectAccessAndLifecycle` to assert `Read(nil)` after Close still reports the closed-file error.
 - [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI; repair failures.
 
 Status: planned; implementation pending.
