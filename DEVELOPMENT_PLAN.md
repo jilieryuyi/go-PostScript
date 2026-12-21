@@ -6863,3 +6863,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Group tests in vm/vm_test.go; no new test file.
 - [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-nested-managed-string-search-boundaries-increment-2054.md.
+## Increment 2055 — Binary-safe nested managed-string search
+- [ ] Search binary patterns containing NUL and high-bit bytes within nested views.
+- [ ] Verify returned parts preserve exact bytes and alias the backing storage.
+- [ ] Verify anchorsearch binary matching is relative to nested-view start and excludes surrounding bytes.
+- [ ] Group tests in vm/vm_test.go; no new test file.
+- [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
+- Plan archive: docs/plans/2026-12-22-nested-managed-string-binary-search-increment-2055.md.
