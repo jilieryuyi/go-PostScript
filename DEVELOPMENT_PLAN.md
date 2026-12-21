@@ -3595,3 +3595,12 @@
 - [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
 - [ ] Reconcile hosted CI and fix evidenced failures without stopping development.
 - Plan: docs/plans/2026-12-21-file-token-bos-leading-whitespace-comment-increment-1661.md.
+
+## Increment 1662 — BOS file token after consecutive comments
+- [x] Cover consecutive PostScript comments terminated by LF, CR, and CRLF.
+- [x] Assert each sequence decodes integer 17 with a true flag.
+- [x] Assert exact trailing sentinel preservation for every line-ending case.
+- [x] Reuse vm/vm_test.go; no new test file/helper.
+- [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
+- [ ] Reconcile hosted CI and fix evidenced failures without stopping development.
+- Plan: docs/plans/2026-12-21-file-token-bos-consecutive-comments-increment-1662.md.
