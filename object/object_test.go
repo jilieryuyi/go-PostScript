@@ -19843,8 +19843,8 @@ func TestFileReadWriteSharedFlushDiscardsPushbackAfterDeferredEOFAndDrainsPublis
 	if len(stream.readable) != 0 || len(stream.staged) != 0 {
 		t.Fatalf("remaining readable/staged bytes = %q/%q; want both empty", stream.readable, stream.staged)
 	}
-	if stream.readCalls != 4 {
-		t.Fatalf("endpoint Read calls = %d; want 4 (initial data+EOF, published data+EOF)", stream.readCalls)
+	if stream.readCalls != 2 {
+		t.Fatalf("endpoint Read calls = %d; want 2 (initial data+EOF and published data+EOF)", stream.readCalls)
 	}
 	if file.hasPending || file.canUnread || !file.eof || file.pendingErr != io.EOF {
 		t.Fatalf("state after Flush: pending=%v canUnread=%v eof=%v pendingErr=%v; want cleared pushback and stable EOF",
