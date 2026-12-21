@@ -6218,3 +6218,10 @@
 - Production commit: 2c111431cc1fe7cdd5dbc1214a85a1af06c808ca; regression test commit: 4e5d080076496db102e748162ddc14c8924b8897.
 - Runtime tests have not been executed; hosted CI terminal result pending.
 - Plan archive: docs/plans/2026-12-22-read-writeonly-file-guard-increment-2061.md.
+## 2026-12-22 — Increment 2062
+- Audited operatorWrite against writestring/writehexstring: unlike the paired string operators, it relied on the lower-level File.Write error for access rejection and validated the byte operand first.
+- Added an explicit CanWrite guard immediately after file operand validation, before byte type/range validation or I/O.
+- Added grouped read-only/write-only/read-write coverage. Read-only uses an out-of-range byte to verify access-error precedence, unchanged operands, and no output; writable modes verify output and successful operand consumption.
+- Production commit: c340cdc311212ce01917ec18676f580d33f7fdfd; regression/restoration commit: 927d3006f251fcf140068ad0cdedacf91a231d1d.
+- Runtime tests have not been executed; hosted CI terminal result pending.
+- Plan archive: docs/plans/2026-12-22-write-file-access-guard-increment-2062.md.
