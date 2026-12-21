@@ -6305,3 +6305,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI terminal result for source SHA f239f483b6eef96e49ebbf8cda292fd6e6c32a36.
 - Plan archive: docs/plans/2026-12-22-cross-type-putinterval-rejection-increment-1988.md.
+
+
+## Increment 1989 — Overlapping Procedure Children snapshots
+- [x] Audited runtimeArray snapshots for Procedure operands and direct Children writes for Procedure destinations.
+- [x] Added overlapping Procedure Children putinterval regression coverage.
+- [x] Added overlapping Procedure Children copy regression coverage.
+- [x] Asserted backing storage results and copy's returned destination view.
+- [x] Kept tests grouped in vm/vm_test.go; no new test file and no production change.
+- [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI terminal result for source SHA 732cc3ee75eb10c77a44ce1ce65f2a5bb376efce.
+- Plan archive: docs/plans/2026-12-22-overlapping-procedure-children-snapshots-increment-1989.md.
