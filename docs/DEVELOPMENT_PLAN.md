@@ -7751,3 +7751,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - Plan: `docs/plans/2026-12-22-copy-rangecheck-error-classification-increment-2026.md`.
 - Production commit: `3ca1966d2c65cfcc8dff891b0286d70ab15ea4d3`.
 - Test commit: `d3c157488d07f0097938c057af3930dd214030c4`.
+
+## Increment 2027 — 2026-12-22: Procedure copy access failure atomicity
+- [x] Archive the plan before implementation.
+- [x] Extend the existing grouped Procedure-copy regression test for ExecuteOnly source, ReadOnly destination, and NoAccess destination.
+- [x] Preserve an unrelated lower operand and assert the entire operand stack and destination Procedure storage remain unchanged on failure.
+- [ ] Run gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Inspect hosted CI terminal results; do not block subsequent increments while runs are queued.
+- Status: implementation and regression tests committed on `main`; runtime validation pending.
+- Test commit: `93e9275ccc67369a958dec87e425ac4189ac7d07`.
+- Plan: `docs/plans/2026-12-22-procedure-copy-access-failure-atomicity-increment-2027.md`.
