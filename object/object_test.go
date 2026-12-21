@@ -18607,3 +18607,42 @@ func TestReadWriteFileDoesNotClearSharedEOFWithoutSuccessfulWriteBytes(t *testin
 		})
 	}
 }
+
+
+func TestReadWriteFileClearsSharedEOFAfterSuccessfulWrite(t *testing.T) {
+	stream := &sharedWriteCountStream{
+		writeCount: 1,
+		data:       []byte("a"),
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("observe EOF = %d, %v; want 0, EOF", n, err)
+	}
+
+	if n, err := file.Write([]byte("b")); n != 1 || err != nil {
+		t.Fatalf("Write after EOF = %d, %v; want 1, nil", n, err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable after successful Write = %d, %v; want 1, nil", available, err)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
+		t.Fatalf("Read appended byte = %d, %q, %v; want 1, b, nil", n, one[0], err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 0 {
+		t.Fatalf("BytesAvailable after consuming appended byte = %d, %v; want 0, nil", available, err)
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after appended byte = %d, %v; want EOF", n, err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != -1 {
+		t.Fatalf("BytesAvailable after re-observing EOF = %d, %v; want -1, nil", available, err)
+	}
+}
