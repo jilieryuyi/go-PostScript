@@ -31076,3 +31076,51 @@ func TestFileReadOperatorsCloseAfterConsumingFinalInput(t *testing.T) {
 		})
 	}
 }
+
+
+type vmFailingCountingCloser struct {
+	err   error
+	calls int
+}
+
+func (c *vmFailingCountingCloser) Close() error {
+	c.calls++
+	return c.err
+}
+
+func TestReadPropagatesCloseErrorAtEOFWithoutConsumingOperand(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(8, 4, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	closeErr := errors.New("host close failed at EOF")
+	closer := &vmFailingCountingCloser{err: closeErr}
+	file, err := object.NewFile(strings.NewReader(""), nil, closer, object.FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fileValue := object.Object{Kind: object.FileKind, Value: file}
+	if err := context.OperandStack.Push(fileValue); err != nil {
+		t.Fatal(err)
+	}
+
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "read", Executable: true}}}
+	if err := interpreter.Execute(program); !errors.Is(err, closeErr) {
+		t.Fatalf("read at EOF error = %v, want underlying close error", err)
+	}
+	if context.OperandStack.Len() != 1 || !reflect.DeepEqual(context.OperandStack.values[0], fileValue) {
+		t.Fatalf("read operands after EOF close error = %#v, want original file operand", context.OperandStack.values)
+	}
+	if !file.IsClosed() || closer.calls != 1 {
+		t.Fatalf("EOF close lifecycle: closed=%v close calls=%d; want true, 1", file.IsClosed(), closer.calls)
+	}
+}
