@@ -3661,3 +3661,12 @@
 - [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
 - [ ] Reconcile hosted CI and fix evidenced failures.
 - Plan: docs/plans/2026-12-21-bos-malformed-next-all-parity-increment-1669.md.
+
+## Increment 1670 — Adjacent BOS sequence recovery
+- [x] Cover a valid BOS sequence immediately followed by a malformed BOS sequence.
+- [x] Exercise four BOS variants and normal/extended headers.
+- [x] Verify Next()/All() error positions, cursor preservation, and payload recovery.
+- [x] Reuse lexer/lexer_test.go; no new test file.
+- [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
+- [ ] Reconcile hosted CI and fix evidenced failures.
+- Plan: docs/plans/2026-12-21-bos-adjacent-sequence-recovery-increment-1670.md.
