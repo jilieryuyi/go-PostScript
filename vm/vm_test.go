@@ -32349,7 +32349,6 @@ func TestReadLineOperatorTerminatorsAndBoundaries(t *testing.T) {
 			})
 		}
 	})
-
 }
 
 func TestReadLinePreservesByteAfterBareCRAndRejectsFullBuffer(t *testing.T) {
