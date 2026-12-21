@@ -5422,3 +5422,11 @@
 - [x] Test commit: `b3e227d68ecadfe187530b8d7a7f3287b5f21ffa`; plan commit: `49261264f961e524af7eedf9fdb998bd54f8d2ca`. Validation pending.
 - Plan: `docs/plans/2026-12-22-shared-zero-progress-write-preserves-deferred-eof-pushback-increment-1876.md`.
 
+
+## Increment 1877 — invalid shared write counts preserve deferred EOF and pushback
+- [x] Added table-driven negative and oversized writer-count cases to existing `object/object_test.go`, reusing `sharedWriteCountStream`.
+- [x] Covered data+EOF, UnreadByte, invalid shared Write, retained deferred EOF/pushback, BytesAvailable, byte-before-EOF delivery, and stable open-file state.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [x] Test commit: `5a8993efa0e86e5c606425804e7c530ca1c83f28`; plan commit: `b90e2becc1bc02c5607f49cfe124f12c84cc933e`. Validation pending.
+- Plan: `docs/plans/2026-12-22-invalid-shared-write-counts-preserve-eof-pushback-increment-1877.md`.
+
