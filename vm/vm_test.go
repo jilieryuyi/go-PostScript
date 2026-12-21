@@ -47813,6 +47813,7 @@ func TestManagedArrayNestedViewAloadReturnsViewAndReadsRelativeElements(t *testi
 	if err != nil { t.Fatal(err) }
 	nested, err := makeInterval(outer, 1, 2)
 	if err != nil { t.Fatal(err) }
+	if err := nested.Value.(*object.Array).SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
 	if err := ctx.OperandStack.Push(nested); err != nil { t.Fatal(err) }
 	if err := registry.Execute("aload", ctx); err != nil { t.Fatalf("aload nested view: %v", err) }
 	got := append([]object.Object(nil), ctx.OperandStack.values...)
