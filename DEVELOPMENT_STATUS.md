@@ -4038,3 +4038,12 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage acceptance.
 - [ ] Hosted CI reconciliation and any required fixes.
 - Plan: `docs/plans/2026-12-21-vm-file-token-bos-recovery-increment-1672.md`.
+
+
+## Increment 1673 — IMPLEMENTED / CI PENDING
+- [x] Added 8 integration cases: four BOS variants × normal/extended headers.
+- [x] Verified VM `token` decodes BOS first and then the following ASCII literal name from the same file.
+- [x] Reused `vm/vm_test.go`; no new test file/helper.
+- [ ] gofmt and test/analysis gates.
+- [ ] Hosted CI reconciliation.
+- Plan: `docs/plans/2026-12-21-vm-bos-to-ascii-file-token-boundary-increment-1673.md`.

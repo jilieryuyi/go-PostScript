@@ -3688,3 +3688,12 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage acceptance.
 - [ ] Hosted CI reconciliation and any required fixes.
 - Plan: `docs/plans/2026-12-21-vm-file-token-bos-recovery-increment-1672.md`.
+
+
+## Increment 1673 — VM BOS-to-ASCII file-token boundary
+- [x] Cover four BOS variants with normal and extended headers.
+- [x] Verify the first VM `token` returns the decoded BOS object and the second invocation reads the immediately following ASCII literal name.
+- [x] Reuse `vm/vm_test.go`; no helper or standalone test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser coverage acceptance.
+- [ ] Hosted CI reconciliation and fixes if needed.
+- Plan: `docs/plans/2026-12-21-vm-bos-to-ascii-file-token-boundary-increment-1673.md`.
