@@ -3117,3 +3117,11 @@
 - [x] Shared acyclic composite references remain supported.
 - [x] Regression tests verify cyclic input errors and procedure preservation.
 - [ ] Hosted CI acceptance pending.
+
+
+## Increment 1580 — IMPLEMENTED / CI PENDING
+- [x] bind now traverses reference-backed executable arrays as well as inline Children.
+- [x] Reference-array cycles are rejected using pointer identity.
+- [x] Array rewrites are staged; read-only nested arrays fail before any staged update is committed.
+- [x] Grouped regression tests cover binding, cycles, and failure atomicity.
+- [ ] Hosted CI acceptance pending.
