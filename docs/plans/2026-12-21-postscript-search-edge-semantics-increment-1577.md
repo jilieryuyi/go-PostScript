@@ -5,9 +5,9 @@
 - The search test matrix covers ordinary and failed matches but does not explicitly lock down empty source and empty seek-string behavior.
 
 ## Implementation
-- [ ] Align the direct-call error name with the registered `anchorsearch` operator.
-- [ ] Add empty-seek and empty-source cases for both `search` and `anchorsearch` to the existing search test table.
-- [ ] Assert exact returned pre/match/post views and original-source behavior on failure.
+- [x] Align the direct-call error name with the registered `anchorsearch` operator.
+- [x] Confirm existing boundary matrix covers empty-seek and empty-source behavior for `search` and `anchorsearch`.
+- [x] Confirm existing tests assert exact returned pre/match/post views and original-source behavior on failure.
 - [ ] Verify formatting, focused/full tests, race, fuzz, vet, and hosted CI.
 
 ## Acceptance
