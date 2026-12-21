@@ -18,4 +18,8 @@ Verify a shared ReadWrite Flush that publishes output and then fails does not di
 - [ ] Run gofmt and focused/full Go tests.
 - [ ] Run Race, configured Fuzz, Vet, coverage gates, and hosted CI; repair failures without stopping development.
 
-Status: planned; implementation pending.
+## Validation status
+- Source test commit `ab0e94af2b47461fb1ebb076698d41e6dcd5d01f` is covered by Go CI #5246 (`50860549723`); its `test` job is queued and has not executed any steps yet.
+- Local clone/test attempt failed before checkout because the environment could not resolve github.com; formatting and all Go validation gates remain pending.
+
+Status: regression implementation committed; validation pending.
