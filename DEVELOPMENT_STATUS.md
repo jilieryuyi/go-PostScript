@@ -3970,3 +3970,11 @@
 - [ ] Targeted/full tests, gofmt, race, configured fuzz, and Lexer/Parser 100% coverage acceptance.
 - [ ] Hosted CI reconciliation and any required fixes.
 - Plan: docs/plans/2026-12-21-file-token-bos-truncated-boundaries-increment-1664.md.
+
+## Increment 1665 — IMPLEMENTED / CI PENDING
+- [x] Added vmFailAfterBytesReader fixture and BOS non-EOF read-error atomicity test.
+- [x] Asserted errors.Is propagation, original file operand preservation, no premature close, and deferred error visibility.
+- [x] Kept test coverage in vm/vm_test.go.
+- [ ] gofmt and targeted/full test execution, race, configured fuzz, Vet, Lexer/Parser 100% coverage acceptance.
+- [ ] Hosted CI reconciliation.
+- Plan: docs/plans/2026-12-21-file-token-bos-reader-error-increment-1665.md.
