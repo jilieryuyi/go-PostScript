@@ -29144,6 +29144,10 @@ func TestTokenOperatorScansOnePostScriptObject(t *testing.T) {
 				}
 				return
 			}
+			got, err := context.OperandStack.Pop()
+			if err != nil || got.Kind != tc.kind || got.Executable != tc.executable {
+				t.Fatalf("token object = %#v, err=%v; want kind=%s executable=%v", got, err, tc.kind, tc.executable)
+			}
 			remainder, err := context.OperandStack.Pop()
 			if err != nil || remainder.Kind != object.StringKind {
 				t.Fatalf("remainder = %#v, err=%v", remainder, err)
@@ -29151,10 +29155,6 @@ func TestTokenOperatorScansOnePostScriptObject(t *testing.T) {
 			remainderText, err := remainder.Value.(*object.String).Text()
 			if err != nil || remainderText != tc.remainder {
 				t.Fatalf("remainder text = %q, err=%v; want %q", remainderText, err, tc.remainder)
-			}
-			got, err := context.OperandStack.Pop()
-			if err != nil || got.Kind != tc.kind || got.Executable != tc.executable {
-				t.Fatalf("token object = %#v, err=%v; want kind=%s executable=%v", got, err, tc.kind, tc.executable)
 			}
 		})
 	}
@@ -29181,6 +29181,9 @@ func TestTokenOperatorRemainderSharesStringStorage(t *testing.T) {
 		t.Fatal(err)
 	}
 	if err := input.Put(3, 'X'); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := context.OperandStack.Pop(); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := context.OperandStack.Pop(); err != nil {
@@ -29261,6 +29264,9 @@ func TestTokenOperatorRemainderInheritsReadOnlyAccess(t *testing.T) {
 		t.Fatal(err)
 	}
 	if err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := context.OperandStack.Pop(); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := context.OperandStack.Pop(); err != nil {
