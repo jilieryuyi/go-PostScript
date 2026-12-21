@@ -3994,3 +3994,11 @@
 - [ ] gofmt and targeted/full test execution, race, configured fuzz, Vet, Lexer/Parser 100% coverage acceptance.
 - [ ] Hosted CI reconciliation.
 - Plan: docs/plans/2026-12-21-file-token-bos-undefined-type-executable-bit-increment-1667.md.
+
+## Increment 1668 — IMPLEMENTED / CI PENDING
+- [x] Expanded malformed BOS record-field test matrix to both big-endian (128) and little-endian (129) encodings.
+- [x] Each encoding covers 11 invalid record-field combinations and a non-zero unused tag byte.
+- [x] Reused lexer/lexer_test.go; no new test file.
+- [ ] gofmt and targeted/full test execution, race, configured fuzz, Vet, Lexer/Parser 100% coverage acceptance.
+- [ ] Hosted CI reconciliation.
+- Plan: docs/plans/2026-12-21-bos-malformed-record-fields-byte-orders-increment-1668.md.
