@@ -7661,6 +7661,30 @@ func TestLexBOSLateRecordDecodeErrorsRollbackPayload(t *testing.T) {
 		if !bytes.Equal(l.src[l.off:], payload) {
 			t.Errorf("remaining source = %v, want untouched payload %v", l.src[l.off:], payload)
 		}
+
+		allCalls := 0
+		allResolver := SystemNameResolverFunc(func(index uint32) (string, bool) {
+			allCalls++
+			if index != systemNameIndex {
+				t.Fatalf("All() resolver index = %#08x, want %#08x", index, systemNameIndex)
+			}
+			return "resolved-before-error", true
+		})
+		allLexer := NewWithSystemNameResolver(source, allResolver)
+		partial, allErr := allLexer.All()
+		var allLexErr *LexError
+		if partial != nil || !errors.As(allErr, &allLexErr) {
+			t.Fatalf("All() = %#v, %v; want late-record lexical error", partial, allErr)
+		}
+		if !strings.Contains(allLexErr.Message, "invalid boolean fields") || allLexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+			t.Errorf("All() error = %#v; want late boolean error at BOS start", allLexErr)
+		}
+		if allCalls != 1 {
+			t.Errorf("All() resolver calls = %d, want 1", allCalls)
+		}
+		if allLexer.off != 4 || allLexer.position() != (Position{Offset: 4, Line: 1, Column: 5}) || allLexer.pendingCR || !bytes.Equal(allLexer.src[allLexer.off:], payload) {
+			t.Errorf("All() rollback state = offset %d position %+v pendingCR=%v remaining=%v; want untouched payload at offset 4", allLexer.off, allLexer.position(), allLexer.pendingCR, allLexer.src[allLexer.off:])
+		}
 	})
 
 }
