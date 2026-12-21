@@ -4683,3 +4683,11 @@
 - Reused existing vmChunkedTerminalReader and vmCountingCloser; no helper or test file added, no production behavior changed.
 - Source commit: 09d053acd66e31e513dfbcfb9783a9eb1eaa5331.
 - Validation and hosted CI remain pending; no test success is claimed.
+
+## 2026-12-21 — Increment 1790: readline bare-CR lookahead close-error atomicity
+- Reviewed readline's CR lookahead and found the existing partial-EOF close-error table exercised readline EOF in its main loop, but not the distinct EOF probe after a bare CR.
+- Added a bare-CR case to TestFileStringReadersPropagateCloseErrorsAfterPartialEOF.
+- Reused the table's existing assertions for error propagation, unchanged destination and operand stack, terminal File state, and idempotent retry.
+- No new test file/helper and no production behavior change.
+- Source commit: 313036a0a4452a40db394b936c1c49cf2f969bba.
+- Validation and hosted CI remain pending; no test success is claimed.
