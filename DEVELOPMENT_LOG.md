@@ -3533,3 +3533,10 @@
 - Reused vm/vm_test.go; no new test file/helper.
 - Plan: docs/plans/2026-12-21-file-token-bos-multi-root-order-increment-1660.md.
 - Hosted CI validation pending.
+
+## 2026-12-21 — Increment 1661: BOS file token after whitespace and comments
+- Added a file-token integration fixture with spaces, a tab, and a CR-terminated PostScript comment before a valid BOS sequence.
+- Asserted the decoded integer root, success flag, and byte immediately following the BOS payload.
+- Reused vm/vm_test.go; no new test file/helper.
+- Plan: docs/plans/2026-12-21-file-token-bos-leading-whitespace-comment-increment-1661.md.
+- Hosted CI validation pending.
