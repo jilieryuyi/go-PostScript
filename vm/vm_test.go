@@ -10830,6 +10830,19 @@ func TestIntervalOperatorsRejectIncompleteContextsWithoutPanicking(t *testing.T)
 	}
 }
 
+func TestCopyRejectsIncompleteContextsWithoutPanicking(t *testing.T) {
+	if err := operatorCopy(nil); err == nil {
+		t.Fatal("copy accepted nil execution context")
+	}
+	context := &ExecutionContext{}
+	if err := operatorCopy(context); err == nil {
+		t.Fatal("copy accepted missing operand stack")
+	}
+	if context.OperandStack != nil {
+		t.Fatal("copy unexpectedly replaced missing operand stack")
+	}
+}
+
 func TestLengthAndArrayStackOperatorsRejectIncompleteContexts(t *testing.T) {
 	operators := []struct {
 		name string

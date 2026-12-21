@@ -1843,6 +1843,9 @@ func operatorAstore(c *ExecutionContext) error {
 }
 
 func operatorCopy(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: copy requires an available execution context and operand stack")
+	}
 	top, err := c.OperandStack.Peek(0)
 	if err != nil {
 		return err

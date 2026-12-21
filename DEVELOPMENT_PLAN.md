@@ -2684,3 +2684,10 @@
 - [x] Add consolidated regression tests in vm/vm_test.go; no new test file.
 - [ ] Verify hosted formatting, full tests, race, fuzz, and vet.
 - Plan: docs/plans/2026-12-21-postscript-length-array-stack-context-guards-increment-1569.md.
+
+## Increment 1570 — copy operator context safety
+- [x] Audit copy's direct-call preconditions across stack, array, string, and dictionary forms.
+- [x] Add nil execution-context and missing-operand-stack guards before operand access.
+- [x] Add consolidated regression coverage in vm/vm_test.go; no new test file.
+- [ ] Verify hosted formatting, full tests, race, fuzz, and vet.
+- Plan: docs/plans/2026-12-21-postscript-copy-context-guards-increment-1570.md.
