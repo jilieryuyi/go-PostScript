@@ -4000,3 +4000,10 @@
 - Read(nil) returns (0, nil) without consuming the pushed-back byte; BytesAvailable remains 1, duplicate UnreadByte remains rejected, and the byte still precedes the deferred error.
 - Formatting, local execution, and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-object-file-zero-length-pushback-deferred-error-increment-1712.md.
+
+
+## 2026-12-21 — Increment 1713: larger-buffer pushback read with deferred error
+- Extended the existing pushback-before-deferred-error subtest in object/object_test.go to use a two-byte destination for the pushed-back byte.
+- Asserted the read returns exactly one byte and the deferred reader error remains observable on the next read.
+- Formatting, local execution, and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-object-file-larger-pushback-read-deferred-error-increment-1713.md.
