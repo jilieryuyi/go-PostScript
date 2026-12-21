@@ -5483,3 +5483,11 @@
 - 测试提交：`be8cb3fdf5bcedaa4ff6fd964a4288b42ffb9b51`。
 - 本轮未执行本地 Go 测试，不宣称 gofmt、Race、Fuzz 或 Vet 已通过。
 - 计划归档：docs/plans/2026-12-22-array-string-get-put-cross-audit-increment-1949.md。
+
+
+## 2026-12-22 — Increment 1950: dictionary operator consistency audit
+- 审计 object.Dictionary 与 VM 的 def/load/store/where/get/put/known/undef/begin/end/copy 操作符一致性。
+- 核对标量键校验、整数/实数精确等价、正负零、NaN/Infinity、字符串/名称别名、编码系统名、权限、容量、嵌套作用域和失败回滚。
+- 现有测试已覆盖识别出的边界矩阵，未发现明确缺陷；为避免重复测试，本轮不增加冗余用例，也不修改生产代码。
+- CI #5354 仍处于 queued，尚无日志。本轮未执行本地 Go 测试、gofmt、Race、Fuzz 或 Vet。
+- 审计归档：docs/plans/2026-12-22-dictionary-operator-consistency-audit-increment-1950.md。
