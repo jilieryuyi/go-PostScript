@@ -5992,3 +5992,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Verify execution stack cleanup; keep test in vm/vm_test.go.
 - [ ] Hosted CI acceptance pending; local Go tests/gofmt/Race/Fuzz/Vet not run.
 - Archive: docs/plans/2026-12-22-parsed-source-forall-alias-snapshot-increment-1954.md.
+
+## Increment 1955 — parsed-source forall alias access restriction
+- [x] Restrict a shared array through a dictionary alias during active forall iteration.
+- [x] Verify snapshot iteration completes with original values and ReadOnly persists after execution.
+- [x] Verify subsequent writes are rejected and execution stack is clean.
+- [ ] Hosted CI acceptance pending; local Go tests/gofmt/Race/Fuzz/Vet not run.
+- Archive: docs/plans/2026-12-22-parsed-source-forall-alias-access-increment-1955.md.
