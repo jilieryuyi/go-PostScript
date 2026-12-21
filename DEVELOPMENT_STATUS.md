@@ -288,3 +288,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: docs/plans/2026-12-21-object-file-invalid-reader-count-error-identity-increment-1763.md.
+
+
+## Increment 1764 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added shared ReadWrite endpoint coverage for a zero-progress Write failure after EOF.
+- [x] Verified failed zero-progress writes do not falsely clear EOF or report appended data.
+- [x] Verified a later accepted byte clears stale EOF and becomes readable.
+- [x] Reused object/object_test.go and partialWriteSharedStream; no new test file or production change.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: docs/plans/2026-12-21-object-file-shared-write-zero-progress-eof-increment-1764.md.
