@@ -45492,33 +45492,47 @@ func TestCopyRangeFailuresUseRangecheckAndPreserveState(t *testing.T) {
 
 	t.Run("negative integer count", func(t *testing.T) {
 		ctx, err := NewExecutionContext(8, 1, 16)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		value := object.Object{Kind: object.IntegerKind, Value: int64(73)}
 		count := object.Object{Kind: object.IntegerKind, Value: int64(-1)}
 		_ = ctx.OperandStack.Push(value)
 		_ = ctx.OperandStack.Push(count)
 		before := append([]object.Object(nil), ctx.OperandStack.values...)
 		err = registry.Execute("copy", ctx)
-		if err == nil || !strings.Contains(err.Error(), "rangecheck") { t.Fatalf("error=%v; want rangecheck", err) }
-		if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatalf("failed copy changed operands: before=%#v after=%#v", before, ctx.OperandStack.values) }
+		if err == nil || !strings.Contains(err.Error(), "rangecheck") {
+			t.Fatalf("error=%v; want rangecheck", err)
+		}
+		if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+			t.Fatalf("failed copy changed operands: before=%#v after=%#v", before, ctx.OperandStack.values)
+		}
 	})
 
 	t.Run("excessive integer count", func(t *testing.T) {
 		ctx, err := NewExecutionContext(8, 1, 16)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		value := object.Object{Kind: object.IntegerKind, Value: int64(73)}
 		count := object.Object{Kind: object.IntegerKind, Value: int64(2)}
 		_ = ctx.OperandStack.Push(value)
 		_ = ctx.OperandStack.Push(count)
 		before := append([]object.Object(nil), ctx.OperandStack.values...)
 		err = registry.Execute("copy", ctx)
-		if err == nil || !strings.Contains(err.Error(), "rangecheck") { t.Fatalf("error=%v; want rangecheck", err) }
-		if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatalf("failed copy changed operands: before=%#v after=%#v", before, ctx.OperandStack.values) }
+		if err == nil || !strings.Contains(err.Error(), "rangecheck") {
+			t.Fatalf("error=%v; want rangecheck", err)
+		}
+		if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+			t.Fatalf("failed copy changed operands: before=%#v after=%#v", before, ctx.OperandStack.values)
+		}
 	})
 
 	t.Run("array source exceeds destination", func(t *testing.T) {
 		ctx, err := NewExecutionContext(8, 1, 16)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		source := object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
 			{Kind: object.IntegerKind, Value: int64(1)},
 			{Kind: object.IntegerKind, Value: int64(2)},
@@ -45528,16 +45542,31 @@ func TestCopyRangeFailuresUseRangecheckAndPreserveState(t *testing.T) {
 		_ = ctx.OperandStack.Push(source)
 		_ = ctx.OperandStack.Push(destination)
 		before := append([]object.Object(nil), ctx.OperandStack.values...)
-		destinationBefore := append([]object.Object(nil), destinationArray.Elements()...)
+		destinationBefore, err := destinationArray.Values()
+		if err != nil {
+			t.Fatal(err)
+		}
 		err = registry.Execute("copy", ctx)
-		if err == nil || !strings.Contains(err.Error(), "rangecheck") { t.Fatalf("error=%v; want rangecheck", err) }
-		if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatalf("failed copy changed operands: before=%#v after=%#v", before, ctx.OperandStack.values) }
-		if !reflect.DeepEqual(destinationArray.Elements(), destinationBefore) { t.Fatalf("failed copy changed destination: before=%#v after=%#v", destinationBefore, destinationArray.Elements()) }
+		if err == nil || !strings.Contains(err.Error(), "rangecheck") {
+			t.Fatalf("error=%v; want rangecheck", err)
+		}
+		if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+			t.Fatalf("failed copy changed operands: before=%#v after=%#v", before, ctx.OperandStack.values)
+		}
+		destinationAfter, err := destinationArray.Values()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(destinationAfter, destinationBefore) {
+			t.Fatalf("failed copy changed destination: before=%#v after=%#v", destinationBefore, destinationAfter)
+		}
 	})
 
 	t.Run("string source exceeds destination", func(t *testing.T) {
 		ctx, err := NewExecutionContext(8, 1, 16)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		source := object.Object{Kind: object.StringKind, Value: object.StringFromText("AB")}
 		destinationString := object.StringFromText("x")
 		destination := object.Object{Kind: object.StringKind, Value: destinationString}
@@ -45545,12 +45574,22 @@ func TestCopyRangeFailuresUseRangecheckAndPreserveState(t *testing.T) {
 		_ = ctx.OperandStack.Push(destination)
 		before := append([]object.Object(nil), ctx.OperandStack.values...)
 		destinationBefore, err := destinationString.Bytes()
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		err = registry.Execute("copy", ctx)
-		if err == nil || !strings.Contains(err.Error(), "rangecheck") { t.Fatalf("error=%v; want rangecheck", err) }
-		if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatalf("failed copy changed operands: before=%#v after=%#v", before, ctx.OperandStack.values) }
+		if err == nil || !strings.Contains(err.Error(), "rangecheck") {
+			t.Fatalf("error=%v; want rangecheck", err)
+		}
+		if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+			t.Fatalf("failed copy changed operands: before=%#v after=%#v", before, ctx.OperandStack.values)
+		}
 		destinationAfter, err := destinationString.Bytes()
-		if err != nil { t.Fatal(err) }
-		if !reflect.DeepEqual(destinationAfter, destinationBefore) { t.Fatalf("failed copy changed destination: before=%q after=%q", destinationBefore, destinationAfter) }
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(destinationAfter, destinationBefore) {
+			t.Fatalf("failed copy changed destination: before=%q after=%q", destinationBefore, destinationAfter)
+		}
 	})
 }
