@@ -1789,3 +1789,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Go CI #5376 was created for regression-test commit `c57f6d4ccaef0be236f8734013ce4fca8155dabb`.
 - [ ] Both runs remain queued at the latest poll; no job steps have completed and no validation result is available.
 - [ ] Continue feature work while the hosted runner queue drains; repair any concrete CI failures when jobs report results.
+
+
+## Increment 1967 — test correction
+- [x] Corrected both new stack-pop assertions to consume the stack API's `(value, error)` return pair.
+- [x] Follow-up test commit: `78f1c2709bb0f018b25eb08da00a1db33fe5684f`.
+- [x] Go CI #5377 was created for the corrected test commit.
+- [ ] #5375–#5377 remain queued; compilation and all hosted validation are still pending.
