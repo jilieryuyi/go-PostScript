@@ -7602,5 +7602,5 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Reuse `lexer/lexer_test.go`; no new test file.
 - [ ] Run gofmt, focused tests, full tests, Race, configured Fuzz jobs, Vet, and Lexer/Parser coverage gates.
 - [ ] Inspect hosted CI for the source commit and repair evidenced failures; continue development if runs are queued or fail.
-- Status: source commit `39e3862`; hosted validation pending.
+- Status: source commits `39e3862` and `32e545d` (type-width correction); hosted validation pending.
 - Plan: `docs/plans/2026-12-21-bos-character-data-boundary-all-parity-increment-1680.md`.
