@@ -7565,3 +7565,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Inspect hosted CI and repair evidenced failures; continue development if CI is queued or fails.
 - Status: source and plan committed; validation pending.
 - Plan: docs/plans/2026-12-21-bos-recovery-source-position-increment-1672.md.
+
+### Increment 1677 — BOS late-record rollback parity
+- [x] Extend the existing four-encoding late-record decode-error matrix with `All()` cursor rollback assertions.
+- [x] Verify token-start error position, payload-boundary cursor, untouched payload bytes, and CRLF state.
+- [x] Keep coverage in `lexer/lexer_test.go`; no new test file.
+- [ ] Run gofmt, focused tests, full tests, Race, Fuzz, Vet, and Lexer/Parser coverage gates.
+- [ ] Inspect hosted CI and repair evidenced failures.
+- Status: source commits `8f2df65` and `a7c69a5`; validation pending.
+- Plan: `docs/plans/2026-12-21-bos-late-record-rollback-increment-1677.md`.
