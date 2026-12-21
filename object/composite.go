@@ -15,7 +15,7 @@ const (
 // Array is a mutable, reference-backed sequence of PostScript objects.
 type Array struct {
 	values []Object
-	access Access
+	access *Access
 }
 
 // NewArray creates an array of the requested length, initialized with null objects.
@@ -27,12 +27,14 @@ func NewArray(length int) (*Array, error) {
 	for i := range values {
 		values[i] = Object{Kind: NullKind}
 	}
-	return &Array{values: values, access: ReadWrite}, nil
+	access := ReadWrite
+	return &Array{values: values, access: &access}, nil
 }
 
 // ArrayFrom creates an array initialized from a copy of values.
 func ArrayFrom(values []Object) *Array {
-	return &Array{values: append([]Object(nil), values...), access: ReadWrite}
+	access := ReadWrite
+	return &Array{values: append([]Object(nil), values...), access: &access}
 }
 
 func (a *Array) Len() int {
@@ -46,12 +48,12 @@ func (a *Array) Access() Access {
 	if a == nil {
 		return NoAccess
 	}
-	return a.access
+	if a.access == nil { return NoAccess }; return *a.access
 }
 
 // CanExecute reports whether execute access is permitted.
 func (a *Array) CanExecute() bool {
-	return a != nil && (a.access == ReadWrite || a.access == ReadOnly || a.access == ExecuteOnly)
+	return a != nil && (a.Access() == ReadWrite || a.Access() == ReadOnly || a.Access() == ExecuteOnly)
 }
 
 // SetAccess can only restrict permissions; access cannot be re-enabled.
@@ -62,10 +64,10 @@ func (a *Array) SetAccess(access Access) error {
 	if access > NoAccess {
 		return fmt.Errorf("object: invalid access mode %d", access)
 	}
-	if !accessCanRestrict(a.access, access) {
-		return fmt.Errorf("object: array access cannot be increased from %d to %d", a.access, access)
+	if !accessCanRestrict(a.Access(), access) {
+		return fmt.Errorf("object: array access cannot be increased from %d to %d", a.Access(), access)
 	}
-	a.access = access
+	if a.access == nil { current := NoAccess; a.access = &current }; *a.access = access
 	return nil
 }
 
@@ -73,7 +75,7 @@ func (a *Array) Get(index int) (Object, error) {
 	if a == nil {
 		return Object{}, fmt.Errorf("object: nil array")
 	}
-	if a.access == ExecuteOnly || a.access == NoAccess {
+	if a.Access() == ExecuteOnly || a.Access() == NoAccess {
 		return Object{}, fmt.Errorf("object: array is not readable")
 	}
 	if index < 0 || index >= len(a.values) {
@@ -86,7 +88,7 @@ func (a *Array) Put(index int, value Object) error {
 	if a == nil {
 		return fmt.Errorf("object: nil array")
 	}
-	if a.access != ReadWrite {
+	if a.Access() != ReadWrite {
 		return fmt.Errorf("object: array is not writable")
 	}
 	if index < 0 || index >= len(a.values) {
@@ -151,11 +153,12 @@ func (a *Array) ExecutableValues() ([]Object, error) {
 // String is a mutable byte string; Len reports bytes rather than Unicode runes.
 type String struct {
 	bytes  []byte
-	access Access
+	access *Access
 }
 
 func NewString(data []byte) *String {
-	return &String{bytes: append([]byte(nil), data...), access: ReadWrite}
+	access := ReadWrite
+	return &String{bytes: append([]byte(nil), data...), access: &access}
 }
 
 func StringFromText(text string) *String {
@@ -173,12 +176,12 @@ func (s *String) Access() Access {
 	if s == nil {
 		return NoAccess
 	}
-	return s.access
+	if s.access == nil { return NoAccess }; return *s.access
 }
 
 // CanExecute reports whether execute access is permitted.
 func (s *String) CanExecute() bool {
-	return s != nil && (s.access == ReadWrite || s.access == ReadOnly || s.access == ExecuteOnly)
+	return s != nil && (s.Access() == ReadWrite || s.Access() == ReadOnly || s.Access() == ExecuteOnly)
 }
 
 // SetAccess can only restrict permissions; access cannot be re-enabled.
@@ -189,10 +192,10 @@ func (s *String) SetAccess(access Access) error {
 	if access > NoAccess {
 		return fmt.Errorf("object: invalid access mode %d", access)
 	}
-	if !accessCanRestrict(s.access, access) {
-		return fmt.Errorf("object: string access cannot be increased from %d to %d", s.access, access)
+	if !accessCanRestrict(s.Access(), access) {
+		return fmt.Errorf("object: string access cannot be increased from %d to %d", s.Access(), access)
 	}
-	s.access = access
+	if s.access == nil { current := NoAccess; s.access = &current }; *s.access = access
 	return nil
 }
 
@@ -200,7 +203,7 @@ func (s *String) Get(index int) (byte, error) {
 	if s == nil {
 		return 0, fmt.Errorf("object: nil string")
 	}
-	if s.access == ExecuteOnly || s.access == NoAccess {
+	if s.Access() == ExecuteOnly || s.Access() == NoAccess {
 		return 0, fmt.Errorf("object: string is not readable")
 	}
 	if index < 0 || index >= len(s.bytes) {
@@ -213,7 +216,7 @@ func (s *String) Put(index int, value byte) error {
 	if s == nil {
 		return fmt.Errorf("object: nil string")
 	}
-	if s.access != ReadWrite {
+	if s.Access() != ReadWrite {
 		return fmt.Errorf("object: string is not writable")
 	}
 	if index < 0 || index >= len(s.bytes) {
