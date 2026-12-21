@@ -4261,3 +4261,12 @@
 - Reused partialWriteSharedStream in object/object_test.go; no production change or new test file.
 - Formatting, local execution gates, and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-object-file-partial-short-write-recovery-increment-1744.md.
+
+
+## 2026-12-21 — Increment 1745: Shared partial-write error recovery
+- Added a regression for a shared ReadWrite endpoint whose Write accepts a prefix and returns a transient error after the reader reached EOF.
+- Verified the accepted prefix is exposed, then consumed to EOF; after clearing the scripted error, retrying only the suffix reopens the reader and exposes that suffix exactly once.
+- Verified availability and EOF transitions throughout recovery.
+- Reused partialWriteSharedStream in object/object_test.go; no production change or new test file.
+- Formatting, local execution gates, and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-object-file-shared-partial-write-error-recovery-increment-1745.md.
