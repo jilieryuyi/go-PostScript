@@ -1187,3 +1187,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Reused existing vm/vm_test.go; no production change and no additional test file.
 - [ ] gofmt, focused/full tests, Race, Fuzz, Vet, coverage gates, and hosted CI.
 - Source commit: b2bca12697452316cfcb228d073818d58a60f4ba; plan archive: docs/plans/2026-12-22-callback-error-restores-caller-execution-stack-increment-1898.md.
+
+## Increment 1899 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added three-level nested Execute regression with deepest callback panic and middle-level error handling.
+- [x] Verifies three-context guard release, execution-stack attachment restoration, pending backing-slot clearing, operand isolation, and inner interpreter reuse.
+- [x] Reused existing vm/vm_test.go; no production change and no additional test file.
+- [ ] gofmt, focused/full tests, Race, Fuzz, Vet, coverage gates, and hosted CI.
+- Source commit: 43b41a271afe54e3967b54d1d62f59ee2b53b3a7; plan archive: docs/plans/2026-12-22-three-level-nested-panic-recovery-increment-1899.md.
