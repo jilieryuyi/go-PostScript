@@ -3190,3 +3190,12 @@
 - 测试继续集中在 object/object_test.go，没有新增测试文件。
 - 计划：docs/plans/2026-12-21-closefile-idempotent-increment-1612.md。
 - Hosted CI 待验证。
+
+## 2026-12-21 — Increment 1613: input files auto-close at EOF
+- 对照 PostScript 文件输入语义，补齐读操作遇到 EOF 时自动关闭输入文件的行为。
+- readStreamByte 在 EOF 被观察到时调用 Close；对于 data+EOF，仍先交付最后的数据，在下一次观察 EOF 时关闭。
+- 已关闭的可读文件再次读取按 EOF 处理；EOF 自动关闭期间发生的底层 Close 错误会向上报告。
+- read 操作符统一复用 readStreamByte，并增加空输入、延迟 EOF、已关闭文件和 Close 失败测试。
+- 测试集中在 vm/vm_test.go，不新增测试文件。
+- 计划：docs/plans/2026-12-21-input-file-auto-close-eof-increment-1613.md。
+- Hosted CI 待验证。

@@ -4132,26 +4132,22 @@ func operatorRead(c *ExecutionContext) error {
 	if err != nil {
 		return err
 	}
-	var one [1]byte
-	n, readErr := file.Read(one[:])
-	if n == 1 {
+	char, readErr := readStreamByte(file, "read")
+	if readErr == nil {
 		if c.OperandStack.Len() >= c.OperandStack.Limit() {
 			if err := file.UnreadByte(); err != nil {
 				return fmt.Errorf("vm: read: restore byte after stack overflow: %w", err)
 			}
 			return ErrStackOverflow
 		}
-		c.OperandStack.values[len(c.OperandStack.values)-1] = object.Object{Kind: object.IntegerKind, Value: int64(one[0])}
+		c.OperandStack.values[len(c.OperandStack.values)-1] = object.Object{Kind: object.IntegerKind, Value: int64(char)}
 		return c.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: true})
 	}
 	if readErr == io.EOF {
 		c.OperandStack.values[len(c.OperandStack.values)-1] = object.Object{Kind: object.BooleanKind, Value: false}
 		return nil
 	}
-	if readErr != nil {
-		return fmt.Errorf("vm: read: %w", readErr)
-	}
-	return fmt.Errorf("vm: read: file reader made no progress")
+	return fmt.Errorf("vm: read: %w", readErr)
 }
 
 // operatorBytesAvailable replaces a readable file with its immediately
@@ -4256,11 +4252,28 @@ func operatorFlushFile(c *ExecutionContext) error {
 }
 
 // readStreamByte reads one byte while distinguishing EOF from a stalled reader.
+// PostScript input files close automatically when EOF is observed; reading an
+// already-closed readable file also reports EOF.
 func readStreamByte(file *object.File, operator string) (byte, error) {
+	if file == nil {
+		return 0, fmt.Errorf("vm: %s: nil file", operator)
+	}
+	if file.IsClosed() {
+		if access := file.Access(); access == object.FileReadOnly || access == object.FileReadWrite {
+			return 0, io.EOF
+		}
+		return 0, fmt.Errorf("vm: %s: file is closed", operator)
+	}
 	var one [1]byte
 	n, err := file.Read(one[:])
 	if n == 1 {
 		return one[0], nil
+	}
+	if err == io.EOF {
+		if closeErr := file.Close(); closeErr != nil {
+			return 0, fmt.Errorf("vm: %s: close at EOF: %w", operator, closeErr)
+		}
+		return 0, io.EOF
 	}
 	if err != nil {
 		return 0, err

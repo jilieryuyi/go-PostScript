@@ -29789,6 +29789,84 @@ func TestReadLinePreservesByteAfterBareCRAndStopsAtBufferLimit(t *testing.T) {
 	}
 }
 
+func TestReadStreamByteClosesInputAtEOF(t *testing.T) {
+	t.Run("empty input closes when EOF is observed", func(t *testing.T) {
+		closer := &vmCountingCloser{}
+		file, err := object.NewFile(strings.NewReader(""), nil, closer, object.FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := readStreamByte(file, "test"); err != io.EOF {
+			t.Fatalf("readStreamByte error = %v, want EOF", err)
+		}
+		if !file.IsClosed() || closer.calls != 1 {
+			t.Fatalf("closed = %v, close calls = %d; want true, 1", file.IsClosed(), closer.calls)
+		}
+	})
+
+	t.Run("data plus deferred EOF closes on the following read", func(t *testing.T) {
+		closer := &vmCountingCloser{}
+		file, err := object.NewFile(strings.NewReader("x"), nil, closer, object.FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got, err := readStreamByte(file, "test"); err != nil || got != 'x' {
+			t.Fatalf("first byte = %q, %v; want x, nil", got, err)
+		}
+		if file.IsClosed() || closer.calls != 0 {
+			t.Fatal("file closed before the deferred EOF was observed")
+		}
+		if _, err := readStreamByte(file, "test"); err != io.EOF {
+			t.Fatalf("second read error = %v, want EOF", err)
+		}
+		if !file.IsClosed() || closer.calls != 1 {
+			t.Fatalf("closed = %v, close calls = %d; want true, 1", file.IsClosed(), closer.calls)
+		}
+	})
+
+	t.Run("already closed readable file reports EOF", func(t *testing.T) {
+		closer := &vmCountingCloser{}
+		file, err := object.NewFile(strings.NewReader("x"), nil, closer, object.FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := file.Close(); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := readStreamByte(file, "test"); err != io.EOF {
+			t.Fatalf("read from closed file = %v, want EOF", err)
+		}
+		if closer.calls != 1 {
+			t.Fatalf("underlying Close calls = %d, want 1", closer.calls)
+		}
+	})
+
+	t.Run("close error is reported at EOF", func(t *testing.T) {
+		closeErr := errors.New("EOF close failed")
+		closer := &vmCountingCloser{err: closeErr}
+		file, err := object.NewFile(strings.NewReader(""), nil, closer, object.FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := readStreamByte(file, "test"); !errors.Is(err, closeErr) {
+			t.Fatalf("readStreamByte error = %v, want close error %v", err, closeErr)
+		}
+		if !file.IsClosed() || closer.calls != 1 {
+			t.Fatalf("closed = %v, close calls = %d; want true, 1", file.IsClosed(), closer.calls)
+		}
+	})
+}
+
+type vmCountingCloser struct {
+	calls int
+	err   error
+}
+
+func (c *vmCountingCloser) Close() error {
+	c.calls++
+	return c.err
+}
+
 func TestReadOperatorStackOverflowRestoresByteAndAllowsEOFResult(t *testing.T) {
 	registry, err := NewStandardOperatorRegistryWithError()
 	if err != nil {
@@ -29851,7 +29929,8 @@ func TestReadOperatorStackOverflowRestoresByteAndAllowsEOFResult(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	eofFile, err := object.NewFile(strings.NewReader(""), nil, nil, object.FileReadOnly)
+	eofCloser := &vmCountingCloser{}
+	eofFile, err := object.NewFile(strings.NewReader(""), nil, eofCloser, object.FileReadOnly)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -29864,6 +29943,9 @@ func TestReadOperatorStackOverflowRestoresByteAndAllowsEOFResult(t *testing.T) {
 	got, err := eofContext.OperandStack.Pop()
 	if err != nil || got.Kind != object.BooleanKind || got.Value != false {
 		t.Fatalf("EOF read result = %#v, err=%v; want false", got, err)
+	}
+	if !eofFile.IsClosed() || eofCloser.calls != 1 {
+		t.Fatalf("EOF file closed = %v, close calls = %d; want true, 1", eofFile.IsClosed(), eofCloser.calls)
 	}
 }
 

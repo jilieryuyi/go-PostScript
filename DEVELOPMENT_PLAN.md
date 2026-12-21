@@ -3091,3 +3091,12 @@
 - [x] Reuse object/object_test.go; no new test file.
 - [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and Lexer/Parser 100% statement coverage.
 - Plan: docs/plans/2026-12-21-closefile-idempotent-increment-1612.md.
+
+## Increment 1613 — input files close automatically at EOF
+- [x] Close readable files when a PostScript file-reading operation observes EOF.
+- [x] Deliver data returned together with EOF first; close on the subsequent EOF observation.
+- [x] Treat reads from already-closed readable files as EOF.
+- [x] Propagate errors from the underlying Close performed at EOF.
+- [x] Cover shared readStreamByte and read operator behavior in vm/vm_test.go.
+- [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and Lexer/Parser 100% statement coverage.
+- Plan: docs/plans/2026-12-21-input-file-auto-close-eof-increment-1613.md.
