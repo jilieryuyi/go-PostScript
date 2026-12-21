@@ -3554,3 +3554,10 @@
 - Reused vm/vm_test.go; no new test file/helper.
 - Plan: docs/plans/2026-12-21-file-token-bos-comment-prefix-eof-increment-1663.md.
 - Hosted CI validation pending.
+
+## 2026-12-21 — Increment 1664: Truncated BOS file-token boundaries
+- Expanded the existing truncated-BOS atomicity table to cover missing type/version bytes, incomplete header length, record prefix, and record payload.
+- Retained checks for error propagation, original file operand preservation, EOF closure, and exactly-once close.
+- Reused vm/vm_test.go; no new test file.
+- Plan: docs/plans/2026-12-21-file-token-bos-truncated-boundaries-increment-1664.md.
+- Hosted CI validation pending.
