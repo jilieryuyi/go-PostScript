@@ -3818,3 +3818,11 @@
 - Corrected test setup to bind both return values from NewStandardOperatorRegistryWithError before constructing the interpreter.
 - Follow-up commit: 89d7462e9db3a0222ec8fb6e78897f8ce7520504.
 - No local Go execution is available in this session; hosted CI for the new test commit is not yet listed. Previous run #4735 remains queued.
+
+## 2026-12-21 — Increment 1695: readhexstring to token stream continuity
+- Added TestReadHexStringThenTokenContinuesFileStream using file input `4142 7`.
+- Verified readhexstring decodes AB into a two-byte target, reports completion, and leaves the stream open.
+- Verified the following token reads integer 7 after consuming the separator; the file remains open and no close is triggered.
+- Kept the regression in vm/vm_test.go; no new test file.
+- Validation and hosted CI reconciliation pending.
+- Plan: docs/plans/2026-12-21-vm-readhexstring-token-continuity-increment-1695.md.
