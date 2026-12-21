@@ -5023,3 +5023,9 @@
 - Verified the invalid-count error is joined with and preserves the writer's own error; no invalid count is treated as progress and EOF remains latched.
 - Reused object/object_test.go; no production change or additional test file.
 - Test execution, race/fuzz/Vet/coverage, and hosted CI validation remain pending.
+
+## 2026-12-22 — Increment 1849: partial shared write returning EOF
+- Added a regression for a shared ReadWrite endpoint whose Write appends one byte and returns the same positive count with io.EOF.
+- Verified the write result preserves io.EOF while actual appended data clears the stale read EOF latch, remains readable, and reaches EOF again after exhaustion.
+- Reused object/object_test.go and the existing fixture; no production change or new test file.
+- Test execution, race/fuzz/Vet/coverage, and hosted CI validation remain pending.
