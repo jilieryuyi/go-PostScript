@@ -5332,3 +5332,11 @@
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [x] Go CI #5262 (`50864211171`) covers test commit `1aeab144`; its `test` job is queued with no executed steps. Local gofmt/tests remain pending; no local pass is claimed.
 - Plan: `docs/plans/2026-12-22-file-flush-zero-progress-discard-retry-increment-1866.md`. Regression coverage committed; validation pending.
+
+
+## Increment 1867 — no-progress Flush recovery preserves byte ordering
+- [x] Extend the existing `TestFileFlushReturnsNoProgressAndPreservesInputState` in `object/object_test.go`; reuse its existing reader fixture and avoid a new test file.
+- [x] After a bounded `io.ErrNoProgress`, explicitly replay the preserved UnreadByte byte and then read the remaining host byte before retrying Flush.
+- [x] Assert pushback is consumed once, UnreadByte eligibility is restored only for the replayed byte, remaining data is delivered in order, and the later Flush still reaches stable EOF.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- Plan: `docs/plans/2026-12-22-file-flush-no-progress-pushback-order-increment-1867.md`. Regression assertions committed; validation pending.
