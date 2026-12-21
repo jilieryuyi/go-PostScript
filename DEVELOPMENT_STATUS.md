@@ -674,3 +674,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Local formatting/tests and CI quality gates pending.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: `docs/plans/2026-12-22-vm-readstring-readhexstring-stream-position-increment-1804.md`.
+
+
+## Increment 1805 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added readline then readstring/readhexstring stream-position tests for LF, CRLF, and bare CR.
+- [x] Asserted line bytes, completion flags, following payload, and file lifecycle.
+- [x] Reused `vm/vm_test.go`; no production change or new test file.
+- [ ] Formatting and test/quality gates pending.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: `docs/plans/2026-12-22-vm-readline-string-reader-interoperation-increment-1805.md`.

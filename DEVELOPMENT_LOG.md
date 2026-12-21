@@ -4805,3 +4805,11 @@
 - Asserted exact output bytes, full-buffer completion flags, and that neither successful operator implicitly closes the file.
 - Reused the existing VM test file; no production change or new test file.
 - Validation and hosted CI pending; no test success is claimed.
+
+
+## 2026-12-22 — Increment 1805: readline/string-reader interoperation
+- Audited readline LF, CRLF, and bare-CR behavior, including one-byte pushback after bare CR.
+- Added a table-driven regression covering readline followed by readstring or readhexstring across those terminators.
+- Asserted exact line and payload bytes, completion flags, and that the file remains open.
+- Reused vm/vm_test.go; no production change or new test file.
+- Validation and hosted CI pending; no test success is claimed.
