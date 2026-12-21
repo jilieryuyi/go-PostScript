@@ -15327,6 +15327,34 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 			t.Fatalf("writer contents = %q; want firstsecond", got)
 		}
 	})
+	t.Run("input flush can recover after a transient reader error", func(t *testing.T) {
+		readErr := errors.New("temporary reader failure")
+		reader := &sequenceFileReader{results: []fileReadResult{
+			{err: readErr},
+			{data: []byte("remaining")},
+			{err: io.EOF},
+		}}
+		file, err := NewFile(reader, nil, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := file.Flush(); !errors.Is(err, readErr) {
+			t.Fatalf("first Flush = %v; want %v", err, readErr)
+		}
+		if file.IsClosed() {
+			t.Fatal("failed input Flush closed the file")
+		}
+		if err := file.Flush(); err != nil {
+			t.Fatalf("retry Flush after reader recovery: %v", err)
+		}
+		if len(reader.results) != 0 {
+			t.Fatalf("unconsumed scripted reader results = %d; want 0", len(reader.results))
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read after recovered Flush = %d, %v; want EOF", n, err)
+		}
+	})
 	t.Run("writer without buffering", func(t *testing.T) {
 		file, err := NewFile(nil, &bytes.Buffer{}, nil, FileWriteOnly)
 		if err != nil {
