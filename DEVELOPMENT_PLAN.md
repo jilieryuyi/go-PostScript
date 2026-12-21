@@ -6393,3 +6393,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI acceptance for the final source SHA.
 - Plan archive: docs/plans/2026-12-22-procedure-empty-putinterval-boundaries-increment-1996.md.
+
+
+## Increment 1997 — Empty-array copy across Procedure storage
+- [x] Audited array/Procedure copy path: destination writability is checked before source readability; source contents are snapshotted and bounded before writes.
+- [x] Added empty ReadWrite source to empty Procedure and empty ReadOnly source to nonempty Procedure success cases.
+- [x] Added NoAccess empty source rejection with full operand-stack and destination-storage atomicity assertions.
+- [x] Verified successful copy leaves exactly the original destination Procedure identity on the stack and does not mutate storage.
+- [x] Reused vm/vm_test.go; no new test file or production change.
+- [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI acceptance for the final source SHA.
+- Plan archive: docs/plans/2026-12-22-procedure-empty-copy-boundaries-increment-1997.md.
