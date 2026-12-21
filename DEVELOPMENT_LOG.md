@@ -5690,3 +5690,5 @@
 - 代码提交：0c1d4f51007961b93987dc45d0621d51ef5b9e75；测试提交：2889cbd15cff55ae441066c456f9b4dbf3814dcb；后续测试返回值及区间参数修正：384ad62eab8b57ec78170e58bd8df0620a378c99、f99c91273f00017b479aa80680d72dd1e66e5c9c。
 - CI #5378–#5381 当前均 queued；尚无可确认测试结果。后续仍需复核过程对象的 put/copy 别名与修改语义。
 - 计划归档：docs/plans/2026-12-22-procedure-array-operators-increment-1968.md。
+
+- 增量复核补充了成功路径：put/putinterval 对过程元素的修改，以及 copy 在过程源与过程目标之间的复制；回归继续放在 vm/vm_test.go。测试提交：594a91d4a525662e5ea998f686dbeb9711d10107，CI #5382 queued。
