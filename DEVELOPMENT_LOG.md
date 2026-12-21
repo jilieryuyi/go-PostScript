@@ -4755,3 +4755,10 @@
 - Reused vm/vm_test.go; no new test file or production change.
 - Validation and hosted CI remain pending; no test success is claimed.
 - Source commits: 3c174c6bdd184f61883e568812de29571b74d47c (test), d24a22c04453ff8b1158bb0cb72fc6805b6f0c59 (formatting); CI runs #5165–#5166 queued.
+
+## 2026-12-22 — Increment 1798: repeated flushfile and EOF reads
+- Added TestRepeatedFlushFileAndReadOperatorsAtEOF in vm/vm_test.go.
+- Verified two flushfile calls preserve the open file lifecycle, then readstring observes EOF and closes exactly once.
+- Verified readhexstring on the already EOF-closed readable file returns empty / false without another close or destination mutation.
+- Reused vm/vm_test.go; no new test file or production change.
+- Validation and hosted CI remain pending; no test success is claimed.

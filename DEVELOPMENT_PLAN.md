@@ -4858,3 +4858,12 @@
 - [ ] Monitor hosted CI and repair evidenced failures; workflow queue is still delayed.
 - Status: regression test committed; validation pending.
 - Source commits: 3c174c6bdd184f61883e568812de29571b74d47c (test), d24a22c04453ff8b1158bb0cb72fc6805b6f0c59 (formatting).
+
+## Increment 1798 — repeated flushfile and EOF reads
+- [x] Added TestRepeatedFlushFileAndReadOperatorsAtEOF to vm/vm_test.go.
+- [x] Verified two consecutive flushfile calls leave the input file open and do not close the underlying resource.
+- [x] Verified readstring at flushed EOF returns an empty substring / false and closes exactly once.
+- [x] Verified readhexstring on the EOF-closed readable file returns empty / false without a second close or target mutation.
+- [ ] Run gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Monitor hosted CI and repair evidenced failures; prior workflow backlog remains queued.
+- Status: regression test committed; validation pending.

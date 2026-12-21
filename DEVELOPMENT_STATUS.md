@@ -622,3 +622,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Hosted CI execution and failure remediation.
 - CI runs #5165 and #5166 for Increment 1797 are queued; no hosted test result is available yet.
 - Source commits: 3c174c6bdd184f61883e568812de29571b74d47c, d24a22c04453ff8b1158bb0cb72fc6805b6f0c59.
+
+## Increment 1798 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added repeated-flush and cross-operator EOF regression coverage in vm/vm_test.go.
+- [x] Asserted repeated flushfile is non-closing; first EOF read closes once; later EOF read does not close again.
+- [x] Asserted empty/false results and unchanged readhexstring destination.
+- [ ] Local formatting, focused/full tests, race, configured fuzz, Vet, and coverage (not run in this GitHub-only editing path).
+- [ ] Hosted CI execution and failure remediation.
