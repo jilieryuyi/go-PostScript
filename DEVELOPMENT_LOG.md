@@ -5298,3 +5298,9 @@
 - Audited public composite snapshot APIs and VM consumers. Found Entries() used append(nil, empty...), causing a readable empty dictionary to return nil, the same signal documented for unreadable dictionaries.
 - Changed Entries() to allocate/copy its snapshot, so readable empty dictionaries return a non-nil empty slice while ExecuteOnly/NoAccess still return nil.
 - Added a regression test in the existing dictionary test file. Validation remains pending.
+
+
+## 2026-12-22 — Increment 1930: non-nil empty composite snapshots
+- Audited Array and String snapshot methods. Successful empty reads returned nil due to append(nil, empty...), unlike an unambiguous non-nil empty snapshot.
+- Updated Values, ExecutableValues, Bytes, and ExecutableBytes to allocate/copy and return non-nil empty slices on success. Added one focused regression test in existing object/object_test.go.
+- Reviewed existing explicit slice access-independence tests; a tentative shared-access change was reverted, preserving the documented/tested view semantics. Validation remains pending.
