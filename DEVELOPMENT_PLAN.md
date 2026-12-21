@@ -3915,3 +3915,12 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
 - [ ] Reconcile hosted CI runs and fix any evidenced failures.
 - Plan: docs/plans/2026-12-21-vm-string-reader-error-lifecycle-increment-1696.md.
+
+## Increment 1697 — File read access-error recovery
+- [x] Cover readstring, readhexstring, and readline with read-only destination strings.
+- [x] Verify invalidaccess preserves operands, destination bytes, and file-open lifecycle.
+- [x] Verify a subsequent read on the same file returns the first byte, proving no stream consumption.
+- [x] Keep all cases together in vm/vm_test.go.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
+- [ ] Hosted CI reconciliation and fixes if needed.
+- Plan: docs/plans/2026-12-21-vm-file-read-access-recovery-increment-1697.md.
