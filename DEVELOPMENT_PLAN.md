@@ -6383,3 +6383,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI acceptance for the final source SHA.
 - Plan archive: docs/plans/2026-12-22-procedure-empty-interval-view-identity-increment-1995.md.
+
+
+## Increment 1996 — Empty-source Procedure putinterval boundaries
+- [x] Audited the Procedure destination branch of putinterval: source Children are snapshotted before range validation and writes; a zero-length source is valid at offsets 0 through destination length.
+- [x] Added grouped VM tests for empty-source writes at the beginning and exact end of a Procedure.
+- [x] Added beyond-end empty-source and ReadOnly destination failures; asserted stack and destination Children remain unchanged.
+- [x] Reused vm/vm_test.go; no new test file and no production change.
+- [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI acceptance for the final source SHA.
+- Plan archive: docs/plans/2026-12-22-procedure-empty-putinterval-boundaries-increment-1996.md.
