@@ -78,7 +78,9 @@ func (d *Dictionary) Entries() []Entry {
 	if d == nil || d.access == ExecuteOnly || d.access == NoAccess {
 		return nil
 	}
-	return append([]Entry(nil), d.entries...)
+	entries := make([]Entry, len(d.entries))
+	copy(entries, d.entries)
+	return entries
 }
 
 // Get retrieves a value by scalar key.
