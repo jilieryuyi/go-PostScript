@@ -42930,6 +42930,53 @@ func TestProcedureIntervalViewMutationAndAccessAliases(t *testing.T) {
 }
 
 
+// TestProcedureIntervalViewRestrictionsPropagateToParent verifies that access
+// changes made through getinterval array views update the originating Procedure.
+func TestProcedureIntervalViewRestrictionsPropagateToParent(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		operator string
+		access object.Access
+		readable bool
+	}{
+		{name: "readonly", operator: "readonly", access: object.ReadOnly, readable: true},
+		{name: "executeonly", operator: "executeonly", access: object.ExecuteOnly, readable: false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx, err := NewExecutionContext(8, 2, 24)
+			if err != nil { t.Fatal(err) }
+			registry := NewStandardOperatorRegistry()
+			procedure := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: []object.Object{
+				{Kind: object.IntegerKind, Value: int64(1)},
+				{Kind: object.IntegerKind, Value: int64(2)},
+			}}
+			for _, operand := range []object.Object{procedure, {Kind: object.IntegerKind, Value: int64(0)}, {Kind: object.IntegerKind, Value: int64(1)}} {
+				if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
+			}
+			if err := registry.Execute("getinterval", ctx); err != nil { t.Fatalf("getinterval: %v", err) }
+			view, err := ctx.OperandStack.Pop()
+			if err != nil { t.Fatal(err) }
+			if err := ctx.OperandStack.Push(view); err != nil { t.Fatal(err) }
+			if err := registry.Execute(tc.operator, ctx); err != nil { t.Fatalf("%s view: %v", tc.operator, err) }
+			if got := procedure.Identity.Access(); got != tc.access { t.Fatalf("parent procedure access = %v, want %v", got, tc.access) }
+			if tc.readable {
+				if _, _, err := runtimeArray(procedure); err != nil { t.Fatalf("readonly parent should remain readable: %v", err) }
+			} else if _, _, err := runtimeArray(procedure); err == nil || !strings.Contains(err.Error(), "not readable") {
+				t.Fatalf("executeonly parent read = %v; want not-readable error", err)
+			}
+			if tc.access == object.ReadOnly {
+				if err := ctx.OperandStack.Push(procedure); err != nil { t.Fatal(err) }
+				if err := ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)}); err != nil { t.Fatal(err) }
+				if err := ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(9)}); err != nil { t.Fatal(err) }
+				before := append([]object.Object(nil), ctx.OperandStack.values...)
+				if err := registry.Execute("put", ctx); err == nil || !strings.Contains(err.Error(), "not writable") { t.Fatalf("parent put = %v; want not-writable error", err) }
+				if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("failed parent put changed operand stack") }
+				if procedure.Children[0].Value != int64(1) { t.Fatalf("failed parent put mutated children: %#v", procedure.Children) }
+			}
+		})
+	}
+}
+
 func TestProcedureAloadAstoreAccessAndStackAtomicity(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	makeProcedure := func(access object.Access) object.Object {
