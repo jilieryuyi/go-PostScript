@@ -31251,7 +31251,7 @@ func TestReadLineBareCRAtEOFTerminatesAndClosesFile(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	file, err := object.NewFile(strings.NewReader("tail\\r"), nil, nil, object.FileReadOnly)
+	file, err := object.NewFile(strings.NewReader("tail\r"), nil, nil, object.FileReadOnly)
 	if err != nil {
 		t.Fatal(err)
 	}
