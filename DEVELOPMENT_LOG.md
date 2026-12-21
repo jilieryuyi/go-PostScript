@@ -5800,3 +5800,13 @@
 - Added Array/String overlapping-view regressions for ReadOnly destination versus ExecuteOnly source precedence.
 - Verified failed copy preserves operands and shared backing storage; no production change and no new test file.
 - Local Go validation unavailable; hosted CI pending.
+
+
+## 2026-12-22 — Increment 1983
+- Re-audited composite slice access semantics after Increment 1982.
+- Found that Array.Slice shares a single access-state object; the previous test set ExecuteOnly on the source view and then ReadOnly on the destination view, which restricted both views to ReadOnly and did not exercise the intended source-read failure.
+- Corrected the overlapping Array-view test to assert shared ReadOnly propagation.
+- Added an independent-array test with ExecuteOnly source and ReadOnly destination to genuinely verify destination-write error precedence and failure atomicity.
+- Added explicit String-view access assertions; String slices share backing bytes but carry independent access values.
+- Tests remain grouped in vm/vm_test.go. No production behavior change and no new test file.
+- Local Go validation not available in this workflow; hosted CI pending. No test pass is claimed.
