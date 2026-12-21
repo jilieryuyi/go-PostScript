@@ -4258,3 +4258,12 @@
 - [ ] gofmt and test/analysis gates.
 - [ ] Hosted CI reconciliation.
 - Plan: docs/plans/2026-12-21-vm-token-bytesavailable-deferred-eof-increment-1707.md.
+
+
+## Increment 1708 — IMPLEMENTED / CI PENDING
+- [x] Extended TestReadOperatorConsumesPushbackBeforeDeferredEOF with bytesavailable between UnreadByte and read.
+- [x] Verified result 1 and that the query leaves the file open without calling Close.
+- [x] Preserved subsequent pushed-back-byte and EOF lifecycle assertions.
+- [ ] gofmt and test/analysis gates.
+- [ ] Hosted CI reconciliation.
+- Plan: docs/plans/2026-12-21-vm-bytesavailable-pushback-deferred-eof-increment-1708.md.
