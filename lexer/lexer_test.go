@@ -14656,28 +14656,23 @@ func TestLexBOSAdjacentValidAndMalformedSequencesRecover(t *testing.T) {
 	}
 	for _, encoding := range encodings {
 		for _, extended := range []bool{false, true} {
-			headerSize := 4
-			headerName := "normal"
+			headerSize, headerName := 4, "normal"
+			if extended {
+				headerSize, headerName = 8, "extended"
+			}
 			makeSequence := func(payload []byte, count uint16) []byte {
 				if !extended {
 					return bosNormal(encoding.typ, byte(count), payload, encoding.little)
 				}
-				headerSize = 8
-					header := []byte{encoding.typ, 0, 0, 0, 0, 0, 0, 0}
-					if encoding.little {
-						binary.LittleEndian.PutUint16(header[2:4], count)
-						binary.LittleEndian.PutUint32(header[4:8], uint32(len(header)+len(payload)))
-					} else {
-						binary.BigEndian.PutUint16(header[2:4], count)
-						binary.BigEndian.PutUint32(header[4:8], uint32(len(header)+len(payload)))
-					}
-					return append(header, payload...)
+				header := []byte{encoding.typ, 0, 0, 0, 0, 0, 0, 0}
+				if encoding.little {
+					binary.LittleEndian.PutUint16(header[2:4], count)
+					binary.LittleEndian.PutUint32(header[4:8], uint32(len(header)+len(payload)))
+				} else {
+					binary.BigEndian.PutUint16(header[2:4], count)
+					binary.BigEndian.PutUint32(header[4:8], uint32(len(header)+len(payload)))
 				}
-				return append(bosNormal(encoding.typ, byte(count), payload, encoding.little), []byte{}...)
-			}
-			if extended {
-				headerName = "extended"
-				headerSize = 8
+				return append(header, payload...)
 			}
 			t.Run(encoding.name+"/"+headerName, func(t *testing.T) {
 				valid := makeSequence(bosObject(1, 0, 42, encoding.little), 1)
@@ -14718,11 +14713,12 @@ func TestLexBOSAdjacentValidAndMalformedSequencesRecover(t *testing.T) {
 
 				allLexer := New(source)
 				allTokens, allErr := allLexer.All()
-				if allTokens != nil || !errors.As(allErr, &nextLexErr) {
+				var allLexErr *LexError
+				if allTokens != nil || !errors.As(allErr, &allLexErr) {
 					t.Fatalf("first All() = %#v, %v; want nil tokens and BOS error", allTokens, allErr)
 				}
-				if nextLexErr.Position.Offset != secondStart || allLexer.off != secondPayload {
-					t.Errorf("All() error position/cursor = %+v / %d, want %d / %d", nextLexErr.Position, allLexer.off, secondStart, secondPayload)
+				if allLexErr.Position.Offset != secondStart || allLexer.off != secondPayload {
+					t.Errorf("All() error position/cursor = %+v / %d, want %d / %d", allLexErr.Position, allLexer.off, secondStart, secondPayload)
 				}
 				recovered, err := allLexer.All()
 				if err != nil || len(recovered) != 3 {
