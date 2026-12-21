@@ -2501,3 +2501,13 @@
 - [x] Reused existing `vm/vm_test.go`; no new test file.
 - [ ] Hosted CI acceptance on final main SHA.
 - Plan: `docs/plans/2026-12-21-postscript-index-roll-boundaries-increment-1550.md`.
+
+
+### Increment 1551 — IMPLEMENTED / CI PENDING
+- [x] Added forward/backward overlapping array-view copy tests.
+- [x] Added read-only, execute-only and no-access destination failure tests.
+- [x] Added unreadable-source, undersized-destination and malformed-payload atomicity tests.
+- [x] Added empty-array and nested composite identity tests.
+- [x] Reused existing `vm/vm_test.go`; no production changes.
+- [ ] Hosted CI acceptance on final main SHA.
+- Plan: `docs/plans/2026-12-21-postscript-array-copy-view-boundaries-increment-1551.md`.
