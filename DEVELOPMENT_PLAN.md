@@ -3895,3 +3895,13 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
 - [ ] Hosted CI reconciliation and fixes if needed.
 - Plan: docs/plans/2026-12-21-vm-token-read-deferred-error-increment-1694.md.
+
+## Increment 1695 — Readhexstring to token stream continuity
+- [x] Add a file-backed readhexstring → token regression using a two-byte destination.
+- [x] Verify readhexstring decodes exactly the requested bytes and returns true.
+- [x] Verify token skips the remaining separator and reads the following integer without losing stream data.
+- [x] Verify the file remains open and the closer is not invoked between operations.
+- [x] Keep coverage in vm/vm_test.go alongside existing file-read operator tests.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
+- [ ] Reconcile queued hosted CI runs and fix any evidenced failures.
+- Plan: docs/plans/2026-12-21-vm-readhexstring-token-continuity-increment-1695.md.
