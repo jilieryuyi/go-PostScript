@@ -5873,3 +5873,9 @@
 - Verified reads and execution fail through the parent alias. Verified attempting to raise access from NoAccess to ReadOnly fails without mutating operand stack or shared access state.
 - No production defect found; no production change or additional test file.
 - Test commit: ca0fbbb15a8383607d13febd0da867a02a4d475f. Local Go validation not executed; hosted CI pending.
+
+
+## 2026-12-22 — Increment 1992
+- Audited VM `copy` across Procedure interval aliases. Added tests confirming destination access is checked before reading an unreadable source, failures preserve stack/backing children, and a ReadOnly Procedure source copies successfully into a writable view.
+- Verified successful copy returns the exact destination view and updates parent Procedure storage. No production defect found; no production change or additional test file.
+- Test commit: 2df3e9eca2a59b26271ffb4df9a5baff60d9adc9. Local Go validation not executed; hosted CI pending.
