@@ -5886,3 +5886,10 @@
 - Added `astore` coverage: writable view updates parent Procedure children and returns the exact view; restricted views fail without stack or storage mutation.
 - Tests remain in `vm/vm_test.go`; no production code or extra test file.
 - Test commits: 7e651304d38036f8e8ac88e88686318df58b3398 and b6f27729f57a0a2cd2ea4493f0be774d7789659f. Local Go validation not executed; hosted CI pending.
+
+
+## 2026-12-22 — Increment 1994
+- Added `put` coverage for Procedure interval aliases: writable view writes through to parent and preserves adjacent values; ReadOnly view rejects writes without stack or storage mutation.
+- Added `putinterval` coverage for destination-first access checks against a NoAccess source, successful parent write-through, and restricted destination failure before range validation.
+- Kept tests in `vm/vm_test.go`. No production change or extra test file.
+- Test commits: b479538bc3b60ff967561baa6e3c18bc795d05ce and d295054fbef65f0538c1dfeb9dcc7f9d60a49b91. Local Go validation not executed; hosted CI pending.
