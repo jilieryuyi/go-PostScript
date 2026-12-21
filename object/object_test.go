@@ -15427,6 +15427,28 @@ func TestFileReadDefersErrorsUntilReturnedBytesAreConsumed(t *testing.T) {
 	})
 }
 
+type transientDiscardReader struct {
+	reader       *bufio.Reader
+	discardErr   error
+	discardCalls int
+}
+
+func (r *transientDiscardReader) Read(p []byte) (int, error) {
+	return r.reader.Read(p)
+}
+
+func (r *transientDiscardReader) Buffered() int {
+	return r.reader.Buffered()
+}
+
+func (r *transientDiscardReader) Discard(n int) (int, error) {
+	r.discardCalls++
+	if r.discardCalls == 1 {
+		return 0, r.discardErr
+	}
+	return r.reader.Discard(n)
+}
+
 type failingDiscardReader struct {
 	io.Reader
 	discardN     int
@@ -16178,6 +16200,38 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 			t.Fatalf("writer contents = %q; want firstsecond", got)
 		}
 	})
+	t.Run("read-write Flush retry completes input discard after transient discard error", func(t *testing.T) {
+		discardErr := errors.New("temporary buffered input discard failure")
+		reader := &transientDiscardReader{reader: bufio.NewReader(strings.NewReader("remaining")), discardErr: discardErr}
+		if _, err := reader.reader.Peek(1); err != nil {
+			t.Fatal(err)
+		}
+		writer := &flushTestWriter{}
+		file, err := NewFile(reader, writer, nil, FileReadWrite)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := file.Flush(); !errors.Is(err, discardErr) {
+			t.Fatalf("first Flush = %v; want %v", err, discardErr)
+		}
+		if writer.flushes != 1 || reader.discardCalls != 1 {
+			t.Fatalf("after first Flush: writer flushes = %d, discard calls = %d; want 1, 1", writer.flushes, reader.discardCalls)
+		}
+		if file.IsClosed() {
+			t.Fatal("failed ReadWrite Flush closed the file")
+		}
+		if err := file.Flush(); err != nil {
+			t.Fatalf("retry Flush: %v", err)
+		}
+		if writer.flushes != 2 || reader.discardCalls != 2 {
+			t.Fatalf("after retry: writer flushes = %d, discard calls = %d; want 2, 2", writer.flushes, reader.discardCalls)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read after successful retry Flush = %d, %v; want EOF", n, err)
+		}
+	})
+
 	t.Run("input flush can recover after a transient reader error", func(t *testing.T) {
 		readErr := errors.New("temporary reader failure")
 		reader := &sequenceFileReader{results: []fileReadResult{
