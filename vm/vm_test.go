@@ -26675,3 +26675,115 @@ func TestStringIntervalPutIntervalAliasingAndEmptyRanges(t *testing.T) {
 	})
 }
 
+
+func TestStringAccessPermissionsPropagateAcrossIntervalAndSearchAliases(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+
+	t.Run("readonly getinterval view cannot mutate backing storage", func(t *testing.T) {
+		backing := object.StringFromText("abcdef")
+		if err := backing.SetAccess(object.ReadOnly); err != nil {
+			t.Fatal(err)
+		}
+		ctx, _ := NewExecutionContext(8, 2, 30)
+		_ = ctx.OperandStack.Push(object.Object{Kind: object.StringKind, Value: backing})
+		_ = ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+		_ = ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(3)})
+		if err := registry.Execute("getinterval", ctx); err != nil {
+			t.Fatalf("getinterval on ReadOnly string: %v", err)
+		}
+		viewValue, _ := ctx.OperandStack.Pop()
+		view, ok := viewValue.Value.(*object.String)
+		if !ok || view.Access() != object.ReadOnly {
+			t.Fatalf("getinterval view = %#v, access=%v; want ReadOnly string", viewValue, view.Access())
+		}
+		if err := view.Put(0, 'X'); err == nil {
+			t.Fatal("ReadOnly interval view accepted Put")
+		}
+
+		_ = ctx.OperandStack.Push(viewValue)
+		_ = ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
+		_ = ctx.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.StringFromText("Z")})
+		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		if err := registry.Execute("putinterval", ctx); err == nil {
+			t.Fatal("putinterval accepted ReadOnly destination view")
+		}
+		if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+			t.Fatal("rejected putinterval consumed operands")
+		}
+		if got, err := backing.Text(); err != nil || got != "abcdef" {
+			t.Fatalf("rejected write changed backing string: %q, %v", got, err)
+		}
+	})
+
+	t.Run("search result views inherit readonly access", func(t *testing.T) {
+		backing := object.StringFromText("alphabet")
+		seek := object.StringFromText("pha")
+		_ = backing.SetAccess(object.ReadOnly)
+		_ = seek.SetAccess(object.ReadOnly)
+		ctx, _ := NewExecutionContext(8, 2, 30)
+		_ = ctx.OperandStack.Push(object.Object{Kind: object.StringKind, Value: backing})
+		_ = ctx.OperandStack.Push(object.Object{Kind: object.StringKind, Value: seek})
+		if err := registry.Execute("search", ctx); err != nil {
+			t.Fatalf("search ReadOnly strings: %v", err)
+		}
+		flag, _ := ctx.OperandStack.Pop()
+		if flag.Kind != object.BooleanKind || flag.Value != true {
+			t.Fatalf("search flag = %#v", flag)
+		}
+		for _, want := range []string{"al", "pha", "bet"} {
+			part, err := ctx.OperandStack.Pop()
+			if err != nil {
+				t.Fatal(err)
+			}
+			view, ok := part.Value.(*object.String)
+			if part.Kind != object.StringKind || !ok || view.Access() != object.ReadOnly {
+				t.Fatalf("search result for %q has wrong type/access: %#v", want, part)
+			}
+			if got, err := view.Text(); err != nil || got != want {
+				t.Fatalf("search result text = %q, %v; want %q", got, err, want)
+			}
+			if err := view.Put(0, 'X'); err == nil {
+				t.Fatalf("search result %q accepted mutation", want)
+			}
+		}
+		if got, err := backing.Text(); err != nil || got != "alphabet" {
+			t.Fatalf("search aliases changed backing string: %q, %v", got, err)
+		}
+	})
+
+	for _, access := range []object.Access{object.ExecuteOnly, object.NoAccess} {
+		t.Run(fmt.Sprintf("getinterval rejects access %d atomically", access), func(t *testing.T) {
+			str := object.StringFromText("abc")
+			if err := str.SetAccess(access); err != nil {
+				t.Fatal(err)
+			}
+			ctx, _ := NewExecutionContext(8, 2, 30)
+			_ = ctx.OperandStack.Push(object.Object{Kind: object.StringKind, Value: str})
+			_ = ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
+			_ = ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			if err := registry.Execute("getinterval", ctx); err == nil {
+				t.Fatal("getinterval accepted unreadable string")
+			}
+			if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+				t.Fatal("failed getinterval consumed operands")
+			}
+		})
+		t.Run(fmt.Sprintf("search rejects access %d atomically", access), func(t *testing.T) {
+			source := object.StringFromText("alphabet")
+			if err := source.SetAccess(access); err != nil {
+				t.Fatal(err)
+			}
+			ctx, _ := NewExecutionContext(8, 2, 30)
+			_ = ctx.OperandStack.Push(object.Object{Kind: object.StringKind, Value: source})
+			_ = ctx.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.StringFromText("pha")})
+			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			if err := registry.Execute("search", ctx); err == nil {
+				t.Fatal("search accepted unreadable source string")
+			}
+			if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+				t.Fatal("failed search consumed operands")
+			}
+		})
+	}
+}
