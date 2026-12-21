@@ -3283,3 +3283,14 @@
 - [x] Keep all cases in vm/vm_test.go; no per-operator test files.
 - [ ] Hosted CI acceptance; fix any reproduced failures and continue the plan.
 - Plan: docs/plans/2026-12-21-file-eof-after-final-data-increment-1632.md.
+
+
+## Increment 1633 — EOF close-error propagation for read
+- [x] Add a regression where the first read encounters EOF and the underlying file Close returns an error.
+- [x] Assert the original host close error remains discoverable through errors.Is.
+- [x] Assert the file reaches its terminal closed state and the host closer is invoked exactly once.
+- [x] Assert the read operand remains unchanged when EOF finalization fails.
+- [x] Reuse vm/vm_test.go; do not create a per-operator test file.
+- [ ] Run targeted/full tests, gofmt, race, fuzz, Vet, and required coverage gates; fix reproduced failures and continue development.
+- [ ] Reconcile hosted CI for the source and documentation commits.
+- Plan: docs/plans/2026-12-21-read-eof-close-error-increment-1633.md.
