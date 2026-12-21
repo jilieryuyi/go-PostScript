@@ -31348,9 +31348,9 @@ func TestTokenFileOperatorCommentLineEndingsAndEOF(t *testing.T) {
 		name   string
 		source string
 	}{
-		{name: "LF", source: "% comment\\n42 x"},
-		{name: "bare CR", source: "% comment\\r42 x"},
-		{name: "CRLF", source: "% comment\\r\\n42 x"},
+		{name: "LF", source: "% comment\n42 x"},
+		{name: "bare CR", source: "% comment\r42 x"},
+		{name: "CRLF", source: "% comment\r\n42 x"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			context, err := NewExecutionContext(4, 2, 32)
