@@ -2425,3 +2425,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
 - [ ] Hosted CI terminal result pending.
 - Plan archive: docs/plans/2026-12-22-dictstack-exact-capacity-tail-increment-2039.md.
+
+
+## Increment 2040 — IMPLEMENTED / VALIDATION PENDING
+- [x] Result-view access restriction propagates to destination array; writes fail through either alias and access cannot be elevated again.
+- [x] Empty dictionary stack returns a distinct empty shared view; access restriction is shared.
+- [x] Tests grouped in vm/vm_test.go; no production change or new test file.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
+- [ ] Hosted CI terminal result pending.
+- Plan archive: docs/plans/2026-12-22-dictstack-view-access-empty-scope-increment-2040.md.
