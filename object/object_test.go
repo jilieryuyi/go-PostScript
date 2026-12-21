@@ -14440,3 +14440,77 @@ func TestFileUnreadByteRoundTripAndValidation(t *testing.T) {
 		t.Fatal("UnreadByte after Close succeeded")
 	}
 }
+
+
+func TestFileBytesAvailableKnownUnknownEOFAndAccess(t *testing.T) {
+	t.Run("known remaining bytes and pushback", func(t *testing.T) {
+		file, err := NewFile(strings.NewReader("abc"), nil, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got, err := file.BytesAvailable(); err != nil || got != 3 {
+			t.Fatalf("BytesAvailable initially = %d, %v; want 3, nil", got, err)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); err != nil || n != 1 || one[0] != 'a' {
+			t.Fatalf("Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+		}
+		if got, err := file.BytesAvailable(); err != nil || got != 2 {
+			t.Fatalf("BytesAvailable after read = %d, %v; want 2, nil", got, err)
+		}
+		if err := file.UnreadByte(); err != nil {
+			t.Fatal(err)
+		}
+		if got, err := file.BytesAvailable(); err != nil || got != 3 {
+			t.Fatalf("BytesAvailable after pushback = %d, %v; want 3, nil", got, err)
+		}
+	})
+	t.Run("unknown reader", func(t *testing.T) {
+		reader := struct{ io.Reader }{Reader: strings.NewReader("x")}
+		file, err := NewFile(reader, nil, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got, err := file.BytesAvailable(); err != nil || got != -1 {
+			t.Fatalf("BytesAvailable for unknown reader = %d, %v; want -1, nil", got, err)
+		}
+	})
+	t.Run("EOF after read returns negative one", func(t *testing.T) {
+		file, err := NewFile(strings.NewReader("x"), nil, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); err != nil || n != 1 {
+			t.Fatalf("Read final byte = %d, %v; want 1, nil", n, err)
+		}
+		if got, err := file.BytesAvailable(); err != nil || got != 0 {
+			t.Fatalf("BytesAvailable before EOF observation = %d, %v; want 0, nil", got, err)
+		}
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read EOF = %d, %v; want 0, EOF", n, err)
+		}
+		if got, err := file.BytesAvailable(); err != nil || got != -1 {
+			t.Fatalf("BytesAvailable after EOF = %d, %v; want -1, nil", got, err)
+		}
+	})
+	t.Run("closed and unreadable files reject query", func(t *testing.T) {
+		file, err := NewFile(strings.NewReader("x"), nil, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := file.Close(); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := file.BytesAvailable(); err == nil {
+			t.Fatal("BytesAvailable accepted a closed file")
+		}
+		writeOnly, err := NewFile(nil, &bytes.Buffer{}, nil, FileWriteOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := writeOnly.BytesAvailable(); err == nil {
+			t.Fatal("BytesAvailable accepted a write-only file")
+		}
+	})
+}
