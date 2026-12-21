@@ -3993,3 +3993,10 @@
 - A second UnreadByte is rejected, BytesAvailable remains 1, the pushed-back byte is read, and the original deferred error remains observable on the following read.
 - Formatting, local execution, and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-object-file-duplicate-unread-deferred-error-increment-1711.md.
+
+
+## 2026-12-21 — Increment 1712: zero-length read with pending pushback and deferred error
+- Extended the existing pushback-before-deferred-error subtest in object/object_test.go.
+- Read(nil) returns (0, nil) without consuming the pushed-back byte; BytesAvailable remains 1, duplicate UnreadByte remains rejected, and the byte still precedes the deferred error.
+- Formatting, local execution, and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-object-file-zero-length-pushback-deferred-error-increment-1712.md.
